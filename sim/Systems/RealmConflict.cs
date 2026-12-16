@@ -101,7 +101,6 @@ public sealed partial class Simulation
         ChangeLiege(l, to, $"Came over to {CountryName(to)}", RR.NewLiege);
         foreach (int p in provinces)
             if (State.Provinces[p].Owner == from) SetOwner(p, to);
-        realmSeenOwnership = OwnershipVersion;
         RealmOf(from).Defections++;
         RealmOf(to).DefectionsGained++;
         RealmChanged();
@@ -240,7 +239,6 @@ public sealed partial class Simulation
             if (ch.Alive && ch.House == house.Id && ch.Country == crown && RealmRuledBy(ch.Id) < 0) MoveTo(ch, id);
         EndLord(leader, LordEnd.Seceded);
         Crown(id, head, HowRising, null);
-        realmSeenOwnership = OwnershipVersion;
         foreach (var (seat, m) in armies)
         {
             int regiments = (int)Math.Round(m / D.RegimentSize);
