@@ -259,6 +259,9 @@ public static class LedgerInfo
         Add("pop_burghers", "Burghers", LedgerUnit.Thousands, "People", "Townspeople: merchants and craftsmen.");
         Add("pop_peasants", "Peasants", LedgerUnit.Thousands, "People", "Peasant population.");
         Add("unemployed", "Without work", LedgerUnit.Thousands, "People", "People the land and the buildings could not employ.");
+        Add("epidemic_deaths", "Deaths in epidemics", LedgerUnit.Thousands, "People", "People killed by epidemics during the year.", true);
+        Add("famine_deaths", "Deaths in famine", LedgerUnit.Thousands, "People", "People who starved during the year.", true);
+        Add("harvest", "Harvest", LedgerUnit.Share, "Economy", "The year's harvest against a normal year (1 = normal).");
         Add("satisfaction", "Satisfaction", LedgerUnit.Share, "People", "Average satisfaction of the people, weighted by numbers.");
         Add("output", "Output", LedgerUnit.GoldPerMonth, "Economy", "Value of everything the realm's provinces produce, a month.");
         Add("income", "Crown income", LedgerUnit.GoldPerMonth, "Crown", "The crown's monthly income in December.");
