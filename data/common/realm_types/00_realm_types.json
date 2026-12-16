@@ -20,7 +20,7 @@
     "name": "Fragmented realm",
     "description": "Many strong lords with courts, castles and exemptions of their own, and a crown with little land (the Empire, Poland after 1374).",
     "domain_share": 0.04, "provinces_per_lord": 3.0, "max_lords": 40, "size_spread": 0.8,
-    "owed_share": 0.05, "war_owed_share": 0.15, "war_tax_consent": true, "hereditary": true, "levy_service_days": 40,
+    "owed_share": 0.04, "war_owed_share": 0.15, "war_tax_consent": true, "hereditary": true, "levy_service_days": 40,
     "base_loyalty": -22, "base_compliance": 0.7,
     "privileges": ["high_justice", "castles", "exemption", "retainers", "immunity"],
     "weight": 0.25
@@ -29,7 +29,7 @@
     "name": "Feudal kingdom",
     "description": "A crown rich in land but with few taxes, among great lords who hold courts and castles (France in 1337).",
     "domain_share": 0.1, "provinces_per_lord": 4.5, "max_lords": 30, "size_spread": 0.6,
-    "owed_share": 0.06, "war_owed_share": 0.20, "war_tax_consent": true, "hereditary": true, "levy_service_days": 40,
+    "owed_share": 0.05, "war_owed_share": 0.20, "war_tax_consent": true, "hereditary": true, "levy_service_days": 40,
     "base_loyalty": -8, "base_compliance": 0.75,
     "privileges": ["high_justice", "castles", "retainers"],
     "weight": 0.35
@@ -38,7 +38,7 @@
     "name": "Parliamentary kingdom",
     "description": "A relatively strong crown with royal justice everywhere, but new taxes need an assembly's consent (England).",
     "domain_share": 0.08, "provinces_per_lord": 5.0, "max_lords": 30, "size_spread": 0.5,
-    "owed_share": 0.08, "war_owed_share": 0.25, "war_tax_consent": true, "hereditary": true, "levy_service_days": 40,
+    "owed_share": 0.065, "war_owed_share": 0.25, "war_tax_consent": true, "hereditary": true, "levy_service_days": 40,
     "base_loyalty": 2, "base_compliance": 0.85,
     "privileges": ["retainers"],
     "weight": 0.2
@@ -46,7 +46,7 @@
   "household": {
     "name": "Household realm",
     "description": "A large crown domain and household troops; land grants are the crown's to assign and return to it when the holder dies (the Ottomans).",
-    "domain_yield": 0.45, "domain_share": 0.5, "provinces_per_lord": 4.0, "max_lords": 40, "size_spread": 0.2,
+    "domain_yield": 0.38, "domain_share": 0.5, "provinces_per_lord": 4.0, "max_lords": 40, "size_spread": 0.2,
     "owed_share": 0.04, "war_owed_share": 0.10, "war_tax_consent": false, "hereditary": false, "levy_service_days": 90,
     "base_loyalty": 8, "base_compliance": 0.9,
     "privileges": [],

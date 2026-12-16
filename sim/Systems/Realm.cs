@@ -762,7 +762,7 @@ public sealed partial class Simulation
     {
         bool war = AtWarAny(l.Realm);
         double reserve = Math.Max(0, income) * (war ? RR.ReserveMonthsWar : RR.ReserveMonths);
-        if (l.Treasury < reserve + 25) return;
+        if (l.Treasury < reserve + 25 || (State.Day / LordThinkDays + l.Id) % 2 != 0) return; // once a year
         BuildingDef? bestB = null;
         int bestP = -1;
         double bestScore = 1.0 / (RR.BuildPaybackYears * 12);

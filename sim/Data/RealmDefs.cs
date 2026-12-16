@@ -159,11 +159,13 @@ public sealed class RealmRules
     /// <summary>The rebels' strength must reach this share of the loyalists' (the crown's own and loyal lords').</summary>
     public double RevoltPowerRatio = 0.4;
     /// <summary>A rebel at peace that was at least this far ahead in the war (and lost no land) is independent; otherwise it submits on terms.</summary>
-    public double RevoltIndependenceScore = 25;
+    public double RevoltIndependenceScore = 45;
     /// <summary>A rising whose host is gone collapses once the crown is this far ahead in war score (or at once if its seat falls).</summary>
     public double RevoltCollapseScore = 20;
     /// <summary>Years after which a rising ends as its war stands (independence, terms or attainder).</summary>
     public double RevoltMaxYears = 3;
+    /// <summary>War score a rising needs at its end to win terms; below it the house is attainted.</summary>
+    public double RevoltTermsScore = 25;
     /// <summary>Loyalty every lord remembers at the start ("Swore fealty to the crown"), fading like any memory.</summary>
     public double StartFealty = 8;
     /// <summary>Days a lord's loyalty must stay below revolt_loyalty before it may rise.</summary>
@@ -173,7 +175,7 @@ public sealed class RealmRules
     /// <summary>Loyalty a house that submitted on terms remembers (it won something, and lost the fight).</summary>
     public double RevoltTerms = 10;
     /// <summary>Monthly chance of rising, per point of loyalty below the threshold, and its cap.</summary>
-    public double RevoltChancePerPoint = 0.007;
+    public double RevoltChancePerPoint = 0.008;
     public double RevoltMaxChance = 0.15;
     /// <summary>Share of a levy pool that turns out for a revolt or for the crown.</summary>
     public double LevyTurnout = 0.5;
@@ -215,7 +217,7 @@ public sealed class RealmRules
     /// <summary>...with a gift at most every this many years, and a privilege at most every this many.</summary>
     public double AiGiftYears = 5, AiPrivilegeYears = 15;
     /// <summary>Share of the rents of its own land that reaches the crown (bailiffs and sheriffs farm them).</summary>
-    public double DomainYield = 0.22;
+    public double DomainYield = 0.12;
     /// <summary>Loyalty lost each month the crown collects the war rate of dues, up to the cap (one memory per war).</summary>
     public double WarDuesPerMonth = -1, WarDuesCap = -10;
     /// <summary>In realms whose grants are not hereditary, chance the crown's AI re-grants returned land to the heir.</summary>

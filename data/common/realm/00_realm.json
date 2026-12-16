@@ -23,7 +23,7 @@
   // The crown's own land: the share of its rents that reaches the crown. Royal manors were farmed out to sheriffs and
   // bailiffs for fixed sums, and much of it was alienated as annuities and dower: England's domain gave £20-30k a
   // year in good times, far less after the grants of the 1330s (research). Realm types may set their own.
-  "domain_yield": 0.22,             // (calibrated: crown revenue 1-2.5% of output in peace, docs/design/realm.md)
+  "domain_yield": 0.12,             // (calibrated: crown revenue 1-2.5% of output in peace, docs/design/realm.md)
 
   // Setup
   "min_provinces_for_lords": 3,
@@ -85,14 +85,15 @@
   "like_minded_loyalty": -5,        // rebels are joined by lords below this; lords from loyal_loyalty stand by the crown
   "loyal_loyalty": 10,
   "revolt_power_ratio": 0.4,
-  "revolt_independence_score": 25,  // a rising that ends ahead by this war score, with all its land, is independent; else it submits on terms
+  "revolt_independence_score": 45,  // a rising that ends ahead by this war score, with all its land and at least min_provinces_for_lords, is independent; else terms
   "revolt_terms": 10,
   "revolt_collapse_score": 20,      // a rising collapses (attainder) when its seat falls, or its host is gone and the crown leads by this
   "revolt_max_years": 3,            // a rising still fighting after this many years ends as its war stands
+  "revolt_terms_score": 25,         // a rising must end this far ahead to win terms (holding all its own land gives 25); below it is attainted
   "start_fealty": 8,                // every lord remembers its oath at the start (half-life as any memory)
   "revolt_grievance_days": 365,     // a lord rises only after its loyalty has stayed below revolt_loyalty this long
   "kept_lands_memory": -3,          // lords resent a crown that keeps escheats and forfeitures when its domain is already beyond custom               // ...and the house remembers the terms it won (most medieval risings ended so: Magna Carta, 1258, 1388)
-  "revolt_chance_per_point": 0.007,
+  "revolt_chance_per_point": 0.008,
   "revolt_max_chance": 0.15,
   "levy_turnout": 0.5,
   "army_weight": 0.1,

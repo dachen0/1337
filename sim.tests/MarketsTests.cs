@@ -35,9 +35,9 @@ public class MarketsTests
         var sim = Simulation.NewGame(w.DataNoMarkets, 3);
         Assert.False(sim.MarketsOn);
         Assert.Null(sim.State.Markets);
-        Assert.Equal("4602DA95319D98D7", SaveGame.StateHash(sim.State));
+        Assert.Equal("4D0CA78F380953D2", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("58C741107550E393", SaveGame.StateHash(sim.State));
+        Assert.Equal("88CE91DE646843AF", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Markets);
         Assert.All(sim.State.Countries, c => Assert.Null(c.Trade));
         Assert.DoesNotContain("\"Markets\"", SaveGame.Serialize(sim));

@@ -310,16 +310,16 @@ public sealed partial class Simulation
                 // A rising does not smoulder for ever: after revolt_max_years it ends as the war stands.
                 else if (State.Day - war.StartDay >= RR.RevoltMaxYears * 365)
                 {
-                    if (cr.RebelScore >= RR.RevoltIndependenceScore) WinIndependence(i, c);
-                    else if (cr.RebelScore <= 0) Attaint(i, c, "its cause is lost");
+                    if (cr.RebelScore >= RR.RevoltIndependenceScore && CanStandAlone(i)) WinIndependence(i, c);
+                    else if (cr.RebelScore < RR.RevoltTermsScore) Attaint(i, c, "its cause is lost");
                     else SubmitOnTerms(i, c);
                 }
             }
-            else if (cr.RebelScore >= RR.RevoltIndependenceScore && ProvincesOf(i).Count >= cr.RebelLands)
+            else if (cr.RebelScore >= RR.RevoltIndependenceScore && ProvincesOf(i).Count >= cr.RebelLands && CanStandAlone(i))
                 WinIndependence(i, c);
-            // A peace that cost the rebels land, or ended a war they were losing badly, gives them no terms.
-            else if (ProvincesOf(i).Count < cr.RebelLands || cr.RebelScore <= -RR.RevoltCollapseScore)
-                Attaint(i, c, "it lost the war");
+            // A peace that cost the rebels land, or found them short of revolt_terms_score, gives them no terms.
+            else if (ProvincesOf(i).Count < cr.RebelLands || cr.RebelScore < RR.RevoltTermsScore)
+                Attaint(i, c, cr.RebelScore < 0 || ProvincesOf(i).Count < cr.RebelLands ? "it lost the war" : "it won no terms");
             else SubmitOnTerms(i, c);
             if (cr.RebelOutcome != 0) rebels.RemoveAt(k);
         }
@@ -336,15 +336,23 @@ public sealed partial class Simulation
         ChronicleTag("revolt", Importance.Major, ProvincesOf(rebelId).ToArray());
     }
 
-    /// <summary>A rising whose crown has fallen to another power is left alone: it is independent.</summary>
+    /// <summary>
+    /// A rising whose crown has fallen to another power: it submits on terms to the conqueror, or, if that power is
+    /// gone too or the rising is large enough to stand alone, it is independent.
+    /// </summary>
     void CheckOrphanedRising(int c)
     {
         var cr = RealmOf(c);
         if (cr.RebelFrom < 0 || cr.RebelOutcome != 0) return;
         int crown = cr.RebelFrom;
         if (crown < State.Countries.Count && State.Countries[crown].Alive) return;
-        WinIndependence(c, crown);
+        int heir = crown < State.Countries.Count ? State.Countries[crown].AnnexedBy : -1;
+        if (CanStandAlone(c) || heir < 0 || heir == c || !State.Countries[heir].Alive || AtWar(c, heir)) WinIndependence(c, crown);
+        else SubmitOnTerms(c, heir);
     }
+
+    /// <summary>A rising wins its independence only as a realm that could stand: at least min_provinces_for_lords.</summary>
+    bool CanStandAlone(int rebel) => ProvincesOf(rebel).Count >= RR.MinProvincesForLords;
 
     void Crushed(int rebelId, int crown, bool attainted)
     {
