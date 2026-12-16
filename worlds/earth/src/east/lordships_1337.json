@@ -28,9 +28,9 @@
       "born": 1303,
       "born_approx": true
     },
-    "hereditary": true,
+    "hereditary": false,
     "autonomy": 0.35,
-    "notes": "Held from the crown 1327/28–1352 after exchanging Dobrzyń; childless, so it escheated to Casimir."
+    "notes": "Held from the crown 1327/28–1352 after exchanging Dobrzyń, for life (dożywotnio), not as a hereditary fief; childless, so it escheated to Casimir."
   },
   {
     "id": "pl_krakow_bishop",
@@ -479,12 +479,13 @@
     "kind": "lay",
     "house": "Dadiani",
     "head": {
-      "name": "not established",
-      "born": null
+      "name": "Mamia I Dadiani",
+      "born": null,
+      "notes": "eristavi of Odishi 1323–45"
     },
     "hereditary": true,
     "autonomy": 0.6,
-    "notes": "Hereditary eristavis of Odishi, who submitted to George V at Kutaisi in 1330; a branch ruled Guria. Head in 1337 not established."
+    "notes": "Hereditary eristavis of Odishi, who submitted to George V at Kutaisi in 1330; a branch ruled Guria. Head in 1337: Mamia I Dadiani (1323–45; review 2026, en.wikipedia)."
   },
   {
     "id": "geo_abkhazia",
@@ -609,12 +610,13 @@
     "kind": "lay",
     "house": "Lackfi",
     "head": {
-      "name": "Hermann Lack (Lackfi)",
-      "born": null
+      "name": "Lack of the Hermán kindred",
+      "born": null,
+      "notes": "father of the Lackfis"
     },
     "hereditary": false,
     "autonomy": 0.6,
-    "notes": "Count of the Székelys 1328–43; free Székely communities owing military service."
+    "notes": "Count of the Székelys 1329–43 (hu.wikipedia list of Székely counts); free Székely communities owing military service."
   },
   {
     "id": "hu_saxons",
@@ -652,12 +654,12 @@
     "seat": "Macsó",
     "kind": "lay",
     "head": {
-      "name": "Nicholas Ostffy",
+      "name": "Nicholas of the Osl kindred",
       "born": null
     },
     "hereditary": false,
     "autonomy": 0.4,
-    "notes": "Ban of Macsó 1335–39; Belgrade and Mačva on the Serbian border."
+    "notes": "Ban of Macsó 1335–39 (or 1340), of the Osl kindred (hu.wikipedia list of bans of Macsó); Belgrade and Mačva on the Serbian border."
   },
   {
     "id": "hu_nagymartoni",
@@ -739,12 +741,13 @@
     "seat": "Zagreb",
     "kind": "church",
     "head": {
-      "name": "not established",
-      "born": null
+      "name": "Ladislaus of Kabol, bishop of Zagreb",
+      "born": null,
+      "notes": "Ladislav Kobol; bishop 1326–43"
     },
     "hereditary": false,
     "autonomy": 0.35,
-    "notes": "Rich see with estates around Sisak; the bishop's name in 1337 not checked."
+    "notes": "Rich see with estates around Sisak; bishop Ladislaus of Kabol (1326–43), checked on hr.wikipedia's list of the bishops of Zagreb (review 2026)."
   },
   {
     "id": "hr_nelipic",

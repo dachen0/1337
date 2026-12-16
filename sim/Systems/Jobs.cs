@@ -301,41 +301,13 @@ public sealed partial class Simulation
     }
 
     /// <summary>
-    /// The share of a province's output that reaches the crown: <c>rent_share</c> on the part of the land that is
-    /// crown domain plus <c>tax_share</c>, both times (1 + tax_efficiency). This is the only place that decides the
-    /// crown's take; lords, grip, obligation and compliance (PLAN.md §5.2) will replace it.
+    /// The share of a province's output that reaches the crown. This is the only place that decides the crown's
+    /// take; the realm decides it (Simulation.Split in RealmGrip.cs): rent and taxes times grip on crown land, the
+    /// owed share of a lord's take times its compliance on a lord's land (docs/design/realm.md).
     /// </summary>
     public double CrownShare(int p, Breakdown? b = null) => CrownShare(p, null, b);
 
-    double CrownShare(int p, BuildingDef? extra, Breakdown? b)
-    {
-        var ps = State.Provinces[p];
-        if (ps.Owner < 0) { b?.Note("No owner"); return 0; }
-        if (ps.Controller != ps.Owner) { b?.Note("Occupied: nothing reaches the owner"); return 0; }
-        // Rent from the crown's own domain, plus taxes on everything. Until lords exist, the rest of the land's
-        // rent goes to nobody in particular.
-        double domain = Math.Clamp(D.CrownDomainShare + (State.Countries[ps.Owner].Capital == p ? D.CapitalDomainShare : 0), 0, 1);
-        double rent = D.RentShare * domain;
-        if (rent > 0) b?.Base($"Rent from crown domain ({Breakdown.Num(domain * 100, 0)}% of the land)", rent);
-        // A crown that remits taxes in a famine gives up its tax there (Harvest.cs).
-        double tax = State.Countries[ps.Owner].RemitTaxes && ps.Hunger >= D.FamineThreshold ? 0 : D.TaxShare;
-        if (tax > 0) b?.Base("Crown taxes", tax);
-        else b?.Note("Taxes remitted during the famine");
-        double eff = ProvinceMod(p, ModKeys.TaxEfficiency, b);
-        if (extra != null && extra.Modifiers.TryGetValue(ModKeys.TaxEfficiency, out var more) && more != 0)
-        {
-            eff += more;
-            b?.Pct(extra.Name, more);
-        }
-        // Hungry people cannot pay: rents and taxes fall into arrears.
-        if (ps.Hunger > 0 && D.FamineArrears > 0)
-        {
-            double arrears = D.FamineArrears * ps.Hunger;
-            eff -= arrears;
-            b?.Pct($"Hunger ({Breakdown.Num(ps.Hunger * 100, 0)}%): dues in arrears", -arrears);
-        }
-        return Math.Clamp((rent + tax) * (1 + eff), 0, 1);
-    }
+    double CrownShare(int p, BuildingDef? extra, Breakdown? b) => RealmCrownShare(p, extra, b);
 
     /// <summary>Gold the province gives its owner each month: output × crown share.</summary>
     public double CrownRevenue(int p, Breakdown? b = null)

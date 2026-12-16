@@ -162,7 +162,8 @@ public class CharacterTests
         var r = sim.RulerOf(0)!;
         Assert.False(r.Female);
         Assert.True(sim.IsAdult(r) && !r.Church);
-        Assert.Contains(r.Name, new[] { "Charles", "Fulk" });
+        // The family, or a man of one of the realm's lords' houses (they are electable too).
+        Assert.True(new[] { "Charles", "Fulk" }.Contains(r.Name) || sim.LordOfHouse(r.House) != null, $"elected {r.Name}");
     }
 
     [Fact]
@@ -198,7 +199,8 @@ public class CharacterTests
     public void RulerTraitsAndSkillsAppearInModifierBreakdowns()
     {
         var sim = Simulation.NewGame(w.Data, 2);
-        int c = sim.State.Countries.FindIndex(x => !x.Minority);
+        // A ruler whose statecraft is not exactly average (an average one adds no line).
+        int c = sim.State.Countries.FindIndex(x => !x.Minority && sim.RulerModifiers(x.Id).Any(m => m.Label.StartsWith("Ruler's statecraft")));
         var ruler = sim.RulerOf(c)!;
         ruler.Traits.RemoveAll(t => t == "just" || t == "arbitrary");
         // An average skill gives no line; make sure this ruler's statecraft is not average.
@@ -232,14 +234,16 @@ public class CharacterTests
     {
         var sim = Simulation.NewGame(w.Data, 21);
         int start = sim.State.Characters.Count(c => c.Alive);
-        int max = start;
+        int max = start, maxLords = sim.State.Realm.Lords.Count(l => l.Alive);
         for (int year = 0; year < 100; year++)
         {
             Run(sim, 365);
             max = Math.Max(max, sim.State.Characters.Count(c => c.Alive));
+            maxLords = Math.Max(maxLords, sim.State.Realm.Lords.Count(l => l.Alive));
         }
         int alive = sim.State.Countries.Count(c => c.Alive);
-        Assert.True(max <= 60 * sim.State.Countries.Count, $"living characters peaked at {max} (start {start})");
+        // Ruling houses and their spouses, plus the lords' houses (the head, his heir and their close family).
+        Assert.True(max <= 60 * sim.State.Countries.Count + 15 * maxLords, $"living characters peaked at {max} (start {start}, lords up to {maxLords})");
         Assert.True(sim.State.Characters.Count <= 3 * max, $"{sim.State.Characters.Count} kept for {max} living: pruning does not work");
 
         foreach (var country in sim.State.Countries.Where(c => c.Alive))

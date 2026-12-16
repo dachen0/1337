@@ -202,7 +202,7 @@ public class TechniqueTests
     {
         var sim = Simulation.NewGame(w.Data, 18);
         int c = 0;
-        int p = sim.ProvincesOf(c).First(x => sim.State.Provinces[x].Pops.Count > 0 && sim.State.Provinces[x].Constructing == null);
+        int p = sim.ProvincesOf(c).First(x => sim.State.Provinces[x].Pops.Count > 0 && sim.State.Provinces[x].Holder < 0 && sim.State.Provinces[x].Constructing == null);
         int press = sim.Data.Advances.IndexOf("movable_type");
         Assert.True(press >= 0);
         SetAll(sim, p, 0.5);
@@ -216,7 +216,8 @@ public class TechniqueTests
         foreach (var (k, depth) in sim.Data.Advances[press].Needs) sim.State.KnowHow.Practices[k].Depth[p] = (float)(depth + 0.01);
         var high = Reload(sim);
         Assert.True(high.HasAdvance(press, p));
-        Assert.True(high.Execute(new BuildCmd(c, p, "printing_house")).Ok);
+        var ok = high.Execute(new BuildCmd(c, p, "printing_house"));
+        Assert.True(ok.Ok, ok.Text);
     }
 
     [Fact]

@@ -30,17 +30,17 @@ public class MarketsTests
     [Fact]
     public void HashUnchangedWithMarketsOff()
     {
-        // Golden hashes of the test world (seed 3) from the code without markets (realism at 5df2b5b, before the merge),
-        // which had no know-how either: switched off here too (know_how_enabled), as it leaves the state untouched.
+        // Golden hashes of the test world (seed 3) with markets off. First taken from the code without markets (realism
+        // at 5df2b5b, before the merge); retaken when the realm merged (agent/realm: lords change every state). That
+        // code had no know-how: switched off here too (know_how_enabled), as off it leaves the state untouched.
         var sim = Simulation.NewGame(GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"markets_enabled\": false, \"know_how_enabled\": false }")), 3);
         Assert.False(sim.MarketsOn);
         Assert.Null(sim.State.Markets);
-        // The hashes were taken at save format 5, and the state carries its format version: pin it, so that a
-        // later format bump alone does not change them.
+        // The state carries its format version: pin it, so that a later format bump alone does not change the hashes.
         sim.State.Version = 5;
-        Assert.Equal("7DFA219535EE2231", SaveGame.StateHash(sim.State));
+        Assert.Equal("0B22A3D129705F73", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("2898E51F7709B772", SaveGame.StateHash(sim.State));
+        Assert.Equal("4BA8F72DF3877C11", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Markets);
         Assert.All(sim.State.Countries, c => Assert.Null(c.Trade));
         Assert.DoesNotContain("\"Markets\"", SaveGame.Serialize(sim));

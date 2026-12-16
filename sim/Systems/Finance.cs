@@ -63,7 +63,7 @@ public sealed partial class Simulation
     };
 
     /// <summary>The person who governs: the regent during a minority, otherwise the ruler.</summary>
-    Character? Governor(int c)
+    public Character? Governor(int c)
     {
         var country = State.Countries[c];
         return country.Minority ? Ch(country.Regent) : Ch(country.Ruler);

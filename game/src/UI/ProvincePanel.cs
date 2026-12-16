@@ -37,7 +37,7 @@ public partial class ProvincePanel : PanelContainer
         if (p < 0) { shownProvince = -1; return; }
         var sim = main.Sim;
         var ps = sim.State.Provinces[p];
-        string sig = $"{p}|{sim.EconomyVersion}|{sim.OwnershipVersion}|{sim.DiplomacyVersion}|{sim.ArmiesAt(p).Count}|{ps.SiegeBy}|{main.Player}|{(int)(sim.C(Math.Max(0, main.Player)).Treasury / 5)}|{sim.DiseaseVersion}";
+        string sig = $"{p}|{sim.EconomyVersion}|{sim.OwnershipVersion}|{sim.DiplomacyVersion}|{sim.ArmiesAt(p).Count}|{ps.SiegeBy}|{main.Player}|{(int)(sim.C(Math.Max(0, main.Player)).Treasury / 5)}|{sim.DiseaseVersion}|{sim.RealmVersion}";
         double now = Time.GetTicksMsec() / 1000.0;
         // Rebuild when something shown changed, but not more than about once a second while
         // the game runs, so tooltips stay open long enough to read.
@@ -117,6 +117,7 @@ public partial class ProvincePanel : PanelContainer
             Ui.Text("Employment"), Ui.Text(pop > 0 ? Ui.Pct(1 - unemployed / pop) : "-", 0, unemployed > 0.005 * pop ? Ui.Bad : null, EmploymentTip(sim, jobs)),
             Ui.Text("Manpower"), Ui.Text($"{Ui.F(manV, 0)} men", 0, null, man.Format("Manpower", manV, 0)),
             Ui.Text("Fort level"), Ui.Text(sim.FortLevel(p).ToString(), 0, null, FortTip(sim, p))));
+        BuildRealm(sim, p);
         if (ps.SiegeBy >= 0)
             body.AddChild(Ui.Text($"Besieged by {sim.CountryName(ps.SiegeBy)}: {Ui.F(ps.SiegeProgress, 0)} of ~{Ui.F(ps.SiegeRequired, 0)} days", 13, Ui.Bad, width: 360));
         CampaignUi.AddProvinceRows(body, sim, p, player);
