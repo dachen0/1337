@@ -11,7 +11,7 @@ namespace Game;
 /// for the player the crown's levers with their cost, effect and who they anger. Opened from the top bar.
 /// Automation: "-- --technique" opens it for the player; "--practice=gunnery" picks the practice of the map mode.
 /// </summary>
-public partial class TechniquePanel : PanelContainer
+public partial class TechniquePanel : PanelContainer, IHudPanel
 {
     /// <summary>Practice shown by the know-how map mode.</summary>
     public static int MapPractice;
@@ -19,7 +19,6 @@ public partial class TechniquePanel : PanelContainer
     VBoxContainer body = null!;
     int country = -1;
     (int Country, int Version, int Economy, int Month, int Player) builtFor = (-2, -1, -1, -1, -2);
-    bool openOnStart;
 
     public override void _Ready()
     {
@@ -35,9 +34,7 @@ public partial class TechniquePanel : PanelContainer
         scroll.AddChild(margin);
         AddChild(scroll);
         Visible = false;
-        var args = OS.GetCmdlineUserArgs();
-        openOnStart = args.Contains("--technique");
-        foreach (var a in args)
+        foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--practice=")) PickFromArg = a["--practice=".Length..];
     }
 
@@ -66,7 +63,6 @@ public partial class TechniquePanel : PanelContainer
         if (main.InMenu) { Visible = false; return; }
         var sim = main.Sim;
         ApplyPickArg(sim);
-        if (openOnStart && main.Player >= 0) { openOnStart = false; Show(main.Player); }
         if (!Visible) return;
         if (country < 0 || country >= sim.State.Countries.Count || !sim.State.Countries[country].Alive) { Close(); return; }
         var key = (country, sim.TechniqueVersion, sim.EconomyVersion, sim.State.Day / 30, main.Player);
@@ -76,7 +72,7 @@ public partial class TechniquePanel : PanelContainer
         Build(sim, country, main.Player);
     }
 
-    static void ApplyPickArg(Simulation sim)
+    internal static void ApplyPickArg(Simulation sim)
     {
         if (PickFromArg == null) return;
         int k = sim.Data.Practices.IndexOf(PickFromArg);
@@ -157,7 +153,7 @@ public partial class TechniquePanel : PanelContainer
     static void ShowOnMap(int k)
     {
         MapPractice = k;
-        Main.I.SetMapMode(MapMode.Technique);
+        Main.I.SetMapMode(TechniqueUi.ModeId);
         Main.I.Map.MarkDirty();
     }
 
@@ -422,17 +418,19 @@ public partial class TechniquePanel : PanelContainer
         int k = Math.Clamp(MapPractice, 0, sim.Data.Practices.Count - 1);
         double floor = sim.Data.Practices[k].Floor;
         double t = frontier > floor ? (sim.Depth(k, p) - floor) / (frontier - floor) : 0;
-        return Little.Lerp(Deep, (float)Math.Clamp(t * t, 0, 1));
+        return Gradient(t);
     }
+
+    /// <summary>The map mode's scale: 0 at the practice's floor, 1 at the frontier.</summary>
+    public static Color Gradient(double t) => Little.Lerp(Deep, (float)Math.Clamp(t * t, 0, 1));
 
     /// <summary>The know-how lines of the province panel: the selected practice (in its map mode) or the three this
     /// place is best at against the frontier, and the advances practised here.</summary>
     public static void AddProvince(VBoxContainer body, Simulation sim, int p)
     {
         if (sim.Data.Practices.Count == 0 || sim.State.Provinces[p].Pops.Count == 0) return;
-        body.AddChild(new HSeparator());
         body.AddChild(Ui.Header("Know-how"));
-        IEnumerable<int> show = Main.I.Map.Mode == MapMode.Technique
+        IEnumerable<int> show = Main.I.Map.ModeId == TechniqueUi.ModeId
             ? new[] { Math.Clamp(MapPractice, 0, sim.Data.Practices.Count - 1) }
             : Enumerable.Range(0, sim.Data.Practices.Count).OrderByDescending(k => sim.Depth(k, p) / Math.Max(0.1, sim.Frontier(k).Depth)).ThenBy(k => k).Take(3);
         foreach (int k in show)
@@ -447,7 +445,7 @@ public partial class TechniquePanel : PanelContainer
         body.AddChild(Ui.Text(here.Count > 0 ? "Practised here: " + string.Join(", ", here) : "No named advances practised here.", 13, Ui.Dim, null, 360));
         int owner = sim.State.Provinces[p].Owner;
         if (owner >= 0)
-            body.AddChild(Ui.Btn($"Know-how of {sim.CountryName(owner)}", () => Main.I.Hud.Knowledge.Show(owner, toggle: true)));
+            body.AddChild(Ui.Btn($"Know-how of {sim.CountryName(owner)}", () => TechniqueUi.Panel.Show(owner, toggle: true)));
     }
 }
 
@@ -471,11 +469,24 @@ public partial class PracticePicker : PanelContainer
         Visible = false;
     }
 
-    public void Refresh()
+    (int Version, int Practice, int Month) shown = (-1, -1, -1);
+
+    public override void _Process(double delta)
     {
         var main = Main.I;
-        Visible = !main.InMenu && main.Map.Mode == MapMode.Technique;
-        if (!Visible) return;
+        bool show = !main.InMenu && main.Sim != null && main.Map.ModeId == TechniqueUi.ModeId;
+        if (Visible != show) { Visible = show; shown = (-1, -1, -1); }
+        if (!show) return;
+        TechniquePanel.ApplyPickArg(main.Sim!);
+        var key = (main.Sim!.TechniqueVersion, TechniquePanel.MapPractice, main.Sim.State.Day / 30);
+        if (key == shown) return;
+        shown = key;
+        Refresh();
+    }
+
+    void Refresh()
+    {
+        var main = Main.I;
         var sim = main.Sim;
         if (seenData != sim.Data.Practices.Count)
         {

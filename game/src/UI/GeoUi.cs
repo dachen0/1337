@@ -10,6 +10,28 @@ namespace Game;
 /// </summary>
 public static class GeoUi
 {
+    [UiModule]
+    static void Register(UiRegistry r)
+    {
+        r.MapMode(new MapModeSpec
+        {
+            Id = "Climate", Label = "Climate", Group = MapGroups.Land, Order = 120,
+            Tip = "Climate of each province: from tropical rainforest and desert to oceanic, continental and tundra (map/geography.json).",
+            Color = (x, p) => ClimateColor(x.Sim, p),
+        });
+        r.MapMode(new MapModeSpec
+        {
+            Id = "Rainfall", Label = "Rainfall", Group = MapGroups.Land, Order = 130,
+            Tip = "Rain a year: ochre is parched (under 200 mm), green moist, blue very wet (over 2000 mm).",
+            Color = (x, p) => RainColor(x.Sim, p),
+        });
+        r.Section(new SectionSpec
+        {
+            Id = "geography", Tab = Tabs.Land, Order = 110, Separator = false,
+            Build = (body, x) => AddProvinceRows(body, x.Sim, x.Id),
+        });
+    }
+
     static readonly Color NoData = new(0.80f, 0.76f, 0.64f);
 
     public static Color ClimateColor(Simulation s, int p)
