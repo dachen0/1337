@@ -406,6 +406,18 @@ public sealed partial class Simulation
 
     double SideValue(int c) => Math.Max(1, CountryValue(c));
 
+    /// <summary>Is every province of the giver held by the beneficiary's side?</summary>
+    public bool WhollyOccupied(War w, int giver, int ben)
+    {
+        int side = SideOf(w, ben);
+        foreach (int p in ProvincesOf(giver))
+        {
+            int ctl = State.Provinces[p].Controller;
+            if (ctl != ben && (side == 0 || SideOf(w, ctl) != side)) return false;
+        }
+        return ProvincesOf(giver).Count > 0;
+    }
+
     /// <summary>
     /// Cost of a deal in war-score points. Ceding a province costs its share of the giver's value; land not held by
     /// the beneficiary's side costs more, land beyond the declared war aim more again, claimed land less.
@@ -427,6 +439,13 @@ public sealed partial class Simulation
             else { v *= D.OverreachCostFactor; notes.Add("beyond the war aim"); }
             cost += v;
             b?.Add($"{ProvinceName(p)} ({string.Join(", ", notes)})", v);
+        }
+        if (t.Provinces.Count > 0 && t.Provinces.Count == ProvincesOf(giver).Count && WhollyOccupied(w, giver, ben))
+        {
+            // Debellatio: a realm wholly in enemy hands has nothing left to bargain with.
+            double v = -cost * (1 - D.WhollyOccupiedCostFactor);
+            cost += v;
+            b?.Add("The whole realm is in their hands", v);
         }
         double income = Math.Max(1, State.Countries[giver].LastIncome);
         if (t.Gold > 0)

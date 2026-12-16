@@ -114,10 +114,16 @@ public sealed class Ai
     (WarAimKind, int[]) ChooseAim(Country c, int n)
     {
         var claimed = s.ClaimableProvinces(c.Id, n);
+        if (claimed.Count > 0 && claimed.Count == s.ProvincesOf(n).Count && claimed.Count <= D.MaxAimProvinces)
+            return (WarAimKind.Claim, claimed.OrderBy(p => p).ToArray());
         if (claimed.Count > 0)
             return (WarAimKind.Claim, claimed.OrderByDescending(p => s.BordersCountry(p, c.Id)).ThenByDescending(s.ProvinceValue).ThenBy(p => p)
                 .Take(D.MaxAimProvinces).ToArray());
         double ratio = s.RealmValue(n) / Math.Max(1, s.RealmValue(c.Id));
+        var all = s.ProvincesOf(n);
+        // A small, weak neighbour may be swallowed whole, or made to do homage.
+        if (ratio < 0.25 && all.Count <= D.MaxAimProvinces && s.SubjectsOf(n).Count == 0 && s.Rng.Chance(D.AiAnnexChance))
+            return (WarAimKind.Conquest, all.OrderBy(p => p).ToArray());
         if (ratio < 0.25 && s.SubjectsOf(n).Count == 0 && s.OverlordOf(n) < 0 && s.Rng.Chance(0.3))
             return (WarAimKind.Subjugation, Array.Empty<int>());
         var border = s.ProvincesOf(n).Where(p => s.BordersCountry(p, c.Id)).OrderByDescending(s.ProvinceValue).ThenBy(p => p).Take(2).ToArray();
@@ -135,9 +141,17 @@ public sealed class Ai
         double months = (St.Day - w.StartDay) / 30.0;
         bool enemyIsPlayer = s.IsPlayer(enemy);
 
+        // Envoys and peace conferences were occasional: unless the war is decided, a ruler opens talks only now and then.
+        bool decided = Math.Abs(ws) >= D.AiDecisiveWarScore || s.Willingness(c.Id, w) >= 60 || s.Willingness(enemy, w) >= 60;
+        if (!decided && !s.Rng.Chance(D.AiPeaceTalkChance)) return;
+
         // Attackers fighting for land first make sure of it: they hold their aim for some months before they treat.
         bool attacker = w.Attacker == c.Id;
         bool ready = attacker && w.AimProvinces.Count > 0 ? (w.AimScore >= 6 * D.AimScoreMonthly && ws >= 20) || ws >= 40 : ws >= 20;
+        // A conqueror clearly winning against a small realm presses on until it holds all of it.
+        if (ready && attacker && ws < 90 && months < 36 && s.ProvincesOf(enemy).Count <= D.AiAnnexMaxProvinces && c.Aggressiveness >= 1
+            && !s.WhollyOccupied(w, enemy, c.Id) && s.Strength(c.Id) > 2 * s.Strength(enemy))
+            ready = false;
         if (!attacker && ws < 30 && ws >= 10 && months >= 12)
         {
             // Defenders who have held their own seek the status quo; reparations only after a real victory.
@@ -171,15 +185,15 @@ public sealed class Ai
 
         // A war that goes nowhere ends as most did, with nothing changing hands: sooner when the money or the men run
         // out, but a ruler who can still pay may fight on for years.
-        if (months >= 12 && ws < 15)
+        if (months >= 6 && ws < 15)
         {
-            double weary = 0.03 * (months - 12) / 12;
+            double weary = 0.05 + 0.05 * Math.Max(0, months - 12) / 12;
             if (c.Treasury < 0) weary += 0.3;
             if (c.MaxManpower > 0 && c.Manpower < 0.3 * c.MaxManpower) weary += 0.15;
             if (ws < -10) weary += 0.1;
             // An attacker that has not taken what it came for after a year loses heart.
             if (attacker && w.AimScore < 0) weary += 0.1;
-            if (s.Rng.Chance(Math.Min(0.6, weary)) || months >= 72)
+            if (s.Rng.Chance(Math.Min(0.8, weary)) || months >= 240)
                 s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0));
         }
     }
@@ -192,6 +206,13 @@ public sealed class Ai
     {
         bool attacker = w.Attacker == c.Id;
         var t = PeaceTerms.White(c.Id);
+        // A small realm wholly in our hands, with its capital, is taken whole.
+        var theirs = s.ProvincesOf(enemy);
+        if (attacker && theirs.Count <= D.AiAnnexMaxProvinces && s.WhollyOccupied(w, enemy, c.Id))
+        {
+            var whole = t with { Provinces = theirs.OrderBy(p => p).ToArray() };
+            if (s.PeaceCost(w, enemy, whole) <= budget) return whole;
+        }
         IEnumerable<int> wanted = attacker
             ? w.AimProvinces.Where(p => St.Provinces[p].Owner == enemy)
             : s.ProvincesOf(enemy).Where(p => s.ClaimOn(c.Id, p) is ClaimKind.Lost or ClaimKind.Cultural
@@ -203,7 +224,10 @@ public sealed class Ai
         foreach (int p in candidates)
         {
             demand.Add(p);
-            if (demand.Count >= s.ProvincesOf(enemy).Count || s.PeaceCost(w, enemy, t with { Provinces = demand.ToArray() }) > budget) demand.RemoveAt(demand.Count - 1);
+            bool everything = demand.Count >= s.ProvincesOf(enemy).Count;
+            // Only a war fought to swallow the whole realm takes its last province.
+            if ((everything && !(attacker && s.ProvincesOf(enemy).All(w.AimProvinces.Contains)))
+                || s.PeaceCost(w, enemy, t with { Provinces = demand.ToArray() }) > budget) demand.RemoveAt(demand.Count - 1);
         }
         t = t with { Provinces = demand.ToArray() };
         if (attacker)

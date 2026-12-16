@@ -135,7 +135,7 @@ public sealed class Defines
     public double AllianceAcceptThreshold = 10;
 
     // --- AI ---
-    public double AiWarChance = 0.02;
+    public double AiWarChance = 0.006;
     public double AiWarRatio = 1.5;
     public int AiWarCooldownMonths = 36;
     public int AiPeaceCooldownDays = 120;
@@ -147,4 +147,14 @@ public sealed class Defines
     public double AiUnjustWarFactor = 0.35;
     public double AiUnjustWarAggressiveness = 1.2;
     public double AiJustWarRatioFactor = 0.4;
+    /// <summary>Monthly chance that an AI leader opens peace talks while the war is undecided.</summary>
+    public double AiPeaceTalkChance = 0.05;
+    /// <summary>War score from which the war counts as decided: the AI treats at once.</summary>
+    public double AiDecisiveWarScore = 50;
+    /// <summary>Chance that an AI ruler aims to swallow a small, weak neighbour whole.</summary>
+    public double AiAnnexChance = 0.5;
+    /// <summary>Price of taking every province of a realm wholly occupied, as a share of the usual price.</summary>
+    public double WhollyOccupiedCostFactor = 0.5;
+    /// <summary>Largest realm (in provinces) an AI conqueror swallows whole once it holds all of it.</summary>
+    public int AiAnnexMaxProvinces = 6;
 }
