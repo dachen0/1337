@@ -104,8 +104,9 @@ public sealed partial class Simulation
         RealmChanged();
         RecomputeGrip(from);
         RecomputeGrip(to);
-        if (provinces.Contains(State.Countries[from].Capital)) MoveCapital(from);
         Post(MessageKind.Major, $"{LordName(l)} has gone over to {CountryName(to)} with its lands ({string.Join(", ", provinces.Select(ProvinceName))})!", from, to);
+        if (ProvincesOf(from).Count == 0) { Annex(from, to); return; }
+        if (provinces.Contains(State.Countries[from].Capital)) { MoveCapital(from); KeepCapitalInDomain(from); }
     }
 
     // ------------------------------------------------------------------ revolt
@@ -123,7 +124,7 @@ public sealed partial class Simulation
         int c = l.Realm;
         if (RealmOf(c).RebelFrom >= 0 && RealmOf(c).RebelOutcome == 0) return false; // a rebel realm does not split while it fights
         var head = LordHead(l);
-        if (head == null || !IsAdult(head) || State.Provinces[l.Seat].Controller != c) return false;
+        if (head == null || !IsAdult(head) || State.Provinces[l.Seat].Controller != c || l.Seat == State.Countries[c].Capital) return false;
         var (rebels, rebelStrength, loyalStrength) = RevoltOdds(l);
         if (rebelStrength < r.RevoltPowerRatio * loyalStrength) return false;
         double chance = Math.Min(r.RevoltMaxChance, (r.RevoltLoyalty - loyalty) * r.RevoltChancePerPoint);
@@ -140,7 +141,7 @@ public sealed partial class Simulation
     public int StartRevolt(int lordId)
     {
         var l = LordById(lordId);
-        if (l == null || !l.Alive || LordHead(l) is not { } head || !IsAdult(head)) return -1;
+        if (l == null || !l.Alive || LordHead(l) is not { } head || !IsAdult(head) || l.Seat == State.Countries[l.Realm].Capital) return -1;
         var (rebels, _, _) = RevoltOdds(l);
         return Revolt(l, rebels);
     }
@@ -155,8 +156,8 @@ public sealed partial class Simulation
         {
             if (id == l.Id) continue;
             var o = State.Realm.Lords[id];
-            // A lord whose seat an enemy holds cannot rise (nor send men to the crown).
-            if (State.Provinces[o.Seat].Controller != c) continue;
+            // A lord whose seat an enemy holds cannot rise (nor send men to the crown); nor can one sitting at the capital.
+            if (State.Provinces[o.Seat].Controller != c || o.Seat == State.Countries[c].Capital) continue;
             double s = LordStrength(id);
             if (o.Loyalty < RR.LikeMindedLoyalty) { rebels.Add(id); rebel += s; }
             else if (o.Loyalty >= RR.LoyalLoyalty) loyal += s;
@@ -211,7 +212,7 @@ public sealed partial class Simulation
             foreach (int p in HoldingsOf(lid).ToList())
             {
                 var ps = State.Provinces[p];
-                if (ps.Owner == crown && ps.Controller == crown) { SetOwner(p, id); landsBefore++; }
+                if (ps.Owner == crown && ps.Controller == crown && p != old.Capital) { SetOwner(p, id); landsBefore++; }
             }
         }
         country.Treasury = gold;

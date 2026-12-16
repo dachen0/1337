@@ -157,7 +157,10 @@ public sealed partial class Simulation
         double years = days / 365.0;
         double P(double annual) => years >= 1 ? annual : 1 - Math.Pow(1 - Math.Clamp(annual, 0, 1), years);
         var cause = DeathCause.None;
-        if (Rng.Chance(P(Hazard(c, age)))) cause = DeathCause.Natural;
+        int seat = ResidenceOf(c);
+        double epidemic = seat >= 0 ? CharacterEpidemicDeathChance(seat, c.Female) : 0;
+        if (Rng.Chance(P(Hazard(c, age) * (seat >= 0 ? CharacterMortalityFactor(seat, c.Female) : 1)))) cause = DeathCause.Natural;
+        else if (epidemic > 0 && Rng.Chance(P(epidemic))) cause = DeathCause.Epidemic;
         else if (RealmRuledBy(c.Id) >= 0)
         {
             // Rulers face murder instead of the nobility's background violence (battles are rolled separately).
@@ -575,6 +578,7 @@ public sealed partial class Simulation
             case DeathCause.Battle: st.BattleDeaths++; break;
             case DeathCause.Violence: st.ViolentDeaths++; break;
             case DeathCause.Murder: st.Murders++; break;
+            case DeathCause.Epidemic: st.EpidemicDeaths++; break;
             default: if (age < 15) st.ChildDeaths++; else st.AdultNaturalDeaths++; break;
         }
         st.Deaths[LifeIndex(c, age)]++;
@@ -625,6 +629,7 @@ public sealed partial class Simulation
                 DeathCause.Battle => " in battle",
                 DeathCause.Violence => " a violent death",
                 DeathCause.Murder => ", murdered,",
+                DeathCause.Epidemic => " of the pestilence",
                 _ => "",
             };
             Post(realm >= 0 ? MessageKind.Bad : MessageKind.Info,
@@ -1444,7 +1449,7 @@ public sealed class DemographySummary
         return $"""
             Characters: {Living} living, {Kept} kept in all; {Houses} houses ({HousesExtinct} extinct, {RulingHousesExtinct} of them had ruled)
             Births {S.Births}, marriages {S.Marriages} ({S.HouseMarriages} between houses), entered the church {S.ChurchEntries}
-            Deaths: children {S.ChildDeaths}, adults (natural) {S.AdultNaturalDeaths}, childbirth {S.ChildbirthDeaths}, battle {S.BattleDeaths}, violence {S.ViolentDeaths}, murdered rulers {S.Murders}; pruned {S.Pruned}
+            Deaths: children {S.ChildDeaths}, adults (natural) {S.AdultNaturalDeaths}, childbirth {S.ChildbirthDeaths}, battle {S.BattleDeaths}, violence {S.ViolentDeaths}, murdered rulers {S.Murders}, epidemics {S.EpidemicDeaths}; pruned {S.Pruned}
             Life table: men e0 {F(MaleE0)} e20 {F(MaleE20)}; women e0 {F(FemaleE0)} e20 {F(FemaleE20)}; dying before 1 / 5 / 15: {P(DieBefore1)} / {P(DieBefore5)} / {P(DieBefore15)}
             Adults: mean age at death {F(MeanAdultDeathAge)}; violent share of men's deaths {P(AdultMaleViolentShare)}; married men leaving no son who reached 20: {P(SonlessShare)} (n={S.MarriedMenDied})
             Marital fertility 15-19 ... 45-49: {string.Join(" ", MaritalFertility.Select(f => f.ToString("F2")))}; births per married woman 20-49 if fecund and both live: {F(TotalMaritalFertility20)}

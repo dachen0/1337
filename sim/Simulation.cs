@@ -107,6 +107,7 @@ public sealed partial class Simulation
             foreach (var a in sc.Countries[i].Armies)
                 sim.CreateArmy(i, a.Location, a.Regiments, 1.0);
 
+        sim.InitHarvest();
         // Settle satisfaction at its target and fill caches so the first month is not a jump.
         for (int p = 0; p < st.Provinces.Length; p++)
             foreach (var g in st.Provinces[p].Pops)
@@ -134,8 +135,10 @@ public sealed partial class Simulation
         Run("battles", ProcessBattles);
         Run("sieges", ProcessSieges);
         Run("army_recovery", DailyArmyRecovery);
+        Run("campaign", DailyCampaign);
         Run("realm_sync", DailyRealm);
         Run("events", RunDueEvents);
+        Run("disease", DailyDisease);
         if (date.IsFirstOfMonth) MonthlyUpdate();
         if (date.IsFirstOfYear) Run("yearly_population", YearlyUpdate);
         Run("ai", Ai.DailyUpdate);
@@ -181,6 +184,8 @@ public sealed partial class Simulation
             case EventKind.CharacterYearly: OnCharacterYearly(e.A); break;
             case EventKind.CharacterDeath: OnCharacterDeathEvent(e.A, (DeathCause)e.B); break;
             case EventKind.CharacterBirth: OnCharacterBirth(e.A, e.B); break;
+            case EventKind.DiseaseIntroduction: OnDiseaseIntroduction(e); break;
+            case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
             case EventKind.LordThink: RunTimed("realm_lords", e.A, OnLordThink); break;
             case EventKind.GripRecompute: RunTimed("realm_crowns", e.A, OnRealmMonth); break;
             default:
@@ -190,6 +195,7 @@ public sealed partial class Simulation
 
     void MonthlyUpdate()
     {
+        Run("harvest", MonthlyHarvest);
         Run("monthly_population", MonthlyPopulation);
         Run("monthly_economy", MonthlyEconomy);
         Run("reinforce", ReinforceArmies);

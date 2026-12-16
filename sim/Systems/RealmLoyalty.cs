@@ -119,6 +119,8 @@ public sealed partial class Simulation
                 case 3: v += r.MarriedToRulingHouse; b?.Add("Married into the ruling house", r.MarriedToRulingHouse); break;
             }
         }
+        // Other systems' terms (RealmHooks.cs).
+        v += LoyaltyHooks(l, b);
         return Math.Clamp(v, -100, 100);
     }
 

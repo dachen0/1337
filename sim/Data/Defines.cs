@@ -42,6 +42,71 @@ public sealed class Defines
     public double AssimilationYearly = 0.01;
     public double ConversionYearly = 0.008;
 
+    // --- Harvest, food, prices and famine (Harvest.cs; docs/design/harvests.md) ---
+    // Food is counted in rations: one ration feeds one person for a year at subsistence.
+    /// <summary>Month (1-12) the harvest comes in; the food year runs from it to the next.</summary>
+    public int HarvestMonth = 8;
+    /// <summary>Rations a head eats in a year when food is plentiful at a normal price (above subsistence: ale, fodder, a better diet).</summary>
+    public double FoodNormalRation = 1.3;
+    /// <summary>Standard deviation of a province's yearly yield factor on average land (before terrain and latitude).</summary>
+    public double HarvestVariability = 0.2;
+    /// <summary>Negative skew of yields: failures are deeper than bumper years are high.</summary>
+    public double HarvestSkew = 0.15;
+    /// <summary>Extra variability towards the poles: × (1 + this) at the pole, from half-way there.</summary>
+    public double HarvestColdVariability = 0.4;
+    public double HarvestMin = 0.1;
+    public double HarvestMax = 1.6;
+    /// <summary>Correlation of a province's weather with last year's (seed corn, persistent patterns).</summary>
+    public double WeatherPersistence = 0.25;
+    /// <summary>Feature sizes of the weather field in map pixels, and the weights of the large, regional and local parts.</summary>
+    public double WeatherLargeScale = 1500;
+    public double WeatherRegionalScale = 400;
+    public double WeatherLargeWeight = 0.7;
+    public double WeatherRegionalWeight = 0.55;
+    public double WeatherLocalWeight = 0.35;
+    /// <summary>Food per worker rises by this × the share of the province's food jobs left vacant (better land per head when the land is not full).</summary>
+    public double FoodLandAbundance = 0.5;
+    /// <summary>Share of a year's need a province keeps in store without granaries, and the yearly spoilage of stores.</summary>
+    public double FoodStoreBase = 0.08;
+    public double FoodSpoilage = 0.2;
+    /// <summary>Price elasticity of food demand (King's law ≈ 0.4): the price index is (supply / normal)^(-1/elasticity).</summary>
+    public double FoodPriceElasticity = 0.4;
+    /// <summary>Elasticity above the normal ration: surplus goes to ale, fodder and a better diet, so prices fall less steeply.</summary>
+    public double FoodSurplusElasticity = 1.0;
+    public double FoodPriceMin = 0.4;
+    public double FoodPriceMax = 5.0;
+    /// <summary>Trade after the harvest: cost per day of overland carting and per sea crossing, as a share of the price.</summary>
+    public double FoodTradeLandCost = 0.025;
+    public double FoodTradeSeaBase = 0.08;
+    public double FoodTradeSeaPerZone = 0.03;
+    /// <summary>Sea zones a cargo crosses at most in one leg (longer voyages go port to port).</summary>
+    public int FoodTradeSeaRange = 2;
+    /// <summary>Extra cost of trading across a border (tolls, staples).</summary>
+    public double FoodTradeBorderCost = 0.08;
+    /// <summary>Most food a route can carry in a year, as a share of the smaller end's yearly need.</summary>
+    public double FoodTradeLandCapacity = 0.12;
+    public double FoodTradeSeaCapacity = 0.3;
+    public int FoodTradePasses = 6;
+    /// <summary>Hunger starts when the yearly ration per head falls below this (the poor first) and is total at the second.</summary>
+    public double HungerStart = 1.0;
+    public double HungerFull = 0.5;
+    /// <summary>Extra yearly deaths at total hunger (scaled by hunger squared and the class's vulnerability).</summary>
+    public double FamineMortality = 0.15;
+    /// <summary>Yearly growth change at total hunger (fewer births).</summary>
+    public double FamineFertility = -0.02;
+    /// <summary>Satisfaction target change at total hunger, and per 100% the food price is above normal (up to +200%).</summary>
+    public double FamineSatisfaction = -0.5;
+    public double FoodPriceSatisfaction = -0.1;
+    /// <summary>Share of the crown's take left unpaid (arrears) at total hunger.</summary>
+    public double FamineArrears = 0.5;
+    /// <summary>A province counts as in famine (messages, statistics) at this hunger.</summary>
+    public double FamineThreshold = 0.25;
+    /// <summary>Gold for a thousand rations of grain at a normal price, and the mark-up on grain bought from abroad.</summary>
+    public double GrainGoldPerRation = 6;
+    public double GrainImportPremium = 0.5;
+    /// <summary>Satisfaction target change in provinces in famine while the crown remits its taxes.</summary>
+    public double RemitTaxesSatisfaction = 0.1;
+
     // --- Military ---
     public int RegimentSize = 1000;
     public double RegimentCost = 10;
@@ -59,6 +124,107 @@ public sealed class Defines
     public double MinSiegeMen = 1000;
     public double MovePixelsPerDay = 12;
     public double RetreatSpeed = 1.5;
+
+    // --- Campaigning: seasons, supply, attrition, devastation (docs/design/campaigning.md) ---
+    // Map scale: NeighborDays = pixels / MovePixelsPerDay, and an army on campaign covers about 19 km a
+    // calendar day, so one map pixel is about 19 / 12 = 1.6 km. Used only for display.
+    public double CampaignKmPerPixel = 1.6;
+    /// <summary>Latitude (degrees) of the top and bottom rows of the map; south of 0 the seasons are reversed.</summary>
+    public double CampaignLatTop = 70;
+    public double CampaignLatBottom = -70;
+    /// <summary>|latitude| where winters start to bite, and the band over which they reach full strength.</summary>
+    public double CampaignColdLat = 20;
+    public double CampaignColdSpan = 45;
+    // Month tables, January..December, for a mid-latitude place (northern hemisphere).
+    public double[] CampaignFoodByMonth = { 0.6, 0.5, 0.45, 0.45, 0.6, 0.8, 1.0, 1.25, 1.3, 1.15, 0.9, 0.7 };
+    public double[] CampaignWinterByMonth = { 1.0, 0.9, 0.5, 0.1, 0, 0, 0, 0, 0, 0.1, 0.4, 0.8 };
+    public double[] CampaignMudByMonth = { 0.1, 0.3, 0.7, 0.5, 0.2, 0, 0, 0, 0.1, 0.4, 0.6, 0.3 };
+    public double[] CampaignHeatByMonth = { 0, 0, 0, 0, 0.2, 0.5, 0.9, 1.0, 0.7, 0.3, 0, 0 };
+    /// <summary>Per terrain id; missing terrains count 1 (supply) or 0 (winter, frost).</summary>
+    public Dictionary<string, double> CampaignTerrainSupply = new()
+        { ["farmland"] = 1.2, ["forest"] = 0.8, ["hills"] = 0.85, ["mountains"] = 0.6, ["marsh"] = 0.7, ["desert"] = 0.5, ["tundra"] = 0.6 };
+    public Dictionary<string, double> CampaignTerrainWinter = new() { ["mountains"] = 0.35, ["hills"] = 0.1, ["tundra"] = 0.2 };
+    public Dictionary<string, double> CampaignTerrainDisease = new() { ["marsh"] = 0.6, ["desert"] = 0.3 };
+    public Dictionary<string, double> CampaignTerrainFrost = new() { ["marsh"] = 0.35, ["tundra"] = 0.2 };
+    // Movement.
+    public double CampaignMudSlow = 0.3;
+    public double CampaignSnowSlow = 0.45;
+    public double CampaignMinSpeed = 0.35;
+    public double CampaignRaidSpeed = 0.6;
+    // Supply capacity: men fed per month.
+    public double SupplyFriendlyPerHead = 0.06;
+    public double SupplyNeighborPerHead = 0.02;
+    public double SupplyForagePerHead = 0.3;
+    /// <summary>Share of the realm's surplus the crown's purveyors bring to its armies in its own land at war.</summary>
+    public double SupplyPurveyance = 0.5;
+    public double SupplyRaidForage = 1.5;
+    public double SupplySeaMen = 3000;
+    public double SupplyBaseMen = 300;
+    public double SupplyDevastationLoss = 0.9;
+    // Attrition: shares of an army's men lost per month.
+    public double AttritionDisease = 0.010;
+    public double AttritionDiseaseRefMen = 10000;
+    public double AttritionDiseaseSizeExp = 0.25;
+    public double AttritionHeatDisease = 0.5;
+    public double AttritionCampFoulingDays = 60;
+    public double AttritionCampFoulingMax = 1.5;
+    public double AttritionSiegeDisease = 1.5;
+    public double AttritionExposure = 0.06;
+    public double AttritionSiegeExposure = 1.5;
+    public double AttritionHunger = 0.15;
+    public double AttritionHungerMaxExcess = 3;
+    public double AttritionDesertion = 0.005;
+    public double AttritionDebtDesertion = 3;
+    public double AttritionLowMoraleDesertion = 2;
+    public double AttritionHomeDisease = 0.2;
+    public double AttritionHomeExposure = 0.1;
+    public double AttritionHomeDesertion = 0.1;
+    public double AttritionMax = 0.6;
+    public double HungerMoraleDaily = 0.02;
+    // Who goes home: the rest of each kind of loss dies.
+    public double DesertShareDisease = 0.15;
+    public double DesertShareExposure = 0.3;
+    public double DesertShareHunger = 0.6;
+    public double StragglersReturnMonthly = 0.2;
+    // Devastation (0..1): monthly rates at full pressure, scaled by what is left (1 - devastation).
+    public double DevastationForage = 0.3;
+    public double DevastationOccupiedForage = 0.5;
+    public double DevastationRequisition = 0.15;
+    public double DevastationRaid = 2.0;
+    public double DevastationRaidMenPerHead = 0.1;
+    public double DevastationSiege = 0.1;
+    public double DevastationBattleDaily = 0.01;
+    public double DevastationRecovery = 0.03;
+    public double DevastationRecoveryFlat = 0.002;
+    public double DevastationOutputLoss = 0.8;
+    /// <summary>Share of the harvest lost at full devastation (burned fields, lost seed corn and plough beasts).</summary>
+    public double DevastationHarvestLoss = 0.5;
+    public double DevastationSatisfaction = -0.2;
+    public double PlunderPerPop = 0.1;
+    // Sieges: the garrison's stores, and how much faster a starving garrison gives in.
+    public double SiegeStoreDays = 60;
+    public double SiegeStoreDaysPerFortLevel = 45;
+    public double SiegeStarvation = 1.0;
+    public double SiegeStarvationRampDays = 60;
+
+    // --- Geography layers (map/geography.json; docs/design/geography.md). Every consumer is off by default so the ---
+    // --- world's calibration does not move until it is switched on. ---
+    /// <summary>A border formed by a river takes extra days to cross, by river class 0..3 (none, minor, navigable, great).</summary>
+    public bool GeoRiverCrossings = false;
+    public double[] GeoRiverCrossingDays = { 0, 0, 1, 2 };
+    /// <summary>Passes are the way over a range (days ×geo_pass_factor); other borders across a range cost ×geo_ridge_factor.</summary>
+    public bool GeoMountainPasses = false;
+    public double GeoPassFactor = 0.8;
+    public double GeoRidgeFactor = 1.5;
+    /// <summary>CarriageCost: goods moved along a navigable river cost these fractions of land carriage (per km).</summary>
+    public bool GeoRiverCarriage = false;
+    public double GeoCarriageDownstream = 0.2;
+    public double GeoCarriageUpstream = 0.4;
+    public int GeoNavigableClass = 2;
+    /// <summary>HarvestSensitivity: dry, erratic rainfall and short growing seasons make harvests swing more.</summary>
+    public bool GeoHarvestClimate = false;
+    public double GeoHarvestShortSeason = 200;
+    public double GeoHarvestColdWeight = 0.6;
 
     // --- War and peace ---
     public double BattleScorePerThousand = 1.5;

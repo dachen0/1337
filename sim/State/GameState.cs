@@ -26,6 +26,8 @@ public sealed class GameState
     public List<PeaceOffer> Offers = new();
     /// <summary>Future events (births, deaths, lords' decision days, pay days...).</summary>
     public EventQueue Events = new();
+    /// <summary>Outbreaks, immunity and infected armies (sim/Systems/Disease.cs).</summary>
+    public EpidemicState Epidemics = new();
 
     /// <summary>Living characters and the dead who still matter for family history, sorted by id.</summary>
     public List<Character> Characters = new();
@@ -36,6 +38,9 @@ public sealed class GameState
     public RealmState Realm = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
+
+    /// <summary>Thousands dead of hunger since the game began (Harvest.cs).</summary>
+    public double FamineDeaths;
 }
 
 public sealed class ProvinceState
@@ -49,6 +54,32 @@ public sealed class ProvinceState
     public int SiegeBy = -1;
     public double SiegeProgress;
     public double SiegeRequired;
+    /// <summary>Day the current siege began (campaigning: the garrison's stores run out).</summary>
+    public int SiegeStartDay;
+    /// <summary>0..1: land stripped by foraging, raids, sieges and battles; recovers over years.</summary>
+    public double Devastation;
+
+    // Harvest and food (Harvest.cs). Food is in thousands of rations; a ration feeds one person for a year.
+    /// <summary>This year's weather, in standard deviations (positive is good for crops).</summary>
+    public double Weather;
+    /// <summary>This year's yield against a normal year (weather and modifiers).</summary>
+    public double HarvestFactor = 1;
+    /// <summary>Food gathered at the last harvest, and what a normal year would have given then.</summary>
+    public double Harvested, NormalHarvest;
+    /// <summary>Food left to eat until the next harvest.</summary>
+    public double Food;
+    /// <summary>Food kept in reserve from one harvest to the next.</summary>
+    public double Stores;
+    /// <summary>Net food bought in (positive) or sold away (negative) after the last harvest.</summary>
+    public double FoodTrade;
+    /// <summary>Yearly rations per head being eaten now (food in hand spread to the next harvest).</summary>
+    public double Ration;
+    /// <summary>Local food price, 1 = normal.</summary>
+    public double FoodPrice = 1;
+    /// <summary>0..1: how far people here go hungry (the poor first).</summary>
+    public double Hunger;
+    /// <summary>Thousands dead of hunger since the last harvest, and in the food year before it.</summary>
+    public double FamineDeaths, FamineDeathsLastYear;
     /// <summary>Lord holding the province (<see cref="RealmState.Lords"/>), or -1 for the crown's own domain.</summary>
     public int Holder = -1;
     /// <summary>Travel days (by messenger) from the holder's nearest seat, as of the last grip recompute.</summary>
@@ -97,6 +128,11 @@ public sealed class Country
     public int Regent = -1;
     /// <summary>Rulers in order, the current one last.</summary>
     public List<Reign> Reigns = new();
+    /// <summary>Deserters and invalids on their way home; they rejoin the manpower pool over a few months.</summary>
+    public double Stragglers;
+    /// <summary>Grain policies (Harvest.cs): no food leaves the country; no taxes from provinces in famine.</summary>
+    public bool GrainExportBan;
+    public bool RemitTaxes;
 }
 
 public sealed class Army
@@ -111,6 +147,10 @@ public sealed class Army
     /// <summary>Provinces still to march through; the last one is the destination.</summary>
     public List<int> Path = new();
     public double MoveProgress;
+    /// <summary>Normal, or Raid: move slowly and lay waste to hostile land for plunder (campaigning).</summary>
+    public ArmyStance Stance;
+    /// <summary>Days the army has stood in one place; camp disease grows with it.</summary>
+    public int CampDays;
     public bool Retreating;
     /// <summary>Character leading the army, or -1.</summary>
     public int Commander = -1;

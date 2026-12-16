@@ -382,10 +382,29 @@ public sealed partial class Simulation
     {
         if (c < 0 || c >= State.Countries.Count || !State.Countries[c].Alive) return;
         Schedule(State.Day + 30, EventKind.GripRecompute, c);
+        KeepCapitalInDomain(c);
         RecomputeGrip(c);
         UpdateWarRate(c);
         CheckRebellion(c);
         if (!IsPlayer(c)) CrownAi(c);
+    }
+
+    /// <summary>
+    /// The crown sits on its own land: when its capital has moved into a lordship (after a loss), the capital
+    /// becomes domain; the lord keeps the rest (moving its seat if it sat there) or, with nothing else, is landless.
+    /// </summary>
+    void KeepCapitalInDomain(int c)
+    {
+        if (c < 0 || c >= State.Countries.Count || !State.Countries[c].Alive) return;
+        int cap = State.Countries[c].Capital;
+        if (cap < 0 || State.Provinces[cap].Holder < 0) return;
+        var l = State.Realm.Lords[State.Provinces[cap].Holder];
+        State.Provinces[cap].Holder = -1;
+        RealmChanged();
+        var rest = HoldingsOf(l.Id);
+        if (rest.Count == 0) { EndLord(l, LordEnd.Landless); return; }
+        if (l.Seat == cap) l.Seat = rest.OrderByDescending(TotalPop).ThenBy(p => p).First();
+        Remember(l, $"The crown took {ProvinceName(cap)} for its seat", -5);
     }
 
     /// <summary>Daily: lordships follow changes of province owner (peace treaties, annexation, the console).</summary>
@@ -462,7 +481,7 @@ public sealed partial class Simulation
             touched.Add(seatOwner);
             Post(MessageKind.Info, $"{LordName(l)} now holds its lands of {CountryName(seatOwner)}, which took them from {CountryName(oldRealm)}.", seatOwner, oldRealm);
         }
-        foreach (int c in touched) if (c >= 0) RecomputeGrip(c);
+        foreach (int c in touched) if (c >= 0) { KeepCapitalInDomain(c); RecomputeGrip(c); }
     }
 
     /// <summary>A lord and its house go over to another realm with the lands it holds.</summary>
@@ -593,6 +612,17 @@ public sealed partial class Simulation
     {
         EnsureRealmCache();
         return house >= 0 && house < houseHeldLordship.Length && houseHeldLordship[house];
+    }
+
+    /// <summary>
+    /// Where a character lives, for local hazards such as epidemics: a lord's family at the lordship's seat, everyone
+    /// else at their country's capital (or -1 if it has none).
+    /// </summary>
+    public int ResidenceOf(Character c)
+    {
+        if (c.Country < 0 || c.Country >= State.Countries.Count) return -1;
+        if (c.House >= 0 && LordOfHouse(c.House) is { } l && l.Realm == c.Country) return l.Seat;
+        return State.Countries[c.Country].Capital;
     }
 
     // ------------------------------------------------------------------ memories

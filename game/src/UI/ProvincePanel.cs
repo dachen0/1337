@@ -37,7 +37,7 @@ public partial class ProvincePanel : PanelContainer
         if (p < 0) { shownProvince = -1; return; }
         var sim = main.Sim;
         var ps = sim.State.Provinces[p];
-        string sig = $"{p}|{sim.EconomyVersion}|{sim.OwnershipVersion}|{sim.DiplomacyVersion}|{sim.ArmiesAt(p).Count}|{ps.SiegeBy}|{main.Player}|{(int)(sim.C(Math.Max(0, main.Player)).Treasury / 5)}|{sim.RealmVersion}";
+        string sig = $"{p}|{sim.EconomyVersion}|{sim.OwnershipVersion}|{sim.DiplomacyVersion}|{sim.ArmiesAt(p).Count}|{ps.SiegeBy}|{main.Player}|{(int)(sim.C(Math.Max(0, main.Player)).Treasury / 5)}|{sim.DiseaseVersion}|{sim.RealmVersion}";
         double now = Time.GetTicksMsec() / 1000.0;
         // Rebuild when something shown changed, but not more than about once a second while
         // the game runs, so tooltips stay open long enough to read.
@@ -83,6 +83,7 @@ public partial class ProvincePanel : PanelContainer
         foreach (var (k, v) in terrain.Modifiers) tb.Add(Data(k), v);
         body.AddChild(Ui.Text($"{terrain.Name} · {goods?.Name ?? "no goods"} (price {Ui.F(goods?.Price ?? 0, 2)})" + (pd.Coastal ? " · coastal" : ""), 13, Ui.Dim,
             $"Terrain: {terrain.Name}\nMovement cost ×{Ui.F(terrain.MovementCost, 1)}\n" + (tb.Lines.Count > 0 ? tb.Format("Terrain modifiers", 0).Split('\n', 2)[1] : "No modifiers")));
+        GeoUi.AddProvinceRows(body, sim, p);
 
         // Economy.
         body.AddChild(new HSeparator());
@@ -119,6 +120,9 @@ public partial class ProvincePanel : PanelContainer
         BuildRealm(sim, p);
         if (ps.SiegeBy >= 0)
             body.AddChild(Ui.Text($"Besieged by {sim.CountryName(ps.SiegeBy)}: {Ui.F(ps.SiegeProgress, 0)} of ~{Ui.F(ps.SiegeRequired, 0)} days", 13, Ui.Bad, width: 360));
+        CampaignUi.AddProvinceRows(body, sim, p, player);
+
+        FoodSection(sim, p, player);
 
         // Pops.
         body.AddChild(new HSeparator());
@@ -142,6 +146,7 @@ public partial class ProvincePanel : PanelContainer
                 $"Satisfaction {Ui.Pct(g.Satisfaction)}, moving towards {Ui.Pct(target)}.\n" + satB.Format("Target", target).Split('\n', 2)[^1]));
         }
         body.AddChild(Grid(5, pops.ToArray()));
+        DiseasePanel.Add(body, sim, p);
 
         // Jobs.
         body.AddChild(new HSeparator());
@@ -379,6 +384,93 @@ public partial class ProvincePanel : PanelContainer
         sb.Append($"\n\nUnemployed pops are less satisfied ({Breakdown.SignedPct(sim.D.SatisfactionUnemployment)} for a class with no work at all) " +
                   $"and grow more slowly ({Ui.Signed(sim.D.GrowthUnemployment * 100, 1)}% a year).");
         return sb.ToString();
+    }
+
+    /// <summary>Harvest and food (Harvest.cs): this year's harvest against normal, the food balance, stores, price and famine.</summary>
+    void FoodSection(Simulation sim, int p, int player)
+    {
+        var ps = sim.State.Provinces[p];
+        double pop = sim.TotalPop(p);
+        if (pop <= 0) return;
+        body.AddChild(new HSeparator());
+        body.AddChild(Ui.Header("Harvest and food"));
+        var d = sim.D;
+        int months = sim.MonthsLeftAfterThis;
+        string next = global::Sim.Date.MonthNames[d.HarvestMonth - 1];
+
+        var yb = new Breakdown();
+        double yieldNow = sim.YieldFactor(p, yb);
+        var vb = new Breakdown();
+        double sigma = sim.YieldVariability(p, vb);
+        var nb = new Breakdown();
+        double normalNow = sim.NormalHarvestOf(p, nb);
+        string harvestTip = $"Last harvest: {Ui.F(ps.Harvested, 1)}k rations against {Ui.F(ps.NormalHarvest, 1)}k in a normal year " +
+                            $"(a ration feeds one person for a year).\nYield {Ui.Pct(ps.HarvestFactor)} of normal: the weather that year, " +
+                            "shared with the neighbours (bad years strike whole regions), and anything that spoiled the fields.\n\n" +
+                            yb.Format("Yield factor from this year's weather", yieldNow) + "\n\n" + vb.Format("Year-to-year swing (one standard deviation)", sigma) +
+                            "\n\n" + nb.Format("A normal harvest now (thousands of rations)", normalNow, 1) +
+                            "\n\nFewer hands bring in less; where the land is not full each hand gets more from it." +
+                            $"\nThe next harvest comes in on 1 {next}.";
+        double need = sim.FoodNeed(p);
+        double ration = sim.RationPerHead(p);
+        double hunger = ps.Hunger;
+        string balanceTip = $"Food year from 1 {next}:\n  Harvest: {Ui.F(ps.Harvested, 1)}k rations\n" +
+                            $"  Trade: {Ui.Signed(ps.FoodTrade, 1)}k ({(ps.FoodTrade >= 0 ? "bought in" : "sold away")})\n" +
+                            $"  Need at the normal ration ({Ui.F(d.FoodNormalRation, 1)} a head): {Ui.F(need, 1)}k a year\n" +
+                            $"Food in hand: {Ui.F(ps.Food, 1)}k for the {months} month{(months == 1 ? "" : "s")} after this one; eating {Ui.F(ration, 2)} rations a head a year " +
+                            $"({Ui.Pct(ration / d.FoodNormalRation)} of the normal ration).\n\n" +
+                            "After the harvest, food goes from cheap places to dear ones while the price gap pays for the carriage: " +
+                            "short distances overland, far by sea, more easily inside a realm, never between enemies." +
+                            $"\nThe poor go hungry below {Ui.F(d.HungerStart, 2)} rations a head; everyone does at {Ui.F(d.HungerFull, 2)}.";
+        var cb = new Breakdown();
+        double cap = sim.StoreCapacity(p, cb);
+        var sb = new Breakdown();
+        double spoil = sim.StoreSpoilage(p, sb);
+        string storeTip = $"Food kept back from good years against bad ones: {Ui.F(ps.Stores, 1)}k rations.\n" +
+                          "Released into the market at the next harvest; refilled from any surplus beyond a year's normal eating.\n\n" +
+                          cb.Format("Room in store (share of a year's need)", cap > 0 ? cap / Math.Max(1e-9, need) : 0, 2) +
+                          $" = {Ui.F(cap, 1)}k\n\n" + sb.Format("Lost each year", spoil, 2) + "\nGranaries hold more and lose less.";
+        double price = ps.FoodPrice;
+        string priceTip = $"Food price ×{Ui.F(price, 2)} of normal.\nDemand for bread hardly falls when it gets dear, so a small shortfall raises " +
+                          $"the price a lot (King's law): the price is (ration ÷ normal ration)^(-1/{Ui.F(d.FoodPriceElasticity, 1)}).\n" +
+                          $"  A tenth short: ×{Ui.F(sim.PriceAtRation(d.FoodNormalRation * 0.9), 2)}; a fifth: ×{Ui.F(sim.PriceAtRation(d.FoodNormalRation * 0.8), 2)}; " +
+                          $"a third: ×{Ui.F(sim.PriceAtRation(d.FoodNormalRation * 2 / 3), 2)}.\n" +
+                          "Farm work here is worth its harvest at this price. Dear food makes the poor less content.";
+        string famineTip = hunger <= 0
+            ? "Nobody is going hungry here."
+            : $"Hunger {Ui.Pct(hunger)}: share of the people (the poor first) without enough to eat.\n" +
+              $"  Extra deaths: {Ui.F(d.FamineMortality * hunger * hunger * 100, 1)}% a year among the poor; fewer births; less content; dues in arrears.\n" +
+              $"  Died of hunger since the harvest: {Ui.F(ps.FamineDeaths * 1000, 0)}" +
+              (ps.FamineDeathsLastYear > 0 ? $"; the year before: {Ui.F(ps.FamineDeathsLastYear * 1000, 0)}" : "");
+        string famineText = hunger >= d.FamineThreshold ? $"Famine ({Ui.Pct(hunger)} hungry)" : hunger > 0 ? $"Dearth ({Ui.Pct(hunger)} hungry)" : "None";
+        body.AddChild(Grid(2,
+            Ui.Text("Harvest"), Ui.Text($"{Ui.Pct(ps.HarvestFactor)} of normal", 0, Ui.Gradient((ps.HarvestFactor - 0.5) / 0.9), harvestTip),
+            Ui.Text("Food"), Ui.Text($"{Ui.F(ration, 2)} a head ({Ui.Pct(ration / d.FoodNormalRation)})", 0, ration < d.HungerStart ? Ui.Bad : null, balanceTip),
+            Ui.Text("Trade"), Ui.Text(Math.Abs(ps.FoodTrade) < 0.05 ? "Little" : $"{Ui.Signed(ps.FoodTrade, 1)}k rations", 0, null, balanceTip),
+            Ui.Text("Stores"), Ui.Text($"{Ui.F(ps.Stores, 1)}k of {Ui.F(cap, 1)}k", 0, null, storeTip),
+            Ui.Text("Food price"), Ui.Text($"×{Ui.F(price, 2)}", 0, price > 1.5 ? Ui.Bad : price < 0.8 ? Ui.Good : null, priceTip),
+            Ui.Text("Hunger"), Ui.Text(famineText, 0, hunger >= d.FamineThreshold ? Ui.Bad : hunger > 0 ? Ui.Gold : Ui.Dim, famineTip)));
+
+        if (player < 0 || ps.Owner != player) return;
+        var c = sim.C(player);
+        double shortfall = sim.FoodShortfall(p);
+        if (shortfall > 0.005)
+        {
+            double cost = shortfall * sim.GrainImportCost(p);
+            var why = sim.CannotBuyGrain(player, p, shortfall);
+            body.AddChild(Ui.Btn($"Buy grain from abroad ({Ui.F(cost, 0)}g)", () => Main.I.Do(new BuyGrainCmd(player, p, shortfall)),
+                why ?? $"Buy {Ui.F(shortfall * 1000, 0)} rations from abroad, enough for the normal ration until the harvest, " +
+                       $"at ×{Ui.F(Math.Max(1, price), 2)} the normal price plus {Ui.Pct(d.GrainImportPremium)} for the voyage.", why != null));
+        }
+        var row = Ui.Row(6);
+        row.AddChild(Ui.Btn(c.GrainExportBan ? "Allow grain exports" : "Ban grain exports",
+            () => Main.I.Do(new SetGrainPolicyCmd(player, GrainPolicy.ExportBan, !c.GrainExportBan)),
+            (c.GrainExportBan ? "Grain exports are banned. " : "") + Simulation.GrainPolicyEffect(GrainPolicy.ExportBan)));
+        row.AddChild(Ui.Btn(c.RemitTaxes ? "Collect taxes in famine" : "Remit taxes in famine",
+            () => Main.I.Do(new SetGrainPolicyCmd(player, GrainPolicy.RemitTaxes, !c.RemitTaxes)),
+            (c.RemitTaxes ? "Taxes are remitted in provinces in famine. " : "") + Simulation.GrainPolicyEffect(GrainPolicy.RemitTaxes) +
+            $"\nSatisfaction there {Breakdown.SignedPct(d.RemitTaxesSatisfaction)}; crown taxes there {Breakdown.SignedPct(-1)}."));
+        body.AddChild(row);
     }
 
     static GridContainer Grid(int columns, params Control[] cells)

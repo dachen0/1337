@@ -303,39 +303,49 @@ public sealed partial class Simulation
             eff += more;
             crownB?.Pct(extra.Name, more);
         }
-        double factor = Math.Max(0, 1 + eff);
-        if (ps.Holder < 0)
+        var l = ps.Holder >= 0 ? State.Realm.Lords[ps.Holder] : null;
+        if (l != null && eff != 0) lordB?.Pct("Tax efficiency", eff);
+        var t = new SplitTerms
         {
-            double yield = RR.DomainYield;
-            double rent = d.RentShare * yield * grip, tax = d.TaxShare * grip;
+            Province = p, Holder = ps.Holder, Grip = grip, Rent = d.RentShare, Efficiency = eff,
+            Yield = l == null ? RR.DomainYield : 1, Tax = l == null ? d.TaxShare : 0,
+            Owed = l != null ? OwedShare(l) : 1, Compliance = l?.Compliance ?? 1,
+        };
+        // Other systems' terms (RealmHooks.cs): harvests, and whatever is added later.
+        SplitHooks(ref t, crownB, lordB);
+        grip = t.Grip;
+        double factor = Math.Max(0, 1 + t.Efficiency);
+        if (l == null)
+        {
+            double rent = t.Rent * t.Yield * grip, tax = t.Tax * grip;
             if (crownB != null)
             {
-                InsertBase(crownB, $"Rent from the crown's own land: {Breakdown.Num(d.RentShare * 100, 0)}% × {Breakdown.Num(yield * 100, 0)}% reaching the crown × grip {Breakdown.Num(grip * 100, 0)}%", rent);
-                InsertBase(crownB, $"Crown taxes: {Breakdown.Num(d.TaxShare * 100, 0)}% × grip {Breakdown.Num(grip * 100, 0)}%", tax);
+                InsertBase(crownB, $"Rent from the crown's own land: {Breakdown.Num(t.Rent * 100, 0)}% × {Breakdown.Num(t.Yield * 100, 0)}% reaching the crown × grip {Breakdown.Num(grip * 100, 0)}%", rent);
+                if (tax > 0) InsertBase(crownB, $"Crown taxes: {Breakdown.Num(t.Tax * 100, 0)}% × grip {Breakdown.Num(grip * 100, 0)}%", tax);
             }
             lordB?.Note("Crown land: no lord takes a share");
-            double take = Math.Clamp((rent + tax) * factor, 0, 1);
+            double take = Math.Clamp((rent + tax + t.CrownExtra) * factor, 0, 1);
             return new TakeSplit(take, take, 0, grip, 1, 1);
         }
-        var l = State.Realm.Lords[ps.Holder];
-        double owed = OwedShare(l), comp = l.Compliance;
-        double lordTake = Math.Clamp(d.RentShare * grip * factor, 0, 1);
+        double owed = t.Owed, comp = t.Compliance;
+        double lordTake = Math.Clamp(t.Rent * grip * factor, 0, 1);
         double dues = lordTake * owed * comp;
         string house = $"House {HouseName(l.House)}";
         if (crownB != null)
-            InsertBase(crownB, $"Dues from {house}: rent {Breakdown.Num(d.RentShare * 100, 0)}% × grip {Breakdown.Num(grip * 100, 0)}% × owed " +
-                               $"{Breakdown.Num(owed * 100, 0)}% × compliance {Breakdown.Num(comp * 100, 0)}%", d.RentShare * grip * owed * comp);
+            InsertBase(crownB, $"Dues from {house}: rent {Breakdown.Num(t.Rent * 100, 0)}% × grip {Breakdown.Num(grip * 100, 0)}% × owed " +
+                               $"{Breakdown.Num(owed * 100, 0)}% × compliance {Breakdown.Num(comp * 100, 0)}%", t.Rent * grip * owed * comp);
         if (lordB != null)
         {
-            lordB.Base($"Rent: {Breakdown.Num(d.RentShare * 100, 0)}% × grip {Breakdown.Num(grip * 100, 0)}%", d.RentShare * grip);
-            lordB.Base($"Less dues paid to the crown ({Breakdown.Num(owed * comp * 100, 1)}%)", -d.RentShare * grip * owed * comp);
-            if (eff != 0) lordB.Pct("Tax efficiency", eff);
+            InsertBase(lordB, $"Rent: {Breakdown.Num(t.Rent * 100, 0)}% × grip {Breakdown.Num(grip * 100, 0)}%", t.Rent * grip);
+            InsertBase(lordB, $"Less dues paid to the crown ({Breakdown.Num(owed * comp * 100, 1)}%)", -t.Rent * grip * owed * comp);
         }
-        return new TakeSplit(lordTake, dues, lordTake - dues, grip, owed, comp);
+        double crownShare = Math.Clamp(dues + t.CrownExtra * factor, 0, 1);
+        double lordShare = Math.Clamp(lordTake - dues + t.LordExtra * factor, 0, 1);
+        return new TakeSplit(lordTake + (t.CrownExtra + t.LordExtra) * factor, crownShare, lordShare, grip, owed, comp);
     }
 
     /// <summary>Base lines go before the modifier lines that <see cref="ProvinceMod"/> has already written.</summary>
-    static void InsertBase(Breakdown b, string label, double v)
+    internal static void InsertBase(Breakdown b, string label, double v)
     {
         int i = 0;
         while (i < b.Lines.Count && b.Lines[i].Kind == Breakdown.Kind.Base) i++;

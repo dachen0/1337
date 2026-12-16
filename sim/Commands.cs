@@ -19,6 +19,16 @@ public sealed record OfferPeaceCmd(int Country, int WarId, int Beneficiary, int[
 public sealed record RespondPeaceCmd(int Country, int OfferId, bool Accept) : Command(Country);
 /// <summary>Puts a character at the head of an army (CharacterId -1 removes the commander).</summary>
 public sealed record AssignCommanderCmd(int Country, int ArmyId, int CharacterId) : Command(Country);
+/// <summary>Campaigning: march normally, or raid (chevauchée) hostile land for plunder.</summary>
+public sealed record SetStanceCmd(int Country, int ArmyId, ArmyStance Stance) : Command(Country);
+/// <summary>Splits regiments off into a new army in the same province (to spread armies over the land that feeds them).</summary>
+public sealed record SplitArmyCmd(int Country, int ArmyId, int Regiments) : Command(Country);
+/// <summary>Quarantine all the country's ports (or lift it): stops most infected ships, costs gold monthly.</summary>
+public sealed record SetQuarantineCmd(int Country, bool On) : Command(Country);
+/// <summary>Turns a grain policy on or off (Harvest.cs).</summary>
+public sealed record SetGrainPolicyCmd(int Country, GrainPolicy Policy, bool On) : Command(Country);
+/// <summary>Buys grain from abroad for one of the country's provinces: thousands of rations, paid in gold now.</summary>
+public sealed record BuyGrainCmd(int Country, int Province, double Rations) : Command(Country);
 
 public readonly record struct CommandResult(bool Ok, string Text)
 {
@@ -43,6 +53,11 @@ public sealed partial class Simulation
             OfferPeaceCmd o => DoOfferPeace(o),
             RespondPeaceCmd r => DoRespond(r),
             AssignCommanderCmd a => DoAssignCommander(a),
+            SetStanceCmd s => DoSetStance(s),
+            SplitArmyCmd s => DoSplit(s),
+            SetQuarantineCmd q => DoSetQuarantine(q),
+            SetGrainPolicyCmd g => DoGrainPolicy(g),
+            BuyGrainCmd g => DoBuyGrain(g),
             RealmCommand r => DoRealm(r),
             _ => CommandResult.Fail("Unknown command"),
         };

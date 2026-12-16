@@ -655,8 +655,12 @@ public partial class Main : Node
         }
         if (args.TryGetValue("select", out var sel))
         {
-            // A province id, "capital" for the played (or menu) country's capital, or "lord" for a lord's seat there.
+            // A province id, "capital" for the played (or menu) country's capital, or "lord" for a lord's seat there; when observing,
+            // the first living country's.
             int c = Player >= 0 ? Player : MenuCountry;
+            if (c < 0)
+                for (int i = 0; i < Sim.State.Countries.Count; i++)
+                    if (Sim.State.Countries[i].Capital >= 0) { c = i; break; }
             int p = sel == "capital" ? (c >= 0 ? Sim.C(c).Capital : -1)
                 : sel == "lord" ? (c >= 0 ? Sim.LordsOf(c).Select(l => Sim.State.Realm.Lords[l].Seat).FirstOrDefault(-1) : -1) // a lord's seat
                 : int.TryParse(sel, out var id) ? id : -1;

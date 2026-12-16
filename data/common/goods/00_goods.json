@@ -1,7 +1,10 @@
 // Trade goods. Fixed prices for now; markets with supply and demand come later.
+// food: rations (one feeds a person for a year at subsistence) a worker in the good's job produces in a normal year;
+// food goods follow the harvest and are valued at the local food price instead of a fixed one. weather: how much the
+// good's output follows the weather, 0..1 (docs/design/harvests.md).
 {
-  "grain":     { "color": "#e6cf63", "price": 1.0 },
-  "livestock": { "color": "#b5835a", "price": 1.4 },
+  "grain":     { "color": "#e6cf63", "price": 1.0, "food": 1.0, "weather": 1.0 },
+  "livestock": { "color": "#b5835a", "price": 1.4, "food": 0.85, "weather": 0.5 },
   "wool":      { "color": "#e8e1d2", "price": 1.5 },
   "horses":    { "color": "#8a5a3c", "price": 2.0 },
   "wine":      { "color": "#8c2f4e", "price": 2.0 },
@@ -11,6 +14,6 @@
   "copper":    { "color": "#c47a46", "price": 2.0 },
   "gold":      { "color": "#f0c419", "price": 4.0 },
   "salt":      { "color": "#f4f1ea", "price": 2.4 },
-  "fish":      { "color": "#5aa1c4", "price": 1.2 },
+  "fish":      { "color": "#5aa1c4", "price": 1.2, "food": 0.9, "weather": 0.2 },
   "spices":    { "color": "#d9662b", "price": 3.0 }
 }

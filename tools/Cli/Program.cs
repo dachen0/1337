@@ -20,6 +20,9 @@ try
         "mapgen" => MapGen(),
         "run" => Run(),
         "validate" => Validate(),
+        "campaign-probe" => CampaignProbe(),
+        "plausibility" => Plausibility.Run(opts, LoadData),
+        "geogen" => GeoGenCommand.Run(opts, root, dataDir),
         _ => Help(),
     };
 }
@@ -39,14 +42,29 @@ int Help()
                    Generate a fictional world into data/ (map/, common/cultures, common/religions, history/).
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
-                   [--demography file.csv]
+                   [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province] [--harvest] [--cull 0.4]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
+                   --campaign adds per-decade losses to attrition vs battle, army sizes against
+                   population, and devastation.
+                   --disease prints epidemic statistics; --outbreak starts one on the first day.
+                   --harvest adds harvest, food price and famine statistics per decade;
+                   --cull 0.4 removes that share of every pop at the start (a plague-sized fall).
+
+          campaign-probe
+                   Attrition rates of a 10,000-man army by month, in friendly and hostile land,
+                   within and above supply, and besieging (calibration against the design targets).
+
+          geogen   [--seed 1337] [--mods a,b] [--out file.json] [--preview file.png] [--preview-scale 4]
+                   [--minor-flow 20] [--navigable-flow 60] [--great-flow 600]
+                   Derive map/geography.json (climate, rivers, harbours, relief, passes, town sites) from
+                   the existing province map and heightmap, without changing them.
 
           validate [--mods a,b]
                    Load all data (and mods) and report every problem found.
 
+          plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]: AI-only runs checked against research targets (docs/plausibility.md).
         Common options: --root <repo dir>   --data <data dir>
         """);
     return 0;
@@ -87,6 +105,8 @@ int Validate()
     Console.WriteLine($"OK in {sw.ElapsedMilliseconds} ms: {data.Map.Width}x{data.Map.Height} map, {data.Map.Count} provinces, " +
                       $"{data.Scenario.Countries.Count} countries, {data.Buildings.Count} buildings, {data.Goods.Count} goods, " +
                       $"{data.Cultures.Count} cultures, {data.Religions.Count} religions, mods: [{string.Join(", ", data.ModIds)}]");
+    Console.WriteLine(data.Map.Geography is { } geo ? $"Geography: {geo.Rivers.Count} river lines, {geo.Borders.Count(b => b.Pass)} passes, {geo.Provinces.Count(g => g?.Harbour >= 0.65)} good harbours"
+                      : data.Map.GeographyNote ?? "Geography: none (no map/geography.json)");
     var sim = Simulation.NewGame(data);
     Console.WriteLine($"New game starts {sim.Date}; state hash {SaveGame.StateHash(sim.State)}");
     return 0;
@@ -99,29 +119,54 @@ int Run()
     var sim = Simulation.NewGame(data, (ulong)Int("seed", 1));
     var stats = opts.TryGetValue("stats", out var statsPath) ? new StringBuilder("year,alive,wars,armies,men,largest,largest_provinces,total_treasury,total_income,total_output,population,unemployed,unemployment_rate\n") : null;
     var profile = new Dictionary<string, (double Total, double Max, int Count)>();
+    var diseaseStats = opts.ContainsKey("disease") ? new DiseaseStats(sim) : null;
     if (opts.ContainsKey("profile"))
         sim.Profiler = (name, ms) =>
         {
             var (t, m, n) = profile.GetValueOrDefault(name);
             profile[name] = (t + ms, Math.Max(m, ms), n + 1);
+            diseaseStats?.Profile(name, ms);
         };
     var demography = opts.TryGetValue("demography", out var demoPath) ? new StringBuilder(DemographySummary.CsvHeader + "\n") : null;
     // Male-line extinction of houses, per 25-year window (research: about 25% per 25 years).
     var houseWindows = new List<string>();
     var housesAtWindowStart = sim.HousesWithLivingMen();
     var headsAtWindowStart = sim.HouseHeads();
+    var campaign = opts.ContainsKey("campaign") ? new CampaignReport(sim) : null;
+    diseaseStats?.YearTick();
+    if (opts.TryGetValue("outbreak", out var forced))
+    {
+        var parts = forced.Split(':');
+        var o = sim.StartOutbreak(parts[0], int.Parse(parts[1]));
+        Console.WriteLine(o != null ? $"Started {parts[0]} in {sim.ProvinceName(o.Province)}" : $"Could not start {forced}");
+    }
+    double popStart = sim.State.Provinces.Sum(p => p.Pops.Sum(g => g.Size));
     var realmWindows = new List<string> { $"{sim.Date.Year}:\n{sim.RealmReport()}" };
     var realmAtWindowStart = sim.RealmCountersByType();
     var sw = Stopwatch.StartNew();
     int startYear = sim.Date.Year;
+    if (opts.ContainsKey("cull"))
+    {
+        // Calibration experiment: a plague-sized fall in population at the start (e.g. --cull 0.4).
+        double cull = Math.Clamp(Dbl("cull", 0.4), 0, 0.95);
+        foreach (var ps in sim.State.Provinces)
+            foreach (var g in ps.Pops) g.Size *= 1 - cull;
+        Console.WriteLine($"Culled {cull * 100:F0}% of every pop group at the start.");
+    }
+    var harvest = opts.ContainsKey("harvest") ? new HarvestReport(sim) { Verbose = opts.ContainsKey("harvest-verbose") } : null;
+    harvest?.PrintStart();
     Report();
     int days = years * 365;
     for (int i = 0; i < days; i++)
     {
         sim.Tick();
+        if (harvest != null && sim.Date.Day == 1 && sim.Date.Month == data.Defines.HarvestMonth) harvest.Sample();
+        diseaseStats?.DayTick();
+        if (sim.Date.IsFirstOfMonth) campaign?.Sample();
         if (sim.Date.IsFirstOfYear)
         {
             Stat();
+            diseaseStats?.YearTick();
             demography?.Append(sim.Demography().CsvRow(sim.Date.Year)).Append('\n');
             if ((sim.Date.Year - startYear) % 25 == 0)
             {
@@ -135,9 +180,10 @@ int Run()
                 realmWindows.Add($"{sim.Date.Year}:\n{sim.RealmReport(realmAtWindowStart, $"{sim.Date.Year - 25}-{sim.Date.Year}")}");
                 realmAtWindowStart = sim.RealmCountersByType();
             }
-            if ((sim.Date.Year - startYear) % 10 == 0) Report();
+            if ((sim.Date.Year - startYear) % 10 == 0) { Report(); campaign?.Report(); harvest?.Decade($"{sim.Date.Year - 10}s"); }
         }
     }
+    harvest?.Summary();
     Console.WriteLine($"Simulated {years} years in {sw.Elapsed.TotalSeconds:F1}s ({days / sw.Elapsed.TotalSeconds:F0} days/s).");
     Console.WriteLine($"State hash: {SaveGame.StateHash(sim.State)}");
     var events = sim.EventsDispatched;
@@ -148,6 +194,7 @@ int Run()
                       $"Since the start:\n{sim.RealmReport()}");
     foreach (var (name, (t, m, n)) in profile.OrderByDescending(x => x.Value.Total))
         Console.WriteLine($"  {name,-20} total {t,8:F0} ms  calls {n,6}  avg {t / n,7:F3} ms  max {m,7:F2} ms");
+    if (diseaseStats != null) Console.WriteLine(diseaseStats.Report(popStart));
     if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }
     if (demography != null) { File.WriteAllText(demoPath!, demography.ToString()); Console.WriteLine($"Demography written to {demoPath}"); }
@@ -190,6 +237,14 @@ int Run()
                           $"(£{output * 12 * data.Defines.PoundsPerGold / Math.Max(1, pop * 1000):F2}/head/yr)  " +
                           $"crown income {alive.Sum(c => c.LastIncome):F0}g/m  characters {sim.State.Characters.Count(c => c.Alive)}  largest: {string.Join(", ", top)}");
     }
+}
+
+int CampaignProbe()
+{
+    var data = LoadData();
+    var sim = Simulation.NewGame(data, 1);
+    Console.WriteLine(CampaignReport.Probe(sim));
+    return 0;
 }
 
 GameData LoadData()
