@@ -50,7 +50,6 @@ public partial class Main : Node
     double dayTimer;
 
     readonly Dictionary<string, string> args = new();
-    readonly HashSet<int> shownOffers = new();
     int toastSerial;
     bool gameOverShown;
 
@@ -192,7 +191,6 @@ public partial class Main : Node
         SelectedProvince = SelectedArmy = HoverProvince = -1;
         Map.SetSelected(-1);
         Hud.Characters.Close(); // it holds a character id of the previous game
-        shownOffers.Clear();
         toastSerial = newSim.MessageSerial;
         gameOverShown = false;
         Hud.MarkDirty();
@@ -358,7 +356,7 @@ public partial class Main : Node
         var s = sim;
         int pc = s.State.PlayerCountry;
         int seenMessages = s.MessageSerial;
-        int seenOffers = s.State.NextOfferId;
+        int seenBusiness = BusinessUi.Serial(s);
         stopWorker = false;
         workerStartedLastFrame = true;
         worker = Task.Run(() =>
@@ -368,7 +366,7 @@ public partial class Main : Node
             {
                 s.Tick();
                 workerTicks++;
-                if (NeedsAttention(s, pc, ref seenMessages, ref seenOffers)) break;
+                if (NeedsAttention(s, pc, ref seenMessages, ref seenBusiness)) break;
                 if (System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalMilliseconds > WorkerBatchMs) break;
             }
             workerMs += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
@@ -376,11 +374,11 @@ public partial class Main : Node
     }
 
     /// <summary>
-    /// True when something happened that the player must see before time goes on (a war declared on them,
-    /// a peace offer, their country's end). Runs on the worker; reads only the simulation. Tracks the last message
-    /// serial and offer id seen, not list counts: the message log is trimmed and offers are removed.
+    /// True when something happened that the player may need to see before time goes on (news of war, business that
+    /// arrived, a new alert, their country's end); the main thread's <see cref="CheckEvents"/> then decides whether to
+    /// pause. Runs on the worker; reads only the simulation. Tracks serials, not list counts: the lists are trimmed.
     /// </summary>
-    static bool NeedsAttention(Simulation s, int pc, ref int seenMessages, ref int seenOffers)
+    static bool NeedsAttention(Simulation s, int pc, ref int seenMessages, ref int seenBusiness)
     {
         if (pc < 0) return false;
         bool stop = false;
@@ -388,9 +386,8 @@ public partial class Main : Node
         for (int i = msgs.Count - 1; i >= 0 && msgs[i].Serial > seenMessages; i--)
             if (msgs[i].Kind == MessageKind.War && msgs[i].Countries.Contains(pc)) stop = true;
         seenMessages = s.MessageSerial;
-        foreach (var o in s.State.Offers)
-            if (o.Id >= seenOffers && o.To == pc) stop = true;
-        seenOffers = s.State.NextOfferId;
+        if (BusinessUi.Serial(s) != seenBusiness) stop = true;
+        seenBusiness = BusinessUi.Serial(s);
         return stop || !s.C(pc).Alive;
     }
 
@@ -474,17 +471,13 @@ public partial class Main : Node
             if (pc >= 0 && m.Countries.Contains(pc) && m.Kind is MessageKind.War or MessageKind.Peace or MessageKind.Major)
             {
                 Hud.Toast(m.Text, m.Kind == MessageKind.War);
-                if (m.Kind == MessageKind.War && m.Text.Contains("declared war", StringComparison.OrdinalIgnoreCase)) { Paused = true; stop = true; }
             }
         }
         toastSerial = Sim.MessageSerial;
+        // Pausing for what needs an answer belongs to the realm's business: its pause rules by kind and severity decide
+        // (a war declared on us, a peace offer, a call to arms by default; see BusinessUi). It opens no modal.
+        if (BusinessUi.CheckPause(Sim, pc)) { Paused = true; stop = true; }
         if (pc < 0) return stop;
-        foreach (var o in Sim.State.Offers)
-        {
-            if (o.To != pc || !shownOffers.Add(o.Id)) continue;
-            Dialogs.OpenOffer(o);
-            return true;
-        }
         if (!Sim.C(pc).Alive && !gameOverShown)
         {
             gameOverShown = true;

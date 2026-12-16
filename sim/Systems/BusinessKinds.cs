@@ -34,8 +34,8 @@ public sealed class PeaceOfferKind : BusinessKind
         Option("refuse", OptionRole.No, "Refuse the offer", (s, it) => new Command[] { new RespondPeaceCmd(it.To, it.Int(0), false) });
         Text("title", "{0} proposes peace");
         Text("title_separate", "{0} proposes a separate peace");
-        Text("body", "Envoys of {0} come about the {1}. Their terms: {2}");
-        Text("body_separate", "Envoys of {0} come about the {1}: a separate peace, after which only {3} leaves the war. Their terms: {2}");
+        Text("body", "Envoys of {0} come to end {1}. Their terms: {2}");
+        Text("body_separate", "Envoys of {0} come about {1}: a separate peace, after which only {3} leaves the war. Their terms: {2}");
     }
 
     public static PeaceOffer? Offer(Simulation s, BusinessItem it)
@@ -190,8 +190,8 @@ public sealed class CallToArmsKind : BusinessKind
         Option("join", OptionRole.Yes, "Join the war", (s, it) => new Command[] { new AnswerCallCmd(it.To, it.Int(0), true) });
         Option("refuse", OptionRole.No, "Refuse the call", (s, it) => new Command[] { new AnswerCallCmd(it.To, it.Int(0), false) });
         Text("title", "{0} calls us to arms");
-        Text("body_defending", "{0} is attacked by {1}: the {2}. {1} fights {3}. {4}");
-        Text("body_attacking", "{0} has gone to war against {1}: the {2}. {0} fights {3}. {4}");
+        Text("body_defending", "{0} is attacked by {1} ({2}). {1} fights {3}. {4}");
+        Text("body_attacking", "{0} has gone to war against {1} ({2}). {0} fights {3}. {4}");
     }
 
     public static CallToArms? Call(Simulation s, BusinessItem it)
@@ -262,10 +262,12 @@ public sealed class CallToArmsKind : BusinessKind
         double friends = 0, foes = 0;
         foreach (int f in Simulation.SideList(w, call.Attackers)) friends += s.Strength(f);
         foreach (int e in Simulation.SideList(w, !call.Attackers)) foes += s.Strength(e);
-        b.Add($"Strength of their side ({Simulation.SideList(w, call.Attackers).Count} realms)", friends);
-        b.Add($"Strength of the enemy's side ({Simulation.SideList(w, !call.Attackers).Count} realms)", -foes);
+        b.Add($"Strength of their side ({Realms(Simulation.SideList(w, call.Attackers).Count)})", friends);
+        b.Add($"Strength of the enemy's side ({Realms(Simulation.SideList(w, !call.Attackers).Count)})", -foes);
         b.Note($"War score for them: {Breakdown.Signed(s.WarScore(w, call.Caller), 0)}%");
     }
+
+    static string Realms(int n) => n == 1 ? "1 realm" : $"{n} realms";
 
     /// <summary>The realm's weighing of the call: <see cref="Simulation.CallScore"/>, the same terms the AI weighs.</summary>
     public override double Interest(Simulation s, BusinessItem it, Breakdown? b)
@@ -508,8 +510,8 @@ public sealed partial class Simulation
                 double cost = PeaceCost(w, giver, t, b);
                 bool full = IsFullPeace(w, o.From, o.To);
                 b.Note($"Value of the terms: {Breakdown.Num(cost, 0)}% of war score");
-                b.Note(full ? $"Ends the {w.Name}; a truce of {(t.IsWhite ? D.TruceYearsWhitePeace : D.TruceYears)} years follows"
-                            : $"Only {CountryName(Leader(w, o.From) == o.From ? o.To : o.From)} leaves the {w.Name}; the war goes on for the others");
+                b.Note(full ? $"Ends {w.Name}; a truce of {(t.IsWhite ? D.TruceYearsWhitePeace : D.TruceYears)} years follows"
+                            : $"Only {CountryName(Leader(w, o.From) == o.From ? o.To : o.From)} leaves {w.Name}; the war goes on for the others");
                 return new CommandPreview(c, $"Sign the peace: {PeaceTermsText(r.Country, t)}", b, CannotOfferPeace(o.From, w, o.To, t));
             }
             case AnswerCallCmd a:
@@ -525,7 +527,7 @@ public sealed partial class Simulation
                     b.Note($"{CountryName(call.Caller)} will remember that we came");
                     b.Note($"We are at war with {string.Join(", ", SideList(w, !call.Attackers).Select(CountryName))}");
                     var excuse = CallExcuse(w, a.Country, call.Attackers);
-                    return new CommandPreview(c, $"Join the {w.Name} beside {CountryName(call.Caller)} against {CountryName(enemy)}", b,
+                    return new CommandPreview(c, $"Join {w.Name} beside {CountryName(call.Caller)} against {CountryName(enemy)}", b,
                         excuse != null ? $"We cannot join: {excuse}" : null);
                 }
                 double cost = call.Kind == CallKind.Offensive ? D.RefuseOffensiveCallTrust : D.RefuseDefensiveCallTrust;
@@ -539,7 +541,7 @@ public sealed partial class Simulation
                     CallKind.Protection => "Their homage to us is void",
                     _ => "The alliance stands, but they will not forget",
                 });
-                return new CommandPreview(c, $"Refuse {CountryName(call.Caller)}'s call to the {w.Name}", b);
+                return new CommandPreview(c, $"Refuse {CountryName(call.Caller)}'s call to {w.Name}", b);
             }
             case RepayLoanCmd r:
             {

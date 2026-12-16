@@ -100,6 +100,8 @@ public sealed partial class Simulation
         };
     }
 
+    public string DelegateName(int country, Delegation d) => DelegateName(country, d.To, d.Office, d.Character);
+
     /// <summary>Days the officer takes to decide: fewer the better he is at his office's work.</summary>
     public int OfficerDelay(Character officer, Office office) =>
         Math.Clamp(OfficerMaxDays - SkillOf(officer, OfficeSkill(office)), OfficerMinDays, OfficerMaxDays);
@@ -156,8 +158,8 @@ public sealed partial class Simulation
         ResolveBusiness(it, choice, AnsweredBy.Officer, officer.Id, why);
     }
 
-    /// <summary>The option an officer picks, with his reasons in <paramref name="why"/>.</summary>
-    int OfficerChoice(BusinessItem it, BusinessKind kind, Delegation d, Character officer, Breakdown why)
+    /// <summary>The option an officer picks, with his reasons in <paramref name="why"/> (reads the state only: the panel shows his leaning).</summary>
+    public int OfficerChoice(BusinessItem it, BusinessKind kind, Delegation d, Character officer, Breakdown why)
     {
         switch (d.Instruction)
         {

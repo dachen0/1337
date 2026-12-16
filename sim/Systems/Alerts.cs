@@ -119,7 +119,7 @@ public sealed partial class Simulation
                 .Note($"Attackers: {string.Join(", ", w.Attackers.Select(s.CountryName))}")
                 .Note($"Defenders: {string.Join(", ", w.Defenders.Select(s.CountryName))}");
             into.Add(new Alert("war_on_us", Severity.Urgent, new AlertSubject(SubjectKind.War, w.Id),
-                $"{s.CountryName(w.Attacker)} has declared war on {(w.Defender == c ? "us" : s.CountryName(w.Defender))}: the {w.Name}", b));
+                $"{s.CountryName(w.Attacker)} has declared war on {(w.Defender == c ? "us" : s.CountryName(w.Defender))} ({w.Name})", b));
         }
     }
 
@@ -280,7 +280,7 @@ public sealed partial class Simulation
             b.Note(reason);
             double ws = s.WarScore(w, c);
             into.Add(new Alert("peace_possible", Severity.Info, new AlertSubject(SubjectKind.War, w.Id),
-                $"{s.CountryName(enemy)} would accept a white peace in the {w.Name} now" + (ws > 10 ? " (and may concede more)" : ""), b));
+                $"{s.CountryName(enemy)} would accept a white peace in {w.Name} now" + (ws > 10 ? " (and may concede more)" : ""), b));
         }
     }
 

@@ -103,7 +103,7 @@ public partial class Hud : Control
         toastBox.Visible = true;
         toastTime = 3.5;
         toastBox.ResetSize();
-        toastBox.Position = new Vector2((GetViewportRect().Size.X - toastBox.Size.X) / 2, 58);
+        toastBox.Position = new Vector2((GetViewportRect().Size.X - toastBox.Size.X) / 2, 84); // below the alerts bar
     }
 
     /// <summary>Shows content centred over a dimmed screen. The game pauses while any modal is open.</summary>
@@ -162,7 +162,7 @@ public partial class TopBar : PanelContainer
         realm = Ui.Btn("Realm", () => Main.I.Hud.Realm.Toggle(Main.I.Player), "Your lords: their loyalty, dues and men, and the crown's commands (R).");
         diplomacy = Ui.Btn("Diplomacy", () => Main.I.Hud.Diplomacy.Show(Main.I.Player, toggle: true));
         AddChild(Ui.Row(18,
-            Ui.Row(8, swatch, name), ruler, realm, gold, manpower, armyLabel, wars, diplomacy, Ui.Spacer(), date,
+            Ui.Row(8, swatch, name), ruler, realm, gold, manpower, armyLabel, wars, diplomacy, BusinessUi.TopBarButton(), Ui.Spacer(), date,
             Ui.Row(4, pause, Ui.Btn(" - ", () => Main.I.ChangeSpeed(-1)), speed, Ui.Btn(" + ", () => Main.I.ChangeSpeed(1))),
             ChronicleUi.TopBarButtons(),
             Ui.Btn("Menu", () => Dialogs.OpenPauseMenu(), "Save, load or quit (Esc)")));
@@ -220,8 +220,8 @@ public partial class TopBar : PanelContainer
                                 $"Recruit in a province you own (select it on the map).";
         int calls = sim.State.Diplomacy.Calls.Count(x => x.Called == pc);
         diplomacy.Visible = true;
-        diplomacy.Text = calls > 0 ? $"Diplomacy ({calls} call{(calls > 1 ? "s" : "")} to arms)" : "Diplomacy";
-        diplomacy.TooltipText = calls > 0 ? "Allies call us to war: answer in the diplomacy panel." : "Our alliances, truces, claims and the opinions of other courts.";
+        diplomacy.Text = "Diplomacy"; // calls to arms wait under Business
+        diplomacy.TooltipText = "Our alliances, truces, claims and the opinions of other courts." + (calls > 0 ? $"\n{calls} call{(calls > 1 ? "s" : "")} to arms wait for an answer under Business." : "");
         var myWars = sim.WarsOf(pc);
         wars.Text = myWars.Count == 0 ? "At peace" : $"Wars: {myWars.Count}";
         wars.AddThemeColorOverride("font_color", myWars.Count == 0 ? Ui.Good : Ui.Bad);
