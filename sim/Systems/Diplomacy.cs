@@ -789,11 +789,13 @@ public sealed partial class Simulation
     {
         foreach (var a in State.Armies.Where(a => a.Owner == c).ToList())
         {
-            if (CanEnter(c, a.Location)) continue;
+            if (a.Fleet > 0 || CanEnter(c, a.Location)) continue; // aboard: its fleet brings it home (AiSea.cs, or the player)
             var reached = Search(c, a.Location, 10000, ignoreAccess: true);
             int target = -1;
             foreach (int p in reached)
                 if (State.Provinces[p].Owner == c && State.Provinces[p].Controller == c) { target = p; break; }
+            // Across water (Sea.cs): shipped home to the capital, or to any province of ours, rather than lost.
+            if (target < 0 && SeaOn) target = OverseasHome(c);
             if (target < 0) { RemoveArmy(a); continue; }
             a.Location = target;
             a.Path.Clear();
@@ -801,6 +803,14 @@ public sealed partial class Simulation
             a.Retreating = false;
         }
         ArmiesChanged();
+    }
+
+    int OverseasHome(int c)
+    {
+        int cap = State.Countries[c].Capital;
+        if (cap >= 0 && State.Provinces[cap].Owner == c && State.Provinces[cap].Controller == c) return cap;
+        foreach (int p in ProvincesOf(c)) if (State.Provinces[p].Controller == c) return p;
+        return -1;
     }
 
     // ------------------------------------------------------------------ monthly

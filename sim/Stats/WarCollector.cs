@@ -20,6 +20,8 @@ public sealed class WarCollector : StatsCollector
     {
         public int Id, Start, End = -1, LastSeen, Attacker, Defender, Transfers;
         public bool BeforeRun, Absorbed, SouthernStart;
+        /// <summary>A rising of lords against their crown (a war for independence): kept out of the rows about wars between realms.</summary>
+        public bool Rising;
         public double TruceYears = double.NaN;
         /// <summary>Every country that fought on either side (allies join and leave).</summary>
         public readonly List<int> Parties = new();
@@ -48,8 +50,9 @@ public sealed class WarCollector : StatsCollector
     int[] provincesBy = Array.Empty<int>();
     int[] owners = Array.Empty<int>();
     int ownershipVersion;
-    long ownerChanges;
+    long ownerChanges, risingChanges, changesOutsideWar, changesWithNewRealm, independenceChanges;
     int landProvinces, aliveStart, largestStart;
+    bool[] startAlive = Array.Empty<bool>();
     double yearAtWar, yearAlive;
 
     // Men in armies before each profiled section, to attribute losses to the section that caused them.
@@ -78,7 +81,8 @@ public sealed class WarCollector : StatsCollector
         }
         ownershipVersion = sim.OwnershipVersion;
         int nc = sim.State.Countries.Count;
-        foreach (var c in sim.State.Countries) if (c.Alive) aliveStart++;
+        startAlive = new bool[sim.State.Countries.Count];
+        foreach (var c in sim.State.Countries) if (c.Alive) { aliveStart++; startAlive[c.Id] = true; }
         // The largest tenth by population are the major powers.
         var pop = new double[nc];
         foreach (var ps in sim.State.Provinces)
@@ -111,6 +115,7 @@ public sealed class WarCollector : StatsCollector
             {
                 Id = w.Id, Start = w.StartDay, Attacker = w.Attacker, Defender = w.Defender,
                 SouthernStart = cap >= 0 && sim.Latitude(cap) < 0,
+                Rising = w.Aim == WarAimKind.Independence,
             };
             wars[w.Id] = rec;
             active.Add(rec);
@@ -189,12 +194,49 @@ public sealed class WarCollector : StatsCollector
         }
     }
 
+    /// <summary>True when <paramref name="rebel"/> is a rising against <paramref name="crown"/> that has not won its independence.</summary>
+    static bool Undecided(Simulation sim, int rebel, int crown)
+    {
+        var realms = sim.State.Realm.Countries;
+        if (rebel < 0 || rebel >= realms.Count) return false;
+        var cr = realms[rebel];
+        return cr.RebelFrom == crown && cr.RebelOutcome != 2;
+    }
+
+    /// <summary>Risings that have won since the last look: the land they hold has left its crown.</summary>
+    void CountIndependence(Simulation sim)
+    {
+        var realms = sim.State.Realm.Countries;
+        for (int c = startAlive.Length; c < sim.State.Countries.Count && c < realms.Count; c++)
+        {
+            if (wonCounted.Contains(c)) continue;
+            var cr = realms[c];
+            if (cr.RebelFrom < 0 || cr.RebelOutcome != 2) continue;
+            wonCounted.Add(c);
+            int took = 0, left = 0;
+            for (int p = 0; p < sim.State.Provinces.Length; p++)
+            {
+                if (sim.Map.Provinces[p].Sea) continue;
+                int o = sim.State.Provinces[p].Owner;
+                if (o == c) took++; else if (o == cr.RebelFrom) left++;
+            }
+            ownerChanges += took;
+            independenceChanges += took;
+            wonLands.Add(took);
+            wonShares.Add(took + left > 0 ? (double)took / (took + left) : 1);
+        }
+    }
+    readonly HashSet<int> wonCounted = new();
+    /// <summary>For each rising that won: the land provinces it left with, and that as a share of the realm it left.</summary>
+    readonly List<double> wonLands = new(), wonShares = new();
+
     /// <summary>
     /// Land changing owner since the last scan (on the day a war ends and monthly), attributed to a running war
     /// between the old and the new owner.
     /// </summary>
     void ScanOwners(Simulation sim)
     {
+        CountIndependence(sim);
         if (sim.OwnershipVersion == ownershipVersion) return;
         ownershipVersion = sim.OwnershipVersion;
         var provinces = sim.State.Provinces;
@@ -204,9 +246,19 @@ public sealed class WarCollector : StatsCollector
             if (now == was) continue;
             owners[p] = now;
             if (sim.Map.Provinces[p].Sea) continue;
+            // Land passing between a rising and its own crown before the rising has won is not a border moving (the
+            // rising begins, is crushed, or comes back on terms): it is counted once, when independence is won.
+            if (Undecided(sim, was, now) || Undecided(sim, now, was)) { risingChanges++; continue; }
             ownerChanges++;
+            bool inWar = false;
             foreach (var rec in active)
-                if ((rec.Attacker == was && rec.Defender == now) || (rec.Attacker == now && rec.Defender == was)) { rec.Transfers++; break; }
+                if ((rec.Attacker == was && rec.Defender == now) || (rec.Attacker == now && rec.Defender == was)) { rec.Transfers++; inWar = true; break; }
+            if (!inWar)
+            {
+                // Not between the two leaders of a running war: an ally's gain, a lord going over, a realm that ends.
+                bool bornInRun = (was >= startAlive.Length || was < 0) || (now >= startAlive.Length || now < 0);
+                if (bornInRun) changesWithNewRealm++; else changesOutsideWar++;
+            }
         }
     }
 
@@ -380,7 +432,9 @@ public sealed class WarCollector : StatsCollector
         if (new Date(end).DayOfYear >= 182) CloseYear();
 
         // Wars begun in the run: entries per country by class, length in calendar years, season, outcome.
-        var begun = wars.Values.Where(w => !w.BeforeRun).OrderBy(w => w.Id).ToList();
+        // Wars between realms only: risings of lords are the realm system's and are counted in its own rows.
+        var begun = wars.Values.Where(w => !w.BeforeRun && !w.Rising).OrderBy(w => w.Id).ToList();
+        int risings = wars.Values.Count(w => !w.BeforeRun && w.Rising);
         var entries = new int[major.Length];
         foreach (var w in begun)
             foreach (int x in w.Parties)
@@ -494,9 +548,16 @@ public sealed class WarCollector : StatsCollector
         }
 
         r.Set("war.provinces_changed_per_decade", years > 0 ? ownerChanges / (double)landProvinces / (years / 10) : null,
-            $"{ownerChanges} changes of owner of {landProvinces} land provinces");
+            $"{ownerChanges} changes of owner of {landProvinces} land provinces ({independenceChanges} left with a rising that won, {changesWithNewRealm} more to or from a realm born in the run, {changesOutsideWar} between older realms not leading a war against each other); {risingChanges} more passed between a rising and its crown before the rising was decided");
+        // Only realms that existed at the start: a rising that wins its independence is a new realm, not a survivor.
         int aliveEnd = 0;
-        foreach (var c in sim.State.Countries) if (c.Alive) aliveEnd++;
+        for (int c = 0; c < startAlive.Length && c < sim.State.Countries.Count; c++) if (startAlive[c] && sim.State.Countries[c].Alive) aliveEnd++;
+        int aliveNow = sim.State.Countries.Count(c => c.Alive);
+        wonLands.Sort(); wonShares.Sort();
+        r.Set("war.independence_land_share", wonShares.Count > 0 ? wonShares[wonShares.Count / 2] : null,
+            wonLands.Count > 0 ? $"{wonLands.Count} risings won: they left with a median of {wonLands[wonLands.Count / 2]:F0} land provinces (mean {wonLands.Average():F1}, largest {wonLands[^1]:F0}); {wonShares.Count(x => x >= 0.5)} took half or more of the realm they left" : "no rising won");
+        r.Set("war.realms_born", aliveStart > 0 && years > 0 ? 100.0 * (aliveNow - aliveEnd) / aliveStart * (100 / years) : null,
+            $"{aliveNow - aliveEnd} realms alive at the end that did not exist at the start (of {sim.State.Countries.Count - startAlive.Length} born in the run); {risings} risings of lords");
         r.Set("war.countries_alive_end", Ratio(aliveEnd, aliveStart), $"{aliveEnd} of {aliveStart} alive at the end");
         r.Set("war.countries_survival_century", aliveStart > 0 && years > 0 ? Math.Pow((double)aliveEnd / aliveStart, 100 / years) : null,
             $"{aliveEnd} of {aliveStart} alive after {years:F0} years, scaled to a century");
