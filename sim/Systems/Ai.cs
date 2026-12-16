@@ -40,6 +40,7 @@ public sealed class Ai
         foreach (var w in s.WarsOf(c.Id)) HandlePeace(c, w);
         if (!c.Alive) return;
         Build(c);
+        s.AiConsiderQuarantine(c.Id);
         Recruit(c);
         ConsiderWar(c);
     }

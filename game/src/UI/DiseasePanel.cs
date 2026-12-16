@@ -66,6 +66,23 @@ public static class DiseasePanel
         }
         if (lines == 0)
             body.AddChild(Ui.Text(pop > 0 ? "No epidemic has struck here." : "Nobody lives here.", 13, Ui.Dim));
+
+        // Port quarantine for the player's country, offered on its coastal provinces.
+        int player = Main.I.Player;
+        if (player >= 0 && sim.State.Provinces[p].Owner == player && sim.Map.Provinces[p].Coastal)
+        {
+            bool on = sim.IsQuarantined(player);
+            double cost = sim.QuarantineCost(player);
+            var why = sim.CannotQuarantine(player, !on);
+            bool threat = sim.SeaThreat(player, sim.Data.DiseaseDefines.QuarantineThreatDays);
+            string tip = $"Hold ships from infected places off all your ports: stops about {Ui.Pct(sim.Data.DiseaseDefines.QuarantineEffect)} of infected ships\n" +
+                         $"and of plague arriving from beyond the known world. Costs {Ui.F(cost, 1)} gold a month while in force.\n" +
+                         "It does nothing against disease coming overland or with armies.\n" +
+                         (threat ? "An epidemic is running within a few weeks' sail." : "No epidemic is running within a few weeks' sail.");
+            body.AddChild(Ui.Row(6,
+                Ui.Btn(on ? "Lift port quarantine" : $"Quarantine ports ({Ui.F(cost, 1)}g/month)", () => Main.I.Do(new SetQuarantineCmd(player, !on)), why ?? tip, why != null),
+                Ui.Text(on ? "In force" : threat ? "Epidemic near" : "", 13, on ? Ui.Good : Ui.Bad)));
+        }
     }
 
     static readonly Color Untouched = new(0.86f, 0.83f, 0.74f);

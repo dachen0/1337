@@ -808,6 +808,60 @@ public sealed partial class Simulation
         return ports * Data.DiseaseDefines.QuarantineCostPerPort;
     }
 
+    public string? CannotQuarantine(int c, bool on)
+    {
+        if (c < 0 || c >= State.Countries.Count || !State.Countries[c].Alive) return "Invalid country";
+        if (on && QuarantineCost(c) <= 0) return "No ports to close";
+        if (on && State.Countries[c].Treasury < QuarantineCost(c)) return $"Not enough gold (need {QuarantineCost(c):F1} a month)";
+        return null;
+    }
+
+    CommandResult DoSetQuarantine(SetQuarantineCmd q)
+    {
+        int i = Epi.Quarantine.BinarySearch(q.Country);
+        if (q.On == i >= 0) return CommandResult.Done();
+        var why = CannotQuarantine(q.Country, q.On);
+        if (why != null) return CommandResult.Fail(why);
+        if (q.On) Epi.Quarantine.Insert(~i, q.Country);
+        else Epi.Quarantine.RemoveAt(i);
+        DiseaseVersion++;
+        return CommandResult.Done(q.On ? "Ports quarantined" : "Quarantine lifted");
+    }
+
+    /// <summary>Whether an epidemic (not an endemic disease) is running in a port that ships from one of the
+    /// country's ports reach within <paramref name="maxDays"/>, or in one of its own ports.</summary>
+    public bool SeaThreat(int c, double maxDays)
+    {
+        if (Data.Diseases.Count == 0) return false;
+        EnsureDiseases();
+        foreach (int p in ProvincesOf(c))
+        {
+            if (!Map.Provinces[p].Coastal) continue;
+            for (int d = 0; d < Data.Diseases.Count; d++)
+            {
+                if (Data.Diseases[d].Endemic || Epi.Active.Count == 0) continue;
+                var at = outbreakAt[d];
+                if (at[p] != null) return true;
+                foreach (var l in PortLinks(p))
+                    if (l.Days <= maxDays && at[l.Province] != null) return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>AI: quarantine the ports while an epidemic is a short sail away, if the country can afford it.</summary>
+    public void AiConsiderQuarantine(int c)
+    {
+        double cost = QuarantineCost(c);
+        bool on = IsQuarantined(c);
+        if (cost <= 0 && !on) return;
+        var country = State.Countries[c];
+        var dd = Data.DiseaseDefines;
+        bool affordable = cost <= dd.QuarantineAiMaxIncomeShare * Math.Max(0, country.LastIncome) && country.Treasury >= (on ? 0 : 3 * cost);
+        bool want = affordable && SeaThreat(c, dd.QuarantineThreatDays);
+        if (want != on) Execute(new SetQuarantineCmd(c, want));
+    }
+
     void ChargeQuarantine()
     {
         for (int k = Epi.Quarantine.Count - 1; k >= 0; k--)

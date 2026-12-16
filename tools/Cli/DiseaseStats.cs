@@ -72,7 +72,11 @@ sealed class DiseaseStats
     public void DayTick()
     {
         foreach (var x in sim.State.Epidemics.Armies) armyLosses[(x.ArmyId, x.Disease, x.Until)] = x.MenLost;
+        quarantineDays += sim.State.Epidemics.Quarantine.Count;
+        days++;
     }
+
+    long quarantineDays, days;
 
     /// <summary>Receives the profiler's timings; keeps the disease system's time per year.</summary>
     public void Profile(string section, double ms)
@@ -276,6 +280,8 @@ sealed class DiseaseStats
             var armies = armyLosses.Where(kv => kv.Key.Disease == d).ToList();
             sb.AppendLine($"  armies infected: {armies.Count}, men lost {armies.Sum(kv => kv.Value):F0}");
         }
+        if (days > 0)
+            sb.AppendLine($"Port quarantines: on average {quarantineDays / (double)days:F1} countries at a time");
         if (msByYear.Count > 0)
         {
             var worst = msByYear.Where(kv => kv.Value.Days >= 300).DefaultIfEmpty(msByYear.First()).OrderByDescending(kv => kv.Value.Ms / kv.Value.Days).First();

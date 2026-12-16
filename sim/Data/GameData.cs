@@ -274,5 +274,9 @@ public sealed class GameData
             if (PopClasses.IndexOf(cls) < 0) errors.Add($"common/disease_defines: trade_classes names unknown pop class '{cls}'");
         if (DiseaseDefines.KmPerPixel <= 0 || DiseaseDefines.ShipKmPerDay <= 0)
             errors.Add("common/disease_defines: km_per_pixel and ship_km_per_day must be positive");
+        if (DiseaseDefines.QuarantineEffect is < 0 or > 1)
+            errors.Add("common/disease_defines: quarantine_effect must be between 0 and 1");
+        if (DiseaseDefines.QuarantineCostPerPort < 0 || DiseaseDefines.QuarantineThreatDays < 0 || DiseaseDefines.QuarantineAiMaxIncomeShare < 0)
+            errors.Add("common/disease_defines: quarantine costs and thresholds must not be negative");
     }
 }

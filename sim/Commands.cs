@@ -17,6 +17,8 @@ public sealed record DeclareWarCmd(int Country, int Target) : Command(Country);
 /// <summary>Peace proposal. The beneficiary receives the provinces and gold; the other side gives them.</summary>
 public sealed record OfferPeaceCmd(int Country, int WarId, int Beneficiary, int[] Provinces, double Gold) : Command(Country);
 public sealed record RespondPeaceCmd(int Country, int OfferId, bool Accept) : Command(Country);
+/// <summary>Quarantine all the country's ports (or lift it): stops most infected ships, costs gold monthly.</summary>
+public sealed record SetQuarantineCmd(int Country, bool On) : Command(Country);
 
 public readonly record struct CommandResult(bool Ok, string Text)
 {
@@ -40,6 +42,7 @@ public sealed partial class Simulation
             DeclareWarCmd w => DoDeclareWar(w),
             OfferPeaceCmd o => DoOfferPeace(o),
             RespondPeaceCmd r => DoRespond(r),
+            SetQuarantineCmd q => DoSetQuarantine(q),
             _ => CommandResult.Fail("Unknown command"),
         };
     }

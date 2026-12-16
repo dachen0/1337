@@ -224,4 +224,8 @@ public sealed class DiseaseDefines
     public double QuarantineCostPerPort = 0.5;
     /// <summary>Share of infected ships a quarantine stops.</summary>
     public double QuarantineEffect = 0.8;
+    /// <summary>The AI quarantines while an epidemic runs in a port its ships reach within this many days.</summary>
+    public double QuarantineThreatDays = 20;
+    /// <summary>The AI pays for a quarantine only if it costs at most this share of its monthly income.</summary>
+    public double QuarantineAiMaxIncomeShare = 0.15;
 }

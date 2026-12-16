@@ -14,5 +14,8 @@
   "trade_classes": { "burghers": 1.0 },
   // Port quarantine (Ragusa 1377: 30, later 40 days of isolation for arrivals from infected places).
   "quarantine_cost_per_port": 0.5,
-  "quarantine_effect": 0.8
+  "quarantine_effect": 0.8,
+  // The AI closes its ports while an epidemic runs in a port within this many days' sail, if affordable.
+  "quarantine_threat_days": 20,
+  "quarantine_ai_max_income_share": 0.15
 }

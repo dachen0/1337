@@ -176,6 +176,35 @@ public class DiseaseTests
     }
 
     [Fact]
+    public void PortQuarantineIsACommandWithAMonthlyCost()
+    {
+        Simulation Game(out int c)
+        {
+            var sim = Simulation.NewGame(w.Data, 8);
+            c = Enumerable.Range(0, sim.State.Countries.Count).First(x => sim.State.Countries[x].Alive && sim.QuarantineCost(x) > 0);
+            sim.State.PlayerCountry = c; // the AI leaves the player's ports alone
+            sim.State.Countries[c].Treasury = 1000;
+            return sim;
+        }
+        var open = Game(out int c);
+        var closed = Game(out _);
+        Assert.True(closed.Execute(new SetQuarantineCmd(c, true)).Ok);
+        Assert.True(closed.IsQuarantined(c));
+        double cost = closed.QuarantineCost(c);
+        Run(open, 65);
+        Run(closed, 65);
+        // Two or three month starts in 65 days, each charging the monthly cost.
+        double paid = open.State.Countries[c].Treasury - closed.State.Countries[c].Treasury;
+        Assert.InRange(paid, cost * 1.9, cost * 3.1);
+
+        Assert.True(closed.Execute(new SetQuarantineCmd(c, false)).Ok);
+        Assert.False(closed.IsQuarantined(c));
+        int landlocked = Enumerable.Range(0, open.State.Countries.Count)
+            .FirstOrDefault(x => open.State.Countries[x].Alive && open.ProvincesOf(x).Count > 0 && open.QuarantineCost(x) == 0, -1);
+        if (landlocked >= 0) Assert.False(open.Execute(new SetQuarantineCmd(landlocked, true)).Ok);
+    }
+
+    [Fact]
     public void BadDiseaseDataIsReported()
     {
         var src = new MemoryDataSource(w.Source);
