@@ -129,6 +129,8 @@ public class SimulationTests
             sim.Tick();
             wars = Math.Max(wars, sim.State.Wars.Count);
             if (day % 365 != 0) continue;
+            var problems = sim.CheckInvariants();
+            Assert.True(problems.Count == 0, string.Join("\n", problems));
             foreach (var ps in sim.State.Provinces)
             {
                 foreach (var g in ps.Pops)
