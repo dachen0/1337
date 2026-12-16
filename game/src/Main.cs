@@ -299,9 +299,12 @@ public partial class Main : Node
         Hud.MarkDirty();
     }
 
-    public void SetMapMode(MapMode m)
+    public void SetMapMode(MapMode m) => SetMapMode(m.ToString());
+
+    /// <summary>Shows a registered map mode (<see cref="UiRegistry.MapModes"/>) by id.</summary>
+    public void SetMapMode(string id)
     {
-        Map.SetMode(m);
+        Map.SetMode(id);
         Hud.MarkDirty();
     }
 
@@ -610,11 +613,17 @@ public partial class Main : Node
                 return true;
             case Key.Escape:
                 if (ModalCount > 0) Hud.CloseModal();
+                else if (!InMenu && Hud.CloseEscPanels()) { }
                 else if (SelectedArmy >= 0 || SelectedProvince >= 0) { SelectArmy(-1); SelectProvince(-1); }
                 else if (!InMenu) Dialogs.OpenPauseMenu();
                 return true;
         }
         if (ModalCount > 0) return false;
+        if (UiRegistry.I.ModeForKey(k.Keycode) is { } mode)
+        {
+            SetMapMode(mode.Id);
+            return true;
+        }
         switch (k.Keycode)
         {
             case Key.Space: if (!InMenu) TogglePause(); break;
@@ -622,10 +631,6 @@ public partial class Main : Node
             case >= Key.Kp1 and <= Key.Kp5: Speed = (int)(k.Keycode - Key.Kp1) + 1; break;
             case Key.Equal or Key.KpAdd or Key.Plus: ChangeSpeed(1); break;
             case Key.Minus or Key.KpSubtract: ChangeSpeed(-1); break;
-            case >= Key.F1 and <= Key.F8: SetMapMode((MapMode)(k.Keycode - Key.F1)); break;
-            case Key.F9: SetMapMode(MapMode.Grip); break;
-            case Key.F10: SetMapMode(MapMode.Holders); break;
-            case Key.R: if (!InMenu && Player >= 0) Hud.Realm.Toggle(Player); break;
             case Key.Home:
                 if (Player >= 0 && Sim.C(Player).Capital >= 0)
                 {
@@ -633,7 +638,10 @@ public partial class Main : Node
                     Camera.FocusOn(new Vector2(cap.CenterX, cap.CenterY));
                 }
                 break;
-            default: return false;
+            default:
+                // A registered panel's key (C chronicle, L ledger, ...).
+                if (!InMenu && !k.CtrlPressed && !k.AltPressed && !k.MetaPressed && Hud.HandlePanelKey(k.Keycode)) break;
+                return false;
         }
         Hud.MarkDirty();
         return true;
@@ -647,7 +655,7 @@ public partial class Main : Node
     /// </summary>
     void RunAutomation()
     {
-        if (args.TryGetValue("mode", out var mode) && Enum.TryParse<MapMode>(mode, true, out var mm)) Map.SetMode(mm);
+        if (args.TryGetValue("mode", out var mode)) Map.SetMode(mode); // a registered map mode's id, any case
         if (args.TryGetValue("play", out var tag))
         {
             var c = Sim.State.Countries.FirstOrDefault(x => x.Tag.Equals(tag, StringComparison.OrdinalIgnoreCase))
@@ -710,7 +718,7 @@ public partial class Main : Node
                 case "realm":
                     // The realm of the player (or the selected province's owner), with its strongest lord open.
                     int rc = Player >= 0 ? Player : FocusCountry;
-                    if (rc >= 0) Hud.Realm.Open(rc, Sim.LordsOf(rc).OrderByDescending(Sim.LordStrength).FirstOrDefault(-1));
+                    if (rc >= 0) RealmPanel.I.Open(rc, Sim.LordsOf(rc).OrderByDescending(Sim.LordStrength).FirstOrDefault(-1));
                     break;
                 case "peace":
                     var w = Player >= 0 ? Sim.WarsOf(Player).FirstOrDefault() : null;

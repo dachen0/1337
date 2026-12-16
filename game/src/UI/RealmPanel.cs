@@ -10,8 +10,31 @@ namespace Game;
 /// privileges. For the player's own realm, the crown's commands: grant or revoke privileges, gifts, confiscation.
 /// Opened from the top bar, a holder in the province panel, or "-- --dialog=realm".
 /// </summary>
-public partial class RealmPanel : PanelContainer
+public partial class RealmPanel : PanelContainer, IHudPanel
 {
+    /// <summary>The HUD's realm panel.</summary>
+    public static RealmPanel I => (RealmPanel)UiRegistry.I.FindPanel("realm")!.Node!;
+
+    [UiModule]
+    static void Register(UiRegistry r) => r.Panel(new PanelSpec
+    {
+        Id = "realm", Title = "Realm", Dock = Dock.Right, Order = 35, EscCloses = false,
+        Create = () => new RealmPanel(),
+        // "--panel=realm[:<tag or id>]": a realm, the player's by default.
+        Open = arg => I.Open(UiArgs.Country(arg)),
+        IsOpen = () => I.Visible,
+        Close = () => I.Close(),
+        Toggle = () => { if (Main.I.Player >= 0) I.Toggle(Main.I.Player); },
+        Key = Key.R, Button = TopBarSlot.Left, ButtonText = "Realm",
+        Tip = "Your lords: their loyalty, dues and men, and the crown's commands (R).",
+        ButtonLabel = (sim, pc) =>
+        {
+            var lords = sim.LordsOf(pc);
+            int restive = lords.Count(id => sim.State.Realm.Lords[id].Loyalty < 0);
+            return restive > 0 ? $"Realm ({lords.Count} lords, {restive} restive)" : $"Realm ({lords.Count} lords)";
+        },
+    });
+
     VBoxContainer body = null!;
     int country = -1, selected = -1;
     (int Country, int Lord, int Version, int Month) builtFor = (-2, -2, -1, -1);

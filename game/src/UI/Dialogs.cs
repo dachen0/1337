@@ -17,6 +17,14 @@ public static class Dialogs
 
     static Hud Hud => Main.I.Hud;
 
+    [UiModule]
+    static void Register(UiRegistry r)
+    {
+        r.Panel(new PanelSpec { Id = "pause", Title = "Game menu", Dock = Dock.Modal, Order = 130, Open = _ => OpenPauseMenu() });
+        r.Panel(new PanelSpec { Id = "load", Title = "Load game", Dock = Dock.Modal, Order = 131, Open = _ => OpenLoad() });
+        r.Panel(new PanelSpec { Id = "mods", Title = "Mods", Dock = Dock.Modal, Order = 132, Open = _ => OpenMods() });
+    }
+
     // War and peace live in WarDialogs; these names are kept for existing callers.
     public static void ConfirmWar(int target) => WarDialogs.DeclareWar(target);
     public static void OpenPeace(int warId) => WarDialogs.Peace(warId);

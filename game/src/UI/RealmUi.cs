@@ -5,10 +5,57 @@ using Sim.State;
 
 namespace Game;
 
-/// <summary>The province's holder, the holder's grip on it and who gets what of its output (docs/design/realm.md).</summary>
-public partial class ProvincePanel
+/// <summary>
+/// The realm in the HUD (docs/design/realm.md): the map modes Grip (F9) and Holders (F10), and the province panel's
+/// lines on the province's holder, the holder's grip on it and who gets what of its output. The realm panel itself
+/// is RealmPanel.cs.
+/// </summary>
+public static class RealmUi
 {
-    void BuildRealm(Simulation sim, int p)
+    [UiModule]
+    static void Register(UiRegistry r)
+    {
+        r.MapMode(new MapModeSpec
+        {
+            Id = "Grip", Label = "Grip", Group = MapGroups.Realm, Order = 150, Hotkey = Key.F9, Depends = MapDeps.Economy,
+            Tip = "How firmly each province's holder runs it (F9): green firm, red loose. It falls with messenger days from the holder's seats.",
+            RepaintKey = s => s.RealmVersion,
+            Color = (x, p) => x.Sim.State.Provinces[p].Owner < 0 ? MapView.Unowned : Ui.Gradient(x.Sim.Grip(p)),
+        });
+        r.MapMode(new MapModeSpec
+        {
+            Id = "Holders", Label = "Holders", Group = MapGroups.Realm, Order = 160, Hotkey = Key.F10, Depends = MapDeps.Economy,
+            Tip = "Who holds the land (F10): the crown's domain in its country's colour, each lord's lands in a shade of it.",
+            RepaintKey = s => s.RealmVersion,
+            Color = (x, p) => HoldersColor(x.Sim, p),
+        });
+        r.Section(new SectionSpec
+        {
+            Id = "holder", Tab = Tabs.Holders, Order = 210,
+            Signature = x => x.Sim.RealmVersion,
+            Build = (body, x) => ProvinceRows(body, x.Sim, x.Id),
+        });
+    }
+
+    /// <summary>The crown's domain in its country's colour, each lordship a distinct shade of it, seats darker.</summary>
+    static Color HoldersColor(Simulation s, int p)
+    {
+        var ps = s.State.Provinces[p];
+        if (ps.Owner < 0) return MapView.Unowned;
+        var baseColor = Ui.Rgb(s.C(ps.Owner).Color);
+        if (ps.Holder < 0)
+            return ps.GripSeat == p ? baseColor.Darkened(0.25f) : baseColor;
+        uint h = (uint)(ps.Holder + 1) * 2654435761u;
+        float shift = ((h >> 8) % 1000) / 1000f;
+        var shade = Color.FromHsv((baseColor.H + (shift - 0.5f) * 0.16f + 1f) % 1f,
+            Mathf.Clamp(baseColor.S * (0.45f + 0.5f * ((h >> 18) % 100) / 100f), 0.1f, 1f),
+            Mathf.Clamp(baseColor.V * (0.75f + 0.45f * ((h >> 4) % 100) / 100f), 0.25f, 1f));
+        var lord = s.HolderOf(p);
+        return lord != null && lord.Seat == p ? shade.Darkened(0.3f) : shade;
+    }
+
+    /// <summary>The province's holder, grip and split of output, and the crown's grant or confiscation.</summary>
+    static void ProvinceRows(VBoxContainer body, Simulation sim, int p)
     {
         var ps = sim.State.Provinces[p];
         if (ps.Owner < 0) return;
@@ -22,7 +69,6 @@ public partial class ProvincePanel
         var gripB = new Breakdown();
         double grip = sim.Grip(p, gripB);
 
-        body.AddChild(new HSeparator());
         Control holder;
         if (lord == null)
             holder = Ui.Text(ps.GripSeat == p ? "Crown domain (a seat of the crown)" : "Crown domain", 14, Ui.Gold,
@@ -31,7 +77,7 @@ public partial class ProvincePanel
         {
             var head = sim.LordHead(lord);
             holder = Ui.Btn($"House {sim.HouseName(lord.House)}" + (head != null ? $": {sim.NameOf(head)}, {sim.AgeOf(head)}" : ""),
-                () => main.Hud.Realm.Open(lord.Realm, lord.Id),
+                () => RealmPanel.I.Open(lord.Realm, lord.Id),
                 $"{sim.LordName(lord)} holds {sim.HoldingsOf(lord.Id).Count} province(s) of {sim.CountryName(lord.Realm)}" +
                 (lord.Seat == p ? " and sits here." : $"; its seat is {sim.ProvinceName(lord.Seat)}.") +
                 $"\nLoyalty {Ui.F(lord.Loyalty, 0)}, dues paid {Ui.Pct(lord.Compliance)}. Click for the realm's lords.");
@@ -74,7 +120,7 @@ public partial class ProvincePanel
                     "and the lord's gratitude. The lord would raise its men here."));
             }
         }
-        body.AddChild(Grid(2, cells.ToArray()));
+        body.AddChild(ProvinceSections.Grid(2, cells.ToArray()));
 
         // Crown actions on the province.
         if (player < 0 || ps.Owner != player) return;
