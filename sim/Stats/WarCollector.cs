@@ -219,7 +219,9 @@ public sealed class WarCollector : StatsCollector
         for (int k = 0; k < snapCount; k++) known.Add(snap[k]);
         double gained = 0;
         foreach (var a in armies) if (!known.Contains(a)) gained += Math.Max(0, a.Men);
-        lost = Math.Max(0, lost - gained);
+        // What remains of a split is rounding (1e-13 men), not a loss.
+        lost -= gained;
+        if (lost < 1e-6 * Math.Max(1, gained)) lost = 0;
         if (lost > 0) lossesBySection[section] = lossesBySection.GetValueOrDefault(section) + lost;
         Snapshot(sim);
     }
