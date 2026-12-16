@@ -1,0 +1,6 @@
+// See data/common/defines/02_geography.json for what each switch does. River crossings and mountain passes are on
+// in the base game; these two wait for their consumers (markets for river carriage, the harvest for climate).
+{
+  "geo_river_carriage": true,
+  "geo_harvest_climate": true
+}

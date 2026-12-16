@@ -200,6 +200,7 @@ public sealed partial class Simulation
                     double dead = g.Size * FamineDeathRate(g, hunger) / 12.0;
                     ps.FamineDeaths += dead;
                     State.FamineDeaths += dead;
+                    if (ps.Owner >= 0) Ledger.Track("famine_deaths", dead, ps.Owner);
                 }
                 g.Size += g.Size * PopGrowthRate(g, growthMod, capacity, total, unemployed, hunger) / 12.0;
                 if (owner != null)

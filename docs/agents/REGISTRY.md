@@ -30,22 +30,24 @@ Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the rep
 | RD4 | research + design | Battle and siege detail; capture and ransom | `docs/research/battle_siege_ransom.md`, `docs/design/battles.md`, `docs/design/ransom.md` | those files only | – | done |
 | RD5 | research + design | Orders and news travel; contested succession, usurpation, civil war | `docs/research/rule_and_information.md`, `docs/design/orders_news.md`, `docs/design/succession_wars.md` | those files only | – | done |
 | G1 | implement | Geography layers: climate, rivers, harbours, passes as data over existing provinces | `agent/geography` | new `sim/Generation/GeographyGenerator.cs`, new `data/map/geography.json`, `ProvinceDef` fields (append), `MapLoader` (append), CLI `geogen`, terrain map mode overlay (rivers), tests | – | merged (see log) |
-| U1 | implement | Chronicle and ledger: a record of what the systems did, and graphs over time | `agent/chronicle` | new `sim/Chronicle.cs`, `GameState` field, new `game/src/UI/ChroniclePanel.cs`, `LedgerPanel.cs`, one HUD button each | – | running |
+| U1 | implement | Chronicle and ledger: a record of what the systems did, and graphs over time | `agent/chronicle` | new `sim/Chronicle.cs`, `GameState` field, new `game/src/UI/ChroniclePanel.cs`, `LedgerPanel.cs`, one HUD button each | – | merged (see log) |
 | K1 | research + design + implement | Knowledge and technique: tech progression by invention and diffusion (PLAN §5.7) | `agent/technique` | `docs/research/technique.md`, `docs/design/technique.md`, new `sim/State/Techniques.cs`, `sim/Systems/Technique.cs`, `data/common/techniques`, one line in the modifier sources, `ModKeys` (append), Dispatch cases 600–699, `Commands.cs` (append), new `game/src/UI/TechniquePanel.cs`, technique map mode + HUD button, CLI stats, tests | – | running |
-| S1 | research + design + audit | Structures first (pillar 8): pressures, interests, the weight of a person; audit of great-man mechanics in the code | `docs/research/structure_and_agency.md`, `docs/design/structures.md`, `docs/reviews/great_man_audit.md` | those files only | – | running |
+| S1 | research + design + audit | Structures first (pillar 8): pressures, interests, the weight of a person; audit of great-man mechanics in the code | `docs/research/structure_and_agency.md`, `docs/design/structures.md`, `docs/reviews/great_man_audit.md` | those files only | – | done |
 | E1 | implement | Real-world map pipeline and worlds ([design](../design/earth.md)) | `agent/earth` | new `tools/earthgen/` (Python), new `worlds/earth/{world.json,SOURCES.md,map/,common/,history/}`, world loading in `sim/Data` + `tools/Cli` + `game/src/Paths.cs`/menu (small), tests | – | running |
 | E2a–d | author | Gazetteer of 1337 by region: west, centre, east, south | `worlds/earth/src/<region>/*` in the main checkout | their region's folder only | – | running |
-| EM1 | research | 1500–1737: state capacity, fiscal-military state, standing armies and navies, warfare | `docs/research/early_modern_state_and_war.md` | that file only | – | running |
-| EM2 | research + design | 1500–1737: belief movements, Reformation, print, confessional conflict, toleration | `docs/research/belief.md`, `docs/design/belief.md` | those files only | – | running |
-| EM3 | research | 1500–1737: economy, demography, climate, prices, overseas trade and colonisation (stage 2 world) | `docs/research/early_modern_economy_and_world.md` | that file only | – | running |
-| X1 | fix | Wave-1 review findings, negative army strength, save version, invariant checks, the paused-run observation | `agent/review-code` | surgical fixes in `Characters.cs`, `Commands.cs`, `Military.cs`, `SaveGame.cs`, `GameData.cs`, `DebugConsole.cs`, `Main.cs`; tests | V1 | running |
+| EM1 | research | 1500–1737: state capacity, fiscal-military state, standing armies and navies, warfare | `docs/research/early_modern_state_and_war.md` | that file only | – | done |
+| EM2 | research + design | 1500–1737: belief movements, Reformation, print, confessional conflict, toleration | `docs/research/belief.md`, `docs/design/belief.md` | those files only | – | done |
+| EM3 | research | 1500–1737: economy, demography, climate, prices, overseas trade and colonisation (stage 2 world) | `docs/research/early_modern_economy_and_world.md` | that file only | – | done |
+| X1 | fix | Wave-1 review findings, negative army strength, save version, invariant checks, the paused-run observation | `agent/review-code` | surgical fixes in `Characters.cs`, `Commands.cs`, `Military.cs`, `SaveGame.cs`, `GameData.cs`, `DebugConsole.cs`, `Main.cs`; tests | V1 | merged (see log) |
 | T2 | tooling | Plausibility collectors for epidemics, harvests, campaigning; war targets from R3 | `agent/harness` | `sim/Stats/*`, `data/plausibility/*`, `docs/plausibility.md` | T1 | running |
-| RD6 | research + design | Titles across realms, unions and composite monarchies (PLAN §5.9) | `docs/research/unions_and_titles.md`, `docs/design/titles.md` | those files only | realm design | running |
-| RD7 | research + design | Steppe and household states: hordes, revocable grants, military slavery (PLAN §5.9) | `docs/research/steppe_and_household_states.md`, `docs/design/hordes_households.md` | those files only | realm design | running |
-| RD8 | research + design | Law, justice and order (PLAN §5.9) | `docs/research/law_and_justice.md`, `docs/design/justice.md` | those files only | realm design | running |
-| RD9 | research + design | Land and settlement, migration, climate drift (PLAN §5.9) | `docs/research/land_and_settlement.md`, `docs/design/settlement.md` | those files only | wages design, harvests | running |
-| RD10 | design | The church, towns and leagues, assemblies and consent (from R4's research) | `docs/design/church.md`, `docs/design/towns.md`, `docs/design/assemblies.md` | those files only | R4, realm design | running |
+| RD6 | research + design | Titles across realms, unions and composite monarchies (PLAN §5.9) | `docs/research/unions_and_titles.md`, `docs/design/titles.md` | those files only | realm design | done |
+| RD7 | research + design | Steppe and household states: hordes, revocable grants, military slavery (PLAN §5.9) | `docs/research/steppe_and_household_states.md`, `docs/design/hordes_households.md` | those files only | realm design | done |
+| RD8 | research + design | Law, justice and order (PLAN §5.9) | `docs/research/law_and_justice.md`, `docs/design/justice.md` | those files only | realm design | done |
+| RD9 | research + design | Land and settlement, migration, climate drift (PLAN §5.9) | `docs/research/land_and_settlement.md`, `docs/design/settlement.md` | those files only | wages design, harvests | done |
+| RD10 | design | The church, towns and leagues, assemblies and consent (from R4's research) | `docs/design/church.md`, `docs/design/towns.md`, `docs/design/assemblies.md` | those files only | R4, realm design | done (coordinator's decisions appended to each file) |
 | M2 | implement | Markets and trade ([design](../design/markets.md)) | `agent/markets` | new `sim/Systems/Markets.cs`, `sim/State/Markets.cs`, `data/common/market_goods`, defines; small hooks in `Jobs.cs` (slot value), `Harvest.cs` (`TradeFood`), `Economy.cs` (income), `Commands.cs`; trade map mode; CLI `--markets`; tests | RD3, harvest | running |
+| G2 | implement | Climate from the geography layers in harvests and campaigning (one source for coldness, seasons, rainfall; `geo_harvest_climate` wired in) | `agent/climate` | weather and coldness functions in `Harvest.cs` and `Campaign.cs` only; `Geography.cs`; tests | G1, harvest, campaign | running |
+| RD11 | design | Money and bullion: coin stock per market, mines and mints, the drain east, price level, debasement (PLAN §5.9) | `docs/design/money.md` | that file only | EM3, RD3, P2 | done (coordinator's decisions appended) |
 | C | coordinator | Godot pipelining (sim ticks overlap rendering) | `realism` | `game/src/Main.cs`, `game/src/Perf.cs` | – | done (139aa87) |
 | C | coordinator | Debug console | `realism` | `game/src/UI/DebugConsole.cs`, `game/src/Main.cs` | – | done (b82a085) |
 | C | coordinator | Wave-2 designs: realm, armies; plan pillar 7 and §5.3–5.5 | `realism` | `docs/design/`, `PLAN.md` | – | done |
@@ -60,11 +62,35 @@ Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the rep
    determinism, performance at scale.
 4. **Wave 4:** fixes from the reviews, then further scope (epidemics, attrition and supply, diplomacy) as time allows.
 
+## Wave 2 plan: lanes (each lane in order; lanes in parallel)
+
+Starts when realm (L1), diplomacy (P1) and finance (P2) are merged. One agent per lane at a time; the next step in a
+lane starts from `realism` after the previous one has merged. Shared files stay append-only (`GameState.cs` fields,
+`Simulation.cs` `Run` lines, `Commands.cs` cases, `Program.cs` one switch line); everything else goes in new files.
+
+| Lane | Steps in order | Designs |
+|---|---|---|
+| A economy | wages and rents → risings → land and settlement → money | `wages.md`, `risings.md`, `settlement.md`, `money.md` |
+| B war | armies by source (with pay calibrated) → battles and sieges → ransom → the sea | `armies.md`, `battles.md`, `ransom.md`, `sea.md` |
+| C polity | structures (pressures, interests replace temperaments, personalness) → contested succession → assemblies → titles and unions | `structures.md`, `succession_wars.md`, `assemblies.md`, `titles.md` |
+| D holders | the church → towns and leagues → justice → steppe and household states | `church.md`, `towns.md`, `justice.md`, `hordes_households.md` |
+| E ideas | know-how (running) → belief | `technique.md`, `belief.md` |
+| F world | earth map pipeline (running) → gazetteer assembly → earth start checks | `earth.md` |
+| G last | orders and news; interface consolidation (map modes, province panel, pressures view); performance; wave-3 reviews | `orders_news.md`, `review_briefs.md` |
+
 ## Event kind ranges (`EventKind`)
 
-Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign; 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies; 1400–1499 justice; 1500–1599 settlement.
+Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign; 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies; 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households.
+
+`SuccessionLaw` values: 0–2 exist (see `sim/State/Characters.cs`); 3 `Partible` (titles), 4 `Open` (contest among sons; hordes and households, succession wars), 5 `Seniority`, 6 `Lineage`, 7 next free.
 
 ## Merge log
+
+- agent/chronicle → realism: one conflict in Program.cs (merged by hand). 107/107 tests, validate OK, `run --check` clean. Save format bumped to 3. Other systems add to it with `ChronicleTag(...)`, `Record(...)`, `Ledger.Track/Set(...)`; keys C and L are taken; `Run("chronicle", YearlyChronicle)` must stay before `YearlyPopulation()`. Follow-ups: wars are recorded with one attacker and one defender (adapt after diplomacy v2); attrition, marriages and sacks are not structured entries yet; disease, harvest, campaign, finance and realm should tag their messages and track ledger series.
+
+- agent/review-code → realism (78a328e): clean. 97/97 tests, validate OK, 30-year `run --check` clean. All 15 wave-1 findings fixed; battle losses capped at the men present; `Simulation.CheckInvariants()` (`sim/Invariants.cs`) and `run --check`; saves at format version 2 with a check on load (**every branch that adds saved state or an event kind bumps `SaveGame.FormatVersion`**); automated front-end runs ignore real input; a freeze of the worker when the window stops drawing is fixed. Kept for the diplomacy rewrite: the null-list and non-finite-gold checks in `CannotOfferPeace`, `country.AnnexedBy = by` in `Annex`; in `BattleRound` the combat floor, the casualty cap and the clamp at zero.
+
+- Geography calibration (coordinator): four 100-year seeds with each switch. River crossings and mountain passes change no measure beyond seed noise (the apparent fall in first-decade population was the plague arriving before 1347 in one more seed), so both are now on by default. `geo_harvest_climate` changes nothing because `HarvestSensitivity` has no caller yet (G2 wires it). `geo_river_carriage` waits for markets (M2). The mod `geography_on` turns the remaining two on for comparison runs.
 
 - agent/geography → realism (815765f): conflicts in MapView.cs (the MapMode enum, merged by hand), Hud.cs and Program.cs (both kept). 78/78 tests, validate OK, new-game hash unchanged with all `geo_*` defines off. Consumers are off by default: turn on `geo_river_crossings`, `geo_mountain_passes`, `geo_river_carriage`, `geo_harvest_climate` one at a time with a plausibility run each. Follow-ups: harvest and campaigning still derive coldness from map rows (unify on the climate layer); rivers through the middle of a province do not slow armies; lakes not drawn. **Screenshots:** with the display asleep the GL Compatibility renderer saves blank images; use `$GODOT --rendering-method forward_plus ...` for `--screenshot` runs.
 

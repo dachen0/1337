@@ -44,7 +44,7 @@ int Help()
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
                    [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province] [--harvest] [--cull 0.4]
-                   [--finance file.csv]
+                   [--check] [--chronicle file.md [--country TAG]] [--finance file.csv]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
@@ -53,6 +53,8 @@ int Help()
                    --disease prints epidemic statistics; --outbreak starts one on the first day.
                    --harvest adds harvest, food price and famine statistics per decade;
                    --cull 0.4 removes that share of every pop at the start (a plague-sized fall).
+                   --check runs Simulation.CheckInvariants every month and fails if the state is inconsistent.
+                   --chronicle file.md [--country TAG] writes the annals of the world (or of one realm).
 
           campaign-probe
                    Attrition rates of a 10,000-man army by month, in friendly and hostile land,
@@ -172,9 +174,14 @@ int Run()
     harvest?.PrintStart();
     Report();
     int days = years * 365;
+    bool check = opts.ContainsKey("check");
+    int invariantProblems = 0;
     for (int i = 0; i < days; i++)
     {
         sim.Tick();
+        if (check && sim.Date.IsFirstOfMonth)
+            foreach (var problem in sim.CheckInvariants())
+                if (invariantProblems++ < 50) Console.WriteLine("Invariant broken: " + problem);
         if (harvest != null && sim.Date.Day == 1 && sim.Date.Month == data.Defines.HarvestMonth) harvest.Sample();
         diseaseStats?.DayTick();
         if (sim.Date.IsFirstOfMonth) campaign?.Sample();
@@ -211,7 +218,9 @@ int Run()
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }
     if (demography != null) { File.WriteAllText(demoPath!, demography.ToString()); Console.WriteLine($"Demography written to {demoPath}"); }
     if (opts.TryGetValue("finance", out var finPath)) { finance.Write(finPath); Console.WriteLine($"Finance statistics written to {finPath}"); }
-    return 0;
+    if (opts.TryGetValue("chronicle", out var chroniclePath)) ChronicleExport.Write(sim, chroniclePath, opts.GetValueOrDefault("country"));
+    if (check) Console.WriteLine(invariantProblems == 0 ? "Invariants: all monthly checks clean." : $"Invariants: {invariantProblems} problem(s) found.");
+    return check && invariantProblems > 0 ? 1 : 0;
 
     void Stat()
     {

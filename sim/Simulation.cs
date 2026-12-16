@@ -117,6 +117,7 @@ public sealed partial class Simulation
             sim.UpdateCountryStats(c);
             c.Manpower = c.MaxManpower;
         }
+        sim.StartChronicle();
         return sim;
     }
 
@@ -205,6 +206,7 @@ public sealed partial class Simulation
 
     void YearlyUpdate()
     {
+        Run("chronicle", YearlyChronicle);
         YearlyPopulation();
         Run("prune_characters", PruneCharacters);
     }
@@ -371,6 +373,7 @@ public sealed partial class Simulation
     {
         Messages.Add(new Message(++MessageSerial, State.Day, text, kind, countries));
         if (Messages.Count > 500) Messages.RemoveRange(0, 100);
+        ChronicleMessage(kind, text, countries);
     }
 
     public static string Ordinal(int n)

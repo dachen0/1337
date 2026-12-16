@@ -123,7 +123,8 @@ public class GeographyTests
     public void HashesUnchangedWithDefinesOff()
     {
         var r = Generate();
-        var with = GameData.Load(With(w.Source, r.Json));
+        // River crossings and passes are on in the base game since calibration; switch them off explicitly here.
+        var with = GameData.Load(With(w.Source, r.Json, """{ "geo_river_crossings": false, "geo_mountain_passes": false }"""));
         Assert.NotNull(with.Map.Geography);
         var a = Simulation.NewGame(w.Data, 5);
         var b = Simulation.NewGame(with, 5);
@@ -172,7 +173,7 @@ public class GeographyTests
     public void RiverCrossingsAndPassesChangeTravelDays()
     {
         var (json, a, b, c, d, e, f, _) = HandMade();
-        var off = GameData.Load(With(w.Source, json));
+        var off = GameData.Load(With(w.Source, json, """{ "geo_river_crossings": false, "geo_mountain_passes": false }"""));
         var on = GameData.Load(With(w.Source, json, """{ "geo_river_crossings": true, "geo_mountain_passes": true, "geo_river_crossing_days": [0, 0, 1, 2.5], "geo_pass_factor": 0.8, "geo_ridge_factor": 1.5 }"""));
         double Floor(GameData g, int x, int y) => Math.Max(1, g.Map.CenterDistance(x, y) / g.Defines.MovePixelsPerDay * g.Map.MinMovementCost);
         // River border: 2.5 extra days each way (a great river).
@@ -186,7 +187,7 @@ public class GeographyTests
                                                                && off.Map.Provinces[p].Neighbors.All(n => n != a && n != b && n != c && n != d && n != e && n != f));
         Assert.Equal(off.Map.Provinces[g0].NeighborDays, on.Map.Provinces[g0].NeighborDays);
         // Each switch alone.
-        var riversOnly = GameData.Load(With(w.Source, json, """{ "geo_river_crossings": true }"""));
+        var riversOnly = GameData.Load(With(w.Source, json, """{ "geo_river_crossings": true, "geo_mountain_passes": false }"""));
         Assert.Equal(off.Map.EdgeDays(c, d), riversOnly.Map.EdgeDays(c, d), 4);
         Assert.True(riversOnly.Map.EdgeDays(a, b) > off.Map.EdgeDays(a, b));
     }
