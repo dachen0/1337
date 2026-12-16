@@ -308,12 +308,12 @@ public sealed partial class Simulation
                 // A rising does not smoulder for ever: after revolt_max_years it ends as the war stands.
                 else if (State.Day - war.StartDay >= RR.RevoltMaxYears * 365)
                 {
-                    if (cr.RebelScore >= RR.RevoltIndependenceScore && CanStandAlone(i)) WinIndependence(i, c);
+                    if (cr.RebelScore >= RR.RevoltIndependenceScore && CanStandAlone(i) && CanLeave(i, c)) WinIndependence(i, c);
                     else if (cr.RebelScore < RR.RevoltTermsScore) Attaint(i, c, "its cause is lost");
                     else SubmitOnTerms(i, c);
                 }
             }
-            else if (cr.RebelScore >= RR.RevoltIndependenceScore && ProvincesOf(i).Count >= cr.RebelLands && CanStandAlone(i))
+            else if (cr.RebelScore >= RR.RevoltIndependenceScore && ProvincesOf(i).Count >= cr.RebelLands && CanStandAlone(i) && CanLeave(i, c))
                 WinIndependence(i, c);
             // A peace that cost the rebels land, or found them short of revolt_terms_score, gives them no terms.
             else if (ProvincesOf(i).Count < cr.RebelLands || cr.RebelScore < RR.RevoltTermsScore)
@@ -351,6 +351,35 @@ public sealed partial class Simulation
 
     /// <summary>A rising wins its independence only as a realm that could stand: at least min_provinces_for_lords.</summary>
     bool CanStandAlone(int rebel) => ProvincesOf(rebel).Count >= RR.MinProvincesForLords;
+
+    /// <summary>
+    /// Whether a rising that wins leaves the realm or only wins terms from it. Lords who beat their king at the heart
+    /// of the realm do not found a kingdom there: they bind him. A rising leaves only from the edge: its seat far
+    /// from every seat of the crown by messenger (nearer will do where its people are not the crown's), and its
+    /// lands the lesser part of the realm.
+    /// </summary>
+    public bool CanLeave(int rebel, int crown, Breakdown? b = null)
+    {
+        var r = RR;
+        int mine = ProvincesOf(rebel).Count, theirs = crown >= 0 && crown < State.Countries.Count ? ProvincesOf(crown).Count : 0;
+        double share = mine + theirs > 0 ? (double)mine / (mine + theirs) : 1;
+        double days = r.GripMaxDays;
+        int seat = State.Countries[rebel].Capital;
+        var seats = crown >= 0 && crown < State.Countries.Count && State.Countries[crown].Alive ? CrownSeats(crown) : new List<int>();
+        if (seat >= 0 && seats.Count > 0)
+        {
+            ClearTargets();
+            MarkTarget(seat);
+            GripSearch(seats, r.GripMaxDays, null, 1);
+            double d = GripDistance(seat);
+            if (double.IsFinite(d)) days = d;
+        }
+        bool foreign = crown >= 0 && crown < State.Countries.Count && State.Countries[rebel].PrimaryCulture != State.Countries[crown].PrimaryCulture;
+        double need = foreign ? r.RevoltIndependenceDays / 2 : r.RevoltIndependenceDays;
+        b?.Add($"Its seat is {days:F0} days from the crown's nearest seat (it needs {need:F0}{(foreign ? ": its people are not the crown's" : "")})", days - need);
+        b?.Add($"It holds {share:P0} of the realm's land (it must hold less than {r.RevoltIndependenceMaxShare:P0})", r.RevoltIndependenceMaxShare - share);
+        return days >= need && share < r.RevoltIndependenceMaxShare;
+    }
 
     void Crushed(int rebelId, int crown, bool attainted)
     {
@@ -404,9 +433,9 @@ public sealed partial class Simulation
         cr.RebelOutcome = 3;
         RealmOf(crown).RevoltsSettled++;
         int seat = lands.Contains(rebel.Capital) ? rebel.Capital : lands.Count > 0 ? lands[0] : -1;
-        // The rebel's own lords come back with it, under the crown.
+        // The rebel's own lords come back with it, under the crown, and share the terms it won.
         foreach (int id in LordsOf(rebelId).ToList())
-            ChangeLiege(State.Realm.Lords[id], crown, $"Submitted with {rebel.Name}", 0);
+            ChangeLiege(State.Realm.Lords[id], crown, $"Won terms from {CountryName(crown)} with {rebel.Name}", RR.RevoltTerms);
         foreach (int p in lands) SetOwner(p, crown);
         Annex(rebelId, crown, announce: false);
         Depose(rebel);
