@@ -19,6 +19,18 @@ public sealed class GeoGenOptions
     /// <summary>Last say on rain over a land province (province, modelled mm, the arid line in mm or NaN when asked
     /// for one heightmap cell's rain, which feeds the rivers), e.g. from real land cover (earthgen); null: none.</summary>
     public Func<int, double, double, double>? RainAdjust;
+    /// <summary>Last say on the share of a land province's rain that falls in the summer half-year (province, modelled
+    /// share), e.g. from real seasons the two half-year wind runs cannot know (earthgen: the subtropical summer drought,
+    /// the monsoon); null: none. Applied to each heightmap cell of the province.</summary>
+    public Func<int, double, double>? SummerShareAdjust;
+    /// <summary>Last say on a land province's continentality (province, modelled value from 0 maritime to 1
+    /// continental), which sets its yearly temperature range and moves its mean (earthgen); null: none. Applied to
+    /// each heightmap cell of the province, so runoff and the rivers see the same temperatures.</summary>
+    public Func<int, double, double>? ContinentalityAdjust;
+    /// <summary>Last say on a land province's annual mean temperature (province, modelled °C at its settled height),
+    /// e.g. warmth the zonal formula cannot know (earthgen: the Gulf Stream's north, the hot dry interiors); null:
+    /// none. Applied to each heightmap cell of the province too, for runoff.</summary>
+    public Func<int, double, double>? TempAdjust;
     /// <summary>Heightmap byte of the coastline (WorldGenerator writes the sea at or below 100).</summary>
     public double SeaByte = 100;
     /// <summary>Land height in metres = MaxElevation × ((byte - SeaByte) / (255 - SeaByte)) ^ ElevationExponent.</summary>
@@ -299,15 +311,19 @@ public static class GeographyGenerator
                 double fx = (x + 0.5) / F - 0.5;
                 double rs = Sample(rainSeason[0], cw, ch, fx, fy), rw = Sample(rainSeason[1], cw, ch, fx, fy);
                 double cont = 0.5 * (Sample(contSeason[0], cw, ch, fx, fy) + Sample(contSeason[1], cw, ch, fx, fy));
+                if (land[c] && o.ContinentalityAdjust != null) cont = o.ContinentalityAdjust(prov[c], cont);
                 double anom = Sample(anomC, cw, ch, fx, fy);
                 double r = 0.5 * (rs + rw);
                 if (land[c]) r *= Math.Exp(0.5 * anom + 0.5 * terrMoist[prov[c]]);
                 if (land[c] && o.RainAdjust != null) r = o.RainAdjust(prov[c], r, double.NaN);
                 cellRain[c] = (float)r;
-                cellSummer[c] = (float)(rs / Math.Max(1e-6, rs + rw));
+                double summer = rs / Math.Max(1e-6, rs + rw);
+                if (land[c] && o.SummerShareAdjust != null) summer = o.SummerShareAdjust(prov[c], summer);
+                cellSummer[c] = (float)summer;
                 cellCont[c] = (float)cont;
                 if (!land[c]) continue;
                 double t = SeaLevelTemp(lat, cont) - o.LapseRate * elev[c] / 1000;
+                if (o.TempAdjust != null) t = o.TempAdjust(prov[c], t);
                 runoffQ[c] = Runoff(r, Pet(t)) * cellArea / 31557.6;
             }
         });
@@ -564,6 +580,7 @@ public static class GeographyGenerator
                 g.Rough = Math.Round(sl / Math.Max(1, n), 1);
             }
             double temp = SeaLevelTemp(lat, cont) - o.LapseRate * settled / 1000;
+            if (!pd.Sea && o.TempAdjust != null) temp = o.TempAdjust(p, temp);
             double range = TempRange(lat, cont);
             g.Temp = Math.Round(temp, 1);
             g.TempRange = Math.Round(range, 1);
