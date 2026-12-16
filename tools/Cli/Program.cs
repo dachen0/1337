@@ -38,9 +38,10 @@ int Help()
                    [--countries 160] [--cultures 42] [--religions 5] [--land 0.38]
                    Generate a fictional world into data/ (map/, common/cultures, common/religions, history/).
 
-          run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
+          run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile] [--harvest]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years and the final state hash (same seed => same hash).
+                   --harvest adds harvest, food price and famine statistics per decade.
 
           validate [--mods a,b]
                    Load all data (and mods) and report every problem found.
@@ -105,17 +106,25 @@ int Run()
         };
     var sw = Stopwatch.StartNew();
     int startYear = sim.Date.Year;
+    var harvest = opts.ContainsKey("harvest") ? new HarvestReport(sim) { Verbose = opts.ContainsKey("harvest-verbose") } : null;
+    harvest?.PrintStart();
     Report();
     int days = years * 365;
     for (int i = 0; i < days; i++)
     {
         sim.Tick();
+        if (harvest != null && sim.Date.Day == 1 && sim.Date.Month == data.Defines.HarvestMonth) harvest.Sample();
         if (sim.Date.IsFirstOfYear)
         {
             Stat();
-            if ((sim.Date.Year - startYear) % 10 == 0) Report();
+            if ((sim.Date.Year - startYear) % 10 == 0)
+            {
+                Report();
+                harvest?.Decade($"{sim.Date.Year - 10}s");
+            }
         }
     }
+    harvest?.Summary();
     Console.WriteLine($"Simulated {years} years in {sw.Elapsed.TotalSeconds:F1}s ({days / sw.Elapsed.TotalSeconds:F0} days/s).");
     Console.WriteLine($"State hash: {SaveGame.StateHash(sim.State)}");
     foreach (var (name, (t, m, n)) in profile.OrderByDescending(x => x.Value.Total))
