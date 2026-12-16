@@ -37,7 +37,7 @@ Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the rep
 | E2a–d | author | Gazetteer of 1337 by region: west, centre, east, south | `worlds/earth/src/<region>/*` in the main checkout | their region's folder only | – | running |
 | EM1 | research | 1500–1737: state capacity, fiscal-military state, standing armies and navies, warfare | `docs/research/early_modern_state_and_war.md` | that file only | – | done |
 | EM2 | research + design | 1500–1737: belief movements, Reformation, print, confessional conflict, toleration | `docs/research/belief.md`, `docs/design/belief.md` | those files only | – | done |
-| EM3 | research | 1500–1737: economy, demography, climate, prices, overseas trade and colonisation (stage 2 world) | `docs/research/early_modern_economy_and_world.md` | that file only | – | running |
+| EM3 | research | 1500–1737: economy, demography, climate, prices, overseas trade and colonisation (stage 2 world) | `docs/research/early_modern_economy_and_world.md` | that file only | – | done |
 | X1 | fix | Wave-1 review findings, negative army strength, save version, invariant checks, the paused-run observation | `agent/review-code` | surgical fixes in `Characters.cs`, `Commands.cs`, `Military.cs`, `SaveGame.cs`, `GameData.cs`, `DebugConsole.cs`, `Main.cs`; tests | V1 | running |
 | T2 | tooling | Plausibility collectors for epidemics, harvests, campaigning; war targets from R3 | `agent/harness` | `sim/Stats/*`, `data/plausibility/*`, `docs/plausibility.md` | T1 | running |
 | RD6 | research + design | Titles across realms, unions and composite monarchies (PLAN §5.9) | `docs/research/unions_and_titles.md`, `docs/design/titles.md` | those files only | realm design | running |
@@ -47,6 +47,7 @@ Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the rep
 | RD10 | design | The church, towns and leagues, assemblies and consent (from R4's research) | `docs/design/church.md`, `docs/design/towns.md`, `docs/design/assemblies.md` | those files only | R4, realm design | running |
 | M2 | implement | Markets and trade ([design](../design/markets.md)) | `agent/markets` | new `sim/Systems/Markets.cs`, `sim/State/Markets.cs`, `data/common/market_goods`, defines; small hooks in `Jobs.cs` (slot value), `Harvest.cs` (`TradeFood`), `Economy.cs` (income), `Commands.cs`; trade map mode; CLI `--markets`; tests | RD3, harvest | running |
 | G2 | implement | Climate from the geography layers in harvests and campaigning (one source for coldness, seasons, rainfall; `geo_harvest_climate` wired in) | `agent/climate` | weather and coldness functions in `Harvest.cs` and `Campaign.cs` only; `Geography.cs`; tests | G1, harvest, campaign | running |
+| RD11 | design | Money and bullion: coin stock per market, mines and mints, the drain east, price level, debasement (PLAN §5.9) | `docs/design/money.md` | that file only | EM3, RD3, P2 | running |
 | C | coordinator | Godot pipelining (sim ticks overlap rendering) | `realism` | `game/src/Main.cs`, `game/src/Perf.cs` | – | done (139aa87) |
 | C | coordinator | Debug console | `realism` | `game/src/UI/DebugConsole.cs`, `game/src/Main.cs` | – | done (b82a085) |
 | C | coordinator | Wave-2 designs: realm, armies; plan pillar 7 and §5.3–5.5 | `realism` | `docs/design/`, `PLAN.md` | – | done |
