@@ -123,7 +123,7 @@ public sealed class RealmRules
     /// <summary>Loyalty per doubling of the crown's strength over the lord's, capped.</summary>
     public double StrengthPerDoubling = 3;
     /// <summary>Ratio of crown to lord strength at which the term is zero.</summary>
-    public double StrengthReference = 4;
+    public double StrengthReference = 12;
     public double StrengthCap = 15;
     public double SameCulture = 5, OtherCulture = -10, OtherReligion = -20;
     /// <summary>Loyalty per day of travel from the capital to the seat, capped.</summary>
@@ -162,12 +162,18 @@ public sealed class RealmRules
     public double RevoltIndependenceScore = 25;
     /// <summary>A rising whose host is gone collapses once the crown is this far ahead in war score (or at once if its seat falls).</summary>
     public double RevoltCollapseScore = 20;
+    /// <summary>Years after which a rising ends as its war stands (independence, terms or attainder).</summary>
+    public double RevoltMaxYears = 3;
+    /// <summary>Loyalty every lord remembers at the start ("Swore fealty to the crown"), fading like any memory.</summary>
+    public double StartFealty = 8;
+    /// <summary>Days a lord's loyalty must stay below revolt_loyalty before it may rise.</summary>
+    public int RevoltGrievanceDays = 365;
     /// <summary>Loyalty each lord remembers when the crown keeps fallen lands while its domain is beyond the realm's custom.</summary>
     public double KeptLandsMemory = -3;
     /// <summary>Loyalty a house that submitted on terms remembers (it won something, and lost the fight).</summary>
     public double RevoltTerms = 10;
     /// <summary>Monthly chance of rising, per point of loyalty below the threshold, and its cap.</summary>
-    public double RevoltChancePerPoint = 0.005;
+    public double RevoltChancePerPoint = 0.007;
     public double RevoltMaxChance = 0.15;
     /// <summary>Share of a levy pool that turns out for a revolt or for the crown.</summary>
     public double LevyTurnout = 0.5;
@@ -203,13 +209,13 @@ public sealed class RealmRules
     /// people (grasping or ambitious rulers keep more, open-handed ones less), with a monthly chance.
     /// </summary>
     public double AiDomainKeep = 1.05, AiDomainKeepGrasping = 1.2, AiDomainKeepGenerous = 1.0;
-    public double AiRegrantChance = 0.15;
+    public double AiRegrantChance = 0.3;
     /// <summary>AI crowns soothe lords whose loyalty is below revolt_loyalty plus this margin...</summary>
     public double AiSootheMargin = 10;
     /// <summary>...with a gift at most every this many years, and a privilege at most every this many.</summary>
     public double AiGiftYears = 5, AiPrivilegeYears = 15;
     /// <summary>Share of the rents of its own land that reaches the crown (bailiffs and sheriffs farm them).</summary>
-    public double DomainYield = 0.35;
+    public double DomainYield = 0.22;
     /// <summary>Loyalty lost each month the crown collects the war rate of dues, up to the cap (one memory per war).</summary>
     public double WarDuesPerMonth = -1, WarDuesCap = -10;
     /// <summary>In realms whose grants are not hereditary, chance the crown's AI re-grants returned land to the heir.</summary>

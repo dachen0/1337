@@ -17,7 +17,7 @@ public sealed partial class Simulation
     /// </summary>
     public double Loyalty(Lord l, Breakdown? b = null)
     {
-        // Labels are only built when a breakdown is asked for (this runs monthly for every lord).
+        // Labels are only built when a breakdown is asked for (this runs twice a year for every lord).
         var r = RR;
         int c = l.Realm;
         var country = State.Countries[c];

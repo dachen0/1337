@@ -142,7 +142,6 @@ public sealed partial class Simulation
             if (ps.Holder >= 0) continue;
             SetGripDays(ps, GripDistance(p), GripSource(p));
         }
-        realmEpoch++;
         // The crown's distance to each lord's seat (loyalty falls with it).
         foreach (int id in LordsOf(c))
         {
@@ -201,30 +200,9 @@ public sealed partial class Simulation
     public double Grip(int p, Breakdown? b = null)
     {
         var ps = State.Provinces[p];
-        if (b != null) return Grip(p, ps.Holder, ps.GripDays, ps.GripSeat, b);
-        int stamp = RealmStamp();
-        if (gripStamp.Length <= p) { Array.Resize(ref gripStamp, Map.Count); Array.Resize(ref gripValue, Map.Count); }
-        if (gripStamp[p] == stamp) return gripValue[p];
-        double g = Grip(p, ps.Holder, ps.GripDays, ps.GripSeat, null);
-        gripStamp[p] = stamp;
-        gripValue[p] = g;
-        return g;
+        return Grip(p, ps.Holder, ps.GripDays, ps.GripSeat, b);
     }
 
-    // Day cache of grip (no breakdown), per province. A stamp is valid for one day and until the holdings or seats
-    // change; entries are pure functions of the state that day, so saving and loading (between days) and read-only
-    // callers (the UI, the plausibility collectors) cannot change what the simulation computes. Every split of the
-    // day uses the same grip, so comparisons (a building's expected revenue) stay consistent.
-    int[] gripStamp = Array.Empty<int>();
-    double[] gripValue = Array.Empty<double>();
-    int realmEpoch = 1, realmEpochDay = int.MinValue, realmStamp;
-
-    int RealmStamp()
-    {
-        if (realmEpochDay != State.Day) { realmEpochDay = State.Day; realmEpoch++; }
-        if (realmStamp != realmEpoch) realmStamp = realmEpoch;
-        return realmStamp;
-    }
 
 
 
@@ -352,9 +330,8 @@ public sealed partial class Simulation
         double owed = t.Owed, comp = t.Compliance;
         double lordTake = Math.Clamp(t.Rent * grip * factor, 0, 1);
         double dues = lordTake * owed * comp;
-        string house = $"House {HouseName(l.House)}";
         if (crownB != null)
-            InsertBase(crownB, $"Dues from {house}: rent {Breakdown.Num(t.Rent * 100, 0)}% × grip {Breakdown.Num(grip * 100, 0)}% × owed " +
+            InsertBase(crownB, $"Dues from House {HouseName(l.House)}: rent {Breakdown.Num(t.Rent * 100, 0)}% × grip {Breakdown.Num(grip * 100, 0)}% × owed " +
                                $"{Breakdown.Num(owed * 100, 0)}% × compliance {Breakdown.Num(comp * 100, 0)}%", t.Rent * grip * owed * comp);
         if (lordB != null)
         {

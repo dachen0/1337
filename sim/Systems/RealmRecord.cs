@@ -19,18 +19,32 @@ public sealed partial class Simulation
         int n = State.Houses.Count;
         var keep = new bool[n];         // lords' houses (and houses that held a lordship) to trim
         var kept = new HashSet<int>();  // character ids the record still follows
+        // Houses on a throne now follow the character system's rules (a house that rose and lost, or ruled once and
+        // holds a lordship again, is a lord's house).
+        var reigning = new bool[n];
+        foreach (var country in State.Countries)
+            if (country.Alive && Ch(country.Ruler) is { House: >= 0 } r && r.House < n) reigning[r.House] = true;
         for (int h = 0; h < n; h++)
         {
-            var house = State.Houses[h];
-            if (house.Ruled || !HeldLordship(h) && LordOfHouse(h) == null) continue;
+            if (reigning[h] || !HeldLordship(h) && LordOfHouse(h) == null) continue;
             keep[h] = true;
+            var trimmed = State.Realm.TrimmedHouses;
+            int at = trimmed.BinarySearch(h);
+            if (at < 0) trimmed.Insert(~at, h);
             var l = LordOfHouse(h);
             if (l == null) continue; // lost its lands: nobody is followed
-            var head = Ch(house.Head);
+            var head = Ch(State.Houses[h].Head);
             if (head == null || !head.Alive) continue;
             Follow(head);
-            // The heir: the first of the male line, as the house's headship goes (Characters.UpdateHead).
-            foreach (var heir in Line(head, true, x => x.Alive && x.House == h && !x.Church)) { Follow(heir); break; }
+            // The heirs: the first of the male line with his family, and the next two (brothers, uncles) alone, as the
+            // house's headship goes (Characters.UpdateHead).
+            int heirs = 0;
+            foreach (var heir in Line(head, true, x => x.Alive && x.House == h && !x.Church))
+            {
+                if (heirs == 0) Follow(heir);
+                else kept.Add(heir.Id);
+                if (++heirs >= 3) break;
+            }
         }
 
         var leaving = new List<Character>();
@@ -58,6 +72,9 @@ public sealed partial class Simulation
                 if (Ch(id) is { Alive: true } child && !(child.Female && Ch(child.Spouse) is { House: < 0 })) kept.Add(child.Id);
         }
     }
+
+    /// <summary>Whether the record follows this house only in part (a lord's house, now or once).</summary>
+    public bool RecordTrimmed(int house) => State.Realm.TrimmedHouses.BinarySearch(house) >= 0;
 
     /// <summary>Rulers, regents and heirs to a throne stay in the record whatever their house.</summary>
     bool MayLeaveRecord(Character c)

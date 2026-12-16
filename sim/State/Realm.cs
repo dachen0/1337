@@ -15,6 +15,8 @@ public sealed class RealmState
     public List<CountryRealm> Countries = new();
     /// <summary>Lords' kin the record stopped following (RealmRecord.cs), for statistics.</summary>
     public int LeftRecord;
+    /// <summary>Houses the record follows only in part (lords' houses, sorted ids): see RealmRecord.cs.</summary>
+    public List<int> TrimmedHouses = new();
 }
 
 /// <summary>Why a lordship ended. Stored in saves: never renumber.</summary>
@@ -68,7 +70,7 @@ public sealed class Lord
     public double LastIncome, LastHousehold, LastRetinue, LastBuilding;
     /// <summary>Men of the lord's lands times its grip there, as of its last reckoning (what it could raise).</summary>
     public double Levy;
-    /// <summary>Day of the lord's last reckoning of its lands (income, levy, upkeep; every third month), or -1.</summary>
+    /// <summary>Day of the lord's last reckoning of its lands (income, levy, upkeep; twice a year), or -1.</summary>
     public int Reckoned = -1;
     /// <summary>Messenger days from the crown's nearest seat to the lord's seat (as of the last grip recompute).</summary>
     public double CapitalDays;
@@ -78,6 +80,8 @@ public sealed class Lord
     public int DefectedFrom = -1;
     /// <summary>War in which the crown last left this lord's lands to the enemy (one grievance per war), or -1.</summary>
     public int AbandonedWar = -1;
+    /// <summary>Day the lord's loyalty fell below the revolt threshold (-1: it is not below): grievances must last.</summary>
+    public int RestiveSince = -1;
 
     [JsonIgnore] public bool Alive => End == LordEnd.None;
 }

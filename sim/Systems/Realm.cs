@@ -6,7 +6,7 @@ namespace Sim;
 /// <summary>
 /// The realm (docs/design/realm.md): every country is a crown domain plus lordships held by houses. This file has
 /// the lookups, the setup at new game (realm types, the domain, lordships and their houses), the scheduled events
-/// (each lord's monthly decisions, each country's monthly realm upkeep), holdings following changes of owner,
+/// (each lord's decisions twice a year, each country's monthly realm upkeep), holdings following changes of owner,
 /// inheritance and escheat, and the lords' money and building. Grip and the split of the take are in
 /// RealmGrip.cs, loyalty in RealmLoyalty.cs, defection and revolt in RealmConflict.cs, crown actions in RealmCrown.cs.
 /// </summary>
@@ -29,7 +29,6 @@ public sealed partial class Simulation
     {
         realmDirty = true;
         RealmVersion++;
-        realmEpoch++;
     }
 
     void EnsureRealmCache()
@@ -199,6 +198,9 @@ public sealed partial class Simulation
         foreach (var l in State.Realm.Lords)
         {
             if (!l.Alive) continue;
+            // The realm of 1337 is settled: its lords' oaths are fresh while the crowns muster (the memory fades
+            // as the crown's real strength and favours take over).
+            Remember(l, "Swore fealty to the crown", RR.StartFealty);
             l.Loyalty = Loyalty(l);
             l.Compliance = TargetCompliance(l, l.Loyalty);
             ScheduleLord(l.Id);
@@ -210,9 +212,9 @@ public sealed partial class Simulation
 
     void ScheduleLord(int id) => Schedule(State.Day + 1 + (id * 7) % LordThinkDays, EventKind.LordThink, id);
 
-    /// <summary>Lords take stock every quarter (staggered by id); wars are watched monthly by their crown.</summary>
-    const int LordThinkDays = 90;
-    const double LordThinkMonths = 3;
+    /// <summary>Lords take stock every half-year (staggered by id); wars are watched monthly by their crown.</summary>
+    const int LordThinkDays = 180;
+    const double LordThinkMonths = 6;
     void ScheduleRealmMonth(int c) => Schedule(State.Day + 1 + (c * 11) % 30, EventKind.GripRecompute, c);
 
     Lord NewLord(int house, int realm, int seat, RealmTypeDef rt)
@@ -372,13 +374,13 @@ public sealed partial class Simulation
         Profiler(section, System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds);
     }
 
-    /// <summary>A lord's quarterly decisions (EventKind.LordThink).</summary>
+    /// <summary>A lord's decisions, twice a year (EventKind.LordThink).</summary>
     void OnLordThink(int id)
     {
         var l = LordById(id);
         if (l == null || !l.Alive) return;
         Schedule(State.Day + LordThinkDays, EventKind.LordThink, id);
-        LordQuarter(l);
+        LordReckoning(l);
     }
 
     /// <summary>
@@ -398,6 +400,7 @@ public sealed partial class Simulation
             foreach (int id in LordsOf(c).ToArray())
                 if (State.Realm.Lords[id] is { Alive: true } l && l.Realm == c) LordAtWar(l, l.Loyalty);
         CheckRebellion(c);
+        CheckOrphanedRising(c);
         if (!IsPlayer(c)) CrownAi(c);
     }
 
@@ -425,17 +428,8 @@ public sealed partial class Simulation
         if (Date.IsFirstOfYear) TrimLordHouses();
         if (OwnershipVersion == realmSeenOwnership) return;
         realmSeenOwnership = OwnershipVersion;
-        // Occupations bump the version too; only a change of owner matters here.
-        var prov = State.Provinces;
-        if (syncedOwner.Length != prov.Length) { syncedOwner = new int[prov.Length]; Array.Fill(syncedOwner, int.MinValue); }
-        bool changed = false;
-        for (int p = 0; p < prov.Length; p++)
-            if (syncedOwner[p] != prov[p].Owner) { syncedOwner[p] = prov[p].Owner; changed = true; }
-        if (changed) SyncHoldings();
+        SyncHoldings(); // returns after one pass over the provinces when no holding has changed hands
     }
-
-    /// <summary>Owners at the last sync (a cache: after loading, the first sync runs in full, which is harmless).</summary>
-    int[] syncedOwner = Array.Empty<int>();
 
     /// <summary>
     /// A lord holds land only in its own realm. When a lord's seat changes hands, the lord goes with it to the new
@@ -515,6 +509,7 @@ public sealed partial class Simulation
         l.Realm = realm;
         l.Memories.Clear();
         l.AbandonedWar = -1;
+        l.RestiveSince = -1;
         if (memory != 0) Remember(l, reason, memory);
         l.Privileges.Clear();
         l.Privileges.AddRange(RealmType(realm).Privileges);
@@ -666,7 +661,7 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ the lords' month
 
-    void LordQuarter(Lord l)
+    void LordReckoning(Lord l)
     {
         var head = LordHead(l);
         if (head == null || !head.Alive) return;
@@ -703,7 +698,7 @@ public sealed partial class Simulation
         const double m = LordThinkMonths;
         l.Compliance += (TargetCompliance(l, loyalty) - l.Compliance) * (1 - Math.Pow(1 - RR.ComplianceDrift, m));
 
-        // Money for the quarter: the household, the retinue, the buildings' upkeep.
+        // Money for the half-year: the household, the retinue, the buildings' upkeep.
         double household = income * RR.HouseholdShare;
         double target = TargetRetinue(l, income);
         l.Retinue += (target - l.Retinue) * (1 - Math.Pow(1 - RR.RetinueGrowth, m));

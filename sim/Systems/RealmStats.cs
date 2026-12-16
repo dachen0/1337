@@ -120,6 +120,19 @@ public sealed partial class Simulation
         foreach (var l in State.Realm.Lords) ends[(int)l.End]++;
         sb.AppendLine($"  lordships: {ends[0]} held; ended: escheat {ends[1]}, returned {ends[2]}, confiscated {ends[3]}, seceded {ends[4]}, " +
                       $"crowned {ends[5]}, landless {ends[6]}");
+        // Countries born of risings that are still alive: fighting, independent, or left alone when their crown fell.
+        int fighting = 0, free = 0, orphaned = 0, alive = 0;
+        foreach (var c in State.Countries)
+        {
+            if (!c.Alive) continue;
+            alive++;
+            if (c.Reigns.Count == 0 || c.Reigns[0].How is not (HowRising or "Independence")) continue;
+            var rc = RealmOf(c.Id);
+            if (rc.RebelOutcome == 2) free++;
+            else if (rc.RebelOutcome == 0 && WarBetween(c.Id, rc.RebelFrom) != null) fighting++;
+            else orphaned++;
+        }
+        sb.AppendLine($"  countries: {alive} alive; born of risings: {fighting} fighting, {free} independent, {orphaned} other");
 
         // Characters of the lords' houses.
         int living = 0, lordPeople = 0, lordHouses = 0;

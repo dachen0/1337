@@ -117,13 +117,17 @@ public sealed partial class Simulation
     /// <summary>
     /// A lord far below <c>revolt_loyalty</c> counts who would rise with it (lords below <c>like_minded_loyalty</c>)
     /// against who would stand by the crown (its armies and own levy, and the other lords). If the rebels are strong
-    /// enough, it rises with a monthly chance growing with its grievance, higher while the crown is at war.
+    /// enough, and its grievance has lasted a year, it rises with a monthly chance (drawn twice a year) growing with its
+    /// grievance, higher while the crown is at war.
     /// Returns true if it rose.
     /// </summary>
     bool ConsiderRevolt(Lord l, double loyalty)
     {
         var r = RR;
-        if (loyalty >= r.RevoltLoyalty || IsPlayerLord(l)) return false;
+        if (loyalty >= r.RevoltLoyalty) { l.RestiveSince = -1; return false; }
+        // Risings grow from grievances that last: a lord rises only after a year below the threshold.
+        if (l.RestiveSince < 0) l.RestiveSince = State.Day;
+        if (State.Day - l.RestiveSince < r.RevoltGrievanceDays || IsPlayerLord(l)) return false;
         int c = l.Realm;
         if (RealmOf(c).RebelFrom >= 0 && RealmOf(c).RebelOutcome == 0) return false; // a rebel realm does not split while it fights
         var head = LordHead(l);
@@ -132,7 +136,7 @@ public sealed partial class Simulation
         if (rebelStrength < r.RevoltPowerRatio * loyalStrength) return false;
         double chance = Math.Min(r.RevoltMaxChance, (r.RevoltLoyalty - loyalty) * r.RevoltChancePerPoint);
         if (AtWarAny(c)) chance *= 2;
-        chance = 1 - Math.Pow(1 - Math.Min(1, chance), LordThinkMonths); // a monthly chance, over the quarter
+        chance = 1 - Math.Pow(1 - Math.Min(1, chance), LordThinkMonths); // a monthly chance, over the half-year
         if (!Rng.Chance(chance)) return false;
         Revolt(l, rebels);
         return true;
@@ -296,22 +300,42 @@ public sealed partial class Simulation
                 bool seatFallen = seat < 0 || (State.Provinces[seat].Controller != i && AtWar(State.Provinces[seat].Controller, i));
                 bool hostGone = !ArmiesOf(i).Any() && cr.RebelScore <= -RR.RevoltCollapseScore;
                 if (seatFallen || hostGone) Attaint(i, c, seatFallen ? "its seat has fallen" : "its host is broken");
+                // A rising does not smoulder for ever: after revolt_max_years it ends as the war stands.
+                else if (State.Day - war.StartDay >= RR.RevoltMaxYears * 365)
+                {
+                    if (cr.RebelScore >= RR.RevoltIndependenceScore) WinIndependence(i, c);
+                    else if (cr.RebelScore <= 0) Attaint(i, c, "its cause is lost");
+                    else SubmitOnTerms(i, c);
+                }
             }
             else if (cr.RebelScore >= RR.RevoltIndependenceScore && ProvincesOf(i).Count >= cr.RebelLands)
-            {
-                cr.RebelOutcome = 2;
-                RealmOf(c).RevoltsWon++;
-                // The leader of the rising is now a ruler (until then the rising's "reign" is not one).
-                var reigns = State.Countries[i].Reigns;
-                if (reigns.Count > 0 && reigns[^1].How == HowRising) reigns[^1].How = "Independence";
-                Post(MessageKind.Major, $"{rebel.Name} has won its independence from {CountryName(c)}.", c, i);
-            }
+                WinIndependence(i, c);
             // A peace that cost the rebels land, or ended a war they were losing badly, gives them no terms.
             else if (ProvincesOf(i).Count < cr.RebelLands || cr.RebelScore <= -RR.RevoltCollapseScore)
                 Attaint(i, c, "it lost the war");
             else SubmitOnTerms(i, c);
             if (cr.RebelOutcome != 0) rebels.RemoveAt(k);
         }
+    }
+
+    void WinIndependence(int rebelId, int crown)
+    {
+        RealmOf(rebelId).RebelOutcome = 2;
+        RealmOf(crown).RevoltsWon++;
+        // The leader of the rising is now a ruler (until then the rising's "reign" is not one).
+        var reigns = State.Countries[rebelId].Reigns;
+        if (reigns.Count > 0 && reigns[^1].How == HowRising) reigns[^1].How = "Independence";
+        Post(MessageKind.Major, $"{CountryName(rebelId)} has won its independence from {CountryName(crown)}.", crown, rebelId);
+    }
+
+    /// <summary>A rising whose crown has fallen to another power is left alone: it is independent.</summary>
+    void CheckOrphanedRising(int c)
+    {
+        var cr = RealmOf(c);
+        if (cr.RebelFrom < 0 || cr.RebelOutcome != 0) return;
+        int crown = cr.RebelFrom;
+        if (crown < State.Countries.Count && State.Countries[crown].Alive) return;
+        WinIndependence(c, crown);
     }
 
     void Crushed(int rebelId, int crown, bool attainted)

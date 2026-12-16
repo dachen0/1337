@@ -23,7 +23,7 @@
   // The crown's own land: the share of its rents that reaches the crown. Royal manors were farmed out to sheriffs and
   // bailiffs for fixed sums, and much of it was alienated as annuities and dower: England's domain gave £20-30k a
   // year in good times, far less after the grants of the 1330s (research). Realm types may set their own.
-  "domain_yield": 0.35,
+  "domain_yield": 0.22,             // (calibrated: crown revenue 1-2.5% of output in peace, docs/design/realm.md)
 
   // Setup
   "min_provinces_for_lords": 3,
@@ -54,7 +54,7 @@
   "personality_match": 8,           // per unit of matching personality (ambition, greed, honour, piety) of lord and ruler
   "lord_ambition": -10,             // per unit of the lord's own ambition
   "strength_per_doubling": 3,       // the crown's strength against the lord's, per doubling above...
-  "strength_reference": 4,          // ...this ratio (a crown four times as strong as the lord is the norm)
+  "strength_reference": 12,         // ...this ratio (a crown twelve times as strong as the lord, armies and levies, is the norm)
   "strength_cap": 15,
   "same_culture": 5,
   "other_culture": -10,
@@ -88,8 +88,11 @@
   "revolt_independence_score": 25,  // a rising that ends ahead by this war score, with all its land, is independent; else it submits on terms
   "revolt_terms": 10,
   "revolt_collapse_score": 20,      // a rising collapses (attainder) when its seat falls, or its host is gone and the crown leads by this
+  "revolt_max_years": 3,            // a rising still fighting after this many years ends as its war stands
+  "start_fealty": 8,                // every lord remembers its oath at the start (half-life as any memory)
+  "revolt_grievance_days": 365,     // a lord rises only after its loyalty has stayed below revolt_loyalty this long
   "kept_lands_memory": -3,          // lords resent a crown that keeps escheats and forfeitures when its domain is already beyond custom               // ...and the house remembers the terms it won (most medieval risings ended so: Magna Carta, 1258, 1388)
-  "revolt_chance_per_point": 0.005,
+  "revolt_chance_per_point": 0.007,
   "revolt_max_chance": 0.15,
   "levy_turnout": 0.5,
   "army_weight": 0.1,
@@ -112,7 +115,7 @@
   "ai_domain_keep_grasping": 1.2,   // (its share at the start; more for grasping or ambitious rulers, less for open-handed
                                     // ones); fallen lands (escheats, forfeitures) beyond it are granted out again at once
   "ai_domain_keep_generous": 1.0,
-  "ai_regrant_chance": 0.15,        // they grant a domain province with this chance a month
+  "ai_regrant_chance": 0.3,         // they grant a domain province with this chance a month
   "ai_soothe_margin": 10,           // AI crowns soothe lords below revolt_loyalty + this,
   "ai_gift_years": 5,               // with a gift at most every 5 years
   "ai_privilege_years": 15,         // and a new privilege at most every 15

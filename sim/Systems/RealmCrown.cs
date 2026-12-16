@@ -304,7 +304,7 @@ public sealed partial class Simulation
         if (ProvincesOf(c).Count >= r.MinProvincesForLords)
         {
             double keep = AiDomainKeep(c);
-            bool tooMuch = Rng.Chance(r.AiRegrantChance) && DomainShare(c) > CustomDomain(c) * keep + 0.02;
+            bool tooMuch = Rng.Chance(r.AiRegrantChance) && DomainShare(c) > CustomDomain(c) * keep;
             if (tooMuch || Rng.Chance(r.AiGrantChance)) AiGrantOne(c, tooMuch ? 1.0 : r.AiGrantGrip, newHouse: tooMuch);
         }
 
