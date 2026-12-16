@@ -1,0 +1,32 @@
+// Rulers of each name before the ruler of 1 January 1337, per realm, so that the next of a name takes the right
+// number (England: two Edwards before Edward III, so his heir is Edward IV; three Henrys, so the next is Henry IV).
+// Counts follow the realm's own numbering as later used (Castile's Alfonso XI, Sweden's Eric XII of 1356, Navarre's
+// Charles II of 1349). A polity in polities_1337.json may carry its own "regnal_before"; it wins name by name.
+// Compiled for this project from the standard regnal lists; names as the gazetteer spells its rulers.
+{
+  "ENG": { "William": 2, "Stephen": 1, "Henry": 3, "Richard": 1, "John": 1, "Edward": 2 },
+  "FRA": { "Louis": 10, "Philip": 5, "Charles": 4, "John": 1, "Henry": 1, "Robert": 2, "Hugh": 1, "Lothair": 1, "Odo": 1, "Rudolph": 1, "Carloman": 2 },
+  "SCO": { "David": 1, "Robert": 1, "Alexander": 3, "Malcolm": 4, "William": 1, "Duncan": 2, "Donald": 3, "Edgar": 1, "Kenneth": 3, "Constantine": 3, "John": 1, "Margaret": 1 },
+  "CAS": { "Alfonso": 10, "Ferdinand": 4, "Sancho": 4, "Henry": 1, "Urraca": 1, "Berengaria": 1 },
+  "ARA": { "Peter": 3, "James": 2, "Alfonso": 4, "Ramiro": 2, "Petronilla": 1 },
+  "POR": { "Afonso": 3, "Sancho": 2, "Denis": 1 },
+  "NAV": { "Joan": 1, "Sancho": 7, "Garcia": 6, "Theobald": 2, "Henry": 1, "Louis": 1, "Philip": 2, "Charles": 1 },
+  "MAJ": { "James": 2, "Sancho": 1 },
+  "HUN": { "Stephen": 5, "Ladislaus": 4, "Béla": 4, "Andrew": 3, "Coloman": 1, "Géza": 2, "Emeric": 1, "Solomon": 1, "Wenceslaus": 1, "Otto": 1 },
+  "BOH": { "Wenceslaus": 3, "Ottokar": 2, "Vladislaus": 2, "Rudolph": 1, "Henry": 1 },
+  "POL": { "Władysław": 1, "Casimir": 2, "Mieszko": 2, "Bolesław": 2, "Przemysł": 2, "Wenceslaus": 2 },
+  "NAP": { "Charles": 2 },
+  "SIC": { "Frederick": 2, "Peter": 1, "James": 1, "Roger": 2, "William": 3, "Tancred": 1, "Manfred": 1, "Conrad": 1, "Charles": 1 },
+  "BYZ": { "Andronikos": 2, "John": 4, "Michael": 9, "Constantine": 10, "Manuel": 1, "Alexios": 5, "Isaac": 2, "Theodore": 2, "Romanos": 4, "Basil": 2, "Leo": 6 },
+  "CYP": { "Hugh": 3, "Henry": 2, "John": 1, "Aimery": 1 },
+  "DEN": { "Valdemar": 3, "Christopher": 2, "Eric": 6, "Canute": 6, "Olaf": 1, "Abel": 1, "Sweyn": 3, "Harald": 3, "Magnus": 1, "Niels": 1 },
+  "SWE": { "Magnus": 3, "Eric": 11, "Charles": 7, "Birger": 1, "Valdemar": 1, "Canute": 2, "Sverker": 2, "Inge": 2 },
+  "NOR": { "Magnus": 6, "Haakon": 5, "Olaf": 3, "Eric": 2, "Sverre": 1, "Inge": 2, "Sigurd": 2, "Harald": 4 },
+  "AUS": { "Albert": 1, "Rudolph": 3, "Frederick": 2, "Leopold": 2, "Otto": 1 },
+  "BAV": { "Louis": 3, "Stephen": 1, "Otto": 4, "Rudolph": 1, "Henry": 15 },
+  "BRB": { "John": 2, "Henry": 3, "Godfrey": 3 },
+  "SAV": { "Amadeus": 5, "Humbert": 3, "Thomas": 1, "Peter": 2, "Philip": 1, "Edward": 1, "Boniface": 1 },
+  "SER": { "Stefan": 3 },
+  "BOS": { "Stephen": 1 },
+  "MOS": { "Daniel": 1, "Yuri": 1 }
+}
