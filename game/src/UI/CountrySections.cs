@@ -204,7 +204,19 @@ public static class CountrySections
         var sim = x.Sim;
         int id = x.Id, player = x.Player;
         var wars = sim.WarsOf(id);
-        body.AddChild(Widgets.Header(wars.Count == 0 ? "At peace" : $"Wars ({wars.Count})"));
+        var disputes = sim.DisputesOf(id);
+        body.AddChild(Widgets.Header(wars.Count + disputes.Count == 0 ? "At peace" : $"Wars ({wars.Count + disputes.Count})"));
+        foreach (var w in disputes)
+        {
+            // A war suspended by a truce: its aims stay open.
+            bool attacker = Simulation.SideOf(w, id) > 0;
+            int warId = w.Id;
+            body.AddChild(Ui.Row(6,
+                Ui.Text($"{w.Name}: {sim.WarStatusText(w)}", 13, Ui.Gold,
+                    $"{sim.CountryName(w.Attacker)} fights {sim.AimText(w)}. Declared {new Date(w.StartDay).ToShort()}; {w.Truces} truce(s), {w.Breaches} broken.", 340),
+                Ui.Spacer(), Ui.Btn("War...", () => DisputeUi.Open(warId), "The war's history, its truces and what can be done.")));
+            body.AddChild(Ui.Row(6, Ui.Text("Against", 12, Ui.Dim), WarDialogs.Countries(sim, Simulation.SideList(w, !attacker), 12)));
+        }
         foreach (var w in wars)
         {
             var wb = new Breakdown();
@@ -216,11 +228,11 @@ public static class CountrySections
             var friends = Simulation.SideList(w, attacker).Where(c => c != id).ToList();
             if (friends.Count > 0) body.AddChild(Ui.Row(6, Ui.Text("With", 12, Ui.Dim), WarDialogs.Countries(sim, friends, 12)));
             body.AddChild(Ui.Row(6, Ui.Text("Against", 12, Ui.Dim), WarDialogs.Countries(sim, Simulation.SideList(w, !attacker), 12)));
+            int warId = w.Id;
+            var row = Ui.Row(6, Ui.Btn("War...", () => DisputeUi.Open(warId), "The war's history and what can be done."));
             if (player >= 0 && Simulation.SideOf(w, player) != 0 && (id == player || sim.AtWar(player, id)))
-            {
-                int warId = w.Id;
-                body.AddChild(Ui.Btn("Negotiate peace...", () => WarDialogs.Peace(warId)));
-            }
+                row.AddChild(Ui.Btn("Negotiate peace...", () => WarDialogs.Peace(warId)));
+            body.AddChild(row);
         }
     }
 
