@@ -48,6 +48,22 @@ The world it makes (seed 1337): 3,630 river lines (~200,000 km), 289 navigable r
 harbours of 767 coastal provinces; climates by land province: tropical 16%, savanna 16%, desert 6%, steppe 16%,
 Mediterranean 3%, humid subtropical 13%, oceanic 18%, continental 2%, subarctic 6%, tundra 6%.
 
+**The earth world** (`earthgen geography`) runs the same generator with true latitude per row and five hooks in
+`GeoGenOptions`, all null for the fictional world (its output is unchanged byte for byte): `LatitudeAt`;
+`RainAdjust` (rain pulled towards the real land cover); and, from `sim/Generation/Earth/EarthClimate.cs`,
+`SummerShareAdjust`, `ContinentalityAdjust` and `TempAdjust`, applied per province and to each heightmap cell of
+it (so runoff and the rivers see the same climate). The two half-year wind runs cannot make the summer drought of
+the Mediterranean and of Iran and Turan, the monsoon front or the difference between the Atlantic and an enclosed
+sea, and the zonal temperature is several degrees too cold in the hot dry lands and the tropics. `EarthClimate`
+derives these from the map alone on a 12.8 km grid: water bodies (Mediterranean, Black Sea, inland seas cut off from
+the ocean at straits), fetch over land from the ocean along the westerlies (ranges slow it), distance to the
+Mediterranean and to the ocean on the west, which way the nearest sea lies; then a summer-drought belt (to ~46° N
+by the Mediterranean, ~44° N on the Atlantic coast, 40.5° N inland, 42–43.5° N across inner Asia), the summer share
+(0.40 on the Atlantic fringe to 0.68 deep inland, 0.10–0.22 under the drought, 0.92 under the monsoon),
+continentality and a temperature anomaly fitted on reference stations (`docs/research/geography.md`). Land
+provinces: Mediterranean 15%, humid subtropical 4%, oceanic 24%, continental 13% (before: 2%, 2%, 38%, 12%);
+by people Mediterranean 19%, oceanic 38%, continental 11%.
+
 ## File format: `map/geography.json`
 
 ```jsonc
@@ -164,3 +180,6 @@ climates flow through unchanged.
 - Rain has two seasons, not twelve months; the harvest's weather is one draw a year around these means, rolled in
   `harvest_month` for every province whatever its own harvest month.
 - The terrain was drawn before the climate existed; consistency is enforced only for deserts and forests.
+- Earth: provinces average their climate, so a narrow coast under mountains (the south coast of the Crimea, the
+  Ligurian Riviera) takes the class of its hinterland; the Levant's hills are too dry (Jerusalem reads desert, the
+  land cover there is scrub); the Po plain and the Pontic steppe sit on the oceanic/subtropical/continental borders.
