@@ -418,8 +418,21 @@ public sealed class GameData
             if (d.DensityMin <= 0 || d.DensityMax < d.DensityMin) errors.Add($"{who}: need 0 < density_min <= density_max");
             if (d.ReferenceCapacity <= 0 || d.ReferenceCrowding <= 0) errors.Add($"{who}: reference_capacity and reference_crowding must be positive");
             if (d.SeedPeople <= 0 || d.ArrivalPeople <= 0) errors.Add($"{who}: seed_people and arrival_people must be positive");
-            if (d.ArrivalSites is not ("edge_ports" or "ports" or "anywhere"))
-                errors.Add($"{who}: arrival_sites must be edge_ports, ports or anywhere, not '{d.ArrivalSites}'");
+            if (d.ArrivalSites is not ("edge_ports" or "ports" or "anywhere" or "regions"))
+                errors.Add($"{who}: arrival_sites must be edge_ports, ports, anywhere or regions, not '{d.ArrivalSites}'");
+            if (d.ArrivalSites == "regions")
+            {
+                if (!Map.HasCoordinates) errors.Add($"{who}: arrival_sites 'regions' needs a map with coordinates (lat and lon per province)");
+                else if (d.ArrivalRegions.Count == 0 || d.ArrivalRegions.All(r => r.Weight <= 0)) errors.Add($"{who}: arrival_sites 'regions' needs arrival_regions with a positive weight");
+                foreach (var r in d.ArrivalRegions)
+                {
+                    if (r.RadiusKm <= 0 || r.Weight < 0 || Math.Abs(r.Lat) > 90 || Math.Abs(r.Lon) > 180)
+                        errors.Add($"{who}: arrival region '{r.Name}' needs lat, lon, radius_km > 0 and weight >= 0");
+                    else if (Map.HasCoordinates && !Map.Provinces.Any(p => !p.Sea && !p.Impassable &&
+                             MapData.GreatCircleKm(p.Lat!.Value, p.Lon!.Value, r.Lat, r.Lon) <= r.RadiusKm))
+                        errors.Add($"{who}: arrival region '{r.Name}' holds no passable land province");
+                }
+            }
             foreach (var (cls, m) in d.ClassMortality)
             {
                 if (PopClasses.IndexOf(cls) < 0) errors.Add($"{who}: class_mortality names unknown pop class '{cls}'");

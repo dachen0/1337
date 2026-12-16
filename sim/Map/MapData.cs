@@ -87,10 +87,14 @@ public sealed class MapData
     }
 
     /// <summary>Great-circle distance between two province centres (needs <see cref="HasCoordinates"/>).</summary>
-    public double GreatCircleKm(int a, int b)
+    public double GreatCircleKm(int a, int b) =>
+        GreatCircleKm(Provinces[a].Lat!.Value, Provinces[a].Lon!.Value, Provinces[b].Lat!.Value, Provinces[b].Lon!.Value);
+
+    /// <summary>Great-circle distance in km between two points given in degrees.</summary>
+    public static double GreatCircleKm(double lat1, double lon1, double lat2, double lon2)
     {
         const double r = Math.PI / 180;
-        double la1 = Provinces[a].Lat!.Value * r, la2 = Provinces[b].Lat!.Value * r, dl = (Provinces[b].Lon!.Value - Provinces[a].Lon!.Value) * r;
+        double la1 = lat1 * r, la2 = lat2 * r, dl = (lon2 - lon1) * r;
         double h = Math.Sin((la2 - la1) / 2) * Math.Sin((la2 - la1) / 2) + Math.Cos(la1) * Math.Cos(la2) * Math.Sin(dl / 2) * Math.Sin(dl / 2);
         return 2 * 6371.0 * Math.Asin(Math.Min(1, Math.Sqrt(h)));
     }

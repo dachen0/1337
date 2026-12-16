@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using System.Text.Json;
 using Sim.Data;
 using Sim.Map;
@@ -61,7 +62,9 @@ public static class EarthPipeline
     {
         var gz = Gazetteer.Load(Path.Combine(world.Path, "src"));
         var src = new LayeredDataSource(Path.Combine(root, "data"), null, world);
-        var result = EarthHistory.Assemble(src, gz, world.StartDate.Length > 0 ? world.StartDate : "1337.1.1", log);
+        var patchPath = Path.Combine(world.Path, "src", "diseases.json");
+        var patch = File.Exists(patchPath) ? JsonNode.Parse(File.ReadAllText(patchPath), documentOptions: Json.Doc) as JsonObject : null;
+        var result = EarthHistory.Assemble(src, gz, world.StartDate.Length > 0 ? world.StartDate : "1337.1.1", log, patch);
         // Generated history replaces the old files completely.
         foreach (var dir in new[] { "history", "common/cultures", "common/religions" })
         {

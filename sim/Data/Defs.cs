@@ -291,8 +291,11 @@ public sealed class DiseaseDef : Def
     public Dictionary<string, double> ClassMortality = new();
     /// <summary>Yearly chance that the disease is brought in from beyond the map while not yet established.</summary>
     public double ArrivalChanceYearly = 0;
-    /// <summary>Where introductions land: "edge_ports" (coasts on seas that touch the map edge), "ports" or "anywhere".</summary>
+    /// <summary>Where introductions land: "edge_ports" (coasts on seas that touch the map edge), "ports", "anywhere", or
+    /// "regions" (the <see cref="ArrivalRegions"/>, on maps with coordinates: a world names where the disease's reservoirs lie).</summary>
     public string ArrivalSites = "edge_ports";
+    /// <summary>Origin regions for arrival_sites "regions": one is picked by weight, then a land province within its radius by population.</summary>
+    public List<ArrivalRegion> ArrivalRegions = new();
     public double ArrivalPeople = 20;
     /// <summary>Expected reintroductions per year once established (rodent reservoirs, trade from outside).</summary>
     public double ReservoirPerYear = 0;
@@ -314,6 +317,15 @@ public sealed class DiseaseDef : Def
 }
 
 /// <summary>World-level parameters of disease spread (common/disease_defines, merged by key like the defines).</summary>
+/// <summary>A disease's origin region: a circle on the globe (degrees, km) and a pick weight.</summary>
+public sealed class ArrivalRegion
+{
+    public string Name = "";
+    public double Lat, Lon;
+    public double RadiusKm = 300;
+    public double Weight = 1;
+}
+
 public sealed class DiseaseDefines
 {
     /// <summary>
