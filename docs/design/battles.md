@@ -69,8 +69,9 @@ about 90% of battles break on day 1. Unbroken sides may fight a second day or di
 **Rout.** The loser loses `R = 0.2 × (0.5 + winner's men-weighted pursuit) × barrier × dusk`, capped at 0.6: about
 0.19 against an English-type army, 0.36 against an Ottoman-type one [calc]. `barrier` is 1.5 with a river or lake
 behind the loser (geography layer G1); `dusk` is 0.6 for a break in the last round. R falls on the types in
-proportion to `1 − escape`. Of routed men-at-arms, 40% are taken rather than killed. None are taken under no
-quarter: a pike or militia army, or a `merciless` commander. Lesser prisoners are aggregates (`ransom.md`).
+proportion to `1 − escape`. Of routed men-at-arms, 30% are taken rather than killed (about 5% of the loser's men,
+as in the research). None are taken under no quarter: a pike or militia army, or a `merciless` commander. Lesser
+prisoners are aggregates (`ransom.md`).
 
 **Commanders.** Each point of leadership above 5 also adds 0.1 to the `Prepared` bonus, cuts rout losses by 5% and
 narrows the error in judging the odds. `rash` and `cautious` move the attack threshold. A commander killed or taken
