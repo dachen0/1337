@@ -1,27 +1,27 @@
 [
   {
-    "from": 1999,
-    "to": 2000,
+    "from": 2011,
+    "to": 2013,
     "type": "strait"
   },
   {
-    "from": 2014,
-    "to": 2016,
+    "from": 2015,
+    "to": 2017,
     "type": "strait"
   },
   {
-    "from": 1274,
-    "to": 1275,
+    "from": 1291,
+    "to": 1292,
     "type": "strait"
   },
   {
-    "from": 1828,
-    "to": 1913,
+    "from": 1826,
+    "to": 1917,
     "type": "strait"
   },
   {
-    "from": 3148,
-    "to": 3149,
+    "from": 3133,
+    "to": 3161,
     "type": "strait"
   },
   {
@@ -30,23 +30,23 @@
     "type": "strait"
   },
   {
-    "from": 879,
-    "to": 881,
+    "from": 946,
+    "to": 950,
     "type": "strait"
   },
   {
-    "from": 1449,
-    "to": 1451,
+    "from": 1443,
+    "to": 1445,
     "type": "strait"
   },
   {
-    "from": 1439,
-    "to": 1451,
+    "from": 1433,
+    "to": 1435,
     "type": "strait"
   },
   {
-    "from": 1805,
-    "to": 1806,
+    "from": 1761,
+    "to": 1807,
     "type": "strait"
   }
 ]

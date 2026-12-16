@@ -2,6 +2,771 @@
 // gazetteer region wrote them (src/*/wars_1337.json), with renamed tags applied. Not read by the game yet (see README).
 [
   {
+    "region": "east",
+    "entries": [
+      {
+        "id": "teutonic_lithuanian_war",
+        "type": "war",
+        "name": "The Order's war on Lithuania",
+        "attackers": [
+          "TEU",
+          "LIV"
+        ],
+        "defenders": [
+          "LIT"
+        ],
+        "since": "1283",
+        "status_1337": "Active: yearly winter and summer raids (Reisen) along the Nemunas and into Samogitia. In spring 1337 the Order built Bayernburg on the Nemunas, which Gediminas besieged; in December 1337 Louis IV granted the Order Lithuania, Samogitia and Russia.",
+        "notes": "A crusade against the last pagan state in Europe, fought by the Prussian and Livonian branches of the Order with Western guest crusaders.",
+        "sources": [
+          "Rowell, Lithuania Ascending (1994)",
+          "Christiansen, The Northern Crusades (2nd ed. 1997)"
+        ]
+      },
+      {
+        "id": "poland_order_truce",
+        "type": "truce",
+        "name": "Polish–Teutonic truce after the war of 1326–32",
+        "parties": [
+          "POL",
+          "TEU"
+        ],
+        "since": "1333",
+        "status_1337": "Truce. The Visegrád arbitration (Nov 1335) by Charles I and John of Bohemia awarded Kuyavia and Dobrzyń to Poland and Gdańsk Pomerania and Chełmno to the Order 'as perpetual alms'; Casimir did not ratify, the Order still occupied Kuyavia and Dobrzyń.",
+        "notes": "Casimir took the case to papal judges (Warsaw trial, 1339); settled by the Peace of Kalisz (1343), which returned Kuyavia and Dobrzyń.",
+        "sources": [
+          "Knoll, The Rise of the Polish Monarchy (1972)"
+        ]
+      },
+      {
+        "id": "poland_claim_pomerania",
+        "type": "claim",
+        "name": "Polish claim to Pomerania and the occupied lands",
+        "claimant": "POL",
+        "target": "TEU",
+        "since": "1308",
+        "on": "Gdańsk Pomerania and Chełmno land, and the occupied Kuyavia and Dobrzyń",
+        "notes": "Pomerania was seized by the Order in 1308; Kuyavia and Dobrzyń were occupied in 1329–32."
+      },
+      {
+        "id": "plock_bohemian_fief",
+        "type": "vassalage",
+        "name": "Płock a Bohemian fief",
+        "overlord": "BOH",
+        "vassal": "MZP",
+        "since": "1329",
+        "notes": "Wacław of Płock did homage to John of Bohemia in 1329 for help against Władysław I; his minor son Bolesław III remained a Bohemian vassal."
+      },
+      {
+        "id": "poland_bohemia_trencin",
+        "type": "treaty",
+        "name": "Settlement of Trenčín and Visegrád",
+        "parties": [
+          "POL",
+          "BOH"
+        ],
+        "since": "1335",
+        "notes": "John of Bohemia renounced his claim to the Polish crown for 20,000 shocks of Prague groschen; Casimir renounced Silesia (ratified 1339). Masovian Płock stayed Bohemian."
+      },
+      {
+        "id": "visegrad_alliance",
+        "type": "alliance",
+        "name": "Congress of Visegrád",
+        "parties": [
+          "HUN",
+          "POL",
+          "BOH"
+        ],
+        "since": "1335",
+        "notes": "November 1335: alliance against the Habsburgs and a trade route bypassing Vienna's staple."
+      },
+      {
+        "id": "hungary_poland_alliance",
+        "type": "alliance",
+        "name": "Angevin–Piast alliance",
+        "parties": [
+          "HUN",
+          "POL"
+        ],
+        "since": "1320",
+        "notes": "Charles I married Casimir's sister Elizabeth (1320); renewed 1327 and 1335; the agreement making Louis of Hungary Casimir's heir came in 1339."
+      },
+      {
+        "id": "hungary_austria_truce",
+        "type": "truce",
+        "name": "Hungarian–Austrian truce",
+        "parties": [
+          "HUN",
+          "AUS"
+        ],
+        "since": "1336-12-13",
+        "until": "1337-09-11",
+        "status_1337": "Truce after Charles joined John of Bohemia against the Habsburgs (1336). Charles invaded again in summer 1337 and retook Muraköz; peace at Pozsony on 11 Sept 1337.",
+        "notes": "The rebel Kőszegi (Güssing) family sided with Austria; Muraköz (Csáktornya) was held by Austria's partisans."
+      },
+      {
+        "id": "hungary_naples_succession",
+        "type": "dynastic",
+        "name": "Andrew of Hungary's betrothal to Joanna of Naples",
+        "parties": [
+          "HUN",
+          "NAP"
+        ],
+        "since": "1333",
+        "notes": "Charles's son Andrew (b. 1327), living in Naples since 1333, was betrothed to Joanna, Robert's heiress; Charles meant him to be king of Naples. Andrew was murdered in 1345."
+      },
+      {
+        "id": "hungary_claim_wallachia",
+        "type": "claim",
+        "name": "Hungarian claim to Wallachia and Severin",
+        "claimant": "HUN",
+        "target": "WAL",
+        "since": "1330",
+        "status_1337": "Hostile, no peace: Basarab had destroyed Charles's army at Posada (November 1330).",
+        "notes": "Reconciliation came only under Nicholas Alexander (1343–44)."
+      },
+      {
+        "id": "hungary_claim_dalmatia",
+        "type": "claim",
+        "name": "Hungarian claim to Dalmatia",
+        "claimant": "HUN",
+        "target": "VEN",
+        "since": "1322",
+        "on": "Zadar, Šibenik, Trogir, Split, Nin and the islands",
+        "notes": "The Dalmatian towns accepted Venetian rule between 1313 and 1329; Hungary regained them only in 1358."
+      },
+      {
+        "id": "serbia_claim_macva",
+        "type": "claim",
+        "name": "Serbian claim to Belgrade and Mačva",
+        "claimant": "SER",
+        "target": "HUN",
+        "since": "1319",
+        "notes": "Charles took Belgrade and Mačva in 1319 and raided Serbia in 1334–35; hostile without open war on 1 Jan 1337."
+      },
+      {
+        "id": "bosnia_vassalage",
+        "type": "vassalage",
+        "name": "Bosnia under the Hungarian crown",
+        "overlord": "HUN",
+        "vassal": "BOS",
+        "since": "1322",
+        "notes": "Stephen II held his banate as Charles's vassal and served him in war."
+      },
+      {
+        "id": "croatian_lords",
+        "type": "dispute",
+        "name": "Royal authority over the Croatian lords",
+        "parties": [
+          "HUN",
+          {
+            "lordship": "hr_nelipic"
+          },
+          {
+            "lordship": "hr_subic_klis"
+          },
+          {
+            "lordship": "hr_subic_ostrovica"
+          },
+          {
+            "lordship": "hr_kurjakovic"
+          }
+        ],
+        "since": "1322",
+        "notes": "After Mladen II Šubić's fall (1322) the Croatian lords ruled their counties as near-sovereigns; the bans of Slavonia had little power there. Louis I's campaign of 1345 restored royal authority."
+      },
+      {
+        "id": "trib_mos",
+        "type": "tributary",
+        "name": "Moscow and the grand principality under the khan",
+        "overlord": "GOL",
+        "vassal": "MOS",
+        "since": "1243",
+        "tie": "khan's patent (yarlyk) for Moscow and for the grand principality of Vladimir; Ivan I collected and delivered the tribute (vykhod) of the north-eastern princes",
+        "notes": "The khan could transfer the grand principality at will; Ivan visited the Horde repeatedly."
+      },
+      {
+        "id": "trib_tve",
+        "type": "tributary",
+        "name": "Tver under the khan",
+        "overlord": "GOL",
+        "vassal": "TVE",
+        "since": "1243",
+        "tie": "khan's patent; tribute through the grand prince",
+        "notes": "Punished in 1327–28 after the Tver rising killed the khan's envoy Chol Khan."
+      },
+      {
+        "id": "trib_rya",
+        "type": "tributary",
+        "name": "Ryazan under the khan",
+        "overlord": "GOL",
+        "vassal": "RYA",
+        "since": "1243",
+        "tie": "khan's patent; tribute"
+      },
+      {
+        "id": "trib_suz",
+        "type": "tributary",
+        "name": "Suzdal under the khan",
+        "overlord": "GOL",
+        "vassal": "SUZ",
+        "since": "1243",
+        "tie": "khan's patent; tribute through the grand prince"
+      },
+      {
+        "id": "trib_ros",
+        "type": "tributary",
+        "name": "Rostov under the khan",
+        "overlord": "GOL",
+        "vassal": "ROS",
+        "since": "1243",
+        "tie": "khan's patent; tribute through the grand prince"
+      },
+      {
+        "id": "trib_yar",
+        "type": "tributary",
+        "name": "Yaroslavl under the khan",
+        "overlord": "GOL",
+        "vassal": "YAR",
+        "since": "1243",
+        "tie": "khan's patent; tribute through the grand prince"
+      },
+      {
+        "id": "trib_mur",
+        "type": "tributary",
+        "name": "Murom under the khan",
+        "overlord": "GOL",
+        "vassal": "MUR",
+        "since": "1243",
+        "tie": "khan's patent; tribute"
+      },
+      {
+        "id": "trib_nov",
+        "type": "tributary",
+        "name": "Novgorod's tribute to the khan",
+        "overlord": "GOL",
+        "vassal": "NOV",
+        "since": "1259",
+        "tie": "tribute (the 'black tax') paid through the grand prince of Vladimir",
+        "notes": "Ivan I's demand for extra 'silver from beyond the Kama' led to his seizure of Torzhok and Bezhetsk (1332–35); settled in 1335."
+      },
+      {
+        "id": "trib_smo",
+        "type": "tributary",
+        "name": "Smolensk under the khan",
+        "overlord": "GOL",
+        "vassal": "SMO",
+        "since": "1274",
+        "tie": "khan's patent; tribute withheld in the late 1330s",
+        "notes": "The Horde and Moscow campaigned against Smolensk in 1340."
+      },
+      {
+        "id": "trib_bry",
+        "type": "tributary",
+        "name": "Bryansk under the khan",
+        "overlord": "GOL",
+        "vassal": "BRY",
+        "since": "1240",
+        "tie": "khan's patent; tribute"
+      },
+      {
+        "id": "trib_koz",
+        "type": "tributary",
+        "name": "Kozelsk under the khan",
+        "overlord": "GOL",
+        "vassal": "KOZ",
+        "since": "1240",
+        "tie": "tribute"
+      },
+      {
+        "id": "trib_nvl",
+        "type": "tributary",
+        "name": "Novosil under the khan",
+        "overlord": "GOL",
+        "vassal": "NVL",
+        "since": "1240",
+        "tie": "tribute"
+      },
+      {
+        "id": "trib_tar",
+        "type": "tributary",
+        "name": "Tarusa under the khan",
+        "overlord": "GOL",
+        "vassal": "TAR",
+        "since": "1240",
+        "tie": "tribute"
+      },
+      {
+        "id": "trib_kie",
+        "type": "tributary",
+        "name": "Kyiv under the khan",
+        "overlord": "GOL",
+        "vassal": "KIE",
+        "since": "1240",
+        "tie": "tribute collected by a resident baskak (attested 1331)",
+        "notes": "Its prince Fyodor was tied to Lithuania; Kyiv passed fully to Lithuania after 1362."
+      },
+      {
+        "id": "trib_gal",
+        "type": "tributary",
+        "name": "Galicia–Volhynia under the khan",
+        "overlord": "GOL",
+        "vassal": "GAL",
+        "since": "1259",
+        "tie": "the khan claimed to confirm the prince and called on Ruthenian troops; tribute irregular",
+        "notes": "After Yuri II's murder (1340) the boyars under Dedko called in the Tatars against Casimir."
+      },
+      {
+        "id": "trib_ala",
+        "type": "tributary",
+        "name": "The Alans under the khan",
+        "overlord": "GOL",
+        "vassal": "ALA",
+        "since": "1239",
+        "tie": "tribute and military service"
+      },
+      {
+        "id": "trib_komi",
+        "type": "tributary",
+        "name": "Vychegda Perm's fur tribute",
+        "overlord": "NOV",
+        "vassal": "KMI",
+        "since": "13th century",
+        "tie": "fur tribute collected by Novgorod's expeditions"
+      },
+      {
+        "id": "trib_perm",
+        "type": "tributary",
+        "name": "Great Perm's fur tribute",
+        "overlord": "NOV",
+        "vassal": "PRM",
+        "since": "13th century",
+        "tie": "fur tribute collected by Novgorod's expeditions"
+      },
+      {
+        "id": "trib_yugra",
+        "type": "tributary",
+        "name": "Yugra's fur tribute",
+        "overlord": "NOV",
+        "vassal": "YUG",
+        "since": "13th century",
+        "tie": "fur tribute, irregular and often refused"
+      },
+      {
+        "id": "moscow_tver_rivalry",
+        "type": "claim",
+        "name": "Tver's claim to the grand principality",
+        "claimant": "TVE",
+        "target": "MOS",
+        "since": "1327",
+        "on": "the grand principality of Vladimir; the restoration of Alexander Mikhailovich",
+        "status_1337": "Alexander, in Pskov since 1327 (and briefly in Lithuania), went to the Horde in 1337, was pardoned and restored to Tver (1338), and was executed at the Horde with his son Fyodor in October 1339 after Ivan I's intrigues.",
+        "notes": "Konstantin of Tver himself kept quiet; the claim lived in his brother."
+      },
+      {
+        "id": "moscow_novgorod",
+        "type": "treaty",
+        "name": "Novgorod's settlement with Ivan I",
+        "parties": [
+          "MOS",
+          "NOV"
+        ],
+        "since": "1335",
+        "notes": "Novgorod accepted Ivan I as its prince again after the quarrel of 1332–35; Ivan's raid on the Dvina land followed later in 1337."
+      },
+      {
+        "id": "novgorod_narimantas",
+        "type": "alliance",
+        "name": "Narimantas as Novgorod's service prince",
+        "parties": [
+          "LIT",
+          "NOV"
+        ],
+        "since": "1333",
+        "notes": "Narimantas held Ladoga, Orekhov, Korela and half of Koporye for Novgorod (1333–38)."
+      },
+      {
+        "id": "lithuania_pskov",
+        "type": "alliance",
+        "name": "Lithuanian protection of Pskov",
+        "parties": [
+          "LIT",
+          "PSK"
+        ],
+        "since": "1331",
+        "notes": "Pskov kept Alexander of Tver as prince under Gediminas's protection, against Moscow and the metropolitan's interdict."
+      },
+      {
+        "id": "lithuania_moscow_marriage",
+        "type": "dynastic",
+        "name": "Simeon of Moscow's Lithuanian marriage",
+        "parties": [
+          "LIT",
+          "MOS"
+        ],
+        "since": "1333",
+        "notes": "Simeon married Gediminas's daughter Aigusta-Anastasia (1333)."
+      },
+      {
+        "id": "lithuania_poland_alliance",
+        "type": "alliance",
+        "name": "Polish–Lithuanian alliance",
+        "parties": [
+          "LIT",
+          "POL"
+        ],
+        "since": "1325",
+        "notes": "Sealed by Aldona's marriage to Casimir (1325); in force but dormant."
+      },
+      {
+        "id": "lithuania_galicia_marriage",
+        "type": "dynastic",
+        "name": "Yuri II's Lithuanian marriage",
+        "parties": [
+          "LIT",
+          "GAL"
+        ],
+        "since": "1331",
+        "notes": "Yuri II married Gediminas's daughter Eufemia (1331); Liubartas, married to a Volhynian princess, became Lithuania's claimant to Volhynia."
+      },
+      {
+        "id": "claim_galicia_pol",
+        "type": "claim",
+        "name": "Casimir's claim to Galicia–Volhynia",
+        "claimant": "POL",
+        "target": "GAL",
+        "since": "1330s",
+        "notes": "Casimir claimed by kinship and (by later report) an inheritance agreement with Yuri II; war broke out on Yuri's death in 1340."
+      },
+      {
+        "id": "claim_galicia_hun",
+        "type": "claim",
+        "name": "Hungarian title to Galicia and Lodomeria",
+        "claimant": "HUN",
+        "target": "GAL",
+        "since": "1205",
+        "notes": "Part of the Hungarian royal title since 1205; in 1339–50 Hungary and Poland agreed to share the inheritance."
+      },
+      {
+        "id": "claim_galicia_lit",
+        "type": "claim",
+        "name": "Lithuanian claim to Volhynia",
+        "claimant": "LIT",
+        "target": "GAL",
+        "since": "1330s",
+        "notes": "Through Liubartas's marriage; he held Lutsk and Volodymyr from 1340."
+      },
+      {
+        "id": "horde_lithuania_rivalry",
+        "type": "dispute",
+        "name": "Lithuania and the Horde over the Ruthenian lands",
+        "parties": [
+          "LIT",
+          "GOL"
+        ],
+        "since": "1320s",
+        "notes": "Competition for Kyiv, Podolia and the south-western Rus lands without open war; Lithuania won Kyiv and Podolia after Blue Waters (1362)."
+      },
+      {
+        "id": "horde_raids_poland",
+        "type": "endemic_raiding",
+        "name": "Tatar raids on Lesser Poland",
+        "parties": [
+          "GOL",
+          "POL"
+        ],
+        "since": "1240s",
+        "notes": "Tatar raids reached Lesser Poland repeatedly; Długosz puts a Tatar–Ruthenian siege of Lublin in 1337, modern historians in 1341. Uncertain."
+      },
+      {
+        "id": "horde_raids_thrace",
+        "type": "endemic_raiding",
+        "name": "Tatar raids into Thrace",
+        "parties": [
+          "GOL",
+          "BYZ",
+          "BUL"
+        ],
+        "since": "1320s",
+        "notes": "Tatar raids through Bulgaria into Thrace in the 1320s and 1330s despite the marriage tie (Özbeg's wife Bayalun was a daughter of Andronikos III)."
+      },
+      {
+        "id": "horde_claim_azerbaijan",
+        "type": "claim",
+        "name": "The Jochid claim to Azerbaijan",
+        "claimant": "GOL",
+        "target": "JAL",
+        "since": "1262",
+        "status_1337": "Özbeg invaded after Abu Sa'id's death (1335) and was beaten back on the Kura by Arpa Khan; in Jan 1337 Tabriz was held by Hasan Buzurg the Jalayirid and his puppet khan. Frontier hostile on the Terek and at Derbent.",
+        "notes": "The target is whoever holds Tabriz; the south region defines JAL and CHO (the Chobanids took Tabriz in 1338)."
+      },
+      {
+        "id": "horde_mamluk_alliance",
+        "type": "alliance",
+        "name": "Jochid–Mamluk alliance",
+        "parties": [
+          "GOL",
+          "MAM"
+        ],
+        "since": "1261",
+        "notes": "Long-standing alliance against the Ilkhans; a Jochid princess (Tulunbay) married al-Nasir Muhammad in 1320."
+      },
+      {
+        "id": "horde_venice_tana",
+        "type": "treaty",
+        "name": "Venetian privileges at Tana",
+        "parties": [
+          "GOL",
+          "VEN"
+        ],
+        "since": "1332",
+        "notes": "Özbeg granted the Venetians a quarter at Tana beside Azak (1332–33)."
+      },
+      {
+        "id": "horde_genoa_caffa",
+        "type": "treaty",
+        "name": "Genoese Caffa under the khan's licence",
+        "parties": [
+          "GOL",
+          "GEN"
+        ],
+        "since": "1316",
+        "notes": "Caffa refounded with Özbeg's leave after Toqta's sack (1308); peace until Jani Beg's sieges (1343–46)."
+      },
+      {
+        "id": "novgorod_sweden_peace",
+        "type": "treaty",
+        "name": "Treaty of Nöteborg",
+        "parties": [
+          "NOV",
+          "SWE"
+        ],
+        "since": "1323",
+        "notes": "Peace of Orekhov. A Karelian rising with Swedish support broke out later in 1337 (war 1337–39)."
+      },
+      {
+        "id": "serbia_byzantium_peace",
+        "type": "treaty",
+        "name": "Serbian–Byzantine peace of 1334",
+        "parties": [
+          "SER",
+          "BYZ"
+        ],
+        "since": "1334-08-26",
+        "notes": "After Syrgiannes's murder Andronikos III recognised Serbian possession of Ohrid, Prilep, Strumica, Siderokastron (Železnec), Čemren and Prosek; an alliance followed. Dušan resumed conquest in 1342 with Kantakouzenos."
+      },
+      {
+        "id": "serbia_claim_macedonia",
+        "type": "claim",
+        "name": "Serbia's advance into Macedonia",
+        "claimant": "SER",
+        "target": "BYZ",
+        "since": "1282",
+        "on": "Macedonia (Kastoria, Vodena, Serres, Thessalonica)",
+        "notes": "Serbian expansion since Milutin (1282); Dušan held the 1334 gains and took the rest of Macedonia in 1342–45."
+      },
+      {
+        "id": "serbia_bulgaria_alliance",
+        "type": "dynastic",
+        "name": "Dušan's Bulgarian marriage",
+        "parties": [
+          "SER",
+          "BUL"
+        ],
+        "since": "1332",
+        "notes": "Dušan married Ivan Alexander's sister Helena (1332)."
+      },
+      {
+        "id": "bulgaria_byzantium_peace",
+        "type": "treaty",
+        "name": "Bulgarian–Byzantine peace after Rusokastro",
+        "parties": [
+          "BUL",
+          "BYZ"
+        ],
+        "since": "1332",
+        "notes": "Bulgaria kept the Black Sea towns (Mesembria, Anchialos); Michael Asen was betrothed to Maria Palaiologina (married 1339). Philippopolis and nine Rhodope fortresses stayed Byzantine until 1344."
+      },
+      {
+        "id": "bulgaria_wallachia",
+        "type": "dynastic",
+        "name": "Bulgarian–Wallachian marriage alliance",
+        "parties": [
+          "BUL",
+          "WAL"
+        ],
+        "since": "1320s",
+        "notes": "Ivan Alexander was married to Basarab's daughter Theodora; Wallachians fought for Bulgaria at Velbazhd (1330)."
+      },
+      {
+        "id": "byzantium_claim_epirus",
+        "type": "claim",
+        "name": "Byzantine claim to Epirus",
+        "claimant": "BYZ",
+        "target": "EPI",
+        "since": "1335",
+        "notes": "After the murder of John II Orsini (1335) Andronikos III prepared to annex the despotate; after the 1337 Albanian campaign Anna submitted (1338); a revolt for Nikephoros (1339–40) failed."
+      },
+      {
+        "id": "albanian_revolt",
+        "type": "rebellion",
+        "name": "Albanian revolt in the Berat and Kanina hills",
+        "attackers": [
+          "MZK"
+        ],
+        "defenders": [
+          "BYZ"
+        ],
+        "since": "1335",
+        "status_1337": "Active; crushed by Andronikos III's campaign of 1337 with Turkish auxiliaries from Aydin.",
+        "notes": "Clans around Berat, Kanina and Belegrita took Byzantine forts. Muzaka's part in it is uncertain (he took Angevin homage on 30 Dec 1336), so the attackers here are a judgement call.",
+        "uncertain": true
+      },
+      {
+        "id": "byzantium_ottoman_tribute",
+        "type": "tributary",
+        "name": "Byzantine payment to Orhan",
+        "overlord": "OTT",
+        "vassal": "BYZ",
+        "since": "1333",
+        "tie": "annual payment for the safety of the remaining Bithynian towns",
+        "notes": "Agreed when Andronikos III met Orhan in 1333; Nicomedia, blockaded, surrendered in 1337. Byzantium was also allied with Umur of Aydin (from 1335)."
+      },
+      {
+        "id": "byzantium_genoa",
+        "type": "treaty",
+        "name": "Byzantine–Genoese peace after Lesbos",
+        "parties": [
+          "BYZ",
+          "GEN"
+        ],
+        "since": "1336",
+        "notes": "Peace after the recovery of Lesbos and Phocaea's attack (1336); Genoese Pera kept its privileges."
+      },
+      {
+        "id": "achaea_byzantine_morea",
+        "type": "war",
+        "name": "Border war in the Morea",
+        "attackers": [
+          "BYZ"
+        ],
+        "defenders": [
+          "ACH"
+        ],
+        "since": "1262",
+        "status_1337": "Chronic raiding in Arcadia, Skorta and Elis.",
+        "notes": "Karytaina and Akova fell to the Byzantines in 1320."
+      },
+      {
+        "id": "brienne_claim_athens",
+        "type": "claim",
+        "name": "Brienne's claim to Athens",
+        "claimant": {
+          "lordship": "ach_brienne"
+        },
+        "target": "ATH",
+        "since": "1311",
+        "notes": "Walter VI of Brienne's expedition of 1331–32 failed; the Pope excommunicated the Catalan Company."
+      },
+      {
+        "id": "venice_catalan_truce",
+        "type": "truce",
+        "name": "Venetian–Catalan truces",
+        "parties": [
+          "VEN",
+          "ATH"
+        ],
+        "since": "1319",
+        "notes": "Venice and the Catalans renewed short truces repeatedly to protect Negroponte."
+      },
+      {
+        "id": "athens_sicily",
+        "type": "vassalage",
+        "name": "Athens under the Sicilian crown",
+        "overlord": "SIC",
+        "vassal": "ATH",
+        "since": "1312",
+        "notes": "The Catalan Company accepted the Aragonese kings of Sicily as lords; the dukes were Frederick III's sons."
+      },
+      {
+        "id": "achaea_naples",
+        "type": "vassalage",
+        "name": "Achaea a fief of Naples",
+        "overlord": "NAP",
+        "vassal": "ACH",
+        "since": "1278"
+      },
+      {
+        "id": "archipelago_achaea",
+        "type": "vassalage",
+        "name": "The Archipelago a fief of Achaea",
+        "overlord": "ACH",
+        "vassal": "NAX",
+        "since": "1248",
+        "notes": "The duke was a vassal of the prince of Achaea and under Venetian protection."
+      },
+      {
+        "id": "muzaka_angevin",
+        "type": "vassalage",
+        "name": "Andrea Muzaka's homage to the Angevins",
+        "overlord": "NAP",
+        "vassal": "MZK",
+        "since": "1336-12-30"
+      },
+      {
+        "id": "thopia_angevin",
+        "type": "vassalage",
+        "name": "The Thopia as Angevin allies",
+        "overlord": "NAP",
+        "vassal": "THO",
+        "since": "1329",
+        "notes": "Count Tanusio Thopia held Mat as an Angevin ally; homage is assumed, alliance certain."
+      },
+      {
+        "id": "ragusa_venice",
+        "type": "vassalage",
+        "name": "Ragusa under Venice",
+        "overlord": "VEN",
+        "vassal": "RAG",
+        "since": "1205",
+        "notes": "A Venetian count and archbishop; ended by the Treaty of Zadar (1358)."
+      },
+      {
+        "id": "ragusa_ston",
+        "type": "tributary",
+        "name": "Ragusa's payment for Ston",
+        "overlord": "SER",
+        "vassal": "RAG",
+        "since": "1333",
+        "tie": "500 perpers a year for Ston and Pelješac",
+        "notes": "Ragusa bought Ston and Pelješac from Dušan in 1333, with a payment to the Bosnian ban as well."
+      },
+      {
+        "id": "bosnia_serbia_hum",
+        "type": "claim",
+        "name": "Serbian claim to Hum",
+        "claimant": "SER",
+        "target": "BOS",
+        "since": "1326",
+        "notes": "Stephen II took Hum in 1326; Dušan attacked Bosnia over it in 1350."
+      },
+      {
+        "id": "aegean_turkish_raids",
+        "type": "endemic_raiding",
+        "name": "Turkish raids in the Aegean",
+        "parties": [
+          "BYZ",
+          "ACH",
+          "ATH",
+          "NAX",
+          "VEN"
+        ],
+        "since": "1320s",
+        "notes": "Raided chiefly by the fleets of Aydin, Menteshe and Karasi (south region's polities, which have no fixed tags). The Byzantines were allied with Aydin."
+      }
+    ]
+  },
+  {
     "region": "west",
     "entries": [
       {
@@ -230,7 +995,7 @@
           "OMR",
           "OFA",
           "ELY",
-          "THO",
+          "THOW",
           "TYR",
           "ORI",
           "BRE",

@@ -2,11 +2,1802 @@
 // qualified by gazetteer region, with the provinces their places decide. Not read by the game yet (see README).
 [
   {
+    "id": "east:pl_sieradz",
+    "name": "Duchy of Sieradz",
+    "realm": "POL",
+    "seat": "Sieradz",
+    "seat_province": 1326,
+    "kind": "lay",
+    "house": "Piast (Kuyavian line)",
+    "hereditary": true,
+    "autonomy": 0.35,
+    "head": {
+      "name": "Przemysł of Sieradz",
+      "born": 1278
+    },
+    "head_rules": null,
+    "provinces": [
+      1234,
+      1326,
+      1327,
+      1329,
+      1331,
+      1332,
+      1333,
+      1334
+    ]
+  },
+  {
+    "id": "east:pl_leczyca",
+    "name": "Duchy of Łęczyca",
+    "realm": "POL",
+    "seat": "Łęczyca",
+    "seat_province": 1235,
+    "kind": "lay",
+    "house": "Piast (Kuyavian line)",
+    "hereditary": true,
+    "autonomy": 0.35,
+    "head": {
+      "name": "Władysław the Hunchback",
+      "born": 1303,
+      "born_approx": true
+    },
+    "head_rules": null,
+    "provinces": [
+      1235
+    ]
+  },
+  {
+    "id": "east:pl_krakow_bishop",
+    "name": "Bishopric of Kraków",
+    "realm": "POL",
+    "seat": "Kielce",
+    "seat_province": 1232,
+    "kind": "church",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.3,
+    "head": {
+      "name": "Jan Grot, bishop of Kraków",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1232
+    ]
+  },
+  {
+    "id": "east:pl_gniezno",
+    "name": "Archbishopric of Gniezno",
+    "realm": "POL",
+    "seat": "Uniejów",
+    "seat_province": 1326,
+    "kind": "church",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.3,
+    "head": {
+      "name": "Janisław, archbishop of Gniezno",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1282,
+      1311,
+      1312,
+      1314
+    ]
+  },
+  {
+    "id": "east:lt_vitebsk",
+    "name": "Principality of Vitebsk",
+    "realm": "LIT",
+    "seat": "Vitebsk",
+    "seat_province": 715,
+    "kind": "lay",
+    "house": "Gediminids",
+    "hereditary": true,
+    "autonomy": 0.5,
+    "head": {
+      "name": "Algirdas",
+      "born": 1296,
+      "born_approx": true
+    },
+    "head_rules": null,
+    "provinces": [
+      715,
+      716,
+      718,
+      729
+    ]
+  },
+  {
+    "id": "east:lt_polotsk",
+    "name": "Principality of Polotsk",
+    "realm": "LIT",
+    "seat": "Polotsk",
+    "seat_province": 714,
+    "kind": "lay",
+    "house": "Gediminids",
+    "hereditary": false,
+    "autonomy": 0.45,
+    "head": {
+      "name": "Voin",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      703,
+      704,
+      714,
+      724,
+      725,
+      726
+    ]
+  },
+  {
+    "id": "east:lt_novogrudok",
+    "name": "Navahrudak and Vaŭkavysk",
+    "realm": "LIT",
+    "seat": "Navahrudak",
+    "seat_province": 730,
+    "kind": "lay",
+    "house": "Gediminids",
+    "hereditary": true,
+    "autonomy": 0.4,
+    "head": {
+      "name": "Karijotas",
+      "born": 1306,
+      "born_approx": true
+    },
+    "head_rules": null,
+    "provinces": [
+      730
+    ]
+  },
+  {
+    "id": "east:lt_pinsk",
+    "name": "Pinsk and Turov",
+    "realm": "LIT",
+    "seat": "Pinsk",
+    "seat_province": 737,
+    "kind": "lay",
+    "house": "Gediminids",
+    "hereditary": true,
+    "autonomy": 0.45,
+    "head": {
+      "name": "Narimantas",
+      "born": 1300,
+      "born_approx": true
+    },
+    "head_rules": null,
+    "provinces": [
+      735,
+      737
+    ]
+  },
+  {
+    "id": "east:lt_kernave",
+    "name": "Kernavė and Slonim",
+    "realm": "LIT",
+    "seat": "Kernavė",
+    "seat_province": 1268,
+    "kind": "lay",
+    "house": "Gediminids",
+    "hereditary": true,
+    "autonomy": 0.4,
+    "head": {
+      "name": "Manvydas",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1258,
+      1268
+    ]
+  },
+  {
+    "id": "east:lt_samogitia",
+    "name": "Samogitia",
+    "realm": "LIT",
+    "seat": "Varniai",
+    "seat_province": 1266,
+    "kind": "lay",
+    "house": null,
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "Samogitian elders (kunigai)",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1264,
+      1265,
+      1266,
+      1272,
+      1273,
+      1274,
+      1275,
+      1276,
+      1277
+    ]
+  },
+  {
+    "id": "east:gv_dedko",
+    "name": "Boyars of Peremyshl and Galicia",
+    "realm": "GAL",
+    "seat": "Przemyśl",
+    "seat_province": 1208,
+    "kind": "lay",
+    "house": null,
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "Dmytro Dedko",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1208
+    ]
+  },
+  {
+    "id": "east:mos_galich",
+    "name": "Principality of Galich-Mersky",
+    "realm": "MOS",
+    "seat": "Galich",
+    "seat_province": 646,
+    "kind": "lay",
+    "house": "Rurikids (Galich line)",
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "Ivan Fyodorovich",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      638,
+      640,
+      641,
+      643,
+      646
+    ]
+  },
+  {
+    "id": "east:mos_beloozero",
+    "name": "Principality of Beloozero",
+    "realm": "MOS",
+    "seat": "Beloozero",
+    "seat_province": 669,
+    "kind": "lay",
+    "house": "Rurikids (Beloozero line)",
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "Roman Mikhailovich",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      658,
+      666,
+      669,
+      670
+    ]
+  },
+  {
+    "id": "east:tve_kashin",
+    "name": "Principality of Kashin",
+    "realm": "TVE",
+    "seat": "Kashin",
+    "seat_province": 660,
+    "kind": "lay",
+    "house": "Rurikids (Tver line)",
+    "hereditary": true,
+    "autonomy": 0.5,
+    "head": {
+      "name": "Vasily Mikhailovich",
+      "born": 1304,
+      "born_approx": true
+    },
+    "head_rules": null,
+    "provinces": [
+      660,
+      810,
+      820
+    ]
+  },
+  {
+    "id": "east:nov_narimantas",
+    "name": "Narimantas's service towns",
+    "realm": "NOV",
+    "seat": "Orekhov",
+    "seat_province": 687,
+    "kind": "lay",
+    "house": "Gediminids",
+    "hereditary": true,
+    "autonomy": 0.4,
+    "head": {
+      "name": "Narimantas (Gleb)",
+      "born": 1300,
+      "born_approx": true
+    },
+    "head_rules": null,
+    "provinces": [
+      573,
+      574,
+      665,
+      684,
+      685,
+      686,
+      687,
+      688
+    ]
+  },
+  {
+    "id": "east:rya_pronsk",
+    "name": "Principality of Pronsk",
+    "realm": "RYA",
+    "seat": "Pronsk",
+    "seat_province": 836,
+    "kind": "lay",
+    "house": "Rurikids (Ryazan line)",
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "Alexander Mikhailovich",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      836
+    ]
+  },
+  {
+    "id": "east:gol_orda",
+    "name": "Left wing (Ulus of Orda)",
+    "realm": "GOL",
+    "seat": "Sygnak",
+    "seat_province": 5137,
+    "kind": "lay",
+    "house": "Jochids (Orda line)",
+    "hereditary": true,
+    "autonomy": 0.8,
+    "head": {
+      "name": "Mubarak Khwaja",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      4854,
+      4857,
+      4858,
+      4860,
+      4861,
+      4862,
+      4863,
+      4864,
+      4865,
+      4866,
+      4867,
+      4868,
+      4869,
+      4873,
+      4874,
+      5043,
+      5105,
+      5106,
+      5107,
+      5126,
+      5127,
+      5128,
+      5131,
+      5132,
+      5134,
+      5135,
+      5136,
+      5137,
+      5138,
+      5139,
+      5141,
+      5142,
+      5143,
+      5144,
+      5145,
+      5146,
+      5147,
+      5148,
+      5149,
+      5150,
+      5151,
+      5152,
+      5160,
+      5161,
+      5202
+    ]
+  },
+  {
+    "id": "east:gol_shiban",
+    "name": "Ulus of Shiban",
+    "realm": "GOL",
+    "seat": "Chimgi-Tura",
+    "seat_province": 5179,
+    "kind": "lay",
+    "house": "Jochids (Shiban line)",
+    "hereditary": true,
+    "autonomy": 0.7,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      5122,
+      5123,
+      5124,
+      5125,
+      5129,
+      5130,
+      5133,
+      5154,
+      5155,
+      5156,
+      5157,
+      5158,
+      5159,
+      5162,
+      5163,
+      5179,
+      5180,
+      5192
+    ]
+  },
+  {
+    "id": "east:gol_khwarazm",
+    "name": "Governorship of Khwarazm",
+    "realm": "GOL",
+    "seat": "Urgench",
+    "seat_province": 5061,
+    "kind": "lay",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.4,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      5032,
+      5046,
+      5047,
+      5048,
+      5050,
+      5051,
+      5052,
+      5053,
+      5054,
+      5055,
+      5056,
+      5057,
+      5058,
+      5059,
+      5060,
+      5061,
+      5062,
+      5063,
+      5064,
+      5065,
+      5066,
+      5067,
+      5068,
+      5084,
+      5104
+    ]
+  },
+  {
+    "id": "east:gol_crimea",
+    "name": "Governorship of Crimea",
+    "realm": "GOL",
+    "seat": "Solkhat",
+    "seat_province": 950,
+    "kind": "lay",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.4,
+    "head": {
+      "name": "Tuluktemir",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      947,
+      948,
+      949
+    ]
+  },
+  {
+    "id": "east:gol_gothia",
+    "name": "Principality of Gothia (Theodoro)",
+    "realm": "GOL",
+    "seat": "Mangup",
+    "seat_province": 949,
+    "kind": "lay",
+    "house": null,
+    "hereditary": true,
+    "autonomy": 0.7,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
+    "id": "east:gol_azak",
+    "name": "Azak",
+    "realm": "GOL",
+    "seat": "Azak",
+    "seat_province": 888,
+    "kind": "lay",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.4,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      888
+    ]
+  },
+  {
+    "id": "east:gol_hajji_tarkhan",
+    "name": "Hajji Tarkhan",
+    "realm": "GOL",
+    "seat": "Hajji Tarkhan",
+    "seat_province": 897,
+    "kind": "town",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.5,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      896,
+      897,
+      5098
+    ]
+  },
+  {
+    "id": "east:gol_bolghar",
+    "name": "Bolghar",
+    "realm": "GOL",
+    "seat": "Bolghar",
+    "seat_province": 857,
+    "kind": "lay",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.5,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      627,
+      628,
+      629,
+      630,
+      634,
+      851,
+      853,
+      854,
+      855,
+      856,
+      857,
+      858,
+      859,
+      860,
+      5117,
+      5118,
+      5169,
+      5170
+    ]
+  },
+  {
+    "id": "east:gol_mokhshi",
+    "name": "Mokhshi",
+    "realm": "GOL",
+    "seat": "Mokhshi",
+    "seat_province": 843,
+    "kind": "lay",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.5,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      838,
+      840,
+      842,
+      843,
+      844,
+      845,
+      850,
+      852,
+      865,
+      876
+    ]
+  },
+  {
+    "id": "east:gol_majar",
+    "name": "Majar and the Terek",
+    "realm": "GOL",
+    "seat": "Majar",
+    "seat_province": 911,
+    "kind": "lay",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.4,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      902,
+      903,
+      906,
+      909,
+      910,
+      911,
+      912,
+      913,
+      914,
+      915,
+      916,
+      5097
+    ]
+  },
+  {
+    "id": "east:gol_west",
+    "name": "Western ulus (Danube to Dnieper)",
+    "realm": "GOL",
+    "seat": "Isaccea",
+    "seat_province": 1001,
+    "kind": "lay",
+    "house": null,
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      951,
+      952,
+      954,
+      955,
+      956,
+      959,
+      960,
+      961,
+      962,
+      963,
+      965,
+      966,
+      999,
+      1000,
+      1001
+    ]
+  },
+  {
+    "id": "east:gol_moldavia",
+    "name": "Vlach knezates under the Horde",
+    "realm": "GOL",
+    "seat": "Shehr al-Jedid",
+    "seat_province": 964,
+    "kind": "lay",
+    "house": null,
+    "hereditary": true,
+    "autonomy": 0.7,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      964,
+      983,
+      984,
+      985,
+      986,
+      987,
+      988,
+      989,
+      990,
+      994,
+      996,
+      997,
+      998
+    ]
+  },
+  {
+    "id": "east:gol_podolia",
+    "name": "Podolian otamans",
+    "realm": "GOL",
+    "seat": "Bakota",
+    "seat_province": 973,
+    "kind": "lay",
+    "house": null,
+    "hereditary": true,
+    "autonomy": 0.7,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      967,
+      971,
+      972,
+      973,
+      974,
+      981
+    ]
+  },
+  {
+    "id": "east:gol_kursk",
+    "name": "Kursk and Putyvl baskaks",
+    "realm": "GOL",
+    "seat": "Kursk",
+    "seat_province": 777,
+    "kind": "lay",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.5,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      770,
+      771,
+      773,
+      774,
+      777
+    ]
+  },
+  {
+    "id": "east:shi_derbent",
+    "name": "Derbent",
+    "realm": "SHI",
+    "seat": "Derbent",
+    "seat_province": 5095,
+    "kind": "lay",
+    "house": "Kasranids",
+    "hereditary": true,
+    "autonomy": 0.5,
+    "head": {
+      "name": "Sultan Muhammad",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      5095
+    ]
+  },
+  {
+    "id": "east:geo_samtskhe",
+    "name": "Atabegate of Samtskhe",
+    "realm": "GEO",
+    "seat": "Akhaltsikhe",
+    "seat_province": 927,
+    "kind": "lay",
+    "house": "Jaqeli",
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "Qvarqvare I Jaqeli",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      927,
+      2106,
+      2108,
+      2109,
+      2110,
+      2111,
+      2112,
+      2118
+    ]
+  },
+  {
+    "id": "east:geo_dadiani",
+    "name": "Odishi and Guria (Dadiani)",
+    "realm": "GEO",
+    "seat": "Zugdidi",
+    "seat_province": 935,
+    "kind": "lay",
+    "house": "Dadiani",
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      935,
+      936
+    ]
+  },
+  {
+    "id": "east:geo_abkhazia",
+    "name": "Eristavate of Abkhazia",
+    "realm": "GEO",
+    "seat": "Tskhumi",
+    "seat_province": 934,
+    "kind": "lay",
+    "house": "Sharvashidze",
+    "hereditary": true,
+    "autonomy": 0.7,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      933,
+      934
+    ]
+  },
+  {
+    "id": "east:geo_svaneti",
+    "name": "Svaneti",
+    "realm": "GEO",
+    "seat": "Mestia",
+    "seat_province": 932,
+    "kind": "lay",
+    "house": null,
+    "hereditary": true,
+    "autonomy": 0.8,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      932
+    ]
+  },
+  {
+    "id": "east:geo_racha",
+    "name": "Eristavate of Racha",
+    "realm": "GEO",
+    "seat": "Oni",
+    "seat_province": 931,
+    "kind": "lay",
+    "house": null,
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      931
+    ]
+  },
+  {
+    "id": "east:geo_aragvi",
+    "name": "Eristavate of Aragvi",
+    "realm": "GEO",
+    "seat": "Ananuri",
+    "seat_province": 925,
+    "kind": "lay",
+    "house": null,
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      917
+    ]
+  },
+  {
+    "id": "east:geo_ksani",
+    "name": "Eristavate of Ksani",
+    "realm": "GEO",
+    "seat": "Akhalgori",
+    "seat_province": 925,
+    "kind": "lay",
+    "house": null,
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
+    "id": "east:geo_catholicos",
+    "name": "Catholicosate of Georgia",
+    "realm": "GEO",
+    "seat": "Mtskheta",
+    "seat_province": 925,
+    "kind": "church",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.4,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      925
+    ]
+  },
+  {
+    "id": "east:hu_drugeth",
+    "name": "Palatine William Drugeth",
+    "realm": "HUN",
+    "seat": "Ungvár",
+    "seat_province": 1170,
+    "kind": "lay",
+    "house": "Drugeth",
+    "hereditary": true,
+    "autonomy": 0.35,
+    "head": {
+      "name": "William Drugeth",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1169,
+      1170
+    ]
+  },
+  {
+    "id": "east:hu_transylvania",
+    "name": "Voivodate of Transylvania",
+    "realm": "HUN",
+    "seat": "Déva",
+    "seat_province": 1039,
+    "kind": "lay",
+    "house": "Szécsényi",
+    "hereditary": false,
+    "autonomy": 0.45,
+    "head": {
+      "name": "Thomas Szécsényi",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1033,
+      1037,
+      1038,
+      1040,
+      1192,
+      1193,
+      1194,
+      1197
+    ]
+  },
+  {
+    "id": "east:hu_szekely",
+    "name": "Székely seats",
+    "realm": "HUN",
+    "seat": "Udvarhely",
+    "seat_province": 1034,
+    "kind": "lay",
+    "house": "Lackfi",
+    "hereditary": false,
+    "autonomy": 0.6,
+    "head": {
+      "name": "Hermann Lack (Lackfi)",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
+    "id": "east:hu_saxons",
+    "name": "Saxon seats of Transylvania",
+    "realm": "HUN",
+    "seat": "Nagyszeben",
+    "seat_province": 1036,
+    "kind": "town",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.65,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      991,
+      992,
+      1034,
+      1035,
+      1036,
+      1039,
+      1196,
+      1198
+    ]
+  },
+  {
+    "id": "east:hu_slavonia",
+    "name": "Banate of Slavonia",
+    "realm": "HUN",
+    "seat": "Kőrös",
+    "seat_province": 1096,
+    "kind": "lay",
+    "house": "Ákos",
+    "hereditary": false,
+    "autonomy": 0.45,
+    "head": {
+      "name": "Mikcs Ákos",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
+    "id": "east:hu_macso",
+    "name": "Banate of Macsó",
+    "realm": "HUN",
+    "seat": "Macsó",
+    "seat_province": 1053,
+    "kind": "lay",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.4,
+    "head": {
+      "name": "Nicholas Ostffy",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1053,
+      1069,
+      1106
+    ]
+  },
+  {
+    "id": "east:hu_nagymartoni",
+    "name": "Nagymartoni estates",
+    "realm": "HUN",
+    "seat": "Fraknó",
+    "seat_province": 1136,
+    "kind": "lay",
+    "house": "Nagymartoni",
+    "hereditary": true,
+    "autonomy": 0.3,
+    "head": {
+      "name": "Paul Nagymartoni",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1134,
+      1136,
+      1137,
+      1140,
+      1141,
+      1142
+    ]
+  },
+  {
+    "id": "east:hu_cumans",
+    "name": "Cuman and Jász seats",
+    "realm": "HUN",
+    "seat": "Kiskunhalas",
+    "seat_province": 1112,
+    "kind": "lay",
+    "house": null,
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1112
+    ]
+  },
+  {
+    "id": "east:hu_esztergom",
+    "name": "Archbishopric of Esztergom",
+    "realm": "HUN",
+    "seat": "Esztergom",
+    "seat_province": 1120,
+    "kind": "church",
+    "house": "Telegdi",
+    "hereditary": false,
+    "autonomy": 0.3,
+    "head": {
+      "name": "Csanád Telegdi",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
+    "id": "east:hu_eger",
+    "name": "Bishopric of Eger",
+    "realm": "HUN",
+    "seat": "Eger",
+    "seat_province": 1177,
+    "kind": "church",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.3,
+    "head": {
+      "name": "Miklós Dörögdi",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1177
+    ]
+  },
+  {
+    "id": "east:hu_varad",
+    "name": "Bishopric of Várad",
+    "realm": "HUN",
+    "seat": "Várad",
+    "seat_province": 1183,
+    "kind": "church",
+    "house": "Báthory",
+    "hereditary": false,
+    "autonomy": 0.3,
+    "head": {
+      "name": "Andrew Báthory",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1183,
+      1184
+    ]
+  },
+  {
+    "id": "east:hu_zagreb",
+    "name": "Bishopric of Zagreb",
+    "realm": "HUN",
+    "seat": "Zagreb",
+    "seat_province": 1093,
+    "kind": "church",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.35,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1093
+    ]
+  },
+  {
+    "id": "east:hr_nelipic",
+    "name": "Lordship of Knin",
+    "realm": "HUN",
+    "seat": "Knin",
+    "seat_province": 1081,
+    "kind": "lay",
+    "house": "Nelipić",
+    "hereditary": true,
+    "autonomy": 0.9,
+    "head": {
+      "name": "Ivan Nelipić",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
+    "id": "east:hr_subic_klis",
+    "name": "Šubić of Klis",
+    "realm": "HUN",
+    "seat": "Klis",
+    "seat_province": 1082,
+    "kind": "lay",
+    "house": "Šubić",
+    "hereditary": true,
+    "autonomy": 0.85,
+    "head": {
+      "name": "Mladen III Šubić",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
+    "id": "east:hr_subic_ostrovica",
+    "name": "Šubić of Ostrovica and Bribir",
+    "realm": "HUN",
+    "seat": "Ostrovica",
+    "seat_province": 1081,
+    "kind": "lay",
+    "house": "Šubić",
+    "hereditary": true,
+    "autonomy": 0.85,
+    "head": {
+      "name": "Pavao II Šubić",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
+    "id": "east:hr_kurjakovic",
+    "name": "Counts of Krbava",
+    "realm": "HUN",
+    "seat": "Udbina",
+    "seat_province": 1088,
+    "kind": "lay",
+    "house": "Kurjaković",
+    "hereditary": true,
+    "autonomy": 0.8,
+    "head": {
+      "name": "Budislav Kurjaković",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
+    "id": "east:hr_frankopan",
+    "name": "Frankopan counts of Krk, Modruš and Vinodol",
+    "realm": "HUN",
+    "seat": "Modruš",
+    "seat_province": 1089,
+    "kind": "lay",
+    "house": "Frankopan",
+    "hereditary": true,
+    "autonomy": 0.8,
+    "head": {
+      "name": "Bartol Frankopan",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1089,
+      1090,
+      1091,
+      1701,
+      1736
+    ]
+  },
+  {
+    "id": "east:bs_hrvatinic",
+    "name": "Donji Kraji",
+    "realm": "BOS",
+    "seat": "Ključ",
+    "seat_province": 1085,
+    "kind": "lay",
+    "house": "Hrvatinić",
+    "hereditary": true,
+    "autonomy": 0.7,
+    "head": {
+      "name": "Vukac Hrvatinić",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1084,
+      1085,
+      1103
+    ]
+  },
+  {
+    "id": "east:sr_hrelja",
+    "name": "Lands of Hrelja",
+    "realm": "SER",
+    "seat": "Strumica",
+    "seat_province": 1955,
+    "kind": "lay",
+    "house": "Ohmućević",
+    "hereditary": true,
+    "autonomy": 0.75,
+    "head": {
+      "name": "Hrelja (Stefan Dragovol)",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1955,
+      1991
+    ]
+  },
+  {
+    "id": "east:sr_oliver",
+    "name": "Lands of Jovan Oliver",
+    "realm": "SER",
+    "seat": "Ovče Pole",
+    "seat_province": 1953,
+    "kind": "lay",
+    "house": null,
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "Jovan Oliver",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1953,
+      1956
+    ]
+  },
+  {
+    "id": "east:sr_branko",
+    "name": "Ohrid",
+    "realm": "SER",
+    "seat": "Ohrid",
+    "seat_province": 1959,
+    "kind": "lay",
+    "house": "Branković",
+    "hereditary": false,
+    "autonomy": 0.5,
+    "head": {
+      "name": "Branko Mladenović",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1959,
+      1960
+    ]
+  },
+  {
+    "id": "east:sr_vojin",
+    "name": "Gacko",
+    "realm": "SER",
+    "seat": "Gacko",
+    "seat_province": 1077,
+    "kind": "lay",
+    "house": "Vojinović",
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "Vojin",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1077
+    ]
+  },
+  {
+    "id": "east:sr_kotor",
+    "name": "Commune of Kotor",
+    "realm": "SER",
+    "seat": "Kotor",
+    "seat_province": 1937,
+    "kind": "town",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.65,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1937
+    ]
+  },
+  {
+    "id": "east:sr_pec",
+    "name": "Archbishopric of Peć",
+    "realm": "SER",
+    "seat": "Peć",
+    "seat_province": 1945,
+    "kind": "church",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.4,
+    "head": {
+      "name": "Danilo II, archbishop of Serbia",
+      "born": 1270,
+      "born_approx": true
+    },
+    "head_rules": null,
+    "provinces": [
+      1945
+    ]
+  },
+  {
+    "id": "east:sr_decani",
+    "name": "Monastery of Dečani",
+    "realm": "SER",
+    "seat": "Dečani",
+    "seat_province": 1945,
+    "kind": "church",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.4,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
+    "id": "east:by_kantakouzenos",
+    "name": "Estates of John Kantakouzenos",
+    "realm": "BYZ",
+    "seat": "Didymoteichon",
+    "seat_province": 2001,
+    "kind": "lay",
+    "house": "Kantakouzenos",
+    "hereditary": true,
+    "autonomy": 0.45,
+    "head": {
+      "name": "John Kantakouzenos",
+      "born": 1292,
+      "born_approx": true
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
+    "id": "east:by_apokaukos",
+    "name": "Epibatai",
+    "realm": "BYZ",
+    "seat": "Epibatai",
+    "seat_province": 2012,
+    "kind": "lay",
+    "house": "Apokaukos",
+    "hereditary": true,
+    "autonomy": 0.3,
+    "head": {
+      "name": "Alexios Apokaukos",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
+    "id": "east:by_thessaly",
+    "name": "Governorship of Thessaly",
+    "realm": "BYZ",
+    "seat": "Larissa",
+    "seat_province": 1971,
+    "kind": "lay",
+    "house": "Monomachos",
+    "hereditary": false,
+    "autonomy": 0.45,
+    "head": {
+      "name": "Michael Monomachos",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1968,
+      1970,
+      1971,
+      1972,
+      1981
+    ]
+  },
+  {
+    "id": "east:by_morea",
+    "name": "Byzantine Morea",
+    "realm": "BYZ",
+    "seat": "Mystras",
+    "seat_province": 1914,
+    "kind": "lay",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.5,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1914,
+      1916
+    ]
+  },
+  {
+    "id": "east:by_monemvasia",
+    "name": "Monemvasia",
+    "realm": "BYZ",
+    "seat": "Monemvasia",
+    "seat_province": 1915,
+    "kind": "town",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.6,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1915
+    ]
+  },
+  {
+    "id": "east:by_ioannina",
+    "name": "Ioannina",
+    "realm": "BYZ",
+    "seat": "Ioannina",
+    "seat_province": 1965,
+    "kind": "town",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.5,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1965
+    ]
+  },
+  {
+    "id": "east:by_chios",
+    "name": "Governorship of Chios",
+    "realm": "BYZ",
+    "seat": "Chios",
+    "seat_province": 2019,
+    "kind": "lay",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.5,
+    "head": {
+      "name": "Leo Kalothetos",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      2019
+    ]
+  },
+  {
+    "id": "east:by_lesbos",
+    "name": "Governorship of Lesbos",
+    "realm": "BYZ",
+    "seat": "Mytilene",
+    "seat_province": 2021,
+    "kind": "lay",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.5,
+    "head": {
+      "name": "Alexios Philanthropenos",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      2020,
+      2021
+    ]
+  },
+  {
+    "id": "east:by_philadelphia",
+    "name": "Philadelphia",
+    "realm": "BYZ",
+    "seat": "Philadelphia",
+    "seat_province": 2029,
+    "kind": "town",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.85,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      2029,
+      2030
+    ]
+  },
+  {
+    "id": "east:by_athos",
+    "name": "The Holy Mountain",
+    "realm": "BYZ",
+    "seat": "Karyes",
+    "seat_province": 1980,
+    "kind": "church",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.8,
+    "head": {
+      "name": "the Protos of Athos",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1980
+    ]
+  },
+  {
+    "id": "east:nap_durazzo",
+    "name": "Duchy of Durazzo",
+    "realm": "NAP",
+    "seat": "Durazzo",
+    "seat_province": 1938,
+    "kind": "lay",
+    "house": "Anjou-Durazzo",
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "Charles of Durazzo",
+      "born": 1323
+    },
+    "head_rules": null,
+    "provinces": [
+      1938
+    ]
+  },
+  {
+    "id": "east:ach_patras",
+    "name": "Archbishopric of Patras",
+    "realm": "ACH",
+    "seat": "Patras",
+    "seat_province": 1911,
+    "kind": "church",
+    "house": null,
+    "hereditary": false,
+    "autonomy": 0.65,
+    "head": {
+      "name": "William Frangipani, archbishop of Patras",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1911
+    ]
+  },
+  {
+    "id": "east:ach_brienne",
+    "name": "Lordship of Argos and Nauplia",
+    "realm": "ACH",
+    "seat": "Argos",
+    "seat_province": 1902,
+    "kind": "lay",
+    "house": "Brienne",
+    "hereditary": true,
+    "autonomy": 0.7,
+    "head": {
+      "name": "Walter VI of Brienne",
+      "born": 1304,
+      "born_approx": true
+    },
+    "head_rules": null,
+    "provinces": [
+      1901,
+      1902
+    ]
+  },
+  {
+    "id": "east:ach_leukas",
+    "name": "Leukas",
+    "realm": "ACH",
+    "seat": "Leukas",
+    "seat_province": 1909,
+    "kind": "lay",
+    "house": "Giorgio",
+    "hereditary": true,
+    "autonomy": 0.7,
+    "head": {
+      "name": "Graziano Giorgio",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1909
+    ]
+  },
+  {
+    "id": "east:ath_salona",
+    "name": "County of Salona and the Fadrique lands",
+    "realm": "ATH",
+    "seat": "Salona",
+    "seat_province": 1907,
+    "kind": "lay",
+    "house": "Fadrique",
+    "hereditary": true,
+    "autonomy": 0.65,
+    "head": {
+      "name": "Alfonso Fadrique",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": [
+      1907
+    ]
+  },
+  {
+    "id": "east:ath_bodonitsa",
+    "name": "Marquisate of Bodonitsa",
+    "realm": "ATH",
+    "seat": "Bodonitsa",
+    "seat_province": 1906,
+    "kind": "lay",
+    "house": "Pallavicini",
+    "hereditary": true,
+    "autonomy": 0.7,
+    "head": {
+      "name": "Guglielma Pallavicini",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
+    "id": "east:ven_triarchs",
+    "name": "Lombard triarchies of Negroponte",
+    "realm": "VEN",
+    "seat": "Oreoi",
+    "seat_province": 1899,
+    "kind": "lay",
+    "house": null,
+    "hereditary": true,
+    "autonomy": 0.6,
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
+    "id": "east:ven_ghisi",
+    "name": "Ghisi lordship of Tinos and Mykonos",
+    "realm": "VEN",
+    "seat": "Tinos",
+    "seat_province": 1899,
+    "kind": "lay",
+    "house": "Ghisi",
+    "hereditary": true,
+    "autonomy": 0.7,
+    "head": {
+      "name": "Bartolomeo II Ghisi",
+      "born": null
+    },
+    "head_rules": null,
+    "provinces": []
+  },
+  {
     "id": "west:lancaster",
     "name": "Earldom of Lancaster",
     "realm": "ENG",
     "seat": "Leicester",
-    "seat_province": 423,
+    "seat_province": 452,
     "kind": "lay",
     "house": "Plantagenet (Lancaster)",
     "hereditary": true,
@@ -18,10 +1809,11 @@
     },
     "head_rules": null,
     "provinces": [
-      423,
-      429,
-      435,
-      437
+      431,
+      452,
+      459,
+      465,
+      467
     ]
   },
   {
@@ -29,7 +1821,7 @@
     "name": "Earldom of Norfolk (with the liberty of Carlow)",
     "realm": "ENG",
     "seat": "Framlingham",
-    "seat_province": 1473,
+    "seat_province": 1471,
     "kind": "lay",
     "house": "Plantagenet (Norfolk)",
     "hereditary": true,
@@ -39,14 +1831,16 @@
       "born": 1300
     },
     "head_rules": null,
-    "provinces": []
+    "provinces": [
+      1471
+    ]
   },
   {
     "id": "west:surrey",
     "name": "Earldom of Surrey (Warenne)",
     "realm": "ENG",
     "seat": "Lewes",
-    "seat_province": 319,
+    "seat_province": 341,
     "kind": "lay",
     "house": "Warenne",
     "hereditary": true,
@@ -57,7 +1851,9 @@
     },
     "head_rules": "BRT",
     "provinces": [
-      433
+      341,
+      462,
+      463
     ]
   },
   {
@@ -65,7 +1861,7 @@
     "name": "Earldom of Arundel",
     "realm": "ENG",
     "seat": "Arundel",
-    "seat_province": 328,
+    "seat_province": 348,
     "kind": "lay",
     "house": "FitzAlan",
     "hereditary": true,
@@ -75,16 +1871,14 @@
       "born": 1313
     },
     "head_rules": null,
-    "provinces": [
-      328
-    ]
+    "provinces": []
   },
   {
     "id": "west:warwick",
     "name": "Earldom of Warwick",
     "realm": "ENG",
     "seat": "Warwick",
-    "seat_province": 410,
+    "seat_province": 438,
     "kind": "lay",
     "house": "Beauchamp",
     "hereditary": true,
@@ -95,7 +1889,8 @@
     },
     "head_rules": null,
     "provinces": [
-      410
+      438,
+      472
     ]
   },
   {
@@ -103,7 +1898,7 @@
     "name": "Earldom of Hereford and Essex",
     "realm": "ENG",
     "seat": "Pleshey",
-    "seat_province": 322,
+    "seat_province": 1481,
     "kind": "lay",
     "house": "Bohun",
     "hereditary": true,
@@ -113,16 +1908,14 @@
       "born": 1309
     },
     "head_rules": null,
-    "provinces": [
-      322
-    ]
+    "provinces": []
   },
   {
     "id": "west:brecon",
     "name": "Lordship of Brecon",
     "realm": "ENG",
     "seat": "Brecon",
-    "seat_province": 393,
+    "seat_province": 420,
     "kind": "lay",
     "house": "Bohun",
     "hereditary": true,
@@ -133,7 +1926,7 @@
     },
     "head_rules": null,
     "provinces": [
-      393
+      420
     ]
   },
   {
@@ -141,7 +1934,7 @@
     "name": "Earldom of Oxford",
     "realm": "ENG",
     "seat": "Castle Hedingham",
-    "seat_province": 1482,
+    "seat_province": 1480,
     "kind": "lay",
     "house": "de Vere",
     "hereditary": true,
@@ -158,7 +1951,7 @@
     "name": "Earldom of Devon",
     "realm": "ENG",
     "seat": "Tiverton",
-    "seat_province": 389,
+    "seat_province": 359,
     "kind": "lay",
     "house": "Courtenay",
     "hereditary": true,
@@ -175,7 +1968,7 @@
     "name": "County palatine of Chester (with Flint)",
     "realm": "ENG",
     "seat": "Chester",
-    "seat_province": 397,
+    "seat_province": 424,
     "kind": "lay",
     "house": "Plantagenet",
     "hereditary": true,
@@ -186,7 +1979,7 @@
     },
     "head_rules": null,
     "provinces": [
-      397
+      424
     ]
   },
   {
@@ -194,7 +1987,7 @@
     "name": "Palatinate of Durham",
     "realm": "ENG",
     "seat": "Durham",
-    "seat_province": 443,
+    "seat_province": 473,
     "kind": "church",
     "house": null,
     "hereditary": false,
@@ -211,7 +2004,7 @@
     "name": "Percy lordship (Alnwick)",
     "realm": "ENG",
     "seat": "Alnwick",
-    "seat_province": 444,
+    "seat_province": 475,
     "kind": "lay",
     "house": "Percy",
     "hereditary": true,
@@ -222,7 +2015,7 @@
     },
     "head_rules": null,
     "provinces": [
-      444
+      475
     ]
   },
   {
@@ -230,7 +2023,7 @@
     "name": "Neville lordship (Raby)",
     "realm": "ENG",
     "seat": "Raby",
-    "seat_province": 442,
+    "seat_province": 472,
     "kind": "lay",
     "house": "Neville",
     "hereditary": true,
@@ -240,16 +2033,14 @@
       "born": 1291
     },
     "head_rules": null,
-    "provinces": [
-      441
-    ]
+    "provinces": []
   },
   {
     "id": "west:clifford",
     "name": "Clifford lordship (Westmorland)",
     "realm": "ENG",
     "seat": "Appleby",
-    "seat_province": 440,
+    "seat_province": 470,
     "kind": "lay",
     "house": "Clifford",
     "hereditary": true,
@@ -259,16 +2050,14 @@
       "born": 1305
     },
     "head_rules": null,
-    "provinces": [
-      440
-    ]
+    "provinces": []
   },
   {
     "id": "west:richmond",
     "name": "Honour of Richmond",
     "realm": "ENG",
     "seat": "Richmond (Yorkshire)",
-    "seat_province": 442,
+    "seat_province": 461,
     "kind": "lay",
     "house": "Dreux (Brittany)",
     "hereditary": true,
@@ -285,7 +2074,7 @@
     "name": "Palatinate of Pembroke (with Abergavenny and the liberty of Wexford)",
     "realm": "ENG",
     "seat": "Pembroke",
-    "seat_province": 387,
+    "seat_province": 415,
     "kind": "lay",
     "house": "Hastings",
     "hereditary": true,
@@ -296,8 +2085,7 @@
     },
     "head_rules": null,
     "provinces": [
-      386,
-      391
+      414
     ]
   },
   {
@@ -305,7 +2093,7 @@
     "name": "Lordship of Glamorgan",
     "realm": "ENG",
     "seat": "Cardiff",
-    "seat_province": 392,
+    "seat_province": 419,
     "kind": "lay",
     "house": "Clare (Despenser)",
     "hereditary": true,
@@ -317,7 +2105,7 @@
     },
     "head_rules": null,
     "provinces": [
-      392
+      419
     ]
   },
   {
@@ -325,7 +2113,7 @@
     "name": "Lordship of Gower",
     "realm": "ENG",
     "seat": "Swansea",
-    "seat_province": 388,
+    "seat_province": 416,
     "kind": "lay",
     "house": "Mowbray",
     "hereditary": true,
@@ -335,16 +2123,14 @@
       "born": 1310
     },
     "head_rules": null,
-    "provinces": [
-      388
-    ]
+    "provinces": []
   },
   {
     "id": "west:usk",
     "name": "Lordships of Usk and Caerleon (Clare)",
     "realm": "ENG",
     "seat": "Usk",
-    "seat_province": 391,
+    "seat_province": 431,
     "kind": "lay",
     "house": "Clare",
     "hereditary": true,
@@ -362,7 +2148,7 @@
     "name": "Lordship of Denbigh",
     "realm": "ENG",
     "seat": "Denbigh",
-    "seat_province": 436,
+    "seat_province": 466,
     "kind": "lay",
     "house": "Montagu",
     "hereditary": true,
@@ -372,14 +2158,16 @@
       "born": 1301
     },
     "head_rules": null,
-    "provinces": []
+    "provinces": [
+      466
+    ]
   },
   {
     "id": "west:man",
     "name": "Lordship of Man",
     "realm": "ENG",
     "seat": "Castletown",
-    "seat_province": 383,
+    "seat_province": 411,
     "kind": "lay",
     "house": "Montagu",
     "hereditary": true,
@@ -390,7 +2178,7 @@
     },
     "head_rules": null,
     "provinces": [
-      383
+      411
     ]
   },
   {
@@ -398,7 +2186,7 @@
     "name": "Lordship of Powys",
     "realm": "ENG",
     "seat": "Welshpool",
-    "seat_province": 397,
+    "seat_province": 429,
     "kind": "lay",
     "house": "Charlton",
     "hereditary": true,
@@ -408,14 +2196,16 @@
       "born": 1268
     },
     "head_rules": null,
-    "provinces": []
+    "provinces": [
+      429
+    ]
   },
   {
     "id": "west:ruthin",
     "name": "Lordship of Dyffryn Clwyd (Ruthin)",
     "realm": "ENG",
     "seat": "Ruthin",
-    "seat_province": 436,
+    "seat_province": 466,
     "kind": "lay",
     "house": "Grey",
     "hereditary": true,
@@ -432,7 +2222,7 @@
     "name": "Confederation of the Cinque Ports",
     "realm": "ENG",
     "seat": "Dover",
-    "seat_province": 1485,
+    "seat_province": 1482,
     "kind": "town",
     "house": null,
     "hereditary": false,
@@ -443,7 +2233,7 @@
     },
     "head_rules": null,
     "provinces": [
-      319
+      340
     ]
   },
   {
@@ -451,7 +2241,7 @@
     "name": "City of London",
     "realm": "ENG",
     "seat": "London",
-    "seat_province": 324,
+    "seat_province": 344,
     "kind": "town",
     "house": null,
     "hereditary": false,
@@ -462,7 +2252,7 @@
     },
     "head_rules": null,
     "provinces": [
-      324
+      344
     ]
   },
   {
@@ -470,7 +2260,7 @@
     "name": "Earldom of Ulster",
     "realm": "ENG",
     "seat": "Carrickfergus",
-    "seat_province": 458,
+    "seat_province": 491,
     "kind": "lay",
     "house": "de Burgh",
     "hereditary": true,
@@ -482,8 +2272,9 @@
     },
     "head_rules": null,
     "provinces": [
-      458,
-      459
+      410,
+      491,
+      494
     ]
   },
   {
@@ -491,7 +2282,7 @@
     "name": "Earldom of Desmond",
     "realm": "ENG",
     "seat": "Tralee",
-    "seat_province": 365,
+    "seat_province": 392,
     "kind": "lay",
     "house": "FitzGerald (Desmond)",
     "hereditary": true,
@@ -502,8 +2293,7 @@
     },
     "head_rules": null,
     "provinces": [
-      365,
-      366
+      392
     ]
   },
   {
@@ -511,7 +2301,7 @@
     "name": "Earldom of Ormond (liberty of Tipperary)",
     "realm": "ENG",
     "seat": "Nenagh",
-    "seat_province": 376,
+    "seat_province": 396,
     "kind": "lay",
     "house": "Butler",
     "hereditary": true,
@@ -522,10 +2312,8 @@
     },
     "head_rules": null,
     "provinces": [
-      370,
-      371,
-      375,
-      376
+      396,
+      397
     ]
   },
   {
@@ -533,7 +2321,7 @@
     "name": "Earldom of Kildare",
     "realm": "ENG",
     "seat": "Maynooth",
-    "seat_province": 380,
+    "seat_province": 407,
     "kind": "lay",
     "house": "FitzGerald (Kildare)",
     "hereditary": true,
@@ -544,7 +2332,8 @@
     },
     "head_rules": null,
     "provinces": [
-      385
+      401,
+      413
     ]
   },
   {
@@ -552,7 +2341,7 @@
     "name": "Liberty of Trim (and Ludlow)",
     "realm": "ENG",
     "seat": "Trim",
-    "seat_province": 380,
+    "seat_province": 408,
     "kind": "lay",
     "house": "Geneville",
     "hereditary": true,
@@ -563,17 +2352,14 @@
       "female": true
     },
     "head_rules": null,
-    "provinces": [
-      379,
-      380
-    ]
+    "provinces": []
   },
   {
     "id": "west:kilkenny",
     "name": "Liberty of Kilkenny",
     "realm": "ENG",
     "seat": "Kilkenny",
-    "seat_province": 374,
+    "seat_province": 400,
     "kind": "lay",
     "house": "Audley (Clare)",
     "hereditary": true,
@@ -584,7 +2370,7 @@
     },
     "head_rules": null,
     "provinces": [
-      374
+      400
     ]
   },
   {
@@ -592,7 +2378,7 @@
     "name": "Mac William Uachtar (Burkes of Clanricarde)",
     "realm": "ENG",
     "seat": "Loughrea",
-    "seat_province": 376,
+    "seat_province": 403,
     "kind": "lay",
     "house": "Burke",
     "hereditary": true,
@@ -603,7 +2389,7 @@
     },
     "head_rules": null,
     "provinces": [
-      377
+      390
     ]
   },
   {
@@ -611,7 +2397,7 @@
     "name": "Mac William Íochtar (Burkes of Mayo)",
     "realm": "ENG",
     "seat": "Lough Mask",
-    "seat_province": 476,
+    "seat_province": 390,
     "kind": "lay",
     "house": "Burke",
     "hereditary": true,
@@ -622,7 +2408,7 @@
     },
     "head_rules": null,
     "provinces": [
-      476
+      507
     ]
   },
   {
@@ -630,7 +2416,7 @@
     "name": "Earldom of Moray",
     "realm": "SCO",
     "seat": "Elgin",
-    "seat_province": 471,
+    "seat_province": 502,
     "kind": "lay",
     "house": "Randolph",
     "hereditary": true,
@@ -641,7 +2427,7 @@
     },
     "head_rules": null,
     "provinces": [
-      471
+      502
     ]
   },
   {
@@ -649,7 +2435,7 @@
     "name": "Earldom of March (Dunbar)",
     "realm": "SCO",
     "seat": "Dunbar",
-    "seat_province": 448,
+    "seat_province": 479,
     "kind": "lay",
     "house": "Dunbar",
     "hereditary": true,
@@ -666,7 +2452,7 @@
     "name": "Earldom of Ross",
     "realm": "SCO",
     "seat": "Dingwall",
-    "seat_province": 469,
+    "seat_province": 500,
     "kind": "lay",
     "house": "Ross",
     "hereditary": true,
@@ -677,9 +2463,8 @@
     },
     "head_rules": null,
     "provinces": [
-      465,
-      466,
-      468
+      497,
+      498
     ]
   },
   {
@@ -687,7 +2472,7 @@
     "name": "Earldom of Mar",
     "realm": "SCO",
     "seat": "Kildrummy",
-    "seat_province": 485,
+    "seat_province": 517,
     "kind": "lay",
     "house": "Mar",
     "hereditary": true,
@@ -697,16 +2482,14 @@
       "born": 1330
     },
     "head_rules": null,
-    "provinces": [
-      470
-    ]
+    "provinces": []
   },
   {
     "id": "west:douglas",
     "name": "Lordship of Douglas",
     "realm": "SCO",
     "seat": "Douglas",
-    "seat_province": 455,
+    "seat_province": 488,
     "kind": "lay",
     "house": "Douglas",
     "hereditary": true,
@@ -716,14 +2499,16 @@
       "born": 1300
     },
     "head_rules": null,
-    "provinces": []
+    "provinces": [
+      488
+    ]
   },
   {
     "id": "west:stewart",
     "name": "The Stewartry (Renfrew, Bute and Kyle)",
     "realm": "SCO",
     "seat": "Dundonald",
-    "seat_province": 455,
+    "seat_province": 487,
     "kind": "lay",
     "house": "Stewart",
     "hereditary": true,
@@ -734,7 +2519,7 @@
     },
     "head_rules": null,
     "provinces": [
-      454
+      486
     ]
   },
   {
@@ -742,7 +2527,7 @@
     "name": "Earldom of Caithness",
     "realm": "SCO",
     "seat": "Wick",
-    "seat_province": 473,
+    "seat_province": 504,
     "kind": "lay",
     "house": "Strathearn",
     "hereditary": true,
@@ -753,7 +2538,7 @@
     },
     "head_rules": null,
     "provinces": [
-      473
+      504
     ]
   },
   {
@@ -761,7 +2546,7 @@
     "name": "Lordship of Garmoran (MacRuairi)",
     "realm": "SCO",
     "seat": "Castle Tioram",
-    "seat_province": 468,
+    "seat_province": 499,
     "kind": "lay",
     "house": "MacRuairi",
     "hereditary": true,
@@ -778,7 +2563,7 @@
     "name": "Earldom of Fife",
     "realm": "BAL",
     "seat": "Cupar",
-    "seat_province": 449,
+    "seat_province": 481,
     "kind": "lay",
     "house": "MacDuff",
     "hereditary": true,
@@ -795,7 +2580,7 @@
     "name": "Earldom of Orkney",
     "realm": "NOR",
     "seat": "Kirkwall",
-    "seat_province": 483,
+    "seat_province": 515,
     "kind": "lay",
     "house": "Strathearn",
     "hereditary": true,
@@ -806,7 +2591,7 @@
     },
     "head_rules": null,
     "provinces": [
-      483
+      515
     ]
   },
   {
@@ -814,7 +2599,7 @@
     "name": "Duchy of Aquitaine (Gascony)",
     "realm": "FRA",
     "seat": "Bordeaux",
-    "seat_province": 232,
+    "seat_province": 237,
     "kind": "lay",
     "house": "Plantagenet",
     "hereditary": true,
@@ -825,16 +2610,17 @@
     },
     "head_rules": "ENG",
     "provinces": [
-      124,
-      126,
-      129,
-      221,
-      223,
-      224,
-      228,
-      229,
-      232,
-      233
+      134,
+      135,
+      237,
+      238,
+      241,
+      242,
+      243,
+      244,
+      245,
+      247,
+      248
     ]
   },
   {
@@ -842,7 +2628,7 @@
     "name": "County of Ponthieu and Montreuil",
     "realm": "FRA",
     "seat": "Abbeville",
-    "seat_province": 1486,
+    "seat_province": 1484,
     "kind": "lay",
     "house": "Plantagenet",
     "hereditary": true,
@@ -853,8 +2639,7 @@
     },
     "head_rules": "ENG",
     "provinces": [
-      1486,
-      1487
+      1484
     ]
   },
   {
@@ -862,7 +2647,7 @@
     "name": "Duchy of Normandy (appanage)",
     "realm": "FRA",
     "seat": "Rouen",
-    "seat_province": 313,
+    "seat_province": 334,
     "kind": "lay",
     "house": "Valois",
     "hereditary": true,
@@ -873,31 +2658,34 @@
     },
     "head_rules": null,
     "provinces": [
-      289,
-      291,
-      300,
-      302,
-      303,
-      304,
-      305,
-      306,
-      307,
-      308,
-      309,
       310,
       311,
-      312,
-      313,
-      315,
-      316,
-      317,
-      318,
+      319,
+      320,
+      322,
+      323,
+      324,
+      325,
+      326,
+      327,
+      328,
+      329,
+      330,
+      331,
+      332,
+      333,
       334,
-      346,
-      347,
-      1557,
-      1558,
-      1560
+      335,
+      336,
+      337,
+      338,
+      339,
+      356,
+      369,
+      370,
+      1556,
+      1559,
+      1562
     ]
   },
   {
@@ -905,7 +2693,7 @@
     "name": "Counties of Anjou and Maine (appanage)",
     "realm": "FRA",
     "seat": "Angers",
-    "seat_province": 254,
+    "seat_province": 269,
     "kind": "lay",
     "house": "Valois",
     "hereditary": true,
@@ -916,18 +2704,20 @@
     },
     "head_rules": null,
     "provinces": [
-      247,
-      251,
-      253,
-      254,
-      255,
-      256,
-      257,
-      261,
-      295,
-      296,
-      297,
-      298
+      267,
+      269,
+      271,
+      272,
+      276,
+      277,
+      300,
+      314,
+      315,
+      316,
+      318,
+      376,
+      377,
+      378
     ]
   },
   {
@@ -935,7 +2725,7 @@
     "name": "Counties of Alençon and Perche",
     "realm": "FRA",
     "seat": "Alençon",
-    "seat_province": 301,
+    "seat_province": 321,
     "kind": "lay",
     "house": "Valois-Alençon",
     "hereditary": true,
@@ -946,9 +2736,8 @@
     },
     "head_rules": null,
     "provinces": [
-      292,
-      293,
-      301
+      312,
+      321
     ]
   },
   {
@@ -956,7 +2745,7 @@
     "name": "Duchy of Bourbon (with La Marche and Clermont)",
     "realm": "FRA",
     "seat": "Moulins",
-    "seat_province": 1596,
+    "seat_province": 1609,
     "kind": "lay",
     "house": "Bourbon",
     "hereditary": true,
@@ -967,15 +2756,15 @@
     },
     "head_rules": null,
     "provinces": [
-      199,
-      200,
-      201,
-      205,
-      1551,
-      1596,
-      1603,
-      1604,
-      1606
+      213,
+      214,
+      216,
+      283,
+      291,
+      1606,
+      1609,
+      1612,
+      1614
     ]
   },
   {
@@ -983,7 +2772,7 @@
     "name": "County of Évreux (with Mortain and Longueville)",
     "realm": "FRA",
     "seat": "Évreux",
-    "seat_province": 314,
+    "seat_province": 308,
     "kind": "lay",
     "house": "Évreux",
     "hereditary": true,
@@ -994,7 +2783,7 @@
     },
     "head_rules": null,
     "provinces": [
-      314
+      308
     ]
   },
   {
@@ -1002,7 +2791,7 @@
     "name": "County of Angoulême",
     "realm": "FRA",
     "seat": "Angoulême",
-    "seat_province": 235,
+    "seat_province": 251,
     "kind": "lay",
     "house": "Évreux",
     "hereditary": true,
@@ -1014,7 +2803,7 @@
     },
     "head_rules": "NAV",
     "provinces": [
-      235
+      251
     ]
   },
   {
@@ -1022,7 +2811,7 @@
     "name": "Counties of Blois and Dunois",
     "realm": "FRA",
     "seat": "Blois",
-    "seat_province": 280,
+    "seat_province": 297,
     "kind": "lay",
     "house": "Châtillon",
     "hereditary": true,
@@ -1033,8 +2822,8 @@
     },
     "head_rules": null,
     "provinces": [
-      280,
-      283
+      297,
+      302
     ]
   },
   {
@@ -1042,7 +2831,7 @@
     "name": "County of Artois",
     "realm": "FRA",
     "seat": "Arras",
-    "seat_province": 1496,
+    "seat_province": 1545,
     "kind": "lay",
     "house": "Burgundy (Capetian)",
     "hereditary": true,
@@ -1055,11 +2844,10 @@
     "head_rules": null,
     "provinces": [
       1488,
+      1489,
       1490,
-      1492,
       1495,
-      1496,
-      1555
+      1554
     ]
   },
   {
@@ -1067,7 +2855,7 @@
     "name": "Counties of Nevers and Rethel",
     "realm": "FRA",
     "seat": "Nevers",
-    "seat_province": 1602,
+    "seat_province": 1605,
     "kind": "lay",
     "house": "Dampierre",
     "hereditary": true,
@@ -1078,16 +2866,13 @@
     },
     "head_rules": "FLA",
     "provinces": [
-      1520,
-      1521,
-      1522,
-      1525,
-      1526,
-      1531,
-      1540,
-      1597,
-      1599,
-      1602
+      1518,
+      1519,
+      1539,
+      1600,
+      1601,
+      1602,
+      1605
     ]
   },
   {
@@ -1095,7 +2880,7 @@
     "name": "County of Boulogne",
     "realm": "FRA",
     "seat": "Boulogne",
-    "seat_province": 1491,
+    "seat_province": 1485,
     "kind": "lay",
     "house": "Auvergne",
     "hereditary": true,
@@ -1107,7 +2892,7 @@
     },
     "head_rules": null,
     "provinces": [
-      1491
+      1485
     ]
   },
   {
@@ -1115,7 +2900,7 @@
     "name": "County of Auvergne",
     "realm": "FRA",
     "seat": "Vic-le-Comte",
-    "seat_province": 1611,
+    "seat_province": 1616,
     "kind": "lay",
     "house": "Auvergne",
     "hereditary": true,
@@ -1127,8 +2912,7 @@
     },
     "head_rules": null,
     "provinces": [
-      1611,
-      1613
+      1617
     ]
   },
   {
@@ -1136,7 +2920,7 @@
     "name": "Counties of Armagnac, Fezensac and Rodez (with Lomagne and Charolais)",
     "realm": "FRA",
     "seat": "Auch",
-    "seat_province": 134,
+    "seat_province": 144,
     "kind": "lay",
     "house": "Armagnac",
     "hereditary": true,
@@ -1147,9 +2931,10 @@
     },
     "head_rules": null,
     "provinces": [
-      131,
-      134,
-      185
+      143,
+      144,
+      199,
+      206
     ]
   },
   {
@@ -1157,7 +2942,7 @@
     "name": "County of Foix and Viscounty of Béarn (with Marsan and Gabardan)",
     "realm": "FRA",
     "seat": "Orthez",
-    "seat_province": 129,
+    "seat_province": 139,
     "kind": "lay",
     "house": "Foix",
     "hereditary": true,
@@ -1168,15 +2953,14 @@
     },
     "head_rules": null,
     "provinces": [
-      125,
-      127,
-      128,
-      130,
+      136,
+      137,
+      138,
       139,
-      141,
-      172,
-      173,
-      174
+      146,
+      184,
+      185,
+      240
     ]
   },
   {
@@ -1184,7 +2968,7 @@
     "name": "County of Comminges",
     "realm": "FRA",
     "seat": "Muret",
-    "seat_province": 135,
+    "seat_province": 145,
     "kind": "lay",
     "house": "Comminges",
     "hereditary": true,
@@ -1195,8 +2979,8 @@
     },
     "head_rules": null,
     "provinces": [
-      135,
-      136
+      145,
+      149
     ]
   },
   {
@@ -1204,7 +2988,7 @@
     "name": "Lordship of Albret",
     "realm": "FRA",
     "seat": "Nérac",
-    "seat_province": 132,
+    "seat_province": 142,
     "kind": "lay",
     "house": "Albret",
     "hereditary": true,
@@ -1215,9 +2999,8 @@
     },
     "head_rules": null,
     "provinces": [
-      225,
-      226,
-      227
+      142,
+      239
     ]
   },
   {
@@ -1225,7 +3008,7 @@
     "name": "County of Périgord",
     "realm": "FRA",
     "seat": "Périgueux",
-    "seat_province": 209,
+    "seat_province": 223,
     "kind": "lay",
     "house": "Talleyrand-Périgord",
     "hereditary": true,
@@ -1236,7 +3019,7 @@
     },
     "head_rules": null,
     "provinces": [
-      209
+      223
     ]
   },
   {
@@ -1244,7 +3027,7 @@
     "name": "Viscounty of Limoges",
     "realm": "FRA",
     "seat": "Limoges",
-    "seat_province": 204,
+    "seat_province": 219,
     "kind": "lay",
     "house": "Dreux (Brittany)",
     "hereditary": true,
@@ -1255,9 +3038,10 @@
     },
     "head_rules": "BRT",
     "provinces": [
-      203,
-      204,
-      208
+      218,
+      219,
+      222,
+      225
     ]
   },
   {
@@ -1265,7 +3049,7 @@
     "name": "County of Bar (Barrois mouvant)",
     "realm": "FRA",
     "seat": "Bar-le-Duc",
-    "seat_province": 1647,
+    "seat_province": 1532,
     "kind": "lay",
     "house": "Montbéliard (Bar)",
     "hereditary": true,
@@ -1276,8 +3060,7 @@
     },
     "head_rules": null,
     "provinces": [
-      1533,
-      1647
+      1532
     ]
   },
   {
@@ -1285,7 +3068,7 @@
     "name": "County of Montfort-l'Amaury",
     "realm": "FRA",
     "seat": "Montfort-l'Amaury",
-    "seat_province": 288,
+    "seat_province": 307,
     "kind": "lay",
     "house": "Dreux (Brittany)",
     "hereditary": true,
@@ -1296,7 +3079,7 @@
     },
     "head_rules": null,
     "provinces": [
-      288
+      307
     ]
   },
   {
@@ -1304,7 +3087,7 @@
     "name": "Lordships of Montpellier and Carladès",
     "realm": "FRA",
     "seat": "Montpellier",
-    "seat_province": 1789,
+    "seat_province": 175,
     "kind": "lay",
     "house": "Barcelona (Majorca)",
     "hereditary": true,
@@ -1315,8 +3098,7 @@
     },
     "head_rules": "MAJ",
     "provinces": [
-      193,
-      1789
+      175
     ]
   },
   {
@@ -1324,7 +3106,7 @@
     "name": "Counties of Eu and Guînes",
     "realm": "FRA",
     "seat": "Eu",
-    "seat_province": 1486,
+    "seat_province": 1558,
     "kind": "lay",
     "house": "Brienne",
     "hereditary": true,
@@ -1334,7 +3116,10 @@
       "born": 1290
     },
     "head_rules": null,
-    "provinces": []
+    "provinces": [
+      1557,
+      1558
+    ]
   },
   {
     "id": "west:coucy",
@@ -1358,7 +3143,7 @@
     "name": "County of Forez",
     "realm": "FRA",
     "seat": "Montbrison",
-    "seat_province": 1608,
+    "seat_province": 1624,
     "kind": "lay",
     "house": "Forez",
     "hereditary": true,
@@ -1369,10 +3154,9 @@
     },
     "head_rules": null,
     "provinces": [
-      1607,
-      1608,
-      1616,
-      1617
+      1613,
+      1623,
+      1624
     ]
   },
   {
@@ -1380,7 +3164,7 @@
     "name": "Lordship of Beaujeu (Beaujolais)",
     "realm": "FRA",
     "seat": "Beaujeu",
-    "seat_province": 1625,
+    "seat_province": 1633,
     "kind": "lay",
     "house": "Beaujeu",
     "hereditary": true,
@@ -1391,7 +3175,7 @@
     },
     "head_rules": null,
     "provinces": [
-      1624
+      1632
     ]
   },
   {
@@ -1399,7 +3183,7 @@
     "name": "County of Soissons",
     "realm": "FRA",
     "seat": "Soissons",
-    "seat_province": 1565,
+    "seat_province": 1549,
     "kind": "lay",
     "house": "Avesnes (Hainaut)",
     "hereditary": true,
@@ -1409,16 +3193,14 @@
       "born": 1288
     },
     "head_rules": null,
-    "provinces": [
-      1565
-    ]
+    "provinces": []
   },
   {
     "id": "west:reims_see",
     "name": "Archbishopric of Reims (duchy-peerage)",
     "realm": "FRA",
     "seat": "Reims",
-    "seat_province": 1539,
+    "seat_province": 1538,
     "kind": "church",
     "house": null,
     "hereditary": false,
@@ -1429,7 +3211,14 @@
     },
     "head_rules": null,
     "provinces": [
-      1539
+      1520,
+      1522,
+      1523,
+      1524,
+      1525,
+      1529,
+      1530,
+      1538
     ]
   },
   {
@@ -1437,7 +3226,7 @@
     "name": "Bishopric-county of Beauvais",
     "realm": "FRA",
     "seat": "Beauvais",
-    "seat_province": 1559,
+    "seat_province": 1561,
     "kind": "church",
     "house": null,
     "hereditary": false,
@@ -1448,7 +3237,7 @@
     },
     "head_rules": null,
     "provinces": [
-      1559
+      1561
     ]
   },
   {
@@ -1456,7 +3245,7 @@
     "name": "Gévaudan (bishop of Mende)",
     "realm": "FRA",
     "seat": "Mende",
-    "seat_province": 190,
+    "seat_province": 203,
     "kind": "church",
     "house": null,
     "hereditary": false,
@@ -1467,9 +3256,7 @@
     },
     "head_rules": null,
     "provinces": [
-      190,
-      191,
-      1614
+      203
     ]
   },
   {
@@ -1477,7 +3264,7 @@
     "name": "Lordship of Cassel (Robert of Cassel's heirs)",
     "realm": "FLA",
     "seat": "Cassel",
-    "seat_province": 1490,
+    "seat_province": 1489,
     "kind": "lay",
     "house": "Dampierre",
     "hereditary": true,
@@ -1495,7 +3282,7 @@
     "name": "City of Ghent",
     "realm": "FLA",
     "seat": "Ghent",
-    "seat_province": 1503,
+    "seat_province": 1500,
     "kind": "town",
     "house": null,
     "hereditary": false,
@@ -1506,7 +3293,7 @@
     },
     "head_rules": null,
     "provinces": [
-      1503
+      1500
     ]
   },
   {
@@ -1533,7 +3320,7 @@
     "name": "City of Ypres",
     "realm": "FLA",
     "seat": "Ypres",
-    "seat_province": 1494,
+    "seat_province": 1497,
     "kind": "town",
     "house": null,
     "hereditary": false,
@@ -1544,7 +3331,7 @@
     },
     "head_rules": null,
     "provinces": [
-      1494
+      1497
     ]
   },
   {
@@ -1552,7 +3339,7 @@
     "name": "County of Penthièvre",
     "realm": "BRT",
     "seat": "Lamballe",
-    "seat_province": 349,
+    "seat_province": 372,
     "kind": "lay",
     "house": "Dreux (Penthièvre)",
     "hereditary": true,
@@ -1564,7 +3351,8 @@
     },
     "head_rules": null,
     "provinces": [
-      345
+      367,
+      372
     ]
   },
   {
@@ -1572,7 +3360,7 @@
     "name": "Lordship of Clisson",
     "realm": "BRT",
     "seat": "Clisson",
-    "seat_province": 248,
+    "seat_province": 264,
     "kind": "lay",
     "house": "Clisson",
     "hereditary": true,
@@ -1589,7 +3377,7 @@
     "name": "County of Burgundy (Franche-Comté)",
     "realm": "BUR",
     "seat": "Dole",
-    "seat_province": 1592,
+    "seat_province": 1650,
     "kind": "lay",
     "house": "Burgundy (Capetian)",
     "hereditary": true,
@@ -1601,19 +3389,18 @@
     },
     "head_rules": null,
     "provinces": [
-      1592,
-      1623,
-      1629,
-      1631,
-      1638,
-      1639,
-      1640,
-      1641,
+      1593,
+      1637,
       1644,
-      1650,
-      1655,
-      1656,
-      1700
+      1645,
+      1646,
+      1647,
+      1648,
+      1649,
+      1651,
+      1654,
+      1666,
+      1667
     ]
   },
   {
@@ -1621,7 +3408,7 @@
     "name": "Lordship of Chalon-Arlay",
     "realm": "BUR",
     "seat": "Arlay",
-    "seat_province": 1629,
+    "seat_province": 1636,
     "kind": "lay",
     "house": "Chalon",
     "hereditary": true,
@@ -1632,9 +3419,8 @@
     },
     "head_rules": null,
     "provinces": [
-      1630,
-      1632,
-      1637
+      1636,
+      1638
     ]
   },
   {
@@ -1642,7 +3428,7 @@
     "name": "Lordship of Villena (Juan Manuel)",
     "realm": "CAS",
     "seat": "Villena",
-    "seat_province": 3079,
+    "seat_province": 3059,
     "kind": "lay",
     "house": "Manuel (Castile)",
     "hereditary": true,
@@ -1653,10 +3439,10 @@
     },
     "head_rules": null,
     "provinces": [
-      86,
-      3078,
-      3079,
-      3084
+      92,
+      96,
+      3058,
+      3059
     ]
   },
   {
@@ -1664,7 +3450,7 @@
     "name": "Lordship of Lara",
     "realm": "CAS",
     "seat": "Lerma",
-    "seat_province": 73,
+    "seat_province": 80,
     "kind": "lay",
     "house": "Lara",
     "hereditary": true,
@@ -1674,14 +3460,16 @@
       "born": 1314
     },
     "head_rules": null,
-    "provinces": []
+    "provinces": [
+      123
+    ]
   },
   {
     "id": "west:biscay",
     "name": "Lordship of Biscay",
     "realm": "CAS",
     "seat": "Bermeo",
-    "seat_province": 119,
+    "seat_province": 129,
     "kind": "lay",
     "house": "Haro (Lara)",
     "hereditary": true,
@@ -1692,8 +3480,7 @@
     },
     "head_rules": null,
     "provinces": [
-      119,
-      120
+      129
     ]
   },
   {
@@ -1701,7 +3488,7 @@
     "name": "Lordship of Alburquerque",
     "realm": "CAS",
     "seat": "Alburquerque",
-    "seat_province": 26,
+    "seat_province": 27,
     "kind": "lay",
     "house": "Alburquerque (Portuguese royal bastard line)",
     "hereditary": true,
@@ -1718,7 +3505,7 @@
     "name": "Lordship of Lemos and Sarria (Castro)",
     "realm": "CAS",
     "seat": "Monforte de Lemos",
-    "seat_province": 50,
+    "seat_province": 55,
     "kind": "lay",
     "house": "Castro",
     "hereditary": true,
@@ -1729,8 +3516,7 @@
     },
     "head_rules": null,
     "provinces": [
-      50,
-      51
+      55
     ]
   },
   {
@@ -1738,7 +3524,7 @@
     "name": "Order of Santiago (Castile)",
     "realm": "CAS",
     "seat": "Uclés",
-    "seat_province": 92,
+    "seat_province": 99,
     "kind": "order",
     "house": null,
     "hereditary": false,
@@ -1749,10 +3535,12 @@
     },
     "head_rules": null,
     "provinces": [
-      28,
-      91,
-      92,
-      3162
+      29,
+      97,
+      99,
+      3065,
+      3066,
+      3146
     ]
   },
   {
@@ -1760,7 +3548,7 @@
     "name": "Order of Calatrava",
     "realm": "CAS",
     "seat": "Almagro",
-    "seat_province": 3087,
+    "seat_province": 3068,
     "kind": "order",
     "house": null,
     "hereditary": false,
@@ -1771,7 +3559,8 @@
     },
     "head_rules": null,
     "provinces": [
-      93
+      3069,
+      3070
     ]
   },
   {
@@ -1779,7 +3568,7 @@
     "name": "Order of Alcántara",
     "realm": "CAS",
     "seat": "Alcántara",
-    "seat_province": 25,
+    "seat_province": 26,
     "kind": "order",
     "house": null,
     "hereditary": false,
@@ -1790,7 +3579,7 @@
     },
     "head_rules": null,
     "provinces": [
-      3160
+      26
     ]
   },
   {
@@ -1798,7 +3587,7 @@
     "name": "Lordship of the Archbishop of Santiago",
     "realm": "CAS",
     "seat": "Santiago de Compostela",
-    "seat_province": 56,
+    "seat_province": 60,
     "kind": "church",
     "house": null,
     "hereditary": false,
@@ -1809,8 +3598,8 @@
     },
     "head_rules": null,
     "provinces": [
-      56,
-      57
+      60,
+      63
     ]
   },
   {
@@ -1818,7 +3607,7 @@
     "name": "Lordships of the Archbishop of Toledo",
     "realm": "CAS",
     "seat": "Alcalá de Henares",
-    "seat_province": 94,
+    "seat_province": 100,
     "kind": "church",
     "house": null,
     "hereditary": false,
@@ -1829,7 +3618,8 @@
     },
     "head_rules": null,
     "provinces": [
-      94
+      100,
+      3063
     ]
   },
   {
@@ -1837,7 +3627,7 @@
     "name": "Lordships of Leonor de Guzmán",
     "realm": "CAS",
     "seat": "Medina-Sidonia",
-    "seat_province": 3150,
+    "seat_province": 3154,
     "kind": "lay",
     "house": "Guzmán",
     "hereditary": true,
@@ -1849,7 +3639,7 @@
     },
     "head_rules": null,
     "provinces": [
-      3154
+      3139
     ]
   },
   {
@@ -1857,7 +3647,7 @@
     "name": "County of Urgell",
     "realm": "ARA",
     "seat": "Balaguer",
-    "seat_province": 155,
+    "seat_province": 166,
     "kind": "lay",
     "house": "Barcelona",
     "hereditary": true,
@@ -1867,16 +3657,14 @@
       "born": 1321
     },
     "head_rules": null,
-    "provinces": [
-      155
-    ]
+    "provinces": []
   },
   {
     "id": "west:ribagorza",
     "name": "County of Ribagorza",
     "realm": "ARA",
     "seat": "Benabarre",
-    "seat_province": 146,
+    "seat_province": 167,
     "kind": "lay",
     "house": "Barcelona",
     "hereditary": true,
@@ -1886,14 +3674,16 @@
       "born": 1305
     },
     "head_rules": null,
-    "provinces": []
+    "provinces": [
+      167
+    ]
   },
   {
     "id": "west:empuries",
     "name": "County of Empúries",
     "realm": "ARA",
     "seat": "Castelló d'Empúries",
-    "seat_province": 160,
+    "seat_province": 172,
     "kind": "lay",
     "house": "Barcelona",
     "hereditary": true,
@@ -1903,16 +3693,14 @@
       "born": 1305
     },
     "head_rules": null,
-    "provinces": [
-      160
-    ]
+    "provinces": []
   },
   {
     "id": "west:prades",
     "name": "County of Prades",
     "realm": "ARA",
     "seat": "Falset",
-    "seat_province": 151,
+    "seat_province": 162,
     "kind": "lay",
     "house": "Barcelona",
     "hereditary": true,
@@ -1929,7 +3717,7 @@
     "name": "Viscounty of Cardona",
     "realm": "ARA",
     "seat": "Cardona",
-    "seat_province": 153,
+    "seat_province": 164,
     "kind": "lay",
     "house": "Cardona",
     "hereditary": true,
@@ -1946,7 +3734,7 @@
     "name": "Viscounty of Castellbò",
     "realm": "ARA",
     "seat": "Castellbò",
-    "seat_province": 157,
+    "seat_province": 168,
     "kind": "lay",
     "house": "Foix",
     "hereditary": true,
@@ -1963,7 +3751,7 @@
     "name": "Order of Montesa",
     "realm": "ARA",
     "seat": "Montesa",
-    "seat_province": 3072,
+    "seat_province": 3055,
     "kind": "order",
     "house": null,
     "hereditary": false,
@@ -1973,14 +3761,16 @@
       "born": null
     },
     "head_rules": null,
-    "provinces": []
+    "provinces": [
+      160
+    ]
   },
   {
     "id": "west:amposta",
     "name": "Hospitaller Castellany of Amposta",
     "realm": "ARA",
     "seat": "Amposta",
-    "seat_province": 150,
+    "seat_province": 161,
     "kind": "order",
     "house": null,
     "hereditary": false,
@@ -1991,7 +3781,7 @@
     },
     "head_rules": null,
     "provinces": [
-      148
+      158
     ]
   },
   {
@@ -1999,7 +3789,7 @@
     "name": "City of Barcelona (Consell de Cent)",
     "realm": "ARA",
     "seat": "Barcelona",
-    "seat_province": 163,
+    "seat_province": 174,
     "kind": "town",
     "house": null,
     "hereditary": false,
@@ -2010,7 +3800,7 @@
     },
     "head_rules": null,
     "provinces": [
-      163
+      174
     ]
   },
   {
@@ -2018,7 +3808,7 @@
     "name": "Order of Christ",
     "realm": "POR",
     "seat": "Tomar",
-    "seat_province": 22,
+    "seat_province": 23,
     "kind": "order",
     "house": null,
     "hereditary": false,
@@ -2029,8 +3819,9 @@
     },
     "head_rules": null,
     "provinces": [
-      22,
-      23
+      20,
+      23,
+      24
     ]
   },
   {
@@ -2038,7 +3829,7 @@
     "name": "Order of Avis",
     "realm": "POR",
     "seat": "Avis",
-    "seat_province": 20,
+    "seat_province": 18,
     "kind": "order",
     "house": null,
     "hereditary": false,
@@ -2048,16 +3839,14 @@
       "born": null
     },
     "head_rules": null,
-    "provinces": [
-      21
-    ]
+    "provinces": []
   },
   {
     "id": "west:santiago_pt",
     "name": "Order of Santiago (Portugal)",
     "realm": "POR",
     "seat": "Palmela",
-    "seat_province": 17,
+    "seat_province": 15,
     "kind": "order",
     "house": null,
     "hereditary": false,
@@ -2078,7 +3867,7 @@
     "name": "County of Barcelos",
     "realm": "POR",
     "seat": "Barcelos",
-    "seat_province": 44,
+    "seat_province": 48,
     "kind": "lay",
     "house": "Burgundy (Portugal)",
     "hereditary": true,
@@ -2088,14 +3877,16 @@
       "born": 1287
     },
     "head_rules": null,
-    "provinces": []
+    "provinces": [
+      48
+    ]
   },
   {
     "id": "west:braga_see",
     "name": "Lordship of the Archbishop of Braga",
     "realm": "POR",
     "seat": "Braga",
-    "seat_province": 44,
+    "seat_province": 47,
     "kind": "church",
     "house": null,
     "hereditary": false,
@@ -2106,7 +3897,7 @@
     },
     "head_rules": null,
     "provinces": [
-      44
+      47
     ]
   }
 ]

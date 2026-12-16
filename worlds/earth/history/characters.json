@@ -1,10 +1,34 @@
 {
   "houses": {
+    "anjou_taranto_ach": {
+      "name": "Anjou-Taranto",
+      "culture": "french",
+      "religion": "catholic",
+      "country": "ACH"
+    },
+    "none_ala": {
+      "name": "none",
+      "culture": "alan",
+      "religion": "orthodox",
+      "country": "ALA"
+    },
     "barcelona_ara": {
       "name": "Barcelona",
       "culture": "catalan",
       "religion": "catholic",
       "country": "ARA"
+    },
+    "barcelona_sicilian_line_ath": {
+      "name": "Barcelona (Sicilian line)",
+      "culture": "catalan",
+      "religion": "catholic",
+      "country": "ATH"
+    },
+    "avar_nutsals_avr": {
+      "name": "Avar nutsals",
+      "culture": "avar",
+      "religion": "orthodox",
+      "country": "AVR"
     },
     "balliol_bal": {
       "name": "Balliol",
@@ -12,11 +36,29 @@
       "religion": "catholic",
       "country": "BAL"
     },
+    "kotromanic_bos": {
+      "name": "Kotromani\u0107",
+      "culture": "bosnian",
+      "religion": "bosnian_church",
+      "country": "BOS"
+    },
     "dreux_brittany_brt": {
       "name": "Dreux (Brittany)",
       "culture": "breton",
       "religion": "catholic",
       "country": "BRT"
+    },
+    "rurikids_smolensk_line_bry": {
+      "name": "Rurikids (Smolensk line)",
+      "culture": "ruthenian",
+      "religion": "orthodox",
+      "country": "BRY"
+    },
+    "shishman_sratsimir_branch_bul": {
+      "name": "Shishman (Sratsimir branch)",
+      "culture": "bulgarian",
+      "religion": "orthodox",
+      "country": "BUL"
     },
     "burgundy_capetian_bur": {
       "name": "Burgundy (Capetian)",
@@ -24,11 +66,23 @@
       "religion": "catholic",
       "country": "BUR"
     },
+    "palaiologos_byz": {
+      "name": "Palaiologos",
+      "culture": "greek",
+      "religion": "orthodox",
+      "country": "BYZ"
+    },
     "burgundy_ivrea_castile_cas": {
       "name": "Burgundy-Ivrea (Castile)",
       "culture": "castilian",
       "religion": "catholic",
       "country": "CAS"
+    },
+    "none_cir": {
+      "name": "none",
+      "culture": "circassian",
+      "religion": "orthodox",
+      "country": "CIR"
     },
     "o_conchobhair_con": {
       "name": "\u00D3 Conchobhair",
@@ -42,11 +96,29 @@
       "religion": "catholic",
       "country": "DAU"
     },
+    "mac_carthaigh_dsm": {
+      "name": "Mac C\u00E1rthaigh",
+      "culture": "irish",
+      "religion": "catholic",
+      "country": "DSM"
+    },
+    "o_raghallaigh_ebr": {
+      "name": "\u00D3 Raghallaigh",
+      "culture": "irish",
+      "religion": "catholic",
+      "country": "EBR"
+    },
     "plantagenet_eng": {
       "name": "Plantagenet",
       "culture": "english",
       "religion": "catholic",
       "country": "ENG"
+    },
+    "orsini_angeloi_of_epirus_epi": {
+      "name": "Orsini (Angeloi of Epirus)",
+      "culture": "greek",
+      "religion": "orthodox",
+      "country": "EPI"
     },
     "dampierre_fla": {
       "name": "Dampierre",
@@ -66,11 +138,29 @@
       "religion": "canarian_folk",
       "country": "FUE"
     },
+    "piast_masovian_line_gal": {
+      "name": "Piast (Masovian line)",
+      "culture": "ruthenian",
+      "religion": "orthodox",
+      "country": "GAL"
+    },
     "canarios_gca": {
       "name": "Canarios",
       "culture": "canarian",
       "religion": "canarian_folk",
       "country": "GCA"
+    },
+    "bagrationi_geo": {
+      "name": "Bagrationi",
+      "culture": "georgian",
+      "religion": "orthodox",
+      "country": "GEO"
+    },
+    "jochids_batuids_gol": {
+      "name": "Jochids (Batuids)",
+      "culture": "tatar",
+      "religion": "sunni",
+      "country": "GOL"
     },
     "nasrid_gra": {
       "name": "Nasrid",
@@ -78,17 +168,59 @@
       "religion": "sunni",
       "country": "GRA"
     },
+    "anjou_capetian_house_of_anjou_hungary_hun": {
+      "name": "Anjou (Capetian house of Anjou-Hungary)",
+      "culture": "hungarian",
+      "religion": "catholic",
+      "country": "HUN"
+    },
     "macdonald_clann_domhnaill_isl": {
       "name": "MacDonald (Clann Domhnaill)",
       "culture": "scottish_gaelic",
       "religion": "catholic",
       "country": "ISL"
     },
+    "utsmis_of_kaitag_kai": {
+      "name": "utsmis of Kaitag",
+      "culture": "dargin",
+      "religion": "sunni",
+      "country": "KAI"
+    },
+    "gediminids_probably_kie": {
+      "name": "Gediminids (probably)",
+      "culture": "ruthenian",
+      "religion": "orthodox",
+      "country": "KIE"
+    },
+    "none_kmi": {
+      "name": "none",
+      "culture": "komi",
+      "religion": "uralic_pagan",
+      "country": "KMI"
+    },
+    "rurikids_olgovichi_of_chernigov_koz": {
+      "name": "Rurikids (Olgovichi of Chernigov)",
+      "culture": "russian",
+      "religion": "orthodox",
+      "country": "KOZ"
+    },
+    "shamkhals_of_ghazi_kumukh_lak": {
+      "name": "shamkhals of Ghazi-Kumukh",
+      "culture": "lak",
+      "religion": "sunni",
+      "country": "LAK"
+    },
     "majos_of_lanzarote_lan": {
       "name": "Majos of Lanzarote",
       "culture": "canarian",
       "religion": "canarian_folk",
       "country": "LAN"
+    },
+    "gediminids_lit": {
+      "name": "Gediminids",
+      "culture": "lithuanian",
+      "religion": "baltic_pagan",
+      "country": "LIT"
     },
     "benahoaritas_lpa": {
       "name": "Benahoaritas",
@@ -102,11 +234,65 @@
       "religion": "catholic",
       "country": "MAJ"
     },
+    "rurikids_daniilovichi_of_moscow_mos": {
+      "name": "Rurikids (Daniilovichi of Moscow)",
+      "culture": "russian",
+      "religion": "orthodox",
+      "country": "MOS"
+    },
+    "rurikids_murom_line_mur": {
+      "name": "Rurikids (Murom line)",
+      "culture": "russian",
+      "religion": "orthodox",
+      "country": "MUR"
+    },
+    "piast_masovian_line_mzc": {
+      "name": "Piast (Masovian line)",
+      "culture": "polish",
+      "religion": "catholic",
+      "country": "MZC"
+    },
+    "piast_masovian_line_mzp": {
+      "name": "Piast (Masovian line)",
+      "culture": "polish",
+      "religion": "catholic",
+      "country": "MZP"
+    },
+    "piast_masovian_line_mzr": {
+      "name": "Piast (Masovian line)",
+      "culture": "polish",
+      "religion": "catholic",
+      "country": "MZR"
+    },
     "evreux_capetian_nav": {
       "name": "\u00C9vreux (Capetian)",
       "culture": "navarrese",
       "religion": "catholic",
       "country": "NAV"
+    },
+    "sanudo_nax": {
+      "name": "Sanudo",
+      "culture": "venetian",
+      "religion": "catholic",
+      "country": "NAX"
+    },
+    "none_archbishop_nov": {
+      "name": "none (archbishop)",
+      "culture": "novgorodian",
+      "religion": "orthodox",
+      "country": "NOV"
+    },
+    "rurikids_olgovichi_of_chernigov_nvl": {
+      "name": "Rurikids (Olgovichi of Chernigov)",
+      "culture": "russian",
+      "religion": "orthodox",
+      "country": "NVL"
+    },
+    "piast_pol": {
+      "name": "Piast",
+      "culture": "polish",
+      "religion": "catholic",
+      "country": "POL"
     },
     "burgundy_portugal_por": {
       "name": "Burgundy (Portugal)",
@@ -114,17 +300,77 @@
       "religion": "catholic",
       "country": "POR"
     },
+    "none_prm": {
+      "name": "none",
+      "culture": "permyak",
+      "religion": "uralic_pagan",
+      "country": "PRM"
+    },
+    "rurikids_tver_line_psk": {
+      "name": "Rurikids (Tver line)",
+      "culture": "novgorodian",
+      "religion": "orthodox",
+      "country": "PSK"
+    },
+    "venetian_patriciate_rag": {
+      "name": "Venetian patriciate",
+      "culture": "dalmatian",
+      "religion": "catholic",
+      "country": "RAG"
+    },
+    "rurikids_rostov_line_ros": {
+      "name": "Rurikids (Rostov line)",
+      "culture": "russian",
+      "religion": "orthodox",
+      "country": "ROS"
+    },
+    "rurikids_ryazan_line_rya": {
+      "name": "Rurikids (Ryazan line)",
+      "culture": "russian",
+      "religion": "orthodox",
+      "country": "RYA"
+    },
+    "none_sam": {
+      "name": "none",
+      "culture": "samoyed",
+      "religion": "uralic_pagan",
+      "country": "SAM"
+    },
     "bruce_sco": {
       "name": "Bruce",
       "culture": "scots",
       "religion": "catholic",
       "country": "SCO"
     },
-    "o_domhnaill_tco": {
-      "name": "\u00D3 Domhnaill",
-      "culture": "irish",
-      "religion": "catholic",
-      "country": "TCO"
+    "nemanjic_ser": {
+      "name": "Nemanji\u0107",
+      "culture": "serbian",
+      "religion": "orthodox",
+      "country": "SER"
+    },
+    "kasranids_shi": {
+      "name": "Kasranids",
+      "culture": "shirvani",
+      "religion": "sunni",
+      "country": "SHI"
+    },
+    "rurikids_smolensk_line_smo": {
+      "name": "Rurikids (Smolensk line)",
+      "culture": "ruthenian",
+      "religion": "orthodox",
+      "country": "SMO"
+    },
+    "rurikids_suzdal_line_suz": {
+      "name": "Rurikids (Suzdal line)",
+      "culture": "russian",
+      "religion": "orthodox",
+      "country": "SUZ"
+    },
+    "rurikids_olgovichi_of_chernigov_tar": {
+      "name": "Rurikids (Olgovichi of Chernigov)",
+      "culture": "russian",
+      "religion": "orthodox",
+      "country": "TAR"
     },
     "guanches_tfe": {
       "name": "Guanches",
@@ -132,11 +378,29 @@
       "religion": "canarian_folk",
       "country": "TFE"
     },
-    "o_briain_tho": {
+    "thopia_tho": {
+      "name": "Thopia",
+      "culture": "albanian",
+      "religion": "catholic",
+      "country": "THO"
+    },
+    "o_briain_thow": {
       "name": "\u00D3 Briain",
       "culture": "irish",
       "religion": "catholic",
-      "country": "THO"
+      "country": "THOW"
+    },
+    "grand_komnenoi_tre": {
+      "name": "Grand Komnenoi",
+      "culture": "greek",
+      "religion": "orthodox",
+      "country": "TRE"
+    },
+    "rurikids_tver_line_tve": {
+      "name": "Rurikids (Tver line)",
+      "culture": "russian",
+      "religion": "orthodox",
+      "country": "TVE"
     },
     "o_neill_tyr": {
       "name": "\u00D3 N\u00E9ill",
@@ -144,14 +408,64 @@
       "religion": "catholic",
       "country": "TYR"
     },
+    "none_vai": {
+      "name": "none",
+      "culture": "vainakh",
+      "religion": "caucasian_pagan",
+      "country": "VAI"
+    },
     "poitiers_valentinois_vlt": {
       "name": "Poitiers-Valentinois",
       "culture": "vivaro_alpine",
       "religion": "catholic",
       "country": "VLT"
+    },
+    "none_vya": {
+      "name": "none",
+      "culture": "novgorodian",
+      "religion": "orthodox",
+      "country": "VYA"
+    },
+    "basarab_wal": {
+      "name": "Basarab",
+      "culture": "vlach",
+      "religion": "orthodox",
+      "country": "WAL"
+    },
+    "rurikids_yaroslavl_line_yar": {
+      "name": "Rurikids (Yaroslavl line)",
+      "culture": "russian",
+      "religion": "orthodox",
+      "country": "YAR"
+    },
+    "none_yug": {
+      "name": "none",
+      "culture": "ugric",
+      "religion": "uralic_pagan",
+      "country": "YUG"
     }
   },
   "characters": {
+    "ach_ruler": {
+      "name": "Robert",
+      "house": "anjou_taranto_ach",
+      "female": false,
+      "birth": "1319.1.1",
+      "country": "ACH",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "ala_ruler": {
+      "name": "not established",
+      "house": "none_ala",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "ALA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "ara_ruler": {
       "name": "Peter",
       "house": "barcelona_ara",
@@ -162,12 +476,55 @@
       "traits": [],
       "church": false
     },
+    "ath_ruler": {
+      "name": "William",
+      "house": "barcelona_sicilian_line_ath",
+      "female": false,
+      "birth": "1312.1.1",
+      "country": "ATH",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "avr_ruler": {
+      "name": "not established",
+      "house": "avar_nutsals_avr",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "AVR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "bal_ruler": {
       "name": "Edward",
       "house": "balliol_bal",
       "female": false,
       "birth": "1283.1.1",
       "country": "BAL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bos_ruler": {
+      "name": "Stephen",
+      "house": "kotromanic_bos",
+      "female": false,
+      "birth": "1292.1.1",
+      "spouse": "bos_spouse",
+      "country": "BOS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bos_spouse": {
+      "name": "Elizabeth of Kuyavia",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "bos_ruler",
+      "culture": "bosnian",
+      "religion": "bosnian_church",
+      "country": "BOS",
       "skills": {},
       "traits": [],
       "church": false
@@ -191,6 +548,75 @@
       "culture": "breton",
       "religion": "catholic",
       "country": "BRT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bry_ruler": {
+      "name": "Gleb",
+      "house": "rurikids_smolensk_line_bry",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "BRY",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bul_ruler": {
+      "name": "Ivan Alexander",
+      "house": "shishman_sratsimir_branch_bul",
+      "female": false,
+      "birth": "1300.1.1",
+      "spouse": "bul_spouse",
+      "country": "BUL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bul_spouse": {
+      "name": "Theodora of Wallachia",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "bul_ruler",
+      "culture": "bulgarian",
+      "religion": "orthodox",
+      "country": "BUL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bul_child1": {
+      "name": "Michael Asen",
+      "house": "shishman_sratsimir_branch_bul",
+      "female": false,
+      "birth": "1322.1.1",
+      "father": "bul_ruler",
+      "mother": "bul_spouse",
+      "country": "BUL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bul_child2": {
+      "name": "Ivan Sratsimir",
+      "house": "shishman_sratsimir_branch_bul",
+      "female": false,
+      "birth": "1324.1.1",
+      "father": "bul_ruler",
+      "mother": "bul_spouse",
+      "country": "BUL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bul_child3": {
+      "name": "Ivan Asen",
+      "house": "shishman_sratsimir_branch_bul",
+      "female": false,
+      "birth": "1326.1.1",
+      "father": "bul_ruler",
+      "mother": "bul_spouse",
+      "country": "BUL",
       "skills": {},
       "traits": [],
       "church": false
@@ -230,6 +656,65 @@
       "traits": [],
       "church": false
     },
+    "byz_ruler": {
+      "name": "Andronikos",
+      "house": "palaiologos_byz",
+      "female": false,
+      "birth": "1297.1.1",
+      "spouse": "byz_spouse",
+      "country": "BYZ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "byz_spouse": {
+      "name": "Anna of Savoy",
+      "female": true,
+      "birth": "1306.1.1",
+      "spouse": "byz_ruler",
+      "culture": "greek",
+      "religion": "orthodox",
+      "country": "BYZ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "byz_child1": {
+      "name": "Maria (Irene)",
+      "house": "palaiologos_byz",
+      "female": true,
+      "birth": "1327.1.1",
+      "father": "byz_ruler",
+      "mother": "byz_spouse",
+      "country": "BYZ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "byz_child2": {
+      "name": "John",
+      "house": "palaiologos_byz",
+      "female": false,
+      "birth": "1332.1.1",
+      "father": "byz_ruler",
+      "mother": "byz_spouse",
+      "country": "BYZ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "byz_child3": {
+      "name": "Irene",
+      "house": "palaiologos_byz",
+      "female": true,
+      "birth": "1327.1.1",
+      "father": "byz_ruler",
+      "mother": "byz_spouse",
+      "country": "BYZ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "cas_ruler": {
       "name": "Alfonso",
       "house": "burgundy_ivrea_castile_cas",
@@ -265,6 +750,16 @@
       "traits": [],
       "church": false
     },
+    "cir_ruler": {
+      "name": "not established",
+      "house": "none_cir",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "CIR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "con_ruler": {
       "name": "Toirdhealbhach \u00D3 Conchobhair",
       "house": "o_conchobhair_con",
@@ -294,6 +789,26 @@
       "culture": "arpitan",
       "religion": "catholic",
       "country": "DAU",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "dsm_ruler": {
+      "name": "Cormac Mac C\u00E1rthaigh M\u00F3r",
+      "house": "mac_carthaigh_dsm",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "DSM",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "ebr_ruler": {
+      "name": "Maol Sheachlainn \u00D3 Raghallaigh",
+      "house": "o_raghallaigh_ebr",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "EBR",
       "skills": {},
       "traits": [],
       "church": false
@@ -365,6 +880,16 @@
       "father": "eng_ruler",
       "mother": "eng_spouse",
       "country": "ENG",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "epi_ruler": {
+      "name": "Nikephoros",
+      "house": "orsini_angeloi_of_epirus_epi",
+      "female": false,
+      "birth": "1328.1.1",
+      "country": "EPI",
       "skills": {},
       "traits": [],
       "church": false
@@ -461,12 +986,103 @@
       "traits": [],
       "church": false
     },
+    "gal_ruler": {
+      "name": "Boles\u0142aw-Yuri",
+      "house": "piast_masovian_line_gal",
+      "female": false,
+      "birth": "1308.1.1",
+      "spouse": "gal_spouse",
+      "country": "GAL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "gal_spouse": {
+      "name": "Eufemia (Ofka) of Lithuania",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "gal_ruler",
+      "culture": "ruthenian",
+      "religion": "orthodox",
+      "country": "GAL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "gca_ruler": {
       "name": "Unknown",
       "house": "canarios_gca",
       "female": false,
       "birth": "1302.1.1",
       "country": "GCA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "geo_ruler": {
+      "name": "George",
+      "house": "bagrationi_geo",
+      "female": false,
+      "birth": "1286.1.1",
+      "country": "GEO",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "geo_child1": {
+      "name": "David",
+      "house": "bagrationi_geo",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "geo_ruler",
+      "country": "GEO",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "gol_ruler": {
+      "name": "\u00D6zbeg",
+      "house": "jochids_batuids_gol",
+      "female": false,
+      "birth": "1282.1.1",
+      "spouse": "gol_spouse",
+      "country": "GOL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "gol_spouse": {
+      "name": "Taydula",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "gol_ruler",
+      "culture": "tatar",
+      "religion": "sunni",
+      "country": "GOL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "gol_child1": {
+      "name": "Tini Beg",
+      "house": "jochids_batuids_gol",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "gol_ruler",
+      "mother": "gol_spouse",
+      "country": "GOL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "gol_child2": {
+      "name": "Jani Beg",
+      "house": "jochids_batuids_gol",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "gol_ruler",
+      "mother": "gol_spouse",
+      "country": "GOL",
       "skills": {},
       "traits": [],
       "church": false
@@ -481,6 +1097,76 @@
       "traits": [],
       "church": false
     },
+    "hun_ruler": {
+      "name": "Charles",
+      "house": "anjou_capetian_house_of_anjou_hungary_hun",
+      "female": false,
+      "birth": "1288.1.1",
+      "spouse": "hun_spouse",
+      "country": "HUN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "hun_spouse": {
+      "name": "Elizabeth of Poland",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "hun_ruler",
+      "culture": "hungarian",
+      "religion": "catholic",
+      "country": "HUN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "hun_child1": {
+      "name": "Louis",
+      "house": "anjou_capetian_house_of_anjou_hungary_hun",
+      "female": false,
+      "birth": "1326.1.1",
+      "father": "hun_ruler",
+      "mother": "hun_spouse",
+      "country": "HUN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "hun_child2": {
+      "name": "Andrew",
+      "house": "anjou_capetian_house_of_anjou_hungary_hun",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "hun_ruler",
+      "mother": "hun_spouse",
+      "country": "HUN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "hun_child3": {
+      "name": "Stephen",
+      "house": "anjou_capetian_house_of_anjou_hungary_hun",
+      "female": false,
+      "birth": "1332.1.1",
+      "father": "hun_ruler",
+      "mother": "hun_spouse",
+      "country": "HUN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "hun_child4": {
+      "name": "Coloman",
+      "house": "anjou_capetian_house_of_anjou_hungary_hun",
+      "female": false,
+      "birth": "1317.1.1",
+      "father": "hun_ruler",
+      "country": "HUN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "isl_ruler": {
       "name": "John of Islay",
       "house": "macdonald_clann_domhnaill_isl",
@@ -491,12 +1177,221 @@
       "traits": [],
       "church": false
     },
+    "kai_ruler": {
+      "name": "not established",
+      "house": "utsmis_of_kaitag_kai",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "KAI",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "kie_ruler": {
+      "name": "Fyodor",
+      "house": "gediminids_probably_kie",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "KIE",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "kmi_ruler": {
+      "name": "not established",
+      "house": "none_kmi",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "KMI",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "koz_ruler": {
+      "name": "Andrei",
+      "house": "rurikids_olgovichi_of_chernigov_koz",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "KOZ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lak_ruler": {
+      "name": "not established",
+      "house": "shamkhals_of_ghazi_kumukh_lak",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "LAK",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "lan_ruler": {
       "name": "Unknown",
       "house": "majos_of_lanzarote_lan",
       "female": false,
       "birth": "1302.1.1",
       "country": "LAN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lit_ruler": {
+      "name": "Gediminas",
+      "house": "gediminids_lit",
+      "female": false,
+      "birth": "1275.1.1",
+      "spouse": "lit_spouse",
+      "country": "LIT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lit_spouse": {
+      "name": "Jewna",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "lit_ruler",
+      "culture": "lithuanian",
+      "religion": "baltic_pagan",
+      "country": "LIT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lit_child1": {
+      "name": "Manvydas",
+      "house": "gediminids_lit",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "lit_ruler",
+      "mother": "lit_spouse",
+      "country": "LIT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lit_child2": {
+      "name": "Narimantas",
+      "house": "gediminids_lit",
+      "female": false,
+      "birth": "1300.1.1",
+      "father": "lit_ruler",
+      "country": "LIT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lit_child3": {
+      "name": "Algirdas",
+      "house": "gediminids_lit",
+      "female": false,
+      "birth": "1296.1.1",
+      "father": "lit_ruler",
+      "country": "LIT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lit_child4": {
+      "name": "K\u0119stutis",
+      "house": "gediminids_lit",
+      "female": false,
+      "birth": "1300.1.1",
+      "father": "lit_ruler",
+      "country": "LIT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lit_child5": {
+      "name": "Karijotas",
+      "house": "gediminids_lit",
+      "female": false,
+      "birth": "1306.1.1",
+      "father": "lit_ruler",
+      "country": "LIT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lit_child6": {
+      "name": "Jaunutis",
+      "house": "gediminids_lit",
+      "female": false,
+      "birth": "1307.1.1",
+      "father": "lit_ruler",
+      "country": "LIT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lit_child7": {
+      "name": "Liubartas",
+      "house": "gediminids_lit",
+      "female": false,
+      "birth": "1305.1.1",
+      "father": "lit_ruler",
+      "country": "LIT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lit_child8": {
+      "name": "Aldona",
+      "house": "gediminids_lit",
+      "female": true,
+      "birth": "1309.1.1",
+      "father": "lit_ruler",
+      "country": "LIT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lit_child9": {
+      "name": "Eufemia",
+      "house": "gediminids_lit",
+      "female": true,
+      "birth": "1327.1.1",
+      "father": "lit_ruler",
+      "mother": "lit_spouse",
+      "country": "LIT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lit_child10": {
+      "name": "El\u017Cbieta",
+      "house": "gediminids_lit",
+      "female": true,
+      "birth": "1327.1.1",
+      "father": "lit_ruler",
+      "mother": "lit_spouse",
+      "country": "LIT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lit_child11": {
+      "name": "Anastasia (Aigusta)",
+      "house": "gediminids_lit",
+      "female": true,
+      "birth": "1316.1.1",
+      "father": "lit_ruler",
+      "country": "LIT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lit_child12": {
+      "name": "Maria",
+      "house": "gediminids_lit",
+      "female": true,
+      "birth": "1327.1.1",
+      "father": "lit_ruler",
+      "mother": "lit_spouse",
+      "country": "LIT",
       "skills": {},
       "traits": [],
       "church": false
@@ -542,6 +1437,188 @@
       "father": "maj_ruler",
       "mother": "maj_spouse",
       "country": "MAJ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mos_ruler": {
+      "name": "Ivan",
+      "house": "rurikids_daniilovichi_of_moscow_mos",
+      "female": false,
+      "birth": "1288.1.1",
+      "spouse": "mos_spouse",
+      "country": "MOS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mos_spouse": {
+      "name": "Uliana",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "mos_ruler",
+      "culture": "russian",
+      "religion": "orthodox",
+      "country": "MOS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mos_child1": {
+      "name": "Simeon",
+      "house": "rurikids_daniilovichi_of_moscow_mos",
+      "female": false,
+      "birth": "1316.1.1",
+      "father": "mos_ruler",
+      "country": "MOS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mos_child2": {
+      "name": "Ivan",
+      "house": "rurikids_daniilovichi_of_moscow_mos",
+      "female": false,
+      "birth": "1326.1.1",
+      "father": "mos_ruler",
+      "mother": "mos_spouse",
+      "country": "MOS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mos_child3": {
+      "name": "Andrei",
+      "house": "rurikids_daniilovichi_of_moscow_mos",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "mos_ruler",
+      "mother": "mos_spouse",
+      "country": "MOS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mos_child4": {
+      "name": "Maria",
+      "house": "rurikids_daniilovichi_of_moscow_mos",
+      "female": true,
+      "birth": "1327.1.1",
+      "father": "mos_ruler",
+      "mother": "mos_spouse",
+      "country": "MOS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mos_child5": {
+      "name": "Evdokia",
+      "house": "rurikids_daniilovichi_of_moscow_mos",
+      "female": true,
+      "birth": "1327.1.1",
+      "father": "mos_ruler",
+      "mother": "mos_spouse",
+      "country": "MOS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mos_child6": {
+      "name": "Feodosia",
+      "house": "rurikids_daniilovichi_of_moscow_mos",
+      "female": true,
+      "birth": "1327.1.1",
+      "father": "mos_ruler",
+      "mother": "mos_spouse",
+      "country": "MOS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mur_ruler": {
+      "name": "not established",
+      "house": "rurikids_murom_line_mur",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "MUR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mzc_ruler": {
+      "name": "Trojden",
+      "house": "piast_masovian_line_mzc",
+      "female": false,
+      "birth": "1285.1.1",
+      "spouse": "mzc_spouse",
+      "country": "MZC",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mzc_spouse": {
+      "name": "Maria of Galicia",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "mzc_ruler",
+      "culture": "polish",
+      "religion": "catholic",
+      "country": "MZC",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mzc_child1": {
+      "name": "Boles\u0142aw-Yuri",
+      "house": "piast_masovian_line_mzc",
+      "female": false,
+      "birth": "1308.1.1",
+      "father": "mzc_ruler",
+      "country": "MZC",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mzc_child2": {
+      "name": "Siemowit III",
+      "house": "piast_masovian_line_mzc",
+      "female": false,
+      "birth": "1320.1.1",
+      "father": "mzc_ruler",
+      "mother": "mzc_spouse",
+      "country": "MZC",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mzc_child3": {
+      "name": "Casimir",
+      "house": "piast_masovian_line_mzc",
+      "female": false,
+      "birth": "1330.1.1",
+      "father": "mzc_ruler",
+      "mother": "mzc_spouse",
+      "country": "MZC",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mzp_ruler": {
+      "name": "Boles\u0142aw",
+      "house": "piast_masovian_line_mzp",
+      "female": false,
+      "birth": "1322.1.1",
+      "country": "MZP",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mzr_ruler": {
+      "name": "Siemowit",
+      "house": "piast_masovian_line_mzr",
+      "female": false,
+      "birth": "1283.1.1",
+      "country": "MZR",
       "skills": {},
       "traits": [],
       "church": false
@@ -641,6 +1718,83 @@
       "traits": [],
       "church": false
     },
+    "nax_ruler": {
+      "name": "Nicholas",
+      "house": "sanudo_nax",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "NAX",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "nov_ruler": {
+      "name": "Vasily Kalika",
+      "house": "none_archbishop_nov",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "NOV",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "nvl_ruler": {
+      "name": "not established",
+      "house": "rurikids_olgovichi_of_chernigov_nvl",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "NVL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "pol_ruler": {
+      "name": "Casimir",
+      "house": "piast_pol",
+      "female": false,
+      "birth": "1310.1.1",
+      "spouse": "pol_spouse",
+      "country": "POL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "pol_spouse": {
+      "name": "Aldona Anna of Lithuania",
+      "female": true,
+      "birth": "1309.1.1",
+      "spouse": "pol_ruler",
+      "culture": "polish",
+      "religion": "catholic",
+      "country": "POL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "pol_child1": {
+      "name": "El\u017Cbieta",
+      "house": "piast_pol",
+      "female": true,
+      "birth": "1326.1.1",
+      "father": "pol_ruler",
+      "mother": "pol_spouse",
+      "country": "POL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "pol_child2": {
+      "name": "Kunigunde",
+      "house": "piast_pol",
+      "female": true,
+      "birth": "1334.1.1",
+      "father": "pol_ruler",
+      "mother": "pol_spouse",
+      "country": "POL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "por_ruler": {
       "name": "Afonso",
       "house": "burgundy_portugal_por",
@@ -700,6 +1854,176 @@
       "traits": [],
       "church": false
     },
+    "prm_ruler": {
+      "name": "not established",
+      "house": "none_prm",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "PRM",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "psk_ruler": {
+      "name": "Alexander",
+      "house": "rurikids_tver_line_psk",
+      "female": false,
+      "birth": "1301.1.1",
+      "spouse": "psk_spouse",
+      "country": "PSK",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "psk_spouse": {
+      "name": "Anastasia of Galicia",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "psk_ruler",
+      "culture": "novgorodian",
+      "religion": "orthodox",
+      "country": "PSK",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "psk_child1": {
+      "name": "Fyodor",
+      "house": "rurikids_tver_line_psk",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "psk_ruler",
+      "mother": "psk_spouse",
+      "country": "PSK",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "psk_child2": {
+      "name": "Mikhail",
+      "house": "rurikids_tver_line_psk",
+      "female": false,
+      "birth": "1333.1.1",
+      "father": "psk_ruler",
+      "mother": "psk_spouse",
+      "country": "PSK",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "psk_child3": {
+      "name": "Vsevolod",
+      "house": "rurikids_tver_line_psk",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "psk_ruler",
+      "mother": "psk_spouse",
+      "country": "PSK",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "psk_child4": {
+      "name": "Andrei",
+      "house": "rurikids_tver_line_psk",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "psk_ruler",
+      "mother": "psk_spouse",
+      "country": "PSK",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "psk_child5": {
+      "name": "Vladimir",
+      "house": "rurikids_tver_line_psk",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "psk_ruler",
+      "mother": "psk_spouse",
+      "country": "PSK",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "psk_child6": {
+      "name": "Maria",
+      "house": "rurikids_tver_line_psk",
+      "female": true,
+      "birth": "1327.1.1",
+      "father": "psk_ruler",
+      "mother": "psk_spouse",
+      "country": "PSK",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "psk_child7": {
+      "name": "Uliana",
+      "house": "rurikids_tver_line_psk",
+      "female": true,
+      "birth": "1325.1.1",
+      "father": "psk_ruler",
+      "mother": "psk_spouse",
+      "country": "PSK",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "rag_ruler": {
+      "name": "not established",
+      "house": "venetian_patriciate_rag",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "RAG",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "ros_ruler": {
+      "name": "Konstantin",
+      "house": "rurikids_rostov_line_ros",
+      "female": false,
+      "birth": "1306.1.1",
+      "spouse": "ros_spouse",
+      "country": "ROS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "ros_spouse": {
+      "name": "Maria of Moscow",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "ros_ruler",
+      "culture": "russian",
+      "religion": "orthodox",
+      "country": "ROS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "rya_ruler": {
+      "name": "Ivan",
+      "house": "rurikids_ryazan_line_rya",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "RYA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "sam_ruler": {
+      "name": "not established",
+      "house": "none_sam",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "SAM",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "sco_ruler": {
       "name": "David",
       "house": "bruce_sco",
@@ -723,12 +2047,132 @@
       "traits": [],
       "church": false
     },
-    "tco_ruler": {
-      "name": "Conchobar \u00D3 Domhnaill",
-      "house": "o_domhnaill_tco",
+    "ser_ruler": {
+      "name": "Stefan Du\u0161an",
+      "house": "nemanjic_ser",
+      "female": false,
+      "birth": "1308.1.1",
+      "spouse": "ser_spouse",
+      "country": "SER",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "ser_spouse": {
+      "name": "Helena of Bulgaria",
+      "female": true,
+      "birth": "1315.1.1",
+      "spouse": "ser_ruler",
+      "culture": "serbian",
+      "religion": "orthodox",
+      "country": "SER",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "ser_child1": {
+      "name": "Stefan Uro\u0161",
+      "house": "nemanjic_ser",
+      "female": false,
+      "birth": "1336.1.1",
+      "father": "ser_ruler",
+      "mother": "ser_spouse",
+      "country": "SER",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "shi_ruler": {
+      "name": "Kay-Qubad",
+      "house": "kasranids_shi",
       "female": false,
       "birth": "1302.1.1",
-      "country": "TCO",
+      "country": "SHI",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "shi_child1": {
+      "name": "Sultan Muhammad",
+      "house": "kasranids_shi",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "shi_ruler",
+      "country": "SHI",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "smo_ruler": {
+      "name": "Ivan",
+      "house": "rurikids_smolensk_line_smo",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "SMO",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "smo_child1": {
+      "name": "Svyatoslav",
+      "house": "rurikids_smolensk_line_smo",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "smo_ruler",
+      "country": "SMO",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "suz_ruler": {
+      "name": "Konstantin",
+      "house": "rurikids_suzdal_line_suz",
+      "female": false,
+      "birth": "1300.1.1",
+      "country": "SUZ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "suz_child1": {
+      "name": "Andrei",
+      "house": "rurikids_suzdal_line_suz",
+      "female": false,
+      "birth": "1323.1.1",
+      "father": "suz_ruler",
+      "country": "SUZ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "suz_child2": {
+      "name": "Dmitry",
+      "house": "rurikids_suzdal_line_suz",
+      "female": false,
+      "birth": "1323.1.1",
+      "father": "suz_ruler",
+      "country": "SUZ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "suz_child3": {
+      "name": "Boris",
+      "house": "rurikids_suzdal_line_suz",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "suz_ruler",
+      "country": "SUZ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "tar_ruler": {
+      "name": "not established",
+      "house": "rurikids_olgovichi_of_chernigov_tar",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "TAR",
       "skills": {},
       "traits": [],
       "church": false
@@ -744,11 +2188,91 @@
       "church": false
     },
     "tho_ruler": {
-      "name": "Muirchertach \u00D3 Briain",
-      "house": "o_briain_tho",
+      "name": "Tanusio",
+      "house": "thopia_tho",
       "female": false,
       "birth": "1302.1.1",
       "country": "THO",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "thow_ruler": {
+      "name": "Muirchertach \u00D3 Briain",
+      "house": "o_briain_thow",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "THOW",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "tre_ruler": {
+      "name": "Basil",
+      "house": "grand_komnenoi_tre",
+      "female": false,
+      "birth": "1302.1.1",
+      "spouse": "tre_spouse",
+      "country": "TRE",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "tre_spouse": {
+      "name": "Irene Palaiologina",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "tre_ruler",
+      "culture": "greek",
+      "religion": "orthodox",
+      "country": "TRE",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "tve_ruler": {
+      "name": "Konstantin",
+      "house": "rurikids_tver_line_tve",
+      "female": false,
+      "birth": "1306.1.1",
+      "spouse": "tve_spouse",
+      "country": "TVE",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "tve_spouse": {
+      "name": "Sofia of Moscow",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "tve_ruler",
+      "culture": "russian",
+      "religion": "orthodox",
+      "country": "TVE",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "tve_child1": {
+      "name": "Semyon",
+      "house": "rurikids_tver_line_tve",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "tve_ruler",
+      "mother": "tve_spouse",
+      "country": "TVE",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "tve_child2": {
+      "name": "Eremey",
+      "house": "rurikids_tver_line_tve",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "tve_ruler",
+      "mother": "tve_spouse",
+      "country": "TVE",
       "skills": {},
       "traits": [],
       "church": false
@@ -763,6 +2287,16 @@
       "traits": [],
       "church": false
     },
+    "vai_ruler": {
+      "name": "not established",
+      "house": "none_vai",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "VAI",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "vlt_ruler": {
       "name": "Aymar",
       "house": "poitiers_valentinois_vlt",
@@ -772,28 +2306,154 @@
       "skills": {},
       "traits": [],
       "church": false
+    },
+    "vya_ruler": {
+      "name": "not established",
+      "house": "none_vya",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "VYA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "wal_ruler": {
+      "name": "Basarab",
+      "house": "basarab_wal",
+      "female": false,
+      "birth": "1270.1.1",
+      "spouse": "wal_spouse",
+      "country": "WAL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "wal_spouse": {
+      "name": "Marghita",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "wal_ruler",
+      "culture": "vlach",
+      "religion": "orthodox",
+      "country": "WAL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "wal_child1": {
+      "name": "Nicholas Alexander",
+      "house": "basarab_wal",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "wal_ruler",
+      "mother": "wal_spouse",
+      "country": "WAL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "wal_child2": {
+      "name": "Theodora",
+      "house": "basarab_wal",
+      "female": true,
+      "birth": "1327.1.1",
+      "father": "wal_ruler",
+      "mother": "wal_spouse",
+      "country": "WAL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "yar_ruler": {
+      "name": "Vasily",
+      "house": "rurikids_yaroslavl_line_yar",
+      "female": false,
+      "birth": "1302.1.1",
+      "spouse": "yar_spouse",
+      "country": "YAR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "yar_spouse": {
+      "name": "Evdokia of Moscow",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "yar_ruler",
+      "culture": "russian",
+      "religion": "orthodox",
+      "country": "YAR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "yug_ruler": {
+      "name": "not established",
+      "house": "none_yug",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "YUG",
+      "skills": {},
+      "traits": [],
+      "church": false
     }
   },
   "countries": {
+    "ACH": {
+      "ruler": "ach_ruler",
+      "succession": "male_preference"
+    },
+    "ALA": {
+      "ruler": "ala_ruler",
+      "succession": "elective"
+    },
     "ARA": {
       "ruler": "ara_ruler",
       "succession": "male_preference"
+    },
+    "ATH": {
+      "ruler": "ath_ruler",
+      "succession": "male_preference"
+    },
+    "AVR": {
+      "ruler": "avr_ruler",
+      "succession": "agnatic"
     },
     "BAL": {
       "ruler": "bal_ruler",
       "succession": "male_preference"
     },
+    "BOS": {
+      "ruler": "bos_ruler",
+      "succession": "agnatic"
+    },
     "BRT": {
       "ruler": "brt_ruler",
       "succession": "male_preference"
+    },
+    "BRY": {
+      "ruler": "bry_ruler",
+      "succession": "agnatic"
+    },
+    "BUL": {
+      "ruler": "bul_ruler",
+      "succession": "agnatic"
     },
     "BUR": {
       "ruler": "bur_ruler",
       "succession": "male_preference"
     },
+    "BYZ": {
+      "ruler": "byz_ruler",
+      "succession": "male_preference"
+    },
     "CAS": {
       "ruler": "cas_ruler",
       "succession": "male_preference"
+    },
+    "CIR": {
+      "ruler": "cir_ruler",
+      "succession": "elective"
     },
     "CON": {
       "ruler": "con_ruler",
@@ -803,9 +2463,21 @@
       "ruler": "dau_ruler",
       "succession": "male_preference"
     },
+    "DSM": {
+      "ruler": "dsm_ruler",
+      "succession": "elective"
+    },
+    "EBR": {
+      "ruler": "ebr_ruler",
+      "succession": "elective"
+    },
     "ENG": {
       "ruler": "eng_ruler",
       "succession": "male_preference"
+    },
+    "EPI": {
+      "ruler": "epi_ruler",
+      "succession": "agnatic"
     },
     "FLA": {
       "ruler": "fla_ruler",
@@ -819,20 +2491,60 @@
       "ruler": "fue_ruler",
       "succession": "elective"
     },
+    "GAL": {
+      "ruler": "gal_ruler",
+      "succession": "elective"
+    },
     "GCA": {
       "ruler": "gca_ruler",
+      "succession": "elective"
+    },
+    "GEO": {
+      "ruler": "geo_ruler",
+      "succession": "agnatic"
+    },
+    "GOL": {
+      "ruler": "gol_ruler",
       "succession": "elective"
     },
     "GRA": {
       "ruler": "gra_ruler",
       "succession": "agnatic"
     },
+    "HUN": {
+      "ruler": "hun_ruler",
+      "succession": "male_preference"
+    },
     "ISL": {
       "ruler": "isl_ruler",
       "succession": "elective"
     },
+    "KAI": {
+      "ruler": "kai_ruler",
+      "succession": "agnatic"
+    },
+    "KIE": {
+      "ruler": "kie_ruler",
+      "succession": "agnatic"
+    },
+    "KMI": {
+      "ruler": "kmi_ruler",
+      "succession": "elective"
+    },
+    "KOZ": {
+      "ruler": "koz_ruler",
+      "succession": "agnatic"
+    },
+    "LAK": {
+      "ruler": "lak_ruler",
+      "succession": "agnatic"
+    },
     "LAN": {
       "ruler": "lan_ruler",
+      "succession": "elective"
+    },
+    "LIT": {
+      "ruler": "lit_ruler",
       "succession": "elective"
     },
     "LPA": {
@@ -843,21 +2555,97 @@
       "ruler": "maj_ruler",
       "succession": "male_preference"
     },
+    "MOS": {
+      "ruler": "mos_ruler",
+      "succession": "agnatic"
+    },
+    "MUR": {
+      "ruler": "mur_ruler",
+      "succession": "agnatic"
+    },
+    "MZC": {
+      "ruler": "mzc_ruler",
+      "succession": "agnatic"
+    },
+    "MZP": {
+      "ruler": "mzp_ruler",
+      "succession": "agnatic"
+    },
+    "MZR": {
+      "ruler": "mzr_ruler",
+      "succession": "agnatic"
+    },
     "NAV": {
       "ruler": "nav_ruler",
+      "succession": "male_preference"
+    },
+    "NAX": {
+      "ruler": "nax_ruler",
+      "succession": "male_preference"
+    },
+    "NOV": {
+      "ruler": "nov_ruler",
+      "succession": "elective"
+    },
+    "NVL": {
+      "ruler": "nvl_ruler",
+      "succession": "agnatic"
+    },
+    "POL": {
+      "ruler": "pol_ruler",
       "succession": "male_preference"
     },
     "POR": {
       "ruler": "por_ruler",
       "succession": "male_preference"
     },
+    "PRM": {
+      "ruler": "prm_ruler",
+      "succession": "elective"
+    },
+    "PSK": {
+      "ruler": "psk_ruler",
+      "succession": "elective"
+    },
+    "RAG": {
+      "ruler": "rag_ruler",
+      "succession": "elective"
+    },
+    "ROS": {
+      "ruler": "ros_ruler",
+      "succession": "agnatic"
+    },
+    "RYA": {
+      "ruler": "rya_ruler",
+      "succession": "agnatic"
+    },
+    "SAM": {
+      "ruler": "sam_ruler",
+      "succession": "elective"
+    },
     "SCO": {
       "ruler": "sco_ruler",
       "succession": "male_preference"
     },
-    "TCO": {
-      "ruler": "tco_ruler",
-      "succession": "elective"
+    "SER": {
+      "ruler": "ser_ruler",
+      "succession": "agnatic"
+    },
+    "SHI": {
+      "ruler": "shi_ruler",
+      "succession": "agnatic"
+    },
+    "SMO": {
+      "ruler": "smo_ruler",
+      "succession": "agnatic"
+    },
+    "SUZ": {
+      "ruler": "suz_ruler",
+      "succession": "agnatic"
+    },
+    "TAR": {
+      "ruler": "tar_ruler",
+      "succession": "agnatic"
     },
     "TFE": {
       "ruler": "tfe_ruler",
@@ -865,15 +2653,47 @@
     },
     "THO": {
       "ruler": "tho_ruler",
+      "succession": "agnatic"
+    },
+    "THOW": {
+      "ruler": "thow_ruler",
       "succession": "elective"
+    },
+    "TRE": {
+      "ruler": "tre_ruler",
+      "succession": "agnatic"
+    },
+    "TVE": {
+      "ruler": "tve_ruler",
+      "succession": "agnatic"
     },
     "TYR": {
       "ruler": "tyr_ruler",
       "succession": "elective"
     },
+    "VAI": {
+      "ruler": "vai_ruler",
+      "succession": "elective"
+    },
     "VLT": {
       "ruler": "vlt_ruler",
       "succession": "male_preference"
+    },
+    "VYA": {
+      "ruler": "vya_ruler",
+      "succession": "elective"
+    },
+    "WAL": {
+      "ruler": "wal_ruler",
+      "succession": "elective"
+    },
+    "YAR": {
+      "ruler": "yar_ruler",
+      "succession": "agnatic"
+    },
+    "YUG": {
+      "ruler": "yug_ruler",
+      "succession": "elective"
     }
   }
 }

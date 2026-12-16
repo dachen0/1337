@@ -1,0 +1,1204 @@
+// EAST gazetteer for 1 January 1337 (Poland, Masovia, Lithuania, the Rus lands, the Golden Horde, the Caucasus, Hungary, the Balkans, Byzantium and Latin Greece). See NOTES.md.
+// Great fiefs, appanages, banates, governorships, church lordships and autonomous towns.
+[
+  {
+    "id": "pl_sieradz",
+    "name": "Duchy of Sieradz",
+    "realm": "POL",
+    "seat": "Sieradz",
+    "kind": "lay",
+    "house": "Piast (Kuyavian line)",
+    "head": {
+      "name": "Przemysł of Sieradz",
+      "born": 1278
+    },
+    "hereditary": true,
+    "autonomy": 0.35,
+    "notes": "Kuyavian Piast holding Sieradz from the crown 1327–38/39 in exchange for Inowrocław; Wieluń land with it."
+  },
+  {
+    "id": "pl_leczyca",
+    "name": "Duchy of Łęczyca",
+    "realm": "POL",
+    "seat": "Łęczyca",
+    "kind": "lay",
+    "house": "Piast (Kuyavian line)",
+    "head": {
+      "name": "Władysław the Hunchback",
+      "born": 1303,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.35,
+    "notes": "Held from the crown 1327/28–1352 after exchanging Dobrzyń; childless, so it escheated to Casimir."
+  },
+  {
+    "id": "pl_krakow_bishop",
+    "name": "Bishopric of Kraków",
+    "realm": "POL",
+    "seat": "Kielce",
+    "kind": "church",
+    "head": {
+      "name": "Jan Grot, bishop of Kraków",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.3,
+    "notes": "Bishop 1326–47, a quarrelsome defender of church immunities; estates around Kielce, Iłża, Bodzentyn and Sławków."
+  },
+  {
+    "id": "pl_gniezno",
+    "name": "Archbishopric of Gniezno",
+    "realm": "POL",
+    "seat": "Uniejów",
+    "kind": "church",
+    "head": {
+      "name": "Janisław, archbishop of Gniezno",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.3,
+    "notes": "Primate 1317–41, Casimir's ally against the Order; estates at Uniejów, Żnin and the Łowicz castellany (in Masovia)."
+  },
+  {
+    "id": "lt_vitebsk",
+    "name": "Principality of Vitebsk",
+    "realm": "LIT",
+    "seat": "Vitebsk",
+    "kind": "lay",
+    "house": "Gediminids",
+    "head": {
+      "name": "Algirdas",
+      "born": 1296,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.5,
+    "notes": "Algirdas's by marriage to the heiress of Vitebsk (1318); also Kreva."
+  },
+  {
+    "id": "lt_polotsk",
+    "name": "Principality of Polotsk",
+    "realm": "LIT",
+    "seat": "Polotsk",
+    "kind": "lay",
+    "house": "Gediminids",
+    "head": {
+      "name": "Voin",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.45,
+    "notes": "Held by Gediminas's brother until c.1338, then by Narimantas."
+  },
+  {
+    "id": "lt_novogrudok",
+    "name": "Navahrudak and Vaŭkavysk",
+    "realm": "LIT",
+    "seat": "Navahrudak",
+    "kind": "lay",
+    "house": "Gediminids",
+    "head": {
+      "name": "Karijotas",
+      "born": 1306,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.4,
+    "notes": "Karijotas's appanage is documented in the division of 1341; earlier tenure uncertain."
+  },
+  {
+    "id": "lt_pinsk",
+    "name": "Pinsk and Turov",
+    "realm": "LIT",
+    "seat": "Pinsk",
+    "kind": "lay",
+    "house": "Gediminids",
+    "head": {
+      "name": "Narimantas",
+      "born": 1300,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.45,
+    "notes": "Narimantas's appanage; he also held Novgorodian service towns from 1333."
+  },
+  {
+    "id": "lt_kernave",
+    "name": "Kernavė and Slonim",
+    "realm": "LIT",
+    "seat": "Kernavė",
+    "kind": "lay",
+    "house": "Gediminids",
+    "head": {
+      "name": "Manvydas",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.4,
+    "notes": "Manvydas's appanage as documented in 1341; earlier tenure uncertain."
+  },
+  {
+    "id": "lt_samogitia",
+    "name": "Samogitia",
+    "realm": "LIT",
+    "seat": "Varniai",
+    "kind": "lay",
+    "head": {
+      "name": "Samogitian elders (kunigai)",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "The Samogitian nobility governed its lands and fought the Order largely on its own; no single head."
+  },
+  {
+    "id": "gv_dedko",
+    "name": "Boyars of Peremyshl and Galicia",
+    "realm": "GAL",
+    "seat": "Przemyśl",
+    "kind": "lay",
+    "head": {
+      "name": "Dmytro Dedko",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Leading boyar, later 'provisor of the Rus land' (1340–49); the seat is an assumption."
+  },
+  {
+    "id": "mos_galich",
+    "name": "Principality of Galich-Mersky",
+    "realm": "MOS",
+    "seat": "Galich",
+    "kind": "lay",
+    "house": "Rurikids (Galich line)",
+    "head": {
+      "name": "Ivan Fyodorovich",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "One of Ivan I's 'purchases': its princes stayed but Moscow took the rights to tribute and service."
+  },
+  {
+    "id": "mos_beloozero",
+    "name": "Principality of Beloozero",
+    "realm": "MOS",
+    "seat": "Beloozero",
+    "kind": "lay",
+    "house": "Rurikids (Beloozero line)",
+    "head": {
+      "name": "Roman Mikhailovich",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Bought by Ivan I between 1328 and 1338; Roman Mikhailovich had the khan's patent c.1338; his son Fyodor married Ivan's daughter. Head uncertain."
+  },
+  {
+    "id": "tve_kashin",
+    "name": "Principality of Kashin",
+    "realm": "TVE",
+    "seat": "Kashin",
+    "kind": "lay",
+    "house": "Rurikids (Tver line)",
+    "head": {
+      "name": "Vasily Mikhailovich",
+      "born": 1304,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.5,
+    "notes": "Appanage of Konstantin's younger brother."
+  },
+  {
+    "id": "nov_narimantas",
+    "name": "Narimantas's service towns",
+    "realm": "NOV",
+    "seat": "Orekhov",
+    "kind": "lay",
+    "house": "Gediminids",
+    "head": {
+      "name": "Narimantas (Gleb)",
+      "born": 1300,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.4,
+    "notes": "Ladoga, Orekhov, Korela and half of Koporye granted in 1333 to the Lithuanian prince and his heirs for defending the border; governed through deputies and his son Alexander; given up in 1338."
+  },
+  {
+    "id": "rya_pronsk",
+    "name": "Principality of Pronsk",
+    "realm": "RYA",
+    "seat": "Pronsk",
+    "kind": "lay",
+    "house": "Rurikids (Ryazan line)",
+    "head": {
+      "name": "Alexander Mikhailovich",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Junior Ryazan line; killed by Ivan Korotopol in 1340."
+  },
+  {
+    "id": "gol_orda",
+    "name": "Left wing (Ulus of Orda)",
+    "realm": "GOL",
+    "seat": "Sygnak",
+    "kind": "lay",
+    "house": "Jochids (Orda line)",
+    "head": {
+      "name": "Mubarak Khwaja",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Khan of the left wing (the 'White' or 'Blue' Horde in different sources) c.1320–44, minting at Sygnak from 1328; nominally subject to Sarai."
+  },
+  {
+    "id": "gol_shiban",
+    "name": "Ulus of Shiban",
+    "realm": "GOL",
+    "seat": "Chimgi-Tura",
+    "kind": "lay",
+    "house": "Jochids (Shiban line)",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.7,
+    "notes": "Shibanid princes and the Taibugid begs of the Tobol and Irtysh; ruler not established."
+  },
+  {
+    "id": "gol_khwarazm",
+    "name": "Governorship of Khwarazm",
+    "realm": "GOL",
+    "seat": "Urgench",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.4,
+    "notes": "Governor Qutlugh Temür died 1335/36; his successor is not established. Northern Khwarazm only; the south belonged to the Chagatai khans."
+  },
+  {
+    "id": "gol_crimea",
+    "name": "Governorship of Crimea",
+    "realm": "GOL",
+    "seat": "Solkhat",
+    "kind": "lay",
+    "head": {
+      "name": "Tuluktemir",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.4,
+    "notes": "The khan's governor at Qırım met by Ibn Battuta in 1332–33; tenure in 1337 assumed."
+  },
+  {
+    "id": "gol_gothia",
+    "name": "Principality of Gothia (Theodoro)",
+    "realm": "GOL",
+    "seat": "Mangup",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.7,
+    "notes": "Greek princes of the Crimean mountains, tributary to the khan; the ruler of 1337 is not established."
+  },
+  {
+    "id": "gol_azak",
+    "name": "Azak",
+    "realm": "GOL",
+    "seat": "Azak",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.4,
+    "notes": "Customs town at the Don mouth beside Venetian Tana; Ibn Battuta names an amir Muhammad Khwaja here (1332–33)."
+  },
+  {
+    "id": "gol_hajji_tarkhan",
+    "name": "Hajji Tarkhan",
+    "realm": "GOL",
+    "seat": "Hajji Tarkhan",
+    "kind": "town",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.5,
+    "notes": "A tax-exempt ('tarkhan') trading town on the Volga delta."
+  },
+  {
+    "id": "gol_bolghar",
+    "name": "Bolghar",
+    "realm": "GOL",
+    "seat": "Bolghar",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.5,
+    "notes": "Volga Bulghar towns under the khan's governors and local emirs; the governor of 1337 is not established."
+  },
+  {
+    "id": "gol_mokhshi",
+    "name": "Mokhshi",
+    "realm": "GOL",
+    "seat": "Mokhshi",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.5,
+    "notes": "Horde mint town and governorship over the Mordvins and Meshchera."
+  },
+  {
+    "id": "gol_majar",
+    "name": "Majar and the Terek",
+    "realm": "GOL",
+    "seat": "Majar",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.4,
+    "notes": "Horde towns on the Kuma and Terek, facing the Caucasus and the Ilkhanate's successors."
+  },
+  {
+    "id": "gol_west",
+    "name": "Western ulus (Danube to Dnieper)",
+    "realm": "GOL",
+    "seat": "Isaccea",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Nomad tümens of the old ulus of Nogai between the Danube and the Dnieper; holder not established."
+  },
+  {
+    "id": "gol_moldavia",
+    "name": "Vlach knezates under the Horde",
+    "realm": "GOL",
+    "seat": "Shehr al-Jedid",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.7,
+    "notes": "Vlach and Ruthenian knezes and voivodes paying tribute to the Tatars, with Horde towns at Orheiul Vechi and Costești."
+  },
+  {
+    "id": "gol_podolia",
+    "name": "Podolian otamans",
+    "realm": "GOL",
+    "seat": "Bakota",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.7,
+    "notes": "Local otamans of Ponyzia paying tribute under Tatar baskaks; Lithuanian princes came only in the 1360s."
+  },
+  {
+    "id": "gol_kursk",
+    "name": "Kursk and Putyvl baskaks",
+    "realm": "GOL",
+    "seat": "Kursk",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.5,
+    "notes": "Seversk towns governed through Tatar baskaks since the 1280s."
+  },
+  {
+    "id": "shi_derbent",
+    "name": "Derbent",
+    "realm": "SHI",
+    "seat": "Derbent",
+    "kind": "lay",
+    "house": "Kasranids",
+    "head": {
+      "name": "Sultan Muhammad",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.5,
+    "notes": "The Shirvanshah's son as governor of the Iron Gate."
+  },
+  {
+    "id": "geo_samtskhe",
+    "name": "Atabegate of Samtskhe",
+    "realm": "GEO",
+    "seat": "Akhaltsikhe",
+    "kind": "lay",
+    "house": "Jaqeli",
+    "head": {
+      "name": "Qvarqvare I Jaqeli",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Atabeg 1334–61, appointed by George V; the Jaqeli later broke away."
+  },
+  {
+    "id": "geo_dadiani",
+    "name": "Odishi and Guria (Dadiani)",
+    "realm": "GEO",
+    "seat": "Zugdidi",
+    "kind": "lay",
+    "house": "Dadiani",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Hereditary eristavis of Odishi, who submitted to George V at Kutaisi in 1330; a branch ruled Guria. Head in 1337 not established."
+  },
+  {
+    "id": "geo_abkhazia",
+    "name": "Eristavate of Abkhazia",
+    "realm": "GEO",
+    "seat": "Tskhumi",
+    "kind": "lay",
+    "house": "Sharvashidze",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.7,
+    "notes": "Sharvashidze lords of Tskhumi."
+  },
+  {
+    "id": "geo_svaneti",
+    "name": "Svaneti",
+    "realm": "GEO",
+    "seat": "Mestia",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Self-governing Svan communities under an eristavi."
+  },
+  {
+    "id": "geo_racha",
+    "name": "Eristavate of Racha",
+    "realm": "GEO",
+    "seat": "Oni",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Hereditary eristavis of Racha."
+  },
+  {
+    "id": "geo_aragvi",
+    "name": "Eristavate of Aragvi",
+    "realm": "GEO",
+    "seat": "Ananuri",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Hereditary eristavis guarding the Darial road."
+  },
+  {
+    "id": "geo_ksani",
+    "name": "Eristavate of Ksani",
+    "realm": "GEO",
+    "seat": "Akhalgori",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Hereditary eristavis facing the Ossetes."
+  },
+  {
+    "id": "geo_catholicos",
+    "name": "Catholicosate of Georgia",
+    "realm": "GEO",
+    "seat": "Mtskheta",
+    "kind": "church",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.4,
+    "notes": "The Catholicos-Patriarch's estates; the holder in 1337 is not established."
+  },
+  {
+    "id": "hu_drugeth",
+    "name": "Palatine William Drugeth",
+    "realm": "HUN",
+    "seat": "Ungvár",
+    "kind": "lay",
+    "house": "Drugeth",
+    "head": {
+      "name": "William Drugeth",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.35,
+    "notes": "Palatine 1333–42; held Szepes, Ung and other counties as honors and family estates (Homonna, Ungvár)."
+  },
+  {
+    "id": "hu_transylvania",
+    "name": "Voivodate of Transylvania",
+    "realm": "HUN",
+    "seat": "Déva",
+    "kind": "lay",
+    "house": "Szécsényi",
+    "head": {
+      "name": "Thomas Szécsényi",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.45,
+    "notes": "Voivode 1321–42; the voivode governed the Transylvanian counties as a royal office."
+  },
+  {
+    "id": "hu_szekely",
+    "name": "Székely seats",
+    "realm": "HUN",
+    "seat": "Udvarhely",
+    "kind": "lay",
+    "house": "Lackfi",
+    "head": {
+      "name": "Hermann Lack (Lackfi)",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.6,
+    "notes": "Count of the Székelys 1328–43; free Székely communities owing military service."
+  },
+  {
+    "id": "hu_saxons",
+    "name": "Saxon seats of Transylvania",
+    "realm": "HUN",
+    "seat": "Nagyszeben",
+    "kind": "town",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.65,
+    "notes": "Privileged Saxon communities (Andreanum, 1224) under a royal count of Hermannstadt; the office-holder of 1337 is not established."
+  },
+  {
+    "id": "hu_slavonia",
+    "name": "Banate of Slavonia",
+    "realm": "HUN",
+    "seat": "Kőrös",
+    "kind": "lay",
+    "house": "Ákos",
+    "head": {
+      "name": "Mikcs Ákos",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.45,
+    "notes": "Ban of Slavonia 1325–43; also claimed authority over Croatia, where he had little."
+  },
+  {
+    "id": "hu_macso",
+    "name": "Banate of Macsó",
+    "realm": "HUN",
+    "seat": "Macsó",
+    "kind": "lay",
+    "head": {
+      "name": "Nicholas Ostffy",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.4,
+    "notes": "Ban of Macsó 1335–39; Belgrade and Mačva on the Serbian border."
+  },
+  {
+    "id": "hu_nagymartoni",
+    "name": "Nagymartoni estates",
+    "realm": "HUN",
+    "seat": "Fraknó",
+    "kind": "lay",
+    "house": "Nagymartoni",
+    "head": {
+      "name": "Paul Nagymartoni",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.3,
+    "notes": "Judge royal 1328–49; family castles on the Austrian border."
+  },
+  {
+    "id": "hu_cumans",
+    "name": "Cuman and Jász seats",
+    "realm": "HUN",
+    "seat": "Kiskunhalas",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Cuman clans settled on the Great Plain under their own captains, judged by the palatine; still partly pagan."
+  },
+  {
+    "id": "hu_esztergom",
+    "name": "Archbishopric of Esztergom",
+    "realm": "HUN",
+    "seat": "Esztergom",
+    "kind": "church",
+    "house": "Telegdi",
+    "head": {
+      "name": "Csanád Telegdi",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.3,
+    "notes": "Primate of Hungary 1330–49."
+  },
+  {
+    "id": "hu_eger",
+    "name": "Bishopric of Eger",
+    "realm": "HUN",
+    "seat": "Eger",
+    "kind": "church",
+    "head": {
+      "name": "Miklós Dörögdi",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.3,
+    "notes": "Bishop 1330–61."
+  },
+  {
+    "id": "hu_varad",
+    "name": "Bishopric of Várad",
+    "realm": "HUN",
+    "seat": "Várad",
+    "kind": "church",
+    "house": "Báthory",
+    "head": {
+      "name": "Andrew Báthory",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.3,
+    "notes": "Bishop 1329–45; guardian of St Ladislaus's shrine; Vlach knezates on his estates."
+  },
+  {
+    "id": "hu_zagreb",
+    "name": "Bishopric of Zagreb",
+    "realm": "HUN",
+    "seat": "Zagreb",
+    "kind": "church",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.35,
+    "notes": "Rich see with estates around Sisak; the bishop's name in 1337 not checked."
+  },
+  {
+    "id": "hr_nelipic",
+    "name": "Lordship of Knin",
+    "realm": "HUN",
+    "seat": "Knin",
+    "kind": "lay",
+    "house": "Nelipić",
+    "head": {
+      "name": "Ivan Nelipić",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.9,
+    "notes": "Held Knin, Drniš, Sinj and the Cetina in practice independent of the crown (d. 1344)."
+  },
+  {
+    "id": "hr_subic_klis",
+    "name": "Šubić of Klis",
+    "realm": "HUN",
+    "seat": "Klis",
+    "kind": "lay",
+    "house": "Šubić",
+    "head": {
+      "name": "Mladen III Šubić",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Count of Klis 1330–48, also Skradin and Omiš; married Dušan's sister Jelena in 1338."
+  },
+  {
+    "id": "hr_subic_ostrovica",
+    "name": "Šubić of Ostrovica and Bribir",
+    "realm": "HUN",
+    "seat": "Ostrovica",
+    "kind": "lay",
+    "house": "Šubić",
+    "head": {
+      "name": "Pavao II Šubić",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Count of Ostrovica 1333–46; Ostrovica was later exchanged with Venice (1347)."
+  },
+  {
+    "id": "hr_kurjakovic",
+    "name": "Counts of Krbava",
+    "realm": "HUN",
+    "seat": "Udbina",
+    "kind": "lay",
+    "house": "Kurjaković",
+    "head": {
+      "name": "Budislav Kurjaković",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Budislav with his brothers Pavao and Grgur held Krbava and Lika."
+  },
+  {
+    "id": "hr_frankopan",
+    "name": "Frankopan counts of Krk, Modruš and Vinodol",
+    "realm": "HUN",
+    "seat": "Modruš",
+    "kind": "lay",
+    "house": "Frankopan",
+    "head": {
+      "name": "Bartol Frankopan",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Bartol (numbered VIII or IX; first attested 1327, d. 1361), presumed head in 1337; they held Krk itself as Venetian vassals."
+  },
+  {
+    "id": "bs_hrvatinic",
+    "name": "Donji Kraji",
+    "realm": "BOS",
+    "seat": "Ključ",
+    "kind": "lay",
+    "house": "Hrvatinić",
+    "head": {
+      "name": "Vukac Hrvatinić",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.7,
+    "notes": "Hrvatinić counts of the 'Lower Lands'; the head in 1337 may have been Vukac or a brother."
+  },
+  {
+    "id": "sr_hrelja",
+    "name": "Lands of Hrelja",
+    "realm": "SER",
+    "seat": "Strumica",
+    "kind": "lay",
+    "house": "Ohmućević",
+    "head": {
+      "name": "Hrelja (Stefan Dragovol)",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.75,
+    "notes": "Protosebastos holding Strumica, Štip's east and the Rila valley; built the tower at Rila monastery 1334/35; went over to Byzantium in 1342."
+  },
+  {
+    "id": "sr_oliver",
+    "name": "Lands of Jovan Oliver",
+    "realm": "SER",
+    "seat": "Ovče Pole",
+    "kind": "lay",
+    "head": {
+      "name": "Jovan Oliver",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Great vojvoda of Ovče Pole and Štip, later despot (1340)."
+  },
+  {
+    "id": "sr_branko",
+    "name": "Ohrid",
+    "realm": "SER",
+    "seat": "Ohrid",
+    "kind": "lay",
+    "house": "Branković",
+    "head": {
+      "name": "Branko Mladenović",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.5,
+    "notes": "Sevastokrator and governor of Ohrid after its conquest (1334)."
+  },
+  {
+    "id": "sr_vojin",
+    "name": "Gacko",
+    "realm": "SER",
+    "seat": "Gacko",
+    "kind": "lay",
+    "house": "Vojinović",
+    "head": {
+      "name": "Vojin",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Vojvoda on the Hum and Ragusan border; ancestor of the Vojinović."
+  },
+  {
+    "id": "sr_kotor",
+    "name": "Commune of Kotor",
+    "realm": "SER",
+    "seat": "Kotor",
+    "kind": "town",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.65,
+    "notes": "Self-governing Catholic port under the Serbian king's count."
+  },
+  {
+    "id": "sr_pec",
+    "name": "Archbishopric of Peć",
+    "realm": "SER",
+    "seat": "Peć",
+    "kind": "church",
+    "head": {
+      "name": "Danilo II, archbishop of Serbia",
+      "born": 1270,
+      "born_approx": true
+    },
+    "hereditary": false,
+    "autonomy": 0.4,
+    "notes": "Archbishop 1324–37 (died 19 Dec 1337); great estates of the Serbian church."
+  },
+  {
+    "id": "sr_decani",
+    "name": "Monastery of Dečani",
+    "realm": "SER",
+    "seat": "Dečani",
+    "kind": "church",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.4,
+    "notes": "Royal monastery endowed by the charter of 1330 with dozens of villages."
+  },
+  {
+    "id": "by_kantakouzenos",
+    "name": "Estates of John Kantakouzenos",
+    "realm": "BYZ",
+    "seat": "Didymoteichon",
+    "kind": "lay",
+    "house": "Kantakouzenos",
+    "head": {
+      "name": "John Kantakouzenos",
+      "born": 1292,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.45,
+    "notes": "Megas domestikos; the richest magnate, with estates, herds and pronoiai in Thrace, Macedonia and Thessaly."
+  },
+  {
+    "id": "by_apokaukos",
+    "name": "Epibatai",
+    "realm": "BYZ",
+    "seat": "Epibatai",
+    "kind": "lay",
+    "house": "Apokaukos",
+    "head": {
+      "name": "Alexios Apokaukos",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.3,
+    "notes": "Parakoimomenos and finance official, fortifying his castle at Epibatai near Selymbria."
+  },
+  {
+    "id": "by_thessaly",
+    "name": "Governorship of Thessaly",
+    "realm": "BYZ",
+    "seat": "Larissa",
+    "kind": "lay",
+    "house": "Monomachos",
+    "head": {
+      "name": "Michael Monomachos",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.45,
+    "notes": "Protosebastos and governor since the annexation of 1333."
+  },
+  {
+    "id": "by_morea",
+    "name": "Byzantine Morea",
+    "realm": "BYZ",
+    "seat": "Mystras",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.5,
+    "notes": "Annual governors (kephalai) at Mystras until the despotate of 1349; the governor of 1337 is not established."
+  },
+  {
+    "id": "by_monemvasia",
+    "name": "Monemvasia",
+    "realm": "BYZ",
+    "seat": "Monemvasia",
+    "kind": "town",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.6,
+    "notes": "Self-governing port under its archons (the Mamonas family later) and the emperor's chrysobulls."
+  },
+  {
+    "id": "by_ioannina",
+    "name": "Ioannina",
+    "realm": "BYZ",
+    "seat": "Ioannina",
+    "kind": "town",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.5,
+    "notes": "City privileges of 1319 under an imperial governor."
+  },
+  {
+    "id": "by_chios",
+    "name": "Governorship of Chios",
+    "realm": "BYZ",
+    "seat": "Chios",
+    "kind": "lay",
+    "head": {
+      "name": "Leo Kalothetos",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.5,
+    "notes": "Governor after the recovery of the island from Martino Zaccaria (1329)."
+  },
+  {
+    "id": "by_lesbos",
+    "name": "Governorship of Lesbos",
+    "realm": "BYZ",
+    "seat": "Mytilene",
+    "kind": "lay",
+    "head": {
+      "name": "Alexios Philanthropenos",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.5,
+    "notes": "Governor after the recovery of the island from Domenico Cattaneo (1336)."
+  },
+  {
+    "id": "by_philadelphia",
+    "name": "Philadelphia",
+    "realm": "BYZ",
+    "seat": "Philadelphia",
+    "kind": "town",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Isolated Byzantine city among the Turkish beyliks, defending itself and paying its neighbours."
+  },
+  {
+    "id": "by_athos",
+    "name": "The Holy Mountain",
+    "realm": "BYZ",
+    "seat": "Karyes",
+    "kind": "church",
+    "head": {
+      "name": "the Protos of Athos",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.8,
+    "notes": "Self-governing monastic federation with estates across Macedonia, Thrace, Serbia and Wallachia."
+  },
+  {
+    "id": "nap_durazzo",
+    "name": "Duchy of Durazzo",
+    "realm": "NAP",
+    "seat": "Durazzo",
+    "kind": "lay",
+    "house": "Anjou-Durazzo",
+    "head": {
+      "name": "Charles of Durazzo",
+      "born": 1323
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Charles succeeded his father John of Gravina (d. April 1336) as a minor; his brother Louis of Gravina received the Albanians' homage in Dec 1336."
+  },
+  {
+    "id": "ach_patras",
+    "name": "Archbishopric of Patras",
+    "realm": "ACH",
+    "seat": "Patras",
+    "kind": "church",
+    "head": {
+      "name": "William Frangipani, archbishop of Patras",
+      "born": null
+    },
+    "hereditary": false,
+    "autonomy": 0.65,
+    "notes": "Latin archbishop 1317–37 and the principality's strongest baron; sold the city to Venice-protected rule only later."
+  },
+  {
+    "id": "ach_brienne",
+    "name": "Lordship of Argos and Nauplia",
+    "realm": "ACH",
+    "seat": "Argos",
+    "kind": "lay",
+    "house": "Brienne",
+    "head": {
+      "name": "Walter VI of Brienne",
+      "born": 1304,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.7,
+    "notes": "Titular duke of Athens, count of Brienne and Lecce; held Argos–Nauplia and, since 1331, Vonitsa."
+  },
+  {
+    "id": "ach_leukas",
+    "name": "Leukas",
+    "realm": "ACH",
+    "seat": "Leukas",
+    "kind": "lay",
+    "house": "Giorgio",
+    "head": {
+      "name": "Graziano Giorgio",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.7,
+    "notes": "Venetian holding Santa Maura from Walter of Brienne since 1331."
+  },
+  {
+    "id": "ath_salona",
+    "name": "County of Salona and the Fadrique lands",
+    "realm": "ATH",
+    "seat": "Salona",
+    "kind": "lay",
+    "house": "Fadrique",
+    "head": {
+      "name": "Alfonso Fadrique",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.65,
+    "notes": "Count of Salona 1318–38, illegitimate son of Frederick III; his family held Loidoriki, Aegina and Karystos."
+  },
+  {
+    "id": "ath_bodonitsa",
+    "name": "Marquisate of Bodonitsa",
+    "realm": "ATH",
+    "seat": "Bodonitsa",
+    "kind": "lay",
+    "house": "Pallavicini",
+    "head": {
+      "name": "Guglielma Pallavicini",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.7,
+    "notes": "Marchioness with her husband Niccolò Giorgi (married 1335); whether they owed service to the Catalans or to Achaea is uncertain."
+  },
+  {
+    "id": "ven_triarchs",
+    "name": "Lombard triarchies of Negroponte",
+    "realm": "VEN",
+    "seat": "Oreoi",
+    "kind": "lay",
+    "head": {
+      "name": "not established",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "The terzieri of Euboea (dalle Carceri and Ghisi heirs), under the Venetian bailo's protection; the holders of 1337 not established."
+  },
+  {
+    "id": "ven_ghisi",
+    "name": "Ghisi lordship of Tinos and Mykonos",
+    "realm": "VEN",
+    "seat": "Tinos",
+    "kind": "lay",
+    "house": "Ghisi",
+    "head": {
+      "name": "Bartolomeo II Ghisi",
+      "born": null
+    },
+    "hereditary": true,
+    "autonomy": 0.7,
+    "notes": "Venetian lord of Tinos and Mykonos and grand constable of Achaea (d. 1341)."
+  }
+]
