@@ -60,8 +60,26 @@ worlds/earth/
 
 ## Gazetteer schema (agents E2a–E2d; all files are JSON arrays, comments allowed)
 
-Tags are 3–4 upper-case letters, unique across all regions; each region agent prefixes nothing but checks the
-shared list in `src/TAGS.md` and appends its own there first.
+Tags are 3–4 upper-case letters. The polities below have fixed tags, because other regions refer to them
+(overlords, wars, dynastic ties); each is defined by the region named. Any other tag need only be unique within its
+region: the assembler renames collisions between regions and reports them. A region refers to another region's
+polity only by a fixed tag.
+
+- west: ENG England, SCO Scotland, FRA France, NAV Navarre, CAS Castile, ARA Aragon, POR Portugal, GRA Granada,
+  FLA Flanders, BRT Brittany, BUR Burgundy (duchy), MAJ Majorca.
+- centre: BAV Bavaria (the emperor Louis IV), BOH Bohemia, AUS Austria, BRA Brandenburg, SAX Saxony-Wittenberg,
+  PAL the Palatinate, PAP the Papal States, NAP Naples, SIC Sicily, VEN Venice, GEN Genoa, FLO Florence, MIL Milan,
+  SAV Savoy, DEN Denmark, SWE Sweden, NOR Norway, TEU the Teutonic Order, LIV the Livonian Order.
+- east: POL Poland, LIT Lithuania, HUN Hungary, SER Serbia, BUL Bulgaria, BYZ Byzantium, WAL Wallachia, BOS Bosnia,
+  MOS Moscow, NOV Novgorod, TVE Tver, GOL the Golden Horde, GEO Georgia, TRE Trebizond, ACH Achaea, ATH Athens.
+- south: OTT the Ottomans, KAR Karaman, MAM the Mamluks, MAR the Marinids, TLE Tlemcen, HAF the Hafsids, MAL Mali,
+  ETH Ethiopia, MKR Makuria, YEM the Rasulids, JAL the Jalayirids, CHO the Chobanids, INJ the Injuids, MUZ the
+  Muzaffarids, KRT the Kartids, CHA the Chagatai khanate, DEL Delhi, CYP Cyprus, KNI the Knights of Rhodes, ARM
+  Cilician Armenia.
+
+The Holy Roman Empire is not a polity: its members are polities with `"empire": true` and the emperor is one of
+them. The same goes for other loose overlordships; use `overlord` only where tribute, homage or appointment was
+real in 1337.
 
 - `polities_1337.json`: `{ "tag", "name", "adjective", "capital": "<place name>", "realm_type":
   "fragmented|feudal|parliamentary|household|republic|theocracy|tribal|horde", "succession":
