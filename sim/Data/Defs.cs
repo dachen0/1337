@@ -62,6 +62,8 @@ public sealed class BuildingDef : Def
     public double FoodSpoilage = 0;
     /// <summary>Only exists when markets are on (markets_enabled): a building whose worth depends on market prices.</summary>
     public bool MarketsOnly = false;
+    /// <summary>Only exists when the sea is on (sea_enabled): a building for fleets (Sea.cs).</summary>
+    public bool SeaOnly = false;
     /// <summary>With markets on, a new game puts one in the towns of this share of markets, those with most burghers first.</summary>
     public double StartInTowns = 0;
 }

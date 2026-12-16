@@ -99,6 +99,7 @@ dotnet run --project tools/Cli -c Release -- <command>
 | `validate [--mods a,b]` | Loads all data and reports every error. |
 | `geogen [--seed 1337] [--mods a,b] [--out file.json] [--preview file.png]` | Derives `map/geography.json` (climate, rivers, harbours, relief, passes, town sites) from the province map and heightmap without changing them. `--preview` draws a small check picture. |
 | `run ... --markets` | Adds a yearly markets line to `run`: trade across borders and margins against output, customs and tolls, full carriers, trade by good, mean duties, and each good's mean price and spread. |
+| `run ... --sea` | Adds the sea to `run`: zones, ports and the largest merchant fleets at the start, a line a decade (arrests, crossings, naval battles, raids, storms) and a summary at the end against the calibration targets (tons a man, months to gather, wages against revenue, storm losses by season). |
 | `markets [--years 10] [--seed 1] [--market <town>] [--good <id>] [--probe embargo]` | Runs a game and dumps the markets: per good the world's supply, demand, stocks, trade and price spread, the busiest links, and one market in full (`--market`, a town's name or id). `--probe embargo` finds a town that buys most of its wool from one country, embargoes it, and compares the two games month by month. |
 
 All commands take `--root <dir>` (a folder containing `data/`); by default the tool searches upward from the current directory.
@@ -164,6 +165,26 @@ goods find their prices and travel between them each month.
   (`land_cost_per_day` in `00_defines.json`, shared with the harvest's food trade; `river_cost_per_day`,
   `sea_cost_per_100km`, `port_cost`, `sea_link_zones`), price bounds, tolls and duties, and the AI's duty and
   embargo rules. Set `"markets_enabled": false` to play with fixed prices exactly as before.
+
+**The sea** (`sea_enabled`, docs/design/sea.md). Crowns arrest merchant ships, hire galleys and build a few of their own;
+fleets carry armies across water in season, command sea zones, blockade ports, raid coasts and fight.
+
+- `common/ships`: the kinds of ship, by id. Each has `name`, `color`, `tons` (burden of one hull: what it carries at
+  `tons_per_soldier` a man), `crew` and `marines` (seamen and fighting men a hull), `troops_short` and `troops_long`
+  (soldiers a hull carries besides its tonnage on legs of `galley_short_leg_days` or less, and longer), `fight` (value
+  of the men aboard in grappling), `cost` and `build_months` (a royal ship), `needs` (a building the port must have,
+  e.g. the galley's `arsenal`), `wind_bound` (waits in port for a fair wind), `storm` (multiplier on storm losses),
+  `water_days` (days without water before the crew starts to die; 0 for none) and `hire` (offered for hire in
+  squadrons). At least one kind must be wind-bound and carry cargo: arrests take that kind.
+- A port's merchant shipping is `tons_per_sea_load` tons per sea load the markets count on it (`port_loads_per_pop`
+  and the jobs with `"carries": "sea"`), so the ships the crown arrests are the ships that carry its trade, and an
+  arrest, piracy or a blockade cuts the port's sea carrying capacity in the markets.
+- Buildings can be `"sea_only": true` (only buildable with the sea on), like the `arsenal` in
+  `common/buildings/10_sea.json`.
+- Defines in `common/defines/03_sea.json`: shipping and arrest, wages, embarking and landing, month tables for sailing,
+  departing and storms (southern-hemisphere zones read them six months on), command of the sea, contact and naval
+  battle, sea supply and blockade, raids, piracy, and the AI. Set `"sea_enabled": false` to play without fleets
+  exactly as before (no sea state is saved; armies cross water only at the map's straits).
 
 The data is JSON with comments and trailing commas allowed. Keys are `snake_case`, and **unknown keys are errors**, so
 typos fail loudly. Modifier names are checked against the list in `sim/Data/Defs.cs` (`ModKeys`): `tax_efficiency`,
