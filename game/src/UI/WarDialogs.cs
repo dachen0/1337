@@ -4,9 +4,26 @@ using Sim.State;
 
 namespace Game;
 
-/// <summary>Declaring war (aim, provinces, justification, expected allies), the war panel (a dispute's history, truces), negotiating peace, and answering AI offers.</summary>
+/// <summary>Declaring war (aim, provinces, justification, expected allies), negotiating peace (in a war or a suspended dispute), and answering AI offers.</summary>
 public static class WarDialogs
 {
+    [UiModule]
+    static void Register(UiRegistry r)
+    {
+        // "--panel=declare-war:<tag or id>" and "--panel=peace[:<war id>]" (the player's first war by default).
+        r.Panel(new PanelSpec { Id = "declare-war", Title = "Declare war", Dock = Dock.Modal, Order = 120, Open = arg => DeclareWar(UiArgs.Country(arg)) });
+        r.Panel(new PanelSpec
+        {
+            Id = "peace", Title = "Peace", Dock = Dock.Modal, Order = 121,
+            Open = arg =>
+            {
+                var main = Main.I;
+                int id = int.TryParse(arg, out int n) ? n : main.Player >= 0 ? main.Sim.WarsOf(main.Player).FirstOrDefault()?.Id ?? -1 : -1;
+                if (id >= 0 && main.Sim.FindDispute(id) != null) Peace(id);
+            },
+        });
+    }
+
     static Hud Hud => Main.I.Hud;
 
     static PanelContainer Frame(int width, params Control[] content)
@@ -183,9 +200,25 @@ public static class WarDialogs
             Ui.Text("Who is likely to join (and why some will stay out):", 13, Ui.Dim),
             Ui.Row(16, Ui.Column(2, Ui.Text("On our side", 13, Ui.Gold), ourAllies), Ui.Column(2, Ui.Text("On their side", 13, Ui.Gold), theirAllies)),
             oddsLabel,
+            DeclareWarSections(sim, target, player),
             Ui.Text($"After the peace there is a {sim.D.TruceYears}-year truce ({sim.D.TruceYearsWhitePeace} after a white peace).", 12, Ui.Dim),
             Ui.Row(8, Ui.Spacer(), declare, Ui.Btn("Cancel", Hud.CloseModal))));
         Rebuild();
+    }
+
+    /// <summary>Registered sections of the dialog (SectionHost.DeclareWar, Id = the target), e.g. the armies we could muster.</summary>
+    static Control DeclareWarSections(Simulation sim, int target, int player)
+    {
+        var col = Ui.Column(6);
+        var x = new SectionContext(sim, target, player);
+        foreach (var s in UiRegistry.I.SectionsOf(SectionHost.DeclareWar))
+        {
+            if (SectionBuilder.Build(s, x) is not { } c) continue;
+            if (s.Separator) col.AddChild(new HSeparator());
+            col.AddChild(c);
+        }
+        col.Visible = col.GetChildCount() > 0;
+        return col;
     }
 
     static void FillAllies(Simulation sim, VBoxContainer box, List<Simulation.ExpectedAlly> list, string none)
@@ -219,84 +252,6 @@ public static class WarDialogs
         ClaimKind.Dynastic => "dynastic",
         _ => k.ToString(),
     };
-
-    // ------------------------------------------------------------------ the war panel
-
-    /// <summary>
-    /// A war or standing dispute: its sides, aim and score, where it stands (fought, under a truce, open), its whole
-    /// history (declaration, allies, truces, renewals, breaches, resumptions, separate peaces), and the player's
-    /// actions as a side's leader: peace, a truce, renewing it, resuming the war.
-    /// </summary>
-    public static void War(int warId)
-    {
-        var main = Main.I;
-        var sim = main.Sim;
-        var war = sim.FindDispute(warId);
-        if (war == null) return;
-        int player = main.Player;
-        int pov = Simulation.SideOf(war, player) != 0 ? player : war.Attacker;
-        var wsb = new Breakdown();
-        double ws = sim.WarScore(war, pov, wsb);
-        var status = Ui.Text(sim.WarStatusText(war), 14, war.Suspended ? Ui.Gold : Ui.Bad, null, 540);
-
-        var history = Ui.Column(2);
-        foreach (var e in war.Events)
-            history.AddChild(Ui.Row(8, Ui.Text(new Date(e.Day).ToShort(), 12, Ui.Dim) , Ui.Text(sim.WarEventText(e), 12,
-                e.Kind is WarEventKind.Truce or WarEventKind.Renewed ? Ui.Gold : e.Kind == WarEventKind.Broken ? Ui.Bad : Ui.TextColor, null, 420)));
-        string counts = $"{war.Truces} truce{(war.Truces == 1 ? "" : "s")}, {war.Renewals} renewed, {war.Breaches} broken, {war.Resumptions} resumed when they ran out";
-
-        var actions = Ui.Row(6);
-        if (player >= 0 && Simulation.IsLeader(war, player))
-        {
-            int enemy = Simulation.Enemy(war, player);
-            actions.AddChild(Ui.Btn("Negotiate peace...", () => { Hud.CloseModal(); Peace(warId); }, "Settle the quarrel by treaty: it ends for good."));
-            if (!war.Suspended)
-            {
-                bool agree = sim.AcceptsTruce(enemy, war, out var why);
-                actions.AddChild(Ui.Btn($"Propose a truce ({sim.D.DisputeTruceYears} years)", () => Do(new OfferTruceCmd(player, warId, sim.D.DisputeTruceYears)),
-                    "The fighting stops and the armies go home; the war aims stay open and either side may take up arms when the truce runs out.\n" +
-                    (sim.IsPlayer(enemy) ? "They will decide." : (agree ? "They would agree." : "They would refuse: " + why)), sim.CannotSuspend(player, war) != null));
-            }
-            else
-            {
-                bool early = sim.State.Day < war.TruceUntil;
-                bool agree = sim.AcceptsTruce(enemy, war, out var why);
-                actions.AddChild(Ui.Btn($"Renew the truce ({sim.D.DisputeRenewYears} years)", () => Do(new OfferTruceCmd(player, warId, sim.D.DisputeRenewYears)),
-                    sim.IsPlayer(enemy) ? "They will decide." : (agree ? "They would agree." : "They would refuse: " + why), sim.CannotRenew(player, war) != null));
-                var no = sim.CannotResume(player, war);
-                actions.AddChild(Ui.Btn(early ? "Break the truce" : "Resume the war", () => Do(new ResumeWarCmd(player, warId)),
-                    no ?? (early
-                        ? $"The truce runs until {new Date(war.TruceUntil).ToShort()}. Breaking it costs {Ui.F(sim.D.TruceBreakTrust, 0)} trust and {Ui.F(sim.D.TruceBreakStanding, 0)} standing, and every court nearby will remember it."
-                        : "The truce has run out: the war goes on with its old aims, at no cost to our word."), no != null));
-            }
-        }
-        else if (player >= 0 && Simulation.SideOf(war, player) != 0)
-            actions.AddChild(Ui.Btn("Make a separate peace...", () => { Hud.CloseModal(); Peace(warId); }, "Leave the war; our allies fight on."));
-
-        void Do(Command cmd)
-        {
-            Hud.CloseModal();
-            var r = main.Do(cmd);
-            Hud.Toast(r.Text, !r.Ok);
-        }
-
-        Hud.OpenModal(Frame(580,
-            Ui.Row(8, Ui.Header(war.Name), Ui.Spacer(),
-                Ui.Text($"War score {Ui.Signed(ws, 0)}%" + (pov == player ? "" : $" for {sim.CountryName(pov)}"), 15, ws >= 0 ? Ui.Good : Ui.Bad, wsb.Format("War score", ws, 0, "%"))),
-            status,
-            Ui.Text($"{sim.CountryName(war.Attacker)} fights {sim.AimText(war)}." + (war.Justified ? "" : " An unjust war.") +
-                    $" Declared {new Date(war.StartDay).ToShort()}.", 13, Ui.Dim, null, 560),
-            Ui.Row(16,
-                Ui.Column(2, Ui.Text("Attackers", 12, Ui.Gold), Countries(sim, war.Attackers, 12)),
-                Ui.Column(2, Ui.Text("Defenders", 12, Ui.Gold), Countries(sim, war.Defenders, 12))),
-            new HSeparator(),
-            Ui.Row(8, Ui.Text("History", 13, Ui.Gold), Ui.Spacer(), Ui.Text(counts, 12, Ui.Dim)),
-            Scroll(history, 560, Math.Min(260, 20 * Math.Max(1, war.Events.Count) + 8)),
-            new HSeparator(),
-            actions,
-            Ui.Row(8, Ui.Spacer(), Ui.Btn("Close", Hud.CloseModal))));
-        main.Map.SetHighlight(war.AimProvinces);
-    }
 
     // ------------------------------------------------------------------ peace
 

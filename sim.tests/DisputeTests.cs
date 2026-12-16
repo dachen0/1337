@@ -239,6 +239,25 @@ public class DisputeTests
     }
 
     [Fact]
+    public void ARisingIsNeverSuspendedByATruce()
+    {
+        var sim = NewSim(21);
+        var (a, b, _) = Three(sim);
+        // a rises against its crown b (as RealmConflict starts a rising).
+        sim.RealmOf(a).RebelFrom = b;
+        var war = sim.StartWar(a, b, WarAimKind.Independence, callAllies: false);
+        Assert.True(sim.IsRising(war));
+        Assert.False(sim.StandingCause(war));
+        Assert.NotNull(sim.CannotSuspend(a, war));
+        Assert.NotNull(sim.CannotSuspend(b, war));
+        // Still none once the realm has decided the rising and its war goes on.
+        sim.RealmOf(a).RebelOutcome = 2;
+        Assert.NotNull(sim.CannotSuspend(b, war));
+        Assert.False(sim.Execute(new OfferTruceCmd(b, war.Id, 2)).Ok);
+        Assert.False(war.Suspended);
+    }
+
+    [Fact]
     public void BrokenTruceTagsAreCaughtByTheInvariants()
     {
         var sim = NewSim(18);

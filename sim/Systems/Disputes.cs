@@ -112,15 +112,16 @@ public sealed partial class Simulation
     }
 
     /// <summary>
-    /// A rising of lords against their crown (RealmConflict.cs), still unresolved: it ends by the realm's rules (the
-    /// seat taken, terms, independence won at a set war score), never in a truce inside the war, since a crown does
-    /// not suspend its quarrel with rebels and the realm reads a rising at peace with its crown as ended.
+    /// The war of a rising of lords against their crown (RealmConflict.cs): it ends by the realm's rules (the seat
+    /// taken, terms, independence won at a set war score) and then in a peace, never in a truce inside the war. A
+    /// crown does not suspend its quarrel with rebels, and the realm reads a rising at peace with its crown as ended;
+    /// a rising the realm has already decided (after revolt_max_years) whose war goes on is still no dispute.
     /// </summary>
     public bool IsRising(War w)
     {
         if (w.Aim != WarAimKind.Independence || w.Attacker < 0) return false;
         var r = RealmOf(w.Attacker);
-        return r.RebelFrom >= 0 && r.RebelFrom == w.Defender && r.RebelOutcome == 0;
+        return r.RebelFrom >= 0 && r.RebelFrom == w.Defender;
     }
 
     /// <summary>Strength of the country's side over the other's, counting every living member.</summary>
