@@ -113,11 +113,12 @@ public static class Ui
         return b;
     }
 
-    public static HBoxContainer Row(int separation, params Control[] children)
+    /// <summary>A row of controls; null ones are left out (e.g. a help link when there is no help).</summary>
+    public static HBoxContainer Row(int separation, params Control?[] children)
     {
         var h = new HBoxContainer();
         h.AddThemeConstantOverride("separation", separation);
-        foreach (var c in children) h.AddChild(c);
+        foreach (var c in children) if (c != null) h.AddChild(c);
         return h;
     }
 

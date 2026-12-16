@@ -144,7 +144,7 @@ public sealed partial class Simulation
     public double SeasonWinter(int p)
     {
         EnsureCampaignTables();
-        if (CampaignClimate) return climWinter[p * 12 + Date.Month - 1];
+        if (CampaignClimate) return ClimateOn ? ClimateSeasonWinter(p, terrWinter[Map.Provinces[p].TerrainIndex]) : climWinter[p * 12 + Date.Month - 1];
         double t = Table(D.CampaignWinterByMonth, SeasonMonth(p, State.Day));
         return Math.Clamp(t * (0.15 + 1.1 * coldness[p] + terrWinter[Map.Provinces[p].TerrainIndex]), 0, 1);
     }

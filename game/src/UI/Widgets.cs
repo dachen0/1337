@@ -56,6 +56,29 @@ public static class Widgets
         return b;
     }
 
+    /// <summary>A small "?" that opens the in-game help on a topic (the "help" panel, <c>--panel=help:topic</c>); null when
+    /// there is no topic or no help panel is registered.</summary>
+    public static Button? HelpLink(string topic, string? tip = null)
+    {
+        if (topic.Length == 0 || UiRegistry.I.FindPanel("help") == null) return null;
+        var b = Link("?", UiTarget.OpenPanel("help", topic), tip ?? "Help on this", 13, Ui.Dim);
+        b.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
+        b.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
+        return b;
+    }
+
+    /// <summary>Puts a help "?" at the right of a column's first line.</summary>
+    public static void AddHelp(VBoxContainer col, string topic)
+    {
+        if (HelpLink(topic) is not { } help || col.GetChildCount() == 0) return;
+        var first = col.GetChild<Control>(0);
+        col.RemoveChild(first);
+        first.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        var row = Ui.Row(4, first, help);
+        col.AddChild(row);
+        col.MoveChild(row, 0);
+    }
+
     public static Button ProvinceLink(Simulation sim, int p, int size = 13) => Link(sim.ProvinceName(p), UiTarget.Province(p), "Show on the map", size);
 
     /// <summary>A country's colour swatch and name, opening its country panel.</summary>

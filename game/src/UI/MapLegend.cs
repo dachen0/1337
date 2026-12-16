@@ -43,6 +43,7 @@ public partial class MapLegend : PanelContainer
     void Build(LegendSpec l)
     {
         if (l.Title.Length > 0) body.AddChild(Ui.Text(l.Title, 13, Ui.Gold));
+        Widgets.AddHelp(body, Main.I.Map.ModeSpec.HelpTopic);
         if (l.Gradient != null)
         {
             var bar = new HBoxContainer();

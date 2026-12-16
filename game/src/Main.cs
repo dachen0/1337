@@ -50,7 +50,6 @@ public partial class Main : Node
     double dayTimer;
 
     readonly Dictionary<string, string> args = new();
-    readonly HashSet<int> shownOffers = new();
     int toastSerial;
     bool gameOverShown;
 
@@ -193,7 +192,6 @@ public partial class Main : Node
         SelectedProvince = SelectedArmy = HoverProvince = -1;
         Map.SetSelected(-1);
         Hud.Characters.Close(); // it holds a character id of the previous game
-        shownOffers.Clear();
         toastSerial = newSim.MessageSerial;
         gameOverShown = false;
         Hud.MarkDirty();
@@ -481,18 +479,13 @@ public partial class Main : Node
             if (m.Serial <= toastSerial) continue;
             if (pc >= 0 && m.Countries.Contains(pc) && m.Kind is MessageKind.War or MessageKind.Peace or MessageKind.Major)
             {
+                // Pausing for news is the realm's business now (BusinessUi.Watch, by the player's pause rules).
                 Hud.Toast(m.Text, m.Kind == MessageKind.War);
-                if (m.Kind == MessageKind.War && m.Text.Contains("declared war", StringComparison.OrdinalIgnoreCase)) { Paused = true; stop = true; }
             }
         }
         toastSerial = Sim.MessageSerial;
         if (pc < 0) return stop;
-        foreach (var o in Sim.State.Offers)
-        {
-            if (o.To != pc || !shownOffers.Add(o.Id)) continue;
-            Dialogs.OpenOffer(o);
-            return true;
-        }
+        // Peace offers to the player wait under Business (BusinessUi), which pauses for them by its rules.
         if (!Sim.C(pc).Alive && !gameOverShown)
         {
             gameOverShown = true;

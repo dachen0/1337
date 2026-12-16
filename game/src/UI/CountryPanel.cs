@@ -164,7 +164,7 @@ public partial class CountryPanel : PanelContainer, IHudPanel
         var c = sim.C(country);
         bool mine = country == Main.I.Player;
         header.AddChild(Ui.Row(8, Ui.Swatch(Ui.Rgb(c.Color), 18), Ui.Text(c.Name + (mine ? " (you)" : ""), 19, Ui.Gold), Ui.Spacer(),
-            Ui.Btn(" x ", Close, "Close (Esc)")));
+            Widgets.HelpLink(UiRegistry.I.FindPanel("country")?.HelpTopic ?? ""), Ui.Btn(" x ", Close, "Close (Esc)")));
         if (!c.Alive) { header.AddChild(Ui.Text("This country no longer exists.", 13, Ui.Dim)); return; }
         var line = Ui.Row(4);
         var ruler = sim.RulerOf(country);

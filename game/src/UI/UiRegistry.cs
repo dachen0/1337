@@ -167,6 +167,8 @@ public sealed class MapModeSpec
 {
     /// <summary>Unique id; also the <c>--mode=</c> name (any case).</summary>
     public required string Id;
+    /// <summary>A topic of the in-game help: the legend shows a "?" that opens it (when a "help" panel is registered).</summary>
+    public string HelpTopic = "";
     public required string Label;
     public string Group = MapGroups.Political;
     /// <summary>Place in the bar (and in its group).</summary>
@@ -260,6 +262,8 @@ public readonly record struct SectionContext(Simulation Sim, int Id, int Player)
 /// </summary>
 public sealed class SectionSpec
 {
+    /// <summary>A topic of the in-game help: the host shows a "?" at the section's top right that opens it (when a "help" panel is registered).</summary>
+    public string HelpTopic = "";
     public required string Id;
     public SectionHost Host = SectionHost.Province;
     public string Tab = Tabs.Overview;
@@ -304,6 +308,9 @@ public sealed class PanelSpec
     /// <summary>Unique id; also <c>--panel=id[:arg]</c>.</summary>
     public required string Id;
     public string Title = "";
+    /// <summary>A topic of the in-game help: the hosts' panels (country, province) show a "?" in their header; other panels
+    /// put <c>Widgets.HelpLink(topic)</c> in theirs. Opens the "help" panel when one is registered.</summary>
+    public string HelpTopic = "";
     public Dock Dock = Dock.Right;
     /// <summary>Order of creation (later draws on top) and of top-bar buttons.</summary>
     public int Order;

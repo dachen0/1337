@@ -23,8 +23,9 @@ public static class DiplomacyPanel
             Open = arg => CountryPanel.I.Show(UiArgs.Country(arg)),
             Toggle = () => CountryPanel.I.Show(Main.I.Player, toggle: true),
             Button = TopBarSlot.Left, ButtonText = "Diplomacy",
-            ButtonLabel = (sim, pc) => Calls(sim, pc) is var n && n > 0 ? $"Diplomacy ({n} call{(n > 1 ? "s" : "")} to arms)" : "Diplomacy",
-            ButtonTip = (sim, pc) => Calls(sim, pc) > 0 ? "Allies call us to war: answer in the diplomacy tab." : "Our alliances, truces, claims and the opinions of other courts.",
+            // Calls to arms wait under Business (BusinessUi.cs), which pauses for them and lists them.
+            ButtonTip = (sim, pc) => "Our alliances, truces, claims and the opinions of other courts." +
+                                     (Calls(sim, pc) is var n && n > 0 ? $"\n{n} call{(n > 1 ? "s" : "")} to arms wait for an answer under Business." : ""),
         });
         static SectionSpec S(string id, int order, Action<VBoxContainer, SectionContext> build, Func<SectionContext, bool>? visible = null) => new()
         {
@@ -44,21 +45,6 @@ public static class DiplomacyPanel
         r.Section(S("absorb", 560, (b, x) => Absorb(b, x.Sim, x.Id), x => x.Player == x.Id));
         r.Section(S("past-wars", 600, (b, x) => AddHistory(b, x.Sim, x.Id)));
     }
-
-    /// <summary>Calls to arms waiting for the player's answer (shown by whatever lists alerts).</summary>
-    [UiModule]
-    static void RegisterAlerts(UiRegistry r) => r.Alerts(new AlertSource
-    {
-        Id = "calls", Label = "Calls to arms",
-        Order = 10,
-        Collect = (sim, pc) => sim.State.Diplomacy.Calls.Where(c => c.Called == pc).Select(c => new Alert(
-            $"Call to arms: {sim.CountryName(c.Caller)}", Severity.Urgent)
-        {
-            Key = $"call:{c.WarId}", PauseByDefault = true, Jump = UiTarget.OpenPanel("diplomacy"),
-            Tip = $"{sim.CountryName(c.Caller)} calls us to the {sim.FindWar(c.WarId)?.Name ?? "war"}. " +
-                  $"{Math.Max(0, sim.CallLapses(c) - sim.State.Day)} days to answer in the diplomacy tab: joining earns trust" + (c.Depth > 0 ? "; we owe them nothing." : ", refusing costs it."),
-        }),
-    });
 
     static int Calls(Simulation sim, int pc) => sim.State.Diplomacy.Calls.Count(x => x.Called == pc);
 

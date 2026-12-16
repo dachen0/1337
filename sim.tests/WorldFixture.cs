@@ -15,8 +15,9 @@ public sealed class WorldFixture
     GameData? dataNoMarkets;
 
     /// <summary>The same world with markets off (markets_enabled false): fixed prices, the harvest's own food trade. The sea
-    /// came later and is off too (sea_enabled false), so this is the world the golden hashes were taken from.</summary>
-    public GameData DataNoMarkets => dataNoMarkets ??= GameData.Load(WithDefines(Source, "{ \"markets_enabled\": false, \"sea_enabled\": false }"));
+    /// and the climate over time came later and are off too (sea_enabled, climate_enabled false), so this is the world the
+    /// golden hashes were taken from.</summary>
+    public GameData DataNoMarkets => dataNoMarkets ??= GameData.Load(WithDefines(Source, "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false }"));
 
     /// <summary>The source with one more defines file merged last.</summary>
     public static MemoryDataSource WithDefines(IDataSource src, string json)

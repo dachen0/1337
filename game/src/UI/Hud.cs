@@ -106,6 +106,8 @@ public partial class Hud : Control
 
     public override void _Process(double delta)
     {
+        BusinessUi.RunDemoOnce(); // --business-demo without --business
+        BusinessUi.Watch();        // the pause rules for business and alerts, every frame
         if (pendingOpen.Count > 0 && Main.I.Sim != null && !Main.I.InMenu)
         {
             foreach (var (spec, arg) in pendingOpen) spec.Open?.Invoke(arg);
@@ -152,6 +154,7 @@ public partial class Hud : Control
         if (toastBox.Visible)
         {
             toastTime -= delta;
+            if (Math.Abs(toastBox.Position.Y - (Docks.Top + 2)) > 0.5f) toastBox.Position = new Vector2(toastBox.Position.X, Docks.Top + 2); // below the strip
             toastBox.Modulate = new Color(1, 1, 1, (float)Math.Clamp(toastTime, 0, 1));
             if (toastTime <= 0) toastBox.Visible = false;
         }

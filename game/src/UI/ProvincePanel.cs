@@ -148,7 +148,8 @@ public partial class ProvincePanel : PanelContainer, IHudPanel
         var main = Main.I;
         var pd = sim.Map.Provinces[p];
         var ps = sim.State.Provinces[p];
-        header.AddChild(Ui.Row(6, Ui.Text(pd.Name, 19, Ui.Gold), Ui.Spacer(), Ui.Btn(" x ", () => main.SelectProvince(-1), "Close (Esc)")));
+        header.AddChild(Ui.Row(6, Ui.Text(pd.Name, 19, Ui.Gold), Ui.Spacer(), Widgets.HelpLink(UiRegistry.I.FindPanel("province")?.HelpTopic ?? ""),
+            Ui.Btn(" x ", () => main.SelectProvince(-1), "Close (Esc)")));
         if (pd.Sea) return;
         if (ps.Owner >= 0)
         {
@@ -176,6 +177,7 @@ public static class SectionBuilder
         {
             if (s.Visible != null && !s.Visible(x)) { col.QueueFree(); return null; }
             s.Build(col, x);
+            Widgets.AddHelp(col, s.HelpTopic);
         }
         catch (Exception e)
         {
