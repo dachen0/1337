@@ -1,0 +1,94 @@
+// Climate over time (sim/Systems/Climate.cs; docs/design/climate_change.md; numbers and sources in
+// docs/research/climate_change.md). No dates anywhere: cold decades, eruptions and wet runs come from seeded random
+// processes whose statistics match the record, so each game has its own climate history. Temperatures are anomalies
+// (°C) against the province's normals at a place of 50° latitude (smaller in the tropics, larger near the poles);
+// moisture is in standard deviations (SD) of the growing season's rain. Merged after 03_markets.json.
+{
+  "climate_enabled": true,                // false: no climate state, no draws; every year's weather is the harvest's own, as before
+
+  // Anomalies live on a grid of nodes (regular in km east-west and in degrees of latitude); provinces read four of them.
+  "climate_node_km": 1000,
+  "climate_node_lat": 7,
+
+  // Summer (growing season) temperature. HadCET 1660-1899: annual SD 0.64 C, lag-1 0.22, SD of decade means 0.32,
+  // of 30-year means 0.18; summers SD 0.80, lag-1 0.10 (docs/research/land_and_settlement.md, [calc] from HadCET).
+  // White 0.55 + decadal AR(1) 0.30 at 0.75 + century AR(1) 0.15 at 0.98 + volcanic pulses fit those four numbers.
+  "climate_slow_sd": 0.15,                // century-scale wander of the whole world (stationary SD) ...
+  "climate_slow_persistence": 0.98,       // ... and its year-to-year persistence (no trend: a zero-mean AR(1))
+  "climate_decade_sd": 0.30,              // decades, regional: cold decades of 1,000-3,000 km (Luterbacher 2016: the 1450s
+  "climate_decade_persistence": 0.75,     //   cold in the north-east, the 1690s in the centre and south)
+  "climate_summer_sd": 0.55,              // the summer's own regional anomaly, fresh each year
+  "climate_temp_km": 1800,                // correlation lengths of temperature anomalies: east-west (km) ...
+  "climate_temp_lat": 14,                 // ... and north-south (degrees of latitude)
+  "climate_tropics_amplitude": 0.5,       // anomalies in the tropics against 50 degrees (polar amplification, assumption)
+  "climate_polar_amplitude": 1.2,         // ... and at most this towards the poles
+
+  // Winter: CET winters SD 1.36 C, lag-1 -0.03 (almost no memory). The NAO sets mild wet winters in the north
+  // against cold dry ones, with storms and rain shifted to the Mediterranean (Wikipedia, North Atlantic oscillation).
+  "climate_winter_sd": 1.2,
+  "climate_winter_decade": 0.8,           // share of the decadal anomaly winters follow
+
+  // Moisture: zonal patterns (storm tracks) with a seesaw, so wet faces dry 1,500-3,000 km away; part persists a few
+  // years (runs of wet summers: 1314-16 the fifth-wettest three years in Europe 1300-2012, Wikipedia, Great Famine).
+  "climate_wet_km": 1500,
+  "climate_wet_lat": 8,
+  "climate_seesaw": 0.8,                  // 0: none; 1: the patterns sum to zero over a few thousand km
+  "climate_wet_persistent_share": 0.4,    // share of moisture variance in a pattern that persists ...
+  "climate_wet_persistence": 0.5,         // ... from one year to the next by this much
+  "climate_wet_cold": 0.5,                // a wet summer is a cool one (correlation of the fresh parts; assumption)
+
+  // Monsoon and the floods it feeds (Nile: the Ethiopian summer rains give up to 90% of its flood; floods short of
+  // expectations in 28% of years, 622-999, Wikipedia Nilometer; low floods with El Nino and after eruptions).
+  "climate_monsoon_persistence": 0.3,     // the world's monsoon index (an ENSO-like swing)
+  "climate_monsoon_weight": 0.7,          // its share (as a correlation) in the rain of summer-rain lands
+  "climate_monsoon_share": 0.5,           // summer-rain land: at least this share of rain in the warm half-year (full at +0.15) ...
+  "climate_monsoon_temp": 15,             // ... and this mean temperature (C; full at +5)
+  "climate_monsoon_dry": 0.5,             // summer-rain lands where rain is ample: this share of climate_yield_dry per SD
+                                          // (India: a 1-SD weak monsoon is about a tenth less rain; the harvest falls less)
+  "climate_flood_fail": -0.75,            // a flood fails when its source is this many SDs dry: about 23% of years
+
+  // Eruptions: random arrivals with a heavy-tailed size (Tg of sulphur in the stratosphere). Ice cores 1250-1850
+  // (Sigl et al. 2015, Toohey & Sigl 2017, [unverified] sizes): about 2.7 a century of 9 Tg or more, 1.5 of 15 Tg,
+  // 0.7 of 20 Tg, 0.3 of 30 Tg; Samalas 1257 (~59 Tg) the largest of the Common Era. Pareto tail 1.7 fits.
+  "climate_eruptions_per_century": 7,     // eruptions of climate_eruption_min_tg or more
+  "climate_eruption_min_tg": 5,
+  "climate_eruption_tail": 1.7,
+  "climate_eruption_max_tg": 80,
+  // Northern summer cooling: 1601 (Huaynaputina, ~19 Tg) 0.8 C (Wikipedia); 1258/1259 (Samalas) 0.7 / 1.2 C;
+  // 1453 strong (0.4 C Alps to 6.9 C Polar Urals). Cooling grows as size^(2/3): 0.112 x 19^(2/3) = 0.8 C.
+  "climate_eruption_cooling": 0.112,
+  "climate_eruption_decay": [1.0, 0.6, 0.25], // first summer, then the next two (aerosol e-folding about a year;
+                                              // Luterbacher 2016: mean 0.5 C European summer cooling in years 1-2)
+  "climate_eruption_tropics": 0.4,        // cooling in the tropics against 50-60 degrees
+  "climate_eruption_tropical_share": 0.7, // share near the equator (both hemispheres); the rest cool their own hemisphere
+  "climate_eruption_other_hemisphere": 0.2,
+  "climate_eruption_winter": 0.3,         // winters cool less (the first winter after a tropical eruption is often mild)
+  "climate_eruption_monsoon": 0.2,        // weaker monsoon, SDs per Tg^(2/3): Indian monsoon weak after 1257; Tibetan
+                                          // drought 1602; Laki 1783: Sahel rain -1 to -3 mm a day, Egypt lost a sixth in 1784
+
+  // Harvests: yield change per C of summer and per SD of moisture. At the cold margin 1 C removes 13-19% of the
+  // warmth sum and shortens the season by 10-23 days (docs/research/land_and_settlement.md [calc]); 1695 in Finland
+  // and Sweden: the season up to two months short, rye not flowering before July (Wikipedia, Great Famine 1695-97).
+  "climate_yield_cold": 0.18,             // where the season is short (cold-limited): per C
+  "climate_yield_mild": 0.06,             // in mild lands whose summer is not hot: per C (assumption)
+  "climate_season_margin": 140,           // cold-limited fully below this many days above 5 C ...
+  "climate_season_full": 260,             // ... not at all from this many
+  "climate_summer_warm": 22,              // the mild-land term fades as the warmest month goes from this (C) ...
+  "climate_summer_hot": 28,               // ... to this: hot lands suffer from drought, not cold
+  "climate_yield_dry": 0.15,              // per SD of moisture where rain is scant (drought), or in summer-rain lands
+  "climate_yield_wet": 0.09,              // per SD of wetness where the summer is cool (rain spoils grain: 1315-17, 1590s, 1690s)
+  "climate_rain_ample": 500,              // rain is ample at this many mm + climate_rain_per_c per C of mean above 5 C ...
+  "climate_rain_per_c": 30,
+  "climate_rain_scant": 0.4,              // ... and scant at this share of that
+  "climate_wet_cool": 16,                 // wet harm fades as the warmest month goes from this (C) to this + 8
+  "climate_yield_flood": 0.15,            // an irrigated valley per SD of its flood
+  "climate_weather_rescale": 1.0,         // the local weather gives up as much variance as the climate adds (same swing)
+  "climate_weather_min_share": 0.4,       // ... keeping at least this share of its own
+
+  // The record (chronicle): runs of bad years across a region, dust veils, great frosts, failed floods.
+  "climate_failed_yield": 0.8,            // a region's harvest failed at this share of normal or less (runs are recorded)
+  "climate_frost": -3.0,                  // a winter this much colder than normal (C) is a great frost: about 2.5 SD,
+                                          // two or three a century in a region (CET: 1683-84, 1708-09, 1739-40 the coldest)
+  "climate_veil_notable": 0.5,            // a new veil cooling 50 degrees by this much (C) is recorded (about 9 Tg, 2.5 a century) ...
+  "climate_veil_major": 0.8               // ... as Major from this
+}

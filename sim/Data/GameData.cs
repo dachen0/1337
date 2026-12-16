@@ -277,6 +277,7 @@ public sealed class GameData
         }
         CharacterData.Validate(this, errors);
         MarketData.Validate(this, errors);
+        ClimateDefinesCheck.Validate(Defines, errors);
     }
 
     void ValidateHarvestDefines(List<string> errors)

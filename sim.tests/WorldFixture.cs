@@ -14,8 +14,8 @@ public sealed class WorldFixture
     public readonly GameData Data;
     GameData? dataNoMarkets;
 
-    /// <summary>The same world with markets off (markets_enabled false): fixed prices, the harvest's own food trade.</summary>
-    public GameData DataNoMarkets => dataNoMarkets ??= GameData.Load(WithDefines(Source, "{ \"markets_enabled\": false }"));
+    /// <summary>The same world with markets off (markets_enabled false): fixed prices, the harvest's own food trade; and no climate over time.</summary>
+    public GameData DataNoMarkets => dataNoMarkets ??= GameData.Load(WithDefines(Source, "{ \"markets_enabled\": false, \"climate_enabled\": false }"));
 
     /// <summary>The source with one more defines file merged last.</summary>
     public static MemoryDataSource WithDefines(IDataSource src, string json)

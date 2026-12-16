@@ -126,6 +126,7 @@ public sealed partial class Simulation
             if (FindWar(o.WarId) == null || !Country(o.From) || !Country(o.To)) Bad($"peace offer {o.Id}: war {o.WarId}, from {o.From} to {o.To}");
         foreach (var e in st.Events.Heap)
             if (e.Kind == EventKind.None || !Enum.IsDefined(e.Kind)) Bad($"scheduled event of unknown kind: {e}");
+        foreach (var why in ClimateProblems()) Bad(why); // climate anomalies finite and bounded (Climate.cs)
 
         var chars = st.Characters;
         var living = new int[st.Houses.Count];
