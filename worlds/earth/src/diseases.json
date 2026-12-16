@@ -1,0 +1,17 @@
+// The earth world's own disease keys, laid over the base definitions by `earthgen history`
+// (into common/diseases/90_earth_capacity.json). When an epidemic comes stays random (arrival_chance_yearly);
+// this says only where it comes from.
+{
+  "great_plague": {
+    // The plague's rodent reservoirs lie in the steppe east and north of the Caspian and in Central Asia: the
+    // pandemic of the 1340s reached the Golden Horde's Volga cities and Crimea from there (Issyk-Kul graves 1338-39,
+    // Sarai and Astrakhan 1346, Caffa 1346). Later introductions also come from these reservoirs.
+    "arrival_sites": "regions",
+    "arrival_regions": [
+      { "name": "Lower Volga and Yaik (Sarai, Astrakhan, Saraichik)", "lat": 47.5, "lon": 48.5, "radius_km": 350, "weight": 3 },
+      { "name": "Steppe north of the Caspian (Emba, Ustyurt edge)", "lat": 48.0, "lon": 55.0, "radius_km": 350, "weight": 2 },
+      { "name": "Syr Darya and the Aral (Otrar, Sighnaq, Jand)", "lat": 43.5, "lon": 66.5, "radius_km": 400, "weight": 2 },
+      { "name": "Semirechye edge (Talas, Chu)", "lat": 43.0, "lon": 72.0, "radius_km": 300, "weight": 2 }
+    ]
+  }
+}

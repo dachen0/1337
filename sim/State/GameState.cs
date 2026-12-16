@@ -143,6 +143,9 @@ public sealed class Country
     public int Regent = -1;
     /// <summary>Rulers in order, the current one last.</summary>
     public List<Reign> Reigns = new();
+    /// <summary>Rulers of each name before the start (a world's history: England had two Edwards before Edward III),
+    /// so the next of a name takes the right number. Null in worlds that start with no history (not saved then).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string, int>? RegnalBefore;
     /// <summary>Deserters and invalids on their way home; they rejoin the manpower pool over a few months.</summary>
     public double Stragglers;
     /// <summary>Grain policies (Harvest.cs): no food leaves the country; no taxes from provinces in famine.</summary>

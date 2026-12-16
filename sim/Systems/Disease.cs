@@ -35,6 +35,8 @@ public sealed partial class Simulation
     double[][] settledFactor = Array.Empty<double[]>();
     PortLink[]?[] portLinks = Array.Empty<PortLink[]?>();
     int[] edgePorts = Array.Empty<int>(), allPorts = Array.Empty<int>(), allLand = Array.Empty<int>();
+    /// <summary>Per disease with arrival_sites "regions": the passable land provinces inside each origin region.</summary>
+    int[][]?[] regionSites = Array.Empty<int[][]?>();
     bool diseaseChanged;
 
     /// <summary>A port reachable by ship: days at sea, and the cumulative pick weight up to and including it.</summary>
@@ -113,6 +115,11 @@ public sealed partial class Simulation
         allLand = land.ToArray();
         allPorts = ports.ToArray();
         edgePorts = edge.Count > 0 ? edge.ToArray() : allPorts;
+        regionSites = new int[][]?[defs.Count];
+        for (int d = 0; d < defs.Count; d++)
+            if (defs[d].ArrivalSites == "regions" && Map.HasCoordinates)
+                regionSites[d] = defs[d].ArrivalRegions.Select(r => land.Where(p => !Map.Provinces[p].Impassable &&
+                    Sim.Map.MapData.GreatCircleKm(Map.Provinces[p].Lat!.Value, Map.Provinces[p].Lon!.Value, r.Lat, r.Lon) <= r.RadiusKm).ToArray()).ToArray();
         portLinks = new PortLink[]?[n];
         settledFactor = new double[defs.Count][];
         for (int d = 0; d < defs.Count; d++)
@@ -752,7 +759,7 @@ public sealed partial class Simulation
             var ds = Epi.Diseases[d];
             if (!ds.Established && def.ArrivalChanceYearly > 0 && Rng.Chance(def.ArrivalChanceYearly))
             {
-                int site = PickSite(def.ArrivalSites == "anywhere" ? allLand : def.ArrivalSites == "ports" ? allPorts : edgePorts, true);
+                int site = ArrivalSite(d);
                 if (site >= 0) Schedule(State.Day + Rng.Next(365), EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Outside, site);
             }
             if (ds.Established && def.ReservoirPerYear > 0)
@@ -763,12 +770,35 @@ public sealed partial class Simulation
                     // Endemic diseases flare up anywhere people crowd together; plague comes back by trade from
                     // beyond the map or from places it has struck before (rats and fleas).
                     int site = def.Endemic ? PickSite(allLand, false)
-                        : Rng.Chance(0.5) ? PickSite(def.ArrivalSites == "anywhere" ? allLand : def.ArrivalSites == "ports" ? allPorts : edgePorts, true)
+                        : Rng.Chance(0.5) ? ArrivalSite(d)
                         : PickStruckBefore(d);
                     if (site >= 0) Schedule(State.Day + Rng.Next(365), EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Reservoir, site);
                 }
             }
         }
+    }
+
+    /// <summary>Where an introduction from beyond the map lands: the disease's arrival sites; for "regions", an origin
+    /// region by weight, then one of its provinces by population (reservoirs lie among the herds, not in ports).</summary>
+    int ArrivalSite(int d)
+    {
+        var def = Data.Diseases[d];
+        if (def.ArrivalSites == "regions" && regionSites[d] is { } regions)
+        {
+            double total = 0;
+            for (int r = 0; r < regions.Length; r++) if (regions[r].Length > 0) total += Math.Max(0, def.ArrivalRegions[r].Weight);
+            if (total > 0)
+            {
+                double x = Rng.NextDouble() * total;
+                for (int r = 0; r < regions.Length; r++)
+                {
+                    if (regions[r].Length == 0) continue;
+                    x -= Math.Max(0, def.ArrivalRegions[r].Weight);
+                    if (x < 0 || r == regions.Length - 1) return PickSite(regions[r], false);
+                }
+            }
+        }
+        return PickSite(def.ArrivalSites == "anywhere" ? allLand : def.ArrivalSites == "ports" ? allPorts : edgePorts, true);
     }
 
     /// <summary>Weighted pick: by trading pops (ports) or by population.</summary>

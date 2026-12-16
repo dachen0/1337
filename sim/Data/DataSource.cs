@@ -31,8 +31,12 @@ public sealed class LayeredDataSource : IDataSource
 
     /// <param name="world">Optional world (worlds/&lt;id&gt;/) layered over the base: the base folders it replaces are
     /// hidden, everything else in it adds to or overrides the base like a mod. Mods go on top of the world.</param>
+    /// <summary>Id of the world layered over the base (worlds/&lt;id&gt;/); null for the fictional default.</summary>
+    public string? WorldId { get; }
+
     public LayeredDataSource(string baseDir, IEnumerable<ModInfo>? mods = null, WorldInfo? world = null)
     {
+        WorldId = world?.Id;
         var hidden = world?.Replaces.Select(d => d.Trim('/') + "/").ToArray() ?? Array.Empty<string>();
         layers.Add(("base", baseDir, hidden));
         if (world != null) layers.Add(("world " + world.Id, world.Path, Array.Empty<string>()));

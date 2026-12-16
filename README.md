@@ -37,11 +37,14 @@ godot --path game
 The game looks for `data/` and `mods/` next to the executable (exported builds) or in the repository root
 (when run from the editor). Override with `godot --path game -- --root=/some/dir`.
 
+The main menu offers the fictional world and every world under `worlds/` (such as the earth of 1337); start on one
+directly with `--world=earth`. A saved game reloads the world it was played on.
+
 ### Controls
 
 | Input | Action |
 |-------|--------|
-| Left click | Select a province or an army token. In the main menu, pick a country. |
+| Left click | Select a province or an army token. In the main menu, pick a country (or find it by name in the list). |
 | Right click | Order the selected army to march there. |
 | Drag (left or middle), WASD, arrows | Pan |
 | Mouse wheel | Zoom towards the cursor |
