@@ -200,9 +200,25 @@ public static class WarDialogs
             Ui.Text("Who is likely to join (and why some will stay out):", 13, Ui.Dim),
             Ui.Row(16, Ui.Column(2, Ui.Text("On our side", 13, Ui.Gold), ourAllies), Ui.Column(2, Ui.Text("On their side", 13, Ui.Gold), theirAllies)),
             oddsLabel,
+            DeclareWarSections(sim, target, player),
             Ui.Text($"After the peace there is a {sim.D.TruceYears}-year truce ({sim.D.TruceYearsWhitePeace} after a white peace).", 12, Ui.Dim),
             Ui.Row(8, Ui.Spacer(), declare, Ui.Btn("Cancel", Hud.CloseModal))));
         Rebuild();
+    }
+
+    /// <summary>Registered sections of the dialog (SectionHost.DeclareWar, Id = the target), e.g. the armies we could muster.</summary>
+    static Control DeclareWarSections(Simulation sim, int target, int player)
+    {
+        var col = Ui.Column(6);
+        var x = new SectionContext(sim, target, player);
+        foreach (var s in UiRegistry.I.SectionsOf(SectionHost.DeclareWar))
+        {
+            if (SectionBuilder.Build(s, x) is not { } c) continue;
+            if (s.Separator) col.AddChild(new HSeparator());
+            col.AddChild(c);
+        }
+        col.Visible = col.GetChildCount() > 0;
+        return col;
     }
 
     static void FillAllies(Simulation sim, VBoxContainer box, List<Simulation.ExpectedAlly> list, string none)

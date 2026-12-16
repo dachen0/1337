@@ -4,10 +4,7 @@
 `game/src/UI/UiRegistry.cs`. Do not edit `Hud.cs`, `TopBar.cs`, `MapModeBar.cs`, `MapView.cs`, `ProvincePanel.cs` or
 `Main.cs` to add a mode, section, panel, key or flag. A file joins by one method, found at start-up by its attribute:
 
-```csharp
-[UiModule]
-static void Register(UiRegistry r) { r.MapMode(...); r.Section(...); r.Panel(...); r.Alerts(...); }
-```
+`[UiModule] static void Register(UiRegistry r) { r.MapMode(...); r.Section(...); r.Panel(...); r.Alerts(...); }`
 
 **Map mode** (`DiseasePanel.cs`). `Color` is called per land province on each repaint (`Prepare` once before, for
 scales). The map repaints on ownership, diplomacy and focus changes, plus `Depends` and changes of `RepaintKey`. The
@@ -23,13 +20,14 @@ r.MapMode(new MapModeSpec
 });
 ```
 
-A sub-choice (a good, a practice) is a `Picker = () => new MyBar()` (see `TradeBar`); lines drawn on the map are a
-`r.MapLayer(new MapLayerSpec { Id = "trade", Create = () => new TradeLayer() })`.
+A sub-choice is `Picker = () => new MyBar()` (see `TradeBar`); map lines are `r.MapLayer(new MapLayerSpec {...})`.
 
 **Province or country section** (`TradeUi.cs`). `Build` adds controls to the column it gets; an empty column is not
 shown, and the host draws the rule above it (`Separator = false` continues the section before). Pick a tab from
 `Tabs` and an `Order` between the core ones (terrain 100, economy 200, food 300, market 400, pops 500, disease 600,
-jobs 700, buildings 800, military 900, owner 1000). `Host = SectionHost.Country` puts it in the country panel.
+jobs 700, buildings 800, military 900, owner 1000; the realm's holder lines are 210). Other hosts: `SectionHost.Country`
+(the country panel; until it lands, the end of the diplomacy panel), `SectionHost.Army` (army panel, `x.Id` the army)
+and `SectionHost.DeclareWar` (declare-war dialog, `x.Id` the target).
 
 ```csharp
 r.Section(new SectionSpec
@@ -76,10 +74,6 @@ r.Alerts(new AlertSource
 **Proof.** Build (`dotnet build game/Project1337.csproj`), then take a screenshot with your mode or panel open and look
 at it with the Read tool; Godot's output must have no `ERROR` (a section that throws shows its error in the panel):
 
-```sh
-$GODOT --rendering-method forward_plus --path game -- --seed=1 --play=VAE --days=30 --mode=disease \
-  --panel=chronicle:entries --select=capital --panel-scroll=600 --screenshot=$SCRATCH/shots/x.png --frames=60
-```
-
-Also `--world=earth`, `--tip=x,y` (prints the tooltip there), `--clicks=x,y|x,y`. Duplicate ids are refused with an
-error in the output.
+`$GODOT --rendering-method forward_plus --path game -- --seed=1 --play=VAE --days=30 --mode=disease --panel=chronicle:entries
+--select=capital --panel-scroll=600 --screenshot=$SCRATCH/shots/x.png --frames=60`; also `--world=earth`, `--tip=x,y`
+(prints that tooltip), `--clicks=x,y|x,y`. Duplicate ids are refused with an error in the output.

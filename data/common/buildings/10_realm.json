@@ -1,0 +1,9 @@
+// Buildings of the realm layer (docs/design/realm.md).
+// A royal castle makes its province a seat of the crown: grip spreads from it as from the capital (research: Edward
+// I's Welsh castles cost £8,000-25,000 each and took about 5 years; £15,000 is about 430 gold).
+{
+  "royal_castle": {
+    "description": "A royal castle with a constable and garrison: a new seat of the crown, from which its grip spreads.",
+    "cost": 300, "months": 48, "upkeep": 0.5, "modifiers": { "fort_level": 2, "defence": 0.15 }
+  }
+}

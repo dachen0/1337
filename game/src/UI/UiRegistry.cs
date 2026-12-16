@@ -217,7 +217,9 @@ public sealed class MapLayerSpec
 
 // ====================================================================== panel sections
 
-public enum SectionHost { Province, Country }
+/// <summary>Where a section is shown, and what its <see cref="SectionContext.Id"/> is: a province, a country, an army
+/// (army panel, below attrition), or the country war would be declared on (declare-war dialog, above the buttons).</summary>
+public enum SectionHost { Province, Country, Army, DeclareWar }
 
 /// <summary>Tabs of the province and country panels; a section names the one it belongs to.</summary>
 public static class Tabs
@@ -229,7 +231,7 @@ public static class Tabs
     public const string Finance = "Finance", Army = "Army", Policies = "Policies", Realm = "Realm", Ideas = "Ideas";
 }
 
-/// <summary>What a section is built for: a province (province panel) or a country (country panel), seen by the player.</summary>
+/// <summary>What a section is built for (a province, country, army or war target, by <see cref="SectionHost"/>), seen by the player.</summary>
 public readonly record struct SectionContext(Simulation Sim, int Id, int Player)
 {
     /// <summary>The province (province host).</summary>

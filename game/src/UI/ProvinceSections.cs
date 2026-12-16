@@ -472,7 +472,7 @@ public static class ProvinceSections
         body.AddChild(row);
     }
 
-    static GridContainer Grid(int columns, params Control[] cells)
+    public static GridContainer Grid(int columns, params Control[] cells)
     {
         var g = new GridContainer { Columns = columns };
         g.AddThemeConstantOverride("h_separation", 12);

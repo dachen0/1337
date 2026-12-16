@@ -103,13 +103,19 @@ public partial class MapView : Node2D
     public void Bind(Simulation s)
     {
         sim = s;
+        BindCountries(s);
+        highlight.Clear();
+        seenOwnership = -1;
+        dirty = true;
+    }
+
+    /// <summary>Sizes the country colour table; again when countries are born (a revolt makes one).</summary>
+    void BindCountries(Simulation s)
+    {
         countryRows = (s.State.Countries.Count + 255) / 256;
         countryColors = new byte[256 * countryRows * 4];
         countryTex = ImageTexture.CreateFromImage(Image.CreateFromData(256, countryRows, false, Image.Format.Rgba8, countryColors));
         mat.SetShaderParameter("country_colors", countryTex);
-        highlight.Clear();
-        seenOwnership = -1;
-        dirty = true;
     }
 
     public void SetMode(MapMode m) => SetMode(m.ToString());
@@ -177,6 +183,7 @@ public partial class MapView : Node2D
         var map = data!.Map;
         var spec = ModeSpec;
         var main = Main.I;
+        if (s.State.Countries.Count > 256 * countryRows) BindCountries(s);
         ctx.Sim = s;
         ctx.Focus = focus;
         ctx.Player = main.Player;
