@@ -108,7 +108,7 @@ public sealed partial class Simulation
     void EnsureNeighbours()
     {
         int n = State.Countries.Count;
-        if (neighbourVersion == OwnershipVersion && neighbourN == n) return;
+        if (neighbourVersion == OwnerVersion && neighbourN == n) return;
         borderCount = new int[n * n];
         for (int p = 0; p < State.Provinces.Length; p++)
         {
@@ -128,7 +128,8 @@ public sealed partial class Simulation
             for (int b = 0; b < n; b++) if (borderCount[a * n + b] > 0) l.Add(b);
             neighbourList[a] = l;
         }
-        neighbourVersion = OwnershipVersion;
+        secondList = new List<int>?[n];
+        neighbourVersion = OwnerVersion;
         neighbourN = n;
     }
 
@@ -148,14 +149,18 @@ public sealed partial class Simulation
 
     public bool AreNeighbours(int a, int b) => BorderLength(a, b) > 0;
 
-    /// <summary>Neighbours of neighbours that are not themselves neighbours, in id order.</summary>
-    public List<int> SecondNeighbours(int c)
+    List<int>?[] secondList = Array.Empty<List<int>?>();
+
+    /// <summary>Neighbours of neighbours that are not themselves neighbours, in id order (cached).</summary>
+    public IReadOnlyList<int> SecondNeighbours(int c)
     {
+        EnsureNeighbours();
+        if (secondList[c] is { } cached) return cached;
         var set = new SortedSet<int>();
         foreach (int n in Neighbours(c))
             foreach (int m in Neighbours(n))
                 if (m != c && !AreNeighbours(c, m)) set.Add(m);
-        return set.ToList();
+        return secondList[c] = set.ToList();
     }
 
     double[] strengthCache = Array.Empty<double>();
@@ -166,16 +171,13 @@ public sealed partial class Simulation
     {
         int n = State.Countries.Count;
         if (powerDay == State.Day && strengthCache.Length == n) return;
-        strengthCache = new double[n];
-        valueCache = new double[n];
+        if (strengthCache.Length != n) { strengthCache = new double[n]; valueCache = new double[n]; }
+        Array.Clear(strengthCache);
+        Array.Fill(valueCache, double.NaN);
         foreach (var a in State.Armies)
             strengthCache[a.Owner] += a.Men * (0.5 + 0.5 * Math.Min(1, a.Morale / Math.Max(0.1, MaxMorale(a))));
         for (int c = 0; c < n; c++)
-        {
-            if (!State.Countries[c].Alive) continue;
-            strengthCache[c] += State.Countries[c].Manpower * 0.5;
-            valueCache[c] = CountryValue(c);
-        }
+            if (State.Countries[c].Alive) strengthCache[c] += State.Countries[c].Manpower * 0.5;
         powerDay = State.Day;
     }
 
@@ -183,7 +185,13 @@ public sealed partial class Simulation
     public double Strength(int c) { EnsurePower(); return c >= 0 && c < strengthCache.Length ? strengthCache[c] : 0; }
 
     /// <summary>Value of the realm's land (its population), cached for the day.</summary>
-    public double RealmValue(int c) { EnsurePower(); return c >= 0 && c < valueCache.Length ? valueCache[c] : 0; }
+    public double RealmValue(int c)
+    {
+        EnsurePower();
+        if (c < 0 || c >= valueCache.Length || !State.Countries[c].Alive) return 0;
+        if (double.IsNaN(valueCache[c])) valueCache[c] = CountryValue(c);
+        return valueCache[c];
+    }
 
     int[] conquestCount = Array.Empty<int>();
     int[] unjustCount = Array.Empty<int>();
@@ -227,7 +235,7 @@ public sealed partial class Simulation
     public double Threat(int a, int c, Breakdown? b = null)
     {
         if (a == c || a < 0 || c < 0 || !State.Countries[c].Alive || !State.Countries[a].Alive) return 0;
-        if (AllianceBetween(a, c) != null || OverlordOf(a) == c || OverlordOf(c) == a) return 0;
+        if (Allied(a, c) || OverlordOf(a) == c || OverlordOf(c) == a) return 0;
         double reach;
         if (AreNeighbours(a, c)) reach = 1;
         else
@@ -250,29 +258,45 @@ public sealed partial class Simulation
         return (power + growth + unjust) * reach;
     }
 
-    List<(int Country, double Threat)>[] threatCache = Array.Empty<List<(int, double)>>();
-    int threatDay = -1;
+    List<(int Country, double Threat)>[] fearIndex = Array.Empty<List<(int, double)>>();
+    List<Fear>? fearSource;
 
-    /// <summary>Countries that threaten c (threat above zero), in id order, cached for the day.</summary>
+    /// <summary>
+    /// The month's threat assessment: for every country, the neighbours and their neighbours that threaten it.
+    /// Run on the first of the month (and at the start of a game); kept in the state.
+    /// </summary>
+    internal void AssessThreats()
+    {
+        var fears = new List<Fear>();
+        var cand = new SortedSet<int>();
+        foreach (var c in State.Countries)
+        {
+            if (!c.Alive) continue;
+            cand.Clear();
+            foreach (int x in Neighbours(c.Id)) cand.Add(x);
+            foreach (int x in SecondNeighbours(c.Id)) cand.Add(x);
+            foreach (int x in cand)
+            {
+                double t = Threat(c.Id, x);
+                if (t > 0) fears.Add(new Fear { From = c.Id, Of = x, Value = Math.Round(t, 3) });
+            }
+        }
+        Dip.Fears = fears;
+    }
+
+    /// <summary>Countries that threaten c (threat above zero) in id order, from this month's assessment.</summary>
     public IReadOnlyList<(int Country, double Threat)> Threats(int c)
     {
         int n = State.Countries.Count;
-        if (threatDay != State.Day || threatCache.Length != n)
+        if (!ReferenceEquals(fearSource, Dip.Fears) || fearIndex.Length != n)
         {
-            threatCache = new List<(int, double)>[n];
-            threatDay = State.Day;
+            fearIndex = new List<(int, double)>[n];
+            for (int i = 0; i < n; i++) fearIndex[i] = new List<(int, double)>();
+            foreach (var f in Dip.Fears)
+                if (f.From < n && f.Of < n && State.Countries[f.Of].Alive) fearIndex[f.From].Add((f.Of, f.Value));
+            fearSource = Dip.Fears;
         }
-        if (threatCache[c] != null) return threatCache[c];
-        var l = new List<(int, double)>();
-        var cand = new SortedSet<int>(Neighbours(c));
-        foreach (int m in SecondNeighbours(c)) cand.Add(m);
-        foreach (int x in cand)
-        {
-            double t = Threat(c, x);
-            if (t > 0) l.Add((x, t));
-        }
-        threatCache[c] = l;
-        return l;
+        return c >= 0 && c < n ? fearIndex[c] : Array.Empty<(int, double)>();
     }
 
     double ThreatFromList(int a, int x)
@@ -373,12 +397,54 @@ public sealed partial class Simulation
         return null;
     }
 
-    bool CulturalClaim(int a, int p)
+    List<int>?[] culturalCache = Array.Empty<List<int>?>();
+    int culturalDay = -1;
+
+    /// <summary>Provinces next to a's land, held by a realm of another culture, whose people share a's culture (cached for the day).</summary>
+    public IReadOnlyList<int> CulturalClaims(int a)
     {
-        int owner = State.Provinces[p].Owner;
+        int n = State.Countries.Count;
+        if (culturalDay != State.Day || culturalCache.Length != n)
+        {
+            culturalCache = new List<int>?[n];
+            culturalDay = State.Day;
+        }
+        if (culturalCache[a] is { } cached) return cached;
+        var l = new List<int>();
         int culture = State.Countries[a].PrimaryCulture;
-        if (State.Countries[owner].PrimaryCulture == culture || !BordersCountry(p, a)) return false;
-        return MajorityOf(p).Culture == culture;
+        foreach (int p in ProvincesOf(a))
+            foreach (int q in Map.Provinces[p].Neighbors)
+            {
+                int o = State.Provinces[q].Owner;
+                if (o < 0 || o == a || Map.Provinces[q].Sea || State.Countries[o].PrimaryCulture == culture || l.Contains(q)) continue;
+                if (MajorityCulture(q) == culture) l.Add(q);
+            }
+        l.Sort();
+        culturalCache[a] = l;
+        return l;
+    }
+
+    bool CulturalClaim(int a, int p) => CulturalClaims(a).Contains(p);
+
+    double[] cultureSums = Array.Empty<double>();
+
+    /// <summary>The province's largest culture (as <see cref="MajorityOf"/>, without allocating).</summary>
+    int MajorityCulture(int p)
+    {
+        var pops = State.Provinces[p].Pops;
+        if (pops.Count == 0) return -1;
+        if (pops.Count == 1) return pops[0].Culture;
+        int n = Data.Cultures.All.Count;
+        if (cultureSums.Length < n) cultureSums = new double[n];
+        foreach (var g in pops) if (g.Culture >= 0 && g.Culture < n) cultureSums[g.Culture] += g.Size;
+        int best = -1; double bestV = double.MinValue;
+        foreach (var g in pops)
+        {
+            if (g.Culture < 0 || g.Culture >= n) continue;
+            if (cultureSums[g.Culture] > bestV) { bestV = cultureSums[g.Culture]; best = g.Culture; }
+        }
+        foreach (var g in pops) if (g.Culture >= 0 && g.Culture < n) cultureSums[g.Culture] = 0;
+        return best;
     }
 
     /// <summary>Provinces of b that a claims as lost land or by culture (not the dynastic claim to everything).</summary>
@@ -497,18 +563,48 @@ public sealed partial class Simulation
         EnsureHistory();
         if (a < lostClaims.Length)
             foreach (int p in lostClaims[a]) if (State.Provinces[p].Owner == b) return true;
-        int culture = State.Countries[a].PrimaryCulture;
-        if (State.Countries[b].PrimaryCulture == culture || !AreNeighbours(a, b)) return false;
-        foreach (int p in ProvincesOf(b))
-            if (BordersCountry(p, a) && MajorityOf(p).Culture == culture) return true;
+        if (!AreNeighbours(a, b)) return false;
+        foreach (int p in CulturalClaims(a)) if (State.Provinces[p].Owner == b) return true;
         return false;
     }
 
     // ------------------------------------------------------------------ alliances, guarantees, homage
 
+    bool[] allyMatrix = Array.Empty<bool>();
+    int[] overlordCache = Array.Empty<int>();
+    int bondsDay = -1, bondsN;
+
+    /// <summary>Alliance and homage lookups, rebuilt once a day and whenever a bond changes.</summary>
+    void EnsureBonds()
+    {
+        int n = State.Countries.Count;
+        if (bondsDay == State.Day && bondsN == n) return;
+        if (allyMatrix.Length != n * n) allyMatrix = new bool[n * n];
+        else Array.Clear(allyMatrix);
+        foreach (var al in Dip.Alliances) { allyMatrix[al.A * n + al.B] = true; allyMatrix[al.B * n + al.A] = true; }
+        if (overlordCache.Length != n) overlordCache = new int[n];
+        Array.Fill(overlordCache, -1);
+        foreach (var h in Dip.Homages) overlordCache[h.Subject] = h.Overlord;
+        bondsDay = State.Day;
+        bondsN = n;
+    }
+
+    void BondsChanged()
+    {
+        bondsDay = -1;
+        DiplomacyVersion++;
+    }
+
+    public bool Allied(int a, int b)
+    {
+        if (a == b || a < 0 || b < 0) return false;
+        EnsureBonds();
+        return allyMatrix[a * bondsN + b];
+    }
+
     public Alliance? AllianceBetween(int a, int b)
     {
-        if (a == b) return null;
+        if (!Allied(a, b)) return null;
         int lo = Math.Min(a, b), hi = Math.Max(a, b);
         foreach (var al in Dip.Alliances) if (al.A == lo && al.B == hi) return al;
         return null;
@@ -534,8 +630,9 @@ public sealed partial class Simulation
 
     public int OverlordOf(int c)
     {
-        foreach (var h in Dip.Homages) if (h.Subject == c) return h.Overlord;
-        return -1;
+        if (c < 0) return -1;
+        EnsureBonds();
+        return c < overlordCache.Length ? overlordCache[c] : -1;
     }
 
     public List<int> SubjectsOf(int c) => Dip.Homages.Where(h => h.Overlord == c).Select(h => h.Subject).ToList();
@@ -587,7 +684,7 @@ public sealed partial class Simulation
             RulerA = State.Countries[lo].Ruler, RulerB = State.Countries[hi].Ruler,
         });
         Dip.Stats.AlliancesFormed++;
-        DiplomacyVersion++;
+        BondsChanged();
         Post(MessageKind.Info, $"{CountryName(a)} and {CountryName(b)} made a{(kind == AllianceKind.Full ? "n" : " defensive")} alliance.", a, b);
     }
 
@@ -599,7 +696,7 @@ public sealed partial class Simulation
         Dip.Stats.AlliancesBroken++;
         AddTrust(a, -D.BreakAllianceTrust);
         AddGrievance(b, a, GrievanceKind.BrokeAlliance, -20, 15);
-        DiplomacyVersion++;
+        BondsChanged();
         Post(MessageKind.Bad, $"{CountryName(a)} broke off its alliance with {CountryName(b)}.", a, b);
     }
 
@@ -610,13 +707,13 @@ public sealed partial class Simulation
         Dip.Alliances.RemoveAll(al => al.A == subject || al.B == subject);
         Dip.Guarantees.RemoveAll(g => g.Guarantor == subject);
         Dip.Stats.HomagesSworn++;
-        DiplomacyVersion++;
+        BondsChanged();
         Post(MessageKind.Major, $"The ruler of {CountryName(subject)} did homage to the ruler of {CountryName(overlord)}.", subject, overlord);
     }
 
     void EndHomage(int overlord, int subject)
     {
-        if (Dip.Homages.RemoveAll(h => h.Overlord == overlord && h.Subject == subject) > 0) DiplomacyVersion++;
+        if (Dip.Homages.RemoveAll(h => h.Overlord == overlord && h.Subject == subject) > 0) BondsChanged();
     }
 
     // ------------------------------------------------------------------ calls to arms
@@ -751,7 +848,7 @@ public sealed partial class Simulation
             if (ra == al.RulerA && rb == al.RulerB) continue;
             Dip.Alliances.Remove(al);
             Dip.Stats.AlliancesLapsed++;
-            DiplomacyVersion++;
+            BondsChanged();
             int changed = ra != al.RulerA ? al.A : al.B;
             Post(MessageKind.Info, $"The alliance between {CountryName(al.A)} and {CountryName(al.B)} lapsed with the new ruler of {CountryName(changed)}.", al.A, al.B);
         }
@@ -785,6 +882,7 @@ public sealed partial class Simulation
         Dip.Tributes.RemoveAll(t => t.Payer == c || t.Receiver == c);
         Dip.Calls.RemoveAll(x => x.Caller == c || x.Called == c);
         if (Dip.Grievances.RemoveAll(g => g.From == c || g.Against == c) > 0) grievDirty = true;
-        DiplomacyVersion++;
+        Dip.Fears = Dip.Fears.Where(f => f.From != c && f.Of != c).ToList();
+        BondsChanged();
     }
 }

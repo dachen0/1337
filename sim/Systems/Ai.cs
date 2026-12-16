@@ -20,7 +20,7 @@ public sealed class Ai
     public void DailyUpdate()
     {
         int day = St.Day;
-        if (St.Diplomacy.Calls.Count > 0) AnswerCalls();
+        if (St.Diplomacy.Calls.Count > 0) T("ai.calls", AnswerCalls);
         foreach (var c in St.Countries)
         {
             if (!c.Alive || s.IsPlayer(c.Id)) continue;
@@ -30,7 +30,7 @@ public sealed class Ai
         {
             if (a.Removed || s.IsPlayer(a.Owner) || a.Retreating || s.InBattle(a)) continue;
             bool idle = a.Path.Count == 0;
-            if ((idle && (day + a.Id) % 3 == 0) || (day + a.Id) % 10 == 0) Operational(a);
+            if ((idle && (day + a.Id) % 3 == 0) || (day + a.Id) % 10 == 0) T("ai.operational", () => Operational(a));
         }
     }
 
@@ -38,15 +38,23 @@ public sealed class Ai
 
     void Strategic(Country c)
     {
-        foreach (var w in s.WarsOf(c.Id)) HandlePeace(c, w);
+        T("ai.peace", () => { foreach (var w in s.WarsOf(c.Id)) HandlePeace(c, w); });
         if (!c.Alive) return;
-        Build(c);
-        Recruit(c);
-        if ((St.Day / 30 + c.Id) % 3 == 0) Diplomacy(c);
-        ConsiderWar(c);
+        T("ai.build", () => Build(c));
+        T("ai.recruit", () => Recruit(c));
+        if ((St.Day / 30 + c.Id) % 3 == 0) T("ai.diplomacy", () => Diplomacy(c));
+        T("ai.war", () => ConsiderWar(c));
     }
 
     public double Power(int c) => s.Strength(c);
+
+    void T(string name, Action a)
+    {
+        if (s.Profiler == null) { a(); return; }
+        long t = System.Diagnostics.Stopwatch.GetTimestamp();
+        a();
+        s.Profiler(name, System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds);
+    }
 
     // ------------------------------------------------------------------ war and peace
 
@@ -256,16 +264,24 @@ public sealed class Ai
             return;
         }
         var allies = s.AlliesOf(c.Id);
-        foreach (int a in allies)
-            if (!s.SameSide(c.Id, a) && s.Opinion(c.Id, a) < -25 && s.Rng.Chance(0.3)) { s.Execute(new BreakAllianceCmd(c.Id, a)); return; }
+        if ((St.Day / 90 + c.Id) % 4 == 0)
+            foreach (int a in allies)
+                if (!s.SameSide(c.Id, a) && s.Opinion(c.Id, a) < -25 && s.Rng.Chance(0.3)) { s.Execute(new BreakAllianceCmd(c.Id, a)); return; }
         if (allies.Count >= D.AiMaxAlliances || s.AtWarAny(c.Id)) return;
-        var cand = new SortedSet<int>(s.Neighbours(c.Id));
-        foreach (int x in s.SecondNeighbours(c.Id)) cand.Add(x);
-        int best = -1; double bestScore = D.AllianceAcceptThreshold + 5;
-        foreach (int x in cand)
+        // Alliances are sought now and then, and for a reason: something to fear, or no friend at all.
+        if ((St.Day / 90 + c.Id) % 4 != 2 || (s.Threats(c.Id).Count == 0 && allies.Count > 0)) return;
+        // A quick first look (shared fears, strength, distance), then the full weighing for the few best.
+        var cand = new List<(int X, double Score)>();
+        foreach (int x in s.Neighbours(c.Id).Concat(s.SecondNeighbours(c.Id)))
         {
-            if (s.IsPlayer(x) || s.CannotProposeAlliance(c.Id, x, AllianceKind.Defensive) != null || s.AllianceBetween(c.Id, x) != null) continue;
-            if (s.OverlordOf(x) >= 0) continue;
+            if (s.IsPlayer(x) || s.Allied(c.Id, x) || s.OverlordOf(x) >= 0 || s.CannotProposeAlliance(c.Id, x, AllianceKind.Defensive) != null) continue;
+            double quick = s.CommonThreat(c.Id, x).Value + Math.Clamp(8 * Math.Log2(Math.Max(0.01, s.Strength(x) / Math.Max(500, s.Strength(c.Id)))), -15, 15)
+                           + (s.AreNeighbours(c.Id, x) ? 0 : -10) + (St.Countries[x].Religion == c.Religion ? 15 : -20);
+            cand.Add((x, quick));
+        }
+        int best = -1; double bestScore = D.AllianceAcceptThreshold + 5;
+        foreach (var (x, _) in cand.OrderByDescending(k => k.Score).ThenBy(k => k.X).Take(4))
+        {
             double want = s.AllianceAcceptance(c.Id, x, AllianceKind.Defensive);
             if (want <= bestScore) continue;
             if (s.AllianceAcceptance(x, c.Id, AllianceKind.Defensive) < D.AllianceAcceptThreshold) continue;

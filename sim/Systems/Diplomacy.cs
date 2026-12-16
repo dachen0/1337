@@ -375,7 +375,7 @@ public sealed partial class Simulation
         {
             case CallKind.Defensive:
                 var al = AllianceBetween(x, caller);
-                if (al != null) { Dip.Alliances.Remove(al); Dip.Stats.AlliancesBroken++; ended = " The alliance is at an end."; }
+                if (al != null) { Dip.Alliances.Remove(al); Dip.Stats.AlliancesBroken++; BondsChanged(); ended = " The alliance is at an end."; }
                 break;
             case CallKind.Guarantee:
                 Dip.Guarantees.RemoveAll(g => g.Guarantor == x && g.Protected == caller);
@@ -715,5 +715,6 @@ public sealed partial class Simulation
         PayTributes();
         LapseBonds();
         if (Date.Month == 1) YearlyDiplomacy();
+        AssessThreats();
     }
 }

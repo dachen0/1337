@@ -27,6 +27,8 @@ public sealed partial class Simulation
 
     /// <summary>Bumped whenever province owners or controllers change (map needs repainting).</summary>
     public int OwnershipVersion;
+    /// <summary>Bumped when a province changes owner (not controller): borders and neighbours depend only on this.</summary>
+    public int OwnerVersion;
     public int ArmyVersion;
     public int DiplomacyVersion;
     public int EconomyVersion;
@@ -118,6 +120,7 @@ public sealed partial class Simulation
             sim.UpdateCountryStats(c);
             c.Manpower = c.MaxManpower;
         }
+        sim.AssessThreats();
         return sim;
     }
 
@@ -265,6 +268,7 @@ public sealed partial class Simulation
         ps.SiegeProgress = 0;
         ownedDirty = true;
         OwnershipVersion++;
+        OwnerVersion++;
     }
 
     public void SetController(int province, int controller)

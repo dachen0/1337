@@ -205,6 +205,14 @@ public sealed class DiplomacyStats
     public int HomagesSworn;
 }
 
+/// <summary>How much a country fears another, assessed on the first of each month (see Simulation.AssessThreats).</summary>
+public sealed class Fear
+{
+    public int From;
+    public int Of;
+    public double Value;
+}
+
 public sealed class DiplomacyState
 {
     public List<Alliance> Alliances = new();
@@ -216,6 +224,8 @@ public sealed class DiplomacyState
     public List<CallToArms> Calls = new();
     /// <summary>Indexed by country id; grown on demand (countries can appear during the game).</summary>
     public List<CountryDiplomacy> Countries = new();
+    /// <summary>The month's threat assessment, sorted by From then Of (stored so that a game loaded mid-month goes on identically).</summary>
+    public List<Fear> Fears = new();
     public List<WarRecord> History = new();
     public DiplomacyStats Stats = new();
 }

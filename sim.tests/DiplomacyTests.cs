@@ -274,7 +274,9 @@ public class DiplomacyTests
         double before = sim.Opinion(n1, n2);
         foreach (int p in sim.ProvincesOf(x).Take(8))
             sim.State.Diplomacy.Cessions.Add(new Cession { Province = p, From = n1, To = x, Day = sim.State.Day });
-        sim.Tick();
+        // Fears are assessed on the first of the month.
+        do sim.Tick(); while (!sim.Date.IsFirstOfMonth);
+        Assert.Contains(sim.State.Diplomacy.Fears, f => f.From == n2 && f.Of == x);
         var bd = new Breakdown();
         double t = sim.Threat(n2, x, bd);
         Assert.True(t > 0);
