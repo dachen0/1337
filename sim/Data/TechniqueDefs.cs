@@ -190,6 +190,12 @@ public sealed class AdvanceDef : Def
     public List<string> Goods = new();
     /// <summary>Only recognised in provinces of these terrains; empty: anywhere.</summary>
     public List<string> Terrain = new();
+    /// <summary>Only recognised in one of the world's larger towns: this share of the land provinces, most townspeople
+    /// (burghers) first, ranked each new year; 0: anywhere. Public clocks and universities are town things.</summary>
+    public double Town;
+    /// <summary>What people began to do where it was first practised, for the chronicle ("fullers began to full cloth
+    /// with water-driven hammers"): no inventors, no discoveries.</summary>
+    public string Began = "";
     /// <summary>Calibration only (the CLI compares against it); the simulation never reads it.</summary>
     public int Historical;
 

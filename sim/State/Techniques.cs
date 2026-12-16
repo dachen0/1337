@@ -24,6 +24,10 @@ public sealed class KnowHowState
     public List<ClassGrievance> Grievances = new();
     /// <summary>Thousands of people per province at the last monthly check (sudden losses cost depth).</summary>
     public float[] LastPop = Array.Empty<float>();
+    /// <summary>Towns as of the last new year: provinces (ascending) among the largest towns an advance needs, and
+    /// their rank as a share of land provinces with more townspeople (<see cref="Sim.Data.AdvanceDef.Town"/>).</summary>
+    public List<int> Towns = new();
+    public List<float> TownSizes = new();
 }
 
 public sealed class PracticeState
@@ -44,6 +48,8 @@ public sealed class AdvanceState
     public List<int> RealmDays = new();
     /// <summary>Realms where it was announced as common practice (sorted).</summary>
     public List<int> Common = new();
+    /// <summary>Times a realm has come to practise it since the start (the first few go in the chronicle as major).</summary>
+    public int Reached;
 }
 
 public sealed class ArmyHome

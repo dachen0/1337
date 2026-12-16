@@ -4,9 +4,13 @@
 
 Built in wave 2 on branch `agent/technique`. The research note is `docs/research/technique.md`. Code:
 `sim/Systems/Technique.cs` (model and effects), `sim/Systems/TechniqueLevers.cs` (ruler's levers and AI),
-`sim/State/Techniques.cs`, `sim/Data/TechniqueDefs.cs`, `game/src/UI/TechniquePanel.cs`, and the CLI report
-`tools/Cli/TechniqueStats.cs` (`run --technique`). Data: `common/practices`, `common/advances`,
-`common/practice_defines`, `common/buildings/10_know_how.json`.
+`sim/Systems/TechniqueAccess.cs` (accessors for other systems, finance, chronicle and ledger),
+`sim/Systems/TechniqueCache.cs` (hot-path caches), `sim/Systems/TechniqueTowns.cs`, `sim/State/Techniques.cs`,
+`sim/Data/TechniqueDefs.cs`, `game/src/UI/TechniquePanel.cs`, and the CLI report `tools/Cli/TechniqueStats.cs`
+(`run --technique`). Data: `common/practices`, `common/advances`, `common/practice_defines`,
+`common/buildings/10_know_how.json`, `common/defines/04_know_how.json`. Merged with realism (finance, chronicle,
+diplomacy v2, climate, markets, the earth world). `know_how_enabled: false` (or the mod `know_how_off`) switches it
+off with behaviour and saves exactly as without it.
 
 ## Goal
 
@@ -78,14 +82,16 @@ on the market if it buys abroad and is not in debt. Buying costs gold per regime
 workshops lag, and it teaches the realm nothing.
 
 **Advances.** 52 advances (`common/advances`) each need depths in one to three practices, some only on the coast or
-with certain goods or terrain. One is recognised wherever its depths are met (the realm loses it only 0.15 below).
+with certain goods or terrain. One is recognised wherever its depths are met (the realm loses it only 0.15 below). Public clocks and universities
+are town things: they are recognised only in one of the world's larger towns (the first 15% and 4% of provinces by
+townspeople, ranked each new year and saved).
 Seven unlock buildings: university, printing house, paper mill, ironworks, gun foundry, bastion fort, shipyard. A
 crossing is **independent** when no land neighbour, port on the same sea or place in the realm had it.
 
 **Effects** go through existing systems as named modifier sources (new ModKeys `harvest_variability`, `interest`,
 `quarantine`, `technique_spread`, `shipping`). Husbandry: harvest, its variability, population capacity. Gunnery:
 siege ability of the paymaster's armies, combat, upkeep. Drill: combat and morale by where an army was raised.
-Building: build cost, defence. Credit: interest, traders' output. Administration: tax efficiency, upkeep. Medicine:
+Building: build cost, defence. Credit: lenders' rates (`LoanRate` in Finance.cs), traders' output. Administration: tax efficiency, upkeep. Medicine:
 quarantine, growth. Letters: spread of know-how. Cloth, mining, machines, ironworking, shipbuilding, navigation:
 output of their jobs.
 
@@ -101,9 +107,12 @@ output of their jobs.
   road.
 - **Province panel.** A short section: the three practices the place is best at, or the practice shown on the map
   in that mode, with tooltips; the advances practised here; and a button for the realm's panel.
-- **Messages.** The world's first crossing of an advance is a Major message. The player is told when an advance is
-  first practised in the realm, when it becomes common there (half the people), when it is lost, and when hired
-  masters arrive.
+- **Messages and chronicle.** The first three realms to practise an advance after the start are Major messages and
+  chronicle entries with the place, worded as what people there began to do ("At Tiyukornul (Feakoovaia), merchants
+  began to keep their books by double entry"), never as an invention. Every other realm's first is a Notable entry
+  for that realm (a message for the player). The player is also told when an advance becomes common (half the
+  people), when it is lost, and when hired masters arrive. The ledger keeps each realm's depth in gunnery,
+  fortification, shipbuilding, letters and credit, and the world's frontier, every year (`depth_<practice>`).
 - **Automation.** `--technique` opens the panel and `--practice=gunnery` picks the practice for the map mode.
 
 ## AI
@@ -111,7 +120,10 @@ output of their jobs.
 Once a year each AI realm:
 
 - buys guns abroad while at war if its workshops are at least 0.5 behind and it has gold, and stops in peace or
-  debt;
+  in financial straits (Finance.cs: forced loans, arrears, or no lender and less than a month's expenses). A crown in
+  straits also hires no masters and builds nothing for know-how, no one sells it arms abroad, and the player's Hire
+  refuses. Arms bought abroad are a monthly expense line (`TechniqueExpenses` in CountryExpenses), so an empty
+  treasury borrows for them like any other charge;
 - with probability 0.35 at war or 0.15 at peace, and with six months' income in hand, hires masters for its capital
   in the practice with the largest gap (×1.5 for arms practices at war);
 - now and then (30% a year, with gold to spare) builds one know-how building in a large town where the advance is
@@ -142,23 +154,33 @@ Three 400-year runs (seeds 1–3, `run --years 400 --technique`) against `docs/r
 - **Hooks.** Each hook is one guarded line:
   - `Run("technique", DailyTechnique)` in Tick;
   - the MastersArrive dispatch;
-  - `InitTechniques` in NewGame;
+  - `InitTechniques` in NewGame, after the markets' trade warm-up (the hooks are off until then);
   - `TechniqueProvinceSources` and `TechniqueCountrySources` in ProvinceMod and CountryModSources;
   - `TechniqueSatisfaction`;
-  - interest and `TechniqueExpenses` in CountryExpenses;
+  - `TechniqueExpenses` in CountryExpenses (beside finance's expense lines), `TechniqueLoanRate` in LoanRate;
   - `TechniqueBuildingBlock` in CannotBuild;
-  - `TechniqueJobFactor` in SlotValue, and `TechniqueOutputNotes` in the output breakdown;
-  - army morale, combat and siege in Military.cs;
-  - harvest variability in Harvest.cs;
+  - `TechniqueJobFactor` in SlotValue (times the markets' slot value), and `TechniqueOutputNotes` in the output
+    breakdown;
+  - army morale, combat and siege in Military.cs (one term each, for the battles rewrite to replace with the
+    accessors below);
+  - `TechniqueHarvestSwing` in YieldVariability;
   - `QuarantineStops` in Disease.cs;
   - `IsKnowHowBuilding` in Ai.Build.
-- **Stepping and determinism.** Depths step yearly (rounded to 1e-4), losses quarterly. Randomness (masters,
-  expulsions) uses State.Rng only; no dictionary is iterated.
-- **Caches** (use depth, realm depth and best, job factors, grievances) are pure functions of saved state, keyed by
-  practice versions and OwnershipVersion, and rebuilt on first use after a load. Saved know-how is matched to the
-  data by id, so adding or removing a modded practice does not shift depths.
-- **Cost.** 0.045 ms per simulated day for the system itself (200 and 400 years). Against the base run side by side
-  over 200 years: AI +0.07, economy +0.04, population +0.04 ms a day, partly from the extra buildings and jobs.
+- **Accessors for other systems** (`TechniqueAccess.cs`), all cheap: `PracticeDepth(country, practice)` (what the
+  crown can field: its best workshop, or what it buys abroad unless in straits), `PracticeDepthAt(province,
+  practice)`, `GunneryDepth(country)`, `GunneryDepthAt(province)`, `FortificationDepth(country)`,
+  `FortificationDepthAt(province)`, `ShipbuildingDepth(port)`, `HasAdvance(country, id)`, `HasAdvanceAt(province,
+  id)`, `PracticeIndex(id)`, `KnowHowOn`. About 1 for a typical place in 1337, 2–4 at the frontier later; 0 or false
+  when know-how is off.
+- **Stepping and determinism.** Depths step yearly (rounded to 1e-4), losses quarterly, towns are ranked each new
+  year. Randomness (masters, expulsions) uses State.Rng only; no dictionary is iterated.
+- **Caches** are pure functions of saved state and rebuilt on first use after a load: use depth, realm depth and
+  best (practice versions, OwnershipVersion), and on the hot paths (`TechniqueCache.cs`) the summed province and
+  realm effects per modifier key and the job factors per province, label, class and goods job. These are dropped
+  whenever a depth changes (the yearly step, losses, masters arriving), ownership or a capital changes. Modifier keys
+  are found by reference, so a hook that does not apply costs a pointer lookup. Saved know-how is matched to the data
+  by id, so adding or removing a modded practice does not shift depths.
+- **Cost.** See the performance section of the report for the merged branch.
 
 ## Open questions
 

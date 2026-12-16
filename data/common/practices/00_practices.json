@@ -70,10 +70,10 @@
     "name": "Powder and gunnery", "field": "war",
     "description": "Making powder and guns and using them: the arsenal's practice. Learned fastest in war, from the enemy, and from hired gunners.",
     "activity": [
-      { "kind": "war", "weight": 0.1 },
+      { "kind": "war", "weight": 1.0 },
       { "kind": "jobs", "jobs": ["Gun founders"], "weight": 6 },
       { "kind": "sieges", "weight": 0.5 },
-      { "kind": "armies", "weight": 0.05 },
+      { "kind": "armies", "weight": 0.5 },
       { "kind": "income", "weight": 0.01 }
     ],
     "activity_half": 0.6, "doing": 0.08, "diminish": 3, "leans_on": { "founding": 1.5, "ironworking": 2.0 },
@@ -86,7 +86,7 @@
       { "key": "combat_ability", "scope": "army", "per_depth": 0.08, "base": 2.4, "min": 0, "max": 0.3 },
       { "key": "army_maintenance", "scope": "realm", "per_depth": 0.04, "base": 1.5, "min": 0, "max": 0.2 }
     ],
-    "buy": { "cost_per_regiment": 0.03, "label": "Guns and powder" }
+    "buy": { "cost_per_regiment": 1.0, "label": "Guns and powder" }
   },
   "drill": {
     "name": "Arms and drill", "field": "war",
@@ -94,9 +94,11 @@
     "practitioners": "peasants",
     "activity": [
       { "kind": "armies", "weight": 1 },
-      { "kind": "war", "weight": 0.05 }
+      { "kind": "war", "weight": 0.3 },
+      { "kind": "class", "class": "nobles", "weight": 1 },
+      { "kind": "class", "class": "burghers", "weight": 0.05 }
     ],
-    "activity_half": 1.5, "doing": 0.03, "diminish": 3, "leans_on": { "administration": 2.0, "ironworking": 2.0 },
+    "activity_half": 0.3, "doing": 0.03, "diminish": 3, "leans_on": { "administration": 2.0, "ironworking": 2.0 },
     "catch_up": 0.03, "routes": { "land": 0.5, "sea": 0.2, "court": 1.0, "culture": 0.3, "war": 1.5 },
     "forget": 0.025, "floor": 0.3, "fragility": 0.2, "masters": 3,
     "start": { "level": 0.6, "activity": 0.5, "centres": 3, "radius_km": 400, "bump": 0.6 },

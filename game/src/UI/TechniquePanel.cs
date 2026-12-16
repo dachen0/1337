@@ -350,7 +350,7 @@ public partial class TechniquePanel : PanelContainer
 
     static string Needs(Simulation sim, AdvanceDef def) =>
         string.Join(", ", def.Needs.Select(x => $"{sim.Data.Practices[x.Practice].Name.ToLowerInvariant()} reaches {Ui.F(x.Depth, 2)}")) +
-        (def.Coastal ? " on the coast" : "");
+        (def.Coastal ? " on the coast" : "") + (def.Town > 0 ? $", in one of the largest towns (the first {Ui.F(def.Town * 100, 0)}% of provinces by townspeople)" : "");
 
     void AddComing(Simulation sim, int c)
     {
@@ -376,7 +376,8 @@ public partial class TechniquePanel : PanelContainer
         {
             var def = sim.Data.Advances[a];
             var lacking = def.Needs.Where(x => sim.Depth(x.Practice, p) < x.Depth)
-                .Select(x => $"{sim.Data.Practices[x.Practice].Name.ToLowerInvariant()} {Ui.F(sim.Depth(x.Practice, p), 2)} of {Ui.F(x.Depth, 2)}");
+                .Select(x => $"{sim.Data.Practices[x.Practice].Name.ToLowerInvariant()} {Ui.F(sim.Depth(x.Practice, p), 2)} of {Ui.F(x.Depth, 2)}")
+                .Concat(def.Town > 0 && sim.KnowHowTown(p) >= def.Town ? new[] { $"a larger town (among the first {Ui.F(def.Town * 100, 0)}%)" } : Array.Empty<string>());
             var st = sim.State.KnowHow.Advances[a];
             string elsewhere = st.FirstDay >= 0 ? $"Already practised in {st.Realms.Count} realms, first in {new Date(st.FirstDay).Year}." : "Not yet practised anywhere.";
             body.AddChild(Ui.Text($"{def.Name}: {sim.ProvinceName(p)} needs " + string.Join(", ", lacking), 13, null,

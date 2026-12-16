@@ -84,10 +84,8 @@ public sealed partial class Simulation
     byte[] khRoute = Array.Empty<byte>();            // main route of its gain (scratch)
     int[] khNbrStart = Array.Empty<int>(), khNbr = Array.Empty<int>();  // land neighbours, CSR (-1 for sea)
     float[] khNbrDays = Array.Empty<float>();        // 1 / travel days to each
-    // Per province: job-output factors by slot label (reference-equal strings from the data), rebuilt when depths change.
-    (string Source, int Class, double Factor)[]?[] khJobFactors = Array.Empty<(string, int, double)[]?>();
-    int[] khJobHint = Array.Empty<int>();             // where the next lookup in each province's factors starts (speed only)
-    int[] khJobFactorStamp = Array.Empty<int>();
+    // Value caches (TechniqueCache.cs): pure functions of the saved depths, ownership and capitals, dropped whenever
+    // a depth changes (the yearly step, losses, masters arriving).
     int khDepthStamp;
     bool[] khHasJobFx = Array.Empty<bool>();
     readonly Dictionary<string, int[]> khJobFxByLabel = new(StringComparer.Ordinal); // job label -> indices into khJobFx
@@ -98,12 +96,19 @@ public sealed partial class Simulation
     const int RouteCount = 10;
 
     /// <summary>True once the know-how system is set up; builds its caches on first use after a load.</summary>
-    bool KhOn => KH.Started && D.KnowHowEnabled && (khReady || BuildKnowHow());
+    bool KhOn => khLive || KhStart();
+    bool khLive; // started, enabled and built: stays true for the life of this simulation
+
+    bool KhStart()
+    {
+        if (!KH.Started || !D.KnowHowEnabled) return false;
+        if (!khReady) EnsureKnowHow();
+        return khLive = true;
+    }
 
     /// <summary>Know-how is on (know_how_enabled) and set up.</summary>
     public bool KnowHowOn => KhOn;
 
-    bool BuildKnowHow() { EnsureKnowHow(); return true; }
 
     void EnsureKnowHow()
     {
@@ -259,10 +264,8 @@ public sealed partial class Simulation
         khRealmMeanStamp = new int[np][];
         khRealmMeanOwnership = Enumerable.Repeat(int.MinValue, np).ToArray();
         khNext = new double[n];
-        khJobFactors = new (string, int, double)[]?[n];
-        khJobHint = new int[n];
-        khJobFactorStamp = Enumerable.Repeat(-1, n).ToArray();
         khDepthStamp = 0;
+        ResetValueCaches();
         stepRefs = new KnowRefs();
         uiRefs = new KnowRefs();
         if (KnowHowStats.Gain.Length != np)
@@ -272,7 +275,8 @@ public sealed partial class Simulation
             KnowHowStats.Sacked = new double[np]; KnowHowStats.Banned = new double[np];
         }
         khReady = true;
-        // Advances recognised now (a pure function of the saved depths).
+        BuildTownCache();
+        // Advances recognised now (a pure function of the saved depths and towns).
         khHas = new bool[na][];
         for (int a = 0; a < na; a++)
         {
@@ -1021,7 +1025,7 @@ public sealed partial class Simulation
         var date = Date;
         if (!date.IsFirstOfMonth) return;
         int month = date.Month - 1;
-        if (month == 0) { PruneArmyHomes(); Run("technique_yearly", YearlyTechnique); }
+        if (month == 0) { PruneArmyHomes(); UpdateTowns(); Run("technique_yearly", YearlyTechnique); }
         if (month % 3 == 0) Run("technique_losses", MonthlyLosses);
         // Every practice is stepped on the same day, every step_months months (so job outputs change only then).
         int step = PDef.StepMonths;
@@ -1331,9 +1335,7 @@ public sealed partial class Simulation
     void DepthChanged(int k, int p = -1)
     {
         khPracticeVersion[k]++;
-        if (!khHasJobFx[k]) return;
-        if (p >= 0) khJobFactorStamp[p] = -1;
-        else khDepthStamp++;
+        khDepthStamp++;
     }
 
     /// <summary>
@@ -1342,28 +1344,21 @@ public sealed partial class Simulation
     /// </summary>
     void CheckAdvances(int k, int p, KnowRoute route)
     {
-        foreach (int a in khAdvancesOf[k])
-        {
-            bool now = Recognised(a, p);
-            if (now == khHas[a][p]) continue;
-            khHas[a][p] = now;
-            if (!now) { AdvanceObserver?.Invoke(new AdvanceNote(a, p, State.Day, false, false, route)); continue; }
-            bool independent = !AdvanceNearby(a, p);
-            KnowRoute main = route;
-            AdvanceObserver?.Invoke(new AdvanceNote(a, p, State.Day, true, independent, main));
-            var st = KH.Advances[a];
-            var def = Data.Advances[a];
-            int owner = State.Provinces[p].Owner;
-            if (st.FirstDay < 0)
-            {
-                st.FirstDay = State.Day;
-                st.FirstProvince = p;
-                if (KH.Started && State.Day > Date.Parse(Data.Scenario.StartDate).Days)
-                    Post(MessageKind.Major, $"{def.Name}: first practised in {ProvinceName(p)}" + (owner >= 0 ? $" ({CountryName(owner)})" : "") +
-                                            $". {def.Description}", owner >= 0 ? new[] { owner } : Array.Empty<int>());
-            }
-            if (owner >= 0) RealmReached(a, owner, p, main);
-        }
+        foreach (int a in khAdvancesOf[k]) CheckAdvance(a, p, route);
+    }
+
+    void CheckAdvance(int a, int p, KnowRoute route)
+    {
+        bool now = Recognised(a, p);
+        if (now == khHas[a][p]) return;
+        khHas[a][p] = now;
+        if (!now) { AdvanceObserver?.Invoke(new AdvanceNote(a, p, State.Day, false, false, route)); return; }
+        bool independent = !AdvanceNearby(a, p);
+        AdvanceObserver?.Invoke(new AdvanceNote(a, p, State.Day, true, independent, route));
+        var st = KH.Advances[a];
+        if (st.FirstDay < 0) { st.FirstDay = State.Day; st.FirstProvince = p; }
+        int owner = State.Provinces[p].Owner;
+        if (owner >= 0) RealmReached(a, owner, p, route);
     }
 
     void RealmReached(int a, int c, int p, KnowRoute route)
@@ -1375,6 +1370,7 @@ public sealed partial class Simulation
         st.RealmDays.Insert(~i, State.Day);
         if (!KH.Started || State.Day <= Date.Parse(Data.Scenario.StartDate).Days) return;
         var def = Data.Advances[a];
+        st.Reached++;
         string how = route switch
         {
             KnowRoute.Doing => "worked out by its own craftsmen",
@@ -1389,7 +1385,7 @@ public sealed partial class Simulation
             KnowRoute.Conquest => "gained with new lands",
             _ => "",
         };
-        if (IsPlayer(c)) Post(MessageKind.Good, $"{def.Name} is now practised in {CountryName(c)}, at {ProvinceName(p)} ({how}).", c);
+        ChronicleAdvance(a, c, p, how, st.Reached);
     }
 
     /// <summary>The advance is already recognised in a land neighbour, a port on the same sea, or elsewhere in the realm.</summary>
@@ -1414,8 +1410,9 @@ public sealed partial class Simulation
         if (def.Coastal && !pd.Coastal) return false;
         if (def.GoodsIndex.Length > 0 && Array.IndexOf(def.GoodsIndex, pd.GoodsIndex) < 0) return false;
         if (def.TerrainIndex.Length > 0 && Array.IndexOf(def.TerrainIndex, pd.TerrainIndex) < 0) return false;
-        // A pure function of the depths (not of who lives there now), so the recognised set rebuilt after a load
-        // matches the one kept up to date by the steps.
+        // A pure function of the depths and of the towns counted at the new year (not of who lives there now), so the
+        // recognised set rebuilt after a load matches the one kept up to date by the steps.
+        if (def.Town > 0 && khTownRank[p] >= def.Town) return false;
         foreach (var (k, depth) in def.Needs) if (KH.Practices[k].Depth[p] < (float)(depth - margin)) return false;
         return true;
     }
@@ -1455,6 +1452,7 @@ public sealed partial class Simulation
     void YearlyTechnique()
     {
         RealmSweep();
+        KnowHowLedger();
         for (int c = 0; c < State.Countries.Count; c++)
             if (State.Countries[c].Alive && !IsPlayer(c)) Ai.ConsiderKnowHow(c);
     }
@@ -1728,6 +1726,7 @@ public sealed partial class Simulation
         }
         foreach (int p in khLand) KH.LastPop[p] = (float)r.Pop[p];
         KH.Started = true;
+        CountTowns();
         for (int a = 0; a < Data.Advances.Count; a++)
             foreach (int p in khLand)
             {
@@ -1757,8 +1756,10 @@ public sealed partial class Simulation
     void TechniqueProvinceSources(int p, ref ModSum sum)
     {
         if (!KhOn || Map.Provinces[p].Sea || State.Provinces[p].Pops.Count == 0) return;
-        if (!khProvinceFx.TryGetValue(sum.Key, out var fx)) return;
-        foreach (var (k, e) in fx)
+        int slot = SlotsOf(sum.Key).Province;
+        if (slot < 0) return;
+        if (!sum.Explaining) { sum.AddValue("Know-how", CachedProvinceFx(slot, p)); return; }
+        foreach (var (k, e) in khProvinceFx[khProvKeys[slot]])
         {
             double v = EffectValue(k, e, p);
             if (v == 0) continue;
@@ -1770,9 +1771,11 @@ public sealed partial class Simulation
     void TechniqueCountrySources(int c, ref ModSum sum)
     {
         if (!KhOn) return;
-        if (!khRealmFx.TryGetValue(sum.Key, out var fx)) return;
+        int slot = SlotsOf(sum.Key).Realm;
+        if (slot < 0) return;
+        if (!sum.Explaining) { sum.AddValue("Know-how", CachedRealmFx(slot, c)); return; }
         int cap = State.Countries[c].Capital;
-        foreach (var (k, e) in fx)
+        foreach (var (k, e) in khRealmFx[khRealmKeys[slot]])
         {
             double d;
             string where;
@@ -1801,23 +1804,20 @@ public sealed partial class Simulation
         foreach (var (k, e) in fx)
         {
             double d;
-            string where;
+            int home = -1;
             if (e.Army == "raised")
             {
-                int home = ArmyHomeOf(a);
+                home = ArmyHomeOf(a);
                 if (home < 0) continue;
                 d = KH.Practices[k].Depth[home];
-                where = $"men raised in {ProvinceName(home)}";
             }
-            else
-            {
-                d = PaymasterDepth(a.Owner, k);
-                where = IsBuying(a.Owner, k) ? "made or bought by the crown" : "made in the realm";
-            }
+            else d = PaymasterDepth(a.Owner, k);
             double v = Math.Clamp(e.PerDepth * (d - e.BaseDepth), e.Min, e.Max);
             if (v == 0) continue;
             total += v;
-            b?.Pct($"{Data.Practices[k].Name}, {where} (depth {d:F2})", v);
+            if (b == null) continue;
+            string where = home >= 0 ? $"men raised in {ProvinceName(home)}" : IsBuying(a.Owner, k) ? "made or bought by the crown" : "made in the realm";
+            b.Pct($"{Data.Practices[k].Name}, {where} (depth {d:F2})", v);
         }
         return total;
     }
@@ -1854,48 +1854,22 @@ public sealed partial class Simulation
     double TechniqueJobFactor(int p, in JobSlot slot)
     {
         if (!KhOn || khJobFx.Length == 0) return 1;
-        var cached = khJobFactors[p];
-        if (cached == null || khJobFactorStamp[p] != khDepthStamp)
-        {
-            cached = BuildJobFactors(p);
-            khJobFactors[p] = cached;
-            khJobHint[p] = 0;
-            khJobFactorStamp[p] = khDepthStamp;
-        }
-        // Callers walk the slots in order, so start where the last lookup in this province left off.
-        int n = cached.Length, h = khJobHint[p];
-        for (int i = 0; i < n; i++)
-        {
-            int at = h + i < n ? h + i : h + i - n;
-            var (src, cls, f) = cached[at];
-            if ((ReferenceEquals(src, slot.Source) || src == slot.Source) && cls == slot.Class)
-            {
-                khJobHint[p] = at + 1 < n ? at + 1 : 0;
-                return f;
-            }
-        }
-        // A slot not seen when the cache was built (a building being considered): work it out directly.
-        return 1 + JobEffectSum(p, slot.Source, slot.Class, slot.Origin, null);
-    }
-
-    (string, int, double)[] BuildJobFactors(int p)
-    {
-        var j = Jobs(p);
-        var list = new (string, int, double)[j.Slots.Length];
-        for (int s = 0; s < j.Slots.Length; s++)
-        {
-            var slot = j.Slots[s];
-            list[s] = (slot.Source, slot.Class, 1 + JobEffectSum(p, slot.Source, slot.Class, slot.Origin, null));
-        }
-        return list;
+        return CachedJobFactor(p, slot.Source, slot.Class, slot.Origin);
     }
 
     double JobEffectSum(int p, string source, int cls, JobOrigin origin, Breakdown? b)
     {
-        // Not on who lives there now: the per-province factors are cached until the depths change.
         if (Map.Provinces[p].Sea) return 0;
         var goods = GoodsOf(p);
         bool goodsJob = goods != null && origin == JobOrigin.Land && source == goods.Name;
+        return JobEffectSum(p, khJobFxByLabel.TryGetValue(source, out var byLabel) ? byLabel : null, goodsJob ? goods!.Index : -1, cls, b);
+    }
+
+    /// <summary>Sum of the job effects that name the slot's label, the province's goods (for its goods job) or its class.</summary>
+    double JobEffectSum(int p, int[]? byLabel, int goods, int cls, Breakdown? b)
+    {
+        // Not on who lives there now: the per-province factors are cached until the depths change.
+        if (Map.Provinces[p].Sea) return 0;
         var seen = khJobFx.Length <= 64 ? null : new bool[khJobFx.Length];
         ulong mask = 0;
         double sum = 0;
@@ -1903,8 +1877,8 @@ public sealed partial class Simulation
         {
             int[]? list = pass switch
             {
-                0 => khJobFxByLabel.TryGetValue(source, out var byLabel) ? byLabel : null,
-                1 => goodsJob ? khJobFxByGoods[goods!.Index] : null,
+                0 => byLabel,
+                1 => goods >= 0 ? khJobFxByGoods[goods] : null,
                 _ => cls >= 0 && cls < khJobFxByClass.Length ? khJobFxByClass[cls] : null,
             };
             if (list == null) continue;
@@ -2000,6 +1974,9 @@ public sealed partial class Simulation
         return khGrievances[c];
     }
 
+    int burghersClass = -2;
+    int BurghersClass => burghersClass != -2 ? burghersClass : burghersClass = Data.PopClasses.IndexOf("burghers");
+
     /// <summary>Satisfaction from the crown's know-how policies and acts (hook in SatisfactionTarget).</summary>
     double TechniqueSatisfaction(int p, PopGroup g, Breakdown? b)
     {
@@ -2016,8 +1993,7 @@ public sealed partial class Simulation
         if (KH.Realms.Count == 0) return t;
         var pol = RealmPolicy(c);
         if (pol == null) return t;
-        int burghers = Data.PopClasses.IndexOf("burghers");
-        if (pol.Guild != 0 && g.Class == burghers)
+        if (pol.Guild != 0 && g.Class == BurghersClass)
         {
             double v = (pol.Guild > 0 ? PDef.BackGuildSatisfaction : PDef.BreakGuildSatisfaction) * GuildStrength(p);
             t += v;
