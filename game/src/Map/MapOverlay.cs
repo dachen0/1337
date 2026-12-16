@@ -11,6 +11,7 @@ namespace Game;
 public partial class MapOverlay : Node2D
 {
     public readonly List<(Rect2 Rect, int ArmyId)> Hits = new();
+    readonly MarkerThinning thinning = new();
 
     public override void _Process(double delta) => QueueRedraw();
 
@@ -69,12 +70,15 @@ public partial class MapOverlay : Node2D
         }
 
         // Army tokens, stacked per province. Zoomed out, armies that do not concern the player
-        // shrink to small markers so the map stays readable.
+        // shrink to small markers so the map stays readable, and those of realms too small on screen are left out.
         var byProvince = new Dictionary<int, int>();
         bool compactZoom = main.Camera.Zoom.X < 0.5f;
+        if (!main.InMenu) thinning.Begin(sim, main.Camera.Zoom.X, main.Player, main.SelectedProvince, main.SelectedArmy);
         foreach (var a in sim.State.Armies)
         {
             if (main.InMenu) break;
+            if (a.Fleet > 0) continue; // aboard a fleet: shown with the fleet (FleetLayer)
+            if (!thinning.Shows(a)) continue;
             var c = Screen(a.Location);
             bool mineOrEnemy = main.Player >= 0 && (a.Owner == main.Player || sim.AtWar(main.Player, a.Owner));
             if (compactZoom && !mineOrEnemy && a.Id != main.SelectedArmy)
@@ -114,7 +118,7 @@ public partial class MapOverlay : Node2D
             var ps = sim.State.Provinces[hp];
             var pd = map.Provinces[hp];
             string line1 = pd.Name;
-            string line2 = pd.Sea ? "Sea zone"
+            string line2 = pd.Sea ? (sim.SeaOn && sim.CommandOf(hp) >= 0 ? $"Sea zone, commanded by {sim.CountryName(sim.CommandOf(hp))}" : "Sea zone")
                 : ps.Owner < 0 ? "Unowned"
                 : ps.Controller != ps.Owner ? $"{sim.CountryName(ps.Owner)} (occupied by {sim.CountryName(ps.Controller)})"
                 : sim.CountryName(ps.Owner);

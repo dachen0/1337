@@ -98,7 +98,9 @@ public sealed partial class Simulation
     internal CultureNames NamesFor(int culture)
     {
         if (cultureNames.Length != Data.Cultures.Count) cultureNames = new CultureNames?[Data.Cultures.Count];
-        return cultureNames[culture] ??= new CultureNames(Data.Cultures[culture].Id);
+        var def = Data.Cultures[culture];
+        return cultureNames[culture] ??= def.MaleNames.Count > 0 && def.FemaleNames.Count > 0
+            ? new CultureNames(def.Id, def.MaleNames, def.FemaleNames, def.HouseNames) : new CultureNames(def.Id);
     }
 
     // ------------------------------------------------------------------ creation
@@ -744,7 +746,7 @@ public sealed partial class Simulation
         if (heir.Country != countryId) MoveHousehold(heir, countryId);
         country.Ruler = heir.Id;
         // Regnal numbers count per realm: a king crowned in a second realm takes that realm's next number.
-        int same = 0, own = 0;
+        int same = country.RegnalBefore?.GetValueOrDefault(heir.Name) ?? 0, own = 0;
         foreach (var r in country.Reigns)
         {
             if (r.Ruler == heir.Id) own = r.Regnal;

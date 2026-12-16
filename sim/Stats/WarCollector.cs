@@ -9,7 +9,9 @@ namespace Sim.Stats;
 /// Majors are the largest tenth of the countries by population at the start (the research's ten major powers among
 /// Europe's states); the rest are minors. Wars are followed daily by id with their two parties; land found to have
 /// changed owner between the parties of a running war (scanned monthly and on the day a war ends, so the peace is
-/// included) counts as that war's transfer.
+/// included) counts as that war's transfer. A war suspended by a truce inside it (a standing dispute) is still a war
+/// while the truce runs, as Brecke codes the Hundred Years' War: a dispute resumed after its truce is the same war,
+/// from its declaration to its final end.
 /// </summary>
 public sealed class WarCollector : StatsCollector
 {
@@ -18,6 +20,8 @@ public sealed class WarCollector : StatsCollector
     {
         public int Id, Start, End = -1, LastSeen, Attacker, Defender, Transfers;
         public bool BeforeRun, Absorbed, SouthernStart;
+        /// <summary>A rising of lords against their crown (a war for independence): kept out of the rows about wars between realms.</summary>
+        public bool Rising;
         public double TruceYears = double.NaN;
         /// <summary>Every country that fought on either side (allies join and leave).</summary>
         public readonly List<int> Parties = new();
@@ -36,7 +40,7 @@ public sealed class WarCollector : StatsCollector
     // Months sampled.
     int months;
     double countryMonths, atWarMonths;
-    // Truce-months in force (one per pair) and breaches counted by the diplomacy system, for the breach rate.
+    // Months of truce inside wars (one per suspended war) and the breaches counted by the diplomacy system.
     double truceMonths;
     int trucesBrokenAtStart;
     double menWar, popWar, menPeace, popPeace, menAll, popAll;
@@ -46,8 +50,9 @@ public sealed class WarCollector : StatsCollector
     int[] provincesBy = Array.Empty<int>();
     int[] owners = Array.Empty<int>();
     int ownershipVersion;
-    long ownerChanges;
+    long ownerChanges, risingChanges, changesOutsideWar, changesWithNewRealm, independenceChanges;
     int landProvinces, aliveStart, largestStart;
+    bool[] startAlive = Array.Empty<bool>();
     double yearAtWar, yearAlive;
 
     // Men in armies before each profiled section, to attribute losses to the section that caused them.
@@ -67,7 +72,7 @@ public sealed class WarCollector : StatsCollector
     {
         startDay = sim.State.Day;
         yearOpen = sim.Date.Year;
-        trucesBrokenAtStart = sim.State.Diplomacy.Stats.TrucesBroken;
+        trucesBrokenAtStart = sim.State.Diplomacy.Stats.WarTrucesBroken;
         owners = new int[sim.Map.Count];
         for (int p = 0; p < owners.Length; p++)
         {
@@ -76,7 +81,8 @@ public sealed class WarCollector : StatsCollector
         }
         ownershipVersion = sim.OwnershipVersion;
         int nc = sim.State.Countries.Count;
-        foreach (var c in sim.State.Countries) if (c.Alive) aliveStart++;
+        startAlive = new bool[sim.State.Countries.Count];
+        foreach (var c in sim.State.Countries) if (c.Alive) { aliveStart++; startAlive[c.Id] = true; }
         // The largest tenth by population are the major powers.
         var pop = new double[nc];
         foreach (var ps in sim.State.Provinces)
@@ -90,6 +96,7 @@ public sealed class WarCollector : StatsCollector
         yearsAtWar = new int[nc];
         foreach (var c in sim.State.Countries) if (c.Alive) aliveThisYear[c.Id] = true;
         foreach (var w in sim.State.Wars) Track(sim, w, sim.State.Day).BeforeRun = true;
+        foreach (var w in sim.State.Diplomacy.Suspended) if (w.TruceUntil > sim.State.Day) Track(sim, w, sim.State.Day).BeforeRun = true;
         MarkWars(sim);
         Snapshot(sim);
         CountProvinces(sim);
@@ -108,8 +115,16 @@ public sealed class WarCollector : StatsCollector
             {
                 Id = w.Id, Start = w.StartDay, Attacker = w.Attacker, Defender = w.Defender,
                 SouthernStart = cap >= 0 && sim.Latitude(cap) < 0,
+                Rising = w.Aim == WarAimKind.Independence,
             };
             wars[w.Id] = rec;
+            active.Add(rec);
+        }
+        else if (rec.End >= 0)
+        {
+            // A dispute fought again (or its truce renewed) after its truce ran out: the same war goes on.
+            rec.End = -1;
+            rec.TruceYears = double.NaN;
             active.Add(rec);
         }
         rec.LastSeen = day;
@@ -120,9 +135,21 @@ public sealed class WarCollector : StatsCollector
 
     void MarkWars(Simulation sim)
     {
-        foreach (var w in sim.State.Wars)
-            foreach (int x in w.Attackers.Concat(w.Defenders))
-                if (x >= 0 && x < atWarThisYear.Length) atWarThisYear[x] = true;
+        foreach (var w in sim.State.Wars) Mark(w);
+        foreach (var w in sim.State.Diplomacy.Suspended) if (w.TruceUntil > sim.State.Day) Mark(w);
+    }
+
+    void Mark(War w)
+    {
+        foreach (int x in w.Attackers) if (x >= 0 && x < atWarThisYear.Length) atWarThisYear[x] = true;
+        foreach (int x in w.Defenders) if (x >= 0 && x < atWarThisYear.Length) atWarThisYear[x] = true;
+    }
+
+    static bool InDisputeTruce(Simulation sim, int c)
+    {
+        foreach (var w in sim.State.Diplomacy.Suspended)
+            if (w.TruceUntil > sim.State.Day && (w.Attackers.Contains(c) || w.Defenders.Contains(c))) return true;
+        return false;
     }
 
     void CloseYear()
@@ -147,6 +174,7 @@ public sealed class WarCollector : StatsCollector
             foreach (var c in sim.State.Countries) if (c.Alive && c.Id < aliveThisYear.Length) aliveThisYear[c.Id] = true;
         }
         foreach (var w in sim.State.Wars) Track(sim, w, day);
+        foreach (var w in sim.State.Diplomacy.Suspended) if (w.TruceUntil > day) Track(sim, w, day);
         MarkWars(sim);
         bool ended = false;
         foreach (var rec in active) if (rec.LastSeen != day) { ended = true; break; }
@@ -166,12 +194,49 @@ public sealed class WarCollector : StatsCollector
         }
     }
 
+    /// <summary>True when <paramref name="rebel"/> is a rising against <paramref name="crown"/> that has not won its independence.</summary>
+    static bool Undecided(Simulation sim, int rebel, int crown)
+    {
+        var realms = sim.State.Realm.Countries;
+        if (rebel < 0 || rebel >= realms.Count) return false;
+        var cr = realms[rebel];
+        return cr.RebelFrom == crown && cr.RebelOutcome != 2;
+    }
+
+    /// <summary>Risings that have won since the last look: the land they hold has left its crown.</summary>
+    void CountIndependence(Simulation sim)
+    {
+        var realms = sim.State.Realm.Countries;
+        for (int c = startAlive.Length; c < sim.State.Countries.Count && c < realms.Count; c++)
+        {
+            if (wonCounted.Contains(c)) continue;
+            var cr = realms[c];
+            if (cr.RebelFrom < 0 || cr.RebelOutcome != 2) continue;
+            wonCounted.Add(c);
+            int took = 0, left = 0;
+            for (int p = 0; p < sim.State.Provinces.Length; p++)
+            {
+                if (sim.Map.Provinces[p].Sea) continue;
+                int o = sim.State.Provinces[p].Owner;
+                if (o == c) took++; else if (o == cr.RebelFrom) left++;
+            }
+            ownerChanges += took;
+            independenceChanges += took;
+            wonLands.Add(took);
+            wonShares.Add(took + left > 0 ? (double)took / (took + left) : 1);
+        }
+    }
+    readonly HashSet<int> wonCounted = new();
+    /// <summary>For each rising that won: the land provinces it left with, and that as a share of the realm it left.</summary>
+    readonly List<double> wonLands = new(), wonShares = new();
+
     /// <summary>
     /// Land changing owner since the last scan (on the day a war ends and monthly), attributed to a running war
     /// between the old and the new owner.
     /// </summary>
     void ScanOwners(Simulation sim)
     {
+        CountIndependence(sim);
         if (sim.OwnershipVersion == ownershipVersion) return;
         ownershipVersion = sim.OwnershipVersion;
         var provinces = sim.State.Provinces;
@@ -181,9 +246,19 @@ public sealed class WarCollector : StatsCollector
             if (now == was) continue;
             owners[p] = now;
             if (sim.Map.Provinces[p].Sea) continue;
+            // Land passing between a rising and its own crown before the rising has won is not a border moving (the
+            // rising begins, is crushed, or comes back on terms): it is counted once, when independence is won.
+            if (Undecided(sim, was, now) || Undecided(sim, now, was)) { risingChanges++; continue; }
             ownerChanges++;
+            bool inWar = false;
             foreach (var rec in active)
-                if ((rec.Attacker == was && rec.Defender == now) || (rec.Attacker == now && rec.Defender == was)) { rec.Transfers++; break; }
+                if ((rec.Attacker == was && rec.Defender == now) || (rec.Attacker == now && rec.Defender == was)) { rec.Transfers++; inWar = true; break; }
+            if (!inWar)
+            {
+                // Not between the two leaders of a running war: an ally's gain, a lord going over, a realm that ends.
+                bool bornInRun = (was >= startAlive.Length || was < 0) || (now >= startAlive.Length || now < 0);
+                if (bornInRun) changesWithNewRealm++; else changesOutsideWar++;
+            }
         }
     }
 
@@ -274,7 +349,7 @@ public sealed class WarCollector : StatsCollector
         ScanOwners(sim);
         months++;
         var st = sim.State;
-        truceMonths += st.Truces.Count;
+        foreach (var w in st.Diplomacy.Suspended) if (w.TruceUntil > st.Day) truceMonths++;
         int n = st.Countries.Count;
         if (menBy.Length != n)
         {
@@ -298,10 +373,13 @@ public sealed class WarCollector : StatsCollector
             yearAlive++;
             monthsAlive[c.Id]++;
             bool atWar = sim.AtWarAny(c.Id);
-            if (atWar)
+            if (atWar || InDisputeTruce(sim, c.Id))
             {
                 atWarMonths++;
                 yearAtWar++;
+            }
+            if (atWar)
+            {
                 menWar += menBy[c.Id];
                 popWar += popBy[c.Id];
             }
@@ -354,7 +432,9 @@ public sealed class WarCollector : StatsCollector
         if (new Date(end).DayOfYear >= 182) CloseYear();
 
         // Wars begun in the run: entries per country by class, length in calendar years, season, outcome.
-        var begun = wars.Values.Where(w => !w.BeforeRun).OrderBy(w => w.Id).ToList();
+        // Wars between realms only: risings of lords are the realm system's and are counted in its own rows.
+        var begun = wars.Values.Where(w => !w.BeforeRun && !w.Rising).OrderBy(w => w.Id).ToList();
+        int risings = wars.Values.Count(w => !w.BeforeRun && w.Rising);
         var entries = new int[major.Length];
         foreach (var w in begun)
             foreach (int x in w.Parties)
@@ -378,7 +458,7 @@ public sealed class WarCollector : StatsCollector
         }
         r.Set("war.at_war_share_major", YearShare(true, out int ma), $"calendar years with any war / years alive, majors ({ma} country-years)");
         r.Set("war.at_war_share_minor", YearShare(false, out int mi), $"calendar years with any war / years alive, minors ({mi} country-years)");
-        r.Set("war.at_war_share", Ratio(atWarMonths, countryMonths), "country-months at war / country-months alive");
+        r.Set("war.at_war_share", Ratio(atWarMonths, countryMonths), "country-months at war (or under a truce inside a war) / country-months alive");
 
         // Length in calendar years (end year − start year), for wars begun at least ten years before the end, so a war
         // still going counts in "10+" rather than being dropped.
@@ -424,13 +504,14 @@ public sealed class WarCollector : StatsCollector
         var truces = ended2.Where(w => !double.IsNaN(w.TruceYears)).Select(w => w.TruceYears).ToList();
         r.Set("war.truce_years", truces.Count > 0 ? truces.Average() : null, $"mean term of the truces of {truces.Count} peace treaties");
         // Payments and breaches from the diplomacy system's record of each peace.
-        var peaces = sim.State.Diplomacy.History.Where(h => h.Start >= startDay && h.Outcome != WarResult.Ended).ToList();
+        var peaces = sim.State.Diplomacy.History.Where(h => h.Start >= startDay && h.Outcome is not (WarResult.Ended or WarResult.Lapsed)).ToList();
         int paid = peaces.Count(h => h.Paid);
         r.Set("war.peace_payment_share", peaces.Count > 0 ? (double)paid / peaces.Count : null,
             $"{paid} of {peaces.Count} peaces with gold or tribute ({peaces.Count(h => h.Gold > 0)} gold, {peaces.Count(h => h.TributeYears > 0)} tribute, {peaces.Count(h => h.Homage)} homage)");
-        int broken = sim.State.Diplomacy.Stats.TrucesBroken - trucesBrokenAtStart;
+        var ds = sim.State.Diplomacy.Stats;
+        int broken = ds.WarTrucesBroken - trucesBrokenAtStart;
         r.Set("war.truce_breach_rate", truceMonths > 0 ? broken / (truceMonths / 12) : null,
-            $"{broken} truces broken in {truceMonths / 12:F0} truce-years (one per pair of countries)");
+            $"{broken} truces inside wars broken in {truceMonths / 12:F0} truce-years ({ds.WarTruces} truces, {ds.WarTrucesRenewed} renewals, {ds.WarsResumed} resumed at expiry, {ds.DisputesLapsed} lapsed)");
 
         r.Set("war.army_share_war", Ratio(menWar, popWar), "men in the armies of countries at war / their population");
         r.Set("war.army_share_peace", Ratio(menPeace, popPeace), "men in the armies of countries at peace / their population");
@@ -467,9 +548,16 @@ public sealed class WarCollector : StatsCollector
         }
 
         r.Set("war.provinces_changed_per_decade", years > 0 ? ownerChanges / (double)landProvinces / (years / 10) : null,
-            $"{ownerChanges} changes of owner of {landProvinces} land provinces");
+            $"{ownerChanges} changes of owner of {landProvinces} land provinces ({independenceChanges} left with a rising that won, {changesWithNewRealm} more to or from a realm born in the run, {changesOutsideWar} between older realms not leading a war against each other); {risingChanges} more passed between a rising and its crown before the rising was decided");
+        // Only realms that existed at the start: a rising that wins its independence is a new realm, not a survivor.
         int aliveEnd = 0;
-        foreach (var c in sim.State.Countries) if (c.Alive) aliveEnd++;
+        for (int c = 0; c < startAlive.Length && c < sim.State.Countries.Count; c++) if (startAlive[c] && sim.State.Countries[c].Alive) aliveEnd++;
+        int aliveNow = sim.State.Countries.Count(c => c.Alive);
+        wonLands.Sort(); wonShares.Sort();
+        r.Set("war.independence_land_share", wonShares.Count > 0 ? wonShares[wonShares.Count / 2] : null,
+            wonLands.Count > 0 ? $"{wonLands.Count} risings won: they left with a median of {wonLands[wonLands.Count / 2]:F0} land provinces (mean {wonLands.Average():F1}, largest {wonLands[^1]:F0}); {wonShares.Count(x => x >= 0.5)} took half or more of the realm they left" : "no rising won");
+        r.Set("war.realms_born", aliveStart > 0 && years > 0 ? 100.0 * (aliveNow - aliveEnd) / aliveStart * (100 / years) : null,
+            $"{aliveNow - aliveEnd} realms alive at the end that did not exist at the start (of {sim.State.Countries.Count - startAlive.Length} born in the run); {risings} risings of lords");
         r.Set("war.countries_alive_end", Ratio(aliveEnd, aliveStart), $"{aliveEnd} of {aliveStart} alive at the end");
         r.Set("war.countries_survival_century", aliveStart > 0 && years > 0 ? Math.Pow((double)aliveEnd / aliveStart, 100 / years) : null,
             $"{aliveEnd} of {aliveStart} alive after {years:F0} years, scaled to a century");

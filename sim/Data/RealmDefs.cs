@@ -159,6 +159,14 @@ public sealed class RealmRules
     public double RevoltPowerRatio = 0.4;
     /// <summary>A rebel at peace that was at least this far ahead in the war (and lost no land) is independent; otherwise it submits on terms.</summary>
     public double RevoltIndependenceScore = 45;
+    /// <summary>
+    /// A rising can leave the realm only from its edge: its seat must lie at least this many messenger days from the
+    /// crown's nearest seat (half as many where the rebels' culture is not the crown's). Nearer, a rising that wins
+    /// has beaten its king, not left him: it takes terms.
+    /// </summary>
+    public double RevoltIndependenceDays = 14;
+    /// <summary>...and it must hold less than this share of the realm's land: a rising of most of the realm is the realm.</summary>
+    public double RevoltIndependenceMaxShare = 0.4;
     /// <summary>A rising whose host is gone collapses once the crown is this far ahead in war score (or at once if its seat falls).</summary>
     public double RevoltCollapseScore = 20;
     /// <summary>Years after which a rising ends as its war stands (independence, terms or attainder).</summary>

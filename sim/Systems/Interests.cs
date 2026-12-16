@@ -171,6 +171,23 @@ public sealed partial class Simulation
         return w > 0 ? yes / w : 1;
     }
 
+    /// <summary>
+    /// The lords' part in a standing dispute (<see cref="DisputeDesire"/>): where their consent is needed and they will
+    /// not back the war against <paramref name="enemy"/>, the crown's desire falls by their backing against what is
+    /// needed and stays under 1 (it keeps the quarrel open only as far as they half-back it, and cannot take it up
+    /// again alone). A multiplier, 1 where no one's agreement is needed or it is given.
+    /// </summary>
+    public double DisputeConsent(int c, int enemy, double desire = 1, Breakdown? b = null)
+    {
+        if (enemy < 0) return 1;
+        var check = WhoMustAgree(c, ConsentAct.War, enemy, reasons: false);
+        if (!check.Required || check.Given) return 1;
+        double f = check.Needed > 0 ? Math.Clamp(check.Support / check.Needed, 0, 1) : 1;
+        f = Math.Min(f, 0.99 / Math.Max(1e-9, desire));
+        b?.Pct($"The lords will not fight it: {Breakdown.Num(check.Support * 100, 0)}% of their strength backs it (needs {Breakdown.Num(check.Needed * 100, 0)}%)", f - 1);
+        return f;
+    }
+
     // ------------------------------------------------------------------ who must agree
 
     /// <summary>
