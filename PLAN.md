@@ -188,6 +188,9 @@ draw your own province borders on top. Never use another game's map files.
 | **Narrative** | – | No scripted events or missions (pillar 7). Stories come from the systems: successions, feuds, revolts, plague, bankruptcy. Decisions are open actions with costs and reasons |
 | **Society** | – | Your own version of society/value sliders (design it as your own system, not a copy) |
 | **AI** | Recruit, declare war on weaker neighbours, move armies, sue for peace, balance the budget | Diplomacy, long-term goals, personalities, difficulty levels |
+| **Characters** | Rulers, heirs, families and houses; birth, marriage, death at period rates; succession by law; regency; skills and traits with visible effects; commanders (§5.3) | Lords' heads and their families (D10), marriages as diplomacy, claims and pretenders, education, court offices |
+| **Disease** | – | Epidemics that spread between places along routes and with armies, endemic disease, plague recurrences that hit the young; deaths fall on pops and characters (§5.4) |
+| **Campaigning** | – | Supply, attrition, desertion and camp disease, seasons and winter, devastation from foraging and raids (§5.5) |
 
 ### 5.1 Crown and lords (design sketch)
 
@@ -302,6 +305,33 @@ choice at the centre of the hook: rule a place directly or grant it to a lord.
   multiplier and one split step to the existing tax, production and manpower functions, and each step shows in
   the breakdown tooltip.
 
+### 5.3 Characters (design: `docs/design/characters.md`)
+
+Rulers, heirs, lords' heads and their families are people with birth dates, spouses, children, skills and traits.
+They die at the rates of the period's elite (a life table by age and sex, maternal deaths, violent deaths in
+battle), marry within their religion, and pass on crowns and lordships by each realm's law. Houses die out in the
+male line at historical rates, which drives escheat, contested successions and new dynasties without any script.
+Younger children may enter the church, which keeps the number of tracked people bounded. Life events run on the
+simulation's event queue (a character is visited on its birthday), so thousands of characters cost little.
+
+### 5.4 Disease (sketch)
+
+Plague, and the endemic diseases of camps and towns, are systems: an outbreak has a state per place (susceptible,
+infected, recovered shares of the population), spreads along land routes, sea links and with armies, and is
+seasonal. A great pandemic arrives from outside the known world with a small yearly chance, so its date is not
+fixed but it is likely within the first decades (the Black Death reached Europe in 1347; the rates, not the date,
+come from history). Recurrences hit those born since the last wave (the 1361 "children's plague"). Deaths fall on
+pop groups and characters (the elite died less often than the poor), leaving labour shortages that the jobs economy
+feels. Only infected places are simulated, on the event queue.
+
+### 5.5 Campaigning (sketch)
+
+Disease and desertion killed more soldiers than battle did. Each place can feed a number of men that depends on its
+people and the season; armies above it, in enemy land or in winter lose men to hunger, disease and desertion, and
+leave the place devastated (lower output for months or years). Raiding is a deliberate way to make war (the
+chevauchée): devastation hurts the enemy's revenue and its lords' loyalty. Contingents and unpaid companies desert
+faster. Sieges in winter are costly.
+
 ---
 
 ## 6. Roadmap
@@ -346,8 +376,10 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
   a 100-year observer game without crashes. **This is the first real playtest.**
 
 ### Phase 4b: Hook prototype (3–5 weeks)
+- Characters (§5.3) first: lords need heads, heirs and houses that die out.
 - A rough version of D11, because the hook depends on it: 3–8 lords per country holding locations, loyalty
   with reasons, wars that need backing, and contingents that take objectives and go home when their service ends.
+  Designs: `docs/design/realm.md`, `docs/design/armies.md`.
 - **Done when:** observer runs show lords backing, refusing, defecting and going home in ways that fit the
   period (§9), and a player can tell from the tooltips why each lord did what it did. Judge it by plausibility,
   not fun (pillar 6): if it doesn't hold up against the history, rework the model.
@@ -365,6 +397,7 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
   and build new ones through the same commands as the player. Wages and living standards feed satisfaction.
 - Grip spreading from each holder's seats, with the crown's share set by obligation and compliance (§5.2);
   royal officials as holders. Unrest and rebels, migration; grip, culture and religion map modes.
+- Disease (§5.4) and campaigning (§5.5): epidemics, supply and attrition, seasons, devastation.
 - **Done when:** a 100-year observer game shows realms centralising, fragmenting and changing hands, and
   every defection or revolt can be traced to its reasons in tooltips.
 
