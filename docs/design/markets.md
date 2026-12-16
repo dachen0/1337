@@ -204,24 +204,24 @@ markets-off game. At ~19 km a day that is 0.13% of value per km: grain doubles i
 fits packhorses, bad roads and tolls; where geography marks rough country the route's days are longer, which moves
 toward it. One define, two systems: the harvest's in-market food trade and the markets' land links.
 
-**Calibration** (`plausibility --years 60 --seeds 1,2`, AI only, after merging realism with climate harvests):
+**Calibration** (`plausibility --years 60 --seeds 1,2`, AI only, on realism with climate harvests and diplomacy v2 merged):
 
 | measure | target | built |
 |---|---|---|
-| goods crossing borders / output | 5–10% | 3.7% (all trade between markets ~5.5%) — low |
-| merchants' margins / output | 1–2% | 0.95% — just low |
+| goods crossing borders / output | 5–10% | 4.1% (all trade between markets ~5.5%) — low |
+| merchants' margins / output | 1–2% | 1.1% |
 | food price CV across markets | 0.4–0.6 | 0.33 — low |
-| food CV ports / inland; within one realm | 0.3–0.8; ≤ 0.45 | 0.70; 0.14 |
-| food gap on sea links where food moves | 10–25% | 32% — high (measured after the month's moves, which close half a gap at a time; harvest months now differ) |
-| food gap on land links where food moves, per 10 days | 30–50% | 25% — low (the target assumed 0.033 a day; ours is 0.025) |
+| food CV ports / inland; within one realm | 0.3–0.8; ≤ 0.45 | 0.73; 0.14 |
+| food gap on sea links where food moves | 10–25% | 33% — high (measured after the month's moves, which close half a gap at a time; harvest months now differ) |
+| food gap on land links where food moves, per 10 days | 30–50% | 27% — low (the target assumed 0.033 a day; ours is 0.025) |
 | cloth gap between linked ports | ≤ 15% | 19% — high (duties and tolls on both ends) |
-| customs / crowns' revenue; / output | 3–30%; 0.1–1% | 9.6%; 0.42% |
-| largest wool exporter's customs / its revenue; / output | 25–75%; 1–2% | 11%; 0.45% — low |
+| customs / crowns' revenue; / output | 3–30%; 0.1–1% | 10.6%; 0.46% |
+| largest wool exporter's customs / its revenue; / output | 25–75%; 1–2% | 11%; 0.41% — low |
 | distance doubling grain's price by cart | 300–800 km | 760 km |
 | carriage and tolls on cloth over 1,300 km | 5–12% | 8.4% |
 | trade between enemies | 0 | 0 |
-| wool embargo (`markets --probe embargo`): exporter's wool exports | −40% in 4 years | −47% year 1, −45% year 4 |
-| … target town's cloth output | halves within a year | −17% year 1, −26% year 4 (wool still comes round through neutral markets at 1.6× the price) |
+| wool embargo (`markets --probe embargo`): exporter's wool exports | −40% in 4 years | −43% year 1, −44% year 4 |
+| … target town's cloth output | halves within a year | −14% year 1, −23% year 4 (wool still comes round through neutral markets at 1.6× the price) |
 
 Why the low ones are low: supply and demand are spread alike (every class wants a little of every good, and goods
 are spread over many provinces), so most demand is met at home and trade is a thin layer; food is mostly
@@ -234,12 +234,12 @@ its own months to harvest (none in its harvest month: the old year's food is gon
 markets); a market's food price waits, and its food does not trade, while most of its people are harvesting; food
 arriving or leaving is shared among its provinces by what each should hold.
 
-**Performance** (`run --years 30 --profile`, seed 1, same machine and load): realism without markets 939 days/s;
-this branch with `markets_enabled: false` 907 days/s and the same state hash (75724CF99F959E87); markets on
-707 days/s (−23%). Markets cost 4.8 ms a month (gathering supply and demand 1.8, trade 2.5, the yearly re-forming
-about 10–30 ms each January), AI trade policy adds ~0.1 ms a day, job values through prices ~0.6 ms a month. The
-design's budget of 1 ms a month is not met; gathering (per province × class × good) and the flow passes are where
-the time goes.
+**Performance** (`run --years 30 --profile`, seed 1, same machine, load ~6): realism without markets 800 days/s;
+this branch with `markets_enabled: false` 787 days/s and the same state hash (A3EA3CC3528B64D2); markets on
+738 days/s (an earlier pair of runs before the diplomacy merge: 939 / 907 / 707). Markets cost 4.5 ms a month
+(gathering supply and demand 1.7, trade 2.2, the yearly re-forming 10–30 ms each January); AI trade policy adds
+~0.03 ms a day. The design's budget of 1 ms a month is not met; gathering (province × class × good) and the flow
+passes are where the time goes.
 
 **Left for later.** Army food demand on markets; stocks of manufactured goods feeding building costs; lords' tolls
 and river tolls set by holders; a market history graph in the panel; AI staples are rare (customs seldom reach 10% of
