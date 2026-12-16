@@ -26,6 +26,7 @@ try
         "geogen" => GeoGenCommand.Run(opts, root, dataDir),
         "earthgen" => EarthGenCommand.Run(args, opts, root),
         "markets" => MarketsReport.Command(opts, LoadData),
+        "structures" => StructuresReport.Command(opts, LoadData),
         _ => Help(),
     };
 }
@@ -76,6 +77,11 @@ int Help()
 
           markets  [--years 0] [--seed 1] [--market <town id or name>] [--probe embargo]: one market in full after a run
                    (prices with their reasons, links, flows); --probe embargo runs the wool-embargo experiment.
+
+          structures [--years 20] [--seed 1] | --swap [--seeds 1,2] [--replicates 6] [--years 20] | --pair [--country TAG] [--warm 2] [--forward 10]
+                   Pressures, personalness, war appetite and the lords' consent year by year (docs/design/structures.md);
+                   --swap: the ruler-swap experiment (share of variance from ruler vs structure); --pair: one realm in three
+                   positions (as it stands, nobility squeezed, crown in debt), its choices with reasons, played forward.
 
           plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]: AI-only runs checked against research targets (docs/plausibility.md).
           earthgen [map|history|geography] [--geodata <cache dir>] [--prepare] [--seed 1337] [--provinces 5000] [--seas 620]
