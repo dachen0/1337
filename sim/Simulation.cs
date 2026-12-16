@@ -149,6 +149,7 @@ public sealed partial class Simulation
         if (date.IsFirstOfYear) Run("yearly_population", YearlyUpdate);
         Run("ai", Ai.DailyUpdate);
         RemoveDeadArmies();
+        Run("business", DailyBusiness); // last: the realm's business sees the day's outcome (Business.cs)
     }
 
     void Run(string section, Action action)
@@ -192,6 +193,9 @@ public sealed partial class Simulation
             case EventKind.CharacterBirth: OnCharacterBirth(e.A, e.B); break;
             case EventKind.DiseaseIntroduction: OnDiseaseIntroduction(e); break;
             case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
+            case EventKind.BusinessArrives: OnBusinessArrives(e.A); break;
+            case EventKind.BusinessLapses: OnBusinessLapses(e.A); break;
+            case EventKind.BusinessDecides: OnBusinessDecides(e.A); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }

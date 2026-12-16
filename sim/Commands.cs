@@ -90,6 +90,7 @@ public sealed partial class Simulation
             SetEmbargoCmd e => DoSetEmbargo(e),
             SetTollCmd t => DoSetToll(t),
             FinanceCommand f => DoFinance(f),
+            BusinessCommand b => DoBusiness(b),
             _ => CommandResult.Fail("Unknown command"),
         };
     }
@@ -213,14 +214,17 @@ public sealed partial class Simulation
         if (o.Country == w.Attacker) w.LastOfferAttacker = State.Day;
         else if (o.Country == w.Defender) w.LastOfferDefender = State.Day;
 
-        if (IsPlayer(receiver))
+        if (UsesBusiness(receiver, PeaceOfferKind.Key))
         {
-            State.Offers.Add(new PeaceOffer
+            // The offer waits for an answer as the realm's business (Business.cs): the player's inbox.
+            var offer = new PeaceOffer
             {
                 Id = State.NextOfferId++, WarId = w.Id, From = o.Country, To = receiver, Beneficiary = o.Beneficiary,
                 Provinces = o.Provinces.ToList(), Gold = o.Gold, TributeYears = o.TributeYears, Homage = o.Homage, Humble = o.Humble, Day = State.Day,
-            });
+            };
+            State.Offers.Add(offer);
             DiplomacyVersion++;
+            RaiseBusiness(PeaceOfferKind.Key, Actor.Country(o.Country), receiver, new[] { offer.Id, w.Id });
             return CommandResult.Done("Offer sent.");
         }
         if (EvaluatePeace(receiver, w, o.Country, terms, out var reason))
@@ -243,6 +247,7 @@ public sealed partial class Simulation
         if (!r.Accept)
         {
             Post(MessageKind.Info, $"{CountryName(r.Country)} refused {CountryName(offer.From)}'s peace offer.", r.Country, offer.From);
+            BusinessAnsweredDirectly(r.Country, PeaceOfferKind.Key, offer.Id, accept: false);
             return CommandResult.Done("Refused.");
         }
         // The situation may have changed since the offer was made.
@@ -250,6 +255,7 @@ public sealed partial class Simulation
         var t = TermsOf(offer) with { Gold = Math.Min(offer.Gold, Math.Max(0, State.Countries[giver].Treasury)) };
         var why = CannotOfferPeace(offer.From, w, offer.To, t);
         if (why != null) return CommandResult.Fail("The offer is no longer valid: " + why);
+        BusinessAnsweredDirectly(r.Country, PeaceOfferKind.Key, offer.Id, accept: true);
         ApplyPeace(w, offer.From, offer.To, t);
         return CommandResult.Done("Peace signed.");
     }
@@ -309,6 +315,7 @@ public sealed partial class Simulation
             CallScore(call, b);
             reasons = string.Join(", ", b.Lines.Where(l => l.Value < 0).OrderBy(l => l.Value).Take(2).Select(l => l.Label.ToLowerInvariant()));
         }
+        BusinessAnsweredDirectly(a.Country, CallToArmsKind.Key, a.WarId, a.Accept);
         AnswerCall(call, a.Accept, reasons);
         return CommandResult.Done(a.Accept ? "Joined the war." : "Refused.");
     }
