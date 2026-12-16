@@ -71,6 +71,8 @@ public sealed class Defines
     public double FoodSpoilage = 0.2;
     /// <summary>Price elasticity of food demand (King's law ≈ 0.4): the price index is (supply / normal)^(-1/elasticity).</summary>
     public double FoodPriceElasticity = 0.4;
+    /// <summary>Elasticity above the normal ration: surplus goes to ale, fodder and a better diet, so prices fall less steeply.</summary>
+    public double FoodSurplusElasticity = 1.0;
     public double FoodPriceMin = 0.4;
     public double FoodPriceMax = 5.0;
     /// <summary>Trade after the harvest: cost per day of overland carting and per sea crossing, as a share of the price.</summary>

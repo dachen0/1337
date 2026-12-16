@@ -258,7 +258,7 @@ public sealed class GameData
         void Need(bool ok, string what) { if (!ok) errors.Add("common/defines: " + what); }
         Need(d.HarvestMonth is >= 1 and <= 12, "harvest_month must be 1 to 12");
         Need(d.FoodNormalRation > 0, "food_normal_ration must be above zero");
-        Need(d.FoodPriceElasticity > 0, "food_price_elasticity must be above zero");
+        Need(d.FoodPriceElasticity > 0 && d.FoodSurplusElasticity > 0, "food_price_elasticity and food_surplus_elasticity must be above zero");
         Need(d.FoodPriceMin > 0 && d.FoodPriceMax >= d.FoodPriceMin, "need 0 < food_price_min <= food_price_max");
         Need(d.HarvestMin >= 0 && d.HarvestMax >= d.HarvestMin, "need 0 <= harvest_min <= harvest_max");
         Need(d.HarvestVariability >= 0, "harvest_variability must be zero or more");

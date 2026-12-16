@@ -49,19 +49,30 @@ public sealed partial class Simulation
         return m == 0 ? 12 : m;
     }
 
-    /// <summary>Yearly rations per head the province can eat now, spreading what it has to the next harvest.</summary>
-    public double RationPerHead(int p)
-    {
-        double pop = TotalPop(p);
-        return pop > 0 ? State.Provinces[p].Food / MonthsToHarvest(Date.Month) * 12 / pop : D.FoodNormalRation;
-    }
+    /// <summary>Months the food in hand must still last after this month's share has been eaten (0 in the last month).</summary>
+    public int MonthsLeftAfterThis => MonthsToHarvest(Date.Month) - 1;
 
-    /// <summary>Price index at a yearly ration per head: (ration / normal)^(-1 / elasticity), clamped.</summary>
+    /// <summary>Yearly rations per head the province is eating now, spreading what it has to the next harvest.</summary>
+    public double RationPerHead(int p) => State.Provinces[p].Ration;
+
+    /// <summary>
+    /// Price index at a yearly ration per head: (ration / normal)^(-1 / elasticity), clamped. Short of the normal
+    /// ration demand is very inelastic (King's law); beyond it, surplus goes to ale and fodder (more elastic).
+    /// </summary>
     public double PriceAtRation(double ration)
     {
         if (ration <= 0) return D.FoodPriceMax;
-        double p = Math.Pow(ration / D.FoodNormalRation, -1 / D.FoodPriceElasticity);
+        double r = ration / D.FoodNormalRation;
+        double p = Math.Pow(r, -1 / (r < 1 ? D.FoodPriceElasticity : D.FoodSurplusElasticity));
         return Math.Clamp(p, D.FoodPriceMin, D.FoodPriceMax);
+    }
+
+    /// <summary>Sets the ration being eaten now and the price and hunger that follow from it.</summary>
+    void SetRation(ProvinceState ps, double ration)
+    {
+        ps.Ration = ration;
+        ps.Hunger = HungerAtRation(ration);
+        ps.FoodPrice = PriceAtRation(ration);
     }
 
     /// <summary>Hunger at a yearly ration per head: 0 above <c>hunger_start</c>, 1 at <c>hunger_full</c>.</summary>
@@ -176,6 +187,7 @@ public sealed partial class Simulation
             ps.HarvestFactor = 1;
             ps.FoodPrice = 1;
             ps.Hunger = 0;
+            ps.Ration = D.FoodNormalRation;
             if (Map.Provinces[p].Sea) continue;
             ps.NormalHarvest = ps.Harvested = Gather(p, false, null);
             ps.Food = FoodNeed(p) * months / 12.0;
@@ -236,12 +248,10 @@ public sealed partial class Simulation
             if (Map.Provinces[p].Sea) continue;
             var ps = State.Provinces[p];
             double pop = TotalPop(p);
-            if (pop <= 1e-9) { ps.Hunger = 0; ps.FoodPrice = 1; continue; }
+            if (pop <= 1e-9) { ps.Hunger = 0; ps.FoodPrice = 1; ps.Ration = D.FoodNormalRation; continue; }
             double eat = ps.Food / months;
             ps.Food -= eat;
-            double ration = eat * 12 / pop;
-            ps.Hunger = HungerAtRation(ration);
-            ps.FoodPrice = PriceAtRation(ration);
+            SetRation(ps, eat * 12 / pop);
         }
     }
 
@@ -478,12 +488,10 @@ public sealed partial class Simulation
         if (normal <= 0) return;
         double share = got / normal;
         int year = Date.Year;
-        if (share < 0.9 || failedCount > 0)
-        {
-            string where = failed >= 0 ? $" The harvest failed in {ProvinceName(failed)} ({worst * 100:F0}% of normal)" +
-                                         (failedCount > 1 ? $" and {failedCount - 1} other province{(failedCount > 2 ? "s" : "")}." : ".") : "";
-            Post(share < 0.9 ? MessageKind.Bad : MessageKind.Info, $"Harvest of {year}: {share * 100:F0}% of a normal year.{where}", c);
-        }
+        string where = failed >= 0 ? $"failed in {ProvinceName(failed)} ({worst * 100:F0}% of normal)" +
+                                     (failedCount > 1 ? $" and {failedCount - 1} other province{(failedCount > 2 ? "s" : "")}" : "") : "";
+        if (share < 0.9) Post(MessageKind.Bad, $"Poor harvest of {year}: {share * 100:F0}% of a normal year" + (where.Length > 0 ? $"; it {where}." : "."), c);
+        else if (failedCount > 0) Post(MessageKind.Info, $"Harvest of {year}: {share * 100:F0}% of normal across the realm, but it {where}.", c);
         else if (share > 1.12) Post(MessageKind.Good, $"Harvest of {year}: a bumper year, {share * 100:F0}% of normal.", c);
         if (famine >= 0)
         {
@@ -517,8 +525,7 @@ public sealed partial class Simulation
     /// <summary>Thousands of rations that would bring the province back to the normal ration until the next harvest.</summary>
     public double FoodShortfall(int p)
     {
-        int months = MonthsToHarvest(Date.Month);
-        double wanted = FoodNeed(p) * months / 12.0;
+        double wanted = FoodNeed(p) * MonthsLeftAfterThis / 12.0;
         return Math.Max(0, wanted - State.Provinces[p].Food);
     }
 
@@ -559,14 +566,9 @@ public sealed partial class Simulation
         var ps = State.Provinces[g.Province];
         ps.Food += g.Rations;
         ps.FoodTrade += g.Rations;
-        // The new food changes the ration (and so price and hunger) at once.
+        // The new food is eaten over the months left to the harvest, from now on.
         double pop = TotalPop(g.Province);
-        if (pop > 0)
-        {
-            double ration = ps.Food / MonthsToHarvest(Date.Month) * 12 / pop;
-            ps.Hunger = HungerAtRation(ration);
-            ps.FoodPrice = PriceAtRation(ration);
-        }
+        if (pop > 0) SetRation(ps, ps.Ration + g.Rations / Math.Max(1, MonthsLeftAfterThis) * 12 / pop);
         EconomyVersion++;
         return CommandResult.Done($"Bought {g.Rations * 1000:N0} rations of grain for {ProvinceName(g.Province)} ({cost:F0} gold).");
     }

@@ -58,6 +58,8 @@ public sealed class ProvinceState
     public double Stores;
     /// <summary>Net food bought in (positive) or sold away (negative) after the last harvest.</summary>
     public double FoodTrade;
+    /// <summary>Yearly rations per head being eaten now (food in hand spread to the next harvest).</summary>
+    public double Ration;
     /// <summary>Local food price, 1 = normal.</summary>
     public double FoodPrice = 1;
     /// <summary>0..1: how far people here go hungry (the poor first).</summary>

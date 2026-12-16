@@ -56,6 +56,7 @@
   "food_store_base": 0.08,          // share of a year's need kept in store without granaries
   "food_spoilage": 0.2,             // yearly loss of stored food
   "food_price_elasticity": 0.4,     // price index = (supply / normal)^(-1/elasticity) (Davenant 0.4; medieval England 0.3-0.8)
+  "food_surplus_elasticity": 1.0,   // above the normal ration: surplus goes to ale and fodder, prices fall less steeply
   "food_price_min": 0.4,
   "food_price_max": 5.0,
   "food_trade_land_cost": 0.025,    // share of the price per day of carting overland
