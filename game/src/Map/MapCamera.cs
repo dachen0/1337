@@ -10,18 +10,31 @@ public partial class MapCamera : Camera2D
     const float KeyPanSpeed = 900f;
 
     /// <summary>Screen pixels along the left edge covered by a panel (the new-game menu): fitting and clamping keep the
-    /// map in the rest of the screen. Zero in play.</summary>
+    /// map in the rest of the screen. Zero in play. A view fitted to the old inset is fitted again to the new one.</summary>
     public float LeftInset
     {
         get => leftInset;
-        set { leftInset = value; ClampToMap(); }
+        set
+        {
+            bool fitted = Math.Abs(Zoom.X - MinZoom) < 1e-5f;
+            leftInset = value;
+            if (fitted) { Fit(); return; }
+            MinZoom = FitZoom();
+            if (Zoom.X < MinZoom) Zoom = new Vector2(MinZoom, MinZoom);
+            ClampToMap();
+        }
     }
     float leftInset;
 
-    public void Fit()
+    float FitZoom()
     {
         var vs = GetViewportRect().Size;
-        float z = Math.Min((vs.X - leftInset) / MapSize.X, vs.Y / MapSize.Y);
+        return Math.Min((vs.X - leftInset) / MapSize.X, vs.Y / MapSize.Y);
+    }
+
+    public void Fit()
+    {
+        float z = FitZoom();
         MinZoom = z;
         Zoom = new Vector2(z, z);
         Position = MapSize / 2 - new Vector2(leftInset / 2 / z, 0);
