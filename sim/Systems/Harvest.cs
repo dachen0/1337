@@ -242,7 +242,7 @@ public sealed partial class Simulation
             ps.Food += ps.Harvested + ps.Stores * (1 - StoreSpoilage(p));
             ps.Stores = 0;
         }
-        TradeFood();
+        TradeFood(month);
         // What is more than the normal eating to the next harvest goes into store, as far as there is room; the rest
         // is eaten, brewed and fed to animals over the year (a cheap year).
         for (int p = 0; p < State.Provinces.Length; p++)
@@ -427,8 +427,9 @@ public sealed partial class Simulation
     /// After the harvest, food moves from cheap to dear places along routes while the price gap pays the carriage
     /// (and tolls across borders): a few passes over all routes, each moving half the way to the price equilibrium
     /// of its two ends, within the route's yearly capacity. No trade between enemies or out of a country that bans it.
+    /// Only routes with a harvesting end trade: with harvest months by climate the others traded at their own harvest.
     /// </summary>
-    void TradeFood()
+    void TradeFood(int month)
     {
         var routes = Routes();
         int n = Map.Count;
@@ -451,6 +452,7 @@ public sealed partial class Simulation
                 int a = routes.A[e], b = routes.B[e];
                 double na = need[a], nb = need[b];
                 if (na <= 0 || nb <= 0) continue;
+                if (HarvestMonth(a) != month && HarvestMonth(b) != month) continue; // one end harvests now
                 if (MarketsCarryFood && !SameMarket(a, b)) continue; // markets: trade between markets runs monthly (Markets.cs)
                 double cap = (routes.Sea[e] ? D.FoodTradeSeaCapacity : D.FoodTradeLandCapacity) * Math.Min(na, nb) - routes.Used[e];
                 if (cap <= 1e-9) continue;
@@ -477,8 +479,13 @@ public sealed partial class Simulation
                 routes.Used[e] += x;
             }
         }
+        // The harvest's trade, for the harvesting provinces; their neighbours add what they took or gave.
         for (int p = 0; p < n; p++)
-            if (!Map.Provinces[p].Sea) prov[p].FoodTrade = prov[p].Food - before[p];
+            if (!Map.Provinces[p].Sea)
+            {
+                if (HarvestMonth(p) == month) prov[p].FoodTrade = prov[p].Food - before[p];
+                else prov[p].FoodTrade += prov[p].Food - before[p];
+            }
     }
 
     // ------------------------------------------------------------------ messages

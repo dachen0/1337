@@ -140,7 +140,7 @@ sealed class MarketsReport
         var sim = Simulation.NewGame(data, (ulong)(opts.TryGetValue("seed", out var s) ? int.Parse(s) : 1));
         Console.WriteLine($"New game in {sw.ElapsedMilliseconds} ms");
         if (!sim.MarketsOn) { Console.WriteLine("Markets are off (markets_enabled)."); return 1; }
-        if (opts.TryGetValue("probe", out var probe)) return MarketsProbe.Run(sim, probe, opts);
+        if (opts.TryGetValue("probe", out var probe)) return probe == "harvest" ? HarvestProbe.Run(sim, opts) : MarketsProbe.Run(sim, probe, opts);
         int years = opts.TryGetValue("years", out var y) ? int.Parse(y) : 0;
         var report = new MarketsReport(sim);
         report.Year();

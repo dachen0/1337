@@ -826,8 +826,9 @@ public sealed partial class Simulation
         /// </summary>
         public double[] ProvHold = Array.Empty<double>(), FoodNorm = Array.Empty<double>();
         public bool[] FoodWait = Array.Empty<bool>();
-        // Per link: open this month; per link × good × direction: index of this month's flow record, or -1.
+        // Per link: open this month, and food moved this month; per link × good × direction: index of this month's flow record, or -1.
         public bool[] Open = Array.Empty<bool>();
+        public double[] FoodUsed = Array.Empty<double>();
         public int[] FlowAt = Array.Empty<int>();
         /// <summary>Per link × good × direction: last month's amount (merchants keep a profitable trade going).</summary>
         public double[] LastX = Array.Empty<double>();
@@ -856,7 +857,7 @@ public sealed partial class Simulation
             marketWork = w;
         }
         int links = Net().Links.Length;
-        if (w.Open.Length != links) w.Open = new bool[links];
+        if (w.Open.Length != links) { w.Open = new bool[links]; w.FoodUsed = new double[links]; }
         if (w.FlowAt.Length != links * ng * 2) { w.FlowAt = new int[links * ng * 2]; w.LastX = new double[links * ng * 2]; }
         return w;
     }
@@ -1042,6 +1043,7 @@ public sealed partial class Simulation
         {
             var l = links[li];
             w.Open[li] = !w.Besieged[l.A] && !w.Besieged[l.B] && !AtWar(w.Country[l.A], w.Country[l.B]);
+            w.FoodUsed[li] = 0;
         }
 
         // Trade: passes over the links in fixed order, alternating direction.
@@ -1162,7 +1164,16 @@ public sealed partial class Simulation
         var used = bySea ? w.SeaUsed : w.LandUsed;
         double spareA = Math.Max(0, cap[a] - used[a]), spare = spareA + Math.Max(0, cap[b] - used[b]);
         if (perUnit > 0) x = Math.Min(x, spare / perUnit);
+        if (g == FoodGood)
+        {
+            // Grain is bulky and few carts and boats carry it between regions: a link moves at most a share of the
+            // smaller end's monthly need (food_trade_land_capacity / food_trade_sea_capacity, as the harvest's routes),
+            // so a regional failure is relieved over months, not traded away in one.
+            double share = bySea ? D.FoodTradeSeaCapacity : D.FoodTradeLandCapacity;
+            x = Math.Min(x, share * Math.Min(w.FoodNeed[a], w.FoodNeed[b]) / 12 - w.FoodUsed[li]);
+        }
         if (x <= 1e-9) return false;
+        if (g == FoodGood) w.FoodUsed[li] += x;
 
         // Move the goods: they leave now and arrive next month.
         double loads = x * perUnit;
