@@ -130,6 +130,11 @@ public sealed partial class Defines
     public double WriteOffMemory = 0.3;
     /// <summary>The AI writes off arrears in peace that its surplus would take longer than this many months to pay.</summary>
     public double AiWriteOffMonths = 12;
+    /// <summary>At war the AI pays off men only when the pay is this many months behind, or forced loans pass this share of what the propertied classes can lend.</summary>
+    public double AiWarArrearsMonths = 2;
+    /// <summary>Years after which a war counts as long (the AI then tolerates forced loans and arrears).</summary>
+    public double AiLongWarYears = 2;
+    public double AiWarForcedShare = 0.25;
 
     // --- Retrenchment and largesse ---
     /// <summary>A retrenchment cuts the establishment to this share of current revenue (if it was higher).</summary>
