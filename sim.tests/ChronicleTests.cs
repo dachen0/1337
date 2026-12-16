@@ -31,8 +31,9 @@ public class ChronicleTests
     [Fact]
     public void SameSeedGivesSameChronicle()
     {
-        var a = NewSim(4);
-        var b = NewSim(4);
+        // A seed with an accession in its first four years (seeds 2 and 4 have none since climate over time).
+        var a = NewSim(3);
+        var b = NewSim(3);
         Run(a, 4 * 365 + 20);
         Run(b, 4 * 365 + 20);
         Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));

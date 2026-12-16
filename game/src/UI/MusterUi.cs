@@ -55,15 +55,7 @@ public static partial class MusterUi
             Visible = x => x.Player >= 0 && x.Sim.LordsOf(x.Player).Count > 0,
             Build = (body, x) => body.AddChild(new BackingPreview(x.Sim, x.Player, x.Id)),
         });
-        r.Alerts(new AlertSource
-        {
-            Id = "musters", Label = "Lords and companies",
-            Collect = (sim, pc) => sim.MusterRequests(pc).Select(q => new Alert(sim.DescribeRequest(q).Title,
-                q.Kind is MusterRequestKind.Arrears or MusterRequestKind.TermEnding ? Severity.Urgent : Severity.Warning)
-            {
-                Key = $"muster:{q.Id}", Jump = UiTarget.OpenPanel("musters"),
-            }),
-        });
+        // The lords' and companies' questions are the realm's business (sim/Systems/BusinessArmies.cs): its inbox, alerts and pause rules.
     }
 
     static string Why(Breakdown b, string title, double total) => b.Format(title, total, 0);

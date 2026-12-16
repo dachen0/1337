@@ -198,7 +198,7 @@ public sealed partial class Simulation
         Schedule(State.Day + 30, EventKind.CompanyPay, co.Id, co.Token);
         Schedule(co.ContractEnds, EventKind.CompanyContractEnds, co.Id, co.Token);
         Mu.Stats.CompaniesHired++;
-        CloseRequestsFor(MusterRequestKind.Offer, co.Id);
+        CloseRequestsFor(MusterRequestKind.Offer, co.Id, answered: true);
         MusterVersion++;
     }
 
@@ -223,8 +223,8 @@ public sealed partial class Simulation
         co.Arrears = 0;
         co.Token++;
         Schedule(State.Day + 30, EventKind.CompanyPay, co.Id, co.Token);
-        CloseRequestsFor(MusterRequestKind.Arrears, co.Id);
-        CloseRequestsFor(MusterRequestKind.ContractEnding, co.Id);
+        CloseRequestsFor(MusterRequestKind.Arrears, co.Id, why: $"{co.Name} is no longer in our pay");
+        CloseRequestsFor(MusterRequestKind.ContractEnding, co.Id, why: $"{co.Name} is no longer in our pay");
         MusterVersion++;
         if (!quiet && c >= 0 && IsPlayer(c)) Post(MessageKind.Info, $"{co.Name} leaves our service: {why}.", c);
     }
@@ -251,7 +251,7 @@ public sealed partial class Simulation
         Ledger.Track("company_arrears_paid", co.Arrears, p.Country);
         co.Arrears = 0;
         co.MonthsUnpaid = 0;
-        CloseRequestsFor(MusterRequestKind.Arrears, co.Id);
+        CloseRequestsFor(MusterRequestKind.Arrears, co.Id, answered: true);
         MusterVersion++;
         return CommandResult.Done($"Paid {co.Name} its arrears.");
     }
@@ -335,7 +335,7 @@ public sealed partial class Simulation
             a.Men -= gone;
             co.Men = a.Men;
         }
-        if (IsPlayer(c) && RequestsAbout(co.Id, MusterRequestKind.Arrears).Count == 0)
+        if (AsksMuster(c, MusterRequestKind.Arrears) && RequestsAbout(co.Id, MusterRequestKind.Arrears).Count == 0)
             RaiseRequest(MusterRequestKind.Arrears, c, co.Id, co.Arrears);
         if (a.Fleet > 0) return; // aboard ship (Sea.cs): no land to plunder and nowhere to go until they land
         if (co.MonthsUnpaid >= AR.CompanyPlunderAfter)
@@ -364,7 +364,7 @@ public sealed partial class Simulation
             foreach (int e in enemies.OrderBy(x => x))
             {
                 if (!State.Countries[e].Alive || TroopsUnpaid(e) || State.Countries[e].Treasury < 2 * co.Price) continue;
-                if (IsPlayer(e))
+                if (IsPlayer(e) && AsksMuster(e, MusterRequestKind.Offer))
                 {
                     if (RequestsAbout(co.Id, MusterRequestKind.Offer).Count == 0) RaiseRequest(MusterRequestKind.Offer, e, co.Id, co.Price);
                     continue;
@@ -499,7 +499,7 @@ public sealed partial class Simulation
         Mu.Companies.Remove(co);
         Mu.Stats.CompaniesDissolved++;
         foreach (var r in Mu.Requests.Where(r => r.Subject == co.Id && r.Kind is MusterRequestKind.Arrears or MusterRequestKind.Offer or MusterRequestKind.ContractEnding).ToList())
-            CloseRequest(r);
+            CloseRequest(r, why: $"{co.Name} has broken up");
         MusterVersion++;
     }
 
@@ -511,7 +511,7 @@ public sealed partial class Simulation
         int c = co.Employer;
         // Aboard ship (Sea.cs) the contract runs on until they land.
         if (ArmyById(co.ArmyId) is { Fleet: > 0 }) { co.ContractEnds = State.Day + AR.ExtensionDays / 3; Schedule(co.ContractEnds, EventKind.CompanyContractEnds, co.Id, token); return; }
-        bool renew = IsPlayer(c) ? co.Renew : AiRenewCompany(co);
+        bool renew = AsksMuster(c, MusterRequestKind.ContractEnding) ? co.Renew : AiRenewCompany(co);
         if (renew && !TroopsUnpaid(c) && co.MonthsUnpaid == 0)
         {
             Mu.Stats.ContractDaysSum += State.Day - co.Hired;
@@ -537,7 +537,7 @@ public sealed partial class Simulation
         foreach (var co in Mu.Companies.ToList())
         {
             if (co.Employer < 0) continue;
-            if (IsPlayer(co.Employer) && co.ContractEnds - State.Day <= 30 && !co.Renew && RequestsAbout(co.Id, MusterRequestKind.ContractEnding).Count == 0)
+            if (AsksMuster(co.Employer, MusterRequestKind.ContractEnding) && co.ContractEnds - State.Day <= 30 && !co.Renew && RequestsAbout(co.Id, MusterRequestKind.ContractEnding).Count == 0)
                 RaiseRequest(MusterRequestKind.ContractEnding, co.Employer, co.Id, co.Price);
             // A company kept for years by a crown with the administration to run it becomes part of its household.
             if (co.ServingSince >= 0 && State.Day - co.ServingSince >= AR.StandingYears * 365 && AdministrationDepth(co.Employer) >= AR.StandingMinDepth

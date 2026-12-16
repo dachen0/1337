@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Sim.Data;
 using Sim.State;
 
@@ -133,6 +134,84 @@ public class ArmiesTests
         Run(sim, 60);
         foreach (int id in sim.LordsOf(c))
             if (sim.ContingentOfLord(id) == null) Assert.Equal(0, sim.LordServiceOf(id).LevyOut, 6);
+    }
+
+    static string Json(IEnumerable<Command> cmds) => string.Join("\n", cmds.Select(c => c.GetType().Name + JsonSerializer.Serialize(c, c.GetType())));
+
+    /// <summary>Declares an unpaid war as the player and runs until a contingent's term-ending question is in the business.</summary>
+    static (int Country, BusinessItem? Item) TermQuestion(Simulation sim)
+    {
+        var (c, t) = PlayerWithLords(sim);
+        sim.Execute(new SetMusterPayCmd(c, false));
+        Assert.True(sim.Execute(new DeclareWarCmd(c, t)).Ok);
+        for (int d = 0; d < 90; d++)
+        {
+            sim.Tick();
+            var it = sim.OpenBusiness(c).FirstOrDefault(i => i.Kind == MusterBusinessKind.TermEnding);
+            if (it != null) return (c, it);
+        }
+        return (c, null);
+    }
+
+    [Fact]
+    public void AContingentsTermEndingIsBusinessAnsweredAsPreviewed()
+    {
+        var sim = NewSim();
+        var (c, it) = TermQuestion(sim);
+        Assert.NotNull(it);
+        var kind = sim.KindOf(it!);
+        var k = sim.ContingentById(MusterBusinessKind.Of(sim, it!)!.Subject)!;
+        Assert.NotEmpty(sim.BusinessReasons(it!).Lines);
+        var preview = sim.PreviewBusiness(it!, kind.Yes);
+        Assert.Null(preview.Blocked);
+        Assert.True(sim.Execute(new AnswerBusinessCmd(c, it!.Id, kind.Yes)).Ok);
+        Assert.Equal(Json(preview.Commands.Select(p => p.Command)), Json(sim.LastBusinessCommands));
+        Assert.Equal(BusinessStatus.Answered, it.Status);
+        Assert.True(k.Retain);
+        Assert.DoesNotContain(sim.MusterRequests(c), r => r.Subject == k.Id && r.Kind == MusterRequestKind.TermEnding);
+        Assert.Empty(sim.CheckInvariants());
+    }
+
+    [Fact]
+    public void AnUnansweredTermEndsAndTheMenGoHome()
+    {
+        var sim = NewSim();
+        var (c, it) = TermQuestion(sim);
+        Assert.NotNull(it);
+        var k = sim.ContingentById(MusterBusinessKind.Of(sim, it!)!.Subject)!;
+        Run(sim, Math.Max(1, k.ServiceEnds - sim.State.Day + 1));
+        Assert.NotEqual(BusinessStatus.Open, it!.Status);
+        Assert.False(k.Retain);
+        Assert.True(k.Stance == ContingentStance.GoingHome || k.ArmyId < 0 || sim.ContingentById(k.Id) == null);
+        Assert.Empty(sim.CheckInvariants());
+    }
+
+    [Fact]
+    public void AiTermsThroughTheQueueEqualTheDirectPath()
+    {
+        var direct = NewSim(3);
+        var routed = NewSim(3);
+        routed.Business.RouteAi.Add(MusterBusinessKind.TermEnding);
+        for (int d = 0; d < 3 * 365; d++)
+        {
+            direct.Tick();
+            routed.Tick();
+        }
+        Assert.Contains(routed.State.Business!.Closed, i => i.Kind == MusterBusinessKind.TermEnding && i.By == AnsweredBy.Ai);
+        Assert.DoesNotContain(routed.State.Business.Open, i => i.Kind == MusterBusinessKind.TermEnding);
+        Assert.Empty(routed.CheckInvariants());
+
+        static string Normal(Simulation s)
+        {
+            var st = s.State;
+            var (business, chronicle, requests) = (st.Business, st.Chronicle, st.Musters.NextRequestId);
+            st.Business = null;
+            st.Chronicle = new Chronicle();
+            st.Musters.NextRequestId = 0;
+            try { return SaveGame.StateHash(st); }
+            finally { st.Business = business; st.Chronicle = chronicle; st.Musters.NextRequestId = requests; }
+        }
+        Assert.Equal(Normal(direct), Normal(routed));
     }
 
     [Fact]

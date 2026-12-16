@@ -522,7 +522,7 @@ public sealed partial class Simulation
                 Mu.Stats.Refusals++;
                 refuse++;
                 refusers.Add(LordName(l));
-                if (player) RaiseRequest(MusterRequestKind.Refusal, c, l.Id, OfferCost(l, ans.Owed), w.Id);
+                if (AsksMuster(c, MusterRequestKind.Refusal)) RaiseRequest(MusterRequestKind.Refusal, c, l.Id, OfferCost(l, ans.Owed), w.Id);
                 continue;
             }
             ls.Answered++;
@@ -679,7 +679,7 @@ public sealed partial class Simulation
         var l = State.Realm.Lords[k.Lord];
         if (IsPlayer(k.Realm))
             Post(MessageKind.Info, $"{LordName(l)}'s {a.Men:N0} men leave the host and march home: {why}.", k.Realm);
-        RequestsAbout(k.Id, MusterRequestKind.TermEnding).ForEach(r => CloseRequest(r));
+        RequestsAbout(k.Id, MusterRequestKind.TermEnding).ForEach(r => CloseRequest(r, why: $"They march home: {why}"));
         ContingentHomeStep(k, a);
         MusterVersion++;
     }
@@ -852,7 +852,7 @@ public sealed partial class Simulation
         // A term ending soon: the player is asked; the AI keeps them for pay when a siege is well along.
         if (!k.Rising && k.ServiceEnds != int.MaxValue && k.ServiceEnds - State.Day <= AR.TermWarningDays && !k.Retain)
         {
-            if (IsPlayer(k.Realm)) { if (RequestsAbout(k.Id, MusterRequestKind.TermEnding).Count == 0) RaiseRequest(MusterRequestKind.TermEnding, k.Realm, k.Id, ArmyPayIfPaid(a), k.War); }
+            if (AsksMuster(k.Realm, MusterRequestKind.TermEnding)) { if (RequestsAbout(k.Id, MusterRequestKind.TermEnding).Count == 0) RaiseRequest(MusterRequestKind.TermEnding, k.Realm, k.Id, ArmyPayIfPaid(a), k.War); }
             else k.Retain = AiWouldRetain(k, a);
         }
         int target = -1;
@@ -1026,7 +1026,7 @@ public sealed partial class Simulation
         if (k.Stance == ContingentStance.GoingHome) return CommandResult.Fail($"The {a.Name} are already marching home");
         if (k.Rising) return CommandResult.Fail("They fight for their own cause, not for pay");
         k.Retain = r.Retain;
-        RequestsAbout(k.Id, MusterRequestKind.TermEnding).ForEach(x => CloseRequest(x));
+        RequestsAbout(k.Id, MusterRequestKind.TermEnding).ForEach(x => CloseRequest(x, r.Retain));
         MusterVersion++;
         return CommandResult.Done(r.Retain
             ? $"The crown will pay the {a.Name} to stay when their term ends ({ArmyPayIfPaid(a):F1} gold a month)."
@@ -1061,7 +1061,7 @@ public sealed partial class Simulation
         var view = ViewOf(w, o.Country);
         view.Paid = true;
         var ans = Answer(l, view, false);
-        CloseRequestsFor(MusterRequestKind.Refusal, l.Id);
+        CloseRequestsFor(MusterRequestKind.Refusal, l.Id, answered: true);
         if (ans.Refuses || ans.Scutage)
             return CommandResult.Fail($"{LordName(l)} refuses even for wages (backing {ans.Backing:F0}; it comes from {AR.BackingRefuse:F0})");
         Raise(l, o.Country, w.Id, ans, paid: true);
@@ -1072,25 +1072,43 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ requests to the player (plain records; the realm's business will adopt them)
 
+    /// <summary>
+    /// A question for a realm that takes business (the player's; AI realms when routed): the request record, and its item
+    /// in the realm's business (BusinessArmies.cs), which lapses it.
+    /// </summary>
     MusterRequest RaiseRequest(MusterRequestKind kind, int c, int subject, double cost, int war = -1)
     {
-        var r = new MusterRequest { Id = Mu.NextRequestId++, Kind = kind, Country = c, Subject = subject, Raised = State.Day, Lapses = State.Day + 20, Cost = cost, War = war };
+        var r = new MusterRequest { Id = Mu.NextRequestId++, Kind = kind, Country = c, Subject = subject, Raised = State.Day, Lapses = int.MaxValue, Cost = cost, War = war };
         Mu.Requests.Add(r);
         MusterVersion++;
+        var from = kind switch
+        {
+            MusterRequestKind.TermEnding => Actor.Lord(ContingentById(subject)?.Lord ?? -1),
+            MusterRequestKind.Refusal => Actor.Lord(subject),
+            _ => new Actor(ActorKind.Company, subject),
+        };
+        if (RaiseBusiness(MusterBusinessKind.KeyOf(kind), from, c, new[] { r.Id }) == null) r.Lapses = State.Day + 20;
         return r;
     }
 
+    /// <summary>Whether a realm is asked this kind of muster question (else its AI decides directly).</summary>
+    bool AsksMuster(int c, MusterRequestKind kind) => UsesBusiness(c, MusterBusinessKind.KeyOf(kind));
+
     List<MusterRequest> RequestsAbout(int subject, MusterRequestKind kind) => Mu.Requests.Where(r => r.Subject == subject && r.Kind == kind).ToList();
 
-    void CloseRequest(MusterRequest r)
+    /// <summary>Closes a request: answered (its business item closes as answered) or gone (withdrawn with the reason).</summary>
+    void CloseRequest(MusterRequest r, bool? answered = null, string? why = null)
     {
         Mu.Requests.Remove(r);
         MusterVersion++;
+        string key = MusterBusinessKind.KeyOf(r.Kind);
+        if (answered is bool yes) BusinessAnsweredDirectly(r.Country, key, r.Id, yes);
+        else BusinessRecordGone(r.Country, key, r.Id, why ?? "It no longer stands");
     }
 
-    void CloseRequestsFor(MusterRequestKind kind, int subject)
+    void CloseRequestsFor(MusterRequestKind kind, int subject, bool? answered = null, string? why = null)
     {
-        foreach (var r in RequestsAbout(subject, kind)) CloseRequest(r);
+        foreach (var r in RequestsAbout(subject, kind)) CloseRequest(r, answered, why);
     }
 
     /// <summary>Open questions for a realm, oldest first.</summary>
@@ -1139,7 +1157,7 @@ public sealed partial class Simulation
     {
         var r = Mu.Requests.FirstOrDefault(x => x.Id == cmd.Request && x.Country == cmd.Country);
         if (r == null) return CommandResult.Fail("No such question");
-        CloseRequest(r);
+        CloseRequest(r, cmd.Accept);
         switch (r.Kind)
         {
             case MusterRequestKind.TermEnding:
@@ -1165,7 +1183,7 @@ public sealed partial class Simulation
     void ArmiesMonthly()
     {
         for (int i = Mu.Requests.Count - 1; i >= 0; i--)
-            if (Mu.Requests[i].Lapses <= State.Day) { Mu.Requests.RemoveAt(i); MusterVersion++; }
+            if (Mu.Requests[i].Lapses <= State.Day) CloseRequest(Mu.Requests[i], why: "It has lapsed");
         foreach (var k in Mu.Contingents)
             if (k.Paid && k.Stance != ContingentStance.GoingHome && ArmyById(k.ArmyId) is { } a)
             {
@@ -1180,15 +1198,6 @@ public sealed partial class Simulation
         CompaniesMonthly();
     }
 
-    // ------------------------------------------------------------------ the start: forces by source
-
-    /// <summary>
-    /// The forces every realm starts with, by source (the one function new-game set-up and finance coordinate through):
-    /// the crown's household at its capital, sized to <c>start_household_budget</c> months of the crown's peacetime
-    /// army budget at household wages; nothing arrayed (the crown arrays men when it goes to war); the lords' retinues
-    /// and levies as the realm set them (they come when summoned); the world's free companies. Replaces the scenario's
-    /// armies.
-    /// </summary>
     // ------------------------------------------------------------------ the ledger (Chronicle.cs) and invariants
 
     static readonly bool armiesLedgerKeys = RegisterArmiesLedger();
@@ -1237,6 +1246,15 @@ public sealed partial class Simulation
         }
     }
 
+    // ------------------------------------------------------------------ the start: forces by source
+
+    /// <summary>
+    /// The forces every realm starts with, by source (the one function new-game set-up and finance coordinate through):
+    /// the crown's household at its capital, sized to <c>start_household_budget</c> months of the crown's peacetime
+    /// army budget at household wages; nothing arrayed (the crown arrays men when it goes to war); the lords' retinues
+    /// and levies as the realm set them (they come when summoned); the world's free companies. Replaces the scenario's
+    /// armies.
+    /// </summary>
     internal void StartForcesBySource()
     {
         Mu.Rng = new Rng(State.Rng.NextU64() ^ 0x300A_4D1E_5000_0300UL);

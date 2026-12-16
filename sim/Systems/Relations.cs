@@ -103,6 +103,7 @@ public sealed partial class Simulation
         GrievanceKind.BrokeAlliance => "Broke off our alliance",
         GrievanceKind.RenouncedHomage => "Renounced the homage owed to us",
         GrievanceKind.UnpaidTribute => "Failed to pay tribute",
+        GrievanceKind.Rebuffed => "Turned down our proposal",
         _ => k.ToString(),
     };
 
@@ -501,7 +502,7 @@ public sealed partial class Simulation
             if (n != a && n != b) AddGrievance(n, a, GrievanceKind.Aggression, -10, 15);
     }
 
-    void BreakTruce(int a, int b, Truce t)
+    void BreakTruce(int a, int b, Truce t, bool announce = true)
     {
         State.Truces.Remove(t);
         Dip.Stats.TrucesBroken++;
@@ -512,7 +513,7 @@ public sealed partial class Simulation
         foreach (int n in Neighbours(b)) witnesses.Add(n);
         foreach (int n in AlliesOf(b)) witnesses.Add(n);
         foreach (int n in witnesses) if (n != a && n != b) AddGrievance(n, a, GrievanceKind.BrokeTruce, -15, 30);
-        Post(MessageKind.Major, $"{CountryName(a)} broke its truce with {CountryName(b)}. Every court will remember it.", a, b);
+        if (announce) Post(MessageKind.Major, $"{CountryName(a)} broke its truce with {CountryName(b)}. Every court will remember it.", a, b);
     }
 
     // ------------------------------------------------------------------ opinion
@@ -537,6 +538,7 @@ public sealed partial class Simulation
         if (OverlordOf(a) == b) Add("Our overlord", -10);
         if (OverlordOf(b) == a) Add("Our subject", 10);
         if (AtWar(a, b)) Add("At war with us", -50);
+        else if (DisputeBetween(a, b) is War dispute) Add($"The {dispute.Name} is unsettled", D.DisputeOpinion);
         else if (SameSide(a, b)) Add("Fighting beside us", 20);
 
         if (bd != null)
@@ -688,6 +690,23 @@ public sealed partial class Simulation
         return v;
     }
 
+    /// <summary>How willing a stronger country is to guarantee a smaller one's lands (accepted at the alliance threshold).</summary>
+    public double GuaranteeAcceptance(int guarantor, int protege, Breakdown? b = null)
+    {
+        double v = 0;
+        void Add(string label, double x) { if (Math.Abs(x) < 0.5) return; v += x; b?.Add(label, x); }
+        Add("Opinion of them", Opinion(guarantor, protege) * 0.5);
+        var (x, common) = CommonThreat(guarantor, protege);
+        if (x >= 0) Add($"Common fear of {CountryName(x)}", Math.Min(30, common));
+        double ratio = Strength(guarantor) / Math.Max(500, Strength(protege));
+        Add(ratio >= 2 ? "We are far stronger" : "Hardly stronger than they", ratio >= 2 ? 5 : -20);
+        int count = GuaranteedBy(guarantor).Count;
+        if (count > 0) Add($"We guarantee {count} realm{(count == 1 ? "" : "s")} already", -12 * count);
+        if (AtWarAny(protege)) Add("They are at war", -25);
+        if (!AreNeighbours(guarantor, protege)) Add("Not a neighbour", -15);
+        return v;
+    }
+
     internal void FormAlliance(int a, int b, AllianceKind kind)
     {
         var old = AllianceBetween(a, b);
@@ -737,7 +756,7 @@ public sealed partial class Simulation
     /// How willing country x is to answer a call to fight beside <paramref name="friends"/> (the caller first) against
     /// <paramref name="enemies"/> (their leader first). Turned into a chance by <see cref="CallChance"/>.
     /// </summary>
-    public double CallScore(int x, IReadOnlyList<int> friends, IReadOnlyList<int> enemies, CallKind kind, bool justified, Breakdown? b = null)
+    public double CallScore(int x, IReadOnlyList<int> friends, IReadOnlyList<int> enemies, CallKind kind, bool justified, Breakdown? b = null, int depth = 0)
     {
         int caller = friends[0], enemy = enemies[0];
         double v = 0;
@@ -771,6 +790,7 @@ public sealed partial class Simulation
         if (!justified && kind is CallKind.Offensive or CallKind.Service) Add("Their war is unjust", -15);
         double t = Threat(x, enemy);
         if (t > 0) Add($"{CountryName(enemy)} threatens us too", t * 0.5);
+        if (depth > 0) Add(depth == 1 ? "Not our ally's war: an ally of an ally" : "Far down a chain of alliances", -D.CallDepthPenalty * depth);
         return v;
     }
 
@@ -784,7 +804,7 @@ public sealed partial class Simulation
         var friends = new List<int> { call.Caller };
         friends.AddRange(SideList(w, call.Attackers).Where(f => f != call.Caller));
         var enemies = new List<int>(SideList(w, !call.Attackers));
-        return CallScore(call.Called, friends, enemies, call.Kind, w.Justified, b);
+        return CallScore(call.Called, friends, enemies, call.Kind, w.Justified, b, call.Depth);
     }
 
     public readonly record struct ExpectedAlly(int Country, CallKind Kind, double Chance, string? Excuse);
@@ -886,6 +906,7 @@ public sealed partial class Simulation
         if (Dip.Grievances.RemoveAll(g => State.Day - g.Day >= g.Years * 365) > 0) grievDirty = true;
         int keep = State.Day - Math.Max(D.LostClaimYears, D.ThreatYears) * 365;
         Dip.Cessions.RemoveAll(c => c.Day < keep);
+        AbsorbSubjects();
     }
 
     /// <summary>A country that ceased to exist: its bonds, calls and grudges go with it.</summary>
@@ -896,6 +917,7 @@ public sealed partial class Simulation
         Dip.Homages.RemoveAll(h => h.Overlord == c || h.Subject == c);
         Dip.Tributes.RemoveAll(t => t.Payer == c || t.Receiver == c);
         Dip.Calls.RemoveAll(x => x.Caller == c || x.Called == c);
+        Dip.Proposals.RemoveAll(x => x.From == c || x.To == c);
         if (Dip.Grievances.RemoveAll(g => g.From == c || g.Against == c) > 0) grievDirty = true;
         Dip.Fears = Dip.Fears.Where(f => f.From != c && f.Of != c).ToList();
         BondsChanged();

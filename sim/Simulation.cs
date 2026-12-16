@@ -86,6 +86,7 @@ public sealed partial class Simulation
         }
 
         var sim = new Simulation(data, st);
+        sim.InitClimate(); // climate over time (Climate.cs): its own stream, seeded from the game's; nothing unless climate_enabled
         for (int i = 0; i < sc.Countries.Count; i++)
         {
             var cs = sc.Countries[i];
@@ -155,6 +156,7 @@ public sealed partial class Simulation
         Run("ai", Ai.DailyUpdate);
         Run("armies", ArmiesDaily); // armies by source (Musters.cs): summons, contingents' decisions
         RemoveDeadArmies();
+        Run("business", DailyBusiness); // last: the realm's business sees the day's outcome (Business.cs)
     }
 
     void Run(string section, Action action)
@@ -198,6 +200,9 @@ public sealed partial class Simulation
             case EventKind.CharacterBirth: OnCharacterBirth(e.A, e.B); break;
             case EventKind.DiseaseIntroduction: OnDiseaseIntroduction(e); break;
             case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
+            case EventKind.BusinessArrives: OnBusinessArrives(e.A); break;
+            case EventKind.BusinessLapses: OnBusinessLapses(e.A); break;
+            case EventKind.BusinessDecides: OnBusinessDecides(e.A); break;
             case EventKind.LordThink: RunTimed("realm_lords", e.A, OnLordThink); break;
             case EventKind.GripRecompute: RunTimed("realm_crowns", e.A, OnRealmMonth); break;
             case EventKind.ContingentServiceEnds: ContingentServiceEnds(e.A, e.B); break;
@@ -212,6 +217,7 @@ public sealed partial class Simulation
     void MonthlyUpdate()
     {
         Run("markets", MonthlyMarkets); // before the harvest: food arriving this month is eaten this month
+        Run("climate", MonthlyClimate); // the year's climate (Climate.cs), before the harvest rolls its weather
         Run("harvest", MonthlyHarvest);
         Run("monthly_population", MonthlyPopulation);
         Run("monthly_economy", MonthlyEconomy);
