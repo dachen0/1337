@@ -6,20 +6,20 @@ Region **south** of the earth gazetteer (docs/design/earth.md). It covers 25°W�
 - Egypt and Mamluk Syria, the Hejaz, and Nubia and the Beja;
 - Ethiopia and the Horn north of 10°N, and Arabia;
 - Anatolia's beyliks, the Ottomans, Cilician Armenia, Cyprus and Rhodes;
-- Iraq, Persia and the southern Caucasus edge (Shirvan, Arran, Syunik);
+- Iraq, Persia and the southern Caucasus edge (Arran, Nakhchivan, Syunik; Shirvan is the east region's);
 - Transoxiana and Khwarazm, Afghanistan, Baluchistan, and the Indus and Kashmir;
 - western India west of 75°E (Gujarat, western Rajasthan, the western Deccan, the Konkan and Kanara).
 
 | file | contents |
 |---|---|
-| polities_1337.json | 119 polities: the 20 fixed tags plus 99 others (beyliks, emirates, sharifates, oasis and tribal polities, Rajput and coastal Indian states) |
-| places_1337.json | 2,520 places: 81 cities, 513 towns, 65 castles and 1,861 rural anchors. 286 are ports and 29 caravan cities; 649 populations are marked as guesses |
-| lordships_1337.json | 104 lordships, 835 places tagged |
-| regions_1337.json | 213 regions in 23 areas, 53.8 million people |
+| polities_1337.json | 118 polities: the 20 fixed tags plus 98 others (beyliks, emirates, sharifates, oasis and tribal polities, Rajput and coastal Indian states) |
+| places_1337.json | 2,499 places: 80 cities, 512 towns, 65 castles and 1,842 rural anchors. 284 are ports and 29 caravan cities; 647 populations are marked as guesses |
+| lordships_1337.json | 104 lordships, 834 places tagged |
+| regions_1337.json | 212 regions in 23 areas, 53.6 million people |
 | wars_1337.json | 35 wars, truces, alliances, tributary ties, claims, embargoes and trade links |
 | cultures.json, religions.json | 100 cultures, 28 religions |
 
-There are 2,520 places, well above the 700–1,000 the brief aimed at. The coverage rule (no settled land more than about 120 km from a place) and the request for border anchors on both sides of each border forced the larger number. Most of the extra places are rural anchors with a population of 0.
+There are 2,499 places, well above the 700–1,000 the brief aimed at. The coverage rule (no settled land more than about 120 km from a place) and the request for border anchors on both sides of each border forced the larger number. Most of the extra places are rural anchors with a population of 0.
 
 ## How the files were made
 
@@ -36,13 +36,13 @@ Coordinates are those of the real sites, cross-checked against Natural Earth pop
 - **West.** The Marinid ports in Iberia (Algeciras, Gibraltar, Ronda, Marbella) and the Canaries are in the west's files; neither appears here. The west also has the Truce of Fez (1334–38) and the Marinid protection of Granada, so they are not repeated here. The south's wars file refers to them in `marinid_strait_plan`.
 - **East.** Anchors placed for the east's polities:
   - BYZ: Nicomedia, Gebze, Scutari, Şile, Hereke, Philadelphia, Heraclea Pontica, Amastris.
-  - TRE: Kerasous and Chaldia.
-  - GEO: Ardahan and Artvin.
+  - TRE: Kerasous, Chaldia, Oinaion (Ünye) and Kotyora (Bolaman).
+  - GEO: Ardahan, Artvin and Oltu.
   - GOL: 13 places, namely Urgench and northern Khwarazm, and the lower Syr Darya with Otrar, Yasi (Turkistan), Sauran, Sighnaq, Kazaly and Shieli.
 
   The regions `tr_khwarazm_north` (200k) and `tr_syr` (100k) are Golden Horde land. So is the Byzantine enclave `an_philadelphia` (60k), and parts of `an_kocaeli`, `an_pontus` and `an_ani` belong to BYZ, TRE and GEO. **If the east region also counts these districts, the assembler must drop one copy.**
 - **Centre.** GEN holds New and Old Phocaea. VEN holds Karpathos (Cornaro).
-- **Left to the east.** The Aegean islands (Lesbos and Chios are Byzantine, with the Genoese ambitions), Crete, Thrace, Crimea, the Caucasus north of Shirvan (Derbent), and the Kazakh steppe north of about 44.5°N.
+- **Left to the east.** The Aegean islands (Lesbos and Chios are Byzantine, with the Genoese ambitions), Crete, Thrace, Crimea, Shirvan and the Caucasus north of it (Derbent), and the Kazakh steppe north of about 44.5°N.
 
 ## Capitals off the map: in-map stand-ins
 
@@ -132,7 +132,7 @@ The anchors around these deserts are the oases and wells (Kufra, Siwa, Kawar, Ta
 
 - **Karasi** is independent and split between brothers.
 - **Eretna** holds Sivas, Kayseri, Niğde, Aksaray, Amasya, Tokat and Ankara as Hasan Buzurg's governor. The last four are probable, not certain.
-- **Erzurum and Erzincan** are given to the Chobanid party (CHO) of Hasan Kuchak. This is a judgement about a fugitive prince's following, and low confidence.
+- **Erzurum and Erzincan** are Eretna's, as the Ilkhanid province of Rum (medium confidence). Hasan Kuchak's Chobanid party (CHO) holds only Şebinkarahisar, its refuge before the 1338 rising (low confidence). See docs/reviews/gazetteer_south.md.
 - **Philadelphia, Heraclea and Amastris** are Byzantine. **Phocaea** is Genoese (the Cattaneo).
 - **Nicomedia** is Byzantine and blockaded; it surrenders in 1337.
 - **Cilician Armenia** is given Silifke and Korykos, both with low confidence.
@@ -175,13 +175,13 @@ Area totals are fitted to the estimates named in each region's `source`. Shares 
 | Upper Mesopotamia | 450 | 300–700 | ours |
 | Iraq | 1,120 | 800–1,500 | McEvedy and Jones |
 | Iran | 3,930 | 3,000–5,000 | McEvedy and Jones (c. 4M) |
-| Caucasus edge | 470 | 300–700 | ours |
+| Caucasus edge (Arran and Armenia) | 270 | 200–450 | ours |
 | Baluchistan and Makran | 250 | 150–400 | ours |
 | Transoxiana and Khwarazm (incl. GOL 300) | 2,250 | 1,500–3,000 | McEvedy and Jones |
 | Afghanistan (incl. Herat) | 1,410 | 1,000–2,000 | McEvedy and Jones (2.5M, judged high) |
 | Indus, Punjab, Kashmir (west of 75°E) | 2,940 | 2,000–4,000 | a share of India's 90–100M |
 | Western India (west of 75°E) | 9,200 | 6,000–12,000 | a share of India's 90–100M |
-| **Total** | **53,835** | | |
+| **Total** | **53,635** | | |
 
 The brief's targets are all met:
 
@@ -189,7 +189,7 @@ The brief's targets are all met:
 - Syria 1.55M (1.5–2M);
 - Anatolia 6.37M (6–7M);
 - the Maghreb with Libya and the Sahara 7.0M (6–8M);
-- Iraq and Persia 5.05M, or 5.5M with the Caucasus edge (5–7M).
+- Iraq and Persia 5.05M, or 5.3M with the Caucasus edge (5–7M).
 
 City populations used:
 
@@ -226,7 +226,7 @@ They are mid-range guesses, and all are marked as such.
 **Borders**
 
 - The extent of Eretna's lands.
-- The Chobanid hold on Erzurum and Erzincan.
+- Eretna's hold on Erzurum and Erzincan, and the Chobanid refuge at Karahisar.
 - Sutayid Mosul.
 - The Chagatai–Horde line in Khwarazm.
 - The Hafsid–Marinid line in the Titteri.
@@ -310,10 +310,10 @@ No dataset was copied, and no game's province or tag list was used. Coordinates 
 ## Validator summary (run on the files in this directory)
 
 ```
-polities 119, places 2520, lordships 104, regions 213, wars/ties 35, cultures 100, religions 28
-places by kind: {'city': 81, 'town': 513, 'rural': 1861, 'castle': 65}
-places in lordships: 835
-external owners used: {'BYZ': 8, 'GEN': 2, 'TRE': 2, 'GEO': 2, 'VEN': 1, 'GOL': 13}
+polities 118, places 2499, lordships 104, regions 212, wars/ties 35, cultures 100, religions 28
+places by kind: {'city': 80, 'town': 512, 'rural': 1842, 'castle': 65}
+places in lordships: 834
+external owners used: {'BYZ': 8, 'GEN': 2, 'TRE': 4, 'GEO': 3, 'VEN': 1, 'GOL': 13}
 checks: every file parses after stripping // comments; no duplicate tags, place names, lordship, region, war,
 culture or religion ids; every owner, overlord, capital, lordship (realm matches owner; seat lies in the
 lordship), region, culture, religion and minority resolves; every polity owns a place, every lordship and region
@@ -343,3 +343,14 @@ Natural Earth name matches: 447; more than 30 km off: 12, all homonyms or delibe
 | Musa–Sutayid | 46 km | Hafsid–Marinid | 49 km |
 
 Desert and steppe borders run at 60–150 km, which is expected. Of 260 polity pairs, 61 have a median of 30 km or less and 154 of 60 km or less.
+
+## Review corrections (December 2026)
+
+An adversarial review (`docs/reviews/gazetteer_south.md`) changed the following. Each changed place says so in its `notes`.
+- Religion: 32 Mamluk places in northern Syria (Aleppo, Tripoli, Antioch, Latakia, Urfa, Raqqa and others) were Nizari Ismaili by a generator error; they are Sunni now, with Aleppo's minority made Twelver and a Nusayri minority at Latakia, Jabala and Marqab. Fifteen places of the Christian Amhara and Lasta heartland (Amba Geshen, Lalibela, Hayq, Manz and others) were traditional; they are Ethiopian Orthodox now.
+- Chobanids: Hasan Kuchak held no town before his rising of 1338. Erzurum, Erzincan and twelve other places of the Erzurum highlands are Eretna's (Hasan Buzurg's province of Rum); Oltu is Georgian, as in the east region; CHO keeps only the Karahisar refuge (Şebinkarahisar, low confidence).
+- Shirvan is the east region's (SHI, `kv_shirvan`): the duplicate polity SHV, its 13 places and the region `ir_shirvan` (200k) were removed.
+- Ünye (Oinaion) and Bolaman (Kotyora) are Trebizond's, as in the east region. Sighnaq moved to the Sunak Kurgan site (44.16 N, 66.96 E).
+- Eight anchors defined twice at the same point were merged (Chu valley, Erigavo, Kandi, Kulu, Nawfaliya, Zilla, Marada, Dakhla).
+- 72 anchors with post-1337 names were renamed (Sargodha plain is Chaj doab, Bikaner is Jangladesh, Ashgabat is Kopet Dag foot, and so on), each with a "near modern X" note.
+- Text: Karaman's Ahmed is Ibrahim's son; Bengal broke away in 1338, not 1336; Yaji of Kano is two reigns after Tsamiya.
