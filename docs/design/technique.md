@@ -183,7 +183,7 @@ Three 400-year runs (seeds 1–3, `run --years 400 --technique`) against `docs/r
   next yearly step as activity at the realm's seat (its capital, if it holds it), whence the court route spreads
   them; the seat's tooltip lists each reason. False and nothing added when know-how is off, the practice is unknown
   or the realm holds no seat.
-- **What does the doing now.** Administration: the crown's income at the seat (0.05 a gold a month), the crown's
+- **What does the doing now.** Administration: the crown's income at the seat (0.05 for each gold a month), the crown's
   war effort, and courthouses where they stand. The crown's income is what reaches it: the rents and taxes of its
   own land and only the dues the lords owe from theirs (`CountryIncome`, the realm's `CrownShare`), so a realm held
   mostly by lords does less administering. Letters: clergy, townspeople, scholars and printers where they live,

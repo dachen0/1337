@@ -795,6 +795,7 @@ public sealed partial class Simulation
         if (b.CoastalOnly && !Map.Provinces[p].Coastal) return "Needs a coast";
         if (b.Terrain.Count > 0 && !b.Terrain.Contains(Map.Provinces[p].Terrain)) return "Wrong terrain";
         if (b.Modifiers.TryGetValue(ModKeys.FortLevel, out var fort) && fort > 0 && !HasCastlePrivilege(l)) return "Needs the privilege to build castles";
+        if (TechniqueBuildingBlock(p, b) is { } knowHow) return knowHow; // the advance it needs (Technique.cs)
         if (l.Treasury < b.Cost) return "Not enough gold";
         return null;
     }
