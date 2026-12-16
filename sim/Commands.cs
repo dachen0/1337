@@ -197,6 +197,7 @@ public sealed partial class Simulation
         why = CannotDeclareWar(w.Country, w.Target, aim, provinces);
         if (why != null) return CommandResult.Fail(why);
         StartWar(w.Country, w.Target, aim, provinces);
+        AfterWarDeclared(w.Country, w.Target); // lords who refused remember being dragged in (Interests.cs)
         return CommandResult.Done();
     }
 

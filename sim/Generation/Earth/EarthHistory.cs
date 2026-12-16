@@ -398,8 +398,6 @@ public static class EarthHistory
                 Culture = cul,
                 Religion = rel,
                 Treasury = Math.Round(20 + 3 * Math.Sqrt(popK)),
-                Aggressiveness = type switch { "horde" => 1.4, "tribal" => 1.2, "theocracy" or "republic" => 0.7, _ => 1.0 },
-                Builder = type is "republic" ? 1.3 : 1.0,
                 Provinces = provs,
             };
             c.Armies.Add(new ArmySetup { Location = capital, Regiments = Math.Max(1, (int)Math.Round(2 * Math.Sqrt(popK / 100))) });

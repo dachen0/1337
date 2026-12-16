@@ -384,6 +384,7 @@ public sealed partial class Simulation
             c.Treasury += income - expenses;
             c.LastIncome = income;
             c.LastExpenses = expenses;
+            AccountMonth(c.Id, income, expenses); // the year's accounts, for the fiscal pressure (Pressures.cs)
             c.MaxManpower = CountryMaxManpower(c.Id);
             c.Manpower = Math.Min(c.MaxManpower, c.Manpower + c.MaxManpower / Math.Max(1, D.ManpowerRecoveryMonths));
         }

@@ -99,8 +99,6 @@ public sealed partial class Simulation
                 PrimaryCulture = data.Cultures.IndexOf(cs.Culture),
                 Religion = data.Religions.IndexOf(cs.Religion),
                 Treasury = cs.Treasury,
-                Aggressiveness = cs.Aggressiveness,
-                Builder = cs.Builder,
             };
             st.Countries.Add(c);
             foreach (var p in cs.Provinces) { st.Provinces[p].Owner = i; st.Provinces[p].Controller = i; }
@@ -122,6 +120,7 @@ public sealed partial class Simulation
             sim.UpdateCountryStats(c);
             c.Manpower = c.MaxManpower;
         }
+        sim.InitStructures(); // pressures and institutions (Pressures.cs, Institutions.cs)
         sim.AssessThreats();
         sim.StartChronicle();
         return sim;
@@ -217,6 +216,7 @@ public sealed partial class Simulation
     {
         Run("chronicle", YearlyChronicle);
         YearlyPopulation();
+        Run("structures", YearlyStructures);
         Run("prune_characters", PruneCharacters);
     }
 

@@ -43,6 +43,8 @@ public sealed class GameState
     public Chronicle Chronicle = new();
     /// <summary>Lords, holdings and realm types (docs/design/realm.md).</summary>
     public RealmState Realm = new();
+    /// <summary>Pressures, institutions and the slow means behind them (docs/design/structures.md).</summary>
+    public StructuresState Structures = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
 
@@ -126,8 +128,6 @@ public sealed class Country
     public double MaxManpower;
     public double LastIncome;
     public double LastExpenses;
-    public double Aggressiveness = 1;
-    public double Builder = 1;
     public int LastPeaceDay = -100000;
     public int ArmyCounter;
 

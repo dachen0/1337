@@ -133,15 +133,18 @@ public sealed partial class Simulation
         int c = l.Realm;
         if (RealmOf(c).RebelFrom >= 0 && RealmOf(c).RebelOutcome == 0) return false; // a rebel realm does not split while it fights
         var head = LordHead(l);
-        if (head == null || !IsAdult(head) || State.Provinces[l.Seat].Controller != c || l.Seat == State.Countries[c].Capital) return false;
+        if (head == null || State.Provinces[l.Seat].Controller != c || l.Seat == State.Countries[c].Capital) return false;
         if (RealmRuledBy(head.Id) >= 0) return false; // a lord whose head wears another crown does not rise for a second
         var (rebels, rebelStrength, loyalStrength) = RevoltOdds(l);
         if (rebelStrength < r.RevoltPowerRatio * loyalStrength) return false;
+        // A child cannot lead: the faction rises under its strongest grown lord (Movements.cs).
+        var leader = IsAdult(head) ? l : FactionLeader(l, rebels);
+        if (leader == null) return false;
         double chance = Math.Min(r.RevoltMaxChance, (r.RevoltLoyalty - loyalty) * r.RevoltChancePerPoint);
         if (AtWarAny(c)) chance *= 2;
         chance = 1 - Math.Pow(1 - Math.Min(1, chance), LordThinkMonths); // a monthly chance, over the half-year
         if (!Rng.Chance(chance)) return false;
-        Revolt(l, rebels);
+        Revolt(leader, rebels);
         return true;
     }
 
@@ -196,8 +199,6 @@ public sealed partial class Simulation
             Capital = leader.Seat,
             PrimaryCulture = house.Culture,
             Religion = house.Religion,
-            Aggressiveness = 1,
-            Builder = 1,
             Succession = old.Succession,
         };
         State.Countries.Add(country);

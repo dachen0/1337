@@ -164,7 +164,6 @@
   "ai_grace_months": 6,
   "ai_max_alliances": 3,
   "ai_unjust_war_factor": 0.35,
-  "ai_unjust_war_aggressiveness": 1.2,
   "ai_just_war_ratio_factor": 0.4,
   "ai_peace_talk_chance": 0.05,
   "ai_decisive_war_score": 50,

@@ -33,6 +33,7 @@ public sealed class GameData
     public readonly Registry<RealmTypeDef> RealmTypes = new("realm type");
     public readonly Registry<PrivilegeDef> Privileges = new("privilege");
     public RealmRules Realm = new();
+    public StructuresRules Structures = new();
     public CharacterScenario ScenarioCharacters = new();
     public readonly Dictionary<string, Dictionary<string, double>> StaticModifiers = new();
     public readonly Registry<DiseaseDef> Diseases = new("disease");
@@ -60,6 +61,7 @@ public sealed class GameData
         LoadRegistry(src, "common/realm_types", g.RealmTypes, errors);
         LoadRegistry(src, "common/privileges", g.Privileges, errors);
         g.Realm = RealmData.LoadRules(src, errors);
+        g.Structures = StructuresData.LoadRules(src, errors);
         LoadStaticModifiers(src, g.StaticModifiers, errors);
         LoadRegistry(src, "common/diseases", g.Diseases, errors);
         LoadRegistry(src, "common/market_goods", g.MarketGoods, errors);
@@ -292,6 +294,7 @@ public sealed class GameData
         CharacterData.Validate(this, errors);
         MarketData.Validate(this, errors);
         RealmData.Validate(this, errors);
+        StructuresData.Validate(this, errors);
     }
 
     void ValidateHarvestDefines(List<string> errors)

@@ -125,6 +125,10 @@ public sealed class SuccessionRules
     public Dictionary<string, double> LawWeights = new() { ["male_preference"] = 0.6, ["agnatic"] = 0.25, ["elective"] = 0.15 };
     /// <summary>Electors' preference for the ruling house, in skill points.</summary>
     public double ElectiveHouseBonus = 2;
+    /// <summary>Elective score for the strongest house of the realm's lords (scaled by its strength against the strongest).</summary>
+    public double ElectivePower = 3;
+    /// <summary>Elective score per standard deviation of statecraft (electors' bargaining, not ability).</summary>
+    public double ElectiveStatecraft = 0.5;
 }
 
 public sealed class CommanderRules

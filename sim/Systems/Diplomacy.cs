@@ -538,6 +538,7 @@ public sealed partial class Simulation
         if (foe >= 0 && WhollyOccupied(w, c, foe)) { v += 100; b?.Add("Overrun, the capital taken", 100); }
         int friends = SideList(w, SideOf(w, c) > 0).Count, foes = SideList(w, SideOf(w, c) < 0).Count;
         if (foes > friends) { v += 5 * (foes - friends); b?.Add("Outnumbered by allies", 5 * (foes - friends)); }
+        if (foe >= 0) v += RealmTired(c, foe, b); // those who fight and pay would not go on (Interests.cs)
         return v;
     }
 

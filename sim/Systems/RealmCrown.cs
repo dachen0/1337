@@ -325,8 +325,10 @@ public sealed partial class Simulation
     {
         var r = RR;
         var ruler = Ch(State.Countries[c].Ruler);
-        if (ruler != null && (ruler.Has("grasping") || ruler.Has("ambitious"))) return r.AiDomainKeepGrasping;
-        if (ruler != null && (ruler.Has("openhanded") || ruler.Has("trusting"))) return r.AiDomainKeepGenerous;
+        // The ruler's character moves the custom only as far as his person weighs (Institutions.cs).
+        double pi = Personalness(c, PersonalFunction.Revenue);
+        if (ruler != null && (ruler.Has("grasping") || ruler.Has("ambitious"))) return r.AiDomainKeep + pi * (r.AiDomainKeepGrasping - r.AiDomainKeep);
+        if (ruler != null && (ruler.Has("openhanded") || ruler.Has("trusting"))) return r.AiDomainKeep + pi * (r.AiDomainKeepGenerous - r.AiDomainKeep);
         return r.AiDomainKeep;
     }
 

@@ -9,8 +9,6 @@
       "culture": "french",
       "religion": "catholic",
       "treasury": 61,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2121,
         2123,
@@ -35,8 +33,6 @@
       "culture": "afar",
       "religion": "sunni",
       "treasury": 47,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3684,
         3702,
@@ -70,8 +66,6 @@
       "culture": "pashtun",
       "religion": "sunni",
       "treasury": 73,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         4154,
         4159,
@@ -112,8 +106,6 @@
       "culture": "tuareg",
       "religion": "sunni",
       "treasury": 41,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2857,
         2858,
@@ -139,8 +131,6 @@
       "culture": "alan",
       "religion": "orthodox",
       "treasury": 49,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         844,
         845,
@@ -162,8 +152,6 @@
       "culture": "nubian",
       "religion": "nubian_christian",
       "treasury": 76,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2675,
         2677,
@@ -218,8 +206,6 @@
       "culture": "eastphalian",
       "religion": "catholic",
       "treasury": 44,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1437
       ],
@@ -238,8 +224,6 @@
       "culture": "friulian",
       "religion": "catholic",
       "treasury": 74,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1813,
         1815,
@@ -264,8 +248,6 @@
       "culture": "catalan",
       "religion": "catholic",
       "treasury": 124,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         103,
         104,
@@ -321,8 +303,6 @@
       "culture": "sardinian",
       "religion": "catholic",
       "treasury": 54,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1983,
         1988,
@@ -343,8 +323,6 @@
       "culture": "armenian",
       "religion": "armenian_apostolic",
       "treasury": 66,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2319,
         2320,
@@ -372,8 +350,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "treasury": 52,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2441,
         2442,
@@ -394,8 +370,6 @@
       "culture": "tuscan",
       "religion": "catholic",
       "treasury": 49,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1921,
         1922
@@ -415,8 +389,6 @@
       "culture": "yemeni",
       "religion": "sunni",
       "treasury": 51,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3816,
         3817,
@@ -442,8 +414,6 @@
       "culture": "catalan",
       "religion": "catholic",
       "treasury": 49,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2118,
         2120,
@@ -465,8 +435,6 @@
       "culture": "austrian",
       "religion": "catholic",
       "treasury": 167,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1015,
         1016,
@@ -538,8 +506,6 @@
       "culture": "avar",
       "religion": "orthodox",
       "treasury": 40,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         4710,
         4714
@@ -559,8 +525,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "treasury": 78,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2265,
         2267,
@@ -585,8 +549,6 @@
       "culture": "alemannic",
       "religion": "catholic",
       "treasury": 47,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1741,
         1744
@@ -606,8 +568,6 @@
       "culture": "scots",
       "religion": "catholic",
       "treasury": 48,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         440,
         447
@@ -627,8 +587,6 @@
       "culture": "east_franconian",
       "religion": "catholic",
       "treasury": 55,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1359,
         1363,
@@ -649,8 +607,6 @@
       "culture": "lorrain",
       "religion": "catholic",
       "treasury": 51,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1587,
         1589,
@@ -671,8 +627,6 @@
       "culture": "alemannic",
       "religion": "catholic",
       "treasury": 59,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1711,
         1718,
@@ -693,8 +647,6 @@
       "culture": "bavarian",
       "religion": "catholic",
       "treasury": 171,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1355,
         1365,
@@ -759,8 +711,6 @@
       "culture": "badakhshani",
       "religion": "sunni",
       "treasury": 54,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4561,
         4572,
@@ -787,8 +737,6 @@
       "culture": "beja",
       "religion": "sunni",
       "treasury": 59,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2669,
         2670,
@@ -823,8 +771,6 @@
       "culture": "brahui",
       "religion": "sunni",
       "treasury": 53,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         4171,
         4175,
@@ -852,8 +798,6 @@
       "culture": "czech",
       "religion": "catholic",
       "treasury": 182,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1073,
         1082,
@@ -934,8 +878,6 @@
       "culture": "emilian",
       "religion": "catholic",
       "treasury": 65,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1862,
         1867,
@@ -956,8 +898,6 @@
       "culture": "bosnian",
       "religion": "bosnian_church",
       "treasury": 77,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         995,
         996,
@@ -985,8 +925,6 @@
       "culture": "brandenburgish",
       "religion": "catholic",
       "treasury": 100,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1261,
         1262,
@@ -1022,8 +960,6 @@
       "culture": "brabantian",
       "religion": "catholic",
       "treasury": 103,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1529,
         1541,
@@ -1053,8 +989,6 @@
       "culture": "north_low_saxon",
       "religion": "catholic",
       "treasury": 65,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1417,
         1420,
@@ -1077,8 +1011,6 @@
       "culture": "irish",
       "religion": "catholic",
       "treasury": 41,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         462
       ],
@@ -1097,8 +1029,6 @@
       "culture": "ripuarian",
       "religion": "catholic",
       "treasury": 55,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1386,
         1387,
@@ -1119,8 +1049,6 @@
       "culture": "alemannic",
       "religion": "catholic",
       "treasury": 44,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1706
       ],
@@ -1139,8 +1067,6 @@
       "culture": "sulaymi",
       "religion": "sunni",
       "treasury": 43,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2107,
         2108,
@@ -1164,8 +1090,6 @@
       "culture": "breton",
       "religion": "catholic",
       "treasury": 124,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         242,
         243,
@@ -1208,8 +1132,6 @@
       "culture": "eastphalian",
       "religion": "catholic",
       "treasury": 68,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1396,
         1397,
@@ -1233,8 +1155,6 @@
       "culture": "ruthenian",
       "religion": "orthodox",
       "treasury": 72,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         699,
         700,
@@ -1267,8 +1187,6 @@
       "culture": "bulgarian",
       "religion": "orthodox",
       "treasury": 105,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         932,
         933,
@@ -1313,8 +1231,6 @@
       "culture": "burgundian",
       "religion": "catholic",
       "treasury": 114,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1643,
         1646,
@@ -1351,8 +1267,6 @@
       "culture": "mazandarani",
       "religion": "twelver",
       "treasury": 61,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4081,
         4082,
@@ -1375,8 +1289,6 @@
       "culture": "greek",
       "religion": "orthodox",
       "treasury": 148,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2122,
         2125,
@@ -1450,8 +1362,6 @@
       "culture": "castilian",
       "religion": "catholic",
       "treasury": 190,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         24,
         25,
@@ -1572,8 +1482,6 @@
       "culture": "chagatai",
       "religion": "sunni",
       "treasury": 172,
-      "aggressiveness": 1.4,
-      "builder": 1,
       "provinces": [
         4142,
         4155,
@@ -1714,8 +1622,6 @@
       "culture": "gujarati",
       "religion": "hindu",
       "treasury": 92,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4234,
         4238,
@@ -1750,8 +1656,6 @@
       "culture": "mongol",
       "religion": "sunni",
       "treasury": 72,
-      "aggressiveness": 1.4,
-      "builder": 1,
       "provinces": [
         2394,
         2395,
@@ -1779,8 +1683,6 @@
       "culture": "gujarati",
       "religion": "hindu",
       "treasury": 63,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4273,
         4283,
@@ -1802,8 +1704,6 @@
       "culture": "romansh",
       "religion": "catholic",
       "treasury": 40,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1822,
         1828,
@@ -1824,8 +1724,6 @@
       "culture": "circassian",
       "religion": "orthodox",
       "treasury": 62,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         874,
         876,
@@ -1849,8 +1747,6 @@
       "culture": "guelderish",
       "religion": "catholic",
       "treasury": 38,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1543
       ],
@@ -1869,8 +1765,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "treasury": 75,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2338,
         2357,
@@ -1898,8 +1792,6 @@
       "culture": "irish",
       "religion": "catholic",
       "treasury": 39,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         367
       ],
@@ -1918,8 +1810,6 @@
       "culture": "frankish",
       "religion": "catholic",
       "treasury": 60,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2318,
         2599,
@@ -1942,8 +1832,6 @@
       "culture": "fur",
       "religion": "nilotic_traditional",
       "treasury": 65,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2763,
         2764,
@@ -1985,8 +1873,6 @@
       "culture": "arpitan",
       "religion": "catholic",
       "treasury": 66,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1676,
         1678,
@@ -2011,8 +1897,6 @@
       "culture": "punjabi",
       "religion": "sunni",
       "treasury": 222,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4164,
         4165,
@@ -2180,8 +2064,6 @@
       "culture": "danish",
       "religion": "catholic",
       "treasury": 106,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         475,
         476,
@@ -2223,8 +2105,6 @@
       "culture": "rajput",
       "religion": "hindu",
       "treasury": 55,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4320,
         4324,
@@ -2247,8 +2127,6 @@
       "culture": "dogon",
       "religion": "african_traditional",
       "treasury": 57,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2931,
         2938,
@@ -2274,8 +2152,6 @@
       "culture": "tigre",
       "religion": "sunni",
       "treasury": 50,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2694,
         3806,
@@ -2297,8 +2173,6 @@
       "culture": "north_low_saxon",
       "religion": "catholic",
       "treasury": 42,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1476
       ],
@@ -2317,8 +2191,6 @@
       "culture": "hausa",
       "religion": "african_traditional",
       "treasury": 58,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2841,
         2844,
@@ -2347,8 +2219,6 @@
       "culture": "dardic",
       "religion": "sunni",
       "treasury": 34,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         4587,
         4588,
@@ -2369,8 +2239,6 @@
       "culture": "baltic_german",
       "religion": "catholic",
       "treasury": 41,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         649,
         650
@@ -2390,8 +2258,6 @@
       "culture": "irish",
       "religion": "catholic",
       "treasury": 43,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         357,
         358
@@ -2411,8 +2277,6 @@
       "culture": "irish",
       "religion": "catholic",
       "treasury": 37,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         368
       ],
@@ -2431,8 +2295,6 @@
       "culture": "east_franconian",
       "religion": "catholic",
       "treasury": 43,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1776
       ],
@@ -2451,8 +2313,6 @@
       "culture": "irish",
       "religion": "catholic",
       "treasury": 35,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         365
       ],
@@ -2471,8 +2331,6 @@
       "culture": "english",
       "religion": "catholic",
       "treasury": 243,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         312,
         313,
@@ -2605,8 +2463,6 @@
       "culture": "greek",
       "religion": "orthodox",
       "treasury": 48,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2128,
         2129,
@@ -2627,8 +2483,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "treasury": 121,
-      "aggressiveness": 1.4,
-      "builder": 1,
       "provinces": [
         2326,
         2328,
@@ -2684,8 +2538,6 @@
       "culture": "thuringian",
       "religion": "catholic",
       "treasury": 50,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1354
       ],
@@ -2704,8 +2556,6 @@
       "culture": "amhara",
       "religion": "ethiopian_orthodox",
       "treasury": 147,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2690,
         2691,
@@ -2798,8 +2648,6 @@
       "culture": "emilian",
       "religion": "catholic",
       "treasury": 80,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1858,
         1859,
@@ -2824,8 +2672,6 @@
       "culture": "irish",
       "religion": "catholic",
       "treasury": 35,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         449
       ],
@@ -2844,8 +2690,6 @@
       "culture": "flemish",
       "religion": "catholic",
       "treasury": 103,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1514,
         1515,
@@ -2873,8 +2717,6 @@
       "culture": "tuscan",
       "religion": "catholic",
       "treasury": 84,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1861,
         1864,
@@ -2900,8 +2742,6 @@
       "culture": "romagnol",
       "religion": "catholic",
       "treasury": 45,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1865
       ],
@@ -2920,8 +2760,6 @@
       "culture": "french",
       "religion": "catholic",
       "treasury": 380,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         123,
         124,
@@ -3201,8 +3039,6 @@
       "culture": "frisian",
       "religion": "catholic",
       "treasury": 70,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1478,
         1482,
@@ -3226,8 +3062,6 @@
       "culture": "canarian",
       "religion": "canarian_folk",
       "treasury": 32,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3221
       ],
@@ -3246,8 +3080,6 @@
       "culture": "east_franconian",
       "religion": "catholic",
       "treasury": 48,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1392,
         1393
@@ -3267,8 +3099,6 @@
       "culture": "kanembu",
       "religion": "sunni",
       "treasury": 46,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2092,
         2093,
@@ -3298,8 +3128,6 @@
       "culture": "ruthenian",
       "religion": "orthodox",
       "treasury": 116,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         687,
         688,
@@ -3352,8 +3180,6 @@
       "culture": "hausa",
       "religion": "african_traditional",
       "treasury": 51,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2852,
         2864,
@@ -3379,8 +3205,6 @@
       "culture": "canarian",
       "religion": "canarian_folk",
       "treasury": 32,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3220
       ],
@@ -3399,8 +3223,6 @@
       "culture": "guelderish",
       "religion": "catholic",
       "treasury": 71,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1535,
         1538,
@@ -3423,8 +3245,6 @@
       "culture": "genoese",
       "religion": "catholic",
       "treasury": 94,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1853,
         1854,
@@ -3454,8 +3274,6 @@
       "culture": "georgian",
       "religion": "orthodox",
       "treasury": 109,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         854,
         856,
@@ -3497,8 +3315,6 @@
       "culture": "nafusi",
       "religion": "ibadi",
       "treasury": 29,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         2087
       ],
@@ -3517,8 +3333,6 @@
       "culture": "gilaki",
       "religion": "sunni",
       "treasury": 47,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4043,
         4045,
@@ -3539,8 +3353,6 @@
       "culture": "dardic",
       "religion": "buddhist",
       "treasury": 36,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4512,
         4576,
@@ -3562,8 +3374,6 @@
       "culture": "gilaki",
       "religion": "zaydi",
       "treasury": 46,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4076,
         4077,
@@ -3585,8 +3395,6 @@
       "culture": "gur",
       "religion": "african_traditional",
       "treasury": 57,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2898,
         2900,
@@ -3623,8 +3431,6 @@
       "culture": "gujarati",
       "religion": "hindu",
       "treasury": 62,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4248,
         4249,
@@ -3648,8 +3454,6 @@
       "culture": "tatar",
       "religion": "sunni",
       "treasury": 175,
-      "aggressiveness": 1.4,
-      "builder": 1,
       "provinces": [
         576,
         577,
@@ -3874,8 +3678,6 @@
       "culture": "friulian",
       "religion": "catholic",
       "treasury": 47,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1816,
         1888
@@ -3895,8 +3697,6 @@
       "culture": "andalusi",
       "religion": "sunni",
       "treasury": 74,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         3045,
         3054,
@@ -3924,8 +3724,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "treasury": 80,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2245,
         2246,
@@ -3951,8 +3749,6 @@
       "culture": "gur",
       "religion": "african_traditional",
       "treasury": 84,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2891,
         2915,
@@ -4015,8 +3811,6 @@
       "culture": "arpitan",
       "religion": "catholic",
       "treasury": 40,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1695
       ],
@@ -4035,8 +3829,6 @@
       "culture": "ifriqi",
       "religion": "sunni",
       "treasury": 167,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2039,
         2040,
@@ -4117,8 +3909,6 @@
       "culture": "hollandic",
       "religion": "catholic",
       "treasury": 97,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1488,
         1523,
@@ -4149,8 +3939,6 @@
       "culture": "eastphalian",
       "religion": "catholic",
       "treasury": 50,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1431,
         1432,
@@ -4171,8 +3959,6 @@
       "culture": "turcoman",
       "religion": "sunni",
       "treasury": 65,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2369,
         2373,
@@ -4193,8 +3979,6 @@
       "culture": "hadrami",
       "religion": "sunni",
       "treasury": 60,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3756,
         3757,
@@ -4223,8 +4007,6 @@
       "culture": "east_franconian",
       "religion": "catholic",
       "treasury": 43,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1358
       ],
@@ -4243,8 +4025,6 @@
       "culture": "hessian",
       "religion": "catholic",
       "treasury": 70,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1389,
         1390,
@@ -4268,8 +4048,6 @@
       "culture": "eastphalian",
       "religion": "catholic",
       "treasury": 48,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1427
       ],
@@ -4288,8 +4066,6 @@
       "culture": "kurdish",
       "religion": "sunni",
       "treasury": 47,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2430,
         2437,
@@ -4312,8 +4088,6 @@
       "culture": "north_low_saxon",
       "religion": "catholic",
       "treasury": 52,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1454,
         1459
@@ -4333,8 +4107,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "treasury": 66,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2280,
         2281,
@@ -4361,8 +4133,6 @@
       "culture": "persian",
       "religion": "sunni",
       "treasury": 62,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         3748,
         3749,
@@ -4394,8 +4164,6 @@
       "culture": "hungarian",
       "religion": "catholic",
       "treasury": 180,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         920,
         922,
@@ -4513,8 +4281,6 @@
       "culture": "lur",
       "religion": "sunni",
       "treasury": 62,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3969,
         3970,
@@ -4542,8 +4308,6 @@
       "culture": "gujarati",
       "religion": "hindu",
       "treasury": 60,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4290,
         4327,
@@ -4565,8 +4329,6 @@
       "culture": "harla",
       "religion": "sunni",
       "treasury": 74,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         3630,
         3665,
@@ -4610,8 +4372,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "treasury": 53,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2283,
         2284,
@@ -4633,8 +4393,6 @@
       "culture": "persian",
       "religion": "sunni",
       "treasury": 97,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         3916,
         3917,
@@ -4675,8 +4433,6 @@
       "culture": "scottish_gaelic",
       "religion": "catholic",
       "treasury": 30,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         452,
         453
@@ -4696,8 +4452,6 @@
       "culture": "mongol",
       "religion": "sunni",
       "treasury": 159,
-      "aggressiveness": 1.4,
-      "builder": 1,
       "provinces": [
         859,
         2410,
@@ -4805,8 +4559,6 @@
       "culture": "silesian_german",
       "religion": "catholic",
       "treasury": 45,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1317,
         1321
@@ -4826,8 +4578,6 @@
       "culture": "punjabi",
       "religion": "hindu",
       "treasury": 53,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4497,
         4498,
@@ -4851,8 +4601,6 @@
       "culture": "rajput",
       "religion": "hindu",
       "treasury": 67,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         4384,
         4385,
@@ -4881,8 +4629,6 @@
       "culture": "jola",
       "religion": "african_traditional",
       "treasury": 58,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3240,
         3241,
@@ -4911,8 +4657,6 @@
       "culture": "bahrani",
       "religion": "twelver",
       "treasury": 52,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3866,
         3881,
@@ -4940,8 +4684,6 @@
       "culture": "rajput",
       "religion": "hindu",
       "treasury": 57,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4365,
         4366,
@@ -4967,8 +4709,6 @@
       "culture": "ripuarian",
       "religion": "catholic",
       "treasury": 46,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1550
       ],
@@ -4987,8 +4727,6 @@
       "culture": "dargin",
       "religion": "sunni",
       "treasury": 51,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         4712
       ],
@@ -5007,8 +4745,6 @@
       "culture": "hausa",
       "religion": "african_traditional",
       "treasury": 53,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2843,
         2845,
@@ -5033,8 +4769,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "treasury": 85,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2301,
         2302,
@@ -5068,8 +4802,6 @@
       "culture": "sindhi",
       "religion": "hindu",
       "treasury": 67,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         4224,
         4229,
@@ -5095,8 +4827,6 @@
       "culture": "nuristani",
       "religion": "kafir_traditional",
       "treasury": 30,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         4585
       ],
@@ -5115,8 +4845,6 @@
       "culture": "ruthenian",
       "religion": "orthodox",
       "treasury": 64,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         692,
         694,
@@ -5145,8 +4873,6 @@
       "culture": "komi",
       "religion": "uralic_pagan",
       "treasury": 35,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         559,
         560,
@@ -5170,8 +4896,6 @@
       "culture": "frankish",
       "religion": "catholic",
       "treasury": 43,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         2273,
         2274,
@@ -5192,8 +4916,6 @@
       "culture": "kanembu",
       "religion": "sunni",
       "treasury": 87,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2773,
         2774,
@@ -5243,8 +4965,6 @@
       "culture": "ripuarian",
       "religion": "catholic",
       "treasury": 52,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1571
       ],
@@ -5263,8 +4983,6 @@
       "culture": "ripuarian",
       "religion": "catholic",
       "treasury": 85,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1403,
         1404,
@@ -5290,8 +5008,6 @@
       "culture": "russian",
       "religion": "orthodox",
       "treasury": 39,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         736,
         743
@@ -5311,8 +5027,6 @@
       "culture": "nuba",
       "religion": "nilotic_traditional",
       "treasury": 70,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2738,
         2739,
@@ -5354,8 +5068,6 @@
       "culture": "persian",
       "religion": "sunni",
       "treasury": 60,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         3895,
         3896,
@@ -5387,8 +5099,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "treasury": 72,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2235,
         2236,
@@ -5417,8 +5127,6 @@
       "culture": "tajik",
       "religion": "sunni",
       "treasury": 78,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4125,
         4126,
@@ -5460,8 +5168,6 @@
       "culture": "kashmiri",
       "religion": "hindu",
       "treasury": 80,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4503,
         4504,
@@ -5487,8 +5193,6 @@
       "culture": "hausa",
       "religion": "african_traditional",
       "treasury": 47,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2878,
         2879,
@@ -5511,8 +5215,6 @@
       "culture": "alemannic",
       "religion": "catholic",
       "treasury": 49,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1707,
         1708
@@ -5532,8 +5234,6 @@
       "culture": "lak",
       "religion": "sunni",
       "treasury": 44,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         4711
       ],
@@ -5552,8 +5252,6 @@
       "culture": "canarian",
       "religion": "canarian_folk",
       "treasury": 30,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3217
       ],
@@ -5572,8 +5270,6 @@
       "culture": "persian",
       "religion": "sunni",
       "treasury": 43,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         3907,
         3908,
@@ -5595,8 +5291,6 @@
       "culture": "north_low_saxon",
       "religion": "catholic",
       "treasury": 41,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1452,
         1477
@@ -5616,8 +5310,6 @@
       "culture": "bavarian",
       "religion": "catholic",
       "treasury": 79,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1777,
         1785,
@@ -5643,8 +5335,6 @@
       "culture": "silesian_german",
       "religion": "catholic",
       "treasury": 48,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1307,
         1318
@@ -5664,8 +5354,6 @@
       "culture": "irish",
       "religion": "catholic",
       "treasury": 34,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         376
       ],
@@ -5684,8 +5372,6 @@
       "culture": "walloon",
       "religion": "catholic",
       "treasury": 71,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1551,
         1563,
@@ -5709,8 +5395,6 @@
       "culture": "lithuanian",
       "religion": "baltic_pagan",
       "treasury": 116,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         655,
         664,
@@ -5774,8 +5458,6 @@
       "culture": "baltic_german",
       "religion": "catholic",
       "treasury": 64,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         523,
         524,
@@ -5805,8 +5487,6 @@
       "culture": "lorrain",
       "religion": "catholic",
       "treasury": 62,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1580,
         1583,
@@ -5830,8 +5510,6 @@
       "culture": "canarian",
       "religion": "canarian_folk",
       "treasury": 27,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3219
       ],
@@ -5850,8 +5528,6 @@
       "culture": "lur",
       "religion": "sunni",
       "treasury": 49,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3963,
         3968,
@@ -5876,8 +5552,6 @@
       "culture": "north_low_saxon",
       "religion": "catholic",
       "treasury": 42,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1456
       ],
@@ -5896,8 +5570,6 @@
       "culture": "eastphalian",
       "religion": "catholic",
       "treasury": 61,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1422,
         1423,
@@ -5920,8 +5592,6 @@
       "culture": "eastphalian",
       "religion": "catholic",
       "treasury": 66,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1347,
         1435,
@@ -5942,8 +5612,6 @@
       "culture": "rhine_franconian",
       "religion": "catholic",
       "treasury": 80,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1370,
         1379,
@@ -5966,8 +5634,6 @@
       "culture": "catalan",
       "religion": "catholic",
       "treasury": 63,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         156,
         157,
@@ -5993,8 +5659,6 @@
       "culture": "malinke",
       "religion": "sunni",
       "treasury": 197,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2865,
         2892,
@@ -6213,8 +5877,6 @@
       "culture": "egyptian",
       "religion": "sunni",
       "treasury": 257,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2389,
         2391,
@@ -6395,8 +6057,6 @@
       "culture": "lombard",
       "religion": "catholic",
       "treasury": 57,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1873,
         1874
@@ -6416,8 +6076,6 @@
       "culture": "zenati",
       "religion": "sunni",
       "treasury": 205,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2996,
         3007,
@@ -6553,8 +6211,6 @@
       "culture": "mecklenburgish",
       "religion": "catholic",
       "treasury": 62,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1255,
         1260,
@@ -6578,8 +6234,6 @@
       "culture": "hejazi",
       "religion": "sunni",
       "treasury": 52,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2663,
         2664,
@@ -6606,8 +6260,6 @@
       "culture": "hejazi",
       "religion": "twelver",
       "treasury": 46,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2657,
         2658,
@@ -6631,8 +6283,6 @@
       "culture": "upper_saxon",
       "religion": "catholic",
       "treasury": 107,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1325,
         1326,
@@ -6666,8 +6316,6 @@
       "culture": "lorrain",
       "religion": "catholic",
       "treasury": 55,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1584
       ],
@@ -6686,8 +6334,6 @@
       "culture": "rajput",
       "religion": "hindu",
       "treasury": 99,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4293,
         4294,
@@ -6724,8 +6370,6 @@
       "culture": "mahri",
       "religion": "sunni",
       "treasury": 35,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3752,
         3755,
@@ -6747,8 +6391,6 @@
       "culture": "lombard",
       "religion": "catholic",
       "treasury": 125,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1702,
         1703,
@@ -6786,8 +6428,6 @@
       "culture": "westphalian",
       "religion": "catholic",
       "treasury": 41,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1419
       ],
@@ -6806,8 +6446,6 @@
       "culture": "baluch",
       "religion": "sunni",
       "treasury": 51,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         4192,
         4193,
@@ -6835,8 +6473,6 @@
       "culture": "nubian",
       "religion": "nubian_christian",
       "treasury": 66,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2616,
         2617,
@@ -6873,8 +6509,6 @@
       "culture": "rajput",
       "religion": "hindu",
       "treasury": 72,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4310,
         4312,
@@ -6902,8 +6536,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "treasury": 67,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2270,
         2271,
@@ -6927,8 +6559,6 @@
       "culture": "piedmontese",
       "religion": "catholic",
       "treasury": 51,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1940,
         1944,
@@ -6949,8 +6579,6 @@
       "culture": "russian",
       "religion": "orthodox",
       "treasury": 118,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         585,
         586,
@@ -7005,8 +6633,6 @@
       "culture": "hassani",
       "religion": "sunni",
       "treasury": 32,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3186,
         3189,
@@ -7031,8 +6657,6 @@
       "culture": "westphalian",
       "religion": "catholic",
       "treasury": 42,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1405
       ],
@@ -7051,8 +6675,6 @@
       "culture": "rajput",
       "religion": "hindu",
       "treasury": 73,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         4323,
         4347,
@@ -7081,8 +6703,6 @@
       "culture": "mossi",
       "religion": "african_traditional",
       "treasury": 47,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2911,
         2922,
@@ -7105,8 +6725,6 @@
       "culture": "lorrain",
       "religion": "catholic",
       "treasury": 45,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1732,
         1739
@@ -7126,8 +6744,6 @@
       "culture": "westphalian",
       "religion": "catholic",
       "treasury": 69,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1408,
         1410,
@@ -7152,8 +6768,6 @@
       "culture": "russian",
       "religion": "orthodox",
       "treasury": 38,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         769
       ],
@@ -7172,8 +6786,6 @@
       "culture": "mongol",
       "religion": "sunni",
       "treasury": 106,
-      "aggressiveness": 1.4,
-      "builder": 1,
       "provinces": [
         2462,
         2463,
@@ -7229,8 +6841,6 @@
       "culture": "persian",
       "religion": "sunni",
       "treasury": 57,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4109,
         4111,
@@ -7253,8 +6863,6 @@
       "culture": "nafusi",
       "religion": "ibadi",
       "treasury": 32,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         2997
       ],
@@ -7273,8 +6881,6 @@
       "culture": "polish",
       "religion": "catholic",
       "treasury": 54,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1183,
         1187,
@@ -7297,8 +6903,6 @@
       "culture": "albanian",
       "religion": "orthodox",
       "treasury": 39,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2141,
         2168
@@ -7318,8 +6922,6 @@
       "culture": "polish",
       "religion": "catholic",
       "treasury": 55,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1191,
         1193,
@@ -7340,8 +6942,6 @@
       "culture": "polish",
       "religion": "catholic",
       "treasury": 46,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1182,
         1190
@@ -7361,8 +6961,6 @@
       "culture": "walloon",
       "religion": "catholic",
       "treasury": 44,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1562
       ],
@@ -7381,8 +6979,6 @@
       "culture": "neapolitan",
       "religion": "catholic",
       "treasury": 186,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1904,
         1905,
@@ -7461,8 +7057,6 @@
       "culture": "rhine_franconian",
       "religion": "catholic",
       "treasury": 54,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1383,
         1384,
@@ -7483,8 +7077,6 @@
       "culture": "navarrese",
       "religion": "catholic",
       "treasury": 59,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         109,
         120,
@@ -7506,8 +7098,6 @@
       "culture": "venetian",
       "religion": "catholic",
       "treasury": 32,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2272
       ],
@@ -7526,8 +7116,6 @@
       "culture": "east_franconian",
       "religion": "catholic",
       "treasury": 54,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1339,
         1360,
@@ -7549,8 +7137,6 @@
       "culture": "najdi",
       "religion": "sunni",
       "treasury": 64,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3843,
         3851,
@@ -7588,8 +7174,6 @@
       "culture": "norwegian",
       "religion": "catholic",
       "treasury": 89,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         461,
         464,
@@ -7656,8 +7240,6 @@
       "culture": "novgorodian",
       "religion": "orthodox",
       "treasury": 102,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         553,
         554,
@@ -7719,8 +7301,6 @@
       "culture": "russian",
       "religion": "orthodox",
       "treasury": 54,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         723,
         725,
@@ -7743,8 +7323,6 @@
       "culture": "irish",
       "religion": "catholic",
       "treasury": 40,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         375
       ],
@@ -7763,8 +7341,6 @@
       "culture": "north_low_saxon",
       "religion": "catholic",
       "treasury": 38,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1480
       ],
@@ -7783,8 +7359,6 @@
       "culture": "omani",
       "religion": "ibadi",
       "treasury": 67,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3750,
         3751,
@@ -7815,8 +7389,6 @@
       "culture": "irish",
       "religion": "catholic",
       "treasury": 36,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         364
       ],
@@ -7835,8 +7407,6 @@
       "culture": "czech",
       "religion": "catholic",
       "treasury": 52,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1096,
         1097,
@@ -7857,8 +7427,6 @@
       "culture": "polish",
       "religion": "catholic",
       "treasury": 34,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1306
       ],
@@ -7877,8 +7445,6 @@
       "culture": "irish",
       "religion": "catholic",
       "treasury": 39,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         371
       ],
@@ -7897,8 +7463,6 @@
       "culture": "estonian",
       "religion": "catholic",
       "treasury": 36,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         522,
         525
@@ -7918,8 +7482,6 @@
       "culture": "westphalian",
       "religion": "catholic",
       "treasury": 52,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1411,
         1415,
@@ -7940,8 +7502,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "treasury": 101,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2237,
         2240,
@@ -7973,8 +7533,6 @@
       "culture": "westphalian",
       "religion": "catholic",
       "treasury": 51,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1399,
         1400,
@@ -7995,8 +7553,6 @@
       "culture": "rhine_franconian",
       "religion": "catholic",
       "treasury": 92,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1362,
         1372,
@@ -8023,8 +7579,6 @@
       "culture": "central_italian",
       "religion": "catholic",
       "treasury": 125,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1863,
         1898,
@@ -8067,8 +7621,6 @@
       "culture": "bavarian",
       "religion": "catholic",
       "treasury": 43,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1789
       ],
@@ -8087,8 +7639,6 @@
       "culture": "lombard",
       "religion": "catholic",
       "treasury": 61,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1841,
         1851,
@@ -8109,8 +7659,6 @@
       "culture": "mazandarani",
       "religion": "sunni",
       "treasury": 32,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4080
       ],
@@ -8129,8 +7677,6 @@
       "culture": "central_italian",
       "religion": "catholic",
       "treasury": 55,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1897,
         1909
@@ -8150,8 +7696,6 @@
       "culture": "tuscan",
       "religion": "catholic",
       "treasury": 59,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1931,
         1932,
@@ -8172,8 +7716,6 @@
       "culture": "north_low_saxon",
       "religion": "catholic",
       "treasury": 47,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1457,
         1458
@@ -8193,8 +7735,6 @@
       "culture": "plateau",
       "religion": "african_traditional",
       "treasury": 57,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3518,
         3519,
@@ -8223,8 +7763,6 @@
       "culture": "polish",
       "religion": "catholic",
       "treasury": 121,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1113,
         1114,
@@ -8277,8 +7815,6 @@
       "culture": "portuguese",
       "religion": "catholic",
       "treasury": 115,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         10,
         11,
@@ -8329,8 +7865,6 @@
       "culture": "pomeranian",
       "religion": "catholic",
       "treasury": 47,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1273,
         1274
@@ -8350,8 +7884,6 @@
       "culture": "pomeranian",
       "religion": "catholic",
       "treasury": 73,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1235,
         1236,
@@ -8379,8 +7911,6 @@
       "culture": "permyak",
       "religion": "uralic_pagan",
       "treasury": 33,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         571,
         4791,
@@ -8401,8 +7931,6 @@
       "culture": "novgorodian",
       "religion": "orthodox",
       "treasury": 54,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         643,
         644,
@@ -8425,8 +7953,6 @@
       "culture": "unassigned",
       "religion": "unassigned",
       "treasury": 59,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2779,
         2780,
@@ -8452,8 +7978,6 @@
       "culture": "unassigned",
       "religion": "unassigned",
       "treasury": 108,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2914,
         3403,
@@ -8506,8 +8030,6 @@
       "culture": "unassigned",
       "religion": "unassigned",
       "treasury": 99,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         3475,
         3476,
@@ -8550,8 +8072,6 @@
       "culture": "unassigned",
       "religion": "unassigned",
       "treasury": 101,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         3704,
         3706,
@@ -8586,8 +8106,6 @@
       "culture": "unassigned",
       "religion": "unassigned",
       "treasury": 110,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4421,
         4422,
@@ -8630,8 +8148,6 @@
       "culture": "unassigned",
       "religion": "unassigned",
       "treasury": 31,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1,
         2,
@@ -8658,8 +8174,6 @@
       "culture": "unassigned",
       "religion": "unassigned",
       "treasury": 26,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         3218
       ],
@@ -8678,8 +8192,6 @@
       "culture": "dalmatian",
       "religion": "catholic",
       "treasury": 35,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1002
       ],
@@ -8698,8 +8210,6 @@
       "culture": "romagnol",
       "religion": "catholic",
       "treasury": 47,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1894
       ],
@@ -8718,8 +8228,6 @@
       "culture": "baltic_german",
       "religion": "catholic",
       "treasury": 44,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         652,
         1217
@@ -8739,8 +8247,6 @@
       "culture": "romagnol",
       "religion": "catholic",
       "treasury": 47,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1895
       ],
@@ -8759,8 +8265,6 @@
       "culture": "russian",
       "religion": "orthodox",
       "treasury": 56,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         565,
         566,
@@ -8781,8 +8285,6 @@
       "culture": "russian",
       "religion": "orthodox",
       "treasury": 77,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         729,
         773,
@@ -8811,8 +8313,6 @@
       "culture": "samoyed",
       "religion": "uralic_pagan",
       "treasury": 30,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         557,
         561,
@@ -8836,8 +8336,6 @@
       "culture": "sao",
       "religion": "african_traditional",
       "treasury": 54,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2829,
         3541,
@@ -8875,8 +8373,6 @@
       "culture": "sara",
       "religion": "nilotic_traditional",
       "treasury": 67,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3566,
         3580,
@@ -8915,8 +8411,6 @@
       "culture": "arpitan",
       "religion": "catholic",
       "treasury": 107,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1680,
         1681,
@@ -8952,8 +8446,6 @@
       "culture": "upper_saxon",
       "religion": "catholic",
       "treasury": 43,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1438,
         1440
@@ -8973,8 +8465,6 @@
       "culture": "bavarian",
       "religion": "catholic",
       "treasury": 57,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1794,
         1804,
@@ -8996,8 +8486,6 @@
       "culture": "alsatian",
       "religion": "catholic",
       "treasury": 53,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1738,
         1748
@@ -9017,8 +8505,6 @@
       "culture": "persian",
       "religion": "sunni",
       "treasury": 50,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3910,
         3911,
@@ -9039,8 +8525,6 @@
       "culture": "scots",
       "religion": "catholic",
       "treasury": 87,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         438,
         439,
@@ -9074,8 +8558,6 @@
       "culture": "serbian",
       "religion": "orthodox",
       "treasury": 116,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         980,
         981,
@@ -9124,8 +8606,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "treasury": 42,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2298,
         2347
@@ -9145,8 +8625,6 @@
       "culture": "shirvani",
       "religion": "sunni",
       "treasury": 67,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4070,
         4072,
@@ -9172,8 +8650,6 @@
       "culture": "azari",
       "religion": "sunni",
       "treasury": 36,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4705
       ],
@@ -9192,8 +8668,6 @@
       "culture": "sicilian",
       "religion": "catholic",
       "treasury": 119,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2018,
         2019,
@@ -9232,8 +8706,6 @@
       "culture": "tuscan",
       "religion": "catholic",
       "treasury": 67,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1915,
         1916,
@@ -9257,8 +8729,6 @@
       "culture": "arpitan",
       "religion": "catholic",
       "treasury": 36,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1704,
         1705
@@ -9278,8 +8748,6 @@
       "culture": "persian",
       "religion": "sunni",
       "treasury": 51,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4120,
         4121,
@@ -9306,8 +8774,6 @@
       "culture": "danish",
       "religion": "catholic",
       "treasury": 49,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1460,
         1461,
@@ -9328,8 +8794,6 @@
       "culture": "piedmontese",
       "religion": "catholic",
       "treasury": 56,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1949
       ],
@@ -9348,8 +8812,6 @@
       "culture": "somali",
       "religion": "sunni",
       "treasury": 51,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3719,
         3720,
@@ -9379,8 +8841,6 @@
       "culture": "ruthenian",
       "religion": "orthodox",
       "treasury": 74,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         660,
         661,
@@ -9414,8 +8874,6 @@
       "culture": "zenaga",
       "religion": "sunni",
       "treasury": 33,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3206,
         3208,
@@ -9446,8 +8904,6 @@
       "culture": "sindhi",
       "religion": "sunni",
       "treasury": 89,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         4190,
         4218,
@@ -9489,8 +8945,6 @@
       "culture": "rhine_franconian",
       "religion": "catholic",
       "treasury": 38,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1375
       ],
@@ -9509,8 +8963,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "treasury": 62,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2263,
         2264,
@@ -9532,8 +8984,6 @@
       "culture": "alsatian",
       "religion": "catholic",
       "treasury": 54,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1735
       ],
@@ -9552,8 +9002,6 @@
       "culture": "mongol",
       "religion": "sunni",
       "treasury": 84,
-      "aggressiveness": 1.4,
-      "builder": 1,
       "provinces": [
         2390,
         2392,
@@ -9594,8 +9042,6 @@
       "culture": "russian",
       "religion": "orthodox",
       "treasury": 45,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         598,
         765,
@@ -9616,8 +9062,6 @@
       "culture": "swedish",
       "religion": "catholic",
       "treasury": 109,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         493,
         495,
@@ -9680,8 +9124,6 @@
       "culture": "silesian_german",
       "religion": "catholic",
       "treasury": 49,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1309,
         1316
@@ -9701,8 +9143,6 @@
       "culture": "tajik",
       "religion": "sunni",
       "treasury": 35,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         4594
       ],
@@ -9721,8 +9161,6 @@
       "culture": "alemannic",
       "religion": "catholic",
       "treasury": 40,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1709,
         1832
@@ -9742,8 +9180,6 @@
       "culture": "russian",
       "religion": "orthodox",
       "treasury": 37,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         732
       ],
@@ -9762,8 +9198,6 @@
       "culture": "tubu",
       "religion": "nilotic_traditional",
       "treasury": 57,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2613,
         2766,
@@ -9798,8 +9232,6 @@
       "culture": "irish",
       "religion": "catholic",
       "treasury": 30,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         450
       ],
@@ -9818,8 +9250,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "treasury": 60,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2278,
         2311,
@@ -9840,8 +9270,6 @@
       "culture": "prussian_german",
       "religion": "catholic",
       "treasury": 91,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1192,
         1195,
@@ -9881,8 +9309,6 @@
       "culture": "canarian",
       "religion": "canarian_folk",
       "treasury": 31,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3222
       ],
@@ -9901,8 +9327,6 @@
       "culture": "albanian",
       "religion": "catholic",
       "treasury": 43,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2169
       ],
@@ -9921,8 +9345,6 @@
       "culture": "irish",
       "religion": "catholic",
       "treasury": 41,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         356
       ],
@@ -9941,8 +9363,6 @@
       "culture": "zenati",
       "religion": "sunni",
       "treasury": 56,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         3064,
         3069
@@ -9962,8 +9382,6 @@
       "culture": "mongol",
       "religion": "sunni",
       "treasury": 95,
-      "aggressiveness": 1.4,
-      "builder": 1,
       "provinces": [
         3999,
         4085,
@@ -10022,8 +9440,6 @@
       "culture": "greek",
       "religion": "orthodox",
       "treasury": 62,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2372,
         2398,
@@ -10047,8 +9463,6 @@
       "culture": "tuareg",
       "religion": "sunni",
       "treasury": 55,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2088,
         2089,
@@ -10086,8 +9500,6 @@
       "culture": "moselle_franconian",
       "religion": "catholic",
       "treasury": 68,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1385,
         1573,
@@ -10109,8 +9521,6 @@
       "culture": "ifriqi",
       "religion": "sunni",
       "treasury": 65,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         2084,
         2085,
@@ -10139,8 +9549,6 @@
       "culture": "russian",
       "religion": "orthodox",
       "treasury": 76,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         609,
         610,
@@ -10164,8 +9572,6 @@
       "culture": "zenati",
       "religion": "sunni",
       "treasury": 41,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2989,
         2991,
@@ -10193,8 +9599,6 @@
       "culture": "tyrolean",
       "religion": "catholic",
       "treasury": 68,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1803,
         1818,
@@ -10219,8 +9623,6 @@
       "culture": "irish",
       "religion": "catholic",
       "treasury": 34,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         451
       ],
@@ -10239,8 +9641,6 @@
       "culture": "irish",
       "religion": "catholic",
       "treasury": 35,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         366
       ],
@@ -10259,8 +9659,6 @@
       "culture": "central_italian",
       "religion": "catholic",
       "treasury": 42,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1896
       ],
@@ -10279,8 +9677,6 @@
       "culture": "hollandic",
       "religion": "catholic",
       "treasury": 60,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1485,
         1536,
@@ -10302,8 +9698,6 @@
       "culture": "vainakh",
       "religion": "caucasian_pagan",
       "treasury": 32,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         855
       ],
@@ -10322,8 +9716,6 @@
       "culture": "venetian",
       "religion": "catholic",
       "treasury": 91,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1005,
         1007,
@@ -10353,8 +9745,6 @@
       "culture": "venetian",
       "religion": "catholic",
       "treasury": 115,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1814,
         1821,
@@ -10385,8 +9775,6 @@
       "culture": "vivaro_alpine",
       "religion": "catholic",
       "treasury": 53,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1966,
         1967,
@@ -10407,8 +9795,6 @@
       "culture": "novgorodian",
       "religion": "orthodox",
       "treasury": 39,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         573,
         574,
@@ -10430,8 +9816,6 @@
       "culture": "vlach",
       "religion": "orthodox",
       "treasury": 80,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         924,
         925,
@@ -10464,8 +9848,6 @@
       "culture": "mecklenburgish",
       "religion": "catholic",
       "treasury": 46,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1447
       ],
@@ -10484,8 +9866,6 @@
       "culture": "nafusi",
       "religion": "ibadi",
       "treasury": 35,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2993,
         3000
@@ -10505,8 +9885,6 @@
       "culture": "east_franconian",
       "religion": "catholic",
       "treasury": 69,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         1366,
         1367,
@@ -10527,8 +9905,6 @@
       "culture": "swabian",
       "religion": "catholic",
       "treasury": 73,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         1745,
         1756,
@@ -10550,8 +9926,6 @@
       "culture": "russian",
       "religion": "orthodox",
       "treasury": 53,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         600,
         604,
@@ -10573,8 +9947,6 @@
       "culture": "yemeni",
       "religion": "sunni",
       "treasury": 114,
-      "aggressiveness": 1,
-      "builder": 1,
       "provinces": [
         3765,
         3766,
@@ -10629,8 +10001,6 @@
       "culture": "ugric",
       "religion": "uralic_pagan",
       "treasury": 35,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         4789,
         4790,
@@ -10654,8 +10024,6 @@
       "culture": "yemeni",
       "religion": "zaydi",
       "treasury": 82,
-      "aggressiveness": 0.7,
-      "builder": 1,
       "provinces": [
         3785,
         3822,
@@ -10689,8 +10057,6 @@
       "culture": "zaghawa",
       "religion": "nilotic_traditional",
       "treasury": 37,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2757,
         2759,
@@ -10714,8 +10080,6 @@
       "culture": "hausa",
       "religion": "african_traditional",
       "treasury": 76,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         2866,
         2867,
@@ -10757,8 +10121,6 @@
       "culture": "alemannic",
       "religion": "catholic",
       "treasury": 41,
-      "aggressiveness": 0.7,
-      "builder": 1.3,
       "provinces": [
         1751
       ],
@@ -10777,8 +10139,6 @@
       "culture": "hausa",
       "religion": "african_traditional",
       "treasury": 52,
-      "aggressiveness": 1.2,
-      "builder": 1,
       "provinces": [
         3494,
         3508,

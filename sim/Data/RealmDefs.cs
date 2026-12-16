@@ -109,7 +109,6 @@ public sealed class RealmRules
     public double BuildPaybackYears = 25;
 
     // ---------------------------------------------------------------- loyalty (points, -100..100)
-    public double LoyaltyStatecraftPerPoint = 2;
     /// <summary>Loyalty from the way the ruler came to the throne (reign "how"), for the first years of the reign.</summary>
     public Dictionary<string, double> Legitimacy = new();
     public double LegitimacyYears = 10;
