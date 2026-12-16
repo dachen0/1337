@@ -9,13 +9,22 @@ public partial class MapCamera : Camera2D
     public float MinZoom = 0.1f, MaxZoom = 5f;
     const float KeyPanSpeed = 900f;
 
+    /// <summary>Screen pixels along the left edge covered by a panel (the new-game menu): fitting and clamping keep the
+    /// map in the rest of the screen. Zero in play.</summary>
+    public float LeftInset
+    {
+        get => leftInset;
+        set { leftInset = value; ClampToMap(); }
+    }
+    float leftInset;
+
     public void Fit()
     {
         var vs = GetViewportRect().Size;
-        float z = Math.Min(vs.X / MapSize.X, vs.Y / MapSize.Y);
+        float z = Math.Min((vs.X - leftInset) / MapSize.X, vs.Y / MapSize.Y);
         MinZoom = z;
         Zoom = new Vector2(z, z);
-        Position = MapSize / 2;
+        Position = MapSize / 2 - new Vector2(leftInset / 2 / z, 0);
     }
 
     public void ZoomAt(Vector2 screen, float factor)
@@ -58,9 +67,11 @@ public partial class MapCamera : Camera2D
     /// <summary>Keeps the view over the map; centres it on an axis where the whole map fits on screen.</summary>
     void ClampToMap()
     {
-        var half = GetViewportRect().Size / 2 / Zoom.X;
-        float x = MapSize.X <= half.X * 2 ? MapSize.X / 2 : Math.Clamp(Position.X, half.X, MapSize.X - half.X);
+        var vs = GetViewportRect().Size;
+        float shift = leftInset / 2 / Zoom.X; // from the screen's centre to the centre of the part left uncovered
+        var half = new Vector2(vs.X - leftInset, vs.Y) / 2 / Zoom.X;
+        float x = MapSize.X <= half.X * 2 ? MapSize.X / 2 : Math.Clamp(Position.X + shift, half.X, MapSize.X - half.X);
         float y = MapSize.Y <= half.Y * 2 ? MapSize.Y / 2 : Math.Clamp(Position.Y, half.Y, MapSize.Y - half.Y);
-        Position = new Vector2(x, y);
+        Position = new Vector2(x - shift, y);
     }
 }
