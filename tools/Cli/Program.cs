@@ -39,8 +39,10 @@ int Help()
                    Generate a fictional world into data/ (map/, common/cultures, common/religions, history/).
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
+                   [--demography file.csv]
                    Load the data and let the AI play every country, headless. Prints a summary
-                   every 10 years and the final state hash (same seed => same hash).
+                   every 10 years, demographic statistics of the characters at the end, and the
+                   final state hash (same seed => same hash).
 
           validate [--mods a,b]
                    Load all data (and mods) and report every problem found.
@@ -103,6 +105,11 @@ int Run()
             var (t, m, n) = profile.GetValueOrDefault(name);
             profile[name] = (t + ms, Math.Max(m, ms), n + 1);
         };
+    var demography = opts.TryGetValue("demography", out var demoPath) ? new StringBuilder(DemographySummary.CsvHeader + "\n") : null;
+    // Male-line extinction of houses, per 25-year window (research: about 25% per 25 years).
+    var houseWindows = new List<string>();
+    var housesAtWindowStart = sim.HousesWithLivingMen();
+    var headsAtWindowStart = sim.HouseHeads();
     var sw = Stopwatch.StartNew();
     int startYear = sim.Date.Year;
     Report();
@@ -113,15 +120,31 @@ int Run()
         if (sim.Date.IsFirstOfYear)
         {
             Stat();
+            demography?.Append(sim.Demography().CsvRow(sim.Date.Year)).Append('\n');
+            if ((sim.Date.Year - startYear) % 25 == 0)
+            {
+                var now = sim.HousesWithLivingMen();
+                int lost = housesAtWindowStart.Count(h => now.BinarySearch(h) < 0);
+                int failed = headsAtWindowStart.Count(h => !sim.HeadedByLineOf(h.House, h.Head));
+                houseWindows.Add($"{sim.Date.Year - 25}-{sim.Date.Year}: {lost} of {housesAtWindowStart.Count} ({100.0 * lost / Math.Max(1, housesAtWindowStart.Count):F0}%), " +
+                                 $"direct line of the head {failed} of {headsAtWindowStart.Count} ({100.0 * failed / Math.Max(1, headsAtWindowStart.Count):F0}%)");
+                housesAtWindowStart = now;
+                headsAtWindowStart = sim.HouseHeads();
+            }
             if ((sim.Date.Year - startYear) % 10 == 0) Report();
         }
     }
     Console.WriteLine($"Simulated {years} years in {sw.Elapsed.TotalSeconds:F1}s ({days / sw.Elapsed.TotalSeconds:F0} days/s).");
     Console.WriteLine($"State hash: {SaveGame.StateHash(sim.State)}");
+    var events = sim.EventsDispatched;
+    Console.WriteLine($"Demography ({events} scheduled events, {events / (double)days:F1} per day):");
+    Console.WriteLine(sim.Demography().Text());
+    if (houseWindows.Count > 0) Console.WriteLine($"Houses extinct in the male line per 25 years (all branches; direct line of the head):\n  {string.Join("\n  ", houseWindows)}");
     foreach (var (name, (t, m, n)) in profile.OrderByDescending(x => x.Value.Total))
         Console.WriteLine($"  {name,-20} total {t,8:F0} ms  calls {n,6}  avg {t / n,7:F3} ms  max {m,7:F2} ms");
     if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }
+    if (demography != null) { File.WriteAllText(demoPath!, demography.ToString()); Console.WriteLine($"Demography written to {demoPath}"); }
     return 0;
 
     void Stat()
@@ -140,7 +163,7 @@ int Run()
             .Select(c => $"{c.Name} ({sim.ProvincesOf(c.Id).Count}p, {c.Treasury:F0}g, {sim.ArmiesOf(c.Id).Sum(a => a.Men) / 1000:F0}k men)");
         double pop = sim.State.Provinces.Sum(p => p.Pops.Sum(g => g.Size));
         Console.WriteLine($"{sim.Date.ToShort(),-12} countries {alive.Count,3}  wars {sim.State.Wars.Count,3}  armies {sim.State.Armies.Count,4}  " +
-                          $"pop {pop / 1000:F1}M  largest: {string.Join(", ", top)}");
+                          $"pop {pop / 1000:F1}M  characters {sim.State.Characters.Count(c => c.Alive)}  largest: {string.Join(", ", top)}");
     }
 }
 
