@@ -13,6 +13,73 @@ public static class FinanceDialog
 {
     static Hud Hud => Main.I.Hud;
 
+    [UiModule]
+    static void Register(UiRegistry r)
+    {
+        r.Panel(new PanelSpec { Id = "finance", Title = "Treasury", Dock = Dock.Modal, Order = 100, Open = _ => Open() });
+        r.Alerts(new AlertSource { Id = "finance", Label = "Crown finance: arrears, credit, bankruptcy", Collect = Alerts });
+    }
+
+    /// <summary>Wages or pay in arrears; no willing lender left; a default, or debts close to the ceiling where payment stops.</summary>
+    static IEnumerable<Alert> Alerts(Simulation sim, int c)
+    {
+        var country = sim.C(c);
+        var f = country.Finance;
+        var jump = UiTarget.OpenPanel("finance");
+        if (sim.InArrears(c))
+        {
+            bool soldiers = sim.TroopsUnpaid(c);
+            yield return new Alert(soldiers
+                    ? $"Pay {Ui.F(f.MonthsUnpaid, 1)} months in arrears: {Ui.F(sim.ArrearsOwed(c), 0)} gold owed"
+                    : $"Wages and pensions in arrears: {Ui.F(sim.ArrearsOwed(c), 0)} gold owed",
+                soldiers && sim.UnpaidMonthsBeyondGrace(c) > 0 ? Severity.Urgent : Severity.Warning)
+            {
+                Key = soldiers ? "finance:pay" : "finance:arrears", Jump = jump, PauseByDefault = soldiers,
+                Tip = ArrearsSummary(sim, c) + "\n\nUnpaid men lose heart, desert and, abroad, plunder. Arrears are paid from the first surplus, or written off at a cost.",
+            };
+        }
+        double limit = sim.CreditLimit(c), used = sim.VoluntaryDebt(c);
+        if (used > sim.D.MinLoan && limit - used <= sim.D.MinLoan)
+        {
+            var lb = new Breakdown();
+            sim.CreditLimit(c, lb);
+            yield return new Alert($"Credit exhausted: {Ui.F(used, 0)} gold owed to willing lenders", Severity.Warning)
+            {
+                Key = "finance:credit", Jump = jump,
+                Tip = lb.Format("Credit limit", limit, 0, " gold") + "\n\nNext: forced loans from the propertied classes, then wages go unpaid.",
+            };
+        }
+        bool defaulted = f.LastDefaultDay >= 0 && sim.State.Day - f.LastDefaultDay <= 90;
+        double debt = sim.TotalDebt(c), ceiling = sim.DebtCeiling(c);
+        if (defaulted || (debt > sim.D.MinLoan && debt >= 0.9 * ceiling))
+            yield return new Alert(defaulted ? "The crown has defaulted on its debts" : $"Near bankruptcy: debts {Ui.F(debt, 0)} of the {Ui.F(ceiling, 0)} it can service",
+                Severity.Urgent)
+            {
+                Key = defaulted ? $"finance:default:{f.LastDefaultDay}" : "finance:ceiling", Jump = jump, PauseByDefault = !defaulted,
+                Tip = defaulted
+                    ? "The lenders were not paid. Credit is closed for years and dearer after; only forced loans remain."
+                    : $"Above {Ui.F(ceiling, 0)} gold ({Ui.F(sim.D.DebtCeilingYears, 0)} years of revenue and the forced loans) the crown cannot pay its interest and suspends payment: a default.",
+            };
+    }
+
+    /// <summary>For the top bar's army tooltip: armies, their upkeep line by line, its share of income.</summary>
+    public static string ArmyTooltip(Simulation sim, int c)
+    {
+        int n = sim.ArmiesOf(c).Count();
+        var b = new Breakdown();
+        double upkeep = sim.ArmyUpkeep(c, b);
+        return $"{n} {(n == 1 ? "army" : "armies")}, {Ui.Pct(sim.UpkeepShare(c))} of last month's income.\n\n" + b.Format("Upkeep a month", upkeep) +
+               "\n\nRecruit in a province you own (select it on the map).";
+    }
+
+    /// <summary>For the top bar's manpower tooltip: the most men the realm can raise, by class and modifier.</summary>
+    public static string ManpowerTooltip(Simulation sim, int c)
+    {
+        var b = new Breakdown();
+        double max = sim.CountryMaxManpower(c, b);
+        return "Men available to recruit and reinforce.\n\n" + b.Format("Most men the realm can raise", max, 0);
+    }
+
     /// <summary>Tooltip of the top bar's gold: the full budget, debts, credit and coinage.</summary>
     public static string BudgetTooltip(Simulation sim, int c)
     {

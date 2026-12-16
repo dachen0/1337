@@ -26,7 +26,7 @@ public partial class TradeLayer : Node2D
     {
         var main = Main.I;
         var sim = main.Sim;
-        bool on = !main.InMenu && main.Map.Mode == MapMode.Trade && sim != null && sim.MarketsOn;
+        bool on = !main.InMenu && main.Map.Is(MapMode.Trade) && sim != null && sim.MarketsOn;
         if (Visible != on) { Visible = on; QueueRedraw(); }
         if (!on) return;
         float zoom = main.Camera.Zoom.X;
