@@ -210,6 +210,8 @@ public sealed partial class Defines
     public double AiSeaLiftFactor = 3;
     /// <summary>Chance a month that a realm at war not outmatched on land sends a raid along the enemy's coast.</summary>
     public double AiRaidChance = 0.05;
+    /// <summary>An expedition's wages may also come from the treasury, spread over this many months.</summary>
+    public double AiFleetTreasuryMonths = 6;
     /// <summary>Tons of armed ships the AI arrests for a raid when no galleys are for hire.</summary>
     public double AiRaidTons = 1500;
 }
@@ -246,7 +248,8 @@ public sealed partial class GameData
         Need(d.LandDaysPort >= 1 && d.LandDaysBeach >= 1 && d.RaidDaysMin >= 1 && d.RaidDaysMax >= d.RaidDaysMin,
              "landing days at least 1, need 1 <= raid_days_min <= raid_days_max");
         Need(d.AiSailFirstMonth is >= 1 and <= 12 && d.AiSailLastMonth is >= 1 and <= 12, "ai_sail_first_month and ai_sail_last_month must be 1 to 12");
-        Need(d.AiRaidChance is >= 0 and <= 1 && d.AiRaidTons >= 0, "ai_raid_chance must be 0..1 and ai_raid_tons zero or more");
+        Need(d.AiRaidChance is >= 0 and <= 1 && d.AiRaidTons >= 0 && d.AiFleetTreasuryMonths > 0,
+             "ai_raid_chance must be 0..1, ai_raid_tons zero or more, ai_fleet_treasury_months above zero");
         Need(PopClasses.IndexOf(d.SeaTradeClass) >= 0, $"sea_trade_class '{d.SeaTradeClass}' is not a pop class");
     }
 }

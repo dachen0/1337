@@ -97,7 +97,7 @@ public sealed partial class Ai
         WarAimKind bestAim = WarAimKind.Conquest;
         int[] bestProvinces = Array.Empty<int>();
         // Across water too, for realms with the ships to carry an army (Sea.cs; land neighbours only without the sea).
-        double lift = s.SeaOn ? s.RealmShipping(c.Id) * D.ArrestMaxShare / D.TonsPerSoldier : 0;
+        double lift = s.SeaOn ? SeaLiftMen(c) : 0; // AiSea.cs
         foreach (int n in s.WarCandidates(c.Id))
         {
             bool overSea = s.SeaOn && !s.AreNeighbours(c.Id, n);

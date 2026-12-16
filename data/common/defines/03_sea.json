@@ -114,6 +114,7 @@
   // AI.
   "ai_arrest_margin": 1.2,            // arrest the army's tons plus a fifth
   "ai_fleet_income_share": 0.6,       // a full arrest cost about 40% of England's war revenue while held
+  "ai_fleet_treasury_months": 6,      // ...plus the treasury spread over this many months (loans and war taxes paid for 1346)
   "ai_sail_first_month": 3,
   "ai_sail_last_month": 8,
   "sea_neighbour_days": 6,

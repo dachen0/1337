@@ -78,6 +78,19 @@ public sealed partial class Ai
     /// enemy), carry our best army to the enemy coast that is most worth taking, mustering ships in the port nearest
     /// to it. One expedition at a time; the seamen's wages must fit the budget.
     /// </summary>
+    /// <summary>
+    /// Gold a month the AI will spend on seamen's wages for an expedition: a share of its income, and a sixth of its
+    /// treasury (the 1346 fleet was paid from loans and war taxes as much as from the year's revenue).
+    /// </summary>
+    double SeaBudget(Country c) => D.AiFleetIncomeShare * Math.Max(1, c.LastIncome) + Math.Max(0, c.Treasury) / D.AiFleetTreasuryMonths;
+
+    /// <summary>Men the realm could carry across water in one arrest: its free shipping, within the budget for seamen.</summary>
+    double SeaLiftMen(Country c)
+    {
+        double wage = s.MarinerWage / D.TonsPerMariner;
+        return Math.Min(s.RealmShipping(c.Id) * D.ArrestMaxShare, SeaBudget(c) / Math.Max(1e-9, wage)) / D.TonsPerSoldier;
+    }
+
     void PlanExpedition(Country c, List<War> wars)
     {
         // Ships take one to two months to gather: plan early enough to sail within the campaigning months.
@@ -147,8 +160,8 @@ public sealed partial class Ai
         if (ports.Count == 0) return;
         // Men the realm's free shipping (and the budget for seamen) could carry at most.
         double wage = s.MarinerWage / D.TonsPerMariner; // gold a month per ton arrested
-        double budget = D.AiFleetIncomeShare * Math.Max(1, c.LastIncome);
-        double liftMen = Math.Min(army.Men, Math.Min(s.RealmShipping(cid) * D.ArrestMaxShare, budget / Math.Max(1e-9, wage)) / D.TonsPerSoldier);
+        double budget = SeaBudget(c);
+        double liftMen = Math.Min(army.Men, SeaLiftMen(c));
         if (liftMen < D.MinSiegeMen) return;
         int bestT = -1, bestM = -1; double best = 0;
         foreach (var (v, t) in cands.OrderByDescending(x => x.Score).ThenBy(x => x.P).Take(8))
