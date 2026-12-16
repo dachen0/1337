@@ -70,3 +70,32 @@ The battle and siege rebuild (agent/battles) owns how war score is won. This par
   `truce_broken`, `war_resumed`, `dispute_lapsed`). Peace and truce entries name every party on each side.
 - **Invariants.** A suspended war is not in `State.Wars`; its sides are living and distinct; its leaders' truce
   points to it.
+
+## 4. As built (round 2)
+
+- **Code.** `sim/Systems/Disputes.cs`: suspension, resumption, renewal, lapse, absorption of subjects, the offer
+  records (`Proposal`: validity, the offerer's reasons, the AI's own choice, the lapse as a refusal) and the
+  history in words. `sim/Systems/AiDisputes.cs`: the AI's two decisions, `OpenDispute` (truce or peace at a
+  stalemate) and `DecideDispute` (wait, break, resume, renew, settle). Both take a *desire for war* in the dispute,
+  computed in one place, `Simulation.DisputeDesire` (the side's odds against the odds this ruler needs; 1 = would
+  fight). Whatever decides the wish for war later (pressures, lords' backing) replaces that function only.
+- **Risings are not disputes.** A rising of lords (`RealmConflict.cs`, a war of independence against the crown)
+  ends by the realm's rules and then in a peace; it is never suspended, not even after the realm has decided it
+  and its war goes on (`IsRising`, an invariant and a test).
+- **The player** may propose a truce in any war it leads; the AI offers one only for a standing cause, after a
+  year of fighting (at once in a war already suspended once), with `ai_dispute_truce_chance` 0.7, and accepts one
+  when its willingness plus `truce_ease` covers the war score. A renewal is accepted by a ruler with no desire to
+  fight on. After expiry, every half-year a leader renews (`ai_renew_chance` 0.7, fading to nothing over the 25
+  years of `dispute_lapse_years`) or settles (`ai_settle_chance` 0.3).
+- **Truces stand armies down** through the same `StandDown` as a peace (where lords' contingents will be sent
+  home when armies have sources).
+- **Great powers** quarrel more: the AI's chance of war is scaled by the realm's value against the mean realm
+  (0.2–4) and its rest after a war divided by the same (squared above 1), from Brecke's 2.0 wars a decade for
+  great powers against 0.4 for minor ones.
+- **Victory**: `province_war_score` 10; a weary winner that holds the land it fought for asks for it rather than a
+  white peace; homage is asked of beaten realms under 0.35 of the winner's value (not in a war of independence);
+  absorption after `homage_absorb_years` 12 at `ai_homage_absorb_chance` 0.1 a year (×3 in a minority or the first
+  year of a reign), lords following their seats to the overlord.
+- **Offers to the player** lapse after 60 days as refusals; calls to arms carry their lapse day too. The war panel
+  (`game/src/UI/DisputeUi.cs`, `--panel=war:<id|dispute|make-dispute>`) shows a dispute's whole history; alerts
+  announce offers waiting, a truce running out and a dispute that may be resumed.

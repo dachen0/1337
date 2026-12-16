@@ -405,14 +405,14 @@ public sealed partial class Defines
     public double AiDisputeTruceChance = 0.7;
     /// <summary>A ruler whose desire for war in the dispute is below this makes peace rather than keep it open.</summary>
     public double AiDisputeKeepDesire = 0.25;
-    public int AiDisputeMinMonths = 12;
+    public int AiDisputeMinMonths = 9;
     /// <summary>
     /// After a truce has run out, every half-year a leader that will not fight on offers to renew it with this chance
     /// (fading as the quarrel rests; R3: renewed with probability 0.7 when neither expects to gain), or else gives
     /// the quarrel up by a peace with this chance.
     /// </summary>
     public double AiRenewChance = 0.7;
-    public double AiSettleChance = 0.3;
+    public double AiSettleChance = 0.2;
     /// <summary>Call score lost per step of a chain of calls (an ally's ally).</summary>
     public double CallDepthPenalty = 40;
     public int MaxCallDepth = 2;

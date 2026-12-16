@@ -322,7 +322,7 @@ public sealed partial class Ai
             double gold = Math.Floor(Math.Min(treasury, (budget - cost) * perPoint));
             if (gold >= 1) t = t with { Gold = gold };
             // Tribute only from a loser whose treasury cannot pay (gold and tribute both count as a payment).
-            if (gold < 1 && budget - s.PeaceCost(w, enemy, t) > 15 && t.TributeYears == 0)
+            if (gold < 1 && budget - s.PeaceCost(w, enemy, t) > 8 && t.TributeYears == 0)
                 for (int years = D.MaxTributeYears; years >= 2; years--)
                     if (s.PeaceCost(w, enemy, t with { TributeYears = years }) <= budget) { t = t with { TributeYears = years }; break; }
         }

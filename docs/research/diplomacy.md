@@ -69,7 +69,7 @@ Confidence:
 | aim score (`aim_score_monthly`, `max_aim_score`, grace) | 1.5 a month up to 25, after 12 months | – | points | design: holding the object of the war wins it slowly (Calais 1347, Normandy 1449–50) | tuned |
 | aim failure for defenders (`aim_fail_monthly`) | 0.5 a month up to 10 | – | points | design: the status quo is the usual end (R3: 0.6 of all conflicts) | tuned |
 | aim size (`max_aim_provinces`) | 3 | 1–3, up to ⅓ of the loser | provinces | R3 §2: transfers were usually 1–3 provinces | low |
-| province price (`province_base_cost`) | share of the realm + 8 | – | points | tuned so that land changes hands in about 30–40% of wars | tuned |
+| province price (`province_war_score`) | 10 × the province's value against the giver's mean province (0.5–2) | – | points | round 2: a province per so much war score, not a share of the realm (a share made every province of a small realm dear and of a large one cheap) | tuned |
 | land beyond the aim / unoccupied / claimed (`overreach_cost_factor`, `unoccupied_province_cost_factor`, `claimed_cost_factor`) | ×1.5 / ×1.5 / ×0.8 | – | price | design | tuned |
 | debellatio: realm overrun with its capital (`overrun_share`, `wholly_occupied_cost_factor`) | capital and 50% of land by value; price ×0.5 | – | – | R3 §2 and note 4: absorption only if the capital is held and the target is small or leaderless (about 10% of major wars) | low |
 | tribute (`tribute_share`, `max_tribute_years`) | 10% of income a month, up to 10 years | – | – | David II's ransom: 100,000 marks at 10,000 a year (Berwick 1357; R3 §7); R3: payments in about 25% of major wars | med |
@@ -77,7 +77,17 @@ Confidence:
 | family ties in opinion | up to +25 | – | opinion | Benzell and Cooke 2021 (R3 §5): kinship lowered annual war probability by 9.5 points between rival pairs | med (1495–1918) |
 | threat: size beyond 1.5×, conquests over 30 years, unjust wars over 20 (`threat_years`) | up to 20 + 30 + 15 | – | opinion | design (balance-of-power fear); no medieval measure | UNVERIFIED |
 | claims on lost land (`lost_claim_years`) | 50 | 30–100 | years | design: the English claim to Normandy (1204) was pressed again in 1417; Calais was claimed long after 1558 | UNVERIFIED |
-| AI declaration chance (`ai_war_chance`) | 0.014 × aggressiveness × season × √neighbours / 2 | – | per country per strategic update | tuned to the war rate; great powers entered about five times as many wars as minor ones (R3 §1) | tuned |
+| AI declaration chance (`ai_war_chance`) | 0.014 × aggressiveness × season × greatness (the realm's value against the mean realm, 0.2–4); rest after a war 36 months ÷ greatness (squared above 1) | – | per country per strategic update | tuned to the war rate; great powers entered about five times as many wars as minor ones (R3 §1: 2.0 against 0.4 a decade) | tuned |
+| truce inside a war: first term / renewal (`dispute_truce_years`, `dispute_renew_years`) | 2 / 3 | 0.75–5 | years | R3 §3: Calais 9 months, Malestroit 3.7 years, Tours 2; Leulinghem 1389 3 years, then 5, then 19 | med |
+| score kept by a suspended war (`dispute_score_kept`) | 0.5 | – | share | design | tuned |
+| a dispute lapses (`dispute_lapse_years`) | 25 | – | years since the last fighting | design: a generation | UNVERIFIED |
+| AI truce at a stalemate (`ai_dispute_truce_chance`, `ai_dispute_min_months`) | 0.7, after 9 months (at once in a war already suspended) | – | – | tuned to the length bins; R3: about 60% of conflicts were one-season status-quo affairs, so short wars still end in a peace | tuned |
+| AI breach of a truce (`ai_truce_breach_chance`) | 0.004 a month with the odds, ×3 under a ruler who did not swear it, ×2 with twice the odds | – | – | tuned to R3's 0.05–0.15 breaches per truce-year (7 in about 77, a sample biased towards failures) | tuned |
+| AI at a truce's end (`ai_resume_chance`, `ai_renew_chance`, `ai_settle_chance`) | resume 0.15 a month in season with the odds; else every half-year renew 0.7 (fading over 25 years) or settle 0.2 | – | – | R3 §3: renewed with probability about 0.7 when neither side expected to gain | low |
+| chained calls (`call_depth_penalty`, `max_call_depth`) | −40 a step, two steps; refusing costs nothing | – | call score | design | tuned |
+| homage of a beaten small realm (`homage_value_ratio`) | under 0.35 of the winner's value | – | – | R3 §2: vassalage the usual fate of a beaten small neighbour | low |
+| homage into absorption (`homage_absorb_years`, `homage_absorb_ratio`, `ai_homage_absorb_chance`) | after 12 years, subject under 0.3 of the overlord, 0.1 a year (×3 in a minority or a new reign) | – | – | R3 §8: polities absorbed by inheritance and union as often as by conquest (Brittany 1491–1532) | UNVERIFIED |
+| offers to the player (`proposal_expiry_days`) | lapse after 60 days as a refusal | – | days | design | – |
 | season for war (`war_season_by_month`) | 0.2 in January, 1.0 April–August, 0.3 in November | – | factor | R3 §1: 69% of conflicts began April–September (Brecke 1400–1599, n = 108) | med |
 | season's end (`season_end_by_month`, `season_end_willingness`, `ai_season_end_talk_chance`, `season_end_months`) | peaks in November; +20 willingness and +30% talks in wars under 14 months, unless winning | – | – | R3 §1: 34% of conflicts ended in the calendar year they began, 20% in the next; note 1: one-season campaigns | low, tuned |
 | AI odds needed (`ai_war_ratio`, ×0.4 if just, ×2 under truce) | 1.5 | – | strength ratio | tuned: near-equals fought over claims; the aggressive alone fight without a cause | tuned |
