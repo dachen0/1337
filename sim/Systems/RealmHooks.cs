@@ -18,7 +18,8 @@ public enum RealmHookKind
 /// Marks a method of <see cref="Simulation"/> (in any file) as a term of the realm: a loyalty term, a line of a
 /// lord's income, or a step of a province's split. Hooks run after the realm's own terms, in order of
 /// <see cref="Order"/> and then method name, so the result does not depend on file or reflection order.
-/// Keep hooks deterministic and cheap: loyalty runs monthly for every lord, the split monthly for every province.
+/// Keep hooks deterministic and cheap: loyalty and income run quarterly for every lord, the split monthly (and more
+/// often, for building choices) for every province. Hooks must not draw from State.Rng or change the state.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class RealmHookAttribute(RealmHookKind kind, int order = 0) : Attribute

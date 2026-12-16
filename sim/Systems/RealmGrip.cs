@@ -128,11 +128,7 @@ public sealed partial class Simulation
         // Travel days depend only on the seats and who holds what: skip the searches when neither has changed.
         ulong sig = GripSignature(c, seats);
         if (gripSignature.Length < State.Countries.Count) Array.Resize(ref gripSignature, State.Countries.Count + 16);
-        if (gripSignature[c] == sig)
-        {
-            RealmOf(c).Levy = CrownLevyPool(c);
-            return;
-        }
+        if (gripSignature[c] == sig) return;
         gripSignature[c] = sig;
         ClearTargets();
         int targets = 0;
@@ -146,7 +142,7 @@ public sealed partial class Simulation
             if (ps.Holder >= 0) continue;
             SetGripDays(ps, GripDistance(p), GripSource(p));
         }
-        RealmOf(c).Levy = CrownLevyPool(c);
+        realmEpoch++;
         // The crown's distance to each lord's seat (loyalty falls with it).
         foreach (int id in LordsOf(c))
         {
@@ -202,7 +198,35 @@ public sealed partial class Simulation
     /// courts, whether the people share the holder's culture and religion, sieges, the holder's privileges and (for
     /// the crown) the ruler's governance. Nothing while the province is occupied.
     /// </summary>
-    public double Grip(int p, Breakdown? b = null) => Grip(p, State.Provinces[p].Holder, State.Provinces[p].GripDays, State.Provinces[p].GripSeat, b);
+    public double Grip(int p, Breakdown? b = null)
+    {
+        var ps = State.Provinces[p];
+        if (b != null) return Grip(p, ps.Holder, ps.GripDays, ps.GripSeat, b);
+        int stamp = RealmStamp();
+        if (gripStamp.Length <= p) { Array.Resize(ref gripStamp, Map.Count); Array.Resize(ref gripValue, Map.Count); }
+        if (gripStamp[p] == stamp) return gripValue[p];
+        double g = Grip(p, ps.Holder, ps.GripDays, ps.GripSeat, null);
+        gripStamp[p] = stamp;
+        gripValue[p] = g;
+        return g;
+    }
+
+    // Day cache of grip (no breakdown), per province. A stamp is valid for one day and until the holdings or seats
+    // change; entries are pure functions of the state that day, so saving and loading (between days) and read-only
+    // callers (the UI, the plausibility collectors) cannot change what the simulation computes. Every split of the
+    // day uses the same grip, so comparisons (a building's expected revenue) stay consistent.
+    int[] gripStamp = Array.Empty<int>();
+    double[] gripValue = Array.Empty<double>();
+    int realmEpoch = 1, realmEpochDay = int.MinValue, realmStamp;
+
+    int RealmStamp()
+    {
+        if (realmEpochDay != State.Day) { realmEpochDay = State.Day; realmEpoch++; }
+        if (realmStamp != realmEpoch) realmStamp = realmEpoch;
+        return realmStamp;
+    }
+
+
 
     /// <summary>Grip a given holder (-1 the crown) would have at a given distance (used for "what if granted" previews).</summary>
     double Grip(int p, int holder, double days, int seat, Breakdown? b)
@@ -287,6 +311,11 @@ public sealed partial class Simulation
 
     TakeSplit Split(int p, BuildingDef? extra, Breakdown? crownB, Breakdown? lordB, double knownGrip = -1)
     {
+        return ComputeSplit(p, extra, crownB, lordB, knownGrip);
+    }
+
+    TakeSplit ComputeSplit(int p, BuildingDef? extra, Breakdown? crownB, Breakdown? lordB, double knownGrip)
+    {
         var ps = State.Provinces[p];
         if (ps.Owner < 0) { crownB?.Note("No owner"); lordB?.Note("No owner"); return default; }
         if (ps.Controller != ps.Owner)
@@ -308,7 +337,7 @@ public sealed partial class Simulation
         var t = new SplitTerms
         {
             Province = p, Holder = ps.Holder, Grip = grip, Rent = d.RentShare, Efficiency = eff,
-            Yield = l == null ? RR.DomainYield : 1, Tax = l == null ? d.TaxShare : 0,
+            Yield = l == null ? DomainYield(ps.Owner) : 1, Tax = l == null ? d.TaxShare : 0,
             Owed = l != null ? OwedShare(l) : 1, Compliance = l?.Compliance ?? 1,
         };
         // Other systems' terms (RealmHooks.cs): harvests, and whatever is added later.
@@ -344,6 +373,12 @@ public sealed partial class Simulation
         return new TakeSplit(lordTake + (t.CrownExtra + t.LordExtra) * factor, crownShare, lordShare, grip, owed, comp);
     }
 
+    double DomainYield(int c)
+    {
+        double y = RealmType(c).DomainYield;
+        return y >= 0 ? y : RR.DomainYield;
+    }
+
     /// <summary>Base lines go before the modifier lines that <see cref="ProvinceMod"/> has already written.</summary>
     internal static void InsertBase(Breakdown b, string label, double v)
     {
@@ -372,12 +407,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>Gold a lord takes from its lands each month (after its dues).</summary>
-    public double LordIncome(int lordId)
-    {
-        double v = 0;
-        foreach (int p in HoldingsOf(lordId)) v += ProvinceOutput(p) * Split(p).Lord;
-        return v;
-    }
+    public double LordIncome(int lordId) => LordIncomeNow(State.Realm.Lords[lordId], null);
 
     /// <summary>Dues the crown gets from a lord each month.</summary>
     public double LordDues(int lordId)

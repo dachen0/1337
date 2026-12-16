@@ -105,14 +105,20 @@ public sealed partial class Simulation
         if (head != null && ruler != null)
         {
             // Kinship changes rarely: the lord's record of it is refreshed yearly and whenever the ruler or lord changes.
+            // A breakdown (the UI) reads the same record and never writes it, so looking cannot change the game.
+            int kin = l.Kin;
             if (l.KinRuler != ruler.Id || l.KinHead != head.Id || State.Day - l.KinDay >= 365)
             {
-                l.KinRuler = ruler.Id;
-                l.KinHead = head.Id;
-                l.KinDay = State.Day;
-                l.Kin = head.House >= 0 && head.House == ruler.House ? 1 : CloseKinOf(head, ruler) ? 2 : MarriedIntoHouse(head, ruler.House) ? 3 : 0;
+                kin = head.House >= 0 && head.House == ruler.House ? 1 : CloseKinOf(head, ruler) ? 2 : MarriedIntoHouse(head, ruler.House) ? 3 : 0;
+                if (b == null)
+                {
+                    l.KinRuler = ruler.Id;
+                    l.KinHead = head.Id;
+                    l.KinDay = State.Day;
+                    l.Kin = kin;
+                }
             }
-            switch (l.Kin)
+            switch (kin)
             {
                 case 1: v += r.KinOfRuler; b?.Add("Of the ruling house", r.KinOfRuler); break;
                 case 2: v += r.KinOfRuler; b?.Add("Close kin of the ruler", r.KinOfRuler); break;

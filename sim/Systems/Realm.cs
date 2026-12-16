@@ -29,6 +29,7 @@ public sealed partial class Simulation
     {
         realmDirty = true;
         RealmVersion++;
+        realmEpoch++;
     }
 
     void EnsureRealmCache()
@@ -184,7 +185,7 @@ public sealed partial class Simulation
         plannedLordships = null;
         realmPrehistory = false;
         RealmChanged();
-        foreach (var c in State.Countries) RecomputeGrip(c.Id);
+        foreach (var c in State.Countries) { RecomputeGrip(c.Id); RealmOf(c.Id).Levy = CrownLevyPool(c.Id); RealmOf(c.Id).CustomDomain = DomainShare(c.Id); }
         foreach (var l in State.Realm.Lords)
         {
             if (!l.Alive) continue;
@@ -203,9 +204,15 @@ public sealed partial class Simulation
             ScheduleLord(l.Id);
         }
         foreach (var c in State.Countries) ScheduleRealmMonth(c.Id);
+        TrimLordHouses();
+        RealmChanged();
     }
 
-    void ScheduleLord(int id) => Schedule(State.Day + 1 + (id * 7) % 30, EventKind.LordThink, id);
+    void ScheduleLord(int id) => Schedule(State.Day + 1 + (id * 7) % LordThinkDays, EventKind.LordThink, id);
+
+    /// <summary>Lords take stock every quarter (staggered by id); wars are watched monthly by their crown.</summary>
+    const int LordThinkDays = 90;
+    const double LordThinkMonths = 3;
     void ScheduleRealmMonth(int c) => Schedule(State.Day + 1 + (c * 11) % 30, EventKind.GripRecompute, c);
 
     Lord NewLord(int house, int realm, int seat, RealmTypeDef rt)
@@ -365,13 +372,13 @@ public sealed partial class Simulation
         Profiler(section, System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds);
     }
 
-    /// <summary>A lord's monthly decisions (EventKind.LordThink).</summary>
+    /// <summary>A lord's quarterly decisions (EventKind.LordThink).</summary>
     void OnLordThink(int id)
     {
         var l = LordById(id);
         if (l == null || !l.Alive) return;
-        Schedule(State.Day + 30, EventKind.LordThink, id);
-        LordMonth(l);
+        Schedule(State.Day + LordThinkDays, EventKind.LordThink, id);
+        LordQuarter(l);
     }
 
     /// <summary>
@@ -384,7 +391,12 @@ public sealed partial class Simulation
         Schedule(State.Day + 30, EventKind.GripRecompute, c);
         KeepCapitalInDomain(c);
         RecomputeGrip(c);
+        var cr = RealmOf(c);
+        if ((State.Day / 30 + c) % 3 == 0 || cr.Levy <= 0) cr.Levy = CrownLevyPool(c);
         UpdateWarRate(c);
+        if (AtWarAny(c))
+            foreach (int id in LordsOf(c).ToArray())
+                if (State.Realm.Lords[id] is { Alive: true } l && l.Realm == c) LordAtWar(l, l.Loyalty);
         CheckRebellion(c);
         if (!IsPlayer(c)) CrownAi(c);
     }
@@ -410,10 +422,20 @@ public sealed partial class Simulation
     /// <summary>Daily: lordships follow changes of province owner (peace treaties, annexation, the console).</summary>
     void DailyRealm()
     {
+        if (Date.IsFirstOfYear) TrimLordHouses();
         if (OwnershipVersion == realmSeenOwnership) return;
         realmSeenOwnership = OwnershipVersion;
-        SyncHoldings();
+        // Occupations bump the version too; only a change of owner matters here.
+        var prov = State.Provinces;
+        if (syncedOwner.Length != prov.Length) { syncedOwner = new int[prov.Length]; Array.Fill(syncedOwner, int.MinValue); }
+        bool changed = false;
+        for (int p = 0; p < prov.Length; p++)
+            if (syncedOwner[p] != prov[p].Owner) { syncedOwner[p] = prov[p].Owner; changed = true; }
+        if (changed) SyncHoldings();
     }
+
+    /// <summary>Owners at the last sync (a cache: after loading, the first sync runs in full, which is harmless).</summary>
+    int[] syncedOwner = Array.Empty<int>();
 
     /// <summary>
     /// A lord holds land only in its own realm. When a lord's seat changes hands, the lord goes with it to the new
@@ -463,7 +485,8 @@ public sealed partial class Simulation
             }
             int oldRealm = l.Realm;
             bool crushed = seatOwner >= 0 && (RealmOf(oldRealm).RebelFrom == seatOwner || l.DefectedFrom == seatOwner);
-            foreach (int p in HoldingsOf(id).ToList())
+            var forfeit = HoldingsOf(id).ToList();
+            foreach (int p in forfeit)
             {
                 var ps = State.Provinces[p];
                 if (crushed || ps.Owner != seatOwner) { ps.Holder = -1; touched.Add(ps.Owner); }
@@ -473,6 +496,7 @@ public sealed partial class Simulation
             {
                 RealmOf(seatOwner).Confiscations++;
                 EndLord(l, LordEnd.Confiscated);
+                Patronage(seatOwner, forfeit, $"House {HouseName(l.House)}", price: false);
                 if (IsPlayer(seatOwner)) Post(MessageKind.Good, $"The lands of {LordName(l)}, who turned against us, are confiscated into the domain.", seatOwner);
                 continue;
             }
@@ -534,11 +558,13 @@ public sealed partial class Simulation
         if (!male)
         {
             var names = HoldingNames(l.Id);
+            var lands = HoldingsOf(l.Id).ToList();
             RealmOf(realm).Escheats++;
             EndLord(l, LordEnd.Escheat);
-            RecomputeGrip(realm);
             if (IsPlayer(realm))
                 Post(MessageKind.Good, $"House {HouseName(l.House)} has died out in the male line with {NameOf(dead)}: its lands ({names}) escheat to the crown.", realm);
+            Patronage(realm, lands, $"House {HouseName(l.House)}");
+            RecomputeGrip(realm);
             return;
         }
         if (!RealmType(realm).Hereditary)
@@ -553,7 +579,7 @@ public sealed partial class Simulation
                                        $"returns to the crown. It may be granted again, to his heir {NameOf(heir!)} or to another.", realm);
                 return;
             }
-            // The AI ruler usually confirms the heir in the grant.
+            // The AI ruler usually confirms the heir in the grant; otherwise the lands are the crown's to dispose of.
             if (Rng.Chance(RR.AiRegrantHeir))
             {
                 int lordId = -1;
@@ -563,6 +589,7 @@ public sealed partial class Simulation
                     if (r.Ok && lordId < 0) lordId = State.Provinces[p].Holder;
                 }
             }
+            else Patronage(realm, provinces, $"House {HouseName(l.House)}", price: false);
             return;
         }
         l.Head = heir!.Id;
@@ -639,7 +666,7 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ the lords' month
 
-    void LordMonth(Lord l)
+    void LordQuarter(Lord l)
     {
         var head = LordHead(l);
         if (head == null || !head.Alive) return;
@@ -657,40 +684,31 @@ public sealed partial class Simulation
             return;
         }
 
-        // The lands: every third month (the steward's reckoning) one pass for income after dues, the levy the lord
-        // could raise and the buildings' upkeep; in between the last reckoning stands.
-        double income = l.LastIncome, upkeep = l.LastBuilding;
-        if ((State.Day / 30 + l.Id) % 3 == 0 || l.Reckoned < 0)
+        // The steward's reckoning: income after dues, the levy the lord could raise, the buildings' upkeep (a month's).
+        double income = LordIncomeNow(l, null), upkeep = 0, levy = 0;
+        foreach (int p in HoldingsOf(l.Id))
         {
-            double levy = 0;
-            income = 0;
-            upkeep = 0;
-            foreach (int p in HoldingsOf(l.Id))
-            {
-                var ps = State.Provinces[p];
-                foreach (var id in ps.Buildings)
-                    if (Data.Buildings.TryGet(id, out var bd)) upkeep += bd.Upkeep;
-                if (ps.Controller != ps.Owner) continue;
-                double grip = Grip(p);
-                income += ProvinceOutput(p) * Split(p, null, null, null, grip).Lord;
-                levy += ManpowerOf(p) * grip;
-            }
-            l.Levy = levy;
-            l.Reckoned = State.Day;
+            var ps = State.Provinces[p];
+            foreach (var id in ps.Buildings)
+                if (Data.Buildings.TryGet(id, out var bd)) upkeep += bd.Upkeep;
+            if (ps.Controller == ps.Owner) levy += ManpowerOf(p) * Grip(p);
         }
+        l.Levy = levy;
+        l.Reckoned = State.Day;
 
         for (int i = l.Memories.Count - 1; i >= 0; i--)
             if (Math.Abs(MemoryNow(l.Memories[i])) < 0.5) l.Memories.RemoveAt(i);
         double loyalty = Loyalty(l);
         l.Loyalty = loyalty;
-        l.Compliance += (TargetCompliance(l, loyalty) - l.Compliance) * RR.ComplianceDrift;
+        const double m = LordThinkMonths;
+        l.Compliance += (TargetCompliance(l, loyalty) - l.Compliance) * (1 - Math.Pow(1 - RR.ComplianceDrift, m));
 
-        // Money: the household, the retinue, the buildings' upkeep.
+        // Money for the quarter: the household, the retinue, the buildings' upkeep.
         double household = income * RR.HouseholdShare;
         double target = TargetRetinue(l, income);
-        l.Retinue += (target - l.Retinue) * RR.RetinueGrowth;
+        l.Retinue += (target - l.Retinue) * (1 - Math.Pow(1 - RR.RetinueGrowth, m));
         double retinue = l.Retinue * RR.RetinueCostPerMan;
-        l.Treasury += income - household - retinue - upkeep;
+        l.Treasury += (income - household - retinue - upkeep) * m;
         if (l.Treasury < 0)
         {
             // In debt: men are let go.
@@ -701,11 +719,27 @@ public sealed partial class Simulation
         l.LastHousehold = household;
         l.LastRetinue = retinue;
         l.LastBuilding = upkeep;
+        RealmVersion++;
 
-        if (AtWarAny(realm) && LordAtWar(l, loyalty)) return;
         if (ConsiderRevolt(l, loyalty)) return;
         ConsiderLordBuilding(l, income);
-        RealmVersion++;
+    }
+
+    /// <summary>
+    /// A lord's income a month: its share of its lands' output (after dues), plus any lines other systems add
+    /// (<see cref="RealmHookKind.LordIncome"/>). Occupied land yields nothing.
+    /// </summary>
+    public double LordIncomeNow(Lord l, Breakdown? b)
+    {
+        double v = 0;
+        foreach (int p in HoldingsOf(l.Id))
+        {
+            var ps = State.Provinces[p];
+            if (ps.Controller != ps.Owner) continue;
+            v += ProvinceOutput(p) * Split(p, null, null, null).Lord;
+        }
+        b?.Base("Its share of its lands' output", v);
+        return v + LordIncomeHooks(l, b);
     }
 
     /// <summary>Retinue a lord keeps on its income (its privileges may allow more men).</summary>
@@ -725,7 +759,7 @@ public sealed partial class Simulation
     {
         bool war = AtWarAny(l.Realm);
         double reserve = Math.Max(0, income) * (war ? RR.ReserveMonthsWar : RR.ReserveMonths);
-        if (l.Treasury < reserve + 25 || (State.Day / 30 + l.Id) % 3 != 0) return;
+        if (l.Treasury < reserve + 25) return;
         BuildingDef? bestB = null;
         int bestP = -1;
         double bestScore = 1.0 / (RR.BuildPaybackYears * 12);

@@ -13,6 +13,8 @@ public sealed class RealmState
     public List<Lord> Lords = new();
     /// <summary>Per country (indexed by country id): realm type, rebel origin, counters.</summary>
     public List<CountryRealm> Countries = new();
+    /// <summary>Lords' kin the record stopped following (RealmRecord.cs), for statistics.</summary>
+    public int LeftRecord;
 }
 
 /// <summary>Why a lordship ended. Stored in saves: never renumber.</summary>
@@ -99,6 +101,10 @@ public sealed class CountryRealm
     /// <summary>For a rebel country: provinces it held when it rose, and its war score against the crown last month.</summary>
     public int RebelLands;
     public double RebelScore;
+    /// <summary>The domain's customary share of the people (its share at the start, or at the country's birth).</summary>
+    public double CustomDomain;
+    /// <summary>For a crown: rebel countries born of it that are still fighting (ids, oldest first).</summary>
+    public List<int> Rebels = new();
     /// <summary>The crown collects the war rate of dues (at war, and with consent where the realm type needs it).</summary>
     public bool WarRate;
     /// <summary>Day the lords last refused or granted the war rate (messages only once per war).</summary>
@@ -107,7 +113,7 @@ public sealed class CountryRealm
     public double Levy;
 
     // Counters since the start (plausibility checks).
-    public int Escheats, Returns, Inheritances, Defections, Revolts, RevoltsCrushed, RevoltsWon, RevoltsSettled, Grants, Confiscations, NewLords;
+    public int Escheats, Kept, Regranted, Returns, Inheritances, Defections, Revolts, RevoltsCrushed, RevoltsWon, RevoltsSettled, Grants, Confiscations, NewLords;
     /// <summary>Lordships that defected to this country, and provinces gained that way.</summary>
     public int DefectionsGained;
 }
