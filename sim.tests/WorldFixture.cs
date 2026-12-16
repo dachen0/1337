@@ -17,6 +17,22 @@ public sealed class WorldFixture
     /// <summary>The same world with markets off (markets_enabled false): fixed prices, the harvest's own food trade.</summary>
     public GameData DataNoMarkets => dataNoMarkets ??= GameData.Load(WithDefines(Source, "{ \"markets_enabled\": false }"));
 
+    /// <summary>The same world with assemblies off (common/assemblies rules "enabled" false): the realm's war rate as before.</summary>
+    public GameData DataNoAssemblies => dataNoAssemblies ??= GameData.Load(WithFile(Source, "common/assemblies/99_test_off.json", AssembliesOff));
+    /// <summary>Markets and assemblies off: the code paths the markets-off golden hashes were taken on.</summary>
+    public GameData DataNoMarketsNoAssemblies => dataNoMarketsNoAssemblies ??=
+        GameData.Load(WithFile(WithDefines(Source, "{ \"markets_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff));
+    GameData? dataNoAssemblies, dataNoMarketsNoAssemblies;
+    const string AssembliesOff = "{ \"rules\": { \"enabled\": false } }";
+
+    /// <summary>The source with one more file (merged last in its folder).</summary>
+    public static MemoryDataSource WithFile(IDataSource src, string path, string json)
+    {
+        var m = new MemoryDataSource(src);
+        m.Put(path, System.Text.Encoding.UTF8.GetBytes(json));
+        return m;
+    }
+
     /// <summary>The source with one more defines file merged last.</summary>
     public static MemoryDataSource WithDefines(IDataSource src, string json)
     {
