@@ -28,6 +28,20 @@ public sealed class KnowHowState
     /// their rank as a share of land provinces with more townspeople (<see cref="Sim.Data.AdvanceDef.Town"/>).</summary>
     public List<int> Towns = new();
     public List<float> TownSizes = new();
+    /// <summary>Doing other systems have added to realms' practices since the last step (<c>AddPractice</c>), in the
+    /// order first added; and what entered the last step, for the breakdown.</summary>
+    public List<PracticeDoing> Doing = new();
+    public List<PracticeDoing> LastDoing = new();
+}
+
+/// <summary>Doing added to one practice of one realm for one reason (an assembly's sittings, salaried collection).</summary>
+public sealed class PracticeDoing
+{
+    public int Country;
+    public string Practice = "";
+    public string Reason = "";
+    /// <summary>Seat-years: 1 keeps the realm's seat half busy in the practice for a year on its own.</summary>
+    public double Amount;
 }
 
 public sealed class PracticeState

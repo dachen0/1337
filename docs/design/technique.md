@@ -5,7 +5,8 @@
 Built in wave 2 on branch `agent/technique`. The research note is `docs/research/technique.md`. Code:
 `sim/Systems/Technique.cs` (model and effects), `sim/Systems/TechniqueLevers.cs` (ruler's levers and AI),
 `sim/Systems/TechniqueAccess.cs` (accessors for other systems, finance, chronicle and ledger),
-`sim/Systems/TechniqueCache.cs` (hot-path caches), `sim/Systems/TechniqueTowns.cs`, `sim/State/Techniques.cs`,
+`sim/Systems/TechniqueCache.cs` (hot-path caches), `sim/Systems/TechniqueTowns.cs`,
+`sim/Systems/TechniqueDoing.cs` (doing added by other systems), `sim/State/Techniques.cs`,
 `sim/Data/TechniqueDefs.cs`, `game/src/UI/TechniquePanel.cs`, and the CLI report `tools/Cli/TechniqueStats.cs`
 (`run --technique`). Data: `common/practices`, `common/advances`, `common/practice_defines`,
 `common/buildings/10_know_how.json`, `common/defines/04_know_how.json`. Merged with realism (finance, chronicle,
@@ -171,7 +172,23 @@ Three 400-year runs (seeds 1–3, `run --years 400 --technique`) against `docs/r
   practice)`, `GunneryDepth(country)`, `GunneryDepthAt(province)`, `FortificationDepth(country)`,
   `FortificationDepthAt(province)`, `ShipbuildingDepth(port)`, `HasAdvance(country, id)`, `HasAdvanceAt(province,
   id)`, `PracticeIndex(id)`, `KnowHowOn`. About 1 for a typical place in 1337, 2–4 at the frontier later; 0 or false
-  when know-how is off.
+  when know-how is off. `PracticeDepth(country, "administration" | "letters" | "credit")` is the realm's
+  institutional depth for the state, structures and assemblies designs: the depth of its best place (in practice
+  the seat, which the crown's income and debt keep busiest), read from a cache that changes only when a depth or an
+  owner does.
+- **Doing from other systems.** `AddPractice(country, practice, amount, reason)` (`TechniqueDoing.cs`) is how
+  assemblies (sittings and grants), the state (salaried collection, debt serviced on time) and any later system add
+  their doing. The amount is in seat-years: 1 keeps the realm's seat half busy in that practice for a year on its
+  own (the practice's `activity_half`). Amounts are gathered per realm, practice and reason, saved, and enter the
+  next yearly step as activity at the realm's seat (its capital, if it holds it), whence the court route spreads
+  them; the seat's tooltip lists each reason. False and nothing added when know-how is off, the practice is unknown
+  or the realm holds no seat.
+- **What does the doing now.** Administration: the crown's income at the seat (0.05 a gold a month), the crown's
+  war effort, and courthouses where they stand. The crown's income is what reaches it: the rents and taxes of its
+  own land and only the dues the lords owe from theirs (`CountryIncome`, the realm's `CrownShare`), so a realm held
+  mostly by lords does less administering. Letters: clergy, townspeople, scholars and printers where they live,
+  whoever holds the land. Credit: market traders, docks and townspeople where they work, and the crown's debt at the
+  seat. Until the state and assemblies add theirs through `AddPractice`, these are the whole of it.
 - **Stepping and determinism.** Depths step yearly (rounded to 1e-4), losses quarterly, towns are ranked each new
   year. Randomness (masters, expulsions) uses State.Rng only; no dictionary is iterated.
 - **Caches** are pure functions of saved state and rebuilt on first use after a load: use depth, realm depth and

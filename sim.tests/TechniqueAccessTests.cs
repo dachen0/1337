@@ -150,4 +150,37 @@ public class TechniqueAccessTests
         }
         Assert.Equal("Powder and gunnery", LedgerInfo.Of("depth_gunnery").Label);
     }
+
+    [Fact]
+    public void OtherSystemsAddDoingAtTheSeat()
+    {
+        var a = Simulation.NewGame(w.Data, 21);
+        var b = Simulation.NewGame(w.Data, 21);
+        int c = Enumerable.Range(0, a.State.Countries.Count).First(x => a.State.Countries[x].Alive && a.ProvincesOf(x).Count > 3);
+        int seat = a.State.Countries[c].Capital;
+        int k = a.PracticeIndex("administration");
+        Assert.True(k >= 0 && a.PracticeIndex("letters") >= 0 && a.PracticeIndex("credit") >= 0);
+        Assert.False(a.AddPractice(c, "no_such_practice", 1, "x"));
+        Assert.False(a.AddPractice(c, "administration", -1, "x"));
+        Assert.False(a.AddPractice(c, "administration", double.NaN, "x"));
+        // Twelve monthly sittings of an assembly: they add up under one reason.
+        for (int m = 0; m < 12; m++) Assert.True(a.AddPractice(c, "administration", 0.25, "Sittings of the estates"));
+        Assert.Single(a.State.KnowHow.Doing);
+        Assert.Equal(3.0, a.State.KnowHow.Doing[0].Amount, 9);
+        // Saved: a reload before the step carries on the same.
+        var r = Reload(a);
+        Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(r.State));
+        int toNewYear = Date.Parse("1338-01-02").Days - a.State.Day;
+        Run(a, toNewYear);
+        Run(r, toNewYear);
+        Run(b, toNewYear);
+        Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(r.State));
+        Assert.True(a.Depth(k, seat) > b.Depth(k, seat) + 0.001, $"{a.Depth(k, seat)} vs {b.Depth(k, seat)}");
+        Assert.Empty(a.State.KnowHow.Doing);
+        Assert.Single(a.State.KnowHow.LastDoing);
+        // Off: nothing is added.
+        var off = Simulation.NewGame(GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"know_how_enabled\": false }")), 21);
+        Assert.False(off.AddPractice(c, "administration", 1, "x"));
+        Assert.Equal(0, off.PracticeDepth(c, "administration"));
+    }
 }

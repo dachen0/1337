@@ -36,6 +36,7 @@ public sealed partial class Simulation
     void ResetValueCaches()
     {
         int n = Map.Count;
+        khDoingIndex = null; // TechniqueDoing.cs
         khKeySlots.Clear();
         khProvKeys = khProvinceFx.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray();
         khRealmKeys = khRealmFx.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray();

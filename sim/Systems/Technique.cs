@@ -796,7 +796,7 @@ public sealed partial class Simulation
             sum += v * term.Weight;
             if (b != null) b.Add(ActivityLabel(term, v), v * term.Weight);
         }
-        return sum;
+        return sum + AddedDoingAt(k, p, b); // other systems' doing at a realm's seat (TechniqueDoing.cs)
     }
 
     string ActivityLabel(ActivityTerm term, double v) => term.Kind switch
@@ -1036,6 +1036,7 @@ public sealed partial class Simulation
             {
                 for (int k = 0; k < Data.Practices.Count; k++) StepPractice(k, dt, masters: month == 0);
             });
+            RollAddedDoing(); // TechniqueDoing.cs
             TechniqueVersion++;
         }
         ExpireTechniquePolicies();
@@ -1327,6 +1328,7 @@ public sealed partial class Simulation
                     break;
             }
         }
+        AddedDoingAll(k, raw); // other systems' doing at realms' seats (TechniqueDoing.cs)
     }
 
     static float Round(double v) => (float)(Math.Round(v * 10000) / 10000);
