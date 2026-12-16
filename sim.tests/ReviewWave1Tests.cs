@@ -68,7 +68,9 @@ public class ReviewWave1Tests
         bool tested = false;
         for (ulong seed = 1; seed <= 20 && !tested; seed++)
         {
-            var sim = Simulation.NewGame(GameData.Load(ScenarioSource(chars, $"\"{Tag(0)}\": {{ \"ruler\": \"king\" }}", rules)), seed);
+            var src = ScenarioSource(chars, $"\"{Tag(0)}\": {{ \"ruler\": \"king\" }}", rules);
+            src.Put("common/realm/99_review.json", "{ \"min_provinces_for_lords\": 100000 }"); // no lords' houses: only the bride's marriage counts
+            var sim = Simulation.NewGame(GameData.Load(src), seed);
             var bride = Named(sim, "Eleanor");
             int wedding = bride.Birth + 17 * 365;
             double marriedBefore = sim.State.Demography.MarriedYears[17];

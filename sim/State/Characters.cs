@@ -54,6 +54,8 @@ public enum CharacterFlags : byte
     StaysSingle = 32,
     /// <summary>Statistics only: this married man has been counted as leaving, or not leaving, a son who reached 20.</summary>
     SonCounted = 64,
+    /// <summary>Not dead, but no longer followed by the record (a lord's cadet; see RealmRecord.cs). Death is the day they left.</summary>
+    LeftRecord = 128,
 }
 
 /// <summary>Indices of the fixed skills in <see cref="Character.Skills"/>. Names and effects are in data.</summary>

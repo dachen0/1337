@@ -80,17 +80,29 @@ public sealed class CharacterCollector : StatsCollector
         Point("char.living", year, Living(sim));
         if (year == startYear || (year - startYear) % 25 != 0) return;
         var now = sim.HousesWithLivingMen();
-        int lost = 0;
-        foreach (int h in housesAtWindowStart) if (now.BinarySearch(h) < 0) lost++;
-        int failed = 0;
-        foreach (var (house, head) in headsAtWindowStart) if (!sim.HeadedByLineOf(house, head)) failed++;
+        // Lords' houses are followed only in part (RealmRecord.cs: cadets leave the record), so they would seem to die
+        // out; their extinction is measured as realm.escheats_per_house_year instead.
+        int lost = 0, houses = 0;
+        foreach (int h in housesAtWindowStart)
+        {
+            if (sim.RecordTrimmed(h)) continue;
+            houses++;
+            if (now.BinarySearch(h) < 0) lost++;
+        }
+        int failed = 0, heads = 0;
+        foreach (var (house, head) in headsAtWindowStart)
+        {
+            if (sim.RecordTrimmed(house)) continue;
+            heads++;
+            if (!sim.HeadedByLineOf(house, head)) failed++;
+        }
         windows++;
-        windowHouses += housesAtWindowStart.Count;
+        windowHouses += houses;
         windowHousesLost += lost;
-        windowHeads += headsAtWindowStart.Count;
+        windowHeads += heads;
         windowHeadsFailed += failed;
-        Point("char.house_extinct_25y", year, Ratio(lost, housesAtWindowStart.Count));
-        Point("char.line_failed_25y", year, Ratio(failed, headsAtWindowStart.Count));
+        Point("char.house_extinct_25y", year, Ratio(lost, houses));
+        Point("char.line_failed_25y", year, Ratio(failed, heads));
         housesAtWindowStart = now;
         headsAtWindowStart = sim.HouseHeads();
     }
