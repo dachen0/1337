@@ -497,7 +497,7 @@ public sealed partial class Simulation
         double resolve = -D.ArmyResolve * Math.Min(1, ours / Math.Max(500, theirs));
         if (resolve < -0.5) { v += resolve; b?.Add("Our armies can still fight", resolve); }
         var country = State.Countries[c];
-        if (country.Treasury < 0) { v += 10; b?.Add("In debt", 10); }
+        if (!CanAffordWar(c)) { v += 10; b?.Add("Cannot pay for the war", 10); }
         bool hasArmy = false;
         foreach (var a in State.Armies) if (a.Owner == c) { hasArmy = true; break; }
         if (!hasArmy) { v += 20; b?.Add("No army in the field", 20); }
@@ -544,11 +544,12 @@ public sealed partial class Simulation
         if (!IsLeader(w, sender) && !IsLeader(w, to)) return "Only a side's leader can make peace with a junior ally of the enemy";
         if (t.Beneficiary != sender && t.Beneficiary != to) return "The beneficiary must be one of the two parties";
         int giver = t.Beneficiary == sender ? to : sender;
+        if (t.Provinces == null) return "No list of provinces";
         foreach (int p in t.Provinces)
             if (p < 0 || p >= State.Provinces.Length || State.Provinces[p].Owner != giver)
                 return $"{(p >= 0 && p < Map.Count ? ProvinceName(p) : "?")} does not belong to {CountryName(giver)}";
         if (t.Provinces.Distinct().Count() != t.Provinces.Count) return "Province listed twice";
-        if (t.Gold < 0) return "Gold must be positive";
+        if (!double.IsFinite(t.Gold) || t.Gold < 0) return "Gold must be positive";
         if (t.Gold > Math.Max(0, State.Countries[giver].Treasury) + 0.001) return $"{CountryName(giver)} only has {Math.Max(0, State.Countries[giver].Treasury):F0} gold";
         if (t.TributeYears < 0 || t.TributeYears > D.MaxTributeYears) return $"Tribute runs for at most {D.MaxTributeYears} years";
         if (t.Homage && (OverlordOf(t.Beneficiary) == giver || SubjectsOf(giver).Count > 0)) return "Homage is not possible between these two";
@@ -686,6 +687,7 @@ public sealed partial class Simulation
     {
         var country = State.Countries[c];
         country.Alive = false;
+        country.AnnexedBy = by;
         foreach (var a in State.Armies.Where(a => a.Owner == c).ToList()) RemoveArmy(a);
         foreach (var w in WarsOf(c)) LeaveWar(w, c);
         WarsChanged();

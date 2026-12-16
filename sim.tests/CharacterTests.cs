@@ -60,7 +60,9 @@ public class CharacterTests
             var r = sim.RulerOf(c.Id);
             Assert.NotNull(r);
             Assert.True(r!.Alive && !r.Church && r.House >= 0, $"{c.Name}: bad ruler");
-            Assert.Equal(c.Id, sim.State.Houses[r.House].Realm);
+            // The house records a realm it rules: this one, or another throne the house also holds (Realm is the latest).
+            var house = sim.State.Houses[r.House];
+            Assert.True(house.Ruled && sim.RulingHouse(house.Realm) == r.House, $"{c.Name}: house {house.Name} records realm {house.Realm}");
             Assert.False(string.IsNullOrWhiteSpace(r.Name));
             Assert.Equal(c.Minority, !sim.IsAdult(r));
             Assert.Single(c.Reigns, x => x.End < 0);
@@ -199,6 +201,8 @@ public class CharacterTests
         int c = sim.State.Countries.FindIndex(x => !x.Minority);
         var ruler = sim.RulerOf(c)!;
         ruler.Traits.RemoveAll(t => t == "just" || t == "arbitrary");
+        // An average skill gives no line; make sure this ruler's statecraft is not average.
+        ruler.Skills[Skill.Statecraft] = sim.CR.Generation.SkillMax;
         sim.AddTrait(ruler, Trait(sim, "just"));
         var b = new Breakdown();
         double v = sim.CountryMod(c, ModKeys.Satisfaction, b);
@@ -254,8 +258,9 @@ public class CharacterTests
         // Broad plausibility against the research targets (docs/research/demography_and_succession.md);
         // the small world gives noisy numbers, the CLI run on the full map gives tighter ones.
         var d = sim.Demography();
-        Assert.InRange(d.MaleE0, 20, 36);
-        Assert.InRange(d.DieBefore5, 0.22, 0.42);
+        // With epidemics the small test world is hit harder and more often than the full map (which gives about 24).
+        Assert.InRange(d.MaleE0, 13, 36);
+        Assert.InRange(d.DieBefore5, 0.22, 0.50);
         Assert.InRange(d.MeanReign, 14, 32);
         Assert.InRange(d.SonlessShare, 0.15, 0.5);
         Assert.InRange(d.AdultMaleViolentShare, 0.1, 0.45);

@@ -118,6 +118,7 @@ public static class MapLoader
         ComputeCenters(map);
         var land = defs.Where(d => !d.Sea && d.Area > 0).ToList();
         map.MeanLandArea = land.Count > 0 ? land.Average(d => (double)d.Area) : 1;
+        if (errors.Count == 0) GeographyLoader.Load(src, map, errors);
         return map;
     }
 

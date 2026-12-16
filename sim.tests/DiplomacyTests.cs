@@ -209,14 +209,14 @@ public class DiplomacyTests
         Assert.Equal(b, tribute.Payer);
         Assert.Equal(sim.D.TributeShare * 20, tribute.Monthly, 6);
         Assert.Equal(sim.State.Day + 5 * 365, tribute.Until);
+        // Homage binds both ways: no war between overlord and subject (until the subject renounces it).
+        Assert.NotNull(sim.CannotDeclareWar(a, b));
+        Assert.NotNull(sim.CannotDeclareWar(b, a));
         while (!sim.Date.IsFirstOfMonth) sim.Tick();
         Run(sim, 1);
         while (!sim.Date.IsFirstOfMonth) sim.Tick();
         Assert.Equal(0, tribute.Missed);
         Assert.Contains(tribute, sim.State.Diplomacy.Tributes);
-        // Homage binds both ways: no war between overlord and subject.
-        Assert.NotNull(sim.CannotDeclareWar(a, b));
-        Assert.NotNull(sim.CannotDeclareWar(b, a));
     }
 
     [Fact]
@@ -238,28 +238,21 @@ public class DiplomacyTests
     }
 
     [Fact]
-    public void VersionOneSavesWithTwoPartyWarsAreMigrated()
+    public void SavesFromBeforeWarSidesAreRefused()
     {
         var sim = NewSim(9);
         var (a, b, _) = Three(sim);
         Assert.True(sim.Execute(new DeclareWarCmd(a, b)).Ok);
-        var root = JsonNode.Parse(SaveGame.Serialize(sim))!;
-        var st = root["State"]!;
-        st["Version"] = 1;
-        st.AsObject().Remove("Diplomacy");
-        var war = st["Wars"]![0]!.AsObject();
-        war.Remove("Attackers");
-        war.Remove("Defenders");
-        war["Attacker"] = a;
-        war["Defender"] = b;
-        var loaded = SaveGame.Load(w.Data, root.ToJsonString(), out _);
-        var lw = Assert.Single(loaded.State.Wars);
-        Assert.Equal(new[] { a }, lw.Attackers);
-        Assert.Equal(new[] { b }, lw.Defenders);
-        Assert.True(loaded.AtWar(a, b));
-        Assert.Equal(GameState.CurrentVersion, loaded.State.Version);
-        Assert.DoesNotContain("\"Attacker\":", SaveGame.Serialize(loaded));
-        Run(loaded, 60);
+        var json = SaveGame.Serialize(sim);
+        var root = JsonNode.Parse(json)!;
+        Assert.Equal(SaveGame.FormatVersion, root["Header"]!["Version"]!.GetValue<int>());
+        var war = root["State"]!["Wars"]![0]!.AsObject();
+        // The leaders are read-only views of the side lists and are not saved.
+        Assert.False(war.ContainsKey("Attacker"));
+        Assert.True(war.ContainsKey("Attackers"));
+        root["Header"]!["Version"] = 2;
+        root["State"]!["Version"] = 2;
+        Assert.Throws<InvalidDataException>(() => SaveGame.Load(w.Data, root.ToJsonString(), out _));
     }
 
     [Fact]

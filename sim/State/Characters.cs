@@ -18,6 +18,8 @@ public enum DeathCause : byte
     Violence = 4,
     /// <summary>A ruler murdered (regicide hazard per ruler-year).</summary>
     Murder = 5,
+    /// <summary>Died in an epidemic that struck the realm's seat (the disease system).</summary>
+    Epidemic = 6,
 }
 
 /// <summary>Who inherits a realm. Stored in saves: never renumber.</summary>
@@ -168,6 +170,8 @@ public sealed class DemographyStats
     public int BattleDeaths;
     public int ViolentDeaths;
     public int Murders;
+    /// <summary>Deaths in epidemics (all ages).</summary>
+    public int EpidemicDeaths;
     public int BattleWounds;
     /// <summary>Deaths at 15 or older from any cause, and the sum of their ages (mean age at death of adults).</summary>
     public int AdultDeaths;

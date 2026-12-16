@@ -33,6 +33,16 @@ public sealed record AnswerCallCmd(int Country, int WarId, bool Accept) : Comman
 public sealed record RenounceHomageCmd(int Country) : Command(Country);
 /// <summary>Puts a character at the head of an army (CharacterId -1 removes the commander).</summary>
 public sealed record AssignCommanderCmd(int Country, int ArmyId, int CharacterId) : Command(Country);
+/// <summary>Campaigning: march normally, or raid (chevauchée) hostile land for plunder.</summary>
+public sealed record SetStanceCmd(int Country, int ArmyId, ArmyStance Stance) : Command(Country);
+/// <summary>Splits regiments off into a new army in the same province (to spread armies over the land that feeds them).</summary>
+public sealed record SplitArmyCmd(int Country, int ArmyId, int Regiments) : Command(Country);
+/// <summary>Quarantine all the country's ports (or lift it): stops most infected ships, costs gold monthly.</summary>
+public sealed record SetQuarantineCmd(int Country, bool On) : Command(Country);
+/// <summary>Turns a grain policy on or off (Harvest.cs).</summary>
+public sealed record SetGrainPolicyCmd(int Country, GrainPolicy Policy, bool On) : Command(Country);
+/// <summary>Buys grain from abroad for one of the country's provinces: thousands of rations, paid in gold now.</summary>
+public sealed record BuyGrainCmd(int Country, int Province, double Rations) : Command(Country);
 
 public readonly record struct CommandResult(bool Ok, string Text)
 {
@@ -62,6 +72,11 @@ public sealed partial class Simulation
             GuaranteeCmd g => DoGuarantee(g),
             AnswerCallCmd c => DoAnswerCall(c),
             RenounceHomageCmd r => DoRenounceHomage(r),
+            SetStanceCmd s => DoSetStance(s),
+            SplitArmyCmd s => DoSplit(s),
+            SetQuarantineCmd q => DoSetQuarantine(q),
+            SetGrainPolicyCmd g => DoGrainPolicy(g),
+            BuyGrainCmd g => DoBuyGrain(g),
             _ => CommandResult.Fail("Unknown command"),
         };
     }
@@ -86,6 +101,7 @@ public sealed partial class Simulation
     public string? CannotRecruit(int c, int p, int regiments)
     {
         if (regiments < 1) return "Recruit at least one regiment";
+        if (p < 0 || p >= Map.Count) return "No such province";
         var ps = State.Provinces[p];
         if (Map.Provinces[p].Sea) return "Cannot recruit at sea";
         if (ps.Owner != c || ps.Controller != c) return "Must recruit in a province you own and control";
@@ -93,7 +109,7 @@ public sealed partial class Simulation
         var country = State.Countries[c];
         double cost = regiments * D.RegimentCost;
         if (country.Treasury < cost) return $"Not enough gold (need {cost:F0})";
-        if (country.Manpower < regiments * D.RegimentSize) return $"Not enough manpower (need {regiments * D.RegimentSize:N0})";
+        if (country.Manpower < (double)regiments * D.RegimentSize) return $"Not enough manpower (need {(double)regiments * D.RegimentSize:N0})";
         return null;
     }
 
@@ -103,12 +119,12 @@ public sealed partial class Simulation
         if (why != null) return CommandResult.Fail(why);
         var c = State.Countries[r.Country];
         c.Treasury -= r.Regiments * D.RegimentCost;
-        c.Manpower -= r.Regiments * D.RegimentSize;
+        c.Manpower -= (double)r.Regiments * D.RegimentSize;
         // Join an idle army already standing here, otherwise raise a new one.
         foreach (var a in ArmiesAt(r.Province))
         {
             if (a.Owner != r.Country || a.Path.Count > 0 || a.Retreating || InBattle(a)) continue;
-            double newMen = r.Regiments * D.RegimentSize;
+            double newMen = (double)r.Regiments * D.RegimentSize;
             double morale = MaxMorale(a) * D.RecruitMorale;
             a.Morale = (a.Morale * a.Men + morale * newMen) / (a.Men + newMen);
             a.Men += newMen;
@@ -137,6 +153,7 @@ public sealed partial class Simulation
         if (a == null || b == null || a == b || a.Owner != m.Country || b.Owner != m.Country) return CommandResult.Fail("Not your armies");
         if (a.Location != b.Location) return CommandResult.Fail("Armies must be in the same province");
         if (a.Retreating || b.Retreating) return CommandResult.Fail("Cannot merge a retreating army");
+        if (InBattle(a) || InBattle(b)) return CommandResult.Fail("Cannot merge an army in battle");
         a.Morale = (a.Morale * a.Men + b.Morale * b.Men) / Math.Max(1, a.Men + b.Men);
         a.Men += b.Men;
         a.Regiments += b.Regiments;
@@ -147,7 +164,7 @@ public sealed partial class Simulation
     CommandResult DoBuild(BuildCmd b)
     {
         if (b.Province < 0 || b.Province >= Map.Count) return CommandResult.Fail("No such province");
-        if (!Data.Buildings.TryGet(b.Building, out var def)) return CommandResult.Fail("No such building");
+        if (b.Building == null || !Data.Buildings.TryGet(b.Building, out var def)) return CommandResult.Fail("No such building");
         var why = CannotBuild(b.Country, b.Province, def);
         if (why != null) return CommandResult.Fail(why);
         State.Countries[b.Country].Treasury -= BuildCost(b.Country, def);

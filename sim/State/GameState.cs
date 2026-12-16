@@ -9,9 +9,8 @@ namespace Sim.State;
 /// </summary>
 public sealed class GameState
 {
-    /// <summary>Save format version. 2: wars have sides (lists of attackers and defenders) and diplomacy state.</summary>
-    public int Version = CurrentVersion;
-    public const int CurrentVersion = 2;
+    /// <summary>Save format version (<see cref="SaveGame.FormatVersion"/>).</summary>
+    public int Version = SaveGame.FormatVersion;
     public int Day;
     public Rng Rng = new(1);
     /// <summary>Country controlled by the human player, or -1 to watch the AI play.</summary>
@@ -30,6 +29,8 @@ public sealed class GameState
     public DiplomacyState Diplomacy = new();
     /// <summary>Future events (births, deaths, lords' decision days, pay days...).</summary>
     public EventQueue Events = new();
+    /// <summary>Outbreaks, immunity and infected armies (sim/Systems/Disease.cs).</summary>
+    public EpidemicState Epidemics = new();
 
     /// <summary>Living characters and the dead who still matter for family history, sorted by id.</summary>
     public List<Character> Characters = new();
@@ -38,6 +39,9 @@ public sealed class GameState
     public DemographyStats Demography = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
+
+    /// <summary>Thousands dead of hunger since the game began (Harvest.cs).</summary>
+    public double FamineDeaths;
 }
 
 public sealed class ProvinceState
@@ -51,6 +55,32 @@ public sealed class ProvinceState
     public int SiegeBy = -1;
     public double SiegeProgress;
     public double SiegeRequired;
+    /// <summary>Day the current siege began (campaigning: the garrison's stores run out).</summary>
+    public int SiegeStartDay;
+    /// <summary>0..1: land stripped by foraging, raids, sieges and battles; recovers over years.</summary>
+    public double Devastation;
+
+    // Harvest and food (Harvest.cs). Food is in thousands of rations; a ration feeds one person for a year.
+    /// <summary>This year's weather, in standard deviations (positive is good for crops).</summary>
+    public double Weather;
+    /// <summary>This year's yield against a normal year (weather and modifiers).</summary>
+    public double HarvestFactor = 1;
+    /// <summary>Food gathered at the last harvest, and what a normal year would have given then.</summary>
+    public double Harvested, NormalHarvest;
+    /// <summary>Food left to eat until the next harvest.</summary>
+    public double Food;
+    /// <summary>Food kept in reserve from one harvest to the next.</summary>
+    public double Stores;
+    /// <summary>Net food bought in (positive) or sold away (negative) after the last harvest.</summary>
+    public double FoodTrade;
+    /// <summary>Yearly rations per head being eaten now (food in hand spread to the next harvest).</summary>
+    public double Ration;
+    /// <summary>Local food price, 1 = normal.</summary>
+    public double FoodPrice = 1;
+    /// <summary>0..1: how far people here go hungry (the poor first).</summary>
+    public double Hunger;
+    /// <summary>Thousands dead of hunger since the last harvest, and in the food year before it.</summary>
+    public double FamineDeaths, FamineDeathsLastYear;
 }
 
 /// <summary>People of one class, culture and religion living in one province. Size is in thousands.</summary>
@@ -71,6 +101,8 @@ public sealed class Country
     public string Name = "";
     public uint Color;
     public bool Alive = true;
+    /// <summary>Country that annexed this one, or -1 (its ruling family moves there).</summary>
+    public int AnnexedBy = -1;
     public int Capital = -1;
     public int PrimaryCulture;
     public int Religion;
@@ -93,6 +125,11 @@ public sealed class Country
     public int Regent = -1;
     /// <summary>Rulers in order, the current one last.</summary>
     public List<Reign> Reigns = new();
+    /// <summary>Deserters and invalids on their way home; they rejoin the manpower pool over a few months.</summary>
+    public double Stragglers;
+    /// <summary>Grain policies (Harvest.cs): no food leaves the country; no taxes from provinces in famine.</summary>
+    public bool GrainExportBan;
+    public bool RemitTaxes;
 }
 
 public sealed class Army
@@ -107,6 +144,10 @@ public sealed class Army
     /// <summary>Provinces still to march through; the last one is the destination.</summary>
     public List<int> Path = new();
     public double MoveProgress;
+    /// <summary>Normal, or Raid: move slowly and lay waste to hostile land for plunder (campaigning).</summary>
+    public ArmyStance Stance;
+    /// <summary>Days the army has stood in one place; camp disease grows with it.</summary>
+    public int CampDays;
     public bool Retreating;
     /// <summary>Character leading the army, or -1.</summary>
     public int Commander = -1;
@@ -145,9 +186,6 @@ public sealed class War
     /// <summary>Leader of the defenders.</summary>
     [JsonIgnore] public int Defender => Defenders.Count > 0 ? Defenders[0] : -1;
 
-    /// <summary>Version 1 saves: the two countries of a two-party war (read only; migrated on load).</summary>
-    [JsonPropertyName("Attacker"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? LegacyAttacker;
-    [JsonPropertyName("Defender"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? LegacyDefender;
 }
 
 public sealed class Battle

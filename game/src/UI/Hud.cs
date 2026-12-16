@@ -250,6 +250,12 @@ public partial class MapModeBar : PanelContainer
         (MapMode.Economy, "Economy", "Monthly income each province gives its owner (F7)."),
         (MapMode.Diplomacy, "Diplomacy", "Relations of your (or the selected) country (F8): green own and subjects, blue allies, light blue guarantees, " +
                                          "purple overlord, teal fighting beside us, red at war, orange truce, pink land we claim; others shaded by their opinion of us."),
+        (MapMode.Supply, "Supply", "Food for armies. With an army selected: how well each province would feed it (red: hungry, green: fed). Otherwise: men each province's land feeds a month."),
+        (MapMode.Devastation, "Devastation", "Land stripped by foraging, raids, sieges and battles; it recovers over years."),
+        (MapMode.Disease, "Disease", "Epidemics: red where an outbreak is running, darker the more people are sick; blue where survivors of past waves are immune."),
+        (MapMode.Harvest, "Harvest", "This year's harvest against a normal year: red poor, yellow normal, green good. Dark red: famine."),
+        (MapMode.Climate, "Climate", "Climate of each province: from tropical rainforest and desert to oceanic, continental and tundra (map/geography.json)."),
+        (MapMode.Rainfall, "Rainfall", "Rain a year: ochre is parched (under 200 mm), green moist, blue very wet (over 2000 mm)."),
     };
 
     public override void _Ready()

@@ -451,6 +451,7 @@ public static class CharacterData
             if (g.Religions.IndexOf(h.Religion) < 0) errors.Add($"{who}: unknown religion '{h.Religion}'");
             if (!tags.Contains(h.Country)) errors.Add($"{who}: unknown country '{h.Country}'");
         }
+        var spouseClaims = new Dictionary<string, string>();
         foreach (var (id, ch) in sc.Characters)
         {
             string who = $"{file}: character '{id}'";
@@ -488,6 +489,8 @@ public static class CharacterData
                 if (!sc.Characters.TryGetValue(ch.Spouse, out var s)) errors.Add($"{who}: unknown spouse '{ch.Spouse}'");
                 else if (s.Female == ch.Female) errors.Add($"{who}: spouse '{ch.Spouse}' must be of the other sex");
                 else if (s.Spouse != null && s.Spouse != id) errors.Add($"{who}: spouse '{ch.Spouse}' is married to '{s.Spouse}'");
+                else if (spouseClaims.TryGetValue(ch.Spouse, out var other)) errors.Add($"{who}: spouse '{ch.Spouse}' is also claimed by '{other}'");
+                spouseClaims.TryAdd(ch.Spouse, id);
             }
         }
         foreach (var (tag, rs) in sc.Countries)

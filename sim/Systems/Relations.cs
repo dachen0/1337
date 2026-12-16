@@ -13,6 +13,13 @@ public sealed partial class Simulation
     // ------------------------------------------------------------------ reputation
 
     /// <summary>0..100: how far other rulers trust the country's word.</summary>
+    /// <summary>
+    /// Can the crown pay for a war (or more of one)? The one money test that war and peace decisions use: the AI's
+    /// choice of war, its weariness, allies' answers to calls and the will to make peace. Crown finance should
+    /// fill this in from credit and debts; until then it means not being in debt.
+    /// </summary>
+    public bool CanAffordWar(int c) => c >= 0 && c < State.Countries.Count && State.Countries[c].Treasury >= 0;
+
     public double Trust(int c) => c >= 0 && c < Dip.Countries.Count ? Dip.Countries[c].Trust : D.TrustBase;
 
     /// <summary>-100..100: standing from wars won and lost, just and unjust. Other systems (lords' loyalty) may read it.</summary>
@@ -759,7 +766,7 @@ public sealed partial class Simulation
         else if (!AreNeighbours(x, caller)) Add("Far from the war", -20);
         int wars = WarsOf(x).Count;
         if (wars > 0) Add("Already at war", -25 * wars);
-        if (State.Countries[x].Treasury < 0) Add("In debt", -15);
+        if (!CanAffordWar(x)) Add("Cannot pay for a war", -15);
         if (State.Countries[x].Minority) Add("A regency rules", -10);
         if (!justified && kind is CallKind.Offensive or CallKind.Service) Add("Their war is unjust", -15);
         double t = Threat(x, enemy);
