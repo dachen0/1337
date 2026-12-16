@@ -65,8 +65,8 @@ public sealed partial class Simulation
         }
     }
 
-    /// <summary>Degrees north (negative: south) of a province's centre, from its map row.</summary>
-    public double Latitude(int p) =>
+    /// <summary>Degrees north (negative: south) of a province's centre: true latitude on maps with coordinates, else from its map row.</summary>
+    public double Latitude(int p) => Map.HasCoordinates ? Map.Provinces[p].Lat!.Value :
         D.CampaignLatTop + (D.CampaignLatBottom - D.CampaignLatTop) * (Map.Provinces[p].CenterY + 0.5) / Math.Max(1, Map.Height);
 
     /// <summary>0 in the warm south (mild winters) .. 1 in the far north (long, hard winters).</summary>

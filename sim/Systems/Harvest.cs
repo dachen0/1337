@@ -128,7 +128,7 @@ public sealed partial class Simulation
     /// <summary>0 from the equator to half-way to the pole, rising to 1 at the pole.</summary>
     double HarvestColdness(int p)
     {
-        double lat = (double)Map.Provinces[p].CenterY / Math.Max(1, Map.Height);
+        double lat = Map.HasCoordinates ? 0.5 - Map.Provinces[p].Lat!.Value / 180 : (double)Map.Provinces[p].CenterY / Math.Max(1, Map.Height);
         return Math.Clamp((Math.Abs(lat - 0.5) * 2 - 0.5) / 0.5, 0, 1);
     }
 

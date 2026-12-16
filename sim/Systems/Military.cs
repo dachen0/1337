@@ -26,7 +26,7 @@ public sealed partial class Simulation
     /// <summary>Military access rule: own or occupied land, enemies at war, or unowned land.</summary>
     public bool CanEnter(int country, int p)
     {
-        if (Map.Provinces[p].Sea) return false;
+        if (Map.Provinces[p].Sea || Map.Provinces[p].Impassable) return false;
         var ps = State.Provinces[p];
         if (ps.Owner < 0 || ps.Owner == country || ps.Controller == country) return true;
         return AtWar(country, ps.Owner) || AtWar(country, ps.Controller);
