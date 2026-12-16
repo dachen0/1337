@@ -388,7 +388,10 @@ public sealed partial class Simulation
         };
         Dip.Proposals.Add(made);
         DiplomacyVersion++;
-        Post(MessageKind.Major, $"{CountryName(from)} {ProposalText(made)}. Answer in the diplomacy panel.", to, from);
+        // The offer waits for an answer as the realm's business (BusinessDiplomacy.cs): the player's inbox.
+        bool business = UsesBusiness(to, ProposalOfferKind.Key);
+        Post(MessageKind.Major, $"{CountryName(from)} {ProposalText(made)}. Answer {(business ? "under Business" : "in the diplomacy panel")} within {D.ProposalExpiryDays} days.", to, from);
+        if (business) RaiseBusiness(ProposalOfferKind.Key, Actor.Country(from), to, new[] { made.Id, (int)kind, warId });
     }
 
     /// <summary>What a proposal asks, in words ("proposes a defensive alliance").</summary>
@@ -506,8 +509,8 @@ public sealed partial class Simulation
     {
         foreach (var p in Dip.Proposals.ToArray())
         {
-            if (State.Day > p.Until) AnswerProposal(p, false, lapsed: true);
-            else if (ProposalInvalid(p) != null) { Dip.Proposals.Remove(p); DiplomacyVersion++; }
+            if (State.Day > p.Until) { AnswerProposal(p, false, lapsed: true); BusinessRecordGone(p.To, ProposalOfferKind.Key, p.Id, "It has lapsed"); }
+            else if (ProposalInvalid(p) is string why) { Dip.Proposals.Remove(p); DiplomacyVersion++; BusinessRecordGone(p.To, ProposalOfferKind.Key, p.Id, why); }
         }
     }
 

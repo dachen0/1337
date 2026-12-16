@@ -52,6 +52,7 @@ directly with `--world=earth`. A saved game reloads the world it was played on.
 | 1–5, +/- | Game speed (5 runs as fast as the machine allows) |
 | F1–F8 | Map modes: political, terrain, population, culture, religion, goods, economy, diplomacy |
 | Home | Jump to your capital |
+| B | The realm's business: peace offers, calls to arms and other questions put to you, with reasons and what each answer does |
 | Esc | Close dialog, clear selection, open the game menu |
 | ` (backquote) | Debug console: `help` lists commands (`tick`, `money`, `own`, `play`, `observe`, `find`, `info`, `hash`, `events`, ...). They bypass the rules. |
 
@@ -206,6 +207,15 @@ typos fail loudly. Modifier names are checked against the list in `sim/Data/Defs
 `production_efficiency`, `manpower`, `pop_growth`, `pop_capacity`, `satisfaction`, `assimilation`, `conversion`,
 `fort_level`, `defence`, `army_morale`, `army_maintenance`, `combat_ability`, `siege_ability`, `build_cost`.
 Check a mod with `validate --mods my_mod`, which lists every problem with the file it came from.
+
+### The realm's business
+
+Questions put to the player (a peace offer, a call to arms, a loan the lender will not renew, lands fallen to the
+crown) and the alerts under the top bar are **code, not content**: each kind of business is a C# handler registered in
+`sim/Systems/Business.cs`, whose answers run the game's ordinary commands and whose reasons are the deciding system's
+own breakdown. There are no event files, and a mod cannot add kinds of business or alerts; it changes them only through
+the rates and rules the systems read (defines, traits' personality, lenders, realm rules). The player's pause rules
+and delegations are settings and save data, not mod data. See docs/design/business.md.
 
 ### Characters
 

@@ -60,6 +60,9 @@ int Help()
                    --check runs Simulation.CheckInvariants every month and fails if the state is inconsistent.
                    --chronicle file.md [--country TAG] writes the annals of the world (or of one realm).
                    --markets prints trade, customs and price spread across markets every year.
+                   --business routes every kind of business of AI realms through the queue (Business.cs);
+                   --play TAG makes that realm the player's, whose business lapses unanswered (or, with
+                   --delegate, is left to the fitting officer); both print what the business did.
                    --sea prints ports' shipping, fleets, crossings, naval battles, storms and raids each decade.
 
           campaign-probe
@@ -163,6 +166,7 @@ int Run()
     var data = LoadData();
     int years = Int("years", 50);
     var sim = Simulation.NewGame(data, (ulong)Int("seed", 1));
+    BusinessReport.Setup(sim, opts);
     var stats = opts.TryGetValue("stats", out var statsPath) ? new StringBuilder("year,alive,wars,armies,men,largest,largest_provinces,total_treasury,total_income,total_output,population,unemployed,unemployment_rate\n") : null;
     var profile = new Dictionary<string, (double Total, double Max, int Count)>();
     var diseaseStats = opts.ContainsKey("disease") ? new DiseaseStats(sim) : null;
@@ -273,6 +277,7 @@ int Run()
     foreach (var (name, (t, m, n)) in profile.OrderByDescending(x => x.Value.Total))
         Console.WriteLine($"  {name,-20} total {t,8:F0} ms  calls {n,6}  avg {t / n,7:F3} ms  max {m,7:F2} ms");
     if (diseaseStats != null) Console.WriteLine(diseaseStats.Report(popStart));
+    BusinessReport.Print(sim, opts);
     if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }
     if (demography != null) { File.WriteAllText(demoPath!, demography.ToString()); Console.WriteLine($"Demography written to {demoPath}"); }
