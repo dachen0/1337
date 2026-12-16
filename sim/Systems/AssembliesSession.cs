@@ -371,7 +371,7 @@ public sealed partial class Simulation
             AW.GrantsMade++;
             if (s.Ask.Perpetual) AW.PerpetualGrants++;
             // Fatigue: −1 per grant in the last three years (§3), as a grievance that fades.
-            RaiseGrievance(a, "heavy_burden", GrievanceDefOf("heavy_burden").Size, $"{GrantsSince(a, State.Day - 3 * 365) + 1} grants in three years", add: true);
+            RaiseGrievance(a, "heavy_burden", GrievanceDefOf("heavy_burden").Size, $"{GrantsSince(a, State.Day - 3 * 365)} grants in three years", add: true);
             // Use (decisions): a grant collected by the assembly's own men counts 1, by royal collectors ½, by the lords less; a tax for ever counts nothing.
             if (!g.Perpetual) a.Uses.Add(new AssemblyUse { Day = State.Day, Weight = UseOf(g.Collector) });
         }

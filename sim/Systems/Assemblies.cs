@@ -226,7 +226,8 @@ public sealed partial class Simulation
                 {
                     var l = State.Realm.Lords[id];
                     if (l.Seat < 0 || State.Provinces[l.Seat].Controller != g.Country) continue;
-                    double pay = lordRate * Math.Max(0, l.LastIncome);
+                    // A lord pays from its own treasury, and pays nothing it does not have.
+                    double pay = Math.Min(lordRate * Math.Max(0, l.LastIncome), Math.Max(0, l.Treasury));
                     if (pay <= 0) continue;
                     l.Treasury -= pay;
                     gross += pay;
