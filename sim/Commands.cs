@@ -91,6 +91,7 @@ public sealed partial class Simulation
             SetTollCmd t => DoSetToll(t),
             FinanceCommand f => DoFinance(f),
             BusinessCommand b => DoBusiness(b),
+            RealmCommand r => DoRealm(r),
             _ => CommandResult.Fail("Unknown command"),
         };
     }

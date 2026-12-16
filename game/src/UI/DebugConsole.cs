@@ -29,6 +29,8 @@ public partial class DebugConsole : PanelContainer
         ("hash", "", "State hash (determinism checks)."),
         ("events", "", "Pending scheduled events by kind."),
         ("speed", "<1-5>", "Set game speed."),
+        ("lords", "[tag]", "A realm's lords: id, house, lands, loyalty, dues paid, men (default: yours)."),
+        ("revolt", "<lord id>", "Make a lord rise in revolt now, with the lords who would join it."),
         ("clear", "", "Clear this console."),
     };
 
@@ -192,6 +194,24 @@ public partial class DebugConsole : PanelContainer
             case "speed":
                 main.Speed = Math.Clamp(int.Parse(Arg(1, "3"), CultureInfo.InvariantCulture), 1, 5);
                 return $"Speed {main.Speed}.";
+            case "lords":
+            {
+                int c = Country(1);
+                var sb = new StringBuilder($"{sim.CountryName(c)} ({sim.RealmType(c).Name}), domain {sim.DomainShare(c):P0}:");
+                foreach (int id in sim.LordsOf(c))
+                {
+                    var l = sim.State.Realm.Lords[id];
+                    sb.Append($"\n  {id} {sim.LordName(l)}: {sim.HoldingsOf(id).Count} lands, loyalty {l.Loyalty:F0}, pays {l.Compliance:P0}, {sim.LordStrength(id):F0} men");
+                }
+                return sb.ToString();
+            }
+            case "revolt":
+            {
+                int id = int.Parse(Arg(1, "-1"), CultureInfo.InvariantCulture);
+                int rebel = sim.StartRevolt(id);
+                main.Map.MarkDirty();
+                return rebel < 0 ? $"Lord {id} cannot rise (no such lord, or its head is not an adult)." : $"{sim.CountryName(rebel)} has risen.";
+            }
             case "clear":
                 output.Clear();
                 return "";

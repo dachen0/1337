@@ -303,23 +303,27 @@ public sealed partial class Simulation
     /// <summary>Crown revenue from all the country's provinces (each a share of the province's output).</summary>
     public double CountryIncome(int c, Breakdown? b = null)
     {
-        double revenue = 0, output = 0;
+        double revenue = 0, dues = 0, output = 0;
         int occupied = 0;
         foreach (int p in ProvincesOf(c))
         {
-            revenue += CrownRevenue(p);
+            // The realm (RealmGrip.cs): rents and taxes of the crown's own land, dues from the lords' land.
+            if (State.Provinces[p].Holder >= 0) dues += CrownRevenue(p);
+            else revenue += CrownRevenue(p);
             if (b == null) continue;
             output += ProvinceOutput(p);
             if (State.Provinces[p].Controller != c) occupied++;
         }
         if (b != null)
         {
-            b.Add("Crown's share of output", revenue);
+            b.Add("Rents and taxes of the crown's own land", revenue);
+            if (dues > 0) b.Add("Dues from the lords", dues);
             b.Note($"Output of our {ProvincesOf(c).Count} provinces: {Breakdown.Num(output, 1)} gold; " +
-                   $"{Breakdown.Num(output > 0 ? 100 * revenue / output : 0, 1)}% of it reaches the crown");
+                   $"{Breakdown.Num(output > 0 ? 100 * (revenue + dues) / output : 0, 1)}% of it reaches the crown");
             if (occupied > 0) b.Note($"{occupied} occupied provinces yield nothing");
             b.Note("Select a province and hover its crown revenue for details");
         }
+        revenue += dues;
         revenue += CustomsIncome(c, b) + TollIncome(c, b); // markets: dues on trade (Markets.cs); 0 with markets off
         return revenue;
     }
@@ -336,8 +340,11 @@ public sealed partial class Simulation
         double army = ArmyUpkeep(c);
         double buildings = 0;
         foreach (int p in ProvincesOf(c))
+        {
+            if (State.Provinces[p].Holder >= 0) continue; // lords keep up their own buildings
             foreach (var id in State.Provinces[p].Buildings)
                 if (Data.Buildings.TryGet(id, out var bd)) buildings += bd.Upkeep;
+        }
         var country = State.Countries[c];
         double interest = country.Treasury < 0 ? -country.Treasury * D.DebtInterest : 0;
         b?.Add("Army upkeep", army);
@@ -401,7 +408,7 @@ public sealed partial class Simulation
         if (b.MarketsOnly && !MarketsOn) return "Needs markets (markets_enabled)";
         if (b.Terrain.Count > 0 && !b.Terrain.Contains(pd.Terrain)) return $"Requires terrain: {string.Join(", ", b.Terrain)}";
         if (checkMoney && State.Countries[c].Treasury < BuildCost(c, b)) return $"Not enough gold (need {BuildCost(c, b):F0})";
-        return null;
+        return RealmCannotBuild(c, p, b);
     }
 
     void DailyConstruction()
