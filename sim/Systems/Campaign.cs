@@ -516,7 +516,7 @@ public sealed partial class Simulation
     /// garrison's stores (laid in at the start, fuller after the harvest) run out, hunger speeds the surrender.
     /// Returns extra siege progress for today.
     /// </summary>
-    double SiegeStarvation(int p)
+    internal double SiegeStarvation(int p)
     {
         var ps = State.Provinces[p];
         AddDevastation(ps, D.DevastationSiege / 30);

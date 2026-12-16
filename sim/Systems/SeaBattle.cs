@@ -56,7 +56,7 @@ public sealed partial class Simulation
         return Math.Clamp(c, 0, 0.9);
     }
 
-    void NavalBattle(int zoneProvince, Fleet a, Fleet b)
+    internal void NavalBattle(int zoneProvince, Fleet a, Fleet b)
     {
         double sa = FleetStrength(a) * Rng.Range(0.7, 1.3) * (a.Port >= 0 ? 1.2 : 1);
         double sb = FleetStrength(b) * Rng.Range(0.7, 1.3) * (b.Port >= 0 ? 1.2 : 1);

@@ -62,6 +62,9 @@ public sealed partial class Simulation
     public IReadOnlyList<int> ZoneCoast(int zoneProvince) { EnsureSea(); int z = zoneOf[zoneProvince]; return z >= 0 ? zoneCoast[z] : Array.Empty<int>(); }
     public SeaZoneState ZoneState(int zoneProvince) { EnsureSea(); return SeaOn ? Sea.Zones[zoneOf[zoneProvince]] : new SeaZoneState(); }
 
+    /// <summary>Rebuilds the indexes over the sea's state (ports, active zones, command) on next use: after a load, or a test's edit.</summary>
+    internal void SeaChanged() => seaReady = false;
+
     void EnsureSea()
     {
         if (seaReady && zoneOf.Length == Map.Count && portIndex.Length == Map.Count) return;
