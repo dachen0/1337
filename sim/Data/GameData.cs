@@ -28,6 +28,9 @@ public sealed class GameData
     public readonly Registry<ReligionDef> Religions = new("religion");
     public readonly Registry<TraitDef> Traits = new("trait");
     public CharacterRules Characters = new();
+    public readonly Registry<RealmTypeDef> RealmTypes = new("realm type");
+    public readonly Registry<PrivilegeDef> Privileges = new("privilege");
+    public RealmRules Realm = new();
     public CharacterScenario ScenarioCharacters = new();
     public readonly Dictionary<string, Dictionary<string, double>> StaticModifiers = new();
     public MapData Map = new();
@@ -49,6 +52,9 @@ public sealed class GameData
         LoadRegistry(src, "common/religions", g.Religions, errors);
         LoadRegistry(src, "common/traits", g.Traits, errors);
         g.Characters = CharacterData.LoadRules(src, errors);
+        LoadRegistry(src, "common/realm_types", g.RealmTypes, errors);
+        LoadRegistry(src, "common/privileges", g.Privileges, errors);
+        g.Realm = RealmData.LoadRules(src, errors);
         LoadStaticModifiers(src, g.StaticModifiers, errors);
         if (errors.Count > 0) throw new DataException(errors);
 
@@ -245,6 +251,7 @@ public sealed class GameData
                 if (Buildings.IndexOf(b) < 0) errors.Add($"{who}: unknown building '{b}'");
         }
         CharacterData.Validate(this, errors);
+        RealmData.Validate(this, errors);
     }
 
     void ComputeTravelTimes()

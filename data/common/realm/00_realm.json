@@ -1,0 +1,116 @@
+// Rules of the realm layer: grip, lords' money, loyalty, defection and revolt, crown actions
+// (docs/design/realm.md). Files in common/realm/ are merged by top-level key, so a mod can override one rule.
+// Loyalty is in points from -100 to 100; shares are 0..1; money is gold a month (1 gold = £35 of 1340).
+{
+  // Grip (PLAN.md §5.2): 1 / (1 + (days / grip_half_days)^grip_exponent), days by messenger from the holder's
+  // nearest seat. Research (docs/research/economy_lords_military.md, note 4): measure days at 35 km a day (armies march
+  // 19 km a day, hence grip_speed_factor 0.54 of the march days); a place 10-15 days away should yield 0.3-0.5 of a
+  // core province (Ireland against England, 1290-91). With half days 10 and exponent 2: 0.50 at 10 days, 0.31 at 15.
+  "grip_half_days": 10,
+  "grip_exponent": 2,
+  "grip_speed_factor": 0.54,
+  "grip_sea_factor": 1.0,           // days at sea count like days on land...
+  "grip_embark_days": 2,            // ...plus this for taking ship
+  "grip_max_days": 60,
+  "grip_buildings": { "fortress": 0.1, "courthouse": 0.05 },  // a castle or a court in the province helps whoever holds it
+  "grip_foreign_culture": -0.2,     // if all the people are of another culture than the holder (scaled by their share)
+  "grip_foreign_religion": -0.2,
+  "grip_siege": -0.5,
+  "grip_governance_per_point": 0.02, // crown grip per point of the ruler's governance above or below 5
+  "royal_castle": "royal_castle",   // building that makes a province a crown seat
+  "royal_castle_min_days": 6,       // ...at least this many days from the crown's other seats
+
+  // The crown's own land: the share of its rents that reaches the crown. Royal manors were farmed out to sheriffs and
+  // bailiffs for fixed sums: England's domain gave £20-30k a year (research) against rents of perhaps £50k.
+  "domain_yield": 0.65,
+
+  // Setup
+  "min_provinces_for_lords": 3,
+  "regional_type_share": 0.7,       // countries taking their culture's realm type; the rest are drawn by weight
+
+  // Lords' money. A magnate's household, fees and hospitality took most of his income; a retained man cost about
+  // £1 a month (1/3 men-at-arms at 12d a day, 2/3 archers at 6d: research, regiment_cost_indentured).
+  "household_share": 0.6,
+  "retinue_share": 0.15,
+  "retinue_cost_per_man": 0.03,
+  "retinue_growth": 0.1,
+  "reserve_months": 12,
+  "reserve_months_war": 24,
+  "build_payback_years": 25,
+
+  // Loyalty terms
+  "loyalty_statecraft_per_point": 2,
+  "legitimacy": {                   // by how the ruler came to the throne, fading over legitimacy_years
+    "Primogeniture": 5, "Agnatic primogeniture": 5, "Elected": 3, "Founder": 0, "Scenario": 0,
+    "Nearest kin": -5, "New house": -15, "Rebellion": -10
+  },
+  "legitimacy_years": 10,
+  "loyalty_regency": -10,
+  "ruler_traits": {
+    "just": 5, "arbitrary": -6, "bold": 3, "timid": -4, "grasping": -4, "openhanded": 4, "shrewd": 2,
+    "trusting": 2, "pious": 1, "mad": -15, "infirm": -3, "ill": -2, "ambitious": -2
+  },
+  "personality_match": 8,           // per unit of matching personality (ambition, greed, honour, piety) of lord and ruler
+  "lord_ambition": -10,             // per unit of the lord's own ambition
+  "strength_per_doubling": 3,       // the crown's strength against the lord's, per doubling above...
+  "strength_reference": 4,          // ...this ratio (a crown four times as strong as the lord is the norm)
+  "strength_cap": 15,
+  "same_culture": 5,
+  "other_culture": -10,
+  "other_religion": -20,
+  "distance_per_day": -0.4,         // per messenger day from the capital to the seat
+  "distance_cap": -15,
+  "kin_of_ruler": 12,
+  "married_to_ruling_house": 6,
+  "head_abroad": -25,
+  "head_minor": -5,
+  "memory_half_life_years": 8,
+  "abandoned_per_month": -3,        // each month the crown leaves the lord's lands occupied in a war
+  "abandoned_cap": -30,
+  "war_dues_per_month": -1,         // each month the crown collects the war rate of dues (one memory per war)
+  "war_dues_cap": -10,
+
+  // Dues compliance follows loyalty and privileges and is steady
+  "compliance_per_loyalty": 0.004,
+  "compliance_drift": 0.08,
+  "consent_loyalty": 5,             // weighted mean loyalty the lords need to grant the war rate
+
+  // Defection (at war, with most of the lord's land or its seat occupied) and revolt (strong enough lords at low
+  // loyalty). Research: a major armed crisis every 10-25 years in England, France and Castile.
+  "defect_loyalty": 0,
+  "defect_chance_per_point": 0.01,
+  "defect_max_chance": 0.4,
+  "revolt_loyalty": -20,
+  "like_minded_loyalty": -5,        // rebels are joined by lords below this; lords from loyal_loyalty stand by the crown
+  "loyal_loyalty": 10,
+  "revolt_power_ratio": 0.4,
+  "revolt_independence_score": 25,  // a rising that ends ahead by this war score, with all its land, is independent; else it submits on terms
+  "revolt_terms": 10,               // ...and the house remembers the terms it won (most medieval risings ended so: Magna Carta, 1258, 1388)
+  "revolt_chance_per_point": 0.003,
+  "revolt_max_chance": 0.15,
+  "levy_turnout": 0.5,
+  "army_weight": 0.25,
+
+  // Crown actions
+  "grant_loyalty": 15,
+  "grant_loyalty_cap": 25,
+  "gift_loyalty_per_month": 1.5,
+  "gift_loyalty_cap": 20,
+  "privilege_grant_memory": 1.0,
+  "privilege_revoke_memory": -2.0,
+  "confiscate_without_cause": -15,
+  "confiscate_with_cause": -3,
+  "cause_compliance": 0.5,
+  "revolt_crushed": 8,
+  "new_liege": 20,
+  "ai_grant_grip": 0.3,             // AI crowns grant domain provinces they hold this loosely...
+  "ai_grant_chance": 0.03,          // ...with this chance a month,
+  "ai_domain_keep": 1.3,            // and when the domain holds more than this times the realm type's share of the
+  "ai_domain_keep_grasping": 1.8,   // people (more for grasping or ambitious rulers, less for open-handed ones),
+  "ai_domain_keep_generous": 1.1,
+  "ai_regrant_chance": 0.15,        // they grant a domain province with this chance a month
+  "ai_soothe_margin": 10,           // AI crowns soothe lords below revolt_loyalty + this,
+  "ai_gift_years": 5,               // with a gift at most every 5 years
+  "ai_privilege_years": 15,         // and a new privilege at most every 15
+  "ai_regrant_heir": 0.7
+}

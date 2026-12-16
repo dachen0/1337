@@ -32,6 +32,8 @@ public sealed class GameState
     /// <summary>Houses (dynasties), indexed by id. Never removed, so extinct houses stay in history.</summary>
     public List<House> Houses = new();
     public DemographyStats Demography = new();
+    /// <summary>Lords, holdings and realm types (docs/design/realm.md).</summary>
+    public RealmState Realm = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
 }
@@ -47,6 +49,12 @@ public sealed class ProvinceState
     public int SiegeBy = -1;
     public double SiegeProgress;
     public double SiegeRequired;
+    /// <summary>Lord holding the province (<see cref="RealmState.Lords"/>), or -1 for the crown's own domain.</summary>
+    public int Holder = -1;
+    /// <summary>Travel days (by messenger) from the holder's nearest seat, as of the last grip recompute.</summary>
+    public double GripDays;
+    /// <summary>That nearest seat (a province), or -1 if none was in reach.</summary>
+    public int GripSeat = -1;
 }
 
 /// <summary>People of one class, culture and religion living in one province. Size is in thousands.</summary>
