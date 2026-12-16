@@ -43,6 +43,8 @@ public sealed class GameState
     public Chronicle Chronicle = new();
     /// <summary>Lords, holdings and realm types (docs/design/realm.md).</summary>
     public RealmState Realm = new();
+    /// <summary>Armies by source: lords' contingents, free companies, muster terms (docs/design/armies.md).</summary>
+    public MusterState Musters = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
 
@@ -170,6 +172,12 @@ public sealed class Army
     public bool Retreating;
     /// <summary>Character leading the army, or -1.</summary>
     public int Commander = -1;
+    /// <summary>Who raised the army (armies by source): the crown's array or household, a lord, a company.</summary>
+    public ArmySource Source;
+    /// <summary>The lord (Source Lord) or company (Source Company) whose men these are, else -1.</summary>
+    public int SourceId = -1;
+    /// <summary>Gold a month per 1,000 men this army is paid at when paid (common/armies: kinds of men and what each source brings).</summary>
+    public double PayRate;
     [JsonIgnore] public bool Removed;
 }
 

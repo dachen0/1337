@@ -1,0 +1,161 @@
+// Armies by source (docs/design/armies.md): who raises an army, who pays it, who commands it and when it goes home.
+// Files in common/armies/ are merged by top-level key, so a mod can override one rule. Money is gold a month
+// (1 gold = £35 of 1340); men are men; shares are 0..1; backing is in points like loyalty (-100..100).
+// Research: docs/research/economy_lords_military.md ("economy"), early_modern_state_and_war.md ("early modern").
+{
+  // ---- Pay by kind of man, gold a month per 1,000 men. Research (economy §3, Prestwich 1983): a man-at-arms 12d a day,
+  // a mounted archer or hobelar 6d, a foot archer 3d, arrayed foot 2d; a daily rate in pence ÷ 8 is £ a 30-day month,
+  // so 12d = £1.5 a month = 42.9 gold per 1,000 men. "type" is the troop type they fight as (common/troop_types).
+  "kinds": {
+    "men_at_arms":     { "name": "Men-at-arms",     "pay": 42.9, "type": "men_at_arms" },
+    "mounted_archers": { "name": "Mounted archers", "pay": 21.4, "type": "archers" },
+    "hobelars":        { "name": "Hobelars",        "pay": 21.4, "type": "light_horse" },
+    "foot_archers":    { "name": "Foot archers",    "pay": 10.7, "type": "archers" },
+    // 2d a day is 7.1 gold; 7.0 is finance's regiment_upkeep (per regiment of 1,000), the arrayed man's wage.
+    "arrayed_foot":    { "name": "Arrayed foot",    "pay": 7.0,  "type": "foot" }
+  },
+  // ---- What each source brings (shares of its men by kind). Research (economy §3): an indentured regiment of 1,000
+  // was a third men-at-arms and two thirds mounted archers, about £1,100 a month (28.6 gold per 1,000 at these
+  // wages); arrayed foot about £300 a month (8.6); earls' retinues had 50-200 men-at-arms with similar numbers of
+  // armed men and archers (Ayton); the king's household gave 40-60% of an English army's men-at-arms.
+  "compositions": {
+    "household": { "men_at_arms": 0.4, "mounted_archers": 0.6 },
+    "arrayed":   { "arrayed_foot": 0.9, "foot_archers": 0.1 },
+    "retinue":   { "men_at_arms": 0.35, "mounted_archers": 0.45, "foot_archers": 0.2 },
+    "levy":      { "arrayed_foot": 0.8, "foot_archers": 0.2 },
+    "company":   { "men_at_arms": 0.35, "mounted_archers": 0.45, "hobelars": 0.2 }
+  },
+  // A company's price over its men's wages: the captain's margin and the regard (+50% on men-at-arms from 1345,
+  // research economy §3 [low]); a condotta of 1,000 men then costs about 33 gold (£1,150) a month.
+  "company_premium": 1.1,
+
+  // ---- Crown troops: men arrayed on the crown's own domain, paid while they serve. The crown's manpower pool is this
+  // share of its domain's levy (men × grip). Calibrated (E): armies at war about 0.2% of the people, mostly lords' and
+  // hired men (research economy §3: field armies 0.1-0.3% of the people; 0.7% at the very peak).
+  "crown_array_share": 0.25,
+  // The household at the start: this many months of the crown's peacetime army budget (finance's AI budget) at
+  // household wages (the household's standing men-at-arms and archers).
+  "start_household_budget": 1.0,
+
+  // ---- Lords' service. What a lord owes when summoned: part of its retinue (the rest keeps its castles) and a small
+  // share of its levy (the realm's custom: knights' fees and arrayed men, not every able man). Calibrated (E) to
+  // contingents of 0.05-0.15% of a lord's people, an earl's 300 men (research economy: retinue_earl 100-400).
+  "service_retinue_share": 0.5,
+  "service_levy_share": 0.04,
+  // A lord owing fewer men than this pays scutage instead (their wages for the term), as English tenants commonly did.
+  "contingent_min_men": 25,
+  // Research (economy §3): unpaid customary service 40 days (realm types: levy_service_days); paid expeditions about
+  // 90 days (40-120; sieges to 330); keeping men longer was paid by the month (the 1341 plan was costed in blocks).
+  "paid_term_days": 90,
+  "extension_days": 30,
+  // Muster: the summons rides at messenger speed (35 km a day, research economy §5) and the men gather at the seat;
+  // a reluctant lord takes longer. Days = base + per messenger day from the court + reluctance × (1 - turnout).
+  "muster_base_days": 5,
+  "muster_days_per_day": 1.0,
+  "muster_reluctance_days": 14,
+  "term_warning_days": 10,
+
+  // ---- Backing: how far a lord supports a war, a sum of named reasons (PLAN.md §5.1). Interest decides; the
+  // ruler's person only through loyalty, at half weight (great man audit: a ruler's traits must not decide turnout).
+  // Research (economy §4): every able earl fought in France in 1338-43 (a paid, popular war: 0.6-0.8 of the lords);
+  // Norfolk and Hereford refused unpaid service in Gascony in 1297; border lords stayed for the Scottish border.
+  "backing_loyalty": 0.5,
+  "backing_defence": 10,
+  "backing_just": 5,
+  "backing_unjust": -10,
+  "backing_paid": 12,
+  "backing_unpaid_abroad": -12,
+  "backing_gain_per_province": 3,     // enemy provinces within gain_days of the lord's seat (land to win)
+  "backing_gain_cap": 15,
+  "gain_days": 12,
+  "backing_aim_near": 8,              // the war aims at land near the lord's own
+  "backing_plunder_weight": 4,        // per doubling of the plunder within reach against the lord's monthly income
+  "backing_plunder_cap": 10,
+  "backing_distance_free_days": 8,    // march days from the seat to the enemy before distance counts against
+  "backing_distance_per_day": -0.6,
+  "backing_distance_cap": -20,
+  "backing_risk_per_doubling": -6,    // the enemy's strength against the realm's
+  "backing_risk_cap": 15,
+  "backing_on_our_lands": 20,         // the enemy holds or has wasted the lord's lands
+  "backing_other_religion": 10,
+  "backing_enemy_our_culture": -15,
+  "backing_border": 6,
+  "backing_already_served": -15,      // summoned again unpaid in a year it has done its customary service
+  "backing_traits": { "bold": 5, "timid": -5, "ambitious": 3, "content": -3, "grasping": 2 },
+  // Turnout: nothing at backing_refuse or below, all it owes at backing_full or above, in between in proportion.
+  "backing_refuse": -10,
+  "backing_full": 25,
+  // A lord another enemy (or a rising) borders keeps this share of its men at home.
+  "threatened_keep_home": 0.5,
+  // Realm types whose crown needs the lords' consent to summon them (the Empire's princes): mean backing at least this.
+  // Without it the crown fights with its own men, companies and volunteers (lords backing at least volunteer_backing).
+  "consent_realm_types": { "fragmented": 5 },
+  "volunteer_backing": 20,
+
+  // ---- Objectives, not orders (PLAN.md D11). A lord follows the crown's objective when its backing plus the
+  // incentive, less the march and the danger, is at least objective_follow; below objective_go_home it goes home.
+  "objective_follow": 0,
+  "objective_go_home": -15,
+  "objective_distance_free_days": 10,
+  "objective_distance_per_day": -0.5,
+  "objective_danger": -15,            // per unit of enemy strength near the objective over the men going there
+  "incentive_pay": 12,
+  "incentive_land": 15,               // a promised province near the lord's own lands
+  "incentive_land_far": 6,
+  "incentive_plunder": 8,
+  // The crown's share of what lords' men plunder: the "thirds of war" (research battle_siege_ransom: the captor's
+  // lord or crown took a third, the crown a ninth of the captor's winnings).
+  "crown_plunder_share": 0.33,
+  "decide_days": 10,
+
+  // ---- Companies (research economy §3: Florence's contracts of 4-6 months paid monthly; 55-73% of captains rehired;
+  // free companies about 1,500 men (300-5,000) [low]; Siena raided 37 times in 1342-99 and paid Hawkwood to leave).
+  "company_start_share": 0.00015,     // men in free companies at the start, as a share of the world's people (E)
+  "company_men": 1500,
+  "company_men_spread": 0.5,
+  // Sizes scale with the world's density: × (mean thousands of people per land province / company_reference_pop).
+  "company_reference_pop": 50,
+  "company_scale_min": 0.1, "company_scale_max": 1.5,
+  "company_min_men": 40,
+  "contract_days": 150,
+  "hire_reach_days": 40,
+  "company_idle_decay": 0.03,         // men a month a free company loses (they settle, die, go home) (E)
+  "company_roam_ravage": 0.5,         // devastation a month a free company lays where it stands, at full raiding strength
+  "company_extort": 0.25,             // share of a month's output of the province it stands in, taken as patis (E)
+  "company_unpaid_desertion": 0.08,   // a month, per month unpaid beyond the grace
+  "company_grace_months": 1,
+  "company_plunder_after": 2,         // months unpaid before it plunders where it stands, even its employer's land
+  "company_turn_after": 2,            // ...before the enemy may buy it
+  "company_leave_after": 3,           // ...before it may leave its employer's service
+  "company_leave_chance": 0.3,
+  "company_unpaid_plunder": 0.5,
+  "break_ratio": 1.5,                 // an army this many times the company's men breaks a free company it stands with
+  "break_loss": 0.5,
+  "buy_off_months": 3,                // a buy-off costs this many months of its price (Siena 1375: 30,500 florins)
+  "buy_off_years": 5,
+  "buy_off_days": 25,
+  // Companies grow out of long wars: of the crown's paid men discharged after a war, this share (× months under arms /
+  // veteran_war_months, at most 1) stay together as a free company; and each war past form_war_months raises a new
+  // company with form_chance a month (E). They shrink in peace by company_idle_decay.
+  "veteran_share": 0.15,
+  "veteran_war_months": 24,
+  "form_war_months": 12,
+  "form_chance": 0.03,
+  // Standing companies, without a date (early modern §3: "rulers kept the troops when peacetime revenue could pay for
+  // them and disbanding was the greater risk"): an AI crown keeps companies in peace up to its peacetime army budget ×
+  // its depth in administration; one kept this many years unbroken, with this depth, is taken into the household.
+  // Until the know-how system is merged, every crown's depth is administration_depth_interim.
+  "administration_depth_interim": 0.3,
+  "standing_budget_share": 1.0,
+  "standing_years": 5,
+  "standing_min_depth": 0.3,
+
+  // ---- AI
+  "ai_company_share": 0.5,            // share of the war budget spent on companies (the rest arrays the domain)
+  "ai_min_backing": -15,              // an AI crown does not propose a war its lords oppose more than this (mean)
+  "ai_backing_war_weight": 40,        // eager lords make war likelier: chance × (1 + mean backing / this)
+  "ai_retain_progress": 0.5,          // keep a contingent for pay when its siege is this far along
+  "ai_pay_contingents_budget": 0.5,   // offer wages to the lords when a month's wages are under this share of the war budget
+  "ai_buy_off_devastation": 0.15,     // buy off a free company once it has wasted this much of a province
+  "potential_turnout": 0.6            // share of the lords' service owed counted in a realm's strength
+}

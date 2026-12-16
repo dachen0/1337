@@ -23,10 +23,16 @@ public enum EventKind : ushort
     GripRecompute = 201,
 
     // Military (3xx)
-    /// <summary>A contingent's term of service ends. A = army id, B = token.</summary>
+    /// <summary>A lord's contingent's term of service ends. A = contingent id, B = token.</summary>
     ContingentServiceEnds = 300,
-    /// <summary>A hired company's pay is due. A = company id, B = token.</summary>
+    /// <summary>A company's monthly day: pay due if hired, roaming and ravaging if free. A = company id, B = token.</summary>
     CompanyPay = 301,
+    /// <summary>A lord's contingent has mustered at its seat: its army takes the field. A = contingent id.</summary>
+    ContingentArrives = 302,
+    /// <summary>A hired company's contract ends. A = company id, B = token.</summary>
+    CompanyContractEnds = 303,
+    /// <summary>A country's monthly armies business: contingents' objectives and terms, the AI's hiring. A = country id.</summary>
+    ArmiesMonth = 304,
 
     // Countries (4xx)
     /// <summary>A country's strategic AI. A = country id.</summary>
