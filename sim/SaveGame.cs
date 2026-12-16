@@ -14,9 +14,9 @@ public static class SaveGame
     /// event kinds): saves of any other version are refused on load instead of running on with missing data.
     /// 1: the MVP. 2: characters, houses, the event queue, epidemics, harvests and campaigning. 3: the chronicle
     /// and ledger. 4: crown finance (loans, lenders, coinage). 5: wars with sides and aims, and the diplomacy state
-    /// (alliances, guarantees, homage, tribute, claims, grievances, calls to arms, fears).
+    /// (alliances, guarantees, homage, tribute, claims, grievances, calls to arms, fears). 6: markets and trade.
     /// </summary>
-    public const int FormatVersion = 5;
+    public const int FormatVersion = 6;
 
     public sealed class Header
     {
