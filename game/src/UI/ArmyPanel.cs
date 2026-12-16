@@ -151,6 +151,7 @@ public partial class ArmyPanel : PanelContainer
     static string Status(Simulation sim, Sim.State.Army a)
     {
         string where = sim.ProvinceName(a.Location);
+        if (sim.FleetOf(a) is { } fleet) return $"Aboard the {fleet.Name}: {SeaUi.Where(sim, fleet)}"; // the sea
         if (sim.InBattle(a))
         {
             var b = sim.BattleAt(a.Location)!;

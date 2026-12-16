@@ -10,6 +10,7 @@ namespace Game;
 public partial class ProvincePanel : PanelContainer
 {
     VBoxContainer body = null!;
+    ScrollContainer scroll = null!;
     int shownProvince = -2;
     string signature = "";
     double lastBuild;
@@ -18,7 +19,7 @@ public partial class ProvincePanel : PanelContainer
     {
         AnchorLeft = 0; AnchorRight = 0; AnchorTop = 0; AnchorBottom = 1;
         OffsetLeft = 8; OffsetRight = 8 + 390; OffsetTop = 56; OffsetBottom = -205;
-        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         body = Ui.Column(5);
         body.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         var margin = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -37,7 +38,8 @@ public partial class ProvincePanel : PanelContainer
         if (p < 0) { shownProvince = -1; return; }
         var sim = main.Sim;
         var ps = sim.State.Provinces[p];
-        string sig = $"{p}|{sim.EconomyVersion}|{sim.OwnershipVersion}|{sim.DiplomacyVersion}|{sim.ArmiesAt(p).Count}|{ps.SiegeBy}|{main.Player}|{(int)(sim.C(Math.Max(0, main.Player)).Treasury / 5)}|{sim.DiseaseVersion}";
+        string sig = $"{p}|{sim.EconomyVersion}|{sim.OwnershipVersion}|{sim.DiplomacyVersion}|{sim.ArmiesAt(p).Count}|{ps.SiegeBy}|{main.Player}|{(int)(sim.C(Math.Max(0, main.Player)).Treasury / 5)}|{sim.DiseaseVersion}" +
+                     (sim.SeaOn ? $"|{sim.FleetVersion}|{SeaUi.ArmArrest}" : "");
         double now = Time.GetTicksMsec() / 1000.0;
         // Rebuild when something shown changed, but not more than about once a second while
         // the game runs, so tooltips stay open long enough to read.
@@ -50,6 +52,12 @@ public partial class ProvincePanel : PanelContainer
 
     public void ForceRefresh() { shownProvince = -2; Refresh(); }
 
+    /// <summary>Scrolls so the control (a section's header) shows, e.g. the port section for screenshots.</summary>
+    public void ScrollIntoView(Control? c)
+    {
+        if (c != null && IsInstanceValid(c) && c.IsInsideTree()) scroll.ScrollVertical = (int)Math.Max(0, c.GlobalPosition.Y - body.GlobalPosition.Y - 8);
+    }
+
     void Build(Simulation sim, int p)
     {
         Ui.Clear(body);
@@ -61,7 +69,8 @@ public partial class ProvincePanel : PanelContainer
         body.AddChild(Ui.Row(6, Ui.Text(pd.Name, 19, Ui.Gold), Ui.Spacer(), Ui.Btn(" x ", () => main.SelectProvince(-1), "Close (Esc)")));
         if (pd.Sea)
         {
-            body.AddChild(Ui.Text("Sea zone. Navies are not in the game yet; armies cannot cross the sea except at straits.", 13, Ui.Dim, width: 360));
+            if (sim.SeaOn) SeaUi.AddZoneRows(body, sim, p, player); // the sea: command, piracy, storms, fleets
+            else body.AddChild(Ui.Text("Sea zone. The sea is off in this game; armies cannot cross the sea except at straits.", 13, Ui.Dim, width: 360));
             return;
         }
 
@@ -123,6 +132,7 @@ public partial class ProvincePanel : PanelContainer
 
         FoodSection(sim, p, player);
         TradeUi.AddProvinceRows(body, sim, p, player); // markets
+        SeaUi.AddPortRows(body, sim, p, player); // the sea: shipping, arrest, galleys, royal ships
 
         // Pops.
         body.AddChild(new HSeparator());

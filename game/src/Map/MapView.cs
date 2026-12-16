@@ -5,7 +5,7 @@ using Sim.State;
 
 namespace Game;
 
-public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation, Disease, Harvest, Climate, Rainfall, Trade }
+public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation, Disease, Harvest, Climate, Rainfall, Trade, Sea }
 
 /// <summary>
 /// The province map: one sprite drawn by map.gdshader. Static textures (province ids, heightmap) are
@@ -17,6 +17,7 @@ public partial class MapView : Node2D
     public int Width, Height;
     public MapLabels Labels = null!;
     public RiverLayer Rivers = null!;
+    public FleetLayer Fleets = null!;
 
     Sprite2D sprite = null!;
     ShaderMaterial mat = null!;
@@ -27,6 +28,7 @@ public partial class MapView : Node2D
     Simulation? sim;
     int seenOwnership = -1, seenDiplomacy = -1, seenEconomy = -1, seenFocus = -2;
     int seenDisease = -1, seenDiseaseDay;
+    int seenFleet = -1, seenSeaDay;
     bool dirty = true;
     long seenCampaign = -1;
     readonly HashSet<int> highlight = new();
@@ -44,6 +46,8 @@ public partial class MapView : Node2D
         AddChild(new TradeLayer()); // markets: trade along the links in the Trade map mode
         Labels = new MapLabels();
         AddChild(Labels);
+        Fleets = new FleetLayer(); // the sea: fleets in every map mode, above the labels
+        AddChild(Fleets);
     }
 
     public void LoadStatic(GameData d)
@@ -136,6 +140,10 @@ public partial class MapView : Node2D
         bool ownershipChanged = sim.OwnershipVersion != seenOwnership;
         if (Mode == MapMode.Disease && sim.DiseaseVersion != seenDisease && (Math.Abs(sim.State.Day - seenDiseaseDay) >= 3 || Main.I.Paused))
         { seenDisease = sim.DiseaseVersion; seenDiseaseDay = sim.State.Day; dirty = true; }
+        // The sea: command follows the fleets' moves, blockades and piracy the days; repaint every few days at most.
+        if (Mode == MapMode.Sea && (sim.FleetVersion != seenFleet || Math.Abs(sim.State.Day - seenSeaDay) >= 10)
+            && (Math.Abs(sim.State.Day - seenSeaDay) >= 2 || Main.I.Paused))
+        { seenFleet = sim.FleetVersion; seenSeaDay = sim.State.Day; dirty = true; }
         long campaignKey = Mode is MapMode.Supply or MapMode.Devastation ? CampaignUi.RepaintKey(sim, Main.I.SelectedArmy) : 0;
         if (!dirty && !ownershipChanged && sim.DiplomacyVersion == seenDiplomacy && focus == seenFocus && campaignKey == seenCampaign
             && (sim.EconomyVersion == seenEconomy || Mode is MapMode.Political or MapMode.Terrain or MapMode.Goods or MapMode.Climate or MapMode.Rainfall))
@@ -206,7 +214,7 @@ public partial class MapView : Node2D
     {
         var pd = s.Map.Provinces[p];
         var ps = s.State.Provinces[p];
-        if (pd.Sea) return Water;
+        if (pd.Sea) return Mode == MapMode.Sea ? SeaUi.MapColor(s, p) : Water;
         switch (Mode)
         {
             case MapMode.Political:
@@ -248,6 +256,8 @@ public partial class MapView : Node2D
                 return GeoUi.RainColor(s, p);
             case MapMode.Trade:
                 return TradeUi.MapColor(s, p);
+            case MapMode.Sea:
+                return SeaUi.MapColor(s, p);
             case MapMode.Diplomacy:
                 return DiplomacyColor(s, p, ps.Owner, focus);
         }

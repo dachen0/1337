@@ -11,6 +11,7 @@ public partial class Hud : Control
     TopBar top = null!;
     public ProvincePanel Province = null!;
     ArmyPanel army = null!;
+    public FleetPanel Fleet = null!;
     public CharacterPanel Characters = null!;
     public DiplomacyPanel Diplomacy = null!;
     MapModeBar modes = null!;
@@ -37,6 +38,8 @@ public partial class Hud : Control
         AddChild(Province);
         army = new ArmyPanel();
         AddChild(army);
+        Fleet = new FleetPanel(); // the sea: the selected fleet
+        AddChild(Fleet);
         Characters = new CharacterPanel();
         AddChild(Characters);
         Diplomacy = new DiplomacyPanel();
@@ -77,6 +80,7 @@ public partial class Hud : Control
             top.Refresh();
             Province.Refresh();
             army.Refresh();
+            Fleet.Refresh();
             Characters.Refresh();
             Diplomacy.Refresh();
             log.Refresh();
@@ -256,6 +260,8 @@ public partial class MapModeBar : PanelContainer
         (MapMode.Climate, "Climate", "Climate of each province: from tropical rainforest and desert to oceanic, continental and tundra (map/geography.json)."),
         (MapMode.Rainfall, "Rainfall", "Rain a year: ochre is parched (under 200 mm), green moist, blue very wet (over 2000 mm)."),
         (MapMode.Trade, "Trade", "Markets and their hinterlands, and last month's trade between them (thicker lines for more value). Pick a good above to see its price against the world."),
+        (MapMode.Sea, "Sea", "Command of the sea: each zone in the colour of the realm that commands it, otherwise blue, darker where pirates are about. " +
+                             "Ports: teal by the shipping their merchants own, amber as the crown holds their ships, red when blockaded."),
     };
 
     public override void _Ready()
@@ -268,7 +274,7 @@ public partial class MapModeBar : PanelContainer
         {
             var b = Ui.Btn(label, () => Main.I.SetMapMode(mode), tip);
             b.ToggleMode = true;
-            b.AddThemeFontSizeOverride("font_size", 13); // fifteen modes fit beside the message log
+            b.AddThemeFontSizeOverride("font_size", 13); // sixteen modes fit beside the message log
             buttons.Add(b);
             row.AddChild(b);
         }
