@@ -220,7 +220,7 @@ static class Plausibility
             if (a >= 10000) return v.ToString("N0", CultureInfo.InvariantCulture);
             if (a >= 100) return v.ToString("F0", CultureInfo.InvariantCulture);
             if (a >= 10) return v.ToString("F1", CultureInfo.InvariantCulture);
-            if (a >= 1) return v.ToString("F2", CultureInfo.InvariantCulture);
+            if (a >= 0.1) return v.ToString("F2", CultureInfo.InvariantCulture);
             return v.ToString("G3", CultureInfo.InvariantCulture);
         }
 
@@ -291,7 +291,7 @@ static class Plausibility
                     .OrderByDescending(r => r.Deviation ?? double.MaxValue).ToList();
                 if (off.Count == 0) continue;
                 sb.AppendLine($"Out of range, {conf} confidence: " + string.Join("; ", off.Select(r =>
-                    $"`{r.Target.Id}` {Fmt(r.Mean, r.Target.Unit)} against {Range(r.Target)} ({VerdictText(r).Replace("**", "")})")));
+                    $"`{r.Target.Id}` {Fmt(r.Mean, r.Target.Unit)} against {Range(r.Target)}: {VerdictText(r).Replace("**", "")}")));
                 sb.AppendLine();
             }
 
@@ -363,8 +363,8 @@ static class Plausibility
                 if (decades[^1] != startYear + years) decades.Add(startYear + years);
                 sb.AppendLine("## Over time (mean of seeds, on 1 January)");
                 sb.AppendLine();
-                sb.Append("| Series | ");
-                foreach (var y in decades) sb.Append($"{y} | ");
+                sb.Append("| Series |");
+                foreach (var y in decades) sb.Append($" {y} |");
                 sb.AppendLine();
                 sb.Append("|---|");
                 foreach (var _ in decades) sb.Append("---|");
@@ -372,12 +372,12 @@ static class Plausibility
                 foreach (var id in seriesIds)
                 {
                     string unit = LooksLikeShare(id) ? "share" : "";
-                    sb.Append($"| `{id}` | ");
+                    sb.Append($"| `{id}` |");
                     foreach (var y in decades)
                     {
                         var vals = results.Select(r => r.Series.TryGetValue(id, out var s) && s.TryGetValue(y, out var v) ? (double?)v : null)
                             .Where(v => v.HasValue).Select(v => v!.Value).ToList();
-                        sb.Append($"{Fmt(vals.Count > 0 ? vals.Average() : null, unit)} | ");
+                        sb.Append($" {Fmt(vals.Count > 0 ? vals.Average() : null, unit)} |");
                     }
                     sb.AppendLine();
                 }

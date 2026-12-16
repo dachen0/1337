@@ -58,6 +58,7 @@ public sealed class WarCollector : StatsCollector
         largestStart = provincesBy.Length > 0 ? provincesBy.Max() : 0;
         Point("war.countries_alive", sim.Date.Year, aliveStart);
         Point("war.largest_share", sim.Date.Year, Ratio(largestStart, landProvinces));
+        ArmySeries(sim, sim.Date.Year);
     }
 
     WarRecord Track(War w, int day)
@@ -218,12 +219,17 @@ public sealed class WarCollector : StatsCollector
         Point("war.countries_alive", year, alive);
         Point("war.largest_share", year, Ratio(provincesBy.Length > 0 ? provincesBy.Max() : 0, landProvinces));
         Point("war.at_war_share", year, Ratio(yearAtWar, yearAlive));
+        ArmySeries(sim, year);
+        yearAtWar = yearAlive = 0;
+    }
+
+    void ArmySeries(Simulation sim, int year)
+    {
         double men = 0, pop = 0;
         foreach (var a in sim.State.Armies) men += a.Men;
         foreach (var ps in sim.State.Provinces) foreach (var g in ps.Pops) pop += g.Size * 1000;
         Point("war.army_share", year, Ratio(men, pop));
         Point("war.wars_active", year, sim.State.Wars.Count);
-        yearAtWar = yearAlive = 0;
     }
 
     public override void Finish(Simulation sim, StatsResult r)

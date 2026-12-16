@@ -19,6 +19,7 @@ public sealed class PerformanceCollector : StatsCollector
     {
         eventsStart = sim.EventsDispatched;
         Sample(sim);
+        Year(sim);
     }
 
     public override void Section(Simulation sim, string section, double ms)
