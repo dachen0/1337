@@ -59,18 +59,6 @@
       "description": "The crown's household's share of an army's men-at-arms",
       "target": 0.5, "min": 0.4, "max": 0.6, "confidence": "high",
       "source": "Ayton 1998; Prestwich 1983",
-      "needs": "armies by source: men per source" },
-
-    // ------------------------------------------------------------------ finance (not measured until crown finance merges)
-    { "id": "finance.war_spending_with_loans", "group": "Finance", "unit": "share",
-      "description": "Crown spending in war, loans included, as a share of output",
-      "target": 0.055, "min": 0.05, "max": 0.06, "confidence": "medium",
-      "source": "research: economy §2: Bardi and Peruzzi loans pushed spending to 5–6% in 1337–41",
-      "needs": "crown finance (agent/finance): loans and spending" },
-    { "id": "finance.defaults_per_century", "group": "Finance", "unit": "per realm per century",
-      "description": "Crown defaults on loans per realm per century",
-      "target": null, "min": null, "max": null, "confidence": "low",
-      "source": "research: economy §2: Edward III's default on the Bardi and Peruzzi (no rate)",
-      "needs": "crown finance: defaults" }
+      "needs": "armies by source: men per source" }
   ]
 }

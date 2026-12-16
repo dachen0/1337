@@ -20,6 +20,7 @@ try
         "mapgen" => MapGen(),
         "run" => Run(),
         "validate" => Validate(),
+        "inspect" => Inspect(),
         "campaign-probe" => CampaignProbe(),
         "plausibility" => Plausibility.Run(opts, LoadData),
         "geogen" => GeoGenCommand.Run(opts, root, dataDir),
@@ -43,7 +44,7 @@ int Help()
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
                    [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province] [--harvest] [--cull 0.4]
-                   [--check] [--chronicle file.md [--country TAG]]
+                   [--check] [--chronicle file.md [--country TAG]] [--finance file.csv]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
@@ -63,6 +64,9 @@ int Help()
                    [--minor-flow 20] [--navigable-flow 60] [--great-flow 600]
                    Derive map/geography.json (climate, rivers, harbours, relief, passes, town sites) from
                    the existing province map and heightmap, without changing them.
+
+          inspect  --load save.json --country TAG
+                   A crown's budget, debts, credit offers and coinage with every breakdown.
 
           validate [--mods a,b]
                    Load all data (and mods) and report every problem found.
@@ -115,6 +119,17 @@ int Validate()
     return 0;
 }
 
+int Inspect()
+{
+    var data = LoadData();
+    var sim = SaveGame.Load(data, File.ReadAllText(opts["load"]), out _);
+    var tag = opts.GetValueOrDefault("country", "");
+    var c = sim.State.Countries.FirstOrDefault(x => x.Tag.Equals(tag, StringComparison.OrdinalIgnoreCase));
+    if (c == null) { Console.Error.WriteLine($"No country with tag '{tag}'"); return 1; }
+    FinanceInspect.Print(sim, c.Id);
+    return 0;
+}
+
 int Run()
 {
     var data = LoadData();
@@ -130,6 +145,7 @@ int Run()
             profile[name] = (t + ms, Math.Max(m, ms), n + 1);
             diseaseStats?.Profile(name, ms);
         };
+    var finance = new FinanceStats(sim);
     var demography = opts.TryGetValue("demography", out var demoPath) ? new StringBuilder(DemographySummary.CsvHeader + "\n") : null;
     // Male-line extinction of houses, per 25-year window (research: about 25% per 25 years).
     var houseWindows = new List<string>();
@@ -172,6 +188,7 @@ int Run()
         if (sim.Date.IsFirstOfYear)
         {
             Stat();
+            finance.Year();
             diseaseStats?.YearTick();
             demography?.Append(sim.Demography().CsvRow(sim.Date.Year)).Append('\n');
             if ((sim.Date.Year - startYear) % 25 == 0)
@@ -184,7 +201,7 @@ int Run()
                 housesAtWindowStart = now;
                 headsAtWindowStart = sim.HouseHeads();
             }
-            if ((sim.Date.Year - startYear) % 10 == 0) { Report(); campaign?.Report(); harvest?.Decade($"{sim.Date.Year - 10}s"); }
+            if ((sim.Date.Year - startYear) % 10 == 0) { Report(); Console.WriteLine("    " + finance.Summary()); campaign?.Report(); harvest?.Decade($"{sim.Date.Year - 10}s"); }
         }
     }
     harvest?.Summary();
@@ -200,6 +217,7 @@ int Run()
     if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }
     if (demography != null) { File.WriteAllText(demoPath!, demography.ToString()); Console.WriteLine($"Demography written to {demoPath}"); }
+    if (opts.TryGetValue("finance", out var finPath)) { finance.Write(finPath); Console.WriteLine($"Finance statistics written to {finPath}"); }
     if (opts.TryGetValue("chronicle", out var chroniclePath)) ChronicleExport.Write(sim, chroniclePath, opts.GetValueOrDefault("country"));
     if (check) Console.WriteLine(invariantProblems == 0 ? "Invariants: all monthly checks clean." : $"Invariants: {invariantProblems} problem(s) found.");
     return check && invariantProblems > 0 ? 1 : 0;

@@ -35,6 +35,8 @@ public sealed class GameState
     /// <summary>Houses (dynasties), indexed by id. Never removed, so extinct houses stay in history.</summary>
     public List<House> Houses = new();
     public DemographyStats Demography = new();
+    /// <summary>Banks, ruined creditors and world counters of crown finance (Finance.cs).</summary>
+    public FinanceWorld Finance = new();
     /// <summary>What happened (entries, wars) and the yearly ledger: written by the chronicle, never read by the rules.</summary>
     public Chronicle Chronicle = new();
 
@@ -130,6 +132,8 @@ public sealed class Country
     /// <summary>Grain policies (Harvest.cs): no food leaves the country; no taxes from provinces in famine.</summary>
     public bool GrainExportBan;
     public bool RemitTaxes;
+    /// <summary>Debts, credit history and coinage (Finance.cs).</summary>
+    public CrownFinance Finance = new();
 }
 
 public sealed class Army

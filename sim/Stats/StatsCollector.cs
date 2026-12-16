@@ -254,6 +254,7 @@ public static class StatsCollectors
         new HarvestCollector(),
         new CampaignCollector(),
         new PostPlagueCollector(),
+        new FinanceCollector(),
         new PerformanceCollector(),
     };
 }
