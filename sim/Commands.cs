@@ -25,6 +25,10 @@ public sealed record SetStanceCmd(int Country, int ArmyId, ArmyStance Stance) : 
 public sealed record SplitArmyCmd(int Country, int ArmyId, int Regiments) : Command(Country);
 /// <summary>Quarantine all the country's ports (or lift it): stops most infected ships, costs gold monthly.</summary>
 public sealed record SetQuarantineCmd(int Country, bool On) : Command(Country);
+/// <summary>Turns a grain policy on or off (Harvest.cs).</summary>
+public sealed record SetGrainPolicyCmd(int Country, GrainPolicy Policy, bool On) : Command(Country);
+/// <summary>Buys grain from abroad for one of the country's provinces: thousands of rations, paid in gold now.</summary>
+public sealed record BuyGrainCmd(int Country, int Province, double Rations) : Command(Country);
 
 public readonly record struct CommandResult(bool Ok, string Text)
 {
@@ -52,6 +56,8 @@ public sealed partial class Simulation
             SetStanceCmd s => DoSetStance(s),
             SplitArmyCmd s => DoSplit(s),
             SetQuarantineCmd q => DoSetQuarantine(q),
+            SetGrainPolicyCmd g => DoGrainPolicy(g),
+            BuyGrainCmd g => DoBuyGrain(g),
             _ => CommandResult.Fail("Unknown command"),
         };
     }

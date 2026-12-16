@@ -59,6 +59,7 @@
   "devastation_recovery": 0.03,                  // share recovered per month (half-life ~2 years) ...
   "devastation_recovery_flat": 0.002,            // ... plus this much
   "devastation_output_loss": 0.8,                // output lost at full devastation (for the economy; see Devastation())
+  "devastation_harvest_loss": 0.5,               // share of the harvest lost at full devastation
   "devastation_satisfaction": -0.2,
   "plunder_per_pop": 0.1,                        // gold per 1k inhabitants per unit of devastation raided
   "siege_store_days": 60,                        // garrison food at an average season, plus per fort level

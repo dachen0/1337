@@ -107,6 +107,7 @@ public sealed partial class Simulation
             foreach (var a in sc.Countries[i].Armies)
                 sim.CreateArmy(i, a.Location, a.Regiments, 1.0);
 
+        sim.InitHarvest();
         // Settle satisfaction at its target and fill caches so the first month is not a jump.
         for (int p = 0; p < st.Provinces.Length; p++)
             foreach (var g in st.Provinces[p].Pops)
@@ -191,6 +192,7 @@ public sealed partial class Simulation
 
     void MonthlyUpdate()
     {
+        Run("harvest", MonthlyHarvest);
         Run("monthly_population", MonthlyPopulation);
         Run("monthly_economy", MonthlyEconomy);
         Run("reinforce", ReinforceArmies);

@@ -2,9 +2,10 @@
 // manpower: men per 1k pops, times manpower_per_pop in defines. growth adds to the yearly growth rate.
 // fallback: the class whose jobs this class takes, after that class's own pops, when its own jobs are full
 // (null: none). The jobs themselves come from terrain land_jobs, building jobs and population_jobs in defines.
+// famine_vulnerability: how hard hunger and dear food hit the class (famine deaths, satisfaction); 1 for the poor.
 {
-  "nobles":   { "color": "#8e5bb5", "manpower": 0,  "growth": -0.001, "fallback": null },
-  "clergy":   { "color": "#e1c86a", "manpower": 0,  "growth": -0.001, "fallback": null },
-  "burghers": { "color": "#4e86c4", "manpower": 10, "growth": 0.001,  "fallback": "peasants" },
-  "peasants": { "color": "#7a9a4a", "manpower": 60, "growth": 0.0,    "fallback": null }
+  "nobles":   { "color": "#8e5bb5", "manpower": 0,  "growth": -0.001, "fallback": null, "famine_vulnerability": 0.15 },
+  "clergy":   { "color": "#e1c86a", "manpower": 0,  "growth": -0.001, "fallback": null, "famine_vulnerability": 0.4 },
+  "burghers": { "color": "#4e86c4", "manpower": 10, "growth": 0.001,  "fallback": "peasants", "famine_vulnerability": 1.2 },
+  "peasants": { "color": "#7a9a4a", "manpower": 60, "growth": 0.0,    "fallback": null, "famine_vulnerability": 1.0 }
 }

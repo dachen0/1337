@@ -220,11 +220,20 @@ public class JobsTests
                 for (int s = 0; s < j.Slots.Length; s++)
                     if (j.Slots[s].Class == c || j.Slots[s].Class == f) Assert.Equal(j.Slots[s].Count, j.Filled[s], 9);
             }
-            // A worse slot of a class only has workers if every better slot of that class is full.
+            // A worse slot of a class only has workers if every better slot of that class is full, except that food
+            // jobs are filled first, before better-paid work, up to what it takes to feed the province (subsistence first).
+            double foodCount = 0, foodRations = 0, foodWorkers = 0;
+            for (int s = 0; s < j.Slots.Length; s++)
+                if (j.Slots[s].Food > 0) { foodCount += j.Slots[s].Count; foodRations += j.Slots[s].Count * j.Slots[s].Food; foodWorkers += j.Filled[s]; }
+            double farmers = foodRations > 0 ? j.ClassSize.Sum() * sim.D.FoodNormalRation / (foodRations / foodCount) : 0;
             for (int s = 0; s < j.Slots.Length; s++)
                 for (int t = s + 1; t < j.Slots.Length; t++)
-                    if (j.Slots[s].Class == j.Slots[t].Class && j.Filled[t] > 0 && j.Slots[s].Output > j.Slots[t].Output)
-                        Assert.Equal(j.Slots[s].Count, j.Filled[s], 9);
+                    if (j.Slots[s].Class == j.Slots[t].Class && j.Filled[t] > 0 && j.Slots[s].Output > j.Slots[t].Output
+                        && j.Filled[s] < j.Slots[s].Count - 1e-9)
+                    {
+                        Assert.True(j.Slots[t].Food > 0 && j.Slots[s].Food <= 0, $"{j.Slots[t].Source} filled before the better-paid {j.Slots[s].Source}");
+                        Assert.True(foodWorkers <= farmers + 1e-9, "more farmers than subsistence needs while better work is open");
+                    }
             Assert.Equal(j.Employed.Sum(), j.TotalFilled, 9);
         }
     }

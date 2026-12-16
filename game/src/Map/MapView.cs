@@ -4,7 +4,7 @@ using Sim.Data;
 
 namespace Game;
 
-public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation, Disease }
+public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation, Disease, Harvest }
 
 /// <summary>
 /// The province map: one sprite drawn by map.gdshader. Static textures (province ids, heightmap) are
@@ -227,6 +227,13 @@ public partial class MapView : Node2D
                 return CampaignUi.DevastationColor(s, p);
             case MapMode.Disease:
                 return DiseasePanel.MapColor(s, p);
+            case MapMode.Harvest:
+            {
+                // This year's harvest against normal; famine overrides it.
+                if (ps.Owner < 0 || s.TotalPop(p) <= 0) return Unowned;
+                if (ps.Hunger >= s.D.FamineThreshold) return new Color(0.42f, 0.08f, 0.14f);
+                return Ui.Gradient((ps.HarvestFactor - 0.6) / 0.8);
+            }
             case MapMode.Diplomacy:
             {
                 if (focus < 0 || ps.Owner < 0) return new Color(0.78f, 0.75f, 0.68f);

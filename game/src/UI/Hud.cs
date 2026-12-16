@@ -241,6 +241,7 @@ public partial class MapModeBar : PanelContainer
         (MapMode.Supply, "Supply", "Food for armies. With an army selected: how well each province would feed it (red: hungry, green: fed). Otherwise: men each province's land feeds a month."),
         (MapMode.Devastation, "Devastation", "Land stripped by foraging, raids, sieges and battles; it recovers over years."),
         (MapMode.Disease, "Disease", "Epidemics: red where an outbreak is running, darker the more people are sick; blue where survivors of past waves are immune."),
+        (MapMode.Harvest, "Harvest", "This year's harvest against a normal year: red poor, yellow normal, green good. Dark red: famine."),
     };
 
     public override void _Ready()

@@ -36,6 +36,9 @@ public sealed class GameState
     public DemographyStats Demography = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
+
+    /// <summary>Thousands dead of hunger since the game began (Harvest.cs).</summary>
+    public double FamineDeaths;
 }
 
 public sealed class ProvinceState
@@ -53,6 +56,28 @@ public sealed class ProvinceState
     public int SiegeStartDay;
     /// <summary>0..1: land stripped by foraging, raids, sieges and battles; recovers over years.</summary>
     public double Devastation;
+
+    // Harvest and food (Harvest.cs). Food is in thousands of rations; a ration feeds one person for a year.
+    /// <summary>This year's weather, in standard deviations (positive is good for crops).</summary>
+    public double Weather;
+    /// <summary>This year's yield against a normal year (weather and modifiers).</summary>
+    public double HarvestFactor = 1;
+    /// <summary>Food gathered at the last harvest, and what a normal year would have given then.</summary>
+    public double Harvested, NormalHarvest;
+    /// <summary>Food left to eat until the next harvest.</summary>
+    public double Food;
+    /// <summary>Food kept in reserve from one harvest to the next.</summary>
+    public double Stores;
+    /// <summary>Net food bought in (positive) or sold away (negative) after the last harvest.</summary>
+    public double FoodTrade;
+    /// <summary>Yearly rations per head being eaten now (food in hand spread to the next harvest).</summary>
+    public double Ration;
+    /// <summary>Local food price, 1 = normal.</summary>
+    public double FoodPrice = 1;
+    /// <summary>0..1: how far people here go hungry (the poor first).</summary>
+    public double Hunger;
+    /// <summary>Thousands dead of hunger since the last harvest, and in the food year before it.</summary>
+    public double FamineDeaths, FamineDeathsLastYear;
 }
 
 /// <summary>People of one class, culture and religion living in one province. Size is in thousands.</summary>
@@ -97,6 +122,9 @@ public sealed class Country
     public List<Reign> Reigns = new();
     /// <summary>Deserters and invalids on their way home; they rejoin the manpower pool over a few months.</summary>
     public double Stragglers;
+    /// <summary>Grain policies (Harvest.cs): no food leaves the country; no taxes from provinces in famine.</summary>
+    public bool GrainExportBan;
+    public bool RemitTaxes;
 }
 
 public sealed class Army
