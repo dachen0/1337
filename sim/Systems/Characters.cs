@@ -269,8 +269,10 @@ public sealed partial class Simulation
             if (!father.Alive) CountSons(father, true);
         }
         bool doomed = RollDeath(c, age, 365);
+        // A bride who marries today already had her roll for the year from Wed.
+        bool married = c.Spouse >= 0;
         ConsiderMarriage(c, age);
-        ConsiderBirth(c, age, 365);
+        if (married) ConsiderBirth(c, age, 365);
         if (!doomed) Schedule(c.Birth + (age + 1) * 365, EventKind.CharacterYearly, c.Id);
     }
 
