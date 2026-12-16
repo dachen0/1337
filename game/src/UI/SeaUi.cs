@@ -8,19 +8,116 @@ namespace Game;
 public enum SeaOrder { None, Sail, Land, Blockade, Raid }
 
 /// <summary>
-/// The sea in the UI (docs/design/sea.md): the Sea map mode's colours, the port and sea zone sections of the province
-/// panel (shipping, arrest, hired galleys, royal ships, command, piracy, storms), and fleet orders given by clicking the map.
+/// The sea in the UI (docs/design/sea.md), joined through the UI registry: the Sea map mode (ports by shipping, held
+/// share and blockade; command and piracy drawn on the sea by <see cref="FleetLayer"/>), the fleet tokens, the fleet
+/// panel, the port and sea zone section of the province panel (shipping, arrest, hired galleys, royal ships, command,
+/// piracy, storms), the army panel's line for an army aboard, alerts, and fleet orders given by clicking the map.
 /// </summary>
 public static class SeaUi
 {
+    [UiModule]
+    static void Register(UiRegistry r)
+    {
+        r.MapMode(new MapModeSpec
+        {
+            Id = "Sea", Label = "Sea", Group = MapGroups.War, Order = 170, Depends = MapDeps.Economy,
+            Tip = "The sea: rings on the water in the colour of the realm that commands each zone, and the piracy where it is rife. " +
+                  "Ports teal by the shipping their merchants own, amber as the crown holds their ships, red when blockaded.",
+            RepaintKey = s => s.FleetVersion, RepaintEveryDays = 5,
+            Color = (x, p) => MapColor(x.Sim, p),
+            Legend = x => Legend(x.Sim),
+        });
+        r.MapLayer(new MapLayerSpec { Id = "fleets", Order = 100, Create = () => new FleetLayer() });
+        r.Panel(new PanelSpec
+        {
+            Id = "fleet", Title = "Fleet", Dock = Dock.BottomCentre, Order = 25, PlayerOnly = false,
+            Create = () => new FleetPanel(),
+            // "--panel=fleet:<id>", ":largest" (the player's, or the world's, largest fleet), ":demo" (a fleet arrested and
+            // loaded at the biggest port, a second one sailing to it), ":port" (the biggest port selected).
+            Open = OpenArg,
+            IsOpen = () => SelectedFleet >= 0,
+            Close = () => SelectFleet(-1, true),
+            Flag = "fleet",
+        });
+        r.Section(new SectionSpec
+        {
+            Id = "port", Tab = Tabs.Trade, Order = 410, OnLand = true, OnSea = true,
+            Visible = x => x.Sim.SeaOn && (x.Sea || x.Sim.IsPort(x.Id)),
+            Build = (body, x) =>
+            {
+                if (x.Sea) AddZoneRows(body, x.Sim, x.Id, x.Player);
+                else AddPortRows(body, x.Sim, x.Id, x.Player);
+            },
+            Signature = x => x.Sim.SeaOn ? x.Sim.FleetVersion * 2L + (ArmArrest ? 1 : 0) + 4L * (long)(x.Sim.BlockadeEfficiency(x.Id) * 20) : 0,
+        });
+        r.Section(new SectionSpec
+        {
+            Id = "aboard", Host = SectionHost.Army, Order = 50, Separator = false,
+            Visible = x => x.Sim.FindArmy(x.Id) is { Fleet: > 0 },
+            Build = (body, x) =>
+            {
+                var a = x.Sim.FindArmy(x.Id);
+                if (a == null || x.Sim.FleetOf(a) is not { } f) return;
+                body.AddChild(Ui.Row(6, Ui.Text($"Aboard the {f.Name}: {Where(x.Sim, f)}", 13, Ui.Gold, null, 400), Ui.Spacer(),
+                    Ui.Btn("Fleet", () => SelectFleet(f.Id), "Open the fleet carrying the army.")));
+            },
+            Signature = x => x.Sim.SeaOn ? x.Sim.FleetVersion : 0,
+        });
+        r.Alerts(new AlertSource
+        {
+            Id = "sea", Label = "Blockades and landings",
+            Collect = Alerts,
+        });
+    }
+
+    // ------------------------------------------------------------------ the selected fleet
+
+    /// <summary>The fleet shown in the fleet panel, or -1.</summary>
+    public static int SelectedFleet { get; private set; } = -1;
+    static int seenArmy = -1, seenProvince = -1;
+
+    /// <summary>Opens the fleet panel (-1 closes it). From a list in the province panel the province stays selected.</summary>
+    public static void SelectFleet(int id, bool keepProvince = false)
+    {
+        var main = Main.I;
+        CancelOrder();
+        if (id >= 0 && !keepProvince) main.SelectProvince(-1); // also clears the army
+        else if (id >= 0 && main.SelectedArmy >= 0) main.SelectArmy(-1);
+        SelectedFleet = id;
+        seenArmy = main.SelectedArmy;
+        seenProvince = main.SelectedProvince;
+        FleetPanel.Instance?.Invalidate();
+        main.Hud.MarkDirty();
+    }
+
+    /// <summary>
+    /// Every frame (from the fleet layer): the fleet panel closes when its fleet is gone, the game is left, or the player
+    /// selects an army or another province (Main knows nothing of fleets).
+    /// </summary>
+    public static void Watch()
+    {
+        var main = Main.I;
+        if (SelectedFleet >= 0)
+        {
+            var sim = main.Sim;
+            bool gone = main.InMenu || sim == null || !sim.SeaOn || sim.FindFleet(SelectedFleet) == null;
+            bool other = (main.SelectedArmy >= 0 && main.SelectedArmy != seenArmy) || (main.SelectedProvince >= 0 && main.SelectedProvince != seenProvince);
+            if (gone || other)
+            {
+                SelectedFleet = -1;
+                CancelOrder();
+                main.Hud.MarkDirty();
+            }
+        }
+        seenArmy = main.SelectedArmy;
+        seenProvince = main.SelectedProvince;
+    }
+
     // ------------------------------------------------------------------ orders by map click
 
     /// <summary>The order waiting for a click on the map, and the fleet it is for.</summary>
     public static SeaOrder Pending { get; private set; }
     public static int PendingFleet { get; private set; } = -1;
-
-    /// <summary>The port section's header as last built (automation scrolls the province panel to it).</summary>
-    public static Control? PortHeader;
 
     /// <summary>Arrests from the port section take armed ships (marines aboard, more wages).</summary>
     public static bool ArmArrest;
@@ -29,7 +126,7 @@ public static class SeaUi
     {
         Pending = order;
         PendingFleet = fleet;
-        Main.I.Hud.Fleet.Invalidate();
+        FleetPanel.Instance?.Invalidate();
         Main.I.Hud.MarkDirty();
     }
 
@@ -38,7 +135,7 @@ public static class SeaUi
         if (Pending == SeaOrder.None) return;
         Pending = SeaOrder.None;
         PendingFleet = -1;
-        Main.I.Hud.Fleet.Invalidate();
+        FleetPanel.Instance?.Invalidate();
         Main.I.Hud.MarkDirty();
     }
 
@@ -102,7 +199,7 @@ public static class SeaUi
         var main = Main.I;
         var r = main.Do(cmd);
         if (r.Ok && !string.IsNullOrEmpty(r.Text)) main.Hud.Toast(r.Text);
-        main.Hud.Fleet.Invalidate();
+        FleetPanel.Instance?.Invalidate();
         return r;
     }
 
@@ -188,7 +285,7 @@ public static class SeaUi
     public static Control FleetButton(Simulation sim, Fleet f, bool keepProvince, string? suffix = null)
     {
         int id = f.Id;
-        var b = Ui.Btn(FleetLabel(sim, f) + (suffix ?? ""), () => Main.I.SelectFleet(id, keepProvince), Where(sim, f));
+        var b = Ui.Btn(FleetLabel(sim, f) + (suffix ?? ""), () => SelectFleet(id, keepProvince), Where(sim, f));
         b.AddThemeFontSizeOverride("font_size", 13);
         return Ui.Row(6, Ui.Swatch(Ui.Rgb(sim.C(f.Owner).Color)), b);
     }
@@ -229,9 +326,6 @@ public static class SeaUi
         var ps = sim.State.Provinces[p];
         var zones = sim.CoastZones(p);
         int zone = zones.Count > 0 ? zones[0] : -1;
-        var separator = new HSeparator();
-        PortHeader = separator;
-        body.AddChild(separator);
         body.AddChild(Ui.Row(6, Ui.Header("Port"), Ui.Spacer(),
             Ui.Text(zone >= 0 ? $"on the {sim.ProvinceName(zone)}" : "", 13, Ui.Dim, zones.Count > 1 ? "Also opens on: " + string.Join(", ", zones.Skip(1).Select(sim.ProvinceName)) : null)));
 
@@ -422,13 +516,14 @@ public static class SeaUi
 
     // ------------------------------------------------------------------ the Sea map mode
 
-    static readonly Color OpenSea = new(0.30f, 0.46f, 0.62f, 0.45f);
-    static readonly Color PirateSea = new(0.22f, 0.13f, 0.20f, 0.85f);
-    static readonly Color Land = new(0.76f, 0.74f, 0.69f);
+    static readonly Color Inland = new(0.76f, 0.74f, 0.69f);
+    static readonly Color Coast = new(0.84f, 0.81f, 0.72f);
     static readonly Color PortPale = new(0.70f, 0.80f, 0.80f);
     static readonly Color PortDeep = new(0.16f, 0.44f, 0.52f);
     static readonly Color HeldColor = new(0.90f, 0.60f, 0.22f);
     static readonly Color BlockadedColor = new(0.82f, 0.20f, 0.16f);
+    /// <summary>Piracy on the water (drawn by the fleet layer): from faint to a dark rust as it rises above the usual.</summary>
+    public static readonly Color PirateColor = new(0.45f, 0.12f, 0.08f);
 
     static int refVersion = -1;
     static double refShipping = 1;
@@ -443,33 +538,146 @@ public static class SeaUi
         return refShipping;
     }
 
-    /// <summary>
-    /// Sea zones in the colour of the realm that commands them, otherwise blue darkening with piracy; ports teal by their
-    /// shipping, amber as the crown holds their ships, red when blockaded; other land grey.
-    /// </summary>
+    static Color PortShade(double t) => PortPale.Lerp(PortDeep, (float)Math.Clamp(t, 0, 1));
+
+    /// <summary>Piracy above the usual level as 0..1 (0.3 above it is the darkest).</summary>
+    public static float PiracyLevel(Simulation s, double piracy) => (float)Math.Clamp((piracy - s.D.PiracyBase) / 0.3, 0, 1);
+
+    /// <summary>Land in the Sea mode: ports teal by their shipping, amber as the crown holds their ships, red when blockaded; other coast sand, inland grey.</summary>
     public static Color MapColor(Simulation s, int p)
     {
         var pd = s.Map.Provinces[p];
-        if (!s.SeaOn) return pd.Sea ? new Color(0, 0, 0, 0) : Land;
-        if (pd.Sea)
-        {
-            int c = s.CommandOf(p);
-            if (c >= 0)
-            {
-                var col = Ui.Rgb(s.C(c).Color);
-                col.A = 0.8f;
-                return col;
-            }
-            double pir = s.ZoneState(p).Piracy;
-            float t = (float)Math.Clamp((pir - s.D.PiracyBase) / 0.3, 0, 1);
-            return OpenSea.Lerp(PirateSea, t);
-        }
-        if (!s.IsPort(p)) return Land;
+        if (!s.SeaOn || !s.IsPort(p)) return pd.Coastal ? Coast : Inland;
         if (s.PortBlockaded(p)) return BlockadedColor;
         double ship = s.Shipping(p);
-        var port = PortPale.Lerp(PortDeep, (float)Math.Clamp(Math.Sqrt(ship / ReferenceShipping(s)), 0, 1));
+        var port = PortShade(Math.Sqrt(ship / ReferenceShipping(s)));
         double held = ship > 0 ? s.ShippingArrested(p) / ship : 0;
         if (held > 0.02) port = port.Lerp(HeldColor, (float)Math.Clamp(0.3 + held, 0, 1));
         return port;
+    }
+
+    static LegendSpec? Legend(Simulation s)
+    {
+        if (!s.SeaOn) return null;
+        double top = ReferenceShipping(s);
+        var l = LegendSpec.Scale("Ports: shipping owned", t => PortShade(Math.Sqrt(t)), "none", $"{top:N0} tons",
+            "Rings on the water: the realm commanding the zone. Rust lettering: pirates above the usual.");
+        l.Swatches.Add((HeldColor, "ships held by the crown"));
+        l.Swatches.Add((BlockadedColor, "blockaded"));
+        l.Swatches.Add((Coast, "coast without a port"));
+        return l;
+    }
+
+    // ------------------------------------------------------------------ alerts
+
+    /// <summary>Our ports blockaded, enemies landing or raiding on our coasts.</summary>
+    static IEnumerable<Alert> Alerts(Simulation sim, int pc)
+    {
+        if (!sim.SeaOn || pc < 0) yield break;
+        foreach (int p in sim.ProvincesOf(pc))
+        {
+            if (!sim.IsPort(p) || sim.State.Provinces[p].Controller != pc || !sim.PortBlockaded(p)) continue;
+            yield return new Alert($"{sim.ProvinceName(p)} is blockaded ({Ui.Pct(sim.BlockadeEfficiency(p))} closed)", Severity.Warning)
+            {
+                Key = $"blockade:{p}", Jump = UiTarget.Province(p),
+                Tip = "An enemy fleet lies off the port: its sea trade stops, and a besieged garrison gets relief only now and then. " +
+                      "Drive it off with armed ships of our own.",
+            };
+        }
+        int day = sim.State.Day;
+        foreach (var f in sim.State.Sea!.Fleets)
+        {
+            if (f.Removed || !sim.AtWar(f.Owner, pc)) continue;
+            if (f.Landing >= 0 && Ours(sim, f.Landing, pc))
+                yield return new Alert($"{sim.CountryName(f.Owner)} is landing {Ui.K(sim.EmbarkedMen(f))} men at {sim.ProvinceName(f.Landing)}", Severity.Urgent)
+                {
+                    Key = $"landing:{f.Id}:{f.Landing}", PauseByDefault = true, Jump = UiTarget.Province(f.Landing),
+                    Tip = $"The {f.Name} is putting soldiers ashore; they are on land by {new Date(f.LandingDone).ToShort()}.",
+                };
+            else if (f.Stance == FleetStance.Raid && f.Target >= 0 && f.RaidUntil >= day && f.Path.Count == 0 && Ours(sim, f.Target, pc))
+                yield return new Alert($"Raiders of {sim.CountryName(f.Owner)} are burning {sim.ProvinceName(f.Target)}", Severity.Warning)
+                {
+                    Key = $"raid:{f.Id}:{f.Target}", Jump = UiTarget.Province(f.Target),
+                    Tip = $"Men of the {f.Name} are ashore for a few days, plundering and burning ships in port. An army coming up drives them off.",
+                };
+        }
+    }
+
+    static bool Ours(Simulation sim, int p, int pc) => sim.State.Provinces[p].Owner == pc || sim.State.Provinces[p].Controller == pc;
+
+    // ------------------------------------------------------------------ opening the panel (and automation)
+
+    /// <summary>
+    /// The fleet panel's argument: a fleet id; "largest" (the player's largest fleet, observing the world's, with the
+    /// camera on it); "demo" (ships arrested at the biggest port arrive at once, a regiment goes aboard, a second fleet
+    /// sails to join, the camera on the port); "port" (the biggest port selected); "" the player's first fleet.
+    /// </summary>
+    static void OpenArg(string arg)
+    {
+        var main = Main.I;
+        var sim = main.Sim;
+        if (sim == null || !sim.SeaOn) { GD.PushWarning("--panel=fleet: the sea is off"); return; }
+        if (int.TryParse(arg, out int id)) { if (sim.FindFleet(id) != null) SelectFleet(id); return; }
+        switch (arg)
+        {
+            case "demo": Demo(sim, false); return;
+            case "port": Demo(sim, true); return;
+        }
+        var f = sim.State.Sea!.Fleets.Where(x => !x.Removed && (main.Player < 0 || x.Owner == main.Player))
+            .OrderByDescending(x => arg == "largest" && x.Embarked.Count > 0).ThenByDescending(x => arg == "largest" ? sim.FleetHulls(x, true) : 0).ThenBy(x => x.Id)
+            .FirstOrDefault();
+        if (f == null) { GD.PushWarning("--panel=fleet: no fleet"); return; }
+        var z = sim.Map.Provinces[f.Location];
+        main.Camera.FocusOn(new Vector2(z.CenterX, z.CenterY + 130 / main.Camera.Zoom.X));
+        SelectFleet(f.Id);
+    }
+
+    /// <summary>The demo (and "port"): the played realm's biggest port, or that of the realm with the most shipping.</summary>
+    static void Demo(Simulation sim, bool portOnly)
+    {
+        var main = Main.I;
+        int c = main.Player;
+        if (c < 0 || sim.RealmShipping(c) < 1)
+        {
+            // Observing, or playing a realm without ships: take the realm with the most shipping.
+            c = sim.State.Countries.Where(x => x.Alive).OrderByDescending(x => sim.RealmShipping(x.Id)).ThenBy(x => x.Id).First().Id;
+            if (main.Player >= 0)
+            {
+                bool paused = main.Paused;
+                main.PlayAs(c);
+                main.Paused = paused; // "--run" still runs
+            }
+        }
+        var ports = sim.ProvincesOf(c).Where(p => sim.IsPort(p) && sim.State.Provinces[p].Controller == c).OrderByDescending(sim.Shipping).ThenBy(p => p).ToList();
+        if (ports.Count == 0) { GD.PushWarning($"--panel=fleet: {sim.CountryName(c)} has no port"); return; }
+        int port = ports[0];
+        // The port a little above the middle of the screen, clear of the fleet panel (or right of the province panel).
+        var pd = sim.Map.Provinces[port];
+        main.Camera.FocusOn(new Vector2(pd.CenterX, pd.CenterY) + new Vector2(portOnly ? -150 : 0, portOnly ? 0 : 130) / main.Camera.Zoom.X);
+        if (portOnly) { main.SelectProvince(port); return; }
+        var f = DemoFleet(sim, c, port, Math.Min(6000, Math.Floor(sim.ArrestableTons(c, port))));
+        if (f == null) return;
+        // An army aboard: one standing at the port, or a fresh regiment.
+        var a = sim.ArmiesOf(c).FirstOrDefault(x => x.Fleet == 0 && x.Location == port && x.Men <= sim.FleetCapacity(f))
+                ?? sim.CreateArmy(c, port, 1, 1.0);
+        var r = sim.Execute(new EmbarkCmd(c, f.Id, a.Id));
+        if (!r.Ok) GD.PushWarning($"--panel=fleet:demo: embark failed: {r.Text}");
+        // A second fleet from another port, sailing to join the first: shows a course on the map.
+        int other = ports.Skip(1).FirstOrDefault(p => !sim.CoastZones(p).Contains(f.Location) && !double.IsInfinity(sim.SeaDaysBetween(p, port)), -1);
+        if (other >= 0 && DemoFleet(sim, c, other, Math.Min(2000, Math.Floor(sim.ArrestableTons(c, other)))) is { } g)
+            sim.Execute(new MoveFleetCmd(c, g.Id, port));
+        SelectFleet(f.Id);
+    }
+
+    /// <summary>Arrests ships at the port for a new fleet and has every lot arrive today.</summary>
+    static Fleet? DemoFleet(Simulation sim, int c, int port, double tons)
+    {
+        var r = sim.Execute(new ArrestShipsCmd(c, port, tons));
+        if (!r.Ok) { GD.PushWarning($"--panel=fleet:demo: arrest at {sim.ProvinceName(port)} failed: {r.Text}"); return null; }
+        var f = sim.FleetsOf(c).Where(x => x.Port == port).OrderByDescending(x => x.Id).First();
+        foreach (var l in f.Lots) l.Arrives = sim.State.Day;
+        f.BusyUntil = sim.State.Day;
+        sim.FleetVersion++;
+        return f;
     }
 }

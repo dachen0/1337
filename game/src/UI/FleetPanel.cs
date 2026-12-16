@@ -8,14 +8,18 @@ namespace Game;
 /// The selected fleet (docs/design/sea.md): where it is and what it does, its lots of ships by where they came from, what
 /// it carries and costs, the soldiers aboard; for our own fleets the orders: sail, embark, land, stance, release.
 /// </summary>
-public partial class FleetPanel : PanelContainer
+public partial class FleetPanel : PanelContainer, IHudPanel
 {
+    /// <summary>The panel the HUD made (registered in SeaUi.cs).</summary>
+    public static FleetPanel? Instance { get; private set; }
+
     VBoxContainer body = null!;
     string signature = "";
     double lastBuild;
 
     public override void _Ready()
     {
+        Instance = this;
         AnchorLeft = 0.5f; AnchorRight = 0.5f; AnchorTop = 1; AnchorBottom = 1;
         OffsetLeft = -300; OffsetRight = 300; OffsetTop = -120; OffsetBottom = -56;
         GrowVertical = GrowDirection.Begin;
@@ -29,7 +33,7 @@ public partial class FleetPanel : PanelContainer
     {
         var main = Main.I;
         var sim = main.Sim;
-        var f = main.SelectedFleet >= 0 && !main.InMenu && sim.SeaOn ? sim.FindFleet(main.SelectedFleet) : null;
+        var f = SeaUi.SelectedFleet >= 0 && !main.InMenu && sim.SeaOn ? sim.FindFleet(SeaUi.SelectedFleet) : null;
         Visible = f != null;
         if (f == null) { signature = ""; return; }
         int player = main.Player;
@@ -55,7 +59,7 @@ public partial class FleetPanel : PanelContainer
 
         body.AddChild(Ui.Row(8, Ui.Swatch(Ui.Rgb(sim.C(f.Owner).Color), 16), Ui.Text($"{f.Name}", 16, Ui.Gold),
             Ui.Text(mine || f.Name.Contains(sim.CountryName(f.Owner)) ? "" : $"of {sim.CountryName(f.Owner)}", 14, Ui.Dim), Ui.Spacer(),
-            Ui.Btn(" x ", () => main.SelectFleet(-1, true), "Close (Esc)")));
+            Ui.Btn(" x ", () => SeaUi.SelectFleet(-1, true), "Close (Esc)")));
         string stance = SeaUi.StanceName(f.Stance) + (f.Target >= 0 && f.Stance is FleetStance.Blockade or FleetStance.Raid ? $" {sim.ProvinceName(f.Target)}" : "");
         string plan = f.Plan != FleetPlan.None ? $" · plan: {SeaUi.PlanText(sim, f)}" : "";
         body.AddChild(Ui.Text(SeaUi.Where(sim, f), 13, null, null, 580));
@@ -114,8 +118,16 @@ public partial class FleetPanel : PanelContainer
         // Soldiers aboard and landing.
         var aboard = sim.ArmiesAboard(f);
         if (aboard.Count > 0)
-            body.AddChild(Ui.Text("Aboard: " + string.Join(", ", aboard.Select(a => $"{a.Name} ({a.Men:N0} men)")), 13, null,
-                $"Soldiers aboard fall sick faster after {sim.D.AboardDiseaseDays} days cooped up, and share their ships' fate in storms and battles.", 580));
+        {
+            string tip = $"Soldiers aboard fall sick faster after {sim.D.AboardDiseaseDays} days cooped up, and share their ships' fate in storms and battles.";
+            var row = Ui.Row(6, Ui.Text("Aboard:", 13, null, tip));
+            foreach (var a in aboard)
+            {
+                int armyId = a.Id;
+                row.AddChild(Ui.Btn($"{a.Name} ({a.Men:N0} men)", () => main.SelectArmy(armyId), "Open the army. " + tip));
+            }
+            body.AddChild(row);
+        }
         if (f.Landing >= 0)
             body.AddChild(Ui.Text($"Landing at {sim.ProvinceName(f.Landing)}: ashore by {new Date(f.LandingDone).ToShort()}.", 13, Ui.Gold));
 

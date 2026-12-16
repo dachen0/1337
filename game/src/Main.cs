@@ -41,8 +41,6 @@ public partial class Main : Node
     public int Player => InMenu ? -1 : Sim.State.PlayerCountry;
     public int SelectedProvince = -1;
     public int SelectedArmy = -1;
-    /// <summary>The fleet shown in the fleet panel (the sea), or -1.</summary>
-    public int SelectedFleet = -1;
     public int HoverProvince = -1;
     public int ModalCount;
 
@@ -191,8 +189,7 @@ public partial class Main : Node
     {
         Sim = newSim;
         Map.Bind(newSim);
-        SelectedProvince = SelectedArmy = HoverProvince = SelectedFleet = -1;
-        SeaUi.CancelOrder();
+        SelectedProvince = SelectedArmy = HoverProvince = -1;
         Map.SetSelected(-1);
         Hud.Characters.Close(); // it holds a character id of the previous game
         shownOffers.Clear();
@@ -293,9 +290,12 @@ public partial class Main : Node
         Hud.MarkDirty();
     }
 
-    public void SetMapMode(MapMode m)
+    public void SetMapMode(MapMode m) => SetMapMode(m.ToString());
+
+    /// <summary>Shows a registered map mode (<see cref="UiRegistry.MapModes"/>) by id.</summary>
+    public void SetMapMode(string id)
     {
-        Map.SetMode(m);
+        Map.SetMode(id);
         Hud.MarkDirty();
     }
 
@@ -303,8 +303,6 @@ public partial class Main : Node
     {
         SelectedProvince = p;
         SelectedArmy = -1;
-        SelectedFleet = -1;
-        SeaUi.CancelOrder();
         Map.SetSelected(p);
         Hud.MarkDirty();
     }
@@ -313,23 +311,7 @@ public partial class Main : Node
     {
         SelectedArmy = id;
         SelectedProvince = -1;
-        SelectedFleet = -1;
-        SeaUi.CancelOrder();
         Map.SetSelected(-1);
-        Hud.MarkDirty();
-    }
-
-    /// <summary>Opens the fleet panel (-1 closes it); from a list in the province panel the province stays selected.</summary>
-    public void SelectFleet(int id, bool keepProvince = false)
-    {
-        SelectedFleet = id;
-        SelectedArmy = -1;
-        SeaUi.CancelOrder();
-        if (!keepProvince)
-        {
-            SelectedProvince = -1;
-            Map.SetSelected(-1);
-        }
         Hud.MarkDirty();
     }
 
@@ -480,7 +462,6 @@ public partial class Main : Node
             workerError = e;
         }
         if (SelectedArmy >= 0 && Sim.FindArmy(SelectedArmy) == null) SelectArmy(-1);
-        if (SelectedFleet >= 0 && (!Sim.SeaOn || Sim.FindFleet(SelectedFleet) == null)) SelectFleet(-1, true);
         Perf.End("main.process", perf);
         AutomationStep();
     }
@@ -598,15 +579,12 @@ public partial class Main : Node
     {
         if (!InMenu)
         {
-            if (SeaUi.MapClick(ProvinceAtScreen(pos))) return; // a fleet order waiting for its place
             for (int i = Overlay.Hits.Count - 1; i >= 0; i--)
             {
                 if (!Overlay.Hits[i].Rect.HasPoint(pos)) continue;
                 SelectArmy(Overlay.Hits[i].ArmyId);
                 return;
             }
-            int fleet = Map.Fleets.FleetAt(Map.ScreenToWorld(pos));
-            if (fleet >= 0) { SelectFleet(fleet); return; }
         }
         int p = ProvinceAtScreen(pos);
         if (InMenu) { MenuPick(p); return; }
@@ -615,15 +593,6 @@ public partial class Main : Node
 
     void RightClick(Vector2 pos)
     {
-        if (!InMenu && SelectedArmy < 0 && SelectedFleet >= 0)
-        {
-            // The sea: our selected fleet sails for the sea zone or coast clicked.
-            var f = Sim.FindFleet(SelectedFleet);
-            int target = ProvinceAtScreen(pos);
-            SeaUi.CancelOrder();
-            if (f != null && f.Owner == Player && target >= 0) SeaUi.Order(new MoveFleetCmd(Player, f.Id, target));
-            return;
-        }
         if (InMenu || SelectedArmy < 0) return;
         var a = Sim.FindArmy(SelectedArmy);
         if (a == null || a.Owner != Player) return;
@@ -641,12 +610,17 @@ public partial class Main : Node
                 return true;
             case Key.Escape:
                 if (ModalCount > 0) Hud.CloseModal();
-                else if (SeaUi.Pending != SeaOrder.None) SeaUi.CancelOrder();
-                else if (SelectedArmy >= 0 || SelectedProvince >= 0 || SelectedFleet >= 0) { SelectArmy(-1); SelectProvince(-1); }
+                else if (!InMenu && Hud.CloseEscPanels()) { }
+                else if (SelectedArmy >= 0 || SelectedProvince >= 0) { SelectArmy(-1); SelectProvince(-1); }
                 else if (!InMenu) Dialogs.OpenPauseMenu();
                 return true;
         }
         if (ModalCount > 0) return false;
+        if (UiRegistry.I.ModeForKey(k.Keycode) is { } mode)
+        {
+            SetMapMode(mode.Id);
+            return true;
+        }
         switch (k.Keycode)
         {
             case Key.Space: if (!InMenu) TogglePause(); break;
@@ -654,10 +628,6 @@ public partial class Main : Node
             case >= Key.Kp1 and <= Key.Kp5: Speed = (int)(k.Keycode - Key.Kp1) + 1; break;
             case Key.Equal or Key.KpAdd or Key.Plus: ChangeSpeed(1); break;
             case Key.Minus or Key.KpSubtract: ChangeSpeed(-1); break;
-            case >= Key.F1 and <= Key.F8: SetMapMode((MapMode)(k.Keycode - Key.F1)); break;
-            case Key.F9: SetMapMode(MapMode.Grip); break;
-            case Key.F10: SetMapMode(MapMode.Holders); break;
-            case Key.R: if (!InMenu && Player >= 0) Hud.Realm.Toggle(Player); break;
             case Key.Home:
                 if (Player >= 0 && Sim.C(Player).Capital >= 0)
                 {
@@ -665,7 +635,10 @@ public partial class Main : Node
                     Camera.FocusOn(new Vector2(cap.CenterX, cap.CenterY));
                 }
                 break;
-            default: return false;
+            default:
+                // A registered panel's key (C chronicle, L ledger, ...).
+                if (!InMenu && !k.CtrlPressed && !k.AltPressed && !k.MetaPressed && Hud.HandlePanelKey(k.Keycode)) break;
+                return false;
         }
         Hud.MarkDirty();
         return true;
@@ -679,7 +652,7 @@ public partial class Main : Node
     /// </summary>
     void RunAutomation()
     {
-        if (args.TryGetValue("mode", out var mode) && Enum.TryParse<MapMode>(mode, true, out var mm)) Map.SetMode(mm);
+        if (args.TryGetValue("mode", out var mode)) Map.SetMode(mode); // a registered map mode's id, any case
         if (args.TryGetValue("play", out var tag))
         {
             var c = Sim.State.Countries.FirstOrDefault(x => x.Tag.Equals(tag, StringComparison.OrdinalIgnoreCase))
@@ -730,7 +703,6 @@ public partial class Main : Node
             var a = Sim.ArmiesOf(Player).FirstOrDefault();
             if (a != null) SelectArmy(a.Id);
         }
-        SeaAutomation();
         if (args.TryGetValue("dialog", out var dlg))
         {
             switch (dlg)
@@ -742,7 +714,7 @@ public partial class Main : Node
                 case "realm":
                     // The realm of the player (or the selected province's owner), with its strongest lord open.
                     int rc = Player >= 0 ? Player : FocusCountry;
-                    if (rc >= 0) Hud.Realm.Open(rc, Sim.LordsOf(rc).OrderByDescending(Sim.LordStrength).FirstOrDefault(-1));
+                    if (rc >= 0) RealmPanel.I.Open(rc, Sim.LordsOf(rc).OrderByDescending(Sim.LordStrength).FirstOrDefault(-1));
                     break;
                 case "peace":
                     var w = Player >= 0 ? Sim.WarsOf(Player).FirstOrDefault() : null;
@@ -800,79 +772,8 @@ public partial class Main : Node
         if (screenshotPath != null) autoFrames = args.TryGetValue("frames", out var f) ? int.Parse(f) : 20;
     }
 
-    /// <summary>
-    /// The sea, for screenshots: --select-port selects the biggest port of the played country (observing: of the realm with
-    /// the most shipping); --sea-demo arrests ships there, has them arrive at once, puts a regiment aboard, sends a second
-    /// fleet from another port to join it, and opens the fleet panel with the camera on the port. --select-fleet opens the
-    /// played country's largest fleet (observing: the world's), with the camera on it.
-    /// </summary>
-    void SeaAutomation()
-    {
-        if (args.ContainsKey("select-fleet") && Sim.SeaOn)
-        {
-            var f = Sim.State.Sea!.Fleets.Where(x => !x.Removed && (Player < 0 || x.Owner == Player))
-                .OrderByDescending(x => x.Embarked.Count > 0).ThenByDescending(x => Sim.FleetHulls(x, true)).ThenBy(x => x.Id).FirstOrDefault();
-            if (f != null)
-            {
-                var z = Sim.Map.Provinces[f.Location];
-                Camera.FocusOn(new Vector2(z.CenterX, z.CenterY + 130 / Camera.Zoom.X));
-                SelectFleet(f.Id);
-            }
-            else GD.PushWarning("--select-fleet: no fleet");
-        }
-        bool demo = args.ContainsKey("sea-demo"), selectPort = args.ContainsKey("select-port");
-        if (!demo && !selectPort) return;
-        if (!Sim.SeaOn) { GD.PushWarning("--sea-demo/--select-port: the sea is off"); return; }
-        int c = Player;
-        if (c < 0 || Sim.RealmShipping(c) < 1)
-        {
-            // Observing, or playing a realm without ships: take the realm with the most shipping.
-            c = Sim.State.Countries.Where(x => x.Alive).OrderByDescending(x => Sim.RealmShipping(x.Id)).ThenBy(x => x.Id).First().Id;
-            if (Player >= 0) PlayAs(c);
-        }
-        var ports = Sim.ProvincesOf(c).Where(p => Sim.IsPort(p) && Sim.State.Provinces[p].Controller == c).OrderByDescending(Sim.Shipping).ThenBy(p => p).ToList();
-        if (ports.Count == 0) { GD.PushWarning($"--sea-demo: {Sim.CountryName(c)} has no port"); return; }
-        int port = ports[0];
-        // The port a little above the middle of the screen, clear of the fleet panel.
-        var pd = Sim.Map.Provinces[port];
-        Camera.FocusOn(new Vector2(pd.CenterX, pd.CenterY) + new Vector2(selectPort ? -150 : 0, demo ? 130 : 0) / Camera.Zoom.X);
-        if (selectPort) { SelectProvince(port); portScroll = 8; }
-        if (demo)
-        {
-            var f = DemoFleet(c, port, Math.Min(6000, Math.Floor(Sim.ArrestableTons(c, port))));
-            if (f == null) return;
-            // An army aboard: one standing at the port, or a fresh regiment.
-            var a = Sim.ArmiesOf(c).FirstOrDefault(x => x.Fleet == 0 && x.Location == port && x.Men <= Sim.FleetCapacity(f))
-                    ?? Sim.CreateArmy(c, port, 1, 1.0);
-            var r = Sim.Execute(new EmbarkCmd(c, f.Id, a.Id));
-            if (!r.Ok) GD.PushWarning($"--sea-demo: embark failed: {r.Text}");
-            // A second fleet from another port, sailing to join the first: shows a course on the map.
-            int other = ports.Skip(1).FirstOrDefault(p => !Sim.CoastZones(p).Contains(f.Location) && !double.IsInfinity(Sim.SeaDaysBetween(p, port)), -1);
-            if (other >= 0 && DemoFleet(c, other, Math.Min(2000, Math.Floor(Sim.ArrestableTons(c, other)))) is { } g)
-                Sim.Execute(new MoveFleetCmd(c, g.Id, port));
-            SelectFleet(f.Id, keepProvince: selectPort);
-        }
-        Hud.MarkDirty();
-    }
-
-    /// <summary>Frames until the province panel scrolls to its port section (--select-port), or -1.</summary>
-    int portScroll = -1;
-
-    /// <summary>Arrests ships at the port for a new fleet and has every lot arrive today.</summary>
-    Fleet? DemoFleet(int c, int port, double tons)
-    {
-        var r = Sim.Execute(new ArrestShipsCmd(c, port, tons));
-        if (!r.Ok) { GD.PushWarning($"--sea-demo: arrest at {Sim.ProvinceName(port)} failed: {r.Text}"); return null; }
-        var f = Sim.FleetsOf(c).Where(x => x.Port == port).OrderByDescending(x => x.Id).First();
-        foreach (var l in f.Lots) l.Arrives = Sim.State.Day;
-        f.BusyUntil = Sim.State.Day;
-        Sim.FleetVersion++;
-        return f;
-    }
-
     void AutomationStep()
     {
-        if (portScroll > 0 && --portScroll == 0) Hud.Province.ScrollIntoView(SeaUi.PortHeader);
         if (autoFrames < 0) return;
         // "x,y[,r];x,y...|x,y..." : left (or right with r) clicks in screen pixels, sent through the normal input path.
         // Groups separated by "|" are sent 20 frames apart (so a dialog opened by one group exists for the next); the
