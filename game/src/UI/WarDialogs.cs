@@ -7,6 +7,23 @@ namespace Game;
 /// <summary>Declaring war (aim, provinces, justification, expected allies), negotiating peace, and answering AI offers.</summary>
 public static class WarDialogs
 {
+    [UiModule]
+    static void Register(UiRegistry r)
+    {
+        // "--panel=declare-war:<tag or id>" and "--panel=peace[:<war id>]" (the player's first war by default).
+        r.Panel(new PanelSpec { Id = "declare-war", Title = "Declare war", Dock = Dock.Modal, Order = 120, Open = arg => DeclareWar(UiArgs.Country(arg)) });
+        r.Panel(new PanelSpec
+        {
+            Id = "peace", Title = "Peace", Dock = Dock.Modal, Order = 121,
+            Open = arg =>
+            {
+                var main = Main.I;
+                int id = int.TryParse(arg, out int n) ? n : main.Player >= 0 ? main.Sim.WarsOf(main.Player).FirstOrDefault()?.Id ?? -1 : -1;
+                if (id >= 0 && main.Sim.FindWar(id) != null) Peace(id);
+            },
+        });
+    }
+
     static Hud Hud => Main.I.Hud;
 
     static PanelContainer Frame(int width, params Control[] content)

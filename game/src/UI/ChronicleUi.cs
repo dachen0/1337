@@ -4,9 +4,10 @@ using Sim;
 namespace Game;
 
 /// <summary>
-/// What the chronicle and ledger panels share: their top-bar buttons (which also take the keys C and L, Escape to
-/// close, and the automation flags), the panels themselves (built on first use), jumps to places, people and realms,
-/// the panels' theme and the series colours of the ledger's charts.
+/// What the chronicle and ledger panels share: their registration (top-bar buttons, the keys C and L, Escape to
+/// close, and the automation flags "--chronicle[=annals|entries|world]" and "--ledger[=chart|table|series key]"),
+/// the panels themselves (built on first use), jumps to places, people and realms, the panels' theme and the series
+/// colours of the ledger's charts.
 /// </summary>
 public static class ChronicleUi
 {
@@ -34,8 +35,26 @@ public static class ChronicleUi
         }
     }
 
-    /// <summary>The two top-bar buttons. The only thing the HUD needs to know about the chronicle.</summary>
-    public static Control TopBarButtons() => new ChronicleButtons();
+    [UiModule]
+    static void Register(UiRegistry r)
+    {
+        r.Panel(new PanelSpec
+        {
+            Id = "chronicle", Title = "Chronicle", Dock = Dock.Right, Order = 60, PlayerOnly = false,
+            Open = how => { if (LedgerOpen) ledger!.Visible = false; Chronicle.Open(how); },
+            IsOpen = () => ChronicleOpen, Close = () => chronicle!.Visible = false, Toggle = ToggleChronicle,
+            Key = Key.C, Flag = "chronicle", Button = TopBarSlot.Right, ButtonText = "Chronicle",
+            Tip = "The annals of your realm and of the world, and every recorded happening. (C)",
+        });
+        r.Panel(new PanelSpec
+        {
+            Id = "ledger", Title = "Ledger", Dock = Dock.Screen, Order = 61, PlayerOnly = false,
+            Open = how => { if (ChronicleOpen) chronicle!.Visible = false; Ledger.Open(how); },
+            IsOpen = () => LedgerOpen, Close = () => ledger!.Visible = false, Toggle = ToggleLedger,
+            Key = Key.L, Flag = "ledger", Button = TopBarSlot.Right, ButtonText = "Ledger",
+            Tip = "The yearly figures of every realm, as charts and tables. (L)",
+        });
+    }
 
     public static void ToggleChronicle()
     {
@@ -290,50 +309,5 @@ public static class ChronicleUi
         all.AddRange(living);
         all.AddRange(fallen);
         return all;
-    }
-}
-
-/// <summary>
-/// The top-bar buttons. Also listens for C (chronicle), L (ledger) and Escape (close), and opens a panel when the
-/// game is started with "--chronicle[=annals|entries|world]" or "--ledger[=chart|table|series key]" (automation).
-/// </summary>
-public partial class ChronicleButtons : HBoxContainer
-{
-    string? openChronicle, openLedger;
-
-    public override void _Ready()
-    {
-        AddThemeConstantOverride("separation", 4);
-        AddChild(Ui.Btn("Chronicle", ChronicleUi.ToggleChronicle, "The annals of your realm and of the world, and every recorded happening. (C)"));
-        AddChild(Ui.Btn("Ledger", ChronicleUi.ToggleLedger, "The yearly figures of every realm, as charts and tables. (L)"));
-        foreach (var arg in OS.GetCmdlineUserArgs())
-        {
-            if (arg == "--chronicle" || arg.StartsWith("--chronicle=")) openChronicle = arg.Contains('=') ? arg[(arg.IndexOf('=') + 1)..] : "";
-            if (arg == "--ledger" || arg.StartsWith("--ledger=")) openLedger = arg.Contains('=') ? arg[(arg.IndexOf('=') + 1)..] : "";
-        }
-    }
-
-    public override void _Process(double delta)
-    {
-        if (openChronicle == null && openLedger == null) return;
-        var main = Main.I;
-        if (main.Sim == null || main.InMenu) return;
-        if (openChronicle != null) { ChronicleUi.Chronicle.Open(openChronicle); openChronicle = null; }
-        if (openLedger != null) { ChronicleUi.Ledger.Open(openLedger); openLedger = null; }
-    }
-
-    public override void _UnhandledInput(InputEvent e)
-    {
-        if (e is not InputEventKey { Pressed: true, Echo: false } k || k.CtrlPressed || k.AltPressed || k.MetaPressed) return;
-        var main = Main.I;
-        if (main.Sim == null || main.InMenu || main.ModalCount > 0) return;
-        switch (k.Keycode)
-        {
-            case Key.C: ChronicleUi.ToggleChronicle(); break;
-            case Key.L: ChronicleUi.ToggleLedger(); break;
-            case Key.Escape when ChronicleUi.CloseAll(): break;
-            default: return;
-        }
-        GetViewport().SetInputAsHandled();
     }
 }

@@ -4,7 +4,7 @@ using Sim;
 namespace Game;
 
 /// <summary>The selected army: strength, morale, orders.</summary>
-public partial class ArmyPanel : PanelContainer
+public partial class ArmyPanel : PanelContainer, IHudPanel
 {
     ColorRect swatch = null!;
     Label title = null!, men = null!, moraleText = null!, status = null!, hint = null!, supply = null!, attrition = null!;
@@ -13,6 +13,22 @@ public partial class ArmyPanel : PanelContainer
     int builtFor = -1;
     (int Army, int Version, int Commander) commandFor = (-1, -1, -1);
     Sim.State.ArmyStance builtStance;
+
+    [UiModule]
+    static void Register(UiRegistry r) => r.Panel(new PanelSpec
+    {
+        Id = "army", Title = "Army", Dock = Dock.BottomCentre, Order = 20, EscCloses = false,
+        Create = () => new ArmyPanel(),
+        // "--panel=army[:<id>]": an army, the player's first by default.
+        Open = arg =>
+        {
+            var main = Main.I;
+            int id = int.TryParse(arg, out int n) ? n : main.Player >= 0 ? main.Sim.ArmiesOf(main.Player).FirstOrDefault()?.Id ?? -1 : -1;
+            if (id >= 0) main.SelectArmy(id);
+        },
+        IsOpen = () => Main.I.SelectedArmy >= 0,
+        Close = () => Main.I.SelectArmy(-1),
+    });
 
     public override void _Ready()
     {

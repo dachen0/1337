@@ -1,16 +1,17 @@
-using System.Text;
 using Godot;
-using Sim;
-using Sim.State;
 
 namespace Game;
 
-/// <summary>Root of the in-game interface. Panels refresh at most a few times per second.</summary>
+/// <summary>
+/// Root of the in-game interface: the top bar, the registered panels (<see cref="UiRegistry.Panels"/>), the map-mode
+/// bar and its pickers, the message log, the start menu, toasts and modals. Panels refresh at most a few times per
+/// second. New panels register themselves in their own files (docs/agents/ui_guide.md); nothing here names them
+/// except the three older panels other code reaches directly.
+/// </summary>
 public partial class Hud : Control
 {
     TopBar top = null!;
     public ProvincePanel Province = null!;
-    ArmyPanel army = null!;
     public CharacterPanel Characters = null!;
     public DiplomacyPanel Diplomacy = null!;
     MapModeBar modes = null!;
@@ -20,6 +21,9 @@ public partial class Hud : Control
     Label toastLabel = null!;
     double toastTime;
     readonly List<Control> modals = new();
+    readonly List<IHudPanel> refreshed = new();
+    /// <summary>Automation flags of registered panels (and --panel=id:arg) still to open once the game runs.</summary>
+    readonly List<(PanelSpec Spec, string Arg)> pendingOpen = new();
     double refreshTimer;
     bool dirty = true;
 
@@ -33,19 +37,23 @@ public partial class Hud : Control
 
         top = new TopBar();
         AddChild(top);
-        Province = new ProvincePanel();
-        AddChild(Province);
-        army = new ArmyPanel();
-        AddChild(army);
-        Characters = new CharacterPanel();
-        AddChild(Characters);
-        Diplomacy = new DiplomacyPanel();
-        AddChild(Diplomacy);
+        foreach (var spec in UiRegistry.I.Panels)
+        {
+            if (spec.Create == null) continue;
+            var node = spec.Create();
+            spec.Node = node;
+            AddChild(node);
+            if (node is IHudPanel h) refreshed.Add(h);
+        }
+        Province = (ProvincePanel)UiRegistry.I.FindPanel("province")!.Node!;
+        Characters = (CharacterPanel)UiRegistry.I.FindPanel("characters")!.Node!;
+        Diplomacy = (DiplomacyPanel)UiRegistry.I.FindPanel("diplomacy")!.Node!;
         modes = new MapModeBar();
         AddChild(modes);
         log = new MessageLog();
         AddChild(log);
-        AddChild(new TradeBar()); // markets: the good the Trade map mode shows
+        foreach (var m in UiRegistry.I.MapModes)
+            if (m.Picker != null) AddChild(m.Picker()); // e.g. the trade good (TradeUi.cs)
         menu = new MainMenuPanel();
         AddChild(menu);
 
@@ -53,6 +61,24 @@ public partial class Hud : Control
         toastBox = new PanelContainer { Visible = false, MouseFilter = MouseFilterEnum.Ignore };
         toastBox.AddChild(toastLabel);
         AddChild(toastBox);
+
+        // Automation: "--<flag>[=value]" of a panel, and "--panel=<id>[:arg]" for any panel.
+        foreach (var a in OS.GetCmdlineUserArgs())
+        {
+            var s = a.TrimStart('-');
+            int eq = s.IndexOf('=');
+            string key = eq > 0 ? s[..eq] : s, value = eq > 0 ? s[(eq + 1)..] : "";
+            if (key == "panel")
+            {
+                int colon = value.IndexOf(':');
+                var spec = UiRegistry.I.FindPanel(colon < 0 ? value : value[..colon]);
+                if (spec != null) pendingOpen.Add((spec, colon < 0 ? "" : value[(colon + 1)..]));
+                else GD.PushWarning($"--panel: no panel '{value}'");
+                continue;
+            }
+            foreach (var spec in UiRegistry.I.Panels)
+                if (spec.Flag == key) pendingOpen.Add((spec, value));
+        }
     }
 
     public void MarkDirty() => dirty = true;
@@ -67,6 +93,11 @@ public partial class Hud : Control
 
     public override void _Process(double delta)
     {
+        if (pendingOpen.Count > 0 && Main.I.Sim != null && !Main.I.InMenu)
+        {
+            foreach (var (spec, arg) in pendingOpen) spec.Open?.Invoke(arg);
+            pendingOpen.Clear();
+        }
         refreshTimer -= delta;
         if (dirty && refreshTimer <= 0)
         {
@@ -75,10 +106,7 @@ public partial class Hud : Control
             if (Main.I.Sim == null) return;
             long perf = Perf.Start();
             top.Refresh();
-            Province.Refresh();
-            army.Refresh();
-            Characters.Refresh();
-            Diplomacy.Refresh();
+            foreach (var p in refreshed) p.Refresh();
             log.Refresh();
             menu.Refresh();
             modes.Refresh();
@@ -90,6 +118,31 @@ public partial class Hud : Control
             toastBox.Modulate = new Color(1, 1, 1, (float)Math.Clamp(toastTime, 0, 1));
             if (toastTime <= 0) toastBox.Visible = false;
         }
+    }
+
+    /// <summary>A key of a registered panel (C, L, ...): toggles it. False if no panel has that key.</summary>
+    public bool HandlePanelKey(Key k)
+    {
+        if (k == Key.None) return false;
+        var spec = UiRegistry.I.Panels.FirstOrDefault(p => p.Key == k);
+        if (spec == null) return false;
+        spec.DoToggle();
+        MarkDirty();
+        return true;
+    }
+
+    /// <summary>Esc: closes the open panels that Esc closes. False if none was open.</summary>
+    public bool CloseEscPanels()
+    {
+        bool any = false;
+        foreach (var p in UiRegistry.I.Panels)
+        {
+            if (!p.EscCloses || p.Close == null || p.IsOpen?.Invoke() != true) continue;
+            p.Close();
+            any = true;
+        }
+        if (any) MarkDirty();
+        return any;
     }
 
     public void Toast(string text, bool bad = false)
@@ -131,197 +184,5 @@ public partial class Hud : Control
     public void CloseAllModals()
     {
         while (modals.Count > 0) CloseModal();
-    }
-}
-
-/// <summary>Country summary, date and speed controls along the top of the screen.</summary>
-public partial class TopBar : PanelContainer
-{
-    ColorRect swatch = null!;
-    Label name = null!, manpower = null!, armyLabel = null!, wars = null!, date = null!, speed = null!;
-    Button pause = null!, ruler = null!, gold = null!, diplomacy = null!;
-
-    public override void _Ready()
-    {
-        SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-        swatch = Ui.Swatch(Colors.White, 18);
-        name = Ui.Text("", 17, Ui.Gold);
-        gold = Ui.Btn("", FinanceDialog.Open);
-        manpower = Ui.Text("", 0, null, " ");
-        armyLabel = Ui.Text("", 0, null, " ");
-        wars = Ui.Text("", 0, null, " ");
-        date = Ui.Text("", 16, Ui.Gold);
-        speed = Ui.Text("", 0, Ui.Dim, "Speed: 1-5 keys or +/-.  Pause: Space.");
-        pause = Ui.Btn("Pause", () => { Main.I.TogglePause(); Main.I.Hud.MarkDirty(); });
-        pause.CustomMinimumSize = new Vector2(70, 0);
-        ruler = Ui.Btn("", () => Main.I.Hud.Characters.ShowRuler(Main.I.Player, toggle: true));
-        diplomacy = Ui.Btn("Diplomacy", () => Main.I.Hud.Diplomacy.Show(Main.I.Player, toggle: true));
-        AddChild(Ui.Row(18,
-            Ui.Row(8, swatch, name), ruler, gold, manpower, armyLabel, wars, diplomacy, Ui.Spacer(), date,
-            Ui.Row(4, pause, Ui.Btn(" - ", () => Main.I.ChangeSpeed(-1)), speed, Ui.Btn(" + ", () => Main.I.ChangeSpeed(1))),
-            ChronicleUi.TopBarButtons(),
-            Ui.Btn("Menu", () => Dialogs.OpenPauseMenu(), "Save, load or quit (Esc)")));
-    }
-
-    public void Refresh()
-    {
-        var main = Main.I;
-        var sim = main.Sim;
-        date.Text = sim.Date.ToString();
-        speed.Text = $"Speed {main.Speed}";
-        pause.Text = main.Paused ? "Play" : "Pause";
-        int pc = main.Player;
-        if (pc < 0)
-        {
-            swatch.Color = Ui.Dim;
-            name.Text = "Observer";
-            ruler.Visible = false;
-            diplomacy.Visible = false;
-            gold.Visible = false;
-            manpower.Text = armyLabel.Text = "";
-            wars.Text = $"Wars in the world: {sim.State.Wars.Count}";
-            wars.TooltipText = WarList(sim, sim.State.Wars, -1);
-            return;
-        }
-        var c = sim.C(pc);
-        swatch.Color = Ui.Rgb(c.Color);
-        name.Text = c.Name;
-        var r = sim.RulerOf(pc);
-        ruler.Visible = r != null;
-        if (r != null)
-        {
-            ruler.Text = $"{sim.NameOf(r)}, {sim.AgeOf(r)}" + (c.Minority ? " (regency)" : "");
-            ruler.TooltipText = $"{sim.FullName(r)}, ruler of {c.Name}.\n" +
-                                (c.Minority ? $"Under age: a regent governs until {sim.CR.MajorityAge}.\n" : "") +
-                                "Click for the ruler, the heir, succession and family.";
-        }
-        double net = c.LastIncome - c.LastExpenses;
-        double debt = sim.TotalDebt(pc);
-        gold.Visible = true;
-        gold.Text = $"Gold {Ui.F(c.Treasury, 0)} ({Ui.Signed(net)})" + (debt > 0 ? $"  Debt {Ui.F(debt, 0)}" : "");
-        gold.AddThemeColorOverride("font_color", net < 0 || c.Finance.Loans.Any(l => l.Lender == LenderKind.Forced || l.Arrears > 0) ? Ui.Bad : Ui.TextColor);
-        gold.TooltipText = FinanceDialog.BudgetTooltip(sim, pc);
-        manpower.Text = $"Manpower {Ui.K(c.Manpower)} / {Ui.K(c.MaxManpower)}";
-        manpower.TooltipText = $"Men available to recruit and reinforce.\nRecovers {Ui.K(c.MaxManpower / Math.Max(1, sim.D.ManpowerRecoveryMonths))} per month.\n" +
-                               $"Mostly comes from peasants; barracks and hills add more.";
-        var mine = sim.ArmiesOf(pc).ToList();
-        armyLabel.Text = $"Army {mine.Sum(a => a.Regiments)} reg ({Ui.K(mine.Sum(a => a.Men))})";
-        armyLabel.TooltipText = $"{mine.Count} armies. Upkeep {Ui.F(sim.ArmyUpkeep(pc), 2)} gold per month.\n" +
-                                $"Recruit in a province you own (select it on the map).";
-        int calls = sim.State.Diplomacy.Calls.Count(x => x.Called == pc);
-        diplomacy.Visible = true;
-        diplomacy.Text = calls > 0 ? $"Diplomacy ({calls} call{(calls > 1 ? "s" : "")} to arms)" : "Diplomacy";
-        diplomacy.TooltipText = calls > 0 ? "Allies call us to war: answer in the diplomacy panel." : "Our alliances, truces, claims and the opinions of other courts.";
-        var myWars = sim.WarsOf(pc);
-        wars.Text = myWars.Count == 0 ? "At peace" : $"Wars: {myWars.Count}";
-        wars.AddThemeColorOverride("font_color", myWars.Count == 0 ? Ui.Good : Ui.Bad);
-        wars.TooltipText = myWars.Count == 0 ? "Not at war. Select a foreign province to declare war." : WarList(sim, myWars, pc);
-    }
-
-    static string WarList(Simulation sim, List<War> list, int pov)
-    {
-        if (list.Count == 0) return "No wars.";
-        var sb = new StringBuilder();
-        foreach (var w in list.Take(25))
-        {
-            int side = pov >= 0 ? pov : w.Attacker;
-            static string Side(Simulation sim, List<int> l) => sim.CountryName(l[0]) + (l.Count > 1 ? $" and {l.Count - 1} all{(l.Count > 2 ? "ies" : "y")}" : "");
-            sb.AppendLine($"{w.Name}: {Side(sim, w.Attackers)} vs {Side(sim, w.Defenders)}, war score {Ui.Signed(sim.WarScore(w, side), 0)}% " +
-                          $"for {sim.CountryName(side)}, since {new Date(w.StartDay).ToShort()}");
-        }
-        if (list.Count > 25) sb.AppendLine($"... and {list.Count - 25} more");
-        return sb.ToString().TrimEnd();
-    }
-}
-
-public partial class MapModeBar : PanelContainer
-{
-    readonly List<Button> buttons = new();
-
-    static readonly (MapMode Mode, string Label, string Tip)[] Modes =
-    {
-        (MapMode.Political, "Political", "Who owns what (F1). Stripes show occupation."),
-        (MapMode.Terrain, "Terrain", "Terrain types (F2)."),
-        (MapMode.Population, "Population", "Population size (F3)."),
-        (MapMode.Culture, "Culture", "Largest culture in each province (F4)."),
-        (MapMode.Religion, "Religion", "Largest religion in each province (F5)."),
-        (MapMode.Goods, "Goods", "Trade goods produced (F6)."),
-        (MapMode.Economy, "Economy", "Monthly income each province gives its owner (F7)."),
-        (MapMode.Diplomacy, "Diplomacy", "Relations of your (or the selected) country (F8): green own and subjects, blue allies, light blue guarantees, " +
-                                         "purple overlord, teal fighting beside us, red at war, orange truce, pink land we claim; others shaded by their opinion of us."),
-        (MapMode.Supply, "Supply", "Food for armies. With an army selected: how well each province would feed it (red: hungry, green: fed). Otherwise: men each province's land feeds a month."),
-        (MapMode.Devastation, "Devastation", "Land stripped by foraging, raids, sieges and battles; it recovers over years."),
-        (MapMode.Disease, "Disease", "Epidemics: red where an outbreak is running, darker the more people are sick; blue where survivors of past waves are immune."),
-        (MapMode.Harvest, "Harvest", "This year's harvest against a normal year: red poor, yellow normal, green good. Dark red: famine."),
-        (MapMode.Climate, "Climate", "Climate of each province: from tropical rainforest and desert to oceanic, continental and tundra (map/geography.json)."),
-        (MapMode.Rainfall, "Rainfall", "Rain a year: ochre is parched (under 200 mm), green moist, blue very wet (over 2000 mm)."),
-        (MapMode.Trade, "Trade", "Markets and their hinterlands, and last month's trade between them (thicker lines for more value). Pick a good above to see its price against the world."),
-    };
-
-    public override void _Ready()
-    {
-        SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight, LayoutPresetMode.KeepSize, 8);
-        GrowHorizontal = GrowDirection.Begin;
-        GrowVertical = GrowDirection.Begin;
-        var row = Ui.Row(4);
-        foreach (var (mode, label, tip) in Modes)
-        {
-            var b = Ui.Btn(label, () => Main.I.SetMapMode(mode), tip);
-            b.ToggleMode = true;
-            b.AddThemeFontSizeOverride("font_size", 13); // fifteen modes fit beside the message log
-            buttons.Add(b);
-            row.AddChild(b);
-        }
-        AddChild(row);
-    }
-
-    public void Refresh()
-    {
-        for (int i = 0; i < Modes.Length; i++) buttons[i].SetPressedNoSignal(Main.I.Map.Mode == Modes[i].Mode);
-    }
-}
-
-public partial class MessageLog : PanelContainer
-{
-    VBoxContainer list = null!;
-    int seenSerial = -1;
-
-    public override void _Ready()
-    {
-        SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft, LayoutPresetMode.KeepSize, 8);
-        GrowVertical = GrowDirection.Begin;
-        MouseFilter = MouseFilterEnum.Pass;
-        list = Ui.Column(1);
-        list.CustomMinimumSize = new Vector2(440, 0);
-        AddChild(list);
-    }
-
-    public void Refresh()
-    {
-        var sim = Main.I.Sim;
-        if (sim.MessageSerial == seenSerial) return;
-        seenSerial = sim.MessageSerial;
-        Ui.Clear(list);
-        int player = Main.I.Player;
-        var shown = sim.Messages
-            .Where(m => player >= 0 ? m.Countries.Contains(player) || m.Kind == MessageKind.Major : m.Kind is MessageKind.Major or MessageKind.Peace or MessageKind.War)
-            .TakeLast(5).ToList();
-        if (shown.Count == 0) list.AddChild(Ui.Text("No news yet.", 13, Ui.Dim));
-        foreach (var m in shown)
-        {
-            var color = m.Kind switch
-            {
-                MessageKind.Good or MessageKind.Peace => Ui.Good,
-                MessageKind.Bad => Ui.Bad,
-                MessageKind.War => new Color(0.98f, 0.66f, 0.45f),
-                MessageKind.Major => Ui.Gold,
-                _ => Ui.TextColor,
-            };
-            var line = Ui.Text($"{new Date(m.Day).ToShort()}  {m.Text}", 12, color, m.Text);
-            line.CustomMinimumSize = new Vector2(440, 0);
-            line.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-            list.AddChild(line);
-        }
-        ResetSize();
     }
 }
