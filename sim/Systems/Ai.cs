@@ -221,7 +221,7 @@ public sealed partial class Ai
         var t = PeaceTerms.White(c.Id);
         // A small realm wholly in our hands, with its capital, is taken whole (not by rebels: they fight for their own land).
         var theirs = s.ProvincesOf(enemy);
-        if (attacker && w.Aim != WarAimKind.Independence && theirs.Count <= D.AiAnnexMaxProvinces && s.WhollyOccupied(w, enemy, c.Id))
+        if (attacker && !Simulation.IsRising(w.Aim) && theirs.Count <= D.AiAnnexMaxProvinces && s.WhollyOccupied(w, enemy, c.Id))
         {
             var whole = t with { Provinces = theirs.OrderBy(p => p).ToArray() };
             if (s.PeaceCost(w, enemy, whole) <= budget) return whole;

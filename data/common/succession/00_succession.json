@@ -1,0 +1,132 @@
+// Contested successions, depositions and wars for the throne (docs/design/succession_wars.md). Files in
+// common/succession/ are merged by top-level key. Claims and the lords' leanings are in points (roughly 0-100);
+// shares are 0..1 of the lords' weight (the men each can bring); chances are monthly unless named yearly.
+// Sources: docs/research/demography_and_succession.md (§B: contests, depositions, minorities, attainders) and
+// docs/research/unions_and_titles.md; calibration targets in data/plausibility/40_succession.json.
+{
+  "enabled": true,
+
+  // Claims. The heir by law is the strongest claimant; the next in line, the first of the other line (the male line
+  // where women inherit, the line through women where they do not) and adult men of the royal blood follow. Through a
+  // woman a claim is weaker where the law prefers men (Edward III 1328) and much weaker where it excludes them.
+  "heir_by_law": 40,
+  "second_in_line": 25,
+  "line_step": 0.6,                 // each further place in a line: × this
+  "royal_blood": 20,                // a descendant of a king of this realm within four generations
+  "royal_blood_step": 0.7,          // × this for each generation further from the king
+  "through_woman_male_preference": -10,
+  "through_woman_agnatic": -25,
+  "a_woman": -15,                   // ~70% of female successions were contested (research §B)
+  "queen_precedent": 5,             // each queen who reigned in her own right strengthens the next woman's claim
+  "minor_per_year": -2,             // per year under majority (a child of 6: -20)
+  "leader_per_point": 1,            // per point of martial skill above 5: a proven leader (1399, 1461)
+  "mad_or_ill": -20,                // Charles VI, Henry VI
+  "crowned": 25,                    // the anointed king holds the capital, the treasury and the seal
+  "reign_per_year": 1,
+  "reign_cap": 15,
+  "usurper": -20,                   // a crown taken by deposition or war is weaker for a generation (Henry IV, Henry VII)
+  "usurper_years": 20,
+  "deposed_king": 10,               // recorded claims: a deposed king and his line
+  "sworn_heir": 15,                 // the lords swore to him (Koszyce 1374, Treaty of Wallingford 1153)
+  "lost_contest": 5,
+  "inherited_claim": 5,
+  "rules_other": -15,               // a king elsewhere is a weaker candidate (but unions happen: Castile 1474, Poland 1386)
+  "foreign": -10,                   // of another culture than the realm
+  "claim_fade_years": 40,           // recorded claims die out within two generations unless pressed
+  "max_candidates": 6,
+
+  // Contests. A death opens a contest when the heir by law leads a rival by less than contest_margin or a rival has
+  // rival_backing; the lords decide once the news has reached the farthest great lord (plus decide_extra_days).
+  // Civil wars followed ~5% of successions under primogeniture, ~18% under other rules (research §B).
+  "contest_margin": 20,
+  "rival_backing": 0.15,
+  "contest_accept": 0.65,           // two thirds: a candidate so backed is accepted (or the heir set aside without war)
+  "contest_war": 0.25,              // a runner-up with a quarter of the lords and an adult to lead goes to war
+  "decide_extra_days": 14,
+  "decide_min_days": 30,
+  "decide_max_days": 90,
+
+  // The lords' choice: each lord scores each candidate by named terms; three fixed bandwagon rounds.
+  "claim_honour_base": 0.5,         // weight of the claim, plus the lord's honour (personality, -0.5..0.5)
+  "line_loyalty": 0.3,              // × the lord's loyalty, for the late king's line
+  "kinsman": 15,
+  "own_house": 100,
+  "borders": 10,
+  "promise": 10,                    // grants an adult candidate promises, × (0.5 + greed)
+  "bandwagon": 30,                  // × the share already with him (lords join the winner, 1399, 1485)
+  "bandwagon_rounds": 3,
+  "minor_or_woman_suits_ambitious": 10,
+  "wait_margin": 5,                 // a lord of low honour with two candidates this close waits to see who wins
+  "grievance_weight": 0.5,          // grievances against the crown count against the incumbent
+  "house_memory_weight": 1,
+
+  // Usurpation and deposition: a claimant weighs the lords' backing against a weakened incumbent. Deposition or
+  // domestic murder: 0.7% a ruler-year under primogeniture, 2.8% otherwise; about 1.4 a realm-century (research §B).
+  "claimant_min_claim": 30,
+  "rise_share": 0.35,
+  "rise_share_foreign": 0.25,       // a pretender with foreign troops behind him rises on less (1399, 1485)
+  "rise_rate": 0.05,                // monthly chance at full backing, scaled by how far above rise_share
+  "depose_share": 0.7,              // abandoned by seven lords in ten, a king is deposed without a battle (1327, 1399)
+  "vulnerable_minor": -15,
+  "vulnerable_mad": -25,
+  "vulnerable_ill": -10,
+  "vulnerable_captive": -30,        // John II of France, David II of Scotland
+  "vulnerable_defeated": -10,
+  "vulnerable_usurper": -10,
+  "vulnerable_no_son": -5,
+  "defeated_years": 3,
+  "deposition_precedent": 1.8,      // each deposition makes the next thinkable (England after 1327 and 1399)
+  "son_multiplier": 0.2,            // a king with an adult son is rarely challenged
+  "think_months": 1,
+
+  // The deposed: in England 1327-1485, Edward II, Richard II, Henry VI and Edward V all died in captivity.
+  "deposed_prison": 0.6,
+  "deposed_killed": 0.1,
+  "captive_hazard": 0.1,            // a year
+  "captive_hazard_pressed": 0.6,    // a year, while someone presses a claim or fights in his name
+  "minor_threat_multiplier": 4,     // a regent who presses his own claim: the minor's danger × this (1483)
+
+  // Risings: an aim from their structure, and a demand first. Of English baronial risings 1215-1471 most ended in
+  // terms that bound the king (1215, 1258, 1311, 1386) or in the king's removal; few made a new realm.
+  "crown_aim_share": 0.5,
+  "rising_claimant_claim": 30,
+  "edge_join_days": 10,
+  "demand_answer_days": 30,
+  "yield_odds": 60,                 // the AI crown yields when the rebels' strength outweighs the cost of yielding
+  "yield_liberties_cost": 10,
+  "yield_council_cost": 25,
+  "yield_crown_cost": 60,
+  "yield_independence_cost": 40,
+  "yield_bold": -10,
+  "yield_timid": 10,
+  "redress_memory": 15,
+  "redress_loyalty": 20,            // a charter keeps those who rose quiet for a generation...
+  "redress_years": 25,              // ...fading over this many years (Magna Carta's reissues, the Ordinances of 1311)
+  "redress_standing": 10,
+  "council_years": 5,               // the Provisions of Oxford (1258), the Lords Ordainers (1310), the Commission of 1386
+  "council_loyalty": 10,
+
+  // Wars for the throne: median 4 years, mean 6; 27% end in a claimant's death, 29% by settlement (research §B).
+  "throne_max_years": 8,
+  "throne_win_score": 40,
+  "throne_victory_lords": 0.7,
+  "compromise_months": 24,          // a stalemate this long ends with the claimant sworn heir (1153, 1420, 1460)
+  "compromise_score": 10,
+  "backer_chance": 0.02,            // monthly chance a hostile neighbour joins a war for the throne on the claimant's side
+
+  // Aftermath: two thirds of English attainders were reversed in time, a third under Henry VII (research §B).
+  "execution_chance": 0.25,
+  "restore_chance_secure": 0.1,     // a year
+  "restore_chance_insecure": 0.03,
+  "house_memory_half_life_years": 30,
+  "memory_executed": -25,
+  "memory_fought_for": 10,
+  "memory_deposed": -25,
+  "precedent_count": 2,             // France excluded women after two choices of a man over a lawful heiress (1316, 1328)
+
+  // Regency politics: about a quarter of accessions were of minors; 12% of minors were deposed or killed (research §B).
+  "regency_alienation": 0.02,       // monthly chance the regent grants domain to his party
+  "regency_shut_out": -2,           // grievance of lords outside his circle
+  "regent_majority": 0.5,
+  "secure_cost_months": 6,          // months of crown income given to the lords to swear to the heir
+}

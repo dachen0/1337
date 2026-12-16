@@ -112,7 +112,7 @@ public sealed class WarCollector : StatsCollector
             {
                 Id = w.Id, Start = w.StartDay, Attacker = w.Attacker, Defender = w.Defender,
                 SouthernStart = cap >= 0 && sim.Latitude(cap) < 0,
-                Rising = w.Aim == WarAimKind.Independence,
+                Rising = Simulation.IsRising(w.Aim),
             };
             wars[w.Id] = rec;
             active.Add(rec);

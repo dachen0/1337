@@ -141,6 +141,7 @@ public sealed partial class Simulation
         if (AtWarAny(c)) chance *= 2;
         chance = 1 - Math.Pow(1 - Math.Min(1, chance), LordThinkMonths); // a monthly chance, over the half-year
         if (!Rng.Chance(chance)) return false;
+        if (SR.Enabled) return RiseOrDemand(l, rebels);
         Revolt(l, rebels);
         return true;
     }
@@ -154,7 +155,8 @@ public sealed partial class Simulation
         var l = LordById(lordId);
         if (l == null || !l.Alive || LordHead(l) is not { } head || !IsAdult(head) || l.Seat == State.Countries[l.Realm].Capital || RealmRuledBy(head.Id) >= 0) return -1;
         var (rebels, _, _) = RevoltOdds(l);
-        return Revolt(l, rebels);
+        var plan = SR.Enabled ? PlanRising(l, rebels) : null;
+        return Revolt(l, plan?.Rebels ?? rebels, plan);
     }
 
     /// <summary>Who would rise with a lord, and the strength of the rebels against the crown's side.</summary>
@@ -179,8 +181,11 @@ public sealed partial class Simulation
     /// <summary>
     /// The rising: the leader's head becomes the ruler of a new country made of the rebels' lands (the leader's as
     /// its domain, the others' as its lordships), with armies of their retinues and levies, at war with the crown.
+    /// With a <paramref name="plan"/> (SuccessionRisings.cs) the war is fought for the plan's aim, and a claimant who
+    /// is not the leader's head rules the rebel country in its place; <paramref name="counted"/>: the rising was
+    /// already counted when its demand was made.
     /// </summary>
-    internal int Revolt(Lord leader, List<int> rebels)
+    internal int Revolt(Lord leader, List<int> rebels, RisingPlan? plan = null, bool counted = false)
     {
         int crown = leader.Realm;
         var head = LordHead(leader)!;
@@ -206,7 +211,7 @@ public sealed partial class Simulation
         var cr = RealmOf(id);
         cr.Type = RealmOf(crown).Type;
         cr.RebelFrom = crown;
-        RealmOf(crown).Revolts++;
+        if (!counted) RealmOf(crown).Revolts++;
         RealmOf(crown).Rebels.Add(id);
         int landsBefore = 0;
 
@@ -238,7 +243,9 @@ public sealed partial class Simulation
         foreach (var ch in State.Characters)
             if (ch.Alive && ch.House == house.Id && ch.Country == crown && RealmRuledBy(ch.Id) < 0) MoveTo(ch, id);
         EndLord(leader, LordEnd.Seceded);
-        Crown(id, head, HowRising, null);
+        var claimant = plan?.Aim == RisingAim.Crown && plan.Claimant is { Alive: true } pc && RealmRuledBy(pc.Id) < 0 ? plan.Claimant : null;
+        Crown(id, claimant ?? head, HowRising, null);
+        if (plan != null) RecordRising(id, crown, plan, house.Id);
         foreach (var (seat, m) in armies)
         {
             int regiments = (int)Math.Round(m / D.RegimentSize);
@@ -250,13 +257,23 @@ public sealed partial class Simulation
         RecomputeGrip(crown);
         RecomputeGrip(id);
         ScheduleRealmMonth(id);
-        StartWar(id, crown, WarAimKind.Independence, callAllies: false);
+        StartWar(id, crown, plan != null ? WarAimOf(plan.Aim) : WarAimKind.Independence, callAllies: false);
         string with = rebels.Count > 1 ? $", joined by {rebels.Count - 1} other lord{(rebels.Count > 2 ? "s" : "")}," : "";
-        Post(MessageKind.Major, $"{FullName(head)} has risen in revolt against {old.Name}{with} and rules {country.Name} as its own " +
+        string aim = plan == null ? $"and rules {country.Name} as its own" : plan.Aim switch
+        {
+            RisingAim.Crown when claimant != null => $"for {(claimant == head ? "his own" : $"{FullName(claimant)}'s")} claim to the crown",
+            RisingAim.Crown => "to force a council of the lords on the king",
+            RisingAim.Independence => $"for the independence of {country.Name}",
+            _ => "for redress of their grievances",
+        };
+        Post(MessageKind.Major, $"{FullName(head)} has risen in revolt against {old.Name}{with} {aim} " +
                                 $"({ProvincesOf(id).Count} provinces, {men / 1000:F1}k men)!", crown, id);
-        ChronicleTag("revolt", Importance.Major, ProvincesOf(id).ToArray(), new[] { head.Id });
-        Ledger.Track("revolts", 1, crown);
-        Ledger.Track("revolts", 1);
+        ChronicleTag("revolt", Importance.Major, ProvincesOf(id).ToArray(), claimant != null && claimant != head ? new[] { head.Id, claimant.Id } : new[] { head.Id });
+        if (!counted)
+        {
+            Ledger.Track("revolts", 1, crown);
+            Ledger.Track("revolts", 1);
+        }
         return id;
     }
 
@@ -305,14 +322,17 @@ public sealed partial class Simulation
                 bool seatFallen = seat < 0 || (State.Provinces[seat].Controller != i && AtWar(State.Provinces[seat].Controller, i));
                 bool hostGone = !ArmiesOf(i).Any() && cr.RebelScore <= -RR.RevoltCollapseScore;
                 if (seatFallen || hostGone) Attaint(i, c, seatFallen ? "its seat has fallen" : "its host is broken");
+                else if (SR.Enabled && RisingCheck(i, c, war)) { }
                 // A rising does not smoulder for ever: after revolt_max_years it ends as the war stands.
-                else if (State.Day - war.StartDay >= RR.RevoltMaxYears * 365)
+                else if (State.Day - war.StartDay >= (SR.Enabled ? RisingMaxYears(i) : RR.RevoltMaxYears) * 365)
                 {
-                    if (cr.RebelScore >= RR.RevoltIndependenceScore && CanStandAlone(i) && CanLeave(i, c)) WinIndependence(i, c);
+                    if (SR.Enabled) EndRising(i, c, atPeace: false);
+                    else if (cr.RebelScore >= RR.RevoltIndependenceScore && CanStandAlone(i) && CanLeave(i, c)) WinIndependence(i, c);
                     else if (cr.RebelScore < RR.RevoltTermsScore) Attaint(i, c, "its cause is lost");
                     else SubmitOnTerms(i, c);
                 }
             }
+            else if (SR.Enabled) EndRising(i, c, atPeace: true);
             else if (cr.RebelScore >= RR.RevoltIndependenceScore && ProvincesOf(i).Count >= cr.RebelLands && CanStandAlone(i) && CanLeave(i, c))
                 WinIndependence(i, c);
             // A peace that cost the rebels land, or found them short of revolt_terms_score, gives them no terms.
@@ -325,6 +345,7 @@ public sealed partial class Simulation
 
     void WinIndependence(int rebelId, int crown)
     {
+        RisingClosed(rebelId, 2);
         RealmOf(rebelId).RebelOutcome = 2;
         RealmOf(crown).RevoltsWon++;
         // The leader of the rising is now a ruler (until then the rising's "reign" is not one).
@@ -362,7 +383,6 @@ public sealed partial class Simulation
     {
         var r = RR;
         int mine = ProvincesOf(rebel).Count, theirs = crown >= 0 && crown < State.Countries.Count ? ProvincesOf(crown).Count : 0;
-        double share = mine + theirs > 0 ? (double)mine / (mine + theirs) : 1;
         double days = r.GripMaxDays;
         int seat = State.Countries[rebel].Capital;
         var seats = crown >= 0 && crown < State.Countries.Count && State.Countries[crown].Alive ? CrownSeats(crown) : new List<int>();
@@ -374,7 +394,18 @@ public sealed partial class Simulation
             double d = GripDistance(seat);
             if (double.IsFinite(d)) days = d;
         }
-        bool foreign = crown >= 0 && crown < State.Countries.Count && State.Countries[rebel].PrimaryCulture != State.Countries[crown].PrimaryCulture;
+        return CanLeaveFrom(days, State.Countries[rebel].PrimaryCulture, mine, theirs, crown, b);
+    }
+
+    /// <summary>
+    /// The test of <see cref="CanLeave"/> from its parts (also before a rising, from a lord's seat): days from the
+    /// crown's nearest seat, the rebels' culture, their provinces and the crown's.
+    /// </summary>
+    public bool CanLeaveFrom(double days, int culture, int mine, int theirs, int crown, Breakdown? b = null)
+    {
+        var r = RR;
+        double share = mine + theirs > 0 ? (double)mine / (mine + theirs) : 1;
+        bool foreign = crown >= 0 && crown < State.Countries.Count && culture >= 0 && culture != State.Countries[crown].PrimaryCulture;
         double need = foreign ? r.RevoltIndependenceDays / 2 : r.RevoltIndependenceDays;
         b?.Add($"Its seat is {days:F0} days from the crown's nearest seat (it needs {need:F0}{(foreign ? ": its people are not the crown's" : "")})", days - need);
         b?.Add($"It holds {share:P0} of the realm's land (it must hold less than {r.RevoltIndependenceMaxShare:P0})", r.RevoltIndependenceMaxShare - share);
@@ -384,6 +415,7 @@ public sealed partial class Simulation
     void Crushed(int rebelId, int crown, bool attainted)
     {
         var rebel = State.Countries[rebelId];
+        RisingClosed(rebelId, 1);
         RealmOf(rebelId).RebelOutcome = 1;
         RealmOf(crown).RevoltsCrushed++;
         foreach (int id in LordsOf(crown)) Remember(State.Realm.Lords[id], $"Saw the rising of {rebel.Name} crushed", RR.RevoltCrushed);
@@ -403,6 +435,7 @@ public sealed partial class Simulation
         var rebel = State.Countries[rebelId];
         var head = Ch(rebel.Ruler);
         var lands = ProvincesOf(rebelId).ToList();
+        if (SR.Enabled) OnAttainted(rebelId, crown);
         foreach (int p in lands)
         {
             SetOwner(p, crown);
@@ -417,21 +450,24 @@ public sealed partial class Simulation
         SyncHoldings();
         realmSeenOwnership = OwnershipVersion;
         Patronage(crown, lands.Where(p => State.Provinces[p].Owner == crown && State.Provinces[p].Holder < 0).ToList(), rebel.Name);
+        CarryOutExecution();
     }
 
     /// <summary>
     /// A rising that ends in a peace short of independence: the rebel house submits and holds what it still has as a
     /// lordship of the crown again, with a privilege it lacked (if there is one to win) and the memory of the terms.
     /// </summary>
-    void SubmitOnTerms(int rebelId, int crown)
+    void SubmitOnTerms(int rebelId, int crown, bool victory = false)
     {
         var cr = RealmOf(rebelId);
         var rebel = State.Countries[rebelId];
         var head = rebel.Ruler >= 0 ? Ch(rebel.Ruler) : null;
-        int house = head?.House ?? -1;
+        // A rising for a claimant is led by a lord's house, not the claimant's: that house comes back as the lordship.
+        int house = RisingRecord(rebelId)?.LeaderHouse is int lh && lh >= 0 ? lh : head?.House ?? -1;
         var lands = ProvincesOf(rebelId).ToList();
+        RisingClosed(rebelId, 3);
         cr.RebelOutcome = 3;
-        RealmOf(crown).RevoltsSettled++;
+        if (!victory) RealmOf(crown).RevoltsSettled++;
         int seat = lands.Contains(rebel.Capital) ? rebel.Capital : lands.Count > 0 ? lands[0] : -1;
         // The rebel's own lords come back with it, under the crown, and share the terms it won.
         foreach (int id in LordsOf(rebelId).ToList())
@@ -454,6 +490,7 @@ public sealed partial class Simulation
             ScheduleLord(l.Id);
         }
         RecomputeGrip(crown);
+        if (victory) return;
         Post(MessageKind.Major, $"The rising of {rebel.Name} has ended: House {(house >= 0 ? HouseById(house)?.Name : "?")} submits to {CountryName(crown)} on terms.", crown);
         ChronicleTag("revolt", Importance.Notable);
     }

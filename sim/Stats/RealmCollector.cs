@@ -162,11 +162,14 @@ public sealed class RealmCollector : StatsCollector
             terms += cr.RevoltsSettled;
             won += cr.RevoltsWon;
         }
-        int ended = crushed + terms + won;
-        string mix = $"{ended} risings ended: {crushed} crushed, {terms} on terms, {won} independent; {rv2 - revoltsAtStart} began";
+        // Risings for the crown that won put their claimant on the throne (Succession.cs): an end of their own.
+        int crowned = sim.State.Succession.Stats.RisingsDeposed;
+        int ended = crushed + terms + won + crowned;
+        string mix = $"{ended} risings ended: {crushed} crushed, {terms} on terms, {won} independent, {crowned} crowned their claimant; {rv2 - revoltsAtStart} began";
         r.Set("realm.revolts_crushed_share", ended > 0 ? (double)crushed / ended : null, mix);
         r.Set("realm.revolts_terms_share", ended > 0 ? (double)terms / ended : null, mix);
         r.Set("realm.revolts_independent_share", ended > 0 ? (double)won / ended : null, mix);
+        r.Set("realm.revolts_crown_share", ended > 0 ? (double)crowned / ended : null, mix);
         r.Set("realm.defections_all_per_century", countryMonths > 0 ? (d - defectionsAtStart) / (countryMonths / 1200) : null,
             $"{d - defectionsAtStart} defections in all realms, per realm-century");
     }
