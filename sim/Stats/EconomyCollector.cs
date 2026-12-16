@@ -22,6 +22,9 @@ public sealed class EconomyCollector : StatsCollector
     int peaceSamples, warSamples;
     double treasurySum, revenueYearSum;
     int debtCountries, countrySamples;
+    // The deepest debt of one crown, in years of its own revenue, and whose and when.
+    double worstDebt;
+    string worstDebtNote = "no crown was in debt at a sample";
     double affordableSum;
     int affordableSamples;
     double[] countryOutput = Array.Empty<double>();
@@ -127,7 +130,16 @@ public sealed class EconomyCollector : StatsCollector
             if (!c.Alive) continue;
             income += c.LastIncome;
             countrySamples++;
-            if (c.Treasury < 0) debtCountries++;
+            if (c.Treasury < 0)
+            {
+                debtCountries++;
+                double years = -c.Treasury / Math.Max(1, 12 * c.LastIncome);
+                if (years > worstDebt)
+                {
+                    worstDebt = years;
+                    worstDebtNote = $"{sim.CountryName(c.Id)} in {sim.Date.Year}: {c.Treasury:F0} gold against {12 * c.LastIncome:F0} a year of revenue";
+                }
+            }
             double co = countryOutput[c.Id];
             if (co <= 0) continue;
             if (sim.AtWarAny(c.Id)) { warIncome += c.LastIncome; warOutput += co; warSamples++; }
@@ -205,6 +217,7 @@ public sealed class EconomyCollector : StatsCollector
         result.Set("econ.men_affordable_per_1000", affordableSamples > 0 ? affordableSum / affordableSamples : null,
             "all crowns' monthly revenue / upkeep of a man for a month (ArmyUpkeep / men), per 1,000 people");
         result.Set("econ.debt_share", Ratio(debtCountries, countrySamples), "share of country-samples with a negative treasury");
+        result.Set("econ.worst_debt_years", worstDebt, worstDebtNote);
 
         int buildings = 0;
         buildingsEnd.Clear();
