@@ -39,6 +39,7 @@ public sealed class Ai
     {
         foreach (var w in s.WarsOf(c.Id)) HandlePeace(c, w);
         if (!c.Alive) return;
+        s.AiFinance(c);
         Build(c);
         Recruit(c);
         ConsiderWar(c);
@@ -226,11 +227,11 @@ public sealed class Ai
     {
         bool atWar = s.AtWarAny(c.Id);
         double upkeepPerRegiment = D.RegimentUpkeep * Math.Max(0.1, 1 + s.CountryMod(c.Id, ModKeys.ArmyMaintenance));
-        double share = atWar ? D.AiMilitaryShareWar : D.AiMilitaryShare;
-        // Gold with nothing left to build on goes into a bigger standing army.
-        share += Math.Min(0.4, Math.Max(0, c.Treasury - 300) / 3000);
-        int target = (int)(Math.Max(0, c.LastIncome) * share / upkeepPerRegiment);
-        target = Math.Max(1, Math.Min(target, (int)(c.MaxManpower / D.RegimentSize * 1.2) + 1));
+        // The army gets what the budget leaves after the crown's ordinary charges and debts (Finance.cs).
+        double budget = s.AiMilitaryBudget(c);
+        int target = (int)(budget / upkeepPerRegiment);
+        // A realm too poor to keep even one regiment keeps none.
+        target = Math.Max(budget >= 0.5 * upkeepPerRegiment ? 1 : 0, Math.Min(target, (int)(c.MaxManpower / D.RegimentSize * 1.2) + 1));
         int current = s.ArmiesOf(c.Id).Sum(a => a.Regiments);
 
         if (current < target)
@@ -242,7 +243,7 @@ public sealed class Ai
             int where = RecruitProvince(c);
             if (where >= 0) s.Execute(new RecruitCmd(c.Id, where, n));
         }
-        else if (c.Treasury < -2 * Math.Max(1, c.LastIncome) && c.LastExpenses > c.LastIncome)
+        else if (s.AiShouldDisband(c, current, target))
         {
             var smallest = s.ArmiesOf(c.Id).Where(a => !s.InBattle(a)).OrderBy(a => a.Men).FirstOrDefault();
             if (smallest != null) s.Execute(new DisbandArmyCmd(c.Id, smallest.Id));
