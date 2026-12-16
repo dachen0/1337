@@ -42,15 +42,18 @@ public sealed partial class Simulation
     /// <summary>Thousands of rations the province eats in a year at the normal ration.</summary>
     public double FoodNeed(int p) => TotalPop(p) * D.FoodNormalRation;
 
-    /// <summary>Months the food in hand must last, counting the given month, until the next harvest comes in.</summary>
-    public int MonthsToHarvest(int month)
+    /// <summary>
+    /// Months the province's food in hand must last, counting the given month, until its next harvest comes in
+    /// (<see cref="HarvestMonth"/>: harvest_month, or by climate with geo_harvest_climate).
+    /// </summary>
+    public int MonthsToHarvest(int p, int month)
     {
-        int m = ((D.HarvestMonth - month) % 12 + 12) % 12;
+        int m = ((HarvestMonth(p) - month) % 12 + 12) % 12;
         return m == 0 ? 12 : m;
     }
 
-    /// <summary>Months the food in hand must still last after this month's share has been eaten (0 in the last month).</summary>
-    public int MonthsLeftAfterThis => MonthsToHarvest(Date.Month) - 1;
+    /// <summary>Months the province's food in hand must still last after this month's share has been eaten (0 in the last month).</summary>
+    public int MonthsLeftAfterThis(int p) => MonthsToHarvest(p, Date.Month) - 1;
 
     /// <summary>Yearly rations per head the province is eating now, spreading what it has to the next harvest.</summary>
     public double RationPerHead(int p) => State.Provinces[p].Ration;
@@ -109,38 +112,41 @@ public sealed partial class Simulation
         return sum * (1 + D.FoodLandAbundance * spare);
     }
 
-    /// <summary>Standard deviation of the province's yield factor: terrain and latitude.</summary>
+    /// <summary>
+    /// Standard deviation of the province's yield factor: terrain × climate (<see cref="HarvestSensitivity"/>: erratic
+    /// rain and short seasons with the climate layer, latitude without it).
+    /// </summary>
     public double YieldVariability(int p, Breakdown? b = null)
     {
         var t = TerrainOf(p);
-        double v = D.HarvestVariability * t.HarvestVariability;
+        // With the climate layer, terrains that stood for a climate (desert, tundra) take their swing from it instead.
+        double tv = HarvestClimate && D.GeoHarvestClimateTerrains.Contains(t.Id) ? 1 : t.HarvestVariability;
+        double v = D.HarvestVariability * tv;
         b?.Base("Typical year-to-year swing", D.HarvestVariability);
-        if (t.HarvestVariability != 1) b?.Pct(t.Name, t.HarvestVariability - 1);
-        double cold = HarvestColdness(p);
-        if (cold > 0 && D.HarvestColdVariability != 0)
-        {
-            b?.Pct("Cold climate", D.HarvestColdVariability * cold);
-            v *= 1 + D.HarvestColdVariability * cold;
-        }
-        return v;
-    }
-
-    /// <summary>0 from the equator to half-way to the pole, rising to 1 at the pole.</summary>
-    double HarvestColdness(int p)
-    {
-        double lat = (double)Map.Provinces[p].CenterY / Math.Max(1, Map.Height);
-        return Math.Clamp((Math.Abs(lat - 0.5) * 2 - 0.5) / 0.5, 0, 1);
+        if (tv != 1) b?.Pct(t.Name, tv - 1);
+        var cb = b != null ? new Breakdown() : null;
+        double climate = HarvestSensitivity(p, cb);
+        if (cb != null)
+            foreach (var l in cb.Lines)
+                if (l.Kind == Breakdown.Kind.Add) b!.Pct(l.Label, l.Value);
+                else if (l.Kind == Breakdown.Kind.Note) b!.Note(l.Label);
+        return v * climate;
     }
 
     /// <summary>The yield factor this year's weather gives the province (with any harvest modifiers).</summary>
     public double YieldFactor(int p, Breakdown? b = null)
     {
-        double z = State.Provinces[p].Weather;
+        // An irrigated valley's harvest follows its river's flood, which the rain far upstream makes (with the climate layer).
+        int src = HarvestClimate && Irrigated(p) ? FloodSource(p) : p;
+        double z = State.Provinces[src].Weather;
         double sigma = YieldVariability(p);
         // Negative skew: z − s(z² − 1)/2 keeps the mean while making failures deeper than bumper years are high.
         double skewed = z - D.HarvestSkew * (z * z - 1) / 2;
         double y = Math.Clamp(1 + sigma * skewed, D.HarvestMin, D.HarvestMax);
-        b?.Base($"Weather ({Breakdown.Signed(z, 1)} standard deviations, swing {Breakdown.Num(sigma * 100, 0)}%)", y);
+        if (src != p)
+            b?.Base($"Flood ({Breakdown.Signed(z, 1)} standard deviations of the rains upstream in {ProvinceName(src)}, swing {Breakdown.Num(sigma * 100, 0)}%)", y);
+        else
+            b?.Base($"Weather ({Breakdown.Signed(z, 1)} standard deviations, swing {Breakdown.Num(sigma * 100, 0)}%)", y);
         double mod = ProvinceMod(p, ModKeys.Harvest, b);
         double waste = -Devastation(p) * D.DevastationHarvestLoss; // campaigning: burned fields, lost seed and beasts
         if (waste < 0)
@@ -185,9 +191,9 @@ public sealed partial class Simulation
     void InitHarvest()
     {
         int next = Date.Month % 12 + 1;
-        int months = next == D.HarvestMonth ? 0 : MonthsToHarvest(next);
         for (int p = 0; p < State.Provinces.Length; p++)
         {
+            int months = next == HarvestMonth(p) ? 0 : MonthsToHarvest(p, next);
             var ps = State.Provinces[p];
             ps.Weather = 0;
             ps.HarvestFactor = 1;
@@ -201,21 +207,27 @@ public sealed partial class Simulation
         }
     }
 
+    /// <summary>
+    /// The weather field is drawn once a year, in harvest_month; each province brings in its harvest in its own
+    /// <see cref="HarvestMonth"/> (all in harvest_month without the climate layer) with the latest draw.
+    /// </summary>
     void MonthlyHarvest()
     {
-        bool harvest = Date.Month == D.HarvestMonth;
-        if (harvest) GatherHarvest();
+        int month = Date.Month;
+        if (month == D.HarvestMonth) RollWeather();
+        bool harvest = false;
+        for (int p = 0; p < Map.Count && !harvest; p++) harvest = !Map.Provinces[p].Sea && HarvestMonth(p) == month;
+        if (harvest) GatherHarvest(month);
         ConsumeFood();
-        if (harvest) HarvestMessages();
+        if (harvest) HarvestMessages(month);
     }
 
-    /// <summary>Weather, harvest, stores released, trade, and new stores put by.</summary>
-    void GatherHarvest()
+    /// <summary>Harvest in the provinces whose harvest month it is, stores released there, trade, and new stores put by.</summary>
+    void GatherHarvest(int month)
     {
-        RollWeather();
         for (int p = 0; p < State.Provinces.Length; p++)
         {
-            if (Map.Provinces[p].Sea) continue;
+            if (Map.Provinces[p].Sea || HarvestMonth(p) != month) continue;
             var ps = State.Provinces[p];
             ps.HarvestFactor = YieldFactor(p);
             ps.FamineDeathsLastYear = ps.FamineDeaths;
@@ -231,16 +243,18 @@ public sealed partial class Simulation
             ps.Stores = 0;
         }
         TradeFood();
-        // What is more than a year's normal eating goes into store, as far as there is room; the rest is eaten,
-        // brewed and fed to animals over the year (a cheap year).
+        // What is more than the normal eating to the next harvest goes into store, as far as there is room; the rest
+        // is eaten, brewed and fed to animals over the year (a cheap year).
         for (int p = 0; p < State.Provinces.Length; p++)
         {
             if (Map.Provinces[p].Sea) continue;
             var ps = State.Provinces[p];
-            double excess = ps.Food - FoodNeed(p);
+            double excess = ps.Food - FoodNeed(p) * (MonthsToHarvest(p, month) / 12.0);
             if (excess <= 0) continue;
-            ps.Stores = Math.Min(excess, StoreCapacity(p));
-            ps.Food -= ps.Stores;
+            double put = Math.Min(excess, StoreCapacity(p) - ps.Stores);
+            if (put <= 0) continue;
+            ps.Stores += put;
+            ps.Food -= put;
         }
         EconomyVersion++;
     }
@@ -248,10 +262,10 @@ public sealed partial class Simulation
     /// <summary>Each month people eat what they have spread over the months to the next harvest.</summary>
     void ConsumeFood()
     {
-        int months = MonthsToHarvest(Date.Month);
         for (int p = 0; p < State.Provinces.Length; p++)
         {
             if (Map.Provinces[p].Sea) continue;
+            int months = MonthsToHarvest(p, Date.Month);
             var ps = State.Provinces[p];
             double pop = TotalPop(p);
             if (pop <= 1e-9) { ps.Hunger = 0; ps.FoodPrice = 1; ps.Ration = D.FoodNormalRation; continue; }
@@ -423,7 +437,7 @@ public sealed partial class Simulation
         for (int p = 0; p < n; p++)
         {
             if (Map.Provinces[p].Sea) continue;
-            need[p] = FoodNeed(p);
+            need[p] = FoodNeed(p) * (MonthsToHarvest(p, Date.Month) / 12.0); // what must last to its next harvest
             before[p] = State.Provinces[p].Food;
         }
         Array.Clear(routes.Used);
@@ -468,7 +482,7 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ messages
 
-    void HarvestMessages()
+    void HarvestMessages(int month)
     {
         int c = State.PlayerCountry;
         if (c < 0 || c >= State.Countries.Count || !State.Countries[c].Alive) return;
@@ -477,6 +491,7 @@ public sealed partial class Simulation
         double worst = double.MaxValue, hungriest = 0;
         foreach (int p in ProvincesOf(c))
         {
+            if (HarvestMonth(p) != month) continue;
             var ps = State.Provinces[p];
             got += ps.Harvested;
             normal += ps.NormalHarvest;
@@ -531,7 +546,7 @@ public sealed partial class Simulation
     /// <summary>Thousands of rations that would bring the province back to the normal ration until the next harvest.</summary>
     public double FoodShortfall(int p)
     {
-        double wanted = FoodNeed(p) * MonthsLeftAfterThis / 12.0;
+        double wanted = FoodNeed(p) * MonthsLeftAfterThis(p) / 12.0;
         return Math.Max(0, wanted - State.Provinces[p].Food);
     }
 
@@ -574,7 +589,7 @@ public sealed partial class Simulation
         ps.FoodTrade += g.Rations;
         // The new food is eaten over the months left to the harvest, from now on.
         double pop = TotalPop(g.Province);
-        if (pop > 0) SetRation(ps, ps.Ration + g.Rations / Math.Max(1, MonthsLeftAfterThis) * 12 / pop);
+        if (pop > 0) SetRation(ps, ps.Ration + g.Rations / Math.Max(1, MonthsLeftAfterThis(g.Province)) * 12 / pop);
         EconomyVersion++;
         return CommandResult.Done($"Bought {g.Rations * 1000:N0} rations of grain for {ProvinceName(g.Province)} ({cost:F0} gold).");
     }

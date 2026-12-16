@@ -221,10 +221,47 @@ public sealed class Defines
     public double GeoCarriageDownstream = 0.2;
     public double GeoCarriageUpstream = 0.4;
     public int GeoNavigableClass = 2;
-    /// <summary>HarvestSensitivity: dry, erratic rainfall and short growing seasons make harvests swing more.</summary>
+    /// <summary>
+    /// Harvests read the climate layer (Geography.cs): HarvestSensitivity (dry, erratic rainfall and short growing
+    /// seasons make harvests swing more; irrigated valleys follow the flood) and HarvestMonth (earlier where it is warm).
+    /// </summary>
     public bool GeoHarvestClimate = false;
     public double GeoHarvestShortSeason = 200;
     public double GeoHarvestColdWeight = 0.6;
+    /// <summary>Weight of erratic rain in HarvestSensitivity: + this × (rainfall CV / CV at geo_harvest_reference_rain − 1) × growing season / 365.</summary>
+    public double GeoHarvestDryWeight = 0.5;
+    /// <summary>Rain (mm a year) of the temperate core whose yields swing by harvest_variability (southern England, northern France).</summary>
+    public double GeoHarvestReferenceRain = 700;
+    /// <summary>Terrains whose harvest_variability stands for their climate: with the climate layer the climate gives it instead.</summary>
+    public List<string> GeoHarvestClimateTerrains = new() { "desert", "tundra" };
+    public double GeoHarvestSensitivityMin = 0.5;
+    public double GeoHarvestSensitivityMax = 2.5;
+    /// <summary>A desert or steppe province on a river of at least this class is irrigated: the flood, not local rain, sets its harvest.</summary>
+    public int GeoIrrigationClass = 2;
+    /// <summary>HarvestMonth: grain ripens when the warmth above 5 °C since midwinter reaches this many degree-days ...</summary>
+    public double GeoHarvestDegreeDays = 1100;
+    /// <summary>... or at the latest this many days after midsummer (short northern summers: barley, oats, spring rye).</summary>
+    public double GeoHarvestLatestDays = 30;
+    /// <summary>Where the coldest month is at least this warm (°C) and this share of the rain falls in summer, crops follow the rains ...</summary>
+    public double GeoHarvestTropicC = 15;
+    public double GeoHarvestMonsoonShare = 0.6;
+    /// <summary>... and the harvest comes in this month (north of the equator; six months later south of it).</summary>
+    public int GeoHarvestWetMonth = 10;
+    /// <summary>
+    /// Campaigning reads the climate layer (Geography.cs): winter from each month's temperature, coldness from the
+    /// coldest month, the food season from the province's harvest month, no forage in deserts.
+    /// </summary>
+    public bool GeoCampaignClimate = false;
+    /// <summary>Coldness is 0 where the coldest month averages this (°C) and 1 where it averages the second.</summary>
+    public double GeoColdMildC = 22.5;
+    public double GeoColdHardC = -20;
+    /// <summary>Winter severity of a month: 0 at this mean temperature (°C) and above, 1 at this many degrees colder.</summary>
+    public double GeoWinterMildC = 13;
+    public double GeoWinterSpanC = 14;
+    /// <summary>Extra winter severity on high ground (in climate mode; the cold of tundra is in the climate already).</summary>
+    public Dictionary<string, double> GeoTerrainWinter = new() { ["mountains"] = 0.35, ["hills"] = 0.1 };
+    /// <summary>Food armies find in a desert without a river, against an average month, in every season.</summary>
+    public double GeoDesertForage = 0.25;
 
     // --- War and peace ---
     public double BattleScorePerThousand = 1.5;

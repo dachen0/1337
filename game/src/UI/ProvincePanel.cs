@@ -394,8 +394,8 @@ public partial class ProvincePanel : PanelContainer
         body.AddChild(new HSeparator());
         body.AddChild(Ui.Header("Harvest and food"));
         var d = sim.D;
-        int months = sim.MonthsLeftAfterThis;
-        string next = global::Sim.Date.MonthNames[d.HarvestMonth - 1];
+        int months = sim.MonthsLeftAfterThis(p);
+        string next = global::Sim.Date.MonthNames[sim.HarvestMonth(p) - 1];
 
         var yb = new Breakdown();
         double yieldNow = sim.YieldFactor(p, yb);
