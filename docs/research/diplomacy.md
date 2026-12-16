@@ -23,7 +23,7 @@ Confidence:
   give 1.5 points per thousand men the losers lost, 1 to 10 a battle, 40 at most. Holding the war aim adds
   1.5 points a month after a 12-month grace period, up to 25. If the attackers hold none of their aim, the
   defenders gain 0.5 a month, up to 10. Occupation counts by province value, with allies' land at half weight.
-- **Peace terms cost war score.** Each province is priced at its share of the giver's realm plus 15, at 1.5 times
+- **Peace terms cost war score.** Each province is priced at its share of the giver's realm plus 8, at 1.5 times
   if unoccupied or outside the aim, at 0.8 times if claimed. Tribute, homage and humiliation have their own prices.
   A side accepts terms that cost no more than its war score plus its willingness. Willingness grows with time,
   exhaustion, debt and lost battles; it shrinks while the side still has the strength to fight and in a young war.
@@ -69,15 +69,17 @@ Confidence:
 | aim score (`aim_score_monthly`, `max_aim_score`, grace) | 1.5 a month up to 25, after 12 months | – | points | design: holding the object of the war wins it slowly (Calais 1347, Normandy 1449–50) | tuned |
 | aim failure for defenders (`aim_fail_monthly`) | 0.5 a month up to 10 | – | points | design: the status quo is the usual end (R3: 0.6 of all conflicts) | tuned |
 | aim size (`max_aim_provinces`) | 3 | 1–3, up to ⅓ of the loser | provinces | R3 §2: transfers were usually 1–3 provinces | low |
-| province price (`province_base_cost`) | share of the realm + 15 | – | points | tuned so that land changes hands in about half of wars | tuned |
+| province price (`province_base_cost`) | share of the realm + 8 | – | points | tuned so that land changes hands in about 30–40% of wars | tuned |
 | land beyond the aim / unoccupied / claimed (`overreach_cost_factor`, `unoccupied_province_cost_factor`, `claimed_cost_factor`) | ×1.5 / ×1.5 / ×0.8 | – | price | design | tuned |
-| debellatio: realm overrun with its capital (`overrun_share`, `wholly_occupied_cost_factor`) | 75% of land by value; price ×0.5 | – | – | R3 §2 and note 4: absorption only if the capital is held and the target is small or leaderless (about 10% of major wars) | low |
+| debellatio: realm overrun with its capital (`overrun_share`, `wholly_occupied_cost_factor`) | capital and 50% of land by value; price ×0.5 | – | – | R3 §2 and note 4: absorption only if the capital is held and the target is small or leaderless (about 10% of major wars) | low |
 | tribute (`tribute_share`, `max_tribute_years`) | 10% of income a month, up to 10 years | – | – | David II's ransom: 100,000 marks at 10,000 a year (Berwick 1357; R3 §7); R3: payments in about 25% of major wars | med |
 | homage (`homage_share`, `homage_cost`) | 10% of income; 50 points | – | – | design; feudal homage of one ruler to another (Edward III to Philip VI, 1329) | UNVERIFIED |
 | family ties in opinion | up to +25 | – | opinion | Benzell and Cooke 2021 (R3 §5): kinship lowered annual war probability by 9.5 points between rival pairs | med (1495–1918) |
 | threat: size beyond 1.5×, conquests over 30 years, unjust wars over 20 (`threat_years`) | up to 20 + 30 + 15 | – | opinion | design (balance-of-power fear); no medieval measure | UNVERIFIED |
 | claims on lost land (`lost_claim_years`) | 50 | 30–100 | years | design: the English claim to Normandy (1204) was pressed again in 1417; Calais was claimed long after 1558 | UNVERIFIED |
-| AI declaration chance (`ai_war_chance`) | 0.011 | – | per country per strategic update | tuned to the war rate | tuned |
+| AI declaration chance (`ai_war_chance`) | 0.014 × aggressiveness × season × √neighbours / 2 | – | per country per strategic update | tuned to the war rate; great powers entered about five times as many wars as minor ones (R3 §1) | tuned |
+| season for war (`war_season_by_month`) | 0.2 in January, 1.0 April–August, 0.3 in November | – | factor | R3 §1: 69% of conflicts began April–September (Brecke 1400–1599, n = 108) | med |
+| season's end (`season_end_by_month`, `season_end_willingness`, `ai_season_end_talk_chance`, `season_end_months`) | peaks in November; +20 willingness and +30% talks in wars under 14 months, unless winning | – | – | R3 §1: 34% of conflicts ended in the calendar year they began, 20% in the next; note 1: one-season campaigns | low, tuned |
 | AI odds needed (`ai_war_ratio`, ×0.4 if just, ×2 under truce) | 1.5 | – | strength ratio | tuned: near-equals fought over claims; the aggressive alone fight without a cause | tuned |
 | AI unjust wars (`ai_unjust_war_factor`, `ai_unjust_war_aggressiveness`) | ×0.35, only rulers at 1.2+ aggressiveness | – | – | tuned to about 5% of wars | tuned |
 | AI peace talks (`ai_peace_talk_chance`, `ai_decisive_war_score`) | 5% a strategic update; always at 50+ war score or willingness 60+ | – | – | tuned to the length bins | tuned |
@@ -85,40 +87,64 @@ Confidence:
 
 ## Calibration against R3
 
-AI-only runs from 1337, 100 years. The CLI figures are seed 1 (`run --years 100 --check --war-list`; length bins
-from the war list, counted as end year minus start year like Brecke). The harness figures are the mean of seeds
-1–4 (`plausibility --years 100`). Wave 1 is `docs/reviews/plausibility_after_wave1.md`, before diplomacy v2.
+AI-only runs from 1337, 100 years, after merging `realism` with campaigning, harvests, epidemics and crown finance.
+The harness figures are the means of seeds 1–4 (`plausibility --years 100`), with targets from
+`data/plausibility/10_war.json`. "Before" is `docs/reviews/plausibility_after_finance.md`: the same world with the
+two-party wars of the MVP. The CLI line is seed 1 (`run --years 100 --check`).
 
-| measure | R3 target | wave 1 | now | verdict |
+| measure | R3 target (range) | before | now | verdict |
 |---|---|---|---|---|
-| wars entered per country per decade | majors 2.0, minors 0.4 (harness 0.5–2.0) | 1.18 | 0.82 | ok: a world of mostly minor realms |
-| wars started per year, all 162 countries | Europe 2.0 for about 200 polities (Brecke, ≥32 deaths) | 8.3 | 4.9 | high, but the game's realms are larger than Brecke's units, and the map is not Europe |
-| length bins 0 / 1 / 2–4 / 5–9 / 10+ years | 0.34 / 0.20 / 0.26 / 0.12 / 0.09 | – | 0.11 / 0.27 / 0.51 / 0.11 / 0.00 | middle-heavy: too few one-season wars, no long tail |
-| mean / median length | 3.1 / 1 years | 1.81 / – | 2.27 (seed 1: 2.4 / 2.0, longest 11.3) | ok for the mean |
-| share of a country's time at war | majors 0.65, minors 0.15 (harness 20–70%) | 19.0% | 16.0% | slightly low for the harness, right for minors |
-| no land changed hands | about 0.6 of all conflicts; 0.3 of major wars | – | 53% (white peace 38%) | ok |
-| land changed per decade | harness 1–10% | 3.4% | 1.1% | ok, at the low end |
-| countries surviving a century | about 75% (0.25% a polity-year; harness 60–95%) | 76.7% | 93.5% | high: too few realms die (9 in a century on seed 1) |
-| largest realm's share | harness 2–12% | 2.8% | 2.6% | ok: no blobbing |
-| calls to arms honoured | 50–75% (Leeds et al. 74.5%; Berkemeier and Fuhrmann 50%) | – | 71% of 413 calls with no excuse; 51 excused | ok |
-| wars with allies on a side | – | 0 | 35% | – |
-| unjust wars | rare (R3 §6) | – | 21 of 488 (4%) | ok |
-| truces broken | 0.08 per truce-year (biased upward) | – | 0 in seed 1 (2 in another run) | low |
-| separate peaces | Burgundy at Arras 1435 and the like | – | 60 | – |
-| homage, tribute | payments in about 25% of major wars | – | 2 homages, no tribute in a century | low |
+| wars a major power enters per decade | 2.0 (1.2–5) | 0.96 | 0.99 | low |
+| wars a minor power enters per decade | 0.4 (0.1–0.9) | 1.10 | 0.77 | ok |
+| share of years at war, majors | 65% (50–90%) | 34% | 25% | low |
+| share of years at war, minors | 15% (5–35%) | 35% | 19% | ok |
+| length 0 / 1 / 2–4 / 5–9 / 10+ years (end year − start year) | 34 / 20 / 26 / 12 / 9% | 15 / 15 / 70 / 0 / 0% | 27 / 36 / 29 / 8.5 / 0.6% | year 1 high, no long tail; the rest ok |
+| median / mean length | 1 / 3.1 years | 4 / 2.85 | 1 / 1.76 | median ok, mean low |
+| declared April–September | 69% (60–80%) | 51% | 73% | ok |
+| no land changing hands | 60% (45–70%) | 68% | 74% | slightly high |
+| provinces per transfer | 2 (1–3) | 2.5 | 2.2 | ok |
+| land changing owner per decade | 5% (1–10%) | 1.8% | 0.8% | low |
+| wars ending with a party annexed | 10% (5–15%) | 2.2% | 2.0% | low |
+| countries surviving a century | 74% (61–82%) | 91% | 94% | high |
+| largest realm's share | 6% (2–12%) | 2.7% | 2.5% | ok, no blobbing |
+| peace with a payment | 25% (15–35%) | not measured | 22% | ok |
+| truce term | 2 years (0.75–5) | 5.0 | 3.6 | ok |
+| truces broken per truce-year | 0.08 (0.05–0.15) | not measured | 0.0003 | low (see below) |
+| calls to arms honoured (seed 1) | 50–75% (Leeds et al. 74.5%; Berkemeier and Fuhrmann 50%) | – | 74% of 412 without an excuse; 54 excused | ok |
+| wars with allies on a side (seed 1) | – | 0 | 41% | – |
+| unjust wars (seed 1) | rare (R3 §6) | – | 25 of 473 (5%) | ok |
 
-Performance (seed 1, 100 years, 55 s on a loaded machine): AI peace 1.9 s, AI diplomacy 1.0 s, monthly diplomacy
-0.7 s, AI war 0.2 s, calls 0.03 s. About 7% of the tick in all.
+Seed 1: 473 wars (47 a decade), mean 1.7 years, longest 12.7; white peace 60%; 37 separate peaces; alliances
+91 at the end (956 formed, 768 lapsed with a ruler, 93 broken by a refused call); countries 162 → 152.
+
+**Performance** (seed 1, 100 years, 45 s): AI peace 0.9 s, AI diplomacy 0.9 s, monthly diplomacy 0.6 s, AI war
+0.3 s, calls under 0.1 s. About 6% of the tick.
+
+**What the calibration changed after the merge.** Finance cut armies to about a tenth, so sieges are slow and wars
+stalled. Before these changes, 70% of wars lasted 2–4 years and almost none ended in the year they began. Four
+rules now fit the season:
+- The AI declares war mostly for the campaigning season (`war_season_by_month`).
+- When the season ends in a young war, both sides grow willing to settle and envoys go out more often
+  (`season_end_*`).
+- An attacker that holds part of its aim then asks for it.
+- A realm with many neighbours starts more wars (√neighbours / 2, from 0.5 to 2).
+
+Provinces are cheaper at the peace (`province_base_cost` 8). A realm counts as overrun once its capital and half
+its land are held.
 
 **What does not match yet**
-- *No long wars and too few short ones.* Peace needs the war score to pay for the terms. Wars that go nowhere
-  end on weariness after 6–24 months, and nothing holds a war open for ten years (no truce inside a war, no
-  episodes). R3 note 1 suggests a state of war with campaigns inside it, which would fit the long tail.
-- *Truces are not renewed.* They last 5 years (3 after a white peace) instead of R3's 2 years renewed with
-  a probability of 0.7. The fixed term stands in for the renewals.
-- *Few realms die.* Peace takes a whole realm only when it is overrun with its capital and has 8 provinces or
-  fewer. R3's half of polity deaths that came by inheritance, marriage or purchase belongs to other systems.
-- *Homage and tribute are rare.* The AI asks for them only when no land is within reach.
+- *No long wars, and majors are too seldom at war.* Willingness grows with every month after the first year, and
+  nothing holds a war open for a decade. R3 note 1 suggests a state of war with campaigns and truces inside it.
+  That is a design change, not a parameter.
+- *Too many wars end in their second calendar year.* Wars declared in summer often run past the new year and end
+  in the next winter.
+- *Truces are almost never broken.* The AI weighs a war under truce at a fifth. The harness counts every pair of
+  belligerents that swore a truce, most of them minor allies with no quarrel. R3's 0.08 comes from famous truces
+  between great rivals (and is biased upward). Truces are also never renewed; the 3–5-year term stands in for
+  renewals.
+- *Few realms die* (2% of wars, 94% survival). Peace takes a whole realm only when it is overrun with its capital
+  and has 8 provinces or fewer. R3's polity deaths by inheritance, marriage and purchase belong to other systems.
+- *Homage and tribute are rare.* The AI asks for them only when no land is within reach; payments at peace are gold.
 
 ## Sources
 
