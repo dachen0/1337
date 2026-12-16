@@ -23,6 +23,8 @@ public sealed class TerrainDef : Def
     public Dictionary<string, double> Modifiers = new();
     /// <summary>Multiplier on how much harvests vary from year to year here (marginal land and uplands suffer more).</summary>
     public double HarvestVariability = 1.0;
+    /// <summary>No army can enter (wastelands); such provinces are left out of the mean province size.</summary>
+    public bool Impassable;
 }
 
 public sealed class GoodsDef : Def

@@ -95,7 +95,7 @@ public sealed partial class Simulation
         {
             var pd = Map.Provinces[p];
             // Same climate rule as the world generator: warmest in the middle of the map.
-            warmth[p] = 1 - Math.Abs(pd.CenterY / (double)Math.Max(1, Map.Height) - 0.5) * 2;
+            warmth[p] = Map.HasCoordinates ? 1 - Math.Abs(pd.Lat!.Value) / 90 : 1 - Math.Abs(pd.CenterY / (double)Math.Max(1, Map.Height) - 0.5) * 2;
             areaNorm[p] = Math.Clamp(pd.Area / Map.MeanLandArea, 0.4, 2.5);
             landCap[p] = pd.Sea || pd.TerrainIndex < 0 ? 0 : Data.Terrains[pd.TerrainIndex].PopCapacity * areaNorm[p];
             if (pd.Sea && (pd.MinX <= 0 || pd.MinY <= 0 || pd.MaxX >= Map.Width - 1 || pd.MaxY >= Map.Height - 1)) edgeSea[p] = true;

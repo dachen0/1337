@@ -304,7 +304,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>Latitude from the map row: campaign_lat_top at the top, campaign_lat_bottom at the bottom.</summary>
-    double RowLatitude(int p) =>
+    double RowLatitude(int p) => Map.HasCoordinates ? Map.Provinces[p].Lat!.Value : // a real map: the true latitude
         D.CampaignLatTop + (D.CampaignLatBottom - D.CampaignLatTop) * (Map.Provinces[p].CenterY + 0.5) / Math.Max(1, Map.Height);
 
     /// <summary>Campaigning's coldness from the map row: 0 below campaign_cold_lat, 1 campaign_cold_span degrees further.</summary>
@@ -313,7 +313,7 @@ public sealed partial class Simulation
     /// <summary>The harvest's old coldness from the map row: 0 from the equator to half-way to the map's edge, 1 at the edge.</summary>
     double RowHarvestColdness(int p)
     {
-        double lat = (double)Map.Provinces[p].CenterY / Math.Max(1, Map.Height);
+        double lat = Map.HasCoordinates ? 0.5 - Map.Provinces[p].Lat!.Value / 180 : (double)Map.Provinces[p].CenterY / Math.Max(1, Map.Height);
         return Math.Clamp((Math.Abs(lat - 0.5) * 2 - 0.5) / 0.5, 0, 1);
     }
 }

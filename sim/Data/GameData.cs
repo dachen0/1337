@@ -65,6 +65,7 @@ public sealed class GameData
         if (errors.Count > 0) throw new DataException(errors);
 
         g.Map = MapLoader.Load(src, errors);
+        g.Map.KmPerPixel = g.Defines.CampaignKmPerPixel;
         if (errors.Count > 0) throw new DataException(errors);
 
         try
@@ -237,6 +238,13 @@ public sealed class GameData
             }
         }
         if (Terrains.Count > 0) Map.MinMovementCost = Math.Max(0.1, Terrains.All.Min(t => t.MovementCost));
+        if (Terrains.All.Any(t => t.Impassable))
+        {
+            foreach (var p in Map.Provinces) p.Impassable = !p.Sea && p.TerrainIndex >= 0 && Terrains.All[p.TerrainIndex].Impassable;
+            var passable = Map.Provinces.Where(p => !p.Sea && !p.Impassable && p.Area > 0).ToList();
+            if (passable.Count > 0) Map.MeanLandArea = passable.Average(p => (double)p.Area);
+            Map.MinMovementCost = Math.Max(0.1, Terrains.All.Where(t => !t.Impassable).Select(t => t.MovementCost).DefaultIfEmpty(1).Min());
+        }
 
         try { Date.Parse(Scenario.StartDate); }
         catch (Exception) { errors.Add($"history/setup.json: bad start_date '{Scenario.StartDate}'"); }

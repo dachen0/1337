@@ -1,0 +1,21 @@
+// Sea crossings that join two land provinces (written to map/adjacencies.json as "strait"), and narrow waters
+// the generator keeps open at the map's resolution ("channel": a lon/lat line carved as water ~3 px wide).
+// "a" and "b" are points on either shore. The English Channel is deliberately not a strait.
+[
+  { "name": "Bosporus", "a": [28.98, 41.02], "b": [29.03, 40.99],
+    "channel": [[29.16, 41.24], [29.09, 41.17], [29.06, 41.10], [29.02, 41.04], [28.99, 40.99]] },
+  { "name": "Dardanelles", "a": [26.67, 40.41], "b": [26.70, 40.34],
+    "channel": [[26.75, 40.47], [26.60, 40.37], [26.40, 40.19], [26.30, 40.08], [26.18, 40.00]] },
+  { "name": "Øresund", "a": [12.61, 56.03], "b": [12.70, 56.05],
+    "channel": [[12.62, 56.20], [12.66, 56.04], [12.72, 55.85], [12.78, 55.65], [12.70, 55.45]] },
+  { "name": "Strait of Messina", "a": [15.55, 38.19], "b": [15.65, 38.11],
+    "channel": [[15.66, 38.29], [15.62, 38.22], [15.60, 38.14], [15.58, 38.03]] },
+  { "name": "Strait of Gibraltar", "a": [-5.60, 36.02], "b": [-5.32, 35.89] },
+  { "name": "Bab-el-Mandeb", "a": [43.45, 12.70], "b": [43.33, 12.47] },
+  { "name": "Strait of Kerch", "a": [36.47, 45.35], "b": [36.68, 45.25],
+    "channel": [[36.62, 45.45], [36.58, 45.33], [36.55, 45.20], [36.50, 45.05]] },
+  { "name": "Little Belt", "a": [9.70, 55.57], "b": [9.82, 55.47],
+    "channel": [[9.84, 55.565], [9.745, 55.528], [9.68, 55.48], [9.63, 55.40], [9.68, 55.28]] },
+  { "name": "Great Belt", "a": [10.80, 55.31], "b": [11.14, 55.33] },
+  { "name": "Strait of Bonifacio", "a": [9.16, 41.39], "b": [9.20, 41.24] }
+]
