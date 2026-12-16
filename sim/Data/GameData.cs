@@ -37,6 +37,9 @@ public sealed class GameData
     public readonly Dictionary<string, Dictionary<string, double>> StaticModifiers = new();
     public readonly Registry<DiseaseDef> Diseases = new("disease");
     public readonly Registry<MarketGoodDef> MarketGoods = new("market good");
+    /// <summary>Money (MoneyData.cs): ore fields of the world and bullion entering or leaving the map.</summary>
+    public readonly Registry<OreFieldDef> OreFields = new("ore field");
+    public readonly Registry<BullionNodeDef> BullionNodes = new("bullion node");
     public DiseaseDefines DiseaseDefines = new();
     public MapData Map = new();
     public ScenarioDef Scenario = new();
@@ -63,6 +66,8 @@ public sealed class GameData
         LoadStaticModifiers(src, g.StaticModifiers, errors);
         LoadRegistry(src, "common/diseases", g.Diseases, errors);
         LoadRegistry(src, "common/market_goods", g.MarketGoods, errors);
+        LoadRegistry(src, "common/ore_fields", g.OreFields, errors);
+        LoadRegistry(src, "common/bullion", g.BullionNodes, errors);
         g.DiseaseDefines = LoadDiseaseDefines(src, errors);
         ReportNulls(g.Defines, "common/defines", errors);
         ReportNulls(g.Characters, "common/characters", errors);
@@ -292,6 +297,7 @@ public sealed class GameData
         CharacterData.Validate(this, errors);
         MarketData.Validate(this, errors);
         RealmData.Validate(this, errors);
+        MoneyData.Validate(this, errors);
     }
 
     void ValidateHarvestDefines(List<string> errors)

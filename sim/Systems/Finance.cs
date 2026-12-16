@@ -548,9 +548,13 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ coinage
 
-    /// <summary>Coin in circulation in a realm (gold), on which mint profit and the cost of restoring are reckoned.</summary>
+    /// <summary>
+    /// Coin in circulation in a realm (gold), on which mint profit and the cost of restoring are reckoned. With money on
+    /// (MoneyCoinage.cs): the realm's share of its markets' silver, in gold at its silver prices.
+    /// </summary>
     public double MoneyStock(int c)
     {
+        if (MoneyOn) return RealmCoin(c);
         double o = 0;
         foreach (int p in ProvincesOf(c)) o += ProvinceOutput(p);
         return D.MoneyMonths * o;
@@ -558,8 +562,8 @@ public sealed partial class Simulation
 
     public double NextCoin(int c) => Math.Max(D.CoinFloor, State.Countries[c].Finance.Coin * (1 - D.DebaseStep));
 
-    /// <summary>Mint profit from debasing one step now.</summary>
-    public double SeigniorageNow(int c) => D.SeigniorageCapture * (State.Countries[c].Finance.Coin - NextCoin(c)) * MoneyStock(c);
+    /// <summary>Mint profit from debasing one step now (with money on, less for each step in the last few years: DebaseRepeat).</summary>
+    public double SeigniorageNow(int c) => D.SeigniorageCapture * (State.Countries[c].Finance.Coin - NextCoin(c)) * MoneyStock(c) * DebaseRepeat(c);
 
     /// <summary>Coin after restoring one step (the reverse of a debasement step).</summary>
     public double RestoredCoin(int c) => Math.Min(1, State.Countries[c].Finance.Coin / Math.Max(0.01, 1 - D.DebaseStep));
@@ -592,6 +596,7 @@ public sealed partial class Simulation
         country.Treasury += gain;
         State.Finance.Debasements++;
         State.Finance.Seigniorage += gain;
+        MoneyDebased(c, gain); // money: the next step yields less; good coin starts to leave (MoneyCoinage.cs)
         Post(MessageKind.Info, $"{country.Name} debases its coin from {from * 100:F0}% to {country.Finance.Coin * 100:F0}% silver; the mints yield {gain:F0} gold.", c);
         FinanceChanged();
         return CommandResult.Done($"The coin now holds {country.Finance.Coin * 100:F0}% of its silver. Mint profit: {gain:F0} gold.");
@@ -825,13 +830,14 @@ public sealed partial class Simulation
             // When revenue collapses (occupation, lost provinces) wages and annuities simply go unpaid beyond a point.
             f.Establishment = Math.Min(f.Establishment, D.EstablishmentCap * income);
 
-            // Prices follow the coin within months, customary rents follow prices over decades. Debts to the realm's
-            // own subjects are reckoned in its money of account, so inflation lightens them.
-            if (f.Coin < 1 || f.Prices != 1 || f.Rents != 1)
+            // Prices follow the coin within months (with money on: the realm's silver prices over its coin,
+            // MoneyCoinage.cs), customary rents follow prices over decades. Debts to the realm's own subjects are
+            // reckoned in its money of account, so inflation lightens them.
+            if (f.Coin < 1 || f.Prices != 1 || f.Rents != 1 || MoneyOn)
             {
-                double before = f.Prices;
-                f.Prices += (1 / f.Coin - f.Prices) * priceStep;
-                if (Math.Abs(f.Prices - 1 / f.Coin) < 1e-4) f.Prices = 1 / f.Coin;
+                double before = f.Prices, target = CoinPriceTarget(c.Id, f.Coin);
+                f.Prices += (target - f.Prices) * priceStep;
+                if (Math.Abs(f.Prices - target) < 1e-4) f.Prices = target;
                 f.Rents += (f.Prices - f.Rents) * rentStep;
                 if (Math.Abs(f.Rents - f.Prices) < 1e-3) f.Rents = f.Prices;
                 if (before != f.Prices)
@@ -1053,7 +1059,7 @@ public sealed partial class Simulation
                 double room = AiCredit(c);
                 if (o != null && o.Rate <= D.AiMaxBorrowRate && room > D.MinLoan)
                     Execute(new BorrowCmd(id, o.Lender, o.Home, Math.Min(Math.Min(o.Available, room), Math.Max(D.MinLoan, 6 * deficit))));
-                else if (f.Coin > D.AiDebaseFloor && CannotDebase(id) == null)
+                else if (f.Coin > D.AiDebaseFloor && CannotDebase(id) == null && DebaseWorthIt(id, income))
                 {
                     double greed = Math.Clamp(1 + Personality(id, "greed"), 0.25, 2);
                     if (Rng.Chance(D.AiDebaseChance * greed)) Execute(new ChangeCoinageCmd(id, true));

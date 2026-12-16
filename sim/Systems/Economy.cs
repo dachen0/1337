@@ -325,6 +325,7 @@ public sealed partial class Simulation
         }
         revenue += dues;
         revenue += CustomsIncome(c, b) + TollIncome(c, b); // markets: dues on trade (Markets.cs); 0 with markets off
+        revenue += MintIncome(c, b); // money: mint fees and mining regale (MoneyCoinage.cs); 0 with money off
         return revenue;
     }
 
@@ -406,6 +407,7 @@ public sealed partial class Simulation
         if (ps.Constructing != null) return $"Already constructing {Data.Buildings.All.FirstOrDefault(x => x.Id == ps.Constructing)?.Name ?? ps.Constructing}";
         if (b.CoastalOnly && !pd.Coastal) return "Requires a coastal province";
         if (b.MarketsOnly && !MarketsOn) return "Needs markets (markets_enabled)";
+        if (b.OreOnly && MineCannotStand(p) is { } noOre) return noOre; // money (Money.cs): mines only on known ore
         if (b.Terrain.Count > 0 && !b.Terrain.Contains(pd.Terrain)) return $"Requires terrain: {string.Join(", ", b.Terrain)}";
         if (checkMoney && State.Countries[c].Treasury < BuildCost(c, b)) return $"Not enough gold (need {BuildCost(c, b):F0})";
         return RealmCannotBuild(c, p, b);
