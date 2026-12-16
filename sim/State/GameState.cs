@@ -28,6 +28,8 @@ public sealed class GameState
     public EventQueue Events = new();
     /// <summary>Outbreaks, immunity and infected armies (sim/Systems/Disease.cs).</summary>
     public EpidemicState Epidemics = new();
+    /// <summary>Know-how: depth of each practice in each province, advances, masters' homes, crown policies (Technique.cs).</summary>
+    public KnowHowState KnowHow = new();
 
     /// <summary>Living characters and the dead who still matter for family history, sorted by id.</summary>
     public List<Character> Characters = new();

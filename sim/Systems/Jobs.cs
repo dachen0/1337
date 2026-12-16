@@ -244,7 +244,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>Gold a month per thousand workers in a slot now: food jobs follow the harvest and the local food price.</summary>
-    double SlotValue(int p, in JobSlot slot) => slot.Food > 0 ? slot.Output * FoodValue(p, slot.Weather) : slot.Output;
+    double SlotValue(int p, in JobSlot slot) => (slot.Food > 0 ? slot.Output * FoodValue(p, slot.Weather) : slot.Output) * TechniqueJobFactor(p, slot);
 
     /// <summary>Value of everything the province's workers produce in a month, in gold at fixed prices.</summary>
     public double ProvinceOutput(int p, Breakdown? b = null) => Output(p, Jobs(p), null, b);
@@ -270,6 +270,7 @@ public sealed partial class Simulation
             for (int c = 0; c < satFactor.Length; c++)
                 if (j.Employed[c] > 0) parts.Add($"{Data.PopClasses[c].Name} ×{Breakdown.Num(satFactor[c], 2)}");
             if (parts.Count > 0) b.Note("Output per worker grows with satisfaction: " + string.Join(", ", parts));
+            TechniqueOutputNotes(p, j, b);
             var ps = State.Provinces[p];
             foreach (var slot in j.Slots)
                 if (slot.Food > 0)

@@ -29,6 +29,18 @@ public sealed record SetQuarantineCmd(int Country, bool On) : Command(Country);
 public sealed record SetGrainPolicyCmd(int Country, GrainPolicy Policy, bool On) : Command(Country);
 /// <summary>Buys grain from abroad for one of the country's provinces: thousands of rations, paid in gold now.</summary>
 public sealed record BuyGrainCmd(int Country, int Province, double Rations) : Command(Country);
+/// <summary>Buy a practice's products (guns, ships) abroad for the armies, paid monthly (Technique.cs).</summary>
+public sealed record BuyAbroadCmd(int Country, string Practice, bool On) : Command(Country);
+/// <summary>Hire masters of a practice from the best workshops within reach and settle them in a province.</summary>
+public sealed record HireMastersCmd(int Country, string Practice, int Province) : Command(Country);
+/// <summary>Grant a patent (privilege and monopoly) in a practice to the workshops of a province.</summary>
+public sealed record GrantPatentCmd(int Country, string Practice, int Province) : Command(Country);
+/// <summary>The crown's stance towards the guilds: -1 break them, 0 leave them be, 1 back them.</summary>
+public sealed record GuildPolicyCmd(int Country, int Policy) : Command(Country);
+/// <summary>Forbid a practice in the realm (or lift the ban).</summary>
+public sealed record BanPracticeCmd(int Country, string Practice, bool On) : Command(Country);
+/// <summary>Expel the people of a religion from the realm; they leave with their crafts.</summary>
+public sealed record ExpelCmd(int Country, int Religion) : Command(Country);
 
 public readonly record struct CommandResult(bool Ok, string Text)
 {
@@ -58,6 +70,12 @@ public sealed partial class Simulation
             SetQuarantineCmd q => DoSetQuarantine(q),
             SetGrainPolicyCmd g => DoGrainPolicy(g),
             BuyGrainCmd g => DoBuyGrain(g),
+            BuyAbroadCmd x => DoBuyAbroad(x),
+            HireMastersCmd x => DoHireMasters(x),
+            GrantPatentCmd x => DoGrantPatent(x),
+            GuildPolicyCmd x => DoGuildPolicy(x),
+            BanPracticeCmd x => DoBanPractice(x),
+            ExpelCmd x => DoExpel(x),
             _ => CommandResult.Fail("Unknown command"),
         };
     }

@@ -32,6 +32,9 @@ public sealed class GameData
     public readonly Dictionary<string, Dictionary<string, double>> StaticModifiers = new();
     public readonly Registry<DiseaseDef> Diseases = new("disease");
     public DiseaseDefines DiseaseDefines = new();
+    public readonly Registry<PracticeDef> Practices = new("practice");
+    public readonly Registry<AdvanceDef> Advances = new("advance");
+    public PracticeDefines PracticeDefines = new();
     public MapData Map = new();
     public ScenarioDef Scenario = new();
     public List<string> ModIds = new();
@@ -54,6 +57,9 @@ public sealed class GameData
         LoadStaticModifiers(src, g.StaticModifiers, errors);
         LoadRegistry(src, "common/diseases", g.Diseases, errors);
         g.DiseaseDefines = LoadDiseaseDefines(src, errors);
+        LoadRegistry(src, "common/practices", g.Practices, errors);
+        LoadRegistry(src, "common/advances", g.Advances, errors);
+        g.PracticeDefines = PracticeData.LoadDefines(src, errors);
         if (errors.Count > 0) throw new DataException(errors);
 
         g.Map = MapLoader.Load(src, errors);
@@ -71,6 +77,7 @@ public sealed class GameData
 
         g.Validate(errors);
         g.ValidateDiseases(errors);
+        PracticeData.Validate(g, errors);
         if (errors.Count > 0) throw new DataException(errors);
         g.ComputeTravelTimes();
         return g;

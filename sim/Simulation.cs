@@ -117,6 +117,8 @@ public sealed partial class Simulation
             sim.UpdateCountryStats(c);
             c.Manpower = c.MaxManpower;
         }
+        sim.InitTechniques(); // know-how of 1337 (reads the crowns' incomes); its effects then enter the stats
+        foreach (var c in st.Countries) sim.UpdateCountryStats(c);
         return sim;
     }
 
@@ -130,6 +132,7 @@ public sealed partial class Simulation
     {
         State.Day++;
         var date = Date;
+        Run("technique", DailyTechnique);
         Run("construction", DailyConstruction);
         Run("movement", MoveArmies);
         Run("battles", ProcessBattles);
@@ -185,6 +188,7 @@ public sealed partial class Simulation
             case EventKind.CharacterBirth: OnCharacterBirth(e.A, e.B); break;
             case EventKind.DiseaseIntroduction: OnDiseaseIntroduction(e); break;
             case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
+            case EventKind.MastersArrive: OnMastersArrive(e); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }

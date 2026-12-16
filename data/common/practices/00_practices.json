@@ -1,0 +1,312 @@
+// Practices (docs/design/technique.md, docs/research/technique.md). Each has a depth in every province: the skill of
+// the people there, about 1 in a typical place in 1337. Depth grows by doing, is learned from deeper places in contact,
+// moves with masters and is lost when practitioners die, flee or go idle. There is no tech tree: named advances
+// (common/advances) are thresholds recognised from the depths.
+//
+// practitioners: the class that carries it (guild policy, bans, expulsions act through them).
+// activity: what exercises it here. kind "class" (thousands of a class), "jobs" (thousands of workers in the named job
+//   slots, in the jobs of the listed goods, or in food jobs), "buildings" (count of the listed buildings, or all), "war"
+//   (the crown's arsenal, at the capital: thousands of men under arms plus 2 per siege pressed, while at war), "armies"
+//   (thousands of men raised here, doubled at war), "sieges" (1 while besieged), "income" (crown's monthly income, at the
+//   capital), "debt" (crown's debt / 100, at the capital), "epidemic" (thousands dead in epidemics in the last ten
+//   years), "pop" (thousands of people). "coastal": counts only on the coast. weight multiplies the term.
+// activity_half: activity at which the practice is half as busy as it can be (act = raw / (raw + half)).
+// doing: depth a year gained at full activity from depth 0 (times room under its supports and 1 / (1 + depth / diminish)).
+// labour_saving: doing and catching up are multiplied by the wage index to this power (scarce labour speeds it).
+// leans_on: { practice: lead }: depth cannot grow by doing or learning beyond that practice's depth here + lead.
+// catch_up: yearly share of the gap to deeper places closed per unit of contact (routes: land neighbours / travel days,
+//   ports on the same sea, the realm's best place, the culture's best place, the enemy's best place in war).
+// max_gap: the most of a gap that counts (a place cannot learn what it cannot follow).
+// import_gap: a place can use (buy) what a neighbour or a port on its sea makes, at that depth less this.
+// forget: yearly loss times idleness times depth above floor. fragility: share of depth above floor lost per share of
+//   people lost in a month (plague, famine, expulsion). guild_resistance: 0..1, how much strong guilds slow it.
+// masters: travelling masters a year (Poisson), from deep busy places to shallower busy places within reach.
+// start: depth in 1337 = level + activity x act + bumps of bump around centres (picked by activity) within radius_km,
+//   smoothed over neighbours. base: depth at which effects are zero (about the typical place in 1337).
+// effects: key (a modifier, or job_output), scope (province, realm: mean over its land, court: at the capital, army:
+//   whoever equips it, "paymaster", or where its men were raised, "raised"), per_depth above base (or the effect's own
+//   base), clamped to min..max. depth "use" reads what the place can buy, not make.
+// buy: the products a crown can buy abroad for its armies: cost_per_regiment gold a month per unit of depth bought.
+{
+  "founding": {
+    "name": "Founding", "field": "metals",
+    "description": "Casting bronze and brass: bells, mortars, pots and, increasingly, guns.",
+    "activity": [
+      { "kind": "class", "class": "burghers", "weight": 0.5 },
+      { "kind": "jobs", "goods": ["copper", "iron"], "weight": 0.1 },
+      { "kind": "jobs", "jobs": ["Gun founders"], "weight": 6 },
+      { "kind": "war", "weight": 0.02 }
+    ],
+    "activity_half": 0.3, "doing": 0.03, "diminish": 4, "leans_on": { "mining": 2.0 },
+    "catch_up": 0.03, "routes": { "land": 1, "sea": 0.8, "court": 0.6, "culture": 0.2, "war": 0.3 },
+    "forget": 0.012, "floor": 0.3, "fragility": 0.3, "guild_resistance": 0.3, "masters": 4,
+    "start": { "level": 0.5, "activity": 0.6, "centres": 3, "radius_km": 500, "bump": 0.8 },
+    "base": 1.0,
+    "effects": [
+      { "key": "army_maintenance", "scope": "realm", "per_depth": -0.03, "min": -0.12, "max": 0.05 }
+    ]
+  },
+  "ironworking": {
+    "name": "Ironworking", "field": "metals",
+    "description": "Smelting and forging iron: bloomeries, then blast furnaces and finery forges; tools, nails, armour and shot.",
+    "practitioners": "peasants",
+    "activity": [
+      { "kind": "jobs", "goods": ["iron"], "weight": 1 },
+      { "kind": "jobs", "jobs": ["Furnace and forge"], "weight": 3 },
+      { "kind": "class", "class": "burghers", "weight": 0.2 },
+      { "kind": "war", "weight": 0.01 }
+    ],
+    "activity_half": 0.5, "doing": 0.03, "diminish": 4, "leans_on": { "mining": 2.0 },
+    "catch_up": 0.03, "routes": { "land": 1, "sea": 0.6, "court": 0.5, "culture": 0.2, "war": 0.2 },
+    "forget": 0.012, "floor": 0.3, "fragility": 0.2, "masters": 3,
+    "start": { "level": 0.5, "activity": 0.8, "centres": 3, "radius_km": 500, "bump": 0.7 },
+    "base": 1.0,
+    "effects": [
+      { "key": "job_output", "goods": ["iron"], "jobs": ["Furnace and forge"], "per_depth": 0.15, "min": -0.15, "max": 0.6 },
+      { "key": "job_output", "jobs": ["Fields", "Clearings", "Terraces"], "per_depth": 0.02, "min": -0.03, "max": 0.08 }
+    ]
+  },
+  "gunnery": {
+    "name": "Powder and gunnery", "field": "war",
+    "description": "Making powder and guns and using them: the arsenal's practice. Learned fastest in war, from the enemy, and from hired gunners.",
+    "activity": [
+      { "kind": "war", "weight": 0.1 },
+      { "kind": "jobs", "jobs": ["Gun founders"], "weight": 6 },
+      { "kind": "sieges", "weight": 0.5 },
+      { "kind": "armies", "weight": 0.05 },
+      { "kind": "income", "weight": 0.01 }
+    ],
+    "activity_half": 0.6, "doing": 0.08, "diminish": 3, "leans_on": { "founding": 1.5, "ironworking": 2.0 },
+    "catch_up": 0.04, "max_gap": 2.0, "routes": { "land": 0.6, "sea": 0.6, "court": 1.0, "culture": 0.2, "war": 1.5 },
+    "import_gap": 0.6, "forget": 0.012, "floor": 0.2, "fragility": 0.3, "masters": 5,
+    "start": { "level": 0.4, "activity": 0.4, "centres": 2, "radius_km": 350, "bump": 0.9, "noise": 0.05 },
+    "base": 1.2,
+    "effects": [
+      { "key": "siege_ability", "scope": "army", "per_depth": 0.6, "min": 0, "max": 3 },
+      { "key": "combat_ability", "scope": "army", "per_depth": 0.08, "base": 2.4, "min": 0, "max": 0.3 },
+      { "key": "army_maintenance", "scope": "realm", "per_depth": 0.04, "base": 1.5, "min": 0, "max": 0.2 }
+    ],
+    "buy": { "cost_per_regiment": 0.03, "label": "Guns and powder" }
+  },
+  "drill": {
+    "name": "Arms and drill", "field": "war",
+    "description": "Fighting in formed bodies: pike squares, then shot and volleys, then line and bayonet. Carried by the men raised in a place and by its captains.",
+    "practitioners": "peasants",
+    "activity": [
+      { "kind": "armies", "weight": 1 },
+      { "kind": "war", "weight": 0.05 }
+    ],
+    "activity_half": 1.5, "doing": 0.03, "diminish": 3, "leans_on": { "administration": 2.0, "ironworking": 2.0 },
+    "catch_up": 0.03, "routes": { "land": 0.5, "sea": 0.2, "court": 1.0, "culture": 0.3, "war": 1.5 },
+    "forget": 0.025, "floor": 0.3, "fragility": 0.2, "masters": 3,
+    "start": { "level": 0.6, "activity": 0.5, "centres": 3, "radius_km": 400, "bump": 0.6 },
+    "base": 1.1,
+    "effects": [
+      { "key": "combat_ability", "scope": "army", "army": "raised", "per_depth": 0.1, "min": -0.1, "max": 0.4 },
+      { "key": "army_morale", "scope": "army", "army": "raised", "per_depth": 0.08, "min": -0.1, "max": 0.3 }
+    ]
+  },
+  "shipbuilding": {
+    "name": "Shipbuilding", "field": "sea",
+    "description": "Building hulls and rigs: cogs and galleys, then carracks, full-rigged ships, fluyts and ships of the line.",
+    "activity": [
+      { "kind": "class", "class": "burghers", "coastal": true, "weight": 0.5 },
+      { "kind": "jobs", "goods": ["fish", "wood"], "coastal": true, "weight": 0.1 },
+      { "kind": "jobs", "jobs": ["Docks", "Fishing fleet", "Shipwrights"], "weight": 2 }
+    ],
+    "activity_half": 0.4, "doing": 0.03, "diminish": 4, "leans_on": { "ironworking": 2.0, "machines": 2.5 },
+    "catch_up": 0.03, "routes": { "land": 0.2, "sea": 1.5, "court": 0.4, "culture": 0.2, "war": 0.3 },
+    "forget": 0.012, "floor": 0.2, "fragility": 0.2, "masters": 4,
+    "start": { "level": 0.4, "activity": 0.8, "centres": 3, "radius_km": 600, "bump": 0.8 },
+    "base": 1.0,
+    "effects": [
+      { "key": "shipping", "scope": "province", "per_depth": 0.15, "min": -0.15, "max": 0.6 },
+      { "key": "job_output", "jobs": ["Docks", "Fishing fleet", "Shipwrights"], "per_depth": 0.1, "min": -0.1, "max": 0.4 }
+    ]
+  },
+  "navigation": {
+    "name": "Navigation", "field": "sea",
+    "description": "Finding the way at sea: compass and portolan, then the astrolabe, tables and ocean pilotage.",
+    "activity": [
+      { "kind": "class", "class": "burghers", "coastal": true, "weight": 0.4 },
+      { "kind": "jobs", "jobs": ["Docks", "Market traders"], "coastal": true, "weight": 1.5 },
+      { "kind": "jobs", "goods": ["fish", "spices", "salt"], "coastal": true, "weight": 0.1 }
+    ],
+    "activity_half": 0.4, "doing": 0.03, "diminish": 4, "leans_on": { "letters": 2.0, "shipbuilding": 1.5 },
+    "catch_up": 0.03, "routes": { "land": 0.1, "sea": 1.5, "court": 0.3, "culture": 0.3, "war": 0.1 },
+    "forget": 0.012, "floor": 0.2, "fragility": 0.2, "masters": 3,
+    "start": { "level": 0.4, "activity": 0.8, "centres": 2, "radius_km": 700, "bump": 0.8 },
+    "base": 1.0,
+    "effects": [
+      { "key": "shipping", "scope": "province", "per_depth": 0.12, "min": -0.12, "max": 0.5 },
+      { "key": "job_output", "jobs": ["Docks", "Market traders"], "per_depth": 0.06, "min": -0.06, "max": 0.25 }
+    ]
+  },
+  "mining": {
+    "name": "Mining", "field": "metals",
+    "description": "Digging, draining and refining ores: adits and pumps, then the saiger process and stamp mills.",
+    "practitioners": "peasants",
+    "activity": [
+      { "kind": "jobs", "goods": ["iron", "copper", "gold", "salt"], "weight": 1 }
+    ],
+    "activity_half": 0.8, "doing": 0.025, "diminish": 4, "leans_on": { "machines": 2.0 },
+    "catch_up": 0.03, "routes": { "land": 1, "sea": 0.3, "court": 0.4, "culture": 0.2, "war": 0 },
+    "forget": 0.02, "floor": 0.3, "fragility": 0.4, "masters": 3,
+    "start": { "level": 0.5, "activity": 0.9, "centres": 2, "radius_km": 500, "bump": 0.6 },
+    "base": 1.0,
+    "effects": [
+      { "key": "job_output", "goods": ["iron", "copper", "gold", "salt"], "per_depth": 0.15, "min": -0.15, "max": 0.6 }
+    ]
+  },
+  "machines": {
+    "name": "Milling and machines", "field": "machines",
+    "description": "Water and wind mills, gears and clockwork, cranes and pumps: the millwright's and clockmaker's practice.",
+    "activity": [
+      { "kind": "class", "class": "burghers", "weight": 0.5 },
+      { "kind": "jobs", "food": true, "weight": 0.01 },
+      { "kind": "jobs", "jobs": ["Paper makers", "Printers", "Furnace and forge"], "weight": 2 }
+    ],
+    "activity_half": 0.3, "doing": 0.03, "diminish": 4, "labour_saving": 1.0, "leans_on": { "ironworking": 2.0, "founding": 2.0 },
+    "catch_up": 0.03, "routes": { "land": 1, "sea": 0.6, "court": 0.5, "culture": 0.2, "war": 0 },
+    "forget": 0.012, "floor": 0.3, "fragility": 0.2, "guild_resistance": 0.2, "masters": 4,
+    "start": { "level": 0.5, "activity": 0.7, "centres": 3, "radius_km": 500, "bump": 0.7 },
+    "base": 1.0,
+    "effects": [
+      { "key": "job_output", "jobs": ["Village crafts"], "per_depth": 0.06, "min": -0.06, "max": 0.25 },
+      { "key": "job_output", "jobs": ["Fields", "Pastures", "Dry ground", "Terraces", "Oases"], "per_depth": 0.015, "min": -0.02, "max": 0.06 }
+    ]
+  },
+  "cloth": {
+    "name": "Cloth", "field": "crafts",
+    "description": "Spinning, weaving, fulling and dyeing: wheels and broadlooms, fulling mills, the Saxony wheel, the ribbon loom and the knitting frame.",
+    "activity": [
+      { "kind": "class", "class": "burghers", "weight": 0.4 },
+      { "kind": "jobs", "goods": ["wool"], "weight": 0.3 },
+      { "kind": "jobs", "jobs": ["Cottage industry"], "weight": 0.1 }
+    ],
+    "activity_half": 0.4, "doing": 0.03, "diminish": 4, "labour_saving": 0.5, "leans_on": { "machines": 2.0 },
+    "catch_up": 0.03, "routes": { "land": 1, "sea": 1, "court": 0.5, "culture": 0.3, "war": 0 },
+    "forget": 0.012, "floor": 0.3, "fragility": 0.2, "guild_resistance": 0.4, "masters": 5,
+    "start": { "level": 0.5, "activity": 0.7, "centres": 3, "radius_km": 400, "bump": 0.8 },
+    "base": 1.0,
+    "effects": [
+      { "key": "job_output", "jobs": ["Cottage industry"], "per_depth": 0.08, "min": -0.08, "max": 0.35 },
+      { "key": "job_output", "jobs": ["Village crafts"], "per_depth": 0.04, "min": -0.04, "max": 0.15 },
+      { "key": "job_output", "goods": ["wool"], "per_depth": 0.08, "min": -0.08, "max": 0.3 }
+    ]
+  },
+  "building": {
+    "name": "Building and fortification", "field": "building",
+    "description": "Masonry, carpentry and the geometry of walls: cathedrals and castles, then the angle bastion and the fortress engineer.",
+    "activity": [
+      { "kind": "buildings", "weight": 0.4 },
+      { "kind": "class", "class": "burghers", "weight": 0.3 },
+      { "kind": "income", "weight": 0.02 },
+      { "kind": "sieges", "weight": 0.5 }
+    ],
+    "activity_half": 0.4, "doing": 0.025, "diminish": 4, "leans_on": { "letters": 2.0, "machines": 2.0 },
+    "catch_up": 0.03, "routes": { "land": 1, "sea": 0.5, "court": 0.8, "culture": 0.3, "war": 0.4 },
+    "forget": 0.012, "floor": 0.3, "fragility": 0.2, "guild_resistance": 0.2, "masters": 4,
+    "start": { "level": 0.5, "activity": 0.7, "centres": 3, "radius_km": 500, "bump": 0.7 },
+    "base": 1.0,
+    "effects": [
+      { "key": "build_cost", "scope": "realm", "per_depth": -0.06, "min": -0.3, "max": 0.1 },
+      { "key": "defence", "scope": "province", "per_depth": 0.05, "min": -0.05, "max": 0.25 }
+    ]
+  },
+  "husbandry": {
+    "name": "Husbandry", "field": "land",
+    "description": "Tillage and stock: rotations, marling and manuring, drainage, convertible husbandry, then clover, turnips and the new husbandry.",
+    "practitioners": "peasants",
+    "activity": [
+      { "kind": "jobs", "food": true, "weight": 0.2 },
+      { "kind": "jobs", "goods": ["livestock", "wool", "horses", "wine"], "weight": 0.2 }
+    ],
+    "activity_half": 1.5, "doing": 0.025, "diminish": 4, "leans_on": { "letters": 2.5, "ironworking": 2.5 },
+    "catch_up": 0.025, "routes": { "land": 1, "sea": 0.3, "court": 0.3, "culture": 0.3, "war": 0 },
+    "forget": 0.01, "floor": 0.4, "fragility": 0.15, "masters": 2,
+    "start": { "level": 0.5, "activity": 0.6, "centres": 2, "radius_km": 500, "bump": 0.6 },
+    "base": 1.0,
+    "effects": [
+      { "key": "harvest", "scope": "province", "per_depth": 0.05, "min": -0.05, "max": 0.25 },
+      { "key": "harvest_variability", "scope": "province", "per_depth": -0.06, "min": -0.3, "max": 0.06 },
+      { "key": "pop_capacity", "scope": "province", "per_depth": 0.04, "min": -0.04, "max": 0.2 }
+    ]
+  },
+  "credit": {
+    "name": "Book-keeping and credit", "field": "money",
+    "description": "Merchants' practice: bills of exchange, double entry, deposit banking, public debt and the joint-stock company.",
+    "activity": [
+      { "kind": "jobs", "jobs": ["Market traders"], "weight": 1 },
+      { "kind": "jobs", "jobs": ["Docks"], "weight": 0.5 },
+      { "kind": "class", "class": "burghers", "weight": 0.15 },
+      { "kind": "debt", "weight": 0.3 }
+    ],
+    "activity_half": 0.4, "doing": 0.03, "diminish": 4, "leans_on": { "letters": 2.0, "administration": 2.5 },
+    "catch_up": 0.03, "routes": { "land": 0.6, "sea": 1.5, "court": 1.0, "culture": 0.3, "war": 0 },
+    "forget": 0.015, "floor": 0.2, "fragility": 0.2, "masters": 3,
+    "start": { "level": 0.4, "activity": 0.7, "centres": 2, "radius_km": 500, "bump": 0.9 },
+    "base": 1.0,
+    "effects": [
+      { "key": "job_output", "jobs": ["Market traders"], "per_depth": 0.1, "min": -0.1, "max": 0.4 },
+      { "key": "interest", "scope": "court", "per_depth": -0.15, "min": -0.6, "max": 0.2 }
+    ]
+  },
+  "letters": {
+    "name": "Letters and learning", "field": "learning",
+    "description": "Reading, writing and the schools: the clergy's and lawyers' practice, then print, the universities' and the learned societies'.",
+    "practitioners": "clergy",
+    "activity": [
+      { "kind": "class", "class": "clergy", "weight": 1 },
+      { "kind": "class", "class": "burghers", "weight": 0.15 },
+      { "kind": "jobs", "jobs": ["Scholars", "Printers"], "weight": 4 }
+    ],
+    "activity_half": 0.25, "doing": 0.025, "diminish": 4, "leans_on": { "machines": 2.5 },
+    "catch_up": 0.035, "routes": { "land": 0.8, "sea": 0.6, "court": 0.6, "culture": 0.8, "war": 0 },
+    "forget": 0.01, "floor": 0.3, "fragility": 0.2, "masters": 4,
+    "start": { "level": 0.6, "activity": 0.5, "centres": 3, "radius_km": 600, "bump": 0.6 },
+    "base": 1.0,
+    "effects": [
+      { "key": "technique_spread", "scope": "province", "per_depth": 0.1, "min": -0.1, "max": 0.4 }
+    ],
+    "ban_pleases": "clergy"
+  },
+  "administration": {
+    "name": "Administration", "field": "state",
+    "description": "Running a state on paper: chancery and accounts, then permanent officials, excise, cadastres and a standing army's pay office.",
+    "practitioners": "clergy",
+    "activity": [
+      { "kind": "income", "weight": 0.05 },
+      { "kind": "war", "weight": 0.03 },
+      { "kind": "buildings", "buildings": ["courthouse"], "weight": 2 }
+    ],
+    "activity_half": 1.0, "doing": 0.025, "diminish": 4, "leans_on": { "letters": 2.0 },
+    "catch_up": 0.03, "routes": { "land": 0.6, "sea": 0.3, "court": 0.3, "culture": 0.3, "war": 0.3 },
+    "forget": 0.015, "floor": 0.3, "fragility": 0.15, "masters": 2,
+    "start": { "level": 0.6, "activity": 0.8, "centres": 2, "radius_km": 500, "bump": 0.5 },
+    "base": 1.2,
+    "effects": [
+      { "key": "tax_efficiency", "scope": "court", "per_depth": 0.08, "min": -0.1, "max": 0.35 },
+      { "key": "army_maintenance", "scope": "court", "per_depth": -0.03, "min": -0.12, "max": 0.05 }
+    ]
+  },
+  "medicine": {
+    "name": "Medicine", "field": "learning",
+    "description": "Physicians, surgeons and health boards: plague ordinances and lazarettos, then quarantine at sea and inoculation.",
+    "practitioners": "clergy",
+    "activity": [
+      { "kind": "epidemic", "weight": 0.3 },
+      { "kind": "class", "class": "clergy", "weight": 1.0 },
+      { "kind": "jobs", "jobs": ["Scholars"], "weight": 2 }
+    ],
+    "activity_half": 0.3, "doing": 0.03, "diminish": 4, "leans_on": { "letters": 2.0, "administration": 2.0 },
+    "catch_up": 0.03, "routes": { "land": 0.8, "sea": 1.0, "court": 0.6, "culture": 0.3, "war": 0 },
+    "forget": 0.015, "floor": 0.2, "fragility": 0.3, "masters": 2,
+    "start": { "level": 0.5, "activity": 0.6, "centres": 2, "radius_km": 500, "bump": 0.6 },
+    "base": 1.0,
+    "effects": [
+      { "key": "quarantine", "scope": "court", "per_depth": 0.12, "min": 0, "max": 0.4 },
+      { "key": "pop_growth", "scope": "province", "per_depth": 0.0006, "base": 2.0, "min": 0, "max": 0.002 }
+    ]
+  }
+}

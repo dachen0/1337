@@ -122,6 +122,7 @@ public sealed partial class Simulation
             b?.Pct("Cold climate", D.HarvestColdVariability * cold);
             v *= 1 + D.HarvestColdVariability * cold;
         }
+        v *= Math.Max(0.2, 1 + ProvinceMod(p, ModKeys.HarvestVariability, b));
         return v;
     }
 

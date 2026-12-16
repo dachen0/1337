@@ -25,6 +25,15 @@ public sealed partial class Simulation
             Total += v;
             if (b != null) { if (flat) b.Add(source, v); else b.Pct(source, v); }
         }
+
+        public readonly string Key => key;
+        public readonly bool Explaining => b != null;
+        public void AddValue(string source, double v)
+        {
+            if (v == 0) return;
+            Total += v;
+            if (b != null) { if (flat) b.Add(source, v); else b.Pct(source, v); }
+        }
     }
 
     /// <summary>
@@ -39,6 +48,7 @@ public sealed partial class Simulation
         sum.Add(terrain.Name, terrain.Modifiers);
         foreach (var id in ps.Buildings)
             if (Data.Buildings.TryGet(id, out var bd)) sum.Add(bd.Name, bd.Modifiers);
+        TechniqueProvinceSources(p, ref sum);
         if (ps.Owner >= 0)
         {
             if (State.Countries[ps.Owner].Capital == p) sum.Add("Capital", Static("capital"));
@@ -64,6 +74,7 @@ public sealed partial class Simulation
         if (country.Treasury < 0) sum.Add("In debt", Static("in_debt"));
         if (AtWarAny(c)) sum.Add("At war", Static("at_war"));
         RulerModSources(c, ref sum);
+        TechniqueCountrySources(c, ref sum);
     }
 
     // ------------------------------------------------------------------ pops
@@ -171,6 +182,7 @@ public sealed partial class Simulation
             b?.Pct("Taxes remitted in the famine", D.RemitTaxesSatisfaction);
         }
         t += double.IsNaN(provinceMod) ? ProvinceMod(p, ModKeys.Satisfaction, b) : provinceMod;
+        t += TechniqueSatisfaction(p, g, b);
         return Math.Clamp(t, 0, 1);
     }
 
@@ -334,11 +346,12 @@ public sealed partial class Simulation
             foreach (var id in State.Provinces[p].Buildings)
                 if (Data.Buildings.TryGet(id, out var bd)) buildings += bd.Upkeep;
         var country = State.Countries[c];
-        double interest = country.Treasury < 0 ? -country.Treasury * D.DebtInterest : 0;
+        double interest = country.Treasury < 0 ? -country.Treasury * D.DebtInterest * Math.Max(0.2, 1 + CountryMod(c, ModKeys.Interest)) : 0;
         b?.Add("Army upkeep", army);
         if (buildings > 0) b?.Add("Building upkeep", buildings);
         if (interest > 0) b?.Add("Interest on debt", interest);
-        return army + buildings + interest;
+        double arms = TechniqueExpenses(c, b);
+        return army + buildings + interest + arms;
     }
 
     public double CountryMaxManpower(int c)
@@ -394,6 +407,7 @@ public sealed partial class Simulation
         if (ps.Constructing != null) return $"Already constructing {Data.Buildings.All.FirstOrDefault(x => x.Id == ps.Constructing)?.Name ?? ps.Constructing}";
         if (b.CoastalOnly && !pd.Coastal) return "Requires a coastal province";
         if (b.Terrain.Count > 0 && !b.Terrain.Contains(pd.Terrain)) return $"Requires terrain: {string.Join(", ", b.Terrain)}";
+        if (TechniqueBuildingBlock(p, b) is { } lacking) return lacking;
         if (checkMoney && State.Countries[c].Treasury < BuildCost(c, b)) return $"Not enough gold (need {BuildCost(c, b):F0})";
         return null;
     }
