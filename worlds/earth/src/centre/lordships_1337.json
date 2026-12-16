@@ -42,14 +42,13 @@
     "kind": "lay",
     "house": "Schaunberg",
     "head": {
-      "name": "Ulrich of Schaunberg",
-      "born": 1305,
-      "born_approx": true,
-      "uncertain": true
+      "name": "Henry V of Schaunberg",
+      "born": 1300,
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.75,
-    "notes": "Danube counts claiming imperial immediacy against the Habsburgs (lost in the feud of 1380-90)."
+    "notes": "Danube counts claiming imperial immediacy against the Habsburgs (lost in the feud of 1380-90). Review: the head was Ulrich I, who was Henry V's son and born about 1330."
   },
   {
     "id": "cilli",
@@ -92,10 +91,10 @@
     "kind": "lay",
     "house": "Ortenburg",
     "head": {
-      "name": "Otto of Ortenburg",
-      "born": 1300,
+      "name": "Otto V of Ortenburg",
+      "born": 1282,
       "born_approx": true,
-      "uncertain": true
+      "notes": "Count to 1342; his nephews Meinhard and Hermann share the county."
     },
     "hereditary": true,
     "autonomy": 0.65,
@@ -159,12 +158,11 @@
     "house": null,
     "head": {
       "name": "the cathedral chapter (see vacant)",
-      "born": null,
-      "uncertain": true
+      "born": null
     },
     "hereditary": false,
     "autonomy": 0.6,
-    "notes": "Bishop Henry of Metz died in 1336; Nicholas of Brno is provided only in 1338. Under Tyrolean advocacy; the Castelbarco hold the lower Adige valley."
+    "notes": "Bishop Henry of Metz died on 9 October 1336; Nicholas of Brno is approved only on 3 July 1338. Under Tyrolean advocacy; the Castelbarco hold the lower Adige valley."
   },
   {
     "id": "prague_bishop",
@@ -185,20 +183,19 @@
   },
   {
     "id": "wartenberg",
-    "name": "Ronovci lords of Lipá and Wartenberg",
+    "name": "Berka of Dubá at Česká Lípa",
     "realm": "BOH",
     "seat": "Česká Lípa",
     "kind": "lay",
-    "house": "Ronovci",
+    "house": "Berka of Dubá (Ronovci)",
     "head": {
-      "name": "Henry the Younger of Lipá",
-      "born": 1300,
-      "born_approx": true,
-      "uncertain": true
+      "name": "Hynek Berka of Dubá",
+      "born": 1297,
+      "title": "Lord of Lipá (Česká Lípa) since about 1319"
     },
     "hereditary": true,
     "autonomy": 0.55,
-    "notes": "North Bohemian magnate clan; Henry of Lipá the elder (d. 1329) had all but ruled the kingdom in the 1310s."
+    "notes": "North Bohemian magnate clan; Henry of Lipá the elder (d. 1329) had all but ruled the kingdom in the 1310s. Review: the head was Henry the Younger of Lipá; Henry of Lipá sold Česká Lípa to Hynek Berka of Dubá after 1319 and moved to Moravia. The Wartenbergs held part of the town only in 1502-53; Turnov is a Markvartic (Wartenberg) town folded in. The id is kept."
   },
   {
     "id": "egerland",
@@ -242,13 +239,30 @@
     "house": "Vítkovci (Hradec)",
     "head": {
       "name": "Ulrich III of Hradec",
-      "born": 1290,
+      "born": 1299,
       "born_approx": true,
-      "uncertain": true
+      "title": "Lord of Hradec from 1312, died 13 December 1348"
     },
     "hereditary": true,
     "autonomy": 0.55,
     "notes": "Vítkovci of the Bohemian-Moravian border."
+  },
+  {
+    "id": "moravia",
+    "name": "Margraviate of Moravia",
+    "realm": "BOH",
+    "seat": "Brno",
+    "kind": "lay",
+    "house": "Luxembourg",
+    "head": {
+      "name": "Charles of Luxembourg",
+      "born": 1316,
+      "title": "Margrave of Moravia (1334)",
+      "notes": "Born Wenceslaus on 14 May 1316; John's heir, governing Bohemia and Moravia for his father since 1333 and in Tyrol for his brother in 1336-37; later the Emperor Charles IV."
+    },
+    "hereditary": false,
+    "autonomy": 0.4,
+    "notes": "Review addition: the royal towns and the land of Moravia, given to the heir as margrave in 1334 (an appanage at the king's pleasure; made hereditary for John Henry only in 1349). Olomouc city is royal and was moved here from the bishop's lordship; the bishop keeps Kroměříž, Vyškov and Ostrava."
   },
   {
     "id": "olomouc_bishop",
@@ -440,10 +454,10 @@
     "kind": "lay",
     "house": "Oettingen",
     "head": {
-      "name": "Louis of Oettingen",
-      "born": 1290,
+      "name": "Louis VI of Oettingen",
+      "born": 1270,
       "born_approx": true,
-      "uncertain": true
+      "notes": "Count 1313-46, with his nephews Louis VII and Frederick II."
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -523,9 +537,9 @@
     "house": "Montfort",
     "head": {
       "name": "Ulrich II of Montfort-Feldkirch",
-      "born": 1290,
+      "born": 1280,
       "born_approx": true,
-      "uncertain": true
+      "notes": "A cleric; regent, then head of the Feldkirch line (1310-50), for his nephews the sons of Hugo IV."
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -541,8 +555,7 @@
     "head": {
       "name": "Albert I of Werdenberg-Heiligenberg",
       "born": 1290,
-      "born_approx": true,
-      "uncertain": true
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -574,8 +587,7 @@
     "head": {
       "name": "Kraft II of Hohenlohe-Weikersheim",
       "born": 1280,
-      "born_approx": true,
-      "uncertain": true
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -589,14 +601,13 @@
     "kind": "lay",
     "house": "Hohenberg (Zollern line)",
     "head": {
-      "name": "Rudolf of Hohenberg",
-      "born": 1300,
-      "born_approx": true,
-      "uncertain": true
+      "name": "Hugo of Hohenberg",
+      "born": 1305,
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.8,
-    "notes": "Swabian counts allied to the Habsburgs (sold to them in 1381)."
+    "notes": "Swabian counts allied to the Habsburgs (sold to them in 1381). Review: the head was Rudolf I, who died on 11 January 1336; his sons Hugo (d. 1354) and Henry (d. 1352) rule together, and Albert is a cleric."
   },
   {
     "id": "furstenberg",
@@ -606,10 +617,10 @@
     "kind": "lay",
     "house": "Fürstenberg",
     "head": {
-      "name": "Henry IV of Fürstenberg",
-      "born": 1300,
+      "name": "Henry II of Fürstenberg",
+      "born": 1276,
       "born_approx": true,
-      "uncertain": true
+      "notes": "Count from 1303; dies on 14 December 1337 and his son Henry III succeeds."
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -625,8 +636,7 @@
     "head": {
       "name": "Konrad II of Freiburg",
       "born": 1290,
-      "born_approx": true,
-      "uncertain": true
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -691,9 +701,9 @@
     "house": "Lichtenberg",
     "head": {
       "name": "Louis III of Lichtenberg",
-      "born": 1290,
+      "born": 1300,
       "born_approx": true,
-      "uncertain": true
+      "notes": "Guardian of his nephew Simon, whose share includes Buchsweiler; the senior of the house is John II 'Hanemann' of the elder line."
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -708,9 +718,8 @@
     "house": "Zweibrücken (Saarbrücken line)",
     "head": {
       "name": "Walram II of Zweibrücken",
-      "born": 1305,
-      "born_approx": true,
-      "uncertain": true
+      "born": 1298,
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -726,8 +735,7 @@
     "head": {
       "name": "Jofried of Leiningen-Hardenburg",
       "born": 1290,
-      "born_approx": true,
-      "uncertain": true
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -790,9 +798,7 @@
     "house": "Gruyère",
     "head": {
       "name": "Peter III of Gruyère",
-      "born": 1280,
-      "born_approx": true,
-      "uncertain": true
+      "born": 1279
     },
     "hereditary": true,
     "autonomy": 0.8,
@@ -823,11 +829,10 @@
     "kind": "lay",
     "house": "Toggenburg",
     "head": {
-      "name": "Diethelm of Toggenburg",
-      "born": 1290,
+      "name": "Diethelm V of Toggenburg",
+      "born": 1300,
       "born_approx": true,
-      "uncertain": true,
-      "notes": "Killed at Grynau in September 1337 (uncertain)."
+      "notes": "Killed at Grynau on 21 September 1337."
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -890,9 +895,10 @@
     "house": "Orlamünde (Ascania)",
     "head": {
       "name": "Otto of Orlamünde",
-      "born": 1290,
+      "born": 1297,
       "born_approx": true,
-      "uncertain": true
+      "uncertain": true,
+      "notes": "The count who dies in 1340 and pledges the Plassenburg in 1338; his father Otto 'the Rich' may still be alive."
     },
     "hereditary": true,
     "autonomy": 0.7,
@@ -906,11 +912,9 @@
     "kind": "lay",
     "house": "Vögte (Reuss)",
     "head": {
-      "name": "Henry of Weida",
-      "born": 1290,
-      "born_approx": true,
-      "uncertain": true,
-      "notes": "Every man of the house is named Henry."
+      "name": "Henry XI 'the Elder' of Weida",
+      "born": 1289,
+      "notes": "Every man of the house is named Henry; Plauen is under Henry 'the Tall' (b. 1284)."
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -942,8 +946,7 @@
     "head": {
       "name": "John II of Sponheim-Kreuznach",
       "born": 1275,
-      "born_approx": true,
-      "uncertain": true
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -973,15 +976,14 @@
     "kind": "lay",
     "house": "Katzenelnbogen",
     "head": {
-      "name": "William of Katzenelnbogen",
-      "born": 1300,
+      "name": "William II of Katzenelnbogen",
+      "born": 1315,
       "born_approx": true,
-      "uncertain": true,
       "notes": "Two lines: William and Eberhard V; John II and Eberhard IV."
     },
     "hereditary": true,
     "autonomy": 0.85,
-    "notes": "Rhine-toll counts (Rheinfels), folded under Mainz."
+    "notes": "Rhine-toll counts (Rheinfels), folded under Mainz. Review: the head was William I, who died on 18 November 1331."
   },
   {
     "id": "frankfurt",
@@ -1023,10 +1025,9 @@
     "kind": "lay",
     "house": "Nassau (Ottonian)",
     "head": {
-      "name": "Henry of Nassau-Siegen",
+      "name": "Henry I of Nassau-Siegen",
       "born": 1270,
-      "born_approx": true,
-      "uncertain": true
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -1042,8 +1043,7 @@
     "head": {
       "name": "Henry IV of Waldeck",
       "born": 1285,
-      "born_approx": true,
-      "uncertain": true
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -1073,14 +1073,13 @@
     "kind": "lay",
     "house": "Orlamünde (Ascania)",
     "head": {
-      "name": "Henry of Orlamünde",
-      "born": 1300,
-      "born_approx": true,
-      "uncertain": true
+      "name": "Frederick I 'the Elder' of Weimar-Orlamünde",
+      "born": 1304,
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.7,
-    "notes": "Thuringian counts drawn into the Wettins' orbit (Weimar sold 1372)."
+    "notes": "Thuringian counts drawn into the Wettins' orbit (Weimar sold 1372). Review: the head was a Henry of the Orlamünde line, which did not hold Weimar."
   },
   {
     "id": "schwarzburg",
@@ -1108,8 +1107,7 @@
     "head": {
       "name": "Henry of Hohnstein",
       "born": 1290,
-      "born_approx": true,
-      "uncertain": true
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -1126,8 +1124,7 @@
       "name": "Withego of Ostrau",
       "born": 1290,
       "born_approx": true,
-      "uncertain": true,
-      "title": "Bishop Withego II (1335-48)"
+      "title": "Bishop Withego I (1335-48)"
     },
     "hereditary": false,
     "autonomy": 0.65,
@@ -1207,10 +1204,9 @@
     "kind": "lay",
     "house": "Querfurt-Mansfeld",
     "head": {
-      "name": "Burchard of Mansfeld",
-      "born": 1290,
-      "born_approx": true,
-      "uncertain": true
+      "name": "Burchard V of Mansfeld",
+      "born": 1278,
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -1241,9 +1237,8 @@
     "house": "Commercy-Saarbrücken",
     "head": {
       "name": "John I of Saarbrücken",
-      "born": 1280,
-      "born_approx": true,
-      "uncertain": true
+      "born": 1260,
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -1260,7 +1255,6 @@
       "name": "Thomas of Bourlémont",
       "born": 1290,
       "born_approx": true,
-      "uncertain": true,
       "title": "Bishop (1330-53)"
     },
     "hereditary": false,
@@ -1311,7 +1305,6 @@
       "name": "Dietrich of Heinsberg",
       "born": 1300,
       "born_approx": true,
-      "uncertain": true,
       "notes": "Also count of Loon since 1336."
     },
     "hereditary": true,
@@ -1375,9 +1368,8 @@
     "house": "Cuyk-Arnsberg",
     "head": {
       "name": "William of Arnsberg",
-      "born": 1280,
-      "born_approx": true,
-      "uncertain": true
+      "born": 1277,
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.8,
@@ -1392,9 +1384,8 @@
     "house": "Lippe",
     "head": {
       "name": "Simon I of Lippe",
-      "born": 1270,
-      "born_approx": true,
-      "uncertain": true
+      "born": 1261,
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -1426,8 +1417,7 @@
     "head": {
       "name": "Nicholas I of Tecklenburg",
       "born": 1300,
-      "born_approx": true,
-      "uncertain": true
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -1442,9 +1432,9 @@
     "house": "Calvelage-Ravensberg",
     "head": {
       "name": "Bernard of Ravensberg",
-      "born": 1280,
+      "born": 1268,
       "born_approx": true,
-      "uncertain": true
+      "notes": "A former provost; count 1328-46."
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -1460,8 +1450,7 @@
     "head": {
       "name": "Adolf VII of Schaumburg",
       "born": 1297,
-      "born_approx": true,
-      "uncertain": true
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -1477,12 +1466,28 @@
     "head": {
       "name": "Dietrich of Heinsberg",
       "born": 1300,
-      "born_approx": true,
-      "uncertain": true
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
     "notes": "Count Louis IV died in 1336; his nephew Dietrich holds it against the bishop of Liège, who claims it."
+  },
+  {
+    "id": "chiny",
+    "name": "County of Chiny",
+    "realm": "LIE",
+    "seat": "Montmédy",
+    "kind": "lay",
+    "house": "Sponheim-Heinsberg",
+    "head": {
+      "name": "Dietrich of Heinsberg",
+      "born": 1300,
+      "born_approx": true,
+      "title": "Count of Loon and Chiny (1336-61)"
+    },
+    "hereditary": true,
+    "autonomy": 0.9,
+    "notes": "Review addition: Chiny (Montmédy, Virton) passed with Loon to Dietrich of Heinsberg on Louis IV of Loon's death in 1336 and was sold to Luxembourg only on 16 June 1364, so it is not John of Bohemia's. Folded under Liège with Dietrich's Loon for grain, not as a claim of subjection."
   },
   {
     "id": "brussels",
@@ -1565,24 +1570,6 @@
     "notes": "Brabant's northern market town."
   },
   {
-    "id": "cambrai",
-    "name": "Prince-Bishopric of Cambrai",
-    "realm": "HAI",
-    "seat": "Cambrai",
-    "kind": "church",
-    "house": null,
-    "head": {
-      "name": "Guy of Ventadour",
-      "born": 1290,
-      "born_approx": true,
-      "uncertain": true,
-      "title": "Bishop Guy IV"
-    },
-    "hereditary": false,
-    "autonomy": 0.85,
-    "notes": "Imperial bishopric in French-speaking country, folded under Hainaut."
-  },
-  {
     "id": "groningen",
     "name": "City of Groningen",
     "realm": "FRI",
@@ -1623,9 +1610,8 @@
     "house": "Welf",
     "head": {
       "name": "Ernest I of Grubenhagen",
-      "born": 1305,
+      "born": 1297,
       "born_approx": true,
-      "uncertain": true,
       "notes": "His brother Henry II 'de Graecia' is in the East with Byzantine and Cypriot ties."
     },
     "hereditary": true,
@@ -1659,7 +1645,7 @@
       "name": "Gerhard III of Hoya",
       "born": 1295,
       "born_approx": true,
-      "uncertain": true
+      "notes": "Count from 1324, jointly with his brother John until 1345."
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -1689,15 +1675,15 @@
     "kind": "church",
     "house": null,
     "head": {
-      "name": "John of Zesterfleth",
+      "name": "John Hake (John of Göttingen)",
       "born": 1280,
       "born_approx": true,
-      "uncertain": true,
-      "title": "Bishop John II (1331-41)"
+      "title": "Bishop John II (1331-41)",
+      "notes": "A physician; moved to Freising in 1341."
     },
     "hereditary": false,
     "autonomy": 0.8,
-    "notes": "Folded under Bremen."
+    "notes": "Folded under Bremen. Review: the head was named John of Zesterfleth, who was bishop only in 1381-88."
   },
   {
     "id": "hamburg",
@@ -1739,14 +1725,13 @@
     "kind": "lay",
     "house": "Schwerin",
     "head": {
-      "name": "Otto I of Schwerin",
-      "born": 1300,
-      "born_approx": true,
-      "uncertain": true
+      "name": "Henry III of Schwerin",
+      "born": 1295,
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
-    "notes": "Sold to Mecklenburg in 1358."
+    "notes": "Sold to Mecklenburg in 1358. Review: the head was Otto I, who held only Wittenburg (from 1328) and Schwerin from 1344; Boizenburg belonged to the Wittenburg-Boizenburg line."
   },
   {
     "id": "werle_goldberg",
@@ -1757,9 +1742,8 @@
     "house": "Nikloting (Werle)",
     "head": {
       "name": "John III of Werle-Goldberg",
-      "born": 1300,
-      "born_approx": true,
-      "uncertain": true
+      "born": 1298,
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.9,
@@ -1808,7 +1792,6 @@
       "name": "Frederick of Eickstedt",
       "born": 1280,
       "born_approx": true,
-      "uncertain": true,
       "title": "Bishop (1330-43)"
     },
     "hereditary": false,
@@ -1825,8 +1808,7 @@
     "head": {
       "name": "Ulrich II of Lindow-Ruppin",
       "born": 1300,
-      "born_approx": true,
-      "uncertain": true
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -1859,7 +1841,6 @@
       "name": "John of Rossillon",
       "born": 1280,
       "born_approx": true,
-      "uncertain": true,
       "title": "Bishop John (1323-41)"
     },
     "hereditary": false,
@@ -1877,29 +1858,11 @@
       "name": "Louis II of Vaud",
       "born": 1283,
       "born_approx": true,
-      "uncertain": true,
       "notes": "Father of Catherine, wife of Azzone Visconti."
     },
     "hereditary": true,
     "autonomy": 0.85,
     "notes": "Savoyard cadet apanage north of the lake."
-  },
-  {
-    "id": "neuchatel",
-    "name": "County of Neuchâtel",
-    "realm": "BUR",
-    "seat": "Neuchâtel",
-    "kind": "lay",
-    "house": "Neuchâtel",
-    "head": {
-      "name": "Louis of Neuchâtel",
-      "born": 1305,
-      "born_approx": true,
-      "uncertain": true
-    },
-    "hereditary": true,
-    "autonomy": 0.85,
-    "notes": "Vassal of Chalon-Arlay."
   },
   {
     "id": "geneva_bishop",
@@ -1912,7 +1875,6 @@
       "name": "Peter of Faucigny",
       "born": 1280,
       "born_approx": true,
-      "uncertain": true,
       "title": "Bishop (1311-42)"
     },
     "hereditary": false,
@@ -1929,29 +1891,11 @@
     "head": {
       "name": "Charles Grimaldi",
       "born": 1300,
-      "born_approx": true,
-      "uncertain": true
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
-    "notes": "Guelph exiles of Genoa holding the rock (uncertain for 1337; Menton bought 1346)."
-  },
-  {
-    "id": "montbeliard",
-    "name": "County of Montbéliard",
-    "realm": "BUR",
-    "seat": "Montbéliard",
-    "kind": "lay",
-    "house": "Montfaucon",
-    "head": {
-      "name": "Henry of Montfaucon",
-      "born": 1300,
-      "born_approx": true,
-      "uncertain": true
-    },
-    "hereditary": true,
-    "autonomy": 0.85,
-    "notes": "Imperial county folded under the Comté."
+    "notes": "Guelph exiles of Genoa holding the rock (Charles Grimaldi has held it since 12 September 1331; Menton bought 1346)."
   },
   {
     "id": "piedmont_achaea",
@@ -2059,10 +2003,10 @@
     "kind": "lay",
     "house": "Alidosi",
     "head": {
-      "name": "Lippo Alidosi",
+      "name": "Lippo II Alidosi",
       "born": 1290,
       "born_approx": true,
-      "uncertain": true
+      "title": "Lord of Imola (1334-50)"
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -2077,9 +2021,9 @@
     "house": "Manfredi",
     "head": {
       "name": "Riccardo Manfredi",
-      "born": 1280,
+      "born": 1285,
       "born_approx": true,
-      "uncertain": true
+      "title": "Lord of Faenza (1329-40)"
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -2110,10 +2054,10 @@
     "kind": "lay",
     "house": "da Varano",
     "head": {
-      "name": "Gentile da Varano",
+      "name": "Gentile II da Varano",
       "born": 1290,
       "born_approx": true,
-      "uncertain": true
+      "title": "Lord of Camerino (c.1329-55)"
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -2128,9 +2072,9 @@
     "house": "da Monteverde",
     "head": {
       "name": "Mercenario da Monteverde",
-      "born": 1290,
+      "born": 1275,
       "born_approx": true,
-      "uncertain": true
+      "title": "Lord of Fermo (1331-40)"
     },
     "hereditary": true,
     "autonomy": 0.9,
@@ -2144,10 +2088,10 @@
     "kind": "lay",
     "house": "Trinci",
     "head": {
-      "name": "Ugolino Trinci",
+      "name": "Ugolino I Trinci",
       "born": 1290,
       "born_approx": true,
-      "uncertain": true
+      "title": "Lord of Foligno (1321-38)"
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -2162,9 +2106,8 @@
     "house": "Monaldeschi",
     "head": {
       "name": "Ermanno Monaldeschi della Cervara",
-      "born": 1280,
-      "born_approx": true,
-      "uncertain": true
+      "born": 1260,
+      "born_approx": true
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -2181,12 +2124,11 @@
       "name": "Manfredi di Vico",
       "born": 1270,
       "born_approx": true,
-      "uncertain": true,
       "title": "Prefect of Rome"
     },
     "hereditary": true,
     "autonomy": 0.9,
-    "notes": "Lords of Viterbo and the Cimini hills; his son Giovanni kills his brother Faziolo in 1338 and rules Viterbo."
+    "notes": "Lords of Viterbo and the Cimini hills; his son Giovanni kills his brother Faziolo in 1338 and rules Viterbo. Review: Viterbo itself had a Guelf regime until Giovanni di Vico took it in April 1338; the prefects' power on the day is in the Cimini hills and Vetralla."
   },
   {
     "id": "orsini",
@@ -2245,9 +2187,10 @@
     "kind": "lay",
     "house": "Caetani",
     "head": {
-      "name": "head of the Caetani of Sermoneta",
-      "born": null,
-      "uncertain": true
+      "name": "Nicola Caetani",
+      "born": 1312,
+      "born_approx": true,
+      "title": "Lord of Sermoneta and Count of Fondi (1336-48)"
     },
     "hereditary": true,
     "autonomy": 0.9,
@@ -2287,20 +2230,19 @@
   },
   {
     "id": "volterra",
-    "name": "Volterra (the Belforti)",
+    "name": "Commune of Volterra",
     "realm": "FLO",
     "seat": "Volterra",
-    "kind": "lay",
-    "house": "Belforti",
+    "kind": "town",
+    "house": null,
     "head": {
-      "name": "Ottaviano Belforti",
-      "born": 1290,
-      "born_approx": true,
-      "uncertain": true
+      "name": "the commune (Belforti and Allegretti factions)",
+      "born": null,
+      "office": true
     },
-    "hereditary": true,
+    "hereditary": false,
     "autonomy": 0.85,
-    "notes": "Alum and salt; the Belforti dominate the commune."
+    "notes": "Alum and salt. Review: Ottaviano Belforti made himself lord only in 1340 (to 1348); in 1337 Volterra is a self-governing commune torn between the Belforti and Allegretti, in Florence's orbit but Florentine only from 1361 (folded under FLO for grain)."
   },
   {
     "id": "cortona",
@@ -2310,10 +2252,10 @@
     "kind": "lay",
     "house": "Casali",
     "head": {
-      "name": "Ranieri Casali",
+      "name": "Ranieri II Casali",
       "born": 1290,
       "born_approx": true,
-      "uncertain": true
+      "title": "Lord of Cortona (1325-51)"
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -2345,8 +2287,7 @@
     "head": {
       "name": "Spinetta Malaspina",
       "born": 1282,
-      "born_approx": true,
-      "uncertain": true
+      "title": "Marquis of Verrucola (Fivizzano), died 1352"
     },
     "hereditary": true,
     "autonomy": 0.9,
@@ -2361,9 +2302,8 @@
     "house": "Aldobrandeschi / Orsini",
     "head": {
       "name": "Guido Orsini",
-      "born": 1300,
-      "born_approx": true,
-      "uncertain": true
+      "born": 1305,
+      "title": "Count of Sovana (later of Pitigliano)"
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -2397,7 +2337,7 @@
       "name": "Galeotto Spinola",
       "born": 1290,
       "born_approx": true,
-      "uncertain": true
+      "title": "Captain of the People of Genoa (1335-39)"
     },
     "hereditary": true,
     "autonomy": 0.8,
@@ -2414,7 +2354,7 @@
       "name": "Raffaele Doria",
       "born": 1290,
       "born_approx": true,
-      "uncertain": true
+      "title": "Captain of the People of Genoa (1335-39)"
     },
     "hereditary": true,
     "autonomy": 0.8,
@@ -2431,7 +2371,7 @@
       "name": "Giorgio Del Carretto",
       "born": 1290,
       "born_approx": true,
-      "uncertain": true
+      "title": "Marquis of Finale (1313-59)"
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -2478,9 +2418,9 @@
     "kind": "lay",
     "house": "Malaspina",
     "head": {
-      "name": "the Malaspina of Osilo",
+      "name": "Giovanni Malaspina",
       "born": null,
-      "uncertain": true
+      "title": "Lord of Osilo, died 1342"
     },
     "hereditary": true,
     "autonomy": 0.85,
@@ -2512,8 +2452,7 @@
     "head": {
       "name": "Robert Orsini",
       "born": 1295,
-      "born_approx": true,
-      "uncertain": true
+      "title": "Count of Nola (1327-45)"
     },
     "hereditary": true,
     "autonomy": 0.6,
@@ -2528,9 +2467,9 @@
     "house": "Caetani",
     "head": {
       "name": "Nicola Caetani",
-      "born": 1300,
+      "born": 1312,
       "born_approx": true,
-      "uncertain": true
+      "title": "Count of Fondi (1336-48)"
     },
     "hereditary": true,
     "autonomy": 0.6,
@@ -2544,11 +2483,10 @@
     "kind": "lay",
     "house": "Sanseverino",
     "head": {
-      "name": "Tommaso Sanseverino",
-      "born": 1290,
+      "name": "Tommaso III Sanseverino",
+      "born": 1310,
       "born_approx": true,
-      "uncertain": true,
-      "title": "Count of Marsico"
+      "title": "Count of Marsico, died 27 April 1358"
     },
     "hereditary": true,
     "autonomy": 0.6,
@@ -2562,11 +2500,9 @@
     "kind": "lay",
     "house": "Baux",
     "head": {
-      "name": "Bertrand of Baux",
-      "born": 1275,
-      "born_approx": true,
-      "uncertain": true,
-      "title": "Count of Andria and Montescaglioso"
+      "name": "Bertrand III of Baux",
+      "born": 1295,
+      "title": "Count of Andria and Montescaglioso, died 1347"
     },
     "hereditary": true,
     "autonomy": 0.6,
@@ -2599,7 +2535,6 @@
       "name": "Robert of Taranto",
       "born": 1319,
       "born_approx": true,
-      "uncertain": true,
       "notes": "Under his mother Catherine of Valois (b. 1303), titular Latin empress."
     },
     "hereditary": true,
@@ -2665,13 +2600,13 @@
     "house": "Peralta",
     "head": {
       "name": "Raymond of Peralta",
-      "born": 1290,
+      "born": 1292,
       "born_approx": true,
       "uncertain": true
     },
     "hereditary": true,
     "autonomy": 0.7,
-    "notes": "Catalan baron in Sicily."
+    "notes": "Catalan baron in Sicily. Review: Raymond of Peralta (b. c.1292) went back to Catalonia in 1335 as admiral of Aragon and received Caltabellotta only in 1338; who held Sciacca on the day is open."
   },
   {
     "id": "chiaramonte",
@@ -2684,7 +2619,7 @@
       "name": "John II Chiaramonte",
       "born": 1290,
       "born_approx": true,
-      "uncertain": true
+      "title": "Count of Modica (1321-42)"
     },
     "hereditary": true,
     "autonomy": 0.75,
@@ -2716,7 +2651,7 @@
     "head": {
       "name": "John of Randazzo",
       "born": 1317,
-      "notes": "Younger son of Frederick III; also Duke of Athens and Neopatras."
+      "notes": "Younger son of Frederick III; Duke of Athens and Neopatras only after his brother William died in August 1338."
     },
     "hereditary": true,
     "autonomy": 0.6,
@@ -2731,9 +2666,8 @@
     "house": "Ventimiglia",
     "head": {
       "name": "Francesco I Ventimiglia",
-      "born": 1285,
-      "born_approx": true,
-      "uncertain": true
+      "born": 1280,
+      "title": "Count of Geraci (1311-38)"
     },
     "hereditary": true,
     "autonomy": 0.75,
@@ -2779,9 +2713,10 @@
     "kind": "church",
     "house": null,
     "head": {
-      "name": "the bishop of Roskilde",
+      "name": "John (Jens) Nyborg",
       "born": null,
-      "uncertain": true
+      "title": "Bishop of Roskilde (1330-44)",
+      "notes": "Provided by John XXII on 15 June 1330; died 23 January 1344."
     },
     "hereditary": false,
     "autonomy": 0.7,
@@ -2798,7 +2733,6 @@
       "name": "Peder Jensen Galen",
       "born": 1290,
       "born_approx": true,
-      "uncertain": true,
       "title": "Archbishop of Lund (1334-55)"
     },
     "hereditary": false,
@@ -2834,7 +2768,6 @@
       "name": "Peder Jensen Galen",
       "born": 1290,
       "born_approx": true,
-      "uncertain": true,
       "title": "Archbishop of Lund (1334-55)"
     },
     "hereditary": false,
@@ -2900,7 +2833,6 @@
       "name": "Pål Bårdsson",
       "born": 1290,
       "born_approx": true,
-      "uncertain": true,
       "title": "Archbishop (1333-46)"
     },
     "hereditary": false,
@@ -2950,7 +2882,6 @@
       "name": "Otto",
       "born": 1280,
       "born_approx": true,
-      "uncertain": true,
       "title": "Bishop of Kulm (1323-49)"
     },
     "hereditary": false,
@@ -2981,11 +2912,10 @@
     "kind": "church",
     "house": null,
     "head": {
-      "name": "Berthold",
+      "name": "Berthold of Riesenburg",
       "born": 1280,
       "born_approx": true,
-      "uncertain": true,
-      "title": "Bishop of Pomesania"
+      "title": "Bishop of Pomesania (1331-46)"
     },
     "hereditary": false,
     "autonomy": 0.45,
@@ -3001,8 +2931,7 @@
     "head": {
       "name": "the cathedral chapter (see vacant)",
       "born": null,
-      "uncertain": true,
-      "notes": "Hermann of Prague is provided in 1338."
+      "notes": "Henry Wogenap died in 1334; the Order's candidate was never confirmed; Hermann of Prague is provided on 4 December 1337."
     },
     "hereditary": false,
     "autonomy": 0.7,
@@ -3048,11 +2977,10 @@
     "kind": "church",
     "house": null,
     "head": {
-      "name": "John Clare",
+      "name": "John of Clare",
       "born": 1280,
       "born_approx": true,
-      "uncertain": true,
-      "title": "Bishop of Samland"
+      "title": "Bishop John I of Samland (1320-44)"
     },
     "hereditary": false,
     "autonomy": 0.45,
@@ -3082,9 +3010,10 @@
     "kind": "church",
     "house": null,
     "head": {
-      "name": "the bishop of Courland",
+      "name": "John",
       "born": null,
-      "uncertain": true
+      "title": "Bishop of Courland (1332-53)",
+      "notes": "A priest of the Teutonic Order; numbered II or III in different lists."
     },
     "hereditary": false,
     "autonomy": 0.5,

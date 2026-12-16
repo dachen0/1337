@@ -417,5 +417,19 @@
     "sources": [
       "LexMA (Nöteborg)"
     ]
+  },
+  {
+    "id": "barrois_mouvant",
+    "type": "vassalage",
+    "name": "The Barrois mouvant held of the King of France",
+    "since": "1301-06-04",
+    "overlord": "FRA",
+    "vassal": "BAR",
+    "status_1337": "Henry IV, count since November 1336, owes liege homage to Philip VI for Bar-le-Duc and the Barrois west of the Meuse; the lands east of the Meuse (Pont-à-Mousson, Briey, Étain) are held of the Empire",
+    "notes": "Treaty of Bruges (4 June 1301): Count Henry III, defeated by Philip IV, did liege homage for the Barrois west of the Meuse. Review addition: the west gazetteer had Bar-le-Duc and its neighbours as FRA; they are the count's, under French suzerainty.",
+    "sources": [
+      "Lexikon des Mittelalters (Bar)",
+      "Henry IV, Count of Bar (en.wikipedia, checked Dec 2026)"
+    ]
   }
 ]

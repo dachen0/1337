@@ -80,7 +80,7 @@
       ],
       "title": "King of the Romans (1314), Emperor (crowned at Rome 1328), Duke of Upper Bavaria"
     },
-    "strength": "Emperor by his own coronation at Rome (1328) and excommunicated since 1324; the pope refuses to lift the ban and the 1335-36 talks failed. His real means are the Upper Bavarian domain, the taxes and loans of the imperial cities, and his sons' gains (Brandenburg 1323, Holland-Hainaut through his wife). Forceful and well liked by the towns, but he commands only what princes and cities agree to give.",
+    "strength": "Emperor by his own coronation at Rome (1328) and excommunicated since 1324; the pope refuses to lift the ban and the 1335-36 talks failed. His real means are the Upper Bavarian domain, the taxes and loans of the imperial cities, and his son's Brandenburg (1323); Holland-Hainaut comes to the Wittelsbachs through his wife only in 1345. Forceful and well liked by the towns, but he commands only what princes and cities agree to give.",
     "sources": [
       "Handbuch der bayerischen Geschichte, vol. II",
       "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
@@ -364,17 +364,11 @@
           "born": 1302,
           "female": true,
           "born_approx": true
-        },
-        {
-          "name": "Albert II of Gorizia",
-          "relation": "uncle and guardian",
-          "born": 1280,
-          "born_approx": true
         }
       ],
-      "notes": "Died 17 March 1338 without children; his cousins Albert III, Henry V and Meinhard VI inherited."
+      "notes": "Died 17 March 1338 without children; his cousins Albert III, Henry V and Meinhard VI inherited. Review: his uncle and co-guardian Albert II died in 1327, so he is no longer listed as living kin."
     },
-    "strength": "A minor under the guardianship of his mother and uncle; the county is scattered from the Pustertal and Lienz to Gorizia and inner Istria (Pazin), quarrelling with the patriarch of Aquileia and Venice.",
+    "strength": "A minor under the guardianship of his mother (his uncle and co-guardian Albert II died in 1327); the county is scattered from the Pustertal and Lienz to Gorizia and inner Istria (Pazin), quarrelling with the patriarch of Aquileia and Venice.",
     "sources": [
       "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
       "spot-checked online (Wikipedia, Dec 2026)"
@@ -1053,7 +1047,7 @@
       "kin": [
         {
           "name": "Konrad I",
-          "relation": "cousin and co-count",
+          "relation": "half-brother and co-count (from 1324)",
           "born": 1308,
           "born_approx": true
         }
@@ -2035,9 +2029,9 @@
       },
       "kin": [
         {
-          "name": "Isabella of Austria",
+          "name": "Elisabeth (Isabella) of Austria",
           "relation": "mother",
-          "born": 1302,
+          "born": 1285,
           "female": true,
           "born_approx": true
         }
@@ -2416,8 +2410,7 @@
       "name": "Amadeus",
       "regnal": "Amadeus III",
       "house": "Geneva",
-      "born": 1300,
-      "born_approx": true,
+      "born": 1311,
       "spouse": {
         "name": "Mahaut of Auvergne-Boulogne",
         "born": 1315,
@@ -2428,11 +2421,11 @@
       "children": [
         {
           "name": "Aymon",
-          "born": 1325,
+          "born": 1335,
           "born_approx": true
         }
       ],
-      "notes": "His youngest son Robert (b. 1342) became antipope Clement VII."
+      "notes": "Born 29 March 1311; married Mahaut in 1334, so their eldest son Aymon was born c.1335 at the earliest. His youngest son Robert (b. 1342) became antipope Clement VII."
     },
     "strength": "Count of the Genevois (not of the city, which belongs to its bishop); Savoy's rival, squeezed between Savoy and the Dauphiné.",
     "sources": [
@@ -3791,13 +3784,13 @@
         {
           "name": "Haakon Porse",
           "relation": "half-brother, Duke of Halland",
-          "born": 1320,
+          "born": 1328,
           "born_approx": true
         },
         {
           "name": "Knud Porse",
           "relation": "half-brother, Duke of Halland",
-          "born": 1322,
+          "born": 1329,
           "born_approx": true
         }
       ],
@@ -4069,5 +4062,99 @@
       "Historisches Lexikon der Schweiz (Kyburg, Neu-)"
     ],
     "notes": "Wife and children are uncertain (names and births approximate)."
+  },
+  {
+    "tag": "CAM",
+    "name": "Prince-Bishopric of Cambrai",
+    "adjective": "Cambrésien",
+    "capital": "Cambrai",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "picard",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "William of Auxonne",
+      "regnal": null,
+      "house": "Auxonne",
+      "born": 1290,
+      "born_approx": true,
+      "title": "Bishop William II of Cambrai (1336-42)",
+      "notes": "Followed Guy of Boulogne in 1336; moved to Autun on 25 September 1342 and died in 1344."
+    },
+    "strength": "An imperial prince-bishopric in French-speaking country: the bishop is count of the Cambrésis, but the city has its own commune, the counts of Hainaut and the French king compete for influence, and Philip VI's garrisons will hold its castles in 1337-40.",
+    "sources": [
+      "Liste des évêques de Cambrai (fr.wikipedia, checked Dec 2026)",
+      "Lexikon des Mittelalters (Cambrai)"
+    ],
+    "notes": "Review addition: was folded into HAI as the lordship 'cambrai'; the Cambrésis was not Hainaut's."
+  },
+  {
+    "tag": "NEU",
+    "name": "County of Neuchâtel",
+    "adjective": "Neuchâtelois",
+    "capital": "Neuchâtel",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "arpitan",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Rudolf",
+      "regnal": "Rudolf IV",
+      "house": "Neuchâtel (Fenis)",
+      "born": 1274,
+      "children": [
+        {
+          "name": "Louis",
+          "born": 1305
+        }
+      ],
+      "title": "Lord of Neuchâtel from 1288, count from 1296",
+      "notes": "Called Rollin; died in March 1343, when Louis succeeded."
+    },
+    "strength": "A small Jura county on the lake, held since 1288 as a rear-fief of the Empire under the Chalon-Arlay, whose suzerainty is real but distant; tied by burgher alliances to Bern, and holding Valangin and the Val-de-Travers.",
+    "sources": [
+      "Liste der Herrscher von Neuenburg (de.wikipedia, checked Dec 2026)",
+      "Rodolphe IV de Neuchâtel (fr.wikipedia, checked Dec 2026)",
+      "Historisches Lexikon der Schweiz (Neuenburg)"
+    ],
+    "notes": "Review addition: was a BUR lordship headed by Louis (count only from 1343). The Chalon-Arlay held the suzerainty of Neuchâtel directly of the Empire (1288), not of the Free County, and in 1336-37 John II of Chalon-Arlay led the Comté barons against Odo IV; so the county is not Odo's."
+  },
+  {
+    "tag": "MBL",
+    "name": "County of Montbéliard",
+    "adjective": "Montbéliardais",
+    "capital": "Montbéliard",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "franc_comtois",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Othenin",
+      "regnal": null,
+      "house": "Chalon (Montbéliard)",
+      "born": 1290,
+      "born_approx": true,
+      "title": "Count of Montbéliard (1322-38)",
+      "kin": [
+        {
+          "name": "Henry of Montfaucon",
+          "relation": "brother-in-law (husband of his sister Agnes) and heir; invested by Louis IV on 23 January 1339",
+          "born": 1300
+        }
+      ],
+      "notes": "Called 'the Mad'; insane and under the guardianship of his uncle Hugh of Chalon, lord of Fraisans. Died in 1338."
+    },
+    "strength": "A small imperial county at the Burgundian Gate whose count is incapable; guardians and his Montfaucon brother-in-law run it. Its lords are barons of the Comté for other fiefs, but Montbéliard itself is held of the Empire.",
+    "sources": [
+      "Liste des comtes de Montbéliard (fr.wikipedia, checked Dec 2026)",
+      "Othenin de Montbéliard (fr.wikipedia, checked Dec 2026)"
+    ],
+    "notes": "Review addition: was a BUR lordship headed by Henry of Montfaucon, who became count only in 1339."
   }
 ]
