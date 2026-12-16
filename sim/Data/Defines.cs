@@ -207,6 +207,25 @@ public sealed class Defines
     public double SiegeStarvation = 1.0;
     public double SiegeStarvationRampDays = 60;
 
+    // --- Geography layers (map/geography.json; docs/design/geography.md). Every consumer is off by default so the ---
+    // --- world's calibration does not move until it is switched on. ---
+    /// <summary>A border formed by a river takes extra days to cross, by river class 0..3 (none, minor, navigable, great).</summary>
+    public bool GeoRiverCrossings = false;
+    public double[] GeoRiverCrossingDays = { 0, 0, 1, 2 };
+    /// <summary>Passes are the way over a range (days ×geo_pass_factor); other borders across a range cost ×geo_ridge_factor.</summary>
+    public bool GeoMountainPasses = false;
+    public double GeoPassFactor = 0.8;
+    public double GeoRidgeFactor = 1.5;
+    /// <summary>CarriageCost: goods moved along a navigable river cost these fractions of land carriage (per km).</summary>
+    public bool GeoRiverCarriage = false;
+    public double GeoCarriageDownstream = 0.2;
+    public double GeoCarriageUpstream = 0.4;
+    public int GeoNavigableClass = 2;
+    /// <summary>HarvestSensitivity: dry, erratic rainfall and short growing seasons make harvests swing more.</summary>
+    public bool GeoHarvestClimate = false;
+    public double GeoHarvestShortSeason = 200;
+    public double GeoHarvestColdWeight = 0.6;
+
     // --- War and peace ---
     public double BattleScorePerThousand = 1.5;
     public double MaxBattleScoreGain = 10;
