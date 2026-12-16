@@ -87,7 +87,7 @@ public sealed partial class Simulation
         if (Math.Abs(sum) > 1e-4 && Math.Abs(pct) >= 1)
         {
             var parts = causes.Where(x => Math.Abs(x.Log / sum * pct) >= 0.5).Take(4)
-                              .Select(x => $"{(x.Log / sum * pct >= 0 ? "+" : "−")}{Math.Abs(x.Log / sum * pct):F0} {x.Name}");
+                              .Select(x => $"{(x.Log / sum * pct >= 0 ? "+" : "−")}{Math.Abs(x.Log / sum * pct):F0} from {x.Name}");
             sb.Append(": " + string.Join(", ", parts));
         }
         return sb.Append('.').ToString();
@@ -119,7 +119,7 @@ public sealed partial class Simulation
         var f = country.Finance;
         var sb = new StringBuilder();
         sb.AppendLine($"The coin holds {f.Coin * 100:F0}% of its silver; prices stand at ×{f.Prices:F2} of the first years" +
-                      (MoneyOn ? $" (silver ×{RealmSilverLevel(c):F2}, the money's own fall ×{MoneyAgainstSilver(c):F2})." : "."));
+                      (MoneyOn ? $" (in silver ×{RealmSilverLevel(c):F2}" + (f.Coin < 1 ? $"; the lighter coin ×{1 / f.Coin:F2}" : "") + "; prices follow within months)." : "."));
         double coin = MoneyStock(c);
         sb.AppendLine($"Coin in circulation: {coin:F0} gold" + (MoneyOn ? $" ({RealmSilver(c) * D.SilverKgPerGold / 1000:F1} t of silver)." : "."));
         if (CannotDebase(c) is { } no) sb.AppendLine(no);

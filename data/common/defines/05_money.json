@@ -17,13 +17,14 @@
   "monetization_min": 0.15,
   "monetization_max": 0.95,
   "coin_pay_share": 0.05,             // a market pays out at most 5% of its coin a month beyond its takings [estimate]
-  // Merchants carry bullion between linked markets when silver buys more at the other end than the mint charges,
-  // carriage and risk cost: mint charges 2-5% (Munro, crown_finance.md) and about 0.1% a day on the road. They close
-  // 30% of the gap beyond that a month [estimate]: prices in silver differ by a few percent between neighbours, more
-  // across the map (Allen's silver wages: London 1.2-1.5x Krakow c. 1500, research EM §3).
+  // Merchants carry bullion between linked markets when silver buys more at the other end than carriage, risk and
+  // exchange cost: 1.5% and 0.05% a day on the road [estimate] (coin carried on does not pay the 2-5% mint charges of
+  // Munro, crown_finance.md, at every market). They close 30% of the gap beyond that a month [estimate]: prices in
+  // silver differ by a percent or two between neighbours and by some 1.5-2x across the map (Allen's silver wages:
+  // London 1.2-1.5x Krakow c. 1500, research EM §3).
   "bullion_carry_rate": 0.3,
-  "bullion_carry_base": 0.03,
-  "bullion_carry_per_day": 0.001,
+  "bullion_carry_base": 0.015,
+  "bullion_carry_per_day": 0.0005,
   "bullion_carry_cap": 0.2,           // at most a fifth of a market's coin leaves by carriage in a month (all links)
   "coin_wear": 0.003,                 // coin worn, clipped, lost and buried: 0.3% a year [estimate; design said 0.5%, lowered so
                                       // that the coin falls 30-50% in the century after 1350 with the drain and the mines]

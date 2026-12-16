@@ -215,6 +215,79 @@ income pass over 5,000 provinces. Yearly: 200 fields and 500 rolls. Under 0.2 ms
   calibrates the price revolution.
 - **Later:** gold, copper coin, bank money, public debt.
 
+## As built (agent/money, v1)
+
+**Where.** `sim/Systems/Money.cs` (state of each market's coin, settlement, the monthly and yearly passes, re-formed
+markets, accessors), `MoneyMines.cs` (ore fields, mines, prospecting, bullion nodes, harness scenarios),
+`MoneyCoinage.cs` (the purse, Gresham, mints, the coinage hooks of `Finance.cs`, ledger, invariants),
+`MoneyExplain.cs` (causes and sentences); state `sim/State/Money.cs`; data `common/defines/05_money.json`,
+`common/bullion/`, `common/ore_fields/` (earth: `worlds/earth/common/ore_fields/00_fields.json`, `.../bullion/`),
+building `silver_mine` (`ore_only`). Off with `money_enabled: false` (mod `money_off`): then nothing runs and the hashes
+are those of the code without money (test `HashUnchangedWithMoneyOff`).
+
+**Grain and units.** One coin stock per market (358 on the generated map, 682 on earth) in gold of silver (11.2 kg).
+Treasuries, incomes and expenses stay real (gold at 1337 prices); money enters them through `Finance.Prices` (N_r).
+At the first monthly pass (once the first markets step has reckoned output) each market gets M = κμY (κ =
+`money_months` 3, μ as designed with serfdom 0 until wages lands), so P = 1 everywhere: 41 g a head on the generated
+map, 39 g on earth. Y and μ are reckoned each January.
+
+**Flows** (`CoinFlow`, booked per market each month, exact log decomposition so the causes add up to ln P):
+- Trade compares silver prices (relative price × P): `Markets.cs` uses P_a / P_b in the cheap test and in `TryFlow`
+  (the flow record's `PriceFrom` is in the importer's terms); the importer pays value × P_a in silver; a market pays
+  out at most `coin_pay_share` (5%) of its coin a month beyond its takings, and merchants cut the rest (`Cut`).
+- The purse: each crown's last income leaves its markets by revenue weight (at most 15% × its share of a market's
+  coin) and is spent where its armies stand (their share of expenses) and at the capital. It makes no coin.
+- Bullion carriage (new, not in the design): merchants move silver over each open link from the market whose coin
+  is plentiful against its trade (P*) to where it is scarce, closing 30% of the gap beyond 1.5% + 0.05% a day, at most
+  20% of the payer's coin a month. Without it new silver and the purse piled coin into small markets (levels 0.2–8,
+  CV 0.4); with it neighbours differ by a percent or two and the map by 1.5–2.5×.
+- Mines struck at the market's mint; the East drain and the West source through their gates; wear 0.3% a year (the
+  design's 0.5% made the century's fall too steep); Gresham; transfers by other systems.
+
+**Mines.** `OreField` per province: peak, reserves in four classes reached at depths 0 / 0.35 / 0.55 / 0.75,
+extracted. Output = peak × manning × (reachable left / reachable), so a field decays exponentially over its reach /
+peak (40–90 years); worked out to the realm's depth it waits for deeper practice. `MiningDepth(c)` is the interim
+0.4 (shallow and deep) until know-how's `PracticeDepth(c, "mining")`. Generated worlds roll 5 known and 12 hidden
+fields in metal-bearing mountains and hills, sized against the start's coin (known 2% when fresh, about 1.3% at the
+start); earth lists 18 places. Prospecting: yearly chance 0.01 × prior × (1/P)² × (1 + depth) × (1 + 0.5 × known
+fields in the market). The miners' pay is the job's output × richness / P (Jobs.cs).
+
+**Bullion beyond the map — the ventures interface.** `State.Money.Nodes` is a list of `BullionNode` records: `Id`,
+`Sink`, `Gold`, `Open`, `Model`, `Gates` (market-town provinces) and `GateWeights`, `Yearly` (silver a year, gold
+units; gold counted at 11:1), `Stock`, `OpenedYear`, `ThisYear`, `Total`. Each month money moves Yearly / 12 through
+the gates (sinks at most 10% of a gate's coin) and books `Sources` / `Sinks`. Models "east" and "west" (the
+placeholders) and "steady" set `Yearly` each January from the data; a node with model "" keeps whatever its owner
+sets. Ventures plug in by adding records with model "" (a far shore's silver field landing at its home port; each
+eastern sink at its gateways) and setting `Yearly` and `Open` from their own fields and ships; prices need no change.
+The placeholder West opens only by the harness (`ApplyMoneyScenario("west")`, `money --scenario west`,
+`plausibility --scenario west`).
+
+**Coinage, one mechanism with Finance.cs** (the command, step, floor and restoration stay there):
+- `MoneyStock(c)` is the realm's share of its markets' coin at its silver level (was 3 months of output);
+- `SeigniorageNow` × 0.6 per step in the last 5 years (those caught hoard the old coin);
+- after a step `Finance.Prices` moves to silver level / `Coin` (was 1 / `Coin`) within months; customary rents follow
+  over 20 years as before; debts to subjects deflate with N, bankers' loans (in silver) with the silver level;
+- 30% of the silver taken leaves for foreign linked markets over 12 months (Gresham);
+- the floor is 10% (`coin_floor` in 05_money.json, decision 2); the AI skips a step worth under 2 months' income.
+- New income line `MintIncome`: 2% of mine silver and of a fifth of the foreign coin arriving, and the 10% regale.
+
+**Accessors.** `PriceLevel(p)` (the level in the owner's money, 1 in 1337), `SilverPriceLevel(p)`,
+`PriceLevelChange(p, years)` (yearly history of 40 years), `MarketLevel(m)`, `RealmSilverLevel(c)`,
+`MoneyAgainstSilver(c)`, `MarketCoin(m)`; `MoveCoin(fromProvince, toProvince, gold, CoinFlow.Transfers)` for church
+dues to Rome, ransoms, tribute and plunder (at most a fifth of the payer's coin at once); `LevelCauses(m, c)` and
+`PriceLevelSentence(p)` for explanations. Wages should hold in money: customary and statutory day wages and soldiers'
+pay, commuted labour services and quit-rents, fixed farms and fee-farms, annuities and fees; in kind or shares stay
+real (rations, labour services, sharecropping). Its serfdom plugs into `MoneySerfdom(p)`.
+
+**UI** (`game/src/UI/MoneyUi.cs`): map modes Coin (grams a head) and Prices (against 1337, in each realm's money);
+the province's Money section (level, the sentence, coin flows in the tooltip, its ore field); the country's coinage
+lines; the mint dialog (`--panel=mint:TAG`) with the forecast of a step and the debase and restore buttons. Ledger:
+`price_level`, `silver_level`, `coin`, `coin_per_head`, `mine_output`, `seigniorage`. Chronicle: worked-out fields,
+silver strikes, idle mints, prices at each ×1.5.
+
+**Not built (v2):** hoards, bills, bullion bans, mint rights and leases, recoinage as a separate act, the
+landing-driven West, gold as a second metal, the wage index (`Division`).
+
 ## Open questions
 
 - Start with P = 1, or warm up so that west and east differ?

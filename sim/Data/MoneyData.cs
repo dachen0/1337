@@ -24,7 +24,7 @@ public sealed partial class Defines
     /// <summary>A market pays out at most this share of its coin a month beyond what it takes in; imports beyond it are cut.</summary>
     public double CoinPayShare = 0.05;
     /// <summary>Bullion carried between linked markets: the share of the gap beyond the threshold closed a month, and the threshold in log points (base and per day on the way).</summary>
-    public double BullionCarryRate = 0.3, BullionCarryBase = 0.03, BullionCarryPerDay = 0.001;
+    public double BullionCarryRate = 0.3, BullionCarryBase = 0.015, BullionCarryPerDay = 0.0005;
     /// <summary>At most this share of a market's coin carried out a month over all its links.</summary>
     public double BullionCarryCap = 0.2;
     /// <summary>Coin worn, lost and buried each year.</summary>

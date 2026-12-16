@@ -314,7 +314,13 @@ public sealed partial class Simulation
                 double sum = band.Sum(t => Math.Max(1e-6, t.Output));
                 weights = band.Select(t => Math.Max(1e-6, t.Output) / sum).ToArray();
             }
-            else weights = gates.Select(_ => 1.0 / Math.Max(1, gates.Length)).ToArray();
+            else
+            {
+                // Listed places: each by its market's output (a great market pays out more than a caravan town).
+                var outs = gates.Select(t => MarketOf(t) is var m && m >= 0 && m < mm.Markets.Count ? Math.Max(1e-6, mm.Markets[m].Output) : 1e-6).ToArray();
+                double sum = outs.Sum();
+                weights = outs.Select(o => o / sum).ToArray();
+            }
             mm.Nodes.Add(new BullionNode
             {
                 Id = def.Id, Name = def.Name, Sink = def.Sink, Gold = def.Metal == "gold", Open = def.Open, Model = def.Model,

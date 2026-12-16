@@ -2,7 +2,7 @@
 // Placeholders until the ventures system (docs/design/ventures.md, decision "Bullion") supplies far shores' silver
 // fields and several eastern sinks as records of the same kind: a yearly flow by metal through named markets.
 // Gates: "places" by province name, or the gate_count busiest market towns within edge_band (a share of the map's
-// width, default 0.15) of an "edge" of the map, each taking its share by output.
+// width, default 0.15) of an "edge" of the map; each gate takes its share by its market's output.
 {
   // One East with several gateways. It sells spices and silk and takes western goods worth only 35-40% of them;
   // bullion pays the rest (Munro, research: trade.md). The West spends spend_share of its income in silver on eastern

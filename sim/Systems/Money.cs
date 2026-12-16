@@ -325,9 +325,24 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ yearly reckoning
 
+    double[] reckonOut = Array.Empty<double>();
+    int reckonDay = -1;
+
+    /// <summary>Every province's output now (0 for empty land), once a day at most: the yearly reckoning reads it twice.</summary>
+    double[] ReckonOutputs()
+    {
+        if (reckonDay == State.Day && reckonOut.Length == Map.Count) return reckonOut;
+        if (reckonOut.Length != Map.Count) reckonOut = new double[Map.Count];
+        for (int p = 0; p < Map.Count; p++)
+            reckonOut[p] = !Map.Provinces[p].Sea && State.Provinces[p].Pops.Count > 0 ? ProvinceOutput(p) : 0;
+        reckonDay = State.Day;
+        return reckonOut;
+    }
+
     /// <summary>Each market's real output (gold a month) and monetization, from its provinces now.</summary>
     void ReckonMarkets()
     {
+        var provOut = ReckonOutputs();
         var mm = MoneyS;
         int nm = mm.Markets.Count, nc = Data.PopClasses.Count;
         var output = new double[nm];
@@ -341,7 +356,7 @@ public sealed partial class Simulation
             if (m < 0 || m >= nm) continue;
             var ps = State.Provinces[p];
             if (ps.Pops.Count == 0) continue;
-            output[m] += ProvinceOutput(p);
+            output[m] += provOut[p];
             double n = 0, b = 0;
             foreach (var g in ps.Pops) { n += g.Size; if (g.Class == town) b += g.Size; }
             pop[m] += n;
@@ -372,14 +387,12 @@ public sealed partial class Simulation
         var byRealm = new Dictionary<int, double>[nc];
         var revRealm = new Dictionary<int, double>[nc];
         var marketOut = new double[nm];
-        var provOut = new double[Map.Count];
+        var provOut = ReckonOutputs();
         for (int p = 0; p < Map.Count; p++)
         {
             int m = MarketOf(p);
-            if (m < 0 || m >= nm || State.Provinces[p].Pops.Count == 0) continue;
-            double o = ProvinceOutput(p);
-            provOut[p] = o;
-            marketOut[m] += o;
+            if (m < 0 || m >= nm) continue;
+            marketOut[m] += provOut[p];
         }
         for (int p = 0; p < Map.Count; p++)
         {

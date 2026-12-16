@@ -122,7 +122,7 @@ public static class MoneyUi
         var sb = new StringBuilder();
         int c = sim.State.Provinces[p].Owner;
         sb.Append($"Price level here: ×{Ui.F(sim.PriceLevel(p), 3)} of the first years");
-        if (c >= 0) sb.Append($" (silver ×{Ui.F(sim.SilverPriceLevel(p), 3)} × the coin's fall ×{Ui.F(sim.MoneyAgainstSilver(c), 3)})");
+        if (c >= 0) sb.Append($" (in silver ×{Ui.F(sim.SilverPriceLevel(p), 3)} × the realm's money against silver ×{Ui.F(sim.MoneyAgainstSilver(c), 3)}: its coin's debasement, as far as prices have followed)");
         sb.Append("\n\nWhy, since the start (log points, they add up):\n");
         foreach (var cause in sim.LevelCauses(m, c).Where(x => Math.Abs(x.Log) >= 0.005))
             sb.Append($"  {Ui.Signed(cause.Log * 100, 0)}  {cause.Name}\n");
