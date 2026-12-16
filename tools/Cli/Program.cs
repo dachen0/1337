@@ -27,6 +27,7 @@ try
         "earthgen" => EarthGenCommand.Run(args, opts, root),
         "markets" => MarketsReport.Command(opts, LoadData),
         "finance-probe" => FinanceProbe.Run(opts, LoadData),
+        "realm" => RealmReport.Command(opts, LoadData),
         _ => Help(),
     };
 }
@@ -128,9 +129,19 @@ int Validate()
                       $"{data.Cultures.Count} cultures, {data.Religions.Count} religions, mods: [{string.Join(", ", data.ModIds)}]");
     Console.WriteLine(data.Map.Geography is { } geo ? $"Geography: {geo.Rivers.Count} river lines, {geo.Borders.Count(b => b.Pass)} passes, {geo.Provinces.Count(g => g?.Harbour >= 0.65)} good harbours"
                       : data.Map.GeographyNote ?? "Geography: none (no map/geography.json)");
+    // Every passable province must be reachable by land or sea from the rest of the map.
+    var cut = Sim.Map.MapChecks.Unreachable(data.Map);
+    if (cut.Count > 0)
+        Console.WriteLine($"Reachability: {cut.Count} passable provinces no army can reach: " +
+                          string.Join(", ", cut.Take(20).Select(p => $"{p} {data.Map.Provinces[p].Name}")) + (cut.Count > 20 ? ", ..." : ""));
     var sim = Simulation.NewGame(data);
     Console.WriteLine($"New game starts {sim.Date}; state hash {SaveGame.StateHash(sim.State)}");
-    return 0;
+    // A world's start history (wars, ties, lordships) and what of it could not be applied.
+    foreach (var note in sim.StartHistoryNotes.Where(n => n.StartsWith("lordships:", StringComparison.Ordinal)))
+        Console.WriteLine("Start history: " + note);
+    if (sim.StartHistoryNotes.Count > 1)
+        Console.WriteLine($"Start history: {sim.StartHistoryNotes.Count - 1} notes: " + string.Join("; ", sim.StartHistoryNotes.Where(n => !n.StartsWith("lordships:", StringComparison.Ordinal)).Take(6)) + " ...");
+    return cut.Count > 0 ? 1 : 0;
 }
 
 int Inspect()

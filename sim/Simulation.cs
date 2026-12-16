@@ -133,8 +133,10 @@ public sealed partial class Simulation
             sim.UpdateCountryStats(c);
             c.Manpower = c.MaxManpower;
         }
-        // Crown finance: customs and tolls of the warm-up's trade, lenders known from the first day, and every realm's
-        // standing force what its budget carries (FinanceArrears.cs); the budgets then count the army each realm keeps.
+        sim.ApplyStartHistory(); // history/diplomacy.json and lordships.json (StartHistory.cs): nothing if absent
+        // Crown finance (after the start history: its wars get a war budget, its lordships move dues): customs and tolls
+        // of the warm-up's trade, lenders known from the first day, and every realm's standing force what its budget
+        // carries (FinanceArrears.cs); the budgets then count the army each realm keeps.
         sim.StartTradeIncome();
         foreach (var c in st.Countries) sim.UpdateCountryStats(c);
         sim.InitFinance();
