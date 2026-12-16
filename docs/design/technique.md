@@ -226,8 +226,10 @@ nobles and town militias as well), and guns bought abroad cost 1 gold a regiment
   or without know-how (a realism-level matter); towns are therefore ranked, not sized.
 - **Bastion forts** are not built under finance's small treasuries (see the table): the AI needs a way to build
   works on credit or by instalments.
-- **Plausibility** (four seeds, 100 years, the same build with and without know-how): 82 rows in range against 81.
-  Worse with know-how: `econ.men_affordable_per_1000` 7.8 → 8.2 (output and tax efficiency raise revenue),
-  `realm.crown_share_drift` 1.21 → 1.29 (administration's tax efficiency), `harvest.yield_cv_region` 0.131 → 0.130
-  (husbandry steadies harvests, by design), `char.accession_under15` 29.8% → 31.3% (chance), and small moves in war
-  length and frequency.
+- **Plausibility** (four seeds, 100 years, against `plausibility_after_realm.json`, which the same build with
+  `know_how_off` reproduces): 82 rows in range against 81; 13 better, 19 worse. Worse because of know-how:
+  `econ.men_affordable_per_1000` 7.4 → 8.3 (output and tax efficiency raise revenue), `realm.crown_share_drift`
+  1.12 → 1.27, now out of range (administration's tax efficiency compounds the realm's drift), `econ.crown_share_peace`
+  2.5% → 2.6%. `disease.pandemic_within_30y` 75% → 25% is chance (know-how draws on the same random stream): over
+  seeds 5–16 the plague takes hold within 30 years in 12 of 12 games with know-how and 9 of 12 without. The rest
+  (war length, attrition, customs on wool, house extinction) move by a few per cent with the changed histories.
