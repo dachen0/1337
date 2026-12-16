@@ -50,7 +50,7 @@ public sealed partial class Simulation
         e.Importance = importance;
         // The message it came from carries the same importance, so the log can leave out the routine.
         if (e == lastPostEntry && Messages.Count > 0 && Messages[^1].Serial == MessageSerial && Messages[^1].Day == State.Day)
-            Messages[^1] = Messages[^1] with { Importance = importance };
+            Messages[^1] = Messages[^1] with { Importance = Messages[^1].Repeats > 1 ? Math.Max(importance, Messages[^1].Importance) : importance };
         if (provinces != null) e.Provinces = provinces;
         if (characters != null) e.Characters = characters;
     }

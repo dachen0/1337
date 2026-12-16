@@ -433,16 +433,18 @@ public sealed partial class Simulation
     public void PostRepeating(MessageKind kind, string text, string topic, params int[] countries)
     {
         int repeats = 1;
-        for (int i = Messages.Count - 1; i >= 0 && i >= Messages.Count - 50; i--)
+        byte importance = DefaultImportance(kind);
+        for (int i = Messages.Count - 1; i >= 0 && State.Day - Messages[i].Day <= 366; i--)
         {
             var m = Messages[i];
-            if (m.Topic != topic || State.Day - m.Day > 366 || !m.Countries.AsSpan().SequenceEqual(countries)) continue;
+            if (m.Topic != topic || !m.Countries.AsSpan().SequenceEqual(countries)) continue;
             repeats = m.Repeats + 1;
+            importance = Math.Max(importance, m.Importance); // the line keeps the weight of the news it gathers
             Messages.RemoveAt(i);
             break;
         }
         Messages.Add(new Message(++MessageSerial, State.Day, repeats > 1 ? $"{text} (×{repeats})" : text, kind, countries)
-            { Importance = DefaultImportance(kind), Topic = topic, Repeats = repeats });
+            { Importance = importance, Topic = topic, Repeats = repeats });
         if (Messages.Count > 500) Messages.RemoveRange(0, 100);
         ChronicleMessage(kind, text, countries);
         lastPostEntry = Chronicle.Last;
