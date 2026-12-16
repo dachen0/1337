@@ -387,6 +387,8 @@ public static class GeographyGenerator
                     int n = ny * gw + nx;
                     float fn = land[n] ? filled[n] : Math.Min(0f, elev[n]);
                     if (fn >= fc) continue;
+                    // Never step diagonally into a province that only touches this one at a corner.
+                    if (d >= 4 && prov[n] != prov[c] && !map.AreNeighbors(prov[c], prov[n])) continue;
                     double drop = (fc - fn) / (d < 4 ? 1 : diag);
                     if (drop > best) { best = drop; bestN = n; }
                 }
@@ -569,13 +571,11 @@ public static class GeographyGenerator
         // ------------------------------------------------------------ provinces: rivers
         Step("Rivers per province");
         var mainCell = new int[nProv];
-        var riverCells = new int[nProv];
         Array.Fill(mainCell, -1);
         for (int c = 0; c < G; c++)
         {
             if (cls[c] == 0) continue;
             int p = prov[c];
-            riverCells[p]++;
             int m = mainCell[p];
             if (m < 0 || flow[c] > flow[m] || (flow[c] == flow[m] && orderIndex[c] < orderIndex[m])) mainCell[p] = c;
         }
@@ -593,7 +593,7 @@ public static class GeographyGenerator
         for (int p = 0; p < nProv; p++)
         {
             int m = mainCell[p];
-            if (m < 0 || map.Provinces[p].Sea || riverCells[p] < 2) continue;
+            if (m < 0 || map.Provinces[p].Sea) continue;
             var g = geo[p];
             g.River = cls[m];
             g.RiverFlow = R1(flow[m]);
@@ -612,6 +612,7 @@ public static class GeographyGenerator
             g.Confluence = confCell[p] >= 0;
         }
         BreakRiverLoops(geo, map);
+        int deadEnds = CutDeadEnds(geo, map);
 
         // ------------------------------------------------------------ borders: rivers along borders, passes
         Step("Borders: river crossings and passes");
@@ -889,6 +890,7 @@ public static class GeographyGenerator
                       $"borders on a navigable river {file.Borders.Count(b => b.River >= 2)}, of which crossings {file.Borders.Count(b => b.Crossing)}");
         int lakeCells = 0;
         for (int c = 0; c < G; c++) if (land[c] && filled[c] - surf[c] > 1) lakeCells++;
+        if (deadEnds > 0) sb.AppendLine($"  {deadEnds} river links cut (chains that could not reach the sea)");
         sb.AppendLine($"Relief: {crossings.Count} range crossings, {passes} passes; filled basins {100.0 * lakeCells / Math.Max(1, land.Count(v => v)):F1}% of land");
         sb.AppendLine($"Coast: {coastalCount} coastal provinces; harbours good (>=0.65) {good}, fair (0.4-0.65) {fair}, poor {coastalCount - good - fair}");
         sb.Append("Climate (share of land provinces):");
@@ -955,6 +957,33 @@ public static class GeographyGenerator
     }
 
     static double R1(double v) => Math.Round(v, 1);
+
+    /// <summary>Clears the links of chains that do not reach the sea (a river stepping between provinces that touch only at a corner).</summary>
+    static int CutDeadEnds(ProvinceGeo[] geo, MapData map)
+    {
+        int n = geo.Length, cut = 0;
+        var reaches = new sbyte[n]; // 0 unknown, 1 yes, -1 no
+        for (int p = 0; p < n; p++)
+        {
+            var path = new List<int>();
+            int cur = p;
+            sbyte result = 0;
+            while (result == 0)
+            {
+                if (map.Provinces[cur].Sea) { result = 1; break; }
+                if (reaches[cur] != 0) { result = reaches[cur]; break; }
+                path.Add(cur);
+                if (geo[cur].RiverDown is int d && path.Count <= n) cur = d;
+                else result = -1;
+            }
+            foreach (int q in path)
+            {
+                reaches[q] = result;
+                if (result < 0 && geo[q].RiverDown != null) { geo[q].RiverDown = null; cut++; }
+            }
+        }
+        return cut;
+    }
 
     /// <summary>River links must form chains to the sea; drop the weakest link of any loop (possible only on dead-flat ties).</summary>
     static void BreakRiverLoops(ProvinceGeo[] geo, MapData map)

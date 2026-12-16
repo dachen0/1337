@@ -100,6 +100,8 @@ int Validate()
     Console.WriteLine($"OK in {sw.ElapsedMilliseconds} ms: {data.Map.Width}x{data.Map.Height} map, {data.Map.Count} provinces, " +
                       $"{data.Scenario.Countries.Count} countries, {data.Buildings.Count} buildings, {data.Goods.Count} goods, " +
                       $"{data.Cultures.Count} cultures, {data.Religions.Count} religions, mods: [{string.Join(", ", data.ModIds)}]");
+    Console.WriteLine(data.Map.Geography is { } geo ? $"Geography: {geo.Rivers.Count} river lines, {geo.Borders.Count(b => b.Pass)} passes, {geo.Provinces.Count(g => g?.Harbour >= 0.65)} good harbours"
+                      : data.Map.GeographyNote ?? "Geography: none (no map/geography.json)");
     var sim = Simulation.NewGame(data);
     Console.WriteLine($"New game starts {sim.Date}; state hash {SaveGame.StateHash(sim.State)}");
     return 0;

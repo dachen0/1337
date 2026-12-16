@@ -260,6 +260,7 @@ public sealed class GameData
                 pd.NeighborDays[k] = (float)Math.Max(1.0, dist / Defines.MovePixelsPerDay * cost);
             }
         }
+        GeographyTravel.Apply(this);
     }
 
     public static string Humanize(string id)
