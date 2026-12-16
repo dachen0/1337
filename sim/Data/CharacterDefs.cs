@@ -264,6 +264,8 @@ public sealed class RealmSetup
     public bool GeneratedCourt;
     /// <summary>The ruler's regnal number at the start (e.g. 3 for Edward III); counted from the realm's reigns if absent.</summary>
     public int? Regnal;
+    /// <summary>Rulers of each name before the start (see Country.RegnalBefore); the scenario ruler is not counted.</summary>
+    public Dictionary<string, int>? RegnalBefore;
 }
 
 /// <summary>Loading and validation of character content (traits are a normal registry in <see cref="GameData"/>).</summary>

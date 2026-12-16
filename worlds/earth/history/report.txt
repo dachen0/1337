@@ -1,7 +1,7 @@
 Earth history assembled for 1337.1.1 from 4 gazetteer regions (centre, east, south, west): 321 polities, 8182 places, 478 lordships, 668 population regions, 259 cultures, 36 religions.
 4684 passable land provinces: 3665 hold a place, 874 take the nearest place, 112 are in 8 placeholder realms.
 614 provinces hold places of more than one owner (listed below).
-323 countries (315 from the gazetteer), 596 characters in 315 houses.
+323 countries (315 from the gazetteer), 503 characters in 225 houses.
 Population 141.9 million; terrain capacities and land jobs scaled ×7.74 so the provinces holding 85% of it start within capacity (common/terrain/90_earth_capacity.json).
 
 Gazetteer issues:
@@ -50,32 +50,122 @@ Gaps:
   region south:in_goa (Goa and the Karwar coast, 150k) has no province: no place names it, or its places are off the map
   region south:in_kanara (Kanara (Honavar, Barkur, Mangalore), 400k) has no province: no place names it, or its places are off the map
   region west:wal_powys (Powys, Radnor and the middle March, 53k) has no province: no place names it, or its places are off the map
+  AFG: ruler 'the jirgas and khans of the Pashtun tribes' is not one person; the court is generated
+  AIR: ruler 'the Berber sultan of Takedda (Izar is attested in 1353)' is not one person; the court is generated
+  ALA: ruler 'not established' is not one person; the court is generated
+  ALW: ruler 'the king of Alwa (unknown)' is not one person; the court is generated
+  ASR: ruler 'the shaykhs of the Asir and Yam tribes' is not one person; the court is generated
+  AVR: ruler 'not established' is not one person; the court is generated
+  BDK: ruler 'the shah of Badakhshan (name not recorded)' is not one person; the court is generated
+  BEJ: ruler 'the Hadariba chief (al-Hadrabi in Ibn Battuta) and Beja clan heads' is not one person; the court is generated
+  BLC: ruler 'the chiefs of Kalat, Khuzdar and the Kachhi' is not one person; the court is generated
+  BOL: ruler 'Commune of Bologna' is not one person; the court is generated
+  BRQ: ruler 'the shaykhs of the Hayb and Banu Salim (Sulaym)' is not one person; the court is generated
+  CHD: ruler 'the Chudasama ra of Junagadh (name uncertain)' is not one person; the court is generated
+  CHP: ruler 'the Khichi raja of Pavagadh (name not recorded)' is not one person; the court is generated
+  CIR: ruler 'not established' is not one person; the court is generated
   CON (Kingdom of Connacht): capital 'Cloonfree' is not a place inside its provinces; using its most populous province
+  DAJ: ruler 'the Daju king (name not recorded)' is not one person; the court is generated
+  DEO: ruler 'the Deora rao of Abu (name not recorded)' is not one person; the court is generated
+  DGN: ruler 'village elders (hogon)' is not one person; the court is generated
+  DHL: ruler 'the sultan of Dahlak (name not recorded for the 1330s)' is not one person; the court is generated
+  DIT: ruler 'The land of Dithmarschen' is not one person; the court is generated
   DRA (Daura): capital 'Daura' is not a place inside its provinces; using its most populous province
+  DRA: ruler 'the queen or king of Daura (name not recorded)' is not one person; the court is generated
+  DRD: ruler 'the chiefs of Chitral, Chilas and Kohistan' is not one person; the court is generated
   DSM (Kingdom of Desmond (MacCarthy Mór)): capital 'Pallis' is not a place inside its provinces; using its most populous province
   EBR (Kingdom of East Breifne): capital 'Clogh Oughter' is not a place inside its provinces; using its most populous province
+  ELY: ruler 'Ó Cearbhaill' is not one person; the court is generated
+  ERF: ruler 'Council of Erfurt' is not one person; the court is generated
+  FLO: ruler 'The Priors and the Gonfaloniere of Justice' is not one person; the court is generated
+  FUE: ruler 'Unknown' is not one person; the court is generated
+  FZN: ruler 'the ruler of Traghan (name not recorded), Kanem's client' is not one person; the court is generated
+  GBR: ruler 'the sarkin Gobir (name not recorded)' is not one person; the court is generated
+  GCA: ruler 'Unknown' is not one person; the court is generated
+  GHD: ruler 'the council (jama'a) of the clans of Ghadames' is not one person; the court is generated
+  GLF: ruler 'the Ishaqwand amir of Fuman (name not recorded)' is not one person; the court is generated
+  GLG: ruler 'the Trakhan raja of Gilgit (traditional chronology)' is not one person; the court is generated
+  GLL: ruler 'the amir of Lahijan (name not recorded)' is not one person; the court is generated
+  GMA: ruler 'the Gurma chiefs' is not one person; the court is generated
   GOH (Gohils of Piram): capital 'Piram (Gohilwad)' is not a place inside its provinces; using its most populous province
+  GUR: ruler 'earth-priests and lineage heads (Gurunsi, Bwa, Senufo, Lobi, Nyonyose)' is not one person; the court is generated
   HAI (Hainaut, Holland and Zeeland): capital 'Valenciennes' is not a place inside its provinces; using its most populous province
+  HCE: ruler 'the beys of the Bayramlu and Canik Turcoman clans (later the Haciemir and Taceddin beyliks)' is not one person; the court is generated
+  HDR: ruler 'the tribal rulers of Shibam and Tarim (Al Yamani and others)' is not one person; the court is generated
+  HKF: ruler 'the Ayyubid malik of Hisn Kayfa (name not established for 1337)' is not one person; the court is generated
   HLS (Holstein-Rendsburg): capital 'Rendsburg' is not a place inside its provinces; using its most populous province
+  IDR: ruler 'the Rathore rao of Idar (name not recorded)' is not one person; the court is generated
   JAW (Duchy of Jawor): capital 'Jawor (Jauer)' is not a place inside its provinces; using its most populous province
+  JMU: ruler 'the raja of Jammu (name not recorded)' is not one person; the court is generated
+  JOL: ruler 'village and lineage heads' is not one person; the court is generated
+  JRW: ruler 'the Jarwanid emir (name not recorded)' is not one person; the court is generated
+  JSL: ruler 'the Bhati rawal of Jaisalmer (name not recorded)' is not one person; the court is generated
   JUL (Margraviate of Jülich): capital 'Nideggen' is not a place inside its provinces; using its most populous province
+  KAI: ruler 'not established' is not one person; the court is generated
+  KCH: ruler 'the Samma chief of Kutch (name not recorded)' is not one person; the court is generated
+  KFR: ruler 'village councils' is not one person; the court is generated
+  KMI: ruler 'not established' is not one person; the court is generated
+  KOE: ruler 'Council of Cologne' is not one person; the court is generated
+  KTS: ruler 'the sarkin Katsina of the Durbawa line (name not recorded)' is not one person; the court is generated
   KYB (County of Neu-Kyburg): capital 'Burgdorf' is not a place inside its provinces; using its most populous province
+  LAK: ruler 'not established' is not one person; the court is generated
+  LAN: ruler 'Unknown' is not one person; the court is generated
+  LAR: ruler 'the Miladi malik of Lar (name not recorded)' is not one person; the court is generated
   LAU (Saxe-Lauenburg): capital 'Ratzeburg' is not a place inside its provinces; using its most populous province
+  LPA: ruler 'Unknown' is not one person; the court is generated
+  LUB: ruler 'Council of Lübeck' is not one person; the court is generated
+  MHR: ruler 'the Mahra tribal sultans' is not one person; the court is generated
+  MKN: ruler 'the malik of Kech (name not recorded)' is not one person; the court is generated
+  MKR: ruler 'the king of Dongola (unknown after Siti, attested to December 1333; Muslim and Christian claimants alternate)' is not one person; the court is generated
+  MND: ruler 'the Parihar raja of Mandore (name not recorded)' is not one person; the court is generated
+  MQL: ruler 'the shaykhs of the Dhawi Hassan and Shabbanat (Ma'qil)' is not one person; the court is generated
   MRK (County of the Mark): capital 'Hamm' is not a place inside its provinces; using its most populous province
   MRW (Rathores of Kher and Mallani): capital 'Kher (Mallani)' is not a place inside its provinces; using its most populous province
+  MRW: ruler 'the Rathore chief of Kher (Jalansi or a near kinsman; uncertain)' is not one person; the court is generated
+  MSI: ruler 'the naaba of Tenkodogo (name not recorded)' is not one person; the court is generated
+  MUR: ruler 'not established' is not one person; the court is generated
+  MZB: ruler 'the halqa of the 'azzaba (Ibadi clerical councils)' is not one person; the court is generated
   MZK (Lordship of the Muzaka): capital 'Myzeqe' is not a place inside its provinces; using its most populous province
   NAS (County of Nassau): capital 'Wiesbaden' is not a place inside its provinces; using its most populous province
   NJD (Najd and al-Yamama): capital 'Hajr (al-Yamama)' is not a place inside its provinces; using its most populous province
+  NJD: ruler 'settled clans and bedouin shaykhs' is not one person; the court is generated
+  NVL: ruler 'not established' is not one person; the court is generated
+  OBR: ruler 'Ó Broin' is not one person; the court is generated
+  OFA: ruler 'Ó Conchobhair Failghe' is not one person; the court is generated
+  OMR: ruler 'Ó Mórdha' is not one person; the court is generated
   PAL (Palatinate of the Rhine): capital 'Heidelberg' is not a place inside its provinces; using its most populous province
   PDS (Paduspanids of Rustamdar): capital 'Nur' is not a place inside its provinces; using its most populous province
+  PER: ruler 'The Priors of Perugia' is not one person; the court is generated
+  PLT: ruler 'village heads' is not one person; the court is generated
+  PRM: ruler 'not established' is not one person; the court is generated
+  RAG: ruler 'not established' is not one person; the court is generated
   RIG (Archbishopric of Riga): capital 'Kokenhusen (Koknese)' is not a place inside its provinces; using its most populous province
+  SAM: ruler 'not established' is not one person; the court is generated
+  SAO: ruler 'the mra (kings) of the walled Kotoko towns' is not one person; the court is generated
+  SAR: ruler 'village and clan heads of the Sara, Kara, Fertit and Dinka' is not one person; the court is generated
+  SIE: ruler 'The Nine (Noveschi)' is not one person; the court is generated
+  SML: ruler 'clan elders and port shaykhs' is not one person; the court is generated
   SNH (Sanhaja of the western desert): capital 'Wadan' is not a place inside its provinces; using its most populous province
+  SNH: ruler 'the chiefs of the Lamtuna, Juddala and Idaw al-Hajj' is not one person; the court is generated
+  SOO: ruler 'the Soomra chief (name not established for 1337)' is not one person; the court is generated
+  SWT: ruler 'the Jahangiri sultan of Swat (name not recorded)' is not one person; the court is generated
+  TAR: ruler 'not established' is not one person; the court is generated
   TBU (Tubu of Tibesti, Borku, Ennedi and Kawar): capital 'Bardai (Tibesti)' is not a place inside its provinces; using its most populous province
+  TBU: ruler 'the clan heads of the Teda and Daza' is not one person; the court is generated
   TCO (Kingdom of Tír Chonaill): capital 'Kilmacrenan' is not a place inside its provinces; using its most populous province
+  TFE: ruler 'Unknown' is not one person; the court is generated
   TRG (Tuareg confederations (Ahaggar, Ajjer, Tadmekka)): capital 'Abalessa (Ahaggar)' is not a place inside its provinces; using its most populous province
+  TRG: ruler 'the amenokals of the Kel Ahaggar, Kel Ajjer and Kel Tadmekka (names not recorded)' is not one person; the court is generated
+  TWT: ruler 'the jama'as of the ksour (Tamentit leading)' is not one person; the court is generated
   TYRW (Kingdom of Tír Eoghain): capital 'Tullaghoge' is not a place inside its provinces; using its most populous province
   URB (Lordship of Urbino (Montefeltro)): capital 'Urbino' is not a place inside its provinces; using its most populous province
+  VAI: ruler 'not established' is not one person; the court is generated
+  VYA: ruler 'not established' is not one person; the court is generated
+  WRG: ruler 'the sultan of the Banu Abi Ghabul (name not recorded)' is not one person; the court is generated
   YUG (Yugra): capital 'Lyapin' is not a place inside its provinces; using its most populous province
+  YUG: ruler 'not established' is not one person; the court is generated
+  ZMF: ruler 'the chiefs of Zamfara and Kebbi' is not one person; the court is generated
+  ZZU: ruler 'the sarkin Zazzau (name not recorded)' is not one person; the court is generated
   lordship centre:olomouc_bishop (Bishopric of Olomouc) decides no province (no place names it)
   lordship centre:wroclaw (City of Wrocław) decides no province (no place names it)
   lordship centre:oettingen (County of Oettingen) decides no province (no place names it)

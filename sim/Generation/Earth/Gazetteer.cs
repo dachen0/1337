@@ -37,6 +37,8 @@ public sealed class GzPolity
     public string? Overlord;
     public bool Empire;
     public GzPerson? Ruler;
+    /// <summary>Rulers of each name before the 1337 ruler ({"Edward": 2, "Henry": 3}); src/regnal_1337.json fills the rest.</summary>
+    public Dictionary<string, int>? RegnalBefore;
     [JsonConverter(typeof(FlexString))] public string? Strength;
     public string? Color;
     [JsonIgnore] public string Region = "";
@@ -166,6 +168,16 @@ public sealed class Gazetteer
             gz.LoadRegion(dir, region);
         }
         gz.Resolve();
+        // Earlier rulers by name (src/regnal_1337.json), under what a polity entry gives itself.
+        var regnalPath = Path.Combine(srcDir, "regnal_1337.json");
+        if (File.Exists(regnalPath) && JsonNode.Parse(File.ReadAllText(regnalPath), documentOptions: Json.Doc) is JsonObject table)
+            foreach (var p in gz.Polities)
+                if (table[p.Tag] is JsonObject counts)
+                {
+                    p.RegnalBefore ??= new Dictionary<string, int>();
+                    foreach (var (name, v) in counts)
+                        if (v is JsonValue jv && jv.TryGetValue<int>(out int n)) p.RegnalBefore.TryAdd(name, n);
+                }
         return gz;
     }
 

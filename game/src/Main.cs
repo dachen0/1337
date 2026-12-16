@@ -239,7 +239,9 @@ public partial class Main : Node
         {
             var header = global::Sim.SaveGame.ReadHeader(path);
             var mods = header.Mods.All(id => AvailableMods.Any(x => x.Id == id)) ? header.Mods.ToList() : EnabledMods;
-            var world = WorldOfSave(path, mods, out _);
+            var world = WorldOfSave(path, header, out bool knownWorld, out string worldName);
+            if (!knownWorld && header.World != null)
+                throw new InvalidDataException($"This save was made on the {worldName} (worlds/{header.World}/). Install that world to load it.");
             if (!mods.SequenceEqual(EnabledMods) || world != worldId)
             {
                 // Load the save with the world and mods it was made with.

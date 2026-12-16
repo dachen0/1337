@@ -622,6 +622,9 @@ public static class EarthHistory
     static void AddRuler(CharacterScenario chars, string tag, GzPolity pol, string cul, string rel, string start, List<string> rep)
     {
         var r = pol.Ruler!;
+        // Characters carry given names only ("Edward of Woodstock, Earl of Chester" is Edward): the game adds the
+        // regnal number and the house. A ruler that is no person ("the jirgas of the Pashtun tribes") stays generated.
+        if (GivenName(r.Name) is not { } rulerName) { rep.Add($"{tag}: ruler '{r.Name}' is not one person; the court is generated"); return; }
         string houseId = Slug(r.House ?? pol.Name) + "_" + tag.ToLowerInvariant();
         if (!chars.Houses.ContainsKey(houseId))
             chars.Houses[houseId] = new HouseSetup { Name = r.House ?? $"House of {pol.Name}", Culture = cul, Religion = rel, Country = tag };
@@ -642,23 +645,23 @@ public static class EarthHistory
             return $"{int.Parse(start.Split('.')[0], CultureInfo.InvariantCulture) - fallbackAge}.1.1";
         }
         string rid = $"{tag.ToLowerInvariant()}_ruler";
-        chars.Characters[rid] = new CharacterSetup { Name = r.Name, House = houseId, Female = r.Female, Birth = Birth(r, 35)!, Country = tag };
+        chars.Characters[rid] = new CharacterSetup { Name = rulerName, House = houseId, Female = r.Female, Birth = Birth(r, 35)!, Country = tag };
         string? spouseId = null;
-        if (r.Spouse != null && !string.IsNullOrWhiteSpace(r.Spouse.Name))
+        if (r.Spouse != null && GivenName(r.Spouse.Name ?? "") is { } spouseName)
         {
             spouseId = $"{tag.ToLowerInvariant()}_spouse";
             chars.Characters[spouseId] = new CharacterSetup
             {
-                Name = r.Spouse.Name, Female = !r.Female, Birth = Birth(r.Spouse, 32)!, Spouse = rid, Culture = cul, Religion = rel, Country = tag,
+                Name = spouseName, Female = !r.Female, Birth = Birth(r.Spouse, 32)!, Spouse = rid, Culture = cul, Religion = rel, Country = tag,
             };
             chars.Characters[rid].Spouse = spouseId;
         }
         int k = 0;
         foreach (var ch in r.Children)
         {
-            if (string.IsNullOrWhiteSpace(ch.Name)) continue;
+            if (GivenName(ch.Name ?? "") is not { } childName) continue;
             string cid = $"{tag.ToLowerInvariant()}_child{++k}";
-            var cs = new CharacterSetup { Name = ch.Name, House = houseId, Female = ch.Female, Birth = Birth(ch, 10)!, Country = tag };
+            var cs = new CharacterSetup { Name = childName, House = houseId, Female = ch.Female, Birth = Birth(ch, 10)!, Country = tag };
             // The listed spouse may be a later wife (children of an earlier marriage): only a parent 13 years older counts.
             string? other = spouseId != null && Date.Parse(chars.Characters[spouseId].Birth).Days + 13 * 365 <= Date.Parse(cs.Birth).Days ? spouseId : null;
             if (r.Female) { cs.Mother = rid; cs.Father = other; } else { cs.Father = rid; cs.Mother = other; }
@@ -677,7 +680,13 @@ public static class EarthHistory
             _ => null,
         };
         // A regnal name without a number (a doge, a sultan known by his name) counts as the first of the name.
-        chars.Countries[tag] = new RealmSetup { Ruler = rid, Succession = law, GeneratedCourt = true, Regnal = RegnalNumber(r.Regnal) ?? 1 };
+        // Without a numeral the ruler is the next of his name after those the realm had before.
+        var before = pol.RegnalBefore is { Count: > 0 } rb ? new Dictionary<string, int>(rb) : null;
+        chars.Countries[tag] = new RealmSetup
+        {
+            Ruler = rid, Succession = law, GeneratedCourt = true, RegnalBefore = before,
+            Regnal = RegnalNumber(r.Regnal) ?? (before?.GetValueOrDefault(rulerName) ?? 0) + 1,
+        };
     }
 
     /// <summary>The roman numeral ending a regnal name ("Edward III" → 3); null when there is none.</summary>

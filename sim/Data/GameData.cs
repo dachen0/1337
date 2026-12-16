@@ -42,11 +42,13 @@ public sealed class GameData
     /// <summary>Great fiefs at the start date (history/lordships.json, optional; handed to the realm system).</summary>
     public List<LordshipSetup> Lordships = new();
     public List<string> ModIds = new();
+    /// <summary>Id of the world the data was loaded from (worlds/&lt;id&gt;/); null for the fictional default.</summary>
+    public string? WorldId;
 
     /// <summary>Loads and validates all content. Throws <see cref="DataException"/> listing every problem found.</summary>
     public static GameData Load(IDataSource src, IEnumerable<string>? modIds = null)
     {
-        var g = new GameData { Source = src, ModIds = modIds?.ToList() ?? new() };
+        var g = new GameData { Source = src, ModIds = modIds?.ToList() ?? new(), WorldId = (src as LayeredDataSource)?.WorldId };
         var errors = new List<string>();
 
         g.Defines = LoadDefines(src, errors);

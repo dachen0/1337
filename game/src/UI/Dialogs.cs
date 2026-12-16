@@ -56,9 +56,8 @@ public static class Dialogs
             try
             {
                 var h = Sim.SaveGame.ReadHeader(f.FullName);
-                var world = main.WorldOfSave(f.FullName, h.Mods, out bool known);
-                label = $"{h.Player}, {h.Date}" + (known && world != null ? $"  [{Main.WorldName(Main.Worlds().FirstOrDefault(w => w?.Id == world))}]" : "") +
-                        (h.Mods.Count > 0 ? $"  [mods: {string.Join(", ", h.Mods)}]" : "");
+                main.WorldOfSave(f.FullName, h, out _, out string worldName);
+                label = $"{h.Player}, {h.Date}  [{worldName}]" + (h.Mods.Count > 0 ? $"  [mods: {string.Join(", ", h.Mods)}]" : "  [no mods]");
             }
             catch (Exception) { label = "(unreadable)"; }
             string path = f.FullName;

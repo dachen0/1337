@@ -80,6 +80,26 @@ public partial class Main
 
     // ------------------------------------------------------------------ the world of a save
 
+    /// <summary>
+    /// The world a save belongs to: the header names it (null id: the fictional world); saves made before headers
+    /// carried the world are matched by their map's hash. <paramref name="known"/> is false when the named world is
+    /// not installed, or no installed world matches an older save; <paramref name="name"/> is what to show.
+    /// </summary>
+    public string? WorldOfSave(string path, global::Sim.SaveGame.Header header, out bool known, out string name)
+    {
+        if (header.World is { Length: > 0 } id)
+        {
+            string? wid = id == global::Sim.SaveGame.DefaultWorld ? null : id;
+            var w = Worlds().FirstOrDefault(x => x?.Id == wid);
+            known = wid == null || w != null;
+            name = known ? WorldName(w) : $"world '{id}', not installed";
+            return wid;
+        }
+        var found = WorldOfSave(path, header.Mods, out known);
+        name = known ? WorldName(Worlds().FirstOrDefault(x => x?.Id == found)) : "unknown world";
+        return found;
+    }
+
     // Hash of map/provinces.png per world and mod list (key "world|mods"), worked out once per session.
     readonly Dictionary<string, string> worldMapHashes = new();
 

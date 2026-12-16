@@ -430,6 +430,7 @@ internal sealed class CharacterGenerator
             var rs = sc.Countries[tag];
             if (rs.Ruler == null) continue;
             int ci = TagIndex(tag);
+            if (rs.RegnalBefore is { Count: > 0 } before) St.Countries[ci].RegnalBefore = new Dictionary<string, int>(before);
             s.Crown(ci, made[rs.Ruler], "Scenario", null);
             if (rs.Regnal is > 0 and var n)
             {

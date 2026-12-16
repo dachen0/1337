@@ -25,7 +25,12 @@ public static class SaveGame
         public string Date = "";
         public string Player = "";
         public List<string> Mods = new();
+        /// <summary>The world the game was played on: a folder id under worlds/ ("earth"), or "default" for the
+        /// fictional world. Null in saves made before worlds were recorded. Not part of the state (or its hash).</summary>
+        public string? World;
     }
+
+    public const string DefaultWorld = "default";
 
     public sealed class SaveFile
     {
@@ -42,6 +47,7 @@ public static class SaveGame
                 Date = sim.Date.ToString(),
                 Player = sim.State.PlayerCountry >= 0 ? sim.C(sim.State.PlayerCountry).Name : "Observer",
                 Mods = sim.State.Mods.ToList(),
+                World = sim.Data.WorldId ?? DefaultWorld,
             },
             State = sim.State,
         };
@@ -79,6 +85,9 @@ public static class SaveGame
             throw new InvalidDataException(version < FormatVersion
                 ? $"This save is from an older version of the game (save format {version}; this version reads format {FormatVersion}) and cannot be loaded."
                 : $"This save is from a newer version of the game (save format {version}; this version reads format {FormatVersion}) and cannot be loaded.");
+        string loaded = data.WorldId ?? DefaultWorld;
+        if (file.Header.World is { Length: > 0 } made && made != loaded)
+            throw new InvalidDataException($"This save was made on the world '{made}' but the world '{loaded}' is loaded; load that world first.");
         if (st.Provinces.Length != data.Map.Count)
             throw new InvalidDataException($"Save has {st.Provinces.Length} provinces but the loaded map has {data.Map.Count}; it was made with a different map.");
         foreach (var e in st.Events.Heap)

@@ -739,7 +739,7 @@ public sealed partial class Simulation
         if (heir.Country != countryId) MoveHousehold(heir, countryId);
         country.Ruler = heir.Id;
         // Regnal numbers count per realm: a king crowned in a second realm takes that realm's next number.
-        int same = 0, own = 0;
+        int same = country.RegnalBefore?.GetValueOrDefault(heir.Name) ?? 0, own = 0;
         foreach (var r in country.Reigns)
         {
             if (r.Ruler == heir.Id) own = r.Regnal;
