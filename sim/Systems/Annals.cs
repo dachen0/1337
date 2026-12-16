@@ -14,6 +14,8 @@ public sealed class AnnalReign
     public Reign Reign = null!;
     public string Heading = "";
     public string Summary = "";
+    /// <summary>Plain name and years for an index: "Skompemund I", "1322–1344".</summary>
+    public string Ruler = "", Span = "";
     public List<AnnalYear> Years = new();
 }
 
@@ -31,8 +33,11 @@ public static class Annals
 
     // ------------------------------------------------------------------ a realm
 
-    /// <summary>A realm's annals from the chronicle's start to now (or to its end), grouped by reign.</summary>
-    public static List<AnnalReign> OfCountry(Simulation sim, int c)
+    /// <summary>
+    /// A realm's annals from the chronicle's start to now (or to its end), grouped by reign. With <paramref name="only"/>,
+    /// the years of that reign alone are written (the others get their heading and summary): what a reader shows at once.
+    /// </summary>
+    public static List<AnnalReign> OfCountry(Simulation sim, int c, Reign? only = null)
     {
         var country = sim.C(c);
         var result = new List<AnnalReign>();
@@ -46,7 +51,7 @@ public static class Annals
                 section = Section(sim, c, reign);
                 result.Add(section);
             }
-            section.Years.Add(Year(sim, c, y));
+            if (only == null || only == reign) section.Years.Add(Year(sim, c, y));
         }
         return result;
     }
@@ -84,6 +89,8 @@ public static class Annals
         var s = new AnnalReign
         {
             Reign = r,
+            Ruler = RegnalName(r),
+            Span = $"{y0}–{(r.End >= 0 ? new Date(r.End).Year.ToString(Inv) : "")}",
             Heading = $"{(title.Length > 0 ? title + " " : "")}{Person(r.Ruler, RegnalName(r))}{(house.Length > 0 ? $" of House {house}" : "")}, " +
                       $"{y0}–{(r.End >= 0 ? new Date(r.End).Year.ToString(Inv) : "")}",
         };
@@ -468,7 +475,8 @@ public static class Annals
         if (double.IsNaN(ch)) parts.Add($"population {people}");
         else if (ch <= -0.08) parts.Add($"population fell to {people} ({Pct(ch)}{since})");
         else if (ch >= 0.06) parts.Add($"population rose to {people} ({Pct(ch)}{since})");
-        else parts.Add($"population {people} ({(Math.Abs(ch) < 0.0005 ? "steady" : Pct(ch))}{since})");
+        else if (Math.Abs(ch) >= 0.01) parts.Add($"population {people} ({Pct(ch)}{since})");
+        else if (x.Year % 5 == 0) parts.Add($"population {people} ({(Math.Abs(ch) < 0.0005 ? "steady" : Pct(ch))}{since})");
 
         float prov = V(row, "provinces"), prov0 = V(prev, "provinces");
         if (!float.IsNaN(prov) && !float.IsNaN(prov0) && prov != prov0)
@@ -485,7 +493,7 @@ public static class Annals
             if (army0 <= 0) parts.Add($"{LedgerInfo.Big(army)} men raised");
             else if (Math.Abs(army - army0) / army0 >= 0.4) parts.Add($"{LedgerInfo.Big(army)} men under arms ({Pct((army - army0) / army0)})");
         }
-        return Cap(string.Join("; ", parts)) + ".";
+        return parts.Count == 0 ? "" : Cap(string.Join("; ", parts)) + ".";
     }
 
     // ------------------------------------------------------------------ the world

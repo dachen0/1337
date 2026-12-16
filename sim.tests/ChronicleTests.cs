@@ -223,7 +223,6 @@ public class ChronicleTests
         Assert.Contains(place + " was taken from " + nameB + " after a siege of seven months", ours);
         Assert.Contains($"{nameB} sued for peace and ceded {place}", ours);
         Assert.True(ours.Contains($"war was declared on {nameB}") || ours.Contains($"went to war with {nameB}"), ours);
-        Assert.Contains("Population ", ours);
         Assert.DoesNotContain("[[", ours);
 
         var theirs = Annals.Plain(Annals.Year(sim, b, year).Text);

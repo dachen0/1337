@@ -28,6 +28,24 @@ public static class EntryKind
 
     public static bool IsGeneric(string kind) => kind is Military or Diplomacy or Notice or News;
 
+    /// <summary>The known kinds in the order a reader expects them.</summary>
+    public static readonly string[] All =
+    {
+        Accession, Death, Regency, Majority, Birth, Extinction, War, Peace, Battle, Siege, Annexation, Cession,
+        Devastation, Military, Diplomacy, Notice, News,
+    };
+
+    static readonly Dictionary<string, string> shortNames = new()
+    {
+        [Accession] = "Accession", [Death] = "Death", [Regency] = "Regency", [Majority] = "Of age", [Birth] = "Birth",
+        [Extinction] = "House ends", [War] = "War", [Peace] = "Peace", [Battle] = "Battle", [Siege] = "Siege",
+        [Annexation] = "Annexation", [Cession] = "Cession", [Devastation] = "Waste", [Military] = "Military",
+        [Diplomacy] = "Diplomacy", [Notice] = "Notice", [News] = "News",
+    };
+
+    /// <summary>One word or two for a list column: "Battle"; unknown kinds as in <see cref="Label"/>.</summary>
+    public static string Short(string kind) => shortNames.TryGetValue(kind, out var s) ? s : Label(kind);
+
     static readonly Dictionary<string, string> labels = new()
     {
         [Accession] = "Accessions", [Death] = "Deaths of rulers", [Regency] = "Regencies", [Majority] = "Comings of age",
