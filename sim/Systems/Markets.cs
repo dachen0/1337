@@ -862,11 +862,14 @@ public sealed partial class Simulation
         return w;
     }
 
+    /// <summary>Flow records of past months, reused for this month's (derived, never saved).</summary>
+    readonly List<LinkFlow> flowPool = new();
+
     internal void MonthlyMarkets()
     {
         if (!D.MarketsEnabled) return;
         if (State.Markets == null) InitMarkets();
-        else if (Date.Month == 1 && State.Markets.FormedYear != Date.Year) FormMarkets();
+        else if (Date.Month == 1 && Date.Year - State.Markets.FormedYear >= Math.Max(1, D.MarketReformYears)) FormMarkets();
         var w = Work();
         Run("  markets_gather", () => { Gather(w); ScaleDemand(w); });
         w.FoodMonth = Date.Month;
@@ -939,8 +942,16 @@ public sealed partial class Simulation
             var town = State.Provinces[ms.List[m].Town];
             w.Country[m] = town.Controller;
             w.Besieged[m] = town.SiegeBy >= 0;
+            w.SeaCap[m] = SeaCapacity(m, w.SeaCap[m]);
         }
     }
+
+    /// <summary>
+    /// A market's sea carrying capacity this month (loads): <paramref name="shipping"/> is what Gather summed, the
+    /// ships of its coastal people (port_loads_per_pop) and its sea carriers (docks). The one place the capacity is set:
+    /// anything that takes ships off the sea (arrests, blockade, piracy) multiplies it here.
+    /// </summary>
+    double SeaCapacity(int m, double shipping) => shipping;
 
     double[]? classDemand;
 
@@ -1035,8 +1046,9 @@ public sealed partial class Simulation
             int key = (f.Link * ng + f.Good) * 2 + (f.From == links0(net, f.Link) ? 0 : 1);
             if (f.Link < net.Links.Length && key < w.LastX.Length) w.LastX[key] = f.Amount;
         }
+        flowPool.AddRange(ms.Flows); // last month's records are reused, not reallocated
         ms.Flows.Clear();
-        tradeTable = null;
+        InvalidateTradeTable();
         Array.Fill(w.FlowAt, -1);
         var links = net.Links;
         for (int li = 0; li < links.Length; li++)
@@ -1211,12 +1223,12 @@ public sealed partial class Simulation
         if (fi < 0)
         {
             w.FlowAt[key] = ms.Flows.Count;
-            ms.Flows.Add(new LinkFlow
-            {
-                Link = li, From = a, To = b, FromCountry = ca, ToCountry = cb, Good = g, Amount = x, PriceFrom = pa, PriceTo = pb, Carriage = carriage,
-                Toll = toll, DutyOut = dOut, DutyIn = dIn, Value = value, Margin = margin, TollPaid = tollPaid,
-                CustomsOut = outPaid, CustomsIn = inPaid,
-            });
+            LinkFlow f;
+            if (flowPool.Count > 0) { f = flowPool[^1]; flowPool.RemoveAt(flowPool.Count - 1); } else f = new LinkFlow();
+            f.Link = li; f.From = a; f.To = b; f.FromCountry = ca; f.ToCountry = cb; f.Good = g; f.Amount = x; f.PriceFrom = pa; f.PriceTo = pb;
+            f.Carriage = carriage; f.Toll = toll; f.DutyOut = dOut; f.DutyIn = dIn; f.Value = value; f.Margin = margin; f.TollPaid = tollPaid;
+            f.CustomsOut = outPaid; f.CustomsIn = inPaid;
+            ms.Flows.Add(f);
         }
         else
         {

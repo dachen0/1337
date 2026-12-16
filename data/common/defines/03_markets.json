@@ -12,6 +12,7 @@
   "market_harbour_days": 8,         // a good harbour further than this from any town makes a market of its own ...
   "market_harbour_min": 0.65,       // ... good: geography harbour quality at least this (without geography: a harbor building)
   "market_incumbency": 1.25,        // a town keeps its market unless a rival has this many times its burghers
+  "market_reform_years": 5,         // markets re-form (towns gained or lost, hinterlands redrawn) every this many years, in January
   "river_cost_per_day": 0.0125,     // carriage per day down or up a navigable river (geography's rivers): half of land
   "sea_cost_per_100km": 0.016,      // freight per 100 km by sea: an eighth of land per km (8 : 1)
   "port_cost": 0.05,                // loading, unloading and port dues per voyage (Bordeaux-London wine: 12-24% of value in all)

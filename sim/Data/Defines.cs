@@ -391,6 +391,8 @@ public sealed partial class Defines
     public double MarketHarbourMin = 0.65;
     /// <summary>A town keeps its market against a rival unless the rival has this many times its burghers.</summary>
     public double MarketIncumbency = 1.25;
+    /// <summary>Years between re-formings of the markets (towns rise and fall over decades; re-forming costs a network rebuild).</summary>
+    public int MarketReformYears = 5;
     /// <summary>Carriage by navigable river per day, and by sea per 100 km plus loading and unloading, as shares of the price.</summary>
     public double RiverCostPerDay = 0.0125;
     [System.Text.Json.Serialization.JsonPropertyName("sea_cost_per_100km")] public double SeaCostPer100Km = 0.016;

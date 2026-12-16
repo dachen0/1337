@@ -143,13 +143,17 @@ public sealed partial class Simulation
                 var mk = Market(MarketOf(s));
                 if (mk == null || mk.Town != s || State.Provinces[s].Controller != c.Id) t.Staple[g] = -1;
             }
-            t.Embargoes.RemoveAll(e => e.Target < 0 || e.Target >= State.Countries.Count || !State.Countries[e.Target].Alive);
+            for (int k = t.Embargoes.Count - 1; k >= 0; k--)
+            {
+                int target = t.Embargoes[k].Target;
+                if (target < 0 || target >= State.Countries.Count || !State.Countries[target].Alive) t.Embargoes.RemoveAt(k);
+            }
         }
     }
 
     // ------------------------------------------------------------------ trade of a country, from last month's flows
 
-    /// <summary>A country's trade across its borders last month (gold), from the recorded flows.</summary>
+    /// <summary>A country's trade across its borders last month (gold) by good, from the recorded flows.</summary>
     public sealed class CountryTradeSums
     {
         public double[] Exports = Array.Empty<double>(), Imports = Array.Empty<double>();
@@ -158,48 +162,65 @@ public sealed partial class Simulation
         /// <summary>Per good: the market of ours that exported most, and how much.</summary>
         public int[] TopExporter = Array.Empty<int>();
         public double[] TopExports = Array.Empty<double>();
-        /// <summary>Per country: what we sent them (all goods); per country × good: what they bought from abroad, and from us.</summary>
-        public double[] ExportsTo = Array.Empty<double>(), ImportsInto = Array.Empty<double>(), ImportsFromUs = Array.Empty<double>();
-        /// <summary>Per country: it sold anything to a country we are at war with.</summary>
-        public bool[] SellsToEnemy = Array.Empty<bool>();
         public double TotalExports;
     }
 
-    /// <summary>Last month's trade across borders for every country, from one pass over the flows (derived, never saved).</summary>
+    /// <summary>
+    /// Last month's trade across borders for every country, from one pass over the flows (derived, never saved). Built
+    /// once a month on first use; its buffers are kept and cleared, not reallocated.
+    /// </summary>
     sealed class TradeTable
     {
         public int Countries, Goods;
+        public bool Valid;
         /// <summary>Per country × good: exports and imports (gold), and the value-weighted share of a duty borne at home.</summary>
         public double[] Exports = Array.Empty<double>(), Imports = Array.Empty<double>(), HomeExport = Array.Empty<double>(), HomeImport = Array.Empty<double>();
-        /// <summary>Per exporter × importer: value; per exporter × importer × good: value (sparse rows by exporter).</summary>
+        /// <summary>Per exporter × importer: value; per exporter × importer × good: value.</summary>
         public double[] Pair = Array.Empty<double>();
         public Dictionary<long, double> PairGood = new();
         /// <summary>Per country × good: the market of ours that exported most, and how much.</summary>
         public int[] TopExporter = Array.Empty<int>();
         public double[] TopExports = Array.Empty<double>();
+        public double[] ByMarket = Array.Empty<double>();
+        public int[] ExporterOf = Array.Empty<int>();
     }
 
-    TradeTable? tradeTable;
+    readonly TradeTable tradeTable = new();
+    readonly CountryTradeSums tradeSums = new();
+    readonly List<int> enemiesScratch = new();
+
+    /// <summary>Marks last month's trade table stale (a new month's flows).</summary>
+    void InvalidateTradeTable() => tradeTable.Valid = false;
 
     TradeTable Table()
     {
-        if (tradeTable != null) return tradeTable;
+        var t = tradeTable;
         int ng = Data.MarketGoods.Count, nc = State.Countries.Count;
-        var t = new TradeTable
-        {
-            Countries = nc, Goods = ng,
-            Exports = new double[nc * ng], Imports = new double[nc * ng], HomeExport = new double[nc * ng], HomeImport = new double[nc * ng],
-            Pair = new double[nc * nc], TopExporter = Enumerable.Repeat(-1, nc * ng).ToArray(), TopExports = new double[nc * ng],
-        };
+        if (t.Valid && t.Countries == nc && t.Goods == ng) return t; // new countries (risings) rebuild it
         var ms = State.Markets;
+        int nm = ms?.List.Count ?? 0;
+        if (t.Countries != nc || t.Goods != ng)
+        {
+            t.Countries = nc; t.Goods = ng;
+            t.Exports = new double[nc * ng]; t.Imports = new double[nc * ng]; t.HomeExport = new double[nc * ng]; t.HomeImport = new double[nc * ng];
+            t.Pair = new double[nc * nc]; t.TopExporter = new int[nc * ng]; t.TopExports = new double[nc * ng];
+        }
+        else
+        {
+            Array.Clear(t.Exports); Array.Clear(t.Imports); Array.Clear(t.HomeExport); Array.Clear(t.HomeImport);
+            Array.Clear(t.Pair); Array.Clear(t.TopExports);
+        }
+        Array.Fill(t.TopExporter, -1);
+        t.PairGood.Clear();
+        if (t.ByMarket.Length != nm * ng) { t.ByMarket = new double[nm * ng]; t.ExporterOf = new int[nm]; }
+        else Array.Clear(t.ByMarket);
+        Array.Fill(t.ExporterOf, -1);
         if (ms != null)
         {
-            var byMarket = new double[ms.List.Count * ng];
-            var exporterOf = Enumerable.Repeat(-1, ms.List.Count).ToArray();
             foreach (var f in ms.Flows)
             {
                 int ca = f.FromCountry, cb = f.ToCountry;
-                if (ca == cb || ca < 0 || cb < 0) continue;
+                if (ca == cb || ca < 0 || cb < 0 || ca >= nc || cb >= nc) continue;
                 int g = f.Good;
                 t.Exports[ca * ng + g] += f.Value;
                 t.Imports[cb * ng + g] += f.Value;
@@ -208,31 +229,33 @@ public sealed partial class Simulation
                 t.Pair[ca * nc + cb] += f.Value;
                 long key = ((long)ca * nc + cb) * ng + g;
                 t.PairGood[key] = t.PairGood.GetValueOrDefault(key) + f.Value;
-                byMarket[f.From * ng + g] += f.Value;
-                exporterOf[f.From] = ca;
+                t.ByMarket[f.From * ng + g] += f.Value;
+                t.ExporterOf[f.From] = ca;
             }
-            for (int m = 0; m < ms.List.Count; m++)
+            for (int m = 0; m < nm; m++)
             {
-                int c = exporterOf[m];
+                int c = t.ExporterOf[m];
                 if (c < 0) continue;
                 for (int g = 0; g < ng; g++)
-                    if (byMarket[m * ng + g] > t.TopExports[c * ng + g]) { t.TopExports[c * ng + g] = byMarket[m * ng + g]; t.TopExporter[c * ng + g] = m; }
+                    if (t.ByMarket[m * ng + g] > t.TopExports[c * ng + g]) { t.TopExports[c * ng + g] = t.ByMarket[m * ng + g]; t.TopExporter[c * ng + g] = m; }
             }
         }
-        return tradeTable = t;
+        t.Valid = true;
+        return t;
     }
 
+    /// <summary>A country's trade by good last month. The result is a shared buffer: read it before the next call.</summary>
     public CountryTradeSums TradeSums(int c)
     {
-        int ng = Data.MarketGoods.Count, nc = State.Countries.Count;
+        int ng = Data.MarketGoods.Count;
         var t = Table();
-        var s = new CountryTradeSums
+        var s = tradeSums;
+        if (s.Exports.Length != ng)
         {
-            Exports = new double[ng], Imports = new double[ng], HomeShareExport = new double[ng], HomeShareImport = new double[ng],
-            TopExporter = new int[ng], TopExports = new double[ng],
-            ExportsTo = new double[nc], ImportsInto = new double[nc * ng], ImportsFromUs = new double[nc * ng], SellsToEnemy = new bool[nc],
-        };
-        if (t.Countries != nc || t.Goods != ng) return s;
+            s.Exports = new double[ng]; s.Imports = new double[ng]; s.HomeShareExport = new double[ng]; s.HomeShareImport = new double[ng];
+            s.TopExporter = new int[ng]; s.TopExports = new double[ng];
+        }
+        s.TotalExports = 0;
         for (int g = 0; g < ng; g++)
         {
             int i = c * ng + g;
@@ -243,16 +266,6 @@ public sealed partial class Simulation
             s.HomeShareImport[g] = t.Imports[i] > 0 ? t.HomeImport[i] / t.Imports[i] : 0.5;
             s.TopExporter[g] = t.TopExporter[i];
             s.TopExports[g] = t.TopExports[i];
-        }
-        Array.Copy(t.Imports, s.ImportsInto, nc * ng);
-        var enemies = new List<int>();
-        for (int e = 0; e < nc; e++) if (e != c && AtWar(c, e)) enemies.Add(e);
-        for (int other = 0; other < nc; other++)
-        {
-            s.ExportsTo[other] = t.Pair[c * nc + other];
-            if (s.ExportsTo[other] > 0)
-                for (int g = 0; g < ng; g++) s.ImportsFromUs[other * ng + g] = t.PairGood.GetValueOrDefault(((long)c * nc + other) * ng + g);
-            foreach (int e in enemies) if (t.Pair[other * nc + e] > 0) { s.SellsToEnemy[other] = true; break; }
         }
         return s;
     }
@@ -298,7 +311,7 @@ public sealed partial class Simulation
     public void AiConsiderTrade(int c)
     {
         if (!MarketsOn || !State.Countries[c].Alive) return;
-        Run("  ai_trade", () => AiTrade(c));
+        if (Profiler == null) AiTrade(c); else Run("  ai_trade", () => AiTrade(c));
     }
 
     void AiTrade(int c)
@@ -385,19 +398,28 @@ public sealed partial class Simulation
                 Execute(new SetEmbargoCmd(c, e.Target, "all", false, atWar ? "It has run its course." : "The war is over."));
         }
         if (!atWar || s.TotalExports <= 0) return;
-        for (int target = 0; target < State.Countries.Count; target++)
+        var table = Table();
+        int nc = table.Countries;
+        var enemies = enemiesScratch;
+        enemies.Clear();
+        for (int e = 0; e < nc; e++) if (e != c && AtWar(c, e)) enemies.Add(e);
+        for (int target = 0; target < nc; target++)
         {
-            if (target == c || !State.Countries[target].Alive || AtWar(c, target) || !s.SellsToEnemy[target]) continue;
-            if (s.ExportsTo[target] / s.TotalExports >= D.AiEmbargoMaxShare) continue;
+            double to = table.Pair[c * nc + target];
+            if (target == c || to <= 0 || !State.Countries[target].Alive || AtWar(c, target)) continue;
+            if (to / s.TotalExports >= D.AiEmbargoMaxShare) continue;
+            bool sellsToEnemy = false;
+            foreach (int e in enemies) if (table.Pair[target * nc + e] > 0) { sellsToEnemy = true; break; }
+            if (!sellsToEnemy) continue;
             for (int g = 0; g < ng; g++)
             {
                 if (g == FoodGood) continue;
-                double all = s.ImportsInto[target * ng + g], ours = s.ImportsFromUs[target * ng + g];
+                double all = table.Imports[target * ng + g], ours = table.PairGood.GetValueOrDefault(((long)c * nc + target) * ng + g);
                 if (all <= 0 || ours / all <= D.AiEmbargoDependence || ours < D.AiDutyMinBase) continue;
                 var e = t.Embargoes.Find(x => x.Target == target);
                 if (e != null && (e.Goods >> g & 1) != 0) continue;
                 string reason = $"{CountryName(target)} gets {ours / all * 100:F0}% of its {Data.MarketGoods[g].Name.ToLowerInvariant()} from us, " +
-                                $"takes only {s.ExportsTo[target] / s.TotalExports * 100:F0}% of our exports, and trades with our enemy.";
+                                $"takes only {to / s.TotalExports * 100:F0}% of our exports, and trades with our enemy.";
                 t.Reason = "Embargo: " + reason;
                 Execute(new SetEmbargoCmd(c, target, Data.MarketGoods[g].Id, true, reason));
             }
