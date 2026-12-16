@@ -250,6 +250,7 @@ public static class StatsCollectors
         new PopulationCollector(),
         new CharacterCollector(),
         new WarCollector(),
+        new RealmCollector(),
         new PerformanceCollector(),
     };
 }
