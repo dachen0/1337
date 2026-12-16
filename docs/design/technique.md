@@ -206,13 +206,12 @@ nobles and town militias as well), and guns bought abroad cost 1 gold a regiment
   whenever a depth changes (the yearly step, losses, masters arriving), ownership or a capital changes. Modifier keys
   are found by reference, so a hook that does not apply costs a pointer lookup. Saved know-how is matched to the data
   by id, so adding or removing a modded practice does not shift depths.
-- **Cost.** On the merged build (realm, markets, finance), four seeds of 100 years run side by side with
-  `--mods know_how_off`: 3.51 against 3.27 ms a simulated day, +7.3% (the plausibility harness; `run --profile`
-  gives +7.6% over the same seeds). The system's own sections are about 2.5% (the yearly step 14–25 ms); the hooks,
-  read from the caches above, and the extra buildings and jobs make the rest. Before the caches it was +19%.
-
-## Open questions
-
+- **Cost.** Final merged build (sea, diplomacy round two), four seeds of 100 years side by side with
+  `--mods know_how_off` and the plague started on day one in both (`--outbreak great_plague:1200`, so the two
+  histories keep the same people): 1,151 against 1,101 seconds, +4.5%. Left to its own timing the plague comes
+  decades later in some seeds with know-how and earlier in others (seeds 1–4: years 25, 38, 1, 31 against 4, 11, 1,
+  4), and a world that keeps its people longer is slower in every system: unaligned runs give +7% to +22%. The
+  system's own sections are about 2% (the yearly step 14–25 ms). Before the caches it was +19%.
 - **Personal rule.** §5.8 says a ruler's ability should weigh less where administration is deep. Ruler modifiers
   could be scaled by administration depth at the court, but that hook belongs to the realm owner.
 - **Effects not yet modelled:**
@@ -227,10 +226,10 @@ nobles and town militias as well), and guns bought abroad cost 1 gold a regiment
   or without know-how (a realism-level matter); towns are therefore ranked, not sized.
 - **Bastion forts** are not built under finance's small treasuries (see the table): the AI needs a way to build
   works on credit or by instalments.
-- **Plausibility** (four seeds, 100 years, against `plausibility_after_realm.json`, which the same build with
-  `know_how_off` reproduces): 82 rows in range against 81; 13 better, 19 worse. Worse because of know-how:
-  `econ.men_affordable_per_1000` 7.4 → 8.3 (output and tax efficiency raise revenue), `realm.crown_share_drift`
-  1.12 → 1.27, now out of range (administration's tax efficiency compounds the realm's drift), `econ.crown_share_peace`
-  2.5% → 2.6%. `disease.pandemic_within_30y` 75% → 25% is chance (know-how draws on the same random stream): over
-  seeds 5–16 the plague takes hold within 30 years in 12 of 12 games with know-how and 9 of 12 without. The rest
-  (war length, attrition, customs on wool, house extinction) move by a few per cent with the changed histories.
+- **Plausibility** (four seeds, 100 years, final build, against `plausibility_after_realm.json`): 25 rows better
+  and 11 worse with know-how; 28 better and 16 worse without it (realism's own changes since that baseline). The same
+  build with and without know-how: 104 rows in range against 102. Worse with know-how and out of range:
+  `econ.treasury_years` 0.96 → 1.09, `realm.armed_crises_per_century` 7.7 → 10.6, `sea.fleet_actions_per_decade`
+  4.1 → 9.1, `econ.men_affordable_per_1000` 6.6 → 7.5 (already high). Most of the difference comes with the later
+  plague in three of the four seeds (above): more people, more revenue, more wars. Over seeds 5–16 the plague takes
+  hold within 30 years in 12 of 12 games with know-how and 9 of 12 without, so the timing is chance.
