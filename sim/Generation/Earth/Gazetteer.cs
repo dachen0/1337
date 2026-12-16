@@ -239,8 +239,12 @@ public sealed class Gazetteer
         v.Id = v.Id.Trim();
         if (into.TryGetValue(v.Id, out var have))
         {
-            if (have.Name != v.Name && !string.IsNullOrEmpty(v.Name))
-                Issues.Add($"src/{region}: {what} '{v.Id}' is also defined elsewhere as '{have.Name}'; keeping that");
+            // Regions share ids for the same people or faith (german, greek, catholic, ...): one definition, the
+            // first region's name; only a different group is a real mismatch.
+            if (!string.IsNullOrEmpty(have.Group) && !string.IsNullOrEmpty(v.Group) && have.Group != v.Group)
+                Issues.Add($"src/{region}: {what} '{v.Id}' has group '{v.Group}', but '{have.Group}' elsewhere; keeping '{have.Group}'");
+            if (string.IsNullOrEmpty(have.Group)) have.Group = v.Group;
+            if (string.IsNullOrEmpty(have.Color)) have.Color = v.Color;
             return;
         }
         if (string.IsNullOrEmpty(v.Name)) v.Name = Sim.Data.GameData.Humanize(v.Id);

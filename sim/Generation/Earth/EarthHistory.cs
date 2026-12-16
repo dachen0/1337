@@ -28,7 +28,7 @@ public static class EarthHistory
     /// <summary>Farthest a place decides a province (km): settled land, and sparse land (density under 2 per km²).</summary>
     const double ReachKm = 160, SparseReachKm = 350;
     /// <summary>Placeholder realms aim at this many provinces.</summary>
-    const int PlaceholderSize = 18;
+    const int PlaceholderSize = 30;
     /// <summary>Generated terrain overlay that scales capacities to the world's population (common/terrain).</summary>
     public const string CapacityFile = "common/terrain/90_earth_capacity.json";
 
@@ -130,6 +130,7 @@ public static class EarthHistory
             Array.Fill(realm, -1);
             int nextRealm = 0;
             var seen = new bool[n];
+            var smallComps = new List<List<int>>();
             for (int s = 0; s < n; s++)
             {
                 if (!passable[s] || owner[s] != null || seen[s]) continue;
@@ -145,6 +146,8 @@ public static class EarthHistory
                         if (!seen[q] && owner[q] == null) { seen[q] = true; stack.Push(q); }
                 }
                 compList.Sort();
+                // Scraps (oases, a coastal strip, an island) cut off by wasteland or sea join a neighbour, below.
+                if (compList.Count < PlaceholderSize / 4) { smallComps.Add(compList); continue; }
                 int k = Math.Max(1, (int)Math.Round(compList.Count / (double)PlaceholderSize));
                 var queue = new Queue<int>();
                 for (int j = 0; j < k; j++)
@@ -160,6 +163,26 @@ public static class EarthHistory
                     foreach (int q in landNb[p])
                         if (owner[q] == null && realm[q] < 0) { realm[q] = realm[p]; queue.Enqueue(q); }
                 }
+            }
+            // Each scrap goes to whoever holds the nearest province within reach (a gazetteer realm or a placeholder),
+            // else becomes a small placeholder realm of its own.
+            foreach (var compList in smallComps)
+            {
+                double best = 400; int bestP = -1;
+                foreach (int p in compList)
+                    for (int q = 0; q < n; q++)
+                    {
+                        if (!passable[q] || (owner[q] == null && realm[q] < 0)) continue;
+                        double dd = EarthGrid.GreatCircleKm(infos[p].Lon, infos[p].Lat, infos[q].Lon, infos[q].Lat);
+                        if (dd < best) { best = dd; bestP = q; }
+                    }
+                foreach (int p in compList)
+                {
+                    if (bestP < 0) realm[p] = nextRealm;
+                    else if (owner[bestP] != null) owner[p] = owner[bestP];
+                    else realm[p] = realm[bestP];
+                }
+                if (bestP < 0) nextRealm++;
             }
             var tagOf = new string[nextRealm];
             for (int r = 0; r < nextRealm; r++) tagOf[r] = PlaceholderTag(r, usedTags);
@@ -195,6 +218,17 @@ public static class EarthHistory
             double rural = Math.Max(r.PopulationK * 0.3, r.PopulationK - towns);
             double model = provs.Sum(p => pop[p]);
             foreach (int p in provs) pop[p] *= rural / model;
+            // The places listed are not every town: grow the listed towns to the region's urban share.
+            if (r.UrbanShare > 0 && towns > 0 && r.UrbanShare * r.PopulationK > towns)
+            {
+                double k = Math.Min(3, r.UrbanShare * r.PopulationK / towns);
+                foreach (int p in provs)
+                    if (urban[p] > 0)
+                    {
+                        double add = Math.Min(urban[p] * (k - 1), Math.Max(0, 0.6 * (pop[p] + urban[p]) - urban[p]));
+                        urban[p] += add; pop[p] = Math.Max(0.2, pop[p] - add);
+                    }
+            }
             regionStats.Add($"{r.Id}: {r.PopulationK:F0}k over {provs.Count} provinces (model said {model + towns:F0}k)");
         }
         for (int p = 0; p < n; p++) pop[p] += urban[p];
@@ -485,7 +519,9 @@ public static class EarthHistory
             if (string.IsNullOrWhiteSpace(ch.Name)) continue;
             string cid = $"{tag.ToLowerInvariant()}_child{++k}";
             var cs = new CharacterSetup { Name = ch.Name, House = houseId, Female = ch.Female, Birth = Birth(ch, 10)!, Country = tag };
-            if (r.Female) { cs.Mother = rid; cs.Father = spouseId; } else { cs.Father = rid; cs.Mother = spouseId; }
+            // The listed spouse may be a later wife (children of an earlier marriage): only a parent 13 years older counts.
+            string? other = spouseId != null && Date.Parse(chars.Characters[spouseId].Birth).Days + 13 * 365 <= Date.Parse(cs.Birth).Days ? spouseId : null;
+            if (r.Female) { cs.Mother = rid; cs.Father = other; } else { cs.Father = rid; cs.Mother = other; }
             if (string.CompareOrdinal(cs.Birth, chars.Characters[rid].Birth) <= 0 && Date.Parse(cs.Birth).Days <= Date.Parse(chars.Characters[rid].Birth).Days)
             {
                 rep.Add($"{tag}: child {ch.Name} born before the ruler; left out");

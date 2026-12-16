@@ -19,8 +19,9 @@ public sealed class EarthMapOptions
     /// <summary>Wastelands: modelled density (people/km²) below which land is empty, smallest contiguous waste, size of a waste province.</summary>
     public double WasteDensity = 0.25, AridWasteDensity = 0.6;
     public double MinWasteKm2 = 40000, WasteProvinceKm2 = 130000;
-    /// <summary>Gazetteer places keep land within this distance settled; land outside the extent further than OutsideKm from a place is waste.</summary>
-    public double PlaceKeepsKm = 60, OutsideKm = 250;
+    /// <summary>Gazetteer places keep land within this distance settled (anchors in the far north and the deserts
+    /// stand up to 300 km apart, so their land joins up); land outside the extent further than OutsideKm from a place is waste.</summary>
+    public double PlaceKeepsKm = 150, OutsideKm = 250;
     /// <summary>Gazetteer regions' population totals rescale the model only this close to one of their places.</summary>
     public double RegionReachKm = 160;
     /// <summary>Islands smaller than this (km²) are dropped; smaller than IslandSeedKm2 they join the nearest province.</summary>
@@ -209,11 +210,13 @@ public static class EarthMapGenerator
             int minWaste = Px(o.MinWasteKm2);
             for (int i = 0; i < N; i++)
                 cls[i] = !isLand[i] ? ClsWater : wVal[wc[i]] == 1 && wSize[wc[i]] >= minWaste ? ClsWaste : ClsLand;
-            // Settled specks inside a wasteland (an oasis the model guessed, no gazetteer place, no road) join it.
+            // Settled specks inside a wasteland (an oasis the model guessed, no gazetteer place, no road) join it; so do
+            // coastal strips too small for a province of their own.
             var settled = new byte[N];
             for (int i = 0; i < N; i++) settled[i] = (byte)(cls[i] == ClsLand ? 1 : 0);
             var sc = Raster.Components(settled, W, H, out var sSize, out var sVal, out _);
             var touchesWater = new bool[sSize.Count];
+            var touchesWaste = new bool[sSize.Count];
             var keepIt = new bool[sSize.Count];
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
@@ -224,10 +227,12 @@ public static class EarthMapGenerator
                     if (road[i] || (distPlace != null && distPlace[i] * grid.KmPerPx <= o.PlaceKeepsKm)) keepIt[c] = true;
                     if ((x > 0 && cls[i - 1] == ClsWater) || (x < W - 1 && cls[i + 1] == ClsWater) ||
                         (y > 0 && cls[i - W] == ClsWater) || (y < H - 1 && cls[i + W] == ClsWater)) touchesWater[c] = true;
+                    if ((x > 0 && cls[i - 1] == ClsWaste) || (x < W - 1 && cls[i + 1] == ClsWaste) ||
+                        (y > 0 && cls[i - W] == ClsWaste) || (y < H - 1 && cls[i + W] == ClsWaste)) touchesWaste[c] = true;
                 }
             int enclave = Px(o.MaxProvinceKm2 / 3);
             for (int i = 0; i < N; i++)
-                if (cls[i] == ClsLand && !keepIt[sc[i]] && !touchesWater[sc[i]] && sSize[sc[i]] < enclave) cls[i] = ClsWaste;
+                if (cls[i] == ClsLand && touchesWaste[sc[i]] && !keepIt[sc[i]] && sSize[sc[i]] < (touchesWater[sc[i]] ? Px(o.MinProvinceKm2) * 2 : enclave)) cls[i] = ClsWaste;
         }
 
         // Region totals from the gazetteer: scale the model so each region's share follows its population.
@@ -363,7 +368,7 @@ public static class EarthMapGenerator
 
         // ------------------------------------------------------------ islands without a seed, leftovers
         Step("Small islands and leftovers");
-        AttachIslands(label, isLand, W, H, 60);
+        AttachIslands(label, isLand, comp, W, H, 60);
         int nextLabel = seeds.Count;
         {
             // Anything still unlabelled (remote islets, cut-off water) becomes its own region, per component.
@@ -863,9 +868,13 @@ public static class EarthMapGenerator
     }
 
     /// <summary>Unlabelled land (islands without a seed) joins the province of the nearest labelled land across water.</summary>
-    static void AttachIslands(int[] label, bool[] isLand, int W, int H, int reach)
+    static void AttachIslands(int[] label, bool[] isLand, int[] comp, int W, int H, int reach)
     {
         int N = W * H;
+        // Only islands with no province at all: unlabelled settled land inside a wasteland is not an island and gets
+        // a province of its own later (it must not join the wasteland around it).
+        var hasLabel = new HashSet<int>();
+        for (int i = 0; i < N; i++) if (isLand[i] && label[i] >= 0) hasLabel.Add(comp[i]);
         var from = new int[N];
         var depth = new int[N];
         Array.Fill(from, -1);
@@ -885,7 +894,7 @@ public static class EarthMapGenerator
             void Visit(int j)
             {
                 if (from[j] >= 0) return;
-                if (isLand[j] && label[j] >= 0) return;
+                if (isLand[j] && (label[j] >= 0 || hasLabel.Contains(comp[j]))) return;
                 int d = isLand[j] ? 0 : depth[i] + 1;
                 if (d > reach) return;
                 from[j] = from[i]; depth[j] = d;
