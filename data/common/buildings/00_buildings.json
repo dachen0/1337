@@ -3,6 +3,8 @@
 // jobs: work the building offers once it stands, as in terrain land_jobs ({ "name", "class", "count", "output",
 // "goods" }; count in thousands of jobs, output in gold per month per thousand workers; 1 gold = £35). A building's jobs only
 // add output if the province has pops of that class (or of a class that falls back to it) free to take them.
+// Food: "food_storage" is extra room to keep food across years (share of a year's need), "food_spoilage" changes the
+// yearly loss of stored food (-0.5 halves it); jobs may grow food ("food", "weather") as in terrain land_jobs.
 {
   "marketplace": {
     "description": "Traders gather here: work for burghers.",
@@ -18,8 +20,8 @@
     "cost": 35, "months": 6, "modifiers": { "manpower": 0.5 }
   },
   "granary": {
-    "description": "Stores harvests against lean years.",
-    "cost": 30, "months": 4, "modifiers": { "pop_growth": 0.003, "pop_capacity": 0.15 }
+    "description": "Stores the surplus of good harvests against lean years: more room in store, less lost to rot and mice.",
+    "cost": 30, "months": 4, "modifiers": {}, "food_storage": 0.25, "food_spoilage": -0.5
   },
   "temple": {
     "description": "Spreads the state faith and calms the people.",
@@ -34,7 +36,7 @@
     "cost": 45, "months": 8, "coastal_only": true, "modifiers": { "pop_capacity": 0.1 },
     "jobs": [
       { "name": "Docks", "class": "burghers", "count": 0.4, "output": 4.29 },
-      { "name": "Fishing fleet", "class": "peasants", "count": 0.8, "output": 2.14 }
+      { "name": "Fishing fleet", "class": "peasants", "count": 0.8, "output": 2.14, "food": 0.9, "weather": 0.2 }
     ]
   }
 }

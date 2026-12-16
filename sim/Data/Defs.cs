@@ -21,12 +21,21 @@ public sealed class TerrainDef : Def
     /// <summary>Work the land offers in a province of average size (scaled by the same area factor as capacity).</summary>
     public List<JobDef> LandJobs = new();
     public Dictionary<string, double> Modifiers = new();
+    /// <summary>Multiplier on how much harvests vary from year to year here (marginal land and uplands suffer more).</summary>
+    public double HarvestVariability = 1.0;
 }
 
 public sealed class GoodsDef : Def
 {
     /// <summary>Gold per unit produced (fixed prices until markets exist).</summary>
     public double Price = 1.0;
+    /// <summary>
+    /// Food a worker in this good's job produces in a normal year, in rations (one ration feeds one person for a year at
+    /// subsistence). 0 for goods that are not food. Food jobs are valued at the local food price (Harvest.cs).
+    /// </summary>
+    public double Food = 0;
+    /// <summary>How much this good's output follows the weather, 0..1 (grain 1, fish little).</summary>
+    public double Weather = 1.0;
 }
 
 public sealed class BuildingDef : Def
@@ -42,6 +51,10 @@ public sealed class BuildingDef : Def
     /// <summary>Jobs the building offers once it stands.</summary>
     public List<JobDef> Jobs = new();
     public Dictionary<string, double> Modifiers = new();
+    /// <summary>Extra food the province can keep in store across years, as a share of a year's need.</summary>
+    public double FoodStorage = 0;
+    /// <summary>Change in the yearly spoilage of stored food (-0.5 halves it).</summary>
+    public double FoodSpoilage = 0;
 }
 
 /// <summary>
@@ -57,6 +70,13 @@ public sealed class JobDef
     public double Count;
     public double Output;
     public bool Goods;
+    /// <summary>
+    /// Rations of food each worker produces in a normal year (non-goods jobs; goods jobs take the good's food). Food
+    /// jobs follow the harvest and are valued at the local food price.
+    /// </summary>
+    public double Food;
+    /// <summary>How much the job's food follows the weather, 0..1 (non-goods jobs; goods jobs take the good's).</summary>
+    public double Weather = 1.0;
     [JsonIgnore] public int ClassIndex = -1;
 }
 
@@ -82,6 +102,8 @@ public sealed class PopClassDef : Def
     public double Growth = 0;
     /// <summary>Class whose jobs this class takes when its own are full (e.g. burghers work the fields), or null.</summary>
     public string? Fallback;
+    /// <summary>How hard hunger and dear food hit the class (famine deaths, satisfaction), 1 for the poor.</summary>
+    public double FamineVulnerability = 1.0;
     [JsonIgnore] public int FallbackIndex = -1;
 }
 
@@ -107,12 +129,14 @@ public static class ModKeys
     public const string CombatAbility = "combat_ability";
     public const string SiegeAbility = "siege_ability";
     public const string BuildCost = "build_cost";
+    /// <summary>Change in the harvest's yield (devastation, sieges, improvements).</summary>
+    public const string Harvest = "harvest";
 
     public static readonly HashSet<string> All = new()
     {
         TaxEfficiency, ProductionEfficiency, Manpower, PopGrowth, PopCapacity, Satisfaction,
         Assimilation, Conversion, FortLevel, Defence, ArmyMorale, ArmyMaintenance, CombatAbility,
-        SiegeAbility, BuildCost,
+        SiegeAbility, BuildCost, Harvest,
     };
 
     /// <summary>Keys shown as absolute numbers rather than percentages.</summary>

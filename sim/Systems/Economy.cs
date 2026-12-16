@@ -81,9 +81,14 @@ public sealed partial class Simulation
 
     /// <summary>Yearly growth rate of a pop group, including crowding and unemployment.</summary>
     public double PopGrowthRate(int p, PopGroup g, Breakdown? b = null) =>
-        PopGrowthRate(g, ProvinceMod(p, ModKeys.PopGrowth), PopCapacity(p), TotalPop(p), Jobs(p).UnemployedShare(g.Class), b);
+        PopGrowthRate(g, ProvinceMod(p, ModKeys.PopGrowth), PopCapacity(p), TotalPop(p), Jobs(p).UnemployedShare(g.Class),
+            State.Provinces[p].Hunger, b);
 
-    double PopGrowthRate(PopGroup g, double growthMod, double capacity, double totalPop, double unemployed, Breakdown? b = null)
+    /// <summary>Extra yearly deaths in a group from hunger (0..1): the poor die first (Harvest.cs).</summary>
+    public double FamineDeathRate(PopGroup g, double hunger) =>
+        hunger > 0 ? D.FamineMortality * ClassOf(g).FamineVulnerability * hunger * hunger : 0;
+
+    double PopGrowthRate(PopGroup g, double growthMod, double capacity, double totalPop, double unemployed, double hunger, Breakdown? b = null)
     {
         var cls = ClassOf(g);
         double rate = D.BasePopGrowth + cls.Growth;
@@ -101,6 +106,13 @@ public sealed partial class Simulation
         {
             rate += D.GrowthUnemployment * unemployed;
             b?.Add($"Unemployed {cls.Name}: {unemployed * 100:F0}%", D.GrowthUnemployment * unemployed);
+        }
+        if (hunger > 0)
+        {
+            double births = D.FamineFertility * hunger, deaths = FamineDeathRate(g, hunger);
+            rate += births - deaths;
+            b?.Add($"Hunger {hunger * 100:F0}%: fewer births", births);
+            b?.Add($"Hunger {hunger * 100:F0}%: deaths", -deaths);
         }
         return rate;
     }
@@ -130,6 +142,22 @@ public sealed partial class Simulation
             t += D.SatisfactionUnemployment * unemployed;
             b?.Pct($"Unemployed {ClassOf(g).Name}: {unemployed * 100:F0}%", D.SatisfactionUnemployment * unemployed);
         }
+        // Hunger and dear food (Harvest.cs), hardest on the poor.
+        var ps = State.Provinces[p];
+        double vulnerable = ClassOf(g).FamineVulnerability;
+        if (ps.Hunger > 0 && D.FamineSatisfaction != 0)
+        {
+            double h = D.FamineSatisfaction * ps.Hunger * vulnerable;
+            t += h;
+            b?.Pct($"Hunger: {ps.Hunger * 100:F0}%", h);
+        }
+        double dear = Math.Clamp(ps.FoodPrice - 1, 0, 2);
+        if (dear > 0 && D.FoodPriceSatisfaction != 0)
+        {
+            double d = D.FoodPriceSatisfaction * dear * vulnerable;
+            t += d;
+            b?.Pct($"Dear food: price ×{ps.FoodPrice:F2}", d);
+        }
         t += double.IsNaN(provinceMod) ? ProvinceMod(p, ModKeys.Satisfaction, b) : provinceMod;
         return Math.Clamp(t, 0, 1);
     }
@@ -148,10 +176,17 @@ public sealed partial class Simulation
             double satMod = owner != null ? ProvinceMod(p, ModKeys.Satisfaction) : 0;
             // Employment at the start of the month, before anyone grows.
             var jobs = Jobs(p);
+            double hunger = ps.Hunger;
             foreach (var g in ps.Pops)
             {
                 double unemployed = jobs.UnemployedShare(g.Class);
-                g.Size += g.Size * PopGrowthRate(g, growthMod, capacity, total, unemployed) / 12.0;
+                if (hunger > 0)
+                {
+                    double dead = g.Size * FamineDeathRate(g, hunger) / 12.0;
+                    ps.FamineDeaths += dead;
+                    State.FamineDeaths += dead;
+                }
+                g.Size += g.Size * PopGrowthRate(g, growthMod, capacity, total, unemployed, hunger) / 12.0;
                 if (owner != null)
                     g.Satisfaction += (SatisfactionTarget(owner, g, satMod, unemployed, p, null) - g.Satisfaction) * D.SatisfactionDrift;
             }
