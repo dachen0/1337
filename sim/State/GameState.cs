@@ -9,7 +9,8 @@ namespace Sim.State;
 /// </summary>
 public sealed class GameState
 {
-    public int Version = 1;
+    /// <summary>Save format version (<see cref="SaveGame.FormatVersion"/>).</summary>
+    public int Version = SaveGame.FormatVersion;
     public int Day;
     public Rng Rng = new(1);
     /// <summary>Country controlled by the human player, or -1 to watch the AI play.</summary>

@@ -56,6 +56,29 @@ public class SimulationTests
     }
 
     [Fact]
+    public void SavesOfAnotherFormatVersionAreRefused()
+    {
+        var sim = NewSim(9);
+        Run(sim, 40);
+        string Edit(Action<System.Text.Json.Nodes.JsonNode> change)
+        {
+            var node = System.Text.Json.Nodes.JsonNode.Parse(SaveGame.Serialize(sim))!;
+            change(node);
+            return node.ToJsonString();
+        }
+        Assert.Equal(SaveGame.FormatVersion, SaveGame.Load(w.Data, SaveGame.Serialize(sim), out _).State.Version);
+
+        // An old save (format 1, before characters) and one from a newer build are refused with a clear message.
+        var old = Assert.Throws<InvalidDataException>(() => SaveGame.Load(w.Data, Edit(n => { n["Header"]!["Version"] = 1; n["State"]!["Version"] = 1; }), out _));
+        Assert.Contains("older version", old.Message);
+        var newer = Assert.Throws<InvalidDataException>(() => SaveGame.Load(w.Data, Edit(n => n["State"]!["Version"] = SaveGame.FormatVersion + 1), out _));
+        Assert.Contains("newer version", newer.Message);
+        // A scheduled event of a kind this build does not know.
+        var unknown = Assert.Throws<InvalidDataException>(() => SaveGame.Load(w.Data, Edit(n => n["State"]!["Events"]!["Heap"]![0]!["Kind"] = 999), out _));
+        Assert.Contains("scheduled event", unknown.Message);
+    }
+
+    [Fact]
     public void LongRunKeepsInvariants()
     {
         var sim = NewSim(11);
