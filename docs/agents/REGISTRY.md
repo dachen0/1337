@@ -1,0 +1,32 @@
+# Agent registry
+
+Maintained by the coordinating agent. One row per agent task. Implementation agents work in their own git
+worktree on their own branch, branched from `realism`; the coordinator reviews and merges into `realism`.
+At most four agents run at once.
+
+Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the repository.
+
+## Active and finished work
+
+| Id | Kind | Task | Branch / output | Owns (files it may change) | Depends on | Status |
+|----|------|------|-----------------|----------------------------|------------|--------|
+| R1 | research | Demography, marriage, fertility, dynastic survival, succession laws | `docs/research/demography_and_succession.md` | that file only | – | running |
+| R2 | research | Output and its division, crown finance, armies and pay, lords' behaviour, travel speeds, construction | `docs/research/economy_lords_military.md` | that file only | – | running |
+| A1 | implement | Jobs v1 economy ([design](../design/jobs.md)) | `agent/jobs` | `sim/Systems/Economy.cs`, `sim/Data/*`, `data/common/{terrain,buildings,pop_classes,defines,goods}`, `sim/Systems/Ai.cs` (Build only), `game/src/UI/ProvincePanel.cs`, `game/src/Map/MapView.cs` (economy mode), `tools/Cli` (stats), new tests | event queue (done) | starting |
+| A2 | implement | Characters, houses, succession, commanders ([design](../design/characters.md)) | `agent/characters` | new `sim/State/Characters.cs`, `sim/Systems/Characters.cs`, `sim/Generation/CharacterGenerator.cs`, `data/common/traits`, `sim/State/GameState.cs` (new fields), `sim/Simulation.cs` (Dispatch cases, NewGame hook), `sim/Systems/Military.cs` (commander in battles), new `game/src/UI/CharacterPanel.cs`, `game/src/UI/Hud.cs` (top bar hook), new tests | event queue (done) | starting |
+| C | coordinator | Godot pipelining (sim ticks overlap rendering), registry, merges, design docs for wave 2 | `realism` | `game/src/Main.cs`, `docs/` | – | running |
+
+## Plan of waves
+
+1. **Wave 1:** R1, R2, A1, A2. Coordinator: pipelining, wave-2 design (lords, grip, armies by source).
+2. **Wave 2:** realm (lords, holdings, grip, dues split, loyalty, defection, revolt) and military by source
+   (crown troops, lords' contingents with objectives and service terms, hired companies, war backing),
+   calibration to the research.
+3. **Wave 3:** independent adversarial reviews: historical realism, game completeness, code correctness and
+   determinism, performance at scale.
+4. **Wave 4:** fixes from the reviews, then further scope (epidemics, attrition and supply, diplomacy) as time allows.
+
+## Merge log
+
+| Branch | Merged into `realism` | Notes |
+|--------|-----------------------|-------|
