@@ -95,7 +95,7 @@ int Run()
     var data = LoadData();
     int years = Int("years", 50);
     var sim = Simulation.NewGame(data, (ulong)Int("seed", 1));
-    var stats = opts.TryGetValue("stats", out var statsPath) ? new StringBuilder("year,alive,wars,armies,men,largest,largest_provinces,total_treasury\n") : null;
+    var stats = opts.TryGetValue("stats", out var statsPath) ? new StringBuilder("year,alive,wars,armies,men,largest,largest_provinces,total_treasury,total_income,total_output,population,unemployed,unemployment_rate\n") : null;
     var profile = new Dictionary<string, (double Total, double Max, int Count)>();
     if (opts.ContainsKey("profile"))
         sim.Profiler = (name, ms) =>
@@ -129,18 +129,37 @@ int Run()
         if (stats == null) return;
         var alive = sim.State.Countries.Where(c => c.Alive).ToList();
         var largest = alive.OrderByDescending(c => sim.ProvincesOf(c.Id).Count).First();
+        var (output, pop, unemployed) = WorldEconomy();
         stats.Append($"{sim.Date.Year},{alive.Count},{sim.State.Wars.Count},{sim.State.Armies.Count},{sim.State.Armies.Sum(a => a.Men):F0}," +
-                     $"{largest.Tag},{sim.ProvincesOf(largest.Id).Count},{alive.Sum(c => c.Treasury):F0}\n");
+                     $"{largest.Tag},{sim.ProvincesOf(largest.Id).Count},{alive.Sum(c => c.Treasury):F0}," +
+                     $"{alive.Sum(c => c.LastIncome):F1},{output:F1},{pop:F1},{unemployed:F1},{(pop > 0 ? unemployed / pop : 0):F4}\n");
+    }
+
+    // Output of all land and pops without work, in thousands (gold per month for output).
+    (double Output, double Pop, double Unemployed) WorldEconomy()
+    {
+        double output = 0, pop = 0, unemployed = 0;
+        for (int p = 0; p < sim.Map.Count; p++)
+        {
+            if (sim.Map.Provinces[p].Sea) continue;
+            var jobs = sim.Jobs(p);
+            output += sim.ProvinceOutput(p);
+            pop += jobs.ClassSize.Sum();
+            unemployed += jobs.TotalUnemployed;
+        }
+        return (output, pop, unemployed);
     }
 
     void Report()
     {
         var alive = sim.State.Countries.Where(c => c.Alive).ToList();
         var top = alive.OrderByDescending(c => sim.ProvincesOf(c.Id).Count).Take(5)
-            .Select(c => $"{c.Name} ({sim.ProvincesOf(c.Id).Count}p, {c.Treasury:F0}g, {sim.ArmiesOf(c.Id).Sum(a => a.Men) / 1000:F0}k men)");
-        double pop = sim.State.Provinces.Sum(p => p.Pops.Sum(g => g.Size));
+            .Select(c => $"{c.Name} ({sim.ProvincesOf(c.Id).Count}p, {c.Treasury:F0}g, {c.LastIncome:F1}g/m, {sim.ArmiesOf(c.Id).Sum(a => a.Men) / 1000:F0}k men)");
+        var (output, pop, unemployed) = WorldEconomy();
         Console.WriteLine($"{sim.Date.ToShort(),-12} countries {alive.Count,3}  wars {sim.State.Wars.Count,3}  armies {sim.State.Armies.Count,4}  " +
-                          $"pop {pop / 1000:F1}M  largest: {string.Join(", ", top)}");
+                          $"pop {pop / 1000:F1}M  unemployed {100 * unemployed / Math.Max(1, pop):F1}%  output {output:F0}g/m " +
+                          $"(£{output * 12 * data.Defines.PoundsPerGold / Math.Max(1, pop * 1000):F2}/head/yr)  " +
+                          $"crown income {alive.Sum(c => c.LastIncome):F0}g/m  largest: {string.Join(", ", top)}");
     }
 }
 

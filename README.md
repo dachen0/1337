@@ -59,10 +59,16 @@ At speed 5 the simulation runs on a worker thread while the frame renders, so th
 ### How it plays
 
 - **Pops.** Each province holds pop groups by class (peasants, burghers, clergy, nobles), culture and religion.
-  They grow towards the province's capacity, pay tax, produce, and supply manpower, all scaled by their
-  satisfaction. Pops of other cultures and religions are less satisfied and slowly assimilate and convert.
-- **Economy.** Monthly income is tax plus production. Expenses are army upkeep, building upkeep and debt interest.
-  Buildings (market, courthouse, barracks, granary, temple, fortress, harbor) take months to build.
+  They grow towards the province's capacity and supply manpower. Pops of other cultures and religions are less
+  satisfied and slowly assimilate and convert.
+- **Jobs.** The land (by terrain and trade good), buildings and the population itself (manors, parishes, village
+  crafts) offer jobs for particular classes. Pops take the best-paying jobs of their class first; burghers without
+  work of their own take peasants' jobs; the rest are unemployed, which lowers their satisfaction and growth.
+  Output comes from filled jobs at fixed prices, scaled by the workers' satisfaction.
+- **Economy.** The crown's monthly income is a share of its provinces' output (more with courthouses and in the
+  capital). Expenses are army upkeep, building upkeep and debt interest. Buildings (market, courthouse, barracks,
+  granary, temple, fortress, harbor) take months to build; a building with jobs only pays off where there are
+  workers free to staff it.
 - **War.** Recruit regiments from manpower, march armies (A* over the province graph), fight battles (dice,
   terrain, morale), siege forts and occupy provinces. War score comes from battles and occupation.
 - **Peace.** Demand or concede provinces and gold, priced in war score. The AI accepts or refuses with its reasons
@@ -80,7 +86,7 @@ dotnet run --project tools/Cli -c Release -- <command>
 | Command | What it does |
 |---------|--------------|
 | `mapgen [--seed 1337] [--width 6144 --height 3072] [--provinces 3500] [--seas 450] [--countries 160] [--cultures 42] [--religions 5] [--land 0.38]` | Generates a new world into `data/` (map images, provinces, cultures, religions, start setup). |
-| `run [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]` | Runs an AI-only game headless and reports the largest countries every 10 years. |
+| `run [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]` | Runs an AI-only game headless and reports world output, crown income, unemployment and the largest countries every 10 years. `--stats` writes a yearly CSV. |
 | `validate [--mods a,b]` | Loads all data and reports every error. |
 
 All commands take `--root <dir>` (a folder containing `data/`); by default the tool searches upward from the current directory.
@@ -102,7 +108,29 @@ Inside a mod, files mirror the layout of `data/`:
   order. Name your file `10_my_mod.json` to load after `00_*.json`.
 - **Entries merge by id.** In registries (`terrain`, `goods`, `buildings`, `pop_classes`, `cultures`, `religions`,
   `static_modifiers`), a later entry with the same id replaces the earlier one, and new ids are added.
-- **Defines merge by key.** `common/defines/*.json` can set just the constants you want to change.
+- **Defines merge by key.** `common/defines/*.json` can set just the constants you want to change. A list value
+  (such as `population_jobs`) is replaced whole.
+
+**Jobs.** Output comes from jobs, defined in three places. A job is `{ "name": "Fields", "class": "peasants",
+"count": 5.6, "output": 1.43, "goods": false }`: `count` thousand jobs for pops of `class`, each thousand workers
+producing `output` gold a month (1 gold = £35 of 1340, so 2.38 gold a month per 1k is £1 a head a year). With
+`"goods": true` the output is multiplied by the price of the province's trade good. `name` is optional (tooltips then
+show the good, the terrain or the building).
+
+- `common/terrain`: `land_jobs`, a list of jobs for a province of average size (scaled by the province's size,
+  bounded by the defines `area_factor_min` and `area_factor_max`, like `pop_capacity`).
+- `common/buildings`: `jobs`, a list of jobs the building offers once built.
+- `common/defines`: `population_jobs`, a list of `{ "name", "class", "per_pop", "output" }`: jobs per inhabitant
+  that every inhabited province offers.
+- `common/pop_classes`: `fallback` (a class id or `null`): whose jobs this class takes, after that class's own pops,
+  when its own are full. Classes also have `manpower` (men per 1k) and `growth`.
+- Defines for the crown's share of output: `tax_share` (crown taxes), `rent_share` (the landholder's take of the
+  land's output), `crown_domain_share` and `capital_domain_share` (share of every province, and extra share of the
+  capital, that is crown domain, whose rent the crown collects). The crown gets (domain × `rent_share` +
+  `tax_share`) × (1 + `tax_efficiency`).
+- Other defines: `output_satisfaction_base` (output per worker is multiplied by this plus the workers'
+  satisfaction), `satisfaction_unemployment` and `growth_unemployment` (satisfaction target and yearly growth change
+  for a class with no work at all, scaled by the unemployed share), `pounds_per_gold` (display only).
 
 The data is JSON with comments and trailing commas allowed. Keys are `snake_case`, and **unknown keys are errors**, so
 typos fail loudly. Modifier names are checked against the list in `sim/Data/Defs.cs` (`ModKeys`): `tax_efficiency`,

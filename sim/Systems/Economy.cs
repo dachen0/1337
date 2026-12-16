@@ -68,24 +68,22 @@ public sealed partial class Simulation
     // ------------------------------------------------------------------ pops
 
     public PopClassDef ClassOf(PopGroup g) => Data.PopClasses[g.Class];
-    static double SatFactor(PopGroup g) => 0.5 + g.Satisfaction;
 
     public double PopCapacity(int p, Breakdown? b = null)
     {
-        var pd = Map.Provinces[p];
         var t = TerrainOf(p);
-        double area = Math.Clamp(pd.Area / Map.MeanLandArea, 0.4, 2.5);
+        double area = AreaFactor(p);
         double baseCap = t.PopCapacity * area;
         b?.Base($"{t.Name} (size ×{area:F2})", baseCap);
         double mod = ProvinceMod(p, ModKeys.PopCapacity, b);
         return Math.Max(0, baseCap * (1 + mod));
     }
 
-    /// <summary>Yearly growth rate of a pop group, including crowding.</summary>
+    /// <summary>Yearly growth rate of a pop group, including crowding and unemployment.</summary>
     public double PopGrowthRate(int p, PopGroup g, Breakdown? b = null) =>
-        PopGrowthRate(g, ProvinceMod(p, ModKeys.PopGrowth), PopCapacity(p), TotalPop(p), b);
+        PopGrowthRate(g, ProvinceMod(p, ModKeys.PopGrowth), PopCapacity(p), TotalPop(p), Jobs(p).UnemployedShare(g.Class), b);
 
-    double PopGrowthRate(PopGroup g, double growthMod, double capacity, double totalPop, Breakdown? b = null)
+    double PopGrowthRate(PopGroup g, double growthMod, double capacity, double totalPop, double unemployed, Breakdown? b = null)
     {
         var cls = ClassOf(g);
         double rate = D.BasePopGrowth + cls.Growth;
@@ -99,6 +97,11 @@ public sealed partial class Simulation
             b?.Note($"Room to grow: {crowd * 100:F0}% (capacity {capacity:F1}k)");
             rate *= crowd;
         }
+        if (unemployed > 0 && D.GrowthUnemployment != 0)
+        {
+            rate += D.GrowthUnemployment * unemployed;
+            b?.Add($"Unemployed {cls.Name}: {unemployed * 100:F0}%", D.GrowthUnemployment * unemployed);
+        }
         return rate;
     }
 
@@ -106,11 +109,15 @@ public sealed partial class Simulation
     {
         var ps = State.Provinces[p];
         if (ps.Owner < 0) return D.SatisfactionBase;
-        return SatisfactionTarget(State.Countries[ps.Owner], g, b == null ? ProvinceMod(p, ModKeys.Satisfaction) : double.NaN, p, b);
+        return SatisfactionTarget(State.Countries[ps.Owner], g, b == null ? ProvinceMod(p, ModKeys.Satisfaction) : double.NaN,
+            Jobs(p).UnemployedShare(g.Class), p, b);
     }
 
-    /// <summary><paramref name="provinceMod"/> is the province's satisfaction modifier, or NaN to compute it into the breakdown.</summary>
-    double SatisfactionTarget(Country c, PopGroup g, double provinceMod, int p, Breakdown? b)
+    /// <summary>
+    /// <paramref name="provinceMod"/> is the province's satisfaction modifier, or NaN to compute it into the breakdown;
+    /// <paramref name="unemployed"/> is the share of the group's class without work.
+    /// </summary>
+    double SatisfactionTarget(Country c, PopGroup g, double provinceMod, double unemployed, int p, Breakdown? b)
     {
         double t = D.SatisfactionBase;
         b?.Base("Base", t);
@@ -118,6 +125,11 @@ public sealed partial class Simulation
         else { t += D.SatisfactionForeignCulture; b?.Pct("Foreign culture", D.SatisfactionForeignCulture); }
         if (g.Religion == c.Religion) { t += D.SatisfactionStateReligion; b?.Pct("State religion", D.SatisfactionStateReligion); }
         else { t += D.SatisfactionOtherReligion; b?.Pct("Other religion", D.SatisfactionOtherReligion); }
+        if (unemployed > 0 && D.SatisfactionUnemployment != 0)
+        {
+            t += D.SatisfactionUnemployment * unemployed;
+            b?.Pct($"Unemployed {ClassOf(g).Name}: {unemployed * 100:F0}%", D.SatisfactionUnemployment * unemployed);
+        }
         t += double.IsNaN(provinceMod) ? ProvinceMod(p, ModKeys.Satisfaction, b) : provinceMod;
         return Math.Clamp(t, 0, 1);
     }
@@ -134,11 +146,14 @@ public sealed partial class Simulation
             double total = TotalPop(p);
             var owner = ps.Owner >= 0 ? State.Countries[ps.Owner] : null;
             double satMod = owner != null ? ProvinceMod(p, ModKeys.Satisfaction) : 0;
+            // Employment at the start of the month, before anyone grows.
+            var jobs = Jobs(p);
             foreach (var g in ps.Pops)
             {
-                g.Size += g.Size * PopGrowthRate(g, growthMod, capacity, total) / 12.0;
+                double unemployed = jobs.UnemployedShare(g.Class);
+                g.Size += g.Size * PopGrowthRate(g, growthMod, capacity, total, unemployed) / 12.0;
                 if (owner != null)
-                    g.Satisfaction += (SatisfactionTarget(owner, g, satMod, p, null) - g.Satisfaction) * D.SatisfactionDrift;
+                    g.Satisfaction += (SatisfactionTarget(owner, g, satMod, unemployed, p, null) - g.Satisfaction) * D.SatisfactionDrift;
             }
             ps.Pops.RemoveAll(g => g.Size < 0.001);
         }
@@ -212,51 +227,7 @@ public sealed partial class Simulation
     }
 
     // ------------------------------------------------------------------ income
-
-    public double TaxIncome(int p, Breakdown? b = null)
-    {
-        var ps = State.Provinces[p];
-        if (ps.Owner < 0) return 0;
-        if (ps.Controller != ps.Owner) { b?.Note("Occupied: nothing reaches the owner"); return 0; }
-        var byClass = new double[Data.PopClasses.Count];
-        double baseTax = 0;
-        foreach (var g in ps.Pops)
-        {
-            double v = g.Size * ClassOf(g).Tax * D.TaxPerPop * SatFactor(g);
-            byClass[g.Class] += v;
-            baseTax += v;
-        }
-        if (b != null)
-            for (int i = 0; i < byClass.Length; i++)
-                if (byClass[i] > 0) b.Base(Data.PopClasses[i].Name, byClass[i]);
-        double eff = ProvinceMod(p, ModKeys.TaxEfficiency, b);
-        return Math.Max(0, baseTax * (1 + eff));
-    }
-
-    public double ProductionIncome(int p, Breakdown? b = null)
-    {
-        var ps = State.Provinces[p];
-        if (ps.Owner < 0) return 0;
-        if (ps.Controller != ps.Owner) { b?.Note("Occupied: nothing reaches the owner"); return 0; }
-        var goods = GoodsOf(p);
-        if (goods == null) return 0;
-        var byClass = new double[Data.PopClasses.Count];
-        double value = 0;
-        foreach (var g in ps.Pops)
-        {
-            double v = g.Size * ClassOf(g).Production * D.ProductionPerPop * SatFactor(g) * goods.Price;
-            byClass[g.Class] += v;
-            value += v;
-        }
-        if (b != null)
-        {
-            b.Note($"{goods.Name} at {goods.Price:F2} gold per unit");
-            for (int i = 0; i < byClass.Length; i++)
-                if (byClass[i] > 0) b.Base(Data.PopClasses[i].Name, byClass[i]);
-        }
-        double eff = ProvinceMod(p, ModKeys.ProductionEfficiency, b);
-        return Math.Max(0, value * (1 + eff));
-    }
+    // Output, crown share and crown revenue per province are in Jobs.cs.
 
     public double ManpowerOf(int p, Breakdown? b = null)
     {
@@ -278,13 +249,27 @@ public sealed partial class Simulation
         return Math.Max(0, men * (1 + mod));
     }
 
+    /// <summary>Crown revenue from all the country's provinces (each a share of the province's output).</summary>
     public double CountryIncome(int c, Breakdown? b = null)
     {
-        double tax = 0, prod = 0;
-        foreach (int p in ProvincesOf(c)) { tax += TaxIncome(p); prod += ProductionIncome(p); }
-        b?.Add("Taxes", tax);
-        b?.Add("Production", prod);
-        return tax + prod;
+        double revenue = 0, output = 0;
+        int occupied = 0;
+        foreach (int p in ProvincesOf(c))
+        {
+            revenue += CrownRevenue(p);
+            if (b == null) continue;
+            output += ProvinceOutput(p);
+            if (State.Provinces[p].Controller != c) occupied++;
+        }
+        if (b != null)
+        {
+            b.Add("Crown's share of output", revenue);
+            b.Note($"Output of our {ProvincesOf(c).Count} provinces: {Breakdown.Num(output, 1)} gold; " +
+                   $"{Breakdown.Num(output > 0 ? 100 * revenue / output : 0, 1)}% of it reaches the crown");
+            if (occupied > 0) b.Note($"{occupied} occupied provinces yield nothing");
+            b.Note("Select a province and hover its crown revenue for details");
+        }
+        return revenue;
     }
 
     public double ArmyUpkeep(int c)

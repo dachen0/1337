@@ -6,9 +6,23 @@ namespace Sim.Data;
 /// </summary>
 public sealed class Defines
 {
-    // --- Economy (per month; pops are counted in thousands) ---
-    public double TaxPerPop = 0.05;
-    public double ProductionPerPop = 0.05;
+    // --- Economy (per month; pops and jobs are counted in thousands) ---
+    /// <summary>Crown taxes as a share of a province's output (before tax_efficiency).</summary>
+    public double TaxShare = 0.02;
+    /// <summary>The landholder's take (rents, dues, demesne profit) as a share of the output of the land they hold.</summary>
+    public double RentShare = 0.16;
+    /// <summary>Share of every province's land the crown holds as its own domain, and the extra share in its capital.</summary>
+    public double CrownDomainShare = 0;
+    public double CapitalDomainShare = 0.5;
+    /// <summary>The money unit in pounds sterling of 1340, for display (output per head) only.</summary>
+    public double PoundsPerGold = 35;
+    /// <summary>Output per worker is multiplied by this plus the workers' satisfaction.</summary>
+    public double OutputSatisfactionBase = 0.5;
+    /// <summary>Jobs everyone's presence creates (parish clergy, village crafts), per inhabitant.</summary>
+    public List<PopulationJobDef> PopulationJobs = new();
+    /// <summary>Bounds on a province's size relative to the average, for pop capacity and land jobs.</summary>
+    public double AreaFactorMin = 0.4;
+    public double AreaFactorMax = 2.5;
     public double ManpowerPerPop = 1.0;
     public int ManpowerRecoveryMonths = 60;
     public double DebtInterest = 0.01;
@@ -21,6 +35,10 @@ public sealed class Defines
     public double SatisfactionStateReligion = 0.15;
     public double SatisfactionOtherReligion = -0.2;
     public double SatisfactionDrift = 0.1;
+    /// <summary>Satisfaction target change for a group whose class is entirely unemployed (scaled by the unemployed share).</summary>
+    public double SatisfactionUnemployment = -0.3;
+    /// <summary>Yearly growth change for a group whose class is entirely unemployed (scaled by the unemployed share).</summary>
+    public double GrowthUnemployment = -0.02;
     public double AssimilationYearly = 0.01;
     public double ConversionYearly = 0.008;
 
