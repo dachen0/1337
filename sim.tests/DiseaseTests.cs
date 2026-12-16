@@ -169,10 +169,11 @@ public class DiseaseTests
         sim.StartOutbreak(Plague, p, 400);
         for (int i = 0; i < 60 && !sim.InfectionsOf(army.Id).Any(); i++) sim.Tick();
         var inf = Assert.Single(sim.InfectionsOf(army.Id));
-        double men = army.Men;
+        double men = army.Men, lost0 = inf.MenLost;
         Run(sim, 20);
-        Assert.True(army.Men < men, "an infected army loses men");
-        Assert.True(inf.MenLost > 0);
+        // Four steps of 5 days at 0.15% a day: about 3% of the men (other losses and reinforcements aside).
+        double lost = inf.MenLost - lost0;
+        Assert.InRange(lost, men * 0.01, men * 0.06);
     }
 
     [Fact]
