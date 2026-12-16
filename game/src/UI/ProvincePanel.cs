@@ -145,6 +145,7 @@ public partial class ProvincePanel : PanelContainer
         }
         body.AddChild(Grid(5, pops.ToArray()));
         DiseasePanel.Add(body, sim, p);
+        TechniquePanel.AddProvince(body, sim, p);
 
         // Jobs.
         body.AddChild(new HSeparator());

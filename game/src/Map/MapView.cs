@@ -4,7 +4,7 @@ using Sim.Data;
 
 namespace Game;
 
-public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation, Disease, Harvest }
+public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation, Disease, Harvest, Technique }
 
 /// <summary>
 /// The province map: one sprite drawn by map.gdshader. Static textures (province ids, heightmap) are
@@ -25,6 +25,7 @@ public partial class MapView : Node2D
     Simulation? sim;
     int seenOwnership = -1, seenDiplomacy = -1, seenEconomy = -1, seenFocus = -2;
     int seenDisease = -1, seenDiseaseDay;
+    (int, int) seenTechnique = (-1, -1);
     bool dirty = true;
     long seenCampaign = -1;
     readonly HashSet<int> highlight = new();
@@ -129,6 +130,8 @@ public partial class MapView : Node2D
         bool ownershipChanged = sim.OwnershipVersion != seenOwnership;
         if (Mode == MapMode.Disease && sim.DiseaseVersion != seenDisease && (Math.Abs(sim.State.Day - seenDiseaseDay) >= 3 || Main.I.Paused))
         { seenDisease = sim.DiseaseVersion; seenDiseaseDay = sim.State.Day; dirty = true; }
+        if (Mode == MapMode.Technique && (sim.TechniqueVersion, TechniquePanel.MapPractice) != seenTechnique)
+        { seenTechnique = (sim.TechniqueVersion, TechniquePanel.MapPractice); dirty = true; }
         long campaignKey = Mode is MapMode.Supply or MapMode.Devastation ? CampaignUi.RepaintKey(sim, Main.I.SelectedArmy) : 0;
         if (!dirty && !ownershipChanged && sim.DiplomacyVersion == seenDiplomacy && focus == seenFocus && campaignKey == seenCampaign
             && (sim.EconomyVersion == seenEconomy || Mode is MapMode.Political or MapMode.Terrain or MapMode.Goods))
@@ -151,6 +154,7 @@ public partial class MapView : Node2D
         var map = data!.Map;
         focusNeighbors = focus >= 0 ? new HashSet<int>(s.NeighborCountries(focus)) : new HashSet<int>();
         if (Mode is MapMode.Population or MapMode.Economy) scaleMax = Percentile95(s, map);
+        if (Mode == MapMode.Technique && s.Data.Practices.Count > 0) scaleMax = s.Frontier(Math.Clamp(TechniquePanel.MapPractice, 0, s.Data.Practices.Count - 1)).Depth;
         foreach (var c in s.State.Countries) Put(countryColors, c.Id, Ui.Rgb(c.Color));
         for (int p = 0; p < map.Count; p++)
         {
@@ -227,6 +231,8 @@ public partial class MapView : Node2D
                 return CampaignUi.DevastationColor(s, p);
             case MapMode.Disease:
                 return DiseasePanel.MapColor(s, p);
+            case MapMode.Technique:
+                return TechniquePanel.MapColor(s, p, scaleMax);
             case MapMode.Harvest:
             {
                 // This year's harvest against normal; famine overrides it.

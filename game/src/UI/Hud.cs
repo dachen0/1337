@@ -12,6 +12,8 @@ public partial class Hud : Control
     public ProvincePanel Province = null!;
     ArmyPanel army = null!;
     public CharacterPanel Characters = null!;
+    public TechniquePanel Knowledge = null!;
+    PracticePicker practicePicker = null!;
     MapModeBar modes = null!;
     MessageLog log = null!;
     MainMenuPanel menu = null!;
@@ -40,6 +42,10 @@ public partial class Hud : Control
         AddChild(Characters);
         modes = new MapModeBar();
         AddChild(modes);
+        Knowledge = new TechniquePanel();
+        AddChild(Knowledge);
+        practicePicker = new PracticePicker();
+        AddChild(practicePicker);
         log = new MessageLog();
         AddChild(log);
         menu = new MainMenuPanel();
@@ -77,6 +83,8 @@ public partial class Hud : Control
             log.Refresh();
             menu.Refresh();
             modes.Refresh();
+            Knowledge.Refresh();
+            practicePicker.Refresh();
             Perf.End("hud.refresh", perf);
         }
         if (toastBox.Visible)
@@ -151,7 +159,8 @@ public partial class TopBar : PanelContainer
         pause.CustomMinimumSize = new Vector2(70, 0);
         ruler = Ui.Btn("", () => Main.I.Hud.Characters.ShowRuler(Main.I.Player, toggle: true));
         AddChild(Ui.Row(18,
-            Ui.Row(8, swatch, name), ruler, gold, manpower, armyLabel, wars, Ui.Spacer(), date,
+            Ui.Row(8, swatch, name), ruler, gold, manpower, armyLabel, wars,
+            Ui.Btn("Know-how", () => Main.I.Hud.Knowledge.Show(Main.I.Player, toggle: true), "Your realm's practices, advances and what the crown can do about them."), Ui.Spacer(), date,
             Ui.Row(4, pause, Ui.Btn(" - ", () => Main.I.ChangeSpeed(-1)), speed, Ui.Btn(" + ", () => Main.I.ChangeSpeed(1))),
             Ui.Btn("Menu", () => Dialogs.OpenPauseMenu(), "Save, load or quit (Esc)")));
     }
@@ -242,6 +251,7 @@ public partial class MapModeBar : PanelContainer
         (MapMode.Devastation, "Devastation", "Land stripped by foraging, raids, sieges and battles; it recovers over years."),
         (MapMode.Disease, "Disease", "Epidemics: red where an outbreak is running, darker the more people are sick; blue where survivors of past waves are immune."),
         (MapMode.Harvest, "Harvest", "This year's harvest against a normal year: red poor, yellow normal, green good. Dark red: famine."),
+        (MapMode.Technique, "Know-how", "Depth of a practice (choose which above): pale where it is little known, dark near the frontier."),
     };
 
     public override void _Ready()
