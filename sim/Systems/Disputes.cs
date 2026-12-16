@@ -54,6 +54,47 @@ public sealed partial class Simulation
         return l.ToArray();
     }
 
+    /// <summary>The two sides in words, every party named: "England (with Gascony) and France (with Scotland)".</summary>
+    public string SidesText(War w)
+    {
+        string Side(List<int> side)
+        {
+            if (side.Count == 0) return "nobody";
+            string lead = CountryName(side[0]);
+            return side.Count == 1 ? lead : $"{lead} (with {string.Join(", ", side.Skip(1).Select(CountryName))})";
+        }
+        return $"{Side(w.Attackers)} and {Side(w.Defenders)}";
+    }
+
+    /// <summary>One line of a war's history, in words (the war panel shows the whole list).</summary>
+    public string WarEventText(WarEvent e)
+    {
+        string C(int c) => c >= 0 && c < State.Countries.Count ? CountryName(c) : "?";
+        string Y(int y) => $"{y} year{(y == 1 ? "" : "s")}";
+        return e.Kind switch
+        {
+            WarEventKind.Declared => $"{C(e.Country)} declared war on {C(e.Other)}",
+            WarEventKind.Joined => $"{C(e.Country)} joined the war",
+            WarEventKind.SeparatePeace => $"{C(e.Country)} made a separate peace with {C(e.Other)}",
+            WarEventKind.Truce => $"Truce for {Y(e.Years)}, at {C(e.Country)}'s offer: the armies went home",
+            WarEventKind.Renewed => $"Truce renewed for {Y(e.Years)}, at {C(e.Country)}'s offer",
+            WarEventKind.Broken => $"{C(e.Country)} broke the truce and took up arms again",
+            WarEventKind.Resumed => $"{C(e.Country)} resumed the war when the truce ran out",
+            WarEventKind.Ended => "Peace was made",
+            WarEventKind.Lapsed => "The quarrel lapsed: nobody had pressed it for a generation",
+            WarEventKind.Left => $"{C(e.Country)} stayed out when the war resumed, bound to the other side",
+            _ => e.Kind.ToString(),
+        };
+    }
+
+    /// <summary>Where the war stands, in words: fought, under a truce, or open with its truce run out.</summary>
+    public string WarStatusText(War w)
+    {
+        if (!w.Suspended) return w.Truces > 0 ? $"Fought again since {new Date(w.PhaseStart).ToShort()}" : $"Fought since {new Date(w.StartDay).ToShort()}";
+        if (State.Day < w.TruceUntil) return $"Under a truce until {new Date(w.TruceUntil).ToShort()}";
+        return $"The truce ran out on {new Date(w.TruceUntil).ToShort()}: the quarrel is open (it lapses in {new Date(w.LastFought + D.DisputeLapseYears * 365).Year} if nobody presses it)";
+    }
+
     /// <summary>
     /// Is the war about something worth keeping open under a truce? A just war over a claim, over homage, for
     /// independence, or for land the attackers claim. A bare conquest or a raid ends in a peace.
@@ -128,7 +169,9 @@ public sealed partial class Simulation
         }
         double ws = WarScore(w, receiver), will = Willingness(receiver, w);
         bool ok = will + D.TruceEase + D.PeaceAcceptSlack >= ws - 0.001;
-        reason = ok ? "They agree." : $"They are winning (war score {ws:+0;-0;0}%) and will not stop now.";
+        reason = ok ? "They agree."
+            : ws >= 5 ? $"They are winning (war score {ws:+0;-0;0}%) and will not stop now."
+            : $"The war is young and they will not stop so soon (willingness {will:+0;-0;0}).";
         return ok;
     }
 
@@ -158,7 +201,7 @@ public sealed partial class Simulation
         foreach (int x in all) if (State.Countries[x].Alive) RelocateStrandedArmies(x);
         Dip.Stats.WarTruces++;
         LogWar(w, WarEventKind.Truce, by, -1, years);
-        Post(MessageKind.Peace, $"Truce in the {w.Name} for {years} year{(years > 1 ? "s" : "")}: the armies go home, the quarrel stays open.", all);
+        Post(MessageKind.Peace, $"Truce of {years} year{(years > 1 ? "s" : "")} in the {w.Name} between {SidesText(w)}: the armies go home, the quarrel stays open.", all);
         ChronicleTag("truce", WarImportance(w.Attacker, w.Defender));
     }
 
@@ -175,7 +218,7 @@ public sealed partial class Simulation
         Dip.Stats.WarTrucesRenewed++;
         DiplomacyVersion++;
         LogWar(w, WarEventKind.Renewed, by, -1, years);
-        Post(MessageKind.Peace, $"The truce in the {w.Name} is renewed for {years} year{(years > 1 ? "s" : "")}.", Parties(w));
+        Post(MessageKind.Peace, $"The truce in the {w.Name} between {SidesText(w)} is renewed for {years} year{(years > 1 ? "s" : "")}.", Parties(w));
         ChronicleTag("truce_renewed", Importance.Minor);
     }
 
@@ -217,7 +260,7 @@ public sealed partial class Simulation
             Dip.Stats.WarTrucesBroken++;
             LogWar(w, WarEventKind.Broken, by);
             BreakTruce(by, enemy, principal ?? new Truce { A = by, B = enemy }, announce: false);
-            Post(MessageKind.Major, $"{CountryName(by)} broke the truce and resumed the {w.Name} against {CountryName(enemy)}. Every court will remember it.", all);
+            Post(MessageKind.Major, $"{CountryName(by)} broke the truce and resumed the {w.Name} against {CountryName(enemy)}: {SidesText(w)} are at war again. Every court will remember it.", all);
             ChronicleTag("truce_broken", WarImportance(w.Attacker, w.Defender));
         }
         else
@@ -225,7 +268,7 @@ public sealed partial class Simulation
             w.Resumptions++;
             Dip.Stats.WarsResumed++;
             LogWar(w, WarEventKind.Resumed, by);
-            Post(MessageKind.War, $"{CountryName(by)} resumed the {w.Name} against {CountryName(enemy)}: the truce had run out.", all);
+            Post(MessageKind.War, $"{CountryName(by)} resumed the {w.Name} against {CountryName(enemy)} when the truce ran out: {SidesText(w)} are at war again.", all);
             ChronicleTag("war_resumed", WarImportance(w.Attacker, w.Defender));
         }
         SendCalls(w);
@@ -260,8 +303,9 @@ public sealed partial class Simulation
             Dip.Stats.DisputesLapsed++;
             LogWar(w, WarEventKind.Lapsed);
             var all = Parties(w);
+            string sides = SidesText(w);
             EndWar(w, WarResult.Lapsed, 0, end: w.TruceUntil);
-            Post(MessageKind.Peace, $"The {w.Name} has lapsed: nobody has pressed it for a generation.", all);
+            Post(MessageKind.Peace, $"The {w.Name} between {sides} has lapsed: nobody has pressed it for a generation.", all);
             ChronicleTag("dispute_lapsed", Importance.Minor);
         }
     }
