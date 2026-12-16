@@ -34,6 +34,9 @@ public class MarketsTests
         var sim = Simulation.NewGame(w.DataNoMarkets, 3);
         Assert.False(sim.MarketsOn);
         Assert.Null(sim.State.Markets);
+        // The hashes were taken at save format 5, and the state carries its format version: pin it, so that a
+        // later format bump alone does not change them.
+        sim.State.Version = 5;
         Assert.Equal("7DFA219535EE2231", SaveGame.StateHash(sim.State));
         Days(sim, 400);
         Assert.Equal("2898E51F7709B772", SaveGame.StateHash(sim.State));
