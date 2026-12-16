@@ -676,7 +676,8 @@ public sealed partial class Simulation
     internal bool AiLordsWillFollow(int c, int target, WarAimKind aim, int[] provinces)
     {
         if (LordsOf(c).Count == 0) return true;
-        var answers = Answers(ProposedView(c, target, aim, provinces), false);
+        // The preview on the terms the AI would summon them on (wages if its budget bears them: AiChooseMusterPay).
+        var answers = Answers(ProposedView(c, target, aim, provinces, AiWouldPayLords(c)), false);
         double mean = MeanBacking(answers);
         if (double.IsNaN(mean) || mean >= 0) return true;
         if (mean < AR.AiMinBacking) return false;
@@ -684,7 +685,10 @@ public sealed partial class Simulation
     }
 
     /// <summary>Before its lords are summoned: an AI crown offers wages when a month of them fits its war budget.</summary>
-    void AiChooseMusterPay(int c, War w)
+    void AiChooseMusterPay(int c, War w) => CM(c).PayContingents = AiWouldPayLords(c);
+
+    /// <summary>An AI crown offers wages when a month of them (at the usual turnout) fits its war budget.</summary>
+    bool AiWouldPayLords(int c)
     {
         double wages = 0;
         foreach (int id in LordsOf(c))
@@ -694,7 +698,7 @@ public sealed partial class Simulation
         }
         var country = State.Countries[c];
         double budget = AiMilitaryBudget(country);
-        CM(c).PayContingents = !TroopsUnpaid(c) && wages <= Math.Max(0, budget - ArmyUpkeep(c)) * AR.AiPayContingentsBudget;
+        return !TroopsUnpaid(c) && wages <= Math.Max(0, budget - ArmyUpkeep(c)) * AR.AiPayContingentsBudget;
     }
 
     /// <summary>The AI's objective for its contingents: besiege where its main crown army goes; else defend where the enemy is.</summary>

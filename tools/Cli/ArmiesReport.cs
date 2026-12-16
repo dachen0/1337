@@ -44,6 +44,26 @@ sealed class ArmiesReport
 
     ArmiesReport(Simulation sim, string type) { this.sim = sim; this.type = type; }
 
+    /// <summary>For each tagged realm: its household and each neighbour's war as its lords would back it (the AI's own preview).</summary>
+    void Previews()
+    {
+        var st = sim.State;
+        foreach (var tag in tags)
+        {
+            var c = st.Countries.FirstOrDefault(x => x.Tag == tag && x.Alive);
+            if (c == null) continue;
+            double hh = st.Armies.Where(a => a.Owner == c.Id && a.Source == ArmySource.Household).Sum(a => a.Men);
+            double owed = sim.LordsOf(c.Id).Sum(id => sim.ServiceOwed(st.Realm.Lords[id]));
+            Console.WriteLine($"  {tag}: household {hh:N0}, {sim.LordsOf(c.Id).Count} lords owe {owed:N0}, crown array pool {sim.CrownArrayPool(c.Id):N0}, wars {string.Join("; ", sim.WarsOf(c.Id).Select(w => w.Name))}");
+            foreach (int n in sim.NeighborCountries(c.Id).OrderByDescending(n => sim.ProvincesOf(n).Count).Take(4))
+            {
+                var (aim, provinces) = sim.SuggestAim(c.Id, n);
+                var answers = sim.Answers(sim.ProposedView(c.Id, n, aim, provinces, true), false);
+                Console.WriteLine($"     war on {st.Countries[n].Tag} ({aim}, with wages): mean backing {sim.MeanBacking(answers):F0}; {answers.Count(a => !a.Refuses && !a.Scutage && !a.Serving)} of {answers.Count} lords would send {answers.Where(a => !a.Refuses && !a.Scutage).Sum(a => a.Men):N0} men");
+            }
+        }
+    }
+
     void Calls()
     {
         var st = sim.State;
@@ -79,9 +99,9 @@ sealed class ArmiesReport
                 }
             }
             var ks = sim.ContingentsOf(h.Country).ToList();
-            double pop = sim.ProvincesOf(h.Country).Sum(p => st.Provinces[p].Population);
+            double pop = sim.ProvincesOf(h.Country).Sum(p => sim.TotalPop(p));
             double all = hh + ar + lo + co;
-            Console.WriteLine($"  {c.Tag} {sim.Date}: {h.War}: {all:N0} men ({all / Math.Max(1, pop):P2} of {pop / 1e6:F1}M): household {hh:N0}, arrayed {ar:N0}, " +
+            Console.WriteLine($"  {c.Tag} {sim.Date}: {h.War}: {all:N0} men ({all / Math.Max(1, pop * 1000):P2} of {pop / 1e3:F1}M): household {hh:N0}, arrayed {ar:N0}, " +
                               $"lords {lo:N0} ({ks.Count(k => k.ArmyId >= 0)} contingents of {sim.LordsOf(h.Country).Count} lords; owed {h.Owed:N0}), companies {co:N0}; " +
                               $"pay {sim.ArmyUpkeep(h.Country):F0} gold a month, income {c.LastIncome:F0}");
         }
@@ -96,6 +116,7 @@ sealed class ArmiesReport
         var r = new ArmiesReport(sim, opts.TryGetValue("type", out var t) ? t : "feudal");
         if (opts.TryGetValue("tags", out var tg)) r.tags.AddRange(tg.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         r.Start();
+        r.Previews();
         for (int i = 0; i < years * 365; i++)
         {
             sim.Tick();
@@ -253,7 +274,7 @@ sealed class ArmiesReport
         if (war == null) { Console.WriteLine($"No {type} realm with three lords declared a war."); return; }
         var c = sim.State.Countries[realm];
         Console.WriteLine();
-        Console.WriteLine($"Worked example: {c.Name} ({type}, {sim.LordsOf(realm).Count} lords) declared the {war.Name} on {new Date(warStart)} " +
+        Console.WriteLine($"Worked example: {c.Name} ({c.Tag}, {type}, {sim.LordsOf(realm).Count} lords) declared the {war.Name} on {new Date(warStart)} " +
                           $"({war.Aim}{(war.Justified ? ", just" : ", unjust")}); lords summoned {(tracked.Values.Any(t => t.Paid) ? "with pay" : "to unpaid service")}.");
         foreach (var line in backing) Console.WriteLine(line);
         foreach (var (id, t) in tracked)

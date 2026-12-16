@@ -19,7 +19,19 @@ public static partial class MusterUi
         {
             Id = "musters", Title = "Musters", Dock = Dock.Right, Order = 36, EscCloses = false,
             Create = () => new MusterPanel(),
-            Open = _ => MusterPanel.I.Open(),
+            // --panel=musters, or --panel=musters:contingent (or :company) to select the first such army of ours too.
+            Open = arg =>
+            {
+                MusterPanel.I.Open();
+                var sim = Main.I.Sim;
+                var a = arg switch
+                {
+                    "contingent" => sim.ArmiesOf(Main.I.Player).FirstOrDefault(x => x.Source == ArmySource.Lord),
+                    "company" => sim.ArmiesOf(Main.I.Player).FirstOrDefault(x => x.Source == ArmySource.Company),
+                    _ => null,
+                };
+                if (a != null) Main.I.SelectArmy(a.Id);
+            },
             IsOpen = () => MusterPanel.I.Visible,
             Close = () => MusterPanel.I.Visible = false,
             Flag = "musters", Button = TopBarSlot.Left, ButtonText = "Musters",
@@ -187,7 +199,7 @@ public static partial class MusterUi
             AddChild(head);
             string consent = double.IsNaN(need) ? "" : mean >= need ? $" The lords consent (mean backing {Ui.F(mean, 0)}, needed {Ui.F(need, 0)})." :
                 $" Without their consent (mean backing {Ui.F(mean, 0)}, needed {Ui.F(need, 0)}) only volunteers come.";
-            AddChild(Ui.Text($"{come} of {answers.Count} lords would send {Ui.K(sent)} of the {Ui.K(owed)} men they owe" +
+            AddChild(Ui.Text($"For the suggested aim ({aim}{(view.Justified ? ", just" : ", unjust")}): {come} of {answers.Count} lords would send {Ui.K(sent)} of the {Ui.K(owed)} men they owe" +
                              (paid ? $", for about {Ui.F(answers.Where(x => !x.Refuses && !x.Scutage).Sum(x => x.Men) * sim.SourceRate(Compositions.Retinue) / 1000, 0)} gold a month." : ", unpaid for their customary term.") +
                              consent, 12, Ui.TextColor, null, 520));
             foreach (var x in answers.OrderByDescending(x => x.Backing))

@@ -1188,6 +1188,54 @@ public sealed partial class Simulation
     /// and levies as the realm set them (they come when summoned); the world's free companies. Replaces the scenario's
     /// armies.
     /// </summary>
+    // ------------------------------------------------------------------ the ledger (Chronicle.cs) and invariants
+
+    static readonly bool armiesLedgerKeys = RegisterArmiesLedger();
+
+    static bool RegisterArmiesLedger()
+    {
+        LedgerInfo.Register("men_summoned", "Lords' men summoned", LedgerUnit.Men, "Armies", "Men the lords sent to the crown's summonses during the year.", true);
+        LedgerInfo.Register("scutage", "Scutage", LedgerUnit.Gold, "Armies", "Gold lords paid the crown instead of serving, during the year.", true);
+        LedgerInfo.Register("contingent_pay", "Contingents' wages", LedgerUnit.Gold, "Armies", "Wages the crown paid lords' contingents during the year.", true);
+        LedgerInfo.Register("company_hire", "Companies hired", LedgerUnit.Gold, "Armies", "First months' pay to companies hired during the year.", true);
+        LedgerInfo.Register("company_arrears_paid", "Company arrears paid", LedgerUnit.Gold, "Armies", "Arrears paid to unpaid companies during the year.", true);
+        LedgerInfo.Register("company_buy_off", "Companies bought off", LedgerUnit.Gold, "Armies", "Gold paid to free companies to leave the realm alone, during the year.", true);
+        LedgerInfo.Register("company_ravage", "Ravaged by companies", LedgerUnit.Number, "Armies", "Devastation free and unpaid companies added to the realm's provinces during the year.", true);
+        return true;
+    }
+
+    /// <summary>Armies by source hold together: every lord's and company's army has its record and every record its army.</summary>
+    void CheckArmiesInvariants(Action<string> bad)
+    {
+        _ = armiesLedgerKeys;
+        var ids = new HashSet<int>();
+        foreach (var k in Mu.Contingents)
+        {
+            if (!ids.Add(k.Id)) bad($"contingent {k.Id}: duplicate id");
+            if (!(k.Raised >= 0) || !double.IsFinite(k.Raised)) bad($"contingent {k.Id}: raised {k.Raised}");
+            if (k.ArmyId < 0) continue;
+            var a = ArmyById(k.ArmyId);
+            if (a == null) continue; // destroyed today: settled at the next daily pass
+            if (a.Source != ArmySource.Lord || a.SourceId != k.Lord) bad($"contingent {k.Id} of lord {k.Lord}: its army {a.Id} is {a.Source} {a.SourceId}");
+            if (a.Owner != k.Realm) bad($"contingent {k.Id}: army {a.Id} belongs to {a.Owner}, the contingent to {k.Realm}");
+        }
+        foreach (var co in Mu.Companies)
+        {
+            if (!(co.Men >= 0) || !double.IsFinite(co.Men)) bad($"company {co.Id} ({co.Name}): {co.Men} men");
+            if (co.Employer < 0 && co.ArmyId >= 0) bad($"company {co.Id} ({co.Name}): free but with army {co.ArmyId}");
+            if (co.Employer >= 0 && ArmyById(co.ArmyId) is { } a && (a.Source != ArmySource.Company || a.SourceId != co.Id || a.Owner != co.Employer))
+                bad($"company {co.Id} ({co.Name}): its army {a.Id} is {a.Source} {a.SourceId} of {a.Owner}, not the employer {co.Employer}");
+        }
+        for (int id = 0; id < Mu.Lords.Count; id++)
+            if (Mu.Lords[id] is { } ls && (!(ls.LevyOut >= -1e-6) || !(ls.LevyLost >= -1e-6))) bad($"lord {id}: levy out {ls.LevyOut}, lost {ls.LevyLost}");
+        foreach (var a in State.Armies)
+        {
+            if (!(a.PayRate >= 0) || !double.IsFinite(a.PayRate)) bad($"army {a.Id} ({a.Name}): pay rate {a.PayRate}");
+            if (a.Source == ArmySource.Lord && !Mu.Contingents.Any(k => k.ArmyId == a.Id)) bad($"army {a.Id} ({a.Name}): a lord's army without its contingent");
+            if (a.Source == ArmySource.Company && !Mu.Companies.Any(co => co.ArmyId == a.Id && co.Employer == a.Owner)) bad($"army {a.Id} ({a.Name}): a company's army without its company");
+        }
+    }
+
     internal void StartForcesBySource()
     {
         Mu.Rng = new Rng(State.Rng.NextU64() ^ 0x300A_4D1E_5000_0300UL);
