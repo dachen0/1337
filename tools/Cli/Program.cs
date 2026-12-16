@@ -110,6 +110,8 @@ int Run()
     var houseWindows = new List<string>();
     var housesAtWindowStart = sim.HousesWithLivingMen();
     var headsAtWindowStart = sim.HouseHeads();
+    var realmWindows = new List<string> { $"{sim.Date.Year}:\n{sim.RealmReport()}" };
+    var realmAtWindowStart = sim.RealmCountersByType();
     var sw = Stopwatch.StartNew();
     int startYear = sim.Date.Year;
     Report();
@@ -130,6 +132,8 @@ int Run()
                                  $"direct line of the head {failed} of {headsAtWindowStart.Count} ({100.0 * failed / Math.Max(1, headsAtWindowStart.Count):F0}%)");
                 housesAtWindowStart = now;
                 headsAtWindowStart = sim.HouseHeads();
+                realmWindows.Add($"{sim.Date.Year}:\n{sim.RealmReport(realmAtWindowStart, $"{sim.Date.Year - 25}-{sim.Date.Year}")}");
+                realmAtWindowStart = sim.RealmCountersByType();
             }
             if ((sim.Date.Year - startYear) % 10 == 0) Report();
         }
@@ -140,6 +144,8 @@ int Run()
     Console.WriteLine($"Demography ({events} scheduled events, {events / (double)days:F1} per day):");
     Console.WriteLine(sim.Demography().Text());
     if (houseWindows.Count > 0) Console.WriteLine($"Houses extinct in the male line per 25 years (all branches; direct line of the head):\n  {string.Join("\n  ", houseWindows)}");
+    Console.WriteLine($"Realms (lords, domain, crown's and lords' shares of output, grip, loyalty; events per 25 years):\n{string.Join("", realmWindows)}" +
+                      $"Since the start:\n{sim.RealmReport()}");
     foreach (var (name, (t, m, n)) in profile.OrderByDescending(x => x.Value.Total))
         Console.WriteLine($"  {name,-20} total {t,8:F0} ms  calls {n,6}  avg {t / n,7:F3} ms  max {m,7:F2} ms");
     if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
