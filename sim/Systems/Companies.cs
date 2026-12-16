@@ -630,6 +630,7 @@ public sealed partial class Simulation
                 }
                 if (pick != null) Execute(new HireCompanyCmd(c, pick.Id));
             }
+            AiResummon(c);
             AiObjectives(c);
         }
         else
@@ -715,15 +716,35 @@ public sealed partial class Simulation
         }
     }
 
-    /// <summary>The AI keeps a contingent for pay when its siege is well along and the budget allows.</summary>
+    /// <summary>
+    /// The AI keeps a contingent for pay when the budget allows and a siege is well along, or (for up to
+    /// ai_retain_days of paid service) while it is winning the war.
+    /// </summary>
     bool AiWouldRetain(Contingent k, Army a)
     {
         int c = k.Realm;
         if (TroopsUnpaid(c)) return false;
+        if (AiMilitaryBudget(State.Countries[c]) - ArmyUpkeep(c) < ArmyPayIfPaid(a) * (k.Paid ? 0 : 1)) return false;
         var ps = State.Provinces[a.Location];
-        bool siege = ps.SiegeBy == c && ps.SiegeRequired > 0 && ps.SiegeProgress >= AR.AiRetainProgress * ps.SiegeRequired;
-        if (!siege) return false;
-        return AiMilitaryBudget(State.Countries[c]) - ArmyUpkeep(c) >= ArmyPayIfPaid(a);
+        if (ps.SiegeBy == c && ps.SiegeRequired > 0 && ps.SiegeProgress >= AR.AiRetainProgress * ps.SiegeRequired) return k.PaidDays < 2 * AR.AiRetainDays;
+        var w = FindWar(k.War);
+        return w != null && k.PaidDays < AR.AiRetainDays && WarScore(w, c) > 0;
+    }
+
+    /// <summary>The AI summons its lords again each campaigning season of a long war, when few of their men are out.</summary>
+    void AiResummon(int c)
+    {
+        var cm = MusterOf(c);
+        if (cm.LastSummons >= 0 && State.Day - cm.LastSummons < AR.AiResummonDays) return;
+        if (LordsOf(c).Count == 0) return;
+        var capital = State.Countries[c].Capital;
+        if (capital >= 0 && WarSeason(capital) < 0.5) return;
+        int out1 = ContingentsOf(c).Count(k => k.Stance != ContingentStance.GoingHome);
+        if (out1 * 2 >= LordsOf(c).Count) return;
+        var w = WarsOf(c).OrderBy(x => x.Id).FirstOrDefault();
+        if (w == null) return;
+        AiChooseMusterPay(c, w);
+        Execute(new SummonLordsCmd(c, w.Id));
     }
 
     bool AiRenewCompany(Company co)

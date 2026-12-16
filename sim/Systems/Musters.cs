@@ -549,7 +549,8 @@ public sealed partial class Simulation
     Contingent Raise(Lord l, int realm, int war, LordAnswer ans, bool paid, bool rising = false)
     {
         double ret = Math.Min(l.Retinue * AR.ServiceRetinueShare, ans.Men);
-        if (rising) ret = Math.Min(l.Retinue, ans.Men);
+        // A rising lord's retinue left with it (the realm has emptied it): what is not its levy is its retinue.
+        if (rising) ret = Math.Max(0, ans.Men - LevyAvailable(l) * AR.ServiceLevyShare * AR.RisingLevyFactor);
         double levy = Math.Max(0, ans.Men - ret);
         var k = new Contingent
         {

@@ -13,7 +13,7 @@ sealed class ArmiesReport
 {
     readonly Simulation sim;
     readonly string type;
-    double crown, household, lord, company, pop;
+    double crown, household, lord, company, pop, lordRetinue;
     int months;
     ArmyCounters last = new();
 
@@ -81,7 +81,10 @@ sealed class ArmiesReport
             switch (a.Source)
             {
                 case ArmySource.Household: household += a.Men; break;
-                case ArmySource.Lord: lord += a.Men; break;
+                case ArmySource.Lord:
+                    lord += a.Men;
+                    if (sim.ContingentOf(a) is { } k && k.Raised > 0) lordRetinue += a.Men * k.FromRetinue / k.Raised;
+                    break;
                 case ArmySource.Company: company += a.Men; break;
                 default: crown += a.Men; break;
             }
@@ -104,6 +107,12 @@ sealed class ArmiesReport
         var cos = sim.State.Musters.Companies;
         Console.WriteLine($"{sim.Date.Year}: at war in the field {all / months:N0} men a month ({all / Math.Max(1, pop):P3} of the world's people): " +
                           (all > 0 ? $"crown {crown / all:P0}, household {household / all:P0}, lords {lord / all:P0}, companies {company / all:P0}" : "none"));
+        var comp = sim.Data.Armies.Compositions;
+        double maa(string c) => comp[c].GetValueOrDefault("men_at_arms") / comp[c].Values.Sum();
+        double hm = household * maa("household"), lm = lordRetinue * maa("retinue"), cm = company * maa("company");
+        var lords = sim.State.Realm.Lords.Where(l => l.Alive).ToList();
+        Console.WriteLine($"   men-at-arms: household {hm / Math.Max(1, hm + lm + cm):P0}; lords' men from retinues {lordRetinue / Math.Max(1, lord):P0}; " +
+                          $"{lords.Count} lords: retinues {lords.Sum(l => l.Retinue):N0}, levies {lords.Sum(l => l.Levy):N0} (available {lords.Sum(l => sim.LevyAvailable(l)):N0}), owed {lords.Sum(l => sim.ServiceOwed(l)):N0}");
         Console.WriteLine($"   summonses {summons}: answered {answers} ({(summons > 0 ? (double)answers / summons : 0):P0}), paid {s.PaidAnswers - last.PaidAnswers}/{s.PaidSummons - last.PaidSummons}; " +
                           $"men sent {sent:N0} of {owed:N0} owed ({(owed > 0 ? sent / owed : 0):P0}); contingents home {home}, mean service {(home > 0 ? (s.ServiceDaysSum - last.ServiceDaysSum) / home : 0):F0} d " +
                           $"(unpaid terms {terms}: {(terms > 0 ? (s.UnpaidDaysSum - last.UnpaidDaysSum) / terms : 0):F0} d; paid {paid}: {(paid > 0 ? (s.PaidDaysSum - last.PaidDaysSum) / paid : 0):F0} d)");
@@ -111,7 +120,7 @@ sealed class ArmiesReport
                           $"hires {s.CompaniesHired - last.CompaniesHired}, contracts ended {contracts} ({(contracts > 0 ? (s.ContractDaysSum - last.ContractDaysSum) / contracts : 0):F0} d), formed {s.CompaniesFormed - last.CompaniesFormed}, " +
                           $"broken {s.CompaniesBroken - last.CompaniesBroken}, bought off {s.CompaniesBoughtOff - last.CompaniesBoughtOff}, went over {s.CompaniesTurned - last.CompaniesTurned}, " +
                           $"deserted {s.CompaniesDeserted - last.CompaniesDeserted}, standing {s.CompaniesStanding - last.CompaniesStanding}, unpaid plunder months {s.UnpaidPlunderMonths - last.UnpaidPlunderMonths}");
-        crown = household = lord = company = pop = 0;
+        crown = household = lord = company = pop = lordRetinue = 0;
         months = 0;
         last = Copy(s);
     }
@@ -153,8 +162,8 @@ sealed class ArmiesReport
                     double v = sim.WarBacking(l, view, b);
                     var k = mine.FirstOrDefault(x => x.Lord == id);
                     string reasons = string.Join("; ", b.Lines.Where(x => x.Kind == Breakdown.Kind.Add).Select(x => $"{x.Label} {x.Value:+0;-0}"));
-                    backing.Add($"  {sim.LordName(l),-34} backing {v,4:+0;-0}, owes {sim.ServiceOwed(l) + (k?.Raised ?? 0) * 0,5:N0}: " +
-                                (k != null ? $"sends {k.Raised:N0} men" : "sends none") + $"\n      {reasons}");
+                    backing.Add($"  {sim.LordName(l),-34} backing {v,4:+0;-0}, retinue {l.Retinue:N0}, levy {sim.LevyAvailable(l) + (k?.FromLevy ?? 0):N0}, owes {sim.ServiceOwed(l) + (k?.FromLevy ?? 0) * sim.Data.Armies.ServiceLevyShare,5:N0}: " +
+                                (k != null ? $"sends {k.Raised:N0} men ({k.FromRetinue:N0} of its retinue)" : "sends none") + $"\n      {reasons}");
                     if (k != null) tracked[k.Id] = new Track { Lord = id, Raised = k.Raised, Summoned = k.Summoned, Arrives = k.Arrives, Paid = k.Paid };
                 }
                 scutage = 0;

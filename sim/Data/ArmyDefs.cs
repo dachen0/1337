@@ -139,9 +139,12 @@ public sealed class ArmyRules
 
     // ---------------------------------------------------------------- AI
     public double AiCompanyShare = 0.5;
+    public double AiArrayShare = 0.4;
     public double AiMinBacking = -15;
     public double AiBackingWarWeight = 40;
     public double AiRetainProgress = 0.5;
+    public int AiRetainDays = 120;
+    public int AiResummonDays = 150;
     public double AiPayContingentsBudget = 0.5;
     public double AiBuyOffDevastation = 0.15;
     public double PotentialTurnout = 0.6;
@@ -232,6 +235,7 @@ public static class ArmyData
         Share("administration_depth_interim", r.AdministrationDepthInterim);
         Share("standing_min_depth", r.StandingMinDepth);
         Share("ai_company_share", r.AiCompanyShare);
+        Share("ai_array_share", r.AiArrayShare);
         Share("ai_retain_progress", r.AiRetainProgress);
         Share("potential_turnout", r.PotentialTurnout);
         Share("company_start_share", r.CompanyStartShare);

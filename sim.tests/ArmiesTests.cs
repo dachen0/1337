@@ -1,0 +1,231 @@
+using Sim.Data;
+using Sim.State;
+
+namespace Sim.Tests;
+
+/// <summary>Armies by source: households at the start, lords' backing and contingents, their terms and objectives, companies.</summary>
+[Collection("world")]
+public class ArmiesTests
+{
+    readonly WorldFixture w;
+
+    public ArmiesTests(WorldFixture fixture) { w = fixture; }
+
+    Simulation NewSim(ulong seed = 1) => Simulation.NewGame(w.Data, seed);
+
+    static void Run(Simulation sim, int days)
+    {
+        for (int i = 0; i < days; i++) sim.Tick();
+    }
+
+    /// <summary>A realm with lords and a neighbour it may declare war on, as the player (so the AI leaves it be).</summary>
+    static (int Attacker, int Target) PlayerWithLords(Simulation sim, int minLords = 3)
+    {
+        foreach (var c in sim.State.Countries.Where(c => c.Alive).OrderByDescending(c => sim.LordsOf(c.Id).Count).ThenBy(c => c.Id))
+        {
+            if (sim.LordsOf(c.Id).Count < minLords) continue;
+            foreach (int n in sim.Neighbours(c.Id).OrderBy(x => x))
+                if (sim.CannotDeclareWar(c.Id, n) == null && sim.ProvincesOf(n).Count >= 2)
+                {
+                    sim.State.PlayerCountry = c.Id;
+                    return (c.Id, n);
+                }
+        }
+        throw new InvalidOperationException("no realm with lords and a neighbour");
+    }
+
+    [Fact]
+    public void RealmsStartWithTheirHouseholdAndTheWorldWithFreeCompanies()
+    {
+        var sim = NewSim();
+        Assert.All(sim.State.Armies, a => Assert.Equal(ArmySource.Household, a.Source));
+        foreach (var c in sim.State.Countries.Where(c => c.Alive))
+            Assert.True(sim.ArmiesOf(c.Id).Count() <= 1);
+        Assert.NotEmpty(sim.State.Musters.Companies);
+        Assert.All(sim.State.Musters.Companies, co => Assert.True(co.Employer < 0 && co.Men > 0 && sim.Ch(co.Captain) is { Alive: true }));
+        // The crown pays its household at household wages.
+        var a = sim.State.Armies[0];
+        Assert.Equal(a.Men * sim.SourceRate(Compositions.Household) / 1000, sim.ArmyPay(a), 6);
+    }
+
+    [Fact]
+    public void ArrayedPayAgreesWithFinanceRegimentUpkeep()
+    {
+        var sim = NewSim();
+        double arrayed = sim.SourceRate(Compositions.Arrayed);
+        double finance = sim.D.RegimentUpkeep * 1000 / sim.D.RegimentSize;
+        Assert.InRange(arrayed / finance, 0.85, 1.15);
+        // Indentured men (household, company) cost about four times arrayed foot (research: £1,100 against £300 a month).
+        Assert.InRange(sim.SourceRate(Compositions.Household) / arrayed, 2.5, 5);
+    }
+
+    [Fact]
+    public void LordsScoreAWarWithNamedReasonsAndTheirTurnoutFollows()
+    {
+        var sim = NewSim();
+        var (c, t) = PlayerWithLords(sim);
+        var (aim, provinces) = sim.SuggestAim(c, t);
+        var view = sim.ProposedView(c, t, aim, provinces);
+        var answers = sim.Answers(view, explain: true);
+        Assert.Equal(sim.LordsOf(c).Count, answers.Count);
+        foreach (var a in answers)
+        {
+            Assert.NotNull(a.Why);
+            Assert.NotEmpty(a.Why!.Lines);
+            Assert.InRange(a.Turnout, 0, 1);
+            Assert.True(a.Men <= a.Owed + 1e-9);
+            if (a.Backing <= sim.Data.Armies.BackingRefuse) Assert.True(a.Refuses);
+        }
+        // Paying wages raises every lord's backing by the same named reason.
+        var paid = sim.ProposedView(c, t, aim, provinces, paid: true);
+        var unpaid = sim.ProposedView(c, t, aim, provinces, paid: false);
+        var l = sim.State.Realm.Lords[sim.LordsOf(c)[0]];
+        Assert.True(sim.WarBacking(l, paid) > sim.WarBacking(l, unpaid));
+    }
+
+    [Fact]
+    public void TheRulersPersonDoesNotDecideTurnoutExceptThroughLoyalty()
+    {
+        var sim = NewSim();
+        var (c, t) = PlayerWithLords(sim);
+        var (aim, provinces) = sim.SuggestAim(c, t);
+        var view = sim.ProposedView(c, t, aim, provinces);
+        var before = sim.LordsOf(c).Select(id => sim.WarBacking(sim.State.Realm.Lords[id], view)).ToList();
+        var ruler = sim.RulerOf(c)!;
+        ruler.Traits.Clear();
+        ruler.Traits.Add("bold");
+        ruler.Traits.Add("ambitious");
+        var after = sim.LordsOf(c).Select(id => sim.WarBacking(sim.State.Realm.Lords[id], view)).ToList();
+        Assert.Equal(before, after);
+    }
+
+    [Fact]
+    public void ADeclaredWarRaisesContingentsThatServeTheirTermAndGoHome()
+    {
+        var sim = NewSim();
+        var (c, t) = PlayerWithLords(sim);
+        sim.Execute(new SetMusterPayCmd(c, false));
+        Assert.True(sim.Execute(new DeclareWarCmd(c, t)).Ok);
+        Run(sim, 1);
+        var mine = sim.ContingentsOf(c).ToList();
+        Assert.True(sim.State.Musters.Stats.Summons > 0);
+        if (mine.Count == 0) return; // every lord refused: allowed, but the counters say so
+        Run(sim, 45);
+        var k = sim.ContingentsOf(c).FirstOrDefault(x => x.ArmyId >= 0 && x.Stance != ContingentStance.GoingHome);
+        if (k != null)
+        {
+            var a = sim.FindArmy(k.ArmyId)!;
+            Assert.Equal(ArmySource.Lord, a.Source);
+            Assert.Equal(k.Lord, a.SourceId);
+            Assert.Equal(0, sim.ArmyPay(a)); // unpaid customary service
+            var move = sim.Execute(new MoveArmyCmd(c, a.Id, sim.State.Countries[c].Capital));
+            Assert.False(move.Ok);
+            Assert.Contains("objective", move.Text);
+            Assert.False(sim.Execute(new AssignCommanderCmd(c, a.Id, sim.State.Countries[c].Ruler)).Ok);
+            Assert.False(sim.Execute(new SplitArmyCmd(c, a.Id, 1)).Ok);
+        }
+        // The customary term is forty days: within a hundred days of the summons everyone unpaid is home.
+        Run(sim, 120 - 46);
+        foreach (var x in sim.ContingentsOf(c).Where(x => !x.Paid && !x.Rising))
+            Assert.True(x.Stance == ContingentStance.GoingHome || x.ArmyId < 0, $"contingent {x.Id} still serving after {sim.State.Day - x.Mustered} days");
+        Run(sim, 60);
+        foreach (int id in sim.LordsOf(c))
+            if (sim.ContingentOfLord(id) == null) Assert.Equal(0, sim.LordServiceOf(id).LevyOut, 6);
+    }
+
+    [Fact]
+    public void ACrownCanKeepAContingentForPayAndThenItCosts()
+    {
+        var sim = NewSim();
+        var (c, t) = PlayerWithLords(sim);
+        sim.State.Countries[c].Treasury += 5000;
+        Assert.True(sim.Execute(new DeclareWarCmd(c, t)).Ok);
+        Run(sim, 30);
+        var k = sim.ContingentsOf(c).FirstOrDefault(x => x.ArmyId >= 0);
+        if (k == null) return;
+        var a = sim.FindArmy(k.ArmyId)!;
+        Assert.True(sim.Execute(new RetainContingentCmd(c, a.Id)).Ok);
+        Run(sim, Math.Max(1, k.ServiceEnds - sim.State.Day + 1));
+        k = sim.ContingentById(k.Id);
+        if (k == null || sim.FindArmy(k.ArmyId) is not { } kept) return; // destroyed in the field meanwhile
+        Assert.True(k.Paid);
+        Assert.NotEqual(ContingentStance.GoingHome, k.Stance);
+        Assert.True(sim.ArmyPay(kept) > 0);
+    }
+
+    [Fact]
+    public void ObjectivesAreWeighedAndArmiesOfDifferentSourcesDoNotMerge()
+    {
+        var sim = NewSim();
+        var (c, t) = PlayerWithLords(sim);
+        sim.State.Countries[c].Treasury += 5000;
+        Assert.True(sim.Execute(new DeclareWarCmd(c, t)).Ok);
+        Run(sim, 30);
+        var k = sim.ContingentsOf(c).FirstOrDefault(x => x.ArmyId >= 0 && x.Stance != ContingentStance.GoingHome);
+        if (k == null) return;
+        var a = sim.FindArmy(k.ArmyId)!;
+        int target = sim.ProvincesOf(t).OrderBy(p => p).First();
+        var res = sim.Execute(new SetObjectiveCmd(c, a.Id, ObjectiveKind.Besiege, target, Incentive.Pay));
+        Assert.True(res.Ok, res.Text);
+        Assert.Equal(ObjectiveKind.Besiege, k.Objective);
+        Assert.True(k.Paid); // pay offered as an incentive puts them on wages
+        Assert.False(sim.Execute(new SetObjectiveCmd(c, a.Id, ObjectiveKind.Besiege, sim.State.Countries[c].Capital)).Ok);
+        // A crown army standing with the contingent cannot merge with it.
+        var crown = sim.CreateArmy(c, a.Location, 1, 1.0);
+        var merge = sim.Execute(new MergeArmiesCmd(c, crown.Id, a.Id));
+        Assert.False(merge.Ok);
+        Assert.Contains("do not merge", merge.Text);
+    }
+
+    [Fact]
+    public void CrownRecruitsOnlyOnItsDomain()
+    {
+        var sim = NewSim();
+        var l = sim.State.Realm.Lords.First(x => x.Alive);
+        int c = l.Realm;
+        sim.State.Countries[c].Treasury += 100;
+        sim.State.Countries[c].Manpower = 1000;
+        var why = sim.CannotRecruit(c, l.Seat, 1);
+        Assert.NotNull(why);
+        Assert.Contains("held by", why);
+        Assert.Null(sim.CannotRecruit(c, sim.State.Countries[c].Capital, 1));
+    }
+
+    [Fact]
+    public void CompaniesAreHiredPaidAndReleased()
+    {
+        var sim = NewSim();
+        var (c, t) = PlayerWithLords(sim, 0);
+        var co = sim.State.Musters.Companies[0];
+        // Bring the company to our border so it is within reach.
+        co.Location = sim.State.Countries[c].Capital;
+        sim.State.Countries[c].Treasury += 1000;
+        var hire = sim.Execute(new HireCompanyCmd(c, co.Id));
+        Assert.True(hire.Ok, hire.Text);
+        Assert.Equal(c, co.Employer);
+        var a = sim.FindArmy(co.ArmyId)!;
+        Assert.Equal(ArmySource.Company, a.Source);
+        Assert.Equal(co.Captain, a.Commander);
+        Assert.True(sim.ArmyPay(a) > 0);
+        Assert.False(sim.Execute(new HireCompanyCmd(c, co.Id)).Ok);
+        Assert.False(sim.Execute(new SplitArmyCmd(c, a.Id, 1)).Ok);
+        Run(sim, 40);
+        Assert.Equal(c, co.Employer);
+        Assert.True(sim.Execute(new ReleaseCompanyCmd(c, co.Id)).Ok);
+        Assert.Equal(-1, co.Employer);
+        Assert.Null(sim.FindArmy(a.Id));
+        Assert.True(co.Location >= 0);
+    }
+
+    [Fact]
+    public void SavedAndLoadedGamesContinueTheSame()
+    {
+        var sim = NewSim(3);
+        Run(sim, 500);
+        var json = SaveGame.Serialize(sim);
+        var b = SaveGame.Load(w.Data, json, out _);
+        Run(sim, 200);
+        Run(b, 200);
+        Assert.Equal(SaveGame.StateHash(sim.State), SaveGame.StateHash(b.State));
+    }
+}

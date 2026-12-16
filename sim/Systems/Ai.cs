@@ -487,6 +487,9 @@ public sealed partial class Ai
         {
             int current = crown.Sum(a => a.Regiments);
             int n = (int)((budget - pay) / upkeepPerRegiment);
+            // A realm with lords to summon arrays only part of its war budget on its domain (Musters.cs).
+            if (s.LordsOf(c.Id).Count > 0)
+                n = Math.Min(n, (int)((budget * s.Data.Armies.AiArrayShare - crown.Where(a => a.Source == ArmySource.Crown).Sum(a => s.ArmyPay(a))) / upkeepPerRegiment));
             n = Math.Min(n, 8);
             n = Math.Min(n, FedRegiments(c) - current);
             n = Math.Min(n, (int)((c.Treasury - 5) / D.RegimentCost));
