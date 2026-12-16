@@ -24,6 +24,8 @@ public sealed class GameState
     public List<Battle> Battles = new();
     public List<Truce> Truces = new();
     public List<PeaceOffer> Offers = new();
+    /// <summary>Future events (births, deaths, lords' decision days, pay days...).</summary>
+    public EventQueue Events = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1;
 }

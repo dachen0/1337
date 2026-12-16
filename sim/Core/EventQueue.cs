@@ -1,0 +1,108 @@
+namespace Sim;
+
+/// <summary>
+/// Kinds of scheduled events. Each value is handled by exactly one system (see Simulation.Dispatch).
+/// Add new kinds at the end of a system's block; values are stored in save games, so never renumber.
+/// </summary>
+public enum EventKind : ushort
+{
+    None = 0,
+
+    // Characters (1xx)
+    /// <summary>A character's birthday: ageing, mortality roll, fertility, marriage. A = character id.</summary>
+    CharacterYearly = 100,
+    /// <summary>A character dies. A = character id, B = cause code.</summary>
+    CharacterDeath = 101,
+    /// <summary>A child is born. A = mother id, B = father id.</summary>
+    CharacterBirth = 102,
+
+    // Realm: lords, holdings, grip (2xx)
+    /// <summary>A lord's monthly decisions. A = lord id.</summary>
+    LordThink = 200,
+    /// <summary>Recompute grip for one country. A = country id.</summary>
+    GripRecompute = 201,
+
+    // Military (3xx)
+    /// <summary>A contingent's term of service ends. A = army id, B = token.</summary>
+    ContingentServiceEnds = 300,
+    /// <summary>A hired company's pay is due. A = company id, B = token.</summary>
+    CompanyPay = 301,
+
+    // Countries (4xx)
+    /// <summary>A country's strategic AI. A = country id.</summary>
+    CountryThink = 400,
+}
+
+/// <summary>
+/// One pending event. <see cref="A"/> and <see cref="B"/> are ids or values whose meaning depends on the kind.
+/// Handlers must check that the event still applies (the character may already be dead, the army disbanded):
+/// events are never removed early, which keeps the queue simple and cheap. Use <see cref="B"/> as a token
+/// when an event can be superseded.
+/// </summary>
+public struct ScheduledEvent
+{
+    public int Day;
+    public long Seq;
+    public EventKind Kind;
+    public int A;
+    public int B;
+
+    public override readonly string ToString() => $"{Kind}(A={A}, B={B}) on day {Day}";
+}
+
+/// <summary>
+/// Priority queue of future events, ordered by day and then by the order they were scheduled, so processing
+/// order is deterministic. Lives in the game state, so pending events are saved with the game.
+/// Systems use it instead of scanning every entity every day: a character is visited on its birthday,
+/// a lord on its decision day, a company on its pay day.
+/// </summary>
+public sealed class EventQueue
+{
+    /// <summary>Binary min-heap by (Day, Seq). Public for serialisation only.</summary>
+    public List<ScheduledEvent> Heap = new();
+    public long NextSeq;
+
+    public int Count => Heap.Count;
+
+    public void Push(int day, EventKind kind, int a, int b = 0)
+    {
+        Heap.Add(new ScheduledEvent { Day = day, Seq = NextSeq++, Kind = kind, A = a, B = b });
+        int i = Heap.Count - 1;
+        while (i > 0)
+        {
+            int parent = (i - 1) / 2;
+            if (!Less(Heap[i], Heap[parent])) break;
+            (Heap[i], Heap[parent]) = (Heap[parent], Heap[i]);
+            i = parent;
+        }
+    }
+
+    /// <summary>Removes and returns the earliest event if it is due on or before <paramref name="day"/>.</summary>
+    public bool TryPopDue(int day, out ScheduledEvent e)
+    {
+        if (Heap.Count == 0 || Heap[0].Day > day) { e = default; return false; }
+        e = Heap[0];
+        var last = Heap[^1];
+        Heap.RemoveAt(Heap.Count - 1);
+        if (Heap.Count > 0)
+        {
+            Heap[0] = last;
+            int i = 0;
+            while (true)
+            {
+                int l = 2 * i + 1, r = l + 1, m = i;
+                if (l < Heap.Count && Less(Heap[l], Heap[m])) m = l;
+                if (r < Heap.Count && Less(Heap[r], Heap[m])) m = r;
+                if (m == i) break;
+                (Heap[i], Heap[m]) = (Heap[m], Heap[i]);
+                i = m;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>Pending events of one kind (for tests and debugging; O(n)).</summary>
+    public IEnumerable<ScheduledEvent> Pending(EventKind kind) => Heap.Where(e => e.Kind == kind);
+
+    static bool Less(in ScheduledEvent a, in ScheduledEvent b) => a.Day != b.Day ? a.Day < b.Day : a.Seq < b.Seq;
+}

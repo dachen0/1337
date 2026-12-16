@@ -120,10 +120,10 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ tick
 
-    /// <summary>Advances the game by one day.</summary>
     /// <summary>Optional timing hook for profiling: receives a section name and its duration in milliseconds.</summary>
     public Action<string, double>? Profiler;
 
+    /// <summary>Advances the game by one day.</summary>
     public void Tick()
     {
         State.Day++;
@@ -133,6 +133,7 @@ public sealed partial class Simulation
         Run("battles", ProcessBattles);
         Run("sieges", ProcessSieges);
         Run("army_recovery", DailyArmyRecovery);
+        Run("events", RunDueEvents);
         if (date.IsFirstOfMonth) MonthlyUpdate();
         if (date.IsFirstOfYear) Run("yearly_population", YearlyUpdate);
         Run("ai", Ai.DailyUpdate);
@@ -145,6 +146,39 @@ public sealed partial class Simulation
         long t = System.Diagnostics.Stopwatch.GetTimestamp();
         action();
         Profiler(section, System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds);
+    }
+
+    // ------------------------------------------------------------------ scheduled events
+
+    /// <summary>
+    /// Schedules an event for a future day (or today, in which case it runs in today's event phase if that has
+    /// not finished yet, otherwise tomorrow).
+    /// </summary>
+    public void Schedule(int day, EventKind kind, int a, int b = 0) =>
+        State.Events.Push(Math.Max(day, State.Day), kind, a, b);
+
+    /// <summary>Number of events dispatched so far in this session (for profiling).</summary>
+    public long EventsDispatched;
+
+    void RunDueEvents()
+    {
+        // Events scheduled for today by a handler still run today; the loop ends because handlers only
+        // schedule into the future or for today a bounded number of times.
+        while (State.Events.TryPopDue(State.Day, out var e))
+        {
+            EventsDispatched++;
+            Dispatch(e);
+        }
+    }
+
+    /// <summary>Routes an event to the system that owns its kind. Each system adds its cases here.</summary>
+    void Dispatch(in ScheduledEvent e)
+    {
+        switch (e.Kind)
+        {
+            default:
+                throw new InvalidOperationException($"No handler for scheduled event {e}");
+        }
     }
 
     void MonthlyUpdate()
