@@ -161,6 +161,22 @@ goods find their prices and travel between them each month.
   `sea_cost_per_100km`, `port_cost`, `sea_link_zones`), price bounds, tolls and duties, and the AI's duty and
   embargo rules. Set `"markets_enabled": false` to play with fixed prices exactly as before.
 
+**Climate over time** (`climate_enabled`, docs/design/climate_change.md). Each game draws its own climate history from
+seeded random processes: cold decades over regions of 1,000–3,000 km, a slow wander, wet and dry patterns that set
+neighbouring regions against each other, a monsoon index that feeds the rivers' floods, and volcanic eruptions whose
+dust veils cool the next summers (most towards the poles). No dates appear in code or data. The harvest's weather is
+the province's own plus the region's year; campaign winters follow the year's winter.
+
+- Defines in `common/defines/04_climate.json`, with sources: the processes' sizes, persistences and correlation
+  lengths (`climate_decade_sd`, `climate_wet_km`, `climate_seesaw`, ...), eruptions (`climate_eruptions_per_century`,
+  `climate_eruption_tail`, `climate_eruption_cooling`, `climate_eruption_decay`), how yields answer (`climate_yield_cold`
+  where the season is short, `climate_yield_dry` where rain is scant, `climate_yield_wet` where summers are cool,
+  `climate_yield_flood` for irrigated valleys), and what the chronicle records (`climate_failed_yield`,
+  `climate_frost`, `climate_veil_notable`). Set `"climate_enabled": false` for a fixed climate exactly as before.
+- Without `map/geography.json` only latitude is known: the cold term grows towards the poles, and there is no
+  drought, rot or flood term.
+- `climate --years 400 --seeds 1,2,3` (CLI) prints the climate a game on each seed would have.
+
 The data is JSON with comments and trailing commas allowed. Keys are `snake_case`, and **unknown keys are errors**, so
 typos fail loudly. Modifier names are checked against the list in `sim/Data/Defs.cs` (`ModKeys`): `tax_efficiency`,
 `production_efficiency`, `manpower`, `pop_growth`, `pop_capacity`, `satisfaction`, `assimilation`, `conversion`,
