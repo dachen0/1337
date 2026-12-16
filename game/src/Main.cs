@@ -58,6 +58,9 @@ public partial class Main : Node
     Vector2 pressPos;
     bool leftDown, dragging;
 
+    /// <summary>The world being played (--world), or null for the default fictional world.</summary>
+    public WorldInfo? World;
+
     // Automated runs (screenshots for testing).
     int autoFrames = -1;
     string? screenshotPath;
@@ -137,11 +140,13 @@ public partial class Main : Node
             }
             EnabledMods = mods.Select(x => x.Id).ToList();
             var t0 = Time.GetTicksMsec();
-            Data = GameData.Load(new LayeredDataSource(Paths.DataDir, mods), EnabledMods);
+            // --world=<id> plays a world from worlds/<id>/ (its map and history over data/common); default: the fictional one.
+            World = args.TryGetValue("world", out var w) && w.Length > 0 && w != "default" ? WorldInfo.Find(Paths.Root, w) : null;
+            Data = GameData.Load(new LayeredDataSource(Paths.DataDir, mods, World), EnabledMods);
             var t1 = Time.GetTicksMsec();
             Map.LoadStatic(Data);
             Camera.MapSize = new Vector2(Data.Map.Width, Data.Map.Height);
-            GD.Print($"Loaded data from {Paths.DataDir} ({Data.Map.Count} provinces, mods: [{string.Join(", ", EnabledMods)}]) " +
+            GD.Print($"Loaded data from {Paths.DataDir}{(World != null ? $" with world {World.Id}" : "")} ({Data.Map.Count} provinces, mods: [{string.Join(", ", EnabledMods)}]) " +
                      $"in {t1 - t0} ms, map textures in {Time.GetTicksMsec() - t1} ms");
             return true;
         }
@@ -762,9 +767,16 @@ public partial class Main : Node
     void AutomationStep()
     {
         if (autoFrames < 0) return;
-        if (autoFrames == 12 && args.TryGetValue("clicks", out var clicks))
+        // "x,y[,r];x,y...|x,y..." : left (or right with r) clicks in screen pixels, sent through the normal input path.
+        // Groups separated by "|" are sent 20 frames apart (so a dialog opened by one group exists for the next); the
+        // last group goes 12 frames before the screenshot.
+        // --clicks-at=N sends the last group N frames before the screenshot instead (to let the game run after them).
+        var clickGroups = args.TryGetValue("clicks", out var allClicks) ? allClicks.Split('|') : Array.Empty<string>();
+        int clickBase = args.TryGetValue("clicks-at", out var cat) ? int.Parse(cat) : 12;
+        int group = clickGroups.Length - 1 - (autoFrames - clickBase) / 20;
+        if (clickGroups.Length > 0 && autoFrames >= clickBase && (autoFrames - clickBase) % 20 == 0 && group >= 0 && group < clickGroups.Length)
         {
-            // "x,y[,r];x,y..." : left (or right with r) clicks in screen pixels, sent through the normal input path.
+            var clicks = clickGroups[group];
             GetViewport().GuiDisableInput = false;
             foreach (var c in clicks.Split(';', StringSplitOptions.RemoveEmptyEntries))
             {
@@ -777,8 +789,25 @@ public partial class Main : Node
             }
             GetViewport().GuiDisableInput = screenshotPath != null;
         }
+        if (autoFrames == 100 && args.TryGetValue("panel-scroll", out var scrollBy) && Hud.Province.GetChildCount() > 0 && Hud.Province.GetChild(0) is ScrollContainer sc)
+            sc.ScrollVertical = int.Parse(scrollBy); // scroll the province panel down by that many pixels
+        if (autoFrames == 90 && args.TryGetValue("tip", out var tipAt))
+        {
+            // "x,y": hover that screen point inside the game (the real pointer is not moved) so Godot opens the tooltip
+            // of the control there; its text is also printed at the end of the run.
+            var parts = tipAt.Split(',');
+            var pos = new Vector2(float.Parse(parts[0], CultureInfo.InvariantCulture), float.Parse(parts[1], CultureInfo.InvariantCulture));
+            GetViewport().GuiDisableInput = false;
+            GetViewport().PushInput(new InputEventMouseMotion { Position = pos, GlobalPosition = pos });
+        }
         if (autoFrames-- > 0) return;
-        GD.Print($"FPS {Engine.GetFramesPerSecond()}, date {Sim.Date}, paused {Paused}, menu {InMenu}, modals {ModalCount}, speed {Speed}\n{Perf.Report()}");
+        if (args.ContainsKey("tip"))
+        {
+            var hovered = GetViewport().GuiGetHoveredControl();
+            GD.Print($"TIP control {hovered?.GetType().Name ?? "none"} '{(hovered as Button)?.Text ?? (hovered as Label)?.Text ?? ""}':\n{hovered?.TooltipText ?? ""}\nENDTIP");
+        }
+        GD.Print($"FPS {Engine.GetFramesPerSecond()}, date {Sim.Date}, paused {Paused}, menu {InMenu}, modals {ModalCount}, speed {Speed}, " +
+                 $"memory {System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 >> 20} MB (managed {GC.GetTotalMemory(false) >> 20} MB)\n{Perf.Report()}");
         var img = GetViewport().GetTexture().GetImage();
         img.SavePng(screenshotPath!);
         GD.Print($"Screenshot saved to {screenshotPath}");

@@ -283,3 +283,26 @@ Wales, the ceded Scottish counties and the Irish colony.)
 - La Côte-Saint-André is owned by SAV, not DAU: it was Savoyard until the exchange of 1355 (raised by the centre
   gazetteer). The Voiron area has no named place here; the assembler's border check should list it if anchors there
   disagree with the centre's Savoyard places.
+
+## Review corrections (December 2026)
+
+An adversarial review (`docs/reviews/gazetteer_west.md`) changed the following. Ids, tags and counts are unchanged.
+- Lordship heads: Douglas is Hugh Douglas, Lord of Douglas 1333-42 (not William Douglas of Liddesdale); Cardona is
+  Hug II (b. 1328, viscount from 1334), not Hug I; Montesa is Pere de Thous (master 1327-74), not Arnau de Soler.
+  Named where they were blank: Juan Fernández de Limia (archbishop of Santiago 1330-38), Estêvão Gonçalves Leitão
+  (Order of Christ 1335-44) and Gonçalo Vasques (Avis 1336-41). The Order of Christ's seat is Castro Marim, its
+  headquarters until 1356.
+- Place names that did not exist yet: King's Lynn is Bishop's Lynn (renamed 1537), Ciudad Real is Villa Real (1420),
+  Sos del Rey Católico is Sos (1452), Alcalá la Real is Qal'at Banī Sa'īd (named by Alfonso XI in 1341), and
+  Bailieborough is Killycolly (planter town c. 1610).
+- Aymar V of Valentinois is confirmed (count 1329-39, b. 1271). Cupar held out against Murray in 1337 (fife, BAL).
+  Lara is no longer a lordship ally of Portugal (Juan Núñez made peace at Lerma in late 1336). Calais under Artois is
+  supported by its charter, which had been granted by a Countess of Artois.
+- Left for the coordinator: centre also defines Bar-le-Duc, Ligny, Gondrecourt and Clermont-en-Argonne (as polity BAR)
+  and Vaucouleurs (as LOR); the assembler keeps centre's copies. West's TYR, BRE, FER and THO collide with centre's
+  Tyrol, Bremen and Ferrara and east's Thopia, and will be renamed by the assembler.
+- The County of Bar is left to the centre file, where it is the polity BAR (its count held Bar-le-Duc and the
+  Barrois mouvant of the King of France by homage since 1301, and the rest of the Empire). The `bar` lordship and its
+  four places (Bar-le-Duc, Clermont-en-Argonne, Ligny-en-Barrois, Gondrecourt) were removed here to end the
+  duplicate; the homage to France is a tie in the centre's file. Vaucouleurs stays French (bought by Philip VI in
+  1335).

@@ -11,7 +11,7 @@
       "description": "The same in winter",
       "target": null, "min": null, "max": null, "confidence": "low", "source": "" },
     { "id": "campaign.winter_to_summer", "group": "Campaigning", "unit": "×",
-      "description": "Monthly losses in hostile land, winter against summer",
+      "description": "Monthly losses in hostile land with a real winter, winter against summer",
       "target": 3, "min": 2, "max": null, "confidence": "low",
       "source": "research: campaigning: winter exposure 6% a month at full severity; Gaunt's 1373 winter march about 7% a month; Calais army 5,000 in winter against 32,000 at peak" },
     { "id": "campaign.attrition_hungry", "group": "Campaigning", "unit": "per month",

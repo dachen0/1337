@@ -167,7 +167,7 @@
         }
       ]
     },
-    "strength": "A client king, crowned at Scone in 1332 after Dupplin Moor, who did homage to Edward III and ceded the southern counties to England by the Treaty of Newcastle (12 June 1334). After the defeat of his northern ally Strathbogie at Culblean (30 November 1335) he depended wholly on English garrisons (Perth, Stirling, Bothwell, the Fife castles) and on his own Galloway; he was unmarried and had no heir. His English-held castles north of the Forth fell to Murray in February-March 1337, and Galloway was raided in April 1337. Birth year approximate.",
+    "strength": "A client king, crowned at Scone in 1332 after Dupplin Moor, who did homage to Edward III and ceded the southern counties to England by the Treaty of Newcastle (12 June 1334). After the defeat of his northern ally Strathbogie at Culblean (30 November 1335) he depended wholly on English garrisons (Perth, Stirling, Bothwell, the Fife castles) and on his own Galloway; he was unmarried and had no heir. Murray took most of his English-held castles north of the Forth (Kinclaven, Falkland, Leuchars, St Andrews) and Bothwell in February-March 1337, though Perth, Stirling and Cupar held out, and Galloway was raided in April 1337. Birth year approximate.",
     "sources": [
       "R. Nicholson, Scotland: the Later Middle Ages (1974)",
       "M. Penman, David II, 1329-71 (2004)",
@@ -829,11 +829,11 @@
       "name": "Aymar",
       "regnal": "Aymar V of Poitiers, Count of Valentinois and Diois",
       "house": "Poitiers-Valentinois",
-      "born": null,
+      "born": 1271,
       "children": [],
       "kin": []
     },
-    "strength": "Small imperial counties of the house of Poitiers, at feud with the bishops of Valence and Die and squeezed between the Dauphin and the papacy. The count's identity (Aymar V, d. 1339) is from memory and uncertain.",
+    "strength": "Small imperial counties of the house of Poitiers, at feud with the bishops of Valence and Die and squeezed between the Dauphin and the papacy. Aymar V (b. 1271) was count 1329-1339, succeeded by Louis I (review 2026: identity confirmed from the list of counts and birth year added; it was null).",
     "sources": [
       "J. Chevalier, Essai historique sur l'église et la ville de Die (1888-1909)"
     ]

@@ -14,6 +14,10 @@ public sealed class ProvinceDef
     public bool Sea;
     public string Terrain = "";
     public string? Goods;
+    /// <summary>True latitude and longitude of the province's label point, for worlds drawn from real geography
+    /// (written by earthgen). Either every province has them or none; without them latitude comes from the map row.</summary>
+    public double? Lat;
+    public double? Lon;
 
     [JsonIgnore] public int TerrainIndex = -1;
     [JsonIgnore] public int GoodsIndex = -1;
@@ -23,6 +27,8 @@ public sealed class ProvinceDef
     [JsonIgnore] public int CenterX, CenterY;
     [JsonIgnore] public int MinX, MinY, MaxX, MaxY;
     [JsonIgnore] public bool Coastal;
+    /// <summary>Land no army can enter (terrain "impassable": wastelands on the earth map).</summary>
+    [JsonIgnore] public bool Impassable;
     [JsonIgnore] public int[] Neighbors = Array.Empty<int>();
     /// <summary>Days to march from this province into Neighbors[i].</summary>
     [JsonIgnore] public float[] NeighborDays = Array.Empty<float>();
@@ -44,6 +50,11 @@ public sealed class MapData
     public ProvinceDef[] Provinces = Array.Empty<ProvinceDef>();
     public List<AdjacencyDef> Straits = new();
     public double MeanLandArea = 1;
+    /// <summary>Every province has a true latitude and longitude (provinces.json lat/lon): latitude and distances
+    /// come from them instead of map rows and pixels.</summary>
+    public bool HasCoordinates;
+    /// <summary>Map scale used to turn great-circle kilometres back into pixel units (defines campaign_km_per_pixel).</summary>
+    public double KmPerPixel = 1.6;
     public double MinMovementCost = 1;
     public string Hash = "";
     /// <summary>Climate, rivers, harbours, passes and town sites from the optional map/geography.json, or null.</summary>
@@ -66,9 +77,21 @@ public sealed class MapData
 
     public bool AreNeighbors(int a, int b) => Array.IndexOf(Provinces[a].Neighbors, b) >= 0;
 
+    /// <summary>Distance between two province centres in map pixels; on maps with true coordinates, the great-circle
+    /// distance in kilometres divided by <see cref="KmPerPixel"/> (the projection's own scale varies by a few percent).</summary>
     public double CenterDistance(int a, int b)
     {
+        if (HasCoordinates) return GreatCircleKm(a, b) / KmPerPixel;
         double dx = Provinces[a].CenterX - Provinces[b].CenterX, dy = Provinces[a].CenterY - Provinces[b].CenterY;
         return Math.Sqrt(dx * dx + dy * dy);
+    }
+
+    /// <summary>Great-circle distance between two province centres (needs <see cref="HasCoordinates"/>).</summary>
+    public double GreatCircleKm(int a, int b)
+    {
+        const double r = Math.PI / 180;
+        double la1 = Provinces[a].Lat!.Value * r, la2 = Provinces[b].Lat!.Value * r, dl = (Provinces[b].Lon!.Value - Provinces[a].Lon!.Value) * r;
+        double h = Math.Sin((la2 - la1) / 2) * Math.Sin((la2 - la1) / 2) + Math.Cos(la1) * Math.Cos(la2) * Math.Sin(dl / 2) * Math.Sin(dl / 2);
+        return 2 * 6371.0 * Math.Asin(Math.Min(1, Math.Sqrt(h)));
     }
 }
