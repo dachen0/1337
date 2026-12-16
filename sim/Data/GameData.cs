@@ -26,6 +26,9 @@ public sealed class GameData
     public readonly Registry<PopClassDef> PopClasses = new("pop class");
     public readonly Registry<CultureDef> Cultures = new("culture");
     public readonly Registry<ReligionDef> Religions = new("religion");
+    public readonly Registry<TraitDef> Traits = new("trait");
+    public CharacterRules Characters = new();
+    public CharacterScenario ScenarioCharacters = new();
     public readonly Dictionary<string, Dictionary<string, double>> StaticModifiers = new();
     public MapData Map = new();
     public ScenarioDef Scenario = new();
@@ -44,6 +47,8 @@ public sealed class GameData
         LoadRegistry(src, "common/pop_classes", g.PopClasses, errors);
         LoadRegistry(src, "common/cultures", g.Cultures, errors);
         LoadRegistry(src, "common/religions", g.Religions, errors);
+        LoadRegistry(src, "common/traits", g.Traits, errors);
+        g.Characters = CharacterData.LoadRules(src, errors);
         LoadStaticModifiers(src, g.StaticModifiers, errors);
         if (errors.Count > 0) throw new DataException(errors);
 
@@ -58,6 +63,7 @@ public sealed class GameData
         {
             errors.Add($"{src.Origin("history/setup.json")}: {e.Message}");
         }
+        g.ScenarioCharacters = CharacterData.LoadScenario(src, errors);
 
         g.Validate(errors);
         if (errors.Count > 0) throw new DataException(errors);
@@ -238,6 +244,7 @@ public sealed class GameData
             foreach (var b in ps.Buildings)
                 if (Buildings.IndexOf(b) < 0) errors.Add($"{who}: unknown building '{b}'");
         }
+        CharacterData.Validate(this, errors);
     }
 
     void ComputeTravelTimes()

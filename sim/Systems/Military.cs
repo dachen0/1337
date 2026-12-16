@@ -308,14 +308,17 @@ public sealed partial class Simulation
 
         double menA = att.Sum(a => a.Men), menD = def.Sum(a => a.Men);
         double defence = Math.Max(0, ProvinceMod(b.Province, ModKeys.Defence));
-        double combatA = 1 + CountryMod(b.Attacker, ModKeys.CombatAbility);
-        double combatD = 1 + CountryMod(b.Defender, ModKeys.CombatAbility);
+        double combatA = 1 + CountryMod(b.Attacker, ModKeys.CombatAbility) + SideCommanderBonus(att, ModKeys.CombatAbility);
+        double combatD = 1 + CountryMod(b.Defender, ModKeys.CombatAbility) + SideCommanderBonus(def, ModKeys.CombatAbility);
+        // A commander's steadiness (army_morale) reduces the morale his side loses.
+        double steadyA = Math.Max(0.5, 1 + SideCommanderBonus(att, ModKeys.ArmyMorale));
+        double steadyD = Math.Max(0.5, 1 + SideCommanderBonus(def, ModKeys.ArmyMorale));
         double diceA = Rng.Dice(6) / 3.5, diceD = Rng.Dice(6) / 3.5;
 
         double casToD = menA * D.CasualtyRate * diceA * combatA / (1 + defence);
         double casToA = menD * D.CasualtyRate * diceD * combatD;
-        double moraleToD = D.MoraleDamage * Math.Clamp(menA / menD, 0.2, 5) * diceA * combatA / (1 + defence);
-        double moraleToA = D.MoraleDamage * Math.Clamp(menD / menA, 0.2, 5) * diceD * combatD;
+        double moraleToD = D.MoraleDamage * Math.Clamp(menA / menD, 0.2, 5) * diceA * combatA / (1 + defence) / steadyD;
+        double moraleToA = D.MoraleDamage * Math.Clamp(menD / menA, 0.2, 5) * diceD * combatD / steadyA;
 
         foreach (var a in def) { a.Men -= casToD * a.Men / menD; a.Morale = Math.Max(0, a.Morale - moraleToD); }
         foreach (var a in att) { a.Men -= casToA * a.Men / menA; a.Morale = Math.Max(0, a.Morale - moraleToA); }
@@ -360,6 +363,8 @@ public sealed partial class Simulation
             $"(losses {loserLosses / 1000:F1}k vs {winnerLosses / 1000:F1}k).",
             winner, loser);
         State.Battles.Remove(b);
+        double startW = attLost ? b.StartMenDefender : b.StartMenAttacker, startL = attLost ? b.StartMenAttacker : b.StartMenDefender;
+        CommanderFates(attLost ? def : att, winnerLosses / Math.Max(1, startW), losers, loserLosses / Math.Max(1, startL));
         foreach (var a in losers) if (a.Men >= D.MinArmyMen) Retreat(a); else RemoveArmy(a);
         ArmiesChanged();
     }

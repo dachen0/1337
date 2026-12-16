@@ -63,6 +63,7 @@ public sealed partial class Simulation
         sum.Add("Base", Static("country_base"));
         if (country.Treasury < 0) sum.Add("In debt", Static("in_debt"));
         if (AtWarAny(c)) sum.Add("At war", Static("at_war"));
+        RulerModSources(c, ref sum);
     }
 
     // ------------------------------------------------------------------ pops

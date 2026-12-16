@@ -49,6 +49,19 @@ public sealed class NameStyle
         return Capitalize(s);
     }
 
+    /// <summary>Syllables in this style without the place-name endings (for personal names).</summary>
+    public string MakeRoot(Rng rng, int minSyllables = 1, int maxSyllables = 2)
+    {
+        int n = rng.Range(minSyllables, maxSyllables + 1);
+        var s = "";
+        for (int i = 0; i < n; i++)
+        {
+            s += rng.Pick(onsets) + rng.Pick(vowels);
+            if (i < n - 1 && rng.Chance(0.25)) s += rng.Pick(codas);
+        }
+        return Capitalize(s);
+    }
+
     public static string Capitalize(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 }
 

@@ -73,6 +73,11 @@ At speed 5 the simulation runs on a worker thread while the frame renders, so th
   terrain, morale), siege forts and occupy provinces. War score comes from battles and occupation.
 - **Peace.** Demand or concede provinces and gold, priced in war score. The AI accepts or refuses with its reasons
   shown, and sends you offers of its own. Peace brings a five-year truce.
+- **Rulers.** Every country has a ruler of a ruling house. Characters are born, marry, have children and die at
+  late-medieval rates; younger children often enter the Church. On a ruler's death the crown passes by the realm's
+  law (male-preference or agnatic primogeniture, or election), to the nearest kin if the law finds nobody, or to a
+  new house. Minors rule under a regent. The ruler's skills and traits change the realm's modifiers, and rulers and
+  men of the ruling house can command armies (and die in battle). Click the ruler's name in the top bar.
 - **AI.** Every other country builds, recruits, picks fights with weaker neighbours, moves armies and makes peace
   using the same commands as the player.
 - **Saves** go to Godot's user folder (`~/.local/share/godot/app_userdata/Project 1337/saves` on Linux).
@@ -86,7 +91,7 @@ dotnet run --project tools/Cli -c Release -- <command>
 | Command | What it does |
 |---------|--------------|
 | `mapgen [--seed 1337] [--width 6144 --height 3072] [--provinces 3500] [--seas 450] [--countries 160] [--cultures 42] [--religions 5] [--land 0.38]` | Generates a new world into `data/` (map images, provinces, cultures, religions, start setup). |
-| `run [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]` | Runs an AI-only game headless and reports world output, crown income, unemployment and the largest countries every 10 years. `--stats` writes a yearly CSV. |
+| `run [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--demography file.csv] [--profile]` | Runs an AI-only game headless and reports world output, crown income, unemployment and the largest countries every 10 years, then the characters' demography at the end (life table, fertility, reigns, minorities, house extinction). `--stats` writes a yearly CSV of the economy, `--demography` one of the characters. |
 | `validate [--mods a,b]` | Loads all data and reports every error. |
 
 All commands take `--root <dir>` (a folder containing `data/`); by default the tool searches upward from the current directory.
@@ -107,9 +112,10 @@ Inside a mod, files mirror the layout of `data/`:
 - **Directories merge.** Every `.json` in `common/<kind>/` is read from the base game and all mods, in file name
   order. Name your file `10_my_mod.json` to load after `00_*.json`.
 - **Entries merge by id.** In registries (`terrain`, `goods`, `buildings`, `pop_classes`, `cultures`, `religions`,
-  `static_modifiers`), a later entry with the same id replaces the earlier one, and new ids are added.
+  `static_modifiers`, `traits`), a later entry with the same id replaces the earlier one, and new ids are added.
 - **Defines merge by key.** `common/defines/*.json` can set just the constants you want to change. A list value
-  (such as `population_jobs`) is replaced whole.
+  (such as `population_jobs`) is replaced whole. `common/characters/*.json` likewise replaces whole top-level
+  blocks (e.g. just `"mortality"` or `"marriage"`).
 
 **Jobs.** Output comes from jobs, defined in three places. A job is `{ "name": "Fields", "class": "peasants",
 "count": 5.6, "output": 1.43, "goods": false }`: `count` thousand jobs for pops of `class`, each thousand workers
@@ -137,6 +143,36 @@ typos fail loudly. Modifier names are checked against the list in `sim/Data/Defs
 `production_efficiency`, `manpower`, `pop_growth`, `pop_capacity`, `satisfaction`, `assimilation`, `conversion`,
 `fort_level`, `defence`, `army_morale`, `army_maintenance`, `combat_ability`, `siege_ability`, `build_cost`.
 Check a mod with `validate --mods my_mod`, which lists every problem with the file it came from.
+
+### Characters
+
+**Traits** (`common/traits/*.json`, by id): `name`, `description`, `kind` (`personality` picked at coming of age,
+`congenital` at birth, `health` caught during life, `injury` from battle), `ruler` (country modifiers while the
+character rules as an adult; shown as "Ruler: <name>"), `commander` (`combat_ability`, `army_morale` in battle),
+`skills` (`governance`, `leadership`, `statecraft` bonuses), `personality` (`ambition`, `greed`, `honour`, `piety`
+weights for later AI), `mortality` and `fertility` (multipliers), `birth_chance` (congenital), `adult_weight`
+(personality), `yearly_chance` and `min_age` (health), `recovery_chance`, `prevents_command`, `opposites`.
+
+**Rules** (`common/characters/*.json`): `majority_age`; `mortality` (`male`/`female` tables of `{ "age", "rate" }`
+steps: annual probability of death, without violence and childbirth); `violence_male` (laymen's violent deaths);
+`regicide` (per ruler-year); `maternal_death` (per birth); `sterile_couple`; `fertility` (annual birth probability
+of a fecund married woman by age); `male_birth_share`; `min_birth_interval_days`; `posthumous_birth_days`;
+`marriage` (`female_min_age`/`female_max_age`, `male_min_age`/`male_max_age`, `late_chance`, `female_last_age`,
+`male_last_age`, `preferred_gap`, `max_younger_husband`, `max_older_husband`, `cadet_generations`,
+`younger_son_marries`, `remarry_female`, `remarry_male`, `remarry_male_no_son`, `remarry_female_max_age`,
+`remarry_male_max_age`); `church` (`decision_age`, `younger_son_share`, `younger_daughter_share`, `house_size`,
+`crowding`, `max_share`); `skills` (`name`, `description`, `ruler_per_point`, `commander_per_point` for the three
+fixed skills); `personality_traits`; `regency` (country modifiers during a minority); `succession`
+(`max_generations`, `kin_search_depth`, `law_weights`, `elective_house_bonus`); `commanders` (`max_age`,
+`pitched_battle_losses`, `death_loser`, `death_winner`, `death_routed`, `wound_loser`, `wound_winner`, `maim_share`,
+`wound_trait`, `maim_trait`); `generation` (`prehistory_years`, `founder_min_age`, `founder_max_age`, `skill_mean`,
+`skill_spread`, `skill_heritability`, `skill_max`, `family_name_chance`). The base values and their sources are
+commented in `data/common/characters/00_characters.json`.
+
+**Historical rulers** (optional `history/characters.json`): `houses` (id → `name`, `culture`, `religion`,
+`country` tag), `characters` (id → `name`, `house`, `female`, `birth` and `death` as `"1300.5.1"`, `father`,
+`mother`, `spouse`, `culture`, `religion`, `country`, `skills`, `traits`, `church`) and `countries` (tag → `ruler`,
+`succession`: `male_preference`, `agnatic` or `elective`). Countries without a ruler here get a generated house.
 
 To make a new world, run `mapgen` into a scratch folder (`--root`) and ship the output files in a mod.
 

@@ -27,7 +27,13 @@ public sealed class GameState
     /// <summary>Future events (births, deaths, lords' decision days, pay days...).</summary>
     public EventQueue Events = new();
 
-    public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1;
+    /// <summary>Living characters and the dead who still matter for family history, sorted by id.</summary>
+    public List<Character> Characters = new();
+    /// <summary>Houses (dynasties), indexed by id. Never removed, so extinct houses stay in history.</summary>
+    public List<House> Houses = new();
+    public DemographyStats Demography = new();
+
+    public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
 }
 
 public sealed class ProvinceState
@@ -73,6 +79,16 @@ public sealed class Country
     public double Builder = 1;
     public int LastPeaceDay = -100000;
     public int ArmyCounter;
+
+    /// <summary>Character id of the ruler, or -1.</summary>
+    public int Ruler = -1;
+    public SuccessionLaw Succession;
+    /// <summary>True while the ruler is a minor: a regent (or a council) governs.</summary>
+    public bool Minority;
+    /// <summary>Character governing for a minor ruler, or -1 (a regency council).</summary>
+    public int Regent = -1;
+    /// <summary>Rulers in order, the current one last.</summary>
+    public List<Reign> Reigns = new();
 }
 
 public sealed class Army
@@ -88,6 +104,8 @@ public sealed class Army
     public List<int> Path = new();
     public double MoveProgress;
     public bool Retreating;
+    /// <summary>Character leading the army, or -1.</summary>
+    public int Commander = -1;
     [JsonIgnore] public bool Removed;
 }
 

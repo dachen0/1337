@@ -9,8 +9,9 @@ public partial class ArmyPanel : PanelContainer
     ColorRect swatch = null!;
     Label title = null!, men = null!, moraleText = null!, status = null!, hint = null!;
     ProgressBar morale = null!;
-    HBoxContainer actions = null!;
+    HBoxContainer actions = null!, commandRow = null!;
     int builtFor = -1;
+    (int Army, int Version, int Commander) commandFor = (-1, -1, -1);
 
     public override void _Ready()
     {
@@ -25,9 +26,11 @@ public partial class ArmyPanel : PanelContainer
         status = Ui.Text("", 13, Ui.Dim, width: 470);
         hint = Ui.Text("Right-click a province to march there.", 12, Ui.Dim);
         actions = Ui.Row(6);
+        commandRow = Ui.Row(6);
         AddChild(Ui.Column(4,
             Ui.Row(8, swatch, title, Ui.Spacer(), Ui.Btn(" x ", () => Main.I.SelectArmy(-1), "Close (Esc)")),
             Ui.Row(12, men, Ui.Text("Morale", 13), morale, moraleText),
+            commandRow,
             status,
             Ui.Row(8, actions, Ui.Spacer(), hint)));
         Visible = false;
@@ -52,6 +55,8 @@ public partial class ArmyPanel : PanelContainer
         sim.CountryMod(a.Owner, Sim.Data.ModKeys.ArmyMorale, mb);
         moraleText.TooltipText = mb.Format("Maximum morale", max) + "\n\nAn army whose morale reaches zero loses the battle and retreats.";
         status.Text = Status(sim, a);
+        var key = (a.Id, sim.CharacterVersion, a.Commander);
+        if (key != commandFor) { commandFor = key; BuildCommand(sim, a, mine); }
         hint.Visible = mine;
         if (builtFor != a.Id || actions.GetChildCount() == 0)
         {
@@ -65,6 +70,58 @@ public partial class ArmyPanel : PanelContainer
                 actions.AddChild(Ui.Btn("Disband", () => main.Do(new DisbandArmyCmd(main.Player, id)), "Send the men home. Half return to the manpower pool."));
             }
         }
+    }
+
+    /// <summary>The commander, with his effect on battles; for your own armies a list to choose another.</summary>
+    void BuildCommand(Simulation sim, Sim.State.Army a, bool mine)
+    {
+        Ui.Clear(commandRow);
+        commandRow.AddChild(Ui.Text("Commander:", 13));
+        var c = sim.Ch(a.Commander);
+        if (!mine)
+        {
+            if (c == null) commandRow.AddChild(Ui.Text("none", 13, Ui.Dim));
+            else commandRow.AddChild(CommanderLink(sim, c));
+            return;
+        }
+        var pick = new OptionButton { FocusMode = FocusModeEnum.None, TooltipText = "Rulers and grown men of the ruling house can lead armies." };
+        pick.AddThemeFontSizeOverride("font_size", 13);
+        pick.AddItem("None", 0);
+        pick.SetItemMetadata(0, -1);
+        int selected = 0;
+        foreach (var x in sim.CommanderCandidates(a.Owner))
+        {
+            var other = sim.ArmyCommandedBy(x.Id);
+            string text = $"{sim.NameOf(x)} (leadership {sim.SkillOf(x, Sim.State.Skill.Leadership)})" + (other != null && other.Id != a.Id ? $", leads the {other.Name}" : "");
+            pick.AddItem(text);
+            int index = pick.ItemCount - 1;
+            pick.SetItemMetadata(index, x.Id);
+            if (x.Id == a.Commander) selected = index;
+        }
+        pick.Selected = selected;
+        int armyId = a.Id;
+        pick.ItemSelected += i =>
+        {
+            int who = pick.GetItemMetadata((int)i).AsInt32();
+            Main.I.Do(new AssignCommanderCmd(Main.I.Player, armyId, who));
+        };
+        commandRow.AddChild(pick);
+        if (c != null) commandRow.AddChild(CommanderLink(sim, c, "Details"));
+    }
+
+    static Button CommanderLink(Simulation sim, Sim.State.Character c, string? text = null)
+    {
+        var combat = new Breakdown();
+        double cv = sim.CommanderBonus(c, Sim.Data.ModKeys.CombatAbility, combat);
+        var steady = new Breakdown();
+        double sv = sim.CommanderBonus(c, Sim.Data.ModKeys.ArmyMorale, steady);
+        string tip = combat.Format("Combat ability in battle", cv) + "\n\n" + steady.Format("Morale losses resisted", sv) +
+                     "\n\nIn a battle the commander of the largest army on each side counts. Commanders can be wounded or killed, more often when they lose.";
+        int id = c.Id;
+        var b = Ui.Btn(text ?? sim.NameOf(c), () => Main.I.Hud.Characters.Show(id), tip);
+        b.Flat = true;
+        b.AddThemeFontSizeOverride("font_size", 13);
+        return b;
     }
 
     static void MergeHere(int id)

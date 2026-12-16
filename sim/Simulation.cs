@@ -102,6 +102,7 @@ public sealed partial class Simulation
             foreach (var p in cs.Provinces) { st.Provinces[p].Owner = i; st.Provinces[p].Controller = i; }
         }
         sim.ownedDirty = true;
+        sim.Generator.NewGame();
         for (int i = 0; i < sc.Countries.Count; i++)
             foreach (var a in sc.Countries[i].Armies)
                 sim.CreateArmy(i, a.Location, a.Regiments, 1.0);
@@ -176,6 +177,9 @@ public sealed partial class Simulation
     {
         switch (e.Kind)
         {
+            case EventKind.CharacterYearly: OnCharacterYearly(e.A); break;
+            case EventKind.CharacterDeath: OnCharacterDeathEvent(e.A, (DeathCause)e.B); break;
+            case EventKind.CharacterBirth: OnCharacterBirth(e.A, e.B); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }
@@ -187,6 +191,7 @@ public sealed partial class Simulation
         Run("monthly_economy", MonthlyEconomy);
         Run("reinforce", ReinforceArmies);
         Run("stray_control", FixStrayControl);
+        Run("characters", MonthlyCharacters);
         State.Truces.RemoveAll(t => t.Until <= State.Day);
         State.Offers.RemoveAll(o => State.Day - o.Day > D.OfferExpiryDays);
     }
@@ -194,6 +199,7 @@ public sealed partial class Simulation
     void YearlyUpdate()
     {
         YearlyPopulation();
+        Run("prune_characters", PruneCharacters);
     }
 
     // ------------------------------------------------------------------ lookups
