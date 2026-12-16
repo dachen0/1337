@@ -557,7 +557,7 @@ public sealed partial class Simulation
         }
         var army = Make(); var wars = Make(); var characters = Make();
         foreach (var a in State.Armies) if (!a.Removed && a.Owner >= 0 && a.Owner < n) army[a.Owner + 1] += a.Men;
-        foreach (var w in State.Wars) { wars[w.Attacker + 1]++; wars[w.Defender + 1]++; }
+        foreach (var w in State.Wars) { foreach (int x in w.Attackers) wars[x + 1]++; foreach (int x in w.Defenders) wars[x + 1]++; }
         foreach (var ch in State.Characters) if (ch.Alive && ch.Country >= 0 && ch.Country < n) characters[ch.Country + 1]++;
         var income = Make(); var expenses = Make(); var treasury = Make(); var manpower = Make(); var provinces = Make();
         for (int c = 0; c < n; c++)

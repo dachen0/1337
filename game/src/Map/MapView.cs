@@ -1,6 +1,7 @@
 using Godot;
 using Sim;
 using Sim.Data;
+using Sim.State;
 
 namespace Game;
 
@@ -156,6 +157,7 @@ public partial class MapView : Node2D
         var map = data!.Map;
         focusNeighbors = focus >= 0 ? new HashSet<int>(s.NeighborCountries(focus)) : new HashSet<int>();
         if (Mode is MapMode.Population or MapMode.Economy) scaleMax = Percentile95(s, map);
+        if (Mode == MapMode.Diplomacy) PrepareDiplomacy(s, focus);
         foreach (var c in s.State.Countries) Put(countryColors, c.Id, Ui.Rgb(c.Color));
         for (int p = 0; p < map.Count; p++)
         {
@@ -244,15 +246,55 @@ public partial class MapView : Node2D
             case MapMode.Rainfall:
                 return GeoUi.RainColor(s, p);
             case MapMode.Diplomacy:
-            {
-                if (focus < 0 || ps.Owner < 0) return new Color(0.78f, 0.75f, 0.68f);
-                if (ps.Owner == focus) return new Color(0.35f, 0.70f, 0.38f);
-                if (s.AtWar(focus, ps.Owner)) return new Color(0.85f, 0.30f, 0.25f);
-                if (s.TruceBetween(focus, ps.Owner) != null) return new Color(0.92f, 0.68f, 0.30f);
-                if (focusNeighbors.Contains(ps.Owner)) return new Color(0.70f, 0.66f, 0.58f);
-                return new Color(0.80f, 0.77f, 0.70f);
-            }
+                return DiplomacyColor(s, p, ps.Owner, focus);
         }
         return Unowned;
+    }
+
+    // ------------------------------------------------------------------ diplomacy mode
+
+    Color[] relationColor = Array.Empty<Color>();
+    bool[] dynasticClaim = Array.Empty<bool>();
+
+    /// <summary>One colour per country for the focus country's relations, worked out once per refresh.</summary>
+    void PrepareDiplomacy(Simulation s, int focus)
+    {
+        int n = s.State.Countries.Count;
+        relationColor = new Color[n];
+        dynasticClaim = new bool[n];
+        if (focus < 0) return;
+        for (int c = 0; c < n; c++)
+        {
+            if (!s.State.Countries[c].Alive) continue;
+            dynasticClaim[c] = c != focus && s.DynasticClaim(focus, c) != null;
+            relationColor[c] =
+                c == focus ? new Color(0.35f, 0.70f, 0.38f)
+                : s.OverlordOf(c) == focus ? new Color(0.58f, 0.80f, 0.50f)
+                : s.OverlordOf(focus) == c ? new Color(0.60f, 0.45f, 0.75f)
+                : s.AtWar(focus, c) ? new Color(0.85f, 0.30f, 0.25f)
+                : s.SameSide(focus, c) ? new Color(0.30f, 0.68f, 0.72f)
+                : s.Allied(focus, c) ? new Color(0.32f, 0.50f, 0.86f)
+                : s.GuaranteeBy(focus, c) != null || s.GuaranteeBy(c, focus) != null ? new Color(0.58f, 0.72f, 0.92f)
+                : s.TruceBetween(focus, c) != null ? new Color(0.92f, 0.68f, 0.30f)
+                : Neutral(s.Opinion(c, focus), focusNeighbors.Contains(c));
+        }
+    }
+
+    /// <summary>Grey, tinted a little toward green or red by the country's opinion of the focus country.</summary>
+    static Color Neutral(double opinion, bool neighbour)
+    {
+        var grey = neighbour ? new Color(0.72f, 0.69f, 0.62f) : new Color(0.80f, 0.77f, 0.70f);
+        float t = (float)Math.Clamp(Math.Abs(opinion) / 100, 0, 1) * 0.45f;
+        return grey.Lerp(opinion >= 0 ? new Color(0.55f, 0.75f, 0.50f) : new Color(0.80f, 0.50f, 0.45f), t);
+    }
+
+    Color DiplomacyColor(Simulation s, int p, int owner, int focus)
+    {
+        if (focus < 0 || owner < 0 || owner >= relationColor.Length) return new Color(0.78f, 0.75f, 0.68f);
+        var col = relationColor[owner];
+        // Land the focus country claims, unless it is already at war over it.
+        if (owner != focus && !s.AtWar(focus, owner) && (dynasticClaim[owner] || s.LostClaim(focus, p) || s.CulturalClaims(focus).Contains(p)))
+            return col.Lerp(new Color(0.88f, 0.45f, 0.62f), 0.7f);
+        return col;
     }
 }

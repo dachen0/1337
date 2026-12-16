@@ -20,16 +20,32 @@ public sealed partial class Simulation
     {
         if (a.Retreating) return false;
         var b = BattleAt(a.Location);
-        return b != null && (b.Attacker == a.Owner || b.Defender == a.Owner);
+        return b != null && BattleSideOf(b, a.Owner) != 0;
     }
 
-    /// <summary>Military access rule: own or occupied land, enemies at war, or unowned land.</summary>
+    /// <summary>+1 if the country fights for the battle's attacking side (its lead country or a co-belligerent), -1 defending, 0 neither.</summary>
+    public int BattleSideOf(Battle b, int c)
+    {
+        if (c == b.Attacker || (SameSide(c, b.Attacker) && AtWar(c, b.Defender))) return 1;
+        if (c == b.Defender || (SameSide(c, b.Defender) && AtWar(c, b.Attacker))) return -1;
+        return 0;
+    }
+
+    /// <summary>Can the country lay siege to the province: held by an enemy, and owned by itself, an enemy or a co-belligerent.</summary>
+    public bool CanBesiege(int c, int p)
+    {
+        var ps = State.Provinces[p];
+        if (ps.Controller < 0 || !AtWar(c, ps.Controller)) return false;
+        return ps.Owner == c || AtWar(c, ps.Owner) || SameSide(c, ps.Owner);
+    }
+
+    /// <summary>Military access rule: own or occupied land, enemies at war, co-belligerents' land, or unowned land.</summary>
     public bool CanEnter(int country, int p)
     {
         if (Map.Provinces[p].Sea) return false;
         var ps = State.Provinces[p];
         if (ps.Owner < 0 || ps.Owner == country || ps.Controller == country) return true;
-        return AtWar(country, ps.Owner) || AtWar(country, ps.Controller);
+        return AtWar(country, ps.Owner) || AtWar(country, ps.Controller) || SameSide(country, ps.Owner);
     }
 
     public bool HasEnemyArmy(int country, int p)
@@ -260,22 +276,27 @@ public sealed partial class Simulation
 
     void StartBattle(int p, int countryA, int countryB)
     {
+        // The side of the province's controller (or its co-belligerents) defends.
         int controller = State.Provinces[p].Controller;
-        int defender = controller == countryB ? countryB : controller == countryA ? countryA : Math.Min(countryA, countryB);
+        bool bHolds = controller == countryB || SameSide(controller, countryB);
+        bool aHolds = controller == countryA || SameSide(controller, countryA);
+        int defender = bHolds ? countryB : aHolds ? countryA : Math.Min(countryA, countryB);
         int attacker = defender == countryA ? countryB : countryA;
         var b = new Battle { Id = State.NextBattleId++, Province = p, Attacker = attacker, Defender = defender, StartDay = State.Day };
-        b.StartMenAttacker = SideMen(p, attacker);
-        b.StartMenDefender = SideMen(p, defender);
+        b.StartMenAttacker = Side(p, attacker, defender).Sum(a => a.Men);
+        b.StartMenDefender = Side(p, defender, attacker).Sum(a => a.Men);
         State.Battles.Add(b);
         foreach (var a in ArmiesAt(p))
-            if (!a.Retreating && (a.Owner == attacker || a.Owner == defender)) { a.Path.Clear(); a.MoveProgress = 0; }
+            if (!a.Retreating && BattleSideOf(b, a.Owner) != 0) { a.Path.Clear(); a.MoveProgress = 0; }
         ArmyVersion++;
     }
 
-    List<Army> Side(int p, int country)
+    /// <summary>Armies at the province fighting for the lead country against the foe: its own and its co-belligerents'.</summary>
+    List<Army> Side(int p, int country, int foe)
     {
         var l = new List<Army>();
-        foreach (var a in ArmiesAt(p)) if (a.Owner == country && !a.Retreating && !a.Removed) l.Add(a);
+        foreach (var a in ArmiesAt(p))
+            if (!a.Retreating && !a.Removed && (a.Owner == country || (SameSide(a.Owner, country) && AtWar(a.Owner, foe)))) l.Add(a);
         return l;
     }
 
@@ -295,8 +316,8 @@ public sealed partial class Simulation
 
     void BattleRound(Battle b)
     {
-        var att = Side(b.Province, b.Attacker);
-        var def = Side(b.Province, b.Defender);
+        var att = Side(b.Province, b.Attacker, b.Defender);
+        var def = Side(b.Province, b.Defender, b.Attacker);
         if (att.Count == 0 || def.Count == 0 || !AtWar(b.Attacker, b.Defender))
         {
             State.Battles.Remove(b);
@@ -361,13 +382,16 @@ public sealed partial class Simulation
         if (war != null)
         {
             double gain = Math.Clamp(loserLosses / 1000.0 * D.BattleScorePerThousand, 1, D.MaxBattleScoreGain);
-            war.BattleScore += winner == war.Attacker ? gain : -gain;
+            war.BattleScore += SideOf(war, winner) > 0 ? gain : -gain;
             war.BattleScore = Math.Clamp(war.BattleScore, -D.MaxBattleScore, D.MaxBattleScore);
         }
+        var winners = (attLost ? def : att).Select(a => a.Owner).Distinct().ToArray();
+        var losing = losers.Select(a => a.Owner).Distinct().ToArray();
+        string Names(int lead, int[] all) => all.Length > 1 ? $"{CountryName(lead)} and allies" : CountryName(lead);
         Post(MessageKind.War,
-            $"Battle of {ProvinceName(b.Province)}: {CountryName(winner)} defeated {CountryName(loser)} " +
+            $"Battle of {ProvinceName(b.Province)}: {Names(winner, winners)} defeated {Names(loser, losing)} " +
             $"(losses {loserLosses / 1000:F1}k vs {winnerLosses / 1000:F1}k).",
-            winner, loser);
+            winners.Concat(losing).Distinct().ToArray());
         ChronicleBattle(b, winner, att, def);
         State.Battles.Remove(b);
         double startW = attLost ? b.StartMenDefender : b.StartMenAttacker, startL = attLost ? b.StartMenAttacker : b.StartMenDefender;
@@ -421,8 +445,7 @@ public sealed partial class Simulation
             {
                 if (a.Retreating || a.Path.Count > 0) continue;
                 int c = a.Owner;
-                if (!AtWar(c, ps.Controller)) continue;
-                if (ps.Owner != c && !AtWar(c, ps.Owner)) continue;
+                if (!CanBesiege(c, p)) continue;
                 double men = SideMen(p, c);
                 if (men > best) { best = men; besieger = c; }
             }
@@ -438,14 +461,21 @@ public sealed partial class Simulation
                 ps.SiegeRequired = (D.SiegeBaseDays + FortLevel(p) * D.SiegeDaysPerFortLevel) * Rng.Range(0.8, 1.2);
                 ps.SiegeStartDay = State.Day;
             }
+            // Co-belligerents' armies standing here help the siege.
+            foreach (var a in here)
+                if (a.Owner != besieger && !a.Retreating && a.Path.Count == 0 && SameSide(a.Owner, besieger) && AtWar(a.Owner, ps.Controller)) best += a.Men;
             if (best < D.MinSiegeMen) continue;
             ps.SiegeProgress += Math.Max(0.1, 1 + CountryMod(besieger, ModKeys.SiegeAbility));
             ps.SiegeProgress += SiegeStarvation(p);
             if (ps.SiegeProgress < ps.SiegeRequired) continue;
 
             int previous = ps.Controller;
-            SetController(p, besieger);
-            if (ps.Owner == besieger)
+            // An ally's province taken back from the enemy returns to its owner.
+            bool forOwner = ps.Owner != besieger && SameSide(besieger, ps.Owner) && AtWar(ps.Owner, previous);
+            SetController(p, forOwner ? ps.Owner : besieger);
+            if (forOwner)
+                Post(MessageKind.Good, $"{CountryName(besieger)} freed {ProvinceName(p)} for its ally {CountryName(ps.Owner)}.", besieger, ps.Owner, previous);
+            else if (ps.Owner == besieger)
                 Post(MessageKind.Good, $"{CountryName(besieger)} liberated {ProvinceName(p)}.", besieger, previous);
             else
                 Post(MessageKind.War, $"{CountryName(besieger)} occupied {ProvinceName(p)} ({CountryName(ps.Owner)}).", besieger, ps.Owner);

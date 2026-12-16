@@ -210,8 +210,7 @@ public class ChronicleTests
         sim.SetController(p, a);
         sim.Post(MessageKind.War, $"{nameA} occupied {sim.ProvinceName(p)} ({nameB}).", a, b);
         var war = sim.WarBetween(a, b)!;
-        typeof(Simulation).GetMethod("ApplyPeace", BindingFlags.NonPublic | BindingFlags.Instance)!
-            .Invoke(sim, new object[] { war, a, new[] { p }, 0.0 });
+        sim.ApplyPeace(war, a, b, new PeaceTerms(a, new[] { p }, 0));
         Assert.Equal(a, sim.State.Provinces[p].Owner);
 
         // The year ends; its row closes.
