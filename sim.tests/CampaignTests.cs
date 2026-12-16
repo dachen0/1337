@@ -181,6 +181,8 @@ public class CampaignTests
     {
         // Without markets: their customs make crowns richer and armies larger, and on this small world the extra
         // battles outweigh attrition for most seeds (markets on, seeds 11-16: attrition 11-35k, battle 13-35k).
+        // Seed 12 since diplomacy round 2 (more wars of great powers): attrition leads in seeds 12-15, and seeds 11
+        // and 16 fall short by under 4%; on the full map the ratio is 2.5 (plausibility, four seeds).
         var sim = Simulation.NewGame(w.DataNoMarkets, 12);
         // 30 years: with armies sized by the crown's budget (Finance.cs) the small test world sees few campaigns, and
         // over 15 years a single bloody battle can outweigh them (seeds 11–14 all held over 30 before know-how; with

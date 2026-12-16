@@ -200,7 +200,8 @@ public class DiplomacyTests
         {
             int other = provs[1];
             double overreach = sim.PeaceCost(war, b, new PeaceTerms(a, new[] { other }));
-            double plain = sim.D.ProvinceBaseCost + 100 * sim.ProvinceValue(other) / sim.CountryValue(b);
+            double mean = sim.CountryValue(b) / sim.ProvincesOf(b).Count;
+            double plain = sim.D.ProvinceWarScore * Math.Clamp(sim.ProvinceValue(other) / mean, 0.5, 2);
             double factor = sim.D.UnoccupiedProvinceCostFactor * (sim.Claims(a, other) ? sim.D.ClaimedCostFactor : sim.D.OverreachCostFactor);
             Assert.Equal(plain * factor, overreach, 6);
         }
