@@ -1,0 +1,67 @@
+// Character traits. Keys:
+//   name, description, kind: personality (picked at majority), congenital (at birth), health (caught), injury (battle)
+//   ruler: country modifiers while the character rules as an adult (source "Ruler: <name>")
+//   commander: combat_ability / army_morale while leading an army in battle
+//   skills: added to governance / leadership / statecraft
+//   personality: weights for later AI (ambition, greed, honour, piety)
+//   mortality, fertility: multipliers; birth_chance; adult_weight; yearly_chance + min_age; recovery_chance;
+//   prevents_command; opposites
+// Mortality multipliers stack on the calibrated life table, so keep them roughly balanced (robust vs frail).
+{
+  // ---- personality
+  "just":        { "name": "Just", "description": "Judges fairly and keeps the law.", "adult_weight": 1,
+                   "ruler": { "satisfaction": 0.03 }, "personality": { "honour": 0.6 }, "opposites": ["arbitrary"] },
+  "arbitrary":   { "name": "Arbitrary", "description": "Rules by whim; the law is what pleases.", "adult_weight": 1,
+                   "ruler": { "satisfaction": -0.03, "tax_efficiency": 0.02 }, "personality": { "honour": -0.4 } },
+  "diligent":    { "name": "Diligent", "description": "Reads the accounts and sits in council.", "adult_weight": 1,
+                   "skills": { "governance": 1 }, "ruler": { "tax_efficiency": 0.03, "build_cost": -0.05 } , "opposites": ["idle"] },
+  "idle":        { "name": "Idle", "description": "Leaves the business of the realm to others.", "adult_weight": 1,
+                   "skills": { "governance": -1 }, "ruler": { "tax_efficiency": -0.03 } },
+  "pious":       { "name": "Pious", "description": "Endows churches and keeps the fasts.", "adult_weight": 1,
+                   "ruler": { "satisfaction": 0.02, "conversion": 0.002 }, "personality": { "piety": 0.8 }, "opposites": ["worldly"] },
+  "worldly":     { "name": "Worldly", "description": "More at home at the feast than at mass.", "adult_weight": 1,
+                   "ruler": { "production_efficiency": 0.02 }, "personality": { "piety": -0.6 } },
+  "bold":        { "name": "Bold", "description": "First into the fight.", "adult_weight": 1,
+                   "skills": { "leadership": 1 }, "ruler": { "army_morale": 0.05 }, "commander": { "combat_ability": 0.05 },
+                   "personality": { "honour": 0.2 }, "opposites": ["timid"] },
+  "timid":       { "name": "Timid", "description": "Avoids danger, and battle.", "adult_weight": 1,
+                   "skills": { "leadership": -1 }, "ruler": { "army_morale": -0.05 }, "commander": { "combat_ability": -0.05, "army_morale": -0.05 } },
+  "ambitious":   { "name": "Ambitious", "description": "Wants more than they have.", "adult_weight": 1,
+                   "ruler": { "build_cost": -0.05, "satisfaction": -0.01 }, "personality": { "ambition": 0.8 }, "opposites": ["content"] },
+  "content":     { "name": "Content", "description": "Asks little of the world.", "adult_weight": 1,
+                   "ruler": { "satisfaction": 0.01 }, "personality": { "ambition": -0.6 } },
+  "grasping":    { "name": "Grasping", "description": "Squeezes every penny from land and people.", "adult_weight": 1,
+                   "ruler": { "tax_efficiency": 0.05, "satisfaction": -0.03 }, "personality": { "greed": 0.8 }, "opposites": ["openhanded"] },
+  "openhanded":  { "name": "Openhanded", "description": "Generous with gifts and favours.", "adult_weight": 1,
+                   "ruler": { "tax_efficiency": -0.03, "satisfaction": 0.03 }, "personality": { "greed": -0.6 } },
+  "shrewd":      { "name": "Shrewd", "description": "Reads people and their motives.", "adult_weight": 0.8,
+                   "skills": { "statecraft": 2 }, "opposites": ["trusting"] },
+  "trusting":    { "name": "Trusting", "description": "Believes what they are told.", "adult_weight": 0.8,
+                   "skills": { "statecraft": -1 }, "personality": { "honour": 0.3 } },
+
+  // ---- congenital
+  "robust":      { "name": "Robust", "description": "Strong in body; rarely ill.", "kind": "congenital", "birth_chance": 0.05,
+                   "mortality": 0.8, "opposites": ["frail"] },
+  "frail":       { "name": "Frail", "description": "Sickly since birth.", "kind": "congenital", "birth_chance": 0.04,
+                   "mortality": 1.5, "fertility": 0.8 },
+  "quick":       { "name": "Quick-witted", "description": "Learns fast.", "kind": "congenital", "birth_chance": 0.06,
+                   "skills": { "governance": 1, "leadership": 1, "statecraft": 1 }, "opposites": ["slow"] },
+  "slow":        { "name": "Slow-witted", "description": "Learns with difficulty.", "kind": "congenital", "birth_chance": 0.05,
+                   "skills": { "governance": -1, "leadership": -1, "statecraft": -1 } },
+
+  // ---- health
+  "ill":         { "name": "Ill", "description": "A lasting illness.", "kind": "health", "yearly_chance": 0.03, "min_age": 16,
+                   "recovery_chance": 0.6, "mortality": 1.8, "skills": { "governance": -1 }, "prevents_command": true },
+  "infirm":      { "name": "Infirm", "description": "Old age has taken its toll.", "kind": "health", "yearly_chance": 0.05, "min_age": 60,
+                   "mortality": 1.2, "skills": { "governance": -1, "leadership": -2 }, "prevents_command": true },
+  // Incapacity produced faction, not merely weak rule (research §6: Charles VI of France, Henry VI of England).
+  "mad":         { "name": "Mad", "description": "Bouts of madness; the court splits into factions.", "kind": "health",
+                   "yearly_chance": 0.002, "min_age": 16, "recovery_chance": 0.05, "prevents_command": true,
+                   "skills": { "governance": -3, "statecraft": -3 }, "ruler": { "tax_efficiency": -0.1, "satisfaction": -0.05 } },
+
+  // ---- injury
+  "wounded":     { "name": "Wounded", "description": "Recovering from a wound taken in battle.", "kind": "injury",
+                   "recovery_chance": 0.6, "mortality": 1.5, "skills": { "leadership": -1 }, "prevents_command": true },
+  "maimed":      { "name": "Maimed", "description": "Lost an eye or a hand in battle.", "kind": "injury",
+                   "mortality": 1.1, "skills": { "leadership": -1 }, "commander": { "army_morale": 0.03 } }
+}

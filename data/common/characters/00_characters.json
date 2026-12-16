@@ -1,0 +1,135 @@
+// Demography and character rules. Files in common/characters/ are merged by top-level key (like defines), so a
+// mod can replace one table or block from its own file (e.g. 10_my_mod.json).
+// Rates follow docs/research/demography_and_succession.md ("research" below), which models the late-medieval
+// European elite (c. 1300-1500). Ages are whole years; a table step applies from its age until the next step.
+{
+  // Rulers under this age have a regent (or a council); adults marry, command and get their personality traits.
+  "majority_age": 16,
+
+  // Annual probability of dying, by age (band 0 = dying before the first birthday), WITHOUT violence and childbirth,
+  // which are separate hazards below. Research: mortality_male_nonviolent / mortality_female_nonmaternal (fitted to
+  // Hollingsworth 1957 and Cummins 2014), multiplied by 0.9 because plague years will be a separate system.
+  "mortality": {
+    "male": [
+      { "age": 0,  "rate": 0.198 }, { "age": 1,  "rate": 0.0405 }, { "age": 5,  "rate": 0.0108 },
+      { "age": 15, "rate": 0.0117 }, { "age": 25, "rate": 0.0162 }, { "age": 35, "rate": 0.0198 },
+      { "age": 45, "rate": 0.027 }, { "age": 55, "rate": 0.045 }, { "age": 65, "rate": 0.081 }, { "age": 75, "rate": 0.171 }
+    ],
+    "female": [
+      { "age": 0,  "rate": 0.18 }, { "age": 1,  "rate": 0.0387 }, { "age": 5,  "rate": 0.0108 },
+      { "age": 15, "rate": 0.0108 }, { "age": 25, "rate": 0.0144 }, { "age": 35, "rate": 0.018 },
+      { "age": 45, "rate": 0.0243 }, { "age": 55, "rate": 0.0405 }, { "age": 65, "rate": 0.0765 }, { "age": 75, "rate": 0.162 }
+    ]
+  },
+  // Background violent death of laymen (feuds, tournaments, hunting, executions, and the battles that the
+  // simulation's own wars do not cover). Research: violent_hazard_male_typical (about 28% of adult male deaths violent
+  // before 1550), times 0.9: deaths of commanders in the game's battles are rolled separately (see "commanders"), but
+  // in 100-year test runs they are only about a tenth of violent deaths, so most of the hazard stays here.
+  "violence_male": [
+    { "age": 0, "rate": 0 }, { "age": 15, "rate": 0.0063 }, { "age": 25, "rate": 0.0126 }, { "age": 35, "rate": 0.0126 },
+    { "age": 45, "rate": 0.0099 }, { "age": 55, "rate": 0.0054 }, { "age": 65, "rate": 0.0018 }, { "age": 75, "rate": 0 }
+  ],
+  // Annual probability that a ruler is murdered. Research: regicide_rate 0.005 per ruler-year (1305-1500).
+  "regicide": 0.005,
+
+  // Research: maternal_death_per_birth 0.013 (Podd 2020: 13-22 per 1,000 among aristocratic Englishwomen).
+  "maternal_death": 0.013,
+  // Research: p_couple_sterile 0.13 (13-14% of marriages childless).
+  "sterile_couple": 0.13,
+  // Annual probability of a live birth for a fecund married woman, by her age. Research: marital_fertility_by_age
+  // (Coale-Trussell shape, scaled to 4.4-5.1 births per first marriage).
+  "fertility": [
+    { "age": 0, "rate": 0 }, { "age": 15, "rate": 0.30 }, { "age": 20, "rate": 0.47 }, { "age": 25, "rate": 0.44 },
+    { "age": 30, "rate": 0.38 }, { "age": 35, "rate": 0.28 }, { "age": 40, "rate": 0.12 }, { "age": 45, "rate": 0.02 },
+    { "age": 50, "rate": 0 }
+  ],
+  "male_birth_share": 0.512,
+  "min_birth_interval_days": 330,  // physiological minimum; the yearly rates already carry the usual 18-24 month spacing
+  "posthumous_birth_days": 280,
+
+  "marriage": {
+    // First marriages spread evenly over [min, max]. Research: women about 16 (age_first_marriage_female),
+    // male heirs about 21 (age_first_marriage_male_heir); husbands about 5 years older (Hollingsworth: 5.3).
+    "female_min_age": 15, "female_max_age": 17,
+    "male_min_age": 19, "male_max_age": 23,
+    "late_chance": 0.25,             // yearly chance for those still single after max age
+    "female_last_age": 35, "male_last_age": 50,
+    "preferred_gap": 5,
+    "max_younger_husband": 5, "max_older_husband": 25,
+    // Men whose own line split from the house head's line more than this many generations up no longer marry in the
+    // model (the record stops following the branch). 1: the head's sons and brothers marry, nephews do not, so a cadet
+    // branch is followed for two generations. Research, modelling note 4: drop untitled cadets after 2-3 generations.
+    "cadet_generations": 1,
+    // Chance that a younger son who stays out of the church ever marries. Research §3: in Poitou 77% of eldest sons
+    // married against 39% of younger sons; with 30% of younger sons in the church, 0.39 / 0.70 = 0.55.
+    "younger_son_marries": 0.55,
+    // Chance to ever remarry, rolled when the spouse dies. Research: widow_remarriage_share 0.35; widowers remarried
+    // readily, and quickly when they had no son.
+    "remarry_female": 0.35, "remarry_male": 0.5, "remarry_male_no_son": 0.8,
+    "remarry_female_max_age": 45, "remarry_male_max_age": 60
+  },
+
+  "church": {
+    // Research: share_children_unmarried_church: sons 0.30, daughters 0.15 (German princely houses about 0.5).
+    "decision_age": 12,
+    "younger_son_share": 0.30,
+    "younger_daughter_share": 0.15,
+    // Large houses send more children to the church (shares grow by "crowding" per multiple of house_size living
+    // members, up to max_share). This keeps the number of tracked characters bounded (research, modelling note 4).
+    "house_size": 24,
+    "crowding": 1.0,
+    "max_share": 0.9
+  },
+
+  // The three skills are fixed by the code; names and effects are data. Effects are per point above or below the
+  // average (generation.skill_mean) and show in breakdowns as e.g. "Ruler's governance (7)".
+  "skills": {
+    "governance": {
+      "name": "Governance",
+      "description": "Running a household, a treasury and a realm.",
+      "ruler_per_point": { "tax_efficiency": 0.015 }
+    },
+    "leadership": {
+      "name": "Leadership",
+      "description": "Leading men in war.",
+      "ruler_per_point": { "army_morale": 0.02 },
+      "commander_per_point": { "combat_ability": 0.03, "army_morale": 0.02 }
+    },
+    "statecraft": {
+      "name": "Statecraft",
+      "description": "Handling lords, prelates and towns (more uses with lords).",
+      "ruler_per_point": { "satisfaction": 0.006 }
+    }
+  },
+  "personality_traits": 2,
+
+  // While a minor rules. Research: minorities meant council or uncle government, faction and alienation of crown
+  // resources, but did not automatically lose the realm.
+  "regency": { "tax_efficiency": -0.06, "satisfaction": -0.03 },
+
+  "succession": {
+    "max_generations": 4,             // collateral heirs up to third cousins of the ruler
+    "kin_search_depth": 10,
+    // Laws for countries the scenario does not set.
+    "law_weights": { "male_preference": 0.6, "agnatic": 0.25, "elective": 0.15 },
+    "elective_house_bonus": 2         // electors' preference for the ruling house, in skill points
+  },
+
+  "commanders": {
+    "max_age": 65,
+    // Per battle, for the commander of each army on each side, in a pitched battle where a side loses
+    // pitched_battle_losses of its men; smaller fights scale the chances down. An army destroyed outright: death_routed.
+    "pitched_battle_losses": 0.3,
+    "death_loser": 0.08, "death_winner": 0.02, "death_routed": 0.25,
+    "wound_loser": 0.15, "wound_winner": 0.06, "maim_share": 0.25,
+    "wound_trait": "wounded", "maim_trait": "maimed"
+  },
+
+  "generation": {
+    // Generated houses are founded this many years before the start date and lived through to it.
+    "prehistory_years": 60,
+    "founder_min_age": 20, "founder_max_age": 45,
+    "skill_mean": 5, "skill_spread": 2, "skill_heritability": 0.3, "skill_max": 10,
+    "family_name_chance": 0.6
+  }
+}
