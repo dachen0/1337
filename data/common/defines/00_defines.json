@@ -117,7 +117,7 @@
   "aim_grace_months": 12,
   "max_aim_provinces": 3,
   "overreach_cost_factor": 1.5,     // peace cost of land beyond the declared aim
-  "province_base_cost": 8,           // added for every province ceded: rulers gave up land only when beaten
+  "province_war_score": 10,         // a province of the giver's average value costs this much war score (×0.5–2 by value)
   "young_war_resolve": 20,          // willingness lost at the start of a war, fading over the first year
   "army_resolve": 15,               // willingness lost while our side's strength still matches the enemy's
   "claimed_cost_factor": 0.8,       // peace cost of land the beneficiary has a claim on
@@ -177,5 +177,27 @@
   "season_end_months": 14,          // one-season wars: most conflicts ended in their first or second calendar year (R3 §1)
   "season_end_war_score": 10,
   "season_end_willingness": 20,
-  "ai_season_end_talk_chance": 0.3
+  "ai_season_end_talk_chance": 0.3,
+  // Standing disputes: truces inside wars (docs/design/diplomacy.md)
+  "dispute_truce_years": 2,         // R3: first truces 0.75-5 years (Calais 9 months, Malestroit 3.7, Tours 2)
+  "dispute_renew_years": 3,         // Leulinghem 1389: 3 years, extended by 5, then 19
+  "dispute_score_kept": 0.5,
+  "dispute_lapse_years": 25,        // a generation
+  "truce_ease": 10,
+  "dispute_opinion": -15,
+  "ai_truce_breach_chance": 0.004,  // tuned to R3's 0.05-0.15 breaches per truce-year
+  "ai_resume_chance": 0.15,
+  "ai_junior_dispute_leave_chance": 0.05,
+  "ai_dispute_truce_chance": 0.7,
+  "ai_dispute_keep_desire": 0.25,
+  "ai_dispute_min_months": 9,
+  "ai_renew_chance": 0.7,
+  "ai_settle_chance": 0.2,
+  "call_depth_penalty": 40,
+  "max_call_depth": 2,
+  "homage_value_ratio": 0.35,
+  "homage_absorb_years": 12,
+  "homage_absorb_ratio": 0.3,
+  "ai_homage_absorb_chance": 0.1,
+  "proposal_expiry_days": 60
 }

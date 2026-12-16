@@ -277,7 +277,7 @@ public sealed partial class Simulation
         local = land;
         land += nb;
         b?.Note($"Season ×{food:F2}, terrain ×{terr:F2}" + (ps.Devastation > 0.005 ? $", devastation ×{dev:F2}" : ""));
-        double sea = FriendlySea(p, country) ? D.SupplySeaMen * (1 - 0.6 * SeasonWinter(p)) : 0;
+        double sea = SeaSupplyRoute(p, country) ? D.SupplySeaMen * (1 - 0.6 * SeasonWinter(p)) : 0; // Sea.cs: a sea route no enemy commands
         if (sea > 0) b?.Add("By sea", sea);
         b?.Add("Carried and grazed", D.SupplyBaseMen);
         double cap = D.SupplyBaseMen + land + sea;
@@ -333,7 +333,7 @@ public sealed partial class Simulation
             if (ps.Owner >= 0 && ps.Owner == ps.Controller) realmCap[ps.Owner] += RealmShare(p, SeasonFood(p));
         }
         foreach (var a in State.Armies)
-            if (!a.Removed && SuppliesAsFriend(a.Location, a.Owner)) realmLoad[a.Owner] += a.Men;
+            if (!a.Removed && a.Fleet == 0 && SuppliesAsFriend(a.Location, a.Owner)) realmLoad[a.Owner] += a.Men;
     }
 
     public SupplyInfo Supply(Army a, Breakdown? b = null)
@@ -430,7 +430,7 @@ public sealed partial class Simulation
         for (int i = 0; i < armies.Count; i++)
         {
             var a = armies[i];
-            if (a.Removed) continue;
+            if (a.Removed || a.Fleet > 0) continue; // aboard: shipboard sickness instead (SeaFleets.cs)
             a.CampDays = a.Path.Count == 0 ? a.CampDays + 1 : 0;
             var sup = Supply(a);
             ApplyAttrition(a, sup);
@@ -516,11 +516,13 @@ public sealed partial class Simulation
     /// garrison's stores (laid in at the start, fuller after the harvest) run out, hunger speeds the surrender.
     /// Returns extra siege progress for today.
     /// </summary>
-    double SiegeStarvation(int p)
+    internal double SiegeStarvation(int p)
     {
         var ps = State.Provinces[p];
         AddDevastation(ps, D.DevastationSiege / 30);
-        double over = State.Day - ps.SiegeStartDay - SiegeStoreDays(p);
+        // The sea (Sea.cs): a port supplied by ship does not starve; a convoy through a blockade refills its stores.
+        if (SeaOn && SeaResupply(p)) return 0;
+        double over = State.Day - Math.Max(ps.SiegeStartDay, SeaOn ? LastSeaRelief(p) : int.MinValue) - SiegeStoreDays(p);
         if (over <= 0) return 0;
         return D.SiegeStarvation * Math.Min(1, over / Math.Max(1, D.SiegeStarvationRampDays));
     }
@@ -559,6 +561,7 @@ public sealed partial class Simulation
         var a = FindArmy(c.ArmyId);
         if (a == null || a.Owner != c.Country) return CommandResult.Fail("Not your army");
         if (a.Retreating) return CommandResult.Fail("The army is retreating");
+        if (a.Fleet > 0) return CommandResult.Fail("The army is aboard a fleet: land it first");
         if (InBattle(a)) return CommandResult.Fail("The army is in battle");
         if (c.Regiments < 1 || c.Regiments >= a.Regiments) return CommandResult.Fail("Split off between 1 and all but one of the regiments");
         double men = a.Men * c.Regiments / a.Regiments;

@@ -34,7 +34,18 @@ public sealed class CultureNames
         return pool[Math.Min(pool.Length - 1, (int)(pool.Length * u * u))];
     }
 
-    public string HouseName(Rng rng) => style.Make(rng, 2, 3);
+    public string HouseName(Rng rng) => houses.Length > 0 ? houses[rng.Next(houses.Length)] : style.Make(rng, 2, 3);
+
+    readonly string[] houses = Array.Empty<string>();
+
+    /// <summary>Names a culture lists itself (a real-world culture): given names most common first, and house names.</summary>
+    public CultureNames(string cultureId, IReadOnlyList<string> male, IReadOnlyList<string> female, IReadOnlyList<string> houseNames)
+    {
+        style = new NameStyle(new Rng(Hash(cultureId)));
+        Male = male.ToArray();
+        Female = female.ToArray();
+        houses = houseNames.ToArray();
+    }
 
     static string[] Choose(Rng rng, string[] from, int n)
     {
@@ -100,7 +111,7 @@ internal sealed class CharacterGenerator
         St.Day = start - R.Generation.PrehistoryYears * 365;
         foreach (var c in St.Countries)
         {
-            if (sc.Countries.TryGetValue(c.Tag, out var rs) && rs.Ruler != null) continue;
+            if (sc.Countries.TryGetValue(c.Tag, out var rs) && rs.Ruler != null && !rs.GeneratedCourt) continue;
             var founder = FoundHouse(c.Id, R.Generation.FounderMinAge, R.Generation.FounderMaxAge);
             s.Crown(c.Id, founder, "Founder", null);
         }
@@ -295,6 +306,9 @@ internal sealed class CharacterGenerator
         return names.Pick(Rng, female);
     }
 
+    void SortChildren(Character parent) =>
+        parent.Children.Sort((a, b) => (s.Ch(a)?.Birth ?? 0).CompareTo(s.Ch(b)?.Birth ?? 0) is var k && k != 0 ? k : a.CompareTo(b));
+
     /// <summary>Creates the houses and characters of history/characters.json and crowns the rulers it names.</summary>
     void ApplyScenario()
     {
@@ -303,10 +317,31 @@ internal sealed class CharacterGenerator
         var data = s.Data;
         int TagIndex(string tag) => St.Countries.FindIndex(c => c.Tag == tag);
 
+        // Realms whose named ruler replaces a generated one: the ruler's house is the generated ruling house, renamed.
+        var replaced = new Dictionary<string, Character>();
+        foreach (var tag in sc.Countries.Keys.Order(StringComparer.Ordinal))
+        {
+            var rs = sc.Countries[tag];
+            int ci = TagIndex(tag);
+            if (rs.Ruler == null || !rs.GeneratedCourt || ci < 0 || s.Ch(St.Countries[ci].Ruler) is not { Alive: true } g) continue;
+            replaced[tag] = g;
+        }
         var houses = new Dictionary<string, House>();
+        var claimed = new HashSet<int>();
         foreach (var id in sc.Houses.Keys.Order(StringComparer.Ordinal))
         {
             var h = sc.Houses[id];
+            var ruler = sc.Countries.TryGetValue(h.Country, out var hr) && hr.Ruler != null && sc.Characters.TryGetValue(hr.Ruler, out var rc) ? rc : null;
+            // A generated ruler of two realms (a union made before the start) lends his house to one of them only.
+            if (ruler?.House == id && replaced.TryGetValue(h.Country, out var gen) && s.HouseById(gen.House) is { } genHouse && claimed.Add(genHouse.Id))
+            {
+                genHouse.Name = h.Name;
+                int cu = data.Cultures.IndexOf(h.Culture), re = data.Religions.IndexOf(h.Religion);
+                if (cu >= 0) genHouse.Culture = cu;
+                if (re >= 0) genHouse.Religion = re;
+                houses[id] = genHouse;
+                continue;
+            }
             houses[id] = s.NewHouse(h.Name, data.Cultures.IndexOf(h.Culture), data.Religions.IndexOf(h.Religion), TagIndex(h.Country));
         }
 
@@ -354,10 +389,41 @@ internal sealed class CharacterGenerator
         }
         foreach (var id in ids)
             if (sc.Characters[id].Death is { } death) Bury(made[id], Date.Parse(death).Days, DeathCause.Natural);
+        // The named ruler takes the generated ruler's place in the family: as a child where the generated ruler is old
+        // enough to be a parent, else as a sibling where the generated parents are; the generated ruler dies at the start.
+        foreach (var (tag, g) in replaced)
+        {
+            var r = made[sc.Countries[tag].Ruler!];
+            // Only into the family whose house the ruler took (a union before the start may have given it to another realm).
+            if (r.House != g.House) { if (!St.Countries.Any(c => c.Ruler == g.Id && !replaced.ContainsKey(c.Tag))) Bury(g, St.Day - 1, DeathCause.Natural); continue; }
+            bool Fits(Character? parent, bool female) => parent != null && parent.Female == female && r.Father < 0 &&
+                r.Birth - parent.Birth >= (female ? R.Marriage.FemaleMinAge : R.Marriage.MaleMinAge) * 365 &&
+                (!female || r.Birth - parent.Birth <= 45 * 365) && (parent.Alive || parent.Death >= r.Birth - (female ? 0 : 280));
+            Character? father = null, mother = null;
+            if (r.Father < 0 && r.Mother < 0)
+            {
+                if (Fits(g, g.Female)) { if (g.Female) mother = g; else father = g; }
+                else
+                {
+                    var gf = s.Ch(g.Father); var gm = s.Ch(g.Mother);
+                    if (Fits(gf, false)) father = gf;
+                    if (Fits(gm, true)) mother = gm;
+                }
+                if (father != null && mother == null)
+                    foreach (int sp in father.Spouses)
+                        if (s.Ch(sp) is { } m && Fits(m, true)) { mother = m; break; }
+                if (mother != null && father == null)
+                    foreach (int sp in mother.Spouses)
+                        if (s.Ch(sp) is { } f && Fits(f, false)) { father = f; break; }
+            }
+            if (father != null) { r.Father = father.Id; father.Children.Add(r.Id); SortChildren(father); }
+            if (mother != null) { r.Mother = mother.Id; mother.Children.Add(r.Id); SortChildren(mother); }
+            if (g.Alive && !St.Countries.Any(c => c.Ruler == g.Id && !replaced.ContainsKey(c.Tag))) Bury(g, St.Day - 1, DeathCause.Natural);
+        }
         foreach (var h in houses.Values)
         {
             Character? head = null;
-            foreach (var c in made.Values)
+            foreach (var c in St.Characters)
                 if (c.Alive && c.House == h.Id && (head == null || Simulation.Senior(c, head))) head = c;
             h.Head = head?.Id ?? -1;
             h.Extinct = head == null;
@@ -365,7 +431,18 @@ internal sealed class CharacterGenerator
         foreach (var tag in sc.Countries.Keys.Order(StringComparer.Ordinal))
         {
             var rs = sc.Countries[tag];
-            if (rs.Ruler != null) s.Crown(TagIndex(tag), made[rs.Ruler], "Scenario", null);
+            if (rs.Ruler == null) continue;
+            int ci = TagIndex(tag);
+            if (rs.RegnalBefore is { Count: > 0 } before) St.Countries[ci].RegnalBefore = new Dictionary<string, int>(before);
+            // The generated prehistory's reigns are not this realm's history (no "Dietrich IV" before Edward III), and
+            // the last of them would stay open for ever: the realm's list of rulers starts with the scenario's ruler.
+            St.Countries[ci].Reigns.Clear();
+            s.Crown(ci, made[rs.Ruler], "Scenario", null);
+            if (rs.Regnal is > 0 and var n)
+            {
+                made[rs.Ruler].Regnal = n;
+                if (St.Countries[ci].Reigns.Count > 0) St.Countries[ci].Reigns[^1].Regnal = n;
+            }
         }
         foreach (var c in made.Values.OrderBy(c => c.Id))
             if (c.Alive) s.StartLife(c);

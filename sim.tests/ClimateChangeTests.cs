@@ -59,15 +59,16 @@ public class ClimateChangeTests
     [Fact]
     public void HashUnchangedWithClimateOff()
     {
-        // Golden hashes of the test world (seed 3, markets on) from the code before climate over time (realism at
-        // 73cde58). The state carries its format version: pin it, so a later format bump alone does not change them.
+        // Golden hashes of the test world (seed 3, markets and the sea on) from the code before climate over time
+        // (realism at cb7dca9). The state carries its format version: pin it, so a later format bump alone does not
+        // change them.
         var sim = Simulation.NewGame(Off, 3);
         Assert.False(sim.ClimateOn);
         Assert.Null(sim.State.Climate);
         sim.State.Version = 7;
-        Assert.Equal("81C00C26AC56ED49", SaveGame.StateHash(sim.State));
+        Assert.Equal("95E7543C005E8D1F", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("1CE7D850C2C44DA9", SaveGame.StateHash(sim.State));
+        Assert.Equal("318875436870CA0C", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Climate);
         Assert.DoesNotContain("\"Climate\"", SaveGame.Serialize(sim));
         int p = Enumerable.Range(0, sim.Map.Count).First(q => !sim.Map.Provinces[q].Sea);
