@@ -20,6 +20,7 @@ try
         "mapgen" => MapGen(),
         "run" => Run(),
         "validate" => Validate(),
+        "inspect" => Inspect(),
         _ => Help(),
     };
 }
@@ -39,10 +40,13 @@ int Help()
                    Generate a fictional world into data/ (map/, common/cultures, common/religions, history/).
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
-                   [--demography file.csv]
+                   [--demography file.csv] [--finance file.csv]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
+
+          inspect  --load save.json --country TAG
+                   A crown's budget, debts, credit offers and coinage with every breakdown.
 
           validate [--mods a,b]
                    Load all data (and mods) and report every problem found.
@@ -92,6 +96,17 @@ int Validate()
     return 0;
 }
 
+int Inspect()
+{
+    var data = LoadData();
+    var sim = SaveGame.Load(data, File.ReadAllText(opts["load"]), out _);
+    var tag = opts.GetValueOrDefault("country", "");
+    var c = sim.State.Countries.FirstOrDefault(x => x.Tag.Equals(tag, StringComparison.OrdinalIgnoreCase));
+    if (c == null) { Console.Error.WriteLine($"No country with tag '{tag}'"); return 1; }
+    FinanceInspect.Print(sim, c.Id);
+    return 0;
+}
+
 int Run()
 {
     var data = LoadData();
@@ -105,6 +120,7 @@ int Run()
             var (t, m, n) = profile.GetValueOrDefault(name);
             profile[name] = (t + ms, Math.Max(m, ms), n + 1);
         };
+    var finance = new FinanceStats(sim);
     var demography = opts.TryGetValue("demography", out var demoPath) ? new StringBuilder(DemographySummary.CsvHeader + "\n") : null;
     // Male-line extinction of houses, per 25-year window (research: about 25% per 25 years).
     var houseWindows = new List<string>();
@@ -120,6 +136,7 @@ int Run()
         if (sim.Date.IsFirstOfYear)
         {
             Stat();
+            finance.Year();
             demography?.Append(sim.Demography().CsvRow(sim.Date.Year)).Append('\n');
             if ((sim.Date.Year - startYear) % 25 == 0)
             {
@@ -131,7 +148,7 @@ int Run()
                 housesAtWindowStart = now;
                 headsAtWindowStart = sim.HouseHeads();
             }
-            if ((sim.Date.Year - startYear) % 10 == 0) Report();
+            if ((sim.Date.Year - startYear) % 10 == 0) { Report(); Console.WriteLine("    " + finance.Summary()); }
         }
     }
     Console.WriteLine($"Simulated {years} years in {sw.Elapsed.TotalSeconds:F1}s ({days / sw.Elapsed.TotalSeconds:F0} days/s).");
@@ -145,6 +162,7 @@ int Run()
     if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }
     if (demography != null) { File.WriteAllText(demoPath!, demography.ToString()); Console.WriteLine($"Demography written to {demoPath}"); }
+    if (opts.TryGetValue("finance", out var finPath)) { finance.Write(finPath); Console.WriteLine($"Finance statistics written to {finPath}"); }
     return 0;
 
     void Stat()
