@@ -77,8 +77,9 @@ public class CharacterTests
     [Fact]
     public void SameSeedGivesSameCharactersAndSaveLoadContinuesIdentically()
     {
-        var a = Simulation.NewGame(w.Data, 11);
-        var b = Simulation.NewGame(w.Data, 11);
+        // A seed with a succession in its first six years (seed 11 has none since climate over time).
+        var a = Simulation.NewGame(w.Data, 10);
+        var b = Simulation.NewGame(w.Data, 10);
         Run(a, 6 * 365 + 17);
         Run(b, 6 * 365 + 17);
         Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));

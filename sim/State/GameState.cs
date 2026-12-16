@@ -54,6 +54,9 @@ public sealed class GameState
 
     /// <summary>Markets and trade (Markets.cs); null, and not saved, while markets are off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MarketsState? Markets;
+
+    /// <summary>Climate over time (Climate.cs); null, and not saved, while climate_enabled is off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ClimateState? Climate;
 }
 
 public sealed class ProvinceState

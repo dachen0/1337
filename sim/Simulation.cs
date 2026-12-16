@@ -86,6 +86,7 @@ public sealed partial class Simulation
         }
 
         var sim = new Simulation(data, st);
+        sim.InitClimate(); // climate over time (Climate.cs): its own stream, seeded from the game's; nothing unless climate_enabled
         for (int i = 0; i < sc.Countries.Count; i++)
         {
             var cs = sc.Countries[i];
@@ -206,6 +207,7 @@ public sealed partial class Simulation
     void MonthlyUpdate()
     {
         Run("markets", MonthlyMarkets); // before the harvest: food arriving this month is eaten this month
+        Run("climate", MonthlyClimate); // the year's climate (Climate.cs), before the harvest rolls its weather
         Run("harvest", MonthlyHarvest);
         Run("monthly_population", MonthlyPopulation);
         Run("monthly_economy", MonthlyEconomy);
