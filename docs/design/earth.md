@@ -117,6 +117,38 @@ area is assigned).
   Ethiopia, Arabia, Anatolia's beyliks and the Ottomans, Iraq and Persia after the Ilkhanate, Transoxiana and the
   Chagatai lands to 75°E, the Indus plain.
 
+## Stage 2: the rest of the Old World (gazetteers started 16 December 2026)
+
+Extent: longitude 25°W to 150°E, latitude 35°S to 72°N. The stage-1 regions stand as they are; six regions are
+added, each a folder under `worlds/earth/src/` with the same files and the same schema. The map pipeline is
+extended to the larger frame (and a projection that suits it) only after the gazetteers are reviewed and the
+simulation's speed allows the provinces; until then the new folders are data at rest and nothing reads them.
+
+- **india**: the subcontinent east of 75°E (the stage-1 south region holds the Indus, Gujarat and the western
+  Deccan), with Delhi itself and the Ganges plain, Bengal, Orissa, the Deccan and the south, Nepal and the
+  Himalayan states, Assam, Ceylon and the Maldives. Fixed tags: VIJ Vijayanagara, HOY the Hoysalas, MDR the Madurai
+  sultanate, ORI Orissa (the Eastern Gangas), NEP Nepal (the Mallas), SNH the Sinhalese kingdom, JAF Jaffna. DEL
+  Delhi stays defined by the south region: india adds its places and its governors east of 75°E as lordships.
+- **china**: China proper under the Yuan, with Yunnan and Liaodong. Fixed tag: YUA the Yuan.
+- **northeast**: Korea, Japan, the Ryukyus, the Jurchen lands and the Amur, Sakhalin and Ezo. Fixed tags: GOR
+  Goryeo, ASH the Ashikaga and the northern court, YOS the southern court at Yoshino.
+- **inner_asia**: Mongolia, the eastern Chagatai lands and the Tarim east of 75°E, Tibet, the Hexi corridor's far
+  side, Siberia east of 75°E. Fixed tags: SAK Sakya (Tibet), OIR the Oirats. YUA and CHA are defined elsewhere.
+- **seasia**: mainland and island South-East Asia with the Philippines and the Moluccas, and New Guinea's coast as
+  peoples without states. Fixed tags: DAI Đại Việt, CMP Champa, KHM the Khmer, SUK Sukhothai, LAV Lavo, PIN Pinya,
+  HAN Hanthawaddy, MJP Majapahit, PAS Samudera-Pasai.
+- **africa_south**: Africa south of 10°N: the forest and savanna states of the west, the Congo basin, the Great
+  Lakes, the Horn's south and the Swahili coast, the Zambezi and the plateau, Madagascar. Fixed tags: KIL Kilwa, MOG
+  Mogadishu, ZIM Great Zimbabwe, BNN Benin, IFE Ife. ETH, MAL and the stage-1 Sahel polities stay with south.
+
+New values the stage-2 files may use, which the assembler and the realm types will learn when the designs land:
+`realm_type` `bureaucratic` (salaried, examined, rotating officials: `docs/design/bureaucracy.md`) and `circle`
+(graded and overlapping overlordship: `docs/design/orders.md`); `succession` `designation` (the ruler names an
+heir among his sons), `lineage` and `rotation`. A place owned by nobody uses `"owner": null` with `"people":
+"<name of the people>"` (peoples without states); the assembler decides whether such land is waste or a `tribal`
+polity. An optional `"overlords": [tag, ...]` on a polity lists every centre it paid tribute to in 1337 where there
+was more than one.
+
 ## Checks
 
 `validate --world earth` loads cleanly; every province has an owner or is marked waste; populations sum to the
