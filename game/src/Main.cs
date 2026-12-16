@@ -15,7 +15,18 @@ public partial class Main : Node
     public static Main I { get; private set; } = null!;
 
     public GameData Data = null!;
-    public Simulation Sim = null!;
+
+    /// <summary>
+    /// The running simulation. At top speed it advances on a worker thread while the frame renders
+    /// (see "pipelining" below); reading it through this property first waits for that work to stop,
+    /// so the rest of the game can treat it as single-threaded.
+    /// </summary>
+    public Simulation Sim
+    {
+        get { JoinWorker(); return sim; }
+        private set { JoinWorker(); sim = value; }
+    }
+    Simulation sim = null!;
     public MapView Map = null!;
     public MapCamera Camera = null!;
     public MapOverlay Overlay = null!;
@@ -68,6 +79,8 @@ public partial class Main : Node
             else args[s] = "";
         }
         Paths.Init(args);
+        ProcessPriority = -1000; // before every other node, so the simulation worker is joined first
+        RenderingServer.FramePreDraw += OnFramePreDraw;
         DisplayServer.WindowSetTitle("Project 1337");
         // Automated screenshot runs must not take keyboard focus from whatever the user is doing.
         if (args.ContainsKey("screenshot")) DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus, true);
@@ -157,14 +170,14 @@ public partial class Main : Node
         Hud.ShowMode(true);
     }
 
-    void Bind(Simulation sim)
+    void Bind(Simulation newSim)
     {
-        Sim = sim;
-        Map.Bind(sim);
+        Sim = newSim;
+        Map.Bind(newSim);
         SelectedProvince = SelectedArmy = HoverProvince = -1;
         Map.SetSelected(-1);
         shownOffers.Clear();
-        toastSerial = sim.MessageSerial;
+        toastSerial = newSim.MessageSerial;
         gameOverShown = false;
         Hud.MarkDirty();
     }
@@ -293,9 +306,98 @@ public partial class Main : Node
 
     // ------------------------------------------------------------------ time
 
+    // ------------------------------------------------------------------ pipelining
+    //
+    // At top speed the simulation runs on a worker thread from the moment the frame's scene work is done
+    // (RenderingServer.FramePreDraw) until the next frame needs the state: the first input event, or this node's
+    // _Process, which runs before every other node's. Rendering, GPU sync and the vsync wait therefore overlap
+    // with simulation instead of following it. Ticks still run one at a time in order, so results are identical
+    // to running them on the main thread.
+
+    Task? worker;
+    volatile bool stopWorker;
+    int workerTicks;
+    double workerMs;
+    Exception? workerError;
+    bool workerStartedLastFrame;
+    /// <summary>Upper bound on one batch, so a stalled frame loop (e.g. a minimised window) cannot run away.</summary>
+    const double WorkerBatchMs = 100;
+
+    void JoinWorker()
+    {
+        var w = worker;
+        if (w == null) return;
+        stopWorker = true;
+        try { w.Wait(); }
+        catch (AggregateException e) { workerError ??= e.InnerException ?? e; }
+        worker = null;
+    }
+
+    bool WantsWorker => sim != null && !Paused && !InMenu && ModalCount == 0 && Speed == SecondsPerDay.Length && workerError == null;
+
+    void OnFramePreDraw()
+    {
+        workerStartedLastFrame = false;
+        if (worker != null || !WantsWorker) return;
+        var s = sim;
+        int pc = s.State.PlayerCountry;
+        int seenMessages = s.Messages.Count;
+        int seenOffers = s.State.Offers.Count;
+        stopWorker = false;
+        workerStartedLastFrame = true;
+        worker = Task.Run(() =>
+        {
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            while (!stopWorker)
+            {
+                s.Tick();
+                workerTicks++;
+                if (NeedsAttention(s, pc, ref seenMessages, ref seenOffers)) break;
+                if (System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalMilliseconds > WorkerBatchMs) break;
+            }
+            workerMs += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+        });
+    }
+
+    /// <summary>
+    /// True when something happened that the player must see before time goes on (a war declared on them,
+    /// a peace offer, their country's end). Runs on the worker; reads only the simulation.
+    /// </summary>
+    static bool NeedsAttention(Simulation s, int pc, ref int seenMessages, ref int seenOffers)
+    {
+        if (pc < 0) return false;
+        bool stop = false;
+        var msgs = s.Messages;
+        for (int i = seenMessages; i < msgs.Count; i++)
+            if (msgs[i].Kind == MessageKind.War && msgs[i].Countries.Contains(pc)) stop = true;
+        seenMessages = msgs.Count;
+        var offers = s.State.Offers;
+        for (int i = seenOffers; i < offers.Count; i++)
+            if (offers[i].To == pc) stop = true;
+        seenOffers = offers.Count;
+        return stop || !s.C(pc).Alive;
+    }
+
+    public override void _Input(InputEvent e) => JoinWorker();
+
+    public override void _ExitTree()
+    {
+        JoinWorker();
+        RenderingServer.FramePreDraw -= OnFramePreDraw;
+        if (args.ContainsKey("report") && sim != null) GD.Print($"Exit at {sim.Date}\n{Perf.Report()}");
+    }
+
     public override void _Process(double delta)
     {
-        if (Sim == null) return;
+        JoinWorker();
+        if (workerError != null)
+        {
+            GD.PushError($"The simulation stopped with an error: {workerError}");
+            Dialogs.OpenError("The simulation stopped with an error", workerError.ToString());
+            workerError = null;
+            Paused = true;
+        }
+        if (sim == null) return;
         long perf = Perf.Start();
         UpdateHover();
         bool running = !Paused && !InMenu && ModalCount == 0;
@@ -305,8 +407,17 @@ public partial class Main : Node
             double spd = SecondsPerDay[Speed - 1];
             if (spd <= 0)
             {
-                ulong start = Time.GetTicksUsec();
-                while (Time.GetTicksUsec() - start < 9000) { long t = Perf.Start(); Sim.Tick(); Perf.End("sim.tick", t); ticks++; if (CheckEvents()) break; }
+                ticks = workerTicks;
+                if (workerTicks > 0) Perf.Add("sim.worker_batch", workerMs, workerTicks);
+                workerTicks = 0;
+                workerMs = 0;
+                if (ticks > 0) CheckEvents();
+                else if (!workerStartedLastFrame)
+                {
+                    // No render hook fired (e.g. headless): run a time-boxed batch here instead.
+                    ulong start = Time.GetTicksUsec();
+                    while (Time.GetTicksUsec() - start < 9000) { long t = Perf.Start(); Sim.Tick(); Perf.End("sim.tick", t); ticks++; if (CheckEvents()) break; }
+                }
             }
             else
             {

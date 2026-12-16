@@ -17,6 +17,13 @@ public static class Perf
         sections[name] = (t + ms, Math.Max(m, ms), n + 1);
     }
 
+    /// <summary>Records <paramref name="count"/> calls that took <paramref name="totalMs"/> together.</summary>
+    public static void Add(string name, double totalMs, int count)
+    {
+        var (t, m, n) = sections.GetValueOrDefault(name);
+        sections[name] = (t + totalMs, Math.Max(m, totalMs), n + count);
+    }
+
     public static string Report()
     {
         var sb = new StringBuilder();
