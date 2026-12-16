@@ -40,12 +40,13 @@ int Help()
                    Generate a fictional world into data/ (map/, common/cultures, common/religions, history/).
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
-                   [--demography file.csv] [--campaign]
+                   [--demography file.csv] [--campaign] [--chronicle file.md [--country TAG]]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
                    --campaign adds per-decade losses to attrition vs battle, army sizes against
                    population, and devastation.
+                   --chronicle file.md [--country TAG] writes the annals of the world (or of one realm).
 
           campaign-probe
                    Attrition rates of a 10,000-man army by month, in friendly and hostile land,
@@ -154,6 +155,7 @@ int Run()
     if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }
     if (demography != null) { File.WriteAllText(demoPath!, demography.ToString()); Console.WriteLine($"Demography written to {demoPath}"); }
+    if (opts.TryGetValue("chronicle", out var chroniclePath)) ChronicleExport.Write(sim, chroniclePath, opts.GetValueOrDefault("country"));
     return 0;
 
     void Stat()
