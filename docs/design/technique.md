@@ -136,7 +136,11 @@ the AI's cost.
 
 ## Calibration targets and results
 
-Three 400-year runs (seeds 1–3, `run --years 400 --technique`) against `docs/research/technique.md`:
+Three 400-year runs (seeds 1–3, `run --years 400 --technique`) against `docs/research/technique.md`. The first
+column of results is from before the merge with finance, markets and the realm; the last rows are the re-fit on the
+merged build (realm, markets round two, finance-sized armies, a world whose people fall from 32 to about 7 million).
+After the merge drill had to be re-scaled (armies are about a tenth of their old size, so it is now kept up by
+nobles and town militias as well), and guns bought abroad cost 1 gold a regiment for each depth of gap.
 
 | target (research) | result |
 |---|---|
@@ -149,6 +153,10 @@ Three 400-year runs (seeds 1–3, `run --years 400 --technique`) against `docs/r
 | institutions (quarantine, banks): 150–300 years | quarantine 50% after 156–182, public bank 161 |
 | public clocks in 20% of cities by 1450 | too fast: half the people by about 1390 |
 | guns decisive against walls by the 1420s–50s, then bastions | siege bonus +2% (1337), +36–41% (1387), +76–82% (1437), +113–121% (1487); bastion forts from about 1510, 82–98 by 1737 |
+| merged build: first crossing near the historical year | median error 6 years; 36 of 40 within 25 years; misses: socket bayonet never, ship of the line 1641–1735, field artillery 1628–77, cast-iron guns 1562–76 |
+| merged build: public clocks and universities only in towns | clocks only in the largest 15% of towns, universities the largest 4%; 10% of the eligible people have a clock 20–43 years after the first |
+| merged build: bastion forts | 0–2 by 1737: a fort costs 160 gold and crowns under finance keep 0–40 in hand; building on credit is finance's or the state's to add |
+| merged build: lords' buildings | lords build ironworks where the blast furnace is practised (about 500 by 1737), presses and paper mills too; they need the advance like the crown |
 
 ## Implementation notes
 
@@ -197,7 +205,10 @@ Three 400-year runs (seeds 1–3, `run --years 400 --technique`) against `docs/r
   whenever a depth changes (the yearly step, losses, masters arriving), ownership or a capital changes. Modifier keys
   are found by reference, so a hook that does not apply costs a pointer lookup. Saved know-how is matched to the data
   by id, so adding or removing a modded practice does not shift depths.
-- **Cost.** See the performance section of the report for the merged branch.
+- **Cost.** On the merged build (realm, markets, finance), four seeds of 100 years run side by side with
+  `--mods know_how_off`: 3.51 against 3.27 ms a simulated day, +7.3% (the plausibility harness; `run --profile`
+  gives +7.6% over the same seeds). The system's own sections are about 2.5% (the yearly step 14–25 ms); the hooks,
+  read from the caches above, and the extra buildings and jobs make the rest. Before the caches it was +19%.
 
 ## Open questions
 
@@ -210,5 +221,13 @@ Three 400-year runs (seeds 1–3, `run --years 400 --technique`) against `docs/r
   - lords and towns should use the levers too, not only the crown.
 - **Trade in products.** Products are only bought for armies. Books, clocks, paper and ships would need a goods
   market.
-- **Calibration.** Thresholds are tuned to the median first year over three seeds. More seeds and the earth map
-  (Phase 6c) will move them.
+- **Calibration.** Thresholds are tuned to the median first year over three seeds on the merged build. More seeds
+  and the earth map (Phase 6c) will move them. The world's population falls from 32 to about 7 million by 1600 with
+  or without know-how (a realism-level matter); towns are therefore ranked, not sized.
+- **Bastion forts** are not built under finance's small treasuries (see the table): the AI needs a way to build
+  works on credit or by instalments.
+- **Plausibility** (four seeds, 100 years, the same build with and without know-how): 82 rows in range against 81.
+  Worse with know-how: `econ.men_affordable_per_1000` 7.8 → 8.2 (output and tax efficiency raise revenue),
+  `realm.crown_share_drift` 1.21 → 1.29 (administration's tax efficiency), `harvest.yield_cv_region` 0.131 → 0.130
+  (husbandry steadies harvests, by design), `char.accession_under15` 29.8% → 31.3% (chance), and small moves in war
+  length and frequency.
