@@ -364,8 +364,35 @@ arc in some realms and not in others, for reasons the tooltips can name, the sim
 | **Battle and siege detail** | Troop types and their match-ups, ground, the rout as the killing time; sieges by storm, starvation, mine or treachery; gunpowder arriving slowly | campaigning | research and design next |
 | **Geography layers** | Climate by latitude and height, rivers (movement, trade, town sites), harbours, passes; added as data over the existing provinces | – | building next |
 | **Movements of belief** | Heresy and reform spread through towns, universities and courts like an epidemic of ideas; rulers tolerate, co-opt or burn; conversion and assimilation at slow rates | church, towns | later |
-| **Knowledge and technique** | Innovations appear somewhere and diffuse along trade and with craftsmen (guns, the press, ships, banking, the heavy plough's successors) | markets | later |
+| **Knowledge and technique** (tech progression, §5.7) | Techniques are invented somewhere for reasons and spread place to place along trade, courts, wars and with craftsmen; no tech tree and no research points | – | design `technique.md`, building |
 | **Chronicle and ledger** | The game writes down what the systems did (a chronicle per realm, graphs over time), so the story is visible without scripts | – | building next |
+
+### 5.7 Knowledge and technique: tech progression (design: `docs/design/technique.md`)
+
+Progress in this game is not a tree the player clicks through, and there are no research points. A **technique**
+(the bombard, corned powder, the carrack, the printing press, the blast furnace, double-entry bookkeeping, the
+bill of exchange, the trace italienne, convertible husbandry) is a piece of data with prerequisites, effects and
+rates. Each place has an adoption level for each technique, from unknown to common practice.
+
+- **Invention** happens where the conditions are, with a small yearly chance: enough craftsmen of the right kind,
+  the prerequisites in common use, and a need (war for arms, scarce labour for labour-saving machines, scarce
+  silver for mining pumps and for credit). So the date and the place differ from game to game, and a world with a
+  great plague mechanises sooner, as ours may have.
+- **Diffusion** follows contact: neighbours, sea routes, the same realm and court, the same language (print),
+  travelling masters, and enemies (arms spread fastest between those who fight). It is slowed by distance, by
+  guilds and privileges that the new way threatens, by low wages (no reason to save labour), and by rulers who
+  forbid it. Adoption follows an S-curve in each place and can fall again if the practitioners die or leave.
+- **Effects** come through the modifier system, scaled by adoption, and through new jobs, buildings, troop types
+  and ships that become possible at a threshold. Arms count where an army is raised and equipped.
+- **What a ruler can do**: found a university, bring in foreign masters with pay and privileges, grant a patent or a
+  monopoly, back or break a guild, buy or steal a secret, forbid a practice. Each has a cost, a visible expected
+  effect and people who are angered by it. Lords and towns do the same on their own account.
+- **What the player sees**: a map mode for any technique showing where it is practised and where it is heading, a
+  list per place and per realm with reasons ("spreading from X by sea; slowed by the weavers' guild"), and
+  entries in the chronicle.
+- **Calibration**: against the measured spread of real techniques (print: from one town in the 1450s to over 200
+  by 1500; guns: a curiosity in the 1320s, common in sieges by the 1380s, decisive by the 1450s; the clock, the
+  blast furnace, the angle bastion). The data covers 1337 to about 1600 first and extends by adding techniques.
 
 ---
 
