@@ -1,5 +1,5 @@
 {
   "name": "Geography consumers on",
   "version": "1.0",
-  "description": "Turns on the systems that read the geography layers (river crossings, mountain passes, river carriage, climate-dependent harvests). A calibration aid: compare a plausibility run with and without it."
+  "description": "Turns on the systems that read the geography layers (river crossings, mountain passes, river carriage, climate-dependent harvests and campaign seasons). A calibration aid: compare a plausibility run with and without it."
 }

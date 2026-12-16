@@ -55,3 +55,27 @@ cannot win battles, and splits large armies.
 - Field armies stay around 0.2–0.7% of a country's population (research); bigger ones starve.
 - Devastated provinces lose a large part of output for one or two years and recover within about 5–10.
 - Over a long run, more soldiers die from attrition than in battle.
+
+## As built: seasons by climate (`geo_campaign_climate`, on)
+
+Code: `Campaign.cs` (`EnsureCampaignTables`, `SeasonFood`, `SeasonStores`, `SeasonWinter`, `LeanFood`), reading
+`Coldness`, `WinterSeverity`, `HarvestMonth`, `Irrigated` and `ClimateOf` in `Geography.cs`. Off, or without
+`map/geography.json`, the old map-row seasons run bit for bit.
+
+- **Winter**: `WinterSeverity(p, month)` from the month's mean temperature (0 at 13 °C, 1 at −1 °C) plus high
+  ground (`geo_terrain_winter`: mountains 0.35, hills 0.1; tundra needs no extra, its climate says it). So winter
+  attrition, march speed, exposure and the AI's campaigning season (winter below 0.35) follow the climate: winter
+  months ≥ 0.35 average tundra 11.4, subarctic 9.8, continental 7.1, oceanic 4.4, mediterranean 3.8, steppe 1.6,
+  subtropical 0.7, tropics 0 (map-row rule: 4.8, 4.9, 4.5, 3.8, 3.3, 1.4, 1.5, 0).
+- **Cold**: `Coldness(p)` (coldest month) sets how far food swings over the year and summer heat.
+- **Food season** turns on the province's own harvest month (`HarvestMonth`); barns (`SeasonStores`: siege stores,
+  carting from neighbours) follow the same curve. A desert off the rivers has `geo_desert_forage` (0.25) in its
+  fields in every month: armies there live on what they carry or cart. Irrigated valleys have an ordinary year.
+- With `geo_harvest_climate` off the food year keeps the old half-year shift south of the equator, so the switch
+  can be used alone.
+
+Calibration (`run --years 60 --harvest --campaign`, seeds 1–3, monthly losses of armies abroad at war by local
+season, off → on): winter 13.2% → 12.1% (exposure 2.0% → 0.8%), spring 12.3% → 11.9%, summer 8.6% → 12.8%,
+autumn 8.8% → 11.6%. Winter is no longer the worst season everywhere: mild southern lands have none and summer
+campaigns in the deserts and before northern harvests go hungry. Plausibility (100 years, seeds 1–4):
+attrition/battle 21.8 → 20.7, men lost to campaigning 80k → 77k a year; no war target worse.
