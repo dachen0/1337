@@ -17,6 +17,7 @@ public partial class Hud : Control
     /// <summary>Places the left and right docks' panels; Esc closes the newest (Docks.cs).</summary>
     public readonly Docks Docks = new();
     MapModeBar modes = null!;
+    public MapModeBar Modes => modes;
     MessageLog log = null!;
     MainMenuPanel menu = null!;
     PanelContainer toastBox = null!;

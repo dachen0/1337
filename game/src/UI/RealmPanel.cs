@@ -32,7 +32,13 @@ public static class RealmPanel
             {
                 var lords = sim.LordsOf(pc);
                 int restive = lords.Count(id => sim.State.Realm.Lords[id].Loyalty < 0);
-                return restive > 0 ? $"Realm ({lords.Count} lords, {restive} restive)" : $"Realm ({lords.Count} lords)";
+                return restive > 0 ? $"Realm ({restive} restive)" : "Realm";
+            },
+            ButtonTip = (sim, pc) =>
+            {
+                var lords = sim.LordsOf(pc);
+                int restive = lords.Count(id => sim.State.Realm.Lords[id].Loyalty < 0);
+                return $"{CountrySections.Plural(lords.Count, "lord", "lords")}, {restive} of them restive (loyalty below 0): their loyalty, dues and men, and the crown's commands (R).";
             },
         });
         r.Section(new SectionSpec

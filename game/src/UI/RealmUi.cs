@@ -6,7 +6,7 @@ using Sim.State;
 namespace Game;
 
 /// <summary>
-/// The realm in the HUD (docs/design/realm.md): the map modes Grip (F9) and Holders (F10), and the province panel's
+/// The realm in the HUD (docs/design/realm.md): the map modes Grip and Holders (the Realm group), and the province panel's
 /// lines on the province's holder, the holder's grip on it and who gets what of its output. The realm panel itself
 /// is RealmPanel.cs.
 /// </summary>
@@ -17,15 +17,15 @@ public static class RealmUi
     {
         r.MapMode(new MapModeSpec
         {
-            Id = "Grip", Label = "Grip", Group = MapGroups.Realm, Order = 150, Hotkey = Key.F9, Depends = MapDeps.Economy,
-            Tip = "How firmly each province's holder runs it (F9): green firm, red loose. It falls with messenger days from the holder's seats.",
+            Id = "Grip", Label = "Grip", Group = MapGroups.Realm, Order = 150, Depends = MapDeps.Economy,
+            Tip = "How firmly each province's holder runs it: green firm, red loose. It falls with messenger days from the holder's seats.",
             RepaintKey = s => s.RealmVersion,
             Color = (x, p) => x.Sim.State.Provinces[p].Owner < 0 ? MapView.Unowned : Ui.Gradient(x.Sim.Grip(p)),
         });
         r.MapMode(new MapModeSpec
         {
-            Id = "Holders", Label = "Holders", Group = MapGroups.Realm, Order = 160, Hotkey = Key.F10, Depends = MapDeps.Economy,
-            Tip = "Who holds the land (F10): the crown's domain in its country's colour, each lord's lands in a shade of it.",
+            Id = "Holders", Label = "Holders", Group = MapGroups.Realm, Order = 160, Depends = MapDeps.Economy,
+            Tip = "Who holds the land: the crown's domain in its country's colour, each lord's lands in a shade of it.",
             RepaintKey = s => s.RealmVersion,
             Color = (x, p) => HoldersColor(x.Sim, p),
         });

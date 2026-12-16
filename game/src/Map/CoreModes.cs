@@ -16,54 +16,54 @@ public static class CoreModes
     {
         r.MapMode(new MapModeSpec
         {
-            Id = "Political", Label = "Political", Group = MapGroups.Realm, Order = 0, Hotkey = Key.F1,
-            Tip = "Who owns what (F1). Stripes show occupation.",
+            Id = "Political", Label = "Political", Group = MapGroups.Political, Order = 0,
+            Tip = "Who owns what. Stripes show occupation.",
             Color = (x, p) => x.Sim.State.Provinces[p].Owner is var o && o >= 0 ? Ui.Rgb(x.Sim.C(o).Color) : Unowned,
         });
         r.MapMode(new MapModeSpec
         {
-            Id = "Terrain", Label = "Terrain", Group = MapGroups.Land, Order = 10, Hotkey = Key.F2,
-            Tip = "Terrain types (F2).",
+            Id = "Terrain", Label = "Terrain", Group = MapGroups.Land, Order = 10,
+            Tip = "Terrain types.",
             Color = (x, p) => Ui.Rgb(x.Sim.TerrainOf(p).Rgb),
         });
         double popMax = 1;
         r.MapMode(new MapModeSpec
         {
-            Id = "Population", Label = "Population", Group = MapGroups.People, Order = 20, Hotkey = Key.F3, Depends = MapDeps.Economy,
-            Tip = "Population size (F3).",
+            Id = "Population", Label = "Population", Group = MapGroups.People, Order = 20, Depends = MapDeps.Economy,
+            Tip = "Population size.",
             Prepare = x => popMax = Percentile95(x.Sim, x.Sim.TotalPop),
             Color = (x, p) => Ui.Gradient(Math.Sqrt(x.Sim.TotalPop(p) / popMax)),
         });
         r.MapMode(new MapModeSpec
         {
-            Id = "Culture", Label = "Culture", Group = MapGroups.People, Order = 30, Hotkey = Key.F4, Depends = MapDeps.Economy,
-            Tip = "Largest culture in each province (F4).",
+            Id = "Culture", Label = "Culture", Group = MapGroups.People, Order = 30, Depends = MapDeps.Economy,
+            Tip = "Largest culture in each province.",
             Color = (x, p) => x.Sim.MajorityOf(p).Item1 is var cul && cul >= 0 ? Ui.Rgb(x.Sim.Data.Cultures[cul].Rgb) : Unowned,
         });
         r.MapMode(new MapModeSpec
         {
-            Id = "Religion", Label = "Religion", Group = MapGroups.People, Order = 40, Hotkey = Key.F5, Depends = MapDeps.Economy,
-            Tip = "Largest religion in each province (F5).",
+            Id = "Religion", Label = "Religion", Group = MapGroups.People, Order = 40, Depends = MapDeps.Economy,
+            Tip = "Largest religion in each province.",
             Color = (x, p) => x.Sim.MajorityOf(p).Item2 is var rel && rel >= 0 ? Ui.Rgb(x.Sim.Data.Religions[rel].Rgb) : Unowned,
         });
         r.MapMode(new MapModeSpec
         {
-            Id = "Goods", Label = "Goods", Group = MapGroups.Economy, Order = 50, Hotkey = Key.F6,
-            Tip = "Trade goods produced (F6).",
+            Id = "Goods", Label = "Goods", Group = MapGroups.Economy, Order = 50,
+            Tip = "Trade goods produced.",
             Color = (x, p) => x.Sim.GoodsOf(p) is { } g ? Ui.Rgb(g.Rgb) : Unowned,
         });
         double revenueMax = 1;
         r.MapMode(new MapModeSpec
         {
-            Id = "Economy", Label = "Economy", Group = MapGroups.Economy, Order = 60, Hotkey = Key.F7, Depends = MapDeps.Economy,
-            Tip = "Monthly income each province gives its owner (F7).",
+            Id = "Economy", Label = "Economy", Group = MapGroups.Economy, Order = 60, Depends = MapDeps.Economy,
+            Tip = "Monthly income each province gives its owner.",
             Prepare = x => revenueMax = Percentile95(x.Sim, p => x.Sim.CrownRevenue(p)),
             Color = (x, p) => x.Sim.State.Provinces[p].Owner >= 0 ? Ui.Gradient(Math.Sqrt(x.Sim.CrownRevenue(p) / revenueMax)) : Unowned,
         });
         r.MapMode(new MapModeSpec
         {
-            Id = "Diplomacy", Label = "Diplomacy", Group = MapGroups.Realm, Order = 70, Hotkey = Key.F8, Depends = MapDeps.Economy,
-            Tip = "Relations of your (or the selected) country (F8): green own and subjects, blue allies, light blue guarantees, " +
+            Id = "Diplomacy", Label = "Diplomacy", Group = MapGroups.Political, Order = 70, Depends = MapDeps.Economy,
+            Tip = "Relations of your (or the selected) country: green own and subjects, blue allies, light blue guarantees, " +
                   "purple overlord, teal fighting beside us, red at war, orange truce, pink land we claim; others shaded by their opinion of us.",
             Prepare = PrepareDiplomacy,
             Color = DiplomacyColor,

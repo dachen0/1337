@@ -617,6 +617,7 @@ public partial class Main : Node
                 return true;
         }
         if (ModalCount > 0) return false;
+        if (!InMenu && Hud.Modes.HandleKey(k.Keycode)) return true; // F1 to F6: the map-mode groups
         if (UiRegistry.I.ModeForKey(k.Keycode) is { } mode)
         {
             SetMapMode(mode.Id);

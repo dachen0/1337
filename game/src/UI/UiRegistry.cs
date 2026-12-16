@@ -125,10 +125,13 @@ public static class UiArgs
 
 // ====================================================================== map modes
 
-/// <summary>Groups of the map-mode bar.</summary>
+/// <summary>Groups of the map-mode bar, in its order (F1 to F6); a new string makes a new group after these.</summary>
 public static class MapGroups
 {
-    public const string Realm = "Realm", People = "People", Land = "Land", Economy = "Economy", War = "War", Health = "Health";
+    public const string Political = "Political", Land = "Land", People = "People", Economy = "Economy", War = "War", Realm = "Realm";
+    /// <summary>An older name: its modes are in People.</summary>
+    public const string Health = People;
+    public static readonly string[] Order = { Political, Land, People, Economy, War, Realm };
 }
 
 /// <summary>What, besides ownership, diplomacy and the focus country (which repaint every mode), repaints a map mode.</summary>
@@ -164,7 +167,7 @@ public sealed class MapModeSpec
     /// <summary>Unique id; also the <c>--mode=</c> name (any case).</summary>
     public required string Id;
     public required string Label;
-    public string Group = MapGroups.Realm;
+    public string Group = MapGroups.Political;
     /// <summary>Place in the bar (and in its group).</summary>
     public int Order;
     /// <summary>Tooltip of its button.</summary>
