@@ -42,6 +42,7 @@ public sealed partial class Ai
         Famine(c);
         Build(c);
         s.AiConsiderQuarantine(c.Id);
+        s.AiConsiderTrade(c.Id); // markets: duties, staples, embargoes (MarketsPolicy.cs)
         Recruit(c);
         ConsiderWar(c);
     }

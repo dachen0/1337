@@ -29,6 +29,14 @@ public sealed record SetQuarantineCmd(int Country, bool On) : Command(Country);
 public sealed record SetGrainPolicyCmd(int Country, GrainPolicy Policy, bool On) : Command(Country);
 /// <summary>Buys grain from abroad for one of the country's provinces: thousands of rations, paid in gold now.</summary>
 public sealed record BuyGrainCmd(int Country, int Province, double Rations) : Command(Country);
+/// <summary>Markets: duty on a market good leaving (Export) or entering the realm, as a share of its value.</summary>
+public sealed record SetDutyCmd(int Country, string Good, bool Export, double Rate) : Command(Country);
+/// <summary>Markets: all exports of a good must leave through the market of this town (-1 lifts the staple).</summary>
+public sealed record SetStapleCmd(int Country, string Good, int Town) : Command(Country);
+/// <summary>Markets: stop (or allow again) a good, or "all", going from our markets to the target's. Reason: why, for the record.</summary>
+public sealed record SetEmbargoCmd(int Country, int Target, string Good, bool On, string Reason = "") : Command(Country);
+/// <summary>Markets: the toll a town we hold takes on goods leaving its market.</summary>
+public sealed record SetTollCmd(int Country, int Town, double Rate) : Command(Country);
 
 public readonly record struct CommandResult(bool Ok, string Text)
 {
@@ -58,6 +66,10 @@ public sealed partial class Simulation
             SetQuarantineCmd q => DoSetQuarantine(q),
             SetGrainPolicyCmd g => DoGrainPolicy(g),
             BuyGrainCmd g => DoBuyGrain(g),
+            SetDutyCmd d => DoSetDuty(d),
+            SetStapleCmd s => DoSetStaple(s),
+            SetEmbargoCmd e => DoSetEmbargo(e),
+            SetTollCmd t => DoSetToll(t),
             _ => CommandResult.Fail("Unknown command"),
         };
     }

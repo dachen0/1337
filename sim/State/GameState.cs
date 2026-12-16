@@ -39,6 +39,9 @@ public sealed class GameState
 
     /// <summary>Thousands dead of hunger since the game began (Harvest.cs).</summary>
     public double FamineDeaths;
+
+    /// <summary>Markets and trade (Markets.cs); null, and not saved, while markets are off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MarketsState? Markets;
 }
 
 public sealed class ProvinceState
@@ -125,6 +128,8 @@ public sealed class Country
     /// <summary>Grain policies (Harvest.cs): no food leaves the country; no taxes from provinces in famine.</summary>
     public bool GrainExportBan;
     public bool RemitTaxes;
+    /// <summary>Duties, staples and embargoes (Markets.cs); null, and not saved, while markets are off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public CountryTrade? Trade;
 }
 
 public sealed class Army

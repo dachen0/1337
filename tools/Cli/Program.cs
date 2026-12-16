@@ -23,6 +23,7 @@ try
         "campaign-probe" => CampaignProbe(),
         "plausibility" => Plausibility.Run(opts, LoadData),
         "geogen" => GeoGenCommand.Run(opts, root, dataDir),
+        "markets" => MarketsReport.Command(opts, LoadData),
         _ => Help(),
     };
 }
@@ -51,6 +52,7 @@ int Help()
                    --disease prints epidemic statistics; --outbreak starts one on the first day.
                    --harvest adds harvest, food price and famine statistics per decade;
                    --cull 0.4 removes that share of every pop at the start (a plague-sized fall).
+                   --markets prints trade, customs and price spread across markets every year.
 
           campaign-probe
                    Attrition rates of a 10,000-man army by month, in friendly and hostile land,
@@ -63,6 +65,9 @@ int Help()
 
           validate [--mods a,b]
                    Load all data (and mods) and report every problem found.
+
+          markets  [--years 0] [--seed 1] [--market <town id or name>] [--probe embargo]: one market in full after a run
+                   (prices with their reasons, links, flows); --probe embargo runs the wool-embargo experiment.
 
           plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]: AI-only runs checked against research targets (docs/plausibility.md).
         Common options: --root <repo dir>   --data <data dir>
@@ -152,6 +157,7 @@ int Run()
         Console.WriteLine($"Culled {cull * 100:F0}% of every pop group at the start.");
     }
     var harvest = opts.ContainsKey("harvest") ? new HarvestReport(sim) { Verbose = opts.ContainsKey("harvest-verbose") } : null;
+    var markets = opts.ContainsKey("markets") ? new MarketsReport(sim) : null;
     harvest?.PrintStart();
     Report();
     int days = years * 365;
@@ -164,6 +170,7 @@ int Run()
         if (sim.Date.IsFirstOfYear)
         {
             Stat();
+            markets?.Year();
             diseaseStats?.YearTick();
             demography?.Append(sim.Demography().CsvRow(sim.Date.Year)).Append('\n');
             if ((sim.Date.Year - startYear) % 25 == 0)

@@ -3,9 +3,17 @@
 // fallback: the class whose jobs this class takes, after that class's own pops, when its own jobs are full
 // (null: none). The jobs themselves come from terrain land_jobs, building jobs and population_jobs in defines.
 // famine_vulnerability: how hard hunger and dear food hit the class (famine deaths, satisfaction); 1 for the poor.
+// demand (markets, docs/design/markets.md): what a thousand of the class want a month, by market good. Only the
+// weights between classes matter: a new game scales each good so that the world's demand equals its supply at base
+// prices. Food is the harvest's (food_normal_ration) and is not listed. Lords want wine, cloth and spices; peasants
+// salt, a little cloth and wool to spin at home; burghers' crafts use materials and wool.
 {
-  "nobles":   { "color": "#8e5bb5", "manpower": 0,  "growth": -0.001, "fallback": null, "famine_vulnerability": 0.15 },
-  "clergy":   { "color": "#e1c86a", "manpower": 0,  "growth": -0.001, "fallback": null, "famine_vulnerability": 0.4 },
-  "burghers": { "color": "#4e86c4", "manpower": 10, "growth": 0.001,  "fallback": "peasants", "famine_vulnerability": 1.2 },
-  "peasants": { "color": "#7a9a4a", "manpower": 60, "growth": 0.0,    "fallback": null, "famine_vulnerability": 1.0 }
+  "nobles":   { "color": "#8e5bb5", "manpower": 0,  "growth": -0.001, "fallback": null, "famine_vulnerability": 0.15,
+                "demand": { "salt": 2, "wine": 12, "materials": 6, "wool": 0.5, "cloth": 12, "luxuries": 10 } },
+  "clergy":   { "color": "#e1c86a", "manpower": 0,  "growth": -0.001, "fallback": null, "famine_vulnerability": 0.4,
+                "demand": { "salt": 1.5, "wine": 6, "materials": 3, "wool": 0.5, "cloth": 5, "luxuries": 3 } },
+  "burghers": { "color": "#4e86c4", "manpower": 10, "growth": 0.001,  "fallback": "peasants", "famine_vulnerability": 1.2,
+                "demand": { "salt": 1.2, "wine": 2, "materials": 4, "wool": 1.5, "cloth": 2, "luxuries": 0.6 } },
+  "peasants": { "color": "#7a9a4a", "manpower": 60, "growth": 0.0,    "fallback": null, "famine_vulnerability": 1.0,
+                "demand": { "salt": 1, "wine": 0.15, "materials": 0.6, "wool": 0.5, "cloth": 0.2 } }
 }
