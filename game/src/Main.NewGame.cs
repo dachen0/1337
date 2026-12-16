@@ -70,9 +70,10 @@ public partial class Main
         }
         var vs = GetViewport().GetVisibleRect().Size;
         float freeW = Math.Max(200, vs.X - leftInset), freeH = vs.Y;
-        // Fill about half the free view, so the neighbours show too; not closer than province-name zoom.
-        float z = Math.Min(freeW / (x1 - x0 + 1), freeH / (y1 - y0 + 1)) * 0.5f;
-        z = Math.Clamp(z, Camera.MinZoom, 1.3f);
+        // Fill under half the free view, so the neighbours show too; a small realm no closer than where province
+        // names start to show.
+        float z = Math.Min(freeW / (x1 - x0 + 1), freeH / (y1 - y0 + 1)) * 0.45f;
+        z = Math.Clamp(z, Camera.MinZoom, 1.0f);
         var centre = new Vector2((x0 + x1) / 2f, (y0 + y1) / 2f);
         Camera.FocusOn(centre - new Vector2(leftInset / 2 / z, 0), z);
     }
