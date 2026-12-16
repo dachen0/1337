@@ -178,10 +178,10 @@ tolls), `MarketsPolicy.cs` (duties, staples, embargoes, tolls; the AI), `Markets
   `"loads"`): the marketplace's Merchants (40 loads per 1k), the population's "Carting and service" (1.0), Docks (60),
   plus `port_loads_per_pop` for a port's coast. Loads are bulk × value.
 - Markets: towns at least `market_min_days` = 14 days apart (5 made 1,700 markets: a province is about 5 days across);
-  349 markets on the 3,971-province map. A good harbour more than 8 days from a town makes a market of its own.
+  358 markets (209 ports) on the 3,971-province map. A good harbour more than 8 days from a town makes a market of its own.
   Towns keep their market unless a rival has 1.25× their burghers.
-- Links use the geography: a land link whose cheapest route runs mostly by river is a river link (half the land cost
-  per day); sea links run between ports (`port_min_harbour`) over at most 4 sea zones. Land : river : sea per km is
+- Links use the geography: carting along a navigable river (`RiverLink`) costs half the land rate per day, and a
+  land link that crosses its border on a river is shown as a river link (95 of 827); sea links run between ports (`port_min_harbour`) over at most 4 sea zones. Land : river : sea per km is
   8 : 4 : 1 (`land_cost_per_day` 0.025 at ~19 km a day, `river_cost_per_day` 0.0125, `sea_cost_per_100km` 0.016,
   plus `port_cost` 0.05 a voyage).
 - Start: a new game runs 48 months of trade (`market_warmup_months`, no money or food moved) so it opens with trade
@@ -204,24 +204,24 @@ markets-off game. At ~19 km a day that is 0.13% of value per km: grain doubles i
 fits packhorses, bad roads and tolls; where geography marks rough country the route's days are longer, which moves
 toward it. One define, two systems: the harvest's in-market food trade and the markets' land links.
 
-**Calibration** (`plausibility --years 60 --seeds 1,2`, AI only):
+**Calibration** (`plausibility --years 60 --seeds 1,2`, AI only, after merging realism with climate harvests):
 
 | measure | target | built |
 |---|---|---|
-| goods crossing borders / output | 5–10% | 3.3% (all trade between markets ~5.5%) — low |
-| merchants' margins / output | 1–2% | 0.8% — low |
-| food price CV across markets | 0.4–0.6 | 0.27 — low |
-| food CV ports / inland | 0.3–0.8 | ok; within one realm ≤ 0.45: ok |
-| food gap on sea links where food moves | 10–25% | 25.2% — at the top |
-| food gap on land links where food moves, per 10 days | 30–50% | 21% — low (the target assumed 0.033 a day; ours is 0.025) |
-| cloth gap between linked ports | ≤ 15% | 17.6% — high (duties and tolls on both ends) |
-| customs / crowns' revenue; / output | 3–30%; 0.1–1% | 8.7%; ok |
-| largest wool exporter's customs / its revenue; / output | 25–75%; 1–2% | 9.8%; 0.39% — low |
+| goods crossing borders / output | 5–10% | 3.7% (all trade between markets ~5.5%) — low |
+| merchants' margins / output | 1–2% | 0.95% — just low |
+| food price CV across markets | 0.4–0.6 | 0.33 — low |
+| food CV ports / inland; within one realm | 0.3–0.8; ≤ 0.45 | 0.70; 0.14 |
+| food gap on sea links where food moves | 10–25% | 32% — high (measured after the month's moves, which close half a gap at a time; harvest months now differ) |
+| food gap on land links where food moves, per 10 days | 30–50% | 25% — low (the target assumed 0.033 a day; ours is 0.025) |
+| cloth gap between linked ports | ≤ 15% | 19% — high (duties and tolls on both ends) |
+| customs / crowns' revenue; / output | 3–30%; 0.1–1% | 9.6%; 0.42% |
+| largest wool exporter's customs / its revenue; / output | 25–75%; 1–2% | 11%; 0.45% — low |
 | distance doubling grain's price by cart | 300–800 km | 760 km |
 | carriage and tolls on cloth over 1,300 km | 5–12% | 8.4% |
 | trade between enemies | 0 | 0 |
-| wool embargo (`markets --probe embargo`): exporter's wool exports | −40% in 4 years | −43% year 1, −38% year 4 |
-| … target town's cloth output | halves within a year | −19% year 1, −31% year 4 (wool still comes round through neutral markets at 1.6× the price) |
+| wool embargo (`markets --probe embargo`): exporter's wool exports | −40% in 4 years | −47% year 1, −45% year 4 |
+| … target town's cloth output | halves within a year | −17% year 1, −26% year 4 (wool still comes round through neutral markets at 1.6× the price) |
 
 Why the low ones are low: supply and demand are spread alike (every class wants a little of every good, and goods
 are spread over many provinces), so most demand is met at home and trade is a thin layer; food is mostly
@@ -229,7 +229,17 @@ self-sufficient by market and stocks damp the harvest's shocks. No AI crown taxe
 (the AI weighs its own growers' loss), and wool is not concentrated enough on the generated map for one exporter to
 dominate. Raising specialisation (goods data) and the AI's taste for wool customs are the levers.
 
-**Performance.** PERF_PLACEHOLDER
+**Harvest months.** With `geo_harvest_climate` each province harvests in its own month. A province holds food for
+its own months to harvest (none in its harvest month: the old year's food is gone and the new arrives after the
+markets); a market's food price waits, and its food does not trade, while most of its people are harvesting; food
+arriving or leaving is shared among its provinces by what each should hold.
+
+**Performance** (`run --years 30 --profile`, seed 1, same machine and load): realism without markets 939 days/s;
+this branch with `markets_enabled: false` 907 days/s and the same state hash (75724CF99F959E87); markets on
+707 days/s (−23%). Markets cost 4.8 ms a month (gathering supply and demand 1.8, trade 2.5, the yearly re-forming
+about 10–30 ms each January), AI trade policy adds ~0.1 ms a day, job values through prices ~0.6 ms a month. The
+design's budget of 1 ms a month is not met; gathering (per province × class × good) and the flow passes are where
+the time goes.
 
 **Left for later.** Army food demand on markets; stocks of manufactured goods feeding building costs; lords' tolls
 and river tolls set by holders; a market history graph in the panel; AI staples are rare (customs seldom reach 10% of

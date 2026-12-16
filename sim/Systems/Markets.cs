@@ -427,13 +427,13 @@ public sealed partial class Simulation
                 if (land.TryGetValue(key, out var old) && old.CostDays <= cost) continue;
                 land[key] = new MarketLink
                 {
-                    A = mu, B = mv, Mode = LinkMode.Land, CostDays = cost,
+                    A = mu, B = mv, Mode = edgeRiver![u][k] ? LinkMode.River : LinkMode.Land, CostDays = cost,
                     Km = Map.CenterDistance(towns[mu], towns[mv]) * D.CampaignKmPerPixel,
                 };
             }
         }
-        // Days and mode of each land link: walk the cheapest path back is costly; estimate raw days from the cost and
-        // whether the crossing runs on rivers (cost well below the straight-line days).
+        // Days and mode of each land link: walking the cheapest path back is costly; estimate raw days from the cost.
+        // A river link crosses the border on a navigable river, or costs well below the straight-line days.
         foreach (var l in land.Values)
         {
             double straight = l.Km / Math.Max(1e-6, D.MovePixelsPerDay * D.CampaignKmPerPixel);
