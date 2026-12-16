@@ -7,16 +7,17 @@ namespace Game;
 public partial class ArmyPanel : PanelContainer
 {
     ColorRect swatch = null!;
-    Label title = null!, men = null!, moraleText = null!, status = null!, hint = null!;
+    Label title = null!, men = null!, moraleText = null!, status = null!, hint = null!, supply = null!, attrition = null!;
     ProgressBar morale = null!;
     HBoxContainer actions = null!, commandRow = null!;
     int builtFor = -1;
     (int Army, int Version, int Commander) commandFor = (-1, -1, -1);
+    Sim.State.ArmyStance builtStance;
 
     public override void _Ready()
     {
         AnchorLeft = 0.5f; AnchorRight = 0.5f; AnchorTop = 1; AnchorBottom = 1;
-        OffsetLeft = -250; OffsetRight = 250; OffsetTop = -150; OffsetBottom = -56;
+        OffsetLeft = -250; OffsetRight = 250; OffsetTop = -196; OffsetBottom = -56;
         GrowVertical = GrowDirection.Begin;
         swatch = Ui.Swatch(Colors.White, 16);
         title = Ui.Text("", 16, Ui.Gold);
@@ -24,6 +25,8 @@ public partial class ArmyPanel : PanelContainer
         morale = new ProgressBar { MinValue = 0, MaxValue = 1, ShowPercentage = false, CustomMinimumSize = new Vector2(140, 12), SizeFlagsVertical = SizeFlags.ShrinkCenter };
         moraleText = Ui.Text("", 13, null, " ");
         status = Ui.Text("", 13, Ui.Dim, width: 470);
+        supply = Ui.Text("", 13);
+        attrition = Ui.Text("", 13);
         hint = Ui.Text("Right-click a province to march there.", 12, Ui.Dim);
         actions = Ui.Row(6);
         commandRow = Ui.Row(6);
@@ -32,6 +35,8 @@ public partial class ArmyPanel : PanelContainer
             Ui.Row(12, men, Ui.Text("Morale", 13), morale, moraleText),
             commandRow,
             status,
+            supply,
+            attrition,
             Ui.Row(8, actions, Ui.Spacer(), hint)));
         Visible = false;
     }
@@ -57,10 +62,15 @@ public partial class ArmyPanel : PanelContainer
         status.Text = Status(sim, a);
         var key = (a.Id, sim.CharacterVersion, a.Commander);
         if (key != commandFor) { commandFor = key; BuildCommand(sim, a, mine); }
+        (supply.Text, supply.TooltipText, var supplyColor) = CampaignUi.Supply(sim, a);
+        supply.AddThemeColorOverride("font_color", supplyColor);
+        (attrition.Text, attrition.TooltipText, var attritionColor) = CampaignUi.Attrition(sim, a);
+        attrition.AddThemeColorOverride("font_color", attritionColor);
         hint.Visible = mine;
-        if (builtFor != a.Id || actions.GetChildCount() == 0)
+        if (builtFor != a.Id || builtStance != a.Stance || actions.GetChildCount() == 0)
         {
             builtFor = a.Id;
+            builtStance = a.Stance;
             Ui.Clear(actions);
             if (mine)
             {
@@ -68,6 +78,11 @@ public partial class ArmyPanel : PanelContainer
                 actions.AddChild(Ui.Btn("Stop", () => main.Do(new MoveArmyCmd(main.Player, id, sim.FindArmy(id)?.Location ?? -1))));
                 actions.AddChild(Ui.Btn("Merge here", () => MergeHere(id), "Merge all your other idle armies in this province into this one."));
                 actions.AddChild(Ui.Btn("Disband", () => main.Do(new DisbandArmyCmd(main.Player, id)), "Send the men home. Half return to the manpower pool."));
+                bool raiding = a.Stance == Sim.State.ArmyStance.Raid;
+                actions.AddChild(Ui.Btn(raiding ? "Stop raiding" : "Raid",
+                    () => main.Do(new SetStanceCmd(main.Player, id, raiding ? Sim.State.ArmyStance.Normal : Sim.State.ArmyStance.Raid)), CampaignUi.StanceTip(a.Stance)));
+                actions.AddChild(Ui.Btn("Split", () => main.Do(new SplitArmyCmd(main.Player, id, Math.Max(1, (sim.FindArmy(id)?.Regiments ?? 2) / 2))),
+                    "Split off half the regiments, to spread the men over land that can feed them.", a.Regiments < 2));
             }
         }
     }
@@ -147,7 +162,9 @@ public partial class ArmyPanel : PanelContainer
             int prev = a.Path[0];
             for (int i = 1; i < a.Path.Count; i++) { days += sim.Map.EdgeDays(prev, a.Path[i]); prev = a.Path[i]; }
             string verb = a.Retreating ? "Retreating" : "Marching";
-            return $"{verb} from {where} to {sim.ProvinceName(a.Path[^1])}, about {Math.Ceiling(days / (a.Retreating ? sim.D.RetreatSpeed : 1)):F0} days.";
+            double speed = (a.Retreating ? sim.D.RetreatSpeed : 1) * sim.MarchSpeed(a);
+            return $"{verb} from {where} to {sim.ProvinceName(a.Path[^1])}, about {Math.Ceiling(days / Math.Max(0.1, speed)):F0} days" +
+                   (a.Stance == Sim.State.ArmyStance.Raid && !a.Retreating ? ", raiding." : ".");
         }
         var ps = sim.State.Provinces[a.Location];
         if (ps.SiegeBy == a.Owner)

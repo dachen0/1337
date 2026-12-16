@@ -1,0 +1,581 @@
+using Sim.Data;
+using Sim.Generation;
+using Sim.State;
+
+namespace Sim;
+
+/// <summary>
+/// Harvests, food, prices and famine (docs/design/harvests.md, docs/research/harvests.md).
+///
+/// Once a year, in the harvest month, a spatially correlated weather field sets every province's yield; the food jobs
+/// bring in the harvest (fewer hands, less food); last year's stores are released; food is traded from cheap places
+/// to dear ones over land and sea; and what is left is eaten month by month until the next harvest. The ration per
+/// head sets the local food price (inelastic demand, King's law) and hunger, which drives famine deaths, fewer
+/// births, satisfaction and dues in arrears (Economy.cs, Jobs.cs). Nothing is scripted: famines come out of weather,
+/// people per acre, stores and trade.
+///
+/// Food is counted in thousands of rations; one ration feeds one person for a year at subsistence.
+/// </summary>
+public sealed partial class Simulation
+{
+    // ------------------------------------------------------------------ helpers for other systems
+
+    /// <summary>Local food price, 1 = normal. Campaigning: the cost of feeding armies.</summary>
+    public double FoodPrice(int province) => State.Provinces[province].FoodPrice;
+
+    /// <summary>0..1: how far people in the province go hungry (the poor first). Disease: the hungry fall ill more easily.</summary>
+    public double Hunger(int province) => State.Provinces[province].Hunger;
+
+    /// <summary>This year's yield against a normal year (weather and modifiers).</summary>
+    public double HarvestFactor(int province) => State.Provinces[province].HarvestFactor;
+
+    /// <summary>
+    /// Value of a food job's output against a normal year: this year's harvest (as far as the job follows the weather)
+    /// × the local food price.
+    /// </summary>
+    public double FoodValue(int p, double weather = 1)
+    {
+        var ps = State.Provinces[p];
+        return Math.Max(0, 1 + weather * (ps.HarvestFactor - 1)) * ps.FoodPrice;
+    }
+
+    /// <summary>Thousands of rations the province eats in a year at the normal ration.</summary>
+    public double FoodNeed(int p) => TotalPop(p) * D.FoodNormalRation;
+
+    /// <summary>Months the food in hand must last, counting the given month, until the next harvest comes in.</summary>
+    public int MonthsToHarvest(int month)
+    {
+        int m = ((D.HarvestMonth - month) % 12 + 12) % 12;
+        return m == 0 ? 12 : m;
+    }
+
+    /// <summary>Months the food in hand must still last after this month's share has been eaten (0 in the last month).</summary>
+    public int MonthsLeftAfterThis => MonthsToHarvest(Date.Month) - 1;
+
+    /// <summary>Yearly rations per head the province is eating now, spreading what it has to the next harvest.</summary>
+    public double RationPerHead(int p) => State.Provinces[p].Ration;
+
+    /// <summary>
+    /// Price index at a yearly ration per head: (ration / normal)^(-1 / elasticity), clamped. Short of the normal
+    /// ration demand is very inelastic (King's law); beyond it, surplus goes to ale and fodder (more elastic).
+    /// </summary>
+    public double PriceAtRation(double ration)
+    {
+        if (ration <= 0) return D.FoodPriceMax;
+        double r = ration / D.FoodNormalRation;
+        double p = Math.Pow(r, -1 / (r < 1 ? D.FoodPriceElasticity : D.FoodSurplusElasticity));
+        return Math.Clamp(p, D.FoodPriceMin, D.FoodPriceMax);
+    }
+
+    /// <summary>Sets the ration being eaten now and the price and hunger that follow from it.</summary>
+    void SetRation(ProvinceState ps, double ration)
+    {
+        ps.Ration = ration;
+        ps.Hunger = HungerAtRation(ration);
+        ps.FoodPrice = PriceAtRation(ration);
+    }
+
+    /// <summary>Hunger at a yearly ration per head: 0 above <c>hunger_start</c>, 1 at <c>hunger_full</c>.</summary>
+    public double HungerAtRation(double ration) =>
+        Math.Clamp((D.HungerStart - ration) / Math.Max(1e-6, D.HungerStart - D.HungerFull), 0, 1);
+
+    /// <summary>Food the province's workers bring in at a normal yield, in thousands of rations a year.</summary>
+    public double NormalHarvestOf(int p, Breakdown? b = null) => Gather(p, false, b);
+
+    /// <summary>
+    /// Food from the province's filled food jobs: workers × rations per worker, times this year's yield if
+    /// <paramref name="actual"/>; more per worker where the land is not full (better land, more pasture per head).
+    /// </summary>
+    double Gather(int p, bool actual, Breakdown? b)
+    {
+        var j = Jobs(p);
+        double count = 0, filled = 0;
+        for (int s = 0; s < j.Slots.Length; s++)
+            if (j.Slots[s].Food > 0) { count += j.Slots[s].Count; filled += j.Filled[s]; }
+        if (count <= 0) { b?.Note("No food jobs here"); return 0; }
+        double y = State.Provinces[p].HarvestFactor;
+        double sum = 0;
+        for (int s = 0; s < j.Slots.Length; s++)
+        {
+            var slot = j.Slots[s];
+            if (slot.Food <= 0 || j.Filled[s] <= 0) continue;
+            double v = j.Filled[s] * slot.Food * (actual ? Math.Max(0, 1 + slot.Weather * (y - 1)) : 1);
+            sum += v;
+            b?.Base($"{slot.Source} ({Breakdown.Num(j.Filled[s], 1)}k workers × {Breakdown.Num(slot.Food, 1)})", v);
+        }
+        double spare = 1 - filled / count;
+        if (spare > 1e-9 && D.FoodLandAbundance != 0)
+            b?.Pct($"Land to spare ({Breakdown.Num(spare * 100, 0)}% of food jobs unfilled)", D.FoodLandAbundance * spare);
+        return sum * (1 + D.FoodLandAbundance * spare);
+    }
+
+    /// <summary>Standard deviation of the province's yield factor: terrain and latitude.</summary>
+    public double YieldVariability(int p, Breakdown? b = null)
+    {
+        var t = TerrainOf(p);
+        double v = D.HarvestVariability * t.HarvestVariability;
+        b?.Base("Typical year-to-year swing", D.HarvestVariability);
+        if (t.HarvestVariability != 1) b?.Pct(t.Name, t.HarvestVariability - 1);
+        double cold = HarvestColdness(p);
+        if (cold > 0 && D.HarvestColdVariability != 0)
+        {
+            b?.Pct("Cold climate", D.HarvestColdVariability * cold);
+            v *= 1 + D.HarvestColdVariability * cold;
+        }
+        return v;
+    }
+
+    /// <summary>0 from the equator to half-way to the pole, rising to 1 at the pole.</summary>
+    double HarvestColdness(int p)
+    {
+        double lat = (double)Map.Provinces[p].CenterY / Math.Max(1, Map.Height);
+        return Math.Clamp((Math.Abs(lat - 0.5) * 2 - 0.5) / 0.5, 0, 1);
+    }
+
+    /// <summary>The yield factor this year's weather gives the province (with any harvest modifiers).</summary>
+    public double YieldFactor(int p, Breakdown? b = null)
+    {
+        double z = State.Provinces[p].Weather;
+        double sigma = YieldVariability(p);
+        // Negative skew: z − s(z² − 1)/2 keeps the mean while making failures deeper than bumper years are high.
+        double skewed = z - D.HarvestSkew * (z * z - 1) / 2;
+        double y = Math.Clamp(1 + sigma * skewed, D.HarvestMin, D.HarvestMax);
+        b?.Base($"Weather ({Breakdown.Signed(z, 1)} standard deviations, swing {Breakdown.Num(sigma * 100, 0)}%)", y);
+        double mod = ProvinceMod(p, ModKeys.Harvest, b);
+        double waste = -Devastation(p) * D.DevastationHarvestLoss; // campaigning: burned fields, lost seed and beasts
+        if (waste < 0)
+        {
+            mod += waste;
+            b?.Pct($"Devastation {Breakdown.Num(Devastation(p) * 100, 0)}%", waste);
+        }
+        return Math.Max(0, y * (1 + mod));
+    }
+
+    /// <summary>Thousands of rations the province can keep in store across years.</summary>
+    public double StoreCapacity(int p, Breakdown? b = null)
+    {
+        double share = D.FoodStoreBase;
+        b?.Base("Barns and households", D.FoodStoreBase);
+        foreach (var id in State.Provinces[p].Buildings)
+            if (Data.Buildings.TryGet(id, out var bd) && bd.FoodStorage != 0)
+            {
+                share += bd.FoodStorage;
+                b?.Add(bd.Name, bd.FoodStorage);
+            }
+        return Math.Max(0, share) * FoodNeed(p);
+    }
+
+    /// <summary>Share of stored food lost each year.</summary>
+    public double StoreSpoilage(int p, Breakdown? b = null)
+    {
+        double mod = 0;
+        b?.Base("Rot, mice and damp", D.FoodSpoilage);
+        foreach (var id in State.Provinces[p].Buildings)
+            if (Data.Buildings.TryGet(id, out var bd) && bd.FoodSpoilage != 0)
+            {
+                mod += bd.FoodSpoilage;
+                b?.Pct(bd.Name, bd.FoodSpoilage);
+            }
+        return Math.Clamp(D.FoodSpoilage * (1 + mod), 0, 1);
+    }
+
+    // ------------------------------------------------------------------ the food year
+
+    /// <summary>A new game starts part-way through a normal food year: enough food in hand to reach the harvest.</summary>
+    void InitHarvest()
+    {
+        int next = Date.Month % 12 + 1;
+        int months = next == D.HarvestMonth ? 0 : MonthsToHarvest(next);
+        for (int p = 0; p < State.Provinces.Length; p++)
+        {
+            var ps = State.Provinces[p];
+            ps.Weather = 0;
+            ps.HarvestFactor = 1;
+            ps.FoodPrice = 1;
+            ps.Hunger = 0;
+            ps.Ration = D.FoodNormalRation;
+            if (Map.Provinces[p].Sea) continue;
+            ps.NormalHarvest = ps.Harvested = Gather(p, false, null);
+            ps.Food = FoodNeed(p) * months / 12.0;
+            ps.Stores = StoreCapacity(p) * 0.5;
+        }
+    }
+
+    void MonthlyHarvest()
+    {
+        bool harvest = Date.Month == D.HarvestMonth;
+        if (harvest) GatherHarvest();
+        ConsumeFood();
+        if (harvest) HarvestMessages();
+    }
+
+    /// <summary>Weather, harvest, stores released, trade, and new stores put by.</summary>
+    void GatherHarvest()
+    {
+        RollWeather();
+        for (int p = 0; p < State.Provinces.Length; p++)
+        {
+            if (Map.Provinces[p].Sea) continue;
+            var ps = State.Provinces[p];
+            ps.HarvestFactor = YieldFactor(p);
+            ps.FamineDeathsLastYear = ps.FamineDeaths;
+            ps.FamineDeaths = 0;
+            if (ps.Pops.Count == 0)
+            {
+                ps.NormalHarvest = ps.Harvested = ps.Food = ps.Stores = ps.FoodTrade = 0;
+                continue;
+            }
+            ps.NormalHarvest = Gather(p, false, null);
+            ps.Harvested = Gather(p, true, null);
+            ps.Food += ps.Harvested + ps.Stores * (1 - StoreSpoilage(p));
+            ps.Stores = 0;
+        }
+        TradeFood();
+        // What is more than a year's normal eating goes into store, as far as there is room; the rest is eaten,
+        // brewed and fed to animals over the year (a cheap year).
+        for (int p = 0; p < State.Provinces.Length; p++)
+        {
+            if (Map.Provinces[p].Sea) continue;
+            var ps = State.Provinces[p];
+            double excess = ps.Food - FoodNeed(p);
+            if (excess <= 0) continue;
+            ps.Stores = Math.Min(excess, StoreCapacity(p));
+            ps.Food -= ps.Stores;
+        }
+        EconomyVersion++;
+    }
+
+    /// <summary>Each month people eat what they have spread over the months to the next harvest.</summary>
+    void ConsumeFood()
+    {
+        int months = MonthsToHarvest(Date.Month);
+        for (int p = 0; p < State.Provinces.Length; p++)
+        {
+            if (Map.Provinces[p].Sea) continue;
+            var ps = State.Provinces[p];
+            double pop = TotalPop(p);
+            if (pop <= 1e-9) { ps.Hunger = 0; ps.FoodPrice = 1; ps.Ration = D.FoodNormalRation; continue; }
+            double eat = ps.Food / months;
+            ps.Food -= eat;
+            SetRation(ps, eat * 12 / pop);
+        }
+    }
+
+    /// <summary>
+    /// A spatially correlated weather anomaly for every province, in standard deviations: a large-scale and a regional
+    /// noise field (fresh each year from the state's RNG), plus local noise, blended with last year's (persistence).
+    /// </summary>
+    void RollWeather()
+    {
+        int n = Map.Count;
+        var rng = State.Rng;
+        var large = new Perlin(rng.NextU64());
+        var regional = new Perlin(rng.NextU64());
+        double lx = rng.NextDouble() * 64, ly = rng.NextDouble() * 64, rx = rng.NextDouble() * 64, ry = rng.NextDouble() * 64;
+        var a = new double[n];
+        var r = new double[n];
+        double ls = Math.Max(1, D.WeatherLargeScale), rs = Math.Max(1, D.WeatherRegionalScale);
+        for (int p = 0; p < n; p++)
+        {
+            var pd = Map.Provinces[p];
+            if (pd.Sea) continue;
+            a[p] = large.Fbm(pd.CenterX / ls + lx, pd.CenterY / ls + ly, 2);
+            r[p] = regional.Fbm(pd.CenterX / rs + rx, pd.CenterY / rs + ry, 2);
+        }
+        Standardise(a);
+        Standardise(r);
+        double wl = D.WeatherLargeWeight, wr = D.WeatherRegionalWeight, wo = D.WeatherLocalWeight;
+        double norm = Math.Sqrt(wl * wl + wr * wr + wo * wo);
+        if (norm <= 0) norm = 1;
+        double rho = Math.Clamp(D.WeatherPersistence, 0, 0.99), fresh = Math.Sqrt(1 - rho * rho);
+        for (int p = 0; p < n; p++)
+        {
+            if (Map.Provinces[p].Sea) continue;
+            double e = (wl * a[p] + wr * r[p] + wo * rng.Gaussian()) / norm;
+            var ps = State.Provinces[p];
+            ps.Weather = rho * ps.Weather + fresh * e;
+        }
+
+        void Standardise(double[] v)
+        {
+            double s = 0, s2 = 0; int k = 0;
+            for (int p = 0; p < n; p++) if (!Map.Provinces[p].Sea) { s += v[p]; s2 += v[p] * v[p]; k++; }
+            if (k == 0) return;
+            double mean = s / k, sd = Math.Sqrt(Math.Max(1e-12, s2 / k - mean * mean));
+            for (int p = 0; p < n; p++) if (!Map.Provinces[p].Sea) v[p] = (v[p] - mean) / sd;
+        }
+    }
+
+    // ------------------------------------------------------------------ trade
+
+    /// <summary>Routes food can take: land neighbours and ports within a few sea zones of each other. Derived from the map, never saved.</summary>
+    sealed class FoodRoutes
+    {
+        public int[] A = Array.Empty<int>(), B = Array.Empty<int>();
+        public bool[] Sea = Array.Empty<bool>();
+        /// <summary>(1 + cost)^(-elasticity) within a realm and across a border: the price ratio below which food moves.</summary>
+        public double[] Ratio = Array.Empty<double>(), BorderRatio = Array.Empty<double>();
+        public double[] Used = Array.Empty<double>();
+        public int Count => A.Length;
+    }
+
+    FoodRoutes? foodRoutes;
+
+    FoodRoutes Routes()
+    {
+        if (foodRoutes != null) return foodRoutes;
+        var a = new List<int>(); var b = new List<int>(); var sea = new List<bool>(); var cost = new List<double>();
+        // Overland: by the days it takes to cross into the neighbour (terrain, distance, straits).
+        for (int p = 0; p < Map.Count; p++)
+        {
+            var pd = Map.Provinces[p];
+            if (pd.Sea) continue;
+            for (int k = 0; k < pd.Neighbors.Length; k++)
+            {
+                int q = pd.Neighbors[k];
+                if (q <= p || Map.Provinces[q].Sea) continue;
+                double days = Math.Max(1, (pd.NeighborDays[k] + Map.EdgeDays(q, p)) / 2);
+                a.Add(p); b.Add(q); sea.Add(false); cost.Add(D.FoodTradeLandCost * days);
+            }
+        }
+        // By sea: ports on the same or nearby sea zones; longer voyages go from port to port.
+        int range = Math.Max(0, D.FoodTradeSeaRange);
+        var coast = new List<int>[Map.Count];
+        for (int z = 0; z < Map.Count; z++)
+        {
+            if (!Map.Provinces[z].Sea) continue;
+            coast[z] = new List<int>();
+            foreach (int q in Map.Provinces[z].Neighbors) if (!Map.Provinces[q].Sea) coast[z].Add(q);
+            coast[z].Sort();
+        }
+        var hops = new Dictionary<long, int>();
+        var dist = new int[Map.Count];
+        Array.Fill(dist, -1);
+        var frontier = new List<int>();
+        var seen = new List<int>();
+        for (int z0 = 0; z0 < Map.Count; z0++)
+        {
+            if (!Map.Provinces[z0].Sea) continue;
+            // Breadth-first over sea zones up to the range.
+            foreach (int s in seen) dist[s] = -1;
+            seen.Clear();
+            frontier.Clear();
+            frontier.Add(z0); dist[z0] = 0; seen.Add(z0);
+            for (int h = 0; h < range; h++)
+            {
+                var next = new List<int>();
+                foreach (int z in frontier)
+                    foreach (int y in Map.Provinces[z].Neighbors)
+                        if (Map.Provinces[y].Sea && dist[y] < 0) { dist[y] = h + 1; seen.Add(y); next.Add(y); }
+                frontier = next;
+            }
+            foreach (int z1 in seen)
+            {
+                if (z1 < z0) continue;
+                int h = dist[z1];
+                foreach (int p in coast[z0])
+                    foreach (int q in coast[z1])
+                    {
+                        if (p == q) continue;
+                        long key = p < q ? ((long)p << 32) | (uint)q : ((long)q << 32) | (uint)p;
+                        if (!hops.TryGetValue(key, out int old) || h < old) hops[key] = h;
+                    }
+            }
+        }
+        var keys = hops.Keys.ToArray();
+        Array.Sort(keys);
+        foreach (long key in keys)
+        {
+            a.Add((int)(key >> 32)); b.Add((int)(key & 0xFFFFFFFF)); sea.Add(true);
+            cost.Add(D.FoodTradeSeaBase + D.FoodTradeSeaPerZone * hops[key]);
+        }
+        double el = D.FoodPriceElasticity;
+        var r = new FoodRoutes
+        {
+            A = a.ToArray(), B = b.ToArray(), Sea = sea.ToArray(),
+            Ratio = cost.Select(c => Math.Pow(1 + c, -el)).ToArray(),
+            BorderRatio = cost.Select(c => Math.Pow(1 + c + D.FoodTradeBorderCost, -el)).ToArray(),
+            Used = new double[a.Count],
+        };
+        return foodRoutes = r;
+    }
+
+    /// <summary>Number of overland and sea routes food can take (for tests and statistics).</summary>
+    public (int Land, int Sea) FoodRouteCount()
+    {
+        var r = Routes();
+        int sea = 0;
+        foreach (bool s in r.Sea) if (s) sea++;
+        return (r.Count - sea, sea);
+    }
+
+    /// <summary>
+    /// After the harvest, food moves from cheap to dear places along routes while the price gap pays the carriage
+    /// (and tolls across borders): a few passes over all routes, each moving half the way to the price equilibrium
+    /// of its two ends, within the route's yearly capacity. No trade between enemies or out of a country that bans it.
+    /// </summary>
+    void TradeFood()
+    {
+        var routes = Routes();
+        int n = Map.Count;
+        var need = new double[n];
+        var before = new double[n];
+        for (int p = 0; p < n; p++)
+        {
+            if (Map.Provinces[p].Sea) continue;
+            need[p] = FoodNeed(p);
+            before[p] = State.Provinces[p].Food;
+        }
+        Array.Clear(routes.Used);
+        var prov = State.Provinces;
+        for (int pass = 0; pass < D.FoodTradePasses; pass++)
+        {
+            bool forward = pass % 2 == 0;
+            for (int i = 0; i < routes.Count; i++)
+            {
+                int e = forward ? i : routes.Count - 1 - i;
+                int a = routes.A[e], b = routes.B[e];
+                double na = need[a], nb = need[b];
+                if (na <= 0 || nb <= 0) continue;
+                double cap = (routes.Sea[e] ? D.FoodTradeSeaCapacity : D.FoodTradeLandCapacity) * Math.Min(na, nb) - routes.Used[e];
+                if (cap <= 1e-9) continue;
+                var pa = prov[a]; var pb = prov[b];
+                int ca = pa.Controller, cb = pb.Controller;
+                double r = routes.Ratio[e];
+                if (ca != cb)
+                {
+                    if (AtWar(ca, cb)) continue;
+                    r = routes.BorderRatio[e];
+                }
+                double sa = pa.Food / na, sb = pb.Food / nb;
+                ProvinceState from, to;
+                double x;
+                int cf, ct;
+                if (sb < sa * r) { from = pa; to = pb; cf = ca; ct = cb; x = (r * sa - sb) * na * nb / (na + r * nb); }
+                else if (sa < sb * r) { from = pb; to = pa; cf = cb; ct = ca; x = (r * sb - sa) * na * nb / (nb + r * na); }
+                else continue;
+                if (cf != ct && cf >= 0 && State.Countries[cf].GrainExportBan) continue;
+                x = Math.Min(x * 0.5, cap);
+                if (x <= 1e-9) continue;
+                from.Food -= x;
+                to.Food += x;
+                routes.Used[e] += x;
+            }
+        }
+        for (int p = 0; p < n; p++)
+            if (!Map.Provinces[p].Sea) prov[p].FoodTrade = prov[p].Food - before[p];
+    }
+
+    // ------------------------------------------------------------------ messages
+
+    void HarvestMessages()
+    {
+        int c = State.PlayerCountry;
+        if (c < 0 || c >= State.Countries.Count || !State.Countries[c].Alive) return;
+        double got = 0, normal = 0;
+        int failed = -1, failedCount = 0, famine = -1, famineCount = 0;
+        double worst = double.MaxValue, hungriest = 0;
+        foreach (int p in ProvincesOf(c))
+        {
+            var ps = State.Provinces[p];
+            got += ps.Harvested;
+            normal += ps.NormalHarvest;
+            if (ps.HarvestFactor < 0.75)
+            {
+                failedCount++;
+                if (ps.HarvestFactor < worst) { worst = ps.HarvestFactor; failed = p; }
+            }
+            if (ps.Hunger >= D.FamineThreshold)
+            {
+                famineCount++;
+                if (ps.Hunger > hungriest) { hungriest = ps.Hunger; famine = p; }
+            }
+        }
+        if (normal <= 0) return;
+        double share = got / normal;
+        int year = Date.Year;
+        string where = failed >= 0 ? $"failed in {ProvinceName(failed)} ({worst * 100:F0}% of normal)" +
+                                     (failedCount > 1 ? $" and {failedCount - 1} other province{(failedCount > 2 ? "s" : "")}" : "") : "";
+        if (share < 0.9) Post(MessageKind.Bad, $"Poor harvest of {year}: {share * 100:F0}% of a normal year" + (where.Length > 0 ? $"; it {where}." : "."), c);
+        else if (failedCount > 0) Post(MessageKind.Info, $"Harvest of {year}: {share * 100:F0}% of normal across the realm, but it {where}.", c);
+        else if (share > 1.12) Post(MessageKind.Good, $"Harvest of {year}: a bumper year, {share * 100:F0}% of normal.", c);
+        if (famine >= 0)
+        {
+            var ps = State.Provinces[famine];
+            Post(MessageKind.Bad, $"Famine in {ProvinceName(famine)}" + (famineCount > 1 ? $" and {famineCount - 1} other province{(famineCount > 2 ? "s" : "")}" : "") +
+                                  $": food costs ×{ps.FoodPrice:F1}, the poor are starving.", c);
+        }
+    }
+}
+
+/// <summary>Grain policies a crown can adopt (<see cref="SetGrainPolicyCmd"/>).</summary>
+public enum GrainPolicy { ExportBan, RemitTaxes }
+
+public sealed partial class Simulation
+{
+    // ------------------------------------------------------------------ grain policies
+
+    /// <summary>What a policy does, for tooltips.</summary>
+    public static string GrainPolicyEffect(GrainPolicy p) => p switch
+    {
+        GrainPolicy.ExportBan => "No food leaves the country after the harvest: cheaper bread at home in a dearth, but neighbours " +
+                                 "who relied on our grain go hungrier, and our farmers sell for less when we have a surplus.",
+        GrainPolicy.RemitTaxes => "No crown taxes from provinces in famine: people there are more content " +
+                                  "(and pay their rents more readily later), but the crown loses that revenue.",
+        _ => "",
+    };
+
+    /// <summary>Gold to buy a thousand rations from abroad for a province now: the local price plus the import mark-up.</summary>
+    public double GrainImportCost(int p) => D.GrainGoldPerRation * Math.Max(1, State.Provinces[p].FoodPrice) * (1 + D.GrainImportPremium);
+
+    /// <summary>Thousands of rations that would bring the province back to the normal ration until the next harvest.</summary>
+    public double FoodShortfall(int p)
+    {
+        double wanted = FoodNeed(p) * MonthsLeftAfterThis / 12.0;
+        return Math.Max(0, wanted - State.Provinces[p].Food);
+    }
+
+    public string? CannotBuyGrain(int c, int p, double rations)
+    {
+        if (p < 0 || p >= Map.Count || Map.Provinces[p].Sea) return "No such province";
+        var ps = State.Provinces[p];
+        if (ps.Owner != c || ps.Controller != c) return "Must be a province we own and hold";
+        if (rations <= 0) return "Nothing to buy";
+        double cost = rations * GrainImportCost(p);
+        if (State.Countries[c].Treasury < cost) return $"Not enough gold (need {cost:F0})";
+        return null;
+    }
+
+    CommandResult DoGrainPolicy(SetGrainPolicyCmd g)
+    {
+        var c = State.Countries[g.Country];
+        switch (g.Policy)
+        {
+            case GrainPolicy.ExportBan: c.GrainExportBan = g.On; break;
+            case GrainPolicy.RemitTaxes: c.RemitTaxes = g.On; break;
+            default: return CommandResult.Fail("Unknown policy");
+        }
+        EconomyVersion++;
+        return CommandResult.Done(g.Policy switch
+        {
+            GrainPolicy.ExportBan => g.On ? "Grain exports banned." : "Grain may be sold abroad again.",
+            _ => g.On ? "Taxes will be remitted in provinces in famine." : "Taxes are collected everywhere again.",
+        });
+    }
+
+    CommandResult DoBuyGrain(BuyGrainCmd g)
+    {
+        var why = CannotBuyGrain(g.Country, g.Province, g.Rations);
+        if (why != null) return CommandResult.Fail(why);
+        double cost = g.Rations * GrainImportCost(g.Province);
+        State.Countries[g.Country].Treasury -= cost;
+        var ps = State.Provinces[g.Province];
+        ps.Food += g.Rations;
+        ps.FoodTrade += g.Rations;
+        // The new food is eaten over the months left to the harvest, from now on.
+        double pop = TotalPop(g.Province);
+        if (pop > 0) SetRation(ps, ps.Ration + g.Rations / Math.Max(1, MonthsLeftAfterThis) * 12 / pop);
+        EconomyVersion++;
+        return CommandResult.Done($"Bought {g.Rations * 1000:N0} rations of grain for {ProvinceName(g.Province)} ({cost:F0} gold).");
+    }
+}

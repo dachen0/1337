@@ -7,60 +7,63 @@
 // tooltips; by default goods jobs show the good and others the terrain.
 // Land jobs are the farm (and forest, mine and fishing) work; crafts and services come from population_jobs in
 // defines and from buildings.
+// Food (docs/design/harvests.md): "food" on a job is the rations (one feeds a person for a year at subsistence) each
+// worker grows in a normal year; goods jobs take the food of their good (common/goods). Food jobs follow the harvest
+// and are valued at the local food price. "harvest_variability" scales how much yields swing from year to year.
 {
   "plains": {
-    "color": "#c9c27f", "movement_cost": 1.0, "pop_capacity": 26, "modifiers": {},
+    "color": "#c9c27f", "movement_cost": 1.0, "pop_capacity": 26, "modifiers": {}, "harvest_variability": 1.0,
     "land_jobs": [
-      { "name": "Fields", "class": "peasants", "count": 5.58, "output": 1.43 },
+      { "name": "Fields", "class": "peasants", "count": 5.58, "output": 1.43, "food": 3.0 },
       { "class": "peasants", "count": 3.44, "output": 1.36, "goods": true }
     ]
   },
   "farmland": {
-    "color": "#a8bf62", "movement_cost": 1.0, "pop_capacity": 38, "modifiers": { "pop_growth": 0.002 },
+    "color": "#a8bf62", "movement_cost": 1.0, "pop_capacity": 38, "modifiers": { "pop_growth": 0.002 }, "harvest_variability": 0.9,
     "land_jobs": [
-      { "name": "Fields", "class": "peasants", "count": 8.93, "output": 1.57 },
+      { "name": "Fields", "class": "peasants", "count": 8.93, "output": 1.57, "food": 3.0 },
       { "class": "peasants", "count": 5.02, "output": 1.5, "goods": true }
     ]
   },
   "forest": {
-    "color": "#5f8a4a", "movement_cost": 1.4, "pop_capacity": 15, "modifiers": { "defence": 0.25 },
+    "color": "#5f8a4a", "movement_cost": 1.4, "pop_capacity": 15, "modifiers": { "defence": 0.25 }, "harvest_variability": 1.0,
     "land_jobs": [
-      { "name": "Clearings", "class": "peasants", "count": 2.98, "output": 1.21 },
+      { "name": "Clearings", "class": "peasants", "count": 2.98, "output": 1.21, "food": 3.1 },
       { "class": "peasants", "count": 2.05, "output": 1.21, "goods": true }
     ]
   },
   "hills": {
-    "color": "#a8916a", "movement_cost": 1.5, "pop_capacity": 13, "modifiers": { "defence": 0.35, "manpower": 0.1 },
+    "color": "#a8916a", "movement_cost": 1.5, "pop_capacity": 13, "modifiers": { "defence": 0.35, "manpower": 0.1 }, "harvest_variability": 1.15,
     "land_jobs": [
-      { "name": "Terraces", "class": "peasants", "count": 2.98, "output": 1.21 },
+      { "name": "Terraces", "class": "peasants", "count": 2.98, "output": 1.21, "food": 3.0 },
       { "class": "peasants", "count": 2.05, "output": 1.21, "goods": true }
     ]
   },
   "mountains": {
-    "color": "#8a8077", "movement_cost": 2.0, "pop_capacity": 6, "modifiers": { "defence": 0.6, "fort_level": 1 },
+    "color": "#8a8077", "movement_cost": 2.0, "pop_capacity": 6, "modifiers": { "defence": 0.6, "fort_level": 1 }, "harvest_variability": 1.3,
     "land_jobs": [
-      { "name": "Pastures", "class": "peasants", "count": 1.21, "output": 1.07 },
+      { "name": "Pastures", "class": "peasants", "count": 1.21, "output": 1.07, "food": 2.95 },
       { "class": "peasants", "count": 0.79, "output": 1.07, "goods": true }
     ]
   },
   "marsh": {
-    "color": "#6f8f7a", "movement_cost": 1.6, "pop_capacity": 8, "modifiers": { "defence": 0.3, "pop_growth": -0.002 },
+    "color": "#6f8f7a", "movement_cost": 1.6, "pop_capacity": 8, "modifiers": { "defence": 0.3, "pop_growth": -0.002 }, "harvest_variability": 1.2,
     "land_jobs": [
-      { "name": "Dry ground", "class": "peasants", "count": 1.77, "output": 1.07 },
+      { "name": "Dry ground", "class": "peasants", "count": 1.77, "output": 1.07, "food": 3.1 },
       { "class": "peasants", "count": 1.21, "output": 1.07, "goods": true }
     ]
   },
   "desert": {
-    "color": "#e0c98a", "movement_cost": 1.3, "pop_capacity": 4, "modifiers": { "tax_efficiency": -0.2 },
+    "color": "#e0c98a", "movement_cost": 1.3, "pop_capacity": 4, "modifiers": { "tax_efficiency": -0.2 }, "harvest_variability": 1.4,
     "land_jobs": [
-      { "name": "Oases", "class": "peasants", "count": 0.74, "output": 1.07 },
+      { "name": "Oases", "class": "peasants", "count": 0.74, "output": 1.07, "food": 3.4 },
       { "class": "peasants", "count": 0.56, "output": 1.07, "goods": true }
     ]
   },
   "tundra": {
-    "color": "#b9c3c4", "movement_cost": 1.4, "pop_capacity": 3, "modifiers": { "pop_growth": -0.002 },
+    "color": "#b9c3c4", "movement_cost": 1.4, "pop_capacity": 3, "modifiers": { "pop_growth": -0.002 }, "harvest_variability": 1.3,
     "land_jobs": [
-      { "name": "Hunting grounds", "class": "peasants", "count": 0.65, "output": 0.93 },
+      { "name": "Hunting grounds", "class": "peasants", "count": 0.65, "output": 0.93, "food": 3.1 },
       { "class": "peasants", "count": 0.47, "output": 1.07, "goods": true }
     ]
   },

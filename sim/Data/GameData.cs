@@ -30,6 +30,8 @@ public sealed class GameData
     public CharacterRules Characters = new();
     public CharacterScenario ScenarioCharacters = new();
     public readonly Dictionary<string, Dictionary<string, double>> StaticModifiers = new();
+    public readonly Registry<DiseaseDef> Diseases = new("disease");
+    public DiseaseDefines DiseaseDefines = new();
     public MapData Map = new();
     public ScenarioDef Scenario = new();
     public List<string> ModIds = new();
@@ -50,6 +52,8 @@ public sealed class GameData
         LoadRegistry(src, "common/traits", g.Traits, errors);
         g.Characters = CharacterData.LoadRules(src, errors);
         LoadStaticModifiers(src, g.StaticModifiers, errors);
+        LoadRegistry(src, "common/diseases", g.Diseases, errors);
+        g.DiseaseDefines = LoadDiseaseDefines(src, errors);
         if (errors.Count > 0) throw new DataException(errors);
 
         g.Map = MapLoader.Load(src, errors);
@@ -66,6 +70,7 @@ public sealed class GameData
         g.ScenarioCharacters = CharacterData.LoadScenario(src, errors);
 
         g.Validate(errors);
+        g.ValidateDiseases(errors);
         if (errors.Count > 0) throw new DataException(errors);
         g.ComputeTravelTimes();
         return g;
@@ -158,12 +163,20 @@ public sealed class GameData
                 j.ClassIndex = ClassRef(who, j.Class);
                 if (j.Count < 0 || !double.IsFinite(j.Count)) errors.Add($"{who}: count must be zero or more");
                 if (j.Output < 0 || !double.IsFinite(j.Output)) errors.Add($"{who}: output must be zero or more");
+                if (j.Food < 0 || !double.IsFinite(j.Food)) errors.Add($"{who}: food must be zero or more");
+                if (j.Weather < 0 || j.Weather > 1 || !double.IsFinite(j.Weather)) errors.Add($"{who}: weather must be between 0 and 1");
             }
+        }
+        foreach (var g in Goods.All)
+        {
+            if (g.Food < 0 || !double.IsFinite(g.Food)) errors.Add($"goods '{g.Id}': food must be zero or more");
+            if (g.Weather < 0 || g.Weather > 1 || !double.IsFinite(g.Weather)) errors.Add($"goods '{g.Id}': weather must be between 0 and 1");
         }
         foreach (var t in Terrains.All)
         {
             CheckMods($"terrain '{t.Id}'", t.Modifiers);
             CheckJobs($"terrain '{t.Id}' land_jobs:", t.LandJobs);
+            if (t.HarvestVariability < 0 || !double.IsFinite(t.HarvestVariability)) errors.Add($"terrain '{t.Id}': harvest_variability must be zero or more");
         }
         foreach (var b in Buildings.All)
         {
@@ -171,11 +184,14 @@ public sealed class GameData
             CheckJobs($"building '{b.Id}' jobs:", b.Jobs);
             foreach (var t in b.Terrain)
                 if (Terrains.IndexOf(t) < 0) errors.Add($"building '{b.Id}': unknown terrain '{t}'");
+            if (b.FoodStorage < 0 || !double.IsFinite(b.FoodStorage)) errors.Add($"building '{b.Id}': food_storage must be zero or more");
+            if (b.FoodSpoilage < -1 || !double.IsFinite(b.FoodSpoilage)) errors.Add($"building '{b.Id}': food_spoilage must be -1 or more");
         }
         foreach (var c in PopClasses.All)
         {
             c.FallbackIndex = c.Fallback == null ? -1 : ClassRef($"pop class '{c.Id}' fallback", c.Fallback);
             if (c.FallbackIndex == c.Index) errors.Add($"pop class '{c.Id}': fallback cannot be the class itself");
+            if (c.FamineVulnerability < 0 || !double.IsFinite(c.FamineVulnerability)) errors.Add($"pop class '{c.Id}': famine_vulnerability must be zero or more");
         }
         for (int k = 0; k < Defines.PopulationJobs.Count; k++)
         {
@@ -190,6 +206,7 @@ public sealed class GameData
             if (v < 0 || v > 1 || !double.IsFinite(v)) errors.Add($"common/defines: {name} must be between 0 and 1");
         if (Defines.AreaFactorMin <= 0 || Defines.AreaFactorMax < Defines.AreaFactorMin)
             errors.Add("common/defines: need 0 < area_factor_min <= area_factor_max");
+        ValidateHarvestDefines(errors);
         foreach (var kv in StaticModifiers) CheckMods($"static modifier '{kv.Key}'", kv.Value);
         if (PopClasses.Count == 0) errors.Add("common/pop_classes: at least one pop class is required");
         if (Cultures.Count == 0) errors.Add("common/cultures: at least one culture is required");
@@ -247,6 +264,30 @@ public sealed class GameData
         CharacterData.Validate(this, errors);
     }
 
+    void ValidateHarvestDefines(List<string> errors)
+    {
+        var d = Defines;
+        void Need(bool ok, string what) { if (!ok) errors.Add("common/defines: " + what); }
+        Need(d.HarvestMonth is >= 1 and <= 12, "harvest_month must be 1 to 12");
+        Need(d.FoodNormalRation > 0, "food_normal_ration must be above zero");
+        Need(d.FoodPriceElasticity > 0 && d.FoodSurplusElasticity > 0, "food_price_elasticity and food_surplus_elasticity must be above zero");
+        Need(d.FoodPriceMin > 0 && d.FoodPriceMax >= d.FoodPriceMin, "need 0 < food_price_min <= food_price_max");
+        Need(d.HarvestMin >= 0 && d.HarvestMax >= d.HarvestMin, "need 0 <= harvest_min <= harvest_max");
+        Need(d.HarvestVariability >= 0, "harvest_variability must be zero or more");
+        Need(d.WeatherPersistence is >= 0 and < 1, "weather_persistence must be from 0 to below 1");
+        Need(d.WeatherLargeScale > 0 && d.WeatherRegionalScale > 0, "weather scales must be above zero");
+        Need(d.WeatherLargeWeight >= 0 && d.WeatherRegionalWeight >= 0 && d.WeatherLocalWeight >= 0
+             && d.WeatherLargeWeight + d.WeatherRegionalWeight + d.WeatherLocalWeight > 0, "weather weights must be zero or more, and not all zero");
+        Need(d.FoodStoreBase >= 0, "food_store_base must be zero or more");
+        Need(d.FoodSpoilage is >= 0 and <= 1, "food_spoilage must be between 0 and 1");
+        Need(d.FoodTradeLandCost >= 0 && d.FoodTradeSeaBase >= 0 && d.FoodTradeSeaPerZone >= 0 && d.FoodTradeBorderCost >= 0,
+            "food trade costs must be zero or more");
+        Need(d.FoodTradeLandCapacity >= 0 && d.FoodTradeSeaCapacity >= 0, "food trade capacities must be zero or more");
+        Need(d.FoodTradePasses >= 0 && d.FoodTradeSeaRange >= 0, "food_trade_passes and food_trade_sea_range must be zero or more");
+        Need(d.HungerStart > d.HungerFull, "hunger_start must be above hunger_full");
+        Need(d.FamineMortality >= 0 && d.FamineArrears >= 0, "famine_mortality and famine_arrears must be zero or more");
+    }
+
     void ComputeTravelTimes()
     {
         foreach (var pd in Map.Provinces)
@@ -266,5 +307,59 @@ public sealed class GameData
     {
         var parts = id.Split('_', StringSplitOptions.RemoveEmptyEntries);
         return string.Join(' ', parts.Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
+    }
+
+    // ------------------------------------------------------------------ diseases
+
+    static DiseaseDefines LoadDiseaseDefines(IDataSource src, List<string> errors)
+    {
+        var merged = new JsonObject();
+        foreach (var file in src.List("common/disease_defines", ".json"))
+        {
+            try
+            {
+                if (JsonNode.Parse(src.ReadText(file), documentOptions: Json.Doc) is not JsonObject obj)
+                {
+                    errors.Add($"{src.Origin(file)}: expected a JSON object");
+                    continue;
+                }
+                foreach (var kv in obj) merged[kv.Key] = kv.Value?.DeepClone();
+            }
+            catch (JsonException e) { errors.Add($"{src.Origin(file)}: {e.Message}"); }
+        }
+        try { return merged.Deserialize<DiseaseDefines>(Json.Data) ?? new DiseaseDefines(); }
+        catch (JsonException e) { errors.Add($"common/disease_defines: {e.Message}"); return new DiseaseDefines(); }
+    }
+
+    void ValidateDiseases(List<string> errors)
+    {
+        foreach (var d in Diseases.All)
+        {
+            string who = $"disease '{d.Id}'";
+            if (d.Seasonality.Count != 12) errors.Add($"{who}: seasonality needs 12 monthly values, got {d.Seasonality.Count}");
+            if (d.Seasonality.Any(v => v < 0)) errors.Add($"{who}: seasonality values must not be negative");
+            if (d.StepDays < 1 || d.StepDays > 30) errors.Add($"{who}: step_days must be 1..30");
+            if (d.DaysInfectious <= 0) errors.Add($"{who}: days_infectious must be positive");
+            if (d.CaseFatality < 0 || d.CaseFatality > 1) errors.Add($"{who}: case_fatality must be 0..1");
+            if (d.ImmunityHalfLifeYears <= 0) errors.Add($"{who}: immunity_half_life_years must be positive");
+            if (d.DensityMin <= 0 || d.DensityMax < d.DensityMin) errors.Add($"{who}: need 0 < density_min <= density_max");
+            if (d.ReferenceCapacity <= 0 || d.ReferenceCrowding <= 0) errors.Add($"{who}: reference_capacity and reference_crowding must be positive");
+            if (d.SeedPeople <= 0 || d.ArrivalPeople <= 0) errors.Add($"{who}: seed_people and arrival_people must be positive");
+            if (d.ArrivalSites is not ("edge_ports" or "ports" or "anywhere"))
+                errors.Add($"{who}: arrival_sites must be edge_ports, ports or anywhere, not '{d.ArrivalSites}'");
+            foreach (var (cls, m) in d.ClassMortality)
+            {
+                if (PopClasses.IndexOf(cls) < 0) errors.Add($"{who}: class_mortality names unknown pop class '{cls}'");
+                if (m < 0) errors.Add($"{who}: class_mortality for '{cls}' must not be negative");
+            }
+        }
+        foreach (var cls in DiseaseDefines.TradeClasses.Keys)
+            if (PopClasses.IndexOf(cls) < 0) errors.Add($"common/disease_defines: trade_classes names unknown pop class '{cls}'");
+        if (DiseaseDefines.KmPerPixel <= 0 || DiseaseDefines.ShipKmPerDay <= 0)
+            errors.Add("common/disease_defines: km_per_pixel and ship_km_per_day must be positive");
+        if (DiseaseDefines.QuarantineEffect is < 0 or > 1)
+            errors.Add("common/disease_defines: quarantine_effect must be between 0 and 1");
+        if (DiseaseDefines.QuarantineCostPerPort < 0 || DiseaseDefines.QuarantineThreatDays < 0 || DiseaseDefines.QuarantineAiMaxIncomeShare < 0)
+            errors.Add("common/disease_defines: quarantine costs and thresholds must not be negative");
     }
 }

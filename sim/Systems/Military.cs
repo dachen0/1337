@@ -200,7 +200,7 @@ public sealed partial class Simulation
                 a.MoveProgress = 0;
                 continue;
             }
-            a.MoveProgress += a.Retreating ? D.RetreatSpeed : 1.0;
+            a.MoveProgress += (a.Retreating ? D.RetreatSpeed : 1.0) * MarchSpeed(a);
             if (a.MoveProgress >= Map.EdgeDays(a.Location, next))
             {
                 a.MoveProgress = 0;
@@ -325,6 +325,7 @@ public sealed partial class Simulation
         b.LossesDefender += casToD;
         b.LossesAttacker += casToA;
         b.Days++;
+        CampaignBattleRound(b.Province, casToA + casToD);
 
         double mA = SideMorale(att), mD = SideMorale(def);
         double nA = att.Sum(a => a.Men), nD = def.Sum(a => a.Men);
@@ -348,6 +349,7 @@ public sealed partial class Simulation
             a.Morale = 0;
         }
         if (attLost) b.LossesAttacker += pursuit; else b.LossesDefender += pursuit;
+        CampaignStats.BattleLosses += pursuit;
         double loserLosses = attLost ? b.LossesAttacker : b.LossesDefender;
         double winnerLosses = attLost ? b.LossesDefender : b.LossesAttacker;
 
@@ -429,9 +431,11 @@ public sealed partial class Simulation
                 ps.SiegeBy = besieger;
                 ps.SiegeProgress = 0;
                 ps.SiegeRequired = (D.SiegeBaseDays + FortLevel(p) * D.SiegeDaysPerFortLevel) * Rng.Range(0.8, 1.2);
+                ps.SiegeStartDay = State.Day;
             }
             if (best < D.MinSiegeMen) continue;
             ps.SiegeProgress += Math.Max(0.1, 1 + CountryMod(besieger, ModKeys.SiegeAbility));
+            ps.SiegeProgress += SiegeStarvation(p);
             if (ps.SiegeProgress < ps.SiegeRequired) continue;
 
             int previous = ps.Controller;
