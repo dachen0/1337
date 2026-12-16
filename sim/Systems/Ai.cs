@@ -40,6 +40,7 @@ public sealed partial class Ai
     {
         T("ai.peace", () => { foreach (var w in s.WarsOf(c.Id)) HandlePeace(c, w); });
         if (!c.Alive) return;
+        if (St.Diplomacy.Suspended.Count > 0) T("ai.disputes", () => { foreach (var w in s.DisputesOf(c.Id)) HandleDispute(c, w); });
         T("ai.famine", () => Famine(c));
         T("ai.finance", () => s.AiFinance(c));
         T("ai.build", () => Build(c));
@@ -77,16 +78,36 @@ public sealed partial class Ai
     /// War against a neighbour, chosen by what can be gained (a claim is worth far more than a bare conquest) and the
     /// odds, counting the allies each side can expect to come.
     /// </summary>
+    // The mean value of a living realm, for the weight of great powers (computed once a day).
+    double meanRealmValue;
+    int meanRealmValueDay = -1;
+
+    /// <summary>
+    /// How much more a realm quarrels than an average one: great powers entered several times as many wars as minor
+    /// ones (Brecke: 2.0 against 0.4 a decade) and rested less between them. Its value against the mean realm,
+    /// 0.2 to 4.
+    /// </summary>
+    double Greatness(int c)
+    {
+        if (meanRealmValueDay != St.Day)
+        {
+            double sum = 0; int n = 0;
+            foreach (var x in St.Countries) if (x.Alive) { sum += s.RealmValue(x.Id); n++; }
+            meanRealmValue = sum / Math.Max(1, n);
+            meanRealmValueDay = St.Day;
+        }
+        return Math.Clamp(s.RealmValue(c) / Math.Max(1e-9, meanRealmValue), 0.2, 4);
+    }
+
     void ConsiderWar(Country c)
     {
         if (s.WarsOf(c.Id).Count > 0 || !s.CanAffordWar(c.Id)) return;
-        if (St.Day - c.LastPeaceDay < D.AiWarCooldownMonths * 30) return;
+        double great = Greatness(c.Id);
+        if (St.Day - c.LastPeaceDay < D.AiWarCooldownMonths * 30 / great) return;
         if (St.Day - Date.Parse(s.Data.Scenario.StartDate).Days < D.AiGraceMonths * 30) return;
         // Wars were declared for the campaigning season: seldom in winter.
         double season = c.Capital >= 0 ? s.WarSeason(c.Capital) : 1;
-        // A realm with many neighbours has more quarrels (great powers entered several times as many wars as minor ones).
-        double borders = Math.Clamp(Math.Sqrt(s.Neighbours(c.Id).Count) / 2, 0.5, 2);
-        if (!s.Rng.Chance(D.AiWarChance * c.Aggressiveness * season * borders)) return;
+        if (!s.Rng.Chance(D.AiWarChance * c.Aggressiveness * season * great)) return;
         if (s.OverlordOf(c.Id) >= 0) return;
 
         double mine = s.Strength(c.Id);
@@ -146,7 +167,7 @@ public sealed partial class Ai
         int lastOffer = w.Attacker == c.Id ? w.LastOfferAttacker : w.LastOfferDefender;
         if (St.Day - lastOffer < D.AiPeaceCooldownDays) return;
         double ws = s.WarScore(w, c.Id);
-        double months = (St.Day - w.StartDay) / 30.0;
+        double months = (St.Day - w.PhaseStart) / 30.0;
         bool enemyIsPlayer = s.IsPlayer(enemy);
 
         // Envoys and peace conferences were occasional: unless the war is decided, a ruler opens talks only now and then.
@@ -162,7 +183,7 @@ public sealed partial class Ai
         if (attacker && !ready && seasonEnd >= 0.5 && ws >= D.SeasonEndWarScore
             && w.AimProvinces.Any(p => Simulation.SideOf(w, St.Provinces[p].Controller) > 0)) ready = true;
         // A conqueror clearly winning against a small realm presses on until it holds all of it.
-        if (ready && attacker && ws < 90 && months < 36 && s.ProvincesOf(enemy).Count <= D.AiAnnexMaxProvinces && c.Aggressiveness >= 0.8
+        if (ready && attacker && ws < 90 && months < 36 && s.ProvincesOf(enemy).Count <= D.AiAnnexMaxProvinces && (c.Aggressiveness >= 0.8 || Greatness(c.Id) >= 2)
             && !s.WhollyOccupied(w, enemy, c.Id) && s.Strength(c.Id) > 1.5 * s.Strength(enemy))
             ready = false;
         if (!attacker && ws < 30 && ws >= 10 && months >= 12)
@@ -178,7 +199,7 @@ public sealed partial class Ai
             if (!t.IsWhite)
                 s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, t.Provinces.ToArray(), t.Gold, t.TributeYears, t.Homage, t.Humble));
             else if (months >= 30)
-                s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0));
+                Stalemate(c, w);
             return;
         }
 
@@ -207,8 +228,64 @@ public sealed partial class Ai
             // An attacker that has not taken what it came for after a year loses heart.
             if (attacker && w.AimScore < 0) weary += 0.1;
             if (s.Rng.Chance(Math.Min(0.8, weary)) || months >= 240)
-                s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0));
+                Stalemate(c, w);
         }
+    }
+
+    /// <summary>
+    /// A war that goes nowhere: a quarrel with a standing cause (a claim, homage, independence) is suspended by a truce
+    /// that keeps its aims open; anything else ends in a white peace.
+    /// </summary>
+    void Stalemate(Country c, War w)
+    {
+        // A war once suspended is a standing dispute: its later stalemates end in truces again without the wait.
+        if (s.StandingCause(w) && Simulation.IsLeader(w, c.Id) && (St.Day - w.PhaseStart >= D.AiDisputeMinMonths * 30 || w.Truces > 0)
+            && s.Rng.Chance(D.AiDisputeTruceChance)
+            && s.Execute(new OfferTruceCmd(c.Id, w.Id, D.DisputeTruceYears)).Ok)
+            return;
+        s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0));
+    }
+
+    /// <summary>
+    /// A suspended war. During the truce a leader with the odds may break it (more readily under a new ruler, or
+    /// when the balance has shifted far). Once it has run out: fight on if the odds are good, else renew the truce
+    /// (less readily as the years pass), and a claimant with no hope may give the quarrel up. Juniors drift out.
+    /// </summary>
+    void HandleDispute(Country c, War w)
+    {
+        int enemy = Simulation.Enemy(w, c.Id);
+        if (!Simulation.IsLeader(w, c.Id))
+        {
+            if (s.Rng.Chance(D.AiJuniorDisputeLeaveChance))
+                s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0, To: enemy));
+            return;
+        }
+        double aggr = Math.Max(0.3, c.Aggressiveness);
+        double need = D.AiWarRatio / aggr * D.AiJustWarRatioFactor;
+        if (St.Day < w.TruceUntil)
+        {
+            if (!s.WantsToResume(c.Id, w)) return;
+            int sworn = w.Attacker == c.Id ? w.TruceRulerAttacker : w.TruceRulerDefender;
+            double chance = D.AiTruceBreachChance * aggr * (c.Ruler != sworn ? 3 : 1) * (s.SideOdds(w, c.Id) >= 2 * need ? 2 : 1);
+            if (s.Rng.Chance(chance)) s.Execute(new ResumeWarCmd(c.Id, w.Id));
+            return;
+        }
+        double season = c.Capital >= 0 ? s.WarSeason(c.Capital) : 1;
+        if (s.WantsToResume(c.Id, w) && s.Rng.Chance(D.AiResumeChance * season))
+        {
+            s.Execute(new ResumeWarCmd(c.Id, w.Id));
+            return;
+        }
+        // Once every half-year: renew the truce (less readily the longer the quarrel has rested), or give it up.
+        int last = Math.Max(w.LastOfferAttacker, w.LastOfferDefender);
+        if (St.Day - Math.Max(last, w.TruceUntil) < 180) return;
+        if (w.Attacker == c.Id) w.LastOfferAttacker = St.Day; else w.LastOfferDefender = St.Day;
+        double rested = (St.Day - w.LastFought) / 365.0;
+        if (s.Rng.Chance(D.AiRenewChance * Math.Max(0, 1 - rested / D.DisputeLapseYears))
+            && s.Execute(new OfferTruceCmd(c.Id, w.Id, D.DisputeRenewYears)).Ok)
+            return;
+        if (s.Rng.Chance(D.AiSettleChance))
+            s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0));
     }
 
     /// <summary>
@@ -219,12 +296,12 @@ public sealed partial class Ai
     {
         bool attacker = w.Attacker == c.Id;
         var t = PeaceTerms.White(c.Id);
-        // A small realm wholly in our hands, with its capital, is taken whole.
+        // A small realm is taken whole when the war score pays for all of it (half price if overrun with its capital).
         var theirs = s.ProvincesOf(enemy);
-        if (attacker && theirs.Count <= D.AiAnnexMaxProvinces && s.WhollyOccupied(w, enemy, c.Id))
+        if (theirs.Count <= D.AiAnnexMaxProvinces)
         {
             var whole = t with { Provinces = theirs.OrderBy(p => p).ToArray() };
-            if (s.PeaceCost(w, enemy, whole) <= budget) return whole;
+            if (s.CannotOfferPeace(c.Id, w, enemy, whole) == null && s.PeaceCost(w, enemy, whole) <= budget) return whole;
         }
         IEnumerable<int> wanted = attacker
             ? w.AimProvinces.Where(p => St.Provinces[p].Owner == enemy)
@@ -268,16 +345,30 @@ public sealed partial class Ai
                         if (s.PeaceCost(w, enemy, t with { TributeYears = years }) <= budget) { t = t with { TributeYears = years }; break; }
                     break;
             }
-            // Fighting for land: without it (or the aim's other terms) there is nothing to sign yet.
-            if (t.IsWhite) return t;
         }
-        // Reparations (a ransom, the costs of the war) with what the budget leaves.
+        // Homage is the usual fate of a beaten small neighbour: asked for whatever the aim, with land on top if the score allows.
+        if (!t.Homage && s.CountryValue(enemy) <= D.HomageValueRatio * s.CountryValue(c.Id) && s.OverlordOf(c.Id) < 0)
+        {
+            var sworn = t with { Homage = true };
+            while (sworn.Provinces.Count > 0 && s.PeaceCost(w, enemy, sworn) > budget)
+                sworn = sworn with { Provinces = sworn.Provinces.Take(sworn.Provinces.Count - 1).ToArray() };
+            if (s.CannotOfferPeace(c.Id, w, enemy, sworn) == null && s.PeaceCost(w, enemy, sworn) <= budget) t = sworn;
+        }
+        // Fighting for land: without it (or the aim's other terms) there is nothing to sign yet.
+        if (attacker && t.IsWhite) return t;
+        // Reparations (a ransom, the costs of the war) with what the budget leaves; what the treasury cannot pay
+        // now is paid as tribute over the years.
         double cost = s.PeaceCost(w, enemy, t);
         double treasury = Math.Max(0, St.Countries[enemy].Treasury);
-        if (budget - cost > 3 && treasury > 1)
+        if (budget - cost > 3)
         {
             double perPoint = Math.Max(1, St.Countries[enemy].LastIncome) * D.PeaceGoldMonths / 100;
-            t = t with { Gold = Math.Floor(Math.Min(treasury, (budget - cost) * perPoint)) };
+            double gold = Math.Floor(Math.Min(treasury, (budget - cost) * perPoint));
+            if (gold >= 1) t = t with { Gold = gold };
+            // Tribute only from a loser whose treasury cannot pay (gold and tribute both count as a payment).
+            if (gold < 1 && budget - s.PeaceCost(w, enemy, t) > 15 && t.TributeYears == 0)
+                for (int years = D.MaxTributeYears; years >= 2; years--)
+                    if (s.PeaceCost(w, enemy, t with { TributeYears = years }) <= budget) { t = t with { TributeYears = years }; break; }
         }
         return t;
     }
@@ -287,7 +378,7 @@ public sealed partial class Ai
     {
         if (!s.Rng.Chance(0.3)) return;
         int enemy = Simulation.Enemy(w, c.Id);
-        double months = (St.Day - w.StartDay) / 30.0;
+        double months = (St.Day - w.PhaseStart) / 30.0;
         double ws = s.WarScore(w, c.Id);
         double occupied = 0, total = 0;
         foreach (int p in s.ProvincesOf(c.Id))
@@ -323,7 +414,7 @@ public sealed partial class Ai
         var cand = new List<(int X, double Score)>();
         foreach (int x in s.Neighbours(c.Id).Concat(s.SecondNeighbours(c.Id)))
         {
-            if (s.IsPlayer(x) || s.Allied(c.Id, x) || s.OverlordOf(x) >= 0 || s.CannotProposeAlliance(c.Id, x, AllianceKind.Defensive) != null) continue;
+            if (s.Allied(c.Id, x) || s.OverlordOf(x) >= 0 || s.CannotProposeAlliance(c.Id, x, AllianceKind.Defensive) != null) continue;
             double quick = s.CommonThreat(c.Id, x).Value + Math.Clamp(8 * Math.Log2(Math.Max(0.01, s.Strength(x) / Math.Max(500, s.Strength(c.Id)))), -15, 15)
                            + (s.AreNeighbours(c.Id, x) ? 0 : -10) + (St.Countries[x].Religion == c.Religion ? 15 : -20);
             cand.Add((x, quick));
@@ -333,11 +424,25 @@ public sealed partial class Ai
         {
             double want = s.AllianceAcceptance(c.Id, x, AllianceKind.Defensive);
             if (want <= bestScore) continue;
-            if (s.AllianceAcceptance(x, c.Id, AllianceKind.Defensive) < D.AllianceAcceptThreshold) continue;
+            // The player answers for itself (a proposal in the diplomacy panel); others are asked how they would.
+            if (!s.IsPlayer(x) && s.AllianceAcceptance(x, c.Id, AllianceKind.Defensive) < D.AllianceAcceptThreshold) continue;
             bestScore = want; best = x;
         }
-        if (best < 0) return;
-        var kind = c.Aggressiveness > 1.2 && s.AllianceAcceptance(best, c.Id, AllianceKind.Full) >= D.AllianceAcceptThreshold
+        if (best < 0)
+        {
+            // No ally to be had: a threatened small realm asks a much stronger neighbour to guarantee its lands.
+            if (s.Threats(c.Id).Count == 0 || s.GuarantorsOf(c.Id).Count > 0) return;
+            int protector = -1; double top = 0;
+            foreach (int x in s.Neighbours(c.Id))
+            {
+                if (s.Strength(x) < 2 * s.Strength(c.Id) || s.Threat(c.Id, x) > 0 || s.Opinion(c.Id, x) < 0 || s.OverlordOf(x) >= 0) continue;
+                double v = s.IsPlayer(x) ? s.Opinion(x, c.Id) + 20 : s.GuaranteeAcceptance(x, c.Id);
+                if (v >= D.AllianceAcceptThreshold && v > top) { top = v; protector = x; }
+            }
+            if (protector >= 0) s.Execute(new RequestGuaranteeCmd(c.Id, protector));
+            return;
+        }
+        var kind = c.Aggressiveness > 1.2 && !s.IsPlayer(best) && s.AllianceAcceptance(best, c.Id, AllianceKind.Full) >= D.AllianceAcceptThreshold
             ? AllianceKind.Full : AllianceKind.Defensive;
         s.Execute(new ProposeAllianceCmd(c.Id, best, kind));
     }
