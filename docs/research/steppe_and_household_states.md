@@ -38,7 +38,7 @@ dinars **[calc, unverified weights]**.
 | timar classes | < 20,000; zeamet to 100,000; has above | – | akçe a year | Timar page | high |
 | `cebelu_per` | 3,000 | 3,000–5,000 | akçe per armed retainer | Sipahi page | medium |
 | janissaries | <1,000 (1400); 6,000 (1475); 8,407 (1530); 13,599 (1574); 37,627 (1609); ≈50,000 (1670) [calc]; 67,729 (1699) | – | paper strength | Ágoston via the Janissary page | high |
-| janissary pay | 3 | 2–8 | akçe a day at entry (≈0.1–0.15 gold a year) [calc] | Janissary page | medium |
+| janissary pay | 3 | 2–8 | akçe a day at entry (3–6 akçe ≈ 0.08–0.15 gold a year) [calc] | Janissary page | medium |
 | devshirme | every 3–7 years, 1 boy per 40 households, ended 1638–1703 | 1,000–3,000 boys a year [unverified] | – | Devshirme page | medium |
 | `malikane_muaccele` | 4 | 2–8 | years of profit paid down for a life farm (1695) | Genç [unverified] | low |
 | Mughal jagir / khalisa | 0.8 / 0.05–0.25 | – | share of assessed revenue; jagirs moved every 2–4 years | Mansabdar page | medium |
@@ -99,7 +99,7 @@ dinars **[calc, unverified weights]**.
   (Crimean Khanate page). Only Chinggisids could be khan, so strongmen ruled through puppets: Mamai, Edigü, and Timur
   as son-in-law (*güregen*) (Manz **[unverified]**).
 - **Succession by fight.** Any male Chinggisid could claim. Tini Beg was killed by his brother in 1342; Berdi Beg
-  probably killed his father in 1357.
+  probably killed his father in 1357 **[unverified]**.
 - **The Great Troubles.** In 1359–81 about 27 khans reigned, often several at once in different parts, and at least
   8 were killed (https://en.wikipedia.org/wiki/List_of_khans_of_the_Golden_Horde) [calc]. Lithuania took Kiev
   (1363), and Moscow beat Mamai (1378, 1380). Tokhtamysh reunited the Horde in 1381, and Timur broke him in 1391 and
