@@ -320,6 +320,7 @@ public sealed partial class Simulation
             if (occupied > 0) b.Note($"{occupied} occupied provinces yield nothing");
             b.Note("Select a province and hover its crown revenue for details");
         }
+        revenue += CustomsIncome(c, b) + TollIncome(c, b); // markets: dues on trade (Markets.cs); 0 with markets off
         return revenue;
     }
 
@@ -397,6 +398,7 @@ public sealed partial class Simulation
         if (ps.Buildings.Contains(b.Id)) return "Already built";
         if (ps.Constructing != null) return $"Already constructing {Data.Buildings.All.FirstOrDefault(x => x.Id == ps.Constructing)?.Name ?? ps.Constructing}";
         if (b.CoastalOnly && !pd.Coastal) return "Requires a coastal province";
+        if (b.MarketsOnly && !MarketsOn) return "Needs markets (markets_enabled)";
         if (b.Terrain.Count > 0 && !b.Terrain.Contains(pd.Terrain)) return $"Requires terrain: {string.Join(", ", b.Terrain)}";
         if (checkMoney && State.Countries[c].Treasury < BuildCost(c, b)) return $"Not enough gold (need {BuildCost(c, b):F0})";
         return null;

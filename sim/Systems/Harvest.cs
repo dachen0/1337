@@ -349,7 +349,7 @@ public sealed partial class Simulation
                 int q = pd.Neighbors[k];
                 if (q <= p || Map.Provinces[q].Sea) continue;
                 double days = Math.Max(1, (pd.NeighborDays[k] + Map.EdgeDays(q, p)) / 2);
-                a.Add(p); b.Add(q); sea.Add(false); cost.Add(D.FoodTradeLandCost * days);
+                a.Add(p); b.Add(q); sea.Add(false); cost.Add(D.LandCostPerDay * days);
             }
         }
         // By sea: ports on the same or nearby sea zones; longer voyages go from port to port.
@@ -451,6 +451,7 @@ public sealed partial class Simulation
                 int a = routes.A[e], b = routes.B[e];
                 double na = need[a], nb = need[b];
                 if (na <= 0 || nb <= 0) continue;
+                if (MarketsCarryFood && !SameMarket(a, b)) continue; // markets: trade between markets runs monthly (Markets.cs)
                 double cap = (routes.Sea[e] ? D.FoodTradeSeaCapacity : D.FoodTradeLandCapacity) * Math.Min(na, nb) - routes.Used[e];
                 if (cap <= 1e-9) continue;
                 var pa = prov[a]; var pb = prov[b];

@@ -20,6 +20,7 @@ public sealed partial class Ai
     public void DailyUpdate()
     {
         int day = St.Day;
+        if (St.Diplomacy.Calls.Count > 0) T("ai.calls", AnswerCalls);
         foreach (var c in St.Countries)
         {
             if (!c.Alive || s.IsPlayer(c.Id)) continue;
@@ -29,7 +30,7 @@ public sealed partial class Ai
         {
             if (a.Removed || s.IsPlayer(a.Owner) || a.Retreating || s.InBattle(a)) continue;
             bool idle = a.Path.Count == 0;
-            if ((idle && (day + a.Id) % 3 == 0) || (day + a.Id) % 10 == 0) Operational(a);
+            if ((idle && (day + a.Id) % 3 == 0) || (day + a.Id) % 10 == 0) T("ai.operational", () => Operational(a));
         }
     }
 
@@ -37,47 +38,110 @@ public sealed partial class Ai
 
     void Strategic(Country c)
     {
-        foreach (var w in s.WarsOf(c.Id)) HandlePeace(c, w);
+        T("ai.peace", () => { foreach (var w in s.WarsOf(c.Id)) HandlePeace(c, w); });
         if (!c.Alive) return;
-        Famine(c);
-        s.AiFinance(c);
-        Build(c);
+        T("ai.famine", () => Famine(c));
+        T("ai.finance", () => s.AiFinance(c));
+        T("ai.build", () => Build(c));
         s.AiConsiderQuarantine(c.Id);
-        Recruit(c);
-        ConsiderWar(c);
+        s.AiConsiderTrade(c.Id); // markets: duties, staples, embargoes (MarketsPolicy.cs)
+        T("ai.recruit", () => Recruit(c));
+        if ((St.Day / 30 + c.Id) % 3 == 0) T("ai.diplomacy", () => Diplomacy(c));
+        T("ai.war", () => ConsiderWar(c));
     }
 
-    public double Power(int c)
+    public double Power(int c) => s.Strength(c);
+
+    void T(string name, Action a)
     {
-        double p = 0;
-        foreach (var a in St.Armies)
-            if (a.Owner == c) p += a.Men * (0.5 + 0.5 * Math.Min(1, a.Morale / Math.Max(0.1, s.MaxMorale(a))));
-        return p + St.Countries[c].Manpower * 0.5;
+        if (s.Profiler == null) { a(); return; }
+        long t = System.Diagnostics.Stopwatch.GetTimestamp();
+        a();
+        s.Profiler(name, System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds);
     }
 
+    // ------------------------------------------------------------------ war and peace
+
+    /// <summary>Answers calls to arms the day after they arrive, weighing them as <see cref="Simulation.CallScore"/> explains.</summary>
+    void AnswerCalls()
+    {
+        foreach (var call in St.Diplomacy.Calls.ToArray())
+        {
+            if (s.IsPlayer(call.Called) || call.Day >= St.Day || !St.Countries[call.Called].Alive) continue;
+            double chance = s.CallChance(s.CallScore(call));
+            s.Execute(new AnswerCallCmd(call.Called, call.WarId, s.Rng.Chance(chance)));
+        }
+    }
+
+    /// <summary>
+    /// War against a neighbour, chosen by what can be gained (a claim is worth far more than a bare conquest) and the
+    /// odds, counting the allies each side can expect to come.
+    /// </summary>
     void ConsiderWar(Country c)
     {
-        if (s.WarsOf(c.Id).Count > 0 || s.InFinancialStraits(c.Id)) return;
+        if (s.WarsOf(c.Id).Count > 0 || !s.CanAffordWar(c.Id)) return;
         if (St.Day - c.LastPeaceDay < D.AiWarCooldownMonths * 30) return;
         if (St.Day - Date.Parse(s.Data.Scenario.StartDate).Days < D.AiGraceMonths * 30) return;
-        if (!s.Rng.Chance(D.AiWarChance * c.Aggressiveness)) return;
+        // Wars were declared for the campaigning season: seldom in winter.
+        double season = c.Capital >= 0 ? s.WarSeason(c.Capital) : 1;
+        // A realm with many neighbours has more quarrels (great powers entered several times as many wars as minor ones).
+        double borders = Math.Clamp(Math.Sqrt(s.Neighbours(c.Id).Count) / 2, 0.5, 2);
+        if (!s.Rng.Chance(D.AiWarChance * c.Aggressiveness * season * borders)) return;
+        if (s.OverlordOf(c.Id) >= 0) return;
 
-        double mine = Power(c.Id);
+        double mine = s.Strength(c.Id);
         int best = -1; double bestScore = 0;
-        foreach (int n in s.NeighborCountries(c.Id))
+        WarAimKind bestAim = WarAimKind.Conquest;
+        int[] bestProvinces = Array.Empty<int>();
+        foreach (int n in s.Neighbours(c.Id))
         {
             if (s.CannotDeclareWar(c.Id, n) != null) continue;
-            double theirs = Power(n) / (1 + 0.5 * s.WarsOf(n).Count);
-            double ratio = mine / Math.Max(500, theirs);
-            if (ratio < D.AiWarRatio / c.Aggressiveness) continue;
-            double score = ratio * Math.Sqrt(s.CountryValue(n));
-            if (score > bestScore) { bestScore = score; best = n; }
+            bool truce = s.TruceBetween(c.Id, n) != null;
+            if (truce && s.Trust(c.Id) < D.TrustBase) continue;
+            var (aim, provinces) = ChooseAim(c, n);
+            if (s.CannotDeclareWar(c.Id, n, aim, provinces) != null) continue;
+            bool just = !truce && s.IsJustified(c.Id, n, aim, provinces);
+            if (!just && c.Aggressiveness < D.AiUnjustWarAggressiveness) continue;
+            var (atts, defs) = s.ExpectedAllies(c.Id, n, just);
+            double ours = mine, theirs = s.Strength(n) / (1 + 0.5 * s.WarsOf(n).Count);
+            foreach (var x in atts) ours += x.Chance * s.Strength(x.Country);
+            foreach (var x in defs) theirs += x.Chance * s.Strength(x.Country) / (1 + 0.5 * s.WarsOf(x.Country).Count);
+            double ratio = ours / Math.Max(500, theirs);
+            // A just cause (a claim, a wrong to avenge) is worth fighting for against a match; a bare conquest is not.
+            double need = D.AiWarRatio / c.Aggressiveness * (truce ? 2 : 1) * (just ? D.AiJustWarRatioFactor : 1.3);
+            if (ratio < need) continue;
+            double gain = provinces.Length > 0 ? provinces.Sum(s.ProvinceValue) : 0.3 * s.RealmValue(n);
+            // Rulers fought over claims and grudges more than over weakness: the odds only need to be good enough.
+            double score = (0.5 + 0.25 * Math.Min(ratio, 2)) * Math.Sqrt(gain) * (just ? 1 : D.AiUnjustWarFactor) * (truce ? 0.2 : 1)
+                           * (1 - s.Opinion(c.Id, n) / 100);
+            if (score > bestScore) { bestScore = score; best = n; bestAim = aim; bestProvinces = provinces; }
         }
-        if (best >= 0) s.Execute(new DeclareWarCmd(c.Id, best));
+        if (best >= 0) s.Execute(new DeclareWarCmd(c.Id, best, bestAim, bestProvinces));
+    }
+
+    (WarAimKind, int[]) ChooseAim(Country c, int n)
+    {
+        var claimed = s.ClaimableProvinces(c.Id, n);
+        if (claimed.Count > 0 && claimed.Count == s.ProvincesOf(n).Count && claimed.Count <= D.MaxAimProvinces)
+            return (WarAimKind.Claim, claimed.OrderBy(p => p).ToArray());
+        if (claimed.Count > 0)
+            return (WarAimKind.Claim, claimed.OrderByDescending(p => s.BordersCountry(p, c.Id)).ThenByDescending(s.ProvinceValue).ThenBy(p => p)
+                .Take(D.MaxAimProvinces).ToArray());
+        double ratio = s.RealmValue(n) / Math.Max(1, s.RealmValue(c.Id));
+        var all = s.ProvincesOf(n);
+        // A small, weak neighbour may be swallowed whole, or made to do homage.
+        if (ratio < 0.25 && all.Count <= D.MaxAimProvinces && s.SubjectsOf(n).Count == 0 && s.Rng.Chance(D.AiAnnexChance))
+            return (WarAimKind.Conquest, all.OrderBy(p => p).ToArray());
+        if (ratio < 0.25 && s.SubjectsOf(n).Count == 0 && s.OverlordOf(n) < 0 && s.Rng.Chance(0.3))
+            return (WarAimKind.Subjugation, Array.Empty<int>());
+        var border = s.ProvincesOf(n).Where(p => s.BordersCountry(p, c.Id)).OrderByDescending(s.ProvinceValue).ThenBy(p => p).Take(2).ToArray();
+        if (border.Length > 0) return (WarAimKind.Conquest, border);
+        return (WarAimKind.Tribute, Array.Empty<int>());
     }
 
     void HandlePeace(Country c, War w)
     {
+        if (!Simulation.IsLeader(w, c.Id)) { JuniorPeace(c, w); return; }
         int enemy = Simulation.Enemy(w, c.Id);
         int lastOffer = w.Attacker == c.Id ? w.LastOfferAttacker : w.LastOfferDefender;
         if (St.Day - lastOffer < D.AiPeaceCooldownDays) return;
@@ -85,34 +149,35 @@ public sealed partial class Ai
         double months = (St.Day - w.StartDay) / 30.0;
         bool enemyIsPlayer = s.IsPlayer(enemy);
 
-        if (ws >= 20 || (ws >= 8 && months >= 18))
+        // Envoys and peace conferences were occasional: unless the war is decided, a ruler opens talks only now and then.
+        bool decided = Math.Abs(ws) >= D.AiDecisiveWarScore || s.Willingness(c.Id, w) >= 60 || s.Willingness(enemy, w) >= 60;
+        // At the season's end envoys go out more readily.
+        double seasonEnd = s.SeasonEnd(c.Id, w);
+        if (!decided && !s.Rng.Chance(D.AiPeaceTalkChance + D.AiSeasonEndTalkChance * seasonEnd)) return;
+
+        // Attackers fighting for land first make sure of it: they hold their aim for some months before they treat.
+        bool attacker = w.Attacker == c.Id;
+        bool ready = attacker && w.AimProvinces.Count > 0 ? (w.AimScore >= 6 * D.AimScoreMonthly && ws >= 20) || ws >= 40 : ws >= 20;
+        // At the season's end an attacker that holds what it came for asks for it, rather than winter in the field.
+        if (attacker && !ready && seasonEnd >= 0.5 && ws >= D.SeasonEndWarScore
+            && w.AimProvinces.Any(p => Simulation.SideOf(w, St.Provinces[p].Controller) > 0)) ready = true;
+        // A conqueror clearly winning against a small realm presses on until it holds all of it.
+        if (ready && attacker && ws < 90 && months < 36 && s.ProvincesOf(enemy).Count <= D.AiAnnexMaxProvinces && c.Aggressiveness >= 0.8
+            && !s.WhollyOccupied(w, enemy, c.Id) && s.Strength(c.Id) > 1.5 * s.Strength(enemy))
+            ready = false;
+        if (!attacker && ws < 30 && ws >= 10 && months >= 12)
         {
-            // Winning: take what the war score allows, starting with occupied land next to ours.
+            // Defenders who have held their own seek the status quo; reparations only after a real victory.
+            s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0));
+            return;
+        }
+        if (ready || (attacker && ws >= 10 && months >= 18))
+        {
             double budget = ws + (enemyIsPlayer ? 0 : s.Willingness(enemy, w));
-            var demand = new List<int>();
-            var candidates = s.ProvincesOf(enemy)
-                .OrderByDescending(p => St.Provinces[p].Controller == c.Id)
-                .ThenByDescending(p => s.Map.Provinces[p].Neighbors.Any(n => St.Provinces[n].Owner == c.Id))
-                .ThenByDescending(s.ProvinceValue)
-                .ToList();
-            double cost = 0;
-            foreach (int p in candidates)
-            {
-                demand.Add(p);
-                double next = s.PeaceCost(w, c.Id, demand, 0);
-                if (next > budget) { demand.RemoveAt(demand.Count - 1); continue; }
-                cost = next;
-            }
-            double gold = 0;
-            double treasury = Math.Max(0, St.Countries[enemy].Treasury);
-            if (budget - cost > 3 && treasury > 1)
-            {
-                double perPoint = Math.Max(1, St.Countries[enemy].LastIncome) * D.PeaceGoldMonths / 100;
-                gold = Math.Floor(Math.Min(treasury, (budget - cost) * perPoint));
-            }
-            if (demand.Count > 0 || gold > 0)
-                s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, demand.ToArray(), gold));
-            else if (months >= 36)
+            var t = Demand(c, w, enemy, budget);
+            if (!t.IsWhite)
+                s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, t.Provinces.ToArray(), t.Gold, t.TributeYears, t.Homage, t.Humble));
+            else if (months >= 30)
                 s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0));
             return;
         }
@@ -131,8 +196,150 @@ public sealed partial class Ai
             return;
         }
 
-        if (months >= 48 && Math.Abs(ws) < 15)
-            s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0));
+        // A war that goes nowhere ends as most did, with nothing changing hands: sooner when the money or the men run
+        // out, but a ruler who can still pay may fight on for years.
+        if ((months >= 6 || seasonEnd > 0) && ws < 15 && (months >= 6 || Math.Abs(ws) < D.SeasonEndWarScore))
+        {
+            double weary = 0.05 + 0.05 * Math.Max(0, months - 12) / 12 + 0.5 * seasonEnd;
+            if (!s.CanAffordWar(c.Id)) weary += 0.3;
+            if (c.MaxManpower > 0 && c.Manpower < 0.3 * c.MaxManpower) weary += 0.15;
+            if (ws < -10) weary += 0.1;
+            // An attacker that has not taken what it came for after a year loses heart.
+            if (attacker && w.AimScore < 0) weary += 0.1;
+            if (s.Rng.Chance(Math.Min(0.8, weary)) || months >= 240)
+                s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0));
+        }
+    }
+
+    /// <summary>
+    /// What a winning leader asks for: the provinces of its war aim (or land it has a claim on, as a defender), then
+    /// homage or tribute if that was the aim, then gold. It does not ask for land beyond its aim and claims.
+    /// </summary>
+    PeaceTerms Demand(Country c, War w, int enemy, double budget)
+    {
+        bool attacker = w.Attacker == c.Id;
+        var t = PeaceTerms.White(c.Id);
+        // A small realm wholly in our hands, with its capital, is taken whole.
+        var theirs = s.ProvincesOf(enemy);
+        if (attacker && theirs.Count <= D.AiAnnexMaxProvinces && s.WhollyOccupied(w, enemy, c.Id))
+        {
+            var whole = t with { Provinces = theirs.OrderBy(p => p).ToArray() };
+            if (s.PeaceCost(w, enemy, whole) <= budget) return whole;
+        }
+        IEnumerable<int> wanted = attacker
+            ? w.AimProvinces.Where(p => St.Provinces[p].Owner == enemy)
+            : s.ProvincesOf(enemy).Where(p => s.ClaimOn(c.Id, p) is ClaimKind.Lost or ClaimKind.Cultural
+                                              && Simulation.SideOf(w, St.Provinces[p].Controller) == Simulation.SideOf(w, c.Id));
+        var candidates = wanted
+            .OrderByDescending(p => Simulation.SideOf(w, St.Provinces[p].Controller) == Simulation.SideOf(w, c.Id))
+            .ThenByDescending(s.ProvinceValue).ThenBy(p => p).ToList();
+        var demand = new List<int>();
+        foreach (int p in candidates)
+        {
+            demand.Add(p);
+            bool everything = demand.Count >= s.ProvincesOf(enemy).Count;
+            // Only a war fought to swallow the whole realm takes its last province.
+            if ((everything && !(attacker && s.ProvincesOf(enemy).All(w.AimProvinces.Contains)))
+                || s.PeaceCost(w, enemy, t with { Provinces = demand.ToArray() }) > budget) demand.RemoveAt(demand.Count - 1);
+        }
+        // A clear winner also keeps border land it holds beyond the aim, at the price of overreaching (a few provinces at most).
+        if (attacker && demand.Count > 0 && w.AimProvinces.All(p => demand.Contains(p) || St.Provinces[p].Owner != enemy))
+            foreach (int p in theirs.Where(p => !demand.Contains(p) && s.BordersCountry(p, c.Id)
+                                               && Simulation.SideOf(w, St.Provinces[p].Controller) == Simulation.SideOf(w, c.Id))
+                         .OrderByDescending(s.ProvinceValue).ThenBy(p => p).ToList())
+            {
+                if (demand.Count >= D.MaxAimProvinces || demand.Count + 1 >= theirs.Count) break;
+                demand.Add(p);
+                if (s.PeaceCost(w, enemy, t with { Provinces = demand.ToArray() }) > budget) demand.RemoveAt(demand.Count - 1);
+            }
+        t = t with { Provinces = demand.ToArray() };
+        if (attacker)
+        {
+            switch (w.Aim)
+            {
+                case WarAimKind.Subjugation when s.CannotOfferPeace(c.Id, w, enemy, t with { Homage = true }) == null && s.PeaceCost(w, enemy, t with { Homage = true }) <= budget:
+                    t = t with { Homage = true };
+                    break;
+                case WarAimKind.Humble when s.PeaceCost(w, enemy, t with { Humble = true }) <= budget:
+                    t = t with { Humble = true };
+                    break;
+                case WarAimKind.Tribute:
+                    for (int years = D.MaxTributeYears; years >= 3; years--)
+                        if (s.PeaceCost(w, enemy, t with { TributeYears = years }) <= budget) { t = t with { TributeYears = years }; break; }
+                    break;
+            }
+            // Fighting for land: without it (or the aim's other terms) there is nothing to sign yet.
+            if (t.IsWhite) return t;
+        }
+        // Reparations (a ransom, the costs of the war) with what the budget leaves.
+        double cost = s.PeaceCost(w, enemy, t);
+        double treasury = Math.Max(0, St.Countries[enemy].Treasury);
+        if (budget - cost > 3 && treasury > 1)
+        {
+            double perPoint = Math.Max(1, St.Countries[enemy].LastIncome) * D.PeaceGoldMonths / 100;
+            t = t with { Gold = Math.Floor(Math.Min(treasury, (budget - cost) * perPoint)) };
+        }
+        return t;
+    }
+
+    /// <summary>A junior ally leaves a war that costs it too much: its land overrun, a long war going badly, or a leader it dislikes.</summary>
+    void JuniorPeace(Country c, War w)
+    {
+        if (!s.Rng.Chance(0.3)) return;
+        int enemy = Simulation.Enemy(w, c.Id);
+        double months = (St.Day - w.StartDay) / 30.0;
+        double ws = s.WarScore(w, c.Id);
+        double occupied = 0, total = 0;
+        foreach (int p in s.ProvincesOf(c.Id))
+        {
+            total += s.ProvinceValue(p);
+            if (s.AtWar(St.Provinces[p].Controller, c.Id)) occupied += s.ProvinceValue(p);
+        }
+        bool want = occupied >= 0.4 * total || (months >= 24 && ws < 5) || (months >= 12 && !s.CanAffordWar(c.Id))
+                    || s.Opinion(c.Id, Simulation.Leader(w, c.Id)) < -10;
+        if (want) s.Execute(new OfferPeaceCmd(c.Id, w.Id, enemy, Array.Empty<int>(), 0));
+    }
+
+    // ------------------------------------------------------------------ alliances
+
+    /// <summary>Seeks allies against what it fears, drops allies it has come to dislike, and throws off homage when strong enough.</summary>
+    void Diplomacy(Country c)
+    {
+        int lord = s.OverlordOf(c.Id);
+        if (lord >= 0)
+        {
+            if (!s.AtWarAny(c.Id) && s.Strength(c.Id) > 0.8 * s.Strength(lord) && s.Rng.Chance(0.2))
+                s.Execute(new RenounceHomageCmd(c.Id));
+            return;
+        }
+        var allies = s.AlliesOf(c.Id);
+        if ((St.Day / 90 + c.Id) % 4 == 0)
+            foreach (int a in allies)
+                if (!s.SameSide(c.Id, a) && s.Opinion(c.Id, a) < -25 && s.Rng.Chance(0.3)) { s.Execute(new BreakAllianceCmd(c.Id, a)); return; }
+        if (allies.Count >= D.AiMaxAlliances || s.AtWarAny(c.Id)) return;
+        // Alliances are sought now and then, and for a reason: something to fear, or no friend at all.
+        if ((St.Day / 90 + c.Id) % 4 != 2 || (s.Threats(c.Id).Count == 0 && allies.Count > 0)) return;
+        // A quick first look (shared fears, strength, distance), then the full weighing for the few best.
+        var cand = new List<(int X, double Score)>();
+        foreach (int x in s.Neighbours(c.Id).Concat(s.SecondNeighbours(c.Id)))
+        {
+            if (s.IsPlayer(x) || s.Allied(c.Id, x) || s.OverlordOf(x) >= 0 || s.CannotProposeAlliance(c.Id, x, AllianceKind.Defensive) != null) continue;
+            double quick = s.CommonThreat(c.Id, x).Value + Math.Clamp(8 * Math.Log2(Math.Max(0.01, s.Strength(x) / Math.Max(500, s.Strength(c.Id)))), -15, 15)
+                           + (s.AreNeighbours(c.Id, x) ? 0 : -10) + (St.Countries[x].Religion == c.Religion ? 15 : -20);
+            cand.Add((x, quick));
+        }
+        int best = -1; double bestScore = D.AllianceAcceptThreshold + 5;
+        foreach (var (x, _) in cand.OrderByDescending(k => k.Score).ThenBy(k => k.X).Take(4))
+        {
+            double want = s.AllianceAcceptance(c.Id, x, AllianceKind.Defensive);
+            if (want <= bestScore) continue;
+            if (s.AllianceAcceptance(x, c.Id, AllianceKind.Defensive) < D.AllianceAcceptThreshold) continue;
+            bestScore = want; best = x;
+        }
+        if (best < 0) return;
+        var kind = c.Aggressiveness > 1.2 && s.AllianceAcceptance(best, c.Id, AllianceKind.Full) >= D.AllianceAcceptThreshold
+            ? AllianceKind.Full : AllianceKind.Defensive;
+        s.Execute(new ProposeAllianceCmd(c.Id, best, kind));
     }
 
     void Build(Country c)
@@ -369,10 +576,11 @@ public sealed partial class Ai
                 continue;
             }
             var ps = St.Provinces[p];
-            if (ps.Controller < 0 || !s.AtWar(a.Owner, ps.Controller)) continue;
-            if (winterPause && ps.Owner != a.Owner) continue;
-            if (ps.Owner != a.Owner && !s.AtWar(a.Owner, ps.Owner)) continue;
-            double value = s.ProvinceValue(p) * (ps.Owner == a.Owner ? 3 : 1) / (1 + s.FortLevel(p) * 1.5);
+            if (!s.CanBesiege(a.Owner, p)) continue;
+            if (winterPause && ps.Owner != a.Owner && !s.SameSide(a.Owner, ps.Owner)) continue;
+            double value = s.ProvinceValue(p) * (ps.Owner == a.Owner ? 3 : s.SameSide(a.Owner, ps.Owner) ? 2 : 1) / (1 + s.FortLevel(p) * 1.5);
+            foreach (var w in wars)
+                if (w.AimProvinces.Contains(p) && Simulation.SideOf(w, a.Owner) > 0) { value *= 3; break; }
             if (claimed.Contains(p) && p != a.Location) value *= 0.2;
             if (a.Men < D.MinSiegeMen) value *= 0.1;
             double siegeScore = value / (1 + dist / 4);

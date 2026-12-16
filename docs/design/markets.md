@@ -157,5 +157,90 @@ demand driven by wages; lords setting tolls; league blockades.
 - Should market areas cross borders? v1 lets them, as Bruges served Artois; customs then apply only between markets.
 - How is the trade margin split between town, burghers and holder before wages and towns exist?
 - Is a fixed demand basket by class too static before incomes exist?
-- The harvest's land carting cost (0.025 a day) and the market's (0.033) should become one define.
+- ~~The harvest's land carting cost (0.025 a day) and the market's (0.033) should become one define.~~ Done:
+  `land_cost_per_day` 0.025, shared (see As built).
 - How much should grip scale customs outside a staple?
+
+## As built (agent/markets)
+
+**Where it lives.** `sim/Systems/Markets.cs` (formation, links, the monthly step, farm-gate prices, customs and
+tolls), `MarketsPolicy.cs` (duties, staples, embargoes, tolls; the AI), `MarketsExplain.cs` (tooltips),
+`sim/State/Markets.cs`, `sim/Data/MarketData.cs`, `sim/Stats/MarketsCollector.cs`, `data/common/market_goods`,
+`data/common/defines/03_markets.json`, `data/plausibility/10_markets.json`; CLI `tools/Cli/MarketsReport.cs` and
+`MarketsProbe.cs`; front end `game/src/Map/TradeLayer.cs`, `game/src/UI/TradeUi.cs`, `MarketPanel.cs`. With
+`markets_enabled: false` nothing runs and saves and hashes are exactly as before (tested against a pre-markets hash).
+
+**Differences from the design above.**
+- State: `GameState.Markets` holds everything (`ProvinceMarket[]`, `DemandScale[]`, `AccessMean[]`, the markets,
+  last month's `Flows`); per country one nullable `Country.Trade` (duties, staples, embargoes, customs by good). No
+  field on `ProvinceState`.
+- Capacity comes from jobs, not `merchant_loads`/`ship_loads`: any job can carry (`"carries": "land"|"sea"`,
+  `"loads"`): the marketplace's Merchants (40 loads per 1k), the population's "Carting and service" (1.0), Docks (60),
+  plus `port_loads_per_pop` for a port's coast. Loads are bulk × value.
+- Markets: towns at least `market_min_days` = 14 days apart (5 made 1,700 markets: a province is about 5 days across);
+  358 markets (209 ports) on the 3,971-province map. A good harbour more than 8 days from a town makes a market of its own.
+  Towns keep their market unless a rival has 1.25× their burghers.
+- Links use the geography: carting along a navigable river (`RiverLink`) costs half the land rate per day, and a
+  land link that crosses its border on a river is shown as a river link (95 of 827); sea links run between ports (`port_min_harbour`) over at most 4 sea zones. Land : river : sea per km is
+  8 : 4 : 1 (`land_cost_per_day` 0.025 at ~19 km a day, `river_cost_per_day` 0.0125, `sea_cost_per_100km` 0.016,
+  plus `port_cost` 0.05 a voyage).
+- Start: a new game runs 48 months of trade (`market_warmup_months`, no money or food moved) so it opens with trade
+  flowing; the farm-gate discount is taken against each good's mean discount at the start (`AccessMean`), so output
+  and crown income open within 2% of the fixed-price model (tested). Draperies start in 15% of market towns.
+- Flows: in the first pass merchants keep last month's trade going (the mean of that and the gap-closing quantity,
+  never past closing the gap); without this a steady trade only ever closed half its gap. Duties outside a staple
+  lose 20% to smuggling. Grain export bans are a food embargo on everyone.
+- Calibration changes: salt bulk 0.5 (not 1), elasticity 0.5 and cover 9 (0.3 and 6 left 134 of 349 markets at the
+  price cap). AI duties weigh a gold of subjects' loss at 1.0 and assume a base elasticity of 4 until a change shows
+  the real one (mean duties settle at 3–7%).
+- Not built: army food demand on markets, `tax_share` (finance's), live re-sorting of job slots by price (wages').
+
+**Land carriage, reconciled.** The harvest research gives doubling of grain's price in 50–70 km (Munro, unverified
+secondary summary); the trade research reads Masschaele and Clark as 2.8% of value per ten miles, doubling in about
+575 km on an English road. The design's 0.033 a day was a compromise; the build keeps the harvest's existing
+`land_cost_per_day` 0.025 (renamed from `food_trade_land_cost`, now shared), because changing it would change every
+markets-off game. At ~19 km a day that is 0.13% of value per km: grain doubles in about 760 km by cart alone, about
+500 km with tolls and dues on the way, inside the research's 300–600 km for England plus margin. Munro's 50–70 km
+fits packhorses, bad roads and tolls; where geography marks rough country the route's days are longer, which moves
+toward it. One define, two systems: the harvest's in-market food trade and the markets' land links.
+
+**Calibration** (`plausibility --years 60 --seeds 1,2`, AI only, on realism with climate harvests and diplomacy v2 merged):
+
+| measure | target | built |
+|---|---|---|
+| goods crossing borders / output | 5–10% | 4.1% (all trade between markets ~5.5%) — low |
+| merchants' margins / output | 1–2% | 1.1% |
+| food price CV across markets | 0.4–0.6 | 0.33 — low |
+| food CV ports / inland; within one realm | 0.3–0.8; ≤ 0.45 | 0.73; 0.14 |
+| food gap on sea links where food moves | 10–25% | 33% — high (measured after the month's moves, which close half a gap at a time; harvest months now differ) |
+| food gap on land links where food moves, per 10 days | 30–50% | 27% — low (the target assumed 0.033 a day; ours is 0.025) |
+| cloth gap between linked ports | ≤ 15% | 19% — high (duties and tolls on both ends) |
+| customs / crowns' revenue; / output | 3–30%; 0.1–1% | 10.6%; 0.46% |
+| largest wool exporter's customs / its revenue; / output | 25–75%; 1–2% | 11%; 0.41% — low |
+| distance doubling grain's price by cart | 300–800 km | 760 km |
+| carriage and tolls on cloth over 1,300 km | 5–12% | 8.4% |
+| trade between enemies | 0 | 0 |
+| wool embargo (`markets --probe embargo`): exporter's wool exports | −40% in 4 years | −43% year 1, −44% year 4 |
+| … target town's cloth output | halves within a year | −14% year 1, −23% year 4 (wool still comes round through neutral markets at 1.6× the price) |
+
+Why the low ones are low: supply and demand are spread alike (every class wants a little of every good, and goods
+are spread over many provinces), so most demand is met at home and trade is a thin layer; food is mostly
+self-sufficient by market and stocks damp the harvest's shocks. No AI crown taxes wool as hard as England did
+(the AI weighs its own growers' loss), and wool is not concentrated enough on the generated map for one exporter to
+dominate. Raising specialisation (goods data) and the AI's taste for wool customs are the levers.
+
+**Harvest months.** With `geo_harvest_climate` each province harvests in its own month. A province holds food for
+its own months to harvest (none in its harvest month: the old year's food is gone and the new arrives after the
+markets); a market's food price waits, and its food does not trade, while most of its people are harvesting; food
+arriving or leaving is shared among its provinces by what each should hold.
+
+**Performance** (`run --years 30 --profile`, seed 1, same machine, load ~6): realism without markets 800 days/s;
+this branch with `markets_enabled: false` 787 days/s and the same state hash (A3EA3CC3528B64D2); markets on
+738 days/s (an earlier pair of runs before the diplomacy merge: 939 / 907 / 707). Markets cost 4.5 ms a month
+(gathering supply and demand 1.7, trade 2.2, the yearly re-forming 10–30 ms each January); AI trade policy adds
+~0.03 ms a day. The design's budget of 1 ms a month is not met; gathering (province × class × good) and the flow
+passes are where the time goes.
+
+**Left for later.** Army food demand on markets; stocks of manufactured goods feeding building costs; lords' tolls
+and river tolls set by holders; a market history graph in the panel; AI staples are rare (customs seldom reach 10% of
+revenue); profile sub-sections `  markets_gather`, `  markets_trade`, `  ai_trade` stay in the profiler output.

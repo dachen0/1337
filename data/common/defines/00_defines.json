@@ -11,12 +11,12 @@
   "capital_domain_share": 0.5,      // extra domain share in the capital province
   "pounds_per_gold": 35,            // for display only: tooltips show output a head in pounds a year
   "output_satisfaction_base": 0.5,  // output per worker is multiplied by this + the workers' satisfaction
-  "population_jobs": [              // jobs per inhabitant that every inhabited province offers
+  "population_jobs": [              // jobs per inhabitant that every inhabited province offers ("carries"/"loads": trade capacity, Markets.cs)
     { "name": "Manors",              "class": "nobles",   "per_pop": 0.015, "output": 7.14 },
     { "name": "Parishes",            "class": "clergy",   "per_pop": 0.02,  "output": 2.36 },
     { "name": "Village crafts",      "class": "burghers", "per_pop": 0.05,  "output": 3.79 },
     { "name": "Cottage industry",    "class": "peasants", "per_pop": 0.16,  "output": 2.5 },
-    { "name": "Carting and service", "class": "peasants", "per_pop": 0.14,  "output": 2.64 }
+    { "name": "Carting and service", "class": "peasants", "per_pop": 0.14,  "output": 2.64, "carries": "land", "loads": 1.0 }
   ],
   "area_factor_min": 0.4,           // bounds on province size relative to the average (scales pop capacity and land jobs)
   "area_factor_max": 2.5,
@@ -59,7 +59,7 @@
   "food_surplus_elasticity": 1.0,   // above the normal ration: surplus goes to ale and fodder, prices fall less steeply
   "food_price_min": 0.4,
   "food_price_max": 5.0,
-  "food_trade_land_cost": 0.025,    // share of the price per day of carting overland
+  "land_cost_per_day": 0.025,       // share of grain's price per day of carting overland (harvest food trade and markets, x bulk)
   "food_trade_sea_base": 0.08,      // loading, unloading and freight for a sea voyage
   "food_trade_sea_per_zone": 0.03,  // and per extra sea zone crossed
   "food_trade_sea_range": 2,        // sea zones crossed in one voyage at most (longer trade goes port to port)
@@ -108,12 +108,74 @@
   "max_willingness": 30,
   "offer_expiry_days": 60,
 
+  // Diplomacy (docs/research/diplomacy.md)
+  "ally_land_weight": 0.5,          // allies' occupied land counts at this weight against the leader's land
+  "aim_score_monthly": 1.5,         // war score per month while the attackers hold their aim (defenders: while they hold none)
+  "max_aim_score": 25,
+  "aim_fail_monthly": 0.5,          // defenders' gain while the attackers hold none of their aim (failure = status quo)
+  "max_aim_fail_score": 10,
+  "aim_grace_months": 12,
+  "max_aim_provinces": 3,
+  "overreach_cost_factor": 1.5,     // peace cost of land beyond the declared aim
+  "province_base_cost": 8,           // added for every province ceded: rulers gave up land only when beaten
+  "young_war_resolve": 20,          // willingness lost at the start of a war, fading over the first year
+  "army_resolve": 15,               // willingness lost while our side's strength still matches the enemy's
+  "claimed_cost_factor": 0.8,       // peace cost of land the beneficiary has a claim on
+  "tribute_share": 0.1,             // tribute: share of the payer's income each month
+  "tribute_cost_factor": 0.7,
+  "max_tribute_years": 10,          // David II's ransom: 100,000 marks over 10 years (1357)
+  "homage_cost": 50,
+  "humble_cost": 10,
+  "homage_share": 0.1,              // share of a subject's income paid to the overlord
+  "separate_peace_ease": 15,
+  "peace_accept_slack": 5,
+  "truce_years_white_peace": 3,
+  "lost_claim_years": 50,
+  "threat_years": 30,
+  "trust_base": 60,
+  "trust_recovery_yearly": 2,
+  "truce_break_trust": 30,
+  "refuse_defensive_call_trust": 12,
+  "refuse_offensive_call_trust": 5,
+  "answer_call_trust": 3,
+  "break_alliance_trust": 5,
+  "renounce_homage_trust": 15,
+  "unjust_war_standing": 10,
+  "truce_break_standing": 15,
+  "win_standing": 10,
+  "humble_standing": 15,
+  "standing_decay_yearly": 0.1,
+  "call_answer_days": 30,
+  "call_defensive_base": 10,
+  "call_offensive_base": 0,
+  "call_guarantee_base": 15,
+  "call_service_base": 30,
+  "call_protection_base": 25,
+  "call_scale": 12,
+  "alliance_accept_threshold": 10,
+
   // AI
-  "ai_war_chance": 0.02,
+  "ai_war_chance": 0.014,
   "ai_war_ratio": 1.5,
   "ai_war_cooldown_months": 36,
   "ai_peace_cooldown_days": 120,
   "ai_military_share": 0.3,
   "ai_military_share_war": 0.55,
-  "ai_grace_months": 6
+  "ai_grace_months": 6,
+  "ai_max_alliances": 3,
+  "ai_unjust_war_factor": 0.35,
+  "ai_unjust_war_aggressiveness": 1.2,
+  "ai_just_war_ratio_factor": 0.4,
+  "ai_peace_talk_chance": 0.05,
+  "ai_decisive_war_score": 50,
+  "ai_annex_chance": 0.5,
+  "wholly_occupied_cost_factor": 0.5,
+  "ai_annex_max_provinces": 8,
+  "overrun_share": 0.5,
+  "season_end_by_month": [0.3, 0.1, 0, 0, 0, 0, 0, 0.2, 0.5, 0.9, 1.0, 0.8],
+  "war_season_by_month": [0.2, 0.3, 0.6, 1.0, 1.0, 1.0, 1.0, 1.0, 0.9, 0.5, 0.3, 0.2],   // R3 §1: 69% of conflicts began April–September
+  "season_end_months": 14,          // one-season wars: most conflicts ended in their first or second calendar year (R3 §1)
+  "season_end_war_score": 10,
+  "season_end_willingness": 20,
+  "ai_season_end_talk_chance": 0.3
 }

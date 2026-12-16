@@ -75,8 +75,12 @@ public sealed partial class Defines
     public double FoodSurplusElasticity = 1.0;
     public double FoodPriceMin = 0.4;
     public double FoodPriceMax = 5.0;
-    /// <summary>Trade after the harvest: cost per day of overland carting and per sea crossing, as a share of the price.</summary>
-    public double FoodTradeLandCost = 0.025;
+    /// <summary>
+    /// Cost of carting grain one day's march overland, as a share of its price. Shared by the harvest's food trade and
+    /// the markets (Markets.cs), which scale it by each good's bulk (docs/design/markets.md, "As built").
+    /// </summary>
+    public double LandCostPerDay = 0.025;
+    /// <summary>Trade after the harvest: cost per sea crossing, as a share of the price.</summary>
     public double FoodTradeSeaBase = 0.08;
     public double FoodTradeSeaPerZone = 0.03;
     /// <summary>Sea zones a cargo crosses at most in one leg (longer voyages go port to port).</summary>
@@ -274,12 +278,162 @@ public sealed partial class Defines
     public double MaxWillingness = 30;
     public int OfferExpiryDays = 60;
 
+    // --- Diplomacy (docs/research/diplomacy.md) ---
+    /// <summary>Land of a side's allies counts at this weight against the leader's land in the occupation score.</summary>
+    public double AllyLandWeight = 0.5;
+    /// <summary>War score per month while the attackers hold their war aim (or the defenders while they hold none of it).</summary>
+    public double AimScoreMonthly = 1.5;
+    public double MaxAimScore = 25;
+    /// <summary>The defenders' smaller gain while the attackers hold none of their aim: failure means status quo, not defeat.</summary>
+    public double AimFailMonthly = 0.5;
+    public double MaxAimFailScore = 10;
+    /// <summary>Months before the defenders start gaining from the attackers holding none of their aim.</summary>
+    public int AimGraceMonths = 12;
+    public int MaxAimProvinces = 3;
+    /// <summary>Peace cost factors: land beyond the declared war aim, and land the beneficiary has a claim on.</summary>
+    public double OverreachCostFactor = 1.5;
+    /// <summary>Peace cost added for every province ceded, however small: rulers gave up land only when beaten.</summary>
+    public double ProvinceBaseCost = 8;
+    /// <summary>Willingness lost at the start of a war, fading over the first year: nobody concedes after one battle.</summary>
+    public double YoungWarResolve = 20;
+    /// <summary>Willingness lost while a side's strength still matches the enemy's (scaled by the ratio, at most this).</summary>
+    public double ArmyResolve = 15;
+    public double ClaimedCostFactor = 0.8;
+    /// <summary>Tribute: share of the payer's monthly income, and its peace cost relative to the same sum paid at once.</summary>
+    public double TributeShare = 0.1;
+    public double TributeCostFactor = 0.7;
+    public int MaxTributeYears = 10;
+    /// <summary>Peace cost of homage for a realm as valuable as the overlord's (scaled by relative size, 0.25-2x).</summary>
+    public double HomageCost = 50;
+    public double HumbleCost = 10;
+    /// <summary>Share of a subject's income paid to its overlord each month.</summary>
+    public double HomageShare = 0.1;
+    /// <summary>Extra concession an enemy leader makes to be rid of one enemy (separate peace).</summary>
+    public double SeparatePeaceEase = 15;
+    public double PeaceAcceptSlack = 5;
+    public int TruceYearsWhitePeace = 3;
+    /// <summary>Years a lost province stays claimed by the loser.</summary>
+    public int LostClaimYears = 50;
+    /// <summary>Years over which conquests make a neighbour look threatening.</summary>
+    public int ThreatYears = 30;
+    public double TrustBase = 60;
+    public double TrustRecoveryYearly = 2;
+    public double TruceBreakTrust = 30;
+    public double RefuseDefensiveCallTrust = 12;
+    public double RefuseOffensiveCallTrust = 5;
+    public double AnswerCallTrust = 3;
+    public double BreakAllianceTrust = 5;
+    public double RenounceHomageTrust = 15;
+    public double UnjustWarStanding = 10;
+    public double TruceBreakStanding = 15;
+    public double WinStanding = 10;
+    public double HumbleStanding = 15;
+    /// <summary>Share of standing that fades each year.</summary>
+    public double StandingDecayYearly = 0.1;
+    /// <summary>Days the player has to answer a call to arms; silence counts as a refusal.</summary>
+    public int CallAnswerDays = 30;
+    /// <summary>Call to arms: base obligation by kind, and how scores turn into a chance (logistic scale).</summary>
+    public double CallDefensiveBase = 10;
+    public double CallOffensiveBase = 0;
+    public double CallGuaranteeBase = 15;
+    public double CallServiceBase = 30;
+    public double CallProtectionBase = 25;
+    public double CallScale = 12;
+    public double AllianceAcceptThreshold = 10;
+
     // --- AI ---
-    public double AiWarChance = 0.02;
+    public double AiWarChance = 0.014;
     public double AiWarRatio = 1.5;
     public int AiWarCooldownMonths = 36;
     public int AiPeaceCooldownDays = 120;
     public double AiMilitaryShare = 0.3;
     public double AiMilitaryShareWar = 0.55;
     public int AiGraceMonths = 6;
+    public int AiMaxAlliances = 3;
+    /// <summary>How much an AI ruler values a just war over an unjust one (multiplies the target's worth).</summary>
+    public double AiUnjustWarFactor = 0.35;
+    public double AiUnjustWarAggressiveness = 1.2;
+    public double AiJustWarRatioFactor = 0.4;
+    /// <summary>Monthly chance that an AI leader opens peace talks while the war is undecided.</summary>
+    public double AiPeaceTalkChance = 0.05;
+    /// <summary>War score from which the war counts as decided: the AI treats at once.</summary>
+    public double AiDecisiveWarScore = 50;
+    /// <summary>Chance that an AI ruler aims to swallow a small, weak neighbour whole.</summary>
+    public double AiAnnexChance = 0.5;
+    /// <summary>Price of taking every province of a realm wholly occupied, as a share of the usual price.</summary>
+    public double WhollyOccupiedCostFactor = 0.5;
+    /// <summary>Largest realm (in provinces) an AI conqueror swallows whole once it holds all of it.</summary>
+    public int AiAnnexMaxProvinces = 8;
+    /// <summary>Share of a realm's land (by value), with its capital, held by the enemy for it to count as overrun.</summary>
+    public double OverrunShare = 0.5;
+    /// <summary>A war younger than this many months that has won nothing may end with the campaigning season.</summary>
+    public double SeasonEndMonths = 14;
+    /// <summary>By month (January first, turned round south of the equator): how far the campaigning season is over.</summary>
+    public double[] SeasonEndByMonth = { 0.3, 0.1, 0, 0, 0, 0, 0, 0.2, 0.5, 0.9, 1.0, 0.8 };
+    /// <summary>By month: how far the season invites a new war (declarations cluster April–September).</summary>
+    public double[] WarSeasonByMonth = { 0.2, 0.3, 0.6, 1.0, 1.0, 1.0, 1.0, 1.0, 0.9, 0.5, 0.3, 0.2 };
+    /// <summary>War score (either way) below which nothing counts as won.</summary>
+    public double SeasonEndWarScore = 10;
+    /// <summary>Willingness to settle at the height of winter in such a war.</summary>
+    public double SeasonEndWillingness = 20;
+    /// <summary>Added chance of talks at the height of winter in such a war.</summary>
+    public double AiSeasonEndTalkChance = 0.3;
+
+    // --- Markets and trade (Markets.cs; docs/design/markets.md; numbers in docs/research/trade.md) ---
+    /// <summary>Prices from supply, demand and stocks in markets, and trade between them. Off: fixed prices, as before.</summary>
+    public bool MarketsEnabled = true;
+    /// <summary>Towns (largest by burghers first) at least this many days of carriage apart make markets.</summary>
+    public double MarketMinDays = 14;
+    /// <summary>Pop class whose numbers make a town (the largest towns become market towns first).</summary>
+    public string MarketTownClass = "burghers";
+    /// <summary>A good harbour (geography quality at least market_harbour_min) further than market_harbour_days from any town makes a market of its own.</summary>
+    public double MarketHarbourDays = 8;
+    public double MarketHarbourMin = 0.65;
+    /// <summary>A town keeps its market against a rival unless the rival has this many times its burghers.</summary>
+    public double MarketIncumbency = 1.25;
+    /// <summary>Carriage by navigable river per day, and by sea per 100 km plus loading and unloading, as shares of the price.</summary>
+    public double RiverCostPerDay = 0.0125;
+    [System.Text.Json.Serialization.JsonPropertyName("sea_cost_per_100km")] public double SeaCostPer100Km = 0.016;
+    public double PortCost = 0.05;
+    /// <summary>Sea zones a voyage between two ports crosses at most (longer trade goes from port to port).</summary>
+    public int SeaLinkZones = 4;
+    /// <summary>Harbour quality (geography) a coast needs to be a port; without geography every coast is.</summary>
+    public double PortMinHarbour = 0.3;
+    /// <summary>Sea loads a month per thousand people living on the coast of a port market (boats and coasting trade).</summary>
+    public double PortLoadsPerPop = 0.4;
+    /// <summary>Distance a merchant ship covers in a day (for showing how long a voyage takes).</summary>
+    public double ShipKmPerDay = 60;
+    /// <summary>Remote land sells for less: the carriage to its market town is taken off its price, at most this share.</summary>
+    public double AccessMax = 0.9;
+    public double MarketPriceMin = 0.3;
+    public double MarketPriceMax = 5;
+    /// <summary>Passes over every link each month (alternating direction).</summary>
+    public int MarketFlowPasses = 2;
+    /// <summary>Months of trade played out before a new game starts, so 1337 opens with its trade already running.</summary>
+    public int MarketWarmupMonths = 48;
+    /// <summary>Share of the price gap that is merchants' margin (the rest goes to the buyers as lower prices).</summary>
+    public double MarketMarginShare = 0.75;
+    /// <summary>Toll each market takes on goods leaving it (local tolls: under 1% of value).</summary>
+    public double TollDefault = 0.01;
+    public double TollMax = 0.5;
+    public double DutyMax = 1.0;
+    /// <summary>Share of duties lost to smuggling outside a staple (import duties always).</summary>
+    public double CustomsSmuggling = 0.2;
+    // AI: duties by expected revenue against the loss to the crown's own producers and towns.
+    public double AiDutyStep = 0.05;
+    public double AiDutyMax = 0.5;
+    /// <summary>Gold of revenue the AI gives up to spare its subjects one gold of loss (towns' and growers' anger).</summary>
+    public double AiDutyAngerWeight = 1.0;
+    /// <summary>Assumed fall in a duty's base per unit of duty, until a change shows the real one.</summary>
+    public double AiDutyBaseElasticity = 4;
+    public int AiDutyReviewMonths = 12;
+    /// <summary>Exports (gold a month) below which a crown does not bother with a duty.</summary>
+    public double AiDutyMinBase = 1;
+    /// <summary>Coercive embargo: the target gets more than this share of a good from us ...</summary>
+    public double AiEmbargoDependence = 0.5;
+    /// <summary>... and takes less than this share of our exports.</summary>
+    public double AiEmbargoMaxShare = 0.2;
+    public int AiEmbargoMaxYears = 6;
+    /// <summary>A staple for a good whose customs exceed this share of crown revenue.</summary>
+    public double AiStapleRevenueShare = 0.1;
 }

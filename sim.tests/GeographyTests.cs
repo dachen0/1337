@@ -126,11 +126,11 @@ public class GeographyTests
     public void HashesUnchangedWithDefinesOff()
     {
         var r = Generate();
-        // River crossings, passes and the climate consumers are on in the base game since calibration; switch them off
-        // explicitly here.
-        var with = GameData.Load(With(w.Source, r.Json, """{ "geo_river_crossings": false, "geo_mountain_passes": false, "geo_harvest_climate": false, "geo_campaign_climate": false }"""));
+        // River crossings, passes and the climate consumers are on in the base game since calibration, and markets (on by
+        // default) use rivers and harbours whenever the map has them; switch them off explicitly here.
+        var with = GameData.Load(With(w.Source, r.Json, """{ "geo_river_crossings": false, "geo_mountain_passes": false, "geo_harvest_climate": false, "geo_campaign_climate": false, "markets_enabled": false }"""));
         Assert.NotNull(with.Map.Geography);
-        var a = Simulation.NewGame(w.Data, 5);
+        var a = Simulation.NewGame(w.DataNoMarkets, 5);
         var b = Simulation.NewGame(with, 5);
         Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));
         for (int p = 0; p < w.Data.Map.Count; p++)

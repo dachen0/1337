@@ -38,6 +38,9 @@ public sealed class GoodsDef : Def
     public double Food = 0;
     /// <summary>How much this good's output follows the weather, 0..1 (grain 1, fish little).</summary>
     public double Weather = 1.0;
+    /// <summary>The market good (common/market_goods) this resource is traded as, or null to stay outside the markets (Markets.cs).</summary>
+    public string? TradeAs;
+    [JsonIgnore] public int TradeIndex = -1;
 }
 
 public sealed class BuildingDef : Def
@@ -57,6 +60,10 @@ public sealed class BuildingDef : Def
     public double FoodStorage = 0;
     /// <summary>Change in the yearly spoilage of stored food (-0.5 halves it).</summary>
     public double FoodSpoilage = 0;
+    /// <summary>Only exists when markets are on (markets_enabled): a building whose worth depends on market prices.</summary>
+    public bool MarketsOnly = false;
+    /// <summary>With markets on, a new game puts one in the towns of this share of markets, those with most burghers first.</summary>
+    public double StartInTowns = 0;
 }
 
 /// <summary>
@@ -79,7 +86,32 @@ public sealed class JobDef
     public double Food;
     /// <summary>How much the job's food follows the weather, 0..1 (non-goods jobs; goods jobs take the good's).</summary>
     public double Weather = 1.0;
+    /// <summary>Markets (Markets.cs): the market good a non-goods job makes (e.g. cloth), worth its market price.</summary>
+    public string? Good;
+    /// <summary>Market good the job uses up, and units of it per unit of output (a drapery: 0.45 wool per cloth).</summary>
+    public string? Input;
+    public double InputPerUnit;
+    /// <summary>Workers who carry trade between markets: "land" or "sea", and loads a month per thousand workers.</summary>
+    public string? Carries;
+    public double Loads;
     [JsonIgnore] public int ClassIndex = -1;
+    [JsonIgnore] public JobTrade? Trade;
+}
+
+/// <summary>
+/// What a job means for the markets (resolved at load): the good it makes, its input, and the trade it carries.
+/// Shared by every slot made from the same job definition.
+/// </summary>
+public sealed class JobTrade
+{
+    /// <summary>Market good made (non-goods jobs), or -1.</summary>
+    public int Good = -1;
+    /// <summary>Market good used up, or -1, and units per unit of output.</summary>
+    public int Input = -1;
+    public double InputPerUnit;
+    /// <summary>0 none, 1 land, 2 sea; loads a month per thousand workers.</summary>
+    public int Carries;
+    public double Loads;
 }
 
 /// <summary>
@@ -92,7 +124,11 @@ public sealed class PopulationJobDef
     public string Class = "";
     public double PerPop;
     public double Output;
+    /// <summary>Workers who carry trade between markets ("land" or "sea"), loads a month per thousand workers (Markets.cs).</summary>
+    public string? Carries;
+    public double Loads;
     [JsonIgnore] public int ClassIndex = -1;
+    [JsonIgnore] public JobTrade? Trade;
 }
 
 /// <summary>A social class of pop groups.</summary>
@@ -106,6 +142,11 @@ public sealed class PopClassDef : Def
     public string? Fallback;
     /// <summary>How hard hunger and dear food hit the class (famine deaths, satisfaction), 1 for the poor.</summary>
     public double FamineVulnerability = 1.0;
+    /// <summary>
+    /// Markets: what a thousand of the class want a month, by market good (relative weights: a new game scales each
+    /// good so that the world's demand equals its supply at base prices). Food is the harvest's and is not listed.
+    /// </summary>
+    public Dictionary<string, double> Demand = new();
     [JsonIgnore] public int FallbackIndex = -1;
 }
 
@@ -266,6 +307,8 @@ public sealed class DiseaseDef : Def
     /// by the share already immune in later waves). On top of the multiplier above.
     /// </summary>
     public double CharacterDeathChance = 0;
+    /// <summary>The chance scales with the susceptible share to this power: above 1, the first wave kills far more of the great than later ones.</summary>
+    public double CharacterSeverityPower = 1;
     /// <summary>Announce an outbreak in a country once it has killed this many thousands.</summary>
     public double MessageMinDeaths = 0.1;
 }
@@ -294,4 +337,23 @@ public sealed class DiseaseDefines
     public double QuarantineThreatDays = 20;
     /// <summary>The AI pays for a quarantine only if it costs at most this share of its monthly income.</summary>
     public double QuarantineAiMaxIncomeShare = 0.15;
+}
+
+/// <summary>
+/// A good traded in the markets (common/market_goods, Markets.cs). Province resources map onto these through their
+/// trade_as. A unit is what one gold bought at the base price (food: a thousand rations, worth grain_gold_per_ration).
+/// </summary>
+public sealed class MarketGoodDef : Def
+{
+    public string Description = "";
+    /// <summary>Weight and bulk per unit of value against grain (1): carriage and loads scale with it.</summary>
+    public double Bulk = 1;
+    /// <summary>Price elasticity of demand: price = (available / normal)^(-1 / elasticity).</summary>
+    public double Elasticity = 0.7;
+    /// <summary>Months of normal demand a market keeps in stock at the normal price.</summary>
+    public double Cover = 6;
+    /// <summary>Share of the stock lost each month.</summary>
+    public double Spoilage = 0;
+    /// <summary>The harvest's food: stocks are the provinces' food, prices the harvest's ration law (Harvest.cs).</summary>
+    public bool Food = false;
 }
