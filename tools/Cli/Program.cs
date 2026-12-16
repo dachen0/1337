@@ -65,7 +65,7 @@ int Help()
                    Load all data (and mods) and report every problem found.
 
           plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]: AI-only runs checked against research targets (docs/plausibility.md).
-        Common options: --root <repo dir>   --data <data dir>
+        Common options: --root <repo dir>   --data <data dir>   --world <id> (a world in worlds/, e.g. earth)
         """);
     return 0;
 }
@@ -250,8 +250,11 @@ GameData LoadData()
         foreach (var id in modList.Split(',', StringSplitOptions.RemoveEmptyEntries))
             mods.Add(available.FirstOrDefault(m => m.Id == id) ?? throw new DataException(new() { $"Mod '{id}' not found in {Path.Combine(root, "mods")}" }));
     }
-    return GameData.Load(new LayeredDataSource(dataDir, mods), mods.Select(m => m.Id));
+    return GameData.Load(new LayeredDataSource(dataDir, mods, WorldOption()), mods.Select(m => m.Id));
 }
+
+// --world <id>: play a world from worlds/<id>/ (its map, history, cultures and religions over data/common).
+WorldInfo? WorldOption() => opts.TryGetValue("world", out var w) && w.Length > 0 && w != "default" ? WorldInfo.Find(root, w) : null;
 
 int Int(string key, int def) => opts.TryGetValue(key, out var v) ? int.Parse(v) : def;
 double Dbl(string key, double def) => opts.TryGetValue(key, out var v) ? double.Parse(v, CultureInfo.InvariantCulture) : def;

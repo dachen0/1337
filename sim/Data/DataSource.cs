@@ -27,21 +27,33 @@ public interface IDataSource
 /// </summary>
 public sealed class LayeredDataSource : IDataSource
 {
-    readonly List<(string Name, string Root)> layers = new();
+    readonly List<(string Name, string Root, string[] Hidden)> layers = new();
 
-    public LayeredDataSource(string baseDir, IEnumerable<ModInfo>? mods = null)
+    /// <param name="world">Optional world (worlds/&lt;id&gt;/) layered over the base: the base folders it replaces are
+    /// hidden, everything else in it adds to or overrides the base like a mod. Mods go on top of the world.</param>
+    public LayeredDataSource(string baseDir, IEnumerable<ModInfo>? mods = null, WorldInfo? world = null)
     {
-        layers.Add(("base", baseDir));
+        var hidden = world?.Replaces.Select(d => d.Trim('/') + "/").ToArray() ?? Array.Empty<string>();
+        layers.Add(("base", baseDir, hidden));
+        if (world != null) layers.Add(("world " + world.Id, world.Path, Array.Empty<string>()));
         if (mods != null)
-            foreach (var m in mods) layers.Add(("mod " + m.Id, m.Path));
+            foreach (var m in mods) layers.Add(("mod " + m.Id, m.Path, Array.Empty<string>()));
     }
 
     public IReadOnlyList<string> LayerNames => layers.Select(l => l.Name).ToList();
+
+    static bool HiddenIn(string[] hidden, string path)
+    {
+        foreach (var h in hidden)
+            if (path.StartsWith(h, StringComparison.Ordinal) || path + "/" == h) return true;
+        return false;
+    }
 
     string? Resolve(string path)
     {
         for (int i = layers.Count - 1; i >= 0; i--)
         {
+            if (HiddenIn(layers[i].Hidden, path)) continue;
             var full = Path.Combine(layers[i].Root, path);
             if (File.Exists(full)) return full;
         }
@@ -56,8 +68,9 @@ public sealed class LayeredDataSource : IDataSource
     public IReadOnlyList<string> List(string dir, string extension)
     {
         var names = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var (_, root) in layers)
+        foreach (var (_, root, hidden) in layers)
         {
+            if (HiddenIn(hidden, dir.TrimEnd('/') + "/")) continue;
             var full = Path.Combine(root, dir);
             if (!Directory.Exists(full)) continue;
             foreach (var f in Directory.GetFiles(full, "*" + extension))
@@ -69,7 +82,7 @@ public sealed class LayeredDataSource : IDataSource
     public string Origin(string path)
     {
         for (int i = layers.Count - 1; i >= 0; i--)
-            if (File.Exists(Path.Combine(layers[i].Root, path))) return $"{layers[i].Name}: {path}";
+            if (!HiddenIn(layers[i].Hidden, path) && File.Exists(Path.Combine(layers[i].Root, path))) return $"{layers[i].Name}: {path}";
         return path;
     }
 }
