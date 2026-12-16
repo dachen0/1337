@@ -98,7 +98,9 @@ public sealed partial class Simulation
     internal CultureNames NamesFor(int culture)
     {
         if (cultureNames.Length != Data.Cultures.Count) cultureNames = new CultureNames?[Data.Cultures.Count];
-        return cultureNames[culture] ??= new CultureNames(Data.Cultures[culture].Id);
+        var def = Data.Cultures[culture];
+        return cultureNames[culture] ??= def.MaleNames.Count > 0 && def.FemaleNames.Count > 0
+            ? new CultureNames(def.Id, def.MaleNames, def.FemaleNames, def.HouseNames) : new CultureNames(def.Id);
     }
 
     // ------------------------------------------------------------------ creation

@@ -8373,1255 +8373,1881 @@
   "countries": {
     "ACH": {
       "ruler": "ach_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "AFA": {
       "ruler": "afa_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "AFG": {
       "ruler": "afg_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "AIR": {
       "ruler": "air_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ALA": {
       "ruler": "ala_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ALW": {
       "ruler": "alw_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ANH": {
       "ruler": "anh_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "AQU": {
       "ruler": "aqu_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ARA": {
       "ruler": "ara_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 4
     },
     "ARB": {
       "ruler": "arb_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "ARM": {
       "ruler": "arm_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 4
     },
     "ART": {
       "ruler": "art_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "ARZ": {
       "ruler": "arz_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "ASR": {
       "ruler": "asr_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ATH": {
       "ruler": "ath_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 2
     },
     "AUS": {
       "ruler": "aus_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "AVR": {
       "ruler": "avr_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "AYD": {
       "ruler": "ayd_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "BAD": {
       "ruler": "bad_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 4
     },
     "BAL": {
       "ruler": "bal_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "BAM": {
       "ruler": "bam_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "BAR": {
       "ruler": "bar_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 4
     },
     "BAS": {
       "ruler": "bas_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "BAV": {
       "ruler": "bav_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 4
     },
     "BDK": {
       "ruler": "bdk_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "BEJ": {
       "ruler": "bej_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "BLC": {
       "ruler": "blc_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "BOH": {
       "ruler": "boh_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "BOL": {
       "ruler": "bol_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "BOS": {
       "ruler": "bos_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "BRA": {
       "ruler": "bra_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 5
     },
     "BRB": {
       "ruler": "brb_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "BRE": {
       "ruler": "bre_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "BREW": {
       "ruler": "brew_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "BRG": {
       "ruler": "brg_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 6
     },
     "BRN": {
       "ruler": "brn_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "BRQ": {
       "ruler": "brq_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "BRT": {
       "ruler": "brt_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "BRU": {
       "ruler": "bru_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "BRY": {
       "ruler": "bry_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "BUL": {
       "ruler": "bul_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "BUR": {
       "ruler": "bur_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 4
     },
     "BVD": {
       "ruler": "bvd_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "BYZ": {
       "ruler": "byz_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "CAS": {
       "ruler": "cas_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 11
     },
     "CHA": {
       "ruler": "cha_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "CHD": {
       "ruler": "chd_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "CHO": {
       "ruler": "cho_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "CHP": {
       "ruler": "chp_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "CHU": {
       "ruler": "chu_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "CIR": {
       "ruler": "cir_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "CLE": {
       "ruler": "cle_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 9
     },
     "CND": {
       "ruler": "cnd_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "CON": {
       "ruler": "con_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "CYP": {
       "ruler": "cyp_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 4
     },
     "DAJ": {
       "ruler": "daj_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "DAU": {
       "ruler": "dau_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 2
     },
     "DEL": {
       "ruler": "del_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "DEN": {
       "ruler": "den_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "DEO": {
       "ruler": "deo_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "DGN": {
       "ruler": "dgn_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "DHL": {
       "ruler": "dhl_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "DIT": {
       "ruler": "dit_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "DRA": {
       "ruler": "dra_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "DRD": {
       "ruler": "drd_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "DRP": {
       "ruler": "drp_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "DSM": {
       "ruler": "dsm_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "EBR": {
       "ruler": "ebr_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "EIC": {
       "ruler": "eic_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ELY": {
       "ruler": "ely_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ENG": {
       "ruler": "eng_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "EPI": {
       "ruler": "epi_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "ERE": {
       "ruler": "ere_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ERF": {
       "ruler": "erf_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ETH": {
       "ruler": "eth_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "FER": {
       "ruler": "fer_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "FERW": {
       "ruler": "ferw_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "FLA": {
       "ruler": "fla_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "FLO": {
       "ruler": "flo_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "FOR": {
       "ruler": "for_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "FRA": {
       "ruler": "fra_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 6
     },
     "FRI": {
       "ruler": "fri_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "FUE": {
       "ruler": "fue_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "FUL": {
       "ruler": "ful_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "FZN": {
       "ruler": "fzn_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "GAL": {
       "ruler": "gal_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 2
     },
     "GBR": {
       "ruler": "gbr_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "GCA": {
       "ruler": "gca_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "GEL": {
       "ruler": "gel_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 2
     },
     "GEN": {
       "ruler": "gen_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "GEO": {
       "ruler": "geo_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 5
     },
     "GHD": {
       "ruler": "ghd_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "GLF": {
       "ruler": "glf_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "GLG": {
       "ruler": "glg_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "GLL": {
       "ruler": "gll_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "GMA": {
       "ruler": "gma_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "GOH": {
       "ruler": "goh_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "GOL": {
       "ruler": "gol_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "GOR": {
       "ruler": "gor_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 4
     },
     "GRA": {
       "ruler": "gra_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "GRM": {
       "ruler": "grm_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "GUR": {
       "ruler": "gur_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "GVA": {
       "ruler": "gva_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "HAF": {
       "ruler": "haf_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "HAI": {
       "ruler": "hai_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "HBS": {
       "ruler": "hbs_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "HCE": {
       "ruler": "hce_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "HDR": {
       "ruler": "hdr_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "HEN": {
       "ruler": "hen_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 7
     },
     "HES": {
       "ruler": "hes_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "HIL": {
       "ruler": "hil_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "HKF": {
       "ruler": "hkf_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "HLS": {
       "ruler": "hls_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "HMD": {
       "ruler": "hmd_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "HRM": {
       "ruler": "hrm_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "HUN": {
       "ruler": "hun_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "HZR": {
       "ruler": "hzr_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "IDR": {
       "ruler": "idr_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "IFA": {
       "ruler": "ifa_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "INC": {
       "ruler": "inc_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "INJ": {
       "ruler": "inj_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "ISL": {
       "ruler": "isl_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "JAL": {
       "ruler": "jal_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "JAW": {
       "ruler": "jaw_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "JMU": {
       "ruler": "jmu_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "JNG": {
       "ruler": "jng_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "JOL": {
       "ruler": "jol_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "JRW": {
       "ruler": "jrw_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "JSL": {
       "ruler": "jsl_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "JUL": {
       "ruler": "jul_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 5
     },
     "KAI": {
       "ruler": "kai_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KAN": {
       "ruler": "kan_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "KAR": {
       "ruler": "kar_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KCH": {
       "ruler": "kch_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KFR": {
       "ruler": "kfr_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "KIE": {
       "ruler": "kie_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KMI": {
       "ruler": "kmi_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "KNI": {
       "ruler": "kni_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "KNM": {
       "ruler": "knm_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "KOE": {
       "ruler": "koe_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "KOL": {
       "ruler": "kol_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "KOZ": {
       "ruler": "koz_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KRF": {
       "ruler": "krf_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "KRM": {
       "ruler": "krm_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KRS": {
       "ruler": "krs_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KRT": {
       "ruler": "krt_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KSH": {
       "ruler": "ksh_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KTS": {
       "ruler": "kts_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "KYB": {
       "ruler": "kyb_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "LAK": {
       "ruler": "lak_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "LAN": {
       "ruler": "lan_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "LAR": {
       "ruler": "lar_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "LAU": {
       "ruler": "lau_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "LBV": {
       "ruler": "lbv_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 14
     },
     "LEG": {
       "ruler": "leg_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "LEI": {
       "ruler": "lei_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "LIE": {
       "ruler": "lie_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "LIT": {
       "ruler": "lit_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "LIV": {
       "ruler": "liv_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "LOR": {
       "ruler": "lor_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "LPA": {
       "ruler": "lpa_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "LRS": {
       "ruler": "lrs_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "LUB": {
       "ruler": "lub_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "LUN": {
       "ruler": "lun_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "MAG": {
       "ruler": "mag_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MAI": {
       "ruler": "mai_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MAJ": {
       "ruler": "maj_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "MAL": {
       "ruler": "mal_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MAM": {
       "ruler": "mam_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MAN": {
       "ruler": "man_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MAR": {
       "ruler": "mar_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MEC": {
       "ruler": "mec_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "MECS": {
       "ruler": "mecs_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MED": {
       "ruler": "med_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MEI": {
       "ruler": "mei_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "MET": {
       "ruler": "met_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MEW": {
       "ruler": "mew_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MHR": {
       "ruler": "mhr_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MIL": {
       "ruler": "mil_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MIN": {
       "ruler": "min_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MKN": {
       "ruler": "mkn_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MKR": {
       "ruler": "mkr_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MND": {
       "ruler": "mnd_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MNT": {
       "ruler": "mnt_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MON": {
       "ruler": "mon_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "MOS": {
       "ruler": "mos_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MQL": {
       "ruler": "mql_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MRK": {
       "ruler": "mrk_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 2
     },
     "MRW": {
       "ruler": "mrw_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MSI": {
       "ruler": "msi_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MTB": {
       "ruler": "mtb_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MUN": {
       "ruler": "mun_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MUR": {
       "ruler": "mur_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MUS": {
       "ruler": "mus_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MUZ": {
       "ruler": "muz_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MZB": {
       "ruler": "mzb_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MZC": {
       "ruler": "mzc_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MZK": {
       "ruler": "mzk_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "MZP": {
       "ruler": "mzp_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "MZR": {
       "ruler": "mzr_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "NAM": {
       "ruler": "nam_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "NAP": {
       "ruler": "nap_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "NAS": {
       "ruler": "nas_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "NAV": {
       "ruler": "nav_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 2
     },
     "NAX": {
       "ruler": "nax_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "NBG": {
       "ruler": "nbg_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "NJD": {
       "ruler": "njd_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "NOR": {
       "ruler": "nor_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 7
     },
     "NOV": {
       "ruler": "nov_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "NVL": {
       "ruler": "nvl_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "OBR": {
       "ruler": "obr_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "OLD": {
       "ruler": "old_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "OMN": {
       "ruler": "omn_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "OMR": {
       "ruler": "omr_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "OPA": {
       "ruler": "opa_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "OPO": {
       "ruler": "opo_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "ORI": {
       "ruler": "ori_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "OSL": {
       "ruler": "osl_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "OSN": {
       "ruler": "osn_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "OTT": {
       "ruler": "ott_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "PAD": {
       "ruler": "pad_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "PAL": {
       "ruler": "pal_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "PAP": {
       "ruler": "pap_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 12
     },
     "PAS": {
       "ruler": "pas_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "PAV": {
       "ruler": "pav_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "PDS": {
       "ruler": "pds_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "PER": {
       "ruler": "per_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "PIS": {
       "ruler": "pis_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "PLN": {
       "ruler": "pln_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "PLT": {
       "ruler": "plt_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "POL": {
       "ruler": "pol_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "POR": {
       "ruler": "por_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 4
     },
     "POS": {
       "ruler": "pos_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "POW": {
       "ruler": "pow_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 5
     },
     "PRM": {
       "ruler": "prm_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "PSK": {
       "ruler": "psk_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "RAG": {
       "ruler": "rag_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "RAV": {
       "ruler": "rav_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "RIG": {
       "ruler": "rig_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "RIM": {
       "ruler": "rim_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "ROS": {
       "ruler": "ros_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "RYA": {
       "ruler": "rya_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SAM": {
       "ruler": "sam_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SAO": {
       "ruler": "sao_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SAR": {
       "ruler": "sar_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SAV": {
       "ruler": "sav_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "SAX": {
       "ruler": "sax_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SBG": {
       "ruler": "sbg_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SBI": {
       "ruler": "sbi_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SBK": {
       "ruler": "sbk_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SCO": {
       "ruler": "sco_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 2
     },
     "SER": {
       "ruler": "ser_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 4
     },
     "SHB": {
       "ruler": "shb_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SHI": {
       "ruler": "shi_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SHV": {
       "ruler": "shv_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SIC": {
       "ruler": "sic_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "SIE": {
       "ruler": "sie_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SIO": {
       "ruler": "sio_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SIS": {
       "ruler": "sis_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SLE": {
       "ruler": "sle_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 5
     },
     "SLU": {
       "ruler": "slu_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 2
     },
     "SML": {
       "ruler": "sml_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SMO": {
       "ruler": "smo_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SNH": {
       "ruler": "snh_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SOO": {
       "ruler": "soo_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SPE": {
       "ruler": "spe_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SRH": {
       "ruler": "srh_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "STR": {
       "ruler": "str_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SUT": {
       "ruler": "sut_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SUZ": {
       "ruler": "suz_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SWE": {
       "ruler": "swe_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 4
     },
     "SWI": {
       "ruler": "swi_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "SWT": {
       "ruler": "swt_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SWZ": {
       "ruler": "swz_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "TAR": {
       "ruler": "tar_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "TBU": {
       "ruler": "tbu_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "TCO": {
       "ruler": "tco_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "TEK": {
       "ruler": "tek_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "TEU": {
       "ruler": "teu_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "TFE": {
       "ruler": "tfe_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "THO": {
       "ruler": "tho_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "THOW": {
       "ruler": "thow_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "TLE": {
       "ruler": "tle_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "TOG": {
       "ruler": "tog_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "TRE": {
       "ruler": "tre_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "TRG": {
       "ruler": "trg_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "TRI": {
       "ruler": "tri_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "TRP": {
       "ruler": "trp_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "TVE": {
       "ruler": "tve_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "TWT": {
       "ruler": "twt_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "TYR": {
       "ruler": "tyr_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "TYRW": {
       "ruler": "tyrw_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "UMA": {
       "ruler": "uma_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "URB": {
       "ruler": "urb_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "UTR": {
       "ruler": "utr_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "VAI": {
       "ruler": "vai_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "VEN": {
       "ruler": "ven_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "VER": {
       "ruler": "ver_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "VLT": {
       "ruler": "vlt_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 5
     },
     "VYA": {
       "ruler": "vya_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "WAL": {
       "ruler": "wal_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "WER": {
       "ruler": "wer_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "WRG": {
       "ruler": "wrg_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "WRZ": {
       "ruler": "wrz_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "WUR": {
       "ruler": "wur_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "YAR": {
       "ruler": "yar_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "YEM": {
       "ruler": "yem_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "YUG": {
       "ruler": "yug_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ZAY": {
       "ruler": "zay_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ZGW": {
       "ruler": "zgw_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ZMF": {
       "ruler": "zmf_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ZUR": {
       "ruler": "zur_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ZZU": {
       "ruler": "zzu_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     }
   }
 }

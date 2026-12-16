@@ -150,7 +150,13 @@ public sealed class PopClassDef : Def
     [JsonIgnore] public int FallbackIndex = -1;
 }
 
-public sealed class CultureDef : Def { }
+public sealed class CultureDef : Def
+{
+    /// <summary>Given names for generated characters, most common first (empty: made up from the culture's sound).</summary>
+    public List<string> MaleNames = new(), FemaleNames = new();
+    /// <summary>Names for new houses (empty: made up).</summary>
+    public List<string> HouseNames = new();
+}
 
 public sealed class ReligionDef : Def { }
 
