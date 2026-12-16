@@ -58,8 +58,9 @@ occupied. `domain` is the share of the province's land that is crown domain: `cr
 landholder's 16% on its own domain (research modelling note 1: keep the seigneurial take and public tax apart). The
 rest of the rent and the tithe go to holders that do not exist yet. `tax_efficiency` (capital, courthouse, desert)
 scales the whole take, as a stand-in for collection. `CrownShare` is the only place that decides the crown's take;
-Phase 4b/6 replaces its body with holdings, grip, obligation and compliance (§5.2). `CountryIncome(c, b)` sums `CrownRevenue` over the country's provinces (the top bar uses it).
-The province panel's revenue tooltip shows output, the share and the share's own lines.
+Phase 4b/6 replaces its body with holdings, grip, obligation and compliance (§5.2). `CountryIncome(c, b)` sums
+`CrownRevenue` over the country's provinces (the top bar uses it). The province panel's revenue tooltip shows output,
+the share and the share's own lines.
 
 **Unemployment** lowers a group's satisfaction target by `satisfaction_unemployment × unemployed share` (−0.3 for a
 class with no work at all) and its yearly growth by `growth_unemployment × unemployed share` (−0.02), added after
@@ -78,7 +79,7 @@ class's `manpower` per 1k times `manpower_per_pop`.
   (display only), `output_satisfaction_base`, `population_jobs`, `area_factor_min`, `area_factor_max`,
   `satisfaction_unemployment`, `growth_unemployment`. Removed: `tax_per_pop`, `production_per_pop`.
 - Validation: every job's class and every fallback must name an existing class (and a fallback not the class
-  itself); counts, outputs and `per_pop` must be zero or more.
+  itself); counts, outputs and `per_pop` must be zero or more; the four shares must be between 0 and 1.
 
 ## UI
 
@@ -128,7 +129,7 @@ multiplied by the workers' satisfaction factor (about 1.0–1.35).
 
 **Employment.** Land job counts sit a little below the top of the generated population ranges, so at the start
 99.3% of people have work, with unemployment in crowded small provinces and on poor land (desert, tundra, mountains,
-marsh: 3–6%). As pops grow towards capacity, unemployment rises slowly (1.5% after 50 years in an AI-only run).
+marsh: about 3–6%). As pops grow towards capacity, unemployment rises slowly (1.5% after 50 years in an AI-only run).
 
 **Dynamics (AI-only run, seed 1).** Crown income 2,713 → 3,682 (10 years) → 3,917 (20) → 4,043 (50), against the old
 model's 2,702 → 3,365 → 3,886 → 4,399. The AI builds courthouses first (their +30% now applies to the whole crown take)
