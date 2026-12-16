@@ -15,6 +15,20 @@ public static class MarketPanel
     static VBoxContainer? body;
     static ScrollContainer? scroller;
 
+    [UiModule]
+    static void Register(UiRegistry r) => r.Panel(new PanelSpec
+    {
+        // "--panel=market[:<market id>]": by default the market of the selected province, or of the player's capital.
+        Id = "market", Title = "Market", Dock = Dock.Modal, Order = 110,
+        Open = arg =>
+        {
+            var main = Main.I;
+            int p = main.SelectedProvince >= 0 ? main.SelectedProvince : main.Player >= 0 ? main.Sim.C(main.Player).Capital : -1;
+            int m = int.TryParse(arg, out int n) ? n : p >= 0 ? main.Sim.MarketOf(p) : -1;
+            if (m >= 0) Open(m);
+        },
+    });
+
     /// <summary>Scrolls to the policy section (automation: --open-market=policy).</summary>
     public static void ScrollToEnd()
     {

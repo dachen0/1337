@@ -5,15 +5,42 @@ using Sim.Data;
 namespace Game;
 
 /// <summary>
-/// Climate over time in the UI (docs/design/climate_change.md): the Climate map mode's views of this year (warmer or
-/// colder than normal, wetter or drier), the bar that picks them, and the weather line of the province panel.
+/// Climate over time in the UI (docs/design/climate_change.md): the "This year" map mode (warmer or colder than
+/// normal, wetter or drier), the bar that picks which, and the weather line of the province panel's food section.
 /// </summary>
 public static class ClimateUi
 {
-    public enum View { Normal, Warmth, Rain }
+    [UiModule]
+    static void Register(UiRegistry r)
+    {
+        r.MapMode(new MapModeSpec
+        {
+            Id = "Weather", Label = "This year", Group = MapGroups.Land, Order = 125,
+            Tip = "This year's weather against the normal climate (climate over time): warmth (blue colder, red warmer) or rain " +
+                  "(ochre drier, blue-green wetter; irrigated valleys show their river's flood). Pick which above.",
+            Color = (x, p) => MapColor(x.Sim, p),
+            RepaintKey = s => s.State.Climate == null ? 0 : s.State.Climate.Years * 32L + (Shown == View.Warmth ? s.Date.Month : 0) + 13 * (int)Shown,
+            Legend = x => Shown == View.Warmth
+                ? LegendSpec.Scale("Warmth against normal", t => Diverging(2 * t - 1, Cold, Warm), "−2 °C", "+2 °C", "This month: the winter's anomaly in winter, the summer's in summer.")
+                : LegendSpec.Scale("Rain against normal", t => Diverging(2 * t - 1, Dry, Wet), "−1.5 SD", "+1.5 SD", "The growing season's rain, in standard deviations; irrigated valleys: the flood."),
+            Picker = () => new ClimateBar(),
+        });
+        r.Section(new SectionSpec
+        {
+            // The harvest's cause, continuing the food section.
+            Id = "weather", Tab = Tabs.Land, Order = 301, Separator = false,
+            Visible = x => x.Sim.ClimateOn && x.Sim.State.Climate != null && x.Sim.TotalPop(x.Id) > 0,
+            Build = (body, x) => { if (WeatherRow(x.Sim, x.Id) is { } row) body.AddChild(Ui.Row(6, Ui.Text("Weather"), row)); },
+        });
+    }
 
-    /// <summary>What the Climate map mode shows: the normal climate, or this year's anomaly.</summary>
-    public static View Shown = View.Normal;
+    public enum View { Warmth, Rain }
+
+    /// <summary>What the "This year" map mode shows.</summary>
+    public static View Shown = View.Warmth;
+
+    static readonly Color Cold = new(0.25f, 0.42f, 0.78f), Warm = new(0.80f, 0.30f, 0.20f);
+    static readonly Color Dry = new(0.72f, 0.50f, 0.22f), Wet = new(0.20f, 0.52f, 0.60f);
 
     static readonly Color Pale = new(0.93f, 0.90f, 0.80f);
 
@@ -25,14 +52,14 @@ public static class ClimateUi
 
     public static Color MapColor(Simulation s, int p)
     {
-        if (Shown == View.Normal || !s.ClimateOn || s.State.Climate == null || s.Map.Provinces[p].Sea) return GeoUi.ClimateColor(s, p);
+        if (!s.ClimateOn || s.State.Climate == null) return GeoUi.ClimateColor(s, p);
         if (Shown == View.Warmth)
             // This month's temperature against normal: blue colder, red warmer (full at 2 °C).
-            return Diverging(s.SeasonAnomaly(p, s.Date.Month).Temp / 2, new Color(0.25f, 0.42f, 0.78f), new Color(0.80f, 0.30f, 0.20f));
+            return Diverging(s.SeasonAnomaly(p, s.Date.Month).Temp / 2, Cold, Warm);
         // Rain of the growing season (or the flood, for irrigated valleys): ochre drier, blue-green wetter (full at 1.5 SD).
         double f = s.FloodIndex(p);
         double wet = double.IsNaN(f) ? s.ClimateWetness(p) : f;
-        return Diverging(wet / 1.5, new Color(0.72f, 0.50f, 0.22f), new Color(0.20f, 0.52f, 0.60f));
+        return Diverging(wet / 1.5, Dry, Wet);
     }
 
     /// <summary>One line for the world: the summer at 50° and any dust veil.</summary>
@@ -71,13 +98,13 @@ public static class ClimateUi
     }
 }
 
-/// <summary>Picks what the Climate map mode shows: the normal climate or this year's warmth or rain. Visible only in that mode.</summary>
+/// <summary>Picks what the "This year" map mode shows (warmth or rain), with a line for the world; visible only in that mode.</summary>
 public partial class ClimateBar : PanelContainer
 {
     readonly List<Button> buttons = new();
     Label? world;
     bool built;
-    int seenYear = -1, seenMonth = -1;
+    int seenYear = -1;
 
     public override void _Ready()
     {
@@ -85,10 +112,10 @@ public partial class ClimateBar : PanelContainer
         GrowHorizontal = GrowDirection.Begin;
         GrowVertical = GrowDirection.Begin;
         Visible = false;
-        // Automation (screenshots): --climate-view=normal|warmth|rain.
+        // Automation (screenshots): --climate-view=warmth|rain.
         foreach (var arg in OS.GetCmdlineUserArgs())
             if (arg.StartsWith("--climate-view="))
-                ClimateUi.Shown = arg["--climate-view=".Length..] switch { "warmth" => ClimateUi.View.Warmth, "rain" => ClimateUi.View.Rain, _ => ClimateUi.View.Normal };
+                ClimateUi.Shown = arg["--climate-view=".Length..] == "rain" ? ClimateUi.View.Rain : ClimateUi.View.Warmth;
     }
 
     void Build()
@@ -96,9 +123,8 @@ public partial class ClimateBar : PanelContainer
         built = true;
         var box = new VBoxContainer();
         var row = Ui.Row(4, Ui.Text("Show:", 13, Ui.Dim));
-        AddButton(row, "Normal climate", ClimateUi.View.Normal, "The climate of each province in a normal year");
-        AddButton(row, "Warmth this year", ClimateUi.View.Warmth, "This month against normal: blue colder, red warmer (full colour at 2 °C)");
-        AddButton(row, "Rain this year", ClimateUi.View.Rain,
+        AddButton(row, "Warmth", ClimateUi.View.Warmth, "This month against normal: blue colder, red warmer (full colour at 2 °C)");
+        AddButton(row, "Rain", ClimateUi.View.Rain,
             "This year's growing-season rain against normal: ochre drier, blue-green wetter (full colour at 1.5 standard deviations). Irrigated valleys show their river's flood.");
         box.AddChild(row);
         world = Ui.Text("", 13, Ui.Dim);
@@ -119,20 +145,13 @@ public partial class ClimateBar : PanelContainer
     {
         var main = Main.I;
         var sim = main.Sim;
-        bool show = !main.InMenu && main.Map.Mode == MapMode.Climate && sim != null && sim.ClimateOn && sim.State.Climate != null;
+        bool show = !main.InMenu && sim != null && main.Map.ModeId == "Weather" && sim.ClimateOn && sim.State.Climate != null;
         if (show && !built) Build();
-        if (show)
+        if (show && sim!.State.Climate!.Years != seenYear)
         {
-            // A new climate year (or month, for the warmth view): repaint.
-            int year = sim!.State.Climate!.Years, month = sim.Date.Month;
-            if (year != seenYear || (ClimateUi.Shown == ClimateUi.View.Warmth && month != seenMonth))
-            {
-                seenYear = year;
-                seenMonth = month;
-                if (ClimateUi.Shown != ClimateUi.View.Normal) main.Map.MarkDirty();
-                if (world != null) world.Text = ClimateUi.WorldLine(sim);
-                Refresh();
-            }
+            seenYear = sim.State.Climate.Years;
+            if (world != null) world.Text = ClimateUi.WorldLine(sim);
+            Refresh();
         }
         if (Visible != show) { Visible = show; Refresh(); }
     }
