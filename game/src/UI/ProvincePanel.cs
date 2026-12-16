@@ -122,6 +122,7 @@ public partial class ProvincePanel : PanelContainer
         CampaignUi.AddProvinceRows(body, sim, p, player);
 
         FoodSection(sim, p, player);
+        TradeUi.AddProvinceRows(body, sim, p, player); // markets
 
         // Pops.
         body.AddChild(new HSeparator());

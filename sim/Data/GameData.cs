@@ -33,6 +33,7 @@ public sealed class GameData
     public CharacterScenario ScenarioCharacters = new();
     public readonly Dictionary<string, Dictionary<string, double>> StaticModifiers = new();
     public readonly Registry<DiseaseDef> Diseases = new("disease");
+    public readonly Registry<MarketGoodDef> MarketGoods = new("market good");
     public DiseaseDefines DiseaseDefines = new();
     public MapData Map = new();
     public ScenarioDef Scenario = new();
@@ -55,6 +56,7 @@ public sealed class GameData
         g.Characters = CharacterData.LoadRules(src, errors);
         LoadStaticModifiers(src, g.StaticModifiers, errors);
         LoadRegistry(src, "common/diseases", g.Diseases, errors);
+        LoadRegistry(src, "common/market_goods", g.MarketGoods, errors);
         g.DiseaseDefines = LoadDiseaseDefines(src, errors);
         ReportNulls(g.Defines, "common/defines", errors);
         ReportNulls(g.Characters, "common/characters", errors);
@@ -274,6 +276,7 @@ public sealed class GameData
                 if (Buildings.IndexOf(b) < 0) errors.Add($"{who}: unknown building '{b}'");
         }
         CharacterData.Validate(this, errors);
+        MarketData.Validate(this, errors);
     }
 
     void ValidateHarvestDefines(List<string> errors)
@@ -292,7 +295,7 @@ public sealed class GameData
              && d.WeatherLargeWeight + d.WeatherRegionalWeight + d.WeatherLocalWeight > 0, "weather weights must be zero or more, and not all zero");
         Need(d.FoodStoreBase >= 0, "food_store_base must be zero or more");
         Need(d.FoodSpoilage is >= 0 and <= 1, "food_spoilage must be between 0 and 1");
-        Need(d.FoodTradeLandCost >= 0 && d.FoodTradeSeaBase >= 0 && d.FoodTradeSeaPerZone >= 0 && d.FoodTradeBorderCost >= 0,
+        Need(d.LandCostPerDay >= 0 && d.FoodTradeSeaBase >= 0 && d.FoodTradeSeaPerZone >= 0 && d.FoodTradeBorderCost >= 0,
             "food trade costs must be zero or more");
         Need(d.FoodTradeLandCapacity >= 0 && d.FoodTradeSeaCapacity >= 0, "food trade capacities must be zero or more");
         Need(d.FoodTradePasses >= 0 && d.FoodTradeSeaRange >= 0, "food_trade_passes and food_trade_sea_range must be zero or more");

@@ -75,8 +75,12 @@ public sealed partial class Defines
     public double FoodSurplusElasticity = 1.0;
     public double FoodPriceMin = 0.4;
     public double FoodPriceMax = 5.0;
-    /// <summary>Trade after the harvest: cost per day of overland carting and per sea crossing, as a share of the price.</summary>
-    public double FoodTradeLandCost = 0.025;
+    /// <summary>
+    /// Cost of carting grain one day's march overland, as a share of its price. Shared by the harvest's food trade and
+    /// the markets (Markets.cs), which scale it by each good's bulk (docs/design/markets.md, "As built").
+    /// </summary>
+    public double LandCostPerDay = 0.025;
+    /// <summary>Trade after the harvest: cost per sea crossing, as a share of the price.</summary>
     public double FoodTradeSeaBase = 0.08;
     public double FoodTradeSeaPerZone = 0.03;
     /// <summary>Sea zones a cargo crosses at most in one leg (longer voyages go port to port).</summary>
@@ -374,4 +378,62 @@ public sealed partial class Defines
     public double SeasonEndWillingness = 20;
     /// <summary>Added chance of talks at the height of winter in such a war.</summary>
     public double AiSeasonEndTalkChance = 0.3;
+
+    // --- Markets and trade (Markets.cs; docs/design/markets.md; numbers in docs/research/trade.md) ---
+    /// <summary>Prices from supply, demand and stocks in markets, and trade between them. Off: fixed prices, as before.</summary>
+    public bool MarketsEnabled = true;
+    /// <summary>Towns (largest by burghers first) at least this many days of carriage apart make markets.</summary>
+    public double MarketMinDays = 14;
+    /// <summary>Pop class whose numbers make a town (the largest towns become market towns first).</summary>
+    public string MarketTownClass = "burghers";
+    /// <summary>A good harbour (geography quality at least market_harbour_min) further than market_harbour_days from any town makes a market of its own.</summary>
+    public double MarketHarbourDays = 8;
+    public double MarketHarbourMin = 0.65;
+    /// <summary>A town keeps its market against a rival unless the rival has this many times its burghers.</summary>
+    public double MarketIncumbency = 1.25;
+    /// <summary>Carriage by navigable river per day, and by sea per 100 km plus loading and unloading, as shares of the price.</summary>
+    public double RiverCostPerDay = 0.0125;
+    [System.Text.Json.Serialization.JsonPropertyName("sea_cost_per_100km")] public double SeaCostPer100Km = 0.016;
+    public double PortCost = 0.05;
+    /// <summary>Sea zones a voyage between two ports crosses at most (longer trade goes from port to port).</summary>
+    public int SeaLinkZones = 4;
+    /// <summary>Harbour quality (geography) a coast needs to be a port; without geography every coast is.</summary>
+    public double PortMinHarbour = 0.3;
+    /// <summary>Sea loads a month per thousand people living on the coast of a port market (boats and coasting trade).</summary>
+    public double PortLoadsPerPop = 0.4;
+    /// <summary>Distance a merchant ship covers in a day (for showing how long a voyage takes).</summary>
+    public double ShipKmPerDay = 60;
+    /// <summary>Remote land sells for less: the carriage to its market town is taken off its price, at most this share.</summary>
+    public double AccessMax = 0.9;
+    public double MarketPriceMin = 0.3;
+    public double MarketPriceMax = 5;
+    /// <summary>Passes over every link each month (alternating direction).</summary>
+    public int MarketFlowPasses = 2;
+    /// <summary>Months of trade played out before a new game starts, so 1337 opens with its trade already running.</summary>
+    public int MarketWarmupMonths = 48;
+    /// <summary>Share of the price gap that is merchants' margin (the rest goes to the buyers as lower prices).</summary>
+    public double MarketMarginShare = 0.75;
+    /// <summary>Toll each market takes on goods leaving it (local tolls: under 1% of value).</summary>
+    public double TollDefault = 0.01;
+    public double TollMax = 0.5;
+    public double DutyMax = 1.0;
+    /// <summary>Share of duties lost to smuggling outside a staple (import duties always).</summary>
+    public double CustomsSmuggling = 0.2;
+    // AI: duties by expected revenue against the loss to the crown's own producers and towns.
+    public double AiDutyStep = 0.05;
+    public double AiDutyMax = 0.5;
+    /// <summary>Gold of revenue the AI gives up to spare its subjects one gold of loss (towns' and growers' anger).</summary>
+    public double AiDutyAngerWeight = 1.0;
+    /// <summary>Assumed fall in a duty's base per unit of duty, until a change shows the real one.</summary>
+    public double AiDutyBaseElasticity = 4;
+    public int AiDutyReviewMonths = 12;
+    /// <summary>Exports (gold a month) below which a crown does not bother with a duty.</summary>
+    public double AiDutyMinBase = 1;
+    /// <summary>Coercive embargo: the target gets more than this share of a good from us ...</summary>
+    public double AiEmbargoDependence = 0.5;
+    /// <summary>... and takes less than this share of our exports.</summary>
+    public double AiEmbargoMaxShare = 0.2;
+    public int AiEmbargoMaxYears = 6;
+    /// <summary>A staple for a good whose customs exceed this share of crown revenue.</summary>
+    public double AiStapleRevenueShare = 0.1;
 }

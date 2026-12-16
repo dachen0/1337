@@ -45,6 +45,7 @@ public partial class Hud : Control
         AddChild(modes);
         log = new MessageLog();
         AddChild(log);
+        AddChild(new TradeBar()); // markets: the good the Trade map mode shows
         menu = new MainMenuPanel();
         AddChild(menu);
 
@@ -254,6 +255,7 @@ public partial class MapModeBar : PanelContainer
         (MapMode.Harvest, "Harvest", "This year's harvest against a normal year: red poor, yellow normal, green good. Dark red: famine."),
         (MapMode.Climate, "Climate", "Climate of each province: from tropical rainforest and desert to oceanic, continental and tundra (map/geography.json)."),
         (MapMode.Rainfall, "Rainfall", "Rain a year: ochre is parched (under 200 mm), green moist, blue very wet (over 2000 mm)."),
+        (MapMode.Trade, "Trade", "Markets and their hinterlands, and last month's trade between them (thicker lines for more value). Pick a good above to see its price against the world."),
     };
 
     public override void _Ready()
@@ -266,6 +268,7 @@ public partial class MapModeBar : PanelContainer
         {
             var b = Ui.Btn(label, () => Main.I.SetMapMode(mode), tip);
             b.ToggleMode = true;
+            b.AddThemeFontSizeOverride("font_size", 13); // fifteen modes fit beside the message log
             buttons.Add(b);
             row.AddChild(b);
         }
