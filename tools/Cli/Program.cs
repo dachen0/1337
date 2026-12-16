@@ -20,6 +20,7 @@ try
         "mapgen" => MapGen(),
         "run" => Run(),
         "validate" => Validate(),
+        "campaign-probe" => CampaignProbe(),
         _ => Help(),
     };
 }
@@ -39,10 +40,16 @@ int Help()
                    Generate a fictional world into data/ (map/, common/cultures, common/religions, history/).
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
-                   [--demography file.csv]
+                   [--demography file.csv] [--campaign]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
+                   --campaign adds per-decade losses to attrition vs battle, army sizes against
+                   population, and devastation.
+
+          campaign-probe
+                   Attrition rates of a 10,000-man army by month, in friendly and hostile land,
+                   within and above supply, and besieging (calibration against the design targets).
 
           validate [--mods a,b]
                    Load all data (and mods) and report every problem found.
@@ -110,6 +117,7 @@ int Run()
     var houseWindows = new List<string>();
     var housesAtWindowStart = sim.HousesWithLivingMen();
     var headsAtWindowStart = sim.HouseHeads();
+    var campaign = opts.ContainsKey("campaign") ? new CampaignReport(sim) : null;
     var sw = Stopwatch.StartNew();
     int startYear = sim.Date.Year;
     Report();
@@ -117,6 +125,7 @@ int Run()
     for (int i = 0; i < days; i++)
     {
         sim.Tick();
+        if (sim.Date.IsFirstOfMonth) campaign?.Sample();
         if (sim.Date.IsFirstOfYear)
         {
             Stat();
@@ -131,7 +140,7 @@ int Run()
                 housesAtWindowStart = now;
                 headsAtWindowStart = sim.HouseHeads();
             }
-            if ((sim.Date.Year - startYear) % 10 == 0) Report();
+            if ((sim.Date.Year - startYear) % 10 == 0) { Report(); campaign?.Report(); }
         }
     }
     Console.WriteLine($"Simulated {years} years in {sw.Elapsed.TotalSeconds:F1}s ({days / sw.Elapsed.TotalSeconds:F0} days/s).");
@@ -184,6 +193,14 @@ int Run()
                           $"(£{output * 12 * data.Defines.PoundsPerGold / Math.Max(1, pop * 1000):F2}/head/yr)  " +
                           $"crown income {alive.Sum(c => c.LastIncome):F0}g/m  characters {sim.State.Characters.Count(c => c.Alive)}  largest: {string.Join(", ", top)}");
     }
+}
+
+int CampaignProbe()
+{
+    var data = LoadData();
+    var sim = Simulation.NewGame(data, 1);
+    Console.WriteLine(CampaignReport.Probe(sim));
+    return 0;
 }
 
 GameData LoadData()

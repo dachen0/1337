@@ -19,6 +19,10 @@ public sealed record OfferPeaceCmd(int Country, int WarId, int Beneficiary, int[
 public sealed record RespondPeaceCmd(int Country, int OfferId, bool Accept) : Command(Country);
 /// <summary>Puts a character at the head of an army (CharacterId -1 removes the commander).</summary>
 public sealed record AssignCommanderCmd(int Country, int ArmyId, int CharacterId) : Command(Country);
+/// <summary>Campaigning: march normally, or raid (chevauchée) hostile land for plunder.</summary>
+public sealed record SetStanceCmd(int Country, int ArmyId, ArmyStance Stance) : Command(Country);
+/// <summary>Splits regiments off into a new army in the same province (to spread armies over the land that feeds them).</summary>
+public sealed record SplitArmyCmd(int Country, int ArmyId, int Regiments) : Command(Country);
 
 public readonly record struct CommandResult(bool Ok, string Text)
 {
@@ -43,6 +47,8 @@ public sealed partial class Simulation
             OfferPeaceCmd o => DoOfferPeace(o),
             RespondPeaceCmd r => DoRespond(r),
             AssignCommanderCmd a => DoAssignCommander(a),
+            SetStanceCmd s => DoSetStance(s),
+            SplitArmyCmd s => DoSplit(s),
             _ => CommandResult.Fail("Unknown command"),
         };
     }

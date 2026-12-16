@@ -118,6 +118,7 @@ public partial class ProvincePanel : PanelContainer
             Ui.Text("Fort level"), Ui.Text(sim.FortLevel(p).ToString(), 0, null, FortTip(sim, p))));
         if (ps.SiegeBy >= 0)
             body.AddChild(Ui.Text($"Besieged by {sim.CountryName(ps.SiegeBy)}: {Ui.F(ps.SiegeProgress, 0)} of ~{Ui.F(ps.SiegeRequired, 0)} days", 13, Ui.Bad, width: 360));
+        CampaignUi.AddProvinceRows(body, sim, p, player);
 
         // Pops.
         body.AddChild(new HSeparator());

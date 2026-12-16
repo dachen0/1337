@@ -47,6 +47,10 @@ public sealed class ProvinceState
     public int SiegeBy = -1;
     public double SiegeProgress;
     public double SiegeRequired;
+    /// <summary>Day the current siege began (campaigning: the garrison's stores run out).</summary>
+    public int SiegeStartDay;
+    /// <summary>0..1: land stripped by foraging, raids, sieges and battles; recovers over years.</summary>
+    public double Devastation;
 }
 
 /// <summary>People of one class, culture and religion living in one province. Size is in thousands.</summary>
@@ -89,6 +93,8 @@ public sealed class Country
     public int Regent = -1;
     /// <summary>Rulers in order, the current one last.</summary>
     public List<Reign> Reigns = new();
+    /// <summary>Deserters and invalids on their way home; they rejoin the manpower pool over a few months.</summary>
+    public double Stragglers;
 }
 
 public sealed class Army
@@ -103,6 +109,10 @@ public sealed class Army
     /// <summary>Provinces still to march through; the last one is the destination.</summary>
     public List<int> Path = new();
     public double MoveProgress;
+    /// <summary>Normal, or Raid: move slowly and lay waste to hostile land for plunder (campaigning).</summary>
+    public ArmyStance Stance;
+    /// <summary>Days the army has stood in one place; camp disease grows with it.</summary>
+    public int CampDays;
     public bool Retreating;
     /// <summary>Character leading the army, or -1.</summary>
     public int Commander = -1;

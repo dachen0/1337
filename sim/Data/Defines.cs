@@ -60,6 +60,86 @@ public sealed class Defines
     public double MovePixelsPerDay = 12;
     public double RetreatSpeed = 1.5;
 
+    // --- Campaigning: seasons, supply, attrition, devastation (docs/design/campaigning.md) ---
+    // Map scale: NeighborDays = pixels / MovePixelsPerDay, and an army on campaign covers about 19 km a
+    // calendar day, so one map pixel is about 19 / 12 = 1.6 km. Used only for display.
+    public double CampaignKmPerPixel = 1.6;
+    /// <summary>Latitude (degrees) of the top and bottom rows of the map; south of 0 the seasons are reversed.</summary>
+    public double CampaignLatTop = 70;
+    public double CampaignLatBottom = -70;
+    /// <summary>|latitude| where winters start to bite, and the band over which they reach full strength.</summary>
+    public double CampaignColdLat = 20;
+    public double CampaignColdSpan = 45;
+    // Month tables, January..December, for a mid-latitude place (northern hemisphere).
+    public double[] CampaignFoodByMonth = { 0.6, 0.5, 0.45, 0.45, 0.6, 0.8, 1.0, 1.25, 1.3, 1.15, 0.9, 0.7 };
+    public double[] CampaignWinterByMonth = { 1.0, 0.9, 0.5, 0.1, 0, 0, 0, 0, 0, 0.1, 0.4, 0.8 };
+    public double[] CampaignMudByMonth = { 0.1, 0.3, 0.7, 0.5, 0.2, 0, 0, 0, 0.1, 0.4, 0.6, 0.3 };
+    public double[] CampaignHeatByMonth = { 0, 0, 0, 0, 0.2, 0.5, 0.9, 1.0, 0.7, 0.3, 0, 0 };
+    /// <summary>Per terrain id; missing terrains count 1 (supply) or 0 (winter, frost).</summary>
+    public Dictionary<string, double> CampaignTerrainSupply = new()
+        { ["farmland"] = 1.2, ["forest"] = 0.8, ["hills"] = 0.85, ["mountains"] = 0.6, ["marsh"] = 0.7, ["desert"] = 0.5, ["tundra"] = 0.6 };
+    public Dictionary<string, double> CampaignTerrainWinter = new() { ["mountains"] = 0.35, ["hills"] = 0.1, ["tundra"] = 0.2 };
+    public Dictionary<string, double> CampaignTerrainDisease = new() { ["marsh"] = 0.6, ["desert"] = 0.3 };
+    public Dictionary<string, double> CampaignTerrainFrost = new() { ["marsh"] = 0.35, ["tundra"] = 0.2 };
+    // Movement.
+    public double CampaignMudSlow = 0.3;
+    public double CampaignSnowSlow = 0.45;
+    public double CampaignMinSpeed = 0.35;
+    public double CampaignRaidSpeed = 0.6;
+    // Supply capacity: men fed per month.
+    public double SupplyFriendlyPerHead = 0.06;
+    public double SupplyNeighborPerHead = 0.02;
+    public double SupplyForagePerHead = 0.3;
+    /// <summary>Share of the realm's surplus the crown's purveyors bring to its armies in its own land at war.</summary>
+    public double SupplyPurveyance = 0.5;
+    public double SupplyRaidForage = 1.5;
+    public double SupplySeaMen = 3000;
+    public double SupplyBaseMen = 300;
+    public double SupplyDevastationLoss = 0.9;
+    // Attrition: shares of an army's men lost per month.
+    public double AttritionDisease = 0.010;
+    public double AttritionDiseaseRefMen = 10000;
+    public double AttritionDiseaseSizeExp = 0.25;
+    public double AttritionHeatDisease = 0.5;
+    public double AttritionCampFoulingDays = 60;
+    public double AttritionCampFoulingMax = 1.5;
+    public double AttritionSiegeDisease = 1.5;
+    public double AttritionExposure = 0.06;
+    public double AttritionSiegeExposure = 1.5;
+    public double AttritionHunger = 0.15;
+    public double AttritionHungerMaxExcess = 3;
+    public double AttritionDesertion = 0.005;
+    public double AttritionDebtDesertion = 3;
+    public double AttritionLowMoraleDesertion = 2;
+    public double AttritionHomeDisease = 0.2;
+    public double AttritionHomeExposure = 0.1;
+    public double AttritionHomeDesertion = 0.1;
+    public double AttritionMax = 0.6;
+    public double HungerMoraleDaily = 0.02;
+    // Who goes home: the rest of each kind of loss dies.
+    public double DesertShareDisease = 0.15;
+    public double DesertShareExposure = 0.3;
+    public double DesertShareHunger = 0.6;
+    public double StragglersReturnMonthly = 0.2;
+    // Devastation (0..1): monthly rates at full pressure, scaled by what is left (1 - devastation).
+    public double DevastationForage = 0.3;
+    public double DevastationOccupiedForage = 0.5;
+    public double DevastationRequisition = 0.15;
+    public double DevastationRaid = 2.0;
+    public double DevastationRaidMenPerHead = 0.1;
+    public double DevastationSiege = 0.1;
+    public double DevastationBattleDaily = 0.01;
+    public double DevastationRecovery = 0.03;
+    public double DevastationRecoveryFlat = 0.002;
+    public double DevastationOutputLoss = 0.8;
+    public double DevastationSatisfaction = -0.2;
+    public double PlunderPerPop = 0.1;
+    // Sieges: the garrison's stores, and how much faster a starving garrison gives in.
+    public double SiegeStoreDays = 60;
+    public double SiegeStoreDaysPerFortLevel = 45;
+    public double SiegeStarvation = 1.0;
+    public double SiegeStarvationRampDays = 60;
+
     // --- War and peace ---
     public double BattleScorePerThousand = 1.5;
     public double MaxBattleScoreGain = 10;
