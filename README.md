@@ -50,8 +50,11 @@ The game looks for `data/` and `mods/` next to the executable (exported builds) 
 | F1–F8 | Map modes: political, terrain, population, culture, religion, goods, economy, diplomacy |
 | Home | Jump to your capital |
 | Esc | Close dialog, clear selection, open the game menu |
+| ` (backquote) | Debug console: `help` lists commands (`tick`, `money`, `own`, `play`, `observe`, `find`, `info`, `hash`, `events`, ...). They bypass the rules. |
 
 Hover any number in the top bar or the province panel for a breakdown of where it comes from.
+
+At speed 5 the simulation runs on a worker thread while the frame renders, so the map stays smooth.
 
 ### How it plays
 
