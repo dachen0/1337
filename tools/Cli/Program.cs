@@ -24,6 +24,7 @@ try
         "campaign-probe" => CampaignProbe(),
         "plausibility" => Plausibility.Run(opts, LoadData),
         "geogen" => GeoGenCommand.Run(opts, root, dataDir),
+        "earthgen" => EarthGenCommand.Run(args, opts, root),
         "markets" => MarketsReport.Command(opts, LoadData),
         "climate" => ClimateReport.Command(opts, LoadData),
         _ => Help(),
@@ -82,7 +83,12 @@ int Help()
                    eruptions, floods, and the patterns' correlation with distance.
 
           plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]: AI-only runs checked against research targets (docs/plausibility.md).
-        Common options: --root <repo dir>   --data <data dir>
+          earthgen [map|history|geography] [--geodata <cache dir>] [--prepare] [--seed 1337] [--provinces 5000] [--seas 620]
+                   Build the earth world (worlds/earth/README.md): map/ from public-domain geodata (downloaded and
+                   projected into the cache by tools/earthgen/*.py), history/ and cultures from the gazetteer in src/,
+                   map/geography.json from the real terrain and land cover.
+
+        Common options: --root <repo dir>   --data <data dir>   --world <id> (a world in worlds/, e.g. earth)
         """);
     return 0;
 }
@@ -172,6 +178,8 @@ int Run()
         Console.WriteLine(o != null ? $"Started {parts[0]} in {sim.ProvinceName(o.Province)}" : $"Could not start {forced}");
     }
     double popStart = sim.State.Provinces.Sum(p => p.Pops.Sum(g => g.Size));
+    var realmWindows = new List<string> { $"{sim.Date.Year}:\n{sim.RealmReport()}" };
+    var realmAtWindowStart = sim.RealmCountersByType();
     var sw = Stopwatch.StartNew();
     int startYear = sim.Date.Year;
     if (opts.ContainsKey("cull"))
@@ -227,6 +235,8 @@ int Run()
                                  $"direct line of the head {failed} of {headsAtWindowStart.Count} ({100.0 * failed / Math.Max(1, headsAtWindowStart.Count):F0}%)");
                 housesAtWindowStart = now;
                 headsAtWindowStart = sim.HouseHeads();
+                realmWindows.Add($"{sim.Date.Year}:\n{sim.RealmReport(realmAtWindowStart, $"{sim.Date.Year - 25}-{sim.Date.Year}")}");
+                realmAtWindowStart = sim.RealmCountersByType();
             }
             if ((sim.Date.Year - startYear) % 10 == 0) { Report(); Console.WriteLine("    " + finance.Summary()); campaign?.Report(); harvest?.Decade($"{sim.Date.Year - 10}s"); }
         }
@@ -244,6 +254,8 @@ int Run()
             Console.WriteLine($"  {new Date(r.Start).ToShort(),-12} {(r.End - r.Start) / 365.0,4:F1}y {r.Aim,-12} {(r.Justified ? "just  " : "unjust")} " +
                               $"{r.Attackers}v{r.Defenders} {r.Outcome,-13} ceded {r.ProvincesCeded} sep {r.SeparatePeaces}  {r.Name}");
     if (houseWindows.Count > 0) Console.WriteLine($"Houses extinct in the male line per 25 years (all branches; direct line of the head):\n  {string.Join("\n  ", houseWindows)}");
+    Console.WriteLine($"Realms (lords, domain, crown's and lords' shares of output, grip, loyalty; events per 25 years):\n{string.Join("", realmWindows)}" +
+                      $"Since the start:\n{sim.RealmReport()}");
     foreach (var (name, (t, m, n)) in profile.OrderByDescending(x => x.Value.Total))
         Console.WriteLine($"  {name,-20} total {t,8:F0} ms  calls {n,6}  avg {t / n,7:F3} ms  max {m,7:F2} ms");
     if (diseaseStats != null) Console.WriteLine(diseaseStats.Report(popStart));
@@ -351,8 +363,11 @@ GameData LoadData()
         foreach (var id in modList.Split(',', StringSplitOptions.RemoveEmptyEntries))
             mods.Add(available.FirstOrDefault(m => m.Id == id) ?? throw new DataException(new() { $"Mod '{id}' not found in {Path.Combine(root, "mods")}" }));
     }
-    return GameData.Load(new LayeredDataSource(dataDir, mods), mods.Select(m => m.Id));
+    return GameData.Load(new LayeredDataSource(dataDir, mods, WorldOption()), mods.Select(m => m.Id));
 }
+
+// --world <id>: play a world from worlds/<id>/ (its map, history, cultures and religions over data/common).
+WorldInfo? WorldOption() => opts.TryGetValue("world", out var w) && w.Length > 0 && w != "default" ? WorldInfo.Find(root, w) : null;
 
 int Int(string key, int def) => opts.TryGetValue(key, out var v) ? int.Parse(v) : def;
 double Dbl(string key, double def) => opts.TryGetValue(key, out var v) ? double.Parse(v, CultureInfo.InvariantCulture) : def;

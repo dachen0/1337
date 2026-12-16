@@ -1,0 +1,35 @@
+// Privileges a lord can hold (PLAN.md §5.1). Granting one buys loyalty (a memory of the grant plus loyalty while
+// held); revoking one leaves a grievance. Effects:
+//   loyalty      loyalty while held
+//   owed_factor  multiplier on the share of its take the lord owes the crown (0.5: half the dues)
+//   compliance   added to the lord's dues compliance
+//   grip         added (as a share) to the lord's grip on its own lands
+//   retinue      added (as a share) to what the lord spends on armed men
+//   castles      the lord may build castles (buildings that raise the fort level)
+{
+  "high_justice": {
+    "name": "High justice",
+    "description": "The lord's courts judge all cases on its lands, and keep the fines.",
+    "loyalty": 5, "grip": 0.05
+  },
+  "castles": {
+    "name": "Castles",
+    "description": "The lord may build and keep castles without the crown's licence.",
+    "loyalty": 4, "castles": true
+  },
+  "exemption": {
+    "name": "Exemption",
+    "description": "The lord's lands pay only half the dues others owe (like the Polish nobles' Privilege of Koszyce, 1374).",
+    "loyalty": 10, "owed_factor": 0.5
+  },
+  "retainers": {
+    "name": "Retainers",
+    "description": "The lord may keep armed men in livery and pay them fees.",
+    "loyalty": 4, "retinue": 0.5
+  },
+  "immunity": {
+    "name": "Immunity",
+    "description": "Royal officers may not enter the lord's lands; the lord collects and hands over the dues itself.",
+    "loyalty": 7, "compliance": -0.1, "grip": 0.05
+  }
+}

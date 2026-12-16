@@ -257,6 +257,7 @@ public static class StatsCollectors
         new PostPlagueCollector(),
         new FinanceCollector(),
         new MarketsCollector(),
+        new RealmCollector(),
         new PerformanceCollector(),
     };
 }
