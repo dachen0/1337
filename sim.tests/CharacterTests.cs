@@ -199,18 +199,28 @@ public class CharacterTests
     public void RulerTraitsAndSkillsAppearInModifierBreakdowns()
     {
         var sim = Simulation.NewGame(w.Data, 2);
-        // A ruler whose statecraft is not exactly average (an average one adds no line).
-        int c = sim.State.Countries.FindIndex(x => !x.Minority && sim.RulerModifiers(x.Id).Any(m => m.Label.StartsWith("Ruler's statecraft")));
+        // A ruler whose governance is not exactly average (an average one adds no line).
+        int c = sim.State.Countries.FindIndex(x => !x.Minority && sim.RulerModifiers(x.Id).Any(m => m.Label.StartsWith("Ruler's governance")));
         var ruler = sim.RulerOf(c)!;
-        ruler.Traits.RemoveAll(t => t == "just" || t == "arbitrary");
-        // An average skill gives no line; make sure this ruler's statecraft is not average.
-        ruler.Skills[Skill.Statecraft] = sim.CR.Generation.SkillMax;
-        sim.AddTrait(ruler, Trait(sim, "just"));
+        ruler.Traits.RemoveAll(t => t == "diligent" || t == "idle");
+        ruler.Skills[Skill.Governance] = sim.CR.Generation.SkillMax;
+        sim.AddTrait(ruler, Trait(sim, "diligent"));
         var b = new Breakdown();
-        double v = sim.CountryMod(c, ModKeys.Satisfaction, b);
-        Assert.Contains(b.Lines, l => l.Label == "Ruler: Just");
-        Assert.Contains(b.Lines, l => l.Label.StartsWith("Ruler's statecraft"));
+        double v = sim.CountryMod(c, ModKeys.TaxEfficiency, b);
+        Assert.Contains(b.Lines, l => l.Label == "Ruler: Diligent");
+        Assert.Contains(b.Lines, l => l.Label.StartsWith("Ruler's governance"));
         Assert.True(v != 0);
+        // Scaled by the weight of the person in the realm's revenue (structures.md §5): the data's rate a point × π.
+        double pi = sim.Personalness(c, PersonalFunction.Revenue);
+        double per = sim.CR.SkillList[Skill.Governance].RulerPerPoint[ModKeys.TaxEfficiency];
+        int skill = sim.SkillOf(ruler, Skill.Governance);
+        Assert.True(pi < 1);
+        Assert.Contains(b.Lines, l => l.Label.StartsWith("Ruler's governance") &&
+                                      Math.Abs(l.Value - per * (skill - sim.CR.Generation.SkillMean) * pi) < 1e-9);
+        // No ruler term touches the peasants' satisfaction (structures.md §5).
+        var sat = new Breakdown();
+        sim.CountryMod(c, ModKeys.Satisfaction, sat);
+        Assert.DoesNotContain(sat.Lines, l => l.Label.StartsWith("Ruler"));
     }
 
     [Fact]
