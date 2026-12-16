@@ -133,6 +133,7 @@ public sealed partial class Simulation
         Run("battles", ProcessBattles);
         Run("sieges", ProcessSieges);
         Run("army_recovery", DailyArmyRecovery);
+        Run("campaign", DailyCampaign);
         Run("events", RunDueEvents);
         if (date.IsFirstOfMonth) MonthlyUpdate();
         if (date.IsFirstOfYear) Run("yearly_population", YearlyUpdate);
