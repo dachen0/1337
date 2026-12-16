@@ -31,6 +31,7 @@ public partial class Main : Node
     public MapCamera Camera = null!;
     public MapOverlay Overlay = null!;
     public Hud Hud = null!;
+    public DebugConsole DevConsole = null!;
 
     public List<ModInfo> AvailableMods = new();
     public List<string> EnabledMods = new();
@@ -99,6 +100,8 @@ public partial class Main : Node
         AddChild(uiLayer);
         Hud = new Hud();
         uiLayer.AddChild(Hud);
+        DevConsole = new DebugConsole();
+        Hud.AddChild(DevConsole); // inherits the HUD theme and draws above it
 
         AvailableMods = ModInfo.Discover(Paths.ModsDir);
         EnabledMods = args.TryGetValue("mods", out var m)
@@ -576,6 +579,9 @@ public partial class Main : Node
     {
         switch (k.Keycode)
         {
+            case Key.Quoteleft:
+                DevConsole.Toggle();
+                return true;
             case Key.Escape:
                 if (ModalCount > 0) Hud.CloseModal();
                 else if (SelectedArmy >= 0 || SelectedProvince >= 0) { SelectArmy(-1); SelectProvince(-1); }
@@ -689,6 +695,11 @@ public partial class Main : Node
                 SelectProvince(n);
                 break;
             }
+        }
+        if (args.TryGetValue("console", out var consoleCmds))
+        {
+            DevConsole.Toggle();
+            foreach (var cmd in consoleCmds.Split(';', StringSplitOptions.RemoveEmptyEntries)) DevConsole.RunCommand(cmd);
         }
         screenshotPath = args.GetValueOrDefault("screenshot");
         if (screenshotPath != null) autoFrames = args.TryGetValue("frames", out var f) ? int.Parse(f) : 20;
