@@ -345,6 +345,30 @@ public sealed partial class Simulation
         if (misery > 0.05) Add("hard_times", "Hard times: hunger and devastation", -AR.HardTimes * misery);
     }
 
+    /// <summary>
+    /// For succession and structures: the estates' mood towards the crown now, in stance points (custom, necessity,
+    /// loyalty or contentment, the ruler's standing, grievances, hard times; no ask), each estate weighted by its vote.
+    /// The breakdown gets a line per estate. 0 where there is no assembly.
+    /// </summary>
+    public double EstatesMood(int c, Breakdown? b = null)
+    {
+        var a = AssemblyOf(c);
+        if (a == null) return 0;
+        var members = EstateMembers(c);
+        var estates = EstateVotes(a, members);
+        double v = 0;
+        foreach (var e in estates)
+        {
+            if (e.Vote <= 0) continue;
+            double w = 0, s = 0;
+            foreach (var m in members) if (m.Estate == e.Estate) { w += m.Weight; s += m.Weight * m.Base; }
+            double pts = w > 0 ? s / w : 0;
+            v += e.Vote * pts;
+            b?.Add($"{e.Name} ({Breakdown.Num(e.Vote * 100, 0)}% of the vote)", e.Vote * pts);
+        }
+        return v;
+    }
+
     Grant? LastWarGrant(Assembly a)
     {
         Grant? best = null;

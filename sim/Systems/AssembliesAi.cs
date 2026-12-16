@@ -52,7 +52,7 @@ public sealed partial class Simulation
         // An assembly no longer summoned is not summoned unless the realm is invaded: the crown taxes by its own authority.
         if (a.Stage == 0 && !AskSituation(c).Invaded) { if (war) AiLevy(a, need, true); return; }
         // A promise not to ask for a year holds unless the realm is invaded.
-        if (PromisesBrokenBy(c, "summon").Any() && !AskSituation(c).Invaded) { AiLevy(a, need); return; }
+        if (PromisesBrokenBy(c, "summon").Any() && !AskSituation(c).Invaded) return;
         if (AiPerpetual(a)) return;
 
         var ask = AiBestAsk(a, need, out var forecast);
@@ -117,7 +117,8 @@ public sealed partial class Simulation
         foreach (var p in PetitionsOf(s).Where(p => p.Status == PetitionStatus.Open).OrderBy(p => p.Id).ToList())
         {
             double cost = Data.Assemblies.Concessions.TryGet(p.Concession, out var cd) ? cd.AiCost : 1;
-            bool grant = p.Gain * s.AskedGold * eff > cost * ordinary && CannotAnswerPetition(new AnswerPetitionCmd(c, p.Id, true)) == null;
+            // A refusal leaves a grievance that makes the next grant dearer: worth ai_refusal_cost months of revenue.
+            bool grant = p.Gain * s.AskedGold * eff + AR.AiRefusalCost * ordinary > cost * ordinary && CannotAnswerPetition(new AnswerPetitionCmd(c, p.Id, true)) == null;
             AnswerPetition(a, s, p, grant);
         }
     }
@@ -143,7 +144,8 @@ public sealed partial class Simulation
 
     /// <summary>
     /// Taxing without consent: only a crown at war whose assembly is shallow and either no longer summoned, or has just
-    /// refused it (or been promised no new ask) while the crown is in financial straits; not again within three years.
+    /// refused it while the crown is in financial straits; never against its own promise unless invaded; not again
+    /// within three years.
     /// </summary>
     void AiLevy(Assembly a, double need, bool lapsed = false)
     {
@@ -151,8 +153,7 @@ public sealed partial class Simulation
         if (!AtWarAny(c) || a.Depth >= AR.AiLevyDepth) return;
         if (!lapsed && !InFinancialStraits(c)) return;
         bool refused = a.LastRefusal >= 0 && State.Day - a.LastRefusal < 365;
-        bool bound = PromisesBrokenBy(c, "summon").Any();
-        if (!refused && !bound && !lapsed) return;
+        if (!refused && !lapsed) return;
         if (a.LastLevy >= 0 && State.Day - a.LastLevy < 3 * 365) return;
         if (PromisesBrokenBy(c, "levy").Any() && !AskSituation(c).Invaded) return;
         double eff = Math.Max(0.2, CollectionEfficiency(a, new Ask()) * AR.WithoutConsentYield);

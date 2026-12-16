@@ -58,8 +58,45 @@ static class AssembliesReport
             Console.WriteLine(a == null ? $"{tag}: no assembly" : History(sim, a, start.TryGetValue(a.Id, out var s0) ? s0 : (a.Depth, 0, 0)));
         }
         Console.WriteLine();
+        Console.WriteLine(Reasons(sim));
+        Console.WriteLine();
         Console.WriteLine(exampleText ?? (example != null ? Example(sim, example) : "No session for a war with petitions was found for the worked example."));
         return 0;
+    }
+
+    /// <summary>What moved the estates in the sessions on record: each reason's mean weight in the vote, by answer.</summary>
+    static string Reasons(Simulation sim)
+    {
+        var w = sim.State.Assemblies!;
+        var sessions = w.Sessions.Where(s => s.Status == SessionStatus.Closed && s.Ask.Subsidies > 0).ToList();
+        if (sessions.Count == 0) return "No sessions on record.";
+        static string Key(string label)
+        {
+            int cut = label.IndexOfAny(new[] { ':', '(' });
+            string k = cut > 0 ? label[..cut].Trim() : label;
+            foreach (var w in new[] { "Our lands are invaded", "The realm is attacked", "A war we back", "A war we would not fight", "The crown's claim", "A war on", "Our ally's war", "Trade with", "Offered", "Redressed" })
+                if (k.StartsWith(w)) return w;
+            return k;
+        }
+        var sb = new StringBuilder($"Reasons in {sessions.Count} sessions on record ({sessions.Count(s => s.Granted <= 0)} refused), mean points weighted by vote:\n");
+        foreach (var group in new[] { ("granted", sessions.Where(s => s.Granted > 0).ToList()), ("refused", sessions.Where(s => s.Granted <= 0).ToList()) })
+        {
+            if (group.Item2.Count == 0) continue;
+            var sum = new Dictionary<string, double>();
+            foreach (var s in group.Item2)
+                foreach (var e in s.Estates.Where(e => e.Vote > 0))
+                    foreach (var r in e.Reasons)
+                    {
+                        sum.TryGetValue(Key(r.Label), out var v);
+                        sum[Key(r.Label)] = v + e.Vote * r.Value / group.Item2.Count;
+                    }
+            sb.AppendLine($"  {group.Item1} ({group.Item2.Count}, mean share {group.Item2.Average(s => s.Share):F2}): " +
+                          string.Join("; ", sum.OrderByDescending(kv => Math.Abs(kv.Value)).Take(12).Select(kv => $"{kv.Key} {kv.Value:+0.00;-0.00}")));
+            sb.AppendLine($"    purposes: " + string.Join(", ", group.Item2.GroupBy(s => s.Purpose).Select(g => $"{g.Key} {g.Count()}")) +
+                          $"; kinds: " + string.Join(", ", group.Item2.GroupBy(s => w.Assemblies[s.Assembly].Kind).Select(g => $"{g.Key} {g.Count()}")) +
+                          $"; mean subsidies asked {group.Item2.Average(s => s.Ask.Subsidies):F1}");
+        }
+        return sb.ToString();
     }
 
     static string DepthLine(Simulation sim)

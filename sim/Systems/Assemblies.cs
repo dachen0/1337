@@ -197,7 +197,7 @@ public sealed partial class Simulation
             var a = AW.Assemblies[g.Assembly];
             var country = State.Countries[g.Country];
             if (!country.Alive || AssemblyOf(g.Country) != a) { EndGrant(g, null); continue; }
-            if (g.Appropriated && !AtWarAny(g.Country))
+            if (g.Appropriated && g.War >= 0 && !AtWarAny(g.Country))
             {
                 EndGrant(g, "the war it was granted for is over and it may be spent on nothing else");
                 continue;
@@ -559,7 +559,7 @@ public sealed partial class Simulation
         double forced = DebtOfForced(c), income = Math.Max(1, country.LastIncome - ExtraordinaryIncome(c));
         if (forced > 0.5 && !Promised(a, "forced_loans"))
             RaiseGrievance(a, "forced_loans", GrievanceDefOf("forced_loans").Size * Math.Clamp(forced / (3 * income), 0.5, 2), $"{forced:F0} gold forced from the king's subjects");
-        if (Establishment(c) > 1.15 * income && !Promised(a, "costly_household"))
+        if (Establishment(c) > AR.HouseholdGrievanceAbove * income && !Promised(a, "costly_household"))
             RaiseGrievance(a, "costly_household", GrievanceDefOf("costly_household").Size,
                 $"the household costs {Establishment(c):F0} a month against {income:F0} of ordinary revenue");
         var cr = RealmOf(c);

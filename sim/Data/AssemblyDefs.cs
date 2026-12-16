@@ -135,7 +135,6 @@ public sealed class AssemblyRules
     /// <summary>A lord's backing of the war (−100..100) counts this much, up to the cap either way.</summary>
     public double BackingScale = 0.1, BackingCap = 6;
     public double KnightsWar = 1;
-    public double FatiguePerGrant = -1, FatigueYears = 3;
     public double FailurePerLoss = -1, FailureCap = -5, FailureScore = 10;
     public double LoyaltyDivisor = 30;
     public double ContentmentScale = 6;
@@ -146,8 +145,6 @@ public sealed class AssemblyRules
     public double EstatesCollect = 1;
     public double PerpetualPerDepth = -4;
     public double GrievanceDepthFactor = 1;
-    public double RefusedPetitions = -2;
-    public double MinorityStanding = -1;
 
     // ---------------------------------------------------------------- the session
     public double DistantDays = 20, DistantWeight = 0.5;
@@ -184,6 +181,7 @@ public sealed class AssemblyRules
     public double LevyPremium = 0.03, LevyPremiumYears = 3;
 
     // ---------------------------------------------------------------- the crown AI
+    public double AiRefusalCost = 0.5, HouseholdGrievanceAbove = 1.25;
     public double AiChestMonths = 6;
     public double AiDebtYears = 2, AiDebtInterestShare = 0.2, AiPeaceAskYears = 3;
     public int AiMinMonthsBetween = 4;

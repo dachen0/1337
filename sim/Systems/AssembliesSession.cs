@@ -254,6 +254,23 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ petitions
 
+    /// <summary>Petitions of the country's assembly awaiting the crown's answer (for the business inbox).</summary>
+    public IEnumerable<Petition> OpenPetitions(int c)
+    {
+        if (!AssembliesOn) yield break;
+        foreach (var p in AW.Petitions) if (p.Country == c && p.Status == PetitionStatus.Open) yield return p;
+    }
+
+    /// <summary>Why the estates ask, as a breakdown (the asker's reasons), and what granting it costs.</summary>
+    public Breakdown PetitionBreakdown(Petition p)
+    {
+        var b = new Breakdown();
+        foreach (var r in p.Reasons) b.Add(r.Label, r.Value);
+        if (Data.Assemblies.Concessions.TryGet(p.Concession, out var cd)) b.Note($"Cost: {cd.Cost}");
+        b.Note($"Lapses, refused, on {new Date(p.Lapses)}");
+        return b;
+    }
+
     public string? CannotAnswerPetition(AnswerPetitionCmd cmd)
     {
         var p = FindPetition(cmd.Petition);
@@ -470,6 +487,8 @@ public sealed partial class Simulation
             foreach (var id in s.Ask.Concessions)
                 if (Data.Assemblies.Concessions.TryGet(id, out var cd)) ApplyToGrant(g, cd);
         }
+        // An assembly that holds the purse votes money for the war only.
+        if (a.Stage == 3 && consent && !perpetual && !form.Clerical && g.War >= 0) g.Appropriated = true;
         if (perpetual) { g.Until = int.MaxValue; a.Perpetual = g.Id; }
         else g.Until = State.Day + months * 30;
         AW.Grants.Add(g);

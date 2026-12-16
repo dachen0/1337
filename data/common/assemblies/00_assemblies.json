@@ -36,8 +36,6 @@
     "backing_scale": 0.1,                // a lord's backing of the war (−100..100, the realm's WarBacking) in points
     "backing_cap": 6,
     "knights_war": 1,                    // pay, plunder and ransom for the gentry [estimate]
-    "fatigue_per_grant": -1,             // −1 per grant in the last 3 years (assemblies.md §3)
-    "fatigue_years": 3,
     "failure_per_loss": -1,              // "The last grant was wasted": −1 per province or battle lost since (§3)
     "failure_cap": -5,
     "failure_score": 10,                 // war score lost that counts as one lost battle [estimate]
@@ -49,8 +47,6 @@
     "estates_collect": 1,                // "Our own receivers collect it" (state.md §3 gives +3 for a perpetual grant [estimate for one grant])
     "perpetual_per_depth": -4,           // "A tax for ever frees the king from us" −4·d (state.md §3)
     "grievance_depth_factor": 1,         // grievances weigh ×(1 + this·depth): a practised assembly refuses more readily over grievances (§7)
-    "refused_petitions": -2,             // the estates' answer when the crown refuses the petitions tied to the grant [estimate]
-    "minority_standing": -1,             // a minor on the throne [estimate]
 
     // ---- the session
     "distant_days": 20,                  // members over 20 courier days away count half (§2)
@@ -75,7 +71,9 @@
 
     // ---- depth: d += gain·u·(1 − d) − decay·d·(1 − u) yearly (structures.md §6)
     "depth_gain": 0.08,
-    "depth_decay": 0.04,
+    "depth_decay": 0.025,                // structures.md has 0.04; with grants the only use counted, 0.04 lapsed most estates within
+                                         // twenty years of peace, while France's general estates met about once a decade for 1340–1484
+                                         // without lapsing (§10): 0.025 keeps them at about 0.25 then [calibrated]
     "use_per_decade": 5,                 // u = weighted grants in the last ten years / 5 (§7)
     "use_estates": 1,                    // decisions: a grant collected by the assembly's own men deepens fully,
     "use_crown": 0.5,                    // one handed to royal collectors by half,
@@ -104,6 +102,8 @@
     "ai_perpetual_depth": 0.35,          // ...only where the assembly is shallow
     "ai_levy_depth": 0.3,                // taxes without consent only when in straits and depth is under 0.3
     "ai_repeat_after_refusal_months": 12,
+    "ai_refusal_cost": 0.5,              // a refused petition leaves a grievance: the AI counts it as half a month of revenue [estimate]
+    "household_grievance_above": 1.25,   // "The king does not live of his own" when the household costs this × ordinary revenue [estimate]
 
     // ---- the record
     "keep_votes": 2,
@@ -268,7 +268,7 @@
     },
     "heavy_burden": {
       "name": "Grant upon grant",
-      "description": "The realm has paid grant upon grant in the last three years.",
+      "description": "The realm has paid grant upon grant: each grant adds one (fatigue, −1 per grant in the last 3 years: assemblies.md §3).",
       "estates": ["lords", "knights", "towns", "commons"], "size": 1, "half_life_years": 2
     },
     "taxed_without_consent": {
@@ -284,7 +284,7 @@
     "refused_petition": {
       "name": "Our petitions were refused",
       "description": "The crown refused, or left unanswered, what the estates asked for with their grant.",
-      "estates": ["lords", "knights", "clergy", "towns", "commons"], "size": 1, "half_life_years": 4
+      "estates": ["lords", "knights", "clergy", "towns", "commons"], "size": 1, "half_life_years": 3
     }
   }
 }
