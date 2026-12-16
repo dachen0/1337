@@ -47,7 +47,8 @@
     // Noble deaths in plague years were 1.5-2x normal, women's odds 1.16-1.26x men's (Cummins 2014).
     "character_mortality_factor": 1.75,
     // Russell (via Routt): 23.6% of tenants-in-chief died in 1348-51; Cummins finds far less in noble genealogies.
-    "character_death_chance": 0.045,
+    "character_death_chance": 0.14,
+    "character_severity_power": 6,
     "character_female_factor": 1.2,
     "message_min_deaths": 0.2
   },
