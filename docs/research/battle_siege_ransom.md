@@ -3,8 +3,9 @@
 Scope: values for `docs/design/battles.md` and `docs/design/ransom.md`. **[unverified]** marks figures from memory
 or a search snippet. **[calc]** marks my own arithmetic or tallies. The web-search budget ran out partway through,
 so the monographs named in the brief (Rogers, DeVries, Curry, Ayton and Preston, Contamine, Purton, Bachrach,
-Ágoston, Imber) are used only through pages that cite them. I read in full Ambühl's PhD thesis, a review of his
-book, Jones on ransom brokerage, and Broome's notes on John II's ransom. Money: 1 mark = £⅔; écus and saluts of
+Ágoston, Imber) are used only through pages that cite them. I read the relevant chapters of Ambühl's PhD thesis
+(ransom assessment, crown rights, conclusion), a review of his book, Jones on ransom brokerage, and the footnotes
+of Broome on John II's ransom. Money: 1 mark = £⅔; écus and saluts of
 the 1420s–40s = 3s 4d (Jones); game money is 1 gold = £35.
 
 ## Parameters for the game

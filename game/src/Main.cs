@@ -652,8 +652,12 @@ public partial class Main : Node
         }
         if (args.TryGetValue("select", out var sel))
         {
-            // A province id, or "capital" for the played (or menu) country's capital.
+            // A province id, or "capital" for the played (or menu) country's capital; when observing, the
+            // capital of the first living country.
             int c = Player >= 0 ? Player : MenuCountry;
+            if (c < 0)
+                for (int i = 0; i < Sim.State.Countries.Count; i++)
+                    if (Sim.State.Countries[i].Capital >= 0) { c = i; break; }
             int p = sel == "capital" ? (c >= 0 ? Sim.C(c).Capital : -1) : int.TryParse(sel, out var id) ? id : -1;
             if (p >= 0 && p < Sim.Map.Count) SelectProvince(p);
             else GD.PushWarning($"--select: no province '{sel}'");
