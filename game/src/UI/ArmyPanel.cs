@@ -4,15 +4,33 @@ using Sim;
 namespace Game;
 
 /// <summary>The selected army: strength, morale, orders.</summary>
-public partial class ArmyPanel : PanelContainer
+public partial class ArmyPanel : PanelContainer, IHudPanel
 {
     ColorRect swatch = null!;
     Label title = null!, men = null!, moraleText = null!, status = null!, hint = null!, supply = null!, attrition = null!;
     ProgressBar morale = null!;
     HBoxContainer actions = null!, commandRow = null!;
+    VBoxContainer sections = null!;
+    string sectionsFor = "";
     int builtFor = -1;
     (int Army, int Version, int Commander) commandFor = (-1, -1, -1);
     Sim.State.ArmyStance builtStance;
+
+    [UiModule]
+    static void Register(UiRegistry r) => r.Panel(new PanelSpec
+    {
+        Id = "army", Title = "Army", Dock = Dock.BottomCentre, Order = 20, EscCloses = false,
+        Create = () => new ArmyPanel(),
+        // "--panel=army[:<id>]": an army, the player's first by default.
+        Open = arg =>
+        {
+            var main = Main.I;
+            int id = int.TryParse(arg, out int n) ? n : main.Player >= 0 ? main.Sim.ArmiesOf(main.Player).FirstOrDefault()?.Id ?? -1 : -1;
+            if (id >= 0) main.SelectArmy(id);
+        },
+        IsOpen = () => Main.I.SelectedArmy >= 0,
+        Close = () => Main.I.SelectArmy(-1),
+    });
 
     public override void _Ready()
     {
@@ -30,6 +48,7 @@ public partial class ArmyPanel : PanelContainer
         hint = Ui.Text("Right-click a province to march there.", 12, Ui.Dim);
         actions = Ui.Row(6);
         commandRow = Ui.Row(6);
+        sections = Ui.Column(4);
         AddChild(Ui.Column(4,
             Ui.Row(8, swatch, title, Ui.Spacer(), Ui.Btn(" x ", () => Main.I.SelectArmy(-1), "Close (Esc)")),
             Ui.Row(12, men, Ui.Text("Morale", 13), morale, moraleText),
@@ -37,6 +56,7 @@ public partial class ArmyPanel : PanelContainer
             status,
             supply,
             attrition,
+            sections,
             Ui.Row(8, actions, Ui.Spacer(), hint)));
         Visible = false;
     }
@@ -66,6 +86,7 @@ public partial class ArmyPanel : PanelContainer
         supply.AddThemeColorOverride("font_color", supplyColor);
         (attrition.Text, attrition.TooltipText, var attritionColor) = CampaignUi.Attrition(sim, a);
         attrition.AddThemeColorOverride("font_color", attritionColor);
+        BuildSections(sim, a.Id, main.Player);
         hint.Visible = mine;
         if (builtFor != a.Id || builtStance != a.Stance || actions.GetChildCount() == 0)
         {
@@ -85,6 +106,21 @@ public partial class ArmyPanel : PanelContainer
                     "Split off half the regiments, to spread the men over land that can feed them.", a.Regiments < 2));
             }
         }
+    }
+
+    /// <summary>Registered army sections (SectionHost.Army), rebuilt when the army, the month or their signatures change.</summary>
+    void BuildSections(Simulation sim, int army, int player)
+    {
+        var x = new SectionContext(sim, army, player);
+        var specs = UiRegistry.I.SectionsOf(SectionHost.Army).ToList();
+        string key = $"{army}|{player}|{sim.State.Day / 30}|{sim.CharacterVersion}|{sim.OwnershipVersion}";
+        foreach (var s in specs) if (s.Signature != null) key += "|" + s.Signature(x);
+        if (key == sectionsFor) return;
+        sectionsFor = key;
+        Ui.Clear(sections);
+        foreach (var s in specs)
+            if (SectionBuilder.Build(s, x) is { } col) sections.AddChild(col);
+        sections.Visible = sections.GetChildCount() > 0;
     }
 
     /// <summary>The commander, with his effect on battles; for your own armies a list to choose another.</summary>

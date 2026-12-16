@@ -29,16 +29,21 @@ overrides `data/common` file by file and key by key. Mods load on top of the wor
 | `map/geography.json` | climate, rivers, harbours, passes, town sites (the shared geography format) | `earthgen geography` |
 | `history/setup.json`, `characters.json` | countries, provinces' pops, armies; rulers, spouses, children, houses | `earthgen history` |
 | `history/polities.json` | realm facts the game does not read yet: overlord, realm type, imperial membership, regnal name, strength | `earthgen history` |
-| `history/lordships.json` | great fiefs: realm, seat (and its province), kind, house, head as written, `head_rules` (the tag whose ruler is the head, e.g. ENG for Gascony), autonomy, provinces | `earthgen history` |
-| `history/wars.json` | wars, truces, alliances, ties and claims as each region wrote them, tags renamed | `earthgen history` |
+| `history/lordships.json` | great fiefs: realm, seat (and its province), kind, house, head (given name, birth year), `head_rules` (the tag whose ruler is the head, e.g. ENG for Gascony), autonomy, provinces inside the realm | `earthgen history` |
+| `history/realms.json` | per country: realm type from the gazetteer, provinces of royal places that start in the domain, the domain's share where `src/domains_1337.json` gives one | `earthgen history` |
+| `history/diplomacy.json` | wars, homages, tributes, alliances, truces and claims live on 1 January 1337 | `earthgen history` |
 | `history/report.txt` | coverage, gaps, tag renames, duplicate places, realms against regional totals | `earthgen history` |
 | `common/cultures`, `common/religions` | from the gazetteer, plus `unassigned` for land no place reaches | `earthgen history` |
 | `common/terrain/10_wasteland.json` | the impassable wasteland terrain | hand-written |
 | `common/terrain/90_earth_capacity.json` | base terrains with capacity and land jobs scaled to hold the real population | `earthgen history` |
 | `common/defines/50_earth.json` | define overrides (row latitudes; the scale is the fictional world's 1.6 km/px) | hand-written |
 
-`polities.json`, `lordships.json` and `wars.json` are not loaded by the game yet; they keep what the gazetteer says
-for the titles, diplomacy and war work.
+At a new game each lordship becomes a lord of the realm system (`sim/Systems/StartHistory.cs`): its house founded
+before the start so it grows a family, then named as the gazetteer has it; a head who rules another realm (Gascony,
+Ponthieu: Edward III) holds it through his own house. The crown's domain grows from the capital over the land the
+lordships leave, with the royal places; the realm system cuts the rest into lordships of its own. Church lands,
+towns, Orders and leagues are ordinary lords until their systems exist: each is one call in `PlanHistoryLordships`.
+`polities.json` is not loaded by the game; it keeps what the gazetteer says for the titles work.
 
 ## Rebuilding
 

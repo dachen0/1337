@@ -59,14 +59,15 @@ public class AssembliesTests
     [Fact]
     public void HashUnchangedWithAssembliesOff()
     {
-        // Golden hashes of the test world (seed 3), taken from the code before assemblies (realism at 73cde58).
+        // Golden hashes of the test world (seed 3), taken from the code without assemblies (realism at 73cde58; retaken
+        // at realism 5525ed3 for diplomacy round 2 and the sea).
         var sim = Simulation.NewGame(w.DataNoAssemblies, 3);
         Assert.False(sim.AssembliesOn);
         Assert.Null(sim.State.Assemblies);
         sim.State.Version = 7; // pinned, so that a later format bump alone does not change the hashes
-        Assert.Equal("81C00C26AC56ED49", SaveGame.StateHash(sim.State));
+        Assert.Equal("95E7543C005E8D1F", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("1CE7D850C2C44DA9", SaveGame.StateHash(sim.State));
+        Assert.Equal("318875436870CA0C", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Assemblies);
         Assert.DoesNotContain("\"Assemblies\"", SaveGame.Serialize(sim));
         int c = sim.State.Countries.First(x => x.Alive).Id;

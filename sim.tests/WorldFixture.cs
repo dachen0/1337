@@ -14,14 +14,16 @@ public sealed class WorldFixture
     public readonly GameData Data;
     GameData? dataNoMarkets;
 
-    /// <summary>The same world with markets off (markets_enabled false): fixed prices, the harvest's own food trade.</summary>
-    public GameData DataNoMarkets => dataNoMarkets ??= GameData.Load(WithDefines(Source, "{ \"markets_enabled\": false }"));
+    /// <summary>The same world with markets off (markets_enabled false): fixed prices, the harvest's own food trade. The sea
+    /// came later and is off too (sea_enabled false), so this is the world the golden hashes were taken from.</summary>
+    public GameData DataNoMarkets => dataNoMarkets ??= GameData.Load(WithDefines(Source, NoMarketsDefines));
+    const string NoMarketsDefines = "{ \"markets_enabled\": false, \"sea_enabled\": false }";
 
     /// <summary>The same world with assemblies off (common/assemblies rules "enabled" false): the realm's war rate as before.</summary>
     public GameData DataNoAssemblies => dataNoAssemblies ??= GameData.Load(WithFile(Source, "common/assemblies/99_test_off.json", AssembliesOff));
     /// <summary>Markets and assemblies off: the code paths the markets-off golden hashes were taken on.</summary>
     public GameData DataNoMarketsNoAssemblies => dataNoMarketsNoAssemblies ??=
-        GameData.Load(WithFile(WithDefines(Source, "{ \"markets_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff));
+        GameData.Load(WithFile(WithDefines(Source, NoMarketsDefines), "common/assemblies/99_test_off.json", AssembliesOff));
     GameData? dataNoAssemblies, dataNoMarketsNoAssemblies;
     const string AssembliesOff = "{ \"rules\": { \"enabled\": false } }";
 

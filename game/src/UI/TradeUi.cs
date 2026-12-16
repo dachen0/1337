@@ -10,6 +10,24 @@ namespace Game;
 /// </summary>
 public static class TradeUi
 {
+    [UiModule]
+    static void Register(UiRegistry r)
+    {
+        r.MapMode(new MapModeSpec
+        {
+            Id = "Trade", Label = "Trade", Group = MapGroups.Economy, Order = 140, Depends = MapDeps.Economy,
+            Tip = "Markets and their hinterlands, and last month's trade between them (thicker lines for more value). Pick a good above to see its price against the world.",
+            Color = (x, p) => MapColor(x.Sim, p),
+            Picker = () => new TradeBar(),
+        });
+        r.MapLayer(new MapLayerSpec { Id = "trade", Create = () => new TradeLayer() });
+        r.Section(new SectionSpec
+        {
+            Id = "market", Tab = Tabs.Trade, Order = 400,
+            Build = (body, x) => AddProvinceRows(body, x.Sim, x.Id, x.Player),
+        });
+    }
+
     /// <summary>The market good the Trade map mode shows, or -1 for markets and their hinterlands.</summary>
     public static int Good = -1;
 
@@ -83,7 +101,6 @@ public static class TradeUi
         int m = sim.MarketOf(p);
         var mk = sim.Market(m);
         if (mk == null) return;
-        body.AddChild(new HSeparator());
         string town = sim.ProvinceName(mk.Town);
         body.AddChild(Ui.Row(6, Ui.Header("Market"), Ui.Spacer(),
             Ui.Btn($"Market of {town}", () => MarketPanel.Open(m), "Prices, stocks and trade of this market" + (sim.MarketCountry(m) == player && player >= 0 ? ", and our duties" : ""))));
@@ -162,7 +179,7 @@ public partial class TradeBar : PanelContainer
         var main = Main.I;
         if (pendingOpen > 0 && --pendingOpen == 0 && main.Sim != null && main.SelectedProvince >= 0) MarketPanel.Open(main.Sim.MarketOf(main.SelectedProvince));
         if (pendingOpen <= 0 && pendingOpen > -4 && scrollToPolicy && --pendingOpen == -3) MarketPanel.ScrollToEnd();
-        bool show = !main.InMenu && main.Map.Mode == MapMode.Trade && main.Sim != null && main.Sim.MarketsOn;
+        bool show = !main.InMenu && main.Map.Is(MapMode.Trade) && main.Sim != null && main.Sim.MarketsOn;
         if (show && !built) Build(main.Sim!);
         if (Visible != show) { Visible = show; Refresh(); }
     }

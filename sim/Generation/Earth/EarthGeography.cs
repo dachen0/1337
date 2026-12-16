@@ -65,7 +65,21 @@ public static class EarthGeography
             RainAdjust = (p, rain, dry) => cover[p].Open >= 0 ? Math.Pow(Math.Max(20, rain), cover[p].Open) * cover[p].Fixed : rain,
         };
         var heightBytes = src.ReadBytes("map/heightmap.png");
-        var res = GeographyGenerator.Generate(data.Map, Png.Decode(heightBytes), heightBytes, o, log);
+        var height = Png.Decode(heightBytes);
+        // Land height in metres at a map pixel, as the generator reads the heightmap.
+        double sx = (double)height.Width / data.Map.Width, sy = (double)height.Height / data.Map.Height;
+        double HeightAt(int x, int y)
+        {
+            int hx = Math.Min(height.Width - 1, (int)(x * sx)), hy = Math.Min(height.Height - 1, (int)(y * sy));
+            double t = (height.Pixels[(hy * height.Width + hx) * height.Channels] - o.SeaByte) / (255 - o.SeaByte);
+            return t <= 0 ? 0 : o.MaxElevation * Math.Pow(Math.Min(1, t), o.ElevationExponent);
+        }
+        var climate = EarthClimate.Derive(data.Map, grid, infos, d.CampaignKmPerPixel, HeightAt);
+        log(climate.Summary);
+        o.SummerShareAdjust = (p, share) => double.IsNaN(climate.SummerShare[p]) ? share : climate.SummerShare[p];
+        o.ContinentalityAdjust = (p, cont) => double.IsNaN(climate.Continentality[p]) ? cont : climate.Continentality[p];
+        o.TempAdjust = (p, temp) => double.IsNaN(climate.TempAnomaly[p]) ? temp : temp + climate.TempAnomaly[p];
+        var res = GeographyGenerator.Generate(data.Map, height, heightBytes, o, log);
         var errors = new List<string>();
         var file = JsonSerializer.Deserialize<GeographyFile>(res.Json, Json.Data)!;
         GeographyLoader.Build(file, data.Map, GeographyLoader.FilePath, errors);

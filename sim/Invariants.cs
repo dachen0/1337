@@ -9,7 +9,8 @@ public sealed partial class Simulation
     /// consistent. No NaN or negative pops, men, food or stores; finite money; armies in valid land provinces
     /// with living owners; valid owners and controllers; living rulers, regents and commanders; character,
     /// house and war references that resolve; wars whose sides are living, distinct countries; truces and
-    /// alliances between distinct countries not at war; one overlord per subject. Returns one line per problem (at most <paramref name="max"/>);
+    /// alliances between distinct countries not at war; one overlord per subject; suspended wars apart from the
+    /// wars being fought, with living, distinct sides and their leaders under a truce. Returns one line per problem (at most <paramref name="max"/>);
     /// an empty list means the state is sound.
     /// </summary>
     public List<string> CheckInvariants(int max = 50)
@@ -90,9 +91,34 @@ public sealed partial class Simulation
             if (!double.IsFinite(w.BattleScore) || !double.IsFinite(w.AimScore)) Bad($"{what}: battle score {w.BattleScore}, aim score {w.AimScore}");
             foreach (int p in w.AimProvinces) if (!Land(p)) { Bad($"{what}: aim province {p} is not land"); break; }
         }
+        foreach (var w in st.Wars)
+            if (w.Suspended) Bad($"war {w.Id} ({w.Name}) is fought but has a truce until {w.TruceUntil}");
+        var dip0 = st.Diplomacy;
+        for (int i = 0; i < dip0.Suspended.Count; i++)
+        {
+            var w = dip0.Suspended[i];
+            string what = $"suspended war {w.Id} ({w.Name})";
+            if (i > 0 && dip0.Suspended[i - 1].Id >= w.Id) Bad($"{what}: suspended wars not sorted by id");
+            if (!warIds.Add(w.Id)) Bad($"{what}: also among the wars being fought, or listed twice");
+            if (!w.Suspended) Bad($"{what}: no truce date");
+            if (IsRising(w)) Bad($"{what}: a rising may not be suspended by a truce");
+            if (w.Attackers.Count == 0 || w.Defenders.Count == 0) Bad($"{what}: a side is empty");
+            var seen = new HashSet<int>();
+            foreach (int c in w.Attackers.Concat(w.Defenders))
+            {
+                if (!LivingCountry(c)) Bad($"{what}: participant {c} is not a living country");
+                if (!seen.Add(c)) Bad($"{what}: {(Country(c) ? CountryName(c) : c.ToString())} takes part twice");
+            }
+            if (w.Suspended && w.TruceUntil > st.Day && w.Attacker >= 0 && w.Defender >= 0 && TruceBetween(w.Attacker, w.Defender) == null && !AtWar(w.Attacker, w.Defender))
+                Bad($"{what}: its leaders hold no truce");
+            if (!double.IsFinite(w.BattleScore) || !double.IsFinite(w.AimScore)) Bad($"{what}: battle score {w.BattleScore}, aim score {w.AimScore}");
+        }
         foreach (var t in st.Truces)
             if (!Country(t.A) || !Country(t.B) || t.A == t.B) Bad($"truce between {t.A} and {t.B}");
             else if (AtWar(t.A, t.B)) Bad($"truce between {CountryName(t.A)} and {CountryName(t.B)}, who are at war");
+            else if (t.WarId >= 0 && !dip0.Suspended.Any(w => w.Id == t.WarId)) Bad($"truce between {CountryName(t.A)} and {CountryName(t.B)} belongs to war {t.WarId}, which is not suspended");
+        foreach (var p in dip0.Proposals)
+            if (!Country(p.From) || !Country(p.To) || p.From == p.To) Bad($"proposal {p.Id} from {p.From} to {p.To}");
         var dip = st.Diplomacy;
         foreach (var al in dip.Alliances)
         {
@@ -146,6 +172,7 @@ public sealed partial class Simulation
             if (h.Living != living[h.Id]) Bad($"house {h.Id} ({h.Name}) counts {h.Living} living members, has {living[h.Id]}");
             if (!h.Extinct && Ch(h.Head) is not { Alive: true }) Bad($"house {h.Id} ({h.Name}): head {h.Head} is dead or missing");
         }
+        if (SeaOn) CheckSeaInvariants(Bad); // the sea (Sea.cs)
         CheckRealmInvariants(Bad);
         CheckAssemblyInvariants(Bad);
         return problems;

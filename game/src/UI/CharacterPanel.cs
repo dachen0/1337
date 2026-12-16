@@ -11,13 +11,28 @@ namespace Game;
 /// Shows house, age, skills and traits with their effects, and for a ruler the succession law, heir, regency
 /// and the modifiers the ruler gives the realm. Rebuilt only when characters change or a month passes.
 /// </summary>
-public partial class CharacterPanel : PanelContainer
+public partial class CharacterPanel : PanelContainer, IHudPanel
 {
     VBoxContainer body = null!;
     int shown = -1;
     (int Id, int Version, int Month) builtFor = (-2, -1, -1);
-    /// <summary>Automation: "-- --characters" on the command line opens the player's ruler once the game runs.</summary>
-    bool openOnStart;
+
+    [UiModule]
+    static void Register(UiRegistry r) => r.Panel(new PanelSpec
+    {
+        Id = "characters", Title = "Character", Dock = Dock.Right, Order = 30, EscCloses = false,
+        Create = () => new CharacterPanel(),
+        // "--characters" or "--panel=characters" opens the player's ruler once the game runs; ":<id>" a character.
+        Flag = "characters",
+        Open = arg =>
+        {
+            var panel = Main.I.Hud.Characters;
+            if (int.TryParse(arg, out int id)) panel.Show(id);
+            else if (Main.I.Player >= 0) panel.ShowRuler(Main.I.Player);
+        },
+        IsOpen = () => Main.I.Hud.Characters.Visible,
+        Close = () => Main.I.Hud.Characters.Close(),
+    });
 
     public override void _Ready()
     {
@@ -30,7 +45,6 @@ public partial class CharacterPanel : PanelContainer
         scroll.AddChild(body);
         AddChild(scroll);
         Visible = false;
-        openOnStart = OS.GetCmdlineUserArgs().Contains("--characters");
     }
 
     /// <summary>Shows a character, or toggles the panel off if it already shows them.</summary>
@@ -59,7 +73,6 @@ public partial class CharacterPanel : PanelContainer
     {
         var main = Main.I;
         if (main.InMenu) { Visible = false; return; }
-        if (openOnStart && main.Player >= 0) { openOnStart = false; ShowRuler(main.Player); }
         if (!Visible) return;
         var sim = main.Sim;
         var key = (shown, sim.CharacterVersion, sim.State.Day / 30);
