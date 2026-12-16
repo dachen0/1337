@@ -45,6 +45,11 @@ Before writing code, write down in one sentence each:
    has only the power that rulers of that realm and time had, even when that frustrates the player. Playtests
    check that the player can see why things happen (pillar 4) and that the results are plausible (§9), not
    whether they are enjoyable.
+7. **Systems, not scripts.** Fixed pillar: *what happens comes out of rules acting on the state (people, land,
+   money, disease, loyalty, distance), not out of event chains, missions or scripted historical events.* Data
+   defines rules and rates, not storylines. History calibrates the rates (how often lords defected, how fast
+   plague spread, how long kings lived); it does not decide that a particular thing happens in a particular
+   year. A player's or a lord's choices are decisions with costs and reasons, not branches of a story.
 
 ---
 
@@ -120,9 +125,11 @@ system early and make it general:
 
 - Content goes in text data files (YAML or JSON5; pick one). Load it all at startup and run a
   **validator** that checks references, so a typo in a building id fails loudly.
-- Events and decisions need **triggers** (conditions) and **effects** (actions). Start with a
-  small fixed set implemented in C# and referenced by name from data. Grow it into a mini-DSL only when
-  the content needs it.
+- **No event chains** (pillar 7). Things that happen (a death, a revolt, an outbreak, a refusal) are outcomes of
+  systems with rates and reasons, scheduled on the simulation's event queue. **Decisions** are actions with
+  conditions, costs and effects that anyone can take (player, AI ruler, lord) through the command interface;
+  define them in data with a small fixed set of conditions and effects implemented in C#. Grow that into a
+  mini-DSL only when the content needs it.
 
 ### 3.7 Save and load
 
@@ -178,7 +185,7 @@ draw your own province borders on top. Never use another game's map files.
 | **Diplomacy** | – | Opinion, alliances, marriages, subjects/vassals (the top of the lords' autonomy scale, D10), coalitions against aggressive expansion |
 | **Religion and culture** | Tag on each location (for map modes) | Tolerance, conversion, cultural acceptance, religious events |
 | **Progress** | – | Tech/advancements, innovations spreading geographically |
-| **Narrative** | – | Events, decisions, multi-year "situations", country missions |
+| **Narrative** | – | No scripted events or missions (pillar 7). Stories come from the systems: successions, feuds, revolts, plague, bankruptcy. Decisions are open actions with costs and reasons |
 | **Society** | – | Your own version of society/value sliders (design it as your own system, not a copy) |
 | **AI** | Recruit, declare war on weaker neighbours, move armies, sue for peace, balance the budget | Diplomacy, long-term goals, personalities, difficulty levels |
 
@@ -363,7 +370,7 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
 
 ### Phase 7: Depth layer B: economy and narrative (8–12 weeks)
 - Goods and markets with prices (wages and building profits now follow them), trade between markets, technology/innovation spread,
-  event/decision scripting with the trigger/effect system.
+  decisions with conditions, costs and effects (no event chains, pillar 7).
 
 ### Phase 8: Content (open-ended)
 - Final map (historical 1337 or a fictional world), countries, characters, events, balance passes using
