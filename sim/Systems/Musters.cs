@@ -145,7 +145,8 @@ public sealed partial class Simulation
     /// <summary>Why two armies cannot merge (different sources never do; the crown's arrayed men and household may), or null.</summary>
     public string? CannotMergeSources(Army a, Army b)
     {
-        if (IsCrownArmy(a) && IsCrownArmy(b)) return null;
+        // Arrayed men and the household are both the crown's but are paid and counted apart: they too only stand together.
+        if (IsCrownArmy(a) && a.Source == b.Source) return null;
         return $"Armies of different sources stand and fight together but do not merge: the {a.Name} are {SourceText(a)}, the {b.Name} {SourceText(b)}.";
     }
 

@@ -33,7 +33,7 @@ sealed class ArmiesReport
         public double PaidGold, Plunder;
     }
     int warEnd = -1;
-    double crownPaid, scutage;
+    double crownPaid;
     string outcome = "";
 
     // --tags FRA,ENG: each call to arms of these countries and the host by source a month later.
@@ -41,6 +41,8 @@ sealed class ArmiesReport
     readonly Dictionary<int, int> lastSeen = new();
     readonly List<(int Day, int Country, string War, double Owed)> hosts = new();
     readonly Dictionary<int, int> printed = new();
+    // --save file: a save of the worked example's realm, played, a day after its first contingent takes the field.
+    string? savePath;
 
     ArmiesReport(Simulation sim, string type) { this.sim = sim; this.type = type; }
 
@@ -62,6 +64,17 @@ sealed class ArmiesReport
                 Console.WriteLine($"     war on {st.Countries[n].Tag} ({aim}, with wages): mean backing {sim.MeanBacking(answers):F0}; {answers.Count(a => !a.Refuses && !a.Scutage && !a.Serving)} of {answers.Count} lords would send {answers.Where(a => !a.Refuses && !a.Scutage).Sum(a => a.Men):N0} men");
             }
         }
+    }
+
+    void SaveExample()
+    {
+        if (savePath == null || realm < 0 || !sim.ContingentsOf(realm).Any(k => k.ArmyId >= 0)) return;
+        int was = sim.State.PlayerCountry;
+        sim.State.PlayerCountry = realm;
+        SaveGame.Save(sim, savePath);
+        sim.State.PlayerCountry = was;
+        Console.WriteLine($"Saved {sim.State.Countries[realm].Tag} at war on {sim.Date} to {savePath}");
+        savePath = null;
     }
 
     void Calls()
@@ -114,6 +127,7 @@ sealed class ArmiesReport
         var sim = Simulation.NewGame(data, (ulong)(opts.TryGetValue("seed", out var s) ? int.Parse(s) : 1));
         int years = opts.TryGetValue("years", out var y) ? int.Parse(y) : 30;
         var r = new ArmiesReport(sim, opts.TryGetValue("type", out var t) ? t : "feudal");
+        r.savePath = opts.GetValueOrDefault("save");
         if (opts.TryGetValue("tags", out var tg)) r.tags.AddRange(tg.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         r.Start();
         r.Previews();
@@ -122,6 +136,7 @@ sealed class ArmiesReport
             sim.Tick();
             r.Day();
             r.Calls();
+            r.SaveExample();
             if (sim.Date.IsFirstOfMonth) r.Month();
             if (sim.Date.IsFirstOfYear && sim.Date.Year % 10 == 0) r.Decade();
         }
@@ -185,6 +200,7 @@ sealed class ArmiesReport
         var lords = sim.State.Realm.Lords.Where(l => l.Alive).ToList();
         Console.WriteLine($"   men-at-arms: household {hm / Math.Max(1, hm + lm + cm):P0}; lords' men from retinues {lordRetinue / Math.Max(1, lord):P0}; " +
                           $"{lords.Count} lords: retinues {lords.Sum(l => l.Retinue):N0}, levies {lords.Sum(l => l.Levy):N0} (available {lords.Sum(l => sim.LevyAvailable(l)):N0}), owed {lords.Sum(l => sim.ServiceOwed(l)):N0}");
+        Console.WriteLine($"   AI wars asked of the lords: {s.WarsBacked - last.WarsBacked} went ahead, {s.WarsPutOff - last.WarsPutOff} put off");
         Console.WriteLine($"   summonses {summons}: answered {answers} ({(summons > 0 ? (double)answers / summons : 0):P0}), paid {s.PaidAnswers - last.PaidAnswers}/{s.PaidSummons - last.PaidSummons}; " +
                           $"men sent {sent:N0} of {owed:N0} owed ({(owed > 0 ? sent / owed : 0):P0}); contingents home {home}, mean service {(home > 0 ? (s.ServiceDaysSum - last.ServiceDaysSum) / home : 0):F0} d " +
                           $"(unpaid terms {terms}: {(terms > 0 ? (s.UnpaidDaysSum - last.UnpaidDaysSum) / terms : 0):F0} d; paid {paid}: {(paid > 0 ? (s.PaidDaysSum - last.PaidDaysSum) / paid : 0):F0} d)");
@@ -199,7 +215,7 @@ sealed class ArmiesReport
 
     static ArmyCounters Copy(ArmyCounters s) => new()
     {
-        Summons = s.Summons, Answers = s.Answers, Refusals = s.Refusals, PaidSummons = s.PaidSummons, PaidAnswers = s.PaidAnswers,
+        WarsBacked = s.WarsBacked, WarsPutOff = s.WarsPutOff, Summons = s.Summons, Answers = s.Answers, Refusals = s.Refusals, PaidSummons = s.PaidSummons, PaidAnswers = s.PaidAnswers,
         UnpaidTermsServed = s.UnpaidTermsServed, MenOwed = s.MenOwed, MenSent = s.MenSent, ContingentsHome = s.ContingentsHome,
         ServiceDaysSum = s.ServiceDaysSum, UnpaidDaysSum = s.UnpaidDaysSum, PaidDaysSum = s.PaidDaysSum, PaidContingents = s.PaidContingents,
         CompaniesHired = s.CompaniesHired, CompaniesDeserted = s.CompaniesDeserted, CompaniesTurned = s.CompaniesTurned, CompaniesBroken = s.CompaniesBroken,
@@ -238,7 +254,6 @@ sealed class ArmiesReport
                                 (k != null ? $"sends {k.Raised:N0} men ({k.FromRetinue:N0} of its retinue)" : "sends none") + $"\n      {reasons}");
                     if (k != null) tracked[k.Id] = new Track { Lord = id, Raised = k.Raised, Summoned = k.Summoned, Arrives = k.Arrives, Paid = k.Paid };
                 }
-                scutage = 0;
                 break;
             }
             return;

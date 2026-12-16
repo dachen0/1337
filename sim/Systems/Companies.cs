@@ -679,9 +679,9 @@ public sealed partial class Simulation
         // The preview on the terms the AI would summon them on (wages if its budget bears them: AiChooseMusterPay).
         var answers = Answers(ProposedView(c, target, aim, provinces, AiWouldPayLords(c)), false);
         double mean = MeanBacking(answers);
-        if (double.IsNaN(mean) || mean >= 0) return true;
-        if (mean < AR.AiMinBacking) return false;
-        return Rng.Chance(Math.Clamp(1 + mean / AR.AiBackingWarWeight, 0, 1));
+        bool go = double.IsNaN(mean) || mean >= 0 || (mean >= AR.AiMinBacking && Rng.Chance(Math.Clamp(1 + mean / AR.AiBackingWarWeight, 0, 1)));
+        if (go) Mu.Stats.WarsBacked++; else Mu.Stats.WarsPutOff++;
+        return go;
     }
 
     /// <summary>Before its lords are summoned: an AI crown offers wages when a month of them fits its war budget.</summary>

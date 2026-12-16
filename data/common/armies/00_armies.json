@@ -35,7 +35,7 @@
   "crown_array_share": 0.25,
   // The household at the start: this many months of the crown's peacetime army budget (finance's AI budget) at
   // household wages (the household's standing men-at-arms and archers).
-  "start_household_budget": 0.7,
+  "start_household_budget": 1.0,
   // Every crown keeps at least this household, however poor (a count's knights and sergeants; E: 1.5 gold a month).
   "household_min_men": 50,
 

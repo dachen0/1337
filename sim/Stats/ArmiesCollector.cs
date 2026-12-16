@@ -11,7 +11,7 @@ namespace Sim.Stats;
 public sealed class ArmiesCollector : StatsCollector
 {
     ArmyCounters start = new();
-    double crownMen, householdMen, lordMen, companyMen, warPop;
+    double crownMen, householdMen, lordMen, companyMen;
     double maaHousehold, maaAll;
     double paySum, paidMen;
     double freeMenSum, popSum;

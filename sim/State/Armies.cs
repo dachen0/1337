@@ -230,6 +230,8 @@ public sealed class MusterRequest
 /// <summary>Running counters for the plausibility checks (the collector reads them).</summary>
 public sealed class ArmyCounters
 {
+    /// <summary>Wars an AI crown put off because its lords opposed them, and wars it went ahead with after asking.</summary>
+    public int WarsPutOff, WarsBacked;
     public int Summons, Answers, Refusals, PaidSummons, PaidAnswers;
     public int UnpaidTermsServed;
     public double MenOwed, MenSent;
