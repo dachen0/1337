@@ -41,6 +41,8 @@ public sealed class GameState
     public FinanceWorld Finance = new();
     /// <summary>What happened (entries, wars) and the yearly ledger: written by the chronicle, never read by the rules.</summary>
     public Chronicle Chronicle = new();
+    /// <summary>Lords, holdings and realm types (docs/design/realm.md).</summary>
+    public RealmState Realm = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
 
@@ -88,6 +90,12 @@ public sealed class ProvinceState
     public double Hunger;
     /// <summary>Thousands dead of hunger since the last harvest, and in the food year before it.</summary>
     public double FamineDeaths, FamineDeathsLastYear;
+    /// <summary>Lord holding the province (<see cref="RealmState.Lords"/>), or -1 for the crown's own domain.</summary>
+    public int Holder = -1;
+    /// <summary>Travel days (by messenger) from the holder's nearest seat, as of the last grip recompute.</summary>
+    public double GripDays;
+    /// <summary>That nearest seat (a province), or -1 if none was in reach.</summary>
+    public int GripSeat = -1;
 }
 
 /// <summary>People of one class, culture and religion living in one province. Size is in thousands.</summary>

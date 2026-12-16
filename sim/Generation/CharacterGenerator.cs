@@ -115,9 +115,11 @@ internal sealed class CharacterGenerator
             var founder = FoundHouse(c.Id, R.Generation.FounderMinAge, R.Generation.FounderMaxAge);
             s.Crown(c.Id, founder, "Founder", null);
         }
+        s.PlanRealms();
         s.RunEventsUntil(start);
         ApplyScenario();
         s.PruneCharacters();
+        s.StartRealms();
         St.Demography = new DemographyStats();
         s.Messages.Clear();
     }
@@ -140,10 +142,11 @@ internal sealed class CharacterGenerator
     /// A new house in a country: an adult man with, usually, a wife and the children they have had so far.
     /// Returns the founder (not yet crowned).
     /// </summary>
-    public Character FoundHouse(int countryId, int minAge, int maxAge)
+    public Character FoundHouse(int countryId, int minAge, int maxAge, int culture = -1, int religion = -1)
     {
         var country = St.Countries[countryId];
-        int culture = country.PrimaryCulture, religion = country.Religion;
+        if (culture < 0) culture = country.PrimaryCulture;
+        if (religion < 0) religion = country.Religion;
         var names = s.NamesFor(culture);
         var house = s.NewHouse(UniqueHouseName(names), culture, religion, countryId);
         int age = Rng.Range(minAge, maxAge + 1);

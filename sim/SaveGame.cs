@@ -15,8 +15,9 @@ public static class SaveGame
     /// 1: the MVP. 2: characters, houses, the event queue, epidemics, harvests and campaigning. 3: the chronicle
     /// and ledger. 4: crown finance (loans, lenders, coinage). 5: wars with sides and aims, and the diplomacy state
     /// (alliances, guarantees, homage, tribute, claims, grievances, calls to arms, fears). 6: markets and trade.
+    /// 7: the realm (lords, holdings, grip, loyalty, risings; characters who left the record).
     /// </summary>
-    public const int FormatVersion = 6;
+    public const int FormatVersion = 7;
 
     public sealed class Header
     {
