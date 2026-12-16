@@ -12,6 +12,7 @@ public partial class Hud : Control
     public ProvincePanel Province = null!;
     ArmyPanel army = null!;
     public CharacterPanel Characters = null!;
+    public DiplomacyPanel Diplomacy = null!;
     MapModeBar modes = null!;
     MessageLog log = null!;
     MainMenuPanel menu = null!;
@@ -38,6 +39,8 @@ public partial class Hud : Control
         AddChild(army);
         Characters = new CharacterPanel();
         AddChild(Characters);
+        Diplomacy = new DiplomacyPanel();
+        AddChild(Diplomacy);
         modes = new MapModeBar();
         AddChild(modes);
         log = new MessageLog();
@@ -74,6 +77,7 @@ public partial class Hud : Control
             Province.Refresh();
             army.Refresh();
             Characters.Refresh();
+            Diplomacy.Refresh();
             log.Refresh();
             menu.Refresh();
             modes.Refresh();
@@ -134,7 +138,7 @@ public partial class TopBar : PanelContainer
 {
     ColorRect swatch = null!;
     Label name = null!, gold = null!, manpower = null!, armyLabel = null!, wars = null!, date = null!, speed = null!;
-    Button pause = null!, ruler = null!;
+    Button pause = null!, ruler = null!, diplomacy = null!;
 
     public override void _Ready()
     {
@@ -150,8 +154,9 @@ public partial class TopBar : PanelContainer
         pause = Ui.Btn("Pause", () => { Main.I.TogglePause(); Main.I.Hud.MarkDirty(); });
         pause.CustomMinimumSize = new Vector2(70, 0);
         ruler = Ui.Btn("", () => Main.I.Hud.Characters.ShowRuler(Main.I.Player, toggle: true));
+        diplomacy = Ui.Btn("Diplomacy", () => Main.I.Hud.Diplomacy.Show(Main.I.Player, toggle: true));
         AddChild(Ui.Row(18,
-            Ui.Row(8, swatch, name), ruler, gold, manpower, armyLabel, wars, Ui.Spacer(), date,
+            Ui.Row(8, swatch, name), ruler, gold, manpower, armyLabel, wars, diplomacy, Ui.Spacer(), date,
             Ui.Row(4, pause, Ui.Btn(" - ", () => Main.I.ChangeSpeed(-1)), speed, Ui.Btn(" + ", () => Main.I.ChangeSpeed(1))),
             Ui.Btn("Menu", () => Dialogs.OpenPauseMenu(), "Save, load or quit (Esc)")));
     }
@@ -169,6 +174,7 @@ public partial class TopBar : PanelContainer
             swatch.Color = Ui.Dim;
             name.Text = "Observer";
             ruler.Visible = false;
+            diplomacy.Visible = false;
             gold.Text = manpower.Text = armyLabel.Text = "";
             wars.Text = $"Wars in the world: {sim.State.Wars.Count}";
             wars.TooltipText = WarList(sim, sim.State.Wars, -1);
@@ -203,6 +209,10 @@ public partial class TopBar : PanelContainer
         armyLabel.Text = $"Army {mine.Sum(a => a.Regiments)} reg ({Ui.K(mine.Sum(a => a.Men))})";
         armyLabel.TooltipText = $"{mine.Count} armies. Upkeep {Ui.F(sim.ArmyUpkeep(pc), 2)} gold per month.\n" +
                                 $"Recruit in a province you own (select it on the map).";
+        int calls = sim.State.Diplomacy.Calls.Count(x => x.Called == pc);
+        diplomacy.Visible = true;
+        diplomacy.Text = calls > 0 ? $"Diplomacy ({calls} call{(calls > 1 ? "s" : "")} to arms)" : "Diplomacy";
+        diplomacy.TooltipText = calls > 0 ? "Allies call us to war: answer in the diplomacy panel." : "Our alliances, truces, claims and the opinions of other courts.";
         var myWars = sim.WarsOf(pc);
         wars.Text = myWars.Count == 0 ? "At peace" : $"Wars: {myWars.Count}";
         wars.AddThemeColorOverride("font_color", myWars.Count == 0 ? Ui.Good : Ui.Bad);
@@ -216,7 +226,8 @@ public partial class TopBar : PanelContainer
         foreach (var w in list.Take(25))
         {
             int side = pov >= 0 ? pov : w.Attacker;
-            sb.AppendLine($"{sim.CountryName(w.Attacker)} vs {sim.CountryName(w.Defender)}: war score {Ui.Signed(sim.WarScore(w, side), 0)}% " +
+            static string Side(Simulation sim, List<int> l) => sim.CountryName(l[0]) + (l.Count > 1 ? $" and {l.Count - 1} all{(l.Count > 2 ? "ies" : "y")}" : "");
+            sb.AppendLine($"{w.Name}: {Side(sim, w.Attackers)} vs {Side(sim, w.Defenders)}, war score {Ui.Signed(sim.WarScore(w, side), 0)}% " +
                           $"for {sim.CountryName(side)}, since {new Date(w.StartDay).ToShort()}");
         }
         if (list.Count > 25) sb.AppendLine($"... and {list.Count - 25} more");
@@ -237,7 +248,8 @@ public partial class MapModeBar : PanelContainer
         (MapMode.Religion, "Religion", "Largest religion in each province (F5)."),
         (MapMode.Goods, "Goods", "Trade goods produced (F6)."),
         (MapMode.Economy, "Economy", "Monthly income each province gives its owner (F7)."),
-        (MapMode.Diplomacy, "Diplomacy", "Relations to your country (F8): green you, red at war, orange truce."),
+        (MapMode.Diplomacy, "Diplomacy", "Relations of your (or the selected) country (F8): green own and subjects, blue allies, light blue guarantees, " +
+                                         "purple overlord, teal fighting beside us, red at war, orange truce, pink land we claim; others shaded by their opinion of us."),
     };
 
     public override void _Ready()

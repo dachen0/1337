@@ -676,9 +676,14 @@ public partial class Main : Node
                     {
                         var target = Sim.NeighborCountries(Player).FirstOrDefault(c => Sim.CannotDeclareWar(Player, c) == null, -1);
                         if (target >= 0) Sim.Execute(new DeclareWarCmd(Player, target));
+                        for (int i = 0; i < 3; i++) Sim.Tick(); // allies answer their calls
                         w = Sim.WarsOf(Player).FirstOrDefault();
                     }
                     if (w != null) Dialogs.OpenPeace(w.Id);
+                    break;
+                case "declare":
+                    int foe = Player >= 0 ? Sim.NeighborCountries(Player).FirstOrDefault(c => Sim.CannotDeclareWar(Player, c) == null, -1) : -1;
+                    if (foe >= 0) WarDialogs.DeclareWar(foe);
                     break;
             }
         }
@@ -703,6 +708,15 @@ public partial class Main : Node
                 break;
             }
         }
+        if (args.TryGetValue("ally", out _) && Player >= 0)
+        {
+            // Seek a defensive ally among the neighbours (through the normal command), for testing calls to arms.
+            foreach (int n in Sim.Neighbours(Player).Concat(Sim.SecondNeighbours(Player)))
+                if (Sim.Execute(new ProposeAllianceCmd(Player, n, global::Sim.State.AllianceKind.Defensive)).Ok) break;
+        }
+        if (args.TryGetValue("diplomacy", out var dip) && Player >= 0)
+            // "--diplomacy" shows our own country, "--diplomacy=foreign" the first neighbour.
+            Hud.Diplomacy.Show(dip == "foreign" ? Sim.NeighborCountries(Player).FirstOrDefault(Player) : Player);
         if (args.TryGetValue("console", out var consoleCmds))
         {
             DevConsole.Toggle();

@@ -385,6 +385,14 @@ public sealed partial class Simulation
     /// <summary>Does a have a claim on province p (lost land, shared culture, or a dynastic claim on its holder)?</summary>
     public bool Claims(int a, int p) => ClaimOn(a, p) != null;
 
+    /// <summary>Did a lose p in a peace within <see cref="Defines.LostClaimYears"/> years (and not hold it now)?</summary>
+    public bool LostClaim(int a, int p)
+    {
+        if (a < 0 || State.Provinces[p].Owner == a) return false;
+        EnsureHistory();
+        return a < lostClaims.Length && lostClaims[a].Contains(p);
+    }
+
     /// <summary>The kind of a's claim on p, or null.</summary>
     public ClaimKind? ClaimOn(int a, int p)
     {

@@ -227,21 +227,29 @@ public partial class ProvincePanel : PanelContainer
             body.AddChild(Ui.Text($"{sim.ProvincesOf(other).Count} provinces · {Ui.F(sim.CountryPopulation(other) / 1000, 2)}M people · " +
                                   $"income {Ui.F(oc.LastIncome, 1)} · army {Ui.K(armies.Sum(a => a.Men))}", 13, Ui.Dim, width: 360));
             body.AddChild(Ui.Text($"{sim.Data.Cultures[oc.PrimaryCulture].Name} · {sim.Data.Religions[oc.Religion].Name}", 13, Ui.Dim));
+            var ob = new Breakdown();
+            double opinion = sim.Opinion(other, player, ob);
+            var al = sim.AllianceBetween(player, other);
+            body.AddChild(Ui.Text($"Opinion of us {Ui.Signed(opinion, 0)}" + (al != null ? (al.Kind == AllianceKind.Full ? " · our ally" : " · our defensive ally") : ""),
+                13, opinion >= 0 ? Ui.Good : Ui.Bad, ob.Format($"{oc.Name}'s opinion of us", opinion, 0)));
             var war = sim.WarBetween(player, other);
             if (war != null)
             {
                 var wb = new Breakdown();
                 double ws = sim.WarScore(war, player, wb);
                 body.AddChild(Ui.Text($"At war. War score {Ui.Signed(ws, 0)}%", 14, ws >= 0 ? Ui.Good : Ui.Bad, wb.Format("War score", ws, 0, "%")));
-                body.AddChild(Ui.Btn("Negotiate peace...", () => Dialogs.OpenPeace(war.Id)));
             }
             else
             {
                 var truce = sim.TruceBetween(player, other);
                 if (truce != null) body.AddChild(Ui.Text($"Truce until {new Date(truce.Until).ToShort()}", 13, Ui.Gold));
-                var why = sim.CannotDeclareWar(player, other);
-                body.AddChild(Ui.Btn("Declare war", () => Dialogs.ConfirmWar(other), why ?? $"Declare war on {oc.Name}.", why != null));
             }
+            var why = war == null ? sim.CannotDeclareWar(player, other) : null;
+            body.AddChild(Ui.Row(6,
+                Ui.Btn("Diplomacy...", () => main.Hud.Diplomacy.Show(other, toggle: true), "Opinions, alliances, claims and actions."),
+                war != null
+                    ? Ui.Btn("Negotiate peace...", () => Dialogs.OpenPeace(war.Id))
+                    : Ui.Btn("Declare war...", () => Dialogs.ConfirmWar(other), why ?? $"Choose a war aim against {oc.Name}.", why != null)));
         }
     }
 
