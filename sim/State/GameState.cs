@@ -9,7 +9,8 @@ namespace Sim.State;
 /// </summary>
 public sealed class GameState
 {
-    public int Version = 1;
+    /// <summary>Save format version (<see cref="SaveGame.FormatVersion"/>).</summary>
+    public int Version = SaveGame.FormatVersion;
     public int Day;
     public Rng Rng = new(1);
     /// <summary>Country controlled by the human player, or -1 to watch the AI play.</summary>
@@ -34,6 +35,10 @@ public sealed class GameState
     /// <summary>Houses (dynasties), indexed by id. Never removed, so extinct houses stay in history.</summary>
     public List<House> Houses = new();
     public DemographyStats Demography = new();
+    /// <summary>Banks, ruined creditors and world counters of crown finance (Finance.cs).</summary>
+    public FinanceWorld Finance = new();
+    /// <summary>What happened (entries, wars) and the yearly ledger: written by the chronicle, never read by the rules.</summary>
+    public Chronicle Chronicle = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
 
@@ -98,6 +103,8 @@ public sealed class Country
     public string Name = "";
     public uint Color;
     public bool Alive = true;
+    /// <summary>Country that annexed this one, or -1 (its ruling family moves there).</summary>
+    public int AnnexedBy = -1;
     public int Capital = -1;
     public int PrimaryCulture;
     public int Religion;
@@ -125,6 +132,8 @@ public sealed class Country
     /// <summary>Grain policies (Harvest.cs): no food leaves the country; no taxes from provinces in famine.</summary>
     public bool GrainExportBan;
     public bool RemitTaxes;
+    /// <summary>Debts, credit history and coinage (Finance.cs).</summary>
+    public CrownFinance Finance = new();
 }
 
 public sealed class Army

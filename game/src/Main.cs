@@ -86,8 +86,15 @@ public partial class Main : Node
         ProcessPriority = -1000; // before every other node, so the simulation worker is joined first
         RenderingServer.FramePreDraw += OnFramePreDraw;
         DisplayServer.WindowSetTitle("Project 1337");
-        // Automated screenshot runs must not take keyboard focus from whatever the user is doing.
-        if (args.ContainsKey("screenshot")) DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus, true);
+        // Automated screenshot runs must not take keyboard focus from whatever the user is doing, nor react to the
+        // user's keyboard and mouse: the window exists (and may have focus) while the data loads, so keys typed then
+        // arrive in the first frame, and it gets clicks under the pointer. A stray Space or a click on Pause would
+        // stop time before the first day. Scripted clicks (--clicks) re-enable input while they are sent.
+        if (args.ContainsKey("screenshot"))
+        {
+            DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus, true);
+            GetViewport().GuiDisableInput = true;
+        }
         Engine.MaxFps = 144;
 
         Map = new MapView();
@@ -184,6 +191,7 @@ public partial class Main : Node
         Map.Bind(newSim);
         SelectedProvince = SelectedArmy = HoverProvince = -1;
         Map.SetSelected(-1);
+        Hud.Characters.Close(); // it holds a character id of the previous game
         shownOffers.Clear();
         toastSerial = newSim.MessageSerial;
         gameOverShown = false;
@@ -349,8 +357,8 @@ public partial class Main : Node
         if (worker != null || !WantsWorker) return;
         var s = sim;
         int pc = s.State.PlayerCountry;
-        int seenMessages = s.Messages.Count;
-        int seenOffers = s.State.Offers.Count;
+        int seenMessages = s.MessageSerial;
+        int seenOffers = s.State.NextOfferId;
         stopWorker = false;
         workerStartedLastFrame = true;
         worker = Task.Run(() =>
@@ -369,20 +377,20 @@ public partial class Main : Node
 
     /// <summary>
     /// True when something happened that the player must see before time goes on (a war declared on them,
-    /// a peace offer, their country's end). Runs on the worker; reads only the simulation.
+    /// a peace offer, their country's end). Runs on the worker; reads only the simulation. Tracks the last message
+    /// serial and offer id seen, not list counts: the message log is trimmed and offers are removed.
     /// </summary>
     static bool NeedsAttention(Simulation s, int pc, ref int seenMessages, ref int seenOffers)
     {
         if (pc < 0) return false;
         bool stop = false;
         var msgs = s.Messages;
-        for (int i = seenMessages; i < msgs.Count; i++)
+        for (int i = msgs.Count - 1; i >= 0 && msgs[i].Serial > seenMessages; i--)
             if (msgs[i].Kind == MessageKind.War && msgs[i].Countries.Contains(pc)) stop = true;
-        seenMessages = msgs.Count;
-        var offers = s.State.Offers;
-        for (int i = seenOffers; i < offers.Count; i++)
-            if (offers[i].To == pc) stop = true;
-        seenOffers = offers.Count;
+        seenMessages = s.MessageSerial;
+        foreach (var o in s.State.Offers)
+            if (o.Id >= seenOffers && o.To == pc) stop = true;
+        seenOffers = s.State.NextOfferId;
         return stop || !s.C(pc).Alive;
     }
 
@@ -398,6 +406,10 @@ public partial class Main : Node
     public override void _Process(double delta)
     {
         JoinWorker();
+        // Whether a worker ran since the last frame. Read once and cleared: when the window stops drawing (minimised,
+        // hidden, screen locked) FramePreDraw no longer fires, and a flag left set would stop time for good.
+        bool workerStarted = workerStartedLastFrame;
+        workerStartedLastFrame = false;
         if (workerError != null)
         {
             GD.PushError($"The simulation stopped with an error: {workerError}");
@@ -410,6 +422,7 @@ public partial class Main : Node
         UpdateHover();
         bool running = !Paused && !InMenu && ModalCount == 0;
         if (running)
+        try
         {
             int ticks = 0;
             double spd = SecondsPerDay[Speed - 1];
@@ -420,7 +433,7 @@ public partial class Main : Node
                 workerTicks = 0;
                 workerMs = 0;
                 if (ticks > 0) CheckEvents();
-                else if (!workerStartedLastFrame)
+                else if (!workerStarted)
                 {
                     // No render hook fired (e.g. headless): run a time-boxed batch here instead.
                     ulong start = Time.GetTicksUsec();
@@ -439,6 +452,11 @@ public partial class Main : Node
                 }
             }
             if (ticks > 0) Hud.MarkDirty();
+        }
+        catch (Exception e)
+        {
+            // Shown and paused on the next frame, as for an error on the worker.
+            workerError = e;
         }
         if (SelectedArmy >= 0 && Sim.FindArmy(SelectedArmy) == null) SelectArmy(-1);
         Perf.End("main.process", perf);
@@ -679,6 +697,7 @@ public partial class Main : Node
                 case "pause": Dialogs.OpenPauseMenu(); break;
                 case "mods": Dialogs.OpenMods(); break;
                 case "load": Dialogs.OpenLoad(); break;
+                case "finance": FinanceDialog.Open(); break;
                 case "peace":
                     var w = Player >= 0 ? Sim.WarsOf(Player).FirstOrDefault() : null;
                     if (w == null && Player >= 0)
@@ -727,6 +746,7 @@ public partial class Main : Node
         if (autoFrames == 12 && args.TryGetValue("clicks", out var clicks))
         {
             // "x,y[,r];x,y..." : left (or right with r) clicks in screen pixels, sent through the normal input path.
+            GetViewport().GuiDisableInput = false;
             foreach (var c in clicks.Split(';', StringSplitOptions.RemoveEmptyEntries))
             {
                 var parts = c.Split(',');
@@ -736,6 +756,7 @@ public partial class Main : Node
                     Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = button, Pressed = pressed, Position = pos, GlobalPosition = pos });
                 Input.FlushBufferedEvents();
             }
+            GetViewport().GuiDisableInput = screenshotPath != null;
         }
         if (autoFrames-- > 0) return;
         GD.Print($"FPS {Engine.GetFramesPerSecond()}, date {Sim.Date}, paused {Paused}, menu {InMenu}, modals {ModalCount}, speed {Speed}\n{Perf.Report()}");

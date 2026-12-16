@@ -493,10 +493,16 @@ public sealed partial class Simulation
         }
         if (normal <= 0) return;
         double share = got / normal;
+        Ledger.Set("harvest", share, c);
         int year = Date.Year;
         string where = failed >= 0 ? $"failed in {ProvinceName(failed)} ({worst * 100:F0}% of normal)" +
                                      (failedCount > 1 ? $" and {failedCount - 1} other province{(failedCount > 2 ? "s" : "")}" : "") : "";
-        if (share < 0.9) Post(MessageKind.Bad, $"Poor harvest of {year}: {share * 100:F0}% of a normal year" + (where.Length > 0 ? $"; it {where}." : "."), c);
+        if (share < 0.9)
+        {
+            Post(MessageKind.Bad, $"Poor harvest of {year}: {share * 100:F0}% of a normal year" + (where.Length > 0 ? $"; it {where}." : "."), c);
+            // A bad year is worth a line in the annals; an ordinary poor one is not.
+            ChronicleTag("harvest", share < 0.75 ? Importance.Notable : Importance.Minor);
+        }
         else if (failedCount > 0) Post(MessageKind.Info, $"Harvest of {year}: {share * 100:F0}% of normal across the realm, but it {where}.", c);
         else if (share > 1.12) Post(MessageKind.Good, $"Harvest of {year}: a bumper year, {share * 100:F0}% of normal.", c);
         if (famine >= 0)
@@ -504,6 +510,7 @@ public sealed partial class Simulation
             var ps = State.Provinces[famine];
             Post(MessageKind.Bad, $"Famine in {ProvinceName(famine)}" + (famineCount > 1 ? $" and {famineCount - 1} other province{(famineCount > 2 ? "s" : "")}" : "") +
                                   $": food costs ×{ps.FoodPrice:F1}, the poor are starving.", c);
+            ChronicleTag("famine", famineCount > 2 ? Importance.Major : Importance.Notable, new[] { famine });
         }
     }
 }
@@ -540,7 +547,7 @@ public sealed partial class Simulation
         if (p < 0 || p >= Map.Count || Map.Provinces[p].Sea) return "No such province";
         var ps = State.Provinces[p];
         if (ps.Owner != c || ps.Controller != c) return "Must be a province we own and hold";
-        if (rations <= 0) return "Nothing to buy";
+        if (!double.IsFinite(rations) || rations <= 0) return "Nothing to buy";
         double cost = rations * GrainImportCost(p);
         if (State.Countries[c].Treasury < cost) return $"Not enough gold (need {cost:F0})";
         return null;

@@ -40,6 +40,7 @@ public sealed partial class Ai
         foreach (var w in s.WarsOf(c.Id)) HandlePeace(c, w);
         if (!c.Alive) return;
         Famine(c);
+        s.AiFinance(c);
         Build(c);
         s.AiConsiderQuarantine(c.Id);
         Recruit(c);
@@ -56,7 +57,7 @@ public sealed partial class Ai
 
     void ConsiderWar(Country c)
     {
-        if (s.WarsOf(c.Id).Count > 0 || c.Treasury < 0) return;
+        if (s.WarsOf(c.Id).Count > 0 || s.InFinancialStraits(c.Id)) return;
         if (St.Day - c.LastPeaceDay < D.AiWarCooldownMonths * 30) return;
         if (St.Day - Date.Parse(s.Data.Scenario.StartDate).Days < D.AiGraceMonths * 30) return;
         if (!s.Rng.Chance(D.AiWarChance * c.Aggressiveness)) return;
@@ -264,13 +265,14 @@ public sealed partial class Ai
     {
         bool atWar = s.AtWarAny(c.Id);
         double upkeepPerRegiment = D.RegimentUpkeep * Math.Max(0.1, 1 + s.CountryMod(c.Id, ModKeys.ArmyMaintenance));
-        double share = atWar ? D.AiMilitaryShareWar : D.AiMilitaryShare;
-        // Gold with nothing left to build on goes into a bigger standing army.
-        share += Math.Min(0.4, Math.Max(0, c.Treasury - 300) / 3000);
-        int target = (int)(Math.Max(0, c.LastIncome) * share / upkeepPerRegiment);
-        target = Math.Max(1, Math.Min(target, (int)(c.MaxManpower / D.RegimentSize * 1.2) + 1));
-        int fed = FedRegiments(c);
-        target = Math.Max(1, Math.Min(target, fed));
+        // How many men a crown keeps is the budget's call (Finance.cs): what is left after the ordinary charges and
+        // debts, more at war from the treasury and cheap credit; capped by manpower and by the food to feed them.
+        double budget = s.AiMilitaryBudget(c);
+        int target = (int)(budget / upkeepPerRegiment);
+        target = Math.Min(target, (int)(c.MaxManpower / D.RegimentSize * 1.2) + 1);
+        target = Math.Min(target, FedRegiments(c));
+        // A realm too poor to pay even one regiment keeps none (at war it stretches to three quarters of one).
+        target = Math.Max(budget >= (atWar ? 0.75 : 1.0) * upkeepPerRegiment ? 1 : 0, target);
         int current = s.ArmiesOf(c.Id).Sum(a => a.Regiments);
 
         if (current < target)
@@ -282,7 +284,7 @@ public sealed partial class Ai
             int where = RecruitProvince(c);
             if (where >= 0) s.Execute(new RecruitCmd(c.Id, where, n));
         }
-        else if ((c.Treasury < -2 * Math.Max(1, c.LastIncome) && c.LastExpenses > c.LastIncome) || (!atWar && current > fed * 1.25 + 1))
+        else if (s.AiShouldDisband(c, current, target))
         {
             var smallest = s.ArmiesOf(c.Id).Where(a => !s.InBattle(a)).OrderBy(a => a.Men).FirstOrDefault();
             if (smallest != null) s.Execute(new DisbandArmyCmd(c.Id, smallest.Id));

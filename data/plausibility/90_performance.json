@@ -1,0 +1,37 @@
+// Performance rows for the plausibility harness (docs/plausibility.md), measured by sim/Stats/PerformanceCollector.cs.
+{
+  "targets": [
+    // ------------------------------------------------------------------ performance
+    { "id": "perf.days_per_second", "group": "Performance", "unit": "days/s",
+      "description": "Simulated days per second (without the harness)",
+      "target": null, "min": null, "max": null, "confidence": "low", "source": "" },
+    { "id": "perf.ms_per_day", "group": "Performance", "unit": "ms",
+      "description": "Wall-clock time per simulated day (by section under Other measurements)",
+      "target": null, "min": null, "max": null, "confidence": "low", "source": "" },
+    { "id": "perf.ms_per_day_top3", "group": "Performance", "unit": "ms",
+      "description": "Time per day in the three most expensive tick sections (named in the note; all sections in the table below)",
+      "target": null, "min": null, "max": null, "confidence": "low", "source": "" },
+    { "id": "perf.harness_overhead", "group": "Performance", "unit": "share",
+      "description": "Time spent in the harness's collectors against time simulating",
+      "target": null, "min": null, "max": 0.05, "confidence": "low",
+      "source": "harness requirement (docs/plausibility.md)" },
+    { "id": "perf.events_per_day", "group": "Performance", "unit": "per day",
+      "description": "Scheduled events dispatched per day",
+      "target": null, "min": null, "max": null, "confidence": "low", "source": "" },
+    { "id": "perf.event_queue_mean", "group": "Performance", "unit": "events",
+      "description": "Pending events in the queue (monthly mean)",
+      "target": null, "min": null, "max": null, "confidence": "low", "source": "" },
+    { "id": "perf.event_queue_max", "group": "Performance", "unit": "events",
+      "description": "Pending events in the queue (largest monthly sample)",
+      "target": null, "min": null, "max": null, "confidence": "low", "source": "" },
+    { "id": "perf.alloc_mb_per_year", "group": "Performance", "unit": "MB",
+      "description": "Memory allocated per simulated year",
+      "target": null, "min": null, "max": null, "confidence": "low", "source": "" },
+    { "id": "perf.gc_gen0_per_year", "group": "Performance", "unit": "per year",
+      "description": "Gen-0 garbage collections per simulated year (process-wide)",
+      "target": null, "min": null, "max": null, "confidence": "low", "source": "" },
+    { "id": "perf.gc_gen2_per_year", "group": "Performance", "unit": "per year",
+      "description": "Gen-2 garbage collections per simulated year (process-wide)",
+      "target": null, "min": null, "max": null, "confidence": "low", "source": "" }
+  ]
+}

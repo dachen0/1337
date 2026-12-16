@@ -60,6 +60,10 @@ public sealed class PerformanceCollector : StatsCollector
             r.Set($"perf.ms_per_day.{name}", t / days, $"{n} calls, longest {m:F2} ms");
         }
         r.Set("perf.ms_per_day.unprofiled", Math.Max(0, simSeconds * 1000 - profiled) / days, "tick time outside the profiled sections");
+        var top = sections.OrderByDescending(kv => kv.Value.Total).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(3).ToList();
+        if (top.Count > 0 && profiled > 0)
+            r.Set("perf.ms_per_day_top3", top.Sum(kv => kv.Value.Total) / days,
+                string.Join(", ", top.Select(kv => $"{kv.Key} {kv.Value.Total / days:F3} ms ({kv.Value.Total / profiled:P0})")) + " of the profiled time");
         r.Set("perf.event_queue_mean", queueSamples > 0 ? (double)queueSum / queueSamples : null, "pending events, monthly samples");
         r.Set("perf.event_queue_max", queueMax);
         r.Set("perf.events_per_day", (sim.EventsDispatched - eventsStart) / (double)days);
