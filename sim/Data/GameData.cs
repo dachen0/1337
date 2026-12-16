@@ -37,6 +37,10 @@ public sealed class GameData
     public DiseaseDefines DiseaseDefines = new();
     public MapData Map = new();
     public ScenarioDef Scenario = new();
+    /// <summary>Wars and ties at the start date (history/diplomacy.json, optional).</summary>
+    public DiplomacySetup StartDiplomacy = new();
+    /// <summary>Great fiefs at the start date (history/lordships.json, optional; handed to the realm system).</summary>
+    public List<LordshipSetup> Lordships = new();
     public List<string> ModIds = new();
 
     /// <summary>Loads and validates all content. Throws <see cref="DataException"/> listing every problem found.</summary>
@@ -77,6 +81,8 @@ public sealed class GameData
             errors.Add($"{src.Origin("history/setup.json")}: {e.Message}");
         }
         g.ScenarioCharacters = CharacterData.LoadScenario(src, errors);
+        g.StartDiplomacy = HistorySetupData.LoadDiplomacy(src, errors);
+        g.Lordships = HistorySetupData.LoadLordships(src, errors);
         int nulls = errors.Count;
         ReportNulls(g.Scenario, "history/setup.json", errors);
         ReportNulls(g.ScenarioCharacters, "history/characters.json", errors);
@@ -84,6 +90,7 @@ public sealed class GameData
 
         g.Validate(errors);
         g.ValidateDiseases(errors);
+        HistorySetupData.Validate(g.StartDiplomacy, g.Lordships, g.Scenario, g.Map, errors);
         if (errors.Count > 0) throw new DataException(errors);
         g.ComputeTravelTimes();
         return g;

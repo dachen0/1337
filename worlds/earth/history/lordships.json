@@ -252,7 +252,7 @@
       "born_approx": true,
       "uncertain": true
     },
-    "head_rules": "HIL",
+    "head_rules": null,
     "provinces": [
       1315,
       1332
@@ -313,7 +313,7 @@
       "born_approx": true,
       "uncertain": true
     },
-    "head_rules": "CHU",
+    "head_rules": null,
     "provinces": [
       1075,
       1084,
@@ -673,7 +673,7 @@
       "born_approx": true,
       "uncertain": true
     },
-    "head_rules": "CHU",
+    "head_rules": null,
     "provinces": [
       1825
     ]
@@ -779,7 +779,7 @@
       "born_approx": true,
       "uncertain": true
     },
-    "head_rules": "HIL",
+    "head_rules": null,
     "provinces": [
       1746,
       1747
@@ -823,7 +823,7 @@
       "born_approx": true,
       "notes": "The Sausenberg line (Rudolf II and Otto I) is folded in."
     },
-    "head_rules": "LBV",
+    "head_rules": null,
     "provinces": []
   },
   {
@@ -842,7 +842,7 @@
       "born_approx": true,
       "notes": "Killed at Grynau on 21 September 1337."
     },
-    "head_rules": "PLN",
+    "head_rules": null,
     "provinces": []
   },
   {
@@ -1320,7 +1320,7 @@
       "born_approx": true,
       "uncertain": true
     },
-    "head_rules": "EIC",
+    "head_rules": null,
     "provinces": [
       1389,
       1402
@@ -1363,7 +1363,7 @@
       "born_approx": true,
       "uncertain": true
     },
-    "head_rules": "HIL",
+    "head_rules": null,
     "provinces": []
   },
   {
@@ -1528,7 +1528,7 @@
       "born_approx": true,
       "uncertain": true
     },
-    "head_rules": "BRE",
+    "head_rules": null,
     "provinces": [
       1353
     ]
@@ -1612,7 +1612,7 @@
       "born_approx": true,
       "title": "Bishop Henry IV (1312-49)"
     },
-    "head_rules": "FUL",
+    "head_rules": null,
     "provinces": [
       1585
     ]
@@ -2430,7 +2430,7 @@
       "born_approx": true,
       "uncertain": true
     },
-    "head_rules": "HIL",
+    "head_rules": null,
     "provinces": [
       1717
     ]
@@ -2450,7 +2450,7 @@
       "born": 1315,
       "title": "Lord of Piedmont, titular Prince of Achaea"
     },
-    "head_rules": "MAJ",
+    "head_rules": null,
     "provinces": [
       1943,
       1947,
@@ -3747,7 +3747,7 @@
       "uncertain": true,
       "title": "Bishop of Pomesania"
     },
-    "head_rules": "SBI",
+    "head_rules": null,
     "provinces": [
       1231
     ]
@@ -8359,7 +8359,7 @@
       "name": "John de Warenne, 7th Earl of Surrey",
       "born": 1286
     },
-    "head_rules": "BRT",
+    "head_rules": null,
     "provinces": [
       317,
       389,

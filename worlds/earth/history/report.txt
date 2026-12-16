@@ -126,6 +126,12 @@ Gaps:
   lordship west:eu (Counties of Eu and Guînes) decides no province (no place names it)
   lordship west:coucy (Lordship of Coucy) decides no province (no place names it)
   lordship west:alburquerque (Lordship of Alburquerque) decides no province (no place names it)
+  diplomacy: war centre:genoese_exiles: a side is lordships or countries off the map; left out
+  diplomacy: war centre:zurich_exiles: a side is lordships or countries off the map; left out
+  diplomacy: war east:teutonic_lithuanian_war: TEU and LIT already at war (another region's entry)
+  diplomacy: war west:revolt_juan_manuel: a side is lordships or countries off the map; left out
+  diplomacy: war west:comtois_revolt: a side is lordships or countries off the map; left out
+  diplomacy: 13 wars, 51 homages, 3 tributes, 15 alliances, 20 truces, 21 claims; ties with no form in the game yet: 15 dispute, 5 dynastic, 2 embargo, 6 endemic_raiding, 1 homage_dispute, 2 peace, 2 trade, 10 treaty
 
 Duplicates dropped:
   Palanga (src/east, LIT) duplicates Polangen (Palanga) (src/centre, LIV); kept src/centre's
