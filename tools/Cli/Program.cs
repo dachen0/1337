@@ -158,7 +158,7 @@ int Run()
     for (int i = 0; i < days; i++)
     {
         sim.Tick();
-        if (harvest != null && sim.Date.Day == 1 && sim.Date.Month == data.Defines.HarvestMonth) harvest.Sample();
+        if (harvest != null && sim.Date.Day == 1) harvest.Sample();
         diseaseStats?.DayTick();
         if (sim.Date.IsFirstOfMonth) campaign?.Sample();
         if (sim.Date.IsFirstOfYear)
@@ -180,6 +180,7 @@ int Run()
         }
     }
     harvest?.Summary();
+    campaign?.Summary();
     Console.WriteLine($"Simulated {years} years in {sw.Elapsed.TotalSeconds:F1}s ({days / sw.Elapsed.TotalSeconds:F0} days/s).");
     Console.WriteLine($"State hash: {SaveGame.StateHash(sim.State)}");
     var events = sim.EventsDispatched;
