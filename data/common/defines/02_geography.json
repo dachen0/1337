@@ -1,17 +1,41 @@
 // Geography layers: rivers, passes, river carriage and climate (docs/design/geography.md, docs/research/geography.md).
-// The layers themselves are data in map/geography.json (made by the geogen command). Each consumer below is off by
-// default, so switching the layers on is a deliberate calibration step. Merged after 01_campaign.json.
+// The layers themselves are data in map/geography.json (made by the geogen command). Each consumer below is off in the
+// code (Defines.cs) and switched on here once calibrated (docs/design/geography.md, "As built"). Without a geography
+// file every consumer falls back to the old rules. Merged after 01_campaign.json.
 {
-  "geo_river_crossings": false,             // borders formed by a river take extra days to cross ...
+  "geo_river_crossings": true,              // borders formed by a river take extra days to cross ...
   "geo_river_crossing_days": [0, 0, 1, 2],  // ... by river class: none, minor (fordable), navigable, great river
-  "geo_mountain_passes": false,             // travel over a range goes by its passes ...
+  "geo_mountain_passes": true,              // travel over a range goes by its passes ...
   "geo_pass_factor": 0.8,                   // ... days across a pass (a mule road over the col)
   "geo_ridge_factor": 1.5,                  // ... days across a range where there is no pass
   "geo_river_carriage": false,              // CarriageCost(): goods by navigable river cost a fraction of land carriage per km
   "geo_carriage_downstream": 0.2,           // per km, against carting = 1 (river a fifth to a half of road costs: research note, unverified)
   "geo_carriage_upstream": 0.4,             // towing against the current costs about twice as much (assumption)
   "geo_navigable_class": 2,                 // smallest river class that carries boats (2 = navigable, mean flow >= 60 m3/s)
-  "geo_harvest_climate": false,             // HarvestSensitivity(): how much yields swing with the weather here
+  // Harvests by climate: HarvestSensitivity() (how much yields swing with the weather here) and HarvestMonth().
+  // Off: yields swing more towards the poles by map row (harvest_cold_variability) and every harvest is in harvest_month.
+  "geo_harvest_climate": true,              // on: the harvest calibration targets hold (docs/design/harvests.md, As built)
   "geo_harvest_short_season": 200,          // growing seasons shorter than this (days above 5 C) add cold risk ...
-  "geo_harvest_cold_weight": 0.6            // ... up to this much at 100 days shorter
+  "geo_harvest_cold_weight": 0.6,           // ... up to this much at 100 days shorter
+  "geo_harvest_dry_weight": 0.5,            // erratic rain: + this x (rain CV / CV at the reference rain - 1) x season/365
+  "geo_harvest_reference_rain": 700,        // mm: the temperate core whose yields swing by harvest_variability (CV ~0.2)
+  "geo_harvest_sensitivity_min": 0.5,
+  "geo_harvest_sensitivity_max": 2.5,
+  "geo_harvest_climate_terrains": ["desert", "tundra"], // their terrain harvest_variability stood for climate: the layer replaces it
+  "geo_irrigation_class": 2,                // a desert or steppe province on a river this big is irrigated: its harvest follows the flood upstream
+  "geo_harvest_degree_days": 1100,          // grain ripens when the warmth above 5 C since midwinter reaches this (C-days) ...
+  "geo_harvest_latest_days": 30,            // ... or at the latest this long after midsummer (short northern summers); in on the 1st of the next month
+  "geo_harvest_tropic_c": 15,               // coldest month at least this warm ...
+  "geo_harvest_monsoon_share": 0.6,         // ... and this share of the rain in summer: crops follow the rains ...
+  "geo_harvest_wet_month": 10,              // ... and come in this month (six months later south of the equator)
+
+  // Campaigning by climate: winter from each month's temperature, coldness from the coldest month, the food season
+  // from the province's harvest month, no forage in deserts. Off: seasons from the map row (campaign_* tables).
+  "geo_campaign_climate": true,             // on (docs/design/campaigning.md, As built)
+  "geo_cold_mild_c": 22.5,                  // coldness 0 where the coldest month averages this (C) ...
+  "geo_cold_hard_c": -20,                   // ... 1 where it averages this
+  "geo_winter_mild_c": 13,                  // winter severity of a month: 0 at this mean temperature (C) and above ...
+  "geo_winter_span_c": 14,                  // ... 1 this many degrees colder
+  "geo_terrain_winter": { "mountains": 0.35, "hills": 0.1 }, // extra winter on high ground (tundra's cold is in the climate)
+  "geo_desert_forage": 0.25                 // food armies find in a desert off the rivers, against an average month, in any season
 }

@@ -16,7 +16,7 @@ public sealed partial class Simulation
     {
         var mk = Market(m);
         if (mk == null) return 0;
-        return Data.MarketGoods[g].Food ? mk.Demand[g] * MonthsToHarvest(Date.Month) : mk.Demand[g] * (1 + Data.MarketGoods[g].Cover);
+        return Data.MarketGoods[g].Food ? mk.FoodNorm : mk.Demand[g] * (1 + Data.MarketGoods[g].Cover);
     }
 
     /// <summary>The price of a good in a market, recomputed from what was available against the normal (equals the saved price).</summary>
@@ -56,7 +56,7 @@ public sealed partial class Simulation
         if (def.Food)
         {
             sb.Append($"\n  Food in hand {N(mk.Avail[g], 1)}k rations for {N(mk.Demand[g] * 12, 1)}k a year of normal eating;")
-              .Append($" {MonthsToHarvest(Date.Month)} months to the harvest");
+              .Append($" {MonthsToHarvest(mk.Town, Date.Month)} months to the harvest in {ProvinceName(mk.Town)}");
             sb.Append($"\n  Last harvest here {N(mk.Supply[g] * 12, 1)}k rations");
         }
         else

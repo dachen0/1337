@@ -1,0 +1,364 @@
+// EAST gazetteer for 1 January 1337 (Poland, Masovia, Lithuania, the Rus lands, the Golden Horde, the Caucasus, Hungary, the Balkans, Byzantium and Latin Greece). See NOTES.md.
+// Cultures used in the east. Ids likely shared with other regions: german, greek, armenian, catalan, french, venetian, genoese, turkish.
+[
+  {
+    "id": "polish",
+    "name": "Polish",
+    "group": "west_slavic",
+    "color": "#d15e5e"
+  },
+  {
+    "id": "slovak",
+    "name": "Slovak",
+    "group": "west_slavic",
+    "color": "#5e7fd1"
+  },
+  {
+    "id": "ruthenian",
+    "name": "Ruthenian",
+    "group": "east_slavic",
+    "color": "#a1d15e"
+  },
+  {
+    "id": "russian",
+    "name": "Russian (north-eastern Rus)",
+    "group": "east_slavic",
+    "color": "#d15ec2"
+  },
+  {
+    "id": "novgorodian",
+    "name": "Novgorodian",
+    "group": "east_slavic",
+    "color": "#5ed1bd"
+  },
+  {
+    "id": "lithuanian",
+    "name": "Lithuanian",
+    "group": "baltic",
+    "color": "#d19c5e"
+  },
+  {
+    "id": "samogitian",
+    "name": "Samogitian",
+    "group": "baltic",
+    "color": "#7a5ed1"
+  },
+  {
+    "id": "hungarian",
+    "name": "Hungarian",
+    "group": "magyar",
+    "color": "#62d15e"
+  },
+  {
+    "id": "szekely",
+    "name": "Székely",
+    "group": "magyar",
+    "color": "#d15e84"
+  },
+  {
+    "id": "cuman",
+    "name": "Cuman",
+    "group": "kipchak_turkic",
+    "color": "#5ea6d1"
+  },
+  {
+    "id": "jassic",
+    "name": "Jász (Alans of Hungary)",
+    "group": "iranian",
+    "color": "#c7d15e"
+  },
+  {
+    "id": "german",
+    "name": "German",
+    "group": "germanic",
+    "color": "#b85ed1"
+  },
+  {
+    "id": "transylvanian_saxon",
+    "name": "Transylvanian Saxon",
+    "group": "germanic",
+    "color": "#5ed197"
+  },
+  {
+    "id": "gothic",
+    "name": "Crimean Gothic",
+    "group": "germanic",
+    "color": "#d1755e"
+  },
+  {
+    "id": "croatian",
+    "name": "Croatian",
+    "group": "south_slavic",
+    "color": "#5e67d1"
+  },
+  {
+    "id": "serbian",
+    "name": "Serbian",
+    "group": "south_slavic",
+    "color": "#89d15e"
+  },
+  {
+    "id": "bosnian",
+    "name": "Bosnian",
+    "group": "south_slavic",
+    "color": "#d15eab"
+  },
+  {
+    "id": "bulgarian",
+    "name": "Bulgarian",
+    "group": "south_slavic",
+    "color": "#5eccd1"
+  },
+  {
+    "id": "dalmatian",
+    "name": "Dalmatian (Romance)",
+    "group": "romance",
+    "color": "#d1b45e"
+  },
+  {
+    "id": "vlach",
+    "name": "Vlach (Romanian)",
+    "group": "eastern_romance",
+    "color": "#925ed1"
+  },
+  {
+    "id": "aromanian",
+    "name": "Aromanian (Balkan Vlach)",
+    "group": "eastern_romance",
+    "color": "#5ed170"
+  },
+  {
+    "id": "venetian",
+    "name": "Venetian",
+    "group": "romance",
+    "color": "#d15e6c"
+  },
+  {
+    "id": "genoese",
+    "name": "Genoese",
+    "group": "romance",
+    "color": "#5e8ed1"
+  },
+  {
+    "id": "catalan",
+    "name": "Catalan",
+    "group": "romance",
+    "color": "#afd15e"
+  },
+  {
+    "id": "french",
+    "name": "French (Frankish Morea)",
+    "group": "romance",
+    "color": "#d05ed1"
+  },
+  {
+    "id": "greek",
+    "name": "Greek",
+    "group": "hellenic",
+    "color": "#5ed1af"
+  },
+  {
+    "id": "albanian",
+    "name": "Albanian",
+    "group": "albanian",
+    "color": "#d18d5e"
+  },
+  {
+    "id": "armenian",
+    "name": "Armenian",
+    "group": "armenian",
+    "color": "#6c5ed1"
+  },
+  {
+    "id": "tatar",
+    "name": "Tatar",
+    "group": "kipchak_turkic",
+    "color": "#71d15e"
+  },
+  {
+    "id": "kipchak",
+    "name": "Kipchak (steppe nomads)",
+    "group": "kipchak_turkic",
+    "color": "#d15e93"
+  },
+  {
+    "id": "bolghar",
+    "name": "Volga Bulghar",
+    "group": "oghur_turkic",
+    "color": "#5eb4d1"
+  },
+  {
+    "id": "bashkir",
+    "name": "Bashkir",
+    "group": "kipchak_turkic",
+    "color": "#d1cb5e"
+  },
+  {
+    "id": "kumyk",
+    "name": "Kumyk",
+    "group": "kipchak_turkic",
+    "color": "#aa5ed1"
+  },
+  {
+    "id": "turkish",
+    "name": "Turkish (Anatolian Turks of Dobruja)",
+    "group": "oghuz_turkic",
+    "color": "#5ed188"
+  },
+  {
+    "id": "khwarazmian",
+    "name": "Khwarazmian",
+    "group": "iranian",
+    "color": "#d1675e"
+  },
+  {
+    "id": "shirvani",
+    "name": "Shirvani",
+    "group": "iranian",
+    "color": "#5e76d1"
+  },
+  {
+    "id": "alan",
+    "name": "Alan (Ossetian)",
+    "group": "iranian",
+    "color": "#98d15e"
+  },
+  {
+    "id": "georgian",
+    "name": "Georgian",
+    "group": "kartvelian",
+    "color": "#d15eb9"
+  },
+  {
+    "id": "mingrelian",
+    "name": "Mingrelian",
+    "group": "kartvelian",
+    "color": "#5ed1c6"
+  },
+  {
+    "id": "svan",
+    "name": "Svan",
+    "group": "kartvelian",
+    "color": "#d1a55e"
+  },
+  {
+    "id": "laz",
+    "name": "Laz",
+    "group": "kartvelian",
+    "color": "#835ed1"
+  },
+  {
+    "id": "abkhaz",
+    "name": "Abkhaz",
+    "group": "northwest_caucasian",
+    "color": "#5ed162"
+  },
+  {
+    "id": "circassian",
+    "name": "Circassian (Adyghe and Kabardian)",
+    "group": "northwest_caucasian",
+    "color": "#d15e7b"
+  },
+  {
+    "id": "vainakh",
+    "name": "Vainakh",
+    "group": "northeast_caucasian",
+    "color": "#5e9dd1"
+  },
+  {
+    "id": "avar",
+    "name": "Avar",
+    "group": "northeast_caucasian",
+    "color": "#bed15e"
+  },
+  {
+    "id": "dargin",
+    "name": "Dargin (Kaitag)",
+    "group": "northeast_caucasian",
+    "color": "#c25ed1"
+  },
+  {
+    "id": "lak",
+    "name": "Lak",
+    "group": "northeast_caucasian",
+    "color": "#5ed1a0"
+  },
+  {
+    "id": "lezgin",
+    "name": "Lezgin",
+    "group": "northeast_caucasian",
+    "color": "#d17e5e"
+  },
+  {
+    "id": "karelian",
+    "name": "Karelian",
+    "group": "finnic",
+    "color": "#5e5ed1"
+  },
+  {
+    "id": "vepsian",
+    "name": "Vepsian",
+    "group": "finnic",
+    "color": "#80d15e"
+  },
+  {
+    "id": "votic",
+    "name": "Votic",
+    "group": "finnic",
+    "color": "#d15ea1"
+  },
+  {
+    "id": "izhorian",
+    "name": "Izhorian",
+    "group": "finnic",
+    "color": "#5ec3d1"
+  },
+  {
+    "id": "sami",
+    "name": "Sami",
+    "group": "sami",
+    "color": "#d1bd5e"
+  },
+  {
+    "id": "komi",
+    "name": "Komi (Zyrian)",
+    "group": "permic",
+    "color": "#9b5ed1"
+  },
+  {
+    "id": "permyak",
+    "name": "Permyak (Great Perm)",
+    "group": "permic",
+    "color": "#5ed17a"
+  },
+  {
+    "id": "udmurt",
+    "name": "Udmurt (Votyak)",
+    "group": "permic",
+    "color": "#d15e63"
+  },
+  {
+    "id": "mari",
+    "name": "Mari (Cheremis)",
+    "group": "volgaic",
+    "color": "#5e85d1"
+  },
+  {
+    "id": "mordvin",
+    "name": "Mordvin (Erzya and Moksha)",
+    "group": "volgaic",
+    "color": "#a6d15e"
+  },
+  {
+    "id": "ugric",
+    "name": "Ugrian (Khanty and Mansi, Yugra)",
+    "group": "ugric",
+    "color": "#d15ec8"
+  },
+  {
+    "id": "samoyed",
+    "name": "Samoyed (Nenets)",
+    "group": "samoyedic",
+    "color": "#5ed1b8"
+  }
+]

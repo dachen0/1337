@@ -88,3 +88,45 @@ market regions are not clustered (trade runs province to province); granary no l
 
 Helpers for other systems: `FoodPrice(p)`, `Hunger(p)` (0..1, for disease susceptibility), `HarvestFactor(p)`,
 `FoodValue(p)`, `FoodNeed(p)`, `FoodShortfall(p)`; `ModKeys.Harvest` for anything that spoils fields.
+
+## As built: harvests by climate (`geo_harvest_climate`, on)
+
+Code: `Geography.cs` (`HarvestSensitivity`, `HarvestMonth`, `Irrigated`, `FloodSource`), `Harvest.cs`
+(`YieldVariability`, `YieldFactor`, the month-by-month harvest). Off, or without `map/geography.json`, the old rule
+(swing × terrain × map-row coldness, one harvest month) runs bit for bit.
+
+- **Swing**: σ = `harvest_variability` × terrain × `HarvestSensitivity(p)`, clamped 0.5..2.5. Sensitivity = 1 +
+  dry + cold. Dry = `geo_harvest_dry_weight` (0.5) × (rain CV / rain CV at `geo_harvest_reference_rain` 700 mm − 1) ×
+  growing season/365 (negative in wet lands: steadier). Cold = `geo_harvest_cold_weight` (0.6) × how far the growing
+  season falls short of `geo_harvest_short_season` (200 days) per 100 days. Terrain swing is ignored for desert and
+  tundra (`geo_harvest_climate_terrains`): the climate term already counts it. The breakdown names the terms
+  ("Steppe: erratic rain (250 mm a year)", "Subarctic: short growing season (120 days above 5 °C)").
+- **Irrigation** (simple): a desert or steppe province on a river of class ≥ 2 has no dry term and takes its weather
+  draw from `FloodSource(p)`, the head of the river upstream, so the Nile valley's harvest follows the rains in the
+  highlands ("Flood (… in <source>)" in the breakdown). No flood levels or canals.
+- **Harvest month**: degree-days above 5 °C from midwinter reach `geo_harvest_degree_days` (1100), at the latest
+  `geo_harvest_latest_days` (30) after midsummer; the harvest comes in on the 1st of the next month. Where the coldest
+  month is ≥ `geo_harvest_tropic_c` (15 °C) and ≥ 60% of the rain falls in summer, at the end of the rains
+  (`geo_harvest_wet_month`, October). Six months later south of the equator. One harvest a year everywhere (no
+  double cropping). On the generated map: 60–70°N Sep, 50–60°N Sep, 40–50°N Aug, 30–40°N Jun, 20–30°N May, monsoon
+  lands Oct, warm dry tropics Apr; south of 30°S mostly Nov–Mar.
+- **Food year per province**: the weather is still rolled once a year in `harvest_month` (8), so the AR(1) and
+  regional fields are unchanged; each province gathers in its own month with the latest draw. Stores and trade use
+  the months to that province's next harvest (`MonthsToHarvest(p, month)`, `MonthsLeftAfterThis(p)`); surplus over
+  what must last to the next harvest goes into store.
+
+Calibration (`run --years 60 --harvest`, seeds 1–3; off → on):
+
+| | yield CV | harvests a third below normal per decade | famine, share of province-years |
+|---|---|---|---|
+| all provinces | 0.22 → 0.22 | 0.97 → 0.93 (once in 10–11 years) | 1.70% → 2.23% |
+| oceanic (temperate core) | 0.248 → 0.221 | 1.15 → 0.88 | 1.5% → 1.5% |
+| subtropical / mediterranean | 0.21 / 0.23 → 0.21 / 0.25 | 0.76 / 0.99 → 0.82 / 1.16 | 0.7 / 1.4% → 1.1 / 1.8% |
+| steppe / desert (dry margins) | 0.22 / 0.25 → 0.27 / 0.32 | 0.82 / 1.10 → 1.29 / 1.70 | 1.1 / 1.5% → 2.2 / 3.1% |
+| continental / subarctic / tundra | 0.26 / 0.29 / 0.31 → 0.28 / 0.32 / 0.35 | 1.16 / 1.44 / 1.70 → 1.44 / 1.67 / 1.81 | 3.1 / 5.8 / 7.5% → 4.9 / 9.2 / 10.4% |
+| irrigated valleys | 0.22 → 0.21 | 0.79 → 0.80 | 1.2% → 1.5% |
+| tropical / savanna (wet) | 0.22 / 0.21 → 0.16 / 0.16 | 0.84 / 0.75 → 0.44 / 0.40 | 1.0 / 0.6% → 0.3 / 0.2% |
+
+The targets above hold (temperate CV ~0.2, a failure about once a decade, famine about 2% of province-years), so
+the switch is on. Plausibility (100 years, seeds 1–4) goes from 25 to 26 targets ok, none worse.
+`run --harvest` prints the table by climate and the harvest month by latitude; `HarvestReport` samples each month.

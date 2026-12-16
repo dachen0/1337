@@ -134,15 +134,15 @@ public partial class Hud : Control
 public partial class TopBar : PanelContainer
 {
     ColorRect swatch = null!;
-    Label name = null!, gold = null!, manpower = null!, armyLabel = null!, wars = null!, date = null!, speed = null!;
-    Button pause = null!, ruler = null!;
+    Label name = null!, manpower = null!, armyLabel = null!, wars = null!, date = null!, speed = null!;
+    Button pause = null!, ruler = null!, gold = null!;
 
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
         swatch = Ui.Swatch(Colors.White, 18);
         name = Ui.Text("", 17, Ui.Gold);
-        gold = Ui.Text("", 0, null, " ");
+        gold = Ui.Btn("", FinanceDialog.Open);
         manpower = Ui.Text("", 0, null, " ");
         armyLabel = Ui.Text("", 0, null, " ");
         wars = Ui.Text("", 0, null, " ");
@@ -154,6 +154,7 @@ public partial class TopBar : PanelContainer
         AddChild(Ui.Row(18,
             Ui.Row(8, swatch, name), ruler, gold, manpower, armyLabel, wars, Ui.Spacer(), date,
             Ui.Row(4, pause, Ui.Btn(" - ", () => Main.I.ChangeSpeed(-1)), speed, Ui.Btn(" + ", () => Main.I.ChangeSpeed(1))),
+            ChronicleUi.TopBarButtons(),
             Ui.Btn("Menu", () => Dialogs.OpenPauseMenu(), "Save, load or quit (Esc)")));
     }
 
@@ -170,7 +171,8 @@ public partial class TopBar : PanelContainer
             swatch.Color = Ui.Dim;
             name.Text = "Observer";
             ruler.Visible = false;
-            gold.Text = manpower.Text = armyLabel.Text = "";
+            gold.Visible = false;
+            manpower.Text = armyLabel.Text = "";
             wars.Text = $"Wars in the world: {sim.State.Wars.Count}";
             wars.TooltipText = WarList(sim, sim.State.Wars, -1);
             return;
@@ -188,15 +190,11 @@ public partial class TopBar : PanelContainer
                                 "Click for the ruler, the heir, succession and family.";
         }
         double net = c.LastIncome - c.LastExpenses;
-        gold.Text = $"Gold {Ui.F(c.Treasury, 0)} ({Ui.Signed(net)})";
-        gold.AddThemeColorOverride("font_color", c.Treasury < 0 ? Ui.Bad : Ui.TextColor);
-        var inc = new Breakdown();
-        double income = sim.CountryIncome(pc, inc);
-        var exp = new Breakdown();
-        double expenses = sim.CountryExpenses(pc, exp);
-        gold.TooltipText = inc.Format("Monthly income", income) + "\n\n" + exp.Format("Monthly expenses", expenses) +
-                           $"\n\nBalance: {Ui.Signed(income - expenses, 2)} per month" +
-                           (c.Treasury < 0 ? "\n\nIn debt: morale and satisfaction suffer, and interest is charged." : "");
+        double debt = sim.TotalDebt(pc);
+        gold.Visible = true;
+        gold.Text = $"Gold {Ui.F(c.Treasury, 0)} ({Ui.Signed(net)})" + (debt > 0 ? $"  Debt {Ui.F(debt, 0)}" : "");
+        gold.AddThemeColorOverride("font_color", net < 0 || c.Finance.Loans.Any(l => l.Lender == LenderKind.Forced || l.Arrears > 0) ? Ui.Bad : Ui.TextColor);
+        gold.TooltipText = FinanceDialog.BudgetTooltip(sim, pc);
         manpower.Text = $"Manpower {Ui.K(c.Manpower)} / {Ui.K(c.MaxManpower)}";
         manpower.TooltipText = $"Men available to recruit and reinforce.\nRecovers {Ui.K(c.MaxManpower / Math.Max(1, sim.D.ManpowerRecoveryMonths))} per month.\n" +
                                $"Mostly comes from peasants; barracks and hills add more.";

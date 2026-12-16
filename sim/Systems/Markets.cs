@@ -769,7 +769,7 @@ public sealed partial class Simulation
         for (int m = 0; m < nm; m++)
             for (int g = 0; g < ng; g++)
                 if (!Data.MarketGoods[g].Food) ms.List[m].Stock[g] = w.Dn[m * ng + g] * Data.MarketGoods[g].Cover;
-        w.FoodMonths = MonthsToHarvest(Date.Month % 12 + 1); // as the harvest's start: food to last from next month
+        w.FoodMonth = Date.Month % 12 + 1; // as the harvest's start: food to last from next month
         for (int k = 0; k < D.MarketWarmupMonths; k++) Step(w, money: false, food: false);
         EconomyVersion++;
     }
@@ -817,8 +817,15 @@ public sealed partial class Simulation
         public double[] ProvNeed = Array.Empty<double>();
         public int[] Country = Array.Empty<int>();
         public bool[] Besieged = Array.Empty<bool>();
-        /// <summary>Months the food in hand must last (the harvest's count for this month).</summary>
-        public int FoodMonths = 12;
+        /// <summary>The month whose count of months to the harvest the food in hand must last (each province's harvest month).</summary>
+        public int FoodMonth = 1;
+        /// <summary>
+        /// Per province: food it should hold now to last to its harvest (0 in its harvest month: the old year's food is
+        /// gone and the new comes in after the markets). Per market: the sum (the food price's normal); and whether
+        /// most of it is harvesting this month, when the food price waits for the new harvest and food does not trade.
+        /// </summary>
+        public double[] ProvHold = Array.Empty<double>(), FoodNorm = Array.Empty<double>();
+        public bool[] FoodWait = Array.Empty<bool>();
         // Per link: open this month; per link × good × direction: index of this month's flow record, or -1.
         public bool[] Open = Array.Empty<bool>();
         public int[] FlowAt = Array.Empty<int>();
@@ -861,8 +868,8 @@ public sealed partial class Simulation
         else if (Date.Month == 1 && State.Markets.FormedYear != Date.Year) FormMarkets();
         var w = Work();
         Run("  markets_gather", () => { Gather(w); ScaleDemand(w); });
-        w.FoodMonths = MonthsToHarvest(Date.Month);
-        Run("  markets_trade", () => Step(w, money: true, food: FoodGood >= 0 && Date.Month != D.HarvestMonth));
+        w.FoodMonth = Date.Month;
+        Run("  markets_trade", () => Step(w, money: true, food: FoodGood >= 0));
         TradePolicyUpkeep();
     }
 
@@ -962,6 +969,26 @@ public sealed partial class Simulation
         var ms = State.Markets!;
         var net = Net();
         int nm = ms.List.Count, ng = w.Goods, fg = FoodGood;
+        if (fg >= 0)
+        {
+            // Food to last each province to its own harvest (harvest months differ by climate).
+            if (w.FoodNorm.Length != nm) { w.FoodNorm = new double[nm]; w.FoodWait = new bool[nm]; }
+            if (w.ProvHold.Length != w.ProvNeed.Length) w.ProvHold = new double[w.ProvNeed.Length];
+            for (int m = 0; m < nm; m++)
+            {
+                double n = 0, all = 0, harvesting = 0;
+                foreach (int p in net.ProvincesOf[m])
+                {
+                    bool now = HarvestMonth(p) == w.FoodMonth;
+                    w.ProvHold[p] = now ? 0 : w.ProvNeed[p] * MonthsToHarvest(p, w.FoodMonth) / 12.0;
+                    n += w.ProvHold[p];
+                    all += w.ProvNeed[p];
+                    if (now) harvesting += w.ProvNeed[p];
+                }
+                w.FoodNorm[m] = n;
+                w.FoodWait[m] = harvesting >= 0.5 * all;
+            }
+        }
         // Arrivals and what is made this month.
         for (int m = 0; m < nm; m++)
         {
@@ -983,7 +1010,7 @@ public sealed partial class Simulation
                     if (mk.Arriving[g] > 0) DeliverFood(w, net, m, mk.Arriving[g]);
                     mk.Arriving[g] = 0;
                     w.A[i] = FoodIn(net, m);
-                    w.Norm[i] = w.FoodNeed[m] * w.FoodMonths / 12.0;
+                    w.Norm[i] = w.FoodNorm[m];
                 }
                 else
                 {
@@ -1028,7 +1055,7 @@ public sealed partial class Simulation
                 var l = links[li];
                 for (int g = 0; g < ng; g++)
                 {
-                    if (g == fg && !food) continue;
+                    if (g == fg && (!food || w.FoodWait[l.A] || w.FoodWait[l.B])) continue;
                     double carry = net.Carry[li * ng + g];
                     double pa = w.Pc[l.A * ng + g], pb = w.Pc[l.B * ng + g];
                     // Cheap test first: tolls and duties only add to the landed cost.
@@ -1053,7 +1080,7 @@ public sealed partial class Simulation
                 if (g == fg)
                 {
                     // In the harvest month the food in hand is the last of the old year: the price waits for the new.
-                    if (food || !money) { mk.Price[g] = money ? PriceAt(g, a, norm) : 1; mk.Avail[g] = a; }
+                    if (!money || !w.FoodWait[m]) { mk.Price[g] = money ? PriceAt(g, a, norm) : 1; mk.Avail[g] = a; mk.FoodNorm = norm; }
                     mk.Supply[g] = w.FoodHarvest[m] / 12;
                     mk.Demand[g] = w.FoodNeed[m] / 12;
                     mk.Consumed[g] = mk.Spoiled[g] = 0;
@@ -1217,22 +1244,34 @@ public sealed partial class Simulation
         return (dOut, dIn);
     }
 
+    /// <summary>
+    /// Weights for sharing a market's food among its provinces: what each should hold now to last to its harvest, or,
+    /// when none should hold any (all harvesting), a year's need.
+    /// </summary>
+    static double[] Hold(MarketWork w, int[] provs)
+    {
+        if (w.ProvHold.Length != w.ProvNeed.Length) return w.ProvNeed;
+        foreach (int p in provs) if (w.ProvHold[p] > 0) return w.ProvHold;
+        return w.ProvNeed;
+    }
+
     /// <summary>Food leaves from the market's provinces with most to spare (above the market's mean food per need).</summary>
     void DrawFood(MarketWork w, MarketNet net, int m, double x)
     {
         var provs = net.ProvincesOf[m];
+        var need_ = Hold(w, provs);
         double food = 0, need = 0;
-        foreach (int p in provs) { food += State.Provinces[p].Food; need += w.ProvNeed[p]; }
+        foreach (int p in provs) { food += State.Provinces[p].Food; need += need_[p]; }
         if (food <= 0) return;
         x = Math.Min(x, food);
         double mean = need > 0 ? food / need : 0, excess = 0;
-        foreach (int p in provs) excess += Math.Max(0, State.Provinces[p].Food - mean * w.ProvNeed[p]);
+        foreach (int p in provs) excess += Math.Max(0, State.Provinces[p].Food - mean * need_[p]);
         double fromExcess = Math.Min(x, excess), rest = x - fromExcess;
         double left = food - fromExcess;
         foreach (int p in provs)
         {
             var ps = State.Provinces[p];
-            double take = excess > 0 ? fromExcess * Math.Max(0, ps.Food - mean * w.ProvNeed[p]) / excess : 0;
+            double take = excess > 0 ? fromExcess * Math.Max(0, ps.Food - mean * need_[p]) / excess : 0;
             double after = ps.Food - take;
             if (rest > 0 && left > 0) take += rest * after / left;
             take = Math.Min(take, ps.Food);
@@ -1245,8 +1284,9 @@ public sealed partial class Simulation
     void DeliverFood(MarketWork w, MarketNet net, int m, double x)
     {
         var provs = net.ProvincesOf[m];
+        var need_ = Hold(w, provs);
         double food = x, need = 0;
-        foreach (int p in provs) { food += State.Provinces[p].Food; need += w.ProvNeed[p]; }
+        foreach (int p in provs) { food += State.Provinces[p].Food; need += need_[p]; }
         if (need <= 0)
         {
             // Nobody lives here to eat it: it waits in the town.
@@ -1256,11 +1296,11 @@ public sealed partial class Simulation
             return;
         }
         double mean = food / need, deficit = 0;
-        foreach (int p in provs) deficit += Math.Max(0, mean * w.ProvNeed[p] - State.Provinces[p].Food);
+        foreach (int p in provs) deficit += Math.Max(0, mean * need_[p] - State.Provinces[p].Food);
         foreach (int p in provs)
         {
             var ps = State.Provinces[p];
-            double give = deficit > 0 ? x * Math.Max(0, mean * w.ProvNeed[p] - ps.Food) / deficit : x * w.ProvNeed[p] / need;
+            double give = deficit > 0 ? x * Math.Max(0, mean * need_[p] - ps.Food) / deficit : x * need_[p] / need;
             ps.Food += give;
             ps.FoodTrade += give;
         }

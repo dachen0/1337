@@ -82,7 +82,7 @@
   // Military
   "regiment_size": 1000,
   "regiment_cost": 10,
-  "regiment_upkeep": 0.2,
+  "regiment_upkeep": 7.0,            // gold/month per 1,000 men. Research: arrayed foot ~7, indentured ~31 (crown_finance.md)
   "base_morale": 3.0,
   "recruit_morale": 0.5,            // fraction of max morale new regiments start with
   "morale_recovery_daily": 0.03,

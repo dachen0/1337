@@ -1,5 +1,7 @@
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using Sim.Map;
 
 namespace Sim.Data;
@@ -56,6 +58,10 @@ public sealed class GameData
         LoadRegistry(src, "common/diseases", g.Diseases, errors);
         LoadRegistry(src, "common/market_goods", g.MarketGoods, errors);
         g.DiseaseDefines = LoadDiseaseDefines(src, errors);
+        ReportNulls(g.Defines, "common/defines", errors);
+        ReportNulls(g.Characters, "common/characters", errors);
+        ReportNulls(g.StaticModifiers, "common/static_modifiers", errors);
+        ReportNulls(g.DiseaseDefines, "common/disease_defines", errors);
         if (errors.Count > 0) throw new DataException(errors);
 
         g.Map = MapLoader.Load(src, errors);
@@ -70,6 +76,10 @@ public sealed class GameData
             errors.Add($"{src.Origin("history/setup.json")}: {e.Message}");
         }
         g.ScenarioCharacters = CharacterData.LoadScenario(src, errors);
+        int nulls = errors.Count;
+        ReportNulls(g.Scenario, "history/setup.json", errors);
+        ReportNulls(g.ScenarioCharacters, "history/characters.json", errors);
+        if (errors.Count > nulls) throw new DataException(errors);
 
         g.Validate(errors);
         g.ValidateDiseases(errors);
@@ -114,7 +124,9 @@ public sealed class GameData
                 {
                     try
                     {
-                        var def = prop.Value.Deserialize<T>(Json.Data)!;
+                        var def = prop.Value.Deserialize<T>(Json.Data);
+                        if (def == null) { errors.Add($"{src.Origin(file)}: {reg.Kind} '{prop.Name}': null entry"); continue; }
+                        ReportNulls(def, $"{src.Origin(file)}: {reg.Kind} '{prop.Name}'", errors);
                         if (string.IsNullOrEmpty(def.Name)) def.Name = Humanize(prop.Name);
                         reg.Set(prop.Name, def);
                     }
@@ -289,6 +301,14 @@ public sealed class GameData
         Need(d.FoodTradePasses >= 0 && d.FoodTradeSeaRange >= 0, "food_trade_passes and food_trade_sea_range must be zero or more");
         Need(d.HungerStart > d.HungerFull, "hunger_start must be above hunger_full");
         Need(d.FamineMortality >= 0 && d.FamineArrears >= 0, "famine_mortality and famine_arrears must be zero or more");
+        // Climate from the geography layer (02_geography.json).
+        Need(d.GeoHarvestSensitivityMin > 0 && d.GeoHarvestSensitivityMax >= d.GeoHarvestSensitivityMin,
+             "need 0 < geo_harvest_sensitivity_min <= geo_harvest_sensitivity_max");
+        Need(d.GeoHarvestReferenceRain > 0 && d.GeoHarvestDegreeDays > 0, "geo_harvest_reference_rain and geo_harvest_degree_days must be above zero");
+        Need(d.GeoHarvestWetMonth is >= 1 and <= 12, "geo_harvest_wet_month must be 1 to 12");
+        Need(d.GeoColdMildC > d.GeoColdHardC, "geo_cold_mild_c must be above geo_cold_hard_c");
+        Need(d.GeoWinterSpanC > 0, "geo_winter_span_c must be above zero");
+        Need(d.GeoDesertForage >= 0, "geo_desert_forage must be zero or more");
     }
 
     void ComputeTravelTimes()
@@ -305,6 +325,47 @@ public sealed class GameData
             }
         }
         GeographyTravel.Apply(this);
+    }
+
+    /// <summary>
+    /// Reports JSON nulls where content expects a value: a field not declared nullable, or an entry of a list or
+    /// dictionary. Without this a null in a mod file escapes later as a NullReferenceException.
+    /// </summary>
+    internal static void ReportNulls(object? root, string what, List<string> errors)
+    {
+        var nullability = new NullabilityInfoContext();
+        Walk(root, what, 0);
+
+        void Walk(object? o, string path, int depth)
+        {
+            if (o == null || o is string || depth > 16) return;
+            var type = o.GetType();
+            if (type.IsPrimitive || type.IsEnum) return;
+            if (o is System.Collections.IDictionary dict)
+            {
+                foreach (System.Collections.DictionaryEntry e in dict)
+                    if (e.Value == null) errors.Add($"{path}: '{e.Key}' is null");
+                    else Walk(e.Value, $"{path}.{e.Key}", depth + 1);
+                return;
+            }
+            if (o is System.Collections.IList list)
+            {
+                for (int i = 0; i < list.Count; i++)
+                    if (list[i] == null) errors.Add($"{path}: entry {i + 1} is null");
+                    else Walk(list[i], $"{path}[{i + 1}]", depth + 1);
+                return;
+            }
+            if (type.Namespace?.StartsWith("Sim", StringComparison.Ordinal) != true) return;
+            foreach (var f in type.GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (f.IsDefined(typeof(JsonIgnoreAttribute))) continue;
+                string name = Json.Data.PropertyNamingPolicy?.ConvertName(f.Name) ?? f.Name;
+                var v = f.GetValue(o);
+                if (v != null) Walk(v, $"{path}.{name}", depth + 1);
+                else if (!f.FieldType.IsValueType && nullability.Create(f).WriteState != NullabilityState.Nullable)
+                    errors.Add($"{path}: '{name}' is null");
+            }
+        }
     }
 
     public static string Humanize(string id)

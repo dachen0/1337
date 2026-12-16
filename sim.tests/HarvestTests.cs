@@ -91,6 +91,9 @@ public class HarvestTests
         HarvestEve(control, 1337);
         int p = Heartland(bad);
         SetWeather(bad, -40, new[] { p });
+        // The control has a good year there, whatever weather the seed would have brought (the weather is rolled from
+        // State.Rng, so any change in what else draws from it can give the control a bad harvest by chance).
+        SetWeather(control, 40, new[] { p });
         bad.Tick();
         control.Tick();
 

@@ -30,13 +30,13 @@ public class MarketsTests
     [Fact]
     public void HashUnchangedWithMarketsOff()
     {
-        // Golden hashes of the test world (seed 3) from the code before markets (commit a75cda0).
+        // Golden hashes of the test world (seed 3) from the code without markets (realism at 1ffc66c, before the merge).
         var sim = Simulation.NewGame(w.DataNoMarkets, 3);
         Assert.False(sim.MarketsOn);
         Assert.Null(sim.State.Markets);
-        Assert.Equal("626B9B75A2C2B915", SaveGame.StateHash(sim.State));
+        Assert.Equal("9861BDB59361BCA3", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("6DD5A850ED131126", SaveGame.StateHash(sim.State));
+        Assert.Equal("193582EF80991331", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Markets);
         Assert.All(sim.State.Countries, c => Assert.Null(c.Trade));
         Assert.DoesNotContain("\"Markets\"", SaveGame.Serialize(sim));
@@ -151,7 +151,11 @@ public class MarketsTests
                 var l = sim.MarketLinks[f.Link];
                 Assert.True((f.From == l.A && f.To == l.B) || (f.From == l.B && f.To == l.A));
                 Assert.Equal(sim.Carriage(l, f.Good), f.Carriage, 9);
-                if (f.Good == fg) Assert.NotEqual(sim.D.HarvestMonth, sim.Date.Month);
+                if (f.Good == fg)
+                {
+                    Assert.NotEqual(sim.HarvestMonth(ms.List[f.From].Town), sim.Date.Month);
+                    Assert.NotEqual(sim.HarvestMonth(ms.List[f.To].Town), sim.Date.Month);
+                }
             }
             foreach (var mk in ms.List)
             {

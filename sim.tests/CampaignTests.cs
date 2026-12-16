@@ -180,7 +180,9 @@ public class CampaignTests
     public void MoreSoldiersDieOfAttritionThanInBattle()
     {
         var sim = NewSim(11);
-        Run(sim, 15 * 365);
+        // 30 years: with armies sized by the crown's budget (Finance.cs) the small test world sees few campaigns, and
+        // over 15 years a single bloody battle can outweigh them (seeds 11–14 all hold over 30).
+        Run(sim, 30 * 365);
         var st = sim.CampaignStats;
         Assert.True(st.BattleLosses > 0);
         Assert.True(st.AttritionDead + st.AttritionDeserted > st.BattleLosses,

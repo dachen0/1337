@@ -39,6 +39,8 @@ public sealed class MarketState
     // Last month, per good: made here, normal demand (people and inputs), available after trade, eaten or used,
     // spoiled, sent away and bought in (in transit), and the share of normal demand that was met.
     public double[] Supply = Array.Empty<double>(), Demand = Array.Empty<double>(), Avail = Array.Empty<double>();
+    /// <summary>Food the market's provinces must hold to last to their harvests, as the food price last saw it.</summary>
+    public double FoodNorm;
     public double[] Consumed = Array.Empty<double>(), Spoiled = Array.Empty<double>();
     public double[] Exports = Array.Empty<double>(), Imports = Array.Empty<double>(), Met = Array.Empty<double>();
     /// <summary>Last month: merchants' margins earned in the town (a "Trade" line in its output), and tolls taken (gold).</summary>

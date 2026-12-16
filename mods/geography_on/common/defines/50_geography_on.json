@@ -1,0 +1,9 @@
+// See data/common/defines/02_geography.json for what each switch does. River crossings, mountain passes and the
+// climate consumers (geo_harvest_climate, geo_campaign_climate) are on in the base game; river carriage waits for
+// its consumer (markets). Climate switched on here as well, so the mod still shows every consumer on if a later
+// calibration turns them off in the base game.
+{
+  "geo_river_carriage": true,
+  "geo_harvest_climate": true,
+  "geo_campaign_climate": true
+}

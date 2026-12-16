@@ -133,11 +133,12 @@ public sealed partial class Simulation
     {
         if (w.Attacker != sender && w.Defender != sender) return "Not your war";
         if (beneficiary != w.Attacker && beneficiary != w.Defender) return "Beneficiary is not in the war";
+        if (provinces == null) return "No list of provinces";
         int giver = Enemy(w, beneficiary);
         foreach (int p in provinces)
             if (p < 0 || p >= State.Provinces.Length || State.Provinces[p].Owner != giver)
                 return $"{(p >= 0 && p < Map.Count ? ProvinceName(p) : "?")} does not belong to {CountryName(giver)}";
-        if (gold < 0) return "Gold must be positive";
+        if (!double.IsFinite(gold) || gold < 0) return "Gold must be positive";
         if (gold > Math.Max(0, State.Countries[giver].Treasury) + 0.001) return $"{CountryName(giver)} only has {Math.Max(0, State.Countries[giver].Treasury):F0} gold";
         if (provinces.Distinct().Count() != provinces.Count) return "Province listed twice";
         return null;
@@ -197,6 +198,7 @@ public sealed partial class Simulation
     {
         var country = State.Countries[c];
         country.Alive = false;
+        country.AnnexedBy = by;
         foreach (var a in State.Armies.Where(a => a.Owner == c).ToList()) RemoveArmy(a);
         foreach (var w in WarsOf(c)) State.Wars.Remove(w);
         WarsChanged();

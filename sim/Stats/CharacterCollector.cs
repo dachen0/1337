@@ -14,6 +14,7 @@ public sealed class CharacterCollector : StatsCollector
     List<(int House, int Head)> headsAtWindowStart = new();
     int windowHouses, windowHousesLost, windowHeads, windowHeadsFailed, windows;
     int livingStart;
+    DemographyStats deaths0 = new();
 
     // Reigns: how many of each country's reigns have been seen ending.
     int[] reignsCounted = Array.Empty<int>();
@@ -26,6 +27,12 @@ public sealed class CharacterCollector : StatsCollector
         housesAtWindowStart = sim.HousesWithLivingMen();
         headsAtWindowStart = sim.HouseHeads();
         livingStart = Living(sim);
+        var d = sim.State.Demography;
+        deaths0 = new DemographyStats
+        {
+            ChildDeaths = d.ChildDeaths, AdultNaturalDeaths = d.AdultNaturalDeaths, ChildbirthDeaths = d.ChildbirthDeaths,
+            BattleDeaths = d.BattleDeaths, ViolentDeaths = d.ViolentDeaths, Murders = d.Murders, EpidemicDeaths = d.EpidemicDeaths,
+        };
         Point("char.living", startYear, livingStart);
         reignsCounted = new int[sim.State.Countries.Count];
         for (int c = 0; c < reignsCounted.Length; c++) reignsCounted[c] = CompletedPrefix(sim.State.Countries[c]);
@@ -120,6 +127,18 @@ public sealed class CharacterCollector : StatsCollector
             r.Set("char.house_extinct_25y", null, "run shorter than 25 years");
             r.Set("char.line_failed_25y", null, "run shorter than 25 years");
         }
+        // Deaths by cause in the run, as shares of all deaths.
+        var causes = new (string Id, int N)[]
+        {
+            ("natural", s.ChildDeaths - deaths0.ChildDeaths + s.AdultNaturalDeaths - deaths0.AdultNaturalDeaths),
+            ("childbirth", s.ChildbirthDeaths - deaths0.ChildbirthDeaths),
+            ("battle", s.BattleDeaths - deaths0.BattleDeaths),
+            ("violence", s.ViolentDeaths - deaths0.ViolentDeaths),
+            ("murder", s.Murders - deaths0.Murders),
+            ("epidemic", s.EpidemicDeaths - deaths0.EpidemicDeaths),
+        };
+        int all = causes.Sum(c => c.N);
+        foreach (var (id, n) in causes) r.Set($"char.death_cause.{id}", all > 0 ? (double)n / all : null, $"{n} of {all} deaths in the run");
         int living = Living(sim);
         r.Set("char.living", living, $"{livingStart} at the start");
         r.Set("char.living_growth", Ratio(living, livingStart), "living at the end / at the start");
