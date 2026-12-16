@@ -6,9 +6,10 @@
 // Merged after 02_geography.json; a mod can override single keys from its own file.
 {
   "markets_enabled": true,          // false: fixed prices, no markets (behaviour and saves exactly as before)
-  "market_min_days": 5,             // towns (most burghers first) at least this many days of carriage apart make markets
+  "market_min_days": 14,            // towns (most burghers first) at least this many days of carriage apart make markets:
+                                    // ~350 markets of ~10 provinces on the 6144x3072 map (a province is ~5 days across)
   "market_town_class": "burghers",  // the class whose numbers make a town
-  "market_harbour_days": 3,         // a good harbour further than this from any town makes a market of its own ...
+  "market_harbour_days": 8,         // a good harbour further than this from any town makes a market of its own ...
   "market_harbour_min": 0.65,       // ... good: geography harbour quality at least this (without geography: a harbor building)
   "market_incumbency": 1.25,        // a town keeps its market unless a rival has this many times its burghers
   "river_cost_per_day": 0.0125,     // carriage per day down or up a navigable river (geography's rivers): half of land
@@ -33,8 +34,8 @@
   "ai_duty_step": 0.05,             // a duty changes by at most this much at a time ...
   "ai_duty_max": 0.5,
   "ai_duty_review_months": 12,      // ... and is reviewed this long after the last change, to see how trade moved
-  "ai_duty_anger_weight": 0.6,      // revenue a crown gives up to spare its subjects a gold of loss
-  "ai_duty_base_elasticity": 2.5,   // assumed fall of a duty's base per unit of duty until a change shows the real one
+  "ai_duty_anger_weight": 1.0,      // revenue a crown gives up to spare its subjects a gold of loss
+  "ai_duty_base_elasticity": 4,     // assumed fall of a duty's base per unit of duty until a change shows the real one
   "ai_duty_min_base": 1,            // exports (gold a month) worth taxing at all
   "ai_embargo_dependence": 0.5,     // coercive embargo: the target gets over half of a good from us ...
   "ai_embargo_max_share": 0.2,      // ... and takes under a fifth of our exports, while we are at war and it trades with our enemy

@@ -36,6 +36,24 @@ sealed class MarketsReport
                           $"(all trade {s.AllTrade:F0}); margins {s.MarginShare * 100:F2}%; customs {s.Customs:F1} g/m ({s.CustomsShare * 100:F1}% of crown income), " +
                           $"tolls {s.Tolls:F1}; food price CV {s.FoodCv:F2} (ports {s.FoodCvPorts:F2}, inland {s.FoodCvInland:F2}); " +
                           $"cloth spread among ports {s.ClothSpread * 100:F0}%; duties {s.Duties}, staples {s.Staples}, embargoes {s.Embargoes}");
+        var ms = sim.State.Markets!;
+        int landFull = ms.List.Count(mk => mk.LandCapacity > 0 && mk.LandUsed >= 0.99 * mk.LandCapacity);
+        int seaFull = ms.List.Count(mk => mk.SeaCapacity > 0 && mk.SeaUsed >= 0.99 * mk.SeaCapacity);
+        int seaAny = ms.List.Count(mk => mk.SeaCapacity > 0);
+        Console.WriteLine($"    carriers full: land {landFull} of {ms.List.Count} markets, sea {seaFull} of {seaAny}; " +
+                          $"land loads {ms.List.Sum(mk => mk.LandUsed):F0} of {ms.List.Sum(mk => mk.LandCapacity):F0}, sea {ms.List.Sum(mk => mk.SeaUsed):F0} of {ms.List.Sum(mk => mk.SeaCapacity):F0}");
+        var byGood = new double[sim.Data.MarketGoods.Count];
+        var crossByGood = new double[sim.Data.MarketGoods.Count];
+        foreach (var f in ms.Flows)
+        {
+            byGood[f.Good] += f.Value;
+            if (f.FromCountry != f.ToCountry) crossByGood[f.Good] += f.Value;
+        }
+        Console.WriteLine("    trade by good (all / across borders, g/m): " + string.Join(", ", Enumerable.Range(0, byGood.Length).Select(g => $"{sim.Data.MarketGoods[g].Name} {byGood[g]:F0}/{crossByGood[g]:F0}")));
+        var alive = sim.State.Countries.Where(c => c.Alive && c.Trade != null).ToList();
+        if (alive.Count > 0)
+            Console.WriteLine("    mean duties (export/import): " + string.Join(", ", Enumerable.Range(0, byGood.Length).Select(g =>
+                $"{sim.Data.MarketGoods[g].Name} {alive.Average(c => c.Trade!.ExportDuty[g]) * 100:F0}%/{alive.Average(c => c.Trade!.ImportDuty[g]) * 100:F0}%")));
         Console.WriteLine("    prices (mean, CV): " + string.Join(", ", s.PriceStats.Select(x => $"{x.Name} {x.Mean:F2}/{x.Cv:F2}")));
     }
 
@@ -51,7 +69,7 @@ sealed class MarketsReport
         {
             all += f.Value;
             margin += f.Margin;
-            if (sim.MarketCountry(f.From) != sim.MarketCountry(f.To)) cross += f.Value;
+            if (f.FromCountry != f.ToCountry) cross += f.Value;
         }
         double output = 0;
         for (int p = 0; p < sim.Map.Count; p++) if (!sim.Map.Provinces[p].Sea) output += sim.ProvinceOutput(p);
@@ -131,6 +149,11 @@ sealed class MarketsReport
             sim.Tick();
             if (sim.Date.IsFirstOfYear) report.Year();
         }
+        if (opts.TryGetValue("good", out var goodId))
+        {
+            Console.WriteLine(GoodTable(sim, sim.Data.MarketGoods.IndexOf(goodId)));
+            if (!opts.ContainsKey("market")) return 0;
+        }
         int m = -1;
         if (opts.TryGetValue("market", out var which))
         {
@@ -146,6 +169,28 @@ sealed class MarketsReport
         }
         Console.WriteLine(Dump(sim, m));
         return 0;
+    }
+
+    /// <summary>One good across all markets: the main producers, and how prices spread.</summary>
+    public static string GoodTable(Simulation sim, int g)
+    {
+        var sb = new System.Text.StringBuilder();
+        if (g < 0) return "No such market good";
+        var ms = sim.State.Markets!;
+        var def = sim.Data.MarketGoods[g];
+        sb.AppendLine($"{def.Name} across {ms.List.Count} markets: made {ms.List.Sum(mk => mk.Supply[g]):F1}, normal demand {ms.List.Sum(mk => mk.Demand[g]):F1}, " +
+                      $"used {ms.List.Sum(mk => mk.Consumed[g]):F1}, stock {ms.List.Sum(mk => mk.Stock[g]):F1}, moved {ms.Flows.Where(f => f.Good == g).Sum(f => f.Amount):F1} a month");
+        var bins = new[] { 0.31, 0.5, 0.8, 1.25, 2, 3, 4.99, 99 };
+        var counts = new int[bins.Length];
+        foreach (var mk in ms.List) counts[Array.FindIndex(bins, b => mk.Price[g] < b)]++;
+        sb.AppendLine("  prices: " + string.Join(", ", bins.Select((b, i) => $"<{b}: {counts[i]}")));
+        sb.AppendLine("  largest producers (market: made, demand, price, stock, exports, imports, port):");
+        foreach (int m in Enumerable.Range(0, ms.List.Count).OrderByDescending(m => ms.List[m].Supply[g]).Take(12))
+        {
+            var mk = ms.List[m];
+            sb.AppendLine($"    {sim.ProvinceName(mk.Town),-18} {mk.Supply[g],7:F2} {mk.Demand[g],7:F2} {mk.Price[g],6:F2} {mk.Stock[g],8:F1} {mk.Exports[g],6:F2} {mk.Imports[g],6:F2} {(sim.PortOf(m) >= 0 ? "port" : "")}");
+        }
+        return sb.ToString();
     }
 
     public static string Dump(Simulation sim, int m)

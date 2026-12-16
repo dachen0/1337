@@ -13,7 +13,7 @@
   "marketplace": {
     "description": "Merchants gather here: work for burghers, and carriers for the market's trade.",
     "cost": 40, "months": 6, "modifiers": {},
-    "jobs": [ { "name": "Merchants", "class": "burghers", "count": 0.5, "output": 4.64, "carries": "land", "loads": 30 } ]
+    "jobs": [ { "name": "Merchants", "class": "burghers", "count": 0.5, "output": 4.64, "carries": "land", "loads": 40 } ]
   },
   "courthouse": {
     "description": "Collects taxes more reliably.",

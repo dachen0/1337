@@ -10,6 +10,12 @@ public sealed class MarketsState
 {
     /// <summary>Per good: the multiplier on the pop classes' demand that made the world's demand equal its supply at base prices.</summary>
     public double[] DemandScale = Array.Empty<double>();
+    /// <summary>
+    /// Per good: the output-weighted share of the town price lost carting goods to market at the start. Farm-gate
+    /// prices are relative to it (the average producer gets the base price when the town's price is 1), so a new game
+    /// starts at fixed-price output.
+    /// </summary>
+    public double[] AccessMean = Array.Empty<double>();
     /// <summary>Per province: the market it belongs to (index into <see cref="List"/>), or -1 for the sea.</summary>
     public int[] ProvinceMarket = Array.Empty<int>();
     /// <summary>Markets in order of their town's province id.</summary>
@@ -49,6 +55,8 @@ public sealed class MarketState
 public sealed class LinkFlow
 {
     public int Link, From, To, Good;
+    /// <summary>The countries holding the two towns when the goods moved.</summary>
+    public int FromCountry = -1, ToCountry = -1;
     public double Amount;
     public double PriceFrom, PriceTo, Carriage, Toll, DutyOut, DutyIn;
     /// <summary>Gold: the value at the exporter's price, and the margin, toll and customs it paid.</summary>

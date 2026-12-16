@@ -88,7 +88,7 @@ public sealed partial class Simulation
     {
         var sb = new StringBuilder();
         if (f.Toll > 0) sb.Append($" + toll {N(f.Toll * 100, 1)}%");
-        int ca = MarketCountry(f.From), cb = MarketCountry(f.To);
+        int ca = f.FromCountry, cb = f.ToCountry;
         if (f.DutyOut > 0) sb.Append($" + {CountryName(ca)}'s export duty {N(f.DutyOut * 100, 0)}%");
         if (f.DutyIn > 0) sb.Append($" + {CountryName(cb)}'s import duty {N(f.DutyIn * 100, 0)}%");
         sb.Append($" + carriage {N(f.Carriage, 3)}");
@@ -152,8 +152,8 @@ public sealed partial class Simulation
         sb.Append($"\n  Price in {from} {N(f.PriceFrom)}; landed in {to}: {N(f.PriceFrom)}" + LandedParts(f) + $" = {N(f.Landed)}");
         sb.Append($"\n  Price in {to} {N(f.PriceTo)} beats it by {N(f.PriceTo - f.Landed)}: merchants move half the quantity that would close the gap");
         sb.Append($"\n  Paid: toll {N(f.TollPaid)}");
-        if (f.CustomsOut > 0) sb.Append($", export customs {N(f.CustomsOut)} ({CountryName(MarketCountry(f.From))})");
-        if (f.CustomsIn > 0) sb.Append($", import customs {N(f.CustomsIn)} ({CountryName(MarketCountry(f.To))})");
+        if (f.CustomsOut > 0) sb.Append($", export customs {N(f.CustomsOut)} ({CountryName(f.FromCountry)})");
+        if (f.CustomsIn > 0) sb.Append($", import customs {N(f.CustomsIn)} ({CountryName(f.ToCountry)})");
         sb.Append($"; merchants' margin {N(f.Margin)} gold");
         sb.Append($"\n  Who bears a duty here: sellers in {from} {N(HomeShare(f, true) * 100, 0)}%, buyers in {to} {N(100 - HomeShare(f, true) * 100, 0)}%");
         return sb.ToString();

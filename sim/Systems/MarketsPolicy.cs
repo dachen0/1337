@@ -165,48 +165,94 @@ public sealed partial class Simulation
         public double TotalExports;
     }
 
+    /// <summary>Last month's trade across borders for every country, from one pass over the flows (derived, never saved).</summary>
+    sealed class TradeTable
+    {
+        public int Countries, Goods;
+        /// <summary>Per country × good: exports and imports (gold), and the value-weighted share of a duty borne at home.</summary>
+        public double[] Exports = Array.Empty<double>(), Imports = Array.Empty<double>(), HomeExport = Array.Empty<double>(), HomeImport = Array.Empty<double>();
+        /// <summary>Per exporter × importer: value; per exporter × importer × good: value (sparse rows by exporter).</summary>
+        public double[] Pair = Array.Empty<double>();
+        public Dictionary<long, double> PairGood = new();
+        /// <summary>Per country × good: the market of ours that exported most, and how much.</summary>
+        public int[] TopExporter = Array.Empty<int>();
+        public double[] TopExports = Array.Empty<double>();
+    }
+
+    TradeTable? tradeTable;
+
+    TradeTable Table()
+    {
+        if (tradeTable != null) return tradeTable;
+        int ng = Data.MarketGoods.Count, nc = State.Countries.Count;
+        var t = new TradeTable
+        {
+            Countries = nc, Goods = ng,
+            Exports = new double[nc * ng], Imports = new double[nc * ng], HomeExport = new double[nc * ng], HomeImport = new double[nc * ng],
+            Pair = new double[nc * nc], TopExporter = Enumerable.Repeat(-1, nc * ng).ToArray(), TopExports = new double[nc * ng],
+        };
+        var ms = State.Markets;
+        if (ms != null)
+        {
+            var byMarket = new double[ms.List.Count * ng];
+            var exporterOf = Enumerable.Repeat(-1, ms.List.Count).ToArray();
+            foreach (var f in ms.Flows)
+            {
+                int ca = f.FromCountry, cb = f.ToCountry;
+                if (ca == cb || ca < 0 || cb < 0) continue;
+                int g = f.Good;
+                t.Exports[ca * ng + g] += f.Value;
+                t.Imports[cb * ng + g] += f.Value;
+                t.HomeExport[ca * ng + g] += f.Value * HomeShare(f, true);
+                t.HomeImport[cb * ng + g] += f.Value * HomeShare(f, false);
+                t.Pair[ca * nc + cb] += f.Value;
+                long key = ((long)ca * nc + cb) * ng + g;
+                t.PairGood[key] = t.PairGood.GetValueOrDefault(key) + f.Value;
+                byMarket[f.From * ng + g] += f.Value;
+                exporterOf[f.From] = ca;
+            }
+            for (int m = 0; m < ms.List.Count; m++)
+            {
+                int c = exporterOf[m];
+                if (c < 0) continue;
+                for (int g = 0; g < ng; g++)
+                    if (byMarket[m * ng + g] > t.TopExports[c * ng + g]) { t.TopExports[c * ng + g] = byMarket[m * ng + g]; t.TopExporter[c * ng + g] = m; }
+            }
+        }
+        return tradeTable = t;
+    }
+
     public CountryTradeSums TradeSums(int c)
     {
         int ng = Data.MarketGoods.Count, nc = State.Countries.Count;
+        var t = Table();
         var s = new CountryTradeSums
         {
             Exports = new double[ng], Imports = new double[ng], HomeShareExport = new double[ng], HomeShareImport = new double[ng],
-            TopExporter = Enumerable.Repeat(-1, ng).ToArray(), TopExports = new double[ng],
+            TopExporter = new int[ng], TopExports = new double[ng],
             ExportsTo = new double[nc], ImportsInto = new double[nc * ng], ImportsFromUs = new double[nc * ng], SellsToEnemy = new bool[nc],
         };
-        var ms = State.Markets;
-        if (ms == null) return s;
-        var byMarket = new Dictionary<int, double>[ng];
-        foreach (var f in ms.Flows)
-        {
-            int ca = MarketCountry(f.From), cb = MarketCountry(f.To);
-            if (ca == cb || ca < 0 || cb < 0) continue;
-            int g = f.Good;
-            s.ImportsInto[cb * ng + g] += f.Value;
-            if (AtWar(c, cb)) s.SellsToEnemy[ca] = true;
-            if (ca == c)
-            {
-                s.Exports[g] += f.Value;
-                s.TotalExports += f.Value;
-                s.ExportsTo[cb] += f.Value;
-                s.ImportsFromUs[cb * ng + g] += f.Value;
-                s.HomeShareExport[g] += f.Value * HomeShare(f, true);
-                var d = byMarket[g] ??= new Dictionary<int, double>();
-                d[f.From] = d.GetValueOrDefault(f.From) + f.Value;
-            }
-            else if (cb == c)
-            {
-                s.Imports[g] += f.Value;
-                s.HomeShareImport[g] += f.Value * HomeShare(f, false);
-            }
-        }
+        if (t.Countries != nc || t.Goods != ng) return s;
         for (int g = 0; g < ng; g++)
         {
-            s.HomeShareExport[g] = s.Exports[g] > 0 ? s.HomeShareExport[g] / s.Exports[g] : 0.5;
-            s.HomeShareImport[g] = s.Imports[g] > 0 ? s.HomeShareImport[g] / s.Imports[g] : 0.5;
-            if (byMarket[g] == null) continue;
-            foreach (var m in byMarket[g].Keys.Order())
-                if (byMarket[g][m] > s.TopExports[g]) { s.TopExports[g] = byMarket[g][m]; s.TopExporter[g] = m; }
+            int i = c * ng + g;
+            s.Exports[g] = t.Exports[i];
+            s.Imports[g] = t.Imports[i];
+            s.TotalExports += t.Exports[i];
+            s.HomeShareExport[g] = t.Exports[i] > 0 ? t.HomeExport[i] / t.Exports[i] : 0.5;
+            s.HomeShareImport[g] = t.Imports[i] > 0 ? t.HomeImport[i] / t.Imports[i] : 0.5;
+            s.TopExporter[g] = t.TopExporter[i];
+            s.TopExports[g] = t.TopExports[i];
+        }
+        Array.Copy(t.Imports, s.ImportsInto, nc * ng);
+        var enemies = new List<int>();
+        for (int e = 0; e < nc; e++) if (e != c && AtWar(c, e)) enemies.Add(e);
+        for (int other = 0; other < nc; other++)
+        {
+            s.ExportsTo[other] = t.Pair[c * nc + other];
+            if (s.ExportsTo[other] > 0)
+                for (int g = 0; g < ng; g++) s.ImportsFromUs[other * ng + g] = t.PairGood.GetValueOrDefault(((long)c * nc + other) * ng + g);
+            foreach (int e in enemies) if (t.Pair[other * nc + e] > 0) { s.SellsToEnemy[other] = true; break; }
         }
         return s;
     }
@@ -252,6 +298,11 @@ public sealed partial class Simulation
     public void AiConsiderTrade(int c)
     {
         if (!MarketsOn || !State.Countries[c].Alive) return;
+        Run("  ai_trade", () => AiTrade(c));
+    }
+
+    void AiTrade(int c)
+    {
         var t = TradeOf(c);
         var sums = TradeSums(c);
         AiDuties(c, t, sums);

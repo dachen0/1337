@@ -12,6 +12,18 @@ public sealed class WorldFixture
     public readonly string Root;
     public readonly MemoryDataSource Source;
     public readonly GameData Data;
+    GameData? dataNoMarkets;
+
+    /// <summary>The same world with markets off (markets_enabled false): fixed prices, the harvest's own food trade.</summary>
+    public GameData DataNoMarkets => dataNoMarkets ??= GameData.Load(WithDefines(Source, "{ \"markets_enabled\": false }"));
+
+    /// <summary>The source with one more defines file merged last.</summary>
+    public static MemoryDataSource WithDefines(IDataSource src, string json)
+    {
+        var m = new MemoryDataSource(src);
+        m.Put("common/defines/99_test_defines.json", System.Text.Encoding.UTF8.GetBytes(json));
+        return m;
+    }
 
     public WorldFixture()
     {

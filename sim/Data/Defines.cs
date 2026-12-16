@@ -254,11 +254,11 @@ public sealed class Defines
     /// <summary>Prices from supply, demand and stocks in markets, and trade between them. Off: fixed prices, as before.</summary>
     public bool MarketsEnabled = true;
     /// <summary>Towns (largest by burghers first) at least this many days of carriage apart make markets.</summary>
-    public double MarketMinDays = 5;
+    public double MarketMinDays = 14;
     /// <summary>Pop class whose numbers make a town (the largest towns become market towns first).</summary>
     public string MarketTownClass = "burghers";
     /// <summary>A good harbour (geography quality at least market_harbour_min) further than market_harbour_days from any town makes a market of its own.</summary>
-    public double MarketHarbourDays = 3;
+    public double MarketHarbourDays = 8;
     public double MarketHarbourMin = 0.65;
     /// <summary>A town keeps its market against a rival unless the rival has this many times its burghers.</summary>
     public double MarketIncumbency = 1.25;
@@ -294,9 +294,9 @@ public sealed class Defines
     public double AiDutyStep = 0.05;
     public double AiDutyMax = 0.5;
     /// <summary>Gold of revenue the AI gives up to spare its subjects one gold of loss (towns' and growers' anger).</summary>
-    public double AiDutyAngerWeight = 0.6;
+    public double AiDutyAngerWeight = 1.0;
     /// <summary>Assumed fall in a duty's base per unit of duty, until a change shows the real one.</summary>
-    public double AiDutyBaseElasticity = 2.5;
+    public double AiDutyBaseElasticity = 4;
     public int AiDutyReviewMonths = 12;
     /// <summary>Exports (gold a month) below which a crown does not bother with a duty.</summary>
     public double AiDutyMinBase = 1;

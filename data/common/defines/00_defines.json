@@ -16,7 +16,7 @@
     { "name": "Parishes",            "class": "clergy",   "per_pop": 0.02,  "output": 2.36 },
     { "name": "Village crafts",      "class": "burghers", "per_pop": 0.05,  "output": 3.79 },
     { "name": "Cottage industry",    "class": "peasants", "per_pop": 0.16,  "output": 2.5 },
-    { "name": "Carting and service", "class": "peasants", "per_pop": 0.14,  "output": 2.64, "carries": "land", "loads": 0.3 }
+    { "name": "Carting and service", "class": "peasants", "per_pop": 0.14,  "output": 2.64, "carries": "land", "loads": 1.0 }
   ],
   "area_factor_min": 0.4,           // bounds on province size relative to the average (scales pop capacity and land jobs)
   "area_factor_max": 2.5,

@@ -11,7 +11,7 @@
 {
   "food":      { "color": "#e6cf63", "food": true, "bulk": 1.0, "elasticity": 0.4, "cover": 0, "spoilage": 0,
                  "description": "Grain, livestock and fish: the harvest's food, traded between markets month by month." },
-  "salt":      { "color": "#f4f1ea", "bulk": 1.0, "elasticity": 0.3, "cover": 6, "spoilage": 0.0,
+  "salt":      { "color": "#f4f1ea", "bulk": 0.5, "elasticity": 0.3, "cover": 6, "spoilage": 0.0,
                  "description": "Salt for the pot and for keeping meat and fish: few places make it, everyone needs it." },
   "wine":      { "color": "#8c2f4e", "bulk": 0.5, "elasticity": 1.0, "cover": 6, "spoilage": 0.01,
                  "description": "Wine for lords, churches and towns." },

@@ -123,9 +123,10 @@ public class GeographyTests
     public void HashesUnchangedWithDefinesOff()
     {
         var r = Generate();
-        var with = GameData.Load(With(w.Source, r.Json));
+        // Markets (on by default) use rivers and harbours whenever the map has them; compare with markets off.
+        var with = GameData.Load(With(w.Source, r.Json, "{ \"markets_enabled\": false }"));
         Assert.NotNull(with.Map.Geography);
-        var a = Simulation.NewGame(w.Data, 5);
+        var a = Simulation.NewGame(w.DataNoMarkets, 5);
         var b = Simulation.NewGame(with, 5);
         Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));
         for (int p = 0; p < w.Data.Map.Count; p++)

@@ -131,16 +131,30 @@ public sealed partial class Simulation
     /// <summary>Days of land carriage (rivers cheaper) from the province to its market town.</summary>
     public double DaysToMarket(int p) { var net = Net(); return p >= 0 && p < net.DaysToTown.Length ? net.DaysToTown[p] : 0; }
 
+    /// <summary>
+    /// Share of the town price a province's producers keep after carting to the town, against the average producer's at
+    /// the start (the base price is the average farm-gate price, so a new game starts at fixed-price output).
+    /// </summary>
+    public double GateFactor(int p, int g)
+    {
+        var ms = State.Markets;
+        double mean = ms != null && g < ms.AccessMean.Length ? ms.AccessMean[g] : 0;
+        return (1 - Access(p, g)) / (1 - Math.Min(D.AccessMax, mean));
+    }
+
     /// <summary>Price index (1 = base) a province's producers get for a good: the market price less carriage to the town.</summary>
     public double FarmGatePrice(int p, int g, Breakdown? b = null)
     {
         int m = MarketOf(p);
         var mk = Market(m);
         if (mk == null) { b?.Base("No market: base price", 1); return 1; }
-        double price = mk.Price[g], access = Access(p, g);
+        double price = mk.Price[g], access = Access(p, g), mean = State.Markets!.AccessMean.Length > g ? State.Markets.AccessMean[g] : 0;
+        double gate = GateFactor(p, g);
         b?.Base($"Price in {ProvinceName(mk.Town)}", price);
-        if (access > 0) b?.Pct($"Carriage to town ({Breakdown.Num(DaysToMarket(p), 1)} days)", -access);
-        return price * (1 - access);
+        if (access > 0 || mean > 0)
+            b?.Pct($"Carting to town ({Breakdown.Num(DaysToMarket(p), 1)} days, {Breakdown.Num(access * 100, 0)}% of the price) " +
+                   $"against the average producer's ({Breakdown.Num(mean * 100, 0)}%)", gate - 1);
+        return price * gate;
     }
 
     /// <summary>
@@ -153,7 +167,7 @@ public sealed partial class Simulation
         if (slot.Good < 0) return slot.Output;
         var mk = Market(MarketOf(p));
         if (mk == null) return slot.Output;
-        double price = mk.Price[slot.Good] * (1 - Access(p, slot.Good));
+        double price = mk.Price[slot.Good] * GateFactor(p, slot.Good);
         var t = slot.Trade;
         if (t == null || t.Input < 0) return slot.Output * price;
         double met = mk.Met[t.Input];
@@ -207,8 +221,39 @@ public sealed partial class Simulation
     double Elasticity(int g, double ratio) =>
         Data.MarketGoods[g].Food ? (ratio < 1 ? D.FoodPriceElasticity : D.FoodSurplusElasticity) : Data.MarketGoods[g].Elasticity;
 
-    (double Min, double Max) PriceBounds(int g) =>
-        Data.MarketGoods[g].Food ? (D.FoodPriceMin, D.FoodPriceMax) : (D.MarketPriceMin, D.MarketPriceMax);
+    /// <summary>Per good, for the monthly loops: price bounds, and the availability ratios at which they bind.</summary>
+    sealed class GoodConst
+    {
+        public bool Food;
+        public double Elasticity, Min, Max, RatioAtMin, RatioAtMax, Loads, UnitValue;
+    }
+
+    GoodConst[]? goodConst;
+
+    GoodConst[] Goods()
+    {
+        if (goodConst != null) return goodConst;
+        var r = new GoodConst[Data.MarketGoods.Count];
+        for (int g = 0; g < r.Length; g++)
+        {
+            var def = Data.MarketGoods[g];
+            var c = new GoodConst { Food = def.Food, Elasticity = def.Elasticity, Loads = LoadsPerUnit(g), UnitValue = UnitValue(g) };
+            if (def.Food)
+            {
+                c.Min = D.FoodPriceMin; c.Max = D.FoodPriceMax;
+                c.RatioAtMin = Math.Pow(c.Min, -D.FoodSurplusElasticity);
+                c.RatioAtMax = Math.Pow(c.Max, -D.FoodPriceElasticity);
+            }
+            else
+            {
+                c.Min = D.MarketPriceMin; c.Max = D.MarketPriceMax;
+                c.RatioAtMin = Math.Pow(c.Min, -def.Elasticity);
+                c.RatioAtMax = Math.Pow(c.Max, -def.Elasticity);
+            }
+            r[g] = c;
+        }
+        return goodConst = r;
+    }
 
     // ------------------------------------------------------------------ the network (derived)
 
@@ -219,6 +264,8 @@ public sealed partial class Simulation
         public int[] Port = Array.Empty<int>();
         public int[][] ProvincesOf = Array.Empty<int[]>();
         public int[][] LinksOf = Array.Empty<int[]>();
+        /// <summary>Per link × good: carriage per unit as a share of the base price.</summary>
+        public double[] Carry = Array.Empty<double>();
     }
 
     MarketNet? marketNet;
@@ -274,15 +321,17 @@ public sealed partial class Simulation
 
     void MarketsReformed() { marketNet = null; }
 
-    /// <summary>Multi-source cheapest carriage from the towns over land (and rivers): distance and nearest town per province.</summary>
-    (double[] Dist, int[] From) TownDistances(IReadOnlyList<int> towns, double radius = double.PositiveInfinity, double[]? into = null)
+    /// <summary>
+    /// Multi-source cheapest carriage from the towns over land (and rivers): distance and nearest town per province.
+    /// With <paramref name="dist"/> and <paramref name="from"/> given, adds the towns to an earlier search (provinces
+    /// keep their town unless a new one is cheaper); beyond <paramref name="radius"/> nothing is updated.
+    /// </summary>
+    (double[] Dist, int[] From) TownDistances(IReadOnlyList<int> towns, double radius = double.PositiveInfinity, double[]? dist = null, int[]? from = null)
     {
         EnsureEdges();
         int n = Map.Count;
-        var dist = into ?? new double[n];
-        if (into == null) Array.Fill(dist, double.PositiveInfinity);
-        var from = new int[n];
-        Array.Fill(from, -1);
+        if (dist == null) { dist = new double[n]; Array.Fill(dist, double.PositiveInfinity); }
+        if (from == null) { from = new int[n]; Array.Fill(from, -1); }
         var pq = new PriorityQueue<int, (double, int)>();
         foreach (int t in towns)
         {
@@ -464,6 +513,10 @@ public sealed partial class Simulation
         for (int m = 0; m < nm; m++) linksOf[m] = new List<int>();
         for (int i = 0; i < net.Links.Length; i++) { linksOf[net.Links[i].A].Add(i); linksOf[net.Links[i].B].Add(i); }
         net.LinksOf = linksOf.Select(l => l.ToArray()).ToArray();
+        int ng = Data.MarketGoods.Count;
+        net.Carry = new double[net.Links.Length * ng];
+        for (int i = 0; i < net.Links.Length; i++)
+            for (int g = 0; g < ng; g++) net.Carry[i * ng + g] = Carriage(net.Links[i], g);
         return net;
     }
 
@@ -532,11 +585,12 @@ public sealed partial class Simulation
         var near = new double[n];
         Array.Fill(near, double.PositiveInfinity);
         double radius = Math.Max(D.MarketMinDays, D.MarketHarbourDays);
+        var scratch = new int[n];
         foreach (var (_, p) in candidates)
         {
             if (near[p] < D.MarketMinDays) continue;
             towns.Add(p);
-            TownDistances(new[] { p }, radius, near);
+            TownDistances(new[] { p }, radius, near, scratch);
         }
         // Good harbours far from any town trade on their own.
         var harbours = new List<(double Q, double S, int P)>();
@@ -552,23 +606,19 @@ public sealed partial class Simulation
         {
             if (near[p] <= D.MarketHarbourDays) continue;
             towns.Add(p);
-            TownDistances(new[] { p }, radius, near);
+            TownDistances(new[] { p }, radius, near, scratch);
         }
-        // Every land province joins its cheapest town; land no town reaches (islands) makes its own.
+        // Every land province joins its cheapest town; land no town reaches (islands) makes its own, largest first.
         var (dist, from) = TownDistances(towns);
-        while (true)
+        var unreached = new List<(double S, int P)>();
+        for (int p = 0; p < n; p++)
+            if (!Map.Provinces[p].Sea && from[p] < 0) unreached.Add((TownSize(p), p));
+        unreached.Sort((a, b) => a.S != b.S ? b.S.CompareTo(a.S) : a.P.CompareTo(b.P));
+        foreach (var (_, p) in unreached)
         {
-            int best = -1;
-            double bestS = -1;
-            for (int p = 0; p < n; p++)
-            {
-                if (Map.Provinces[p].Sea || from[p] >= 0) continue;
-                double s = TownSize(p);
-                if (s > bestS) { bestS = s; best = p; }
-            }
-            if (best < 0) break;
-            towns.Add(best);
-            (dist, from) = TownDistances(towns);
+            if (from[p] >= 0) continue;
+            towns.Add(p);
+            TownDistances(new[] { p }, double.PositiveInfinity, dist, from);
         }
         towns.Sort();
 
@@ -704,9 +754,22 @@ public sealed partial class Simulation
             ms.DemandScale[g] = def.Food || raw[g] <= 0 ? 0 : Math.Max(0, need) / raw[g];
         }
         ScaleDemand(w);
+        ms.AccessMean = new double[ng];
+        for (int g = 0; g < ng; g++)
+        {
+            double made = 0, lost = 0;
+            for (int m = 0; m < nm; m++)
+            {
+                made += w.Qbase[m * ng + g];
+                for (int i = 0; i < ng; i++) made += w.QinBy[(m * ng + g) * ng + i];
+                lost += w.AccessSum[m * ng + g];
+            }
+            ms.AccessMean[g] = made > 0 ? lost / made : 0;
+        }
         for (int m = 0; m < nm; m++)
             for (int g = 0; g < ng; g++)
                 if (!Data.MarketGoods[g].Food) ms.List[m].Stock[g] = w.Dn[m * ng + g] * Data.MarketGoods[g].Cover;
+        w.FoodMonths = MonthsToHarvest(Date.Month % 12 + 1); // as the harvest's start: food to last from next month
         for (int k = 0; k < D.MarketWarmupMonths; k++) Step(w, money: false, food: false);
         EconomyVersion++;
     }
@@ -741,15 +804,26 @@ public sealed partial class Simulation
         public int Markets, Goods;
         public double[] Qbase = Array.Empty<double>(), QinBy = Array.Empty<double>(), InputNeed = Array.Empty<double>();
         public double[] RawDemand = Array.Empty<double>(), Dn = Array.Empty<double>(), Q = Array.Empty<double>();
+        /// <summary>Goods physically here (A) and expected after this month's flows (E: counts goods on the way here).</summary>
         public double[] A = Array.Empty<double>(), E = Array.Empty<double>();
-        public double[] DemandScaled = Array.Empty<double>(); // per class × good
+        /// <summary>Normal availability, and the price at E (kept current as goods move).</summary>
+        public double[] Norm = Array.Empty<double>(), Pc = Array.Empty<double>();
+        /// <summary>Output-weighted carriage share to the town (for the start's farm-gate base).</summary>
+        public double[] AccessSum = Array.Empty<double>();
         // Per market.
         public double[] LandCap = Array.Empty<double>(), SeaCap = Array.Empty<double>(), LandUsed = Array.Empty<double>(), SeaUsed = Array.Empty<double>();
-        public double[] FoodNeed = Array.Empty<double>(), FoodHarvest = Array.Empty<double>();
+        public double[] FoodNeed = Array.Empty<double>(), FoodHarvest = Array.Empty<double>(), FoodOut = Array.Empty<double>();
+        /// <summary>Per province: food needed in a year (thousands of rations).</summary>
+        public double[] ProvNeed = Array.Empty<double>();
         public int[] Country = Array.Empty<int>();
         public bool[] Besieged = Array.Empty<bool>();
-        // Per link × good × direction: index of this month's flow record, or -1.
+        /// <summary>Months the food in hand must last (the harvest's count for this month).</summary>
+        public int FoodMonths = 12;
+        // Per link: open this month; per link × good × direction: index of this month's flow record, or -1.
+        public bool[] Open = Array.Empty<bool>();
         public int[] FlowAt = Array.Empty<int>();
+        /// <summary>Per link × good × direction: last month's amount (merchants keep a profitable trade going).</summary>
+        public double[] LastX = Array.Empty<double>();
     }
 
     MarketWork? marketWork;
@@ -761,32 +835,34 @@ public sealed partial class Simulation
         var w = marketWork;
         if (w == null || w.Markets != nm || w.Goods != ng)
         {
+            int k = nm * ng;
             w = new MarketWork
             {
                 Markets = nm, Goods = ng,
-                Qbase = new double[nm * ng], QinBy = new double[nm * ng * ng], InputNeed = new double[nm * ng],
-                RawDemand = new double[nm * ng], Dn = new double[nm * ng], Q = new double[nm * ng],
-                A = new double[nm * ng], E = new double[nm * ng],
-                DemandScaled = new double[Data.PopClasses.Count * ng],
+                Qbase = new double[k], QinBy = new double[k * ng], InputNeed = new double[k], RawDemand = new double[k],
+                Dn = new double[k], Q = new double[k], A = new double[k], E = new double[k], Norm = new double[k], Pc = new double[k],
+                AccessSum = new double[k],
                 LandCap = new double[nm], SeaCap = new double[nm], LandUsed = new double[nm], SeaUsed = new double[nm],
-                FoodNeed = new double[nm], FoodHarvest = new double[nm], Country = new int[nm], Besieged = new bool[nm],
+                FoodNeed = new double[nm], FoodHarvest = new double[nm], FoodOut = new double[nm], Country = new int[nm], Besieged = new bool[nm],
+                ProvNeed = new double[Map.Count],
             };
             marketWork = w;
         }
-        int links = Net().Links.Length * ng * 2;
-        if (w.FlowAt.Length != links) w.FlowAt = new int[links];
+        int links = Net().Links.Length;
+        if (w.Open.Length != links) w.Open = new bool[links];
+        if (w.FlowAt.Length != links * ng * 2) { w.FlowAt = new int[links * ng * 2]; w.LastX = new double[links * ng * 2]; }
         return w;
     }
 
-    void MonthlyMarkets()
+    internal void MonthlyMarkets()
     {
         if (!D.MarketsEnabled) return;
         if (State.Markets == null) InitMarkets();
         else if (Date.Month == 1 && State.Markets.FormedYear != Date.Year) FormMarkets();
         var w = Work();
-        Gather(w);
-        ScaleDemand(w);
-        Step(w, money: true, food: FoodGood >= 0 && Date.Month != D.HarvestMonth);
+        Run("  markets_gather", () => { Gather(w); ScaleDemand(w); });
+        w.FoodMonths = MonthsToHarvest(Date.Month);
+        Run("  markets_trade", () => Step(w, money: true, food: FoodGood >= 0 && Date.Month != D.HarvestMonth));
         TradePolicyUpkeep();
     }
 
@@ -799,22 +875,18 @@ public sealed partial class Simulation
         var ms = State.Markets!;
         var net = Net();
         int ng = w.Goods, nc = Data.PopClasses.Count;
-        Array.Clear(w.Qbase); Array.Clear(w.QinBy); Array.Clear(w.InputNeed); Array.Clear(w.RawDemand);
+        Array.Clear(w.Qbase); Array.Clear(w.QinBy); Array.Clear(w.InputNeed); Array.Clear(w.RawDemand); Array.Clear(w.AccessSum);
         Array.Clear(w.LandCap); Array.Clear(w.SeaCap); Array.Clear(w.FoodNeed); Array.Clear(w.FoodHarvest);
-        var demand = new double[nc * ng];
-        for (int c = 0; c < nc; c++)
-            foreach (var (id, v) in Data.PopClasses[c].Demand)
-            {
-                int g = Data.MarketGoods.IndexOf(id);
-                if (g >= 0) demand[c * ng + g] = v;
-            }
+        var demand = classDemand ??= ClassDemand();
         Span<double> size = stackalloc double[nc];
         Span<double> sat = stackalloc double[nc];
+        double landCost = D.LandCostPerDay, accessMax = D.AccessMax;
         for (int p = 0; p < Map.Count; p++)
         {
             int m = ms.ProvinceMarket[p];
             if (m < 0) continue;
             var ps = State.Provinces[p];
+            w.ProvNeed[p] = 0;
             if (ps.Pops.Count == 0) continue;
             size.Clear(); sat.Clear();
             foreach (var grp in ps.Pops) { size[grp.Class] += grp.Size; sat[grp.Class] += grp.Satisfaction * grp.Size; }
@@ -826,12 +898,13 @@ public sealed partial class Simulation
                 sat[c] = D.OutputSatisfactionBase + sat[c] / size[c];
                 for (int g = 0; g < ng; g++) w.RawDemand[m * ng + g] += size[c] * demand[c * ng + g];
             }
-            w.FoodNeed[m] += pop * D.FoodNormalRation;
+            w.ProvNeed[p] = pop * D.FoodNormalRation;
+            w.FoodNeed[m] += w.ProvNeed[p];
             w.FoodHarvest[m] += ps.Harvested;
             if (net.Port[m] >= 0 && Map.Provinces[p].Coastal) w.SeaCap[m] += pop * D.PortLoadsPerPop;
 
             var j = Jobs(p);
-            double eff = double.NaN;
+            double eff = double.NaN, days = net.DaysToTown[p];
             foreach (var f in j.Fills)
             {
                 var slot = j.Slots[f.Slot];
@@ -843,12 +916,14 @@ public sealed partial class Simulation
                 if (slot.Good < 0 || slot.Food > 0) continue;
                 if (double.IsNaN(eff)) eff = Math.Max(0, 1 + ProvinceMod(p, ModKeys.ProductionEfficiency) + DevastationOutputFactor(p) - 1);
                 double u = f.Workers * slot.Output * sat[f.Class] * eff;
+                int i = m * ng + slot.Good;
                 if (t != null && t.Input >= 0)
                 {
                     w.InputNeed[m * ng + t.Input] += u * t.InputPerUnit;
-                    w.QinBy[(m * ng + slot.Good) * ng + t.Input] += u;
+                    w.QinBy[i * ng + t.Input] += u;
                 }
-                else w.Qbase[m * ng + slot.Good] += u;
+                else w.Qbase[i] += u;
+                w.AccessSum[i] += u * Math.Min(accessMax, Data.MarketGoods[slot.Good].Bulk * landCost * days);
             }
         }
         for (int m = 0; m < ms.List.Count; m++)
@@ -859,18 +934,26 @@ public sealed partial class Simulation
         }
     }
 
+    double[]? classDemand;
+
+    double[] ClassDemand()
+    {
+        int ng = Data.MarketGoods.Count, nc = Data.PopClasses.Count;
+        var demand = new double[nc * ng];
+        for (int c = 0; c < nc; c++)
+            foreach (var (id, v) in Data.PopClasses[c].Demand)
+            {
+                int g = Data.MarketGoods.IndexOf(id);
+                if (g >= 0) demand[c * ng + g] = v;
+            }
+        return demand;
+    }
+
     void ScaleDemand(MarketWork w)
     {
         var ms = State.Markets!;
         int ng = w.Goods;
         for (int i = 0; i < w.Dn.Length; i++) w.Dn[i] = w.RawDemand[i] * ms.DemandScale[i % ng] + w.InputNeed[i];
-    }
-
-    /// <summary>Normal availability: a month's demand plus normal stock (food: what feeds the people to the harvest).</summary>
-    double Norm(MarketWork w, int m, int g)
-    {
-        if (Data.MarketGoods[g].Food) return w.FoodNeed[m] * MonthsToHarvest(Date.Month) / 12.0;
-        return w.Dn[m * w.Goods + g] * (1 + Data.MarketGoods[g].Cover);
     }
 
     /// <summary>One month of the markets: goods arrive, are made, traded along the links, priced and consumed.</summary>
@@ -884,6 +967,7 @@ public sealed partial class Simulation
         {
             var mk = ms.List[m];
             mk.Margin = mk.Tolls = 0;
+            w.FoodOut[m] = 0;
             for (int g = 0; g < ng; g++)
             {
                 int i = m * ng + g;
@@ -896,17 +980,20 @@ public sealed partial class Simulation
                 w.Q[i] = q;
                 if (g == fg)
                 {
-                    if (mk.Arriving[g] > 0) DeliverFood(net, m, mk.Arriving[g]);
+                    if (mk.Arriving[g] > 0) DeliverFood(w, net, m, mk.Arriving[g]);
                     mk.Arriving[g] = 0;
                     w.A[i] = FoodIn(net, m);
+                    w.Norm[i] = w.FoodNeed[m] * w.FoodMonths / 12.0;
                 }
                 else
                 {
                     mk.Stock[g] += mk.Arriving[g];
                     mk.Arriving[g] = 0;
                     w.A[i] = mk.Stock[g] + q;
+                    w.Norm[i] = w.Dn[i] * (1 + Data.MarketGoods[g].Cover);
                 }
                 w.E[i] = w.A[i];
+                w.Pc[i] = PriceAt(g, w.E[i], w.Norm[i]);
                 mk.Exports[g] = mk.Imports[g] = 0;
             }
             w.LandUsed[m] = w.SeaUsed[m] = 0;
@@ -914,26 +1001,45 @@ public sealed partial class Simulation
         if (money)
             foreach (var c in State.Countries)
                 if (c.Trade != null) { c.Trade.Customs = c.Trade.Tolls = 0; Array.Clear(c.Trade.CustomsByGood); }
+        Array.Clear(w.LastX);
+        foreach (var f in ms.Flows)
+        {
+            int key = (f.Link * ng + f.Good) * 2 + (f.From == links0(net, f.Link) ? 0 : 1);
+            if (f.Link < net.Links.Length && key < w.LastX.Length) w.LastX[key] = f.Amount;
+        }
         ms.Flows.Clear();
+        tradeTable = null;
         Array.Fill(w.FlowAt, -1);
+        var links = net.Links;
+        for (int li = 0; li < links.Length; li++)
+        {
+            var l = links[li];
+            w.Open[li] = !w.Besieged[l.A] && !w.Besieged[l.B] && !AtWar(w.Country[l.A], w.Country[l.B]);
+        }
 
         // Trade: passes over the links in fixed order, alternating direction.
-        var links = net.Links;
         for (int pass = 0; pass < D.MarketFlowPasses; pass++)
         {
             bool forward = pass % 2 == 0;
             for (int k = 0; k < links.Length; k++)
             {
                 int li = forward ? k : links.Length - 1 - k;
+                if (!w.Open[li]) continue;
                 var l = links[li];
-                if (w.Besieged[l.A] || w.Besieged[l.B] || AtWar(w.Country[l.A], w.Country[l.B])) continue;
                 for (int g = 0; g < ng; g++)
                 {
                     if (g == fg && !food) continue;
-                    if (!TryFlow(w, l, li, l.A, l.B, g, money)) TryFlow(w, l, li, l.B, l.A, g, money);
+                    double carry = net.Carry[li * ng + g];
+                    double pa = w.Pc[l.A * ng + g], pb = w.Pc[l.B * ng + g];
+                    // Cheap test first: tolls and duties only add to the landed cost.
+                    if (pb > pa + carry) TryFlow(w, l, li, l.A, l.B, g, carry, money, pass == 0);
+                    else if (pa > pb + carry) TryFlow(w, l, li, l.B, l.A, g, carry, money, pass == 0);
                 }
             }
         }
+        if (fg >= 0)
+            for (int m = 0; m < nm; m++)
+                if (w.FoodOut[m] > 0) DrawFood(w, net, m, w.FoodOut[m]);
 
         // Prices, consumption and stocks.
         for (int m = 0; m < nm; m++)
@@ -943,23 +1049,28 @@ public sealed partial class Simulation
             {
                 int i = m * ng + g;
                 var def = Data.MarketGoods[g];
-                double a = g == fg ? FoodIn(net, m) : w.A[i];
-                double norm = Norm(w, m, g);
-                double price = PriceAt(g, a, norm);
-                mk.Price[g] = price;
-                mk.Avail[g] = a;
+                double a = w.A[i], norm = w.Norm[i];
                 if (g == fg)
                 {
+                    // In the harvest month the food in hand is the last of the old year: the price waits for the new.
+                    if (food || !money) { mk.Price[g] = money ? PriceAt(g, a, norm) : 1; mk.Avail[g] = a; }
                     mk.Supply[g] = w.FoodHarvest[m] / 12;
                     mk.Demand[g] = w.FoodNeed[m] / 12;
                     mk.Consumed[g] = mk.Spoiled[g] = 0;
                     mk.Met[g] = 1;
                     continue;
                 }
+                double price = PriceAt(g, a, norm);
                 double d = w.Dn[i];
-                double eat = Math.Min(a, d * Math.Pow(price, -def.Elasticity));
+                // Demand at the price: D·P^(−ε), which is D·(available / normal) unless the price is at a bound.
+                var gc = Goods()[g];
+                double ratio = norm > 0 ? a / norm : 0;
+                double want = price <= gc.Min ? d * gc.RatioAtMin : price >= gc.Max ? d * gc.RatioAtMax : d * ratio;
+                double eat = Math.Min(a, want);
                 double rest = a - eat;
                 double spoil = rest * def.Spoilage;
+                mk.Price[g] = price;
+                mk.Avail[g] = a;
                 mk.Supply[g] = w.Q[i];
                 mk.Demand[g] = d;
                 mk.Consumed[g] = eat;
@@ -974,6 +1085,8 @@ public sealed partial class Simulation
         }
     }
 
+    static int links0(MarketNet net, int li) => li < net.Links.Length ? net.Links[li].A : -1;
+
     double FoodIn(MarketNet net, int m)
     {
         double s = 0;
@@ -984,59 +1097,65 @@ public sealed partial class Simulation
     /// <summary>
     /// Tries to move good g from market a to b along link l: if the price at b beats the landed cost, move half the
     /// quantity that would close the gap (linearised with both ends' elasticities), within the carriers' spare loads
-    /// and half of what a has. Returns true if goods moved.
+    /// and half of what a has. In the first pass merchants also keep last month's trade going: they move the mean of
+    /// that and the gap-closing quantity, never more than closes the gap, so a steady trade feeding a steady demand
+    /// closes its gap instead of leaving half of it open. Returns true if goods moved.
     /// </summary>
-    bool TryFlow(MarketWork w, MarketLink l, int li, int a, int b, int g, bool money)
+    bool TryFlow(MarketWork w, MarketLink l, int li, int a, int b, int g, double carriage, bool money, bool first)
     {
         int ng = w.Goods, ia = a * ng + g, ib = b * ng + g;
         double aPhys = w.A[ia];
         if (aPhys <= 1e-9) return false;
-        double na = Norm(w, a, g), nb = Norm(w, b, g);
+        double na = w.Norm[ia], nb = w.Norm[ib];
         if (nb <= 0) return false;
         int ca = w.Country[a], cb = w.Country[b];
-        if (Blocked(ca, cb, a, g)) return false;
+        if (ca != cb && Blocked(ca, cb, a, g)) return false;
         var ms = State.Markets!;
-        double pa = PriceAt(g, w.E[ia], na), pb = PriceAt(g, w.E[ib], nb);
+        double pa = w.Pc[ia], pb = w.Pc[ib];
         double toll = ms.List[a].Toll;
         var (dOut, dIn) = Duties(ca, cb, a, g);
-        double carriage = Carriage(l, g);
         double m = 1 + toll + dOut + dIn;
         double landed = pa * m + carriage;
         if (pb <= landed * (1 + 1e-9) + 1e-12) return false;
 
-        var (pmin, pmax) = PriceBounds(g);
+        var gc = Goods()[g];
         double ea = Elasticity(g, na > 0 ? w.E[ia] / na : 2), eb = Elasticity(g, w.E[ib] / nb);
-        double aEff = na > 0 ? Math.Min(w.E[ia], na * Math.Pow(pmin, -ea)) : 0;
-        double bEff = Math.Max(w.E[ib], nb * Math.Pow(pmax, -eb));
+        // Near a price bound the price barely moves with quantity: treat the stock as large there.
+        double aEff = na > 0 ? Math.Min(w.E[ia], na * gc.RatioAtMin) : 0;
+        double bEff = Math.Max(w.E[ib], nb * gc.RatioAtMax);
         double da = aEff > 0 ? pa / (ea * aEff) : 0;
         double db = pb / (eb * bEff);
         double xStar = (pb - landed) / (db + m * da);
-        double x = Math.Min(0.5 * xStar, 0.5 * aPhys);
-        double perUnit = LoadsPerUnit(g);
+        int key = (li * ng + g) * 2 + (a == l.A ? 0 : 1);
+        double x = first ? Math.Min(xStar, 0.5 * (xStar + w.LastX[key])) : 0.5 * xStar;
+        x = Math.Min(x, 0.5 * aPhys);
+        double perUnit = gc.Loads;
         bool bySea = l.Mode == LinkMode.Sea;
         var cap = bySea ? w.SeaCap : w.LandCap;
         var used = bySea ? w.SeaUsed : w.LandUsed;
-        double spare = Math.Max(0, cap[a] - used[a]) + Math.Max(0, cap[b] - used[b]);
+        double spareA = Math.Max(0, cap[a] - used[a]), spare = spareA + Math.Max(0, cap[b] - used[b]);
         if (perUnit > 0) x = Math.Min(x, spare / perUnit);
-        if (x <= 1e-9 || x * Math.Max(1e-9, perUnit) < 1e-9) return false;
+        if (x <= 1e-9) return false;
 
         // Move the goods: they leave now and arrive next month.
         double loads = x * perUnit;
-        double fromA = Math.Min(loads, Math.Max(0, cap[a] - used[a]));
+        double fromA = Math.Min(loads, spareA);
         used[a] += fromA;
         used[b] += loads - fromA;
         w.A[ia] -= x;
         w.E[ia] -= x;
         w.E[ib] += x;
+        w.Pc[ia] = PriceAt(g, w.E[ia], na);
+        w.Pc[ib] = PriceAt(g, w.E[ib], nb);
         var mkA = ms.List[a];
         var mkB = ms.List[b];
-        if (g == FoodGood) DrawFood(Net(), a, x);
+        if (g == FoodGood) w.FoodOut[a] += x;
         mkB.Arriving[g] += x;
         mkA.Exports[g] += x;
         mkB.Imports[g] += x;
 
         // Money: tolls to the town's holder, customs to the crowns, the margin to the importing town (or the staple).
-        double uv = UnitValue(g);
+        double uv = gc.UnitValue;
         double value = x * pa * uv;
         double tollPaid = value * toll, outPaid = value * dOut, inPaid = value * dIn;
         double margin = D.MarketMarginShare * (pb - landed) * x * uv;
@@ -1047,23 +1166,23 @@ public sealed partial class Simulation
             if (tr >= 0) TradeOf(tr).Tolls += tollPaid;
             if (ca >= 0 && outPaid > 0) { var t = TradeOf(ca); t.Customs += outPaid; t.CustomsByGood[g] += outPaid; }
             if (cb >= 0 && inPaid > 0) { var t = TradeOf(cb); t.Customs += inPaid; t.CustomsByGood[g] += inPaid; }
-            bool stapleExport = ca != cb && ca >= 0 && TradeOf(ca).Staple[g] == mkA.Town;
+            bool stapleExport = ca != cb && ca >= 0 && State.Countries[ca].Trade is { } st && st.Staple[g] == mkA.Town;
             (stapleExport ? mkA : mkB).Margin += margin;
         }
-        int key = (li * ng + g) * 2 + (a == l.A ? 0 : 1);
         int fi = w.FlowAt[key];
         if (fi < 0)
         {
             w.FlowAt[key] = ms.Flows.Count;
             ms.Flows.Add(new LinkFlow
             {
-                Link = li, From = a, To = b, Good = g, Amount = x, PriceFrom = pa, PriceTo = pb, Carriage = carriage,
+                Link = li, From = a, To = b, FromCountry = ca, ToCountry = cb, Good = g, Amount = x, PriceFrom = pa, PriceTo = pb, Carriage = carriage,
                 Toll = toll, DutyOut = dOut, DutyIn = dIn, Value = value, Margin = margin, TollPaid = tollPaid,
                 CustomsOut = outPaid, CustomsIn = inPaid,
             });
         }
         else
         {
+            // A later pass: the record keeps the first pass's prices (the gap that started the trade).
             var f = ms.Flows[fi];
             f.Amount += x; f.Value += value; f.Margin += margin; f.TollPaid += tollPaid; f.CustomsOut += outPaid; f.CustomsIn += inPaid;
         }
@@ -1074,8 +1193,8 @@ public sealed partial class Simulation
     bool Blocked(int ca, int cb, int a, int g)
     {
         if (ca == cb || ca < 0) return false;
-        var t = State.Countries[ca].Trade;
         if (g == FoodGood && State.Countries[ca].GrainExportBan) return true;
+        var t = State.Countries[ca].Trade;
         if (t == null) return false;
         foreach (var e in t.Embargoes)
             if (e.Target == cb && (e.Goods >> g & 1) != 0) return true;
@@ -1088,7 +1207,7 @@ public sealed partial class Simulation
     {
         if (ca == cb) return (0, 0);
         double dOut = 0, dIn = 0;
-        if (ca >= 0 && State.Countries[ca].Trade is { } ta && g < ta.ExportDuty.Length)
+        if (ca >= 0 && State.Countries[ca].Trade is { } ta && g < ta.ExportDuty.Length && ta.ExportDuty[g] > 0)
         {
             bool staple = ta.Staple[g] >= 0 && ta.Staple[g] == State.Markets!.List[a].Town;
             dOut = ta.ExportDuty[g] * (staple ? 1 : 1 - D.CustomsSmuggling);
@@ -1099,21 +1218,21 @@ public sealed partial class Simulation
     }
 
     /// <summary>Food leaves from the market's provinces with most to spare (above the market's mean food per need).</summary>
-    void DrawFood(MarketNet net, int m, double x)
+    void DrawFood(MarketWork w, MarketNet net, int m, double x)
     {
         var provs = net.ProvincesOf[m];
         double food = 0, need = 0;
-        foreach (int p in provs) { food += State.Provinces[p].Food; need += FoodNeed(p); }
+        foreach (int p in provs) { food += State.Provinces[p].Food; need += w.ProvNeed[p]; }
         if (food <= 0) return;
         x = Math.Min(x, food);
         double mean = need > 0 ? food / need : 0, excess = 0;
-        foreach (int p in provs) excess += Math.Max(0, State.Provinces[p].Food - mean * FoodNeed(p));
+        foreach (int p in provs) excess += Math.Max(0, State.Provinces[p].Food - mean * w.ProvNeed[p]);
         double fromExcess = Math.Min(x, excess), rest = x - fromExcess;
         double left = food - fromExcess;
         foreach (int p in provs)
         {
             var ps = State.Provinces[p];
-            double take = excess > 0 ? fromExcess * Math.Max(0, ps.Food - mean * FoodNeed(p)) / excess : 0;
+            double take = excess > 0 ? fromExcess * Math.Max(0, ps.Food - mean * w.ProvNeed[p]) / excess : 0;
             double after = ps.Food - take;
             if (rest > 0 && left > 0) take += rest * after / left;
             take = Math.Min(take, ps.Food);
@@ -1123,11 +1242,11 @@ public sealed partial class Simulation
     }
 
     /// <summary>Food arriving goes to the market's provinces furthest below its mean food per need.</summary>
-    void DeliverFood(MarketNet net, int m, double x)
+    void DeliverFood(MarketWork w, MarketNet net, int m, double x)
     {
         var provs = net.ProvincesOf[m];
         double food = x, need = 0;
-        foreach (int p in provs) { food += State.Provinces[p].Food; need += FoodNeed(p); }
+        foreach (int p in provs) { food += State.Provinces[p].Food; need += w.ProvNeed[p]; }
         if (need <= 0)
         {
             // Nobody lives here to eat it: it waits in the town.
@@ -1137,11 +1256,11 @@ public sealed partial class Simulation
             return;
         }
         double mean = food / need, deficit = 0;
-        foreach (int p in provs) deficit += Math.Max(0, mean * FoodNeed(p) - State.Provinces[p].Food);
+        foreach (int p in provs) deficit += Math.Max(0, mean * w.ProvNeed[p] - State.Provinces[p].Food);
         foreach (int p in provs)
         {
             var ps = State.Provinces[p];
-            double give = deficit > 0 ? x * Math.Max(0, mean * FoodNeed(p) - ps.Food) / deficit : x * FoodNeed(p) / need;
+            double give = deficit > 0 ? x * Math.Max(0, mean * w.ProvNeed[p] - ps.Food) / deficit : x * w.ProvNeed[p] / need;
             ps.Food += give;
             ps.FoodTrade += give;
         }
