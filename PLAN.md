@@ -1,0 +1,466 @@
+# Project 1337: Plan for a grand strategy game in the EU5 style
+
+> Working title only. This is an **original** game in the same genre as EU5 (real-time-with-pause, map-based
+> grand strategy), not a clone. See [§11 Staying original](#11-staying-original).
+
+---
+
+## 0. Summary
+
+- **What:** A real-time-with-pause grand strategy game. You are the ruler of one country on a map split into
+  many provinces, over centuries. For most of the game the crown commands little directly: lords raise the
+  armies, own most of the economy and decide whether to follow you to war. You rule by bargaining, rewarding
+  and slowly building a state that can give orders.
+- **How:** Keep the **pure simulation core** (plain C#, deterministic, runs headless, unit-tested) separate
+  from the **presentation layer** (Godot 4: map rendering, UI, input). Put all content in data files.
+- **Order:** Build the map tech first, then the simulation skeleton, then a small playable loop (economy,
+  war and AI on a small region). Add depth layers (lords and estates, private investment, markets, religion) one at a time after that.
+- **Biggest risk:** scope. EU5 took a large studio years to make. The plan works only if each phase ends
+  in something playable and the "later" list stays later.
+
+---
+
+## 1. Vision and pillars (you fill these in)
+
+Before writing code, write down in one sentence each:
+
+1. **The hook.** What makes this game different from EU5? Some examples: a narrower region
+   with deeper simulation, a fictional world, a single theme (trade, religion, colonization), shorter
+   sessions, or a stronger character/dynasty layer.
+   **Hook: the powerless sovereign.** You play a ruler whose power is borrowed. At the start the
+   crown commands only its own lands, troops and hired companies. Lords decide whether there is a war, whether
+   they join and how they fight; they build the castles and own most of the economy; and the crown's laws reach
+   only as far as lords enforce them. The arc of a campaign is whether the crown buys, builds or bargains its
+   way to command, shares power, or loses it. Conquest changes who the lords answer to, not who the lords are.
+   How weak a ruler is depends on the realm and the date, not on a switch called absolutism (see the nuances
+   in §5.1). See D9–D11, §5.1 and §5.2.
+2. **Setting and start date.** The folder name suggests 1337. Historical or fictional? (Decision D2.)
+3. **Session length.** A full campaign of 400+ years, or a tighter 100–150 year arc?
+4. **Explainability.** Recommended as a fixed pillar: *every number in the UI can be hovered to see where
+   it comes from.* This genre depends on it, and it shapes the architecture (see §3.5).
+5. **Rule through others.** Fixed pillar: *until the crown
+   builds the means to command, the player asks, bargains and rewards instead of ordering, and every refusal
+   comes with its reasons.*
+6. **History before fun.** Fixed pillar: *when historical realism and fun conflict, realism wins.* A ruler
+   has only the power that rulers of that realm and time had, even when that frustrates the player. Playtests
+   check that the player can see why things happen (pillar 4) and that the results are plausible (§9), not
+   whether they are enjoyable.
+
+---
+
+## 2. Decisions to make first
+
+| #  | Decision | Recommendation | Why / trade-off |
+|----|----------|----------------|-----------------|
+| D1 | Engine and language | **Godot 4 (.NET build) + C#** | Godot's UI system copes with the genre's many panels, tables and tooltips. C# is fast enough for the sim if it is written data-oriented. You already have the .NET 8 SDK; Godot is a free download. *Alternative:* Rust + Bevy (you have Rust): faster, but the UI tooling is much weaker and the engine API still changes often. *Alternative:* TypeScript + WebGL: easy to share, lower performance ceiling. |
+| D2 | Setting | **Prototype on a small fictional test map; make the final setting decision before Phase 8** | A historical 1337 map needs a lot of research and hand-drawn province data. Starting fictional keeps map work from blocking the systems work. The map pipeline is the same either way. |
+| D3 | Map scale | Prototype ~200 provinces → MVP region 300–800 → full game 3,000–10,000 | EU5 has tens of thousands of locations. You don't need that. Fewer, more meaningful provinces are also better gameplay. |
+| D4 | Multiplayer | **No multiplayer in v1, but keep the sim deterministic** | Lockstep multiplayer needs bit-exact determinism, which in practice means **fixed-point math** in the sim. If multiplayer is "maybe someday", use a `Fixed` number type from day one, because it is very hard to retrofit. If it is "never", `double` plus same-machine determinism tests is enough. |
+| D5 | Population model | **Pop groups + jobs.** Pop groups per location, keyed by (class, culture, religion). The land and the buildings on it offer jobs for particular classes, pops fill those jobs, and output comes from filled jobs, not from headcount. | The deepest option: unemployment, labour shortages and class conflict come out of the rules instead of being scripted. It is also the heaviest system in the game, so build it in steps: jobs at fixed prices first (Phase 3), wages and building ownership with the estates (Phase 6), market prices last (Phase 7). Keep groups aggregated (5–20 per location) and job matching simple (the best-paying jobs fill first; no individual workers). |
+| D6 | Art direction | **Stylized 2D "paper map"** (parchment, ink borders, painted terrain) | A solo developer can make it and it looks distinctive. A realistic 3D terrain globe is a large art and tech investment. |
+| D7 | Modding | **Yes, data-driven from day one** | It costs almost nothing early and enforces a clean content/code split. |
+| D8 | Team | Solo? Contract an artist or composer later? | This changes how much of the art and audio budget is placeholder. |
+| D9 | Who builds and who fights | **Every building has an owner: the Crown (the player), a lord (D10), the church or a town.** The player builds only on crown land. Owners keep their buildings' profits and reinvest them through the same `BuildBuilding` command. **Armies are assembled, not recruited:** lords' levies and retinues, companies hired under contract, and troops from the crown's own lands. A **standing army** is a later reform that needs money and state capacity. **Castles** belong to whoever built them: privileges decide whether lords may build them, and the crown can license, seize or demolish them. The player steers the rest with taxes, laws, charters, privileges and patronage. | Matches the period: the state took a small share of output (in England roughly 2–3% of national income in peacetime and 4–6% in war before 1688, about 9% by the 1710s) and spent most of it on war, debt and patronage, not on building. Lords, the church, towns, merchants and peasants did most of the building, and lords' men and hired contractors did much of the fighting; state-paid standing armies mostly date from the later 1600s. It also stops the player micromanaging every mill and castle. Indirect control will frustrate some players, which is accepted (pillar 6), but the levers must be visible (pillar 4). The crown's share can grow or shrink over the campaign (§5.1). Use your own names for the estates and levers (§11). |
+| D10 | Local lords | **Lords are entities in every country.** Each holds whole locations and has a house, culture, religion, treasury, retinue, castles, privileges and loyalty to a liege. Vassal states are the same thing at the top of one autonomy scale, not a separate system. Minor gentry stays a pop class; the church and towns stay aggregated estates at first. | Makes countries different inside (a realm of a few great magnates plays differently from one of many small lords) and lets conquest and betrayal work the way they did. Cost: tens of extra AI agents per country and more UI. Keep lords coarse (roughly 5–40 per country), run their AI monthly and staggered, and give every decision readable reasons. |
+| D11 | What the player commands | **Only what the crown holds or pays for:** crown lands, crown troops, hired companies, and later a standing army and royal officials. Everything else is asked for: lords' backing for a war, their contingents and how they fight, consent to new taxes, and enforcement of laws on their lands. Command is bought over the campaign as the state grows (§5.1). | Matches the period: in much of Europe lords expected a say in war and taxes, limited their service, fought private wars and led their own contingents. Some players will find this frustrating; that is accepted (pillar 6). The player still needs ways to persuade (grant, pay, marry, appoint, threaten), and lords' decisions must be readable, with warnings before refusals (pillar 4). Prototype it early (Phase 4b). Vary it by realm (nuances in §5.1): some rulers, such as the Ottoman sultan with household troops and centrally assigned land grants, start much stronger. |
+
+---
+
+## 3. Technical architecture
+
+### 3.1 Repository layout
+
+```
+/sim            C# class library: the whole game simulation. NO Godot references.
+/sim.tests      xUnit: unit tests + determinism + long headless soak runs
+/game           Godot project: map rendering, UI, input, audio. References /sim.
+/tools          Python scripts: map pipeline (bitmap → adjacency/centroids/etc.), data validators
+/data           Moddable content: map images, provinces, countries, goods, buildings, laws, events
+/docs           Design docs per system (one short doc per system before building it)
+```
+
+### 3.2 Simulation and presentation split
+
+- The **sim** owns all game state and changes it only by processing **commands** (`DeclareWar`,
+  `MoveArmy`, `BuildBuilding`…) at tick boundaries. The player and the AI send the **same commands**.
+  This gives you AI/player symmetry, replays, easy debugging and a path to multiplayer.
+- The **view** reads the state and listens to **sim events** (`BattleEnded`, `ProvinceOwnerChanged`)
+  to update the map and UI. It never changes sim state directly.
+- The sim runs on the main thread at first, but keep it pure so it can move to a worker thread later.
+
+### 3.3 Time and ticks
+
+- One **daily tick** handles movement, battles, sieges and construction progress.
+- A **monthly pulse** handles the economy, pop growth and AI strategy. Spread the AI across days
+  (`countryId % 30`) so no single day is heavy.
+- A **yearly pulse** handles slow things such as tech spread and demographics.
+- Five speeds plus pause. Speed sets ticks per second, and the top speed runs as fast as the CPU allows.
+
+### 3.4 Data model
+
+- Store entities as **integer IDs into flat arrays** (`Location[]`, `Country[]`, `Lord[]`, `Army[]`, `PopGroup[]`, `Building[]`),
+  not as object graphs. This is cache-friendly and makes save/load easy.
+- No Godot `Node` per province. The map is one mesh and one shader (§4).
+- Iterate in a **stable order** (no `Dictionary` iteration in sim logic) and use **one seeded RNG**
+  per sim. This is required for determinism.
+
+### 3.5 The modifier system (core of the genre)
+
+Nearly every number in the game is *base value × stacked modifiers from many sources*. Build this
+system early and make it general:
+
+- **Modifier types**: id, additive or multiplicative, display format (`+10%`, `+0.5`).
+- **Sources**: building, law, ruler trait, terrain, event, estate privilege…
+- **Scopes**: country, location (and later character, army).
+- Totals are cached and recalculated when something marks them dirty.
+- **Each computed value can return its breakdown.** The UI tooltips need this
+  (the "explainability" pillar).
+
+### 3.6 Content and scripting
+
+- Content goes in text data files (YAML or JSON5; pick one). Load it all at startup and run a
+  **validator** that checks references, so a typo in a building id fails loudly.
+- Events and decisions need **triggers** (conditions) and **effects** (actions). Start with a
+  small fixed set implemented in C# and referenced by name from data. Grow it into a mini-DSL only when
+  the content needs it.
+
+### 3.7 Save and load
+
+- Build it in **Phase 2**, not at the end. Serialize the sim state only (the view rebuilds itself).
+- Put a version number in the save format from the first save.
+
+---
+
+## 4. Map: pipeline and rendering
+
+**Source data**
+- `provinces.png`: each province has a unique flat RGB color (no anti-aliasing).
+- `provinces.yaml`: color → id, name, terrain, climate, resource, etc.
+- Optional: heightmap, terrain/biome texture, rivers layer, sea zones in the same bitmap.
+
+**Preprocessing (`/tools`, Python)**
+- Check that every color is defined, every definition is used, and there are no stray pixels.
+- Compute **adjacency** (including straits and sea crossings), **centroids**, pixel area, bounding
+  boxes, and coastal flags.
+- Export a compact **province ID texture** (index encoded in RG channels) plus a binary/JSON graph file.
+
+**Rendering (Godot shader)**
+- Sample the ID texture (nearest filtering) → province index → look up the color in a small
+  **palette texture** (one texel per province).
+- **Changing map mode = rewriting the palette texture**, which is cheap at any map size. Planned map
+  modes: political, terrain, economy, culture, religion, diplomatic, grip (§5.2).
+- **Borders:** compare neighbouring texels' IDs (and owners) in the shader. Smoother borders (via a
+  distance field) can come later as polish.
+- **Selection and hover:** pass the province id as a shader uniform.
+- **Picking:** on click, convert screen → map pixel, then read the ID from the CPU-side copy. No physics needed.
+- Later: terrain at close zoom and flat political colors at far zoom, country name labels curved to
+  fit their territory, fog of war, unit tokens at centroids.
+
+**Content tooling:** drawing thousands of provinces by hand is slow. Use the test map until the
+systems are solid. Use public-domain geography (e.g. Natural Earth coastlines/rivers) as a base and
+draw your own province borders on top. Never use another game's map files.
+
+---
+
+## 5. Game systems: MVP and later
+
+| System | MVP (playable loop) | Later depth |
+|--------|---------------------|-------------|
+| **Geography** | Provinces, terrain, adjacency, sea zones | Location → province → area → region hierarchy, rivers, straits, climate/winter |
+| **Countries** | Owner, capital, treasury, manpower, color | Government types, laws, ruler and heir characters, dynasties |
+| **Economy** | Output from filled jobs at fixed goods prices, taxes as a share of output, army upkeep, buildings | Building ownership and estate investment (D9), wages, **goods and markets** (supply/demand prices), trade routes, building chains, inflation/loans |
+| **Population** | Pop groups (class/culture/religion) with growth; **jobs v1**: land and building jobs per class, unemployment | Wages and living standards, needs, satisfaction, migration toward jobs, assimilation/conversion |
+| **Authority** | – | **Grip** (§5.2): how firmly each location's holder runs it, spreading from the holder's seats and slowed by terrain; it scales what the holder collects and raises there, and lords' compliance decides what reaches the crown. Unrest, rebels; laws reach lords' lands only as far as lords enforce them (D11) |
+| **Social classes** | – | Estates with power, satisfaction and their own treasuries; estates own and build buildings (D9); privileges as trade-offs. The nobility is made of individual lords (D10); the church and towns stay aggregated |
+| **Lords** | – | Lords as entities (D10): holdings, privileges, loyalty, levies, castles, defection, conquest that keeps local lords (§5.1) |
+| **Military** | Recruit armies, move (A* on the province graph), battles (dice + modifiers), sieges, occupation | Unit types, generals, attrition, supply, navies and naval combat; lords' levies and retinues, hired companies, a standing army as a reform (D9); lords' contingents take objectives, not orders (D11) |
+| **War and peace** | Declare war, war score, peace treaty (take provinces, pay gold) | Casus belli and war goals, alliances joining wars, separate peace, truces; lords' backing for wars, lords' own raids and private wars (D11) |
+| **Diplomacy** | – | Opinion, alliances, marriages, subjects/vassals (the top of the lords' autonomy scale, D10), coalitions against aggressive expansion |
+| **Religion and culture** | Tag on each location (for map modes) | Tolerance, conversion, cultural acceptance, religious events |
+| **Progress** | – | Tech/advancements, innovations spreading geographically |
+| **Narrative** | – | Events, decisions, multi-year "situations", country missions |
+| **Society** | – | Your own version of society/value sliders (design it as your own system, not a copy) |
+| **AI** | Recruit, declare war on weaker neighbours, move armies, sue for peace, balance the budget | Diplomacy, long-term goals, personalities, difficulty levels |
+
+### 5.1 Crown and lords (design sketch)
+
+Historical baseline: until the late 1600s most rulers governed through local lords. The game stresses how
+little a ruler could command (pillars 5 and 6), with these nuances:
+
+- **It varies by realm.** The weak sovereign fits France, the Empire, Poland-Lithuania and much of the Latin
+  West. England's crown was relatively strong for the West but still had to bargain with Parliament for money.
+  The Ottoman sultan started far stronger, with household troops and land grants that were his to assign and
+  not hereditary in principle. Machiavelli drew this contrast himself (*The Prince*, ch. 4): the King of France
+  among barons who have their own subjects, the sultan among servants.
+- **Rulers had real rights but little reach.** War and peace, justice, coinage and appointments were royal
+  rights in principle. What rulers lacked was the means to carry them out without the lords, towns and local
+  officials who did the work.
+- **Control grew by degrees, long before absolutism.** Crowns bought command one piece at a time: armies
+  raised by contract (England in the 1300s), standing paid companies (France from 1445), royal officials and
+  royal castles.
+- **Absolutism co-opted lords rather than removing them.** Nobles became officers, officials and courtiers and
+  kept their local power: French colonels often owned their regiments, and Prussian landowners became officers
+  while keeping their serfs.
+- **The trend ran both ways.** Poland-Lithuania's magnates grew stronger, the German princes won the right to
+  make foreign alliances in 1648, and Ottoman provincial notables gained power in the 1700s.
+
+**Open: how to implement the nuances.** Probably per-realm starting values (crown grip §5.2, privileges, how
+much of the army is the crown's own, D11) and per-realm paths rather than one global rule, but this is still
+to be decided.
+
+- **Holdings.** Every location is held by the crown (its domain) or by a lord. The holder owns most buildings
+  there, collects local dues and raises troops there. The crown gets what the lord's privileges oblige them to pay,
+  as far as the lord complies (§5.2).
+- **Privileges** are per lord, with country-wide defaults set by laws: raise troops, build castles, collect
+  taxes, hold courts, mint coin, conduct their own diplomacy. Granting one buys loyalty; revoking one costs
+  loyalty and may provoke a revolt.
+- **Loyalty** is a score with a breakdown: the liege's strength and legitimacy, privileges, patronage, shared
+  culture and religion, marriages, rivals at court, and what enemies are offering. Lords compare their liege with
+  the alternatives using the same utility AI as countries (§7).
+- **Betrayal.** A disloyal lord can refuse the levy, hold back in battle, open a castle's gates, defect to an
+  invader with their lands, back a pretender or revolt. Each is an event with reasons, and the player gets
+  warning signs first.
+- **Conquest changes the liege, not the lord.** When a location changes hands, its lord comes with it and
+  decides whether to submit, resist or flee. The conqueror can confirm them (cheap, but loyalty starts low),
+  replace them with their own followers (costly, causes unrest, and other lords notice) or take the land into the
+  domain. A peace treaty can transfer a lord, not only provinces.
+- **War needs backing.** Declaring war is a proposal to the realm. Each lord scores it (gain, plunder,
+  grievances against the target, distance, risk), and their support decides how many contingents come and how
+  soon. Some realms also need an assembly's consent. The crown can go to war without backing, but then only
+  with its own troops and hired companies.
+- **Lords make their own wars.** Lords raid and feud with neighbours, foreign or domestic. The crown can stop
+  them, ignore them or join in, and a border lord's raid can drag the whole realm into war.
+- **Objectives, not orders.** The player commands crown troops and hired companies directly. Lords'
+  contingents are given objectives (besiege this, defend that, raid there) with incentives such as land,
+  plunder or pay, and each lord decides whether to follow, pursue its own goal or go home. Service is limited:
+  contingents leave when their time is up unless paid to stay. Every regiment records its source, so a lord who
+  defects takes their men along.
+- **Hired companies** are paid monthly and desert, plunder or change sides when unpaid.
+- **Policy reach.** Laws apply on crown land as far as the crown's grip reaches (§5.2), and only partly on
+  lords' lands, depending on their loyalty and privileges. In some realms new taxes need an assembly's
+  consent, bought with privileges.
+- **Vassal states** are lords with high autonomy, their own foreign policy and their own lords beneath them
+  (one level of nesting at first).
+- **Crown tools for centralising:** grow the domain (a house dies out, lands confiscated after a revolt,
+  purchase, marriage), royal officials, courts and royal castles (which extend crown grip, §5.2), contracts
+  with captains, crown-paid troops, a standing army, licensing or demolishing castles, and drawing lords into
+  the officer corps and the court. Each step moves something from asking to ordering, and costs lords' goodwill.
+- **Scale:** lords stay coarse (roughly 5–40 per country), and their AI runs monthly and staggered (§3.3).
+
+### 5.2 Grip: how firmly places are held (design sketch)
+
+How much a ruler gets from a place depends on two separate questions, and the game keeps them apart:
+
+1. **How firmly does the holder run the place?** Geography and local conditions decide this: **grip**.
+2. **How much does the holder pass up to the crown?** The relationship decides this: **obligation** and
+   **compliance**.
+
+Delegating to a local lord was one answer to the first question: a ruler could not run a valley weeks away, so a
+lord who lived there did, and kept most of what it yielded. Modelling only loyalty would lose that, and with it a
+choice at the centre of the hook: rule a place directly or grant it to a lord.
+
+- **Grip** is a value from 0 to 1 per location and belongs to whoever holds it: the crown, a lord, and later a
+  town or the church. It spreads from the holder's **seats**: a lord's castle or residence; the crown's capital,
+  royal castles and officials' seats. The cost of the way there uses terrain `movement_cost`; rivers, roads and
+  sea links make it cheaper later. Local modifiers then apply: a castle in the location, unrest, war damage, and
+  whether the holder shares the people's culture and religion. A lord with compact lands has strong grip. A
+  magnate with scattered lands, or the crown in a distant province, has weak grip.
+- **Obligation** is what a lord owes, set by privileges: a share of dues, a levy, castle service. **Compliance**
+  is how much of it they actually deliver.
+- **Who gets what.** On crown land the crown collects `output × crown grip`. On a lord's land the lord collects
+  `output × lord grip`; the crown gets `output × lord grip × owed share × compliance`, and the rest goes to the
+  lord's treasury (D9). Troops follow the same pattern, with the levy in place of dues.
+- **Dues and levies comply differently.** Compliance with dues follows loyalty and privileges and is fairly
+  steady. Compliance with the levy follows the war-backing score (§5.1), because lords judged each war on its
+  merits: feudal service often had limits on length and on service abroad, and in 1297 the earls of Norfolk and
+  Hereford refused to serve in Gascony.
+- **Rule directly or grant.** A location's tooltip shows both: what the crown gets holding it and what it would
+  get through a given lord (dues, levy, loyalty from the grant). A distant conquest held directly yields little
+  because crown grip there is weak; granted, it yields a smaller share of a larger take, plus troops and
+  goodwill.
+- **Royal officials** are a kind of holder: appointed, salaried and not hereditary. They comply better than lords
+  but cost money and can be corrupt, and their seats extend crown grip. Officials and royal castles are how the
+  crown's own grip grows: centralising means building crown capacity, not only keeping lords loyal.
+- **Distance from the crown to a lord's seat** affects the lord's loyalty and how fast the crown can enforce or
+  punish, not the lord's own grip. If both loyalty and the crown's take fall with distance, border lords are hit
+  twice. Decide whether that is intended (border lords were often semi-independent) and tune it in observer
+  games.
+- **Grip drives more than money and troops:** unrest and revolt risk, how fully a law applies (policy reach,
+  §5.1), construction speed, conversion and assimilation, banditry, and how quickly a conquest is really held.
+- **Later inputs:** seasons and winter, roads, surveys (only assessed wealth can be taxed), and how far the
+  local economy runs on coin.
+- **Implementation.** Search outward from each holder's seats over the adjacency graph, capped at a distance,
+  monthly and only when something changed; 5–40 lords per country with 1–3 seats each keeps it cheap. Call it
+  `Grip` in code, not control: `ProvinceState.Controller` already means military occupation. It adds one
+  multiplier and one split step to the existing tax, production and manpower functions, and each step shows in
+  the breakdown tooltip.
+
+---
+
+## 6. Roadmap
+
+Rough sizes assume **one developer, part-time**. Treat them as orders of magnitude, not commitments.
+
+### Phase 0: Setup (days)
+- Make decisions D1–D8. Write the pillars (§1).
+- Set up the repo layout (§3.1), the Godot .NET project, the sim library and the test project, and get it building.
+- Hand-draw a ~200-province test map (two small continents, some sea, a few lakes).
+- **Done when:** `dotnet test` passes, and the Godot project opens and runs an empty scene.
+
+### Phase 1: Map prototype (2–4 weeks)
+- Map preprocessing script, ID texture, palette shader, borders, pan/zoom camera, hover and click picking.
+- Two map modes (political, terrain) using placeholder data.
+- Stress test: a generated 5,000-province map.
+- **Done when:** clicking a province shows its name and owner, map modes switch instantly, and the
+  5k-province map holds 60 fps.
+
+### Phase 2: Simulation skeleton (2–4 weeks)
+- Data loading and validation, entity arrays, tick loop with date/speed/pause, command queue,
+  sim events, modifier system, **save/load**, seeded RNG.
+- A headless runner: `sim run --years 100 --seed 42`.
+- **Determinism test:** two runs with the same seed give the same state hash (runs in CI).
+- **Done when:** the date advances in the UI, you can save and reload mid-game, and the determinism test passes.
+
+### Phase 3: Economy v1 (3–5 weeks)
+- Pop groups and growth. **Jobs v1:** each location offers land jobs from its terrain and resource, buildings add
+  jobs for given classes, pops fill the best jobs open to them, and the rest are unemployed. Output comes from
+  filled jobs at fixed goods prices, taxes are a share of output, and the budget runs monthly. No wages yet.
+- UI: top bar (date, speed, treasury, manpower), province panel, country panel, **tooltip breakdowns**.
+- **Done when:** a country's treasury rises and falls for reasons you can trace in tooltips, and a new
+  building only pays off if the location has the workers to staff it.
+
+### Phase 4: War and AI v1, the MVP (6–10 weeks)
+- Armies, recruitment, pathfinding, battles, sieges, occupation, war declaration, war score, peace treaty UI.
+  Recruitment can stay direct for the MVP, but every regiment records its source (crown, lord or company) so
+  levies can replace it in Phase 6.
+- AI v1 using the same commands as the player.
+- Main menu, country selection, save/load menu.
+- **Done when:** you can start as any country, conquer neighbours, lose to AI that fights back, and run
+  a 100-year observer game without crashes. **This is the first real playtest.**
+
+### Phase 4b: Hook prototype (3–5 weeks)
+- A rough version of D11, because the hook depends on it: 3–8 lords per country holding locations, loyalty
+  with reasons, wars that need backing, and contingents that take objectives and go home when their service ends.
+- **Done when:** observer runs show lords backing, refusing, defecting and going home in ways that fit the
+  period (§9), and a player can tell from the tooltips why each lord did what it did. Judge it by plausibility,
+  not fun (pillar 6): if it doesn't hold up against the history, rework the model.
+
+### Phase 5: Diplomacy (4–6 weeks)
+- Opinion, alliances with calls to arms, truces, coalitions against aggressive expanders. (Subjects move to
+  Phase 6, because they are high-autonomy lords: D10.)
+- AI diplomatic evaluation that shows its **reasons** ("Will accept: +20 shared rival, −15 distance").
+
+### Phase 6: Depth layer A: people and authority (10–16 weeks)
+- Lords in full (D10, D11, §5.1), building on the Phase 4b prototype: holdings, privileges, loyalty with
+  reasons, levies and hired companies, castles, private wars, policy reach, defection, conquest that keeps
+  local lords, vassal states as high-autonomy lords.
+- Estates and privileges. Building ownership (D9): lords, the church and towns take their buildings' profits
+  and build new ones through the same commands as the player. Wages and living standards feed satisfaction.
+- Grip spreading from each holder's seats, with the crown's share set by obligation and compliance (§5.2);
+  royal officials as holders. Unrest and rebels, migration; grip, culture and religion map modes.
+- **Done when:** a 100-year observer game shows realms centralising, fragmenting and changing hands, and
+  every defection or revolt can be traced to its reasons in tooltips.
+
+### Phase 7: Depth layer B: economy and narrative (8–12 weeks)
+- Goods and markets with prices (wages and building profits now follow them), trade between markets, technology/innovation spread,
+  event/decision scripting with the trigger/effect system.
+
+### Phase 8: Content (open-ended)
+- Final map (historical 1337 or a fictional world), countries, characters, events, balance passes using
+  headless runs (watch for runaway "blob" countries and economic collapse).
+
+### Phase 9: Polish and release
+- UI/UX overhaul, terrain art, map labels, audio and music, tutorial, performance profiling, modding docs,
+  store page.
+
+**The MVP (Phases 0–4) is several months of part-time work. The full list is years.** Re-check
+scope after every phase.
+
+---
+
+## 7. AI approach
+
+- **Utility-based scoring**, not scripted behaviour trees. Each option (war target, building, alliance)
+  gets a score from weighted factors, and personalities are different weights.
+- **Four layers**:
+  - **Strategic:** monthly and staggered. Picks rivals, war targets and the budget split.
+  - **Operational:** daily, cheap. Assigns armies to defend, siege or hunt, and plans paths.
+  - **Diplomatic:** answers proposals. Always produces a readable list of reasons.
+  - **Lords:** monthly and staggered, and whenever asked. Each lord weighs loyalty to its liege against the
+    alternatives, whether to back a war, which objective to follow, when to go home and what to build, with
+    the same kind of reasons list.
+- Use headless AI-only games as your main balance and regression tool from Phase 4 onward.
+
+---
+
+## 8. UI plan
+
+This genre is largely UI. Budget for it from the start.
+
+- **MVP screens:** top bar, province panel, country panel, army panel, war/peace dialog, map-mode bar,
+  notifications/outliner, main menu, country select, save/load.
+- **Tooltips everywhere**, nested (hover a term inside a tooltip to get another tooltip) once the
+  basics work.
+- Build a small set of reusable widgets early: stat row with breakdown tooltip, sortable table,
+  icon+value, modal dialog. Every panel then becomes a composition of these.
+- Write UI theme constants (fonts, colors, spacing) in one place so the art pass later is a reskin,
+  not a rewrite.
+
+---
+
+## 9. Testing and tooling
+
+- **Unit tests** for formulas (combat, income, pop growth, modifier stacking).
+- **Determinism test** (Phase 2 onward).
+- **Soak test:** a headless 200–400 year AI-only run on every significant change. Fail on
+  exceptions and on invariant violations (negative pops, provinces without an owner…).
+- **Stats dump:** the headless runner writes yearly CSVs (country sizes, treasuries, wars) so you
+  can chart balance over time.
+- **Historical plausibility runs:** observer games checked against the period: how often lords change sides
+  or refuse the levy, how long armies stay in the field, whether and how fast crowns centralise, how often realms
+  fragment, and whether strong and weak crowns stay different (§5.1). Tune toward the history.
+- **In-game debug console:** commands such as `own <province> <country>`, `money 1000`, `observe`, and `tick 365`.
+
+---
+
+## 10. Risks and mitigations
+
+| Risk | Mitigation |
+|------|------------|
+| Scope creep (the main risk) | Each phase ends with something playable. "Later" columns stay later. Re-scope at every phase end. |
+| UI takes far longer than expected | Reusable widgets, placeholder art, theme constants (§8). |
+| AI is weak or does stupid things | Same command API as the player; observer mode; reasons logging; start AI work in Phase 4, not at the end. |
+| Performance collapses as depth grows | Data-oriented arrays, staggered AI, aggregated pops, profile each phase against the 5k-province stress map. |
+| Determinism breaks silently | Hash test in CI from Phase 2; ban `Dictionary` iteration and `DateTime.Now`/unseeded RNG inside `/sim`. |
+| Map content is a slog | Fictional test map until systems are solid; a validator script; draw over public-domain geography. |
+| Snowballing and balance | Headless runs + CSV stats; coalitions, overextension and weak grip over distant conquests (§5.2) as built-in brakes. |
+| The jobs economy is hard to balance and hard for the AI to read | Build it in steps (D5). Log employment, wages and estate investment in the yearly CSVs. Give the AI simple signals (unfilled jobs, unemployed pops, profit per building) instead of making it model the whole economy. |
+| Lords make the realm hard to read, or betrayal feels arbitrary | Loyalty always shows its breakdown; warning signs come before a defection; the player has visible levers (grants, patronage, marriages, offices). Tune in observer games. |
+| The simulation drifts from history (lords too obedient, crowns centralising too fast or all the same way) | Realism is the test (pillar 6). Check observer runs against the period (§9) and the reading list, and tune toward the history, not toward comfort. |
+
+---
+
+## 11. Staying original
+
+Game mechanics in a genre are fair to build on. The specific expression of another game is not.
+
+- **Do:** use real history (it's public domain), common genre conventions (provinces, real-time with
+  pause, map modes, estates as a historical concept), and your own names, art, UI and data.
+- **Don't:** use Paradox's names or branding ("Europa Universalis", their logos), extract or copy their
+  map/province files, icons, art, music, text or data tables, or copy their UI layout pixel for pixel.
+- Give mechanics your own terminology and your own twist. This also helps with the "hook" in §1.
+
+---
+
+## 12. Next steps
+
+1. Read this and decide **D1–D8** (or accept the recommendations).
+2. Write the one-line hook and pillars (§1).
+3. Then: **Phase 0** scaffolding and the **Phase 1** map prototype. This is the best first build,
+   because the map rendering is the riskiest tech and the most motivating thing to see working.
+
+---
+
+## 13. Reading list
+
+See [READING_LIST.md](READING_LIST.md).

@@ -1,0 +1,13 @@
+# Godot
+game/.godot/
+*.import
+export_presets.cfg
+# .NET
+bin/
+obj/
+*.user
+.vs/
+.idea/
+# local outputs
+/out/
+*.csv
