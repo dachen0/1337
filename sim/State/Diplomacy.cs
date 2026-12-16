@@ -83,6 +83,8 @@ public enum GrievanceKind : byte
     RenouncedHomage = 11,
     /// <summary>Failed to pay the tribute it owes us.</summary>
     UnpaidTribute = 12,
+    /// <summary>Turned down our proposal (an alliance, a guarantee, a truce).</summary>
+    Rebuffed = 13,
 }
 
 public enum WarResult : byte
@@ -94,6 +96,72 @@ public enum WarResult : byte
     DefendersWon = 3,
     /// <summary>One side ceased to exist (annexed).</summary>
     Ended = 4,
+    /// <summary>A dispute under a truce that nobody pressed for a generation.</summary>
+    Lapsed = 5,
+}
+
+/// <summary>What happened in a war, for its history in the war panel.</summary>
+public enum WarEventKind : byte
+{
+    Declared = 0,
+    Joined = 1,
+    SeparatePeace = 2,
+    /// <summary>A truce inside the war: the fighting stops, the dispute stays open.</summary>
+    Truce = 3,
+    Renewed = 4,
+    /// <summary>The war resumed before its truce ran out.</summary>
+    Broken = 5,
+    /// <summary>The war resumed after its truce ran out.</summary>
+    Resumed = 6,
+    Ended = 7,
+    Lapsed = 8,
+    Left = 9,
+}
+
+public sealed class WarEvent
+{
+    public int Day;
+    public WarEventKind Kind;
+    /// <summary>The country that acted (declared, joined, made a separate peace, broke the truce), or -1.</summary>
+    public int Country = -1;
+    /// <summary>The other party (a separate peace's counterpart), or -1.</summary>
+    public int Other = -1;
+    /// <summary>Years of a truce or a renewal.</summary>
+    public int Years;
+}
+
+/// <summary>What an AI ruler proposes to the human player, answered in the diplomacy panel.</summary>
+public enum ProposalKind : byte
+{
+    Alliance = 0,
+    /// <summary>The proposer asks the player to guarantee its lands.</summary>
+    GuaranteeRequest = 1,
+    /// <summary>A truce inside a war that is being fought.</summary>
+    Truce = 2,
+    /// <summary>Renewing the truce of a suspended war.</summary>
+    Renewal = 3,
+}
+
+/// <summary>
+/// An AI ruler's offer waiting for the human player's answer (as <see cref="PeaceOffer"/> for peace): an alliance, a
+/// request for a guarantee, a truce inside a war or its renewal. A plain record: <c>Simulation.ProposalInvalid</c>
+/// says whether it still stands, <c>ProposalReasons</c> gives the offerer's reasons, <c>AiAcceptsProposal</c> what
+/// an AI receiver would answer; <c>AnswerProposalCmd</c> accepts or refuses it; unanswered by <see cref="Until"/> it
+/// lapses as a refusal.
+/// </summary>
+public sealed class Proposal
+{
+    public int Id;
+    public ProposalKind Kind;
+    public int From, To;
+    /// <summary>Alliance proposals: defensive or full.</summary>
+    public AllianceKind Alliance;
+    /// <summary>Truce and renewal: the war.</summary>
+    public int WarId = -1;
+    /// <summary>Truce and renewal: its term in years.</summary>
+    public int Years;
+    /// <summary>The day it was made and the day it lapses unanswered.</summary>
+    public int Day, Until;
 }
 
 public sealed class Alliance
@@ -161,7 +229,10 @@ public sealed class CallToArms
     /// <summary>True if the call is to join the attacking side.</summary>
     public bool Attackers;
     public CallKind Kind;
-    public int Day;
+    /// <summary>The day the call was made and the day it lapses unanswered (as a refusal).</summary>
+    public int Day, Until;
+    /// <summary>0: called by the side's leader; 1: by an ally that joined; 2: by an ally of that ally.</summary>
+    public int Depth;
 }
 
 /// <summary>A country's diplomatic reputation.</summary>
@@ -192,6 +263,11 @@ public sealed class PastWar
     public int TributeYears;
     public bool Homage;
     public bool Paid => Gold > 0 || TributeYears > 0;
+    /// <summary>Every country on each side when the war ended (leaders first).</summary>
+    public List<int> AttackerIds = new(), DefenderIds = new();
+    /// <summary>Truces inside the war, and its whole history.</summary>
+    public int Truces;
+    public List<WarEvent> Events = new();
 }
 
 public sealed class DiplomacyStats
@@ -208,6 +284,14 @@ public sealed class DiplomacyStats
     public int AlliancesLapsed;
     public int AlliancesBroken;
     public int HomagesSworn;
+    /// <summary>Truces inside wars (suspensions), their renewals, breaches (resumed early) and resumptions after expiry.</summary>
+    public int WarTruces;
+    public int WarTrucesRenewed;
+    public int WarTrucesBroken;
+    public int WarsResumed;
+    public int DisputesLapsed;
+    public int ChainCalls;
+    public int SubjectsAbsorbed;
 }
 
 /// <summary>How much a country fears another, assessed on the first of each month (see Simulation.AssessThreats).</summary>
@@ -233,4 +317,9 @@ public sealed class DiplomacyState
     public List<Fear> Fears = new();
     public List<PastWar> History = new();
     public DiplomacyStats Stats = new();
+    /// <summary>Wars under a truce (or whose truce has run out), their aims still open; sorted by id. Not in State.Wars.</summary>
+    public List<War> Suspended = new();
+    /// <summary>Offers from AI rulers waiting for the human player's answer.</summary>
+    public List<Proposal> Proposals = new();
+    public int NextProposalId;
 }

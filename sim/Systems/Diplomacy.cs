@@ -130,7 +130,7 @@ public sealed partial class Simulation
     void UpdateWarMonthly(War w)
     {
         int h = AimHolding(w);
-        double months = (State.Day - w.StartDay) / 30.0;
+        double months = (State.Day - w.PhaseStart) / 30.0;
         if (h > 0) w.AimScore = Math.Min(D.MaxAimScore, w.AimScore + D.AimScoreMonthly);
         else if (h < 0 && months >= D.AimGraceMonths) w.AimScore = Math.Max(-D.MaxAimFailScore, w.AimScore - D.AimFailMonthly);
     }
@@ -148,6 +148,8 @@ public sealed partial class Simulation
         if (OverlordOf(attacker) == target) return $"We owe {CountryName(target)} homage: renounce it first";
         if (OverlordOf(target) == attacker) return $"{CountryName(target)} is our subject";
         if (SameSide(attacker, target)) return $"Fighting on the same side as {CountryName(target)}";
+        var dispute = DisputeBetween(attacker, target);
+        if (dispute != null) return $"The {dispute.Name} is still open: resume it from the war panel";
         return null;
     }
 
@@ -233,11 +235,13 @@ public sealed partial class Simulation
             Attackers = { attacker },
             Defenders = { target },
             StartDay = State.Day,
+            PhaseStart = State.Day,
             Aim = aim,
             Justified = just && truce == null,
             Name = WarName(attacker, target, aim, aimProvinces),
         };
         if (aimProvinces != null) w.AimProvinces.AddRange(aimProvinces);
+        LogWar(w, WarEventKind.Declared, attacker, target);
         State.Wars.Add(w);
         WarsChanged();
         Dip.Stats.WarsStarted++;
@@ -261,11 +265,12 @@ public sealed partial class Simulation
         };
     }
 
-    /// <summary>Adds a country to a side. Its own allies are not called (no chains of calls).</summary>
+    /// <summary>Adds a country to a side (its own allies are called in turn by <see cref="AnswerCall"/>).</summary>
     public void JoinWar(War w, int c, bool attackers)
     {
         if (SideOf(w, c) != 0) return;
         SideList(w, attackers).Add(c);
+        LogWar(w, WarEventKind.Joined, c);
         WarsChanged();
     }
 
@@ -275,26 +280,35 @@ public sealed partial class Simulation
     /// </summary>
     public void LeaveWar(War w, int c)
     {
+        if (SideOf(w, c) == 0) return;
         w.Attackers.Remove(c);
         w.Defenders.Remove(c);
         Dip.Calls.RemoveAll(x => x.WarId == w.Id && x.Called == c);
+        // A member leaving a suspended war keeps its truces with the other side, as truces sworn at a peace.
+        foreach (var t in State.Truces) if (t.WarId == w.Id && (t.A == c || t.B == c)) t.WarId = -1;
         WarsChanged();
         if (w.Attackers.Count == 0 || w.Defenders.Count == 0) EndWar(w, WarResult.Ended, 0);
     }
 
-    void EndWar(War w, WarResult outcome, int ceded, PeaceTerms? terms = null)
+    /// <summary>Ends a war, fought or suspended, and records it. <paramref name="end"/>: the day it ended for the record (default today).</summary>
+    void EndWar(War w, WarResult outcome, int ceded, PeaceTerms? terms = null, int end = -1)
     {
-        if (!State.Wars.Remove(w)) return;
+        if (!State.Wars.Remove(w) && !Dip.Suspended.Remove(w)) return;
         WarsChanged();
         State.Offers.RemoveAll(o => o.WarId == w.Id);
         Dip.Calls.RemoveAll(x => x.WarId == w.Id);
+        Dip.Proposals.RemoveAll(x => x.WarId == w.Id);
+        foreach (var t in State.Truces) if (t.WarId == w.Id) t.WarId = -1;
+        if (outcome != WarResult.Lapsed) LogWar(w, WarEventKind.Ended);
+        w.TruceUntil = -1;
         Dip.History.Add(new PastWar
         {
-            Id = w.Id, Name = w.Name, Aim = w.Aim, Justified = w.Justified, Start = w.StartDay, End = State.Day,
+            Id = w.Id, Name = w.Name, Aim = w.Aim, Justified = w.Justified, Start = w.StartDay, End = end >= 0 ? Math.Min(end, State.Day) : State.Day,
             Attacker = w.Attacker, Defender = w.Defender,
             Attackers = w.Attackers.Count, Defenders = w.Defenders.Count, Outcome = outcome, ProvincesCeded = ceded,
             SeparatePeaces = w.SeparatePeaces,
             Gold = terms?.Gold ?? 0, TributeYears = terms?.TributeYears ?? 0, Homage = terms?.Homage ?? false,
+            AttackerIds = w.Attackers.ToList(), DefenderIds = w.Defenders.ToList(), Truces = w.Truces, Events = w.Events,
         });
     }
 
@@ -315,12 +329,13 @@ public sealed partial class Simulation
         foreach (int s in SubjectsOf(att)) Call(w, s, true, CallKind.Service);
     }
 
-    void Call(War w, int called, bool attackers, CallKind kind)
+    void Call(War w, int called, bool attackers, CallKind kind, int caller = -1, int depth = 0)
     {
         if (SideOf(w, called) != 0 || !State.Countries[called].Alive) return;
         foreach (var x in Dip.Calls) if (x.WarId == w.Id && x.Called == called) return;
-        int caller = attackers ? w.Attacker : w.Defender;
+        if (caller < 0) caller = attackers ? w.Attacker : w.Defender;
         Dip.Stats.CallsMade++;
+        if (depth > 0) Dip.Stats.ChainCalls++;
         var excuse = CallExcuse(w, called, attackers);
         if (excuse != null)
         {
@@ -328,7 +343,7 @@ public sealed partial class Simulation
             Post(MessageKind.Info, $"{CountryName(called)} cannot answer {CountryName(caller)}'s call to arms: {excuse}.", called, caller);
             return;
         }
-        Dip.Calls.Add(new CallToArms { WarId = w.Id, Caller = caller, Called = called, Attackers = attackers, Kind = kind, Day = State.Day });
+        Dip.Calls.Add(new CallToArms { WarId = w.Id, Caller = caller, Called = called, Attackers = attackers, Kind = kind, Day = State.Day, Until = State.Day + D.CallAnswerDays, Depth = depth });
         DiplomacyVersion++;
         if (IsPlayer(called))
             Post(MessageKind.Major, $"{CountryName(caller)} calls us to arms against {CountryName(attackers ? w.Defender : w.Attacker)}. " +
@@ -365,7 +380,23 @@ public sealed partial class Simulation
             Dip.Stats.CallsHonoured++;
             AddTrust(x, D.AnswerCallTrust);
             AddGrievance(caller, x, GrievanceKind.AnsweredCall, 25, 20);
-            Post(MessageKind.War, $"{CountryName(x)} joins the war on the side of {CountryName(caller)} against {CountryName(enemy)}.", x, caller, enemy);
+            Post(MessageKind.War, $"{CountryName(x)} joins the {w.Name} on the side of {CountryName(caller)} against {CountryName(enemy)}.", x, caller, enemy);
+            ChronicleTag("war_joined", Importance.Minor);
+            // Its own allies are called in turn, with a falling chance (a chain of calls, at most two steps from the leader).
+            if (call.Depth < D.MaxCallDepth)
+                foreach (int y in AlliesOf(x))
+                {
+                    var al = AllianceBetween(x, y);
+                    bool bound = !call.Attackers || al?.Kind == AllianceKind.Full;
+                    if (bound) Call(w, y, call.Attackers, call.Attackers ? CallKind.Offensive : CallKind.Defensive, x, call.Depth + 1);
+                }
+            return;
+        }
+        if (call.Depth > 0)
+        {
+            // Not bound to this war's leader: refusing an ally's ally costs nothing but a little goodwill.
+            AddGrievance(caller, x, GrievanceKind.RefusedCall, -5, 10);
+            Post(MessageKind.Info, $"{CountryName(x)} declined {CountryName(caller)}'s call to the {w.Name}.", x, caller);
             return;
         }
         double cost = call.Kind == CallKind.Offensive ? D.RefuseOffensiveCallTrust : D.RefuseDefensiveCallTrust;
@@ -432,7 +463,8 @@ public sealed partial class Simulation
     }
 
     /// <summary>
-    /// Cost of a deal in war-score points. Ceding a province costs its share of the giver's value; land not held by
+    /// Cost of a deal in war-score points. Ceding a province costs <see cref="Defines.ProvinceWarScore"/> by its value
+    /// against the giver's average province (half to twice as much); land not held by
     /// the beneficiary's side costs more, land beyond the declared war aim more again, claimed land less.
     /// Gold and tribute cost relative to the giver's income; homage relative to the two realms' sizes.
     /// </summary>
@@ -440,10 +472,11 @@ public sealed partial class Simulation
     {
         int ben = t.Beneficiary;
         double total = SideValue(giver);
+        double mean = total / Math.Max(1, ProvincesOf(giver).Count);
         double cost = 0;
         foreach (int p in t.Provinces)
         {
-            double v = D.ProvinceBaseCost + 100 * ProvinceValue(p) / total;
+            double v = D.ProvinceWarScore * Math.Clamp(ProvinceValue(p) / mean, 0.5, 2);
             var notes = new List<string>();
             int ctl = State.Provinces[p].Controller;
             if (ctl != ben && !(SideOf(w, ctl) != 0 && SideOf(w, ctl) == SideOf(w, ben))) { v *= D.UnoccupiedProvinceCostFactor; notes.Add("not held"); }
@@ -499,7 +532,7 @@ public sealed partial class Simulation
     public double SeasonEnd(int c, War w)
     {
         var country = State.Countries[c];
-        double months = (State.Day - w.StartDay) / 30.0;
+        double months = (State.Day - w.PhaseStart) / 30.0;
         if (country.Capital < 0 || months < 2 || months > D.SeasonEndMonths) return 0;
         return Table(D.SeasonEndByMonth, SeasonMonth(country.Capital, State.Day));
     }
@@ -509,7 +542,7 @@ public sealed partial class Simulation
 
     public double Willingness(int c, War w, Breakdown? b = null)
     {
-        double months = (State.Day - w.StartDay) / 30.0;
+        double months = (State.Day - w.PhaseStart) / 30.0;
         double v = Math.Clamp((months - 12) * D.WillingnessPerMonth, 0, D.MaxWillingness);
         if (v > 0) b?.Add("Length of the war", v);
         if (months < D.AimGraceMonths)
@@ -646,11 +679,12 @@ public sealed partial class Simulation
             int junior = IsLeader(w, a) ? b : a;
             int juniorLeader = Leader(w, junior);
             var enemies = SideList(w, SideOf(w, junior) < 0).ToList();
+            LogWar(w, WarEventKind.SeparatePeace, junior, junior == a ? b : a);
             LeaveWar(w, junior);
             w.SeparatePeaces++;
             Dip.Stats.SeparatePeaces++;
             foreach (int e in enemies) SetTruce(junior, e, t.IsWhite ? D.TruceYearsWhitePeace : D.TruceYears);
-            if (State.Wars.Contains(w)) AddGrievance(juniorLeader, junior, GrievanceKind.Deserted, -20, 15);
+            if (State.Wars.Contains(w) || Dip.Suspended.Contains(w)) AddGrievance(juniorLeader, junior, GrievanceKind.Deserted, -20, 15);
             State.Countries[junior].LastPeaceDay = State.Day;
             Post(MessageKind.Peace, $"{CountryName(junior)} made a separate peace with {CountryName(junior == a ? b : a)} in the {w.Name}: {terms}.",
                 junior, juniorLeader, junior == a ? b : a);
@@ -722,6 +756,7 @@ public sealed partial class Simulation
         country.AnnexedBy = by;
         foreach (var a in State.Armies.Where(a => a.Owner == c).ToList()) RemoveArmy(a);
         foreach (var w in WarsOf(c)) LeaveWar(w, c);
+        foreach (var w in DisputesOf(c)) LeaveWar(w, c);
         WarsChanged();
         State.Battles.RemoveAll(b => b.Attacker == c || b.Defender == c);
         State.Truces.RemoveAll(t => t.A == c || t.B == c);
@@ -763,8 +798,10 @@ public sealed partial class Simulation
         State.Truces.RemoveAll(t => t.Until <= State.Day);
         State.Offers.RemoveAll(o => State.Day - o.Day > D.OfferExpiryDays);
         foreach (var w in State.Wars) UpdateWarMonthly(w);
+        LapseDisputes();
+        ExpireProposals();
         foreach (var call in Dip.Calls.ToArray())
-            if (State.Day - call.Day > D.CallAnswerDays) AnswerCall(call, false, "no answer came");
+            if (State.Day > CallLapses(call)) AnswerCall(call, false, "no answer came");
         PayTributes();
         LapseBonds();
         if (Date.Month == 1) YearlyDiplomacy();
