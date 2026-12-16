@@ -23,7 +23,7 @@ public static class TradeUi
         r.MapLayer(new MapLayerSpec { Id = "trade", Create = () => new TradeLayer() });
         r.Section(new SectionSpec
         {
-            Id = "market", Tab = Tabs.Trade, Order = 400,
+            Id = "market", Tab = Tabs.Economy, Order = 400,
             Build = (body, x) => AddProvinceRows(body, x.Sim, x.Id, x.Player),
         });
     }

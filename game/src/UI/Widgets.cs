@@ -24,11 +24,17 @@ public static class Widgets
                 Text = name, ToggleMode = true, ButtonGroup = group, FocusMode = Control.FocusModeEnum.None,
                 ThemeTypeVariation = "TabButton", ButtonPressed = name == current,
             };
+            b.AddThemeFontSizeOverride("font_size", 14);
             b.Pressed += () => onPick(name);
             flow.AddChild(b);
         }
         return flow;
     }
+
+    /// <summary>The tab of these that is named, or whose name starts with it (any case: "food" is "Food and health"), else the first.</summary>
+    public static string PickTab(List<string> tabs, string wanted) =>
+        tabs.Contains(wanted) ? wanted
+        : tabs.FirstOrDefault(t => wanted.Length > 0 && t.StartsWith(wanted, StringComparison.OrdinalIgnoreCase)) ?? tabs.FirstOrDefault() ?? Game.Tabs.Overview;
 
     /// <summary>A flat button that leads somewhere: a province, country, character, army, war or panel.</summary>
     public static Button Link(string text, UiTarget target, string? tip = null, int size = 13, Color? color = null) =>

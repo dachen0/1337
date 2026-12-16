@@ -4,40 +4,85 @@ using Sim;
 namespace Game;
 
 /// <summary>
-/// The selected province: a header (name, owner, occupation) and the registered sections (<see cref="SectionSpec"/>,
-/// host Province) in order: the panel's own in ProvinceSections.cs, the systems' in their UI files.
+/// The selected province: a header (name, owner, occupation), tabs (Overview, People, Economy, Holders, Food and
+/// health, Military, then any tab a section names) and the registered sections of the open tab
+/// (<see cref="SectionSpec"/>, host Province): the panel's own in ProvinceSections.cs, the systems' in their UI files.
+/// Each section is rebuilt only when its signature changes; the panel is as tall as its tab, up to the dock's height.
 /// </summary>
 public partial class ProvincePanel : PanelContainer, IHudPanel
 {
-    VBoxContainer body = null!;
+    VBoxContainer header = null!;
+    Control tabRow = null!;
+    ScrollContainer scroll = null!;
+    VBoxContainer content = null!;
+    SectionView view = null!;
+    string tab = Tabs.Overview, shownTab = "";
     int shownProvince = -2;
-    string signature = "";
+    string headerFor = "";
     double lastBuild;
+    bool force;
+    readonly Dictionary<string, int> scrollOf = new();
+
+    /// <summary>The scroll of the open tab (automation: --panel-scroll).</summary>
+    public ScrollContainer Scroll => scroll;
+    public string Tab => shownTab;
 
     [UiModule]
     static void Register(UiRegistry r) => r.Panel(new PanelSpec
     {
-        Id = "province", Title = "Province", Dock = Dock.Left, Order = 10, Width = 390,
+        Id = "province", Title = "Province", Dock = Dock.Left, Order = 10, Width = 390, FitHeight = true,
         Create = () => new ProvincePanel(),
-        // "--panel=province:<id>"; "" selects the player's capital.
-        Open = arg => Main.I.SelectProvince(int.TryParse(arg, out int p) ? p : Main.I.Player >= 0 ? Main.I.Sim.C(Main.I.Player).Capital : -1),
+        // "--panel=province[:<id>[:<tab>]]"; no id selects the player's capital.
+        Open = arg =>
+        {
+            var main = Main.I;
+            var parts = arg.Split(':');
+            main.SelectProvince(int.TryParse(parts[0], out int p) ? p : main.Player >= 0 ? main.Sim.C(main.Player).Capital : -1);
+            if (parts.Length > 1) main.Hud.Province.ShowTab(parts[1]);
+        },
         IsOpen = () => Main.I.SelectedProvince >= 0,
         Close = () => Main.I.SelectProvince(-1),
     });
 
     public override void _Ready()
     {
-        AnchorLeft = 0; AnchorRight = 0; AnchorTop = 0; AnchorBottom = 1;
-        OffsetLeft = 8; OffsetRight = 8 + 390; OffsetTop = 56; OffsetBottom = -205;
-        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        body = Ui.Column(5);
-        body.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        AnchorLeft = 0; AnchorRight = 0; AnchorTop = 0; AnchorBottom = 0;
+        OffsetLeft = 8; OffsetRight = 8 + 390; OffsetTop = 56; OffsetBottom = 56;
+        header = Ui.Column(4);
+        tabRow = new Control();
+        var tabsHolder = new MarginContainer();
+        tabsHolder.AddChild(tabRow);
+        view = new SectionView(SectionHost.Province, DefaultSignature);
         var margin = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         margin.AddThemeConstantOverride("margin_right", 14);
-        margin.AddChild(body);
-        scroll.AddChild(margin);
-        AddChild(scroll);
+        margin.AddChild(view);
+        content = Ui.Column(0, margin);
+        content.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill };
+        scroll.AddChild(content);
+        AddChild(Ui.Column(6, header, tabsHolder, scroll));
         Visible = false;
+    }
+
+    /// <summary>What province sections without a signature of their own usually read.</summary>
+    static long DefaultSignature(SectionContext x)
+    {
+        var s = x.Sim;
+        var ps = s.State.Provinces[x.Id];
+        return HashCode.Combine(s.EconomyVersion, s.OwnershipVersion, s.DiplomacyVersion, s.ArmiesAt(x.Id).Count, ps.SiegeBy,
+            (int)(s.C(Math.Max(0, x.Player)).Treasury / 5), s.DiseaseVersion, x.Player);
+    }
+
+    /// <summary>Opens a tab (kept for the next province too).</summary>
+    public void ShowTab(string t)
+    {
+        if (t.Length == 0) return;
+        if (Visible && shownTab.Length > 0) scrollOf[shownTab] = scroll.ScrollVertical;
+        tab = t;
+        force = true;
+        Refresh();
+        int to = scrollOf.GetValueOrDefault(shownTab);
+        Callable.From(() => scroll.ScrollVertical = to).CallDeferred();
     }
 
     public void Refresh()
@@ -47,55 +92,72 @@ public partial class ProvincePanel : PanelContainer, IHudPanel
         Visible = p >= 0;
         if (p < 0) { shownProvince = -1; return; }
         var sim = main.Sim;
-        var ps = sim.State.Provinces[p];
-        string sig = $"{p}|{sim.EconomyVersion}|{sim.OwnershipVersion}|{sim.DiplomacyVersion}|{sim.ArmiesAt(p).Count}|{ps.SiegeBy}|{main.Player}|{(int)(sim.C(Math.Max(0, main.Player)).Treasury / 5)}|{sim.DiseaseVersion}";
-        var x = new SectionContext(sim, p, main.Player);
-        foreach (var s in UiRegistry.I.SectionsOf(SectionHost.Province))
-            if (s.Signature != null) sig += "|" + s.Signature(x);
         double now = Time.GetTicksMsec() / 1000.0;
-        // Rebuild when something shown changed, but not more than about once a second while
-        // the game runs, so tooltips stay open long enough to read.
-        if (p == shownProvince && (sig == signature || (now - lastBuild < 1.0 && !main.Paused))) return;
-        shownProvince = p;
-        signature = sig;
+        // Not more than about once a second while the game runs, so tooltips stay open long enough to read.
+        if (p == shownProvince && !force && !main.Paused && now - lastBuild < 1.0) return;
         lastBuild = now;
-        Build(sim, p);
+        force = false;
+        shownProvince = p;
+        var x = new SectionContext(sim, p, main.Player);
+        var present = SectionView.Candidates(SectionHost.Province, null, x).Select(s => s.Tab).Distinct().ToList();
+        var tabs = Tabs.Province.Where(present.Contains).Concat(present.Where(t => !Tabs.Province.Contains(t))).ToList();
+        shownTab = Widgets.PickTab(tabs, tab);
+        if (shownTab.StartsWith(tab, StringComparison.OrdinalIgnoreCase)) tab = shownTab;
+        var ps = sim.State.Provinces[p];
+        string key = $"{p}|{ps.Owner}|{ps.Controller}|{(ps.Owner >= 0 ? sim.C(ps.Owner).Capital : -1)}|{main.Player}|{shownTab}|{string.Join(",", tabs)}";
+        if (key != headerFor)
+        {
+            headerFor = key;
+            BuildHeader(sim, p);
+            Control row = tabs.Count > 1 ? Widgets.Tabs(tabs, shownTab, ShowTab) : new Control();
+            tabRow.ReplaceBy(row);
+            tabRow.QueueFree();
+            tabRow = row;
+        }
+        view.Show(sim, p, main.Player, shownTab);
+        Callable.From(FitHeight).CallDeferred();
     }
 
-    public void ForceRefresh() { shownProvince = -2; Refresh(); }
-
-    void Build(Simulation sim, int p)
+    /// <summary>Rebuilds every section of the open tab now (after a command).</summary>
+    public void ForceRefresh()
     {
-        Ui.Clear(body);
+        view.Clear();
+        force = true;
+        Refresh();
+    }
+
+    /// <summary>As tall as the tab's content, up to the room the left dock has.</summary>
+    void FitHeight()
+    {
+        if (!Visible) return;
+        var docks = Main.I.Hud.Docks;
+        float room = GetViewportRect().Size.Y - docks.Top - docks.BottomLeft;
+        float chrome = GetCombinedMinimumSize().Y - scroll.GetCombinedMinimumSize().Y;
+        float want = Math.Min(content.GetCombinedMinimumSize().Y, Math.Max(80, room - chrome));
+        if (Math.Abs(scroll.CustomMinimumSize.Y - want) < 0.5f) return;
+        scroll.CustomMinimumSize = new Vector2(0, want);
+        Size = new Vector2(Size.X, 0); // shrink to the new minimum
+    }
+
+    void BuildHeader(Simulation sim, int p)
+    {
+        Ui.Clear(header);
         var main = Main.I;
         var pd = sim.Map.Provinces[p];
         var ps = sim.State.Provinces[p];
-
-        // Header: name, owner, occupation.
-        body.AddChild(Ui.Row(6, Ui.Text(pd.Name, 19, Ui.Gold), Ui.Spacer(), Ui.Btn(" x ", () => main.SelectProvince(-1), "Close (Esc)")));
-        if (!pd.Sea)
+        header.AddChild(Ui.Row(6, Ui.Text(pd.Name, 19, Ui.Gold), Ui.Spacer(), Ui.Btn(" x ", () => main.SelectProvince(-1), "Close (Esc)")));
+        if (pd.Sea) return;
+        if (ps.Owner >= 0)
         {
-            if (ps.Owner >= 0)
-            {
-                var owner = sim.C(ps.Owner);
-                var row = Ui.Row(6, Ui.Swatch(Ui.Rgb(owner.Color)), Widgets.Link(owner.Name, UiTarget.Country(ps.Owner), "Open its country panel", 15, Ui.TextColor));
-                if (owner.Capital == p) row.AddChild(Ui.Text("(capital)", 13, Ui.Dim));
-                body.AddChild(row);
-                if (ps.Controller != ps.Owner)
-                    body.AddChild(Ui.Row(6, Ui.Text("Occupied by", 13, Ui.Bad), Ui.Swatch(Ui.Rgb(sim.C(ps.Controller).Color)), Ui.Text(sim.CountryName(ps.Controller), 13, Ui.Bad)));
-            }
-            else body.AddChild(Ui.Text("Unowned land", 15, Ui.Dim));
+            var owner = sim.C(ps.Owner);
+            var row = Ui.Row(6, Ui.Swatch(Ui.Rgb(owner.Color)), Widgets.Link(owner.Name, UiTarget.Country(ps.Owner), "Open its country panel", 15, Ui.TextColor));
+            if (owner.Capital == p) row.AddChild(Ui.Text("(capital)", 13, Ui.Dim));
+            header.AddChild(row);
+            if (ps.Controller != ps.Owner)
+                header.AddChild(Ui.Row(6, Ui.Text("Occupied by", 13, Ui.Bad), Ui.Swatch(Ui.Rgb(sim.C(ps.Controller).Color)),
+                    Widgets.Link(sim.CountryName(ps.Controller), UiTarget.Country(ps.Controller), "Open its country panel", 13, Ui.Bad)));
         }
-
-        var x = new SectionContext(sim, p, main.Player);
-        foreach (var s in UiRegistry.I.SectionsOf(SectionHost.Province))
-        {
-            if (pd.Sea ? !s.OnSea : !s.OnLand) continue;
-            var col = SectionBuilder.Build(s, x);
-            if (col == null) continue;
-            if (s.Separator) body.AddChild(new HSeparator());
-            body.AddChild(col);
-        }
+        else header.AddChild(Ui.Text("Unowned land", 15, Ui.Dim));
     }
 }
 

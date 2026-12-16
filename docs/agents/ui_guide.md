@@ -24,9 +24,9 @@ A sub-choice is `Picker = () => new MyBar()` (see `TradeBar`); map lines are `r.
 
 **Province or country section** (`TradeUi.cs`). `Build` adds controls to the column it gets; an empty column is not
 shown, and the host draws the rule above it (`Separator = false` continues the section before). Pick a tab from
-`Tabs` (a new string makes a new tab after the panel's own) and an `Order` between the core ones (terrain 100, economy
-200, food 300, market 400, pops 500, disease 600, jobs 700, buildings 800, military 900, owner 1000; the realm's holder
-lines are 210). Other hosts: `SectionHost.Country` (the country panel, `x.Id` the country: tabs Overview, Realm,
+`Tabs` (a new string makes a new tab after the panel's own) and an `Order` among the core ones: Overview (terrain 100,
+economy 200, owner 1000), People (pops 500, jobs 700), Economy (buildings 350, market 400), Holders (holder 210), Food
+and health (geography 110, food 300, disease 600), Military (siege 220, campaign 230, recruiting 900). Other hosts: `SectionHost.Country` (the country panel, `x.Id` the country: tabs Overview, Realm,
 Finance, Diplomacy, Military; see `CountrySections.cs`), `SectionHost.Army` (army panel, `x.Id` the army) and
 `SectionHost.DeclareWar` (declare-war dialog, `x.Id` the target). Each section is rebuilt only when its `Signature`
 changes (else the host's default: the month and the sim's versions), so tooltips stay open.

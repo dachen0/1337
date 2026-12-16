@@ -27,7 +27,7 @@ public static class GeoUi
         });
         r.Section(new SectionSpec
         {
-            Id = "geography", Tab = Tabs.Land, Order = 110, Separator = false,
+            Id = "geography", Tab = Tabs.Food, Order = 110, Separator = false,
             Build = (body, x) => AddProvinceRows(body, x.Sim, x.Id),
         });
     }

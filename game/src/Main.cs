@@ -278,7 +278,8 @@ public partial class Main : Node
         var r = Sim.Execute(cmd);
         if (!r.Ok) Hud.Toast(r.Text, true);
         Hud.MarkDirty();
-        Hud.Province.ForceRefresh();
+        Hud.Province.ForceRefresh(); // a command may change what no signature watches: rebuild the open tabs
+        Hud.Country.ForceRefresh(rebuild: true);
         return r;
     }
 
@@ -797,7 +798,7 @@ public partial class Main : Node
             }
             GetViewport().GuiDisableInput = screenshotPath != null;
         }
-        if (autoFrames == 100 && args.TryGetValue("panel-scroll", out var scrollBy) && Hud.Province.GetChildCount() > 0 && Hud.Province.GetChild(0) is ScrollContainer sc)
+        if (autoFrames == 100 && args.TryGetValue("panel-scroll", out var scrollBy) && Hud.Province.Scroll is { } sc)
             sc.ScrollVertical = int.Parse(scrollBy); // scroll the province panel down by that many pixels
         if (autoFrames == 90 && args.TryGetValue("tip", out var tipAt))
         {

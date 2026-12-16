@@ -21,7 +21,7 @@ public static class DiseasePanel
         });
         r.Section(new SectionSpec
         {
-            Id = "disease", Tab = Tabs.People, Order = 600,
+            Id = "disease", Tab = Tabs.Food, Order = 600,
             Build = (body, x) => Add(body, x.Sim, x.Id),
         });
     }

@@ -24,10 +24,10 @@ public static class ProvinceSections
         r.Section(new SectionSpec { Id = "terrain", Tab = Tabs.Overview, Order = 100, Separator = false, Build = Terrain });
         r.Section(new SectionSpec { Id = "economy", Tab = Tabs.Overview, Order = 200, Build = Economy });
         r.Section(new SectionSpec { Id = "siege", Tab = Tabs.Military, Order = 220, Separator = false, Build = Siege });
-        r.Section(new SectionSpec { Id = "food", Tab = Tabs.Land, Order = 300, Build = (body, x) => Food(body, x.Sim, x.Id, x.Player) });
+        r.Section(new SectionSpec { Id = "food", Tab = Tabs.Food, Order = 300, Build = (body, x) => Food(body, x.Sim, x.Id, x.Player) });
         r.Section(new SectionSpec { Id = "pops", Tab = Tabs.People, Order = 500, Build = Pops });
         r.Section(new SectionSpec { Id = "jobs", Tab = Tabs.People, Order = 700, Build = JobsSection });
-        r.Section(new SectionSpec { Id = "buildings", Tab = Tabs.Overview, Order = 800, Build = Buildings });
+        r.Section(new SectionSpec { Id = "buildings", Tab = Tabs.Economy, Order = 350, Build = Buildings });
         r.Section(new SectionSpec { Id = "military", Tab = Tabs.Military, Order = 900, Build = Military });
         r.Section(new SectionSpec
         {

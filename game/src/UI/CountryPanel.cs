@@ -98,8 +98,14 @@ public partial class CountryPanel : PanelContainer, IHudPanel
         if (RealmPanel.Selected >= 0) { RealmPanel.Selected = -1; Main.I.Map.SetHighlight(Array.Empty<int>()); }
     }
 
-    /// <summary>Rebuilds the open tab now (after a command, a choice in a section).</summary>
-    public void ForceRefresh() { force = true; Refresh(); }
+    /// <summary>Refreshes the open tab now (after a choice in a section); rebuild: every section, after a command.</summary>
+    public void ForceRefresh(bool rebuild = false)
+    {
+        if (!Visible) return;
+        if (rebuild) view.Clear();
+        force = true;
+        Refresh();
+    }
 
     void SaveScroll() { if (Visible) scrollOf[tab] = scroll.ScrollVertical; }
 
@@ -138,7 +144,7 @@ public partial class CountryPanel : PanelContainer, IHudPanel
         lastBuild = now;
         force = false;
         var tabs = TabsFor(sim);
-        if (!tabs.Contains(tab)) tab = tabs.FirstOrDefault() ?? Tabs.Overview;
+        tab = Widgets.PickTab(tabs, tab);
         var key = (country, main.Player, string.Join("|", tabs) + "#" + tab, sim.CharacterVersion);
         if (key != headerFor)
         {

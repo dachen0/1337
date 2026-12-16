@@ -82,7 +82,7 @@ public sealed class Docks
         c.OffsetRight = rect.End.X;
         c.OffsetTop = rect.Position.Y;
         c.OffsetBottom = fitHeight ? rect.Position.Y : rect.End.Y;
-        if (fitHeight) c.ResetSize();
+        if (fitHeight) c.Size = new Vector2(rect.Size.X, 0); // as tall as its content
     }
 
     /// <summary>Esc: closes the newest open docked panel that Esc closes. False if none.</summary>
