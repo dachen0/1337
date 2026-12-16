@@ -26,6 +26,7 @@ try
         "geogen" => GeoGenCommand.Run(opts, root, dataDir),
         "earthgen" => EarthGenCommand.Run(args, opts, root),
         "markets" => MarketsReport.Command(opts, LoadData),
+        "assemblies" => AssembliesReport.Command(opts, LoadData),
         _ => Help(),
     };
 }
@@ -76,6 +77,9 @@ int Help()
 
           markets  [--years 0] [--seed 1] [--market <town id or name>] [--probe embargo]: one market in full after a run
                    (prices with their reasons, links, flows); --probe embargo runs the wool-embargo experiment.
+
+          assemblies [--years 30] [--seed 1] [--country TAG]: sittings, grants, refusals and depth by realm type each
+                   decade; the deepest and most withered assemblies; a session for a war in full (answers, reasons, petitions, who paid).
 
           plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]: AI-only runs checked against research targets (docs/plausibility.md).
           earthgen [map|history|geography] [--geodata <cache dir>] [--prepare] [--seed 1337] [--provinces 5000] [--seas 620]
