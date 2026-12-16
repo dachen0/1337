@@ -1,0 +1,1516 @@
+// CENTRE gazetteer for 1 January 1337 (the Empire north of the Alps, Savoy and the Swiss, the Low Countries without Flanders, the Bohemian crown, Italy and its islands, Scandinavia, Prussia and Livonia). See NOTES.md.
+// Regions: population in thousands for 1337, urban share (places with a population / total). area_group ties each region to the total in NOTES.md.
+[
+  {
+    "id": "bav_upper",
+    "name": "Upper Bavaria",
+    "population_k": 685,
+    "urban_share": 0.07,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 48k plus rural density class 22 x 21193 km2 (scaled)."
+  },
+  {
+    "id": "bav_lower",
+    "name": "Lower Bavaria",
+    "population_k": 520,
+    "urban_share": 0.089,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 46k plus rural density class 25 x 13950 km2 (scaled)."
+  },
+  {
+    "id": "upper_palatinate",
+    "name": "Upper Palatinate (Nordgau)",
+    "population_k": 170,
+    "urban_share": 0.094,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 16k plus rural density class 17 x 6737 km2 (scaled)."
+  },
+  {
+    "id": "lower_lusatia",
+    "name": "Lower Lusatia",
+    "population_k": 105,
+    "urban_share": 0.09,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 10k plus rural density class 10 x 7137 km2 (scaled)."
+  },
+  {
+    "id": "swabia_east",
+    "name": "Eastern Swabia (Lech and Danube)",
+    "population_k": 345,
+    "urban_share": 0.122,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 42k plus rural density class 27 x 8182 km2 (scaled)."
+  },
+  {
+    "id": "swabia_upper",
+    "name": "Upper Swabia and Lake Constance",
+    "population_k": 405,
+    "urban_share": 0.101,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 41k plus rural density class 28 x 9533 km2 (scaled)."
+  },
+  {
+    "id": "neckar",
+    "name": "The Neckar lands (Württemberg)",
+    "population_k": 695,
+    "urban_share": 0.082,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 57k plus rural density class 32 x 14632 km2 (scaled)."
+  },
+  {
+    "id": "baden_breisgau",
+    "name": "Baden, Ortenau and Breisgau",
+    "population_k": 390,
+    "urban_share": 0.086,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 34k plus rural density class 27 x 9630 km2 (scaled)."
+  },
+  {
+    "id": "alsace_lower",
+    "name": "Lower Alsace",
+    "population_k": 335,
+    "urban_share": 0.115,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 38k plus rural density class 38 x 5680 km2 (scaled)."
+  },
+  {
+    "id": "alsace_upper",
+    "name": "Upper Alsace and Sundgau",
+    "population_k": 240,
+    "urban_share": 0.096,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 23k plus rural density class 34 x 4639 km2 (scaled)."
+  },
+  {
+    "id": "franconia_middle",
+    "name": "Middle Franconia (Nuremberg and Ansbach)",
+    "population_k": 310,
+    "urban_share": 0.123,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 38k plus rural density class 25 x 7980 km2 (scaled)."
+  },
+  {
+    "id": "franconia_upper",
+    "name": "Upper Franconia (Bamberg and Bayreuth)",
+    "population_k": 210,
+    "urban_share": 0.081,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 17k plus rural density class 18 x 7830 km2 (scaled)."
+  },
+  {
+    "id": "franconia_lower",
+    "name": "Lower Franconia (Würzburg)",
+    "population_k": 415,
+    "urban_share": 0.055,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 23k plus rural density class 25 x 11543 km2 (scaled)."
+  },
+  {
+    "id": "palatinate_rhine",
+    "name": "Rhenish Palatinate and Speyergau",
+    "population_k": 505,
+    "urban_share": 0.08,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 40k plus rural density class 35 x 9773 km2 (scaled)."
+  },
+  {
+    "id": "rhine_mainz",
+    "name": "Rheingau and Rheinhessen",
+    "population_k": 250,
+    "urban_share": 0.114,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 28k plus rural density class 40 x 4091 km2 (scaled)."
+  },
+  {
+    "id": "wetterau",
+    "name": "Wetterau and Frankfurt",
+    "population_k": 230,
+    "urban_share": 0.096,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 22k plus rural density class 32 x 4722 km2 (scaled)."
+  },
+  {
+    "id": "nassau_lahn",
+    "name": "Nassau and the Lahn",
+    "population_k": 135,
+    "urban_share": 0.074,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 10k plus rural density class 18 x 5042 km2 (scaled)."
+  },
+  {
+    "id": "hesse",
+    "name": "Landgraviate of Hesse",
+    "population_k": 240,
+    "urban_share": 0.1,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 24k plus rural density class 20 x 7962 km2 (scaled)."
+  },
+  {
+    "id": "fulda",
+    "name": "Fulda and Buchonia",
+    "population_k": 90,
+    "urban_share": 0.061,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 6k plus rural density class 17 x 3738 km2 (scaled)."
+  },
+  {
+    "id": "thuringia",
+    "name": "Thuringia",
+    "population_k": 640,
+    "urban_share": 0.088,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 56k plus rural density class 28 x 15234 km2 (scaled)."
+  },
+  {
+    "id": "meissen",
+    "name": "Margraviate of Meissen",
+    "population_k": 260,
+    "urban_share": 0.081,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 21k plus rural density class 22 x 8009 km2 (scaled)."
+  },
+  {
+    "id": "osterland",
+    "name": "Osterland, Pleissnerland and Vogtland",
+    "population_k": 255,
+    "urban_share": 0.071,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 18k plus rural density class 24 x 7173 km2 (scaled)."
+  },
+  {
+    "id": "saxe_wittenberg",
+    "name": "Saxe-Wittenberg",
+    "population_k": 60,
+    "urban_share": 0.05,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 3k plus rural density class 12 x 3563 km2 (scaled)."
+  },
+  {
+    "id": "anhalt",
+    "name": "Anhalt",
+    "population_k": 65,
+    "urban_share": 0.085,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 6k plus rural density class 18 x 2470 km2 (scaled)."
+  },
+  {
+    "id": "magdeburg",
+    "name": "Archbishopric of Magdeburg",
+    "population_k": 240,
+    "urban_share": 0.154,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 37k plus rural density class 22 x 6764 km2 (scaled)."
+  },
+  {
+    "id": "halberstadt_harz",
+    "name": "Halberstadt and the Harz",
+    "population_k": 140,
+    "urban_share": 0.161,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 22k plus rural density class 24 x 3636 km2 (scaled)."
+  },
+  {
+    "id": "trier_moselle",
+    "name": "Electorate of Trier and the Moselle",
+    "population_k": 215,
+    "urban_share": 0.098,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 21k plus rural density class 20 x 7045 km2 (scaled)."
+  },
+  {
+    "id": "saar",
+    "name": "Saar and Westrich",
+    "population_k": 115,
+    "urban_share": 0.043,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 5k plus rural density class 15 x 5492 km2 (scaled)."
+  },
+  {
+    "id": "cologne_rhine",
+    "name": "Archbishopric of Cologne on the Rhine",
+    "population_k": 385,
+    "urban_share": 0.183,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 70k plus rural density class 40 x 5760 km2 (scaled)."
+  },
+  {
+    "id": "julich_aachen",
+    "name": "Jülich and Aachen",
+    "population_k": 300,
+    "urban_share": 0.12,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 36k plus rural density class 34 x 5679 km2 (scaled)."
+  },
+  {
+    "id": "cleves_lower_rhine",
+    "name": "Cleves and the Lower Rhine",
+    "population_k": 160,
+    "urban_share": 0.134,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 22k plus rural density class 28 x 3624 km2 (scaled)."
+  },
+  {
+    "id": "berg",
+    "name": "County of Berg",
+    "population_k": 85,
+    "urban_share": 0.035,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 3k plus rural density class 20 x 2961 km2 (scaled)."
+  },
+  {
+    "id": "mark_westphalia",
+    "name": "County of Mark and the Hellweg",
+    "population_k": 290,
+    "urban_share": 0.119,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 34k plus rural density class 24 x 7756 km2 (scaled)."
+  },
+  {
+    "id": "munster",
+    "name": "Prince-Bishopric of Münster",
+    "population_k": 265,
+    "urban_share": 0.077,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 20k plus rural density class 16 x 11294 km2 (scaled)."
+  },
+  {
+    "id": "osnabruck",
+    "name": "Prince-Bishopric of Osnabrück",
+    "population_k": 105,
+    "urban_share": 0.076,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 8k plus rural density class 16 x 4369 km2 (scaled)."
+  },
+  {
+    "id": "minden_ravensberg",
+    "name": "Minden, Ravensberg and Schaumburg",
+    "population_k": 155,
+    "urban_share": 0.097,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 15k plus rural density class 20 x 5130 km2 (scaled)."
+  },
+  {
+    "id": "paderborn",
+    "name": "Paderborn, Lippe and Waldeck",
+    "population_k": 75,
+    "urban_share": 0.133,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 10k plus rural density class 16 x 2900 km2 (scaled)."
+  },
+  {
+    "id": "frisia_east",
+    "name": "East Frisia",
+    "population_k": 185,
+    "urban_share": 0.046,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 8k plus rural density class 15 x 8753 km2 (scaled)."
+  },
+  {
+    "id": "brunswick",
+    "name": "Brunswick and Göttingen",
+    "population_k": 225,
+    "urban_share": 0.16,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 36k plus rural density class 25 x 5489 km2 (scaled)."
+  },
+  {
+    "id": "hildesheim",
+    "name": "Prince-Bishopric of Hildesheim",
+    "population_k": 85,
+    "urban_share": 0.094,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 8k plus rural density class 25 x 2243 km2 (scaled)."
+  },
+  {
+    "id": "luneburg",
+    "name": "Lüneburg",
+    "population_k": 230,
+    "urban_share": 0.091,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 21k plus rural density class 11 x 13831 km2 (scaled)."
+  },
+  {
+    "id": "bremen_stade",
+    "name": "Bremen, Stade and Verden",
+    "population_k": 170,
+    "urban_share": 0.126,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 22k plus rural density class 14 x 7713 km2 (scaled)."
+  },
+  {
+    "id": "oldenburg",
+    "name": "Oldenburg",
+    "population_k": 35,
+    "urban_share": 0.071,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 2k plus rural density class 12 x 1988 km2 (scaled)."
+  },
+  {
+    "id": "holstein",
+    "name": "Holstein and Stormarn",
+    "population_k": 195,
+    "urban_share": 0.097,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 19k plus rural density class 15 x 8514 km2 (scaled)."
+  },
+  {
+    "id": "dithmarschen",
+    "name": "Dithmarschen",
+    "population_k": 55,
+    "urban_share": 0.018,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 1k plus rural density class 20 x 1978 km2 (scaled)."
+  },
+  {
+    "id": "lubeck_lauenburg",
+    "name": "Lübeck and Lauenburg",
+    "population_k": 75,
+    "urban_share": 0.307,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 23k plus rural density class 16 x 2496 km2 (scaled)."
+  },
+  {
+    "id": "mecklenburg",
+    "name": "Mecklenburg and Schwerin",
+    "population_k": 195,
+    "urban_share": 0.141,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 28k plus rural density class 12 x 10173 km2 (scaled)."
+  },
+  {
+    "id": "werle",
+    "name": "Werle",
+    "population_k": 75,
+    "urban_share": 0.093,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 7k plus rural density class 9 x 5565 km2 (scaled)."
+  },
+  {
+    "id": "pomerania_west",
+    "name": "Pomerania-Wolgast and Rügen",
+    "population_k": 145,
+    "urban_share": 0.19,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 28k plus rural density class 12 x 7204 km2 (scaled)."
+  },
+  {
+    "id": "pomerania_stettin",
+    "name": "Pomerania-Stettin",
+    "population_k": 135,
+    "urban_share": 0.159,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 22k plus rural density class 10 x 8266 km2 (scaled)."
+  },
+  {
+    "id": "pomerania_farther",
+    "name": "Farther Pomerania",
+    "population_k": 120,
+    "urban_share": 0.125,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 15k plus rural density class 7 x 10896 km2 (scaled)."
+  },
+  {
+    "id": "altmark",
+    "name": "Altmark",
+    "population_k": 130,
+    "urban_share": 0.146,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 19k plus rural density class 15 x 5336 km2 (scaled)."
+  },
+  {
+    "id": "mittelmark",
+    "name": "Middle March (Havelland, Barnim, Teltow)",
+    "population_k": 205,
+    "urban_share": 0.122,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 25k plus rural density class 10 x 13221 km2 (scaled)."
+  },
+  {
+    "id": "prignitz_uckermark",
+    "name": "Prignitz and Uckermark",
+    "population_k": 140,
+    "urban_share": 0.1,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 14k plus rural density class 10 x 9229 km2 (scaled)."
+  },
+  {
+    "id": "neumark",
+    "name": "New March",
+    "population_k": 125,
+    "urban_share": 0.096,
+    "area_group": "germany",
+    "source": "Germany without Silesia and Prussia c.1340: Abel (Agrarkrisen und Agrarkonjunktur, 1978) gives about 14 million for Germany at the pre-plague peak; Russell (1958) and McEvedy & Jones (1978) lower (11-12 million). We take 12.6 million for these lands, plus 0.75 million Silesia and 0.45 million Prussia counted separately; allocation by settled area and density class is ours. Region share: urban places 12k plus rural density class 7 x 11946 km2 (scaled)."
+  },
+  {
+    "id": "luxembourg",
+    "name": "County of Luxembourg",
+    "population_k": 125,
+    "urban_share": 0.076,
+    "area_group": "low_countries",
+    "source": "Brabant hearth census of 1374/1437 (c. 92,000 hearths, Blockmans), Hainaut and Holland later counts projected back to the pre-plague peak; Liège, Luxembourg and the northern provinces by density. Total for the imperial Low Countries without Flanders about 2.3 million (our estimate, consistent with Blockmans & Prevenier and McEvedy & Jones). Region share: urban places 10k plus rural density class 12 x 8117 km2 (scaled)."
+  },
+  {
+    "id": "liege",
+    "name": "Prince-Bishopric of Liège",
+    "population_k": 290,
+    "urban_share": 0.166,
+    "area_group": "low_countries",
+    "source": "Brabant hearth census of 1374/1437 (c. 92,000 hearths, Blockmans), Hainaut and Holland later counts projected back to the pre-plague peak; Liège, Luxembourg and the northern provinces by density. Total for the imperial Low Countries without Flanders about 2.3 million (our estimate, consistent with Blockmans & Prevenier and McEvedy & Jones). Region share: urban places 48k plus rural density class 34 x 5953 km2 (scaled)."
+  },
+  {
+    "id": "loon",
+    "name": "County of Loon",
+    "population_k": 60,
+    "urban_share": 0.075,
+    "area_group": "low_countries",
+    "source": "Brabant hearth census of 1374/1437 (c. 92,000 hearths, Blockmans), Hainaut and Holland later counts projected back to the pre-plague peak; Liège, Luxembourg and the northern provinces by density. Total for the imperial Low Countries without Flanders about 2.3 million (our estimate, consistent with Blockmans & Prevenier and McEvedy & Jones). Region share: urban places 4k plus rural density class 24 x 1967 km2 (scaled)."
+  },
+  {
+    "id": "brabant",
+    "name": "Duchy of Brabant",
+    "population_k": 660,
+    "urban_share": 0.211,
+    "area_group": "low_countries",
+    "source": "Brabant hearth census of 1374/1437 (c. 92,000 hearths, Blockmans), Hainaut and Holland later counts projected back to the pre-plague peak; Liège, Luxembourg and the northern provinces by density. Total for the imperial Low Countries without Flanders about 2.3 million (our estimate, consistent with Blockmans & Prevenier and McEvedy & Jones). Region share: urban places 140k plus rural density class 40 x 10842 km2 (scaled)."
+  },
+  {
+    "id": "hainaut",
+    "name": "County of Hainaut and the Cambrésis",
+    "population_k": 290,
+    "urban_share": 0.162,
+    "area_group": "low_countries",
+    "source": "Brabant hearth census of 1374/1437 (c. 92,000 hearths, Blockmans), Hainaut and Holland later counts projected back to the pre-plague peak; Liège, Luxembourg and the northern provinces by density. Total for the imperial Low Countries without Flanders about 2.3 million (our estimate, consistent with Blockmans & Prevenier and McEvedy & Jones). Region share: urban places 47k plus rural density class 36 x 5580 km2 (scaled)."
+  },
+  {
+    "id": "namur",
+    "name": "County of Namur",
+    "population_k": 65,
+    "urban_share": 0.154,
+    "area_group": "low_countries",
+    "source": "Brabant hearth census of 1374/1437 (c. 92,000 hearths, Blockmans), Hainaut and Holland later counts projected back to the pre-plague peak; Liège, Luxembourg and the northern provinces by density. Total for the imperial Low Countries without Flanders about 2.3 million (our estimate, consistent with Blockmans & Prevenier and McEvedy & Jones). Region share: urban places 10k plus rural density class 22 x 2058 km2 (scaled)."
+  },
+  {
+    "id": "holland",
+    "name": "County of Holland",
+    "population_k": 295,
+    "urban_share": 0.142,
+    "area_group": "low_countries",
+    "source": "Brabant hearth census of 1374/1437 (c. 92,000 hearths, Blockmans), Hainaut and Holland later counts projected back to the pre-plague peak; Liège, Luxembourg and the northern provinces by density. Total for the imperial Low Countries without Flanders about 2.3 million (our estimate, consistent with Blockmans & Prevenier and McEvedy & Jones). Region share: urban places 42k plus rural density class 30 x 7091 km2 (scaled)."
+  },
+  {
+    "id": "zeeland",
+    "name": "Zeeland",
+    "population_k": 80,
+    "urban_share": 0.163,
+    "area_group": "low_countries",
+    "source": "Brabant hearth census of 1374/1437 (c. 92,000 hearths, Blockmans), Hainaut and Holland later counts projected back to the pre-plague peak; Liège, Luxembourg and the northern provinces by density. Total for the imperial Low Countries without Flanders about 2.3 million (our estimate, consistent with Blockmans & Prevenier and McEvedy & Jones). Region share: urban places 13k plus rural density class 30 x 1868 km2 (scaled)."
+  },
+  {
+    "id": "utrecht",
+    "name": "Nedersticht of Utrecht",
+    "population_k": 70,
+    "urban_share": 0.193,
+    "area_group": "low_countries",
+    "source": "Brabant hearth census of 1374/1437 (c. 92,000 hearths, Blockmans), Hainaut and Holland later counts projected back to the pre-plague peak; Liège, Luxembourg and the northern provinces by density. Total for the imperial Low Countries without Flanders about 2.3 million (our estimate, consistent with Blockmans & Prevenier and McEvedy & Jones). Region share: urban places 14k plus rural density class 28 x 1656 km2 (scaled)."
+  },
+  {
+    "id": "oversticht",
+    "name": "Oversticht, Drenthe and Twente",
+    "population_k": 105,
+    "urban_share": 0.162,
+    "area_group": "low_countries",
+    "source": "Brabant hearth census of 1374/1437 (c. 92,000 hearths, Blockmans), Hainaut and Holland later counts projected back to the pre-plague peak; Liège, Luxembourg and the northern provinces by density. Total for the imperial Low Countries without Flanders about 2.3 million (our estimate, consistent with Blockmans & Prevenier and McEvedy & Jones). Region share: urban places 17k plus rural density class 12 x 6113 km2 (scaled)."
+  },
+  {
+    "id": "guelders",
+    "name": "Duchy of Guelders",
+    "population_k": 165,
+    "urban_share": 0.133,
+    "area_group": "low_countries",
+    "source": "Brabant hearth census of 1374/1437 (c. 92,000 hearths, Blockmans), Hainaut and Holland later counts projected back to the pre-plague peak; Liège, Luxembourg and the northern provinces by density. Total for the imperial Low Countries without Flanders about 2.3 million (our estimate, consistent with Blockmans & Prevenier and McEvedy & Jones). Region share: urban places 22k plus rural density class 22 x 5362 km2 (scaled)."
+  },
+  {
+    "id": "frisia_west",
+    "name": "West Frisia and Groningen",
+    "population_k": 95,
+    "urban_share": 0.074,
+    "area_group": "low_countries",
+    "source": "Brabant hearth census of 1374/1437 (c. 92,000 hearths, Blockmans), Hainaut and Holland later counts projected back to the pre-plague peak; Liège, Luxembourg and the northern provinces by density. Total for the imperial Low Countries without Flanders about 2.3 million (our estimate, consistent with Blockmans & Prevenier and McEvedy & Jones). Region share: urban places 7k plus rural density class 18 x 4088 km2 (scaled)."
+  },
+  {
+    "id": "lorraine",
+    "name": "Duchy of Lorraine",
+    "population_k": 225,
+    "urban_share": 0.1,
+    "area_group": "lorraine_bar",
+    "source": "Duchy of Lorraine, Bar and the Metz, Toul and Verdun lands: about 0.55 million (our estimate from later hearth counts and density, consistent with McEvedy & Jones' France-Lorraine figures). Region share: urban places 22k plus rural density class 18 x 8932 km2 (scaled)."
+  },
+  {
+    "id": "metz_pays_messin",
+    "name": "Metz and the Pays Messin",
+    "population_k": 140,
+    "urban_share": 0.214,
+    "area_group": "lorraine_bar",
+    "source": "Duchy of Lorraine, Bar and the Metz, Toul and Verdun lands: about 0.55 million (our estimate from later hearth counts and density, consistent with McEvedy & Jones' France-Lorraine figures). Region share: urban places 30k plus rural density class 30 x 2920 km2 (scaled)."
+  },
+  {
+    "id": "bar",
+    "name": "Duchy of Bar, Toul and Verdun",
+    "population_k": 185,
+    "urban_share": 0.092,
+    "area_group": "lorraine_bar",
+    "source": "Duchy of Lorraine, Bar and the Metz, Toul and Verdun lands: about 0.55 million (our estimate from later hearth counts and density, consistent with McEvedy & Jones' France-Lorraine figures). Region share: urban places 17k plus rural density class 18 x 7320 km2 (scaled)."
+  },
+  {
+    "id": "austria_lower",
+    "name": "Austria below the Enns",
+    "population_k": 655,
+    "urban_share": 0.068,
+    "area_group": "eastern_alps",
+    "source": "Austrian duchies, Salzburg, Tyrol, Carniola and Gorizia: about 2 million (McEvedy & Jones give roughly 1.7-2 million for modern Austria and Slovenia c.1340; South Tyrol added). Region share: urban places 44k plus rural density class 26 x 19431 km2 (scaled)."
+  },
+  {
+    "id": "austria_upper",
+    "name": "Austria above the Enns",
+    "population_k": 280,
+    "urban_share": 0.057,
+    "area_group": "eastern_alps",
+    "source": "Austrian duchies, Salzburg, Tyrol, Carniola and Gorizia: about 2 million (McEvedy & Jones give roughly 1.7-2 million for modern Austria and Slovenia c.1340; South Tyrol added). Region share: urban places 16k plus rural density class 20 x 10885 km2 (scaled)."
+  },
+  {
+    "id": "salzburg",
+    "name": "Archbishopric of Salzburg",
+    "population_k": 150,
+    "urban_share": 0.1,
+    "area_group": "eastern_alps",
+    "source": "Austrian duchies, Salzburg, Tyrol, Carniola and Gorizia: about 2 million (McEvedy & Jones give roughly 1.7-2 million for modern Austria and Slovenia c.1340; South Tyrol added). Region share: urban places 15k plus rural density class 10 x 11025 km2 (scaled)."
+  },
+  {
+    "id": "styria",
+    "name": "Styria",
+    "population_k": 405,
+    "urban_share": 0.053,
+    "area_group": "eastern_alps",
+    "source": "Austrian duchies, Salzburg, Tyrol, Carniola and Gorizia: about 2 million (McEvedy & Jones give roughly 1.7-2 million for modern Austria and Slovenia c.1340; South Tyrol added). Region share: urban places 22k plus rural density class 15 x 21159 km2 (scaled)."
+  },
+  {
+    "id": "carinthia",
+    "name": "Carinthia",
+    "population_k": 130,
+    "urban_share": 0.077,
+    "area_group": "eastern_alps",
+    "source": "Austrian duchies, Salzburg, Tyrol, Carniola and Gorizia: about 2 million (McEvedy & Jones give roughly 1.7-2 million for modern Austria and Slovenia c.1340; South Tyrol added). Region share: urban places 10k plus rural density class 9 x 11251 km2 (scaled)."
+  },
+  {
+    "id": "carniola",
+    "name": "Carniola and the Windic March",
+    "population_k": 155,
+    "urban_share": 0.061,
+    "area_group": "eastern_alps",
+    "source": "Austrian duchies, Salzburg, Tyrol, Carniola and Gorizia: about 2 million (McEvedy & Jones give roughly 1.7-2 million for modern Austria and Slovenia c.1340; South Tyrol added). Region share: urban places 10k plus rural density class 12 x 10150 km2 (scaled)."
+  },
+  {
+    "id": "gorizia",
+    "name": "County of Gorizia and the Karst",
+    "population_k": 60,
+    "urban_share": 0.075,
+    "area_group": "eastern_alps",
+    "source": "Austrian duchies, Salzburg, Tyrol, Carniola and Gorizia: about 2 million (McEvedy & Jones give roughly 1.7-2 million for modern Austria and Slovenia c.1340; South Tyrol added). Region share: urban places 4k plus rural density class 16 x 2769 km2 (scaled)."
+  },
+  {
+    "id": "tyrol",
+    "name": "Tyrol",
+    "population_k": 165,
+    "urban_share": 0.121,
+    "area_group": "eastern_alps",
+    "source": "Austrian duchies, Salzburg, Tyrol, Carniola and Gorizia: about 2 million (McEvedy & Jones give roughly 1.7-2 million for modern Austria and Slovenia c.1340; South Tyrol added). Region share: urban places 20k plus rural density class 8 x 15230 km2 (scaled)."
+  },
+  {
+    "id": "swiss_aargau_basel",
+    "name": "Basel, Aargau and Solothurn",
+    "population_k": 145,
+    "urban_share": 0.169,
+    "area_group": "switzerland",
+    "source": "Switzerland about 0.6-0.7 million c.1300 (Bickel, Bevölkerungsgeschichte der Schweiz, 1947; McEvedy & Jones). Region share: urban places 24k plus rural density class 25 x 4515 km2 (scaled)."
+  },
+  {
+    "id": "swiss_central",
+    "name": "The Forest Cantons and Lucerne",
+    "population_k": 55,
+    "urban_share": 0.118,
+    "area_group": "switzerland",
+    "source": "Switzerland about 0.6-0.7 million c.1300 (Bickel, Bevölkerungsgeschichte der Schweiz, 1947; McEvedy & Jones). Region share: urban places 6k plus rural density class 12 x 3766 km2 (scaled)."
+  },
+  {
+    "id": "swiss_bern",
+    "name": "Bernese Oberland and Mittelland",
+    "population_k": 95,
+    "urban_share": 0.089,
+    "area_group": "switzerland",
+    "source": "Switzerland about 0.6-0.7 million c.1300 (Bickel, Bevölkerungsgeschichte der Schweiz, 1947; McEvedy & Jones). Region share: urban places 8k plus rural density class 15 x 5428 km2 (scaled)."
+  },
+  {
+    "id": "swiss_zurich",
+    "name": "Zürich and Thurgau",
+    "population_k": 85,
+    "urban_share": 0.182,
+    "area_group": "switzerland",
+    "source": "Switzerland about 0.6-0.7 million c.1300 (Bickel, Bevölkerungsgeschichte der Schweiz, 1947; McEvedy & Jones). Region share: urban places 16k plus rural density class 23 x 2804 km2 (scaled)."
+  },
+  {
+    "id": "swiss_east",
+    "name": "St Gallen, Appenzell and Toggenburg",
+    "population_k": 45,
+    "urban_share": 0.133,
+    "area_group": "switzerland",
+    "source": "Switzerland about 0.6-0.7 million c.1300 (Bickel, Bevölkerungsgeschichte der Schweiz, 1947; McEvedy & Jones). Region share: urban places 6k plus rural density class 15 x 2626 km2 (scaled)."
+  },
+  {
+    "id": "grisons",
+    "name": "Raetia Curiensis (Grisons)",
+    "population_k": 45,
+    "urban_share": 0.056,
+    "area_group": "switzerland",
+    "source": "Switzerland about 0.6-0.7 million c.1300 (Bickel, Bevölkerungsgeschichte der Schweiz, 1947; McEvedy & Jones). Region share: urban places 2k plus rural density class 5 x 8500 km2 (scaled)."
+  },
+  {
+    "id": "swiss_romand",
+    "name": "Vaud, Fribourg and Neuchâtel",
+    "population_k": 135,
+    "urban_share": 0.163,
+    "area_group": "switzerland",
+    "source": "Switzerland about 0.6-0.7 million c.1300 (Bickel, Bevölkerungsgeschichte der Schweiz, 1947; McEvedy & Jones). Region share: urban places 22k plus rural density class 18 x 5964 km2 (scaled)."
+  },
+  {
+    "id": "valais",
+    "name": "Valais",
+    "population_k": 45,
+    "urban_share": 0.133,
+    "area_group": "switzerland",
+    "source": "Switzerland about 0.6-0.7 million c.1300 (Bickel, Bevölkerungsgeschichte der Schweiz, 1947; McEvedy & Jones). Region share: urban places 6k plus rural density class 6 x 6389 km2 (scaled)."
+  },
+  {
+    "id": "geneva_genevois",
+    "name": "Geneva, Genevois and Chablais",
+    "population_k": 140,
+    "urban_share": 0.064,
+    "area_group": "savoy",
+    "source": "Savoy, Genevois, Chablais, Bresse and Bugey: about 0.45 million (our estimate; Savoyard hearth surveys of the later 14th century projected back). Region share: urban places 9k plus rural density class 18 x 4106 km2 (scaled)."
+  },
+  {
+    "id": "savoy",
+    "name": "Savoy, Maurienne and Tarentaise",
+    "population_k": 150,
+    "urban_share": 0.047,
+    "area_group": "savoy",
+    "source": "Savoy, Genevois, Chablais, Bresse and Bugey: about 0.45 million (our estimate; Savoyard hearth surveys of the later 14th century projected back). Region share: urban places 7k plus rural density class 12 x 6825 km2 (scaled)."
+  },
+  {
+    "id": "bresse_bugey",
+    "name": "Bresse and Bugey",
+    "population_k": 160,
+    "urban_share": 0.022,
+    "area_group": "savoy",
+    "source": "Savoy, Genevois, Chablais, Bresse and Bugey: about 0.45 million (our estimate; Savoyard hearth surveys of the later 14th century projected back). Region share: urban places 4k plus rural density class 18 x 4834 km2 (scaled)."
+  },
+  {
+    "id": "bohemia_central",
+    "name": "Central Bohemia",
+    "population_k": 465,
+    "urban_share": 0.119,
+    "area_group": "bohemia",
+    "source": "Bohemia about 1.5-2 million before the plague (Čechura; Klápště); we take 1.6 million. Region share: urban places 56k plus rural density class 30 x 10901 km2 (scaled)."
+  },
+  {
+    "id": "bohemia_north",
+    "name": "Northern Bohemia",
+    "population_k": 305,
+    "urban_share": 0.079,
+    "area_group": "bohemia",
+    "source": "Bohemia about 1.5-2 million before the plague (Čechura; Klápště); we take 1.6 million. Region share: urban places 24k plus rural density class 22 x 10294 km2 (scaled)."
+  },
+  {
+    "id": "bohemia_west",
+    "name": "Western Bohemia (Plzeň and Žatec)",
+    "population_k": 275,
+    "urban_share": 0.075,
+    "area_group": "bohemia",
+    "source": "Bohemia about 1.5-2 million before the plague (Čechura; Klápště); we take 1.6 million. Region share: urban places 20k plus rural density class 20 x 10220 km2 (scaled)."
+  },
+  {
+    "id": "bohemia_south",
+    "name": "Southern Bohemia",
+    "population_k": 235,
+    "urban_share": 0.064,
+    "area_group": "bohemia",
+    "source": "Bohemia about 1.5-2 million before the plague (Čechura; Klápště); we take 1.6 million. Region share: urban places 15k plus rural density class 14 x 12528 km2 (scaled)."
+  },
+  {
+    "id": "bohemia_east",
+    "name": "Eastern Bohemia (Hradec and Chrudim)",
+    "population_k": 320,
+    "urban_share": 0.075,
+    "area_group": "bohemia",
+    "source": "Bohemia about 1.5-2 million before the plague (Čechura; Klápště); we take 1.6 million. Region share: urban places 24k plus rural density class 22 x 10811 km2 (scaled)."
+  },
+  {
+    "id": "moravia_south",
+    "name": "Southern Moravia (Brno and Znojmo)",
+    "population_k": 370,
+    "urban_share": 0.076,
+    "area_group": "moravia",
+    "source": "Moravia about 0.6-0.7 million (same sources, our allocation). Region share: urban places 28k plus rural density class 25 x 12324 km2 (scaled)."
+  },
+  {
+    "id": "moravia_north",
+    "name": "Northern Moravia (Olomouc and Opava)",
+    "population_k": 280,
+    "urban_share": 0.087,
+    "area_group": "moravia",
+    "source": "Moravia about 0.6-0.7 million (same sources, our allocation). Region share: urban places 24k plus rural density class 20 x 11562 km2 (scaled)."
+  },
+  {
+    "id": "silesia_lower",
+    "name": "Lower Silesia (Głogów, Legnica, Jawor)",
+    "population_k": 245,
+    "urban_share": 0.133,
+    "area_group": "silesia",
+    "source": "Silesia about 0.7-0.8 million c.1340 (Kuhn; Gieysztor's 1.75 million for Polish lands including Silesia and Pomerania in 1320); we take 0.75 million. Region share: urban places 32k plus rural density class 22 x 12350 km2 (scaled)."
+  },
+  {
+    "id": "silesia_middle",
+    "name": "Middle Silesia (Wrocław, Świdnica, Nysa)",
+    "population_k": 315,
+    "urban_share": 0.16,
+    "area_group": "silesia",
+    "source": "Silesia about 0.7-0.8 million c.1340 (Kuhn; Gieysztor's 1.75 million for Polish lands including Silesia and Pomerania in 1320); we take 0.75 million. Region share: urban places 50k plus rural density class 25 x 13537 km2 (scaled)."
+  },
+  {
+    "id": "silesia_upper",
+    "name": "Upper Silesia (Opole, Racibórz, Cieszyn)",
+    "population_k": 195,
+    "urban_share": 0.113,
+    "area_group": "silesia",
+    "source": "Silesia about 0.7-0.8 million c.1340 (Kuhn; Gieysztor's 1.75 million for Polish lands including Silesia and Pomerania in 1320); we take 0.75 million. Region share: urban places 22k plus rural density class 14 x 15661 km2 (scaled)."
+  },
+  {
+    "id": "upper_lusatia",
+    "name": "Upper Lusatia",
+    "population_k": 140,
+    "urban_share": 0.15,
+    "area_group": "upper_lusatia",
+    "source": "Upper Lusatia: about 0.14 million (our estimate by density). Region share: urban places 21k plus rural density class 20 x 5649 km2 (scaled)."
+  },
+  {
+    "id": "friuli",
+    "name": "Friuli (Patriarchate of Aquileia)",
+    "population_k": 335,
+    "urban_share": 0.084,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 28k plus rural density class 30 x 9776 km2 (scaled)."
+  },
+  {
+    "id": "trieste_istria",
+    "name": "Trieste and Istria",
+    "population_k": 100,
+    "urban_share": 0.255,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 26k plus rural density class 18 x 3816 km2 (scaled)."
+  },
+  {
+    "id": "trentino",
+    "name": "Trentino",
+    "population_k": 95,
+    "urban_share": 0.105,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 10k plus rural density class 15 x 5497 km2 (scaled)."
+  },
+  {
+    "id": "aosta",
+    "name": "Valle d'Aosta",
+    "population_k": 35,
+    "urban_share": 0.057,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 2k plus rural density class 8 x 4045 km2 (scaled)."
+  },
+  {
+    "id": "piedmont_achaea",
+    "name": "Piedmont of the Savoy-Achaea",
+    "population_k": 280,
+    "urban_share": 0.105,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 30k plus rural density class 40 x 5973 km2 (scaled)."
+  },
+  {
+    "id": "saluzzo_cuneo",
+    "name": "Saluzzo and Angevin Piedmont",
+    "population_k": 215,
+    "urban_share": 0.091,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 20k plus rural density class 30 x 6126 km2 (scaled)."
+  },
+  {
+    "id": "montferrat",
+    "name": "Marquisate of Montferrat",
+    "population_k": 140,
+    "urban_share": 0.1,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 14k plus rural density class 35 x 3442 km2 (scaled)."
+  },
+  {
+    "id": "asti_alessandria",
+    "name": "Asti, Alessandria and Tortona",
+    "population_k": 140,
+    "urban_share": 0.261,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 36k plus rural density class 40 x 2438 km2 (scaled)."
+  },
+  {
+    "id": "vercelli_novara",
+    "name": "Vercelli and Novara",
+    "population_k": 255,
+    "urban_share": 0.098,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 25k plus rural density class 42 x 5192 km2 (scaled)."
+  },
+  {
+    "id": "milanese",
+    "name": "Milan, Lodi and Crema",
+    "population_k": 445,
+    "urban_share": 0.31,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 138k plus rural density class 60 x 4903 km2 (scaled)."
+  },
+  {
+    "id": "como_valtellina",
+    "name": "Como, Ticino and the Valtellina",
+    "population_k": 175,
+    "urban_share": 0.1,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 18k plus rural density class 20 x 7587 km2 (scaled)."
+  },
+  {
+    "id": "bergamo",
+    "name": "Bergamo",
+    "population_k": 110,
+    "urban_share": 0.155,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 17k plus rural density class 38 x 2311 km2 (scaled)."
+  },
+  {
+    "id": "brescia",
+    "name": "Brescia",
+    "population_k": 210,
+    "urban_share": 0.176,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 37k plus rural density class 38 x 4392 km2 (scaled)."
+  },
+  {
+    "id": "cremona_lodi",
+    "name": "Cremona",
+    "population_k": 120,
+    "urban_share": 0.317,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 38k plus rural density class 55 x 1376 km2 (scaled)."
+  },
+  {
+    "id": "pavia_lomellina",
+    "name": "Pavia, Lomellina and Oltrepò",
+    "population_k": 185,
+    "urban_share": 0.173,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 32k plus rural density class 50 x 2866 km2 (scaled)."
+  },
+  {
+    "id": "piacenza",
+    "name": "Piacenza",
+    "population_k": 180,
+    "urban_share": 0.161,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 29k plus rural density class 42 x 3471 km2 (scaled)."
+  },
+  {
+    "id": "parma",
+    "name": "Parma",
+    "population_k": 140,
+    "urban_share": 0.2,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 28k plus rural density class 40 x 2645 km2 (scaled)."
+  },
+  {
+    "id": "reggio_modena",
+    "name": "Reggio and Modena",
+    "population_k": 265,
+    "urban_share": 0.132,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 35k plus rural density class 42 x 5232 km2 (scaled)."
+  },
+  {
+    "id": "mantua",
+    "name": "Mantua",
+    "population_k": 155,
+    "urban_share": 0.206,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 32k plus rural density class 42 x 2755 km2 (scaled)."
+  },
+  {
+    "id": "ferrara_polesine",
+    "name": "Ferrara and the Polesine",
+    "population_k": 180,
+    "urban_share": 0.189,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 34k plus rural density class 28 x 4968 km2 (scaled)."
+  },
+  {
+    "id": "bologna",
+    "name": "Bologna",
+    "population_k": 235,
+    "urban_share": 0.243,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 57k plus rural density class 50 x 3386 km2 (scaled)."
+  },
+  {
+    "id": "romagna",
+    "name": "Romagna",
+    "population_k": 230,
+    "urban_share": 0.209,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 48k plus rural density class 42 x 4071 km2 (scaled)."
+  },
+  {
+    "id": "march_north",
+    "name": "Montefeltro and the northern March",
+    "population_k": 140,
+    "urban_share": 0.2,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 28k plus rural density class 30 x 3562 km2 (scaled)."
+  },
+  {
+    "id": "march_ancona",
+    "name": "March of Ancona",
+    "population_k": 220,
+    "urban_share": 0.186,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 41k plus rural density class 42 x 4078 km2 (scaled)."
+  },
+  {
+    "id": "march_south",
+    "name": "Fermo and Ascoli",
+    "population_k": 120,
+    "urban_share": 0.167,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 20k plus rural density class 38 x 2515 km2 (scaled)."
+  },
+  {
+    "id": "umbria",
+    "name": "Perugia and the Duchy of Spoleto",
+    "population_k": 360,
+    "urban_share": 0.242,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 87k plus rural density class 32 x 8163 km2 (scaled)."
+  },
+  {
+    "id": "patrimony_tuscia",
+    "name": "Patrimony of St Peter in Tuscia and Sabina",
+    "population_k": 160,
+    "urban_share": 0.188,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 30k plus rural density class 20 x 6113 km2 (scaled)."
+  },
+  {
+    "id": "rome_campagna",
+    "name": "Rome, Campagna and Marittima",
+    "population_k": 260,
+    "urban_share": 0.2,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 52k plus rural density class 24 x 8184 km2 (scaled)."
+  },
+  {
+    "id": "florentine",
+    "name": "Florence and its contado",
+    "population_k": 520,
+    "urban_share": 0.294,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 153k plus rural density class 48 x 7274 km2 (scaled)."
+  },
+  {
+    "id": "pisa",
+    "name": "Pisa, its Maremma and Elba",
+    "population_k": 165,
+    "urban_share": 0.224,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 37k plus rural density class 30 x 4037 km2 (scaled)."
+  },
+  {
+    "id": "lucca_lunigiana",
+    "name": "Lucca, Garfagnana and Lunigiana",
+    "population_k": 160,
+    "urban_share": 0.184,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 30k plus rural density class 40 x 3094 km2 (scaled)."
+  },
+  {
+    "id": "siena_maremma",
+    "name": "Siena and its Maremma",
+    "population_k": 250,
+    "urban_share": 0.256,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 64k plus rural density class 22 x 7990 km2 (scaled)."
+  },
+  {
+    "id": "arezzo",
+    "name": "Arezzo and the upper Tiber",
+    "population_k": 95,
+    "urban_share": 0.242,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 23k plus rural density class 32 x 2066 km2 (scaled)."
+  },
+  {
+    "id": "genovesato",
+    "name": "Genoa and its hinterland",
+    "population_k": 190,
+    "urban_share": 0.384,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 73k plus rural density class 40 x 2741 km2 (scaled)."
+  },
+  {
+    "id": "riviera_levante",
+    "name": "Riviera di Levante",
+    "population_k": 50,
+    "urban_share": 0.06,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 3k plus rural density class 32 x 1397 km2 (scaled)."
+  },
+  {
+    "id": "riviera_ponente",
+    "name": "Riviera di Ponente",
+    "population_k": 95,
+    "urban_share": 0.1,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 10k plus rural density class 32 x 2561 km2 (scaled)."
+  },
+  {
+    "id": "corsica",
+    "name": "Corsica",
+    "population_k": 150,
+    "urban_share": 0.027,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 4k plus rural density class 13 x 10846 km2 (scaled)."
+  },
+  {
+    "id": "sardinia_cagliari",
+    "name": "Southern Sardinia (Cagliari and Sulcis)",
+    "population_k": 145,
+    "urban_share": 0.103,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 15k plus rural density class 14 x 8951 km2 (scaled)."
+  },
+  {
+    "id": "arborea",
+    "name": "Judicate of Arborea",
+    "population_k": 125,
+    "urban_share": 0.048,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 6k plus rural density class 14 x 8112 km2 (scaled)."
+  },
+  {
+    "id": "logudoro_gallura",
+    "name": "Logudoro and Gallura",
+    "population_k": 120,
+    "urban_share": 0.1,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 12k plus rural density class 11 x 9532 km2 (scaled)."
+  },
+  {
+    "id": "venice_dogado",
+    "name": "Venice and the Dogado",
+    "population_k": 180,
+    "urban_share": 0.6,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 121k plus rural density class 25 x 2286 km2 (scaled)."
+  },
+  {
+    "id": "treviso_belluno",
+    "name": "Treviso, Feltre and Belluno",
+    "population_k": 185,
+    "urban_share": 0.146,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 27k plus rural density class 30 x 5001 km2 (scaled)."
+  },
+  {
+    "id": "padua",
+    "name": "Padua",
+    "population_k": 150,
+    "urban_share": 0.313,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 47k plus rural density class 45 x 2218 km2 (scaled)."
+  },
+  {
+    "id": "vicenza",
+    "name": "Vicenza",
+    "population_k": 120,
+    "urban_share": 0.183,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 22k plus rural density class 36 x 2556 km2 (scaled)."
+  },
+  {
+    "id": "verona",
+    "name": "Verona",
+    "population_k": 150,
+    "urban_share": 0.25,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 38k plus rural density class 36 x 2913 km2 (scaled)."
+  },
+  {
+    "id": "terra_di_lavoro",
+    "name": "Terra di Lavoro",
+    "population_k": 460,
+    "urban_share": 0.152,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 70k plus rural density class 50 x 7405 km2 (scaled)."
+  },
+  {
+    "id": "principato",
+    "name": "Principato (Salerno and Avellino)",
+    "population_k": 335,
+    "urban_share": 0.096,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 32k plus rural density class 32 x 8950 km2 (scaled)."
+  },
+  {
+    "id": "basilicata",
+    "name": "Basilicata",
+    "population_k": 155,
+    "urban_share": 0.071,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 11k plus rural density class 13 x 10599 km2 (scaled)."
+  },
+  {
+    "id": "capitanata_molise",
+    "name": "Capitanata and Molise",
+    "population_k": 275,
+    "urban_share": 0.098,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 27k plus rural density class 20 x 11903 km2 (scaled)."
+  },
+  {
+    "id": "terra_di_bari",
+    "name": "Terra di Bari",
+    "population_k": 265,
+    "urban_share": 0.185,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 49k plus rural density class 32 x 6381 km2 (scaled)."
+  },
+  {
+    "id": "terra_d_otranto",
+    "name": "Terra d'Otranto",
+    "population_k": 240,
+    "urban_share": 0.125,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 30k plus rural density class 26 x 7692 km2 (scaled)."
+  },
+  {
+    "id": "calabria_citra",
+    "name": "Calabria Citra",
+    "population_k": 160,
+    "urban_share": 0.081,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 13k plus rural density class 17 x 8144 km2 (scaled)."
+  },
+  {
+    "id": "calabria_ultra",
+    "name": "Calabria Ultra",
+    "population_k": 205,
+    "urban_share": 0.107,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 22k plus rural density class 20 x 8812 km2 (scaled)."
+  },
+  {
+    "id": "abruzzo",
+    "name": "Abruzzi",
+    "population_k": 285,
+    "urban_share": 0.139,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 40k plus rural density class 20 x 11672 km2 (scaled)."
+  },
+  {
+    "id": "sicily_mazara",
+    "name": "Val di Mazara",
+    "population_k": 470,
+    "urban_share": 0.196,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 92k plus rural density class 26 x 13902 km2 (scaled)."
+  },
+  {
+    "id": "sicily_demone",
+    "name": "Val Demone",
+    "population_k": 255,
+    "urban_share": 0.19,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 48k plus rural density class 26 x 7521 km2 (scaled)."
+  },
+  {
+    "id": "sicily_noto",
+    "name": "Val di Noto",
+    "population_k": 325,
+    "urban_share": 0.166,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 54k plus rural density class 26 x 9916 km2 (scaled)."
+  },
+  {
+    "id": "malta",
+    "name": "Malta and Gozo",
+    "population_k": 35,
+    "urban_share": 0.114,
+    "area_group": "italy",
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 4k plus rural density class 40 x 702 km2 (scaled)."
+  },
+  {
+    "id": "schleswig",
+    "name": "Duchy of Schleswig",
+    "population_k": 120,
+    "urban_share": 0.1,
+    "area_group": "denmark",
+    "source": "Denmark including Scania, Halland, Blekinge, Bornholm and Schleswig about 1 million before the Black Death (Benedictow, The Black Death 1346-1353, 2004; Danish agrarian historians). Region share: urban places 12k plus rural density class 12 x 10591 km2 (scaled)."
+  },
+  {
+    "id": "jutland",
+    "name": "North Jutland",
+    "population_k": 310,
+    "urban_share": 0.048,
+    "area_group": "denmark",
+    "source": "Denmark including Scania, Halland, Blekinge, Bornholm and Schleswig about 1 million before the Black Death (Benedictow, The Black Death 1346-1353, 2004; Danish agrarian historians). Region share: urban places 15k plus rural density class 12 x 28245 km2 (scaled)."
+  },
+  {
+    "id": "funen",
+    "name": "Funen and Langeland",
+    "population_k": 90,
+    "urban_share": 0.072,
+    "area_group": "denmark",
+    "source": "Denmark including Scania, Halland, Blekinge, Bornholm and Schleswig about 1 million before the Black Death (Benedictow, The Black Death 1346-1353, 2004; Danish agrarian historians). Region share: urban places 6k plus rural density class 20 x 4694 km2 (scaled)."
+  },
+  {
+    "id": "zealand",
+    "name": "Zealand and Møn",
+    "population_k": 185,
+    "urban_share": 0.081,
+    "area_group": "denmark",
+    "source": "Denmark including Scania, Halland, Blekinge, Bornholm and Schleswig about 1 million before the Black Death (Benedictow, The Black Death 1346-1353, 2004; Danish agrarian historians). Region share: urban places 15k plus rural density class 20 x 9727 km2 (scaled)."
+  },
+  {
+    "id": "lolland_falster",
+    "name": "Lolland and Falster",
+    "population_k": 40,
+    "urban_share": 0.05,
+    "area_group": "denmark",
+    "source": "Denmark including Scania, Halland, Blekinge, Bornholm and Schleswig about 1 million before the Black Death (Benedictow, The Black Death 1346-1353, 2004; Danish agrarian historians). Region share: urban places 2k plus rural density class 20 x 2197 km2 (scaled)."
+  },
+  {
+    "id": "bornholm",
+    "name": "Bornholm",
+    "population_k": 10,
+    "urban_share": 0.1,
+    "area_group": "denmark",
+    "source": "Denmark including Scania, Halland, Blekinge, Bornholm and Schleswig about 1 million before the Black Death (Benedictow, The Black Death 1346-1353, 2004; Danish agrarian historians). Region share: urban places 1k plus rural density class 15 x 850 km2 (scaled)."
+  },
+  {
+    "id": "halland",
+    "name": "Halland",
+    "population_k": 65,
+    "urban_share": 0.031,
+    "area_group": "denmark",
+    "source": "Denmark including Scania, Halland, Blekinge, Bornholm and Schleswig about 1 million before the Black Death (Benedictow, The Black Death 1346-1353, 2004; Danish agrarian historians). Region share: urban places 2k plus rural density class 8 x 8932 km2 (scaled)."
+  },
+  {
+    "id": "scania",
+    "name": "Scania",
+    "population_k": 195,
+    "urban_share": 0.059,
+    "area_group": "denmark",
+    "source": "Denmark including Scania, Halland, Blekinge, Bornholm and Schleswig about 1 million before the Black Death (Benedictow, The Black Death 1346-1353, 2004; Danish agrarian historians). Region share: urban places 12k plus rural density class 18 x 11800 km2 (scaled)."
+  },
+  {
+    "id": "blekinge",
+    "name": "Blekinge",
+    "population_k": 35,
+    "urban_share": 0.014,
+    "area_group": "denmark",
+    "source": "Denmark including Scania, Halland, Blekinge, Bornholm and Schleswig about 1 million before the Black Death (Benedictow, The Black Death 1346-1353, 2004; Danish agrarian historians). Region share: urban places 0k plus rural density class 7 x 5616 km2 (scaled)."
+  },
+  {
+    "id": "gotland",
+    "name": "Gotland",
+    "population_k": 35,
+    "urban_share": 0.171,
+    "area_group": "sweden",
+    "source": "Sweden without Scania, with Finland and Gotland: about 0.6-0.75 million (Benedictow; Myrdal); Finland about 0.1 million of it. Region share: urban places 6k plus rural density class 12 x 4059 km2 (scaled)."
+  },
+  {
+    "id": "uppland",
+    "name": "Svealand (Uppland, Södermanland, Västmanland, Närke)",
+    "population_k": 150,
+    "urban_share": 0.083,
+    "area_group": "sweden",
+    "source": "Sweden without Scania, with Finland and Gotland: about 0.6-0.75 million (Benedictow; Myrdal); Finland about 0.1 million of it. Region share: urban places 12k plus rural density class 6 x 35167 km2 (scaled)."
+  },
+  {
+    "id": "dalarna_norrland",
+    "name": "Dalarna, Norrland and Lappmark",
+    "population_k": 145,
+    "urban_share": 0.003,
+    "area_group": "sweden",
+    "source": "Sweden without Scania, with Finland and Gotland: about 0.6-0.75 million (Benedictow; Myrdal); Finland about 0.1 million of it. Region share: urban places 0k plus rural density class 0.8 x 286940 km2 (scaled)."
+  },
+  {
+    "id": "gotaland",
+    "name": "Götaland, Småland, Öland, Dalsland and Värmland",
+    "population_k": 255,
+    "urban_share": 0.047,
+    "area_group": "sweden",
+    "source": "Sweden without Scania, with Finland and Gotland: about 0.6-0.75 million (Benedictow; Myrdal); Finland about 0.1 million of it. Region share: urban places 12k plus rural density class 5 x 75557 km2 (scaled)."
+  },
+  {
+    "id": "finland",
+    "name": "Finland (Österland)",
+    "population_k": 115,
+    "urban_share": 0.035,
+    "area_group": "sweden",
+    "source": "Sweden without Scania, with Finland and Gotland: about 0.6-0.75 million (Benedictow; Myrdal); Finland about 0.1 million of it. Region share: urban places 4k plus rural density class 1.0 x 172200 km2 (scaled)."
+  },
+  {
+    "id": "viken",
+    "name": "Viken and Agder east",
+    "population_k": 80,
+    "urban_share": 0.087,
+    "area_group": "norway",
+    "source": "Norway about 0.35-0.45 million at the pre-plague peak (Benedictow 1996; Sandnes). Region share: urban places 7k plus rural density class 4 x 44308 km2 (scaled)."
+  },
+  {
+    "id": "opplandene",
+    "name": "The Upplands (Opplandene)",
+    "population_k": 65,
+    "urban_share": 0.008,
+    "area_group": "norway",
+    "source": "Norway about 0.35-0.45 million at the pre-plague peak (Benedictow 1996; Sandnes). Region share: urban places 0k plus rural density class 2.5 x 61019 km2 (scaled)."
+  },
+  {
+    "id": "vestlandet",
+    "name": "Western Norway (Gulating)",
+    "population_k": 110,
+    "urban_share": 0.073,
+    "area_group": "norway",
+    "source": "Norway about 0.35-0.45 million at the pre-plague peak (Benedictow 1996; Sandnes). Region share: urban places 8k plus rural density class 3 x 80728 km2 (scaled)."
+  },
+  {
+    "id": "trondelag",
+    "name": "Trøndelag, Jämtland and Härjedalen",
+    "population_k": 100,
+    "urban_share": 0.03,
+    "area_group": "norway",
+    "source": "Norway about 0.35-0.45 million at the pre-plague peak (Benedictow 1996; Sandnes). Region share: urban places 3k plus rural density class 2.5 x 92616 km2 (scaled)."
+  },
+  {
+    "id": "halogaland",
+    "name": "Hålogaland and Finnmark",
+    "population_k": 45,
+    "urban_share": 0.0,
+    "area_group": "norway",
+    "source": "Norway about 0.35-0.45 million at the pre-plague peak (Benedictow 1996; Sandnes). Region share: urban places 0k plus rural density class 0.6 x 171645 km2 (scaled)."
+  },
+  {
+    "id": "pomerelia",
+    "name": "Pomerelia",
+    "population_k": 145,
+    "urban_share": 0.121,
+    "area_group": "prussia",
+    "source": "Teutonic Prussia with Pomerelia about 0.45 million c.1340 (Boockmann; Biskup & Labuda). Region share: urban places 18k plus rural density class 12 x 17445 km2 (scaled)."
+  },
+  {
+    "id": "kulm_land",
+    "name": "Kulmerland",
+    "population_k": 80,
+    "urban_share": 0.212,
+    "area_group": "prussia",
+    "source": "Teutonic Prussia with Pomerelia about 0.45 million c.1340 (Boockmann; Biskup & Labuda). Region share: urban places 17k plus rural density class 18 x 5927 km2 (scaled)."
+  },
+  {
+    "id": "pomesania",
+    "name": "Pomesania and Pogesania",
+    "population_k": 85,
+    "urban_share": 0.188,
+    "area_group": "prussia",
+    "source": "Teutonic Prussia with Pomerelia about 0.45 million c.1340 (Boockmann; Biskup & Labuda). Region share: urban places 16k plus rural density class 14 x 8261 km2 (scaled)."
+  },
+  {
+    "id": "ermland",
+    "name": "Ermland (Warmia)",
+    "population_k": 40,
+    "urban_share": 0.113,
+    "area_group": "prussia",
+    "source": "Teutonic Prussia with Pomerelia about 0.45 million c.1340 (Boockmann; Biskup & Labuda). Region share: urban places 4k plus rural density class 12 x 5045 km2 (scaled)."
+  },
+  {
+    "id": "samland",
+    "name": "Samland, Natangia and Nadrovia",
+    "population_k": 95,
+    "urban_share": 0.1,
+    "area_group": "prussia",
+    "source": "Teutonic Prussia with Pomerelia about 0.45 million c.1340 (Boockmann; Biskup & Labuda). Region share: urban places 10k plus rural density class 9 x 15503 km2 (scaled)."
+  },
+  {
+    "id": "prussian_wilderness",
+    "name": "The Great Wilderness (Galindia and Sudovia)",
+    "population_k": 5,
+    "urban_share": 0.0,
+    "area_group": "prussia",
+    "source": "Teutonic Prussia with Pomerelia about 0.45 million c.1340 (Boockmann; Biskup & Labuda). Region share: urban places 0k plus rural density class 0.8 x 12431 km2 (scaled)."
+  },
+  {
+    "id": "riga_archbishopric",
+    "name": "Archbishopric of Riga",
+    "population_k": 65,
+    "urban_share": 0.015,
+    "area_group": "livonia",
+    "source": "Livonia and Estonia about 0.4-0.5 million (our estimate after Kahk and Johansen; very uncertain). Region share: urban places 1k plus rural density class 6 x 17977 km2 (scaled)."
+  },
+  {
+    "id": "livonia_order",
+    "name": "The Order's Livonia and Semigallia",
+    "population_k": 110,
+    "urban_share": 0.086,
+    "area_group": "livonia",
+    "source": "Livonia and Estonia about 0.4-0.5 million (our estimate after Kahk and Johansen; very uncertain). Region share: urban places 10k plus rural density class 6 x 28093 km2 (scaled)."
+  },
+  {
+    "id": "courland",
+    "name": "Courland",
+    "population_k": 50,
+    "urban_share": 0.02,
+    "area_group": "livonia",
+    "source": "Livonia and Estonia about 0.4-0.5 million (our estimate after Kahk and Johansen; very uncertain). Region share: urban places 1k plus rural density class 5 x 15392 km2 (scaled)."
+  },
+  {
+    "id": "estonia_south",
+    "name": "Southern Estonia (Dorpat, Fellin, Pernau)",
+    "population_k": 100,
+    "urban_share": 0.07,
+    "area_group": "livonia",
+    "source": "Livonia and Estonia about 0.4-0.5 million (our estimate after Kahk and Johansen; very uncertain). Region share: urban places 7k plus rural density class 7 x 22227 km2 (scaled)."
+  },
+  {
+    "id": "osel_wiek",
+    "name": "Ösel and the Wiek",
+    "population_k": 40,
+    "urban_share": 0.013,
+    "area_group": "livonia",
+    "source": "Livonia and Estonia about 0.4-0.5 million (our estimate after Kahk and Johansen; very uncertain). Region share: urban places 0k plus rural density class 6 x 10604 km2 (scaled)."
+  },
+  {
+    "id": "estonia_danish",
+    "name": "Danish Estonia (Harria and Vironia)",
+    "population_k": 80,
+    "urban_share": 0.075,
+    "area_group": "livonia",
+    "source": "Livonia and Estonia about 0.4-0.5 million (our estimate after Kahk and Johansen; very uncertain). Region share: urban places 6k plus rural density class 8 x 15384 km2 (scaled)."
+  }
+]

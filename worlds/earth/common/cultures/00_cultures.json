@@ -4,6 +4,18 @@
     "name": "Abkhaz",
     "color": "#5ed162"
   },
+  "abruzzese": {
+    "name": "Abruzzese",
+    "color": "#8f5bad"
+  },
+  "afar": {
+    "name": "Afar",
+    "color": "#9c8c70"
+  },
+  "agaw": {
+    "name": "Agaw",
+    "color": "#7a90b0"
+  },
   "alan": {
     "name": "Alan (Ossetian)",
     "color": "#98d15e"
@@ -12,9 +24,21 @@
     "name": "Albanian",
     "color": "#d18d5e"
   },
+  "alemannic": {
+    "name": "Alemannic (Swiss and Black Forest)",
+    "color": "#56c950"
+  },
+  "alsatian": {
+    "name": "Alsatian",
+    "color": "#ba64a3"
+  },
+  "amhara": {
+    "name": "Amhara",
+    "color": "#6c8cc0"
+  },
   "andalusi": {
-    "name": "Andalusi (Arabic-speaking Muslims of Granada)",
-    "color": "#a762bc"
+    "name": "Andalusi",
+    "color": "#e0c27e"
   },
   "anglo_irish": {
     "name": "Anglo-Irish (English of Ireland)",
@@ -33,8 +57,16 @@
     "color": "#5ed170"
   },
   "arpitan": {
-    "name": "Franco-Provençal (Lyonnais, Forez, Viennois, Bresse)",
+    "name": "Arpitan (Franco-Provençal)",
     "color": "#96d64d"
+  },
+  "ashkenazi": {
+    "name": "Ashkenazi Jews",
+    "color": "#6cb259"
+  },
+  "austrian": {
+    "name": "Austrian (Danube Bavarian)",
+    "color": "#aa444e"
   },
   "auvergnat": {
     "name": "Auvergnat",
@@ -44,6 +76,34 @@
     "name": "Avar",
     "color": "#bed15e"
   },
+  "azari": {
+    "name": "Azari (Old Azeri)",
+    "color": "#4878b4"
+  },
+  "badakhshani": {
+    "name": "Badakhshani (Pamiri)",
+    "color": "#9888c0"
+  },
+  "badawi": {
+    "name": "North Arabian Bedouin",
+    "color": "#b09a5a"
+  },
+  "bahrani": {
+    "name": "Bahrani Arab",
+    "color": "#a8a050"
+  },
+  "baltic_german": {
+    "name": "Baltic German (Livonian towns and vassals)",
+    "color": "#559fc1"
+  },
+  "baluch": {
+    "name": "Baluch",
+    "color": "#8478b8"
+  },
+  "bamana": {
+    "name": "Bamana",
+    "color": "#b85a32"
+  },
   "bashkir": {
     "name": "Bashkir",
     "color": "#d1cb5e"
@@ -52,6 +112,22 @@
     "name": "Basque",
     "color": "#a451b5"
   },
+  "bavarian": {
+    "name": "Bavarian",
+    "color": "#4f81dd"
+  },
+  "beja": {
+    "name": "Beja",
+    "color": "#9a7c58"
+  },
+  "bhil": {
+    "name": "Bhil",
+    "color": "#b86c80"
+  },
+  "bohemian_german": {
+    "name": "Bohemian and Moravian German",
+    "color": "#a358d8"
+  },
   "bolghar": {
     "name": "Volga Bulghar",
     "color": "#5eb4d1"
@@ -59,6 +135,22 @@
   "bosnian": {
     "name": "Bosnian",
     "color": "#d15eab"
+  },
+  "bozo": {
+    "name": "Bozo",
+    "color": "#c8806a"
+  },
+  "brabantian": {
+    "name": "Brabantian",
+    "color": "#d15765"
+  },
+  "brahui": {
+    "name": "Brahui",
+    "color": "#a080a0"
+  },
+  "brandenburgish": {
+    "name": "Brandenburgish (Märkisch)",
+    "color": "#43db8d"
   },
   "breton": {
     "name": "Breton",
@@ -72,6 +164,10 @@
     "name": "Burgundian and Comtois",
     "color": "#af8b41"
   },
+  "calabrian": {
+    "name": "Calabrian",
+    "color": "#37a89d"
+  },
   "canarian": {
     "name": "Canarian islanders (Guanche, Majo, Canario, Bimbache)",
     "color": "#37a886"
@@ -84,6 +180,22 @@
     "name": "Catalan",
     "color": "#afd15e"
   },
+  "central_italian": {
+    "name": "Central Italian (Umbrian, Marchigian, Roman)",
+    "color": "#c43e69"
+  },
+  "chagatai": {
+    "name": "Chagatai Turco-Mongol",
+    "color": "#5aa080"
+  },
+  "chaoui": {
+    "name": "Chaoui (Aures)",
+    "color": "#7ea062"
+  },
+  "cimbrian": {
+    "name": "Cimbrian (Bavarian of the Veneto hills)",
+    "color": "#af6060"
+  },
   "circassian": {
     "name": "Circassian (Adyghe and Kabardian)",
     "color": "#d15e7b"
@@ -91,6 +203,10 @@
   "cornish": {
     "name": "Cornish",
     "color": "#aeaf52"
+  },
+  "corsican": {
+    "name": "Corsican",
+    "color": "#ce678b"
   },
   "croatian": {
     "name": "Croatian",
@@ -100,29 +216,105 @@
     "name": "Cuman",
     "color": "#5ea6d1"
   },
+  "curonian": {
+    "name": "Curonian",
+    "color": "#7056b7"
+  },
+  "czech": {
+    "name": "Czech",
+    "color": "#c9c968"
+  },
   "dalmatian": {
-    "name": "Dalmatian (Romance)",
+    "name": "Dalmatian",
     "color": "#d1b45e"
+  },
+  "danish": {
+    "name": "Danish",
+    "color": "#9cc968"
+  },
+  "dardic": {
+    "name": "Dardic (Shina, Kohistani)",
+    "color": "#a85078"
   },
   "dargin": {
     "name": "Dargin (Kaitag)",
     "color": "#c25ed1"
   },
+  "dinka": {
+    "name": "Dinka",
+    "color": "#6c5040"
+  },
+  "dogon": {
+    "name": "Dogon",
+    "color": "#9c6048"
+  },
+  "dyula": {
+    "name": "Dyula and Wangara traders",
+    "color": "#d88a58"
+  },
+  "east_franconian": {
+    "name": "East Franconian",
+    "color": "#3d3aaf"
+  },
+  "eastphalian": {
+    "name": "Eastphalian",
+    "color": "#59b764"
+  },
+  "egyptian": {
+    "name": "Egyptian Arab",
+    "color": "#d8c060"
+  },
+  "emilian": {
+    "name": "Emilian",
+    "color": "#404dc4"
+  },
   "english": {
     "name": "English",
     "color": "#4a67d3"
+  },
+  "estonian": {
+    "name": "Estonian",
+    "color": "#d374b0"
   },
   "faroese": {
     "name": "Faroese",
     "color": "#5d59d1"
   },
+  "finnish": {
+    "name": "Finnish",
+    "color": "#d87294"
+  },
   "flemish": {
     "name": "Flemish",
     "color": "#c0d147"
   },
+  "franc_comtois": {
+    "name": "Franc-Comtois",
+    "color": "#3a6ebc"
+  },
+  "frankish": {
+    "name": "Frankish (Latin settlers)",
+    "color": "#7070c0"
+  },
   "french": {
     "name": "French (Frankish Morea)",
     "color": "#d05ed1"
+  },
+  "frisian": {
+    "name": "Frisian",
+    "color": "#c073d6"
+  },
+  "friulian": {
+    "name": "Friulian",
+    "color": "#564baa"
+  },
+  "fulbe": {
+    "name": "Fulbe",
+    "color": "#e0a060"
+  },
+  "fur": {
+    "name": "Fur and Daju",
+    "color": "#8c6450"
   },
   "galician": {
     "name": "Galician",
@@ -137,7 +329,7 @@
     "color": "#743daa"
   },
   "genoese": {
-    "name": "Genoese",
+    "name": "Genoese (Ligurian)",
     "color": "#5e8ed1"
   },
   "georgian": {
@@ -148,13 +340,65 @@
     "name": "German",
     "color": "#b85ed1"
   },
+  "gilaki": {
+    "name": "Gilaki and Daylami",
+    "color": "#5c68a8"
+  },
   "gothic": {
     "name": "Crimean Gothic",
     "color": "#d1755e"
   },
+  "gotlandic": {
+    "name": "Gutnish (Gotlandic)",
+    "color": "#bc6475"
+  },
   "greek": {
-    "name": "Greek",
+    "name": "Greek (Italo-Greek of Calabria and the Salento)",
     "color": "#5ed1af"
+  },
+  "guelderish": {
+    "name": "Guelderish and Cleves",
+    "color": "#7866ba"
+  },
+  "gujarati": {
+    "name": "Gujarati",
+    "color": "#d87098"
+  },
+  "gumuz": {
+    "name": "Gumuz",
+    "color": "#7c5c44"
+  },
+  "gur": {
+    "name": "Gurunsi, Gurma and Bwa",
+    "color": "#985040"
+  },
+  "hadrami": {
+    "name": "Hadrami",
+    "color": "#b88434"
+  },
+  "harla": {
+    "name": "Harla and Argobba",
+    "color": "#8a8cb0"
+  },
+  "hassani": {
+    "name": "Hassani (Ma'qil) Arab",
+    "color": "#b89048"
+  },
+  "hausa": {
+    "name": "Hausa",
+    "color": "#c47a5a"
+  },
+  "hejazi": {
+    "name": "Hejazi Arab",
+    "color": "#c0a050"
+  },
+  "hessian": {
+    "name": "Hessian",
+    "color": "#57a4af"
+  },
+  "hollandic": {
+    "name": "Hollandic and Zeelandic",
+    "color": "#bec94a"
   },
   "hungarian": {
     "name": "Hungarian",
@@ -164,9 +408,21 @@
     "name": "Icelandic",
     "color": "#c65fb7"
   },
+  "ifriqi": {
+    "name": "Ifriqiyan Arab",
+    "color": "#d4b06a"
+  },
+  "iraqi": {
+    "name": "Iraqi Arab",
+    "color": "#c0b060"
+  },
   "irish": {
     "name": "Irish (Gaelic)",
     "color": "#66a852"
+  },
+  "italian_jewish": {
+    "name": "Italian Jews (Italkim)",
+    "color": "#4b8bbc"
   },
   "izhorian": {
     "name": "Izhorian",
@@ -176,9 +432,37 @@
     "name": "Jász (Alans of Hungary)",
     "color": "#c7d15e"
   },
+  "jola": {
+    "name": "Jola, Bainuk and Papel",
+    "color": "#a07a3c"
+  },
+  "kabyle": {
+    "name": "Kabyle (Zwawa)",
+    "color": "#6e9658"
+  },
+  "kanembu": {
+    "name": "Kanembu and Kanuri",
+    "color": "#b06850"
+  },
+  "kannada": {
+    "name": "Kannada",
+    "color": "#b07898"
+  },
   "karelian": {
     "name": "Karelian",
     "color": "#5e5ed1"
+  },
+  "kashmiri": {
+    "name": "Kashmiri",
+    "color": "#b85880"
+  },
+  "kashubian": {
+    "name": "Kashubian (Pomeranian Slavic)",
+    "color": "#38aa3e"
+  },
+  "khorasani": {
+    "name": "Khorasani Persian",
+    "color": "#5a88c4"
   },
   "khwarazmian": {
     "name": "Khwarazmian",
@@ -192,9 +476,25 @@
     "name": "Komi (Zyrian)",
     "color": "#9b5ed1"
   },
+  "konkani": {
+    "name": "Konkani",
+    "color": "#c08098"
+  },
   "kumyk": {
     "name": "Kumyk",
     "color": "#aa5ed1"
+  },
+  "kunama": {
+    "name": "Kunama and Nara",
+    "color": "#8a6848"
+  },
+  "kurdish": {
+    "name": "Kurdish",
+    "color": "#7068b0"
+  },
+  "ladin": {
+    "name": "Ladin",
+    "color": "#6a4eb2"
   },
   "lak": {
     "name": "Lak",
@@ -204,6 +504,10 @@
     "name": "Languedocien",
     "color": "#6d64c9"
   },
+  "latvian": {
+    "name": "Latgalian (Letts)",
+    "color": "#608cb2"
+  },
   "laz": {
     "name": "Laz",
     "color": "#835ed1"
@@ -212,9 +516,17 @@
     "name": "Leonese and Asturian",
     "color": "#d6b76f"
   },
+  "levantine": {
+    "name": "Levantine Arab",
+    "color": "#c8b870"
+  },
   "lezgin": {
     "name": "Lezgin",
     "color": "#d17e5e"
+  },
+  "limburgish": {
+    "name": "Limburgish",
+    "color": "#bc3cb2"
   },
   "limousin": {
     "name": "Limousin (Limousin, Périgord, Marche)",
@@ -224,21 +536,85 @@
     "name": "Lithuanian",
     "color": "#d19c5e"
   },
+  "livonian": {
+    "name": "Livonian (Livs)",
+    "color": "#d3d870"
+  },
+  "lombard": {
+    "name": "Lombard",
+    "color": "#8add6c"
+  },
+  "lorrain": {
+    "name": "Lorrain",
+    "color": "#ad4545"
+  },
+  "lur": {
+    "name": "Lur",
+    "color": "#7a70b4"
+  },
+  "maghrebi": {
+    "name": "Maghrebi Arab",
+    "color": "#c9a25a"
+  },
+  "mahri": {
+    "name": "Mahri",
+    "color": "#a07834"
+  },
+  "malayali": {
+    "name": "Malayali",
+    "color": "#a06888"
+  },
+  "malinke": {
+    "name": "Malinke (Mandinka)",
+    "color": "#c86438"
+  },
+  "maltese": {
+    "name": "Maltese (Siculo-Arabic)",
+    "color": "#5753ba"
+  },
   "manx": {
     "name": "Manx",
     "color": "#44ba4e"
+  },
+  "marathi": {
+    "name": "Marathi",
+    "color": "#c87890"
   },
   "mari": {
     "name": "Mari (Cheremis)",
     "color": "#5e85d1"
   },
+  "mazandarani": {
+    "name": "Mazandarani (Tabari)",
+    "color": "#5470b0"
+  },
+  "mecklenburgish": {
+    "name": "Mecklenburgish",
+    "color": "#58c47f"
+  },
   "mingrelian": {
     "name": "Mingrelian",
     "color": "#5ed1c6"
   },
+  "moghul": {
+    "name": "Moghul",
+    "color": "#64a888"
+  },
+  "mongol": {
+    "name": "Mongol",
+    "color": "#4a7aa0"
+  },
   "mordvin": {
     "name": "Mordvin (Erzya and Moksha)",
     "color": "#a6d15e"
+  },
+  "moselle_franconian": {
+    "name": "Moselle Franconian",
+    "color": "#c3c659"
+  },
+  "mossi": {
+    "name": "Mossi",
+    "color": "#a85440"
   },
   "mozarab": {
     "name": "Mozarab (Arabised Christians of Toledo)",
@@ -248,9 +624,21 @@
     "name": "Mudéjar (Muslims under Christian rule)",
     "color": "#88b239"
   },
+  "nafusi": {
+    "name": "Nafusi and Ibadi Berber",
+    "color": "#a2b878"
+  },
+  "najdi": {
+    "name": "Najdi Arab",
+    "color": "#b8963e"
+  },
   "navarrese": {
     "name": "Navarrese (Romance)",
     "color": "#db9278"
+  },
+  "neapolitan": {
+    "name": "Neapolitan and Apulian",
+    "color": "#b78d5d"
   },
   "norman": {
     "name": "Norman",
@@ -260,25 +648,77 @@
     "name": "Norn (Orkney, Shetland, Caithness Norse)",
     "color": "#497fdd"
   },
+  "north_low_saxon": {
+    "name": "North Low Saxon",
+    "color": "#5b9ab7"
+  },
+  "norwegian": {
+    "name": "Norwegian",
+    "color": "#bc633a"
+  },
   "novgorodian": {
     "name": "Novgorodian",
     "color": "#5ed1bd"
+  },
+  "nuba": {
+    "name": "Nuba",
+    "color": "#80604c"
+  },
+  "nubian": {
+    "name": "Nubian",
+    "color": "#a06c4c"
+  },
+  "nuristani": {
+    "name": "Kafir (Nuristani)",
+    "color": "#9a7aa8"
+  },
+  "old_prussian": {
+    "name": "Old Prussian",
+    "color": "#5862bc"
+  },
+  "omani": {
+    "name": "Omani Arab",
+    "color": "#b4a248"
+  },
+  "pashtun": {
+    "name": "Pashtun (Afghan)",
+    "color": "#8e80bc"
   },
   "permyak": {
     "name": "Permyak (Great Perm)",
     "color": "#5ed17a"
   },
+  "persian": {
+    "name": "Persian",
+    "color": "#4f7fbf"
+  },
   "picard": {
     "name": "Picard",
     "color": "#d849cf"
+  },
+  "piedmontese": {
+    "name": "Piedmontese",
+    "color": "#3ebc8a"
+  },
+  "plateau": {
+    "name": "Peoples of the Bauchi and Jos plateau",
+    "color": "#a87860"
   },
   "poitevin": {
     "name": "Poitevin-Saintongeais",
     "color": "#4c41c6"
   },
+  "polabian": {
+    "name": "Polabian (Drawehn Wends)",
+    "color": "#dd9771"
+  },
   "polish": {
     "name": "Polish",
     "color": "#d15e5e"
+  },
+  "pomeranian": {
+    "name": "Pomeranian Low German",
+    "color": "#7866dd"
   },
   "portuguese": {
     "name": "Portuguese",
@@ -288,6 +728,38 @@
     "name": "Provençal",
     "color": "#77dd5a"
   },
+  "prussian_german": {
+    "name": "Prussian German settlers",
+    "color": "#4d94b5"
+  },
+  "punjabi": {
+    "name": "Punjabi",
+    "color": "#c86088"
+  },
+  "rajput": {
+    "name": "Rajasthani (Rajput and Jat)",
+    "color": "#d0788c"
+  },
+  "rhine_franconian": {
+    "name": "Rhine Franconian",
+    "color": "#d3ba5f"
+  },
+  "rifi": {
+    "name": "Rifi and Ghumara Berber",
+    "color": "#94ae70"
+  },
+  "ripuarian": {
+    "name": "Ripuarian (Cologne)",
+    "color": "#ba893f"
+  },
+  "romagnol": {
+    "name": "Romagnol",
+    "color": "#6d57db"
+  },
+  "romansh": {
+    "name": "Romansh",
+    "color": "#abd858"
+  },
   "russian": {
     "name": "Russian (north-eastern Rus)",
     "color": "#d15ec2"
@@ -295,6 +767,14 @@
   "ruthenian": {
     "name": "Ruthenian",
     "color": "#a1d15e"
+  },
+  "saho": {
+    "name": "Saho",
+    "color": "#94886c"
+  },
+  "saidi": {
+    "name": "Sa'idi (Upper Egyptian) Arab",
+    "color": "#ccb456"
   },
   "sami": {
     "name": "Sami",
@@ -308,6 +788,22 @@
     "name": "Samoyed (Nenets)",
     "color": "#5ed1b8"
   },
+  "sao": {
+    "name": "Sao (Kotoko)",
+    "color": "#b88068"
+  },
+  "sara": {
+    "name": "Sara, Kara and Fertit peoples",
+    "color": "#9c6c50"
+  },
+  "sardinian": {
+    "name": "Sardinian",
+    "color": "#a8453e"
+  },
+  "scanian": {
+    "name": "Scanian",
+    "color": "#ce6a5a"
+  },
   "scots": {
     "name": "Lowland Scots",
     "color": "#c6b565"
@@ -315,6 +811,14 @@
   "scottish_gaelic": {
     "name": "Scottish Gaelic",
     "color": "#c15353"
+  },
+  "selonian": {
+    "name": "Selonian",
+    "color": "#c55cd1"
+  },
+  "semigallian": {
+    "name": "Semigallian",
+    "color": "#688bd8"
   },
   "sephardi": {
     "name": "Sephardi and Provençal Jews",
@@ -324,33 +828,145 @@
     "name": "Serbian",
     "color": "#89d15e"
   },
+  "serer": {
+    "name": "Serer",
+    "color": "#bc7e3c"
+  },
+  "shilha": {
+    "name": "Masmuda Berber (Shilha)",
+    "color": "#7a9a5c"
+  },
   "shirvani": {
     "name": "Shirvani",
     "color": "#5e76d1"
+  },
+  "sicilian": {
+    "name": "Sicilian",
+    "color": "#6bbed6"
+  },
+  "silesian_german": {
+    "name": "Silesian German",
+    "color": "#db6b72"
+  },
+  "sindhi": {
+    "name": "Sindhi",
+    "color": "#d06890"
   },
   "slovak": {
     "name": "Slovak",
     "color": "#5e7fd1"
   },
+  "slovene": {
+    "name": "Slovene",
+    "color": "#bf4eb2"
+  },
+  "somali": {
+    "name": "Somali",
+    "color": "#a89068"
+  },
+  "songhay": {
+    "name": "Songhay",
+    "color": "#b46c50"
+  },
+  "soninke": {
+    "name": "Soninke",
+    "color": "#d07848"
+  },
+  "sorbian": {
+    "name": "Sorbian (Wendish)",
+    "color": "#c67041"
+  },
+  "sudani_arab": {
+    "name": "Sudanese Arab (Juhayna)",
+    "color": "#b29a62"
+  },
+  "sulaymi": {
+    "name": "Sulaymi Bedouin",
+    "color": "#a8884e"
+  },
   "svan": {
     "name": "Svan",
     "color": "#d1a55e"
+  },
+  "swabian": {
+    "name": "Swabian",
+    "color": "#af414f"
+  },
+  "swedish": {
+    "name": "Swedish",
+    "color": "#af56a0"
+  },
+  "syriac": {
+    "name": "Syriac (Aramaic)",
+    "color": "#a86070"
   },
   "szekely": {
     "name": "Székely",
     "color": "#d15e84"
   },
+  "tajik": {
+    "name": "Tajik",
+    "color": "#6490c8"
+  },
+  "tamazight": {
+    "name": "Sanhaja Berber (Middle Atlas)",
+    "color": "#86a064"
+  },
   "tatar": {
     "name": "Tatar",
     "color": "#71d15e"
+  },
+  "thuringian": {
+    "name": "Thuringian",
+    "color": "#a85478"
+  },
+  "tigray": {
+    "name": "Tigrayan",
+    "color": "#5c80b8"
+  },
+  "tigre": {
+    "name": "Tigre",
+    "color": "#5878a8"
+  },
+  "toucouleur": {
+    "name": "Haalpulaar (Takrur)",
+    "color": "#d89850"
   },
   "transylvanian_saxon": {
     "name": "Transylvanian Saxon",
     "color": "#5ed197"
   },
+  "trentine": {
+    "name": "Trentine",
+    "color": "#ce6576"
+  },
+  "tuareg": {
+    "name": "Tuareg",
+    "color": "#9c9c70"
+  },
+  "tubu": {
+    "name": "Tubu (Teda and Daza)",
+    "color": "#a07a60"
+  },
+  "tulu": {
+    "name": "Tulu",
+    "color": "#a87090"
+  },
+  "turcoman": {
+    "name": "Turcoman",
+    "color": "#4c9a78"
+  },
   "turkish": {
     "name": "Turkish (Anatolian Turks of Dobruja)",
     "color": "#5ed188"
+  },
+  "tuscan": {
+    "name": "Tuscan",
+    "color": "#ba4394"
+  },
+  "tyrolean": {
+    "name": "Tyrolean",
+    "color": "#5daa9c"
   },
   "udmurt": {
     "name": "Udmurt (Votyak)",
@@ -363,6 +979,10 @@
   "unassigned": {
     "name": "Unrecorded",
     "color": "#987e9e"
+  },
+  "upper_saxon": {
+    "name": "Upper Saxon (Meissen)",
+    "color": "#85b553"
   },
   "vainakh": {
     "name": "Vainakh",
@@ -377,7 +997,7 @@
     "color": "#80d15e"
   },
   "vivaro_alpine": {
-    "name": "Vivaro-Alpine (Dauphinois, Vivarais)",
+    "name": "Vivaro-Alpine Occitan",
     "color": "#d3c252"
   },
   "vlach": {
@@ -388,8 +1008,36 @@
     "name": "Votic",
     "color": "#d15ea1"
   },
+  "walloon": {
+    "name": "Walloon",
+    "color": "#5d87c1"
+  },
   "welsh": {
     "name": "Welsh",
     "color": "#cc7059"
+  },
+  "westphalian": {
+    "name": "Westphalian",
+    "color": "#ce6350"
+  },
+  "wolof": {
+    "name": "Wolof",
+    "color": "#c88a40"
+  },
+  "yemeni": {
+    "name": "Yemeni Arab",
+    "color": "#c4903c"
+  },
+  "zaghawa": {
+    "name": "Zaghawa",
+    "color": "#987058"
+  },
+  "zenaga": {
+    "name": "Saharan Sanhaja (Massufa, Lamtuna)",
+    "color": "#a8a878"
+  },
+  "zenati": {
+    "name": "Zenata Berber",
+    "color": "#8fa86a"
   }
 }

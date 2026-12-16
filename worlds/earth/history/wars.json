@@ -2,6 +2,428 @@
 // gazetteer region wrote them (src/*/wars_1337.json), with renamed tags applied. Not read by the game yet (see README).
 [
   {
+    "region": "centre",
+    "entries": [
+      {
+        "id": "league_vs_scaligeri",
+        "type": "war",
+        "name": "War of the League against Mastino II della Scala",
+        "since": "1336-06",
+        "until": "1339-01-24",
+        "attackers": [
+          "VEN",
+          "FLO"
+        ],
+        "defenders": [
+          "VER"
+        ],
+        "status_1337": "active; Venice and Florence allied in June 1336 and have hired troops under Pietro de' Rossi; Azzone Visconti (MIL), Obizzo d'Este (FER) and Luigi Gonzaga (MAN) join the league during 1337",
+        "notes": "Mastino holds Verona, Vicenza, Padua, Treviso, Feltre, Belluno, Brescia, Parma and Lucca. In 1337 Marsilio da Carrara betrays Padua to the league (3 August), Azzone takes Brescia (October) and Charles of Luxembourg takes Feltre and Belluno. Peace of Venice, 24 January 1339: Venice gains Treviso, Florence a few Lucchese towns.",
+        "sources": [
+          "Villani, Nuova Cronica XII",
+          "DBI (Mastino II della Scala)",
+          "Lane, Venice: a Maritime Republic (1973)"
+        ]
+      },
+      {
+        "id": "louis_vs_papacy",
+        "type": "dispute",
+        "name": "Louis IV and the papacy",
+        "since": "1324-03-23",
+        "parties": [
+          "BAV",
+          "PAP"
+        ],
+        "status_1337": "Louis is excommunicated and his lands under interdict; Benedict XII's talks with Louis's envoys (1335-36) have failed under French pressure",
+        "notes": "The Electoral Union of Rhens (July 1338) and Licet iuris declare that an elected king needs no papal approval. Many German clergy ignore the interdict; the mendicant orders split.",
+        "sources": [
+          "HBG II",
+          "LexMA (Ludwig IV.)"
+        ]
+      },
+      {
+        "id": "danish_interregnum",
+        "type": "dispute",
+        "name": "The Danish interregnum and the Holstein pawns",
+        "since": "1332-08-02",
+        "until": "1340-06-24",
+        "parties": [
+          "DEN",
+          {
+            "lordship": "jutland_pawn"
+          },
+          {
+            "lordship": "zealand_pawn"
+          }
+        ],
+        "status_1337": "no king since Christopher II died (2 August 1332); the realm is pawned: Jutland and Funen to Count Gerhard III, Zealand, Lolland and Falster to Count John III",
+        "notes": "Christopher's son Otto has been a prisoner at Segeberg since the battle of Taphede (1334); the younger son Valdemar is at the court of Louis IV. After Gerhard's murder at Randers (1 April 1340) Valdemar IV is accepted as king (24 June 1340) and buys the kingdom back piece by piece.",
+        "sources": [
+          "Danmarks historie (Gyldendal) vol. 4",
+          "LexMA (Dänemark)"
+        ]
+      },
+      {
+        "id": "scania_claim",
+        "type": "claim",
+        "name": "Scania, Blekinge and Halland",
+        "since": "1332",
+        "claimant": "DEN",
+        "target": "SWE",
+        "notes": "Scania gave itself to Magnus Eriksson in 1332 and he paid Count John III 34,000 marks of silver for the pledge. Valdemar IV renounces it in 1343 and takes it back in 1360.",
+        "sources": [
+          "LexMA (Schonen)"
+        ]
+      },
+      {
+        "id": "mecklenburg_sweden",
+        "type": "alliance",
+        "name": "Mecklenburg-Swedish marriage alliance",
+        "since": "1336",
+        "parties": [
+          "MEC",
+          "SWE"
+        ],
+        "notes": "Albert II of Mecklenburg married Euphemia, sister of King Magnus, in 1336.",
+        "sources": [
+          "ES"
+        ]
+      },
+      {
+        "id": "wendish_hanse",
+        "type": "alliance",
+        "name": "The Wendish towns",
+        "since": "1293",
+        "parties": [
+          "LUB",
+          {
+            "lordship": "hamburg"
+          },
+          {
+            "lordship": "rostock"
+          },
+          {
+            "lordship": "stralsund"
+          },
+          {
+            "lordship": "greifswald"
+          }
+        ],
+        "notes": "Lübeck's alliance with Hamburg and the Wendish towns, the core of what will be called the Hanse (the first Hansetag is 1356). Wismar, Lüneburg and the Prussian and Livonian towns act with them.",
+        "sources": [
+          "Dollinger, The German Hansa (1970)"
+        ]
+      },
+      {
+        "id": "carinthia_peace_of_enns",
+        "type": "truce",
+        "name": "Peace of Enns: the Carinthian succession settled",
+        "since": "1336-10-09",
+        "parties": [
+          "AUS",
+          "BOH",
+          "TYR"
+        ],
+        "notes": "After Henry of Gorizia-Tyrol died (1335) Louis IV gave Carinthia and Carniola to the Habsburgs; John of Bohemia, whose son John Henry is married to Henry's daughter Margaret, went to war and at Enns accepted Habsburg Carinthia while Tyrol stays with John Henry and Margaret.",
+        "sources": [
+          "LexMA (Kärnten)",
+          "HBG II"
+        ]
+      },
+      {
+        "id": "three_houses_rivalry",
+        "type": "dispute",
+        "name": "Luxembourg, Wittelsbach and Habsburg rivalry",
+        "since": "1314",
+        "parties": [
+          "BOH",
+          "BAV",
+          "AUS",
+          "LBV",
+          "TYR",
+          "BRA"
+        ],
+        "notes": "Louis IV (BAV) and his son Louis of Brandenburg against John of Bohemia, his son-in-law Henry XIV of Lower Bavaria and his son John Henry of Tyrol; the Habsburgs reconciled with Louis (1330) and gained Carinthia (1335). Tyrol is the next prize: Margaret expels John Henry in 1341 and marries Louis of Brandenburg in 1342.",
+        "sources": [
+          "HBG II",
+          "Hoensch, Die Luxemburger (2000)"
+        ]
+      },
+      {
+        "id": "bohemia_poland_visegrad",
+        "type": "truce",
+        "name": "Visegrád settlement between Bohemia and Poland",
+        "since": "1335-11",
+        "parties": [
+          "BOH",
+          "POL"
+        ],
+        "notes": "John renounced his claim to the Polish crown for 20,000 kopy of Prague groschen and Casimir III renounced the Silesian duchies that had done homage to Bohemia (Trenčín, August 1335; Visegrád, November 1335). Świdnica-Jawor stays outside the Bohemian crown.",
+        "sources": [
+          "LexMA (Visegrád)",
+          "Davies, God's Playground (1981)"
+        ]
+      },
+      {
+        "id": "teutonic_vs_lithuania",
+        "type": "war",
+        "name": "The Order's war with Lithuania",
+        "since": "1283",
+        "attackers": [
+          "TEU",
+          "LIV"
+        ],
+        "defenders": [
+          "LIT"
+        ],
+        "status_1337": "active: a winter 'Reise' is under way with King John of Bohemia and Henry XIV of Lower Bavaria; the Bayernburg is built on the Nemunas in early 1337",
+        "notes": "Endemic raiding across the Samogitian and Nemunas wilderness, every winter and summer.",
+        "sources": [
+          "Urban, The Teutonic Knights (2003)",
+          "Rowell, Lithuania Ascending (1994)"
+        ]
+      },
+      {
+        "id": "teutonic_vs_poland",
+        "type": "truce",
+        "name": "Teutonic Order and Poland: Pomerelia, Kuyavia and Dobrzyń",
+        "since": "1332",
+        "parties": [
+          "TEU",
+          "POL"
+        ],
+        "status_1337": "truce; the Visegrád arbitration (1335) awarded Kuyavia and Dobrzyń back to Poland and Pomerelia and Kulm to the Order, but Casimir has not ratified and appeals to the pope",
+        "notes": "The papal process in Warsaw (1339) condemns the Order; the Peace of Kalisz (1343) returns Kuyavia and Dobrzyń to Poland.",
+        "sources": [
+          "Boockmann, Der Deutsche Orden (1981)",
+          "Knoll, The Rise of the Polish Monarchy (1972)"
+        ]
+      },
+      {
+        "id": "riga_vs_order",
+        "type": "dispute",
+        "name": "Archbishop of Riga against the Livonian Order",
+        "since": "1297",
+        "parties": [
+          "RIG",
+          "LIV"
+        ],
+        "notes": "Archbishop Frederick pleads at Avignon against the Order, which took Riga city in 1330.",
+        "sources": [
+          "LexMA (Riga)"
+        ]
+      },
+      {
+        "id": "naples_vs_sicily",
+        "type": "war",
+        "name": "War of the Vespers (Angevin-Aragonese war for Sicily)",
+        "since": "1313",
+        "attackers": [
+          "NAP"
+        ],
+        "defenders": [
+          "SIC"
+        ],
+        "status_1337": "active: Robert sends fleets and landings most summers; Frederick III dies on 25 June 1337",
+        "notes": "The Peace of Caltabellotta (1302) broke down in 1313; Angevin expeditions of 1335, 1338 and 1341 take a few places. Peace only in 1372 (Villeneuve).",
+        "sources": [
+          "Backman, The Decline and Fall of Medieval Sicily (1995)",
+          "DBI (Federico III)"
+        ]
+      },
+      {
+        "id": "arezzo_war",
+        "type": "war",
+        "name": "Florence and Perugia against the Tarlati of Arezzo",
+        "since": "1335",
+        "until": "1337-03-07",
+        "attackers": [
+          "PER",
+          "FLO"
+        ],
+        "defenders": [
+          "ARZ"
+        ],
+        "notes": "Perugia took Castiglione Aretino; Pier Saccone Tarlati sells Arezzo to Florence on 7 March 1337.",
+        "sources": [
+          "Villani XII"
+        ]
+      },
+      {
+        "id": "genoese_exiles",
+        "type": "rebellion",
+        "name": "Guelf exiles against Ghibelline Genoa",
+        "since": "1335",
+        "attackers": [
+          {
+            "lordship": "monaco"
+          },
+          {
+            "lordship": "fieschi"
+          }
+        ],
+        "defenders": [
+          "GEN"
+        ],
+        "notes": "The Grimaldi and Fieschi hold Monaco and the eastern valleys against the Doria-Spinola regime; Simone Boccanegra is made first doge in 1339.",
+        "sources": [
+          "Epstein, Genoa and the Genoese (1996)"
+        ]
+      },
+      {
+        "id": "genoa_venice",
+        "type": "peace",
+        "name": "Genoa and Venice",
+        "since": "1299",
+        "parties": [
+          "GEN",
+          "VEN"
+        ],
+        "notes": "At peace since the Treaty of Milan (1299) but rivals in the Black Sea and Romania; the next war is 1350-55.",
+        "sources": [
+          "Lane (1973)"
+        ]
+      },
+      {
+        "id": "aragon_genoa_sardinia",
+        "type": "dispute",
+        "name": "Aragon, Genoa and the Doria in Sardinia",
+        "since": "1323",
+        "parties": [
+          "ARA",
+          "GEN",
+          {
+            "lordship": "doria_sardinia"
+          }
+        ],
+        "notes": "Aragon conquered Pisan Sardinia in 1323-26; the Aragonese-Genoese war of 1330-36 has just ended. The Doria keep Alghero and Castelgenovese and rise again in 1347.",
+        "sources": [
+          "Casula, La Sardegna aragonese (1990)"
+        ]
+      },
+      {
+        "id": "arborea_vassalage",
+        "type": "vassalage",
+        "name": "Arborea under Aragon",
+        "since": "1323",
+        "overlord": "ARA",
+        "vassal": "ARB",
+        "notes": "Judge Hugh II helped the Aragonese conquest and holds Arborea as their vassal; his son Peter III succeeded in 1335-36. The great war of Arborea against Aragon begins in 1353.",
+        "sources": [
+          "Casula (1990)"
+        ]
+      },
+      {
+        "id": "ferrara_vicariate",
+        "type": "vassalage",
+        "name": "The Este as papal vicars of Ferrara",
+        "since": "1329",
+        "overlord": "PAP",
+        "vassal": "FER",
+        "notes": "John XXII made the Este papal vicars of Ferrara for a census; Modena (1336) they hold as imperial vicars.",
+        "sources": [
+          "DBI (Obizzo III d'Este)"
+        ]
+      },
+      {
+        "id": "swiss_vs_habsburg",
+        "type": "dispute",
+        "name": "The Forest cantons and the Habsburgs",
+        "since": "1315",
+        "parties": [
+          "SWZ",
+          "AUS"
+        ],
+        "notes": "Uneasy truces since Morgarten (1315); Lucerne, a Habsburg town, joined Uri, Schwyz and Unterwalden in 1332. Zürich joins in 1351.",
+        "sources": [
+          "HLS (Eidgenossenschaft)"
+        ]
+      },
+      {
+        "id": "zurich_exiles",
+        "type": "war",
+        "name": "Rudolf Brun's Zürich against the exiled councillors",
+        "since": "1336-06",
+        "attackers": [
+          "ZUR"
+        ],
+        "defenders": [
+          {
+            "lordship": "habsburg_laufenburg"
+          }
+        ],
+        "notes": "Brun's guild revolution of June 1336 drove out the old council; the exiles shelter with Count John of Habsburg-Laufenburg at Rapperswil. John falls at Grynau (21 September 1337); the 'Zürich murder night' follows in 1350.",
+        "sources": [
+          "HLS (Brun, Rudolf)"
+        ]
+      },
+      {
+        "id": "bern_vs_fribourg",
+        "type": "dispute",
+        "name": "Bern against Fribourg and the Burgundian nobility",
+        "since": "1331",
+        "parties": [
+          "BRN",
+          {
+            "lordship": "fribourg"
+          },
+          "KYB"
+        ],
+        "notes": "After the Gümmenen war (1331-33) Bern's expansion leads to the coalition defeated at Laupen (21 June 1339).",
+        "sources": [
+          "HLS (Laupenkrieg)"
+        ]
+      },
+      {
+        "id": "brandenburg_pomerania",
+        "type": "homage_dispute",
+        "name": "Brandenburg's claim to Pomeranian homage",
+        "since": "1320",
+        "parties": [
+          "BRA",
+          "POS",
+          "POW"
+        ],
+        "notes": "The Wittelsbach margraves claim the Pomeranian duchies as Brandenburg fiefs; the dukes look to the emperor (direct enfeoffment of Stettin 1338) and to Denmark.",
+        "sources": [
+          "LexMA (Pommern)"
+        ]
+      },
+      {
+        "id": "sicilian_barons",
+        "type": "dispute",
+        "name": "Chiaramonte against Ventimiglia",
+        "since": "1332",
+        "parties": [
+          {
+            "lordship": "chiaramonte"
+          },
+          {
+            "lordship": "ventimiglia"
+          }
+        ],
+        "notes": "The feud between the 'Latin' and 'Catalan' baronial factions that will tear Sicily apart after 1337.",
+        "sources": [
+          "Backman (1995)"
+        ]
+      },
+      {
+        "id": "sweden_novgorod",
+        "type": "peace",
+        "name": "Treaty of Nöteborg",
+        "since": "1323-08-12",
+        "parties": [
+          "SWE",
+          "NOV"
+        ],
+        "notes": "Border through the Karelian isthmus and Savo; Magnus's crusade against Novgorod comes in 1348.",
+        "sources": [
+          "LexMA (Nöteborg)"
+        ]
+      }
+    ]
+  },
+  {
     "region": "east",
     "entries": [
       {
@@ -767,6 +1189,551 @@
     ]
   },
   {
+    "region": "south",
+    "entries": [
+      {
+        "id": "siege_tlemcen",
+        "type": "war",
+        "name": "Marinid conquest of Tlemcen",
+        "attackers": [
+          "MAR",
+          "HAF"
+        ],
+        "defenders": [
+          "TLE"
+        ],
+        "since": "1335",
+        "status_1337": "Tlemcen has been under close siege from the Marinid camp-city of al-Mansura since 1335-36; the rest of the Zayyanid kingdom (Nedroma, Oujda, Oran, Hunayn, Tenes, Miliana, Algiers, Medea) is already in Marinid hands. The city is stormed on 27 Ramadan 737 (1 May 1337); Abu Tashufin and two of his sons die at the palace gate.",
+        "notes": "Abu al-Hasan answered Abu Tashufin's attacks on Bejaia, the city of his Hafsid ally; the Hafsids, bound to him by marriage, campaigned against Tlemcen from the east. After the fall the Abd al-Wadid kingdom is annexed until 1348.",
+        "sources": [
+          "Ibn Khaldun, Kitab al-Ibar, vols. III-IV (tr. de Slane)",
+          "A. Bel, art. Abd al-Wadids (EI2)",
+          "M. Shatzmiller, art. Marinids (EI2)"
+        ]
+      },
+      {
+        "id": "marinid_hafsid_alliance",
+        "type": "alliance",
+        "name": "Marinid-Hafsid alliance",
+        "parties": [
+          "MAR",
+          "HAF"
+        ],
+        "since": "1331",
+        "notes": "Sealed by Abu al-Hasan's marriage to Fatima, daughter of Abu Bakr II (by most accounts she was killed when the Castilians overran the Marinid camp at the Rio Salado, 1340). Directed against Tlemcen.",
+        "sources": [
+          "Ibn Khaldun, Kitab al-Ibar",
+          "R. Brunschvig, La Berberie orientale sous les Hafsides (1940-47)"
+        ]
+      },
+      {
+        "id": "marinid_strait_plan",
+        "type": "claim",
+        "name": "Marinid holy war in al-Andalus",
+        "claimant": "MAR",
+        "target": [
+          "CAS"
+        ],
+        "since": "1333",
+        "notes": "With Gibraltar taken (1333) and Algeciras, Ronda and Marbella in Marinid hands, Abu al-Hasan intends to carry the war into Castile once Tlemcen falls; the four-year Truce of Fez (1334-38, in the west region's file) binds him until then. The campaign ends at the Rio Salado (30 October 1340). The Marinid Iberian ports and the Granada alliance are in the west region's wars file.",
+        "sources": [
+          "Ibn Khaldun, Kitab al-Ibar",
+          "J. F. O'Callaghan, The Gibraltar Crusade (2011)"
+        ]
+      },
+      {
+        "id": "trans_saharan_trade",
+        "type": "trade",
+        "name": "Trans-Saharan gold, salt and slave trade",
+        "parties": [
+          "MAL",
+          "MAR",
+          "TLE",
+          "HAF",
+          "MAM",
+          "TWT",
+          "GHD",
+          "KNM"
+        ],
+        "notes": "Gold from Bambuk and Bure to Walata, Timbuktu and Gao; salt from Taghaza; caravans to Sijilmasa (Marinid), Tuat, Ouargla and Ghadames, and from Kanem through the Kawar and Fezzan to Tripoli and Egypt. Tlemcen's fall puts the western termini under one master. Mali and the Marinids exchange embassies (Abu al-Hasan sends gifts to Mansa Sulayman after 1337).",
+        "sources": [
+          "N. Levtzion and J. Hopkins, Corpus of Early Arabic Sources for West African History (1981)",
+          "Ibn Khaldun, Kitab al-Ibar"
+        ]
+      },
+      {
+        "id": "mamluk_ilkhanid_peace",
+        "type": "truce",
+        "name": "Mamluk-Ilkhanid peace (Aleppo, 1323)",
+        "parties": [
+          "MAM",
+          "JAL",
+          "MUS",
+          "TOG"
+        ],
+        "since": "1323",
+        "status_1337": "The treaty died with Abu Sa'id (30 November 1335), but no party has broken it: the Ilkhanid successors (Hasan Buzurg's khan, Musa in Baghdad, Togha Temur, the Chobanids) all court al-Nasir, and he plays them against one another and takes the border districts (Malatya, the Euphrates forts) as they fall away.",
+        "notes": "Ended sixty years of war; opened trade and the pilgrimage between the Ilkhanate and Mamluk Syria.",
+        "sources": [
+          "R. Amitai, The resolution of the Mongol-Mamluk war (2005)",
+          "P. Wing, The Jalayirids (2016)"
+        ]
+      },
+      {
+        "id": "mamluk_golden_horde",
+        "type": "alliance",
+        "name": "Mamluk alliance with the Golden Horde",
+        "parties": [
+          "MAM",
+          "GOL"
+        ],
+        "since": "1261",
+        "notes": "Against the Ilkhans; renewed by al-Nasir's marriage to Tulunbay, a Chinggisid princess of Ozbeg's house (1320). The Horde supplies the Mamluk slave trade through the Crimea, carried by Genoese ships.",
+        "sources": [
+          "P. M. Holt, The Age of the Crusades (1986)"
+        ]
+      },
+      {
+        "id": "mamluk_armenia",
+        "type": "vassalage",
+        "name": "Cilician Armenia tributary to the Mamluks",
+        "overlord": "MAM",
+        "vassal": "ARM",
+        "since": "1323",
+        "status_1337": "Under the 1323 treaty Armenia paid tribute and half of Ayas's customs. With the Ilkhanate gone, al-Nasir prepares to take more: in 1337 his armies (with Karamanid and Turcoman help) take Ayas and the lands east of the Jayhan and impose harsher terms.",
+        "notes": "The Pope and Philip VI promise help that never comes; Leo IV's Latinizing party is unpopular at home.",
+        "sources": [
+          "A. Stewart, The Armenian Kingdom and the Mamluks (2001)",
+          "S. Der Nersessian, The Kingdom of Cilician Armenia (1969)"
+        ]
+      },
+      {
+        "id": "mamluk_mecca",
+        "type": "vassalage",
+        "name": "Mamluk suzerainty over Mecca",
+        "overlord": "MAM",
+        "vassal": "MECS",
+        "since": "1269",
+        "notes": "The sultan appoints the sharif (here Rumaytha with his brother Utayfa as co-ruler, July 1335 to May 1337) and sends the hajj caravan with its emir and troops; the khutba is in the sultan's name.",
+        "sources": [
+          "R. Mortel (1985)"
+        ]
+      },
+      {
+        "id": "mamluk_medina",
+        "type": "vassalage",
+        "name": "Mamluk suzerainty over Medina",
+        "overlord": "MAM",
+        "vassal": "MED",
+        "since": "1260s",
+        "notes": "Wudayy ibn Jammaz holds the emirate by the sultan's diploma since 1336.",
+        "sources": [
+          "R. Mortel (1994)"
+        ]
+      },
+      {
+        "id": "mamluk_makuria",
+        "type": "vassalage",
+        "name": "Makuria under Mamluk overlordship",
+        "overlord": "MAM",
+        "vassal": "MKR",
+        "since": "1276",
+        "notes": "Mamluk expeditions set up kings in Dongola (1276, 1289, 1316, 1324) and exacted tribute; after the 1330s the kingdom dissolves.",
+        "sources": [
+          "W. Y. Adams, Nubia: Corridor to Africa (1977)"
+        ]
+      },
+      {
+        "id": "mamluk_yemen_claim",
+        "type": "claim",
+        "name": "Mamluk claim to suzerainty over Yemen",
+        "claimant": "MAM",
+        "target": [
+          "YEM"
+        ],
+        "since": "1325",
+        "notes": "A Mamluk army helped al-Mujahid recover his throne (1325); Cairo expects gifts and treats the Rasulids as clients, and the Rasulids treat the gifts as presents.",
+        "sources": [
+          "E. Vallet, L'Arabie marchande (2010)"
+        ]
+      },
+      {
+        "id": "red_sea_trade",
+        "type": "trade",
+        "name": "Red Sea and Karimi trade",
+        "parties": [
+          "YEM",
+          "MAM",
+          "BEJ",
+          "DHL",
+          "MECS",
+          "HRM"
+        ],
+        "notes": "Pepper and spices from India through Aden to Aydhab, Suakin and Jeddah, then by the Nile to Cairo and Alexandria; carried by the Karimi merchant houses, taxed by the Rasulids and the Mamluks.",
+        "sources": [
+          "E. Vallet, L'Arabie marchande (2010)",
+          "E. Ashtor, Levant Trade in the Later Middle Ages (1983)"
+        ]
+      },
+      {
+        "id": "papal_embargo",
+        "type": "embargo",
+        "name": "Papal ban on trade with the Mamluks",
+        "parties": [
+          "MAM",
+          "VEN",
+          "GEN",
+          "CYP",
+          "ARM"
+        ],
+        "since": "1291",
+        "notes": "Rome forbids trade with Mamluk lands; Venice keeps out of Alexandria officially until licences resume (1344-45), and its merchants trade instead at Ayas (Armenia) and Famagusta (Cyprus), which flourish as entrepots; Genoese and Catalans trade in Egypt in breach of the ban.",
+        "sources": [
+          "E. Ashtor, Levant Trade in the Later Middle Ages (1983)",
+          "D. Jacoby, studies on Famagusta and Ayas"
+        ]
+      },
+      {
+        "id": "mamluk_aragon",
+        "type": "treaty",
+        "name": "Mamluk-Aragonese treaty relations",
+        "parties": [
+          "MAM",
+          "ARA"
+        ],
+        "since": "1290",
+        "notes": "Treaties of 1290 and later embassies (James II for the Holy Places and the Christians of Egypt); Aragonese consuls at Alexandria.",
+        "sources": [
+          "P. M. Holt, Early Mamluk Diplomacy (1995)"
+        ]
+      },
+      {
+        "id": "ottoman_byzantine_war",
+        "type": "war",
+        "name": "Ottoman conquest of Bithynia",
+        "attackers": [
+          "OTT"
+        ],
+        "defenders": [
+          "BYZ"
+        ],
+        "since": "1302",
+        "status_1337": "Bursa (1326) and Nicaea (1331) have fallen; Nicomedia is blockaded and surrenders in 1337. Andronikos III met Orhan in 1333 and agreed payments for the remaining towns (medium confidence), which did not save Nicomedia.",
+        "notes": "Bapheus (1302) and Pelekanon (1329) are the two pitched battles; the rest is blockade and raiding by the frontier lords.",
+        "sources": [
+          "H. Inalcik, The Ottoman Empire: the Classical Age (1973)",
+          "D. Nicol, The Last Centuries of Byzantium (1993)"
+        ]
+      },
+      {
+        "id": "aydin_byzantine_alliance",
+        "type": "alliance",
+        "name": "Andronikos III and the emirs of Aydin and Saruhan",
+        "parties": [
+          "BYZ",
+          "AYD",
+          "SRH"
+        ],
+        "since": "1335",
+        "notes": "Made during Andronikos's campaign to recover Lesbos and Phocaea from the Genoese (1335-36); Umur becomes the friend of John Kantakouzenos and fights for him in Thrace in the 1340s.",
+        "sources": [
+          "P. Lemerle, L'emirat d'Aydin, Byzance et l'Occident (1957)"
+        ]
+      },
+      {
+        "id": "beylik_sea_raiding",
+        "type": "endemic_raiding",
+        "name": "Turkish sea raiding in the Aegean and the Latin naval leagues",
+        "attackers": [
+          "AYD",
+          "MNT",
+          "KRS",
+          "SRH",
+          "TEK"
+        ],
+        "defenders": [
+          "VEN",
+          "KNI",
+          "CYP",
+          "GEN"
+        ],
+        "since": "1320s",
+        "status_1337": "Umur of Aydin's fleets raid Chios, Euboea, the Cyclades, the Morea and Thrace; the Menteshe raid Rhodes and Crete. The Holy League of 1332-34 (Venice, the Hospitallers, Cyprus, France, the Pope and Byzantium) beat the Karasi fleet at Adramyttion (1334) but lapsed by 1336; the next league takes Smyrna harbour in 1344.",
+        "notes": "The Hospitallers fight the Menteshe on land and sea; Cyprus and Venice want the Aegean trade safe.",
+        "sources": [
+          "E. Zachariadou, Trade and Crusade (1983)",
+          "A. Luttrell, The Hospitallers at Rhodes (1992)",
+          "P. Lemerle (1957)"
+        ]
+      },
+      {
+        "id": "germiyan_clients",
+        "type": "vassalage",
+        "name": "Sahib Ata under Germiyan",
+        "overlord": "GRM",
+        "vassal": "SHB",
+        "since": "1300s",
+        "notes": "The Sahib Ata beys at Karahisar are Germiyan's clients; Germiyan annexes them in 1341.",
+        "sources": [
+          "TDV Islam Ansiklopedisi, Sahib Atagullari"
+        ]
+      },
+      {
+        "id": "germiyan_ladik",
+        "type": "vassalage",
+        "name": "Ladik (Inancids) under Germiyan",
+        "overlord": "GRM",
+        "vassal": "INC",
+        "since": "1300s",
+        "notes": "Small textile beylik in Germiyan's orbit.",
+        "sources": [
+          "TDV Islam Ansiklopedisi, Inancogullari"
+        ]
+      },
+      {
+        "id": "philadelphia_tribute",
+        "type": "tribute",
+        "name": "Philadelphia's tribute to Germiyan",
+        "payer": "BYZ",
+        "payee": "GRM",
+        "place": "Philadelphia",
+        "since": "1314",
+        "notes": "The isolated Byzantine city of Philadelphia pays Germiyan to be left alone (from c. 1314); the rest of the Empire does not. It holds out until 1390.",
+        "sources": [
+          "P. Schreiner, Zur Geschichte Philadelpheias (OCP 1969)"
+        ]
+      },
+      {
+        "id": "eretna_vassal",
+        "type": "vassalage",
+        "name": "Eretna under Hasan Buzurg's khan",
+        "overlord": "JAL",
+        "vassal": "ERE",
+        "since": "1336",
+        "notes": "Eretna recognises Hasan Buzurg's khan Muhammad and holds Rum as his governor; he will seek Mamluk recognition (1339-40) and take the title of sultan (1341-43).",
+        "sources": [
+          "K. Gode, Eratnalilar (1994)",
+          "P. Wing, The Jalayirids (2016)"
+        ]
+      },
+      {
+        "id": "ilkhanid_succession",
+        "type": "war",
+        "name": "War of the Ilkhanid succession",
+        "attackers": [
+          "MUS",
+          "TOG"
+        ],
+        "defenders": [
+          "JAL",
+          "ERE"
+        ],
+        "since": "1336-07-24",
+        "status_1337": "Hasan Buzurg defeated Ali Padshah and Musa Khan near Qara Darra (24 July 1336) and set up Muhammad Khan at Tabriz. Musa holds Baghdad; Togha Temur, proclaimed in Khurasan, marches west in spring 1337 with Musa. Hasan beats them near Maragha (15 June 1337) and has Musa executed (10 July 1337).",
+        "notes": "Abu Sa'id died without a son (30 November 1335); Arpa Khan, enthroned by the vizier, was killed in May 1336. Each Mongol emir now makes his own khan.",
+        "sources": [
+          "P. Wing, The Jalayirids (2016)",
+          "C. Melville, The Fall of Amir Chupan and the Decline of the Ilkhanate (1999)",
+          "Cambridge History of Iran vol. 6"
+        ]
+      },
+      {
+        "id": "chobanid_jalayirid",
+        "type": "dispute",
+        "name": "Chobanid claim to the Ilkhanid inheritance",
+        "parties": [
+          "CHO",
+          "JAL"
+        ],
+        "since": "1336",
+        "status_1337": "Hasan Kuchak, grandson of Amir Chupan, is a fugitive with his father's old following in eastern Anatolia; Hasan Buzurg is married to his cousin Dilshad. In 1338 he raises a false Temurtash and drives Hasan Buzurg from Tabriz.",
+        "notes": "Rivalry of the two great Mongol houses for the khan-making role.",
+        "sources": [
+          "P. Wing, The Jalayirids (2016)",
+          "C. Melville (1999)"
+        ]
+      },
+      {
+        "id": "golden_horde_azerbaijan",
+        "type": "claim",
+        "name": "Golden Horde claim to Azerbaijan",
+        "claimant": "GOL",
+        "target": [
+          "JAL",
+          "SHV"
+        ],
+        "since": "1262",
+        "notes": "The Jochids claim Arran and Azerbaijan; Ozbeg invaded in 1335 and was turned back by Arpa Khan. Janibek takes Tabriz in 1357.",
+        "sources": [
+          "Cambridge History of Iran vol. 6"
+        ]
+      },
+      {
+        "id": "muzaffarid_kerman",
+        "type": "claim",
+        "name": "Mubariz al-Din's claim to Kerman",
+        "claimant": "MUZ",
+        "target": [
+          "KRM"
+        ],
+        "since": "1336",
+        "notes": "Married into the Qutlugh-Khanid house of Kerman; he takes Kerman in 1340.",
+        "sources": [
+          "Encyclopaedia Iranica, Mozaffarids"
+        ]
+      },
+      {
+        "id": "injuid_feud",
+        "type": "dispute",
+        "name": "The Injuid brothers and the Chobanids over Fars",
+        "parties": [
+          "INJ",
+          "JAL"
+        ],
+        "since": "1335",
+        "notes": "Mas'ud Shah serves as vizier at the khan's court while his brother holds Shiraz; Isfahan is contested. The Chobanid Pir Husayn takes Shiraz in 1339.",
+        "sources": [
+          "Cambridge History of Iran vol. 6"
+        ]
+      },
+      {
+        "id": "ifat_tributary",
+        "type": "vassalage",
+        "name": "Ifat tributary to Ethiopia",
+        "overlord": "ETH",
+        "vassal": "IFA",
+        "since": "1332",
+        "status_1337": "After Amda Seyon crushed Sabr ad-Din's rising and the Muslim coalition (1332), Ifat is ruled by a sultan of his choosing; the Walashma will rise again (Haqq ad-Din II, 1370s) and move to Adal.",
+        "notes": "Ethiopian garrisons and governors in the Muslim borderlands; the Zeila trade continues under royal supervision.",
+        "sources": [
+          "Taddesse Tamrat, Church and State in Ethiopia 1270-1527 (1972)",
+          "G. W. B. Huntingford, The Glorious Victories of Amda Seyon (1965)"
+        ]
+      },
+      {
+        "id": "yemen_zaydi_war",
+        "type": "war",
+        "name": "Rasulids against the Zaydi imams",
+        "attackers": [
+          "ZAY"
+        ],
+        "defenders": [
+          "YEM"
+        ],
+        "since": "1324",
+        "status_1337": "The Zaydis hold Sana'a since 1324 and the northern highlands; the border runs through Dhamar. Fighting is seasonal raiding and sieges of forts.",
+        "notes": "Zaydi imam al-Mu'ayyad Yahya ibn Hamza contends with a rival claimant as well as with the Rasulids.",
+        "sources": [
+          "G. R. Smith, art. Rasulids (EI2)",
+          "W. Madelung, art. Zaydiyya (EI2)"
+        ]
+      },
+      {
+        "id": "kanem_fezzan",
+        "type": "vassalage",
+        "name": "Fezzan under Kanem",
+        "overlord": "KNM",
+        "vassal": "FZN",
+        "since": "1250s",
+        "notes": "The Sayfawa have held the Fezzan through governors at Traghan since Dunama Dibbalemi; their grip loosens with the Bulala wars.",
+        "sources": [
+          "D. Lange, art. Kanem (EI2)"
+        ]
+      },
+      {
+        "id": "mali_mamluk",
+        "type": "treaty",
+        "name": "Mali and the Mamluks",
+        "parties": [
+          "MAL",
+          "MAM"
+        ],
+        "since": "1324",
+        "notes": "Mansa Musa's pilgrimage (1324-25) and his gold made Mali known in Cairo; letters and gifts pass between the courts, and Malian pilgrims cross Egypt each year.",
+        "sources": [
+          "al-Umari, Masalik al-absar",
+          "N. Levtzion, Ancient Ghana and Mali (1973)"
+        ]
+      },
+      {
+        "id": "chagatai_badakhshan",
+        "type": "vassalage",
+        "name": "Badakhshan tributary to the Chagatai khans",
+        "overlord": "CHA",
+        "vassal": "BDK",
+        "since": "1270s",
+        "notes": "The shahs pay in rubies and lapis; the Qara'unas emirs are the nearest enforcers.",
+        "sources": [
+          "W. Barthold and C. E. Bosworth, art. Badakhshan (EI2)"
+        ]
+      },
+      {
+        "id": "khwarazm_division",
+        "type": "dispute",
+        "name": "Khwarazm divided between the Horde and the Chagatai",
+        "parties": [
+          "GOL",
+          "CHA"
+        ],
+        "since": "1220s",
+        "notes": "Urgench and the north belong to the Golden Horde (governor Qutlugh Temur until c. 1336), Khiva and Kath to the Chagatai. The Sufi dynasty makes Khwarazm independent in the 1360s.",
+        "sources": [
+          "Y. Bregel, art. Khwarazm (Encyclopaedia Iranica)"
+        ]
+      },
+      {
+        "id": "delhi_soomra",
+        "type": "vassalage",
+        "name": "The Soomras of Sind under Delhi",
+        "overlord": "DEL",
+        "vassal": "SOO",
+        "since": "1300s",
+        "notes": "Loose suzerainty; Delhi holds upper Sind directly from Sehwan and Bhakkar. The Samma rising of c. 1333 was crushed, but the Sammas take the lower Indus in the 1330s-50s.",
+        "sources": [
+          "P. Jackson, The Delhi Sultanate (1999)"
+        ]
+      },
+      {
+        "id": "delhi_revolts",
+        "type": "rebellion",
+        "name": "Revolts against Muhammad bin Tughluq",
+        "attackers": [
+          "MEW"
+        ],
+        "defenders": [
+          "DEL"
+        ],
+        "since": "1326",
+        "status_1337": "The sultan's capital move to Daulatabad (1327), the token currency (1329-32), the Khurasan army (raised and disbanded 1329-30) and the Qarachil disaster (1333) were followed by the famine of 1335-37 in the Doab and by revolts: Ma'bar (1335, independent), the Sammas in Sind (c. 1333, crushed), Bengal (1338), the founding of Vijayanagara (1336). In the west, Hammir of Mewar has retaken Chittor from Delhi's clients and is independent in fact.",
+        "notes": "Ma'bar, Bengal and Vijayanagara lie outside the map; the Deccan (Daulatabad) and Gujarat governorates rebel in 1345-47.",
+        "sources": [
+          "P. Jackson, The Delhi Sultanate (1999)",
+          "Ibn Battuta, Rihla",
+          "Ziya al-Din Barani, Tarikh-i Firuz Shahi"
+        ]
+      },
+      {
+        "id": "honavar_goa",
+        "type": "endemic_raiding",
+        "name": "Sea raiding on the Konkan and Kanara coast",
+        "attackers": [
+          "HNW",
+          "GOH"
+        ],
+        "defenders": [
+          "GOA",
+          "DEL",
+          "ALP"
+        ],
+        "since": "1320s",
+        "notes": "The sultan of Honavar's fleet and the Gohil raiders of Piram prey on coastal shipping; Honavar takes Sindabur in 1342 with Ibn Battuta aboard.",
+        "sources": [
+          "Ibn Battuta, Rihla"
+        ]
+      }
+    ]
+  },
+  {
     "region": "west",
     "entries": [
       {
@@ -996,9 +1963,9 @@
           "OFA",
           "ELY",
           "THOW",
-          "TYR",
+          "TYRW",
           "ORI",
-          "BRE",
+          "BREW",
           "EBR"
         ],
         "since": "1315",
