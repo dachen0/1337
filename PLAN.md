@@ -462,6 +462,19 @@ bonuses to the realm and act through the court, the lords and the offices, scale
 commanders weigh less than pay, supply and cohesion; crown building gives way to owners investing for profit
 (D9); and the interface gains a view of each realm's pressures.
 
+### 5.9 More structures the period needs (sketches; research and design under way)
+
+Found while writing the real 1337 start and stretching the span to 1737: things the first list (§5.6) cannot
+express. Same rules: rates from research, no scripts, a design note and plausibility rows each.
+
+| System | What it models | Why it cannot wait | Status |
+|---|---|---|---|
+| **Titles across realms, unions and composite monarchies** | A title is a thing a person holds, with its own law of inheritance and its own place in a hierarchy. One person may hold several: a king can be another king's vassal for a duchy; two crowns can share a head without sharing laws, assemblies or armies; inheritance joins and splits them | The war that opens the game is a king of England who is duke of Aquitaine under the king of France. Sweden and Norway share a king in 1337; the Crown of Aragon is several realms; the Habsburg, Kalmar, Polish–Lithuanian and British unions all lie ahead | design `titles.md` |
+| **Steppe and household states** | Herds, pasture and mobility as an economy; raid and tribute as revenue; the horde that splits on succession. Rule by revocable grants and a slave household (iqta, timar, mamluks, devshirme), where office is not inherited and the centre is strong until the household turns on it | Half of the stage-1 map is ruled this way (the Horde, the Mamluks, the Ottomans, the Ilkhanate's heirs, Delhi). Modelling them as European kingdoms with other names would be wrong in every number | research and design `hordes_households.md` |
+| **Law, justice and order** | Who judges whom: royal, lordly, church and town courts competing for cases; justice as income and as the crown's reach; appeals; private war and feud where no court holds; banditry; lawyers as a rising group | Courts are how crowns actually grew between 1337 and 1737, and the main thing a lord's subjects wanted from a king | research and design `justice.md` |
+| **Land and settlement** | Cultivated land as something that grows and shrinks: clearance, drainage, colonisation and new towns when people press on land; deserted villages, forest regrowth and conversion to pasture when they do not. Migration between regions. A slow climate drift over the yearly weather | Four centuries change the map of where people live. The post-plague chain (§5.6) needs abandonment and sheep, and later growth needs reclamation | research and design `settlement.md` |
+| **Money and bullion** | The stock of coin per market; mines, mints and the drain of silver eastward; a price level that falls in a bullion famine and rises with new silver; debasement as a tax on creditors and rent-takers | The bullion famine of the 15th century and the price revolution of the 16th both follow from the same stock-and-flow model; without it prices only move with harvests | after the early-modern economy research |
+
 ---
 
 ## 6. Roadmap
