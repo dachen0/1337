@@ -91,6 +91,7 @@ public sealed partial class Simulation
             SetTollCmd t => DoSetToll(t),
             FinanceCommand f => DoFinance(f),
             SeaCommand sc => SeaOn ? DoSea(sc) : CommandResult.Fail("The sea is off (sea_enabled)"),
+            RealmCommand r => DoRealm(r),
             _ => CommandResult.Fail("Unknown command"),
         };
     }

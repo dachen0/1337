@@ -257,6 +257,7 @@ public static class StatsCollectors
         new FinanceCollector(),
         new MarketsCollector(),
         new SeaCollector(),
+        new RealmCollector(),
         new PerformanceCollector(),
     };
 }

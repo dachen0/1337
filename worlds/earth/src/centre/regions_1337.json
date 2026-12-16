@@ -523,7 +523,7 @@
   },
   {
     "id": "guelders",
-    "name": "Duchy of Guelders",
+    "name": "County of Guelders",
     "population_k": 165,
     "urban_share": 0.133,
     "area_group": "low_countries",
@@ -555,7 +555,7 @@
   },
   {
     "id": "bar",
-    "name": "Duchy of Bar, Toul and Verdun",
+    "name": "County of Bar, Toul and Verdun",
     "population_k": 185,
     "urban_share": 0.092,
     "area_group": "lorraine_bar",
@@ -1068,10 +1068,10 @@
   {
     "id": "genovesato",
     "name": "Genoa and its hinterland",
-    "population_k": 190,
-    "urban_share": 0.384,
+    "population_k": 220,
+    "urban_share": 0.468,
     "area_group": "italy",
-    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 73k plus rural density class 40 x 2741 km2 (scaled)."
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 103k plus rural density class 40 x 2741 km2 (scaled). Review: Genoa raised from 60k to 90k and the region by 30k."
   },
   {
     "id": "riviera_levante",
@@ -1260,10 +1260,10 @@
   {
     "id": "malta",
     "name": "Malta and Gozo",
-    "population_k": 35,
-    "urban_share": 0.114,
+    "population_k": 12,
+    "urban_share": 0.333,
     "area_group": "italy",
-    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 4k plus rural density class 40 x 702 km2 (scaled)."
+    "source": "Italy about 12.5 million in 1300 and somewhat less by the late 1330s after the famines (Malanima, 'Italy in the Renaissance', 2005; Del Panta et al.); we take 11.8 million including Corsica, Malta and Venetian Istria. City sizes after Ginatempo & Sandri (1990) and Bairoch, Batou & Chèvre (1988). Region share: urban places 4k plus rural density class 40 x 702 km2 (scaled). Review: cut from 35k to 12k; the islands have only about 316 km2 of land, Abbate's report of 1240/41 counts 1,119 families, and they had perhaps 20,000 people when the Knights came in 1530."
   },
   {
     "id": "schleswig",

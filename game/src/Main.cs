@@ -655,6 +655,9 @@ public partial class Main : Node
             case Key.Equal or Key.KpAdd or Key.Plus: ChangeSpeed(1); break;
             case Key.Minus or Key.KpSubtract: ChangeSpeed(-1); break;
             case >= Key.F1 and <= Key.F8: SetMapMode((MapMode)(k.Keycode - Key.F1)); break;
+            case Key.F9: SetMapMode(MapMode.Grip); break;
+            case Key.F10: SetMapMode(MapMode.Holders); break;
+            case Key.R: if (!InMenu && Player >= 0) Hud.Realm.Toggle(Player); break;
             case Key.Home:
                 if (Player >= 0 && Sim.C(Player).Capital >= 0)
                 {
@@ -710,13 +713,15 @@ public partial class Main : Node
         }
         if (args.TryGetValue("select", out var sel))
         {
-            // A province id, or "capital" for the played (or menu) country's capital; when observing, the
-            // capital of the first living country.
+            // A province id, "capital" for the played (or menu) country's capital, or "lord" for a lord's seat there; when observing,
+            // the first living country's.
             int c = Player >= 0 ? Player : MenuCountry;
             if (c < 0)
                 for (int i = 0; i < Sim.State.Countries.Count; i++)
                     if (Sim.State.Countries[i].Capital >= 0) { c = i; break; }
-            int p = sel == "capital" ? (c >= 0 ? Sim.C(c).Capital : -1) : int.TryParse(sel, out var id) ? id : -1;
+            int p = sel == "capital" ? (c >= 0 ? Sim.C(c).Capital : -1)
+                : sel == "lord" ? (c >= 0 ? Sim.LordsOf(c).Select(l => Sim.State.Realm.Lords[l].Seat).FirstOrDefault(-1) : -1) // a lord's seat
+                : int.TryParse(sel, out var id) ? id : -1;
             if (p >= 0 && p < Sim.Map.Count) SelectProvince(p);
             else GD.PushWarning($"--select: no province '{sel}'");
         }
@@ -734,6 +739,11 @@ public partial class Main : Node
                 case "mods": Dialogs.OpenMods(); break;
                 case "load": Dialogs.OpenLoad(); break;
                 case "finance": FinanceDialog.Open(); break;
+                case "realm":
+                    // The realm of the player (or the selected province's owner), with its strongest lord open.
+                    int rc = Player >= 0 ? Player : FocusCountry;
+                    if (rc >= 0) Hud.Realm.Open(rc, Sim.LordsOf(rc).OrderByDescending(Sim.LordStrength).FirstOrDefault(-1));
+                    break;
                 case "peace":
                     var w = Player >= 0 ? Sim.WarsOf(Player).FirstOrDefault() : null;
                     if (w == null && Player >= 0)
@@ -864,9 +874,16 @@ public partial class Main : Node
     {
         if (portScroll > 0 && --portScroll == 0) Hud.Province.ScrollIntoView(SeaUi.PortHeader);
         if (autoFrames < 0) return;
-        if (autoFrames == 12 && args.TryGetValue("clicks", out var clicks))
+        // "x,y[,r];x,y...|x,y..." : left (or right with r) clicks in screen pixels, sent through the normal input path.
+        // Groups separated by "|" are sent 20 frames apart (so a dialog opened by one group exists for the next); the
+        // last group goes 12 frames before the screenshot.
+        // --clicks-at=N sends the last group N frames before the screenshot instead (to let the game run after them).
+        var clickGroups = args.TryGetValue("clicks", out var allClicks) ? allClicks.Split('|') : Array.Empty<string>();
+        int clickBase = args.TryGetValue("clicks-at", out var cat) ? int.Parse(cat) : 12;
+        int group = clickGroups.Length - 1 - (autoFrames - clickBase) / 20;
+        if (clickGroups.Length > 0 && autoFrames >= clickBase && (autoFrames - clickBase) % 20 == 0 && group >= 0 && group < clickGroups.Length)
         {
-            // "x,y[,r];x,y..." : left (or right with r) clicks in screen pixels, sent through the normal input path.
+            var clicks = clickGroups[group];
             GetViewport().GuiDisableInput = false;
             foreach (var c in clicks.Split(';', StringSplitOptions.RemoveEmptyEntries))
             {
@@ -879,8 +896,25 @@ public partial class Main : Node
             }
             GetViewport().GuiDisableInput = screenshotPath != null;
         }
+        if (autoFrames == 100 && args.TryGetValue("panel-scroll", out var scrollBy) && Hud.Province.GetChildCount() > 0 && Hud.Province.GetChild(0) is ScrollContainer sc)
+            sc.ScrollVertical = int.Parse(scrollBy); // scroll the province panel down by that many pixels
+        if (autoFrames == 90 && args.TryGetValue("tip", out var tipAt))
+        {
+            // "x,y": hover that screen point inside the game (the real pointer is not moved) so Godot opens the tooltip
+            // of the control there; its text is also printed at the end of the run.
+            var parts = tipAt.Split(',');
+            var pos = new Vector2(float.Parse(parts[0], CultureInfo.InvariantCulture), float.Parse(parts[1], CultureInfo.InvariantCulture));
+            GetViewport().GuiDisableInput = false;
+            GetViewport().PushInput(new InputEventMouseMotion { Position = pos, GlobalPosition = pos });
+        }
         if (autoFrames-- > 0) return;
-        GD.Print($"FPS {Engine.GetFramesPerSecond()}, date {Sim.Date}, paused {Paused}, menu {InMenu}, modals {ModalCount}, speed {Speed}\n{Perf.Report()}");
+        if (args.ContainsKey("tip"))
+        {
+            var hovered = GetViewport().GuiGetHoveredControl();
+            GD.Print($"TIP control {hovered?.GetType().Name ?? "none"} '{(hovered as Button)?.Text ?? (hovered as Label)?.Text ?? ""}':\n{hovered?.TooltipText ?? ""}\nENDTIP");
+        }
+        GD.Print($"FPS {Engine.GetFramesPerSecond()}, date {Sim.Date}, paused {Paused}, menu {InMenu}, modals {ModalCount}, speed {Speed}, " +
+                 $"memory {System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 >> 20} MB (managed {GC.GetTotalMemory(false) >> 20} MB)\n{Perf.Report()}");
         var img = GetViewport().GetTexture().GetImage();
         img.SavePng(screenshotPath!);
         GD.Print($"Screenshot saved to {screenshotPath}");

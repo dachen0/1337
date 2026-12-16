@@ -5,7 +5,7 @@ using Sim.State;
 
 namespace Game;
 
-public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation, Disease, Harvest, Climate, Rainfall, Trade, Sea }
+public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation, Disease, Harvest, Climate, Rainfall, Trade, Grip, Holders, Sea }
 
 /// <summary>
 /// The province map: one sprite drawn by map.gdshader. Static textures (province ids, heightmap) are
@@ -99,14 +99,23 @@ public partial class MapView : Node2D
     public void Bind(Simulation s)
     {
         sim = s;
-        countryRows = (s.State.Countries.Count + 255) / 256;
-        countryColors = new byte[256 * countryRows * 4];
-        countryTex = ImageTexture.CreateFromImage(Image.CreateFromData(256, countryRows, false, Image.Format.Rgba8, countryColors));
-        mat.SetShaderParameter("country_colors", countryTex);
+        BindCountries(s);
         highlight.Clear();
         seenOwnership = -1;
         dirty = true;
     }
+
+    /// <summary>Sizes the country colour table; again when countries are born (a revolt makes one).</summary>
+    void BindCountries(Simulation s)
+    {
+        boundCountries = s.State.Countries.Count;
+        countryRows = (s.State.Countries.Count + 255) / 256;
+        countryColors = new byte[256 * countryRows * 4];
+        countryTex = ImageTexture.CreateFromImage(Image.CreateFromData(256, countryRows, false, Image.Format.Rgba8, countryColors));
+        mat.SetShaderParameter("country_colors", countryTex);
+    }
+
+    int boundCountries, seenRealm = -1;
 
     public void SetMode(MapMode m)
     {
@@ -146,7 +155,8 @@ public partial class MapView : Node2D
         { seenFleet = sim.FleetVersion; seenSeaDay = sim.State.Day; dirty = true; }
         long campaignKey = Mode is MapMode.Supply or MapMode.Devastation ? CampaignUi.RepaintKey(sim, Main.I.SelectedArmy) : 0;
         if (!dirty && !ownershipChanged && sim.DiplomacyVersion == seenDiplomacy && focus == seenFocus && campaignKey == seenCampaign
-            && (sim.EconomyVersion == seenEconomy || Mode is MapMode.Political or MapMode.Terrain or MapMode.Goods or MapMode.Climate or MapMode.Rainfall))
+            && (sim.EconomyVersion == seenEconomy || Mode is MapMode.Political or MapMode.Terrain or MapMode.Goods or MapMode.Climate or MapMode.Rainfall)
+            && (Mode is not (MapMode.Grip or MapMode.Holders) || sim.RealmVersion == seenRealm))
             return;
         seenCampaign = campaignKey;
         long perf = Perf.Start();
@@ -155,6 +165,7 @@ public partial class MapView : Node2D
         seenDiplomacy = sim.DiplomacyVersion;
         seenEconomy = sim.EconomyVersion;
         seenFocus = focus;
+        seenRealm = sim.RealmVersion;
         dirty = false;
         UpdateTextures(focus);
         Perf.End("map.textures", perf);
@@ -164,6 +175,7 @@ public partial class MapView : Node2D
     {
         var s = sim!;
         var map = data!.Map;
+        if (s.State.Countries.Count > 256 * countryRows) BindCountries(s);
         focusNeighbors = focus >= 0 ? new HashSet<int>(s.NeighborCountries(focus)) : new HashSet<int>();
         if (Mode is MapMode.Population or MapMode.Economy) scaleMax = Percentile95(s, map);
         if (Mode == MapMode.Diplomacy) PrepareDiplomacy(s, focus);
@@ -260,6 +272,9 @@ public partial class MapView : Node2D
                 return SeaUi.MapColor(s, p);
             case MapMode.Diplomacy:
                 return DiplomacyColor(s, p, ps.Owner, focus);
+            case MapMode.Grip:
+            case MapMode.Holders:
+                return RealmColor(s, p);
         }
         return Unowned;
     }
