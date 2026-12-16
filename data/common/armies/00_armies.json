@@ -42,6 +42,8 @@
   // contingents of 0.05-0.15% of a lord's people, an earl's 300 men (research economy: retinue_earl 100-400).
   "service_retinue_share": 0.5,
   "service_levy_share": 0.04,
+  // A rising lord fights for its own cause: its whole retinue and this many times the levy it would owe the crown (E).
+  "rising_levy_factor": 3,
   // A lord owing fewer men than this pays scutage instead (their wages for the term), as English tenants commonly did.
   "contingent_min_men": 25,
   // Research (economy §3): unpaid customary service 40 days (realm types: levy_service_days); paid expeditions about

@@ -160,6 +160,8 @@ public sealed class Company
     /// <summary>Contracts it has had, and with how many employers (statistics; rehiring of captains).</summary>
     public int Contracts, Rehired;
     public int LastEmployer = -1;
+    /// <summary>The employer has said it will renew the contract when it ends.</summary>
+    public bool Renew;
 }
 
 /// <summary>What a lord has out in the field and has lost, and its customary service this year.</summary>
@@ -185,6 +187,8 @@ public sealed class CountryMuster
     /// <summary>Last day the lords were summoned, and whether the realm consented (realm types that need consent).</summary>
     public int LastSummons = -1;
     public bool Consented = true;
+    /// <summary>Days at war lately (grows a month at a time at war, fades at half that pace in peace): long wars breed companies.</summary>
+    public int WarDays;
 }
 
 /// <summary>Kinds of question the armies system puts to the player. Stored in saves: never renumber.</summary>
@@ -214,6 +218,8 @@ public sealed class MusterRequest
     /// <summary>The contingent (TermEnding, Refusal: the lord id) or company the question is about.</summary>
     public int Subject;
     public int Raised, Lapses;
+    /// <summary>The war the question is about (a refusal), or -1.</summary>
+    public int War = -1;
     /// <summary>Gold the accept answer costs (a month's pay, the arrears, the first month).</summary>
     public double Cost;
 }
@@ -221,7 +227,8 @@ public sealed class MusterRequest
 /// <summary>Running counters for the plausibility checks (the collector reads them).</summary>
 public sealed class ArmyCounters
 {
-    public int Summons, Answers, Refusals, PartialAnswers;
+    public int Summons, Answers, Refusals, PaidSummons, PaidAnswers;
+    public int UnpaidTermsServed;
     public double MenOwed, MenSent;
     public int ContingentsHome;
     public double ServiceDaysSum, UnpaidDaysSum, PaidDaysSum;

@@ -122,6 +122,7 @@ public sealed partial class Simulation
             sim.UpdateCountryStats(c);
             c.Manpower = c.MaxManpower;
         }
+        sim.StartForcesBySource(); // armies by source (Musters.cs): household, lords' service, free companies
         sim.AssessThreats();
         sim.StartChronicle();
         return sim;
@@ -149,6 +150,7 @@ public sealed partial class Simulation
         if (date.IsFirstOfMonth) MonthlyUpdate();
         if (date.IsFirstOfYear) Run("yearly_population", YearlyUpdate);
         Run("ai", Ai.DailyUpdate);
+        Run("armies", ArmiesDaily); // armies by source (Musters.cs): summons, contingents' decisions
         RemoveDeadArmies();
     }
 
@@ -195,6 +197,10 @@ public sealed partial class Simulation
             case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
             case EventKind.LordThink: RunTimed("realm_lords", e.A, OnLordThink); break;
             case EventKind.GripRecompute: RunTimed("realm_crowns", e.A, OnRealmMonth); break;
+            case EventKind.ContingentServiceEnds: ContingentServiceEnds(e.A, e.B); break;
+            case EventKind.CompanyPay: CompanyMonth(e.A, e.B); break;
+            case EventKind.ContingentArrives: ContingentArrives(e.A); break;
+            case EventKind.CompanyContractEnds: CompanyContractEnds(e.A, e.B); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }
@@ -211,6 +217,7 @@ public sealed partial class Simulation
         Run("stray_control", FixStrayControl);
         Run("characters", MonthlyCharacters);
         Run("diplomacy", MonthlyDiplomacy);
+        Run("armies_monthly", ArmiesMonthly);
     }
 
     void YearlyUpdate()

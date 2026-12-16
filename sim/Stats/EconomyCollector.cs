@@ -123,7 +123,7 @@ public sealed class EconomyCollector : StatsCollector
         // simulation's own upkeep per man (ArmyUpkeep, with its modifiers), per 1,000 people.
         double upkeep = 0, men = 0;
         foreach (var c in st.Countries) if (c.Alive) upkeep += sim.ArmyUpkeep(c.Id);
-        foreach (var a in st.Armies) men += a.Men;
+        foreach (var a in st.Armies) if (sim.ArmyPay(a) > 0) men += a.Men; // armies by source: men the crown pays (not lords' unpaid service)
         double income = 0;
         foreach (var c in st.Countries)
         {

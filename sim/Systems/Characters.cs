@@ -1168,7 +1168,7 @@ public sealed partial class Simulation
     void AssignCommanders()
     {
         foreach (var a in State.Armies)
-            if (a.Commander >= 0 && CannotCommand(Ch(a.Commander), a.Owner) != null) a.Commander = -1;
+            if (IsCrownArmy(a) && a.Commander >= 0 && CannotCommand(Ch(a.Commander), a.Owner) != null) a.Commander = -1;
 
         int n = State.Countries.Count;
         var pool = new List<Character>?[n];
@@ -1187,7 +1187,7 @@ public sealed partial class Simulation
         foreach (var a in State.Armies)
         {
             if (a.Commander >= 0) busy.Add(a.Commander);
-            else if (pool[a.Owner] != null) (unled[a.Owner] ??= new List<Army>()).Add(a);
+            else if (pool[a.Owner] != null && IsCrownArmy(a)) (unled[a.Owner] ??= new List<Army>()).Add(a); // lords lead their own men, captains their companies
         }
         for (int c = 0; c < n; c++)
         {
@@ -1213,6 +1213,7 @@ public sealed partial class Simulation
     {
         var a = FindArmy(m.ArmyId);
         if (a == null || a.Owner != m.Country) return CommandResult.Fail("Not your army");
+        if (!IsCrownArmy(a)) return CommandResult.Fail($"The {a.Name} follow {(IsContingent(a) ? "their lord" : "their captain")}, not a commander of the crown's choosing");
         if (m.CharacterId < 0)
         {
             a.Commander = -1;

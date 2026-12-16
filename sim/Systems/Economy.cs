@@ -330,9 +330,9 @@ public sealed partial class Simulation
 
     public double ArmyUpkeep(int c)
     {
-        int regs = 0;
-        foreach (var a in State.Armies) if (a.Owner == c) regs += a.Regiments;
-        return regs * D.RegimentUpkeep * Math.Max(0, 1 + CountryMod(c, ModKeys.ArmyMaintenance));
+        double pay = 0; // armies by source (Musters.cs): each army's pay by its men and source; unpaid service costs nothing
+        foreach (var a in State.Armies) if (a.Owner == c) pay += ArmyPay(a);
+        return pay * Math.Max(0, 1 + CountryMod(c, ModKeys.ArmyMaintenance));
     }
 
     public double CountryExpenses(int c, Breakdown? b = null)
@@ -353,12 +353,11 @@ public sealed partial class Simulation
         return army + buildings + interest + FinanceExpenses(c, b);
     }
 
-    public double CountryMaxManpower(int c)
-    {
-        double m = 0;
-        foreach (int p in ProvincesOf(c)) m += ManpowerOf(p);
-        return m;
-    }
+    /// <summary>
+    /// The crown's own manpower pool (armies by source): the share of its domain's levy (men × grip) it can array for
+    /// paid service. Lords' men come only when summoned (Musters.cs).
+    /// </summary>
+    public double CountryMaxManpower(int c) => CrownArrayPool(c);
 
     public double CountryPopulation(int c)
     {

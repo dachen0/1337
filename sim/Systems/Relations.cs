@@ -184,7 +184,7 @@ public sealed partial class Simulation
         foreach (var a in State.Armies)
             strengthCache[a.Owner] += a.Men * (0.5 + 0.5 * Math.Min(1, a.Morale / Math.Max(0.1, MaxMorale(a))));
         for (int c = 0; c < n; c++)
-            if (State.Countries[c].Alive) strengthCache[c] += State.Countries[c].Manpower * 0.5;
+            if (State.Countries[c].Alive) strengthCache[c] += State.Countries[c].Manpower * 0.5 + LordsPotential(c); // armies by source: what the lords owe
         powerDay = State.Day;
     }
 

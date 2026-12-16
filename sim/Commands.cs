@@ -91,6 +91,7 @@ public sealed partial class Simulation
             SetTollCmd t => DoSetToll(t),
             FinanceCommand f => DoFinance(f),
             RealmCommand r => DoRealm(r),
+            ArmiesCommand a => DoArmies(a),
             _ => CommandResult.Fail("Unknown command"),
         };
     }
@@ -99,6 +100,7 @@ public sealed partial class Simulation
     {
         var a = FindArmy(m.ArmyId);
         if (a == null || a.Owner != m.Country) return CommandResult.Fail("Not your army");
+        if (ArmyOrderRefused(a) is { } refused) return CommandResult.Fail(refused);
         if (a.Retreating) return CommandResult.Fail("The army is retreating");
         if (InBattle(a)) return CommandResult.Fail("The army is in battle");
         if (m.Target < 0 || m.Target >= Map.Count || Map.Provinces[m.Target].Sea) return CommandResult.Fail("Armies cannot go to sea yet");
@@ -119,6 +121,7 @@ public sealed partial class Simulation
         var ps = State.Provinces[p];
         if (Map.Provinces[p].Sea) return "Cannot recruit at sea";
         if (ps.Owner != c || ps.Controller != c) return "Must recruit in a province you own and control";
+        if (ps.Holder >= 0 && LordById(ps.Holder) is { } holder) return $"{ProvinceName(p)} is held by {LordName(holder)}: its men answer to their lord. Recruit on the crown's domain, or summon the lords";
         if (HasEnemyArmy(c, p)) return "Enemy army present";
         var country = State.Countries[c];
         double cost = regiments * D.RegimentCost;
@@ -137,7 +140,7 @@ public sealed partial class Simulation
         // Join an idle army already standing here, otherwise raise a new one.
         foreach (var a in ArmiesAt(r.Province))
         {
-            if (a.Owner != r.Country || a.Path.Count > 0 || a.Retreating || InBattle(a)) continue;
+            if (a.Owner != r.Country || a.Source != ArmySource.Crown || a.Path.Count > 0 || a.Retreating || InBattle(a)) continue;
             double newMen = (double)r.Regiments * D.RegimentSize;
             double morale = MaxMorale(a) * D.RecruitMorale;
             a.Morale = (a.Morale * a.Men + morale * newMen) / (a.Men + newMen);
@@ -155,6 +158,8 @@ public sealed partial class Simulation
         var a = FindArmy(d.ArmyId);
         if (a == null || a.Owner != d.Country) return CommandResult.Fail("Not your army");
         if (InBattle(a)) return CommandResult.Fail("Cannot disband during a battle");
+        if (DisbandBySource(a) is { } bySource) return bySource; // lords' men go home, companies are released (Musters.cs)
+        VeteransOnDisband(a);
         State.Countries[d.Country].Manpower += a.Men * 0.5;
         RemoveArmy(a);
         return CommandResult.Done($"Disbanded the {a.Name}.");
@@ -166,9 +171,11 @@ public sealed partial class Simulation
         var b = FindArmy(m.OtherArmyId);
         if (a == null || b == null || a == b || a.Owner != m.Country || b.Owner != m.Country) return CommandResult.Fail("Not your armies");
         if (a.Location != b.Location) return CommandResult.Fail("Armies must be in the same province");
+        if (CannotMergeSources(a, b) is { } sources) return CommandResult.Fail(sources);
         if (a.Retreating || b.Retreating) return CommandResult.Fail("Cannot merge a retreating army");
         if (InBattle(a) || InBattle(b)) return CommandResult.Fail("Cannot merge an army in battle");
         a.Morale = (a.Morale * a.Men + b.Morale * b.Men) / Math.Max(1, a.Men + b.Men);
+        a.PayRate = (a.PayRate * a.Men + b.PayRate * b.Men) / Math.Max(1, a.Men + b.Men); // the crown's arrayed men and household
         a.Men += b.Men;
         a.Regiments += b.Regiments;
         RemoveArmy(b);

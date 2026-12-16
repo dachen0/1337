@@ -28,7 +28,7 @@ public sealed partial class Ai
         }
         foreach (var a in St.Armies.ToArray())
         {
-            if (a.Removed || s.IsPlayer(a.Owner) || a.Retreating || s.InBattle(a)) continue;
+            if (a.Removed || s.IsPlayer(a.Owner) || a.Retreating || s.InBattle(a) || s.IsContingent(a)) continue; // lords decide for their men (Musters.cs)
             bool idle = a.Path.Count == 0;
             if ((idle && (day + a.Id) % 3 == 0) || (day + a.Id) % 10 == 0) T("ai.operational", () => Operational(a));
         }
@@ -45,6 +45,7 @@ public sealed partial class Ai
         T("ai.build", () => Build(c));
         s.AiConsiderQuarantine(c.Id);
         s.AiConsiderTrade(c.Id); // markets: duties, staples, embargoes (MarketsPolicy.cs)
+        T("ai.armies", () => s.AiArmies(c.Id)); // armies by source (Companies.cs): companies, contingents' objectives
         T("ai.recruit", () => Recruit(c));
         if ((St.Day / 30 + c.Id) % 3 == 0) T("ai.diplomacy", () => Diplomacy(c));
         T("ai.war", () => ConsiderWar(c));
@@ -116,6 +117,8 @@ public sealed partial class Ai
                            * (1 - s.Opinion(c.Id, n) / 100);
             if (score > bestScore) { bestScore = score; best = n; bestAim = aim; bestProvinces = provinces; }
         }
+        // Armies by source: the lords are asked first (the same preview the player sees); a war they oppose is put off.
+        if (best >= 0 && !s.AiLordsWillFollow(c.Id, best, bestAim, bestProvinces)) return;
         if (best >= 0) s.Execute(new DeclareWarCmd(c.Id, best, bestAim, bestProvinces));
     }
 
@@ -468,32 +471,44 @@ public sealed partial class Ai
         return false;
     }
 
+    /// <summary>
+    /// Armies by source: the crown arrays men on its domain for war, paid from what its budget leaves after the
+    /// household, the companies and any lords it pays; in peace the arrayed men go home and the household (and the
+    /// companies its administration can keep) is the standing force. Capped by the crown's manpower and by food.
+    /// </summary>
     void Recruit(Country c)
     {
         bool atWar = s.AtWarAny(c.Id);
         double upkeepPerRegiment = D.RegimentUpkeep * Math.Max(0.1, 1 + s.CountryMod(c.Id, ModKeys.ArmyMaintenance));
-        // How many men a crown keeps is the budget's call (Finance.cs): what is left after the ordinary charges and
-        // debts, more at war from the treasury and cheap credit; capped by manpower and by the food to feed them.
         double budget = s.AiMilitaryBudget(c);
-        int target = (int)(budget / upkeepPerRegiment);
-        target = Math.Min(target, (int)(c.MaxManpower / D.RegimentSize * 1.2) + 1);
-        target = Math.Min(target, FedRegiments(c));
-        // A realm too poor to pay even one regiment keeps none (at war it stretches to three quarters of one).
-        target = Math.Max(budget >= (atWar ? 0.75 : 1.0) * upkeepPerRegiment ? 1 : 0, target);
-        int current = s.ArmiesOf(c.Id).Sum(a => a.Regiments);
-
-        if (current < target)
+        double pay = s.ArmyUpkeep(c.Id);
+        var crown = s.ArmiesOf(c.Id).Where(a => s.IsCrownArmy(a)).ToList();
+        if (atWar)
         {
-            int n = Math.Min(target - current, 4);
+            int current = crown.Sum(a => a.Regiments);
+            int n = (int)((budget - pay) / upkeepPerRegiment);
+            n = Math.Min(n, 8);
+            n = Math.Min(n, FedRegiments(c) - current);
             n = Math.Min(n, (int)((c.Treasury - 5) / D.RegimentCost));
             n = Math.Min(n, (int)(c.Manpower / D.RegimentSize));
-            if (n <= 0) return;
-            int where = RecruitProvince(c);
-            if (where >= 0) s.Execute(new RecruitCmd(c.Id, where, n));
+            if (n > 0)
+            {
+                int where = RecruitProvince(c);
+                if (where >= 0) s.Execute(new RecruitCmd(c.Id, where, n));
+            }
+            else if (pay > budget * 1.3 && s.InFinancialStraits(c.Id))
+            {
+                var smallest = crown.Where(a => a.Source == ArmySource.Crown && !s.InBattle(a)).OrderBy(a => a.Men).ThenBy(a => a.Id).FirstOrDefault();
+                if (smallest != null) s.Execute(new DisbandArmyCmd(c.Id, smallest.Id));
+            }
+            return;
         }
-        else if (s.AiShouldDisband(c, current, target))
+        // Peace: the arrayed men go home; the household stays unless the crown cannot pay it.
+        foreach (var a in crown)
+            if (a.Source == ArmySource.Crown && !s.InBattle(a)) s.Execute(new DisbandArmyCmd(c.Id, a.Id));
+        if (pay > budget * 1.3 && s.InFinancialStraits(c.Id))
         {
-            var smallest = s.ArmiesOf(c.Id).Where(a => !s.InBattle(a)).OrderBy(a => a.Men).FirstOrDefault();
+            var smallest = crown.Where(a => !a.Removed && !s.InBattle(a)).OrderBy(a => a.Men).ThenBy(a => a.Id).FirstOrDefault();
             if (smallest != null) s.Execute(new DisbandArmyCmd(c.Id, smallest.Id));
         }
     }
@@ -604,7 +619,7 @@ public sealed partial class Ai
         if (a.Path.Count > 0 || s.Supply(a).Ratio > 1) return;
         foreach (var o in s.ArmiesAt(a.Location).ToArray())
         {
-            if (o == a || o.Owner != a.Owner || o.Path.Count > 0 || o.Retreating || o.Removed) continue;
+            if (o == a || o.Owner != a.Owner || o.Path.Count > 0 || o.Retreating || o.Removed || s.CannotMergeSources(a, o) != null) continue;
             s.Execute(new MergeArmiesCmd(a.Owner, a.Id, o.Id));
         }
     }

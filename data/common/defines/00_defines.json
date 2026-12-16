@@ -80,9 +80,11 @@
   "remit_taxes_satisfaction": 0.1,  // satisfaction in famine provinces while the crown remits its taxes
 
   // Military
-  "regiment_size": 1000,
-  "regiment_cost": 10,
-  "regiment_upkeep": 7.0,            // gold/month per 1,000 men. Research: arrayed foot ~7, indentured ~31 (crown_finance.md)
+  // A regiment is a hundred men (armies by source: this world is about a tenth as dense as the real one, so a field
+  // army of 0.2% of the people is a few hundred men; contingents and companies count their men, not regiments).
+  "regiment_size": 100,
+  "regiment_cost": 1,
+  "regiment_upkeep": 0.7,            // gold/month per regiment of 100 (7 per 1,000). Research: arrayed foot ~7, indentured ~31 (crown_finance.md); common/armies has pay by kind of man
   "base_morale": 3.0,
   "recruit_morale": 0.5,            // fraction of max morale new regiments start with
   "morale_recovery_daily": 0.03,
@@ -90,10 +92,10 @@
   "casualty_rate": 0.012,
   "morale_damage": 0.25,
   "pursuit_losses": 0.1,
-  "min_army_men": 100,
+  "min_army_men": 20,                // armies by source: lords' contingents of a few dozen men take the field
   "siege_base_days": 20,
   "siege_days_per_fort_level": 60,
-  "min_siege_men": 1000,
+  "min_siege_men": 200,              // armies by source: scaled with the field armies (0.2% of the people)
   "move_pixels_per_day": 12,
   "retreat_speed": 1.5,
 

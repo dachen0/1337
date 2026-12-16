@@ -40,6 +40,8 @@ public sealed class ArmyRules
     public double ServiceLevyShare = 0.04;
     /// <summary>Contingents smaller than this are not raised: the lord pays scutage (their wages for the term) instead.</summary>
     public double ContingentMinMen = 25;
+    /// <summary>A rising lord brings its whole retinue and this many times the levy share it owes (its own cause).</summary>
+    public double RisingLevyFactor = 3;
     /// <summary>Days of a paid summons, and of each extension paid to keep a contingent.</summary>
     public int PaidTermDays = 90;
     public int ExtensionDays = 30;

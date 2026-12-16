@@ -243,7 +243,7 @@ public sealed partial class Simulation
     {
         foreach (var a in State.Armies)
         {
-            if (a.Retreating || InBattle(a)) continue;
+            if (a.Retreating || InBattle(a) || !IsCrownArmy(a)) continue; // lords and companies fill their own ranks
             var ps = State.Provinces[a.Location];
             if (ps.Controller != a.Owner) continue;
             var c = State.Countries[a.Owner];

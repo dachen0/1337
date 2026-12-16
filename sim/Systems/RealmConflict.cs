@@ -215,7 +215,7 @@ public sealed partial class Simulation
         foreach (int lid in rebels)
         {
             var l = State.Realm.Lords[lid];
-            double m = l.Retinue + LevyPool(lid) * RR.LevyTurnout;
+            double m = RisingMen(l); // armies by source (Musters.cs): its retinue and the levy it raises for its own cause
             men += m;
             armies.Add((l.Seat, m));
             gold += Math.Max(0, l.Treasury);
@@ -239,18 +239,14 @@ public sealed partial class Simulation
             if (ch.Alive && ch.House == house.Id && ch.Country == crown && RealmRuledBy(ch.Id) < 0) MoveTo(ch, id);
         EndLord(leader, LordEnd.Seceded);
         Crown(id, head, HowRising, null);
-        foreach (var (seat, m) in armies)
-        {
-            int regiments = (int)Math.Round(m / D.RegimentSize);
-            if (regiments >= 1 && State.Provinces[seat].Owner == id) CreateArmy(id, seat, regiments, 1.0);
-        }
         UpdateCountryStats(country);
         country.Manpower = country.MaxManpower * 0.5;
         RealmChanged();
         RecomputeGrip(crown);
         RecomputeGrip(id);
         ScheduleRealmMonth(id);
-        StartWar(id, crown, WarAimKind.Independence, callAllies: false);
+        var war = StartWar(id, crown, WarAimKind.Independence, callAllies: false);
+        RaiseRising(id, leader, rebels, armies, war.Id); // the leader's household and the other rebels' contingents (Musters.cs)
         string with = rebels.Count > 1 ? $", joined by {rebels.Count - 1} other lord{(rebels.Count > 2 ? "s" : "")}," : "";
         Post(MessageKind.Major, $"{FullName(head)} has risen in revolt against {old.Name}{with} and rules {country.Name} as its own " +
                                 $"({ProvincesOf(id).Count} provinces, {men / 1000:F1}k men)!", crown, id);

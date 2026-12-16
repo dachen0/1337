@@ -451,7 +451,7 @@ public sealed partial class Simulation
         double deserted = perRate * (r.Disease * D.DesertShareDisease + r.Exposure * D.DesertShareExposure
                                      + r.Hunger * D.DesertShareHunger + r.Desertion);
         a.Men -= lost;
-        State.Countries[a.Owner].Stragglers += deserted;
+        AddDeserters(a, deserted); // armies by source: a lord's deserters go home to it (Musters.cs)
         var st = CampaignStats;
         st.AttritionDead += lost - deserted;
         st.AttritionDeserted += deserted;
@@ -488,7 +488,7 @@ public sealed partial class Simulation
         double strength = Math.Min(1.5, a.Men / Math.Max(1, TotalPop(p) * 1000 * D.DevastationRaidMenPerHead));
         AddDevastation(ps, D.DevastationRaid / 30 * strength);
         double plunder = (ps.Devastation - before) * TotalPop(p) * D.PlunderPerPop;
-        State.Countries[a.Owner].Treasury += plunder;
+        TakePlunder(a, plunder); // armies by source: lords and companies keep their share (Musters.cs)
         CampaignStats.Plunder += plunder;
     }
 
@@ -547,6 +547,7 @@ public sealed partial class Simulation
     {
         var a = FindArmy(c.ArmyId);
         if (a == null || a.Owner != c.Country) return CommandResult.Fail("Not your army");
+        if (ArmyOrderRefused(a, "raid or hold back") is { } refused) return CommandResult.Fail(refused);
         if (!Enum.IsDefined(c.Stance)) return CommandResult.Fail("Unknown stance");
         if (a.Stance == c.Stance) return CommandResult.Done();
         a.Stance = c.Stance;
@@ -558,6 +559,7 @@ public sealed partial class Simulation
     {
         var a = FindArmy(c.ArmyId);
         if (a == null || a.Owner != c.Country) return CommandResult.Fail("Not your army");
+        if (!IsCrownArmy(a)) return CommandResult.Fail(ArmyOrderRefused(a, "split") ?? $"{a.Name} stays together under its captain");
         if (a.Retreating) return CommandResult.Fail("The army is retreating");
         if (InBattle(a)) return CommandResult.Fail("The army is in battle");
         if (c.Regiments < 1 || c.Regiments >= a.Regiments) return CommandResult.Fail("Split off between 1 and all but one of the regiments");

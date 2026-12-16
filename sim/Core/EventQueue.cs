@@ -31,8 +31,7 @@ public enum EventKind : ushort
     ContingentArrives = 302,
     /// <summary>A hired company's contract ends. A = company id, B = token.</summary>
     CompanyContractEnds = 303,
-    /// <summary>A country's monthly armies business: contingents' objectives and terms, the AI's hiring. A = country id.</summary>
-    ArmiesMonth = 304,
+
 
     // Countries (4xx)
     /// <summary>A country's strategic AI. A = country id.</summary>
