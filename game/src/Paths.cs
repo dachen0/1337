@@ -13,6 +13,8 @@ public static class Paths
     public static string Root = "";
     public static string DataDir => System.IO.Path.Combine(Root, "data");
     public static string ModsDir => System.IO.Path.Combine(Root, "mods");
+    /// <summary>Other worlds (worlds/&lt;id&gt;/, e.g. earth), chosen with --world=&lt;id&gt;.</summary>
+    public static string WorldsDir => System.IO.Path.Combine(Root, "worlds");
     public static string SavesDir => ProjectSettings.GlobalizePath("user://saves");
     static string SettingsFile => ProjectSettings.GlobalizePath("user://settings.json");
 

@@ -698,6 +698,16 @@ public sealed partial class Simulation
         var gc = State.Countries[giver];
         if (t.Provinces.Contains(gc.Capital)) MoveCapital(giver);
         if (ProvincesOf(giver).Count == 0) Annex(giver, ben);
+        StandDown(involved);
+    }
+
+    /// <summary>
+    /// The fighting is over between these countries, by a peace or a truce inside a war: armies standing where they
+    /// may no longer be go home. Anything else an army owes when the fighting stops (lords' contingents dismissed to
+    /// their seats, under the service terms of armies by source) belongs here, so a truce does it as a peace does.
+    /// </summary>
+    void StandDown(IEnumerable<int> involved)
+    {
         foreach (int c in involved.Distinct().ToList())
             if (State.Countries[c].Alive) RelocateStrandedArmies(c);
     }
@@ -749,8 +759,11 @@ public sealed partial class Simulation
         if (best >= 0) Post(MessageKind.Info, $"{country.Name} moved its capital to {ProvinceName(best)}.", c);
     }
 
-    void Annex(int c, int by)
+    void Annex(int c, int by, bool announce = true)
     {
+        // Lordships follow their seats to the new owner now, not at the next day's sync: a realm must not end with
+        // lords still sworn to it (a peace or an absorption on the first of a month met the monthly checks so).
+        SyncHoldings();
         var country = State.Countries[c];
         country.Alive = false;
         country.AnnexedBy = by;
@@ -768,7 +781,7 @@ public sealed partial class Simulation
             if (ps.Controller == c) SetController(p, ps.Owner);
             if (ps.SiegeBy == c) { ps.SiegeBy = -1; ps.SiegeProgress = 0; }
         }
-        Post(MessageKind.Major, $"{country.Name} has been annexed by {CountryName(by)}.", c, by);
+        if (announce) Post(MessageKind.Major, $"{country.Name} has been annexed by {CountryName(by)}.", c, by);
     }
 
     /// <summary>After a peace, armies standing where they may no longer be walk home instantly.</summary>

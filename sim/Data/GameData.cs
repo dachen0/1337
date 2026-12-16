@@ -30,6 +30,9 @@ public sealed class GameData
     public readonly Registry<ReligionDef> Religions = new("religion");
     public readonly Registry<TraitDef> Traits = new("trait");
     public CharacterRules Characters = new();
+    public readonly Registry<RealmTypeDef> RealmTypes = new("realm type");
+    public readonly Registry<PrivilegeDef> Privileges = new("privilege");
+    public RealmRules Realm = new();
     public CharacterScenario ScenarioCharacters = new();
     public readonly Dictionary<string, Dictionary<string, double>> StaticModifiers = new();
     public readonly Registry<DiseaseDef> Diseases = new("disease");
@@ -54,6 +57,9 @@ public sealed class GameData
         LoadRegistry(src, "common/religions", g.Religions, errors);
         LoadRegistry(src, "common/traits", g.Traits, errors);
         g.Characters = CharacterData.LoadRules(src, errors);
+        LoadRegistry(src, "common/realm_types", g.RealmTypes, errors);
+        LoadRegistry(src, "common/privileges", g.Privileges, errors);
+        g.Realm = RealmData.LoadRules(src, errors);
         LoadStaticModifiers(src, g.StaticModifiers, errors);
         LoadRegistry(src, "common/diseases", g.Diseases, errors);
         LoadRegistry(src, "common/market_goods", g.MarketGoods, errors);
@@ -65,6 +71,7 @@ public sealed class GameData
         if (errors.Count > 0) throw new DataException(errors);
 
         g.Map = MapLoader.Load(src, errors);
+        g.Map.KmPerPixel = g.Defines.CampaignKmPerPixel;
         if (errors.Count > 0) throw new DataException(errors);
 
         try
@@ -237,6 +244,13 @@ public sealed class GameData
             }
         }
         if (Terrains.Count > 0) Map.MinMovementCost = Math.Max(0.1, Terrains.All.Min(t => t.MovementCost));
+        if (Terrains.All.Any(t => t.Impassable))
+        {
+            foreach (var p in Map.Provinces) p.Impassable = !p.Sea && p.TerrainIndex >= 0 && Terrains.All[p.TerrainIndex].Impassable;
+            var passable = Map.Provinces.Where(p => !p.Sea && !p.Impassable && p.Area > 0).ToList();
+            if (passable.Count > 0) Map.MeanLandArea = passable.Average(p => (double)p.Area);
+            Map.MinMovementCost = Math.Max(0.1, Terrains.All.Where(t => !t.Impassable).Select(t => t.MovementCost).DefaultIfEmpty(1).Min());
+        }
 
         try { Date.Parse(Scenario.StartDate); }
         catch (Exception) { errors.Add($"history/setup.json: bad start_date '{Scenario.StartDate}'"); }
@@ -277,6 +291,7 @@ public sealed class GameData
         }
         CharacterData.Validate(this, errors);
         MarketData.Validate(this, errors);
+        RealmData.Validate(this, errors);
     }
 
     void ValidateHarvestDefines(List<string> errors)

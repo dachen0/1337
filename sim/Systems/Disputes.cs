@@ -101,6 +101,7 @@ public sealed partial class Simulation
     /// </summary>
     public bool StandingCause(War w)
     {
+        if (IsRising(w)) return false;
         if (w.Aim == WarAimKind.Independence) return true;
         if (!w.Justified || w.Attacker < 0) return false;
         if (w.Aim is WarAimKind.Claim or WarAimKind.Subjugation) return true;
@@ -108,6 +109,18 @@ public sealed partial class Simulation
             foreach (int p in w.AimProvinces)
                 if (Claims(w.Attacker, p)) return true;
         return false;
+    }
+
+    /// <summary>
+    /// A rising of lords against their crown (RealmConflict.cs), still unresolved: it ends by the realm's rules (the
+    /// seat taken, terms, independence won at a set war score), never in a truce inside the war, since a crown does
+    /// not suspend its quarrel with rebels and the realm reads a rising at peace with its crown as ended.
+    /// </summary>
+    public bool IsRising(War w)
+    {
+        if (w.Aim != WarAimKind.Independence || w.Attacker < 0) return false;
+        var r = RealmOf(w.Attacker);
+        return r.RebelFrom >= 0 && r.RebelFrom == w.Defender && r.RebelOutcome == 0;
     }
 
     /// <summary>Strength of the country's side over the other's, counting every living member.</summary>
@@ -120,13 +133,23 @@ public sealed partial class Simulation
         return ours / Math.Max(500, theirs);
     }
 
-    /// <summary>Would this ruler fight the dispute again now: the odds a just cause needs, the money, no other war?</summary>
-    public bool WantsToResume(int c, War w)
+    /// <summary>
+    /// A ruler's desire for war in this dispute: its side's odds against the odds it needs (a just cause needs less;
+    /// a bolder ruler less still). 1 means it would fight; more is keener. The one place the AI's appetite for a
+    /// dispute is computed: the decisions (<see cref="Ai"/>'s OpenDispute and DecideDispute, and an AI's answer to a
+    /// renewal) take it as an input.
+    /// </summary>
+    public double DisputeDesire(int c, War w)
     {
-        if (CannotResume(c, w) != null || !CanAffordWar(c) || WarsOf(c).Count > 0) return false;
         double aggr = Math.Max(0.3, State.Countries[c].Aggressiveness);
-        return SideOdds(w, c) >= D.AiWarRatio / aggr * D.AiJustWarRatioFactor;
+        return SideOdds(w, c) / (D.AiWarRatio / aggr * D.AiJustWarRatioFactor);
     }
+
+    /// <summary>Could the ruler fight the dispute now: its side's leader, able to pay, in no other war?</summary>
+    public bool CanResume(int c, War w) => CannotResume(c, w) == null && CanAffordWar(c) && WarsOf(c).Count == 0;
+
+    /// <summary>Would this ruler fight the dispute again now (able to, and keen enough)?</summary>
+    public bool WantsToResume(int c, War w) => CanResume(c, w) && DisputeDesire(c, w) >= 1;
 
     // ------------------------------------------------------------------ truce, resumption, renewal
 
@@ -134,6 +157,7 @@ public sealed partial class Simulation
     {
         if (w.Suspended) return "The war is already under a truce";
         if (!State.Wars.Contains(w)) return "That war is over";
+        if (IsRising(w)) return "A rising ends in victory, terms or attainder, not a truce";
         if (!IsLeader(w, sender)) return "Only a side's leader can agree a truce";
         return null;
     }
@@ -198,7 +222,7 @@ public sealed partial class Simulation
         var all = Parties(w);
         foreach (int x in all) State.Countries[x].LastPeaceDay = State.Day;
         FixStrayControl();
-        foreach (int x in all) if (State.Countries[x].Alive) RelocateStrandedArmies(x);
+        StandDown(all);
         Dip.Stats.WarTruces++;
         LogWar(w, WarEventKind.Truce, by, -1, years);
         Post(MessageKind.Peace, $"Truce of {years} year{(years > 1 ? "s" : "")} in the {w.Name} between {SidesText(w)}: the armies go home, the quarrel stays open.", all);

@@ -1,0 +1,9 @@
+// Wastelands of the earth world: deserts, ice and the empty north and east, drawn by earthgen where the density
+// model expects almost nobody. No army can enter ("impassable"), nobody lives there and nothing is worked; they
+// are left out of the mean province size the other terrains' capacities scale by.
+{
+  "wasteland": {
+    "color": "#5a5048", "movement_cost": 4.0, "pop_capacity": 0, "modifiers": {}, "harvest_variability": 1.0,
+    "impassable": true, "land_jobs": []
+  }
+}

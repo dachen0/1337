@@ -171,6 +171,7 @@ public sealed partial class Simulation
             if (h.Living != living[h.Id]) Bad($"house {h.Id} ({h.Name}) counts {h.Living} living members, has {living[h.Id]}");
             if (!h.Extinct && Ch(h.Head) is not { Alive: true }) Bad($"house {h.Id} ({h.Name}): head {h.Head} is dead or missing");
         }
+        CheckRealmInvariants(Bad);
         return problems;
     }
 }

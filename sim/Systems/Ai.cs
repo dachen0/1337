@@ -244,62 +244,6 @@ public sealed partial class Ai
     }
 
     /// <summary>
-    /// A war that goes nowhere: a quarrel with a standing cause (a claim, homage, independence) is suspended by a truce
-    /// that keeps its aims open; anything else ends in a white peace.
-    /// </summary>
-    void Stalemate(Country c, War w)
-    {
-        // A war once suspended is a standing dispute: its later stalemates end in truces again without the wait.
-        if (s.StandingCause(w) && Simulation.IsLeader(w, c.Id) && (St.Day - w.PhaseStart >= D.AiDisputeMinMonths * 30 || w.Truces > 0)
-            && s.Rng.Chance(D.AiDisputeTruceChance)
-            && s.Execute(new OfferTruceCmd(c.Id, w.Id, D.DisputeTruceYears)).Ok)
-            return;
-        s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0));
-    }
-
-    /// <summary>
-    /// A suspended war. During the truce a leader with the odds may break it (more readily under a new ruler, or
-    /// when the balance has shifted far). Once it has run out: fight on if the odds are good, else renew the truce
-    /// (less readily as the years pass), and a claimant with no hope may give the quarrel up. Juniors drift out.
-    /// </summary>
-    void HandleDispute(Country c, War w)
-    {
-        int enemy = Simulation.Enemy(w, c.Id);
-        if (!Simulation.IsLeader(w, c.Id))
-        {
-            if (s.Rng.Chance(D.AiJuniorDisputeLeaveChance))
-                s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0, To: enemy));
-            return;
-        }
-        double aggr = Math.Max(0.3, c.Aggressiveness);
-        double need = D.AiWarRatio / aggr * D.AiJustWarRatioFactor;
-        if (St.Day < w.TruceUntil)
-        {
-            if (!s.WantsToResume(c.Id, w)) return;
-            int sworn = w.Attacker == c.Id ? w.TruceRulerAttacker : w.TruceRulerDefender;
-            double chance = D.AiTruceBreachChance * aggr * (c.Ruler != sworn ? 3 : 1) * (s.SideOdds(w, c.Id) >= 2 * need ? 2 : 1);
-            if (s.Rng.Chance(chance)) s.Execute(new ResumeWarCmd(c.Id, w.Id));
-            return;
-        }
-        double season = c.Capital >= 0 ? s.WarSeason(c.Capital) : 1;
-        if (s.WantsToResume(c.Id, w) && s.Rng.Chance(D.AiResumeChance * season))
-        {
-            s.Execute(new ResumeWarCmd(c.Id, w.Id));
-            return;
-        }
-        // Once every half-year: renew the truce (less readily the longer the quarrel has rested), or give it up.
-        int last = Math.Max(w.LastOfferAttacker, w.LastOfferDefender);
-        if (St.Day - Math.Max(last, w.TruceUntil) < 180) return;
-        if (w.Attacker == c.Id) w.LastOfferAttacker = St.Day; else w.LastOfferDefender = St.Day;
-        double rested = (St.Day - w.LastFought) / 365.0;
-        if (s.Rng.Chance(D.AiRenewChance * Math.Max(0, 1 - rested / D.DisputeLapseYears))
-            && s.Execute(new OfferTruceCmd(c.Id, w.Id, D.DisputeRenewYears)).Ok)
-            return;
-        if (s.Rng.Chance(D.AiSettleChance))
-            s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0));
-    }
-
-    /// <summary>
     /// What a winning leader asks for: the provinces of its war aim (or land it has a claim on, as a defender), then
     /// homage or tribute if that was the aim, then gold. It does not ask for land beyond its aim and claims.
     /// </summary>
@@ -307,9 +251,10 @@ public sealed partial class Ai
     {
         bool attacker = w.Attacker == c.Id;
         var t = PeaceTerms.White(c.Id);
-        // A small realm is taken whole when the war score pays for all of it (half price if overrun with its capital).
+        // A small realm is taken whole when the war score pays for all of it (half price if overrun with its capital);
+        // not by rebels: they fight for their own land.
         var theirs = s.ProvincesOf(enemy);
-        if (theirs.Count <= D.AiAnnexMaxProvinces)
+        if (theirs.Count <= D.AiAnnexMaxProvinces && !(attacker && w.Aim == WarAimKind.Independence))
         {
             var whole = t with { Provinces = theirs.OrderBy(p => p).ToArray() };
             if (s.CannotOfferPeace(c.Id, w, enemy, whole) == null && s.PeaceCost(w, enemy, whole) <= budget) return whole;
@@ -358,7 +303,7 @@ public sealed partial class Ai
             }
         }
         // Homage is the usual fate of a beaten small neighbour: asked for whatever the aim, with land on top if the score allows.
-        if (!t.Homage && s.CountryValue(enemy) <= D.HomageValueRatio * s.CountryValue(c.Id) && s.OverlordOf(c.Id) < 0)
+        if (!t.Homage && w.Aim != WarAimKind.Independence && s.CountryValue(enemy) <= D.HomageValueRatio * s.CountryValue(c.Id) && s.OverlordOf(c.Id) < 0)
         {
             var sworn = t with { Homage = true };
             while (sworn.Provinces.Count > 0 && s.PeaceCost(w, enemy, sworn) > budget)

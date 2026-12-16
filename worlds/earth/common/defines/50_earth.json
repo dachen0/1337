@@ -1,0 +1,9 @@
+// Earth world overrides. The map is 1.6 km per pixel like the fictional one, so marching speed (12 px a day,
+// about 19 km), weather feature sizes and disease distances keep their meaning. Provinces carry their true
+// latitude and longitude (map/provinces.json), which take over from these row-based latitudes; they are kept
+// right for anything that still reads map rows (the frame runs from 72.4° N at the top to 9.6° N at the bottom
+// along the central meridian, 25° E).
+{
+  "campaign_lat_top": 72.4,
+  "campaign_lat_bottom": 9.6
+}

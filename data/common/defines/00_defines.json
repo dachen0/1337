@@ -189,6 +189,7 @@
   "ai_resume_chance": 0.15,
   "ai_junior_dispute_leave_chance": 0.05,
   "ai_dispute_truce_chance": 0.7,
+  "ai_dispute_keep_desire": 0.25,
   "ai_dispute_min_months": 12,
   "ai_renew_chance": 0.7,
   "ai_settle_chance": 0.3,

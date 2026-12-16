@@ -10,7 +10,7 @@ appear only at the top.
 | File | Count |
 |---|---|
 | polities_1337.json | 49 polities (16 fixed tags and 33 local ones) |
-| places_1337.json | 1,838 places: 18 cities, 432 towns, 165 castles, 1,223 rural anchors; 245 ports; 496 tagged with a lordship |
+| places_1337.json | 1,835 places: 18 cities, 431 towns, 165 castles, 1,221 rural anchors; 243 ports; 495 tagged with a lordship |
 | lordships_1337.json | 82 lordships |
 | regions_1337.json | 147 regions |
 | wars_1337.json | 72 records: wars, rebellion, truces, treaties, alliances, dynastic ties, vassalage, tributary ties, claims, disputes, raiding |
@@ -102,10 +102,10 @@ Ishim, Dashoguz became Zamakhshar, and Kardzhali became Perperikon. Each renamed
 | Albania | 185 | 6% | — |
 | Bulgaria | 800 | 5% | — |
 | Wallachia | 400 | 1% | — |
-| Byzantium (incl. Aegean islands and Philadelphia) | 1,630 | 15% | 1.5–2M |
+| Byzantium (incl. Aegean islands and Philadelphia) | 1,650 | 15% | 1.5–2M |
 | Epirus | 90 | 5% | — |
 | Latin Greece and Venetian islands (Crete 190) | 560 | 13% | — |
-| **Total** | **20,216** | | |
+| **Total** | **20,236** | | |
 
 The Balkans south of the Danube (Dalmatia, Ragusa, Bosnia, Serbia, Albania, Bulgaria, Byzantium in Europe and the
 islands, Epirus, Latin Greece) come to c.4.7M, against a target of 4–5M. With Wallachia they come to c.5.1M.
@@ -155,6 +155,9 @@ any source. Each region's `source` field says which overall estimate it is scale
 - **Achaea's suzerainty over the Archipelago.** NAX is a vassal of ACH, as the dukes were vassals of the
   principality, though Venice protected them. Tinos and Mykonos are VEN under the Ghisi lordship.
 - **Chios and Lesbos** are BYZ, recovered in 1329 and 1336. Phocaea is left to the south region. Pera is GEN.
+- **Byzantine Asia** is the south region's: Nicomedia is counted only there (`an_kocaeli`). Philadelphia stays here as
+  the seat of `by_philadelphia`, in region `by_asia`, which carries the south's name and figure ("Philadelphia
+  (Alasehir)", 60k) so that the assembler keeps one copy. Chalcedon belongs to `by_constantinople`.
 - **Tana and Azak.** Tana is VEN (Özbeg's grant of 1332–33) and Azak is GOL, as separate places side by side. Caffa
   is GEN, with the Horde as overlord in practice (treaty record).
 - **Sarai.** Sarai is at the Selitrennoye site and New Sarai at Tsarevskoye. Which of the two was Sarai al-Jadid is
@@ -284,4 +287,25 @@ population by area (thousands): Poland 1215, Masovia 315, Lithuania 1010, Galici
   Bulgaria 800, Wallachia 400, Byzantium 1630, Epirus 90, Latin Greece 560; TOTAL 20216
 errors: 0
 warnings: 0
+```
+
+## Review of December 2026
+
+An adversarial review (docs/reviews/gazetteer_east.md) checked the rulers, the largest places, the lordships, the
+ties and the regional totals, and changed:
+- Polities: Stephen of Hungary was born on 20 August 1332, not 26 September; Coloman was elected bishop of Győr
+  in 1336; RAG is the Commune of Ragusa (the Republic dates from 1358).
+- Lordships: the bishop of Zagreb is Ladislaus of Kabol (1326–43); the count of the Székelys is Lack of the Hermán
+  kindred (1329–43); the ban of Macsó is Nicholas of the Osl kindred; the head of the Dadiani is Mamia I
+  (1323–45); Łęczyca was a life grant, so `pl_leczyca` is not hereditary.
+- Places: Karpathos, Nicomedia and Shu were removed, because the south has the same places (Shu in the Chagatai
+  Chu valley). Chalcedon moved from Scutari's site to Kadıköy. Seven anchors named after towns founded after 1337
+  were renamed: Bucharest, Kriva Palanka, Pazardzhik, Starokostiantyniv, Konotop, Uman and Proskuriv. The Lopasnya
+  and Severin notes were corrected.
+- Religions: `baltic_pagan` is "Baltic paganism"; Romuva is the name of a 20th-century revival.
+
+```
+polities 49, places 1835, lordships 82, regions 147, war records 72, cultures 60, religions 12
+places by kind: city 18, town 431, rural 1221, castle 165; ports 243; tagged with a lordship 495
+regions total 20,236k; errors: 0
 ```
