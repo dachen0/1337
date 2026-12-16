@@ -101,3 +101,55 @@ realms staying different.
 - Starting crowns, strong to weak: household (Ottoman-like), parliamentary (England-like), feudal (France-like:
   rich in land, few taxes), city republics (rich, rely on hired troops), fragmented (Empire- and Poland-like).
 
+
+## As implemented (agent/realm)
+
+Code: `sim/Systems/Realm*.cs` (setup and lord AI, grip and split, loyalty, conflict, crown commands, stats),
+`sim/State/Realm.cs`, `sim/Data/RealmDefs.cs`; data in `common/realm_types`, `common/privileges`,
+`common/realm/00_realm.json` (every rule, with sources) and the royal castle in `common/buildings/10_realm.json`.
+Front end: `RealmPanel.cs`, `ProvincePanel.Realm.cs`, `MapView.Realm.cs` (modes Grip F9, Holders F10).
+
+- **Start.** Realm types are drawn per culture (70% of a culture's countries share its type). The domain grows from
+  the capital by travel days until it has the type's share of the people (raised for small countries); the rest is
+  cut into lordships of about `provinces_per_lord` (3–5) by seeds at the farthest points and grown by days, so
+  holdings are contiguous. 778 lords at the start (0 in countries under 3 provinces, up to 30–40 in the largest).
+  Each lord is a house of its seat's culture and religion, founded with the character generator.
+- **Grip** = 1 / (1 + (days / 10)²) from the holder's nearest seat (crown: capital and royal castles; lord: its
+  seat), with modifiers (fortress, courthouse, foreign culture or religion, siege, governor's statecraft,
+  privileges). One multi-source search per country a month on the event queue, skipped while seats and holdings
+  are unchanged. Calibrated: seat 1.00, 0–5 days 0.91, 5–10 days 0.69, 10–15 days 0.42, 15–20 days 0.25.
+- **Split.** Crown land: rent × 0.65 (demesne yield after bailiffs) × grip, plus tax × grip. Lord land: the lord
+  takes rent × grip; the crown gets owed × compliance of that. No crown tax on lord land (deviation: the tax hook
+  stays for a future "survey" command). `CrownShare` in Jobs.cs now calls `RealmCrownShare`.
+- **Loyalty** terms: realm type, the ruler (legitimacy, regency, statecraft, traits), temperaments, ambition,
+  minority, the head living abroad, the crown's strength against the lord's (log ratio, capped ±15), privileges,
+  memories (half-life 8 years), culture, religion, distance, kinship and marriage. Compliance drifts to a target
+  set by loyalty. Lords reckon income and levy every third month; they spend on household, retinue and buildings,
+  and hoard the rest.
+- **Conflict.** A lord whose seat is taken (or half its lands occupied) remembers being left to the enemy and may
+  defect with its lands. Below −20 loyalty a lord rises if the rebels (it and lords below −5) have at least 0.4 of
+  the strength of the crown and lords at +10 or more. The rising is a new country at war with its crown; it is
+  crushed (annexed: lands confiscated), ends on terms (the house returns as a lord with a privilege), or wins
+  independence (ahead by 25 war score and no land lost).
+- **Inheritance.** The head's heir inherits; a house with no lay male head escheats. Household realms return the
+  grant at every death and the crown regrants it, usually to the heir. Only the head and his eldest son marry in a
+  lord's house, so houses stay small (8–10 living each).
+
+Calibration (100 years, seed 1, `run --years 100`):
+
+| | fragmented | feudal | parliamentary | household | world |
+|---|---|---|---|---|---|
+| crown % of output, 1337 → 1437 | 2.4 → 3.1 | 3.0 → 5.1 | 3.4 → 4.9 | 4.3 → 6.6 | 3.18 → 4.89 |
+| lords % of output, 1337 → 1437 | 12.9 → 16.7 | 11.4 → 14.0 | 10.5 → 13.9 | 9.4 → 11.0 | 11.1 → 13.9 |
+| domain share of people | 11 → 15% | 14 → 24% | 13 → 17% | 28 → 37% | |
+| loyalty mean / p10 / p90, 1337 | −4 / −25 / 15 | −8 / −23 / 8 | −3 / −18 / 11 | −3 / −24 / 18 | |
+| loyalty mean / p10 / p90, 1437 | 12 / −6 / 28 | 12 / −4 / 30 | 8 / −6 / 22 | 15 / −9 / 42 | |
+| per century: escheats (returns) | 161 | 201 | 127 | 117 (609) | 606 |
+| defections, revolts (terms/won) | 45, 20 (14/6) | 83, 22 (17/3) | 50, 14 (14/0) | 36, 9 (6/3) | 214, 65 |
+
+Crown income starts at 2,611 gold a month (baseline 2,707). It grows faster than output because domains grow
+(escheats outrun grants) and loyalty rises as crowns build armies: crown revenue reaches 4.9% of output, above the
+research's 1–2.5% in peace. Half of all revolts come in the first 25 years (start loyalty is drawn low).
+Characters: 9,637 living at the start (6,182 in lords' houses), 19,009 after 100 years (baseline 2,249 → 4,966).
+Performance (100 years): realm_lords 6.6 s, realm_crowns 2.3 s, realm_sync 0.9 s; with the extra characters the
+run takes 42–49 s against 23 s before.
