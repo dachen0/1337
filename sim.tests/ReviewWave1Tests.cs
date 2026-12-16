@@ -234,7 +234,7 @@ public class ReviewWave1Tests
         // One uninterrupted run; at each save point a loaded copy starts and runs in lockstep for 400 days.
         var a = Simulation.NewGame(w.Data, seed);
         int start = a.State.Day;
-        var savePoints = new HashSet<int> { 1, 60, 360, 1091, 2591, 5191 };
+        var savePoints = new HashSet<int> { 1, 60, 360, 1091, 2591, 3001, 5191 };
         var copies = new List<(int Until, Simulation Sim)>();
         bool sawWar = false, sawRegency = false;
         for (int d = 1; d <= 5191 + 400; d++)

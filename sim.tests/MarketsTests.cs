@@ -31,16 +31,17 @@ public class MarketsTests
     public void HashUnchangedWithMarketsOff()
     {
         // Golden hashes of the test world (seed 3) with markets off. First taken from the code without markets (realism
-        // at 5df2b5b, before the merge); retaken when the realm merged (agent/realm: lords change every state); retaken
-        // for crown finance (agent/finance-fix: start armies sized by the budget, credit known on day one, arrears).
+        // at 5df2b5b, before the merge); retaken when the realm merged (agent/realm: lords change every state), for
+        // diplomacy round 2 (standing disputes add state and change how wars end) and for crown finance
+        // (agent/finance-fix: start armies sized by the budget, credit known on day one, arrears).
         var sim = Simulation.NewGame(w.DataNoMarkets, 3);
         Assert.False(sim.MarketsOn);
         Assert.Null(sim.State.Markets);
         // The state carries its format version: pin it, so that a later format bump alone does not change the hashes.
         sim.State.Version = 5;
-        Assert.Equal("05E480F3B65366E5", SaveGame.StateHash(sim.State));
+        Assert.Equal("009C41D34643E494", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("CEAD937A90CCFABE", SaveGame.StateHash(sim.State));
+        Assert.Equal("E783775576E74765", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Markets);
         Assert.All(sim.State.Countries, c => Assert.Null(c.Trade));
         Assert.DoesNotContain("\"Markets\"", SaveGame.Serialize(sim));

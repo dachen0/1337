@@ -172,6 +172,7 @@ public sealed partial class Simulation
             b?.Pct("Taxes remitted in the famine", D.RemitTaxesSatisfaction);
         }
         t += FinanceClassSatisfaction(c.Id, g.Class, p, b);
+        t += SeaSatisfaction(p, g.Class, b); // the sea (Sea.cs): the port's ships held by the crown
         t += double.IsNaN(provinceMod) ? ProvinceMod(p, ModKeys.Satisfaction, b) : provinceMod;
         return Math.Clamp(t, 0, 1);
     }
@@ -348,7 +349,7 @@ public sealed partial class Simulation
         }
         b?.Add("Army upkeep", army);
         if (buildings > 0) b?.Add("Building upkeep", buildings);
-        return army + buildings + FinanceExpenses(c, b);
+        return army + buildings + FleetExpenses(c, b) + FinanceExpenses(c, b); // fleets: Sea.cs
     }
 
     /// <summary>The most men the realm can raise: each province's (by class, with its modifiers), occupied ones giving none.</summary>
@@ -406,6 +407,7 @@ public sealed partial class Simulation
         if (ps.Constructing != null) return $"Already constructing {Data.Buildings.All.FirstOrDefault(x => x.Id == ps.Constructing)?.Name ?? ps.Constructing}";
         if (b.CoastalOnly && !pd.Coastal) return "Requires a coastal province";
         if (b.MarketsOnly && !MarketsOn) return "Needs markets (markets_enabled)";
+        if (b.SeaOnly && !SeaOn) return "Needs the sea (sea_enabled)";
         if (b.Terrain.Count > 0 && !b.Terrain.Contains(pd.Terrain)) return $"Requires terrain: {string.Join(", ", b.Terrain)}";
         if (checkMoney && State.Countries[c].Treasury < BuildCost(c, b)) return $"Not enough gold (need {BuildCost(c, b):F0})";
         return RealmCannotBuild(c, p, b);

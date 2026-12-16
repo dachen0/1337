@@ -77,6 +77,7 @@ public partial class MapOverlay : Node2D
         foreach (var a in sim.State.Armies)
         {
             if (main.InMenu) break;
+            if (a.Fleet > 0) continue; // aboard a fleet: shown with the fleet (FleetLayer)
             if (!thinning.Shows(a)) continue;
             var c = Screen(a.Location);
             bool mineOrEnemy = main.Player >= 0 && (a.Owner == main.Player || sim.AtWar(main.Player, a.Owner));
@@ -117,7 +118,7 @@ public partial class MapOverlay : Node2D
             var ps = sim.State.Provinces[hp];
             var pd = map.Provinces[hp];
             string line1 = pd.Name;
-            string line2 = pd.Sea ? "Sea zone"
+            string line2 = pd.Sea ? (sim.SeaOn && sim.CommandOf(hp) >= 0 ? $"Sea zone, commanded by {sim.CountryName(sim.CommandOf(hp))}" : "Sea zone")
                 : ps.Owner < 0 ? "Unowned"
                 : ps.Controller != ps.Owner ? $"{sim.CountryName(ps.Owner)} (occupied by {sim.CountryName(ps.Controller)})"
                 : sim.CountryName(ps.Owner);

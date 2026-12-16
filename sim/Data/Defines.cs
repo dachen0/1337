@@ -291,8 +291,8 @@ public sealed partial class Defines
     public int MaxAimProvinces = 3;
     /// <summary>Peace cost factors: land beyond the declared war aim, and land the beneficiary has a claim on.</summary>
     public double OverreachCostFactor = 1.5;
-    /// <summary>Peace cost added for every province ceded, however small: rulers gave up land only when beaten.</summary>
-    public double ProvinceBaseCost = 8;
+    /// <summary>Peace cost of a province of the giver's average value (half to twice as much by its value): a province per so much war score.</summary>
+    public double ProvinceWarScore = 10;
     /// <summary>Willingness lost at the start of a war, fading over the first year: nobody concedes after one battle.</summary>
     public double YoungWarResolve = 20;
     /// <summary>Willingness lost while a side's strength still matches the enemy's (scaled by the ratio, at most this).</summary>
@@ -377,6 +377,53 @@ public sealed partial class Defines
     public double SeasonEndWillingness = 20;
     /// <summary>Added chance of talks at the height of winter in such a war.</summary>
     public double AiSeasonEndTalkChance = 0.3;
+
+    // Standing disputes: truces inside wars (docs/design/diplomacy.md §1).
+    /// <summary>First truce inside a war, in years (R3: 0.75–5, Tours 1444 two years).</summary>
+    public int DisputeTruceYears = 2;
+    /// <summary>Years a renewal adds (Leulinghem 1389: 3, then 5, then 19).</summary>
+    public int DisputeRenewYears = 3;
+    /// <summary>Share of the battle and aim score a suspended war keeps.</summary>
+    public double DisputeScoreKept = 0.5;
+    /// <summary>A dispute nobody presses lapses this many years after its last fighting.</summary>
+    public int DisputeLapseYears = 25;
+    /// <summary>Willingness to agree to a truce beyond a peace: nothing is conceded.</summary>
+    public double TruceEase = 10;
+    /// <summary>Opinion between parties to an unsettled dispute.</summary>
+    public double DisputeOpinion = -15;
+    /// <summary>Monthly chance that an AI leader with the odds breaks a truce inside a war (×3 under a new ruler, ×2 with twice the odds).</summary>
+    public double AiTruceBreachChance = 0.004;
+    /// <summary>Monthly chance that an AI leader with the odds resumes a war whose truce has run out.</summary>
+    public double AiResumeChance = 0.15;
+    /// <summary>Monthly chance that a junior member leaves a suspended war by a separate peace.</summary>
+    public double AiJuniorDisputeLeaveChance = 0.05;
+    /// <summary>
+    /// Chance that an AI leader ends a stalemate in a war with a standing cause by a truce rather than a peace, once
+    /// it has been fought this many months (one-season wars end in a peace: R3, 60% of conflicts were status quo).
+    /// </summary>
+    public double AiDisputeTruceChance = 0.7;
+    /// <summary>A ruler whose desire for war in the dispute is below this makes peace rather than keep it open.</summary>
+    public double AiDisputeKeepDesire = 0.25;
+    public int AiDisputeMinMonths = 9;
+    /// <summary>
+    /// After a truce has run out, every half-year a leader that will not fight on offers to renew it with this chance
+    /// (fading as the quarrel rests; R3: renewed with probability 0.7 when neither expects to gain), or else gives
+    /// the quarrel up by a peace with this chance.
+    /// </summary>
+    public double AiRenewChance = 0.7;
+    public double AiSettleChance = 0.2;
+    /// <summary>Call score lost per step of a chain of calls (an ally's ally).</summary>
+    public double CallDepthPenalty = 40;
+    public int MaxCallDepth = 2;
+    /// <summary>A beaten realm under this share of the winner's value is asked for homage.</summary>
+    public double HomageValueRatio = 0.35;
+    /// <summary>Homage turns into absorption after this many years, for a subject under this share of its overlord's value.</summary>
+    public int HomageAbsorbYears = 12;
+    public double HomageAbsorbRatio = 0.3;
+    /// <summary>Yearly chance that an AI overlord absorbs such a subject (×3 in a minority or the first year of a reign).</summary>
+    public double AiHomageAbsorbChance = 0.1;
+    /// <summary>Days an AI proposal waits for the player's answer.</summary>
+    public int ProposalExpiryDays = 60;
 
     // --- Markets and trade (Markets.cs; docs/design/markets.md; numbers in docs/research/trade.md) ---
     /// <summary>Prices from supply, demand and stocks in markets, and trade between them. Off: fixed prices, as before.</summary>

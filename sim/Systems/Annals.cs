@@ -583,9 +583,13 @@ public static class Annals
             {
                 int days = (int)e.Num(1);
                 string after = days >= 2 * 365 ? $" after {Duration(days)} of war" : "";
+                // Allies after the two leaders: the first side's (their number in Numbers[6]), then the second's.
+                int first = e.Numbers != null && e.Numbers.Length > 6 ? (int)e.Num(6) : 0;
+                string With(IEnumerable<int> allies) => allies.Any() ? $" (with {string.Join(", ", allies.Select(c => Realm(sim, c)))})" : "";
+                string aa = a + With(e.Countries.Skip(2).Take(first)), bb = b + With(e.Countries.Skip(2 + first));
                 return e.Provinces is { Length: > 0 } ps
-                    ? $"{b} ceded {Places(sim, ps)} to {a}{after}."
-                    : $"{a} and {b} made peace{after}.";
+                    ? $"{bb} ceded {Places(sim, ps)} to {aa}{after}."
+                    : $"{aa} and {bb} made peace{after}.";
             }
             case EntryKind.Annexation:
                 return e.Country(1) >= 0 ? $"{b} annexed {a}." : $"{a} ceased to be.";
