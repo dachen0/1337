@@ -83,7 +83,10 @@ public static class EarthHistory
         for (int p = 0; p < n; p++)
         {
             if (!passable[p] || inProv[p].Count == 0) continue;
-            decider[p] = inProv[p].OrderByDescending(k => gz.Places[k].Weight).ThenBy(k => k).First();
+            // Places can outnumber provinces: the place nearest the province's centre decides, a city counting as
+            // nearer than a town, a town than a castle, a castle than a rural anchor.
+            decider[p] = inProv[p].OrderBy(k => (EarthGrid.GreatCircleKm(infos[p].Lon, infos[p].Lat, gz.Places[k].Lon, gz.Places[k].Lat) + 1) * RankFactor(gz.Places[k].Kind))
+                .ThenByDescending(k => gz.Places[k].Pop).ThenBy(k => k).First();
             how[p] = 1;
             dist[p] = 0;
             pq.Enqueue(p, 0);
@@ -356,6 +359,7 @@ public static class EarthHistory
             $"{gz.Polities.Count} polities, {gz.Places.Count} places, {gz.Lordships.Count} lordships, {gz.PopRegions.Count} population regions, " +
             $"{gz.Cultures.Count} cultures, {gz.Religions.Count} religions.",
             $"{land} passable land provinces: {inside} hold a place, {nearest} take the nearest place, {phProv} are in {ph2} placeholder realms.",
+            $"{Enumerable.Range(0, n).Count(p => how[p] == 1 && inProv[p].Any(k => gz.Places[k].Owner != null && gz.Places[k].Owner != owner[p]))} provinces hold places of more than one owner (listed below).",
             $"{scenario.Countries.Count} countries ({scenario.Countries.Count - ph2} from the gazetteer), {chars.Characters.Count} characters in {chars.Houses.Count} houses.",
             $"Population {totalK / 1000:F1} million; terrain capacities and land jobs scaled ×{factor:F2} so the provinces holding 85% of it start within capacity ({CapacityFile}).",
         };
@@ -363,7 +367,22 @@ public static class EarthHistory
         if (gz.Issues.Count > 0) { lines.Add(""); lines.Add("Gazetteer issues:"); lines.AddRange(gz.Issues.Select(x => "  " + x)); }
         if (gz.Renames.Count > 0) { lines.Add(""); lines.Add("Tag renames:"); lines.AddRange(gz.Renames.Select(x => "  " + x)); }
         if (rep.Count > 0) { lines.Add(""); lines.Add("Gaps:"); lines.AddRange(rep.Distinct().Select(x => "  " + x)); }
-        if (gz.Duplicates.Count > 0) { lines.Add(""); lines.Add("Duplicate places dropped:"); lines.AddRange(gz.Duplicates.Select(x => "  " + x)); }
+        if (gz.Duplicates.Count > 0) { lines.Add(""); lines.Add("Duplicates dropped:"); lines.AddRange(gz.Duplicates.Select(x => "  " + x)); }
+        // Border errors to look at: provinces holding places of more than one owner.
+        var mixed = new List<string>();
+        for (int p = 0; p < n; p++)
+        {
+            if (how[p] != 1) continue;
+            var others = inProv[p].Where(k => gz.Places[k].Owner != null && gz.Places[k].Owner != owner[p]).ToList();
+            if (others.Count == 0) continue;
+            mixed.Add($"{p} {map.Provinces[p].Name}: {owner[p]} by {gz.Places[decider[p]].Name}; also " +
+                      string.Join(", ", others.Select(k => $"{gz.Places[k].Name} ({gz.Places[k].Owner})")));
+        }
+        if (mixed.Count > 0)
+        {
+            lines.Add(""); lines.Add($"Provinces holding places of another owner ({mixed.Count}; the decider is the place nearest the centre, cities first):");
+            lines.AddRange(mixed.Select(x => "  " + x));
+        }
         // Realms against the regional totals of the regions their places name.
         var targetBy = new Dictionary<string, double>();
         var regionTarget = gz.PopRegions.ToDictionary(r => r.Id, r => r.PopulationK);
@@ -399,6 +418,8 @@ public static class EarthHistory
     }
 
     // ================================================================ helpers
+
+    static double RankFactor(string kind) => kind switch { "city" => 0.35, "town" => 0.5, "castle" => 0.7, _ => 1.0 };
 
     static int ProvinceAt(MapData map, EarthGrid grid, double lon, double lat, bool[] passable)
     {

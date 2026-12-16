@@ -340,6 +340,7 @@ public sealed class Gazetteer
             }
         }
         DropDuplicatePlaces();
+        DropDuplicateRegions();
     }
 
     /// <summary>Within 5 km, places from two regions are one place (border regions both list frontier towns, the
@@ -379,6 +380,37 @@ public sealed class Gazetteer
         var kept = Places.Where((_, i) => !drop[i]).ToList();
         Places.Clear();
         Places.AddRange(kept);
+    }
+
+    /// <summary>Two gazetteer regions describing the same population region (same name, e.g. Northern Khwarazm in
+    /// east and south) would count its people twice: keep the copy from the region that defines the owner of most of
+    /// the places naming either, and point those places at it.</summary>
+    void DropDuplicateRegions()
+    {
+        var definedIn = new Dictionary<string, string>();
+        foreach (var p in Polities) definedIn.TryAdd(p.Tag, p.Region);
+        foreach (var (t, f) in FixedTags) definedIn.TryAdd(t, f.Region);
+        static string Norm(string n) => new string(n.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+        var remap = new Dictionary<string, string>();
+        foreach (var g in PopRegions.GroupBy(r => Norm(r.Name)).Where(g => g.Key.Length > 0 && g.Select(r => r.Region).Distinct().Count() > 1))
+        {
+            var ids = g.Select(r => r.Id).ToHashSet();
+            var votes = new Dictionary<string, int>();
+            foreach (var pl in Places)
+                if (pl.RegionId != null && ids.Contains(pl.RegionId) && pl.Owner != null && definedIn.TryGetValue(pl.Owner, out var home))
+                    votes[home] = votes.GetValueOrDefault(home) + 1;
+            var keep = g.OrderByDescending(r => votes.GetValueOrDefault(r.Region)).ThenBy(r => r.Region, StringComparer.Ordinal).First();
+            foreach (var r in g)
+                if (r != keep)
+                {
+                    remap[r.Id] = keep.Id;
+                    Duplicates.Add($"region {r.Id} ({r.Name}, {r.PopulationK:F0}k) duplicates {keep.Id} ({keep.PopulationK:F0}k); kept {keep.Id}");
+                }
+        }
+        if (remap.Count == 0) return;
+        PopRegions.RemoveAll(r => remap.ContainsKey(r.Id));
+        foreach (var pl in Places)
+            if (pl.RegionId != null && remap.TryGetValue(pl.RegionId, out var to)) pl.RegionId = to;
     }
 
     static void RenameTags(JsonNode node, Dictionary<string, string> map)
