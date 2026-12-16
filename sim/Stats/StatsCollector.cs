@@ -256,6 +256,7 @@ public static class StatsCollectors
         new PostPlagueCollector(),
         new FinanceCollector(),
         new MarketsCollector(),
+        new SeaCollector(),
         new MoneyCollector(),
         new RealmCollector(),
         new PerformanceCollector(),

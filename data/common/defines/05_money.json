@@ -24,6 +24,7 @@
   "bullion_carry_rate": 0.3,
   "bullion_carry_base": 0.03,
   "bullion_carry_per_day": 0.001,
+  "bullion_carry_cap": 0.2,           // at most a fifth of a market's coin leaves by carriage in a month (all links)
   "coin_wear": 0.003,                 // coin worn, clipped, lost and buried: 0.3% a year [estimate; design said 0.5%, lowered so
                                       // that the coin falls 30-50% in the century after 1350 with the drain and the mines]
   // Mints (crown_finance.md: brassage and seigniorage 4-7% of the silver struck, Munro): the holder keeps 2% of mine

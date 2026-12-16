@@ -25,6 +25,8 @@ public sealed partial class Defines
     public double CoinPayShare = 0.05;
     /// <summary>Bullion carried between linked markets: the share of the gap beyond the threshold closed a month, and the threshold in log points (base and per day on the way).</summary>
     public double BullionCarryRate = 0.3, BullionCarryBase = 0.03, BullionCarryPerDay = 0.001;
+    /// <summary>At most this share of a market's coin carried out a month over all its links.</summary>
+    public double BullionCarryCap = 0.2;
     /// <summary>Coin worn, lost and buried each year.</summary>
     public double CoinWear = 0.003;
     /// <summary>Of the silver struck, the mint holder's fee (the rest of the 5% charge is the mint's costs).</summary>
@@ -160,6 +162,7 @@ public static class MoneyData
         Need(d.MoneyLevelMin > 0 && d.MoneyLevelMax > d.MoneyLevelMin, "need 0 < money_level_min < money_level_max");
         Need(d.MonetizationMin > 0 && d.MonetizationMax >= d.MonetizationMin && d.MonetizationMax <= 1, "need 0 < monetization_min <= monetization_max <= 1");
         Need(d.CoinPayShare > 0 && d.CoinPayShare <= 1, "coin_pay_share must be in (0, 1]");
+        Need(d.BullionCarryCap > 0 && d.BullionCarryCap <= 0.5, "bullion_carry_cap must be in (0, 0.5]");
         Need(d.BullionCarryRate >= 0 && d.BullionCarryRate <= 1 && d.BullionCarryBase >= 0 && d.BullionCarryPerDay >= 0, "bullion_carry_rate must be in [0, 1], bullion_carry_base and _per_day at least 0");
         Need(d.CoinWear is >= 0 and < 1, "coin_wear must be in [0, 1)");
         Need(d.MineDepthNeeded.Count == 4, "mine_depth_needed needs four values (shallow, deep, copper, low-grade)");

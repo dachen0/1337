@@ -912,7 +912,9 @@ public sealed partial class Simulation
             w.ProvNeed[p] = pop * D.FoodNormalRation;
             w.FoodNeed[m] += w.ProvNeed[p];
             w.FoodHarvest[m] += ps.Harvested;
-            if (net.Port[m] >= 0 && Map.Provinces[p].Coastal) w.SeaCap[m] += pop * D.PortLoadsPerPop;
+            // The sea (Sea.cs): ships held by the crown, piracy and blockade cut the coast's sea carrying capacity.
+            double seaCut = Map.Provinces[p].Coastal ? SeaCapacityFactor(p) : 1;
+            if (net.Port[m] >= 0 && Map.Provinces[p].Coastal) w.SeaCap[m] += pop * D.PortLoadsPerPop * seaCut;
 
             var j = Jobs(p);
             double eff = double.NaN, days = net.DaysToTown[p];
@@ -922,7 +924,7 @@ public sealed partial class Simulation
                 var t = slot.Trade;
                 if (t != null && t.Carries != 0)
                 {
-                    if (t.Carries == 1) w.LandCap[m] += f.Workers * t.Loads; else w.SeaCap[m] += f.Workers * t.Loads;
+                    if (t.Carries == 1) w.LandCap[m] += f.Workers * t.Loads; else w.SeaCap[m] += f.Workers * t.Loads * seaCut;
                 }
                 if (slot.Good < 0 || slot.Food > 0) continue;
                 if (double.IsNaN(eff)) eff = Math.Max(0, 1 + ProvinceMod(p, ModKeys.ProductionEfficiency) + DevastationOutputFactor(p) - 1);

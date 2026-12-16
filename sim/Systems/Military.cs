@@ -18,7 +18,7 @@ public sealed partial class Simulation
 
     public bool InBattle(Army a)
     {
-        if (a.Retreating) return false;
+        if (a.Retreating || a.Fleet > 0) return false;
         var b = BattleAt(a.Location);
         return b != null && BattleSideOf(b, a.Owner) != 0;
     }
@@ -144,7 +144,7 @@ public sealed partial class Simulation
             for (int k = 0; k < pd.Neighbors.Length; k++)
             {
                 int nb = pd.Neighbors[k];
-                if (pfDone[nb] == pfGen || !CanEnter(country, nb)) continue;
+                if (pfDone[nb] == pfGen || !CanEnter(country, nb) || StraitClosed(country, cur, nb)) continue; // the sea: an enemy commands the strait
                 double nd = pfDist[cur] + pd.NeighborDays[k];
                 if (pfSeen[nb] != pfGen || nd < pfDist[nb])
                 {
@@ -186,7 +186,7 @@ public sealed partial class Simulation
             {
                 int nb = pd.Neighbors[k];
                 if (pfDone[nb] == pfGen || Map.Provinces[nb].Sea) continue;
-                if (!ignoreAccess && !CanEnter(country, nb)) continue;
+                if (!ignoreAccess && (!CanEnter(country, nb) || StraitClosed(country, cur, nb))) continue; // the sea: closed straits
                 double nd = pfDist[cur] + pd.NeighborDays[k];
                 if (nd > maxDays) continue;
                 if (pfSeen[nb] != pfGen || nd < pfDist[nb])
@@ -210,7 +210,7 @@ public sealed partial class Simulation
         {
             if (a.Path.Count == 0 || InBattle(a)) continue;
             int next = a.Path[0];
-            if (!a.Retreating && !CanEnter(a.Owner, next))
+            if (!a.Retreating && (!CanEnter(a.Owner, next) || StraitClosed(a.Owner, a.Location, next)))
             {
                 a.Path.Clear();
                 a.MoveProgress = 0;
@@ -243,7 +243,7 @@ public sealed partial class Simulation
     {
         foreach (var a in State.Armies)
         {
-            if (a.Retreating || InBattle(a)) continue;
+            if (a.Retreating || a.Fleet > 0 || InBattle(a)) continue; // the sea: no recruits reach an army aboard
             var ps = State.Provinces[a.Location];
             if (ps.Controller != a.Owner) continue;
             var c = State.Countries[a.Owner];
@@ -263,7 +263,7 @@ public sealed partial class Simulation
         // Start battles where enemies meet.
         foreach (var a in State.Armies)
         {
-            if (a.Retreating || BattleAt(a.Location) != null) continue;
+            if (a.Retreating || a.Fleet > 0 || BattleAt(a.Location) != null) continue; // the sea: armies aboard fight at sea
             foreach (var o in ArmiesAt(a.Location))
             {
                 if (o == a || o.Retreating || !AtWar(a.Owner, o.Owner)) continue;

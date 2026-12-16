@@ -1,0 +1,542 @@
+[
+  {
+    "name": "St Peter Port",
+    "owner": "ENG",
+    "region": "west",
+    "lat": 49.46,
+    "lon": -2.54,
+    "province": 327,
+    "parent": 326
+  },
+  {
+    "name": "Dunbar",
+    "owner": "SCO",
+    "region": "west",
+    "lat": 56,
+    "lon": -2.52,
+    "province": 439,
+    "parent": 440
+  },
+  {
+    "name": "Suzdal",
+    "owner": "SUZ",
+    "region": "east",
+    "lat": 56.419,
+    "lon": 40.449,
+    "province": 769,
+    "parent": 770
+  },
+  {
+    "name": "Tana",
+    "owner": "VEN",
+    "region": "east",
+    "lat": 47.12,
+    "lon": 39.4,
+    "province": 830,
+    "parent": 831
+  },
+  {
+    "name": "Caffa",
+    "owner": "GEN",
+    "region": "east",
+    "lat": 45.03,
+    "lon": 35.38,
+    "province": 890,
+    "parent": 891
+  },
+  {
+    "name": "Pettau (Ptuj)",
+    "owner": "SBG",
+    "region": "centre",
+    "lat": 46.42,
+    "lon": 15.87,
+    "province": 1061,
+    "parent": 1060
+  },
+  {
+    "name": "Friesach",
+    "owner": "SBG",
+    "region": "centre",
+    "lat": 46.952,
+    "lon": 14.405,
+    "province": 1065,
+    "parent": 1066
+  },
+  {
+    "name": "J\u00FCterbog",
+    "owner": "MAG",
+    "region": "centre",
+    "lat": 51.995,
+    "lon": 13.075,
+    "province": 1271,
+    "parent": 1463
+  },
+  {
+    "name": "Prudnik (Neustadt)",
+    "owner": "OPO",
+    "region": "centre",
+    "lat": 50.322,
+    "lon": 17.578,
+    "province": 1315,
+    "parent": 1314
+  },
+  {
+    "name": "G\u0142og\u00F3wek (Oberglogau)",
+    "owner": "OPO",
+    "region": "centre",
+    "lat": 50.353,
+    "lon": 17.861,
+    "province": 1316,
+    "parent": 1314
+  },
+  {
+    "name": "Opole (Oppeln)",
+    "owner": "OPO",
+    "region": "centre",
+    "lat": 50.672,
+    "lon": 17.926,
+    "province": 1317,
+    "parent": 1318
+  },
+  {
+    "name": "Strzelin (Strehlen)",
+    "owner": "LEG",
+    "region": "centre",
+    "lat": 50.782,
+    "lon": 17.064,
+    "province": 1320,
+    "parent": 1321
+  },
+  {
+    "name": "Meiningen",
+    "owner": "WRZ",
+    "region": "centre",
+    "lat": 50.57,
+    "lon": 10.415,
+    "province": 1370,
+    "parent": 1369
+  },
+  {
+    "name": "Schweinfurt",
+    "owner": "BAV",
+    "region": "centre",
+    "lat": 50.049,
+    "lon": 10.23,
+    "province": 1380,
+    "parent": 1381
+  },
+  {
+    "name": "Tauberbischofsheim",
+    "owner": "MAI",
+    "region": "centre",
+    "lat": 49.622,
+    "lon": 9.662,
+    "province": 1385,
+    "parent": 1378
+  },
+  {
+    "name": "Kirchheimbolanden",
+    "owner": "NAS",
+    "region": "centre",
+    "lat": 49.664,
+    "lon": 8.011,
+    "province": 1391,
+    "parent": 1392
+  },
+  {
+    "name": "Idstein",
+    "owner": "NAS",
+    "region": "centre",
+    "lat": 50.221,
+    "lon": 8.27,
+    "province": 1395,
+    "parent": 1396
+  },
+  {
+    "name": "Fritzlar",
+    "owner": "MAI",
+    "region": "centre",
+    "lat": 51.132,
+    "lon": 9.276,
+    "province": 1407,
+    "parent": 1423
+  },
+  {
+    "name": "Am\u00F6neburg",
+    "owner": "MAI",
+    "region": "centre",
+    "lat": 50.795,
+    "lon": 8.923,
+    "province": 1408,
+    "parent": 1409
+  },
+  {
+    "name": "Hofgeismar",
+    "owner": "MAI",
+    "region": "centre",
+    "lat": 51.494,
+    "lon": 9.385,
+    "province": 1416,
+    "parent": 1414
+  },
+  {
+    "name": "Herford",
+    "owner": "BAV",
+    "region": "centre",
+    "lat": 52.115,
+    "lon": 8.672,
+    "province": 1420,
+    "parent": 1421
+  },
+  {
+    "name": "Dortmund",
+    "owner": "BAV",
+    "region": "centre",
+    "lat": 51.514,
+    "lon": 7.465,
+    "province": 1428,
+    "parent": 1425
+  },
+  {
+    "name": "Goslar",
+    "owner": "BAV",
+    "region": "centre",
+    "lat": 51.906,
+    "lon": 10.429,
+    "province": 1451,
+    "parent": 1452
+  },
+  {
+    "name": "Otterndorf (Hadeln)",
+    "owner": "LAU",
+    "region": "centre",
+    "lat": 53.811,
+    "lon": 8.9,
+    "province": 1500,
+    "parent": 1501
+  },
+  {
+    "name": "Delmenhorst",
+    "owner": "OLD",
+    "region": "centre",
+    "lat": 53.051,
+    "lon": 8.631,
+    "province": 1503,
+    "parent": 1502
+  },
+  {
+    "name": "J\u00FClich",
+    "owner": "JUL",
+    "region": "centre",
+    "lat": 50.922,
+    "lon": 6.359,
+    "province": 1570,
+    "parent": 1596
+  },
+  {
+    "name": "D\u00FCren",
+    "owner": "JUL",
+    "region": "centre",
+    "lat": 50.8,
+    "lon": 6.483,
+    "province": 1595,
+    "parent": 1596
+  },
+  {
+    "name": "M\u00FCnstereifel",
+    "owner": "JUL",
+    "region": "centre",
+    "lat": 50.557,
+    "lon": 6.762,
+    "province": 1598,
+    "parent": 1597
+  },
+  {
+    "name": "Briey",
+    "owner": "BAR",
+    "region": "centre",
+    "lat": 49.25,
+    "lon": 5.939,
+    "province": 1610,
+    "parent": 1609
+  },
+  {
+    "name": "Longwy",
+    "owner": "BAR",
+    "region": "centre",
+    "lat": 49.519,
+    "lon": 5.762,
+    "province": 1611,
+    "parent": 1602
+  },
+  {
+    "name": "Montm\u00E9dy",
+    "owner": "LIE",
+    "region": "centre",
+    "lat": 49.522,
+    "lon": 5.367,
+    "province": 1613,
+    "parent": 1614
+  },
+  {
+    "name": "La C\u00F4te-Saint-Andr\u00E9",
+    "owner": "SAV",
+    "region": "west",
+    "lat": 45.39,
+    "lon": 5.26,
+    "province": 1704,
+    "parent": 1703
+  },
+  {
+    "name": "Bonneville",
+    "owner": "DAU",
+    "region": "west",
+    "lat": 46.08,
+    "lon": 6.4,
+    "province": 1722,
+    "parent": 1723
+  },
+  {
+    "name": "Fribourg (Freiburg im \u00DCechtland)",
+    "owner": "AUS",
+    "region": "centre",
+    "lat": 46.806,
+    "lon": 7.162,
+    "province": 1735,
+    "parent": 1736
+  },
+  {
+    "name": "Solothurn",
+    "owner": "BAV",
+    "region": "centre",
+    "lat": 47.208,
+    "lon": 7.537,
+    "province": 1738,
+    "parent": 1737
+  },
+  {
+    "name": "Rufach (Rouffach)",
+    "owner": "SBI",
+    "region": "centre",
+    "lat": 47.957,
+    "lon": 7.3,
+    "province": 1746,
+    "parent": 1745
+  },
+  {
+    "name": "Montb\u00E9liard",
+    "owner": "MBL",
+    "region": "centre",
+    "lat": 47.51,
+    "lon": 6.798,
+    "province": 1751,
+    "parent": 1750
+  },
+  {
+    "name": "\u00C9pinal",
+    "owner": "MTB",
+    "region": "centre",
+    "lat": 48.173,
+    "lon": 6.451,
+    "province": 1757,
+    "parent": 1768
+  },
+  {
+    "name": "Toul",
+    "owner": "BAV",
+    "region": "centre",
+    "lat": 48.675,
+    "lon": 5.891,
+    "province": 1763,
+    "parent": 1764
+  },
+  {
+    "name": "Stra\u00DFburg",
+    "owner": "STR",
+    "region": "centre",
+    "lat": 48.583,
+    "lon": 7.746,
+    "province": 1772,
+    "parent": 1773
+  },
+  {
+    "name": "Bretten",
+    "owner": "PAL",
+    "region": "centre",
+    "lat": 49.036,
+    "lon": 8.706,
+    "province": 1780,
+    "parent": 1779
+  },
+  {
+    "name": "Rottenburg am Neckar",
+    "owner": "AUS",
+    "region": "centre",
+    "lat": 48.477,
+    "lon": 8.934,
+    "province": 1783,
+    "parent": 1782
+  },
+  {
+    "name": "Rottweil",
+    "owner": "BAV",
+    "region": "centre",
+    "lat": 48.168,
+    "lon": 8.628,
+    "province": 1787,
+    "parent": 1786
+  },
+  {
+    "name": "Herrieden",
+    "owner": "EIC",
+    "region": "centre",
+    "lat": 49.237,
+    "lon": 10.506,
+    "province": 1810,
+    "parent": 1811
+  },
+  {
+    "name": "Ried im Innkreis",
+    "owner": "LBV",
+    "region": "centre",
+    "lat": 48.21,
+    "lon": 13.489,
+    "province": 1829,
+    "parent": 1830
+  },
+  {
+    "name": "Reichenhall",
+    "owner": "BAV",
+    "region": "centre",
+    "lat": 47.725,
+    "lon": 12.877,
+    "province": 1847,
+    "parent": 1848
+  },
+  {
+    "name": "Gm\u00FCnd in K\u00E4rnten",
+    "owner": "SBG",
+    "region": "centre",
+    "lat": 46.907,
+    "lon": 13.534,
+    "province": 1852,
+    "parent": 1853
+  },
+  {
+    "name": "Z\u00FCrich",
+    "owner": "ZUR",
+    "region": "centre",
+    "lat": 47.37,
+    "lon": 8.54,
+    "province": 1874,
+    "parent": 1873
+  },
+  {
+    "name": "Pordenone",
+    "owner": "AUS",
+    "region": "centre",
+    "lat": 45.956,
+    "lon": 12.66,
+    "province": 1926,
+    "parent": 1927
+  },
+  {
+    "name": "Grado",
+    "owner": "VEN",
+    "region": "centre",
+    "lat": 45.677,
+    "lon": 13.384,
+    "province": 1929,
+    "parent": 1930
+  },
+  {
+    "name": "Trieste",
+    "owner": "AQU",
+    "region": "centre",
+    "lat": 45.65,
+    "lon": 13.777,
+    "province": 1932,
+    "parent": 1934
+  },
+  {
+    "name": "Albona (Labin)",
+    "owner": "AQU",
+    "region": "centre",
+    "lat": 45.093,
+    "lon": 14.123,
+    "province": 1936,
+    "parent": 1935
+  },
+  {
+    "name": "Chivasso",
+    "owner": "MON",
+    "region": "centre",
+    "lat": 45.191,
+    "lon": 7.887,
+    "province": 1990,
+    "parent": 1991
+  },
+  {
+    "name": "Carmagnola",
+    "owner": "SLU",
+    "region": "centre",
+    "lat": 44.846,
+    "lon": 7.718,
+    "province": 1992,
+    "parent": 1993
+  },
+  {
+    "name": "Acqui Terme",
+    "owner": "MON",
+    "region": "centre",
+    "lat": 44.675,
+    "lon": 8.469,
+    "province": 1995,
+    "parent": 1996
+  },
+  {
+    "name": "Saluzzo",
+    "owner": "SLU",
+    "region": "centre",
+    "lat": 44.645,
+    "lon": 7.493,
+    "province": 1997,
+    "parent": 1998
+  },
+  {
+    "name": "Naupaktos",
+    "owner": "ACH",
+    "region": "east",
+    "lat": 38.39,
+    "lon": 21.83,
+    "province": 2166,
+    "parent": 2163
+  },
+  {
+    "name": "Pera",
+    "owner": "GEN",
+    "region": "east",
+    "lat": 41.03,
+    "lon": 28.975,
+    "province": 2273,
+    "parent": 2274
+  },
+  {
+    "name": "Kish (Qays)",
+    "owner": "HRM",
+    "region": "south",
+    "lat": 26.53,
+    "lon": 53.98,
+    "province": 3888,
+    "parent": 3887
+  },
+  {
+    "name": "Kumukh",
+    "owner": "LAK",
+    "region": "east",
+    "lat": 42.18,
+    "lon": 47.12,
+    "province": 4682,
+    "parent": 4685
+  }
+]

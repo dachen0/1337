@@ -4,7 +4,7 @@ using Sim.State;
 
 namespace Game;
 
-/// <summary>Declaring war (aim, provinces, justification, expected allies), negotiating peace, and answering AI offers.</summary>
+/// <summary>Declaring war (aim, provinces, justification, expected allies), negotiating peace (in a war or a suspended dispute), and answering AI offers.</summary>
 public static class WarDialogs
 {
     [UiModule]
@@ -19,7 +19,7 @@ public static class WarDialogs
             {
                 var main = Main.I;
                 int id = int.TryParse(arg, out int n) ? n : main.Player >= 0 ? main.Sim.WarsOf(main.Player).FirstOrDefault()?.Id ?? -1 : -1;
-                if (id >= 0 && main.Sim.FindWar(id) != null) Peace(id);
+                if (id >= 0 && main.Sim.FindDispute(id) != null) Peace(id);
             },
         });
     }
@@ -259,7 +259,7 @@ public static class WarDialogs
     {
         var main = Main.I;
         var sim = main.Sim;
-        var war = sim.FindWar(warId);
+        var war = sim.FindDispute(warId);
         int player = main.Player;
         if (war == null || player < 0 || Simulation.SideOf(war, player) == 0) return;
         bool leader = Simulation.IsLeader(war, player);
@@ -424,7 +424,7 @@ public static class WarDialogs
     {
         var main = Main.I;
         var sim = main.Sim;
-        var war = sim.FindWar(o.WarId);
+        var war = sim.FindDispute(o.WarId);
         if (war == null) return;
         int player = main.Player;
         bool weGain = o.Beneficiary == player;

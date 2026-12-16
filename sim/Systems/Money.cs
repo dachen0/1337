@@ -516,7 +516,7 @@ public sealed partial class Simulation
             var mk = mm.Markets[m];
             double need = kappa * mk.Mu * mk.Output;
             carryTarget[m] = need > 0 ? Math.Log(Math.Max(1e-9, mk.Coin / need)) : double.NaN;
-            carryRoom[m] = D.CoinPayShare * mk.Coin; // all links together
+            carryRoom[m] = D.BullionCarryCap * mk.Coin; // all links together
         }
         var links = MarketLinks;
         for (int li = 0; li < links.Count; li++)

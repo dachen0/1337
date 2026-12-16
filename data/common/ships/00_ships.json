@@ -1,0 +1,24 @@
+// Kinds of ship (docs/design/sea.md; numbers from docs/research/sea.md). Fleets are lots of these.
+// tons: burden of one hull, what it carries at tons_per_soldier (defines) a man, horses and stores included.
+// crew: seamen and rowers per hull (paid at the mariner's wage); marines: fighting men who sail with it.
+// troops_short / troops_long: soldiers one hull carries besides its tonnage on legs of galley_short_leg_days or less,
+//   and on longer legs. fight: value of the men aboard in grappling (a cog's castles and height: 1.3).
+// cost (gold) and build_months: a royal ship on the stocks; needs: a building the port must have.
+// wind_bound: waits in port for a fair wind; storm: multiplier on the share of hulls a storm sinks;
+// water_days: days the crew can go without water (0: no limit); hire: squadrons are offered for hire.
+{
+  "cog": {
+    "name": "Cog", "color": "#8a6a3a",
+    // About 80 tuns in 1338 (Ayton & Lambert); 24 men a ship (3.3 tons a mariner); a merchant ship was worth about
+    // £500 (Sumption), 14 gold.
+    "tons": 80, "crew": 24, "marines": 0, "troops_short": 0, "troops_long": 0, "fight": 1.3,
+    "cost": 14, "build_months": 12, "wind_bound": true, "storm": 1, "water_days": 0, "hire": false
+  },
+  "galley": {
+    "name": "Galley", "color": "#a33a2a",
+    // Crews of about 200 (Genoese law 176, Venice 1492 226) with 25-30 crossbowmen; 200 soldiers on a Channel hop, 30
+    // on long operations (Sumption); water for a week (Dotson); about £200 and 25 weeks to build (Friel, low).
+    "tons": 0, "crew": 180, "marines": 30, "troops_short": 200, "troops_long": 30, "fight": 1.0,
+    "cost": 6, "build_months": 6, "needs": "arsenal", "wind_bound": false, "storm": 3, "water_days": 7, "hire": true
+  }
+}
