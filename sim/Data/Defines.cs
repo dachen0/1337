@@ -1,0 +1,64 @@
+namespace Sim.Data;
+
+/// <summary>
+/// Tunable constants. Loaded from every file in common/defines/ (later files override single keys),
+/// so a mod can change one number without copying the rest. JSON keys are snake_case of the field names.
+/// </summary>
+public sealed class Defines
+{
+    // --- Economy (per month; pops are counted in thousands) ---
+    public double TaxPerPop = 0.05;
+    public double ProductionPerPop = 0.05;
+    public double ManpowerPerPop = 1.0;
+    public int ManpowerRecoveryMonths = 60;
+    public double DebtInterest = 0.01;
+
+    // --- Population ---
+    public double BasePopGrowth = 0.003;
+    public double SatisfactionBase = 0.5;
+    public double SatisfactionPrimaryCulture = 0.15;
+    public double SatisfactionForeignCulture = -0.15;
+    public double SatisfactionStateReligion = 0.15;
+    public double SatisfactionOtherReligion = -0.2;
+    public double SatisfactionDrift = 0.1;
+    public double AssimilationYearly = 0.01;
+    public double ConversionYearly = 0.008;
+
+    // --- Military ---
+    public int RegimentSize = 1000;
+    public double RegimentCost = 10;
+    public double RegimentUpkeep = 0.2;
+    public double BaseMorale = 3.0;
+    public double RecruitMorale = 0.5;
+    public double MoraleRecoveryDaily = 0.03;
+    public double ReinforceMonthly = 0.2;
+    public double CasualtyRate = 0.012;
+    public double MoraleDamage = 0.25;
+    public double PursuitLosses = 0.1;
+    public double MinArmyMen = 100;
+    public double SiegeBaseDays = 20;
+    public double SiegeDaysPerFortLevel = 60;
+    public double MinSiegeMen = 1000;
+    public double MovePixelsPerDay = 12;
+    public double RetreatSpeed = 1.5;
+
+    // --- War and peace ---
+    public double BattleScorePerThousand = 1.5;
+    public double MaxBattleScoreGain = 10;
+    public double MaxBattleScore = 40;
+    public int TruceYears = 5;
+    public double PeaceGoldMonths = 60;
+    public double UnoccupiedProvinceCostFactor = 1.5;
+    public double WillingnessPerMonth = 0.5;
+    public double MaxWillingness = 30;
+    public int OfferExpiryDays = 60;
+
+    // --- AI ---
+    public double AiWarChance = 0.02;
+    public double AiWarRatio = 1.5;
+    public int AiWarCooldownMonths = 36;
+    public int AiPeaceCooldownDays = 120;
+    public double AiMilitaryShare = 0.3;
+    public double AiMilitaryShareWar = 0.55;
+    public int AiGraceMonths = 6;
+}

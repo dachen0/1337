@@ -1,0 +1,136 @@
+using System.Text.Json.Serialization;
+
+namespace Sim.State;
+
+/// <summary>
+/// The complete dynamic state of a game. Everything that affects the future lives here
+/// (including the RNG), and nothing here holds object references, only ids,
+/// so a save is just this object serialised.
+/// </summary>
+public sealed class GameState
+{
+    public int Version = 1;
+    public int Day;
+    public Rng Rng = new(1);
+    /// <summary>Country controlled by the human player, or -1 to watch the AI play.</summary>
+    public int PlayerCountry = -1;
+    public List<string> Mods = new();
+    public string MapHash = "";
+
+    public ProvinceState[] Provinces = Array.Empty<ProvinceState>();
+    public List<Country> Countries = new();
+    public List<Army> Armies = new();
+    public List<War> Wars = new();
+    public List<Battle> Battles = new();
+    public List<Truce> Truces = new();
+    public List<PeaceOffer> Offers = new();
+
+    public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1;
+}
+
+public sealed class ProvinceState
+{
+    public int Owner = -1;
+    public int Controller = -1;
+    public List<PopGroup> Pops = new();
+    public List<string> Buildings = new();
+    public string? Constructing;
+    public int ConstructionDone;
+    public int SiegeBy = -1;
+    public double SiegeProgress;
+    public double SiegeRequired;
+}
+
+/// <summary>People of one class, culture and religion living in one province. Size is in thousands.</summary>
+public sealed class PopGroup
+{
+    public int Class;
+    public int Culture;
+    public int Religion;
+    public double Size;
+    /// <summary>0..1. Scales the taxes and production the group yields.</summary>
+    public double Satisfaction = 0.5;
+}
+
+public sealed class Country
+{
+    public int Id;
+    public string Tag = "";
+    public string Name = "";
+    public uint Color;
+    public bool Alive = true;
+    public int Capital = -1;
+    public int PrimaryCulture;
+    public int Religion;
+    public double Treasury;
+    public double Manpower;
+    public double MaxManpower;
+    public double LastIncome;
+    public double LastExpenses;
+    public double Aggressiveness = 1;
+    public double Builder = 1;
+    public int LastPeaceDay = -100000;
+    public int ArmyCounter;
+}
+
+public sealed class Army
+{
+    public int Id;
+    public int Owner;
+    public string Name = "";
+    public int Location;
+    public int Regiments;
+    public double Men;
+    public double Morale;
+    /// <summary>Provinces still to march through; the last one is the destination.</summary>
+    public List<int> Path = new();
+    public double MoveProgress;
+    public bool Retreating;
+    [JsonIgnore] public bool Removed;
+}
+
+/// <summary>A war between exactly two countries (alliances come later).</summary>
+public sealed class War
+{
+    public int Id;
+    public string Name = "";
+    public int Attacker;
+    public int Defender;
+    public int StartDay;
+    /// <summary>Accumulated battle results from the attacker's point of view.</summary>
+    public double BattleScore;
+    public int LastOfferAttacker = -100000;
+    public int LastOfferDefender = -100000;
+}
+
+public sealed class Battle
+{
+    public int Id;
+    public int Province;
+    public int Attacker;
+    public int Defender;
+    public int StartDay;
+    public int Days;
+    public double StartMenAttacker, StartMenDefender;
+    public double LossesAttacker, LossesDefender;
+}
+
+public sealed class Truce
+{
+    public int A, B;
+    public int Until;
+}
+
+/// <summary>A peace proposal waiting for the human player's answer.</summary>
+public sealed class PeaceOffer
+{
+    public int Id;
+    public int WarId;
+    public int From;
+    public int To;
+    /// <summary>Country receiving the provinces and gold (the other side gives them).</summary>
+    public int Beneficiary;
+    public List<int> Provinces = new();
+    public double Gold;
+    public int Day;
+}

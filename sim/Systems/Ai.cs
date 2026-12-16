@@ -1,0 +1,312 @@
+using Sim.Data;
+using Sim.State;
+
+namespace Sim;
+
+/// <summary>
+/// Utility-based AI. Strategic decisions (war, peace, budget) run about once a month per country,
+/// spread over the days so no single day is heavy. Army orders run every few days.
+/// It only acts through <see cref="Simulation.Execute"/>, exactly like the player.
+/// </summary>
+public sealed class Ai
+{
+    readonly Simulation s;
+
+    public Ai(Simulation sim) { s = sim; }
+
+    GameState St => s.State;
+    Defines D => s.D;
+
+    public void DailyUpdate()
+    {
+        int day = St.Day;
+        foreach (var c in St.Countries)
+        {
+            if (!c.Alive || s.IsPlayer(c.Id)) continue;
+            if ((day + c.Id * 7) % 30 == 0) Strategic(c);
+        }
+        foreach (var a in St.Armies.ToArray())
+        {
+            if (a.Removed || s.IsPlayer(a.Owner) || a.Retreating || s.InBattle(a)) continue;
+            bool idle = a.Path.Count == 0;
+            if ((idle && (day + a.Id) % 3 == 0) || (day + a.Id) % 10 == 0) Operational(a);
+        }
+    }
+
+    // ------------------------------------------------------------------ strategy
+
+    void Strategic(Country c)
+    {
+        foreach (var w in s.WarsOf(c.Id)) HandlePeace(c, w);
+        if (!c.Alive) return;
+        Build(c);
+        Recruit(c);
+        ConsiderWar(c);
+    }
+
+    public double Power(int c)
+    {
+        double p = 0;
+        foreach (var a in St.Armies)
+            if (a.Owner == c) p += a.Men * (0.5 + 0.5 * Math.Min(1, a.Morale / Math.Max(0.1, s.MaxMorale(a))));
+        return p + St.Countries[c].Manpower * 0.5;
+    }
+
+    void ConsiderWar(Country c)
+    {
+        if (s.WarsOf(c.Id).Count > 0 || c.Treasury < 0) return;
+        if (St.Day - c.LastPeaceDay < D.AiWarCooldownMonths * 30) return;
+        if (St.Day - Date.Parse(s.Data.Scenario.StartDate).Days < D.AiGraceMonths * 30) return;
+        if (!s.Rng.Chance(D.AiWarChance * c.Aggressiveness)) return;
+
+        double mine = Power(c.Id);
+        int best = -1; double bestScore = 0;
+        foreach (int n in s.NeighborCountries(c.Id))
+        {
+            if (s.CannotDeclareWar(c.Id, n) != null) continue;
+            double theirs = Power(n) / (1 + 0.5 * s.WarsOf(n).Count);
+            double ratio = mine / Math.Max(500, theirs);
+            if (ratio < D.AiWarRatio / c.Aggressiveness) continue;
+            double score = ratio * Math.Sqrt(s.CountryValue(n));
+            if (score > bestScore) { bestScore = score; best = n; }
+        }
+        if (best >= 0) s.Execute(new DeclareWarCmd(c.Id, best));
+    }
+
+    void HandlePeace(Country c, War w)
+    {
+        int enemy = Simulation.Enemy(w, c.Id);
+        int lastOffer = w.Attacker == c.Id ? w.LastOfferAttacker : w.LastOfferDefender;
+        if (St.Day - lastOffer < D.AiPeaceCooldownDays) return;
+        double ws = s.WarScore(w, c.Id);
+        double months = (St.Day - w.StartDay) / 30.0;
+        bool enemyIsPlayer = s.IsPlayer(enemy);
+
+        if (ws >= 20 || (ws >= 8 && months >= 18))
+        {
+            // Winning: take what the war score allows, starting with occupied land next to ours.
+            double budget = ws + (enemyIsPlayer ? 0 : s.Willingness(enemy, w));
+            var demand = new List<int>();
+            var candidates = s.ProvincesOf(enemy)
+                .OrderByDescending(p => St.Provinces[p].Controller == c.Id)
+                .ThenByDescending(p => s.Map.Provinces[p].Neighbors.Any(n => St.Provinces[n].Owner == c.Id))
+                .ThenByDescending(s.ProvinceValue)
+                .ToList();
+            double cost = 0;
+            foreach (int p in candidates)
+            {
+                demand.Add(p);
+                double next = s.PeaceCost(w, c.Id, demand, 0);
+                if (next > budget) { demand.RemoveAt(demand.Count - 1); continue; }
+                cost = next;
+            }
+            double gold = 0;
+            double treasury = Math.Max(0, St.Countries[enemy].Treasury);
+            if (budget - cost > 3 && treasury > 1)
+            {
+                double perPoint = Math.Max(1, St.Countries[enemy].LastIncome) * D.PeaceGoldMonths / 100;
+                gold = Math.Floor(Math.Min(treasury, (budget - cost) * perPoint));
+            }
+            if (demand.Count > 0 || gold > 0)
+                s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, demand.ToArray(), gold));
+            else if (months >= 36)
+                s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0));
+            return;
+        }
+
+        if (enemyIsPlayer && (ws <= -25 || (ws <= -10 && months >= 24)))
+        {
+            // Losing to the player: offer the land they already hold.
+            var give = new List<int>();
+            foreach (int p in s.ProvincesOf(c.Id).Where(p => St.Provinces[p].Controller == enemy).OrderBy(s.ProvinceValue))
+            {
+                give.Add(p);
+                if (s.PeaceCost(w, enemy, give, 0) > -ws) { give.RemoveAt(give.Count - 1); break; }
+            }
+            if (give.Count == s.ProvincesOf(c.Id).Count) give.RemoveAt(give.Count - 1);
+            s.Execute(new OfferPeaceCmd(c.Id, w.Id, enemy, give.ToArray(), 0));
+            return;
+        }
+
+        if (months >= 48 && Math.Abs(ws) < 15)
+            s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0));
+    }
+
+    void Build(Country c)
+    {
+        bool atWar = s.AtWarAny(c.Id);
+        double reserve = 20 + Math.Max(0, c.LastIncome) * (atWar ? 8 : 3);
+        if (c.Treasury < reserve || !s.Rng.Chance(Math.Min(1, 0.6 * c.Builder))) return;
+        // Richer countries start several projects at once instead of hoarding gold.
+        int projects = 1 + (int)Math.Min(4, (c.Treasury - reserve) / 150);
+        for (int i = 0; i < projects; i++)
+        {
+            int bestP = -1; BuildingDef? bestB = null; double bestScore = 0;
+            foreach (int p in s.ProvincesOf(c.Id))
+            {
+                foreach (var b in s.Data.Buildings.All)
+                {
+                    if (s.CannotBuild(c.Id, p, b) != null) continue;
+                    double cost = s.BuildCost(c.Id, b);
+                    if (c.Treasury - cost < reserve * 0.5) continue;
+                    double score = BuildingValue(c, p, b) / cost;
+                    if (score > bestScore) { bestScore = score; bestP = p; bestB = b; }
+                }
+            }
+            if (bestB == null || bestScore <= 0.0005) return;
+            s.Execute(new BuildCmd(c.Id, bestP, bestB.Id));
+        }
+    }
+
+    /// <summary>Rough monthly gold value of a building in a province.</summary>
+    double BuildingValue(Country c, int p, BuildingDef b)
+    {
+        double tax = s.TaxIncome(p), prod = s.ProductionIncome(p), income = tax + prod;
+        double v = -b.Upkeep;
+        foreach (var (key, amount) in b.Modifiers)
+        {
+            v += key switch
+            {
+                ModKeys.TaxEfficiency => tax * amount,
+                ModKeys.ProductionEfficiency => prod * amount,
+                ModKeys.Manpower => s.ManpowerOf(p) * amount * (c.Manpower < c.MaxManpower * 0.5 ? 0.0008 : 0.0003),
+                ModKeys.PopGrowth => income * amount * 20,
+                ModKeys.PopCapacity => income * amount * 0.4,
+                ModKeys.Satisfaction => income * amount * 0.8,
+                ModKeys.Conversion or ModKeys.Assimilation => income * amount * 5 * ForeignShare(c, p),
+                ModKeys.FortLevel => IsBorder(c.Id, p) ? 0.15 * amount * (c.Aggressiveness < 1 ? 1.5 : 1.0) : 0,
+                _ => 0,
+            };
+        }
+        return v;
+    }
+
+    double ForeignShare(Country c, int p)
+    {
+        double total = 0, foreign = 0;
+        foreach (var g in St.Provinces[p].Pops)
+        {
+            total += g.Size;
+            if (g.Culture != c.PrimaryCulture || g.Religion != c.Religion) foreign += g.Size;
+        }
+        return total > 0 ? foreign / total : 0;
+    }
+
+    bool IsBorder(int c, int p)
+    {
+        foreach (int n in s.Map.Provinces[p].Neighbors)
+        {
+            int o = St.Provinces[n].Owner;
+            if (o >= 0 && o != c) return true;
+        }
+        return false;
+    }
+
+    void Recruit(Country c)
+    {
+        bool atWar = s.AtWarAny(c.Id);
+        double upkeepPerRegiment = D.RegimentUpkeep * Math.Max(0.1, 1 + s.CountryMod(c.Id, ModKeys.ArmyMaintenance));
+        double share = atWar ? D.AiMilitaryShareWar : D.AiMilitaryShare;
+        // Gold with nothing left to build on goes into a bigger standing army.
+        share += Math.Min(0.4, Math.Max(0, c.Treasury - 300) / 3000);
+        int target = (int)(Math.Max(0, c.LastIncome) * share / upkeepPerRegiment);
+        target = Math.Max(1, Math.Min(target, (int)(c.MaxManpower / D.RegimentSize * 1.2) + 1));
+        int current = s.ArmiesOf(c.Id).Sum(a => a.Regiments);
+
+        if (current < target)
+        {
+            int n = Math.Min(target - current, 4);
+            n = Math.Min(n, (int)((c.Treasury - 5) / D.RegimentCost));
+            n = Math.Min(n, (int)(c.Manpower / D.RegimentSize));
+            if (n <= 0) return;
+            int where = RecruitProvince(c);
+            if (where >= 0) s.Execute(new RecruitCmd(c.Id, where, n));
+        }
+        else if (c.Treasury < -2 * Math.Max(1, c.LastIncome) && c.LastExpenses > c.LastIncome)
+        {
+            var smallest = s.ArmiesOf(c.Id).Where(a => !s.InBattle(a)).OrderBy(a => a.Men).FirstOrDefault();
+            if (smallest != null) s.Execute(new DisbandArmyCmd(c.Id, smallest.Id));
+        }
+    }
+
+    int RecruitProvince(Country c)
+    {
+        if (c.Capital >= 0 && s.CannotRecruit(c.Id, c.Capital, 1) == null) return c.Capital;
+        int best = -1; double bestPop = -1;
+        foreach (int p in s.ProvincesOf(c.Id))
+        {
+            if (s.CannotRecruit(c.Id, p, 1) != null) continue;
+            double pop = s.TotalPop(p);
+            if (pop > bestPop) { bestPop = pop; best = p; }
+        }
+        return best;
+    }
+
+    // ------------------------------------------------------------------ armies
+
+    void Operational(Army a)
+    {
+        var c = St.Countries[a.Owner];
+        var wars = s.WarsOf(a.Owner);
+        MergeHere(a);
+        if (a.Removed) return;
+
+        if (wars.Count == 0)
+        {
+            if (a.Path.Count == 0 && c.Capital >= 0 && a.Location != c.Capital)
+                s.Execute(new MoveArmyCmd(a.Owner, a.Id, c.Capital));
+            return;
+        }
+
+        double myMen = a.Men * (0.5 + 0.5 * Math.Min(1, a.Morale / Math.Max(0.1, s.MaxMorale(a))));
+        var reached = s.Search(a.Owner, a.Location, 45);
+        int bestP = -1; double bestScore = 0; bool threatened = false;
+        var claimed = new HashSet<int>();
+        foreach (var o in St.Armies)
+            if (o.Owner == a.Owner && o != a)
+                claimed.Add(o.Path.Count > 0 ? o.Path[^1] : o.Location);
+
+        foreach (int p in reached)
+        {
+            double dist = s.Distance(p);
+            double enemyMen = s.EnemyMenAt(a.Owner, p);
+            if (enemyMen > 0)
+            {
+                if (myMen > enemyMen * 1.25)
+                {
+                    double score = enemyMen / 1000 * 3 / (1 + dist / 5);
+                    if (score > bestScore) { bestScore = score; bestP = p; }
+                }
+                else if (dist <= 8 && enemyMen > myMen * 1.1) threatened = true;
+                continue;
+            }
+            var ps = St.Provinces[p];
+            if (ps.Controller < 0 || !s.AtWar(a.Owner, ps.Controller)) continue;
+            if (ps.Owner != a.Owner && !s.AtWar(a.Owner, ps.Owner)) continue;
+            double value = s.ProvinceValue(p) * (ps.Owner == a.Owner ? 3 : 1) / (1 + s.FortLevel(p) * 1.5);
+            if (claimed.Contains(p) && p != a.Location) value *= 0.2;
+            if (a.Men < D.MinSiegeMen) value *= 0.1;
+            double siegeScore = value / (1 + dist / 4);
+            if (siegeScore > bestScore) { bestScore = siegeScore; bestP = p; }
+        }
+
+        if (threatened && bestScore < 1 && c.Capital >= 0 && a.Location != c.Capital)
+        {
+            s.Execute(new MoveArmyCmd(a.Owner, a.Id, c.Capital));
+            return;
+        }
+        if (bestP < 0) return;
+        int currentTarget = a.Path.Count > 0 ? a.Path[^1] : a.Location;
+        if (bestP != currentTarget) s.Execute(new MoveArmyCmd(a.Owner, a.Id, bestP));
+    }
+
+    void MergeHere(Army a)
+    {
+        if (a.Path.Count > 0) return;
+        foreach (var o in s.ArmiesAt(a.Location).ToArray())
+        {
+            if (o == a || o.Owner != a.Owner || o.Path.Count > 0 || o.Retreating || o.Removed) continue;
+            s.Execute(new MergeArmiesCmd(a.Owner, a.Id, o.Id));
+        }
+    }
+}

@@ -1,0 +1,197 @@
+using System.Text.Json;
+using Sim.Data;
+
+namespace Sim.Map;
+
+/// <summary>
+/// Builds <see cref="MapData"/> from map/provinces.png (one unique RGB colour per province),
+/// map/provinces.json (what each colour is) and the optional map/adjacencies.json (straits).
+/// Adjacency, areas, coasts and label points are all derived here, so modders only edit the
+/// bitmap and the definitions.
+/// </summary>
+public static class MapLoader
+{
+    public static MapData Load(IDataSource src, List<string> errors)
+    {
+        var map = new MapData();
+        List<ProvinceDef>? defs;
+        try
+        {
+            defs = JsonSerializer.Deserialize<List<ProvinceDef>>(src.ReadText("map/provinces.json"), Json.Data);
+        }
+        catch (Exception e)
+        {
+            errors.Add($"{src.Origin("map/provinces.json")}: {e.Message}");
+            return map;
+        }
+        if (defs == null || defs.Count == 0) { errors.Add("map/provinces.json: no provinces"); return map; }
+        if (defs.Count > ushort.MaxValue) { errors.Add("map/provinces.json: too many provinces (max 65535)"); return map; }
+
+        var colorToId = new Dictionary<uint, int>();
+        for (int i = 0; i < defs.Count; i++)
+        {
+            var d = defs[i];
+            if (d.Id != i) errors.Add($"map/provinces.json: entry #{i} has id {d.Id}; ids must be 0..N-1 in order");
+            try { d.Rgb = Json.ParseColor(d.Color); }
+            catch (FormatException e) { errors.Add($"map/provinces.json: province {i}: {e.Message}"); continue; }
+            if (!colorToId.TryAdd(d.Rgb, i)) errors.Add($"map/provinces.json: province {i} reuses colour {d.Color} of province {colorToId[d.Rgb]}");
+        }
+        map.Provinces = defs.ToArray();
+
+        var bytes = src.ReadBytes("map/provinces.png");
+        map.Hash = Fnv64(bytes).ToString("x16");
+        var img = Png.Decode(bytes);
+        if (img.Channels < 3) { errors.Add("map/provinces.png must be an RGB image"); return map; }
+        int w = img.Width, h = img.Height, ch = img.Channels;
+        map.Width = w; map.Height = h;
+        var pixels = new ushort[w * h];
+        var unknown = new HashSet<uint>();
+        uint lastRgb = uint.MaxValue; int lastId = 0;
+        var px = img.Pixels;
+        for (int i = 0; i < w * h; i++)
+        {
+            int o = i * ch;
+            uint rgb = ((uint)px[o] << 16) | ((uint)px[o + 1] << 8) | px[o + 2];
+            if (rgb != lastRgb)
+            {
+                lastRgb = rgb;
+                if (!colorToId.TryGetValue(rgb, out lastId)) { unknown.Add(rgb); lastId = 0; }
+            }
+            pixels[i] = (ushort)lastId;
+        }
+        if (unknown.Count > 0)
+            errors.Add($"map/provinces.png has {unknown.Count} colour(s) not in provinces.json, e.g. " +
+                       string.Join(", ", unknown.Take(8).Select(Json.ColorHex)));
+        map.Pixels = pixels;
+
+        int n = defs.Count;
+        foreach (var d in defs) { d.MinX = int.MaxValue; d.MinY = int.MaxValue; d.MaxX = -1; d.MaxY = -1; }
+        var pairs = new HashSet<long>();
+        for (int y = 0; y < h; y++)
+        {
+            int row = y * w;
+            for (int x = 0; x < w; x++)
+            {
+                int i = row + x;
+                int id = pixels[i];
+                var d = defs[id];
+                d.Area++;
+                if (x < d.MinX) d.MinX = x;
+                if (x > d.MaxX) d.MaxX = x;
+                if (y < d.MinY) d.MinY = y;
+                if (y > d.MaxY) d.MaxY = y;
+                if (x + 1 < w && pixels[i + 1] != id) AddPair(pairs, defs, id, pixels[i + 1]);
+                if (y + 1 < h && pixels[i + w] != id) AddPair(pairs, defs, id, pixels[i + w]);
+            }
+        }
+
+        if (src.Exists("map/adjacencies.json"))
+        {
+            try
+            {
+                map.Straits = JsonSerializer.Deserialize<List<AdjacencyDef>>(src.ReadText("map/adjacencies.json"), Json.Data) ?? new();
+                foreach (var a in map.Straits)
+                {
+                    if (a.From < 0 || a.From >= n || a.To < 0 || a.To >= n || a.From == a.To)
+                        errors.Add($"map/adjacencies.json: bad adjacency {a.From} -> {a.To}");
+                    else pairs.Add(Key(a.From, a.To));
+                }
+            }
+            catch (JsonException e) { errors.Add($"{src.Origin("map/adjacencies.json")}: {e.Message}"); }
+        }
+
+        var nb = new List<int>[n];
+        for (int i = 0; i < n; i++) nb[i] = new List<int>();
+        foreach (var k in pairs)
+        {
+            int a = (int)(k >> 16), b = (int)(k & 0xFFFF);
+            nb[a].Add(b);
+            nb[b].Add(a);
+        }
+        for (int i = 0; i < n; i++)
+        {
+            nb[i].Sort();
+            defs[i].Neighbors = nb[i].ToArray();
+            if (defs[i].Area == 0) errors.Add($"province {i} ({defs[i].Name}) has no pixels in map/provinces.png");
+        }
+
+        ComputeCenters(map);
+        var land = defs.Where(d => !d.Sea && d.Area > 0).ToList();
+        map.MeanLandArea = land.Count > 0 ? land.Average(d => (double)d.Area) : 1;
+        return map;
+    }
+
+    static long Key(int a, int b) => a < b ? ((long)a << 16) | (uint)b : ((long)b << 16) | (uint)a;
+
+    static void AddPair(HashSet<long> pairs, List<ProvinceDef> defs, int a, int b)
+    {
+        pairs.Add(Key(a, b));
+        if (defs[a].Sea != defs[b].Sea)
+        {
+            if (!defs[a].Sea) defs[a].Coastal = true;
+            if (!defs[b].Sea) defs[b].Coastal = true;
+        }
+    }
+
+    /// <summary>Chamfer distance transform to the nearest province border; each province's centre is its deepest pixel.</summary>
+    static void ComputeCenters(MapData map)
+    {
+        int w = map.Width, h = map.Height;
+        var p = map.Pixels;
+        var d = new int[w * h];
+        const int Inf = int.MaxValue / 4;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int i = y * w + x, id = p[i];
+                bool edge = x == 0 || y == 0 || x == w - 1 || y == h - 1
+                            || p[i - 1] != id || p[i + 1] != id || p[i - w] != id || p[i + w] != id;
+                d[i] = edge ? 0 : Inf;
+            }
+        for (int y = 1; y < h; y++)
+            for (int x = 1; x < w - 1; x++)
+            {
+                int i = y * w + x;
+                int v = d[i];
+                if (v == 0) continue;
+                v = Math.Min(v, d[i - 1] + 3);
+                v = Math.Min(v, d[i - w] + 3);
+                v = Math.Min(v, d[i - w - 1] + 4);
+                v = Math.Min(v, d[i - w + 1] + 4);
+                d[i] = v;
+            }
+        for (int y = h - 2; y >= 0; y--)
+            for (int x = w - 2; x >= 1; x--)
+            {
+                int i = y * w + x;
+                int v = d[i];
+                if (v == 0) continue;
+                v = Math.Min(v, d[i + 1] + 3);
+                v = Math.Min(v, d[i + w] + 3);
+                v = Math.Min(v, d[i + w + 1] + 4);
+                v = Math.Min(v, d[i + w - 1] + 4);
+                d[i] = v;
+            }
+        var best = new int[map.Count];
+        Array.Fill(best, -1);
+        for (int i = 0; i < w * h; i++)
+        {
+            int id = p[i];
+            if (best[id] < 0 || d[i] > d[best[id]]) best[id] = i;
+        }
+        for (int id = 0; id < map.Count; id++)
+        {
+            var pd = map.Provinces[id];
+            if (best[id] < 0) continue;
+            pd.CenterX = best[id] % w;
+            pd.CenterY = best[id] / w;
+        }
+    }
+
+    public static ulong Fnv64(byte[] data)
+    {
+        ulong hash = 14695981039346656037UL;
+        foreach (var b in data) { hash ^= b; hash *= 1099511628211UL; }
+        return hash;
+    }
+}

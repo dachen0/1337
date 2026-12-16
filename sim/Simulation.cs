@@ -1,0 +1,334 @@
+using Sim.Data;
+using Sim.Map;
+using Sim.State;
+
+namespace Sim;
+
+public enum MessageKind { Info, Good, Bad, War, Peace, Major }
+
+/// <summary>Something that happened, for the in-game message log. Not part of the saved state.</summary>
+public sealed record Message(int Serial, int Day, string Text, MessageKind Kind, int[] Countries);
+
+/// <summary>
+/// The game simulation. Owns the <see cref="GameState"/> and advances it one day per <see cref="Tick"/>.
+/// The only ways to change the state from outside are <see cref="Tick"/> and <see cref="Execute"/>,
+/// which the player's UI and the AI both use.
+/// </summary>
+public sealed partial class Simulation
+{
+    public readonly GameData Data;
+    public readonly GameState State;
+    public readonly Ai Ai;
+
+    public Defines D => Data.Defines;
+    public MapData Map => Data.Map;
+    public Date Date => new(State.Day);
+    public Rng Rng => State.Rng;
+
+    /// <summary>Bumped whenever province owners or controllers change (map needs repainting).</summary>
+    public int OwnershipVersion;
+    public int ArmyVersion;
+    public int DiplomacyVersion;
+    public int EconomyVersion;
+
+    public readonly List<Message> Messages = new();
+    public int MessageSerial;
+
+    List<int>[] ownedBy = Array.Empty<List<int>>();
+    bool ownedDirty = true;
+    readonly List<Army>[] armiesAt;
+    bool armiesDirty = true;
+    bool[] warMatrix = Array.Empty<bool>();
+    int[] warCount = Array.Empty<int>();
+    bool warsDirty = true;
+
+    public Simulation(GameData data, GameState state)
+    {
+        Data = data;
+        State = state;
+        armiesAt = new List<Army>[data.Map.Count];
+        for (int i = 0; i < armiesAt.Length; i++) armiesAt[i] = new List<Army>();
+        Ai = new Ai(this);
+    }
+
+    /// <summary>Starts a new game from the scenario in the data.</summary>
+    public static Simulation NewGame(GameData data, ulong seed = 1337)
+    {
+        var sc = data.Scenario;
+        var st = new GameState
+        {
+            Day = Date.Parse(sc.StartDate).Days,
+            Rng = new Rng(seed),
+            Mods = data.ModIds.ToList(),
+            MapHash = data.Map.Hash,
+            Provinces = new ProvinceState[data.Map.Count],
+        };
+        for (int i = 0; i < st.Provinces.Length; i++) st.Provinces[i] = new ProvinceState();
+
+        foreach (var ps in sc.Provinces)
+        {
+            var p = st.Provinces[ps.Id];
+            foreach (var pop in ps.Pops)
+            {
+                p.Pops.Add(new PopGroup
+                {
+                    Class = data.PopClasses.IndexOf(pop.Class),
+                    Culture = data.Cultures.IndexOf(pop.Culture),
+                    Religion = data.Religions.IndexOf(pop.Religion),
+                    Size = pop.Size,
+                });
+            }
+            p.Buildings.AddRange(ps.Buildings);
+        }
+
+        var sim = new Simulation(data, st);
+        for (int i = 0; i < sc.Countries.Count; i++)
+        {
+            var cs = sc.Countries[i];
+            var c = new Country
+            {
+                Id = i,
+                Tag = cs.Tag,
+                Name = cs.Name,
+                Color = Json.ParseColor(cs.Color),
+                Capital = cs.Capital,
+                PrimaryCulture = data.Cultures.IndexOf(cs.Culture),
+                Religion = data.Religions.IndexOf(cs.Religion),
+                Treasury = cs.Treasury,
+                Aggressiveness = cs.Aggressiveness,
+                Builder = cs.Builder,
+            };
+            st.Countries.Add(c);
+            foreach (var p in cs.Provinces) { st.Provinces[p].Owner = i; st.Provinces[p].Controller = i; }
+        }
+        sim.ownedDirty = true;
+        for (int i = 0; i < sc.Countries.Count; i++)
+            foreach (var a in sc.Countries[i].Armies)
+                sim.CreateArmy(i, a.Location, a.Regiments, 1.0);
+
+        // Settle satisfaction at its target and fill caches so the first month is not a jump.
+        for (int p = 0; p < st.Provinces.Length; p++)
+            foreach (var g in st.Provinces[p].Pops)
+                g.Satisfaction = sim.SatisfactionTarget(p, g);
+        foreach (var c in st.Countries)
+        {
+            sim.UpdateCountryStats(c);
+            c.Manpower = c.MaxManpower;
+        }
+        return sim;
+    }
+
+    // ------------------------------------------------------------------ tick
+
+    /// <summary>Advances the game by one day.</summary>
+    /// <summary>Optional timing hook for profiling: receives a section name and its duration in milliseconds.</summary>
+    public Action<string, double>? Profiler;
+
+    public void Tick()
+    {
+        State.Day++;
+        var date = Date;
+        Run("construction", DailyConstruction);
+        Run("movement", MoveArmies);
+        Run("battles", ProcessBattles);
+        Run("sieges", ProcessSieges);
+        Run("army_recovery", DailyArmyRecovery);
+        if (date.IsFirstOfMonth) MonthlyUpdate();
+        if (date.IsFirstOfYear) Run("yearly_population", YearlyUpdate);
+        Run("ai", Ai.DailyUpdate);
+        RemoveDeadArmies();
+    }
+
+    void Run(string section, Action action)
+    {
+        if (Profiler == null) { action(); return; }
+        long t = System.Diagnostics.Stopwatch.GetTimestamp();
+        action();
+        Profiler(section, System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds);
+    }
+
+    void MonthlyUpdate()
+    {
+        Run("monthly_population", MonthlyPopulation);
+        Run("monthly_economy", MonthlyEconomy);
+        Run("reinforce", ReinforceArmies);
+        Run("stray_control", FixStrayControl);
+        State.Truces.RemoveAll(t => t.Until <= State.Day);
+        State.Offers.RemoveAll(o => State.Day - o.Day > D.OfferExpiryDays);
+    }
+
+    void YearlyUpdate()
+    {
+        YearlyPopulation();
+    }
+
+    // ------------------------------------------------------------------ lookups
+
+    public Country C(int id) => State.Countries[id];
+    public ProvinceState P(int id) => State.Provinces[id];
+    public ProvinceDef PD(int id) => Map.Provinces[id];
+    public string CountryName(int id) => id < 0 ? "nobody" : State.Countries[id].Name;
+    public string ProvinceName(int id) => Map.Provinces[id].Name;
+    public bool IsPlayer(int country) => country >= 0 && country == State.PlayerCountry;
+    public TerrainDef TerrainOf(int p) => Data.Terrains[Map.Provinces[p].TerrainIndex];
+    public GoodsDef? GoodsOf(int p) => Map.Provinces[p].GoodsIndex >= 0 ? Data.Goods[Map.Provinces[p].GoodsIndex] : null;
+
+    public double TotalPop(int p)
+    {
+        double s = 0;
+        foreach (var g in State.Provinces[p].Pops) s += g.Size;
+        return s;
+    }
+
+    public IReadOnlyList<int> ProvincesOf(int country)
+    {
+        if (ownedDirty)
+        {
+            ownedBy = new List<int>[State.Countries.Count];
+            for (int i = 0; i < ownedBy.Length; i++) ownedBy[i] = new List<int>();
+            for (int p = 0; p < State.Provinces.Length; p++)
+            {
+                int o = State.Provinces[p].Owner;
+                if (o >= 0) ownedBy[o].Add(p);
+            }
+            ownedDirty = false;
+        }
+        return ownedBy[country];
+    }
+
+    public IReadOnlyList<Army> ArmiesAt(int province)
+    {
+        if (armiesDirty)
+        {
+            foreach (var l in armiesAt) l.Clear();
+            foreach (var a in State.Armies) armiesAt[a.Location].Add(a);
+            armiesDirty = false;
+        }
+        return armiesAt[province];
+    }
+
+    public Army? FindArmy(int id)
+    {
+        foreach (var a in State.Armies) if (a.Id == id) return a;
+        return null;
+    }
+
+    public IEnumerable<Army> ArmiesOf(int country) => State.Armies.Where(a => a.Owner == country);
+
+    public void SetOwner(int province, int owner)
+    {
+        var ps = State.Provinces[province];
+        ps.Owner = owner;
+        ps.Controller = owner;
+        ps.SiegeBy = -1;
+        ps.SiegeProgress = 0;
+        ownedDirty = true;
+        OwnershipVersion++;
+    }
+
+    public void SetController(int province, int controller)
+    {
+        var ps = State.Provinces[province];
+        ps.Controller = controller;
+        ps.SiegeBy = -1;
+        ps.SiegeProgress = 0;
+        OwnershipVersion++;
+    }
+
+    void ArmiesChanged()
+    {
+        armiesDirty = true;
+        ArmyVersion++;
+    }
+
+    void WarsChanged()
+    {
+        warsDirty = true;
+        DiplomacyVersion++;
+    }
+
+    void EnsureWars()
+    {
+        if (!warsDirty) return;
+        int n = State.Countries.Count;
+        warMatrix = new bool[n * n];
+        warCount = new int[n];
+        foreach (var w in State.Wars)
+        {
+            warMatrix[w.Attacker * n + w.Defender] = true;
+            warMatrix[w.Defender * n + w.Attacker] = true;
+            warCount[w.Attacker]++;
+            warCount[w.Defender]++;
+        }
+        warsDirty = false;
+    }
+
+    public bool AtWar(int a, int b)
+    {
+        if (a < 0 || b < 0 || a == b) return false;
+        EnsureWars();
+        return warMatrix[a * State.Countries.Count + b];
+    }
+
+    public bool AtWarAny(int c)
+    {
+        if (c < 0) return false;
+        EnsureWars();
+        return warCount[c] > 0;
+    }
+
+    public War? WarBetween(int a, int b)
+    {
+        foreach (var w in State.Wars)
+            if ((w.Attacker == a && w.Defender == b) || (w.Attacker == b && w.Defender == a)) return w;
+        return null;
+    }
+
+    public War? FindWar(int id)
+    {
+        foreach (var w in State.Wars) if (w.Id == id) return w;
+        return null;
+    }
+
+    public List<War> WarsOf(int c)
+    {
+        var l = new List<War>();
+        foreach (var w in State.Wars) if (w.Attacker == c || w.Defender == c) l.Add(w);
+        return l;
+    }
+
+    public static int Enemy(War w, int c) => w.Attacker == c ? w.Defender : w.Attacker;
+
+    public Truce? TruceBetween(int a, int b)
+    {
+        foreach (var t in State.Truces)
+            if ((t.A == a && t.B == b) || (t.A == b && t.B == a)) return t;
+        return null;
+    }
+
+    /// <summary>Countries sharing a land border or strait with the given one, in id order.</summary>
+    public List<int> NeighborCountries(int c)
+    {
+        var set = new SortedSet<int>();
+        foreach (int p in ProvincesOf(c))
+            foreach (int n in Map.Provinces[p].Neighbors)
+            {
+                if (Map.Provinces[n].Sea) continue;
+                int o = State.Provinces[n].Owner;
+                if (o >= 0 && o != c) set.Add(o);
+            }
+        return set.ToList();
+    }
+
+    public void Post(MessageKind kind, string text, params int[] countries)
+    {
+        Messages.Add(new Message(++MessageSerial, State.Day, text, kind, countries));
+        if (Messages.Count > 500) Messages.RemoveRange(0, 100);
+    }
+
+    public static string Ordinal(int n)
+    {
+        string suffix = (n % 100) is 11 or 12 or 13 ? "th" : (n % 10) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" };
+        return n + suffix;
+    }
+}
