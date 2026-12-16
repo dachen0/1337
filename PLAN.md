@@ -770,6 +770,14 @@ This genre is largely UI. Budget for it from the start.
   reverse that result. Tax collection can devolve while military command centralises, and both survive save/load.
 - **Soak test:** a headless 200–400 year AI-only run on every significant change. Fail on
   exceptions and on invariant violations (negative pops, provinces without an owner…).
+- **Divergences are diagnosed, not patched.** When a run departs from the record, do not turn a constant until the
+  number fits or add a rule whose purpose is the missing outcome. Decompose the aggregate by cause, place and
+  decade; ask what is missing or mis-set at each scale (the household and holding, the region's markets, routes and
+  disease pool, the world's bullion, climate and long trades); name the mechanism history gives, with its source;
+  change the mechanism in the system that owns it. A composite problem (a population that never recovers, a map
+  that never moves, a state that never grows) may need several systems before the progression looks reasonable at
+  all, and a row left out of range is better than one brought into range by a compensating error. The first
+  full-span run and its diagnosis: `docs/reviews/long_run_400y.md`.
 - **Stats dump:** the headless runner writes yearly CSVs (country sizes, treasuries, wars) so you
   can chart balance over time.
 - **Historical plausibility runs:** observer games checked against the period: how often lords change sides
