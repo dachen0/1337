@@ -382,6 +382,9 @@ public sealed partial class Simulation
     public string? DynasticClaim(int a, int b)
     {
         if (a == b) return null;
+        // One notion of a claim to a crown: the succession system's (Claims.cs, ForeignClaim): the line under the
+        // crown's law and the other rule, and recorded claims (deposed lines, lost contests, sworn heirs).
+        if (SR.Enabled) return ForeignClaim(a, b);
         var ra = RulerOf(a);
         var rb = RulerOf(b);
         if (ra == null || rb == null || rb.House < 0) return null;

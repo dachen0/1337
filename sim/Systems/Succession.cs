@@ -171,17 +171,17 @@ public sealed partial class Simulation
         void Add(string label, double x) { s += x; if (x != 0) b?.Add(label, x); }
         if (v.Kind != VoterKind.Lord || LordById(v.Id) is not { } l)
         {
-            Add($"His claim ({claim:F0})", claim * r.ClaimHonourBase);
-            if (bandwagon > 0) Add($"Most are with him ({bandwagon:P0})", bandwagon * r.Bandwagon);
+            Add(b == null ? "" : $"His claim ({claim:F0})", claim * r.ClaimHonourBase);
+            if (bandwagon > 0) Add(b == null ? "" : $"Most are with him ({bandwagon:P0})", bandwagon * r.Bandwagon);
             return s;
         }
         var head = LordHead(l);
         Span<double> p = stackalloc double[TraitDef.PersonalityKeys.Length];
         if (head != null) Personality(head, p);
         double honour = p[2], greed = p[1], ambition = p[0];
-        Add($"His claim ({claim:F0})", claim * Math.Clamp(r.ClaimHonourBase + honour, 0.2, 1.5));
+        Add(b == null ? "" : $"His claim ({claim:F0})", claim * Math.Clamp(r.ClaimHonourBase + honour, 0.2, 1.5));
         bool ofLine = isInc || (line.From.House >= 0 && c.House == line.From.House);
-        if (ofLine) Add(isInc ? "Loyal to the crown" : "Loyal to the late king's line", l.Loyalty * r.LineLoyalty);
+        if (ofLine) Add(b == null ? "" : isInc ? "Loyal to the crown" : "Loyal to the late king's line", l.Loyalty * r.LineLoyalty);
         if (head != null)
         {
             if (head.House >= 0 && head.House == c.House) Add("His own house", r.OwnHouse);
@@ -201,11 +201,11 @@ public sealed partial class Simulation
         if (c.House >= 0 && head != null && head.House >= 0)
         {
             double mem = HouseMemoryOf(head.House, c.House);
-            if (mem != 0) Add($"Our house's memory of House {HouseName(c.House)}", mem * r.HouseMemoryWeight);
+            if (mem != 0) Add(b == null ? "" : $"Our house's memory of House {HouseName(c.House)}", mem * r.HouseMemoryWeight);
         }
         if (!isInc && IsAdult(c)) Add("He promises grants", r.Promise * Math.Clamp(0.5 + greed, 0, 1.5));
-        if (bandwagon > 0) Add($"Most lords are with him ({bandwagon:P0})", bandwagon * r.Bandwagon);
-        if (ambition > 0 && (!IsAdult(c) || c.Female)) Add(c.Female ? "A woman on the throne suits me" : "A minor on the throne suits me", r.MinorOrWomanSuitsAmbitious * ambition);
+        if (bandwagon > 0) Add(b == null ? "" : $"Most lords are with him ({bandwagon:P0})", bandwagon * r.Bandwagon);
+        if (ambition > 0 && (!IsAdult(c) || c.Female)) Add(b == null ? "" : c.Female ? "A woman on the throne suits me" : "A minor on the throne suits me", r.MinorOrWomanSuitsAmbitious * ambition);
         return s;
     }
 
@@ -244,11 +244,11 @@ public sealed partial class Simulation
         var country = State.Countries[realm];
         double v = 0;
         void Add(string label, double x) { v += x; if (x != 0) b?.Add(label, x); }
-        if (country.Minority) Add($"A minor ({AgeOf(ruler)}) under a regency", r.VulnerableMinor);
+        if (country.Minority) Add(b == null ? "" : $"A minor ({AgeOf(ruler)}) under a regency", r.VulnerableMinor);
         if (ruler.Has("mad")) Add("Mad", r.VulnerableMad);
         else if (ruler.Has("ill")) Add("Ill", r.VulnerableIll);
         if (IsCaptive(ruler.Id)) Add("A captive", r.VulnerableCaptive);
-        if (RecentlyDefeated(realm)) Add($"Defeated (land lost within {r.DefeatedYears:F0} years)", r.VulnerableDefeated);
+        if (RecentlyDefeated(realm)) Add(b == null ? "" : $"Defeated (land lost within {r.DefeatedYears:F0} years)", r.VulnerableDefeated);
         if (country.Reigns.Count > 0 && IsUsurpation(country.Reigns[^1].How)) Add("A usurper", r.VulnerableUsurper);
         bool son = false;
         foreach (int id in ruler.Children) if (Ch(id) is { Alive: true, Female: false, Church: false }) { son = true; break; }
@@ -257,7 +257,7 @@ public sealed partial class Simulation
         if (cs.Depositions > 0 && v < 0)
         {
             double x = v * (Math.Pow(r.DepositionPrecedent, Math.Min(2, cs.Depositions)) - 1) * 0.5;
-            Add($"Kings have been deposed here before ({cs.Depositions})", x);
+            Add(b == null ? "" : $"Kings have been deposed here before ({cs.Depositions})", x);
         }
         return v;
     }
@@ -308,16 +308,21 @@ public sealed partial class Simulation
         var cands = Candidates(realm, dead, heir, line);
         if (cands.Count < 2) return;
         var ids = cands.Select(x => x.C.Id).ToList();
+        if (!ids.Contains(heir.Id)) return;
         var choice = Choose(realm, ids, heir.Id, line: line);
         double heirClaim = choice.Claims[ids.IndexOf(heir.Id)];
         bool contested = State.Countries[realm].Succession == OpenLaw && cands.Count(x => x.C != heir && OpenClaimant(dead, x.C)) > 0;
+        // A rival contests when he would (ambitious, pressing a claim of his own) or the heir is weak (a minor, a woman,
+        // abroad, a king elsewhere), and he is close in claim or already has backing.
+        bool heirWeak = !IsAdult(heir) || heir.Female || heir.Country != realm || (RealmRuledBy(heir.Id) is >= 0 and var o && o != realm);
         for (int i = 0; i < ids.Count && !contested; i++)
         {
             if (ids[i] == heir.Id) continue;
             var rival = cands[i].C;
             bool able = IsAdult(rival) || Champion(realm, rival) != null;
             if (!able) continue;
-            if (heirClaim - choice.Claims[i] < SR.ContestMargin || choice.Shares[i] >= SR.RivalBacking) contested = true;
+            bool would = heirWeak || rival.Has("ambitious") || Sx.Claims.Exists(x => x.Claimant == rival.Id && x.Realm == realm && x.Pressed && ClaimLive(x));
+            if (would && (heirClaim - choice.Claims[i] < SR.ContestMargin || choice.Shares[i] >= SR.RivalBacking)) contested = true;
         }
         if (!contested) return;
         OpenContest(realm, ids, heir, dead);
@@ -489,6 +494,19 @@ public sealed partial class Simulation
              $"The lords of {country.Name} set {FullName(heir)} aside and choose {FullName(winner)} ({tally}).", realm);
         ChronicleTag("contest", Importance.Major, null, new[] { heir.Id, winner.Id });
         if (!IsAdult(heir)) MakeCaptive(heir, realm, realm);
+    }
+
+    /// <summary>
+    /// Sets aside the ruler just crowned (the heir by law, in his first year) for another, as the lords do when they
+    /// choose a rival without a war: for a body that chooses (titles, assemblies) and tests.
+    /// </summary>
+    public void SetAsideHeir(int realm, Character winner, string why)
+    {
+        var country = State.Countries[realm];
+        var heir = RulerOf(realm);
+        if (heir == null || heir == winner || country.Reigns.Count == 0) return;
+        var dead = country.Reigns.Count >= 2 ? Ch(country.Reigns[^2].Ruler) ?? heir : heir;
+        SetAside(realm, heir, winner, dead, why);
     }
 
     /// <summary>Removes a reign that never truly began (a provisional heir set aside) and the counts it added.</summary>
@@ -669,9 +687,9 @@ public sealed partial class Simulation
         if (c.Alive) return;
         Sx.Captives.RemoveAll(x => x.Character == c.Id);
         foreach (var cl in Sx.Claims)
-            if (cl.Claimant == c.Id && cl.Pressed && ClaimHeir(c) is { } h && IsAdult(h) && RealmRuledBy(h.Id) < 0 && State.Countries[cl.Realm].Ruler != h.Id)
+            if (cl.Claimant == c.Id && cl.Pressed && ClaimHeir(c) is { } h && RealmRuledBy(h.Id) < 0 && State.Countries[cl.Realm].Ruler != h.Id)
             {
-                AddClaim(h.Id, cl.Realm, ClaimBasis.Inherited, pressed: true, from: cl.From >= 0 ? cl.From : c.Id);
+                AddClaim(h.Id, cl.Realm, ClaimBasis.Inherited, pressed: IsAdult(h), from: cl.From >= 0 ? cl.From : c.Id);
                 break;
             }
         foreach (var m in Sx.Minorities) if (m.Ruler == c.Id && m.End < 0) { m.End = State.Day; if (c.Cause == DeathCause.Murder) m.Usurped = true; }
@@ -760,6 +778,20 @@ public sealed partial class Simulation
         foreach (var lean in res.Leans)
             if (lean.Voter.Kind == VoterKind.Lord && lean.Choice == 1) backers.Add(lean.Voter.Id);
         RiseForClaimant(realm, claimant, backers, share, -1);
+    }
+
+    /// <summary>
+    /// The strongest claimant who could rise against the realm's ruler and the share of the lords who would back him
+    /// against the king as he stands (weakness counted): for warnings ("a party forms around…"). Null if none.
+    /// </summary>
+    public (Character? Claimant, double Share) StrongestParty(int realm)
+    {
+        var ruler = RulerOf(realm);
+        if (ruler == null || LordsOf(realm).Count == 0) return (null, 0);
+        var claimant = BestClaimant(realm, ruler, out var line, out _);
+        if (claimant == null) return (null, 0);
+        var res = Choose(realm, new List<int> { ruler.Id, claimant.Id }, ruler.Id, line: line, vulnerable: true);
+        return (claimant, res.ShareOf(claimant.Id));
     }
 
     /// <summary>The crown is already busy with a contest, a rising or a demand.</summary>

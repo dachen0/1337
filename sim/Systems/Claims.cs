@@ -110,7 +110,7 @@ public sealed partial class Simulation
             if (SuccessionOf(realm).FemaleRule == 0 && c.Female) return;
             picked.Add(c);
         }
-        Take(incumbent);
+        if (incumbent != null && incumbent.Alive) picked.Add(incumbent); // whoever wears the crown is a candidate
         if (State.Countries[realm].Succession == OpenLaw)
         {
             // Open succession: every adult son and brother of the dead ruler, equally.
@@ -182,18 +182,18 @@ public sealed partial class Simulation
         // Blood and law.
         bool open = country.Succession == OpenLaw;
         int rank = line.Law.IndexOf(c);
-        if (open && OpenClaimant(line.From, c)) Add($"{(Ch(c.Father) == line.From || Ch(c.Mother) == line.From ? "Son" : "Brother")} of {NameOf(line.From)}: an equal claim", r.HeirByLaw * 0.75);
-        else if (rank == 0) Add(country.Succession == SuccessionLaw.Elective ? "First choice of the electors" : "Heir under the law", r.HeirByLaw);
-        else if (rank == 1) Add(country.Succession == SuccessionLaw.Elective ? "Second choice of the electors" : "Second in line", r.SecondInLine);
-        else if (rank >= 2) Add($"{OrdinalWord(rank + 1)} in line", r.SecondInLine * Math.Pow(r.LineStep, rank - 1));
+        if (open && OpenClaimant(line.From, c)) Add(b == null ? "" : $"{(Ch(c.Father) == line.From || Ch(c.Mother) == line.From ? "Son" : "Brother")} of {NameOf(line.From)}: an equal claim", r.HeirByLaw * 0.75);
+        else if (rank == 0) Add(b == null ? "" : country.Succession == SuccessionLaw.Elective ? "First choice of the electors" : "Heir under the law", r.HeirByLaw);
+        else if (rank == 1) Add(b == null ? "" : country.Succession == SuccessionLaw.Elective ? "Second choice of the electors" : "Second in line", r.SecondInLine);
+        else if (rank >= 2) Add(b == null ? "" : $"{OrdinalWord(rank + 1)} in line", r.SecondInLine * Math.Pow(r.LineStep, rank - 1));
         else if (line.Other.IndexOf(c) is var orank && orank >= 0)
         {
             bool agnaticOther = country.Succession != SuccessionLaw.Agnatic;
-            Add(agnaticOther ? $"{OrdinalWord(orank + 1)} in the male line" : $"{OrdinalWord(orank + 1)} in the line through women",
+            Add(b == null ? "" : agnaticOther ? $"{OrdinalWord(orank + 1)} in the male line" : $"{OrdinalWord(orank + 1)} in the line through women",
                 r.SecondInLine * Math.Pow(r.LineStep, orank + (agnaticOther ? 0 : 1)));
         }
-        if (rank != 0 && RoyalAncestor(c, line.Kings, out var king, out int steps) && king != null)
-            Add($"Royal blood: {Kinship(steps, king.Female)} of {(king.Female ? "Queen" : "King")} {NameOf(king)}", r.RoyalBlood * Math.Pow(r.RoyalBloodStep, steps - 1));
+        if (RoyalAncestor(c, line.Kings, out var king, out int steps) && king != null)
+            Add(b == null ? "" : $"Royal blood: {Kinship(steps, king.Female)} of {(king.Female ? "Queen" : "King")} {NameOf(king)}", r.RoyalBlood * Math.Pow(r.RoyalBloodStep, steps - 1));
 
         // Sex.
         int ruling = line.From.House;
@@ -202,14 +202,14 @@ public sealed partial class Simulation
         if (c.Female)
         {
             double x = Math.Min(0, r.AWoman + r.QueenPrecedent * cs.Queens);
-            Add(cs.Queens > 0 ? $"A woman ({cs.Queens} queen{(cs.Queens > 1 ? "s have" : " has")} reigned)" : "A woman", x);
+            Add(b == null ? "" : cs.Queens > 0 ? $"A woman ({cs.Queens} queen{(cs.Queens > 1 ? "s have" : " has")} reigned)" : "A woman", x);
         }
 
         // Person.
         int age = AgeOf(c);
-        if (age < CR.MajorityAge) Add($"A minor ({age})", r.MinorPerYear * (CR.MajorityAge - age));
+        if (age < CR.MajorityAge) Add(b == null ? "" : $"A minor ({age})", r.MinorPerYear * (CR.MajorityAge - age));
         int lead = SkillOf(c, Skill.Leadership);
-        if (IsAdult(c) && lead > CR.Generation.SkillMean) Add($"Proven leader ({lead})", (lead - CR.Generation.SkillMean) * r.LeaderPerPoint);
+        if (IsAdult(c) && lead > CR.Generation.SkillMean) Add(b == null ? "" : $"Proven leader ({lead})", (lead - CR.Generation.SkillMean) * r.LeaderPerPoint);
         if (c.Has("mad")) Add("Mad", r.MadOrIll);
         else if (c.Has("ill")) Add("Ill", r.MadOrIll * 0.5);
 
@@ -219,7 +219,7 @@ public sealed partial class Simulation
             var reign = country.Reigns[^1];
             Add("Crowned and anointed", r.Crowned);
             double years = (State.Day - reign.Start) / 365.0;
-            if (years >= 1) Add($"Reigned {years:F0} years", Math.Min(r.ReignCap, years * r.ReignPerYear));
+            if (years >= 1) Add(b == null ? "" : $"Reigned {years:F0} years", Math.Min(r.ReignCap, years * r.ReignPerYear));
             if (IsUsurpation(reign.How) && years < r.UsurperYears) Add("A usurper", r.Usurper * (1 - years / r.UsurperYears));
         }
         foreach (var cl in Sx.Claims)
@@ -230,15 +230,15 @@ public sealed partial class Simulation
             switch (cl.Basis)
             {
                 case ClaimBasis.Deposed:
-                    Add(cl.From == c.Id || cl.From < 0 ? $"Deposed {(c.Female ? "queen" : "king")} ({new Date(cl.Since).Year})"
-                                                       : $"Heir of the deposed {NameOf(from!)}", r.DeposedKing * fade); break;
-                case ClaimBasis.SwornHeir: Add($"Sworn heir ({new Date(cl.Since).Year})", r.SwornHeir); break;
-                case ClaimBasis.LostContest: Add($"Lost the contest of {new Date(cl.Since).Year}", r.LostContest * fade); break;
-                case ClaimBasis.Inherited: Add(from != null ? $"Heir to the claim of {NameOf(from)}" : "An inherited claim", r.InheritedClaim * fade); break;
+                    Add(b == null ? "" : cl.From == c.Id || cl.From < 0 ? $"Deposed {(c.Female ? "queen" : "king")} ({new Date(cl.Since).Year})"
+                                                       : from != null ? $"Heir of the deposed {NameOf(from)}" : "Heir of a deposed king", r.DeposedKing * fade); break;
+                case ClaimBasis.SwornHeir: Add(b == null ? "" : $"Sworn heir ({new Date(cl.Since).Year})", r.SwornHeir); break;
+                case ClaimBasis.LostContest: Add(b == null ? "" : $"Lost the contest of {new Date(cl.Since).Year}", r.LostContest * fade); break;
+                case ClaimBasis.Inherited: Add(b == null ? "" : from != null ? $"Heir to the claim of {NameOf(from)}" : "An inherited claim", r.InheritedClaim * fade); break;
             }
         }
         int rules = RealmRuledBy(c.Id);
-        if (rules >= 0 && rules != realm) Add($"Rules {CountryName(rules)}", r.RulesOther);
+        if (rules >= 0 && rules != realm) Add(b == null ? "" : $"Rules {CountryName(rules)}", r.RulesOther);
         if (c.Culture != country.PrimaryCulture) Add("Foreign", r.Foreign);
         return v;
     }

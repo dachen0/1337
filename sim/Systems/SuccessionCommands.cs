@@ -47,7 +47,7 @@ public sealed partial class Simulation
         switch (d.Aim)
         {
             case RisingAim.Crown when Ch(d.Claimant) is { } c:
-                b.Note($"{NameOf(RulerOf(d.Realm)!)} gives up the crown to {FullName(c)}; he is imprisoned or exiled.");
+                b.Note($"{RulerName(d.Realm)} gives up the crown to {FullName(c)}; he is imprisoned or exiled.");
                 break;
             case RisingAim.Crown:
                 b.Note($"A council of the lords governs beside the king for {SR.CouncilYears} years.");
@@ -182,7 +182,7 @@ public sealed partial class Simulation
         foreach (var cl in Sx.Claims) if (cl.Claimant == b.Claimant && cl.Realm == b.Realm) { cl.Backer = b.Country; cl.Pressed = IsAdult(c); }
         foreach (var rs in Sx.Risings)
             if (rs.Crown == b.Realm && rs.Claimant == b.Claimant && rs.Outcome == 0 && WarBetween(rs.Country, b.Realm) is { } w && SideOf(w, b.Country) == 0
-                && CannotDeclareWar(b.Country, b.Realm) == null)
+                && CannotJoinThroneWar(b.Country, b.Realm) == null)
                 JoinWar(w, b.Country, attackers: true);
         Post(MessageKind.Info, $"{CountryName(b.Country)} backs the claim of {FullName(c)} to the crown of {CountryName(b.Realm)}.", b.Country, b.Realm);
         return CommandResult.Done($"We back {NameOf(c)}");

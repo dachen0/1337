@@ -35,6 +35,13 @@ public sealed partial class Simulation
     /// <summary>The war of a rising, fought or suspended by a truce (a war for the throne may be), or null.</summary>
     War? RisingWar(int faction, int crown) => WarBetween(faction, crown) ?? DisputeBetween(faction, crown);
 
+    /// <summary>Why a foreign ruler cannot join a war for another's throne (null if it can): it could not declare war, or holds a truce.</summary>
+    public string? CannotJoinThroneWar(int c, int crown) =>
+        CannotDeclareWar(c, crown) ?? (TruceBetween(c, crown) != null ? $"We hold a truce with {CountryName(crown)}" : null);
+
+    /// <summary>The ruler's name, or "the crown" if there is none.</summary>
+    public string RulerName(int country) => RulerOf(country) is { } r ? NameOf(r) : "the crown";
+
     /// <summary>The latest rising of a rebel country, ended or not.</summary>
     public Rising? RisingRecord(int faction)
     {
@@ -185,7 +192,7 @@ public sealed partial class Simulation
     /// A lord has decided to rise (<see cref="ConsiderRevolt"/>): the rising's aim is fixed and its demand put to the
     /// crown. The AI crown answers at once; the player's crown has <c>demand_answer_days</c>. Returns true.
     /// </summary>
-    internal bool RiseOrDemand(Lord leader, List<int> rebels)
+    public bool RiseOrDemand(Lord leader, List<int> rebels)
     {
         var plan = PlanRising(leader, rebels);
         return Demand(plan);
@@ -242,7 +249,7 @@ public sealed partial class Simulation
         string with = d.Rebels.Count > 1 ? $" and {d.Rebels.Count - 1} other lord{(d.Rebels.Count > 2 ? "s" : "")}" : "";
         return d.Aim switch
         {
-            RisingAim.Crown when Ch(d.Claimant) is { } c => $"{who}{with} demand that {NameOf(RulerOf(d.Realm)!)} give up the crown to {FullName(c)}",
+            RisingAim.Crown when Ch(d.Claimant) is { } c => $"{who}{with} demand that {RulerName(d.Realm)} give up the crown to {FullName(c)}",
             RisingAim.Crown => $"{who}{with} demand that the king govern with a council of the lords",
             RisingAim.Independence => $"{who}{with} demand to leave the realm of {CountryName(d.Realm)}",
             _ => $"{who}{with} demand redress of their grievances",
@@ -351,7 +358,7 @@ public sealed partial class Simulation
     internal string SuccessionProposalText(Proposal p)
     {
         if (p.Kind == ProposalKind.LordsDemand)
-            return Sx.Demands.Find(x => x.Id == p.Subject) is { } d ? DemandTitle(d) : "The lords' demand";
+            return Sx.Demands.Find(x => x.Id == p.Subject) is { } d ? $"hears its lords' demand: {DemandTitle(d)}" : "hears its lords' demand";
         return Ch(p.Subject) is { } c && FindDispute(p.WarId) is { } w
             ? $"asks us to back the claim of {FullName(c)} to the crown of {CountryName(w.Defender)}"
             : "asks us to back a claimant";
@@ -368,7 +375,7 @@ public sealed partial class Simulation
         if (w == null) return "The war for the throne is no longer being fought";
         if (Ch(p.Subject) is not { Alive: true } c) return "The claimant is dead";
         if (SideOf(w, p.To) != 0) return "We are in that war already";
-        return CannotDeclareWar(p.To, w.Defender);
+        return CannotJoinThroneWar(p.To, w.Defender);
     }
 
     internal void SuccessionProposalReasons(Proposal p, Breakdown b)
@@ -512,7 +519,7 @@ public sealed partial class Simulation
         var cs = SuccessionOf(crown);
         cs.CouncilUntil = State.Day + SR.CouncilYears * 365;
         GrantRedress(crown, lords, "a council of the lords will govern with the king");
-        Post(MessageKind.Major, $"A council of the lords now governs {CountryName(crown)} beside {NameOf(RulerOf(crown)!)} until {new Date(cs.CouncilUntil).Year}.", crown);
+        Post(MessageKind.Major, $"A council of the lords now governs {CountryName(crown)} beside {RulerName(crown)} until {new Date(cs.CouncilUntil).Year}.", crown);
         ChronicleTag("council", Importance.Major);
     }
 
@@ -673,7 +680,7 @@ public sealed partial class Simulation
     /// (only from the edge: <see cref="CanLeave"/>); redress: terms or attainder, never a new realm; the crown: the
     /// claimant crowned (or a council) when the rebels are well ahead, the claimant made heir near a draw, else attainder.
     /// </summary>
-    internal void EndRising(int rebel, int crown, bool atPeace)
+    public void EndRising(int rebel, int crown, bool atPeace)
     {
         var cr = RealmOf(rebel);
         var rs = RisingOf(rebel);
@@ -755,7 +762,7 @@ public sealed partial class Simulation
         if (claimant != null && claimant.Alive)
         {
             AddClaim(claimant.Id, crown, ClaimBasis.SwornHeir, pressed: false);
-            Post(MessageKind.Major, $"The war for the crown of {CountryName(crown)} ends in a compromise: {FullName(claimant)} is sworn heir to {NameOf(RulerOf(crown)!)}.", crown);
+            Post(MessageKind.Major, $"The war for the crown of {CountryName(crown)} ends in a compromise: {FullName(claimant)} is sworn heir to {RulerName(crown)}.", crown);
             ChronicleTag("compromise", Importance.Major, null, new[] { claimant.Id });
         }
     }
@@ -816,7 +823,7 @@ public sealed partial class Simulation
     {
         foreach (var rs in Sx.Risings)
         {
-            if (rs.Crown != crown || rs.Outcome != 0 || rs.Aim != RisingAim.Crown) continue;
+            if (rs.Crown != crown || rs.Outcome != 0 || rs.Aim != RisingAim.Crown || Ch(rs.Claimant) is not { Alive: true }) continue;
             if (WarBetween(rs.Country, crown) is not { } w || w.Attackers.Count > 1) continue;
             if (!Rng.Chance(SR.BackerChance)) continue;
             int best = -1;
@@ -824,7 +831,7 @@ public sealed partial class Simulation
             foreach (int n in Neighbours(crown))
             {
                 if (n == rs.Country || !State.Countries[n].Alive || AtWarAny(n) || SideOf(w, n) != 0) continue;
-                if (CannotDeclareWar(n, crown) != null) continue;
+                if (CannotJoinThroneWar(n, crown) != null) continue;
                 double v = -Opinion(n, crown) + (Ch(rs.Claimant) is { } c && RulerOf(n) is { } nr && (nr.House == c.House || CloseKinOf(nr, c)) ? 30 : 0);
                 if (v > bestV) { bestV = v; best = n; }
             }

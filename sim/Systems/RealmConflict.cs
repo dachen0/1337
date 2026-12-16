@@ -185,7 +185,7 @@ public sealed partial class Simulation
     /// is not the leader's head rules the rebel country in its place; <paramref name="counted"/>: the rising was
     /// already counted when its demand was made.
     /// </summary>
-    internal int Revolt(Lord leader, List<int> rebels, RisingPlan? plan = null, bool counted = false)
+    public int Revolt(Lord leader, List<int> rebels, RisingPlan? plan = null, bool counted = false)
     {
         int crown = leader.Realm;
         var head = LordHead(leader)!;
@@ -465,7 +465,10 @@ public sealed partial class Simulation
         var rebel = State.Countries[rebelId];
         var head = rebel.Ruler >= 0 ? Ch(rebel.Ruler) : null;
         // A rising for a claimant is led by a lord's house, not the claimant's: that house comes back as the lordship.
-        int house = RisingRecord(rebelId)?.LeaderHouse is int lh && lh >= 0 ? lh : head?.House ?? -1;
+        // (If that house has died out meanwhile, nobody comes back as the lordship: the lands stay the crown's.)
+        int house = RisingRecord(rebelId)?.LeaderHouse is int lh && lh >= 0
+            ? (HouseById(lh) is { Extinct: false } lhh && Ch(lhh.Head) is { Alive: true } ? lh : -1)
+            : head?.House ?? -1;
         var lands = ProvincesOf(rebelId).ToList();
         RisingClosed(rebelId, 3);
         cr.RebelOutcome = 3;
