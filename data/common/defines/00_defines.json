@@ -22,7 +22,6 @@
   "area_factor_max": 2.5,
   "manpower_per_pop": 1.0,          // men per 1k pops, times the class "manpower" factor
   "manpower_recovery_months": 60,   // months to refill an empty manpower pool
-  "debt_interest": 0.01,            // monthly interest on negative treasury
 
   // Population
   "base_pop_growth": 0.003,         // yearly

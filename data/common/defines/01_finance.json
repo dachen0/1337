@@ -29,11 +29,29 @@
   "lender_class": "burghers",
   "lender_towns":   { "name": "Towns",        "base_rate": 0.08, "depth": 0.3, "term_months": 24, "closed_above": 0.7, "coin_premium": 0.0,  "use_premium": 0.08 },
   "lender_bankers": { "name": "Bankers",      "base_rate": 0.15, "depth": 8.0, "term_months": 12, "closed_above": 0.5, "coin_premium": 0.15, "use_premium": 0.10 },
-  "lender_forced":  { "name": "Forced loans", "base_rate": 0.15, "depth": 0.04, "term_months": 12, "closed_above": 1e9, "coin_premium": 0.0, "use_premium": 0.0, "standing": false },
+  // Forced loans: the depth is a share of a year of what the propertied classes produce (forced_classes), the most
+  // they can be made to lend. Research: Edward III's seizure of wool in 1337 (the Dordrecht bonds) took about a year
+  // of ordinary revenue from the merchants and growers, and was repaid slowly and in part [U]; subjects, the clergy
+  // and the Jews were the usual victims. Calibrated to about a year of the crown's revenue (E).
+  "lender_forced":  { "name": "Forced loans", "base_rate": 0.15, "depth": 0.12, "term_months": 12, "closed_above": 1e9, "coin_premium": 0.0, "use_premium": 0.0, "standing": false },
+  "forced_classes": [ "nobles", "clergy", "burghers" ],
+  // Their anger at full use of what they can lend (scaled by the share taken); merchants were squeezed hardest (E).
+  "forced_loan_satisfaction": { "nobles": -0.1, "clergy": -0.1, "burghers": -0.2 },
   "bank_count": 8,
   // Credit standing: extra rate (per year) for each reason. Research: England owed 2.5 years of revenue in 1433 and
   // 5.7 in 1449; lenders stop at max_debt_years of revenue (forced loans have no such limit).
   "max_debt_years": 3.0,
+  // The credit limit is max_debt_years of the crown's revenue as its lenders judge it (a slow average over
+  // credit_revenue_months), less a share for its record of defaults and arrears, plus a little for loans repaid on time.
+  "credit_revenue_months": 12,
+  "credit_limit_memory_cut": 0.5,    // a fresh default (memory 1) halves it
+  "credit_limit_record": 0.25, "credit_limit_record_max": 0.5,
+  // Research: England owed about 6 years of revenue in 1449 (£372k, Brayson [V]) when its credit collapsed; beyond
+  // that no crown serviced its debts. Above debt_ceiling_years the crown suspends payment (a default), and it does so
+  // too once suspend_share of a month's interest cannot be paid (Edward III stopped paying the Bardi and Peruzzi in
+  // 1339-40 when the wool subsidy failed [V]).
+  "debt_ceiling_years": 6,
+  "suspend_share": 0.5,
   "debt_premium": 0.03,              // per year of revenue owed
   "war_premium": 0.02,
   "default_premium": 0.10,           // times the memory of defaults (1 just after a repudiation)
@@ -52,7 +70,21 @@
   "ruin_production": -0.2,
   "ruin_satisfaction": -0.3,
   "ruin_half_life_years": 4,
-  "forced_satisfaction": -0.15,      // whole realm, while forced loans equal a year of the crown's establishment
+
+  // ---- Arrears: when no one will lend, the shortfall goes unpaid, first the household, the pensions and the
+  // garrisons, then the army's pay; what is owed is paid from the first surplus, or written off at a cost. Research:
+  // household and wardrobe debts ran for years under Edward III and Henry VI (E); "arrears were normal" and the
+  // Dutch paid every 42 days (early_modern_state_and_war.md [WP]); the Army of Flanders mutinied 45 times in 1572-1609,
+  // after a year or more without pay [WP]; unpaid companies lived off the land (the routiers after 1360) [U].
+  "household_arrears_months": 12,
+  "household_arrears_satisfaction": { "nobles": -0.15, "clergy": -0.1 },
+  "unpaid_grace_months": 1,         // a month's delay is the normal interval of pay
+  "unpaid_desertion": 0.02,         // a month, per month of pay owed beyond the grace: 2 months 2%, a year 22% a month (E)
+  "unpaid_months_max": 12,          // research: mutiny after about 12 months of arrears
+  "unpaid_morale": -0.05,           // army morale per month owed beyond the grace
+  "unpaid_plunder": 0.5,            // devastation a month by unpaid men abroad, at full raiding strength (raids: 2.0)
+  "write_off_men_per_month": 0.1, "write_off_men_max": 0.6,
+  "write_off_memory": 0.3,          // default memory per year of revenue written off
 
   // ---- Retrenchment and largesse. Research: household ordinances (1318, 1445, 1478) and acts of resumption of royal
   // grants (1450-56) cut the ordinary charges at the cost of the courtiers' and lords' goodwill; gifts, feasts and pious
@@ -97,5 +129,6 @@
   "ai_default_chance": 0.05,
   "ai_debase_chance": 0.05,
   "ai_debase_floor": 0.45,
-  "ai_restore_chance": 0.3
+  "ai_restore_chance": 0.3,
+  "ai_write_off_months": 12
 }

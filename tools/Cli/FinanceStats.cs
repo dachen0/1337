@@ -91,3 +91,112 @@ static class FinanceInspect
         }
     }
 }
+
+/// <summary>
+/// `finance-probe [--seed 1] [--world earth] [--play TAG] [--years 20]`: the crowns' budgets at the start (how many
+/// spend more than they take, how soon the treasury would be empty), the AI's armies over the first year of peace, and
+/// with --play a passive player (no commands) run for some years: debt, arrears, army and the share of finance lines
+/// in the player's message log.
+/// </summary>
+static class FinanceProbe
+{
+    public static int Run(Dictionary<string, string> opts, Func<Sim.Data.GameData> load)
+    {
+        var data = load();
+        ulong seed = ulong.Parse(opts.GetValueOrDefault("seed", "1"), CultureInfo.InvariantCulture);
+        var sim = Simulation.NewGame(data, seed);
+        var alive = sim.State.Countries.Where(c => c.Alive).ToList();
+        int deficit = 0, armyAbove = 0, marginal = 0, empty6 = 0;
+        var months = new List<double>();
+        double men = 0, pop = 0;
+        foreach (var c in alive)
+        {
+            double inc = sim.CountryIncome(c.Id), exp = sim.CountryExpenses(c.Id), army = sim.ArmyUpkeep(c.Id);
+            if (exp > inc) deficit++;
+            if (exp > inc + 0.02 * Math.Max(1, inc)) marginal++;
+            if (army > inc) armyAbove++;
+            if (exp > inc)
+            {
+                double m = c.Treasury / (exp - inc);
+                months.Add(m);
+                if (m < 6) empty6++;
+            }
+            pop += sim.CountryPopulation(c.Id);
+        }
+        foreach (var a in sim.State.Armies) men += a.Men;
+        months.Sort();
+        Console.WriteLine($"Start {sim.Date}: {alive.Count} realms; {deficit} spend more than they take ({marginal} by more than 2% of income); " +
+                          $"army upkeep above income in {armyAbove}; {empty6} would empty the treasury within six months" +
+                          (months.Count > 0 ? $" (median {months[months.Count / 2]:F1} months)" : "") + ".");
+        Console.WriteLine($"  men under arms {men:F0} ({100 * men / Math.Max(1, pop * 1000):F3}% of {pop / 1000:F1}M people), {sim.State.Armies.Count} armies, " +
+                          $"{alive.Count(c => sim.AtWarAny(c.Id))} realms at war");
+
+        string? tag = opts.GetValueOrDefault("play");
+        int player = tag != null ? sim.State.Countries.FindIndex(c => c.Tag.Equals(tag, StringComparison.OrdinalIgnoreCase)) : -1;
+        if (tag != null && player < 0) { Console.Error.WriteLine($"No country with tag {tag}"); return 1; }
+        if (player >= 0) sim.State.PlayerCountry = player;
+
+        // The first year: the AI's armies at peace the whole year, January to January.
+        bool verbose = opts.ContainsKey("verbose");
+        string Budget(Country c) => $"{c.Tag} {sim.ProvincesOf(c.Id).Count}p inc {c.LastIncome:F1} exp {c.LastExpenses:F1} army {sim.ArmyUpkeep(c.Id):F1} " +
+                                    $"tre {c.Treasury:F0} chest {sim.D.AiWarChestYears * 12 * c.LastIncome:F0} budget {sim.AiMilitaryBudget(c):F2} target {sim.ArmyTarget(c.Id)} est {sim.Establishment(c.Id):F1} loans {c.Finance.Loans.Count}";
+        var startBudget = sim.State.Countries.Select(c => c.Alive ? Budget(c) : "").ToArray();
+        var startMen = new double[sim.State.Countries.Count];
+        foreach (var a in sim.State.Armies) startMen[a.Owner] += a.Men;
+        var everAtWar = new bool[sim.State.Countries.Count];
+        for (int i = 0; i < 365; i++)
+        {
+            sim.Tick();
+            if (sim.Date.Day == 1) foreach (var c in alive) if (sim.AtWarAny(c.Id)) everAtWar[c.Id] = true;
+        }
+        var endMen = new double[sim.State.Countries.Count];
+        foreach (var a in sim.State.Armies) endMen[a.Owner] += a.Men;
+        double m0 = 0, m1 = 0;
+        int peaceRealms = 0, within20 = 0, withArmy = 0;
+        foreach (var c in alive)
+        {
+            if (everAtWar[c.Id] || !c.Alive || c.Id == player) continue;
+            peaceRealms++;
+            m0 += startMen[c.Id];
+            m1 += endMen[c.Id];
+            if (startMen[c.Id] > 0) withArmy++;
+            if (Math.Abs(endMen[c.Id] - startMen[c.Id]) <= 0.2 * Math.Max(1000, startMen[c.Id])) within20++;
+            else if (verbose) Console.WriteLine($"  {startMen[c.Id]:F0} -> {endMen[c.Id]:F0}: {startBudget[c.Id]}\n      now {Budget(c)}");
+        }
+        Console.WriteLine($"First year, {peaceRealms} AI realms at peace throughout ({withArmy} with an army at the start): men {m0:F0} -> {m1:F0} " +
+                          $"({(m0 > 0 ? 100 * (m1 - m0) / m0 : 0):+0;-0}%); {within20} within 20% (or a regiment) of where they began.");
+
+        if (player < 0) return 0;
+        int years = int.Parse(opts.GetValueOrDefault("years", "20"), CultureInfo.InvariantCulture);
+        int firstSerial = 0, financeLines = 0, lines = 0;
+        for (int y = 1; y < years; y++)
+        {
+            for (int i = 0; i < 365; i++) sim.Tick();
+            if (y % 5 == 4 || y == years - 1) Report(sim, player);
+        }
+        foreach (var m in sim.Messages)
+        {
+            if (m.Serial <= firstSerial || !m.Countries.Contains(player)) continue;
+            lines++;
+            if (IsFinance(m.Text)) financeLines++;
+        }
+        Console.WriteLine($"Message log of {tag}: {lines} lines kept, {financeLines} of them about money ({100.0 * financeLines / Math.Max(1, lines):F0}%).");
+        return 0;
+    }
+
+    static bool IsFinance(string t) =>
+        t.Contains("borrow", StringComparison.OrdinalIgnoreCase) || t.Contains("loan", StringComparison.OrdinalIgnoreCase) ||
+        t.Contains("treasury", StringComparison.OrdinalIgnoreCase) || t.Contains("arrears", StringComparison.OrdinalIgnoreCase) ||
+        t.Contains("debt", StringComparison.OrdinalIgnoreCase) || t.Contains("unpaid", StringComparison.OrdinalIgnoreCase);
+
+    static void Report(Simulation sim, int c)
+    {
+        var country = sim.C(c);
+        double men = sim.ArmiesOf(c).Sum(a => a.Men);
+        Console.WriteLine($"  {sim.Date}: {country.Name} income {country.LastIncome:F1}, expenses {country.LastExpenses:F1} (army {sim.ArmyUpkeep(c):F1}, " +
+                          $"interest {sim.MonthlyInterest(c):F1}), treasury {country.Treasury:F0}, debt {sim.TotalDebt(c):F0} " +
+                          $"({sim.TotalDebt(c) / Math.Max(1, 12 * country.LastIncome):F2} years), {men:F0} men" + Extra(sim, c));
+    }
+
+    static string Extra(Simulation sim, int c) => "";
+}

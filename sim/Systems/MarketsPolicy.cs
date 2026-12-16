@@ -314,7 +314,7 @@ public sealed partial class Simulation
     {
         int ng = Data.MarketGoods.Count;
         var country = State.Countries[c];
-        double need = AtWarAny(c) || country.Treasury < 0 ? 2 : 1;
+        double need = AtWarAny(c) || InFinancialStraits(c) ? 2 : 1;
         double w = D.AiDutyAngerWeight / need;
         for (int dir = 0; dir < 2; dir++)
         {

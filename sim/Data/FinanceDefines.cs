@@ -86,8 +86,45 @@ public sealed partial class Defines
     public double RuinProduction = -0.2;
     public double RuinSatisfaction = -0.3;
     public double RuinHalfLifeYears = 4;
-    /// <summary>Satisfaction of the whole realm while forced loans equal a year of revenue (scaled by the share).</summary>
-    public double ForcedSatisfaction = -0.15;
+    /// <summary>
+    /// Pop classes forced loans are taken from: a year of what they produce, times the forced lender's depth, is all
+    /// they can be made to lend. Their satisfaction at full use of it (scaled by the share used).
+    /// </summary>
+    public List<string> ForcedClasses = new();
+    public Dictionary<string, double> ForcedLoanSatisfaction = new();
+
+    // --- Credit limit, arrears and unpaid troops ---
+    /// <summary>Months over which lenders average the crown's revenue (for the credit limit and the ceiling of debt).</summary>
+    public double CreditRevenueMonths = 12;
+    /// <summary>Share of the credit limit lost per unit of default memory (1 just after a default).</summary>
+    public double CreditLimitMemoryCut = 0.5;
+    /// <summary>Years of revenue added to the limit per year of revenue repaid on time (a decaying record), up to the maximum.</summary>
+    public double CreditLimitRecord = 0.25;
+    public double CreditLimitRecordMax = 0.5;
+    /// <summary>Debts above this many years of revenue cannot be serviced: the crown suspends payment (a default).</summary>
+    public double DebtCeilingYears = 6;
+    /// <summary>The crown suspends payment once this share of a month's interest cannot be paid.</summary>
+    public double SuspendShare = 0.5;
+    /// <summary>Household, court and garrison wages are left unpaid for at most this many months of their bill.</summary>
+    public double HouseholdArrearsMonths = 12;
+    /// <summary>Satisfaction per class when household arrears reach their cap (fees and pensions unpaid), scaled below it.</summary>
+    public Dictionary<string, double> HouseholdArrearsSatisfaction = new();
+    /// <summary>Months of pay owed that men take as the normal delay: no extra desertion or loss of morale below it.</summary>
+    public double UnpaidGraceMonths = 1;
+    /// <summary>Desertion a month for each month of pay owed beyond the grace, growing up to the months given.</summary>
+    public double UnpaidDesertion = 0.02;
+    public double UnpaidMonthsMax = 12;
+    /// <summary>Army morale per month of pay owed beyond the grace (up to the same months).</summary>
+    public double UnpaidMorale = -0.05;
+    /// <summary>Devastation a month that unpaid men abroad do where they stand, at full raiding strength and long arrears.</summary>
+    public double UnpaidPlunder = 0.5;
+    /// <summary>Writing off pay: share of the men owed it who leave, per month owed, up to the maximum.</summary>
+    public double WriteOffMenPerMonth = 0.1;
+    public double WriteOffMenMax = 0.6;
+    /// <summary>Default memory per year of revenue of arrears written off (lenders hear of it).</summary>
+    public double WriteOffMemory = 0.3;
+    /// <summary>The AI writes off arrears in peace that its surplus would take longer than this many months to pay.</summary>
+    public double AiWriteOffMonths = 12;
 
     // --- Retrenchment and largesse ---
     /// <summary>A retrenchment cuts the establishment to this share of current revenue (if it was higher).</summary>

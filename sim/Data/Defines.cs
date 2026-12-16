@@ -25,7 +25,6 @@ public sealed partial class Defines
     public double AreaFactorMax = 2.5;
     public double ManpowerPerPop = 1.0;
     public int ManpowerRecoveryMonths = 60;
-    public double DebtInterest = 0.01;
 
     // --- Population ---
     public double BasePopGrowth = 0.003;
