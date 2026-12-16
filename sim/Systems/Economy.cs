@@ -85,13 +85,13 @@ public sealed partial class Simulation
     /// <summary>Yearly growth rate of a pop group, including crowding and unemployment.</summary>
     public double PopGrowthRate(int p, PopGroup g, Breakdown? b = null) =>
         PopGrowthRate(g, ProvinceMod(p, ModKeys.PopGrowth), PopCapacity(p), TotalPop(p), Jobs(p).UnemployedShare(g.Class),
-            State.Provinces[p].Hunger, b);
+            State.Provinces[p].Hunger, b, p);
 
     /// <summary>Extra yearly deaths in a group from hunger (0..1): the poor die first (Harvest.cs).</summary>
     public double FamineDeathRate(PopGroup g, double hunger) =>
         hunger > 0 ? D.FamineMortality * ClassOf(g).FamineVulnerability * hunger * hunger : 0;
 
-    double PopGrowthRate(PopGroup g, double growthMod, double capacity, double totalPop, double unemployed, double hunger, Breakdown? b = null)
+    double PopGrowthRate(PopGroup g, double growthMod, double capacity, double totalPop, double unemployed, double hunger, Breakdown? b = null, int p = -1)
     {
         var cls = ClassOf(g);
         double rate = D.BasePopGrowth + cls.Growth;
@@ -117,6 +117,7 @@ public sealed partial class Simulation
             b?.Add($"Hunger {hunger * 100:F0}%: fewer births", births);
             b?.Add($"Hunger {hunger * 100:F0}%: deaths", -deaths);
         }
+        if (p >= 0) rate += WagesGrowth(p, g, b); // wages: living standards move births and deaths (Wages.cs)
         return rate;
     }
 
@@ -173,6 +174,7 @@ public sealed partial class Simulation
             b?.Pct("Taxes remitted in the famine", D.RemitTaxesSatisfaction);
         }
         t += FinanceClassSatisfaction(c.Id, g.Class, p, b);
+        t += WagesSatisfaction(p, g, b); // wages: living standard against what people expect, and want (Wages.cs)
         t += double.IsNaN(provinceMod) ? ProvinceMod(p, ModKeys.Satisfaction, b) : provinceMod;
         return Math.Clamp(t, 0, 1);
     }
@@ -192,6 +194,7 @@ public sealed partial class Simulation
             // Employment at the start of the month, before anyone grows.
             var jobs = Jobs(p);
             double hunger = ps.Hunger;
+            PrepareLiving(p); // wages: this month's division, once for all the province's groups
             foreach (var g in ps.Pops)
             {
                 double unemployed = jobs.UnemployedShare(g.Class);
@@ -202,7 +205,7 @@ public sealed partial class Simulation
                     State.FamineDeaths += dead;
                     if (ps.Owner >= 0) Ledger.Track("famine_deaths", dead, ps.Owner);
                 }
-                g.Size += g.Size * PopGrowthRate(g, growthMod, capacity, total, unemployed, hunger) / 12.0;
+                g.Size += g.Size * PopGrowthRate(g, growthMod, capacity, total, unemployed, hunger, null, p) / 12.0;
                 if (owner != null)
                     g.Satisfaction += (SatisfactionTarget(owner, g, satMod, unemployed, p, null) - g.Satisfaction) * D.SatisfactionDrift;
             }
@@ -350,7 +353,7 @@ public sealed partial class Simulation
         b?.Add("Army upkeep", army);
         if (buildings > 0) b?.Add("Building upkeep", buildings);
         if (interest > 0) b?.Add("Interest on debt", interest);
-        return army + buildings + interest + FinanceExpenses(c, b);
+        return army + buildings + interest + FinanceExpenses(c, b) + WagesExpenses(c, b);
     }
 
     public double CountryMaxManpower(int c)

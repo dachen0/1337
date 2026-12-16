@@ -915,7 +915,7 @@ public sealed partial class Simulation
             if (net.Port[m] >= 0 && Map.Provinces[p].Coastal) w.SeaCap[m] += pop * D.PortLoadsPerPop;
 
             var j = Jobs(p);
-            double eff = double.NaN, days = net.DaysToTown[p];
+            double eff = double.NaN, days = net.DaysToTown[p], lf = LandFactorOf(p, j); // wages: land output per hand (Wages.cs)
             foreach (var f in j.Fills)
             {
                 var slot = j.Slots[f.Slot];
@@ -926,7 +926,7 @@ public sealed partial class Simulation
                 }
                 if (slot.Good < 0 || slot.Food > 0) continue;
                 if (double.IsNaN(eff)) eff = Math.Max(0, 1 + ProvinceMod(p, ModKeys.ProductionEfficiency) + DevastationOutputFactor(p) - 1);
-                double u = f.Workers * slot.Output * sat[f.Class] * eff;
+                double u = f.Workers * slot.Output * sat[f.Class] * eff * (slot.Origin == JobOrigin.Land ? lf : 1);
                 int i = m * ng + slot.Good;
                 if (t != null && t.Input >= 0)
                 {

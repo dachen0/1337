@@ -98,13 +98,19 @@ public sealed partial class Simulation
         if (count <= 0) { b?.Note("No food jobs here"); return 0; }
         double y = State.Provinces[p].HarvestFactor;
         double sum = 0;
+        double lf = LandFactorOf(p, j); // wages: more food per hand where land is plentiful (Wages.cs)
         for (int s = 0; s < j.Slots.Length; s++)
         {
             var slot = j.Slots[s];
             if (slot.Food <= 0 || j.Filled[s] <= 0) continue;
-            double v = j.Filled[s] * slot.Food * (actual ? Math.Max(0, 1 + slot.Weather * (y - 1)) : 1);
+            double v = j.Filled[s] * slot.Food * (actual ? Math.Max(0, 1 + slot.Weather * (y - 1)) : 1) * (slot.Origin == JobOrigin.Land ? lf : 1);
             sum += v;
             b?.Base($"{slot.Source} ({Breakdown.Num(j.Filled[s], 1)}k workers × {Breakdown.Num(slot.Food, 1)})", v);
+        }
+        if (WagesOn)
+        {
+            if (lf != 1) b?.Note($"Land to spare: {Breakdown.Num(LandPerHand(p), 2)} hands per holding, ×{Breakdown.Num(lf, 2)} per hand (in the lines above)");
+            return sum;
         }
         double spare = 1 - filled / count;
         if (spare > 1e-9 && D.FoodLandAbundance != 0)

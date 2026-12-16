@@ -113,6 +113,7 @@ public sealed partial class Simulation
 
         sim.InitHarvest();
         sim.InitMarkets(); // markets (Markets.cs): nothing unless markets_enabled
+        sim.InitWages(); // wages (Wages.cs): nothing unless wages_enabled
         // Settle satisfaction at its target and fill caches so the first month is not a jump.
         for (int p = 0; p < st.Provinces.Length; p++)
             foreach (var g in st.Provinces[p].Pops)
@@ -204,6 +205,7 @@ public sealed partial class Simulation
     {
         Run("markets", MonthlyMarkets); // before the harvest: food arriving this month is eaten this month
         Run("harvest", MonthlyHarvest);
+        Run("wages", MonthlyWages); // wages (Wages.cs): land factor, rents and serfdom (January), migration
         Run("monthly_population", MonthlyPopulation);
         Run("monthly_economy", MonthlyEconomy);
         Run("finance", MonthlyFinance);
