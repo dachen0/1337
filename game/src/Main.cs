@@ -117,6 +117,8 @@ public partial class Main : Node
         EnabledMods = args.TryGetValue("mods", out var m)
             ? m.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
             : Paths.LoadSettings().Mods;
+        // --world=<id> plays a world from worlds/<id>/ (its map and history over data/common); default: the fictional one.
+        worldId = args.TryGetValue("world", out var w) && w.Length > 0 && w != "default" ? w : null;
         if (!LoadData())
         {
             if (EnabledMods.Count == 0 || !LoadDataWithoutMods()) return;
@@ -140,8 +142,7 @@ public partial class Main : Node
             }
             EnabledMods = mods.Select(x => x.Id).ToList();
             var t0 = Time.GetTicksMsec();
-            // --world=<id> plays a world from worlds/<id>/ (its map and history over data/common); default: the fictional one.
-            World = args.TryGetValue("world", out var w) && w.Length > 0 && w != "default" ? WorldInfo.Find(Paths.Root, w) : null;
+            World = worldId != null ? WorldInfo.Find(Paths.Root, worldId) : null;
             Data = GameData.Load(new LayeredDataSource(Paths.DataDir, mods, World), EnabledMods);
             var t1 = Time.GetTicksMsec();
             Map.LoadStatic(Data);
@@ -181,8 +182,8 @@ public partial class Main : Node
         InMenu = true;
         MenuCountry = -1;
         Paused = true;
+        Hud.ShowMode(true); // before fitting: the menu covers the left of the screen
         Camera.Fit();
-        Hud.ShowMode(true);
     }
 
     void Bind(Simulation newSim)
@@ -224,6 +225,7 @@ public partial class Main : Node
     public string SaveGame()
     {
         string who = Sim.State.PlayerCountry >= 0 ? Sim.C(Sim.State.PlayerCountry).Tag : "observer";
+        if (World != null) who = $"{World.Id}_{who}"; // worlds share tags and dates
         string path = System.IO.Path.Combine(Paths.SavesDir, $"{who}_{Sim.Date.ToIso()}.json");
         global::Sim.SaveGame.Save(Sim, path);
         GD.Print($"Saved {path}");
@@ -232,15 +234,18 @@ public partial class Main : Node
 
     public void LoadGame(string path)
     {
+        (List<string> Mods, string? World)? previous = null;
         try
         {
             var header = global::Sim.SaveGame.ReadHeader(path);
-            if (!header.Mods.SequenceEqual(EnabledMods) && header.Mods.All(id => AvailableMods.Any(x => x.Id == id)))
+            var mods = header.Mods.All(id => AvailableMods.Any(x => x.Id == id)) ? header.Mods.ToList() : EnabledMods;
+            var world = WorldOfSave(path, mods, out _);
+            if (!mods.SequenceEqual(EnabledMods) || world != worldId)
             {
-                // Load the save with the mods it was made with.
-                var previous = EnabledMods;
-                EnabledMods = header.Mods.ToList();
-                if (!LoadData()) { EnabledMods = previous; LoadData(); return; }
+                // Load the save with the world and mods it was made with.
+                previous = (EnabledMods, worldId);
+                (EnabledMods, worldId) = (mods, world);
+                if (!LoadData()) { (EnabledMods, worldId) = previous.Value; previous = null; LoadData(); return; }
             }
             var sim = global::Sim.SaveGame.Load(Data, File.ReadAllText(path), out var warnings);
             Bind(sim);
@@ -258,6 +263,8 @@ public partial class Main : Node
         }
         catch (Exception e)
         {
+            // The data was reloaded for the save: go back to the data of the game still running.
+            if (previous != null) { (EnabledMods, worldId) = previous.Value; LoadData(); }
             Dialogs.OpenError("Could not load the saved game", e.Message);
         }
     }
@@ -312,13 +319,7 @@ public partial class Main : Node
         Hud.MarkDirty();
     }
 
-    void MenuPick(int province)
-    {
-        int owner = province >= 0 ? Sim.State.Provinces[province].Owner : -1;
-        MenuCountry = owner;
-        Map.SetHighlight(owner >= 0 ? Sim.ProvincesOf(owner) : Array.Empty<int>());
-        Hud.MarkDirty();
-    }
+    void MenuPick(int province) => MenuChoose(province >= 0 ? Sim.State.Provinces[province].Owner : -1, false);
 
     // ------------------------------------------------------------------ time
 
@@ -651,6 +652,7 @@ public partial class Main : Node
         }
         else if (args.ContainsKey("observe")) Observe();
         else if (args.TryGetValue("menu-pick", out var mp)) MenuPick(int.Parse(mp));
+        if (args.TryGetValue("menu-search", out var query)) Hud.Menu.SetSearch(query);
         if (args.TryGetValue("load", out var load)) LoadGame(load);
         if (args.TryGetValue("days", out var days))
         {

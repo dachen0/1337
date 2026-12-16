@@ -24,6 +24,7 @@ public partial class Hud : Control
     bool dirty = true;
 
     public bool HasModal => modals.Count > 0;
+    public MainMenuPanel Menu => menu;
 
     public override void _Ready()
     {
@@ -60,6 +61,7 @@ public partial class Hud : Control
     public void ShowMode(bool inMenu)
     {
         menu.Visible = inMenu;
+        Main.I.Camera.LeftInset = inMenu ? MainMenuPanel.Width + 16 : 0;
         top.Visible = !inMenu;
         log.Visible = !inMenu;
         MarkDirty();
