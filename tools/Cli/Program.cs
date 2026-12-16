@@ -25,6 +25,7 @@ try
         "plausibility" => Plausibility.Run(opts, LoadData),
         "geogen" => GeoGenCommand.Run(opts, root, dataDir),
         "markets" => MarketsReport.Command(opts, LoadData),
+        "climate" => ClimateReport.Command(opts, LoadData),
         _ => Help(),
     };
 }
@@ -75,6 +76,10 @@ int Help()
 
           markets  [--years 0] [--seed 1] [--market <town id or name>] [--probe embargo]: one market in full after a run
                    (prices with their reasons, links, flows); --probe embargo runs the wool-embargo experiment.
+
+          climate  [--years 400] [--seeds 1,2,3] [--lat-min 40] [--lat-max 60] [--verbose]: the climate a game on each seed
+                   would have (docs/design/climate_change.md): a latitude band's temperature by decade, cold spells,
+                   eruptions, floods, and the patterns' correlation with distance.
 
           plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]: AI-only runs checked against research targets (docs/plausibility.md).
         Common options: --root <repo dir>   --data <data dir>
