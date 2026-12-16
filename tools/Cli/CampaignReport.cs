@@ -126,8 +126,10 @@ sealed class CampaignReport
         var sb = new StringBuilder();
         sb.AppendLine($"Probe province {sim.ProvinceName(best)}: {sim.TerrainOf(best).Name}, {sim.TotalPop(best):F1}k people " +
                       $"(median {median:F1}k), latitude {sim.Latitude(best):F0}, coldness {sim.Coldness(best):F2}");
-        sb.AppendLine("month | food winter heat speed | foreign land: capacity  10k: within/total %/mo | 3k within | siege 90d | own land: capacity 10k %/mo | 3k %/mo");
+        sb.AppendLine("A 10,000-man army in foreign land (monthly losses; 'fed' = within supply, '2x' = twice what the land feeds):");
+        sb.AppendLine("month | food winter heat march | forage capacity | field fed   2x | siege 90d fed   2x | own land, quartered");
         int year = sim.Date.Year;
+        double hunger2x = sim.D.AttritionHunger;
         for (int m = 1; m <= 12; m++)
         {
             st.Day = Date.Of(year, m, 15).Days;
@@ -135,24 +137,28 @@ sealed class CampaignReport
             a.Morale = sim.MaxMorale(a);
             var r = sim.Attrition(a);
             var sup = sim.Supply(a);
-            var small = new Army { Id = -2, Owner = foreign, Location = best, Regiments = 3, Men = 3000 };
-            small.Morale = sim.MaxMorale(small);
-            var rs = sim.Attrition(small);
+            double fed = r.Total - r.Hunger;
             st.Provinces[best].SiegeBy = foreign;
             a.CampDays = 90;
             var siege = sim.Attrition(a);
+            double siegeFed = siege.Total - siege.Hunger;
             st.Provinces[best].SiegeBy = -1;
             a.CampDays = 0;
             a.Owner = owner;
             var home = sim.Attrition(a);
-            var homeSup = sim.Supply(a);
-            small.Owner = owner;
-            var homeSmall = sim.Attrition(small);
-            double within = r.Total - r.Hunger;
             sb.AppendLine($"{Date.MonthNames[m - 1][..3]}   | {sim.SeasonFood(best):F2} {sim.SeasonWinter(best):F2}   {sim.SeasonHeat(best):F2} {sim.MarchSpeed(a):F2}  | " +
-                          $"{sup.Capacity,6:F0}  {within * 100,5:F1} / {r.Total * 100,5:F1}         | {rs.Total * 100,5:F1}     | {siege.Total * 100,5:F1}     | " +
-                          $"{homeSup.Capacity,6:F0}  {home.Total * 100,5:F1}         | {homeSmall.Total * 100,5:F1}");
+                          $"{sup.Capacity,8:F0} men    | {fed * 100,5:F1}% {(fed + hunger2x) * 100,5:F1}% | {siegeFed * 100,8:F1}% {(siegeFed + hunger2x) * 100,5:F1}% | " +
+                          $"{(home.Total - home.Hunger) * 100,5:F1}%");
         }
+        // Devastation: how a raided province recovers (output factor = 1 - devastation x output loss).
+        double dev = 0.8;
+        var line = new StringBuilder($"Devastation 0.80 after a raid -> output x{1 - dev * sim.D.DevastationOutputLoss:F2}; ");
+        for (int month = 1; month <= 240 && dev > 0.02; month++)
+        {
+            dev = Math.Max(0, dev - dev * sim.D.DevastationRecovery - sim.D.DevastationRecoveryFlat);
+            if (month % 12 == 0 && month <= 120) line.Append($"year {month / 12}: {dev:F2} (output x{1 - dev * sim.D.DevastationOutputLoss:F2})  ");
+        }
+        sb.AppendLine(line.ToString());
         return sb.ToString();
     }
 }
