@@ -15,6 +15,7 @@ public sealed class MarketsCollector : StatsCollector
     int months;
     // Monthly means.
     double cvFood, cvPorts, cvInland, cvRealm, gapSeaFood, gapLandFood, gapSeaCloth;
+    bool[] foodMoved = Array.Empty<bool>();
     int nCv, nPorts, nInland, nRealm, nSeaFood, nLandFood, nSeaCloth;
     // Yearly samples (1 December): flows against output and revenue.
     double crossValue, allValue, marginValue, outputSum, customsSum, revenueSum, woolCustoms, woolRevenue, woolOutput;
@@ -68,8 +69,13 @@ public sealed class MarketsCollector : StatsCollector
                 if (l.Count >= 4) { realm += Cv(l) * l.Count; w += l.Count; }
             if (w > 0) Add(ref cvRealm, ref nRealm, realm / w);
         }
-        // Gaps along open links: |Pa − Pb| / mean, by sea between ports (any two linked) and by land per 10 days.
+        // Gaps along open links: |Pa − Pb| / mean. Food where it moved last month (there the gap is what carriage and
+        // dues cost; where it did not move the gap is smaller), by sea and by land per 10 days; cloth on any sea link.
         var links = sim.MarketLinks;
+        if (foodMoved.Length != links.Count) foodMoved = new bool[links.Count];
+        Array.Clear(foodMoved);
+        foreach (var f in ms.Flows)
+            if (f.Good == fg && f.Link < foodMoved.Length) foodMoved[f.Link] = true;
         double gs = 0, gl = 0, gc = 0;
         int ns = 0, nl = 0, nc = 0;
         for (int li = 0; li < links.Count; li++)
@@ -78,7 +84,7 @@ public sealed class MarketsCollector : StatsCollector
             if (sim.LinkClosed(l) != null) continue;
             var a = ms.List[l.A];
             var b = ms.List[l.B];
-            if (fg >= 0 && a.Demand[fg] > 0 && b.Demand[fg] > 0)
+            if (fg >= 0 && foodMoved[li] && a.Demand[fg] > 0 && b.Demand[fg] > 0)
             {
                 double gap = Math.Abs(a.Price[fg] - b.Price[fg]) / ((a.Price[fg] + b.Price[fg]) / 2);
                 if (l.Mode == LinkMode.Sea) { gs += gap; ns++; }
@@ -185,8 +191,8 @@ public sealed class MarketsCollector : StatsCollector
         double? ports = Mean(cvPorts, nPorts), inland = Mean(cvInland, nInland);
         r.Set("markets.food_price_cv_ports_vs_inland", ports is double a && inland is double b && b > 0 ? a / b : null);
         r.Set("markets.food_price_cv_within_realm", Mean(cvRealm, nRealm), "realms with 4 or more markets, weighted by markets");
-        r.Set("markets.grain_gap_sea", Mean(gapSeaFood, nSeaFood), "mean |Pa - Pb| / mean price over open sea links");
-        r.Set("markets.grain_gap_land_10_days", Mean(gapLandFood, nLandFood), "over open land links, scaled to 10 days of carting");
+        r.Set("markets.grain_gap_sea", Mean(gapSeaFood, nSeaFood), "mean |Pa - Pb| / mean price over sea links where food moved");
+        r.Set("markets.grain_gap_land_10_days", Mean(gapLandFood, nLandFood), "over land links where food moved, scaled to 10 days of carting");
         r.Set("markets.cloth_gap_sea", Mean(gapSeaCloth, nSeaCloth));
         r.Set("markets.customs_share_revenue", Ratio(customsSum, revenueSum));
         r.Set("markets.customs_share_output", Ratio(customsSum, outputSum));

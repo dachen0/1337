@@ -21,7 +21,7 @@ static class MarketsProbe
         Console.WriteLine($"Cloth town: {sim.ProvinceName(sim.State.Markets!.List[target].Town)} ({sim.CountryName(tc)}); " +
                           $"{share * 100:F0}% of its wool came from {sim.CountryName(supplier)} last month.");
         var control = SaveGame.Load(sim.Data, SaveGame.Serialize(sim), out _);
-        var r = sim.Execute(new SetEmbargoCmd(supplier, tc, "wool", true, "probe"));
+        var r = sim.Execute(new SetEmbargoCmd(supplier, tc, "wool", true)); // no reason: a set policy the AI does not lift
         Console.WriteLine(r.Text);
         int years = opts.TryGetValue("years", out var y) ? int.Parse(y) : 4;
         Console.WriteLine("month  exporter's wool exports (embargo / control)   town's cloth made (embargo / control)   wool price there (embargo / control)");

@@ -94,6 +94,8 @@ dotnet run --project tools/Cli -c Release -- <command>
 | `run [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--demography file.csv] [--profile]` | Runs an AI-only game headless and reports world output, crown income, unemployment and the largest countries every 10 years, then the characters' demography at the end (life table, fertility, reigns, minorities, house extinction). `--stats` writes a yearly CSV of the economy, `--demography` one of the characters. |
 | `validate [--mods a,b]` | Loads all data and reports every error. |
 | `geogen [--seed 1337] [--mods a,b] [--out file.json] [--preview file.png]` | Derives `map/geography.json` (climate, rivers, harbours, relief, passes, town sites) from the province map and heightmap without changing them. `--preview` draws a small check picture. |
+| `run ... --markets` | Adds a yearly markets line to `run`: trade across borders and margins against output, customs and tolls, full carriers, trade by good, mean duties, and each good's mean price and spread. |
+| `markets [--years 10] [--seed 1] [--market <town>] [--good <id>] [--probe embargo]` | Runs a game and dumps the markets: per good the world's supply, demand, stocks, trade and price spread, the busiest links, and one market in full (`--market`, a town's name or id). `--probe embargo` finds a town that buys most of its wool from one country, embargoes it, and compares the two games month by month. |
 
 All commands take `--root <dir>` (a folder containing `data/`); by default the tool searches upward from the current directory.
 
@@ -138,6 +140,26 @@ show the good, the terrain or the building).
 - Other defines: `output_satisfaction_base` (output per worker is multiplied by this plus the workers'
   satisfaction), `satisfaction_unemployment` and `growth_unemployment` (satisfaction target and yearly growth change
   for a class with no work at all, scaled by the unemployed share), `pounds_per_gold` (display only).
+
+**Markets** (`markets_enabled`, docs/design/markets.md). With markets on, towns become markets with hinterlands, and
+goods find their prices and travel between them each month.
+
+- `common/market_goods`: the traded goods, each `{ "bulk", "elasticity", "cover", "spoilage", "food" }`. A unit is
+  what one gold bought at the base price; `bulk` scales carriage and the loads a trade takes (grain = 1, wool 0.04,
+  cloth 0.02); the price is `(available / normal)^(-1 / elasticity)` within `market_price_min`/`max`. Exactly one good
+  has `"food": true`: its stocks and prices are the harvest's.
+- `common/goods`: `trade_as`, the market good a province's resource sells as (`null` keeps it out of the markets).
+- `common/pop_classes`: `demand`, what a thousand of the class want a month of each market good. Only the weights
+  between classes matter: a new game scales each good so the world's demand meets its supply at base prices.
+- Jobs (`common/buildings`, `population_jobs`): `"good"` (what the job sells, e.g. the drapery's `cloth`), `"input"`
+  and `"input_per_unit"` (what it buys, e.g. 0.45 wool a unit of cloth), `"carries": "land"` or `"sea"` with
+  `"loads"` (merchants', carters' and dockers' carrying capacity per 1k workers a month). Buildings can be
+  `"markets_only": true` (only buildable with markets on) and `"start_in_towns"` (share of market towns that start
+  with one).
+- Defines in `common/defines/03_markets.json`: market spacing (`market_min_days`, `market_harbour_days`), carriage
+  (`land_cost_per_day` in `00_defines.json`, shared with the harvest's food trade; `river_cost_per_day`,
+  `sea_cost_per_100km`, `port_cost`, `sea_link_zones`), price bounds, tolls and duties, and the AI's duty and
+  embargo rules. Set `"markets_enabled": false` to play with fixed prices exactly as before.
 
 The data is JSON with comments and trailing commas allowed. Keys are `snake_case`, and **unknown keys are errors**, so
 typos fail loudly. Modifier names are checked against the list in `sim/Data/Defs.cs` (`ModKeys`): `tax_efficiency`,
