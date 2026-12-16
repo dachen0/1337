@@ -62,6 +62,22 @@ Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the rep
    determinism, performance at scale.
 4. **Wave 4:** fixes from the reviews, then further scope (epidemics, attrition and supply, diplomacy) as time allows.
 
+## Wave 2 plan: lanes (each lane in order; lanes in parallel)
+
+Starts when realm (L1), diplomacy (P1) and finance (P2) are merged. One agent per lane at a time; the next step in a
+lane starts from `realism` after the previous one has merged. Shared files stay append-only (`GameState.cs` fields,
+`Simulation.cs` `Run` lines, `Commands.cs` cases, `Program.cs` one switch line); everything else goes in new files.
+
+| Lane | Steps in order | Designs |
+|---|---|---|
+| A economy | wages and rents → risings → land and settlement → money | `wages.md`, `risings.md`, `settlement.md`, `money.md` |
+| B war | armies by source (with pay calibrated) → battles and sieges → ransom → the sea | `armies.md`, `battles.md`, `ransom.md`, `sea.md` |
+| C polity | structures (pressures, interests replace temperaments, personalness) → contested succession → assemblies → titles and unions | `structures.md`, `succession_wars.md`, `assemblies.md`, `titles.md` |
+| D holders | the church → towns and leagues → justice → steppe and household states | `church.md`, `towns.md`, `justice.md`, `hordes_households.md` |
+| E ideas | know-how (running) → belief | `technique.md`, `belief.md` |
+| F world | earth map pipeline (running) → gazetteer assembly → earth start checks | `earth.md` |
+| G last | orders and news; interface consolidation (map modes, province panel, pressures view); performance; wave-3 reviews | `orders_news.md`, `review_briefs.md` |
+
 ## Event kind ranges (`EventKind`)
 
 Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign; 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies; 1400–1499 justice; 1500–1599 settlement.
