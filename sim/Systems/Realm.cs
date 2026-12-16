@@ -144,10 +144,14 @@ public sealed partial class Simulation
         realmPrehistory = true;
         plannedLordships = new();
         AssignRealmTypes();
+        HistoryRealmTypes(); // a world's own realm types (history/realms.json, StartHistory.cs); none in the fictional world
         foreach (var country in State.Countries)
         {
             var rt = RealmType(country.Id);
-            foreach (var provinces in PartitionRealm(country.Id, rt))
+            // A world's own lordships (history/lordships.json, StartHistory.cs) and crown land come first; the cut below
+            // covers only the land they leave. Both are null in the fictional world.
+            var (historyTaken, historyCrown, historyShare) = PlanHistoryLordships(country.Id, rt);
+            foreach (var provinces in PartitionRealm(country.Id, rt, historyTaken, historyCrown, historyShare))
             {
                 int seat = provinces[0];
                 foreach (int p in provinces)
@@ -266,7 +270,10 @@ public sealed partial class Simulation
     /// people) and lordships: seeds spread far apart, each growing over the land nearest to it, some faster than others
     /// (great magnates and small lords), so holdings are contiguous where the land allows. Returns the lordships.
     /// </summary>
-    List<List<int>> PartitionRealm(int c, RealmTypeDef rt)
+    /// <param name="taken">Provinces already held by a world's own lordships: neither domain nor cut.</param>
+    /// <param name="crown">Provinces that start in the domain whatever the share (a world's royal towns and castles).</param>
+    /// <param name="domainShare">The domain's share of the people, instead of the realm type's.</param>
+    List<List<int>> PartitionRealm(int c, RealmTypeDef rt, HashSet<int>? taken = null, HashSet<int>? crown = null, double? domainShare = null)
     {
         var result = new List<List<int>>();
         var country = State.Countries[c];
@@ -283,15 +290,23 @@ public sealed partial class Simulation
             if (!Map.Provinces[p].Sea) { order.Add(p); fromCapital[p] = gDist[p]; }
         var domain = new HashSet<int>();
         double domainPop = 0;
+        if (taken != null || crown != null)
+        {
+            // The capital and the crown's own land first; then the domain grows over what no lordship holds.
+            foreach (int p in order)
+                if ((p == country.Capital || crown?.Contains(p) == true) && taken?.Contains(p) != true && domain.Add(p)) domainPop += TotalPop(p);
+        }
         foreach (int p in order)
         {
-            if (domain.Count > 0 && domainPop >= rt.DomainShare * total) break;
-            if (domain.Count >= provinces.Count - 1) break;
+            if (taken != null && taken.Contains(p)) continue;
+            if (domain.Contains(p)) continue;
+            if (domain.Count > 0 && domainPop >= (domainShare ?? rt.DomainShare) * total) break;
+            if (taken == null && domain.Count >= provinces.Count - 1) break;
             domain.Add(p);
             domainPop += TotalPop(p);
         }
         var rest = new List<int>();
-        foreach (int p in provinces) if (!domain.Contains(p) && fromCapital.ContainsKey(p)) rest.Add(p);
+        foreach (int p in provinces) if (!domain.Contains(p) && fromCapital.ContainsKey(p) && taken?.Contains(p) != true) rest.Add(p);
         if (rest.Count == 0) return result;
         int k = Math.Clamp((int)Math.Round(rest.Count / rt.ProvincesPerLord), 1, Math.Min(rt.MaxLords, rest.Count));
 

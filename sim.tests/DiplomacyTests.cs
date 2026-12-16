@@ -183,8 +183,14 @@ public class DiplomacyTests
         // Holding the aim makes the score tick up month by month.
         sim.SetController(aim, a);
         Assert.True(sim.AimHeld(war));
-        while (sim.State.Day < war.StartDay + 95) sim.Tick();
-        if (sim.P(aim).Controller == a) Assert.True(war.AimScore > 0);
+        // (Only if the aim was still held at a monthly update: the defender may retake it within days.)
+        bool heldAtUpdate = false;
+        while (sim.State.Day < war.StartDay + 95)
+        {
+            sim.Tick();
+            if (sim.Date.IsFirstOfMonth && sim.P(aim).Controller == a) heldAtUpdate = true;
+        }
+        if (heldAtUpdate) Assert.True(war.AimScore > 0);
 
         // The aim province costs less than the same land beyond the aim; a claimed province costs less than overreach.
         var bd = new Breakdown();

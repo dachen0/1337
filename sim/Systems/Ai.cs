@@ -26,9 +26,11 @@ public sealed partial class Ai
             if (!c.Alive || s.IsPlayer(c.Id)) continue;
             if ((day + c.Id * 7) % 30 == 0) Strategic(c);
         }
+        if (s.SeaOn) T("ai.fleets", () => { MarkSeaArmies(); DriveFleets(); MarkSeaArmies(); }); // AiSea.cs
         foreach (var a in St.Armies.ToArray())
         {
             if (a.Removed || s.IsPlayer(a.Owner) || a.Retreating || s.InBattle(a)) continue;
+            if (a.Fleet > 0 || seaPlanned.Contains(a.Id)) continue; // aboard, or waited for by a fleet (AiSea.cs)
             bool idle = a.Path.Count == 0;
             if ((idle && (day + a.Id) % 3 == 0) || (day + a.Id) % 10 == 0) T("ai.operational", () => Operational(a));
         }
@@ -48,6 +50,7 @@ public sealed partial class Ai
         T("ai.recruit", () => Recruit(c));
         if ((St.Day / 30 + c.Id) % 3 == 0) T("ai.diplomacy", () => Diplomacy(c));
         T("ai.war", () => ConsiderWar(c));
+        SeaStrategy(c); // the sea (AiSea.cs): expeditions, blockades, raids; nothing for realms without a port
     }
 
     public double Power(int c) => s.Strength(c);
@@ -93,8 +96,12 @@ public sealed partial class Ai
         int best = -1; double bestScore = 0;
         WarAimKind bestAim = WarAimKind.Conquest;
         int[] bestProvinces = Array.Empty<int>();
-        foreach (int n in s.Neighbours(c.Id))
+        // Across water too, for realms with the ships to carry an army (Sea.cs; land neighbours only without the sea).
+        double lift = s.SeaOn ? SeaLiftMen(c) : 0; // AiSea.cs
+        foreach (int n in s.WarCandidates(c.Id))
         {
+            bool overSea = s.SeaOn && !s.AreNeighbours(c.Id, n);
+            if (overSea && lift * D.TonsPerSoldier < D.AiSeaWarMinTons) continue;
             if (s.CannotDeclareWar(c.Id, n) != null) continue;
             bool truce = s.TruceBetween(c.Id, n) != null;
             if (truce && s.Trust(c.Id) < D.TrustBase) continue;
@@ -103,7 +110,7 @@ public sealed partial class Ai
             bool just = !truce && s.IsJustified(c.Id, n, aim, provinces);
             if (!just && c.Aggressiveness < D.AiUnjustWarAggressiveness) continue;
             var (atts, defs) = s.ExpectedAllies(c.Id, n, just);
-            double ours = mine, theirs = s.Strength(n) / (1 + 0.5 * s.WarsOf(n).Count);
+            double ours = overSea ? Math.Min(mine, D.AiSeaLiftFactor * lift) : mine, theirs = s.Strength(n) / (1 + 0.5 * s.WarsOf(n).Count);
             foreach (var x in atts) ours += x.Chance * s.Strength(x.Country);
             foreach (var x in defs) theirs += x.Chance * s.Strength(x.Country) / (1 + 0.5 * s.WarsOf(x.Country).Count);
             double ratio = ours / Math.Max(500, theirs);
@@ -113,7 +120,7 @@ public sealed partial class Ai
             double gain = provinces.Length > 0 ? provinces.Sum(s.ProvinceValue) : 0.3 * s.RealmValue(n);
             // Rulers fought over claims and grudges more than over weakness: the odds only need to be good enough.
             double score = (0.5 + 0.25 * Math.Min(ratio, 2)) * Math.Sqrt(gain) * (just ? 1 : D.AiUnjustWarFactor) * (truce ? 0.2 : 1)
-                           * (1 - s.Opinion(c.Id, n) / 100);
+                           * (1 - s.Opinion(c.Id, n) / 100) * (overSea ? D.AiSeaWarFactor : 1);
             if (score > bestScore) { bestScore = score; best = n; bestAim = aim; bestProvinces = provinces; }
         }
         if (best >= 0) s.Execute(new DeclareWarCmd(c.Id, best, bestAim, bestProvinces));
@@ -136,6 +143,7 @@ public sealed partial class Ai
             return (WarAimKind.Subjugation, Array.Empty<int>());
         var border = s.ProvincesOf(n).Where(p => s.BordersCountry(p, c.Id)).OrderByDescending(s.ProvinceValue).ThenBy(p => p).Take(2).ToArray();
         if (border.Length > 0) return (WarAimKind.Conquest, border);
+        if (s.SeaOn && !s.AreNeighbours(c.Id, n) && s.FacingCoast(n, c.Id) is { Length: > 0 } coast) return (WarAimKind.Conquest, coast); // across water
         return (WarAimKind.Tribute, Array.Empty<int>());
     }
 
@@ -605,7 +613,7 @@ public sealed partial class Ai
         if (a.Path.Count > 0 || s.Supply(a).Ratio > 1) return;
         foreach (var o in s.ArmiesAt(a.Location).ToArray())
         {
-            if (o == a || o.Owner != a.Owner || o.Path.Count > 0 || o.Retreating || o.Removed) continue;
+            if (o == a || o.Owner != a.Owner || o.Path.Count > 0 || o.Retreating || o.Removed || seaPlanned.Contains(o.Id)) continue;
             s.Execute(new MergeArmiesCmd(a.Owner, a.Id, o.Id));
         }
     }

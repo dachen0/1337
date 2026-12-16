@@ -178,7 +178,8 @@ nobles and town militias as well), and guns bought abroad cost 1 gold a regiment
 - **Accessors for other systems** (`TechniqueAccess.cs`), all cheap: `PracticeDepth(country, practice)` (what the
   crown can field: its best workshop, or what it buys abroad unless in straits), `PracticeDepthAt(province,
   practice)`, `GunneryDepth(country)`, `GunneryDepthAt(province)`, `FortificationDepth(country)`,
-  `FortificationDepthAt(province)`, `ShipbuildingDepth(port)`, `HasAdvance(country, id)`, `HasAdvanceAt(province,
+  `FortificationDepthAt(province)`, `ShipbuildingDepthAt(port)` (the sea's 0..1
+  `ShipbuildingDepth(port)` reads it as `ShipyardSkill`: depth ÷ 2.5, an arsenal still 1), `HasAdvance(country, id)`, `HasAdvanceAt(province,
   id)`, `PracticeIndex(id)`, `KnowHowOn`. About 1 for a typical place in 1337, 2–4 at the frontier later; 0 or false
   when know-how is off. `PracticeDepth(country, "administration" | "letters" | "credit")` is the realm's
   institutional depth for the state, structures and assemblies designs: the depth of its best place (in practice

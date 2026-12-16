@@ -41,8 +41,9 @@ public class TechniqueAccessTests
         Assert.InRange(sim.GunneryDepth(c), 0.3, 4);
         int port = Enumerable.Range(0, sim.Map.Count).First(x => sim.Map.Provinces[x].Coastal && !sim.Map.Provinces[x].Sea);
         int inland = Enumerable.Range(0, sim.Map.Count).First(x => !sim.Map.Provinces[x].Coastal && !sim.Map.Provinces[x].Sea);
-        Assert.Equal(sim.PracticeDepthAt(port, Simulation.Shipbuilding), sim.ShipbuildingDepth(port));
-        Assert.Equal(0, sim.ShipbuildingDepth(inland));
+        Assert.Equal(sim.PracticeDepthAt(port, Simulation.Shipbuilding), sim.ShipbuildingDepthAt(port));
+        Assert.Equal(0, sim.ShipbuildingDepthAt(inland));
+        Assert.InRange(sim.ShipbuildingDepth(port), 0, 1); // the sea's yard depth (Sea.cs) reads know-how when it is on
         Assert.Equal(0, sim.PracticeDepth(c, "no_such_practice"));
 
         // An advance practised somewhere in the realm, by id; and one nobody has.

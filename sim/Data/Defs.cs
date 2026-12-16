@@ -62,6 +62,8 @@ public sealed class BuildingDef : Def
     public double FoodSpoilage = 0;
     /// <summary>Only exists when markets are on (markets_enabled): a building whose worth depends on market prices.</summary>
     public bool MarketsOnly = false;
+    /// <summary>Only exists when the sea is on (sea_enabled): a building for fleets (Sea.cs).</summary>
+    public bool SeaOnly = false;
     /// <summary>With markets on, a new game puts one in the towns of this share of markets, those with most burghers first.</summary>
     public double StartInTowns = 0;
 }
@@ -150,7 +152,13 @@ public sealed class PopClassDef : Def
     [JsonIgnore] public int FallbackIndex = -1;
 }
 
-public sealed class CultureDef : Def { }
+public sealed class CultureDef : Def
+{
+    /// <summary>Given names for generated characters, most common first (empty: made up from the culture's sound).</summary>
+    public List<string> MaleNames = new(), FemaleNames = new();
+    /// <summary>Names for new houses (empty: made up).</summary>
+    public List<string> HouseNames = new();
+}
 
 public sealed class ReligionDef : Def { }
 
@@ -302,8 +310,11 @@ public sealed class DiseaseDef : Def
     public Dictionary<string, double> ClassMortality = new();
     /// <summary>Yearly chance that the disease is brought in from beyond the map while not yet established.</summary>
     public double ArrivalChanceYearly = 0;
-    /// <summary>Where introductions land: "edge_ports" (coasts on seas that touch the map edge), "ports" or "anywhere".</summary>
+    /// <summary>Where introductions land: "edge_ports" (coasts on seas that touch the map edge), "ports", "anywhere", or
+    /// "regions" (the <see cref="ArrivalRegions"/>, on maps with coordinates: a world names where the disease's reservoirs lie).</summary>
     public string ArrivalSites = "edge_ports";
+    /// <summary>Origin regions for arrival_sites "regions": one is picked by weight, then a land province within its radius by population.</summary>
+    public List<ArrivalRegion> ArrivalRegions = new();
     public double ArrivalPeople = 20;
     /// <summary>Expected reintroductions per year once established (rodent reservoirs, trade from outside).</summary>
     public double ReservoirPerYear = 0;
@@ -325,6 +336,15 @@ public sealed class DiseaseDef : Def
 }
 
 /// <summary>World-level parameters of disease spread (common/disease_defines, merged by key like the defines).</summary>
+/// <summary>A disease's origin region: a circle on the globe (degrees, km) and a pick weight.</summary>
+public sealed class ArrivalRegion
+{
+    public string Name = "";
+    public double Lat, Lon;
+    public double RadiusKm = 300;
+    public double Weight = 1;
+}
+
 public sealed class DiseaseDefines
 {
     /// <summary>

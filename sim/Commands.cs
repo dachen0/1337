@@ -108,6 +108,7 @@ public sealed partial class Simulation
             SetEmbargoCmd e => DoSetEmbargo(e),
             SetTollCmd t => DoSetToll(t),
             FinanceCommand f => DoFinance(f),
+            SeaCommand sc => SeaOn ? DoSea(sc) : CommandResult.Fail("The sea is off (sea_enabled)"),
             RealmCommand r => DoRealm(r),
             _ => CommandResult.Fail("Unknown command"),
         };
@@ -118,8 +119,9 @@ public sealed partial class Simulation
         var a = FindArmy(m.ArmyId);
         if (a == null || a.Owner != m.Country) return CommandResult.Fail("Not your army");
         if (a.Retreating) return CommandResult.Fail("The army is retreating");
+        if (a.Fleet > 0) return CommandResult.Fail("The army is aboard a fleet: land it first");
         if (InBattle(a)) return CommandResult.Fail("The army is in battle");
-        if (m.Target < 0 || m.Target >= Map.Count || Map.Provinces[m.Target].Sea) return CommandResult.Fail("Armies cannot go to sea yet");
+        if (m.Target < 0 || m.Target >= Map.Count || Map.Provinces[m.Target].Sea) return CommandResult.Fail("Armies go to sea only aboard a fleet");
         if (m.Target == a.Location) { a.Path.Clear(); a.MoveProgress = 0; ArmyVersion++; return CommandResult.Done(); }
         var path = FindPath(a.Owner, a.Location, m.Target);
         if (path == null) return CommandResult.Fail($"No route to {ProvinceName(m.Target)} (need war or military access, and a land route)");
@@ -172,6 +174,7 @@ public sealed partial class Simulation
     {
         var a = FindArmy(d.ArmyId);
         if (a == null || a.Owner != d.Country) return CommandResult.Fail("Not your army");
+        if (a.Fleet > 0) return CommandResult.Fail("The army is aboard a fleet: land it first");
         if (InBattle(a)) return CommandResult.Fail("Cannot disband during a battle");
         State.Countries[d.Country].Manpower += a.Men * 0.5;
         RemoveArmy(a);
@@ -185,6 +188,7 @@ public sealed partial class Simulation
         if (a == null || b == null || a == b || a.Owner != m.Country || b.Owner != m.Country) return CommandResult.Fail("Not your armies");
         if (a.Location != b.Location) return CommandResult.Fail("Armies must be in the same province");
         if (a.Retreating || b.Retreating) return CommandResult.Fail("Cannot merge a retreating army");
+        if (a.Fleet > 0 || b.Fleet > 0) return CommandResult.Fail("An army is aboard a fleet: land it first");
         if (InBattle(a) || InBattle(b)) return CommandResult.Fail("Cannot merge an army in battle");
         a.Morale = (a.Morale * a.Men + b.Morale * b.Men) / Math.Max(1, a.Men + b.Men);
         a.Men += b.Men;

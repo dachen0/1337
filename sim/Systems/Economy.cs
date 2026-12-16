@@ -184,6 +184,7 @@ public sealed partial class Simulation
             b?.Pct("Taxes remitted in the famine", D.RemitTaxesSatisfaction);
         }
         t += FinanceClassSatisfaction(c.Id, g.Class, p, b);
+        t += SeaSatisfaction(p, g.Class, b); // the sea (Sea.cs): the port's ships held by the crown
         t += double.IsNaN(provinceMod) ? ProvinceMod(p, ModKeys.Satisfaction, b) : provinceMod;
         t += TechniqueSatisfaction(p, g, b);
         return Math.Clamp(t, 0, 1);
@@ -362,7 +363,7 @@ public sealed partial class Simulation
         b?.Add("Army upkeep", army);
         if (buildings > 0) b?.Add("Building upkeep", buildings);
         if (interest > 0) b?.Add("Interest on debt", interest);
-        return army + buildings + interest + FinanceExpenses(c, b) + TechniqueExpenses(c, b);
+        return army + buildings + interest + FleetExpenses(c, b) + FinanceExpenses(c, b) + TechniqueExpenses(c, b); // fleets: Sea.cs; know-how: Technique.cs
     }
 
     public double CountryMaxManpower(int c)
@@ -418,6 +419,7 @@ public sealed partial class Simulation
         if (ps.Constructing != null) return $"Already constructing {Data.Buildings.All.FirstOrDefault(x => x.Id == ps.Constructing)?.Name ?? ps.Constructing}";
         if (b.CoastalOnly && !pd.Coastal) return "Requires a coastal province";
         if (b.MarketsOnly && !MarketsOn) return "Needs markets (markets_enabled)";
+        if (b.SeaOnly && !SeaOn) return "Needs the sea (sea_enabled)";
         if (b.Terrain.Count > 0 && !b.Terrain.Contains(pd.Terrain)) return $"Requires terrain: {string.Join(", ", b.Terrain)}";
         if (TechniqueBuildingBlock(p, b) is { } lacking) return lacking;
         if (checkMoney && State.Countries[c].Treasury < BuildCost(c, b)) return $"Not enough gold (need {BuildCost(c, b):F0})";

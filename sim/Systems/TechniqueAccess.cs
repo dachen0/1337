@@ -44,9 +44,14 @@ public sealed partial class Simulation
     public double FortificationDepth(int country) => PracticeDepth(country, Fortification);
     /// <summary>Building and fortification in a province: how well its own walls were laid out and kept.</summary>
     public double FortificationDepthAt(int province) => PracticeDepthAt(province, Fortification);
-    /// <summary>How well a port's shipwrights build hulls and rigs (0 for a province that is not on the coast).</summary>
-    public double ShipbuildingDepth(int port) =>
+    /// <summary>How well a port's shipwrights build hulls and rigs (0 for a province that is not on the coast). The
+    /// sea's own <c>ShipbuildingDepth(port)</c> (Sea.cs, 0..1) reads it through <see cref="ShipyardSkill"/>.</summary>
+    public double ShipbuildingDepthAt(int port) =>
         port >= 0 && port < Map.Count && Map.Provinces[port].Coastal ? PracticeDepthAt(port, Shipbuilding) : 0;
+
+    /// <summary>A port's shipbuilding as the sea's 0..1 yard depth (deeper yards build royal ships faster): depth 1,
+    /// an ordinary yard of 1337, gives 0.4; 2 gives 0.8; 2.5 and over, the frontier of the 1400s, gives 1.</summary>
+    public double ShipyardSkill(int port) => Math.Clamp(ShipbuildingDepthAt(port) / 2.5, 0, 1);
 
     /// <summary>Whether a realm practises an advance somewhere (common/advances id); false if know-how is off.</summary>
     public bool HasAdvance(int country, string advance)
