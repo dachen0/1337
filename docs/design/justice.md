@@ -2,20 +2,13 @@
 
 Status: design (RD8). Owner: see `docs/agents/REGISTRY.md`. Research: `docs/research/law_and_justice.md`.
 
-Builds on:
-- the realm (`Holder`, grip, privileges, loyalty, `ConfiscateCmd`);
-- risings (unrest) and wages (`dues_share`);
-- armies (companies), harvests (`Hunger`) and campaigning (`Devastation`);
-- titles and orders and news (`Country.Court`).
-
-Event kinds 1400–1499.
+Builds on the realm (`Holder`, grip, privileges, loyalty, `ConfiscateCmd`), risings, wages (`dues_share`), armies,
+harvests (`Hunger`), campaigning (`Devastation`), titles and orders and news. Event kinds 1400–1499.
 
 ## Goal
 
-Who judges a place is state, and it is worth something:
-- court profits;
-- a hold over the men of the place;
-- for the crown, reach into lands where it collects nothing.
+Who judges a place is state, and it is worth something: court profits, a hold over the men of the place, and for the
+crown, reach into lands where it collects nothing.
 
 Royal justice is a practice. It deepens where cases are heard, decays in neglect and war, and pulls cases and income
 from lords, who resent it, while their subjects welcome it.
@@ -63,16 +56,8 @@ Reach(d, h) = 1/(1 + (d/h)²) with days measured as in grip.
   - It falls by 0.06 a year when above target, and loses 25% a year under occupation.
   - Devastation slows the rise by × (1 − 0.3 × Devastation).
 - **Cost.** Circuits cost 0.05 / 0.08 gold a month per province reached (low confidence).
-- **Start.**
-
-| Realm | Starting R |
-|---|---|
-| England-like | core 0.6, north 0.35 |
-| France | Paris basin 0.5, Languedoc 0.35, great fiefs 0.1 |
-| Castile | 0.3 |
-| Aragon | 0.4 |
-| Empire | 0.05 |
-| Ottoman | towns 0.5, hills 0.2 |
+- **Start.** England-like core 0.6 (north 0.35); France's Paris basin 0.5, Languedoc 0.35, great fiefs 0.1; Castile
+  0.3; Aragon 0.4; the Empire 0.05; Ottoman towns 0.5, hills 0.2.
 
 ### 3. What holding justice yields
 
@@ -140,23 +125,17 @@ A `Feud` is between two lords of one realm.
 | Crown answer | Effect |
 |---|---|
 | Ban | Free. Obeyed if loyalty > 0 and the crown is stronger; otherwise defied: all lords −2, and the defier gives cause for confiscation |
-| Arbitrate | Chance 0.3 + 0.5 × R + statecraft; the loser −10, the winner +5; ends in a composition (gold or a province) |
+| Arbitrate | Chance 0.3 + 0.5 × R + 0.03 × (statecraft − 5); the loser −10, the winner +5; ends in a composition (gold or a province) |
 | License | The feud goes on; lords with `private_war` +2 |
 | Take a side | Crown troops join; the winner +15; the loser gives cause, and his kin remember |
 | Safeguard | An attack on the protected party becomes defiance of the crown |
 
 ### 6. Leagues of peace (v3, with towns)
 
-**Formation.** A `League` forms where mean D > 0.4 for 5 years over at least 3 adjacent provinces with towns, and crown
-R there is below 0.3. Towns and small lords join.
-
-**What it does.** Members pay 2% of their take. It keeps a force, lowers D by 0.1 in member provinces, and arbitrates
-its members' feuds.
-
-**Crown choices.**
-- **Lead** it: R +0.02 a year in its provinces (the Santa Hermandad).
-- **Ban** it: members −10, and war if the league is strong.
-- Ignore it.
+Where mean D > 0.4 for 5 years over at least 3 adjacent provinces with towns and crown R < 0.3, towns and small lords
+form a `League`. Members pay 2% of their take; it keeps a force, lowers D by 0.1 and arbitrates members' feuds. The
+crown may **lead** it (R +0.02 a year there: the Santa Hermandad), **ban** it (members −10; war if it is strong) or
+ignore it.
 
 ### 7. Pardons, forfeiture, attainder
 
@@ -193,23 +172,18 @@ demand, rebel lords, an assembly's war tax, a claimant's backers, or a regency.
 
 ### 9. Appeals
 
-- **Inside a realm.** Subjects appeal against Reaction, Bind, new dues or D > 0.4, with a yearly chance of
-  0.2 × grievance × R.
-  - **Hearing** an appeal raises R there by 0.02 and costs the lord −3 (−8 if he holds immunity).
-  - Hearing appeals is how R grows into lords' land.
-- **Across homage** (`titles.md`). When a fief's holder is another ruler, appeals go to the overlord.
-  - A heard appeal summons the vassal ruler.
-  - If he appears, the overlord's R there rises by 0.05.
-  - If he refuses, the overlord may confiscate the fief: a war cause, "Confiscation of a fief".
+- **Inside a realm.** Subjects appeal against Reaction, Bind, new dues or D > 0.4 (yearly chance 0.2 × grievance ×
+  R). Hearing one raises R there by 0.02 and costs the lord −3 (−8 with immunity): this is how R grows into lords' land.
+- **Across homage** (`titles.md`). Where a fief's holder is another ruler, appeals go to the overlord, who may summon
+  him. If he appears, the overlord's R there rises by 0.05; if he refuses, the overlord may confiscate the fief, a war
+  cause ("Confiscation of a fief").
 
 ### 10. Household states and tribes
 
-- **Household realms.** Kadis judge everywhere for the crown. There are no lords' courts, no encroachment term and no
-  feud.
-  - Grant holders take the low part of court profits but do not judge.
-  - Sessions spread from the capital and provincial seats (h = 20).
-- **`HoldGrievanceCourtCmd`** raises grant holders' compliance by 0.05 for a year.
-- **A weak crown loses cases.** Grant holders take cases: s falls 0.02 a year (the Mamluk chamberlains after 1350).
+- **Household realms.** Kadis judge everywhere for the crown: no lords' courts, no encroachment term, no feud. Grant
+  holders take the low part of court profits but do not judge. Sessions spread from the capital and provincial seats
+  (h = 20). `HoldGrievanceCourtCmd` raises grant holders' compliance by 0.05 for a year. Under a weak crown grant
+  holders take cases: s falls 0.02 a year (the Mamluk chamberlains after 1350).
 - **Tribal provinces.** R is capped at 0.2 and SelfHelp is 0.8, but blood money halves the justice gap.
 
 ## UI
@@ -222,11 +196,9 @@ demand, rebel lords, an assembly's war tax, a claimant's backers, or a regency.
 
 ## AI
 
-- Raise circuits where 20 years of gain (compliance, profits, disorder) exceed the cost.
-- Hear appeals unless the lord is needed for a war.
-- Ban feuds when stronger; arbitrate at statecraft ≥ 6; otherwise back the more loyal party.
-- Pardon for service only at war and short of men.
-- Confirm charters unless one bars a planned confiscation.
+Raise circuits where 20 years of gain (compliance, profits, disorder) exceed the cost. Hear appeals unless the lord
+is needed for a war. Ban feuds when stronger, arbitrate at statecraft ≥ 6, otherwise back the more loyal party.
+Pardon for service only at war and short of men. Confirm charters unless one bars a planned confiscation.
 
 ## Calibration targets (headless, 4 seeds)
 
@@ -254,17 +226,10 @@ demand, rebel lords, an assembly's war tax, a claimant's backers, or a regency.
 
 Event kinds: 1400 `JusticeYear`, 1401 `FeudStep`, 1402 `AppealDue`.
 
-**Code.**
-- New `sim/Systems/Justice.cs` and `Disorder.cs`.
-- `RealmGrip.Grip`: the lord's-court line.
-- `RealmGrip.Split`: court-profit lines.
-- `RealmLoyalty.Loyalty`: the encroachment term; `TargetCompliance`: +0.1 × R.
-- `Economy.SatisfactionTarget`: lines for royal justice and disorder.
-- The `Jobs` production-efficiency sum: a disorder line.
-- Risings' `Unrest`: the courts term.
-- `RevoltOdds`: the levy factor.
-- New commands: `SetCircuitsCmd`, `HearAppealCmd`, `FeudAnswerCmd`, the pardon commands and
-  `DisposeForfeitureCmd`.
+**Code.** New `sim/Systems/Justice.cs` and `Disorder.cs`. One line each is added to `RealmGrip.Grip` (lord's court),
+`RealmGrip.Split` (court profits), `RealmLoyalty.Loyalty` (encroachment), `TargetCompliance` (+0.1 × R),
+`Economy.SatisfactionTarget`, the `Jobs` production-efficiency sum, risings' `Unrest` and `RevoltOdds` (levy factor).
+New commands: `SetCircuitsCmd`, `HearAppealCmd`, `FeudAnswerCmd`, the two pardons, `DisposeForfeitureCmd`.
 
 **What existing code becomes.**
 - `courthouse` becomes "Royal court", a court seat. Its `tax_efficiency 0.3` goes, because that effect now comes
@@ -272,38 +237,21 @@ Event kinds: 1400 `JusticeYear`, 1401 `FeudStep`, 1402 `AppealDue`.
 - The crown may build one on a lord's land (that lord −5).
 - `Controller` (occupation) stops court profits and cuts R.
 
-**Cost on 5,000 provinces.**
-- R is updated yearly, after a multi-source search from at most 10 seats per country, run beside grip's search.
-- Disorder is updated monthly: about 10 cached terms, about 50,000 operations.
-- Feuds are checked only for neighbouring lords, on their think days.
+**Cost on 5,000 provinces.** R yearly, after a multi-source search from at most 10 seats per country beside grip's;
+disorder monthly from about 10 cached terms (about 50,000 operations); feuds only for neighbouring lords on their
+think days.
 
-**Tests.**
-1. Breakdowns sum to R, D and loyalty.
-2. R rises with circuits and falls under occupation.
-3. Court profits are conserved between lord and crown.
-4. The encroachment term fades as custom drifts.
-5. D rises with idle soldiers and dearth.
-6. No feud starts where R̄ > 0.9.
-7. A banned feud by a loyal, weaker lord ends.
-8. A charter blocks its command; breaking it hits every lord.
-9. Determinism, and save and load.
+**Tests.** Breakdowns sum to R, D and loyalty; R rises with circuits and falls under occupation; court profits are
+conserved between lord and crown; the encroachment term fades as custom drifts; D rises with idle soldiers and
+dearth; no feud starts where R̄ > 0.9; a banned feud by a loyal, weaker lord ends; a charter blocks its command and
+breaking it hits every lord; determinism, and save and load.
 
 ## First version
 
-Parts 1–4:
-- `HighJustice`;
-- R with circuits and seats;
-- court profits and the royal share;
-- the encroachment term;
-- disorder with its costs;
-- the two map modes;
-- the courthouse change.
-
-That alone shows why a crown wants courts, what lords lose, and where the land is lawless. The rest follows:
-- parts 5–7 with lord AI;
-- part 8 with assemblies;
-- part 9 with titles;
-- part 10 with `hordes_households.md`.
+Parts 1–4: `HighJustice`, R with circuits and seats, court profits and the royal share, the encroachment term,
+disorder with its costs, the two map modes and the courthouse change. That alone shows why a crown wants courts, what
+lords lose, and where the land is lawless. Parts 5–7 follow with lord AI, part 8 with assemblies, part 9 with titles
+and part 10 with `hordes_households.md`.
 
 ## Open questions
 
