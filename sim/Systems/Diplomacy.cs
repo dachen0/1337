@@ -193,7 +193,7 @@ public sealed partial class Simulation
         if (best >= 0) Post(MessageKind.Info, $"{country.Name} moved its capital to {ProvinceName(best)}.", c);
     }
 
-    void Annex(int c, int by)
+    void Annex(int c, int by, bool announce = true)
     {
         var country = State.Countries[c];
         country.Alive = false;
@@ -209,7 +209,7 @@ public sealed partial class Simulation
             if (ps.Controller == c) SetController(p, ps.Owner);
             if (ps.SiegeBy == c) { ps.SiegeBy = -1; ps.SiegeProgress = 0; }
         }
-        Post(MessageKind.Major, $"{country.Name} has been annexed by {CountryName(by)}.", c, by);
+        if (announce) Post(MessageKind.Major, $"{country.Name} has been annexed by {CountryName(by)}.", c, by);
     }
 
     /// <summary>After a peace, armies standing where they may no longer be walk home instantly.</summary>

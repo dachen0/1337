@@ -132,14 +132,18 @@ public class RealmTests
         var lord = hereditary.First(l => l.Alive && l != heirLord);
         var lands = sim.HoldingsOf(lord.Id).ToList();
         int realm = lord.Realm;
-        int before = sim.RealmOf(realm).Escheats;
+        var cr = sim.RealmOf(realm);
+        int before = cr.Escheats, kept = cr.Kept, fallen = cr.Kept + cr.Regranted;
         foreach (var c in sim.State.Characters.Where(c => c.Alive && c.House == lord.House && !c.Female).ToList())
             if (c.Id != sim.LordHead(lord)!.Id) sim.Kill(c, DeathCause.Natural);
         sim.Kill(sim.LordHead(lord)!, DeathCause.Natural);
         Assert.False(lord.Alive);
         Assert.Equal(LordEnd.Escheat, lord.End);
-        Assert.Equal(before + 1, sim.RealmOf(realm).Escheats);
-        foreach (int p in lands) Assert.Equal(-1, sim.P(p).Holder);
+        Assert.Equal(before + 1, cr.Escheats);
+        // The lands fall to the crown, which keeps them or grants them out again (patronage).
+        Assert.Equal(fallen + 1, cr.Kept + cr.Regranted);
+        foreach (int p in lands) Assert.NotEqual(lord.Id, sim.P(p).Holder);
+        if (cr.Kept > kept) foreach (int p in lands) Assert.Equal(-1, sim.P(p).Holder);
         Assert.Empty(sim.HoldingsOf(lord.Id));
     }
 

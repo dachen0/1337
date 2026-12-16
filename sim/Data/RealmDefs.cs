@@ -13,6 +13,8 @@ public sealed class RealmTypeDef : Def
     public string Description = "";
     /// <summary>Share of the realm's people the crown keeps as its own domain at the start (grown from the capital).</summary>
     public double DomainShare = 0.15;
+    /// <summary>Share of the rent of crown land that reaches the crown (-1: the rules' <c>domain_yield</c>).</summary>
+    public double DomainYield = -1;
     /// <summary>Average number of provinces of a lordship at the start (sizes vary around it).</summary>
     public double ProvincesPerLord = 3;
     public int MaxLords = 40;
@@ -150,7 +152,7 @@ public sealed class RealmRules
     public double DefectChancePerPoint = 0.01;
     public double DefectMaxChance = 0.4;
     /// <summary>Lords below this loyalty may revolt, joined by lords below <see cref="LikeMindedLoyalty"/>.</summary>
-    public double RevoltLoyalty = -20;
+    public double RevoltLoyalty = -15;
     public double LikeMindedLoyalty = -5;
     /// <summary>Lords from this loyalty stand by the crown against a revolt (those between sit it out).</summary>
     public double LoyalLoyalty = 10;
@@ -158,15 +160,19 @@ public sealed class RealmRules
     public double RevoltPowerRatio = 0.4;
     /// <summary>A rebel at peace that was at least this far ahead in the war (and lost no land) is independent; otherwise it submits on terms.</summary>
     public double RevoltIndependenceScore = 25;
+    /// <summary>A rising whose host is gone collapses once the crown is this far ahead in war score (or at once if its seat falls).</summary>
+    public double RevoltCollapseScore = 20;
+    /// <summary>Loyalty each lord remembers when the crown keeps fallen lands while its domain is beyond the realm's custom.</summary>
+    public double KeptLandsMemory = -3;
     /// <summary>Loyalty a house that submitted on terms remembers (it won something, and lost the fight).</summary>
     public double RevoltTerms = 10;
     /// <summary>Monthly chance of rising, per point of loyalty below the threshold, and its cap.</summary>
-    public double RevoltChancePerPoint = 0.003;
+    public double RevoltChancePerPoint = 0.005;
     public double RevoltMaxChance = 0.15;
     /// <summary>Share of a levy pool that turns out for a revolt or for the crown.</summary>
     public double LevyTurnout = 0.5;
     /// <summary>Weight of the crown's armies in the field against levies when comparing strength.</summary>
-    public double ArmyWeight = 0.25;
+    public double ArmyWeight = 0.1;
 
     // ---------------------------------------------------------------- crown actions
     /// <summary>Loyalty for a granted province, per province-share of the lord's existing lands (more for small lords), capped.</summary>
@@ -196,14 +202,14 @@ public sealed class RealmRules
     /// AI crowns grant domain land when the domain holds more than this times the realm type's domain share of the
     /// people (grasping or ambitious rulers keep more, open-handed ones less), with a monthly chance.
     /// </summary>
-    public double AiDomainKeep = 1.3, AiDomainKeepGrasping = 1.8, AiDomainKeepGenerous = 1.1;
+    public double AiDomainKeep = 1.05, AiDomainKeepGrasping = 1.2, AiDomainKeepGenerous = 1.0;
     public double AiRegrantChance = 0.15;
     /// <summary>AI crowns soothe lords whose loyalty is below revolt_loyalty plus this margin...</summary>
     public double AiSootheMargin = 10;
     /// <summary>...with a gift at most every this many years, and a privilege at most every this many.</summary>
     public double AiGiftYears = 5, AiPrivilegeYears = 15;
     /// <summary>Share of the rents of its own land that reaches the crown (bailiffs and sheriffs farm them).</summary>
-    public double DomainYield = 0.65;
+    public double DomainYield = 0.35;
     /// <summary>Loyalty lost each month the crown collects the war rate of dues, up to the cap (one memory per war).</summary>
     public double WarDuesPerMonth = -1, WarDuesCap = -10;
     /// <summary>In realms whose grants are not hereditary, chance the crown's AI re-grants returned land to the heir.</summary>

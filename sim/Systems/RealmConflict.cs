@@ -129,6 +129,7 @@ public sealed partial class Simulation
         if (rebelStrength < r.RevoltPowerRatio * loyalStrength) return false;
         double chance = Math.Min(r.RevoltMaxChance, (r.RevoltLoyalty - loyalty) * r.RevoltChancePerPoint);
         if (AtWarAny(c)) chance *= 2;
+        chance = 1 - Math.Pow(1 - Math.Min(1, chance), LordThinkMonths); // a monthly chance, over the quarter
         if (!Rng.Chance(chance)) return false;
         Revolt(l, rebels);
         return true;
@@ -196,6 +197,7 @@ public sealed partial class Simulation
         cr.Type = RealmOf(crown).Type;
         cr.RebelFrom = crown;
         RealmOf(crown).Revolts++;
+        RealmOf(crown).Rebels.Add(id);
         int landsBefore = 0;
 
         double men = 0, gold = 0;
@@ -217,6 +219,7 @@ public sealed partial class Simulation
         }
         country.Treasury = gold;
         cr.RebelLands = landsBefore;
+        cr.CustomDomain = HoldingsOf(leader.Id).Count > 0 ? (double)HoldingsOf(leader.Id).Count / Math.Max(1, landsBefore) : 0;
         foreach (int lid in rebels)
         {
             if (lid == leader.Id) continue;
@@ -267,35 +270,76 @@ public sealed partial class Simulation
     }
 
     /// <summary>
-    /// Monthly, for a crown: how its rebellions stand. A rebel country that has been annexed was crushed: the other
-    /// lords have seen the crown's strength. One at peace with the crown either won its independence (it kept its lands
-    /// and was ahead in the war when it ended) or submitted on terms: its house comes back as a lordship of the crown
-    /// with what it still holds and a privilege won, as most risings that were neither crushed nor victorious ended.
+    /// Monthly, for a crown: how its rebellions stand. A rising collapses when its seat falls to the crown's side, or
+    /// when its host is gone and the crown is well ahead: the rebel house is attainted and its lands forfeit (the
+    /// crown keeps them or grants them to loyal lords). One annexed in a peace was crushed too. One at peace with the
+    /// crown either won its independence (it kept its lands and was ahead when the war ended) or submitted on terms:
+    /// its house comes back as a lordship of the crown with what it still holds and a privilege won.
     /// </summary>
     void CheckRebellion(int c)
     {
-        var list = State.Realm.Countries;
-        for (int i = 0; i < list.Count && i < State.Countries.Count; i++)
+        var rebels = RealmOf(c).Rebels;
+        for (int k = rebels.Count - 1; k >= 0; k--)
         {
-            var cr = list[i];
-            if (cr.RebelFrom != c || cr.RebelOutcome != 0) continue;
+            int i = rebels[k];
+            var cr = RealmOf(i);
+            if (cr.RebelOutcome != 0) { rebels.RemoveAt(k); continue; }
             var rebel = State.Countries[i];
-            if (!rebel.Alive)
+            if (!rebel.Alive) Crushed(i, c, attainted: false);
+            else if (WarBetween(i, c) is { } war)
             {
-                cr.RebelOutcome = 1;
-                RealmOf(c).RevoltsCrushed++;
-                foreach (int id in LordsOf(c)) Remember(State.Realm.Lords[id], $"Saw the rising of {rebel.Name} crushed", RR.RevoltCrushed);
-                if (IsPlayer(c)) Post(MessageKind.Good, $"The rising of {rebel.Name} has been crushed; the rebels' lands are confiscated.", c);
+                cr.RebelScore = WarScore(war, i);
+                int seat = rebel.Capital;
+                bool seatFallen = seat < 0 || (State.Provinces[seat].Controller != i && AtWar(State.Provinces[seat].Controller, i));
+                bool hostGone = !ArmiesOf(i).Any() && cr.RebelScore <= -RR.RevoltCollapseScore;
+                if (seatFallen || hostGone) Attaint(i, c, seatFallen ? "its seat has fallen" : "its host is broken");
             }
-            else if (WarBetween(i, c) is { } war) cr.RebelScore = WarScore(war, i);
             else if (cr.RebelScore >= RR.RevoltIndependenceScore && ProvincesOf(i).Count >= cr.RebelLands)
             {
                 cr.RebelOutcome = 2;
                 RealmOf(c).RevoltsWon++;
                 Post(MessageKind.Major, $"{rebel.Name} has won its independence from {CountryName(c)}.", c, i);
             }
+            // A peace that cost the rebels land, or ended a war they were losing badly, gives them no terms.
+            else if (ProvincesOf(i).Count < cr.RebelLands || cr.RebelScore <= -RR.RevoltCollapseScore)
+                Attaint(i, c, "it lost the war");
             else SubmitOnTerms(i, c);
+            if (cr.RebelOutcome != 0) rebels.RemoveAt(k);
         }
+    }
+
+    void Crushed(int rebelId, int crown, bool attainted)
+    {
+        var rebel = State.Countries[rebelId];
+        RealmOf(rebelId).RebelOutcome = 1;
+        RealmOf(crown).RevoltsCrushed++;
+        foreach (int id in LordsOf(crown)) Remember(State.Realm.Lords[id], $"Saw the rising of {rebel.Name} crushed", RR.RevoltCrushed);
+        if (!attainted)
+            Post(MessageKind.Major, $"The rising of {rebel.Name} against {CountryName(crown)} has been crushed; the rebels' lands are forfeit.", crown);
+    }
+
+    /// <summary>
+    /// The rising collapses: the rebel country's lands return to the crown, its house is attainted (it holds
+    /// nothing), and the crown keeps the forfeit lands or grants them to its loyal lords (<see cref="Patronage"/>).
+    /// </summary>
+    void Attaint(int rebelId, int crown, string why)
+    {
+        var rebel = State.Countries[rebelId];
+        var head = Ch(rebel.Ruler);
+        var lands = ProvincesOf(rebelId).ToList();
+        foreach (int p in lands)
+        {
+            SetOwner(p, crown);
+            SetController(p, crown);
+        }
+        Annex(rebelId, crown, announce: false);
+        Depose(rebel);
+        Crushed(rebelId, crown, attainted: true);
+        Post(MessageKind.Major, $"The rising of {rebel.Name} has collapsed ({why}): " +
+                                $"{(head != null ? $"House {HouseName(head.House)}" : "the rebel house")} is attainted and its lands are forfeit to {CountryName(crown)}.", crown);
+        SyncHoldings();
+        realmSeenOwnership = OwnershipVersion;
+        Patronage(crown, lands.Where(p => State.Provinces[p].Owner == crown && State.Provinces[p].Holder < 0).ToList(), rebel.Name);
     }
 
     /// <summary>
@@ -316,7 +360,7 @@ public sealed partial class Simulation
         foreach (int id in LordsOf(rebelId).ToList())
             ChangeLiege(State.Realm.Lords[id], crown, $"Submitted with {rebel.Name}", 0);
         foreach (int p in lands) SetOwner(p, crown);
-        Annex(rebelId, crown);
+        Annex(rebelId, crown, announce: false);
         Depose(rebel);
         if (house >= 0 && seat >= 0)
         {

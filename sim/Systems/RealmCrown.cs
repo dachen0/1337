@@ -146,7 +146,9 @@ public sealed partial class Simulation
         if (all)
         {
             names = HoldingNames(l.Id);
+            var lands = HoldingsOf(l.Id).ToList();
             EndLord(l, LordEnd.Confiscated);
+            if (!IsPlayer(cmd.Country)) Patronage(cmd.Country, lands, $"House {HouseName(l.House)}", price: false);
         }
         else
         {
@@ -301,17 +303,95 @@ public sealed partial class Simulation
         // loyal lord of modest lands, or to a new house.
         if (ProvincesOf(c).Count >= r.MinProvincesForLords)
         {
-            var ruler = Ch(country.Ruler);
-            double keep = r.AiDomainKeep;
-            if (ruler != null && (ruler.Has("grasping") || ruler.Has("ambitious"))) keep = r.AiDomainKeepGrasping;
-            else if (ruler != null && (ruler.Has("openhanded") || ruler.Has("trusting"))) keep = r.AiDomainKeepGenerous;
-            bool tooMuch = Rng.Chance(r.AiRegrantChance) && DomainShare(c) > RealmType(c).DomainShare * keep + 0.02;
+            double keep = AiDomainKeep(c);
+            bool tooMuch = Rng.Chance(r.AiRegrantChance) && DomainShare(c) > CustomDomain(c) * keep + 0.02;
             if (tooMuch || Rng.Chance(r.AiGrantChance)) AiGrantOne(c, tooMuch ? 1.0 : r.AiGrantGrip, newHouse: tooMuch);
         }
 
         // A royal castle where most domain people are far from any crown seat.
         if ((State.Day / 30 + c) % 12 == 0 && country.Treasury > 0)
             ConsiderRoyalCastle(c);
+    }
+
+    /// <summary>The domain's customary share of the people: what it held at the start (or the type's share).</summary>
+    public double CustomDomain(int c)
+    {
+        double v = RealmOf(c).CustomDomain;
+        return v > 0 ? v : RealmType(c).DomainShare;
+    }
+
+    /// <summary>How far beyond the realm's custom an AI crown lets its domain grow: its ruler's appetite.</summary>
+    double AiDomainKeep(int c)
+    {
+        var r = RR;
+        var ruler = Ch(State.Countries[c].Ruler);
+        if (ruler != null && (ruler.Has("grasping") || ruler.Has("ambitious"))) return r.AiDomainKeepGrasping;
+        if (ruler != null && (ruler.Has("openhanded") || ruler.Has("trusting"))) return r.AiDomainKeepGenerous;
+        return r.AiDomainKeep;
+    }
+
+    /// <summary>
+    /// Lands that have fallen to the crown (an escheat, a forfeiture, a grant returned and not renewed). Crowns lived
+    /// by patronage: an AI crown keeps them only while its domain is within its custom (the realm type's share,
+    /// times its ruler's appetite) and otherwise grants them out again, to a loyal neighbouring lord or to a new
+    /// house. A crown that keeps fallen lands while its domain is already above the realm's custom pays for it in
+    /// loyalty: every lord remembers (<c>kept_lands_memory</c>).
+    /// </summary>
+    void Patronage(int c, List<int> lands, string from, bool price = true)
+    {
+        if (c < 0 || !State.Countries[c].Alive) return;
+        lands = lands.Where(p => State.Provinces[p].Owner == c && State.Provinces[p].Holder < 0 && State.Provinces[p].Controller == c).ToList();
+        if (lands.Count == 0) return;
+        var cr = RealmOf(c);
+        double custom = CustomDomain(c);
+        double share = DomainShare(c);
+        if (!IsPlayer(c) && ProvincesOf(c).Count >= RR.MinProvincesForLords && share > custom * AiDomainKeep(c))
+        {
+            if (RegrantLands(c, lands)) { cr.Regranted++; return; }
+        }
+        cr.Kept++;
+        if (price && share > custom)
+        {
+            foreach (int id in LordsOf(c)) Remember(State.Realm.Lords[id], $"The crown kept the lands of {from}", RR.KeptLandsMemory);
+            if (IsPlayer(c))
+                Post(MessageKind.Info, $"The lands of {from} fall to the crown. The lords expected them granted out again: your domain is already beyond custom " +
+                                       $"({Breakdown.Num(share * 100, 0)}% of the people against {Breakdown.Num(custom * 100, 0)}%).", c);
+        }
+    }
+
+    /// <summary>Grants fallen lands out: each to a loyal neighbouring lord of modest lands, or in blocks to new houses.</summary>
+    bool RegrantLands(int c, List<int> lands)
+    {
+        double perLord = RealmType(c).ProvincesPerLord;
+        bool any = false;
+        foreach (int p in lands)
+        {
+            var ps = State.Provinces[p];
+            if (ps.Holder >= 0 || CannotGrant(c, p, -1) != null) continue;
+            int to = -1;
+            double bestL = RR.LoyalLoyalty;
+            foreach (int n in Map.Provinces[p].Neighbors)
+            {
+                var h = HolderOf(n);
+                if (h == null || h.Realm != c || !h.Alive || h.Loyalty < bestL || HoldingsOf(h.Id).Count >= perLord * 1.5) continue;
+                bestL = h.Loyalty;
+                to = h.Id;
+            }
+            if (to >= 0) { any |= Execute(new GrantProvinceCmd(c, p, to)).Ok; continue; }
+            if (!Execute(new GrantProvinceCmd(c, p, -1)).Ok) continue;
+            any = true;
+            // The new house takes the fallen lands next to it, up to a lordship of the realm's usual size.
+            int lord = ps.Holder;
+            var block = new List<int> { p };
+            for (int i = 0; i < block.Count && block.Count < Math.Round(perLord); i++)
+                foreach (int n in Map.Provinces[block[i]].Neighbors)
+                {
+                    if (block.Count >= Math.Round(perLord)) break;
+                    if (!lands.Contains(n) || State.Provinces[n].Holder >= 0 || block.Contains(n)) continue;
+                    if (Execute(new GrantProvinceCmd(c, n, lord, Quiet: true)).Ok) block.Add(n);
+                }
+        }
+        return any;
     }
 
     void AiGrantOne(int c, double maxGrip, bool newHouse)

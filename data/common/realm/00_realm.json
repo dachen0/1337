@@ -21,8 +21,9 @@
   "royal_castle_min_days": 6,       // ...at least this many days from the crown's other seats
 
   // The crown's own land: the share of its rents that reaches the crown. Royal manors were farmed out to sheriffs and
-  // bailiffs for fixed sums: England's domain gave £20-30k a year (research) against rents of perhaps £50k.
-  "domain_yield": 0.65,
+  // bailiffs for fixed sums, and much of it was alienated as annuities and dower: England's domain gave £20-30k a
+  // year in good times, far less after the grants of the 1330s (research). Realm types may set their own.
+  "domain_yield": 0.35,
 
   // Setup
   "min_provinces_for_lords": 3,
@@ -80,16 +81,18 @@
   "defect_loyalty": 0,
   "defect_chance_per_point": 0.01,
   "defect_max_chance": 0.4,
-  "revolt_loyalty": -20,
+  "revolt_loyalty": -15,
   "like_minded_loyalty": -5,        // rebels are joined by lords below this; lords from loyal_loyalty stand by the crown
   "loyal_loyalty": 10,
   "revolt_power_ratio": 0.4,
   "revolt_independence_score": 25,  // a rising that ends ahead by this war score, with all its land, is independent; else it submits on terms
-  "revolt_terms": 10,               // ...and the house remembers the terms it won (most medieval risings ended so: Magna Carta, 1258, 1388)
-  "revolt_chance_per_point": 0.003,
+  "revolt_terms": 10,
+  "revolt_collapse_score": 20,      // a rising collapses (attainder) when its seat falls, or its host is gone and the crown leads by this
+  "kept_lands_memory": -3,          // lords resent a crown that keeps escheats and forfeitures when its domain is already beyond custom               // ...and the house remembers the terms it won (most medieval risings ended so: Magna Carta, 1258, 1388)
+  "revolt_chance_per_point": 0.005,
   "revolt_max_chance": 0.15,
   "levy_turnout": 0.5,
-  "army_weight": 0.25,
+  "army_weight": 0.1,
 
   // Crown actions
   "grant_loyalty": 15,
@@ -105,9 +108,10 @@
   "new_liege": 20,
   "ai_grant_grip": 0.3,             // AI crowns grant domain provinces they hold this loosely...
   "ai_grant_chance": 0.03,          // ...with this chance a month,
-  "ai_domain_keep": 1.3,            // and when the domain holds more than this times the realm type's share of the
-  "ai_domain_keep_grasping": 1.8,   // people (more for grasping or ambitious rulers, less for open-handed ones),
-  "ai_domain_keep_generous": 1.1,
+  "ai_domain_keep": 1.05,           // and when the domain holds more than this times its customary share of the people
+  "ai_domain_keep_grasping": 1.2,   // (its share at the start; more for grasping or ambitious rulers, less for open-handed
+                                    // ones); fallen lands (escheats, forfeitures) beyond it are granted out again at once
+  "ai_domain_keep_generous": 1.0,
   "ai_regrant_chance": 0.15,        // they grant a domain province with this chance a month
   "ai_soothe_margin": 10,           // AI crowns soothe lords below revolt_loyalty + this,
   "ai_gift_years": 5,               // with a gift at most every 5 years
