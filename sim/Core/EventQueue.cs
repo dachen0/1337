@@ -31,6 +31,12 @@ public enum EventKind : ushort
     // Countries (4xx)
     /// <summary>A country's strategic AI. A = country id.</summary>
     CountryThink = 400,
+
+    // Disease (5xx)
+    /// <summary>A disease is brought in from beyond the map (or a reservoir). A = disease index, B = province.</summary>
+    DiseaseIntroduction = 500,
+    /// <summary>An infected ship reaches port. A = destination province, B = disease index + 256 x origin province.</summary>
+    DiseaseVoyage = 501,
 }
 
 /// <summary>

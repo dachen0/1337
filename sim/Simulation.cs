@@ -134,6 +134,7 @@ public sealed partial class Simulation
         Run("sieges", ProcessSieges);
         Run("army_recovery", DailyArmyRecovery);
         Run("events", RunDueEvents);
+        Run("disease", DailyDisease);
         if (date.IsFirstOfMonth) MonthlyUpdate();
         if (date.IsFirstOfYear) Run("yearly_population", YearlyUpdate);
         Run("ai", Ai.DailyUpdate);
@@ -176,6 +177,8 @@ public sealed partial class Simulation
     {
         switch (e.Kind)
         {
+            case EventKind.DiseaseIntroduction: OnDiseaseIntroduction(e); break;
+            case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }
