@@ -708,6 +708,34 @@ public partial class Main : Node
                     int foe = Player >= 0 ? Sim.NeighborCountries(Player).FirstOrDefault(c => Sim.CannotDeclareWar(Player, c) == null, -1) : -1;
                     if (foe >= 0) WarDialogs.DeclareWar(foe);
                     break;
+                case "war":
+                case "war-own":
+                {
+                    // The war panel of a standing dispute: the player's own, else (for "war") the one in the world with
+                    // the longest history, else one the player starts and suspends by a truce.
+                    var d = Player >= 0 ? Sim.DisputesOf(Player).FirstOrDefault() : null;
+                    if (dlg == "war") d ??= Sim.State.Diplomacy.Suspended.OrderByDescending(x => x.Events.Count).ThenBy(x => x.Id).FirstOrDefault();
+                    if (d == null && Player >= 0)
+                    {
+                        int target = Sim.NeighborCountries(Player).FirstOrDefault(c => Sim.CannotDeclareWar(Player, c) == null, -1);
+                        if (target >= 0 && Sim.Execute(new DeclareWarCmd(Player, target)).Ok)
+                        {
+                            // A young war is not stopped at once: offer a truce each month for up to two years.
+                            for (int i = 0; i < 720 && d == null; i++)
+                            {
+                                Sim.Tick();
+                                var fought = Sim.WarBetween(Player, target);
+                                if (fought == null) break;
+                                if (i % 30 == 29) Sim.Execute(new OfferTruceCmd(Player, fought.Id, Sim.D.DisputeTruceYears));
+                                d = Sim.DisputesOf(Player).FirstOrDefault();
+                            }
+                            toastSerial = Sim.MessageSerial;
+                        }
+                    }
+                    d ??= Player >= 0 ? Sim.WarsOf(Player).FirstOrDefault() : Sim.State.Wars.FirstOrDefault();
+                    if (d != null) WarDialogs.War(d.Id);
+                    break;
+                }
             }
         }
         if (args.TryGetValue("save-test", out var savePath))

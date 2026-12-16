@@ -209,9 +209,11 @@ public partial class TopBar : PanelContainer
         armyLabel.TooltipText = $"{mine.Count} armies. Upkeep {Ui.F(sim.ArmyUpkeep(pc), 2)} gold per month.\n" +
                                 $"Recruit in a province you own (select it on the map).";
         int calls = sim.State.Diplomacy.Calls.Count(x => x.Called == pc);
+        int offers = sim.State.Diplomacy.Proposals.Count(x => x.To == pc);
         diplomacy.Visible = true;
-        diplomacy.Text = calls > 0 ? $"Diplomacy ({calls} call{(calls > 1 ? "s" : "")} to arms)" : "Diplomacy";
-        diplomacy.TooltipText = calls > 0 ? "Allies call us to war: answer in the diplomacy panel." : "Our alliances, truces, claims and the opinions of other courts.";
+        diplomacy.Text = calls + offers == 0 ? "Diplomacy"
+            : $"Diplomacy ({string.Join(", ", new[] { calls > 0 ? $"{calls} call{(calls > 1 ? "s" : "")} to arms" : null, offers > 0 ? $"{offers} offer{(offers > 1 ? "s" : "")}" : null }.Where(x => x != null))})";
+        diplomacy.TooltipText = calls + offers > 0 ? "Calls to arms and offers wait for an answer in the diplomacy panel." : "Our alliances, truces, claims and the opinions of other courts.";
         var myWars = sim.WarsOf(pc);
         wars.Text = myWars.Count == 0 ? "At peace" : $"Wars: {myWars.Count}";
         wars.AddThemeColorOverride("font_color", myWars.Count == 0 ? Ui.Good : Ui.Bad);
