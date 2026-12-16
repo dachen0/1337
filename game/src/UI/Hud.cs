@@ -223,6 +223,7 @@ public partial class MapModeBar : PanelContainer
         (MapMode.Goods, "Goods", "Trade goods produced (F6)."),
         (MapMode.Economy, "Economy", "Monthly income each province gives its owner (F7)."),
         (MapMode.Diplomacy, "Diplomacy", "Relations to your country (F8): green you, red at war, orange truce."),
+        (MapMode.Disease, "Disease", "Epidemics: red where an outbreak is running, darker the more people are sick; blue where survivors of past waves are immune."),
     };
 
     public override void _Ready()

@@ -4,7 +4,7 @@ using Sim.Data;
 
 namespace Game;
 
-public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy }
+public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Disease }
 
 /// <summary>
 /// The province map: one sprite drawn by map.gdshader. Static textures (province ids, heightmap) are
@@ -24,6 +24,7 @@ public partial class MapView : Node2D
     GameData? data;
     Simulation? sim;
     int seenOwnership = -1, seenDiplomacy = -1, seenEconomy = -1, seenFocus = -2;
+    int seenDisease = -1, seenDiseaseDay;
     bool dirty = true;
     readonly HashSet<int> highlight = new();
     HashSet<int> focusNeighbors = new();
@@ -125,6 +126,8 @@ public partial class MapView : Node2D
         if (sim == null || data == null) return;
         int focus = Main.I.FocusCountry;
         bool ownershipChanged = sim.OwnershipVersion != seenOwnership;
+        if (Mode == MapMode.Disease && sim.DiseaseVersion != seenDisease && (Math.Abs(sim.State.Day - seenDiseaseDay) >= 3 || Main.I.Paused))
+        { seenDisease = sim.DiseaseVersion; seenDiseaseDay = sim.State.Day; dirty = true; }
         if (!dirty && !ownershipChanged && sim.DiplomacyVersion == seenDiplomacy && focus == seenFocus
             && (sim.EconomyVersion == seenEconomy || Mode is MapMode.Political or MapMode.Terrain or MapMode.Goods))
             return;
@@ -215,6 +218,8 @@ public partial class MapView : Node2D
                 return s.GoodsOf(p) is { } g ? Ui.Rgb(g.Rgb) : Unowned;
             case MapMode.Economy:
                 return ps.Owner >= 0 ? Ui.Gradient(Math.Sqrt(ProvinceValue(s, p) / scaleMax)) : Unowned;
+            case MapMode.Disease:
+                return DiseasePanel.MapColor(s, p);
             case MapMode.Diplomacy:
             {
                 if (focus < 0 || ps.Owner < 0) return new Color(0.78f, 0.75f, 0.68f);
