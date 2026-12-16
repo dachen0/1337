@@ -354,3 +354,13 @@ An adversarial review (`docs/reviews/gazetteer_south.md`) changed the following.
 - Eight anchors defined twice at the same point were merged (Chu valley, Erigavo, Kandi, Kulu, Nawfaliya, Zilla, Marada, Dakhla).
 - 72 anchors with post-1337 names were renamed (Sargodha plain is Chaj doab, Bikaner is Jangladesh, Ashgabat is Kopet Dag foot, and so on), each with a "near modern X" note.
 - Text: Karaman's Ahmed is Ibrahim's son; Bengal broke away in 1338, not 1336; Yaji of Kano is two reigns after Tsamiya.
+
+## Coordinator's population corrections (after the review, 16 December 2026)
+
+The review (docs/reviews/gazetteer_south.md) found three areas out of line with the literature, each "likely".
+Applied as flat factors on the regions' totals, rounded to 10k:
+- Morocco ×0.8 (3.01M → about 2.4M; McEvedy and Jones give about 2M, later work somewhat more).
+- Ifriqiya (the `tn_` regions) ×0.77 (1.30M → about 1.0M).
+- The Indus, Punjab and Kashmir west of 75°E ×1.5 (2.94M → about 4.4M; the area's share of India's people in 1881
+  applied to 90–100M gives 4–5M).
+All three remain low-confidence figures.
