@@ -55,7 +55,8 @@
     "arrival_people": 30,
     "reservoir_per_year": 20.0,
     "character_mortality_factor": 1.75,
-    "character_death_chance": 0.045,
+    "character_death_chance": 0.14,
+    "character_severity_power": 6,
     "character_female_factor": 1.2,
     "message_min_deaths": 0.2
   },
