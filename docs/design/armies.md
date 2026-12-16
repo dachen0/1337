@@ -62,3 +62,17 @@ deserting or plundering.
 
 Field armies as a share of population; how long contingents stay in the field; how often lords refuse or go home;
 how often unpaid companies turn to plunder.
+
+## Calibration anchors (from `docs/research/economy_lords_military.md`)
+
+- Service: unpaid customary service 40 days; paid expeditions about 90 days (40–120; sieges up to 330); hired
+  contracts about 150 days (120–180, up to a year).
+- Retinues: an earl about 300 men (100–400), a duke about 1,000. The king's household provided 40–60% of an
+  English army's men-at-arms.
+- Lords' turnout: about 0.6–0.8 of potential for a paid, popular war; low for unpaid service abroad.
+- Pay per day (England): man-at-arms 12d, mounted archer 6d, foot archer 3d, arrayed foot 2d; a contracted
+  regiment of 1,000 (one third men-at-arms) costs about £1,100 a month, arrayed foot about £300 a month.
+  Express these relative to output per head (about £1 per person per year before 1348).
+- Field armies: about 0.2% of population for a normal expedition, 0.7% at the very peak.
+- Free companies: about 1,500 men (300–5,000) [low confidence]. France's standing companies in 1445: 9,000 men.
+

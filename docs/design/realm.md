@@ -85,3 +85,19 @@ colouring each lordship). Messages for escheat, defection, revolt, inheritance.
 Per 100 years: houses dying out and lands escheating (compare with the research's extinction rates); defections and
 revolts per realm type; domain share over time (does centralisation happen, and only sometimes?); strong and weak
 realms staying different.
+
+## Calibration anchors (from `docs/research/economy_lords_military.md` and `demography_and_succession.md`)
+
+- Landowners' share of output about 0.16 (rents, dues, demesne profit), tithe about 0.08 on farm output. Keep rent,
+  tithe and the crown's public tax as separate flows.
+- What a lord owes the crown in peace: about 0.10 of the lord's take, so the crown gets about 1.6% of output
+  through its lords; crown revenue about 1–2.5% of output in peace and 3–5% in war (6% with loans). War taxes
+  above the peacetime level need consent where the realm type requires it (an assembly), and they fall on a
+  frozen assessed base that changes only when the crown orders a survey.
+- Grip: a place 10–15 days away (by sea) should yield about 0.3–0.5 of a core province (England 7d per head,
+  conquered Wales 8d, Ireland 2–3.5d in 1290–91).
+- Ottoman-like realms: about half of revenue goes to grant holders (timars), about 40% to the crown.
+- House extinction in the male line about 1.1% per house per year (25% per 25 years), so lands steadily escheat.
+- Starting crowns, strong to weak: household (Ottoman-like), parliamentary (England-like), feudal (France-like:
+  rich in land, few taxes), city republics (rich, rely on hired troops), fragmented (Empire- and Poland-like).
+
