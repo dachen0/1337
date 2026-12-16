@@ -503,6 +503,25 @@ public sealed partial class Simulation
         if (c.Country == country) return;
         c.Country = country;
         foreach (var a in State.Armies) if (a.Commander == c.Id) a.Commander = -1;
+        ReleaseRegencies(c, -1);
+    }
+
+    /// <summary>
+    /// A regent who has left the realm (married abroad, or followed a household) or who now rules another one
+    /// gives up the regency: a new regent is picked for every other realm they governed.
+    /// </summary>
+    void ReleaseRegencies(Character c, int except)
+    {
+        foreach (var country in State.Countries)
+        {
+            if (!country.Alive || country.Regent != c.Id || country.Id == except) continue;
+            if (c.Country == country.Id && RealmRuledBy(c.Id) < 0) continue;
+            country.Regent = PickRegent(country);
+            rulerVersion++;
+            CharacterVersion++;
+            var next = Ch(country.Regent);
+            Post(MessageKind.Info, next != null ? $"{NameOf(next)} is now regent of {country.Name}." : $"A council now governs {country.Name} for its young ruler.", country.Id);
+        }
     }
 
     // ------------------------------------------------------------------ births
@@ -725,6 +744,7 @@ public sealed partial class Simulation
         country.Minority = !IsAdult(heir);
         country.Regent = country.Minority ? PickRegent(country) : -1;
         foreach (var a in State.Armies) if (a.Commander == heir.Id && a.Owner != countryId) a.Commander = -1;
+        ReleaseRegencies(heir, countryId);
         rulerVersion++;
         CharacterVersion++;
         if (predecessor == null) return;
