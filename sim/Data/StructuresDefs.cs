@@ -66,12 +66,12 @@ public sealed class StructuresRules
 
     // ---------------------------------------------------------------- where pressures act (§2)
     /// <summary>Loyalty: "Squeezed" per unit of a lord's squeeze.</summary>
-    public double LoyaltySqueezed = -20;
+    public double LoyaltySqueezed = -15;
     /// <summary>Loyalty: "No place for my sons" per unprovided adult son, down to the cap.</summary>
     public double LoyaltyUnprovidedSon = -3;
     public double LoyaltyUnprovidedCap = -12;
     /// <summary>Loyalty: "The king's favour has dried up" per unit of fiscal pressure.</summary>
-    public double LoyaltyFavourDried = -10;
+    public double LoyaltyFavourDried = -7;
     /// <summary>War backing: "Plunder, ransom and pay" per unit of squeeze; "Lands for younger sons" per son, to the cap.</summary>
     public double BackingPlunder = 25;
     public double BackingYoungerSon = 4;
@@ -81,7 +81,7 @@ public sealed class StructuresRules
     /// <summary>Months of war over which "The realm is tired" grows to its full weight.</summary>
     public double TiredMonths = 24;
     /// <summary>Loyalty memory of lords who opposed a war the crown declared anyway, at full opposition (stance −50).</summary>
-    public double AgainstWillMemory = -8;
+    public double AgainstWillMemory = -6;
     /// <summary>Loyalty memory, once a year, of squeezed lords whose crown will not fight while they want war.</summary>
     public double WillNotFightMemory = -3;
     /// <summary>Share of the lords' weight that must want war, and years of peace, before "The king will not fight".</summary>
@@ -90,13 +90,15 @@ public sealed class StructuresRules
 
     // ---------------------------------------------------------------- the war appetite (§4, replaces Aggressiveness)
     /// <summary>Chance multiplier of a realm with no pressure at all (the monthly roll is ai_war_chance × appetite).</summary>
-    public double AppetiteBase = 0.95;
+    public double AppetiteBase = 1.05;
     /// <summary>Per unit of elite pressure (squeezed, crowded, rival lords): "lords want land and plunder".</summary>
     public double AppetiteElite = 1.0;
     /// <summary>Per unit of mean land pressure (hungry people make soldiers and want land).</summary>
     public double AppetiteLand = 0.5;
     /// <summary>Per unit of fiscal pressure (a crown in debt cannot pay for a war).</summary>
-    public double AppetiteFiscal = -1.0;
+    public double AppetiteFiscal = -0.6;
+    /// <summary>Odds wanted before a war = 1 + ratio_fiscal·F − ratio_elite·E (bounded by ratio_min, ratio_max).</summary>
+    public double RatioFiscal = 0.5, RatioElite = 1;
     /// <summary>Per unit of the lords' war party above one half (by weight): lords who want war press the crown.</summary>
     public double AppetiteWarParty = 0.6;
     /// <summary>Per unit of trade pressure from war (towns that lose trade to wars want peace).</summary>

@@ -7,7 +7,9 @@ Owner: see `docs/agents/REGISTRY.md`.
 
 Rulers, heirs, their families and (from Phase 4b) lords are **people** who are born, marry, have children,
 age and die at historically plausible rates. Succession follows each realm's law. A ruler's abilities and traits
-change what the realm can do, and every effect shows in tooltips. Numbers come from
+act through the positions the ruler holds, scaled by the weight of the person in the realm (personalness π,
+`structures.md` §5): a few percent where rule is personal, about nothing where institutions decide. Every effect
+shows in tooltips. Numbers come from
 `docs/research/demography_and_succession.md`; every rate is in data, so tuning is a data change.
 
 ## Model
@@ -18,11 +20,13 @@ change what the realm can do, and every effect shows in tooltips. Numbers come f
   save size.
 - **House** (dynasty): id, name, founder, head (current senior member), culture, religion, realm, extinct flag.
 - **Country**: ruler id, succession law, regent while the ruler is a minor.
-- **Skills**: a small set with real effects (e.g. martial → battles, administration → revenue, diplomacy →
-  relations with lords later). Use your own names; keep effects modest and visible in breakdowns.
+- **Skills**: a small set with real effects through positions (governance → the crown's revenue and grip,
+  statecraft → each lord's loyalty as "The king's handling", leadership → the armies he leads), each scaled by π of
+  its function (`structures.md` §5). Use your own names; keep effects modest and visible in breakdowns.
 - **Traits** in data (`common/traits`): name, description, effects as a ruler (country modifiers through the
-  modifier system, source "Ruler: <trait>"), as a commander, and personality weights for later AI (ambition,
-  greed, honour, piety). Some are congenital or acquired (wounded, maimed, ill).
+  modifier system, source "Ruler: <trait>", scaled by π; no ruler term touches output or the peasants'
+  satisfaction), as a commander, and personality weights that colour individuals (ambition, greed, honour,
+  piety), never a realm's policy. Some are congenital or acquired (wounded, maimed, ill).
 
 ## Life cycle (use the event queue, not daily scans)
 

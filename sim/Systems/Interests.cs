@@ -84,7 +84,11 @@ public sealed partial class Simulation
     {
         double v = 0;
         double sq = LordSqueeze(l);
-        if (sq > 0.005)
+        // Lands in the enemy's hands: "Left to the enemy" speaks for the lost income while that war lasts.
+        bool occupied = l.AbandonedWar >= 0 && FindWar(l.AbandonedWar) != null;
+        if (sq > 0.005 && occupied)
+            b?.Note($"Income {Breakdown.Num(sq * 100, 0)}% below its usual, but the enemy holds our lands: the grievance is the crown's war");
+        if (sq > 0.005 && !occupied)
         {
             double x = SR.LoyaltySqueezed * sq;
             v += x;
@@ -173,18 +177,17 @@ public sealed partial class Simulation
 
     /// <summary>
     /// The lords' part in a standing dispute (<see cref="DisputeDesire"/>): where their consent is needed and they will
-    /// not back the war against <paramref name="enemy"/>, the crown's desire falls by their backing against what is
-    /// needed and stays under 1 (it keeps the quarrel open only as far as they half-back it, and cannot take it up
-    /// again alone). A multiplier, 1 where no one's agreement is needed or it is given.
+    /// not back the war against <paramref name="enemy"/>, the crown's desire stays under 1: it may keep its claim open
+    /// under a truce (that costs the lords nothing), but cannot take the war up again alone. A multiplier on the
+    /// desire, 1 where no one's agreement is needed or it is given.
     /// </summary>
     public double DisputeConsent(int c, int enemy, double desire = 1, Breakdown? b = null)
     {
-        if (enemy < 0) return 1;
+        if (enemy < 0 || desire < 1) return 1;
         var check = WhoMustAgree(c, ConsentAct.War, enemy, reasons: false);
         if (!check.Required || check.Given) return 1;
-        double f = check.Needed > 0 ? Math.Clamp(check.Support / check.Needed, 0, 1) : 1;
-        f = Math.Min(f, 0.99 / Math.Max(1e-9, desire));
-        b?.Pct($"The lords will not fight it: {Breakdown.Num(check.Support * 100, 0)}% of their strength backs it (needs {Breakdown.Num(check.Needed * 100, 0)}%)", f - 1);
+        double f = 0.99 / Math.Max(1e-9, desire);
+        b?.Pct($"The lords will not fight it again: {Breakdown.Num(check.Support * 100, 0)}% of their strength backs it (needs {Breakdown.Num(check.Needed * 100, 0)}%)", f - 1);
         return f;
     }
 
@@ -395,11 +398,12 @@ public sealed partial class Simulation
     {
         var cs = StructuresIfAny(c);
         double e = cs?.Elite ?? 0, f = cs?.Fiscal ?? 0;
-        double v = Math.Clamp(1 + f - e, SR.RatioMin, SR.RatioMax);
+        double raw = 1 + SR.RatioFiscal * f - SR.RatioElite * e;
+        double v = Math.Clamp(raw, SR.RatioMin, SR.RatioMax);
         b?.Base("Odds wanted", 1);
-        if (f > 0.005) b?.Add($"The treasury cannot afford a long war (fiscal pressure {Breakdown.Num(f, 2)})", f);
-        if (e > 0.005) b?.Add($"The lords will take their chances (elite pressure {Breakdown.Num(e, 2)})", -e);
-        if (v != 1 + f - e) b?.Note($"Bounded to {Breakdown.Num(SR.RatioMin, 1)}–{Breakdown.Num(SR.RatioMax, 1)}");
+        if (f > 0.005) b?.Add($"The treasury cannot afford a long war (fiscal pressure {Breakdown.Num(f, 2)})", SR.RatioFiscal * f);
+        if (e > 0.005) b?.Add($"The lords will take their chances (elite pressure {Breakdown.Num(e, 2)})", -SR.RatioElite * e);
+        if (v != raw) b?.Note($"Bounded to {Breakdown.Num(SR.RatioMin, 1)}–{Breakdown.Num(SR.RatioMax, 1)}");
         return v;
     }
 

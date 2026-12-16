@@ -73,7 +73,8 @@ public sealed partial class Simulation
 
     /// <summary>
     /// The faction's leader when the aggrieved lord cannot lead it (its head a child): the strongest of the lords who
-    /// would rise with it whose head is grown, sits on its own seat, and wears no other crown. Null if none.
+    /// would rise with it whose head is grown, sits on its own seat, wears no other crown and is itself past the revolt
+    /// line (a faction is led by a man with his own grievance, not drafted). Null if none.
     /// </summary>
     internal Lord? FactionLeader(Lord aggrieved, List<int> rebels)
     {
@@ -83,6 +84,7 @@ public sealed partial class Simulation
         {
             var l = State.Realm.Lords[id];
             if (!l.Alive || LordHead(l) is not { } head || !IsAdult(head) || RealmRuledBy(head.Id) >= 0) continue;
+            if (l.Loyalty >= RR.RevoltLoyalty) continue;
             if (State.Provinces[l.Seat].Controller != c || l.Seat == State.Countries[c].Capital) continue;
             double s = LordStrength(id);
             if (s > bestStrength) { bestStrength = s; best = l; }

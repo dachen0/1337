@@ -11,7 +11,7 @@ namespace Sim.Stats;
 public sealed class StructuresCollector : StatsCollector
 {
     sealed class ReignRow { public int Country, Start, Provinces, Index; public double Z, Pi; }
-    sealed class MinorityRow { public int Country, Day, Revolts; public double Pi; }
+    sealed class MinorityRow { public int Country, Day, Revolts; public double Pi; public bool Minor; }
 
     readonly Dictionary<int, ReignRow> open = new();
     readonly List<(double Z, double Y, double Pi)> reigns = new();
@@ -56,8 +56,9 @@ public sealed class StructuresCollector : StatsCollector
                 row.Z = (sim.SkillZ(ruler, Skill.Governance) + sim.SkillZ(ruler, Skill.Leadership) + sim.SkillZ(ruler, Skill.Statecraft)) / 3;
             else row.Start = -1; // a rising's leader is not a ruler's reign
             open[c.Id] = row;
-            if (c.Minority && row.Start >= 0)
-                minorities.Add(new MinorityRow { Country = c.Id, Day = sim.State.Day, Revolts = Revolts(sim, c.Id), Pi = row.Pi });
+            // Every accession of the run, the minorities marked: an adult's accession is the base rate to read them against.
+            if (row.Start >= 0 && sim.LordsOf(c.Id).Count > 0)
+                minorities.Add(new MinorityRow { Country = c.Id, Day = sim.State.Day, Revolts = Revolts(sim, c.Id), Pi = row.Pi, Minor = c.Minority });
         }
         CheckMinorities(sim);
     }
@@ -112,18 +113,20 @@ public sealed class StructuresCollector : StatsCollector
         Slope(r, "structures.ruler_slope_all", reigns);
 
         int end = sim.State.Day;
-        void Minor(string id, Func<double, bool> which)
+        void Minor(string id, Func<double, bool> which, bool minor = true)
         {
-            var rows = minorities.Where(m => which(m.Pi) && end - m.Day >= 10 * 365).ToList();
-            if (rows.Count < 5) { r.Set(id, null, $"{rows.Count} minorities observed for 10 years"); return; }
+            var rows = minorities.Where(m => m.Minor == minor && which(m.Pi) && end - m.Day >= 10 * 365).ToList();
+            if (rows.Count < 5) { r.Set(id, null, $"{rows.Count} {(minor ? "minorities" : "adult accessions")} observed for 10 years"); return; }
             // A civil war: a rising in the realm within ten years of the accession.
             int wars = 0;
             foreach (var m in rows) if (RisingWithin(m)) wars++;
-            r.Set(id, (double)wars / rows.Count, $"{wars} of {rows.Count} minorities");
+            r.Set(id, (double)wars / rows.Count, $"{wars} of {rows.Count} {(minor ? "minorities" : "adult accessions")} (realms with lords)");
         }
         Minor("structures.minority_civil_war_personal", pi => pi > 0.7);
         Minor("structures.minority_civil_war_constrained", pi => pi < 0.4);
         Minor("structures.minority_civil_war_all", _ => true);
+        Minor("structures.adult_civil_war_personal", pi => pi > 0.7, minor: false);
+        Minor("structures.adult_civil_war_constrained", pi => pi < 0.4, minor: false);
 
         Ratio(r, "structures.revolts_high_stress_ratio", x => x.Stress, x => x.Revolts);
         Ratio(r, "structures.wars_high_elite_ratio", x => x.Elite, x => x.Wars);

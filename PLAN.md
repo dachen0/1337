@@ -7,7 +7,7 @@
 
 ## 0. Summary
 
-- **What:** A real-time-with-pause grand strategy game. You are the ruler of one country on a map split into
+- **What:** A real-time-with-pause grand strategy game. You speak for the crown of one country on a map split into
   many provinces, over centuries. For most of the game the crown commands little directly: lords raise the
   armies, own most of the economy and decide whether to follow you to war. You rule by bargaining, rewarding
   and slowly building a state that can give orders.
@@ -196,7 +196,7 @@ draw your own province borders on top. Never use another game's map files.
 | **Progress** | – | Tech/advancements, innovations spreading geographically |
 | **Narrative** | – | No scripted events or missions (pillar 7). Stories come from the systems: successions, feuds, revolts, plague, bankruptcy. Decisions are open actions with costs and reasons |
 | **Society** | – | Your own version of society/value sliders (design it as your own system, not a copy) |
-| **AI** | Recruit, declare war on weaker neighbours, move armies, sue for peace, balance the budget | Diplomacy, long-term goals, personalities, difficulty levels |
+| **AI** | Recruit, declare war where the realm's pressures and the interests of those who must agree point, move armies, sue for peace, balance the budget | Diplomacy, long-term goals, actors' interests (personalities colour individuals), difficulty levels |
 | **Characters** | Rulers, heirs, families and houses; birth, marriage, death at period rates; succession by law; regency; skills and traits with visible effects; commanders (§5.3) | Lords' heads and their families (D10), marriages as diplomacy, claims and pretenders, education, court offices |
 | **Disease** | – | Epidemics that spread between places along routes and with armies, endemic disease, plague recurrences that hit the young; deaths fall on pops and characters (§5.4) |
 | **Campaigning** | – | Supply, attrition, desertion and camp disease, seasons and winter, devastation from foraging and raids (§5.5) |
@@ -235,7 +235,7 @@ to be decided.
   loyalty and may provoke a revolt.
 - **Loyalty** is a score with a breakdown: the liege's strength and legitimacy, privileges, patronage, shared
   culture and religion, marriages, rivals at court, and what enemies are offering. Lords compare their liege with
-  the alternatives using the same utility AI as countries (§7).
+  the alternatives using the same interest-based scoring as countries (§7).
 - **Betrayal.** A disloyal lord can refuse the levy, hold back in battle, open a castle's gates, defect to an
   invader with their lands, back a pretender or revolt. Each is an event with reasons, and the player gets
   warning signs first.
@@ -587,7 +587,8 @@ scope after every phase.
 ## 7. AI approach
 
 - **Utility-based scoring**, not scripted behaviour trees. Each option (war target, building, alliance)
-  gets a score from weighted factors, and personalities are different weights.
+  gets a score from weighted factors: the actors' interests and the realm's pressures (`structures.md`);
+  personalities colour individuals, not realms.
 - **Four layers**:
   - **Strategic:** monthly and staggered. Picks rivals, war targets and the budget split.
   - **Operational:** daily, cheap. Assigns armies to defend, siege or hunt, and plans paths.

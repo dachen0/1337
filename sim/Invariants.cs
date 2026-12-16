@@ -174,6 +174,7 @@ public sealed partial class Simulation
         }
         if (SeaOn) CheckSeaInvariants(Bad); // the sea (Sea.cs)
         CheckRealmInvariants(Bad);
+        CheckStructuresInvariants(Bad);
         return problems;
     }
 }

@@ -82,6 +82,18 @@ static class StructuresReport
         Console.WriteLine($"  personalness {S(Spread(alive.Select(c => sim.Personalness(c))))}  appetite {S(Spread(alive.Select(c => sim.WarAppetite(c))))}" +
                           $"  odds wanted ×{S(Spread(alive.Select(c => sim.WarRatioFactor(c))))}  war party {S(Spread(alive.Where(c => sim.LordsOf(c).Count > 0).Select(c => sim.WarParty(c))))}" +
                           $"  crown's share of men {S(Spread(alive.Where(c => sim.LordsOf(c).Count > 0).Select(c => sim.CrownShareOfMen(c))))}");
+        for (int k = 1; k <= 2; k++)
+        {
+            var names = Simulation.PressureTerms[k];
+            var means = new double[names.Length];
+            foreach (int c in alive)
+            {
+                var t = sim.State.Structures.Countries.Count > c ? sim.State.Structures.Countries[c]?.Terms : null;
+                if (t == null || t.Length <= k) continue;
+                for (int i = 0; i < names.Length && i < t[k].Length; i++) means[i] += t[k][i] / alive.Count;
+            }
+            Console.WriteLine($"  {(k == 1 ? "elite" : "fiscal")} terms (mean this year): " + string.Join(", ", names.Select((nm, i) => $"{nm} {F(means[i], 3)}")));
+        }
         var byType = alive.GroupBy(c => sim.RealmOf(c).Type).OrderBy(g => g.Key);
         Console.WriteLine("  personalness by realm type: " + string.Join(", ", byType.Select(g => $"{g.Key} {F(g.Average(c => sim.Personalness(c)))}")));
         double sq = 0, sons = 0, favour = 0, handling = 0, plunder = 0; int n = 0;
@@ -115,6 +127,78 @@ static class StructuresReport
                 if (side >= 0 && sim.LordsOf(side).Count > 0) tired.Add(sim.RealmTired(side, side == war.Attacker ? war.Defender : war.Attacker, new Breakdown()));
         if (tired.Count > 0)
             Console.WriteLine($"  the realm is tired (war leaders with lords): mean {F(tired.Average(), 1)}, tired at all {tired.Count(x => x > 0)} of {tired.Count}");
+        Loyalties(sim, terms: sim.State.Day / 365 % 5 == 0);
+        Refusals(sim, alive);
+    }
+
+    /// <summary>Why crowns at peace would not fight: for the largest tenth and the rest, each realm's best case or the reason of its nearest miss.</summary>
+    static void Refusals(Simulation sim, List<int> alive)
+    {
+        var byPop = alive.OrderByDescending(c => sim.ProvincesOf(c).Sum(p => sim.TotalPop(p))).ToList();
+        var major = byPop.Take(Math.Max(1, byPop.Count / 10)).ToHashSet();
+        foreach (bool big in new[] { true, false })
+        {
+            var tally = new Dictionary<string, int>();
+            int n = 0;
+            foreach (int c in alive)
+            {
+                if (major.Contains(c) != big || sim.WarsOf(c).Count > 0) continue;
+                n++;
+                var options = sim.WarOptions(c);
+                string why;
+                if (options.Any(o => o.Refusal == null)) why = "would fight";
+                else
+                {
+                    var reasons = options.Select(o => o.Refusal!).ToList();
+                    string Cat(string r) => r.StartsWith("The lords refuse") ? "lords refuse" : r.StartsWith("No just cause") ? "no just cause, low appetite"
+                        : r.StartsWith("The odds") ? "odds short" : r.Contains("truce", StringComparison.OrdinalIgnoreCase) ? "truce" : "cannot declare";
+                    var cats = reasons.Select(Cat).ToList();
+                    why = cats.Contains("lords refuse") ? "lords refuse" : cats.Contains("odds short") ? "odds short"
+                        : cats.Contains("no just cause, low appetite") ? "no just cause, low appetite" : cats.FirstOrDefault() ?? "no neighbours";
+                }
+                tally[why] = tally.GetValueOrDefault(why) + 1;
+            }
+            if (n > 0)
+                Console.WriteLine($"  {(big ? "largest tenth" : "the rest")} at peace ({n}): " + string.Join(", ", tally.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {kv.Value}")));
+        }
+    }
+
+    /// <summary>
+    /// Lords' loyalty in realms at peace: the distribution (stored, and the target the terms give), the share restive
+    /// (below 0) and below the revolt line, and with <paramref name="terms"/> the mean of each term over those lords.
+    /// </summary>
+    static void Loyalties(Simulation sim, bool terms)
+    {
+        var stored = new List<double>();
+        var target = new List<double>();
+        var sums = new Dictionary<string, double>();
+        foreach (var l in sim.State.Realm.Lords)
+        {
+            if (!l.Alive || sim.WarsOf(l.Realm).Count > 0) continue;
+            var b = new Breakdown();
+            target.Add(sim.Loyalty(l, b));
+            stored.Add(l.Loyalty);
+            foreach (var line in b.Lines)
+            {
+                if (line.Kind is not (Breakdown.Kind.Base or Breakdown.Kind.Add)) continue;
+                string key = System.Text.RegularExpressions.Regex.Replace(line.Label, @"\s*[\(:].*$", "");
+                key = System.Text.RegularExpressions.Regex.Replace(key, @"\b(House|of|the|to) [A-Z][\w'-]*.*$", "$1 …");
+                sums[key] = sums.GetValueOrDefault(key) + line.Value;
+            }
+        }
+        if (stored.Count == 0) return;
+        double revolt = sim.RR.RevoltLoyalty;
+        string Q(List<double> xs)
+        {
+            var a = xs.OrderBy(x => x).ToArray();
+            double P(double q) => a[(int)(q * (a.Length - 1))];
+            return $"mean {F(a.Average(), 1)}, p10 {F(P(0.1), 0)}, median {F(P(0.5), 0)}, p90 {F(P(0.9), 0)}";
+        }
+        Console.WriteLine($"  lords at peace ({stored.Count}): loyalty {Q(stored)}; target of the terms {Q(target)}; " +
+                          $"restive (<0) {F(100.0 * stored.Count(x => x < 0) / stored.Count, 0)}%, under the revolt line ({F(revolt, 0)}) {F(100.0 * stored.Count(x => x < revolt) / stored.Count, 0)}%");
+        if (!terms) return;
+        Console.WriteLine("    mean term over them: " + string.Join("; ", sums.OrderByDescending(kv => Math.Abs(kv.Value))
+            .Take(14).Select(kv => $"{kv.Key} {Breakdown.Signed(kv.Value / stored.Count, 1)}")));
     }
 
     // ------------------------------------------------------------------ paired positions

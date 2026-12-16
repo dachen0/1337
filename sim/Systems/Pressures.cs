@@ -625,6 +625,32 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ the ledger
 
+    // ------------------------------------------------------------------ invariants (Invariants.cs)
+
+    /// <summary>
+    /// The structures' part of <see cref="CheckInvariants"/>: every pressure, stress, term and depth is a finite share
+    /// (0..1), land pressure is one per province, the weight of the person stays in its bounds.
+    /// </summary>
+    void CheckStructuresInvariants(Action<string> bad)
+    {
+        var st = State.Structures;
+        static bool Share(double v) => v >= 0 && v <= 1 + 1e-9;
+        if (st.Land.Length != 0 && st.Land.Length != State.Provinces.Length) bad($"structures: {st.Land.Length} land pressures for {State.Provinces.Length} provinces");
+        for (int p = 0; p < st.Land.Length; p++)
+            if (!Share(st.Land[p])) { bad($"structures: land pressure {st.Land[p]} in province {p}"); break; }
+        for (int c = 0; c < st.Countries.Count && c < State.Countries.Count; c++)
+        {
+            var cs = st.Countries[c];
+            if (cs == null || !State.Countries[c].Alive) continue;
+            if (!Share(cs.Land) || !Share(cs.Elite) || !Share(cs.Fiscal) || !Share(cs.Trade) || !Share(cs.Stress) || !Share(cs.WarParty))
+                bad($"structures: {State.Countries[c].Tag} pressures M {cs.Land} E {cs.Elite} F {cs.Fiscal} T {cs.Trade} Ψ {cs.Stress} war party {cs.WarParty}");
+            foreach (double d in cs.Depth)
+                if (!Share(d)) { bad($"structures: {State.Countries[c].Tag} institution depth {d}"); break; }
+            double pi = Personalness(c);
+            if (!(pi >= SR.PersonalnessMin - 1e-9 && pi <= 1 + 1e-9)) bad($"structures: {State.Countries[c].Tag} personalness {pi}");
+        }
+    }
+
     static readonly bool structuresLedgerKeys = RegisterStructuresLedger();
 
     static bool RegisterStructuresLedger()

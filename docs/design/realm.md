@@ -53,7 +53,8 @@ Replace jobs' `CrownShare` seam:
 
 A lord's loyalty (−100..100) is a sum of named terms, each shown in the tooltip: realm type base; the ruler's
 legitimacy (rightful heir, usurper, minor with regent), skills and traits (and how they suit the lord's
-personality); the crown's strength relative to the lord's; privileges held (+) and grievances (−, decaying);
+personality), each × the weight of the person π and statecraft also × the lord's presence at court
+(`structures.md` §5); the crown's strength relative to the lord's; privileges held (+) and grievances (−, decaying);
 shared culture and religion; distance from the capital; kinship and marriage with the ruling house; how the crown
 served the lord in war (defended its lands or left them to be occupied); gifts and offices.
 Compliance with dues follows loyalty and privileges and is steady.
