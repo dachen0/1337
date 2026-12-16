@@ -164,7 +164,7 @@ public partial class MapView : Node2D
     double scaleMax = 1;
 
     double ProvinceValue(Simulation s, int p) =>
-        Mode == MapMode.Population ? s.TotalPop(p) : s.TaxIncome(p) + s.ProductionIncome(p);
+        Mode == MapMode.Population ? s.TotalPop(p) : s.CrownRevenue(p);
 
     /// <summary>Gradient modes are scaled to the current world, so the colours stay informative as it grows.</summary>
     double Percentile95(Simulation s, Sim.Map.MapData map)

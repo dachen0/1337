@@ -2,8 +2,9 @@
 {
   "lighthouse": {
     "name": "Lighthouse",
-    "description": "Guides ships home: busier ports and calmer coasts.",
+    "description": "Guides ships home: work for pilots and calmer coasts.",
     "cost": 25, "months": 4, "coastal_only": true,
-    "modifiers": { "production_efficiency": 0.1, "satisfaction": 0.05 }
+    "modifiers": { "satisfaction": 0.05 },
+    "jobs": [ { "name": "Pilots", "class": "burghers", "count": 0.2, "output": 1.4 } ]
   }
 }

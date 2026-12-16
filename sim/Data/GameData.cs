@@ -137,13 +137,50 @@ public sealed class GameData
                 if (!ModKeys.All.Contains(k))
                     errors.Add($"{what}: unknown modifier '{k}'. Known: {string.Join(", ", ModKeys.All.Order())}");
         }
-        foreach (var t in Terrains.All) CheckMods($"terrain '{t.Id}'", t.Modifiers);
+        int ClassRef(string what, string? id)
+        {
+            int i = id == null ? -1 : PopClasses.IndexOf(id);
+            if (i < 0) errors.Add($"{what}: unknown pop class '{id}'. Known: {string.Join(", ", PopClasses.All.Select(c => c.Id))}");
+            return i;
+        }
+        void CheckJobs(string what, List<JobDef> jobs)
+        {
+            for (int k = 0; k < jobs.Count; k++)
+            {
+                var j = jobs[k];
+                string who = $"{what} job {k + 1} ({j.Name ?? j.Class})";
+                j.ClassIndex = ClassRef(who, j.Class);
+                if (j.Count < 0 || !double.IsFinite(j.Count)) errors.Add($"{who}: count must be zero or more");
+                if (j.Output < 0 || !double.IsFinite(j.Output)) errors.Add($"{who}: output must be zero or more");
+            }
+        }
+        foreach (var t in Terrains.All)
+        {
+            CheckMods($"terrain '{t.Id}'", t.Modifiers);
+            CheckJobs($"terrain '{t.Id}' land_jobs:", t.LandJobs);
+        }
         foreach (var b in Buildings.All)
         {
             CheckMods($"building '{b.Id}'", b.Modifiers);
+            CheckJobs($"building '{b.Id}' jobs:", b.Jobs);
             foreach (var t in b.Terrain)
                 if (Terrains.IndexOf(t) < 0) errors.Add($"building '{b.Id}': unknown terrain '{t}'");
         }
+        foreach (var c in PopClasses.All)
+        {
+            c.FallbackIndex = c.Fallback == null ? -1 : ClassRef($"pop class '{c.Id}' fallback", c.Fallback);
+            if (c.FallbackIndex == c.Index) errors.Add($"pop class '{c.Id}': fallback cannot be the class itself");
+        }
+        for (int k = 0; k < Defines.PopulationJobs.Count; k++)
+        {
+            var j = Defines.PopulationJobs[k];
+            string who = $"common/defines population_jobs {k + 1} ({j.Name})";
+            j.ClassIndex = ClassRef(who, j.Class);
+            if (j.PerPop < 0 || !double.IsFinite(j.PerPop)) errors.Add($"{who}: per_pop must be zero or more");
+            if (j.Output < 0 || !double.IsFinite(j.Output)) errors.Add($"{who}: output must be zero or more");
+        }
+        if (Defines.AreaFactorMin <= 0 || Defines.AreaFactorMax < Defines.AreaFactorMin)
+            errors.Add("common/defines: need 0 < area_factor_min <= area_factor_max");
         foreach (var kv in StaticModifiers) CheckMods($"static modifier '{kv.Key}'", kv.Value);
         if (PopClasses.Count == 0) errors.Add("common/pop_classes: at least one pop class is required");
         if (Cultures.Count == 0) errors.Add("common/cultures: at least one culture is required");

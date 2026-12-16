@@ -170,9 +170,10 @@ public class SimulationTests
         foreach (int p in sim.ProvincesOf(0))
         {
             var b = new Breakdown();
-            Assert.Equal(sim.TaxIncome(p), sim.TaxIncome(p, b), 9);
+            Assert.Equal(sim.CrownRevenue(p), sim.CrownRevenue(p, b), 9);
             Assert.NotEmpty(b.Lines);
-            Assert.Equal(sim.ProductionIncome(p), sim.ProductionIncome(p, new Breakdown()), 9);
+            Assert.Equal(sim.ProvinceOutput(p), sim.ProvinceOutput(p, new Breakdown()), 9);
+            Assert.Equal(sim.CrownShare(p), sim.CrownShare(p, new Breakdown()), 9);
         }
     }
 }

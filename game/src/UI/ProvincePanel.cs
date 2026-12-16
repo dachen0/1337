@@ -96,15 +96,15 @@ public partial class ProvincePanel : PanelContainer
             double rate = sim.PopGrowthRate(p, ps.Pops.OrderByDescending(g => g.Size).First(), gb);
             growthTip.Append("\n\n").Append(gb.Format("Yearly growth (largest group)", rate * 100, 2, "%"));
         }
-        var tax = new Breakdown(); double taxV = sim.TaxIncome(p, tax);
-        var prod = new Breakdown(); double prodV = sim.ProductionIncome(p, prod);
+        var outB = new Breakdown(); double outV = sim.ProvinceOutput(p, outB);
+        var revB = new Breakdown(); double revV = sim.CrownRevenue(p, revB);
         var man = new Breakdown(); double manV = sim.ManpowerOf(p, man);
         body.AddChild(Grid(2,
             Ui.Text("Population"), Ui.Text($"{Ui.F(pop, 1)}k of {Ui.F(capacity, 1)}k", 0, null, growthTip.ToString()),
             Ui.Text("Satisfaction"), Ui.Text(Ui.Pct(sim.AverageSatisfaction(p)), 0, Ui.Gradient(sim.AverageSatisfaction(p)),
-                "Average satisfaction of the pops here. Satisfied pops pay more tax and produce more.\nHover a pop group below for details."),
-            Ui.Text("Tax"), Ui.Text($"{Ui.F(taxV, 2)} / month", 0, null, tax.Format("Tax income", taxV)),
-            Ui.Text("Production"), Ui.Text($"{Ui.F(prodV, 2)} / month", 0, null, prod.Format("Production income", prodV)),
+                "Average satisfaction of the pops here. Satisfied workers produce more.\nHover a pop group below for details."),
+            Ui.Text("Output"), Ui.Text($"{Ui.F(outV, 2)} / month", 0, null, outB.Format("Output (gold per month)", outV)),
+            Ui.Text("Crown revenue"), Ui.Text($"{Ui.F(revV, 2)} / month", 0, null, revB.Format("Crown revenue (gold per month)", revV)),
             Ui.Text("Manpower"), Ui.Text($"{Ui.F(manV, 0)} men", 0, null, man.Format("Manpower", manV, 0)),
             Ui.Text("Fort level"), Ui.Text(sim.FortLevel(p).ToString(), 0, null, FortTip(sim, p))));
         if (ps.SiegeBy >= 0)
@@ -120,7 +120,7 @@ public partial class ProvincePanel : PanelContainer
             var owner = ps.Owner >= 0 ? sim.C(ps.Owner) : null;
             var satB = new Breakdown();
             double target = sim.SatisfactionTarget(p, g, satB);
-            string classTip = $"{cls.Name} (per 1k: tax {Ui.F(cls.Tax, 1)}, production {Ui.F(cls.Production, 1)}, manpower {Ui.F(cls.Manpower, 0)})";
+            string classTip = $"{cls.Name} (manpower {Ui.F(cls.Manpower, 0)} per 1k)";
             pops.Add(Ui.Text(cls.Name, 13, Ui.Rgb(cls.Rgb), classTip));
             pops.Add(Ui.Text(sim.Data.Cultures[g.Culture].Name, 13, owner != null && g.Culture != owner.PrimaryCulture ? Ui.Bad : null,
                 owner != null && g.Culture != owner.PrimaryCulture ? $"Not {owner.Name}'s culture. Slowly assimilates while you hold the province." : "Primary culture"));

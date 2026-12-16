@@ -139,41 +139,61 @@ public sealed class Ai
         if (c.Treasury < reserve || !s.Rng.Chance(Math.Min(1, 0.6 * c.Builder))) return;
         // Richer countries start several projects at once instead of hoarding gold.
         int projects = 1 + (int)Math.Min(4, (c.Treasury - reserve) / 150);
+        // Score every option once; a project only rules out its own province and spends gold.
+        var options = new List<(double Score, int P, BuildingDef B)>();
+        foreach (int p in s.ProvincesOf(c.Id))
+        {
+            double revenue = double.NaN, room = 0;
+            foreach (var b in s.Data.Buildings.All)
+            {
+                if (s.CannotBuild(c.Id, p, b, checkMoney: false) != null) continue;
+                double cost = s.BuildCost(c.Id, b);
+                if (c.Treasury - cost < reserve * 0.5) continue;
+                if (double.IsNaN(revenue))
+                {
+                    revenue = s.CrownRevenue(p);
+                    var jobs = s.Jobs(p);
+                    // More people are only worth much where there is work for them.
+                    room = Math.Clamp(jobs.Vacant / Math.Max(0.1, s.TotalPop(p)) * 5, 0.1, 1.0);
+                }
+                double score = BuildingValue(c, p, b, revenue, room) / cost;
+                if (score > 0.0005) options.Add((score, p, b));
+            }
+        }
         for (int i = 0; i < projects; i++)
         {
-            int bestP = -1; BuildingDef? bestB = null; double bestScore = 0;
-            foreach (int p in s.ProvincesOf(c.Id))
+            int best = -1;
+            for (int k = 0; k < options.Count; k++)
             {
-                foreach (var b in s.Data.Buildings.All)
-                {
-                    if (s.CannotBuild(c.Id, p, b) != null) continue;
-                    double cost = s.BuildCost(c.Id, b);
-                    if (c.Treasury - cost < reserve * 0.5) continue;
-                    double score = BuildingValue(c, p, b) / cost;
-                    if (score > bestScore) { bestScore = score; bestP = p; bestB = b; }
-                }
+                var (score, p, b) = options[k];
+                if (best >= 0 && score <= options[best].Score) continue;
+                if (s.CannotBuild(c.Id, p, b) != null || c.Treasury - s.BuildCost(c.Id, b) < reserve * 0.5) continue;
+                best = k;
             }
-            if (bestB == null || bestScore <= 0.0005) return;
-            s.Execute(new BuildCmd(c.Id, bestP, bestB.Id));
+            if (best < 0) return;
+            s.Execute(new BuildCmd(c.Id, options[best].P, options[best].B.Id));
         }
     }
 
-    /// <summary>Rough monthly gold value of a building in a province.</summary>
-    double BuildingValue(Country c, int p, BuildingDef b)
+    /// <summary>
+    /// Rough monthly gold value of a building in a province: the change in crown revenue from its jobs (filled by the
+    /// workers there now) and its tax and production modifiers, minus upkeep, plus guesses for indirect effects.
+    /// A building nobody can staff is worth only its indirect effects.
+    /// </summary>
+    double BuildingValue(Country c, int p, BuildingDef b, double revenue, double room)
     {
-        double tax = s.TaxIncome(p), prod = s.ProductionIncome(p), income = tax + prod;
         double v = -b.Upkeep;
+        if (b.Jobs.Count > 0 || b.Modifiers.ContainsKey(ModKeys.TaxEfficiency) || b.Modifiers.ContainsKey(ModKeys.ProductionEfficiency))
+            v += s.ExpectedEffect(p, b).RevenueChange;
         foreach (var (key, amount) in b.Modifiers)
         {
             v += key switch
             {
-                ModKeys.TaxEfficiency => tax * amount,
-                ModKeys.ProductionEfficiency => prod * amount,
                 ModKeys.Manpower => s.ManpowerOf(p) * amount * (c.Manpower < c.MaxManpower * 0.5 ? 0.0008 : 0.0003),
-                ModKeys.PopGrowth => income * amount * 20,
-                ModKeys.PopCapacity => income * amount * 0.4,
-                ModKeys.Satisfaction => income * amount * 0.8,
-                ModKeys.Conversion or ModKeys.Assimilation => income * amount * 5 * ForeignShare(c, p),
+                ModKeys.PopGrowth => revenue * amount * 20 * room,
+                ModKeys.PopCapacity => revenue * amount * 0.4 * room,
+                ModKeys.Satisfaction => revenue * amount * 0.8,
+                ModKeys.Conversion or ModKeys.Assimilation => revenue * amount * 5 * ForeignShare(c, p),
                 ModKeys.FortLevel => IsBorder(c.Id, p) ? 0.15 * amount * (c.Aggressiveness < 1 ? 1.5 : 1.0) : 0,
                 _ => 0,
             };

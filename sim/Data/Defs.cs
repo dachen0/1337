@@ -18,6 +18,8 @@ public sealed class TerrainDef : Def
     public double MovementCost = 1.0;
     /// <summary>Thousands of people a province of average size can hold.</summary>
     public double PopCapacity = 10;
+    /// <summary>Work the land offers in a province of average size (scaled by the same area factor as capacity).</summary>
+    public List<JobDef> LandJobs = new();
     public Dictionary<string, double> Modifiers = new();
 }
 
@@ -37,17 +39,50 @@ public sealed class BuildingDef : Def
     public bool CoastalOnly = false;
     /// <summary>Allowed terrain ids; empty means any land terrain.</summary>
     public List<string> Terrain = new();
+    /// <summary>Jobs the building offers once it stands.</summary>
+    public List<JobDef> Jobs = new();
     public Dictionary<string, double> Modifiers = new();
 }
 
-/// <summary>A social class of pop groups. Per-thousand rates are multiplied by the matching define.</summary>
+/// <summary>
+/// Work offered by the land or a building: <see cref="Count"/> thousand jobs for one pop class, each thousand
+/// workers producing <see cref="Output"/> gold a month (times the price of the province's trade good if
+/// <see cref="Goods"/> is set).
+/// </summary>
+public sealed class JobDef
+{
+    /// <summary>Label in tooltips. Defaults to the trade good (for goods jobs), the terrain or the building.</summary>
+    public string? Name;
+    public string Class = "";
+    public double Count;
+    public double Output;
+    public bool Goods;
+    [JsonIgnore] public int ClassIndex = -1;
+}
+
+/// <summary>
+/// Work that every inhabited province needs in proportion to its people (parish clergy, village crafts):
+/// <see cref="PerPop"/> jobs per inhabitant.
+/// </summary>
+public sealed class PopulationJobDef
+{
+    public string Name = "";
+    public string Class = "";
+    public double PerPop;
+    public double Output;
+    [JsonIgnore] public int ClassIndex = -1;
+}
+
+/// <summary>A social class of pop groups.</summary>
 public sealed class PopClassDef : Def
 {
-    public double Tax = 1;
-    public double Production = 1;
+    /// <summary>Men per thousand pops, times the manpower_per_pop define.</summary>
     public double Manpower = 0;
     /// <summary>Extra yearly growth rate on top of the base rate.</summary>
     public double Growth = 0;
+    /// <summary>Class whose jobs this class takes when its own are full (e.g. burghers work the fields), or null.</summary>
+    public string? Fallback;
+    [JsonIgnore] public int FallbackIndex = -1;
 }
 
 public sealed class CultureDef : Def { }
