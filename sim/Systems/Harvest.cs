@@ -540,7 +540,7 @@ public sealed partial class Simulation
         if (p < 0 || p >= Map.Count || Map.Provinces[p].Sea) return "No such province";
         var ps = State.Provinces[p];
         if (ps.Owner != c || ps.Controller != c) return "Must be a province we own and hold";
-        if (rations <= 0) return "Nothing to buy";
+        if (!double.IsFinite(rations) || rations <= 0) return "Nothing to buy";
         double cost = rations * GrainImportCost(p);
         if (State.Countries[c].Treasury < cost) return $"Not enough gold (need {cost:F0})";
         return null;
