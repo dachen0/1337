@@ -402,6 +402,7 @@ public partial class ProvincePanel : PanelContainer
         if (pop <= 0) return;
         body.AddChild(new HSeparator());
         body.AddChild(Ui.Header("Harvest and food"));
+        if (ClimateUi.WeatherRow(sim, p) is { } weather) body.AddChild(Ui.Row(6, Ui.Text("Weather"), weather)); // climate over time
         var d = sim.D;
         int months = sim.MonthsLeftAfterThis(p);
         string next = global::Sim.Date.MonthNames[sim.HarvestMonth(p) - 1];

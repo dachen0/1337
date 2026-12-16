@@ -243,7 +243,7 @@ public partial class MapView : Node2D
                 return Ui.Gradient((ps.HarvestFactor - 0.6) / 0.8);
             }
             case MapMode.Climate:
-                return GeoUi.ClimateColor(s, p);
+                return ClimateUi.MapColor(s, p);
             case MapMode.Rainfall:
                 return GeoUi.RainColor(s, p);
             case MapMode.Trade:
