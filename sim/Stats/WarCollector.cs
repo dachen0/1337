@@ -3,19 +3,33 @@ using Sim.State;
 namespace Sim.Stats;
 
 /// <summary>
-/// Wars (how often, how long, how much of the time), armies against population, men lost in battle and outside it,
-/// provinces changing hands, countries alive and the largest realm's share of the land.
-/// Uses only war ids, start days, <see cref="Simulation.WarsOf"/> and <see cref="Simulation.AtWarAny"/>, so it keeps
-/// working when wars gain more parties.
+/// Wars (how often major and minor powers enter them, the share of years at war, how long they last, when they
+/// begin, how they end: land changing hands, a party absorbed, the truce that follows), armies against population,
+/// men lost in battle and outside it, provinces changing hands, countries alive and the largest realm's share of the land.
+/// Majors are the largest tenth of the countries by population at the start (the research's ten major powers among
+/// Europe's states); the rest are minors. Wars are followed daily by id with their two parties; land found to have
+/// changed owner between the parties of a running war (scanned monthly and on the day a war ends, so the peace is
+/// included) counts as that war's transfer.
 /// </summary>
 public sealed class WarCollector : StatsCollector
 {
     // Wars, tracked daily by id.
-    sealed class WarRecord { public int Start, End = -1, LastSeen; public bool BeforeRun; }
+    sealed class WarRecord
+    {
+        public int Id, Start, End = -1, LastSeen, Attacker, Defender, Transfers;
+        public bool BeforeRun, Absorbed, SouthernStart;
+        public double TruceYears = double.NaN;
+    }
     readonly Dictionary<int, WarRecord> wars = new();
     readonly List<WarRecord> active = new();
-    readonly HashSet<long> participations = new();
     int startDay;
+
+    // Majors and minors; years alive and years with any war, per country.
+    bool[] major = Array.Empty<bool>();
+    int majors;
+    bool[] atWarThisYear = Array.Empty<bool>(), aliveThisYear = Array.Empty<bool>();
+    int[] yearsAlive = Array.Empty<int>(), yearsAtWar = Array.Empty<int>();
+    int yearOpen;
 
     // Months sampled.
     int months;
@@ -26,6 +40,7 @@ public sealed class WarCollector : StatsCollector
     double[] menBy = Array.Empty<double>(), popBy = Array.Empty<double>();
     int[] provincesBy = Array.Empty<int>();
     int[] owners = Array.Empty<int>();
+    int ownershipVersion;
     long ownerChanges;
     int landProvinces, aliveStart, largestStart;
     double yearAtWar, yearAlive;
@@ -34,6 +49,7 @@ public sealed class WarCollector : StatsCollector
     Army[] snap = new Army[64];
     double[] snapMen = new double[64];
     int snapCount;
+    readonly HashSet<Army> known = new(ReferenceEqualityComparer.Instance);
     readonly SortedDictionary<string, double> lossesBySection = new(StringComparer.Ordinal);
     double destroyedInBattle;
     int belowZero;
@@ -45,14 +61,30 @@ public sealed class WarCollector : StatsCollector
     public override void Start(Simulation sim)
     {
         startDay = sim.State.Day;
+        yearOpen = sim.Date.Year;
         owners = new int[sim.Map.Count];
         for (int p = 0; p < owners.Length; p++)
         {
             owners[p] = sim.State.Provinces[p].Owner;
             if (!sim.Map.Provinces[p].Sea) landProvinces++;
         }
+        ownershipVersion = sim.OwnershipVersion;
+        int nc = sim.State.Countries.Count;
         foreach (var c in sim.State.Countries) if (c.Alive) aliveStart++;
-        foreach (var w in sim.State.Wars) Track(w, sim.State.Day).BeforeRun = true;
+        // The largest tenth by population are the major powers.
+        var pop = new double[nc];
+        foreach (var ps in sim.State.Provinces)
+            if (ps.Owner >= 0 && ps.Owner < nc) foreach (var g in ps.Pops) pop[ps.Owner] += g.Size;
+        major = new bool[nc];
+        majors = Math.Max(1, (aliveStart + 9) / 10);
+        foreach (int c in Enumerable.Range(0, nc).Where(c => sim.State.Countries[c].Alive).OrderByDescending(c => pop[c]).ThenBy(c => c).Take(majors)) major[c] = true;
+        atWarThisYear = new bool[nc];
+        aliveThisYear = new bool[nc];
+        yearsAlive = new int[nc];
+        yearsAtWar = new int[nc];
+        foreach (var c in sim.State.Countries) if (c.Alive) aliveThisYear[c.Id] = true;
+        foreach (var w in sim.State.Wars) Track(sim, w, sim.State.Day).BeforeRun = true;
+        MarkWars(sim);
         Snapshot(sim);
         CountProvinces(sim);
         largestStart = provincesBy.Length > 0 ? provincesBy.Max() : 0;
@@ -61,11 +93,16 @@ public sealed class WarCollector : StatsCollector
         ArmySeries(sim, sim.Date.Year);
     }
 
-    WarRecord Track(War w, int day)
+    WarRecord Track(Simulation sim, War w, int day)
     {
         if (!wars.TryGetValue(w.Id, out var rec))
         {
-            rec = new WarRecord { Start = w.StartDay };
+            int cap = w.Attacker >= 0 && w.Attacker < sim.State.Countries.Count ? sim.State.Countries[w.Attacker].Capital : -1;
+            rec = new WarRecord
+            {
+                Id = w.Id, Start = w.StartDay, Attacker = w.Attacker, Defender = w.Defender,
+                SouthernStart = cap >= 0 && sim.Latitude(cap) < 0,
+            };
             wars[w.Id] = rec;
             active.Add(rec);
         }
@@ -73,15 +110,74 @@ public sealed class WarCollector : StatsCollector
         return rec;
     }
 
+    void MarkWars(Simulation sim)
+    {
+        foreach (var w in sim.State.Wars)
+        {
+            if (w.Attacker >= 0 && w.Attacker < atWarThisYear.Length) atWarThisYear[w.Attacker] = true;
+            if (w.Defender >= 0 && w.Defender < atWarThisYear.Length) atWarThisYear[w.Defender] = true;
+        }
+    }
+
+    void CloseYear()
+    {
+        for (int c = 0; c < atWarThisYear.Length; c++)
+        {
+            if (!aliveThisYear[c]) continue;
+            yearsAlive[c]++;
+            if (atWarThisYear[c]) yearsAtWar[c]++;
+        }
+        Array.Clear(atWarThisYear);
+        Array.Clear(aliveThisYear);
+    }
+
     public override void Day(Simulation sim)
     {
         int day = sim.State.Day;
-        foreach (var w in sim.State.Wars) Track(w, day);
+        if (sim.Date.Year != yearOpen)
+        {
+            CloseYear();
+            yearOpen = sim.Date.Year;
+            foreach (var c in sim.State.Countries) if (c.Alive && c.Id < aliveThisYear.Length) aliveThisYear[c.Id] = true;
+        }
+        foreach (var w in sim.State.Wars) Track(sim, w, day);
+        MarkWars(sim);
+        bool ended = false;
+        foreach (var rec in active) if (rec.LastSeen != day) { ended = true; break; }
+        if (!ended) return;
+        // A peace moves land: look for owner changes while the ended wars are still in the active list.
+        ScanOwners(sim);
         for (int i = active.Count - 1; i >= 0; i--)
         {
-            if (active[i].LastSeen == day) continue;
-            active[i].End = day;
+            var rec = active[i];
+            if (rec.LastSeen == day) continue;
+            rec.End = day;
+            var countries = sim.State.Countries;
+            rec.Absorbed = !countries[rec.Attacker].Alive || !countries[rec.Defender].Alive;
+            var truce = sim.TruceBetween(rec.Attacker, rec.Defender);
+            if (truce != null) rec.TruceYears = (truce.Until - day) / 365.0;
             active.RemoveAt(i);
+        }
+    }
+
+    /// <summary>
+    /// Land changing owner since the last scan (on the day a war ends and monthly), attributed to a running war
+    /// between the old and the new owner.
+    /// </summary>
+    void ScanOwners(Simulation sim)
+    {
+        if (sim.OwnershipVersion == ownershipVersion) return;
+        ownershipVersion = sim.OwnershipVersion;
+        var provinces = sim.State.Provinces;
+        for (int p = 0; p < owners.Length; p++)
+        {
+            int now = provinces[p].Owner, was = owners[p];
+            if (now == was) continue;
+            owners[p] = now;
+            if (sim.Map.Provinces[p].Sea) continue;
+            ownerChanges++;
+            foreach (var rec in active)
+                if ((rec.Attacker == was && rec.Defender == now) || (rec.Attacker == now && rec.Defender == was)) { rec.Transfers++; break; }
         }
     }
 
@@ -112,12 +208,18 @@ public sealed class WarCollector : StatsCollector
                 if (lost > 0) lossesBySection[section] = lossesBySection.GetValueOrDefault(section) + lost;
                 return;
             }
-            // The list changed part-way: undo nothing (the snapshot men up to i are already current) and redo the
-            // rest the slow way below, counting only armies not yet compared.
+            // The list changed part-way: the snapshot men up to i are already current; compare the rest the slow way.
             for (int k = i; k < snapCount; k++) Compare(k, section, ref lost);
         }
         else
             for (int k = 0; k < snapCount; k++) Compare(k, section, ref lost);
+        // Armies that appeared in this section: men split off an army (or raised) are not a loss, so their men offset
+        // what the others lost here (a split moves men from one army to a new one).
+        known.Clear();
+        for (int k = 0; k < snapCount; k++) known.Add(snap[k]);
+        double gained = 0;
+        foreach (var a in armies) if (!known.Contains(a)) gained += Math.Max(0, a.Men);
+        lost = Math.Max(0, lost - gained);
         if (lost > 0) lossesBySection[section] = lossesBySection.GetValueOrDefault(section) + lost;
         Snapshot(sim);
     }
@@ -161,6 +263,7 @@ public sealed class WarCollector : StatsCollector
 
     public override void Month(Simulation sim)
     {
+        ScanOwners(sim);
         months++;
         var st = sim.State;
         int n = st.Countries.Count;
@@ -178,11 +281,6 @@ public sealed class WarCollector : StatsCollector
         {
             var ps = st.Provinces[p];
             if (ps.Owner >= 0 && ps.Owner < n) foreach (var g in ps.Pops) popBy[ps.Owner] += g.Size * 1000;
-            if (ps.Owner != owners[p])
-            {
-                if (!sim.Map.Provinces[p].Sea) ownerChanges++;
-                owners[p] = ps.Owner;
-            }
         }
         foreach (var c in st.Countries)
         {
@@ -197,7 +295,6 @@ public sealed class WarCollector : StatsCollector
                 yearAtWar++;
                 menWar += menBy[c.Id];
                 popWar += popBy[c.Id];
-                foreach (var w in sim.WarsOf(c.Id)) participations.Add(((long)w.Id << 20) | (uint)c.Id);
             }
             else
             {
@@ -232,32 +329,93 @@ public sealed class WarCollector : StatsCollector
         Point("war.wars_active", year, sim.State.Wars.Count);
     }
 
+    static double Median(List<double> v)
+    {
+        if (v.Count == 0) return double.NaN;
+        v.Sort();
+        return v.Count % 2 == 1 ? v[v.Count / 2] : (v[v.Count / 2 - 1] + v[v.Count / 2]) / 2;
+    }
+
     public override void Finish(Simulation sim, StatsResult r)
     {
-        double years = (sim.State.Day - startDay) / 365.0;
+        int end = sim.State.Day;
+        double years = (end - startDay) / 365.0;
         double countryDecades = countryMonths / 120.0;
+        // The year in progress counts if at least half of it has run.
+        if (new Date(end).DayOfYear >= 182) CloseYear();
 
-        // Parties per war: from the monthly participation samples; wars too short to be sampled count two.
-        var parties = new Dictionary<int, int>();
-        foreach (long key in participations)
+        // Wars begun in the run: entries per country by class, length in calendar years, season, outcome.
+        var begun = wars.Values.Where(w => !w.BeforeRun).OrderBy(w => w.Id).ToList();
+        var entries = new int[major.Length];
+        foreach (var w in begun)
         {
-            int id = (int)(key >> 20);
-            parties[id] = parties.GetValueOrDefault(id) + 1;
+            if (w.Attacker >= 0 && w.Attacker < entries.Length) entries[w.Attacker]++;
+            if (w.Defender >= 0 && w.Defender < entries.Length) entries[w.Defender]++;
         }
-        int begun = 0, partiesBegun = 0, ended = 0;
-        double endedDays = 0;
-        foreach (var (id, rec) in wars)
+        double DecadesOf(bool isMajor) => Enumerable.Range(0, Math.Min(major.Length, monthsAlive.Length)).Where(c => major[c] == isMajor).Sum(c => monthsAlive[c]) / 120.0;
+        int EntriesOf(bool isMajor) => Enumerable.Range(0, major.Length).Where(c => major[c] == isMajor).Sum(c => entries[c]);
+        double majorDecades = DecadesOf(true), minorDecades = DecadesOf(false);
+        r.Set("war.wars_per_country_decade", countryDecades > 0 ? 2.0 * begun.Count / countryDecades : null,
+            $"{begun.Count} wars begun, two parties each, over {countryDecades:F0} country-decades");
+        r.Set("war.wars_per_decade_major", majorDecades > 0 ? EntriesOf(true) / majorDecades : null,
+            $"{EntriesOf(true)} wars entered by the {majors} largest countries (by population at the start) over {majorDecades:F0} country-decades");
+        r.Set("war.wars_per_decade_minor", minorDecades > 0 ? EntriesOf(false) / minorDecades : null,
+            $"{EntriesOf(false)} wars entered by the other {major.Length - majors} over {minorDecades:F0} country-decades");
+        double YearShare(bool isMajor, out int alive)
         {
-            if (rec.BeforeRun) continue;
-            begun++;
-            partiesBegun += Math.Max(2, parties.GetValueOrDefault(id));
-            if (rec.End >= 0) { ended++; endedDays += rec.End - rec.Start; }
+            int at = 0;
+            alive = 0;
+            for (int c = 0; c < major.Length; c++) if (major[c] == isMajor) { at += yearsAtWar[c]; alive += yearsAlive[c]; }
+            return Ratio(at, alive);
         }
-        r.Set("war.wars_per_country_decade", countryDecades > 0 ? partiesBegun / countryDecades : null,
-            $"{begun} wars begun, {partiesBegun} countries entering them, over {countryDecades:F0} country-decades");
-        r.Set("war.mean_war_years", ended > 0 ? endedDays / ended / 365.0 : null,
-            $"{ended} wars begun and ended in the run" + (active.Count > 0 ? $"; {active.Count} still going at the end" : ""));
+        r.Set("war.at_war_share_major", YearShare(true, out int ma), $"calendar years with any war / years alive, majors ({ma} country-years)");
+        r.Set("war.at_war_share_minor", YearShare(false, out int mi), $"calendar years with any war / years alive, minors ({mi} country-years)");
         r.Set("war.at_war_share", Ratio(atWarMonths, countryMonths), "country-months at war / country-months alive");
+
+        // Length in calendar years (end year − start year), for wars begun at least ten years before the end, so a war
+        // still going counts in "10+" rather than being dropped.
+        int cutoff = end - 10 * 365;
+        var lengths = new List<double>();
+        var buckets = new int[5];
+        foreach (var w in begun)
+        {
+            if (w.Start > cutoff) continue;
+            int len = new Date(w.End >= 0 ? w.End : end).Year - new Date(w.Start).Year;
+            lengths.Add(len);
+            buckets[len == 0 ? 0 : len == 1 ? 1 : len <= 4 ? 2 : len <= 9 ? 3 : 4]++;
+        }
+        string[] names = { "0", "1", "2_4", "5_9", "10plus" };
+        for (int b = 0; b < 5; b++)
+            r.Set($"war.length_share.{names[b]}", lengths.Count > 0 ? (double)buckets[b] / lengths.Count : null,
+                $"of {lengths.Count} wars begun by {new Date(cutoff).Year}");
+        r.Set("war.mean_war_years", lengths.Count > 0 ? lengths.Average() : null,
+            $"end year − start year of {lengths.Count} wars begun by {new Date(cutoff).Year} (those still going count to the end); median {Median(new List<double>(lengths)):F0}");
+        r.Set("war.median_war_years", lengths.Count > 0 ? Median(lengths) : null, "end year − start year");
+        r.Set("war.mean_war_days", begun.Count(w => w.End >= 0) is int ended && ended > 0 ? begun.Where(w => w.End >= 0).Average(w => (w.End - w.Start) / 365.0) : null,
+            "mean length in years of the wars begun and ended in the run (days / 365)");
+
+        // Season of the declaration (months counted from the start of the attacker's own year: south of the
+        // equator April–September is autumn and winter).
+        int warm = begun.Count(w =>
+        {
+            int m = new Date(w.Start).Month;
+            if (w.SouthernStart) m = (m + 5) % 12 + 1;
+            return m is >= 4 and <= 9;
+        });
+        r.Set("war.start_apr_sep", begun.Count > 0 ? (double)warm / begun.Count : null, $"{warm} of {begun.Count} wars begun April–September (seasons turned round south of the equator)");
+
+        var ended2 = begun.Where(w => w.End >= 0).ToList();
+        int noChange = ended2.Count(w => w.Transfers == 0 && !w.Absorbed);
+        r.Set("war.no_territory_change", ended2.Count > 0 ? (double)noChange / ended2.Count : null,
+            $"{noChange} of {ended2.Count} ended wars with no land changing hands between the two and neither absorbed");
+        var withTransfer = ended2.Where(w => w.Transfers > 0).ToList();
+        r.Set("war.provinces_per_transfer", withTransfer.Count > 0 ? withTransfer.Average(w => w.Transfers) : null,
+            $"mean land provinces changing hands in the {withTransfer.Count} wars with a transfer");
+        int absorbed = ended2.Count(w => w.Absorbed);
+        r.Set("war.absorbed_share", ended2.Count > 0 ? (double)absorbed / ended2.Count : null, $"{absorbed} of {ended2.Count} ended wars ended with a party annexed");
+        var truces = ended2.Where(w => !double.IsNaN(w.TruceYears)).Select(w => w.TruceYears).ToList();
+        r.Set("war.truce_years", truces.Count > 0 ? truces.Average() : null, $"mean term of the truces of {truces.Count} peace treaties");
+
         r.Set("war.army_share_war", Ratio(menWar, popWar), "men in the armies of countries at war / their population");
         r.Set("war.army_share_peace", Ratio(menPeace, popPeace), "men in the armies of countries at peace / their population");
         r.Set("war.army_share_mean", Ratio(menAll, popAll), "all men in armies / population, mean of months");
@@ -276,7 +434,7 @@ public sealed class WarCollector : StatsCollector
         foreach (var (section, v) in lossesBySection)
         {
             if (section != "battles") other += v;
-            r.Set($"war.men_lost_per_year.{section}", years > 0 ? v / years : null, "men lost from armies in this tick section");
+            r.Set($"war.men_lost_per_year.{section}", years > 0 ? v / years : null, "men lost from armies in this tick section (net of armies split off)");
         }
         if (!sawBattleSection)
         {
