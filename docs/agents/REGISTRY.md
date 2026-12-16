@@ -12,7 +12,7 @@ Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the rep
 |----|------|------|-----------------|----------------------------|------------|--------|
 | R1 | research | Demography, marriage, fertility, dynastic survival, succession laws | `docs/research/demography_and_succession.md` | that file only | – | done (9096a96) |
 | R2 | research | Output and its division, crown finance, armies and pay, lords' behaviour, travel speeds, construction | `docs/research/economy_lords_military.md` | that file only | – | done (70e7270) |
-| A1 | implement | Jobs v1 economy ([design](../design/jobs.md)) | `agent/jobs` | `sim/Systems/Economy.cs`, `sim/Data/*`, `data/common/{terrain,buildings,pop_classes,defines,goods}`, `sim/Systems/Ai.cs` (Build only), `game/src/UI/ProvincePanel.cs`, `game/src/Map/MapView.cs` (economy mode), `tools/Cli` (stats), new tests | event queue (done) | running |
+| A1 | implement | Jobs v1 economy ([design](../design/jobs.md)) | `agent/jobs` | `sim/Systems/Economy.cs`, `sim/Data/*`, `data/common/{terrain,buildings,pop_classes,defines,goods}`, `sim/Systems/Ai.cs` (Build only), `game/src/UI/ProvincePanel.cs`, `game/src/Map/MapView.cs` (economy mode), `tools/Cli` (stats), new tests | event queue (done) | merged (see log) |
 | A2 | implement | Characters, houses, succession, commanders ([design](../design/characters.md)) | `agent/characters` | new `sim/State/Characters.cs`, `sim/Systems/Characters.cs`, `sim/Generation/CharacterGenerator.cs`, `data/common/traits`, `sim/State/GameState.cs` (new fields), `sim/Simulation.cs` (Dispatch cases, NewGame hook), `sim/Systems/Military.cs` (commander in battles), new `game/src/UI/CharacterPanel.cs`, `game/src/UI/Hud.cs` (top bar hook), new tests | event queue (done) | running |
 | D1 | implement | Epidemics ([design](../design/disease.md)) | `agent/disease` | new `sim/State/Epidemics.cs`, `sim/Systems/Disease.cs`, `data/common/diseases`, one field in `GameState.cs`, `EventKind` values 500–599, one `Run` line and Dispatch cases in `Simulation.cs`, disease def loading in `sim/Data/GameData.cs` + `Defs.cs` (append only), `Army` field(s), disease map mode in `MapView.cs` + HUD button, a section in `ProvincePanel.cs`, `tools/Cli` disease stats, new tests | R1 | running |
 | M1 | implement | Campaigning: seasons, supply, attrition, devastation, raiding ([design](../design/campaigning.md)) | `agent/campaign` | new `sim/Systems/Campaign.cs`, `sim/State` additions (append), `Army` fields (stance, supply), small hooks in `Military.cs` (movement speed, siege attrition) and `Ai.cs` (army decisions), `Commands.cs` (stance command), defines block, `ArmyPanel.cs`, supply/devastation map mode + HUD button, ProvincePanel lines, tests | R2 | running |
@@ -31,6 +31,8 @@ Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the rep
 4. **Wave 4:** fixes from the reviews, then further scope (epidemics, attrition and supply, diplomacy) as time allows.
 
 ## Merge log
+
+- agent/jobs → realism: clean merge. 29/29 tests pass, validate OK, 30-year run OK, Godot panel checked. Follow-ups: military far above research (manpower ~5–10% of population vs 0.2–0.7%), courthouse +30% dominates AI building, satisfaction factor 0.5–1.5 swings output, `tax_efficiency` stands in for grip, one-province realms get a 12.5% crown share.
 
 | Branch | Merged into `realism` | Notes |
 |--------|-----------------------|-------|
