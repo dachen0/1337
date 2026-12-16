@@ -227,12 +227,17 @@ public sealed partial class Simulation
         }
         double cost = levels * D.GarrisonPerFortLevel;
         b?.Base($"{places} fortified places, {levels} fort levels × {Breakdown.Num(D.GarrisonPerFortLevel, 2)}", cost);
-        // A small crown does not pay for more garrisons than its revenue allows: the rest hold by castle-guard.
-        double cap = D.GarrisonMaxShare * Establishment(c);
-        if (cost > cap)
+        // A small crown does not pay for more garrisons than its revenue allows (a share of the establishment, and no
+        // more than the household, annuities and officials leave of it): the rest hold by castle-guard.
+        if (cost > 0)
         {
-            b?.Add($"Beyond {Breakdown.Num(D.GarrisonMaxShare * 100, 0)}% of the establishment, held by castle-guard and the lords' men", cap - cost);
-            cost = cap;
+            double est = Establishment(c);
+            double cap = Math.Min(D.GarrisonMaxShare * est, Math.Max(0, est - CourtCost(c) - PatronageCost(c) - AdministrationCost(c)));
+            if (cost > cap)
+            {
+                b?.Add($"More than the establishment can pay ({Breakdown.Num(D.GarrisonMaxShare * 100, 0)}% of it at most): held by castle-guard and the lords' men", cap - cost);
+                cost = cap;
+            }
         }
         if (AtWarAny(c) && D.GarrisonWarFactor != 1)
         {

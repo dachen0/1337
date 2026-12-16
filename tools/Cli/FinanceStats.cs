@@ -106,12 +106,22 @@ static class FinanceProbe
         ulong seed = ulong.Parse(opts.GetValueOrDefault("seed", "1"), CultureInfo.InvariantCulture);
         var sim = Simulation.NewGame(data, seed);
         var alive = sim.State.Countries.Where(c => c.Alive).ToList();
-        int deficit = 0, armyAbove = 0, marginal = 0, empty6 = 0;
+        int deficit = 0, armyAbove = 0, marginal = 0, empty6 = 0, atWar = 0, warDeficit = 0;
+        var warMonths = new List<double>();
         var months = new List<double>();
         double men = 0, pop = 0;
         foreach (var c in alive)
         {
             double inc = sim.CountryIncome(c.Id), exp = sim.CountryExpenses(c.Id), army = sim.ArmyUpkeep(c.Id);
+            pop += sim.CountryPopulation(c.Id);
+            // Realms at war at the start keep a war budget (treasury and credit): counted apart.
+            if (sim.AtWarAny(c.Id))
+            {
+                atWar++;
+                if (exp > inc) warDeficit++;
+                warMonths.Add(exp > inc ? (c.Treasury + Math.Max(0, sim.CreditAvailable(c.Id, sim.D.MaxRate))) / (exp - inc) : double.PositiveInfinity);
+                continue;
+            }
             if (exp > inc) deficit++;
             if (exp > inc + 0.02 * Math.Max(1, inc))
             {
@@ -130,7 +140,6 @@ static class FinanceProbe
                 months.Add(m);
                 if (m < 6) empty6++;
             }
-            pop += sim.CountryPopulation(c.Id);
         }
         foreach (var a in sim.State.Armies) men += a.Men;
         months.Sort();
@@ -139,9 +148,12 @@ static class FinanceProbe
         Console.WriteLine($"  lenders (median years of revenue): towns {Median(alive.Select(c => c.Finance.TownCapacity / Math.Max(1, 12 * c.LastIncome))):F2}, " +
                           $"forced {Median(alive.Select(c => c.Finance.ForcedCapacity / Math.Max(1, 12 * c.LastIncome))):F2}, " +
                           $"credit limit {Median(alive.Select(c => sim.CreditLimit(c.Id) / Math.Max(1, 12 * c.LastIncome))):F2}");
-        Console.WriteLine($"Start {sim.Date}: {alive.Count} realms; {deficit} spend more than they take ({marginal} by more than 2% of income); " +
+        warMonths.Sort();
+        Console.WriteLine($"Start {sim.Date}: {alive.Count} realms, {atWar} at war; of those at peace, {deficit} spend more than they take ({marginal} by more than 2% of income); " +
                           $"army upkeep above income in {armyAbove}; {empty6} would empty the treasury within six months" +
                           (months.Count > 0 ? $" (median {months[months.Count / 2]:F1} months)" : "") + ".");
+        if (atWar > 0)
+            Console.WriteLine($"  at war: {warDeficit} of {atWar} spend more than they take; treasury and credit last a median {warMonths[warMonths.Count / 2]:F1} months at that rate");
         Console.WriteLine($"  men under arms {men:F0} ({100 * men / Math.Max(1, pop * 1000):F3}% of {pop / 1000:F1}M people), {sim.State.Armies.Count} armies, " +
                           $"{alive.Count(c => sim.AtWarAny(c.Id))} realms at war");
 
