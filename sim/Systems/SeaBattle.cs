@@ -43,7 +43,8 @@ public sealed partial class Simulation
 
     bool Seeks(Fleet f) => f.Stance is FleetStance.Patrol or FleetStance.Blockade;
 
-    /// <summary>Daily chance two hostile fleets in the zone meet: base × the zone's smallness × a strait × one side seeking battle.</summary>
+    /// <summary>Daily chance two hostile fleets in the zone meet: base × the zone's smallness × a strait × one side seeking battle
+    /// × near a port or a landing × a weaker fleet keeping away.</summary>
     public double ContactChance(int zoneProvince, Fleet a, Fleet b)
     {
         EnsureSea();
@@ -51,8 +52,11 @@ public sealed partial class Simulation
         double c = D.ContactChance * zoneSize[z];
         if (zoneStrait[z]) c *= D.ContactStrait;
         if (Seeks(a) || Seeks(b)) c *= D.ContactSeek;
-        // Near a port (one of them is coming in or out, or lying at anchor off it) they find each other more easily.
-        if (a.Port >= 0 || b.Port >= 0 || a.Landing >= 0 || b.Landing >= 0 || a.Stance == FleetStance.Raid || b.Stance == FleetStance.Raid) c *= 2;
+        // Near a port (one of them is coming in or out, or landing an army) they find each other more easily.
+        if (a.Port >= 0 || b.Port >= 0 || a.Landing >= 0 || b.Landing >= 0) c *= 2;
+        // A weaker fleet that is not looking for a fight keeps out of the way of one that is.
+        if ((Seeks(a) && !Seeks(b) && FleetStrength(b) < FleetStrength(a)) || (Seeks(b) && !Seeks(a) && FleetStrength(a) < FleetStrength(b)))
+            c *= D.ContactEvade;
         return Math.Clamp(c, 0, 0.9);
     }
 
@@ -62,7 +66,7 @@ public sealed partial class Simulation
         double sb = FleetStrength(b) * Rng.Range(0.7, 1.3) * (b.Port >= 0 ? 1.2 : 1);
         if (sa <= 0 && sb <= 0) return;
         double margin = (sa - sb) / Math.Max(1, Math.Max(sa, sb));
-        var rec = new SeaLog.NavalBattle { Day = State.Day, Zone = zoneProvince };
+        var rec = new SeaLog.NavalBattle { Day = State.Day, Zone = zoneProvince, What = $"{a.Stance}/{a.Plan} against {b.Stance}/{b.Plan}" };
         int ha = FleetHulls(a), hb = FleetHulls(b);
         if (Math.Abs(margin) < D.NavalDrawMargin)
         {

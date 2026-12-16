@@ -122,9 +122,11 @@ public sealed partial class Defines
     /// <summary>Seamen fight at this share of a soldier.</summary>
     public double MarinerFight = 0.3;
     /// <summary>Chance a day that hostile fleets in one zone meet; × contact_seek if either seeks battle, × contact_strait in a strait.</summary>
-    public double ContactChance = 0.05;
+    public double ContactChance = 0.004;
     public double ContactSeek = 3;
     public double ContactStrait = 3;
+    /// <summary>Contact chance × this when a weaker fleet not seeking battle meets one that is.</summary>
+    public double ContactEvade = 0.5;
 
     // --- Naval battle ---
     /// <summary>The beaten side loses clamp(loser_base + loser_margin × margin, loser_base, 1) of its hulls.</summary>
@@ -206,6 +208,10 @@ public sealed partial class Defines
     public double AiSeaWarFactor = 0.8;
     /// <summary>Of its strength the AI counts against a realm across water at most this many times what one arrest can carry.</summary>
     public double AiSeaLiftFactor = 3;
+    /// <summary>Chance a month that a realm at war not outmatched on land sends a raid along the enemy's coast.</summary>
+    public double AiRaidChance = 0.05;
+    /// <summary>Tons of armed ships the AI arrests for a raid when no galleys are for hire.</summary>
+    public double AiRaidTons = 1500;
 }
 
 public sealed partial class GameData
@@ -240,6 +246,7 @@ public sealed partial class GameData
         Need(d.LandDaysPort >= 1 && d.LandDaysBeach >= 1 && d.RaidDaysMin >= 1 && d.RaidDaysMax >= d.RaidDaysMin,
              "landing days at least 1, need 1 <= raid_days_min <= raid_days_max");
         Need(d.AiSailFirstMonth is >= 1 and <= 12 && d.AiSailLastMonth is >= 1 and <= 12, "ai_sail_first_month and ai_sail_last_month must be 1 to 12");
+        Need(d.AiRaidChance is >= 0 and <= 1 && d.AiRaidTons >= 0, "ai_raid_chance must be 0..1 and ai_raid_tons zero or more");
         Need(PopClasses.IndexOf(d.SeaTradeClass) >= 0, $"sea_trade_class '{d.SeaTradeClass}' is not a pop class");
     }
 }

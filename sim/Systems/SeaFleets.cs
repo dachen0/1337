@@ -56,6 +56,8 @@ public sealed class SeaLog
         public int Day, Zone, Winner, Loser;
         public double WinnerHulls, WinnerLost, LoserHulls, LoserLost, Captured, MenLost;
         public bool Draw;
+        /// <summary>What the two fleets were about (stance, and the AI's plan if any): "Patrol/Patrol against Raid/Raid".</summary>
+        public string What = "";
     }
     public readonly List<Arrest> Arrests = new();
     public readonly List<Crossing> Crossings = new();
@@ -574,8 +576,7 @@ public sealed partial class Simulation
     // ------------------------------------------------------------------ raids
 
     /// <summary>Day the province was last raided from the sea, or int.MinValue.</summary>
-    public int LastRaided(int p) => raidedDay.TryGetValue(p, out int d) ? d : PortStateOf(p) is { RaidedDay: > int.MinValue } ps ? ps.RaidedDay : -1_000_000;
-    readonly Dictionary<int, int> raidedDay = new();
+    public int LastRaided(int p) => State.Sea != null && Sea.Raided.TryGetValue(p, out int d) ? d : -1_000_000;
 
     /// <summary>Provinces the country's armies besiege now.</summary>
     public List<int> SiegesBy(int c)
@@ -606,7 +607,7 @@ public sealed partial class Simulation
         double plunder = (ps.Devastation - before) * TotalPop(p) * D.PlunderPerPop;
         State.Countries[f.Owner].Treasury += plunder;
         CampaignStats.Plunder += plunder;
-        raidedDay[p] = State.Day;
+        Sea.Raided[p] = State.Day;
         if (PortStateOf(p) is { } port)
         {
             double burn = D.RaidBurnDaily * Math.Min(1, strength) * Math.Max(0, port.Shipping - port.Held);

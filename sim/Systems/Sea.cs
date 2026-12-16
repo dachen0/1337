@@ -714,6 +714,9 @@ public sealed partial class Simulation
     void MonthlySea()
     {
         EnsureSea();
+        // Raids more than a year old are forgotten.
+        if (Sea.Raided.Count > 0)
+            foreach (int p in Sea.Raided.Where(kv => State.Day - kv.Value > 365).Select(kv => kv.Key).ToList()) Sea.Raided.Remove(p);
         double grow = 1 - Math.Pow(1 - Math.Clamp(D.ShippingGrowthYearly, 0, 1), 1 / 12.0);
         double wear = D.ArrestWearYearly / 12;
         foreach (var ps in Sea.Ports)

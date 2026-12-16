@@ -64,9 +64,10 @@
   "min_command": 300,                 // fighting men: four galleys, or thirty cogs with their crews
   "mariner_fight": 0.3,
   // Contact: fleets "hardly ever succeeded" in intercepting each other (Sumption); battles came at or near ports.
-  "contact_chance": 0.05,
+  "contact_chance": 0.004,            // a day for two hostile fleets in a zone of median size
   "contact_seek": 3,
   "contact_strait": 3,
+  "contact_evade": 0.5,               // a weaker fleet not seeking battle keeps out of the way of one that is
 
   // Naval battle: grappling and boarding; the loser loses 30-100% of his ships (median about 70%), mostly captured;
   // the winner 0-25% (Sluys, Winchelsea, La Rochelle, Sapienza, Chioggia, Gallipoli).
@@ -121,5 +122,7 @@
   "ai_patrol_ratio": 1.5,             // armed ships against an enemy fleet off our coast: this many times its strength
   "ai_patrol_days": 3,                // ... when it lies within this many days' sail of a port of ours
   "ai_sea_war_factor": 0.8,           // a war across water scores this much of one by land
+  "ai_raid_chance": 0.05,             // a month, for a realm at war that is not outmatched on land (outmatched: always)
+  "ai_raid_tons": 1500,               // armed ships arrested for a raid when no galleys are for hire
   "ai_sea_lift_factor": 3             // strength counted against a realm across water: at most 3 crossings' worth
 }

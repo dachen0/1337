@@ -51,6 +51,8 @@ public sealed class SeaState
     public List<ShipBuild> Builds = new();
     /// <summary>Raids under way: a fleet's fighters ashore.</summary>
     public int Raids;
+    /// <summary>Day each province was last raided from the sea (the AI waits before raiding it again).</summary>
+    public SortedDictionary<int, int> Raided = new();
     /// <summary>Counters for the record (never read by the rules).</summary>
     public SeaRecord Record = new();
 }

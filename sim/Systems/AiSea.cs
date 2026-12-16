@@ -379,11 +379,16 @@ public sealed partial class Ai
     {
         int cid = c.Id;
         if (s.FleetsOf(cid).Any(f => f.Plan == FleetPlan.Patrol)) return;
+        if (!CampaigningMonth()) return;
         Fleet? threat = null; int port = -1; double bestDays = D.AiPatrolDays;
         foreach (var e in St.Sea!.Fleets)
         {
-            if (e.Removed || !s.AtWar(cid, e.Owner) || e.Port >= 0) continue;
-            bool menace = e.Stance is FleetStance.Blockade or FleetStance.Raid or FleetStance.Patrol || e.Embarked.Count > 0;
+            if (e.Removed || !s.AtWar(cid, e.Owner) || e.Stance == FleetStance.LaidUp) continue;
+            // A fleet out to blockade or raid, one with troops aboard, or a great fleet gathering in port (the French
+            // knew of the English musters for months, and met them at Sluys). Patrols guarding their own coast are no
+            // threat to answer, or each side's patrol would call out the other's.
+            bool menace = e.Stance is FleetStance.Blockade or FleetStance.Raid || e.Embarked.Count > 0
+                          || (e.Stance == FleetStance.Transport && e.Plan != FleetPlan.Patrol && s.FleetTons(e, all: true) >= D.AiSeaWarMinTons);
             if (!menace) continue;
             foreach (int p in s.ProvincesOf(cid))
             {
@@ -394,15 +399,21 @@ public sealed partial class Ai
         }
         if (threat == null) return;
         double perTon = (D.ArmedMarinesPerTon + D.MarinerFight / D.TonsPerMariner) * (s.Data.Ships.Count > 0 ? s.Data.Ships[0].Fight : 1);
-        double tons = D.AiPatrolRatio * s.FleetStrength(threat) / Math.Max(0.01, perTon);
+        // Strength against what the enemy has asked for (its ships still on their way count), within what we can raise.
+        double theirs = Math.Max(s.FleetStrength(threat), s.FleetTons(threat, all: true) * D.MarinerFight / D.TonsPerMariner);
+        double tons = D.AiPatrolRatio * theirs / Math.Max(0.01, perTon);
         double can = s.ArrestableTons(cid, port);
+        tons = Math.Min(tons, can);
+        if (tons * perTon < D.MinCommand) return;
         double monthly = tons * (1 / D.TonsPerMariner + D.ArmedMarinesPerTon) * s.MarinerWage;
-        if (can < tons || monthly > D.AiFleetIncomeShare * Math.Max(1, c.LastIncome) || c.Treasury < 2 * monthly) return;
+        if (monthly > D.AiFleetIncomeShare * Math.Max(1, c.LastIncome) || c.Treasury < 2 * monthly) return;
         if (!s.Execute(new ArrestShipsCmd(cid, port, tons, Armed: true)).Ok) return;
         var fleet = s.FleetsOf(cid).Where(f => f.Port == port && f.Plan == FleetPlan.None).OrderByDescending(f => f.Id).FirstOrDefault();
         if (fleet == null) return;
         fleet.Plan = FleetPlan.Patrol;
-        fleet.PlanTarget = threat.Location;
+        // Against a fleet at sea, where it was seen; against one gathering in its port, our own coast's zone nearest it.
+        fleet.PlanTarget = threat.Port < 0 ? threat.Location
+            : s.CoastZones(port).OrderBy(z => s.SeaDaysBetween(z, threat.Location)).ThenBy(z => z).FirstOrDefault(threat.Location);
         fleet.PlanPort = port;
         fleet.PlanDay = St.Day;
     }
@@ -415,7 +426,7 @@ public sealed partial class Ai
         if (St.Day < f.BusyUntil || f.Lots.Any(l => l.Arrives > St.Day)) return;
         if (f.Stance != FleetStance.Patrol) s.Execute(new SetFleetStanceCmd(c, f.Id, FleetStance.Patrol));
         if (f.Path.Count > 0) return;
-        // Follow the nearest enemy fleet at sea within reach, else hold the zone where it was seen.
+        // Follow the nearest enemy fleet at sea within reach, else hold the zone where it was seen (or off our coast).
         int goal = f.PlanTarget;
         double best = 2 * D.AiPatrolDays;
         foreach (var e in St.Sea!.Fleets)
@@ -434,11 +445,13 @@ public sealed partial class Ai
     {
         int cid = c.Id;
         var wars = s.WarsOf(cid);
-        if (!Outmatched(cid, wars) || s.FleetsOf(cid).Any(f => f.Plan == FleetPlan.Raid)) return;
+        if (s.FleetsOf(cid).Any(f => f.Plan == FleetPlan.Raid)) return;
         if (!CampaigningMonth()) return;
+        // The side outmatched on land raids whenever it can; others now and then (Morley burned Boulogne in 1340).
+        if (!Outmatched(cid, wars) && !s.Rng.Chance(D.AiRaidChance)) return;
         int muster = -1;
         foreach (int p in s.ProvincesOf(cid))
-            if (s.IsPort(p) && St.Provinces[p].Controller == cid && (muster < 0 || s.Shipping(p) > s.Shipping(muster))) muster = p;
+            if (s.IsPort(p) && St.Provinces[p].Controller == cid && (muster < 0 || s.ShippingAvailable(p) > s.ShippingAvailable(muster))) muster = p;
         if (muster < 0) return;
         // A target within a week's sail.
         int target = -1; double bestV = 0;
@@ -449,6 +462,7 @@ public sealed partial class Ai
             {
                 foreach (int p in s.FacingCoast(e, cid, 4))
                 {
+                    if (St.Day - LastRaided(p) < 90) continue;
                     double v = s.ProvinceValue(p) / (1 + s.SeaDaysBetween(muster, p));
                     if (v > bestV && s.SeaDaysBetween(muster, p) <= 7) { bestV = v; target = p; }
                 }
@@ -462,8 +476,18 @@ public sealed partial class Ai
             if (o.Galleys * o.Monthly > 0.5 * D.AiFleetIncomeShare * Math.Max(1, c.LastIncome)) continue;
             if (offer == null || s.SeaDaysBetween(o.Port, muster) < s.SeaDaysBetween(offer.Port, muster)) offer = o;
         }
-        if (offer == null || !s.Execute(new HireGalleysCmd(cid, offer.Id, muster)).Ok) return;
-        var fleet = s.FleetsOf(cid).Where(f => f.Plan == FleetPlan.None && f.Lots.Any(l => l.Offer == offer.Id)).FirstOrDefault();
+        Fleet? fleet = null;
+        if (offer != null && s.Execute(new HireGalleysCmd(cid, offer.Id, muster)).Ok)
+            fleet = s.FleetsOf(cid).Where(f => f.Plan == FleetPlan.None && f.Lots.Any(l => l.Offer == offer.Id)).FirstOrDefault();
+        else
+        {
+            // No galleys to be had: armed ships of our own ports.
+            double tons = Math.Min(D.AiRaidTons, s.ArrestableTons(cid, muster));
+            double monthly = tons * (1 / D.TonsPerMariner + D.ArmedMarinesPerTon) * s.MarinerWage;
+            if (tons < 0.5 * D.AiRaidTons || monthly > 0.5 * D.AiFleetIncomeShare * Math.Max(1, c.LastIncome) || c.Treasury < 3 * monthly) return;
+            if (!s.Execute(new ArrestShipsCmd(cid, muster, tons, Armed: true)).Ok) return;
+            fleet = s.FleetsOf(cid).Where(f => f.Plan == FleetPlan.None).OrderByDescending(f => f.Id).FirstOrDefault();
+        }
         if (fleet == null) return;
         fleet.Plan = FleetPlan.Raid;
         fleet.PlanTarget = target;
@@ -474,9 +498,10 @@ public sealed partial class Ai
     void DriveRaid(Fleet f)
     {
         int c = f.Owner;
-        if (s.WarsOf(c).Count == 0 || St.Day - f.PlanDay > 150 || s.Date.Month > D.AiSailLastMonth + 1) { EndPlan(f); return; }
+        if (s.WarsOf(c).Count == 0 || St.Day - f.PlanDay > 120 || s.Date.Month > D.AiSailLastMonth + 1) { EndPlan(f); return; }
         if (f.Stance == FleetStance.Raid && f.Target >= 0) return; // raiding now
         if (f.Path.Count > 0 || (f.DestPort >= 0 && f.Port != f.DestPort)) return;
+        if (St.Day < f.BusyUntil || f.Lots.Any(l => l.Arrives > St.Day)) return; // the ships are still coming in
         int t = f.PlanTarget;
         if (t < 0 || !s.IsHostileTo(c, t))
         {
