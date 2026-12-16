@@ -1,0 +1,21 @@
+// World-level parameters of disease spread. Merged by key in file-name order, so a mod can override one value.
+// Sources and reasoning: docs/research/epidemics.md.
+{
+  // Map scale: an army marches move_pixels_per_day (12 px) on open ground, about 19 km per calendar day
+  // (1355 chevauchee, docs/research/economy_lords_military.md), so one pixel is about 1.6 km.
+  "km_per_pixel": 1.6,
+  // Merchant shipping including time in port. Ships sailed 100-130 km/day at sea (Pryor 1992, via Boerner &
+  // Severgnini 2014); plague moved by ship at about 40 km/day on average (Benedictow 2004, second-hand).
+  "ship_km_per_day": 60,
+  "max_voyage_days": 40,
+  // Ships pick ports with weight exp(-days / voyage_decay_days) x the size of the port's land.
+  "voyage_decay_days": 12,
+  // Classes that trade: they make the voyages and journeys that carry infection between places.
+  "trade_classes": { "burghers": 1.0 },
+  // Port quarantine (Ragusa 1377: 30, later 40 days of isolation for arrivals from infected places).
+  "quarantine_cost_per_port": 0.5,
+  "quarantine_effect": 0.8,
+  // The AI closes its ports while an epidemic runs in a port within this many days' sail, if affordable.
+  "quarantine_threat_days": 20,
+  "quarantine_ai_max_income_share": 0.15
+}

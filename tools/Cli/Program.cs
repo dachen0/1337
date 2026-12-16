@@ -40,12 +40,13 @@ int Help()
                    Generate a fictional world into data/ (map/, common/cultures, common/religions, history/).
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
-                   [--demography file.csv] [--campaign]
+                   [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
                    --campaign adds per-decade losses to attrition vs battle, army sizes against
                    population, and devastation.
+                   --disease prints epidemic statistics; --outbreak starts one on the first day.
 
           campaign-probe
                    Attrition rates of a 10,000-man army by month, in friendly and hostile land,
@@ -106,11 +107,13 @@ int Run()
     var sim = Simulation.NewGame(data, (ulong)Int("seed", 1));
     var stats = opts.TryGetValue("stats", out var statsPath) ? new StringBuilder("year,alive,wars,armies,men,largest,largest_provinces,total_treasury,total_income,total_output,population,unemployed,unemployment_rate\n") : null;
     var profile = new Dictionary<string, (double Total, double Max, int Count)>();
+    var diseaseStats = opts.ContainsKey("disease") ? new DiseaseStats(sim) : null;
     if (opts.ContainsKey("profile"))
         sim.Profiler = (name, ms) =>
         {
             var (t, m, n) = profile.GetValueOrDefault(name);
             profile[name] = (t + ms, Math.Max(m, ms), n + 1);
+            diseaseStats?.Profile(name, ms);
         };
     var demography = opts.TryGetValue("demography", out var demoPath) ? new StringBuilder(DemographySummary.CsvHeader + "\n") : null;
     // Male-line extinction of houses, per 25-year window (research: about 25% per 25 years).
@@ -118,6 +121,14 @@ int Run()
     var housesAtWindowStart = sim.HousesWithLivingMen();
     var headsAtWindowStart = sim.HouseHeads();
     var campaign = opts.ContainsKey("campaign") ? new CampaignReport(sim) : null;
+    diseaseStats?.YearTick();
+    if (opts.TryGetValue("outbreak", out var forced))
+    {
+        var parts = forced.Split(':');
+        var o = sim.StartOutbreak(parts[0], int.Parse(parts[1]));
+        Console.WriteLine(o != null ? $"Started {parts[0]} in {sim.ProvinceName(o.Province)}" : $"Could not start {forced}");
+    }
+    double popStart = sim.State.Provinces.Sum(p => p.Pops.Sum(g => g.Size));
     var sw = Stopwatch.StartNew();
     int startYear = sim.Date.Year;
     Report();
@@ -125,10 +136,12 @@ int Run()
     for (int i = 0; i < days; i++)
     {
         sim.Tick();
+        diseaseStats?.DayTick();
         if (sim.Date.IsFirstOfMonth) campaign?.Sample();
         if (sim.Date.IsFirstOfYear)
         {
             Stat();
+            diseaseStats?.YearTick();
             demography?.Append(sim.Demography().CsvRow(sim.Date.Year)).Append('\n');
             if ((sim.Date.Year - startYear) % 25 == 0)
             {
@@ -151,6 +164,7 @@ int Run()
     if (houseWindows.Count > 0) Console.WriteLine($"Houses extinct in the male line per 25 years (all branches; direct line of the head):\n  {string.Join("\n  ", houseWindows)}");
     foreach (var (name, (t, m, n)) in profile.OrderByDescending(x => x.Value.Total))
         Console.WriteLine($"  {name,-20} total {t,8:F0} ms  calls {n,6}  avg {t / n,7:F3} ms  max {m,7:F2} ms");
+    if (diseaseStats != null) Console.WriteLine(diseaseStats.Report(popStart));
     if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }
     if (demography != null) { File.WriteAllText(demoPath!, demography.ToString()); Console.WriteLine($"Demography written to {demoPath}"); }

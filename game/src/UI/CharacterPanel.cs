@@ -342,6 +342,7 @@ public partial class CharacterPanel : PanelContainer
     static string CauseText(DeathCause cause) => cause switch
     {
         DeathCause.Childbirth => "in childbirth",
+        DeathCause.Epidemic => "of the pestilence",
         DeathCause.Battle => "in battle",
         DeathCause.Violence => "a violent death",
         DeathCause.Murder => "murdered",

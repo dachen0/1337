@@ -37,7 +37,7 @@ public partial class ProvincePanel : PanelContainer
         if (p < 0) { shownProvince = -1; return; }
         var sim = main.Sim;
         var ps = sim.State.Provinces[p];
-        string sig = $"{p}|{sim.EconomyVersion}|{sim.OwnershipVersion}|{sim.DiplomacyVersion}|{sim.ArmiesAt(p).Count}|{ps.SiegeBy}|{main.Player}|{(int)(sim.C(Math.Max(0, main.Player)).Treasury / 5)}";
+        string sig = $"{p}|{sim.EconomyVersion}|{sim.OwnershipVersion}|{sim.DiplomacyVersion}|{sim.ArmiesAt(p).Count}|{ps.SiegeBy}|{main.Player}|{(int)(sim.C(Math.Max(0, main.Player)).Treasury / 5)}|{sim.DiseaseVersion}";
         double now = Time.GetTicksMsec() / 1000.0;
         // Rebuild when something shown changed, but not more than about once a second while
         // the game runs, so tooltips stay open long enough to read.
@@ -142,6 +142,7 @@ public partial class ProvincePanel : PanelContainer
                 $"Satisfaction {Ui.Pct(g.Satisfaction)}, moving towards {Ui.Pct(target)}.\n" + satB.Format("Target", target).Split('\n', 2)[^1]));
         }
         body.AddChild(Grid(5, pops.ToArray()));
+        DiseasePanel.Add(body, sim, p);
 
         // Jobs.
         body.AddChild(new HSeparator());

@@ -136,6 +136,7 @@ public sealed partial class Simulation
         Run("army_recovery", DailyArmyRecovery);
         Run("campaign", DailyCampaign);
         Run("events", RunDueEvents);
+        Run("disease", DailyDisease);
         if (date.IsFirstOfMonth) MonthlyUpdate();
         if (date.IsFirstOfYear) Run("yearly_population", YearlyUpdate);
         Run("ai", Ai.DailyUpdate);
@@ -181,6 +182,8 @@ public sealed partial class Simulation
             case EventKind.CharacterYearly: OnCharacterYearly(e.A); break;
             case EventKind.CharacterDeath: OnCharacterDeathEvent(e.A, (DeathCause)e.B); break;
             case EventKind.CharacterBirth: OnCharacterBirth(e.A, e.B); break;
+            case EventKind.DiseaseIntroduction: OnDiseaseIntroduction(e); break;
+            case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }

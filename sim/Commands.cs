@@ -23,6 +23,8 @@ public sealed record AssignCommanderCmd(int Country, int ArmyId, int CharacterId
 public sealed record SetStanceCmd(int Country, int ArmyId, ArmyStance Stance) : Command(Country);
 /// <summary>Splits regiments off into a new army in the same province (to spread armies over the land that feeds them).</summary>
 public sealed record SplitArmyCmd(int Country, int ArmyId, int Regiments) : Command(Country);
+/// <summary>Quarantine all the country's ports (or lift it): stops most infected ships, costs gold monthly.</summary>
+public sealed record SetQuarantineCmd(int Country, bool On) : Command(Country);
 
 public readonly record struct CommandResult(bool Ok, string Text)
 {
@@ -49,6 +51,7 @@ public sealed partial class Simulation
             AssignCommanderCmd a => DoAssignCommander(a),
             SetStanceCmd s => DoSetStance(s),
             SplitArmyCmd s => DoSplit(s),
+            SetQuarantineCmd q => DoSetQuarantine(q),
             _ => CommandResult.Fail("Unknown command"),
         };
     }

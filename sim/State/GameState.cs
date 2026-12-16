@@ -26,6 +26,8 @@ public sealed class GameState
     public List<PeaceOffer> Offers = new();
     /// <summary>Future events (births, deaths, lords' decision days, pay days...).</summary>
     public EventQueue Events = new();
+    /// <summary>Outbreaks, immunity and infected armies (sim/Systems/Disease.cs).</summary>
+    public EpidemicState Epidemics = new();
 
     /// <summary>Living characters and the dead who still matter for family history, sorted by id.</summary>
     public List<Character> Characters = new();

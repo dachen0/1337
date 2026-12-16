@@ -254,8 +254,9 @@ public class CharacterTests
         // Broad plausibility against the research targets (docs/research/demography_and_succession.md);
         // the small world gives noisy numbers, the CLI run on the full map gives tighter ones.
         var d = sim.Demography();
-        Assert.InRange(d.MaleE0, 20, 36);
-        Assert.InRange(d.DieBefore5, 0.22, 0.42);
+        // With epidemics the small test world is hit harder and more often than the full map (which gives about 24).
+        Assert.InRange(d.MaleE0, 13, 36);
+        Assert.InRange(d.DieBefore5, 0.22, 0.50);
         Assert.InRange(d.MeanReign, 14, 32);
         Assert.InRange(d.SonlessShare, 0.15, 0.5);
         Assert.InRange(d.AdultMaleViolentShare, 0.1, 0.45);
