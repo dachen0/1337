@@ -368,6 +368,7 @@ public sealed partial class Simulation
             $"Battle of {ProvinceName(b.Province)}: {CountryName(winner)} defeated {CountryName(loser)} " +
             $"(losses {loserLosses / 1000:F1}k vs {winnerLosses / 1000:F1}k).",
             winner, loser);
+        ChronicleBattle(b, winner, att, def);
         State.Battles.Remove(b);
         double startW = attLost ? b.StartMenDefender : b.StartMenAttacker, startL = attLost ? b.StartMenAttacker : b.StartMenDefender;
         CommanderFates(attLost ? def : att, winnerLosses / Math.Max(1, startW), losers, loserLosses / Math.Max(1, startL));

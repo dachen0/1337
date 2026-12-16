@@ -43,7 +43,7 @@ int Help()
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
                    [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province] [--harvest] [--cull 0.4]
-                   [--check]
+                   [--check] [--chronicle file.md [--country TAG]]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
@@ -53,6 +53,7 @@ int Help()
                    --harvest adds harvest, food price and famine statistics per decade;
                    --cull 0.4 removes that share of every pop at the start (a plague-sized fall).
                    --check runs Simulation.CheckInvariants every month and fails if the state is inconsistent.
+                   --chronicle file.md [--country TAG] writes the annals of the world (or of one realm).
 
           campaign-probe
                    Attrition rates of a 10,000-man army by month, in friendly and hostile land,
@@ -199,6 +200,7 @@ int Run()
     if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }
     if (demography != null) { File.WriteAllText(demoPath!, demography.ToString()); Console.WriteLine($"Demography written to {demoPath}"); }
+    if (opts.TryGetValue("chronicle", out var chroniclePath)) ChronicleExport.Write(sim, chroniclePath, opts.GetValueOrDefault("country"));
     if (check) Console.WriteLine(invariantProblems == 0 ? "Invariants: all monthly checks clean." : $"Invariants: {invariantProblems} problem(s) found.");
     return check && invariantProblems > 0 ? 1 : 0;
 

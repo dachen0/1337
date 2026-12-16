@@ -1,0 +1,7 @@
+// WEST gazetteer for 1 January 1337 (British Isles, France and the Arelat, Flanders, Iberia, Canaries, North Atlantic islands). See NOTES.md.
+[
+  {"id": "catholic", "name": "Catholic", "group": "christian"},
+  {"id": "sunni", "name": "Sunni Islam", "group": "muslim"},
+  {"id": "jewish", "name": "Judaism", "group": "jewish"},
+  {"id": "canarian_folk", "name": "Canarian native religion", "group": "pagan"}
+]

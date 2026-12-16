@@ -12,9 +12,10 @@ public static class SaveGame
     /// <summary>
     /// Version of the save format. Bump it whenever the saved state changes shape (new or renamed fields, new
     /// event kinds): saves of any other version are refused on load instead of running on with missing data.
-    /// 1: the MVP. 2: characters, houses, the event queue, epidemics, harvests and campaigning.
+    /// 1: the MVP. 2: characters, houses, the event queue, epidemics, harvests and campaigning. 3: the chronicle
+    /// and ledger.
     /// </summary>
-    public const int FormatVersion = 2;
+    public const int FormatVersion = 3;
 
     public sealed class Header
     {
