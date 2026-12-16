@@ -346,7 +346,8 @@ static string DiplomacyReport(Simulation sim, int[] startOwners, int startCountr
            $"longest {(lengths.Count > 0 ? lengths[^1] : 0):F1}\n" +
            $"  outcomes: white peace {Pct(white, ended.Count)}, no land changed hands {Pct(noLand, ended.Count)}, attackers won {Pct(attWon, ended.Count)}; " +
            $"with allies {Pct(multi, ended.Count)}; unjust wars {s.UnjustWars}; truces broken {s.TrucesBroken}; separate peaces {s.SeparatePeaces}\n" +
-           $"  calls to arms {s.CallsMade}: honoured {s.CallsHonoured} ({Pct(s.CallsHonoured, answered)} of those without an excuse), excused {s.CallsExcused}\n" +
+           $"  disputes: truces inside wars {s.WarTruces}, renewed {s.WarTrucesRenewed}, broken {s.WarTrucesBroken}, resumed at expiry {s.WarsResumed}, lapsed {s.DisputesLapsed}; suspended now {d.Suspended.Count}; subjects absorbed {s.SubjectsAbsorbed}\n" +
+           $"  calls to arms {s.CallsMade} ({s.ChainCalls} down a chain of allies): honoured {s.CallsHonoured} ({Pct(s.CallsHonoured, answered)} of those without an excuse), excused {s.CallsExcused}\n" +
            $"  alliances now {d.Alliances.Count} (formed {s.AlliancesFormed}, lapsed with a ruler {s.AlliancesLapsed}, broken {s.AlliancesBroken}); homage now {d.Homages.Count} (sworn {s.HomagesSworn}); tributes {d.Tributes.Count}\n" +
            $"  country-years at war {(countryMonths > 0 ? 100.0 * warMonths / countryMonths : 0):F0}%; at war now {atWar} of {alive.Count}; wars now {st.Wars.Count}\n" +
            $"  borders: {changed} of {land} provinces changed owner ({Pct(changed, land)}); countries {startCountries} -> {alive.Count}; " +

@@ -299,9 +299,20 @@ public sealed partial class Simulation
         }
         foreach (var r in ch.Wars)
         {
-            if (!r.Open || FindWar(r.Id) != null) continue;
+            // A war under a truce is still open: the dispute goes on (diplomacy's suspended wars).
+            if (!r.Open || FindDispute(r.Id) != null) continue;
             r.End = State.Day;
             int a = r.Attacker, d = r.Defender;
+            PastWar? past = null;
+            for (int i = Dip.History.Count - 1; i >= 0 && i >= Dip.History.Count - 16; i--)
+                if (Dip.History[i].Id == r.Id) { past = Dip.History[i]; break; }
+            if (past != null && past.Outcome == WarResult.Lapsed)
+            {
+                // The lapse has its own entry (dispute_lapsed); for the record the war ended with its last truce.
+                r.End = past.End;
+                r.Outcome = WarOutcome.Ended;
+                continue;
+            }
             bool aAlive = State.Countries[a].Alive, dAlive = State.Countries[d].Alive;
             if (!aAlive || !dAlive)
             {
@@ -340,6 +351,21 @@ public sealed partial class Simulation
             x.Importance = (byte)Math.Min(Importance.Great, Math.Max(r.Importance, ceded.Count >= 3 ? Importance.Major : Importance.Notable) + (years >= 5 ? 1 : 0));
             x.Tone = (sbyte)(winner >= 0 ? 1 : 0);
             if (loser >= 0) x.Countries = new[] { winner, loser };
+            // Every party on each side, after the two leaders: the first side's allies, then the second's (their
+            // number in Numbers[6]).
+            if (past != null)
+            {
+                int lead = x.Countries[0];
+                var mine = past.AttackerIds.Contains(lead) ? past.AttackerIds : past.DefenderIds;
+                var theirs = ReferenceEquals(mine, past.AttackerIds) ? past.DefenderIds : past.AttackerIds;
+                var allies1 = mine.Where(c => c != x.Countries[0] && c != x.Countries[1]).ToList();
+                var allies2 = theirs.Where(c => c != x.Countries[0] && c != x.Countries[1]).ToList();
+                if (allies1.Count + allies2.Count > 0)
+                {
+                    x.Countries = x.Countries.Concat(allies1).Concat(allies2).ToArray();
+                    x.Numbers = x.Numbers.Append(allies1.Count).ToArray();
+                }
+            }
         }
     }
 
