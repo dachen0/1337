@@ -137,7 +137,7 @@ public sealed partial class Simulation
         foreach (int p in provinces)
             if (p < 0 || p >= State.Provinces.Length || State.Provinces[p].Owner != giver)
                 return $"{(p >= 0 && p < Map.Count ? ProvinceName(p) : "?")} does not belong to {CountryName(giver)}";
-        if (gold < 0) return "Gold must be positive";
+        if (!double.IsFinite(gold) || gold < 0) return "Gold must be positive";
         if (gold > Math.Max(0, State.Countries[giver].Treasury) + 0.001) return $"{CountryName(giver)} only has {Math.Max(0, State.Countries[giver].Treasury):F0} gold";
         if (provinces.Distinct().Count() != provinces.Count) return "Province listed twice";
         return null;

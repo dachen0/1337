@@ -36,7 +36,12 @@ public static class SaveGame
             },
             State = sim.State,
         };
-        return JsonSerializer.Serialize(file, Json.Save);
+        try { return JsonSerializer.Serialize(file, Json.Save); }
+        catch (ArgumentException e)
+        {
+            // System.Text.Json refuses NaN and infinity: say so instead of a bare serializer error.
+            throw new InvalidOperationException("The game cannot be saved: a number in its state is not finite (NaN or infinity). " + e.Message, e);
+        }
     }
 
     public static void Save(Simulation sim, string path)
