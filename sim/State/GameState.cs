@@ -32,6 +32,8 @@ public sealed class GameState
     /// <summary>Houses (dynasties), indexed by id. Never removed, so extinct houses stay in history.</summary>
     public List<House> Houses = new();
     public DemographyStats Demography = new();
+    /// <summary>What happened (entries, wars) and the yearly ledger: written by the chronicle, never read by the rules.</summary>
+    public Chronicle Chronicle = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
 }
