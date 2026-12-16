@@ -13,6 +13,12 @@ public sealed class GeoGenOptions
     /// (campaign_lat_top / campaign_lat_bottom), so climate and the campaign seasons agree.</summary>
     public double KmPerPixel = 1.6;
     public double LatTop = 70, LatBottom = -70;
+    /// <summary>True latitude at a map pixel (x, y), for maps drawn from real geography (earthgen); null: by row as
+    /// above. Province climate and coastal winds use it; the prevailing-wind bands still go by row.</summary>
+    public Func<double, double, double>? LatitudeAt;
+    /// <summary>Last say on rain over a land province (province, modelled mm, the arid line in mm or NaN when asked
+    /// for one heightmap cell's rain, which feeds the rivers), e.g. from real land cover (earthgen); null: none.</summary>
+    public Func<int, double, double, double>? RainAdjust;
     /// <summary>Heightmap byte of the coastline (WorldGenerator writes the sea at or below 100).</summary>
     public double SeaByte = 100;
     /// <summary>Land height in metres = MaxElevation × ((byte - SeaByte) / (255 - SeaByte)) ^ ElevationExponent.</summary>
@@ -180,7 +186,8 @@ public static class GeographyGenerator
             }
         });
         double LatOfY(double mapY) => o.LatTop + (o.LatBottom - o.LatTop) * mapY / H;
-        double LatOfProvince(int p) => LatOfY(map.Provinces[p].CenterY + 0.5);
+        double LatOfProvince(int p) => o.LatitudeAt != null ? o.LatitudeAt(map.Provinces[p].CenterX + 0.5, map.Provinces[p].CenterY + 0.5)
+                                                            : LatOfY(map.Provinces[p].CenterY + 0.5);
 
         // Cells by province (counting sort), for per-province statistics.
         var provStart = new int[nProv + 1];
@@ -283,10 +290,11 @@ public static class GeographyGenerator
         var runoffQ = new double[G]; // m³/s generated in the cell
         Parallel.For(0, gh, y =>
         {
-            double lat = LatOfY((y + 0.5) * sy);
+            double rowLatY = LatOfY((y + 0.5) * sy);
             double fy = (y + 0.5) / F - 0.5;
             for (int x = 0; x < gw; x++)
             {
+                double lat = o.LatitudeAt != null ? o.LatitudeAt((x + 0.5) * sx, (y + 0.5) * sy) : rowLatY;
                 int c = y * gw + x;
                 double fx = (x + 0.5) / F - 0.5;
                 double rs = Sample(rainSeason[0], cw, ch, fx, fy), rw = Sample(rainSeason[1], cw, ch, fx, fy);
@@ -294,6 +302,7 @@ public static class GeographyGenerator
                 double anom = Sample(anomC, cw, ch, fx, fy);
                 double r = 0.5 * (rs + rw);
                 if (land[c]) r *= Math.Exp(0.5 * anom + 0.5 * terrMoist[prov[c]]);
+                if (land[c] && o.RainAdjust != null) r = o.RainAdjust(prov[c], r, double.NaN);
                 cellRain[c] = (float)r;
                 cellSummer[c] = (float)(rs / Math.Max(1e-6, rs + rw));
                 cellCont[c] = (float)cont;
@@ -563,6 +572,7 @@ public static class GeographyGenerator
             double dryLine = Math.Max(60, 20 * temp + (summer >= 0.7 ? 280 : summer <= 0.3 ? 0 : 140));
             if (pd.Terrain == "desert") rain = Math.Min(rain, 0.45 * dryLine);
             if (pd.Terrain == "forest") rain = Math.Max(rain, 1.15 * dryLine);
+            if (o.RainAdjust != null && !pd.Sea) rain = o.RainAdjust(p, rain, dryLine);
             g.Rain = Math.Round(rain / 10) * 10;
             g.Season = (int)Math.Round(DaysAbove(temp, range, 5));
             g.Climate = pd.Sea ? "sea" : ClassifyClimate(temp, range, g.Rain, summer);
@@ -783,7 +793,7 @@ public static class GeographyGenerator
                         depthB += -elev[n]; dn++;
                     }
                 double depth = Math.Clamp(depthB / Math.Max(1, dn) / 150, 0, 1);
-                double lat = LatOfY((y + 0.5) * sy);
+                double lat = o.LatitudeAt != null ? o.LatitudeAt((x + 0.5) * sx, (y + 0.5) * sy) : LatOfY((y + 0.5) * sy);
                 double u = Tab(TabWindE, Math.Abs(lat)), veq = Tab(TabWindEq, Math.Abs(lat));
                 double vy = lat >= 0 ? veq : -veq;
                 double nl = Math.Sqrt(nxs * nxs + nys * nys);

@@ -23,6 +23,7 @@ try
         "campaign-probe" => CampaignProbe(),
         "plausibility" => Plausibility.Run(opts, LoadData),
         "geogen" => GeoGenCommand.Run(opts, root, dataDir),
+        "earthgen" => EarthGenCommand.Run(args, opts, root),
         _ => Help(),
     };
 }
@@ -65,6 +66,11 @@ int Help()
                    Load all data (and mods) and report every problem found.
 
           plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]: AI-only runs checked against research targets (docs/plausibility.md).
+          earthgen [map|history|geography] [--geodata <cache dir>] [--prepare] [--seed 1337] [--provinces 5000] [--seas 620]
+                   Build the earth world (worlds/earth/README.md): map/ from public-domain geodata (downloaded and
+                   projected into the cache by tools/earthgen/*.py), history/ and cultures from the gazetteer in src/,
+                   map/geography.json from the real terrain and land cover.
+
         Common options: --root <repo dir>   --data <data dir>   --world <id> (a world in worlds/, e.g. earth)
         """);
     return 0;

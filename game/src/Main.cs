@@ -58,6 +58,9 @@ public partial class Main : Node
     Vector2 pressPos;
     bool leftDown, dragging;
 
+    /// <summary>The world being played (--world), or null for the default fictional world.</summary>
+    public WorldInfo? World;
+
     // Automated runs (screenshots for testing).
     int autoFrames = -1;
     string? screenshotPath;
@@ -130,11 +133,13 @@ public partial class Main : Node
             }
             EnabledMods = mods.Select(x => x.Id).ToList();
             var t0 = Time.GetTicksMsec();
-            Data = GameData.Load(new LayeredDataSource(Paths.DataDir, mods), EnabledMods);
+            // --world=<id> plays a world from worlds/<id>/ (its map and history over data/common); default: the fictional one.
+            World = args.TryGetValue("world", out var w) && w.Length > 0 && w != "default" ? WorldInfo.Find(Paths.Root, w) : null;
+            Data = GameData.Load(new LayeredDataSource(Paths.DataDir, mods, World), EnabledMods);
             var t1 = Time.GetTicksMsec();
             Map.LoadStatic(Data);
             Camera.MapSize = new Vector2(Data.Map.Width, Data.Map.Height);
-            GD.Print($"Loaded data from {Paths.DataDir} ({Data.Map.Count} provinces, mods: [{string.Join(", ", EnabledMods)}]) " +
+            GD.Print($"Loaded data from {Paths.DataDir}{(World != null ? $" with world {World.Id}" : "")} ({Data.Map.Count} provinces, mods: [{string.Join(", ", EnabledMods)}]) " +
                      $"in {t1 - t0} ms, map textures in {Time.GetTicksMsec() - t1} ms");
             return true;
         }

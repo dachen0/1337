@@ -1,0 +1,444 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+
+namespace Sim.Generation.Earth;
+
+// The hand-written historical inputs of the earth world (docs/design/earth.md, "Gazetteer schema"): one folder per
+// region under worlds/earth/src/, each with polities, places, lordships, regions and wars for 1 January 1337 plus its
+// cultures and religions. Everything is by latitude and longitude, independent of province ids. Loading is lenient:
+// unknown keys are ignored, numbers may be strings and the other way round, and broken files are reported and
+// skipped (the regions are written in parallel with the map and may be half-finished).
+
+public sealed class GzPerson
+{
+    public string Name = "";
+    [JsonConverter(typeof(FlexString))] public string? Regnal;
+    public string? House;
+    [JsonConverter(typeof(FlexString))] public string? Born;
+    public bool Female;
+    public GzPerson? Spouse;
+    public List<GzPerson> Children = new();
+    public List<GzPerson> Kin = new();
+    public string? Relation;
+}
+
+public sealed class GzPolity
+{
+    public string Tag = "";
+    public string Name = "";
+    public string? Adjective;
+    public string? Capital;
+    public string? RealmType;
+    public string? Succession;
+    public string? Religion;
+    public string? PrimaryCulture;
+    public string? Overlord;
+    public bool Empire;
+    public GzPerson? Ruler;
+    [JsonConverter(typeof(FlexString))] public string? Strength;
+    public string? Color;
+    [JsonIgnore] public string Region = "";
+}
+
+public sealed class GzMinority
+{
+    public string? Culture;
+    public string? Religion;
+    public double Share;
+}
+
+public sealed class GzPlace
+{
+    public string Name = "";
+    public double Lat, Lon;
+    public string? Owner;
+    public string? Lordship;
+    public string? Culture;
+    public string? Religion;
+    public List<GzMinority> Minorities = new();
+    [JsonPropertyName("region")] public string? RegionId;
+    public string Kind = "rural";
+    public double Pop;
+    public bool Port;
+    [JsonIgnore] public string Region = "";
+
+    /// <summary>Rank for "the main place of a province": cities over towns over castles over rural anchors, then size.</summary>
+    [JsonIgnore] public double Weight => Kind switch { "city" => 3000, "town" => 2000, "castle" => 1000, _ => 0 } + Pop;
+}
+
+public sealed class GzLordship
+{
+    public string Id = "";
+    public string Name = "";
+    public string? Realm;
+    public string? Seat;
+    public string? Kind;
+    public string? House;
+    /// <summary>Kept as written (name, born, heir, ...): the titles design builds on it.</summary>
+    public JsonNode? Head;
+    public bool Hereditary;
+    public double Autonomy;
+    [JsonConverter(typeof(FlexString))] public string? Notes;
+    [JsonIgnore] public string Region = "";
+}
+
+public sealed class GzRegion
+{
+    public string Id = "";
+    public string Name = "";
+    public double PopulationK;
+    public double UrbanShare;
+    [JsonConverter(typeof(FlexString))] public string? Source;
+    [JsonIgnore] public string Region = "";
+}
+
+public sealed class GzNamed
+{
+    public string Id = "";
+    public string Name = "";
+    public string? Group;
+    public string? Color;
+}
+
+/// <summary>Reads JSON strings, numbers and booleans (and arrays of them, joined) into a string.</summary>
+public sealed class FlexString : JsonConverter<string?>
+{
+    public override string? Read(ref Utf8JsonReader r, Type t, JsonSerializerOptions o)
+    {
+        switch (r.TokenType)
+        {
+            case JsonTokenType.String: return r.GetString();
+            case JsonTokenType.Number: return r.TryGetInt64(out var l) ? l.ToString(CultureInfo.InvariantCulture) : r.GetDouble().ToString(CultureInfo.InvariantCulture);
+            case JsonTokenType.True: return "true";
+            case JsonTokenType.False: return "false";
+            case JsonTokenType.Null: return null;
+            default:
+                using (var doc = JsonDocument.ParseValue(ref r)) return doc.RootElement.ToString();
+        }
+    }
+
+    public override void Write(Utf8JsonWriter w, string? v, JsonSerializerOptions o) => w.WriteStringValue(v);
+}
+
+/// <summary>The merged gazetteer of all regions, with tags made unique and every problem found listed.</summary>
+public sealed class Gazetteer
+{
+    /// <summary>Tags other regions may refer to, the region that defines each, and its name (used for stubs).</summary>
+    public static readonly Dictionary<string, (string Region, string Name)> FixedTags = BuildFixed();
+
+    public readonly List<string> Regions = new();
+    public readonly List<GzPolity> Polities = new();
+    public readonly List<GzPlace> Places = new();
+    public readonly List<GzLordship> Lordships = new();
+    public readonly List<GzRegion> PopRegions = new();
+    public readonly Dictionary<string, GzNamed> Cultures = new();
+    public readonly Dictionary<string, GzNamed> Religions = new();
+    /// <summary>Wars, truces, alliances and ties as written (tags renamed), one array per region.</summary>
+    public readonly List<(string Region, JsonNode Node)> Wars = new();
+    public readonly List<string> Issues = new();
+    public readonly List<string> Renames = new();
+    /// <summary>Places dropped as duplicates of another region's place nearby.</summary>
+    public readonly List<string> Duplicates = new();
+
+    public bool Empty => Places.Count == 0 && Polities.Count == 0;
+
+    static readonly JsonSerializerOptions Opts = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+        IncludeFields = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+        NumberHandling = JsonNumberHandling.AllowReadingFromString,
+        PropertyNameCaseInsensitive = true,
+    };
+
+    /// <summary>Loads every region folder under src (all but src/map), sorted by name.</summary>
+    public static Gazetteer Load(string srcDir)
+    {
+        var gz = new Gazetteer();
+        if (!Directory.Exists(srcDir)) return gz;
+        foreach (var dir in Directory.GetDirectories(srcDir).OrderBy(d => d, StringComparer.Ordinal))
+        {
+            string region = Path.GetFileName(dir);
+            if (region == "map") continue;
+            gz.LoadRegion(dir, region);
+        }
+        gz.Resolve();
+        return gz;
+    }
+
+    List<T> ReadList<T>(string dir, string file)
+    {
+        var path = Path.Combine(dir, file);
+        if (!File.Exists(path)) return new List<T>();
+        try
+        {
+            var text = File.ReadAllText(path);
+            if (string.IsNullOrWhiteSpace(text)) return new List<T>();
+            var node = JsonNode.Parse(text, documentOptions: Json.Doc);
+            var list = new List<T>();
+            if (node is not JsonArray arr) { Issues.Add($"{Rel(path)}: expected a JSON array"); return list; }
+            for (int i = 0; i < arr.Count; i++)
+            {
+                try
+                {
+                    var v = arr[i] == null ? default : arr[i]!.Deserialize<T>(Opts);
+                    if (v != null) list.Add(v);
+                }
+                catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException)
+                {
+                    Issues.Add($"{Rel(path)}: entry {i + 1}: {e.Message}");
+                }
+            }
+            return list;
+        }
+        catch (Exception e) when (e is JsonException or IOException)
+        {
+            Issues.Add($"{Rel(path)}: unreadable, skipped ({e.Message})");
+            return new List<T>();
+        }
+    }
+
+    static string Rel(string path)
+    {
+        int k = path.Replace('\\', '/').IndexOf("/src/", StringComparison.Ordinal);
+        return k >= 0 ? "src" + path.Replace('\\', '/')[(k + 4)..] : path;
+    }
+
+    // Per-region raw data until tags are resolved.
+    readonly Dictionary<string, (List<GzPolity> Pol, List<GzPlace> Pl, List<GzLordship> Lo, List<GzRegion> Re, JsonNode? Wars)> raw = new();
+
+    void LoadRegion(string dir, string region)
+    {
+        Regions.Add(region);
+        var pol = ReadList<GzPolity>(dir, "polities_1337.json");
+        var pl = ReadList<GzPlace>(dir, "places_1337.json");
+        var lo = ReadList<GzLordship>(dir, "lordships_1337.json");
+        var re = ReadList<GzRegion>(dir, "regions_1337.json");
+        JsonNode? wars = null;
+        var warPath = Path.Combine(dir, "wars_1337.json");
+        if (File.Exists(warPath))
+        {
+            try { wars = JsonNode.Parse(File.ReadAllText(warPath), documentOptions: Json.Doc); }
+            catch (JsonException e) { Issues.Add($"{Rel(warPath)}: unreadable, skipped ({e.Message})"); }
+        }
+        foreach (var c in ReadList<GzNamed>(dir, "cultures.json")) AddNamed(Cultures, c, region, "culture");
+        foreach (var r in ReadList<GzNamed>(dir, "religions.json")) AddNamed(Religions, r, region, "religion");
+        foreach (var p in pol) p.Region = region;
+        foreach (var p in pl) p.Region = region;
+        foreach (var l in lo) l.Region = region;
+        foreach (var r in re) r.Region = region;
+        raw[region] = (pol, pl, lo, re, wars);
+    }
+
+    void AddNamed(Dictionary<string, GzNamed> into, GzNamed v, string region, string what)
+    {
+        if (string.IsNullOrWhiteSpace(v.Id)) { Issues.Add($"src/{region}: a {what} without an id"); return; }
+        v.Id = v.Id.Trim();
+        if (into.TryGetValue(v.Id, out var have))
+        {
+            if (have.Name != v.Name && !string.IsNullOrEmpty(v.Name))
+                Issues.Add($"src/{region}: {what} '{v.Id}' is also defined elsewhere as '{have.Name}'; keeping that");
+            return;
+        }
+        if (string.IsNullOrEmpty(v.Name)) v.Name = Sim.Data.GameData.Humanize(v.Id);
+        into[v.Id] = v;
+    }
+
+    static bool IsTag(string? s) => s != null && s.Length is 3 or 4 && s.All(c => c is >= 'A' and <= 'Z');
+
+    void Resolve()
+    {
+        // 1. Who defines each tag. Fixed tags belong to their region; any other tag to the first region (by folder name).
+        var owner = new Dictionary<string, string>();
+        foreach (var region in Regions)
+            foreach (var p in raw[region].Pol)
+            {
+                p.Tag = (p.Tag ?? "").Trim().ToUpperInvariant();
+                if (!IsTag(p.Tag)) { Issues.Add($"src/{region}: polity '{p.Name}' has a bad tag '{p.Tag}' (3-4 capital letters)"); continue; }
+                if (FixedTags.TryGetValue(p.Tag, out var f) && f.Region != region)
+                {
+                    if (raw.TryGetValue(f.Region, out var fr) && fr.Pol.Any(q => (q.Tag ?? "").Trim().ToUpperInvariant() == p.Tag))
+                    {
+                        Issues.Add($"src/{region}: defines {p.Tag} ({p.Name}), a fixed tag of region {f.Region}; using {f.Region}'s");
+                        continue;
+                    }
+                    Issues.Add($"src/{region}: defines {p.Tag} ({p.Name}), a fixed tag of region {f.Region}, which has not defined it yet; using it for now");
+                }
+                owner.TryAdd(p.Tag, region);
+            }
+        var used = new HashSet<string>(owner.Keys);
+        foreach (var t in FixedTags.Keys) used.Add(t);
+        // 2. Renames for colliding non-fixed tags.
+        var renameIn = Regions.ToDictionary(r => r, _ => new Dictionary<string, string>());
+        foreach (var region in Regions)
+            foreach (var p in raw[region].Pol)
+            {
+                if (!IsTag(p.Tag) || owner.GetValueOrDefault(p.Tag) == region) continue;
+                if (FixedTags.ContainsKey(p.Tag)) continue;
+                if (renameIn[region].ContainsKey(p.Tag)) continue;
+                string nt = NewTag(p.Tag, region, used);
+                renameIn[region][p.Tag] = nt;
+                Renames.Add($"{p.Tag} of src/{region} ({p.Name}) renamed {nt}: {owner[p.Tag]} uses {p.Tag}");
+            }
+        string Ren(string region, string? tag)
+        {
+            if (tag == null) return "";
+            var t = tag.Trim().ToUpperInvariant();
+            return renameIn[region].TryGetValue(t, out var nt) ? nt : t;
+        }
+        // 3. Collect, applying renames and region-qualifying region and lordship ids.
+        var seenTags = new HashSet<string>();
+        foreach (var region in Regions)
+        {
+            var (pol, pl, lo, re, wars) = raw[region];
+            foreach (var p in pol)
+            {
+                if (!IsTag(p.Tag)) continue;
+                p.Tag = Ren(region, p.Tag);
+                if (owner.GetValueOrDefault(p.Tag, region) != region && FixedTags.ContainsKey(p.Tag)) continue; // another region's fixed tag
+                if (!seenTags.Add(p.Tag)) { Issues.Add($"src/{region}: polity {p.Tag} defined twice; keeping the first"); continue; }
+                if (p.Overlord != null) p.Overlord = Ren(region, p.Overlord);
+                Polities.Add(p);
+            }
+            foreach (var p in pl)
+            {
+                if (p.Owner != null) p.Owner = Ren(region, p.Owner);
+                if (p.RegionId != null) p.RegionId = region + ":" + p.RegionId.Trim();
+                if (p.Lordship != null) p.Lordship = region + ":" + p.Lordship.Trim();
+                p.Kind = (p.Kind ?? "rural").Trim().ToLowerInvariant();
+                if (double.IsNaN(p.Lat) || double.IsNaN(p.Lon) || Math.Abs(p.Lat) > 90 || Math.Abs(p.Lon) > 180 || (p.Lat == 0 && p.Lon == 0))
+                {
+                    Issues.Add($"src/{region}: place '{p.Name}' has bad coordinates ({p.Lat}, {p.Lon}); skipped");
+                    continue;
+                }
+                Places.Add(p);
+            }
+            foreach (var l in lo)
+            {
+                if (string.IsNullOrWhiteSpace(l.Id)) { Issues.Add($"src/{region}: lordship '{l.Name}' has no id"); continue; }
+                l.Id = region + ":" + l.Id.Trim();
+                if (l.Realm != null) l.Realm = Ren(region, l.Realm);
+                Lordships.Add(l);
+            }
+            foreach (var r in re)
+            {
+                if (string.IsNullOrWhiteSpace(r.Id)) { Issues.Add($"src/{region}: a population region without an id"); continue; }
+                r.Id = region + ":" + r.Id.Trim();
+                PopRegions.Add(r);
+            }
+            if (wars != null)
+            {
+                RenameTags(wars, renameIn[region]);
+                Wars.Add((region, wars));
+            }
+        }
+        DropDuplicatePlaces();
+    }
+
+    /// <summary>Within 5 km, places from two regions are one place (border regions both list frontier towns, the
+    /// north Atlantic islands): keep the one from the region that defines its owner's tag, else the first region's.</summary>
+    void DropDuplicatePlaces()
+    {
+        const double km = 5;
+        var definedIn = new Dictionary<string, string>();
+        foreach (var p in Polities) definedIn.TryAdd(p.Tag, p.Region);
+        foreach (var (t, f) in FixedTags) definedIn.TryAdd(t, f.Region);
+        var cells = new Dictionary<(int, int), List<int>>();
+        (int, int) Cell(GzPlace p) => ((int)Math.Floor(p.Lat * 20), (int)Math.Floor(p.Lon * 20));
+        var drop = new bool[Places.Count];
+        for (int i = 0; i < Places.Count; i++)
+        {
+            var a = Places[i];
+            var (cy, cx) = Cell(a);
+            for (int dy = -1; dy <= 1 && !drop[i]; dy++)
+                for (int dx = -1; dx <= 1 && !drop[i]; dx++)
+                {
+                    if (!cells.TryGetValue((cy + dy, cx + dx), out var list)) continue;
+                    foreach (int j in list)
+                    {
+                        var b = Places[j];
+                        if (drop[j] || b.Region == a.Region || EarthGrid.GreatCircleKm(a.Lon, a.Lat, b.Lon, b.Lat) > km) continue;
+                        bool aHome = a.Owner != null && definedIn.GetValueOrDefault(a.Owner) == a.Region;
+                        bool bHome = b.Owner != null && definedIn.GetValueOrDefault(b.Owner) == b.Region;
+                        int loser = aHome && !bHome ? j : i;
+                        drop[loser] = true;
+                        var w = Places[loser]; var k = Places[loser == i ? j : i];
+                        Duplicates.Add($"{w.Name} (src/{w.Region}, {w.Owner}) duplicates {k.Name} (src/{k.Region}, {k.Owner}); kept src/{k.Region}'s");
+                        if (loser == i) break;
+                    }
+                }
+            if (!drop[i]) { if (!cells.TryGetValue((cy, cx), out var l)) cells[(cy, cx)] = l = new List<int>(); l.Add(i); }
+        }
+        var kept = Places.Where((_, i) => !drop[i]).ToList();
+        Places.Clear();
+        Places.AddRange(kept);
+    }
+
+    static void RenameTags(JsonNode node, Dictionary<string, string> map)
+    {
+        if (map.Count == 0) return;
+        switch (node)
+        {
+            case JsonArray a:
+                for (int i = 0; i < a.Count; i++)
+                {
+                    if (a[i] is JsonValue v && v.TryGetValue<string>(out var s) && map.TryGetValue(s, out var nt)) a[i] = nt;
+                    else if (a[i] != null) RenameTags(a[i]!, map);
+                }
+                break;
+            case JsonObject o:
+                foreach (var key in o.Select(kv => kv.Key).ToList())
+                {
+                    var c = o[key];
+                    if (c is JsonValue v && v.TryGetValue<string>(out var s) && map.TryGetValue(s, out var nt)) o[key] = nt;
+                    else if (c != null) RenameTags(c, map);
+                }
+                break;
+        }
+    }
+
+    static string NewTag(string tag, string region, HashSet<string> used)
+    {
+        char r = char.ToUpperInvariant(region.FirstOrDefault('X'));
+        var cands = new List<string>();
+        if (tag.Length == 3) cands.Add(tag + r);
+        cands.Add(tag[..3] + r);
+        for (char c = 'A'; c <= 'Z'; c++) cands.Add(tag[..3] + c);
+        for (char c = 'A'; c <= 'Z'; c++) cands.Add(tag[..2] + r + c);
+        foreach (var c in cands)
+            if (used.Add(c)) return c;
+        for (int i = 0; ; i++)
+        {
+            var c = $"{r}{(char)('A' + i / 676 % 26)}{(char)('A' + i / 26 % 26)}{(char)('A' + i % 26)}";
+            if (used.Add(c)) return c;
+        }
+    }
+
+    static Dictionary<string, (string, string)> BuildFixed()
+    {
+        var d = new Dictionary<string, (string, string)>();
+        void Add(string region, string list)
+        {
+            foreach (var item in list.Split(';'))
+            {
+                var t = item.Trim();
+                d[t[..3]] = (region, t[4..].Trim());
+            }
+        }
+        Add("west", "ENG England; SCO Scotland; FRA France; NAV Navarre; CAS Castile; ARA Aragon; POR Portugal; GRA Granada; " +
+                    "FLA Flanders; BRT Brittany; BUR Burgundy; MAJ Majorca");
+        Add("centre", "BAV Bavaria; BOH Bohemia; AUS Austria; BRA Brandenburg; SAX Saxony-Wittenberg; PAL The Palatinate; " +
+                      "PAP The Papal States; NAP Naples; SIC Sicily; VEN Venice; GEN Genoa; FLO Florence; MIL Milan; SAV Savoy; " +
+                      "DEN Denmark; SWE Sweden; NOR Norway; TEU The Teutonic Order; LIV The Livonian Order");
+        Add("east", "POL Poland; LIT Lithuania; HUN Hungary; SER Serbia; BUL Bulgaria; BYZ Byzantium; WAL Wallachia; BOS Bosnia; " +
+                    "MOS Moscow; NOV Novgorod; TVE Tver; GOL The Golden Horde; GEO Georgia; TRE Trebizond; ACH Achaea; ATH Athens");
+        Add("south", "OTT The Ottomans; KAR Karaman; MAM The Mamluk Sultanate; MAR The Marinids; TLE Tlemcen; HAF The Hafsids; " +
+                     "MAL Mali; ETH Ethiopia; MKR Makuria; YEM The Rasulids; JAL The Jalayirids; CHO The Chobanids; INJ The Injuids; " +
+                     "MUZ The Muzaffarids; KRT The Kartids; CHA The Chagatai Khanate; DEL Delhi; CYP Cyprus; KNI The Knights of Rhodes; " +
+                     "ARM Cilician Armenia");
+        return d;
+    }
+}

@@ -1,0 +1,1111 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using Sim.Map;
+
+namespace Sim.Generation.Earth;
+
+public sealed class EarthMapOptions
+{
+    public int Seed = 1337;
+    /// <summary>Passable land provinces to aim for (wastelands and islands without a seed come on top).</summary>
+    public int LandProvinces = 5000;
+    public int SeaZones = 620;
+    /// <summary>Province size bounds for passable land, km².</summary>
+    public double MinProvinceKm2 = 650, MaxProvinceKm2 = 90000;
+    /// <summary>Provinces per area grow with expected density to this power (0: equal areas, 1: equal populations).</summary>
+    public double DensityExponent = 0.65;
+    /// <summary>Wastelands: modelled density (people/km²) below which land is empty, smallest contiguous waste, size of a waste province.</summary>
+    public double WasteDensity = 0.25, AridWasteDensity = 0.6;
+    public double MinWasteKm2 = 40000, WasteProvinceKm2 = 130000;
+    /// <summary>Gazetteer places keep land within this distance settled; land outside the extent further than OutsideKm from a place is waste.</summary>
+    public double PlaceKeepsKm = 60, OutsideKm = 250;
+    /// <summary>Gazetteer regions' population totals rescale the model only this close to one of their places.</summary>
+    public double RegionReachKm = 160;
+    /// <summary>Islands smaller than this (km²) are dropped; smaller than IslandSeedKm2 they join the nearest province.</summary>
+    public double MinIslandKm2 = 25, IslandSeedKm2 = 460;
+    /// <summary>Enclosed water smaller than this (km²) is filled in; below LakeSingleKm2 a lake is one zone.</summary>
+    public double MinLakeKm2 = 460, LakeSingleKm2 = 100000;
+    /// <summary>Sea zones near the coast cover about this many km², growing with distance from land.</summary>
+    public double SeaGrowthKm = 110;
+    public int LloydIterations = 2;
+}
+
+/// <summary>Per-province facts the history assembly and the geography layers need, written to map/earth_provinces.json.</summary>
+public sealed class EarthProvinceInfo
+{
+    public int Id;
+    public double Lat, Lon;
+    public double AreaKm2;
+    public bool Sea, Lake, Waste, Inside;
+    public int Landmass;
+    /// <summary>Modelled people per km² (relative: biome, latitude, relief, rivers, coast and places).</summary>
+    public double Density;
+    public int River;
+    public bool Coast;
+    public double Elev, Rough;
+    public double[] Biome = Array.Empty<double>();
+}
+
+public sealed class EarthMapResult
+{
+    public readonly Dictionary<string, byte[]> Files = new();
+    public string Summary = "";
+    public List<EarthProvinceInfo> Provinces = new();
+    public List<ProvinceDef> Defs = new();
+    public int[] Label = Array.Empty<int>();
+    public int LandCount;
+    public readonly List<string> Notes = new();
+}
+
+/// <summary>
+/// Builds the earth world's province map from the prepared real geography (tools/earthgen/prepare.py) with our own
+/// algorithm: seeds placed by expected population density along a Hilbert curve, grown over land with borders that
+/// prefer rivers and ridges, relaxed towards density-weighted centroids; empty land as large impassable wastelands;
+/// sea zones sized by distance from the coast; terrain from relief, land cover and latitude; goods by rule with an
+/// override table; names from the gazetteer, then Natural Earth, then descriptive.
+/// </summary>
+public static class EarthMapGenerator
+{
+    // Relative people per km² by land cover class (water, ice, tundra, boreal, forest, open, grassland, shrub, desert).
+    static readonly double[] BaseDensity = { 0, 0, 0.5, 1.3, 9, 16, 2.5, 1.5, 0.12 };
+    const byte ClsWater = 0, ClsLand = 1, ClsWaste = 2;
+
+    public static EarthMapResult Generate(EarthBase b, Gazetteer gz, EarthMapInputs inputs, EarthMapOptions o, Action<string>? log = null)
+    {
+        log ??= _ => { };
+        var clock = Stopwatch.StartNew();
+        void Step(string what) => log($"[{clock.Elapsed.TotalSeconds,5:F1}s] {what}");
+        int W = b.W, H = b.H, N = W * H;
+        var grid = b.Grid;
+        double pxKm2 = grid.KmPerPx * grid.KmPerPx;
+        var rng = new Rng((ulong)o.Seed * 0x9E3779B97F4A7C15UL + 0xE4E7);
+        var res = new EarthMapResult();
+
+        // ------------------------------------------------------------ land and water cleanup
+        Step("Coast cleanup");
+        var land = (byte[])b.Land.Clone();
+        var comp = Raster.Components(land, W, H, out var cSize, out var cVal, out var cEdge);
+        int minIsland = Px(o.MinIslandKm2), minLake = Px(o.MinLakeKm2);
+        for (int i = 0; i < N; i++)
+        {
+            int c = comp[i];
+            if (cVal[c] == 1 && cSize[c] < minIsland) land[i] = 0;
+            else if (cVal[c] == 0 && !cEdge[c] && cSize[c] < minLake) land[i] = 1;
+        }
+        comp = Raster.Components(land, W, H, out cSize, out cVal, out cEdge);
+        // Water bodies: the ocean (touches the frame) and large inland seas get zones by distance; lakes one zone each.
+        int lakeSingle = Px(o.LakeSingleKm2), islandSeed = Px(o.IslandSeedKm2);
+        bool IsLakeComp(int c) => cVal[c] == 0 && !cEdge[c] && cSize[c] < lakeSingle;
+
+        // ------------------------------------------------------------ per-pixel latitude, longitude, fields
+        Step("Latitude, distances, relief");
+        var lat = new float[N];
+        var inside = new bool[N];
+        Parallel.For(0, H, y =>
+        {
+            for (int x = 0; x < W; x++)
+            {
+                var (lo, la) = grid.ToLonLat(x + 0.5, y + 0.5);
+                lat[y * W + x] = (float)la;
+                inside[y * W + x] = grid.InsideExtent(lo, la);
+            }
+        });
+        var isLand = new bool[N];
+        var ocean = new bool[N];
+        for (int i = 0; i < N; i++) { isLand[i] = land[i] == 1; ocean[i] = !isLand[i] && !IsLakeComp(comp[i]); }
+        var distOcean = Raster.Distance(ocean, W, H);
+        var distLand = Raster.Distance(isLand, W, H);
+        var river2 = new bool[N];
+        var river3 = new bool[N];
+        for (int i = 0; i < N; i++) { river2[i] = isLand[i] && b.River[i] >= 2; river3[i] = isLand[i] && b.River[i] >= 3; }
+        var distRiver2 = Raster.Distance(river2, W, H);
+        var distRiver3 = Raster.Distance(river3, W, H);
+        var elevF = new float[N];
+        var elev2 = new float[N];
+        for (int i = 0; i < N; i++) { float e = isLand[i] ? Math.Max(0, (float)b.Elev[i]) : 0; elevF[i] = e; elev2[i] = e * e; }
+        var meanE = Raster.BoxMean(elevF, isLand, W, H, 12);
+        var meanE2 = Raster.BoxMean(elev2, isLand, W, H, 12);
+        var rough = new float[N];
+        for (int i = 0; i < N; i++) rough[i] = isLand[i] ? (float)Math.Sqrt(Math.Max(0, meanE2[i] - (double)meanE[i] * meanE[i])) : 0;
+        var meanSmall = Raster.BoxMean(elevF, isLand, W, H, 6);
+        elev2 = null!; meanE2 = null!;
+
+        // ------------------------------------------------------------ gazetteer and Natural Earth places
+        var gzPx = new List<(int Pixel, GzPlace Place)>();
+        foreach (var p in gz.Places)
+        {
+            var (x, y) = grid.ToPx(p.Lon, p.Lat);
+            int px = NearestLand(isLand, W, H, (int)x, (int)y, 12);
+            if (px >= 0) gzPx.Add((px, p));
+            else res.Notes.Add($"place {p.Name} ({p.Lat}, {p.Lon}, src/{p.Region}) is off the map or in the sea");
+        }
+        var nePx = new List<(int Pixel, NePlace Place, string Name)>();
+        foreach (var p in b.Places)
+        {
+            string name = p.Name;
+            if (inputs.Names.TryGetValue(name, out var rename))
+            {
+                if (rename == null) continue;
+                name = rename;
+            }
+            int px = NearestLand(isLand, W, H, (int)p.X, (int)p.Y, 6);
+            if (px >= 0) nePx.Add((px, p, name));
+        }
+        var placeSeeds = new bool[N];
+        foreach (var (px, _) in gzPx) placeSeeds[px] = true;
+        var distPlace = gzPx.Count > 0 ? Raster.Distance(placeSeeds, W, H) : null;
+
+        // ------------------------------------------------------------ density model
+        Step("Density model");
+        var dens = new float[N];
+        Parallel.For(0, H, y =>
+        {
+            for (int x = 0; x < W; x++)
+            {
+                int i = y * W + x;
+                if (!isLand[i]) continue;
+                int bm = b.Biome[i];
+                double d = BaseDensity[bm];
+                double la = lat[i];
+                if (la > 57) d *= Math.Exp(-(la - 57) / 6);
+                d /= 1 + Math.Max(0, elevF[i] - 500) / 1200;
+                d /= 1 + rough[i] / 300;
+                bool arid = bm == EarthBase.Shrub || bm == EarthBase.Desert;
+                if (arid) d = Math.Max(d, 35 * Math.Exp(-distRiver3[i] / 4) + 12 * Math.Exp(-distRiver2[i] / 3));
+                else d *= 1 + 0.5 * Math.Exp(-distRiver2[i] / 5);
+                d *= 1 + 0.35 * Math.Exp(-distOcean[i] / 5);
+                if (distOcean[i] <= 4) d = Math.Max(d, 0.45);
+                dens[i] = (float)d;
+            }
+        });
+        // Places: a bump of settlement around each (gazetteer: by size; Natural Earth: a small, even nudge).
+        AddKernels(dens, isLand, W, H, gzPx.Select(t => (t.Pixel, 2.0 + 0.4 * Math.Max(0, t.Place.Pop))), 14);
+        // Natural Earth places are modern: they only sharpen the model where it already expects people (×1.5 to ×2).
+        var bump = new float[N];
+        AddKernels(bump, isLand, W, H, nePx.Select(t => (t.Pixel, t.Place.Rank <= 6 ? 1.0 : 0.5)), 10);
+        for (int i = 0; i < N; i++) if (bump[i] > 0) dens[i] *= 1 + Math.Min(1f, bump[i]);
+        bump = null!;
+
+        if (inputs.Density.Count > 0) ApplyPrior(dens, isLand, b.Biome, W, H, grid, inputs.Density, Step);
+
+        // ------------------------------------------------------------ wastelands
+        Step("Wastelands");
+        var cls = new byte[N];
+        var road = RouteMask(inputs.Routes, isLand, W, H, grid);
+        {
+            var cand = new byte[N];
+            for (int i = 0; i < N; i++)
+            {
+                if (!isLand[i]) continue;
+                double dp = distPlace == null ? double.MaxValue : distPlace[i] * grid.KmPerPx;
+                bool keep = dp <= o.PlaceKeepsKm || road[i];
+                bool aridPx = b.Biome[i] == EarthBase.Desert || b.Biome[i] == EarthBase.Shrub;
+                bool empty = b.Biome[i] == EarthBase.Ice || (!inside[i] && dp > o.OutsideKm) || dens[i] < (aridPx ? o.AridWasteDensity : o.WasteDensity);
+                cand[i] = (byte)(empty && !keep ? 1 : 0);
+            }
+            var wc = Raster.Components(cand, W, H, out var wSize, out var wVal, out _);
+            int minWaste = Px(o.MinWasteKm2);
+            for (int i = 0; i < N; i++)
+                cls[i] = !isLand[i] ? ClsWater : wVal[wc[i]] == 1 && wSize[wc[i]] >= minWaste ? ClsWaste : ClsLand;
+            // Settled specks inside a wasteland (an oasis the model guessed, no gazetteer place, no road) join it.
+            var settled = new byte[N];
+            for (int i = 0; i < N; i++) settled[i] = (byte)(cls[i] == ClsLand ? 1 : 0);
+            var sc = Raster.Components(settled, W, H, out var sSize, out var sVal, out _);
+            var touchesWater = new bool[sSize.Count];
+            var keepIt = new bool[sSize.Count];
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    int i = y * W + x;
+                    if (cls[i] != ClsLand) continue;
+                    int c = sc[i];
+                    if (road[i] || (distPlace != null && distPlace[i] * grid.KmPerPx <= o.PlaceKeepsKm)) keepIt[c] = true;
+                    if ((x > 0 && cls[i - 1] == ClsWater) || (x < W - 1 && cls[i + 1] == ClsWater) ||
+                        (y > 0 && cls[i - W] == ClsWater) || (y < H - 1 && cls[i + W] == ClsWater)) touchesWater[c] = true;
+                }
+            int enclave = Px(o.MaxProvinceKm2 / 3);
+            for (int i = 0; i < N; i++)
+                if (cls[i] == ClsLand && !keepIt[sc[i]] && !touchesWater[sc[i]] && sSize[sc[i]] < enclave) cls[i] = ClsWaste;
+        }
+
+        // Region totals from the gazetteer: scale the model so each region's share follows its population.
+        if (gzPx.Count > 0 && gz.PopRegions.Count > 0) ScaleToRegions(dens, cls, W, H, gzPx, gz, pxKm2, distPlace!, o.RegionReachKm / grid.KmPerPx, res.Notes, Step);
+
+        // ------------------------------------------------------------ seed intensity
+        Step("Seeds");
+        var lambda = new float[N];
+        // Land: provinces per pixel ∝ density^a, clamped to the size bounds, scaled to the target count.
+        double lMin = 1 / (double)Px(o.MaxProvinceKm2), lMax = 1 / (double)Px(o.MinProvinceKm2);
+        var landComp = new int[cSize.Count];
+        {
+            // Histogram of density^a over eligible land, so the bisection on the scale is cheap.
+            var pw = new float[N];
+            Parallel.For(0, N, i =>
+            {
+                if (cls[i] == ClsLand && cSize[comp[i]] >= islandSeed) pw[i] = (float)Math.Pow(Math.Max(0.02, dens[i]), o.DensityExponent);
+            });
+            var vals = pw.Where(v => v > 0).ToArray();
+            Array.Sort(vals);
+            var prefix = new double[vals.Length + 1];
+            for (int k = 0; k < vals.Length; k++) prefix[k + 1] = prefix[k] + vals[k];
+            double Sum(double c)
+            {
+                // Σ clamp(c·v, lMin, lMax) with v sorted: below lMin/c → lMin, above lMax/c → lMax, between → c·v.
+                int lo = LowerBound(vals, lMin / c), hi = LowerBound(vals, lMax / c);
+                return lo * lMin + c * (prefix[hi] - prefix[lo]) + (vals.Length - hi) * lMax;
+            }
+            double a = 1e-9, z = 1;
+            for (int it = 0; it < 80; it++)
+            {
+                double mid = Math.Sqrt(a * z);
+                if (Sum(mid) > o.LandProvinces) z = mid; else a = mid;
+            }
+            double cc = Math.Sqrt(a * z);
+            for (int i = 0; i < N; i++)
+                if (pw[i] > 0) lambda[i] = (float)Math.Clamp(cc * pw[i], lMin, lMax);
+        }
+        double lWaste = 1 / (double)Px(o.WasteProvinceKm2);
+        for (int i = 0; i < N; i++) if (cls[i] == ClsWaste) lambda[i] = (float)lWaste;
+        var landSeeds = Raster.SampleSeeds(lambda, W, H, rng);
+        // Islands big enough for their own province but missed by the sampling get one at their most inland pixel.
+        var lakeSeeds = new List<int>();
+        {
+            var hasSeed = new bool[cSize.Count];
+            foreach (int s in landSeeds) hasSeed[comp[s]] = true;
+            var best = new int[cSize.Count];
+            Array.Fill(best, -1);
+            for (int i = 0; i < N; i++)
+            {
+                int c = comp[i];
+                if (hasSeed[c]) continue;
+                bool want = cVal[c] == 1 ? cSize[c] >= islandSeed : IsLakeComp(c);
+                if (!want) continue;
+                float depth = cVal[c] == 1 ? distOcean[i] : distLand[i];
+                if (best[c] < 0 || depth > (cVal[c] == 1 ? distOcean[best[c]] : distLand[best[c]])) best[c] = i;
+            }
+            for (int c = 0; c < cSize.Count; c++)
+            {
+                if (best[c] < 0) continue;
+                if (cVal[c] == 1) landSeeds.Add(best[c]); else lakeSeeds.Add(best[c]);
+            }
+        }
+        // Sea: zones grow with distance from land.
+        var seaLambda = new float[N];
+        {
+            int target = Math.Max(1, o.SeaZones - lakeSeeds.Count);
+            double g = o.SeaGrowthKm / grid.KmPerPx;
+            double unit = 0;
+            for (int i = 0; i < N; i++)
+                if (land[i] == 0 && !IsLakeComp(comp[i])) { double f = 1 + distLand[i] / g; unit += 1 / (f * f); }
+            double a0 = unit / target;
+            for (int i = 0; i < N; i++)
+                if (land[i] == 0 && !IsLakeComp(comp[i])) { double f = 1 + distLand[i] / g; seaLambda[i] = (float)(1 / (a0 * f * f)); }
+        }
+        var seaSeeds = Raster.SampleSeeds(seaLambda, W, H, rng);
+        seaSeeds.AddRange(lakeSeeds);
+
+        // ------------------------------------------------------------ growth costs
+        var nWig = new Perlin((ulong)o.Seed * 31 + 7);
+        var cost = new byte[N];
+        Parallel.For(0, H, y =>
+        {
+            for (int x = 0; x < W; x++)
+            {
+                int i = y * W + x;
+                double wig = Math.Clamp(0.5 + 0.9 * nWig.Fbm(x / 38.0, y / 38.0, 3), 0, 1);
+                if (cls[i] == ClsWater) { cost[i] = (byte)(10 + wig * 6); continue; }
+                double c = 10 + wig * 10;
+                if (cls[i] == ClsLand)
+                {
+                    c += Math.Clamp((elevF[i] - meanSmall[i]) / 25.0, 0, 45);
+                    bool arid = b.Biome[i] == EarthBase.Shrub || b.Biome[i] == EarthBase.Desert;
+                    if (!arid && b.River[i] >= 3) c += 70;
+                    else if (!arid && b.River[i] == 2) c += 40;
+                }
+                cost[i] = (byte)Math.Clamp(c, 1, 250);
+            }
+        });
+
+        // ------------------------------------------------------------ grow, relax, grow
+        var seeds = new List<int>(landSeeds);
+        seeds.AddRange(seaSeeds);
+        int[] label = Array.Empty<int>();
+        for (int it = 0; it <= o.LloydIterations; it++)
+        {
+            Step($"Growing {landSeeds.Count} land and {seaSeeds.Count} sea regions (pass {it + 1})");
+            label = Raster.Grow(W, H, cls, seeds, cost);
+            if (it == o.LloydIterations) break;
+            int k = seeds.Count;
+            var sx = new double[k]; var sy = new double[k]; var sw = new double[k];
+            for (int i = 0; i < N; i++)
+            {
+                int l = label[i];
+                if (l < 0) continue;
+                double w = cls[i] == ClsLand ? lambda[i] : 1;
+                sx[l] += w * (i % W); sy[l] += w * (i / W); sw[l] += w;
+            }
+            var bestD = new double[k];
+            var bestI = new int[k];
+            Array.Fill(bestD, double.MaxValue);
+            for (int l = 0; l < k; l++) bestI[l] = seeds[l];
+            for (int i = 0; i < N; i++)
+            {
+                int l = label[i];
+                if (l < 0 || sw[l] <= 0) continue;
+                double dx = i % W - sx[l] / sw[l], dy = i / W - sy[l] / sw[l];
+                double d = dx * dx + dy * dy;
+                if (d < bestD[l]) { bestD[l] = d; bestI[l] = i; }
+            }
+            for (int l = 0; l < k; l++) seeds[l] = bestI[l];
+        }
+
+        // ------------------------------------------------------------ islands without a seed, leftovers
+        Step("Small islands and leftovers");
+        AttachIslands(label, isLand, W, H, 60);
+        int nextLabel = seeds.Count;
+        {
+            // Anything still unlabelled (remote islets, cut-off water) becomes its own region, per component.
+            var queue = new int[N];
+            for (int s = 0; s < N; s++)
+            {
+                if (label[s] >= 0) continue;
+                int l = nextLabel++;
+                byte t = cls[s];
+                int head = 0, tail = 0;
+                queue[tail++] = s; label[s] = l;
+                while (head < tail)
+                {
+                    int i = queue[head++];
+                    int x = i % W, y = i / W;
+                    if (x > 0 && label[i - 1] < 0 && cls[i - 1] == t) { label[i - 1] = l; queue[tail++] = i - 1; }
+                    if (x < W - 1 && label[i + 1] < 0 && cls[i + 1] == t) { label[i + 1] = l; queue[tail++] = i + 1; }
+                    if (y > 0 && label[i - W] < 0 && cls[i - W] == t) { label[i - W] = l; queue[tail++] = i - W; }
+                    if (y < H - 1 && label[i + W] < 0 && cls[i + W] == t) { label[i + W] = l; queue[tail++] = i + W; }
+                }
+            }
+        }
+        // Tiny passable regions squeezed between others fold into the neighbour they share most border with.
+        MergeSmall(label, cls, W, H, nextLabel, Px(o.MinProvinceKm2) / 4, Px(2000), comp, cSize);
+
+        // ------------------------------------------------------------ compact ids: land (Hilbert order), then sea
+        Step("Province ids and statistics");
+        int L = nextLabel;
+        var area = new int[L];
+        var sumX = new double[L]; var sumY = new double[L];
+        var landPx = new int[L]; var wastePx = new int[L];
+        for (int i = 0; i < N; i++)
+        {
+            int l = label[i];
+            area[l]++; sumX[l] += i % W; sumY[l] += i / W;
+            if (cls[i] == ClsLand) landPx[l]++; else if (cls[i] == ClsWaste) wastePx[l]++;
+        }
+        int hn = 1;
+        while (hn < Math.Max(W, H)) hn *= 2;
+        var order = Enumerable.Range(0, L).Where(l => area[l] > 0)
+            .OrderBy(l => landPx[l] + wastePx[l] > 0 ? 0 : 1)
+            .ThenBy(l => Raster.Hilbert(hn, (int)(sumX[l] / area[l]), (int)(sumY[l] / area[l])))
+            .ThenBy(l => l).ToList();
+        var remap = new int[L];
+        Array.Fill(remap, -1);
+        for (int k = 0; k < order.Count; k++) remap[order[k]] = k;
+        int total = order.Count;
+        int landCount = order.Count(l => landPx[l] + wastePx[l] > 0);
+        for (int i = 0; i < N; i++) label[i] = remap[label[i]];
+
+        // ------------------------------------------------------------ statistics
+        var pArea = new int[total];
+        var pLandPx = new int[total]; var pWastePx = new int[total];
+        var pSumX = new double[total]; var pSumY = new double[total];
+        var pElev = new double[total]; var pRough = new double[total]; var pDens = new double[total];
+        var pBiome = new int[total, EarthBase.BiomeCount];
+        var pRiver = new int[total];
+        var pRiverPx = new int[total];
+        var pCoast = new bool[total]; var pLake = new bool[total];
+        var pInside = new int[total];
+        var pComp = new int[total];
+        var pGeoReg = new Dictionary<int, int>[total];
+        var pMarine = new Dictionary<int, int>[total];
+        var pLakeName = new Dictionary<int, int>[total];
+        for (int p = 0; p < total; p++) { pGeoReg[p] = new(); pMarine[p] = new(); pLakeName[p] = new(); }
+        var pairs = new HashSet<long>();
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                int i = y * W + x, p = label[i];
+                pArea[p]++; pSumX[p] += x; pSumY[p] += y;
+                if (inside[i]) pInside[p]++;
+                pComp[p] = comp[i];
+                if (isLand[i])
+                {
+                    if (cls[i] == ClsWaste) pWastePx[p]++; else pLandPx[p]++;
+                    pElev[p] += elevF[i]; pRough[p] += rough[i]; pDens[p] += dens[i];
+                    pBiome[p, b.Biome[i]]++;
+                    if (b.River[i] > 0) { pRiverPx[p]++; pRiver[p] = Math.Max(pRiver[p], b.River[i]); }
+                    if (b.GeoReg[i] > 0) Inc(pGeoReg[p], b.GeoReg[i] - 1);
+                }
+                else
+                {
+                    if (b.Marine[i] > 0) Inc(pMarine[p], b.Marine[i] - 1);
+                    if (b.Lakes[i] > 0) Inc(pLakeName[p], b.Lakes[i] - 1);
+                    if (IsLakeComp(comp[i])) pLake[p] = true;
+                }
+                if (x + 1 < W && label[i + 1] != p) Pair(i, i + 1);
+                if (y + 1 < H && label[i + W] != p) Pair(i, i + W);
+            }
+        void Pair(int i, int j)
+        {
+            int p = label[i], q = label[j];
+            pairs.Add(p < q ? ((long)p << 20) | (uint)q : ((long)q << 20) | (uint)p);
+            if (isLand[i] != isLand[j]) { if (isLand[i]) pCoast[p] = true; else pCoast[q] = true; }
+        }
+        static void Inc(Dictionary<int, int> d, int k) => d[k] = d.GetValueOrDefault(k) + 1;
+        var adj = new List<int>[total];
+        for (int p = 0; p < total; p++) adj[p] = new List<int>();
+        foreach (var k in pairs.OrderBy(v => v))
+        {
+            int a = (int)(k >> 20), c = (int)(k & 0xFFFFF);
+            adj[a].Add(c); adj[c].Add(a);
+        }
+
+        var infos = new EarthProvinceInfo[total];
+        for (int p = 0; p < total; p++)
+        {
+            int lp = pLandPx[p] + pWastePx[p];
+            var bio = new double[EarthBase.BiomeCount];
+            for (int k = 0; k < bio.Length; k++) bio[k] = lp > 0 ? Math.Round(pBiome[p, k] / (double)lp, 3) : 0;
+            infos[p] = new EarthProvinceInfo
+            {
+                Id = p, AreaKm2 = Math.Round(pArea[p] * pxKm2), Sea = p >= landCount, Lake = p >= landCount && pLake[p],
+                Waste = p < landCount && pWastePx[p] > pLandPx[p], Inside = pInside[p] * 2 >= pArea[p], Landmass = pComp[p],
+                Density = lp > 0 ? Math.Round(pDens[p] / lp, 3) : 0, River = pRiver[p], Coast = pCoast[p],
+                Elev = lp > 0 ? Math.Round(pElev[p] / lp) : 0, Rough = lp > 0 ? Math.Round(pRough[p] / lp) : 0, Biome = bio,
+            };
+        }
+
+        // ------------------------------------------------------------ terrain
+        Step("Terrain, goods and names");
+        var terrain = new string[total];
+        for (int p = 0; p < total; p++) terrain[p] = p >= landCount ? "sea" : Classify(infos[p], pSumY[p] / pArea[p], grid, pSumX[p] / pArea[p], gz.Empty);
+        var center = new (double X, double Y)[total];
+        for (int p = 0; p < total; p++) center[p] = (pSumX[p] / pArea[p], pSumY[p] / pArea[p]);
+        int ProvinceAtPoint(double lon, double la, bool wantLand)
+        {
+            var (x, y) = grid.ToPx(lon, la);
+            int px = wantLand ? NearestLand(isLand, W, H, (int)x, (int)y, 10) : (int)y * W + (int)x;
+            return px >= 0 && px < N ? label[px] : -1;
+        }
+        foreach (var r in inputs.Terrain)
+        {
+            if (r.Terrain == null) continue;
+            foreach (int p in RuleProvinces(r))
+                if (p < landCount && !infos[p].Waste) terrain[p] = r.Terrain;
+        }
+        IEnumerable<int> RuleProvinces(PointRule r)
+        {
+            int at = ProvinceAtPoint(r.Lon, r.Lat, true);
+            if (at >= 0) yield return at;
+            if (r.RadiusKm <= 0) yield break;
+            for (int p = 0; p < landCount; p++)
+            {
+                if (p == at) continue;
+                var (lo, la) = grid.ToLonLat(center[p].X, center[p].Y);
+                if (EarthGrid.GreatCircleKm(lo, la, r.Lon, r.Lat) <= r.RadiusKm) yield return p;
+            }
+        }
+
+        // ------------------------------------------------------------ goods
+        var goods = new string?[total];
+        for (int p = 0; p < landCount; p++) goods[p] = PickGoods(infos[p], terrain[p], grid.ToLonLat(center[p].X, center[p].Y), rng);
+        foreach (var r in inputs.Goods)
+        {
+            if (r.Goods == null) continue;
+            foreach (int p in RuleProvinces(r))
+                if (p < landCount && !infos[p].Waste) goods[p] = r.Goods;
+        }
+
+        // ------------------------------------------------------------ names
+        var names = new string[total];
+        var named = new bool[total];
+        // 1. the main gazetteer place inside the province
+        var bestGz = new double[total];
+        Array.Fill(bestGz, -1);
+        foreach (var (px, pl) in gzPx)
+        {
+            int p = label[px];
+            if (p < 0 || p >= landCount) continue;
+            if (pl.Weight > bestGz[p]) { bestGz[p] = pl.Weight; names[p] = pl.Name; named[p] = true; }
+        }
+        // 2. the largest Natural Earth place inside
+        var bestNe = new double[total];
+        Array.Fill(bestNe, double.MinValue);
+        foreach (var (px, pl, nm) in nePx)
+        {
+            int p = label[px];
+            if (p < 0 || p >= landCount || named[p] && bestGz[p] >= 0) continue;
+            double score = -pl.Rank * 1e7 + pl.Pop;
+            if (score > bestNe[p]) { bestNe[p] = score; names[p] = nm; }
+        }
+        for (int p = 0; p < landCount; p++) if (bestNe[p] > double.MinValue) named[p] = true;
+        // 3. descriptive: a geographic region, or the nearest named province with the kind of country
+        var used = new Dictionary<string, int>();
+        for (int p = 0; p < landCount; p++) if (named[p]) used[names[p]] = used.GetValueOrDefault(names[p]) + 1;
+        for (int p = 0; p < landCount; p++)
+        {
+            if (named[p]) continue;
+            string? region = null;
+            if (pGeoReg[p].Count > 0)
+            {
+                var (rid, cnt) = pGeoReg[p].OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key).First();
+                var rg = b.Regions[rid];
+                if (cnt * 2 >= pLandPx[p] + pWastePx[p] && rg.Area < 450_000 && rg.Class != "Continent") region = rg.Name;
+            }
+            if (region == null)
+            {
+                int near = NearestNamed(p, adj, named, landCount, center);
+                string noun = Noun(terrain[p], infos[p]);
+                region = near >= 0 ? $"{names[near]} {noun}" : noun;
+            }
+            names[p] = region;
+        }
+        // Seas: the marine area name; lakes their own; repeated names qualified by the nearest coast.
+        for (int p = landCount; p < total; p++)
+        {
+            if (pLakeName[p].Count > 0) names[p] = b.LakeNames[pLakeName[p].OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key).First().Key].Name;
+            else if (pMarine[p].Count > 0) names[p] = b.Seas[pMarine[p].OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key).First().Key].Name;
+            else names[p] = infos[p].Lake ? "Lake" : "Open Sea";
+        }
+        Disambiguate(names, 0, landCount, center, compass: true);
+        QualifySeas(names, landCount, total, adj, center, landCount);
+        Disambiguate(names, landCount, total, center, compass: true);
+
+        // ------------------------------------------------------------ straits
+        var straits = new List<AdjacencyDef>();
+        foreach (var s in inputs.Straits)
+        {
+            if (s.A.Length < 2 || s.B.Length < 2) continue;
+            int a = ProvinceAtPoint(s.A[0], s.A[1], true), c = ProvinceAtPoint(s.B[0], s.B[1], true);
+            if (a < 0 || c < 0 || a >= landCount || c >= landCount) { res.Notes.Add($"strait {s.Name}: a shore is off the map"); continue; }
+            if (a == c || adj[a].Contains(c)) { res.Notes.Add($"strait {s.Name}: both shores are already neighbours ({names[a]}, {names[c]})"); continue; }
+            straits.Add(new AdjacencyDef { From = Math.Min(a, c), To = Math.Max(a, c), Type = "strait" });
+        }
+
+        // ------------------------------------------------------------ outputs
+        Step("Writing images");
+        var colors = new uint[total];
+        var usedColors = new HashSet<uint> { 0 };
+        for (int p = 0; p < total; p++)
+        {
+            uint c;
+            do { c = (uint)(rng.NextU64() & 0xFFFFFF); } while (c < 0x101010 || !usedColors.Add(c));
+            colors[p] = c;
+        }
+        var rgb = new byte[N * 3];
+        Parallel.For(0, H, y =>
+        {
+            for (int x = 0; x < W; x++)
+            {
+                int i = y * W + x;
+                uint c = colors[label[i]];
+                rgb[i * 3] = (byte)(c >> 16); rgb[i * 3 + 1] = (byte)(c >> 8); rgb[i * 3 + 2] = (byte)c;
+            }
+        });
+        res.Files["map/provinces.png"] = Png.Encode(W, H, 3, rgb);
+        rgb = null!;
+        res.Files["map/heightmap.png"] = Heightmap(b, isLand, W, H);
+
+        var defs = new List<ProvinceDef>();
+        for (int p = 0; p < total; p++)
+            defs.Add(new ProvinceDef { Id = p, Name = names[p], Color = Json.ColorHex(colors[p]), Sea = p >= landCount, Terrain = terrain[p], Goods = goods[p] });
+        res.Defs = defs;
+        res.Files["map/adjacencies.json"] = JsonSerializer.SerializeToUtf8Bytes(straits, Json.DataWrite);
+        res.Files["map/projection.json"] = Encoding.UTF8.GetBytes(b.GridJson + "\n");
+        res.Label = label;
+        res.LandCount = landCount;
+        res.Provinces = infos.ToList();
+        int waste = infos.Count(x => x.Waste), lakes = infos.Count(x => x.Lake);
+        res.Summary = $"{W}x{H} map at {grid.KmPerPx} km/px, {landCount} land provinces ({landCount - waste} passable, {waste} wasteland), " +
+                      $"{total - landCount} water ({total - landCount - lakes} sea zones, {lakes} lakes), {straits.Count} straits, seed {o.Seed}";
+        Step("Map done: " + res.Summary);
+        return res;
+
+        int Px(double km2) => (int)Math.Max(1, Math.Round(km2 / pxKm2));
+    }
+
+    /// <summary>Fills in lat/lon (at the engine's label point) and writes provinces.json and map/earth_provinces.json.</summary>
+    public static void Finish(EarthMapResult res, MapData loaded, EarthGrid grid)
+    {
+        for (int p = 0; p < res.Defs.Count; p++)
+        {
+            var pd = loaded.Provinces[p];
+            var (lo, la) = grid.ToLonLat(pd.CenterX + 0.5, pd.CenterY + 0.5);
+            res.Defs[p].Lat = Math.Round(la, 3);
+            res.Defs[p].Lon = Math.Round(lo, 3);
+            res.Provinces[p].Lat = res.Defs[p].Lat!.Value;
+            res.Provinces[p].Lon = res.Defs[p].Lon!.Value;
+        }
+        res.Files["map/provinces.json"] = JsonSerializer.SerializeToUtf8Bytes(res.Defs, Json.DataWrite);
+        res.Files["map/earth_provinces.json"] = InfoJson(res.Provinces);
+    }
+
+    /// <summary>One line per province: compact enough to commit, easy to diff.</summary>
+    static byte[] InfoJson(List<EarthProvinceInfo> infos)
+    {
+        var sb = new StringBuilder();
+        sb.Append("// Generated by earthgen: per-province facts from the real geography (see worlds/earth/README.md).\n");
+        sb.Append("// lat/lon of the label point; area km²; density: modelled relative people per km²; river: largest class 0-3;\n");
+        sb.Append("// landmass: connected land (or water) body; biome: shares of water, ice, tundra, boreal, forest, open, grassland, shrub, desert.\n[\n");
+        var ci = CultureInfo.InvariantCulture;
+        for (int k = 0; k < infos.Count; k++)
+        {
+            var p = infos[k];
+            sb.Append(ci, $"  {{\"id\":{p.Id},\"lat\":{p.Lat},\"lon\":{p.Lon},\"area\":{p.AreaKm2},\"sea\":{B(p.Sea)},\"lake\":{B(p.Lake)},\"waste\":{B(p.Waste)}," +
+                          $"\"inside\":{B(p.Inside)},\"landmass\":{p.Landmass},\"density\":{p.Density},\"river\":{p.River},\"coast\":{B(p.Coast)}," +
+                          $"\"elev\":{p.Elev},\"rough\":{p.Rough},\"biome\":[{string.Join(",", p.Biome.Select(v => v.ToString(ci)))}]}}");
+            sb.Append(k + 1 < infos.Count ? ",\n" : "\n");
+        }
+        sb.Append("]\n");
+        return Encoding.UTF8.GetBytes(sb.ToString());
+        static string B(bool v) => v ? "true" : "false";
+    }
+
+    public static List<EarthProvinceInfo> ReadInfos(string json)
+    {
+        var list = new List<EarthProvinceInfo>();
+        using var doc = JsonDocument.Parse(json, Json.Doc);
+        foreach (var e in doc.RootElement.EnumerateArray())
+            list.Add(new EarthProvinceInfo
+            {
+                Id = e.GetProperty("id").GetInt32(), Lat = e.GetProperty("lat").GetDouble(), Lon = e.GetProperty("lon").GetDouble(),
+                AreaKm2 = e.GetProperty("area").GetDouble(), Sea = e.GetProperty("sea").GetBoolean(), Lake = e.GetProperty("lake").GetBoolean(),
+                Waste = e.GetProperty("waste").GetBoolean(), Inside = e.GetProperty("inside").GetBoolean(), Landmass = e.GetProperty("landmass").GetInt32(),
+                Density = e.GetProperty("density").GetDouble(), River = e.GetProperty("river").GetInt32(), Coast = e.GetProperty("coast").GetBoolean(),
+                Elev = e.GetProperty("elev").GetDouble(), Rough = e.GetProperty("rough").GetDouble(),
+                Biome = e.GetProperty("biome").EnumerateArray().Select(v => v.GetDouble()).ToArray(),
+            });
+        return list;
+    }
+
+    // ================================================================ helpers
+
+    static int LowerBound(float[] sorted, double v)
+    {
+        int lo = 0, hi = sorted.Length;
+        while (lo < hi) { int m = (lo + hi) >> 1; if (sorted[m] < v) lo = m + 1; else hi = m; }
+        return lo;
+    }
+
+    static int NearestLand(bool[] isLand, int W, int H, int x, int y, int radius)
+    {
+        int best = -1; int bd = int.MaxValue;
+        for (int dy = -radius; dy <= radius; dy++)
+            for (int dx = -radius; dx <= radius; dx++)
+            {
+                int xx = x + dx, yy = y + dy;
+                if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+                int d = dx * dx + dy * dy;
+                if (d < bd && isLand[yy * W + xx]) { bd = d; best = yy * W + xx; }
+            }
+        return best;
+    }
+
+    static void AddKernels(float[] dens, bool[] isLand, int W, int H, IEnumerable<(int Pixel, double Weight)> items, double sigma)
+    {
+        int r = (int)Math.Ceiling(sigma * 2.5);
+        double s2 = 2 * sigma * sigma;
+        foreach (var (px, w) in items)
+        {
+            int cx = px % W, cy = px / W;
+            for (int y = Math.Max(0, cy - r); y <= Math.Min(H - 1, cy + r); y++)
+                for (int x = Math.Max(0, cx - r); x <= Math.Min(W - 1, cx + r); x++)
+                {
+                    int i = y * W + x;
+                    if (!isLand[i]) continue;
+                    double d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+                    dens[i] += (float)(w * Math.Exp(-d2 / s2));
+                }
+        }
+    }
+
+    /// <summary>
+    /// Calibrates the model's level (not its local shape) to the anchors: around each anchor the model's mean density
+    /// within ~100 km is compared with the anchor; the log ratios are blended with a ~300 km Gaussian and fade out
+    /// beyond the anchors (factor 1). Empty desert is only ever scaled down, so oasis valleys do not lift the sand.
+    /// </summary>
+    static void ApplyPrior(float[] dens, bool[] isLand, byte[] biome, int W, int H, EarthGrid grid, List<DensityAnchor> anchors, Action<string> step)
+    {
+        step($"Calibrating density to {anchors.Count} anchors");
+        int rad = (int)Math.Round(100 / grid.KmPerPx);
+        var pts = new List<(double X, double Y, double LogR)>();
+        foreach (var a in anchors)
+        {
+            if (a.Density <= 0) continue;
+            var (ax, ay) = grid.ToPx(a.Lon, a.Lat);
+            double sum = 0; int n = 0;
+            for (int y = Math.Max(0, (int)ay - rad); y <= Math.Min(H - 1, (int)ay + rad); y++)
+                for (int x = Math.Max(0, (int)ax - rad); x <= Math.Min(W - 1, (int)ax + rad); x++)
+                {
+                    int i = y * W + x;
+                    if (!isLand[i] || (x - ax) * (x - ax) + (y - ay) * (y - ay) > rad * rad) continue;
+                    sum += dens[i]; n++;
+                }
+            if (n < 50 || sum <= 0) continue;
+            pts.Add((ax, ay, Math.Log(a.Density / (sum / n))));
+        }
+        const int cell = 16;
+        int cw = W / cell + 2, ch = H / cell + 2;
+        var f = new float[cw * ch];
+        double s2 = 2 * Math.Pow(300 / grid.KmPerPx, 2), w0 = 0.02;
+        Parallel.For(0, ch, cy =>
+        {
+            for (int cx = 0; cx < cw; cx++)
+            {
+                double sw = w0, sv = 0;
+                foreach (var (x, y, lr) in pts)
+                {
+                    double d2 = (cx * cell - x) * (cx * cell - x) + (cy * cell - y) * (cy * cell - y);
+                    double w = Math.Exp(-d2 / s2);
+                    sw += w; sv += w * lr;
+                }
+                f[cy * cw + cx] = (float)(sv / sw);
+            }
+        });
+        Parallel.For(0, H, y =>
+        {
+            int cy = y / cell; double ty = (y % cell) / (double)cell;
+            for (int x = 0; x < W; x++)
+            {
+                int i = y * W + x;
+                if (!isLand[i]) continue;
+                int cx = x / cell; double tx = (x % cell) / (double)cell;
+                double v = (1 - ty) * ((1 - tx) * f[cy * cw + cx] + tx * f[cy * cw + cx + 1]) + ty * ((1 - tx) * f[(cy + 1) * cw + cx] + tx * f[(cy + 1) * cw + cx + 1]);
+                double k = Math.Exp(v);
+                bool sand = (biome[i] == EarthBase.Desert || biome[i] == EarthBase.Shrub) && dens[i] < 1;
+                if (sand) k = Math.Min(k, 1);
+                dens[i] = (float)(dens[i] * k);
+            }
+        });
+    }
+
+    /// <summary>Land within each road's half width of its line.</summary>
+    static bool[] RouteMask(List<RouteDef> routes, bool[] isLand, int W, int H, EarthGrid grid)
+    {
+        var mask = new bool[W * H];
+        foreach (var r in routes)
+        {
+            double half = r.WidthKm / 2 / grid.KmPerPx;
+            for (int k = 0; k + 1 < r.Points.Length; k++)
+            {
+                var (x0, y0) = grid.ToPx(r.Points[k][0], r.Points[k][1]);
+                var (x1, y1) = grid.ToPx(r.Points[k + 1][0], r.Points[k + 1][1]);
+                int minX = (int)Math.Max(0, Math.Min(x0, x1) - half - 1), maxX = (int)Math.Min(W - 1, Math.Max(x0, x1) + half + 1);
+                int minY = (int)Math.Max(0, Math.Min(y0, y1) - half - 1), maxY = (int)Math.Min(H - 1, Math.Max(y0, y1) + half + 1);
+                double dx = x1 - x0, dy = y1 - y0, len2 = Math.Max(1e-9, dx * dx + dy * dy);
+                for (int y = minY; y <= maxY; y++)
+                    for (int x = minX; x <= maxX; x++)
+                    {
+                        double t = Math.Clamp(((x - x0) * dx + (y - y0) * dy) / len2, 0, 1);
+                        double ex = x0 + t * dx - x, ey = y0 + t * dy - y;
+                        if (ex * ex + ey * ey <= half * half && isLand[y * W + x]) mask[y * W + x] = true;
+                    }
+            }
+        }
+        return mask;
+    }
+
+    /// <summary>
+    /// Each land pixel belongs to the region of its nearest gazetteer place (over land); where a region gives its
+    /// population, the model's density there is scaled towards it (partially: the model still shapes the inside).
+    /// </summary>
+    static void ScaleToRegions(float[] dens, byte[] cls, int W, int H, List<(int Pixel, GzPlace Place)> places, Gazetteer gz,
+                               double pxKm2, float[] distPlace, double reachPx, List<string> notes, Action<string> step)
+    {
+        step("Scaling density to the gazetteer's regional populations");
+        int N = W * H;
+        var unit = new byte[N];
+        for (int i = 0; i < N; i++) unit[i] = 1;
+        var landCls = new byte[N];
+        for (int i = 0; i < N; i++) landCls[i] = cls[i] == ClsWater ? (byte)0 : (byte)1;
+        var seeds = places.Select(t => t.Pixel).ToList();
+        var near = Raster.Grow(W, H, landCls, seeds, unit);
+        var regionIdx = new Dictionary<string, int>();
+        foreach (var r in gz.PopRegions) regionIdx.TryAdd(r.Id, regionIdx.Count);
+        var placeRegion = places.Select(t => t.Place.RegionId != null && regionIdx.TryGetValue(t.Place.RegionId, out var k) ? k : -1).ToArray();
+        var model = new double[regionIdx.Count];
+        var areaKm = new double[regionIdx.Count];
+        for (int i = 0; i < N; i++)
+        {
+            if (cls[i] == ClsWater || near[i] < 0 || distPlace[i] > reachPx) continue;
+            int r = placeRegion[near[i]];
+            if (r < 0) continue;
+            model[r] += dens[i] * pxKm2; areaKm[r] += pxKm2;
+        }
+        var factor = new double[regionIdx.Count];
+        double mean = 0; int nm = 0;
+        foreach (var r in gz.PopRegions)
+        {
+            int k = regionIdx[r.Id];
+            if (r.PopulationK <= 0 || model[k] <= 0) { factor[k] = double.NaN; continue; }
+            factor[k] = r.PopulationK * 1000 / model[k];
+            mean += Math.Log(factor[k]); nm++;
+        }
+        if (nm == 0) return;
+        mean /= nm;
+        for (int k = 0; k < factor.Length; k++) factor[k] = double.IsNaN(factor[k]) ? 1 : Math.Exp(0.75 * (Math.Log(factor[k]) - mean));
+        for (int i = 0; i < N; i++)
+        {
+            if (cls[i] != ClsLand || near[i] < 0 || distPlace[i] > reachPx) continue;
+            int r = placeRegion[near[i]];
+            if (r >= 0) dens[i] *= (float)factor[r];
+        }
+        notes.Add($"density scaled to {nm} regional populations");
+    }
+
+    /// <summary>Unlabelled land (islands without a seed) joins the province of the nearest labelled land across water.</summary>
+    static void AttachIslands(int[] label, bool[] isLand, int W, int H, int reach)
+    {
+        int N = W * H;
+        var from = new int[N];
+        var depth = new int[N];
+        Array.Fill(from, -1);
+        var queue = new int[N];
+        int head = 0, tail = 0;
+        for (int i = 0; i < N; i++)
+            if (isLand[i] && label[i] >= 0) { from[i] = label[i]; queue[tail++] = i; }
+        while (head < tail)
+        {
+            int i = queue[head++];
+            int x = i % W, y = i / W;
+            if (x > 0) Visit(i - 1);
+            if (x < W - 1) Visit(i + 1);
+            if (y > 0) Visit(i - W);
+            if (y < H - 1) Visit(i + W);
+
+            void Visit(int j)
+            {
+                if (from[j] >= 0) return;
+                if (isLand[j] && label[j] >= 0) return;
+                int d = isLand[j] ? 0 : depth[i] + 1;
+                if (d > reach) return;
+                from[j] = from[i]; depth[j] = d;
+                if (isLand[j]) label[j] = from[i];
+                queue[tail++] = j;
+            }
+        }
+    }
+
+    static void MergeSmall(int[] label, byte[] cls, int W, int H, int nLabels, int minLand, int minSea, int[] comp, List<int> compSize)
+    {
+        var area = new int[nLabels];
+        var type = new byte[nLabels];
+        var compOf = new int[nLabels];
+        for (int i = 0; i < label.Length; i++) { area[label[i]]++; type[label[i]] = cls[i]; compOf[label[i]] = comp[i]; }
+        var small = new bool[nLabels];
+        bool any = false;
+        for (int l = 0; l < nLabels; l++)
+        {
+            if (area[l] == 0) continue;
+            bool wholeIsland = compSize[compOf[l]] <= area[l];
+            if (!wholeIsland && area[l] < (type[l] == ClsWater ? minSea : minLand)) { small[l] = true; any = true; }
+        }
+        if (!any) return;
+        var border = new Dictionary<long, int>();
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                int i = y * W + x, a = label[i];
+                if (x + 1 < W) Count(a, label[i + 1], cls[i] == cls[i + 1]);
+                if (y + 1 < H) Count(a, label[i + W], cls[i] == cls[i + W]);
+            }
+        void Count(int a, int c, bool same)
+        {
+            if (a == c || !same) return;
+            if (small[a]) { long k = ((long)a << 32) | (uint)c; border[k] = border.GetValueOrDefault(k) + 1; }
+            if (small[c]) { long k = ((long)c << 32) | (uint)a; border[k] = border.GetValueOrDefault(k) + 1; }
+        }
+        var target = new int[nLabels];
+        for (int l = 0; l < nLabels; l++) target[l] = l;
+        var best = new int[nLabels];
+        foreach (var (k, cnt) in border.OrderBy(kv => kv.Key))
+        {
+            int a = (int)(k >> 32), c = (int)(k & 0xFFFFFFFF);
+            int score = cnt + (small[c] ? 0 : 1_000_000);
+            if (score > best[a]) { best[a] = score; target[a] = c; }
+        }
+        var final = new int[nLabels];
+        for (int l = 0; l < nLabels; l++)
+        {
+            int t = l;
+            for (int s = 0; s < 64 && target[t] != t; s++) t = target[t];
+            final[l] = t;
+        }
+        for (int i = 0; i < label.Length; i++) label[i] = final[label[i]];
+    }
+
+    static string Classify(EarthProvinceInfo p, double cy, EarthGrid grid, double cx, bool noGazetteer)
+    {
+        if (p.Waste) return "wasteland";
+        var bio = p.Biome;
+        double lat = grid.ToLonLat(cx, cy).Lat;
+        double cold = bio[EarthBase.Ice] + bio[EarthBase.Tundra];
+        double woods = bio[EarthBase.Forest] + bio[EarthBase.Boreal];
+        double arid = bio[EarthBase.Desert] + 0.5 * bio[EarthBase.Shrub];
+        if (p.Rough > 380 || (p.Elev > 2300 && p.Rough > 220)) return "mountains";
+        if (cold > 0.5 || (lat > 66.5 && woods < 0.5)) return "tundra";
+        if (bio[EarthBase.Desert] > 0.45 && p.Density < 8) return "desert";
+        if (p.Rough > 170 || (p.Elev > 1500 && p.Rough > 90)) return "hills";
+        if (arid > 0.45 && p.River >= 2 && p.Density >= 8) return "farmland"; // irrigated valley
+        if (arid > 0.5 && p.Density < 3) return "desert";
+        if (woods > 0.55 && p.Density < 16) return "forest";
+        if (p.Density >= 16 && p.Rough < 120) return "farmland";
+        return "plains";
+    }
+
+    static string Noun(string terrain, EarthProvinceInfo p) => terrain switch
+    {
+        "forest" => "Forest",
+        "hills" => "Hills",
+        "mountains" => "Mountains",
+        "desert" => "Desert",
+        "tundra" => "Tundra",
+        "marsh" => "Marshes",
+        "wasteland" => "Wilds",
+        "plains" when p.Biome[EarthBase.Grassland] + p.Biome[EarthBase.Shrub] > 0.5 => "Steppe",
+        "farmland" => "Fields",
+        _ => "Plain",
+    };
+
+    static string? PickGoods(EarthProvinceInfo p, string terrain, (double Lon, double Lat) at, Rng rng)
+    {
+        double lat = at.Lat, lon = at.Lon;
+        bool warm = lat < 47.5 && !(lon > 50 && lat > 40);
+        bool wine = lat < 50.5 && lon < 45 && p.Biome[EarthBase.Desert] + p.Biome[EarthBase.Shrub] < 0.3;
+        bool steppe = p.Biome[EarthBase.Grassland] + p.Biome[EarthBase.Shrub] > 0.5;
+        (string, int)[] opts = terrain switch
+        {
+            "wasteland" => new[] { ("salt", 1) },
+            "farmland" => wine ? new[] { ("grain", 6), ("wine", warm ? 3 : 2), ("livestock", 1) } : new[] { ("grain", 7), ("livestock", 2) },
+            "plains" => steppe ? new[] { ("livestock", 4), ("horses", 3), ("wool", 2), ("grain", 2) }
+                       : wine ? new[] { ("grain", 5), ("livestock", 2), ("wine", 1), ("wool", 1) }
+                       : new[] { ("grain", 5), ("livestock", 3), ("wool", 1), ("horses", 1) },
+            "forest" => lat > 57 ? new[] { ("furs", 4), ("wood", 4), ("iron", 1) } : new[] { ("wood", 6), ("livestock", 1), ("iron", 1), ("furs", 1) },
+            "hills" => wine ? new[] { ("wool", 3), ("wine", 3), ("livestock", 1), ("iron", 1) } : new[] { ("wool", 4), ("livestock", 2), ("iron", 1), ("copper", 1) },
+            "mountains" => new[] { ("wool", 2), ("iron", 3), ("copper", 2), ("livestock", 2), ("gold", 1), ("salt", 1) },
+            "marsh" => new[] { ("fish", 3), ("salt", 2), ("livestock", 2) },
+            "desert" => new[] { ("livestock", 3), ("salt", 3), ("horses", 1) },
+            "tundra" => p.Coast ? new[] { ("furs", 3), ("fish", 3) } : new[] { ("furs", 5), ("livestock", 1) },
+            _ => new[] { ("grain", 1) },
+        };
+        if (p.Coast && terrain is not ("desert" or "wasteland") && rng.Chance(0.18)) return "fish";
+        int sum = opts.Sum(t => t.Item2), r = rng.Next(sum);
+        foreach (var (g, w) in opts)
+        {
+            if (r < w) return g;
+            r -= w;
+        }
+        return opts[0].Item1;
+    }
+
+    static int NearestNamed(int p, List<int>[] adj, bool[] named, int landCount, (double X, double Y)[] center)
+    {
+        // Breadth-first over land neighbours, then nearest by distance among the first named found.
+        var seen = new HashSet<int> { p };
+        var frontier = new List<int> { p };
+        for (int depth = 0; depth < 12 && frontier.Count > 0; depth++)
+        {
+            var next = new List<int>();
+            int best = -1; double bd = double.MaxValue;
+            foreach (int q in frontier)
+                foreach (int n in adj[q])
+                {
+                    if (n >= landCount || !seen.Add(n)) continue;
+                    next.Add(n);
+                    if (!named[n]) continue;
+                    double dx = center[n].X - center[p].X, dy = center[n].Y - center[p].Y, d = dx * dx + dy * dy;
+                    if (d < bd) { bd = d; best = n; }
+                }
+            if (best >= 0) return best;
+            frontier = next;
+        }
+        return -1;
+    }
+
+    static readonly string[] Compass = { "East", "South-East", "South", "South-West", "West", "North-West", "North", "North-East" };
+
+    /// <summary>Repeated names get a compass qualifier relative to the group's middle ("North Kazakh Steppe"), then numbers.</summary>
+    static void Disambiguate(string[] names, int from, int to, (double X, double Y)[] center, bool compass)
+    {
+        var groups = Enumerable.Range(from, to - from).GroupBy(p => names[p]).Where(g => g.Count() > 1).ToList();
+        foreach (var g in groups)
+        {
+            var list = g.ToList();
+            double mx = list.Average(p => center[p].X), my = list.Average(p => center[p].Y);
+            var taken = new HashSet<string>(StringComparer.Ordinal);
+            foreach (int p in list.OrderBy(p => p))
+            {
+                double ang = Math.Atan2(center[p].Y - my, center[p].X - mx);
+                int sector = ((int)Math.Round(ang / (Math.PI / 4)) % 8 + 8) % 8;
+                double dist = Math.Sqrt((center[p].X - mx) * (center[p].X - mx) + (center[p].Y - my) * (center[p].Y - my));
+                string baseName = g.Key;
+                string cand = compass && dist > 8 ? $"{Compass[sector]} {baseName}" : baseName;
+                if (!taken.Add(cand))
+                    for (int k = 2; ; k++)
+                        if (taken.Add($"{cand} {Roman(k)}")) { cand = $"{cand} {Roman(k)}"; break; }
+                names[p] = cand;
+            }
+        }
+    }
+
+    static string Roman(int k) => k switch { 2 => "II", 3 => "III", 4 => "IV", 5 => "V", 6 => "VI", 7 => "VII", 8 => "VIII", 9 => "IX", 10 => "X", _ => k.ToString(CultureInfo.InvariantCulture) };
+
+    /// <summary>Sea zones sharing a name are called after the nearest coast where they touch one: "North Sea off Holland".</summary>
+    static void QualifySeas(string[] names, int from, int to, List<int>[] adj, (double X, double Y)[] center, int landCount)
+    {
+        var groups = Enumerable.Range(from, to - from).GroupBy(p => names[p]).Where(g => g.Count() > 1).ToList();
+        foreach (var g in groups)
+            foreach (int p in g)
+            {
+                int best = -1; double bd = double.MaxValue;
+                foreach (int n in adj[p])
+                {
+                    if (n >= landCount) continue;
+                    double dx = center[n].X - center[p].X, dy = center[n].Y - center[p].Y, d = dx * dx + dy * dy;
+                    if (d < bd) { bd = d; best = n; }
+                }
+                if (best >= 0 && !names[best].Contains(' ')) names[p] = $"{g.Key} off {names[best]}";
+            }
+    }
+
+    /// <summary>Metres at heightmap byte 255 (the highest land in the frame, the Pamir and Karakoram edge, is above it).</summary>
+    public const double HeightmapMaxElevation = 5500;
+
+    /// <summary>Half-resolution greyscale: sea 0..100 by depth, land 101..254 by height (the renderer's hillshade and sea tint).</summary>
+    static byte[] Heightmap(EarthBase b, bool[] isLand, int W, int H)
+    {
+        int hw = W / 2, hh = H / 2;
+        var px = new byte[hw * hh];
+        Parallel.For(0, hh, y =>
+        {
+            for (int x = 0; x < hw; x++)
+            {
+                double e = 0; int nl = 0;
+                for (int dy = 0; dy < 2; dy++)
+                    for (int dx = 0; dx < 2; dx++)
+                    {
+                        int i = (y * 2 + dy) * W + x * 2 + dx;
+                        e += b.Elev[i];
+                        if (isLand[i]) nl++;
+                    }
+                e /= 4;
+                // Land as the geography layers decode it (GeoGenOptions: SeaByte 100, ElevationExponent 1.6, with
+                // MaxElevation = HeightmapMaxElevation), never below 101 so the coast stays where the land mask says.
+                double v = nl >= 2
+                    ? Math.Max(101, 100 + 155 * Math.Pow(Math.Clamp(e, 0, HeightmapMaxElevation) / HeightmapMaxElevation, 1 / 1.6))
+                    : 100 * (1 - Math.Sqrt(Math.Clamp(-e, 0, 5000) / 5000));
+                px[y * hw + x] = (byte)Math.Clamp(Math.Round(v), 0, 255);
+            }
+        });
+        return Png.Encode(hw, hh, 1, px);
+    }
+}

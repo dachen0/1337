@@ -1,0 +1,17 @@
+// A world: map, history, cultures and religions of its own over the shared rules in data/common.
+// Load it with --world earth (CLI and game). See README.md.
+{
+  "name": "Earth, 1337",
+  "description": "The real world on 1 January 1337. Stage 1: the western Old World, Iceland to the Indus and the Sahel to the Arctic.",
+  "start_date": "1337.1.1",
+  // Folders of data/ this world replaces instead of adding to.
+  "replaces": ["map", "history", "common/cultures", "common/religions"],
+  // earthgen parameters (tools/earthgen and the CLI's earthgen command).
+  "earthgen": {
+    "grid": { "lon0": 25.0, "lat1": 28.0, "lat2": 62.0, "km_per_px": 1.6, "half_width_km": 4880.0,
+              "lat_top": 72.4, "lat_bottom": 9.6, "extent": [-25.0, 75.0, 10.0, 72.0] },
+    "seed": 1337,
+    "land_provinces": 5000,
+    "sea_zones": 620
+  }
+}
