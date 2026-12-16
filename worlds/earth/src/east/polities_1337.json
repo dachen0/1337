@@ -1,0 +1,1856 @@
+// EAST gazetteer for 1 January 1337 (Poland, Masovia, Lithuania, the Rus lands, the Golden Horde, the Caucasus, Hungary, the Balkans, Byzantium and Latin Greece). See NOTES.md.
+// Sovereign and effectively independent rulers alive on 1 January 1337. born_approx marks estimated birth years; null means unknown.
+[
+  {
+    "tag": "POL",
+    "name": "Kingdom of Poland",
+    "adjective": "Polish",
+    "capital": "Kraków",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "polish",
+    "overlord": null,
+    "ruler": {
+      "name": "Casimir",
+      "regnal": "Casimir III",
+      "house": "Piast",
+      "born": 1310,
+      "spouse": {
+        "name": "Aldona Anna of Lithuania",
+        "born": 1309,
+        "born_approx": true,
+        "female": true,
+        "notes": "daughter of Gediminas; married 1325; d. 1339"
+      },
+      "children": [
+        {
+          "name": "Elżbieta",
+          "born": 1326,
+          "female": true
+        },
+        {
+          "name": "Kunigunde",
+          "born": 1334,
+          "born_approx": true,
+          "female": true,
+          "notes": "birth also given as c.1328"
+        }
+      ],
+      "kin": [
+        {
+          "name": "Elizabeth",
+          "relation": "sister; queen of Hungary",
+          "born": 1305
+        },
+        {
+          "name": "Louis of Hungary",
+          "relation": "nephew; recognised as heir only in 1339",
+          "born": 1326
+        },
+        {
+          "name": "Władysław the Hunchback",
+          "relation": "Kuyavian Piast cousin; duke of Łęczyca",
+          "born": 1303,
+          "born_approx": true
+        },
+        {
+          "name": "Przemysł",
+          "relation": "Kuyavian Piast cousin; duke of Sieradz",
+          "born": 1278
+        }
+      ]
+    },
+    "strength": "Middling and growing. Casimir (king since 1333) held Lesser and Greater Poland, Sieradz and Łęczyca, the salt mines and the towns; Kuyavia and Dobrzyń were under Teutonic occupation, Masovia and Silesia outside the crown. No general assembly yet, but provincial lords, the starosts and the church bargained hard; he had no son.",
+    "sources": [
+      "Knoll, The Rise of the Polish Monarchy (1972) [standard reference]",
+      "Davies, God's Playground vol. 1 [standard reference]",
+      "pl.wikipedia.org (checked 2026: Władysław Garbaty, Bolesław III płocki, Kunegunda Kazimierzówna)"
+    ]
+  },
+  {
+    "tag": "MZP",
+    "name": "Duchy of Płock",
+    "adjective": "Masovian",
+    "capital": "Płock",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "polish",
+    "overlord": "BOH",
+    "ruler": {
+      "name": "Bolesław",
+      "regnal": "Bolesław III of Płock",
+      "house": "Piast (Masovian line)",
+      "born": 1322,
+      "born_approx": true,
+      "notes": "a minor since his father Wacław's death (23 May 1336), under the regency of his uncles",
+      "kin": [
+        {
+          "name": "Elżbieta of Lithuania",
+          "relation": "mother; daughter of Gediminas",
+          "born": null
+        },
+        {
+          "name": "Siemowit II of Rawa",
+          "relation": "uncle and regent",
+          "born": 1283
+        },
+        {
+          "name": "Trojden I of Czersk",
+          "relation": "uncle and regent",
+          "born": 1285,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Weak: a child duke under regency; the duchy a fief of the Bohemian crown since Wacław's homage of 1329, on the frontier of the Order and Lithuania.",
+    "sources": [
+      "Knoll, The Rise of the Polish Monarchy (1972) [standard reference]",
+      "Davies, God's Playground vol. 1 [standard reference]",
+      "pl.wikipedia.org (checked 2026: Władysław Garbaty, Bolesław III płocki, Kunegunda Kazimierzówna)"
+    ]
+  },
+  {
+    "tag": "MZC",
+    "name": "Duchy of Czersk",
+    "adjective": "Masovian",
+    "capital": "Czersk",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "polish",
+    "overlord": null,
+    "ruler": {
+      "name": "Trojden",
+      "regnal": "Trojden I",
+      "house": "Piast (Masovian line)",
+      "born": 1285,
+      "born_approx": true,
+      "spouse": {
+        "name": "Maria of Galicia",
+        "born": null,
+        "female": true,
+        "notes": "daughter of Yuri I of Galicia"
+      },
+      "children": [
+        {
+          "name": "Bolesław-Yuri",
+          "born": 1308,
+          "born_approx": true,
+          "notes": "ruler of Galicia–Volhynia as Yuri II"
+        },
+        {
+          "name": "Siemowit III",
+          "born": 1320,
+          "born_approx": true
+        },
+        {
+          "name": "Casimir",
+          "born": 1330,
+          "born_approx": true,
+          "notes": "later Casimir I of Warsaw; born 1329/31"
+        }
+      ],
+      "kin": [
+        {
+          "name": "Siemowit II",
+          "relation": "brother; duke of Rawa",
+          "born": 1283
+        }
+      ]
+    },
+    "strength": "A small independent Piast duchy; its weight came from kinship with Galicia–Volhynia and Lithuania rather than its own resources.",
+    "sources": [
+      "Knoll, The Rise of the Polish Monarchy (1972) [standard reference]",
+      "Davies, God's Playground vol. 1 [standard reference]",
+      "pl.wikipedia.org (checked 2026: Władysław Garbaty, Bolesław III płocki, Kunegunda Kazimierzówna)"
+    ]
+  },
+  {
+    "tag": "MZR",
+    "name": "Duchy of Rawa",
+    "adjective": "Masovian",
+    "capital": "Rawa",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "polish",
+    "overlord": null,
+    "ruler": {
+      "name": "Siemowit",
+      "regnal": "Siemowit II",
+      "house": "Piast (Masovian line)",
+      "born": 1283,
+      "notes": "unmarried and childless",
+      "kin": [
+        {
+          "name": "Trojden I",
+          "relation": "brother; duke of Czersk",
+          "born": 1285,
+          "born_approx": true
+        },
+        {
+          "name": "Bolesław III of Płock",
+          "relation": "nephew and ward",
+          "born": 1322,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "A small independent Piast duchy; the childless duke acted as senior of the Masovian house.",
+    "sources": [
+      "Knoll, The Rise of the Polish Monarchy (1972) [standard reference]",
+      "Davies, God's Playground vol. 1 [standard reference]",
+      "pl.wikipedia.org (checked 2026: Władysław Garbaty, Bolesław III płocki, Kunegunda Kazimierzówna)"
+    ]
+  },
+  {
+    "tag": "LIT",
+    "name": "Grand Duchy of Lithuania",
+    "adjective": "Lithuanian",
+    "capital": "Vilnius",
+    "realm_type": "feudal",
+    "succession": "tanistry",
+    "religion": "baltic_pagan",
+    "primary_culture": "lithuanian",
+    "overlord": null,
+    "ruler": {
+      "name": "Gediminas",
+      "regnal": "Gediminas",
+      "house": "Gediminids",
+      "born": 1275,
+      "born_approx": true,
+      "spouse": {
+        "name": "Jewna",
+        "born": null,
+        "female": true,
+        "notes": "named only in later chronicles; uncertain"
+      },
+      "children": [
+        {
+          "name": "Manvydas",
+          "born": null,
+          "notes": "birth given as c.1288 and as 1313–15; sources conflict"
+        },
+        {
+          "name": "Narimantas",
+          "born": 1300,
+          "born_approx": true
+        },
+        {
+          "name": "Algirdas",
+          "born": 1296,
+          "born_approx": true
+        },
+        {
+          "name": "Kęstutis",
+          "born": 1300,
+          "born_approx": true,
+          "notes": "estimates range c.1297 to c.1310"
+        },
+        {
+          "name": "Karijotas",
+          "born": 1306,
+          "born_approx": true
+        },
+        {
+          "name": "Jaunutis",
+          "born": 1307,
+          "born_approx": true,
+          "notes": "heir designate in Vilnius"
+        },
+        {
+          "name": "Liubartas",
+          "born": 1305,
+          "born_approx": true,
+          "notes": "estimates range c.1300 to c.1315"
+        },
+        {
+          "name": "Aldona",
+          "born": 1309,
+          "born_approx": true,
+          "female": true,
+          "notes": "queen of Poland"
+        },
+        {
+          "name": "Eufemia",
+          "born": null,
+          "female": true,
+          "notes": "wife of Bolesław-Yuri II of Galicia–Volhynia"
+        },
+        {
+          "name": "Elżbieta",
+          "born": null,
+          "female": true,
+          "notes": "widow of Wacław of Płock"
+        },
+        {
+          "name": "Anastasia (Aigusta)",
+          "born": 1316,
+          "born_approx": true,
+          "female": true,
+          "notes": "wife of Simeon of Moscow"
+        },
+        {
+          "name": "Maria",
+          "born": null,
+          "female": true,
+          "notes": "widow of Dmitry of Tver"
+        }
+      ],
+      "kin": [
+        {
+          "name": "Voin",
+          "relation": "brother; prince of Polotsk",
+          "born": null
+        },
+        {
+          "name": "Fyodor",
+          "relation": "probably brother; prince of Kyiv",
+          "born": null
+        }
+      ]
+    },
+    "strength": "Strong personal rule: Gediminas led the army, held Vilnius and Trakai directly and placed sons and brothers in Vitebsk, Polotsk, Pinsk and the Ruthenian towns; a pagan ruler over a mostly Orthodox Ruthenian majority, at constant war with the Teutonic and Livonian Orders.",
+    "sources": [
+      "Rowell, Lithuania Ascending (1994) [standard reference]",
+      "pl.wikipedia.org and en.wikipedia.org (checked 2026: Narymunt, Kiejstut, Liubartas, Fyodor of Kiev)"
+    ]
+  },
+  {
+    "tag": "GAL",
+    "name": "Principality of Galicia–Volhynia",
+    "adjective": "Ruthenian",
+    "capital": "Volodymyr",
+    "realm_type": "feudal",
+    "succession": "elective",
+    "religion": "orthodox",
+    "primary_culture": "ruthenian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "Bolesław-Yuri",
+      "regnal": "Yuri II Boleslav",
+      "house": "Piast (Masovian line)",
+      "born": 1308,
+      "born_approx": true,
+      "notes": "chosen by the boyars in 1323 as grandson of Yuri I through his mother; converted to Orthodoxy; poisoned by boyars in April 1340",
+      "spouse": {
+        "name": "Eufemia (Ofka) of Lithuania",
+        "born": null,
+        "female": true,
+        "notes": "daughter of Gediminas; married 1331"
+      },
+      "kin": [
+        {
+          "name": "Trojden I of Czersk",
+          "relation": "father",
+          "born": 1285,
+          "born_approx": true
+        },
+        {
+          "name": "Siemowit III",
+          "relation": "brother",
+          "born": 1320,
+          "born_approx": true
+        },
+        {
+          "name": "Casimir III of Poland",
+          "relation": "cousin and claimant",
+          "born": 1310
+        }
+      ]
+    },
+    "strength": "Weak: the prince ruled with and against a strong boyar council led by Dmytro Dedko; the khan claimed the right to confirm the prince; Poland, Hungary and Lithuania all had claims.",
+    "sources": [
+      "Rowell, Lithuania Ascending (1994) [standard reference]",
+      "pl.wikipedia.org and en.wikipedia.org (checked 2026: Narymunt, Kiejstut, Liubartas, Fyodor of Kiev)",
+      "pl.wikipedia.org (checked 2026: Bolesław Jerzy II)"
+    ]
+  },
+  {
+    "tag": "KIE",
+    "name": "Principality of Kyiv",
+    "adjective": "Kyivan",
+    "capital": "Kyiv",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "ruthenian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "Fyodor",
+      "regnal": "Fyodor of Kyiv",
+      "house": "Gediminids (probably)",
+      "born": null,
+      "notes": "attested 1331 with a Tatar baskak at his side; probably Gediminas's brother; held Kyiv until 1362"
+    },
+    "strength": "Weak: a reduced principality paying tribute to the Horde under a baskak's eye while tied to Lithuania by its prince.",
+    "sources": [
+      "Rowell, Lithuania Ascending (1994) [standard reference]",
+      "pl.wikipedia.org and en.wikipedia.org (checked 2026: Narymunt, Kiejstut, Liubartas, Fyodor of Kiev)"
+    ]
+  },
+  {
+    "tag": "SMO",
+    "name": "Grand Principality of Smolensk",
+    "adjective": "Smolensk",
+    "capital": "Smolensk",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "ruthenian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "Ivan",
+      "regnal": "Ivan Alexandrovich",
+      "house": "Rurikids (Smolensk line)",
+      "born": null,
+      "notes": "prince 1313–59",
+      "children": [
+        {
+          "name": "Svyatoslav",
+          "born": null,
+          "notes": "later prince of Smolensk"
+        }
+      ]
+    },
+    "strength": "Middling: a sizeable principality between Lithuania and Moscow, drifting into Lithuania's orbit; it refused the Horde's tribute and drew a punitive campaign in 1340.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "BRY",
+    "name": "Principality of Bryansk",
+    "adjective": "Bryansk",
+    "capital": "Bryansk",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "ruthenian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "Gleb",
+      "regnal": "Gleb Svyatoslavich",
+      "house": "Rurikids (Smolensk line)",
+      "born": null,
+      "notes": "prince from after 1333; killed by the townsmen in 1340"
+    },
+    "strength": "Weak: a contested principality with an assertive town assembly, the nominal heir of Chernigov.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "KOZ",
+    "name": "Principality of Kozelsk",
+    "adjective": "Kozelsk",
+    "capital": "Kozelsk",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "russian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "Andrei",
+      "regnal": "Andrei Mstislavich",
+      "house": "Rurikids (Olgovichi of Chernigov)",
+      "born": null,
+      "notes": "killed by his nephew Vasily Pirovich in 1339"
+    },
+    "strength": "Weak: one of the small upper Oka principalities of the Chernigov house, under the Horde.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "NVL",
+    "name": "Principality of Novosil",
+    "adjective": "Novosil",
+    "capital": "Novosil",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "russian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "not established",
+      "regnal": "prince of Novosil",
+      "house": "Rurikids (Olgovichi of Chernigov)",
+      "born": null,
+      "notes": "the prince of 1337 is not established"
+    },
+    "strength": "Weak: senior seat of the upper Oka princes (Odoyev, Belyov, Mtsensk) on the steppe frontier.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "TAR",
+    "name": "Principality of Tarusa",
+    "adjective": "Tarusa",
+    "capital": "Tarusa",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "russian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "not established",
+      "regnal": "prince of Tarusa",
+      "house": "Rurikids (Olgovichi of Chernigov)",
+      "born": null,
+      "notes": "the prince of 1337 is not established"
+    },
+    "strength": "Weak: a small principality between Moscow and Ryazan, later drawn into Moscow's service.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "MOS",
+    "name": "Grand Principality of Moscow and Vladimir",
+    "adjective": "Muscovite",
+    "capital": "Moscow",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "russian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "Ivan",
+      "regnal": "Ivan I Kalita",
+      "house": "Rurikids (Daniilovichi of Moscow)",
+      "born": 1288,
+      "born_approx": true,
+      "notes": "prince of Moscow since 1325; grand prince of Vladimir by the khan's patent since 1331–32",
+      "spouse": {
+        "name": "Uliana",
+        "born": null,
+        "female": true,
+        "notes": "second wife, married c.1332"
+      },
+      "children": [
+        {
+          "name": "Simeon",
+          "born": 1316,
+          "notes": "born 7 Sept 1316 (some give 1317); married Aigusta-Anastasia of Lithuania 1333"
+        },
+        {
+          "name": "Ivan",
+          "born": 1326,
+          "notes": "born 30 March 1326"
+        },
+        {
+          "name": "Andrei",
+          "born": 1327,
+          "notes": "born 4 July 1327"
+        },
+        {
+          "name": "Maria",
+          "born": null,
+          "female": true,
+          "notes": "wife of Konstantin of Rostov (1328)"
+        },
+        {
+          "name": "Evdokia",
+          "born": null,
+          "female": true,
+          "notes": "wife of Vasily of Yaroslavl (1330)"
+        },
+        {
+          "name": "Feodosia",
+          "born": null,
+          "female": true,
+          "notes": "wife of Fyodor of Beloozero"
+        }
+      ],
+      "kin": [
+        {
+          "name": "Theognostus",
+          "relation": "metropolitan of Kiev and all Rus', resident in Moscow",
+          "born": null
+        }
+      ]
+    },
+    "strength": "Strong for a Rus prince: he held the grand principality of Vladimir and the right to collect the Horde's tribute from the other princes, bought rights in Galich, Beloozero and Uglich, and had the metropolitan at his side; but he ruled only by the khan's favour and through boyars.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "TVE",
+    "name": "Principality of Tver",
+    "adjective": "Tverian",
+    "capital": "Tver",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "russian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "Konstantin",
+      "regnal": "Konstantin Mikhailovich",
+      "house": "Rurikids (Tver line)",
+      "born": 1306,
+      "spouse": {
+        "name": "Sofia of Moscow",
+        "born": null,
+        "female": true,
+        "notes": "daughter of Yury Danilovich"
+      },
+      "children": [
+        {
+          "name": "Semyon",
+          "born": null
+        },
+        {
+          "name": "Eremey",
+          "born": null
+        }
+      ],
+      "kin": [
+        {
+          "name": "Alexander Mikhailovich",
+          "relation": "elder brother; prince of Pskov, pardoned by the khan and restored to Tver in 1338",
+          "born": 1301
+        },
+        {
+          "name": "Vasily Mikhailovich",
+          "relation": "brother; prince of Kashin",
+          "born": 1304,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Weak: Tver had been ravaged by the khan's and Moscow's punitive army after the rising of 1327; Konstantin ruled quietly in Moscow's shadow.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "PSK",
+    "name": "Pskov",
+    "adjective": "Pskovian",
+    "capital": "Pskov",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "orthodox",
+    "primary_culture": "novgorodian",
+    "overlord": null,
+    "ruler": {
+      "name": "Alexander",
+      "regnal": "Alexander Mikhailovich (prince of Pskov)",
+      "house": "Rurikids (Tver line)",
+      "born": 1301,
+      "notes": "invited prince of the city assembly since 1327 (with a Lithuanian interval 1329–31); went to the Horde in 1337 and returned to Tver in 1338",
+      "spouse": {
+        "name": "Anastasia of Galicia",
+        "born": null,
+        "female": true,
+        "notes": "daughter of Yuri I of Galicia"
+      },
+      "children": [
+        {
+          "name": "Fyodor",
+          "born": null,
+          "notes": "executed with his father at the Horde 1339"
+        },
+        {
+          "name": "Mikhail",
+          "born": 1333,
+          "notes": "later grand prince of Tver"
+        },
+        {
+          "name": "Vsevolod",
+          "born": null
+        },
+        {
+          "name": "Andrei",
+          "born": null
+        },
+        {
+          "name": "Vladimir",
+          "born": null
+        },
+        {
+          "name": "Maria",
+          "born": null,
+          "female": true,
+          "notes": "later wife of Simeon of Moscow"
+        },
+        {
+          "name": "Uliana",
+          "born": 1325,
+          "born_approx": true,
+          "female": true,
+          "notes": "later wife of Algirdas"
+        }
+      ]
+    },
+    "strength": "A city republic governed by its assembly (veche) and posadniks; formally Novgorod's 'younger brother', in practice self-governing under Lithuanian protection.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "NOV",
+    "name": "Republic of Novgorod",
+    "adjective": "Novgorodian",
+    "capital": "Novgorod",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "orthodox",
+    "primary_culture": "novgorodian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "Vasily Kalika",
+      "regnal": "Archbishop of Novgorod",
+      "house": "none (archbishop)",
+      "born": null,
+      "notes": "archbishop 1330–52, head of the council of lords; posadnik in 1336–37 Ostafy Dvoryaninets; the grand prince (Ivan I) was the city's contractual prince; Narimantas of Lithuania held service towns"
+    },
+    "strength": "A boyar oligarchy with an assembly; rich from furs and the Hanseatic trade, it paid the khan's tribute through the grand prince and bargained princes against each other.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "SUZ",
+    "name": "Principality of Suzdal",
+    "adjective": "Suzdalian",
+    "capital": "Suzdal",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "russian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "Konstantin",
+      "regnal": "Konstantin Vasilyevich",
+      "house": "Rurikids (Suzdal line)",
+      "born": 1300,
+      "born_approx": true,
+      "notes": "prince from 1332; received Nizhny Novgorod and Gorodets from the khan only in 1341",
+      "children": [
+        {
+          "name": "Andrei",
+          "born": 1323,
+          "born_approx": true
+        },
+        {
+          "name": "Dmitry",
+          "born": 1323,
+          "born_approx": true
+        },
+        {
+          "name": "Boris",
+          "born": null
+        }
+      ]
+    },
+    "strength": "Weak in 1337: a small principality; it rose after 1341 as Suzdal–Nizhny Novgorod.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "ROS",
+    "name": "Principality of Rostov",
+    "adjective": "Rostovian",
+    "capital": "Rostov",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "russian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "Konstantin",
+      "regnal": "Konstantin Vasilyevich",
+      "house": "Rurikids (Rostov line)",
+      "born": 1306,
+      "born_approx": true,
+      "spouse": {
+        "name": "Maria of Moscow",
+        "born": null,
+        "female": true,
+        "notes": "daughter of Ivan I, married 1328"
+      }
+    },
+    "strength": "Weak: dominated by Moscow (Ivan I's boyars ruled the town harshly after 1328); half of the principality's rights had passed to Ivan.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "YAR",
+    "name": "Principality of Yaroslavl",
+    "adjective": "Yaroslavl",
+    "capital": "Yaroslavl",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "russian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "Vasily",
+      "regnal": "Vasily Davydovich",
+      "house": "Rurikids (Yaroslavl line)",
+      "born": null,
+      "notes": "prince 1321–45",
+      "spouse": {
+        "name": "Evdokia of Moscow",
+        "born": null,
+        "female": true,
+        "notes": "daughter of Ivan I, married 1330"
+      }
+    },
+    "strength": "Weak: a Moscow son-in-law who nonetheless resisted Ivan's tribute-gathering.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "MUR",
+    "name": "Principality of Murom",
+    "adjective": "Muromian",
+    "capital": "Murom",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "russian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "not established",
+      "regnal": "prince of Murom",
+      "house": "Rurikids (Murom line)",
+      "born": null,
+      "notes": "no prince of Murom is attested for 1337"
+    },
+    "strength": "Weak: an old, reduced principality on the Mordvin frontier.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "RYA",
+    "name": "Grand Principality of Ryazan",
+    "adjective": "Ryazanian",
+    "capital": "Pereyaslavl-Ryazansky",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "russian",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "Ivan",
+      "regnal": "Ivan Korotopol",
+      "house": "Rurikids (Ryazan line)",
+      "born": null,
+      "notes": "prince 1327–42; killed his cousin Alexander of Pronsk in 1340",
+      "kin": [
+        {
+          "name": "Alexander Mikhailovich",
+          "relation": "cousin; prince of Pronsk",
+          "born": null
+        }
+      ]
+    },
+    "strength": "Middling: the most exposed Rus principality on the steppe, with feuding appanage princes (Pronsk).",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "VYA",
+    "name": "Vyatka",
+    "adjective": "Vyatkan",
+    "capital": "Khlynov",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "orthodox",
+    "primary_culture": "novgorodian",
+    "overlord": null,
+    "ruler": {
+      "name": "not established",
+      "regnal": "assembly of Vyatka",
+      "house": "none",
+      "born": null,
+      "notes": "a self-governing colony of Novgorodian settlers among Udmurts and Mari"
+    },
+    "strength": "A frontier community of settlers and river raiders without a prince.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "KMI",
+    "name": "Vychegda Perm",
+    "adjective": "Komi",
+    "capital": "Ust-Vym",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "uralic_pagan",
+    "primary_culture": "komi",
+    "overlord": "NOV",
+    "ruler": {
+      "name": "not established",
+      "regnal": "Komi elders",
+      "house": "none",
+      "born": null
+    },
+    "strength": "Clan elders paying fur tribute to Novgorod; Christian mission only from 1379.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "PRM",
+    "name": "Great Perm",
+    "adjective": "Permian",
+    "capital": "Cherdyn",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "uralic_pagan",
+    "primary_culture": "permyak",
+    "overlord": "NOV",
+    "ruler": {
+      "name": "not established",
+      "regnal": "Permian princes (elders)",
+      "house": "none",
+      "born": null
+    },
+    "strength": "Local chiefs on the upper Kama paying tribute to Novgorod, coveted by Moscow and Rostov's Ustyug.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "YUG",
+    "name": "Yugra",
+    "adjective": "Ugrian",
+    "capital": "Lyapin",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "uralic_pagan",
+    "primary_culture": "ugric",
+    "overlord": "NOV",
+    "ruler": {
+      "name": "not established",
+      "regnal": "Khanty and Mansi chiefs",
+      "house": "none",
+      "born": null
+    },
+    "strength": "Scattered fortified villages of Khanty and Mansi chiefs; Novgorod's tribute expeditions were irregular and often beaten off.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "SAM",
+    "name": "Samoyed tundra",
+    "adjective": "Samoyed",
+    "capital": "Pechora mouth",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "uralic_pagan",
+    "primary_culture": "samoyed",
+    "overlord": null,
+    "ruler": {
+      "name": "not established",
+      "regnal": "Nenets clan heads",
+      "house": "none",
+      "born": null
+    },
+    "strength": "Reindeer-herding clans without a common ruler; capital is a nominal anchor.",
+    "sources": [
+      "Fennell, The Emergence of Moscow 1304–1359 (1968) [standard reference]",
+      "Martin, Medieval Russia 980–1584 (2nd ed. 2007) [standard reference]",
+      "ru.wikipedia.org (checked 2026: Иван I Калита, список новгородских посадников, Александр Михайлович)"
+    ]
+  },
+  {
+    "tag": "GOL",
+    "name": "Golden Horde (Ulus of Jochi)",
+    "adjective": "Tatar",
+    "capital": "Sarai",
+    "realm_type": "horde",
+    "succession": "tanistry",
+    "religion": "sunni",
+    "primary_culture": "tatar",
+    "overlord": null,
+    "ruler": {
+      "name": "Özbeg",
+      "regnal": "Özbeg Khan (Muhammad Özbeg)",
+      "house": "Jochids (Batuids)",
+      "born": 1282,
+      "notes": "khan since 1313; made Islam the religion of the court; his capital Sarai al-Jadid was built c.1330s, its site disputed",
+      "spouse": {
+        "name": "Taydula",
+        "born": null,
+        "female": true,
+        "notes": "senior khatun, mother of Tini Beg and Jani Beg; other wives included Bayalun, a Byzantine princess who returned to Constantinople c.1333–34"
+      },
+      "children": [
+        {
+          "name": "Tini Beg",
+          "born": null,
+          "notes": "elder son; khan 1341–42"
+        },
+        {
+          "name": "Jani Beg",
+          "born": null,
+          "notes": "khan 1342–57; killed his brothers"
+        }
+      ],
+      "kin": [
+        {
+          "name": "Isa",
+          "relation": "beylerbey (Isatai of the Kiyat), the khan's chief commander",
+          "born": null
+        },
+        {
+          "name": "Mubarak Khwaja",
+          "relation": "khan of the left wing (Ulus of Orda) at Sygnak",
+          "born": null
+        }
+      ]
+    },
+    "strength": "At its height: the khan confirmed the Rus princes by patent and took their tribute, ruled the steppe through Chinggisid princes and begs with their tümens, and drew customs from Sarai, Urgench, Azak and Caffa; the left wing and the Rus lands were ruled indirectly.",
+    "sources": [
+      "Favereau, The Horde (2021) [standard reference]",
+      "Spuler, Die Goldene Horde (1965) [standard reference]",
+      "Ibn Battuta, Travels (visit of 1332–34)",
+      "en.wikipedia.org (checked 2026: Sarai, Sighnaq)"
+    ]
+  },
+  {
+    "tag": "CIR",
+    "name": "Circassians",
+    "adjective": "Circassian",
+    "capital": "Copa",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "orthodox",
+    "primary_culture": "circassian",
+    "overlord": null,
+    "ruler": {
+      "name": "not established",
+      "regnal": "Circassian princes (pshi)",
+      "house": "none",
+      "born": null
+    },
+    "strength": "Many princely clans without a common ruler; nominally Christian; raided and taxed by the Horde in places, sold slaves to the Genoese.",
+    "sources": [
+      "Favereau, The Horde (2021) [standard reference]",
+      "Spuler, Die Goldene Horde (1965) [standard reference]",
+      "Ibn Battuta, Travels (visit of 1332–34)",
+      "en.wikipedia.org (checked 2026: Sarai, Sighnaq)"
+    ]
+  },
+  {
+    "tag": "ALA",
+    "name": "Alans",
+    "adjective": "Alan",
+    "capital": "Vladikavkaz",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "orthodox",
+    "primary_culture": "alan",
+    "overlord": "GOL",
+    "ruler": {
+      "name": "not established",
+      "regnal": "Alan chiefs",
+      "house": "none",
+      "born": null
+    },
+    "strength": "Highland clans under the Horde's overlordship since the 1230s; Alans served in Mongol armies.",
+    "sources": [
+      "Favereau, The Horde (2021) [standard reference]",
+      "Spuler, Die Goldene Horde (1965) [standard reference]",
+      "Ibn Battuta, Travels (visit of 1332–34)",
+      "en.wikipedia.org (checked 2026: Sarai, Sighnaq)"
+    ]
+  },
+  {
+    "tag": "VAI",
+    "name": "Vainakh highlanders",
+    "adjective": "Vainakh",
+    "capital": "Itum-Kale",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "caucasian_pagan",
+    "primary_culture": "vainakh",
+    "overlord": null,
+    "ruler": {
+      "name": "not established",
+      "regnal": "clan elders",
+      "house": "none",
+      "born": null
+    },
+    "strength": "Free clan communities in the mountain valleys.",
+    "sources": [
+      "Suny, The Making of the Georgian Nation (1994) [standard reference]",
+      "Miller, Trebizond: The Last Greek Empire (1926) [standard reference]",
+      "en.wikipedia.org (checked 2026: George V of Georgia, Basil of Trebizond, Shirvanshah)"
+    ]
+  },
+  {
+    "tag": "AVR",
+    "name": "Avar nutsaldom",
+    "adjective": "Avar",
+    "capital": "Khunzakh",
+    "realm_type": "tribal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "avar",
+    "overlord": null,
+    "ruler": {
+      "name": "not established",
+      "regnal": "nutsal of the Avars",
+      "house": "Avar nutsals",
+      "born": null,
+      "notes": "Christianity lingered; Islam was spreading"
+    },
+    "strength": "A small highland monarchy over free communities.",
+    "sources": [
+      "Suny, The Making of the Georgian Nation (1994) [standard reference]",
+      "Miller, Trebizond: The Last Greek Empire (1926) [standard reference]",
+      "en.wikipedia.org (checked 2026: George V of Georgia, Basil of Trebizond, Shirvanshah)"
+    ]
+  },
+  {
+    "tag": "LAK",
+    "name": "Shamkhalate of Ghazi-Kumukh",
+    "adjective": "Lak",
+    "capital": "Kumukh",
+    "realm_type": "tribal",
+    "succession": "agnatic",
+    "religion": "sunni",
+    "primary_culture": "lak",
+    "overlord": null,
+    "ruler": {
+      "name": "not established",
+      "regnal": "shamkhal",
+      "house": "shamkhals of Ghazi-Kumukh",
+      "born": null
+    },
+    "strength": "A Muslim highland principality, the 'ghazi' outpost against the Christian and pagan highlanders.",
+    "sources": [
+      "Suny, The Making of the Georgian Nation (1994) [standard reference]",
+      "Miller, Trebizond: The Last Greek Empire (1926) [standard reference]",
+      "en.wikipedia.org (checked 2026: George V of Georgia, Basil of Trebizond, Shirvanshah)"
+    ]
+  },
+  {
+    "tag": "KAI",
+    "name": "Utsmiate of Kaitag",
+    "adjective": "Kaitag",
+    "capital": "Kala-Koreysh",
+    "realm_type": "tribal",
+    "succession": "agnatic",
+    "religion": "sunni",
+    "primary_culture": "dargin",
+    "overlord": null,
+    "ruler": {
+      "name": "not established",
+      "regnal": "utsmi",
+      "house": "utsmis of Kaitag",
+      "born": null
+    },
+    "strength": "A small Muslim principality with Christian and Jewish subjects.",
+    "sources": [
+      "Suny, The Making of the Georgian Nation (1994) [standard reference]",
+      "Miller, Trebizond: The Last Greek Empire (1926) [standard reference]",
+      "en.wikipedia.org (checked 2026: George V of Georgia, Basil of Trebizond, Shirvanshah)"
+    ]
+  },
+  {
+    "tag": "SHI",
+    "name": "Shirvan",
+    "adjective": "Shirvani",
+    "capital": "Shamakhi",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "sunni",
+    "primary_culture": "shirvani",
+    "overlord": null,
+    "ruler": {
+      "name": "Kay-Qubad",
+      "regnal": "Shirvanshah Kay-Qubad",
+      "house": "Kasranids",
+      "born": null,
+      "notes": "reigned c.1317–c.1348; an Ilkhanid client until Abu Sa'id's death (1335), effectively free amid the Ilkhanate's collapse in 1337, later tributary to the Chobanid Malik Ashraf",
+      "children": [
+        {
+          "name": "Sultan Muhammad",
+          "born": null,
+          "notes": "governor of Derbent"
+        }
+      ]
+    },
+    "strength": "An old dynasty of client kings, tributary to whoever held Azerbaijan; rich from silk and Baku's oil and salt.",
+    "sources": [
+      "Suny, The Making of the Georgian Nation (1994) [standard reference]",
+      "Miller, Trebizond: The Last Greek Empire (1926) [standard reference]",
+      "en.wikipedia.org (checked 2026: George V of Georgia, Basil of Trebizond, Shirvanshah)"
+    ]
+  },
+  {
+    "tag": "GEO",
+    "name": "Kingdom of Georgia",
+    "adjective": "Georgian",
+    "capital": "Tbilisi",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "georgian",
+    "overlord": null,
+    "ruler": {
+      "name": "George",
+      "regnal": "George V the Brilliant",
+      "house": "Bagrationi",
+      "born": 1286,
+      "born_approx": true,
+      "notes": "king since 1314 (also 1299–1302); reunited Imereti 1330; stopped the Mongol tribute after 1327 and expelled the Mongol garrisons by 1335",
+      "children": [
+        {
+          "name": "David",
+          "born": null,
+          "notes": "later David IX; married Sindukhtar, daughter of the atabeg Qvarqvare"
+        }
+      ]
+    },
+    "strength": "Strong for Georgia: George V reunited the kingdom, appointed the atabeg of Samtskhe and legislated for the mountain lords; the eristavis remained hereditary and powerful.",
+    "sources": [
+      "Suny, The Making of the Georgian Nation (1994) [standard reference]",
+      "Miller, Trebizond: The Last Greek Empire (1926) [standard reference]",
+      "en.wikipedia.org (checked 2026: George V of Georgia, Basil of Trebizond, Shirvanshah)"
+    ]
+  },
+  {
+    "tag": "TRE",
+    "name": "Empire of Trebizond",
+    "adjective": "Trapezuntine",
+    "capital": "Trebizond",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "greek",
+    "overlord": null,
+    "ruler": {
+      "name": "Basil",
+      "regnal": "Basil Megas Komnenos",
+      "house": "Grand Komnenoi",
+      "born": null,
+      "notes": "emperor 1332–40",
+      "spouse": {
+        "name": "Irene Palaiologina",
+        "born": null,
+        "female": true,
+        "notes": "illegitimate daughter of Andronikos III; married 1335 (some give 1334)"
+      },
+      "kin": [
+        {
+          "name": "Irene of Trebizond",
+          "relation": "mistress; mother of his sons born from 1337",
+          "born": null
+        }
+      ]
+    },
+    "strength": "Weak: the emperor balanced archontic factions (Scholarioi, Doranites, Kabasites of Chaldia) and paid off Turkmen raiders; civil war followed his death.",
+    "sources": [
+      "Suny, The Making of the Georgian Nation (1994) [standard reference]",
+      "Miller, Trebizond: The Last Greek Empire (1926) [standard reference]",
+      "en.wikipedia.org (checked 2026: George V of Georgia, Basil of Trebizond, Shirvanshah)"
+    ]
+  },
+  {
+    "tag": "HUN",
+    "name": "Kingdom of Hungary",
+    "adjective": "Hungarian",
+    "capital": "Visegrád",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "hungarian",
+    "overlord": null,
+    "ruler": {
+      "name": "Charles",
+      "regnal": "Charles I (Charles Robert)",
+      "house": "Anjou (Capetian house of Anjou-Hungary)",
+      "born": 1288,
+      "spouse": {
+        "name": "Elizabeth of Poland",
+        "born": 1305,
+        "female": true,
+        "notes": "sister of Casimir III"
+      },
+      "children": [
+        {
+          "name": "Louis",
+          "born": 1326,
+          "notes": "born 5 March 1326; heir"
+        },
+        {
+          "name": "Andrew",
+          "born": 1327,
+          "notes": "born 30 Nov 1327; at Naples since 1333, betrothed to Joanna"
+        },
+        {
+          "name": "Stephen",
+          "born": 1332,
+          "notes": "born 26 Sept 1332"
+        },
+        {
+          "name": "Coloman",
+          "born": 1317,
+          "notes": "illegitimate; bishop of Győr from 1337"
+        }
+      ],
+      "kin": [
+        {
+          "name": "Robert",
+          "relation": "uncle; king of Naples",
+          "born": 1276
+        },
+        {
+          "name": "Casimir III of Poland",
+          "relation": "brother-in-law",
+          "born": 1310
+        }
+      ]
+    },
+    "strength": "Strong: having broken the oligarchs by 1321, Charles ruled through magnates who held counties and castles as revocable honors, reformed the mines and minted the gold florin; the Croatian lords and the Transylvanian Saxons and Székelys kept wide autonomy.",
+    "sources": [
+      "Engel, The Realm of St Stephen (2001) [standard reference]",
+      "en/hu.wikipedia.org (checked 2026: Charles I, palatines, bans, counts of the Székelys)"
+    ]
+  },
+  {
+    "tag": "BOS",
+    "name": "Banate of Bosnia",
+    "adjective": "Bosnian",
+    "capital": "Visoko",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "bosnian_church",
+    "primary_culture": "bosnian",
+    "overlord": "HUN",
+    "ruler": {
+      "name": "Stephen",
+      "regnal": "Stephen II Kotromanić",
+      "house": "Kotromanić",
+      "born": 1292,
+      "born_approx": true,
+      "notes": "ban since 1314/1322; personally Orthodox, turning Catholic c.1340; married a daughter of Michael Shishman in 1329",
+      "spouse": {
+        "name": "Elizabeth of Kuyavia",
+        "born": null,
+        "female": true,
+        "notes": "marriage dated from June 1335 but regularised only by 1339"
+      },
+      "kin": [
+        {
+          "name": "Vladislav",
+          "relation": "brother; father of Tvrtko (born 1338)",
+          "born": null
+        },
+        {
+          "name": "Ninoslav",
+          "relation": "brother",
+          "born": null
+        }
+      ]
+    },
+    "strength": "Middling and rising: a loyal Hungarian vassal who had added Usora, Soli, Završje and Hum (1326); local nobles held hereditary lands and the Bosnian Church shaped the realm's religion.",
+    "sources": [
+      "Fine, The Late Medieval Balkans (1987) [standard reference]",
+      "en.wikipedia.org (checked 2026: Stefan Dušan, Ivan Alexander, Stephen II of Bosnia, Basarab I)"
+    ]
+  },
+  {
+    "tag": "RAG",
+    "name": "Republic of Ragusa",
+    "adjective": "Ragusan",
+    "capital": "Ragusa",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "dalmatian",
+    "overlord": "VEN",
+    "ruler": {
+      "name": "not established",
+      "regnal": "Venetian count (comes) of Ragusa",
+      "house": "Venetian patriciate",
+      "born": null,
+      "notes": "the count in 1336–37 is not established; real government lay with the city's noble councils"
+    },
+    "strength": "A merchant commune under Venetian suzerainty, dominant in the Serbian and Bosnian mining trade.",
+    "sources": [
+      "Fine, The Late Medieval Balkans (1987) [standard reference]",
+      "en.wikipedia.org (checked 2026: Stefan Dušan, Ivan Alexander, Stephen II of Bosnia, Basarab I)"
+    ]
+  },
+  {
+    "tag": "SER",
+    "name": "Kingdom of Serbia",
+    "adjective": "Serbian",
+    "capital": "Skopje",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "serbian",
+    "overlord": null,
+    "ruler": {
+      "name": "Stefan Dušan",
+      "regnal": "Stefan Uroš IV Dušan",
+      "house": "Nemanjić",
+      "born": 1308,
+      "born_approx": true,
+      "spouse": {
+        "name": "Helena of Bulgaria",
+        "born": 1315,
+        "born_approx": true,
+        "female": true,
+        "notes": "sister of Ivan Alexander; married 1332"
+      },
+      "children": [
+        {
+          "name": "Stefan Uroš",
+          "born": 1336,
+          "notes": "later Stefan Uroš V"
+        }
+      ],
+      "kin": [
+        {
+          "name": "Simeon Uroš (Siniša)",
+          "relation": "half-brother",
+          "born": 1326,
+          "born_approx": true
+        },
+        {
+          "name": "Maria Palaiologina",
+          "relation": "stepmother",
+          "born": null
+        },
+        {
+          "name": "Jelena",
+          "relation": "sister; married Mladen III Šubić 1338",
+          "born": null
+        }
+      ]
+    },
+    "strength": "Strong in war: the nobility (vlastela) held hereditary estates and pronoia grants and had raised Dušan to the throne in 1331; mining revenue (Novo Brdo, Rudnik) and the 1334 gains in Macedonia fed royal power.",
+    "sources": [
+      "Fine, The Late Medieval Balkans (1987) [standard reference]",
+      "en.wikipedia.org (checked 2026: Stefan Dušan, Ivan Alexander, Stephen II of Bosnia, Basarab I)"
+    ]
+  },
+  {
+    "tag": "MZK",
+    "name": "Lordship of the Muzaka",
+    "adjective": "Albanian",
+    "capital": "Myzeqe",
+    "realm_type": "tribal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "albanian",
+    "overlord": "NAP",
+    "ruler": {
+      "name": "Andrea",
+      "regnal": "Andrea II Muzaka",
+      "house": "Muzaka",
+      "born": null,
+      "notes": "despot by Byzantine grant before 1335; swore fealty to the Angevins (Louis of Gravina) on 30 Dec 1336 and became Angevin marshal of Albania"
+    },
+    "strength": "An Albanian clan lordship in the Myzeqe and Tomorr hills, amid the Albanian revolt against Byzantium.",
+    "sources": [
+      "Fine, The Late Medieval Balkans (1987) [standard reference]",
+      "en.wikipedia.org (checked 2026: Stefan Dušan, Ivan Alexander, Stephen II of Bosnia, Basarab I)",
+      "en.wikipedia.org (checked 2026: Andrea II Muzaka)"
+    ]
+  },
+  {
+    "tag": "THO",
+    "name": "Lordship of the Thopia",
+    "adjective": "Albanian",
+    "capital": "Mat",
+    "realm_type": "tribal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "albanian",
+    "overlord": "NAP",
+    "ruler": {
+      "name": "Tanusio",
+      "regnal": "Count Tanusio Thopia",
+      "house": "Thopia",
+      "born": null,
+      "notes": "count of Mat, active 1329–38, an Angevin ally"
+    },
+    "strength": "A clan lordship in the Mat valley, allied to the Angevins of Durazzo.",
+    "sources": [
+      "Fine, The Late Medieval Balkans (1987) [standard reference]",
+      "en.wikipedia.org (checked 2026: Stefan Dušan, Ivan Alexander, Stephen II of Bosnia, Basarab I)",
+      "en.wikipedia.org (checked 2026: Tanusio Thopia)"
+    ]
+  },
+  {
+    "tag": "BUL",
+    "name": "Tsardom of Bulgaria",
+    "adjective": "Bulgarian",
+    "capital": "Tarnovo",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "bulgarian",
+    "overlord": null,
+    "ruler": {
+      "name": "Ivan Alexander",
+      "regnal": "Ivan Alexander",
+      "house": "Shishman (Sratsimir branch)",
+      "born": 1300,
+      "born_approx": true,
+      "notes": "tsar since 1331",
+      "spouse": {
+        "name": "Theodora of Wallachia",
+        "born": null,
+        "female": true,
+        "notes": "daughter of Basarab I; married c.1320–23; set aside c.1345–49"
+      },
+      "children": [
+        {
+          "name": "Michael Asen",
+          "born": 1322,
+          "born_approx": true,
+          "notes": "co-emperor; betrothed to Maria Palaiologina"
+        },
+        {
+          "name": "Ivan Sratsimir",
+          "born": 1324,
+          "born_approx": true
+        },
+        {
+          "name": "Ivan Asen",
+          "born": 1326,
+          "born_approx": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "Keratsa Petritsa",
+          "relation": "mother",
+          "born": null
+        },
+        {
+          "name": "Helena",
+          "relation": "sister; queen of Serbia",
+          "born": 1315,
+          "born_approx": true
+        },
+        {
+          "name": "Belaur",
+          "relation": "uncle; rebel at Vidin until 1336 or 1337",
+          "born": null
+        }
+      ]
+    },
+    "strength": "Middling: Ivan Alexander had won back the Black Sea towns at Rusokastro (1332) and crushed Belaur's revolt, but the boyars and regional despots were strong and the realm was poorer than Serbia.",
+    "sources": [
+      "Fine, The Late Medieval Balkans (1987) [standard reference]",
+      "en.wikipedia.org (checked 2026: Stefan Dušan, Ivan Alexander, Stephen II of Bosnia, Basarab I)"
+    ]
+  },
+  {
+    "tag": "WAL",
+    "name": "Wallachia",
+    "adjective": "Wallachian",
+    "capital": "Curtea de Argeș",
+    "realm_type": "feudal",
+    "succession": "tanistry",
+    "religion": "orthodox",
+    "primary_culture": "vlach",
+    "overlord": null,
+    "ruler": {
+      "name": "Basarab",
+      "regnal": "Basarab I",
+      "house": "Basarab",
+      "born": 1270,
+      "born_approx": true,
+      "spouse": {
+        "name": "Marghita",
+        "born": null,
+        "female": true,
+        "notes": "a Catholic"
+      },
+      "children": [
+        {
+          "name": "Nicholas Alexander",
+          "born": null,
+          "notes": "co-ruler and successor (1352)"
+        },
+        {
+          "name": "Theodora",
+          "born": null,
+          "female": true,
+          "notes": "wife of Ivan Alexander of Bulgaria"
+        }
+      ]
+    },
+    "strength": "Middling: the voivode who destroyed Charles I's army at Posada (1330) ruled through boyars; Hungary still claimed overlordship.",
+    "sources": [
+      "Fine, The Late Medieval Balkans (1987) [standard reference]",
+      "en.wikipedia.org (checked 2026: Stefan Dušan, Ivan Alexander, Stephen II of Bosnia, Basarab I)"
+    ]
+  },
+  {
+    "tag": "BYZ",
+    "name": "Byzantine Empire",
+    "adjective": "Byzantine",
+    "capital": "Constantinople",
+    "realm_type": "household",
+    "succession": "male_preference",
+    "religion": "orthodox",
+    "primary_culture": "greek",
+    "overlord": null,
+    "ruler": {
+      "name": "Andronikos",
+      "regnal": "Andronikos III Palaiologos",
+      "house": "Palaiologos",
+      "born": 1297,
+      "notes": "born 25 March 1297; sole emperor since 1328",
+      "spouse": {
+        "name": "Anna of Savoy",
+        "born": 1306,
+        "female": true
+      },
+      "children": [
+        {
+          "name": "Maria (Irene)",
+          "born": 1327,
+          "female": true,
+          "notes": "betrothed to Michael Asen of Bulgaria"
+        },
+        {
+          "name": "John",
+          "born": 1332,
+          "notes": "born 18 June 1332; later John V"
+        },
+        {
+          "name": "Irene",
+          "born": null,
+          "female": true,
+          "notes": "illegitimate; empress of Trebizond"
+        }
+      ],
+      "kin": [
+        {
+          "name": "John Kantakouzenos",
+          "relation": "megas domestikos, the emperor's closest friend and chief minister",
+          "born": 1292,
+          "born_approx": true
+        },
+        {
+          "name": "Matthew Kantakouzenos",
+          "relation": "son of John",
+          "born": 1325,
+          "born_approx": true
+        },
+        {
+          "name": "Manuel Kantakouzenos",
+          "relation": "son of John",
+          "born": 1326,
+          "born_approx": true
+        },
+        {
+          "name": "Theodore Palaiologos",
+          "relation": "uncle; marquis of Montferrat",
+          "born": 1291
+        },
+        {
+          "name": "Demetrios Palaiologos",
+          "relation": "uncle; despot",
+          "born": null
+        }
+      ]
+    },
+    "strength": "Moderate and shrinking: the emperor still had a tax system, salaried governors (kephalai) and a small army, but pronoia-holding magnates such as Kantakouzenos held vast estates, Asia was lost, and he paid tribute to Orhan for the last Bithynian towns.",
+    "sources": [
+      "Nicol, The Last Centuries of Byzantium 1261–1453 (2nd ed. 1993) [standard reference]",
+      "Prosopographisches Lexikon der Palaiologenzeit [standard reference]",
+      "en.wikipedia.org (checked 2026: Andronikos III, John VI Kantakouzenos, Nikephoros II Orsini)"
+    ]
+  },
+  {
+    "tag": "EPI",
+    "name": "Despotate of Epirus",
+    "adjective": "Epirote",
+    "capital": "Arta",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "orthodox",
+    "primary_culture": "greek",
+    "overlord": null,
+    "ruler": {
+      "name": "Nikephoros",
+      "regnal": "Nikephoros II Orsini",
+      "house": "Orsini (Angeloi of Epirus)",
+      "born": 1328,
+      "born_approx": true,
+      "notes": "a child under the regency of his mother since 1335",
+      "kin": [
+        {
+          "name": "Anna Palaiologina",
+          "relation": "mother and regent; poisoned her husband John II Orsini in 1335",
+          "born": null
+        }
+      ]
+    },
+    "strength": "Weak: a regency in Arta squeezed between Byzantium (which annexed the despotate in 1338–40), the Angevins and Albanian clans.",
+    "sources": [
+      "Nicol, The Last Centuries of Byzantium 1261–1453 (2nd ed. 1993) [standard reference]",
+      "Prosopographisches Lexikon der Palaiologenzeit [standard reference]",
+      "en.wikipedia.org (checked 2026: Andronikos III, John VI Kantakouzenos, Nikephoros II Orsini)"
+    ]
+  },
+  {
+    "tag": "ACH",
+    "name": "Principality of Achaea",
+    "adjective": "Achaean",
+    "capital": "Andravida",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "french",
+    "overlord": "NAP",
+    "ruler": {
+      "name": "Robert",
+      "regnal": "Robert of Taranto",
+      "house": "Anjou-Taranto",
+      "born": 1319,
+      "born_approx": true,
+      "notes": "prince since 1332–33, absentee; born 1319 or 1326; the bailli in 1336–38 was Bertrand des Baux",
+      "kin": [
+        {
+          "name": "Catherine of Valois-Courtenay",
+          "relation": "mother, co-ruler and titular Latin empress; came to the Morea in 1338",
+          "born": 1303
+        },
+        {
+          "name": "Louis of Taranto",
+          "relation": "brother",
+          "born": 1320
+        },
+        {
+          "name": "Philip of Taranto",
+          "relation": "brother",
+          "born": 1329,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Weak: an absentee prince ruling through a bailli; the barons, the archbishop of Patras, Brienne's Argos and the Venetians did much as they liked, while Byzantine Mystras gained ground.",
+    "sources": [
+      "Setton, The Papacy and the Levant vol. 1 (1976) [standard reference]",
+      "Bon, La Morée franque (1969) [standard reference]",
+      "fr/en.wikipedia.org (checked 2026: Principauté d'Achaïe, William II of Athens, Alfonso Fadrique, Nicholas I Sanudo)"
+    ]
+  },
+  {
+    "tag": "ATH",
+    "name": "Duchy of Athens and Neopatras",
+    "adjective": "Catalan",
+    "capital": "Thebes",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "catalan",
+    "overlord": "SIC",
+    "ruler": {
+      "name": "William",
+      "regnal": "William II, duke of Athens and Neopatras",
+      "house": "Barcelona (Sicilian line)",
+      "born": 1312,
+      "notes": "son of Frederick III of Sicily; absentee in Sicily; died 22 Aug 1338",
+      "kin": [
+        {
+          "name": "Frederick III",
+          "relation": "father; king of Sicily",
+          "born": 1272
+        },
+        {
+          "name": "Alfonso Fadrique",
+          "relation": "half-brother; count of Salona, former vicar-general",
+          "born": null
+        }
+      ]
+    },
+    "strength": "Weak at the centre: an absentee duke, a vicar-general and the Catalan Company's councils; the Company's men held the fiefs and fought Brienne's claim.",
+    "sources": [
+      "Setton, The Papacy and the Levant vol. 1 (1976) [standard reference]",
+      "Bon, La Morée franque (1969) [standard reference]",
+      "fr/en.wikipedia.org (checked 2026: Principauté d'Achaïe, William II of Athens, Alfonso Fadrique, Nicholas I Sanudo)"
+    ]
+  },
+  {
+    "tag": "NAX",
+    "name": "Duchy of the Archipelago",
+    "adjective": "Naxiot",
+    "capital": "Naxos",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "venetian",
+    "overlord": "ACH",
+    "ruler": {
+      "name": "Nicholas",
+      "regnal": "Nicholas I Sanudo",
+      "house": "Sanudo",
+      "born": null,
+      "notes": "duke 1323–41; vassal of Achaea, protected by Venice"
+    },
+    "strength": "A Venetian family's island duchy over a Greek population, exposed to Turkish corsairs.",
+    "sources": [
+      "Setton, The Papacy and the Levant vol. 1 (1976) [standard reference]",
+      "Bon, La Morée franque (1969) [standard reference]",
+      "fr/en.wikipedia.org (checked 2026: Principauté d'Achaïe, William II of Athens, Alfonso Fadrique, Nicholas I Sanudo)"
+    ]
+  }
+]

@@ -1,0 +1,1033 @@
+// EAST gazetteer for 1 January 1337 (Poland, Masovia, Lithuania, the Rus lands, the Golden Horde, the Caucasus, Hungary, the Balkans, Byzantium and Latin Greece). See NOTES.md.
+// Regions with population in thousands for 1337 and urban share; totals by area are in NOTES.md.
+[
+  {
+    "id": "pl_krakow",
+    "name": "Kraków land",
+    "population_k": 270,
+    "urban_share": 0.1,
+    "source": "Gieysztor (NCMH 6) gives 1.75 million for Polish lands incl. Silesia and Pomerania in 1320, 2 million by 1370; split by area and settlement density (our allocation)"
+  },
+  {
+    "id": "pl_sandomierz",
+    "name": "Sandomierz land",
+    "population_k": 200,
+    "urban_share": 0.06,
+    "source": "Gieysztor (NCMH 6) gives 1.75 million for Polish lands incl. Silesia and Pomerania in 1320, 2 million by 1370; split by area and settlement density (our allocation)"
+  },
+  {
+    "id": "pl_lublin",
+    "name": "Lublin land",
+    "population_k": 70,
+    "urban_share": 0.04,
+    "source": "Gieysztor (NCMH 6) gives 1.75 million for Polish lands incl. Silesia and Pomerania in 1320, 2 million by 1370; split by area and settlement density (our allocation)"
+  },
+  {
+    "id": "pl_poznan",
+    "name": "Poznań land",
+    "population_k": 200,
+    "urban_share": 0.08,
+    "source": "Gieysztor (NCMH 6) gives 1.75 million for Polish lands incl. Silesia and Pomerania in 1320, 2 million by 1370; split by area and settlement density (our allocation)"
+  },
+  {
+    "id": "pl_kalisz",
+    "name": "Kalisz and Gniezno lands",
+    "population_k": 180,
+    "urban_share": 0.07,
+    "source": "Gieysztor (NCMH 6) gives 1.75 million for Polish lands incl. Silesia and Pomerania in 1320, 2 million by 1370; split by area and settlement density (our allocation)"
+  },
+  {
+    "id": "pl_sieradz",
+    "name": "Sieradz and Wieluń lands",
+    "population_k": 100,
+    "urban_share": 0.05,
+    "source": "Gieysztor (NCMH 6) gives 1.75 million for Polish lands incl. Silesia and Pomerania in 1320, 2 million by 1370; split by area and settlement density (our allocation)"
+  },
+  {
+    "id": "pl_leczyca",
+    "name": "Łęczyca land",
+    "population_k": 60,
+    "urban_share": 0.04,
+    "source": "Gieysztor (NCMH 6) gives 1.75 million for Polish lands incl. Silesia and Pomerania in 1320, 2 million by 1370; split by area and settlement density (our allocation)"
+  },
+  {
+    "id": "pl_kuyavia",
+    "name": "Kuyavia (occupied by the Teutonic Order)",
+    "population_k": 100,
+    "urban_share": 0.07,
+    "source": "Gieysztor (NCMH 6) gives 1.75 million for Polish lands incl. Silesia and Pomerania in 1320, 2 million by 1370; split by area and settlement density (our allocation)"
+  },
+  {
+    "id": "pl_dobrzyn",
+    "name": "Dobrzyń land (occupied by the Teutonic Order)",
+    "population_k": 35,
+    "urban_share": 0.04,
+    "source": "Gieysztor (NCMH 6) gives 1.75 million for Polish lands incl. Silesia and Pomerania in 1320, 2 million by 1370; split by area and settlement density (our allocation)"
+  },
+  {
+    "id": "mz_plock",
+    "name": "Duchy of Płock",
+    "population_k": 110,
+    "urban_share": 0.04,
+    "source": "Gieysztor (NCMH 6) gives 1.75 million for Polish lands incl. Silesia and Pomerania in 1320, 2 million by 1370; split by area and settlement density (our allocation)"
+  },
+  {
+    "id": "mz_czersk",
+    "name": "Duchy of Czersk and Warsaw",
+    "population_k": 130,
+    "urban_share": 0.04,
+    "source": "Gieysztor (NCMH 6) gives 1.75 million for Polish lands incl. Silesia and Pomerania in 1320, 2 million by 1370; split by area and settlement density (our allocation)"
+  },
+  {
+    "id": "mz_rawa",
+    "name": "Duchy of Rawa and Sochaczew",
+    "population_k": 75,
+    "urban_share": 0.03,
+    "source": "Gieysztor (NCMH 6) gives 1.75 million for Polish lands incl. Silesia and Pomerania in 1320, 2 million by 1370; split by area and settlement density (our allocation)"
+  },
+  {
+    "id": "lt_aukstaitija",
+    "name": "Lithuania proper (Vilnius, Trakai, Kernavė)",
+    "population_k": 200,
+    "urban_share": 0.05,
+    "source": "Lithuania c.1340 without Kyiv and Galicia–Volhynia: 0.8–1.2 million in modern estimates; split by area (our allocation)"
+  },
+  {
+    "id": "lt_samogitia",
+    "name": "Samogitia",
+    "population_k": 100,
+    "urban_share": 0.01,
+    "source": "Lithuania c.1340 without Kyiv and Galicia–Volhynia: 0.8–1.2 million in modern estimates; split by area (our allocation)"
+  },
+  {
+    "id": "lt_black_ruthenia",
+    "name": "Black Ruthenia (Navahrudak, Grodno, Slonim)",
+    "population_k": 180,
+    "urban_share": 0.04,
+    "source": "Lithuania c.1340 without Kyiv and Galicia–Volhynia: 0.8–1.2 million in modern estimates; split by area (our allocation)"
+  },
+  {
+    "id": "lt_brest",
+    "name": "Brest and Podlasie",
+    "population_k": 90,
+    "urban_share": 0.04,
+    "source": "Lithuania c.1340 without Kyiv and Galicia–Volhynia: 0.8–1.2 million in modern estimates; split by area (our allocation)"
+  },
+  {
+    "id": "lt_pinsk_turov",
+    "name": "Pinsk and Turov",
+    "population_k": 120,
+    "urban_share": 0.03,
+    "source": "Lithuania c.1340 without Kyiv and Galicia–Volhynia: 0.8–1.2 million in modern estimates; split by area (our allocation)"
+  },
+  {
+    "id": "lt_minsk",
+    "name": "Minsk and Slutsk",
+    "population_k": 90,
+    "urban_share": 0.03,
+    "source": "Lithuania c.1340 without Kyiv and Galicia–Volhynia: 0.8–1.2 million in modern estimates; split by area (our allocation)"
+  },
+  {
+    "id": "lt_polotsk",
+    "name": "Polotsk",
+    "population_k": 150,
+    "urban_share": 0.05,
+    "source": "Lithuania c.1340 without Kyiv and Galicia–Volhynia: 0.8–1.2 million in modern estimates; split by area (our allocation)"
+  },
+  {
+    "id": "lt_vitebsk",
+    "name": "Vitebsk",
+    "population_k": 80,
+    "urban_share": 0.05,
+    "source": "Lithuania c.1340 without Kyiv and Galicia–Volhynia: 0.8–1.2 million in modern estimates; split by area (our allocation)"
+  },
+  {
+    "id": "gv_volhynia",
+    "name": "Volhynia",
+    "population_k": 380,
+    "urban_share": 0.05,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "gv_galicia",
+    "name": "Galicia (Lviv and Halych)",
+    "population_k": 360,
+    "urban_share": 0.05,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "gv_przemysl",
+    "name": "Przemyśl and Sanok lands",
+    "population_k": 160,
+    "urban_share": 0.05,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "gv_chelm_belz",
+    "name": "Chełm and Belz lands",
+    "population_k": 120,
+    "urban_share": 0.04,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_kyiv",
+    "name": "Kyiv land",
+    "population_k": 220,
+    "urban_share": 0.05,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_podolia",
+    "name": "Podolia (Ponyzia)",
+    "population_k": 110,
+    "urban_share": 0.02,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_chernigov",
+    "name": "Chernigov and Seversk lands",
+    "population_k": 230,
+    "urban_share": 0.03,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_bryansk",
+    "name": "Bryansk",
+    "population_k": 140,
+    "urban_share": 0.03,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_upper_oka",
+    "name": "Upper Oka principalities",
+    "population_k": 200,
+    "urban_share": 0.02,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_smolensk",
+    "name": "Smolensk",
+    "population_k": 320,
+    "urban_share": 0.05,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_moscow",
+    "name": "Moscow principality",
+    "population_k": 320,
+    "urban_share": 0.07,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_vladimir",
+    "name": "Vladimir and Pereslavl",
+    "population_k": 280,
+    "urban_share": 0.05,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_nizhny",
+    "name": "Nizhny Novgorod and Gorodets",
+    "population_k": 140,
+    "urban_share": 0.05,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_kostroma",
+    "name": "Kostroma",
+    "population_k": 110,
+    "urban_share": 0.03,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_galich",
+    "name": "Galich-Mersky",
+    "population_k": 80,
+    "urban_share": 0.02,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_beloozero",
+    "name": "Beloozero",
+    "population_k": 60,
+    "urban_share": 0.02,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_rostov",
+    "name": "Rostov and Uglich",
+    "population_k": 210,
+    "urban_share": 0.04,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_yaroslavl",
+    "name": "Yaroslavl",
+    "population_k": 120,
+    "urban_share": 0.04,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_suzdal",
+    "name": "Suzdal",
+    "population_k": 70,
+    "urban_share": 0.04,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_murom",
+    "name": "Murom",
+    "population_k": 60,
+    "urban_share": 0.04,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_tver",
+    "name": "Tver",
+    "population_k": 280,
+    "urban_share": 0.04,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_kashin",
+    "name": "Kashin",
+    "population_k": 70,
+    "urban_share": 0.02,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "ru_ryazan",
+    "name": "Ryazan, Pronsk and Meshchera",
+    "population_k": 360,
+    "urban_share": 0.03,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "nv_novgorod",
+    "name": "Novgorod and its core pyatinas",
+    "population_k": 440,
+    "urban_share": 0.1,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "nv_bezhetsk",
+    "name": "Torzhok and Bezhetsky Verkh",
+    "population_k": 70,
+    "urban_share": 0.04,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "nv_ladoga",
+    "name": "Ladoga, Vod and Izhora",
+    "population_k": 60,
+    "urban_share": 0.03,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "nv_karelia",
+    "name": "Karelia",
+    "population_k": 40,
+    "urban_share": 0.01,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "nv_obonezhye",
+    "name": "Obonezhye and Kargopol",
+    "population_k": 40,
+    "urban_share": 0.01,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "nv_zavolochye",
+    "name": "Zavolochye (Dvina land) and Vologda",
+    "population_k": 80,
+    "urban_share": 0.02,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "nv_tre",
+    "name": "Tre (Kola)",
+    "population_k": 5,
+    "urban_share": 0.0,
+    "source": "Far north: tribal peoples counted in tens of thousands at most (our allocation)"
+  },
+  {
+    "id": "nv_pskov",
+    "name": "Pskov land",
+    "population_k": 130,
+    "urban_share": 0.08,
+    "source": "Rus lands c.1340: 4.5–7 million in modern estimates (low after the Mongol conquest, recovering); we use c.6 million incl. Lithuanian Ruthenia, Galicia–Volhynia and Podolia; split by area and settlement (our allocation)"
+  },
+  {
+    "id": "nr_vyatka",
+    "name": "Vyatka land",
+    "population_k": 40,
+    "urban_share": 0.03,
+    "source": "Far north: tribal peoples counted in tens of thousands at most (our allocation)"
+  },
+  {
+    "id": "nr_vychegda",
+    "name": "Vychegda Perm (Komi)",
+    "population_k": 20,
+    "urban_share": 0.0,
+    "source": "Far north: tribal peoples counted in tens of thousands at most (our allocation)"
+  },
+  {
+    "id": "nr_pechora",
+    "name": "Pechora",
+    "population_k": 6,
+    "urban_share": 0.0,
+    "source": "Far north: tribal peoples counted in tens of thousands at most (our allocation)"
+  },
+  {
+    "id": "nr_great_perm",
+    "name": "Great Perm",
+    "population_k": 20,
+    "urban_share": 0.01,
+    "source": "Far north: tribal peoples counted in tens of thousands at most (our allocation)"
+  },
+  {
+    "id": "nr_yugra",
+    "name": "Yugra",
+    "population_k": 25,
+    "urban_share": 0.0,
+    "source": "Far north: tribal peoples counted in tens of thousands at most (our allocation)"
+  },
+  {
+    "id": "nr_samoyed",
+    "name": "Samoyed tundra",
+    "population_k": 10,
+    "urban_share": 0.0,
+    "source": "Far north: tribal peoples counted in tens of thousands at most (our allocation)"
+  },
+  {
+    "id": "nr_bashkir",
+    "name": "Bashkiria",
+    "population_k": 80,
+    "urban_share": 0.0,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_moldavia",
+    "name": "Moldavian lands (under the Horde)",
+    "population_k": 200,
+    "urban_share": 0.02,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_budjak",
+    "name": "Budjak and the Danube mouths",
+    "population_k": 60,
+    "urban_share": 0.08,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_dnieper",
+    "name": "Pontic steppe (Dniester to Dnieper)",
+    "population_k": 50,
+    "urban_share": 0.02,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_azov_don",
+    "name": "Azov and Don steppe",
+    "population_k": 70,
+    "urban_share": 0.08,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_crimea",
+    "name": "Crimea",
+    "population_k": 250,
+    "urban_share": 0.15,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_lower_volga",
+    "name": "Lower Volga (Sarai)",
+    "population_k": 300,
+    "urban_share": 0.3,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_middle_volga",
+    "name": "Middle Volga steppe (Ukek)",
+    "population_k": 50,
+    "urban_share": 0.08,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_yaik",
+    "name": "Yaik, Emba and Mangyshlak",
+    "population_k": 40,
+    "urban_share": 0.05,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_bolghar",
+    "name": "Volga Bulgaria (Bolghar)",
+    "population_k": 350,
+    "urban_share": 0.08,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_mordva",
+    "name": "Mordvin land (Mokhshi)",
+    "population_k": 150,
+    "urban_share": 0.03,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_mari",
+    "name": "Mari and Udmurt lands",
+    "population_k": 90,
+    "urban_share": 0.0,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_shiban",
+    "name": "Ulus of Shiban (Tobol and Ishim)",
+    "population_k": 70,
+    "urban_share": 0.02,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_white_horde",
+    "name": "Left wing (Ulus of Orda) and Syr Darya",
+    "population_k": 200,
+    "urban_share": 0.05,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_khwarazm",
+    "name": "Northern Khwarazm (Urgench)",
+    "population_k": 300,
+    "urban_share": 0.15,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_terek",
+    "name": "Terek and Kuma (Majar)",
+    "population_k": 80,
+    "urban_share": 0.12,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "gh_kuban",
+    "name": "Kuban steppe",
+    "population_k": 40,
+    "urban_share": 0.0,
+    "source": "Golden Horde: no reliable figures; 2–4 million for the khan's own lands is a common order of magnitude; nomads thin, oases and Volga towns dense (our allocation)"
+  },
+  {
+    "id": "kv_kartli",
+    "name": "Kartli",
+    "population_k": 250,
+    "urban_share": 0.1,
+    "source": "Caucasus c.1330s: Georgia 0.7–1 million after the Mongol century; other figures order of magnitude (our allocation)"
+  },
+  {
+    "id": "kv_kakheti",
+    "name": "Kakheti",
+    "population_k": 120,
+    "urban_share": 0.03,
+    "source": "Caucasus c.1330s: Georgia 0.7–1 million after the Mongol century; other figures order of magnitude (our allocation)"
+  },
+  {
+    "id": "kv_samtskhe",
+    "name": "Samtskhe",
+    "population_k": 130,
+    "urban_share": 0.03,
+    "source": "Caucasus c.1330s: Georgia 0.7–1 million after the Mongol century; other figures order of magnitude (our allocation)"
+  },
+  {
+    "id": "kv_imereti",
+    "name": "Imereti",
+    "population_k": 180,
+    "urban_share": 0.04,
+    "source": "Caucasus c.1330s: Georgia 0.7–1 million after the Mongol century; other figures order of magnitude (our allocation)"
+  },
+  {
+    "id": "kv_svaneti_racha",
+    "name": "Svaneti and Racha",
+    "population_k": 50,
+    "urban_share": 0.0,
+    "source": "Caucasus c.1330s: Georgia 0.7–1 million after the Mongol century; other figures order of magnitude (our allocation)"
+  },
+  {
+    "id": "kv_odishi",
+    "name": "Odishi and Guria",
+    "population_k": 110,
+    "urban_share": 0.01,
+    "source": "Caucasus c.1330s: Georgia 0.7–1 million after the Mongol century; other figures order of magnitude (our allocation)"
+  },
+  {
+    "id": "kv_abkhazia",
+    "name": "Abkhazia",
+    "population_k": 50,
+    "urban_share": 0.02,
+    "source": "Caucasus c.1330s: Georgia 0.7–1 million after the Mongol century; other figures order of magnitude (our allocation)"
+  },
+  {
+    "id": "kv_circassia",
+    "name": "Circassia",
+    "population_k": 200,
+    "urban_share": 0.01,
+    "source": "Caucasus c.1330s: Georgia 0.7–1 million after the Mongol century; other figures order of magnitude (our allocation)"
+  },
+  {
+    "id": "kv_alania",
+    "name": "Alania and the Vainakh highlands",
+    "population_k": 110,
+    "urban_share": 0.0,
+    "source": "Caucasus c.1330s: Georgia 0.7–1 million after the Mongol century; other figures order of magnitude (our allocation)"
+  },
+  {
+    "id": "kv_dagestan",
+    "name": "Dagestan",
+    "population_k": 200,
+    "urban_share": 0.03,
+    "source": "Caucasus c.1330s: Georgia 0.7–1 million after the Mongol century; other figures order of magnitude (our allocation)"
+  },
+  {
+    "id": "kv_shirvan",
+    "name": "Shirvan",
+    "population_k": 300,
+    "urban_share": 0.08,
+    "source": "Caucasus c.1330s: Georgia 0.7–1 million after the Mongol century; other figures order of magnitude (our allocation)"
+  },
+  {
+    "id": "kv_trebizond",
+    "name": "Empire of Trebizond",
+    "population_k": 220,
+    "urban_share": 0.08,
+    "source": "Caucasus c.1330s: Georgia 0.7–1 million after the Mongol century; other figures order of magnitude (our allocation)"
+  },
+  {
+    "id": "hu_centre",
+    "name": "Buda, Esztergom and Fehérvár",
+    "population_k": 220,
+    "urban_share": 0.1,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "hu_transdanubia_nw",
+    "name": "North-western Transdanubia",
+    "population_k": 250,
+    "urban_share": 0.06,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "hu_transdanubia_s",
+    "name": "Southern Transdanubia",
+    "population_k": 260,
+    "urban_share": 0.03,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "hu_upper_west",
+    "name": "Western Upper Hungary and the mining towns",
+    "population_k": 280,
+    "urban_share": 0.07,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "hu_upper_east",
+    "name": "Eastern Upper Hungary (Kassa, Szepes, Ung)",
+    "population_k": 230,
+    "urban_share": 0.07,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "hu_tisza_north",
+    "name": "Eger, Szatmár and Máramaros",
+    "population_k": 180,
+    "urban_share": 0.04,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "hu_plain",
+    "name": "Great Plain and the Cuman lands",
+    "population_k": 200,
+    "urban_share": 0.04,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "hu_bihar",
+    "name": "Bihar, Békés and Arad",
+    "population_k": 160,
+    "urban_share": 0.03,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "hu_temes",
+    "name": "Temes, Csanád and Krassó",
+    "population_k": 130,
+    "urban_share": 0.03,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "hu_srem_macso",
+    "name": "Szerém, Valkó and the banate of Macsó",
+    "population_k": 120,
+    "urban_share": 0.04,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "tr_counties",
+    "name": "Transylvania: the counties",
+    "population_k": 270,
+    "urban_share": 0.04,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "tr_szekely",
+    "name": "Székely land",
+    "population_k": 60,
+    "urban_share": 0.02,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "tr_saxon",
+    "name": "Saxon seats, Burzenland and Bistritz",
+    "population_k": 90,
+    "urban_share": 0.15,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "hr_slavonia",
+    "name": "Slavonia",
+    "population_k": 200,
+    "urban_share": 0.04,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "hr_croatia",
+    "name": "Croatia",
+    "population_k": 180,
+    "urban_share": 0.03,
+    "source": "Hungary before the Black Death: 2–3 million (Engel, Realm of St Stephen, nearer 2; others 3); we use c.2.45 million for Hungary and Transylvania and 0.38 million for Croatia–Slavonia (our allocation)"
+  },
+  {
+    "id": "dl_dalmatia",
+    "name": "Venetian Dalmatia and the islands",
+    "population_k": 80,
+    "urban_share": 0.3,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "dl_ragusa",
+    "name": "Ragusa",
+    "population_k": 25,
+    "urban_share": 0.25,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "bs_bosnia",
+    "name": "Bosnia proper",
+    "population_k": 130,
+    "urban_share": 0.02,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "bs_usora",
+    "name": "Usora and Soli",
+    "population_k": 70,
+    "urban_share": 0.02,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "bs_donji_kraji",
+    "name": "Donji Kraji",
+    "population_k": 70,
+    "urban_share": 0.01,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "bs_hum",
+    "name": "Hum and Završje",
+    "population_k": 90,
+    "urban_share": 0.03,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "sr_raska",
+    "name": "Raška and the northern lands",
+    "population_k": 180,
+    "urban_share": 0.03,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "sr_morava",
+    "name": "Morava and Niš",
+    "population_k": 150,
+    "urban_share": 0.02,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "sr_kosovo",
+    "name": "Kosovo and Metohija",
+    "population_k": 170,
+    "urban_share": 0.07,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "sr_zeta",
+    "name": "Zeta and the coast",
+    "population_k": 110,
+    "urban_share": 0.1,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "sr_trebinje",
+    "name": "Travunia and the upper Drina",
+    "population_k": 50,
+    "urban_share": 0.02,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "sr_skopje",
+    "name": "Skopje and the upper Vardar",
+    "population_k": 190,
+    "urban_share": 0.05,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "sr_new",
+    "name": "Macedonian lands won from Byzantium (1334)",
+    "population_k": 180,
+    "urban_share": 0.06,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "al_durazzo",
+    "name": "Durazzo",
+    "population_k": 25,
+    "urban_share": 0.25,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "al_mat",
+    "name": "Mat and Kruja",
+    "population_k": 60,
+    "urban_share": 0.01,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "al_berat",
+    "name": "Berat, Valona and the Myzeqe",
+    "population_k": 100,
+    "urban_share": 0.05,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "bg_tarnovo",
+    "name": "Tarnovo and the Balkan foothills",
+    "population_k": 230,
+    "urban_share": 0.07,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "bg_danube",
+    "name": "Bulgarian Danube",
+    "population_k": 100,
+    "urban_share": 0.04,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "bg_vidin",
+    "name": "Vidin and the Timok",
+    "population_k": 120,
+    "urban_share": 0.04,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "bg_sofia",
+    "name": "Sredets (Sofia) basin",
+    "population_k": 120,
+    "urban_share": 0.04,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "bg_thrace",
+    "name": "Bulgarian Thrace and the Black Sea towns",
+    "population_k": 110,
+    "urban_share": 0.06,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "bg_dobruja",
+    "name": "Varna and Dobruja",
+    "population_k": 120,
+    "urban_share": 0.06,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "wl_muntenia",
+    "name": "Wallachia east of the Olt",
+    "population_k": 280,
+    "urban_share": 0.01,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "wl_oltenia",
+    "name": "Oltenia and Severin",
+    "population_k": 120,
+    "urban_share": 0.01,
+    "source": "Balkans c.1330s: 4–5 million (McEvedy and Jones scale); split by area and towns (our allocation)"
+  },
+  {
+    "id": "by_constantinople",
+    "name": "Constantinople and suburbs",
+    "population_k": 170,
+    "urban_share": 0.55,
+    "source": "Byzantium after the loss of Asia Minor: c.1.5–2 million (Laiou ed., Economic History of Byzantium, order of magnitude); Constantinople 70–100k; split by area (our allocation)"
+  },
+  {
+    "id": "by_thrace_east",
+    "name": "Eastern Thrace",
+    "population_k": 200,
+    "urban_share": 0.07,
+    "source": "Byzantium after the loss of Asia Minor: c.1.5–2 million (Laiou ed., Economic History of Byzantium, order of magnitude); Constantinople 70–100k; split by area (our allocation)"
+  },
+  {
+    "id": "by_thrace_maritsa",
+    "name": "Maritsa valley and Philippopolis",
+    "population_k": 220,
+    "urban_share": 0.11,
+    "source": "Byzantium after the loss of Asia Minor: c.1.5–2 million (Laiou ed., Economic History of Byzantium, order of magnitude); Constantinople 70–100k; split by area (our allocation)"
+  },
+  {
+    "id": "by_rhodope",
+    "name": "Rhodope coast",
+    "population_k": 110,
+    "urban_share": 0.03,
+    "source": "Byzantium after the loss of Asia Minor: c.1.5–2 million (Laiou ed., Economic History of Byzantium, order of magnitude); Constantinople 70–100k; split by area (our allocation)"
+  },
+  {
+    "id": "by_strymon",
+    "name": "Serres and the Strymon",
+    "population_k": 140,
+    "urban_share": 0.08,
+    "source": "Byzantium after the loss of Asia Minor: c.1.5–2 million (Laiou ed., Economic History of Byzantium, order of magnitude); Constantinople 70–100k; split by area (our allocation)"
+  },
+  {
+    "id": "by_thessalonica",
+    "name": "Thessalonica, Chalkidiki and Athos",
+    "population_k": 170,
+    "urban_share": 0.25,
+    "source": "Byzantium after the loss of Asia Minor: c.1.5–2 million (Laiou ed., Economic History of Byzantium, order of magnitude); Constantinople 70–100k; split by area (our allocation)"
+  },
+  {
+    "id": "by_west_macedonia",
+    "name": "Western Macedonia",
+    "population_k": 120,
+    "urban_share": 0.05,
+    "source": "Byzantium after the loss of Asia Minor: c.1.5–2 million (Laiou ed., Economic History of Byzantium, order of magnitude); Constantinople 70–100k; split by area (our allocation)"
+  },
+  {
+    "id": "by_thessaly",
+    "name": "Thessaly",
+    "population_k": 180,
+    "urban_share": 0.06,
+    "source": "Byzantium after the loss of Asia Minor: c.1.5–2 million (Laiou ed., Economic History of Byzantium, order of magnitude); Constantinople 70–100k; split by area (our allocation)"
+  },
+  {
+    "id": "by_ioannina",
+    "name": "Ioannina",
+    "population_k": 60,
+    "urban_share": 0.07,
+    "source": "Byzantium after the loss of Asia Minor: c.1.5–2 million (Laiou ed., Economic History of Byzantium, order of magnitude); Constantinople 70–100k; split by area (our allocation)"
+  },
+  {
+    "id": "by_morea",
+    "name": "Byzantine Morea",
+    "population_k": 110,
+    "urban_share": 0.08,
+    "source": "Byzantium after the loss of Asia Minor: c.1.5–2 million (Laiou ed., Economic History of Byzantium, order of magnitude); Constantinople 70–100k; split by area (our allocation)"
+  },
+  {
+    "id": "by_islands",
+    "name": "Byzantine Aegean islands",
+    "population_k": 110,
+    "urban_share": 0.1,
+    "source": "Byzantium after the loss of Asia Minor: c.1.5–2 million (Laiou ed., Economic History of Byzantium, order of magnitude); Constantinople 70–100k; split by area (our allocation)"
+  },
+  {
+    "id": "by_asia",
+    "name": "Byzantine remnants in Asia",
+    "population_k": 40,
+    "urban_share": 0.2,
+    "source": "Byzantium after the loss of Asia Minor: c.1.5–2 million (Laiou ed., Economic History of Byzantium, order of magnitude); Constantinople 70–100k; split by area (our allocation)"
+  },
+  {
+    "id": "ep_arta",
+    "name": "Despotate of Epirus (Arta and Aetolia)",
+    "population_k": 90,
+    "urban_share": 0.05,
+    "source": "Byzantium after the loss of Asia Minor: c.1.5–2 million (Laiou ed., Economic History of Byzantium, order of magnitude); Constantinople 70–100k; split by area (our allocation)"
+  },
+  {
+    "id": "la_ionian",
+    "name": "Angevin Ionian islands and coast",
+    "population_k": 55,
+    "urban_share": 0.13,
+    "source": "Latin Greece and the Venetian islands: order-of-magnitude estimates (Bon, Jacoby for Crete c.200k); our allocation"
+  },
+  {
+    "id": "la_achaea",
+    "name": "Principality of Achaea",
+    "population_k": 100,
+    "urban_share": 0.09,
+    "source": "Latin Greece and the Venetian islands: order-of-magnitude estimates (Bon, Jacoby for Crete c.200k); our allocation"
+  },
+  {
+    "id": "la_corinth_argos",
+    "name": "Corinth, Argos and Nauplia",
+    "population_k": 35,
+    "urban_share": 0.15,
+    "source": "Latin Greece and the Venetian islands: order-of-magnitude estimates (Bon, Jacoby for Crete c.200k); our allocation"
+  },
+  {
+    "id": "la_venetian_morea",
+    "name": "Modon and Coron",
+    "population_k": 15,
+    "urban_share": 0.35,
+    "source": "Latin Greece and the Venetian islands: order-of-magnitude estimates (Bon, Jacoby for Crete c.200k); our allocation"
+  },
+  {
+    "id": "la_athens",
+    "name": "Attica and Boeotia",
+    "population_k": 60,
+    "urban_share": 0.16,
+    "source": "Latin Greece and the Venetian islands: order-of-magnitude estimates (Bon, Jacoby for Crete c.200k); our allocation"
+  },
+  {
+    "id": "la_neopatras",
+    "name": "Neopatras and Salona",
+    "population_k": 35,
+    "urban_share": 0.12,
+    "source": "Latin Greece and the Venetian islands: order-of-magnitude estimates (Bon, Jacoby for Crete c.200k); our allocation"
+  },
+  {
+    "id": "la_negroponte",
+    "name": "Negroponte",
+    "population_k": 35,
+    "urban_share": 0.12,
+    "source": "Latin Greece and the Venetian islands: order-of-magnitude estimates (Bon, Jacoby for Crete c.200k); our allocation"
+  },
+  {
+    "id": "la_archipelago",
+    "name": "Cyclades",
+    "population_k": 35,
+    "urban_share": 0.08,
+    "source": "Latin Greece and the Venetian islands: order-of-magnitude estimates (Bon, Jacoby for Crete c.200k); our allocation"
+  },
+  {
+    "id": "la_crete",
+    "name": "Venetian Crete, Cerigo and Karpathos",
+    "population_k": 190,
+    "urban_share": 0.12,
+    "source": "Latin Greece and the Venetian islands: order-of-magnitude estimates (Bon, Jacoby for Crete c.200k); our allocation"
+  }
+]
