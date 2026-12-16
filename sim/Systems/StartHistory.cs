@@ -109,16 +109,111 @@ public sealed partial class Simulation
             });
         }
         BondsChanged();
-        ApplyLordships(Data.Lordships);
+        NameHistoryLords();
+    }
+
+    // ------------------------------------------------------------------ lordships (history/lordships.json, realms.json)
+
+    /// <summary>Lords made from a world's lordships at this new game, by lord id (not saved: used once, at the start).</summary>
+    Dictionary<int, LordshipSetup>? historyLords;
+
+    /// <summary>A world's own realm types (history/realms.json) over the ones drawn by culture. Draws nothing.</summary>
+    void HistoryRealmTypes()
+    {
+        if (Data.RealmStart.Count == 0) return;
+        foreach (var c in State.Countries)
+            if (Data.RealmStart.TryGetValue(c.Tag, out var rs) && rs.Type != null && Data.RealmTypes.TryGet(rs.Type, out _))
+                RealmOf(c.Id).Type = rs.Type;
     }
 
     /// <summary>
-    /// Hands the start's great fiefs to the realm system. To be filled when lords are merged: create each lordship's
-    /// lord (its head, or the ruler of <see cref="LordshipSetup.HeadRules"/>), its seat and provinces under
-    /// <see cref="LordshipSetup.Realm"/>, and move any homage that names it as its fief from the realm to the fief.
-    /// Until then the lordships are loaded and validated only.
+    /// The world's lordships inside one country become its lords (called by <see cref="PlanRealms"/> before the realm's
+    /// own cut, so their houses grow through the years before the start like any lord's). Each holds the provinces the
+    /// gazetteer's places decide, inside its realm and never the capital; its seat is the gazetteer's seat if it is
+    /// among them. Returns the provinces they hold and the provinces that start in the domain, or nulls (the fictional
+    /// world: nothing is drawn or changed).
     /// </summary>
-    void ApplyLordships(IReadOnlyList<LordshipSetup> lordships)
+    (HashSet<int>? Taken, HashSet<int>? Crown, double? DomainShare) PlanHistoryLordships(int c, RealmTypeDef rt)
     {
+        if (Data.Lordships.Count == 0 && Data.RealmStart.Count == 0) return (null, null, null);
+        var country = State.Countries[c];
+        HashSet<int>? crown = Data.RealmStart.TryGetValue(country.Tag, out var rs) && rs.CrownProvinces.Count > 0
+            ? new HashSet<int>(rs.CrownProvinces.Where(p => State.Provinces[p].Owner == c)) : null;
+        var taken = new HashSet<int>();
+        historyLords ??= new Dictionary<int, LordshipSetup>();
+        foreach (var ls in Data.Lordships)
+        {
+            if (ls.Realm != country.Tag) continue;
+            var provs = ls.Provinces.Where(p => p >= 0 && p < Map.Count && State.Provinces[p].Owner == c && p != country.Capital && !taken.Contains(p))
+                .Distinct().OrderBy(p => p).ToList();
+            if (provs.Count == 0) { StartHistoryNotes.Add($"lordship {ls.Id} ({ls.Name}): no province of {country.Tag} left to hold"); continue; }
+            int seat = provs.Contains(ls.SeatProvince) ? ls.SeatProvince
+                : provs.OrderByDescending(p => TotalPop(p)).ThenBy(p => p).First();
+            var (culture, religion) = MajorityOf(seat);
+            if (culture < 0) { culture = country.PrimaryCulture; religion = country.Religion; }
+            // Church lands, chartered towns and the Orders are lords for now; their own systems (agent/church,
+            // agent/towns) will take them over here, one call per kind, from the seat, provinces and head.
+            var founder = Generator.FoundHouse(c, CR.Generation.FounderMinAge, CR.Generation.FounderMaxAge, culture, religion);
+            var lord = NewLord(founder.House, c, seat, rt);
+            plannedLordships!.Add((lord.Id, provs));
+            historyLords[lord.Id] = ls;
+            foreach (int p in provs) taken.Add(p);
+        }
+        // A country the world gives neither lordships nor crown land is cut as in any world.
+        return (taken.Count > 0 ? taken : null, crown, rs?.DomainShare);
+    }
+
+    /// <summary>
+    /// After the start: each lord made from a world's lordship takes the gazetteer's house name and its head the
+    /// gazetteer's given name, and his birth year where his family allows it (parents at least 16 years older,
+    /// children at least 16 years younger). Lists what was left generated in <see cref="StartHistoryNotes"/>.
+    /// </summary>
+    void NameHistoryLords()
+    {
+        if (historyLords == null) return;
+        int named = 0, born = 0, foreignHeads = 0;
+        var kinds = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var offices = new List<string>();
+        foreach (var (id, ls) in historyLords.OrderBy(kv => kv.Key))
+        {
+            var l = State.Realm.Lords[id];
+            if (!l.Alive) continue;
+            if (ls.Kind != "lay") kinds[ls.Kind] = kinds.GetValueOrDefault(ls.Kind) + 1;
+            if (!ls.Hereditary) offices.Add(ls.Id);
+            // A house the gazetteer names; church lands, towns and Orders without one keep the generated name.
+            if (HouseById(l.House) is { } house && !string.IsNullOrWhiteSpace(ls.House))
+                house.Name = ls.House!;
+            // A lordship whose head rules another realm (Gascony and Ponthieu: Edward III) is held by that ruler's
+            // house: it passes with that crown, and "a lord whose head wears another crown does not rise".
+            if (ls.HeadRules != null && ls.HeadRules != State.Countries[l.Realm].Tag)
+            {
+                int other = State.Countries.FindIndex(x => x.Tag == ls.HeadRules && x.Alive);
+                if (other >= 0 && Ch(State.Countries[other].Ruler) is { Alive: true, Female: false } ruler && HouseById(ruler.House)?.Head == ruler.Id)
+                {
+                    l.House = ruler.House;
+                    l.Head = ruler.Id;
+                    l.Loyalty = Loyalty(l);
+                    foreignHeads++;
+                    continue;
+                }
+                StartHistoryNotes.Add($"lordship {ls.Id} ({ls.Name}): its head rules {ls.HeadRules}, whose ruler is not the head of a house; held by a house of its own");
+            }
+            if (Ch(l.Head) is not { } head || ls.HeadName == null) continue;
+            head.Name = ls.HeadName;
+            named++;
+            if (ls.HeadBorn is int year && year > 1000)
+            {
+                int day = Date.Of(year, 7, 1).Days;
+                bool parentsOk = (Ch(head.Father) is not { } f || f.Birth + 16 * 365 <= day) && (Ch(head.Mother) is not { } m || m.Birth + 14 * 365 <= day);
+                bool childrenOk = head.Children.All(k => Ch(k) is not { } kid || kid.Birth >= day + 16 * 365);
+                if (parentsOk && childrenOk && day <= State.Day - 16 * 365) { head.Birth = day; born++; }
+            }
+        }
+        StartHistoryNotes.Add($"lordships: {historyLords.Count} lords made from the world's lordships; {named} heads named, {born} with their birth year, " +
+                              $"{foreignHeads} held by the ruler of another realm; " +
+                              $"loaded as ordinary lords until their systems take them: {string.Join(", ", kinds.Select(kv => $"{kv.Value} {kv.Key}"))}; " +
+                              $"{offices.Count} not hereditary in the gazetteer (inheriting for now)");
+        historyLords = null;
+        RealmChanged();
     }
 }

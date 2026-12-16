@@ -37,6 +37,8 @@ public sealed class GzPolity
     public string? Overlord;
     public bool Empire;
     public GzPerson? Ruler;
+    /// <summary>The crown's domain as a share of people, from src/domains_1337.json (research figures), or null.</summary>
+    [JsonIgnore] public double? DomainShare;
     /// <summary>Rulers of each name before the 1337 ruler ({"Edward": 2, "Henry": 3}); src/regnal_1337.json fills the rest.</summary>
     public Dictionary<string, int>? RegnalBefore;
     [JsonConverter(typeof(FlexString))] public string? Strength;
@@ -64,6 +66,7 @@ public sealed class GzPlace
     public string Kind = "rural";
     public double Pop;
     public bool Port;
+    [JsonConverter(typeof(FlexString))] public string? Notes;
     [JsonIgnore] public string Region = "";
 
     /// <summary>Rank for "the main place of a province": cities over towns over castles over rural anchors, then size.</summary>
@@ -178,6 +181,11 @@ public sealed class Gazetteer
                     foreach (var (name, v) in counts)
                         if (v is JsonValue jv && jv.TryGetValue<int>(out int n)) p.RegnalBefore.TryAdd(name, n);
                 }
+        var domainsPath = Path.Combine(srcDir, "domains_1337.json");
+        if (File.Exists(domainsPath) && JsonNode.Parse(File.ReadAllText(domainsPath), documentOptions: Json.Doc) is JsonObject domains)
+            foreach (var p in gz.Polities)
+                if (domains[p.Tag]?["domain_share"] is JsonValue dv && dv.TryGetValue<double>(out double share) && share is > 0 and < 1)
+                    p.DomainShare = share;
         return gz;
     }
 

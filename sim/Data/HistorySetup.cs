@@ -102,12 +102,46 @@ public sealed class LordshipSetup
     public JsonNode? Head;
     /// <summary>Tag of the realm whose ruler is the head (Gascony: ENG), if the head rules a realm.</summary>
     public string? HeadRules;
+    /// <summary>The head's given name and birth year, where the gazetteer has them.</summary>
+    public string? HeadName;
+    public int? HeadBorn;
     public List<int> Provinces = new();
+}
+
+// ---------------------------------------------------------------------- history/realms.json
+
+/// <summary>A country's realm at the start (history/realms.json, optional, by tag): its realm type, instead of the
+/// one drawn by culture, and provinces that start in the crown's domain.</summary>
+public sealed class RealmStartSetup
+{
+    /// <summary>A realm type id (common/realm_types), or null to keep the drawn one.</summary>
+    public string? Type;
+    /// <summary>The domain's share of the realm's people at the start, instead of the realm type's (research figures).</summary>
+    public double? DomainShare;
+    public List<int> CrownProvinces = new();
 }
 
 public static class HistorySetupData
 {
-    public const string DiplomacyPath = "history/diplomacy.json", LordshipsPath = "history/lordships.json";
+    public const string DiplomacyPath = "history/diplomacy.json", LordshipsPath = "history/lordships.json", RealmsPath = "history/realms.json";
+
+    public static Dictionary<string, RealmStartSetup> LoadRealms(IDataSource src, List<string> errors) =>
+        Load<Dictionary<string, RealmStartSetup>>(src, RealmsPath, errors) ?? new();
+
+    /// <summary>Checks history/realms.json: known tags and realm types, land provinces of the country.</summary>
+    public static void ValidateRealms(Dictionary<string, RealmStartSetup> realms, ScenarioDef sc, IReadOnlyList<string> realmTypes, Sim.Map.MapData map, List<string> errors)
+    {
+        var owned = sc.Countries.ToDictionary(c => c.Tag, c => new HashSet<int>(c.Provinces));
+        foreach (var (tag, r) in realms.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+        {
+            string who = $"{RealmsPath}: {tag}";
+            if (!owned.TryGetValue(tag, out var provs)) { errors.Add($"{who}: unknown country"); continue; }
+            if (r.DomainShare is { } ds && !(ds > 0 && ds < 1)) errors.Add($"{who}: domain_share must lie between 0 and 1");
+            if (r.Type != null && !realmTypes.Contains(r.Type)) errors.Add($"{who}: unknown realm type '{r.Type}' (common/realm_types: {string.Join(", ", realmTypes)})");
+            foreach (int p in r.CrownProvinces)
+                if (!provs.Contains(p)) errors.Add($"{who}: crown province {p} is not the country's");
+        }
+    }
 
     static readonly string[] Aims = { "conquest", "claim", "tribute", "subjugation", "humble", "independence" };
 

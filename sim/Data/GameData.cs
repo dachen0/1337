@@ -44,6 +44,8 @@ public sealed class GameData
     public DiplomacySetup StartDiplomacy = new();
     /// <summary>Great fiefs at the start date (history/lordships.json, optional; handed to the realm system).</summary>
     public List<LordshipSetup> Lordships = new();
+    /// <summary>Realm types and crown provinces at the start (history/realms.json, optional, by tag).</summary>
+    public Dictionary<string, RealmStartSetup> RealmStart = new();
     public List<string> ModIds = new();
     /// <summary>Id of the world the data was loaded from (worlds/&lt;id&gt;/); null for the fictional default.</summary>
     public string? WorldId;
@@ -91,6 +93,7 @@ public sealed class GameData
         g.ScenarioCharacters = CharacterData.LoadScenario(src, errors);
         g.StartDiplomacy = HistorySetupData.LoadDiplomacy(src, errors);
         g.Lordships = HistorySetupData.LoadLordships(src, errors);
+        g.RealmStart = HistorySetupData.LoadRealms(src, errors);
         int nulls = errors.Count;
         ReportNulls(g.Scenario, "history/setup.json", errors);
         ReportNulls(g.ScenarioCharacters, "history/characters.json", errors);
@@ -99,6 +102,7 @@ public sealed class GameData
         g.Validate(errors);
         g.ValidateDiseases(errors);
         HistorySetupData.Validate(g.StartDiplomacy, g.Lordships, g.Scenario, g.Map, errors);
+        HistorySetupData.ValidateRealms(g.RealmStart, g.Scenario, g.RealmTypes.All.Select(t => t.Id).ToList(), g.Map, errors);
         if (errors.Count > 0) throw new DataException(errors);
         g.ComputeTravelTimes();
         return g;

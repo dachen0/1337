@@ -57,7 +57,6 @@
     ],
     "house_names": [
       "Tskhumi",
-      "none",
       "Copa",
       "Matrega"
     ]
@@ -240,7 +239,6 @@
       "Sofia"
     ],
     "house_names": [
-      "none",
       "Bavandid",
       "Hazaraspid",
       "Hormuzi maliks",
@@ -299,7 +297,8 @@
       "Jiroft",
       "Jizzakh",
       "Jurjan",
-      "Kabul"
+      "Kabul",
+      "Kandahar"
     ]
   },
   "albanian": {
@@ -1045,7 +1044,6 @@
     "house_names": [
       "Avar nutsals",
       "Khunzakh",
-      "none",
       "utsmis of Kaitag",
       "Kala-Koreysh",
       "Kubachi",
@@ -1163,7 +1161,6 @@
       "Muzaffarid",
       "Paduspanid",
       "Shabankara",
-      "none",
       "Alamut",
       "Amadiya",
       "Gerger",
@@ -1210,7 +1207,8 @@
       "Jiroft",
       "Jizzakh",
       "Jurjan",
-      "Kabul"
+      "Kabul",
+      "Kandahar"
     ]
   },
   "badawi": {
@@ -1361,7 +1359,6 @@
       "Muzaffarid",
       "Paduspanid",
       "Shabankara",
-      "none",
       "Alamut",
       "Amadiya",
       "Gerger",
@@ -1407,7 +1404,8 @@
       "Jajarm",
       "Jazirat ibn Umar",
       "Jiroft",
-      "Jizzakh"
+      "Jizzakh",
+      "Jurjan"
     ]
   },
   "bamana": {
@@ -2927,7 +2925,6 @@
       "Sofia"
     ],
     "house_names": [
-      "none",
       "Copa",
       "Matrega",
       "Tskhumi"
@@ -3576,7 +3573,6 @@
       "Kala-Koreysh",
       "Kubachi",
       "Avar nutsals",
-      "none",
       "Khunzakh",
       "Kumukh"
     ]
@@ -5363,7 +5359,6 @@
       "Muzaffarid",
       "Paduspanid",
       "Shabankara",
-      "none",
       "Amadiya",
       "Gerger",
       "Abarquh",
@@ -5407,7 +5402,8 @@
       "Jajarm",
       "Jazirat ibn Umar",
       "Jiroft",
-      "Jizzakh"
+      "Jizzakh",
+      "Jurjan"
     ]
   },
   "gothic": {
@@ -6638,7 +6634,6 @@
       "Muzaffarid",
       "Paduspanid",
       "Shabankara",
-      "none",
       "Alamut",
       "Amadiya",
       "Gerger",
@@ -6686,7 +6681,8 @@
       "Jiroft",
       "Jizzakh",
       "Jurjan",
-      "Kabul"
+      "Kabul",
+      "Kandahar"
     ]
   },
   "jola": {
@@ -7151,7 +7147,6 @@
       "Muzaffarid",
       "Paduspanid",
       "Shabankara",
-      "none",
       "Alamut",
       "Amadiya",
       "Gerger",
@@ -7194,7 +7189,8 @@
       "Isfizar",
       "Jahrom",
       "Jajarm",
-      "Jazirat ibn Umar"
+      "Jazirat ibn Umar",
+      "Jiroft"
     ]
   },
   "kipchak": {
@@ -7530,7 +7526,6 @@
     "house_names": [
       "Kumukh",
       "Avar nutsals",
-      "none",
       "utsmis of Kaitag",
       "Kala-Koreysh",
       "Khunzakh",
@@ -7898,7 +7893,6 @@
     ],
     "house_names": [
       "Avar nutsals",
-      "none",
       "utsmis of Kaitag",
       "Kala-Koreysh",
       "Khunzakh",
@@ -9684,8 +9678,8 @@
       "Sofia"
     ],
     "house_names": [
-      "none",
       "Rurikids",
+      "none",
       "Izborsk",
       "Orekhov",
       "Porkhov",
@@ -9838,7 +9832,6 @@
       "Muzaffarid",
       "Paduspanid",
       "Shabankara",
-      "none",
       "Alamut",
       "Amadiya",
       "Gerger",
@@ -9885,7 +9878,8 @@
       "Jazirat ibn Umar",
       "Jiroft",
       "Jizzakh",
-      "Jurjan"
+      "Jurjan",
+      "Kabul"
     ]
   },
   "permyak": {
@@ -12120,7 +12114,6 @@
       "Muzaffarid",
       "Paduspanid",
       "Shabankara",
-      "none",
       "Alamut",
       "Amadiya",
       "Gerger",
@@ -12165,7 +12158,8 @@
       "Jazirat ibn Umar",
       "Jiroft",
       "Jizzakh",
-      "Jurjan"
+      "Jurjan",
+      "Kabul"
     ]
   },
   "sicilian": {
