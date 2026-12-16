@@ -1,0 +1,288 @@
+using System.Text;
+using Sim;
+using Sim.State;
+
+/// <summary>
+/// Epidemic statistics for long headless runs (run --disease): per decade outbreaks, deaths and population, and
+/// for each disease when and where it first arrived, how fast it crossed the continent, how many it killed in the
+/// first wave (overall, by place and by class), how long a local wave lasted and how often it came back.
+/// </summary>
+sealed class DiseaseStats
+{
+    sealed record Rec(int Disease, int Province, int Country, int Start, int End, int Peak, OutbreakRoute Route, int Source,
+                      double Deaths, double Pop0, double S0, double[] DeathsByClass, double[] PopByClass0);
+
+    readonly Simulation sim;
+    readonly int startYear;
+    readonly List<Rec> done = new();
+    readonly Dictionary<Outbreak, double[]> popAtStart = new(ReferenceEqualityComparer.Instance);
+    readonly int[][] firstStart;                       // [disease][province] first outbreak start day
+    readonly double[][] popAtArrival;                  // [disease][province] pop when the disease first arrived on the map
+    readonly List<(int Decade, int Disease, bool Significant)> starts = new();
+    readonly List<(int Year, double Pop)> popByDecade = new();
+    // Country waves as the sim sees them: from the first outbreak in a country to the end of its last one.
+    sealed class CWave { public int Country, Disease, Start, End, N; public double Pop, Deaths; }
+    readonly Dictionary<(int, int), CWave> openWaves = new();
+    readonly List<CWave> closedWaves = new();
+
+    public DiseaseStats(Simulation sim)
+    {
+        this.sim = sim;
+        startYear = sim.Date.Year;
+        int nd = sim.Data.Diseases.Count, n = sim.Map.Count;
+        firstStart = new int[nd][];
+        popAtArrival = new double[nd][];
+        for (int d = 0; d < nd; d++) { firstStart[d] = Enumerable.Repeat(-1, n).ToArray(); }
+        sim.OutbreakObserver = Observe;
+    }
+
+    void Observe(Outbreak o, OutbreakPhase phase)
+    {
+        if (phase == OutbreakPhase.Started)
+        {
+            var byClass = new double[sim.Data.PopClasses.Count];
+            foreach (var g in sim.State.Provinces[o.Province].Pops) byClass[g.Class] += g.Size;
+            popAtStart[o] = byClass;
+            if (popAtArrival[o.Disease] == null)
+                popAtArrival[o.Disease] = Enumerable.Range(0, sim.Map.Count).Select(p => sim.Map.Provinces[p].Sea ? 0 : sim.TotalPop(p)).ToArray();
+            if (firstStart[o.Disease][o.Province] < 0) firstStart[o.Disease][o.Province] = o.StartDay;
+            if (o.Country >= 0)
+            {
+                if (!openWaves.TryGetValue((o.Disease, o.Country), out var w))
+                    openWaves[(o.Disease, o.Country)] = w = new CWave { Country = o.Country, Disease = o.Disease, Start = o.StartDay, Pop = sim.CountryPopulation(o.Country) };
+                w.N++;
+            }
+            return;
+        }
+        if (o.Country >= 0 && openWaves.TryGetValue((o.Disease, o.Country), out var cw))
+        {
+            cw.Deaths += o.Deaths;
+            if (--cw.N <= 0) { cw.End = sim.State.Day; closedWaves.Add(cw); openWaves.Remove((o.Disease, o.Country)); }
+        }
+        popAtStart.Remove(o, out var pop0);
+        done.Add(new Rec(o.Disease, o.Province, o.Country, o.StartDay, sim.State.Day, o.PeakDay, o.Route, o.Source, o.Deaths, o.Pop0, o.S0,
+                         o.DeathsByClass.ToArray(), pop0 ?? new double[sim.Data.PopClasses.Count]));
+        starts.Add(((new Date(o.StartDay).Year - startYear) / 10, o.Disease, o.Pop0 > 0 && o.Deaths / o.Pop0 >= 0.01));
+    }
+
+    readonly Dictionary<(int Army, int Disease, int Until), double> armyLosses = new();
+    readonly Dictionary<int, (double Ms, int Days)> msByYear = new();
+
+    /// <summary>Called after every tick: follows infected armies (their records disappear when the infection ends).</summary>
+    public void DayTick()
+    {
+        foreach (var x in sim.State.Epidemics.Armies) armyLosses[(x.ArmyId, x.Disease, x.Until)] = x.MenLost;
+    }
+
+    /// <summary>Receives the profiler's timings; keeps the disease system's time per year.</summary>
+    public void Profile(string section, double ms)
+    {
+        if (section != "disease") return;
+        int y = sim.Date.Year;
+        var (t, n) = msByYear.GetValueOrDefault(y);
+        msByYear[y] = (t + ms, n + 1);
+    }
+
+    public void YearTick()
+    {
+        int y = sim.Date.Year;
+        if ((y - startYear) % 10 == 0) popByDecade.Add((y, sim.State.Provinces.Sum(p => p.Pops.Sum(g => g.Size))));
+    }
+
+    /// <summary>Closes outbreaks still running at the end so their deaths count.</summary>
+    void Flush()
+    {
+        foreach (var o in sim.State.Epidemics.Active.ToList())
+        {
+            if (!popAtStart.ContainsKey(o)) continue;
+            Observe(o, OutbreakPhase.Ended);
+        }
+    }
+
+    public string Report(double popStart)
+    {
+        Flush();
+        var sb = new StringBuilder();
+        var defs = sim.Data.Diseases;
+        double kmpx = sim.Data.DiseaseDefines.KmPerPixel;
+        int decades = popByDecade.Count;
+        sb.AppendLine();
+        sb.AppendLine("Epidemics by decade (outbreaks started: all / killing at least 1%; deaths in thousands; pop in millions at the decade's end)");
+        sb.Append("decade      ");
+        foreach (var d in defs.All) sb.Append($"{d.Name,-30}");
+        sb.AppendLine("pop");
+        for (int k = 0; k < Math.Max(decades, 1); k++)
+        {
+            int y0 = startYear + k * 10;
+            sb.Append($"{y0}-{y0 + 9}   ");
+            for (int d = 0; d < defs.Count; d++)
+            {
+                int all = starts.Count(s => s.Decade == k && s.Disease == d);
+                int sig = starts.Count(s => s.Decade == k && s.Disease == d && s.Significant);
+                double deaths = done.Where(r => r.Disease == d && (new Date(r.Start).Year - startYear) / 10 == k).Sum(r => r.Deaths);
+                sb.Append($"{all,5} / {sig,-5} {deaths,9:F0}k dead     ");
+            }
+            double pop = k + 1 < popByDecade.Count ? popByDecade[k + 1].Pop : sim.State.Provinces.Sum(p => p.Pops.Sum(g => g.Size));
+            sb.AppendLine($"{pop / 1000:F2}M");
+        }
+
+        for (int d = 0; d < defs.Count; d++)
+        {
+            var def = defs[d];
+            var ds = sim.DiseaseStateOf(d);
+            sb.AppendLine();
+            sb.AppendLine($"== {def.Name}");
+            if (ds.FirstArrivalDay < 0) { sb.AppendLine("  never arrived"); continue; }
+            int fp = ds.FirstArrivalProvince;
+            int owner = sim.State.Provinces[fp].Owner;
+            sb.AppendLine($"  first outbreak {new Date(ds.FirstArrivalDay)} ({new Date(ds.FirstArrivalDay).Year - startYear} years in) at {sim.ProvinceName(fp)} ({fp}), " +
+                          $"{(owner >= 0 ? sim.CountryName(owner) : "unowned")}{(sim.Map.Provinces[fp].Coastal ? ", a port" : "")}; established: {ds.Established}");
+            var recs = done.Where(r => r.Disease == d).ToList();
+            var routes = recs.GroupBy(r => r.Route).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}");
+            sb.AppendLine($"  outbreaks {recs.Count} ({string.Join(", ", routes)}), {recs.Count(r => r.Deaths / Math.Max(1e-9, r.Pop0) >= 0.01)} killed 1% or more; deaths {recs.Sum(r => r.Deaths) / 1000:F2}M");
+
+            // Spread of the first pandemic: share of the land's population reached over time.
+            var pop0 = popAtArrival[d];
+            if (pop0 != null)
+            {
+                double land = pop0.Sum();
+                var reached = Enumerable.Range(0, sim.Map.Count).Where(p => firstStart[d][p] >= 0).OrderBy(p => firstStart[d][p]).ToList();
+                double acc = 0;
+                var marks = new[] { 0.01, 0.25, 0.5, 0.75, 0.9 };
+                var when = new int[marks.Length];
+                int mi = 0;
+                var line = new StringBuilder("  first sweep reached ");
+                foreach (int p in reached)
+                {
+                    acc += pop0[p];
+                    while (mi < marks.Length && acc >= marks[mi] * land)
+                    {
+                        when[mi] = firstStart[d][p];
+                        line.Append($"{marks[mi] * 100:F0}% of people after {(firstStart[d][p] - ds.FirstArrivalDay) / 365.0:F1}y, ");
+                        mi++;
+                    }
+                }
+                line.Append($"in all {acc / land * 100:F0}% of people by the end");
+                if (mi == marks.Length) line.Append($"; 1% to 90% took {(when[^1] - when[0]) / 365.0:F1}y");
+                sb.AppendLine(line.ToString());
+
+                // Hop speeds: distance between province centres over days between starts.
+                foreach (var route in new[] { OutbreakRoute.Land, OutbreakRoute.Sea })
+                {
+                    var speeds = recs.Where(r => r.Route == route && r.Source >= 0 && firstStart[d][r.Province] == r.Start)
+                        .Select(r =>
+                        {
+                            int sd = firstStart[d][r.Source];
+                            int days = Math.Max(1, r.Start - sd);
+                            return sim.Map.CenterDistance(r.Source, r.Province) * kmpx / days;
+                        }).OrderBy(x => x).ToList();
+                    if (speeds.Count > 0)
+                        sb.AppendLine($"  {route,-4} hops (first infections): {speeds.Count}, km/day median {speeds[speeds.Count / 2]:F1}, " +
+                                      $"mean {speeds.Average():F1}, p10 {speeds[speeds.Count / 10]:F1}, p90 {speeds[speeds.Count * 9 / 10]:F1}");
+                }
+
+                // First wave mortality, overall and by place.
+                var first = recs.Where(r => firstStart[d][r.Province] == r.Start).ToList();
+                double firstDeaths = first.Sum(r => r.Deaths);
+                sb.AppendLine($"  first wave: {firstDeaths / 1000:F2}M dead = {firstDeaths / land * 100:F1}% of the land's people at arrival " +
+                              $"({first.Count} provinces struck of {pop0.Count(x => x > 0)})");
+                var tolls = Enumerable.Range(0, sim.Map.Count).Where(p => pop0[p] > 0)
+                    .Select(p => (Pop: pop0[p], Toll: first.FirstOrDefault(r => r.Province == p) is { } r ? r.Deaths / r.Pop0 : 0.0))
+                    .OrderBy(x => x.Toll).ToList();
+                double Pct(double q)
+                {
+                    double target = q * land, a = 0;
+                    foreach (var t in tolls) { a += t.Pop; if (a >= target) return t.Toll; }
+                    return tolls[^1].Toll;
+                }
+                sb.AppendLine($"  first-wave toll by province (people-weighted): p10 {Pct(0.1) * 100:F0}%, p25 {Pct(0.25) * 100:F0}%, median {Pct(0.5) * 100:F0}%, " +
+                              $"p75 {Pct(0.75) * 100:F0}%, p90 {Pct(0.9) * 100:F0}%; spared (<5%) {tolls.Where(t => t.Toll < 0.05).Sum(t => t.Pop) / land * 100:F0}% of people, " +
+                              $"over 50%: {tolls.Where(t => t.Toll > 0.5).Sum(t => t.Pop) / land * 100:F0}%");
+                // Dense versus sparse places.
+                var dens = first.Select(r => (r, Dens: r.Pop0 / Math.Clamp(sim.Map.Provinces[r.Province].Area / sim.Map.MeanLandArea, 0.4, 2.5))).OrderBy(x => x.Dens).ToList();
+                if (dens.Count >= 10)
+                {
+                    var lo = dens.Take(dens.Count / 5).ToList();
+                    var hi = dens.Skip(dens.Count * 4 / 5).ToList();
+                    sb.AppendLine($"  first-wave toll in the sparsest fifth {lo.Sum(x => x.r.Deaths) / lo.Sum(x => x.r.Pop0) * 100:F0}%, densest fifth {hi.Sum(x => x.r.Deaths) / hi.Sum(x => x.r.Pop0) * 100:F0}%");
+                }
+                // By class.
+                var cls = sim.Data.PopClasses;
+                var parts = new List<string>();
+                for (int c = 0; c < cls.Count; c++)
+                {
+                    double dead = first.Sum(r => r.DeathsByClass.Length > c ? r.DeathsByClass[c] : 0);
+                    double had = first.Sum(r => r.PopByClass0.Length > c ? r.PopByClass0[c] : 0);
+                    if (had > 0) parts.Add($"{cls[c].Name} {dead / had * 100:F0}%");
+                }
+                sb.AppendLine($"  first-wave toll where struck, by class: {string.Join(", ", parts)} (all {first.Sum(r => r.Deaths) / Math.Max(1e-9, first.Sum(r => r.Pop0)) * 100:F0}%)");
+                var sigFirst = first.Where(r => r.Deaths / r.Pop0 >= 0.01).ToList();
+                if (sigFirst.Count > 0)
+                {
+                    var len = sigFirst.Select(r => r.End - r.Start).OrderBy(x => x).ToList();
+                    var rise = sigFirst.Select(r => r.Peak - r.Start).OrderBy(x => x).ToList();
+                    sb.AppendLine($"  local wave (first wave, killing 1%+): start to peak median {rise[rise.Count / 2] / 30.0:F1} months " +
+                                  $"(p10 {rise[rise.Count / 10] / 30.0:F1}, p90 {rise[rise.Count * 9 / 10] / 30.0:F1}); start to last case median {len[len.Count / 2] / 30.0:F1} months " +
+                                  $"(p10 {len[len.Count / 10] / 30.0:F1}, p90 {len[len.Count * 9 / 10] / 30.0:F1})");
+                    var peakMonths = sigFirst.GroupBy(r => new Date(r.Peak).Month).OrderBy(g => g.Key).Select(g => $"{Date.MonthNames[g.Key - 1][..3]} {g.Count() * 100 / sigFirst.Count}%");
+                    sb.AppendLine($"  month of the local peak: {string.Join(" ", peakMonths)}");
+                }
+            }
+
+            // Recurrence, by province and by country (outbreaks in a country within a year of each other are one wave).
+            const double sigToll = 0.02;
+            var byProv = recs.Where(r => r.Deaths / Math.Max(1e-9, r.Pop0) >= sigToll).GroupBy(r => r.Province)
+                .Select(g => g.OrderBy(r => r.Start).ToList()).ToList();
+            var intervals = byProv.SelectMany(l => l.Zip(l.Skip(1), (a, b) => (b.Start - a.Start) / 365.0)).OrderBy(x => x).ToList();
+            if (intervals.Count > 0)
+                sb.AppendLine($"  recurrence in a province (outbreaks killing 2%+): {intervals.Count} intervals, median {intervals[intervals.Count / 2]:F1}y, " +
+                              $"p25 {intervals[intervals.Count / 4]:F1}y, p75 {intervals[intervals.Count * 3 / 4]:F1}y");
+            var byWave = byProv.SelectMany(l => l.Select((r, i) => (Wave: i + 1, Toll: r.Deaths / r.Pop0))).GroupBy(x => Math.Min(x.Wave, 5))
+                .OrderBy(g => g.Key).Select(g => $"{(g.Key == 5 ? "5+" : g.Key.ToString())}: {g.Count()} x {g.Average(x => x.Toll) * 100:F1}%");
+            sb.AppendLine($"  mean toll of a province's nth outbreak (2%+): {string.Join(", ", byWave)}");
+
+            var countryWaves = new List<(int Country, int Start, int End, double Deaths, int Wave)>();
+            foreach (var g in recs.Where(r => r.Country >= 0).GroupBy(r => r.Country))
+            {
+                var list = g.OrderBy(r => r.Start).ToList();
+                int ws = list[0].Start, we = list[0].End, n = 0;
+                double dead = 0;
+                foreach (var r in list)
+                {
+                    if (r.Start > we + 365)
+                    {
+                        countryWaves.Add((g.Key, ws, we, dead, ++n));
+                        ws = r.Start; dead = 0;
+                    }
+                    we = Math.Max(we, r.End);
+                    dead += r.Deaths;
+                }
+                countryWaves.Add((g.Key, ws, we, dead, ++n));
+            }
+            var cw = countryWaves.Where(w => w.Deaths >= 1).GroupBy(w => w.Country).Select(g => g.OrderBy(w => w.Start).ToList()).ToList();
+            var cint = cw.SelectMany(l => l.Zip(l.Skip(1), (a, b) => (b.Start - a.Start) / 365.0)).OrderBy(x => x).ToList();
+            if (cint.Count > 0)
+                sb.AppendLine($"  recurrence in a country (waves killing 1000+): {cint.Count} intervals, median {cint[cint.Count / 2]:F1}y, " +
+                              $"p25 {cint[cint.Count / 4]:F1}y, p75 {cint[cint.Count * 3 / 4]:F1}y");
+            // Waves by country, as a share of the country's people when the wave began.
+            var waves = closedWaves.Where(w => w.Disease == d && w.Pop > 0 && w.Deaths / w.Pop >= 0.005)
+                .GroupBy(w => w.Country).Select(g => g.OrderBy(w => w.Start).ToList()).ToList();
+            var wint = waves.SelectMany(l => l.Zip(l.Skip(1), (a, b) => (b.Start - a.Start) / 365.0)).OrderBy(x => x).ToList();
+            var wtoll = waves.SelectMany(l => l.Select((w, i) => (N: Math.Min(i + 1, 5), Toll: w.Deaths / w.Pop))).GroupBy(x => x.N).OrderBy(g => g.Key)
+                .Select(g => $"{(g.Key == 5 ? "5+" : g.Key.ToString())}: {g.Count()} x {g.Average(x => x.Toll) * 100:F1}% (median {g.Select(x => x.Toll).OrderBy(x => x).ElementAt(g.Count() / 2) * 100:F1}%)");
+            if (wint.Count > 0)
+                sb.AppendLine($"  country waves killing 0.5%+ of its people: interval median {wint[wint.Count / 2]:F1}y (p25 {wint[wint.Count / 4]:F1}, p75 {wint[wint.Count * 3 / 4]:F1}); " +
+                              $"toll by wave: {string.Join(", ", wtoll)}");
+            var armies = armyLosses.Where(kv => kv.Key.Disease == d).ToList();
+            sb.AppendLine($"  armies infected: {armies.Count}, men lost {armies.Sum(kv => kv.Value):F0}");
+        }
+        if (msByYear.Count > 0)
+        {
+            var worst = msByYear.Where(kv => kv.Value.Days >= 300).DefaultIfEmpty(msByYear.First()).OrderByDescending(kv => kv.Value.Ms / kv.Value.Days).First();
+            sb.AppendLine();
+            sb.AppendLine($"Disease system time: mean {msByYear.Values.Sum(v => v.Ms) / msByYear.Values.Sum(v => v.Days):F3} ms/day; " +
+                          $"worst year {worst.Key}: {worst.Value.Ms / worst.Value.Days:F3} ms/day");
+        }
+        return sb.ToString();
+    }
+}

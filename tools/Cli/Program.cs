@@ -39,8 +39,10 @@ int Help()
                    Generate a fictional world into data/ (map/, common/cultures, common/religions, history/).
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
+                   [--disease] [--outbreak disease:province]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years and the final state hash (same seed => same hash).
+                   --disease prints epidemic statistics; --outbreak starts one on the first day.
 
           validate [--mods a,b]
                    Load all data (and mods) and report every problem found.
@@ -97,12 +99,22 @@ int Run()
     var sim = Simulation.NewGame(data, (ulong)Int("seed", 1));
     var stats = opts.TryGetValue("stats", out var statsPath) ? new StringBuilder("year,alive,wars,armies,men,largest,largest_provinces,total_treasury\n") : null;
     var profile = new Dictionary<string, (double Total, double Max, int Count)>();
+    var diseaseStats = opts.ContainsKey("disease") ? new DiseaseStats(sim) : null;
     if (opts.ContainsKey("profile"))
         sim.Profiler = (name, ms) =>
         {
             var (t, m, n) = profile.GetValueOrDefault(name);
             profile[name] = (t + ms, Math.Max(m, ms), n + 1);
+            diseaseStats?.Profile(name, ms);
         };
+    diseaseStats?.YearTick();
+    if (opts.TryGetValue("outbreak", out var forced))
+    {
+        var parts = forced.Split(':');
+        var o = sim.StartOutbreak(parts[0], int.Parse(parts[1]));
+        Console.WriteLine(o != null ? $"Started {parts[0]} in {sim.ProvinceName(o.Province)}" : $"Could not start {forced}");
+    }
+    double popStart = sim.State.Provinces.Sum(p => p.Pops.Sum(g => g.Size));
     var sw = Stopwatch.StartNew();
     int startYear = sim.Date.Year;
     Report();
@@ -110,9 +122,11 @@ int Run()
     for (int i = 0; i < days; i++)
     {
         sim.Tick();
+        diseaseStats?.DayTick();
         if (sim.Date.IsFirstOfYear)
         {
             Stat();
+            diseaseStats?.YearTick();
             if ((sim.Date.Year - startYear) % 10 == 0) Report();
         }
     }
@@ -120,6 +134,7 @@ int Run()
     Console.WriteLine($"State hash: {SaveGame.StateHash(sim.State)}");
     foreach (var (name, (t, m, n)) in profile.OrderByDescending(x => x.Value.Total))
         Console.WriteLine($"  {name,-20} total {t,8:F0} ms  calls {n,6}  avg {t / n,7:F3} ms  max {m,7:F2} ms");
+    if (diseaseStats != null) Console.WriteLine(diseaseStats.Report(popStart));
     if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }
     return 0;
