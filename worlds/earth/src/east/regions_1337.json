@@ -955,10 +955,10 @@
   },
   {
     "id": "by_asia",
-    "name": "Byzantine remnants in Asia",
-    "population_k": 40,
-    "urban_share": 0.2,
-    "source": "Byzantium after the loss of Asia Minor: c.1.5–2 million (Laiou ed., Economic History of Byzantium, order of magnitude); Constantinople 70–100k; split by area (our allocation)"
+    "name": "Philadelphia (Alasehir)",
+    "population_k": 60,
+    "urban_share": 0.17,
+    "source": "Byzantine enclave of Philadelphia only (review 2026): named and sized as the south region's an_philadelphia (60k) so that the assembler keeps a single copy; Nicomedia is counted in the south's an_kocaeli and Chalcedon in by_constantinople"
   },
   {
     "id": "ep_arta",

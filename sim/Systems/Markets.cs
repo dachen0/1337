@@ -826,8 +826,9 @@ public sealed partial class Simulation
         /// </summary>
         public double[] ProvHold = Array.Empty<double>(), FoodNorm = Array.Empty<double>();
         public bool[] FoodWait = Array.Empty<bool>();
-        // Per link: open this month; per link × good × direction: index of this month's flow record, or -1.
+        // Per link: open this month, and food moved this month; per link × good × direction: index of this month's flow record, or -1.
         public bool[] Open = Array.Empty<bool>();
+        public double[] FoodUsed = Array.Empty<double>();
         public int[] FlowAt = Array.Empty<int>();
         /// <summary>Per link × good × direction: last month's amount (merchants keep a profitable trade going).</summary>
         public double[] LastX = Array.Empty<double>();
@@ -856,16 +857,19 @@ public sealed partial class Simulation
             marketWork = w;
         }
         int links = Net().Links.Length;
-        if (w.Open.Length != links) w.Open = new bool[links];
+        if (w.Open.Length != links) { w.Open = new bool[links]; w.FoodUsed = new double[links]; }
         if (w.FlowAt.Length != links * ng * 2) { w.FlowAt = new int[links * ng * 2]; w.LastX = new double[links * ng * 2]; }
         return w;
     }
+
+    /// <summary>Flow records of past months, reused for this month's (derived, never saved).</summary>
+    readonly List<LinkFlow> flowPool = new();
 
     internal void MonthlyMarkets()
     {
         if (!D.MarketsEnabled) return;
         if (State.Markets == null) InitMarkets();
-        else if (Date.Month == 1 && State.Markets.FormedYear != Date.Year) FormMarkets();
+        else if (Date.Month == 1 && Date.Year - State.Markets.FormedYear >= Math.Max(1, D.MarketReformYears)) FormMarkets();
         var w = Work();
         Run("  markets_gather", () => { Gather(w); ScaleDemand(w); });
         w.FoodMonth = Date.Month;
@@ -938,8 +942,16 @@ public sealed partial class Simulation
             var town = State.Provinces[ms.List[m].Town];
             w.Country[m] = town.Controller;
             w.Besieged[m] = town.SiegeBy >= 0;
+            w.SeaCap[m] = SeaCapacity(m, w.SeaCap[m]);
         }
     }
+
+    /// <summary>
+    /// A market's sea carrying capacity this month (loads): <paramref name="shipping"/> is what Gather summed, the
+    /// ships of its coastal people (port_loads_per_pop) and its sea carriers (docks). The one place the capacity is set:
+    /// anything that takes ships off the sea (arrests, blockade, piracy) multiplies it here.
+    /// </summary>
+    double SeaCapacity(int m, double shipping) => shipping;
 
     double[]? classDemand;
 
@@ -1034,14 +1046,16 @@ public sealed partial class Simulation
             int key = (f.Link * ng + f.Good) * 2 + (f.From == links0(net, f.Link) ? 0 : 1);
             if (f.Link < net.Links.Length && key < w.LastX.Length) w.LastX[key] = f.Amount;
         }
+        flowPool.AddRange(ms.Flows); // last month's records are reused, not reallocated
         ms.Flows.Clear();
-        tradeTable = null;
+        InvalidateTradeTable();
         Array.Fill(w.FlowAt, -1);
         var links = net.Links;
         for (int li = 0; li < links.Length; li++)
         {
             var l = links[li];
             w.Open[li] = !w.Besieged[l.A] && !w.Besieged[l.B] && !AtWar(w.Country[l.A], w.Country[l.B]);
+            w.FoodUsed[li] = 0;
         }
 
         // Trade: passes over the links in fixed order, alternating direction.
@@ -1162,7 +1176,16 @@ public sealed partial class Simulation
         var used = bySea ? w.SeaUsed : w.LandUsed;
         double spareA = Math.Max(0, cap[a] - used[a]), spare = spareA + Math.Max(0, cap[b] - used[b]);
         if (perUnit > 0) x = Math.Min(x, spare / perUnit);
+        if (g == FoodGood)
+        {
+            // Grain is bulky and few carts and boats carry it between regions: a link moves at most a share of the
+            // smaller end's monthly need (food_trade_land_capacity / food_trade_sea_capacity, as the harvest's routes),
+            // so a regional failure is relieved over months, not traded away in one.
+            double share = bySea ? D.FoodTradeSeaCapacity : D.FoodTradeLandCapacity;
+            x = Math.Min(x, share * Math.Min(w.FoodNeed[a], w.FoodNeed[b]) / 12 - w.FoodUsed[li]);
+        }
         if (x <= 1e-9) return false;
+        if (g == FoodGood) w.FoodUsed[li] += x;
 
         // Move the goods: they leave now and arrive next month.
         double loads = x * perUnit;
@@ -1200,12 +1223,12 @@ public sealed partial class Simulation
         if (fi < 0)
         {
             w.FlowAt[key] = ms.Flows.Count;
-            ms.Flows.Add(new LinkFlow
-            {
-                Link = li, From = a, To = b, FromCountry = ca, ToCountry = cb, Good = g, Amount = x, PriceFrom = pa, PriceTo = pb, Carriage = carriage,
-                Toll = toll, DutyOut = dOut, DutyIn = dIn, Value = value, Margin = margin, TollPaid = tollPaid,
-                CustomsOut = outPaid, CustomsIn = inPaid,
-            });
+            LinkFlow f;
+            if (flowPool.Count > 0) { f = flowPool[^1]; flowPool.RemoveAt(flowPool.Count - 1); } else f = new LinkFlow();
+            f.Link = li; f.From = a; f.To = b; f.FromCountry = ca; f.ToCountry = cb; f.Good = g; f.Amount = x; f.PriceFrom = pa; f.PriceTo = pb;
+            f.Carriage = carriage; f.Toll = toll; f.DutyOut = dOut; f.DutyIn = dIn; f.Value = value; f.Margin = margin; f.TollPaid = tollPaid;
+            f.CustomsOut = outPaid; f.CustomsIn = inPaid;
+            ms.Flows.Add(f);
         }
         else
         {

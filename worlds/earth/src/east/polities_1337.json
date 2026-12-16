@@ -1337,12 +1337,12 @@
         {
           "name": "Stephen",
           "born": 1332,
-          "notes": "born 26 Sept 1332"
+          "notes": "born 20 August 1332 (the feast of St Stephen, per the Illuminated Chronicle)"
         },
         {
           "name": "Coloman",
           "born": 1317,
-          "notes": "illegitimate; bishop of Győr from 1337"
+          "notes": "illegitimate; elected bishop of Győr in 1336"
         }
       ],
       "kin": [
@@ -1408,7 +1408,7 @@
   },
   {
     "tag": "RAG",
-    "name": "Republic of Ragusa",
+    "name": "Commune of Ragusa",
     "adjective": "Ragusan",
     "capital": "Ragusa",
     "realm_type": "republic",

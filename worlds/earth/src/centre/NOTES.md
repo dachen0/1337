@@ -8,11 +8,11 @@ array; `//` comment lines appear only at the top.
 
 | File | Count |
 |---|---|
-| polities_1337.json | 113 polities (19 fixed tags + 94 others) |
-| places_1337.json | 2,000 places (170 cities, 1,053 towns, 112 castles, 665 rural anchors; 272 ports) |
-| lordships_1337.json | 188 lordships (98 lay, 59 town, 29 church, 2 Order) |
+| polities_1337.json | 116 polities (19 fixed tags + 97 others) |
+| places_1337.json | 1,998 places (170 cities, 1,053 towns, 112 castles, 663 rural anchors; 272 ports) |
+| lordships_1337.json | 187 lordships (98 lay, 59 town, 28 church, 2 Order) |
 | regions_1337.json | 189 regions |
-| wars_1337.json | 25 wars, truces, alliances, vassalages and disputes |
+| wars_1337.json | 26 wars, truces, alliances, vassalages and disputes |
 | cultures.json / religions.json | 81 cultures / 5 religions |
 
 ## Overlap with the west and east gazetteers
@@ -22,15 +22,15 @@ one version of each place, the overlapping parts are **left to them** and are no
 
 - **West** has the County of Burgundy, the Dauphiné (with Faucigny), Valentinois, Provence, Nice, Avignon and the
   Comtat, and Orkney, Shetland, the Faroes and Iceland. So this file has no DAU polity and no places there. Savoy,
-  Geneva, Vaud, the Valais, Bresse and Bugey, the Swiss and Montbéliard are here.
+  Geneva, Vaud, the Valais, Bresse and Bugey, the Swiss, Neuchâtel and Montbéliard are here.
 - **East** has Venetian Dalmatia (as VEN), Ragusa (as its own RAG) and Kuyavia and Dobrzyń (as TEU). So they are not
   here. Venetian Istria, Trieste, Prussia, Pomerelia and Livonia are here.
-- **One disagreement**: west makes La Côte-Saint-André (and the Viennois around Voiron) Dauphinois. These were Savoyard
-  castellanies until the Treaty of Paris (1355); the assembler may want to make them SAV.
+- **One disagreement**, since settled: west made La Côte-Saint-André (and the Viennois around Voiron) Dauphinois. These
+  were Savoyard castellanies until the Treaty of Paris (1355); the west file now has La Côte-Saint-André as SAV.
 - My dropped versions are kept outside the repo and can be supplied if the assembler prefers this agent's Arelat.
 
-Other regions' polities are named only by fixed tags: BUR (Montbéliard, Neuchâtel and Orbe in the Jura, 6 places),
-ARA (Aragonese Sardinia, 15 places), and in wars POL, LIT, NOV.
+Other regions' polities are named only by fixed tags: BUR (Orbe in the Jura, 1 place), ARA (Aragonese Sardinia, 15
+places), and in wars POL, LIT, NOV and FRA (the homage for the Barrois mouvant).
 
 ## Schema details and extensions
 
@@ -42,7 +42,7 @@ ARA (Aragonese Sardinia, 15 places), and in wars POL, LIT, NOV.
 - `places`: `pop_guess: true` on every population (all are estimates; the big cities follow Ginatempo & Sandri and
   Bairoch et al.). `drop_order` on 700 places (see below). Jewish communities are `minorities` with religion `jewish`
   and culture `ashkenazi` (Empire) or `italian_jewish` (Italy, Sicily), share 0.03 unless stated.
-- `lordships`: `realm` always equals the `owner` of every place tagged with it. `head.uncertain: true` marks 90 heads
+- `lordships`: `realm` always equals the `owner` of every place tagged with it. `head.uncertain: true` marks 9 heads
   whose name or birth we could not confirm. `head.office: true` marks councils and collective heads.
 - `regions`: `area_group` ties each region to a total in the table below.
 - `wars_1337.json` uses the shape the west gazetteer proposed: `{id, type, name, since, until?, attackers/defenders |
@@ -86,12 +86,12 @@ both are on land.
 - **Folded counts.** Counts and lords without their own polity are lordships under the neighbouring prince:
   Württemberg's neighbours (Hohenberg, Fürstenberg, Montfort, Werdenberg) under AUS, Hohenlohe under WRZ, Katzenelnbogen
   under MAI, Sponheim and Zweibrücken under PAL, Lippe under PAD, Ravensberg under OSN, Hoya and Verden under BRE,
-  Schaumburg under MIN, Arnsberg and Soest under KOL, Loon and Stavelot under LIE, Cambrai under HAI, Heinsberg under
+  Schaumburg under MIN, Arnsberg and Soest under KOL, Loon, Chiny and Stavelot under LIE, Heinsberg under
   JUL, the Vögte of Weida, Gera and Plauen under MEI, Saarbrücken under LOR, Gruyère and Vaud under SAV, and others. A
   further ~100 small lordships (minor counts, abbeys, commanderies) were folded into their prince with no lordship.
   These are judgement calls on grain, not claims of subjection.
 - **Bohemian crown.** BOH holds Bohemia, Moravia, the Egerland (pledged 1322), Upper Lusatia, Wrocław (since 1335) and
-  Glatz directly. Legnica (LEG), Opole (OPO) and Opava (OPA) are polities with `overlord: BOH`. The smaller vassal
+  Glatz directly. Moravia's royal towns are the lordship `moravia` of Charles, margrave since 1334. Legnica (LEG), Opole (OPO) and Opava (OPA) are polities with `overlord: BOH`. The smaller vassal
   duchies (Żagań with Ścinawa, Oleśnica, Ziębice, Cieszyn with Oświęcim, Bytom) are BOH lordships. Świdnica (SWI) and
   Jawor (JAW) were still outside the crown and are independent. Henry of Jawor's exchange for Głogów comes later in 1337.
 - **Brandenburg** is the Wittelsbach Louis V's. Lower Lusatia is counted with it (its pledges in these years are
@@ -134,13 +134,13 @@ both are on land.
 
 ## Uncertainties
 
-- **Births.** Birth years of most counts, bishops and Italian signori are approximate (`born_approx`), and 90 lordship
-  heads are marked uncertain. Among them: the Schaunberg, Ortenburg, Oettingen, Hohenberg, Fürstenberg, Toggenburg,
-  Katzenelnbogen, Mansfeld and Hohnstein heads; the Corsican, Sardinian Doria and Malaspina lords; Celano and the
-  Caetani; the bishops of Roskilde and Courland.
+- **Births.** Birth years of most counts, bishops and Italian signori are approximate (`born_approx`), and 9 lordship
+  heads are still marked uncertain after the review (it settled 81 of 90): the Plassenburg Otto of Orlamünde, the
+  Guidi, the Roman Orsini, the Fieschi, the Corsican lords, the Sardinian Doria, Ruffo of Catanzaro, Celano and
+  Peralta's Sciacca.
 - **Who held what on the day:**
   - Feltre and Belluno (Scaliger until Charles of Luxembourg took them in 1337).
-  - Pirna (Bohemian pledge?) and Belfort (Ferrette inheritance; Habsburg by 1350).
+  - Pirna (Bohemian pledge?) and Belfort (Ferrette inheritance; held by Joan of Montbéliard until 1349/50).
   - Mechelen (Flemish-Brabant condominium).
   - The Monaco garrison, the Trent see (vacant 1336–38) and the Ermland see (vacant).
   - Alessandria and Tortona (Angevin or independent).
@@ -170,13 +170,13 @@ the literature. Urban share is the place population over the total.
 | Moravia | 650 | 8% | same |
 | Silesia | 755 | 14% | Kuhn; Gieysztor's 1.75m for Polish lands incl. Silesia (1320) |
 | Upper Lusatia | 140 | 15% | our estimate |
-| Italy with Corsica, Malta and Venetian Istria | 11,800 | 18% | Malanima: 12.5m in 1300, lower after the famines |
+| Italy with Corsica, Malta and Venetian Istria | 11,807 | 18% | Malanima: 12.5m in 1300, lower after the famines |
 | Denmark with Scania, Halland, Blekinge, Schleswig | 1,050 | 6% | Benedictow |
 | Sweden with Finland and Gotland | 700 | 5% | Benedictow, Myrdal |
 | Norway (mainland) | 400 | 5% | Benedictow, Sandnes |
 | Teutonic Prussia with Pomerelia | 450 | 14% | Boockmann |
 | Livonia and Estonia | 445 | 6% | very uncertain |
-| **Total** | **36,550** | | |
+| **Total** | **36,557** | | |
 
 Germany within the 1914 borders (Germany + Silesia + Prussia) is 13.8 million in these files.
 
@@ -228,7 +228,36 @@ A script parses every file after stripping the `//` lines. It checks:
 - Every region has places.
 - All coordinates lie within 25°W–75°E and 10°N–72°N.
 
-Last run: **0 errors**. 113 polities, 2,000 places, 188 lordships, 189 regions, 25 wars, 81 cultures, 5 religions. The
-population totals by area are as in the table above, 36,550 thousand in all. Owner maps of the nearest-place
+Last run: **0 errors**. 116 polities, 1,998 places, 187 lordships, 189 regions, 26 wars, 81 cultures, 5 religions. The
+population totals by area are as in the table above, 36,557 thousand in all. Owner maps of the nearest-place
 assignment, drawn together with the west and east places, were inspected for Germany and the Low Countries, Italy, and
 Scandinavia with the Baltic.
+
+## Review corrections (December 2026)
+
+An adversarial review (`docs/reviews/gazetteer_centre.md`) changed the following. The drop order and the method
+above are unchanged; the counts above are the new ones.
+
+- **New polities.** Cambrai (`CAM`, Bishop William of Auxonne, 1336–42) was an imperial prince-bishopric, not Hainaut's.
+  Neuchâtel (`NEU`, Count Rudolf IV) and Montbéliard (`MBL`, Count Othenin under Hugh of Chalon's guardianship) were
+  imperial counties, not lordships of the Free County. Their three lordships were removed. Orbe stays BUR.
+- **New lordships.** `chiny` (Chiny, Montmédy, Virton) under LIE: Dietrich of Heinsberg's from 1336, sold to Luxembourg
+  only in 1364. `moravia` under BOH (Charles, margrave since 1334), which now holds Olomouc city as well as the royal
+  towns.
+- **New tie.** `barrois_mouvant`: Bar's liege homage to France for the lands west of the Meuse (Treaty of Bruges, 1301).
+- **Dropped duplicates.** Vaucouleurs (west, FRA) and Polangen (east, Palanga, LIT).
+- **Owners.** Halle to Hainaut. Locarno into the Rusca lordship.
+- **Populations.** Genoa 60k → 90k (`genovesato` 190k → 220k). Malta 35k → 12k.
+- **Titles.** Guelders and Bar are counties in 1337 (duchies from 1339 and 1354).
+- **Kin.** Albert II of Gorizia (d. 1327) removed. Amadeus III of Geneva b. 1311, his son Aymon b. c.1335. Elisabeth
+  of Austria b. c.1285. The Porse half-brothers b. 1328 and 1329. Konrad I of Oldenburg is a half-brother.
+- **Lordship heads.** Nine wrong heads were replaced (and three more by the new polities above):
+  - Česká Lípa: Hynek Berka of Dubá (the id `wartenberg` is kept);
+  - Verden: John Hake; Schaunberg: Henry V; Hohenberg: Hugo; Fürstenberg: Henry II;
+  - Katzenelnbogen: William II; Weimar-Orlamünde: Frederick I; Schwerin: Henry III;
+  - Volterra is a commune until 1340.
+
+  Four unnamed heads were named: Nicola Caetani (Sermoneta), Giovanni Malaspina (Osilo), John Nyborg (Roskilde) and
+  John (Courland).
+
+  Births were corrected, and 81 uncertain marks were cleared.
