@@ -1,0 +1,44 @@
+// Markets and trade (sim/Systems/Markets.cs; docs/design/markets.md; numbers from docs/research/trade.md).
+// Carriage is a share of a good's base price per unit of bulk (common/market_goods): land : river : sea per ton-km
+// is about 8 : 4 : 1 (Masschaele 1993). Land carriage per day is land_cost_per_day in 00_defines.json, shared with
+// the harvest's food trade: 0.025 a day's march (~19 km), so carting alone doubles grain's price in ~40 days
+// (~760 km); with the markets' tolls and dues on the way it doubles in about 500 km (England: 300-600 km).
+// Merged after 02_geography.json; a mod can override single keys from its own file.
+{
+  "markets_enabled": true,          // false: fixed prices, no markets (behaviour and saves exactly as before)
+  "market_min_days": 14,            // towns (most burghers first) at least this many days of carriage apart make markets:
+                                    // ~350 markets of ~10 provinces on the 6144x3072 map (a province is ~5 days across)
+  "market_town_class": "burghers",  // the class whose numbers make a town
+  "market_harbour_days": 8,         // a good harbour further than this from any town makes a market of its own ...
+  "market_harbour_min": 0.65,       // ... good: geography harbour quality at least this (without geography: a harbor building)
+  "market_incumbency": 1.25,        // a town keeps its market unless a rival has this many times its burghers
+  "river_cost_per_day": 0.0125,     // carriage per day down or up a navigable river (geography's rivers): half of land
+  "sea_cost_per_100km": 0.016,      // freight per 100 km by sea: an eighth of land per km (8 : 1)
+  "port_cost": 0.05,                // loading, unloading and port dues per voyage (Bordeaux-London wine: 12-24% of value in all)
+  "sea_link_zones": 4,              // sea zones a voyage crosses at most; longer trade goes port to port
+  "port_min_harbour": 0.3,          // harbour quality (geography) a coast needs to be a port; every coast without geography
+  "port_loads_per_pop": 0.4,        // sea loads a month per 1k people on a port market's coast (boats, coasting trade)
+  "ship_km_per_day": 60,            // for showing voyage times
+  "access_max": 0.9,                // remote land sells at its town's price less carriage there, at most this share off
+  "market_price_min": 0.3,          // price index bounds (1 = base price)
+  "market_price_max": 5,
+  "market_flow_passes": 2,          // passes over all links each month, alternating direction
+  "market_warmup_months": 48,       // trade played out before a new game, so it opens with trade running
+  "market_margin_share": 0.75,      // merchants keep this share of the price gap they trade across (a "Trade" output line)
+  "toll_default": 0.01,             // each market's toll on goods leaving it (local tolls under 1% of value: Masschaele)
+  "toll_max": 0.5,
+  "duty_max": 1.0,
+  "customs_smuggling": 0.2,         // share of duties lost to smuggling outside a staple (and on all imports)
+
+  // AI crowns: duties by expected revenue against the loss to their own growers and towns; staples; embargoes.
+  "ai_duty_step": 0.05,             // a duty changes by at most this much at a time ...
+  "ai_duty_max": 0.5,
+  "ai_duty_review_months": 12,      // ... and is reviewed this long after the last change, to see how trade moved
+  "ai_duty_anger_weight": 1.0,      // revenue a crown gives up to spare its subjects a gold of loss
+  "ai_duty_base_elasticity": 4,     // assumed fall of a duty's base per unit of duty until a change shows the real one
+  "ai_duty_min_base": 1,            // exports (gold a month) worth taxing at all
+  "ai_embargo_dependence": 0.5,     // coercive embargo: the target gets over half of a good from us ...
+  "ai_embargo_max_share": 0.2,      // ... and takes under a fifth of our exports, while we are at war and it trades with our enemy
+  "ai_embargo_max_years": 6,
+  "ai_staple_revenue_share": 0.1    // a staple for a good whose customs exceed this share of crown revenue
+}

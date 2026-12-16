@@ -426,6 +426,10 @@ public sealed partial class Simulation
     void DailyRealm()
     {
         if (Date.IsFirstOfYear) TrimLordHouses();
+        if (Date.Month == 12 && Date.Day == 1) RealmLedger();
+        // A capital moved into a lordship (a loss, a peace) becomes domain the same day.
+        foreach (var c in State.Countries)
+            if (c.Alive && c.Capital >= 0 && State.Provinces[c.Capital].Holder >= 0) KeepCapitalInDomain(c.Id);
         if (OwnershipVersion == realmSeenOwnership) return;
         realmSeenOwnership = OwnershipVersion;
         SyncHoldings(); // returns after one pass over the provinces when no holding has changed hands
@@ -555,9 +559,13 @@ public sealed partial class Simulation
             var names = HoldingNames(l.Id);
             var lands = HoldingsOf(l.Id).ToList();
             RealmOf(realm).Escheats++;
+            Ledger.Track("escheats", 1, realm);
             EndLord(l, LordEnd.Escheat);
             if (IsPlayer(realm))
+            {
                 Post(MessageKind.Good, $"House {HouseName(l.House)} has died out in the male line with {NameOf(dead)}: its lands ({names}) escheat to the crown.", realm);
+                ChronicleTag("escheat", Importance.Minor, lands.ToArray());
+            }
             Patronage(realm, lands, $"House {HouseName(l.House)}");
             RecomputeGrip(realm);
             return;

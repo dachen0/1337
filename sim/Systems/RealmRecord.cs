@@ -102,4 +102,97 @@ public sealed partial class Simulation
         foreach (var a in State.Armies) if (a.Commander == c.Id) a.Commander = -1;
         CharacterVersion++;
     }
+
+    // ------------------------------------------------------------------ the ledger (Chronicle.cs)
+
+    static readonly bool realmLedgerKeys = RegisterRealmLedger();
+
+    static bool RegisterRealmLedger()
+    {
+        LedgerInfo.Register("crown_share", "Crown's share of output", LedgerUnit.Share, "Crown", "Crown income in December over the output of the realm's provinces (realm.md: 1-2.5% in peace).");
+        LedgerInfo.Register("lords", "Lords", LedgerUnit.Count, "Realm", "Lords holding land of the crown at the year's end.");
+        LedgerInfo.Register("lord_loyalty", "Lords' loyalty", LedgerUnit.Number, "Realm", "Mean loyalty of the realm's lords (-100 to 100).");
+        LedgerInfo.Register("domain_share", "Crown domain", LedgerUnit.Share, "Realm", "Share of the realm's people living on the crown's own land.");
+        LedgerInfo.Register("revolts", "Revolts", LedgerUnit.Count, "Realm", "Lords rising against the crown during the year.", true);
+        LedgerInfo.Register("defections", "Defections", LedgerUnit.Count, "Realm", "Lords going over to an enemy with their lands during the year.", true);
+        LedgerInfo.Register("escheats", "Escheats", LedgerUnit.Count, "Realm", "Lordships falling to the crown when the house died out during the year.", true);
+        return true;
+    }
+
+    /// <summary>Yearly (1 December): the realm's levels for the ledger.</summary>
+    void RealmLedger()
+    {
+        _ = realmLedgerKeys;
+        int n = State.Countries.Count;
+        var output = new double[n];
+        for (int p = 0; p < State.Provinces.Length; p++)
+            if (State.Provinces[p].Owner is >= 0 and var o && o < n) output[o] += ProvinceOutput(p);
+        double allOut = 0, allIncome = 0, loyalty = 0;
+        int lordsAll = 0;
+        for (int c = 0; c < n; c++)
+        {
+            var country = State.Countries[c];
+            if (!country.Alive) continue;
+            allOut += output[c];
+            allIncome += country.LastIncome;
+            if (output[c] > 0) Ledger.Set("crown_share", country.LastIncome / output[c], c);
+            var lords = LordsOf(c);
+            double sum = 0;
+            foreach (int id in lords) sum += State.Realm.Lords[id].Loyalty;
+            Ledger.Set("lords", lords.Count, c);
+            if (lords.Count > 0) Ledger.Set("lord_loyalty", sum / lords.Count, c);
+            Ledger.Set("domain_share", DomainShare(c), c);
+            loyalty += sum;
+            lordsAll += lords.Count;
+        }
+        if (allOut > 0) Ledger.Set("crown_share", allIncome / allOut);
+        Ledger.Set("lords", lordsAll);
+        if (lordsAll > 0) Ledger.Set("lord_loyalty", loyalty / lordsAll);
+    }
+
+    // ------------------------------------------------------------------ invariants (Invariants.cs)
+
+    /// <summary>
+    /// The realm's part of <see cref="CheckInvariants"/>: every holding belongs to a living lord of its owner's realm
+    /// (outside the day an owner changes, which the daily sync settles), lords hold their seats, a living lord has a
+    /// living head of its house, no capital is a lordship, shares stay in range, and no rising outlives its crown.
+    /// </summary>
+    void CheckRealmInvariants(Action<string> bad)
+    {
+        var lords = State.Realm.Lords;
+        // Owners changed since the last daily sync (later in today's tick): holdings follow tomorrow.
+        bool pending = OwnershipVersion != realmSeenOwnership;
+        for (int p = 0; p < State.Provinces.Length; p++)
+        {
+            var ps = State.Provinces[p];
+            if (ps.Holder < 0 || pending) continue;
+            string where = $"province {p} ({ProvinceName(p)})";
+            if (ps.Holder >= lords.Count) { bad($"{where}: holder {ps.Holder} is no lord"); continue; }
+            var l = lords[ps.Holder];
+            if (!l.Alive) bad($"{where}: held by lord {l.Id}, whose lordship has ended ({l.End})");
+            else if (ps.Owner != l.Realm) bad($"{where}: held by lord {l.Id} of {CountryName(l.Realm)} but owned by {CountryName(ps.Owner)}");
+            if (ps.Owner >= 0 && State.Countries[ps.Owner].Capital == p) bad($"{where}: the capital of {CountryName(ps.Owner)} is a lordship");
+        }
+        foreach (var l in lords)
+        {
+            if (!l.Alive) continue;
+            string who = $"lord {l.Id} (House {HouseName(l.House)})";
+            if (l.Realm < 0 || l.Realm >= State.Countries.Count || !State.Countries[l.Realm].Alive) bad($"{who}: realm {l.Realm} is not a living country");
+            if (HoldingsOf(l.Id).Count == 0) bad($"{who}: alive with no holdings");
+            else if (State.Provinces[l.Seat].Holder != l.Id) bad($"{who}: does not hold its seat {ProvinceName(l.Seat)}");
+            if (Ch(HouseById(l.House)?.Head ?? -1) is not { Alive: true }) bad($"{who}: its house has no living head");
+            if (!(l.Compliance >= 0 && l.Compliance <= 1) || !double.IsFinite(l.Loyalty) || !double.IsFinite(l.Treasury) || !(l.Retinue >= 0))
+                bad($"{who}: compliance {l.Compliance}, loyalty {l.Loyalty}, treasury {l.Treasury}, retinue {l.Retinue}");
+        }
+        foreach (var c in State.Countries)
+        {
+            if (!c.Alive) continue;
+            var cr = RealmOf(c.Id);
+            if (cr.RebelFrom >= 0 && cr.RebelOutcome == 0 && WarBetween(c.Id, cr.RebelFrom) == null
+                && cr.RebelFrom < State.Countries.Count && State.Countries[cr.RebelFrom].Alive && !RealmOf(cr.RebelFrom).Rebels.Contains(c.Id))
+                bad($"country {c.Id} ({c.Name}): a rising its crown no longer follows");
+        }
+        foreach (var ch in State.Characters)
+            if ((ch.Flags & CharacterFlags.LeftRecord) != 0 && ch.Alive) bad($"character {ch.Id}: left the record but alive");
+    }
 }

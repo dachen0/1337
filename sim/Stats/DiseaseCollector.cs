@@ -83,7 +83,10 @@ public sealed class DiseaseCollector : StatsCollector
 
     // Characters: living adults at the last monthly sample (by id), whether their seat was in a plague year.
     int[] prevIds = Array.Empty<int>(), nextIds = Array.Empty<int>();
-    bool[] prevPlague = Array.Empty<bool>(), nextPlague = Array.Empty<bool>();
+    // 0: no epidemic at the seat; 1: a recurrence (some of the people immune); 2: a first wave, left out of the
+    // plague-year multiplier because its target (Cummins) is about the later plague years.
+    byte[] prevPlague = Array.Empty<byte>(), nextPlague = Array.Empty<byte>();
+    const double FirstWaveSeverity = 0.9;
     int prevCount;
     double plagueMonths, normalMonths;
     int plagueDeaths, normalDeaths;
@@ -236,7 +239,7 @@ public sealed class DiseaseCollector : StatsCollector
         if (nextIds.Length < chars.Count)
         {
             nextIds = new int[chars.Count * 2];
-            nextPlague = new bool[chars.Count * 2];
+            nextPlague = new byte[chars.Count * 2];
         }
         var ids = nextIds;
         var plague = nextPlague;
@@ -250,13 +253,14 @@ public sealed class DiseaseCollector : StatsCollector
                 i++;
             }
             if (!c.Alive || day - c.Birth < AdultDays) continue;
-            bool p = false;
+            byte p = 0;
             if (ds != null && c.Country >= 0 && c.Country < sim.State.Countries.Count)
             {
                 int seat = sim.State.Countries[c.Country].Capital;
-                p = seat >= 0 && seat < ds.LastStart.Length && day - ds.LastStart[seat] < 365 && ds.LastSeverity[seat] > 0;
+                if (seat >= 0 && seat < ds.LastStart.Length && day - ds.LastStart[seat] < 365 && ds.LastSeverity[seat] > 0)
+                    p = ds.LastSeverity[seat] >= FirstWaveSeverity ? (byte)2 : (byte)1;
             }
-            if (count) { if (p) plagueMonths++; else normalMonths++; }
+            if (count) { if (p == 1) plagueMonths++; else if (p == 0) normalMonths++; }
             ids[n] = c.Id;
             plague[n++] = p;
         }
@@ -265,10 +269,10 @@ public sealed class DiseaseCollector : StatsCollector
         (prevPlague, nextPlague) = (plague, prevPlague);
         prevCount = n;
 
-        void Died(int id, bool inPlague, int when)
+        void Died(int id, byte inPlague, int when)
         {
             if (!count) return;
-            if (inPlague) plagueDeaths++; else normalDeaths++;
+            if (inPlague == 1) plagueDeaths++; else if (inPlague == 0) normalDeaths++;
             deathDay[id] = when;
         }
     }

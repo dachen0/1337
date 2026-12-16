@@ -36,6 +36,7 @@ public sealed class GameData
     public CharacterScenario ScenarioCharacters = new();
     public readonly Dictionary<string, Dictionary<string, double>> StaticModifiers = new();
     public readonly Registry<DiseaseDef> Diseases = new("disease");
+    public readonly Registry<MarketGoodDef> MarketGoods = new("market good");
     public DiseaseDefines DiseaseDefines = new();
     public MapData Map = new();
     public ScenarioDef Scenario = new();
@@ -61,6 +62,7 @@ public sealed class GameData
         g.Realm = RealmData.LoadRules(src, errors);
         LoadStaticModifiers(src, g.StaticModifiers, errors);
         LoadRegistry(src, "common/diseases", g.Diseases, errors);
+        LoadRegistry(src, "common/market_goods", g.MarketGoods, errors);
         g.DiseaseDefines = LoadDiseaseDefines(src, errors);
         ReportNulls(g.Defines, "common/defines", errors);
         ReportNulls(g.Characters, "common/characters", errors);
@@ -280,6 +282,7 @@ public sealed class GameData
                 if (Buildings.IndexOf(b) < 0) errors.Add($"{who}: unknown building '{b}'");
         }
         CharacterData.Validate(this, errors);
+        MarketData.Validate(this, errors);
         RealmData.Validate(this, errors);
     }
 
@@ -299,12 +302,20 @@ public sealed class GameData
              && d.WeatherLargeWeight + d.WeatherRegionalWeight + d.WeatherLocalWeight > 0, "weather weights must be zero or more, and not all zero");
         Need(d.FoodStoreBase >= 0, "food_store_base must be zero or more");
         Need(d.FoodSpoilage is >= 0 and <= 1, "food_spoilage must be between 0 and 1");
-        Need(d.FoodTradeLandCost >= 0 && d.FoodTradeSeaBase >= 0 && d.FoodTradeSeaPerZone >= 0 && d.FoodTradeBorderCost >= 0,
+        Need(d.LandCostPerDay >= 0 && d.FoodTradeSeaBase >= 0 && d.FoodTradeSeaPerZone >= 0 && d.FoodTradeBorderCost >= 0,
             "food trade costs must be zero or more");
         Need(d.FoodTradeLandCapacity >= 0 && d.FoodTradeSeaCapacity >= 0, "food trade capacities must be zero or more");
         Need(d.FoodTradePasses >= 0 && d.FoodTradeSeaRange >= 0, "food_trade_passes and food_trade_sea_range must be zero or more");
         Need(d.HungerStart > d.HungerFull, "hunger_start must be above hunger_full");
         Need(d.FamineMortality >= 0 && d.FamineArrears >= 0, "famine_mortality and famine_arrears must be zero or more");
+        // Climate from the geography layer (02_geography.json).
+        Need(d.GeoHarvestSensitivityMin > 0 && d.GeoHarvestSensitivityMax >= d.GeoHarvestSensitivityMin,
+             "need 0 < geo_harvest_sensitivity_min <= geo_harvest_sensitivity_max");
+        Need(d.GeoHarvestReferenceRain > 0 && d.GeoHarvestDegreeDays > 0, "geo_harvest_reference_rain and geo_harvest_degree_days must be above zero");
+        Need(d.GeoHarvestWetMonth is >= 1 and <= 12, "geo_harvest_wet_month must be 1 to 12");
+        Need(d.GeoColdMildC > d.GeoColdHardC, "geo_cold_mild_c must be above geo_cold_hard_c");
+        Need(d.GeoWinterSpanC > 0, "geo_winter_span_c must be above zero");
+        Need(d.GeoDesertForage >= 0, "geo_desert_forage must be zero or more");
     }
 
     void ComputeTravelTimes()

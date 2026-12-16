@@ -108,6 +108,9 @@ public sealed partial class Simulation
         RecomputeGrip(from);
         RecomputeGrip(to);
         Post(MessageKind.Major, $"{LordName(l)} has gone over to {CountryName(to)} with its lands ({string.Join(", ", provinces.Select(ProvinceName))})!", from, to);
+        ChronicleTag("defection", Importance.Notable, provinces.ToArray(), LordHead(l) is { } dh ? new[] { dh.Id } : null);
+        Ledger.Track("defections", 1, from);
+        Ledger.Track("defections", 1);
         if (ProvincesOf(from).Count == 0) { Annex(from, to); return; }
         if (provinces.Contains(State.Countries[from].Capital)) { MoveCapital(from); KeepCapitalInDomain(from); }
     }
@@ -132,6 +135,7 @@ public sealed partial class Simulation
         if (RealmOf(c).RebelFrom >= 0 && RealmOf(c).RebelOutcome == 0) return false; // a rebel realm does not split while it fights
         var head = LordHead(l);
         if (head == null || !IsAdult(head) || State.Provinces[l.Seat].Controller != c || l.Seat == State.Countries[c].Capital) return false;
+        if (RealmRuledBy(head.Id) >= 0) return false; // a lord whose head wears another crown does not rise for a second
         var (rebels, rebelStrength, loyalStrength) = RevoltOdds(l);
         if (rebelStrength < r.RevoltPowerRatio * loyalStrength) return false;
         double chance = Math.Min(r.RevoltMaxChance, (r.RevoltLoyalty - loyalty) * r.RevoltChancePerPoint);
@@ -149,7 +153,7 @@ public sealed partial class Simulation
     public int StartRevolt(int lordId)
     {
         var l = LordById(lordId);
-        if (l == null || !l.Alive || LordHead(l) is not { } head || !IsAdult(head) || l.Seat == State.Countries[l.Realm].Capital) return -1;
+        if (l == null || !l.Alive || LordHead(l) is not { } head || !IsAdult(head) || l.Seat == State.Countries[l.Realm].Capital || RealmRuledBy(head.Id) >= 0) return -1;
         var (rebels, _, _) = RevoltOdds(l);
         return Revolt(l, rebels);
     }
@@ -248,10 +252,13 @@ public sealed partial class Simulation
         RecomputeGrip(crown);
         RecomputeGrip(id);
         ScheduleRealmMonth(id);
-        DeclareWar(id, crown);
+        StartWar(id, crown, WarAimKind.Independence, callAllies: false);
         string with = rebels.Count > 1 ? $", joined by {rebels.Count - 1} other lord{(rebels.Count > 2 ? "s" : "")}," : "";
         Post(MessageKind.Major, $"{FullName(head)} has risen in revolt against {old.Name}{with} and rules {country.Name} as its own " +
                                 $"({ProvincesOf(id).Count} provinces, {men / 1000:F1}k men)!", crown, id);
+        ChronicleTag("revolt", Importance.Major, ProvincesOf(id).ToArray(), new[] { head.Id });
+        Ledger.Track("revolts", 1, crown);
+        Ledger.Track("revolts", 1);
         return id;
     }
 
@@ -326,6 +333,7 @@ public sealed partial class Simulation
         var reigns = State.Countries[rebelId].Reigns;
         if (reigns.Count > 0 && reigns[^1].How == HowRising) reigns[^1].How = "Independence";
         Post(MessageKind.Major, $"{CountryName(rebelId)} has won its independence from {CountryName(crown)}.", crown, rebelId);
+        ChronicleTag("revolt", Importance.Major, ProvincesOf(rebelId).ToArray());
     }
 
     /// <summary>A rising whose crown has fallen to another power is left alone: it is independent.</summary>
@@ -345,7 +353,10 @@ public sealed partial class Simulation
         RealmOf(crown).RevoltsCrushed++;
         foreach (int id in LordsOf(crown)) Remember(State.Realm.Lords[id], $"Saw the rising of {rebel.Name} crushed", RR.RevoltCrushed);
         if (!attainted)
+        {
             Post(MessageKind.Major, $"The rising of {rebel.Name} against {CountryName(crown)} has been crushed; the rebels' lands are forfeit.", crown);
+            ChronicleTag("revolt", Importance.Major);
+        }
     }
 
     /// <summary>
@@ -367,6 +378,7 @@ public sealed partial class Simulation
         Crushed(rebelId, crown, attainted: true);
         Post(MessageKind.Major, $"The rising of {rebel.Name} has collapsed ({why}): " +
                                 $"{(head != null ? $"House {HouseName(head.House)}" : "the rebel house")} is attainted and its lands are forfeit to {CountryName(crown)}.", crown);
+        ChronicleTag("revolt", Importance.Major, lands.ToArray(), head != null ? new[] { head.Id } : null);
         SyncHoldings();
         realmSeenOwnership = OwnershipVersion;
         Patronage(crown, lands.Where(p => State.Provinces[p].Owner == crown && State.Provinces[p].Holder < 0).ToList(), rebel.Name);
@@ -408,5 +420,6 @@ public sealed partial class Simulation
         }
         RecomputeGrip(crown);
         Post(MessageKind.Major, $"The rising of {rebel.Name} has ended: House {(house >= 0 ? HouseById(house)?.Name : "?")} submits to {CountryName(crown)} on terms.", crown);
+        ChronicleTag("revolt", Importance.Notable);
     }
 }

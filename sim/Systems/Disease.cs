@@ -207,7 +207,7 @@ public sealed partial class Simulation
             var ds = Epi.Diseases[d];
             int since = State.Day - ds.LastStart[province];
             if (since < 0 || since >= 365 || ds.LastSeverity[province] <= 0) continue;
-            double q = def.CharacterDeathChance * ds.LastSeverity[province];
+            double q = def.CharacterDeathChance * Math.Pow(ds.LastSeverity[province], def.CharacterSeverityPower);
             if (female) q *= def.CharacterFemaleFactor;
             survive *= 1 - Math.Clamp(q, 0, 1);
         }

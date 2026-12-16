@@ -8,7 +8,8 @@ public sealed partial class Simulation
     /// Debugging aid for tests and long runs (never called by <see cref="Tick"/>): checks that the state is
     /// consistent. No NaN or negative pops, men, food or stores; finite money; armies in valid land provinces
     /// with living owners; valid owners and controllers; living rulers, regents and commanders; character,
-    /// house and war references that resolve. Returns one line per problem (at most <paramref name="max"/>);
+    /// house and war references that resolve; wars whose sides are living, distinct countries; truces and
+    /// alliances between distinct countries not at war; one overlord per subject. Returns one line per problem (at most <paramref name="max"/>);
     /// an empty list means the state is sound.
     /// </summary>
     public List<string> CheckInvariants(int max = 50)
@@ -74,9 +75,51 @@ public sealed partial class Simulation
             if (a.Commander >= 0 && Ch(a.Commander) is not { Alive: true }) Bad($"{what}: commander {a.Commander} is dead or missing");
         }
 
+        var warIds = new HashSet<int>();
         foreach (var w in st.Wars)
-            if (!LivingCountry(w.Attacker) || !LivingCountry(w.Defender) || w.Attacker == w.Defender)
-                Bad($"war {w.Id} ({w.Name}): sides {w.Attacker} and {w.Defender}");
+        {
+            string what = $"war {w.Id} ({w.Name})";
+            if (!warIds.Add(w.Id)) Bad($"{what}: duplicate id");
+            if (w.Attackers.Count == 0 || w.Defenders.Count == 0) Bad($"{what}: a side is empty ({w.Attackers.Count} attackers, {w.Defenders.Count} defenders)");
+            var seen = new HashSet<int>();
+            foreach (int c in w.Attackers.Concat(w.Defenders))
+            {
+                if (!LivingCountry(c)) Bad($"{what}: participant {c} is not a living country");
+                if (!seen.Add(c)) Bad($"{what}: {(Country(c) ? CountryName(c) : c.ToString())} takes part twice (or fights itself)");
+            }
+            if (!double.IsFinite(w.BattleScore) || !double.IsFinite(w.AimScore)) Bad($"{what}: battle score {w.BattleScore}, aim score {w.AimScore}");
+            foreach (int p in w.AimProvinces) if (!Land(p)) { Bad($"{what}: aim province {p} is not land"); break; }
+        }
+        foreach (var t in st.Truces)
+            if (!Country(t.A) || !Country(t.B) || t.A == t.B) Bad($"truce between {t.A} and {t.B}");
+            else if (AtWar(t.A, t.B)) Bad($"truce between {CountryName(t.A)} and {CountryName(t.B)}, who are at war");
+        var dip = st.Diplomacy;
+        foreach (var al in dip.Alliances)
+        {
+            if (!LivingCountry(al.A) || !LivingCountry(al.B) || al.A >= al.B) Bad($"alliance between {al.A} and {al.B}");
+            else if (AtWar(al.A, al.B)) Bad($"allies {CountryName(al.A)} and {CountryName(al.B)} are at war");
+        }
+        for (int i = 0; i < dip.Alliances.Count; i++)
+            for (int j = i + 1; j < dip.Alliances.Count; j++)
+                if (dip.Alliances[i].A == dip.Alliances[j].A && dip.Alliances[i].B == dip.Alliances[j].B) Bad($"alliance between {dip.Alliances[i].A} and {dip.Alliances[i].B} listed twice");
+        foreach (var g in dip.Guarantees)
+            if (!LivingCountry(g.Guarantor) || !LivingCountry(g.Protected) || g.Guarantor == g.Protected) Bad($"guarantee by {g.Guarantor} of {g.Protected}");
+        var subjects = new HashSet<int>();
+        foreach (var h in dip.Homages)
+        {
+            if (!LivingCountry(h.Overlord) || !LivingCountry(h.Subject) || h.Overlord == h.Subject) Bad($"homage of {h.Subject} to {h.Overlord}");
+            if (!subjects.Add(h.Subject)) Bad($"{h.Subject} owes homage to two overlords");
+        }
+        foreach (var t in dip.Tributes)
+            if (!Country(t.Payer) || !Country(t.Receiver) || t.Payer == t.Receiver || !Ok(t.Monthly)) Bad($"tribute from {t.Payer} to {t.Receiver}: {t.Monthly}");
+        foreach (var call in dip.Calls)
+        {
+            var w = FindWar(call.WarId);
+            if (w == null) Bad($"call to arms for war {call.WarId}, which is over");
+            else if (SideOf(w, call.Called) != 0) Bad($"call to arms of {CountryName(call.Called)}, already in the {w.Name}");
+        }
+        foreach (var cd in dip.Countries)
+            if (!double.IsFinite(cd.Trust) || !double.IsFinite(cd.Standing)) Bad($"trust {cd.Trust}, standing {cd.Standing}");
         foreach (var b in st.Battles)
             if (!Land(b.Province) || !Country(b.Attacker) || !Country(b.Defender)) Bad($"battle {b.Id}: province {b.Province}, sides {b.Attacker} and {b.Defender}");
         foreach (var o in st.Offers)
@@ -103,6 +146,7 @@ public sealed partial class Simulation
             if (h.Living != living[h.Id]) Bad($"house {h.Id} ({h.Name}) counts {h.Living} living members, has {living[h.Id]}");
             if (!h.Extinct && Ch(h.Head) is not { Alive: true }) Bad($"house {h.Id} ({h.Name}): head {h.Head} is dead or missing");
         }
+        CheckRealmInvariants(Bad);
         return problems;
     }
 }

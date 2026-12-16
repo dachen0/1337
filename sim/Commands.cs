@@ -13,10 +13,24 @@ public sealed record RecruitCmd(int Country, int Province, int Regiments) : Comm
 public sealed record DisbandArmyCmd(int Country, int ArmyId) : Command(Country);
 public sealed record MergeArmiesCmd(int Country, int ArmyId, int OtherArmyId) : Command(Country);
 public sealed record BuildCmd(int Country, int Province, string Building) : Command(Country);
-public sealed record DeclareWarCmd(int Country, int Target) : Command(Country);
-/// <summary>Peace proposal. The beneficiary receives the provinces and gold; the other side gives them.</summary>
-public sealed record OfferPeaceCmd(int Country, int WarId, int Beneficiary, int[] Provinces, double Gold) : Command(Country);
+/// <summary>Declares war with a war aim (null: the suggested aim, a claim if there is one) naming provinces where the aim needs them.</summary>
+public sealed record DeclareWarCmd(int Country, int Target, WarAimKind? Aim = null, int[]? Provinces = null) : Command(Country);
+/// <summary>
+/// Peace proposal to the counterpart <paramref name="To"/> (-1: the enemy leader). The beneficiary receives the provinces,
+/// gold, tribute or homage; the other party gives them. Between the two leaders it ends the war; with a junior ally of
+/// either side it is a separate peace that takes only the junior out.
+/// </summary>
+public sealed record OfferPeaceCmd(int Country, int WarId, int Beneficiary, int[] Provinces, double Gold,
+    int TributeYears = 0, bool Homage = false, bool Humble = false, int To = -1) : Command(Country);
 public sealed record RespondPeaceCmd(int Country, int OfferId, bool Accept) : Command(Country);
+public sealed record ProposeAllianceCmd(int Country, int Target, AllianceKind Kind) : Command(Country);
+public sealed record BreakAllianceCmd(int Country, int Target) : Command(Country);
+/// <summary>Promise to defend another country (or withdraw the promise).</summary>
+public sealed record GuaranteeCmd(int Country, int Target, bool Revoke = false) : Command(Country);
+/// <summary>Answer a pending call to arms.</summary>
+public sealed record AnswerCallCmd(int Country, int WarId, bool Accept) : Command(Country);
+/// <summary>A subject renounces the homage it owes (an oath broken: trust, and a just cause for the overlord).</summary>
+public sealed record RenounceHomageCmd(int Country) : Command(Country);
 /// <summary>Puts a character at the head of an army (CharacterId -1 removes the commander).</summary>
 public sealed record AssignCommanderCmd(int Country, int ArmyId, int CharacterId) : Command(Country);
 /// <summary>Campaigning: march normally, or raid (chevauchée) hostile land for plunder.</summary>
@@ -29,6 +43,14 @@ public sealed record SetQuarantineCmd(int Country, bool On) : Command(Country);
 public sealed record SetGrainPolicyCmd(int Country, GrainPolicy Policy, bool On) : Command(Country);
 /// <summary>Buys grain from abroad for one of the country's provinces: thousands of rations, paid in gold now.</summary>
 public sealed record BuyGrainCmd(int Country, int Province, double Rations) : Command(Country);
+/// <summary>Markets: duty on a market good leaving (Export) or entering the realm, as a share of its value.</summary>
+public sealed record SetDutyCmd(int Country, string Good, bool Export, double Rate) : Command(Country);
+/// <summary>Markets: all exports of a good must leave through the market of this town (-1 lifts the staple).</summary>
+public sealed record SetStapleCmd(int Country, string Good, int Town) : Command(Country);
+/// <summary>Markets: stop (or allow again) a good, or "all", going from our markets to the target's. Reason: why, for the record.</summary>
+public sealed record SetEmbargoCmd(int Country, int Target, string Good, bool On, string Reason = "") : Command(Country);
+/// <summary>Markets: the toll a town we hold takes on goods leaving its market.</summary>
+public sealed record SetTollCmd(int Country, int Town, double Rate) : Command(Country);
 
 public readonly record struct CommandResult(bool Ok, string Text)
 {
@@ -53,11 +75,20 @@ public sealed partial class Simulation
             OfferPeaceCmd o => DoOfferPeace(o),
             RespondPeaceCmd r => DoRespond(r),
             AssignCommanderCmd a => DoAssignCommander(a),
+            ProposeAllianceCmd p => DoProposeAlliance(p),
+            BreakAllianceCmd b => DoBreakAlliance(b),
+            GuaranteeCmd g => DoGuarantee(g),
+            AnswerCallCmd c => DoAnswerCall(c),
+            RenounceHomageCmd r => DoRenounceHomage(r),
             SetStanceCmd s => DoSetStance(s),
             SplitArmyCmd s => DoSplit(s),
             SetQuarantineCmd q => DoSetQuarantine(q),
             SetGrainPolicyCmd g => DoGrainPolicy(g),
             BuyGrainCmd g => DoBuyGrain(g),
+            SetDutyCmd d => DoSetDuty(d),
+            SetStapleCmd s => DoSetStaple(s),
+            SetEmbargoCmd e => DoSetEmbargo(e),
+            SetTollCmd t => DoSetToll(t),
             FinanceCommand f => DoFinance(f),
             RealmCommand r => DoRealm(r),
             _ => CommandResult.Fail("Unknown command"),
@@ -162,32 +193,40 @@ public sealed partial class Simulation
     {
         var why = CannotDeclareWar(w.Country, w.Target);
         if (why != null) return CommandResult.Fail(why);
-        DeclareWar(w.Country, w.Target);
+        var (aim, provinces) = w.Aim == null ? SuggestAim(w.Country, w.Target) : (w.Aim.Value, w.Provinces ?? Array.Empty<int>());
+        why = CannotDeclareWar(w.Country, w.Target, aim, provinces);
+        if (why != null) return CommandResult.Fail(why);
+        StartWar(w.Country, w.Target, aim, provinces);
         return CommandResult.Done();
     }
+
+    static PeaceTerms TermsOf(OfferPeaceCmd o) => new(o.Beneficiary, o.Provinces, o.Gold, o.TributeYears, o.Homage, o.Humble);
+    static PeaceTerms TermsOf(PeaceOffer o) => new(o.Beneficiary, o.Provinces, o.Gold, o.TributeYears, o.Homage, o.Humble);
 
     CommandResult DoOfferPeace(OfferPeaceCmd o)
     {
         var w = FindWar(o.WarId);
         if (w == null) return CommandResult.Fail("That war is over");
-        var why = CannotOfferPeace(o.Country, w, o.Beneficiary, o.Provinces, o.Gold);
+        var terms = TermsOf(o);
+        var why = CannotOfferPeace(o.Country, w, o.To, terms);
         if (why != null) return CommandResult.Fail(why);
-        int receiver = Enemy(w, o.Country);
-        if (o.Country == w.Attacker) w.LastOfferAttacker = State.Day; else w.LastOfferDefender = State.Day;
+        int receiver = Counterpart(w, o.Country, o.To);
+        if (o.Country == w.Attacker) w.LastOfferAttacker = State.Day;
+        else if (o.Country == w.Defender) w.LastOfferDefender = State.Day;
 
         if (IsPlayer(receiver))
         {
             State.Offers.Add(new PeaceOffer
             {
-                Id = State.NextOfferId++, WarId = w.Id, From = o.Country, To = receiver,
-                Beneficiary = o.Beneficiary, Provinces = o.Provinces.ToList(), Gold = o.Gold, Day = State.Day,
+                Id = State.NextOfferId++, WarId = w.Id, From = o.Country, To = receiver, Beneficiary = o.Beneficiary,
+                Provinces = o.Provinces.ToList(), Gold = o.Gold, TributeYears = o.TributeYears, Homage = o.Homage, Humble = o.Humble, Day = State.Day,
             });
             DiplomacyVersion++;
             return CommandResult.Done("Offer sent.");
         }
-        if (EvaluatePeace(receiver, w, o.Beneficiary, o.Provinces, o.Gold, out var reason))
+        if (EvaluatePeace(receiver, w, o.Country, terms, out var reason))
         {
-            ApplyPeace(w, o.Beneficiary, o.Provinces, o.Gold);
+            ApplyPeace(w, o.Country, receiver, terms);
             return CommandResult.Done($"{CountryName(receiver)} accepted the peace.");
         }
         if (IsPlayer(o.Country)) Post(MessageKind.Bad, $"{CountryName(receiver)} refused our peace offer. {reason}", o.Country);
@@ -208,10 +247,81 @@ public sealed partial class Simulation
             return CommandResult.Done("Refused.");
         }
         // The situation may have changed since the offer was made.
-        var gold = Math.Min(offer.Gold, Math.Max(0, State.Countries[Enemy(w, offer.Beneficiary)].Treasury));
-        var why = CannotOfferPeace(offer.From, w, offer.Beneficiary, offer.Provinces, gold);
+        int giver = offer.Beneficiary == offer.From ? offer.To : offer.From;
+        var t = TermsOf(offer) with { Gold = Math.Min(offer.Gold, Math.Max(0, State.Countries[giver].Treasury)) };
+        var why = CannotOfferPeace(offer.From, w, offer.To, t);
         if (why != null) return CommandResult.Fail("The offer is no longer valid: " + why);
-        ApplyPeace(w, offer.Beneficiary, offer.Provinces, gold);
+        ApplyPeace(w, offer.From, offer.To, t);
         return CommandResult.Done("Peace signed.");
+    }
+
+    CommandResult DoProposeAlliance(ProposeAllianceCmd p)
+    {
+        var why = CannotProposeAlliance(p.Country, p.Target, p.Kind);
+        if (why != null) return CommandResult.Fail(why);
+        if (IsPlayer(p.Target)) return CommandResult.Fail("Proposals between players are not supported");
+        var b = new Breakdown();
+        double v = AllianceAcceptance(p.Target, p.Country, p.Kind, b);
+        if (v < D.AllianceAcceptThreshold)
+        {
+            string reason = string.Join(", ", b.Lines.Where(l => l.Value < 0).OrderBy(l => l.Value).Take(3).Select(l => l.Label.ToLowerInvariant()));
+            if (IsPlayer(p.Country)) Post(MessageKind.Bad, $"{CountryName(p.Target)} declined an alliance ({reason}).", p.Country);
+            return CommandResult.Fail($"{CountryName(p.Target)} declined ({reason}).");
+        }
+        FormAlliance(p.Country, p.Target, p.Kind);
+        return CommandResult.Done($"Allied with {CountryName(p.Target)}.");
+    }
+
+    CommandResult DoBreakAlliance(BreakAllianceCmd b)
+    {
+        if (AllianceBetween(b.Country, b.Target) == null) return CommandResult.Fail("Not allied");
+        BreakAlliance(b.Country, b.Target);
+        return CommandResult.Done();
+    }
+
+    CommandResult DoGuarantee(GuaranteeCmd g)
+    {
+        if (g.Target < 0 || g.Target >= State.Countries.Count || g.Target == g.Country || !State.Countries[g.Target].Alive) return CommandResult.Fail("No such country");
+        var existing = GuaranteeBy(g.Country, g.Target);
+        if (g.Revoke)
+        {
+            if (existing == null) return CommandResult.Fail("No guarantee to withdraw");
+            Dip.Guarantees.Remove(existing);
+            AddTrust(g.Country, -D.BreakAllianceTrust * 0.5);
+            DiplomacyVersion++;
+            return CommandResult.Done();
+        }
+        if (existing != null) return CommandResult.Fail("Already guaranteed");
+        if (AtWar(g.Country, g.Target)) return CommandResult.Fail("At war with them");
+        Dip.Guarantees.Add(new Guarantee { Guarantor = g.Country, Protected = g.Target, Since = State.Day, Ruler = State.Countries[g.Country].Ruler });
+        DiplomacyVersion++;
+        Post(MessageKind.Info, $"{CountryName(g.Country)} guaranteed the lands of {CountryName(g.Target)}.", g.Country, g.Target);
+        return CommandResult.Done();
+    }
+
+    CommandResult DoAnswerCall(AnswerCallCmd a)
+    {
+        var call = Dip.Calls.FirstOrDefault(c => c.WarId == a.WarId && c.Called == a.Country);
+        if (call == null) return CommandResult.Fail("No such call to arms");
+        string? reasons = null;
+        if (!a.Accept && !IsPlayer(a.Country))
+        {
+            var b = new Breakdown();
+            CallScore(call, b);
+            reasons = string.Join(", ", b.Lines.Where(l => l.Value < 0).OrderBy(l => l.Value).Take(2).Select(l => l.Label.ToLowerInvariant()));
+        }
+        AnswerCall(call, a.Accept, reasons);
+        return CommandResult.Done(a.Accept ? "Joined the war." : "Refused.");
+    }
+
+    CommandResult DoRenounceHomage(RenounceHomageCmd r)
+    {
+        int lord = OverlordOf(r.Country);
+        if (lord < 0) return CommandResult.Fail("We owe homage to no one");
+        EndHomage(lord, r.Country);
+        AddTrust(r.Country, -D.RenounceHomageTrust);
+        AddGrievance(lord, r.Country, GrievanceKind.RenouncedHomage, -40, 30);
+        Post(MessageKind.Major, $"The ruler of {CountryName(r.Country)} renounced the homage owed to {CountryName(lord)}.", r.Country, lord);
+        return CommandResult.Done();
     }
 }

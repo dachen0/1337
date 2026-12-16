@@ -1,0 +1,29 @@
+// CENTRE gazetteer for 1 January 1337 (the Empire north of the Alps, Savoy and the Swiss, the Low Countries without Flanders, the Bohemian crown, Italy and its islands, Scandinavia, Prussia and Livonia). See NOTES.md.
+// Religions used in the centre gazetteer.
+[
+  {
+    "id": "catholic",
+    "name": "Catholic",
+    "group": "christian"
+  },
+  {
+    "id": "waldensian",
+    "name": "Waldensian",
+    "group": "christian"
+  },
+  {
+    "id": "jewish",
+    "name": "Judaism",
+    "group": "jewish"
+  },
+  {
+    "id": "sunni",
+    "name": "Sunni Islam",
+    "group": "muslim"
+  },
+  {
+    "id": "uralic_pagan",
+    "name": "Finnic and Sami paganism",
+    "group": "pagan"
+  }
+]

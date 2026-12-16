@@ -1,0 +1,32 @@
+// SOUTH gazetteer for 1 January 1337 (Maghreb, Sahara and Sahel, Egypt and Syria, Nubia and Ethiopia north of 10 N, Arabia, Anatolia, Iraq and Persia, Transoxiana, Afghanistan, the Indus and western India to 75 E). Schema: docs/design/earth.md.
+// Written from general historical knowledge and cited reference works; see NOTES.md.
+[
+  {"id": "sunni", "name": "Sunni Islam", "group": "muslim", "color": "#2e8b57"},
+  {"id": "twelver", "name": "Twelver Shi'ism", "group": "muslim", "color": "#2a7a40"},
+  {"id": "zaydi", "name": "Zaydi Shi'ism", "group": "muslim", "color": "#307048"},
+  {"id": "ismaili_nizari", "name": "Nizari Ismailism", "group": "muslim", "color": "#286838"},
+  {"id": "ismaili_tayyibi", "name": "Tayyibi (Musta'li) Ismailism", "group": "muslim", "color": "#245e34"},
+  {"id": "nusayri", "name": "Nusayri (Alawi)", "group": "muslim", "color": "#3c6e44"},
+  {"id": "druze", "name": "Druze", "group": "muslim", "color": "#467a4a"},
+  {"id": "ibadi", "name": "Ibadi Islam", "group": "muslim", "color": "#5c8a50"},
+  {"id": "yazidi", "name": "Yazidi", "group": "yazidi", "color": "#8a8a40"},
+  {"id": "coptic", "name": "Coptic Orthodox", "group": "christian", "color": "#7a4a8a"},
+  {"id": "ethiopian_orthodox", "name": "Ethiopian Orthodox", "group": "christian", "color": "#86509a"},
+  {"id": "nubian_christian", "name": "Nubian Christian", "group": "christian", "color": "#6a4280"},
+  {"id": "syriac_orthodox", "name": "Syriac Orthodox (Jacobite)", "group": "christian", "color": "#904c8c"},
+  {"id": "armenian_apostolic", "name": "Armenian Apostolic", "group": "christian", "color": "#a05068"},
+  {"id": "church_of_the_east", "name": "Church of the East", "group": "christian", "color": "#7c5a96"},
+  {"id": "maronite", "name": "Maronite", "group": "christian", "color": "#5a5ab0"},
+  {"id": "orthodox", "name": "Eastern (Greek) Orthodox", "group": "christian", "color": "#4a6ab8"},
+  {"id": "catholic", "name": "Catholic", "group": "christian", "color": "#3a4ac0"},
+  {"id": "jewish", "name": "Judaism", "group": "jewish", "color": "#c0a030"},
+  {"id": "zoroastrian", "name": "Zoroastrian", "group": "zoroastrian", "color": "#d07030"},
+  {"id": "hindu", "name": "Hindu", "group": "dharmic", "color": "#e07020"},
+  {"id": "buddhist", "name": "Buddhist", "group": "dharmic", "color": "#e0a020"},
+  {"id": "jain", "name": "Jain", "group": "dharmic", "color": "#e0c040"},
+  {"id": "kafir_traditional", "name": "Kafir (Nuristani) traditional religion", "group": "pagan", "color": "#9a8a6a"},
+  {"id": "tengri", "name": "Mongol and Turkic shamanism", "group": "pagan", "color": "#8a7a5a"},
+  {"id": "african_traditional", "name": "West African traditional religion", "group": "pagan", "color": "#9a6a4a"},
+  {"id": "cushitic_traditional", "name": "Cushitic and Omotic traditional religion", "group": "pagan", "color": "#8a6a5a"},
+  {"id": "nilotic_traditional", "name": "Sudanic traditional religion", "group": "pagan", "color": "#7a6a5a"}
+]
