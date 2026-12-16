@@ -262,6 +262,7 @@ public sealed partial class Simulation
             Add($"Record of repaid loans ({Breakdown.Num(f.Repaid, 0)} gold)", -Math.Min(D.MaxHistoryDiscount, D.HistoryDiscount * f.Repaid / AnnualRevenue(c)));
         if (f.Coin < 1 && def.CoinPremium > 0) Add($"Debased coin ({Breakdown.Num(f.Coin * 100, 0)}% silver): repaid in bad money", def.CoinPremium * (1 - f.Coin));
         if (used > 0.01 && def.UsePremium > 0) Add($"Lender's capital {Breakdown.Num(used * 100, 0)}% lent out", def.UsePremium * used * used);
+        r += AssemblyRateTerm(c, kind, b); // the estates' guarantee, a refusal, a levy without consent (Assemblies.cs)
         double clamped = Math.Clamp(r, D.MinRate, D.MaxRate);
         if (clamped != r) b?.Note($"Limited to {Breakdown.Num(D.MinRate * 100, 0)}–{Breakdown.Num(D.MaxRate * 100, 0)}%");
         return clamped;
@@ -819,7 +820,7 @@ public sealed partial class Simulation
             f.ForcedCapacity = D.LenderForced.Depth * 12 * output;
 
             // The establishment grows quickly with revenue and shrinks slowly.
-            double income = Math.Max(0, c.LastIncome);
+            double income = Math.Max(0, c.LastIncome - ExtraordinaryIncome(c.Id)); // war grants are for the war (Assemblies.cs)
             if (f.Establishment <= 0) f.Establishment = income;
             else f.Establishment += (income - f.Establishment) * (income > f.Establishment ? rise : fall);
             // When revenue collapses (occupation, lost provinces) wages and annuities simply go unpaid beyond a point.

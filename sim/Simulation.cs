@@ -113,6 +113,7 @@ public sealed partial class Simulation
 
         sim.InitHarvest();
         sim.InitMarkets(); // markets (Markets.cs): nothing unless markets_enabled
+        sim.InitAssemblies(); // assemblies (Assemblies.cs): nothing unless enabled
         // Settle satisfaction at its target and fill caches so the first month is not a jump.
         for (int p = 0; p < st.Provinces.Length; p++)
             foreach (var g in st.Provinces[p].Pops)
@@ -195,6 +196,8 @@ public sealed partial class Simulation
             case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
             case EventKind.LordThink: RunTimed("realm_lords", e.A, OnLordThink); break;
             case EventKind.GripRecompute: RunTimed("realm_crowns", e.A, OnRealmMonth); break;
+            case EventKind.AssemblyOpens: OnAssemblyOpens(e.A); break;
+            case EventKind.AssemblyDecides: OnAssemblyDecides(e.A); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }
@@ -205,6 +208,7 @@ public sealed partial class Simulation
         Run("markets", MonthlyMarkets); // before the harvest: food arriving this month is eaten this month
         Run("harvest", MonthlyHarvest);
         Run("monthly_population", MonthlyPopulation);
+        Run("assemblies", MonthlyAssemblies); // grants collected this month count in this month's income (Assemblies.cs)
         Run("monthly_economy", MonthlyEconomy);
         Run("finance", MonthlyFinance);
         Run("reinforce", ReinforceArmies);
