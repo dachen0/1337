@@ -233,6 +233,17 @@ public sealed partial class Simulation
     }
 
     /// <summary>
+    /// Men this province's own land feeds per month now, bought by its owner's troops or foraged by an
+    /// enemy (no convoys, ships or pools). For maps and panels.
+    /// </summary>
+    public double LandSupply(int p, bool friendly)
+    {
+        EnsureCampaignTables();
+        return TotalPop(p) * 1000 * (friendly ? D.SupplyFriendlyPerHead : D.SupplyForagePerHead) * SeasonFood(p)
+               * terrSupply[Map.Provinces[p].TerrainIndex] * (1 - State.Provinces[p].Devastation * D.SupplyDevastationLoss);
+    }
+
+    /// <summary>
     /// Men the country's own land can feed through the lean months with its armies quartered across it
     /// (local purchases only: carting food around does not make more of it).
     /// </summary>
