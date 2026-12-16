@@ -15,17 +15,22 @@ public sealed class WorldFixture
     GameData? dataNoMarkets;
 
     /// <summary>The same world with markets off (markets_enabled false): fixed prices, the harvest's own food trade. The sea
-    /// came later and is off too (sea_enabled false), so this is the world the golden hashes were taken from.</summary>
+    /// and the climate over time came later and are off too (sea_enabled, climate_enabled false), so this is the world the
+    /// golden hashes were taken from.</summary>
     public GameData DataNoMarkets => dataNoMarkets ??= GameData.Load(WithDefines(Source, NoMarketsDefines));
-    const string NoMarketsDefines = "{ \"markets_enabled\": false, \"sea_enabled\": false }";
+    const string NoMarketsDefines = "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false }";
 
     /// <summary>The same world with assemblies off (common/assemblies rules "enabled" false): the realm's war rate as before.</summary>
     public GameData DataNoAssemblies => dataNoAssemblies ??= GameData.Load(WithFile(Source, "common/assemblies/99_test_off.json", AssembliesOff));
+    /// <summary>Assemblies and the climate over time (which came after them in realism) off: the world of the golden hashes.</summary>
+    public GameData DataNoAssembliesNoClimate => dataNoAssembliesNoClimate ??=
+        GameData.Load(WithFile(WithDefines(Source, "{ \"climate_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff));
+    GameData? dataNoAssembliesNoClimate;
     /// <summary>Markets and assemblies off: the code paths the markets-off golden hashes were taken on.</summary>
     public GameData DataNoMarketsNoAssemblies => dataNoMarketsNoAssemblies ??=
         GameData.Load(WithFile(WithDefines(Source, NoMarketsDefines), "common/assemblies/99_test_off.json", AssembliesOff));
     GameData? dataNoAssemblies, dataNoMarketsNoAssemblies;
-    const string AssembliesOff = "{ \"rules\": { \"enabled\": false } }";
+    public const string AssembliesOff = "{ \"rules\": { \"enabled\": false } }";
 
     /// <summary>The source with one more file (merged last in its folder).</summary>
     public static MemoryDataSource WithFile(IDataSource src, string path, string json)

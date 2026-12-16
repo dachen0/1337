@@ -901,10 +901,7 @@ public sealed partial class Simulation
             // Pay what can be spared, then ask the lender to renew the rest.
             if (free > D.MinLoan) Repay(c, l, free);
             var def = LenderDefOf(l.Lender);
-            bool willing = l.Lender == LenderKind.Forced ||
-                           (YearsUntilCredit(c.Id, def.ClosedAbove) <= 0 && VoluntaryDebt(c.Id) <= D.MaxDebtYears * AnnualRevenue(c.Id) &&
-                            (l.Lender != LenderKind.Bankers || BankAt(l.Home) != null));
-            if (willing)
+            if (LenderWillRenew(c.Id, l))
             {
                 double used = l.Lender switch
                 {
@@ -924,6 +921,35 @@ public sealed partial class Simulation
             if (IsPlayer(c.Id))
                 Post(MessageKind.Bad, $"We could not repay the {LenderName(l)} ({l.Principal:F0} gold) and they will not renew: the loan is in arrears at {l.Rate * 100:F0}%.", c.Id);
         }
+    }
+
+    /// <summary>
+    /// Whether the lender renews a loan that falls due and cannot be repaid in full, with its reasons: not after the crown's
+    /// default (for some years), not beyond the debt lenders allow, not when the bank no longer lends. Forced loans roll over.
+    /// </summary>
+    public bool LenderWillRenew(int c, Loan l, Breakdown? b = null)
+    {
+        if (l.Lender == LenderKind.Forced) { b?.Note("Forced loans roll over: the subjects have no say"); return true; }
+        bool willing = true;
+        double years = YearsUntilCredit(c, LenderDefOf(l.Lender).ClosedAbove);
+        if (years > 0)
+        {
+            willing = false;
+            b?.Note($"Will not lend after the crown's default (for about {Breakdown.Num(Math.Ceiling(years), 0)} more years)");
+        }
+        double owed = VoluntaryDebt(c), revenue = AnnualRevenue(c);
+        if (owed > D.MaxDebtYears * revenue)
+        {
+            willing = false;
+            b?.Note($"The crown owes {Breakdown.Num(owed / revenue, 1)} years of revenue to willing lenders; they stop at {Breakdown.Num(D.MaxDebtYears, 1)}");
+        }
+        if (l.Lender == LenderKind.Bankers && BankAt(l.Home) == null)
+        {
+            willing = false;
+            b?.Note($"The bankers of {(l.Home >= 0 ? ProvinceName(l.Home) : "the town")} no longer lend");
+        }
+        if (willing) b?.Note("Willing to renew the loan");
+        return willing;
     }
 
     // ------------------------------------------------------------------ AI

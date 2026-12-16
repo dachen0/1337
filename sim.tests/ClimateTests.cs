@@ -16,8 +16,9 @@ public class ClimateTests
 
     public ClimateTests(WorldFixture w) { this.w = w; }
 
-    const string Off = """{ "geo_harvest_climate": false, "geo_campaign_climate": false }""";
-    const string On = """{ "geo_harvest_climate": true, "geo_campaign_climate": true }""";
+    // The normal climate only: its changes from year to year (climate_enabled) are tested in ClimateChangeTests.
+    const string Off = """{ "geo_harvest_climate": false, "geo_campaign_climate": false, "climate_enabled": false }""";
+    const string On = """{ "geo_harvest_climate": true, "geo_campaign_climate": true, "climate_enabled": false }""";
 
     static MemoryDataSource With(IDataSource src, byte[]? geography, string? defines = null)
     {

@@ -152,6 +152,28 @@ public sealed partial class Simulation
             if (FindWar(o.WarId) == null || !Country(o.From) || !Country(o.To)) Bad($"peace offer {o.Id}: war {o.WarId}, from {o.From} to {o.To}");
         foreach (var e in st.Events.Heap)
             if (e.Kind == EventKind.None || !Enum.IsDefined(e.Kind)) Bad($"scheduled event of unknown kind: {e}");
+        foreach (var why in ClimateProblems()) Bad(why); // climate anomalies finite and bounded (Climate.cs)
+        if (st.Business is { } bs)
+        {
+            // The realm's business: no open item refers to a dead asker, an ended war or a record that is gone.
+            var ids = new HashSet<int>();
+            foreach (var it in bs.Open.Concat(bs.Closed))
+                if (!ids.Add(it.Id) || it.Id >= bs.NextId) Bad($"business item {it.Id}: duplicate id or not below next id {bs.NextId}");
+            foreach (var it in bs.Open)
+            {
+                var kind = BusinessKinds.Get(it.Kind);
+                if (kind == null) { Bad($"business item {it.Id}: unknown kind '{it.Kind}'"); continue; }
+                if (it.Status != BusinessStatus.Open || !Country(it.To) || it.Lapses <= it.Arrives || it.Arrives < it.Sent)
+                    Bad($"business item {it.Id} ({it.Kind}): status {it.Status}, to {it.To}, sent {it.Sent}, arrives {it.Arrives}, lapses {it.Lapses}");
+                if (it.Arrives > st.Day) continue;
+                if (!ActorExists(it.From)) Bad($"business item {it.Id} ({it.Kind}): the asker {it.From.Kind} {it.From.Id} is gone");
+                int war = kind.War(this, it);
+                if (war >= 0 && FindDispute(war) == null) Bad($"business item {it.Id} ({it.Kind}): war {war} is over");
+                if (kind.Invalid(this, it) is { } why) Bad($"business item {it.Id} ({it.Kind}) is open but invalid: {why}");
+            }
+            foreach (var d in bs.Delegations)
+                if (BusinessKinds.Get(d.Kind) == null || !Country(d.Country)) Bad($"delegation of '{d.Kind}' by {d.Country}: unknown kind or realm");
+        }
 
         var chars = st.Characters;
         var living = new int[st.Houses.Count];

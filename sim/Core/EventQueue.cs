@@ -43,6 +43,13 @@ public enum EventKind : ushort
     AssemblyOpens = 1360,
     /// <summary>A sitting assembly answers the crown's ask. A = session id.</summary>
     AssemblyDecides = 1361,
+    // The realm's business (17xx)
+    /// <summary>An item of business reaches the court of the realm it is addressed to. A = item id.</summary>
+    BusinessArrives = 1700,
+    /// <summary>An item of business lapses if still unanswered. A = item id.</summary>
+    BusinessLapses = 1701,
+    /// <summary>The officer to whom a kind of business is delegated decides an item. A = item id.</summary>
+    BusinessDecides = 1702,
 }
 
 /// <summary>

@@ -60,8 +60,8 @@ public class AssembliesTests
     public void HashUnchangedWithAssembliesOff()
     {
         // Golden hashes of the test world (seed 3), taken from the code without assemblies (realism at 73cde58; retaken
-        // at realism 5525ed3 for diplomacy round 2 and the sea).
-        var sim = Simulation.NewGame(w.DataNoAssemblies, 3);
+        // at realism 5525ed3 for diplomacy round 2 and the sea; the climate over time, merged later, is off too).
+        var sim = Simulation.NewGame(w.DataNoAssembliesNoClimate, 3);
         Assert.False(sim.AssembliesOn);
         Assert.Null(sim.State.Assemblies);
         sim.State.Version = 7; // pinned, so that a later format bump alone does not change the hashes
