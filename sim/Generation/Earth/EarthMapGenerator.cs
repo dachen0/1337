@@ -22,6 +22,9 @@ public sealed class EarthMapOptions
     /// <summary>Gazetteer places keep land within this distance settled (anchors in the far north and the deserts
     /// stand up to 300 km apart, so their land joins up); land outside the extent further than OutsideKm from a place is waste.</summary>
     public double PlaceKeepsKm = 150, OutsideKm = 250;
+    /// <summary>A place in desert or dry scrub keeps only its oasis: the gazetteer's rural anchors there mark who owns
+    /// the routes and wells, not settled land (the density model and the routes decide the rest).</summary>
+    public double AridPlaceKeepsKm = 30;
     /// <summary>Gazetteer regions' population totals rescale the model only this close to one of their places.</summary>
     public double RegionReachKm = 160;
     /// <summary>Islands smaller than this (km²) are dropped; smaller than IslandSeedKm2 they join the nearest province.</summary>
@@ -157,6 +160,21 @@ public static class EarthMapGenerator
         var placeSeeds = new bool[N];
         foreach (var (px, _) in gzPx) placeSeeds[px] = true;
         var distPlace = gzPx.Count > 0 ? Raster.Distance(placeSeeds, W, H) : null;
+        // Places in dry country (most of the land within about 30 km desert or scrub) keep only their oasis from the
+        // wasteland; others keep the land around them out to PlaceKeepsKm.
+        float[]? distHumidPlace = null, distAridPlace = null;
+        if (gzPx.Count > 0)
+        {
+            var aridF = new float[N];
+            for (int i = 0; i < N; i++) aridF[i] = b.Biome[i] == EarthBase.Desert || b.Biome[i] == EarthBase.Shrub ? 1 : 0;
+            var aridShare = Raster.BoxMean(aridF, isLand, W, H, 18);
+            var hs = new bool[N]; var ars = new bool[N];
+            foreach (var (px, _) in gzPx) if (aridShare[px] > 0.5f) ars[px] = true; else hs[px] = true;
+            distHumidPlace = Raster.Distance(hs, W, H);
+            distAridPlace = Raster.Distance(ars, W, H);
+        }
+        bool PlaceKeeps(int i) => distHumidPlace != null &&
+            (distHumidPlace[i] * grid.KmPerPx <= o.PlaceKeepsKm || distAridPlace![i] * grid.KmPerPx <= o.AridPlaceKeepsKm);
 
         // ------------------------------------------------------------ density model
         Step("Density model");
@@ -201,8 +219,8 @@ public static class EarthMapGenerator
             {
                 if (!isLand[i]) continue;
                 double dp = distPlace == null ? double.MaxValue : distPlace[i] * grid.KmPerPx;
-                bool keep = dp <= o.PlaceKeepsKm || road[i];
                 bool aridPx = b.Biome[i] == EarthBase.Desert || b.Biome[i] == EarthBase.Shrub;
+                bool keep = PlaceKeeps(i) || road[i];
                 bool empty = b.Biome[i] == EarthBase.Ice || (!inside[i] && dp > o.OutsideKm) || dens[i] < (aridPx ? o.AridWasteDensity : o.WasteDensity);
                 cand[i] = (byte)(empty && !keep ? 1 : 0);
             }
@@ -224,7 +242,7 @@ public static class EarthMapGenerator
                     int i = y * W + x;
                     if (cls[i] != ClsLand) continue;
                     int c = sc[i];
-                    if (road[i] || (distPlace != null && distPlace[i] * grid.KmPerPx <= o.PlaceKeepsKm)) keepIt[c] = true;
+                    if (road[i] || PlaceKeeps(i)) keepIt[c] = true;
                     if ((x > 0 && cls[i - 1] == ClsWater) || (x < W - 1 && cls[i + 1] == ClsWater) ||
                         (y > 0 && cls[i - W] == ClsWater) || (y < H - 1 && cls[i + W] == ClsWater)) touchesWater[c] = true;
                     if ((x > 0 && cls[i - 1] == ClsWaste) || (x < W - 1 && cls[i + 1] == ClsWaste) ||

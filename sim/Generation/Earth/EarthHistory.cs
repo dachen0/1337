@@ -31,6 +31,7 @@ public static class EarthHistory
     const int PlaceholderSize = 30;
     /// <summary>Generated terrain overlay that scales capacities to the world's population (common/terrain).</summary>
     public const string CapacityFile = "common/terrain/90_earth_capacity.json";
+    public const string DiseaseFile = "common/diseases/90_earth_capacity.json";
 
     public static EarthHistoryResult Assemble(IDataSource src, Gazetteer gz, string startDate, Action<string> log)
     {
@@ -72,22 +73,41 @@ public static class EarthHistory
         if (offMap > 0) rep.Add($"{offMap} places fall outside the map or on no passable land: " +
             string.Join(", ", gz.Places.Where((_, k) => placeProv[k] < 0).Take(25).Select(x => $"{x.Name} (src/{x.Region})")) + (offMap > 25 ? ", ..." : ""));
 
-        // Each province without a place of its own takes the place that decides the nearest province with one,
+        // Places are samples of owner, region, lordship, culture and religion: a province takes, field by field, the
+        // value with most place weight inside it (a city outweighs a town, a town a castle, a castle a rural anchor;
+        // bigger towns weigh more). A province without a place takes the values of the nearest province with one,
         // measured overland between province centres (no sea crossings, no wastelands), within reach.
-        var decider = new int[n];
-        var how = new byte[n]; // 0 none, 1 place inside, 2 nearest place
+        var decider = new int[n];  // representative place: the heaviest of the winning owner's places
+        var how = new byte[n];     // 0 none, 1 places inside, 2 nearest province with places
+        var srcProv = new int[n];
         Array.Fill(decider, -1);
+        Array.Fill(srcProv, -1);
+        var fOwner = new string?[n]; var fRegion = new string?[n]; var fLord = new string?[n]; var fCul = new string?[n]; var fRel = new string?[n];
+        string? Vote(List<int> places, Func<GzPlace, string?> field)
+        {
+            var w = new Dictionary<string, double>();
+            foreach (int k in places)
+            {
+                var v = field(gz.Places[k]);
+                if (!string.IsNullOrEmpty(v)) w[v] = w.GetValueOrDefault(v) + PlaceWeight(gz.Places[k]);
+            }
+            return w.Count == 0 ? null : w.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).First().Key;
+        }
         var dist = new double[n];
         Array.Fill(dist, double.MaxValue);
         var pq = new PriorityQueue<int, double>();
         for (int p = 0; p < n; p++)
         {
             if (!passable[p] || inProv[p].Count == 0) continue;
-            // Places can outnumber provinces: the place nearest the province's centre decides, a city counting as
-            // nearer than a town, a town than a castle, a castle than a rural anchor.
-            decider[p] = inProv[p].OrderBy(k => (EarthGrid.GreatCircleKm(infos[p].Lon, infos[p].Lat, gz.Places[k].Lon, gz.Places[k].Lat) + 1) * RankFactor(gz.Places[k].Kind))
-                .ThenByDescending(k => gz.Places[k].Pop).ThenBy(k => k).First();
-            how[p] = 1;
+            var pls = inProv[p];
+            fOwner[p] = Vote(pls, x => x.Owner);
+            fRegion[p] = Vote(pls, x => x.RegionId);
+            fLord[p] = Vote(pls.Where(k => gz.Places[k].Owner == fOwner[p]).ToList(), x => x.Lordship);
+            fCul[p] = Vote(pls, x => x.Culture);
+            fRel[p] = Vote(pls, x => x.Religion);
+            decider[p] = pls.Where(k => gz.Places[k].Owner == fOwner[p]).DefaultIfEmpty(pls[0])
+                .OrderByDescending(k => PlaceWeight(gz.Places[k])).ThenBy(k => k).First();
+            how[p] = 1; srcProv[p] = p;
             dist[p] = 0;
             pq.Enqueue(p, 0);
         }
@@ -101,10 +121,16 @@ public static class EarthHistory
                 double nd = d + EarthGrid.GreatCircleKm(infos[p].Lon, infos[p].Lat, infos[q].Lon, infos[q].Lat);
                 double reach = infos[q].Density < 2 ? SparseReachKm : ReachKm;
                 if (nd >= dist[q] || nd > reach || how[q] == 1) continue;
-                dist[q] = nd; decider[q] = decider[p]; how[q] = 2;
+                dist[q] = nd; srcProv[q] = srcProv[p]; how[q] = 2;
                 pq.Enqueue(q, nd);
             }
         }
+        for (int p = 0; p < n; p++)
+            if (how[p] == 2)
+            {
+                int s0 = srcProv[p];
+                decider[p] = decider[s0]; fOwner[p] = fOwner[s0]; fRegion[p] = fRegion[s0]; fLord[p] = fLord[s0]; fCul[p] = fCul[s0]; fRel[p] = fRel[s0];
+            }
 
         // ------------------------------------------------------------ polities
         var polities = new Dictionary<string, GzPolity>();
@@ -113,7 +139,7 @@ public static class EarthHistory
         for (int p = 0; p < n; p++)
         {
             if (decider[p] < 0) continue;
-            var tag = gz.Places[decider[p]].Owner;
+            var tag = fOwner[p];
             if (string.IsNullOrEmpty(tag)) continue;
             owner[p] = tag;
             if (!polities.ContainsKey(tag))
@@ -122,6 +148,42 @@ public static class EarthHistory
                 polities[tag] = new GzPolity { Tag = tag, Name = name, Region = gz.Places[decider[p]].Region };
                 rep.Add($"places name owner {tag}, which no polity defines yet: a stub '{name}' holds them" +
                         (Gazetteer.FixedTags.TryGetValue(tag, out var ff) ? $" (src/{ff.Region} defines it)" : ""));
+            }
+        }
+
+        // ------------------------------------------------------------ every polity gets a province if it can
+        // A small polity outvoted everywhere takes its capital's province (else the province of its heaviest place)
+        // when that province's owner keeps others; failing that it is folded into its overlord, or listed.
+        {
+            var count = new Dictionary<string, int>();
+            for (int p = 0; p < n; p++) if (owner[p] != null) count[owner[p]!] = count.GetValueOrDefault(owner[p]!) + 1;
+            var rescued = new HashSet<int>();
+            foreach (var pol in gz.Polities.OrderBy(x => x.Tag, StringComparer.Ordinal))
+            {
+                if (count.GetValueOrDefault(pol.Tag) > 0) continue;
+                var cands = Enumerable.Range(0, gz.Places.Count)
+                    .Where(k => placeProv[k] >= 0 && (gz.Places[k].Owner == pol.Tag ||
+                                (pol.Capital != null && string.Equals(gz.Places[k].Name, pol.Capital, StringComparison.OrdinalIgnoreCase))))
+                    .OrderByDescending(k => pol.Capital != null && string.Equals(gz.Places[k].Name, pol.Capital, StringComparison.OrdinalIgnoreCase))
+                    .ThenByDescending(k => PlaceWeight(gz.Places[k])).ThenBy(k => k)
+                    .Select(k => placeProv[k]).Distinct().ToList();
+                int got = -1;
+                foreach (int q in cands)
+                {
+                    if (rescued.Contains(q) || (owner[q] != null && count.GetValueOrDefault(owner[q]!) <= 1)) continue;
+                    if (owner[q] != null) count[owner[q]!]--;
+                    owner[q] = pol.Tag; count[pol.Tag] = 1; rescued.Add(q); got = q;
+                    var pk = inProv[q].Where(k => gz.Places[k].Owner == pol.Tag).OrderByDescending(k => PlaceWeight(gz.Places[k])).FirstOrDefault(-1);
+                    if (pk >= 0) { decider[q] = pk; fLord[q] = gz.Places[pk].Lordship; }
+                    break;
+                }
+                if (got >= 0) rep.Add($"{pol.Tag} ({pol.Name}) was outvoted everywhere: given province {got} ({map.Provinces[got].Name})");
+                else if (!string.IsNullOrEmpty(pol.Overlord) && count.GetValueOrDefault(pol.Overlord) > 0)
+                    rep.Add($"{pol.Tag} ({pol.Name}) has no province: folded into its overlord {pol.Overlord}");
+                else if (cands.Count > 0)
+                    rep.Add($"{pol.Tag} ({pol.Name}) has no province: its places lie in {string.Join(", ", cands.Select(q => $"{q} {map.Provinces[q].Name} ({owner[q] ?? "unowned"})"))}, " +
+                            "whose owners hold nothing else; left with them");
+                else rep.Add($"{pol.Tag} ({pol.Name}) has no province: its places are off the map or on wasteland");
             }
         }
 
@@ -210,7 +272,7 @@ public static class EarthHistory
             if (q >= 0 && gz.Places[k].Pop > 0) urban[q] += gz.Places[k].Pop;
         }
         var regionOf = new string?[n];
-        for (int p = 0; p < n; p++) if (decider[p] >= 0) regionOf[p] = gz.Places[decider[p]].RegionId;
+        for (int p = 0; p < n; p++) regionOf[p] = fRegion[p];
         var regionStats = new List<string>();
         foreach (var r in gz.PopRegions)
         {
@@ -269,7 +331,7 @@ public static class EarthHistory
             if (!passable[p]) continue;
             GzPlace? pl = decider[p] >= 0 ? gz.Places[decider[p]] : null;
             polities.TryGetValue(owner[p] ?? "", out var pol);
-            string cul = Cul(pl?.Culture, pol?.PrimaryCulture), rel = Rel(pl?.Religion, pol?.Religion);
+            string cul = Cul(fCul[p], pol?.PrimaryCulture), rel = Rel(fRel[p], pol?.Religion);
             var groups = new List<(string C, string R, double Share)>();
             double rest = 1;
             foreach (var m in pl?.Minorities ?? new List<GzMinority>())
@@ -283,11 +345,19 @@ public static class EarthHistory
             double total = pop[p];
             double burgherShare = Math.Clamp(Math.Max(0.03, urban[p] / Math.Max(1e-9, total)), 0, 0.6);
             var ps = new ProvinceSetup { Id = p };
-            foreach (var (c, r, sh) in groups)
+            for (int gi = 0; gi < groups.Count; gi++)
             {
+                var (c, r, sh) = groups[gi];
                 double g = total * sh;
                 if (g < 0.001) continue;
                 void Add(string cls, double size) { if (size >= 0.001) ps.Pops.Add(new PopSetup { Class = cls, Culture = c, Religion = r, Size = Math.Round(size, 3) }); }
+                if (gi > 0)
+                {
+                    // A minority is one group, as in the fictional world: townsfolk where the province is a town, else
+                    // country people (every group costs the economy and population ticks time).
+                    Add(burgherShare >= 0.15 ? "burghers" : "peasants", g);
+                    continue;
+                }
                 Add("nobles", g * 0.012);
                 Add("clergy", g * 0.015);
                 Add("burghers", g * burgherShare);
@@ -342,11 +412,15 @@ public static class EarthHistory
         if (chars.Characters.Count > 0) res.Files["history/characters.json"] = JsonSerializer.SerializeToUtf8Bytes(chars, Json.DataWrite);
         res.Files["common/cultures/00_cultures.json"] = NamedFile(cultures, "Cultures of the earth world, from the gazetteer (src/*/cultures.json); generated by earthgen history.");
         res.Files["common/religions/00_religions.json"] = NamedFile(religions, "Religions of the earth world, from the gazetteer (src/*/religions.json); generated by earthgen history.");
-        res.Files["history/lordships.json"] = Lordships(gz, n, decider, placeProv, owner, rep);
+        res.Files["history/lordships.json"] = Lordships(gz, n, fLord, placeProv, owner, rep);
         res.Files["history/wars.json"] = Wars(gz);
         res.Files["history/polities.json"] = PolitiesFile(gz, byOwner, pop);
         var capFile = CapacityOverlay(src, map, passable, pop, out double factor);
         if (capFile != null) res.Files[CapacityFile] = capFile;
+        // Epidemics measure how settled a province is against its terrain's capacity: scale their reference with it,
+        // or every province would look like the densest of the fictional world to them.
+        var disFile = factor > 1 ? DiseaseOverlay(src, factor) : null;
+        if (disFile != null) res.Files[DiseaseFile] = disFile;
 
         // ------------------------------------------------------------ report
         int land = Enumerable.Range(0, n).Count(p => passable[p]);
@@ -380,7 +454,7 @@ public static class EarthHistory
         }
         if (mixed.Count > 0)
         {
-            lines.Add(""); lines.Add($"Provinces holding places of another owner ({mixed.Count}; the decider is the place nearest the centre, cities first):");
+            lines.Add(""); lines.Add($"Provinces holding places of another owner ({mixed.Count}; the owner with most place weight inside wins):");
             lines.AddRange(mixed.Select(x => "  " + x));
         }
         // Realms against the regional totals of the regions their places name.
@@ -419,7 +493,8 @@ public static class EarthHistory
 
     // ================================================================ helpers
 
-    static double RankFactor(string kind) => kind switch { "city" => 0.35, "town" => 0.5, "castle" => 0.7, _ => 1.0 };
+    /// <summary>A place's vote: by kind (city 4, town 2.5, castle 1.5, rural anchor 1) plus a twentieth of its people in thousands.</summary>
+    static double PlaceWeight(GzPlace p) => (p.Kind switch { "city" => 4, "town" => 2.5, "castle" => 1.5, _ => 1.0 }) + Math.Max(0, p.Pop) / 20;
 
     static int ProvinceAt(MapData map, EarthGrid grid, double lon, double lat, bool[] passable)
     {
@@ -436,6 +511,28 @@ public static class EarthHistory
                     if (passable[p]) return p;
                 }
         return -1;
+    }
+
+    static byte[]? DiseaseOverlay(IDataSource src, double factor)
+    {
+        var outObj = new JsonObject();
+        foreach (var file in src.List("common/diseases", ".json"))
+        {
+            if (file == DiseaseFile) continue;
+            if (JsonNode.Parse(src.ReadText(file), documentOptions: Json.Doc) is not JsonObject o) continue;
+            foreach (var (id, node) in o)
+                if (node is JsonObject d && d["reference_capacity"] is JsonValue rc)
+                {
+                    var copy = JsonNode.Parse(d.ToJsonString())!.AsObject();
+                    copy["reference_capacity"] = Math.Round(rc.GetValue<double>() * factor, 2);
+                    outObj[id] = copy;
+                }
+        }
+        if (outObj.Count == 0) return null;
+        var text = "// Generated by earthgen history: the base diseases with reference_capacity scaled ×" +
+                   factor.ToString("F2", CultureInfo.InvariantCulture) + " like the terrain capacities\n// (" + CapacityFile +
+                   "), so settlement density means to an epidemic what it means in the fictional world.\n" + outObj.ToJsonString(Pretty) + "\n";
+        return Encoding.UTF8.GetBytes(text);
     }
 
     sealed record TerrainInfo(double Capacity, bool Impassable, JsonObject Node);
@@ -569,12 +666,12 @@ public static class EarthHistory
     }
 
     /// <summary>history/lordships.json: the gazetteer's great fiefs with the provinces their places decide (not read by the game yet).</summary>
-    static byte[] Lordships(Gazetteer gz, int n, int[] decider, int[] placeProv, string?[] owner, List<string> rep)
+    static byte[] Lordships(Gazetteer gz, int n, string?[] lordOf, int[] placeProv, string?[] owner, List<string> rep)
     {
         var arr = new JsonArray();
         foreach (var l in gz.Lordships)
         {
-            var provs = Enumerable.Range(0, n).Where(p => decider[p] >= 0 && gz.Places[decider[p]].Lordship == l.Id).ToList();
+            var provs = Enumerable.Range(0, n).Where(p => lordOf[p] == l.Id).ToList();
             int seat = -1;
             for (int k = 0; k < gz.Places.Count && seat < 0; k++)
                 if (l.Seat != null && string.Equals(gz.Places[k].Name, l.Seat, StringComparison.OrdinalIgnoreCase)) seat = placeProv[k];

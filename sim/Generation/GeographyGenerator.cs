@@ -638,7 +638,8 @@ public static class GeographyGenerator
             }
         void Pair(int c, int n)
         {
-            if (!land[n] || prov[n] == prov[c]) return;
+            // Cells sample the map: two cells side by side can hold provinces that only meet at a corner, or not at all.
+            if (!land[n] || prov[n] == prov[c] || !map.AreNeighbors(prov[c], prov[n])) return;
             long k = GeographyData.Key(prov[c], prov[n]);
             borderLen[k] = borderLen.GetValueOrDefault(k) + 1;
             if (!borderH.TryGetValue(k, out var list)) borderH[k] = list = new List<(float, int)>();
