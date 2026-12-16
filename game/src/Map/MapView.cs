@@ -1,10 +1,11 @@
 using Godot;
 using Sim;
 using Sim.Data;
+using Sim.State;
 
 namespace Game;
 
-public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation, Disease, Harvest, Technique }
+public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation, Disease, Harvest, Climate, Rainfall, Trade, Technique }
 
 /// <summary>
 /// The province map: one sprite drawn by map.gdshader. Static textures (province ids, heightmap) are
@@ -15,6 +16,7 @@ public partial class MapView : Node2D
     public MapMode Mode { get; private set; } = MapMode.Political;
     public int Width, Height;
     public MapLabels Labels = null!;
+    public RiverLayer Rivers = null!;
 
     Sprite2D sprite = null!;
     ShaderMaterial mat = null!;
@@ -38,6 +40,9 @@ public partial class MapView : Node2D
         mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/map.gdshader") };
         sprite.Material = mat;
         AddChild(sprite);
+        Rivers = new RiverLayer();
+        AddChild(Rivers);
+        AddChild(new TradeLayer()); // markets: trade along the links in the Trade map mode
         Labels = new MapLabels();
         AddChild(Labels);
     }
@@ -85,6 +90,7 @@ public partial class MapView : Node2D
         mat.SetShaderParameter("map_size", new Vector2(map.Width, map.Height));
         mat.SetShaderParameter("sea_level", 100.5f / 255f);
         Labels.BuildProvinceNames(d);
+        Rivers.Build(map.Geography);
     }
 
     public void Bind(Simulation s)
@@ -125,6 +131,7 @@ public partial class MapView : Node2D
         time += delta;
         mat.SetShaderParameter("time_s", (float)time);
         mat.SetShaderParameter("zoom", Main.I.Camera.Zoom.X);
+        Rivers.SetZoom(Main.I.Camera.Zoom.X);
         if (sim == null || data == null) return;
         int focus = Main.I.FocusCountry;
         bool ownershipChanged = sim.OwnershipVersion != seenOwnership;
@@ -134,7 +141,7 @@ public partial class MapView : Node2D
         { seenTechnique = (sim.TechniqueVersion, TechniquePanel.MapPractice); dirty = true; }
         long campaignKey = Mode is MapMode.Supply or MapMode.Devastation ? CampaignUi.RepaintKey(sim, Main.I.SelectedArmy) : 0;
         if (!dirty && !ownershipChanged && sim.DiplomacyVersion == seenDiplomacy && focus == seenFocus && campaignKey == seenCampaign
-            && (sim.EconomyVersion == seenEconomy || Mode is MapMode.Political or MapMode.Terrain or MapMode.Goods))
+            && (sim.EconomyVersion == seenEconomy || Mode is MapMode.Political or MapMode.Terrain or MapMode.Goods or MapMode.Climate or MapMode.Rainfall))
             return;
         seenCampaign = campaignKey;
         long perf = Perf.Start();
@@ -154,6 +161,7 @@ public partial class MapView : Node2D
         var map = data!.Map;
         focusNeighbors = focus >= 0 ? new HashSet<int>(s.NeighborCountries(focus)) : new HashSet<int>();
         if (Mode is MapMode.Population or MapMode.Economy) scaleMax = Percentile95(s, map);
+        if (Mode == MapMode.Diplomacy) PrepareDiplomacy(s, focus);
         if (Mode == MapMode.Technique && s.Data.Practices.Count > 0) scaleMax = s.Frontier(Math.Clamp(TechniquePanel.MapPractice, 0, s.Data.Practices.Count - 1)).Depth;
         foreach (var c in s.State.Countries) Put(countryColors, c.Id, Ui.Rgb(c.Color));
         for (int p = 0; p < map.Count; p++)
@@ -240,16 +248,62 @@ public partial class MapView : Node2D
                 if (ps.Hunger >= s.D.FamineThreshold) return new Color(0.42f, 0.08f, 0.14f);
                 return Ui.Gradient((ps.HarvestFactor - 0.6) / 0.8);
             }
+            case MapMode.Climate:
+                return GeoUi.ClimateColor(s, p);
+            case MapMode.Rainfall:
+                return GeoUi.RainColor(s, p);
+            case MapMode.Trade:
+                return TradeUi.MapColor(s, p);
             case MapMode.Diplomacy:
-            {
-                if (focus < 0 || ps.Owner < 0) return new Color(0.78f, 0.75f, 0.68f);
-                if (ps.Owner == focus) return new Color(0.35f, 0.70f, 0.38f);
-                if (s.AtWar(focus, ps.Owner)) return new Color(0.85f, 0.30f, 0.25f);
-                if (s.TruceBetween(focus, ps.Owner) != null) return new Color(0.92f, 0.68f, 0.30f);
-                if (focusNeighbors.Contains(ps.Owner)) return new Color(0.70f, 0.66f, 0.58f);
-                return new Color(0.80f, 0.77f, 0.70f);
-            }
+                return DiplomacyColor(s, p, ps.Owner, focus);
         }
         return Unowned;
+    }
+
+    // ------------------------------------------------------------------ diplomacy mode
+
+    Color[] relationColor = Array.Empty<Color>();
+    bool[] dynasticClaim = Array.Empty<bool>();
+
+    /// <summary>One colour per country for the focus country's relations, worked out once per refresh.</summary>
+    void PrepareDiplomacy(Simulation s, int focus)
+    {
+        int n = s.State.Countries.Count;
+        relationColor = new Color[n];
+        dynasticClaim = new bool[n];
+        if (focus < 0) return;
+        for (int c = 0; c < n; c++)
+        {
+            if (!s.State.Countries[c].Alive) continue;
+            dynasticClaim[c] = c != focus && s.DynasticClaim(focus, c) != null;
+            relationColor[c] =
+                c == focus ? new Color(0.35f, 0.70f, 0.38f)
+                : s.OverlordOf(c) == focus ? new Color(0.58f, 0.80f, 0.50f)
+                : s.OverlordOf(focus) == c ? new Color(0.60f, 0.45f, 0.75f)
+                : s.AtWar(focus, c) ? new Color(0.85f, 0.30f, 0.25f)
+                : s.SameSide(focus, c) ? new Color(0.30f, 0.68f, 0.72f)
+                : s.Allied(focus, c) ? new Color(0.32f, 0.50f, 0.86f)
+                : s.GuaranteeBy(focus, c) != null || s.GuaranteeBy(c, focus) != null ? new Color(0.58f, 0.72f, 0.92f)
+                : s.TruceBetween(focus, c) != null ? new Color(0.92f, 0.68f, 0.30f)
+                : Neutral(s.Opinion(c, focus), focusNeighbors.Contains(c));
+        }
+    }
+
+    /// <summary>Grey, tinted a little toward green or red by the country's opinion of the focus country.</summary>
+    static Color Neutral(double opinion, bool neighbour)
+    {
+        var grey = neighbour ? new Color(0.72f, 0.69f, 0.62f) : new Color(0.80f, 0.77f, 0.70f);
+        float t = (float)Math.Clamp(Math.Abs(opinion) / 100, 0, 1) * 0.45f;
+        return grey.Lerp(opinion >= 0 ? new Color(0.55f, 0.75f, 0.50f) : new Color(0.80f, 0.50f, 0.45f), t);
+    }
+
+    Color DiplomacyColor(Simulation s, int p, int owner, int focus)
+    {
+        if (focus < 0 || owner < 0 || owner >= relationColor.Length) return new Color(0.78f, 0.75f, 0.68f);
+        var col = relationColor[owner];
+        // Land the focus country claims, unless it is already at war over it.
+        if (owner != focus && !s.AtWar(focus, owner) && (dynasticClaim[owner] || s.LostClaim(focus, p) || s.CulturalClaims(focus).Contains(p)))
+            return col.Lerp(new Color(0.88f, 0.45f, 0.62f), 0.7f);
+        return col;
     }
 }

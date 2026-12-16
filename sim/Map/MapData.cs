@@ -46,6 +46,10 @@ public sealed class MapData
     public double MeanLandArea = 1;
     public double MinMovementCost = 1;
     public string Hash = "";
+    /// <summary>Climate, rivers, harbours, passes and town sites from the optional map/geography.json, or null.</summary>
+    public GeographyData? Geography;
+    /// <summary>Why the geography file was not used, if it was present but made for another map.</summary>
+    public string? GeographyNote;
 
     public int Count => Provinces.Length;
 

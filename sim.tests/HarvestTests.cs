@@ -91,6 +91,9 @@ public class HarvestTests
         HarvestEve(control, 1337);
         int p = Heartland(bad);
         SetWeather(bad, -40, new[] { p });
+        // The control has a good year there, whatever weather the seed would have brought (the weather is rolled from
+        // State.Rng, so any change in what else draws from it can give the control a bad harvest by chance).
+        SetWeather(control, 40, new[] { p });
         bad.Tick();
         control.Tick();
 
@@ -185,7 +188,8 @@ public class HarvestTests
     [Fact]
     public void SaveAndLoadMidFamineContinuesIdentically()
     {
-        var a = NewSim(5);
+        // Markets off: with them the region's market would relieve the dearth from its neighbours (MarketsTests).
+        var a = Simulation.NewGame(w.DataNoMarkets, 5);
         HarvestEve(a, 1337);
         int p = Heartland(a);
         var region = a.Map.Provinces[p].Neighbors.Append(p).ToArray();
@@ -195,7 +199,7 @@ public class HarvestTests
         Assert.True(a.P(p).FamineDeaths > 0);
 
         var json = SaveGame.Serialize(a);
-        var b = SaveGame.Load(w.Data, json, out _);
+        var b = SaveGame.Load(w.DataNoMarkets, json, out _);
         Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));
         Assert.Equal(a.P(p).Food, b.P(p).Food);
         Assert.Equal(a.P(p).Stores, b.P(p).Stores);

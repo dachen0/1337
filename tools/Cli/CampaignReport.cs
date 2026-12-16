@@ -58,6 +58,13 @@ sealed class CampaignReport
             bySituation[k, 1] += a.Men * r.Total;
             bySituation[k, 2] += a.Men * r.Hunger;
             if (sim.Supply(a).Ratio > 1) bySituation[k, 3] += a.Men;
+            if (k != 3) continue;
+            int season = ((sim.Date.Month + (sim.Latitude(a.Location) < 0 ? 6 : 0)) % 12) / 3; // 0 Dec-Feb (north) .. 3 Sep-Nov
+            for (int run = 0; run < 2; run++)
+            {
+                var t = run == 0 ? bySeason : bySeasonRun;
+                t[season, 0] += a.Men; t[season, 1] += a.Men * r.Total; t[season, 2] += a.Men * r.Exposure; t[season, 3] += a.Men * r.Disease;
+            }
         }
         sumDevastated += devastated;
         samples++;
@@ -65,6 +72,24 @@ sealed class CampaignReport
 
     /// <summary>Men-months, losses, hunger losses and men above supply, by home/away and peace/war.</summary>
     readonly double[,] bySituation = new double[4, 4];
+    /// <summary>Abroad at war, by the local season (winter, spring, summer, autumn): men-months, all losses, winter exposure, disease.</summary>
+    readonly double[,] bySeason = new double[4, 4], bySeasonRun = new double[4, 4];
+
+    static string Seasons(double[,] t)
+    {
+        string[] names = { "winter", "spring", "summer", "autumn" };
+        var parts = new List<string>();
+        for (int s = 0; s < 4; s++)
+        {
+            double mm = t[s, 0];
+            if (mm < 1000) continue;
+            parts.Add($"{names[s]} {t[s, 1] / mm * 100:F1}% (exposure {t[s, 2] / mm * 100:F1}%, disease {t[s, 3] / mm * 100:F1}%)");
+        }
+        return string.Join("; ", parts);
+    }
+
+    /// <summary>The whole run's monthly loss rates abroad at war by season.</summary>
+    public void Summary() => Console.WriteLine("Campaign summary: monthly loss rate abroad at war by local season: " + Seasons(bySeasonRun));
 
     public void Report()
     {
@@ -94,7 +119,9 @@ sealed class CampaignReport
             parts.Add($"{names[k]} {bySituation[k, 1] / mm * 100:F1}% (hunger {bySituation[k, 2] / mm * 100:F1}%, {bySituation[k, 3] / mm * 100:F0}% of men above supply)");
         }
         Console.WriteLine("  campaign: monthly loss rate by situation: " + string.Join("; ", parts));
+        Console.WriteLine("  campaign: abroad at war by local season: " + Seasons(bySeason));
         Array.Clear(bySituation);
+        Array.Clear(bySeason);
         lastDead = s.AttritionDead; lastDeserted = s.AttritionDeserted; lastBattle = s.BattleLosses; lastPlunder = s.Plunder;
         lastDisease = s.Disease; lastExposure = s.Exposure; lastHunger = s.Hunger; lastDesertion = s.Desertion;
         samples = 0; fieldSamples = 0; sumAllShare = sumFieldShare = sumLargestShare = sumDev = sumDevastated = maxDev = 0;
@@ -149,6 +176,38 @@ sealed class CampaignReport
             sb.AppendLine($"{Date.MonthNames[m - 1][..3]}   | {sim.SeasonFood(best):F2} {sim.SeasonWinter(best):F2}   {sim.SeasonHeat(best):F2} {sim.MarchSpeed(a):F2}  | " +
                           $"{sup.Capacity,8:F0} men    | {fed * 100,5:F1}% {(fed + hunger2x) * 100,5:F1}% | {siegeFed * 100,8:F1}% {(siegeFed + hunger2x) * 100,5:F1}% | " +
                           $"{(home.Total - home.Hunger) * 100,5:F1}%");
+        }
+        if (sim.Map.Geography != null)
+        {
+            // By climate class (land provinces): months a year with winter severity >= 0.35 (the AI stops campaigning),
+            // the hardest month's winter, and the leanest and fullest month's food.
+            var rows = new SortedDictionary<string, (int N, double Months, double MaxWinter, double Lean, double Full)>();
+            var wint = new double[sim.Map.Count, 12];
+            var food = new double[sim.Map.Count, 12];
+            for (int m = 1; m <= 12; m++)
+            {
+                st.Day = Date.Of(year, m, 15).Days;
+                for (int p = 0; p < sim.Map.Count; p++)
+                    if (!sim.Map.Provinces[p].Sea) { wint[p, m - 1] = sim.SeasonWinter(p); food[p, m - 1] = sim.SeasonFood(p); }
+            }
+            for (int p = 0; p < sim.Map.Count; p++)
+            {
+                if (sim.Map.Provinces[p].Sea) continue;
+                string key = sim.Irrigated(p) ? "irrigated" : sim.ClimateOf(p);
+                double months = 0, maxW = 0, lean = double.MaxValue, full = 0;
+                for (int m = 0; m < 12; m++)
+                {
+                    if (wint[p, m] >= 0.35) months++;
+                    maxW = Math.Max(maxW, wint[p, m]);
+                    lean = Math.Min(lean, food[p, m]);
+                    full = Math.Max(full, food[p, m]);
+                }
+                var r = rows.GetValueOrDefault(key);
+                rows[key] = (r.N + 1, r.Months + months, r.MaxWinter + maxW, r.Lean + lean, r.Full + full);
+            }
+            sb.AppendLine("By climate: winter months (severity >= 0.35), hardest winter, food in the leanest and fullest month:");
+            foreach (var (k, r) in rows)
+                sb.AppendLine($"  {k,-14} n={r.N,4}  winter {r.Months / r.N,4:F1} months, max {r.MaxWinter / r.N:F2}; food {r.Lean / r.N:F2}..{r.Full / r.N:F2}");
         }
         // Devastation: how a raided province recovers (output factor = 1 - devastation x output loss).
         double dev = 0.8;

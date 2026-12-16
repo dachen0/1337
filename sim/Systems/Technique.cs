@@ -92,13 +92,16 @@ public sealed partial class Simulation
     bool[] khHasJobFx = Array.Empty<bool>();
     readonly Dictionary<string, int[]> khJobFxByLabel = new(StringComparer.Ordinal); // job label -> indices into khJobFx
     int[][] khJobFxByGoods = Array.Empty<int[]>(), khJobFxByClass = Array.Empty<int[]>();
-    List<Grievance>?[] khGrievances = Array.Empty<List<Grievance>?>();
+    List<ClassGrievance>?[] khGrievances = Array.Empty<List<ClassGrievance>?>();
     int khGrievanceCount = -1, khGrievanceDay = int.MinValue;
 
     const int RouteCount = 10;
 
     /// <summary>True once the know-how system is set up; builds its caches on first use after a load.</summary>
-    bool KhOn => KH.Started && (khReady || BuildKnowHow());
+    bool KhOn => KH.Started && D.KnowHowEnabled && (khReady || BuildKnowHow());
+
+    /// <summary>Know-how is on (know_how_enabled) and set up.</summary>
+    public bool KnowHowOn => KhOn;
 
     bool BuildKnowHow() { EnsureKnowHow(); return true; }
 
@@ -460,7 +463,7 @@ public sealed partial class Simulation
         var (make, at) = RealmBest(c, k);
         b?.Base(at >= 0 ? $"Made in our realm (best: {ProvinceName(at)})" : "Made in our realm", make);
         if (!IsBuying(c, k)) return make;
-        if (State.Countries[c].Treasury < 0) { b?.Note("We buy abroad, but no one sells to a crown in debt"); return make; }
+        if (InFinancialStraits(c)) { b?.Note("We buy abroad, but no one sells to a crown in financial straits"); return make; }
         var (buy, from) = RealmBest(c, k, use: true);
         if (buy > make)
         {
@@ -643,7 +646,7 @@ public sealed partial class Simulation
             var country = State.Countries[c];
             r.AtWar[c] = country.Alive && AtWarAny(c);
             r.Income[c] = Math.Max(0, country.LastIncome);
-            r.Debt[c] = Math.Max(0, -country.Treasury) / 100.0;
+            r.Debt[c] = TotalDebt(c) / 100.0; // crown loans (Finance.cs)
         }
         foreach (var a in State.Armies)
         {
@@ -1011,7 +1014,7 @@ public sealed partial class Simulation
 
     void DailyTechnique()
     {
-        if (Data.Practices.Count == 0) return;
+        if (Data.Practices.Count == 0 || !D.KnowHowEnabled) return;
         if (!KH.Started) InitTechniques();
         EnsureKnowHow();
         if (State.NextArmyId != khLastArmyId) Run("technique_armies", RegisterArmies);
@@ -1642,9 +1645,10 @@ public sealed partial class Simulation
     /// (cloth where the weavers are, ships where the ports are), bumps around a few regional centres of excellence,
     /// smoothed over neighbours and limited by the practices each leans on.
     /// </summary>
-    public void InitTechniques()
+    public bool InitTechniques()
     {
-        if (Data.Practices.Count == 0) { KH.Started = true; return; }
+        if (!D.KnowHowEnabled) return false;
+        if (Data.Practices.Count == 0) { KH.Started = true; return false; }
         EnsureKnowHow();
         var r = stepRefs!;
         r.Day = int.MinValue;
@@ -1737,6 +1741,7 @@ public sealed partial class Simulation
             }
         r.Day = int.MinValue;
         TechniqueVersion++;
+        return true;
     }
 
     // ------------------------------------------------------------------ effects through the modifier system
@@ -1839,9 +1844,11 @@ public sealed partial class Simulation
     /// general building loop (hook in Ai.Build).</summary>
     public bool IsKnowHowBuilding(BuildingDef b)
     {
-        if (!KhOn) return false;
-        return (uint)b.Index < (uint)khUnlockable.Length && khUnlockable[b.Index];
+        khGated ??= Data.Buildings.All.Select(bd => Data.Advances.All.Any(a => a.Unlocks.Contains(bd.Id))).ToArray();
+        return (uint)b.Index < (uint)khGated.Length && khGated[b.Index];
     }
+
+    bool[]? khGated; // by building index: some advance unlocks it (from the data alone, so it holds with know-how off)
 
     /// <summary>Multiplier on the output of one job slot from practices (hook in SlotValue).</summary>
     double TechniqueJobFactor(int p, in JobSlot slot)
@@ -1942,8 +1949,8 @@ public sealed partial class Simulation
     /// <summary>Why a building cannot be built here for want of an advance, or null (hook in CannotBuild).</summary>
     string? TechniqueBuildingBlock(int p, BuildingDef b)
     {
-        if (Data.Advances.Count == 0) return null;
-        EnsureKnowHow();
+        if (Data.Advances.Count == 0 || !IsKnowHowBuilding(b)) return null;
+        if (!KhOn) return "Needs know-how (know_how_enabled is off)";
         if ((uint)b.Index >= (uint)khUnlockable.Length || !khUnlockable[b.Index] || !khUnlockedBy.TryGetValue(b.Id, out var by)) return null;
         foreach (int a in by) if (khHas[a][p]) return null;
         return $"Requires {Data.Advances[by[0]].Name} to be practised here";
@@ -1973,17 +1980,17 @@ public sealed partial class Simulation
     /// <summary>How much deeper what the crown can buy is than what it can make (0 if it makes the best it can get).</summary>
     public double BuyGap(int c, int k)
     {
-        if (State.Countries[c].Treasury < 0) return 0;
+        if (InFinancialStraits(c)) return 0;
         return Math.Max(0, RealmBest(c, k, use: true).Depth - RealmBest(c, k).Depth);
     }
 
     /// <summary>Active grievances of one country (rebuilt when the list changes or a day passes).</summary>
-    List<Grievance>? GrievancesOf(int c)
+    List<ClassGrievance>? GrievancesOf(int c)
     {
         if (KH.Grievances.Count == 0) return null;
         if (khGrievanceCount != KH.Grievances.Count || khGrievanceDay != State.Day || khGrievances.Length != State.Countries.Count)
         {
-            khGrievances = new List<Grievance>?[State.Countries.Count];
+            khGrievances = new List<ClassGrievance>?[State.Countries.Count];
             foreach (var x in KH.Grievances)
                 if (x.Country >= 0 && x.Country < khGrievances.Length && x.Until > State.Day)
                     (khGrievances[x.Country] ??= new()).Add(x);
@@ -1997,7 +2004,7 @@ public sealed partial class Simulation
     double TechniqueSatisfaction(int p, PopGroup g, Breakdown? b)
     {
         int c = State.Provinces[p].Owner;
-        if (c < 0 || !KH.Started) return 0;
+        if (c < 0 || !KhOn) return 0;
         double t = 0;
         if (GrievancesOf(c) is { } griefs)
             foreach (var x in griefs)

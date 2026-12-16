@@ -50,6 +50,15 @@ Before writing code, write down in one sentence each:
    defines rules and rates, not storylines. History calibrates the rates (how often lords defected, how fast
    plague spread, how long kings lived); it does not decide that a particular thing happens in a particular
    year. A player's or a lord's choices are decisions with costs and reasons, not branches of a story.
+8. **Structures first; people at the joints.** Fixed pillar: *what happens is decided mainly by slow, shared
+   things (numbers of people and how much land they have, who owns what, prices and wages, accumulated practice,
+   distance, the interests of groups), not by the will or talent of great men.* A ruler, a general or an
+   inventor matters through the position they hold, and at moments when the structure is in balance: a death
+   without an heir, a minority, a lost battle. **How much one person matters is itself a variable**: it is large
+   where rule is personal and small where offices, records, assemblies and standing forces carry on regardless,
+   so it shrinks in some realms over the four centuries and not in others. The player is not a great man either:
+   the player speaks for a crown across generations, and works by shifting structures (who holds what, what is
+   chartered, funded, taxed and tolerated) and by choosing at the joints. See §5.8.
 
 ---
 
@@ -334,7 +343,8 @@ faster. Sieges in winter are costly.
 
 ### 5.6 Realism expansion: the systems that make the period (sketches)
 
-Added while building, under pillars 6 and 7. Each is a system with rates taken from research
+The game runs about 400 years, from 1337 to c. 1737, so every system must hold from the late-medieval world to the
+early-modern one (research for 1500–1737 is under way). Added while building, under pillars 6 and 7. Each is a system with rates taken from research
 (`docs/research/`), a design note (`docs/design/`) and a row in the plausibility report (`docs/plausibility.md`).
 None has scripted events. The test for each: does it produce the period's patterns on its own, at about the
 historical rate, in a headless run?
@@ -364,35 +374,106 @@ arc in some realms and not in others, for reasons the tooltips can name, the sim
 | **Battle and siege detail** | Troop types and their match-ups, ground, the rout as the killing time; sieges by storm, starvation, mine or treachery; gunpowder arriving slowly | campaigning | research and design next |
 | **Geography layers** | Climate by latitude and height, rivers (movement, trade, town sites), harbours, passes; added as data over the existing provinces | – | building next |
 | **Movements of belief** | Heresy and reform spread through towns, universities and courts like an epidemic of ideas; rulers tolerate, co-opt or burn; conversion and assimilation at slow rates | church, towns | later |
-| **Knowledge and technique** (tech progression, §5.7) | Techniques are invented somewhere for reasons and spread place to place along trade, courts, wars and with craftsmen; no tech tree and no research points | – | design `technique.md`, building |
+| **Know-how** (tech progression, §5.7) | Practices whose depth in each place grows by doing, feeds other practices and moves with people; products are bought before the skill takes root; named advances are thresholds, not inventions; side effects run through the other systems | jobs | design `technique.md`, building |
 | **Chronicle and ledger** | The game writes down what the systems did (a chronicle per realm, graphs over time), so the story is visible without scripts | – | building next |
 
-### 5.7 Knowledge and technique: tech progression (design: `docs/design/technique.md`)
+### 5.7 Know-how: tech progression as practice, not inventions (design: `docs/design/technique.md`)
 
-Progress in this game is not a tree the player clicks through, and there are no research points. A **technique**
-(the bombard, corned powder, the carrack, the printing press, the blast furnace, double-entry bookkeeping, the
-bill of exchange, the trace italienne, convertible husbandry) is a piece of data with prerequisites, effects and
-rates. Each place has an adoption level for each technique, from unknown to common practice.
+There is no tech tree, no research points, and no single invention that appears in one town and spreads outwards.
+The cannon shows why that picture is wrong: guns were a curiosity in many places from the 1320s, were bought
+and hired with their gunners long before most realms could make them, improved in small steps over 150 years
+(hooped iron bombards, corned powder, cast bronze, trunnions and carriages, iron shot) in many workshops at once,
+and drew on bell founding, mining and powder making, each of which they changed in turn. So the unit of progress
+here is a **practice**, and what improves is its **depth** in each place.
 
-- **Invention** happens where the conditions are, with a small yearly chance: enough craftsmen of the right kind,
-  the prerequisites in common use, and a need (war for arms, scarce labour for labour-saving machines, scarce
-  silver for mining pumps and for credit). So the date and the place differ from game to game, and a world with a
-  great plague mechanises sooner, as ours may have.
-- **Diffusion** follows contact: neighbours, sea routes, the same realm and court, the same language (print),
-  travelling masters, and enemies (arms spread fastest between those who fight). It is slowed by distance, by
-  guilds and privileges that the new way threatens, by low wages (no reason to save labour), and by rulers who
-  forbid it. Adoption follows an S-curve in each place and can fall again if the practitioners die or leave.
-- **Effects** come through the modifier system, scaled by adoption, and through new jobs, buildings, troop types
-  and ships that become possible at a threshold. Arms count where an army is raised and equipped.
-- **What a ruler can do**: found a university, bring in foreign masters with pay and privileges, grant a patent or a
-  monopoly, back or break a guild, buy or steal a secret, forbid a practice. Each has a cost, a visible expected
-  effect and people who are angered by it. Lords and towns do the same on their own account.
-- **What the player sees**: a map mode for any technique showing where it is practised and where it is heading, a
-  list per place and per realm with reasons ("spreading from X by sea; slowed by the weavers' guild"), and
-  entries in the chronicle.
-- **Calibration**: against the measured spread of real techniques (print: from one town in the 1450s to over 200
-  by 1500; guns: a curiosity in the 1320s, common in sieges by the 1380s, decisive by the 1450s; the clock, the
-  blast furnace, the angle bastion). The data covers 1337 to about 1600 first and extends by adding techniques.
+- **Practices** are bodies of working knowledge: founding, ironworking, powder and gunnery, shipbuilding,
+  navigation, mining, milling and machines, cloth, building and fortification, husbandry, book-keeping and
+  credit, letters and learning, administration, medicine. Each place has a depth in each, carried by its
+  practitioners (a part of its craftsmen, sailors, miners, clerks). At the start of 1337 depths differ by region
+  as they did (cloth in Flanders and Tuscany, mining in the Ore Mountains, ships in the Italian ports and the
+  Hanse).
+- **Depth grows by doing.** Work done in a practice deepens it, with diminishing returns: war and sieges
+  exercise gunnery and founding, sea trade exercises shipbuilding, building exercises masonry, a busy chancery
+  exercises administration. Places that specialise pull ahead. Scarce labour (after a plague) rewards machines,
+  so milling and mechanics deepen faster where wages are high.
+- **Practices feed each other.** Founding serves bells and guns alike; mining, pumps and bellows share
+  mechanics; print needs metal punches, presses, paper and ink before it can happen at all. How far one practice
+  can go in a place is capped by the depth of those it leans on, so advances come from **combinations** that are
+  locally ripe and in demand, often in several places in the same generation.
+- **Using is not making.** The products travel faster than the skill: guns, ships, clocks and books are bought,
+  and masters are hired, well before the know-how takes root. What an army or fleet is equipped with depends on
+  what its paymaster can make or buy and afford. The know-how itself moves with people: apprentices, journeymen,
+  hired masters, refugees and the expelled, and by imitation between neighbours and enemies. Catching up to a
+  neighbour is much easier than pushing the frontier.
+- **Depth can be lost** when practitioners die, flee or lose their market (plague, sack, expulsion, a guild
+  closed against newcomers, a ruler's ban).
+- **Side effects are the point.** Deeper practice changes the systems it touches rather than adding a bonus:
+  guns need copper, tin, saltpetre and charcoal (mines, forests, royal powder works), cost what only crowns and
+  great towns can pay (crown finance), and make old walls worthless, which shifts power from lords to whoever
+  owns a siege train (grip, loyalty) until fortification answers at ruinous cost. Print multiplies books, which
+  deepens letters, speeds administration and news, and carries heresy. Better ships cut carriage costs and move
+  the trade routes. Over four centuries this is how the powerless sovereign of 1337 can become, in some realms and
+  not others, the fiscal-military state of 1737.
+- **Named advances** (corned powder, movable type, the full-rigged ship, the angle bastion, double entry, the
+  flintlock) are recognised when a place's practices cross the thresholds that make them possible. They unlock new
+  buildings, jobs, troop types and ships there, and are written in the chronicle. They are descriptions of where
+  a place has got to, so they can arise independently, at different dates in different games.
+- **What a ruler can do**: buy abroad, hire and settle foreign masters, found a university or an arsenal, grant
+  privileges and patents, break or back a guild, forbid a practice, tolerate or expel the minorities who carry
+  one. Lords and towns do the same. Every action shows its expected effect and whom it angers.
+- **What the player sees**: a map mode for any practice (depth by place, and where masters are moving), each
+  place's and realm's practices with reasons for their growth or decline, the capabilities they give (what your
+  arsenals can cast, what your yards can build, what you must buy), and the chronicle.
+- **Calibration**: against the measured histories of real practices over 1337–1737 (gunnery and siege
+  outcomes, print output by town and decade, ship sizes and freight costs, mine output, mill counts, literacy,
+  army size against population), in headless runs over several seeds.
+
+### 5.8 Structures first: what follows from pillar 8 (design: `docs/design/structures.md`)
+
+Strategy games usually make the country a single will with a talented or untalented head, and progress a list of
+discoveries. That is easy to build and it is the great-man view of history. This game takes the other view where
+the evidence supports it, and keeps people where they did matter.
+
+- **Pressures, with reasons.** Each realm and region carries a few slow measures that the player can see and that
+  drive behaviour: people against land (and so wages, rents and food prices); the nobility's numbers against the
+  incomes and offices available to them; the crown's obligations against its revenue; the towns' trade against
+  the tolls and wars that choke it. Trouble is the sum of these, not a dice roll: when wages fall, younger sons
+  multiply and the crown cannot pay, lords turn on each other and on the crown, and risings find leaders.
+- **Groups act on interests.** Lords, towns, clergy and peasants respond first to what a choice does to their
+  income, security and standing; temperament only colours it. A war is fought when enough of those who must
+  pay and fight expect to gain, which is why a squeezed nobility is warlike. The realm's "character" (warlike,
+  mercantile) is never a number on the country: it comes out of who holds power in it.
+- **The weight of a person.** A ruler's ability changes outcomes in proportion to how personal the rule is.
+  Where administration is shallow, the king's competence, absence or madness is felt everywhere; where offices
+  and assemblies are deep, it is damped. The same holds for a commander against the pay, supply and cohesion of
+  the army, and for a master against the depth of a practice. People matter most as occupants of positions:
+  whether there is an adult heir is worth more than how clever he is.
+- **Institutions are practices.** Administration, justice, assemblies, public credit and standing forces are not
+  reforms to be enacted. They deepen by use (§5.7): a parliament becomes hard to ignore because kings kept needing
+  it for war taxes; a standing army appears where war lasted so long that keeping companies was cheaper than
+  disbanding them. Named institutions are recognised when the practice is deep enough, and can decay.
+- **Leaders come from movements.** A heresy, a rising or a faction that has grown produces its spokesmen; removing
+  one delays it, and another appears if the pressure remains.
+- **Chance is real and bounded.** Plague, harvests, deaths and battles are rolled, and structure decides how far
+  each roll carries.
+
+What this changes in what is already built: country-level AI temperaments go; rulers' skills stop being flat
+bonuses to the realm and act through the court, the lords and the offices, scaled by how personal the rule is;
+commanders weigh less than pay, supply and cohesion; crown building gives way to owners investing for profit
+(D9); and the interface gains a view of each realm's pressures.
+
+### 5.9 More structures the period needs (sketches; research and design under way)
+
+Found while writing the real 1337 start and stretching the span to 1737: things the first list (§5.6) cannot
+express. Same rules: rates from research, no scripts, a design note and plausibility rows each.
+
+| System | What it models | Why it cannot wait | Status |
+|---|---|---|---|
+| **Titles across realms, unions and composite monarchies** | A title is a thing a person holds, with its own law of inheritance and its own place in a hierarchy. One person may hold several: a king can be another king's vassal for a duchy; two crowns can share a head without sharing laws, assemblies or armies; inheritance joins and splits them | The war that opens the game is a king of England who is duke of Aquitaine under the king of France. Sweden and Norway share a king in 1337; the Crown of Aragon is several realms; the Habsburg, Kalmar, Polish–Lithuanian and British unions all lie ahead | design `titles.md` |
+| **Steppe and household states** | Herds, pasture and mobility as an economy; raid and tribute as revenue; the horde that splits on succession. Rule by revocable grants and a slave household (iqta, timar, mamluks, devshirme), where office is not inherited and the centre is strong until the household turns on it | Half of the stage-1 map is ruled this way (the Horde, the Mamluks, the Ottomans, the Ilkhanate's heirs, Delhi). Modelling them as European kingdoms with other names would be wrong in every number | research and design `hordes_households.md` |
+| **Law, justice and order** | Who judges whom: royal, lordly, church and town courts competing for cases; justice as income and as the crown's reach; appeals; private war and feud where no court holds; banditry; lawyers as a rising group | Courts are how crowns actually grew between 1337 and 1737, and the main thing a lord's subjects wanted from a king | research and design `justice.md` |
+| **Land and settlement** | Cultivated land as something that grows and shrinks: clearance, drainage, colonisation and new towns when people press on land; deserted villages, forest regrowth and conversion to pasture when they do not. Migration between regions. A slow climate drift over the yearly weather | Four centuries change the map of where people live. The post-plague chain (§5.6) needs abandonment and sheep, and later growth needs reclamation | research and design `settlement.md` |
+| **Money and bullion** | The stock of coin per market; mines, mints and the drain of silver eastward; a price level that falls in a bullion famine and rises with new silver; debasement as a tax on creditors and rent-takers | The bullion famine of the 15th century and the price revolution of the 16th both follow from the same stock-and-flow model; without it prices only move with harvests | after the early-modern economy research |
 
 ---
 
@@ -470,6 +551,14 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
   other system is commanded.
 - Each lands with research, a design note, plausibility rows and tests. **Done when:** the plausibility report
   is green on high-confidence rows over four seeds and the post-plague chain (§5.6) shows up unscripted.
+
+### Phase 6c: The real world in 1337 (design: `docs/design/earth.md`)
+- A second world beside the fictional one: real coasts, relief, rivers and climate from public-domain geodata,
+  provinces generated by our own code, and a historical start (polities, rulers and houses, great lordships,
+  cultures, religions, populations, wars) written as a gazetteer by latitude and longitude. Stage 1 is the western
+  Old World (Iceland to the Indus, the Sahel to the Arctic); stage 2 the whole world.
+- **Done when:** `--world earth` loads, validates and runs 400 years, and an independent review of the borders
+  and rulers against a historical atlas finds no gross errors.
 
 ### Phase 7: Depth layer B: economy and narrative (8–12 weeks)
 - Goods and markets with prices (wages and building profits now follow them), trade between markets, technology/innovation spread,

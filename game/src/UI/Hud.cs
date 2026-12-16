@@ -12,6 +12,7 @@ public partial class Hud : Control
     public ProvincePanel Province = null!;
     ArmyPanel army = null!;
     public CharacterPanel Characters = null!;
+    public DiplomacyPanel Diplomacy = null!;
     public TechniquePanel Knowledge = null!;
     PracticePicker practicePicker = null!;
     MapModeBar modes = null!;
@@ -40,6 +41,8 @@ public partial class Hud : Control
         AddChild(army);
         Characters = new CharacterPanel();
         AddChild(Characters);
+        Diplomacy = new DiplomacyPanel();
+        AddChild(Diplomacy);
         modes = new MapModeBar();
         AddChild(modes);
         Knowledge = new TechniquePanel();
@@ -48,6 +51,7 @@ public partial class Hud : Control
         AddChild(practicePicker);
         log = new MessageLog();
         AddChild(log);
+        AddChild(new TradeBar()); // markets: the good the Trade map mode shows
         menu = new MainMenuPanel();
         AddChild(menu);
 
@@ -80,6 +84,7 @@ public partial class Hud : Control
             Province.Refresh();
             army.Refresh();
             Characters.Refresh();
+            Diplomacy.Refresh();
             log.Refresh();
             menu.Refresh();
             modes.Refresh();
@@ -141,15 +146,15 @@ public partial class Hud : Control
 public partial class TopBar : PanelContainer
 {
     ColorRect swatch = null!;
-    Label name = null!, gold = null!, manpower = null!, armyLabel = null!, wars = null!, date = null!, speed = null!;
-    Button pause = null!, ruler = null!;
+    Label name = null!, manpower = null!, armyLabel = null!, wars = null!, date = null!, speed = null!;
+    Button pause = null!, ruler = null!, gold = null!, diplomacy = null!;
 
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
         swatch = Ui.Swatch(Colors.White, 18);
         name = Ui.Text("", 17, Ui.Gold);
-        gold = Ui.Text("", 0, null, " ");
+        gold = Ui.Btn("", FinanceDialog.Open);
         manpower = Ui.Text("", 0, null, " ");
         armyLabel = Ui.Text("", 0, null, " ");
         wars = Ui.Text("", 0, null, " ");
@@ -158,10 +163,12 @@ public partial class TopBar : PanelContainer
         pause = Ui.Btn("Pause", () => { Main.I.TogglePause(); Main.I.Hud.MarkDirty(); });
         pause.CustomMinimumSize = new Vector2(70, 0);
         ruler = Ui.Btn("", () => Main.I.Hud.Characters.ShowRuler(Main.I.Player, toggle: true));
+        diplomacy = Ui.Btn("Diplomacy", () => Main.I.Hud.Diplomacy.Show(Main.I.Player, toggle: true));
         AddChild(Ui.Row(18,
-            Ui.Row(8, swatch, name), ruler, gold, manpower, armyLabel, wars,
+            Ui.Row(8, swatch, name), ruler, gold, manpower, armyLabel, wars, diplomacy,
             Ui.Btn("Know-how", () => Main.I.Hud.Knowledge.Show(Main.I.Player, toggle: true), "Your realm's practices, advances and what the crown can do about them."), Ui.Spacer(), date,
             Ui.Row(4, pause, Ui.Btn(" - ", () => Main.I.ChangeSpeed(-1)), speed, Ui.Btn(" + ", () => Main.I.ChangeSpeed(1))),
+            ChronicleUi.TopBarButtons(),
             Ui.Btn("Menu", () => Dialogs.OpenPauseMenu(), "Save, load or quit (Esc)")));
     }
 
@@ -178,7 +185,9 @@ public partial class TopBar : PanelContainer
             swatch.Color = Ui.Dim;
             name.Text = "Observer";
             ruler.Visible = false;
-            gold.Text = manpower.Text = armyLabel.Text = "";
+            diplomacy.Visible = false;
+            gold.Visible = false;
+            manpower.Text = armyLabel.Text = "";
             wars.Text = $"Wars in the world: {sim.State.Wars.Count}";
             wars.TooltipText = WarList(sim, sim.State.Wars, -1);
             return;
@@ -196,15 +205,11 @@ public partial class TopBar : PanelContainer
                                 "Click for the ruler, the heir, succession and family.";
         }
         double net = c.LastIncome - c.LastExpenses;
-        gold.Text = $"Gold {Ui.F(c.Treasury, 0)} ({Ui.Signed(net)})";
-        gold.AddThemeColorOverride("font_color", c.Treasury < 0 ? Ui.Bad : Ui.TextColor);
-        var inc = new Breakdown();
-        double income = sim.CountryIncome(pc, inc);
-        var exp = new Breakdown();
-        double expenses = sim.CountryExpenses(pc, exp);
-        gold.TooltipText = inc.Format("Monthly income", income) + "\n\n" + exp.Format("Monthly expenses", expenses) +
-                           $"\n\nBalance: {Ui.Signed(income - expenses, 2)} per month" +
-                           (c.Treasury < 0 ? "\n\nIn debt: morale and satisfaction suffer, and interest is charged." : "");
+        double debt = sim.TotalDebt(pc);
+        gold.Visible = true;
+        gold.Text = $"Gold {Ui.F(c.Treasury, 0)} ({Ui.Signed(net)})" + (debt > 0 ? $"  Debt {Ui.F(debt, 0)}" : "");
+        gold.AddThemeColorOverride("font_color", net < 0 || c.Finance.Loans.Any(l => l.Lender == LenderKind.Forced || l.Arrears > 0) ? Ui.Bad : Ui.TextColor);
+        gold.TooltipText = FinanceDialog.BudgetTooltip(sim, pc);
         manpower.Text = $"Manpower {Ui.K(c.Manpower)} / {Ui.K(c.MaxManpower)}";
         manpower.TooltipText = $"Men available to recruit and reinforce.\nRecovers {Ui.K(c.MaxManpower / Math.Max(1, sim.D.ManpowerRecoveryMonths))} per month.\n" +
                                $"Mostly comes from peasants; barracks and hills add more.";
@@ -212,6 +217,10 @@ public partial class TopBar : PanelContainer
         armyLabel.Text = $"Army {mine.Sum(a => a.Regiments)} reg ({Ui.K(mine.Sum(a => a.Men))})";
         armyLabel.TooltipText = $"{mine.Count} armies. Upkeep {Ui.F(sim.ArmyUpkeep(pc), 2)} gold per month.\n" +
                                 $"Recruit in a province you own (select it on the map).";
+        int calls = sim.State.Diplomacy.Calls.Count(x => x.Called == pc);
+        diplomacy.Visible = true;
+        diplomacy.Text = calls > 0 ? $"Diplomacy ({calls} call{(calls > 1 ? "s" : "")} to arms)" : "Diplomacy";
+        diplomacy.TooltipText = calls > 0 ? "Allies call us to war: answer in the diplomacy panel." : "Our alliances, truces, claims and the opinions of other courts.";
         var myWars = sim.WarsOf(pc);
         wars.Text = myWars.Count == 0 ? "At peace" : $"Wars: {myWars.Count}";
         wars.AddThemeColorOverride("font_color", myWars.Count == 0 ? Ui.Good : Ui.Bad);
@@ -225,7 +234,8 @@ public partial class TopBar : PanelContainer
         foreach (var w in list.Take(25))
         {
             int side = pov >= 0 ? pov : w.Attacker;
-            sb.AppendLine($"{sim.CountryName(w.Attacker)} vs {sim.CountryName(w.Defender)}: war score {Ui.Signed(sim.WarScore(w, side), 0)}% " +
+            static string Side(Simulation sim, List<int> l) => sim.CountryName(l[0]) + (l.Count > 1 ? $" and {l.Count - 1} all{(l.Count > 2 ? "ies" : "y")}" : "");
+            sb.AppendLine($"{w.Name}: {Side(sim, w.Attackers)} vs {Side(sim, w.Defenders)}, war score {Ui.Signed(sim.WarScore(w, side), 0)}% " +
                           $"for {sim.CountryName(side)}, since {new Date(w.StartDay).ToShort()}");
         }
         if (list.Count > 25) sb.AppendLine($"... and {list.Count - 25} more");
@@ -246,11 +256,15 @@ public partial class MapModeBar : PanelContainer
         (MapMode.Religion, "Religion", "Largest religion in each province (F5)."),
         (MapMode.Goods, "Goods", "Trade goods produced (F6)."),
         (MapMode.Economy, "Economy", "Monthly income each province gives its owner (F7)."),
-        (MapMode.Diplomacy, "Diplomacy", "Relations to your country (F8): green you, red at war, orange truce."),
+        (MapMode.Diplomacy, "Diplomacy", "Relations of your (or the selected) country (F8): green own and subjects, blue allies, light blue guarantees, " +
+                                         "purple overlord, teal fighting beside us, red at war, orange truce, pink land we claim; others shaded by their opinion of us."),
         (MapMode.Supply, "Supply", "Food for armies. With an army selected: how well each province would feed it (red: hungry, green: fed). Otherwise: men each province's land feeds a month."),
         (MapMode.Devastation, "Devastation", "Land stripped by foraging, raids, sieges and battles; it recovers over years."),
         (MapMode.Disease, "Disease", "Epidemics: red where an outbreak is running, darker the more people are sick; blue where survivors of past waves are immune."),
         (MapMode.Harvest, "Harvest", "This year's harvest against a normal year: red poor, yellow normal, green good. Dark red: famine."),
+        (MapMode.Climate, "Climate", "Climate of each province: from tropical rainforest and desert to oceanic, continental and tundra (map/geography.json)."),
+        (MapMode.Rainfall, "Rainfall", "Rain a year: ochre is parched (under 200 mm), green moist, blue very wet (over 2000 mm)."),
+        (MapMode.Trade, "Trade", "Markets and their hinterlands, and last month's trade between them (thicker lines for more value). Pick a good above to see its price against the world."),
         (MapMode.Technique, "Know-how", "Depth of a practice (choose which above): pale where it is little known, dark near the frontier."),
     };
 
@@ -264,6 +278,7 @@ public partial class MapModeBar : PanelContainer
         {
             var b = Ui.Btn(label, () => Main.I.SetMapMode(mode), tip);
             b.ToggleMode = true;
+            b.AddThemeFontSizeOverride("font_size", 13); // fifteen modes fit beside the message log
             buttons.Add(b);
             row.AddChild(b);
         }

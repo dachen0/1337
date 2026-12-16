@@ -56,6 +56,7 @@ public sealed partial class Simulation
             if (ps.SiegeBy >= 0) sum.Add("Under siege", Static("under_siege"));
             CountryModSources(ps.Owner, ref sum);
         }
+        FinanceProvinceMods(p, ref sum);
         return sum.Total;
     }
 
@@ -75,6 +76,7 @@ public sealed partial class Simulation
         if (AtWarAny(c)) sum.Add("At war", Static("at_war"));
         RulerModSources(c, ref sum);
         TechniqueCountrySources(c, ref sum);
+        FinanceCountryMods(c, ref sum);
     }
 
     // ------------------------------------------------------------------ pops
@@ -181,6 +183,7 @@ public sealed partial class Simulation
             t += D.RemitTaxesSatisfaction;
             b?.Pct("Taxes remitted in the famine", D.RemitTaxesSatisfaction);
         }
+        t += FinanceClassSatisfaction(c.Id, g.Class, p, b);
         t += double.IsNaN(provinceMod) ? ProvinceMod(p, ModKeys.Satisfaction, b) : provinceMod;
         t += TechniqueSatisfaction(p, g, b);
         return Math.Clamp(t, 0, 1);
@@ -209,6 +212,7 @@ public sealed partial class Simulation
                     double dead = g.Size * FamineDeathRate(g, hunger) / 12.0;
                     ps.FamineDeaths += dead;
                     State.FamineDeaths += dead;
+                    if (ps.Owner >= 0) Ledger.Track("famine_deaths", dead, ps.Owner);
                 }
                 g.Size += g.Size * PopGrowthRate(g, growthMod, capacity, total, unemployed, hunger) / 12.0;
                 if (owner != null)
@@ -328,6 +332,7 @@ public sealed partial class Simulation
             if (occupied > 0) b.Note($"{occupied} occupied provinces yield nothing");
             b.Note("Select a province and hover its crown revenue for details");
         }
+        revenue += CustomsIncome(c, b) + TollIncome(c, b); // markets: dues on trade (Markets.cs); 0 with markets off
         return revenue;
     }
 
@@ -346,12 +351,11 @@ public sealed partial class Simulation
             foreach (var id in State.Provinces[p].Buildings)
                 if (Data.Buildings.TryGet(id, out var bd)) buildings += bd.Upkeep;
         var country = State.Countries[c];
-        double interest = country.Treasury < 0 ? -country.Treasury * D.DebtInterest * Math.Max(0.2, 1 + CountryMod(c, ModKeys.Interest)) : 0;
+        double interest = country.Treasury < 0 ? -country.Treasury * D.DebtInterest : 0;
         b?.Add("Army upkeep", army);
         if (buildings > 0) b?.Add("Building upkeep", buildings);
         if (interest > 0) b?.Add("Interest on debt", interest);
-        double arms = TechniqueExpenses(c, b);
-        return army + buildings + interest + arms;
+        return army + buildings + interest + FinanceExpenses(c, b) + TechniqueExpenses(c, b);
     }
 
     public double CountryMaxManpower(int c)
@@ -406,6 +410,7 @@ public sealed partial class Simulation
         if (ps.Buildings.Contains(b.Id)) return "Already built";
         if (ps.Constructing != null) return $"Already constructing {Data.Buildings.All.FirstOrDefault(x => x.Id == ps.Constructing)?.Name ?? ps.Constructing}";
         if (b.CoastalOnly && !pd.Coastal) return "Requires a coastal province";
+        if (b.MarketsOnly && !MarketsOn) return "Needs markets (markets_enabled)";
         if (b.Terrain.Count > 0 && !b.Terrain.Contains(pd.Terrain)) return $"Requires terrain: {string.Join(", ", b.Terrain)}";
         if (TechniqueBuildingBlock(p, b) is { } lacking) return lacking;
         if (checkMoney && State.Countries[c].Treasury < BuildCost(c, b)) return $"Not enough gold (need {BuildCost(c, b):F0})";

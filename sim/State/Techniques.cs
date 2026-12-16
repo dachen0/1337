@@ -21,7 +21,7 @@ public sealed class KnowHowState
     public List<RealmKnowHow> Realms = new();
     public List<Patent> Patents = new();
     /// <summary>Satisfaction effects of the rulers' choices, until they expire.</summary>
-    public List<Grievance> Grievances = new();
+    public List<ClassGrievance> Grievances = new();
     /// <summary>Thousands of people per province at the last monthly check (sudden losses cost depth).</summary>
     public float[] LastPop = Array.Empty<float>();
 }
@@ -75,7 +75,7 @@ public sealed class Patent
 }
 
 /// <summary>A change in one class's satisfaction in a province (or a whole realm when Province is -1).</summary>
-public sealed class Grievance
+public sealed class ClassGrievance
 {
     public int Country;
     public int Province = -1;

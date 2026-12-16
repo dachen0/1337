@@ -4,6 +4,13 @@ using System.Text.Json.Serialization;
 
 namespace Sim.Data;
 
+/// <summary>Know-how switch (data/common/defines/04_know_how.json).</summary>
+public sealed partial class Defines
+{
+    /// <summary>Practices, advances and their effects (Technique.cs). Off: behaviour and saves exactly as without them.</summary>
+    public bool KnowHowEnabled = true;
+}
+
 /// <summary>
 /// A practice (common/practices): a body of working knowledge such as founding, gunnery, cloth or book-keeping.
 /// Every province has a depth in every practice, carried by its practitioners. Depth grows by doing (the activity

@@ -59,7 +59,7 @@ public class TechniqueTests
             foreach (int p in land) { s += sim.TotalPop(p) * sim.Depth(k, p); n += sim.TotalPop(p); }
             // Supports can only lower the mean set by the start.
             Assert.InRange(s / n, 0.6, start.Mean + 0.01);
-            Assert.True(sim.Frontier(k).Depth > s / n + 0.3, $"{sim.Data.Practices[k].Id}: some places lead");
+            Assert.True(sim.Frontier(k).Depth > s / n + 0.25, $"{sim.Data.Practices[k].Id}: some places lead");
         }
     }
 

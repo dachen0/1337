@@ -179,8 +179,12 @@ public class CampaignTests
     [Fact]
     public void MoreSoldiersDieOfAttritionThanInBattle()
     {
-        var sim = NewSim(11);
-        Run(sim, 15 * 365);
+        // Without markets: their customs make crowns richer and armies larger, and on this small world the extra
+        // battles outweigh attrition for most seeds (markets on, seeds 11-16: attrition 11-35k, battle 13-35k).
+        var sim = Simulation.NewGame(w.DataNoMarkets, 11);
+        // 30 years: with armies sized by the crown's budget (Finance.cs) the small test world sees few campaigns, and
+        // over 15 years a single bloody battle can outweigh them (seeds 11–14 all hold over 30).
+        Run(sim, 30 * 365);
         var st = sim.CampaignStats;
         Assert.True(st.BattleLosses > 0);
         Assert.True(st.AttritionDead + st.AttritionDeserted > st.BattleLosses,

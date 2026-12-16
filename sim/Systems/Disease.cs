@@ -207,7 +207,7 @@ public sealed partial class Simulation
             var ds = Epi.Diseases[d];
             int since = State.Day - ds.LastStart[province];
             if (since < 0 || since >= 365 || ds.LastSeverity[province] <= 0) continue;
-            double q = def.CharacterDeathChance * ds.LastSeverity[province];
+            double q = def.CharacterDeathChance * Math.Pow(ds.LastSeverity[province], def.CharacterSeverityPower);
             if (female) q *= def.CharacterFemaleFactor;
             survive *= 1 - Math.Clamp(q, 0, 1);
         }
@@ -522,6 +522,7 @@ public sealed partial class Simulation
         var w = FindWave(o.Country, o.Disease);
         if (w == null) return;
         w.Deaths += dead;
+        Ledger.Track("epidemic_deaths", dead, o.Country);
         if (w.Announced || w.Deaths < def.MessageMinDeaths) return;
         w.Announced = true;
         var ds = Epi.Diseases[o.Disease];
@@ -532,6 +533,8 @@ public sealed partial class Simulation
             ? $"The {def.Name} has reached {CountryName(w.Country)}: it is killing people in {ProvinceName(o.Province)}."
             : $"The {def.Name} has returned to {CountryName(w.Country)}, in {ProvinceName(o.Province)}.";
         Post(IsPlayer(w.Country) ? MessageKind.Major : MessageKind.Bad, text, w.Country);
+        // Endemic diseases come and go without a line in the annals; a pandemic's arrival is one of the events of a reign.
+        ChronicleTag("plague", def.Endemic ? Importance.Minor : first ? Importance.Major : Importance.Notable, new[] { o.Province });
     }
 
     void AnnounceToll(CountryWave w)
@@ -541,6 +544,7 @@ public sealed partial class Simulation
         string months = Math.Max(1, (State.Day - w.StartDay + 15) / 30) + " months";
         Post(MessageKind.Bad, $"The {def.Name} has left {CountryName(w.Country)} after {months}: " +
                               $"{FormatPeople(w.Deaths)} dead in {w.Provinces} provinces, {share * 100:F1}% of the people.", w.Country);
+        ChronicleTag("plague", share >= 0.1 ? Importance.Great : share >= 0.03 ? Importance.Major : Importance.Minor);
     }
 
     static string FormatPeople(double thousands) =>
@@ -817,6 +821,7 @@ public sealed partial class Simulation
         if (o != null && firstEver && !def.Endemic)
             Post(MessageKind.Major, $"A ship from beyond the known world has brought the {def.Name} to {ProvinceName(p)}" +
                                     (o.Country >= 0 ? $" in {CountryName(o.Country)}." : "."), o.Country >= 0 ? new[] { o.Country } : Array.Empty<int>());
+        if (o != null && firstEver && !def.Endemic) ChronicleTag("plague", Importance.Great, new[] { p });
     }
 
     // ------------------------------------------------------------------ quarantine

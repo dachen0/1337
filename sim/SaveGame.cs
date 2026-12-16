@@ -9,10 +9,19 @@ namespace Sim;
 /// <summary>Save files are the serialised <see cref="GameState"/> plus a small header.</summary>
 public static class SaveGame
 {
+    /// <summary>
+    /// Version of the save format. Bump it whenever the saved state changes shape (new or renamed fields, new
+    /// event kinds): saves of any other version are refused on load instead of running on with missing data.
+    /// 1: the MVP. 2: characters, houses, the event queue, epidemics, harvests and campaigning. 3: the chronicle
+    /// and ledger. 4: crown finance (loans, lenders, coinage). 5: wars with sides and aims, and the diplomacy state
+    /// (alliances, guarantees, homage, tribute, claims, grievances, calls to arms, fears). 6: markets and trade.
+    /// </summary>
+    public const int FormatVersion = 6;
+
     public sealed class Header
     {
         public string Game = "project1337";
-        public int Version = 1;
+        public int Version = FormatVersion;
         public string Date = "";
         public string Player = "";
         public List<string> Mods = new();
@@ -36,7 +45,12 @@ public static class SaveGame
             },
             State = sim.State,
         };
-        return JsonSerializer.Serialize(file, Json.Save);
+        try { return JsonSerializer.Serialize(file, Json.Save); }
+        catch (ArgumentException e)
+        {
+            // System.Text.Json refuses NaN and infinity: say so instead of a bare serializer error.
+            throw new InvalidOperationException("The game cannot be saved: a number in its state is not finite (NaN or infinity). " + e.Message, e);
+        }
     }
 
     public static void Save(Simulation sim, string path)
@@ -60,8 +74,16 @@ public static class SaveGame
         warnings = new List<string>();
         var file = JsonSerializer.Deserialize<SaveFile>(json, Json.Save) ?? throw new InvalidDataException("Empty save file");
         var st = file.State;
+        int version = file.Header.Version != FormatVersion ? file.Header.Version : st.Version;
+        if (version != FormatVersion)
+            throw new InvalidDataException(version < FormatVersion
+                ? $"This save is from an older version of the game (save format {version}; this version reads format {FormatVersion}) and cannot be loaded."
+                : $"This save is from a newer version of the game (save format {version}; this version reads format {FormatVersion}) and cannot be loaded.");
         if (st.Provinces.Length != data.Map.Count)
             throw new InvalidDataException($"Save has {st.Provinces.Length} provinces but the loaded map has {data.Map.Count}; it was made with a different map.");
+        foreach (var e in st.Events.Heap)
+            if (e.Kind == EventKind.None || !Enum.IsDefined(e.Kind))
+                throw new InvalidDataException($"The save holds a scheduled event this version does not know ({e}); it is damaged or from another version.");
         if (st.MapHash != data.Map.Hash) warnings.Add("The map bitmap has changed since this game was saved.");
         if (!st.Mods.SequenceEqual(data.ModIds))
             warnings.Add($"Saved with mods [{string.Join(", ", st.Mods)}], now running [{string.Join(", ", data.ModIds)}].");

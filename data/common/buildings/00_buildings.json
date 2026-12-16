@@ -5,11 +5,15 @@
 // add output if the province has pops of that class (or of a class that falls back to it) free to take them.
 // Food: "food_storage" is extra room to keep food across years (share of a year's need), "food_spoilage" changes the
 // yearly loss of stored food (-0.5 halves it); jobs may grow food ("food", "weather") as in terrain land_jobs.
+// Markets (docs/design/markets.md): a job may make a market good ("good") from another ("input", "input_per_unit":
+// units used per unit made); "carries": "land" or "sea" with "loads" (a month per thousand workers) gives the market
+// its carrying capacity. "markets_only": the building exists only with markets on; "start_in_towns": with markets
+// on, a new game puts it in the towns of that share of markets, largest first.
 {
   "marketplace": {
-    "description": "Traders gather here: work for burghers.",
+    "description": "Merchants gather here: work for burghers, and carriers for the market's trade.",
     "cost": 40, "months": 6, "modifiers": {},
-    "jobs": [ { "name": "Market traders", "class": "burghers", "count": 0.5, "output": 4.64 } ]
+    "jobs": [ { "name": "Merchants", "class": "burghers", "count": 0.5, "output": 4.64, "carries": "land", "loads": 40 } ]
   },
   "courthouse": {
     "description": "Collects taxes more reliably.",
@@ -35,8 +39,14 @@
     "description": "Docks and fishing fleets.",
     "cost": 45, "months": 8, "coastal_only": true, "modifiers": { "pop_capacity": 0.1 },
     "jobs": [
-      { "name": "Docks", "class": "burghers", "count": 0.4, "output": 4.29 },
+      { "name": "Docks", "class": "burghers", "count": 0.4, "output": 4.29, "carries": "sea", "loads": 60 },
       { "name": "Fishing fleet", "class": "peasants", "count": 0.8, "output": 2.14, "food": 0.9, "weather": 0.2 }
     ]
+  },
+  "drapery": {
+    "description": "Weavers, fullers and dyers making fine woollen cloth for the market from wool bought there. Only with markets on.",
+    "cost": 50, "months": 8, "upkeep": 0.1, "modifiers": {}, "markets_only": true, "start_in_towns": 0.15,
+    "jobs": [ { "name": "Weavers and fullers", "class": "burghers", "count": 0.4, "output": 7.0, "good": "cloth",
+                "input": "wool", "input_per_unit": 0.45 } ]
   }
 }

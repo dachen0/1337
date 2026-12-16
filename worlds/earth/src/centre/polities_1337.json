@@ -1,0 +1,4073 @@
+// CENTRE gazetteer for 1 January 1337 (the Empire north of the Alps, Savoy and the Swiss, the Low Countries without Flanders, the Bohemian crown, Italy and its islands, Scandinavia, Prussia and Livonia). See NOTES.md.
+// Polities with ruler on the day. Extra fields: empire (member of the Empire), notes, born_approx, title, office (collective head), interregnum.
+[
+  {
+    "tag": "BAV",
+    "name": "Upper Bavaria (the Emperor Louis IV)",
+    "adjective": "Bavarian",
+    "capital": "München",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "bavarian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Louis",
+      "regnal": "Louis IV",
+      "house": "Wittelsbach",
+      "born": 1282,
+      "spouse": {
+        "name": "Margaret of Hainaut",
+        "born": 1311,
+        "house": "Avesnes",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Matilda",
+          "born": 1313,
+          "female": true
+        },
+        {
+          "name": "Louis (Margrave of Brandenburg)",
+          "born": 1315
+        },
+        {
+          "name": "Stephen",
+          "born": 1319
+        },
+        {
+          "name": "Margaret",
+          "born": 1325,
+          "female": true
+        },
+        {
+          "name": "Anna",
+          "born": 1326,
+          "female": true
+        },
+        {
+          "name": "Louis 'the Roman'",
+          "born": 1328
+        },
+        {
+          "name": "Elisabeth",
+          "born": 1329,
+          "female": true
+        },
+        {
+          "name": "William",
+          "born": 1330
+        },
+        {
+          "name": "Albert",
+          "born": 1336
+        }
+      ],
+      "kin": [
+        {
+          "name": "Henry XIV of Lower Bavaria",
+          "relation": "cousin, rival duke",
+          "born": 1305
+        },
+        {
+          "name": "Rudolf II of the Palatinate",
+          "relation": "nephew",
+          "born": 1306
+        }
+      ],
+      "title": "King of the Romans (1314), Emperor (crowned at Rome 1328), Duke of Upper Bavaria"
+    },
+    "strength": "Emperor by his own coronation at Rome (1328) and excommunicated since 1324; the pope refuses to lift the ban and the 1335-36 talks failed. His real means are the Upper Bavarian domain, the taxes and loans of the imperial cities, and his sons' gains (Brandenburg 1323, Holland-Hainaut through his wife). Forceful and well liked by the towns, but he commands only what princes and cities agree to give.",
+    "sources": [
+      "Handbuch der bayerischen Geschichte, vol. II",
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ],
+    "notes": "The Empire is not a polity: Louis IV rules Upper Bavaria directly and holds the imperial cities and pledged Reichsgut as lordships of BAV (see lordships). Imperial election is by the seven electors."
+  },
+  {
+    "tag": "LBV",
+    "name": "Lower Bavaria",
+    "adjective": "Lower Bavarian",
+    "capital": "Landshut",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "bavarian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Henry",
+      "regnal": "Henry XIV",
+      "house": "Wittelsbach",
+      "born": 1305,
+      "spouse": {
+        "name": "Margaret of Bohemia",
+        "born": 1313,
+        "house": "Luxembourg",
+        "female": true
+      },
+      "children": [
+        {
+          "name": "John",
+          "born": 1329
+        }
+      ],
+      "notes": "In the winter of 1336-37 Henry was on crusade in Prussia with his father-in-law King John."
+    },
+    "strength": "Duke at Landshut since 1310; his co-dukes Otto IV (d. 1334) and Henry XV (d. 1333) are dead, so he rules alone. Leaned on his father-in-law John of Bohemia against the emperor. The estates hold the Ottonian Handfeste (1311), which sold them low justice for taxes. Died 1339; Lower Bavaria passed to Louis IV in 1340.",
+    "sources": [
+      "Handbuch der bayerischen Geschichte, vol. II",
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "PAL",
+    "name": "Palatinate of the Rhine",
+    "adjective": "Palatine",
+    "capital": "Heidelberg",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "rhine_franconian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Rudolf",
+      "regnal": "Rudolf II",
+      "house": "Wittelsbach",
+      "born": 1306,
+      "children": [
+        {
+          "name": "Anna",
+          "born": 1329,
+          "female": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "Rupert I",
+          "relation": "brother and co-ruler",
+          "born": 1309
+        },
+        {
+          "name": "Rupert II",
+          "relation": "nephew and co-ruler",
+          "born": 1325
+        }
+      ],
+      "notes": "Widower (Anna of Gorizia-Tyrol d. 1331); called 'the Blind' only later."
+    },
+    "strength": "Three Wittelsbachs rule jointly under the Treaty of Pavia (1329), which gave them the Rhenish Palatinate and the Upper Palatinate and made the electoral vote alternate with Bavaria. Rupert I is the active partner. Scattered lands, many pledged; a middling principality with an electoral vote.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "BOH",
+    "name": "Kingdom of Bohemia",
+    "adjective": "Bohemian",
+    "capital": "Praha",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "czech",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "John",
+      "regnal": "John",
+      "house": "Luxembourg",
+      "born": 1296,
+      "spouse": {
+        "name": "Beatrice of Bourbon",
+        "born": 1320,
+        "house": "Bourbon",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Margaret (Duchess of Lower Bavaria)",
+          "born": 1313,
+          "female": true
+        },
+        {
+          "name": "Bonne (Jutta), wife of John of Normandy",
+          "born": 1315,
+          "female": true
+        },
+        {
+          "name": "Charles, Margrave of Moravia",
+          "born": 1316
+        },
+        {
+          "name": "John Henry, Count of Tyrol",
+          "born": 1322
+        },
+        {
+          "name": "Anna, wife of Otto of Austria",
+          "born": 1323,
+          "female": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "Baldwin, Archbishop of Trier",
+          "relation": "uncle",
+          "born": 1285
+        },
+        {
+          "name": "Blanche of Valois",
+          "relation": "daughter-in-law (wife of Charles)",
+          "born": 1317,
+          "female": true
+        }
+      ],
+      "title": "King of Bohemia, titular King of Poland, Count of Luxembourg",
+      "notes": "His son Wenceslaus was born on 25 February 1337. John spent the winter of 1336-37 on crusade in Prussia, where he lost the sight of one eye."
+    },
+    "strength": "A brilliant, restless knight-diplomat seldom in his kingdom: he gathered Upper Lusatia, Eger, most of the Silesian duchies and (for his son) Tyrol, but pawned crown lands and left Bohemia to its barons (Lipá, Rosenberg). Since 1333 his son Charles has been restoring royal castles and revenues as Margrave of Moravia.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)",
+      "Spěváček, Jan Lucemburský (1994)"
+    ]
+  },
+  {
+    "tag": "TYR",
+    "name": "County of Tyrol",
+    "adjective": "Tyrolean",
+    "capital": "Meran",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "tyrolean",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "John Henry",
+      "regnal": "John Henry",
+      "house": "Luxembourg",
+      "born": 1322,
+      "spouse": {
+        "name": "Margaret 'Maultasch', Countess of Tyrol",
+        "born": 1318,
+        "house": "Meinhardiner (Gorizia-Tyrol)",
+        "female": true
+      },
+      "kin": [
+        {
+          "name": "Charles, Margrave of Moravia",
+          "relation": "brother, managing Tyrol in 1336-37",
+          "born": 1316
+        },
+        {
+          "name": "John of Bohemia",
+          "relation": "father",
+          "born": 1296
+        }
+      ],
+      "notes": "Margaret is the heiress; John Henry rules in her right, guided by Bohemian councillors."
+    },
+    "strength": "Louis IV gave Carinthia and the southern Tyrol to the Habsburgs in 1335, but the Tyrolean nobles held the county for Margaret and the Peace of Enns (October 1336) left it to her and her Luxembourg husband. A boy count with unpopular Bohemian advisers and powerful local lords; Margaret would expel him in 1341.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "AUS",
+    "name": "Duchy of Austria (the Habsburg lands)",
+    "adjective": "Austrian",
+    "capital": "Wien",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "austrian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Albert",
+      "regnal": "Albert II",
+      "house": "Habsburg",
+      "born": 1298,
+      "spouse": {
+        "name": "Joanna of Pfirt (Ferrette)",
+        "born": 1300,
+        "house": "Pfirt",
+        "female": true
+      },
+      "kin": [
+        {
+          "name": "Otto 'the Merry'",
+          "relation": "brother and co-duke",
+          "born": 1301
+        },
+        {
+          "name": "Frederick",
+          "relation": "nephew",
+          "born": 1327
+        },
+        {
+          "name": "Leopold",
+          "relation": "nephew",
+          "born": 1328
+        },
+        {
+          "name": "Anna of Bohemia",
+          "relation": "sister-in-law (Otto's wife)",
+          "born": 1323,
+          "female": true
+        }
+      ],
+      "notes": "Childless in 1337 (Rudolf IV was born in 1339). Partly paralysed since about 1330."
+    },
+    "strength": "Joint dukes; Albert, lame in hands and feet, governs through officials and the Austrian estates with notable prudence. Won Carinthia and Carniola in 1335 (confirmed by the Peace of Enns, October 1336). The western lands (Aargau, Alsace, Breisgau, Swabia) are scattered among cities, the Swiss and rival counts.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)",
+      "Niederstätter, Die Herrschaft Österreich 1278-1411 (2001)"
+    ]
+  },
+  {
+    "tag": "GOR",
+    "name": "County of Gorizia",
+    "adjective": "Goritian",
+    "capital": "Gorizia",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "friulian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "John Henry",
+      "regnal": "John Henry IV",
+      "house": "Meinhardiner (Gorizia)",
+      "born": 1322,
+      "born_approx": true,
+      "spouse": {
+        "name": "Anna of Austria",
+        "born": 1318,
+        "house": "Habsburg",
+        "female": true
+      },
+      "kin": [
+        {
+          "name": "Beatrix of Lower Bavaria",
+          "relation": "mother and guardian",
+          "born": 1302,
+          "female": true,
+          "born_approx": true
+        },
+        {
+          "name": "Albert II of Gorizia",
+          "relation": "uncle and guardian",
+          "born": 1280,
+          "born_approx": true
+        }
+      ],
+      "notes": "Died 17 March 1338 without children; his cousins Albert III, Henry V and Meinhard VI inherited."
+    },
+    "strength": "A minor under the guardianship of his mother and uncle; the county is scattered from the Pustertal and Lienz to Gorizia and inner Istria (Pazin), quarrelling with the patriarch of Aquileia and Venice.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "spot-checked online (Wikipedia, Dec 2026)"
+    ]
+  },
+  {
+    "tag": "AQU",
+    "name": "Patriarchate of Aquileia (Friuli)",
+    "adjective": "Friulian",
+    "capital": "Udine",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "friulian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Bertrand of Saint-Geniès",
+      "regnal": null,
+      "house": "Saint-Geniès",
+      "born": 1260,
+      "born_approx": true,
+      "title": "Patriarch of Aquileia (1334-50)"
+    },
+    "strength": "A French canonist sent from Avignon to restore the patriarchate; fighting the counts of Gorizia and Friulian nobles, and ruling with the Parlamento of Friuli, the earliest estates assembly of the region. Murdered 1350.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Dizionario Biografico degli Italiani"
+    ]
+  },
+  {
+    "tag": "SBG",
+    "name": "Archbishopric of Salzburg",
+    "adjective": "Salzburger",
+    "capital": "Salzburg",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "bavarian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Frederick of Leibnitz",
+      "regnal": null,
+      "house": "Leibnitz",
+      "born": 1270,
+      "born_approx": true,
+      "title": "Archbishop (1315-38)"
+    },
+    "strength": "A prince-archbishopric rich in salt (Hallein) and Tauern gold, separating from Bavaria into its own territory; allied to the Habsburgs; scattered enclaves in Carinthia and Styria (Friesach, Pettau).",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "BRB",
+    "name": "Duchy of Brabant and Limburg",
+    "adjective": "Brabantian",
+    "capital": "Brussel",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "brabantian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "John",
+      "regnal": "John III",
+      "house": "Leuven (Reginar)",
+      "born": 1300,
+      "spouse": {
+        "name": "Marie of Évreux",
+        "born": 1303,
+        "house": "Évreux",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Joanna (wife of William of Hainaut)",
+          "born": 1322,
+          "female": true
+        },
+        {
+          "name": "Margaret",
+          "born": 1323,
+          "female": true
+        },
+        {
+          "name": "Marie",
+          "born": 1325,
+          "female": true
+        },
+        {
+          "name": "Henry",
+          "born": 1330,
+          "born_approx": true
+        },
+        {
+          "name": "Godfrey",
+          "born": 1332,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Duke since 1312. The Charter of Kortenberg (1312) set a council of nobles and towns over him; Brussels, Leuven and Antwerp are the duchy's wealth and its brake. He has just beaten a coalition of neighbours (1332-34) over Limburg and Mechelen; cloth and the Antwerp market tie Brabant to England.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)",
+      "Avonds, Brabant tijdens de regering van hertog Jan III (1984)"
+    ]
+  },
+  {
+    "tag": "HAI",
+    "name": "Hainaut, Holland and Zeeland",
+    "adjective": "Hollandish",
+    "capital": "Valenciennes",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "hollandic",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "William",
+      "regnal": "William I of Hainaut (William III of Holland)",
+      "house": "Avesnes",
+      "born": 1286,
+      "born_approx": true,
+      "spouse": {
+        "name": "Joan of Valois",
+        "born": 1294,
+        "house": "Valois",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "William (heir, Count of Ostrevant)",
+          "born": 1307
+        },
+        {
+          "name": "Margaret (Empress)",
+          "born": 1311,
+          "female": true,
+          "born_approx": true
+        },
+        {
+          "name": "Philippa (Queen of England)",
+          "born": 1314,
+          "female": true,
+          "born_approx": true
+        },
+        {
+          "name": "Joanna (wife of William of Jülich)",
+          "born": 1315,
+          "female": true
+        },
+        {
+          "name": "Isabella",
+          "born": 1323,
+          "female": true,
+          "born_approx": true
+        }
+      ],
+      "notes": "Died 7 June 1337; his son William II (IV of Holland) succeeded."
+    },
+    "strength": "Count of Hainaut, Holland and Zeeland and lord of Frisia since 1304: a broker whose daughters married the emperor and Edward III. Holland's towns (Dordrecht, Haarlem, Leiden, Delft) and nobles still follow the count; the Hook and Cod split lay ahead. Hainaut is the ancestral county, French in speech.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "GEL",
+    "name": "County of Guelders",
+    "adjective": "Guelderish",
+    "capital": "Arnhem",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "guelderish",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Reginald",
+      "regnal": "Reginald II",
+      "house": "Wassenberg (Guelders)",
+      "born": 1295,
+      "born_approx": true,
+      "spouse": {
+        "name": "Eleanor of Woodstock",
+        "born": 1318,
+        "house": "Plantagenet",
+        "female": true
+      },
+      "children": [
+        {
+          "name": "Reginald",
+          "born": 1333
+        },
+        {
+          "name": "Edward",
+          "born": 1336
+        }
+      ],
+      "notes": "Also daughters by his first wife Sophia Berthout (d. 1329). Made duke by Louis IV in 1339."
+    },
+    "strength": "Rich from Rhine tolls and the pledged imperial town of Nijmegen; brother-in-law of Edward III and soon his paymaster in the Low Countries alliance; an able prince with turbulent nobles (Heeckeren and Bronckhorst).",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "JUL",
+    "name": "Margraviate of Jülich",
+    "adjective": "Jülich",
+    "capital": "Nideggen",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "ripuarian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "William",
+      "regnal": "William V",
+      "house": "Jülich (Heimbach)",
+      "born": 1299,
+      "born_approx": true,
+      "spouse": {
+        "name": "Joanna of Hainaut",
+        "born": 1315,
+        "house": "Avesnes",
+        "female": true
+      },
+      "children": [
+        {
+          "name": "William",
+          "born": 1325,
+          "born_approx": true
+        },
+        {
+          "name": "Gerhard",
+          "born": 1329,
+          "born_approx": true
+        },
+        {
+          "name": "Johanna",
+          "born": 1335,
+          "female": true,
+          "born_approx": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "Walram, Archbishop of Cologne",
+          "relation": "brother",
+          "born": 1304,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Count since 1328, made margrave by Louis IV in August 1336; brother-in-law of the emperor and of Edward III, brother of the archbishop of Cologne. Acquisitive and well connected.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "spot-checked online (Wikipedia, Dec 2026)"
+    ]
+  },
+  {
+    "tag": "LIE",
+    "name": "Prince-Bishopric of Liège",
+    "adjective": "Liégeois",
+    "capital": "Liège",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "walloon",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Adolph of La Marck",
+      "regnal": null,
+      "house": "La Marck",
+      "born": 1288,
+      "title": "Prince-Bishop (1313-44)"
+    },
+    "strength": "Bishop against his own towns: the Peace of Fexhe (1316) binds him to rule with the 'sense of the country' (chapter, nobles and towns). Claims the county of Loon since its count died in January 1336.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Kupper, Liège et l'Église impériale (1981)"
+    ]
+  },
+  {
+    "tag": "NAM",
+    "name": "Margraviate of Namur",
+    "adjective": "Namurois",
+    "capital": "Namur",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "walloon",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Philip",
+      "regnal": "Philip III",
+      "house": "Dampierre",
+      "born": 1319,
+      "kin": [
+        {
+          "name": "William",
+          "relation": "brother and heir",
+          "born": 1324
+        },
+        {
+          "name": "Blanche, Queen of Sweden and Norway",
+          "relation": "sister",
+          "born": 1320,
+          "female": true,
+          "born_approx": true
+        },
+        {
+          "name": "Marie of Artois",
+          "relation": "mother",
+          "born": 1291,
+          "female": true,
+          "born_approx": true
+        }
+      ],
+      "notes": "Succeeded his brother Guy II (d. 1336); died on Cyprus in September 1337."
+    },
+    "strength": "A small, rich county on the Meuse (iron, stone, brass) held by a junior branch of the Flemish counts; a young count often abroad.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "UTR",
+    "name": "Prince-Bishopric of Utrecht",
+    "adjective": "Utrecht",
+    "capital": "Utrecht",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "hollandic",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Jan van Diest",
+      "regnal": null,
+      "house": "van Diest",
+      "born": 1290,
+      "born_approx": true,
+      "title": "Bishop (1322-40)"
+    },
+    "strength": "Weak and indebted; the Nedersticht and the Oversticht (Deventer, Zwolle, Kampen) largely run themselves, and the see is squeezed between Holland and Guelders.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "CLE",
+    "name": "County of Cleves",
+    "adjective": "Clevish",
+    "capital": "Kleve",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "guelderish",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Dietrich",
+      "regnal": "Dietrich IX",
+      "house": "Cleves",
+      "born": 1291,
+      "born_approx": true,
+      "spouse": {
+        "name": "Margaret of Guelders",
+        "born": 1295,
+        "house": "Wassenberg (Guelders)",
+        "female": true,
+        "born_approx": true
+      },
+      "kin": [
+        {
+          "name": "John",
+          "relation": "brother and heir presumptive",
+          "born": 1293,
+          "born_approx": true
+        },
+        {
+          "name": "Margaret, wife of Adolf II of the Mark",
+          "relation": "daughter",
+          "born": 1310,
+          "female": true,
+          "born_approx": true
+        }
+      ],
+      "notes": "No sons: the county passed to his brother John (1347) and then to the Mark line (1368)."
+    },
+    "strength": "A small, rich Rhine county with tolls; looking for an heir.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "BRG",
+    "name": "County of Berg",
+    "adjective": "Bergish",
+    "capital": "Burg",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "ripuarian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Adolf",
+      "regnal": "Adolf VI",
+      "house": "Limburg-Berg",
+      "born": 1280,
+      "born_approx": true,
+      "notes": "Childless; the county passed in 1348 to his niece Margaret of Ravensberg and her husband Gerhard of Jülich."
+    },
+    "strength": "A hill county east of the Rhine with Düsseldorf and Ratingen; tied to Jülich by the coming marriage of the heirs.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "MRK",
+    "name": "County of the Mark",
+    "adjective": "Märkisch",
+    "capital": "Hamm",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "westphalian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Adolf",
+      "regnal": "Adolf II",
+      "house": "La Marck",
+      "born": 1300,
+      "born_approx": true,
+      "spouse": {
+        "name": "Margaret of Cleves",
+        "born": 1310,
+        "house": "Cleves",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Engelbert",
+          "born": 1333
+        },
+        {
+          "name": "Adolf",
+          "born": 1334
+        },
+        {
+          "name": "Dietrich",
+          "born": 1336,
+          "born_approx": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "Adolph, Prince-Bishop of Liège",
+          "relation": "uncle",
+          "born": 1288
+        }
+      ]
+    },
+    "strength": "A rising Westphalian county between Cologne's Westphalian duchy and Münster, built on castles and Hellweg towns (Hamm, Unna, Kamen, Iserlohn).",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "KOL",
+    "name": "Electorate of Cologne",
+    "adjective": "Cologne",
+    "capital": "Bonn",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "ripuarian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Walram of Jülich",
+      "regnal": null,
+      "house": "Jülich",
+      "born": 1304,
+      "born_approx": true,
+      "title": "Archbishop and Elector (1332-49)"
+    },
+    "strength": "Elector and duke in Westphalia; inherited crushing debts from his predecessors' wars and spent his reign buying back pledged castles and tolls; resides at Bonn and Brühl because the city of Cologne has been free of its archbishop since Worringen (1288).",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Janssen, Das Erzbistum Köln im späten Mittelalter (1995)"
+    ]
+  },
+  {
+    "tag": "KOE",
+    "name": "Free City of Cologne",
+    "adjective": "Colognian",
+    "capital": "Köln",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "ripuarian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Council of Cologne",
+      "regnal": null,
+      "house": null,
+      "born": null,
+      "office": true,
+      "notes": "The Engere Rat of the patrician lineages and the Richerzeche; two burgomasters a year."
+    },
+    "strength": "The largest city of the Empire (about 40,000), free of its archbishop in practice since 1288; a closed patriciate rules; the Rhine staple and the Hanse's western hub. Little land beyond its walls.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Bairoch, Batou & Chèvre, La population des villes européennes (1988)"
+    ]
+  },
+  {
+    "tag": "FRI",
+    "name": "The Frisian lands",
+    "adjective": "Frisian",
+    "capital": "Groningen",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "frisian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Frisian land communities",
+      "regnal": null,
+      "house": null,
+      "born": null,
+      "office": true,
+      "notes": "Self-governing districts (lands) of free farmers with elected redjeven and rising chieftains (hoofdelingen); a league meeting at the Upstalsboom."
+    },
+    "strength": "No count at all: the 'Frisian freedom' of districts between the Vlie and the Weser; Holland claims the land west of the Lauwers, Groningen dominates its Ommelanden, and chieftains are building stone houses.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Schmidt, Politische Geschichte Ostfrieslands (1975)"
+    ],
+    "notes": "One polity for all the free Frisian lands, for grain; Groningen city is a lordship within it."
+  },
+  {
+    "tag": "DIT",
+    "name": "Dithmarschen",
+    "adjective": "Dithmarsian",
+    "capital": "Meldorf",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "north_low_saxon",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "The land of Dithmarschen",
+      "regnal": null,
+      "house": null,
+      "born": null,
+      "office": true,
+      "notes": "Peasant clans (Geschlechter) and parish leaders; nominal lordship of the archbishop of Bremen."
+    },
+    "strength": "A farmers' republic in the marsh, nominally under the archbishop of Bremen; it destroyed a Holstein army in 1319.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "MUN",
+    "name": "Prince-Bishopric of Münster",
+    "adjective": "Münster",
+    "capital": "Münster",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "westphalian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Ludwig of Hesse",
+      "regnal": null,
+      "house": "Brabant (Hesse)",
+      "born": 1283,
+      "born_approx": true,
+      "title": "Bishop (1310-57)",
+      "notes": "Uncle of Landgrave Henry II of Hesse."
+    },
+    "strength": "The largest Westphalian see; a long reign of feuds with the Mark, his chapter and his nobles; the city of Münster governs itself.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "OSN",
+    "name": "Prince-Bishopric of Osnabrück",
+    "adjective": "Osnabrück",
+    "capital": "Osnabrück",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "westphalian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Gottfried of Arnsberg",
+      "regnal": null,
+      "house": "Arnsberg (Cuyk)",
+      "born": 1285,
+      "born_approx": true,
+      "title": "Bishop (1321-49)"
+    },
+    "strength": "A modest see between Münster, Tecklenburg and Ravensberg; the town of Osnabrück is nearly autonomous.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "PAD",
+    "name": "Prince-Bishopric of Paderborn",
+    "adjective": "Paderborn",
+    "capital": "Paderborn",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "westphalian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Bernhard of Lippe",
+      "regnal": null,
+      "house": "Lippe",
+      "born": 1277,
+      "born_approx": true,
+      "title": "Bishop Bernhard V (1321-41)"
+    },
+    "strength": "A poor see squeezed by the counts of Waldeck, Everstein and Lippe and by Hesse.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "OLD",
+    "name": "County of Oldenburg",
+    "adjective": "Oldenburg",
+    "capital": "Oldenburg",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "north_low_saxon",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "John",
+      "regnal": "John III",
+      "house": "Oldenburg",
+      "born": 1302,
+      "born_approx": true,
+      "kin": [
+        {
+          "name": "Konrad I",
+          "relation": "cousin and co-count",
+          "born": 1308,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Two counts share Oldenburg; Delmenhorst is a separate branch. Fighting the Frisians of Rüstringen and the archbishop of Bremen.",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)"
+    ]
+  },
+  {
+    "tag": "BRE",
+    "name": "Archbishopric of Bremen",
+    "adjective": "Bremian",
+    "capital": "Bremervörde",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "north_low_saxon",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Burchard Grelle",
+      "regnal": null,
+      "house": "Grelle",
+      "born": 1290,
+      "born_approx": true,
+      "title": "Archbishop (1327-44)"
+    },
+    "strength": "The archbishop holds the land between Weser and Elbe from Bremervörde and Stade; the city of Bremen and the marsh peasants (Kehdingen, Hadeln, Dithmarschen) go their own way.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "LUB",
+    "name": "Free City of Lübeck",
+    "adjective": "Lübeck",
+    "capital": "Lübeck",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "north_low_saxon",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Council of Lübeck",
+      "regnal": null,
+      "house": null,
+      "born": null,
+      "office": true,
+      "notes": "Self-recruiting council of merchants with four burgomasters."
+    },
+    "strength": "Head of the Hanse and of the Wendish towns; about 20,000 people; imperial city since 1226. Its fleet and money matter in every Baltic war; it lives under the protection, and the threat, of Holstein and Denmark.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Dollinger, The German Hansa (1970)"
+    ]
+  },
+  {
+    "tag": "HLS",
+    "name": "Holstein-Rendsburg",
+    "adjective": "Holsteiner",
+    "capital": "Rendsburg",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "north_low_saxon",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Gerhard",
+      "regnal": "Gerhard III",
+      "house": "Schauenburg",
+      "born": 1293,
+      "born_approx": true,
+      "spouse": {
+        "name": "Sophia of Werle",
+        "born": 1300,
+        "house": "Werle",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Henry",
+          "born": 1317,
+          "born_approx": true
+        },
+        {
+          "name": "Nicholas",
+          "born": 1321,
+          "born_approx": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "Valdemar V, Duke of Schleswig",
+          "relation": "nephew and ward",
+          "born": 1314
+        }
+      ],
+      "title": "Count of Holstein-Rendsburg; holds Jutland and Funen in pawn"
+    },
+    "strength": "'The Great Count': the strongest man in Denmark, holding North Jutland and Funen in pawn for the crown's debts and his nephew's duchy of Schleswig in tutelage; beat the Danish nobles at Taphede (1334). Hated by Jutish peasants; murdered at Randers in 1340.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Danmarks Riges Historie (Gyldendal)"
+    ]
+  },
+  {
+    "tag": "PLN",
+    "name": "Holstein-Plön",
+    "adjective": "Holsteiner",
+    "capital": "Kiel",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "north_low_saxon",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "John",
+      "regnal": "John III 'the Mild'",
+      "house": "Schauenburg",
+      "born": 1297,
+      "born_approx": true,
+      "children": [
+        {
+          "name": "Adolf",
+          "born": 1329,
+          "born_approx": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "Gerhard III of Holstein-Rendsburg",
+          "relation": "cousin",
+          "born": 1293,
+          "born_approx": true
+        }
+      ],
+      "title": "Count of Holstein-Plön and Kiel; holds Zealand, Lolland, Falster and Fehmarn in pawn",
+      "notes": "Half-brother of the late King Christopher II (both sons of Agnes of Brandenburg)."
+    },
+    "strength": "Holds the Danish islands in pawn; sold Scania to Sweden in 1332. Milder and less feared than Gerhard.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "LAU",
+    "name": "Saxe-Lauenburg",
+    "adjective": "Lauenburg",
+    "capital": "Ratzeburg",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "north_low_saxon",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Eric",
+      "regnal": "Eric I",
+      "house": "Ascania",
+      "born": 1280,
+      "born_approx": true,
+      "spouse": {
+        "name": "Elisabeth of Pomerania",
+        "born": 1291,
+        "house": "Griffin",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Eric",
+          "born": 1319,
+          "born_approx": true
+        },
+        {
+          "name": "John (later Bishop of Cammin)",
+          "born": 1325,
+          "born_approx": true
+        },
+        {
+          "name": "Helena",
+          "born": 1320,
+          "female": true,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "The junior Saxon duchy on the lower Elbe, split with the Bergedorf-Mölln line; claims the Saxon electoral vote against Wittenberg; Hadeln on the Elbe mouth is its exclave.",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)",
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "MEC",
+    "name": "Lordship of Mecklenburg",
+    "adjective": "Mecklenburger",
+    "capital": "Wismar",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "mecklenburgish",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Albert",
+      "regnal": "Albert II",
+      "house": "Mecklenburg (Nikloting)",
+      "born": 1318,
+      "spouse": {
+        "name": "Euphemia of Sweden",
+        "born": 1317,
+        "house": "Bjälbo",
+        "female": true
+      },
+      "kin": [
+        {
+          "name": "John",
+          "relation": "brother (later of Stargard)",
+          "born": 1326,
+          "born_approx": true
+        },
+        {
+          "name": "Magnus Eriksson, King of Sweden and Norway",
+          "relation": "brother-in-law",
+          "born": 1316
+        }
+      ],
+      "notes": "Lord, made duke by Charles IV in 1348; his son Albert became King of Sweden in 1364."
+    },
+    "strength": "Took power from his guardians in 1336 and married the Swedish king's sister the same year; ambitious and able, aiming at Schwerin and at Scandinavian thrones; Rostock and Wismar are strong Hanse towns.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "WER",
+    "name": "Lordship of Werle",
+    "adjective": "Werle",
+    "capital": "Güstrow",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "mecklenburgish",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "John",
+      "regnal": "John II",
+      "house": "Mecklenburg (Werle)",
+      "born": 1250,
+      "born_approx": true,
+      "kin": [
+        {
+          "name": "Nicholas III",
+          "relation": "son and heir",
+          "born": 1290,
+          "born_approx": true
+        },
+        {
+          "name": "Bernhard II",
+          "relation": "son",
+          "born": 1300,
+          "born_approx": true
+        },
+        {
+          "name": "John III of Werle-Goldberg",
+          "relation": "kinsman, rules the Goldberg line",
+          "born": 1295,
+          "born_approx": true
+        }
+      ],
+      "notes": "Lord of Werle-Güstrow 1316-37 (died August 1337); the Goldberg line under John III ruled separately."
+    },
+    "strength": "The eastern Mecklenburg lordship split among Werle lines (Güstrow and Goldberg; Waren split off in 1337).",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)",
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "POW",
+    "name": "Pomerania-Wolgast",
+    "adjective": "Pomeranian",
+    "capital": "Wolgast",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "pomeranian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Bogislaw",
+      "regnal": "Bogislaw V",
+      "house": "Griffin",
+      "born": 1318,
+      "born_approx": true,
+      "kin": [
+        {
+          "name": "Barnim IV",
+          "relation": "brother and co-duke",
+          "born": 1325,
+          "born_approx": true
+        },
+        {
+          "name": "Wartislaw V",
+          "relation": "brother and co-duke",
+          "born": 1326,
+          "born_approx": true
+        },
+        {
+          "name": "Elisabeth of Lindow-Ruppin",
+          "relation": "mother",
+          "born": 1300,
+          "female": true,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Three young brothers just out of a regency of nobles and towns; won Rügen (1325) and the Slawno-Stolp lands; Stralsund and Greifswald are proud Hanse towns.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "POS",
+    "name": "Pomerania-Stettin",
+    "adjective": "Pomeranian",
+    "capital": "Stettin",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "pomeranian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Otto",
+      "regnal": "Otto I",
+      "house": "Griffin",
+      "born": 1279,
+      "children": [
+        {
+          "name": "Barnim III",
+          "born": 1300,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Old Otto I leaves affairs to his son Barnim III, who has fought Brandenburg since 1320 for the Uckermark; Louis IV made the duchy an immediate imperial fief in 1338, ending Brandenburg's overlordship claim.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "BRA",
+    "name": "Margraviate of Brandenburg",
+    "adjective": "Brandenburgian",
+    "capital": "Berlin-Cölln",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "brandenburgish",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Louis",
+      "regnal": "Louis V 'the Brandenburger'",
+      "house": "Wittelsbach",
+      "born": 1315,
+      "spouse": {
+        "name": "Margaret of Denmark",
+        "born": 1305,
+        "house": "Estridsen",
+        "female": true
+      },
+      "kin": [
+        {
+          "name": "Louis IV",
+          "relation": "father",
+          "born": 1282
+        },
+        {
+          "name": "Stephen",
+          "relation": "brother",
+          "born": 1319
+        }
+      ],
+      "notes": "No children by Margaret (d. 1340); married Margaret Maultasch in 1342."
+    },
+    "strength": "A Bavarian prince given the Mark by his father in 1323 after the Ascanians died out; Pomerania, Mecklenburg, Saxony and Poland nibbled its borders; the nobles and towns (Berlin-Cölln, Frankfurt, Stendal) govern locally and the margrave is often away and short of money. Excommunicated with his father.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Schultze, Die Mark Brandenburg II (1961)"
+    ]
+  },
+  {
+    "tag": "SAX",
+    "name": "Duchy of Saxony (Saxe-Wittenberg)",
+    "adjective": "Saxon",
+    "capital": "Wittenberg",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "upper_saxon",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Rudolf",
+      "regnal": "Rudolf I",
+      "house": "Ascania",
+      "born": 1284,
+      "born_approx": true,
+      "spouse": {
+        "name": "Agnes of Lindow-Ruppin",
+        "born": 1314,
+        "house": "Lindow-Ruppin",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Rudolf",
+          "born": 1307,
+          "born_approx": true
+        },
+        {
+          "name": "Otto",
+          "born": 1310,
+          "born_approx": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "Albert, Bishop of Passau",
+          "relation": "brother",
+          "born": 1285,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Elector with a small land around Wittenberg; lost his bid for Brandenburg to the Wittelsbachs; a seasoned diplomat at the imperial court.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "ANH",
+    "name": "Anhalt",
+    "adjective": "Anhalt",
+    "capital": "Bernburg",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "eastphalian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Bernhard",
+      "regnal": "Bernhard III",
+      "house": "Ascania",
+      "born": 1300,
+      "born_approx": true,
+      "kin": [
+        {
+          "name": "Albert II of Anhalt-Zerbst",
+          "relation": "cousin, rules Zerbst and Köthen",
+          "born": 1306,
+          "born_approx": true
+        }
+      ],
+      "notes": "Prince of Anhalt-Bernburg (1323-48)."
+    },
+    "strength": "Ascanian princes divided into Bernburg and Zerbst lines; small but old princely rank.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ],
+    "notes": "Both Anhalt lines in one polity for grain; Anhalt-Zerbst is a lordship."
+  },
+  {
+    "tag": "MAG",
+    "name": "Archbishopric of Magdeburg",
+    "adjective": "Magdeburg",
+    "capital": "Magdeburg",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "eastphalian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Otto of Hesse",
+      "regnal": null,
+      "house": "Brabant (Hesse)",
+      "born": 1301,
+      "born_approx": true,
+      "title": "Archbishop (1327-61)",
+      "notes": "Brother of Landgrave Henry II of Hesse."
+    },
+    "strength": "A rich see on the middle Elbe; the city of Magdeburg killed Otto's predecessor in 1325 and governs itself; Halle with its salt is the archbishop's other great town.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "HBS",
+    "name": "Prince-Bishopric of Halberstadt",
+    "adjective": "Halberstadt",
+    "capital": "Halberstadt",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "eastphalian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Albert of Brunswick",
+      "regnal": null,
+      "house": "Welf",
+      "born": 1294,
+      "born_approx": true,
+      "title": "Bishop Albert II (1325-58)"
+    },
+    "strength": "A Welf bishop at feud with Magdeburg and the Harz counts.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "HIL",
+    "name": "Prince-Bishopric of Hildesheim",
+    "adjective": "Hildesheim",
+    "capital": "Hildesheim",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "eastphalian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Henry of Brunswick",
+      "regnal": null,
+      "house": "Welf",
+      "born": 1300,
+      "born_approx": true,
+      "title": "Bishop Henry III (1331-63)"
+    },
+    "strength": "Won the see by war against a papal candidate (Erich of Schaumburg); the town of Hildesheim is restive.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "BRU",
+    "name": "Duchy of Brunswick (Göttingen-Wolfenbüttel)",
+    "adjective": "Brunswicker",
+    "capital": "Braunschweig",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "eastphalian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Otto",
+      "regnal": "Otto 'the Mild'",
+      "house": "Welf",
+      "born": 1292,
+      "kin": [
+        {
+          "name": "Magnus 'the Pious'",
+          "relation": "brother and co-heir",
+          "born": 1304,
+          "born_approx": true
+        },
+        {
+          "name": "Ernest",
+          "relation": "brother and co-heir",
+          "born": 1305,
+          "born_approx": true
+        }
+      ],
+      "notes": "Widower and childless; the brothers divided Göttingen and Brunswick in 1345."
+    },
+    "strength": "Welf duke of the Brunswick lands with his brothers; the city of Brunswick is one of the strongest Hanse towns and largely its own master.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "LUN",
+    "name": "Duchy of Lüneburg",
+    "adjective": "Lüneburger",
+    "capital": "Lüneburg",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "eastphalian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Otto",
+      "regnal": "Otto III",
+      "house": "Welf",
+      "born": 1296,
+      "spouse": {
+        "name": "Matilda of Mecklenburg",
+        "born": 1293,
+        "house": "Mecklenburg",
+        "female": true,
+        "born_approx": true
+      },
+      "kin": [
+        {
+          "name": "William II",
+          "relation": "brother and co-duke",
+          "born": 1300,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Joint Welf dukes of Lüneburg; the salt town of Lüneburg is rich and nearly free.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "MEI",
+    "name": "Margraviate of Meissen and Landgraviate of Thuringia",
+    "adjective": "Wettin",
+    "capital": "Meißen",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "upper_saxon",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Frederick",
+      "regnal": "Frederick II 'the Serious'",
+      "house": "Wettin",
+      "born": 1310,
+      "spouse": {
+        "name": "Matilda of Bavaria",
+        "born": 1313,
+        "house": "Wittelsbach",
+        "female": true
+      },
+      "children": [
+        {
+          "name": "Elisabeth",
+          "born": 1329,
+          "female": true
+        },
+        {
+          "name": "Frederick",
+          "born": 1332
+        },
+        {
+          "name": "Balthasar",
+          "born": 1336
+        }
+      ],
+      "kin": [
+        {
+          "name": "Louis IV",
+          "relation": "father-in-law",
+          "born": 1282
+        }
+      ]
+    },
+    "strength": "Margrave and landgrave since 1323, the emperor's son-in-law; patiently building the Wettin territory against the Thuringian counts and the towns (the Counts' War of 1342-46 lay ahead); rich from Freiberg silver.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "ERF",
+    "name": "City of Erfurt",
+    "adjective": "Erfurt",
+    "capital": "Erfurt",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "thuringian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Council of Erfurt",
+      "regnal": null,
+      "house": null,
+      "born": null,
+      "office": true,
+      "notes": "Patrician and guild council; the archbishop of Mainz is nominal lord."
+    },
+    "strength": "With about 20,000 people the largest town of central Germany, nominally under the archbishop of Mainz but ruled by its council, which owns a territory of some 80 villages and hires its own troops; woad trade.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "HEN",
+    "name": "Princely County of Henneberg",
+    "adjective": "Henneberg",
+    "capital": "Schleusingen",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "east_franconian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Berthold",
+      "regnal": "Berthold VII",
+      "house": "Henneberg",
+      "born": 1272,
+      "children": [
+        {
+          "name": "Henry",
+          "born": 1300,
+          "born_approx": true
+        },
+        {
+          "name": "John",
+          "born": 1302,
+          "born_approx": true
+        }
+      ],
+      "notes": "Henneberg-Schleusingen; princely rank from 1310; died 1340."
+    },
+    "strength": "Louis IV's chief counsellor and once guardian of his son in Brandenburg; holds Coburg's 'New Lordship'; respected far above the size of his county.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "HES",
+    "name": "Landgraviate of Hesse",
+    "adjective": "Hessian",
+    "capital": "Kassel",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "hessian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Henry",
+      "regnal": "Henry II 'the Iron'",
+      "house": "Brabant (Hesse)",
+      "born": 1302,
+      "born_approx": true,
+      "spouse": {
+        "name": "Elisabeth of Meissen",
+        "born": 1306,
+        "house": "Wettin",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Otto",
+          "born": 1322,
+          "born_approx": true
+        },
+        {
+          "name": "Adelaide",
+          "born": 1324,
+          "female": true,
+          "born_approx": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "Otto, Archbishop of Magdeburg",
+          "relation": "brother",
+          "born": 1301,
+          "born_approx": true
+        },
+        {
+          "name": "Ludwig, Bishop of Münster",
+          "relation": "uncle",
+          "born": 1283,
+          "born_approx": true
+        },
+        {
+          "name": "Louis of Grebenstein",
+          "relation": "brother",
+          "born": 1305,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Landgrave since 1328; won the war of 1328-35 against the archbishop of Mainz over Hessian lands; hard and thrifty, as his name says.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "FUL",
+    "name": "Prince-Abbey of Fulda",
+    "adjective": "Fulda",
+    "capital": "Fulda",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "east_franconian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Henry of Hohenberg",
+      "regnal": null,
+      "house": "Hohenberg",
+      "born": 1280,
+      "born_approx": true,
+      "title": "Prince-Abbot Henry VI (1315-53)"
+    },
+    "strength": "A large abbatial territory; the townsmen of Fulda rose against the abbot in 1331 and were crushed.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "NAS",
+    "name": "County of Nassau",
+    "adjective": "Nassauer",
+    "capital": "Wiesbaden",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "rhine_franconian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Gerlach",
+      "regnal": "Gerlach I",
+      "house": "Nassau (Walramian)",
+      "born": 1288,
+      "born_approx": true,
+      "children": [
+        {
+          "name": "Adolf",
+          "born": 1307,
+          "born_approx": true
+        },
+        {
+          "name": "John",
+          "born": 1309,
+          "born_approx": true
+        },
+        {
+          "name": "Gerlach",
+          "born": 1322,
+          "born_approx": true
+        }
+      ],
+      "notes": "Son of King Adolf of Nassau; his son Gerlach became archbishop of Mainz in 1346."
+    },
+    "strength": "Count of Nassau-Wiesbaden-Idstein-Weilburg, a loyal follower of Louis IV; the Ottonian Nassaus (Dillenburg, Siegen) rule separately.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "TRI",
+    "name": "Electorate of Trier",
+    "adjective": "Trier",
+    "capital": "Trier",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "moselle_franconian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Baldwin of Luxembourg",
+      "regnal": null,
+      "house": "Luxembourg",
+      "born": 1285,
+      "kin": [
+        {
+          "name": "John of Bohemia",
+          "relation": "nephew",
+          "born": 1296
+        }
+      ],
+      "title": "Archbishop and Elector (1307-54)"
+    },
+    "strength": "The ablest territorial prince of his age: built an administration of officials and account books, bought and built castles, administered Mainz (1328-36), Worms and Speyer, and mediated between Louis IV and his own Luxembourg kin.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Mötsch, Balduineum (1980)"
+    ]
+  },
+  {
+    "tag": "MAI",
+    "name": "Electorate of Mainz",
+    "adjective": "Mainz",
+    "capital": "Mainz",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "rhine_franconian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Henry of Virneburg",
+      "regnal": null,
+      "house": "Virneburg",
+      "born": 1295,
+      "born_approx": true,
+      "title": "Archbishop Henry III and Elector",
+      "notes": "Provided by the pope in 1328; recognised only after Baldwin of Trier gave up the administration in 1336."
+    },
+    "strength": "Archchancellor of the Empire, but his lands (Rheingau, Aschaffenburg, the Eichsfeld, enclaves in Hesse and Thuringia, lordship over Erfurt) are scattered and pledged, and the city of Mainz governs itself. Sided with Louis IV and was deposed by the pope in 1346.",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "SPE",
+    "name": "Prince-Bishopric of Speyer",
+    "adjective": "Speyer",
+    "capital": "Bruchsal",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "rhine_franconian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Gerhard of Ehrenberg",
+      "regnal": null,
+      "house": "Ehrenberg",
+      "born": 1290,
+      "born_approx": true,
+      "title": "Bishop (1336-63)"
+    },
+    "strength": "A new bishop after Baldwin of Trier's administration; lands on both banks of the Rhine around Bruchsal and Deidesheim; the city of Speyer is an imperial city.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "LOR",
+    "name": "Duchy of Lorraine",
+    "adjective": "Lorrainer",
+    "capital": "Nancy",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "lorrain",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Rudolph",
+      "regnal": "Rudolph (Raoul)",
+      "house": "Lorraine (Châtenois)",
+      "born": 1320,
+      "spouse": {
+        "name": "Marie of Blois-Châtillon",
+        "born": 1323,
+        "house": "Châtillon",
+        "female": true,
+        "born_approx": true
+      },
+      "kin": [
+        {
+          "name": "Isabella of Austria",
+          "relation": "mother",
+          "born": 1302,
+          "female": true,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "A young duke tied to France (he would die at Crécy); the Lorraine nobility, the bishops of Metz, Toul and Verdun and the city of Metz hem him in. German-speaking in the north-east, French-speaking elsewhere.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "BAR",
+    "name": "County of Bar",
+    "adjective": "Barrois",
+    "capital": "Bar-le-Duc",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "lorrain",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Henry",
+      "regnal": "Henry IV",
+      "house": "Montbéliard (Bar)",
+      "born": 1315,
+      "born_approx": true,
+      "kin": [
+        {
+          "name": "Mary of Burgundy",
+          "relation": "mother",
+          "born": 1298,
+          "female": true,
+          "born_approx": true
+        }
+      ],
+      "notes": "Succeeded his father Edward I, who died on Cyprus in November 1336."
+    },
+    "strength": "The Barrois west of the Meuse has been held of the king of France since 1301; the rest is imperial. A new young count.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "MET",
+    "name": "City of Metz",
+    "adjective": "Messin",
+    "capital": "Metz",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "lorrain",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Maître-échevin and the Thirteen",
+      "regnal": null,
+      "house": null,
+      "born": null,
+      "office": true,
+      "notes": "Annual maître-échevin chosen from the six paraiges (patrician clans)."
+    },
+    "strength": "A rich banking city of about 25,000 ruled by its paraiges, holding the Pays Messin; it survived the war of the four lords (Lorraine, Bar, Luxembourg, Trier) in 1324-26.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "MTB",
+    "name": "Prince-Bishopric of Metz",
+    "adjective": "Metz",
+    "capital": "Vic-sur-Seille",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "lorrain",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Adhémar de Monteil",
+      "regnal": null,
+      "house": "Monteil",
+      "born": 1290,
+      "born_approx": true,
+      "title": "Bishop (1327-61)"
+    },
+    "strength": "The bishop's temporal lands (Vic, Marsal, Épinal, Sarrebourg, Rambervillers) lie scattered across Lorraine; the city of Metz is not his.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "STR",
+    "name": "City of Strasbourg",
+    "adjective": "Strasbourgeois",
+    "capital": "Straßburg",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "alsatian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Ammeister and council",
+      "regnal": null,
+      "house": null,
+      "born": null,
+      "office": true,
+      "notes": "Guild constitution of 1332: the Ammeister heads a council of nobles and guildsmen."
+    },
+    "strength": "A free city of about 20,000 that threw off its bishop long ago (1262); the guilds took a share of power in 1332.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "SBI",
+    "name": "Prince-Bishopric of Strasbourg",
+    "adjective": "Strasbourg",
+    "capital": "Zabern (Saverne)",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "alsatian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Berthold of Buchegg",
+      "regnal": null,
+      "house": "Buchegg",
+      "born": 1280,
+      "born_approx": true,
+      "title": "Bishop Berthold II (1328-53)"
+    },
+    "strength": "Lands in Lower Alsace (Zabern, Molsheim, Benfeld, Rouffach in Upper Alsace) and the Ortenau; a capable bishop.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "BAS",
+    "name": "Prince-Bishopric of Basel",
+    "adjective": "Basel",
+    "capital": "Basel",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "alemannic",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "John Senn of Münsingen",
+      "regnal": null,
+      "house": "Senn von Münsingen",
+      "born": 1300,
+      "born_approx": true,
+      "title": "Bishop John II (1335-65)"
+    },
+    "strength": "Lord of the city of Basel (whose council is gaining ground) and of the Jura lands (Porrentruy, Delémont, Biel).",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "BAD",
+    "name": "Margraviate of Baden",
+    "adjective": "Baden",
+    "capital": "Pforzheim",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "alemannic",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Rudolf",
+      "regnal": "Rudolf IV",
+      "house": "Zähringen (Baden)",
+      "born": 1285,
+      "born_approx": true,
+      "kin": [
+        {
+          "name": "Hermann IX of Baden-Eberstein",
+          "relation": "cousin, co-margrave at Baden",
+          "born": 1305,
+          "born_approx": true
+        }
+      ],
+      "notes": "Margrave since 1291, ruling the Pforzheim line; died 1348."
+    },
+    "strength": "Margraves divided into lines (Pforzheim, Baden-Eberstein, and the Hachberg and Sausenberg branches in the Breisgau); modest lands along the northern Black Forest edge.",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)",
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "WUR",
+    "name": "County of Württemberg",
+    "adjective": "Württemberger",
+    "capital": "Stuttgart",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "swabian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Ulrich",
+      "regnal": "Ulrich III",
+      "house": "Württemberg",
+      "born": 1286,
+      "born_approx": true,
+      "spouse": {
+        "name": "Sophie of Pfirt",
+        "born": 1295,
+        "house": "Pfirt",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Eberhard",
+          "born": 1315,
+          "born_approx": true
+        },
+        {
+          "name": "Ulrich",
+          "born": 1320,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Count since 1325, buying lordships piece by piece (Markgröningen with the imperial storm-banner in 1336); Louis IV's chief ally among the Swabian nobles and the enemy of the Swabian cities.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "BRN",
+    "name": "City of Bern",
+    "adjective": "Bernese",
+    "capital": "Bern",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "alemannic",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Schultheiss and council of Bern",
+      "regnal": null,
+      "house": null,
+      "born": null,
+      "office": true,
+      "notes": "The Schultheiss (Johann von Bubenberg in these years) and the Small Council."
+    },
+    "strength": "An imperial city that has built the largest civic territory in the western Empire (Aare valley, Oberland alliances); at odds with Fribourg, the Kyburgs and the Habsburg nobility; the Laupen war came in 1339.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Historisches Lexikon der Schweiz"
+    ]
+  },
+  {
+    "tag": "ZUR",
+    "name": "City of Zürich",
+    "adjective": "Zürich",
+    "capital": "Zürich",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "alemannic",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Rudolf Brun",
+      "regnal": null,
+      "house": "Brun",
+      "born": 1290,
+      "born_approx": true,
+      "title": "Bürgermeister for life (since June 1336)"
+    },
+    "strength": "Brun's guild revolution of 1336 expelled the old council, whose members took refuge with Count John of Habsburg-Laufenburg at Rapperswil; Zürich joined the Confederates only in 1351.",
+    "sources": [
+      "Historisches Lexikon der Schweiz",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "SWZ",
+    "name": "The Swiss Confederates (Waldstätten)",
+    "adjective": "Swiss",
+    "capital": "Schwyz",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "alemannic",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Landammänner of Uri, Schwyz and Unterwalden",
+      "regnal": null,
+      "house": null,
+      "born": null,
+      "office": true,
+      "notes": "Valley assemblies (Landsgemeinden) and their Landammänner; Lucerne allied since 1332."
+    },
+    "strength": "Peasant valley communities in perpetual alliance (1291, renewed at Brunnen 1315 after Morgarten), immediate under the Empire by Louis IV's charters, joined by the town of Lucerne in 1332; Habsburg rights in the region remain.",
+    "sources": [
+      "Historisches Lexikon der Schweiz",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "CHU",
+    "name": "Prince-Bishopric of Chur",
+    "adjective": "Chur",
+    "capital": "Chur",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "romansh",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Ulrich Ribi of Lenzburg",
+      "regnal": null,
+      "house": "Ribi",
+      "born": 1290,
+      "born_approx": true,
+      "title": "Bishop Ulrich V (1331-55)"
+    },
+    "strength": "Lord of Chur and the Engadine and Vinschgau rights, among Rhaetian free communities and the barons of Vaz, Werdenberg and Matsch.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "SIO",
+    "name": "Prince-Bishopric of Sion (Valais)",
+    "adjective": "Valaisan",
+    "capital": "Sion",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "arpitan",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Aymon de la Tour",
+      "regnal": null,
+      "house": "La Tour (Châtillon)",
+      "born": 1290,
+      "born_approx": true,
+      "title": "Bishop Aymon III (1323-38)"
+    },
+    "strength": "Count and prefect of the upper Valais, facing the German-speaking communes (Zenden) above and Savoy below (the Chablais to the Morge).",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "GVA",
+    "name": "County of Geneva",
+    "adjective": "Genevois",
+    "capital": "Annecy",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "arpitan",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Amadeus",
+      "regnal": "Amadeus III",
+      "house": "Geneva",
+      "born": 1300,
+      "born_approx": true,
+      "spouse": {
+        "name": "Mahaut of Auvergne-Boulogne",
+        "born": 1315,
+        "house": "Auvergne",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Aymon",
+          "born": 1325,
+          "born_approx": true
+        }
+      ],
+      "notes": "His youngest son Robert (b. 1342) became antipope Clement VII."
+    },
+    "strength": "Count of the Genevois (not of the city, which belongs to its bishop); Savoy's rival, squeezed between Savoy and the Dauphiné.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "SAV",
+    "name": "County of Savoy",
+    "adjective": "Savoyard",
+    "capital": "Chambéry",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "arpitan",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Aymon",
+      "regnal": "Aymon 'the Peaceful'",
+      "house": "Savoy",
+      "born": 1291,
+      "spouse": {
+        "name": "Yolande of Montferrat",
+        "born": 1318,
+        "house": "Palaiologos",
+        "female": true
+      },
+      "children": [
+        {
+          "name": "Amadeus",
+          "born": 1334
+        },
+        {
+          "name": "Blanche",
+          "born": 1336,
+          "female": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "James of Savoy-Achaea, Lord of Piedmont",
+          "relation": "cousin and vassal",
+          "born": 1315
+        },
+        {
+          "name": "Louis II of Vaud",
+          "relation": "cousin and vassal",
+          "born": 1283,
+          "born_approx": true
+        },
+        {
+          "name": "Joan of Savoy, Duchess of Brittany",
+          "relation": "niece and rival claimant",
+          "born": 1310,
+          "female": true
+        }
+      ]
+    },
+    "strength": "Count since 1329; organised the castellanies, the chamber of accounts and the council at Chambéry; at peace with the Dauphin and friendly to France. Overlord of the Piedmont (Achaea) branch and of Vaud, both largely self-governing.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Cox, The Green Count of Savoy (1967)"
+    ]
+  },
+  {
+    "tag": "WRZ",
+    "name": "Prince-Bishopric of Würzburg",
+    "adjective": "Würzburg",
+    "capital": "Würzburg",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "east_franconian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Otto of Wolfskeel",
+      "regnal": null,
+      "house": "Wolfskeel",
+      "born": 1285,
+      "born_approx": true,
+      "title": "Bishop Otto II (1333-45)"
+    },
+    "strength": "Duke in Franconia by title; a sizeable territory on the Main with a restless episcopal city.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "BAM",
+    "name": "Prince-Bishopric of Bamberg",
+    "adjective": "Bamberg",
+    "capital": "Bamberg",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "east_franconian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Leopold of Egloffstein",
+      "regnal": null,
+      "house": "Egloffstein",
+      "born": 1280,
+      "born_approx": true,
+      "title": "Bishop Leopold II (1335-43)"
+    },
+    "strength": "Upper Franconian see with large Carinthian estates (Villach, Wolfsberg).",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "EIC",
+    "name": "Prince-Bishopric of Eichstätt",
+    "adjective": "Eichstätt",
+    "capital": "Eichstätt",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "east_franconian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Henry Schenk of Reicheneck",
+      "regnal": null,
+      "house": "Reicheneck",
+      "born": 1285,
+      "born_approx": true,
+      "title": "Bishop Henry V (1329-44)"
+    },
+    "strength": "A small see in the Altmühl valley, opposed to Louis IV.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "NBG",
+    "name": "Burgraviate of Nuremberg",
+    "adjective": "Burgravial",
+    "capital": "Cadolzburg",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "east_franconian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "John",
+      "regnal": "John II",
+      "house": "Hohenzollern",
+      "born": 1309,
+      "born_approx": true,
+      "spouse": {
+        "name": "Elisabeth of Henneberg",
+        "born": 1310,
+        "house": "Henneberg",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Frederick",
+          "born": 1333,
+          "born_approx": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "Albert 'the Handsome'",
+          "relation": "brother",
+          "born": 1319,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Hohenzollern burgraves with scattered Franconian lordships (Bayreuth, Ansbach bought 1331, Hof, Kulmbach coming in 1340); loyal to Louis IV; the burgraves' rights in the city of Nuremberg were shrinking.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "SWI",
+    "name": "Duchy of Świdnica",
+    "adjective": "Świdnica",
+    "capital": "Świdnica (Schweidnitz)",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "silesian_german",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Bolko",
+      "regnal": "Bolko II 'the Small'",
+      "house": "Piast",
+      "born": 1312,
+      "kin": [
+        {
+          "name": "Henry II",
+          "relation": "brother and co-duke",
+          "born": 1316,
+          "born_approx": true
+        },
+        {
+          "name": "Henry I of Jawor",
+          "relation": "uncle",
+          "born": 1294,
+          "born_approx": true
+        }
+      ],
+      "notes": "Married Agnes of Austria in June 1338."
+    },
+    "strength": "With his uncle at Jawor the only Silesian duke to refuse homage to John of Bohemia; built castles, kept order, sought Polish and Hungarian allies. The duchy's land is rich (Świdnica beer, cloth).",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "JAW",
+    "name": "Duchy of Jawor",
+    "adjective": "Jawor",
+    "capital": "Jawor (Jauer)",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "silesian_german",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Henry",
+      "regnal": "Henry I",
+      "house": "Piast",
+      "born": 1294,
+      "born_approx": true,
+      "spouse": {
+        "name": "Agnes of Bohemia",
+        "born": 1305,
+        "house": "Přemyslid",
+        "female": true
+      },
+      "notes": "Childless; in 1337 exchanged his Lusatian towns (Lubań, Zittau) for Głogów for life and did homage to John."
+    },
+    "strength": "Duke of Jawor and Lwówek with the Lusatian towns of Lubań and Zittau; not yet a Bohemian vassal on 1 January 1337.",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)"
+    ]
+  },
+  {
+    "tag": "LEG",
+    "name": "Duchy of Legnica-Brzeg",
+    "adjective": "Legnica",
+    "capital": "Legnica (Liegnitz)",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "silesian_german",
+    "overlord": "BOH",
+    "empire": false,
+    "ruler": {
+      "name": "Bolesław",
+      "regnal": "Bolesław III 'the Generous'",
+      "house": "Piast",
+      "born": 1291,
+      "spouse": {
+        "name": "Katarina Šubić",
+        "born": 1300,
+        "house": "Šubić",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Wenceslaus",
+          "born": 1318,
+          "born_approx": true
+        },
+        {
+          "name": "Louis",
+          "born": 1321,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "A spendthrift who pawned towns and land; did homage to John of Bohemia in 1329.",
+    "sources": [
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "OPO",
+    "name": "Duchy of Opole",
+    "adjective": "Opole",
+    "capital": "Opole (Oppeln)",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "polish",
+    "overlord": "BOH",
+    "empire": false,
+    "ruler": {
+      "name": "Bolko",
+      "regnal": "Bolko II",
+      "house": "Piast",
+      "born": 1300,
+      "born_approx": true,
+      "spouse": {
+        "name": "Elisabeth of Świdnica",
+        "born": 1315,
+        "house": "Piast",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Władysław",
+          "born": 1332,
+          "born_approx": true
+        }
+      ],
+      "notes": "Homage to John of Bohemia on 5 April 1327; his son Bolko III was born about 1337."
+    },
+    "strength": "Upper Silesian duke, Bohemian vassal since 1327; Strzelce and Niemodlin are held by kin.",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)"
+    ]
+  },
+  {
+    "tag": "OPA",
+    "name": "Duchy of Opava and Racibórz",
+    "adjective": "Opavian",
+    "capital": "Opava (Troppau)",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "czech",
+    "overlord": "BOH",
+    "empire": false,
+    "ruler": {
+      "name": "Nicholas",
+      "regnal": "Nicholas II",
+      "house": "Přemyslid (Opava)",
+      "born": 1288,
+      "spouse": {
+        "name": "Anna of Racibórz",
+        "born": 1292,
+        "house": "Piast",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "John",
+          "born": 1332,
+          "born_approx": true
+        }
+      ],
+      "notes": "Grandson of Ottokar II by an illegitimate line; received Racibórz in 1337 after his brother-in-law Lestek died childless in 1336."
+    },
+    "strength": "A loyal Bohemian vassal and royal chamberlain; Opava is Bohemian-Moravian, Racibórz Silesian.",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)"
+    ]
+  },
+  {
+    "tag": "PAP",
+    "name": "The Papal States",
+    "adjective": "Papal",
+    "capital": "Roma",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "central_italian",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Benedict",
+      "regnal": "Benedict XII",
+      "house": "Fournier",
+      "born": 1285,
+      "born_approx": true,
+      "title": "Pope (since 20 December 1334), resident at Avignon",
+      "notes": "Jacques Fournier, a Cistercian from the county of Foix; once inquisitor of Montaillou."
+    },
+    "strength": "A reforming Cistercian pope at Avignon (a city of the count of Provence, King Robert), who began the Palace of the Popes in 1335 and dropped any plan to return to Italy. In the Papal States his rectors hold a few fortresses; Bologna expelled the legate in 1334, Romagna and the Marche are in the hands of local signori, and Rome is torn between Orsini and Colonna. Refuses to absolve Louis IV.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Partner, The Lands of St Peter (1972)"
+    ],
+    "notes": "Capital given as Rome, the see; the pope himself lives at Avignon (owner NAP) and rules the Comtat Venaissin directly."
+  },
+  {
+    "tag": "NAP",
+    "name": "Kingdom of Sicily (Naples)",
+    "adjective": "Neapolitan",
+    "capital": "Napoli",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "neapolitan",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Robert",
+      "regnal": "Robert 'the Wise'",
+      "house": "Anjou",
+      "born": 1277,
+      "spouse": {
+        "name": "Sancha of Majorca",
+        "born": 1285,
+        "house": "Barcelona (Majorca)",
+        "female": true,
+        "born_approx": true
+      },
+      "kin": [
+        {
+          "name": "Joanna",
+          "relation": "granddaughter and heiress",
+          "born": 1326,
+          "female": true,
+          "born_approx": true
+        },
+        {
+          "name": "Maria",
+          "relation": "granddaughter",
+          "born": 1329,
+          "female": true
+        },
+        {
+          "name": "Andrew of Hungary",
+          "relation": "grandson-in-law, betrothed husband of Joanna",
+          "born": 1327
+        },
+        {
+          "name": "Robert, Prince of Taranto",
+          "relation": "nephew",
+          "born": 1319,
+          "born_approx": true
+        },
+        {
+          "name": "Louis of Taranto",
+          "relation": "nephew",
+          "born": 1320,
+          "born_approx": true
+        },
+        {
+          "name": "Charles, Duke of Durazzo",
+          "relation": "nephew",
+          "born": 1323
+        },
+        {
+          "name": "Catherine of Valois, titular Latin Empress",
+          "relation": "sister-in-law, regent for her Taranto sons",
+          "born": 1303,
+          "female": true
+        }
+      ],
+      "title": "King of Sicily (Naples) and Jerusalem, Count of Provence and Forcalquier, lord in Piedmont",
+      "notes": "His only son Charles of Calabria died in 1328; Joanna was named heir in 1330."
+    },
+    "strength": "Head of the Guelfs and the papacy's sword; a learned king with a strong chancery and fiscal machine, but the barons (Sanseverino, Del Balzo, Ruffo, the royal princes of Taranto and Durazzo) rule the provinces, and three decades of failed war to recover the island of Sicily, financed by the Florentine banks, have drained him.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Kelly, The New Solomon: Robert of Naples (2003)",
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ],
+    "notes": "Provence, Forcalquier, Nice and the Angevin towns of Piedmont are imperial fiefs held by Robert; places there carry owner NAP."
+  },
+  {
+    "tag": "SIC",
+    "name": "Kingdom of Trinacria (Sicily)",
+    "adjective": "Sicilian",
+    "capital": "Palermo",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "sicilian",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Frederick",
+      "regnal": "Frederick III",
+      "house": "Barcelona (Aragon)",
+      "born": 1272,
+      "spouse": {
+        "name": "Eleanor of Anjou",
+        "born": 1289,
+        "house": "Anjou",
+        "female": true
+      },
+      "children": [
+        {
+          "name": "Peter (co-king since 1321)",
+          "born": 1305
+        },
+        {
+          "name": "Constance (Queen of Armenia)",
+          "born": 1304,
+          "female": true,
+          "born_approx": true
+        },
+        {
+          "name": "Elisabeth (Duchess in Bavaria)",
+          "born": 1310,
+          "female": true
+        },
+        {
+          "name": "William, Duke of Athens",
+          "born": 1312
+        },
+        {
+          "name": "John, Duke of Randazzo",
+          "born": 1317
+        },
+        {
+          "name": "Catherine",
+          "born": 1320,
+          "female": true
+        },
+        {
+          "name": "Margaret",
+          "born": 1331,
+          "female": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "Elisabeth of Carinthia",
+          "relation": "daughter-in-law (wife of Peter)",
+          "born": 1298,
+          "female": true
+        }
+      ],
+      "notes": "Died 25 June 1337; Peter II succeeded."
+    },
+    "strength": "King since 1296 against Angevins and popes; the endless war has eaten the royal domain, and the barons are hardening into 'Latin' (Chiaramonte, Palizzi) and 'Catalan' (Ventimiglia, Peralta) factions. The Catalan Company's duchies of Athens and Neopatras are held under his crown.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Backman, The Decline and Fall of Medieval Sicily (1995)",
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "VEN",
+    "name": "Republic of Venice",
+    "adjective": "Venetian",
+    "capital": "Venezia",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "venetian",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Francesco Dandolo",
+      "regnal": null,
+      "house": "Dandolo",
+      "born": 1258,
+      "born_approx": true,
+      "title": "Doge (1329-39)"
+    },
+    "strength": "A closed patrician republic (Serrata of 1297) with the strongest state machine in Italy: Great Council, Senate, Forty, state galleys. Allied with Florence since June 1336 against Mastino della Scala, who taxed its Po trade and built salt-works at Petrebone.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Lane, Venice: A Maritime Republic (1973)"
+    ]
+  },
+  {
+    "tag": "GEN",
+    "name": "Republic of Genoa",
+    "adjective": "Genoese",
+    "capital": "Genova",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "genoese",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Raffaele Doria and Galeotto Spinola",
+      "regnal": null,
+      "house": null,
+      "born": null,
+      "office": true,
+      "notes": "The two Ghibelline captains of the people (1335-39); the popular rising of 1339 made Simone Boccanegra the first doge."
+    },
+    "strength": "Ghibelline nobles have ruled since King Robert's Guelf lordship ended in 1335; Guelf exiles (Grimaldi, Fieschi) hold Monaco and stretches of the Rivieras. A great sea power with weak central institutions: the colonies and fleets belong to families and companies.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Epstein, Genoa and the Genoese (1996)"
+    ]
+  },
+  {
+    "tag": "FLO",
+    "name": "Republic of Florence",
+    "adjective": "Florentine",
+    "capital": "Firenze",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "tuscan",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "The Priors and the Gonfaloniere of Justice",
+      "regnal": null,
+      "house": null,
+      "born": null,
+      "office": true,
+      "notes": "A Signoria of six priors and a gonfaloniere chosen by lot from the guilds every two months."
+    },
+    "strength": "The richest city in Christendom (about 90,000 people by Villani's count), wool cloth and the Bardi, Peruzzi and Acciaiuoli banks that finance kings. Its wars (Lucca, Arezzo) are fought by hired companies; allied with Venice against Verona since 1336.",
+    "sources": [
+      "Giovanni Villani, Nuova Cronica XII.94",
+      "Lexikon des Mittelalters (general reference)",
+      "Najemy, A History of Florence (2006)"
+    ]
+  },
+  {
+    "tag": "MIL",
+    "name": "Lordship of Milan",
+    "adjective": "Milanese",
+    "capital": "Milano",
+    "realm_type": "household",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "lombard",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Azzone",
+      "regnal": "Azzone",
+      "house": "Visconti",
+      "born": 1302,
+      "spouse": {
+        "name": "Catherine of Savoy-Vaud",
+        "born": 1310,
+        "house": "Savoy",
+        "female": true,
+        "born_approx": true
+      },
+      "kin": [
+        {
+          "name": "Luchino",
+          "relation": "uncle and heir",
+          "born": 1292
+        },
+        {
+          "name": "Giovanni, Bishop and lord of Novara",
+          "relation": "uncle",
+          "born": 1290,
+          "born_approx": true
+        },
+        {
+          "name": "Matteo II",
+          "relation": "cousin",
+          "born": 1319
+        },
+        {
+          "name": "Galeazzo II",
+          "relation": "cousin",
+          "born": 1320
+        },
+        {
+          "name": "Bernabò",
+          "relation": "cousin",
+          "born": 1323
+        },
+        {
+          "name": "Lodrisio",
+          "relation": "cousin and rival",
+          "born": 1280,
+          "born_approx": true
+        }
+      ],
+      "title": "Lord of Milan, imperial vicar (1329)",
+      "notes": "No legitimate children. Took Piacenza on 15 December 1336; Brescia fell to him in October 1337."
+    },
+    "strength": "Bought the imperial vicariate from Louis IV (1329), then made peace with the pope; reconquered the Lombard cities one by one (1332-36) and rules them through podestà and paid troops. A lord, not a commune, and the strongest rising power in Lombardy.",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)",
+      "Dizionario Biografico degli Italiani"
+    ]
+  },
+  {
+    "tag": "VER",
+    "name": "Lordship of Verona (della Scala)",
+    "adjective": "Scaliger",
+    "capital": "Verona",
+    "realm_type": "household",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "venetian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Mastino",
+      "regnal": "Mastino II",
+      "house": "della Scala",
+      "born": 1308,
+      "spouse": {
+        "name": "Taddea da Carrara",
+        "born": 1310,
+        "house": "Carrara",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Beatrice Regina",
+          "born": 1333,
+          "female": true
+        },
+        {
+          "name": "Cangrande",
+          "born": 1332
+        },
+        {
+          "name": "Verde",
+          "born": 1335,
+          "female": true,
+          "born_approx": true
+        },
+        {
+          "name": "Fregnano (natural son)",
+          "born": 1329
+        }
+      ],
+      "kin": [
+        {
+          "name": "Alberto II",
+          "relation": "brother and co-lord",
+          "born": 1306,
+          "born_approx": true
+        }
+      ],
+      "title": "Lord of Verona, Vicenza, Padua, Treviso, Brescia, Parma and Lucca; imperial vicar"
+    },
+    "strength": "At the height of Scaliger power: nine cities from Feltre to Lucca. His tolls on the Po and the bid for Lucca brought Venice and Florence into the league against him (1336); the war of 1336-39 would cost him all but Verona and Vicenza.",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)",
+      "Dizionario Biografico degli Italiani"
+    ]
+  },
+  {
+    "tag": "MAN",
+    "name": "Lordship of Mantua",
+    "adjective": "Mantuan",
+    "capital": "Mantova",
+    "realm_type": "household",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "lombard",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Luigi",
+      "regnal": "Luigi I",
+      "house": "Gonzaga",
+      "born": 1268,
+      "born_approx": true,
+      "spouse": {
+        "name": "Caterina Malatesta",
+        "born": 1290,
+        "house": "Malatesta",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Guido",
+          "born": 1290,
+          "born_approx": true
+        },
+        {
+          "name": "Filippino",
+          "born": 1295,
+          "born_approx": true
+        },
+        {
+          "name": "Feltrino",
+          "born": 1300,
+          "born_approx": true
+        }
+      ],
+      "title": "Captain general of Mantua, imperial vicar"
+    },
+    "strength": "Overthrew the Bonacolsi in 1328 with Scaliger help, took Reggio in 1335; shares power with his grown sons.",
+    "sources": [
+      "Dizionario Biografico degli Italiani"
+    ]
+  },
+  {
+    "tag": "FER",
+    "name": "Lordship of Ferrara (Este)",
+    "adjective": "Ferrarese",
+    "capital": "Ferrara",
+    "realm_type": "household",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "emilian",
+    "overlord": "PAP",
+    "empire": false,
+    "ruler": {
+      "name": "Obizzo",
+      "regnal": "Obizzo III",
+      "house": "Este",
+      "born": 1294,
+      "kin": [
+        {
+          "name": "Niccolò I",
+          "relation": "brother and co-lord",
+          "born": 1299,
+          "born_approx": true
+        },
+        {
+          "name": "Lippa Ariosti",
+          "relation": "companion, mother of his children (married 1347)",
+          "born": 1310,
+          "female": true,
+          "born_approx": true
+        },
+        {
+          "name": "Aldobrandino",
+          "relation": "natural son",
+          "born": 1335
+        }
+      ],
+      "title": "Papal vicar of Ferrara, lord of Modena (1336)"
+    },
+    "strength": "Papal vicar in Ferrara for a heavy census since 1332, master of Modena since 1336, Rovigo and the Polesine; joined the league against Verona.",
+    "sources": [
+      "Dizionario Biografico degli Italiani"
+    ]
+  },
+  {
+    "tag": "MON",
+    "name": "Marquisate of Montferrat",
+    "adjective": "Montferrine",
+    "capital": "Chivasso",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "piedmontese",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Theodore",
+      "regnal": "Theodore I",
+      "house": "Palaiologos",
+      "born": 1290,
+      "born_approx": true,
+      "spouse": {
+        "name": "Argentina Spinola",
+        "born": 1295,
+        "house": "Spinola",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "John",
+          "born": 1321
+        },
+        {
+          "name": "Yolande (Countess of Savoy)",
+          "born": 1318,
+          "female": true
+        }
+      ],
+      "notes": "Son of the Byzantine emperor Andronikos II; died 24 April 1338."
+    },
+    "strength": "A Byzantine prince who rebuilt the marquisate with Genoese Spinola backing; holds off Angevin and Savoyard pressure in a patchwork Piedmont.",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)"
+    ]
+  },
+  {
+    "tag": "SLU",
+    "name": "Marquisate of Saluzzo",
+    "adjective": "Saluzzese",
+    "capital": "Saluzzo",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "piedmontese",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Thomas",
+      "regnal": "Thomas II",
+      "house": "del Vasto (Saluzzo)",
+      "born": 1304,
+      "spouse": {
+        "name": "Ricciarda Visconti",
+        "born": 1304,
+        "house": "Visconti",
+        "female": true
+      },
+      "children": [
+        {
+          "name": "Frederick",
+          "born": 1332
+        },
+        {
+          "name": "Azzone",
+          "born": 1336
+        }
+      ],
+      "kin": [
+        {
+          "name": "Manfred V",
+          "relation": "uncle and rival claimant",
+          "born": 1290,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Succeeded in 1336; his uncle Manfred contests the marquisate with Angevin backing (he sacked Saluzzo in 1341).",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)"
+    ]
+  },
+  {
+    "tag": "PAV",
+    "name": "Commune of Pavia",
+    "adjective": "Pavese",
+    "capital": "Pavia",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "lombard",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Musso Beccaria",
+      "regnal": null,
+      "house": "Beccaria",
+      "born": 1280,
+      "born_approx": true,
+      "title": "Leading citizen of Pavia ('veiled' lordship)",
+      "notes": "Died 1341; his son Castellino followed."
+    },
+    "strength": "A proud Ghibelline commune under the veiled lordship of the Beccaria, friendly to but never subject to the Visconti until 1359.",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)"
+    ]
+  },
+  {
+    "tag": "PIS",
+    "name": "Republic of Pisa",
+    "adjective": "Pisan",
+    "capital": "Pisa",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "tuscan",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Fazio Novello della Gherardesca",
+      "regnal": null,
+      "house": "della Gherardesca (Donoratico)",
+      "born": 1300,
+      "born_approx": true,
+      "title": "Count of Donoratico, captain and de facto lord of Pisa (1329-40)"
+    },
+    "strength": "Lost Sardinia to Aragon (1323-26) but keeps Elba, Piombino and its contado; under Count Fazio a quiet lordship made peace with Aragon and Florence and restored trade.",
+    "sources": [
+      "Dizionario Biografico degli Italiani"
+    ]
+  },
+  {
+    "tag": "SIE",
+    "name": "Republic of Siena",
+    "adjective": "Sienese",
+    "capital": "Siena",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "tuscan",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "The Nine (Noveschi)",
+      "regnal": null,
+      "house": null,
+      "born": null,
+      "office": true,
+      "notes": "Government of Nine merchants rotating every two months (1287-1355)."
+    },
+    "strength": "A merchant oligarchy at its peak, building the Palazzo Pubblico and the cathedral; about 50,000 people; it took Massa Marittima (1335) and holds Grosseto and the Maremma.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Bowsky, A Medieval Italian Commune: Siena under the Nine (1981)"
+    ]
+  },
+  {
+    "tag": "BOL",
+    "name": "Commune of Bologna",
+    "adjective": "Bolognese",
+    "capital": "Bologna",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "emilian",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Commune of Bologna",
+      "regnal": null,
+      "house": null,
+      "born": null,
+      "office": true,
+      "notes": "Popular government after the legate was expelled (March 1334); the banker Taddeo Pepoli is the leading man and became lord on 28 August 1337."
+    },
+    "strength": "A great university city that threw out the papal legate Bertrand du Pouget in 1334; nominally papal, actually self-ruling and about to become Pepoli's signoria.",
+    "sources": [
+      "Dizionario Biografico degli Italiani",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "PER",
+    "name": "Commune of Perugia",
+    "adjective": "Perugian",
+    "capital": "Perugia",
+    "realm_type": "republic",
+    "succession": "republic",
+    "religion": "catholic",
+    "primary_culture": "central_italian",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "The Priors of Perugia",
+      "regnal": null,
+      "house": null,
+      "born": null,
+      "office": true,
+      "notes": "A popular regime of guild priors (the Raspanti)."
+    },
+    "strength": "The strongest Guelf commune of the Papal States, dominating much of Umbria; nominally papal; allied with Florence against Arezzo.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "ARZ",
+    "name": "Lordship of Arezzo (Tarlati)",
+    "adjective": "Aretine",
+    "capital": "Arezzo",
+    "realm_type": "household",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "tuscan",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Pier Saccone",
+      "regnal": null,
+      "house": "Tarlati",
+      "born": 1265,
+      "born_approx": true,
+      "title": "Lord of Arezzo"
+    },
+    "strength": "Ghibelline lord of Arezzo, Borgo San Sepolcro and castles in the Casentino; besieged by Florence and Perugia, he sold Arezzo to Florence on 7 March 1337.",
+    "sources": [
+      "Dizionario Biografico degli Italiani"
+    ]
+  },
+  {
+    "tag": "RIM",
+    "name": "Lordship of Rimini (Malatesta)",
+    "adjective": "Riminese",
+    "capital": "Rimini",
+    "realm_type": "household",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "romagnol",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Malatesta",
+      "regnal": "Malatesta II 'Guastafamiglia'",
+      "house": "Malatesta",
+      "born": 1299,
+      "born_approx": true,
+      "children": [
+        {
+          "name": "Pandolfo",
+          "born": 1325,
+          "born_approx": true
+        },
+        {
+          "name": "Malatesta 'Ungaro'",
+          "born": 1327,
+          "born_approx": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "Galeotto",
+          "relation": "brother and co-lord",
+          "born": 1299,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Lords of Rimini and Pesaro without papal title (vicariate only in 1355); ruthless in family feuds; reaching into the Marche.",
+    "sources": [
+      "Dizionario Biografico degli Italiani"
+    ]
+  },
+  {
+    "tag": "RAV",
+    "name": "Lordship of Ravenna (da Polenta)",
+    "adjective": "Ravennate",
+    "capital": "Ravenna",
+    "realm_type": "household",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "romagnol",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Ostasio",
+      "regnal": "Ostasio I",
+      "house": "da Polenta",
+      "born": 1290,
+      "born_approx": true
+    },
+    "strength": "Seized Ravenna by murdering his cousin (1322); holds Cervia and its salt pans.",
+    "sources": [
+      "Dizionario Biografico degli Italiani"
+    ]
+  },
+  {
+    "tag": "FOR",
+    "name": "Lordship of Forlì (Ordelaffi)",
+    "adjective": "Forlivese",
+    "capital": "Forlì",
+    "realm_type": "household",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "romagnol",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Francesco",
+      "regnal": "Francesco II",
+      "house": "Ordelaffi",
+      "born": 1300,
+      "born_approx": true
+    },
+    "strength": "Ghibelline lord of Forlì and Cesena, the papacy's stubbornest enemy in Romagna.",
+    "sources": [
+      "Dizionario Biografico degli Italiani"
+    ]
+  },
+  {
+    "tag": "URB",
+    "name": "Lordship of Urbino (Montefeltro)",
+    "adjective": "Urbinate",
+    "capital": "Urbino",
+    "realm_type": "household",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "central_italian",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Nolfo",
+      "regnal": "Nolfo",
+      "house": "Montefeltro",
+      "born": 1290,
+      "born_approx": true,
+      "kin": [
+        {
+          "name": "Galasso",
+          "relation": "brother",
+          "born": 1295,
+          "born_approx": true
+        },
+        {
+          "name": "Federico",
+          "relation": "brother",
+          "born": 1295,
+          "born_approx": true
+        }
+      ]
+    },
+    "strength": "Ghibelline counts who recovered Urbino in 1323 after their father's murder; hold the Montefeltro uplands.",
+    "sources": [
+      "Dizionario Biografico degli Italiani"
+    ]
+  },
+  {
+    "tag": "ARB",
+    "name": "Judicate of Arborea",
+    "adjective": "Arborean",
+    "capital": "Oristano",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "sardinian",
+    "overlord": "ARA",
+    "empire": false,
+    "ruler": {
+      "name": "Peter",
+      "regnal": "Peter III",
+      "house": "Bas-Serra (Arborea)",
+      "born": 1310,
+      "born_approx": true,
+      "kin": [
+        {
+          "name": "Mariano",
+          "relation": "brother and heir (Mariano IV)",
+          "born": 1317,
+          "born_approx": true
+        },
+        {
+          "name": "John",
+          "relation": "brother",
+          "born": 1320,
+          "born_approx": true
+        }
+      ],
+      "title": "Judge (king) of Arborea"
+    },
+    "strength": "The last native Sardinian kingdom, Aragon's vassal and ally since 1323; his brother Mariano, raised in Barcelona, holds Goceano and Marmilla and would lead Arborea against Aragon from 1353.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Casula, La Sardegna aragonese (1990)"
+    ]
+  },
+  {
+    "tag": "DEN",
+    "name": "Kingdom of Denmark (interregnum)",
+    "adjective": "Danish",
+    "capital": "Vordingborg",
+    "realm_type": "fragmented",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "danish",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Valdemar",
+      "regnal": null,
+      "house": "Estridsen",
+      "born": 1320,
+      "born_approx": true,
+      "kin": [
+        {
+          "name": "Otto",
+          "relation": "elder brother, prisoner of Count Gerhard at Segeberg since 1334",
+          "born": 1310,
+          "born_approx": true
+        },
+        {
+          "name": "Margaret, Margravine of Brandenburg",
+          "relation": "sister",
+          "born": 1305,
+          "female": true
+        }
+      ],
+      "title": "Heir of the late King Christopher II, living at the court of Louis IV",
+      "interregnum": true,
+      "notes": "Denmark had no king from Christopher II's death (1332) to Valdemar IV's election (1340). He is given as ruler only because the polity needs one; he held no power in Denmark on 1 January 1337."
+    },
+    "strength": "No crown at all: the kingdom is pawned piecemeal (North Jutland and Funen to Gerhard III of Holstein, Zealand, Lolland and Falster to John III), Scania and Blekinge sold to Sweden, Halland held by Magnus Eriksson's half-brothers, Bornholm by the archbishop of Lund, Estonia by its German vassals. The pawned lands are lordships of DEN with near-total autonomy.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Danmarks Riges Historie (Gyldendal)",
+      "Christensen, Kongemagt og aristokrati (1968)"
+    ]
+  },
+  {
+    "tag": "SLE",
+    "name": "Duchy of Schleswig",
+    "adjective": "Schleswiger",
+    "capital": "Gottorf",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "danish",
+    "overlord": "DEN",
+    "empire": false,
+    "ruler": {
+      "name": "Valdemar",
+      "regnal": "Valdemar V",
+      "house": "Estridsen (Abelslægten)",
+      "born": 1314,
+      "spouse": {
+        "name": "Richardis of Schwerin",
+        "born": 1315,
+        "house": "Schwerin",
+        "female": true,
+        "born_approx": true
+      },
+      "kin": [
+        {
+          "name": "Gerhard III of Holstein",
+          "relation": "uncle and guardian",
+          "born": 1293,
+          "born_approx": true
+        }
+      ],
+      "notes": "Was King Valdemar III of Denmark (1326-30) as his uncle's puppet."
+    },
+    "strength": "Danish fief under Holstein tutelage; German nobles hold much of the south.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "SWE",
+    "name": "Kingdom of Sweden",
+    "adjective": "Swedish",
+    "capital": "Stockholm",
+    "realm_type": "feudal",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "swedish",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Magnus",
+      "regnal": "Magnus IV",
+      "house": "Bjälbo",
+      "born": 1316,
+      "spouse": {
+        "name": "Blanche of Namur",
+        "born": 1320,
+        "house": "Dampierre",
+        "female": true,
+        "born_approx": true
+      },
+      "kin": [
+        {
+          "name": "Ingeborg of Norway",
+          "relation": "mother",
+          "born": 1301,
+          "female": true
+        },
+        {
+          "name": "Euphemia, Lady of Mecklenburg",
+          "relation": "sister",
+          "born": 1317,
+          "female": true
+        },
+        {
+          "name": "Haakon Porse",
+          "relation": "half-brother, Duke of Halland",
+          "born": 1320,
+          "born_approx": true
+        },
+        {
+          "name": "Knud Porse",
+          "relation": "half-brother, Duke of Halland",
+          "born": 1322,
+          "born_approx": true
+        }
+      ],
+      "title": "King of Sweden and Norway, lord of Scania",
+      "notes": "Personal union with Norway (NOR). Crowned with Blanche in Stockholm in July 1336. Their son Eric was born in 1339."
+    },
+    "strength": "King of both realms since infancy (1319), of age since 1332; bought Scania and Blekinge in 1332 for 34,000 marks of silver, and is in debt for it. The council aristocracy resents his favourites; his rule rests on castle fiefs (slottslän) held by bailiffs, not on hereditary lords.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Sveriges historia 600-1350 (Norstedts)"
+    ]
+  },
+  {
+    "tag": "NOR",
+    "name": "Kingdom of Norway",
+    "adjective": "Norwegian",
+    "capital": "Oslo",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "norwegian",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Magnus",
+      "regnal": "Magnus VII",
+      "house": "Bjälbo (Sverre line through his mother)",
+      "born": 1316,
+      "spouse": {
+        "name": "Blanche of Namur",
+        "born": 1320,
+        "house": "Dampierre",
+        "female": true,
+        "born_approx": true
+      },
+      "kin": [
+        {
+          "name": "Ingeborg of Norway",
+          "relation": "mother",
+          "born": 1301,
+          "female": true
+        }
+      ],
+      "notes": "The same person as the King of Sweden (personal union since 1319)."
+    },
+    "strength": "Governed from Sweden; the Norwegian council and magnates (Erling Vidkunsson, regent 1323-32) resent an absent king; the crown is hereditary and the church rich. Holds Iceland, the Faroes, Shetland, Orkney's overlordship and Greenland.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Helle, Cambridge History of Scandinavia I (2003)"
+    ]
+  },
+  {
+    "tag": "TEU",
+    "name": "Teutonic Order in Prussia",
+    "adjective": "Prussian",
+    "capital": "Marienburg (Malbork)",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "prussian_german",
+    "overlord": null,
+    "empire": false,
+    "ruler": {
+      "name": "Dietrich of Altenburg",
+      "regnal": null,
+      "house": "Altenburg",
+      "born": 1275,
+      "born_approx": true,
+      "title": "Grand Master (1335-41)"
+    },
+    "strength": "The best-run state on the Baltic: an elective order of knight-brothers ruling through commanderies, with allied Hanse towns, grain and amber; at war every winter with Lithuania (crusader 'Reisen' with western knights). Holds Pomerelia (since 1308) and occupies Kuyavia and Dobrzyń taken from Poland in 1329-32, pending papal arbitration.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Boockmann, Der Deutsche Orden (1981)",
+      "Urban, The Teutonic Knights (2003)"
+    ]
+  },
+  {
+    "tag": "LIV",
+    "name": "Livonian Order",
+    "adjective": "Livonian",
+    "capital": "Wenden (Cēsis)",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "baltic_german",
+    "overlord": "TEU",
+    "empire": false,
+    "ruler": {
+      "name": "Eberhard of Monheim",
+      "regnal": null,
+      "house": "Monheim",
+      "born": 1275,
+      "born_approx": true,
+      "title": "Master in Livonia (1328-40)"
+    },
+    "strength": "The Order's Livonian branch, electing its own master with the Grand Master's confirmation; Eberhard forced the city of Riga to submit in 1330 and dominates the archbishop's lands; wars with Lithuania and Pskov.",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)",
+      "Lexikon des Mittelalters (general reference)"
+    ]
+  },
+  {
+    "tag": "RIG",
+    "name": "Archbishopric of Riga",
+    "adjective": "Rigan",
+    "capital": "Kokenhusen (Koknese)",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "baltic_german",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Frederick of Pernstein",
+      "regnal": null,
+      "house": "Pernštejn",
+      "born": 1270,
+      "born_approx": true,
+      "title": "Archbishop (1304-41)",
+      "notes": "A Czech Franciscan who lived mostly at the papal curia in Avignon, pleading against the Order."
+    },
+    "strength": "Absent archbishop; his lands are run by the chapter and the archiepiscopal vassals, under the Order's shadow since the Order took Riga city (1330).",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)"
+    ]
+  },
+  {
+    "tag": "DRP",
+    "name": "Prince-Bishopric of Dorpat",
+    "adjective": "Dorpat",
+    "capital": "Dorpat (Tartu)",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "baltic_german",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Engelbert of Dolen",
+      "regnal": null,
+      "house": "Dolen (Dahlen)",
+      "born": 1280,
+      "born_approx": true,
+      "title": "Bishop Engelbert II (1323-41)"
+    },
+    "strength": "An episcopal state facing Pskov, with the Hanse town of Dorpat on the Novgorod road.",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)"
+    ]
+  },
+  {
+    "tag": "OSL",
+    "name": "Prince-Bishopric of Ösel-Wiek",
+    "adjective": "Ösel",
+    "capital": "Hapsal (Haapsalu)",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "estonian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Jacob",
+      "regnal": null,
+      "house": null,
+      "born": 1280,
+      "born_approx": true,
+      "title": "Bishop Jacob II (1322-37)"
+    },
+    "strength": "A small episcopal state on the islands and the Wiek coast, shared with the Order's castles on Ösel.",
+    "sources": [
+      "spot-checked online (Wikipedia, Dec 2026)"
+    ]
+  },
+  {
+    "tag": "PAS",
+    "name": "Prince-Bishopric of Passau",
+    "adjective": "Passau",
+    "capital": "Passau",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "bavarian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Albert of Saxony",
+      "regnal": null,
+      "house": "Ascania (Saxe-Wittenberg)",
+      "born": 1285,
+      "born_approx": true,
+      "title": "Bishop Albert II (1320-42)",
+      "notes": "Son of Duke Albert II of Saxe-Wittenberg; brother of the elector Rudolf I."
+    },
+    "strength": "A Danube bishopric between the Wittelsbach and Habsburg duchies, with a small principality around the city (Ilzstadt, Obernberg, the Abteiland) and much land under Austrian advocacy; the city burghers fight the bishop for self-rule (risings 1298 and 1367).",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "MIN",
+    "name": "Prince-Bishopric of Minden",
+    "adjective": "Minden",
+    "capital": "Minden",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "religion": "catholic",
+    "primary_culture": "westphalian",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Ludwig of Brunswick",
+      "regnal": null,
+      "house": "Welf (Brunswick-Lüneburg)",
+      "born": 1285,
+      "born_approx": true,
+      "title": "Bishop Ludwig (1324-46)",
+      "notes": "Son of Duke Otto the Strict of Brunswick-Lüneburg."
+    },
+    "strength": "A small Weser bishopric squeezed between Schaumburg, Hoya and the Welfs; the bishop is a Welf and leans on his brother Otto of Lüneburg.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Europäische Stammtafeln, ed. Schwennicke (genealogies)"
+    ]
+  },
+  {
+    "tag": "KYB",
+    "name": "County of Neu-Kyburg",
+    "adjective": "Kyburg",
+    "capital": "Burgdorf",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "alemannic",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Eberhard",
+      "regnal": "Eberhard II",
+      "house": "Habsburg-Laufenburg (Neu-Kyburg)",
+      "born": 1299,
+      "born_approx": true,
+      "spouse": {
+        "name": "Anastasia of Signau",
+        "born": 1305,
+        "house": "Signau",
+        "female": true,
+        "born_approx": true
+      },
+      "children": [
+        {
+          "name": "Hartmann",
+          "born": 1330,
+          "born_approx": true
+        },
+        {
+          "name": "Eberhard",
+          "born": 1332,
+          "born_approx": true
+        }
+      ],
+      "notes": "Killed his brother Hartmann II at Thun in 1322; to escape Habsburg vengeance he sold Thun to Bern (1323) and took it back as a Bernese fief."
+    },
+    "strength": "A cadet line of the Habsburgs holding Burgdorf, Thun and the Emmental lordships in Burgundian Switzerland, deep in debt and drifting into Bern's orbit; sold piece by piece to Bern by 1384.",
+    "sources": [
+      "Lexikon des Mittelalters (general reference)",
+      "Historisches Lexikon der Schweiz (Kyburg, Neu-)"
+    ],
+    "notes": "Wife and children are uncertain (names and births approximate)."
+  }
+]

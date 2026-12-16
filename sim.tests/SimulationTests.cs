@@ -56,6 +56,70 @@ public class SimulationTests
     }
 
     [Fact]
+    public void SavesOfAnotherFormatVersionAreRefused()
+    {
+        var sim = NewSim(9);
+        Run(sim, 40);
+        string Edit(Action<System.Text.Json.Nodes.JsonNode> change)
+        {
+            var node = System.Text.Json.Nodes.JsonNode.Parse(SaveGame.Serialize(sim))!;
+            change(node);
+            return node.ToJsonString();
+        }
+        Assert.Equal(SaveGame.FormatVersion, SaveGame.Load(w.Data, SaveGame.Serialize(sim), out _).State.Version);
+
+        // An old save (format 1, before characters) and one from a newer build are refused with a clear message.
+        var old = Assert.Throws<InvalidDataException>(() => SaveGame.Load(w.Data, Edit(n => { n["Header"]!["Version"] = 1; n["State"]!["Version"] = 1; }), out _));
+        Assert.Contains("older version", old.Message);
+        var newer = Assert.Throws<InvalidDataException>(() => SaveGame.Load(w.Data, Edit(n => n["State"]!["Version"] = SaveGame.FormatVersion + 1), out _));
+        Assert.Contains("newer version", newer.Message);
+        // A scheduled event of a kind this build does not know.
+        var unknown = Assert.Throws<InvalidDataException>(() => SaveGame.Load(w.Data, Edit(n => n["State"]!["Events"]!["Heap"]![0]!["Kind"] = 999), out _));
+        Assert.Contains("scheduled event", unknown.Message);
+    }
+
+    /// <summary>
+    /// A huge army against a small one: a battle round's casualties are capped at the men a side has, shared
+    /// by its armies in proportion to their men, so no army ends with negative strength (the plausibility
+    /// harness found 91 such armies in a 100-year run).
+    /// </summary>
+    [Fact]
+    public void ABattleCannotKillMoreMenThanASideHas()
+    {
+        var sim = NewSim(5);
+        int a = sim.State.Countries.First(c => sim.NeighborCountries(c.Id).Count > 0).Id;
+        int b = sim.NeighborCountries(a)[0];
+        Assert.True(sim.Execute(new DeclareWarCmd(a, b)).Ok);
+        int p = sim.C(b).Capital;
+        foreach (var x in sim.ArmiesAt(p).ToList()) sim.RemoveArmy(x);
+        // 400,000 men against 1,300: even the lowest roll kills 1,371 a round without the cap.
+        var big = sim.CreateArmy(a, p, 400, 1.0);
+        var d1 = sim.CreateArmy(b, p, 1, 1.0);
+        var d2 = sim.CreateArmy(b, p, 1, 1.0);
+        d2.Men = 300;
+        double lossesBefore = sim.CampaignStats.BattleLosses;
+        sim.Tick();
+        foreach (var x in new[] { big, d1, d2 }) Assert.True(double.IsFinite(x.Men) && x.Men >= 0, $"{x.Name} of {sim.CountryName(x.Owner)} has {x.Men} men");
+        Assert.Equal(0, d1.Men);
+        Assert.Equal(0, d2.Men);
+        Assert.True(d1.Removed && d2.Removed);
+        double losses = sim.CampaignStats.BattleLosses - lossesBefore;
+        Assert.True(losses <= 1300 + 100, $"{losses:F0} men lost in a battle where the small side had 1,300");
+
+        // An even fight: each army of a side loses the same share of its men.
+        var sim2 = NewSim(5);
+        Assert.True(sim2.Execute(new DeclareWarCmd(a, b)).Ok);
+        foreach (var x in sim2.ArmiesAt(p).ToList()) sim2.RemoveArmy(x);
+        sim2.CreateArmy(a, p, 8, 1.0);
+        var e1 = sim2.CreateArmy(b, p, 6, 1.0);
+        var e2 = sim2.CreateArmy(b, p, 2, 1.0);
+        sim2.Tick();
+        Assert.NotNull(sim2.BattleAt(p));
+        Assert.True(e1.Men < 6000 && e2.Men < 2000);
+        Assert.Equal(e1.Men / 6000, e2.Men / 2000, 3);
+    }
+
+    [Fact]
     public void LongRunKeepsInvariants()
     {
         var sim = NewSim(11);
@@ -65,6 +129,8 @@ public class SimulationTests
             sim.Tick();
             wars = Math.Max(wars, sim.State.Wars.Count);
             if (day % 365 != 0) continue;
+            var problems = sim.CheckInvariants();
+            Assert.True(problems.Count == 0, string.Join("\n", problems));
             foreach (var ps in sim.State.Provinces)
             {
                 foreach (var g in ps.Pops)
@@ -104,22 +170,32 @@ public class SimulationTests
             if (n.Count > 0 && sim.ProvincesOf(n[0]).Count >= 2) { a = c.Id; b = n[0]; break; }
         }
         Assert.True(a >= 0);
-        Assert.True(sim.Execute(new DeclareWarCmd(a, b)).Ok);
+        int taken = sim.ProvincesOf(b).First(p => p != sim.C(b).Capital);
+        Assert.True(sim.Execute(new DeclareWarCmd(a, b, WarAimKind.Conquest, new[] { taken })).Ok);
         Assert.True(sim.AtWar(a, b));
         var war = sim.WarBetween(a, b)!;
-        int taken = sim.ProvincesOf(b).First(p => p != sim.C(b).Capital);
+        Assert.Equal(new[] { taken }, war.AimProvinces);
+        double before = sim.WarScore(war, a);
         sim.SetController(taken, a);
         double ws = sim.WarScore(war, a);
-        Assert.True(ws > 0);
+        Assert.True(ws > before, "occupying enemy land raises the war score");
+        Assert.Equal(-ws, sim.WarScore(war, b), 6);
+        // Holding the aim for a long time, and the enemy's will to fight gone, make the province affordable.
+        war.AimScore = sim.D.MaxAimScore;
+        war.BattleScore = sim.D.MaxBattleScore;
+        foreach (var army in sim.ArmiesOf(b).ToList()) sim.RemoveArmy(army);
+        ws = sim.WarScore(war, a);
         double cost = sim.PeaceCost(war, a, new[] { taken }, 0);
-        Assert.True(cost <= ws + 0.001, $"occupied province should be affordable: cost {cost}, war score {ws}");
+        Assert.True(cost <= ws + sim.Willingness(b, war) + sim.D.PeaceAcceptSlack, $"cost {cost}, war score {ws}");
 
         var result = sim.Execute(new OfferPeaceCmd(a, war.Id, a, new[] { taken }, 0));
         Assert.True(result.Ok, result.Text);
         Assert.Equal(a, sim.P(taken).Owner);
         Assert.False(sim.AtWar(a, b));
         Assert.NotNull(sim.TruceBetween(a, b));
-        Assert.NotNull(sim.CannotDeclareWar(a, b));
+        Assert.Contains(sim.State.Diplomacy.History, r => r.Id == war.Id && r.Outcome == WarResult.AttackersWon && r.ProvincesCeded == 1);
+        // The loser remembers: a claim on the lost province.
+        Assert.Equal(ClaimKind.Lost, sim.ClaimOn(b, taken));
     }
 
     [Fact]

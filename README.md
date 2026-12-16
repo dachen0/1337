@@ -93,6 +93,9 @@ dotnet run --project tools/Cli -c Release -- <command>
 | `mapgen [--seed 1337] [--width 6144 --height 3072] [--provinces 3500] [--seas 450] [--countries 160] [--cultures 42] [--religions 5] [--land 0.38]` | Generates a new world into `data/` (map images, provinces, cultures, religions, start setup). |
 | `run [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--demography file.csv] [--profile]` | Runs an AI-only game headless and reports world output, crown income, unemployment and the largest countries every 10 years, then the characters' demography at the end (life table, fertility, reigns, minorities, house extinction). `--stats` writes a yearly CSV of the economy, `--demography` one of the characters. |
 | `validate [--mods a,b]` | Loads all data and reports every error. |
+| `geogen [--seed 1337] [--mods a,b] [--out file.json] [--preview file.png]` | Derives `map/geography.json` (climate, rivers, harbours, relief, passes, town sites) from the province map and heightmap without changing them. `--preview` draws a small check picture. |
+| `run ... --markets` | Adds a yearly markets line to `run`: trade across borders and margins against output, customs and tolls, full carriers, trade by good, mean duties, and each good's mean price and spread. |
+| `markets [--years 10] [--seed 1] [--market <town>] [--good <id>] [--probe embargo]` | Runs a game and dumps the markets: per good the world's supply, demand, stocks, trade and price spread, the busiest links, and one market in full (`--market`, a town's name or id). `--probe embargo` finds a town that buys most of its wool from one country, embargoes it, and compares the two games month by month. |
 
 All commands take `--root <dir>` (a folder containing `data/`); by default the tool searches upward from the current directory.
 
@@ -138,6 +141,26 @@ show the good, the terrain or the building).
   satisfaction), `satisfaction_unemployment` and `growth_unemployment` (satisfaction target and yearly growth change
   for a class with no work at all, scaled by the unemployed share), `pounds_per_gold` (display only).
 
+**Markets** (`markets_enabled`, docs/design/markets.md). With markets on, towns become markets with hinterlands, and
+goods find their prices and travel between them each month.
+
+- `common/market_goods`: the traded goods, each `{ "bulk", "elasticity", "cover", "spoilage", "food" }`. A unit is
+  what one gold bought at the base price; `bulk` scales carriage and the loads a trade takes (grain = 1, wool 0.04,
+  cloth 0.02); the price is `(available / normal)^(-1 / elasticity)` within `market_price_min`/`max`. Exactly one good
+  has `"food": true`: its stocks and prices are the harvest's.
+- `common/goods`: `trade_as`, the market good a province's resource sells as (`null` keeps it out of the markets).
+- `common/pop_classes`: `demand`, what a thousand of the class want a month of each market good. Only the weights
+  between classes matter: a new game scales each good so the world's demand meets its supply at base prices.
+- Jobs (`common/buildings`, `population_jobs`): `"good"` (what the job sells, e.g. the drapery's `cloth`), `"input"`
+  and `"input_per_unit"` (what it buys, e.g. 0.45 wool a unit of cloth), `"carries": "land"` or `"sea"` with
+  `"loads"` (merchants', carters' and dockers' carrying capacity per 1k workers a month). Buildings can be
+  `"markets_only": true` (only buildable with markets on) and `"start_in_towns"` (share of market towns that start
+  with one).
+- Defines in `common/defines/03_markets.json`: market spacing (`market_min_days`, `market_harbour_days`), carriage
+  (`land_cost_per_day` in `00_defines.json`, shared with the harvest's food trade; `river_cost_per_day`,
+  `sea_cost_per_100km`, `port_cost`, `sea_link_zones`), price bounds, tolls and duties, and the AI's duty and
+  embargo rules. Set `"markets_enabled": false` to play with fixed prices exactly as before.
+
 The data is JSON with comments and trailing commas allowed. Keys are `snake_case`, and **unknown keys are errors**, so
 typos fail loudly. Modifier names are checked against the list in `sim/Data/Defs.cs` (`ModKeys`): `tax_efficiency`,
 `production_efficiency`, `manpower`, `pop_growth`, `pop_capacity`, `satisfaction`, `assimilation`, `conversion`,
@@ -173,6 +196,20 @@ commented in `data/common/characters/00_characters.json`.
 `country` tag), `characters` (id → `name`, `house`, `female`, `birth` and `death` as `"1300.5.1"`, `father`,
 `mother`, `spouse`, `culture`, `religion`, `country`, `skills`, `traits`, `church`) and `countries` (tag → `ruler`,
 `succession`: `male_preference`, `agnatic` or `elective`). Countries without a ruler here get a generated house.
+
+**Geography** (optional `map/geography.json`, made by `geogen`; format in `docs/design/geography.md`): per province
+`lat`, `temp`, `temp_range`, `rain`, `summer_rain`, `season`, `climate` (`tropical`, `savanna`, `desert`, `steppe`,
+`mediterranean`, `subtropical`, `oceanic`, `continental`, `subarctic`, `tundra`, `sea`), `elev`, `elev_max`,
+`rough`, `river` (0–3), `river_flow`, `river_down`, `mouth`, `confluence`, `harbour` (0–1), `harbour_sea`,
+`harbour_at`, `seas`, `town`, `town_at`, `town_why`; `borders` between neighbours (`river`, `crossing`, `climb`,
+`col`, `pass`, `at`); `rivers` as lines in map pixels (`class`, `flow`, `flow_end`, `mouth`, `points`). Provinces may
+be left out, and without the file the game runs exactly as before. A mod replaces it by shipping its own
+`map/geography.json`; a file whose `source.provinces` hash does not match the loaded `provinces.png` is ignored (and
+`validate` says so), so a mod that redraws the map should run `geogen --mods my_mod --out mods/my_mod/map/geography.json`.
+What the layers change is switched by defines in `common/defines/02_geography.json`, all off by default:
+`geo_river_crossings` (extra days across river borders, `geo_river_crossing_days` by class), `geo_mountain_passes`
+(`geo_pass_factor`, `geo_ridge_factor`), `geo_river_carriage` (`geo_carriage_downstream`, `geo_carriage_upstream`,
+`geo_navigable_class`) and `geo_harvest_climate` (`geo_harvest_short_season`, `geo_harvest_cold_weight`).
 
 To make a new world, run `mapgen` into a scratch folder (`--root`) and ship the output files in a mod.
 

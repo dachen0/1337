@@ -37,6 +37,7 @@ public sealed partial class Simulation
         double gap = Math.Min(Data.Practices[k].MaxGap, dep[from] - dep[p]);
         if (gap < 0.2) return (from, 0, 0, $"No one within reach practises {Data.Practices[k].Name.ToLowerInvariant()} much better than {ProvinceName(p)}");
         double cost = PDef.HireBase + PDef.HirePerGap * gap;
+        if (InFinancialStraits(c)) return (from, gap, cost, "The crown is in financial straits: no master will come on its word");
         return (from, gap, cost, State.Countries[c].Treasury < cost ? $"Not enough gold (need {cost:F0})" : null);
     }
 
@@ -69,8 +70,11 @@ public sealed partial class Simulation
         return khTop[k];
     }
 
+    static readonly CommandResult KnowHowOff = CommandResult.Fail("Know-how is off (know_how_enabled)");
+
     CommandResult DoBuyAbroad(BuyAbroadCmd x)
     {
+        if (!KhOn) return KnowHowOff;
         int k = Data.Practices.IndexOf(x.Practice);
         if (k < 0) return CommandResult.Fail("No such practice");
         if (Data.Practices[k].Buy == null) return CommandResult.Fail($"{Data.Practices[k].Name} has nothing an army can buy");
@@ -84,6 +88,7 @@ public sealed partial class Simulation
 
     CommandResult DoHireMasters(HireMastersCmd x)
     {
+        if (!KhOn) return KnowHowOff;
         int k = Data.Practices.IndexOf(x.Practice);
         var (from, gap, cost, why) = HireOffer(x.Country, k, x.Province);
         if (why != null) return CommandResult.Fail(why);
@@ -93,7 +98,7 @@ public sealed partial class Simulation
         Schedule(State.Day + Math.Max(1, (int)Math.Ceiling(days)), EventKind.MastersArrive, x.Province | ((int)KnowRoute.Hired << 16), k + 64 * from);
         int burghers = Data.PopClasses.IndexOf("burghers");
         if (burghers >= 0 && PDef.HireGrievance != 0)
-            KH.Grievances.Add(new Grievance
+            KH.Grievances.Add(new ClassGrievance
             {
                 Country = x.Country, Province = x.Province, Class = burghers, Value = PDef.HireGrievance,
                 Until = State.Day + 365 * PDef.HireGrievanceYears, Reason = $"Foreign masters of {Data.Practices[k].Name.ToLowerInvariant()} favoured",
@@ -105,6 +110,7 @@ public sealed partial class Simulation
 
     CommandResult DoGrantPatent(GrantPatentCmd x)
     {
+        if (!KhOn) return KnowHowOff;
         int k = Data.Practices.IndexOf(x.Practice);
         if (k < 0) return CommandResult.Fail("No such practice");
         if (x.Province < 0 || x.Province >= Map.Count || State.Provinces[x.Province].Owner != x.Country) return CommandResult.Fail("You do not own this province");
@@ -112,7 +118,7 @@ public sealed partial class Simulation
         KH.Patents.Add(new Patent { Country = x.Country, Province = x.Province, Practice = x.Practice, Until = State.Day + 365 * PDef.PatentYears });
         int burghers = Data.PopClasses.IndexOf("burghers");
         if (burghers >= 0 && PDef.PatentGrievance != 0)
-            KH.Grievances.Add(new Grievance
+            KH.Grievances.Add(new ClassGrievance
             {
                 Country = x.Country, Province = -1, Class = burghers, Value = PDef.PatentGrievance,
                 Until = State.Day + 365 * PDef.PatentYears, Reason = $"Monopoly in {Data.Practices[k].Name.ToLowerInvariant()}",
@@ -123,6 +129,7 @@ public sealed partial class Simulation
 
     CommandResult DoGuildPolicy(GuildPolicyCmd x)
     {
+        if (!KhOn) return KnowHowOff;
         if (x.Policy is < -1 or > 1) return CommandResult.Fail("Policy must be -1, 0 or 1");
         RealmPolicyOrNew(x.Country).Guild = x.Policy;
         EconomyVersion++;
@@ -136,6 +143,7 @@ public sealed partial class Simulation
 
     CommandResult DoBanPractice(BanPracticeCmd x)
     {
+        if (!KhOn) return KnowHowOff;
         int k = Data.Practices.IndexOf(x.Practice);
         if (k < 0) return CommandResult.Fail("No such practice");
         var r = RealmPolicyOrNew(x.Country);
@@ -153,6 +161,7 @@ public sealed partial class Simulation
     /// </summary>
     CommandResult DoExpel(ExpelCmd x)
     {
+        if (!KhOn) return KnowHowOff;
         if (x.Religion < 0 || x.Religion >= Data.Religions.Count) return CommandResult.Fail("No such religion");
         var country = State.Countries[x.Country];
         if (x.Religion == country.Religion) return CommandResult.Fail("Cannot expel the state religion");
@@ -202,12 +211,13 @@ public sealed partial class Simulation
         if (total <= 0) return CommandResult.Fail($"No {Data.Religions[x.Religion].Name} live in the realm");
         int clergy = Data.PopClasses.IndexOf("clergy");
         if (clergy >= 0 && PDef.BanPleases != 0)
-            KH.Grievances.Add(new Grievance { Country = x.Country, Class = clergy, Value = PDef.BanPleases, Until = State.Day + 3650, Reason = $"{Data.Religions[x.Religion].Name} expelled (pleased)" });
+            KH.Grievances.Add(new ClassGrievance { Country = x.Country, Class = clergy, Value = PDef.BanPleases, Until = State.Day + 3650, Reason = $"{Data.Religions[x.Religion].Name} expelled (pleased)" });
         int burghers = Data.PopClasses.IndexOf("burghers");
         if (burghers >= 0)
-            KH.Grievances.Add(new Grievance { Country = x.Country, Class = burghers, Value = PDef.BanAngers, Until = State.Day + 3650, Reason = $"{Data.Religions[x.Religion].Name} expelled: trade lost" });
+            KH.Grievances.Add(new ClassGrievance { Country = x.Country, Class = burghers, Value = PDef.BanAngers, Until = State.Day + 3650, Reason = $"{Data.Religions[x.Religion].Name} expelled: trade lost" });
         EconomyVersion++;
         Post(MessageKind.Major, $"{CountryName(x.Country)} expels its {Data.Religions[x.Religion].Name} ({total * 1000:N0} people); {moved} companies of craftsmen leave with them.");
+        ChronicleTag("expulsion", Importance.Major);
         return CommandResult.Done($"Expelled {total * 1000:N0} {Data.Religions[x.Religion].Name}.");
     }
 }
@@ -224,16 +234,19 @@ public sealed partial class Ai
         var data = s.Data;
         bool war = s.AtWarAny(c);
         double income = Math.Max(1, country.LastIncome);
+        // Crown finance (Finance.cs): a crown in straits buys nothing abroad, builds nothing and hires no one.
+        bool straits = s.InFinancialStraits(c);
         for (int k = 0; k < data.Practices.Count; k++)
         {
             var def = data.Practices[k];
             if (def.Buy == null) continue;
             bool buying = s.IsBuying(c, k);
             double gap = s.BuyGap(c, k);
-            bool want = war && gap >= 0.5 && country.Treasury > 2 * income;
-            if (want != buying && (want || !war || country.Treasury < 0))
+            bool want = war && !straits && gap >= 0.5 && country.Treasury > 2 * income;
+            if (want != buying && (want || !war || straits))
                 s.Execute(new BuyAbroadCmd(c, def.Id, want));
         }
+        if (straits) return;
         BuildForKnowHow(country, war, income);
         if (country.Treasury < 6 * income || !s.Rng.Chance(war ? 0.35 : 0.15)) return;
         // The practice where the realm lags most behind what masters within reach could bring, in its best town.

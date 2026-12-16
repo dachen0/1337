@@ -16,8 +16,10 @@ public enum JobOrigin { Land, Building, Population }
 /// <param name="Food">Rations each worker grows in a normal year (0 for work that is not food). Food jobs follow the
 /// harvest and are valued at the local food price (<see cref="Simulation.FoodValue"/>).</param>
 /// <param name="Weather">How much the job's food follows the weather, 0..1.</param>
+/// <param name="Good">Markets: the market good the slot makes (-1: none), valued at its market price (Markets.cs).</param>
+/// <param name="Trade">Markets: the job's input and the trade its workers carry, or null.</param>
 public readonly record struct JobSlot(string Source, int Class, double Count, double Output, JobOrigin Origin, string OriginId,
-    double Food = 0, double Weather = 0);
+    double Food = 0, double Weather = 0, int Good = -1, JobTrade? Trade = null);
 
 /// <summary>Workers of one class filling (part of) one slot.</summary>
 public readonly record struct JobFill(int Slot, int Class, double Workers);
@@ -141,7 +143,7 @@ public sealed partial class Simulation
         for (int c = 0; c < nc; c++) pop += j.ClassSize[c];
         foreach (var pj in D.PopulationJobs)
             if (pj.PerPop * pop > 0)
-                slots[n++] = new JobSlot(pj.Name, pj.ClassIndex, pj.PerPop * pop, pj.Output, JobOrigin.Population, pj.Name);
+                slots[n++] = new JobSlot(pj.Name, pj.ClassIndex, pj.PerPop * pop, pj.Output, JobOrigin.Population, pj.Name, Trade: pj.Trade);
         if (n < slots.Length) Array.Resize(ref slots, n);
 
         // Best-paying first. A stable insertion sort (there are only a handful of slots): ties keep the listing order.
@@ -186,7 +188,8 @@ public sealed partial class Simulation
         double output = jd.Goods ? jd.Output * (goods?.Price ?? 0) : jd.Output;
         double food = jd.Goods ? goods?.Food ?? 0 : jd.Food;
         double weather = food <= 0 ? 0 : jd.Goods ? goods?.Weather ?? 0 : jd.Weather;
-        slots[n++] = new JobSlot(jd.Name ?? defaultName, jd.ClassIndex, count, output, origin, originId, food, weather);
+        int good = jd.Goods ? goods?.TradeIndex ?? -1 : jd.Trade?.Good ?? -1; // markets: what the slot sells (Markets.cs)
+        slots[n++] = new JobSlot(jd.Name ?? defaultName, jd.ClassIndex, count, output, origin, originId, food, weather, good, jd.Trade);
     }
 
     static void Fill(ProvinceJobs j, Span<double> open, Span<double> left, int workerClass, int jobClass)
@@ -244,7 +247,8 @@ public sealed partial class Simulation
     }
 
     /// <summary>Gold a month per thousand workers in a slot now: food jobs follow the harvest and the local food price.</summary>
-    double SlotValue(int p, in JobSlot slot) => (slot.Food > 0 ? slot.Output * FoodValue(p, slot.Weather) : slot.Output) * TechniqueJobFactor(p, slot);
+    double SlotValue(int p, in JobSlot slot) => (slot.Food > 0 ? slot.Output * FoodValue(p, slot.Weather)
+        : MarketsOn ? MarketSlotValue(p, slot) : slot.Output) * TechniqueJobFactor(p, slot); // markets: market prices, less carriage and inputs (Markets.cs); know-how (Technique.cs)
 
     /// <summary>Value of everything the province's workers produce in a month, in gold at fixed prices.</summary>
     public double ProvinceOutput(int p, Breakdown? b = null) => Output(p, Jobs(p), null, b);
@@ -280,6 +284,7 @@ public sealed partial class Simulation
                     break;
                 }
         }
+        if (MarketsOn) total += MarketTradeOutput(p, b); // markets: merchants' margins in a market town (Markets.cs)
         double eff = ProvinceMod(p, ModKeys.ProductionEfficiency, b);
         double waste = DevastationOutputFactor(p) - 1; // campaigning: stripped and burned land
         if (waste < 0)

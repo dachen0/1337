@@ -27,6 +27,8 @@ public sealed partial class Simulation
 
     /// <summary>Bumped whenever province owners or controllers change (map needs repainting).</summary>
     public int OwnershipVersion;
+    /// <summary>Bumped when a province changes owner (not controller): borders and neighbours depend only on this.</summary>
+    public int OwnerVersion;
     public int ArmyVersion;
     public int DiplomacyVersion;
     public int EconomyVersion;
@@ -39,7 +41,9 @@ public sealed partial class Simulation
     readonly List<Army>[] armiesAt;
     bool armiesDirty = true;
     bool[] warMatrix = Array.Empty<bool>();
+    bool[] sideMatrix = Array.Empty<bool>();
     int[] warCount = Array.Empty<int>();
+    int warN;
     bool warsDirty = true;
 
     public Simulation(GameData data, GameState state)
@@ -108,6 +112,7 @@ public sealed partial class Simulation
                 sim.CreateArmy(i, a.Location, a.Regiments, 1.0);
 
         sim.InitHarvest();
+        sim.InitMarkets(); // markets (Markets.cs): nothing unless markets_enabled
         // Settle satisfaction at its target and fill caches so the first month is not a jump.
         for (int p = 0; p < st.Provinces.Length; p++)
             foreach (var g in st.Provinces[p].Pops)
@@ -117,8 +122,10 @@ public sealed partial class Simulation
             sim.UpdateCountryStats(c);
             c.Manpower = c.MaxManpower;
         }
-        sim.InitTechniques(); // know-how of 1337 (reads the crowns' incomes); its effects then enter the stats
-        foreach (var c in st.Countries) sim.UpdateCountryStats(c);
+        if (sim.InitTechniques()) // know-how of 1337, after the trade warm-up (its hooks are off until then); its effects enter the stats
+            foreach (var c in st.Countries) sim.UpdateCountryStats(c);
+        sim.AssessThreats();
+        sim.StartChronicle();
         return sim;
     }
 
@@ -196,18 +203,20 @@ public sealed partial class Simulation
 
     void MonthlyUpdate()
     {
+        Run("markets", MonthlyMarkets); // before the harvest: food arriving this month is eaten this month
         Run("harvest", MonthlyHarvest);
         Run("monthly_population", MonthlyPopulation);
         Run("monthly_economy", MonthlyEconomy);
+        Run("finance", MonthlyFinance);
         Run("reinforce", ReinforceArmies);
         Run("stray_control", FixStrayControl);
         Run("characters", MonthlyCharacters);
-        State.Truces.RemoveAll(t => t.Until <= State.Day);
-        State.Offers.RemoveAll(o => State.Day - o.Day > D.OfferExpiryDays);
+        Run("diplomacy", MonthlyDiplomacy);
     }
 
     void YearlyUpdate()
     {
+        Run("chronicle", YearlyChronicle);
         YearlyPopulation();
         Run("prune_characters", PruneCharacters);
     }
@@ -274,6 +283,7 @@ public sealed partial class Simulation
         ps.SiegeProgress = 0;
         ownedDirty = true;
         OwnershipVersion++;
+        OwnerVersion++;
     }
 
     public void SetController(int province, int controller)
@@ -299,20 +309,30 @@ public sealed partial class Simulation
 
     void EnsureWars()
     {
-        if (!warsDirty) return;
         int n = State.Countries.Count;
+        if (!warsDirty && warN == n) return;
         warMatrix = new bool[n * n];
+        sideMatrix = new bool[n * n];
         warCount = new int[n];
         foreach (var w in State.Wars)
         {
-            warMatrix[w.Attacker * n + w.Defender] = true;
-            warMatrix[w.Defender * n + w.Attacker] = true;
-            warCount[w.Attacker]++;
-            warCount[w.Defender]++;
+            foreach (int a in w.Attackers)
+            {
+                warCount[a]++;
+                foreach (int d in w.Defenders) { warMatrix[a * n + d] = true; warMatrix[d * n + a] = true; }
+                foreach (int o in w.Attackers) if (o != a) sideMatrix[a * n + o] = true;
+            }
+            foreach (int d in w.Defenders)
+            {
+                warCount[d]++;
+                foreach (int o in w.Defenders) if (o != d) sideMatrix[d * n + o] = true;
+            }
         }
+        warN = n;
         warsDirty = false;
     }
 
+    /// <summary>True if the two countries are on opposite sides of some war. The one test for "enemies" everywhere.</summary>
     public bool AtWar(int a, int b)
     {
         if (a < 0 || b < 0 || a == b) return false;
@@ -320,17 +340,26 @@ public sealed partial class Simulation
         return warMatrix[a * State.Countries.Count + b];
     }
 
+    /// <summary>True if the two countries fight on the same side of some war (co-belligerents).</summary>
+    public bool SameSide(int a, int b)
+    {
+        if (a < 0 || b < 0 || a == b) return false;
+        EnsureWars();
+        return sideMatrix[a * State.Countries.Count + b];
+    }
+
     public bool AtWarAny(int c)
     {
         if (c < 0) return false;
         EnsureWars();
-        return warCount[c] > 0;
+        return c < warCount.Length && warCount[c] > 0;
     }
 
+    /// <summary>A war in which the two countries are on opposite sides, or null.</summary>
     public War? WarBetween(int a, int b)
     {
         foreach (var w in State.Wars)
-            if ((w.Attacker == a && w.Defender == b) || (w.Attacker == b && w.Defender == a)) return w;
+            if ((w.Attackers.Contains(a) && w.Defenders.Contains(b)) || (w.Attackers.Contains(b) && w.Defenders.Contains(a))) return w;
         return null;
     }
 
@@ -340,14 +369,16 @@ public sealed partial class Simulation
         return null;
     }
 
+    /// <summary>Wars the country takes part in, on either side.</summary>
     public List<War> WarsOf(int c)
     {
         var l = new List<War>();
-        foreach (var w in State.Wars) if (w.Attacker == c || w.Defender == c) l.Add(w);
+        foreach (var w in State.Wars) if (w.Attackers.Contains(c) || w.Defenders.Contains(c)) l.Add(w);
         return l;
     }
 
-    public static int Enemy(War w, int c) => w.Attacker == c ? w.Defender : w.Attacker;
+    /// <summary>Leader of the side opposing the country in this war.</summary>
+    public static int Enemy(War w, int c) => w.Attackers.Contains(c) ? w.Defender : w.Attacker;
 
     public Truce? TruceBetween(int a, int b)
     {
@@ -374,6 +405,7 @@ public sealed partial class Simulation
     {
         Messages.Add(new Message(++MessageSerial, State.Day, text, kind, countries));
         if (Messages.Count > 500) Messages.RemoveRange(0, 100);
+        ChronicleMessage(kind, text, countries);
     }
 
     public static string Ordinal(int n)

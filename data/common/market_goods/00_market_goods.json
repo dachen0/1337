@@ -1,0 +1,26 @@
+// Goods traded in the markets (docs/design/markets.md; numbers in docs/research/trade.md).
+// Province resources map onto these through "trade_as" in common/goods; jobs can make one with "good" (the drapery).
+// A unit is what one gold bought at the base price, so at the start prices are about 1 and nothing changes;
+// food is counted in thousands of rations (its stocks and prices are the harvest's, Harvest.cs).
+//   bulk:       weight and bulk per unit of value, grain = 1 (value per ton: wine ~2x grain, wool 20-30x,
+//               broadcloth ~50x, pepper 150-300x). Carriage and the loads a trade takes scale with it.
+//   elasticity: price elasticity of demand; the price is (available / normal)^(-1/elasticity), clamped
+//               (market_price_min, market_price_max). Food uses the harvest's (food_price_elasticity).
+//   cover:      months of normal demand a market holds in stock at the normal price.
+//   spoilage:   share of the stock lost each month.
+{
+  "food":      { "color": "#e6cf63", "food": true, "bulk": 1.0, "elasticity": 0.4, "cover": 0, "spoilage": 0,
+                 "description": "Grain, livestock and fish: the harvest's food, traded between markets month by month." },
+  "salt":      { "color": "#f4f1ea", "bulk": 0.5, "elasticity": 0.5, "cover": 9, "spoilage": 0.0,
+                 "description": "Salt for the pot and for keeping meat and fish: few places make it, everyone needs it." },
+  "wine":      { "color": "#8c2f4e", "bulk": 0.5, "elasticity": 1.0, "cover": 6, "spoilage": 0.01,
+                 "description": "Wine for lords, churches and towns." },
+  "materials": { "color": "#6e8b3d", "bulk": 0.5, "elasticity": 0.7, "cover": 6, "spoilage": 0.003,
+                 "description": "Timber, iron, copper and horses: what crafts and building use." },
+  "wool":      { "color": "#e8e1d2", "bulk": 0.04, "elasticity": 0.8, "cover": 4, "spoilage": 0.003,
+                 "description": "Raw wool: spun at home everywhere, and the draperies' raw material." },
+  "cloth":     { "color": "#4e86c4", "bulk": 0.02, "elasticity": 1.2, "cover": 6, "spoilage": 0.002,
+                 "description": "Fine woollen cloth from the draperies." },
+  "luxuries":  { "color": "#d9662b", "bulk": 0.005, "elasticity": 1.5, "cover": 12, "spoilage": 0.002,
+                 "description": "Spices and furs: light, dear, wanted by lords and churches." }
+}
