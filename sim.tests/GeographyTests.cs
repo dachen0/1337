@@ -41,7 +41,10 @@ public class GeographyTests
         Assert.Null(sim.Geo(p));
         Assert.Equal(-1, sim.RiverLink(p));
         Assert.Equal(0, sim.HarbourQuality(p));
-        Assert.Equal(1, sim.HarvestSensitivity(p));
+        // Near the equator the map-row rule adds no swing.
+        int eq = Enumerable.Range(0, sim.Map.Count).Where(i => !sim.Map.Provinces[i].Sea).OrderBy(i => Math.Abs(sim.Latitude(i))).First();
+        Assert.Equal(1, sim.HarvestSensitivity(eq));
+        Assert.Equal(sim.D.HarvestMonth, sim.HarvestMonth(p));
         Assert.Equal(sim.Map.CenterDistance(p, q) * sim.D.CampaignKmPerPixel, sim.CarriageCost(p, q), 9);
     }
 
@@ -123,15 +126,17 @@ public class GeographyTests
     public void HashesUnchangedWithDefinesOff()
     {
         var r = Generate();
-        // River crossings and passes are on in the base game since calibration; switch them off explicitly here.
-        var with = GameData.Load(With(w.Source, r.Json, """{ "geo_river_crossings": false, "geo_mountain_passes": false }"""));
+        // River crossings, passes and the climate consumers are on in the base game since calibration; switch them off
+        // explicitly here.
+        var with = GameData.Load(With(w.Source, r.Json, """{ "geo_river_crossings": false, "geo_mountain_passes": false, "geo_harvest_climate": false, "geo_campaign_climate": false }"""));
         Assert.NotNull(with.Map.Geography);
         var a = Simulation.NewGame(w.Data, 5);
         var b = Simulation.NewGame(with, 5);
         Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));
         for (int p = 0; p < w.Data.Map.Count; p++)
             Assert.Equal(w.Data.Map.Provinces[p].NeighborDays, with.Map.Provinces[p].NeighborDays);
-        for (int i = 0; i < 90; i++) { a.Tick(); b.Tick(); }
+        // Past a harvest, so the harvest and the campaign seasons have run.
+        for (int i = 0; i < 400; i++) { a.Tick(); b.Tick(); }
         Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));
     }
 
@@ -215,11 +220,13 @@ public class GeographyTests
     public void HarvestSensitivityFollowsRainAndSeason()
     {
         var (json, a, _, _, _, e, f, _) = HandMade();
-        var off = Simulation.NewGame(GameData.Load(With(w.Source, json)), 1);
+        var off = Simulation.NewGame(GameData.Load(With(w.Source, json, """{ "geo_harvest_climate": false }""")), 1);
         var on = Simulation.NewGame(GameData.Load(With(w.Source, json, """{ "geo_harvest_climate": true }""")), 1);
-        Assert.Equal(1, off.HarvestSensitivity(e));
-        Assert.Equal(1, off.HarvestSensitivity(f));
-        // a: 700 mm, 250 days: about ordinary. e: 200 mm (erratic). f: 120-day season (cold risk).
+        // Off: the map-row rule, as without a geography file.
+        var none = Simulation.NewGame(w.Data, 1);
+        Assert.Equal(none.HarvestSensitivity(e), off.HarvestSensitivity(e));
+        Assert.Equal(none.HarvestSensitivity(f), off.HarvestSensitivity(f));
+        // a: 700 mm (the reference rain), 250 days: ordinary. e: 200 mm (erratic). f: 120-day season (cold risk).
         Assert.InRange(on.HarvestSensitivity(a), 0.95, 1.1);
         Assert.True(on.HarvestSensitivity(e) > 1.3);
         Assert.True(on.HarvestSensitivity(f) > 1.3);
@@ -227,7 +234,7 @@ public class GeographyTests
         Assert.Equal(120, on.GrowingSeasonDays(f));
         var bd = new Breakdown();
         on.HarvestSensitivity(e, bd);
-        Assert.Contains(bd.Lines, l => l.Label.StartsWith("Erratic rain"));
+        Assert.Contains(bd.Lines, l => l.Label.StartsWith("Oceanic: erratic rain"));
     }
 
     [Fact]

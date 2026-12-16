@@ -59,7 +59,7 @@ public static class CampaignUi
         double bought = sim.LandSupply(p, true), foraged = sim.LandSupply(p, false);
         string supplyTip =
             $"Men this province's land can feed for a month now:\n  bought by its owner's troops: {bought:N0}\n  foraged by an enemy: {foraged:N0}" +
-            $"\nSeason ×{sim.SeasonFood(p):F2} (harvest in late summer, hungry months in spring)." +
+            $"\nSeason ×{sim.SeasonFood(p):F2} (fullest after the harvest on 1 {(global::Sim.Date.MonthNames[sim.HarvestMonth(p) - 1])}, leanest before it)." +
             $"\nArmies of its owner also get food carted from neighbouring provinces, and at war from across the realm; " +
             "a held port on the sea next to it brings food by ship.";
         var row = Ui.Row(12,
