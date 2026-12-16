@@ -493,3 +493,81 @@ public sealed partial class Simulation
         }
     }
 }
+
+/// <summary>Grain policies a crown can adopt (<see cref="SetGrainPolicyCmd"/>).</summary>
+public enum GrainPolicy { ExportBan, RemitTaxes }
+
+public sealed partial class Simulation
+{
+    // ------------------------------------------------------------------ grain policies
+
+    /// <summary>What a policy does, for tooltips.</summary>
+    public static string GrainPolicyEffect(GrainPolicy p) => p switch
+    {
+        GrainPolicy.ExportBan => "No food leaves the country after the harvest: cheaper bread at home in a dearth, but neighbours " +
+                                 "who relied on our grain go hungrier, and our farmers sell for less when we have a surplus.",
+        GrainPolicy.RemitTaxes => "No crown taxes from provinces in famine: people there are more content " +
+                                  "(and pay their rents more readily later), but the crown loses that revenue.",
+        _ => "",
+    };
+
+    /// <summary>Gold to buy a thousand rations from abroad for a province now: the local price plus the import mark-up.</summary>
+    public double GrainImportCost(int p) => D.GrainGoldPerRation * Math.Max(1, State.Provinces[p].FoodPrice) * (1 + D.GrainImportPremium);
+
+    /// <summary>Thousands of rations that would bring the province back to the normal ration until the next harvest.</summary>
+    public double FoodShortfall(int p)
+    {
+        int months = MonthsToHarvest(Date.Month);
+        double wanted = FoodNeed(p) * months / 12.0;
+        return Math.Max(0, wanted - State.Provinces[p].Food);
+    }
+
+    public string? CannotBuyGrain(int c, int p, double rations)
+    {
+        if (p < 0 || p >= Map.Count || Map.Provinces[p].Sea) return "No such province";
+        var ps = State.Provinces[p];
+        if (ps.Owner != c || ps.Controller != c) return "Must be a province we own and hold";
+        if (rations <= 0) return "Nothing to buy";
+        double cost = rations * GrainImportCost(p);
+        if (State.Countries[c].Treasury < cost) return $"Not enough gold (need {cost:F0})";
+        return null;
+    }
+
+    CommandResult DoGrainPolicy(SetGrainPolicyCmd g)
+    {
+        var c = State.Countries[g.Country];
+        switch (g.Policy)
+        {
+            case GrainPolicy.ExportBan: c.GrainExportBan = g.On; break;
+            case GrainPolicy.RemitTaxes: c.RemitTaxes = g.On; break;
+            default: return CommandResult.Fail("Unknown policy");
+        }
+        EconomyVersion++;
+        return CommandResult.Done(g.Policy switch
+        {
+            GrainPolicy.ExportBan => g.On ? "Grain exports banned." : "Grain may be sold abroad again.",
+            _ => g.On ? "Taxes will be remitted in provinces in famine." : "Taxes are collected everywhere again.",
+        });
+    }
+
+    CommandResult DoBuyGrain(BuyGrainCmd g)
+    {
+        var why = CannotBuyGrain(g.Country, g.Province, g.Rations);
+        if (why != null) return CommandResult.Fail(why);
+        double cost = g.Rations * GrainImportCost(g.Province);
+        State.Countries[g.Country].Treasury -= cost;
+        var ps = State.Provinces[g.Province];
+        ps.Food += g.Rations;
+        ps.FoodTrade += g.Rations;
+        // The new food changes the ration (and so price and hunger) at once.
+        double pop = TotalPop(g.Province);
+        if (pop > 0)
+        {
+            double ration = ps.Food / MonthsToHarvest(Date.Month) * 12 / pop;
+            ps.Hunger = HungerAtRation(ration);
+            ps.FoodPrice = PriceAtRation(ration);
+        }
+        EconomyVersion++;
+        return CommandResult.Done($"Bought {g.Rations * 1000:N0} rations of grain for {ProvinceName(g.Province)} ({cost:F0} gold).");
+    }
+}

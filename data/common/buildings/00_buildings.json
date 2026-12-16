@@ -21,7 +21,7 @@
   },
   "granary": {
     "description": "Stores the surplus of good harvests against lean years: more room in store, less lost to rot and mice.",
-    "cost": 30, "months": 4, "modifiers": {}, "food_storage": 0.25, "food_spoilage": -0.5
+    "cost": 30, "months": 4, "upkeep": 0.1, "modifiers": {}, "food_storage": 0.15, "food_spoilage": -0.5
   },
   "temple": {
     "description": "Spreads the state faith and calms the people.",

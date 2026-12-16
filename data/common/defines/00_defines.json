@@ -55,7 +55,7 @@
   "food_land_abundance": 0.5,       // food per worker x (1 + this x share of food jobs unfilled): more land per head
   "food_store_base": 0.08,          // share of a year's need kept in store without granaries
   "food_spoilage": 0.2,             // yearly loss of stored food
-  "food_price_elasticity": 0.5,     // price index = (supply / normal)^(-1/elasticity) (Davenant 0.4; medieval England 0.3-0.8)
+  "food_price_elasticity": 0.4,     // price index = (supply / normal)^(-1/elasticity) (Davenant 0.4; medieval England 0.3-0.8)
   "food_price_min": 0.4,
   "food_price_max": 5.0,
   "food_trade_land_cost": 0.025,    // share of the price per day of carting overland
@@ -74,6 +74,9 @@
   "food_price_satisfaction": -0.1,  // per 100% the food price is above normal (up to +200%)
   "famine_arrears": 0.5,            // share of the crown's take unpaid at total hunger
   "famine_threshold": 0.25,         // hunger at which a province counts as in famine
+  "grain_gold_per_ration": 6,       // gold for 1,000 rations at a normal price (about £0.21 a ration: 3/4 quarter of wheat at 5.6s)
+  "grain_import_premium": 0.5,      // mark-up on grain the crown buys from abroad in a dearth
+  "remit_taxes_satisfaction": 0.1,  // satisfaction in famine provinces while the crown remits its taxes
 
   // Military
   "regiment_size": 1000,

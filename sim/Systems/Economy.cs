@@ -158,6 +158,11 @@ public sealed partial class Simulation
             t += d;
             b?.Pct($"Dear food: price ×{ps.FoodPrice:F2}", d);
         }
+        if (c.RemitTaxes && ps.Hunger >= D.FamineThreshold && D.RemitTaxesSatisfaction != 0)
+        {
+            t += D.RemitTaxesSatisfaction;
+            b?.Pct("Taxes remitted in the famine", D.RemitTaxesSatisfaction);
+        }
         t += double.IsNaN(provinceMod) ? ProvinceMod(p, ModKeys.Satisfaction, b) : provinceMod;
         return Math.Clamp(t, 0, 1);
     }

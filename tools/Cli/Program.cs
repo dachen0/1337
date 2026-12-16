@@ -41,7 +41,8 @@ int Help()
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile] [--harvest]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years and the final state hash (same seed => same hash).
-                   --harvest adds harvest, food price and famine statistics per decade.
+                   --harvest adds harvest, food price and famine statistics per decade;
+                   --cull 0.4 removes that share of every pop at the start (a plague-sized fall).
 
           validate [--mods a,b]
                    Load all data (and mods) and report every problem found.
@@ -106,6 +107,14 @@ int Run()
         };
     var sw = Stopwatch.StartNew();
     int startYear = sim.Date.Year;
+    if (opts.ContainsKey("cull"))
+    {
+        // Calibration experiment: a plague-sized fall in population at the start (e.g. --cull 0.4).
+        double cull = Math.Clamp(Dbl("cull", 0.4), 0, 0.95);
+        foreach (var ps in sim.State.Provinces)
+            foreach (var g in ps.Pops) g.Size *= 1 - cull;
+        Console.WriteLine($"Culled {cull * 100:F0}% of every pop group at the start.");
+    }
     var harvest = opts.ContainsKey("harvest") ? new HarvestReport(sim) { Verbose = opts.ContainsKey("harvest-verbose") } : null;
     harvest?.PrintStart();
     Report();

@@ -17,6 +17,10 @@ public sealed record DeclareWarCmd(int Country, int Target) : Command(Country);
 /// <summary>Peace proposal. The beneficiary receives the provinces and gold; the other side gives them.</summary>
 public sealed record OfferPeaceCmd(int Country, int WarId, int Beneficiary, int[] Provinces, double Gold) : Command(Country);
 public sealed record RespondPeaceCmd(int Country, int OfferId, bool Accept) : Command(Country);
+/// <summary>Turns a grain policy on or off (Harvest.cs).</summary>
+public sealed record SetGrainPolicyCmd(int Country, GrainPolicy Policy, bool On) : Command(Country);
+/// <summary>Buys grain from abroad for one of the country's provinces: thousands of rations, paid in gold now.</summary>
+public sealed record BuyGrainCmd(int Country, int Province, double Rations) : Command(Country);
 
 public readonly record struct CommandResult(bool Ok, string Text)
 {
@@ -40,6 +44,8 @@ public sealed partial class Simulation
             DeclareWarCmd w => DoDeclareWar(w),
             OfferPeaceCmd o => DoOfferPeace(o),
             RespondPeaceCmd r => DoRespond(r),
+            SetGrainPolicyCmd g => DoGrainPolicy(g),
+            BuyGrainCmd g => DoBuyGrain(g),
             _ => CommandResult.Fail("Unknown command"),
         };
     }

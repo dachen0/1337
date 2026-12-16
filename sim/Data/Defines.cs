@@ -70,7 +70,7 @@ public sealed class Defines
     public double FoodStoreBase = 0.08;
     public double FoodSpoilage = 0.2;
     /// <summary>Price elasticity of food demand (King's law ≈ 0.4): the price index is (supply / normal)^(-1/elasticity).</summary>
-    public double FoodPriceElasticity = 0.5;
+    public double FoodPriceElasticity = 0.4;
     public double FoodPriceMin = 0.4;
     public double FoodPriceMax = 5.0;
     /// <summary>Trade after the harvest: cost per day of overland carting and per sea crossing, as a share of the price.</summary>
@@ -99,6 +99,11 @@ public sealed class Defines
     public double FamineArrears = 0.5;
     /// <summary>A province counts as in famine (messages, statistics) at this hunger.</summary>
     public double FamineThreshold = 0.25;
+    /// <summary>Gold for a thousand rations of grain at a normal price, and the mark-up on grain bought from abroad.</summary>
+    public double GrainGoldPerRation = 6;
+    public double GrainImportPremium = 0.5;
+    /// <summary>Satisfaction target change in provinces in famine while the crown remits its taxes.</summary>
+    public double RemitTaxesSatisfaction = 0.1;
 
     // --- Military ---
     public int RegimentSize = 1000;

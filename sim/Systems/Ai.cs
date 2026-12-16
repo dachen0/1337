@@ -39,6 +39,7 @@ public sealed class Ai
     {
         foreach (var w in s.WarsOf(c.Id)) HandlePeace(c, w);
         if (!c.Alive) return;
+        Famine(c);
         Build(c);
         Recruit(c);
         ConsiderWar(c);
@@ -176,6 +177,34 @@ public sealed class Ai
     }
 
     /// <summary>
+    /// Grain policies (Harvest.cs): ban exports while a tenth of our people are in famine and lift the ban once none
+    /// are; buy grain from abroad for the hungriest province when there is gold to spare.
+    /// </summary>
+    void Famine(Country c)
+    {
+        double pop = 0, hungry = 0;
+        int worst = -1; double worstHunger = 0;
+        foreach (int p in s.ProvincesOf(c.Id))
+        {
+            double n = s.TotalPop(p);
+            pop += n;
+            double h = St.Provinces[p].Hunger;
+            if (h < D.FamineThreshold) continue;
+            hungry += n;
+            if (h > worstHunger && St.Provinces[p].Controller == c.Id) { worstHunger = h; worst = p; }
+        }
+        double share = pop > 0 ? hungry / pop : 0;
+        if (!c.GrainExportBan && share >= 0.1) s.Execute(new SetGrainPolicyCmd(c.Id, GrainPolicy.ExportBan, true));
+        else if (c.GrainExportBan && share == 0) s.Execute(new SetGrainPolicyCmd(c.Id, GrainPolicy.ExportBan, false));
+        if (worst < 0) return;
+        double reserve = 20 + Math.Max(0, c.LastIncome) * (s.AtWarAny(c.Id) ? 8 : 3);
+        double spare = c.Treasury - reserve;
+        double cost = s.GrainImportCost(worst);
+        double rations = Math.Min(s.FoodShortfall(worst), spare * 0.5 / cost);
+        if (rations * 1000 >= 100) s.Execute(new BuyGrainCmd(c.Id, worst, rations));
+    }
+
+    /// <summary>
     /// Rough monthly gold value of a building in a province: the change in crown revenue from its jobs (filled by the
     /// workers there now) and its tax and production modifiers, minus upkeep, plus guesses for indirect effects.
     /// A building nobody can staff is worth only its indirect effects.
@@ -185,6 +214,14 @@ public sealed class Ai
         double v = -b.Upkeep;
         if (b.Jobs.Count > 0 || b.Modifiers.ContainsKey(ModKeys.TaxEfficiency) || b.Modifiers.ContainsKey(ModKeys.ProductionEfficiency))
             v += s.ExpectedEffect(p, b).RevenueChange;
+        if (b.FoodStorage > 0 || b.FoodSpoilage < 0)
+        {
+            // Stores matter where harvests swing and the province cannot feed itself: a rough guess at avoided arrears and deaths.
+            var ps = St.Provinces[p];
+            double need = s.FoodNeed(p);
+            double deficit = need > 0 ? Math.Clamp(1 - ps.NormalHarvest / need, 0, 1) : 0;
+            v += revenue * (b.FoodStorage - 0.05 * b.FoodSpoilage) * (s.YieldVariability(p) + deficit + ps.Hunger);
+        }
         foreach (var (key, amount) in b.Modifiers)
         {
             v += key switch
