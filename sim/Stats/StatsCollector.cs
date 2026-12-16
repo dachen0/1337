@@ -252,6 +252,7 @@ public static class StatsCollectors
         new WarCollector(),
         new DiseaseCollector(),
         new HarvestCollector(),
+        new ClimateCollector(),
         new CampaignCollector(),
         new PostPlagueCollector(),
         new FinanceCollector(),

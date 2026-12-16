@@ -31,7 +31,7 @@ public class ChronicleTests
     [Fact]
     public void SameSeedGivesSameChronicle()
     {
-        // A seed in which a ruler dies within the four years (seed 4 had one until crown finance changed the course).
+        // A seed with an accession in its first four years (seeds 2 and 4 have none since climate over time).
         var a = NewSim(3);
         var b = NewSim(3);
         Run(a, 4 * 365 + 20);

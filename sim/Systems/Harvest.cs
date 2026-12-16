@@ -140,6 +140,7 @@ public sealed partial class Simulation
         int src = HarvestClimate && Irrigated(p) ? FloodSource(p) : p;
         double z = State.Provinces[src].Weather;
         double sigma = YieldVariability(p);
+        if (ClimateOn) z = ClimateWeather(p, z, sigma); // climate over time (Climate.cs): the region's year, the local weather scaled to keep the swing
         // Negative skew: z − s(z² − 1)/2 keeps the mean while making failures deeper than bumper years are high.
         double skewed = z - D.HarvestSkew * (z * z - 1) / 2;
         double y = Math.Clamp(1 + sigma * skewed, D.HarvestMin, D.HarvestMax);
@@ -147,6 +148,7 @@ public sealed partial class Simulation
             b?.Base($"Flood ({Breakdown.Signed(z, 1)} standard deviations of the rains upstream in {ProvinceName(src)}, swing {Breakdown.Num(sigma * 100, 0)}%)", y);
         else
             b?.Base($"Weather ({Breakdown.Signed(z, 1)} standard deviations, swing {Breakdown.Num(sigma * 100, 0)}%)", y);
+        if (ClimateOn && b != null) ClimateNotes(p, b);
         double mod = ProvinceMod(p, ModKeys.Harvest, b);
         double waste = -Devastation(p) * D.DevastationHarvestLoss; // campaigning: burned fields, lost seed and beasts
         if (waste < 0)
