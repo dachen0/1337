@@ -334,7 +334,8 @@ faster. Sieges in winter are costly.
 
 ### 5.6 Realism expansion: the systems that make the period (sketches)
 
-Added while building, under pillars 6 and 7. Each is a system with rates taken from research
+The game runs about 400 years, from 1337 to c. 1737, so every system must hold from the late-medieval world to the
+early-modern one (research for 1500–1737 is under way). Added while building, under pillars 6 and 7. Each is a system with rates taken from research
 (`docs/research/`), a design note (`docs/design/`) and a row in the plausibility report (`docs/plausibility.md`).
 None has scripted events. The test for each: does it produce the period's patterns on its own, at about the
 historical rate, in a headless run?
@@ -364,35 +365,59 @@ arc in some realms and not in others, for reasons the tooltips can name, the sim
 | **Battle and siege detail** | Troop types and their match-ups, ground, the rout as the killing time; sieges by storm, starvation, mine or treachery; gunpowder arriving slowly | campaigning | research and design next |
 | **Geography layers** | Climate by latitude and height, rivers (movement, trade, town sites), harbours, passes; added as data over the existing provinces | – | building next |
 | **Movements of belief** | Heresy and reform spread through towns, universities and courts like an epidemic of ideas; rulers tolerate, co-opt or burn; conversion and assimilation at slow rates | church, towns | later |
-| **Knowledge and technique** (tech progression, §5.7) | Techniques are invented somewhere for reasons and spread place to place along trade, courts, wars and with craftsmen; no tech tree and no research points | – | design `technique.md`, building |
+| **Know-how** (tech progression, §5.7) | Practices whose depth in each place grows by doing, feeds other practices and moves with people; products are bought before the skill takes root; named advances are thresholds, not inventions; side effects run through the other systems | jobs | design `technique.md`, building |
 | **Chronicle and ledger** | The game writes down what the systems did (a chronicle per realm, graphs over time), so the story is visible without scripts | – | building next |
 
-### 5.7 Knowledge and technique: tech progression (design: `docs/design/technique.md`)
+### 5.7 Know-how: tech progression as practice, not inventions (design: `docs/design/technique.md`)
 
-Progress in this game is not a tree the player clicks through, and there are no research points. A **technique**
-(the bombard, corned powder, the carrack, the printing press, the blast furnace, double-entry bookkeeping, the
-bill of exchange, the trace italienne, convertible husbandry) is a piece of data with prerequisites, effects and
-rates. Each place has an adoption level for each technique, from unknown to common practice.
+There is no tech tree, no research points, and no single invention that appears in one town and spreads outwards.
+The cannon shows why that picture is wrong: guns were a curiosity in many places from the 1320s, were bought
+and hired with their gunners long before most realms could make them, improved in small steps over 150 years
+(hooped iron bombards, corned powder, cast bronze, trunnions and carriages, iron shot) in many workshops at once,
+and drew on bell founding, mining and powder making, each of which they changed in turn. So the unit of progress
+here is a **practice**, and what improves is its **depth** in each place.
 
-- **Invention** happens where the conditions are, with a small yearly chance: enough craftsmen of the right kind,
-  the prerequisites in common use, and a need (war for arms, scarce labour for labour-saving machines, scarce
-  silver for mining pumps and for credit). So the date and the place differ from game to game, and a world with a
-  great plague mechanises sooner, as ours may have.
-- **Diffusion** follows contact: neighbours, sea routes, the same realm and court, the same language (print),
-  travelling masters, and enemies (arms spread fastest between those who fight). It is slowed by distance, by
-  guilds and privileges that the new way threatens, by low wages (no reason to save labour), and by rulers who
-  forbid it. Adoption follows an S-curve in each place and can fall again if the practitioners die or leave.
-- **Effects** come through the modifier system, scaled by adoption, and through new jobs, buildings, troop types
-  and ships that become possible at a threshold. Arms count where an army is raised and equipped.
-- **What a ruler can do**: found a university, bring in foreign masters with pay and privileges, grant a patent or a
-  monopoly, back or break a guild, buy or steal a secret, forbid a practice. Each has a cost, a visible expected
-  effect and people who are angered by it. Lords and towns do the same on their own account.
-- **What the player sees**: a map mode for any technique showing where it is practised and where it is heading, a
-  list per place and per realm with reasons ("spreading from X by sea; slowed by the weavers' guild"), and
-  entries in the chronicle.
-- **Calibration**: against the measured spread of real techniques (print: from one town in the 1450s to over 200
-  by 1500; guns: a curiosity in the 1320s, common in sieges by the 1380s, decisive by the 1450s; the clock, the
-  blast furnace, the angle bastion). The data covers 1337 to about 1600 first and extends by adding techniques.
+- **Practices** are bodies of working knowledge: founding, ironworking, powder and gunnery, shipbuilding,
+  navigation, mining, milling and machines, cloth, building and fortification, husbandry, book-keeping and
+  credit, letters and learning, administration, medicine. Each place has a depth in each, carried by its
+  practitioners (a part of its craftsmen, sailors, miners, clerks). At the start of 1337 depths differ by region
+  as they did (cloth in Flanders and Tuscany, mining in the Ore Mountains, ships in the Italian ports and the
+  Hanse).
+- **Depth grows by doing.** Work done in a practice deepens it, with diminishing returns: war and sieges
+  exercise gunnery and founding, sea trade exercises shipbuilding, building exercises masonry, a busy chancery
+  exercises administration. Places that specialise pull ahead. Scarce labour (after a plague) rewards machines,
+  so milling and mechanics deepen faster where wages are high.
+- **Practices feed each other.** Founding serves bells and guns alike; mining, pumps and bellows share
+  mechanics; print needs metal punches, presses, paper and ink before it can happen at all. How far one practice
+  can go in a place is capped by the depth of those it leans on, so advances come from **combinations** that are
+  locally ripe and in demand, often in several places in the same generation.
+- **Using is not making.** The products travel faster than the skill: guns, ships, clocks and books are bought,
+  and masters are hired, well before the know-how takes root. What an army or fleet is equipped with depends on
+  what its paymaster can make or buy and afford. The know-how itself moves with people: apprentices, journeymen,
+  hired masters, refugees and the expelled, and by imitation between neighbours and enemies. Catching up to a
+  neighbour is much easier than pushing the frontier.
+- **Depth can be lost** when practitioners die, flee or lose their market (plague, sack, expulsion, a guild
+  closed against newcomers, a ruler's ban).
+- **Side effects are the point.** Deeper practice changes the systems it touches rather than adding a bonus:
+  guns need copper, tin, saltpetre and charcoal (mines, forests, royal powder works), cost what only crowns and
+  great towns can pay (crown finance), and make old walls worthless, which shifts power from lords to whoever
+  owns a siege train (grip, loyalty) until fortification answers at ruinous cost. Print multiplies books, which
+  deepens letters, speeds administration and news, and carries heresy. Better ships cut carriage costs and move
+  the trade routes. Over four centuries this is how the powerless sovereign of 1337 can become, in some realms and
+  not others, the fiscal-military state of 1737.
+- **Named advances** (corned powder, movable type, the full-rigged ship, the angle bastion, double entry, the
+  flintlock) are recognised when a place's practices cross the thresholds that make them possible. They unlock new
+  buildings, jobs, troop types and ships there, and are written in the chronicle. They are descriptions of where
+  a place has got to, so they can arise independently, at different dates in different games.
+- **What a ruler can do**: buy abroad, hire and settle foreign masters, found a university or an arsenal, grant
+  privileges and patents, break or back a guild, forbid a practice, tolerate or expel the minorities who carry
+  one. Lords and towns do the same. Every action shows its expected effect and whom it angers.
+- **What the player sees**: a map mode for any practice (depth by place, and where masters are moving), each
+  place's and realm's practices with reasons for their growth or decline, the capabilities they give (what your
+  arsenals can cast, what your yards can build, what you must buy), and the chronicle.
+- **Calibration**: against the measured histories of real practices over 1337–1737 (gunnery and siege
+  outcomes, print output by town and decade, ship sizes and freight costs, mine output, mill counts, literacy,
+  army size against population), in headless runs over several seeds.
 
 ---
 
@@ -470,6 +495,14 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
   other system is commanded.
 - Each lands with research, a design note, plausibility rows and tests. **Done when:** the plausibility report
   is green on high-confidence rows over four seeds and the post-plague chain (§5.6) shows up unscripted.
+
+### Phase 6c: The real world in 1337 (design: `docs/design/earth.md`)
+- A second world beside the fictional one: real coasts, relief, rivers and climate from public-domain geodata,
+  provinces generated by our own code, and a historical start (polities, rulers and houses, great lordships,
+  cultures, religions, populations, wars) written as a gazetteer by latitude and longitude. Stage 1 is the western
+  Old World (Iceland to the Indus, the Sahel to the Arctic); stage 2 the whole world.
+- **Done when:** `--world earth` loads, validates and runs 400 years, and an independent review of the borders
+  and rulers against a historical atlas finds no gross errors.
 
 ### Phase 7: Depth layer B: economy and narrative (8–12 weeks)
 - Goods and markets with prices (wages and building profits now follow them), trade between markets, technology/innovation spread,
