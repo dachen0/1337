@@ -57,6 +57,8 @@ Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the rep
 | RG2 | adversarial review | Game completeness and player experience on the merged build, both worlds; a HUD restructuring proposal | `agent/review-g` | `docs/reviews/completeness_wave2.md`; automation flags in `game/src/Main.cs` only | wave 1 and 2 merges | running |
 | D-V | design | Ventures and the wider world: far shores off the map, routes learned leg by leg, ventures as investments, posts and colonies, the trades in goods, bullion and people, new crops | main checkout, no git | `docs/design/ventures.md`, one row in PLAN.md §5.9 | EM2 research | running |
 | D-S | design | How states grow: capacity as things held by someone (offices, tax farms, estates, creditors, standing companies), the war ratchet and its limits, roads that diverge without a script | main checkout, no git | `docs/design/state.md`, one row in PLAN.md §5.9 | EM1 research | running |
+| BZ1 | design + implement | The realm's business: a common channel by which any system puts a question to the player (asker, reasons, options that run ordinary commands, lapse) and posts alerts; delegation to officers; not an event system | `agent/business` | new `sim/Systems/Business.cs`, `sim/State/Business.cs`, `game/src/UI/BusinessPanel.cs`, `AlertsBar.cs`, `docs/design/business.md`; small edits in `Simulation.cs`, `Commands.cs`, `Hud.cs`, `Diplomacy.cs` (peace offer hand-over); event kinds 1700–1799 | P1 | running |
+| D-C | research + design | Culture and language: shift by class from the pull of court, church, market and neighbours; bilingualism; diasporas; standards from chancery and print; modest, specific effects | main checkout, no git | `docs/research/culture_and_language.md`, `docs/design/culture.md`, one row in PLAN.md §5.9 | – | running |
 | C | coordinator | Godot pipelining (sim ticks overlap rendering) | `realism` | `game/src/Main.cs`, `game/src/Perf.cs` | – | done (139aa87) |
 | C | coordinator | Debug console | `realism` | `game/src/UI/DebugConsole.cs`, `game/src/Main.cs` | – | done (b82a085) |
 | C | coordinator | Wave-2 designs: realm, armies; plan pillar 7 and §5.3–5.5 | `realism` | `docs/design/`, `PLAN.md` | – | done |
@@ -89,7 +91,7 @@ lane starts from `realism` after the previous one has merged. Shared files stay 
 
 ## Event kind ranges (`EventKind`)
 
-Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign; 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies; 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households.
+Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign; 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies; 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households; 1700–1799 the realm's business; 1800–1899 climate over time (if it needs any).
 
 `SuccessionLaw` values: 0–2 exist (see `sim/State/Characters.cs`); 3 `Partible` (titles), 4 `Open` (contest among sons; hordes and households, succession wars), 5 `Seniority`, 6 `Lineage`, 7 next free.
 
