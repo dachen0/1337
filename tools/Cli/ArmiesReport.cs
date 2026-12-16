@@ -36,7 +36,56 @@ sealed class ArmiesReport
     double crownPaid, scutage;
     string outcome = "";
 
+    // --tags FRA,ENG: each call to arms of these countries and the host by source a month later.
+    readonly List<string> tags = new();
+    readonly Dictionary<int, int> lastSeen = new();
+    readonly List<(int Day, int Country, string War, double Owed)> hosts = new();
+    readonly Dictionary<int, int> printed = new();
+
     ArmiesReport(Simulation sim, string type) { this.sim = sim; this.type = type; }
+
+    void Calls()
+    {
+        var st = sim.State;
+        foreach (var tag in tags)
+        {
+            var c = st.Countries.FirstOrDefault(x => x.Tag == tag && x.Alive);
+            if (c == null) continue;
+            var cm = sim.MusterOf(c.Id);
+            if (cm.LastSummons != st.Day || lastSeen.GetValueOrDefault(c.Id, -1) == st.Day) continue;
+            lastSeen[c.Id] = st.Day;
+            if (printed.GetValueOrDefault(c.Id) >= 4) continue;
+            printed[c.Id] = printed.GetValueOrDefault(c.Id) + 1;
+            var w = sim.WarsOf(c.Id).OrderByDescending(x => x.StartDay).FirstOrDefault();
+            double owed = sim.LordsOf(c.Id).Sum(id => sim.ServiceOwed(st.Realm.Lords[id]));
+            hosts.Add((st.Day + 30, c.Id, w?.Name ?? "?", owed + sim.ContingentsOf(c.Id).Where(k => k.Summoned == st.Day).Sum(k => k.Raised)));
+        }
+        for (int i = hosts.Count - 1; i >= 0; i--)
+        {
+            var h = hosts[i];
+            if (h.Day != st.Day) continue;
+            hosts.RemoveAt(i);
+            var c = st.Countries[h.Country];
+            double hh = 0, ar = 0, lo = 0, co = 0;
+            foreach (var a in st.Armies)
+            {
+                if (a.Owner != h.Country) continue;
+                switch (a.Source)
+                {
+                    case ArmySource.Household: hh += a.Men; break;
+                    case ArmySource.Crown: ar += a.Men; break;
+                    case ArmySource.Lord: lo += a.Men; break;
+                    case ArmySource.Company: co += a.Men; break;
+                }
+            }
+            var ks = sim.ContingentsOf(h.Country).ToList();
+            double pop = sim.ProvincesOf(h.Country).Sum(p => st.Provinces[p].Population);
+            double all = hh + ar + lo + co;
+            Console.WriteLine($"  {c.Tag} {sim.Date}: {h.War}: {all:N0} men ({all / Math.Max(1, pop):P2} of {pop / 1e6:F1}M): household {hh:N0}, arrayed {ar:N0}, " +
+                              $"lords {lo:N0} ({ks.Count(k => k.ArmyId >= 0)} contingents of {sim.LordsOf(h.Country).Count} lords; owed {h.Owed:N0}), companies {co:N0}; " +
+                              $"pay {sim.ArmyUpkeep(h.Country):F0} gold a month, income {c.LastIncome:F0}");
+        }
+    }
 
     public static int Command(Dictionary<string, string> opts, Func<GameData> load)
     {
@@ -45,11 +94,13 @@ sealed class ArmiesReport
         var sim = Simulation.NewGame(data, (ulong)(opts.TryGetValue("seed", out var s) ? int.Parse(s) : 1));
         int years = opts.TryGetValue("years", out var y) ? int.Parse(y) : 30;
         var r = new ArmiesReport(sim, opts.TryGetValue("type", out var t) ? t : "feudal");
+        if (opts.TryGetValue("tags", out var tg)) r.tags.AddRange(tg.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         r.Start();
         for (int i = 0; i < years * 365; i++)
         {
             sim.Tick();
             r.Day();
+            r.Calls();
             if (sim.Date.IsFirstOfMonth) r.Month();
             if (sim.Date.IsFirstOfYear && sim.Date.Year % 10 == 0) r.Decade();
         }

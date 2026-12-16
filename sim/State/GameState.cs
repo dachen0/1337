@@ -41,6 +41,9 @@ public sealed class GameState
     public FinanceWorld Finance = new();
     /// <summary>What happened (entries, wars) and the yearly ledger: written by the chronicle, never read by the rules.</summary>
     public Chronicle Chronicle = new();
+    /// <summary>Ports' shipping, fleets, sea zones' command and piracy, galleys for hire (sim/Systems/Sea*.cs); null
+    /// when the sea is off (sea_enabled false): then armies cross water only by the map's straits, as before.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SeaState? Sea;
     /// <summary>Lords, holdings and realm types (docs/design/realm.md).</summary>
     public RealmState Realm = new();
     /// <summary>Armies by source: lords' contingents, free companies, muster terms (docs/design/armies.md).</summary>
@@ -142,6 +145,9 @@ public sealed class Country
     public int Regent = -1;
     /// <summary>Rulers in order, the current one last.</summary>
     public List<Reign> Reigns = new();
+    /// <summary>Rulers of each name before the start (a world's history: England had two Edwards before Edward III),
+    /// so the next of a name takes the right number. Null in worlds that start with no history (not saved then).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string, int>? RegnalBefore;
     /// <summary>Deserters and invalids on their way home; they rejoin the manpower pool over a few months.</summary>
     public double Stragglers;
     /// <summary>Grain policies (Harvest.cs): no food leaves the country; no taxes from provinces in famine.</summary>
@@ -178,6 +184,11 @@ public sealed class Army
     public int SourceId = -1;
     /// <summary>Gold a month per 1,000 men this army is paid at when paid (common/armies: kinds of men and what each source brings).</summary>
     public double PayRate;
+    /// <summary>Id of the fleet the army is aboard (fleet ids start at 1), or 0 ashore (Sea.cs). An army aboard is in no
+    /// province's list of armies: it neither fights, besieges nor forages, and its Location is where it went aboard
+    /// until it lands. Not written when 0, so saves without the sea are unchanged.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int Fleet;
     [JsonIgnore] public bool Removed;
 }
 

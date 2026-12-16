@@ -25,7 +25,7 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 16,
+    "provinces": 12,
     "population_k": 80,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
@@ -39,8 +39,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 23,
-    "population_k": 315,
+    "provinces": 20,
+    "population_k": 295,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn. They hire out to Delhi and to the Mongols alike."
   },
   {
@@ -67,8 +67,8 @@
     "overlord": "GOL",
     "empire": false,
     "regnal": "Alan chiefs",
-    "provinces": 4,
-    "population_k": 93,
+    "provinces": 5,
+    "population_k": 88,
     "strength": "Highland clans under the Horde's overlordship since the 1230s; Alans served in Mongol armies."
   },
   {
@@ -96,7 +96,7 @@
     "empire": false,
     "regnal": null,
     "provinces": 37,
-    "population_k": 350,
+    "population_k": 300,
     "strength": "Christian kingship in decline, perhaps already broken into local lordships; Arab tribes are moving into the Butana and Gezira."
   },
   {
@@ -109,7 +109,7 @@
     "overlord": null,
     "empire": true,
     "regnal": "Bernhard III",
-    "provinces": 1,
+    "provinces": 3,
     "population_k": 65,
     "strength": "Ascanian princes divided into Bernburg and Zerbst lines; small but old princely rank."
   },
@@ -124,7 +124,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 7,
-    "population_k": 327,
+    "population_k": 293,
     "strength": "A French canonist sent from Avignon to restore the patriarchate; fighting the counts of Gorizia and Friulian nobles, and ruling with the Parlamento of Friuli, the earliest estates assembly of the region. Murdered 1350."
   },
   {
@@ -137,8 +137,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Peter IV",
-    "provinces": 38,
-    "population_k": 1207,
+    "provinces": 40,
+    "population_k": 1233,
     "strength": "King since January 1336, aged 17. His realms were bound by pacts: the Corts of Aragon, Catalonia and Valencia granted money only for redress of grievances, the Aragonese nobility had its Justicia and the memory of the Union, and the cities (Barcelona's Consell de Cent) ran themselves. He was already stripping his stepmother Leonor and her sons of the lands his father had given them (they fled to Castile), and pressing James III of Majorca for homage. Sardinia (Cagliari, Sassari) was half-conquered and is left to the centre region."
   },
   {
@@ -152,7 +152,7 @@
     "empire": false,
     "regnal": "Peter III",
     "provinces": 3,
-    "population_k": 125,
+    "population_k": 100,
     "strength": "The last native Sardinian kingdom, Aragon's vassal and ally since 1323; his brother Mariano, raised in Barcelona, holds Goceano and Marmilla and would lead Arborea against Aragon from 1353."
   },
   {
@@ -165,8 +165,8 @@
     "overlord": "MAM",
     "empire": false,
     "regnal": "Leo IV",
-    "provinces": 10,
-    "population_k": 236,
+    "provinces": 9,
+    "population_k": 220,
     "strength": "A tributary of the Mamluks with a quarrelsome baronage (Hetumids of Korykos and Lampron) and a Church divided over union with Rome; the crown has the ports (Ayas) but little army, and Western help never comes. The Mamluk campaign of 1337 will take Ayas."
   },
   {
@@ -179,8 +179,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "al-Salih Shams al-Din Salih",
-    "provinces": 3,
-    "population_k": 112,
+    "provinces": 4,
+    "population_k": 130,
     "strength": "The last Artuqids, safe on their rock, paying whichever power is stronger (Ilkhans, Mamluks); strong in Mardin, weak beyond its plain."
   },
   {
@@ -193,7 +193,7 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 2,
+    "provinces": 1,
     "population_k": 95,
     "strength": "Ghibelline lord of Arezzo, Borgo San Sepolcro and castles in the Casentino; besieged by Florence and Perugia, he sold Arezzo to Florence on 7 March 1337."
   },
@@ -207,8 +207,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 8,
-    "population_k": 106,
+    "provinces": 7,
+    "population_k": 96,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
   {
@@ -235,8 +235,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Albert II",
-    "provinces": 54,
-    "population_k": 2393,
+    "provinces": 50,
+    "population_k": 2282,
     "strength": "Joint dukes; Albert, lame in hands and feet, governs through officials and the Austrian estates with notable prudence. Won Carinthia and Carniola in 1335 (confirmed by the Peace of Enns, October 1336). The western lands (Aargau, Alsace, Breisgau, Swabia) are scattered among cities, the Swiss and rival counts."
   },
   {
@@ -249,8 +249,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "nutsal of the Avars",
-    "provinces": 2,
-    "population_k": 43,
+    "provinces": 3,
+    "population_k": 98,
     "strength": "A small highland monarchy over free communities."
   },
   {
@@ -278,7 +278,7 @@
     "empire": true,
     "regnal": "Rudolf IV",
     "provinces": 2,
-    "population_k": 79,
+    "population_k": 126,
     "strength": "Margraves divided into lines (Pforzheim, Baden-Eberstein, and the Hachberg and Sausenberg branches in the Breisgau); modest lands along the northern Black Forest edge."
   },
   {
@@ -291,9 +291,9 @@
     "overlord": "ENG",
     "empire": false,
     "regnal": "Edward Balliol",
-    "provinces": 2,
-    "population_k": 85,
-    "strength": "A client king, crowned at Scone in 1332 after Dupplin Moor, who did homage to Edward III and ceded the southern counties to England by the Treaty of Newcastle (12 June 1334). After the defeat of his northern ally Strathbogie at Culblean (30 November 1335) he depended wholly on English garrisons (Perth, Stirling, Bothwell, the Fife castles) and on his own Galloway; he was unmarried and had no heir. His English-held castles north of the Forth fell to Murray in February-March 1337, and Galloway was raided in April 1337. Birth year approximate."
+    "provinces": 3,
+    "population_k": 137,
+    "strength": "A client king, crowned at Scone in 1332 after Dupplin Moor, who did homage to Edward III and ceded the southern counties to England by the Treaty of Newcastle (12 June 1334). After the defeat of his northern ally Strathbogie at Culblean (30 November 1335) he depended wholly on English garrisons (Perth, Stirling, Bothwell, the Fife castles) and on his own Galloway; he was unmarried and had no heir. Murray took most of his English-held castles north of the Forth (Kinclaven, Falkland, Leuchars, St Andrews) and Bothwell in February-March 1337, though Perth, Stirling and Cupar held out, and Galloway was raided in April 1337. Birth year approximate."
   },
   {
     "tag": "BAM",
@@ -306,7 +306,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 3,
-    "population_k": 134,
+    "population_k": 118,
     "strength": "Upper Franconian see with large Carinthian estates (Villach, Wolfsberg)."
   },
   {
@@ -319,8 +319,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Henry IV",
-    "provinces": 3,
-    "population_k": 109,
+    "provinces": 6,
+    "population_k": 176,
     "strength": "The Barrois west of the Meuse has been held of the king of France since 1301; the rest is imperial. A new young count."
   },
   {
@@ -334,7 +334,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 3,
-    "population_k": 173,
+    "population_k": 126,
     "strength": "Lord of the city of Basel (whose council is gaining ground) and of the Jura lands (Porrentruy, Delémont, Biel)."
   },
   {
@@ -347,9 +347,9 @@
     "overlord": null,
     "empire": true,
     "regnal": "Louis IV",
-    "provinces": 47,
-    "population_k": 2526,
-    "strength": "Emperor by his own coronation at Rome (1328) and excommunicated since 1324; the pope refuses to lift the ban and the 1335-36 talks failed. His real means are the Upper Bavarian domain, the taxes and loans of the imperial cities, and his sons' gains (Brandenburg 1323, Holland-Hainaut through his wife). Forceful and well liked by the towns, but he commands only what princes and cities agree to give."
+    "provinces": 48,
+    "population_k": 2450,
+    "strength": "Emperor by his own coronation at Rome (1328) and excommunicated since 1324; the pope refuses to lift the ban and the 1335-36 talks failed. His real means are the Upper Bavarian domain, the taxes and loans of the imperial cities, and his son's Brandenburg (1323); Holland-Hainaut comes to the Wittelsbachs through his wife only in 1345. Forceful and well liked by the towns, but he commands only what princes and cities agree to give."
   },
   {
     "tag": "BDK",
@@ -362,7 +362,7 @@
     "empire": false,
     "regnal": null,
     "provinces": 9,
-    "population_k": 130,
+    "population_k": 121,
     "strength": "An old mountain dynasty claiming descent from Alexander, paying the Chagatai khans in rubies and lapis."
   },
   {
@@ -375,8 +375,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 17,
-    "population_k": 169,
+    "provinces": 16,
+    "population_k": 187,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn. Aydhab's revenues are shared with the Mamluk sultan."
   },
   {
@@ -389,8 +389,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 10,
-    "population_k": 122,
+    "provinces": 12,
+    "population_k": 119,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
   {
@@ -403,8 +403,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "John",
-    "provinces": 63,
-    "population_k": 2930,
+    "provinces": 65,
+    "population_k": 2872,
     "strength": "A brilliant, restless knight-diplomat seldom in his kingdom: he gathered Upper Lusatia, Eger, most of the Silesian duchies and (for his son) Tyrol, but pawned crown lands and left Bohemia to its barons (Lipá, Rosenberg). Since 1333 his son Charles has been restoring royal castles and revenues as Margrave of Moravia."
   },
   {
@@ -417,8 +417,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 3,
-    "population_k": 230,
+    "provinces": 4,
+    "population_k": 291,
     "strength": "A great university city that threw out the papal legate Bertrand du Pouget in 1334; nominally papal, actually self-ruling and about to become Pepoli's signoria."
   },
   {
@@ -431,7 +431,7 @@
     "overlord": "HUN",
     "empire": false,
     "regnal": "Stephen II Kotromanić",
-    "provinces": 10,
+    "provinces": 11,
     "population_k": 360,
     "strength": "Middling and rising: a loyal Hungarian vassal who had added Usora, Soli, Završje and Hum (1326); local nobles held hereditary lands and the Bosnian Church shaped the realm's religion."
   },
@@ -445,7 +445,7 @@
     "overlord": null,
     "empire": true,
     "regnal": "Louis V 'the Brandenburger'",
-    "provinces": 18,
+    "provinces": 19,
     "population_k": 705,
     "strength": "A Bavarian prince given the Mark by his father in 1323 after the Ascanians died out; Pomerania, Mecklenburg, Saxony and Poland nibbled its borders; the nobles and towns (Berlin-Cölln, Frankfurt, Stendal) govern locally and the margrave is often away and short of money. Excommunicated with his father."
   },
@@ -459,8 +459,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "John III",
-    "provinces": 12,
-    "population_k": 774,
+    "provinces": 14,
+    "population_k": 716,
     "strength": "Duke since 1312. The Charter of Kortenberg (1312) set a council of nobles and towns over him; Brussels, Leuven and Antwerp are the duchy's wealth and its brake. He has just beaten a coalition of neighbours (1332-34) over Limburg and Mechelen; cloth and the Antwerp market tie Brabant to England."
   },
   {
@@ -473,8 +473,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 5,
-    "population_k": 220,
+    "provinces": 6,
+    "population_k": 213,
     "strength": "The archbishop holds the land between Weser and Elbe from Bremervörde and Stade; the city of Bremen and the marsh peasants (Kehdingen, Hadeln, Dithmarschen) go their own way."
   },
   {
@@ -488,7 +488,7 @@
     "empire": false,
     "regnal": "Ualgarg Mór Ó Ruairc, King of Breifne",
     "provinces": 1,
-    "population_k": 47,
+    "population_k": 17,
     "strength": "King 1316-1346. The O'Farrells of Annaly (Longford), formerly under Breifne's overlordship, are folded in here. Birth year unknown."
   },
   {
@@ -502,7 +502,7 @@
     "empire": true,
     "regnal": "Adolf VI",
     "provinces": 3,
-    "population_k": 136,
+    "population_k": 85,
     "strength": "A hill county east of the Rhine with Düsseldorf and Ratingen; tied to Jülich by the coming marriage of the heirs."
   },
   {
@@ -515,8 +515,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 1,
-    "population_k": 66,
+    "provinces": 2,
+    "population_k": 72,
     "strength": "An imperial city that has built the largest civic territory in the western Empire (Aare valley, Oberland alliances); at odds with Fribourg, the Kyburgs and the Habsburg nobility; the Laupen war came in 1339."
   },
   {
@@ -529,8 +529,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 6,
-    "population_k": 57,
+    "provinces": 4,
+    "population_k": 90,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn. Barqa has had no sultan since the Fatimids; Hafsids and Mamluks claim it only on paper."
   },
   {
@@ -557,8 +557,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Otto 'the Mild'",
-    "provinces": 6,
-    "population_k": 260,
+    "provinces": 5,
+    "population_k": 259,
     "strength": "Welf duke of the Brunswick lands with his brothers; the city of Brunswick is one of the strongest Hanse towns and largely its own master."
   },
   {
@@ -571,8 +571,8 @@
     "overlord": "GOL",
     "empire": false,
     "regnal": "Gleb Svyatoslavich",
-    "provinces": 15,
-    "population_k": 296,
+    "provinces": 12,
+    "population_k": 283,
     "strength": "Weak: a contested principality with an assertive town assembly, the nominal heir of Chernigov."
   },
   {
@@ -585,7 +585,7 @@
     "overlord": null,
     "empire": false,
     "regnal": "Ivan Alexander",
-    "provinces": 27,
+    "provinces": 32,
     "population_k": 800,
     "strength": "Middling: Ivan Alexander had won back the Black Sea towns at Rusokastro (1332) and crushed Belaur's revolt, but the boyars and regional despots were strong and the realm was poorer than Serbia."
   },
@@ -599,8 +599,8 @@
     "overlord": "FRA",
     "empire": false,
     "regnal": "Odo IV",
-    "provinces": 19,
-    "population_k": 988,
+    "provinces": 20,
+    "population_k": 972,
     "strength": "Peer of France and the king's brother-in-law, with a well-run duchy (chambre des comptes at Dijon, baillis). Through his wife he held the imperial County of Burgundy, where Jean de Chalon-Arlay and Henri de Faucogney led the barons in arms against him in 1336-37, and the County of Artois inside the kingdom (given here as a French lordship)."
   },
   {
@@ -613,8 +613,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Fakhr al-Dawla Hasan II",
-    "provinces": 5,
-    "population_k": 185,
+    "provinces": 4,
+    "population_k": 169,
     "strength": "The last Bavandid line, ruling Amol and Sari; murdered 1349 by his own vassals (the Afrasiyabids)."
   },
   {
@@ -627,9 +627,23 @@
     "overlord": null,
     "empire": false,
     "regnal": "Andronikos III Palaiologos",
-    "provinces": 56,
-    "population_k": 1809,
+    "provinces": 53,
+    "population_k": 1848,
     "strength": "Moderate and shrinking: the emperor still had a tax system, salaried governors (kephalai) and a small army, but pronoia-holding magnates such as Kantakouzenos held vast estates, Asia was lost, and he paid tribute to Orhan for the last Bithynian towns."
+  },
+  {
+    "tag": "CAM",
+    "name": "Prince-Bishopric of Cambrai",
+    "adjective": "Cambrésien",
+    "region": "centre",
+    "realm_type": "theocracy",
+    "succession": "elective",
+    "overlord": null,
+    "empire": true,
+    "regnal": null,
+    "provinces": 1,
+    "population_k": 53,
+    "strength": "An imperial prince-bishopric in French-speaking country: the bishop is count of the Cambrésis, but the city has its own commune, the counts of Hainaut and the French king compete for influence, and Philip VI's garrisons will hold its castles in 1337-40."
   },
   {
     "tag": "CAS",
@@ -641,8 +655,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Alfonso XI",
-    "provinces": 103,
-    "population_k": 3229,
+    "provinces": 106,
+    "population_k": 3192,
     "strength": "A strong king at 25 after a ruinous minority: he had killed or broken the regency magnates (Juan el Tuerto 1326, Juan Alfonso de Haro 1334) and in 1336 besieged Juan Núñez de Lara in Lerma while Juan Manuel was in revolt. Royal power rested on the cities' militias and Cortes grants, the masterships of the military orders he could steer, and his favourites; great lords, the orders and the archbishops held much of the Meseta and the south. At war with Portugal since 1336; bound by the truce of 1334 with Granada and the Marinids, who had taken Gibraltar in 1333. Capital given as Burgos (the court was itinerant; Seville and Valladolid were as often its seat). Birth years of the illegitimate sons are approximate."
   },
   {
@@ -655,8 +669,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Changshi Khan",
-    "provinces": 123,
-    "population_k": 2560,
+    "provinces": 124,
+    "population_k": 2653,
     "strength": "The khan (1335-37/38) keeps his ordo in the Ili valley (Almaliq), off the map, and favours the steppe and its Christians and shamanists; Transoxiana's Muslim Turco-Mongol tribes (Qara'unas, Barlas, Jalayir, Arlat) obey him only nominally after Tarmashirin's fall (1334). Qarshi, Kebek's palace city, stands in as the in-map seat. The khanate splits into Moghulistan and a Transoxiana run by emirs in the 1340s."
   },
   {
@@ -675,7 +689,7 @@
   },
   {
     "tag": "CHO",
-    "name": "Chobanid partisans in eastern Anatolia",
+    "name": "Chobanid princes at Karahisar",
     "adjective": "Chobanid",
     "region": "south",
     "realm_type": "horde",
@@ -683,9 +697,9 @@
     "overlord": null,
     "empire": false,
     "regnal": "Shaykh Hasan-i Kuchak",
-    "provinces": 10,
-    "population_k": 300,
-    "strength": "A young fugitive prince with his father Temurtash's old following in eastern Rum; he holds no firm capital in 1337 (attribution of Erzurum and Erzincan to his party is a judgement). In 1338 he will raise a false Temurtash and drive Hasan Buzurg out of Tabriz."
+    "provinces": 1,
+    "population_k": 49,
+    "strength": "No state yet: Temurtash's young son and his brothers (Malik Ashraf among them) live at Karahisar in Eretna's Rum with what is left of their father's following. They hold no city on the day; in 1338 Hasan raises a slave as a false Temurtash, moves east, takes Erzurum, sacks Erzincan and drives Hasan Buzurg out of Tabriz (16 July 1338). Review: the gazetteer first gave this party Erzurum and Erzincan; reduced to the Karahisar refuge (low confidence) so that the fixed tag keeps a seat."
   },
   {
     "tag": "CHP",
@@ -697,8 +711,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 4,
-    "population_k": 210,
+    "provinces": 2,
+    "population_k": 118,
     "strength": "Rajput hill fortress lords who hold out against the Gujarat governors until 1484."
   },
   {
@@ -711,7 +725,7 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 3,
+    "provinces": 1,
     "population_k": 45,
     "strength": "Lord of Chur and the Engadine and Vinschgau rights, among Rhaetian free communities and the barons of Vaz, Werdenberg and Matsch."
   },
@@ -726,7 +740,7 @@
     "empire": false,
     "regnal": "Circassian princes (pshi)",
     "provinces": 6,
-    "population_k": 200,
+    "population_k": 226,
     "strength": "Many princely clans without a common ruler; nominally Christian; raided and taxed by the Horde in places, sold slaves to the Genoese."
   },
   {
@@ -739,8 +753,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Dietrich IX",
-    "provinces": 1,
-    "population_k": 36,
+    "provinces": 2,
+    "population_k": 63,
     "strength": "A small, rich Rhine county with tolls; looking for an heir."
   },
   {
@@ -754,7 +768,7 @@
     "empire": false,
     "regnal": "Suleyman Pasha",
     "provinces": 10,
-    "population_k": 339,
+    "population_k": 350,
     "strength": "An old bey (about seventy when Ibn Battuta met him in 1332) ruling Kastamonu and Sinop through his sons; copper and Black Sea trade."
   },
   {
@@ -767,8 +781,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Toirdhealbhach Ó Conchobhair, King of Connacht",
-    "provinces": 1,
-    "population_k": 39,
+    "provinces": 2,
+    "population_k": 48,
     "strength": "King 1324-1350 (with a break in 1342-43). After 1333 he contended with the Gaelicised Burkes for the lands of the murdered earl; his kingship was real only in Roscommon and the Sligo plains. Birth year unknown."
   },
   {
@@ -781,7 +795,7 @@
     "overlord": null,
     "empire": false,
     "regnal": "Hugh IV",
-    "provinces": 5,
+    "provinces": 4,
     "population_k": 180,
     "strength": "A strong feudal crown by Latin standards: a small Frankish baronage, a rich royal domain and Famagusta's customs. The king is titular king of Jerusalem and an active member of the naval leagues against the Turks."
   },
@@ -795,8 +809,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 24,
-    "population_k": 226,
+    "provinces": 29,
+    "population_k": 220,
     "strength": "A loose kingship around Jebel Marra; the Tunjur supplant it later. Very little is known."
   },
   {
@@ -809,8 +823,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Humbert II",
-    "provinces": 7,
-    "population_k": 236,
+    "provinces": 8,
+    "population_k": 246,
     "strength": "An imperial principality outside the kingdom, rich in Alpine tolls but deep in debt; its estates and the Briançonnais communities bargained hard (charter of the escartons 1343). Humbert II, childless since his son Andrew died in 1335, sold the succession to the French crown in 1349. Recurrent war with Savoy."
   },
   {
@@ -823,9 +837,9 @@
     "overlord": null,
     "empire": false,
     "regnal": "Muhammad bin Tughluq (Ulugh Khan Jauna)",
-    "provinces": 150,
-    "population_k": 4531,
-    "strength": "At its greatest extent and past its strength: the sultan assigns iqta's and governorships at will and is feared, but his projects (the move to Daulatabad, the token currency, the Khurasan and Qarachil expeditions) and the famine of 1335-37 have bred revolts (Ma'bar 1335, the Sammas c. 1333, Bengal and Vijayanagara 1336); governors who are recalled tend to rebel. Delhi itself is at 77.2 E, off the map: Lahore stands in as the in-map seat. No son; the nobles will choose his cousin Firuz in 1351."
+    "provinces": 178,
+    "population_k": 5754,
+    "strength": "At its greatest extent and past its strength: the sultan assigns iqta's and governorships at will and is feared, but his projects (the move to Daulatabad, the token currency, the Khurasan and Qarachil expeditions) and the famine of 1335-37 have bred revolts (Ma'bar 1335, the Sammas c. 1333, Vijayanagara 1336; Bengal breaks away in 1338); governors who are recalled tend to rebel. Delhi itself is at 77.2 E, off the map: Lahore stands in as the in-map seat. No son; the nobles will choose his cousin Firuz in 1351."
   },
   {
     "tag": "DEN",
@@ -837,8 +851,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 24,
-    "population_k": 825,
+    "provinces": 22,
+    "population_k": 780,
     "strength": "No crown at all: the kingdom is pawned piecemeal (North Jutland and Funen to Gerhard III of Holstein, Zealand, Lolland and Falster to John III), Scania and Blekinge sold to Sweden, Halland held by Magnus Eriksson's half-brothers, Bornholm by the archbishop of Lund, Estonia by its German vassals. The pawned lands are lordships of DEN with near-total autonomy."
   },
   {
@@ -851,8 +865,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 5,
-    "population_k": 133,
+    "provinces": 1,
+    "population_k": 48,
     "strength": "Rajput lords of Mount Abu, guardians of its Jain temples."
   },
   {
@@ -879,8 +893,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 4,
-    "population_k": 99,
+    "provinces": 5,
+    "population_k": 114,
     "strength": "An island trading sultanate living off pearls and Red Sea transit, balancing between Yemen, Egypt and the Bahr Negash."
   },
   {
@@ -907,8 +921,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 11,
-    "population_k": 158,
+    "provinces": 6,
+    "population_k": 100,
     "strength": "Ritual senior of the Hausa states, politically small."
   },
   {
@@ -922,7 +936,7 @@
     "empire": false,
     "regnal": null,
     "provinces": 3,
-    "population_k": 23,
+    "population_k": 28,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
   {
@@ -935,8 +949,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 2,
-    "population_k": 47,
+    "provinces": 1,
+    "population_k": 36,
     "strength": "An episcopal state facing Pskov, with the Hanse town of Dorpat on the Novgorod road."
   },
   {
@@ -949,8 +963,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Cormac mac Domhnaill Óig, Mac Cárthaigh Mór",
-    "provinces": 2,
-    "population_k": 59,
+    "provinces": 1,
+    "population_k": 25,
     "strength": "King of Desmond 1325-1359, overlord of the MacCarthy Reagh and other south Munster septs, in uneasy balance with the FitzGerald earl of Desmond. Birth year unknown."
   },
   {
@@ -964,7 +978,7 @@
     "empire": false,
     "regnal": "Ó Raghallaigh, King of East Breifne",
     "provinces": 1,
-    "population_k": 31,
+    "population_k": 30,
     "strength": "The O'Reillys of Cavan. Who was king in 1337 is uncertain (Maol Sheachlainn is attested c. 1328; Risteard later). Birth year unknown."
   },
   {
@@ -977,8 +991,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 1,
-    "population_k": 57,
+    "provinces": 2,
+    "population_k": 61,
     "strength": "A small see in the Altmühl valley, opposed to Louis IV."
   },
   {
@@ -992,7 +1006,7 @@
     "empire": false,
     "regnal": "Ó Cearbhaill (name uncertain)",
     "provinces": 1,
-    "population_k": 26,
+    "population_k": 30,
     "strength": "The O'Carrolls of Éile (south Offaly, north Tipperary), with the O'Kennedys of Ormond pressing on the Butler lands; the chief's name in 1337 is not known to us."
   },
   {
@@ -1005,8 +1019,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Edward III",
-    "provinces": 115,
-    "population_k": 5550,
+    "provinces": 116,
+    "population_k": 5641,
     "strength": "Strong for the West: one common law, sheriffs and royal justices in every shire, the Exchequer, the wool customs and armies raised by contract. But direct taxes and wool subsidies needed Parliament's consent, the king borrowed heavily (Bardi, Peruzzi, William de la Pole), and royal writs did not run in the palatinates (Durham, Chester) or the Welsh March. Edward, 24, had ruled in person since seizing Mortimer in 1330; the war in Scotland was draining him. Ireland's colony was shrinking before Gaelic recovery and Gaelicised lords. William of Hatfield, born December 1336, died early in 1337; Joan was born December 1333 or January 1334; Philippa's birth year is given as c. 1310-1315."
   },
   {
@@ -1033,9 +1047,9 @@
     "overlord": "JAL",
     "empire": false,
     "regnal": "Ala al-Din Eretna",
-    "provinces": 38,
-    "population_k": 1144,
-    "strength": "An Uyghur officer left in charge of Anatolia by the Ilkhans, governing for Hasan Buzurg's khan with Mongol tribal troops (Samaghar, Chavdar) and the old Seljuk towns; he is drifting toward independence (Mamluk recognition 1339-40, the title of sultan 1341-43). The Mongol emirs and the town brotherhoods (Ahis of Ankara) are partners, not subjects."
+    "provinces": 47,
+    "population_k": 1403,
+    "strength": "An Uyghur officer left in charge of Anatolia by the Ilkhans, governing for Hasan Buzurg's khan with Mongol tribal troops (Samaghar, Chavdar) and the old Seljuk towns, from Ankara to Erzincan and Erzurum (the Ilkhanid province of Rum); he is drifting toward independence (Mamluk recognition 1339-40, the title of sultan 1341-43). The Mongol emirs and the town brotherhoods (Ahis of Ankara) are partners, not subjects."
   },
   {
     "tag": "ERF",
@@ -1048,7 +1062,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 1,
-    "population_k": 98,
+    "population_k": 87,
     "strength": "With about 20,000 people the largest town of central Germany, nominally under the archbishop of Mainz but ruled by its council, which owns a territory of some 80 villages and hires its own troops; woad trade."
   },
   {
@@ -1061,8 +1075,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Amda Seyon I (Gebre Mesqel)",
-    "provinces": 75,
-    "population_k": 1785,
+    "provinces": 78,
+    "population_k": 1789,
     "strength": "A warrior king with a moving court and a royal army of regiments (chewa) settled on conquered land; he crushed the Muslim sultanates in 1332 and imposes governors on Tigray, Gojjam and Damot. But provinces are held by hereditary lords who revolt when he is far away (Tigray in the 1320s), and his reach ends where his camp is. Princes of the blood are kept on Amba Geshen. The capital is a stand-in: the itinerant court moved mostly in Shewa, just south of the map edge (10 N)."
   },
   {
@@ -1075,8 +1089,8 @@
     "overlord": "PAP",
     "empire": false,
     "regnal": "Obizzo III",
-    "provinces": 7,
-    "population_k": 397,
+    "provinces": 4,
+    "population_k": 257,
     "strength": "Papal vicar in Ferrara for a heavy census since 1332, master of Modena since 1336, Rovigo and the Polesine; joined the league against Verona."
   },
   {
@@ -1090,7 +1104,7 @@
     "empire": false,
     "regnal": "Ruaidhrí Mág Uidhir, King of Fir Manach",
     "provinces": 1,
-    "population_k": 24,
+    "population_k": 21,
     "strength": "Lake-country lordship of the Maguires. The king's name (Ruaidhrí, 1327-1338) is from memory of the annals and uncertain. Birth year unknown."
   },
   {
@@ -1103,7 +1117,7 @@
     "overlord": "FRA",
     "empire": false,
     "regnal": "Louis I (of Nevers)",
-    "provinces": 10,
+    "provinces": 9,
     "population_k": 766,
     "strength": "The weakest prince at home: restored by French arms at Cassel (1328), Count Louis depended on Philip VI against his own subjects. Ghent, Bruges and Ypres, the Three Members, governed themselves and their hinterlands and lived from English wool, which Edward III embargoed on 12 August 1336; the count's arrest of English merchants that autumn showed where he stood. Walloon Flanders (Lille, Douai, Orchies) had been royal since 1312; Imperial Flanders (Aalst, Waas, the Four Ambachten) was held of the Empire."
   },
@@ -1117,8 +1131,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 8,
-    "population_k": 456,
+    "provinces": 11,
+    "population_k": 559,
     "strength": "The richest city in Christendom (about 90,000 people by Villani's count), wool cloth and the Bardi, Peruzzi and Acciaiuoli banks that finance kings. Its wars (Lucca, Arezzo) are fought by hired companies; allied with Venice against Verona since 1336."
   },
   {
@@ -1132,7 +1146,7 @@
     "empire": false,
     "regnal": "Francesco II",
     "provinces": 1,
-    "population_k": 69,
+    "population_k": 56,
     "strength": "Ghibelline lord of Forlì and Cesena, the papacy's stubbornest enemy in Romagna."
   },
   {
@@ -1146,7 +1160,7 @@
     "empire": false,
     "regnal": "Philip VI",
     "provinces": 262,
-    "population_k": 14408,
+    "population_k": 14451,
     "strength": "Rich and prestigious but thin in reach. The royal domain covered most of the north, Champagne and Languedoc through baillis and sénéchaux, yet the great fiefs (Guyenne, Brittany, Flanders, Burgundy, Foix-Béarn, Armagnac) ran their own affairs, and the king could not tax without bargaining with assemblies, towns and lords case by case; there was no standing army until 1445. Philip's title, chosen by the barons in 1328 over Edward III and Joan of Navarre, was new. In 1336 he moved the crusade fleet from Marseille to the Norman ports and in December demanded the surrender of Robert of Artois from Edward; the confiscation of Gascony came on 24 May 1337."
   },
   {
@@ -1159,7 +1173,7 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 6,
+    "provinces": 7,
     "population_k": 280,
     "strength": "No count at all: the 'Frisian freedom' of districts between the Vlie and the Weser; Holland claims the land west of the Lauwers, Groningen dominates its Ommelanden, and chieftains are building stone houses."
   },
@@ -1188,7 +1202,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 2,
-    "population_k": 90,
+    "population_k": 157,
     "strength": "A large abbatial territory; the townsmen of Fulda rose against the abbot in 1331 and were crushed."
   },
   {
@@ -1201,8 +1215,8 @@
     "overlord": "KNM",
     "empire": false,
     "regnal": null,
-    "provinces": 12,
-    "population_k": 75,
+    "provinces": 5,
+    "population_k": 77,
     "strength": "A string of oases on the Kanem road under Kanem's overlordship in the 13th-14th centuries; the Sayfawa's grip is fading."
   },
   {
@@ -1215,7 +1229,7 @@
     "overlord": "GOL",
     "empire": false,
     "regnal": "Yuri II Boleslav",
-    "provinces": 35,
+    "provinces": 32,
     "population_k": 1020,
     "strength": "Weak: the prince ruled with and against a strong boyar council led by Dmytro Dedko; the khan claimed the right to confirm the prince; Poland, Hungary and Lithuania all had claims."
   },
@@ -1229,8 +1243,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 8,
-    "population_k": 104,
+    "provinces": 7,
+    "population_k": 92,
     "strength": "Northernmost Hausa state, in contact with the Tuareg of the Air."
   },
   {
@@ -1258,7 +1272,7 @@
     "empire": true,
     "regnal": "Reginald II",
     "provinces": 5,
-    "population_k": 289,
+    "population_k": 262,
     "strength": "Rich from Rhine tolls and the pledged imperial town of Nijmegen; brother-in-law of Edward III and soon his paymaster in the Low Countries alliance; an able prince with turbulent nobles (Heeckeren and Bronckhorst)."
   },
   {
@@ -1271,8 +1285,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 12,
-    "population_k": 607,
+    "provinces": 16,
+    "population_k": 714,
     "strength": "Ghibelline nobles have ruled since King Robert's Guelf lordship ended in 1335; Guelf exiles (Grimaldi, Fieschi) hold Monaco and stretches of the Rivieras. A great sea power with weak central institutions: the colonies and fleets belong to families and companies."
   },
   {
@@ -1285,8 +1299,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "George V the Brilliant",
-    "provinces": 24,
-    "population_k": 890,
+    "provinces": 26,
+    "population_k": 865,
     "strength": "Strong for Georgia: George V reunited the kingdom, appointed the atabeg of Samtskhe and legislated for the mountain lords; the eristavis remained hereditary and powerful."
   },
   {
@@ -1314,7 +1328,7 @@
     "empire": false,
     "regnal": null,
     "provinces": 3,
-    "population_k": 84,
+    "population_k": 86,
     "strength": "One of several Gilani lordships in the forests, never subdued by the Mongols for long."
   },
   {
@@ -1327,8 +1341,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 4,
-    "population_k": 29,
+    "provinces": 6,
+    "population_k": 62,
     "strength": "A mountain kingdom with vassal valleys (Hunza, Nagar); still largely Buddhist and Hindu."
   },
   {
@@ -1341,8 +1355,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 4,
-    "population_k": 78,
+    "provinces": 2,
+    "population_k": 64,
     "strength": "Zaydi lords east of the Sefid Rud; the Kar-Kiya sayyids take over later in the century."
   },
   {
@@ -1355,8 +1369,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 19,
-    "population_k": 154,
+    "provinces": 18,
+    "population_k": 138,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
   {
@@ -1383,8 +1397,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Mokhdaji Gohil",
-    "provinces": 6,
-    "population_k": 194,
+    "provinces": 4,
+    "population_k": 148,
     "strength": "A Rajput sea-raider of the Gulf of Cambay; killed by Muhammad bin Tughluq's army in 1347."
   },
   {
@@ -1397,8 +1411,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Özbeg Khan (Muhammad Özbeg)",
-    "provinces": 207,
-    "population_k": 2673,
+    "provinces": 204,
+    "population_k": 2590,
     "strength": "At its height: the khan confirmed the Rus princes by patent and took their tribute, ruled the steppe through Chinggisid princes and begs with their tümens, and drew customs from Sarai, Urgench, Azak and Caffa; the left wing and the Rus lands were ruled indirectly."
   },
   {
@@ -1425,9 +1439,9 @@
     "overlord": null,
     "empire": true,
     "regnal": "John Henry IV",
-    "provinces": 2,
-    "population_k": 79,
-    "strength": "A minor under the guardianship of his mother and uncle; the county is scattered from the Pustertal and Lienz to Gorizia and inner Istria (Pazin), quarrelling with the patriarch of Aquileia and Venice."
+    "provinces": 4,
+    "population_k": 135,
+    "strength": "A minor under the guardianship of his mother (his uncle and co-guardian Albert II died in 1327); the county is scattered from the Pustertal and Lienz to Gorizia and inner Istria (Pazin), quarrelling with the patriarch of Aquileia and Venice."
   },
   {
     "tag": "GRA",
@@ -1440,7 +1454,7 @@
     "empire": false,
     "regnal": "Yusuf I",
     "provinces": 10,
-    "population_k": 321,
+    "population_k": 350,
     "strength": "Sultan since his brother Muhammad IV's murder in August 1333, aged 15, ruling through the hajib Ridwan and his grandmother Fatima. Granada's strength was its fortified frontier, its dense irrigated economy and the North African Volunteers of the Faith; the sultan's household troops and appointed governors made him stronger at home than a Christian king, but he leaned on the Marinids, who held Algeciras, Ronda, Marbella and (since 1333) Gibraltar. Bound by the four-year truce of Fez (26 February 1334) with Castile and the Marinids. No children yet (Muhammad V b. 1339)."
   },
   {
@@ -1453,8 +1467,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Yakub I",
-    "provinces": 8,
-    "population_k": 397,
+    "provinces": 11,
+    "population_k": 411,
     "strength": "Once the overlord of the western marches (Philadelphia pays it tribute since 1314); still the largest inland beylik of the west, rich in alum, with smaller beyliks (Sahib Ata, Ladik) in its orbit."
   },
   {
@@ -1467,8 +1481,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 45,
-    "population_k": 454,
+    "provinces": 48,
+    "population_k": 491,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
   {
@@ -1481,8 +1495,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Amadeus III",
-    "provinces": 1,
-    "population_k": 44,
+    "provinces": 2,
+    "population_k": 73,
     "strength": "Count of the Genevois (not of the city, which belongs to its bishop); Savoy's rival, squeezed between Savoy and the Dauphiné."
   },
   {
@@ -1495,8 +1509,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Abu Yahya Abu Bakr II al-Mutawakkil",
-    "provinces": 63,
-    "population_k": 2390,
+    "provinces": 61,
+    "population_k": 2090,
     "strength": "He reunited Tunis and Bejaia (1318) and rules through his sons as governors of Bejaia, Constantine, Bone and the Jarid. Real power in the south and the steppe lies with hereditary local houses (Banu Muzni of Biskra, Banu Makki of Gabes, Banu Yamlul of Tozeur, the Banu Thabit who made Tripoli their own) and with the Arab tribes (the Ku'ub of Hamza ibn Umar, the Dawawida), who are bought with iqta's and broken only by campaigns. The Marinid alliance (his daughter married Abu al-Hasan) protects him from Tlemcen."
   },
   {
@@ -1509,8 +1523,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "William I of Hainaut (William III of Holland)",
-    "provinces": 13,
-    "population_k": 665,
+    "provinces": 10,
+    "population_k": 612,
     "strength": "Count of Hainaut, Holland and Zeeland and lord of Frisia since 1304: a broker whose daughters married the emperor and Edward III. Holland's towns (Dordrecht, Haarlem, Leiden, Delft) and nobles still follow the count; the Hook and Cod split lay ahead. Hainaut is the ancestral county, French in speech."
   },
   {
@@ -1523,8 +1537,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 3,
-    "population_k": 100,
+    "provinces": 2,
+    "population_k": 125,
     "strength": "A Welf bishop at feud with Magdeburg and the Harz counts."
   },
   {
@@ -1538,7 +1552,7 @@
     "empire": false,
     "regnal": null,
     "provinces": 3,
-    "population_k": 227,
+    "population_k": 230,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn. They raid Trebizond's coast and live beside the Genoese of Simisso."
   },
   {
@@ -1551,7 +1565,7 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 11,
+    "provinces": 10,
     "population_k": 180,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn. Rasulid governors appear at al-Shihr from time to time."
   },
@@ -1565,8 +1579,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Berthold VII",
-    "provinces": 1,
-    "population_k": 58,
+    "provinces": 2,
+    "population_k": 75,
     "strength": "Louis IV's chief counsellor and once guardian of his son in Brandenburg; holds Coburg's 'New Lordship'; respected far above the size of his county."
   },
   {
@@ -1579,8 +1593,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Henry II 'the Iron'",
-    "provinces": 6,
-    "population_k": 281,
+    "provinces": 8,
+    "population_k": 216,
     "strength": "Landgrave since 1328; won the war of 1328-35 against the archbishop of Mainz over Hessian lands; hard and thrifty, as his name says."
   },
   {
@@ -1621,8 +1635,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 5,
-    "population_k": 84,
+    "provinces": 4,
+    "population_k": 81,
     "strength": "A surviving Ayyubid principality among Kurdish tribes."
   },
   {
@@ -1635,8 +1649,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Gerhard III",
-    "provinces": 2,
-    "population_k": 113,
+    "provinces": 1,
+    "population_k": 80,
     "strength": "'The Great Count': the strongest man in Denmark, holding North Jutland and Funen in pawn for the crown's debts and his nephew's duchy of Schleswig in tutelage; beat the Danish nobles at Taphede (1334). Hated by Jutish peasants; murdered at Randers in 1340."
   },
   {
@@ -1649,8 +1663,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Ishak Bey (Abu Ishaq)",
-    "provinces": 9,
-    "population_k": 239,
+    "provinces": 8,
+    "population_k": 220,
     "strength": "Restored after the Mongol governor Temurtash killed its bey (1324); a lakeland beylik squeezed by Karaman and Germiyan."
   },
   {
@@ -1677,8 +1691,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Qutb al-Din Tahamtan II",
-    "provinces": 14,
-    "population_k": 193,
+    "provinces": 13,
+    "population_k": 169,
     "strength": "Master of the Gulf's sea trade from an island town, with a fleet and a governor at Qalhat; strong at sea, dependent on mainland lords (Lar, Kerman) for food and water, and riven by brothers' rivalries."
   },
   {
@@ -1691,7 +1705,7 @@
     "overlord": null,
     "empire": false,
     "regnal": "Charles I (Charles Robert)",
-    "provinces": 100,
+    "provinces": 98,
     "population_k": 2830,
     "strength": "Strong: having broken the oligarchs by 1321, Charles ruled through magnates who held counties and castles as revocable honors, reformed the mines and minted the gold florin; the Croatian lords and the Transylvanian Saxons and Székelys kept wide autonomy."
   },
@@ -1705,8 +1719,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Rukn al-Din Yusuf Shah II",
-    "provinces": 10,
-    "population_k": 196,
+    "provinces": 12,
+    "population_k": 190,
     "strength": "Atabegs of the Bakhtiari mountains, patrons of Idhaj; their reach into Khuzistan is uncertain."
   },
   {
@@ -1719,8 +1733,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 4,
-    "population_k": 180,
+    "provinces": 2,
+    "population_k": 108,
     "strength": "A Rajput hill state on Gujarat's north-east edge."
   },
   {
@@ -1733,8 +1747,8 @@
     "overlord": "ETH",
     "empire": false,
     "regnal": "Jamal ad-Din I",
-    "provinces": 26,
-    "population_k": 321,
+    "provinces": 18,
+    "population_k": 170,
     "strength": "Installed by Amda Seyon in 1332 in place of his brother Sabr ad-Din; a tributary who must keep the Muslim towns and the Zeila trade in line. The chronicles disagree whether a further brother, Nasr ad-Din, replaced him in the 1330s."
   },
   {
@@ -1748,7 +1762,7 @@
     "empire": false,
     "regnal": null,
     "provinces": 4,
-    "population_k": 120,
+    "population_k": 92,
     "strength": "A small textile town and its district, dependent on Germiyan."
   },
   {
@@ -1761,8 +1775,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Ghiyath al-Din Kay Khusraw",
-    "provinces": 23,
-    "population_k": 658,
+    "provinces": 24,
+    "population_k": 652,
     "strength": "Heirs of the Ilkhans' estate managers in Fars, who turned the crown lands (inju) into their own; brothers fight each other and the Chobanid Pir Husayn will take Shiraz in 1339. The Shirazi notables and Shul and Lur chiefs decide who holds the city."
   },
   {
@@ -1789,8 +1803,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Hasan Buzurg (Shaykh Hasan the Great)",
-    "provinces": 90,
-    "population_k": 2148,
+    "provinces": 85,
+    "population_k": 2067,
     "strength": "The strongest Mongol emir after Abu Sa'id's death: he beat Ali Padshah and Musa (24 July 1336) and enthroned the Chinggisid Muhammad Khan at Tabriz. He rules through the Mongol tumen commanders and the old Ilkhanid bureaucracy, but each emir weighs him against the Chobanids and Togha Temur; in 1337 he loses Sultaniyya and in 1338 Tabriz. Khans are puppets chosen by whichever emir holds the army."
   },
   {
@@ -1804,7 +1818,7 @@
     "empire": false,
     "regnal": "Henry I",
     "provinces": 2,
-    "population_k": 69,
+    "population_k": 61,
     "strength": "Duke of Jawor and Lwówek with the Lusatian towns of Lubań and Zittau; not yet a Bohemian vassal on 1 January 1337."
   },
   {
@@ -1817,8 +1831,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 6,
-    "population_k": 120,
+    "provinces": 4,
+    "population_k": 132,
     "strength": "Hill rajas between Kashmir and the Punjab plain."
   },
   {
@@ -1831,7 +1845,7 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 11,
+    "provinces": 13,
     "population_k": 250,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
@@ -1846,7 +1860,7 @@
     "empire": false,
     "regnal": null,
     "provinces": 11,
-    "population_k": 160,
+    "population_k": 153,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
   {
@@ -1859,8 +1873,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 10,
-    "population_k": 116,
+    "provinces": 6,
+    "population_k": 120,
     "strength": "Shi'i Arab emirs of the Banu Uqayl tradition; they pay Hormuz when its fleet comes."
   },
   {
@@ -1873,7 +1887,7 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 8,
+    "provinces": 9,
     "population_k": 150,
     "strength": "Desert Rajputs living off the Sind-Ganges caravans; sacked by the Khaljis (c. 1299)."
   },
@@ -1887,8 +1901,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "William V",
-    "provinces": 1,
-    "population_k": 78,
+    "provinces": 4,
+    "population_k": 102,
     "strength": "Count since 1328, made margrave by Louis IV in August 1336; brother-in-law of the emperor and of Edward III, brother of the archbishop of Cologne. Acquisitive and well connected."
   },
   {
@@ -1902,7 +1916,7 @@
     "empire": false,
     "regnal": "utsmi",
     "provinces": 1,
-    "population_k": 107,
+    "population_k": 106,
     "strength": "A small Muslim principality with Christian and Jewish subjects."
   },
   {
@@ -1915,9 +1929,9 @@
     "overlord": null,
     "empire": false,
     "regnal": "Sarkin Kano",
-    "provinces": 7,
-    "population_k": 122,
-    "strength": "The sarki rules the walled town and its farmland with titled officials; Islam is a court and trader religion (Wangara clerics arrive under his successor Yaji). Kano Chronicle dates are schematic."
+    "provinces": 8,
+    "population_k": 138,
+    "strength": "The sarki rules the walled town and its farmland with titled officials; Islam is a court and trader religion (Wangara clerics arrive under Yaji, 1349-85, two reigns later). Kano Chronicle dates are schematic."
   },
   {
     "tag": "KAR",
@@ -1929,7 +1943,7 @@
     "overlord": null,
     "empire": false,
     "regnal": "Bedreddin Ibrahim Bey",
-    "provinces": 16,
+    "provinces": 15,
     "population_k": 470,
     "strength": "Claims the Seljuk inheritance and holds Konya since 1328-29; strong among the Turcoman tribes of the Taurus, but the dynasty is a set of brothers and cousins each with a town (Ermenek, Konya, Alanya), and the Mamluks are its patrons and occasional enemies."
   },
@@ -1958,7 +1972,7 @@
     "empire": false,
     "regnal": null,
     "provinces": 1,
-    "population_k": 12,
+    "population_k": 13,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
   {
@@ -1971,7 +1985,7 @@
     "overlord": "GOL",
     "empire": false,
     "regnal": "Fyodor of Kyiv",
-    "provinces": 11,
+    "provinces": 12,
     "population_k": 220,
     "strength": "Weak: a reduced principality paying tribute to the Horde under a baskak's eye while tied to Lithuania by its prince."
   },
@@ -1985,7 +1999,7 @@
     "overlord": "NOV",
     "empire": false,
     "regnal": "Komi elders",
-    "provinces": 6,
+    "provinces": 7,
     "population_k": 26,
     "strength": "Clan elders paying fur tribute to Novgorod; Christian mission only from 1379."
   },
@@ -2000,7 +2014,7 @@
     "empire": false,
     "regnal": "Grand Master",
     "provinces": 3,
-    "population_k": 59,
+    "population_k": 56,
     "strength": "An elective master over a convent of knights from every Latin nation; rich from the Templar estates, it governs Greek islanders through its castellanies and fiefs, and fights the Menteshe and Aydin corsairs."
   },
   {
@@ -2013,8 +2027,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Mai Salmama",
-    "provinces": 32,
-    "population_k": 494,
+    "provinces": 31,
+    "population_k": 496,
     "strength": "The mai rules through titled kin and slave officials and commands the Kawar and Fezzan routes on paper; the dynasty is in a run of short reigns (Lange: four mais between 1335 and 1342) and its Bulala kinsmen will drive it from Kanem later in the century. Chronology after Lange; other lists differ."
   },
   {
@@ -2028,7 +2042,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 1,
-    "population_k": 115,
+    "population_k": 97,
     "strength": "The largest city of the Empire (about 40,000), free of its archbishop in practice since 1288; a closed patriciate rules; the Rhine staple and the Hanse's western hub. Little land beyond its walls."
   },
   {
@@ -2041,8 +2055,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 8,
-    "population_k": 468,
+    "provinces": 6,
+    "population_k": 379,
     "strength": "Elector and duke in Westphalia; inherited crushing debts from his predecessors' wars and spent his reign buying back pledged castles and tolls; resides at Bonn and Brühl because the city of Cologne has been free of its archbishop since Worringen (1288)."
   },
   {
@@ -2055,8 +2069,8 @@
     "overlord": "GOL",
     "empire": false,
     "regnal": "Andrei Mstislavich",
-    "provinces": 2,
-    "population_k": 40,
+    "provinces": 3,
+    "population_k": 66,
     "strength": "Weak: one of the small upper Oka principalities of the Chernigov house, under the Horde."
   },
   {
@@ -2069,8 +2083,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 24,
-    "population_k": 277,
+    "provinces": 23,
+    "population_k": 305,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
   {
@@ -2083,8 +2097,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 14,
-    "population_k": 180,
+    "provinces": 15,
+    "population_k": 193,
     "strength": "A Mongol governor holding the old Qutlugh-Khanid province with little support; Mubariz al-Din of Yazd takes it in 1340."
   },
   {
@@ -2097,7 +2111,7 @@
     "overlord": null,
     "empire": false,
     "regnal": "Demir Khan",
-    "provinces": 11,
+    "provinces": 9,
     "population_k": 300,
     "strength": "Split between brothers (Demirhan at Balikesir, Yahshi at Bergama) whose quarrels will let the Ottomans annex it c. 1345; its frontier captains (Haci Ilbey, Evrenos) are the ones who matter at sea and in Thrace."
   },
@@ -2111,8 +2125,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Mu'izz al-Din Husayn",
-    "provinces": 24,
-    "population_k": 372,
+    "provinces": 26,
+    "population_k": 380,
     "strength": "A Ghurid-Tajik dynasty of Mongol clients, strong in Herat and Ghur behind their walls; the Khurasani Mongol emirs and their own Ghurid chiefs (Isfizar) contest every district."
   },
   {
@@ -2125,8 +2139,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Udayanadeva",
-    "provinces": 8,
-    "population_k": 400,
+    "provinces": 10,
+    "population_k": 515,
     "strength": "A weak king who fled the Mongol raid of 1320; his queen Kota Rani and the minister Shah Mir hold the real power, and the Damara landholders defy them both. Shah Mir takes the throne in 1339."
   },
   {
@@ -2139,8 +2153,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 5,
-    "population_k": 78,
+    "provinces": 6,
+    "population_k": 94,
     "strength": "A Hausa town-kingdom on the caravan route to the Air and the Fezzan."
   },
   {
@@ -2153,8 +2167,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Eberhard II",
-    "provinces": 2,
-    "population_k": 95,
+    "provinces": 1,
+    "population_k": 23,
     "strength": "A cadet line of the Habsburgs holding Burgdorf, Thun and the Emmental lordships in Burgundian Switzerland, deep in debt and drifting into Bern's orbit; sold piece by piece to Bern by 1384."
   },
   {
@@ -2168,7 +2182,7 @@
     "empire": false,
     "regnal": "shamkhal",
     "provinces": 1,
-    "population_k": 63,
+    "population_k": 6,
     "strength": "A Muslim highland principality, the 'ghazi' outpost against the Christian and pagan highlanders."
   },
   {
@@ -2210,7 +2224,7 @@
     "empire": true,
     "regnal": "Eric I",
     "provinces": 2,
-    "population_k": 49,
+    "population_k": 27,
     "strength": "The junior Saxon duchy on the lower Elbe, split with the Bergedorf-Mölln line; claims the Saxon electoral vote against Wittenberg; Hadeln on the Elbe mouth is its exclave."
   },
   {
@@ -2224,7 +2238,7 @@
     "empire": true,
     "regnal": "Henry XIV",
     "provinces": 8,
-    "population_k": 392,
+    "population_k": 297,
     "strength": "Duke at Landshut since 1310; his co-dukes Otto IV (d. 1334) and Henry XV (d. 1333) are dead, so he rules alone. Leaned on his father-in-law John of Bohemia against the emperor. The estates hold the Ottonian Handfeste (1311), which sold them low justice for taxes. Died 1339; Lower Bavaria passed to Louis IV in 1340."
   },
   {
@@ -2237,8 +2251,8 @@
     "overlord": "BOH",
     "empire": false,
     "regnal": "Bolesław III 'the Generous'",
-    "provinces": 2,
-    "population_k": 88,
+    "provinces": 3,
+    "population_k": 94,
     "strength": "A spendthrift who pawned towns and land; did homage to John of Bohemia in 1329."
   },
   {
@@ -2252,7 +2266,7 @@
     "empire": false,
     "regnal": "Domhnall mac Airt, King of Leinster",
     "provinces": 1,
-    "population_k": 23,
+    "population_k": 21,
     "strength": "MacMurrough kingship of the Leinster uplands (Ferns, the Blackstairs), drawing a fee from the Dublin government to keep the peace; reign dates 1323-1338 from the king lists. Birth year unknown."
   },
   {
@@ -2265,8 +2279,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 6,
-    "population_k": 290,
+    "provinces": 5,
+    "population_k": 299,
     "strength": "Bishop against his own towns: the Peace of Fexhe (1316) binds him to rule with the 'sense of the country' (chapter, nobles and towns). Claims the county of Loon since its count died in January 1336."
   },
   {
@@ -2280,7 +2294,7 @@
     "empire": false,
     "regnal": "Gediminas",
     "provinces": 46,
-    "population_k": 1023,
+    "population_k": 1025,
     "strength": "Strong personal rule: Gediminas led the army, held Vilnius and Trakai directly and placed sons and brothers in Vitebsk, Polotsk, Pinsk and the Ruthenian towns; a pagan ruler over a mostly Orthodox Ruthenian majority, at constant war with the Teutonic and Livonian Orders."
   },
   {
@@ -2294,7 +2308,7 @@
     "empire": false,
     "regnal": null,
     "provinces": 12,
-    "population_k": 210,
+    "population_k": 222,
     "strength": "The Order's Livonian branch, electing its own master with the Grand Master's confirmation; Eberhard forced the city of Riga to submit in 1330 and dominates the archbishop's lands; wars with Lithuania and Pskov."
   },
   {
@@ -2307,8 +2321,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Rudolph (Raoul)",
-    "provinces": 6,
-    "population_k": 194,
+    "provinces": 7,
+    "population_k": 250,
     "strength": "A young duke tied to France (he would die at Crécy); the Lorraine nobility, the bishops of Metz, Toul and Verdun and the city of Metz hem him in. German-speaking in the north-east, French-speaking elsewhere."
   },
   {
@@ -2336,7 +2350,7 @@
     "empire": false,
     "regnal": "Izz al-Din Husayn",
     "provinces": 7,
-    "population_k": 94,
+    "population_k": 91,
     "strength": "Tribal atabegs of the Lur mountains; identity of the ruler in 1337 uncertain."
   },
   {
@@ -2350,7 +2364,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 1,
-    "population_k": 54,
+    "population_k": 52,
     "strength": "Head of the Hanse and of the Wendish towns; about 20,000 people; imperial city since 1226. Its fleet and money matter in every Baltic war; it lives under the protection, and the threat, of Holstein and Denmark."
   },
   {
@@ -2363,8 +2377,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Otto III",
-    "provinces": 5,
-    "population_k": 188,
+    "provinces": 4,
+    "population_k": 183,
     "strength": "Joint Welf dukes of Lüneburg; the salt town of Lüneburg is rich and nearly free."
   },
   {
@@ -2377,7 +2391,7 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 3,
+    "provinces": 4,
     "population_k": 240,
     "strength": "A rich see on the middle Elbe; the city of Magdeburg killed Otto's predecessor in 1325 and governs itself; Halle with its salt is the archbishop's other great town."
   },
@@ -2391,8 +2405,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 5,
-    "population_k": 398,
+    "provinces": 10,
+    "population_k": 596,
     "strength": "Archchancellor of the Empire, but his lands (Rheingau, Aschaffenburg, the Eichsfeld, enclaves in Hesse and Thuringia, lordship over Erfurt) are scattered and pledged, and the city of Mainz governs itself. Sided with Louis IV and was deposed by the pope in 1346."
   },
   {
@@ -2405,7 +2419,7 @@
     "overlord": "ARA",
     "empire": false,
     "regnal": "James III",
-    "provinces": 8,
+    "provinces": 6,
     "population_k": 205,
     "strength": "A small, rich realm in pieces: the Balearics, Roussillon-Cerdagne and, held of France, Montpellier and the Carladès. Its kings owed homage to Aragon (1279); James III delayed doing it to Peter IV until 1339 and was dispossessed in 1343-44. Revenue from Perpignan's cloth and the Majorcan trade, little military weight. Residence mostly at Perpignan."
   },
@@ -2419,8 +2433,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Mansa Musa I",
-    "provinces": 201,
-    "population_k": 3485,
+    "provinces": 194,
+    "population_k": 3494,
     "strength": "At the height of its reach (from Takrur and Kaabu to Gao), but much of it is held through vassal kings (Takrur, Jolof, Diara, Mema, the za of Gao) and governors (farba) at Walata and Timbuktu; succession is disputed between brothers and sons of the Keita line. Mansa Musa (death date disputed: 1332 by a reign-sum in Ibn Khaldun, 1337 preferred by Levtzion and later scholars; this gazetteer has him alive on 1 January 1337)."
   },
   {
@@ -2433,8 +2447,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "al-Malik al-Nasir Nasir al-Din Muhammad",
-    "provinces": 163,
-    "population_k": 6259,
+    "provinces": 155,
+    "population_k": 6280,
     "strength": "In his third reign al-Nasir is the strongest sultan the Mamluks ever had: he abolished the viceroyalty, resurveyed the land (rawk of 1313-25) and took most of Egypt's iqta revenue into the sultan's hand, and he makes and breaks emirs at will. Yet the system is the emirs': Syria is run by Tankiz as viceroy, grants are revocable but the great households (Qawsun, Bashtak) are rich enough to make the next sultan, and his eight sons will be enthroned and deposed by them in 1341-61. Hereditary in the Qalawunid line, chosen in practice by the emirs."
   },
   {
@@ -2447,8 +2461,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Luigi I",
-    "provinces": 2,
-    "population_k": 155,
+    "provinces": 4,
+    "population_k": 287,
     "strength": "Overthrew the Bonacolsi in 1328 with Scaliger help, took Reggio in 1335; shares power with his grown sons."
   },
   {
@@ -2461,9 +2475,23 @@
     "overlord": null,
     "empire": false,
     "regnal": "Abu al-Hasan Ali",
-    "provinces": 118,
-    "population_k": 3815,
+    "provinces": 107,
+    "population_k": 3224,
     "strength": "Strong for a Maghrebi sultan: a large standing army of Zenata clans, Arab tribal contingents, Andalusi archers and a Christian militia, paid from the gold trade and grants of tax revenue that the sultan revokes at will. But every governorate is a prince or a tribe, princes rebel (his brother Abu Ali at Sijilmasa, executed 1333; his son Abu Abd al-Rahman will try a coup in 1337-38), and the Arab and Berber tribes of the plains and mountains pay only when the army is near."
+  },
+  {
+    "tag": "MBL",
+    "name": "County of Montbéliard",
+    "adjective": "Montbéliardais",
+    "region": "centre",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "overlord": null,
+    "empire": true,
+    "regnal": null,
+    "provinces": 1,
+    "population_k": 14,
+    "strength": "A small imperial county at the Burgundian Gate whose count is incapable; guardians and his Montfaucon brother-in-law run it. Its lords are barons of the Comté for other fiefs, but Montbéliard itself is held of the Empire."
   },
   {
     "tag": "MEC",
@@ -2475,7 +2503,7 @@
     "overlord": null,
     "empire": true,
     "regnal": "Albert II",
-    "provinces": 6,
+    "provinces": 5,
     "population_k": 195,
     "strength": "Took power from his guardians in 1336 and married the Swedish king's sister the same year; ambitious and able, aiming at Schwerin and at Scandinavian thrones; Rostock and Wismar are strong Hanse towns."
   },
@@ -2489,8 +2517,8 @@
     "overlord": "MAM",
     "empire": false,
     "regnal": "Asad al-Din Rumaytha",
-    "provinces": 9,
-    "population_k": 114,
+    "provinces": 8,
+    "population_k": 116,
     "strength": "The sharifs rule Mecca and Jeddah by lineage but hold office by the Mamluk sultan's diploma; brothers and cousins contest it and Cairo picks between them, with a Mamluk garrison and the hajj commander on hand each year."
   },
   {
@@ -2503,8 +2531,8 @@
     "overlord": "MAM",
     "empire": false,
     "regnal": null,
-    "provinces": 6,
-    "population_k": 78,
+    "provinces": 5,
+    "population_k": 84,
     "strength": "Husaynid emirs, Twelver Shi'is in a Sunni empire, appointed and deposed from Cairo; Wudayy displaced his cousin Tufayl in 1336."
   },
   {
@@ -2517,8 +2545,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Frederick II 'the Serious'",
-    "provinces": 16,
-    "population_k": 840,
+    "provinces": 17,
+    "population_k": 938,
     "strength": "Margrave and landgrave since 1323, the emperor's son-in-law; patiently building the Wettin territory against the Thuringian counts and the towns (the Counts' War of 1342-46 lay ahead); rich from Freiberg silver."
   },
   {
@@ -2532,7 +2560,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 1,
-    "population_k": 140,
+    "population_k": 66,
     "strength": "A rich banking city of about 25,000 ruled by its paraiges, holding the Pays Messin; it survived the war of the four lords (Lorraine, Bar, Luxembourg, Trier) in 1324-26."
   },
   {
@@ -2545,7 +2573,7 @@
     "overlord": null,
     "empire": false,
     "regnal": "Rana Hammir",
-    "provinces": 19,
+    "provinces": 23,
     "population_k": 700,
     "strength": "Hammir has retaken Chittor from Delhi's clients (c. 1326-35) and is rebuilding the Guhila kingdom with his clan chiefs; a war-band kingship that depends on the Rajput lineages."
   },
@@ -2559,7 +2587,7 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 4,
+    "provinces": 2,
     "population_k": 23,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
@@ -2573,8 +2601,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Azzone",
-    "provinces": 20,
-    "population_k": 1225,
+    "provinces": 21,
+    "population_k": 1303,
     "strength": "Bought the imperial vicariate from Louis IV (1329), then made peace with the pope; reconquered the Lombard cities one by one (1332-36) and rules them through podestà and paid troops. A lord, not a commune, and the strongest rising power in Lombardy."
   },
   {
@@ -2587,8 +2615,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 1,
-    "population_k": 47,
+    "provinces": 2,
+    "population_k": 72,
     "strength": "A small Weser bishopric squeezed between Schaumburg, Hoya and the Welfs; the bishop is a Welf and leans on his brother Otto of Lüneburg."
   },
   {
@@ -2602,7 +2630,7 @@
     "empire": false,
     "regnal": null,
     "provinces": 10,
-    "population_k": 107,
+    "population_k": 101,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn. Baluch clans are moving east through Makran."
   },
   {
@@ -2615,8 +2643,8 @@
     "overlord": "MAM",
     "empire": false,
     "regnal": null,
-    "provinces": 19,
-    "population_k": 240,
+    "provinces": 20,
+    "population_k": 271,
     "strength": "A shell: Mamluk expeditions have set up and deposed kings since 1276, the Banu Kanz hold the north, Arab tribes the steppe; the eparch of Lower Nubia rules for himself. Succession by matrilineal custom, overridden by Cairo."
   },
   {
@@ -2629,8 +2657,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 10,
-    "population_k": 298,
+    "provinces": 7,
+    "population_k": 287,
     "strength": "A declining Rajput house; the Rathores take Mandore in 1395."
   },
   {
@@ -2643,7 +2671,7 @@
     "overlord": null,
     "empire": false,
     "regnal": "Orhan Bey of Mentese",
-    "provinces": 6,
+    "provinces": 4,
     "population_k": 250,
     "strength": "A Carian coastal beylik whose raiders fight the Hospitallers of Rhodes and trade with Venice through Balat."
   },
@@ -2658,7 +2686,7 @@
     "empire": true,
     "regnal": "Theodore I",
     "provinces": 3,
-    "population_k": 108,
+    "population_k": 140,
     "strength": "A Byzantine prince who rebuilt the marquisate with Genoese Spinola backing; holds off Angevin and Savoyard pressure in a patchwork Piedmont."
   },
   {
@@ -2671,8 +2699,8 @@
     "overlord": "GOL",
     "empire": false,
     "regnal": "Ivan I Kalita",
-    "provinces": 37,
-    "population_k": 1066,
+    "provinces": 33,
+    "population_k": 1050,
     "strength": "Strong for a Rus prince: he held the grand principality of Vladimir and the right to collect the Horde's tribute from the other princes, bought rights in Galich, Beloozero and Uglich, and had the metropolitan at his side; but he ruled only by the khan's favour and through boyars."
   },
   {
@@ -2685,8 +2713,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 7,
-    "population_k": 16,
+    "provinces": 8,
+    "population_k": 23,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn. They serve the Marinids for pay and raid the Sus when unpaid."
   },
   {
@@ -2699,8 +2727,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Adolf II",
-    "provinces": 1,
-    "population_k": 56,
+    "provinces": 2,
+    "population_k": 176,
     "strength": "A rising Westphalian county between Cologne's Westphalian duchy and Münster, built on castles and Hellweg towns (Hamm, Unna, Kamen, Iserlohn)."
   },
   {
@@ -2713,8 +2741,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 11,
-    "population_k": 310,
+    "provinces": 12,
+    "population_k": 399,
     "strength": "A clan of Rajput adventurers in the desert, not yet a kingdom."
   },
   {
@@ -2727,8 +2755,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 5,
-    "population_k": 84,
+    "provinces": 3,
+    "population_k": 53,
     "strength": "Early Mossi chiefs over a Gur-speaking peasantry; the northern Mossi kingdoms and their raids on the Niger date mostly from the 15th century (Izard)."
   },
   {
@@ -2742,7 +2770,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 2,
-    "population_k": 72,
+    "population_k": 39,
     "strength": "The bishop's temporal lands (Vic, Marsal, Épinal, Sarrebourg, Rambervillers) lie scattered across Lorraine; the city of Metz is not his."
   },
   {
@@ -2755,8 +2783,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 7,
-    "population_k": 265,
+    "provinces": 4,
+    "population_k": 228,
     "strength": "The largest Westphalian see; a long reign of feuds with the Mark, his chapter and his nobles; the city of Münster governs itself."
   },
   {
@@ -2770,7 +2798,7 @@
     "empire": false,
     "regnal": "prince of Murom",
     "provinces": 1,
-    "population_k": 37,
+    "population_k": 60,
     "strength": "Weak: an old, reduced principality on the Mordvin frontier."
   },
   {
@@ -2783,8 +2811,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Musa Khan",
-    "provinces": 38,
-    "population_k": 820,
+    "provinces": 36,
+    "population_k": 858,
     "strength": "The Oirat party's khan, beaten in July 1336, holding Baghdad and Arab Iraq through its governors; he joins Togha Temur in spring 1337, is defeated near Maragha (15 June) and executed (10 July 1337)."
   },
   {
@@ -2812,7 +2840,7 @@
     "empire": false,
     "regnal": null,
     "provinces": 1,
-    "population_k": 16,
+    "population_k": 18,
     "strength": "Clerical councils rule the five towns; strong over their own community, weak against the nomads."
   },
   {
@@ -2825,7 +2853,7 @@
     "overlord": null,
     "empire": false,
     "regnal": "Trojden I",
-    "provinces": 5,
+    "provinces": 4,
     "population_k": 130,
     "strength": "A small independent Piast duchy; its weight came from kinship with Galicia–Volhynia and Lithuania rather than its own resources."
   },
@@ -2839,8 +2867,8 @@
     "overlord": "NAP",
     "empire": false,
     "regnal": "Andrea II Muzaka",
-    "provinces": 2,
-    "population_k": 41,
+    "provinces": 1,
+    "population_k": 21,
     "strength": "An Albanian clan lordship in the Myzeqe and Tomorr hills, amid the Albanian revolt against Byzantium."
   },
   {
@@ -2853,8 +2881,8 @@
     "overlord": "BOH",
     "empire": false,
     "regnal": "Bolesław III of Płock",
-    "provinces": 3,
-    "population_k": 134,
+    "provinces": 2,
+    "population_k": 110,
     "strength": "Weak: a child duke under regency; the duchy a fief of the Bohemian crown since Wacław's homage of 1329, on the frontier of the Order and Lithuania."
   },
   {
@@ -2881,7 +2909,7 @@
     "overlord": null,
     "empire": true,
     "regnal": "Philip III",
-    "provinces": 1,
+    "provinces": 2,
     "population_k": 65,
     "strength": "A small, rich county on the Meuse (iron, stone, brass) held by a junior branch of the Flemish counts; a young count often abroad."
   },
@@ -2895,8 +2923,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Robert 'the Wise'",
-    "provinces": 61,
-    "population_k": 3077,
+    "provinces": 59,
+    "population_k": 3023,
     "strength": "Head of the Guelfs and the papacy's sword; a learned king with a strong chancery and fiscal machine, but the barons (Sanseverino, Del Balzo, Ruffo, the royal princes of Taranto and Durazzo) rule the provinces, and three decades of failed war to recover the island of Sicily, financed by the Florentine banks, have drained him."
   },
   {
@@ -2909,8 +2937,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Gerlach I",
-    "provinces": 3,
-    "population_k": 132,
+    "provinces": 4,
+    "population_k": 135,
     "strength": "Count of Nassau-Wiesbaden-Idstein-Weilburg, a loyal follower of Louis IV; the Ottonian Nassaus (Dillenburg, Siegen) rule separately."
   },
   {
@@ -2924,7 +2952,7 @@
     "empire": false,
     "regnal": "Joan II",
     "provinces": 4,
-    "population_k": 170,
+    "population_k": 130,
     "strength": "A small Pyrenean kingdom whose Capetian queen and her husband, also Count of Évreux, ruled from Normandy and Paris through governors and the Cortes, which had made them swear the fueros (1329). Joan's claim to France and Champagne had been bought off in 1328 with Angoulême, Mortain and Longueville. The couple were in Navarre from April 1336 to October 1337. Philip's birth year is given as c. 1333."
   },
   {
@@ -2937,8 +2965,8 @@
     "overlord": "ACH",
     "empire": false,
     "regnal": "Nicholas I Sanudo",
-    "provinces": 1,
-    "population_k": 16,
+    "provinces": 2,
+    "population_k": 19,
     "strength": "A Venetian family's island duchy over a Greek population, exposed to Turkish corsairs."
   },
   {
@@ -2951,9 +2979,23 @@
     "overlord": null,
     "empire": true,
     "regnal": "John II",
-    "provinces": 4,
-    "population_k": 127,
+    "provinces": 2,
+    "population_k": 82,
     "strength": "Hohenzollern burgraves with scattered Franconian lordships (Bayreuth, Ansbach bought 1331, Hof, Kulmbach coming in 1340); loyal to Louis IV; the burgraves' rights in the city of Nuremberg were shrinking."
+  },
+  {
+    "tag": "NEU",
+    "name": "County of Neuchâtel",
+    "adjective": "Neuchâtelois",
+    "region": "centre",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "overlord": null,
+    "empire": true,
+    "regnal": "Rudolf IV",
+    "provinces": 1,
+    "population_k": 43,
+    "strength": "A small Jura county on the lake, held since 1288 as a rear-fief of the Empire under the Chalon-Arlay, whose suzerainty is real but distant; tied by burgher alliances to Bern, and holding Valangin and the Val-de-Travers."
   },
   {
     "tag": "NJD",
@@ -2965,8 +3007,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 20,
-    "population_k": 217,
+    "provinces": 1,
+    "population_k": 10,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
   {
@@ -2979,8 +3021,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Magnus VII",
-    "provinces": 49,
-    "population_k": 531,
+    "provinces": 50,
+    "population_k": 521,
     "strength": "Governed from Sweden; the Norwegian council and magnates (Erling Vidkunsson, regent 1323-32) resent an absent king; the crown is hereditary and the church rich. Holds Iceland, the Faroes, Shetland, Orkney's overlordship and Greenland."
   },
   {
@@ -2993,8 +3035,8 @@
     "overlord": "GOL",
     "empire": false,
     "regnal": "Archbishop of Novgorod",
-    "provinces": 44,
-    "population_k": 749,
+    "provinces": 41,
+    "population_k": 730,
     "strength": "A boyar oligarchy with an assembly; rich from furs and the Hanseatic trade, it paid the khan's tribute through the grand prince and bargained princes against each other."
   },
   {
@@ -3007,8 +3049,8 @@
     "overlord": "GOL",
     "empire": false,
     "regnal": "prince of Novosil",
-    "provinces": 5,
-    "population_k": 129,
+    "provinces": 4,
+    "population_k": 83,
     "strength": "Weak: senior seat of the upper Oka princes (Odoyev, Belyov, Mtsensk) on the steppe frontier."
   },
   {
@@ -3022,7 +3064,7 @@
     "empire": false,
     "regnal": "Ó Broin (name uncertain)",
     "provinces": 1,
-    "population_k": 46,
+    "population_k": 13,
     "strength": "The O'Byrnes and O'Tooles of the mountains south of Dublin, raiding the Pale; an aggregate of two septs. The chief's name in 1337 is not known to us."
   },
   {
@@ -3035,8 +3077,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Ó Conchobhair Failghe (name uncertain)",
-    "provinces": 0,
-    "population_k": 0,
+    "provinces": 1,
+    "population_k": 27,
     "strength": "Midland sept raiding the Kildare march; the chief's name in 1337 is not known to us."
   },
   {
@@ -3049,7 +3091,7 @@
     "overlord": null,
     "empire": true,
     "regnal": "John III",
-    "provinces": 1,
+    "provinces": 2,
     "population_k": 35,
     "strength": "Two counts share Oldenburg; Delmenhorst is a separate branch. Fighting the Frisians of Rüstringen and the archbishop of Bremen."
   },
@@ -3063,8 +3105,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 13,
-    "population_k": 244,
+    "provinces": 15,
+    "population_k": 248,
     "strength": "The Nabhani maliks rule the interior from Bahla with the Ibadi tribes; the coast (Qalhat, Muscat, Sohar) is Hormuz's."
   },
   {
@@ -3078,7 +3120,7 @@
     "empire": false,
     "regnal": "Ó Mórdha (name uncertain)",
     "provinces": 1,
-    "population_k": 30,
+    "population_k": 47,
     "strength": "Midland sept that had taken Dunamase and much of Laois from the English lords; the chief's name in 1337 is not known to us."
   },
   {
@@ -3092,7 +3134,7 @@
     "empire": false,
     "regnal": "Nicholas II",
     "provinces": 3,
-    "population_k": 117,
+    "population_k": 113,
     "strength": "A loyal Bohemian vassal and royal chamberlain; Opava is Bohemian-Moravian, Racibórz Silesian."
   },
   {
@@ -3105,8 +3147,8 @@
     "overlord": "BOH",
     "empire": false,
     "regnal": "Bolko II",
-    "provinces": 1,
-    "population_k": 23,
+    "provinces": 3,
+    "population_k": 20,
     "strength": "Upper Silesian duke, Bohemian vassal since 1327; Strzelce and Niemodlin are held by kin."
   },
   {
@@ -3119,8 +3161,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Seoan Mac Mathghamhna, King of Airgíalla",
-    "provinces": 1,
-    "population_k": 38,
+    "provinces": 0,
+    "population_k": 0,
     "strength": "Chief of the MacMahons 1331-1342, pressing on the English march of Louth. Birth year unknown."
   },
   {
@@ -3148,7 +3190,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 3,
-    "population_k": 111,
+    "population_k": 105,
     "strength": "A modest see between Münster, Tecklenburg and Ravensberg; the town of Osnabrück is nearly autonomous."
   },
   {
@@ -3162,7 +3204,7 @@
     "empire": false,
     "regnal": "Orhan Gazi",
     "provinces": 14,
-    "population_k": 721,
+    "population_k": 688,
     "strength": "Already the strongest of the beyliks: frontier lords (Konur Alp, Kara Mursel, the akinci captains) owe him their grants, newly conquered Bithynian towns are given out as revocable holdings, and his brother Alaeddin (d. c. 1333) began a regular administration. The frontier warriors' appetite for plunder, not the bey's orders, drives the war on the Byzantines, and succession is open among his sons."
   },
   {
@@ -3176,7 +3218,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 3,
-    "population_k": 106,
+    "population_k": 113,
     "strength": "A poor see squeezed by the counts of Waldeck, Everstein and Lippe and by Hesse."
   },
   {
@@ -3189,8 +3231,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Rudolf II",
-    "provinces": 9,
-    "population_k": 581,
+    "provinces": 10,
+    "population_k": 529,
     "strength": "Three Wittelsbachs rule jointly under the Treaty of Pavia (1329), which gave them the Rhenish Palatinate and the Upper Palatinate and made the electoral vote alternate with Bavaria. Rupert I is the active partner. Scattered lands, many pledged; a middling principality with an electoral vote."
   },
   {
@@ -3203,7 +3245,7 @@
     "overlord": null,
     "empire": false,
     "regnal": "Benedict XII",
-    "provinces": 25,
+    "provinces": 23,
     "population_k": 1226,
     "strength": "A reforming Cistercian pope at Avignon (a city of the count of Provence, King Robert), who began the Palace of the Popes in 1335 and dropped any plan to return to Italy. In the Papal States his rectors hold a few fortresses; Bologna expelled the legate in 1334, Romagna and the Marche are in the hands of local signori, and Rome is torn between Orsini and Colonna. Refuses to absolve Louis IV."
   },
@@ -3217,8 +3259,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 1,
-    "population_k": 61,
+    "provinces": 3,
+    "population_k": 152,
     "strength": "A Danube bishopric between the Wittelsbach and Habsburg duchies, with a small principality around the city (Ilzstadt, Obernberg, the Abteiland) and much land under Austrian advocacy; the city burghers fight the bishop for self-rule (risings 1298 and 1367)."
   },
   {
@@ -3231,7 +3273,7 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 3,
+    "provinces": 4,
     "population_k": 185,
     "strength": "A proud Ghibelline commune under the veiled lordship of the Beccaria, friendly to but never subject to the Visconti until 1359."
   },
@@ -3245,8 +3287,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Jalal al-Dawla Iskandar",
-    "provinces": 1,
-    "population_k": 15,
+    "provinces": 2,
+    "population_k": 31,
     "strength": "An ancient highland dynasty, independent in all but name."
   },
   {
@@ -3259,8 +3301,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 2,
-    "population_k": 134,
+    "provinces": 3,
+    "population_k": 162,
     "strength": "The strongest Guelf commune of the Papal States, dominating much of Umbria; nominally papal; allied with Florence against Arezzo."
   },
   {
@@ -3273,7 +3315,7 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 3,
+    "provinces": 2,
     "population_k": 165,
     "strength": "Lost Sardinia to Aragon (1323-26) but keeps Elba, Piombino and its contado; under Count Fazio a quiet lordship made peace with Aragon and Florence and restored trade."
   },
@@ -3288,7 +3330,7 @@
     "empire": true,
     "regnal": "John III 'the Mild'",
     "provinces": 2,
-    "population_k": 82,
+    "population_k": 115,
     "strength": "Holds the Danish islands in pawn; sold Scania to Sweden in 1332. Milder and less feared than Gerhard."
   },
   {
@@ -3301,7 +3343,7 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 11,
+    "provinces": 19,
     "population_k": 150,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
@@ -3315,8 +3357,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Casimir III",
-    "provinces": 35,
-    "population_k": 1134,
+    "provinces": 38,
+    "population_k": 1107,
     "strength": "Middling and growing. Casimir (king since 1333) held Lesser and Greater Poland, Sieradz and Łęczyca, the salt mines and the towns; Kuyavia and Dobrzyń were under Teutonic occupation, Masovia and Silesia outside the crown. No general assembly yet, but provincial lords, the starosts and the church bargained hard; he had no son."
   },
   {
@@ -3329,8 +3371,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Afonso IV",
-    "provinces": 33,
-    "population_k": 1000,
+    "provinces": 31,
+    "population_k": 1048,
     "strength": "Compact and comparatively well governed: Afonso IV had won a civil war against his father (1319-24), the crown kept the military orders and the bishops in hand, the Cortes met often and royal inquiries (inquirições) checked noble usurpations. At war with Castile since 1336 over Alfonso XI's treatment of his daughter Maria and the detention of Constanza Manuel."
   },
   {
@@ -3343,8 +3385,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Otto I",
-    "provinces": 2,
-    "population_k": 82,
+    "provinces": 3,
+    "population_k": 92,
     "strength": "Old Otto I leaves affairs to his son Barnim III, who has fought Brandenburg since 1320 for the Uckermark; Louis IV made the duchy an immediate imperial fief in 1338, ending Brandenburg's overlordship claim."
   },
   {
@@ -3357,8 +3399,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Bogislaw V",
-    "provinces": 10,
-    "population_k": 318,
+    "provinces": 9,
+    "population_k": 308,
     "strength": "Three young brothers just out of a regency of nobles and towns; won Rügen (1325) and the Slawno-Stolp lands; Stralsund and Greifswald are proud Hanse towns."
   },
   {
@@ -3385,13 +3427,13 @@
     "overlord": null,
     "empire": false,
     "regnal": "Alexander Mikhailovich (prince of Pskov)",
-    "provinces": 5,
+    "provinces": 6,
     "population_k": 130,
     "strength": "A city republic governed by its assembly (veche) and posadniks; formally Novgorod's 'younger brother', in practice self-governing under Lithuanian protection."
   },
   {
     "tag": "RAG",
-    "name": "Republic of Ragusa",
+    "name": "Commune of Ragusa",
     "adjective": "Ragusan",
     "region": "east",
     "realm_type": "republic",
@@ -3414,7 +3456,7 @@
     "empire": false,
     "regnal": "Ostasio I",
     "provinces": 1,
-    "population_k": 78,
+    "population_k": 35,
     "strength": "Seized Ravenna by murdering his cousin (1322); holds Cervia and its salt pans."
   },
   {
@@ -3442,7 +3484,7 @@
     "empire": false,
     "regnal": "Malatesta II 'Guastafamiglia'",
     "provinces": 1,
-    "population_k": 83,
+    "population_k": 48,
     "strength": "Lords of Rimini and Pesaro without papal title (vicariate only in 1355); ruthless in family feuds; reaching into the Marche."
   },
   {
@@ -3456,7 +3498,7 @@
     "empire": false,
     "regnal": "Konstantin Vasilyevich",
     "provinces": 3,
-    "population_k": 144,
+    "population_k": 163,
     "strength": "Weak: dominated by Moscow (Ivan I's boyars ruled the town harshly after 1328); half of the principality's rights had passed to Ivan."
   },
   {
@@ -3469,7 +3511,7 @@
     "overlord": "GOL",
     "empire": false,
     "regnal": "Ivan Korotopol",
-    "provinces": 11,
+    "provinces": 17,
     "population_k": 360,
     "strength": "Middling: the most exposed Rus principality on the steppe, with feuding appanage princes (Pronsk)."
   },
@@ -3483,8 +3525,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Nenets clan heads",
-    "provinces": 6,
-    "population_k": 10,
+    "provinces": 2,
+    "population_k": 2,
     "strength": "Reindeer-herding clans without a common ruler; capital is a nominal anchor."
   },
   {
@@ -3497,8 +3539,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 20,
-    "population_k": 128,
+    "provinces": 19,
+    "population_k": 104,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
   {
@@ -3511,8 +3553,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 21,
-    "population_k": 243,
+    "provinces": 18,
+    "population_k": 157,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn. Slave-raiding ground for Kanem and Darfur; the Bagirmi kingdom is founded here only c. 1522."
   },
   {
@@ -3525,8 +3567,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Aymon 'the Peaceful'",
-    "provinces": 18,
-    "population_k": 840,
+    "provinces": 16,
+    "population_k": 725,
     "strength": "Count since 1329; organised the castellanies, the chamber of accounts and the council at Chambéry; at peace with the Dauphin and friendly to France. Overlord of the Piedmont (Achaea) branch and of Vaud, both largely self-governing."
   },
   {
@@ -3553,8 +3595,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 4,
-    "population_k": 150,
+    "provinces": 6,
+    "population_k": 168,
     "strength": "A prince-archbishopric rich in salt (Hallein) and Tauern gold, separating from Bavaria into its own territory; allied to the Habsburgs; scattered enclaves in Carinthia and Styria (Friesach, Pettau)."
   },
   {
@@ -3567,8 +3609,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 2,
-    "population_k": 124,
+    "provinces": 5,
+    "population_k": 230,
     "strength": "Lands in Lower Alsace (Zabern, Molsheim, Benfeld, Rouffach in Upper Alsace) and the Ortenau; a capable bishop."
   },
   {
@@ -3581,7 +3623,7 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 3,
+    "provinces": 5,
     "population_k": 100,
     "strength": "A Kurdish-origin dynasty of eastern Fars; conquered by the Muzaffarids in 1355."
   },
@@ -3596,7 +3638,7 @@
     "empire": false,
     "regnal": "David II",
     "provinces": 16,
-    "population_k": 493,
+    "population_k": 449,
     "strength": "The king, twelve, had lived in exile at Château Gaillard in Normandy since May 1334; the Bruce party governed through the Guardian Andrew Murray of Bothwell. England held the ceded southern counties and garrisoned Perth, Stirling, Bothwell and Fife for Balliol; Scottish power was the loyalty of a few earls and captains (Murray, Douglas of Liddesdale, the Steward, Dunbar) waging a war of raids and razed castles. Almost no royal revenue: the customs of Berwick and Edinburgh were English. Capital given as Dumbarton, the royal castle that never fell; Scone and Perth were in Balliol's hands. Christian Bruce's birth year is approximate."
   },
   {
@@ -3623,8 +3665,8 @@
     "overlord": "GRM",
     "empire": false,
     "regnal": "Nusreddin Ahmed",
-    "provinces": 2,
-    "population_k": 54,
+    "provinces": 3,
+    "population_k": 88,
     "strength": "Heir of a Seljuk vizier's family; a client of Germiyan, which absorbs it in 1341."
   },
   {
@@ -3637,23 +3679,9 @@
     "overlord": null,
     "empire": false,
     "regnal": "Shirvanshah Kay-Qubad",
-    "provinces": 8,
-    "population_k": 243,
+    "provinces": 11,
+    "population_k": 300,
     "strength": "An old dynasty of client kings, tributary to whoever held Azerbaijan; rich from silk and Baku's oil and salt."
-  },
-  {
-    "tag": "SHV",
-    "name": "Shirvanshahs",
-    "adjective": "Shirvani",
-    "region": "south",
-    "realm_type": "feudal",
-    "succession": "agnatic",
-    "overlord": null,
-    "empire": false,
-    "regnal": "Kay-Qubad I",
-    "provinces": 1,
-    "population_k": 29,
-    "strength": "An old Iranian kingship that survived the Mongols as vassals; strong in Shirvan, careful toward Tabriz and the Horde."
   },
   {
     "tag": "SIC",
@@ -3666,7 +3694,7 @@
     "empire": false,
     "regnal": "Frederick III",
     "provinces": 21,
-    "population_k": 1085,
+    "population_k": 1062,
     "strength": "King since 1296 against Angevins and popes; the endless war has eaten the royal domain, and the barons are hardening into 'Latin' (Chiaramonte, Palizzi) and 'Catalan' (Ventimiglia, Peralta) factions. The Catalan Company's duchies of Athens and Neopatras are held under his crown."
   },
   {
@@ -3679,7 +3707,7 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 6,
+    "provinces": 5,
     "population_k": 250,
     "strength": "A merchant oligarchy at its peak, building the Palazzo Pubblico and the cathedral; about 50,000 people; it took Massa Marittima (1335) and holds Grosseto and the Maremma."
   },
@@ -3693,8 +3721,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 2,
-    "population_k": 27,
+    "provinces": 1,
+    "population_k": 45,
     "strength": "Count and prefect of the upper Valais, facing the German-speaking communes (Zenden) above and Savoy below (the Chablais to the Morge)."
   },
   {
@@ -3707,8 +3735,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Qutb al-Din Muhammad",
-    "provinces": 9,
-    "population_k": 108,
+    "provinces": 6,
+    "population_k": 100,
     "strength": "An old local kingship in the Helmand delta, nominally under the Ilkhans."
   },
   {
@@ -3721,8 +3749,8 @@
     "overlord": "DEN",
     "empire": false,
     "regnal": "Valdemar V",
-    "provinces": 3,
-    "population_k": 94,
+    "provinces": 4,
+    "population_k": 120,
     "strength": "Danish fief under Holstein tutelage; German nobles hold much of the south."
   },
   {
@@ -3735,8 +3763,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Thomas II",
-    "provinces": 1,
-    "population_k": 142,
+    "provinces": 2,
+    "population_k": 61,
     "strength": "Succeeded in 1336; his uncle Manfred contests the marquisate with Angevin backing (he sacked Saluzzo in 1341)."
   },
   {
@@ -3750,7 +3778,7 @@
     "empire": false,
     "regnal": null,
     "provinces": 12,
-    "population_k": 105,
+    "population_k": 100,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
   {
@@ -3777,8 +3805,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 13,
-    "population_k": 17,
+    "provinces": 7,
+    "population_k": 11,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn. The Hassani Arabs are pressing in from the north."
   },
   {
@@ -3791,8 +3819,8 @@
     "overlord": "DEL",
     "empire": false,
     "regnal": null,
-    "provinces": 24,
-    "population_k": 530,
+    "provinces": 28,
+    "population_k": 800,
     "strength": "A Sindhi dynasty of Ismaili past holding the lower Indus under loose Delhi suzerainty; the Samma clans in the western hills are rising (Jam Unar is dated 1336-39 by some, 1351 by others)."
   },
   {
@@ -3806,7 +3834,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 1,
-    "population_k": 35,
+    "population_k": 59,
     "strength": "A new bishop after Baldwin of Trier's administration; lands on both banks of the Rhine around Bruchsal and Deidesheim; the city of Speyer is an imperial city."
   },
   {
@@ -3820,7 +3848,7 @@
     "empire": false,
     "regnal": "Saruhan Bey",
     "provinces": 4,
-    "population_k": 196,
+    "population_k": 200,
     "strength": "The founder still rules; sea raiders from his ports and an alliance with Andronikos III (1335-36) against the Genoese of Phocaea and Lesbos."
   },
   {
@@ -3834,7 +3862,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 1,
-    "population_k": 125,
+    "population_k": 54,
     "strength": "A free city of about 20,000 that threw off its bishop long ago (1262); the guilds took a share of power in 1332."
   },
   {
@@ -3847,8 +3875,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 23,
-    "population_k": 454,
+    "provinces": 18,
+    "population_k": 462,
     "strength": "Oirat Mongol emirs who inherited the Ilkhanid command of Diyar Bakr; allied to Hasan Buzurg in 1336. Their grip on Mosul and the Kurdish lords is loose."
   },
   {
@@ -3875,8 +3903,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Magnus IV",
-    "provinces": 45,
-    "population_k": 870,
+    "provinces": 48,
+    "population_k": 900,
     "strength": "King of both realms since infancy (1319), of age since 1332; bought Scania and Blekinge in 1332 for 34,000 marks of silver, and is in debt for it. The council aristocracy resents his favourites; his rule rests on castle fiefs (slottslän) held by bailiffs, not on hereditary lords."
   },
   {
@@ -3890,7 +3918,7 @@
     "empire": false,
     "regnal": "Bolko II 'the Small'",
     "provinces": 2,
-    "population_k": 92,
+    "population_k": 107,
     "strength": "With his uncle at Jawor the only Silesian duke to refuse homage to John of Bohemia; built castles, kept order, sought Polish and Hungarian allies. The duchy's land is rich (Świdnica beer, cloth)."
   },
   {
@@ -3903,8 +3931,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 1,
-    "population_k": 25,
+    "provinces": 4,
+    "population_k": 107,
     "strength": "A Tajik-led lordship over Dardic and Pashtun subjects, from Bajaur to Pakhli."
   },
   {
@@ -3918,7 +3946,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 2,
-    "population_k": 44,
+    "population_k": 42,
     "strength": "Peasant valley communities in perpetual alliance (1291, renewed at Brunnen 1315 after Morgarten), immediate under the Empire by Louis IV's charters, joined by the town of Lucerne in 1332; Habsburg rights in the region remain."
   },
   {
@@ -3931,8 +3959,8 @@
     "overlord": "GOL",
     "empire": false,
     "regnal": "prince of Tarusa",
-    "provinces": 1,
-    "population_k": 31,
+    "provinces": 2,
+    "population_k": 50,
     "strength": "Weak: a small principality between Moscow and Ryazan, later drawn into Moscow's service."
   },
   {
@@ -3945,8 +3973,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 17,
-    "population_k": 155,
+    "provinces": 4,
+    "population_k": 25,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
   {
@@ -3960,7 +3988,7 @@
     "empire": false,
     "regnal": "Conchobar Ó Domhnaill, King of Tír Chonaill",
     "provinces": 1,
-    "population_k": 12,
+    "population_k": 18,
     "strength": "King 1333-1342, son of Aodh; overlord of Inishowen and Fermanagh's western neighbours. Birth year unknown."
   },
   {
@@ -3973,7 +4001,7 @@
     "overlord": null,
     "empire": false,
     "regnal": "Hizir Bey",
-    "provinces": 3,
+    "provinces": 4,
     "population_k": 180,
     "strength": "The Hamidid branch at Antalya; its port links Cyprus and Egypt with the interior. Hizir Bey is attested 1328-35 and handed power to Dadi Bey at an undated point, so the ruler in 1337 may be either."
   },
@@ -3987,8 +4015,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 22,
-    "population_k": 561,
+    "provinces": 19,
+    "population_k": 583,
     "strength": "The best-run state on the Baltic: an elective order of knight-brothers ruling through commanderies, with allied Hanse towns, grain and amber; at war every winter with Lithuania (crusader 'Reisen' with western knights). Holds Pomerelia (since 1308) and occupies Kuyavia and Dobrzyń taken from Poland in 1329-32, pending papal arbitration."
   },
   {
@@ -4043,8 +4071,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Abu Tashufin I",
-    "provinces": 2,
-    "population_k": 145,
+    "provinces": 1,
+    "population_k": 136,
     "strength": "Reduced to his besieged capital: the Marinids have taken Nedroma (1335), Oujda, Oran, Hunayn, Miliana, Tenes and Algiers (1335-36) and the plains to Medea. Inside the walls his Abd al-Wad kinsmen and the townsmen still obey; outside he commands nothing. He dies with two sons at the palace gate when the city is stormed (1 May 1337)."
   },
   {
@@ -4057,8 +4085,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Togha Temur Khan",
-    "provinces": 41,
-    "population_k": 623,
+    "provinces": 42,
+    "population_k": 640,
     "strength": "Proclaimed khan in Khurasan in autumn 1336 by the governor Shaykh Ali Qushji; he depends on the Khurasani emirs (Arghun Shah of the Ja'un-i Qurban) and the vizier's revenue. The Sarbadar rising (March 1337) and his defeat in the west (June 1337) show how thin his rule is."
   },
   {
@@ -4072,7 +4100,7 @@
     "empire": false,
     "regnal": "Basil Megas Komnenos",
     "provinces": 6,
-    "population_k": 193,
+    "population_k": 190,
     "strength": "Weak: the emperor balanced archontic factions (Scholarioi, Doranites, Kabasites of Chaldia) and paid off Turkmen raiders; civil war followed his death."
   },
   {
@@ -4085,8 +4113,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 20,
-    "population_k": 138,
+    "provinces": 19,
+    "population_k": 267,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn. Chiefship passes in the female line (to a sister's son)."
   },
   {
@@ -4099,8 +4127,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 4,
-    "population_k": 255,
+    "provinces": 7,
+    "population_k": 281,
     "strength": "The ablest territorial prince of his age: built an administration of officials and account books, bought and built castles, administered Mainz (1328-36), Worms and Speyer, and mediated between Louis IV and his own Luxembourg kin."
   },
   {
@@ -4113,8 +4141,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 11,
-    "population_k": 225,
+    "provinces": 8,
+    "population_k": 223,
     "strength": "A town notable who seized power c. 1326-27 and holds Tripoli in near absolute independence, nominally recognising the Hafsids; the Arab tribes of the hinterland (Dabbab, Mahamid) answer to their own shaykhs."
   },
   {
@@ -4127,7 +4155,7 @@
     "overlord": "GOL",
     "empire": false,
     "regnal": "Konstantin Mikhailovich",
-    "provinces": 6,
+    "provinces": 8,
     "population_k": 350,
     "strength": "Weak: Tver had been ravaged by the khan's and Moscow's punitive army after the rising of 1327; Konstantin ruled quietly in Moscow's shadow."
   },
@@ -4141,8 +4169,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 10,
-    "population_k": 50,
+    "provinces": 9,
+    "population_k": 77,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn. Each walled village governs itself; Jewish merchants of Tamentit run the gold trade."
   },
   {
@@ -4155,8 +4183,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "John Henry",
-    "provinces": 7,
-    "population_k": 260,
+    "provinces": 8,
+    "population_k": 301,
     "strength": "Louis IV gave Carinthia and the southern Tyrol to the Habsburgs in 1335, but the Tyrolean nobles held the county for Margaret and the Peace of Enns (October 1336) left it to her and her Luxembourg husband. A boy count with unpopular Bohemian advisers and powerful local lords; Margaret would expel him in 1341."
   },
   {
@@ -4170,7 +4198,7 @@
     "empire": false,
     "regnal": "Énrí Ó Néill, King of Tír Eoghain",
     "provinces": 1,
-    "population_k": 21,
+    "population_k": 18,
     "strength": "Gaelic over-kingship of mid-Ulster, contested since 1325 between Énrí (recognised king 1325-1345) and Áed Remar, son of the late king Domhnall; it gained from the collapse of the earldom of Ulster after 1333. Birth year unknown."
   },
   {
@@ -4184,7 +4212,7 @@
     "empire": false,
     "regnal": "Ruaidhrí Ó Cellaigh, King of Uí Maine",
     "provinces": 1,
-    "population_k": 24,
+    "population_k": 31,
     "strength": "The O'Kellys of east Galway and south Roscommon, king c. 1332-1339. Birth year unknown."
   },
   {
@@ -4198,7 +4226,7 @@
     "empire": false,
     "regnal": "Nolfo",
     "provinces": 1,
-    "population_k": 54,
+    "population_k": 26,
     "strength": "Ghibelline counts who recovered Urbino in 1323 after their father's murder; hold the Montefeltro uplands."
   },
   {
@@ -4212,7 +4240,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 4,
-    "population_k": 175,
+    "population_k": 212,
     "strength": "Weak and indebted; the Nedersticht and the Oversticht (Deventer, Zwolle, Kampen) largely run themselves, and the see is squeezed between Holland and Guelders."
   },
   {
@@ -4226,7 +4254,7 @@
     "empire": false,
     "regnal": "clan elders",
     "provinces": 1,
-    "population_k": 17,
+    "population_k": 22,
     "strength": "Free clan communities in the mountain valleys."
   },
   {
@@ -4239,8 +4267,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 12,
-    "population_k": 566,
+    "provinces": 15,
+    "population_k": 593,
     "strength": "A closed patrician republic (Serrata of 1297) with the strongest state machine in Italy: Great Council, Senate, Forty, state galleys. Allied with Florence since June 1336 against Mastino della Scala, who taxed its Po trade and built salt-works at Petrebone."
   },
   {
@@ -4253,8 +4281,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Mastino II",
-    "provinces": 13,
-    "population_k": 995,
+    "provinces": 19,
+    "population_k": 1115,
     "strength": "At the height of Scaliger power: nine cities from Feltre to Lucca. His tolls on the Po and the bid for Lucca brought Venice and Florence into the league against him (1336); the war of 1336-39 would cost him all but Verona and Vicenza."
   },
   {
@@ -4267,9 +4295,9 @@
     "overlord": null,
     "empire": true,
     "regnal": "Aymar V of Poitiers, Count of Valentinois and Diois",
-    "provinces": 3,
-    "population_k": 124,
-    "strength": "Small imperial counties of the house of Poitiers, at feud with the bishops of Valence and Die and squeezed between the Dauphin and the papacy. The count's identity (Aymar V, d. 1339) is from memory and uncertain."
+    "provinces": 2,
+    "population_k": 64,
+    "strength": "Small imperial counties of the house of Poitiers, at feud with the bishops of Valence and Die and squeezed between the Dauphin and the papacy. Aymar V (b. 1271) was count 1329-1339, succeeded by Louis I (review 2026: identity confirmed from the list of counts and birth year added; it was null)."
   },
   {
     "tag": "VYA",
@@ -4281,7 +4309,7 @@
     "overlord": null,
     "empire": false,
     "regnal": "assembly of Vyatka",
-    "provinces": 4,
+    "provinces": 2,
     "population_k": 40,
     "strength": "A frontier community of settlers and river raiders without a prince."
   },
@@ -4295,7 +4323,7 @@
     "overlord": null,
     "empire": false,
     "regnal": "Basarab I",
-    "provinces": 15,
+    "provinces": 13,
     "population_k": 400,
     "strength": "Middling: the voivode who destroyed Charles I's army at Posada (1330) ruled through boyars; Hungary still claimed overlordship."
   },
@@ -4309,7 +4337,7 @@
     "overlord": null,
     "empire": true,
     "regnal": "John II",
-    "provinces": 1,
+    "provinces": 2,
     "population_k": 75,
     "strength": "The eastern Mecklenburg lordship split among Werle lines (Güstrow and Goldberg; Waren split off in 1337)."
   },
@@ -4323,8 +4351,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 2,
-    "population_k": 24,
+    "provinces": 1,
+    "population_k": 22,
     "strength": "A small oasis kingdom whose chief styles himself sultan; it depends on the Arab nomads (Banu Sa'id) and on the Sudan trade."
   },
   {
@@ -4337,8 +4365,8 @@
     "overlord": null,
     "empire": true,
     "regnal": null,
-    "provinces": 3,
-    "population_k": 265,
+    "provinces": 6,
+    "population_k": 270,
     "strength": "Duke in Franconia by title; a sizeable territory on the Main with a restless episcopal city."
   },
   {
@@ -4351,8 +4379,8 @@
     "overlord": null,
     "empire": true,
     "regnal": "Ulrich III",
-    "provinces": 4,
-    "population_k": 317,
+    "provinces": 5,
+    "population_k": 326,
     "strength": "Count since 1325, buying lordships piece by piece (Markgröningen with the imperial storm-banner in 1336); Louis IV's chief ally among the Swabian nobles and the enemy of the Swabian cities."
   },
   {
@@ -4365,7 +4393,7 @@
     "overlord": "GOL",
     "empire": false,
     "regnal": "Vasily Davydovich",
-    "provinces": 4,
+    "provinces": 5,
     "population_k": 120,
     "strength": "Weak: a Moscow son-in-law who nonetheless resisted Ivan's tribute-gathering."
   },
@@ -4380,7 +4408,7 @@
     "empire": false,
     "regnal": "al-Mujahid Ali",
     "provinces": 37,
-    "population_k": 979,
+    "population_k": 1011,
     "strength": "Rich from Aden's customs and the Karimi trade, with salaried slave troops; but al-Mujahid was nearly deposed in the 1320s, the Zaydis hold the north and Sana'a, and the highland tribes and the Mamluks (who claim suzerainty) limit him."
   },
   {
@@ -4393,7 +4421,7 @@
     "overlord": "NOV",
     "empire": false,
     "regnal": "Khanty and Mansi chiefs",
-    "provinces": 6,
+    "provinces": 8,
     "population_k": 25,
     "strength": "Scattered fortified villages of Khanty and Mansi chiefs; Novgorod's tribute expeditions were irregular and often beaten off."
   },
@@ -4407,8 +4435,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "al-Mu'ayyad billah Yahya ibn Hamza",
-    "provinces": 16,
-    "population_k": 432,
+    "provinces": 14,
+    "population_k": 400,
     "strength": "An imam by summons (da'wa) with a rival claimant (Ahmad ibn Ali al-Fathi); he commands the northern tribes (Hamdan, Khawlan) only so far as they accept his call."
   },
   {
@@ -4421,8 +4449,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 6,
-    "population_k": 33,
+    "provinces": 5,
+    "population_k": 30,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
   {
@@ -4435,8 +4463,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 24,
-    "population_k": 351,
+    "provinces": 28,
+    "population_k": 392,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn."
   },
   {
@@ -4450,7 +4478,7 @@
     "empire": true,
     "regnal": null,
     "provinces": 1,
-    "population_k": 50,
+    "population_k": 32,
     "strength": "Brun's guild revolution of 1336 expelled the old council, whose members took refuge with Count John of Habsburg-Laufenburg at Rapperswil; Zürich joined the Confederates only in 1351."
   },
   {
@@ -4463,8 +4491,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 8,
-    "population_k": 117,
+    "provinces": 9,
+    "population_k": 138,
     "strength": "Southern Hausa state, slave-raiding into the plateau."
   }
 ]

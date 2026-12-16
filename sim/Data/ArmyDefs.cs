@@ -33,6 +33,7 @@ public sealed class ArmyRules
     public double CrownArrayShare = 0.25;
     /// <summary>Months of the crown's peacetime army budget its household is sized to at the start.</summary>
     public double StartHouseholdBudget = 1.0;
+    public double HouseholdMinMen = 50;
 
     // ---------------------------------------------------------------- lords' service
     /// <summary>Share of its retinue and of its levy (men × grip) a lord owes when summoned.</summary>

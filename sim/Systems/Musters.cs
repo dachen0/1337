@@ -233,6 +233,17 @@ public sealed partial class Simulation
     }
 
     /// <summary>Share of what it owes a lord sends at this backing: none at backing_refuse, all at backing_full.</summary>
+    /// <summary>
+    /// Share of a lord's port's ships the crown can arrest: in a war the lord was summoned to, his turnout at the
+    /// backing he gave it (a lord who refused the war keeps his ships); else, and in the domain, all.
+    /// </summary>
+    public double LordPortCompliance(int c, int p)
+    {
+        var l = HolderOf(p);
+        if (l == null || l.Realm != c || LordServiceOf(l.Id) is not { BackedWar: >= 0 } ls) return 1.0;
+        return FindWar(ls.BackedWar) is { } w && SideOf(w, c) != 0 ? Turnout(ls.Backing) : 1.0;
+    }
+
     public double Turnout(double backing) => Math.Clamp((backing - AR.BackingRefuse) / (AR.BackingFull - AR.BackingRefuse), 0, 1);
 
     // ------------------------------------------------------------------ backing
@@ -466,6 +477,7 @@ public sealed partial class Simulation
             if (k.ArmyId < 0) continue;
             var a = ArmyById(k.ArmyId);
             if (a == null) { ContingentDestroyed(k); continue; }
+            if (a.Fleet > 0) continue; // aboard the crown's ships (Sea.cs): the lord decides again ashore
             if (k.Stance == ContingentStance.GoingHome)
             {
                 if (a.Path.Count == 0) ContingentHomeStep(k, a);
@@ -497,6 +509,8 @@ public sealed partial class Simulation
             var ls = LS(l.Id);
             if (ans.SeatLost) continue;
             ls.Summoned++;
+            ls.BackedWar = w.Id;
+            ls.Backing = ans.Backing;
             Mu.Stats.Summons++;
             Mu.Stats.MenOwed += ans.Owed;
             if (view.Paid) { Mu.Stats.PaidSummons++; }
@@ -673,6 +687,7 @@ public sealed partial class Simulation
     {
         var l = LordById(k.Lord);
         if (l == null || !l.Alive || l.Realm != k.Realm) { Disband(k, a); return; }
+        if (a.Fleet > 0) return; // aboard: home from where they land
         if (a.Location == l.Seat || InBattle(a)) { if (!InBattle(a)) Disband(k, a); return; }
         var path = FindPath(a.Owner, a.Location, l.Seat);
         // Cut off from home: they slip back by other roads.
@@ -1183,7 +1198,7 @@ public sealed partial class Simulation
             if (!c.Alive || c.Capital < 0) continue;
             c.ArmyCounter = 0;
             double budget = AiMilitaryBudget(c) * AR.StartHouseholdBudget;
-            double men = Math.Floor(budget / rate * 1000);
+            double men = Math.Max(AR.HouseholdMinMen, Math.Floor(budget / rate * 1000));
             if (men < D.MinArmyMen) continue;
             var a = CreateArmy(c.Id, c.Capital, Math.Max(1, (int)Math.Ceiling(men / D.RegimentSize)), 1.0);
             a.Men = men;

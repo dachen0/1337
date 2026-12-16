@@ -90,12 +90,14 @@ public class ArmiesTests
         var (c, t) = PlayerWithLords(sim);
         var (aim, provinces) = sim.SuggestAim(c, t);
         var view = sim.ProposedView(c, t, aim, provinces);
-        var before = sim.LordsOf(c).Select(id => sim.WarBacking(sim.State.Realm.Lords[id], view)).ToList();
         var ruler = sim.RulerOf(c)!;
+        // A lordship the ruler heads himself (an apanage of his house) weighs the war by his own person: leave it out.
+        var lords = sim.LordsOf(c).Where(id => sim.LordHead(sim.State.Realm.Lords[id])?.Id != ruler.Id).ToList();
+        var before = lords.Select(id => sim.WarBacking(sim.State.Realm.Lords[id], view)).ToList();
         ruler.Traits.Clear();
         ruler.Traits.Add("bold");
         ruler.Traits.Add("ambitious");
-        var after = sim.LordsOf(c).Select(id => sim.WarBacking(sim.State.Realm.Lords[id], view)).ToList();
+        var after = lords.Select(id => sim.WarBacking(sim.State.Realm.Lords[id], view)).ToList();
         Assert.Equal(before, after);
     }
 

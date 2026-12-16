@@ -234,6 +234,7 @@ public sealed partial class Simulation
         var co = CompanyById(r.Company);
         if (co == null || co.Employer != r.Country) return CommandResult.Fail("That company does not serve us");
         if (ArmyById(co.ArmyId) is { } a && InBattle(a)) return CommandResult.Fail("Not during a battle");
+        if (ArmyById(co.ArmyId) is { Fleet: > 0 }) return CommandResult.Fail($"{co.Name} is aboard ship: release it when it has landed");
         if (co.MonthsUnpaid > 0) return CommandResult.Fail($"{co.Name} will not go before it is paid its arrears ({co.Arrears:F0} gold)");
         Discharge(co, "released from its contract", quiet: true);
         return CommandResult.Done($"Released {co.Name}.");
@@ -336,6 +337,7 @@ public sealed partial class Simulation
         }
         if (IsPlayer(c) && RequestsAbout(co.Id, MusterRequestKind.Arrears).Count == 0)
             RaiseRequest(MusterRequestKind.Arrears, c, co.Id, co.Arrears);
+        if (a.Fleet > 0) return; // aboard ship (Sea.cs): no land to plunder and nowhere to go until they land
         if (co.MonthsUnpaid >= AR.CompanyPlunderAfter)
         {
             // Unpaid: they take it from the land where they stand, the employer's own included.
@@ -507,6 +509,8 @@ public sealed partial class Simulation
         var co = CompanyById(id);
         if (co == null || co.Token != token || co.Employer < 0) return;
         int c = co.Employer;
+        // Aboard ship (Sea.cs) the contract runs on until they land.
+        if (ArmyById(co.ArmyId) is { Fleet: > 0 }) { co.ContractEnds = State.Day + AR.ExtensionDays / 3; Schedule(co.ContractEnds, EventKind.CompanyContractEnds, co.Id, token); return; }
         bool renew = IsPlayer(c) ? co.Renew : AiRenewCompany(co);
         if (renew && !TroopsUnpaid(c) && co.MonthsUnpaid == 0)
         {

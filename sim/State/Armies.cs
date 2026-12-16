@@ -175,6 +175,9 @@ public sealed class LordService
     public int ServedDays, ServedYear;
     /// <summary>Wars the lord was summoned to, answered and refused (statistics).</summary>
     public int Summoned, Answered, Refused;
+    /// <summary>The war the lord last answered a summons to, and its backing then (its ports follow it: ArrestCompliance).</summary>
+    public int BackedWar = -1;
+    public double Backing;
 }
 
 /// <summary>A realm's muster terms and the wars it has summoned its lords to.</summary>
