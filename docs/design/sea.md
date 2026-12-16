@@ -246,6 +246,9 @@ few thousand men). New games start with shipping at its target and draw no rando
   gathering in port (holding its own coast's zone, not the enemy's port), but not against patrols, which would call
   each other out. It blockades a port it besieges only after half the garrison's stores are gone and only while ships
   feed it, and releases every idle fleet; it does not lay ships up for the winter.
+- The AI's budget for an expedition's wages is `ai_fleet_income_share` of its monthly income plus its treasury over
+  `ai_fleet_treasury_months` (6), rather than a quarter of income: with the realm's lords taking their share, crowns'
+  monthly income alone no longer paid for a crossing.
 - Wars across water: `Ai.ConsiderWar` also looks at `SeaNeighbours` (ports within `sea_neighbour_days`), counting at
   most `ai_sea_lift_factor` arrests' worth of its army against them and scoring the war × `ai_sea_war_factor`.
 - Stranded armies (a province lost at peace with no land route home) are moved to the capital, or any province the
@@ -265,13 +268,14 @@ few thousand men). New games start with shipping at its target and draw no rando
 - Armies aboard: `Army.Fleet`, `FleetOf(army)`, `ArmiesAboard(fleet)`; `ArmiesAt` skips them, so battles, sieges,
   reinforcement and campaign supply ignore them.
 
-**Calibration** (100 years, seeds 1-4, `plausibility`, `data/plausibility/50_sea.json`): tons a man landed 4.75
-(target 3-6), ships per 1,000 men 62 (40-75), months from arrest to sailing 3.0 (1.5-9), an expedition fleet's wages 33%
-of its crown's monthly revenue (15-80%), a great arrest 35% of the realm's ships (25-85%), the beaten fleet loses 56% of
-its ships (30-100%), 74% of them taken (50-95%), the winner 4% (0-15%), storms 0.6% of ships a week at sea in summer
-and 2.9% in winter (ratio 4.6), all landings unopposed (85-100%), a landing in 33% of wars across water (25-90%), and
-4.6 naval battles per decade of naval war (0.5-5; 0-7 battles a seed, so noisy). About 12 landings in enemy land,
-270 raids and 225 arrests a century per seed, and 1.5 wars across water a decade.
+**Calibration** (100 years, seeds 1-4, `plausibility`, `data/plausibility/50_sea.json`, after the realm merged): tons a
+man landed 4.8 (target 3-6), ships per 1,000 men 61 (40-75), months from arrest to sailing 2.7 (1.5-9), an expedition
+fleet's wages 76% of its crown's monthly revenue (15-80%; 33% before the realm cut crowns' income, the rest now comes
+from the treasury), a great arrest 40% of the realm's ships (25-85%), the beaten fleet loses 54% of its ships (30-100%),
+80% of them taken (50-95%), the winner 5% (0-15%), storms 0.6% of ships a week at sea in summer and 2.5% in winter
+(ratio 4.6), 99% of landings unopposed (85-100%), a landing in 38% of wars across water (25-90%), and 3.9 naval battles
+per decade of naval war (0.5-5; 0-3 battles a seed, so noisy). About 20 landings in enemy land, 110 raids and 110
+arrests a century per seed, and 3 wars across water a decade.
 
 **Performance.** About 0.03 ms a simulated day for the sea (fleets, the monthly sea, the AI's sea strategy and fleet
 driving) on the 3,971-province map.
