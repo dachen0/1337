@@ -78,6 +78,47 @@ public class SimulationTests
         Assert.Contains("scheduled event", unknown.Message);
     }
 
+    /// <summary>
+    /// A huge army against a small one: a battle round's casualties are capped at the men a side has, shared
+    /// by its armies in proportion to their men, so no army ends with negative strength (the plausibility
+    /// harness found 91 such armies in a 100-year run).
+    /// </summary>
+    [Fact]
+    public void ABattleCannotKillMoreMenThanASideHas()
+    {
+        var sim = NewSim(5);
+        int a = sim.State.Countries.First(c => sim.NeighborCountries(c.Id).Count > 0).Id;
+        int b = sim.NeighborCountries(a)[0];
+        Assert.True(sim.Execute(new DeclareWarCmd(a, b)).Ok);
+        int p = sim.C(b).Capital;
+        foreach (var x in sim.ArmiesAt(p).ToList()) sim.RemoveArmy(x);
+        // 400,000 men against 1,300: even the lowest roll kills 1,371 a round without the cap.
+        var big = sim.CreateArmy(a, p, 400, 1.0);
+        var d1 = sim.CreateArmy(b, p, 1, 1.0);
+        var d2 = sim.CreateArmy(b, p, 1, 1.0);
+        d2.Men = 300;
+        double lossesBefore = sim.CampaignStats.BattleLosses;
+        sim.Tick();
+        foreach (var x in new[] { big, d1, d2 }) Assert.True(double.IsFinite(x.Men) && x.Men >= 0, $"{x.Name} of {sim.CountryName(x.Owner)} has {x.Men} men");
+        Assert.Equal(0, d1.Men);
+        Assert.Equal(0, d2.Men);
+        Assert.True(d1.Removed && d2.Removed);
+        double losses = sim.CampaignStats.BattleLosses - lossesBefore;
+        Assert.True(losses <= 1300 + 100, $"{losses:F0} men lost in a battle where the small side had 1,300");
+
+        // An even fight: each army of a side loses the same share of its men.
+        var sim2 = NewSim(5);
+        Assert.True(sim2.Execute(new DeclareWarCmd(a, b)).Ok);
+        foreach (var x in sim2.ArmiesAt(p).ToList()) sim2.RemoveArmy(x);
+        sim2.CreateArmy(a, p, 8, 1.0);
+        var e1 = sim2.CreateArmy(b, p, 6, 1.0);
+        var e2 = sim2.CreateArmy(b, p, 2, 1.0);
+        sim2.Tick();
+        Assert.NotNull(sim2.BattleAt(p));
+        Assert.True(e1.Men < 6000 && e2.Men < 2000);
+        Assert.Equal(e1.Men / 6000, e2.Men / 2000, 3);
+    }
+
     [Fact]
     public void LongRunKeepsInvariants()
     {
