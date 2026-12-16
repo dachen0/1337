@@ -412,7 +412,7 @@ public sealed partial class Defines
     public double AiRenewChance = 0.7;
     public double AiSettleChance = 0.3;
     /// <summary>Call score lost per step of a chain of calls (an ally's ally).</summary>
-    public double CallDepthPenalty = 30;
+    public double CallDepthPenalty = 40;
     public int MaxCallDepth = 2;
     /// <summary>A beaten realm under this share of the winner's value is asked for homage.</summary>
     public double HomageValueRatio = 0.35;

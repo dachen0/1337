@@ -103,7 +103,8 @@ public sealed partial class Ai
     {
         if (s.WarsOf(c.Id).Count > 0 || !s.CanAffordWar(c.Id)) return;
         double great = Greatness(c.Id);
-        if (St.Day - c.LastPeaceDay < D.AiWarCooldownMonths * 30 / great) return;
+        // Great powers rested less between wars; small realms longer.
+        if (St.Day - c.LastPeaceDay < D.AiWarCooldownMonths * 30 / (great >= 1 ? great * great : great)) return;
         if (St.Day - Date.Parse(s.Data.Scenario.StartDate).Days < D.AiGraceMonths * 30) return;
         // Wars were declared for the campaigning season: seldom in winter.
         double season = c.Capital >= 0 ? s.WarSeason(c.Capital) : 1;
@@ -228,7 +229,17 @@ public sealed partial class Ai
             // An attacker that has not taken what it came for after a year loses heart.
             if (attacker && w.AimScore < 0) weary += 0.1;
             if (s.Rng.Chance(Math.Min(0.8, weary)) || months >= 240)
+            {
+                // A weary winner that holds what it fought for asks for that, if the score pays (the loser cedes
+                // what it has lost); otherwise a truce or a white peace.
+                if (attacker && ws > 0 && w.AimProvinces.Any(p => Simulation.SideOf(w, St.Provinces[p].Controller) > 0))
+                {
+                    var t = Demand(c, w, enemy, ws + (enemyIsPlayer ? 0 : s.Willingness(enemy, w)));
+                    if (t.Provinces.Count > 0 && s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, t.Provinces.ToArray(), t.Gold, t.TributeYears, t.Homage, t.Humble)).Ok)
+                        return;
+                }
                 Stalemate(c, w);
+            }
         }
     }
 

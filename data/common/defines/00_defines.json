@@ -192,7 +192,7 @@
   "ai_dispute_min_months": 12,
   "ai_renew_chance": 0.7,
   "ai_settle_chance": 0.3,
-  "call_depth_penalty": 30,
+  "call_depth_penalty": 40,
   "max_call_depth": 2,
   "homage_value_ratio": 0.35,
   "homage_absorb_years": 12,
