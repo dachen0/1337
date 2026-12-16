@@ -1,0 +1,32 @@
+// Buildings: one of each per province. cost in gold, months to build, upkeep in gold per month.
+// Optional: "coastal_only": true, "terrain": ["plains", ...] to restrict where it can be built.
+{
+  "marketplace": {
+    "description": "Traders gather here: more value from local goods.",
+    "cost": 40, "months": 6, "modifiers": { "production_efficiency": 0.25 }
+  },
+  "courthouse": {
+    "description": "Collects taxes more reliably.",
+    "cost": 40, "months": 6, "modifiers": { "tax_efficiency": 0.3 }
+  },
+  "barracks": {
+    "description": "Trains the local levy.",
+    "cost": 35, "months": 6, "modifiers": { "manpower": 0.5 }
+  },
+  "granary": {
+    "description": "Stores harvests against lean years.",
+    "cost": 30, "months": 4, "modifiers": { "pop_growth": 0.003, "pop_capacity": 0.15 }
+  },
+  "temple": {
+    "description": "Spreads the state faith and calms the people.",
+    "cost": 30, "months": 6, "modifiers": { "satisfaction": 0.1, "conversion": 0.02 }
+  },
+  "fortress": {
+    "description": "Walls that must be besieged before the province falls.",
+    "cost": 80, "months": 12, "upkeep": 0.4, "modifiers": { "fort_level": 2, "defence": 0.1 }
+  },
+  "harbor": {
+    "description": "Docks and fishing fleets.",
+    "cost": 45, "months": 8, "coastal_only": true, "modifiers": { "production_efficiency": 0.2, "pop_capacity": 0.1 }
+  }
+}

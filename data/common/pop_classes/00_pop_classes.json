@@ -1,0 +1,8 @@
+// Social classes of pop groups. tax/production/manpower are per 1k pops and are multiplied by
+// tax_per_pop / production_per_pop / manpower_per_pop in defines. growth adds to the yearly growth rate.
+{
+  "nobles":   { "color": "#8e5bb5", "tax": 2.0, "production": 0.0, "manpower": 0,  "growth": -0.001 },
+  "clergy":   { "color": "#e1c86a", "tax": 0.5, "production": 0.0, "manpower": 0,  "growth": -0.001 },
+  "burghers": { "color": "#4e86c4", "tax": 1.2, "production": 2.0, "manpower": 10, "growth": 0.001 },
+  "peasants": { "color": "#7a9a4a", "tax": 0.3, "production": 0.6, "manpower": 60, "growth": 0.0 }
+}

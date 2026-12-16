@@ -1,0 +1,9 @@
+// A mod adds new entries (or replaces entries with the same id) by shipping its own file in the same folder.
+{
+  "lighthouse": {
+    "name": "Lighthouse",
+    "description": "Guides ships home: busier ports and calmer coasts.",
+    "cost": 25, "months": 4, "coastal_only": true,
+    "modifiers": { "production_efficiency": 0.1, "satisfaction": 0.05 }
+  }
+}

@@ -1,0 +1,16 @@
+// Trade goods. Fixed prices for now; markets with supply and demand come later.
+{
+  "grain":     { "color": "#e6cf63", "price": 1.0 },
+  "livestock": { "color": "#b5835a", "price": 1.4 },
+  "wool":      { "color": "#e8e1d2", "price": 1.5 },
+  "horses":    { "color": "#8a5a3c", "price": 2.0 },
+  "wine":      { "color": "#8c2f4e", "price": 2.0 },
+  "wood":      { "color": "#6e8b3d", "price": 1.1 },
+  "furs":      { "color": "#a06d4b", "price": 2.4 },
+  "iron":      { "color": "#6b7178", "price": 2.0 },
+  "copper":    { "color": "#c47a46", "price": 2.0 },
+  "gold":      { "color": "#f0c419", "price": 4.0 },
+  "salt":      { "color": "#f4f1ea", "price": 2.4 },
+  "fish":      { "color": "#5aa1c4", "price": 1.2 },
+  "spices":    { "color": "#d9662b", "price": 3.0 }
+}

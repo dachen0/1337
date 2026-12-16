@@ -1,0 +1,60 @@
+// Tunable constants. Any file in common/defines/ is merged in name order,
+// so a mod can override single values from its own file (e.g. 10_my_mod.json).
+// Pops are counted in thousands; money in gold per month unless noted.
+{
+  // Economy
+  "tax_per_pop": 0.05,              // gold per 1k pops, times the pop class "tax" factor
+  "production_per_pop": 0.05,       // goods units per 1k pops, times the class "production" factor
+  "manpower_per_pop": 1.0,          // men per 1k pops, times the class "manpower" factor
+  "manpower_recovery_months": 60,   // months to refill an empty manpower pool
+  "debt_interest": 0.01,            // monthly interest on negative treasury
+
+  // Population
+  "base_pop_growth": 0.003,         // yearly
+  "satisfaction_base": 0.5,
+  "satisfaction_primary_culture": 0.15,
+  "satisfaction_foreign_culture": -0.15,
+  "satisfaction_state_religion": 0.15,
+  "satisfaction_other_religion": -0.2,
+  "satisfaction_drift": 0.1,        // share of the gap to the target closed each month
+  "assimilation_yearly": 0.01,
+  "conversion_yearly": 0.008,
+
+  // Military
+  "regiment_size": 1000,
+  "regiment_cost": 10,
+  "regiment_upkeep": 0.2,
+  "base_morale": 3.0,
+  "recruit_morale": 0.5,            // fraction of max morale new regiments start with
+  "morale_recovery_daily": 0.03,
+  "reinforce_monthly": 0.2,
+  "casualty_rate": 0.012,
+  "morale_damage": 0.25,
+  "pursuit_losses": 0.1,
+  "min_army_men": 100,
+  "siege_base_days": 20,
+  "siege_days_per_fort_level": 60,
+  "min_siege_men": 1000,
+  "move_pixels_per_day": 12,
+  "retreat_speed": 1.5,
+
+  // War and peace
+  "battle_score_per_thousand": 1.5,
+  "max_battle_score_gain": 10,
+  "max_battle_score": 40,
+  "truce_years": 5,
+  "peace_gold_months": 60,
+  "unoccupied_province_cost_factor": 1.5,
+  "willingness_per_month": 0.5,
+  "max_willingness": 30,
+  "offer_expiry_days": 60,
+
+  // AI
+  "ai_war_chance": 0.02,
+  "ai_war_ratio": 1.5,
+  "ai_war_cooldown_months": 36,
+  "ai_peace_cooldown_days": 120,
+  "ai_military_share": 0.3,
+  "ai_military_share_war": 0.55,
+  "ai_grace_months": 6
+}

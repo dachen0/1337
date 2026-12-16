@@ -1,0 +1,22 @@
+{
+  "ninefold_way": {
+    "name": "Ninefold Way",
+    "color": "#d88561"
+  },
+  "ashen_creed": {
+    "name": "Ashen Creed",
+    "color": "#9dd861"
+  },
+  "verdant_path": {
+    "name": "Verdant Path",
+    "color": "#61d8b4"
+  },
+  "covenant_of_stars": {
+    "name": "Covenant of Stars",
+    "color": "#616dd8"
+  },
+  "hollow_church": {
+    "name": "Hollow Church",
+    "color": "#d861cc"
+  }
+}

@@ -1,0 +1,13 @@
+// Terrain types. pop_capacity is thousands of people for a province of average size.
+// "defence" reduces the casualties and morale damage taken by the army defending the province.
+{
+  "plains":    { "color": "#c9c27f", "movement_cost": 1.0, "pop_capacity": 26, "modifiers": {} },
+  "farmland":  { "color": "#a8bf62", "movement_cost": 1.0, "pop_capacity": 38, "modifiers": { "pop_growth": 0.002 } },
+  "forest":    { "color": "#5f8a4a", "movement_cost": 1.4, "pop_capacity": 15, "modifiers": { "defence": 0.25 } },
+  "hills":     { "color": "#a8916a", "movement_cost": 1.5, "pop_capacity": 13, "modifiers": { "defence": 0.35, "manpower": 0.1 } },
+  "mountains": { "color": "#8a8077", "movement_cost": 2.0, "pop_capacity": 6,  "modifiers": { "defence": 0.6, "fort_level": 1 } },
+  "marsh":     { "color": "#6f8f7a", "movement_cost": 1.6, "pop_capacity": 8,  "modifiers": { "defence": 0.3, "pop_growth": -0.002 } },
+  "desert":    { "color": "#e0c98a", "movement_cost": 1.3, "pop_capacity": 4,  "modifiers": { "tax_efficiency": -0.2 } },
+  "tundra":    { "color": "#b9c3c4", "movement_cost": 1.4, "pop_capacity": 3,  "modifiers": { "pop_growth": -0.002 } },
+  "sea":       { "color": "#5b7f99", "movement_cost": 1.0, "pop_capacity": 0,  "modifiers": {} }
+}

@@ -1,0 +1,4 @@
+// Only the keys listed here change; every other define keeps its base value.
+{
+  "siege_base_days": 15
+}

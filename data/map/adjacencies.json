@@ -1,0 +1,27 @@
+[
+  {
+    "from": 120,
+    "to": 164,
+    "type": "strait"
+  },
+  {
+    "from": 99,
+    "to": 139,
+    "type": "strait"
+  },
+  {
+    "from": 2108,
+    "to": 2109,
+    "type": "strait"
+  },
+  {
+    "from": 3250,
+    "to": 3320,
+    "type": "strait"
+  },
+  {
+    "from": 3405,
+    "to": 3406,
+    "type": "strait"
+  }
+]
