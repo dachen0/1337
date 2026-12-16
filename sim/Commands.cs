@@ -31,6 +31,19 @@ public sealed record GuaranteeCmd(int Country, int Target, bool Revoke = false) 
 public sealed record AnswerCallCmd(int Country, int WarId, bool Accept) : Command(Country);
 /// <summary>A subject renounces the homage it owes (an oath broken: trust, and a just cause for the overlord).</summary>
 public sealed record RenounceHomageCmd(int Country) : Command(Country);
+/// <summary>
+/// A truce inside a war, proposed to the enemy leader: a war being fought is suspended with its aims kept open; a
+/// suspended war's truce is renewed for that many years.
+/// </summary>
+public sealed record OfferTruceCmd(int Country, int WarId, int Years) : Command(Country);
+/// <summary>A side's leader fights a suspended war again (before its truce runs out, this breaks it).</summary>
+public sealed record ResumeWarCmd(int Country, int WarId) : Command(Country);
+/// <summary>The player's answer to an AI ruler's proposal (an alliance, a guarantee, a truce, a renewal): accept or refuse.</summary>
+public sealed record AnswerProposalCmd(int Country, int ProposalId, bool Accept) : Command(Country);
+/// <summary>An overlord absorbs a long-standing, much smaller subject into its realm.</summary>
+public sealed record AbsorbSubjectCmd(int Country, int Subject) : Command(Country);
+/// <summary>Asks a stronger country to guarantee our lands.</summary>
+public sealed record RequestGuaranteeCmd(int Country, int Target) : Command(Country);
 /// <summary>Puts a character at the head of an army (CharacterId -1 removes the commander).</summary>
 public sealed record AssignCommanderCmd(int Country, int ArmyId, int CharacterId) : Command(Country);
 /// <summary>Campaigning: march normally, or raid (chevauchée) hostile land for plunder.</summary>
@@ -79,6 +92,11 @@ public sealed partial class Simulation
             BreakAllianceCmd b => DoBreakAlliance(b),
             GuaranteeCmd g => DoGuarantee(g),
             AnswerCallCmd c => DoAnswerCall(c),
+            OfferTruceCmd t => DoOfferTruce(t),
+            ResumeWarCmd r => DoResumeWar(r),
+            AnswerProposalCmd a => DoAnswerProposal(a),
+            AbsorbSubjectCmd a => DoAbsorbSubject(a),
+            RequestGuaranteeCmd g => DoRequestGuarantee(g),
             RenounceHomageCmd r => DoRenounceHomage(r),
             SetStanceCmd s => DoSetStance(s),
             SplitArmyCmd s => DoSplit(s),
@@ -210,7 +228,7 @@ public sealed partial class Simulation
 
     CommandResult DoOfferPeace(OfferPeaceCmd o)
     {
-        var w = FindWar(o.WarId);
+        var w = FindDispute(o.WarId);
         if (w == null) return CommandResult.Fail("That war is over");
         var terms = TermsOf(o);
         var why = CannotOfferPeace(o.Country, w, o.To, terms);
@@ -247,7 +265,7 @@ public sealed partial class Simulation
         if (offer == null || offer.To != r.Country) return CommandResult.Fail("No such offer");
         State.Offers.Remove(offer);
         DiplomacyVersion++;
-        var w = FindWar(offer.WarId);
+        var w = FindDispute(offer.WarId);
         if (w == null) return CommandResult.Fail("That war is already over");
         if (!r.Accept)
         {
@@ -269,7 +287,12 @@ public sealed partial class Simulation
     {
         var why = CannotProposeAlliance(p.Country, p.Target, p.Kind);
         if (why != null) return CommandResult.Fail(why);
-        if (IsPlayer(p.Target)) return CommandResult.Fail("Proposals between players are not supported");
+        if (IsPlayer(p.Target))
+        {
+            if (IsPlayer(p.Country)) return CommandResult.Fail("Proposals between players are not supported");
+            Propose(ProposalKind.Alliance, p.Country, p.Target, alliance: p.Kind);
+            return CommandResult.Done("Proposal sent.");
+        }
         var b = new Breakdown();
         double v = AllianceAcceptance(p.Target, p.Country, p.Kind, b);
         if (v < D.AllianceAcceptThreshold)
@@ -323,6 +346,77 @@ public sealed partial class Simulation
         BusinessAnsweredDirectly(a.Country, CallToArmsKind.Key, a.WarId, a.Accept);
         AnswerCall(call, a.Accept, reasons);
         return CommandResult.Done(a.Accept ? "Joined the war." : "Refused.");
+    }
+
+    CommandResult DoOfferTruce(OfferTruceCmd o)
+    {
+        var w = FindDispute(o.WarId);
+        if (w == null) return CommandResult.Fail("That war is over");
+        if (o.Years < 1 || o.Years > 30) return CommandResult.Fail("A truce runs from 1 to 30 years");
+        bool renew = w.Suspended;
+        var why = renew ? CannotRenew(o.Country, w) : CannotSuspend(o.Country, w);
+        if (why != null) return CommandResult.Fail(why);
+        int receiver = Enemy(w, o.Country);
+        if (o.Country == w.Attacker) w.LastOfferAttacker = State.Day;
+        else w.LastOfferDefender = State.Day;
+        if (IsPlayer(receiver))
+        {
+            if (IsPlayer(o.Country)) return CommandResult.Fail("Proposals between players are not supported");
+            Propose(renew ? ProposalKind.Renewal : ProposalKind.Truce, o.Country, receiver, w.Id, o.Years);
+            return CommandResult.Done("Proposal sent.");
+        }
+        if (!AcceptsTruce(receiver, w, out var reason))
+        {
+            if (IsPlayer(o.Country)) Post(MessageKind.Bad, $"{CountryName(receiver)} refused a truce. {reason}", o.Country);
+            return CommandResult.Fail($"{CountryName(receiver)} refused. {reason}");
+        }
+        if (renew) RenewTruce(w, o.Years, o.Country);
+        else SuspendWar(w, o.Years, o.Country);
+        return CommandResult.Done(renew ? "Truce renewed." : "Truce agreed.");
+    }
+
+    CommandResult DoResumeWar(ResumeWarCmd r)
+    {
+        var w = FindDispute(r.WarId);
+        if (w == null) return CommandResult.Fail("That war is over");
+        var why = CannotResume(r.Country, w);
+        if (why != null) return CommandResult.Fail(why);
+        ResumeWar(w, r.Country);
+        return CommandResult.Done();
+    }
+
+    CommandResult DoAnswerProposal(AnswerProposalCmd a)
+    {
+        var p = Dip.Proposals.FirstOrDefault(x => x.Id == a.ProposalId);
+        if (p == null || p.To != a.Country) return CommandResult.Fail("No such proposal");
+        if (a.Accept && ProposalInvalid(p) is string why) { AnswerProposal(p, false); return CommandResult.Fail(why); }
+        return CommandResult.Done(AnswerProposal(p, a.Accept));
+    }
+
+    CommandResult DoAbsorbSubject(AbsorbSubjectCmd a)
+    {
+        var why = CannotAbsorb(a.Country, a.Subject);
+        if (why != null) return CommandResult.Fail(why);
+        AbsorbSubject(a.Country, a.Subject);
+        return CommandResult.Done();
+    }
+
+    CommandResult DoRequestGuarantee(RequestGuaranteeCmd g)
+    {
+        if (g.Target < 0 || g.Target >= State.Countries.Count || g.Target == g.Country || !State.Countries[g.Target].Alive) return CommandResult.Fail("No such country");
+        if (GuaranteeBy(g.Target, g.Country) != null) return CommandResult.Fail("Already guaranteed");
+        if (AtWar(g.Country, g.Target)) return CommandResult.Fail("At war with them");
+        if (IsPlayer(g.Target))
+        {
+            if (IsPlayer(g.Country)) return CommandResult.Fail("Proposals between players are not supported");
+            Propose(ProposalKind.GuaranteeRequest, g.Country, g.Target);
+            return CommandResult.Done("Request sent.");
+        }
+        if (GuaranteeAcceptance(g.Target, g.Country) < D.AllianceAcceptThreshold) return CommandResult.Fail($"{CountryName(g.Target)} declined.");
+        Dip.Guarantees.Add(new Guarantee { Guarantor = g.Target, Protected = g.Country, Since = State.Day, Ruler = State.Countries[g.Target].Ruler });
+        DiplomacyVersion++;
+        Post(MessageKind.Info, $"{CountryName(g.Target)} guaranteed the lands of {CountryName(g.Country)}.", g.Target, g.Country);
+        return CommandResult.Done();
     }
 
     CommandResult DoRenounceHomage(RenounceHomageCmd r)

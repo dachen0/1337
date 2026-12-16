@@ -6,7 +6,8 @@ namespace Game;
 
 /// <summary>
 /// Diplomacy of one country: opinions with every reason, alliances, guarantees, homage, tribute, truces, wars, claims
-/// and fears; for a foreign country the player's actions, for the player's own country the calls to arms awaiting an answer.
+/// and fears; for a foreign country the player's actions, for the player's own country the calls to arms and offers
+/// awaiting an answer (a plain list: accept or refuse), and subjects it may absorb.
 /// </summary>
 public partial class DiplomacyPanel : PanelContainer, IHudPanel
 {
@@ -191,9 +192,21 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
     void AddWars(Simulation sim, int id, int player)
     {
         var wars = sim.WarsOf(id);
-        if (wars.Count == 0) return;
+        var disputes = sim.DisputesOf(id);
+        if (wars.Count + disputes.Count == 0) return;
         body.AddChild(new HSeparator());
         body.AddChild(Section("Wars"));
+        foreach (var w in disputes)
+        {
+            // A war suspended by a truce: its aims stay open.
+            bool attacker = Simulation.SideOf(w, id) > 0;
+            int warId = w.Id;
+            body.AddChild(Ui.Row(6,
+                Ui.Text($"{w.Name}: {sim.WarStatusText(w)}", 13, Ui.Gold,
+                    $"{sim.CountryName(w.Attacker)} fights {sim.AimText(w)}. Declared {new Date(w.StartDay).ToShort()}; {w.Truces} truce(s), {w.Breaches} broken.", 300),
+                Ui.Spacer(), Ui.Btn("War...", () => DisputeUi.Open(warId), "The war's history, its truces and what can be done.")));
+            body.AddChild(Ui.Row(6, Ui.Text("Against", 12, Ui.Dim), WarDialogs.Countries(sim, Simulation.SideList(w, !attacker), 12)));
+        }
         foreach (var w in wars)
         {
             var wb = new Breakdown();
@@ -205,10 +218,12 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
             var friends = Simulation.SideList(w, attacker).Where(x => x != id).ToList();
             if (friends.Count > 0) body.AddChild(Ui.Row(6, Ui.Text("With", 12, Ui.Dim), WarDialogs.Countries(sim, friends, 12)));
             body.AddChild(Ui.Row(6, Ui.Text("Against", 12, Ui.Dim), WarDialogs.Countries(sim, Simulation.SideList(w, !attacker), 12)));
-            if (player >= 0 && Simulation.SideOf(w, player) != 0 && (id == player || sim.AtWar(player, id)))
             {
                 int warId = w.Id;
-                body.AddChild(Ui.Btn("Negotiate peace...", () => WarDialogs.Peace(warId)));
+                var row = Ui.Row(6, Ui.Btn("War...", () => DisputeUi.Open(warId), "The war's history and what can be done."));
+                if (player >= 0 && Simulation.SideOf(w, player) != 0 && (id == player || sim.AtWar(player, id)))
+                    row.AddChild(Ui.Btn("Negotiate peace...", () => WarDialogs.Peace(warId)));
+                body.AddChild(row);
             }
         }
     }
@@ -284,6 +299,13 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
             ? Ui.Btn("Guarantee their lands", () => main.Do(new GuaranteeCmd(player, id)),
                 "Promise to defend them if attacked. They will think better of us; refusing the call later costs trust.", sim.AtWar(player, id))
             : Ui.Btn("Withdraw guarantee", () => main.Do(new GuaranteeCmd(player, id, true)), $"Costs {Ui.F(sim.D.BreakAllianceTrust * 0.5, 1)} trust."));
+        if (sim.GuaranteeBy(id, player) == null && !sim.AtWar(player, id))
+        {
+            var gb = new Breakdown();
+            double gv = sim.GuaranteeAcceptance(id, player, gb);
+            body.AddChild(Ui.Btn("Ask them to guarantee our lands", () => { var r = main.Do(new RequestGuaranteeCmd(player, id)); main.Hud.Toast(r.Text, !r.Ok); },
+                gb.Format("Their interest in guaranteeing us", gv, 0) + $"\n\nThey agree at {Ui.F(sim.D.AllianceAcceptThreshold, 0)} or more."));
+        }
         var war = sim.WarBetween(player, id);
         if (war == null)
         {
@@ -305,17 +327,51 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
                 var w = sim.FindWar(call.WarId);
                 if (w == null) continue;
                 var enemies = Simulation.SideList(w, !call.Attackers);
-                int days = Math.Max(0, sim.D.CallAnswerDays - (sim.State.Day - call.Day));
+                int days = Math.Max(0, sim.CallLapses(call) - sim.State.Day);
                 double cost = call.Kind == CallKind.Offensive ? sim.D.RefuseOffensiveCallTrust : sim.D.RefuseDefensiveCallTrust;
-                body.AddChild(Line(sim, call.Caller, $"{sim.CountryName(call.Caller)} calls us to the {w.Name}", Ui.Gold,
+                var reasons = sim.CallReasons(call);
+                body.AddChild(Line(sim, call.Caller, $"{sim.CountryName(call.Caller)} calls us to the {w.Name}" + (call.Depth > 0 ? " (an ally's ally)" : ""), Ui.Gold,
                     $"Against {string.Join(", ", enemies.Select(sim.CountryName))}. {sim.CountryName(w.Attacker)} fights {sim.AimText(w)}." +
-                    (w.Justified ? "" : " An unjust war.")));
+                    (w.Justified ? "" : " An unjust war.") + "\n\n" + reasons.Format("Reasons to answer", sim.CallScore(call), 0) +
+                    (call.Depth > 0 ? "\n\nWe owe them nothing: refusing costs no trust." : "")));
                 int warId = call.WarId;
                 body.AddChild(Ui.Row(6,
                     Ui.Btn("Join the war", () => main.Do(new AnswerCallCmd(id, warId, true)), $"Earns {Ui.F(sim.D.AnswerCallTrust, 0)} trust and their gratitude."),
                     Ui.Btn("Refuse", () => main.Do(new AnswerCallCmd(id, warId, false)),
                         $"Costs {Ui.F(cost, 0)} trust; they will remember it, and the bond that called us ends."),
                     Ui.Text($"{days} days to answer", 12, Ui.Dim)));
+            }
+        }
+        var offers = sim.State.Diplomacy.Proposals.Where(x => x.To == id).ToList();
+        if (offers.Count > 0)
+        {
+            body.AddChild(new HSeparator());
+            body.AddChild(Section("Offers"));
+            foreach (var p in offers)
+            {
+                var reasons = sim.ProposalReasons(p);
+                string invalid = sim.ProposalInvalid(p) ?? "";
+                body.AddChild(Line(sim, p.From, $"{sim.CountryName(p.From)} {sim.ProposalText(p)}", Ui.Gold,
+                    reasons.Format("Their reasons", reasons.Lines.Sum(l => l.Kind == Breakdown.Kind.Add ? l.Value : 0), 0) +
+                    $"\n\nAn officer of ours would {(sim.AiAcceptsProposal(p) ? "accept" : "refuse")}." + (invalid != "" ? $"\nNo longer possible: {invalid}." : "")));
+                int pid = p.Id;
+                body.AddChild(Ui.Row(6,
+                    Ui.Btn("Accept", () => { var r = main.Do(new AnswerProposalCmd(id, pid, true)); main.Hud.Toast(r.Text, !r.Ok); }, null, invalid != ""),
+                    Ui.Btn("Refuse", () => main.Do(new AnswerProposalCmd(id, pid, false)), "They will think a little less of us."),
+                    Ui.Text($"{Math.Max(0, p.Until - sim.State.Day)} days to answer", 12, Ui.Dim)));
+            }
+        }
+        var absorbable = sim.SubjectsOf(id).ToList();
+        if (absorbable.Count > 0)
+        {
+            body.AddChild(new HSeparator());
+            foreach (int sub in absorbable)
+            {
+                int subject = sub;
+                var no = sim.CannotAbsorb(id, subject);
+                body.AddChild(Ui.Btn($"Absorb {sim.CountryName(subject)}", () => { var r = main.Do(new AbsorbSubjectCmd(id, subject)); main.Hud.Toast(r.Text, !r.Ok); },
+                    no ?? $"Its lands become ours and the realm ends. Possible after {sim.D.HomageAbsorbYears} years of homage, for a subject under {Ui.Pct(sim.D.HomageAbsorbRatio)} of our value.",
+                    no != null));
             }
         }
         int lord = sim.OverlordOf(id);
@@ -340,9 +396,12 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
                 WarResult.WhitePeace => "white peace",
                 WarResult.AttackersWon => r.Attacker == id ? "won" : "lost",
                 WarResult.DefendersWon => r.Defender == id ? "won" : "lost",
+                WarResult.Lapsed => "lapsed under a truce",
                 _ => "ended",
             };
-            body.AddChild(Ui.Text($"{new Date(r.Start).Year}–{new Date(r.End).Year} {r.Name}: {outcome}" + (r.ProvincesCeded > 0 ? $", {r.ProvincesCeded} provinces ceded" : ""), 12, Ui.Dim, null, 400));
+            body.AddChild(Ui.Text($"{new Date(r.Start).Year}–{new Date(r.End).Year} {r.Name}: {outcome}" + (r.ProvincesCeded > 0 ? $", {r.ProvincesCeded} provinces ceded" : "") +
+                                  (r.Truces > 0 ? $" ({r.Truces} truce{(r.Truces == 1 ? "" : "s")} within it)" : ""), 12, Ui.Dim,
+                r.Events is { Count: > 0 } ev ? string.Join("\n", ev.Select(e => $"{new Date(e.Day).ToShort()}  {sim.WarEventText(e)}")) : null, 400));
         }
     }
 }

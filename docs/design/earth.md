@@ -152,10 +152,12 @@ name when it is written); in short:
 - `succession` `lineage` (with a required `lineage` object: descent, ancestor, depth, electors, houses, turn, heir,
   eligible, confined), `rotation` (shorthand for lineage with turns: needs `houses` and `turn`), `designation` (the
   ruler names an heir among his sons).
-- Ties go in `wars_1337.json`, one record per tie, the liege's included: `{ "id", "type": "tie", "overlord",
-  "vassal", "grade": "gifts|tribute|service", "sent", "amount"?, "every"?, "since", "renewed"?, "notes",
-  "sources" }`. `service` is the liege (at most one per vassal, and the polity's `overlord`); a polity that paid two
-  centres has two records. There is no `overlords` list.
+- Ties go in `wars_1337.json`, one record per tie, the liege's included, under the types stage 1 already uses:
+  `"type": "vassalage"` for grade `service` (the liege: at most one per vassal, and the polity's `overlord`) and
+  `"type": "tributary"` for `tribute` or `gifts`, with the added fields `grade`, `sent`, `amount`?, `every`?,
+  `since`, `renewed`? and, for investiture, the bureaucracy design's `form`, `missions`, `received`, `hostages`,
+  `marriages`, `deposed`, `overlord_offices`, `trade`. A polity that paid two centres has two records. An
+  `overlords` list on the polity is optional and only an index checked against these records.
 - Optional polity fields: `bonds` (`men` or `land`, to override the type's default), `crown_men`, `labour`
   (`days`, `to`), `in_kind`, `court` (`fixed`, `circuit`, `size`).
 - Places: `"owner": null, "people": "<name>"` for a people outside every realm; `"owner": TAG, "people": "<name>"`

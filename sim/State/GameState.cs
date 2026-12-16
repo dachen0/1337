@@ -213,6 +213,18 @@ public sealed class War
     public int LastOfferAttacker = -100000;
     public int LastOfferDefender = -100000;
     public int SeparatePeaces;
+    /// <summary>Day the current armed phase began: the declaration, or the last resumption after a truce.</summary>
+    public int PhaseStart;
+    /// <summary>While the war is suspended: the day its truce runs out (it may have passed). -1 while it is fought.</summary>
+    public int TruceUntil = -1;
+    /// <summary>Day the last armed phase ended (suspended wars).</summary>
+    public int LastFought;
+    public int Truces, Renewals, Breaches, Resumptions;
+    /// <summary>Rulers of the two leaders when the current truce was sworn: a new ruler may not feel bound by it.</summary>
+    public int TruceRulerAttacker = -1, TruceRulerDefender = -1;
+    /// <summary>The war's history: declaration, allies joining and leaving, truces, renewals, breaches, resumptions.</summary>
+    public List<WarEvent> Events = new();
+    [JsonIgnore] public bool Suspended => TruceUntil >= 0;
 
     /// <summary>Leader of the attackers.</summary>
     [JsonIgnore] public int Attacker => Attackers.Count > 0 ? Attackers[0] : -1;
@@ -237,6 +249,8 @@ public sealed class Truce
 {
     public int A, B;
     public int Until;
+    /// <summary>The suspended war this truce belongs to (a truce inside a war), or -1 for the truce sworn at a peace.</summary>
+    public int WarId = -1;
 }
 
 /// <summary>A peace proposal waiting for the human player's answer.</summary>
