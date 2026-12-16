@@ -22,6 +22,7 @@ try
         "validate" => Validate(),
         "campaign-probe" => CampaignProbe(),
         "plausibility" => Plausibility.Run(opts, LoadData),
+        "geogen" => GeoGenCommand.Run(opts, root, dataDir),
         _ => Help(),
     };
 }
@@ -56,6 +57,11 @@ int Help()
           campaign-probe
                    Attrition rates of a 10,000-man army by month, in friendly and hostile land,
                    within and above supply, and besieging (calibration against the design targets).
+
+          geogen   [--seed 1337] [--mods a,b] [--out file.json] [--preview file.png] [--preview-scale 4]
+                   [--minor-flow 20] [--navigable-flow 60] [--great-flow 600]
+                   Derive map/geography.json (climate, rivers, harbours, relief, passes, town sites) from
+                   the existing province map and heightmap, without changing them.
 
           validate [--mods a,b]
                    Load all data (and mods) and report every problem found.
@@ -101,6 +107,8 @@ int Validate()
     Console.WriteLine($"OK in {sw.ElapsedMilliseconds} ms: {data.Map.Width}x{data.Map.Height} map, {data.Map.Count} provinces, " +
                       $"{data.Scenario.Countries.Count} countries, {data.Buildings.Count} buildings, {data.Goods.Count} goods, " +
                       $"{data.Cultures.Count} cultures, {data.Religions.Count} religions, mods: [{string.Join(", ", data.ModIds)}]");
+    Console.WriteLine(data.Map.Geography is { } geo ? $"Geography: {geo.Rivers.Count} river lines, {geo.Borders.Count(b => b.Pass)} passes, {geo.Provinces.Count(g => g?.Harbour >= 0.65)} good harbours"
+                      : data.Map.GeographyNote ?? "Geography: none (no map/geography.json)");
     var sim = Simulation.NewGame(data);
     Console.WriteLine($"New game starts {sim.Date}; state hash {SaveGame.StateHash(sim.State)}");
     return 0;

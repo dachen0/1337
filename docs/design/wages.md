@@ -90,7 +90,8 @@ The servile burden shows as a line and feeds risings and migration.
 - `SetWageLawCmd(country, level)`: 0 repeals, 1 proclaims, 2 adds justices. A lord may proclaim one on its own lands.
 - At enactment each province stores `WageCap`: income per worker at the commons' `Expected` standard × (1 +
   `wage_law_allowance`). England 0; France ⅓ [unverified].
-- Enforcement e = {0.25, 0.5}[level] × grip × compliance. Lords comply; towns at 0.5.
+- Enforcement e = {0.25, 0.5}[level] × grip × compliance × 0.95^(years in force). Lords comply; towns at 0.5. The last
+  factor is the justices learning to look away (Cohn).
 - Withheld: H = e × 0.45 (the hired share) × max(0, income − cap) × workers. 10% of H goes to the crown as fines.
 - Justices cost gold per province. Lords' loyalty is +5 while the law stands and −5 on repeal.
 - The alternative, **Welcome settlers** (Florence after 1363), remits newcomers' tax for 5 years.
@@ -124,7 +125,7 @@ Squeeze = 1 − rent / `Lord.IncomeAvg` (a 20-year average). Squeezed lords:
 
 Province panel "Who gets the output":
 - A stacked bar (labour by class, rent, dues, tithe, tax, withheld), each part with a breakdown.
-- Lines such as "0.62 hands per holding: ×1.36 per worker", "Rent 15% of farm output, falling toward 13%" and
+- Lines such as "0.62 hands per holding: ×1.40 per worker", "Rent 15% of farm output, falling toward 13%" and
   "Servile dues: 6% of the harvest".
 - Real wage against expectation; serfdom, its trend and flight.
 
@@ -155,7 +156,7 @@ Each choice lists its reasons.
 | Lords' income | −20 to −45% within a century | [calc] |
 | Output per head | +30–60% by 50 years | Broadberry |
 | Serfdom | 0.4 → under 0.1 in 40–70 years of scarcity | Bailey |
-| Wage law with justices | holds 30–50% of the rise for 10–15 years | Putnam, Clark |
+| Wage law with justices | holds back 30–50% of hired workers' rise for 10–15 years | Putnam, Clark |
 | Egypt-like | real wage flat or falling at 30 years; output −30 to −60% in a century | Borsch |
 | Welfare ratio (bare bones) | 1.2–1.6 at start, 2–3 after a plague | Allen [calc] |
 

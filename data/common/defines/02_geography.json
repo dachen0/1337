@@ -1,0 +1,17 @@
+// Geography layers: rivers, passes, river carriage and climate (docs/design/geography.md, docs/research/geography.md).
+// The layers themselves are data in map/geography.json (made by the geogen command). Each consumer below is off by
+// default, so switching the layers on is a deliberate calibration step. Merged after 01_campaign.json.
+{
+  "geo_river_crossings": true,              // borders formed by a river take extra days to cross ...
+  "geo_river_crossing_days": [0, 0, 1, 2],  // ... by river class: none, minor (fordable), navigable, great river
+  "geo_mountain_passes": true,              // travel over a range goes by its passes ...
+  "geo_pass_factor": 0.8,                   // ... days across a pass (a mule road over the col)
+  "geo_ridge_factor": 1.5,                  // ... days across a range where there is no pass
+  "geo_river_carriage": false,              // CarriageCost(): goods by navigable river cost a fraction of land carriage per km
+  "geo_carriage_downstream": 0.2,           // per km, against carting = 1 (river a fifth to a half of road costs: research note, unverified)
+  "geo_carriage_upstream": 0.4,             // towing against the current costs about twice as much (assumption)
+  "geo_navigable_class": 2,                 // smallest river class that carries boats (2 = navigable, mean flow >= 60 m3/s)
+  "geo_harvest_climate": false,             // HarvestSensitivity(): how much yields swing with the weather here
+  "geo_harvest_short_season": 200,          // growing seasons shorter than this (days above 5 C) add cold risk ...
+  "geo_harvest_cold_weight": 0.6            // ... up to this much at 100 days shorter
+}

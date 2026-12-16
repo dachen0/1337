@@ -180,7 +180,7 @@ Clark's leases (black1.pdf, Table 5; 52 manors):
   - Poland: Statutes of Piotrków 1496 limited peasants' movement; 1521 removed their appeal to royal courts; labour
     rent rose from under 3 weeks a year to 1–2 days a week by the 16th century
     (https://en.wikipedia.org/wiki/Serfdom_in_Poland).
-  - Hungary: after 1514, "perpetual servitude" in the Tripartitum.
+  - Hungary: the Tripartitum followed the rising of 1514; the phrase "perpetual servitude" is **[unverified]**.
 - **Catalonia.** The remences' "evil customs" were redeemable at 60 sous a household by the Sentence of Guadalupe of
   1486, after wars in 1462–72 and 1484–85 (https://en.wikipedia.org/wiki/War_of_the_Remences [WP]). It is a rare
   concession that lasted.
@@ -275,7 +275,7 @@ https://www.cambridge.org/core/product/9390D3A0EF15D14856ADC453BB064AD8/core-rea
 
 | Rising | Trigger | Size, spread | Duration | End and reprisal | Concession |
 |---|---|---|---|---|---|
-| Flemish coast 1323–28 [WP] | taxes, the count's officers | whole districts; over 15,000 at Cassel | 5 years | Cassel 1328: 3,185 Flemish dead by royal inventory, 17 French knights; a third of rebels' lands confiscated | none |
+| Flemish coast 1323–28 [WP] | taxes, the count's officers | whole districts; over 15,000 at Cassel | 5 years | Cassel 1328: 3,185 Flemish dead by royal inventory, 17 French knights; rebels' lands confiscated (a third to the count and Robert of Cassel) | none |
 | Jacquerie 1358 | Poitiers 1356 and the nobles' failure to defend; the Paris crisis | Île-de-France, Picardy, Vexin, parts of Normandy and Champagne; "thousands, perhaps tens of thousands" | 28 May to about 10 June, attacks to end of June | Mello and Meaux 10 June; "counter-Jacquerie" against whole villages; about 20,000 dead is Froissart's claim, doubted | plenary remission, August 1358 |
 | Ciompi 1378 [WP] | wool workers barred from guilds (about 14,000 workers; 200 eligible) | one city | 22 June to 31 August; regime to 1382 | defeat; guild dissolved | 3 new guilds, lasting 3.5 years |
 | England 1381 [WP] | poll taxes: 4d (1377), graded (1379), 12d (1380); the March 1381 commissions; the Statute | about 10 counties; Kent and Essex bands of a few thousand each | 30 May to late June | Tyler killed 15 June; at least 1,500 executed or killed by November | Mile End charters 14 June, revoked 2 July; no poll tax again |
@@ -285,7 +285,7 @@ https://www.cambridge.org/core/product/9390D3A0EF15D14856ADC453BB064AD8/core-rea
 | Cabochiens 1413 [WP] | Burgundian faction; reform | Paris butchers | 27 April to early August | several hundred tried | reform ordinance 22 May, revoked 5 September |
 | Transylvania 1437–38 [WP] | debasement 1432, then tithe arrears demanded in good coin (15–22% of a holding [calc]) | 5,000–6,000 armed | 7–8 months | Kolozsvár starved out; 9 leaders executed | tithe halved, free movement (6 July); cut back in October |
 | Cade 1450 [WP] | losses in France; corrupt councillors | 5,000+; gentry among the leaders | June to July | Cade killed 12 July | pardons voided |
-| Irmandiños 1467–69 [WP] | harvests, plague, lords' abuses | 80,000 (later testimony); 130 castles destroyed | 2 years | crushed by a noble coalition; leaders executed | castles not rebuilt (crown) |
+| Irmandiños 1467–69 [WP] | harvests, plague, lords' abuses | 80,000 (later testimony); 130 castles destroyed | 2 years | crushed by a noble coalition; leaders executed | none; the crown later banned rebuilding the castles |
 | Şeyh Bedreddin 1416 [WP] | Ottoman interregnum; dispossessed sipahis | 6,000 at Karaburun | months | about 2,000 executed with Börklüce | none |
 
 **Jacquerie in detail** (Firnhaber-Baker, *Speculum* 2020,
@@ -316,8 +316,8 @@ https://www.unicaen.fr/hiscod/fr/egypte/conflits_sociaux47.xml/ead/HISCOD_20113f
   - rural risings: weeks;
   - urban riots: days, with reprisal within a month;
   - with a town or minor nobles behind them: months to years.
-- **Spread:** about 10 km a day (Canterbury to Blackheath, 75 km, in 2 days; Kent and Essex to Norfolk in about 3
-  weeks).
+- **Spread:** about 10 km a day (Canterbury to Blackheath, 75 km, in 2 days; Essex on 30 May to North Walsham in Norfolk on
+  25–26 June).
 - **Outcomes:**
   - most risings were crushed or faded;
   - concessions made under duress were revoked within weeks;
@@ -327,7 +327,7 @@ https://www.unicaen.fr/hiscod/fr/egypte/conflits_sociaux47.xml/ead/HISCOD_20113f
 ## 9. Modelling notes
 
 1. **Model land per hand, not only headcount.** Output per farm worker should rise about 60–70% when hands per acre
-   halve. Land output then falls only 15–20% (land elasticity about 0.3), as Clark's rents and wages require.
+   halve. Land output then falls only 15–20% (an elasticity of land output to labour of about 0.3), as Clark's rents and wages require.
 2. **Rent is sticky.** For 10–25 years rents barely moved (1349–59 equal to 1340–48), then fell 20–30%. Lords lost
    more through servile dues that could no longer be enforced than through market rents.
 3. **Serfdom is a premium plus a tether.** Villein land paid about twice the free rate. Its value collapsed once
