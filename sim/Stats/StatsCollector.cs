@@ -250,6 +250,10 @@ public static class StatsCollectors
         new PopulationCollector(),
         new CharacterCollector(),
         new WarCollector(),
+        new DiseaseCollector(),
+        new HarvestCollector(),
+        new CampaignCollector(),
+        new PostPlagueCollector(),
         new PerformanceCollector(),
     };
 }

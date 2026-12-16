@@ -145,6 +145,9 @@ public sealed class EconomyCollector : StatsCollector
         double treasury = 0;
         foreach (var c in st.Countries) if (c.Alive) treasury += c.Treasury;
         lastSeries["econ.output_per_head"] = PerHead(sim, output, pop);
+        lastSeries["econ.output_total"] = output;
+        lastSeries["econ.crown_revenue"] = income;
+        lastSeries["econ.pop_millions"] = pop / 1000;
         lastSeries["econ.crown_share"] = Ratio(income, output);
         lastSeries["econ.treasury_years"] = Ratio(treasury, 12 * income);
         lastSeries["econ.buildings_per_province"] = Ratio(buildings, landProvinces);
