@@ -166,6 +166,7 @@ public static class BusinessKinds
         Register(new PeaceOfferKind());
         Register(new CallToArmsKind());
         Register(new LoanDueKind());
+        Register(new FallenLandsKind());
     }
 
     public static IReadOnlyList<BusinessKind> All => all;
@@ -342,6 +343,7 @@ public sealed partial class Simulation
         ActorKind.Character => Ch(a.Id) is { } c ? NameOf(c) : "someone",
         ActorKind.Creditor => a.Id >= 0 && a.Id <= (int)LenderKind.Forced ? LenderName((LenderKind)a.Id, a.Sub) : "a lender",
         ActorKind.Town => a.Id >= 0 && a.Id < Map.Count ? ProvinceName(a.Id) : "a town",
+        ActorKind.Lord => LordById(a.Id) is { } l ? LordName(l) : a.Sub >= 0 && a.Sub < State.Countries.Count ? $"The lords of {CountryName(a.Sub)}" : "the lords",
         _ => a.Kind.ToString().ToLowerInvariant(),
     };
 
@@ -352,6 +354,7 @@ public sealed partial class Simulation
         ActorKind.Character => Ch(a.Id)?.Country ?? -1,
         ActorKind.Town => a.Id >= 0 && a.Id < Map.Count ? State.Provinces[a.Id].Owner : -1,
         ActorKind.Creditor => a.Sub >= 0 && a.Sub < Map.Count ? State.Provinces[a.Sub].Owner : -1,
+        ActorKind.Lord => LordById(a.Id)?.Realm ?? a.Sub,
         _ => -1,
     };
 
@@ -360,6 +363,7 @@ public sealed partial class Simulation
     {
         ActorKind.Country or ActorKind.Estate => a.Id >= 0 && a.Id < State.Countries.Count && State.Countries[a.Id].Alive,
         ActorKind.Character => Ch(a.Id) is { Alive: true },
+        ActorKind.Lord => a.Id < 0 || LordById(a.Id) is { Alive: true },
         _ => true,
     };
 

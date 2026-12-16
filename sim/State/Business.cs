@@ -36,6 +36,10 @@ public struct Actor
     public static Actor Country(int c) => new(ActorKind.Country, c);
     public static Actor Character(int id) => new(ActorKind.Character, id);
     public static Actor Creditor(LenderKind lender, int home) => new(ActorKind.Creditor, (int)lender, home);
+    /// <summary>A lord of the realm (State.Realm.Lords id).</summary>
+    public static Actor Lord(int lordId) => new(ActorKind.Lord, lordId);
+    /// <summary>The lords of a realm together (no one lord): Id -1, Sub the realm.</summary>
+    public static Actor LordsOf(int country) => new(ActorKind.Lord, -1, country);
 
     public readonly bool Is(ActorKind kind, int id) => Kind == kind && Id == id;
     public override readonly string ToString() => $"{Kind}:{Id}" + (Sub >= 0 ? $":{Sub}" : "");

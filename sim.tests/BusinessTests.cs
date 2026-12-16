@@ -220,6 +220,62 @@ public class BusinessTests
         Assert.DoesNotContain(sim.C(c).Finance.Loans, x => x.Id == l.Id);
     }
 
+    // ------------------------------------------------------------------ the realm: fallen lands
+
+    /// <summary>Lands fall to the player's crown (RealmCrown.Patronage, private: called as the realm system does).</summary>
+    static (Simulation Sim, int Country, int Province) LandsFallToThePlayer(WorldFixture w)
+    {
+        var sim = Simulation.NewGame(w.Data, 4);
+        foreach (var c in sim.State.Countries)
+        {
+            if (!c.Alive || sim.LordsOf(c.Id).Count == 0) continue;
+            sim.State.PlayerCountry = c.Id;
+            int p = sim.ProvincesOf(c.Id).FirstOrDefault(x => x != c.Capital && sim.State.Provinces[x].Holder < 0 && sim.CannotGrant(c.Id, x, -1) == null, -1);
+            if (p < 0)
+            {
+                // All given out: take back one province of a lord with several (which leaves it in the domain).
+                var lord = sim.LordsOf(c.Id).Select(id => sim.State.Realm.Lords[id]).FirstOrDefault(l => sim.HoldingsOf(l.Id).Count > 1);
+                if (lord == null) continue;
+                p = sim.HoldingsOf(lord.Id).First(x => x != lord.Seat);
+                if (!sim.Execute(new ConfiscateCmd(c.Id, lord.Id, p)).Ok || sim.CannotGrant(c.Id, p, -1) != null) continue;
+            }
+            typeof(Simulation).GetMethod("Patronage", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                .Invoke(sim, new object[] { c.Id, new List<int> { p }, "House Test", true });
+            return (sim, c.Id, p);
+        }
+        throw new InvalidOperationException("no realm with lords and land to give");
+    }
+
+    [Fact]
+    public void FallenLandsAreGrantedOutAsPreviewed()
+    {
+        var (sim, c, p) = LandsFallToThePlayer(w);
+        var it = Assert.Single(sim.OpenBusiness(c), i => i.Kind == FallenLandsKind.Key);
+        Assert.Equal(new[] { p }, it.Ints);
+        Assert.Equal(ActorKind.Lord, it.From.Kind);
+        var kind = sim.KindOf(it);
+        var preview = sim.PreviewBusiness(it, kind.Yes);
+        Assert.Null(preview.Blocked);
+        Assert.IsType<GrantProvinceCmd>(Assert.Single(preview.Commands).Command);
+        Assert.True(sim.Execute(new AnswerBusinessCmd(c, it.Id, kind.Yes)).Ok);
+        Assert.Equal(Json(preview.Commands.Select(x => x.Command)), Json(sim.LastBusinessCommands));
+        Assert.True(sim.State.Provinces[p].Holder >= 0);
+        Assert.Empty(sim.CheckInvariants());
+    }
+
+    [Fact]
+    public void FallenLandsUnansweredAreKept()
+    {
+        var (sim, c, p) = LandsFallToThePlayer(w);
+        var it = Assert.Single(sim.OpenBusiness(c), i => i.Kind == FallenLandsKind.Key);
+        int kept = sim.RealmOf(c).Kept;
+        while (it.Status == BusinessStatus.Open) sim.Tick();
+        if (it.Status != BusinessStatus.Lapsed) return; // the land was lost or granted meanwhile
+        Assert.Equal(sim.KindOf(it).No, it.Answer);
+        Assert.Equal(kept + 1, sim.RealmOf(c).Kept);
+        Assert.True(sim.State.Provinces[p].Holder < 0);
+    }
+
     // ------------------------------------------------------------------ saves and determinism
 
     [Fact]
