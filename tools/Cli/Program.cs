@@ -21,6 +21,7 @@ try
         "run" => Run(),
         "validate" => Validate(),
         "campaign-probe" => CampaignProbe(),
+        "plausibility" => Plausibility.Run(opts, LoadData),
         _ => Help(),
     };
 }
@@ -57,6 +58,7 @@ int Help()
           validate [--mods a,b]
                    Load all data (and mods) and report every problem found.
 
+          plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]: AI-only runs checked against research targets (docs/plausibility.md).
         Common options: --root <repo dir>   --data <data dir>
         """);
     return 0;
