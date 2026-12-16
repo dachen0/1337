@@ -5,31 +5,42 @@ using Sim.State;
 namespace Game;
 
 /// <summary>
-/// Diplomacy of one country: opinions with every reason, alliances, guarantees, homage, tribute, truces, wars, claims
-/// and fears; for a foreign country the player's actions, for the player's own country the calls to arms awaiting an answer.
+/// The Diplomacy tab of the country panel (CountryPanel.cs): standing and opinions, alliances, guarantees, homage,
+/// tribute and truces, claims, fears and past wars; for a foreign country the player's actions, for the player's own
+/// the calls to arms awaiting an answer. The country's wars are in its Military tab (CountrySections.cs).
 /// </summary>
-public partial class DiplomacyPanel : PanelContainer, IHudPanel
+public static class DiplomacyPanel
 {
-    VBoxContainer body = null!;
-    int shown = -1;
-    (int Country, int Version, int Month, int Player, long Sections) builtFor = (-2, -1, -1, -2, 0);
-
-    public bool Showing => Visible && shown >= 0;
-
     [UiModule]
-    static void Register(UiRegistry r) => r.Panel(new PanelSpec
+    static void Register(UiRegistry r)
     {
-        Id = "diplomacy", Title = "Diplomacy", Dock = Dock.Right, Order = 40, EscCloses = false,
-        Create = () => new DiplomacyPanel(),
-        // "--panel=diplomacy[:<tag or id>]": a country, the player's own by default.
-        Open = arg => Main.I.Hud.Diplomacy.Show(UiArgs.Country(arg)),
-        IsOpen = () => Main.I.Hud.Diplomacy.Showing,
-        Close = () => Main.I.Hud.Diplomacy.Close(),
-        Toggle = () => Main.I.Hud.Diplomacy.Show(Main.I.Player, toggle: true),
-        Button = TopBarSlot.Left, ButtonText = "Diplomacy",
-        ButtonLabel = (sim, pc) => Calls(sim, pc) is var n && n > 0 ? $"Diplomacy ({n} call{(n > 1 ? "s" : "")} to arms)" : "Diplomacy",
-        ButtonTip = (sim, pc) => Calls(sim, pc) > 0 ? "Allies call us to war: answer in the diplomacy panel." : "Our alliances, truces, claims and the opinions of other courts.",
-    });
+        // The top-bar button opens the country panel on this tab.
+        r.Panel(new PanelSpec
+        {
+            Id = "diplomacy", Title = "Diplomacy", Dock = Dock.Right, Order = 40,
+            // "--panel=diplomacy[:<tag or id>]": a country, the player's own by default.
+            Open = arg => CountryPanel.I.Show(UiArgs.Country(arg)),
+            Toggle = () => CountryPanel.I.Show(Main.I.Player, toggle: true),
+            Button = TopBarSlot.Left, ButtonText = "Diplomacy",
+            ButtonLabel = (sim, pc) => Calls(sim, pc) is var n && n > 0 ? $"Diplomacy ({n} call{(n > 1 ? "s" : "")} to arms)" : "Diplomacy",
+            ButtonTip = (sim, pc) => Calls(sim, pc) > 0 ? "Allies call us to war: answer in the diplomacy tab." : "Our alliances, truces, claims and the opinions of other courts.",
+        });
+        static SectionSpec S(string id, int order, Action<VBoxContainer, SectionContext> build, Func<SectionContext, bool>? visible = null) => new()
+        {
+            Id = id, Host = SectionHost.Country, Tab = Tabs.Diplomacy, Order = order, Build = build,
+            Visible = x => x.Sim.C(x.Id).Alive && (visible?.Invoke(x) ?? true),
+        };
+        var standing = S("standing", 100, Standing);
+        standing.Separator = false;
+        r.Section(standing);
+        r.Section(S("calls", 150, (b, x) => Calls(b, x.Sim, x.Id), x => x.Player == x.Id));
+        r.Section(S("relations", 200, (b, x) => AddRelations(b, x.Sim, x.Id)));
+        r.Section(S("claims", 300, (b, x) => AddClaims(b, x.Sim, x.Id, x.Player)));
+        r.Section(S("fears", 400, (b, x) => AddFears(b, x.Sim, x.Id)));
+        r.Section(S("actions", 500, (b, x) => AddActions(b, x.Sim, x.Id, x.Player), x => x.Player >= 0 && x.Player != x.Id));
+        r.Section(S("homage", 550, (b, x) => Homage(b, x.Sim, x.Id), x => x.Player == x.Id));
+        r.Section(S("past-wars", 600, (b, x) => AddHistory(b, x.Sim, x.Id)));
+    }
 
     /// <summary>Calls to arms waiting for the player's answer (shown by whatever lists alerts).</summary>
     [UiModule]
@@ -40,90 +51,24 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
             $"{sim.CountryName(c.Caller)} calls us to the {sim.FindWar(c.WarId)?.Name ?? "war"}", Severity.Urgent)
         {
             Key = $"call:{c.WarId}", PauseByDefault = true, Jump = UiTarget.OpenPanel("diplomacy"),
-            Tip = $"{Math.Max(0, sim.D.CallAnswerDays - (sim.State.Day - c.Day))} days to answer in the diplomacy panel.",
+            Tip = $"{Math.Max(0, sim.D.CallAnswerDays - (sim.State.Day - c.Day))} days to answer in the diplomacy tab.",
         }),
     });
 
     static int Calls(Simulation sim, int pc) => sim.State.Diplomacy.Calls.Count(x => x.Called == pc);
-
-    public override void _Ready()
-    {
-        AnchorLeft = 1; AnchorRight = 1; AnchorTop = 0; AnchorBottom = 1;
-        OffsetLeft = -8 - 430; OffsetRight = -8; OffsetTop = 56; OffsetBottom = -56;
-        GrowHorizontal = GrowDirection.Begin;
-        body = Ui.Column(4);
-        body.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        var margin = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        margin.AddThemeConstantOverride("margin_right", 12);
-        margin.AddChild(body);
-        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        scroll.AddChild(margin);
-        AddChild(scroll);
-        Visible = false;
-    }
-
-    /// <summary>Shows a country, or closes the panel if it already shows it and toggle is set.</summary>
-    public void Show(int country, bool toggle = false)
-    {
-        if (toggle && Visible && shown == country) { Close(); return; }
-        shown = country;
-        Visible = country >= 0;
-        builtFor = (-2, -1, -1, -2, 0);
-        Main.I.Hud.Characters.Close();
-        charactersWereVisible = false;
-        Main.I.Hud.MarkDirty();
-    }
-
-    public void Close()
-    {
-        Visible = false;
-        shown = -1;
-    }
-
-    bool charactersWereVisible;
-
-    public void Refresh()
-    {
-        var main = Main.I;
-        if (main.InMenu) { Visible = false; return; }
-        // The character panel opens in the same place: the newer one wins.
-        bool chars = main.Hud.Characters.Visible;
-        if (chars && !charactersWereVisible && Visible) Close();
-        charactersWereVisible = chars;
-        if (!Visible) return;
-        var sim = main.Sim;
-        if (shown < 0 || shown >= sim.State.Countries.Count) { Close(); return; }
-        var key = (shown, sim.DiplomacyVersion, sim.State.Day / 30, main.Player, CountrySignature(sim, shown, main.Player));
-        if (key == builtFor) return;
-        builtFor = key;
-        Ui.Clear(body);
-        Build(sim, shown, main.Player);
-    }
-
-    static long CountrySignature(Simulation sim, int id, int player)
-    {
-        long h = 0;
-        var x = new SectionContext(sim, id, player);
-        foreach (var s in UiRegistry.I.SectionsOf(SectionHost.Country))
-            if (s.Signature != null) h = h * 31 + s.Signature(x);
-        return h;
-    }
 
     static Control Line(Simulation sim, int c, string text, Color? color = null, string? tip = null) =>
         Ui.Row(5, Ui.Swatch(Ui.Rgb(sim.C(c).Color), 12), Ui.Text(text, 13, color, tip));
 
     static Label Section(string text) => Ui.Text(text, 14, Ui.Gold);
 
-    void Build(Simulation sim, int id, int player)
+    /// <summary>Trust, standing and strength; the opinions both ways, from the player's point of view.</summary>
+    static void Standing(VBoxContainer body, SectionContext x)
     {
+        var sim = x.Sim;
+        int id = x.Id, player = x.Player;
         var c = sim.C(id);
-        var main = Main.I;
-        body.AddChild(Ui.Row(8, Ui.Swatch(Ui.Rgb(c.Color), 18), Ui.Text(c.Name, 18, Ui.Gold), Ui.Spacer(), Ui.Btn(" x ", Close, "Close")));
-        if (!c.Alive) { body.AddChild(Ui.Text("This country no longer exists.", 13, Ui.Dim)); return; }
-        var ruler = sim.RulerOf(id);
         double trust = sim.Trust(id), standing = sim.Standing(id);
-        body.AddChild(Ui.Text((ruler != null ? $"{sim.NameOf(ruler)}, {sim.AgeOf(ruler)}" + (c.Minority ? " (regency)" : "") + " · " : "") +
-                              $"{sim.ProvincesOf(id).Count} provinces · strength {Ui.K(sim.Strength(id))}", 13, Ui.Dim));
         body.AddChild(Ui.Row(12,
             Ui.Text($"Trust {Ui.F(trust, 0)}", 13, trust >= sim.D.TrustBase ? Ui.Good : Ui.Bad,
                 $"How far other courts rely on this ruler's word (base {Ui.F(sim.D.TrustBase, 0)}).\n" +
@@ -132,40 +77,20 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
                 $"Recovers {Ui.F(sim.D.TrustRecoveryYearly, 0)} a year towards the base. Allies follow a trusted ruler more readily."),
             Ui.Text($"Standing {Ui.Signed(standing, 0)}", 13, standing >= 0 ? Ui.Good : Ui.Bad,
                 $"Reputation among princes: won wars and humbled enemies raise it; unjust wars ({Ui.F(-sim.D.UnjustWarStanding, 0)}) " +
-                $"and broken truces ({Ui.F(-sim.D.TruceBreakStanding, 0)}) lower it. Fades by {Ui.Pct(sim.D.StandingDecayYearly)} a year.")));
-
-        // Opinions, both ways, from the player's point of view.
-        if (player >= 0 && player != id)
-        {
-            var theirs = new Breakdown();
-            double them = sim.Opinion(id, player, theirs);
-            var ours = new Breakdown();
-            double us = sim.Opinion(player, id, ours);
-            body.AddChild(Ui.Row(12,
-                Ui.Text($"Their opinion of us {Ui.Signed(them, 0)}", 13, them >= 0 ? Ui.Good : Ui.Bad, theirs.Format($"{c.Name}'s opinion of us", them, 0)),
-                Ui.Text($"Ours of them {Ui.Signed(us, 0)}", 13, us >= 0 ? Ui.Good : Ui.Bad, ours.Format($"Our opinion of {c.Name}", us, 0))));
-        }
-
-        AddRelations(sim, id);
-        AddWars(sim, id, player);
-        AddClaims(sim, id, player);
-        AddFears(sim, id);
-        if (player >= 0 && player != id) AddActions(sim, id, player);
-        if (player == id) AddOwnActions(sim, id);
-        AddHistory(sim, id);
-        // Registered country sections, until the country panel shows them in its tabs.
-        var x = new SectionContext(sim, id, player);
-        foreach (var s in UiRegistry.I.SectionsOf(SectionHost.Country))
-        {
-            if (SectionBuilder.Build(s, x) is not { } col) continue;
-            if (s.Separator) body.AddChild(new HSeparator());
-            body.AddChild(col);
-        }
+                $"and broken truces ({Ui.F(-sim.D.TruceBreakStanding, 0)}) lower it. Fades by {Ui.Pct(sim.D.StandingDecayYearly)} a year."),
+            Ui.Text($"Strength {Ui.K(sim.Strength(id))}", 13, null, "Men under arms and the levies the realm could raise: what other courts weigh.")));
+        if (player < 0 || player == id) return;
+        var theirs = new Breakdown();
+        double them = sim.Opinion(id, player, theirs);
+        var ours = new Breakdown();
+        double us = sim.Opinion(player, id, ours);
+        body.AddChild(Ui.Row(12,
+            Ui.Text($"Their opinion of us {Ui.Signed(them, 0)}", 13, them >= 0 ? Ui.Good : Ui.Bad, theirs.Format($"{c.Name}'s opinion of us", them, 0)),
+            Ui.Text($"Ours of them {Ui.Signed(us, 0)}", 13, us >= 0 ? Ui.Good : Ui.Bad, ours.Format($"Our opinion of {c.Name}", us, 0))));
     }
 
-    void AddRelations(Simulation sim, int id)
+    static void AddRelations(VBoxContainer body, Simulation sim, int id)
     {
-        body.AddChild(new HSeparator());
         body.AddChild(Section("Relations"));
         int n = 0;
         foreach (int a in sim.AlliesOf(id))
@@ -200,32 +125,7 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
         if (n == 0) body.AddChild(Ui.Text("No alliances, truces or bonds.", 13, Ui.Dim));
     }
 
-    void AddWars(Simulation sim, int id, int player)
-    {
-        var wars = sim.WarsOf(id);
-        if (wars.Count == 0) return;
-        body.AddChild(new HSeparator());
-        body.AddChild(Section("Wars"));
-        foreach (var w in wars)
-        {
-            var wb = new Breakdown();
-            double ws = sim.WarScore(w, id, wb);
-            bool attacker = Simulation.SideOf(w, id) > 0;
-            body.AddChild(Ui.Text($"{w.Name}: war score {Ui.Signed(ws, 0)}%", 13, ws >= 0 ? Ui.Good : Ui.Bad,
-                wb.Format("War score", ws, 0, "%") + $"\n\n{sim.CountryName(w.Attacker)} fights {sim.AimText(w)}." +
-                (w.Justified ? "" : " An unjust war.") + $"\nSince {new Date(w.StartDay).ToShort()}."));
-            var friends = Simulation.SideList(w, attacker).Where(x => x != id).ToList();
-            if (friends.Count > 0) body.AddChild(Ui.Row(6, Ui.Text("With", 12, Ui.Dim), WarDialogs.Countries(sim, friends, 12)));
-            body.AddChild(Ui.Row(6, Ui.Text("Against", 12, Ui.Dim), WarDialogs.Countries(sim, Simulation.SideList(w, !attacker), 12)));
-            if (player >= 0 && Simulation.SideOf(w, player) != 0 && (id == player || sim.AtWar(player, id)))
-            {
-                int warId = w.Id;
-                body.AddChild(Ui.Btn("Negotiate peace...", () => WarDialogs.Peace(warId)));
-            }
-        }
-    }
-
-    void AddClaims(Simulation sim, int id, int player)
+    static void AddClaims(VBoxContainer body, Simulation sim, int id, int player)
     {
         // Claims this country holds on others' land, and (for a foreign country) on ours.
         var theirs = new List<(int P, ClaimKind K)>();
@@ -237,26 +137,24 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
         var onUs = player >= 0 && player != id ? sim.ProvincesOf(player).Where(p => sim.Claims(id, p)).ToList() : new List<int>();
         var ours = player >= 0 && player != id ? sim.ProvincesOf(id).Where(p => sim.Claims(player, p)).ToList() : new List<int>();
         if (theirs.Count == 0 && dynastic.Count == 0 && ours.Count == 0) return;
-        body.AddChild(new HSeparator());
         body.AddChild(Section("Claims"));
         if (ours.Count > 0)
-            body.AddChild(Ui.Text("We claim: " + string.Join(", ", ours.Select(p => $"{sim.ProvinceName(p)} ({WarDialogs.ClaimText(sim.ClaimOn(player, p)!.Value)})")), 13, Ui.Good, null, 400));
+            body.AddChild(Ui.Text("We claim: " + string.Join(", ", ours.Select(p => $"{sim.ProvinceName(p)} ({WarDialogs.ClaimText(sim.ClaimOn(player, p)!.Value)})")), 13, Ui.Good, null, 480));
         if (onUs.Count > 0)
-            body.AddChild(Ui.Text("They claim our " + string.Join(", ", onUs.Select(sim.ProvinceName)), 13, Ui.Bad, null, 400));
+            body.AddChild(Ui.Text("They claim our " + string.Join(", ", onUs.Select(sim.ProvinceName)), 13, Ui.Bad, null, 480));
         var others = theirs.Where(x => !onUs.Contains(x.P)).Take(8).ToList();
         if (others.Count > 0)
             body.AddChild(Ui.Text("Claims: " + string.Join(", ", others.Select(x => $"{sim.ProvinceName(x.P)} of {sim.CountryName(sim.State.Provinces[x.P].Owner)} ({WarDialogs.ClaimText(x.K)})")),
-                13, null, "Land lost in the last " + sim.D.LostClaimYears + " years, and border land whose people share this country's culture. A war for claimed land is just.", 400));
+                13, null, "Land lost in the last " + sim.D.LostClaimYears + " years, and border land whose people share this country's culture. A war for claimed land is just.", 480));
         if (dynastic.Count > 0)
             body.AddChild(Ui.Text("Dynastic claims on " + string.Join(", ", dynastic.Select(sim.CountryName)), 13, null,
-                "The ruler descends from that realm's house: a just cause for war on its border land.", 400));
+                "The ruler descends from that realm's house: a just cause for war on its border land.", 480));
     }
 
-    void AddFears(Simulation sim, int id)
+    static void AddFears(VBoxContainer body, Simulation sim, int id)
     {
         var fears = sim.Threats(id).OrderByDescending(t => t.Threat).Take(4).ToList();
         if (fears.Count == 0) return;
-        body.AddChild(new HSeparator());
         body.AddChild(Section("Fears"));
         foreach (var (x, t) in fears)
         {
@@ -267,10 +165,9 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
         }
     }
 
-    void AddActions(Simulation sim, int id, int player)
+    static void AddActions(VBoxContainer body, Simulation sim, int id, int player)
     {
         var main = Main.I;
-        body.AddChild(new HSeparator());
         body.AddChild(Section("Actions"));
         var al = sim.AllianceBetween(player, id);
         foreach (var kind in new[] { AllianceKind.Defensive, AllianceKind.Full })
@@ -304,13 +201,12 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
         }
     }
 
-    void AddOwnActions(Simulation sim, int id)
+    static void Calls(VBoxContainer body, Simulation sim, int id)
     {
         var main = Main.I;
         var calls = sim.State.Diplomacy.Calls.Where(x => x.Called == id).ToList();
         if (calls.Count > 0)
         {
-            body.AddChild(new HSeparator());
             body.AddChild(Section("Calls to arms"));
             foreach (var call in calls)
             {
@@ -330,20 +226,21 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
                     Ui.Text($"{days} days to answer", 12, Ui.Dim)));
             }
         }
-        int lord = sim.OverlordOf(id);
-        if (lord >= 0)
-        {
-            body.AddChild(new HSeparator());
-            body.AddChild(Ui.Btn($"Renounce homage to {sim.CountryName(lord)}", () => main.Do(new RenounceHomageCmd(id)),
-                $"Costs {Ui.F(sim.D.RenounceHomageTrust, 0)} trust and gives {sim.CountryName(lord)} a just cause for war.", sim.AtWarAny(id)));
-        }
     }
 
-    void AddHistory(Simulation sim, int id)
+    static void Homage(VBoxContainer body, Simulation sim, int id)
+    {
+        var main = Main.I;
+        int lord = sim.OverlordOf(id);
+        if (lord >= 0)
+            body.AddChild(Ui.Btn($"Renounce homage to {sim.CountryName(lord)}", () => main.Do(new RenounceHomageCmd(id)),
+                $"Costs {Ui.F(sim.D.RenounceHomageTrust, 0)} trust and gives {sim.CountryName(lord)} a just cause for war.", sim.AtWarAny(id)));
+    }
+
+    static void AddHistory(VBoxContainer body, Simulation sim, int id)
     {
         var past = sim.State.Diplomacy.History.Where(r => r.Attacker == id || r.Defender == id).TakeLast(5).Reverse().ToList();
         if (past.Count == 0) return;
-        body.AddChild(new HSeparator());
         body.AddChild(Section("Past wars"));
         foreach (var r in past)
         {
@@ -354,7 +251,7 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
                 WarResult.DefendersWon => r.Defender == id ? "won" : "lost",
                 _ => "ended",
             };
-            body.AddChild(Ui.Text($"{new Date(r.Start).Year}–{new Date(r.End).Year} {r.Name}: {outcome}" + (r.ProvincesCeded > 0 ? $", {r.ProvincesCeded} provinces ceded" : ""), 12, Ui.Dim, null, 400));
+            body.AddChild(Ui.Text($"{new Date(r.Start).Year}–{new Date(r.End).Year} {r.Name}: {outcome}" + (r.ProvincesCeded > 0 ? $", {r.ProvincesCeded} provinces ceded" : ""), 12, Ui.Dim, null, 480));
         }
     }
 }

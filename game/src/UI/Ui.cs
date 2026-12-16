@@ -47,9 +47,38 @@ public static class Ui
 
         t.SetStylebox("background", "ProgressBar", Box(new Color(0.07f, 0.06f, 0.05f), BorderColor, 1, 2, 0, 0));
         t.SetStylebox("fill", "ProgressBar", Box(new Color(0.45f, 0.75f, 0.35f), new Color(0, 0, 0, 0), 0, 2, 0, 0));
+        // A list entry: a flat button that lights when chosen.
+        t.SetTypeVariation("ListButton", "Button");
+        t.SetStylebox("normal", "ListButton", Box(new Color(0, 0, 0, 0), new Color(0, 0, 0, 0), 0, 3, 8, 3));
+        t.SetStylebox("hover", "ListButton", Box(new Color(1, 1, 1, 0.06f), new Color(0, 0, 0, 0), 0, 3, 8, 3));
+        t.SetStylebox("pressed", "ListButton", Box(new Color(0.42f, 0.33f, 0.20f, 0.55f), new Color(0, 0, 0, 0), 0, 3, 8, 3));
+        t.SetStylebox("hover_pressed", "ListButton", Box(new Color(0.42f, 0.33f, 0.20f, 0.7f), new Color(0, 0, 0, 0), 0, 3, 8, 3));
+        t.SetColor("font_color", "ListButton", TextColor);
+        t.SetColor("font_pressed_color", "ListButton", Gold);
+        t.SetColor("font_hover_pressed_color", "ListButton", Gold);
+
+        // A tab: a button joined to the panel below by its gold underline when chosen.
+        t.SetTypeVariation("TabButton", "Button");
+        t.SetStylebox("normal", "TabButton", Underline(new Color(0, 0, 0, 0), new Color(0, 0, 0, 0)));
+        t.SetStylebox("hover", "TabButton", Underline(new Color(1, 1, 1, 0.05f), new Color(Gold, 0.35f)));
+        t.SetStylebox("pressed", "TabButton", Underline(new Color(0, 0, 0, 0), Gold));
+        t.SetStylebox("hover_pressed", "TabButton", Underline(new Color(1, 1, 1, 0.05f), Gold));
+        t.SetColor("font_color", "TabButton", Dim);
+        t.SetColor("font_pressed_color", "TabButton", Gold);
+        t.SetColor("font_hover_pressed_color", "TabButton", Gold);
+        t.SetFontSize("font_size", "TabButton", 15);
+
         t.SetConstant("separation", "HSeparator", 10);
         t.SetStylebox("separator", "HSeparator", new StyleBoxLine { Color = new Color(0.55f, 0.44f, 0.27f, 0.5f), Thickness = 1 });
         return t;
+    }
+
+    public static StyleBoxFlat Underline(Color bg, Color line)
+    {
+        var s = Box(bg, line, 0, 0, 10, 4);
+        s.BorderWidthBottom = 2;
+        s.CornerRadiusTopLeft = s.CornerRadiusTopRight = 3;
+        return s;
     }
 
     public static StyleBoxFlat Box(Color bg, Color border, int borderWidth, int radius, float padH, float padV)

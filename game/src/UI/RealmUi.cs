@@ -77,7 +77,7 @@ public static class RealmUi
         {
             var head = sim.LordHead(lord);
             holder = Ui.Btn($"House {sim.HouseName(lord.House)}" + (head != null ? $": {sim.NameOf(head)}, {sim.AgeOf(head)}" : ""),
-                () => RealmPanel.I.Open(lord.Realm, lord.Id),
+                () => RealmPanel.Open(lord.Realm, lord.Id),
                 $"{sim.LordName(lord)} holds {sim.HoldingsOf(lord.Id).Count} province(s) of {sim.CountryName(lord.Realm)}" +
                 (lord.Seat == p ? " and sits here." : $"; its seat is {sim.ProvinceName(lord.Seat)}.") +
                 $"\nLoyalty {Ui.F(lord.Loyalty, 0)}, dues paid {Ui.Pct(lord.Compliance)}. Click for the realm's lords.");

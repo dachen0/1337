@@ -19,7 +19,7 @@ public partial class ArmyPanel : PanelContainer, IHudPanel
     [UiModule]
     static void Register(UiRegistry r) => r.Panel(new PanelSpec
     {
-        Id = "army", Title = "Army", Dock = Dock.BottomCentre, Order = 20, EscCloses = false,
+        Id = "army", Title = "Army", Dock = Dock.Left, Order = 20, Width = 580, FitHeight = true,
         Create = () => new ArmyPanel(),
         // "--panel=army[:<id>]": an army, the player's first by default.
         Open = arg =>

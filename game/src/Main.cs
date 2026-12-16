@@ -714,7 +714,7 @@ public partial class Main : Node
                 case "realm":
                     // The realm of the player (or the selected province's owner), with its strongest lord open.
                     int rc = Player >= 0 ? Player : FocusCountry;
-                    if (rc >= 0) RealmPanel.I.Open(rc, Sim.LordsOf(rc).OrderByDescending(Sim.LordStrength).FirstOrDefault(-1));
+                    if (rc >= 0) RealmPanel.Open(rc, Sim.LordsOf(rc).OrderByDescending(Sim.LordStrength).FirstOrDefault(-1));
                     break;
                 case "peace":
                     var w = Player >= 0 ? Sim.WarsOf(Player).FirstOrDefault() : null;
@@ -762,7 +762,7 @@ public partial class Main : Node
         }
         if (args.TryGetValue("diplomacy", out var dip) && Player >= 0)
             // "--diplomacy" shows our own country, "--diplomacy=foreign" the first neighbour.
-            Hud.Diplomacy.Show(dip == "foreign" ? Sim.NeighborCountries(Player).FirstOrDefault(Player) : Player);
+            Hud.Country.Show(dip == "foreign" ? Sim.NeighborCountries(Player).FirstOrDefault(Player) : Player);
         if (args.TryGetValue("console", out var consoleCmds))
         {
             DevConsole.Toggle();

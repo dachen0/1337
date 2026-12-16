@@ -17,7 +17,7 @@ public partial class ProvincePanel : PanelContainer, IHudPanel
     [UiModule]
     static void Register(UiRegistry r) => r.Panel(new PanelSpec
     {
-        Id = "province", Title = "Province", Dock = Dock.Left, Order = 10, EscCloses = false,
+        Id = "province", Title = "Province", Dock = Dock.Left, Order = 10, Width = 390,
         Create = () => new ProvincePanel(),
         // "--panel=province:<id>"; "" selects the player's capital.
         Open = arg => Main.I.SelectProvince(int.TryParse(arg, out int p) ? p : Main.I.Player >= 0 ? Main.I.Sim.C(Main.I.Player).Capital : -1),
@@ -78,7 +78,7 @@ public partial class ProvincePanel : PanelContainer, IHudPanel
             if (ps.Owner >= 0)
             {
                 var owner = sim.C(ps.Owner);
-                var row = Ui.Row(6, Ui.Swatch(Ui.Rgb(owner.Color)), Ui.Text(owner.Name, 15));
+                var row = Ui.Row(6, Ui.Swatch(Ui.Rgb(owner.Color)), Widgets.Link(owner.Name, UiTarget.Country(ps.Owner), "Open its country panel", 15, Ui.TextColor));
                 if (owner.Capital == p) row.AddChild(Ui.Text("(capital)", 13, Ui.Dim));
                 body.AddChild(row);
                 if (ps.Controller != ps.Owner)

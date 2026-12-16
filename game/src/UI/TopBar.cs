@@ -9,8 +9,8 @@ namespace Game;
 public partial class TopBar : PanelContainer
 {
     ColorRect swatch = null!;
-    Label name = null!, manpower = null!, armyLabel = null!, wars = null!, date = null!, speed = null!;
-    Button pause = null!, ruler = null!, gold = null!;
+    Label manpower = null!, armyLabel = null!, wars = null!, date = null!, speed = null!;
+    Button pause = null!, ruler = null!, gold = null!, name = null!;
     /// <summary>Buttons of registered panels (<see cref="PanelSpec.Button"/>).</summary>
     readonly List<(PanelSpec Spec, Button Button)> panelButtons = new();
 
@@ -18,7 +18,7 @@ public partial class TopBar : PanelContainer
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
         swatch = Ui.Swatch(Colors.White, 18);
-        name = Ui.Text("", 17, Ui.Gold);
+        name = Widgets.Link("", () => UiRegistry.I.FindPanel("country")!.DoToggle(), "Our realm: ruler, people, finances, diplomacy and armies.", 17, Ui.Gold);
         gold = Ui.Btn("", FinanceDialog.Open);
         manpower = Ui.Text("", 0, null, " ");
         armyLabel = Ui.Text("", 0, null, " ");

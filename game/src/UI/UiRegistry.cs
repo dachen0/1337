@@ -221,14 +221,23 @@ public sealed class MapLayerSpec
 /// (army panel, below attrition), or the country war would be declared on (declare-war dialog, above the buttons).</summary>
 public enum SectionHost { Province, Country, Army, DeclareWar }
 
-/// <summary>Tabs of the province and country panels; a section names the one it belongs to.</summary>
+/// <summary>
+/// Tabs of the province and country panels; a section names the one it belongs to. The panels show their own tabs
+/// first, in this order, then any other tab a section names (a new string makes a new tab).
+/// </summary>
 public static class Tabs
 {
-    // Province panel.
-    public const string Overview = "Overview", People = "People and work", Land = "Land and food", Trade = "Trade",
-        Military = "Military", Holders = "Holders", Diplomacy = "Diplomacy";
-    // Country panel (also Overview, Military as Army, Diplomacy).
-    public const string Finance = "Finance", Army = "Army", Policies = "Policies", Realm = "Realm", Ideas = "Ideas";
+    // Both panels.
+    public const string Overview = "Overview", Military = "Military";
+    // Province panel: Overview, People, Economy, Holders, Food and health, Military.
+    public const string People = "People", Economy = "Economy", Holders = "Holders", Food = "Food and health";
+    // Country panel: Overview, Realm, Finance, Diplomacy, Military.
+    public const string Realm = "Realm", Finance = "Finance", Diplomacy = "Diplomacy";
+    // Older names, so code written against them still builds; they land in these tabs.
+    public const string Land = Food, Health = Food, Trade = Economy, Army = Military, Policies = Overview;
+
+    public static readonly string[] Province = { Overview, People, Economy, Holders, Food, Military };
+    public static readonly string[] Country = { Overview, Realm, Finance, Diplomacy, Military };
 }
 
 /// <summary>What a section is built for (a province, country, army or war target, by <see cref="SectionHost"/>), seen by the player.</summary>
@@ -265,8 +274,11 @@ public sealed class SectionSpec
 
 // ====================================================================== panels
 
-/// <summary>Where a panel lives: left (province or army), right (one at a time), bottom centre, modal (over a dimmed
-/// screen; time stops), the whole screen, or a place of its own.</summary>
+/// <summary>
+/// Where a panel lives. Left (the selection: province or army) and Right (country, character, market, chronicle,
+/// ledger) hold one panel each: opening one replaces the one there, and the dock manager (Docks.cs) places them so
+/// they never overlap. Modal: over a dimmed screen, time stops. Free: the panel places itself.
+/// </summary>
 public enum Dock { Left, Right, BottomCentre, Modal, Screen, Free }
 
 /// <summary>A slot for a panel's button in the top bar.</summary>
@@ -291,6 +303,10 @@ public sealed class PanelSpec
     public Dock Dock = Dock.Right;
     /// <summary>Order of creation (later draws on top) and of top-bar buttons.</summary>
     public int Order;
+    /// <summary>Width in a dock (0: all the room the other dock leaves).</summary>
+    public int Width = 430;
+    /// <summary>In a dock, as tall as its content rather than the full height.</summary>
+    public bool FitHeight;
     /// <summary>The node, made once when the HUD starts.</summary>
     public Func<Control>? Create;
     /// <summary>Opens it; the argument comes from <c>--panel=id:arg</c> or the caller ("" for the default view).</summary>
@@ -339,7 +355,7 @@ public readonly record struct UiTarget(TargetKind Kind, int Id = -1, string Pane
     public static UiTarget War(int w) => new(TargetKind.War, w);
     public static UiTarget OpenPanel(string id, string arg = "") => new(TargetKind.Panel, -1, id + (arg.Length > 0 ? ":" + arg : ""));
 
-    /// <summary>Shows it: selects and centres a province or army, opens a country's diplomacy, a character, a war's peace dialog, a panel.</summary>
+    /// <summary>Shows it: selects and centres a province or army, opens a country's panel, a character, a war's peace dialog, a panel.</summary>
     public void Go()
     {
         var main = Main.I;
@@ -347,7 +363,7 @@ public readonly record struct UiTarget(TargetKind Kind, int Id = -1, string Pane
         switch (Kind)
         {
             case TargetKind.Province: ChronicleUi.JumpToProvince(Id); break;
-            case TargetKind.Country: if (Id >= 0) main.Hud.Diplomacy.Show(Id); break;
+            case TargetKind.Country: if (Id >= 0) main.Hud.Country.Open(Id); break;
             case TargetKind.Army:
                 var a = main.Sim.FindArmy(Id);
                 if (a == null) break;

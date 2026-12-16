@@ -24,15 +24,17 @@ A sub-choice is `Picker = () => new MyBar()` (see `TradeBar`); map lines are `r.
 
 **Province or country section** (`TradeUi.cs`). `Build` adds controls to the column it gets; an empty column is not
 shown, and the host draws the rule above it (`Separator = false` continues the section before). Pick a tab from
-`Tabs` and an `Order` between the core ones (terrain 100, economy 200, food 300, market 400, pops 500, disease 600,
-jobs 700, buildings 800, military 900, owner 1000; the realm's holder lines are 210). Other hosts: `SectionHost.Country`
-(the country panel; until it lands, the end of the diplomacy panel), `SectionHost.Army` (army panel, `x.Id` the army)
-and `SectionHost.DeclareWar` (declare-war dialog, `x.Id` the target).
+`Tabs` (a new string makes a new tab after the panel's own) and an `Order` between the core ones (terrain 100, economy
+200, food 300, market 400, pops 500, disease 600, jobs 700, buildings 800, military 900, owner 1000; the realm's holder
+lines are 210). Other hosts: `SectionHost.Country` (the country panel, `x.Id` the country: tabs Overview, Realm,
+Finance, Diplomacy, Military; see `CountrySections.cs`), `SectionHost.Army` (army panel, `x.Id` the army) and
+`SectionHost.DeclareWar` (declare-war dialog, `x.Id` the target). Each section is rebuilt only when its `Signature`
+changes (else the host's default: the month and the sim's versions), so tooltips stay open.
 
 ```csharp
 r.Section(new SectionSpec
 {
-    Id = "market", Tab = Tabs.Trade, Order = 400,
+    Id = "market", Tab = Tabs.Economy, Order = 400,
     Visible = x => x.Sim.MarketsOn,                       // optional
     Build = (body, x) => AddProvinceRows(body, x.Sim, x.Id, x.Player),
     Signature = x => x.Sim.EconomyVersion,                // optional: rebuild when this changes
@@ -41,14 +43,16 @@ r.Section(new SectionSpec
 
 **Panel with a top-bar button** (`ChronicleUi.cs`). `Create` makes a node the HUD hosts (refreshed if it implements
 `IHudPanel`); a dialog has only `Open`. `Key`, `Flag` (`--chronicle=entries`) and `--panel=<id>:<arg>` come free;
-`ButtonLabel` and `ButtonTip` update the button (a count, a warning). Use `Dock.Right` for side panels, `Dock.Modal` for
+`ButtonLabel` and `ButtonTip` update the button (a count, a warning). Docks: `Dock.Left` (the selection: province,
+army) and `Dock.Right` (country, character, market, chronicle, ledger) hold one panel each; opening one closes the one
+there, `Docks.cs` places it (give `Width`; 0 takes the room left) and Esc closes the newest. `Dock.Modal` is for
 dialogs (`Main.I.Hud.OpenModal`).
 
 ```csharp
 r.Panel(new PanelSpec
 {
-    Id = "chronicle", Title = "Chronicle", Dock = Dock.Right, Order = 60, PlayerOnly = false,
-    Open = how => { if (LedgerOpen) ledger!.Visible = false; Chronicle.Open(how); },
+    Id = "chronicle", Title = "Chronicle", Dock = Dock.Right, Order = 60, Width = 700, PlayerOnly = false,
+    Open = how => Chronicle.Open(how),
     IsOpen = () => ChronicleOpen, Close = () => chronicle!.Visible = false, Toggle = ToggleChronicle,
     Key = Key.C, Flag = "chronicle", Button = TopBarSlot.Right, ButtonText = "Chronicle",
     Tip = "The annals of your realm and of the world, and every recorded happening. (C)",

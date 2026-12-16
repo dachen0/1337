@@ -38,7 +38,7 @@ public static class FinanceDialog
         return sb.ToString();
     }
 
-    static string DebtSummary(Simulation sim, int c)
+    public static string DebtSummary(Simulation sim, int c)
     {
         var f = sim.C(c).Finance;
         if (f.Loans.Count == 0) return "Debts: none";
@@ -49,7 +49,7 @@ public static class FinanceDialog
         return sb.ToString();
     }
 
-    static string CoinSummary(Simulation sim, int c)
+    public static string CoinSummary(Simulation sim, int c)
     {
         var f = sim.C(c).Finance;
         if (f.Coin >= 1 && f.Prices == 1 && f.Rents == 1) return "Coinage: sound";

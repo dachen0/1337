@@ -65,6 +65,13 @@ public partial class LedgerPanel : PanelContainer
 
         measureTitle = Ui.Text("", 18, Ui.Gold);
         measureNote = Ui.Text("", 13, Ui.Dim);
+        // Titles shorten rather than widen the panel, so the ledger fits beside the province panel at 1280 pixels.
+        foreach (var l in new[] { measureTitle, measureNote })
+        {
+            l.ClipText = true;
+            l.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            l.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        }
         var ranges = new ButtonGroup();
         var rangeRow = Ui.Row(2);
         foreach (var (label, years) in new[] { ("20 years", 20), ("50 years", 50), ("100 years", 100), ("All", 0) })
@@ -75,7 +82,9 @@ public partial class LedgerPanel : PanelContainer
         }
         chart = new LedgerChart();
         legend = Ui.Column(4);
-        var chartColumn = Ui.Column(6, Ui.Row(12, Ui.Column(0, measureTitle, measureNote), Ui.Spacer(), rangeRow), chart, legend);
+        var titles = Ui.Column(0, measureTitle, measureNote);
+        titles.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        var chartColumn = Ui.Column(6, Ui.Row(12, titles, rangeRow), chart, legend);
         chartColumn.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         chartColumn.SizeFlagsVertical = SizeFlags.ExpandFill;
 

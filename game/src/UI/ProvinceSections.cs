@@ -21,7 +21,7 @@ public static class ProvinceSections
             Id = "sea", Tab = Tabs.Overview, Order = 0, Separator = false, OnLand = false, OnSea = true,
             Build = (body, x) => body.AddChild(Ui.Text("Sea zone. Navies are not in the game yet; armies cannot cross the sea except at straits.", 13, Ui.Dim, width: 360)),
         });
-        r.Section(new SectionSpec { Id = "terrain", Tab = Tabs.Land, Order = 100, Separator = false, Build = Terrain });
+        r.Section(new SectionSpec { Id = "terrain", Tab = Tabs.Overview, Order = 100, Separator = false, Build = Terrain });
         r.Section(new SectionSpec { Id = "economy", Tab = Tabs.Overview, Order = 200, Build = Economy });
         r.Section(new SectionSpec { Id = "siege", Tab = Tabs.Military, Order = 220, Separator = false, Build = Siege });
         r.Section(new SectionSpec { Id = "food", Tab = Tabs.Land, Order = 300, Build = (body, x) => Food(body, x.Sim, x.Id, x.Player) });
@@ -31,7 +31,7 @@ public static class ProvinceSections
         r.Section(new SectionSpec { Id = "military", Tab = Tabs.Military, Order = 900, Build = Military });
         r.Section(new SectionSpec
         {
-            Id = "owner", Tab = Tabs.Diplomacy, Order = 1000,
+            Id = "owner", Tab = Tabs.Overview, Order = 1000,
             Visible = x => x.Player >= 0 && x.Province.Owner >= 0 && x.Province.Owner != x.Player,
             Build = Owner,
         });
@@ -244,7 +244,7 @@ public static class ProvinceSections
             }
             var why = war == null ? sim.CannotDeclareWar(player, other) : null;
             body.AddChild(Ui.Row(6,
-                Ui.Btn("Diplomacy...", () => main.Hud.Diplomacy.Show(other, toggle: true), "Opinions, alliances, claims and actions."),
+                Ui.Btn("Diplomacy...", () => main.Hud.Country.Show(other, toggle: true), "Opinions, alliances, claims and actions."),
                 war != null
                     ? Ui.Btn("Negotiate peace...", () => Dialogs.OpenPeace(war.Id))
                     : Ui.Btn("Declare war...", () => Dialogs.ConfirmWar(other), why ?? $"Choose a war aim against {oc.Name}.", why != null)));

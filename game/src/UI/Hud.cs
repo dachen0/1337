@@ -13,7 +13,9 @@ public partial class Hud : Control
     TopBar top = null!;
     public ProvincePanel Province = null!;
     public CharacterPanel Characters = null!;
-    public DiplomacyPanel Diplomacy = null!;
+    public CountryPanel Country = null!;
+    /// <summary>Places the left and right docks' panels; Esc closes the newest (Docks.cs).</summary>
+    public readonly Docks Docks = new();
     MapModeBar modes = null!;
     MessageLog log = null!;
     MainMenuPanel menu = null!;
@@ -47,7 +49,7 @@ public partial class Hud : Control
         }
         Province = (ProvincePanel)UiRegistry.I.FindPanel("province")!.Node!;
         Characters = (CharacterPanel)UiRegistry.I.FindPanel("characters")!.Node!;
-        Diplomacy = (DiplomacyPanel)UiRegistry.I.FindPanel("diplomacy")!.Node!;
+        Country = (CountryPanel)UiRegistry.I.FindPanel("country")!.Node!;
         modes = new MapModeBar();
         AddChild(modes);
         log = new MessageLog();
@@ -98,6 +100,7 @@ public partial class Hud : Control
             foreach (var (spec, arg) in pendingOpen) spec.Open?.Invoke(arg);
             pendingOpen.Clear();
         }
+        if (Main.I.Sim != null && !Main.I.InMenu) Docks.Update(GetViewportRect().Size);
         refreshTimer -= delta;
         if (dirty && refreshTimer <= 0)
         {
@@ -131,16 +134,17 @@ public partial class Hud : Control
         return true;
     }
 
-    /// <summary>Esc: closes the open panels that Esc closes. False if none was open.</summary>
+    /// <summary>Esc: closes the newest docked panel, else every other open panel that Esc closes. False if none was open.</summary>
     public bool CloseEscPanels()
     {
-        bool any = false;
-        foreach (var p in UiRegistry.I.Panels)
-        {
-            if (!p.EscCloses || p.Close == null || p.IsOpen?.Invoke() != true) continue;
-            p.Close();
-            any = true;
-        }
+        bool any = Docks.CloseNewest();
+        if (!any)
+            foreach (var p in UiRegistry.I.Panels)
+            {
+                if (p.Dock is Dock.Left or Dock.Right || !p.EscCloses || p.Close == null || p.IsOpen?.Invoke() != true) continue;
+                p.Close();
+                any = true;
+            }
         if (any) MarkDirty();
         return any;
     }
