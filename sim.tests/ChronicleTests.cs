@@ -31,8 +31,9 @@ public class ChronicleTests
     [Fact]
     public void SameSeedGivesSameChronicle()
     {
-        var a = NewSim(4);
-        var b = NewSim(4);
+        // A seed in which a ruler dies within the four years (seed 4 had one until crown finance changed the course).
+        var a = NewSim(3);
+        var b = NewSim(3);
         Run(a, 4 * 365 + 20);
         Run(b, 4 * 365 + 20);
         Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));

@@ -215,8 +215,12 @@ public class FinanceArrearsTests
         Assert.True(country.Alive);
         double revenue = 12 * Math.Max(1, sim.CreditRevenue(c));
         Assert.True(sim.TotalDebt(c) <= 3 * revenue, $"debt {sim.TotalDebt(c):F0} against {revenue:F0} a year");
-        Assert.True(sim.ArmyUpkeep(c) <= country.LastIncome, $"army upkeep {sim.ArmyUpkeep(c):F1} against income {country.LastIncome:F1}");
-        Assert.False(sim.TroopsUnpaid(c) && country.Finance.MonthsUnpaid > 6);
+        // Its army is paid: by its income, or (a passive crown that has lost land to risings and wars) from savings
+        // that last at least another year; no pay is owed beyond the normal delay.
+        double deficit = sim.ArmyUpkeep(c) - Math.Max(0, country.LastIncome - sim.OrdinaryCosts(c) - sim.MonthlyInterest(c));
+        Assert.True(deficit <= 0 || country.Treasury >= 12 * deficit,
+            $"army upkeep {sim.ArmyUpkeep(c):F1} against income {country.LastIncome:F1}, treasury {country.Treasury:F0}");
+        Assert.True(country.Finance.MonthsUnpaid <= sim.D.UnpaidGraceMonths, $"pay {country.Finance.MonthsUnpaid:F1} months behind");
         Assert.Empty(sim.CheckInvariants());
     }
 
