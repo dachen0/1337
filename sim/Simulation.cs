@@ -133,8 +133,10 @@ public sealed partial class Simulation
             sim.UpdateCountryStats(c);
             c.Manpower = c.MaxManpower;
         }
-        // Crown finance: lenders known from the first day, and every realm's standing force what its budget carries
-        // (FinanceArrears.cs); the budgets then count the army each realm actually keeps.
+        // Crown finance: customs and tolls of the warm-up's trade, lenders known from the first day, and every realm's
+        // standing force what its budget carries (FinanceArrears.cs); the budgets then count the army each realm keeps.
+        sim.StartTradeIncome();
+        foreach (var c in st.Countries) sim.UpdateCountryStats(c);
         sim.InitFinance();
         sim.SizeStartArmies();
         foreach (var c in st.Countries) sim.UpdateCountryStats(c);

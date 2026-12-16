@@ -74,6 +74,27 @@ public sealed partial class Simulation
     }
 
     /// <summary>
+    /// Called by <see cref="NewGame"/> before the first budgets: the markets' warm-up already runs 1337's trade
+    /// (Markets.cs, InitMarkets) but credits no money, so on the first day customs and tolls would read zero and every
+    /// crown would look a quarter to a half poorer than it is a month later. Credit them from the warm-up's flows, so the
+    /// start's budgets and armies answer the revenue the crowns actually have (the first market month replaces them).
+    /// </summary>
+    internal void StartTradeIncome()
+    {
+        var ms = State.Markets;
+        if (!MarketsOn || ms == null) return;
+        foreach (var c in State.Countries)
+            if (c.Trade != null) { c.Trade.Customs = c.Trade.Tolls = 0; Array.Clear(c.Trade.CustomsByGood); }
+        foreach (var f in ms.Flows)
+        {
+            int tr = TollReceiver(ms.List[f.From].Town);
+            if (tr >= 0 && f.TollPaid > 0) TradeOf(tr).Tolls += f.TollPaid;
+            if (f.FromCountry >= 0 && f.CustomsOut > 0) { var t = TradeOf(f.FromCountry); t.Customs += f.CustomsOut; t.CustomsByGood[f.Good] += f.CustomsOut; }
+            if (f.ToCountry >= 0 && f.CustomsIn > 0) { var t = TradeOf(f.ToCountry); t.Customs += f.CustomsIn; t.CustomsByGood[f.Good] += f.CustomsIn; }
+        }
+    }
+
+    /// <summary>
     /// Called by <see cref="NewGame"/> after the first budgets: the banking houses, what the realm's towns and
     /// propertied classes could lend, and the revenue lenders judge by, so credit is known from the first day.
     /// </summary>

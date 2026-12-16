@@ -34,6 +34,8 @@ public sealed partial class Defines
     /// <summary>Officials, collectors' fees and justice: a share of this month's revenue.</summary>
     public double AdministrationShare = 0.08;
     public double GarrisonPerFortLevel = 0.3;
+    /// <summary>Most of the establishment the crown spends on garrisons in peace (the rest of its castles hold by castle-guard).</summary>
+    public double GarrisonMaxShare = 0.25;
     public double GarrisonWarFactor = 2;
     /// <summary>Months for the establishment to close most of the gap when revenue rises, and when it falls.</summary>
     public double EstablishmentRiseMonths = 24;

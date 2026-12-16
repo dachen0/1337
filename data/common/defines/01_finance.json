@@ -20,6 +20,9 @@
   "administration_share": 0.12,
   // Garrisons of fortified places (capital, fortresses), per fort level; reinforced in war.
   "garrison_per_fort_level": 0.25,
+  // At most this share of the establishment in peace (×garrison_war_factor at war): Calais, the costliest march, took
+  // 15-20% of English ordinary revenue (Brayson); a petty crown with a castle keeps it by castle-guard, not wages.
+  "garrison_max_share": 0.25,
   "garrison_war_factor": 2.0,
 
   // ---- Lenders. Research: city-states' funded debt paid 4-7% (Venice 5%, Genoa 7-5.25%), Flemish and Catalan rentes
@@ -32,8 +35,9 @@
   // Forced loans: the depth is a share of a year of what the propertied classes produce (forced_classes), the most
   // they can be made to lend. Research: Edward III's seizure of wool in 1337 (the Dordrecht bonds) took about a year
   // of ordinary revenue from the merchants and growers, and was repaid slowly and in part [U]; subjects, the clergy
-  // and the Jews were the usual victims. Calibrated to about a year of the crown's revenue (E).
-  "lender_forced":  { "name": "Forced loans", "base_rate": 0.15, "depth": 0.12, "term_months": 12, "closed_above": 1e9, "coin_premium": 0.0, "use_premium": 0.0, "standing": false },
+  // and the Jews were the usual victims. Calibrated to about a year of the crown's revenue (E): depth 0.075 gives a
+  // median of 1.0 year at the start of the fictional world (finance-probe).
+  "lender_forced":  { "name": "Forced loans", "base_rate": 0.15, "depth": 0.075, "term_months": 12, "closed_above": 1e9, "coin_premium": 0.0, "use_premium": 0.0, "standing": false },
   "forced_classes": [ "nobles", "clergy", "burghers" ],
   // Their anger at full use of what they can lend (scaled by the share taken); merchants were squeezed hardest (E).
   "forced_loan_satisfaction": { "nobles": -0.1, "clergy": -0.1, "burghers": -0.2 },

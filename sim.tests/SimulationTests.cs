@@ -221,7 +221,8 @@ public class SimulationTests
         var sim = NewSim(2);
         var c = sim.State.Countries.OrderByDescending(x => sim.ProvincesOf(x.Id).Count).First();
         int target = sim.ProvincesOf(c.Id).OrderByDescending(p => sim.Map.CenterDistance(p, c.Capital)).First();
-        var army = sim.ArmiesOf(c.Id).First();
+        // Most realms start without a field army now (the start force is what the budget carries): raise one if needed.
+        var army = sim.ArmiesOf(c.Id).FirstOrDefault() ?? sim.CreateArmy(c.Id, c.Capital, 1, 1.0);
         var path = sim.FindPath(c.Id, army.Location, target);
         Assert.NotNull(path);
         int prev = army.Location;

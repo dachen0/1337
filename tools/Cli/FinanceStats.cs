@@ -113,7 +113,16 @@ static class FinanceProbe
         {
             double inc = sim.CountryIncome(c.Id), exp = sim.CountryExpenses(c.Id), army = sim.ArmyUpkeep(c.Id);
             if (exp > inc) deficit++;
-            if (exp > inc + 0.02 * Math.Max(1, inc)) marginal++;
+            if (exp > inc + 0.02 * Math.Max(1, inc))
+            {
+                marginal++;
+                if (opts.ContainsKey("verbose"))
+                {
+                    var eb = new Breakdown();
+                    sim.CountryExpenses(c.Id, eb);
+                    Console.WriteLine($"  deficit {c.Tag} {sim.ProvincesOf(c.Id).Count}p income {inc:F2} {eb.Format("expenses", exp).Replace("\n", "; ")}");
+                }
+            }
             if (army > inc) armyAbove++;
             if (exp > inc)
             {
@@ -125,6 +134,11 @@ static class FinanceProbe
         }
         foreach (var a in sim.State.Armies) men += a.Men;
         months.Sort();
+        // What the lenders could give, in years of revenue (median over the realms).
+        double Median(IEnumerable<double> xs) { var l = xs.OrderBy(x => x).ToList(); return l.Count > 0 ? l[l.Count / 2] : 0; }
+        Console.WriteLine($"  lenders (median years of revenue): towns {Median(alive.Select(c => c.Finance.TownCapacity / Math.Max(1, 12 * c.LastIncome))):F2}, " +
+                          $"forced {Median(alive.Select(c => c.Finance.ForcedCapacity / Math.Max(1, 12 * c.LastIncome))):F2}, " +
+                          $"credit limit {Median(alive.Select(c => sim.CreditLimit(c.Id) / Math.Max(1, 12 * c.LastIncome))):F2}");
         Console.WriteLine($"Start {sim.Date}: {alive.Count} realms; {deficit} spend more than they take ({marginal} by more than 2% of income); " +
                           $"army upkeep above income in {armyAbove}; {empty6} would empty the treasury within six months" +
                           (months.Count > 0 ? $" (median {months[months.Count / 2]:F1} months)" : "") + ".");
