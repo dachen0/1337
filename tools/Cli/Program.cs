@@ -45,7 +45,7 @@ int Help()
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
                    [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province] [--harvest] [--cull 0.4]
-                   [--check] [--chronicle file.md [--country TAG]] [--finance file.csv]
+                   [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
@@ -156,6 +156,8 @@ int Run()
     var houseWindows = new List<string>();
     var housesAtWindowStart = sim.HousesWithLivingMen();
     var headsAtWindowStart = sim.HouseHeads();
+    var startOwners = sim.State.Provinces.Select(p => p.Owner).ToArray();
+    int startCountries = sim.State.Countries.Count(c => c.Alive);
     var campaign = opts.ContainsKey("campaign") ? new CampaignReport(sim) : null;
     diseaseStats?.YearTick();
     if (opts.TryGetValue("outbreak", out var forced))
@@ -180,11 +182,24 @@ int Run()
     harvest?.PrintStart();
     Report();
     int days = years * 365;
+    int logWarsUntil = opts.TryGetValue("log-wars", out var lw) ? sim.State.Day + int.Parse(lw) * 365 : -1;
+    int logged = sim.MessageSerial;
+    long countryMonths = 0, warMonths = 0;
     bool check = opts.ContainsKey("check");
     int invariantProblems = 0;
     for (int i = 0; i < days; i++)
     {
         sim.Tick();
+        if (sim.Date.IsFirstOfMonth)
+            foreach (var c in sim.State.Countries)
+                if (c.Alive) { countryMonths++; if (sim.AtWarAny(c.Id)) warMonths++; }
+        if (sim.State.Day <= logWarsUntil)
+        {
+            foreach (var m in sim.Messages)
+                if (m.Serial > logged && m.Kind is MessageKind.War or MessageKind.Peace or MessageKind.Major or MessageKind.Bad && !m.Text.StartsWith("Battle of"))
+                    Console.WriteLine($"  {new Date(m.Day).ToShort(),-12} {m.Text}");
+            logged = sim.MessageSerial;
+        }
         if (check && sim.Date.IsFirstOfMonth)
             foreach (var problem in sim.CheckInvariants())
                 if (invariantProblems++ < 50) Console.WriteLine("Invariant broken: " + problem);
@@ -218,6 +233,11 @@ int Run()
     var events = sim.EventsDispatched;
     Console.WriteLine($"Demography ({events} scheduled events, {events / (double)days:F1} per day):");
     Console.WriteLine(sim.Demography().Text());
+    Console.WriteLine(DiplomacyReport(sim, startOwners, startCountries, warMonths, countryMonths));
+    if (opts.ContainsKey("war-list"))
+        foreach (var r in sim.State.Diplomacy.History)
+            Console.WriteLine($"  {new Date(r.Start).ToShort(),-12} {(r.End - r.Start) / 365.0,4:F1}y {r.Aim,-12} {(r.Justified ? "just  " : "unjust")} " +
+                              $"{r.Attackers}v{r.Defenders} {r.Outcome,-13} ceded {r.ProvincesCeded} sep {r.SeparatePeaces}  {r.Name}");
     if (houseWindows.Count > 0) Console.WriteLine($"Houses extinct in the male line per 25 years (all branches; direct line of the head):\n  {string.Join("\n  ", houseWindows)}");
     foreach (var (name, (t, m, n)) in profile.OrderByDescending(x => x.Value.Total))
         Console.WriteLine($"  {name,-20} total {t,8:F0} ms  calls {n,6}  avg {t / n,7:F3} ms  max {m,7:F2} ms");
@@ -267,6 +287,46 @@ int Run()
                           $"(£{output * 12 * data.Defines.PoundsPerGold / Math.Max(1, pop * 1000):F2}/head/yr)  " +
                           $"crown income {alive.Sum(c => c.LastIncome):F0}g/m  characters {sim.State.Characters.Count(c => c.Alive)}  largest: {string.Join(", ", top)}");
     }
+}
+
+// Wars, alliances and borders over the run (docs/research/diplomacy.md has the historical targets).
+static string DiplomacyReport(Simulation sim, int[] startOwners, int startCountries, long warMonths, long countryMonths)
+{
+    var st = sim.State;
+    var d = st.Diplomacy;
+    var ended = d.History;
+    int years = Math.Max(1, (st.Day - Date.Parse(sim.Data.Scenario.StartDate).Days) / 365);
+    double decades = years / 10.0;
+    var lengths = ended.Select(r => (r.End - r.Start) / 365.0).OrderBy(x => x).ToList();
+    double Median(List<double> l) => l.Count == 0 ? 0 : l[l.Count / 2];
+    int white = ended.Count(r => r.Outcome == Sim.State.WarResult.WhitePeace);
+    int noLand = ended.Count(r => r.ProvincesCeded == 0);
+    int attWon = ended.Count(r => r.Outcome == Sim.State.WarResult.AttackersWon);
+    int multi = ended.Count(r => r.Attackers + r.Defenders > 2);
+    int land = 0, changed = 0;
+    for (int p = 0; p < startOwners.Length; p++)
+    {
+        if (startOwners[p] < 0) continue;
+        land++;
+        if (st.Provinces[p].Owner != startOwners[p]) changed++;
+    }
+    var alive = st.Countries.Where(c => c.Alive).ToList();
+    var largest = alive.OrderByDescending(c => sim.ProvincesOf(c.Id).Count).First();
+    int atWar = alive.Count(c => sim.AtWarAny(c.Id));
+    var s = d.Stats;
+    int answered = s.CallsMade - s.CallsExcused;
+    return $"Diplomacy over {years} years:\n" +
+           $"  wars started {s.WarsStarted} ({s.WarsStarted / decades:F1} per decade), ended {ended.Count}: mean length {(lengths.Count > 0 ? lengths.Average() : 0):F1} years, median {Median(lengths):F1}, " +
+           $"longest {(lengths.Count > 0 ? lengths[^1] : 0):F1}\n" +
+           $"  outcomes: white peace {Pct(white, ended.Count)}, no land changed hands {Pct(noLand, ended.Count)}, attackers won {Pct(attWon, ended.Count)}; " +
+           $"with allies {Pct(multi, ended.Count)}; unjust wars {s.UnjustWars}; truces broken {s.TrucesBroken}; separate peaces {s.SeparatePeaces}\n" +
+           $"  calls to arms {s.CallsMade}: honoured {s.CallsHonoured} ({Pct(s.CallsHonoured, answered)} of those without an excuse), excused {s.CallsExcused}\n" +
+           $"  alliances now {d.Alliances.Count} (formed {s.AlliancesFormed}, lapsed with a ruler {s.AlliancesLapsed}, broken {s.AlliancesBroken}); homage now {d.Homages.Count} (sworn {s.HomagesSworn}); tributes {d.Tributes.Count}\n" +
+           $"  country-years at war {(countryMonths > 0 ? 100.0 * warMonths / countryMonths : 0):F0}%; at war now {atWar} of {alive.Count}; wars now {st.Wars.Count}\n" +
+           $"  borders: {changed} of {land} provinces changed owner ({Pct(changed, land)}); countries {startCountries} -> {alive.Count}; " +
+           $"largest {largest.Name} {sim.ProvincesOf(largest.Id).Count} provinces ({Pct(sim.ProvincesOf(largest.Id).Count, land)})";
+
+    static string Pct(int a, int b) => b > 0 ? $"{100.0 * a / b:F0}%" : "-";
 }
 
 int CampaignProbe()

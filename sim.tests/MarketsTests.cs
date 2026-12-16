@@ -30,13 +30,13 @@ public class MarketsTests
     [Fact]
     public void HashUnchangedWithMarketsOff()
     {
-        // Golden hashes of the test world (seed 3) from the code without markets (realism at 1ffc66c, before the merge).
+        // Golden hashes of the test world (seed 3) from the code without markets (realism at 5df2b5b, before the merge).
         var sim = Simulation.NewGame(w.DataNoMarkets, 3);
         Assert.False(sim.MarketsOn);
         Assert.Null(sim.State.Markets);
-        Assert.Equal("9861BDB59361BCA3", SaveGame.StateHash(sim.State));
+        Assert.Equal("7DFA219535EE2231", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("193582EF80991331", SaveGame.StateHash(sim.State));
+        Assert.Equal("2898E51F7709B772", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Markets);
         Assert.All(sim.State.Countries, c => Assert.Null(c.Trade));
         Assert.DoesNotContain("\"Markets\"", SaveGame.Serialize(sim));

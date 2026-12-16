@@ -19,6 +19,8 @@ public sealed class WarCollector : StatsCollector
         public int Id, Start, End = -1, LastSeen, Attacker, Defender, Transfers;
         public bool BeforeRun, Absorbed, SouthernStart;
         public double TruceYears = double.NaN;
+        /// <summary>Every country that fought on either side (allies join and leave).</summary>
+        public readonly List<int> Parties = new();
     }
     readonly Dictionary<int, WarRecord> wars = new();
     readonly List<WarRecord> active = new();
@@ -34,6 +36,9 @@ public sealed class WarCollector : StatsCollector
     // Months sampled.
     int months;
     double countryMonths, atWarMonths;
+    // Truce-months in force (one per pair) and breaches counted by the diplomacy system, for the breach rate.
+    double truceMonths;
+    int trucesBrokenAtStart;
     double menWar, popWar, menPeace, popPeace, menAll, popAll;
     double[] peakShare = Array.Empty<double>();
     int[] monthsAlive = Array.Empty<int>();
@@ -62,6 +67,7 @@ public sealed class WarCollector : StatsCollector
     {
         startDay = sim.State.Day;
         yearOpen = sim.Date.Year;
+        trucesBrokenAtStart = sim.State.Diplomacy.Stats.TrucesBroken;
         owners = new int[sim.Map.Count];
         for (int p = 0; p < owners.Length; p++)
         {
@@ -107,16 +113,16 @@ public sealed class WarCollector : StatsCollector
             active.Add(rec);
         }
         rec.LastSeen = day;
+        foreach (int x in w.Attackers) if (!rec.Parties.Contains(x)) rec.Parties.Add(x);
+        foreach (int x in w.Defenders) if (!rec.Parties.Contains(x)) rec.Parties.Add(x);
         return rec;
     }
 
     void MarkWars(Simulation sim)
     {
         foreach (var w in sim.State.Wars)
-        {
-            if (w.Attacker >= 0 && w.Attacker < atWarThisYear.Length) atWarThisYear[w.Attacker] = true;
-            if (w.Defender >= 0 && w.Defender < atWarThisYear.Length) atWarThisYear[w.Defender] = true;
-        }
+            foreach (int x in w.Attackers.Concat(w.Defenders))
+                if (x >= 0 && x < atWarThisYear.Length) atWarThisYear[x] = true;
     }
 
     void CloseYear()
@@ -268,6 +274,7 @@ public sealed class WarCollector : StatsCollector
         ScanOwners(sim);
         months++;
         var st = sim.State;
+        truceMonths += st.Truces.Count;
         int n = st.Countries.Count;
         if (menBy.Length != n)
         {
@@ -350,15 +357,14 @@ public sealed class WarCollector : StatsCollector
         var begun = wars.Values.Where(w => !w.BeforeRun).OrderBy(w => w.Id).ToList();
         var entries = new int[major.Length];
         foreach (var w in begun)
-        {
-            if (w.Attacker >= 0 && w.Attacker < entries.Length) entries[w.Attacker]++;
-            if (w.Defender >= 0 && w.Defender < entries.Length) entries[w.Defender]++;
-        }
+            foreach (int x in w.Parties)
+                if (x >= 0 && x < entries.Length) entries[x]++;
         double DecadesOf(bool isMajor) => Enumerable.Range(0, Math.Min(major.Length, monthsAlive.Length)).Where(c => major[c] == isMajor).Sum(c => monthsAlive[c]) / 120.0;
         int EntriesOf(bool isMajor) => Enumerable.Range(0, major.Length).Where(c => major[c] == isMajor).Sum(c => entries[c]);
         double majorDecades = DecadesOf(true), minorDecades = DecadesOf(false);
-        r.Set("war.wars_per_country_decade", countryDecades > 0 ? 2.0 * begun.Count / countryDecades : null,
-            $"{begun.Count} wars begun, two parties each, over {countryDecades:F0} country-decades");
+        int parties = begun.Sum(w => w.Parties.Count);
+        r.Set("war.wars_per_country_decade", countryDecades > 0 ? (double)parties / countryDecades : null,
+            $"{begun.Count} wars begun, {parties} countries entering them (allies included), over {countryDecades:F0} country-decades");
         r.Set("war.wars_per_decade_major", majorDecades > 0 ? EntriesOf(true) / majorDecades : null,
             $"{EntriesOf(true)} wars entered by the {majors} largest countries (by population at the start) over {majorDecades:F0} country-decades");
         r.Set("war.wars_per_decade_minor", minorDecades > 0 ? EntriesOf(false) / minorDecades : null,
@@ -417,6 +423,14 @@ public sealed class WarCollector : StatsCollector
         r.Set("war.absorbed_share", ended2.Count > 0 ? (double)absorbed / ended2.Count : null, $"{absorbed} of {ended2.Count} ended wars ended with a party annexed");
         var truces = ended2.Where(w => !double.IsNaN(w.TruceYears)).Select(w => w.TruceYears).ToList();
         r.Set("war.truce_years", truces.Count > 0 ? truces.Average() : null, $"mean term of the truces of {truces.Count} peace treaties");
+        // Payments and breaches from the diplomacy system's record of each peace.
+        var peaces = sim.State.Diplomacy.History.Where(h => h.Start >= startDay && h.Outcome != WarResult.Ended).ToList();
+        int paid = peaces.Count(h => h.Paid);
+        r.Set("war.peace_payment_share", peaces.Count > 0 ? (double)paid / peaces.Count : null,
+            $"{paid} of {peaces.Count} peaces with gold or tribute ({peaces.Count(h => h.Gold > 0)} gold, {peaces.Count(h => h.TributeYears > 0)} tribute, {peaces.Count(h => h.Homage)} homage)");
+        int broken = sim.State.Diplomacy.Stats.TrucesBroken - trucesBrokenAtStart;
+        r.Set("war.truce_breach_rate", truceMonths > 0 ? broken / (truceMonths / 12) : null,
+            $"{broken} truces broken in {truceMonths / 12:F0} truce-years (one per pair of countries)");
 
         r.Set("war.army_share_war", Ratio(menWar, popWar), "men in the armies of countries at war / their population");
         r.Set("war.army_share_peace", Ratio(menPeace, popPeace), "men in the armies of countries at peace / their population");

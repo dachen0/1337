@@ -170,22 +170,32 @@ public class SimulationTests
             if (n.Count > 0 && sim.ProvincesOf(n[0]).Count >= 2) { a = c.Id; b = n[0]; break; }
         }
         Assert.True(a >= 0);
-        Assert.True(sim.Execute(new DeclareWarCmd(a, b)).Ok);
+        int taken = sim.ProvincesOf(b).First(p => p != sim.C(b).Capital);
+        Assert.True(sim.Execute(new DeclareWarCmd(a, b, WarAimKind.Conquest, new[] { taken })).Ok);
         Assert.True(sim.AtWar(a, b));
         var war = sim.WarBetween(a, b)!;
-        int taken = sim.ProvincesOf(b).First(p => p != sim.C(b).Capital);
+        Assert.Equal(new[] { taken }, war.AimProvinces);
+        double before = sim.WarScore(war, a);
         sim.SetController(taken, a);
         double ws = sim.WarScore(war, a);
-        Assert.True(ws > 0);
+        Assert.True(ws > before, "occupying enemy land raises the war score");
+        Assert.Equal(-ws, sim.WarScore(war, b), 6);
+        // Holding the aim for a long time, and the enemy's will to fight gone, make the province affordable.
+        war.AimScore = sim.D.MaxAimScore;
+        war.BattleScore = sim.D.MaxBattleScore;
+        foreach (var army in sim.ArmiesOf(b).ToList()) sim.RemoveArmy(army);
+        ws = sim.WarScore(war, a);
         double cost = sim.PeaceCost(war, a, new[] { taken }, 0);
-        Assert.True(cost <= ws + 0.001, $"occupied province should be affordable: cost {cost}, war score {ws}");
+        Assert.True(cost <= ws + sim.Willingness(b, war) + sim.D.PeaceAcceptSlack, $"cost {cost}, war score {ws}");
 
         var result = sim.Execute(new OfferPeaceCmd(a, war.Id, a, new[] { taken }, 0));
         Assert.True(result.Ok, result.Text);
         Assert.Equal(a, sim.P(taken).Owner);
         Assert.False(sim.AtWar(a, b));
         Assert.NotNull(sim.TruceBetween(a, b));
-        Assert.NotNull(sim.CannotDeclareWar(a, b));
+        Assert.Contains(sim.State.Diplomacy.History, r => r.Id == war.Id && r.Outcome == WarResult.AttackersWon && r.ProvincesCeded == 1);
+        // The loser remembers: a claim on the lost province.
+        Assert.Equal(ClaimKind.Lost, sim.ClaimOn(b, taken));
     }
 
     [Fact]
