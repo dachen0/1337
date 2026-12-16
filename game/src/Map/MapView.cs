@@ -4,7 +4,7 @@ using Sim.Data;
 
 namespace Game;
 
-public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation, Disease, Harvest, Climate, Rainfall }
+public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation, Disease, Harvest, Climate, Rainfall, Trade }
 
 /// <summary>
 /// The province map: one sprite drawn by map.gdshader. Static textures (province ids, heightmap) are
@@ -40,6 +40,7 @@ public partial class MapView : Node2D
         AddChild(sprite);
         Rivers = new RiverLayer();
         AddChild(Rivers);
+        AddChild(new TradeLayer()); // markets: trade along the links in the Trade map mode
         Labels = new MapLabels();
         AddChild(Labels);
     }
@@ -243,6 +244,8 @@ public partial class MapView : Node2D
                 return GeoUi.ClimateColor(s, p);
             case MapMode.Rainfall:
                 return GeoUi.RainColor(s, p);
+            case MapMode.Trade:
+                return TradeUi.MapColor(s, p);
             case MapMode.Diplomacy:
             {
                 if (focus < 0 || ps.Owner < 0) return new Color(0.78f, 0.75f, 0.68f);
