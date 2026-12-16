@@ -50,6 +50,15 @@ Before writing code, write down in one sentence each:
    defines rules and rates, not storylines. History calibrates the rates (how often lords defected, how fast
    plague spread, how long kings lived); it does not decide that a particular thing happens in a particular
    year. A player's or a lord's choices are decisions with costs and reasons, not branches of a story.
+8. **Structures first; people at the joints.** Fixed pillar: *what happens is decided mainly by slow, shared
+   things (numbers of people and how much land they have, who owns what, prices and wages, accumulated practice,
+   distance, the interests of groups), not by the will or talent of great men.* A ruler, a general or an
+   inventor matters through the position they hold, and at moments when the structure is in balance: a death
+   without an heir, a minority, a lost battle. **How much one person matters is itself a variable**: it is large
+   where rule is personal and small where offices, records, assemblies and standing forces carry on regardless,
+   so it shrinks in some realms over the four centuries and not in others. The player is not a great man either:
+   the player speaks for a crown across generations, and works by shifting structures (who holds what, what is
+   chartered, funded, taxed and tolerated) and by choosing at the joints. See §5.8.
 
 ---
 
@@ -418,6 +427,40 @@ here is a **practice**, and what improves is its **depth** in each place.
 - **Calibration**: against the measured histories of real practices over 1337–1737 (gunnery and siege
   outcomes, print output by town and decade, ship sizes and freight costs, mine output, mill counts, literacy,
   army size against population), in headless runs over several seeds.
+
+### 5.8 Structures first: what follows from pillar 8 (design: `docs/design/structures.md`)
+
+Strategy games usually make the country a single will with a talented or untalented head, and progress a list of
+discoveries. That is easy to build and it is the great-man view of history. This game takes the other view where
+the evidence supports it, and keeps people where they did matter.
+
+- **Pressures, with reasons.** Each realm and region carries a few slow measures that the player can see and that
+  drive behaviour: people against land (and so wages, rents and food prices); the nobility's numbers against the
+  incomes and offices available to them; the crown's obligations against its revenue; the towns' trade against
+  the tolls and wars that choke it. Trouble is the sum of these, not a dice roll: when wages fall, younger sons
+  multiply and the crown cannot pay, lords turn on each other and on the crown, and risings find leaders.
+- **Groups act on interests.** Lords, towns, clergy and peasants respond first to what a choice does to their
+  income, security and standing; temperament only colours it. A war is fought when enough of those who must
+  pay and fight expect to gain, which is why a squeezed nobility is warlike. The realm's "character" (warlike,
+  mercantile) is never a number on the country: it comes out of who holds power in it.
+- **The weight of a person.** A ruler's ability changes outcomes in proportion to how personal the rule is.
+  Where administration is shallow, the king's competence, absence or madness is felt everywhere; where offices
+  and assemblies are deep, it is damped. The same holds for a commander against the pay, supply and cohesion of
+  the army, and for a master against the depth of a practice. People matter most as occupants of positions:
+  whether there is an adult heir is worth more than how clever he is.
+- **Institutions are practices.** Administration, justice, assemblies, public credit and standing forces are not
+  reforms to be enacted. They deepen by use (§5.7): a parliament becomes hard to ignore because kings kept needing
+  it for war taxes; a standing army appears where war lasted so long that keeping companies was cheaper than
+  disbanding them. Named institutions are recognised when the practice is deep enough, and can decay.
+- **Leaders come from movements.** A heresy, a rising or a faction that has grown produces its spokesmen; removing
+  one delays it, and another appears if the pressure remains.
+- **Chance is real and bounded.** Plague, harvests, deaths and battles are rolled, and structure decides how far
+  each roll carries.
+
+What this changes in what is already built: country-level AI temperaments go; rulers' skills stop being flat
+bonuses to the realm and act through the court, the lords and the offices, scaled by how personal the rule is;
+commanders weigh less than pay, supply and cohesion; crown building gives way to owners investing for profit
+(D9); and the interface gains a view of each realm's pressures.
 
 ---
 
