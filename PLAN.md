@@ -332,6 +332,41 @@ leave the place devastated (lower output for months or years). Raiding is a deli
 chevauchée): devastation hurts the enemy's revenue and its lords' loyalty. Contingents and unpaid companies desert
 faster. Sieges in winter are costly.
 
+### 5.6 Realism expansion: the systems that make the period (sketches)
+
+Added while building, under pillars 6 and 7. Each is a system with rates taken from research
+(`docs/research/`), a design note (`docs/design/`) and a row in the plausibility report (`docs/plausibility.md`).
+None has scripted events. The test for each: does it produce the period's patterns on its own, at about the
+historical rate, in a headless run?
+
+**The chain to watch.** The best check that the systems fit together is the half-century after the plague, which
+must happen without a script: plague kills a third or more (§5.4) → labour is scarce → wages rise and rents fall
+(wages and rents below) → lords' incomes are squeezed and the crown's tax base shrinks while war costs do not
+(crown finance) → lords and crown try to hold wages down and tax by head, with assemblies' consent or without
+(assemblies) → risings where the squeeze, a lost war and a new tax meet (popular risings). If a run shows this
+arc in some realms and not in others, for reasons the tooltips can name, the simulation is doing its job.
+
+| System | What it models | Depends on | Status |
+|---|---|---|---|
+| **Harvests, food and famine** | Yearly weather correlated over regions; yields, stores, food prices that rise faster than the shortfall, famine deaths, relief by trade | jobs | design `harvests.md`, building |
+| **Crown finance** | The household and court as standing costs; loans priced by creditworthiness; default that ruins lenders; debasement with its later price | jobs | building |
+| **Diplomacy with reasons** | Opinion with named terms, alliances that may not be honoured, war aims, truces, peace by terms, claims by blood; coalitions as an outcome | characters | building |
+| **Wages, rents and the land–labour ratio** (jobs v2) | Output divided between workers, landholder, church and crown by how scarce land and labour are; wage laws, serfdom and flight; living standards drive satisfaction and births | jobs, harvests | research and design next |
+| **Orders and news travel** | The court is a place and the ruler a person in it. Orders reach armies and lords, and news reaches the player, at the speed of a rider or a ship. Distant armies act on standing instructions. Applies to the AI too | characters, realm | design next |
+| **Contested succession and civil war** | Claims with strength; lords back claimants by interest; minors and weak kings invite usurpers; depositions; pretenders abroad as tools of rivals | realm, armies by source | design next |
+| **Capture and ransom** | Nobles are taken rather than killed where they can pay; a captured king costs years of revenue and forces taxes; ransom shapes battle behaviour | characters, finance | design next |
+| **The church** | Bishops and abbeys as landholders that do not inherit: who appoints them (crown, chapter, pope) is contested; tithe; clerical taxes by consent; interdict; schism as rival obediences | realm | research running |
+| **Towns and leagues** | Towns as holders with charters: liberties trade revenue for loyalty and credit; leagues of towns make war and blockade; towns as population sinks | realm, finance | research running |
+| **Assemblies and consent** | War taxes need a grant; assemblies bargain (conditions, redress); frequent meetings build tax capacity over generations | realm, finance | research running |
+| **Popular risings** | Unrest per place with named causes (tax, wage laws, dearth, devastation, lost wars, debasement); risings spread to neighbours, raise bands, and are put down or bought off | wages, harvests | design next |
+| **The sea** | Fleets from arrested merchant ships and galleys; transport capacity; sea supply; blockade, piracy and coastal raids; naval battle | campaigning, diplomacy | research and design next |
+| **Markets and trade** | Goods with supply, demand and stocks per market; carriage costs by land, river and sea; tolls and staples; merchants as burghers' jobs | harvests | research and design next |
+| **Battle and siege detail** | Troop types and their match-ups, ground, the rout as the killing time; sieges by storm, starvation, mine or treachery; gunpowder arriving slowly | campaigning | research and design next |
+| **Geography layers** | Climate by latitude and height, rivers (movement, trade, town sites), harbours, passes; added as data over the existing provinces | – | building next |
+| **Movements of belief** | Heresy and reform spread through towns, universities and courts like an epidemic of ideas; rulers tolerate, co-opt or burn; conversion and assimilation at slow rates | church, towns | later |
+| **Knowledge and technique** | Innovations appear somewhere and diffuse along trade and with craftsmen (guns, the press, ships, banking, the heavy plough's successors) | markets | later |
+| **Chronicle and ledger** | The game writes down what the systems did (a chronicle per realm, graphs over time), so the story is visible without scripts | – | building next |
+
 ---
 
 ## 6. Roadmap
@@ -400,6 +435,14 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
 - Disease (§5.4) and campaigning (§5.5): epidemics, supply and attrition, seasons, devastation.
 - **Done when:** a 100-year observer game shows realms centralising, fragmenting and changing hands, and
   every defection or revolt can be traced to its reasons in tooltips.
+
+### Phase 6b: Realism expansion (§5.6)
+- In order of dependency: harvests, finance, diplomacy, geography layers and the chronicle first (independent);
+  then armies by source, wages and rents, the church, towns and assemblies on top of the realm; then contested
+  succession, ransom, risings, the sea and battle detail; orders and news last, because it changes how every
+  other system is commanded.
+- Each lands with research, a design note, plausibility rows and tests. **Done when:** the plausibility report
+  is green on high-confidence rows over four seeds and the post-plague chain (§5.6) shows up unscripted.
 
 ### Phase 7: Depth layer B: economy and narrative (8–12 weeks)
 - Goods and markets with prices (wages and building profits now follow them), trade between markets, technology/innovation spread,
