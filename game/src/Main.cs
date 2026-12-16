@@ -287,6 +287,7 @@ public partial class Main : Node
         var r = Sim.Execute(cmd);
         if (!r.Ok) Hud.Toast(r.Text, true);
         Hud.MarkDirty();
+        Hud.Alerts.Invalidate();
         Hud.Province.ForceRefresh(); // a command may change what no signature watches: rebuild the open tabs
         Hud.Country.ForceRefresh(rebuild: true);
         return r;

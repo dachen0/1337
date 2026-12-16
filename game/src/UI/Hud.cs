@@ -11,6 +11,8 @@ namespace Game;
 public partial class Hud : Control
 {
     TopBar top = null!;
+    /// <summary>The alerts under the top bar (AlertStrip.cs).</summary>
+    public AlertStrip Alerts = null!;
     public ProvincePanel Province = null!;
     public CharacterPanel Characters = null!;
     public CountryPanel Country = null!;
@@ -41,6 +43,8 @@ public partial class Hud : Control
 
         top = new TopBar();
         AddChild(top);
+        Alerts = new AlertStrip();
+        AddChild(Alerts);
         foreach (var spec in UiRegistry.I.Panels)
         {
             if (spec.Create == null) continue;
@@ -103,7 +107,14 @@ public partial class Hud : Control
             foreach (var (spec, arg) in pendingOpen) spec.Open?.Invoke(arg);
             pendingOpen.Clear();
         }
-        if (Main.I.Sim != null && !Main.I.InMenu) Docks.Update(GetViewportRect().Size);
+        if (Main.I.Sim != null && !Main.I.InMenu)
+        {
+            // The alerts sit under the top bar; the docks start below both.
+            float below = top.Size.Y + 4;
+            if (Alerts.Position != new Vector2(8, below)) Alerts.Position = new Vector2(8, below);
+            Docks.Top = Alerts.Visible ? below + Alerts.Size.Y + 6 : top.Size.Y + 14;
+            Docks.Update(GetViewportRect().Size);
+        }
         refreshTimer -= delta;
         if (dirty && refreshTimer <= 0)
         {
@@ -112,6 +123,7 @@ public partial class Hud : Control
             if (Main.I.Sim == null) return;
             long perf = Perf.Start();
             top.Refresh();
+            Alerts.Refresh();
             foreach (var p in refreshed) p.Refresh();
             log.Refresh();
             menu.Refresh();
@@ -159,7 +171,7 @@ public partial class Hud : Control
         toastBox.Visible = true;
         toastTime = 3.5;
         toastBox.ResetSize();
-        toastBox.Position = new Vector2((GetViewportRect().Size.X - toastBox.Size.X) / 2, 58);
+        toastBox.Position = new Vector2((GetViewportRect().Size.X - toastBox.Size.X) / 2, Docks.Top + 2);
     }
 
     /// <summary>Shows content centred over a dimmed screen. The game pauses while any modal is open.</summary>

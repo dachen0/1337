@@ -90,8 +90,11 @@ r.Panel(new PanelSpec
 
 ## 5. An alert that opens a panel (`DiplomacyPanel.cs`)
 
-Collected for the player when the HUD refreshes; `Key` is a stable identity, `Jump` where a click leads
-(`UiTarget.Province(p)`, `.Country(c)`, `.Army(a)`, `.Character(c)`, `.War(w)`, `.OpenPanel(id, arg)`).
+Shown in the strip under the top bar (`AlertStrip.cs`), collected when a day passes or after a command. `Text` is a
+short label (no icon), `Tip` says why and what to do, `Jump` is where a click leads (`UiTarget.Province(p)`,
+`.Country(c)`, `.Army(a)`, `.Character(c)`, `.War(w)`, `.OpenPanel(id, arg)`, e.g. `OpenPanel("country", ":Finance")`
+or `OpenPanel("realm", "VAE:12")`). `Key` is a stable identity (a right-click puts it aside until its text changes).
+Order: sources with `Order = 0` first (the inbox), then urgent, warning, info. More examples: `CoreAlerts.cs`.
 
 ```csharp
 r.Alerts(new AlertSource

@@ -23,8 +23,12 @@ public static class RealmPanel
         r.Panel(new PanelSpec
         {
             Id = "realm", Title = "Realm", Dock = Dock.Right, Order = 35,
-            // "--panel=realm[:<tag or id>]": a realm, the player's by default.
-            Open = arg => Open(UiArgs.Country(arg)),
+            // "--panel=realm[:<tag or id>[:<lord id>]]": a realm, the player's by default, with a lord's details open.
+            Open = arg =>
+            {
+                var parts = arg.Split(':');
+                Open(UiArgs.Country(parts[0]), parts.Length > 1 && int.TryParse(parts[1], out int lord) ? lord : -1);
+            },
             Toggle = () => { if (Main.I.Player >= 0) CountryPanel.I.Open(Main.I.Player, Tabs.Realm, toggle: true); },
             Key = Key.R, Button = TopBarSlot.Left, ButtonText = "Realm",
             Tip = "Your lords: their loyalty, dues and men, and the crown's commands (R).",

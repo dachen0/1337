@@ -50,11 +50,13 @@ public static class DiplomacyPanel
     static void RegisterAlerts(UiRegistry r) => r.Alerts(new AlertSource
     {
         Id = "calls", Label = "Calls to arms",
+        Order = 10,
         Collect = (sim, pc) => sim.State.Diplomacy.Calls.Where(c => c.Called == pc).Select(c => new Alert(
-            $"{sim.CountryName(c.Caller)} calls us to the {sim.FindWar(c.WarId)?.Name ?? "war"}", Severity.Urgent)
+            $"Call to arms: {sim.CountryName(c.Caller)}", Severity.Urgent)
         {
             Key = $"call:{c.WarId}", PauseByDefault = true, Jump = UiTarget.OpenPanel("diplomacy"),
-            Tip = $"{Math.Max(0, sim.CallLapses(c) - sim.State.Day)} days to answer in the diplomacy tab.",
+            Tip = $"{sim.CountryName(c.Caller)} calls us to the {sim.FindWar(c.WarId)?.Name ?? "war"}. " +
+                  $"{Math.Max(0, sim.CallLapses(c) - sim.State.Day)} days to answer in the diplomacy tab: joining earns trust" + (c.Depth > 0 ? "; we owe them nothing." : ", refusing costs it."),
         }),
     });
 

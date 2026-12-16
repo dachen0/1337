@@ -73,6 +73,7 @@ public sealed class UiRegistry
         Sort(r.MapLayers, x => x.Order);
         Sort(r.Sections, x => x.Order);
         Sort(r.Panels, x => x.Order);
+        Sort(r.AlertSources, x => x.Order);
         return r;
     }
 
@@ -400,5 +401,8 @@ public sealed class AlertSource
     public required string Id;
     /// <summary>Name of the kind in settings ("Calls to arms").</summary>
     public string Label = "";
+    /// <summary>Place in the alert strip: 0 is the first slot (the inbox of questions put to the player), then by
+    /// severity; between equals, by Order.</summary>
+    public int Order = 100;
     public required Func<Simulation, int, IEnumerable<Alert>> Collect;
 }
