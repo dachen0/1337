@@ -308,8 +308,9 @@ public sealed partial class Simulation
 
         double menA = att.Sum(a => a.Men), menD = def.Sum(a => a.Men);
         double defence = Math.Max(0, ProvinceMod(b.Province, ModKeys.Defence));
-        double combatA = 1 + CountryMod(b.Attacker, ModKeys.CombatAbility) + SideCommanderBonus(att, ModKeys.CombatAbility);
-        double combatD = 1 + CountryMod(b.Defender, ModKeys.CombatAbility) + SideCommanderBonus(def, ModKeys.CombatAbility);
+        // Modifiers below -100% must not turn casualties into reinforcements (floor as for MaxMorale, so battles still end).
+        double combatA = Math.Max(0.1, 1 + CountryMod(b.Attacker, ModKeys.CombatAbility) + SideCommanderBonus(att, ModKeys.CombatAbility));
+        double combatD = Math.Max(0.1, 1 + CountryMod(b.Defender, ModKeys.CombatAbility) + SideCommanderBonus(def, ModKeys.CombatAbility));
         // A commander's steadiness (army_morale) reduces the morale his side loses.
         double steadyA = Math.Max(0.5, 1 + SideCommanderBonus(att, ModKeys.ArmyMorale));
         double steadyD = Math.Max(0.5, 1 + SideCommanderBonus(def, ModKeys.ArmyMorale));
@@ -319,9 +320,12 @@ public sealed partial class Simulation
         double casToA = menD * D.CasualtyRate * diceD * combatD;
         double moraleToD = D.MoraleDamage * Math.Clamp(menA / menD, 0.2, 5) * diceA * combatA / (1 + defence) / steadyD;
         double moraleToA = D.MoraleDamage * Math.Clamp(menD / menA, 0.2, 5) * diceD * combatD / steadyA;
+        // A much larger side cannot kill more men than the other has; each army loses in proportion to its men.
+        casToD = Math.Min(casToD, menD);
+        casToA = Math.Min(casToA, menA);
 
-        foreach (var a in def) { a.Men -= casToD * a.Men / menD; a.Morale = Math.Max(0, a.Morale - moraleToD); }
-        foreach (var a in att) { a.Men -= casToA * a.Men / menA; a.Morale = Math.Max(0, a.Morale - moraleToA); }
+        foreach (var a in def) { a.Men = Math.Max(0, a.Men - casToD * a.Men / menD); a.Morale = Math.Max(0, a.Morale - moraleToD); }
+        foreach (var a in att) { a.Men = Math.Max(0, a.Men - casToA * a.Men / menA); a.Morale = Math.Max(0, a.Morale - moraleToA); }
         b.LossesDefender += casToD;
         b.LossesAttacker += casToA;
         b.Days++;
