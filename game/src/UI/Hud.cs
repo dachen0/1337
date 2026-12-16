@@ -1,0 +1,293 @@
+using System.Text;
+using Godot;
+using Sim;
+using Sim.State;
+
+namespace Game;
+
+/// <summary>Root of the in-game interface. Panels refresh at most a few times per second.</summary>
+public partial class Hud : Control
+{
+    TopBar top = null!;
+    public ProvincePanel Province = null!;
+    ArmyPanel army = null!;
+    MapModeBar modes = null!;
+    MessageLog log = null!;
+    MainMenuPanel menu = null!;
+    PanelContainer toastBox = null!;
+    Label toastLabel = null!;
+    double toastTime;
+    readonly List<Control> modals = new();
+    double refreshTimer;
+    bool dirty = true;
+
+    public bool HasModal => modals.Count > 0;
+
+    public override void _Ready()
+    {
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        MouseFilter = MouseFilterEnum.Ignore;
+        Theme = Ui.BuildTheme();
+
+        top = new TopBar();
+        AddChild(top);
+        Province = new ProvincePanel();
+        AddChild(Province);
+        army = new ArmyPanel();
+        AddChild(army);
+        modes = new MapModeBar();
+        AddChild(modes);
+        log = new MessageLog();
+        AddChild(log);
+        menu = new MainMenuPanel();
+        AddChild(menu);
+
+        toastLabel = Ui.Text("", 15);
+        toastBox = new PanelContainer { Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+        toastBox.AddChild(toastLabel);
+        AddChild(toastBox);
+    }
+
+    public void MarkDirty() => dirty = true;
+
+    public void ShowMode(bool inMenu)
+    {
+        menu.Visible = inMenu;
+        top.Visible = !inMenu;
+        log.Visible = !inMenu;
+        MarkDirty();
+    }
+
+    public override void _Process(double delta)
+    {
+        refreshTimer -= delta;
+        if (dirty && refreshTimer <= 0)
+        {
+            dirty = false;
+            refreshTimer = 0.15;
+            if (Main.I.Sim == null) return;
+            long perf = Perf.Start();
+            top.Refresh();
+            Province.Refresh();
+            army.Refresh();
+            log.Refresh();
+            menu.Refresh();
+            modes.Refresh();
+            Perf.End("hud.refresh", perf);
+        }
+        if (toastBox.Visible)
+        {
+            toastTime -= delta;
+            toastBox.Modulate = new Color(1, 1, 1, (float)Math.Clamp(toastTime, 0, 1));
+            if (toastTime <= 0) toastBox.Visible = false;
+        }
+    }
+
+    public void Toast(string text, bool bad = false)
+    {
+        toastLabel.Text = text;
+        toastLabel.AddThemeColorOverride("font_color", bad ? Ui.Bad : Ui.TextColor);
+        toastBox.Visible = true;
+        toastTime = 3.5;
+        toastBox.ResetSize();
+        toastBox.Position = new Vector2((GetViewportRect().Size.X - toastBox.Size.X) / 2, 58);
+    }
+
+    /// <summary>Shows content centred over a dimmed screen. The game pauses while any modal is open.</summary>
+    public void OpenModal(Control content)
+    {
+        var dim = new ColorRect { Color = new Color(0, 0, 0, 0.45f), MouseFilter = MouseFilterEnum.Stop };
+        dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var center = new CenterContainer();
+        center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        center.MouseFilter = MouseFilterEnum.Ignore;
+        center.AddChild(content);
+        dim.AddChild(center);
+        AddChild(dim);
+        modals.Add(dim);
+        Main.I.ModalCount = modals.Count;
+    }
+
+    public void CloseModal()
+    {
+        if (modals.Count == 0) return;
+        var m = modals[^1];
+        modals.RemoveAt(modals.Count - 1);
+        m.QueueFree();
+        Main.I.ModalCount = modals.Count;
+        Main.I.Map.SetHighlight(Array.Empty<int>());
+        MarkDirty();
+    }
+
+    public void CloseAllModals()
+    {
+        while (modals.Count > 0) CloseModal();
+    }
+}
+
+/// <summary>Country summary, date and speed controls along the top of the screen.</summary>
+public partial class TopBar : PanelContainer
+{
+    ColorRect swatch = null!;
+    Label name = null!, gold = null!, manpower = null!, armyLabel = null!, wars = null!, date = null!, speed = null!;
+    Button pause = null!;
+
+    public override void _Ready()
+    {
+        SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+        swatch = Ui.Swatch(Colors.White, 18);
+        name = Ui.Text("", 17, Ui.Gold);
+        gold = Ui.Text("", 0, null, " ");
+        manpower = Ui.Text("", 0, null, " ");
+        armyLabel = Ui.Text("", 0, null, " ");
+        wars = Ui.Text("", 0, null, " ");
+        date = Ui.Text("", 16, Ui.Gold);
+        speed = Ui.Text("", 0, Ui.Dim, "Speed: 1-5 keys or +/-.  Pause: Space.");
+        pause = Ui.Btn("Pause", () => { Main.I.TogglePause(); Main.I.Hud.MarkDirty(); });
+        pause.CustomMinimumSize = new Vector2(70, 0);
+        AddChild(Ui.Row(18,
+            Ui.Row(8, swatch, name), gold, manpower, armyLabel, wars, Ui.Spacer(), date,
+            Ui.Row(4, pause, Ui.Btn(" - ", () => Main.I.ChangeSpeed(-1)), speed, Ui.Btn(" + ", () => Main.I.ChangeSpeed(1))),
+            Ui.Btn("Menu", () => Dialogs.OpenPauseMenu(), "Save, load or quit (Esc)")));
+    }
+
+    public void Refresh()
+    {
+        var main = Main.I;
+        var sim = main.Sim;
+        date.Text = sim.Date.ToString();
+        speed.Text = $"Speed {main.Speed}";
+        pause.Text = main.Paused ? "Play" : "Pause";
+        int pc = main.Player;
+        if (pc < 0)
+        {
+            swatch.Color = Ui.Dim;
+            name.Text = "Observer";
+            gold.Text = manpower.Text = armyLabel.Text = "";
+            wars.Text = $"Wars in the world: {sim.State.Wars.Count}";
+            wars.TooltipText = WarList(sim, sim.State.Wars, -1);
+            return;
+        }
+        var c = sim.C(pc);
+        swatch.Color = Ui.Rgb(c.Color);
+        name.Text = c.Name;
+        double net = c.LastIncome - c.LastExpenses;
+        gold.Text = $"Gold {Ui.F(c.Treasury, 0)} ({Ui.Signed(net)})";
+        gold.AddThemeColorOverride("font_color", c.Treasury < 0 ? Ui.Bad : Ui.TextColor);
+        var inc = new Breakdown();
+        double income = sim.CountryIncome(pc, inc);
+        var exp = new Breakdown();
+        double expenses = sim.CountryExpenses(pc, exp);
+        gold.TooltipText = inc.Format("Monthly income", income) + "\n\n" + exp.Format("Monthly expenses", expenses) +
+                           $"\n\nBalance: {Ui.Signed(income - expenses, 2)} per month" +
+                           (c.Treasury < 0 ? "\n\nIn debt: morale and satisfaction suffer, and interest is charged." : "");
+        manpower.Text = $"Manpower {Ui.K(c.Manpower)} / {Ui.K(c.MaxManpower)}";
+        manpower.TooltipText = $"Men available to recruit and reinforce.\nRecovers {Ui.K(c.MaxManpower / Math.Max(1, sim.D.ManpowerRecoveryMonths))} per month.\n" +
+                               $"Mostly comes from peasants; barracks and hills add more.";
+        var mine = sim.ArmiesOf(pc).ToList();
+        armyLabel.Text = $"Army {mine.Sum(a => a.Regiments)} reg ({Ui.K(mine.Sum(a => a.Men))})";
+        armyLabel.TooltipText = $"{mine.Count} armies. Upkeep {Ui.F(sim.ArmyUpkeep(pc), 2)} gold per month.\n" +
+                                $"Recruit in a province you own (select it on the map).";
+        var myWars = sim.WarsOf(pc);
+        wars.Text = myWars.Count == 0 ? "At peace" : $"Wars: {myWars.Count}";
+        wars.AddThemeColorOverride("font_color", myWars.Count == 0 ? Ui.Good : Ui.Bad);
+        wars.TooltipText = myWars.Count == 0 ? "Not at war. Select a foreign province to declare war." : WarList(sim, myWars, pc);
+    }
+
+    static string WarList(Simulation sim, List<War> list, int pov)
+    {
+        if (list.Count == 0) return "No wars.";
+        var sb = new StringBuilder();
+        foreach (var w in list.Take(25))
+        {
+            int side = pov >= 0 ? pov : w.Attacker;
+            sb.AppendLine($"{sim.CountryName(w.Attacker)} vs {sim.CountryName(w.Defender)}: war score {Ui.Signed(sim.WarScore(w, side), 0)}% " +
+                          $"for {sim.CountryName(side)}, since {new Date(w.StartDay).ToShort()}");
+        }
+        if (list.Count > 25) sb.AppendLine($"... and {list.Count - 25} more");
+        return sb.ToString().TrimEnd();
+    }
+}
+
+public partial class MapModeBar : PanelContainer
+{
+    readonly List<Button> buttons = new();
+
+    static readonly (MapMode Mode, string Label, string Tip)[] Modes =
+    {
+        (MapMode.Political, "Political", "Who owns what (F1). Stripes show occupation."),
+        (MapMode.Terrain, "Terrain", "Terrain types (F2)."),
+        (MapMode.Population, "Population", "Population size (F3)."),
+        (MapMode.Culture, "Culture", "Largest culture in each province (F4)."),
+        (MapMode.Religion, "Religion", "Largest religion in each province (F5)."),
+        (MapMode.Goods, "Goods", "Trade goods produced (F6)."),
+        (MapMode.Economy, "Economy", "Monthly income each province gives its owner (F7)."),
+        (MapMode.Diplomacy, "Diplomacy", "Relations to your country (F8): green you, red at war, orange truce."),
+    };
+
+    public override void _Ready()
+    {
+        SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight, LayoutPresetMode.KeepSize, 8);
+        GrowHorizontal = GrowDirection.Begin;
+        GrowVertical = GrowDirection.Begin;
+        var row = Ui.Row(4);
+        foreach (var (mode, label, tip) in Modes)
+        {
+            var b = Ui.Btn(label, () => Main.I.SetMapMode(mode), tip);
+            b.ToggleMode = true;
+            buttons.Add(b);
+            row.AddChild(b);
+        }
+        AddChild(row);
+    }
+
+    public void Refresh()
+    {
+        for (int i = 0; i < Modes.Length; i++) buttons[i].SetPressedNoSignal(Main.I.Map.Mode == Modes[i].Mode);
+    }
+}
+
+public partial class MessageLog : PanelContainer
+{
+    VBoxContainer list = null!;
+    int seenSerial = -1;
+
+    public override void _Ready()
+    {
+        SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft, LayoutPresetMode.KeepSize, 8);
+        GrowVertical = GrowDirection.Begin;
+        MouseFilter = MouseFilterEnum.Pass;
+        list = Ui.Column(1);
+        list.CustomMinimumSize = new Vector2(440, 0);
+        AddChild(list);
+    }
+
+    public void Refresh()
+    {
+        var sim = Main.I.Sim;
+        if (sim.MessageSerial == seenSerial) return;
+        seenSerial = sim.MessageSerial;
+        Ui.Clear(list);
+        int player = Main.I.Player;
+        var shown = sim.Messages
+            .Where(m => player >= 0 ? m.Countries.Contains(player) || m.Kind == MessageKind.Major : m.Kind is MessageKind.Major or MessageKind.Peace or MessageKind.War)
+            .TakeLast(5).ToList();
+        if (shown.Count == 0) list.AddChild(Ui.Text("No news yet.", 13, Ui.Dim));
+        foreach (var m in shown)
+        {
+            var color = m.Kind switch
+            {
+                MessageKind.Good or MessageKind.Peace => Ui.Good,
+                MessageKind.Bad => Ui.Bad,
+                MessageKind.War => new Color(0.98f, 0.66f, 0.45f),
+                MessageKind.Major => Ui.Gold,
+                _ => Ui.TextColor,
+            };
+            var line = Ui.Text($"{new Date(m.Day).ToShort()}  {m.Text}", 12, color, m.Text);
+            line.CustomMinimumSize = new Vector2(440, 0);
+            line.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            list.AddChild(line);
+        }
+        ResetSize();
+    }
+}
