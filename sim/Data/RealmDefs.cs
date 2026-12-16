@@ -37,6 +37,8 @@ public sealed class RealmTypeDef : Def
     public List<string> Privileges = new();
     /// <summary>Weight when realm types are drawn for countries.</summary>
     public double Weight = 1;
+    /// <summary>Kind of assembly whose consent extraordinary taxes need (common/assemblies), or empty for none.</summary>
+    public string Assembly = "";
 }
 
 /// <summary>A right a lord can hold (common/privileges). Granting one buys loyalty; revoking one costs more.</summary>
