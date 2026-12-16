@@ -83,6 +83,7 @@ public partial class ProvincePanel : PanelContainer
         foreach (var (k, v) in terrain.Modifiers) tb.Add(Data(k), v);
         body.AddChild(Ui.Text($"{terrain.Name} · {goods?.Name ?? "no goods"} (price {Ui.F(goods?.Price ?? 0, 2)})" + (pd.Coastal ? " · coastal" : ""), 13, Ui.Dim,
             $"Terrain: {terrain.Name}\nMovement cost ×{Ui.F(terrain.MovementCost, 1)}\n" + (tb.Lines.Count > 0 ? tb.Format("Terrain modifiers", 0).Split('\n', 2)[1] : "No modifiers")));
+        GeoUi.AddProvinceRows(body, sim, p);
 
         // Economy.
         body.AddChild(new HSeparator());

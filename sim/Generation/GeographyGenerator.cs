@@ -841,28 +841,28 @@ public static class GeographyGenerator
             if (pd.Sea) continue;
             var g = geo[p];
             var why = new List<string>();
-            double score = 0, best = 0;
+            double keep = 1, best = 0;   // factors combine as 1 - Π(1 - v): each adds, none can push past 1
             int[]? at = null;
             void Factor(string id, double v, int cell)
             {
                 if (v <= 0) return;
-                score += v;
+                keep *= 1 - v;
                 why.Add(id);
                 if (v > best && cell >= 0) { best = v; at = CellPx(cell); }
             }
-            if (g.Mouth && mouthCell[p] >= 0) Factor("mouth", 0.25 + 0.1 * (cls[mouthCell[p]] - 2), mouthCell[p]);
-            if (g.Harbour >= 0.4) Factor("harbour", 0.4 * g.Harbour, hLand[p]);
-            if (g.Confluence) Factor("confluence", 0.2, confCell[p]);
-            if (g.River >= 2) Factor("river", g.River == 3 ? 0.2 : 0.12, mainCell[p]);
-            if (crossingProv.Contains(p)) Factor("crossing", 0.05, mainCell[p]);
-            if (passEnds.Contains(p)) Factor("pass", 0.08, -1);
+            if (g.Mouth && mouthCell[p] >= 0) Factor("mouth", 0.35 + 0.1 * (cls[mouthCell[p]] - 2), mouthCell[p]);
+            if (g.Harbour >= 0.4) Factor("harbour", 0.5 * g.Harbour, hLand[p]);
+            if (g.Confluence) Factor("confluence", 0.3, confCell[p]);
+            if (g.River >= 2) Factor("river", g.River == 3 ? 0.25 : 0.15, mainCell[p]);
+            if (crossingProv.Contains(p)) Factor("crossing", 0.08, mainCell[p]);
+            if (passEnds.Contains(p)) Factor("pass", 0.12, -1);
             // Fertile lowland: a long growing season, enough rain but not a swamp, low and flat.
             double season = Math.Clamp((g.Season - 120) / 150.0, 0, 1);
             double wet = Math.Clamp((g.Rain - 250) / 400.0, 0, 1) * (g.Rain > 2200 ? 0.7 : 1);
             double flat = Math.Clamp(1 - g.Rough / 40, 0, 1) * Math.Clamp(1 - g.Elev / 1500.0, 0, 1);
             double fert = season * wet * flat * (pd.Terrain is "marsh" or "desert" or "tundra" ? 0.5 : 1);
-            if (fert > 0.45) Factor("fertile", 0.25 * fert, -1);
-            g.Town = Math.Round(Math.Clamp(score, 0, 1), 2);
+            if (fert > 0.45) Factor("fertile", 0.3 * fert, -1);
+            g.Town = Math.Round(Math.Clamp(1 - keep, 0, 1), 2);
             if (g.Town > 0)
             {
                 g.TownAt = at ?? new[] { pd.CenterX, pd.CenterY };

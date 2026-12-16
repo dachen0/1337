@@ -4,7 +4,7 @@ using Sim.Data;
 
 namespace Game;
 
-public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation }
+public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation, Climate, Rainfall }
 
 /// <summary>
 /// The province map: one sprite drawn by map.gdshader. Static textures (province ids, heightmap) are
@@ -15,6 +15,7 @@ public partial class MapView : Node2D
     public MapMode Mode { get; private set; } = MapMode.Political;
     public int Width, Height;
     public MapLabels Labels = null!;
+    public RiverLayer Rivers = null!;
 
     Sprite2D sprite = null!;
     ShaderMaterial mat = null!;
@@ -36,6 +37,8 @@ public partial class MapView : Node2D
         mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/map.gdshader") };
         sprite.Material = mat;
         AddChild(sprite);
+        Rivers = new RiverLayer();
+        AddChild(Rivers);
         Labels = new MapLabels();
         AddChild(Labels);
     }
@@ -83,6 +86,7 @@ public partial class MapView : Node2D
         mat.SetShaderParameter("map_size", new Vector2(map.Width, map.Height));
         mat.SetShaderParameter("sea_level", 100.5f / 255f);
         Labels.BuildProvinceNames(d);
+        Rivers.Build(map.Geography);
     }
 
     public void Bind(Simulation s)
@@ -123,12 +127,13 @@ public partial class MapView : Node2D
         time += delta;
         mat.SetShaderParameter("time_s", (float)time);
         mat.SetShaderParameter("zoom", Main.I.Camera.Zoom.X);
+        Rivers.SetZoom(Main.I.Camera.Zoom.X);
         if (sim == null || data == null) return;
         int focus = Main.I.FocusCountry;
         bool ownershipChanged = sim.OwnershipVersion != seenOwnership;
         long campaignKey = Mode is MapMode.Supply or MapMode.Devastation ? CampaignUi.RepaintKey(sim, Main.I.SelectedArmy) : 0;
         if (!dirty && !ownershipChanged && sim.DiplomacyVersion == seenDiplomacy && focus == seenFocus && campaignKey == seenCampaign
-            && (sim.EconomyVersion == seenEconomy || Mode is MapMode.Political or MapMode.Terrain or MapMode.Goods))
+            && (sim.EconomyVersion == seenEconomy || Mode is MapMode.Political or MapMode.Terrain or MapMode.Goods or MapMode.Climate or MapMode.Rainfall))
             return;
         seenCampaign = campaignKey;
         long perf = Perf.Start();
@@ -222,6 +227,10 @@ public partial class MapView : Node2D
                 return CampaignUi.SupplyColor(s, p, Main.I.SelectedArmy >= 0 ? s.FindArmy(Main.I.SelectedArmy) : null);
             case MapMode.Devastation:
                 return CampaignUi.DevastationColor(s, p);
+            case MapMode.Climate:
+                return GeoUi.ClimateColor(s, p);
+            case MapMode.Rainfall:
+                return GeoUi.RainColor(s, p);
             case MapMode.Diplomacy:
             {
                 if (focus < 0 || ps.Owner < 0) return new Color(0.78f, 0.75f, 0.68f);

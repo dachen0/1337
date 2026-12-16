@@ -240,6 +240,8 @@ public partial class MapModeBar : PanelContainer
         (MapMode.Diplomacy, "Diplomacy", "Relations to your country (F8): green you, red at war, orange truce."),
         (MapMode.Supply, "Supply", "Food for armies. With an army selected: how well each province would feed it (red: hungry, green: fed). Otherwise: men each province's land feeds a month."),
         (MapMode.Devastation, "Devastation", "Land stripped by foraging, raids, sieges and battles; it recovers over years."),
+        (MapMode.Climate, "Climate", "Climate of each province: from tropical rainforest and desert to oceanic, continental and tundra (map/geography.json)."),
+        (MapMode.Rainfall, "Rainfall", "Rain a year: ochre is parched (under 200 mm), green moist, blue very wet (over 2000 mm)."),
     };
 
     public override void _Ready()
