@@ -27,7 +27,7 @@ public sealed class ProvinceJobs
     public JobSlot[] Slots = Array.Empty<JobSlot>();
     /// <summary>Thousands of workers in each slot.</summary>
     public double[] Filled = Array.Empty<double>();
-    public readonly List<JobFill> Fills = new();
+    public readonly List<JobFill> Fills = new(8);
     /// <summary>Per pop class: thousands of pops, how many have work, and how many of those work in their fallback class's jobs.</summary>
     public double[] ClassSize, Employed, InFallback;
     internal string[] BuildingsSnapshot = Array.Empty<string>();
@@ -39,7 +39,13 @@ public sealed class ProvinceJobs
         InFallback = new double[classes];
     }
 
-    public double Unemployed(int cls) => Math.Max(0, ClassSize[cls] - Employed[cls]);
+    /// <summary>Thousands of the class without work (rounding noise below a millionth of a pop counts as none).</summary>
+    public double Unemployed(int cls)
+    {
+        double u = ClassSize[cls] - Employed[cls];
+        return u > 1e-9 ? u : 0;
+    }
+
     public double UnemployedShare(int cls) => ClassSize[cls] > 0 ? Unemployed(cls) / ClassSize[cls] : 0;
 
     public double TotalUnemployed
@@ -111,33 +117,42 @@ public sealed partial class Simulation
         foreach (var g in ps.Pops) j.ClassSize[g.Class] += g.Size;
         j.BuildingsSnapshot = ps.Buildings.ToArray();
 
-        var slots = new List<JobSlot>();
         var terrain = TerrainOf(p);
         var goods = GoodsOf(p);
+        int max = terrain.LandJobs.Count + D.PopulationJobs.Count + (extra?.Jobs.Count ?? 0);
+        foreach (var id in ps.Buildings)
+            if (Data.Buildings.TryGet(id, out var bd)) max += bd.Jobs.Count;
+        var slots = new JobSlot[max];
+        int n = 0;
         double area = AreaFactor(p);
         foreach (var jd in terrain.LandJobs)
-            AddSlot(slots, jd, jd.Count * area, JobOrigin.Land, terrain.Id, jd.Goods && goods != null ? goods.Name : terrain.Name, goods);
+            AddSlot(slots, ref n, jd, jd.Count * area, JobOrigin.Land, terrain.Id, jd.Goods && goods != null ? goods.Name : terrain.Name, goods);
         foreach (var id in ps.Buildings)
             if (Data.Buildings.TryGet(id, out var bd))
-                foreach (var jd in bd.Jobs) AddSlot(slots, jd, jd.Count, JobOrigin.Building, bd.Id, bd.Name, goods);
+                foreach (var jd in bd.Jobs) AddSlot(slots, ref n, jd, jd.Count, JobOrigin.Building, bd.Id, bd.Name, goods);
         if (extra != null)
-            foreach (var jd in extra.Jobs) AddSlot(slots, jd, jd.Count, JobOrigin.Building, extra.Id, extra.Name, goods);
+            foreach (var jd in extra.Jobs) AddSlot(slots, ref n, jd, jd.Count, JobOrigin.Building, extra.Id, extra.Name, goods);
         double pop = 0;
         for (int c = 0; c < nc; c++) pop += j.ClassSize[c];
         foreach (var pj in D.PopulationJobs)
             if (pj.PerPop * pop > 0)
-                slots.Add(new JobSlot(pj.Name, pj.ClassIndex, pj.PerPop * pop, pj.Output, JobOrigin.Population, pj.Name));
+                slots[n++] = new JobSlot(pj.Name, pj.ClassIndex, pj.PerPop * pop, pj.Output, JobOrigin.Population, pj.Name);
+        if (n < slots.Length) Array.Resize(ref slots, n);
 
-        // Best-paying first; the listing order breaks ties, so the result does not depend on the sort algorithm.
-        var order = new int[slots.Count];
-        for (int i = 0; i < order.Length; i++) order[i] = i;
-        Array.Sort(order, (a, b) => slots[a].Output != slots[b].Output ? slots[b].Output.CompareTo(slots[a].Output) : a.CompareTo(b));
-        j.Slots = new JobSlot[order.Length];
-        for (int i = 0; i < order.Length; i++) j.Slots[i] = slots[order[i]];
+        // Best-paying first. A stable insertion sort (there are only a handful of slots): ties keep the listing order.
+        for (int i = 1; i < n; i++)
+        {
+            var x = slots[i];
+            int k = i - 1;
+            for (; k >= 0 && slots[k].Output < x.Output; k--) slots[k + 1] = slots[k];
+            slots[k + 1] = x;
+        }
+        j.Slots = slots;
 
-        var open = new double[j.Slots.Length];
-        for (int s = 0; s < open.Length; s++) open[s] = j.Slots[s].Count;
-        var left = (double[])j.ClassSize.Clone();
+        Span<double> open = stackalloc double[n];
+        for (int s = 0; s < n; s++) open[s] = slots[s].Count;
+        Span<double> left = stackalloc double[nc];
+        j.ClassSize.CopyTo(left);
         // 1. Every class fills its own jobs, best first.
         for (int c = 0; c < nc; c++) Fill(j, open, left, c, c);
         // 2. Those still without work take what is left of their fallback class's jobs.
@@ -146,18 +161,18 @@ public sealed partial class Simulation
             int f = Data.PopClasses[c].FallbackIndex;
             if (f >= 0) Fill(j, open, left, c, f);
         }
-        j.Filled = new double[j.Slots.Length];
-        for (int s = 0; s < open.Length; s++) j.Filled[s] = j.Slots[s].Count - open[s];
+        j.Filled = new double[n];
+        for (int s = 0; s < n; s++) j.Filled[s] = slots[s].Count - open[s];
     }
 
-    static void AddSlot(List<JobSlot> slots, JobDef jd, double count, JobOrigin origin, string originId, string defaultName, GoodsDef? goods)
+    static void AddSlot(JobSlot[] slots, ref int n, JobDef jd, double count, JobOrigin origin, string originId, string defaultName, GoodsDef? goods)
     {
         if (count <= 0) return;
         double output = jd.Goods ? jd.Output * (goods?.Price ?? 0) : jd.Output;
-        slots.Add(new JobSlot(jd.Name ?? defaultName, jd.ClassIndex, count, output, origin, originId));
+        slots[n++] = new JobSlot(jd.Name ?? defaultName, jd.ClassIndex, count, output, origin, originId);
     }
 
-    static void Fill(ProvinceJobs j, double[] open, double[] left, int workerClass, int jobClass)
+    static void Fill(ProvinceJobs j, Span<double> open, Span<double> left, int workerClass, int jobClass)
     {
         for (int s = 0; s < j.Slots.Length && left[workerClass] > 0; s++)
         {
@@ -174,12 +189,17 @@ public sealed partial class Simulation
     /// <summary>Output per worker scales with satisfaction: <c>output_satisfaction_base</c> + the class's average satisfaction.</summary>
     public double[] ClassSatisfactionFactors(int p)
     {
-        int nc = Data.PopClasses.Count;
-        var sat = new double[nc];
-        var size = new double[nc];
-        foreach (var g in State.Provinces[p].Pops) { sat[g.Class] += g.Satisfaction * g.Size; size[g.Class] += g.Size; }
-        for (int c = 0; c < nc; c++) sat[c] = D.OutputSatisfactionBase + (size[c] > 0 ? sat[c] / size[c] : 0);
+        var sat = new double[Data.PopClasses.Count];
+        SatisfactionFactors(p, sat);
         return sat;
+    }
+
+    void SatisfactionFactors(int p, Span<double> sat)
+    {
+        Span<double> size = stackalloc double[sat.Length];
+        sat.Clear();
+        foreach (var g in State.Provinces[p].Pops) { sat[g.Class] += g.Satisfaction * g.Size; size[g.Class] += g.Size; }
+        for (int c = 0; c < sat.Length; c++) sat[c] = D.OutputSatisfactionBase + (size[c] > 0 ? sat[c] / size[c] : 0);
     }
 
     /// <summary>Gold produced each month in each slot, before production efficiency.</summary>
@@ -196,11 +216,13 @@ public sealed partial class Simulation
 
     double Output(int p, ProvinceJobs j, BuildingDef? extra, Breakdown? b)
     {
-        var slotOut = SlotOutput(p, j);
+        Span<double> satFactor = stackalloc double[j.ClassSize.Length];
+        SatisfactionFactors(p, satFactor);
         double total = 0;
-        foreach (var v in slotOut) total += v;
+        foreach (var f in j.Fills) total += f.Workers * j.Slots[f.Slot].Output * satFactor[f.Class];
         if (b != null)
         {
+            var slotOut = SlotOutput(p, j);
             for (int s = 0; s < j.Slots.Length; s++)
             {
                 if (j.Filled[s] <= 0) continue;
@@ -209,10 +231,9 @@ public sealed partial class Simulation
                     if (f.Slot == s) who.Add($"{Breakdown.Num(f.Workers, 1)}k {Data.PopClasses[f.Class].Name.ToLowerInvariant()}");
                 b.Base($"{j.Slots[s].Source} ({string.Join(", ", who)})", slotOut[s]);
             }
-            var sat = ClassSatisfactionFactors(p);
             var parts = new List<string>();
-            for (int c = 0; c < sat.Length; c++)
-                if (j.Employed[c] > 0) parts.Add($"{Data.PopClasses[c].Name} ×{Breakdown.Num(sat[c], 2)}");
+            for (int c = 0; c < satFactor.Length; c++)
+                if (j.Employed[c] > 0) parts.Add($"{Data.PopClasses[c].Name} ×{Breakdown.Num(satFactor[c], 2)}");
             if (parts.Count > 0) b.Note("Output per worker grows with satisfaction: " + string.Join(", ", parts));
         }
         double eff = ProvinceMod(p, ModKeys.ProductionEfficiency, b);
