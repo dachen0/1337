@@ -8,14 +8,23 @@ method, found at start-up by its attribute:
 `[UiModule] static void Register(UiRegistry r) { r.MapMode(...); r.Section(...); r.Panel(...); r.Alerts(...); }`
 
 Shared widgets are in `Widgets.cs`: `Widgets.Grid`, `StatRow` (label, value, breakdown tooltip), `Header`, `Link`,
-`ProvinceLink`, `CountryLink`, `CharacterLink`, `Tabs`, and `SortableTable`. Every number gets a tooltip that says why.
+`ProvinceLink`, `CountryLink`, `CharacterLink`, `Tabs`, `SortableTable` and `HelpLink`. Every number gets a tooltip
+that says why.
+
+**Help.** `SectionSpec`, `MapModeSpec` and `PanelSpec` take `HelpTopic = "<topic id>"`: the hosts draw a small "?"
+that opens the "help" panel on it (`--panel=help:<topic>`) at a section's top right, in a mode's legend and in the
+country and province panels' headers; another panel puts `Widgets.HelpLink(topic)` in its own header. Nothing shows
+until a "help" panel is registered.
 
 ## 1. A map mode with a legend (`DiseasePanel.cs`)
 
 `Color` runs per land province on each repaint (`Prepare` once before, for scales). The map repaints on ownership,
 diplomacy and focus, plus `Depends` and changes of `RepaintKey`. The mode joins a group of the bar (`MapGroups`:
 Political, Land, People, Economy, War, Realm; F1-F6 pick a group, again for the next mode; a new string makes a new
-group). `Tip` shows on hover; `Legend` is drawn bottom left: build it from the same function as the colours.
+group). `Tip` shows on hover of its button. `Legend` is drawn bottom left above the news (`MapLegend.cs`), rebuilt
+with each repaint from the same `MapContext` (`Prepare` has run): a gradient (`LegendSpec.Scale(title, t => colour,
+low, high, note)`, `t` from 0 to 1 along the bar), keys (`LegendSpec.Keys(title, (colour, name), ...)`; more than six
+go in two columns), or both (`Swatches.Add(...)` on a scale). Build it from the function the colours use, never a copy.
 
 ```csharp
 r.MapMode(new MapModeSpec
@@ -24,11 +33,18 @@ r.MapMode(new MapModeSpec
     Tip = "Epidemics: red where an outbreak is running, darker the more people are sick.",
     RepaintKey = s => s.DiseaseVersion, RepaintEveryDays = 3,
     Color = (x, p) => MapColor(x.Sim, p),
-    Legend = x => LegendSpec.Scale("Sick", Shade, "none", "a third"),   // Shade(double 0..1) is what MapColor uses
+    Legend = x =>
+    {
+        var l = LegendSpec.Keys("Epidemics", (Untouched, "untouched"), (Immune, "survivors immune"));
+        foreach (var d in x.Sim.Data.Diseases.All) l.Swatches.Add((Ui.Rgb(d.Rgb), d.Name));
+        return l;
+    },
+    // a scale: Legend = _ => LegendSpec.Scale("Devastation", Ravaged, "untouched", "stripped"),   // CampaignUi.cs
 });
 ```
 
-`--mode=Disease` opens it. A sub-choice is `Picker = () => new MyBar()` (`TradeBar`); lines are `r.MapLayer(...)`.
+`--mode=Disease` opens it, `--flyout=people` keeps its group's flyout open. A sub-choice is `Picker = () => new MyBar()`
+(`TradeBar`, `ClimateBar`), drawn above the mode bar; lines are `r.MapLayer(...)`.
 
 ## 2. A province section in a tab (`TradeUi.cs`)
 
@@ -88,23 +104,27 @@ r.Panel(new PanelSpec
 });
 ```
 
-## 5. An alert that opens a panel (`DiplomacyPanel.cs`)
+## 5. An alert that opens a panel (`CoreAlerts.cs`)
 
-Shown in the strip under the top bar (`AlertStrip.cs`), collected when a day passes or after a command. `Text` is a
-short label (no icon), `Tip` says why and what to do, `Jump` is where a click leads (`UiTarget.Province(p)`,
+Shown in the strip under the top bar (`AlertStrip.cs`), collected when a day passes, when business arrives, or after
+a command. The first slot is the realm's business (the "business" panel's button with its count); then sources with
+`Order = 0`, then urgent, warning, info. `Text` is a short label with no icon (a long one shows up to its first colon,
+without asides in brackets); `Tip` says why and what to do; `Jump` is where a click leads (`UiTarget.Province(p)`,
 `.Country(c)`, `.Army(a)`, `.Character(c)`, `.War(w)`, `.OpenPanel(id, arg)`, e.g. `OpenPanel("country", ":Finance")`
-or `OpenPanel("realm", "VAE:12")`). `Key` is a stable identity (a right-click puts it aside until its text changes).
-Order: sources with `Order = 0` first (the inbox), then urgent, warning, info. More examples: `CoreAlerts.cs`.
+or `OpenPanel("realm", "VAE:12")`); `Key` is a stable identity (a right-click puts it aside until its text changes).
+**Prefer a checker in the simulation** (`sim/Systems/Alerts.cs`, `AlertCheckers.All`): BusinessUi.cs shows each as a
+source and the player's pause rules apply to it. A UI source is for what the sim has no checker for:
 
 ```csharp
 r.Alerts(new AlertSource
 {
-    Id = "calls", Label = "Calls to arms",
-    Collect = (sim, pc) => sim.State.Diplomacy.Calls.Where(c => c.Called == pc).Select(c => new Alert(
-        $"{sim.CountryName(c.Caller)} calls us to the {sim.FindWar(c.WarId)?.Name ?? "war"}", Severity.Urgent)
-    {
-        Key = $"call:{c.WarId}", PauseByDefault = true, Jump = UiTarget.OpenPanel("diplomacy"),
-    }),
+    Id = "lords", Label = "Lords about to rise", Order = 30,
+    Collect = (sim, pc) => sim.LordsOf(pc).Select(id => sim.State.Realm.Lords[id]).Where(l => l.RestiveSince >= 0)
+        .Select(l => new Alert($"{sim.HouseName(l.House)} aggrieved", Severity.Warning)   // in full: CoreAlerts.Lords
+        {
+            Key = $"lord:{l.Id}", Jump = UiTarget.OpenPanel("realm", $"{sim.C(pc).Tag}:{l.Id}"),
+            Tip = $"{sim.LordName(l)}: loyalty {Ui.F(l.Loyalty, 0)}. Gifts and privileges raise it.",
+        }),
 });
 ```
 
@@ -115,5 +135,6 @@ at them with the Read tool; Godot's output must have no `ERROR` (a section that 
 
 `$GODOT --rendering-method forward_plus --resolution 1280x720 --path game -- --seed=1 --play=VAE --days=30
 --mode=disease --flyout=people --panel=country::finance --screenshot=$SCRATCH/shots/x.png --frames=60`; also
+`--business-demo` (business and alerts to fill the strip),
 `--world=earth --play=ENG`, `--tip=x,y` with `--frames=150` (prints that tooltip), `--clicks=x,y|x,y`. Duplicate ids
 are refused with an error in the output.
