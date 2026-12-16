@@ -45,11 +45,12 @@ or lapsed when a new ruler will not confirm it (each accession the town asks and
 
 ### 3. Who rules inside
 
-Three weights sum to 1: **patricians** P (merchants, rentiers), **guilds** G (masters), **commons** C (labourers). Each January they drift 5% toward base × mobilisation: P's base is trade margin, rents and interest
-received; G's is craft output; C's is wage earners' share of burghers; mobilisation is the group's unrest and
-exclusion. A commune (`risings.md`) lifts the risen group to at least 0.5; a crushed rising or the overlord's return
-adds 0.3 to P. The largest weight is the **regime**. `GuildVoice` = G + C, so risings' "Excluded guilds" term becomes
-25 × burgher share × (1 − GuildVoice).
+Three weights sum to 1: **patricians** P (merchants, rentiers), **guilds** G (masters), **commons** C (labourers).
+Each January they drift 5% toward base × mobilisation: P's base is trade margin, rents and interest received; G's is
+craft output; C's is wage earners' share of burghers; mobilisation is the group's unrest and exclusion. A commune
+(`risings.md`) lifts the risen group to at least 0.5; a crushed rising or the overlord's return adds 0.3 to P. The
+largest weight is the **regime**. `GuildVoice` = G + C, so risings' "Excluded guilds" term becomes 25 × burgher share
+× (1 − GuildVoice).
 
 Regimes follow their interests. Oligarchs tax consumption (the commons pay), service the debt and seek peace with
 trading partners. Guilds tax wealth, close entry (know-how spreads more slowly) and want raw materials and
@@ -59,14 +60,16 @@ years; §8).
 
 ### 4. Finance and debt
 
-A self-governing town's treasury takes urban dues above the farm, excise, tolls and fines. It sells perpetual and
-life **rentes** while debt service stays under half its revenue **[unverified]**. Its rate is 0.05 + 0.03 × (1 − P) + default memory + its trade's war share, and the
-breakdown says why a town pays less than a king: "Our lenders govern the town", "Revenues assigned and collected by
-ourselves", "Rentes never fall due and can be sold", "The town does not die". Target 4–12.5% against princes' 15–40%.
+A self-governing town's treasury takes urban dues above the farm, excise, tolls and fines. It sells perpetual and life
+**rentes** while debt service stays under half its revenue **[unverified]**. Its rate is 0.05 + 0.03 × (1 − P) +
+default memory + its trade's war share, and the breakdown says why a town pays less than a king: "Our lenders govern
+the town", "Revenues assigned and collected by ourselves", "Rentes never fall due and can be sold", "The town does not
+die". Target 4–12.5% against princes' 15–40%.
 
 **What it offers a king.** `CrownFinance.TownCapacity` (finance's town lender) = Σ towns' spare credit × willingness
-(loyalty, charter confirmed, the crown's default memory), lent at the town's rate plus 2 points. A town may guarantee a
-crown loan or take an assignment of customs for a liberty; a crown that defaults loses both. Towns with rentes count as use of `structures.md`'s Credit practice ("funded town debt").
+(loyalty, charter confirmed, the crown's default memory), lent at the town's rate plus 2 points. A town may guarantee
+a crown loan or take an assignment of customs for a liberty; a crown that defaults loses both. Towns with rentes count
+as use of `structures.md`'s Credit practice ("funded town debt").
 
 ### 5. Walls and militia
 
@@ -135,7 +138,7 @@ risings. A diet embargoes when members' losses to the target exceed the embargo'
 `Liberties`, `Farm`, `Treasury`, `Debt`, `DebtRate`, `DefaultMemory`, `P`, `G`, `C`, `Loyalty`, `Memories`,
 `League`, `Lord`); `ProvinceState.Town`; `GameState.Leagues` (`Id`, `Members`, `Aims`, `Target`, `Fund`,
 `NextDiet`). **Data:** `common/town_liberties`; `realm_types.leagues_banned`; type `republic`;
-`common/defines/towns.json`. **Events:** `TownThink = 1330`, `LeagueDiet = 1331`.
+`common/defines/towns.json`. **Events** (1330–1359): `TownThink = 1330`, `LeagueDiet = 1331`.
 
 **Code:** `Wages.Division` (urban dues, farm); `Markets` (tolls, toll freedom, staple, embargo); `Finance`
 (`TownCapacity`); `Risings` (`GuildVoice`, communes, reprisals); `Wages` (freedom, urban mortality); realm
@@ -160,3 +163,11 @@ militias in the field, city-states and signoria, foundations, royal magistrates.
 - Unrest per class within a town, or the province's (`risings.md` asks the same)?
 - A league at war: a pseudo-country without provinces, or only allies and embargo (proposed)?
 - Urban mortality and the 10-year charter price need sources.
+
+## Decisions (coordinator, 16 December 2026)
+
+- **Whole provinces.** A self-governing town holds its whole province where burghers are the majority of its people,
+  and holds its contado in a realm of the city-state type. Elsewhere it holds the urban share.
+- **Unrest.** Per class within the province, as `risings.md` needs it; a town reads its own classes.
+- **Leagues at war.** Allies with a common fund and an embargo in the first version, not a country without provinces.
+- **Urban mortality and charter prices** stay as placeholders, marked unverified in the defines.

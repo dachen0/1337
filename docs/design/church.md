@@ -107,7 +107,7 @@ take now. In war the crown may sequester alien priories; `belief.md` prices seiz
   many royal officials cost no salary; papal provisions of foreigners shrink it (Provisors 1351).
 - **Church courts** take marriage, wills and clerks' crimes from royal courts; sanctuary shelters fugitives
   (`justice.md`).
-- **Military orders** (TEU, LIV, KNI): realm type `order`, an elected master, grants that are not hereditary,
+- **Military orders** (TEU, LIV, KNI): realm type `theocracy`, an elected master, grants that are not hereditary,
   brothers from other realms' houses, guests for about 3 campaigns a year until the pagan neighbour converts (§5),
   and commanderies abroad remitting a third of their income **[unverified]**, which hosts can seize.
 - **Orthodox:** sees and monasteries hold land alike, but the ruler appoints with a synod, taxes them at will and may
@@ -170,3 +170,13 @@ orders, abbeys, benefices, Orthodox and Islamic variants.
 - PAP's ruler is the pope and `Papacy` holds the spiritual side: agreed?
 - The tithe split, mortmain rates and years' purchase need sources.
 - Which crown does a see in a composite realm answer to (`titles.md`)?
+
+## Decisions (coordinator, 16 December 2026)
+
+- **Sees.** From the gazetteer where it names them (prince-bishoprics and great abbeys are already lordships there);
+  otherwise generated: one see per region, seated at its largest town. The fictional world generates all of them.
+- **The pope.** The pope is the ruler of the Papal States polity, and `Papacy` is a separate spiritual actor attached
+  to the same character. The seat is a place and need not be in the Papal States (Avignon in 1337).
+- **Composite realms.** A see answers to the crown of the title its seat lies in (`titles.md`), not to the person who
+  wears several crowns.
+- **The tithe split, mortmain rates and years' purchase** stay as placeholders, marked unverified in the defines.
