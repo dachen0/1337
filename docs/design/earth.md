@@ -141,13 +141,27 @@ simulation's speed allows the provinces; until then the new folders are data at 
   Lakes, the Horn's south and the Swahili coast, the Zambezi and the plateau, Madagascar. Fixed tags: KIL Kilwa, MOG
   Mogadishu, ZIM Great Zimbabwe, BNN Benin, IFE Ife. ETH, MAL and the stage-1 Sahel polities stay with south.
 
-New values the stage-2 files may use, which the assembler and the realm types will learn when the designs land:
-`realm_type` `bureaucratic` (salaried, examined, rotating officials: `docs/design/bureaucracy.md`) and `circle`
-(graded and overlapping overlordship: `docs/design/orders.md`); `succession` `designation` (the ruler names an
-heir among his sons), `lineage` and `rotation`. A place owned by nobody uses `"owner": null` with `"people":
-"<name of the people>"` (peoples without states); the assembler decides whether such land is waste or a `tribal`
-polity. An optional `"overlords": [tag, ...]` on a polity lists every centre it paid tribute to in 1337 where there
-was more than one.
+New values and fields the stage-2 files use. The authority is `docs/design/orders.md`, sections "Names the
+stage-2 gazetteers use" and "What a gazetteer must record" (and `docs/design/bureaucracy.md`'s own section of that
+name when it is written); in short:
+
+- `realm_type` `bureaucratic`: salaried, examined, rotating officials. `realm_type` `circle`: the order of a
+  **core** whose ruler and office-holders hold men, not land (registered men, revocable offices, dues in labour and
+  goods). The ring of tributaries is not part of the type: a tributary ruler who kept his own court and dynasty is
+  always his own polity with a tie, never a lordship or province of the centre.
+- `succession` `lineage` (with a required `lineage` object: descent, ancestor, depth, electors, houses, turn, heir,
+  eligible, confined), `rotation` (shorthand for lineage with turns: needs `houses` and `turn`), `designation` (the
+  ruler names an heir among his sons).
+- Ties go in `wars_1337.json`, one record per tie, the liege's included: `{ "id", "type": "tie", "overlord",
+  "vassal", "grade": "gifts|tribute|service", "sent", "amount"?, "every"?, "since", "renewed"?, "notes",
+  "sources" }`. `service` is the liege (at most one per vassal, and the polity's `overlord`); a polity that paid two
+  centres has two records. There is no `overlords` list.
+- Optional polity fields: `bonds` (`men` or `land`, to override the type's default), `crown_men`, `labour`
+  (`days`, `to`), `in_kind`, `court` (`fixed`, `circuit`, `size`).
+- Places: `"owner": null, "people": "<name>"` for a people outside every realm; `"owner": TAG, "people": "<name>"`
+  (with `share`) for a people inside a realm who answered to no one; `"court_stop": true` on a moving court's
+  circuit. Such land becomes a `tribal` polity, not waste, where people exceed about 0.5 a km² or were raided,
+  taxed or hired by a neighbour; waste is for empty land.
 
 ## Checks
 
