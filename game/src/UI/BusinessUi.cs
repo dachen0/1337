@@ -3,6 +3,8 @@ using System.Text.Json.Serialization;
 using Godot;
 using Sim;
 using Sim.State;
+using BSeverity = Sim.State.Severity;
+using SimAlert = Sim.Alert;
 
 namespace Game;
 
@@ -42,11 +44,11 @@ public static class BusinessUi
 
     // ------------------------------------------------------------------ colours and words
 
-    public static Color SeverityColor(Severity s) => s switch
+    public static Color SeverityColor(BSeverity s) => s switch
     {
-        Severity.Urgent => Ui.Bad,
-        Severity.Important => new Color(0.98f, 0.66f, 0.45f),
-        Severity.Notice => Ui.Gold,
+        BSeverity.Urgent => Ui.Bad,
+        BSeverity.Important => new Color(0.98f, 0.66f, 0.45f),
+        BSeverity.Notice => Ui.Gold,
         _ => new Color(0.62f, 0.78f, 0.90f),
     };
 
@@ -110,7 +112,7 @@ public static class BusinessUi
         _ => "Do not pause",
     };
 
-    static bool Pauses(PauseRule r, Severity s) => r == PauseRule.Always || (r == PauseRule.IfUrgent && s >= Severity.Urgent);
+    static bool Pauses(PauseRule r, BSeverity s) => r == PauseRule.Always || (r == PauseRule.IfUrgent && s >= BSeverity.Urgent);
 
     // ------------------------------------------------------------------ pausing
 
@@ -143,7 +145,7 @@ public static class BusinessUi
             if (a.Serial <= seenArrival || a.Country != pc) continue;
             var it = sim.FindBusiness(a.Item);
             if (it == null || it.Status != BusinessStatus.Open) continue;
-            Main.I.Hud.Toast($"{it.Title}: answer within {DaysLeft(it.Lapses - sim.State.Day)} (Business)", a.Severity >= Severity.Important);
+            Main.I.Hud.Toast($"{it.Title}: answer within {DaysLeft(it.Lapses - sim.State.Day)} (Business)", a.Severity >= BSeverity.Important);
             if (Pauses(RuleFor(it.Kind), a.Severity) && sim.DelegationOf(pc, it.Kind) == null)
             {
                 pause = true;
@@ -154,7 +156,7 @@ public static class BusinessUi
         {
             if (serial <= seenAlert || !Pauses(RuleFor("alert." + alert.Kind), alert.Severity)) continue;
             pause = true;
-            if (open < 0) Main.I.Hud.Toast(alert.Text, alert.Severity >= Severity.Important);
+            if (open < 0) Main.I.Hud.Toast(alert.Text, alert.Severity >= BSeverity.Important);
         }
         seenArrival = sim.BusinessSerial;
         seenAlert = sim.AlertSerial;
@@ -165,7 +167,7 @@ public static class BusinessUi
     // ------------------------------------------------------------------ jumps
 
     /// <summary>Shows what an alert is about: the province, the army, the person, the treasury, the war or the realm.</summary>
-    public static void Jump(Alert a)
+    public static void Jump(SimAlert a)
     {
         var main = Main.I;
         var sim = main.Sim;
