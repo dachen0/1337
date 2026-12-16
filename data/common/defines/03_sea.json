@@ -1,0 +1,125 @@
+// The sea (docs/design/sea.md; numbers and sources in docs/research/sea.md; calibration notes in the design's
+// "As built"). Ship kinds are in common/ships.
+{
+  "sea_enabled": true,                // false: no fleets; armies cross water only by the map's straits, as before the sea
+
+  // Ports and shipping. A port is a coastal province with an anchorage (harbour quality from map/geography.json).
+  // Its merchants' tonnage moves towards the sea loads the markets count on it (port_loads_per_pop and the dock
+  // jobs' loads, common/defines/03_markets.json) x tons_per_sea_load, so the ships the crown arrests are the ships
+  // that carry the trade. England had about 70,000 tons for 4.7 million people (15 tons per thousand); see the
+  // design's As built for the calibration on this map.
+  "tons_per_sea_load": 250,
+  "shipping_growth_yearly": 0.05,     // share of the gap closed a year
+  "arrest_wear_yearly": 0.08,         // tons lost a year per ton held: Yarmouth fell from 90 great ships to 24 in 14 years
+  "sea_default_harbour": 0.4,         // harbour quality of a coastal province when the world has no geography file
+  "sea_trade_class": "burghers",
+
+  // Arrest, pay and release (Ayton & Lambert; Cushway; Sumption). Ships arrive at the muster after the notice
+  // (drawn per port between notice / (1 + spread) and notice x (1 + spread)) plus their sailing; requisition took 2-9
+  // months, so with the wait for a wind a great fleet gathers in 2-4.
+  "arrest_notice_days": 45,
+  "arrest_notice_spread": 0.6,
+  "arrest_max_share": 0.85,           // of a port's free shipping: the rest is abroad, laid up or hidden
+  "arrest_ship_tons": 80,             // 88 tuns in 1338, 38-40 by 1370
+  "tons_per_mariner": 3.3,            // 15,917 mariners for about 59,000 tons in 1346
+  "armed_marines_per_ton": 0.25,      // soldiers aboard ships arrested for war: a 100-ton cog carried 20-30 men-at-arms and archers
+  "mariner_pay_share": 0.6,           // 3d a day against a soldier's 5d; follows regiment_upkeep
+  "galley_hire_pay_factor": 2.2,      // Doria's 900 florins a galley-month for 210 men: about 2.2 times seamen's wages
+  "galley_hire_min_months": 3,
+  "galley_offers": 6,                 // squadrons offered each year by the greatest ports
+  "galley_offer_min_harbour": 0.5,
+  "galley_offer_tons": 400,           // tons of a port's shipping per galley it hires out (3 to 20 a squadron)
+  "laid_up_share": 0.01,              // of a laid-up royal ship's value a month
+  "recommission_days": 30,            // the Clos des Galees had no permanent crews
+  "arrest_satisfaction": 0.15,        // burghers' satisfaction lost at full arrest of their port's ships...
+  "held_months_full": 6,              // ...once the ships have been held this long
+
+  // Embarking, sailing, landing.
+  "tons_per_soldier": 4,              // Sumption 4-6; 1346 about 4.2 [calc]; 50 ships of 80 tons per 1,000 men
+  "embark_men_per_day": 2000,         // x harbour quality (at least a quarter); research gap, tunable
+  "beach_embark_men_per_day": 600,
+  "land_days_port": 3,
+  "land_days_beach": 6,               // 1346: six days to land at Saint-Vaast (Hyland)
+  "landing_morale": 0.75,
+  "fleet_km_per_day": 75,             // Dotson: galleys about 75 km a day; ships similar over long distances
+  "port_km": 100,
+  "sail_chance_by_month":   [0.4, 0.45, 0.6, 0.75, 0.85, 0.85, 0.85, 0.85, 0.75, 0.6, 0.45, 0.4],
+  // A wind-bound fleet waited 1-8 weeks at the muster (1340, 1345, 1346): about 2-3 weeks in summer.
+  "depart_chance_by_month": [0.03, 0.03, 0.045, 0.06, 0.07, 0.07, 0.07, 0.07, 0.06, 0.045, 0.035, 0.03],
+  // Storms: chance a day x the share of hulls sunk (0.02-0.18) gives 0.0005 a day in summer and 0.006 in winter: a
+  // summer crossing loses well under 1%, a winter at sea a third to a half (Venetians in the Crimea 1296; the
+  // Ottomans 1499; Arundel's 25 ships in December 1379).
+  "storm_chance_by_month":  [0.06, 0.055, 0.04, 0.02, 0.008, 0.005, 0.005, 0.008, 0.02, 0.04, 0.05, 0.06],
+  "storm_loss_min": 0.02,
+  "storm_loss_max": 0.18,
+  "ocean_storm": 1.5,
+  "galley_short_leg_days": 2,         // galleys rarely stayed at sea more than three or four days (Dotson)
+  "thirst_daily": 0.03,
+  "aboard_disease_days": 14,          // in 1345 men and horses waited five weeks aboard
+  "aboard_disease": 2,
+
+  // Command of the sea: each zone keeps its two strongest presences with a memory that halves in 15 days.
+  "presence_half_life_days": 15,
+  "command_ratio": 2,
+  "min_command": 300,                 // fighting men: four galleys, or thirty cogs with their crews
+  "mariner_fight": 0.3,
+  // Contact: fleets "hardly ever succeeded" in intercepting each other (Sumption); battles came at or near ports.
+  "contact_chance": 0.05,
+  "contact_seek": 3,
+  "contact_strait": 3,
+
+  // Naval battle: grappling and boarding; the loser loses 30-100% of his ships (median about 70%), mostly captured;
+  // the winner 0-25% (Sluys, Winchelsea, La Rochelle, Sapienza, Chioggia, Gallipoli).
+  "naval_loser_base": 0.3,
+  "naval_loser_margin": 0.6,
+  "naval_draw_margin": 0.08,
+  "naval_captured": 0.75,
+  "naval_winner_loss": 0.03,
+  "naval_men_killed": 0.5,
+  "naval_men_taken": 0.25,
+
+  // Sea supply and blockade (Calais 1346-47: over 1,000 tons got in until a fort closed the harbour).
+  "sea_supply_days": 10,
+  "sea_supply_min_tons": 200,
+  "blockade_ratio": 1.5,
+  "blockade_full_ratio": 3,
+  "blockade_winter": 0.5,
+  "blockade_galley_winter": 0.5,
+  "blockade_galley_base_days": 2,     // continuous blockade was beyond galley fleets (Dotson)
+
+  // Raids (Southampton 1338: 4-12 galleys burned the suburbs and the ships in about a day).
+  "raid_days_min": 1,
+  "raid_days_max": 3,
+  "raid_burn_daily": 0.2,
+  "raid_devastation_daily": 0.1,       // devastation a raid day at full strength (a land raid: devastation_raid 2.0 a month = 0.067 a day)
+  "raid_satisfaction": 0.03,
+  "raid_war_score": 0.5,
+
+  // Piracy per zone moves monthly towards base + per war among the zone's coastal realms (capped) + a pulse from
+  // unpaid seamen + weak grip on the coast - patrols. A port's sea carrying capacity (markets) is x (1 - held share)
+  // x (1 - piracy_trade_loss x piracy above base) x (1 - blockade).
+  "piracy_base": 0.05,
+  "piracy_per_war": 0.15,
+  "piracy_war_cap": 0.3,
+  "piracy_weak_grip": 0.1,
+  "piracy_patrol_ref": 1000,
+  "piracy_patrol_max": 0.2,
+  "piracy_adjust": 0.25,
+  "seamen_pulse_per_galley": 0.01,
+  "seamen_pulse_half_life_months": 4,
+  "piracy_trade_loss": 0.3,
+  "piracy_ship_loss_daily": 0.002,
+
+  // AI.
+  "ai_arrest_margin": 1.2,            // arrest the army's tons plus a fifth
+  "ai_fleet_income_share": 0.6,       // a full arrest cost about 40% of England's war revenue while held
+  "ai_sail_first_month": 3,
+  "ai_sail_last_month": 8,
+  "sea_neighbour_days": 6,
+  "ai_sea_war_min_tons": 3000,
+  "ai_blockade_tons": 3000,           // tons arrested to blockade a port the AI besieges (about 40 ships)
+  "ai_patrol_ratio": 1.5,             // armed ships against an enemy fleet off our coast: this many times its strength
+  "ai_patrol_days": 3,                // ... when it lies within this many days' sail of a port of ours
+  "ai_sea_war_factor": 0.8,           // a war across water scores this much of one by land
+  "ai_sea_lift_factor": 3             // strength counted against a realm across water: at most 3 crossings' worth
+}

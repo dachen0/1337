@@ -1,0 +1,10 @@
+// Buildings of the sea (docs/design/sea.md).
+{
+  "arsenal": {
+    "description": "A galley yard with sheds, stores and shipwrights (the Clos des Galées, the Arsenal of Venice): royal galleys can be built here.",
+    "cost": 120, "months": 18, "upkeep": 1.0, "coastal_only": true, "sea_only": true,
+    "jobs": [
+      { "name": "Shipwrights", "class": "burghers", "count": 0.3, "output": 3.0 }
+    ]
+  }
+}

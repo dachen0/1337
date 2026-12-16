@@ -18,7 +18,7 @@ public sealed class DataException : Exception
 }
 
 /// <summary>Everything static the simulation needs: content definitions, the map and the start scenario.</summary>
-public sealed class GameData
+public sealed partial class GameData
 {
     public IDataSource Source = null!;
     public Defines Defines = new();
@@ -34,6 +34,8 @@ public sealed class GameData
     public readonly Dictionary<string, Dictionary<string, double>> StaticModifiers = new();
     public readonly Registry<DiseaseDef> Diseases = new("disease");
     public readonly Registry<MarketGoodDef> MarketGoods = new("market good");
+    /// <summary>Kinds of ship (common/ships; sim/Systems/Sea.cs).</summary>
+    public readonly Registry<ShipKindDef> Ships = new("ship");
     public DiseaseDefines DiseaseDefines = new();
     public MapData Map = new();
     public ScenarioDef Scenario = new();
@@ -57,6 +59,7 @@ public sealed class GameData
         LoadStaticModifiers(src, g.StaticModifiers, errors);
         LoadRegistry(src, "common/diseases", g.Diseases, errors);
         LoadRegistry(src, "common/market_goods", g.MarketGoods, errors);
+        LoadRegistry(src, "common/ships", g.Ships, errors);
         g.DiseaseDefines = LoadDiseaseDefines(src, errors);
         ReportNulls(g.Defines, "common/defines", errors);
         ReportNulls(g.Characters, "common/characters", errors);
@@ -84,6 +87,7 @@ public sealed class GameData
 
         g.Validate(errors);
         g.ValidateDiseases(errors);
+        g.ValidateSea(errors);
         if (errors.Count > 0) throw new DataException(errors);
         g.ComputeTravelTimes();
         return g;
