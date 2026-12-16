@@ -670,6 +670,7 @@ public partial class Main : Node
                 case "pause": Dialogs.OpenPauseMenu(); break;
                 case "mods": Dialogs.OpenMods(); break;
                 case "load": Dialogs.OpenLoad(); break;
+                case "finance": FinanceDialog.Open(); break;
                 case "peace":
                     var w = Player >= 0 ? Sim.WarsOf(Player).FirstOrDefault() : null;
                     if (w == null && Player >= 0)
