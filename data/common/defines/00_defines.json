@@ -2,14 +2,21 @@
 // so a mod can override single values from its own file (e.g. 10_my_mod.json).
 // Pops are counted in thousands; money in gold per month unless noted.
 {
-  // Economy. Output comes from filled jobs (terrain land_jobs, building jobs, population_jobs below);
-  // the crown takes a share of it.
-  "tax_share": 0.1,                 // share of output that reaches the crown, times (1 + tax_efficiency)
+  // Economy. Output comes from filled jobs (terrain land_jobs, building jobs, population_jobs below); the crown
+  // takes a share of it. Money: 1 gold = £35 of 1340 (pounds_per_gold), so £1 of output a head a year (England
+  // before the plague) is 2.38 gold a month per 1k people.
+  "tax_share": 0.02,                // crown taxes: share of output (peacetime England: 1-2.5%), times (1 + tax_efficiency)
+  "rent_share": 0.16,               // landholder's take of the output of land they hold (rents, dues, demesne)
+  "crown_domain_share": 0.0,        // share of every province that is crown domain (the crown collects its rent)
+  "capital_domain_share": 0.5,      // extra domain share in the capital province
+  "pounds_per_gold": 35,            // for display only: tooltips show output a head in pounds a year
   "output_satisfaction_base": 0.5,  // output per worker is multiplied by this + the workers' satisfaction
   "population_jobs": [              // jobs per inhabitant that every inhabited province offers
-    { "name": "Manors",        "class": "nobles",   "per_pop": 0.015, "output": 2.0 },
-    { "name": "Parishes",      "class": "clergy",   "per_pop": 0.02,  "output": 0.6 },
-    { "name": "Village crafts", "class": "burghers", "per_pop": 0.05,  "output": 1.2 }
+    { "name": "Manors",              "class": "nobles",   "per_pop": 0.015, "output": 7.14 },
+    { "name": "Parishes",            "class": "clergy",   "per_pop": 0.02,  "output": 2.36 },
+    { "name": "Village crafts",      "class": "burghers", "per_pop": 0.05,  "output": 3.79 },
+    { "name": "Cottage industry",    "class": "peasants", "per_pop": 0.16,  "output": 2.5 },
+    { "name": "Carting and service", "class": "peasants", "per_pop": 0.14,  "output": 2.64 }
   ],
   "area_factor_min": 0.4,           // bounds on province size relative to the average (scales pop capacity and land jobs)
   "area_factor_max": 2.5,

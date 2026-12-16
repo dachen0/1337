@@ -109,7 +109,8 @@ public partial class ProvincePanel : PanelContainer
             Ui.Text("Satisfaction"), Ui.Text(Ui.Pct(sim.AverageSatisfaction(p)), 0, Ui.Gradient(sim.AverageSatisfaction(p)),
                 "Average satisfaction of the pops here. Satisfied workers produce more; unemployment lowers it.\nHover a pop group below for details."),
             Ui.Text("Output"), Ui.Text($"{Ui.F(outV, 2)} / month", 0, null,
-                outB.Format("Output (gold per month)", outV) + "\n\nEverything the workers here produce, at fixed prices. See the jobs below."),
+                outB.Format("Output (gold per month)", outV) + "\n\nEverything the workers here produce, at fixed prices. See the jobs below." +
+                (pop > 0 ? $"\nAbout £{Ui.F(outV * 12 * sim.D.PoundsPerGold / (pop * 1000), 2)} a head a year (1 gold = £{Ui.F(sim.D.PoundsPerGold, 0)} of 1340)." : "")),
             Ui.Text("Crown revenue"), Ui.Text($"{Ui.F(revV, 2)} / month", 0, null,
                 revB.Format("Crown revenue (gold per month)", revV) + "\n\nThe share of the output that reaches the owner's treasury."),
             Ui.Text("Employment"), Ui.Text(pop > 0 ? Ui.Pct(1 - unemployed / pop) : "-", 0, unemployed > 0.005 * pop ? Ui.Bad : null, EmploymentTip(sim, jobs)),

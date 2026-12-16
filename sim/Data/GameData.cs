@@ -179,6 +179,9 @@ public sealed class GameData
             if (j.PerPop < 0 || !double.IsFinite(j.PerPop)) errors.Add($"{who}: per_pop must be zero or more");
             if (j.Output < 0 || !double.IsFinite(j.Output)) errors.Add($"{who}: output must be zero or more");
         }
+        foreach (var (name, v) in new[] { ("tax_share", Defines.TaxShare), ("rent_share", Defines.RentShare),
+                     ("crown_domain_share", Defines.CrownDomainShare), ("capital_domain_share", Defines.CapitalDomainShare) })
+            if (v < 0 || v > 1 || !double.IsFinite(v)) errors.Add($"common/defines: {name} must be between 0 and 1");
         if (Defines.AreaFactorMin <= 0 || Defines.AreaFactorMax < Defines.AreaFactorMin)
             errors.Add("common/defines: need 0 < area_factor_min <= area_factor_max");
         foreach (var kv in StaticModifiers) CheckMods($"static modifier '{kv.Key}'", kv.Value);

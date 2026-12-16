@@ -1,13 +1,13 @@
 // Buildings: one of each per province. cost in gold, months to build, upkeep in gold per month.
 // Optional: "coastal_only": true, "terrain": ["plains", ...] to restrict where it can be built.
 // jobs: work the building offers once it stands, as in terrain land_jobs ({ "name", "class", "count", "output",
-// "goods" }; count in thousands of jobs, output in gold per month per thousand workers). A building's jobs only
+// "goods" }; count in thousands of jobs, output in gold per month per thousand workers; 1 gold = £35). A building's jobs only
 // add output if the province has pops of that class (or of a class that falls back to it) free to take them.
 {
   "marketplace": {
     "description": "Traders gather here: work for burghers.",
     "cost": 40, "months": 6, "modifiers": {},
-    "jobs": [ { "name": "Market traders", "class": "burghers", "count": 1.0, "output": 1.5 } ]
+    "jobs": [ { "name": "Market traders", "class": "burghers", "count": 0.5, "output": 4.64 } ]
   },
   "courthouse": {
     "description": "Collects taxes more reliably.",
@@ -33,8 +33,8 @@
     "description": "Docks and fishing fleets.",
     "cost": 45, "months": 8, "coastal_only": true, "modifiers": { "pop_capacity": 0.1 },
     "jobs": [
-      { "name": "Docks", "class": "burghers", "count": 0.5, "output": 1.4 },
-      { "name": "Fishing fleet", "class": "peasants", "count": 1.0, "output": 0.7 }
+      { "name": "Docks", "class": "burghers", "count": 0.4, "output": 4.29 },
+      { "name": "Fishing fleet", "class": "peasants", "count": 0.8, "output": 2.14 }
     ]
   }
 }

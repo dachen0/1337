@@ -157,7 +157,8 @@ int Run()
             .Select(c => $"{c.Name} ({sim.ProvincesOf(c.Id).Count}p, {c.Treasury:F0}g, {c.LastIncome:F1}g/m, {sim.ArmiesOf(c.Id).Sum(a => a.Men) / 1000:F0}k men)");
         var (output, pop, unemployed) = WorldEconomy();
         Console.WriteLine($"{sim.Date.ToShort(),-12} countries {alive.Count,3}  wars {sim.State.Wars.Count,3}  armies {sim.State.Armies.Count,4}  " +
-                          $"pop {pop / 1000:F1}M  unemployed {100 * unemployed / Math.Max(1, pop):F1}%  output {output:F0}g/m  " +
+                          $"pop {pop / 1000:F1}M  unemployed {100 * unemployed / Math.Max(1, pop):F1}%  output {output:F0}g/m " +
+                          $"(£{output * 12 * data.Defines.PoundsPerGold / Math.Max(1, pop * 1000):F2}/head/yr)  " +
                           $"crown income {alive.Sum(c => c.LastIncome):F0}g/m  largest: {string.Join(", ", top)}");
     }
 }

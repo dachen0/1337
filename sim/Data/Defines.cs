@@ -7,8 +7,15 @@ namespace Sim.Data;
 public sealed class Defines
 {
     // --- Economy (per month; pops and jobs are counted in thousands) ---
-    /// <summary>Share of a province's output that reaches the crown, before tax_efficiency.</summary>
-    public double TaxShare = 0.1;
+    /// <summary>Crown taxes as a share of a province's output (before tax_efficiency).</summary>
+    public double TaxShare = 0.02;
+    /// <summary>The landholder's take (rents, dues, demesne profit) as a share of the output of the land they hold.</summary>
+    public double RentShare = 0.16;
+    /// <summary>Share of every province's land the crown holds as its own domain, and the extra share in its capital.</summary>
+    public double CrownDomainShare = 0;
+    public double CapitalDomainShare = 0.5;
+    /// <summary>The money unit in pounds sterling of 1340, for display (output per head) only.</summary>
+    public double PoundsPerGold = 35;
     /// <summary>Output per worker is multiplied by this plus the workers' satisfaction.</summary>
     public double OutputSatisfactionBase = 0.5;
     /// <summary>Jobs everyone's presence creates (parish clergy, village crafts), per inhabitant.</summary>

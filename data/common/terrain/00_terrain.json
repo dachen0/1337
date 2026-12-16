@@ -2,63 +2,66 @@
 // "defence" reduces the casualties and morale damage taken by the army defending the province.
 // land_jobs: the work the land offers in a province of average size (scaled by the province's size like
 // pop_capacity). count is thousands of jobs for pops of the given class; output is gold per month per thousand
-// workers. "goods": true ties a job to the province's trade good: its output is multiplied by the good's price.
-// "name" (optional) labels the job in tooltips; by default goods jobs show the good and others the terrain.
+// workers (1 gold = £35 of 1340, so 2.38 gold a month per 1k is £1 a head a year). "goods": true ties a job to the
+// province's trade good: its output is multiplied by the good's price. "name" (optional) labels the job in
+// tooltips; by default goods jobs show the good and others the terrain.
+// Land jobs are the farm (and forest, mine and fishing) work; crafts and services come from population_jobs in
+// defines and from buildings.
 {
   "plains": {
     "color": "#c9c27f", "movement_cost": 1.0, "pop_capacity": 26, "modifiers": {},
     "land_jobs": [
-      { "name": "Fields", "class": "peasants", "count": 8.3, "output": 0.55 },
-      { "class": "peasants", "count": 5.2, "output": 0.55, "goods": true }
+      { "name": "Fields", "class": "peasants", "count": 5.58, "output": 1.43 },
+      { "class": "peasants", "count": 3.44, "output": 1.36, "goods": true }
     ]
   },
   "farmland": {
     "color": "#a8bf62", "movement_cost": 1.0, "pop_capacity": 38, "modifiers": { "pop_growth": 0.002 },
     "land_jobs": [
-      { "name": "Fields", "class": "peasants", "count": 13.4, "output": 0.6 },
-      { "class": "peasants", "count": 7.6, "output": 0.6, "goods": true }
+      { "name": "Fields", "class": "peasants", "count": 8.93, "output": 1.57 },
+      { "class": "peasants", "count": 5.02, "output": 1.5, "goods": true }
     ]
   },
   "forest": {
     "color": "#5f8a4a", "movement_cost": 1.4, "pop_capacity": 15, "modifiers": { "defence": 0.25 },
     "land_jobs": [
-      { "name": "Clearings", "class": "peasants", "count": 4.5, "output": 0.45 },
-      { "class": "peasants", "count": 3.1, "output": 0.5, "goods": true }
+      { "name": "Clearings", "class": "peasants", "count": 2.98, "output": 1.21 },
+      { "class": "peasants", "count": 2.05, "output": 1.21, "goods": true }
     ]
   },
   "hills": {
     "color": "#a8916a", "movement_cost": 1.5, "pop_capacity": 13, "modifiers": { "defence": 0.35, "manpower": 0.1 },
     "land_jobs": [
-      { "name": "Terraces", "class": "peasants", "count": 4.5, "output": 0.45 },
-      { "class": "peasants", "count": 3.1, "output": 0.5, "goods": true }
+      { "name": "Terraces", "class": "peasants", "count": 2.98, "output": 1.21 },
+      { "class": "peasants", "count": 2.05, "output": 1.21, "goods": true }
     ]
   },
   "mountains": {
     "color": "#8a8077", "movement_cost": 2.0, "pop_capacity": 6, "modifiers": { "defence": 0.6, "fort_level": 1 },
     "land_jobs": [
-      { "name": "Pastures", "class": "peasants", "count": 1.8, "output": 0.4 },
-      { "class": "peasants", "count": 1.2, "output": 0.45, "goods": true }
+      { "name": "Pastures", "class": "peasants", "count": 1.21, "output": 1.07 },
+      { "class": "peasants", "count": 0.79, "output": 1.07, "goods": true }
     ]
   },
   "marsh": {
     "color": "#6f8f7a", "movement_cost": 1.6, "pop_capacity": 8, "modifiers": { "defence": 0.3, "pop_growth": -0.002 },
     "land_jobs": [
-      { "name": "Dry ground", "class": "peasants", "count": 2.7, "output": 0.4 },
-      { "class": "peasants", "count": 1.8, "output": 0.45, "goods": true }
+      { "name": "Dry ground", "class": "peasants", "count": 1.77, "output": 1.07 },
+      { "class": "peasants", "count": 1.21, "output": 1.07, "goods": true }
     ]
   },
   "desert": {
     "color": "#e0c98a", "movement_cost": 1.3, "pop_capacity": 4, "modifiers": { "tax_efficiency": -0.2 },
     "land_jobs": [
-      { "name": "Oases", "class": "peasants", "count": 1.1, "output": 0.4 },
-      { "class": "peasants", "count": 0.9, "output": 0.45, "goods": true }
+      { "name": "Oases", "class": "peasants", "count": 0.74, "output": 1.07 },
+      { "class": "peasants", "count": 0.56, "output": 1.07, "goods": true }
     ]
   },
   "tundra": {
     "color": "#b9c3c4", "movement_cost": 1.4, "pop_capacity": 3, "modifiers": { "pop_growth": -0.002 },
     "land_jobs": [
-      { "name": "Hunting grounds", "class": "peasants", "count": 1.0, "output": 0.35 },
-      { "class": "peasants", "count": 0.7, "output": 0.45, "goods": true }
+      { "name": "Hunting grounds", "class": "peasants", "count": 0.65, "output": 0.93 },
+      { "class": "peasants", "count": 0.47, "output": 1.07, "goods": true }
     ]
   },
   "sea": { "color": "#5b7f99", "movement_cost": 1.0, "pop_capacity": 0, "modifiers": {} }
