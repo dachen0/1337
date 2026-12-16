@@ -133,6 +133,7 @@ public sealed partial class Simulation
     {
         if (w.Attacker != sender && w.Defender != sender) return "Not your war";
         if (beneficiary != w.Attacker && beneficiary != w.Defender) return "Beneficiary is not in the war";
+        if (provinces == null) return "No list of provinces";
         int giver = Enemy(w, beneficiary);
         foreach (int p in provinces)
             if (p < 0 || p >= State.Provinces.Length || State.Provinces[p].Owner != giver)

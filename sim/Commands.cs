@@ -82,6 +82,7 @@ public sealed partial class Simulation
     public string? CannotRecruit(int c, int p, int regiments)
     {
         if (regiments < 1) return "Recruit at least one regiment";
+        if (p < 0 || p >= Map.Count) return "No such province";
         var ps = State.Provinces[p];
         if (Map.Provinces[p].Sea) return "Cannot recruit at sea";
         if (ps.Owner != c || ps.Controller != c) return "Must recruit in a province you own and control";
@@ -89,7 +90,7 @@ public sealed partial class Simulation
         var country = State.Countries[c];
         double cost = regiments * D.RegimentCost;
         if (country.Treasury < cost) return $"Not enough gold (need {cost:F0})";
-        if (country.Manpower < regiments * D.RegimentSize) return $"Not enough manpower (need {regiments * D.RegimentSize:N0})";
+        if (country.Manpower < (double)regiments * D.RegimentSize) return $"Not enough manpower (need {(double)regiments * D.RegimentSize:N0})";
         return null;
     }
 
@@ -99,12 +100,12 @@ public sealed partial class Simulation
         if (why != null) return CommandResult.Fail(why);
         var c = State.Countries[r.Country];
         c.Treasury -= r.Regiments * D.RegimentCost;
-        c.Manpower -= r.Regiments * D.RegimentSize;
+        c.Manpower -= (double)r.Regiments * D.RegimentSize;
         // Join an idle army already standing here, otherwise raise a new one.
         foreach (var a in ArmiesAt(r.Province))
         {
             if (a.Owner != r.Country || a.Path.Count > 0 || a.Retreating || InBattle(a)) continue;
-            double newMen = r.Regiments * D.RegimentSize;
+            double newMen = (double)r.Regiments * D.RegimentSize;
             double morale = MaxMorale(a) * D.RecruitMorale;
             a.Morale = (a.Morale * a.Men + morale * newMen) / (a.Men + newMen);
             a.Men += newMen;
@@ -143,7 +144,7 @@ public sealed partial class Simulation
     CommandResult DoBuild(BuildCmd b)
     {
         if (b.Province < 0 || b.Province >= Map.Count) return CommandResult.Fail("No such province");
-        if (!Data.Buildings.TryGet(b.Building, out var def)) return CommandResult.Fail("No such building");
+        if (b.Building == null || !Data.Buildings.TryGet(b.Building, out var def)) return CommandResult.Fail("No such building");
         var why = CannotBuild(b.Country, b.Province, def);
         if (why != null) return CommandResult.Fail(why);
         State.Countries[b.Country].Treasury -= BuildCost(b.Country, def);
