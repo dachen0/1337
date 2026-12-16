@@ -204,7 +204,11 @@ Code: `sim/State/Sea.cs` (state), `sim/Data/SeaDefines.cs` (defines, ship kinds,
 landing, raids), `SeaBattle.cs` (contact and naval battle), `AiSea.cs` (the AI), `sim/Stats/SeaCollector.cs`
 (plausibility), `tools/Cli/SeaReport.cs` (`run --sea`). Data: `common/ships/00_ships.json`,
 `common/defines/03_sea.json`, the `arsenal` in `common/buildings/10_sea.json`. Front end: `game/src/Map/FleetLayer.cs`,
-`game/src/UI/FleetPanel.cs`, `game/src/UI/SeaUi.cs`, the `Sea` map mode. Tests: `sim.tests/SeaTests.cs`.
+`game/src/UI/FleetPanel.cs`, `game/src/UI/SeaUi.cs`, all joined through the UI registry in `SeaUi.Register`: the
+`Sea` map mode (ports by shipping, held ships and blockade; command and piracy at sea drawn by the fleet layer), the
+`fleets` map layer (tokens, courses, clicks and right-click orders), the `fleet` panel (`--panel=fleet:<id|largest|demo|port>`),
+the `port` section (ports and sea zones; arrest, hire, build), the `aboard` army section and the `sea` alerts (port
+blockaded, enemy landing, raiders). Tests: `sim.tests/SeaTests.cs`.
 
 **Switch.** `sea_enabled` (default true). Off, `GameState.Sea` stays null and is not saved, no system runs, commands
 are refused, and every hook returns what it did before (`SeaSupplyRoute` falls back to `FriendlySea`, armies cross
@@ -277,8 +281,9 @@ from the treasury), a great arrest 40% of the realm's ships (25-85%), the beaten
 per decade of naval war (0.5-5; 0-3 battles a seed, so noisy). About 20 landings in enemy land, 110 raids and 110
 arrests a century per seed, and 3 wars across water a decade.
 
-**Performance.** About 0.03 ms a simulated day for the sea (fleets, the monthly sea, the AI's sea strategy and fleet
-driving) on the 3,971-province map.
+**Performance.** 0.037 ms a simulated day for the sea on the 3,971-province map (30 years, `run --profile`): the AI's
+sea strategy 0.024, the monthly sea 0.010 (0.29 ms a month), the daily fleet step 0.002 and the AI's fleet driving
+0.001.
 
 **Left for later.** Everything under "Version 1 and later"; lords' and towns' compliance in arrests; the commander in
 naval battle; laying ships up for the winter; merging the disease's port links with the sea routes; galley blockades
