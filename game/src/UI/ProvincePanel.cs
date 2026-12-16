@@ -126,6 +126,9 @@ public partial class ProvincePanel : PanelContainer, IHudPanel
         Refresh();
     }
 
+    /// <summary>Fits the panel to the left dock's room again (when the legend under it changes).</summary>
+    public void Fit() => Callable.From(FitHeight).CallDeferred();
+
     /// <summary>As tall as the tab's content, up to the room the left dock has.</summary>
     void FitHeight()
     {

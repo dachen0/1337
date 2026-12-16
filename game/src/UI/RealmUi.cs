@@ -21,6 +21,7 @@ public static class RealmUi
             Tip = "How firmly each province's holder runs it: green firm, red loose. It falls with messenger days from the holder's seats.",
             RepaintKey = s => s.RealmVersion,
             Color = (x, p) => x.Sim.State.Provinces[p].Owner < 0 ? MapView.Unowned : Ui.Gradient(x.Sim.Grip(p)),
+            Legend = _ => LegendSpec.Scale("Grip of the holder", Ui.Gradient, "loose", "firm", "It falls with messenger days from the holder's seats."),
         });
         r.MapMode(new MapModeSpec
         {
@@ -28,6 +29,7 @@ public static class RealmUi
             Tip = "Who holds the land: the crown's domain in its country's colour, each lord's lands in a shade of it.",
             RepaintKey = s => s.RealmVersion,
             Color = (x, p) => HoldersColor(x.Sim, p),
+            Legend = _ => new LegendSpec { Title = "Holders", Note = "The crown's domain in its country's colour, each lord's lands a shade of it; seats darker." },
         });
         r.Section(new SectionSpec
         {

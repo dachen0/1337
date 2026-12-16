@@ -18,6 +18,7 @@ public static class TradeUi
             Id = "Trade", Label = "Trade", Group = MapGroups.Economy, Order = 140, Depends = MapDeps.Economy,
             Tip = "Markets and their hinterlands, and last month's trade between them (thicker lines for more value). Pick a good above to see its price against the world.",
             Color = (x, p) => MapColor(x.Sim, p),
+            Legend = x => Legend(x.Sim),
             Picker = () => new TradeBar(),
         });
         r.MapLayer(new MapLayerSpec { Id = "trade", Create = () => new TradeLayer() });
@@ -84,6 +85,20 @@ public static class TradeUi
         if (Good < 0 || Good >= s.Data.MarketGoods.Count) return MarketColor(m, mk.Town == p);
         var c = PriceColor(mk.Price[Good] / Math.Max(1e-6, MeanPrice(s, Good)));
         return mk.Town == p ? c.Darkened(0.18f) : c;
+    }
+
+    static LegendSpec? Legend(Simulation s)
+    {
+        if (!s.MarketsOn) return null;
+        if (Good >= 0 && Good < s.Data.MarketGoods.Count)
+            return LegendSpec.Scale($"{s.Data.MarketGoods[Good].Name}: price against the world mean", t => PriceColor(Math.Pow(2, 2 * t - 1)),
+                "half", "double", "The market town a shade darker; lines are last month's trade in it.");
+        return new LegendSpec
+        {
+            Title = "Markets and last month's trade",
+            Note = "Each patch is a market town (darker) and its hinterland; lines thicker for more value.",
+            Swatches = { (TradeLayer.Road, "by road"), (TradeLayer.River, "by river"), (TradeLayer.Sea, "by sea") },
+        };
     }
 
     public static string MapTip(Simulation s) => Good < 0

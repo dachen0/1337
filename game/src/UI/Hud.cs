@@ -21,6 +21,7 @@ public partial class Hud : Control
     MapModeBar modes = null!;
     public MapModeBar Modes => modes;
     MessageLog log = null!;
+    MapLegend legend = null!;
     MainMenuPanel menu = null!;
     PanelContainer toastBox = null!;
     Label toastLabel = null!;
@@ -60,6 +61,8 @@ public partial class Hud : Control
         AddChild(modes);
         log = new MessageLog();
         AddChild(log);
+        legend = new MapLegend();
+        AddChild(legend);
         foreach (var m in UiRegistry.I.MapModes)
             if (m.Picker != null) AddChild(m.Picker()); // e.g. the trade good (TradeUi.cs)
         menu = new MainMenuPanel();
@@ -97,6 +100,7 @@ public partial class Hud : Control
         Main.I.Camera.LeftInset = inMenu ? MainMenuPanel.Width + 16 : 0;
         top.Visible = !inMenu;
         log.Visible = !inMenu;
+        if (inMenu) legend.Visible = false;
         MarkDirty();
     }
 
@@ -113,7 +117,21 @@ public partial class Hud : Control
             float below = top.Size.Y + 4;
             if (Alerts.Position != new Vector2(8, below)) Alerts.Position = new Vector2(8, below);
             Docks.Top = Alerts.Visible ? below + Alerts.Size.Y + 6 : top.Size.Y + 14;
-            Docks.Update(GetViewportRect().Size);
+            // The legend sits above the news (room kept for its five lines); the left dock ends above both.
+            var view = GetViewportRect().Size;
+            float logTop = view.Y - 8 - Math.Max(log.Size.Y, 118);
+            if (legend.Visible)
+            {
+                var at = new Vector2(8, logTop - legend.Size.Y - 6);
+                if (legend.Position != at) legend.Position = at;
+            }
+            float bottomLeft = view.Y - (legend.Visible ? legend.Position.Y : logTop) + 8;
+            if (Math.Abs(bottomLeft - Docks.BottomLeft) > 0.5f)
+            {
+                Docks.BottomLeft = bottomLeft;
+                Province.Fit();
+            }
+            Docks.Update(view);
         }
         refreshTimer -= delta;
         if (dirty && refreshTimer <= 0)
@@ -126,6 +144,7 @@ public partial class Hud : Control
             Alerts.Refresh();
             foreach (var p in refreshed) p.Refresh();
             log.Refresh();
+            legend.Refresh();
             menu.Refresh();
             modes.Refresh();
             Perf.End("hud.refresh", perf);

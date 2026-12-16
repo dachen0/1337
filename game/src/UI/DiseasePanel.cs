@@ -18,6 +18,13 @@ public static class DiseasePanel
             Tip = "Epidemics: red where an outbreak is running, darker the more people are sick; blue where survivors of past waves are immune.",
             RepaintKey = s => s.DiseaseVersion, RepaintEveryDays = 3,
             Color = (x, p) => MapColor(x.Sim, p),
+            Legend = x =>
+            {
+                var l = LegendSpec.Keys("Epidemics", (Untouched, "untouched"), (Immune, "survivors immune"));
+                foreach (var d in x.Sim.Data.Diseases.All) l.Swatches.Add((Ui.Rgb(d.Rgb), d.Name));
+                l.Note = "An outbreak's colour deepens with the share of people sick.";
+                return l;
+            },
         });
         r.Section(new SectionSpec
         {
