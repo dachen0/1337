@@ -193,7 +193,7 @@ public class SimulationTests
         Assert.Equal(a, sim.P(taken).Owner);
         Assert.False(sim.AtWar(a, b));
         Assert.NotNull(sim.TruceBetween(a, b));
-        Assert.Contains(sim.State.Diplomacy.History, r => r.Id == war.Id && r.Outcome == WarOutcome.AttackersWon && r.ProvincesCeded == 1);
+        Assert.Contains(sim.State.Diplomacy.History, r => r.Id == war.Id && r.Outcome == WarResult.AttackersWon && r.ProvincesCeded == 1);
         // The loser remembers: a claim on the lost province.
         Assert.Equal(ClaimKind.Lost, sim.ClaimOn(b, taken));
     }

@@ -4,7 +4,7 @@ namespace Sim.Data;
 /// Tunable constants. Loaded from every file in common/defines/ (later files override single keys),
 /// so a mod can change one number without copying the rest. JSON keys are snake_case of the field names.
 /// </summary>
-public sealed class Defines
+public sealed partial class Defines
 {
     // --- Economy (per month; pops and jobs are counted in thousands) ---
     /// <summary>Crown taxes as a share of a province's output (before tax_efficiency).</summary>
@@ -252,7 +252,7 @@ public sealed class Defines
     /// <summary>Peace cost factors: land beyond the declared war aim, and land the beneficiary has a claim on.</summary>
     public double OverreachCostFactor = 1.5;
     /// <summary>Peace cost added for every province ceded, however small: rulers gave up land only when beaten.</summary>
-    public double ProvinceBaseCost = 15;
+    public double ProvinceBaseCost = 8;
     /// <summary>Willingness lost at the start of a war, fading over the first year: nobody concedes after one battle.</summary>
     public double YoungWarResolve = 20;
     /// <summary>Willingness lost while a side's strength still matches the enemy's (scaled by the ratio, at most this).</summary>
@@ -301,7 +301,7 @@ public sealed class Defines
     public double AllianceAcceptThreshold = 10;
 
     // --- AI ---
-    public double AiWarChance = 0.011;
+    public double AiWarChance = 0.014;
     public double AiWarRatio = 1.5;
     public int AiWarCooldownMonths = 36;
     public int AiPeaceCooldownDays = 120;
@@ -324,5 +324,17 @@ public sealed class Defines
     /// <summary>Largest realm (in provinces) an AI conqueror swallows whole once it holds all of it.</summary>
     public int AiAnnexMaxProvinces = 8;
     /// <summary>Share of a realm's land (by value), with its capital, held by the enemy for it to count as overrun.</summary>
-    public double OverrunShare = 0.75;
+    public double OverrunShare = 0.5;
+    /// <summary>A war younger than this many months that has won nothing may end with the campaigning season.</summary>
+    public double SeasonEndMonths = 14;
+    /// <summary>By month (January first, turned round south of the equator): how far the campaigning season is over.</summary>
+    public double[] SeasonEndByMonth = { 0.3, 0.1, 0, 0, 0, 0, 0, 0.2, 0.5, 0.9, 1.0, 0.8 };
+    /// <summary>By month: how far the season invites a new war (declarations cluster April–September).</summary>
+    public double[] WarSeasonByMonth = { 0.2, 0.3, 0.6, 1.0, 1.0, 1.0, 1.0, 1.0, 0.9, 0.5, 0.3, 0.2 };
+    /// <summary>War score (either way) below which nothing counts as won.</summary>
+    public double SeasonEndWarScore = 10;
+    /// <summary>Willingness to settle at the height of winter in such a war.</summary>
+    public double SeasonEndWillingness = 20;
+    /// <summary>Added chance of talks at the height of winter in such a war.</summary>
+    public double AiSeasonEndTalkChance = 0.3;
 }

@@ -77,6 +77,7 @@ public sealed partial class Simulation
             SetQuarantineCmd q => DoSetQuarantine(q),
             SetGrainPolicyCmd g => DoGrainPolicy(g),
             BuyGrainCmd g => DoBuyGrain(g),
+            FinanceCommand f => DoFinance(f),
             _ => CommandResult.Fail("Unknown command"),
         };
     }

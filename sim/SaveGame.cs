@@ -12,10 +12,11 @@ public static class SaveGame
     /// <summary>
     /// Version of the save format. Bump it whenever the saved state changes shape (new or renamed fields, new
     /// event kinds): saves of any other version are refused on load instead of running on with missing data.
-    /// 1: the MVP. 2: characters, houses, the event queue, epidemics, harvests and campaigning.
-    /// 3: wars with sides and aims, and the diplomacy state (alliances, truces' costs, claims, fears).
+    /// 1: the MVP. 2: characters, houses, the event queue, epidemics, harvests and campaigning. 3: the chronicle
+    /// and ledger. 4: crown finance (loans, lenders, coinage). 5: wars with sides and aims, and the diplomacy state
+    /// (alliances, guarantees, homage, tribute, claims, grievances, calls to arms, fears).
     /// </summary>
-    public const int FormatVersion = 3;
+    public const int FormatVersion = 5;
 
     public sealed class Header
     {

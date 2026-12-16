@@ -279,21 +279,22 @@ public sealed partial class Simulation
         w.Defenders.Remove(c);
         Dip.Calls.RemoveAll(x => x.WarId == w.Id && x.Called == c);
         WarsChanged();
-        if (w.Attackers.Count == 0 || w.Defenders.Count == 0) EndWar(w, WarOutcome.Ended, 0);
+        if (w.Attackers.Count == 0 || w.Defenders.Count == 0) EndWar(w, WarResult.Ended, 0);
     }
 
-    void EndWar(War w, WarOutcome outcome, int ceded)
+    void EndWar(War w, WarResult outcome, int ceded, PeaceTerms? terms = null)
     {
         if (!State.Wars.Remove(w)) return;
         WarsChanged();
         State.Offers.RemoveAll(o => o.WarId == w.Id);
         Dip.Calls.RemoveAll(x => x.WarId == w.Id);
-        Dip.History.Add(new WarRecord
+        Dip.History.Add(new PastWar
         {
             Id = w.Id, Name = w.Name, Aim = w.Aim, Justified = w.Justified, Start = w.StartDay, End = State.Day,
             Attacker = w.Attacker, Defender = w.Defender,
             Attackers = w.Attackers.Count, Defenders = w.Defenders.Count, Outcome = outcome, ProvincesCeded = ceded,
             SeparatePeaces = w.SeparatePeaces,
+            Gold = terms?.Gold ?? 0, TributeYears = terms?.TributeYears ?? 0, Homage = terms?.Homage ?? false,
         });
     }
 
@@ -491,6 +492,21 @@ public sealed partial class Simulation
         PeaceCost(w, Enemy(w, beneficiary), new PeaceTerms(beneficiary, provinces, gold), b);
 
     /// <summary>How many war-score points beyond the current score a country will concede, e.g. after a long war.</summary>
+    /// <summary>
+    /// 0..1: the campaigning season is over at the country's capital in a young war. Most conflicts of the period were
+    /// one-season affairs that ended so: in a truce or a peace with no change, or with the loser ceding what it had lost.
+    /// </summary>
+    public double SeasonEnd(int c, War w)
+    {
+        var country = State.Countries[c];
+        double months = (State.Day - w.StartDay) / 30.0;
+        if (country.Capital < 0 || months < 2 || months > D.SeasonEndMonths) return 0;
+        return Table(D.SeasonEndByMonth, SeasonMonth(country.Capital, State.Day));
+    }
+
+    /// <summary>0..1: how far the season here invites a new war (low in winter).</summary>
+    public double WarSeason(int p) => Table(D.WarSeasonByMonth, SeasonMonth(p, State.Day));
+
     public double Willingness(int c, War w, Breakdown? b = null)
     {
         double months = (State.Day - w.StartDay) / 30.0;
@@ -502,6 +518,9 @@ public sealed partial class Simulation
             v += young;
             b?.Add("The war is young: not yet beaten", young);
         }
+        // Not for a side that is winning: it presses its gains.
+        double season = WarScore(w, c) < D.SeasonEndWarScore ? SeasonEnd(c, w) * D.SeasonEndWillingness : 0;
+        if (season >= 0.5) { v += season; b?.Add("The campaigning season is over", season); }
         // A ruler whose armies are still a match for the enemy's does not concede much.
         double ours = 0, theirs = 0;
         foreach (int x in SideList(w, SideOf(w, c) > 0)) ours += Strength(x);
@@ -608,8 +627,8 @@ public sealed partial class Simulation
         {
             var att = w.Attackers.ToList();
             var def = w.Defenders.ToList();
-            var outcome = t.IsWhite ? WarOutcome.WhitePeace : SideOf(w, ben) > 0 ? WarOutcome.AttackersWon : WarOutcome.DefendersWon;
-            EndWar(w, outcome, t.Provinces.Count);
+            var outcome = t.IsWhite ? WarResult.WhitePeace : SideOf(w, ben) > 0 ? WarResult.AttackersWon : WarResult.DefendersWon;
+            EndWar(w, outcome, t.Provinces.Count, t);
             int years = t.IsWhite ? D.TruceYearsWhitePeace : D.TruceYears;
             foreach (int x in att)
                 foreach (int y in def)

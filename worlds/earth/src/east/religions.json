@@ -1,0 +1,76 @@
+// EAST gazetteer for 1 January 1337 (Poland, Masovia, Lithuania, the Rus lands, the Golden Horde, the Caucasus, Hungary, the Balkans, Byzantium and Latin Greece). See NOTES.md.
+// Religions used in the east. Ids likely shared with other regions: catholic, orthodox, sunni, jewish, armenian_apostolic.
+[
+  {
+    "id": "catholic",
+    "name": "Catholic",
+    "group": "christian",
+    "color": "#d9c14a"
+  },
+  {
+    "id": "orthodox",
+    "name": "Orthodox",
+    "group": "christian",
+    "color": "#5a7fd1"
+  },
+  {
+    "id": "bosnian_church",
+    "name": "Bosnian Church (krstjani)",
+    "group": "christian",
+    "color": "#7f5ad1"
+  },
+  {
+    "id": "bogomil",
+    "name": "Bogomil and Paulician",
+    "group": "christian",
+    "color": "#9f7fb8"
+  },
+  {
+    "id": "armenian_apostolic",
+    "name": "Armenian Apostolic",
+    "group": "christian",
+    "color": "#c46a3a"
+  },
+  {
+    "id": "sunni",
+    "name": "Sunni Islam",
+    "group": "islam",
+    "color": "#3e9e4f"
+  },
+  {
+    "id": "jewish",
+    "name": "Rabbinic Judaism",
+    "group": "judaism",
+    "color": "#4ab0c4"
+  },
+  {
+    "id": "karaite",
+    "name": "Karaite Judaism",
+    "group": "judaism",
+    "color": "#7ec9d6"
+  },
+  {
+    "id": "tengri",
+    "name": "Tengri and steppe shamanism",
+    "group": "pagan",
+    "color": "#a3845c"
+  },
+  {
+    "id": "baltic_pagan",
+    "name": "Baltic paganism (Romuva)",
+    "group": "pagan",
+    "color": "#8a9a3c"
+  },
+  {
+    "id": "uralic_pagan",
+    "name": "Finnic and Ugric paganism",
+    "group": "pagan",
+    "color": "#6f8f6f"
+  },
+  {
+    "id": "caucasian_pagan",
+    "name": "Caucasian highland paganism",
+    "group": "pagan",
+    "color": "#9c6f6f"
+  }
+]

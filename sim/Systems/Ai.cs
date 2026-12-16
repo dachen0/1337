@@ -41,6 +41,7 @@ public sealed partial class Ai
         T("ai.peace", () => { foreach (var w in s.WarsOf(c.Id)) HandlePeace(c, w); });
         if (!c.Alive) return;
         T("ai.famine", () => Famine(c));
+        T("ai.finance", () => s.AiFinance(c));
         T("ai.build", () => Build(c));
         s.AiConsiderQuarantine(c.Id);
         T("ai.recruit", () => Recruit(c));
@@ -80,7 +81,11 @@ public sealed partial class Ai
         if (s.WarsOf(c.Id).Count > 0 || !s.CanAffordWar(c.Id)) return;
         if (St.Day - c.LastPeaceDay < D.AiWarCooldownMonths * 30) return;
         if (St.Day - Date.Parse(s.Data.Scenario.StartDate).Days < D.AiGraceMonths * 30) return;
-        if (!s.Rng.Chance(D.AiWarChance * c.Aggressiveness)) return;
+        // Wars were declared for the campaigning season: seldom in winter.
+        double season = c.Capital >= 0 ? s.WarSeason(c.Capital) : 1;
+        // A realm with many neighbours has more quarrels (great powers entered several times as many wars as minor ones).
+        double borders = Math.Clamp(Math.Sqrt(s.Neighbours(c.Id).Count) / 2, 0.5, 2);
+        if (!s.Rng.Chance(D.AiWarChance * c.Aggressiveness * season * borders)) return;
         if (s.OverlordOf(c.Id) >= 0) return;
 
         double mine = s.Strength(c.Id);
@@ -145,11 +150,16 @@ public sealed partial class Ai
 
         // Envoys and peace conferences were occasional: unless the war is decided, a ruler opens talks only now and then.
         bool decided = Math.Abs(ws) >= D.AiDecisiveWarScore || s.Willingness(c.Id, w) >= 60 || s.Willingness(enemy, w) >= 60;
-        if (!decided && !s.Rng.Chance(D.AiPeaceTalkChance)) return;
+        // At the season's end envoys go out more readily.
+        double seasonEnd = s.SeasonEnd(c.Id, w);
+        if (!decided && !s.Rng.Chance(D.AiPeaceTalkChance + D.AiSeasonEndTalkChance * seasonEnd)) return;
 
         // Attackers fighting for land first make sure of it: they hold their aim for some months before they treat.
         bool attacker = w.Attacker == c.Id;
         bool ready = attacker && w.AimProvinces.Count > 0 ? (w.AimScore >= 6 * D.AimScoreMonthly && ws >= 20) || ws >= 40 : ws >= 20;
+        // At the season's end an attacker that holds what it came for asks for it, rather than winter in the field.
+        if (attacker && !ready && seasonEnd >= 0.5 && ws >= D.SeasonEndWarScore
+            && w.AimProvinces.Any(p => Simulation.SideOf(w, St.Provinces[p].Controller) > 0)) ready = true;
         // A conqueror clearly winning against a small realm presses on until it holds all of it.
         if (ready && attacker && ws < 90 && months < 36 && s.ProvincesOf(enemy).Count <= D.AiAnnexMaxProvinces && c.Aggressiveness >= 0.8
             && !s.WhollyOccupied(w, enemy, c.Id) && s.Strength(c.Id) > 1.5 * s.Strength(enemy))
@@ -187,9 +197,9 @@ public sealed partial class Ai
 
         // A war that goes nowhere ends as most did, with nothing changing hands: sooner when the money or the men run
         // out, but a ruler who can still pay may fight on for years.
-        if (months >= 6 && ws < 15)
+        if ((months >= 6 || seasonEnd > 0) && ws < 15 && (months >= 6 || Math.Abs(ws) < D.SeasonEndWarScore))
         {
-            double weary = 0.05 + 0.05 * Math.Max(0, months - 12) / 12;
+            double weary = 0.05 + 0.05 * Math.Max(0, months - 12) / 12 + 0.5 * seasonEnd;
             if (!s.CanAffordWar(c.Id)) weary += 0.3;
             if (c.MaxManpower > 0 && c.Manpower < 0.3 * c.MaxManpower) weary += 0.15;
             if (ws < -10) weary += 0.1;
@@ -461,13 +471,14 @@ public sealed partial class Ai
     {
         bool atWar = s.AtWarAny(c.Id);
         double upkeepPerRegiment = D.RegimentUpkeep * Math.Max(0.1, 1 + s.CountryMod(c.Id, ModKeys.ArmyMaintenance));
-        double share = atWar ? D.AiMilitaryShareWar : D.AiMilitaryShare;
-        // Gold with nothing left to build on goes into a bigger standing army.
-        share += Math.Min(0.4, Math.Max(0, c.Treasury - 300) / 3000);
-        int target = (int)(Math.Max(0, c.LastIncome) * share / upkeepPerRegiment);
-        target = Math.Max(1, Math.Min(target, (int)(c.MaxManpower / D.RegimentSize * 1.2) + 1));
-        int fed = FedRegiments(c);
-        target = Math.Max(1, Math.Min(target, fed));
+        // How many men a crown keeps is the budget's call (Finance.cs): what is left after the ordinary charges and
+        // debts, more at war from the treasury and cheap credit; capped by manpower and by the food to feed them.
+        double budget = s.AiMilitaryBudget(c);
+        int target = (int)(budget / upkeepPerRegiment);
+        target = Math.Min(target, (int)(c.MaxManpower / D.RegimentSize * 1.2) + 1);
+        target = Math.Min(target, FedRegiments(c));
+        // A realm too poor to pay even one regiment keeps none (at war it stretches to three quarters of one).
+        target = Math.Max(budget >= (atWar ? 0.75 : 1.0) * upkeepPerRegiment ? 1 : 0, target);
         int current = s.ArmiesOf(c.Id).Sum(a => a.Regiments);
 
         if (current < target)
@@ -479,7 +490,7 @@ public sealed partial class Ai
             int where = RecruitProvince(c);
             if (where >= 0) s.Execute(new RecruitCmd(c.Id, where, n));
         }
-        else if ((c.Treasury < -2 * Math.Max(1, c.LastIncome) && c.LastExpenses > c.LastIncome) || (!atWar && current > fed * 1.25 + 1))
+        else if (s.AiShouldDisband(c, current, target))
         {
             var smallest = s.ArmiesOf(c.Id).Where(a => !s.InBattle(a)).OrderBy(a => a.Men).FirstOrDefault();
             if (smallest != null) s.Execute(new DisbandArmyCmd(c.Id, smallest.Id));

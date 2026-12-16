@@ -85,7 +85,7 @@ public enum GrievanceKind : byte
     UnpaidTribute = 12,
 }
 
-public enum WarOutcome : byte
+public enum WarResult : byte
 {
     Ongoing = 0,
     /// <summary>Peace with nothing changing hands.</summary>
@@ -174,7 +174,7 @@ public sealed class CountryDiplomacy
 }
 
 /// <summary>An ended war, for statistics and history.</summary>
-public sealed class WarRecord
+public sealed class PastWar
 {
     public int Id;
     public string Name = "";
@@ -184,9 +184,14 @@ public sealed class WarRecord
     public int Attacker = -1, Defender = -1;
     public int Start, End;
     public int Attackers, Defenders;
-    public WarOutcome Outcome;
+    public WarResult Outcome;
     public int ProvincesCeded;
     public int SeparatePeaces;
+    /// <summary>Payments at the peace: gold, years of tribute, homage sworn.</summary>
+    public double Gold;
+    public int TributeYears;
+    public bool Homage;
+    public bool Paid => Gold > 0 || TributeYears > 0;
 }
 
 public sealed class DiplomacyStats
@@ -226,6 +231,6 @@ public sealed class DiplomacyState
     public List<CountryDiplomacy> Countries = new();
     /// <summary>The month's threat assessment, sorted by From then Of (stored so that a game loaded mid-month goes on identically).</summary>
     public List<Fear> Fears = new();
-    public List<WarRecord> History = new();
+    public List<PastWar> History = new();
     public DiplomacyStats Stats = new();
 }

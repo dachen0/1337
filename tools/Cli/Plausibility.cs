@@ -13,7 +13,7 @@ using Sim.Stats;
 static class Plausibility
 {
     public const string Usage =
-        "plausibility [--years 100] [--seeds 1,2,3,4] [--out report.md] [--json report.json] [--parallel N] [--strict] [--determinism [--seed N]]";
+        "plausibility [--years 100] [--seeds 1,2,3,4] [--out report.md] [--json report.json] [--compare old.json] [--parallel N] [--strict] [--determinism [--seed N]]";
 
     public static int Run(Dictionary<string, string> opts, Func<GameData> loadData)
     {
@@ -34,6 +34,7 @@ static class Plausibility
         double seconds = sw.Elapsed.TotalSeconds;
 
         var report = new Report(data, targets, results, years, parallel, seconds);
+        if (opts.TryGetValue("compare", out var comparePath)) report.CompareWith(comparePath, File.ReadAllText(comparePath));
         string md = report.Markdown();
         Console.WriteLine(md);
         if (opts.TryGetValue("out", out var outPath))
@@ -177,6 +178,14 @@ static class Plausibility
         readonly double seconds;
         public readonly List<Row> Rows = new();
         readonly List<string> extraIds;
+        string? compareName, compareJson;
+
+        /// <summary>Adds a section comparing this report with an earlier one written with <c>--json</c>.</summary>
+        public void CompareWith(string name, string json)
+        {
+            compareName = name;
+            compareJson = json;
+        }
 
         public Report(GameData data, PlausibilityTargets targets, List<StatsResult> results, int years, int parallel, double seconds)
         {
@@ -264,6 +273,176 @@ static class Plausibility
 
         static string Cell(string s) => s.Replace("|", "\\|").Replace("\n", " ");
 
+        static bool Miss(Verdict v) => v is Verdict.Low or Verdict.High;
+
+        /// <summary>Order within a group: misses, worst first (no relative deviation counts as worst), then no data, ok,
+        /// information and not measured, each in file order.</summary>
+        static int Rank(Row r) => r.Verdict switch
+        {
+            Verdict.Low or Verdict.High => 0,
+            Verdict.NoData => 1,
+            Verdict.Ok => 2,
+            Verdict.Info => 3,
+            _ => 4,
+        };
+
+        static IEnumerable<Row> Ordered(IEnumerable<Row> rows) =>
+            rows.Select((r, i) => (r, i)).OrderBy(x => Rank(x.r)).ThenByDescending(x => Miss(x.r.Verdict) ? x.r.Deviation ?? double.MaxValue : 0)
+                .ThenBy(x => x.i).Select(x => x.r);
+
+        static string MissText(Row r) => $"`{r.Target.Id}` {Fmt(r.Mean, r.Target.Unit)} against {Range(r.Target)}: {VerdictText(r).Replace("**", "")}";
+
+        void GroupTable(StringBuilder sb)
+        {
+            sb.AppendLine("| Group | Targets | ok | low | high | no data | not measured | info | Reading |");
+            sb.AppendLine("|---|---|---|---|---|---|---|---|---|");
+            foreach (var g in Rows.GroupBy(r => r.Target.Group))
+            {
+                var rows = g.ToList();
+                int C(Verdict v) => rows.Count(r => r.Verdict == v);
+                var misses = Ordered(rows).Where(r => Miss(r.Verdict)).ToList();
+                int measured = rows.Count(r => r.Verdict != Verdict.NotMeasured);
+                string reading = misses.Count > 0
+                    ? $"{misses.Count} out of range; worst {MissText(misses[0])}"
+                    : measured == 0 ? "nothing measured yet"
+                    : C(Verdict.Ok) > 0 ? "all measured targets in range"
+                    : C(Verdict.NoData) > 0 ? "no data for the targets" : "information only";
+                sb.AppendLine($"| {Cell(g.Key)} | {rows.Count} | {C(Verdict.Ok)} | {C(Verdict.Low)} | {C(Verdict.High)} | {C(Verdict.NoData)} | " +
+                              $"{C(Verdict.NotMeasured)} | {C(Verdict.Info)} | {Cell(reading)} |");
+            }
+            sb.AppendLine();
+        }
+
+        /// <summary>Time per day by tick section (mean of seeds), largest first, the three most expensive in bold.</summary>
+        void SectionTable(StringBuilder sb)
+        {
+            var ids = extraIds.Where(id => id.StartsWith("perf.ms_per_day.", StringComparison.Ordinal)).ToList();
+            if (ids.Count == 0) return;
+            double? Mean(string id)
+            {
+                var v = results.Select(r => r.Metrics.TryGetValue(id, out var m) ? m.Value : null).Where(x => x.HasValue).Select(x => x!.Value).ToList();
+                return v.Count > 0 ? v.Average() : null;
+            }
+            var rows = ids.Select(id => (Name: id["perf.ms_per_day.".Length..], Ms: Mean(id) ?? 0)).OrderByDescending(x => x.Ms).ThenBy(x => x.Name, StringComparer.Ordinal).ToList();
+            double total = rows.Sum(x => x.Ms);
+            sb.AppendLine("Time per simulated day by tick section (mean of seeds; the three most expensive profiled sections in bold):");
+            sb.AppendLine();
+            sb.AppendLine("| Section | ms per day | Share |");
+            sb.AppendLine("|---|---|---|");
+            int bold = 0;
+            foreach (var (name, ms) in rows)
+            {
+                bool top = name != "unprofiled" && bold < 3;
+                if (top) bold++;
+                string n = top ? $"**{name}**" : name;
+                sb.AppendLine($"| {n} | {Num(ms)} | {(total > 0 ? (ms / total * 100).ToString("F1", CultureInfo.InvariantCulture) : "–")}% |");
+            }
+            sb.AppendLine();
+        }
+
+        void Compare(StringBuilder sb)
+        {
+            if (compareJson == null) return;
+            sb.AppendLine($"## Compared with {Path.GetFileName(compareName)}");
+            sb.AppendLine();
+            JsonDocument doc;
+            try { doc = JsonDocument.Parse(compareJson); }
+            catch (JsonException e)
+            {
+                sb.AppendLine($"Could not read {compareName}: {e.Message}");
+                sb.AppendLine();
+                return;
+            }
+            using var _ = doc;
+            var root = doc.RootElement;
+            static double? D(JsonElement e, string key) => e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
+            static string S(JsonElement e, string key) => e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+
+            // Runs.
+            int oldYears = root.TryGetProperty("years", out var y) && y.ValueKind == JsonValueKind.Number ? y.GetInt32() : 0;
+            var oldHashes = new Dictionary<string, string>();
+            if (root.TryGetProperty("hashes", out var h) && h.ValueKind == JsonValueKind.Object)
+                foreach (var p in h.EnumerateObject()) oldHashes[p.Name] = p.Value.GetString() ?? "";
+            var sameSeeds = results.Where(r => oldHashes.ContainsKey(r.Seed.ToString(CultureInfo.InvariantCulture))).ToList();
+            string runs = $"Before: {oldYears} years, seeds {string.Join(", ", oldHashes.Keys)}. ";
+            if (oldYears != years) runs += "The runs differ in length, so values are not comparable one for one. ";
+            else if (sameSeeds.Count > 0)
+            {
+                int same = sameSeeds.Count(r => oldHashes[r.Seed.ToString(CultureInfo.InvariantCulture)] == r.StateHash);
+                runs += same == sameSeeds.Count
+                    ? "The state hashes are identical: the games are the same, so every change below comes from the harness (new or changed collectors and targets)."
+                    : $"The state hashes differ for {sameSeeds.Count - same} of {sameSeeds.Count} common seeds: the simulation changed.";
+            }
+            sb.AppendLine(runs);
+            sb.AppendLine();
+
+            var old = new Dictionary<string, JsonElement>();
+            if (root.TryGetProperty("targets", out var ts) && ts.ValueKind == JsonValueKind.Array)
+                foreach (var t in ts.EnumerateArray()) old[S(t, "id")] = t;
+            var oldCounts = old.Values.GroupBy(t => S(t, "verdict")).ToDictionary(g => g.Key, g => g.Count());
+            var newCounts = Rows.GroupBy(r => r.Verdict.ToString()).ToDictionary(g => g.Key, g => g.Count());
+            string Counts(Dictionary<string, int> c, int n) =>
+                $"{n} targets: {c.GetValueOrDefault("Ok")} ok, {c.GetValueOrDefault("Low")} low, {c.GetValueOrDefault("High")} high, " +
+                $"{c.GetValueOrDefault("NoData")} no data, {c.GetValueOrDefault("NotMeasured")} not measured, {c.GetValueOrDefault("Info")} info";
+            sb.AppendLine($"- Before: {Counts(oldCounts, old.Count)}.");
+            sb.AppendLine($"- Now: {Counts(newCounts, Rows.Count)}.");
+
+            var changes = new List<(Row Row, JsonElement Old, string Kind)>();
+            int newly = 0, lost = 0, better = 0, worse = 0;
+            foreach (var row in Rows)
+            {
+                if (!old.TryGetValue(row.Target.Id, out var o)) continue;
+                var vo = Enum.TryParse<Verdict>(S(o, "verdict"), out var parsed) ? parsed : Verdict.Info;
+                var vn = row.Verdict;
+                bool rangeChanged = D(o, "min") != row.Target.Min || D(o, "max") != row.Target.Max || D(o, "target") != row.Target.Target;
+                string kind;
+                if (vo == Verdict.NotMeasured && vn != Verdict.NotMeasured) { kind = "newly measured"; newly++; }
+                else if (vn == Verdict.NotMeasured && vo != Verdict.NotMeasured) { kind = "no longer measured"; lost++; }
+                else if (Miss(vo) && vn == Verdict.Ok) { kind = "now in range"; better++; }
+                else if (vo == Verdict.Ok && Miss(vn)) { kind = "now out of range"; worse++; }
+                else if (Miss(vo) && Miss(vn) && vo != vn) { kind = "crossed the range"; worse++; }
+                else if (vo != vn) kind = "changed";
+                else if (Miss(vn) && D(o, "deviation") is double d0 && row.Deviation is double d1 && Math.Abs(d1 - d0) > 0.1 * Math.Max(d0, 0.05))
+                {
+                    kind = d1 < d0 ? "closer" : "further";
+                    if (d1 < d0) better++; else worse++;
+                }
+                else continue;
+                if (rangeChanged) kind += " (target changed)";
+                changes.Add((row, o, kind));
+            }
+            var added = Rows.Where(r => !old.ContainsKey(r.Target.Id)).ToList();
+            var removed = old.Keys.Where(id => Rows.All(r => r.Target.Id != id)).ToList();
+            sb.AppendLine($"- {newly} newly measured, {lost} no longer measured, {better} better, {worse} worse; {added.Count} new targets " +
+                          $"({added.Count(r => r.Verdict != Verdict.NotMeasured)} measured), {removed.Count} removed" +
+                          (removed.Count > 0 ? $" ({string.Join(", ", removed.Select(id => $"`{id}`"))})" : "") + ".");
+            sb.AppendLine();
+            if (changes.Count > 0)
+            {
+                sb.AppendLine("| Metric | Change | Before | Now | Mean before | Mean now |");
+                sb.AppendLine("|---|---|---|---|---|---|");
+                foreach (var (row, o, kind) in changes.OrderBy(c => c.Kind, StringComparer.Ordinal).ThenBy(c => c.Row.Target.Id, StringComparer.Ordinal))
+                {
+                    var vo = Enum.TryParse<Verdict>(S(o, "verdict"), out var parsed) ? parsed : Verdict.Info;
+                    var oldRow = new Row { Target = row.Target, Verdict = vo, Mean = D(o, "mean"), Deviation = D(o, "deviation") };
+                    sb.AppendLine($"| `{row.Target.Id}` | {kind} | {VerdictText(oldRow).Replace("**", "")} | {VerdictText(row).Replace("**", "")} | " +
+                                  $"{Fmt(D(o, "mean"), row.Target.Unit)} | {Fmt(row.Mean, row.Target.Unit)} |");
+                }
+                sb.AppendLine();
+            }
+            // The largest moves of measured values, whatever the verdict.
+            var shifts = Rows.Where(r => r.Mean.HasValue && old.TryGetValue(r.Target.Id, out var o) && D(o, "mean").HasValue)
+                .Select(r => (Row: r, Old: D(old[r.Target.Id], "mean")!.Value))
+                .Select(x => (x.Row, x.Old, Rel: Math.Abs(x.Row.Mean!.Value - x.Old) / Math.Max(Math.Abs(x.Old), 1e-9)))
+                .Where(x => x.Rel > 0.05).OrderByDescending(x => x.Rel).Take(12).ToList();
+            if (shifts.Count > 0)
+            {
+                sb.AppendLine("Largest changes of the mean (over 5%): " + string.Join("; ", shifts.Select(x =>
+                    $"`{x.Row.Target.Id}` {Fmt(x.Old, x.Row.Target.Unit)} → {Fmt(x.Row.Mean, x.Row.Target.Unit)}")) + ".");
+                sb.AppendLine();
+            }
+        }
+
         public string Markdown()
         {
             var sb = new StringBuilder();
@@ -285,15 +464,16 @@ static class Plausibility
             sb.AppendLine($"**Summary:** {Rows.Count} targets: {C(Verdict.Ok)} ok, {C(Verdict.Low)} low, {C(Verdict.High)} high, " +
                           $"{C(Verdict.NoData)} no data, {C(Verdict.NotMeasured)} not measured, {C(Verdict.Info)} information only.");
             sb.AppendLine();
+            GroupTable(sb);
             foreach (var conf in PlausibilityTargets.Confidences)
             {
                 var off = Rows.Where(r => r.Target.Confidence == conf && r.Verdict is Verdict.Low or Verdict.High)
                     .OrderByDescending(r => r.Deviation ?? double.MaxValue).ToList();
                 if (off.Count == 0) continue;
-                sb.AppendLine($"Out of range, {conf} confidence: " + string.Join("; ", off.Select(r =>
-                    $"`{r.Target.Id}` {Fmt(r.Mean, r.Target.Unit)} against {Range(r.Target)}: {VerdictText(r).Replace("**", "")}")));
+                sb.AppendLine($"Out of range, {conf} confidence: " + string.Join("; ", off.Select(MissText)));
                 sb.AppendLine();
             }
+            Compare(sb);
 
             foreach (var group in Rows.GroupBy(r => r.Target.Group))
             {
@@ -306,7 +486,7 @@ static class Plausibility
                 foreach (var _ in results) sb.Append("---|");
                 sb.AppendLine("---|---|---|");
                 var notes = new List<string>();
-                foreach (var row in group)
+                foreach (var row in Ordered(group))
                 {
                     var t = row.Target;
                     sb.Append($"| {Cell(t.Description)} (`{t.Id}`) | {(IsShare(t.Unit) ? "%" : Cell(t.Unit))} | {Fmt(t.Target, t.Unit)} | {Range(t)} | {t.Confidence} | ");
@@ -325,6 +505,7 @@ static class Plausibility
                     foreach (var n in notes) sb.AppendLine(n);
                     sb.AppendLine();
                 }
+                if (group.Key == "Performance") SectionTable(sb);
             }
 
             if (extraIds.Count > 0)

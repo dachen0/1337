@@ -15,10 +15,10 @@ public sealed partial class Simulation
     /// <summary>0..100: how far other rulers trust the country's word.</summary>
     /// <summary>
     /// Can the crown pay for a war (or more of one)? The one money test that war and peace decisions use: the AI's
-    /// choice of war, its weariness, allies' answers to calls and the will to make peace. Crown finance should
-    /// fill this in from credit and debts; until then it means not being in debt.
+    /// choice of war, its weariness, allies' answers to calls and the will to make peace. Crown finance decides:
+    /// not when it lives on forced loans, owes arrears, or has no lender and less than a month's expenses in hand.
     /// </summary>
-    public bool CanAffordWar(int c) => c >= 0 && c < State.Countries.Count && State.Countries[c].Treasury >= 0;
+    public bool CanAffordWar(int c) => c >= 0 && c < State.Countries.Count && !InFinancialStraits(c);
 
     public double Trust(int c) => c >= 0 && c < Dip.Countries.Count ? Dip.Countries[c].Trust : D.TrustBase;
 

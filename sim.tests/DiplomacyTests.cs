@@ -145,7 +145,7 @@ public class DiplomacyTests
         var truce = sim.TruceBetween(a, b);
         Assert.NotNull(truce);
         Assert.Equal(sim.State.Day + sim.D.TruceYearsWhitePeace * 365, truce!.Until);
-        Assert.Contains(sim.State.Diplomacy.History, r => r.Id == war.Id && r.Outcome == WarOutcome.WhitePeace);
+        Assert.Contains(sim.State.Diplomacy.History, r => r.Id == war.Id && r.Outcome == WarResult.WhitePeace);
 
         // An ally bound by a truce with the enemy is excused, at no cost.
         sim.FormAlliance(b, c, AllianceKind.Defensive);

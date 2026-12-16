@@ -302,9 +302,9 @@ public partial class DiplomacyPanel : PanelContainer
         {
             string outcome = r.Outcome switch
             {
-                WarOutcome.WhitePeace => "white peace",
-                WarOutcome.AttackersWon => r.Attacker == id ? "won" : "lost",
-                WarOutcome.DefendersWon => r.Defender == id ? "won" : "lost",
+                WarResult.WhitePeace => "white peace",
+                WarResult.AttackersWon => r.Attacker == id ? "won" : "lost",
+                WarResult.DefendersWon => r.Defender == id ? "won" : "lost",
                 _ => "ended",
             };
             body.AddChild(Ui.Text($"{new Date(r.Start).Year}–{new Date(r.End).Year} {r.Name}: {outcome}" + (r.ProvincesCeded > 0 ? $", {r.ProvincesCeded} provinces ceded" : ""), 12, Ui.Dim, null, 400));
