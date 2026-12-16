@@ -14,7 +14,7 @@
   "geo_navigable_class": 2,                 // smallest river class that carries boats (2 = navigable, mean flow >= 60 m3/s)
   // Harvests by climate: HarvestSensitivity() (how much yields swing with the weather here) and HarvestMonth().
   // Off: yields swing more towards the poles by map row (harvest_cold_variability) and every harvest is in harvest_month.
-  "geo_harvest_climate": false,
+  "geo_harvest_climate": true,              // on: the harvest calibration targets hold (docs/design/harvests.md, As built)
   "geo_harvest_short_season": 200,          // growing seasons shorter than this (days above 5 C) add cold risk ...
   "geo_harvest_cold_weight": 0.6,           // ... up to this much at 100 days shorter
   "geo_harvest_dry_weight": 0.5,            // erratic rain: + this x (rain CV / CV at the reference rain - 1) x season/365
@@ -31,7 +31,7 @@
 
   // Campaigning by climate: winter from each month's temperature, coldness from the coldest month, the food season
   // from the province's harvest month, no forage in deserts. Off: seasons from the map row (campaign_* tables).
-  "geo_campaign_climate": false,
+  "geo_campaign_climate": true,             // on (docs/design/campaigning.md, As built)
   "geo_cold_mild_c": 22.5,                  // coldness 0 where the coldest month averages this (C) ...
   "geo_cold_hard_c": -20,                   // ... 1 where it averages this
   "geo_winter_mild_c": 13,                  // winter severity of a month: 0 at this mean temperature (C) and above ...
