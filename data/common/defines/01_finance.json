@@ -11,8 +11,8 @@
   "court_share": 0.32,
   "patronage_share": 0.20,
   "establishment_rise_months": 24,
-  "establishment_fall_months": 120,
-  "establishment_cap": 1.5,          // at most this multiple of current revenue: beyond it wages and annuities go unpaid
+  "establishment_fall_months": 36,
+  "establishment_cap": 1.25,         // at most this multiple of current revenue: beyond it wages and annuities go unpaid
   "court_per_governance": -0.03,     // a capable governor trims the household's waste (per point above the average)
   "court_traits": { "diligent": -0.05, "idle": 0.08, "worldly": 0.1, "pious": 0.03, "ambitious": 0.08 },
   "patronage_traits": { "openhanded": 0.35, "grasping": -0.3, "just": 0.05, "arbitrary": -0.1 },
@@ -29,7 +29,7 @@
   "lender_class": "burghers",
   "lender_towns":   { "name": "Towns",        "base_rate": 0.08, "depth": 0.3, "term_months": 24, "closed_above": 0.7, "coin_premium": 0.0,  "use_premium": 0.08 },
   "lender_bankers": { "name": "Bankers",      "base_rate": 0.15, "depth": 8.0, "term_months": 12, "closed_above": 0.5, "coin_premium": 0.15, "use_premium": 0.10 },
-  "lender_forced":  { "name": "Forced loans", "base_rate": 0.25, "depth": 0.04, "term_months": 12, "closed_above": 1e9, "coin_premium": 0.0, "use_premium": 0.0, "standing": false },
+  "lender_forced":  { "name": "Forced loans", "base_rate": 0.15, "depth": 0.04, "term_months": 12, "closed_above": 1e9, "coin_premium": 0.0, "use_premium": 0.0, "standing": false },
   "bank_count": 8,
   // Credit standing: extra rate (per year) for each reason. Research: England owed 2.5 years of revenue in 1433 and
   // 5.7 in 1449; lenders stop at max_debt_years of revenue (forced loans have no such limit).
@@ -86,7 +86,7 @@
   "ai_war_chest_years": 0.75,
   "ai_max_borrow_rate": 0.25,
   "ai_war_months": 24,
-  "ai_max_debt_years": 1.25,        // the AI's own prudent limit on borrowing (lenders allow max_debt_years)
+  "ai_max_debt_years": 1.0,         // the AI's own prudent limit on borrowing (lenders allow max_debt_years)
   "ai_peace_army_share": 0.5,       // share of the peacetime surplus spent on the army; the rest is saved for building and the chest
   "ai_peace_army_in_debt": 0.35,    // share of the peacetime army budget kept while repaying debts
   "ai_default_min_debt_years": 0.5,
@@ -94,8 +94,8 @@
   "ai_largesse_above": 2,           // multiple of the war chest above which treasure goes in largesse
   "ai_default_interest_share": 0.45,
   "ai_default_debt_years": 4,
-  "ai_default_chance": 0.1,
-  "ai_debase_chance": 0.15,
+  "ai_default_chance": 0.05,
+  "ai_debase_chance": 0.05,
   "ai_debase_floor": 0.45,
   "ai_restore_chance": 0.3
 }

@@ -21,12 +21,21 @@ public sealed class TerrainDef : Def
     /// <summary>Work the land offers in a province of average size (scaled by the same area factor as capacity).</summary>
     public List<JobDef> LandJobs = new();
     public Dictionary<string, double> Modifiers = new();
+    /// <summary>Multiplier on how much harvests vary from year to year here (marginal land and uplands suffer more).</summary>
+    public double HarvestVariability = 1.0;
 }
 
 public sealed class GoodsDef : Def
 {
     /// <summary>Gold per unit produced (fixed prices until markets exist).</summary>
     public double Price = 1.0;
+    /// <summary>
+    /// Food a worker in this good's job produces in a normal year, in rations (one ration feeds one person for a year at
+    /// subsistence). 0 for goods that are not food. Food jobs are valued at the local food price (Harvest.cs).
+    /// </summary>
+    public double Food = 0;
+    /// <summary>How much this good's output follows the weather, 0..1 (grain 1, fish little).</summary>
+    public double Weather = 1.0;
 }
 
 public sealed class BuildingDef : Def
@@ -42,6 +51,10 @@ public sealed class BuildingDef : Def
     /// <summary>Jobs the building offers once it stands.</summary>
     public List<JobDef> Jobs = new();
     public Dictionary<string, double> Modifiers = new();
+    /// <summary>Extra food the province can keep in store across years, as a share of a year's need.</summary>
+    public double FoodStorage = 0;
+    /// <summary>Change in the yearly spoilage of stored food (-0.5 halves it).</summary>
+    public double FoodSpoilage = 0;
 }
 
 /// <summary>
@@ -57,6 +70,13 @@ public sealed class JobDef
     public double Count;
     public double Output;
     public bool Goods;
+    /// <summary>
+    /// Rations of food each worker produces in a normal year (non-goods jobs; goods jobs take the good's food). Food
+    /// jobs follow the harvest and are valued at the local food price.
+    /// </summary>
+    public double Food;
+    /// <summary>How much the job's food follows the weather, 0..1 (non-goods jobs; goods jobs take the good's).</summary>
+    public double Weather = 1.0;
     [JsonIgnore] public int ClassIndex = -1;
 }
 
@@ -82,6 +102,8 @@ public sealed class PopClassDef : Def
     public double Growth = 0;
     /// <summary>Class whose jobs this class takes when its own are full (e.g. burghers work the fields), or null.</summary>
     public string? Fallback;
+    /// <summary>How hard hunger and dear food hit the class (famine deaths, satisfaction), 1 for the poor.</summary>
+    public double FamineVulnerability = 1.0;
     [JsonIgnore] public int FallbackIndex = -1;
 }
 
@@ -107,12 +129,14 @@ public static class ModKeys
     public const string CombatAbility = "combat_ability";
     public const string SiegeAbility = "siege_ability";
     public const string BuildCost = "build_cost";
+    /// <summary>Change in the harvest's yield (devastation, sieges, improvements).</summary>
+    public const string Harvest = "harvest";
 
     public static readonly HashSet<string> All = new()
     {
         TaxEfficiency, ProductionEfficiency, Manpower, PopGrowth, PopCapacity, Satisfaction,
         Assimilation, Conversion, FortLevel, Defence, ArmyMorale, ArmyMaintenance, CombatAbility,
-        SiegeAbility, BuildCost,
+        SiegeAbility, BuildCost, Harvest,
     };
 
     /// <summary>Keys shown as absolute numbers rather than percentages.</summary>
@@ -157,4 +181,115 @@ public sealed class Registry<T> where T : Def
     }
 
     public int IndexOf(string id) => index.TryGetValue(id, out int i) ? i : -1;
+}
+
+/// <summary>
+/// An epidemic disease (common/diseases). Rates, not dates: when and where it strikes comes from these numbers
+/// acting on the map, the population and the armies. Days and shares unless noted.
+/// </summary>
+public sealed class DiseaseDef : Def
+{
+    public string Description = "";
+    /// <summary>Days between updates of an outbreak (staggered by province).</summary>
+    public int StepDays = 5;
+    /// <summary>Infections per infectious person per day at the seasonal peak, in a province of reference density.</summary>
+    public double Transmission = 0.2;
+    /// <summary>Mean days a case stays infectious (then dies or recovers).</summary>
+    public double DaysInfectious = 10;
+    /// <summary>Share of cases that die, before class and crowding multipliers.</summary>
+    public double CaseFatality = 0.6;
+    /// <summary>Extra fatality per unit of crowding above half of the land's capacity (poorer, hungrier places).</summary>
+    public double CrowdingFatality = 0.3;
+    /// <summary>Immunity of survivors halves in this many years (waning plus the death of survivors, replaced by births).</summary>
+    public double ImmunityHalfLifeYears = 15;
+    /// <summary>Transmission multiplier by month, January first.</summary>
+    public List<double> Seasonality = new() { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+    /// <summary>Months earlier the season peaks in the warmest places (the middle of the map) than at the cold edges.</summary>
+    public double SeasonShiftWarmMonths = 0;
+    /// <summary>
+    /// Settlement density: the land's capacity per area (thousands for a province of average size) at which
+    /// density has no effect. Farmland is densely settled, mountains and tundra thinly; houses, barns and rats stay
+    /// when people die, so this part does not fall with the population.
+    /// </summary>
+    public double ReferenceCapacity = 26;
+    /// <summary>Transmission scales with (capacity density / reference) to this power.</summary>
+    public double DensityExponent = 0.6;
+    /// <summary>How full the province is (population / capacity) at which crowding has no effect on transmission.</summary>
+    public double ReferenceCrowding = 0.45;
+    /// <summary>Transmission scales with (crowding / reference) to this power.</summary>
+    public double CrowdingExponent = 0.3;
+    /// <summary>Bounds of the combined density and crowding multiplier.</summary>
+    public double DensityMin = 0.2;
+    public double DensityMax = 2.5;
+    /// <summary>Extra transmission per unit of trading-class share (towns are crowded), relative to reference_trade_share.</summary>
+    public double TownTransmission = 2.0;
+    public double ReferenceTradeShare = 0.07;
+    /// <summary>Chance per (thousand infected x day / travel day) to seed a land neighbour.</summary>
+    public double LandSpread = 10;
+    /// <summary>Weight of trading pops in the contacts that carry the disease overland (1 = same as others).</summary>
+    public double TradeContactWeight = 4;
+    /// <summary>Infected voyages per (infected share x thousand trading pops x day) from a coastal province.</summary>
+    public double SeaSpread = 0.4;
+    /// <summary>Share of infected voyages that still carry the disease after this many days at sea (exponential).</summary>
+    public double VoyageSurvivalDays = 30;
+    /// <summary>Chance per (infected share x day) that an army in an infected province catches it.</summary>
+    public double ArmyCatch = 3;
+    /// <summary>Days an infected army carries the disease.</summary>
+    public int ArmyCarryDays = 45;
+    /// <summary>Share of an infected army's men who die per day.</summary>
+    public double ArmyDailyMortality = 0.002;
+    /// <summary>Chance per (thousand men x day) that an infected army seeds the province it stands in.</summary>
+    public double ArmySeed = 0.01;
+    /// <summary>Infected people in a newly seeded province.</summary>
+    public double SeedPeople = 5;
+    /// <summary>An outbreak ends when fewer than this many people are infectious.</summary>
+    public double ExtinctionPeople = 1;
+    /// <summary>Death-rate multipliers by pop class id (unlisted classes: 1).</summary>
+    public Dictionary<string, double> ClassMortality = new();
+    /// <summary>Yearly chance that the disease is brought in from beyond the map while not yet established.</summary>
+    public double ArrivalChanceYearly = 0;
+    /// <summary>Where introductions land: "edge_ports" (coasts on seas that touch the map edge), "ports" or "anywhere".</summary>
+    public string ArrivalSites = "edge_ports";
+    public double ArrivalPeople = 20;
+    /// <summary>Expected reintroductions per year once established (rodent reservoirs, trade from outside).</summary>
+    public double ReservoirPerYear = 0;
+    /// <summary>Endemic diseases are established from the start and reintroduced anywhere, weighted by population.</summary>
+    public bool Endemic = false;
+    /// <summary>Multiplier on characters' annual mortality in a province struck within the last year (first wave).</summary>
+    public double CharacterMortalityFactor = 1;
+    /// <summary>Extra multiplier for women (elite women died more often in plague years).</summary>
+    public double CharacterFemaleFactor = 1;
+    /// <summary>
+    /// Chance that a character dies of the disease in the year its realm's seat is struck (first wave; scaled down
+    /// by the share already immune in later waves). On top of the multiplier above.
+    /// </summary>
+    public double CharacterDeathChance = 0;
+    /// <summary>Announce an outbreak in a country once it has killed this many thousands.</summary>
+    public double MessageMinDeaths = 0.1;
+}
+
+/// <summary>World-level parameters of disease spread (common/disease_defines, merged by key like the defines).</summary>
+public sealed class DiseaseDefines
+{
+    /// <summary>
+    /// Map scale. move_pixels_per_day (12) is an army's march on open ground, about 19 km a day in the research
+    /// (docs/research/economy_lords_military.md), so a map pixel is about 1.6 km.
+    /// </summary>
+    public double KmPerPixel = 1.6;
+    /// <summary>Distance a merchant ship covers per day including stops in port.</summary>
+    public double ShipKmPerDay = 60;
+    /// <summary>Longest voyage considered, in days.</summary>
+    public double MaxVoyageDays = 40;
+    /// <summary>Ships pick destinations with weight exp(-days / decay) x the size of the destination's land (capacity).</summary>
+    public double VoyageDecayDays = 12;
+    /// <summary>Pop classes that trade (and so travel and ship goods), with weights.</summary>
+    public Dictionary<string, double> TradeClasses = new() { ["burghers"] = 1 };
+    /// <summary>Monthly gold per coastal province while a country quarantines its ports.</summary>
+    public double QuarantineCostPerPort = 0.5;
+    /// <summary>Share of infected ships a quarantine stops.</summary>
+    public double QuarantineEffect = 0.8;
+    /// <summary>The AI quarantines while an epidemic runs in a port its ships reach within this many days.</summary>
+    public double QuarantineThreatDays = 20;
+    /// <summary>The AI pays for a quarantine only if it costs at most this share of its monthly income.</summary>
+    public double QuarantineAiMaxIncomeShare = 0.15;
 }

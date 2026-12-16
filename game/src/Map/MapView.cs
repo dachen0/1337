@@ -4,7 +4,7 @@ using Sim.Data;
 
 namespace Game;
 
-public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy }
+public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Supply, Devastation, Disease, Harvest, Climate, Rainfall }
 
 /// <summary>
 /// The province map: one sprite drawn by map.gdshader. Static textures (province ids, heightmap) are
@@ -15,6 +15,7 @@ public partial class MapView : Node2D
     public MapMode Mode { get; private set; } = MapMode.Political;
     public int Width, Height;
     public MapLabels Labels = null!;
+    public RiverLayer Rivers = null!;
 
     Sprite2D sprite = null!;
     ShaderMaterial mat = null!;
@@ -24,7 +25,9 @@ public partial class MapView : Node2D
     GameData? data;
     Simulation? sim;
     int seenOwnership = -1, seenDiplomacy = -1, seenEconomy = -1, seenFocus = -2;
+    int seenDisease = -1, seenDiseaseDay;
     bool dirty = true;
+    long seenCampaign = -1;
     readonly HashSet<int> highlight = new();
     HashSet<int> focusNeighbors = new();
     double time;
@@ -35,6 +38,8 @@ public partial class MapView : Node2D
         mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/map.gdshader") };
         sprite.Material = mat;
         AddChild(sprite);
+        Rivers = new RiverLayer();
+        AddChild(Rivers);
         Labels = new MapLabels();
         AddChild(Labels);
     }
@@ -82,6 +87,7 @@ public partial class MapView : Node2D
         mat.SetShaderParameter("map_size", new Vector2(map.Width, map.Height));
         mat.SetShaderParameter("sea_level", 100.5f / 255f);
         Labels.BuildProvinceNames(d);
+        Rivers.Build(map.Geography);
     }
 
     public void Bind(Simulation s)
@@ -122,12 +128,17 @@ public partial class MapView : Node2D
         time += delta;
         mat.SetShaderParameter("time_s", (float)time);
         mat.SetShaderParameter("zoom", Main.I.Camera.Zoom.X);
+        Rivers.SetZoom(Main.I.Camera.Zoom.X);
         if (sim == null || data == null) return;
         int focus = Main.I.FocusCountry;
         bool ownershipChanged = sim.OwnershipVersion != seenOwnership;
-        if (!dirty && !ownershipChanged && sim.DiplomacyVersion == seenDiplomacy && focus == seenFocus
-            && (sim.EconomyVersion == seenEconomy || Mode is MapMode.Political or MapMode.Terrain or MapMode.Goods))
+        if (Mode == MapMode.Disease && sim.DiseaseVersion != seenDisease && (Math.Abs(sim.State.Day - seenDiseaseDay) >= 3 || Main.I.Paused))
+        { seenDisease = sim.DiseaseVersion; seenDiseaseDay = sim.State.Day; dirty = true; }
+        long campaignKey = Mode is MapMode.Supply or MapMode.Devastation ? CampaignUi.RepaintKey(sim, Main.I.SelectedArmy) : 0;
+        if (!dirty && !ownershipChanged && sim.DiplomacyVersion == seenDiplomacy && focus == seenFocus && campaignKey == seenCampaign
+            && (sim.EconomyVersion == seenEconomy || Mode is MapMode.Political or MapMode.Terrain or MapMode.Goods or MapMode.Climate or MapMode.Rainfall))
             return;
+        seenCampaign = campaignKey;
         long perf = Perf.Start();
         if (ownershipChanged) { Labels.RebuildCountries(sim); Perf.End("labels.rebuild", perf); perf = Perf.Start(); }
         seenOwnership = sim.OwnershipVersion;
@@ -215,6 +226,23 @@ public partial class MapView : Node2D
                 return s.GoodsOf(p) is { } g ? Ui.Rgb(g.Rgb) : Unowned;
             case MapMode.Economy:
                 return ps.Owner >= 0 ? Ui.Gradient(Math.Sqrt(ProvinceValue(s, p) / scaleMax)) : Unowned;
+            case MapMode.Supply:
+                return CampaignUi.SupplyColor(s, p, Main.I.SelectedArmy >= 0 ? s.FindArmy(Main.I.SelectedArmy) : null);
+            case MapMode.Devastation:
+                return CampaignUi.DevastationColor(s, p);
+            case MapMode.Disease:
+                return DiseasePanel.MapColor(s, p);
+            case MapMode.Harvest:
+            {
+                // This year's harvest against normal; famine overrides it.
+                if (ps.Owner < 0 || s.TotalPop(p) <= 0) return Unowned;
+                if (ps.Hunger >= s.D.FamineThreshold) return new Color(0.42f, 0.08f, 0.14f);
+                return Ui.Gradient((ps.HarvestFactor - 0.6) / 0.8);
+            }
+            case MapMode.Climate:
+                return GeoUi.ClimateColor(s, p);
+            case MapMode.Rainfall:
+                return GeoUi.RainColor(s, p);
             case MapMode.Diplomacy:
             {
                 if (focus < 0 || ps.Owner < 0) return new Color(0.78f, 0.75f, 0.68f);

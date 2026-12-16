@@ -8,7 +8,7 @@ namespace Sim;
 /// spread over the days so no single day is heavy. Army orders run every few days.
 /// It only acts through <see cref="Simulation.Execute"/>, exactly like the player.
 /// </summary>
-public sealed class Ai
+public sealed partial class Ai
 {
     readonly Simulation s;
 
@@ -39,8 +39,10 @@ public sealed class Ai
     {
         foreach (var w in s.WarsOf(c.Id)) HandlePeace(c, w);
         if (!c.Alive) return;
+        Famine(c);
         s.AiFinance(c);
         Build(c);
+        s.AiConsiderQuarantine(c.Id);
         Recruit(c);
         ConsiderWar(c);
     }
@@ -55,7 +57,7 @@ public sealed class Ai
 
     void ConsiderWar(Country c)
     {
-        if (s.WarsOf(c.Id).Count > 0 || c.Treasury < 0) return;
+        if (s.WarsOf(c.Id).Count > 0 || s.InFinancialStraits(c.Id)) return;
         if (St.Day - c.LastPeaceDay < D.AiWarCooldownMonths * 30) return;
         if (St.Day - Date.Parse(s.Data.Scenario.StartDate).Days < D.AiGraceMonths * 30) return;
         if (!s.Rng.Chance(D.AiWarChance * c.Aggressiveness)) return;
@@ -177,6 +179,34 @@ public sealed class Ai
     }
 
     /// <summary>
+    /// Grain policies (Harvest.cs): ban exports while a tenth of our people are in famine and lift the ban once none
+    /// are; buy grain from abroad for the hungriest province when there is gold to spare.
+    /// </summary>
+    void Famine(Country c)
+    {
+        double pop = 0, hungry = 0;
+        int worst = -1; double worstHunger = 0;
+        foreach (int p in s.ProvincesOf(c.Id))
+        {
+            double n = s.TotalPop(p);
+            pop += n;
+            double h = St.Provinces[p].Hunger;
+            if (h < D.FamineThreshold) continue;
+            hungry += n;
+            if (h > worstHunger && St.Provinces[p].Controller == c.Id) { worstHunger = h; worst = p; }
+        }
+        double share = pop > 0 ? hungry / pop : 0;
+        if (!c.GrainExportBan && share >= 0.1) s.Execute(new SetGrainPolicyCmd(c.Id, GrainPolicy.ExportBan, true));
+        else if (c.GrainExportBan && share == 0) s.Execute(new SetGrainPolicyCmd(c.Id, GrainPolicy.ExportBan, false));
+        if (worst < 0) return;
+        double reserve = 20 + Math.Max(0, c.LastIncome) * (s.AtWarAny(c.Id) ? 8 : 3);
+        double spare = c.Treasury - reserve;
+        double cost = s.GrainImportCost(worst);
+        double rations = Math.Min(s.FoodShortfall(worst), spare * 0.5 / cost);
+        if (rations * 1000 >= 100) s.Execute(new BuyGrainCmd(c.Id, worst, rations));
+    }
+
+    /// <summary>
     /// Rough monthly gold value of a building in a province: the change in crown revenue from its jobs (filled by the
     /// workers there now) and its tax and production modifiers, minus upkeep, plus guesses for indirect effects.
     /// A building nobody can staff is worth only its indirect effects.
@@ -186,6 +216,14 @@ public sealed class Ai
         double v = -b.Upkeep;
         if (b.Jobs.Count > 0 || b.Modifiers.ContainsKey(ModKeys.TaxEfficiency) || b.Modifiers.ContainsKey(ModKeys.ProductionEfficiency))
             v += s.ExpectedEffect(p, b).RevenueChange;
+        if (b.FoodStorage > 0 || b.FoodSpoilage < 0)
+        {
+            // Stores matter where harvests swing and the province cannot feed itself: a rough guess at avoided arrears and deaths.
+            var ps = St.Provinces[p];
+            double need = s.FoodNeed(p);
+            double deficit = need > 0 ? Math.Clamp(1 - ps.NormalHarvest / need, 0, 1) : 0;
+            v += revenue * (b.FoodStorage - 0.05 * b.FoodSpoilage) * (s.YieldVariability(p) + deficit + ps.Hunger);
+        }
         foreach (var (key, amount) in b.Modifiers)
         {
             v += key switch
@@ -227,11 +265,14 @@ public sealed class Ai
     {
         bool atWar = s.AtWarAny(c.Id);
         double upkeepPerRegiment = D.RegimentUpkeep * Math.Max(0.1, 1 + s.CountryMod(c.Id, ModKeys.ArmyMaintenance));
-        // The army gets what the budget leaves after the crown's ordinary charges and debts (Finance.cs).
+        // How many men a crown keeps is the budget's call (Finance.cs): what is left after the ordinary charges and
+        // debts, more at war from the treasury and cheap credit; capped by manpower and by the food to feed them.
         double budget = s.AiMilitaryBudget(c);
         int target = (int)(budget / upkeepPerRegiment);
-        // A realm too poor to keep even one regiment keeps none.
-        target = Math.Max(budget >= 0.5 * upkeepPerRegiment ? 1 : 0, Math.Min(target, (int)(c.MaxManpower / D.RegimentSize * 1.2) + 1));
+        target = Math.Min(target, (int)(c.MaxManpower / D.RegimentSize * 1.2) + 1);
+        target = Math.Min(target, FedRegiments(c));
+        // A realm too poor to pay even one regiment keeps none (at war it stretches to three quarters of one).
+        target = Math.Max(budget >= (atWar ? 0.75 : 1.0) * upkeepPerRegiment ? 1 : 0, target);
         int current = s.ArmiesOf(c.Id).Sum(a => a.Regiments);
 
         if (current < target)
@@ -252,13 +293,14 @@ public sealed class Ai
 
     int RecruitProvince(Country c)
     {
-        if (c.Capital >= 0 && s.CannotRecruit(c.Id, c.Capital, 1) == null) return c.Capital;
-        int best = -1; double bestPop = -1;
+        // Campaigning: raise men where they can be fed (the capital if it has room).
+        if (c.Capital >= 0 && s.CannotRecruit(c.Id, c.Capital, 1) == null && SpareSupply(c.Id, c.Capital, 0) >= D.RegimentSize) return c.Capital;
+        int best = -1; double bestSpare = double.MinValue;
         foreach (int p in s.ProvincesOf(c.Id))
         {
             if (s.CannotRecruit(c.Id, p, 1) != null) continue;
-            double pop = s.TotalPop(p);
-            if (pop > bestPop) { bestPop = pop; best = p; }
+            double spare = SpareSupply(c.Id, p, 0);
+            if (spare > bestSpare) { bestSpare = spare; best = p; }
         }
         return best;
     }
@@ -274,40 +316,67 @@ public sealed class Ai
 
         if (wars.Count == 0)
         {
+            SetStance(a, ArmyStance.Normal);
             if (a.Path.Count == 0 && c.Capital >= 0 && a.Location != c.Capital)
                 s.Execute(new MoveArmyCmd(a.Owner, a.Id, c.Capital));
             return;
         }
 
+        // Campaigning: raid when outmatched; in winter go home unless close to winning.
+        bool raid = Outmatched(a.Owner, wars);
+        SetStance(a, raid ? ArmyStance.Raid : ArmyStance.Normal);
+        bool winterPause = s.SeasonWinter(a.Location) >= 0.35 && !CloseToWinning(a.Owner, wars);
+        var here = St.Provinces[a.Location];
+        if (winterPause && !s.SuppliesAsFriend(a.Location, a.Owner)
+            && !(here.SiegeBy == a.Owner && here.SiegeProgress > here.SiegeRequired * 0.6) && GoToQuarters(a, 60))
+            return;
+
         double myMen = a.Men * (0.5 + 0.5 * Math.Min(1, a.Morale / Math.Max(0.1, s.MaxMorale(a))));
         var reached = s.Search(a.Owner, a.Location, 45);
-        int bestP = -1; double bestScore = 0; bool threatened = false;
+        int bestP = -1; double bestScore = 0; bool threatened = false, enemyNear = false;
         var claimed = new HashSet<int>();
         foreach (var o in St.Armies)
             if (o.Owner == a.Owner && o != a)
                 claimed.Add(o.Path.Count > 0 ? o.Path[^1] : o.Location);
+        var incoming = Incoming(a.Owner, a);
+        bool crowded = Crowded(a);
 
         foreach (int p in reached)
         {
+            if (crowded && p == a.Location) continue;
             double dist = s.Distance(p);
             double enemyMen = s.EnemyMenAt(a.Owner, p);
             if (enemyMen > 0)
             {
+                if (dist <= 10 && enemyMen > myMen * 0.5) enemyNear = true;
                 if (myMen > enemyMen * 1.25)
                 {
+                    if (winterPause && St.Provinces[p].Owner != a.Owner) continue;
                     double score = enemyMen / 1000 * 3 / (1 + dist / 5);
+                    if (score > bestScore) score *= Math.Sqrt(SupplyFit(a, p, IncomingTo(incoming, p)));
                     if (score > bestScore) { bestScore = score; bestP = p; }
                 }
                 else if (dist <= 8 && enemyMen > myMen * 1.1) threatened = true;
                 continue;
             }
+            if (raid)
+            {
+                double rv = RaidValue(a, p) * (winterPause ? 0 : 1);
+                if (claimed.Contains(p) && p != a.Location) rv *= 0.2;
+                double raidScore = rv / (1 + dist / 4);
+                if (raidScore > bestScore) raidScore *= SupplyFit(a, p, IncomingTo(incoming, p));
+                if (raidScore > bestScore) { bestScore = raidScore; bestP = p; }
+                continue;
+            }
             var ps = St.Provinces[p];
             if (ps.Controller < 0 || !s.AtWar(a.Owner, ps.Controller)) continue;
+            if (winterPause && ps.Owner != a.Owner) continue;
             if (ps.Owner != a.Owner && !s.AtWar(a.Owner, ps.Owner)) continue;
             double value = s.ProvinceValue(p) * (ps.Owner == a.Owner ? 3 : 1) / (1 + s.FortLevel(p) * 1.5);
             if (claimed.Contains(p) && p != a.Location) value *= 0.2;
             if (a.Men < D.MinSiegeMen) value *= 0.1;
             double siegeScore = value / (1 + dist / 4);
+            if (siegeScore > bestScore) siegeScore *= SupplyFit(a, p, IncomingTo(incoming, p));
             if (siegeScore > bestScore) { bestScore = siegeScore; bestP = p; }
         }
 
@@ -316,14 +385,15 @@ public sealed class Ai
             s.Execute(new MoveArmyCmd(a.Owner, a.Id, c.Capital));
             return;
         }
-        if (bestP < 0) return;
+        if (SplitIfStarving(a, enemyNear || threatened)) return;
+        if (bestP < 0) { GoToQuarters(a, 45); return; }
         int currentTarget = a.Path.Count > 0 ? a.Path[^1] : a.Location;
         if (bestP != currentTarget) s.Execute(new MoveArmyCmd(a.Owner, a.Id, bestP));
     }
 
     void MergeHere(Army a)
     {
-        if (a.Path.Count > 0) return;
+        if (a.Path.Count > 0 || s.Supply(a).Ratio > 1) return;
         foreach (var o in s.ArmiesAt(a.Location).ToArray())
         {
             if (o == a || o.Owner != a.Owner || o.Path.Count > 0 || o.Retreating || o.Removed) continue;

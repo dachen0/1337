@@ -305,6 +305,7 @@ public sealed partial class Simulation
         // Banking houses anywhere in the world.
         foreach (var bank in State.Finance.Banks)
         {
+            if (!bank.Lending) continue;
             double out_ = BankOutstanding(bank.Province);
             double owedHere = 0;
             foreach (var l in f.Loans) if (l.Lender == LenderKind.Bankers && l.Home == bank.Province) owedHere += l.Principal;
@@ -767,14 +768,19 @@ public sealed partial class Simulation
             // A bank that is still owed money stays in business to collect it.
             var keep = new List<int>();
             foreach (var bk in fw.Banks) if (BankOutstanding(bk.Province) > 0) keep.Add(bk.Province);
+            // (It renews its loans but makes no new ones unless it is among the great banking towns this year.)
             fw.Banks.Clear();
-            for (int i = 0; i < order.Count && (fw.Banks.Count < D.BankCount || keep.Count > 0); i++)
+            int lending = 0;
+            for (int i = 0; i < order.Count && (lending < D.BankCount || keep.Count > 0); i++)
             {
                 int p = order[i];
+                bool top = lending < D.BankCount;
                 bool owed = keep.Remove(p);
-                if (fw.Banks.Count < D.BankCount || owed) fw.Banks.Add(new Bank { Province = p });
+                if (!top && !owed) continue;
+                fw.Banks.Add(new Bank { Province = p, Lending = top });
+                if (top) lending++;
             }
-            foreach (int p in keep) fw.Banks.Add(new Bank { Province = p });
+            foreach (int p in keep) fw.Banks.Add(new Bank { Province = p, Lending = false });
         }
         foreach (var bk in fw.Banks)
             bk.Capacity = D.LenderBankers.Depth * 12 * commerce[bk.Province] * (1 - RuinOf(bk.Province));
@@ -952,12 +958,36 @@ public sealed partial class Simulation
             if (c.Treasury > chest) budget += (c.Treasury - chest) / 36;
             return budget;
         }
-        return Math.Max(Math.Max(0, free), D.AiMilitaryShareWar * income) + (Math.Max(0, c.Treasury) + AiCredit(c)) / Math.Max(1, D.AiWarMonths);
+        // At war: the surplus, or a war share of revenue while cheap credit lasts (fading as it is used up), plus what
+        // the treasury and that credit can sustain over a planned campaign. A crown that has borrowed what it
+        // prudently can falls back on its surplus, so the army shrinks before forced loans have to pay for it.
+        double credit = AiCredit(c);
+        double creditLeft = Math.Clamp(credit / Math.Max(1, D.AiMaxDebtYears * 12 * income), 0, 1);
+        return Math.Max(Math.Max(0, free), D.AiMilitaryShareWar * income * creditLeft) + (Math.Max(0, c.Treasury) + credit) / Math.Max(1, D.AiWarMonths);
     }
 
     /// <summary>Cheap credit the AI is still willing to use: up to its own prudent limit on debt.</summary>
     double AiCredit(Country c) =>
         Math.Max(0, Math.Min(CreditAvailable(c.Id, D.AiMaxBorrowRate), D.AiMaxDebtYears * 12 * Math.Max(1, c.LastIncome) - TotalDebt(c.Id)));
+
+    /// <summary>
+    /// The crown lives on forced loans, has debts in arrears, or has no willing lender and less than a month's
+    /// expenses in hand. (The treasury itself never goes below zero: an empty one borrows.)
+    /// </summary>
+    public bool InFinancialStraits(int c)
+    {
+        var country = State.Countries[c];
+        foreach (var l in country.Finance.Loans)
+            if (l.Lender == LenderKind.Forced || l.Arrears > 0) return true;
+        return country.Treasury < country.LastExpenses && BestOffer(c, voluntaryOnly: true) == null;
+    }
+
+    /// <summary>Wages go unpaid: the crown has squeezed more forced loans from its subjects than they can give.</summary>
+    public bool TroopsUnpaid(int c)
+    {
+        var f = State.Countries[c].Finance;
+        return f.Loans.Count > 0 && DebtOf(c, LenderKind.Forced) > Math.Max(D.MinLoan, f.ForcedCapacity);
+    }
 
     /// <summary>Whether the AI should send an army home: well above its budget, in peace or when only forced loans remain.</summary>
     public bool AiShouldDisband(Country c, int regiments, int target)
@@ -966,7 +996,8 @@ public sealed partial class Simulation
         if (!AtWarAny(c.Id)) return regiments > target * 1.25 + 1 || (target == 0 && c.LastIncome < c.LastExpenses);
         // At war, only once the money has run out: forced loans, or no prudent credit left while running a deficit.
         bool broke = DebtOf(c.Id, LenderKind.Forced) > 0 || (AiCredit(c) <= D.MinLoan && c.LastIncome < c.LastExpenses && c.Treasury < c.LastExpenses);
-        return broke && regiments > target * 1.3 + 1;
+        // Broke: pay off men down to what the revenue can keep.
+        return broke;
     }
 
     /// <summary>The AI's monthly money decisions, taken through the same commands as the player's.</summary>

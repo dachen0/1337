@@ -75,6 +75,8 @@ public sealed class CrownFinance
 public sealed class Bank
 {
     public int Province;
+    /// <summary>Among the great banking towns this year and lending; otherwise it only collects what it is owed.</summary>
+    public bool Lending = true;
     /// <summary>Lending capital in gold (recomputed monthly from the town's trade, less its losses).</summary>
     public double Capacity;
 }

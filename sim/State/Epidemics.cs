@@ -1,0 +1,94 @@
+namespace Sim.State;
+
+/// <summary>
+/// Everything the epidemic system remembers between days. Sparse: only provinces with an active outbreak
+/// appear in <see cref="Active"/>; per-province arrays hold what persists after an outbreak (immunity,
+/// when it last struck and how hard). Lists are kept in a stable order and never stored in dictionaries,
+/// so iteration is deterministic and the whole thing round-trips through the save file.
+/// </summary>
+public sealed class EpidemicState
+{
+    /// <summary>Per-disease memory, indexed like <c>GameData.Diseases</c>.</summary>
+    public List<DiseaseState> Diseases = new();
+    /// <summary>Outbreaks in progress, in the order they started.</summary>
+    public List<Outbreak> Active = new();
+    /// <summary>Armies carrying an infection, sorted by army id.</summary>
+    public List<ArmyInfection> Armies = new();
+    /// <summary>One entry per (country, disease) with at least one active outbreak, for messages and tolls.</summary>
+    public List<CountryWave> Waves = new();
+    /// <summary>Countries whose ports turn away ships from infected places, sorted by id.</summary>
+    public List<int> Quarantine = new();
+}
+
+public sealed class DiseaseState
+{
+    public string Id = "";
+    /// <summary>True once the disease has spread beyond the place it was introduced (or is endemic).</summary>
+    public bool Established;
+    /// <summary>Day of the first introduction on the map, or -1.</summary>
+    public int FirstArrivalDay = -1;
+    public int FirstArrivalProvince = -1;
+    /// <summary>Thousands of people per province who survived the disease and are immune. Wanes, and births dilute it.</summary>
+    public double[] Immune = Array.Empty<double>();
+    /// <summary>Day the last outbreak in each province started (int.MinValue/2 if never).</summary>
+    public int[] LastStart = Array.Empty<int>();
+    /// <summary>Share of the population the last outbreak in each province has killed so far.</summary>
+    public double[] LastToll = Array.Empty<double>();
+    /// <summary>Susceptible share when the last outbreak started (scales the character mortality factor).</summary>
+    public double[] LastSeverity = Array.Empty<double>();
+    /// <summary>Countries the disease has ever reached (sorted), for "first time" messages.</summary>
+    public List<int> Reached = new();
+}
+
+/// <summary>How an outbreak was seeded.</summary>
+public enum OutbreakRoute { Outside = 0, Reservoir = 1, Land = 2, Sea = 3, Army = 4 }
+
+/// <summary>
+/// One disease running through one province. Shares are of the province's current population; the immune share
+/// comes from <see cref="DiseaseState.Immune"/>, and the rest is susceptible.
+/// </summary>
+public sealed class Outbreak
+{
+    public int Province;
+    public int Disease;
+    /// <summary>Owner when it started; its country wave collects the deaths.</summary>
+    public int Country = -1;
+    public int StartDay;
+    public OutbreakRoute Route;
+    /// <summary>Province it came from (-1 for introductions).</summary>
+    public int Source = -1;
+    /// <summary>Share of the population infectious now.</summary>
+    public double Infected;
+    public double PeakInfected;
+    public int PeakDay;
+    /// <summary>Population (thousands) and susceptible share when it started.</summary>
+    public double Pop0;
+    public double S0;
+    /// <summary>Thousands dead so far, in total and by pop class index.</summary>
+    public double Deaths;
+    public double[] DeathsByClass = Array.Empty<double>();
+    /// <summary>Thousands who were infected so far (dead or recovered).</summary>
+    public double Cases;
+}
+
+public sealed class ArmyInfection
+{
+    public int ArmyId;
+    public int Disease;
+    public int Until;
+    public double MenLost;
+}
+
+public sealed class CountryWave
+{
+    public int Country;
+    public int Disease;
+    public int StartDay;
+    /// <summary>Outbreaks of this wave still running in the country's provinces.</summary>
+    public int ActiveOutbreaks;
+    public int Provinces;
+    public double Deaths;
+    public double Pop0;
+    /// <summary>True once the arrival was announced (small outbreaks that fizzle stay quiet).</summary>
+    public bool Announced;
+}

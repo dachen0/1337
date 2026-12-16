@@ -1,0 +1,69 @@
+// Campaigning: seasons, supply, attrition, devastation and raiding (docs/design/campaigning.md,
+// docs/research/campaigning.md). Rates are per month unless named daily. Merged after 00_defines.json.
+{
+  "campaign_km_per_pixel": 1.6,                  // display only: 12 px/day of march at about 19 km a day
+  "campaign_lat_top": 70,                        // latitude of the top map row; south of 0 the seasons are reversed
+  "campaign_lat_bottom": -70,
+  "campaign_cold_lat": 20,                       // |latitude| where winters start to bite ...
+  "campaign_cold_span": 45,                      // ... and the band over which they reach full strength
+  "campaign_food_by_month": [0.6, 0.5, 0.45, 0.45, 0.6, 0.8, 1.0, 1.25, 1.3, 1.15, 0.9, 0.7], // food in barns and fields, Jan..Dec (harvest Aug-Sep, hungry gap Mar-May)
+  "campaign_winter_by_month": [1.0, 0.9, 0.5, 0.1, 0, 0, 0, 0, 0, 0.1, 0.4, 0.8], // winter severity at mid-latitudes, Jan..Dec
+  "campaign_mud_by_month": [0.1, 0.3, 0.7, 0.5, 0.2, 0, 0, 0, 0.1, 0.4, 0.6, 0.3], // rain and mud on the roads, Jan..Dec
+  "campaign_heat_by_month": [0, 0, 0, 0, 0.2, 0.5, 0.9, 1.0, 0.7, 0.3, 0, 0], // summer heat that breeds camp disease, Jan..Dec
+  "campaign_terrain_supply": { "farmland": 1.2, "forest": 0.8, "hills": 0.85, "mountains": 0.6, "marsh": 0.7, "desert": 0.5, "tundra": 0.6 }, // food per head by terrain (missing = 1)
+  "campaign_terrain_winter": { "mountains": 0.35, "hills": 0.1, "tundra": 0.2 }, // extra winter severity by terrain
+  "campaign_terrain_disease": { "marsh": 0.6, "desert": 0.3 }, // extra summer disease by terrain (marsh fevers)
+  "campaign_terrain_frost": { "marsh": 0.35, "tundra": 0.2 }, // frozen ground speeds marches in winter
+  "campaign_mud_slow": 0.3,
+  "campaign_snow_slow": 0.45,
+  "campaign_min_speed": 0.35,
+  "campaign_raid_speed": 0.6,                    // raiders spread out to burn and loot (1346: ~9-13 km/day)
+  "supply_friendly_per_head": 0.06,              // men fed per inhabitant per month in own land (bought surplus)
+  "supply_neighbor_per_head": 0.02,              // ... carted in from each own neighbouring province
+  "supply_forage_per_head": 0.3,                 // men fed per inhabitant per month by foraging (taking stocks)
+  "supply_purveyance": 0.5,                      // share of the realm surplus brought to own armies in own land at war
+  "supply_raid_forage": 1.5,                     // raiders take everything
+  "supply_sea_men": 3000,                        // men fed by ships when a port on an adjacent sea is held
+  "supply_base_men": 300,                        // carried in wagons and grazed
+  "supply_devastation_loss": 0.9,                // capacity lost at full devastation
+  "attrition_disease": 0.010,                    // camp disease per month for a 10,000-man army in the field
+  "attrition_disease_ref_men": 10000,
+  "attrition_disease_size_exp": 0.25,
+  "attrition_heat_disease": 0.5,
+  "attrition_camp_fouling_days": 60,
+  "attrition_camp_fouling_max": 1.5,
+  "attrition_siege_disease": 1.5,
+  "attrition_exposure": 0.06,                    // per month at full winter severity in the field
+  "attrition_siege_exposure": 1.5,
+  "attrition_hunger": 0.15,                      // per month per unit of load above capacity
+  "attrition_hunger_max_excess": 3,
+  "attrition_desertion": 0.005,                  // per month in the field
+  "attrition_debt_desertion": 3,
+  "attrition_low_morale_desertion": 2,
+  "attrition_home_disease": 0.2,
+  "attrition_home_exposure": 0.1,
+  "attrition_home_desertion": 0.1,
+  "attrition_max": 0.6,                          // cap on the total monthly loss
+  "hunger_morale_daily": 0.02,                   // share of max morale lost per day per unit of excess
+  "desert_share_disease": 0.15,                  // of each cause, the share who go home (the rest die)
+  "desert_share_exposure": 0.3,
+  "desert_share_hunger": 0.6,
+  "stragglers_return_monthly": 0.2,              // deserters and invalids rejoin the manpower pool
+  "devastation_forage": 0.3,                     // per month when foraging at full fresh capacity (scaled by what is left)
+  "devastation_occupied_forage": 0.5,
+  "devastation_requisition": 0.15,
+  "devastation_raid": 2.0,                       // per month for a raid at full strength
+  "devastation_raid_men_per_head": 0.1,          // raiders per inhabitant for full raid strength
+  "devastation_siege": 0.1,
+  "devastation_battle_daily": 0.01,
+  "devastation_recovery": 0.03,                  // share recovered per month (half-life ~2 years) ...
+  "devastation_recovery_flat": 0.002,            // ... plus this much
+  "devastation_output_loss": 0.8,                // output lost at full devastation (for the economy; see Devastation())
+  "devastation_harvest_loss": 0.5,               // share of the harvest lost at full devastation
+  "devastation_satisfaction": -0.2,
+  "plunder_per_pop": 0.1,                        // gold per 1k inhabitants per unit of devastation raided
+  "siege_store_days": 60,                        // garrison food at an average season, plus per fort level
+  "siege_store_days_per_fort_level": 45,
+  "siege_starvation": 1.0,                       // extra siege progress per day once stores are gone (ramps up)
+  "siege_starvation_ramp_days": 60
+}

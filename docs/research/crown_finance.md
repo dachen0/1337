@@ -103,6 +103,34 @@ The mint charged the bullion merchant a fee for coining: brassage plus seigniora
 | Defaults (162 crowns) | 0 | 33 by year 50, 100 by year 100 (crowns of 20+ provinces: about 0.4 per century) | About one every 50–100 years for great crowns (E) |
 | Debasements and restorations | 0 | 120 and 61 by year 50; 320 and 217 by year 100 | France: frequent in war, restored in peace |
 
+## On the merged code (plausibility harness, seeds 1–4, 100 years)
+
+`plausibility --years 100 --seeds 1,2,3,4`, after merging campaigning, epidemics and harvests. The plague and famines cut revenue by about two thirds over the century. The table compares `docs/reviews/plausibility_after_wave1.md` (before finance) with the final tuning.
+
+| Metric | Wave 1 | Finance | Target |
+|---|---|---|---|
+| econ.treasury_years | 18.3 | 0.35 | 0–1 |
+| war.army_share_war / peace / peak | 2.8% / 3.3% / 5.3% | 0.42% / 0.03% / 1.9% | 0.1–0.3% / ≤0.1% / 0.5–1% |
+| war.battle_deaths_per_1000 | 0.44 | 0.061 | 0.01–0.2 |
+| war.at_war_share | 19% | 28% | 20–70% |
+| econ.output_per_head | 1.08 | 1.04 | 0.8–1.2 |
+| econ.buildings_per_province | 3.86 | 2.16 | — |
+| finance.ordinary_cost_share | — | 67.6% | 60–95% |
+| finance.debt_years (all crowns) / median of indebted crowns | — | 0.39 / 0.75 | 0.1–1.5 / 0.3–3 |
+| finance.loan_rate | — | 14.6% | 6–35% |
+| finance.defaults_per_century (per realm) | — | 0.80 | 0.1–2 |
+| finance.debasements_per_century (per realm) | — | 1.3 | — |
+| finance.war_spending_with_loans | — | 4.4% (low) | 5–6% |
+
+What it took:
+- `regiment_upkeep` set to 7, the arrayed-foot rate. A crown now pays off men it cannot afford, the last regiment included, once its credit is gone.
+- The AI's war floor fades as its credit is used up.
+- The establishment falls within about 3 years, to at most 1.25× revenue.
+- Forced loans cost 15%.
+- The AI's own debt limit is 1 year of revenue.
+- The AI defaults and debases less often per month.
+- Only the 8 great banking towns make new loans.
+
 ## Gaps and unverified points
 
 - Rates for princes' short-term loans, and the 150% figure, are unverified.

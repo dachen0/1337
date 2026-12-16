@@ -37,10 +37,52 @@
   "assimilation_yearly": 0.01,
   "conversion_yearly": 0.008,
 
+  // Harvest, food, prices and famine (docs/design/harvests.md; sources in docs/research/harvests.md).
+  // Food is counted in rations: one ration feeds one person for a year at subsistence.
+  "harvest_month": 8,               // the harvest comes in on the 1st of this month; the food year runs to the next
+  "food_normal_ration": 1.3,        // rations a head eats in a plentiful year (above subsistence: ale, fodder, a better diet)
+  "harvest_variability": 0.2,       // standard deviation of a province's yield (English grain yields 1268-1480: CV 0.18-0.21)
+  "harvest_skew": 0.15,             // failures run deeper than bumper years run high
+  "harvest_cold_variability": 0.4,  // extra swing towards the poles (x1.4 at the pole, from half-way there)
+  "harvest_min": 0.1,
+  "harvest_max": 1.6,
+  "weather_persistence": 0.25,      // correlation with last year's weather (bad years come in runs: Bekar 2019)
+  "weather_large_scale": 1500,      // weather field feature sizes in map pixels (~1.6 km each)
+  "weather_regional_scale": 400,
+  "weather_large_weight": 0.7,      // weights of the large, regional and local parts of the weather
+  "weather_regional_weight": 0.55,
+  "weather_local_weight": 0.35,
+  "food_land_abundance": 0.5,       // food per worker x (1 + this x share of food jobs unfilled): more land per head
+  "food_store_base": 0.08,          // share of a year's need kept in store without granaries
+  "food_spoilage": 0.2,             // yearly loss of stored food
+  "food_price_elasticity": 0.4,     // price index = (supply / normal)^(-1/elasticity) (Davenant 0.4; medieval England 0.3-0.8)
+  "food_surplus_elasticity": 1.0,   // above the normal ration: surplus goes to ale and fodder, prices fall less steeply
+  "food_price_min": 0.4,
+  "food_price_max": 5.0,
+  "food_trade_land_cost": 0.025,    // share of the price per day of carting overland
+  "food_trade_sea_base": 0.08,      // loading, unloading and freight for a sea voyage
+  "food_trade_sea_per_zone": 0.03,  // and per extra sea zone crossed
+  "food_trade_sea_range": 2,        // sea zones crossed in one voyage at most (longer trade goes port to port)
+  "food_trade_border_cost": 0.08,   // tolls and staples when food crosses a border
+  "food_trade_land_capacity": 0.12, // most a land route carries in a year, as a share of the smaller end's need
+  "food_trade_sea_capacity": 0.3,
+  "food_trade_passes": 6,
+  "hunger_start": 1.0,              // yearly ration per head below which the poor go hungry
+  "hunger_full": 0.5,               // and at which everyone does
+  "famine_mortality": 0.15,         // extra yearly deaths at total hunger (x hunger squared x class vulnerability)
+  "famine_fertility": -0.02,        // yearly growth change at total hunger (fewer births)
+  "famine_satisfaction": -0.5,      // satisfaction target change at total hunger
+  "food_price_satisfaction": -0.1,  // per 100% the food price is above normal (up to +200%)
+  "famine_arrears": 0.5,            // share of the crown's take unpaid at total hunger
+  "famine_threshold": 0.25,         // hunger at which a province counts as in famine
+  "grain_gold_per_ration": 6,       // gold for 1,000 rations at a normal price (about £0.21 a ration: 3/4 quarter of wheat at 5.6s)
+  "grain_import_premium": 0.5,      // mark-up on grain the crown buys from abroad in a dearth
+  "remit_taxes_satisfaction": 0.1,  // satisfaction in famine provinces while the crown remits its taxes
+
   // Military
   "regiment_size": 1000,
   "regiment_cost": 10,
-  "regiment_upkeep": 1.0,            // gold/month per 1,000 men. Research: arrayed foot ~7, indentured ~31 (crown_finance.md)
+  "regiment_upkeep": 7.0,            // gold/month per 1,000 men. Research: arrayed foot ~7, indentured ~31 (crown_finance.md)
   "base_morale": 3.0,
   "recruit_morale": 0.5,            // fraction of max morale new regiments start with
   "morale_recovery_daily": 0.03,
