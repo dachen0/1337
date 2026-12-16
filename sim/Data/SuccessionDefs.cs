@@ -50,12 +50,20 @@ public sealed class SuccessionWarRules
     public double WaitMargin = 5;
     public double GrievanceWeight = 0.5;
     public double HouseMemoryWeight = 1;
+    /// <summary>An anointed king's hold on lords sworn to him, × (1 + the lord's honour); not for a provisional heir.</summary>
+    public double Fealty = 25;
 
     // ---------------------------------------------------------------- usurpation and deposition
     public double ClaimantMinClaim = 30;
     public double RiseShare = 0.35, RiseShareForeign = 0.25;
     public double RiseRate = 0.05;
     public double DeposeShare = 0.7;
+    /// <summary>Deposition without a war needs a weakness at least this bad (a minor, madness, captivity, defeat, a usurper's title).</summary>
+    public double DeposeWeakness = -10;
+    /// <summary>Monthly chance that lords so set against a weak king act together (1327, 1399).</summary>
+    public double DeposeRate = 0.04;
+    /// <summary>Years after an accession before a claimant tests the new king (his party is still in arms around him).</summary>
+    public double SettleYears = 2;
     public double VulnerableMinor = -15, VulnerableMad = -25, VulnerableIll = -10, VulnerableCaptive = -30;
     public double VulnerableDefeated = -10, VulnerableUsurper = -10, VulnerableNoSon = -5;
     public double DefeatedYears = 3;
@@ -142,6 +150,8 @@ public static class SuccessionData
         Share("rival_backing", r.RivalBacking);
         Share("rise_share", r.RiseShare);
         Share("depose_share", r.DeposeShare);
+        Share("depose_rate", r.DeposeRate);
+        if (r.SettleYears < 0) errors.Add($"{at}: settle_years must not be negative");
         Share("crown_aim_share", r.CrownAimShare);
         Share("deposed_prison", r.DeposedPrison);
         Share("deposed_killed", r.DeposedKilled);

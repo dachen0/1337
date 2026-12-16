@@ -59,6 +59,7 @@
   "wait_margin": 5,                 // a lord of low honour with two candidates this close waits to see who wins
   "grievance_weight": 0.5,          // grievances against the crown count against the incumbent
   "house_memory_weight": 1,
+  "fealty": 25,                     // the oath to an anointed king: lords broke it rarely and late (1327, 1399 came after years of grievance)
 
   // Usurpation and deposition: a claimant weighs the lords' backing against a weakened incumbent. Deposition or
   // domestic murder: 0.7% a ruler-year under primogeniture, 2.8% otherwise; about 1.4 a realm-century (research §B).
@@ -67,6 +68,9 @@
   "rise_share_foreign": 0.25,       // a pretender with foreign troops behind him rises on less (1399, 1485)
   "rise_rate": 0.05,                // monthly chance at full backing, scaled by how far above rise_share
   "depose_share": 0.7,              // abandoned by seven lords in ten, a king is deposed without a battle (1327, 1399)
+  "depose_weakness": -10,           // only a weak king: a minor, mad, captive, defeated or a usurper (not merely sonless)
+  "depose_rate": 0.04,              // monthly: the lords must act together; Edward II's fall took two years of crisis
+  "settle_years": 2,                // a new king's party is in arms around him (Henry IV's first rising came in 1400)
   "vulnerable_minor": -15,
   "vulnerable_mad": -25,
   "vulnerable_ill": -10,

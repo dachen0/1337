@@ -143,6 +143,15 @@ public sealed partial class Simulation
         return p[2];
     }
 
+    /// <summary>The ruler is anointed: crowned before today and not the provisional heir of an open contest.</summary>
+    bool Anointed(int realm, Character c)
+    {
+        var country = State.Countries[realm];
+        if (country.Ruler != c.Id || country.Reigns.Count == 0 || country.Reigns[^1].Start >= State.Day) return false;
+        foreach (var ct in Sx.Contests) if (ct.Realm == realm && ct.Outcome == ContestOutcome.Open) return false;
+        return true;
+    }
+
     /// <summary>The incumbent of a contest at a death is crowned provisionally, not anointed: his claim counts no coronation.</summary>
     Character? ContestCrowned(int realm, Character? inc)
     {
@@ -182,6 +191,7 @@ public sealed partial class Simulation
         Add(b == null ? "" : $"His claim ({claim:F0})", claim * Math.Clamp(r.ClaimHonourBase + honour, 0.2, 1.5));
         bool ofLine = isInc || (line.From.House >= 0 && c.House == line.From.House);
         if (ofLine) Add(b == null ? "" : isInc ? "Loyal to the crown" : "Loyal to the late king's line", l.Loyalty * r.LineLoyalty);
+        if (isInc && Anointed(realm, c)) Add("Sworn to the anointed king", r.Fealty * Math.Clamp(1 + honour, 0.5, 1.5));
         if (head != null)
         {
             if (head.House >= 0 && head.House == c.House) Add("His own house", r.OwnHouse);
@@ -752,6 +762,7 @@ public sealed partial class Simulation
         if (RisingOf(realm) != null || BusyCrown(realm)) return;
         var ruler = RulerOf(realm);
         if (ruler == null || LordsOf(realm).Count == 0) return;
+        if (country.Reigns.Count > 0 && State.Day - country.Reigns[^1].Start < SR.SettleYears * 365) return;
         var vb = Vulnerability(realm, ruler, null);
         bool pressed = false;
         foreach (var cl in Sx.Claims) if (cl.Realm == realm && cl.Pressed && ClaimLive(cl)) { pressed = true; break; }
@@ -760,7 +771,7 @@ public sealed partial class Simulation
         if (claimant == null) return;
         var res = Choose(realm, new List<int> { ruler.Id, claimant.Id }, ruler.Id, line: line, vulnerable: true, keepLeans: true);
         double share = res.ShareOf(claimant.Id);
-        if (share >= SR.DeposeShare)
+        if (share >= SR.DeposeShare && vb <= SR.DeposeWeakness && Driven(claimant, realm) && Rng.Chance(SR.DeposeRate))
         {
             Sx.Stats.DepositionsWithoutWar++;
             foreach (var lean in res.Leans)
