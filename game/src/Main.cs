@@ -650,7 +650,14 @@ public partial class Main : Node
             var cap = Sim.Map.Provinces[Sim.C(Player).Capital];
             Camera.FocusOn(new Vector2(cap.CenterX, cap.CenterY));
         }
-        if (args.TryGetValue("select", out var sel)) SelectProvince(int.Parse(sel));
+        if (args.TryGetValue("select", out var sel))
+        {
+            // A province id, or "capital" for the played (or menu) country's capital.
+            int c = Player >= 0 ? Player : MenuCountry;
+            int p = sel == "capital" ? (c >= 0 ? Sim.C(c).Capital : -1) : int.TryParse(sel, out var id) ? id : -1;
+            if (p >= 0 && p < Sim.Map.Count) SelectProvince(p);
+            else GD.PushWarning($"--select: no province '{sel}'");
+        }
         if (args.ContainsKey("select-army") && Player >= 0)
         {
             var a = Sim.ArmiesOf(Player).FirstOrDefault();
