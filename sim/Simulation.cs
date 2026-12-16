@@ -112,6 +112,7 @@ public sealed partial class Simulation
                 sim.CreateArmy(i, a.Location, a.Regiments, 1.0);
 
         sim.InitHarvest();
+        sim.InitSea(); // the sea (Sea.cs): ports' shipping; before the markets' warm-up, which reads it but moves no ship
         sim.InitMarkets(); // markets (Markets.cs): nothing unless markets_enabled
         // Settle satisfaction at its target and fill caches so the first month is not a jump.
         for (int p = 0; p < st.Provinces.Length; p++)
@@ -139,6 +140,7 @@ public sealed partial class Simulation
         var date = Date;
         Run("construction", DailyConstruction);
         Run("movement", MoveArmies);
+        if (SeaOn) Run("fleets", DailyFleets); // the sea (SeaFleets.cs): sailing, storms, landings, raids, command, naval battle
         Run("battles", ProcessBattles);
         Run("sieges", ProcessSieges);
         Run("army_recovery", DailyArmyRecovery);
@@ -204,6 +206,7 @@ public sealed partial class Simulation
         Run("monthly_population", MonthlyPopulation);
         Run("monthly_economy", MonthlyEconomy);
         Run("finance", MonthlyFinance);
+        if (SeaOn) Run("sea", MonthlySea); // the sea (Sea.cs): ports' shipping, piracy, galleys' pay
         Run("reinforce", ReinforceArmies);
         Run("stray_control", FixStrayControl);
         Run("characters", MonthlyCharacters);
@@ -256,7 +259,7 @@ public sealed partial class Simulation
         if (armiesDirty)
         {
             foreach (var l in armiesAt) l.Clear();
-            foreach (var a in State.Armies) armiesAt[a.Location].Add(a);
+            foreach (var a in State.Armies) if (a.Fleet == 0) armiesAt[a.Location].Add(a); // aboard a fleet: at sea (Sea.cs)
             armiesDirty = false;
         }
         return armiesAt[province];
