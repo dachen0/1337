@@ -285,8 +285,11 @@ public sealed partial class Simulation
         double army = ArmyUpkeep(c);
         double buildings = 0;
         foreach (int p in ProvincesOf(c))
+        {
+            if (State.Provinces[p].Holder >= 0) continue; // lords keep up their own buildings
             foreach (var id in State.Provinces[p].Buildings)
                 if (Data.Buildings.TryGet(id, out var bd)) buildings += bd.Upkeep;
+        }
         var country = State.Countries[c];
         double interest = country.Treasury < 0 ? -country.Treasury * D.DebtInterest : 0;
         b?.Add("Army upkeep", army);
@@ -349,7 +352,7 @@ public sealed partial class Simulation
         if (b.CoastalOnly && !pd.Coastal) return "Requires a coastal province";
         if (b.Terrain.Count > 0 && !b.Terrain.Contains(pd.Terrain)) return $"Requires terrain: {string.Join(", ", b.Terrain)}";
         if (checkMoney && State.Countries[c].Treasury < BuildCost(c, b)) return $"Not enough gold (need {BuildCost(c, b):F0})";
-        return null;
+        return RealmCannotBuild(c, p, b);
     }
 
     void DailyConstruction()

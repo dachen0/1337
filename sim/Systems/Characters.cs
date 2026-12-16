@@ -110,6 +110,7 @@ public sealed partial class Simulation
             Culture = culture, Religion = religion, Country = country,
         };
         State.Characters.Add(c);
+        IndexCharacter(c);
         var h = HouseById(house);
         if (h != null)
         {
@@ -385,6 +386,7 @@ public sealed partial class Simulation
     public bool IsDistantCadet(Character c)
     {
         var house = HouseById(c.House);
+        if (house != null && !house.Ruled && HeldLordship(house.Id)) return IsLordCadet(c);
         var head = house != null ? Ch(house.Head) : null;
         if (head == null || head.Id == c.Id) return false;
         var line = new HashSet<int>();
@@ -406,7 +408,7 @@ public sealed partial class Simulation
         bool royal = RoyalOf(c) >= 0;
         Character? best = null;
         double bestScore = double.MinValue;
-        foreach (var o in State.Characters)
+        foreach (var o in MatchPool(c.Country, near))
         {
             if (!o.Alive || o.Female == c.Female || o.Spouse >= 0 || o.House < 0 || o.House == c.House || o.Church || o.Religion != c.Religion) continue;
             double score;
@@ -419,6 +421,8 @@ public sealed partial class Simulation
             int gap = manAge - womanAge;
             if (gap < -m.MaxYoungerHusband || gap > m.MaxOlderHusband) continue;
             if (CloseKin(c, o)) continue;
+            // Men the record does not follow into marriage (distant cadets, lords' younger sons) are not chosen either.
+            if (!o.Female && IsDistantCadet(o)) continue;
             if ((RoyalOf(o) >= 0) == royal) score += 1;
             score -= Math.Abs(gap - m.PreferredGap) / 10.0;
             score += Rng.NextDouble();
@@ -499,6 +503,7 @@ public sealed partial class Simulation
     {
         if (c.Country == country) return;
         c.Country = country;
+        IndexCharacter(c);
         foreach (var a in State.Armies) if (a.Commander == c.Id) a.Commander = -1;
     }
 
@@ -636,6 +641,7 @@ public sealed partial class Simulation
             Post(MessageKind.Info, next != null ? $"{NameOf(next)} is now regent of {country.Name}." : $"A council now governs {country.Name} for its young ruler.", country.Id);
         }
         if (house != null && house.Head == c.Id) UpdateHead(house, c);
+        if (house != null) RealmOnHeadDied(c, house);
     }
 
     void UpdateHead(House h, Character dead)
@@ -970,7 +976,7 @@ public sealed partial class Simulation
         country.Minority = false;
         if (conqueror >= 0 && conqueror != country.Id)
         {
-            foreach (var c in State.Characters) if (c.Alive && c.Country == country.Id) c.Country = conqueror;
+            foreach (var c in State.Characters) if (c.Alive && c.Country == country.Id) { c.Country = conqueror; IndexCharacter(c); }
             foreach (var h in State.Houses) if (h.Realm == country.Id) h.Realm = conqueror;
         }
         rulerVersion++;

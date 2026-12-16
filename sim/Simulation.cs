@@ -134,6 +134,7 @@ public sealed partial class Simulation
         Run("battles", ProcessBattles);
         Run("sieges", ProcessSieges);
         Run("army_recovery", DailyArmyRecovery);
+        Run("realm_sync", DailyRealm);
         Run("events", RunDueEvents);
         if (date.IsFirstOfMonth) MonthlyUpdate();
         if (date.IsFirstOfYear) Run("yearly_population", YearlyUpdate);
@@ -180,6 +181,8 @@ public sealed partial class Simulation
             case EventKind.CharacterYearly: OnCharacterYearly(e.A); break;
             case EventKind.CharacterDeath: OnCharacterDeathEvent(e.A, (DeathCause)e.B); break;
             case EventKind.CharacterBirth: OnCharacterBirth(e.A, e.B); break;
+            case EventKind.LordThink: RunTimed("realm_lords", e.A, OnLordThink); break;
+            case EventKind.GripRecompute: RunTimed("realm_crowns", e.A, OnRealmMonth); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }
