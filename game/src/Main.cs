@@ -186,6 +186,7 @@ public partial class Main : Node
         Map.Bind(newSim);
         SelectedProvince = SelectedArmy = HoverProvince = -1;
         Map.SetSelected(-1);
+        Hud.Characters.Close(); // it holds a character id of the previous game
         shownOffers.Clear();
         toastSerial = newSim.MessageSerial;
         gameOverShown = false;
@@ -351,8 +352,8 @@ public partial class Main : Node
         if (worker != null || !WantsWorker) return;
         var s = sim;
         int pc = s.State.PlayerCountry;
-        int seenMessages = s.Messages.Count;
-        int seenOffers = s.State.Offers.Count;
+        int seenMessages = s.MessageSerial;
+        int seenOffers = s.State.NextOfferId;
         stopWorker = false;
         workerStartedLastFrame = true;
         worker = Task.Run(() =>
@@ -371,20 +372,20 @@ public partial class Main : Node
 
     /// <summary>
     /// True when something happened that the player must see before time goes on (a war declared on them,
-    /// a peace offer, their country's end). Runs on the worker; reads only the simulation.
+    /// a peace offer, their country's end). Runs on the worker; reads only the simulation. Tracks the last message
+    /// serial and offer id seen, not list counts: the message log is trimmed and offers are removed.
     /// </summary>
     static bool NeedsAttention(Simulation s, int pc, ref int seenMessages, ref int seenOffers)
     {
         if (pc < 0) return false;
         bool stop = false;
         var msgs = s.Messages;
-        for (int i = seenMessages; i < msgs.Count; i++)
+        for (int i = msgs.Count - 1; i >= 0 && msgs[i].Serial > seenMessages; i--)
             if (msgs[i].Kind == MessageKind.War && msgs[i].Countries.Contains(pc)) stop = true;
-        seenMessages = msgs.Count;
-        var offers = s.State.Offers;
-        for (int i = seenOffers; i < offers.Count; i++)
-            if (offers[i].To == pc) stop = true;
-        seenOffers = offers.Count;
+        seenMessages = s.MessageSerial;
+        foreach (var o in s.State.Offers)
+            if (o.Id >= seenOffers && o.To == pc) stop = true;
+        seenOffers = s.State.NextOfferId;
         return stop || !s.C(pc).Alive;
     }
 
@@ -416,6 +417,7 @@ public partial class Main : Node
         UpdateHover();
         bool running = !Paused && !InMenu && ModalCount == 0;
         if (running)
+        try
         {
             int ticks = 0;
             double spd = SecondsPerDay[Speed - 1];
@@ -445,6 +447,11 @@ public partial class Main : Node
                 }
             }
             if (ticks > 0) Hud.MarkDirty();
+        }
+        catch (Exception e)
+        {
+            // Shown and paused on the next frame, as for an error on the worker.
+            workerError = e;
         }
         if (SelectedArmy >= 0 && Sim.FindArmy(SelectedArmy) == null) SelectArmy(-1);
         Perf.End("main.process", perf);
