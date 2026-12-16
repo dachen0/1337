@@ -21,6 +21,7 @@ try
         "run" => Run(),
         "validate" => Validate(),
         "campaign-probe" => CampaignProbe(),
+        "geogen" => GeoGenCommand.Run(opts, root, dataDir),
         _ => Help(),
     };
 }
@@ -50,6 +51,11 @@ int Help()
           campaign-probe
                    Attrition rates of a 10,000-man army by month, in friendly and hostile land,
                    within and above supply, and besieging (calibration against the design targets).
+
+          geogen   [--seed 1337] [--mods a,b] [--out file.json] [--preview file.png] [--preview-scale 4]
+                   [--minor-flow 20] [--navigable-flow 60] [--great-flow 600]
+                   Derive map/geography.json (climate, rivers, harbours, relief, passes, town sites) from
+                   the existing province map and heightmap, without changing them.
 
           validate [--mods a,b]
                    Load all data (and mods) and report every problem found.
