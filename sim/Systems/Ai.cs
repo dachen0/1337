@@ -93,14 +93,14 @@ public sealed class Ai
             var (aim, provinces) = ChooseAim(c, n);
             if (s.CannotDeclareWar(c.Id, n, aim, provinces) != null) continue;
             bool just = !truce && s.IsJustified(c.Id, n, aim, provinces);
-            if (!just && c.Aggressiveness < 1) continue;
+            if (!just && c.Aggressiveness < D.AiUnjustWarAggressiveness) continue;
             var (atts, defs) = s.ExpectedAllies(c.Id, n, just);
             double ours = mine, theirs = s.Strength(n) / (1 + 0.5 * s.WarsOf(n).Count);
             foreach (var x in atts) ours += x.Chance * s.Strength(x.Country);
             foreach (var x in defs) theirs += x.Chance * s.Strength(x.Country) / (1 + 0.5 * s.WarsOf(x.Country).Count);
             double ratio = ours / Math.Max(500, theirs);
             // A just cause (a claim, a wrong to avenge) is worth fighting for against a match; a bare conquest is not.
-            double need = D.AiWarRatio / c.Aggressiveness * (truce ? 2 : 1) * (just ? 0.7 : 1.3);
+            double need = D.AiWarRatio / c.Aggressiveness * (truce ? 2 : 1) * (just ? D.AiJustWarRatioFactor : 1.3);
             if (ratio < need) continue;
             double gain = provinces.Length > 0 ? provinces.Sum(s.ProvinceValue) : 0.3 * s.RealmValue(n);
             // Rulers fought over claims and grudges more than over weakness: the odds only need to be good enough.
@@ -177,6 +177,8 @@ public sealed class Ai
             if (c.Treasury < 0) weary += 0.3;
             if (c.MaxManpower > 0 && c.Manpower < 0.3 * c.MaxManpower) weary += 0.15;
             if (ws < -10) weary += 0.1;
+            // An attacker that has not taken what it came for after a year loses heart.
+            if (attacker && w.AimScore < 0) weary += 0.1;
             if (s.Rng.Chance(Math.Min(0.6, weary)) || months >= 72)
                 s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, Array.Empty<int>(), 0));
         }

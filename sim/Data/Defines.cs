@@ -145,4 +145,6 @@ public sealed class Defines
     public int AiMaxAlliances = 3;
     /// <summary>How much an AI ruler values a just war over an unjust one (multiplies the target's worth).</summary>
     public double AiUnjustWarFactor = 0.35;
+    public double AiUnjustWarAggressiveness = 1.2;
+    public double AiJustWarRatioFactor = 0.4;
 }
