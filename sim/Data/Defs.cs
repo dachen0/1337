@@ -264,6 +264,8 @@ public sealed class DiseaseDef : Def
     /// by the share already immune in later waves). On top of the multiplier above.
     /// </summary>
     public double CharacterDeathChance = 0;
+    /// <summary>The chance scales with the susceptible share to this power: above 1, the first wave kills far more of the great than later ones.</summary>
+    public double CharacterSeverityPower = 1;
     /// <summary>Announce an outbreak in a country once it has killed this many thousands.</summary>
     public double MessageMinDeaths = 0.1;
 }

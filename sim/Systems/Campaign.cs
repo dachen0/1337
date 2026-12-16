@@ -37,40 +37,65 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ seasons
 
+    // Climate comes from Geography.cs. With geo_campaign_climate (and a geography file) the tables below are filled
+    // from the climate layer; otherwise from the map rows, as before (RowLatitude, RowColdness).
     double[] coldness = Array.Empty<double>();
     bool[] southern = Array.Empty<bool>();
     double[] terrSupply = Array.Empty<double>(), terrWinter = Array.Empty<double>(),
              terrDisease = Array.Empty<double>(), terrFrost = Array.Empty<double>();
+    // Climate mode only, per province × month (Jan..Dec): winter severity with high ground, food in barns, food armies
+    // find; and the deserts off the rivers, where the fields hold nothing in any season.
+    double[] climWinter = Array.Empty<double>(), climStores = Array.Empty<double>(), climFood = Array.Empty<double>();
+    bool[] barren = Array.Empty<bool>();
 
     void EnsureCampaignTables()
     {
         if (coldness.Length == Map.Count) return;
-        coldness = new double[Map.Count];
-        southern = new bool[Map.Count];
+        bool climate = CampaignClimate;
+        var cold = new double[Map.Count];
+        var south = new bool[Map.Count];
         for (int p = 0; p < Map.Count; p++)
         {
-            double lat = Latitude(p);
-            southern[p] = lat < 0;
-            coldness[p] = Math.Clamp((Math.Abs(lat) - D.CampaignColdLat) / Math.Max(1, D.CampaignColdSpan), 0, 1);
+            south[p] = (climate ? Latitude(p) : RowLatitude(p)) < 0;
+            cold[p] = climate ? Coldness(p) : RowColdness(p);
         }
         int nt = Data.Terrains.Count;
         terrSupply = new double[nt]; terrWinter = new double[nt]; terrDisease = new double[nt]; terrFrost = new double[nt];
+        var winterTable = climate ? D.GeoTerrainWinter : D.CampaignTerrainWinter;
         for (int t = 0; t < nt; t++)
         {
             string id = Data.Terrains[t].Id;
             terrSupply[t] = D.CampaignTerrainSupply.TryGetValue(id, out var v) ? v : 1;
-            terrWinter[t] = D.CampaignTerrainWinter.TryGetValue(id, out v) ? v : 0;
+            terrWinter[t] = winterTable.TryGetValue(id, out v) ? v : 0;
             terrDisease[t] = D.CampaignTerrainDisease.TryGetValue(id, out v) ? v : 0;
             terrFrost[t] = D.CampaignTerrainFrost.TryGetValue(id, out v) ? v : 0;
         }
+        southern = south;
+        if (climate)
+        {
+            climWinter = new double[Map.Count * 12];
+            climStores = new double[Map.Count * 12];
+            climFood = new double[Map.Count * 12];
+            barren = new bool[Map.Count];
+            for (int p = 0; p < Map.Count; p++)
+            {
+                double high = terrWinter[Map.Provinces[p].TerrainIndex];
+                // The food table is written for a harvest in harvest_month: turn it to this province's harvest (without
+                // geo_harvest_climate, half a year later south of the equator, as without the climate layer).
+                int shift = HarvestClimate ? HarvestMonth(p) - D.HarvestMonth : south[p] ? 6 : 0;
+                bool desert = barren[p] = ClimateOf(p) == "desert" && !Irrigated(p);
+                for (int m = 0; m < 12; m++)
+                {
+                    climWinter[p * 12 + m] = WinterSeverity(p, m + 1, high);
+                    double t = D.CampaignFoodByMonth.Length == 12 ? D.CampaignFoodByMonth[((m - shift) % 12 + 12) % 12] : 1;
+                    double stores = Math.Max(0.15, 1 + (t - 1) * (0.5 + cold[p]));
+                    climStores[p * 12 + m] = stores;
+                    climFood[p * 12 + m] = desert ? D.GeoDesertForage : stores;
+                }
+            }
+        }
+        coldness = cold;
     }
-
-    /// <summary>Degrees north (negative: south) of a province's centre, from its map row.</summary>
-    public double Latitude(int p) =>
-        D.CampaignLatTop + (D.CampaignLatBottom - D.CampaignLatTop) * (Map.Provinces[p].CenterY + 0.5) / Math.Max(1, Map.Height);
-
-    /// <summary>0 in the warm south (mild winters) .. 1 in the far north (long, hard winters).</summary>
-    public double Coldness(int p) { EnsureCampaignTables(); return coldness[p]; }
 
     /// <summary>Index 0..11 into the month tables, shifted by half a year south of the equator.</summary>
     int SeasonMonth(int p, int day)
@@ -85,24 +110,51 @@ public sealed partial class Simulation
     /// <summary>Food in barns and fields relative to an average month: high after the harvest, lowest in spring.</summary>
     public double SeasonFood(int p) => SeasonFood(p, State.Day);
 
+    /// <summary>
+    /// Food an army can buy or forage relative to an average month: high after the harvest, lowest before the next.
+    /// With the climate layer the year turns on the province's own harvest month, swings more where winters are
+    /// hard, and a desert without a river has nothing in its fields at any season (geo_desert_forage).
+    /// </summary>
     public double SeasonFood(int p, int day)
     {
         EnsureCampaignTables();
+        if (CampaignClimate) return climFood[p * 12 + new Date(day).Month - 1];
         double t = D.CampaignFoodByMonth.Length == 12 ? D.CampaignFoodByMonth[SeasonMonth(p, day)] : 1;
         return Math.Max(0.15, 1 + (t - 1) * (0.5 + coldness[p]));
     }
 
-    /// <summary>0..1: how hard winter is here now (snow, cold, short days). Worse in the north and the mountains.</summary>
+    /// <summary>Food in barns relative to an average month (fuller after the harvest): what a garrison lays in.</summary>
+    public double SeasonStores(int p, int day)
+    {
+        EnsureCampaignTables();
+        return CampaignClimate ? climStores[p * 12 + new Date(day).Month - 1] : SeasonFood(p, day);
+    }
+
+    /// <summary>Food in the leanest month (<paramref name="leanFood"/> is the lowest of campaign_food_by_month).</summary>
+    double LeanFood(int p, double leanFood)
+    {
+        if (CampaignClimate && barren[p]) return D.GeoDesertForage;
+        return Math.Max(0.15, 1 + (leanFood - 1) * (0.5 + coldness[p]));
+    }
+
+    /// <summary>
+    /// 0..1: how hard winter is here now (snow, cold, wet, short days). From the month's temperature with the
+    /// climate layer (long in the far north, none in the tropics), worse on high ground; else from the map row.
+    /// </summary>
     public double SeasonWinter(int p)
     {
         EnsureCampaignTables();
+        if (CampaignClimate) return climWinter[p * 12 + Date.Month - 1];
         double t = Table(D.CampaignWinterByMonth, SeasonMonth(p, State.Day));
         return Math.Clamp(t * (0.15 + 1.1 * coldness[p] + terrWinter[Map.Provinces[p].TerrainIndex]), 0, 1);
     }
 
-    /// <summary>0..1.3: summer heat, which breeds camp disease; stronger in the south.</summary>
-    public double SeasonHeat(int p) =>
-        Table(D.CampaignHeatByMonth, SeasonMonth(p, State.Day)) * Math.Clamp(1.3 - Coldness(p), 0.3, 1.3);
+    /// <summary>0..1.3: summer heat, which breeds camp disease; stronger where winters are mild.</summary>
+    public double SeasonHeat(int p)
+    {
+        EnsureCampaignTables();
+        return Table(D.CampaignHeatByMonth, SeasonMonth(p, State.Day)) * Math.Clamp(1.3 - coldness[p], 0.3, 1.3);
+    }
 
     /// <summary>0..1: rain and mud on the roads.</summary>
     public double SeasonMud(int p) => Table(D.CampaignMudByMonth, SeasonMonth(p, State.Day));
@@ -211,7 +263,7 @@ public sealed partial class Simulation
             if (Map.Provinces[n].Sea || !SuppliesAsFriend(n, country)) continue;
             nb += TotalPop(n) * 1000 * D.SupplyNeighborPerHead * (1 - State.Provinces[n].Devastation * D.SupplyDevastationLoss);
         }
-        nb *= food;
+        nb *= SeasonStores(p, State.Day); // carted from barns: a desert's empty fields do not empty its neighbours'
         if (nb > 0) b?.Add("Carted from our neighbouring provinces", nb);
         if (friendly)
         {
@@ -254,7 +306,7 @@ public sealed partial class Simulation
         foreach (double v in D.CampaignFoodByMonth) leanFood = Math.Min(leanFood, v);
         double men = 0;
         foreach (int p in ProvincesOf(country))
-            if (SuppliesAsFriend(p, country)) men += RealmShare(p, lean ? Math.Max(0.15, 1 + (leanFood - 1) * (0.5 + coldness[p])) : SeasonFood(p));
+            if (SuppliesAsFriend(p, country)) men += RealmShare(p, lean ? LeanFood(p, leanFood) : SeasonFood(p));
         return men;
     }
 
@@ -478,7 +530,7 @@ public sealed partial class Simulation
     {
         EnsureCampaignTables();
         var ps = State.Provinces[p];
-        return (D.SiegeStoreDays + FortLevel(p) * D.SiegeStoreDaysPerFortLevel) * SeasonFood(p, ps.SiegeStartDay)
+        return (D.SiegeStoreDays + FortLevel(p) * D.SiegeStoreDaysPerFortLevel) * SeasonStores(p, ps.SiegeStartDay)
                * (1 - 0.3 * ps.Devastation);
     }
 

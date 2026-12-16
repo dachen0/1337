@@ -87,38 +87,39 @@ Confidence:
 
 ## Calibration against R3
 
-AI-only runs from 1337, 100 years, after merging `realism` with campaigning, harvests, epidemics and crown finance.
+AI-only runs from 1337, 100 years, after merging `realism` with campaigning, harvests, epidemics, crown finance and climate.
 The harness figures are the means of seeds 1–4 (`plausibility --years 100`), with targets from
 `data/plausibility/10_war.json`. "Before" is `docs/reviews/plausibility_after_finance.md`: the same world with the
 two-party wars of the MVP. The CLI line is seed 1 (`run --years 100 --check`).
 
 | measure | R3 target (range) | before | now | verdict |
 |---|---|---|---|---|
-| wars a major power enters per decade | 2.0 (1.2–5) | 0.96 | 0.99 | low |
-| wars a minor power enters per decade | 0.4 (0.1–0.9) | 1.10 | 0.77 | ok |
-| share of years at war, majors | 65% (50–90%) | 34% | 25% | low |
+| wars a major power enters per decade | 2.0 (1.2–5) | 0.96 | 0.96 | low |
+| wars a minor power enters per decade | 0.4 (0.1–0.9) | 1.10 | 0.78 | ok |
+| share of years at war, majors | 65% (50–90%) | 34% | 23% | low |
 | share of years at war, minors | 15% (5–35%) | 35% | 19% | ok |
-| length 0 / 1 / 2–4 / 5–9 / 10+ years (end year − start year) | 34 / 20 / 26 / 12 / 9% | 15 / 15 / 70 / 0 / 0% | 27 / 36 / 29 / 8.5 / 0.6% | year 1 high, no long tail; the rest ok |
-| median / mean length | 1 / 3.1 years | 4 / 2.85 | 1 / 1.76 | median ok, mean low |
-| declared April–September | 69% (60–80%) | 51% | 73% | ok |
-| no land changing hands | 60% (45–70%) | 68% | 74% | slightly high |
+| length 0 / 1 / 2–4 / 5–9 / 10+ years (end year − start year) | 34 / 20 / 26 / 12 / 9% | 15 / 15 / 70 / 0 / 0% | 27 / 36 / 28.5 / 8 / 0.4% | year 1 high, no long tail; the rest ok |
+| median / mean length | 1 / 3.1 years | 4 / 2.85 | 1 / 1.70 | median ok, mean low |
+| declared April–September | 69% (60–80%) | 51% | 75% | ok |
+| no land changing hands | 60% (45–70%) | 68% | 69.5% | ok |
 | provinces per transfer | 2 (1–3) | 2.5 | 2.2 | ok |
-| land changing owner per decade | 5% (1–10%) | 1.8% | 0.8% | low |
-| wars ending with a party annexed | 10% (5–15%) | 2.2% | 2.0% | low |
+| land changing owner per decade | 5% (1–10%) | 1.8% | 0.9% | low |
+| wars ending with a party annexed | 10% (5–15%) | 2.2% | 2.1% | low |
 | countries surviving a century | 74% (61–82%) | 91% | 94% | high |
 | largest realm's share | 6% (2–12%) | 2.7% | 2.5% | ok, no blobbing |
-| peace with a payment | 25% (15–35%) | not measured | 22% | ok |
-| truce term | 2 years (0.75–5) | 5.0 | 3.6 | ok |
-| truces broken per truce-year | 0.08 (0.05–0.15) | not measured | 0.0003 | low (see below) |
-| calls to arms honoured (seed 1) | 50–75% (Leeds et al. 74.5%; Berkemeier and Fuhrmann 50%) | – | 74% of 412 without an excuse; 54 excused | ok |
-| wars with allies on a side (seed 1) | – | 0 | 41% | – |
-| unjust wars (seed 1) | rare (R3 §6) | – | 25 of 473 (5%) | ok |
+| peace with a payment | 25% (15–35%) | not measured | 27% | ok |
+| truce term | 2 years (0.75–5) | 5.0 | 3.7 | ok |
+| truces broken per truce-year | 0.08 (0.05–0.15) | not measured | 0.0001 | low (see below) |
+| calls to arms honoured (seed 1) | 50–75% (Leeds et al. 74.5%; Berkemeier and Fuhrmann 50%) | – | 78% of 451 without an excuse; 64 excused | ok |
+| wars with allies on a side (seed 1) | – | 0 | 48% | – |
+| unjust wars (seed 1) | rare (R3 §6) | – | 25 of 446 (6%) | ok |
 
-Seed 1: 473 wars (47 a decade), mean 1.7 years, longest 12.7; white peace 60%; 37 separate peaces; alliances
-91 at the end (956 formed, 768 lapsed with a ruler, 93 broken by a refused call); countries 162 → 152.
+Seed 1: 446 wars (45 a decade), mean 1.6 years, longest 10.0; white peace 43%, no land changed hands in 50%;
+36 separate peaces; alliances 107 at the end (1078 formed, 874 lapsed with a ruler, 82 broken by a refused call);
+countries 162 → 146; 13% of land provinces changed owner.
 
-**Performance** (seed 1, 100 years, 45 s): AI peace 0.9 s, AI diplomacy 0.9 s, monthly diplomacy 0.6 s, AI war
-0.3 s, calls under 0.1 s. About 6% of the tick.
+**Performance** (seed 1, 100 years, 46.5 s): AI peace 1.2 s, AI diplomacy 0.8 s, monthly diplomacy 0.6 s, AI
+war 0.3 s, calls under 0.1 s. About 6% of the tick.
 
 **What the calibration changed after the merge.** Finance cut armies to about a tenth, so sieges are slow and wars
 stalled. Before these changes, 70% of wars lasted 2–4 years and almost none ended in the year they began. Four
@@ -142,7 +143,7 @@ its land are held.
   belligerents that swore a truce, most of them minor allies with no quarrel. R3's 0.08 comes from famous truces
   between great rivals (and is biased upward). Truces are also never renewed; the 3–5-year term stands in for
   renewals.
-- *Few realms die* (2% of wars, 94% survival). Peace takes a whole realm only when it is overrun with its capital
+- *Few realms die* (2% of wars, 94% survival). Land also moves too little (0.9% a decade against 5%). Peace takes a whole realm only when it is overrun with its capital
   and has 8 provinces or fewer. R3's polity deaths by inheritance, marriage and purchase belong to other systems.
 - *Homage and tribute are rare.* The AI asks for them only when no land is within reach; payments at peace are gold.
 

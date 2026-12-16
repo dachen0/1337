@@ -38,7 +38,7 @@
       "target": 0.24, "min": 0.20, "max": 0.30, "confidence": "medium",
       "source": "Russell via Routt 2008: 23.6% of the king's tenants-in-chief" },
     { "id": "disease.plague_year_elite_multiplier", "group": "Disease", "unit": "×",
-      "description": "Adult characters' death rate in a plague year at their seat against other years",
+      "description": "Adult characters' death rate in a later plague year at their seat (first waves left out) against other years",
       "target": 1.75, "min": 1.5, "max": 2.0, "confidence": "medium",
       "source": "Cummins 2014: each plague year raised noble deaths to 1.5–2× normal" },
     { "id": "disease.pandemic_crossing_years", "group": "Disease", "unit": "years",

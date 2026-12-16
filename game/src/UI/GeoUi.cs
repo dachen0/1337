@@ -41,7 +41,11 @@ public static class GeoUi
         double cold = g.Temp - g.TempRange / 2, warm = g.Temp + g.TempRange / 2;
         string tip = $"Climate: {climate}\nMean temperature {Ui.F(g.Temp, 1)} °C (coldest month {Ui.F(cold, 0)} °C, warmest {Ui.F(warm, 0)} °C)" +
                      $"\nRain {g.Rain:F0} mm a year, {Ui.Pct(g.SummerRain)} of it in the warm half of the year" +
-                     $"\nGrowing season {g.Season} days (mean above 5 °C)\nLatitude {Ui.F(Math.Abs(g.Lat), 0)}° {(g.Lat >= 0 ? "N" : "S")}" +
+                     $"\nGrowing season {g.Season} days (mean above 5 °C)" +
+                     (sim.CampaignClimate ? $"; winter {sim.WinterMonths(p)} month{(sim.WinterMonths(p) == 1 ? "" : "s")} too hard to campaign" : "") +
+                     (sim.HarvestClimate ? $"; harvest on 1 {(global::Sim.Date.MonthNames[sim.HarvestMonth(p) - 1])}" : "") +
+                     (sim.Irrigated(p) ? "\nIrrigated from the river: the flood upstream waters the fields" : "") +
+                     $"\nLatitude {Ui.F(Math.Abs(g.Lat), 0)}° {(g.Lat >= 0 ? "N" : "S")}" +
                      (g.Elev > 0 ? $"\nHeight: mean {g.Elev} m, highest {g.ElevMax} m; slopes {Ui.F(g.Rough, 0)} m per km" : "");
         if (sim.D.GeoHarvestClimate)
         {

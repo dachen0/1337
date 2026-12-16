@@ -1,9 +1,11 @@
 using Sim;
 
 /// <summary>
-/// Harvest statistics for `run --harvest`: sampled once a food year, just after the harvest, and printed per decade:
-/// yields (mean and coefficient of variation at province, region and world level), how often harvests fail,
-/// famines, famine deaths, food prices and population. Calibration targets: docs/design/harvests.md.
+/// Harvest statistics for `run --harvest`: each province sampled just after its own harvest (all in harvest_month
+/// unless harvests read the climate layer), world and regional totals once a year in harvest_month, printed per
+/// decade: yields (mean and coefficient of variation at province, region and world level), how often harvests fail,
+/// famines, famine deaths, food prices and population; at the end the same by climate class.
+/// Calibration targets: docs/design/harvests.md.
 /// </summary>
 sealed class HarvestReport
 {
@@ -23,11 +25,16 @@ sealed class HarvestReport
     // Whole run.
     int allProvYears, allFailed, allFamineProvYears, allCountryFamines, allDear15, allDear20, allYears;
     readonly List<double> allWorldYield = new();
+    // Whole run, per province (for the climate classes).
+    double[] runSum = Array.Empty<double>(), runSq = Array.Empty<double>();
+    int[] runN = Array.Empty<int>(), runFailed = Array.Empty<int>(), runFamine = Array.Empty<int>();
 
     public HarvestReport(Simulation sim)
     {
         this.sim = sim;
         cellSize = 600;
+        int n = sim.Map.Count;
+        runSum = new double[n]; runSq = new double[n]; runN = new int[n]; runFailed = new int[n]; runFamine = new int[n];
         ResetDecade();
     }
 
@@ -80,6 +87,29 @@ sealed class HarvestReport
         Console.WriteLine("  by terrain, goods not food: " + By(p => sim.TerrainOf(p).Id, p => (sim.GoodsOf(p)?.Food ?? 0) == 0));
         Console.WriteLine("  by terrain, grain: " + By(p => sim.TerrainOf(p).Id, p => sim.GoodsOf(p)?.Id == "grain"));
         var (land, sea) = sim.FoodRouteCount();
+        if (sim.HarvestClimate)
+        {
+            // Harvest month by 10-degree band of latitude (by distance from the equator): the most common month, and
+            // every month with a tenth or more of the band's provinces (the year wraps, so no min..max).
+            var bands = new SortedDictionary<int, List<int>>();
+            for (int p = 0; p < sim.Map.Count; p++)
+            {
+                if (sim.Map.Provinces[p].Sea) continue;
+                double lat = sim.Latitude(p);
+                int band = (int)Math.Floor(Math.Abs(lat) / 10) * 10 * (lat < 0 ? -1 : 1) + (lat < 0 ? -1 : 0);
+                if (!bands.TryGetValue(band, out var l)) bands[band] = l = new List<int>();
+                l.Add(sim.HarvestMonth(p));
+            }
+            static string M(int m) => Date.MonthNames[m - 1][..3];
+            Console.WriteLine("  harvest month by latitude: " + string.Join(", ", bands.Reverse().Select(kv =>
+            {
+                int deg = Math.Abs(kv.Key < 0 ? kv.Key + 1 : kv.Key);
+                var counts = kv.Value.GroupBy(m => m).ToDictionary(g => g.Key, g => g.Count());
+                int mode = counts.OrderByDescending(c => c.Value).ThenBy(c => c.Key).First().Key;
+                var common = counts.Where(c => c.Value * 10 >= kv.Value.Count).Select(c => c.Key).OrderBy(m => m);
+                return $"{deg}-{deg + 10}°{(kv.Key >= 0 ? "N" : "S")} {M(mode)} ({string.Join("/", common.Select(M))})";
+            })));
+        }
         Console.WriteLine($"Food at the start: normal harvest / need at the normal ration = {food / need:F3} world-wide; " +
                           $"by province (people-weighted) p5 {Pct(0.05)}, p25 {Pct(0.25)}, median {Pct(0.5)}, p75 {Pct(0.75)}, p95 {Pct(0.95)}. " +
                           $"Routes: {land} overland, {sea} by sea.");
@@ -87,11 +117,19 @@ sealed class HarvestReport
 
     public bool Verbose;
 
-    /// <summary>Call on the first day of the harvest month, after the tick (the harvest is in and priced).</summary>
+    /// <summary>
+    /// Call on the first day of every month, after the tick (the month's harvests are in and priced). Provinces are
+    /// counted in their own harvest month; world and regional totals and realm famines in harvest_month.
+    /// </summary>
     public void Sample()
     {
-        if (Verbose) Diagnose();
-        years++; allYears++;
+        int month = sim.Date.Month;
+        bool yearly = month == sim.D.HarvestMonth;
+        bool due = yearly;
+        for (int p = 0; p < sim.Map.Count && !due; p++) due = !sim.Map.Provinces[p].Sea && sim.HarvestMonth(p) == month;
+        if (!due) return;
+        if (Verbose && yearly) Diagnose();
+        if (yearly) { years++; allYears++; }
         double got = 0, normal = 0, faminePop = 0, worldPop = 0;
         var countryPop = new double[sim.State.Countries.Count];
         var countryFaminePop = new double[sim.State.Countries.Count];
@@ -105,13 +143,26 @@ sealed class HarvestReport
             double pop = sim.TotalPop(p);
             if (pop <= 0 || ps.NormalHarvest <= 0) continue;
             double y = ps.HarvestFactor;
+            if (yearly)
+            {
+                // The latest harvest of every province, once a year.
+                got += ps.Harvested; normal += ps.NormalHarvest;
+                int cell = pd.CenterY / cellSize * cols + pd.CenterX / cellSize;
+                var c = cells.GetValueOrDefault(cell);
+                cells[cell] = (c.Got + ps.Harvested, c.Normal + ps.NormalHarvest);
+                worldPop += pop;
+                if (ps.Owner >= 0) countryPop[ps.Owner] += pop;
+                if (ps.Hunger >= sim.D.FamineThreshold)
+                {
+                    faminePop += pop;
+                    if (ps.Owner >= 0) countryFaminePop[ps.Owner] += pop;
+                }
+            }
+            if (sim.HarvestMonth(p) != month) continue;
             provSum[p] += y; provSq[p] += y * y; provN[p]++;
+            runSum[p] += y; runSq[p] += y * y; runN[p]++;
             provYears++; allProvYears++;
-            if (y < 2.0 / 3) { failed++; allFailed++; }
-            got += ps.Harvested; normal += ps.NormalHarvest;
-            int cell = pd.CenterY / cellSize * cols + pd.CenterX / cellSize;
-            var c = cells.GetValueOrDefault(cell);
-            cells[cell] = (c.Got + ps.Harvested, c.Normal + ps.NormalHarvest);
+            if (y < 2.0 / 3) { failed++; allFailed++; runFailed[p]++; }
             priceSum += ps.FoodPrice * pop; pricePop += pop;
             int bucket = y < 2.0 / 3 ? 0 : y < 0.8 ? 1 : y < 0.9 ? 2 : y <= 1.1 ? 3 : 4;
             bucketPrice[bucket] += ps.FoodPrice * pop; bucketPop[bucket] += pop;
@@ -124,15 +175,9 @@ sealed class HarvestReport
             maxPrice = Math.Max(maxPrice, ps.FoodPrice);
             if (ps.FoodPrice > 1.5) { dear15++; allDear15++; }
             if (ps.FoodPrice > 2.0) { dear20++; allDear20++; }
-            worldPop += pop;
-            if (ps.Owner >= 0) countryPop[ps.Owner] += pop;
-            if (ps.Hunger >= sim.D.FamineThreshold)
-            {
-                famineProvYears++; allFamineProvYears++;
-                faminePop += pop;
-                if (ps.Owner >= 0) countryFaminePop[ps.Owner] += pop;
-            }
+            if (ps.Hunger >= sim.D.FamineThreshold) { famineProvYears++; allFamineProvYears++; runFamine[p]++; }
         }
+        if (!yearly) return;
         faminePopShareMax = Math.Max(faminePopShareMax, worldPop > 0 ? faminePop / worldPop : 0);
         for (int c = 0; c < countryPop.Length; c++)
             if (countryPop[c] > 0 && countryFaminePop[c] >= 0.1 * countryPop[c]) { countryFamines++; allCountryFamines++; }
@@ -214,5 +259,22 @@ sealed class HarvestReport
         Console.WriteLine("  Mean food price by the province's yield: " +
                           string.Join(", ", names.Select((n, i) => $"{n} ×{(bucketPop[i] > 0 ? bucketPrice[i] / bucketPop[i] : 0):F2}")) +
                           $". Worst famine year in a province: {100 * worstDeathShare:F1}% dead ({worstDeathWhere}).");
+        if (sim.Map.Geography == null) return;
+        // By climate class: mean of the provinces' yield CV (at least 5 harvests), harvests a third below normal per
+        // decade, famine share of province-years, and the yield swing (sigma) the model gives them now.
+        var rows = new SortedDictionary<string, (int N, double Cv, int Years, int Failed, int Famine, double Sigma)>();
+        for (int p = 0; p < sim.Map.Count; p++)
+        {
+            if (sim.Map.Provinces[p].Sea || runN[p] < 5) continue;
+            double m = runSum[p] / runN[p];
+            double sd = Math.Sqrt(Math.Max(0, (runSq[p] - runN[p] * m * m) / (runN[p] - 1)));
+            string key = sim.Irrigated(p) ? "irrigated" : sim.ClimateOf(p);
+            var r = rows.GetValueOrDefault(key);
+            rows[key] = (r.N + 1, r.Cv + (m > 0 ? sd / m : 0), r.Years + runN[p], r.Failed + runFailed[p], r.Famine + runFamine[p], r.Sigma + sim.YieldVariability(p));
+        }
+        Console.WriteLine("  By climate (provinces: yield CV, harvests a third below normal per decade, famine share of province-years, swing): " +
+                          string.Join("; ", rows.Select(kv => $"{kv.Key} n={kv.Value.N} CV {kv.Value.Cv / kv.Value.N:F3}, " +
+                              $"{10.0 * kv.Value.Failed / Math.Max(1, kv.Value.Years):F2}/decade, famine {100.0 * kv.Value.Famine / Math.Max(1, kv.Value.Years):F1}%, " +
+                              $"sigma {kv.Value.Sigma / kv.Value.N:F3}")));
     }
 }

@@ -100,16 +100,18 @@ Data accessors (always on; neutral values without the file):
 | `RiverLink(p)` | next province downstream on a navigable river (class ≥ `geo_navigable_class`), or the sea zone at its mouth; −1 if none. Chains always end at a sea zone |
 | `HarbourQuality(p)`, `HarbourSea(p)` | 0..1 (≥ 0.65 good); the sea zone it opens on |
 | `Rainfall(p)`, `GrowingSeasonDays(p)`, `RainfallVariability(p)` | mm/yr; days above 5 °C (365 without data); CV of annual rain implied by its mean |
+| climate accessors | see "As built: one climate" below |
 | `Map.Geography.Border(a, b)` | the `BorderGeo` (river, crossing, climb, col, pass) or null |
 
-Consumers, each off by default (`data/common/defines/02_geography.json`):
+Consumers, each off in `Defines.cs` and switched on in `data/common/defines/02_geography.json` once calibrated:
 
 | define | effect | tests |
 |---|---|---|
 | `geo_river_crossings` | days across a border formed by a river + `geo_river_crossing_days[class]` (0, 0, 1, 2) | `RiverCrossingsAndPassesChangeTravelDays` |
 | `geo_mountain_passes` | days across a pass × `geo_pass_factor` (0.8); across a range elsewhere × `geo_ridge_factor` (1.5). Never below the A* bound | same |
 | `geo_river_carriage` | `CarriageCost(a, b)` (km of land carriage) × `geo_carriage_downstream` (0.2) or `geo_carriage_upstream` (0.4) along river links; plain km when off | `RiverCarriageIsCheapAlongNavigableLinks` |
-| `geo_harvest_climate` | `HarvestSensitivity(p, breakdown)`: multiplier on how much yields swing (1 typical; up to 2.5 for dry or short-season places); 1 when off | `HarvestSensitivityFollowsRainAndSeason` |
+| `geo_harvest_climate` | harvests by climate: yield swing × `HarvestSensitivity(p)`, harvest month per province, irrigated valleys follow the flood upstream (on since calibration; docs/design/harvests.md) | `ClimateTests`, `HarvestSensitivityFollowsRainAndSeason` |
+| `geo_campaign_climate` | campaign winter, cold and food seasons from the same layer (on since calibration; docs/design/campaigning.md) | `CampaignWinterFollowsTheClimate` |
 
 The travel hook runs once at load (`GameData.ComputeTravelTimes` → `GeographyTravel.Apply`), so it costs nothing per
 tick. With every define off, the state hash of a new game and of a run are unchanged (`HashesUnchangedWithDefinesOff`).
@@ -118,6 +120,34 @@ Intended next consumers: the harvest system (yield variance × `HarvestSensitivi
 inputs); markets and trade (shortest paths on `CarriageCost`, sea legs from `HarbourQuality`); the sea (ports and
 blockade at good harbours); towns (founding and growth at high `town` scores); campaign supply (river convoys along
 `RiverLink`).
+
+## As built: one climate (harvests and campaigning)
+
+Before, three systems had their own climate: this layer, the harvest (coldness from the map row, one harvest month
+everywhere) and campaigning (its own coldness and seasons from map-row latitude). Now `Geography.cs` is the one
+source; the harvest and campaign code call these accessors and keep no derivation of their own.
+
+| accessor | returns (with the file; without it, from the map row as before) |
+|---|---|
+| `Latitude(p)` | degrees, south negative (`ProvinceGeo.Lat`; else `campaign_lat_*` over the map rows) |
+| `ClimateOf(p)`, `ClimateName(p)` | climate class id ("oceanic", "desert", …; "" without data) and its display name |
+| `MonthTemp(p, month)` | mean temperature of a month (1..12): a sine year from `Temp` and `TempRange`, coldest mid-January in the north, mid-July in the south. Without data, the zonal sea-level temperature of the row latitude (`GeographyGenerator`) |
+| `Coldness(p)` | 0 mild winters .. 1 long hard ones, from the coldest month (`geo_cold_mild_c` 22.5 °C → 0, `geo_cold_hard_c` −20 °C → 1); without data the old `campaign_cold_*` rule |
+| `WinterSeverity(p, month, extra)` | 0..1: how far the month is below `geo_winter_mild_c` (13 °C), over `geo_winter_span_c` (14 °C), plus `extra` (high ground) |
+| `WinterMonths(p)` | months with `WinterSeverity` ≥ 0.35 (the AI's "no campaigning" threshold) |
+| `Rainfall`, `GrowingSeasonDays`, `RainfallVariability` | as before; `RainCv(mm)` is the rule behind the last (CV 0.2 at 800 mm, more in drier lands, 0.1..0.6) |
+| `Irrigated(p)` | desert or steppe on a river of class ≥ `geo_irrigation_class` (2) |
+| `FloodSource(p)` | the head of the main stem upstream (largest `river_flow` each step); `p` itself if nothing flows in |
+| `HarvestMonth(p)` | month the harvest comes in (below); `harvest_month` without the climate switch |
+| `HarvestSensitivity(p, breakdown)` | multiplier on the yield swing (docs/design/harvests.md); the old map-row cold rule without the switch |
+| `HarvestClimate`, `CampaignClimate` | the switch is on **and** a geography file is loaded |
+
+The accessors read the file whenever it is there; the consumers use them only when their switch is on (else the
+private `Row*` fallbacks, bit for bit the old formulas): with both switches off, or without a geography file,
+the state hash of a run equals the one before this change (`HashesUnchangedWithDefinesOff`,
+`WithoutGeographyTheSwitchesChangeNothing`). No new data fields were needed: temperature, range, summer rain,
+growing season, rivers and climate class were already in `geography.json`, so the earth map's true latitudes and
+climates flow through unchanged.
 
 ## Display
 
@@ -131,5 +161,6 @@ blockade at good harbours); towns (founding and growth at high `town` scores); c
 
 - A river that crosses the middle of a province does not slow armies moving across that province.
 - No lakes are drawn; rivers cross filled basins at lake level as plain lines.
-- Rain has two seasons, not twelve months; the harvest system's own weather should vary around these means.
+- Rain has two seasons, not twelve months; the harvest's weather is one draw a year around these means, rolled in
+  `harvest_month` for every province whatever its own harvest month.
 - The terrain was drawn before the climate existed; consistency is enforced only for deserts and forests.
