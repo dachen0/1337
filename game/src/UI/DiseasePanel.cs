@@ -9,10 +9,26 @@ namespace Game;
 /// </summary>
 public static class DiseasePanel
 {
+    [UiModule]
+    static void Register(UiRegistry r)
+    {
+        r.MapMode(new MapModeSpec
+        {
+            Id = "Disease", Label = "Disease", Group = MapGroups.Health, Order = 100, Depends = MapDeps.Economy,
+            Tip = "Epidemics: red where an outbreak is running, darker the more people are sick; blue where survivors of past waves are immune.",
+            RepaintKey = s => s.DiseaseVersion, RepaintEveryDays = 3,
+            Color = (x, p) => MapColor(x.Sim, p),
+        });
+        r.Section(new SectionSpec
+        {
+            Id = "disease", Tab = Tabs.People, Order = 600,
+            Build = (body, x) => Add(body, x.Sim, x.Id),
+        });
+    }
+
     public static void Add(VBoxContainer body, Simulation sim, int p)
     {
         if (sim.Data.Diseases.Count == 0) return;
-        body.AddChild(new HSeparator());
         body.AddChild(Ui.Header("Disease"));
         double pop = sim.TotalPop(p);
         int lines = 0;

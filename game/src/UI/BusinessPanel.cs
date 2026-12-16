@@ -77,11 +77,8 @@ public partial class BusinessPanel : PanelContainer
     new void Show()
     {
         // One occupant of the right-hand dock: the newer one wins.
-        var hud = Main.I.Hud;
-        hud.Diplomacy.Close();
-        hud.Characters.Close();
-        hud.Realm.Close();
-        ChronicleUi.CloseAll();
+        foreach (var p in OtherRightPanels())
+            if (p.IsOpen?.Invoke() == true) p.Close?.Invoke();
         othersWereVisible = false;
         Visible = true;
         Rebuild();
@@ -92,11 +89,9 @@ public partial class BusinessPanel : PanelContainer
     /// <summary>Scrolls the page down by that many pixels once it is laid out (automation: --business-scroll).</summary>
     public void ScrollLater(int px) => Callable.From(() => Callable.From(() => scroll.ScrollVertical = px).CallDeferred()).CallDeferred();
 
-    static bool OthersVisible()
-    {
-        var hud = Main.I.Hud;
-        return hud.Diplomacy.Visible || hud.Characters.Visible || hud.Realm.Visible || ChronicleUi.ChronicleOpen || ChronicleUi.LedgerOpen;
-    }
+    static IEnumerable<PanelSpec> OtherRightPanels() => UiRegistry.I.Panels.Where(p => p.Dock == Dock.Right && p.Id != "business");
+
+    static bool OthersVisible() => OtherRightPanels().Any(p => p.IsOpen?.Invoke() == true);
 
     public override void _Process(double delta)
     {
@@ -373,8 +368,8 @@ public partial class BusinessPanel : PanelContainer
 
         Section("Alerts: when to pause");
         body.AddChild(Ui.Text("Alerts are standing conditions shown under the top bar. Time stops when one appears whose rule says so.", 13, Ui.Dim, width: TextWidth));
-        foreach (var c in AlertCheckers.All)
-            body.AddChild(Ui.Row(6, Ui.Text(c.Label, 13, Ui.TextColor, width: 90), PauseChoice("alert." + c.Id, $"Whether time stops when a new '{c.Label}' alert appears")));
+        foreach (var src in UiRegistry.I.AlertSources)
+            body.AddChild(Ui.Row(6, Ui.Text(src.Label, 13, Ui.TextColor, width: 120), PauseChoice("alert." + src.Id, $"Whether time stops when a new '{src.Label}' alert appears")));
     }
 
     static OptionButton PauseChoice(string key, string tip)

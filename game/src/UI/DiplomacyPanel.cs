@@ -8,13 +8,31 @@ namespace Game;
 /// Diplomacy of one country: opinions with every reason, alliances, guarantees, homage, tribute, truces, wars, claims
 /// and fears; for a foreign country the player's actions, for the player's own country the calls to arms awaiting an answer.
 /// </summary>
-public partial class DiplomacyPanel : PanelContainer
+public partial class DiplomacyPanel : PanelContainer, IHudPanel
 {
     VBoxContainer body = null!;
     int shown = -1;
-    (int Country, int Version, int Month, int Player) builtFor = (-2, -1, -1, -2);
+    (int Country, int Version, int Month, int Player, long Sections) builtFor = (-2, -1, -1, -2, 0);
 
     public bool Showing => Visible && shown >= 0;
+
+    [UiModule]
+    static void Register(UiRegistry r) => r.Panel(new PanelSpec
+    {
+        Id = "diplomacy", Title = "Diplomacy", Dock = Dock.Right, Order = 40, EscCloses = false,
+        Create = () => new DiplomacyPanel(),
+        // "--panel=diplomacy[:<tag or id>]": a country, the player's own by default.
+        Open = arg => Main.I.Hud.Diplomacy.Show(UiArgs.Country(arg)),
+        IsOpen = () => Main.I.Hud.Diplomacy.Showing,
+        Close = () => Main.I.Hud.Diplomacy.Close(),
+        Toggle = () => Main.I.Hud.Diplomacy.Show(Main.I.Player, toggle: true),
+        Button = TopBarSlot.Left, ButtonText = "Diplomacy",
+        // Calls to arms wait under Business (BusinessUi.cs), which pauses for them and lists them.
+        ButtonTip = (sim, pc) => "Our alliances, truces, claims and the opinions of other courts." +
+                                 (Calls(sim, pc) is var n && n > 0 ? $"\n{n} call{(n > 1 ? "s" : "")} to arms wait for an answer under Business." : ""),
+    });
+
+    static int Calls(Simulation sim, int pc) => sim.State.Diplomacy.Calls.Count(x => x.Called == pc);
 
     public override void _Ready()
     {
@@ -38,7 +56,7 @@ public partial class DiplomacyPanel : PanelContainer
         if (toggle && Visible && shown == country) { Close(); return; }
         shown = country;
         Visible = country >= 0;
-        builtFor = (-2, -1, -1, -2);
+        builtFor = (-2, -1, -1, -2, 0);
         Main.I.Hud.Characters.Close();
         charactersWereVisible = false;
         Main.I.Hud.MarkDirty();
@@ -63,11 +81,20 @@ public partial class DiplomacyPanel : PanelContainer
         if (!Visible) return;
         var sim = main.Sim;
         if (shown < 0 || shown >= sim.State.Countries.Count) { Close(); return; }
-        var key = (shown, sim.DiplomacyVersion, sim.State.Day / 30, main.Player);
+        var key = (shown, sim.DiplomacyVersion, sim.State.Day / 30, main.Player, CountrySignature(sim, shown, main.Player));
         if (key == builtFor) return;
         builtFor = key;
         Ui.Clear(body);
         Build(sim, shown, main.Player);
+    }
+
+    static long CountrySignature(Simulation sim, int id, int player)
+    {
+        long h = 0;
+        var x = new SectionContext(sim, id, player);
+        foreach (var s in UiRegistry.I.SectionsOf(SectionHost.Country))
+            if (s.Signature != null) h = h * 31 + s.Signature(x);
+        return h;
     }
 
     static Control Line(Simulation sim, int c, string text, Color? color = null, string? tip = null) =>
@@ -114,6 +141,14 @@ public partial class DiplomacyPanel : PanelContainer
         if (player >= 0 && player != id) AddActions(sim, id, player);
         if (player == id) AddOwnActions(sim, id);
         AddHistory(sim, id);
+        // Registered country sections, until the country panel shows them in its tabs.
+        var x = new SectionContext(sim, id, player);
+        foreach (var s in UiRegistry.I.SectionsOf(SectionHost.Country))
+        {
+            if (SectionBuilder.Build(s, x) is not { } col) continue;
+            if (s.Separator) body.AddChild(new HSeparator());
+            body.AddChild(col);
+        }
     }
 
     void AddRelations(Simulation sim, int id)

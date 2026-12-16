@@ -10,7 +10,7 @@ static class BusinessReport
 {
     public static void Setup(Simulation sim, Dictionary<string, string> opts)
     {
-        if (opts.ContainsKey("business")) sim.Business.RouteAi.AddRange(BusinessKinds.All.Select(k => k.Id));
+        if (opts.TryGetValue("business", out var only)) sim.Business.RouteAi.AddRange(BusinessKinds.All.Select(k => k.Id).Where(k => only is null or "" or "true" || only.Split(',').Contains(k)));
         if (!opts.TryGetValue("play", out var tag)) return;
         var c = sim.State.Countries.FirstOrDefault(x => x.Tag.Equals(tag, StringComparison.OrdinalIgnoreCase));
         if (c == null) { Console.Error.WriteLine($"No country with tag '{tag}'"); return; }

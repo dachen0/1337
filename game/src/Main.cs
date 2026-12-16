@@ -50,6 +50,7 @@ public partial class Main : Node
     double dayTimer;
 
     readonly Dictionary<string, string> args = new();
+    readonly HashSet<int> shownOffers = new();
     int toastSerial;
     bool gameOverShown;
 
@@ -191,6 +192,7 @@ public partial class Main : Node
         SelectedProvince = SelectedArmy = HoverProvince = -1;
         Map.SetSelected(-1);
         Hud.Characters.Close(); // it holds a character id of the previous game
+        shownOffers.Clear();
         toastSerial = newSim.MessageSerial;
         gameOverShown = false;
         Hud.MarkDirty();
@@ -288,9 +290,12 @@ public partial class Main : Node
         Hud.MarkDirty();
     }
 
-    public void SetMapMode(MapMode m)
+    public void SetMapMode(MapMode m) => SetMapMode(m.ToString());
+
+    /// <summary>Shows a registered map mode (<see cref="UiRegistry.MapModes"/>) by id.</summary>
+    public void SetMapMode(string id)
     {
-        Map.SetMode(m);
+        Map.SetMode(id);
         Hud.MarkDirty();
     }
 
@@ -356,7 +361,7 @@ public partial class Main : Node
         var s = sim;
         int pc = s.State.PlayerCountry;
         int seenMessages = s.MessageSerial;
-        int seenBusiness = BusinessUi.Serial(s);
+        int seenOffers = s.State.NextOfferId;
         stopWorker = false;
         workerStartedLastFrame = true;
         worker = Task.Run(() =>
@@ -366,7 +371,7 @@ public partial class Main : Node
             {
                 s.Tick();
                 workerTicks++;
-                if (NeedsAttention(s, pc, ref seenMessages, ref seenBusiness)) break;
+                if (NeedsAttention(s, pc, ref seenMessages, ref seenOffers)) break;
                 if (System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalMilliseconds > WorkerBatchMs) break;
             }
             workerMs += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
@@ -374,11 +379,11 @@ public partial class Main : Node
     }
 
     /// <summary>
-    /// True when something happened that the player may need to see before time goes on (news of war, business that
-    /// arrived, a new alert, their country's end); the main thread's <see cref="CheckEvents"/> then decides whether to
-    /// pause. Runs on the worker; reads only the simulation. Tracks serials, not list counts: the lists are trimmed.
+    /// True when something happened that the player must see before time goes on (a war declared on them,
+    /// a peace offer, their country's end). Runs on the worker; reads only the simulation. Tracks the last message
+    /// serial and offer id seen, not list counts: the message log is trimmed and offers are removed.
     /// </summary>
-    static bool NeedsAttention(Simulation s, int pc, ref int seenMessages, ref int seenBusiness)
+    static bool NeedsAttention(Simulation s, int pc, ref int seenMessages, ref int seenOffers)
     {
         if (pc < 0) return false;
         bool stop = false;
@@ -386,8 +391,9 @@ public partial class Main : Node
         for (int i = msgs.Count - 1; i >= 0 && msgs[i].Serial > seenMessages; i--)
             if (msgs[i].Kind == MessageKind.War && msgs[i].Countries.Contains(pc)) stop = true;
         seenMessages = s.MessageSerial;
-        if (BusinessUi.Serial(s) != seenBusiness) stop = true;
-        seenBusiness = BusinessUi.Serial(s);
+        foreach (var o in s.State.Offers)
+            if (o.Id >= seenOffers && o.To == pc) stop = true;
+        seenOffers = s.State.NextOfferId;
         return stop || !s.C(pc).Alive;
     }
 
@@ -471,13 +477,17 @@ public partial class Main : Node
             if (pc >= 0 && m.Countries.Contains(pc) && m.Kind is MessageKind.War or MessageKind.Peace or MessageKind.Major)
             {
                 Hud.Toast(m.Text, m.Kind == MessageKind.War);
+                if (m.Kind == MessageKind.War && m.Text.Contains("declared war", StringComparison.OrdinalIgnoreCase)) { Paused = true; stop = true; }
             }
         }
         toastSerial = Sim.MessageSerial;
-        // Pausing for what needs an answer belongs to the realm's business: its pause rules by kind and severity decide
-        // (a war declared on us, a peace offer, a call to arms by default; see BusinessUi). It opens no modal.
-        if (BusinessUi.CheckPause(Sim, pc)) { Paused = true; stop = true; }
         if (pc < 0) return stop;
+        foreach (var o in Sim.State.Offers)
+        {
+            if (o.To != pc || !shownOffers.Add(o.Id)) continue;
+            Dialogs.OpenOffer(o);
+            return true;
+        }
         if (!Sim.C(pc).Alive && !gameOverShown)
         {
             gameOverShown = true;
@@ -600,11 +610,17 @@ public partial class Main : Node
                 return true;
             case Key.Escape:
                 if (ModalCount > 0) Hud.CloseModal();
+                else if (!InMenu && Hud.CloseEscPanels()) { }
                 else if (SelectedArmy >= 0 || SelectedProvince >= 0) { SelectArmy(-1); SelectProvince(-1); }
                 else if (!InMenu) Dialogs.OpenPauseMenu();
                 return true;
         }
         if (ModalCount > 0) return false;
+        if (UiRegistry.I.ModeForKey(k.Keycode) is { } mode)
+        {
+            SetMapMode(mode.Id);
+            return true;
+        }
         switch (k.Keycode)
         {
             case Key.Space: if (!InMenu) TogglePause(); break;
@@ -612,10 +628,6 @@ public partial class Main : Node
             case >= Key.Kp1 and <= Key.Kp5: Speed = (int)(k.Keycode - Key.Kp1) + 1; break;
             case Key.Equal or Key.KpAdd or Key.Plus: ChangeSpeed(1); break;
             case Key.Minus or Key.KpSubtract: ChangeSpeed(-1); break;
-            case >= Key.F1 and <= Key.F8: SetMapMode((MapMode)(k.Keycode - Key.F1)); break;
-            case Key.F9: SetMapMode(MapMode.Grip); break;
-            case Key.F10: SetMapMode(MapMode.Holders); break;
-            case Key.R: if (!InMenu && Player >= 0) Hud.Realm.Toggle(Player); break;
             case Key.Home:
                 if (Player >= 0 && Sim.C(Player).Capital >= 0)
                 {
@@ -623,7 +635,10 @@ public partial class Main : Node
                     Camera.FocusOn(new Vector2(cap.CenterX, cap.CenterY));
                 }
                 break;
-            default: return false;
+            default:
+                // A registered panel's key (C chronicle, L ledger, ...).
+                if (!InMenu && !k.CtrlPressed && !k.AltPressed && !k.MetaPressed && Hud.HandlePanelKey(k.Keycode)) break;
+                return false;
         }
         Hud.MarkDirty();
         return true;
@@ -637,7 +652,7 @@ public partial class Main : Node
     /// </summary>
     void RunAutomation()
     {
-        if (args.TryGetValue("mode", out var mode) && Enum.TryParse<MapMode>(mode, true, out var mm)) Map.SetMode(mm);
+        if (args.TryGetValue("mode", out var mode)) Map.SetMode(mode); // a registered map mode's id, any case
         if (args.TryGetValue("play", out var tag))
         {
             var c = Sim.State.Countries.FirstOrDefault(x => x.Tag.Equals(tag, StringComparison.OrdinalIgnoreCase))
@@ -699,7 +714,7 @@ public partial class Main : Node
                 case "realm":
                     // The realm of the player (or the selected province's owner), with its strongest lord open.
                     int rc = Player >= 0 ? Player : FocusCountry;
-                    if (rc >= 0) Hud.Realm.Open(rc, Sim.LordsOf(rc).OrderByDescending(Sim.LordStrength).FirstOrDefault(-1));
+                    if (rc >= 0) RealmPanel.I.Open(rc, Sim.LordsOf(rc).OrderByDescending(Sim.LordStrength).FirstOrDefault(-1));
                     break;
                 case "peace":
                     var w = Player >= 0 ? Sim.WarsOf(Player).FirstOrDefault() : null;

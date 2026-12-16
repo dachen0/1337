@@ -4,7 +4,8 @@ A common channel by which any system puts a question to a realm, and the alerts 
 attention. Code: `sim/State/Business.cs` (saved data), `sim/Systems/Business.cs` (the channel and the rule),
 `BusinessKinds.cs` (peace offers, calls to arms, loans falling due, and the generic command previews),
 `BusinessRealm.cs` (fallen lands), `BusinessOfficers.cs` (delegation), `Alerts.cs` (alerts). Front end:
-`game/src/UI/BusinessUi.cs` (top-bar button, pause rules, jumps), `BusinessPanel.cs`, `AlertsBar.cs`. Tests:
+`game/src/UI/BusinessUi.cs` (its `[UiModule] Register`: the panel and its top-bar button, one `AlertSource` per
+checker; pause rules), `BusinessPanel.cs`, `AlertsBar.cs` (badges for every registered alert source). Tests:
 `sim.tests/BusinessTests.cs`. Event kinds 1700–1799.
 
 ## The rule: systems, not scripts
@@ -185,8 +186,10 @@ ending within six months, no heir or a child heir.
 The front end owns pausing for what needs an answer: a rule per kind of business and per alert, "pause", "pause if
 urgent" or "do not pause" (saved in `user://business.json`, set under Business > Delegation). Defaults: peace offers,
 calls to arms and a war declared on us pause; a siege of the capital or its occupation pauses (urgent); nothing else.
-When an item pauses the game the panel opens on it; there is no modal, and an observer run never pauses. The old
-match on the text "declared war" is gone, so declaring war oneself no longer pauses.
+When an item pauses the game the panel opens on it; there is no modal, and an observer run never pauses. The rules
+cover every registered alert source, other systems' too (their `PauseByDefault` is the default). Still in `Main.cs`,
+for the HUD's next pass: the match on the text "declared war" (the `war_on_us` alert replaces it) and the peace-offer
+modal call, which `Dialogs.OpenOffer` now skips when the offer waits as business.
 
 ## Orders and news
 
@@ -224,5 +227,5 @@ section `business`). Playing a realm (`run --play VAE --delegate --business`, ev
 
 - Offices as held things (the state, docs/design/state.md): the council is derived, not appointed.
 - A lord's demand before a rising, and the other systems' kinds above.
-- Alerts are found by the front end directly; with the HUD registry they are offered as an `AlertSource`.
+- The alerts bar is a stand-in until the HUD's alert strip; the strip should read the same registered sources.
 - AI realms never queue; whether an AI realm should also take time to answer is for orders and news.
