@@ -42,6 +42,22 @@ Confidence:
 | check: runoff | London ~170 mm, Thames basin observed ~210 mm (65 m³/s from ~10,000 km²) | – | mm/yr | derived | derived |
 | rainfall variability | CV = 0.2 + 0.25·ln(800 / P), 0.1–0.6 | – | – | Conrad (1941)-type curves: ~0.15–0.2 above 800 mm, 0.3–0.4 at 300 mm, 0.5+ in deserts | UNVERIFIED |
 
+### Earth corrections (`EarthClimate`)
+
+| parameter | value | range | unit | source | conf. |
+|---|---|---|---|---|---|
+| summer-drought line, inland | 40.5 | – | ° N | Köppen maps (Peel et al. 2007): Cs/BSk reaches ~40° in inner Anatolia and Iberia's Meseta | derived |
+| … by the Mediterranean / Atlantic coast | +5.5 (e-fold 200 km from the sea) / +3.8 (600 km) | – | ° | Cs to Marseille–Rome–Thessalonica (43–46° with the Rhône, Po kept out) and to Porto–Santiago (42–43°) | derived |
+| … across inner Asia (east of ~40° E) | 42–43.5 | – | ° N | Tashkent, Samarkand, Bukhara: spring rain maxima, dry summers | derived |
+| summer share, no drought | 0.40 coast → 0.68 deep inland (e-fold 1,300 km of westerly fetch) | – | – | London/Brest ~0.45, Warsaw ~0.6, Kazan/Moscow ~0.6–0.65 | derived |
+| summer share, full drought | 0.10 coast → 0.22 inland | – | – | Lisbon, Rome, Athens: 5–15% of the year in Apr–Sep; Konya, Tehran ~20–25% | derived |
+| monsoon front | 19° N (Africa, Arabia) to 22, 27, 31, 33° N at 64, 67, 71, 75° E; share 0.92 | – | – | Sahel and Sindh/Punjab rains in Jul–Sep | derived |
+| continentality | westerly fetch: 0.2 on the open coast to ~0.6 at 1,000 km; ≥ hot-summer value in the drought lands | – | – | annual range: Brest ~10, Warsaw ~22, Kyiv ~25, Moscow ~28 °C | derived |
+| temperature anomaly | 0.5 per degree north of 53° (Gulf Stream air), up to 1.5–4.3 in hot dry lands (more for desert cover and height), up to 6.5 in the tropics inland, −0.9 on the Pontic steppe | – | °C | least squares on ~90 station normals (1961–90); raw RMS error 3.4 → 1.5 °C, bias −2.3 → −0.6 | derived |
+
+Checks (nearest province): Seville, Lisbon, Rome, Athens, Smyrna, Tunis, Algiers, Aleppo Mediterranean; London,
+Paris, Bruges, Bordeaux, Bergen oceanic; Kraków, Warsaw, Kyiv, Moscow continental; Cairo, Baghdad desert.
+
 The terrain already on the map was drawn from random moisture noise, not physics. To keep the two consistent the
 generator multiplies rain by a smoothed terrain factor (desert ×0.3, marsh ×1.3, forest ×1.15, plains ×0.9,
 tundra ×0.85), caps desert provinces below half the Köppen dry line and keeps forest provinces just above it.

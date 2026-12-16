@@ -122,6 +122,7 @@ public sealed partial class Simulation
             sim.UpdateCountryStats(c);
             c.Manpower = c.MaxManpower;
         }
+        sim.ApplyStartHistory(); // history/diplomacy.json and lordships.json (StartHistory.cs): nothing if absent
         sim.AssessThreats();
         sim.StartChronicle();
         return sim;

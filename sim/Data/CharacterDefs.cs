@@ -256,6 +256,16 @@ public sealed class RealmSetup
     public string? Ruler;
     /// <summary>male_preference, agnatic or elective.</summary>
     public string? Succession;
+    /// <summary>
+    /// Generate the ruling house as for any country, then put the named ruler in the place of the generated one: the
+    /// ruler's house takes the generated house (renamed), the ruler becomes the generated ruler's child (or sibling)
+    /// where the ages allow, and the generated ruler dies just before the start. The rest of the court stays generated.
+    /// </summary>
+    public bool GeneratedCourt;
+    /// <summary>The ruler's regnal number at the start (e.g. 3 for Edward III); counted from the realm's reigns if absent.</summary>
+    public int? Regnal;
+    /// <summary>Rulers of each name before the start (see Country.RegnalBefore); the scenario ruler is not counted.</summary>
+    public Dictionary<string, int>? RegnalBefore;
 }
 
 /// <summary>Loading and validation of character content (traits are a normal registry in <see cref="GameData"/>).</summary>
