@@ -18,7 +18,7 @@ public sealed class DataException : Exception
 }
 
 /// <summary>Everything static the simulation needs: content definitions, the map and the start scenario.</summary>
-public sealed class GameData
+public sealed partial class GameData
 {
     public IDataSource Source = null!;
     public Defines Defines = new();
@@ -38,15 +38,25 @@ public sealed class GameData
     public readonly Dictionary<string, Dictionary<string, double>> StaticModifiers = new();
     public readonly Registry<DiseaseDef> Diseases = new("disease");
     public readonly Registry<MarketGoodDef> MarketGoods = new("market good");
+    /// <summary>Kinds of ship (common/ships; sim/Systems/Sea.cs).</summary>
+    public readonly Registry<ShipKindDef> Ships = new("ship");
     public DiseaseDefines DiseaseDefines = new();
     public MapData Map = new();
     public ScenarioDef Scenario = new();
+    /// <summary>Wars and ties at the start date (history/diplomacy.json, optional).</summary>
+    public DiplomacySetup StartDiplomacy = new();
+    /// <summary>Great fiefs at the start date (history/lordships.json, optional; handed to the realm system).</summary>
+    public List<LordshipSetup> Lordships = new();
+    /// <summary>Realm types and crown provinces at the start (history/realms.json, optional, by tag).</summary>
+    public Dictionary<string, RealmStartSetup> RealmStart = new();
     public List<string> ModIds = new();
+    /// <summary>Id of the world the data was loaded from (worlds/&lt;id&gt;/); null for the fictional default.</summary>
+    public string? WorldId;
 
     /// <summary>Loads and validates all content. Throws <see cref="DataException"/> listing every problem found.</summary>
     public static GameData Load(IDataSource src, IEnumerable<string>? modIds = null)
     {
-        var g = new GameData { Source = src, ModIds = modIds?.ToList() ?? new() };
+        var g = new GameData { Source = src, ModIds = modIds?.ToList() ?? new(), WorldId = (src as LayeredDataSource)?.WorldId };
         var errors = new List<string>();
 
         g.Defines = LoadDefines(src, errors);
@@ -65,6 +75,7 @@ public sealed class GameData
         LoadStaticModifiers(src, g.StaticModifiers, errors);
         LoadRegistry(src, "common/diseases", g.Diseases, errors);
         LoadRegistry(src, "common/market_goods", g.MarketGoods, errors);
+        LoadRegistry(src, "common/ships", g.Ships, errors);
         g.DiseaseDefines = LoadDiseaseDefines(src, errors);
         ReportNulls(g.Defines, "common/defines", errors);
         ReportNulls(g.Characters, "common/characters", errors);
@@ -85,6 +96,9 @@ public sealed class GameData
             errors.Add($"{src.Origin("history/setup.json")}: {e.Message}");
         }
         g.ScenarioCharacters = CharacterData.LoadScenario(src, errors);
+        g.StartDiplomacy = HistorySetupData.LoadDiplomacy(src, errors);
+        g.Lordships = HistorySetupData.LoadLordships(src, errors);
+        g.RealmStart = HistorySetupData.LoadRealms(src, errors);
         int nulls = errors.Count;
         ReportNulls(g.Scenario, "history/setup.json", errors);
         ReportNulls(g.ScenarioCharacters, "history/characters.json", errors);
@@ -92,6 +106,9 @@ public sealed class GameData
 
         g.Validate(errors);
         g.ValidateDiseases(errors);
+        HistorySetupData.Validate(g.StartDiplomacy, g.Lordships, g.Scenario, g.Map, errors);
+        HistorySetupData.ValidateRealms(g.RealmStart, g.Scenario, g.RealmTypes.All.Select(t => t.Id).ToList(), g.Map, errors);
+        g.ValidateSea(errors);
         if (errors.Count > 0) throw new DataException(errors);
         g.ComputeTravelTimes();
         return g;
@@ -428,8 +445,21 @@ public sealed class GameData
             if (d.DensityMin <= 0 || d.DensityMax < d.DensityMin) errors.Add($"{who}: need 0 < density_min <= density_max");
             if (d.ReferenceCapacity <= 0 || d.ReferenceCrowding <= 0) errors.Add($"{who}: reference_capacity and reference_crowding must be positive");
             if (d.SeedPeople <= 0 || d.ArrivalPeople <= 0) errors.Add($"{who}: seed_people and arrival_people must be positive");
-            if (d.ArrivalSites is not ("edge_ports" or "ports" or "anywhere"))
-                errors.Add($"{who}: arrival_sites must be edge_ports, ports or anywhere, not '{d.ArrivalSites}'");
+            if (d.ArrivalSites is not ("edge_ports" or "ports" or "anywhere" or "regions"))
+                errors.Add($"{who}: arrival_sites must be edge_ports, ports, anywhere or regions, not '{d.ArrivalSites}'");
+            if (d.ArrivalSites == "regions")
+            {
+                if (!Map.HasCoordinates) errors.Add($"{who}: arrival_sites 'regions' needs a map with coordinates (lat and lon per province)");
+                else if (d.ArrivalRegions.Count == 0 || d.ArrivalRegions.All(r => r.Weight <= 0)) errors.Add($"{who}: arrival_sites 'regions' needs arrival_regions with a positive weight");
+                foreach (var r in d.ArrivalRegions)
+                {
+                    if (r.RadiusKm <= 0 || r.Weight < 0 || Math.Abs(r.Lat) > 90 || Math.Abs(r.Lon) > 180)
+                        errors.Add($"{who}: arrival region '{r.Name}' needs lat, lon, radius_km > 0 and weight >= 0");
+                    else if (Map.HasCoordinates && !Map.Provinces.Any(p => !p.Sea && !p.Impassable &&
+                             MapData.GreatCircleKm(p.Lat!.Value, p.Lon!.Value, r.Lat, r.Lon) <= r.RadiusKm))
+                        errors.Add($"{who}: arrival region '{r.Name}' holds no passable land province");
+                }
+            }
             foreach (var (cls, m) in d.ClassMortality)
             {
                 if (PopClasses.IndexOf(cls) < 0) errors.Add($"{who}: class_mortality names unknown pop class '{cls}'");

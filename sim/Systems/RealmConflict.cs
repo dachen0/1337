@@ -332,6 +332,8 @@ public sealed partial class Simulation
                     else SubmitOnTerms(i, c);
                 }
             }
+            // A war for the throne under a truce: the rising stands; a long stalemate ends in a compromise (1153).
+            else if (SR.Enabled && DisputeBetween(i, c) is { } suspended) RisingUnderTruce(i, c, suspended);
             else if (SR.Enabled) EndRising(i, c, atPeace: true);
             else if (cr.RebelScore >= RR.RevoltIndependenceScore && ProvincesOf(i).Count >= cr.RebelLands && CanStandAlone(i) && CanLeave(i, c))
                 WinIndependence(i, c);

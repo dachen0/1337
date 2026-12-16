@@ -1,0 +1,14 @@
+// The crown's own domain at the start, as a share of the realm's people, where the research gives one. Read by
+// `earthgen history` into history/realms.json; a realm not listed grows its domain to its realm type's share.
+// The domain grows from the capital over the land that the gazetteer's lordships leave; the realm system cuts
+// what remains into lordships of its own.
+{
+  // The bailliages and sénéchaussées of the État des paroisses et des feux (1328) counted about 2.47 million hearths,
+  // of a kingdom of perhaps 3.3-4 million; the apanages and great fiefs lay outside royal fiscal reach (Henneman 1971,
+  // docs/research/economy_lords_military.md). The polity's own note: "The royal domain covered most of the north,
+  // Champagne and Languedoc through baillis and sénéchaux". Royal land was not all demesne: lesser lords held within it.
+  "FRA": {"domain_share": 0.55},
+  // After the cadastral survey of 1315 the sultan held 10 of Egypt's 24 qirats and the army 14 (Sato, in
+  // docs/research/steppe_and_household_states.md).
+  "MAM": {"domain_share": 0.42}
+}

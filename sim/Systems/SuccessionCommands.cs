@@ -2,11 +2,10 @@ using Sim.State;
 
 namespace Sim;
 
-/// <summary>Commands of the succession system: answering the lords' demand, restoring an attainted house, having the
-/// lords swear to the heir, backing a pretender abroad. Each has a <c>Cannot…</c> reason and a preview.</summary>
+/// <summary>Commands of the succession system: restoring an attainted house, having the lords swear to the heir, backing
+/// a pretender abroad. Each has a <c>Cannot…</c> reason and a preview. The lords' demand at a rising and a claimant's
+/// request for backing are diplomacy's offers (<see cref="Proposal"/>, answered by <c>AnswerProposalCmd</c>).</summary>
 public abstract record SuccessionCommand(int Country) : Command(Country);
-/// <summary>Answers the lords' demand at a rising: yield (redress, a council, the crown itself, or their leave) or refuse (war).</summary>
-public sealed record AnswerDemandCmd(int Country, int Demand, bool Yield) : SuccessionCommand(Country);
 /// <summary>Restores an attainted house to the lands it lost that are still the crown's domain.</summary>
 public sealed record RestoreCmd(int Country, int Attainder) : SuccessionCommand(Country);
 /// <summary>Has the lords swear to the heir by law (Koszyce 1374): gold to the lords, a "sworn heir" claim.</summary>
@@ -18,7 +17,6 @@ public sealed partial class Simulation
 {
     CommandResult DoSuccession(SuccessionCommand cmd) => cmd switch
     {
-        AnswerDemandCmd a => DoAnswerDemand(a),
         RestoreCmd r => DoRestore(r),
         SecureSuccessionCmd s => DoSecure(s),
         BackClaimantCmd b => DoBackClaimant(b),
@@ -29,25 +27,6 @@ public sealed partial class Simulation
 
     /// <summary>The demands awaiting a crown's answer (the player's; the AI answers at once).</summary>
     public IEnumerable<Demand> DemandsOf(int country) => Sx.Demands.Where(d => d.Realm == country);
-
-    public string? CannotAnswerDemand(int country, int demand)
-    {
-        var d = Sx.Demands.Find(x => x.Id == demand);
-        if (d == null) return "No such demand";
-        if (d.Realm != country) return "The demand is not made to us";
-        return DemandInvalid(d);
-    }
-
-    CommandResult DoAnswerDemand(AnswerDemandCmd a)
-    {
-        if (CannotAnswerDemand(a.Country, a.Demand) is { } why) return CommandResult.Fail(why);
-        var d = Sx.Demands.Find(x => x.Id == a.Demand)!;
-        Sx.Demands.Remove(d);
-        CharacterVersion++;
-        if (a.Yield) { YieldDemand(d); return CommandResult.Done("The crown yields to the lords"); }
-        RefuseDemand(d);
-        return CommandResult.Done("The crown refuses: the lords rise");
-    }
 
     /// <summary>What yielding to the demand would do, line by line (the preview for the accept button).</summary>
     public Breakdown DemandPreview(Demand d, bool yield)

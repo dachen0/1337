@@ -9,7 +9,9 @@ namespace Sim.Stats;
 /// Majors are the largest tenth of the countries by population at the start (the research's ten major powers among
 /// Europe's states); the rest are minors. Wars are followed daily by id with their two parties; land found to have
 /// changed owner between the parties of a running war (scanned monthly and on the day a war ends, so the peace is
-/// included) counts as that war's transfer.
+/// included) counts as that war's transfer. A war suspended by a truce inside it (a standing dispute) is still a war
+/// while the truce runs, as Brecke codes the Hundred Years' War: a dispute resumed after its truce is the same war,
+/// from its declaration to its final end.
 /// </summary>
 public sealed class WarCollector : StatsCollector
 {
@@ -38,7 +40,7 @@ public sealed class WarCollector : StatsCollector
     // Months sampled.
     int months;
     double countryMonths, atWarMonths;
-    // Truce-months in force (one per pair) and breaches counted by the diplomacy system, for the breach rate.
+    // Months of truce inside wars (one per suspended war) and the breaches counted by the diplomacy system.
     double truceMonths;
     int trucesBrokenAtStart;
     double menWar, popWar, menPeace, popPeace, menAll, popAll;
@@ -70,7 +72,7 @@ public sealed class WarCollector : StatsCollector
     {
         startDay = sim.State.Day;
         yearOpen = sim.Date.Year;
-        trucesBrokenAtStart = sim.State.Diplomacy.Stats.TrucesBroken;
+        trucesBrokenAtStart = sim.State.Diplomacy.Stats.WarTrucesBroken;
         owners = new int[sim.Map.Count];
         for (int p = 0; p < owners.Length; p++)
         {
@@ -94,6 +96,7 @@ public sealed class WarCollector : StatsCollector
         yearsAtWar = new int[nc];
         foreach (var c in sim.State.Countries) if (c.Alive) aliveThisYear[c.Id] = true;
         foreach (var w in sim.State.Wars) Track(sim, w, sim.State.Day).BeforeRun = true;
+        foreach (var w in sim.State.Diplomacy.Suspended) if (w.TruceUntil > sim.State.Day) Track(sim, w, sim.State.Day).BeforeRun = true;
         MarkWars(sim);
         Snapshot(sim);
         CountProvinces(sim);
@@ -117,6 +120,13 @@ public sealed class WarCollector : StatsCollector
             wars[w.Id] = rec;
             active.Add(rec);
         }
+        else if (rec.End >= 0)
+        {
+            // A dispute fought again (or its truce renewed) after its truce ran out: the same war goes on.
+            rec.End = -1;
+            rec.TruceYears = double.NaN;
+            active.Add(rec);
+        }
         rec.LastSeen = day;
         foreach (int x in w.Attackers) if (!rec.Parties.Contains(x)) rec.Parties.Add(x);
         foreach (int x in w.Defenders) if (!rec.Parties.Contains(x)) rec.Parties.Add(x);
@@ -125,9 +135,21 @@ public sealed class WarCollector : StatsCollector
 
     void MarkWars(Simulation sim)
     {
-        foreach (var w in sim.State.Wars)
-            foreach (int x in w.Attackers.Concat(w.Defenders))
-                if (x >= 0 && x < atWarThisYear.Length) atWarThisYear[x] = true;
+        foreach (var w in sim.State.Wars) Mark(w);
+        foreach (var w in sim.State.Diplomacy.Suspended) if (w.TruceUntil > sim.State.Day) Mark(w);
+    }
+
+    void Mark(War w)
+    {
+        foreach (int x in w.Attackers) if (x >= 0 && x < atWarThisYear.Length) atWarThisYear[x] = true;
+        foreach (int x in w.Defenders) if (x >= 0 && x < atWarThisYear.Length) atWarThisYear[x] = true;
+    }
+
+    static bool InDisputeTruce(Simulation sim, int c)
+    {
+        foreach (var w in sim.State.Diplomacy.Suspended)
+            if (w.TruceUntil > sim.State.Day && (w.Attackers.Contains(c) || w.Defenders.Contains(c))) return true;
+        return false;
     }
 
     void CloseYear()
@@ -152,6 +174,7 @@ public sealed class WarCollector : StatsCollector
             foreach (var c in sim.State.Countries) if (c.Alive && c.Id < aliveThisYear.Length) aliveThisYear[c.Id] = true;
         }
         foreach (var w in sim.State.Wars) Track(sim, w, day);
+        foreach (var w in sim.State.Diplomacy.Suspended) if (w.TruceUntil > day) Track(sim, w, day);
         MarkWars(sim);
         bool ended = false;
         foreach (var rec in active) if (rec.LastSeen != day) { ended = true; break; }
@@ -326,7 +349,7 @@ public sealed class WarCollector : StatsCollector
         ScanOwners(sim);
         months++;
         var st = sim.State;
-        truceMonths += st.Truces.Count;
+        foreach (var w in st.Diplomacy.Suspended) if (w.TruceUntil > st.Day) truceMonths++;
         int n = st.Countries.Count;
         if (menBy.Length != n)
         {
@@ -350,10 +373,13 @@ public sealed class WarCollector : StatsCollector
             yearAlive++;
             monthsAlive[c.Id]++;
             bool atWar = sim.AtWarAny(c.Id);
-            if (atWar)
+            if (atWar || InDisputeTruce(sim, c.Id))
             {
                 atWarMonths++;
                 yearAtWar++;
+            }
+            if (atWar)
+            {
                 menWar += menBy[c.Id];
                 popWar += popBy[c.Id];
             }
@@ -432,7 +458,7 @@ public sealed class WarCollector : StatsCollector
         }
         r.Set("war.at_war_share_major", YearShare(true, out int ma), $"calendar years with any war / years alive, majors ({ma} country-years)");
         r.Set("war.at_war_share_minor", YearShare(false, out int mi), $"calendar years with any war / years alive, minors ({mi} country-years)");
-        r.Set("war.at_war_share", Ratio(atWarMonths, countryMonths), "country-months at war / country-months alive");
+        r.Set("war.at_war_share", Ratio(atWarMonths, countryMonths), "country-months at war (or under a truce inside a war) / country-months alive");
 
         // Length in calendar years (end year − start year), for wars begun at least ten years before the end, so a war
         // still going counts in "10+" rather than being dropped.
@@ -478,13 +504,14 @@ public sealed class WarCollector : StatsCollector
         var truces = ended2.Where(w => !double.IsNaN(w.TruceYears)).Select(w => w.TruceYears).ToList();
         r.Set("war.truce_years", truces.Count > 0 ? truces.Average() : null, $"mean term of the truces of {truces.Count} peace treaties");
         // Payments and breaches from the diplomacy system's record of each peace.
-        var peaces = sim.State.Diplomacy.History.Where(h => h.Start >= startDay && h.Outcome != WarResult.Ended).ToList();
+        var peaces = sim.State.Diplomacy.History.Where(h => h.Start >= startDay && h.Outcome is not (WarResult.Ended or WarResult.Lapsed)).ToList();
         int paid = peaces.Count(h => h.Paid);
         r.Set("war.peace_payment_share", peaces.Count > 0 ? (double)paid / peaces.Count : null,
             $"{paid} of {peaces.Count} peaces with gold or tribute ({peaces.Count(h => h.Gold > 0)} gold, {peaces.Count(h => h.TributeYears > 0)} tribute, {peaces.Count(h => h.Homage)} homage)");
-        int broken = sim.State.Diplomacy.Stats.TrucesBroken - trucesBrokenAtStart;
+        var ds = sim.State.Diplomacy.Stats;
+        int broken = ds.WarTrucesBroken - trucesBrokenAtStart;
         r.Set("war.truce_breach_rate", truceMonths > 0 ? broken / (truceMonths / 12) : null,
-            $"{broken} truces broken in {truceMonths / 12:F0} truce-years (one per pair of countries)");
+            $"{broken} truces inside wars broken in {truceMonths / 12:F0} truce-years ({ds.WarTruces} truces, {ds.WarTrucesRenewed} renewals, {ds.WarsResumed} resumed at expiry, {ds.DisputesLapsed} lapsed)");
 
         r.Set("war.army_share_war", Ratio(menWar, popWar), "men in the armies of countries at war / their population");
         r.Set("war.army_share_peace", Ratio(menPeace, popPeace), "men in the armies of countries at peace / their population");

@@ -175,7 +175,8 @@ public sealed partial class Simulation
         }
         foreach (var l in lords)
         {
-            if (!l.Alive) continue;
+            // A realm annexed later in today's tick (a peace on the first of the month) leaves its lords to the same sync.
+            if (!l.Alive || pending) continue;
             string who = $"lord {l.Id} (House {HouseName(l.House)})";
             if (l.Realm < 0 || l.Realm >= State.Countries.Count || !State.Countries[l.Realm].Alive) bad($"{who}: realm {l.Realm} is not a living country");
             if (HoldingsOf(l.Id).Count == 0) bad($"{who}: alive with no holdings");
