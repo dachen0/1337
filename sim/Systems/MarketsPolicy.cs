@@ -340,14 +340,17 @@ public sealed partial class Simulation
                 double rate = export ? t.ExportDuty[g] : t.ImportDuty[g];
                 double baseNow = export ? s.Exports[g] : s.Imports[g];
                 if (baseNow < D.AiDutyMinBase && rate <= 0) continue;
-                // How the taxed trade moved after the last change, or the assumed response.
-                double eta = D.AiDutyBaseElasticity;
-                double dr = rate - t.DutyBefore[idx];
-                if (t.DutyChanged[idx] >= 0 && Math.Abs(dr) > 1e-6 && t.BaseBefore[idx] > 0 && baseNow > 0)
-                    eta = Math.Clamp(-Math.Log(baseNow / t.BaseBefore[idx]) / dr, 0.2, 20);
                 bool staple = export && t.Staple[g] >= 0;
                 double collect = staple ? 1 : 1 - D.CustomsSmuggling;
                 double h = export ? s.HomeShareExport[g] : s.HomeShareImport[g];
+                // How the taxed trade moved after the last change, or, before any, what the markets' price law gives:
+                // the duty raises the importers' price by their share of it, and they buy less by the good's
+                // elasticity; the value is counted at the exporters' price, which falls by their share.
+                double importers = export ? 1 - h : h;
+                double eta = Data.MarketGoods[g].Elasticity * importers + (1 - importers);
+                double dr = rate - t.DutyBefore[idx];
+                if (t.DutyChanged[idx] >= 0 && Math.Abs(dr) > 1e-6 && t.BaseBefore[idx] > 0 && baseNow > 0)
+                    eta = Math.Clamp(-Math.Log(baseNow / t.BaseBefore[idx]) / dr, 0.2, 20);
                 double Utility(double r)
                 {
                     double b = baseNow * Math.Exp(-eta * (r - rate));

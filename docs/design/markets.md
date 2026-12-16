@@ -167,7 +167,8 @@ demand driven by wages; lords setting tolls; league blockades.
 tolls), `MarketsPolicy.cs` (duties, staples, embargoes, tolls; the AI), `MarketsExplain.cs` (tooltips),
 `sim/State/Markets.cs`, `sim/Data/MarketData.cs`, `sim/Stats/MarketsCollector.cs`, `data/common/market_goods`,
 `data/common/defines/03_markets.json`, `data/plausibility/10_markets.json`; CLI `tools/Cli/MarketsReport.cs` and
-`MarketsProbe.cs`; front end `game/src/Map/TradeLayer.cs`, `game/src/UI/TradeUi.cs`, `MarketPanel.cs`. With
+the probes (`markets --probe embargo|harvest|gaps|customs|perf`: `MarketsProbe.cs`, `HarvestProbe.cs`, `GapProbe.cs`,
+`CustomsProbe.cs`, `PerfProbe.cs`); front end `game/src/Map/TradeLayer.cs`, `game/src/UI/TradeUi.cs`, `MarketPanel.cs`. With
 `markets_enabled: false` nothing runs and saves and hashes are exactly as before (tested against a pre-markets hash).
 
 **Differences from the design above.**
@@ -191,8 +192,9 @@ tolls), `MarketsPolicy.cs` (duties, staples, embargoes, tolls; the AI), `Markets
   never past closing the gap); without this a steady trade only ever closed half its gap. Duties outside a staple
   lose 20% to smuggling. Grain export bans are a food embargo on everyone.
 - Calibration changes: salt bulk 0.5 (not 1), elasticity 0.5 and cover 9 (0.3 and 6 left 134 of 349 markets at the
-  price cap). AI duties weigh a gold of subjects' loss at 1.0 and assume a base elasticity of 4 until a change shows
-  the real one (mean duties settle at 3–7%).
+  price cap). AI duties weigh a gold of subjects' loss at 1.0; until a change shows the real response they expect the
+  taxed trade to fall as the price law says (the good's elasticity on the importers' share of the duty, plus the
+  exporters' price falling by theirs), not by a fixed 4.
 - Not built: army food demand on markets, `tax_share` (finance's), live re-sorting of job slots by price (wages').
 
 **Land carriage, reconciled.** The harvest research gives doubling of grain's price in 50–70 km (Munro, unverified
@@ -241,6 +243,43 @@ this branch with `markets_enabled: false` 787 days/s and the same state hash (A3
 ~0.03 ms a day. The design's budget of 1 ms a month is not met; gathering (province × class × good) and the flow
 passes are where the time goes.
 
-**Left for later.** Army food demand on markets; stocks of manufactured goods feeding building costs; lords' tolls
+**Round 2: food prices and the harvest.** The harvest set the right price at the harvest (a province with 0.67–0.8 of
+its normal yield at ×1.6–1.7), but grain carting between markets relieved most of it within one or two months
+(`markets --probe harvest`). Three causes, three fixes, no multiplier:
+- Grain moved between markets without limit but the carriers' loads. Now a link moves at most a share of the smaller
+  end's monthly need (`food_trade_land_capacity` 0.12, `food_trade_sea_capacity` 0.3, the harvest's own route limits):
+  a failed region is relieved over months.
+- With climate harvests, the harvest's in-market trade (`TradeFood`, Harvest.cs) ran every route every month and reset
+  every province's `FoodTrade`; it now trades only routes with a harvesting end and resets only harvesting provinces.
+- The harvest collector read every province on 1 August whatever its harvest month; it now reads each at its own
+  harvest (HarvestCollector.cs), so famine and price statistics are comparable with the definition.
+King's law comes from bread's demand (elasticity 0.4 below the normal ration) and thin stores (8% of a year).
+Measured (4 seeds × 100 years, against `docs/reviews/plausibility_after_markets`): rise in a poor province-year 15% → 38%
+(target 50–100%: a province's price is its market's, which pools its neighbours' yields; a region's rise is 31% → 73%,
+in range); famine price ×1.52 → ×2.41; food price CV 0.34 → 0.39; grain gap by land per 10 days 27% → 30%;
+dear region-years 2.7% → 11.5% (target ≤ 8%: with King's law, the generated weather's regional yields, 16% of
+region-years at 0.8–0.9 and 12% below 0.8, make ~10% dear); famine deaths 0.38 → 0.60 per 1,000 a year, famine
+mortality (90th percentile) 5.1% → 5.0%; famine after/before the plague 0.71 → 1.18 (pooled 4.1% → 3.8% of
+province-years: output per farmer does not rise when people die, so fewer mouths do not mean fewer famines).
+
+**Round 2: performance** (`markets --probe perf`, also with markets off; 4-seed report). Allocation 177 → 122 MB a
+year (markets off: 126 on this probe), gen-2 collections 0.28 → 0.17 a year: the AI's trade table and a country's sums
+keep their buffers, the embargo check reads the table, flow records are pooled. AI trade policy ~4 → ~1 ms a month.
+Markets re-form every `market_reform_years` (5), not every January (10–30 ms each). The markets section is still ~8%
+of a tick, as before (the 4-seed run was on a loaded machine: 0.22 ms a day against 0.17): gathering (the jobs cache check and `ProvinceMod` per province, ~60% of it) and ~9,000
+flows a month. The next step is for the economy pass to hand each province's production by good to the markets.
+The port's sea capacity is set in one place, `SeaCapacity(m, shipping)`, for blockades and piracy.
+
+**Round 2: trade.** Price gaps (`markets --probe gaps`): on sea links where grain moved the gap is 22% under 400 km,
+28% at 400–800 and 41% beyond (carriage 12%, 16%, 24%); cloth's sea gap is 21% against 4% of carriage and dues. Goods
+leave in one month and arrive in the next, and the price is the one people pay this month, before the arrivals:
+an importer holding six of its seven months' normal stock pays ~14% more than one with all seven. Same-month delivery
+for short links would close most of it, but would also change how food arrives. Cross-border trade is 6–7% of output
+without AI duties and 4% with them; the largest wool exporter (`markets --probe customs`) exports wool worth 2–4% of
+its output and bears 40–65% of a duty itself, because wool grows everywhere. Wool concentrated by climate (fleece
+from cool, wet grassland) would give one realm market power and England's customs.
+
+**Left for later.** Army food demand on markets (soldiers stay in their home provinces' pops, recruits come from
+manpower: a market draw would count their bread twice until Military moves men out of pops); stocks of manufactured goods feeding building costs; lords' tolls
 and river tolls set by holders; a market history graph in the panel; AI staples are rare (customs seldom reach 10% of
 revenue); profile sub-sections `  markets_gather`, `  markets_trade`, `  ai_trade` stay in the profiler output.

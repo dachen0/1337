@@ -36,7 +36,6 @@
   "ai_duty_max": 0.5,
   "ai_duty_review_months": 12,      // ... and is reviewed this long after the last change, to see how trade moved
   "ai_duty_anger_weight": 1.0,      // revenue a crown gives up to spare its subjects a gold of loss
-  "ai_duty_base_elasticity": 4,     // assumed fall of a duty's base per unit of duty until a change shows the real one
   "ai_duty_min_base": 1,            // exports (gold a month) worth taxing at all
   "ai_embargo_dependence": 0.5,     // coercive embargo: the target gets over half of a good from us ...
   "ai_embargo_max_share": 0.2,      // ... and takes under a fifth of our exports, while we are at war and it trades with our enemy

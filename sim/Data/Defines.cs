@@ -426,8 +426,6 @@ public sealed partial class Defines
     public double AiDutyMax = 0.5;
     /// <summary>Gold of revenue the AI gives up to spare its subjects one gold of loss (towns' and growers' anger).</summary>
     public double AiDutyAngerWeight = 1.0;
-    /// <summary>Assumed fall in a duty's base per unit of duty, until a change shows the real one.</summary>
-    public double AiDutyBaseElasticity = 4;
     public int AiDutyReviewMonths = 12;
     /// <summary>Exports (gold a month) below which a crown does not bother with a duty.</summary>
     public double AiDutyMinBase = 1;

@@ -141,7 +141,7 @@ sealed class MarketsReport
         Console.WriteLine($"New game in {sw.ElapsedMilliseconds} ms");
         if (opts.TryGetValue("probe", out var pp) && pp == "perf") return PerfProbe.Run(sim, opts); // also with markets off, to compare
         if (!sim.MarketsOn) { Console.WriteLine("Markets are off (markets_enabled)."); return 1; }
-        if (opts.TryGetValue("probe", out var probe)) return probe switch { "harvest" => HarvestProbe.Run(sim, opts), "perf" => PerfProbe.Run(sim, opts), _ => MarketsProbe.Run(sim, probe, opts) };
+        if (opts.TryGetValue("probe", out var probe)) return probe switch { "harvest" => HarvestProbe.Run(sim, opts), "perf" => PerfProbe.Run(sim, opts), "gaps" => GapProbe.Run(sim, opts), "customs" => CustomsProbe.Run(sim, opts), _ => MarketsProbe.Run(sim, probe, opts) };
         int years = opts.TryGetValue("years", out var y) ? int.Parse(y) : 0;
         var report = new MarketsReport(sim);
         report.Year();
