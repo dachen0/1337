@@ -63,13 +63,23 @@ public static class EarthHistory
         var inProv = new List<int>[n];
         for (int p = 0; p < n; p++) inProv[p] = new List<int>();
         int offMap = 0;
+        // Enclaves (map/enclaves.json): the carved province belongs to its town alone; other places inside it count
+        // for the province it was carved from.
+        var enclaves = src.Exists(EarthEnclave.FilePath)
+            ? JsonSerializer.Deserialize<List<EarthEnclave>>(src.ReadText(EarthEnclave.FilePath), Json.Data) ?? new() : new List<EarthEnclave>();
+        var enclaveOf = enclaves.Where(e => e.Province < n && e.Parent < n).ToDictionary(e => e.Province);
+        int enclavesPlaced = 0;
         for (int k = 0; k < gz.Places.Count; k++)
         {
             var pl = gz.Places[k];
             placeProv[k] = ProvinceAt(map, grid, pl.Lon, pl.Lat, passable);
+            var own = enclaves.FirstOrDefault(e => e.Name == pl.Name && e.Owner == pl.Owner && e.Lat == pl.Lat && e.Lon == pl.Lon);
+            if (own != null && own.Province < n) { placeProv[k] = own.Province; enclavesPlaced++; }
+            else if (placeProv[k] >= 0 && enclaveOf.TryGetValue(placeProv[k], out var e)) placeProv[k] = e.Parent;
             if (placeProv[k] < 0) { offMap++; continue; }
             inProv[placeProv[k]].Add(k);
         }
+        if (enclaves.Count > 0) rep.Add($"{enclavesPlaced} of {enclaves.Count} enclave towns hold their own province (map/enclaves.json)");
         if (offMap > 0) rep.Add($"{offMap} places fall outside the map or on no passable land: " +
             string.Join(", ", gz.Places.Where((_, k) => placeProv[k] < 0).Take(25).Select(x => $"{x.Name} (src/{x.Region})")) + (offMap > 25 ? ", ..." : ""));
 
@@ -445,6 +455,7 @@ public static class EarthHistory
         if (gz.Renames.Count > 0) { lines.Add(""); lines.Add("Tag renames:"); lines.AddRange(gz.Renames.Select(x => "  " + x)); }
         if (rep.Count > 0) { lines.Add(""); lines.Add("Gaps:"); lines.AddRange(rep.Distinct().Select(x => "  " + x)); }
         if (gz.Duplicates.Count > 0) { lines.Add(""); lines.Add("Duplicates dropped:"); lines.AddRange(gz.Duplicates.Select(x => "  " + x)); }
+        if (gz.NearPairs.Count > 0) { lines.Add(""); lines.Add("Near places of two regions with different names (kept):"); lines.AddRange(gz.NearPairs.Select(x => "  " + x)); }
         // Border errors to look at: provinces holding places of more than one owner.
         var mixed = new List<string>();
         for (int p = 0; p < n; p++)
@@ -497,7 +508,7 @@ public static class EarthHistory
     // ================================================================ helpers
 
     /// <summary>A place's vote: by kind (city 4, town 2.5, castle 1.5, rural anchor 1) plus a twentieth of its people in thousands.</summary>
-    static double PlaceWeight(GzPlace p) => (p.Kind switch { "city" => 4, "town" => 2.5, "castle" => 1.5, _ => 1.0 }) + Math.Max(0, p.Pop) / 20;
+    internal static double PlaceWeight(GzPlace p) => (p.Kind switch { "city" => 4, "town" => 2.5, "castle" => 1.5, _ => 1.0 }) + Math.Max(0, p.Pop) / 20;
 
     static int ProvinceAt(MapData map, EarthGrid grid, double lon, double lat, bool[] passable)
     {
@@ -961,7 +972,31 @@ public static class EarthHistory
             d.Homages.Add(new HomageSetup { Overlord = o, Subject = sub, Since = since, Fief = fief });
         }
         var skipped = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        var warPairs = new HashSet<(string, string)>();
+        static (string, string) Pair(string a, string b) => string.CompareOrdinal(a, b) < 0 ? (a, b) : (b, a);
+        // Ties each region declares between two realms: where another region has the pair at war, the tie wins
+        // (unless both regions list the war) and the conflict is reported.
+        var tiesOf = new Dictionary<(string, string), List<string>>();
+        foreach (var (region, o) in entries)
+        {
+            string type = Str(o["type"]);
+            if (GzDate(Str(o["until"])) is { Length: > 0 } u0 && Date.Parse(u0).Days <= start) continue;
+            IEnumerable<(string, string)> pairs = type switch
+            {
+                "vassalage" or "homage_dispute" => Tags(o["overlord"]).SelectMany(a => Tags(o["vassal"]).Select(b => (a, b))),
+                "tributary" or "tribute" => (o["payer"] != null ? Tags(o["payer"]) : Tags(o["vassal"]))
+                    .SelectMany(a => (o["payee"] != null ? Tags(o["payee"]) : Tags(o["overlord"])).Select(b => (a, b))),
+                "alliance" or "truce" or "peace" => Tags(o["parties"]).SelectMany(a => Tags(o["parties"]).Where(b => string.CompareOrdinal(a, b) < 0).Select(b => (a, b))),
+                _ => Enumerable.Empty<(string, string)>(),
+            };
+            foreach (var (a, b) in pairs)
+            {
+                var k = Pair(a, b);
+                if (!tiesOf.TryGetValue(k, out var l)) tiesOf[k] = l = new List<string>();
+                l.Add($"{region}:{Str(o["id"])} ({type})");
+            }
+        }
+        var warPairs = new Dictionary<(string, string), string>();
+        var tributePairs = new HashSet<(string, string)>(); var trucePairs = new HashSet<(string, string)>(); var claimPairs = new HashSet<(string, string)>();
         foreach (var (region, o) in entries)
         {
             string type = Str(o["type"]), id = $"{region}:{Str(o["id"])}", since = GzDate(Str(o["since"]));
@@ -974,7 +1009,14 @@ public static class EarthHistory
                     var att = Tags(o["attackers"]).Where(countries.Contains).Distinct().ToList();
                     var def = Tags(o["defenders"]).Where(t => countries.Contains(t) && !att.Contains(t)).Distinct().ToList();
                     if (att.Count == 0 || def.Count == 0) { rep.Add($"diplomacy: war {id}: a side is lordships or countries off the map; left out"); continue; }
-                    if (!warPairs.Add((att[0], def[0])) || warPairs.Contains((def[0], att[0]))) { rep.Add($"diplomacy: war {id}: {att[0]} and {def[0]} already at war (another region's entry)"); continue; }
+                    var key = Pair(att[0], def[0]);
+                    if (warPairs.TryGetValue(key, out var first)) { rep.Add($"diplomacy: war {id} repeats {first} ({att[0]} against {def[0]}); kept {first}"); continue; }
+                    if (tiesOf.TryGetValue(key, out var ties) && ties.Any(t => !t.StartsWith(region + ":", StringComparison.Ordinal)))
+                    {
+                        rep.Add($"diplomacy: conflict: war {id} ({att[0]} against {def[0]}) against {string.Join(", ", ties)}; kept the tie, left the war out");
+                        continue;
+                    }
+                    warPairs[key] = id;
                     string aim = type == "rebellion" ? "independence"
                         : att.Any(a => def.Any(x => claims.Contains((a, x)))) ? "claim"
                         : entries.Any(e => Str(e.O["type"]) is "vassalage" or "homage_dispute" && Tags(e.O["overlord"]).Any(att.Contains) && Tags(e.O["vassal"]).Any(def.Contains)) ? "subjugation"
@@ -1004,7 +1046,8 @@ public static class EarthHistory
                     foreach (var pa in payers) foreach (var re in receivers)
                         if (!countries.Contains(pa) || !countries.Contains(re) || pa == re) rep.Add($"diplomacy: tribute {id}: {pa} or {re} is missing");
                         else if (gz.Polities.Any(x => x.Tag == pa && x.Overlord == re)) Homage(re, pa, since, null, id);
-                        else d.Tributes.Add(new TributeSetup { Payer = pa, Receiver = re, Since = since });
+                        else if (tributePairs.Add((pa, re))) d.Tributes.Add(new TributeSetup { Payer = pa, Receiver = re, Since = since });
+                        else rep.Add($"diplomacy: tribute {id}: {pa} to {re} listed twice; kept the first");
                     break;
                 }
                 case "alliance":
@@ -1024,12 +1067,16 @@ public static class EarthHistory
                     var ps = Tags(o["parties"]).Where(countries.Contains).Distinct().ToList();
                     for (int i = 0; i < ps.Count; i++)
                         for (int j = i + 1; j < ps.Count; j++)
-                            d.Truces.Add(new TruceSetup { A = ps[i], B = ps[j], Until = end });
+                            if (trucePairs.Add(Pair(ps[i], ps[j]))) d.Truces.Add(new TruceSetup { A = ps[i], B = ps[j], Until = end });
                     break;
                 }
                 case "claim":
                     foreach (var c in Tags(o["claimant"])) foreach (var t in Tags(o["target"]))
-                        if (countries.Contains(c) && countries.Contains(t) && c != t) d.Claims.Add(new ClaimSetup { Claimant = c, Holder = t, Since = since });
+                        if (countries.Contains(c) && countries.Contains(t) && c != t)
+                        {
+                            if (claimPairs.Add((c, t))) d.Claims.Add(new ClaimSetup { Claimant = c, Holder = t, Since = since });
+                            else rep.Add($"diplomacy: claim {id}: {c} on {t} listed twice; kept the first");
+                        }
                         else rep.Add($"diplomacy: claim {id}: {c} or {t} is missing (a lordship or off the map)");
                     break;
                 default:

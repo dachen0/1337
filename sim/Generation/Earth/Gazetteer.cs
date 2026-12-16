@@ -345,6 +345,32 @@ public sealed class Gazetteer
 
     /// <summary>Within 5 km, places from two regions are one place (border regions both list frontier towns, the
     /// north Atlantic islands): keep the one from the region that defines its owner's tag, else the first region's.</summary>
+    const double SameSiteKm = 1.5;
+
+    /// <summary>Two names for one place: any of their alternatives ("Legnica (Liegnitz)", "Ragusa / Dubrovnik") agree
+    /// after folding case, accents and punctuation, or one starts with the other (four letters at least).</summary>
+    internal static bool SameName(string a, string b)
+    {
+        static IEnumerable<string> Alts(string n) => n.Split(new[] { '(', ')', '/', ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(Fold).Where(x => x.Length > 0);
+        var A = Alts(a).ToList(); var B = Alts(b).ToList();
+        return A.Any(x => B.Any(y => x == y || (Math.Min(x.Length, y.Length) >= 4 && (x.StartsWith(y, StringComparison.Ordinal) || y.StartsWith(x, StringComparison.Ordinal)))));
+    }
+
+    static string Fold(string s)
+    {
+        var d = s.Replace("ł", "l").Replace("Ł", "L").Replace("ø", "o").Replace("Ø", "O").Replace("ß", "ss").Replace("æ", "ae")
+            .Replace("đ", "d").Replace("Đ", "D").Replace("ı", "i").Normalize(System.Text.NormalizationForm.FormD);
+        var sb = new System.Text.StringBuilder();
+        foreach (char c in d)
+            if (char.IsLetter(c) && System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark)
+                sb.Append(char.ToLowerInvariant(c));
+        return sb.ToString();
+    }
+
+    /// <summary>Places of two regions within 5 km of each other with different names, both kept.</summary>
+    public readonly List<string> NearPairs = new();
+
     void DropDuplicatePlaces()
     {
         const double km = 5;
@@ -365,7 +391,16 @@ public sealed class Gazetteer
                     foreach (int j in list)
                     {
                         var b = Places[j];
-                        if (drop[j] || b.Region == a.Region || EarthGrid.GreatCircleKm(a.Lon, a.Lat, b.Lon, b.Lat) > km) continue;
+                        if (drop[j] || b.Region == a.Region) continue;
+                        double d = EarthGrid.GreatCircleKm(a.Lon, a.Lat, b.Lon, b.Lat);
+                        if (d > km) continue;
+                        // Within 5 km the names must agree (after folding accents and alternatives); within 1.5 km any
+                        // two places are one. Near pairs with different names are both kept and listed.
+                        if (d > SameSiteKm && !SameName(a.Name, b.Name))
+                        {
+                            NearPairs.Add($"{a.Name} (src/{a.Region}, {a.Owner}) and {b.Name} (src/{b.Region}, {b.Owner}), {d:F1} km apart: both kept");
+                            continue;
+                        }
                         bool aHome = a.Owner != null && definedIn.GetValueOrDefault(a.Owner) == a.Region;
                         bool bHome = b.Owner != null && definedIn.GetValueOrDefault(b.Owner) == b.Region;
                         int loser = aHome && !bHome ? j : i;
@@ -394,17 +429,25 @@ public sealed class Gazetteer
         var remap = new Dictionary<string, string>();
         foreach (var g in PopRegions.GroupBy(r => Norm(r.Name)).Where(g => g.Key.Length > 0 && g.Select(r => r.Region).Distinct().Count() > 1))
         {
+            // Keep the copy whose file holds more of the region's places (after duplicate places are dropped), then
+            // the file of the realms that own them.
             var ids = g.Select(r => r.Id).ToHashSet();
+            var placesIn = new Dictionary<string, int>();
             var votes = new Dictionary<string, int>();
             foreach (var pl in Places)
-                if (pl.RegionId != null && ids.Contains(pl.RegionId) && pl.Owner != null && definedIn.TryGetValue(pl.Owner, out var home))
-                    votes[home] = votes.GetValueOrDefault(home) + 1;
-            var keep = g.OrderByDescending(r => votes.GetValueOrDefault(r.Region)).ThenBy(r => r.Region, StringComparer.Ordinal).First();
+            {
+                if (pl.RegionId == null || !ids.Contains(pl.RegionId)) continue;
+                if (g.Any(r => r.Id == pl.RegionId && r.Region == pl.Region)) placesIn[pl.Region] = placesIn.GetValueOrDefault(pl.Region) + 1;
+                if (pl.Owner != null && definedIn.TryGetValue(pl.Owner, out var home)) votes[home] = votes.GetValueOrDefault(home) + 1;
+            }
+            var keep = g.OrderByDescending(r => placesIn.GetValueOrDefault(r.Region)).ThenByDescending(r => votes.GetValueOrDefault(r.Region))
+                .ThenBy(r => r.Region, StringComparer.Ordinal).First();
             foreach (var r in g)
                 if (r != keep)
                 {
                     remap[r.Id] = keep.Id;
-                    Duplicates.Add($"region {r.Id} ({r.Name}, {r.PopulationK:F0}k) duplicates {keep.Id} ({keep.PopulationK:F0}k); kept {keep.Id}");
+                    Duplicates.Add($"region {r.Region}:{r.Id} ({r.Name}, {r.PopulationK:F0}k, {placesIn.GetValueOrDefault(r.Region)} places) duplicates " +
+                                   $"{keep.Region}:{keep.Id} ({keep.PopulationK:F0}k, {placesIn.GetValueOrDefault(keep.Region)} places); kept {keep.Region}'s");
                 }
         }
         if (remap.Count == 0) return;

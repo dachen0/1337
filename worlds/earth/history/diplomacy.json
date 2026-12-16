@@ -96,19 +96,6 @@
       "since": "1335.1.1"
     },
     {
-      "id": "south:ottoman_byzantine_war",
-      "name": "Ottoman conquest of Bithynia",
-      "attackers": [
-        "OTT"
-      ],
-      "defenders": [
-        "BYZ"
-      ],
-      "aim": "conquest",
-      "aim_provinces": [],
-      "since": "1302.1.1"
-    },
-    {
       "id": "south:ilkhanid_succession",
       "name": "War of the Ilkhanid succession",
       "attackers": [
@@ -188,6 +175,11 @@
       "overlord": "PAP",
       "subject": "FER",
       "since": "1329.1.1"
+    },
+    {
+      "overlord": "FRA",
+      "subject": "BAR",
+      "since": "1301.6.4"
     },
     {
       "overlord": "BOH",
@@ -575,11 +567,6 @@
       "until": "1339.1.1"
     },
     {
-      "a": "POL",
-      "b": "TEU",
-      "until": "1339.1.1"
-    },
-    {
       "a": "HUN",
       "b": "AUS",
       "until": "1337.9.11"
@@ -740,18 +727,6 @@
       "holder": "YEM",
       "provinces": [],
       "since": "1325.1.1"
-    },
-    {
-      "claimant": "GOL",
-      "holder": "JAL",
-      "provinces": [],
-      "since": "1262.1.1"
-    },
-    {
-      "claimant": "GOL",
-      "holder": "SHV",
-      "provinces": [],
-      "since": "1262.1.1"
     },
     {
       "claimant": "MUZ",

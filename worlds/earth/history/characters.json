@@ -264,6 +264,12 @@
       "religion": "orthodox",
       "country": "BYZ"
     },
+    "auxonne_cam": {
+      "name": "Auxonne",
+      "culture": "picard",
+      "religion": "catholic",
+      "country": "CAM"
+    },
     "burgundy_ivrea_castile_cas": {
       "name": "Burgundy-Ivrea (Castile)",
       "culture": "castilian",
@@ -1026,6 +1032,12 @@
       "religion": "sunni",
       "country": "MAR"
     },
+    "chalon_montbeliard_mbl": {
+      "name": "Chalon (Montb\u00E9liard)",
+      "culture": "franc_comtois",
+      "religion": "catholic",
+      "country": "MBL"
+    },
     "mecklenburg_nikloting_mec": {
       "name": "Mecklenburg (Nikloting)",
       "culture": "mecklenburgish",
@@ -1236,6 +1248,12 @@
       "religion": "catholic",
       "country": "NBG"
     },
+    "neuchatel_fenis_neu": {
+      "name": "Neuch\u00E2tel (Fenis)",
+      "culture": "arpitan",
+      "religion": "catholic",
+      "country": "NEU"
+    },
     "najd_and_al_yamama_njd": {
       "name": "House of Najd and al-Yamama",
       "culture": "najdi",
@@ -1266,6 +1284,12 @@
       "religion": "catholic",
       "country": "OBR"
     },
+    "o_conchobhair_failghe_ofa": {
+      "name": "\u00D3 Conchobhair Failghe",
+      "culture": "irish",
+      "religion": "catholic",
+      "country": "OFA"
+    },
     "oldenburg_old": {
       "name": "Oldenburg",
       "culture": "north_low_saxon",
@@ -1295,12 +1319,6 @@
       "culture": "polish",
       "religion": "catholic",
       "country": "OPO"
-    },
-    "mac_mathghamhna_ori": {
-      "name": "Mac Mathghamhna",
-      "culture": "irish",
-      "religion": "catholic",
-      "country": "ORI"
     },
     "prince_bishopric_of_osel_wiek_osl": {
       "name": "House of Prince-Bishopric of \u00D6sel-Wiek",
@@ -1523,12 +1541,6 @@
       "culture": "shirvani",
       "religion": "sunni",
       "country": "SHI"
-    },
-    "kasranid_shv": {
-      "name": "Kasranid",
-      "culture": "azari",
-      "religion": "sunni",
-      "country": "SHV"
     },
     "barcelona_aragon_sic": {
       "name": "Barcelona (Aragon)",
@@ -2767,6 +2779,16 @@
       "traits": [],
       "church": false
     },
+    "cam_ruler": {
+      "name": "William of Auxonne",
+      "house": "auxonne_cam",
+      "female": false,
+      "birth": "1290.1.1",
+      "country": "CAM",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "cas_ruler": {
       "name": "Alfonso",
       "house": "burgundy_ivrea_castile_cas",
@@ -3763,7 +3785,7 @@
       "name": "Amadeus",
       "house": "geneva_gva",
       "female": false,
-      "birth": "1300.1.1",
+      "birth": "1311.1.1",
       "spouse": "gva_spouse",
       "country": "GVA",
       "skills": {},
@@ -3786,8 +3808,9 @@
       "name": "Aymon",
       "house": "geneva_gva",
       "female": false,
-      "birth": "1325.1.1",
+      "birth": "1335.1.1",
       "father": "gva_ruler",
+      "mother": "gva_spouse",
       "country": "GVA",
       "skills": {},
       "traits": [],
@@ -5487,6 +5510,16 @@
       "traits": [],
       "church": false
     },
+    "mbl_ruler": {
+      "name": "Othenin",
+      "house": "chalon_montbeliard_mbl",
+      "female": false,
+      "birth": "1290.1.1",
+      "country": "MBL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "mec_ruler": {
       "name": "Albert",
       "house": "mecklenburg_nikloting_mec",
@@ -6345,6 +6378,27 @@
       "traits": [],
       "church": false
     },
+    "neu_ruler": {
+      "name": "Rudolf",
+      "house": "neuchatel_fenis_neu",
+      "female": false,
+      "birth": "1274.1.1",
+      "country": "NEU",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "neu_child1": {
+      "name": "Louis",
+      "house": "neuchatel_fenis_neu",
+      "female": false,
+      "birth": "1305.1.1",
+      "father": "neu_ruler",
+      "country": "NEU",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "njd_ruler": {
       "name": "settled clans and bedouin shaykhs",
       "house": "najd_and_al_yamama_njd",
@@ -6404,6 +6458,16 @@
       "female": false,
       "birth": "1302.1.1",
       "country": "OBR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "ofa_ruler": {
+      "name": "\u00D3 Conchobhair Failghe",
+      "house": "o_conchobhair_failghe_ofa",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "OFA",
       "skills": {},
       "traits": [],
       "church": false
@@ -6504,16 +6568,6 @@
       "father": "opo_ruler",
       "mother": "opo_spouse",
       "country": "OPO",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "ori_ruler": {
-      "name": "Seoan Mac Mathghamhna",
-      "house": "mac_mathghamhna_ori",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "ORI",
       "skills": {},
       "traits": [],
       "church": false
@@ -7331,16 +7385,6 @@
       "traits": [],
       "church": false
     },
-    "shv_ruler": {
-      "name": "Kay-Qubad",
-      "house": "kasranid_shv",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "SHV",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "sic_ruler": {
       "name": "Frederick",
       "house": "barcelona_aragon_sic",
@@ -8125,7 +8169,7 @@
       "name": "Aymar",
       "house": "poitiers_valentinois_vlt",
       "female": false,
-      "birth": "1302.1.1",
+      "birth": "1271.1.1",
       "country": "VLT",
       "skills": {},
       "traits": [],
@@ -8634,6 +8678,12 @@
       "succession": "male_preference",
       "generated_court": true,
       "regnal": 3
+    },
+    "CAM": {
+      "ruler": "cam_ruler",
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "CAS": {
       "ruler": "cas_ruler",
@@ -9397,6 +9447,12 @@
       "generated_court": true,
       "regnal": 1
     },
+    "MBL": {
+      "ruler": "mbl_ruler",
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
+    },
     "MEC": {
       "ruler": "mec_ruler",
       "succession": "agnatic",
@@ -9607,6 +9663,12 @@
       "generated_court": true,
       "regnal": 2
     },
+    "NEU": {
+      "ruler": "neu_ruler",
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 4
+    },
     "NJD": {
       "ruler": "njd_ruler",
       "succession": "elective",
@@ -9633,6 +9695,12 @@
     },
     "OBR": {
       "ruler": "obr_ruler",
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "OFA": {
+      "ruler": "ofa_ruler",
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
@@ -9666,12 +9734,6 @@
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 2
-    },
-    "ORI": {
-      "ruler": "ori_ruler",
-      "succession": "elective",
-      "generated_court": true,
-      "regnal": 1
     },
     "OSL": {
       "ruler": "osl_ruler",
@@ -9891,12 +9953,6 @@
     },
     "SHI": {
       "ruler": "shi_ruler",
-      "succession": "agnatic",
-      "generated_court": true,
-      "regnal": 1
-    },
-    "SHV": {
-      "ruler": "shv_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1

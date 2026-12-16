@@ -34,6 +34,9 @@ public sealed class EarthMapOptions
     /// <summary>Sea zones near the coast cover about this many km², growing with distance from land.</summary>
     public double SeaGrowthKm = 110;
     public int LloydIterations = 2;
+    /// <summary>Enclave towns (another realm's town inside a province): radius of their province, its smallest size in pixels, how many.</summary>
+    public double EnclaveRadiusKm = 12;
+    public int EnclaveMinPx = 90, EnclaveMax = 60;
 }
 
 /// <summary>Per-province facts the history assembly and the geography layers need, written to map/earth_provinces.json.</summary>
@@ -415,6 +418,9 @@ public static class EarthMapGenerator
         // Passable land no army can reach (an oasis ringed by wasteland, a pocket behind a desert) becomes wasteland.
         int unreachable = FoldUnreachable(label, cls, W, H, nextLabel, inputs.Straits.Where(st => st.A.Length >= 2 && st.B.Length >= 2).Select(st => (grid.ToPx(st.A[0], st.A[1]), grid.ToPx(st.B[0], st.B[1]))));
         if (unreachable > 0) res.Notes.Add($"{unreachable} pieces of passable land that neither land nor sea reaches became wasteland");
+        // Trading towns held by another realm than their hinterland (Caffa, Tana, Modon, Pera) get a province of their own.
+        var enclaves = new List<EarthEnclave>();
+        if (gzPx.Count > 0) CarveEnclaves(label, cls, W, H, ref nextLabel, gzPx, o, grid, res.Notes, enclaves);
 
         // ------------------------------------------------------------ compact ids: land (Hilbert order), then sea
         Step("Province ids and statistics");
@@ -440,6 +446,8 @@ public static class EarthMapGenerator
         int total = order.Count;
         int landCount = order.Count(l => landPx[l] + wastePx[l] > 0);
         for (int i = 0; i < N; i++) label[i] = remap[label[i]];
+        foreach (var e in enclaves) { e.Province = remap[e.Province]; e.Parent = remap[e.Parent]; }
+        res.Files[EarthEnclave.FilePath] = JsonSerializer.SerializeToUtf8Bytes(enclaves.OrderBy(e => e.Province).ToList(), Json.DataWrite);
 
         // ------------------------------------------------------------ statistics
         var pArea = new int[total];
@@ -992,6 +1000,128 @@ public static class EarthMapGenerator
         return n;
     }
 
+    /// <summary>
+    /// A city or town whose owner loses its province's vote (EarthHistory's place weights) and holds none of the
+    /// neighbouring provinces either is an enclave: it gets a small province carved around it (EnclaveRadiusKm, grown
+    /// until it has EnclaveMinPx pixels, clipped to land and to the parent province, never more than half of it).
+    /// The EnclaveMax largest by population are carved; the rest are listed.
+    /// </summary>
+    static void CarveEnclaves(int[] label, byte[] cls, int W, int H, ref int nextLabel, List<(int Pixel, GzPlace Place)> places,
+                              EarthMapOptions o, EarthGrid grid, List<string> notes, List<EarthEnclave> enclaves)
+    {
+        int L = nextLabel;
+        var area = new int[L];
+        for (int i = 0; i < label.Length; i++) area[label[i]]++;
+        var inLabel = new Dictionary<int, List<int>>();
+        for (int k = 0; k < places.Count; k++)
+        {
+            int px = places[k].Pixel;
+            if (cls[px] != ClsLand) continue;
+            int l = label[px];
+            if (!inLabel.TryGetValue(l, out var list)) inLabel[l] = list = new List<int>();
+            list.Add(k);
+        }
+        var winner = new Dictionary<int, string>();
+        foreach (var (l, ks) in inLabel)
+        {
+            var w = new Dictionary<string, double>();
+            foreach (int k in ks) if (places[k].Place.Owner is { Length: > 0 } ow) w[ow] = w.GetValueOrDefault(ow) + EarthHistory.PlaceWeight(places[k].Place);
+            if (w.Count > 0) winner[l] = w.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).First().Key;
+        }
+        var adj = new Dictionary<int, HashSet<int>>();
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                int i = y * W + x;
+                if (x + 1 < W && label[i + 1] != label[i]) Link(label[i], label[i + 1]);
+                if (y + 1 < H && label[i + W] != label[i]) Link(label[i], label[i + W]);
+            }
+        void Link(int a, int b)
+        {
+            if (!adj.TryGetValue(a, out var sa)) adj[a] = sa = new HashSet<int>();
+            if (!adj.TryGetValue(b, out var sb)) adj[b] = sb = new HashSet<int>();
+            sa.Add(b); sb.Add(a);
+        }
+        // Swallowed: the town's owner loses the province. Swallowing: the town is its owner's only place in a province
+        // it wins over other realms' places (Caffa over the Crimean villages), so the rest of the province goes to them.
+        var cands = new List<(int K, bool Swallowed)>();
+        foreach (var (l, ks) in inLabel.OrderBy(kv => kv.Key))
+        {
+            if (!winner.TryGetValue(l, out var win)) continue;
+            var near = adj.GetValueOrDefault(l) ?? new HashSet<int>();
+            foreach (int k in ks)
+            {
+                var pl = places[k].Place;
+                if (pl.Kind is not ("city" or "town") || string.IsNullOrEmpty(pl.Owner)) continue;
+                if (near.Any(n => winner.GetValueOrDefault(n) == pl.Owner)) continue;
+                if (pl.Owner != win) { cands.Add((k, true)); continue; }
+                bool alone = ks.All(j => j == k || places[j].Place.Owner != pl.Owner);
+                double others = ks.Where(j => places[j].Place.Owner is { Length: > 0 } ow && ow != pl.Owner).Sum(j => EarthHistory.PlaceWeight(places[j].Place));
+                if (alone && others >= 2.5 && area[l] >= 6 * o.EnclaveMinPx) cands.Add((k, false));
+            }
+        }
+        // Ports first (the trading stations the rule is for: Caffa, Tana, Pera, Modon), then inland towns; within each,
+        // swallowed towns before swallowing ones, then by population.
+        bool Coastal(int k)
+        {
+            var (px, pl) = places[k];
+            if (pl.Port) return true;
+            int cx = px % W, cy = px / W;
+            for (int dy = -4; dy <= 4; dy++)
+                for (int dx = -4; dx <= 4; dx++)
+                {
+                    int x = cx + dx, y = cy + dy;
+                    if (x >= 0 && y >= 0 && x < W && y < H && cls[y * W + x] == ClsWater) return true;
+                }
+            return false;
+        }
+        var chosen = cands.OrderByDescending(c => Coastal(c.K)).ThenByDescending(c => c.Swallowed).ThenByDescending(c => places[c.K].Place.Pop)
+            .ThenBy(c => places[c.K].Place.Name, StringComparer.Ordinal).ThenBy(c => c.K).Select(c => c.K).ToList();
+        var swallowed = cands.Where(c => c.Swallowed).Select(c => c.K).ToHashSet();
+        var carved = new List<string>(); var lost = new List<string>();
+        var taken = new HashSet<int>();
+        foreach (int k in chosen)
+        {
+            var (px, pl) = places[k];
+            int parent = label[px];
+            if (parent >= L) { lost.Add($"{pl.Name} ({pl.Owner}): inside the enclave carved for a bigger town"); continue; }
+            if (carved.Count >= o.EnclaveMax || taken.Contains(parent) && area[parent] < 3 * o.EnclaveMinPx) { lost.Add($"{pl.Name} ({pl.Owner})"); continue; }
+            int cx = px % W, cy = px / W;
+            List<int> pick = new();
+            for (double r = o.EnclaveRadiusKm / grid.KmPerPx; r <= 3 * o.EnclaveRadiusKm / grid.KmPerPx; r += 1)
+            {
+                pick.Clear();
+                int ri = (int)Math.Ceiling(r);
+                // Grow from the town over the parent's land only, so the enclave is one piece.
+                var seen = new HashSet<int> { px };
+                var q = new Queue<int>(); q.Enqueue(px);
+                while (q.Count > 0)
+                {
+                    int i = q.Dequeue();
+                    pick.Add(i);
+                    int x = i % W, y = i / W;
+                    foreach (int j in new[] { x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1 })
+                    {
+                        if (j < 0 || seen.Contains(j) || label[j] != parent || cls[j] != ClsLand) continue;
+                        int dx = j % W - cx, dy = j / W - cy;
+                        if (dx * dx + dy * dy > r * r) continue;
+                        seen.Add(j); q.Enqueue(j);
+                    }
+                }
+                if (pick.Count >= o.EnclaveMinPx) break;
+            }
+            if (pick.Count < 4 || pick.Count * 2 > area[parent]) { lost.Add($"{pl.Name} ({pl.Owner}): its province is too small to share"); continue; }
+            int nl = nextLabel++;
+            foreach (int i in pick) label[i] = nl;
+            area[parent] -= pick.Count;
+            taken.Add(parent);
+            enclaves.Add(new EarthEnclave { Name = pl.Name, Lat = pl.Lat, Lon = pl.Lon, Owner = pl.Owner!, Region = pl.Region, Province = nl, Parent = parent });
+            carved.Add($"{pl.Name} ({pl.Owner}{(Coastal(k) ? ", port" : "")}{(swallowed.Contains(k) ? "" : ", took the province")}, {pick.Count * grid.KmPerPx * grid.KmPerPx:F0} km²)");
+        }
+        if (carved.Count > 0) notes.Add($"enclaves carved ({carved.Count}): {string.Join(", ", carved)}");
+        if (lost.Count > 0) notes.Add($"enclaves not carved ({lost.Count}, left inside another realm's province): {string.Join(", ", lost)}");
+    }
+
     static void MergeSmall(int[] label, byte[] cls, int W, int H, int nLabels, int minLand, int minSea, int[] comp, List<int> compSize)
     {
         var area = new int[nLabels];
@@ -1205,4 +1335,14 @@ public static class EarthMapGenerator
         });
         return Png.Encode(hw, hh, 1, px);
     }
+}
+
+/// <summary>map/enclaves.json: a town carved out as its own province (Caffa, Pera, Modon); the history step gives that
+/// province to this place alone and the other places inside it to the parent province.</summary>
+public sealed class EarthEnclave
+{
+    public const string FilePath = "map/enclaves.json";
+    public string Name = "", Owner = "", Region = "";
+    public double Lat, Lon;
+    public int Province, Parent;
 }
