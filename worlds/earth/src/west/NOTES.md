@@ -277,3 +277,9 @@ median nearest-neighbour distance (km): 17.9
 
 (The FRA figure in the rough by-owner split includes English Gascony and Ponthieu, which are FRA lordships. ENG includes
 Wales, the ceded Scottish counties and the Irish colony.)
+
+## Coordinator's corrections
+
+- La Côte-Saint-André is owned by SAV, not DAU: it was Savoyard until the exchange of 1355 (raised by the centre
+  gazetteer). The Voiron area has no named place here; the assembler's border check should list it if anchors there
+  disagree with the centre's Savoyard places.

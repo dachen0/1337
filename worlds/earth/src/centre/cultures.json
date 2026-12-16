@@ -1,0 +1,409 @@
+// CENTRE gazetteer for 1 January 1337 (the Empire north of the Alps, Savoy and the Swiss, the Low Countries without Flanders, the Bohemian crown, Italy and its islands, Scandinavia, Prussia and Livonia). See NOTES.md.
+// Cultures (language and regional-identity grain).
+[
+  {
+    "id": "bavarian",
+    "name": "Bavarian",
+    "group": "high_german"
+  },
+  {
+    "id": "austrian",
+    "name": "Austrian (Danube Bavarian)",
+    "group": "high_german"
+  },
+  {
+    "id": "tyrolean",
+    "name": "Tyrolean",
+    "group": "high_german"
+  },
+  {
+    "id": "cimbrian",
+    "name": "Cimbrian (Bavarian of the Veneto hills)",
+    "group": "high_german"
+  },
+  {
+    "id": "swabian",
+    "name": "Swabian",
+    "group": "high_german"
+  },
+  {
+    "id": "alemannic",
+    "name": "Alemannic (Swiss and Black Forest)",
+    "group": "high_german"
+  },
+  {
+    "id": "alsatian",
+    "name": "Alsatian",
+    "group": "high_german"
+  },
+  {
+    "id": "east_franconian",
+    "name": "East Franconian",
+    "group": "high_german"
+  },
+  {
+    "id": "rhine_franconian",
+    "name": "Rhine Franconian",
+    "group": "high_german"
+  },
+  {
+    "id": "hessian",
+    "name": "Hessian",
+    "group": "high_german"
+  },
+  {
+    "id": "moselle_franconian",
+    "name": "Moselle Franconian",
+    "group": "high_german"
+  },
+  {
+    "id": "ripuarian",
+    "name": "Ripuarian (Cologne)",
+    "group": "high_german"
+  },
+  {
+    "id": "thuringian",
+    "name": "Thuringian",
+    "group": "high_german"
+  },
+  {
+    "id": "upper_saxon",
+    "name": "Upper Saxon (Meissen)",
+    "group": "high_german"
+  },
+  {
+    "id": "silesian_german",
+    "name": "Silesian German",
+    "group": "high_german"
+  },
+  {
+    "id": "bohemian_german",
+    "name": "Bohemian and Moravian German",
+    "group": "high_german"
+  },
+  {
+    "id": "westphalian",
+    "name": "Westphalian",
+    "group": "low_german"
+  },
+  {
+    "id": "eastphalian",
+    "name": "Eastphalian",
+    "group": "low_german"
+  },
+  {
+    "id": "north_low_saxon",
+    "name": "North Low Saxon",
+    "group": "low_german"
+  },
+  {
+    "id": "mecklenburgish",
+    "name": "Mecklenburgish",
+    "group": "low_german"
+  },
+  {
+    "id": "pomeranian",
+    "name": "Pomeranian Low German",
+    "group": "low_german"
+  },
+  {
+    "id": "brandenburgish",
+    "name": "Brandenburgish (Märkisch)",
+    "group": "low_german"
+  },
+  {
+    "id": "prussian_german",
+    "name": "Prussian German settlers",
+    "group": "low_german"
+  },
+  {
+    "id": "baltic_german",
+    "name": "Baltic German (Livonian towns and vassals)",
+    "group": "low_german"
+  },
+  {
+    "id": "limburgish",
+    "name": "Limburgish",
+    "group": "low_franconian"
+  },
+  {
+    "id": "guelderish",
+    "name": "Guelderish and Cleves",
+    "group": "low_franconian"
+  },
+  {
+    "id": "brabantian",
+    "name": "Brabantian",
+    "group": "low_franconian"
+  },
+  {
+    "id": "hollandic",
+    "name": "Hollandic and Zeelandic",
+    "group": "low_franconian"
+  },
+  {
+    "id": "frisian",
+    "name": "Frisian",
+    "group": "frisian"
+  },
+  {
+    "id": "walloon",
+    "name": "Walloon",
+    "group": "oil"
+  },
+  {
+    "id": "picard",
+    "name": "Picard",
+    "group": "oil"
+  },
+  {
+    "id": "lorrain",
+    "name": "Lorrain",
+    "group": "oil"
+  },
+  {
+    "id": "franc_comtois",
+    "name": "Franc-Comtois",
+    "group": "oil"
+  },
+  {
+    "id": "arpitan",
+    "name": "Arpitan (Franco-Provençal)",
+    "group": "arpitan"
+  },
+  {
+    "id": "vivaro_alpine",
+    "name": "Vivaro-Alpine Occitan",
+    "group": "occitan"
+  },
+  {
+    "id": "catalan",
+    "name": "Catalan",
+    "group": "catalan"
+  },
+  {
+    "id": "romansh",
+    "name": "Romansh",
+    "group": "romance"
+  },
+  {
+    "id": "ladin",
+    "name": "Ladin",
+    "group": "romance"
+  },
+  {
+    "id": "friulian",
+    "name": "Friulian",
+    "group": "romance"
+  },
+  {
+    "id": "venetian",
+    "name": "Venetian",
+    "group": "romance"
+  },
+  {
+    "id": "trentine",
+    "name": "Trentine",
+    "group": "romance"
+  },
+  {
+    "id": "lombard",
+    "name": "Lombard",
+    "group": "romance"
+  },
+  {
+    "id": "piedmontese",
+    "name": "Piedmontese",
+    "group": "romance"
+  },
+  {
+    "id": "genoese",
+    "name": "Genoese (Ligurian)",
+    "group": "romance"
+  },
+  {
+    "id": "emilian",
+    "name": "Emilian",
+    "group": "romance"
+  },
+  {
+    "id": "romagnol",
+    "name": "Romagnol",
+    "group": "romance"
+  },
+  {
+    "id": "tuscan",
+    "name": "Tuscan",
+    "group": "romance"
+  },
+  {
+    "id": "corsican",
+    "name": "Corsican",
+    "group": "romance"
+  },
+  {
+    "id": "central_italian",
+    "name": "Central Italian (Umbrian, Marchigian, Roman)",
+    "group": "romance"
+  },
+  {
+    "id": "abruzzese",
+    "name": "Abruzzese",
+    "group": "romance"
+  },
+  {
+    "id": "neapolitan",
+    "name": "Neapolitan and Apulian",
+    "group": "romance"
+  },
+  {
+    "id": "calabrian",
+    "name": "Calabrian",
+    "group": "romance"
+  },
+  {
+    "id": "sicilian",
+    "name": "Sicilian",
+    "group": "romance"
+  },
+  {
+    "id": "sardinian",
+    "name": "Sardinian",
+    "group": "romance"
+  },
+  {
+    "id": "dalmatian",
+    "name": "Dalmatian",
+    "group": "romance"
+  },
+  {
+    "id": "greek",
+    "name": "Greek (Italo-Greek of Calabria and the Salento)",
+    "group": "hellenic"
+  },
+  {
+    "id": "maltese",
+    "name": "Maltese (Siculo-Arabic)",
+    "group": "semitic"
+  },
+  {
+    "id": "czech",
+    "name": "Czech",
+    "group": "west_slavic"
+  },
+  {
+    "id": "polish",
+    "name": "Polish",
+    "group": "west_slavic"
+  },
+  {
+    "id": "kashubian",
+    "name": "Kashubian (Pomeranian Slavic)",
+    "group": "west_slavic"
+  },
+  {
+    "id": "sorbian",
+    "name": "Sorbian (Wendish)",
+    "group": "west_slavic"
+  },
+  {
+    "id": "polabian",
+    "name": "Polabian (Drawehn Wends)",
+    "group": "west_slavic"
+  },
+  {
+    "id": "slovene",
+    "name": "Slovene",
+    "group": "south_slavic"
+  },
+  {
+    "id": "croatian",
+    "name": "Croatian",
+    "group": "south_slavic"
+  },
+  {
+    "id": "danish",
+    "name": "Danish",
+    "group": "norse"
+  },
+  {
+    "id": "scanian",
+    "name": "Scanian",
+    "group": "norse"
+  },
+  {
+    "id": "swedish",
+    "name": "Swedish",
+    "group": "norse"
+  },
+  {
+    "id": "gotlandic",
+    "name": "Gutnish (Gotlandic)",
+    "group": "norse"
+  },
+  {
+    "id": "norwegian",
+    "name": "Norwegian",
+    "group": "norse"
+  },
+  {
+    "id": "finnish",
+    "name": "Finnish",
+    "group": "finnic"
+  },
+  {
+    "id": "estonian",
+    "name": "Estonian",
+    "group": "finnic"
+  },
+  {
+    "id": "livonian",
+    "name": "Livonian (Livs)",
+    "group": "finnic"
+  },
+  {
+    "id": "sami",
+    "name": "Sami",
+    "group": "sami"
+  },
+  {
+    "id": "old_prussian",
+    "name": "Old Prussian",
+    "group": "baltic"
+  },
+  {
+    "id": "latvian",
+    "name": "Latgalian (Letts)",
+    "group": "baltic"
+  },
+  {
+    "id": "curonian",
+    "name": "Curonian",
+    "group": "baltic"
+  },
+  {
+    "id": "semigallian",
+    "name": "Semigallian",
+    "group": "baltic"
+  },
+  {
+    "id": "selonian",
+    "name": "Selonian",
+    "group": "baltic"
+  },
+  {
+    "id": "lithuanian",
+    "name": "Lithuanian",
+    "group": "baltic"
+  },
+  {
+    "id": "ashkenazi",
+    "name": "Ashkenazi Jews",
+    "group": "jewish"
+  },
+  {
+    "id": "italian_jewish",
+    "name": "Italian Jews (Italkim)",
+    "group": "jewish"
+  }
+]

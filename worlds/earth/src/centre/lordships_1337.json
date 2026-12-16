@@ -1,0 +1,3141 @@
+// CENTRE gazetteer for 1 January 1337 (the Empire north of the Alps, Savoy and the Swiss, the Low Countries without Flanders, the Bohemian crown, Italy and its islands, Scandinavia, Prussia and Livonia). See NOTES.md.
+// Lordships: realm is always the owner of every place tagged with the lordship. head.uncertain marks heads we could not confirm.
+[
+  {
+    "id": "freising",
+    "name": "Prince-Bishopric of Freising (Bavarian lands)",
+    "realm": "BAV",
+    "seat": "Freising",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Konrad of Klingenberg",
+      "born": 1280,
+      "born_approx": true,
+      "title": "Bishop Konrad IV (1324-40)"
+    },
+    "hereditary": false,
+    "autonomy": 0.8,
+    "notes": "Imperial prince folded into Upper Bavaria; also holds Werdenfels. Its Austrian and Carniolan estates (Waidhofen, Škofja Loka) are left to Austria directly."
+  },
+  {
+    "id": "regensburg",
+    "name": "Free City of Regensburg",
+    "realm": "BAV",
+    "seat": "Regensburg",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.9,
+    "notes": "Largest Bavarian city; the Auer family's rule ended in 1334. Imperial city in all but name."
+  },
+  {
+    "id": "schaunberg",
+    "name": "County of Schaunberg",
+    "realm": "AUS",
+    "seat": "Eferding",
+    "kind": "lay",
+    "house": "Schaunberg",
+    "head": {
+      "name": "Ulrich of Schaunberg",
+      "born": 1305,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.75,
+    "notes": "Danube counts claiming imperial immediacy against the Habsburgs (lost in the feud of 1380-90)."
+  },
+  {
+    "id": "cilli",
+    "name": "Lordship of Sanneck (Celje)",
+    "realm": "AUS",
+    "seat": "Cilli (Celje)",
+    "kind": "lay",
+    "house": "Sanneck (later Cilli)",
+    "head": {
+      "name": "Frederick of Sanneck",
+      "born": 1300,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.55,
+    "notes": "Styrian free lords who inherited Celje in 1333 and become counts of Cilli in 1341."
+  },
+  {
+    "id": "bamberg_carinthia",
+    "name": "Bamberg's Carinthian lordships",
+    "realm": "AUS",
+    "seat": "Villach",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Leopold of Egloffstein",
+      "born": 1290,
+      "born_approx": true,
+      "title": "Bishop Leopold II of Bamberg (1335-43)"
+    },
+    "hereditary": false,
+    "autonomy": 0.7,
+    "notes": "Villach, Wolfsberg and the Canal valley belong to the bishop of Bamberg (polity BAM) inside the Habsburg duchy of Carinthia, run by a Bamberg vicedom."
+  },
+  {
+    "id": "ortenburg_car",
+    "name": "County of Ortenburg",
+    "realm": "AUS",
+    "seat": "Spittal an der Drau",
+    "kind": "lay",
+    "house": "Ortenburg",
+    "head": {
+      "name": "Otto of Ortenburg",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.65,
+    "notes": "Carinthian counts with Gottschee in Carniola; Habsburg vassals since 1335."
+  },
+  {
+    "id": "trieste",
+    "name": "Commune of Trieste",
+    "realm": "AQU",
+    "seat": "Trieste",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the commune (podestà and council)",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.8,
+    "notes": "Nominally the bishop's and the patriarch's; a commune squeezed by Venice (war of 1368-69) that gives itself to Austria in 1382."
+  },
+  {
+    "id": "istria_ven",
+    "name": "Venetian Istria",
+    "realm": "VEN",
+    "seat": "Capodistria (Koper)",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the Venetian podestà and captain at Capodistria",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.35,
+    "notes": "Coastal communes that submitted to Venice between 1267 and 1283; Venetian rectors govern them."
+  },
+  {
+    "id": "brixen",
+    "name": "Prince-Bishopric of Brixen",
+    "realm": "TYR",
+    "seat": "Brixen (Bressanone)",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Matthew Konzmann",
+      "born": 1290,
+      "born_approx": true,
+      "title": "Bishop Matthew (1336-63)"
+    },
+    "hereditary": false,
+    "autonomy": 0.6,
+    "notes": "Imperial bishopric under the advocacy of the counts of Tyrol."
+  },
+  {
+    "id": "trent",
+    "name": "Prince-Bishopric of Trent",
+    "realm": "TYR",
+    "seat": "Trento",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "the cathedral chapter (see vacant)",
+      "born": null,
+      "uncertain": true
+    },
+    "hereditary": false,
+    "autonomy": 0.6,
+    "notes": "Bishop Henry of Metz died in 1336; Nicholas of Brno is provided only in 1338. Under Tyrolean advocacy; the Castelbarco hold the lower Adige valley."
+  },
+  {
+    "id": "prague_bishop",
+    "name": "Bishopric of Prague",
+    "realm": "BOH",
+    "seat": "Roudnice nad Labem",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "John of Dražice",
+      "born": 1260,
+      "born_approx": true,
+      "title": "Bishop John IV (1301-43)"
+    },
+    "hereditary": false,
+    "autonomy": 0.5,
+    "notes": "The last bishop of Prague (archbishopric 1344); built the bridge at Roudnice; long at Avignon."
+  },
+  {
+    "id": "wartenberg",
+    "name": "Ronovci lords of Lipá and Wartenberg",
+    "realm": "BOH",
+    "seat": "Česká Lípa",
+    "kind": "lay",
+    "house": "Ronovci",
+    "head": {
+      "name": "Henry the Younger of Lipá",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.55,
+    "notes": "North Bohemian magnate clan; Henry of Lipá the elder (d. 1329) had all but ruled the kingdom in the 1310s."
+  },
+  {
+    "id": "egerland",
+    "name": "Egerland (Cheb)",
+    "realm": "BOH",
+    "seat": "Cheb (Eger)",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.7,
+    "notes": "Imperial land pledged by Louis IV to John of Bohemia in 1322; the city of Eger governs itself."
+  },
+  {
+    "id": "rosenberg",
+    "name": "Lords of Rosenberg",
+    "realm": "BOH",
+    "seat": "Český Krumlov",
+    "kind": "lay",
+    "house": "Vítkovci (Rosenberg)",
+    "head": {
+      "name": "Peter I of Rosenberg",
+      "born": 1281,
+      "born_approx": true,
+      "title": "Supreme Chamberlain"
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "The greatest magnate house of Bohemia, master of the south."
+  },
+  {
+    "id": "hradec",
+    "name": "Lords of Hradec",
+    "realm": "BOH",
+    "seat": "Jindřichův Hradec",
+    "kind": "lay",
+    "house": "Vítkovci (Hradec)",
+    "head": {
+      "name": "Ulrich III of Hradec",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.55,
+    "notes": "Vítkovci of the Bohemian-Moravian border."
+  },
+  {
+    "id": "olomouc_bishop",
+    "name": "Bishopric of Olomouc",
+    "realm": "BOH",
+    "seat": "Kroměříž",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "John Volek",
+      "born": 1295,
+      "born_approx": true,
+      "title": "Bishop John VII (1334-51)",
+      "notes": "Natural son of King Wenceslaus II."
+    },
+    "hereditary": false,
+    "autonomy": 0.55,
+    "notes": "Moravia's great church lordship with its own vassals."
+  },
+  {
+    "id": "zagan",
+    "name": "Duchies of Żagań and Ścinawa",
+    "realm": "BOH",
+    "seat": "Żagań (Sagan)",
+    "kind": "lay",
+    "house": "Piast (Głogów line)",
+    "head": {
+      "name": "Henry IV the Faithful",
+      "born": 1292,
+      "born_approx": true,
+      "notes": "His brother John holds Ścinawa (b. c.1296)."
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Głogów Piasts, Bohemian vassals since 1329."
+  },
+  {
+    "id": "wroclaw",
+    "name": "City of Wrocław",
+    "realm": "BOH",
+    "seat": "Wrocław (Breslau)",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.6,
+    "notes": "Silesia's metropolis, a crown city since the last duke of Wrocław died in 1335."
+  },
+  {
+    "id": "ziebice",
+    "name": "Duchy of Ziębice",
+    "realm": "BOH",
+    "seat": "Ziębice (Münsterberg)",
+    "kind": "lay",
+    "house": "Piast (Świdnica line)",
+    "head": {
+      "name": "Bolko II of Ziębice",
+      "born": 1300,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Submitted to King John in 1336."
+  },
+  {
+    "id": "olesnica",
+    "name": "Duchy of Oleśnica",
+    "realm": "BOH",
+    "seat": "Oleśnica (Oels)",
+    "kind": "lay",
+    "house": "Piast (Głogów line)",
+    "head": {
+      "name": "Konrad I of Oleśnica",
+      "born": 1294,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Bohemian vassal since 1329."
+  },
+  {
+    "id": "wroclaw_bishop",
+    "name": "Bishopric of Wrocław (Nysa-Otmuchów)",
+    "realm": "BOH",
+    "seat": "Nysa (Neisse)",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Nanker",
+      "born": 1270,
+      "born_approx": true,
+      "title": "Bishop of Wrocław (1326-41)"
+    },
+    "hereditary": false,
+    "autonomy": 0.7,
+    "notes": "Bishop Nanker resists the Bohemian king (he excommunicates John over Milicz in 1339); the bishops will style themselves princes of Nysa."
+  },
+  {
+    "id": "cieszyn",
+    "name": "Duchies of Cieszyn and Oświęcim",
+    "realm": "BOH",
+    "seat": "Cieszyn (Teschen)",
+    "kind": "lay",
+    "house": "Piast (Opole line)",
+    "head": {
+      "name": "Casimir I of Cieszyn",
+      "born": 1285,
+      "born_approx": true,
+      "notes": "His brother John Scholasticus holds Oświęcim."
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Upper Silesian Piasts, Bohemian vassals since 1327."
+  },
+  {
+    "id": "bytom",
+    "name": "Duchy of Bytom and Koźle",
+    "realm": "BOH",
+    "seat": "Bytom (Beuthen)",
+    "kind": "lay",
+    "house": "Piast (Opole line)",
+    "head": {
+      "name": "Władysław of Bytom",
+      "born": 1280,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Bohemian vassal since 1327; holds Siewierz on the Polish side."
+  },
+  {
+    "id": "augsburg",
+    "name": "Free City of Augsburg",
+    "realm": "BAV",
+    "seat": "Augsburg",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.9,
+    "notes": "Swabia's largest city and a pillar of the 1331 Swabian city league that backs Louis IV."
+  },
+  {
+    "id": "augsburg_bishop",
+    "name": "Prince-Bishopric of Augsburg",
+    "realm": "BAV",
+    "seat": "Dillingen",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Ulrich of Schönegg",
+      "born": 1280,
+      "born_approx": true,
+      "title": "Bishop Ulrich II (1331-37)"
+    },
+    "hereditary": false,
+    "autonomy": 0.8,
+    "notes": "Ecclesiastical principality with its residence at Dillingen."
+  },
+  {
+    "id": "ries_cities",
+    "name": "Imperial cities of the Ries",
+    "realm": "BAV",
+    "seat": "Nördlingen",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the councils of Nördlingen, Donauwörth, Dinkelsbühl and Weißenburg",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Grouped for grain: four small imperial cities of the 1331 city league."
+  },
+  {
+    "id": "oettingen",
+    "name": "County of Oettingen",
+    "realm": "BAV",
+    "seat": "Oettingen",
+    "kind": "lay",
+    "house": "Oettingen",
+    "head": {
+      "name": "Louis of Oettingen",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Counts of the Ries, loyal Wittelsbach partisans."
+  },
+  {
+    "id": "upper_swabian_cities",
+    "name": "Imperial cities of Upper Swabia and the Lake",
+    "realm": "BAV",
+    "seat": "Memmingen",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the councils of Memmingen, Kempten, Kaufbeuren, Biberach, Ravensburg, Lindau and Überlingen",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Grouped for grain: linen towns allied in the Lake Constance league; Kempten abbey is folded in."
+  },
+  {
+    "id": "ulm",
+    "name": "Free City of Ulm",
+    "realm": "BAV",
+    "seat": "Ulm",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.9,
+    "notes": "Louis IV's most loyal city and the head of the Swabian league."
+  },
+  {
+    "id": "konstanz",
+    "name": "City of Konstanz",
+    "realm": "BAV",
+    "seat": "Konstanz",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "The bishop's city and a linen market, self-governing."
+  },
+  {
+    "id": "constance_bishop",
+    "name": "Prince-Bishopric of Constance",
+    "realm": "BAV",
+    "seat": "Meersburg",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Nicholas of Frauenfeld",
+      "born": 1290,
+      "born_approx": true,
+      "title": "Bishop Nicholas (1334-44)"
+    },
+    "hereditary": false,
+    "autonomy": 0.75,
+    "notes": "Largest German diocese; small temporal lands around the lake."
+  },
+  {
+    "id": "montfort",
+    "name": "Counts of Montfort",
+    "realm": "AUS",
+    "seat": "Feldkirch",
+    "kind": "lay",
+    "house": "Montfort",
+    "head": {
+      "name": "Ulrich II of Montfort-Feldkirch",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Vorarlberg counts in three lines (Feldkirch, Bregenz, Tettnang); folded under Austria, which buys Feldkirch in 1375."
+  },
+  {
+    "id": "werdenberg",
+    "name": "Counts of Werdenberg",
+    "realm": "AUS",
+    "seat": "Bludenz",
+    "kind": "lay",
+    "house": "Werdenberg",
+    "head": {
+      "name": "Albert I of Werdenberg-Heiligenberg",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Rhine-valley counts (Sargans, Bludenz, Vaduz), Habsburg clients."
+  },
+  {
+    "id": "neckar_cities",
+    "name": "Imperial cities of the Neckar",
+    "realm": "BAV",
+    "seat": "Esslingen",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the councils of Esslingen, Reutlingen, Gmünd, Heilbronn, Hall and Rottweil",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Grouped for grain: the imperial towns that block Württemberg's growth; feud with Count Ulrich III."
+  },
+  {
+    "id": "hohenlohe",
+    "name": "Lords of Hohenlohe",
+    "realm": "WRZ",
+    "seat": "Öhringen",
+    "kind": "lay",
+    "house": "Hohenlohe",
+    "head": {
+      "name": "Kraft II of Hohenlohe-Weikersheim",
+      "born": 1280,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Franconian lords in several lines, folded under Würzburg."
+  },
+  {
+    "id": "hohenberg",
+    "name": "County of Hohenberg",
+    "realm": "AUS",
+    "seat": "Rottenburg am Neckar",
+    "kind": "lay",
+    "house": "Hohenberg (Zollern line)",
+    "head": {
+      "name": "Rudolf of Hohenberg",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Swabian counts allied to the Habsburgs (sold to them in 1381)."
+  },
+  {
+    "id": "furstenberg",
+    "name": "County of Fürstenberg",
+    "realm": "AUS",
+    "seat": "Fürstenberg (Donaueschingen)",
+    "kind": "lay",
+    "house": "Fürstenberg",
+    "head": {
+      "name": "Henry IV of Fürstenberg",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Black Forest counts, Habsburg-leaning; folded under Austria."
+  },
+  {
+    "id": "freiburg",
+    "name": "Counts of Freiburg",
+    "realm": "AUS",
+    "seat": "Freiburg im Breisgau",
+    "kind": "lay",
+    "house": "Urach-Freiburg",
+    "head": {
+      "name": "Konrad II of Freiburg",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "The counts quarrel with their own rich city, which buys itself free and passes to Austria in 1368."
+  },
+  {
+    "id": "hachberg",
+    "name": "Margraves of Hachberg and Sausenberg",
+    "realm": "BAD",
+    "seat": "Emmendingen (Hachberg)",
+    "kind": "lay",
+    "house": "Zähringen (Baden)",
+    "head": {
+      "name": "Henry IV of Hachberg",
+      "born": 1305,
+      "born_approx": true,
+      "notes": "The Sausenberg line (Rudolf II and Otto I) is folded in."
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Baden cadets in the Breisgau."
+  },
+  {
+    "id": "habsburg_laufenburg",
+    "name": "Counts of Habsburg-Laufenburg",
+    "realm": "AUS",
+    "seat": "Laufenburg",
+    "kind": "lay",
+    "house": "Habsburg-Laufenburg",
+    "head": {
+      "name": "John I of Habsburg-Laufenburg",
+      "born": 1297,
+      "born_approx": true,
+      "notes": "Killed at Grynau on 21 September 1337."
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Cadet Habsburgs holding Rapperswil; they shelter the councillors driven out of Zürich by Rudolf Brun (1336)."
+  },
+  {
+    "id": "alsace_landvogtei",
+    "name": "Imperial bailiwick and towns of Alsace",
+    "realm": "BAV",
+    "seat": "Hagenau",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the imperial bailiff (Landvogt) at Hagenau and the town councils",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.8,
+    "notes": "Hagenau, Colmar, Schlettstadt and the other imperial towns (the later Decapolis of 1354)."
+  },
+  {
+    "id": "lichtenberg",
+    "name": "Lords of Lichtenberg",
+    "realm": "SBI",
+    "seat": "Buchsweiler (Bouxwiller)",
+    "kind": "lay",
+    "house": "Lichtenberg",
+    "head": {
+      "name": "Louis III of Lichtenberg",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Lower Alsatian lords, vassals of the bishop."
+  },
+  {
+    "id": "zweibrucken",
+    "name": "Counts of Zweibrücken and Bitsch",
+    "realm": "PAL",
+    "seat": "Zweibrücken",
+    "kind": "lay",
+    "house": "Zweibrücken (Saarbrücken line)",
+    "head": {
+      "name": "Walram II of Zweibrücken",
+      "born": 1305,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Western Palatine counts, folded under the Palatinate (which buys Zweibrücken in 1385)."
+  },
+  {
+    "id": "leiningen",
+    "name": "Counts of Leiningen",
+    "realm": "PAL",
+    "seat": "Bad Dürkheim",
+    "kind": "lay",
+    "house": "Leiningen",
+    "head": {
+      "name": "Jofried of Leiningen-Hardenburg",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Haardt counts, Palatine neighbours."
+  },
+  {
+    "id": "basel_city",
+    "name": "City of Basel",
+    "realm": "BAS",
+    "seat": "Basel",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.8,
+    "notes": "The bishop's city, in practice self-governing."
+  },
+  {
+    "id": "solothurn",
+    "name": "Free City of Solothurn",
+    "realm": "BAV",
+    "seat": "Solothurn",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.9,
+    "notes": "Imperial city allied with Bern."
+  },
+  {
+    "id": "luzern",
+    "name": "City of Lucerne",
+    "realm": "SWZ",
+    "seat": "Luzern",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.75,
+    "notes": "A Habsburg town that joined the three Forest cantons in 1332."
+  },
+  {
+    "id": "gruyere",
+    "name": "County of Gruyère",
+    "realm": "SAV",
+    "seat": "Gruyères",
+    "kind": "lay",
+    "house": "Gruyère",
+    "head": {
+      "name": "Peter III of Gruyère",
+      "born": 1280,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Savoyard vassals in the Pre-Alps."
+  },
+  {
+    "id": "st_gallen",
+    "name": "Prince-Abbey of St Gallen",
+    "realm": "BAV",
+    "seat": "Sankt Gallen",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Hermann of Bonstetten",
+      "born": 1290,
+      "born_approx": true,
+      "title": "Abbot (1333-60)"
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Imperial abbey with Appenzell and Wil; the town of St Gallen governs itself."
+  },
+  {
+    "id": "toggenburg",
+    "name": "County of Toggenburg",
+    "realm": "BAV",
+    "seat": "Lichtensteig",
+    "kind": "lay",
+    "house": "Toggenburg",
+    "head": {
+      "name": "Diethelm of Toggenburg",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true,
+      "notes": "Killed at Grynau in September 1337 (uncertain)."
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Eastern Swiss counts, enemies of Habsburg-Laufenburg."
+  },
+  {
+    "id": "vaz",
+    "name": "Lordship of Vaz",
+    "realm": "CHU",
+    "seat": "Davos",
+    "kind": "lay",
+    "house": "Vaz",
+    "head": {
+      "name": "Donat of Vaz",
+      "born": 1275,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Donat, the last of Vaz, dies in 1337/38; his lands pass to Toggenburg and Werdenberg."
+  },
+  {
+    "id": "nuremberg",
+    "name": "Free City of Nuremberg",
+    "realm": "BAV",
+    "seat": "Nürnberg",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Imperial city of the first rank; the Hohenzollern burgraves keep only the castle."
+  },
+  {
+    "id": "franconian_cities",
+    "name": "Imperial cities of Franconia",
+    "realm": "BAV",
+    "seat": "Rothenburg ob der Tauber",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the councils of Rothenburg, Windsheim and Schweinfurt",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Grouped for grain."
+  },
+  {
+    "id": "orlamunde_plassenburg",
+    "name": "Plassenburg (Counts of Orlamünde)",
+    "realm": "NBG",
+    "seat": "Kulmbach (Plassenburg)",
+    "kind": "lay",
+    "house": "Orlamünde (Ascania)",
+    "head": {
+      "name": "Otto of Orlamünde",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.7,
+    "notes": "The burgraves of Nuremberg inherit Kulmbach and the Plassenburg on Otto's death in 1340."
+  },
+  {
+    "id": "vogte",
+    "name": "The Vögte of Weida, Gera and Plauen",
+    "realm": "MEI",
+    "seat": "Plauen",
+    "kind": "lay",
+    "house": "Vögte (Reuss)",
+    "head": {
+      "name": "Henry of Weida",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true,
+      "notes": "Every man of the house is named Henry."
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Imperial advocates in the Vogtland, between Meissen and Bohemia."
+  },
+  {
+    "id": "rhine_cities",
+    "name": "Imperial cities of the Middle Rhine",
+    "realm": "BAV",
+    "seat": "Worms",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the councils of Worms, Speyer and Oppenheim",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.9,
+    "notes": "Grouped for grain: old cathedral cities free of their bishops."
+  },
+  {
+    "id": "sponheim",
+    "name": "County of Sponheim-Kreuznach",
+    "realm": "PAL",
+    "seat": "Bad Kreuznach",
+    "kind": "lay",
+    "house": "Sponheim",
+    "head": {
+      "name": "John II of Sponheim-Kreuznach",
+      "born": 1275,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Hunsrück counts, folded under the Palatinate."
+  },
+  {
+    "id": "mainz_city",
+    "name": "City of Mainz",
+    "realm": "MAI",
+    "seat": "Mainz",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.8,
+    "notes": "The 'golden' city of the electors, self-governing and often at odds with its archbishop."
+  },
+  {
+    "id": "katzenelnbogen",
+    "name": "Counts of Katzenelnbogen",
+    "realm": "MAI",
+    "seat": "Darmstadt",
+    "kind": "lay",
+    "house": "Katzenelnbogen",
+    "head": {
+      "name": "William of Katzenelnbogen",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true,
+      "notes": "Two lines: William and Eberhard V; John II and Eberhard IV."
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Rhine-toll counts (Rheinfels), folded under Mainz."
+  },
+  {
+    "id": "frankfurt",
+    "name": "Free City of Frankfurt",
+    "realm": "BAV",
+    "seat": "Frankfurt am Main",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.9,
+    "notes": "Fair city and the place of royal elections; Louis IV's favourite."
+  },
+  {
+    "id": "wetterau_cities",
+    "name": "Imperial cities of the Wetterau",
+    "realm": "BAV",
+    "seat": "Friedberg (Hesse)",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the councils of Friedberg, Gelnhausen and Wetzlar",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Grouped for grain: Frankfurt's league partners."
+  },
+  {
+    "id": "nassau_dillenburg",
+    "name": "Nassau (Otto line)",
+    "realm": "NAS",
+    "seat": "Dillenburg",
+    "kind": "lay",
+    "house": "Nassau (Ottonian)",
+    "head": {
+      "name": "Henry of Nassau-Siegen",
+      "born": 1270,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Siegen and Dillenburg; folded under the Walram line (NAS)."
+  },
+  {
+    "id": "waldeck",
+    "name": "County of Waldeck",
+    "realm": "HES",
+    "seat": "Korbach",
+    "kind": "lay",
+    "house": "Waldeck",
+    "head": {
+      "name": "Henry IV of Waldeck",
+      "born": 1285,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Folded under Hesse, its rival."
+  },
+  {
+    "id": "thuringian_cities",
+    "name": "Imperial cities of Thuringia",
+    "realm": "BAV",
+    "seat": "Mühlhausen",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the councils of Mühlhausen and Nordhausen",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.9,
+    "notes": "Grouped for grain."
+  },
+  {
+    "id": "orlamunde",
+    "name": "Counts of Weimar-Orlamünde",
+    "realm": "MEI",
+    "seat": "Weimar",
+    "kind": "lay",
+    "house": "Orlamünde (Ascania)",
+    "head": {
+      "name": "Henry of Orlamünde",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.7,
+    "notes": "Thuringian counts drawn into the Wettins' orbit (Weimar sold 1372)."
+  },
+  {
+    "id": "schwarzburg",
+    "name": "Counts of Schwarzburg",
+    "realm": "MEI",
+    "seat": "Arnstadt",
+    "kind": "lay",
+    "house": "Schwarzburg",
+    "head": {
+      "name": "Günther XXI of Schwarzburg",
+      "born": 1304,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Günther is anti-king against Charles IV in 1349."
+  },
+  {
+    "id": "hohnstein",
+    "name": "Counts of Hohnstein",
+    "realm": "MEI",
+    "seat": "Sondershausen",
+    "kind": "lay",
+    "house": "Hohnstein",
+    "head": {
+      "name": "Henry of Hohnstein",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Harz counts."
+  },
+  {
+    "id": "naumburg",
+    "name": "Bishopric of Naumburg",
+    "realm": "MEI",
+    "seat": "Naumburg (Saale)",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Withego of Ostrau",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Bishop Withego II (1335-48)"
+    },
+    "hereditary": false,
+    "autonomy": 0.65,
+    "notes": "Under Wettin pressure."
+  },
+  {
+    "id": "meissen_bishop",
+    "name": "Bishopric of Meissen",
+    "realm": "MEI",
+    "seat": "Wurzen",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Withego of Colditz",
+      "born": 1270,
+      "born_approx": true,
+      "title": "Bishop Withego II (1312-42)"
+    },
+    "hereditary": false,
+    "autonomy": 0.6,
+    "notes": "Wurzen and Stolpen."
+  },
+  {
+    "id": "anhalt_zerbst",
+    "name": "Anhalt-Zerbst",
+    "realm": "ANH",
+    "seat": "Zerbst",
+    "kind": "lay",
+    "house": "Ascania (Anhalt)",
+    "head": {
+      "name": "Albert II of Anhalt-Zerbst",
+      "born": 1300,
+      "born_approx": true,
+      "notes": "Rules with his brother Waldemar I."
+    },
+    "hereditary": true,
+    "autonomy": 0.9,
+    "notes": "The Köthen-Zerbst line of Anhalt; folded under ANH."
+  },
+  {
+    "id": "magdeburg_city",
+    "name": "City of Magdeburg",
+    "realm": "MAG",
+    "seat": "Magdeburg",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Hanse city whose burghers murdered Archbishop Burchard III in 1325."
+  },
+  {
+    "id": "halle",
+    "name": "City of Halle",
+    "realm": "MAG",
+    "seat": "Halle (Saale)",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.75,
+    "notes": "Salt city of the archbishop."
+  },
+  {
+    "id": "mansfeld",
+    "name": "Counts of Mansfeld",
+    "realm": "MAG",
+    "seat": "Mansfeld",
+    "kind": "lay",
+    "house": "Querfurt-Mansfeld",
+    "head": {
+      "name": "Burchard of Mansfeld",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Copper counts of the eastern Harz."
+  },
+  {
+    "id": "goslar",
+    "name": "Free City of Goslar",
+    "realm": "BAV",
+    "seat": "Goslar",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Rammelsberg silver and copper."
+  },
+  {
+    "id": "saarbrucken",
+    "name": "County of Saarbrücken",
+    "realm": "LOR",
+    "seat": "Saarbrücken",
+    "kind": "lay",
+    "house": "Commercy-Saarbrücken",
+    "head": {
+      "name": "John I of Saarbrücken",
+      "born": 1280,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Folded under Lorraine."
+  },
+  {
+    "id": "toul",
+    "name": "Bishopric and city of Toul",
+    "realm": "BAV",
+    "seat": "Toul",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Thomas of Bourlémont",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Bishop (1330-53)"
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "One of the three Lorraine bishoprics; imperial, under French protection."
+  },
+  {
+    "id": "verdun",
+    "name": "Bishopric and city of Verdun",
+    "realm": "BAV",
+    "seat": "Verdun",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Henry of Apremont",
+      "born": 1280,
+      "born_approx": true,
+      "title": "Bishop Henry IV (1312-49)"
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Imperial bishopric whose citizens put themselves under French 'garde'."
+  },
+  {
+    "id": "aachen",
+    "name": "Free City of Aachen",
+    "realm": "BAV",
+    "seat": "Aachen",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Coronation city."
+  },
+  {
+    "id": "heinsberg",
+    "name": "Lordship of Heinsberg",
+    "realm": "JUL",
+    "seat": "Heinsberg",
+    "kind": "lay",
+    "house": "Sponheim-Heinsberg",
+    "head": {
+      "name": "Dietrich of Heinsberg",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true,
+      "notes": "Also count of Loon since 1336."
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Folded under Jülich."
+  },
+  {
+    "id": "maastricht",
+    "name": "Maastricht",
+    "realm": "BRB",
+    "seat": "Maastricht",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.8,
+    "notes": "Condominium of Brabant and Liège."
+  },
+  {
+    "id": "dortmund",
+    "name": "Free City of Dortmund",
+    "realm": "BAV",
+    "seat": "Dortmund",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.9,
+    "notes": "Westphalia's imperial Hanse city."
+  },
+  {
+    "id": "soest",
+    "name": "City of Soest",
+    "realm": "KOL",
+    "seat": "Soest",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Cologne's Westphalian town and a leading Hanse member."
+  },
+  {
+    "id": "arnsberg",
+    "name": "County of Arnsberg",
+    "realm": "KOL",
+    "seat": "Arnsberg",
+    "kind": "lay",
+    "house": "Cuyk-Arnsberg",
+    "head": {
+      "name": "William of Arnsberg",
+      "born": 1280,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "The last counts of Arnsberg sell to Cologne in 1368."
+  },
+  {
+    "id": "lippe",
+    "name": "Lordship of Lippe",
+    "realm": "PAD",
+    "seat": "Lemgo",
+    "kind": "lay",
+    "house": "Lippe",
+    "head": {
+      "name": "Simon I of Lippe",
+      "born": 1270,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "The bishop of Paderborn is a Lippe; folded under Paderborn."
+  },
+  {
+    "id": "munster_city",
+    "name": "City of Münster",
+    "realm": "MUN",
+    "seat": "Münster",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.8,
+    "notes": "Episcopal city and Hanse member."
+  },
+  {
+    "id": "tecklenburg",
+    "name": "County of Tecklenburg",
+    "realm": "MUN",
+    "seat": "Tecklenburg",
+    "kind": "lay",
+    "house": "Schwerin-Tecklenburg",
+    "head": {
+      "name": "Nicholas I of Tecklenburg",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Passed to a branch of the counts of Schwerin in 1328; holds Lingen and Cloppenburg."
+  },
+  {
+    "id": "ravensberg",
+    "name": "County of Ravensberg",
+    "realm": "OSN",
+    "seat": "Bielefeld",
+    "kind": "lay",
+    "house": "Calvelage-Ravensberg",
+    "head": {
+      "name": "Bernard of Ravensberg",
+      "born": 1280,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Independent county folded under Osnabrück for grain; passes to Jülich-Berg in 1346."
+  },
+  {
+    "id": "schaumburg",
+    "name": "County of Schaumburg",
+    "realm": "MIN",
+    "seat": "Stadthagen",
+    "kind": "lay",
+    "house": "Schauenburg",
+    "head": {
+      "name": "Adolf VII of Schaumburg",
+      "born": 1297,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "The Weser line of the Holstein counts."
+  },
+  {
+    "id": "loon",
+    "name": "County of Loon",
+    "realm": "LIE",
+    "seat": "Hasselt",
+    "kind": "lay",
+    "house": "Sponheim-Heinsberg",
+    "head": {
+      "name": "Dietrich of Heinsberg",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Count Louis IV died in 1336; his nephew Dietrich holds it against the bishop of Liège, who claims it."
+  },
+  {
+    "id": "brussels",
+    "name": "City of Brussels",
+    "realm": "BRB",
+    "seat": "Brussel",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the seven patrician lineages",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.75,
+    "notes": "Cloth city of the duke."
+  },
+  {
+    "id": "leuven",
+    "name": "City of Leuven",
+    "realm": "BRB",
+    "seat": "Leuven",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.75,
+    "notes": "Old ducal capital, cloth."
+  },
+  {
+    "id": "antwerp",
+    "name": "City of Antwerp",
+    "realm": "BRB",
+    "seat": "Antwerpen",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.75,
+    "notes": "Scheldt port and staple; Edward III lands here in 1338."
+  },
+  {
+    "id": "mechelen",
+    "name": "City of Mechelen",
+    "realm": "BRB",
+    "seat": "Mechelen",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.75,
+    "notes": "Sold by the bishop of Liège to Flanders in 1333; disputed with Brabant in the war of 1332-34 and shared between them under the 1336 settlement (uncertain)."
+  },
+  {
+    "id": "s_hertogenbosch",
+    "name": "City of 's-Hertogenbosch",
+    "realm": "BRB",
+    "seat": "'s-Hertogenbosch",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.75,
+    "notes": "Brabant's northern market town."
+  },
+  {
+    "id": "cambrai",
+    "name": "Prince-Bishopric of Cambrai",
+    "realm": "HAI",
+    "seat": "Cambrai",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Guy of Ventadour",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Bishop Guy IV"
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Imperial bishopric in French-speaking country, folded under Hainaut."
+  },
+  {
+    "id": "groningen",
+    "name": "City of Groningen",
+    "realm": "FRI",
+    "seat": "Groningen",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.9,
+    "notes": "Dominates the Frisian Ommelanden; nominally under the bishop of Utrecht."
+  },
+  {
+    "id": "brunswick_city",
+    "name": "City of Brunswick",
+    "realm": "BRU",
+    "seat": "Braunschweig",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Hanse city of the Welfs."
+  },
+  {
+    "id": "grubenhagen",
+    "name": "Duchy of Brunswick-Grubenhagen",
+    "realm": "BRU",
+    "seat": "Einbeck",
+    "kind": "lay",
+    "house": "Welf",
+    "head": {
+      "name": "Ernest I of Grubenhagen",
+      "born": 1305,
+      "born_approx": true,
+      "uncertain": true,
+      "notes": "His brother Henry II 'de Graecia' is in the East with Byzantine and Cypriot ties."
+    },
+    "hereditary": true,
+    "autonomy": 0.9,
+    "notes": "Welf cadet duchy around Einbeck and the Harz."
+  },
+  {
+    "id": "luneburg_city",
+    "name": "City of Lüneburg",
+    "realm": "LUN",
+    "seat": "Lüneburg",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Salt city."
+  },
+  {
+    "id": "hoya",
+    "name": "County of Hoya",
+    "realm": "BRE",
+    "seat": "Nienburg (Weser)",
+    "kind": "lay",
+    "house": "Hoya",
+    "head": {
+      "name": "Gerhard III of Hoya",
+      "born": 1295,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Weser counts folded under Bremen."
+  },
+  {
+    "id": "bremen_city",
+    "name": "City of Bremen",
+    "realm": "BRE",
+    "seat": "Bremen",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.9,
+    "notes": "Hanse city, self-governing."
+  },
+  {
+    "id": "verden",
+    "name": "Prince-Bishopric of Verden",
+    "realm": "BRE",
+    "seat": "Verden (Aller)",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "John of Zesterfleth",
+      "born": 1280,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Bishop John II (1331-41)"
+    },
+    "hereditary": false,
+    "autonomy": 0.8,
+    "notes": "Folded under Bremen."
+  },
+  {
+    "id": "hamburg",
+    "name": "City of Hamburg",
+    "realm": "HLS",
+    "seat": "Hamburg",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.9,
+    "notes": "Hanse city under the nominal lordship of the counts of Holstein."
+  },
+  {
+    "id": "rostock",
+    "name": "City of Rostock",
+    "realm": "MEC",
+    "seat": "Rostock",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Wendish Hanse town."
+  },
+  {
+    "id": "schwerin_county",
+    "name": "County of Schwerin",
+    "realm": "MEC",
+    "seat": "Schwerin",
+    "kind": "lay",
+    "house": "Schwerin",
+    "head": {
+      "name": "Otto I of Schwerin",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Sold to Mecklenburg in 1358."
+  },
+  {
+    "id": "werle_goldberg",
+    "name": "Werle-Goldberg",
+    "realm": "WER",
+    "seat": "Parchim",
+    "kind": "lay",
+    "house": "Nikloting (Werle)",
+    "head": {
+      "name": "John III of Werle-Goldberg",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.9,
+    "notes": "Werle cadet line."
+  },
+  {
+    "id": "stralsund",
+    "name": "City of Stralsund",
+    "realm": "POW",
+    "seat": "Stralsund",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Wendish Hanse town."
+  },
+  {
+    "id": "greifswald",
+    "name": "City of Greifswald",
+    "realm": "POW",
+    "seat": "Greifswald",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Wendish Hanse town."
+  },
+  {
+    "id": "cammin",
+    "name": "Prince-Bishopric of Cammin",
+    "realm": "POW",
+    "seat": "Köslin",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Frederick of Eickstedt",
+      "born": 1280,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Bishop (1330-43)"
+    },
+    "hereditary": false,
+    "autonomy": 0.75,
+    "notes": "Kolberg and Köslin under the protection of the Wolgast dukes."
+  },
+  {
+    "id": "ruppin",
+    "name": "County of Lindow-Ruppin",
+    "realm": "BRA",
+    "seat": "Neuruppin",
+    "kind": "lay",
+    "house": "Arnstein (Lindow)",
+    "head": {
+      "name": "Ulrich II of Lindow-Ruppin",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Brandenburg's most independent counts."
+  },
+  {
+    "id": "fribourg",
+    "name": "City of Fribourg",
+    "realm": "AUS",
+    "seat": "Fribourg (Freiburg im Üechtland)",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.8,
+    "notes": "A Habsburg town, Bern's rival (Laupen war 1339)."
+  },
+  {
+    "id": "lausanne_bishop",
+    "name": "Prince-Bishopric of Lausanne",
+    "realm": "SAV",
+    "seat": "Lausanne",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "John of Rossillon",
+      "born": 1280,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Bishop John (1323-41)"
+    },
+    "hereditary": false,
+    "autonomy": 0.75,
+    "notes": "Pressed by Savoy-Vaud."
+  },
+  {
+    "id": "vaud",
+    "name": "Barony of Vaud",
+    "realm": "SAV",
+    "seat": "Moudon",
+    "kind": "lay",
+    "house": "Savoy (Vaud line)",
+    "head": {
+      "name": "Louis II of Vaud",
+      "born": 1283,
+      "born_approx": true,
+      "uncertain": true,
+      "notes": "Father of Catherine, wife of Azzone Visconti."
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Savoyard cadet apanage north of the lake."
+  },
+  {
+    "id": "neuchatel",
+    "name": "County of Neuchâtel",
+    "realm": "BUR",
+    "seat": "Neuchâtel",
+    "kind": "lay",
+    "house": "Neuchâtel",
+    "head": {
+      "name": "Louis of Neuchâtel",
+      "born": 1305,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Vassal of Chalon-Arlay."
+  },
+  {
+    "id": "geneva_bishop",
+    "name": "Prince-Bishopric of Geneva",
+    "realm": "SAV",
+    "seat": "Genève",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Peter of Faucigny",
+      "born": 1280,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Bishop (1311-42)"
+    },
+    "hereditary": false,
+    "autonomy": 0.7,
+    "notes": "The city lies between the bishop, the counts of Geneva and the Savoyard vidomne."
+  },
+  {
+    "id": "monaco",
+    "name": "Monaco",
+    "realm": "GEN",
+    "seat": "Monaco",
+    "kind": "lay",
+    "house": "Grimaldi",
+    "head": {
+      "name": "Charles Grimaldi",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Guelph exiles of Genoa holding the rock (uncertain for 1337; Menton bought 1346)."
+  },
+  {
+    "id": "montbeliard",
+    "name": "County of Montbéliard",
+    "realm": "BUR",
+    "seat": "Montbéliard",
+    "kind": "lay",
+    "house": "Montfaucon",
+    "head": {
+      "name": "Henry of Montfaucon",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Imperial county folded under the Comté."
+  },
+  {
+    "id": "piedmont_achaea",
+    "name": "Lordship of Piedmont (Savoy-Achaea)",
+    "realm": "SAV",
+    "seat": "Pinerolo",
+    "kind": "lay",
+    "house": "Savoy (Achaea line)",
+    "head": {
+      "name": "James of Savoy",
+      "born": 1315,
+      "title": "Lord of Piedmont, titular Prince of Achaea"
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Savoyard cadet line holding Turin and the plain for the count of Savoy."
+  },
+  {
+    "id": "asti",
+    "name": "Commune of Asti",
+    "realm": "NAP",
+    "seat": "Asti",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.8,
+    "notes": "Lombard bankers' commune under Angevin lordship; goes to Montferrat in 1339."
+  },
+  {
+    "id": "novara",
+    "name": "Novara (Giovanni Visconti)",
+    "realm": "MIL",
+    "seat": "Novara",
+    "kind": "church",
+    "house": "Visconti",
+    "head": {
+      "name": "Giovanni Visconti",
+      "born": 1290,
+      "born_approx": true,
+      "title": "Bishop of Novara"
+    },
+    "hereditary": false,
+    "autonomy": 0.6,
+    "notes": "Azzone's uncle holds Novara as bishop and lord; he will be archbishop and lord of Milan (1339/49)."
+  },
+  {
+    "id": "rusca",
+    "name": "The Rusca of Como (Bellinzona and Locarno)",
+    "realm": "MIL",
+    "seat": "Bellinzona",
+    "kind": "lay",
+    "house": "Rusca",
+    "head": {
+      "name": "Franchino Rusca",
+      "born": 1280,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Gave up Como to Azzone in 1335 and kept Bellinzona and Locarno until 1340."
+  },
+  {
+    "id": "parma",
+    "name": "Parma under the Scaligeri",
+    "realm": "VER",
+    "seat": "Parma",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the Scaliger podestà and the commune",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.45,
+    "notes": "Taken by Mastino in 1335; the Rossi exiles are with the league."
+  },
+  {
+    "id": "correggio",
+    "name": "Lords of Correggio",
+    "realm": "MAN",
+    "seat": "Correggio",
+    "kind": "lay",
+    "house": "da Correggio",
+    "head": {
+      "name": "Azzo da Correggio",
+      "born": 1303,
+      "born_approx": true,
+      "notes": "With his brothers Guido, Simone and Giovanni."
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Petrarch's friend; the brothers take Parma for themselves in 1341."
+  },
+  {
+    "id": "imola",
+    "name": "Alidosi of Imola",
+    "realm": "PAP",
+    "seat": "Imola",
+    "kind": "lay",
+    "house": "Alidosi",
+    "head": {
+      "name": "Lippo Alidosi",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Papal vicars in practice."
+  },
+  {
+    "id": "faenza",
+    "name": "Manfredi of Faenza",
+    "realm": "PAP",
+    "seat": "Faenza",
+    "kind": "lay",
+    "house": "Manfredi",
+    "head": {
+      "name": "Riccardo Manfredi",
+      "born": 1280,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Recovered Faenza after the legate's fall (1334)."
+  },
+  {
+    "id": "guidi",
+    "name": "Counts Guidi",
+    "realm": "FLO",
+    "seat": "Poppi",
+    "kind": "lay",
+    "house": "Guidi",
+    "head": {
+      "name": "Guido of Battifolle",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Casentino and Romagna counts in several lines, folded under Florence."
+  },
+  {
+    "id": "varano",
+    "name": "Varano of Camerino",
+    "realm": "PAP",
+    "seat": "Camerino",
+    "kind": "lay",
+    "house": "da Varano",
+    "head": {
+      "name": "Gentile da Varano",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Lords of Camerino."
+  },
+  {
+    "id": "fermo",
+    "name": "Fermo (Mercenario da Monteverde)",
+    "realm": "PAP",
+    "seat": "Fermo",
+    "kind": "lay",
+    "house": "da Monteverde",
+    "head": {
+      "name": "Mercenario da Monteverde",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.9,
+    "notes": "Tyrant of Fermo, overthrown in 1340."
+  },
+  {
+    "id": "trinci",
+    "name": "Trinci of Foligno",
+    "realm": "PAP",
+    "seat": "Foligno",
+    "kind": "lay",
+    "house": "Trinci",
+    "head": {
+      "name": "Ugolino Trinci",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Papal vicars of Foligno."
+  },
+  {
+    "id": "orvieto",
+    "name": "Monaldeschi of Orvieto",
+    "realm": "PAP",
+    "seat": "Orvieto",
+    "kind": "lay",
+    "house": "Monaldeschi",
+    "head": {
+      "name": "Ermanno Monaldeschi della Cervara",
+      "born": 1280,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Signore since 1334; dies in 1337."
+  },
+  {
+    "id": "vico",
+    "name": "Prefects of Vico",
+    "realm": "PAP",
+    "seat": "Viterbo",
+    "kind": "lay",
+    "house": "di Vico",
+    "head": {
+      "name": "Manfredi di Vico",
+      "born": 1270,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Prefect of Rome"
+    },
+    "hereditary": true,
+    "autonomy": 0.9,
+    "notes": "Lords of Viterbo and the Cimini hills; his son Giovanni kills his brother Faziolo in 1338 and rules Viterbo."
+  },
+  {
+    "id": "orsini",
+    "name": "The Orsini barons",
+    "realm": "PAP",
+    "seat": "Bracciano",
+    "kind": "lay",
+    "house": "Orsini",
+    "head": {
+      "name": "Bertoldo Orsini",
+      "born": 1270,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.9,
+    "notes": "Guelph Roman baronial clan in many branches."
+  },
+  {
+    "id": "rome",
+    "name": "Commune of Rome",
+    "realm": "PAP",
+    "seat": "Roma",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the senators of Rome",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.9,
+    "notes": "The pope is at Avignon; the senators come from the Orsini and Colonna."
+  },
+  {
+    "id": "colonna",
+    "name": "The Colonna",
+    "realm": "PAP",
+    "seat": "Palestrina",
+    "kind": "lay",
+    "house": "Colonna",
+    "head": {
+      "name": "Stefano Colonna the Elder",
+      "born": 1265,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.9,
+    "notes": "Ghibelline-leaning Roman barons; Petrarch's patrons."
+  },
+  {
+    "id": "caetani",
+    "name": "The Caetani of Sermoneta",
+    "realm": "PAP",
+    "seat": "Sermoneta",
+    "kind": "lay",
+    "house": "Caetani",
+    "head": {
+      "name": "head of the Caetani of Sermoneta",
+      "born": null,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.9,
+    "notes": "Boniface VIII's kin."
+  },
+  {
+    "id": "prato",
+    "name": "Prato",
+    "realm": "NAP",
+    "seat": "Prato",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the Angevin vicar and the commune",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.7,
+    "notes": "Under King Robert's lordship; sold to Florence in 1351."
+  },
+  {
+    "id": "pistoia",
+    "name": "Pistoia",
+    "realm": "FLO",
+    "seat": "Pistoia",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.6,
+    "notes": "Under Florentine custody since 1331."
+  },
+  {
+    "id": "volterra",
+    "name": "Volterra (the Belforti)",
+    "realm": "FLO",
+    "seat": "Volterra",
+    "kind": "lay",
+    "house": "Belforti",
+    "head": {
+      "name": "Ottaviano Belforti",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Alum and salt; the Belforti dominate the commune."
+  },
+  {
+    "id": "cortona",
+    "name": "Casali of Cortona",
+    "realm": "FLO",
+    "seat": "Cortona",
+    "kind": "lay",
+    "house": "Casali",
+    "head": {
+      "name": "Ranieri Casali",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Lords of Cortona, Florence's allies against Arezzo."
+  },
+  {
+    "id": "lucca",
+    "name": "Lucca under the Scaligeri",
+    "realm": "VER",
+    "seat": "Lucca",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the Scaliger vicar",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.4,
+    "notes": "Bought by Mastino in 1335; Florence wants it."
+  },
+  {
+    "id": "malaspina",
+    "name": "Malaspina marquises of Lunigiana",
+    "realm": "GEN",
+    "seat": "Fivizzano",
+    "kind": "lay",
+    "house": "Malaspina",
+    "head": {
+      "name": "Spinetta Malaspina",
+      "born": 1282,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.9,
+    "notes": "A dozen castles in the Magra valley."
+  },
+  {
+    "id": "aldobrandeschi",
+    "name": "Counts of Santa Fiora and Sovana",
+    "realm": "SIE",
+    "seat": "Sovana",
+    "kind": "lay",
+    "house": "Aldobrandeschi / Orsini",
+    "head": {
+      "name": "Guido Orsini",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "The Sovana-Pitigliano half went to the Orsini by marriage (1293); Santa Fiora stays Aldobrandeschi."
+  },
+  {
+    "id": "fieschi",
+    "name": "The Fieschi",
+    "realm": "GEN",
+    "seat": "Lavagna",
+    "kind": "lay",
+    "house": "Fieschi",
+    "head": {
+      "name": "Carlo Fieschi",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.7,
+    "notes": "Guelph counts of Lavagna, out of power in Genoa since 1335."
+  },
+  {
+    "id": "spinola",
+    "name": "The Spinola",
+    "realm": "GEN",
+    "seat": "Busalla",
+    "kind": "lay",
+    "house": "Spinola",
+    "head": {
+      "name": "Galeotto Spinola",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Ghibelline clan; one of the two captains of Genoa."
+  },
+  {
+    "id": "doria_liguria",
+    "name": "The Doria",
+    "realm": "GEN",
+    "seat": "Oneglia",
+    "kind": "lay",
+    "house": "Doria",
+    "head": {
+      "name": "Raffaele Doria",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.8,
+    "notes": "Ghibelline clan; one of the two captains of Genoa."
+  },
+  {
+    "id": "del_carretto",
+    "name": "Del Carretto marquises of Finale",
+    "realm": "GEN",
+    "seat": "Finale Ligure",
+    "kind": "lay",
+    "house": "Del Carretto",
+    "head": {
+      "name": "Giorgio Del Carretto",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Aleramic marquises on the Riviera."
+  },
+  {
+    "id": "corsican_signori",
+    "name": "Corsican signori",
+    "realm": "GEN",
+    "seat": "Cinarca",
+    "kind": "lay",
+    "house": "della Rocca (Cinarchesi)",
+    "head": {
+      "name": "the lords of Cinarca",
+      "born": null,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.95,
+    "notes": "Genoa holds only Bonifacio, Calvi and a few points; the interior belongs to its lords and communities."
+  },
+  {
+    "id": "doria_sardinia",
+    "name": "Doria lordship in Sardinia",
+    "realm": "GEN",
+    "seat": "Alghero",
+    "kind": "lay",
+    "house": "Doria",
+    "head": {
+      "name": "Brancaleone Doria",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.95,
+    "notes": "Alghero, Castelgenovese and Monteleone; the Doria fight Aragon in 1347 and lose Alghero in 1353."
+  },
+  {
+    "id": "malaspina_sardinia",
+    "name": "Malaspina of Osilo",
+    "realm": "ARA",
+    "seat": "Osilo",
+    "kind": "lay",
+    "house": "Malaspina",
+    "head": {
+      "name": "the Malaspina of Osilo",
+      "born": null,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Logudoro castles, vassals of Aragon."
+  },
+  {
+    "id": "carrara",
+    "name": "The Carrara in Padua",
+    "realm": "VER",
+    "seat": "Padova",
+    "kind": "lay",
+    "house": "da Carrara",
+    "head": {
+      "name": "Marsilio da Carrara",
+      "born": 1294,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Governs Padua for Mastino; turns to the league and takes the city on 3 August 1337."
+  },
+  {
+    "id": "nola",
+    "name": "County of Nola",
+    "realm": "NAP",
+    "seat": "Nola",
+    "kind": "lay",
+    "house": "Orsini",
+    "head": {
+      "name": "Robert Orsini",
+      "born": 1295,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Neapolitan branch of the Orsini."
+  },
+  {
+    "id": "caetani_fondi",
+    "name": "County of Fondi",
+    "realm": "NAP",
+    "seat": "Fondi",
+    "kind": "lay",
+    "house": "Caetani",
+    "head": {
+      "name": "Nicola Caetani",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Caetani counts on the Lazio border."
+  },
+  {
+    "id": "sanseverino",
+    "name": "The Sanseverino",
+    "realm": "NAP",
+    "seat": "Teggiano",
+    "kind": "lay",
+    "house": "Sanseverino",
+    "head": {
+      "name": "Tommaso Sanseverino",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Count of Marsico"
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "The kingdom's greatest baronial clan, in Cilento, Basilicata and Calabria."
+  },
+  {
+    "id": "del_balzo",
+    "name": "Del Balzo (Baux)",
+    "realm": "NAP",
+    "seat": "Andria",
+    "kind": "lay",
+    "house": "Baux",
+    "head": {
+      "name": "Bertrand of Baux",
+      "born": 1275,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Count of Andria and Montescaglioso"
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Provençal barons transplanted to the kingdom."
+  },
+  {
+    "id": "durazzo",
+    "name": "Duchy of Durazzo (Gravina)",
+    "realm": "NAP",
+    "seat": "Gravina in Puglia",
+    "kind": "lay",
+    "house": "Anjou-Durazzo",
+    "head": {
+      "name": "Charles of Durazzo",
+      "born": 1323,
+      "notes": "Duke since his father John died on 5 April 1336; his mother Agnes of Périgord guides him."
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Royal cadets with Apulian lands and claims across the Adriatic."
+  },
+  {
+    "id": "taranto",
+    "name": "Principality of Taranto",
+    "realm": "NAP",
+    "seat": "Taranto",
+    "kind": "lay",
+    "house": "Anjou-Taranto",
+    "head": {
+      "name": "Robert of Taranto",
+      "born": 1319,
+      "born_approx": true,
+      "uncertain": true,
+      "notes": "Under his mother Catherine of Valois (b. 1303), titular Latin empress."
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Royal cadets; Catherine goes to Achaea in 1338."
+  },
+  {
+    "id": "lecce",
+    "name": "County of Lecce",
+    "realm": "NAP",
+    "seat": "Lecce",
+    "kind": "lay",
+    "house": "Brienne",
+    "head": {
+      "name": "Walter VI of Brienne",
+      "born": 1304,
+      "born_approx": true,
+      "title": "titular Duke of Athens"
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Walter is lord of Florence in 1342-43."
+  },
+  {
+    "id": "ruffo_catanzaro",
+    "name": "Ruffo of Catanzaro",
+    "realm": "NAP",
+    "seat": "Catanzaro",
+    "kind": "lay",
+    "house": "Ruffo",
+    "head": {
+      "name": "Peter Ruffo",
+      "born": 1300,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Calabrian counts."
+  },
+  {
+    "id": "celano",
+    "name": "County of Celano",
+    "realm": "NAP",
+    "seat": "Celano",
+    "kind": "lay",
+    "house": null,
+    "head": {
+      "name": "the count of Celano",
+      "born": null,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Abruzzese county of the Marsica."
+  },
+  {
+    "id": "peralta",
+    "name": "Peralta of Caltabellotta",
+    "realm": "SIC",
+    "seat": "Sciacca",
+    "kind": "lay",
+    "house": "Peralta",
+    "head": {
+      "name": "Raymond of Peralta",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.7,
+    "notes": "Catalan baron in Sicily."
+  },
+  {
+    "id": "chiaramonte",
+    "name": "Chiaramonte, counts of Modica",
+    "realm": "SIC",
+    "seat": "Modica",
+    "kind": "lay",
+    "house": "Chiaramonte",
+    "head": {
+      "name": "John II Chiaramonte",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.75,
+    "notes": "Head of the 'Latin' baronial faction; feud with the Ventimiglia."
+  },
+  {
+    "id": "messina",
+    "name": "City of Messina",
+    "realm": "SIC",
+    "seat": "Messina",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.7,
+    "notes": "Royal city with wide privileges."
+  },
+  {
+    "id": "randazzo",
+    "name": "Duchy of Randazzo",
+    "realm": "SIC",
+    "seat": "Randazzo",
+    "kind": "lay",
+    "house": "Barcelona (Sicily)",
+    "head": {
+      "name": "John of Randazzo",
+      "born": 1317,
+      "notes": "Younger son of Frederick III; also Duke of Athens and Neopatras."
+    },
+    "hereditary": true,
+    "autonomy": 0.6,
+    "notes": "Regent of Sicily 1342-48."
+  },
+  {
+    "id": "ventimiglia",
+    "name": "Ventimiglia, counts of Geraci",
+    "realm": "SIC",
+    "seat": "Geraci Siculo",
+    "kind": "lay",
+    "house": "Ventimiglia",
+    "head": {
+      "name": "Francesco I Ventimiglia",
+      "born": 1285,
+      "born_approx": true,
+      "uncertain": true
+    },
+    "hereditary": true,
+    "autonomy": 0.75,
+    "notes": "Great baron of the Madonie; condemned by Peter II and killed in 1338."
+  },
+  {
+    "id": "jutland_pawn",
+    "name": "Jutland and Funen (pawn of Count Gerhard)",
+    "realm": "DEN",
+    "seat": "Viborg",
+    "kind": "lay",
+    "house": "Schauenburg (Holstein-Rendsburg)",
+    "head": {
+      "name": "Gerhard III of Holstein-Rendsburg",
+      "born": 1293,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.95,
+    "notes": "Held in pawn for the Danish crown's debts since 1332; Gerhard rules it as his own until killed at Randers in 1340."
+  },
+  {
+    "id": "zealand_pawn",
+    "name": "Zealand, Lolland and Falster (pawn of Count John)",
+    "realm": "DEN",
+    "seat": "Vordingborg",
+    "kind": "lay",
+    "house": "Schauenburg (Holstein-Plön)",
+    "head": {
+      "name": "John III of Holstein-Plön",
+      "born": 1297,
+      "born_approx": true
+    },
+    "hereditary": true,
+    "autonomy": 0.95,
+    "notes": "Held in pawn since 1332; Scania, which John held, gave itself to Sweden in 1332."
+  },
+  {
+    "id": "roskilde_bishop",
+    "name": "Bishopric of Roskilde",
+    "realm": "DEN",
+    "seat": "København",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "the bishop of Roskilde",
+      "born": null,
+      "uncertain": true
+    },
+    "hereditary": false,
+    "autonomy": 0.7,
+    "notes": "Copenhagen is the bishop's town."
+  },
+  {
+    "id": "lund_bornholm",
+    "name": "Bornholm (Archbishop of Lund)",
+    "realm": "DEN",
+    "seat": "Hammershus",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Peder Jensen Galen",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Archbishop of Lund (1334-55)"
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Most of Bornholm belongs to the archbishop."
+  },
+  {
+    "id": "halland",
+    "name": "Duchy of Halland",
+    "realm": "DEN",
+    "seat": "Varberg",
+    "kind": "lay",
+    "house": "Sverre / Porse",
+    "head": {
+      "name": "Ingeborg of Norway",
+      "born": 1301,
+      "born_approx": true,
+      "female": true,
+      "notes": "Mother of King Magnus; widow of Knud Porse (d. 1330), holding for her sons Haakon and Knud."
+    },
+    "hereditary": true,
+    "autonomy": 0.85,
+    "notes": "Danish fief in the hands of the Swedish king's mother (uncertain)."
+  },
+  {
+    "id": "lund",
+    "name": "Archbishopric of Lund",
+    "realm": "SWE",
+    "seat": "Lund",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Peder Jensen Galen",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Archbishop of Lund (1334-55)"
+    },
+    "hereditary": false,
+    "autonomy": 0.6,
+    "notes": "Primate of Denmark, now under the Swedish king in Scania."
+  },
+  {
+    "id": "visby",
+    "name": "Visby",
+    "realm": "SWE",
+    "seat": "Visby",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.9,
+    "notes": "German-led Hanse town; walled against the Gotland farmers."
+  },
+  {
+    "id": "gotland",
+    "name": "Gotland",
+    "realm": "SWE",
+    "seat": "Roma (Gotland)",
+    "kind": "lay",
+    "house": null,
+    "head": {
+      "name": "the Gutnalþing (farmers' assembly)",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.85,
+    "notes": "Self-governing farmers who pay a fixed tribute to the Swedish crown."
+  },
+  {
+    "id": "bergen_kontor",
+    "name": "Bergen and its German merchants",
+    "realm": "NOR",
+    "seat": "Bergen",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the royal town and the German winterers",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.5,
+    "notes": "Norway's largest town, where the Lübeck merchants control the stockfish trade."
+  },
+  {
+    "id": "nidaros",
+    "name": "Archbishopric of Nidaros",
+    "realm": "NOR",
+    "seat": "Nidaros (Trondheim)",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Pål Bårdsson",
+      "born": 1290,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Archbishop (1333-46)"
+    },
+    "hereditary": false,
+    "autonomy": 0.7,
+    "notes": "Metropolitan of Norway and the islands."
+  },
+  {
+    "id": "danzig",
+    "name": "City of Danzig",
+    "realm": "TEU",
+    "seat": "Danzig (Gdańsk)",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.6,
+    "notes": "The Order's Vistula port (Kulm law 1343)."
+  },
+  {
+    "id": "thorn",
+    "name": "City of Thorn",
+    "realm": "TEU",
+    "seat": "Thorn (Toruń)",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.65,
+    "notes": "Hanse town on the Polish road."
+  },
+  {
+    "id": "kulm_bishop",
+    "name": "Bishopric of Kulm",
+    "realm": "TEU",
+    "seat": "Kulmsee (Chełmża)",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Otto",
+      "born": 1280,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Bishop of Kulm (1323-49)"
+    },
+    "hereditary": false,
+    "autonomy": 0.5,
+    "notes": "An Order bishopric."
+  },
+  {
+    "id": "elbing",
+    "name": "City of Elbing",
+    "realm": "TEU",
+    "seat": "Elbing (Elbląg)",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.65,
+    "notes": "Lübeck-law Hanse port."
+  },
+  {
+    "id": "pomesania",
+    "name": "Bishopric of Pomesania",
+    "realm": "TEU",
+    "seat": "Marienwerder (Kwidzyn)",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "Berthold",
+      "born": 1280,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Bishop of Pomesania"
+    },
+    "hereditary": false,
+    "autonomy": 0.45,
+    "notes": "Chapter incorporated in the Order."
+  },
+  {
+    "id": "ermland",
+    "name": "Prince-Bishopric of Ermland",
+    "realm": "TEU",
+    "seat": "Braunsberg (Braniewo)",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "the cathedral chapter (see vacant)",
+      "born": null,
+      "uncertain": true,
+      "notes": "Hermann of Prague is provided in 1338."
+    },
+    "hereditary": false,
+    "autonomy": 0.7,
+    "notes": "The most independent of the Prussian bishoprics."
+  },
+  {
+    "id": "konigsberg",
+    "name": "City of Königsberg",
+    "realm": "TEU",
+    "seat": "Königsberg",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.5,
+    "notes": "Three towns under the Marshal's castle."
+  },
+  {
+    "id": "komturei_balga",
+    "name": "Commandery of Balga",
+    "realm": "TEU",
+    "seat": "Balga",
+    "kind": "order",
+    "house": null,
+    "head": {
+      "name": "the Komtur of Balga",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.3,
+    "notes": "Great frontier commandery on the Vistula Lagoon."
+  },
+  {
+    "id": "samland",
+    "name": "Bishopric of Samland",
+    "realm": "TEU",
+    "seat": "Fischhausen (Primorsk)",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "John Clare",
+      "born": 1280,
+      "born_approx": true,
+      "uncertain": true,
+      "title": "Bishop of Samland"
+    },
+    "hereditary": false,
+    "autonomy": 0.45,
+    "notes": "Amber coast."
+  },
+  {
+    "id": "riga",
+    "name": "City of Riga",
+    "realm": "LIV",
+    "seat": "Riga",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.55,
+    "notes": "Subject to the Order since 1330 after a long war."
+  },
+  {
+    "id": "courland_bishop",
+    "name": "Bishopric of Courland",
+    "realm": "LIV",
+    "seat": "Pilten (Piltene)",
+    "kind": "church",
+    "house": null,
+    "head": {
+      "name": "the bishop of Courland",
+      "born": null,
+      "uncertain": true
+    },
+    "hereditary": false,
+    "autonomy": 0.5,
+    "notes": "Order-dominated."
+  },
+  {
+    "id": "komturei_fellin",
+    "name": "Commandery of Fellin",
+    "realm": "LIV",
+    "seat": "Fellin (Viljandi)",
+    "kind": "order",
+    "house": null,
+    "head": {
+      "name": "the Komtur of Fellin",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.3,
+    "notes": "The Order's chief castle in southern Estonia."
+  },
+  {
+    "id": "reval",
+    "name": "City of Reval",
+    "realm": "DEN",
+    "seat": "Reval (Tallinn)",
+    "kind": "town",
+    "house": null,
+    "head": {
+      "name": "the town council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.8,
+    "notes": "Lübeck-law Hanse town of Danish Estonia."
+  },
+  {
+    "id": "estonia_vassals",
+    "name": "Knighthood of Harria and Vironia",
+    "realm": "DEN",
+    "seat": "Wesenberg (Rakvere)",
+    "kind": "lay",
+    "house": null,
+    "head": {
+      "name": "the Danish captain at Reval and the vassals' council",
+      "born": null,
+      "office": true
+    },
+    "hereditary": false,
+    "autonomy": 0.9,
+    "notes": "German vassals rule Danish Estonia for an absent crown; the great rising of 1343 brings the Order in."
+  }
+]

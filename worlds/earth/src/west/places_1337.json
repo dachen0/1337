@@ -660,7 +660,7 @@
   {"name": "Vienne", "lat": 45.53, "lon": 4.87, "owner": "DAU", "culture": "arpitan", "religion": "catholic", "region": "dauphine", "kind": "city", "pop": 6, "notes": "the archbishop's city (imperial), under the Dauphin's shadow; pop guess"},
   {"name": "Saint-Vallier", "lat": 45.18, "lon": 4.82, "owner": "DAU", "culture": "arpitan", "religion": "catholic", "region": "dauphine", "kind": "rural", "pop": 0},
   {"name": "Beaurepaire", "lat": 45.34, "lon": 5.05, "owner": "DAU", "culture": "arpitan", "religion": "catholic", "region": "dauphine", "kind": "rural", "pop": 0},
-  {"name": "La Côte-Saint-André", "lat": 45.39, "lon": 5.26, "owner": "DAU", "culture": "arpitan", "religion": "catholic", "region": "dauphine", "kind": "town", "pop": 1, "notes": "pop guess"},
+  {"name": "La Côte-Saint-André", "lat": 45.39, "lon": 5.26, "owner": "SAV", "culture": "arpitan", "religion": "catholic", "region": "dauphine", "kind": "town", "pop": 1, "notes": "pop guess; Savoyard until the exchange of 1355 (coordinator, from the centre notes)"},
   {"name": "Bourgoin", "lat": 45.59, "lon": 5.27, "owner": "DAU", "culture": "arpitan", "religion": "catholic", "region": "dauphine", "kind": "rural", "pop": 0},
   {"name": "Crémieu", "lat": 45.72, "lon": 5.25, "owner": "DAU", "culture": "arpitan", "religion": "catholic", "region": "dauphine", "kind": "town", "pop": 1, "notes": "facing Savoyard Bugey; pop guess"},
   {"name": "La Tour-du-Pin", "lat": 45.57, "lon": 5.44, "owner": "DAU", "culture": "arpitan", "religion": "catholic", "region": "dauphine", "kind": "rural", "pop": 0, "notes": "the Dauphins' name-place"},

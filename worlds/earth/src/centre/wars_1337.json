@@ -1,0 +1,421 @@
+// CENTRE gazetteer for 1 January 1337 (the Empire north of the Alps, Savoy and the Swiss, the Low Countries without Flanders, the Bohemian crown, Italy and its islands, Scandinavia, Prussia and Livonia). See NOTES.md.
+// Wars, truces, alliances, vassalages and disputes in force on 1 January 1337.
+[
+  {
+    "id": "league_vs_scaligeri",
+    "type": "war",
+    "name": "War of the League against Mastino II della Scala",
+    "since": "1336-06",
+    "until": "1339-01-24",
+    "attackers": [
+      "VEN",
+      "FLO"
+    ],
+    "defenders": [
+      "VER"
+    ],
+    "status_1337": "active; Venice and Florence allied in June 1336 and have hired troops under Pietro de' Rossi; Azzone Visconti (MIL), Obizzo d'Este (FER) and Luigi Gonzaga (MAN) join the league during 1337",
+    "notes": "Mastino holds Verona, Vicenza, Padua, Treviso, Feltre, Belluno, Brescia, Parma and Lucca. In 1337 Marsilio da Carrara betrays Padua to the league (3 August), Azzone takes Brescia (October) and Charles of Luxembourg takes Feltre and Belluno. Peace of Venice, 24 January 1339: Venice gains Treviso, Florence a few Lucchese towns.",
+    "sources": [
+      "Villani, Nuova Cronica XII",
+      "DBI (Mastino II della Scala)",
+      "Lane, Venice: a Maritime Republic (1973)"
+    ]
+  },
+  {
+    "id": "louis_vs_papacy",
+    "type": "dispute",
+    "name": "Louis IV and the papacy",
+    "since": "1324-03-23",
+    "parties": [
+      "BAV",
+      "PAP"
+    ],
+    "status_1337": "Louis is excommunicated and his lands under interdict; Benedict XII's talks with Louis's envoys (1335-36) have failed under French pressure",
+    "notes": "The Electoral Union of Rhens (July 1338) and Licet iuris declare that an elected king needs no papal approval. Many German clergy ignore the interdict; the mendicant orders split.",
+    "sources": [
+      "HBG II",
+      "LexMA (Ludwig IV.)"
+    ]
+  },
+  {
+    "id": "danish_interregnum",
+    "type": "dispute",
+    "name": "The Danish interregnum and the Holstein pawns",
+    "since": "1332-08-02",
+    "until": "1340-06-24",
+    "parties": [
+      "DEN",
+      {
+        "lordship": "jutland_pawn"
+      },
+      {
+        "lordship": "zealand_pawn"
+      }
+    ],
+    "status_1337": "no king since Christopher II died (2 August 1332); the realm is pawned: Jutland and Funen to Count Gerhard III, Zealand, Lolland and Falster to Count John III",
+    "notes": "Christopher's son Otto has been a prisoner at Segeberg since the battle of Taphede (1334); the younger son Valdemar is at the court of Louis IV. After Gerhard's murder at Randers (1 April 1340) Valdemar IV is accepted as king (24 June 1340) and buys the kingdom back piece by piece.",
+    "sources": [
+      "Danmarks historie (Gyldendal) vol. 4",
+      "LexMA (Dänemark)"
+    ]
+  },
+  {
+    "id": "scania_claim",
+    "type": "claim",
+    "name": "Scania, Blekinge and Halland",
+    "since": "1332",
+    "claimant": "DEN",
+    "target": "SWE",
+    "notes": "Scania gave itself to Magnus Eriksson in 1332 and he paid Count John III 34,000 marks of silver for the pledge. Valdemar IV renounces it in 1343 and takes it back in 1360.",
+    "sources": [
+      "LexMA (Schonen)"
+    ]
+  },
+  {
+    "id": "mecklenburg_sweden",
+    "type": "alliance",
+    "name": "Mecklenburg-Swedish marriage alliance",
+    "since": "1336",
+    "parties": [
+      "MEC",
+      "SWE"
+    ],
+    "notes": "Albert II of Mecklenburg married Euphemia, sister of King Magnus, in 1336.",
+    "sources": [
+      "ES"
+    ]
+  },
+  {
+    "id": "wendish_hanse",
+    "type": "alliance",
+    "name": "The Wendish towns",
+    "since": "1293",
+    "parties": [
+      "LUB",
+      {
+        "lordship": "hamburg"
+      },
+      {
+        "lordship": "rostock"
+      },
+      {
+        "lordship": "stralsund"
+      },
+      {
+        "lordship": "greifswald"
+      }
+    ],
+    "notes": "Lübeck's alliance with Hamburg and the Wendish towns, the core of what will be called the Hanse (the first Hansetag is 1356). Wismar, Lüneburg and the Prussian and Livonian towns act with them.",
+    "sources": [
+      "Dollinger, The German Hansa (1970)"
+    ]
+  },
+  {
+    "id": "carinthia_peace_of_enns",
+    "type": "truce",
+    "name": "Peace of Enns: the Carinthian succession settled",
+    "since": "1336-10-09",
+    "parties": [
+      "AUS",
+      "BOH",
+      "TYR"
+    ],
+    "notes": "After Henry of Gorizia-Tyrol died (1335) Louis IV gave Carinthia and Carniola to the Habsburgs; John of Bohemia, whose son John Henry is married to Henry's daughter Margaret, went to war and at Enns accepted Habsburg Carinthia while Tyrol stays with John Henry and Margaret.",
+    "sources": [
+      "LexMA (Kärnten)",
+      "HBG II"
+    ]
+  },
+  {
+    "id": "three_houses_rivalry",
+    "type": "dispute",
+    "name": "Luxembourg, Wittelsbach and Habsburg rivalry",
+    "since": "1314",
+    "parties": [
+      "BOH",
+      "BAV",
+      "AUS",
+      "LBV",
+      "TYR",
+      "BRA"
+    ],
+    "notes": "Louis IV (BAV) and his son Louis of Brandenburg against John of Bohemia, his son-in-law Henry XIV of Lower Bavaria and his son John Henry of Tyrol; the Habsburgs reconciled with Louis (1330) and gained Carinthia (1335). Tyrol is the next prize: Margaret expels John Henry in 1341 and marries Louis of Brandenburg in 1342.",
+    "sources": [
+      "HBG II",
+      "Hoensch, Die Luxemburger (2000)"
+    ]
+  },
+  {
+    "id": "bohemia_poland_visegrad",
+    "type": "truce",
+    "name": "Visegrád settlement between Bohemia and Poland",
+    "since": "1335-11",
+    "parties": [
+      "BOH",
+      "POL"
+    ],
+    "notes": "John renounced his claim to the Polish crown for 20,000 kopy of Prague groschen and Casimir III renounced the Silesian duchies that had done homage to Bohemia (Trenčín, August 1335; Visegrád, November 1335). Świdnica-Jawor stays outside the Bohemian crown.",
+    "sources": [
+      "LexMA (Visegrád)",
+      "Davies, God's Playground (1981)"
+    ]
+  },
+  {
+    "id": "teutonic_vs_lithuania",
+    "type": "war",
+    "name": "The Order's war with Lithuania",
+    "since": "1283",
+    "attackers": [
+      "TEU",
+      "LIV"
+    ],
+    "defenders": [
+      "LIT"
+    ],
+    "status_1337": "active: a winter 'Reise' is under way with King John of Bohemia and Henry XIV of Lower Bavaria; the Bayernburg is built on the Nemunas in early 1337",
+    "notes": "Endemic raiding across the Samogitian and Nemunas wilderness, every winter and summer.",
+    "sources": [
+      "Urban, The Teutonic Knights (2003)",
+      "Rowell, Lithuania Ascending (1994)"
+    ]
+  },
+  {
+    "id": "teutonic_vs_poland",
+    "type": "truce",
+    "name": "Teutonic Order and Poland: Pomerelia, Kuyavia and Dobrzyń",
+    "since": "1332",
+    "parties": [
+      "TEU",
+      "POL"
+    ],
+    "status_1337": "truce; the Visegrád arbitration (1335) awarded Kuyavia and Dobrzyń back to Poland and Pomerelia and Kulm to the Order, but Casimir has not ratified and appeals to the pope",
+    "notes": "The papal process in Warsaw (1339) condemns the Order; the Peace of Kalisz (1343) returns Kuyavia and Dobrzyń to Poland.",
+    "sources": [
+      "Boockmann, Der Deutsche Orden (1981)",
+      "Knoll, The Rise of the Polish Monarchy (1972)"
+    ]
+  },
+  {
+    "id": "riga_vs_order",
+    "type": "dispute",
+    "name": "Archbishop of Riga against the Livonian Order",
+    "since": "1297",
+    "parties": [
+      "RIG",
+      "LIV"
+    ],
+    "notes": "Archbishop Frederick pleads at Avignon against the Order, which took Riga city in 1330.",
+    "sources": [
+      "LexMA (Riga)"
+    ]
+  },
+  {
+    "id": "naples_vs_sicily",
+    "type": "war",
+    "name": "War of the Vespers (Angevin-Aragonese war for Sicily)",
+    "since": "1313",
+    "attackers": [
+      "NAP"
+    ],
+    "defenders": [
+      "SIC"
+    ],
+    "status_1337": "active: Robert sends fleets and landings most summers; Frederick III dies on 25 June 1337",
+    "notes": "The Peace of Caltabellotta (1302) broke down in 1313; Angevin expeditions of 1335, 1338 and 1341 take a few places. Peace only in 1372 (Villeneuve).",
+    "sources": [
+      "Backman, The Decline and Fall of Medieval Sicily (1995)",
+      "DBI (Federico III)"
+    ]
+  },
+  {
+    "id": "arezzo_war",
+    "type": "war",
+    "name": "Florence and Perugia against the Tarlati of Arezzo",
+    "since": "1335",
+    "until": "1337-03-07",
+    "attackers": [
+      "PER",
+      "FLO"
+    ],
+    "defenders": [
+      "ARZ"
+    ],
+    "notes": "Perugia took Castiglione Aretino; Pier Saccone Tarlati sells Arezzo to Florence on 7 March 1337.",
+    "sources": [
+      "Villani XII"
+    ]
+  },
+  {
+    "id": "genoese_exiles",
+    "type": "rebellion",
+    "name": "Guelf exiles against Ghibelline Genoa",
+    "since": "1335",
+    "attackers": [
+      {
+        "lordship": "monaco"
+      },
+      {
+        "lordship": "fieschi"
+      }
+    ],
+    "defenders": [
+      "GEN"
+    ],
+    "notes": "The Grimaldi and Fieschi hold Monaco and the eastern valleys against the Doria-Spinola regime; Simone Boccanegra is made first doge in 1339.",
+    "sources": [
+      "Epstein, Genoa and the Genoese (1996)"
+    ]
+  },
+  {
+    "id": "genoa_venice",
+    "type": "peace",
+    "name": "Genoa and Venice",
+    "since": "1299",
+    "parties": [
+      "GEN",
+      "VEN"
+    ],
+    "notes": "At peace since the Treaty of Milan (1299) but rivals in the Black Sea and Romania; the next war is 1350-55.",
+    "sources": [
+      "Lane (1973)"
+    ]
+  },
+  {
+    "id": "aragon_genoa_sardinia",
+    "type": "dispute",
+    "name": "Aragon, Genoa and the Doria in Sardinia",
+    "since": "1323",
+    "parties": [
+      "ARA",
+      "GEN",
+      {
+        "lordship": "doria_sardinia"
+      }
+    ],
+    "notes": "Aragon conquered Pisan Sardinia in 1323-26; the Aragonese-Genoese war of 1330-36 has just ended. The Doria keep Alghero and Castelgenovese and rise again in 1347.",
+    "sources": [
+      "Casula, La Sardegna aragonese (1990)"
+    ]
+  },
+  {
+    "id": "arborea_vassalage",
+    "type": "vassalage",
+    "name": "Arborea under Aragon",
+    "since": "1323",
+    "overlord": "ARA",
+    "vassal": "ARB",
+    "notes": "Judge Hugh II helped the Aragonese conquest and holds Arborea as their vassal; his son Peter III succeeded in 1335-36. The great war of Arborea against Aragon begins in 1353.",
+    "sources": [
+      "Casula (1990)"
+    ]
+  },
+  {
+    "id": "ferrara_vicariate",
+    "type": "vassalage",
+    "name": "The Este as papal vicars of Ferrara",
+    "since": "1329",
+    "overlord": "PAP",
+    "vassal": "FER",
+    "notes": "John XXII made the Este papal vicars of Ferrara for a census; Modena (1336) they hold as imperial vicars.",
+    "sources": [
+      "DBI (Obizzo III d'Este)"
+    ]
+  },
+  {
+    "id": "swiss_vs_habsburg",
+    "type": "dispute",
+    "name": "The Forest cantons and the Habsburgs",
+    "since": "1315",
+    "parties": [
+      "SWZ",
+      "AUS"
+    ],
+    "notes": "Uneasy truces since Morgarten (1315); Lucerne, a Habsburg town, joined Uri, Schwyz and Unterwalden in 1332. Zürich joins in 1351.",
+    "sources": [
+      "HLS (Eidgenossenschaft)"
+    ]
+  },
+  {
+    "id": "zurich_exiles",
+    "type": "war",
+    "name": "Rudolf Brun's Zürich against the exiled councillors",
+    "since": "1336-06",
+    "attackers": [
+      "ZUR"
+    ],
+    "defenders": [
+      {
+        "lordship": "habsburg_laufenburg"
+      }
+    ],
+    "notes": "Brun's guild revolution of June 1336 drove out the old council; the exiles shelter with Count John of Habsburg-Laufenburg at Rapperswil. John falls at Grynau (21 September 1337); the 'Zürich murder night' follows in 1350.",
+    "sources": [
+      "HLS (Brun, Rudolf)"
+    ]
+  },
+  {
+    "id": "bern_vs_fribourg",
+    "type": "dispute",
+    "name": "Bern against Fribourg and the Burgundian nobility",
+    "since": "1331",
+    "parties": [
+      "BRN",
+      {
+        "lordship": "fribourg"
+      },
+      "KYB"
+    ],
+    "notes": "After the Gümmenen war (1331-33) Bern's expansion leads to the coalition defeated at Laupen (21 June 1339).",
+    "sources": [
+      "HLS (Laupenkrieg)"
+    ]
+  },
+  {
+    "id": "brandenburg_pomerania",
+    "type": "homage_dispute",
+    "name": "Brandenburg's claim to Pomeranian homage",
+    "since": "1320",
+    "parties": [
+      "BRA",
+      "POS",
+      "POW"
+    ],
+    "notes": "The Wittelsbach margraves claim the Pomeranian duchies as Brandenburg fiefs; the dukes look to the emperor (direct enfeoffment of Stettin 1338) and to Denmark.",
+    "sources": [
+      "LexMA (Pommern)"
+    ]
+  },
+  {
+    "id": "sicilian_barons",
+    "type": "dispute",
+    "name": "Chiaramonte against Ventimiglia",
+    "since": "1332",
+    "parties": [
+      {
+        "lordship": "chiaramonte"
+      },
+      {
+        "lordship": "ventimiglia"
+      }
+    ],
+    "notes": "The feud between the 'Latin' and 'Catalan' baronial factions that will tear Sicily apart after 1337.",
+    "sources": [
+      "Backman (1995)"
+    ]
+  },
+  {
+    "id": "sweden_novgorod",
+    "type": "peace",
+    "name": "Treaty of Nöteborg",
+    "since": "1323-08-12",
+    "parties": [
+      "SWE",
+      "NOV"
+    ],
+    "notes": "Border through the Karelian isthmus and Savo; Magnus's crusade against Novgorod comes in 1348.",
+    "sources": [
+      "LexMA (Nöteborg)"
+    ]
+  }
+]
