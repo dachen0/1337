@@ -178,3 +178,30 @@ is just over the 1.6× budget.
 
 The earth world has twice as many countries (323 against 162) and 1.3 times as many provinces. The AI and the monthly
 economy grow with the number of countries.
+
+## The realm at the start (after the lordship hand-over)
+
+`p1337 realm --world earth --years 1 --tags ...` (seed 1, after one year of peace for most): the domain's share of
+the realm's people, the crown's income over the output of its provinces, and the part of it taken from the land.
+
+| Realm | Type | Lords | Domain (people) | Crown / output | From the land | Research |
+|---|---|---|---|---|---|---|
+| England | parliamentary | 40 | 10.0% | 1.85% | 1.20% | 1–1.5% of GDP in peace before 1337 |
+| France | feudal | 29 | 55.0% | 1.97% | 1.60% | domain-rich, tax-poor; a fifth of the surplus or less |
+| Castile | feudal | 25 | 9.8% | 1.39% | 0.87% | (no figure) |
+| Upper Bavaria (the emperor) | feudal | 23 | 16.8% | 1.74% | 1.28% | the Empire among the weakest crowns |
+| Bohemia | feudal | 17 | 16.8% | 1.75% | 0.94% | |
+| Austria | feudal | 16 | 42.6% | 1.62% | 1.62% | |
+| Brandenburg | feudal | 5 | 11.6% | 0.79% | 0.79% | |
+| Hungary | feudal | 26 | 11.0% | 1.36% | 0.77% | (no figure) |
+| Mamluks | household | 21 | 43.6% | 3.60% | 3.38% | sultan 10 of 24 qirats after 1315 (42%) |
+| Golden Horde | household (horde) | 15 | 22.4% | 1.54% | 1.10% | (no figure; men counted by tents) |
+
+France and the Mamluks take their domain share from `worlds/earth/src/domains_1337.json` (the 1328 hearth survey;
+the rawk of 1315). Without it France's domain was 10% of its people, its great fiefs outweighed the crown, and the
+crown fell to its own lords within ten years in a 30-year run. With it France holds together over 30 years
+(`run --world earth --years 30 --check` is clean). Austria and the Palatinate reach 43% and 62% because their
+royal places and capitals alone pass the feudal 10%.
+
+Living characters: 11,055 at the start and 11,700–11,900 over 30 years, against 7,400 on the fictional world (34
+a country against 46).
