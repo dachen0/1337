@@ -13,6 +13,9 @@ public static class FinanceDialog
 {
     static Hud Hud => Main.I.Hud;
 
+    [UiModule]
+    static void Register(UiRegistry r) => r.Panel(new PanelSpec { Id = "finance", Title = "Treasury", Dock = Dock.Modal, Order = 100, Open = _ => Open() });
+
     /// <summary>Tooltip of the top bar's gold: the full budget, debts, credit and coinage.</summary>
     public static string BudgetTooltip(Simulation sim, int c)
     {

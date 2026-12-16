@@ -10,6 +10,30 @@ namespace Game;
 /// </summary>
 public static class CampaignUi
 {
+    [UiModule]
+    static void Register(UiRegistry r)
+    {
+        r.MapMode(new MapModeSpec
+        {
+            Id = "Supply", Label = "Supply", Group = MapGroups.War, Order = 80, Depends = MapDeps.Economy,
+            Tip = "Food for armies. With an army selected: how well each province would feed it (red: hungry, green: fed). Otherwise: men each province's land feeds a month.",
+            RepaintKey = s => RepaintKey(s, Main.I.SelectedArmy),
+            Color = (x, p) => SupplyColor(x.Sim, p, x.Army),
+        });
+        r.MapMode(new MapModeSpec
+        {
+            Id = "Devastation", Label = "Devastation", Group = MapGroups.War, Order = 90, Depends = MapDeps.Economy,
+            Tip = "Land stripped by foraging, raids, sieges and battles; it recovers over years.",
+            RepaintKey = s => RepaintKey(s, Main.I.SelectedArmy),
+            Color = (x, p) => DevastationColor(x.Sim, p),
+        });
+        r.Section(new SectionSpec
+        {
+            Id = "campaign", Tab = Tabs.Military, Order = 230, Separator = false,
+            Build = (body, x) => AddProvinceRows(body, x.Sim, x.Id, x.Player),
+        });
+    }
+
     // ------------------------------------------------------------------ army panel
 
     /// <summary>"Food for 3.2k, 4.1k men here" with the breakdown, coloured by how well the army is fed.</summary>
