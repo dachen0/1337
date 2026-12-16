@@ -197,6 +197,7 @@ public sealed partial class Simulation
     {
         var country = State.Countries[c];
         country.Alive = false;
+        country.AnnexedBy = by;
         foreach (var a in State.Armies.Where(a => a.Owner == c).ToList()) RemoveArmy(a);
         foreach (var w in WarsOf(c)) State.Wars.Remove(w);
         WarsChanged();

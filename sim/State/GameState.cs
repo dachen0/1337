@@ -98,6 +98,8 @@ public sealed class Country
     public string Name = "";
     public uint Color;
     public bool Alive = true;
+    /// <summary>Country that annexed this one, or -1 (its ruling family moves there).</summary>
+    public int AnnexedBy = -1;
     public int Capital = -1;
     public int PrimaryCulture;
     public int Religion;

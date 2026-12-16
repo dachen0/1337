@@ -969,7 +969,8 @@ public sealed partial class Simulation
     void Depose(Country country)
     {
         EndReign(country, ReignEnd.Deposed);
-        int conqueror = country.Capital >= 0 ? State.Provinces[country.Capital].Owner : -1;
+        // Annex records the conqueror: the capital has usually been ceded (and set to -1) by then.
+        int conqueror = country.AnnexedBy >= 0 ? country.AnnexedBy : country.Capital >= 0 ? State.Provinces[country.Capital].Owner : -1;
         country.Ruler = -1;
         country.Regent = -1;
         country.Minority = false;
