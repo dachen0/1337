@@ -12,6 +12,7 @@ public partial class Hud : Control
     public ProvincePanel Province = null!;
     ArmyPanel army = null!;
     public CharacterPanel Characters = null!;
+    public RealmPanel Realm = null!;
     MapModeBar modes = null!;
     MessageLog log = null!;
     MainMenuPanel menu = null!;
@@ -38,6 +39,8 @@ public partial class Hud : Control
         AddChild(army);
         Characters = new CharacterPanel();
         AddChild(Characters);
+        Realm = new RealmPanel();
+        AddChild(Realm);
         modes = new MapModeBar();
         AddChild(modes);
         log = new MessageLog();
@@ -74,6 +77,7 @@ public partial class Hud : Control
             Province.Refresh();
             army.Refresh();
             Characters.Refresh();
+            Realm.Refresh();
             log.Refresh();
             menu.Refresh();
             modes.Refresh();
@@ -134,7 +138,7 @@ public partial class TopBar : PanelContainer
 {
     ColorRect swatch = null!;
     Label name = null!, gold = null!, manpower = null!, armyLabel = null!, wars = null!, date = null!, speed = null!;
-    Button pause = null!, ruler = null!;
+    Button pause = null!, ruler = null!, realm = null!;
 
     public override void _Ready()
     {
@@ -150,8 +154,9 @@ public partial class TopBar : PanelContainer
         pause = Ui.Btn("Pause", () => { Main.I.TogglePause(); Main.I.Hud.MarkDirty(); });
         pause.CustomMinimumSize = new Vector2(70, 0);
         ruler = Ui.Btn("", () => Main.I.Hud.Characters.ShowRuler(Main.I.Player, toggle: true));
+        realm = Ui.Btn("Realm", () => Main.I.Hud.Realm.Toggle(Main.I.Player), "Your lords: their loyalty, dues and men, and the crown's commands (R).");
         AddChild(Ui.Row(18,
-            Ui.Row(8, swatch, name), ruler, gold, manpower, armyLabel, wars, Ui.Spacer(), date,
+            Ui.Row(8, swatch, name), ruler, realm, gold, manpower, armyLabel, wars, Ui.Spacer(), date,
             Ui.Row(4, pause, Ui.Btn(" - ", () => Main.I.ChangeSpeed(-1)), speed, Ui.Btn(" + ", () => Main.I.ChangeSpeed(1))),
             Ui.Btn("Menu", () => Dialogs.OpenPauseMenu(), "Save, load or quit (Esc)")));
     }
@@ -169,6 +174,7 @@ public partial class TopBar : PanelContainer
             swatch.Color = Ui.Dim;
             name.Text = "Observer";
             ruler.Visible = false;
+            realm.Visible = false;
             gold.Text = manpower.Text = armyLabel.Text = "";
             wars.Text = $"Wars in the world: {sim.State.Wars.Count}";
             wars.TooltipText = WarList(sim, sim.State.Wars, -1);
@@ -179,6 +185,10 @@ public partial class TopBar : PanelContainer
         name.Text = c.Name;
         var r = sim.RulerOf(pc);
         ruler.Visible = r != null;
+        realm.Visible = true;
+        var lords = sim.LordsOf(pc);
+        int restive = lords.Count(id => sim.State.Realm.Lords[id].Loyalty < 0);
+        realm.Text = restive > 0 ? $"Realm ({lords.Count} lords, {restive} restive)" : $"Realm ({lords.Count} lords)";
         if (r != null)
         {
             ruler.Text = $"{sim.NameOf(r)}, {sim.AgeOf(r)}" + (c.Minority ? " (regency)" : "");
@@ -238,6 +248,8 @@ public partial class MapModeBar : PanelContainer
         (MapMode.Goods, "Goods", "Trade goods produced (F6)."),
         (MapMode.Economy, "Economy", "Monthly income each province gives its owner (F7)."),
         (MapMode.Diplomacy, "Diplomacy", "Relations to your country (F8): green you, red at war, orange truce."),
+        (MapMode.Grip, "Grip", "How firmly each province's holder runs it (F9): green firm, red loose. It falls with messenger days from the holder's seats."),
+        (MapMode.Holders, "Holders", "Who holds the land (F10): the crown's domain in its country's colour, each lord's lands in a shade of it."),
     };
 
     public override void _Ready()

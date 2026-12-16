@@ -4,7 +4,7 @@ using Sim.Data;
 
 namespace Game;
 
-public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy }
+public enum MapMode { Political, Terrain, Population, Culture, Religion, Goods, Economy, Diplomacy, Grip, Holders }
 
 /// <summary>
 /// The province map: one sprite drawn by map.gdshader. Static textures (province ids, heightmap) are
@@ -87,14 +87,23 @@ public partial class MapView : Node2D
     public void Bind(Simulation s)
     {
         sim = s;
-        countryRows = (s.State.Countries.Count + 255) / 256;
-        countryColors = new byte[256 * countryRows * 4];
-        countryTex = ImageTexture.CreateFromImage(Image.CreateFromData(256, countryRows, false, Image.Format.Rgba8, countryColors));
-        mat.SetShaderParameter("country_colors", countryTex);
+        BindCountries(s);
         highlight.Clear();
         seenOwnership = -1;
         dirty = true;
     }
+
+    /// <summary>Sizes the country colour table; again when countries are born (a revolt makes one).</summary>
+    void BindCountries(Simulation s)
+    {
+        boundCountries = s.State.Countries.Count;
+        countryRows = (s.State.Countries.Count + 255) / 256;
+        countryColors = new byte[256 * countryRows * 4];
+        countryTex = ImageTexture.CreateFromImage(Image.CreateFromData(256, countryRows, false, Image.Format.Rgba8, countryColors));
+        mat.SetShaderParameter("country_colors", countryTex);
+    }
+
+    int boundCountries, seenRealm = -1;
 
     public void SetMode(MapMode m)
     {
@@ -126,7 +135,8 @@ public partial class MapView : Node2D
         int focus = Main.I.FocusCountry;
         bool ownershipChanged = sim.OwnershipVersion != seenOwnership;
         if (!dirty && !ownershipChanged && sim.DiplomacyVersion == seenDiplomacy && focus == seenFocus
-            && (sim.EconomyVersion == seenEconomy || Mode is MapMode.Political or MapMode.Terrain or MapMode.Goods))
+            && (sim.EconomyVersion == seenEconomy || Mode is MapMode.Political or MapMode.Terrain or MapMode.Goods)
+            && (Mode is not (MapMode.Grip or MapMode.Holders) || sim.RealmVersion == seenRealm))
             return;
         long perf = Perf.Start();
         if (ownershipChanged) { Labels.RebuildCountries(sim); Perf.End("labels.rebuild", perf); perf = Perf.Start(); }
@@ -134,6 +144,7 @@ public partial class MapView : Node2D
         seenDiplomacy = sim.DiplomacyVersion;
         seenEconomy = sim.EconomyVersion;
         seenFocus = focus;
+        seenRealm = sim.RealmVersion;
         dirty = false;
         UpdateTextures(focus);
         Perf.End("map.textures", perf);
@@ -143,6 +154,7 @@ public partial class MapView : Node2D
     {
         var s = sim!;
         var map = data!.Map;
+        if (s.State.Countries.Count > 256 * countryRows) BindCountries(s);
         focusNeighbors = focus >= 0 ? new HashSet<int>(s.NeighborCountries(focus)) : new HashSet<int>();
         if (Mode is MapMode.Population or MapMode.Economy) scaleMax = Percentile95(s, map);
         foreach (var c in s.State.Countries) Put(countryColors, c.Id, Ui.Rgb(c.Color));
@@ -224,6 +236,9 @@ public partial class MapView : Node2D
                 if (focusNeighbors.Contains(ps.Owner)) return new Color(0.70f, 0.66f, 0.58f);
                 return new Color(0.80f, 0.77f, 0.70f);
             }
+            case MapMode.Grip:
+            case MapMode.Holders:
+                return RealmColor(s, p);
         }
         return Unowned;
     }

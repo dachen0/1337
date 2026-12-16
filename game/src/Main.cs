@@ -597,6 +597,9 @@ public partial class Main : Node
             case Key.Equal or Key.KpAdd or Key.Plus: ChangeSpeed(1); break;
             case Key.Minus or Key.KpSubtract: ChangeSpeed(-1); break;
             case >= Key.F1 and <= Key.F8: SetMapMode((MapMode)(k.Keycode - Key.F1)); break;
+            case Key.F9: SetMapMode(MapMode.Grip); break;
+            case Key.F10: SetMapMode(MapMode.Holders); break;
+            case Key.R: if (!InMenu && Player >= 0) Hud.Realm.Toggle(Player); break;
             case Key.Home:
                 if (Player >= 0 && Sim.C(Player).Capital >= 0)
                 {
@@ -652,9 +655,11 @@ public partial class Main : Node
         }
         if (args.TryGetValue("select", out var sel))
         {
-            // A province id, or "capital" for the played (or menu) country's capital.
+            // A province id, "capital" for the played (or menu) country's capital, or "lord" for a lord's seat there.
             int c = Player >= 0 ? Player : MenuCountry;
-            int p = sel == "capital" ? (c >= 0 ? Sim.C(c).Capital : -1) : int.TryParse(sel, out var id) ? id : -1;
+            int p = sel == "capital" ? (c >= 0 ? Sim.C(c).Capital : -1)
+                : sel == "lord" ? (c >= 0 ? Sim.LordsOf(c).Select(l => Sim.State.Realm.Lords[l].Seat).FirstOrDefault(-1) : -1) // a lord's seat
+                : int.TryParse(sel, out var id) ? id : -1;
             if (p >= 0 && p < Sim.Map.Count) SelectProvince(p);
             else GD.PushWarning($"--select: no province '{sel}'");
         }
@@ -670,6 +675,11 @@ public partial class Main : Node
                 case "pause": Dialogs.OpenPauseMenu(); break;
                 case "mods": Dialogs.OpenMods(); break;
                 case "load": Dialogs.OpenLoad(); break;
+                case "realm":
+                    // The realm of the player (or the selected province's owner), with its strongest lord open.
+                    int rc = Player >= 0 ? Player : FocusCountry;
+                    if (rc >= 0) Hud.Realm.Open(rc, Sim.LordsOf(rc).OrderByDescending(Sim.LordStrength).FirstOrDefault(-1));
+                    break;
                 case "peace":
                     var w = Player >= 0 ? Sim.WarsOf(Player).FirstOrDefault() : null;
                     if (w == null && Player >= 0)
