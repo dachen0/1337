@@ -156,6 +156,71 @@ public class BusinessTests
         Assert.Empty(sim.CheckInvariants());
     }
 
+    // ------------------------------------------------------------------ proposals (diplomacy's offer records)
+
+    static (int A, int B, int C) Three(Simulation sim)
+    {
+        foreach (var ca in sim.State.Countries)
+        {
+            var na = sim.Neighbours(ca.Id);
+            foreach (int b in na)
+            {
+                if (sim.ProvincesOf(b).Count < 2) continue;
+                foreach (int c in na)
+                    if (c != b && !sim.AreNeighbours(c, b)) return (ca.Id, b, c);
+            }
+        }
+        throw new InvalidOperationException("no suitable countries");
+    }
+
+    [Fact]
+    public void ProposalToThePlayerIsBusinessAndAnsweredAsPreviewed()
+    {
+        var sim = NewSim(19);
+        var (a, b, _) = Three(sim);
+        sim.State.PlayerCountry = a;
+        Assert.True(sim.Execute(new ProposeAllianceCmd(b, a, AllianceKind.Defensive)).Ok);
+        var p = Assert.Single(sim.State.Diplomacy.Proposals);
+        var it = Assert.Single(sim.OpenBusiness(a), i => i.Kind == ProposalOfferKind.Key);
+        Assert.Equal(p.Id, it.Int(0));
+        Assert.Equal(Actor.Country(b), it.From);
+        Assert.Equal(p.Until, it.Lapses);
+        Assert.Contains("alliance", it.Title);
+        Assert.Equal(sim.ProposalReasons(p).Lines.Count, sim.BusinessReasons(it).Lines.Count);
+        Assert.True(double.IsFinite(sim.BusinessInterest(it, new Breakdown())));
+        var kind = sim.KindOf(it);
+        var preview = sim.PreviewBusiness(it, kind.Yes);
+        Assert.Null(preview.Blocked);
+        Assert.True(sim.Execute(new AnswerBusinessCmd(a, it.Id, kind.Yes)).Ok);
+        Assert.Equal(Json(preview.Commands.Select(c => c.Command)), Json(sim.LastBusinessCommands));
+        Assert.NotNull(sim.AllianceBetween(a, b));
+        Assert.Empty(sim.State.Diplomacy.Proposals);
+        Assert.Equal(BusinessStatus.Answered, it.Status);
+        Assert.Empty(sim.CheckInvariants());
+    }
+
+    [Fact]
+    public void ProposalAnsweredDirectlyOrUnansweredClosesTheItem()
+    {
+        var sim = NewSim(19);
+        var (a, b, c) = Three(sim);
+        sim.State.PlayerCountry = a;
+        // Refused in the diplomacy panel: the item is answered, by the ruler.
+        Assert.True(sim.Execute(new RequestGuaranteeCmd(c, a)).Ok);
+        var it = Assert.Single(sim.OpenBusiness(a), i => i.Kind == ProposalOfferKind.Key);
+        Assert.True(sim.Execute(new AnswerProposalCmd(a, it.Int(0), false)).Ok);
+        Assert.Equal(BusinessStatus.Answered, it.Status);
+        Assert.Equal(sim.KindOf(it).No, it.Answer);
+        // Unanswered: it lapses as a refusal on the proposal's own day, and the record goes with it.
+        Assert.True(sim.Execute(new ProposeAllianceCmd(b, a, AllianceKind.Defensive)).Ok);
+        var next = Assert.Single(sim.OpenBusiness(a), i => i.Kind == ProposalOfferKind.Key);
+        while (next.Status == BusinessStatus.Open && sim.State.Day <= next.Lapses) sim.Tick();
+        Assert.True(next.Status is BusinessStatus.Lapsed or BusinessStatus.Withdrawn);
+        if (next.Status == BusinessStatus.Lapsed) Assert.Equal(sim.KindOf(next).No, next.Answer);
+        Assert.DoesNotContain(sim.State.Diplomacy.Proposals, x => x.Id == next.Int(0));
+        Assert.Empty(sim.CheckInvariants());
+    }
+
     // ------------------------------------------------------------------ loans
 
     static (Simulation Sim, int Country, Loan Loan) LoanThatWillNotRenew(WorldFixture w)

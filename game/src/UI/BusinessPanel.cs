@@ -186,7 +186,7 @@ public partial class BusinessPanel : PanelContainer
         body.AddChild(Ui.Text(sim.Say(kind.Body(sim, it)), 14, Ui.TextColor, width: TextWidth));
         var links = Ui.Row(6);
         int war = kind.War(sim, it);
-        if (war >= 0 && sim.FindWar(war) is { } w)
+        if (war >= 0 && sim.FindDispute(war) is { } w)
             links.AddChild(Ui.Btn("The war", () => Dialogs.OpenPeace(w.Id), $"The {w.Name}: war score, sides and our own peace terms"));
         int prov = kind.Province(sim, it);
         if (prov >= 0) links.AddChild(Ui.Btn("Show on map", () => ChronicleUi.JumpToProvince(prov)));

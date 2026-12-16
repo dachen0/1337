@@ -167,6 +167,7 @@ public static class BusinessKinds
         Register(new CallToArmsKind());
         Register(new LoanDueKind());
         Register(new FallenLandsKind());
+        Register(new ProposalOfferKind());
     }
 
     public static IReadOnlyList<BusinessKind> All => all;
@@ -565,6 +566,15 @@ public sealed partial class Simulation
     /// The realm answered the record an item is about by the raising system's own command, outside the business (an older
     /// dialog, a test): the item closes as answered by the ruler with the matching option; its commands are not run again.
     /// </summary>
+    /// <summary>A system dropped the record an item is about (keyed by its first int): the item is withdrawn with that reason.</summary>
+    internal void BusinessRecordGone(int country, string kind, int key, string why)
+    {
+        var open = State.Business?.Open;
+        if (open == null) return;
+        foreach (var it in open.ToList())
+            if (it.To == country && it.Kind == kind && it.Int(0) == key) WithdrawBusiness(it, why);
+    }
+
     internal void BusinessAnsweredDirectly(int country, string kind, int key, bool accept)
     {
         var open = State.Business?.Open;

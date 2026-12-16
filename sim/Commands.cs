@@ -389,6 +389,7 @@ public sealed partial class Simulation
     {
         var p = Dip.Proposals.FirstOrDefault(x => x.Id == a.ProposalId);
         if (p == null || p.To != a.Country) return CommandResult.Fail("No such proposal");
+        BusinessAnsweredDirectly(a.Country, ProposalOfferKind.Key, p.Id, a.Accept && ProposalInvalid(p) == null);
         if (a.Accept && ProposalInvalid(p) is string why) { AnswerProposal(p, false); return CommandResult.Fail(why); }
         return CommandResult.Done(AnswerProposal(p, a.Accept));
     }

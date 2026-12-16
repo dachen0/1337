@@ -167,7 +167,7 @@ public sealed partial class Simulation
                 if (it.Arrives > st.Day) continue;
                 if (!ActorExists(it.From)) Bad($"business item {it.Id} ({it.Kind}): the asker {it.From.Kind} {it.From.Id} is gone");
                 int war = kind.War(this, it);
-                if (war >= 0 && FindWar(war) == null) Bad($"business item {it.Id} ({it.Kind}): war {war} is over");
+                if (war >= 0 && FindDispute(war) == null) Bad($"business item {it.Id} ({it.Kind}): war {war} is over");
                 if (kind.Invalid(this, it) is { } why) Bad($"business item {it.Id} ({it.Kind}) is open but invalid: {why}");
             }
             foreach (var d in bs.Delegations)

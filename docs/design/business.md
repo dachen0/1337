@@ -3,7 +3,8 @@
 A common channel by which any system puts a question to a realm, and the alerts that tell a ruler what needs
 attention. Code: `sim/State/Business.cs` (saved data), `sim/Systems/Business.cs` (the channel and the rule),
 `BusinessKinds.cs` (peace offers, calls to arms, loans falling due, and the generic command previews),
-`BusinessRealm.cs` (fallen lands), `BusinessOfficers.cs` (delegation), `Alerts.cs` (alerts). Front end:
+`BusinessRealm.cs` (fallen lands), `BusinessDiplomacy.cs` (diplomacy's proposals: an alliance, a guarantee, a truce or
+its renewal), `BusinessOfficers.cs` (delegation), `Alerts.cs` (alerts). Front end:
 `game/src/UI/BusinessUi.cs` (its `[UiModule] Register`: the panel and its top-bar button, one `AlertSource` per
 checker; pause rules), `BusinessPanel.cs`, `AlertsBar.cs` (badges for every registered alert source). Tests:
 `sim.tests/BusinessTests.cs`. Event kinds 1700–1799.
@@ -201,11 +202,12 @@ commands are what the courier carries.
 ## What each coming system should raise
 
 Keep the question as a plain record with accept and refuse commands and the asker's reasons as a `Breakdown`, then
-adopt it as above:
+adopt it as above. When the system drops its record itself (a lapse, a check that it no longer stands), call
+`BusinessRecordGone(country, kind, id, why)`; when the player answers the record elsewhere, `BusinessAnsweredDirectly`.
 
 | System | Business | Asker |
 |--------|----------|-------|
-| diplomacy (round two) | an alliance, guarantee or truce offered to us | `Actor.Country` |
+| diplomacy (round two) | adopted: `proposal` (an alliance, guarantee, truce or renewal offered to us) and `call_to_arms` read diplomacy's records (`ProposalInvalid`, `ProposalReasons`, `AiAcceptsProposal`; `CallLapses`, `CallInvalid`, `CallReasons`, `AiCallChance`) | `Actor.Country` |
 | battles and sieges | a besieged town offers to yield on terms | `ActorKind.Town` |
 | armies by source | a lord refuses to serve; a contingent's term ends (keep it for pay?); a company offers service or demands arrears | `Actor.Lord`, `ActorKind.Company` |
 | the realm | a lord's demand before a rising; a lord asks for a privilege | `Actor.Lord` |

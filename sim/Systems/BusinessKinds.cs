@@ -57,7 +57,7 @@ public sealed class PeaceOfferKind : BusinessKind
     {
         if (!s.ActorExists(it.From)) return $"{s.ActorName(it.From)} is no more";
         var o = Offer(s, it);
-        if (s.FindWar(it.Int(1)) == null) return "The war is over";
+        if (s.FindDispute(it.Int(1)) == null) return "The war is over";
         if (o == null) return "The envoys have gone home";
         return null;
     }
@@ -65,7 +65,7 @@ public sealed class PeaceOfferKind : BusinessKind
     public override BText Title(Simulation s, BusinessItem it)
     {
         var o = Offer(s, it);
-        var w = s.FindWar(it.Int(1));
+        var w = s.FindDispute(it.Int(1));
         bool separate = o != null && w != null && !Simulation.IsFullPeace(w, o.From, o.To);
         return T(separate ? "title_separate" : "title", s.ActorName(it.From));
     }
@@ -73,7 +73,7 @@ public sealed class PeaceOfferKind : BusinessKind
     public override BText Body(Simulation s, BusinessItem it)
     {
         var o = Offer(s, it);
-        var w = s.FindWar(it.Int(1));
+        var w = s.FindDispute(it.Int(1));
         if (o == null || w == null) return T("body", s.ActorName(it.From), w?.Name ?? "war", "(withdrawn)");
         bool separate = !Simulation.IsFullPeace(w, o.From, o.To);
         int junior = Simulation.IsLeader(w, o.From) ? o.To : o.From;
@@ -83,7 +83,7 @@ public sealed class PeaceOfferKind : BusinessKind
     public override void Reasons(Simulation s, BusinessItem it, Breakdown b)
     {
         var o = Offer(s, it);
-        var w = s.FindWar(it.Int(1));
+        var w = s.FindDispute(it.Int(1));
         if (o == null || w == null) return;
         string who = s.CountryName(o.From);
         var ws = new Breakdown();
@@ -104,7 +104,7 @@ public sealed class PeaceOfferKind : BusinessKind
     public override double Interest(Simulation s, BusinessItem it, Breakdown? b)
     {
         var o = Offer(s, it);
-        var w = s.FindWar(it.Int(1));
+        var w = s.FindDispute(it.Int(1));
         if (o == null || w == null) return -1;
         var t = Terms(o);
         int receiver = it.To, other = o.From;
@@ -133,7 +133,7 @@ public sealed class PeaceOfferKind : BusinessKind
     public override int ChooseForAi(Simulation s, BusinessItem it)
     {
         var o = Offer(s, it);
-        var w = s.FindWar(it.Int(1));
+        var w = s.FindDispute(it.Int(1));
         if (o == null || w == null) return No;
         return s.EvaluatePeace(it.To, w, o.From, Terms(o), out _) ? Yes : No;
     }
@@ -210,7 +210,8 @@ public sealed class CallToArmsKind : BusinessKind
         _ => "",
     };
 
-    public override int AnswerDays(Simulation s, BusinessItem it) => s.D.CallAnswerDays;
+    /// <summary>Until the call lapses (<see cref="Simulation.CallLapses"/>), as diplomacy counts it.</summary>
+    public override int AnswerDays(Simulation s, BusinessItem it) => Call(s, it) is { } c ? Math.Max(1, s.CallLapses(c) - s.State.Day) : s.D.CallAnswerDays;
     public override Severity Severity(Simulation s, BusinessItem it) => Sim.State.Severity.Important;
     public override int War(Simulation s, BusinessItem it) => it.Int(0);
     public override IReadOnlyDictionary<string, double> Temperament => temperament;
@@ -235,8 +236,7 @@ public sealed class CallToArmsKind : BusinessKind
     {
         if (!s.ActorExists(it.From)) return $"{s.ActorName(it.From)} is no more";
         if (s.FindWar(it.Int(0)) == null) return "The war is over";
-        if (Call(s, it) == null) return "The call no longer stands";
-        return null;
+        return Call(s, it) is { } c ? s.CallInvalid(c) : "The call no longer stands";
     }
 
     public override BText Title(Simulation s, BusinessItem it) => T("title", s.ActorName(it.From));
@@ -269,19 +269,21 @@ public sealed class CallToArmsKind : BusinessKind
 
     static string Realms(int n) => n == 1 ? "1 realm" : $"{n} realms";
 
-    /// <summary>The realm's weighing of the call: <see cref="Simulation.CallScore"/>, the same terms the AI weighs.</summary>
+    /// <summary>The realm's weighing of the call: <see cref="Simulation.CallReasons"/> (an excuse first, then the terms of <see cref="Simulation.CallScore"/> the AI weighs).</summary>
     public override double Interest(Simulation s, BusinessItem it, Breakdown? b)
     {
         var call = Call(s, it);
-        return call == null ? -1 : s.CallScore(call, b);
+        if (call == null) return -1;
+        if (b != null) b.Lines.AddRange(s.CallReasons(call).Lines);
+        return s.CallScore(call);
     }
 
-    /// <summary>The AI's own rule, unchanged: join with the chance <see cref="Simulation.CallChance"/> gives the score.</summary>
+    /// <summary>The AI's own rule, unchanged: join with <see cref="Simulation.AiCallChance"/>.</summary>
     public override int ChooseForAi(Simulation s, BusinessItem it)
     {
         var call = Call(s, it);
         if (call == null) return No;
-        return s.Rng.Chance(s.CallChance(s.CallScore(call))) ? Yes : No;
+        return s.Rng.Chance(s.AiCallChance(call)) ? Yes : No;
     }
 }
 
@@ -501,7 +503,7 @@ public sealed partial class Simulation
             case RespondPeaceCmd r:
             {
                 var o = State.Offers.FirstOrDefault(x => x.Id == r.OfferId);
-                var w = o != null ? FindWar(o.WarId) : null;
+                var w = o != null ? FindDispute(o.WarId) : null;
                 if (o == null || w == null) return new CommandPreview(c, r.Accept ? "Sign the peace" : "Refuse the offer", null, "The offer no longer stands");
                 if (!r.Accept) return new CommandPreview(c, $"Send the envoys of {CountryName(o.From)} home: the war goes on");
                 int giver = o.Beneficiary == o.From ? o.To : o.From;

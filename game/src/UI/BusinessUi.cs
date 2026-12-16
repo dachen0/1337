@@ -152,6 +152,7 @@ public static class BusinessUi
         [PeaceOfferKind.Key] = PauseRule.Always,
         [CallToArmsKind.Key] = PauseRule.Always,
         [LoanDueKind.Key] = PauseRule.IfUrgent,
+        [ProposalOfferKind.Key] = PauseRule.Always, // as the war panel's alert for offers did
         ["alert.war_on_us"] = PauseRule.Always,
         ["alert.siege"] = PauseRule.IfUrgent,
         ["alert.occupied"] = PauseRule.IfUrgent,
@@ -315,8 +316,9 @@ public static class BusinessUi
     }
 
     /// <summary>
-    /// For screenshots: a neighbour declares war on the player and offers peace for a province and tribute, and the player
-    /// guarantees a realm that is then attacked, so a peace offer and a call to arms wait in the inbox.
+    /// For screenshots: a neighbour declares war on the player and offers peace for a province and tribute, a court
+    /// further off proposes an alliance, and the player guarantees a realm that is then attacked, so a peace offer, a
+    /// proposal and a call to arms wait in the inbox.
     /// </summary>
     public static void Demo()
     {
@@ -334,6 +336,9 @@ public static class BusinessUi
             tries.Add(new OfferPeaceCmd(enemy, war.Id, enemy, Array.Empty<int>(), 0));
             foreach (var t in tries) if (sim.Execute(t).Ok) break;
         }
+        // A court further off proposes an alliance (a proposal, diplomacy's record).
+        foreach (int n in sim.SecondNeighbours(pc))
+            if (n != enemy && !sim.IsPlayer(n) && sim.Execute(new ProposeAllianceCmd(n, pc, AllianceKind.Defensive)).Ok) break;
         foreach (int n in sim.Neighbours(pc).Concat(sim.SecondNeighbours(pc)))
         {
             if (n == enemy || sim.AtWar(n, pc) || !sim.Execute(new GuaranteeCmd(pc, n)).Ok) continue;
