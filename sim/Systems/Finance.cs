@@ -19,6 +19,12 @@ public sealed record RetrenchCmd(int Country) : FinanceCommand(Country);
 public sealed record GrantLargesseCmd(int Country, double Amount) : FinanceCommand(Country);
 // WriteOffArrearsCmd: FinanceArrears.cs
 
+/// <summary>
+/// One lender as credit sees it: its kind and home (a bank's province, or -1), what it can lend in all (Capital), what
+/// all crowns owe it (LentOut) and what this crown owes it (Owed).
+/// </summary>
+public readonly record struct LenderSource(LenderKind Kind, int Home, string Name, double Capital, double LentOut, double Owed);
+
 /// <summary>What one lender would lend the crown now, at what rate and why.</summary>
 public sealed record CreditOffer(LenderKind Lender, int Home, string Name, double Available, double Rate, int TermMonths,
     string? Refusal, Breakdown RateBreakdown);
@@ -341,62 +347,67 @@ public sealed partial class Simulation
         return D.DefaultMemoryHalfLifeYears * Math.Log2(m / closedAbove);
     }
 
-    /// <summary>Every lender the crown could turn to now: towns, each bank, forced loans.</summary>
-    public List<CreditOffer> CreditOffers(int c, bool breakdowns = false)
+    /// <summary>
+    /// The lenders a crown could turn to now, whoever stands behind each: the realm's towns together, each banking
+    /// house, the propertied classes under compulsion. A new kind of lender (a town selling annuities on its own
+    /// account) adds its sources here, a <see cref="LenderKind"/> and a <see cref="Sim.Data.LenderDef"/>; offers, rates,
+    /// limits and repayment then treat it like the others.
+    /// </summary>
+    public List<LenderSource> LendersOf(int c)
     {
-        var list = new List<CreditOffer>();
-        var country = State.Countries[c];
-        var f = country.Finance;
-        double creditLimit = CreditLimit(c);
-        double room = creditLimit - VoluntaryDebt(c);
-        string? limit = room <= D.MinLoan ? $"The crown already owes {Breakdown.Num(VoluntaryDebt(c) / AnnualRevenue(c), 1)} years of revenue; its credit stops at {Breakdown.Num(creditLimit / AnnualRevenue(c), 1)}" : null;
-
-        string? Closed(LenderDef def)
+        var f = State.Countries[c].Finance;
+        var list = new List<LenderSource>
         {
-            double y = YearsUntilCredit(c, def.ClosedAbove);
-            return y > 0 ? $"Will not lend after the crown's default (for about {Breakdown.Num(Math.Ceiling(y), 0)} more years)" : null;
-        }
-
-        // The realm's towns.
-        {
-            double owed = DebtOf(c, LenderKind.Towns);
-            double cap = f.TownCapacity;
-            double used = cap > 0 ? Math.Min(1, owed / cap) : 1;
-            var b = breakdowns ? new Breakdown() : null;
-            double rate = LoanRate(c, LenderKind.Towns, used, b);
-            double avail = Math.Max(0, Math.Min(cap - owed, room));
-            string? why = Closed(D.LenderTowns) ?? limit ?? (cap - owed <= D.MinLoan ? $"The towns have nothing left to lend (capital {Breakdown.Num(cap, 0)}, lent {Breakdown.Num(owed, 0)})" : null);
-            b?.Note($"Lending capital of the realm's towns: {Breakdown.Num(cap, 0)} gold, of which {Breakdown.Num(owed, 0)} lent to the crown");
-            list.Add(new CreditOffer(LenderKind.Towns, -1, $"{D.LenderTowns.Name} of {country.Name}", why == null ? avail : 0, rate, D.LenderTowns.TermMonths, why, b ?? new Breakdown()));
-        }
-        // Banking houses anywhere in the world.
+            new(LenderKind.Towns, -1, $"{D.LenderTowns.Name} of {State.Countries[c].Name}", f.TownCapacity,
+                DebtOf(c, LenderKind.Towns), DebtOf(c, LenderKind.Towns)),
+        };
         foreach (var bank in State.Finance.Banks)
         {
             if (!bank.Lending) continue;
-            double out_ = BankOutstanding(bank.Province);
             double owedHere = 0;
             foreach (var l in f.Loans) if (l.Lender == LenderKind.Bankers && l.Home == bank.Province) owedHere += l.Principal;
-            double used = bank.Capacity > 0 ? Math.Min(1, out_ / bank.Capacity) : 1;
-            var b = breakdowns ? new Breakdown() : null;
-            double rate = LoanRate(c, LenderKind.Bankers, used, b);
-            double avail = Math.Max(0, Math.Min(bank.Capacity - out_, room));
-            string? why = Closed(D.LenderBankers) ?? limit ?? (bank.Capacity - out_ <= D.MinLoan ? $"The bank has lent all its capital ({Breakdown.Num(bank.Capacity, 0)})" : null);
-            b?.Note($"Capital of the bank: {Breakdown.Num(bank.Capacity, 0)} gold; lent to all crowns {Breakdown.Num(out_, 0)}, to us {Breakdown.Num(owedHere, 0)}");
             int owner = State.Provinces[bank.Province].Owner;
             string name = LenderName(LenderKind.Bankers, bank.Province) + (owner >= 0 && owner != c ? $" ({CountryName(owner)})" : "");
-            list.Add(new CreditOffer(LenderKind.Bankers, bank.Province, name, why == null ? avail : 0, rate, D.LenderBankers.TermMonths, why, b ?? new Breakdown()));
+            list.Add(new(LenderKind.Bankers, bank.Province, name, bank.Capacity, BankOutstanding(bank.Province), owedHere));
         }
-        // Forced loans from the crown's own subjects.
+        list.Add(new(LenderKind.Forced, -1, D.LenderForced.Name, f.ForcedCapacity, DebtOf(c, LenderKind.Forced), DebtOf(c, LenderKind.Forced)));
+        return list;
+    }
+
+    /// <summary>What each lender would lend the crown now (<see cref="LendersOf"/>), at what rate and why.</summary>
+    public List<CreditOffer> CreditOffers(int c, bool breakdowns = false)
+    {
+        var list = new List<CreditOffer>();
+        double creditLimit = CreditLimit(c);
+        double room = creditLimit - VoluntaryDebt(c);
+        string? limit = room <= D.MinLoan ? $"The crown already owes {Breakdown.Num(VoluntaryDebt(c) / AnnualRevenue(c), 1)} years of revenue; its credit stops at {Breakdown.Num(creditLimit / AnnualRevenue(c), 1)}" : null;
+        foreach (var src in LendersOf(c))
         {
-            double owed = DebtOf(c, LenderKind.Forced);
+            var def = LenderDefOf(src.Kind);
             var b = breakdowns ? new Breakdown() : null;
-            double rate = LoanRate(c, LenderKind.Forced, 0, b);
-            double avail = Math.Max(0, f.ForcedCapacity - owed);
-            string who = string.Join(", ", D.ForcedClasses.Select(id => Data.PopClasses.TryGet(id, out var pc) ? pc.Name.ToLowerInvariant() : id));
-            string? why = avail <= D.MinLoan ? $"The {who} have nothing more to lend ({Breakdown.Num(owed, 0)} of {Breakdown.Num(f.ForcedCapacity, 0)} taken)" : null;
-            b?.Note($"The {who} can be pressed for about {Breakdown.Num(f.ForcedCapacity, 0)} gold ({Breakdown.Num(D.LenderForced.Depth * 12, 1)} months of what they earn); {Breakdown.Num(owed, 0)} already taken");
-            b?.Note("Resented by them while unpaid, the more the larger the share taken");
-            list.Add(new CreditOffer(LenderKind.Forced, -1, D.LenderForced.Name, why == null ? avail : 0, rate, D.LenderForced.TermMonths, why, b ?? new Breakdown()));
+            double used = src.Capital > 0 ? Math.Min(1, src.LentOut / src.Capital) : 1;
+            double left = src.Capital - src.LentOut;
+            double rate = LoanRate(c, src.Kind, def.Standing ? used : 0, b);
+            string? why;
+            double avail;
+            if (def.Standing)
+            {
+                double y = YearsUntilCredit(c, def.ClosedAbove);
+                avail = Math.Max(0, Math.Min(left, room));
+                why = y > 0 ? $"Will not lend after the crown's default (for about {Breakdown.Num(Math.Ceiling(y), 0)} more years)"
+                    : limit ?? (left <= D.MinLoan ? $"{src.Name} have lent all their capital ({Breakdown.Num(src.Capital, 0)})" : null);
+                b?.Note($"Capital: {Breakdown.Num(src.Capital, 0)} gold; lent to all crowns {Breakdown.Num(src.LentOut, 0)}, to us {Breakdown.Num(src.Owed, 0)}");
+                b?.Note($"Our credit limit with all willing lenders: {Breakdown.Num(creditLimit, 0)} gold, of which {Breakdown.Num(VoluntaryDebt(c), 0)} used");
+            }
+            else
+            {
+                string who = string.Join(", ", D.ForcedClasses.Select(id => Data.PopClasses.TryGet(id, out var pc) ? pc.Name.ToLowerInvariant() : id));
+                avail = Math.Max(0, left);
+                why = avail <= D.MinLoan ? $"The {who} have nothing more to lend ({Breakdown.Num(src.Owed, 0)} of {Breakdown.Num(src.Capital, 0)} taken)" : null;
+                b?.Note($"The {who} can be pressed for about {Breakdown.Num(src.Capital, 0)} gold ({Breakdown.Num(def.Depth * 12, 1)} months of what they earn); {Breakdown.Num(src.Owed, 0)} already taken");
+                b?.Note("Resented by them while unpaid, the more the larger the share taken");
+            }
+            list.Add(new CreditOffer(src.Kind, src.Home, src.Name, why == null ? avail : 0, rate, def.TermMonths, why, b ?? new Breakdown()));
         }
         return list;
     }
@@ -835,8 +846,7 @@ public sealed partial class Simulation
         if (f.HouseholdArrears > 0)
         {
             householdArrearsByClass ??= ClassTable(D.HouseholdArrearsSatisfaction);
-            double bill = Establishment(c) * (D.CourtShare + D.PatronageShare);
-            double share = Math.Min(1, f.HouseholdArrears / Math.Max(1, D.HouseholdArrearsMonths * bill));
+            double share = HouseholdArrearsShare(c);
             double x = householdArrearsByClass[cls] * share;
             if (x != 0) { v += x; b?.Pct($"Pensions and fees unpaid ({f.HouseholdArrears:F0} gold)", x); }
         }

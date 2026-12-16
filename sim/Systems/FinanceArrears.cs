@@ -120,15 +120,31 @@ public sealed partial class Simulation
     /// <summary>The army's pay is behind (by more than a few gold).</summary>
     public bool TroopsUnpaid(int c) => c >= 0 && c < State.Countries.Count && State.Countries[c].Finance.PayArrears > D.MinLoan;
 
-    /// <summary>Months of pay owed beyond the normal delay, up to the months at which its effects stop growing.</summary>
-    public double UnpaidMonthsBeyondGrace(int c)
-    {
-        double m = State.Countries[c].Finance.MonthsUnpaid - D.UnpaidGraceMonths;
-        return Math.Clamp(m, 0, Math.Max(0, D.UnpaidMonthsMax - D.UnpaidGraceMonths));
-    }
+    // What unpaid men do is one rule for every army: crown troops are owed the crown's months, and hired companies
+    // (armies by source) can answer MonthsUnpaid(army) from their own contract.
 
-    /// <summary>Extra desertion a month of a country's men for pay owed (Campaign.cs: attrition).</summary>
-    public double UnpaidDesertion(int c) => D.UnpaidDesertion * UnpaidMonthsBeyondGrace(c);
+    /// <summary>Months of pay owed to an army's men (the crown's arrears of pay, as of the last monthly pass).</summary>
+    public double MonthsUnpaid(Army a) => State.Countries[a.Owner].Finance.MonthsUnpaid;
+
+    /// <summary>Months of pay owed beyond the normal delay, up to the months at which the effects stop growing.</summary>
+    public double UnpaidMonthsBeyondGrace(double months) =>
+        Math.Clamp(months - D.UnpaidGraceMonths, 0, Math.Max(0, D.UnpaidMonthsMax - D.UnpaidGraceMonths));
+
+    /// <summary>The crown's troops: months owed beyond the grace (for the country-wide morale modifier).</summary>
+    public double UnpaidMonthsBeyondGrace(int c) => UnpaidMonthsBeyondGrace(State.Countries[c].Finance.MonthsUnpaid);
+
+    /// <summary>Extra desertion a month of an army's men for the pay owed them (Campaign.cs: attrition).</summary>
+    public double UnpaidDesertion(Army a) => D.UnpaidDesertion * UnpaidMonthsBeyondGrace(MonthsUnpaid(a));
+
+    /// <summary>Army morale modifier for the pay owed (negative; crown troops get it as a country modifier).</summary>
+    public double UnpaidMorale(Army a) => D.UnpaidMorale * UnpaidMonthsBeyondGrace(MonthsUnpaid(a));
+
+    /// <summary>Whether unpaid men of this army take what they are owed from the land where they stand: abroad, or a company anywhere.</summary>
+    public bool PlundersWhenUnpaid(Army a)
+    {
+        var ps = State.Provinces[a.Location];
+        return ps.Owner >= 0 && (ps.Owner != a.Owner || IsCompany(a));
+    }
 
     /// <summary>Loans falling due within the given days (or overdue), soonest first. For the "loan falling due" alert.</summary>
     public List<Loan> LoansDueWithin(int c, int days)
@@ -227,10 +243,11 @@ public sealed partial class Simulation
     void UnpaidPlunder(Army a)
     {
         var f = State.Countries[a.Owner].Finance;
-        if (f.MonthsUnpaid <= D.UnpaidGraceMonths || a.Men <= 0 || f.PayArrears <= 0) return;
+        double months = MonthsUnpaid(a);
+        if (months <= D.UnpaidGraceMonths || a.Men <= 0 || f.PayArrears <= 0 || !PlundersWhenUnpaid(a)) return;
         var ps = State.Provinces[a.Location];
-        if (ps.Owner < 0 || ps.Pops.Count == 0 || (ps.Owner == a.Owner && !IsCompany(a))) return;
-        double severity = UnpaidMonthsBeyondGrace(a.Owner) / Math.Max(1, D.UnpaidMonthsMax - D.UnpaidGraceMonths);
+        if (ps.Pops.Count == 0) return;
+        double severity = UnpaidMonthsBeyondGrace(months) / Math.Max(1, D.UnpaidMonthsMax - D.UnpaidGraceMonths);
         double pop = TotalPop(a.Location);
         double strength = Math.Min(1.5, a.Men / Math.Max(1, pop * 1000 * D.DevastationRaidMenPerHead));
         double before = ps.Devastation;
@@ -274,6 +291,47 @@ public sealed partial class Simulation
             $"{country.Name} writes off {h + p:F0} gold of arrears" + (left >= 1 ? $": {left:F0} unpaid men go home." : "."));
         FinanceChanged();
         return CommandResult.Done($"Wrote off {h + p:F0} gold of arrears." + (left >= 1 ? $" {left:F0} men left the army." : ""));
+    }
+
+    // ------------------------------------------------------------------ the lords
+
+    /// <summary>Share of the household's arrears cap reached (0..1): how far fees and pensions are behind.</summary>
+    double HouseholdArrearsShare(int c)
+    {
+        var f = State.Countries[c].Finance;
+        if (f.HouseholdArrears <= 0) return 0;
+        double bill = Establishment(c) * (D.CourtShare + D.PatronageShare);
+        return Math.Min(1, f.HouseholdArrears / Math.Max(1, D.HouseholdArrearsMonths * bill));
+    }
+
+    /// <summary>Share of what the propertied classes can lend that the crown has forced from them (0..1).</summary>
+    double ForcedShare(int c)
+    {
+        var f = State.Countries[c].Finance;
+        if (f.ForcedCapacity <= 0) return 0;
+        double forced = DebtOf(c, LenderKind.Forced);
+        return forced > 0 ? Math.Min(1, forced / f.ForcedCapacity) : 0;
+    }
+
+    /// <summary>Lords whose fees and pensions go unpaid, and who are made to lend, think less of the crown (realm loyalty term).</summary>
+    [RealmHook(RealmHookKind.Loyalty, order: 20)]
+    double FinanceLoyalty(Lord l, Breakdown? b)
+    {
+        if (l.Realm < 0 || l.Realm >= State.Countries.Count) return 0;
+        double v = 0;
+        double h = HouseholdArrearsShare(l.Realm);
+        if (h > 0 && D.HouseholdArrearsLoyalty != 0)
+        {
+            v += D.HouseholdArrearsLoyalty * h;
+            b?.Add("The crown's fees and pensions are unpaid", D.HouseholdArrearsLoyalty * h);
+        }
+        double f = ForcedShare(l.Realm);
+        if (f > 0 && D.ForcedLoanLoyalty != 0)
+        {
+            v += D.ForcedLoanLoyalty * f;
+            b?.Add("Forced loans taken from the lords", D.ForcedLoanLoyalty * f);
+        }
+        return v;
     }
 
     // ------------------------------------------------------------------ news

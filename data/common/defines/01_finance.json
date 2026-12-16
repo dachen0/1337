@@ -78,6 +78,12 @@
   // after a year or more without pay [WP]; unpaid companies lived off the land (the routiers after 1360) [U].
   "household_arrears_months": 12,
   "household_arrears_satisfaction": { "nobles": -0.15, "clergy": -0.1 },
+  // Lords' loyalty (realm hook) at the cap of household arrears, and with the propertied classes' lending all forced.
+  // Annuities and fees went to nobles and retainers (research: 30-45% of English ordinary revenue under Henry IV),
+  // and their arrears, with the forced loans of 1397 and the 1440s, fed the opposition to the crown (E): about a
+  // regency's weight (loyalty_regency -10) at the worst.
+  "household_arrears_loyalty": -8,
+  "forced_loan_loyalty": -8,
   "unpaid_grace_months": 1,         // a month's delay is the normal interval of pay
   "unpaid_desertion": 0.02,         // a month, per month of pay owed beyond the grace: 2 months 2%, a year 22% a month (E)
   "unpaid_months_max": 12,          // research: mutiny after about 12 months of arrears

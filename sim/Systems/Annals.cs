@@ -132,6 +132,7 @@ public static class Annals
         parts.AddRange(Sentences(Events(x)));
         parts.AddRange(Extras(x));
         AddIf(parts, Statistics(x));
+        AddIf(parts, Debts(x));
         bool soFar = x.To > sim.State.Day;
         return new AnnalYear(year, parts.Count > 0 ? string.Join(" ", parts) : "Nothing is recorded.", soFar);
     }
@@ -481,9 +482,6 @@ public static class Annals
         float prov = V(row, "provinces"), prov0 = V(prev, "provinces");
         if (!float.IsNaN(prov) && !float.IsNaN(prov0) && prov != prov0)
             parts.Add($"{prov.ToString("0", Inv)} provinces ({Signed(prov - prov0)})");
-        float t = V(row, "treasury"), t0 = V(prev, "treasury");
-        if (t < 0) parts.Add($"debts of {LedgerInfo.Big(-t)} gold");
-        else if (t0 < 0 && t >= 0) parts.Add("the debts paid");
         float inc = V(row, "income"), inc0 = V(prev, "income");
         if (inc0 >= 1 && !float.IsNaN(inc) && Math.Abs(inc - inc0) / inc0 >= 0.15)
             parts.Add($"crown income {LedgerInfo.Big(inc)} gold a month ({Pct((inc - inc0) / inc0)})");
@@ -493,6 +491,35 @@ public static class Annals
             if (army0 <= 0) parts.Add($"{LedgerInfo.Big(army)} men raised");
             else if (Math.Abs(army - army0) / army0 >= 0.4) parts.Add($"{LedgerInfo.Big(army)} men under arms ({Pct((army - army0) / army0)})");
         }
+        return parts.Count == 0 ? "" : Cap(string.Join("; ", parts)) + ".";
+    }
+
+    /// <summary>
+    /// The crown's debts, when they matter: owed at the year's end against a year's revenue (from half a year of it),
+    /// what was forced from the realm's subjects, wages and pay in arrears; or the debts paid off.
+    /// </summary>
+    static string Debts(Ctx x)
+    {
+        var ledger = x.Sim.Ledger;
+        var row = ledger.Row(x.Year);
+        if (row == null) return "";
+        var prev = ledger.RowBefore(x.Year);
+        float V(LedgerYear? r, string key) => r != null && r.Values.TryGetValue(key, out var v) ? v[x.C] : float.NaN;
+        float Z(float v) => float.IsNaN(v) ? 0 : v;
+        float debt = Z(V(row, "debt")), debt0 = Z(V(prev, "debt")), inc = Z(V(row, "income"));
+        float forced = Z(V(row, "forced_loans")), arrears = Z(V(row, "arrears")), interest = Z(V(row, "interest"));
+        double year = Math.Max(1, 12 * inc);
+        double years = debt / year;
+        var parts = new List<string>();
+        if (years >= 0.5)
+        {
+            string s = $"the crown owed {LedgerInfo.Big(debt)} gold, {years.ToString(years >= 2 ? "0" : "0.0", Inv)} years of its revenue";
+            if (interest >= 0.1 * year) s += $", and paid {LedgerInfo.Big(interest)} in interest";
+            parts.Add(s);
+        }
+        else if (debt0 >= 0.5 * year && debt < 0.1 * year) parts.Add("the crown paid off its debts");
+        if (forced >= 0.1 * year) parts.Add($"{LedgerInfo.Big(forced)} gold was forced from its subjects as loans");
+        if (arrears >= inc && arrears >= 1) parts.Add($"wages and pay were {LedgerInfo.Big(arrears)} gold in arrears");
         return parts.Count == 0 ? "" : Cap(string.Join("; ", parts)) + ".";
     }
 

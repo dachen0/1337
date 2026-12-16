@@ -205,19 +205,22 @@ public partial class TopBar : PanelContainer
                                 (c.Minority ? $"Under age: a regent governs until {sim.CR.MajorityAge}.\n" : "") +
                                 "Click for the ruler, the heir, succession and family.";
         }
-        double net = c.LastIncome - c.LastExpenses;
+        double net = sim.LastNet(pc); // the last full month, as the finance dialog shows it
         double debt = sim.TotalDebt(pc);
         gold.Visible = true;
         gold.Text = $"Gold {Ui.F(c.Treasury, 0)} ({Ui.Signed(net)})" + (debt > 0 ? $"  Debt {Ui.F(debt, 0)}" : "");
         gold.AddThemeColorOverride("font_color", net < 0 || c.Finance.Loans.Any(l => l.Lender == LenderKind.Forced || l.Arrears > 0) ? Ui.Bad : Ui.TextColor);
         gold.TooltipText = FinanceDialog.BudgetTooltip(sim, pc);
         manpower.Text = $"Manpower {Ui.K(c.Manpower)} / {Ui.K(c.MaxManpower)}";
-        manpower.TooltipText = $"Men available to recruit and reinforce.\nRecovers {Ui.K(c.MaxManpower / Math.Max(1, sim.D.ManpowerRecoveryMonths))} per month.\n" +
-                               $"Mostly comes from peasants; barracks and hills add more.";
+        var mpb = new Breakdown();
+        sim.CountryMaxManpower(pc, mpb);
+        manpower.TooltipText = "Men available to recruit and reinforce.\n\n" + mpb.Format("Most men the realm can raise", c.MaxManpower, 0);
         var mine = sim.ArmiesOf(pc).ToList();
         armyLabel.Text = $"Army {mine.Sum(a => a.Regiments)} reg ({Ui.K(mine.Sum(a => a.Men))})";
-        armyLabel.TooltipText = $"{mine.Count} armies. Upkeep {Ui.F(sim.ArmyUpkeep(pc), 2)} gold per month.\n" +
-                                $"Recruit in a province you own (select it on the map).";
+        var upb = new Breakdown();
+        double upkeep = sim.ArmyUpkeep(pc, upb);
+        armyLabel.TooltipText = $"{mine.Count} {(mine.Count == 1 ? "army" : "armies")}, {Ui.Pct(sim.UpkeepShare(pc))} of last month's income.\n\n" +
+                                upb.Format("Upkeep a month", upkeep) + "\n\nRecruit in a province you own (select it on the map).";
         int calls = sim.State.Diplomacy.Calls.Count(x => x.Called == pc);
         diplomacy.Visible = true;
         diplomacy.Text = calls > 0 ? $"Diplomacy ({calls} call{(calls > 1 ? "s" : "")} to arms)" : "Diplomacy";

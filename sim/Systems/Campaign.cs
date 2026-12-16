@@ -385,12 +385,12 @@ public sealed partial class Simulation
 
         double desertion = D.AttritionDesertion * (home ? D.AttritionHomeDesertion : 1);
         // Pay months in arrears (Finance): the base rate trebles, and men leave at a rate that grows with the months owed.
-        bool unpaid = UnpaidMonthsBeyondGrace(a.Owner) > 0;
+        bool unpaid = MonthsUnpaid(a) > D.UnpaidGraceMonths;
         if (unpaid) desertion *= D.AttritionDebtDesertion;
         double max = MaxMorale(a);
         double low = 1 - Math.Clamp(max > 0 ? a.Morale / max : 1, 0, 1);
         desertion *= 1 + D.AttritionLowMoraleDesertion * low;
-        double unpaidDesertion = UnpaidDesertion(a.Owner);
+        double unpaidDesertion = UnpaidDesertion(a);
         desertion += unpaidDesertion;
 
         if (b != null)
@@ -403,7 +403,7 @@ public sealed partial class Simulation
             b.Add("Desertion", desertion * 100);
             if (unpaid || low > 0.05)
                 b.Note("    " + string.Join(", ", new[] { unpaid ? $"unpaid ×{D.AttritionDebtDesertion:F0}" : "", low > 0.05 ? $"low morale ×{1 + D.AttritionLowMoraleDesertion * low:F2}" : "",
-                    unpaidDesertion > 0 ? $"pay {State.Countries[a.Owner].Finance.MonthsUnpaid:F1} months behind +{unpaidDesertion * 100:F1}%" : "" }.Where(s => s != "")));
+                    unpaidDesertion > 0 ? $"pay {MonthsUnpaid(a):F1} months behind +{unpaidDesertion * 100:F1}%" : "" }.Where(s => s != "")));
         }
         return new AttritionRates(disease, exposure, hunger, desertion);
     }

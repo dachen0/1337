@@ -109,6 +109,9 @@ public sealed partial class Defines
     public double HouseholdArrearsMonths = 12;
     /// <summary>Satisfaction per class when household arrears reach their cap (fees and pensions unpaid), scaled below it.</summary>
     public Dictionary<string, double> HouseholdArrearsSatisfaction = new();
+    /// <summary>Lords' loyalty when household arrears reach their cap, and when the propertied classes have lent all they can be forced to.</summary>
+    public double HouseholdArrearsLoyalty = -8;
+    public double ForcedLoanLoyalty = -8;
     /// <summary>Months of pay owed that men take as the normal delay: no extra desertion or loss of morale below it.</summary>
     public double UnpaidGraceMonths = 1;
     /// <summary>Desertion a month for each month of pay owed beyond the grace, growing up to the months given.</summary>

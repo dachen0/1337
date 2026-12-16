@@ -90,7 +90,7 @@
       "target": 0.25, "min": 0.0, "max": 1.0, "confidence": "low",
       "source": "research: economy §2: crowns lived from year to year and borrowed for war (Bardi and Peruzzi 1337–41; French war taxes temporary until 1356); range is a harness estimate" },
     { "id": "econ.debt_share", "group": "Economy", "unit": "share",
-      "description": "Share of crowns in debt (negative treasury), samples",
+      "description": "Share of crowns owing loans (yearly samples; finance.indebted_share counts crown-months)",
       "target": null, "min": null, "max": null, "confidence": "low", "source": "" },
     { "id": "econ.unemployment", "group": "Economy", "unit": "share",
       "description": "People without work",
