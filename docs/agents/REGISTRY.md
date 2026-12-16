@@ -12,9 +12,11 @@ Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the rep
 |----|------|------|-----------------|----------------------------|------------|--------|
 | R1 | research | Demography, marriage, fertility, dynastic survival, succession laws | `docs/research/demography_and_succession.md` | that file only | – | running |
 | R2 | research | Output and its division, crown finance, armies and pay, lords' behaviour, travel speeds, construction | `docs/research/economy_lords_military.md` | that file only | – | running |
-| A1 | implement | Jobs v1 economy ([design](../design/jobs.md)) | `agent/jobs` | `sim/Systems/Economy.cs`, `sim/Data/*`, `data/common/{terrain,buildings,pop_classes,defines,goods}`, `sim/Systems/Ai.cs` (Build only), `game/src/UI/ProvincePanel.cs`, `game/src/Map/MapView.cs` (economy mode), `tools/Cli` (stats), new tests | event queue (done) | starting |
-| A2 | implement | Characters, houses, succession, commanders ([design](../design/characters.md)) | `agent/characters` | new `sim/State/Characters.cs`, `sim/Systems/Characters.cs`, `sim/Generation/CharacterGenerator.cs`, `data/common/traits`, `sim/State/GameState.cs` (new fields), `sim/Simulation.cs` (Dispatch cases, NewGame hook), `sim/Systems/Military.cs` (commander in battles), new `game/src/UI/CharacterPanel.cs`, `game/src/UI/Hud.cs` (top bar hook), new tests | event queue (done) | starting |
-| C | coordinator | Godot pipelining (sim ticks overlap rendering), registry, merges, design docs for wave 2 | `realism` | `game/src/Main.cs`, `docs/` | – | running |
+| A1 | implement | Jobs v1 economy ([design](../design/jobs.md)) | `agent/jobs` | `sim/Systems/Economy.cs`, `sim/Data/*`, `data/common/{terrain,buildings,pop_classes,defines,goods}`, `sim/Systems/Ai.cs` (Build only), `game/src/UI/ProvincePanel.cs`, `game/src/Map/MapView.cs` (economy mode), `tools/Cli` (stats), new tests | event queue (done) | running |
+| A2 | implement | Characters, houses, succession, commanders ([design](../design/characters.md)) | `agent/characters` | new `sim/State/Characters.cs`, `sim/Systems/Characters.cs`, `sim/Generation/CharacterGenerator.cs`, `data/common/traits`, `sim/State/GameState.cs` (new fields), `sim/Simulation.cs` (Dispatch cases, NewGame hook), `sim/Systems/Military.cs` (commander in battles), new `game/src/UI/CharacterPanel.cs`, `game/src/UI/Hud.cs` (top bar hook), new tests | event queue (done) | running |
+| C | coordinator | Godot pipelining (sim ticks overlap rendering) | `realism` | `game/src/Main.cs`, `game/src/Perf.cs` | – | done (139aa87) |
+| C | coordinator | Debug console | `realism` | `game/src/UI/DebugConsole.cs`, `game/src/Main.cs` | – | done (b82a085) |
+| C | coordinator | Wave-2 designs: realm, armies; plan pillar 7 and §5.3–5.5 | `realism` | `docs/design/`, `PLAN.md` | – | done |
 
 ## Plan of waves
 
