@@ -50,6 +50,8 @@ public sealed partial class Simulation
             int x = Id(c.Claimant), y = Id(c.Holder);
             if (x < 0 || y < 0 || x == y) continue;
             var provs = c.Provinces.Where(p => State.Provinces[p].Owner == y).ToList();
+            // No provinces named: the holder's land along the claimant's border, else the holder's capital.
+            if (provs.Count == 0) provs.AddRange(ProvincesOf(y).Where(p => BordersCountry(p, x)).OrderByDescending(ProvinceValue).ThenBy(p => p).Take(2));
             if (provs.Count == 0 && State.Countries[y].Capital is int cap && cap >= 0 && State.Provinces[cap].Owner == y) provs.Add(cap);
             // A claim is remembered as land the claimant lost, dated at the start so that it lasts its full span.
             foreach (int p in provs) Dip.Cessions.Add(new Cession { Province = p, From = x, To = y, Day = start - 1 });

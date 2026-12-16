@@ -431,6 +431,9 @@ internal sealed class CharacterGenerator
             if (rs.Ruler == null) continue;
             int ci = TagIndex(tag);
             if (rs.RegnalBefore is { Count: > 0 } before) St.Countries[ci].RegnalBefore = new Dictionary<string, int>(before);
+            // The generated prehistory's reigns are not this realm's history (no "Dietrich IV" before Edward III), and
+            // the last of them would stay open for ever: the realm's list of rulers starts with the scenario's ruler.
+            St.Countries[ci].Reigns.Clear();
             s.Crown(ci, made[rs.Ruler], "Scenario", null);
             if (rs.Regnal is > 0 and var n)
             {
