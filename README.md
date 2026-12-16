@@ -93,6 +93,7 @@ dotnet run --project tools/Cli -c Release -- <command>
 | `mapgen [--seed 1337] [--width 6144 --height 3072] [--provinces 3500] [--seas 450] [--countries 160] [--cultures 42] [--religions 5] [--land 0.38]` | Generates a new world into `data/` (map images, provinces, cultures, religions, start setup). |
 | `run [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--demography file.csv] [--profile]` | Runs an AI-only game headless and reports world output, crown income, unemployment and the largest countries every 10 years, then the characters' demography at the end (life table, fertility, reigns, minorities, house extinction). `--stats` writes a yearly CSV of the economy, `--demography` one of the characters. |
 | `validate [--mods a,b]` | Loads all data and reports every error. |
+| `geogen [--seed 1337] [--mods a,b] [--out file.json] [--preview file.png]` | Derives `map/geography.json` (climate, rivers, harbours, relief, passes, town sites) from the province map and heightmap without changing them. `--preview` draws a small check picture. |
 
 All commands take `--root <dir>` (a folder containing `data/`); by default the tool searches upward from the current directory.
 
@@ -173,6 +174,20 @@ commented in `data/common/characters/00_characters.json`.
 `country` tag), `characters` (id → `name`, `house`, `female`, `birth` and `death` as `"1300.5.1"`, `father`,
 `mother`, `spouse`, `culture`, `religion`, `country`, `skills`, `traits`, `church`) and `countries` (tag → `ruler`,
 `succession`: `male_preference`, `agnatic` or `elective`). Countries without a ruler here get a generated house.
+
+**Geography** (optional `map/geography.json`, made by `geogen`; format in `docs/design/geography.md`): per province
+`lat`, `temp`, `temp_range`, `rain`, `summer_rain`, `season`, `climate` (`tropical`, `savanna`, `desert`, `steppe`,
+`mediterranean`, `subtropical`, `oceanic`, `continental`, `subarctic`, `tundra`, `sea`), `elev`, `elev_max`,
+`rough`, `river` (0–3), `river_flow`, `river_down`, `mouth`, `confluence`, `harbour` (0–1), `harbour_sea`,
+`harbour_at`, `seas`, `town`, `town_at`, `town_why`; `borders` between neighbours (`river`, `crossing`, `climb`,
+`col`, `pass`, `at`); `rivers` as lines in map pixels (`class`, `flow`, `flow_end`, `mouth`, `points`). Provinces may
+be left out, and without the file the game runs exactly as before. A mod replaces it by shipping its own
+`map/geography.json`; a file whose `source.provinces` hash does not match the loaded `provinces.png` is ignored (and
+`validate` says so), so a mod that redraws the map should run `geogen --mods my_mod --out mods/my_mod/map/geography.json`.
+What the layers change is switched by defines in `common/defines/02_geography.json`, all off by default:
+`geo_river_crossings` (extra days across river borders, `geo_river_crossing_days` by class), `geo_mountain_passes`
+(`geo_pass_factor`, `geo_ridge_factor`), `geo_river_carriage` (`geo_carriage_downstream`, `geo_carriage_upstream`,
+`geo_navigable_class`) and `geo_harvest_climate` (`geo_harvest_short_season`, `geo_harvest_cold_weight`).
 
 To make a new world, run `mapgen` into a scratch folder (`--root`) and ship the output files in a mod.
 
