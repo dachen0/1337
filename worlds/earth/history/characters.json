@@ -1,0 +1,879 @@
+{
+  "houses": {
+    "barcelona_ara": {
+      "name": "Barcelona",
+      "culture": "catalan",
+      "religion": "catholic",
+      "country": "ARA"
+    },
+    "balliol_bal": {
+      "name": "Balliol",
+      "culture": "scots",
+      "religion": "catholic",
+      "country": "BAL"
+    },
+    "dreux_brittany_brt": {
+      "name": "Dreux (Brittany)",
+      "culture": "breton",
+      "religion": "catholic",
+      "country": "BRT"
+    },
+    "burgundy_capetian_bur": {
+      "name": "Burgundy (Capetian)",
+      "culture": "burgundian",
+      "religion": "catholic",
+      "country": "BUR"
+    },
+    "burgundy_ivrea_castile_cas": {
+      "name": "Burgundy-Ivrea (Castile)",
+      "culture": "castilian",
+      "religion": "catholic",
+      "country": "CAS"
+    },
+    "o_conchobhair_con": {
+      "name": "\u00D3 Conchobhair",
+      "culture": "irish",
+      "religion": "catholic",
+      "country": "CON"
+    },
+    "la_tour_du_pin_dau": {
+      "name": "La Tour-du-Pin",
+      "culture": "arpitan",
+      "religion": "catholic",
+      "country": "DAU"
+    },
+    "plantagenet_eng": {
+      "name": "Plantagenet",
+      "culture": "english",
+      "religion": "catholic",
+      "country": "ENG"
+    },
+    "dampierre_fla": {
+      "name": "Dampierre",
+      "culture": "flemish",
+      "religion": "catholic",
+      "country": "FLA"
+    },
+    "valois_fra": {
+      "name": "Valois",
+      "culture": "french",
+      "religion": "catholic",
+      "country": "FRA"
+    },
+    "majoreros_fue": {
+      "name": "Majoreros",
+      "culture": "canarian",
+      "religion": "canarian_folk",
+      "country": "FUE"
+    },
+    "canarios_gca": {
+      "name": "Canarios",
+      "culture": "canarian",
+      "religion": "canarian_folk",
+      "country": "GCA"
+    },
+    "nasrid_gra": {
+      "name": "Nasrid",
+      "culture": "andalusi",
+      "religion": "sunni",
+      "country": "GRA"
+    },
+    "macdonald_clann_domhnaill_isl": {
+      "name": "MacDonald (Clann Domhnaill)",
+      "culture": "scottish_gaelic",
+      "religion": "catholic",
+      "country": "ISL"
+    },
+    "majos_of_lanzarote_lan": {
+      "name": "Majos of Lanzarote",
+      "culture": "canarian",
+      "religion": "canarian_folk",
+      "country": "LAN"
+    },
+    "benahoaritas_lpa": {
+      "name": "Benahoaritas",
+      "culture": "canarian",
+      "religion": "canarian_folk",
+      "country": "LPA"
+    },
+    "barcelona_majorca_maj": {
+      "name": "Barcelona (Majorca)",
+      "culture": "catalan",
+      "religion": "catholic",
+      "country": "MAJ"
+    },
+    "evreux_capetian_nav": {
+      "name": "\u00C9vreux (Capetian)",
+      "culture": "navarrese",
+      "religion": "catholic",
+      "country": "NAV"
+    },
+    "burgundy_portugal_por": {
+      "name": "Burgundy (Portugal)",
+      "culture": "portuguese",
+      "religion": "catholic",
+      "country": "POR"
+    },
+    "bruce_sco": {
+      "name": "Bruce",
+      "culture": "scots",
+      "religion": "catholic",
+      "country": "SCO"
+    },
+    "o_domhnaill_tco": {
+      "name": "\u00D3 Domhnaill",
+      "culture": "irish",
+      "religion": "catholic",
+      "country": "TCO"
+    },
+    "guanches_tfe": {
+      "name": "Guanches",
+      "culture": "canarian",
+      "religion": "canarian_folk",
+      "country": "TFE"
+    },
+    "o_briain_tho": {
+      "name": "\u00D3 Briain",
+      "culture": "irish",
+      "religion": "catholic",
+      "country": "THO"
+    },
+    "o_neill_tyr": {
+      "name": "\u00D3 N\u00E9ill",
+      "culture": "irish",
+      "religion": "catholic",
+      "country": "TYR"
+    },
+    "poitiers_valentinois_vlt": {
+      "name": "Poitiers-Valentinois",
+      "culture": "vivaro_alpine",
+      "religion": "catholic",
+      "country": "VLT"
+    }
+  },
+  "characters": {
+    "ara_ruler": {
+      "name": "Peter",
+      "house": "barcelona_ara",
+      "female": false,
+      "birth": "1319.1.1",
+      "country": "ARA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bal_ruler": {
+      "name": "Edward",
+      "house": "balliol_bal",
+      "female": false,
+      "birth": "1283.1.1",
+      "country": "BAL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "brt_ruler": {
+      "name": "John",
+      "house": "dreux_brittany_brt",
+      "female": false,
+      "birth": "1286.1.1",
+      "spouse": "brt_spouse",
+      "country": "BRT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "brt_spouse": {
+      "name": "Joan of Savoy",
+      "female": true,
+      "birth": "1310.1.1",
+      "spouse": "brt_ruler",
+      "culture": "breton",
+      "religion": "catholic",
+      "country": "BRT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bur_ruler": {
+      "name": "Odo",
+      "house": "burgundy_capetian_bur",
+      "female": false,
+      "birth": "1295.1.1",
+      "spouse": "bur_spouse",
+      "country": "BUR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bur_spouse": {
+      "name": "Joan III, Countess of Burgundy and Artois",
+      "female": true,
+      "birth": "1308.1.1",
+      "spouse": "bur_ruler",
+      "culture": "burgundian",
+      "religion": "catholic",
+      "country": "BUR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bur_child1": {
+      "name": "Philip",
+      "house": "burgundy_capetian_bur",
+      "female": false,
+      "birth": "1323.1.1",
+      "father": "bur_ruler",
+      "mother": "bur_spouse",
+      "country": "BUR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "cas_ruler": {
+      "name": "Alfonso",
+      "house": "burgundy_ivrea_castile_cas",
+      "female": false,
+      "birth": "1311.1.1",
+      "spouse": "cas_spouse",
+      "country": "CAS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "cas_spouse": {
+      "name": "Maria of Portugal",
+      "female": true,
+      "birth": "1313.1.1",
+      "spouse": "cas_ruler",
+      "culture": "castilian",
+      "religion": "catholic",
+      "country": "CAS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "cas_child1": {
+      "name": "Peter",
+      "house": "burgundy_ivrea_castile_cas",
+      "female": false,
+      "birth": "1334.1.1",
+      "father": "cas_ruler",
+      "mother": "cas_spouse",
+      "country": "CAS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "con_ruler": {
+      "name": "Toirdhealbhach \u00D3 Conchobhair",
+      "house": "o_conchobhair_con",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "CON",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "dau_ruler": {
+      "name": "Humbert",
+      "house": "la_tour_du_pin_dau",
+      "female": false,
+      "birth": "1312.1.1",
+      "spouse": "dau_spouse",
+      "country": "DAU",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "dau_spouse": {
+      "name": "Marie des Baux",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "dau_ruler",
+      "culture": "arpitan",
+      "religion": "catholic",
+      "country": "DAU",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "eng_ruler": {
+      "name": "Edward",
+      "house": "plantagenet_eng",
+      "female": false,
+      "birth": "1312.1.1",
+      "spouse": "eng_spouse",
+      "country": "ENG",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "eng_spouse": {
+      "name": "Philippa of Hainault",
+      "female": true,
+      "birth": "1314.1.1",
+      "spouse": "eng_ruler",
+      "culture": "english",
+      "religion": "catholic",
+      "country": "ENG",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "eng_child1": {
+      "name": "Edward of Woodstock, Earl of Chester",
+      "house": "plantagenet_eng",
+      "female": false,
+      "birth": "1330.1.1",
+      "father": "eng_ruler",
+      "mother": "eng_spouse",
+      "country": "ENG",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "eng_child2": {
+      "name": "Isabella",
+      "house": "plantagenet_eng",
+      "female": true,
+      "birth": "1332.1.1",
+      "father": "eng_ruler",
+      "mother": "eng_spouse",
+      "country": "ENG",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "eng_child3": {
+      "name": "Joan",
+      "house": "plantagenet_eng",
+      "female": true,
+      "birth": "1333.1.1",
+      "father": "eng_ruler",
+      "mother": "eng_spouse",
+      "country": "ENG",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "eng_child4": {
+      "name": "William of Hatfield",
+      "house": "plantagenet_eng",
+      "female": false,
+      "birth": "1336.1.1",
+      "father": "eng_ruler",
+      "mother": "eng_spouse",
+      "country": "ENG",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "fla_ruler": {
+      "name": "Louis",
+      "house": "dampierre_fla",
+      "female": false,
+      "birth": "1304.1.1",
+      "spouse": "fla_spouse",
+      "country": "FLA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "fla_spouse": {
+      "name": "Margaret of France",
+      "female": true,
+      "birth": "1310.1.1",
+      "spouse": "fla_ruler",
+      "culture": "flemish",
+      "religion": "catholic",
+      "country": "FLA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "fla_child1": {
+      "name": "Louis (of Male)",
+      "house": "dampierre_fla",
+      "female": false,
+      "birth": "1330.1.1",
+      "father": "fla_ruler",
+      "mother": "fla_spouse",
+      "country": "FLA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "fra_ruler": {
+      "name": "Philip",
+      "house": "valois_fra",
+      "female": false,
+      "birth": "1293.1.1",
+      "spouse": "fra_spouse",
+      "country": "FRA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "fra_spouse": {
+      "name": "Joan of Burgundy (\u0027the Lame\u0027)",
+      "female": true,
+      "birth": "1293.1.1",
+      "spouse": "fra_ruler",
+      "culture": "french",
+      "religion": "catholic",
+      "country": "FRA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "fra_child1": {
+      "name": "John, Duke of Normandy",
+      "house": "valois_fra",
+      "female": false,
+      "birth": "1319.1.1",
+      "father": "fra_ruler",
+      "mother": "fra_spouse",
+      "country": "FRA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "fra_child2": {
+      "name": "Philip",
+      "house": "valois_fra",
+      "female": false,
+      "birth": "1336.1.1",
+      "father": "fra_ruler",
+      "mother": "fra_spouse",
+      "country": "FRA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "fue_ruler": {
+      "name": "Unknown",
+      "house": "majoreros_fue",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "FUE",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "gca_ruler": {
+      "name": "Unknown",
+      "house": "canarios_gca",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "GCA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "gra_ruler": {
+      "name": "Yusuf",
+      "house": "nasrid_gra",
+      "female": false,
+      "birth": "1318.1.1",
+      "country": "GRA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "isl_ruler": {
+      "name": "John of Islay",
+      "house": "macdonald_clann_domhnaill_isl",
+      "female": false,
+      "birth": "1305.1.1",
+      "country": "ISL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lan_ruler": {
+      "name": "Unknown",
+      "house": "majos_of_lanzarote_lan",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "LAN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lpa_ruler": {
+      "name": "Unknown",
+      "house": "benahoaritas_lpa",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "LPA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "maj_ruler": {
+      "name": "James",
+      "house": "barcelona_majorca_maj",
+      "female": false,
+      "birth": "1315.1.1",
+      "spouse": "maj_spouse",
+      "country": "MAJ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "maj_spouse": {
+      "name": "Constance of Aragon",
+      "female": true,
+      "birth": "1318.1.1",
+      "spouse": "maj_ruler",
+      "culture": "catalan",
+      "religion": "catholic",
+      "country": "MAJ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "maj_child1": {
+      "name": "James",
+      "house": "barcelona_majorca_maj",
+      "female": false,
+      "birth": "1336.1.1",
+      "father": "maj_ruler",
+      "mother": "maj_spouse",
+      "country": "MAJ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "nav_ruler": {
+      "name": "Joan",
+      "house": "evreux_capetian_nav",
+      "female": true,
+      "birth": "1312.1.1",
+      "spouse": "nav_spouse",
+      "country": "NAV",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "nav_spouse": {
+      "name": "Philip of \u00C9vreux (Philip III of Navarre, co-ruler)",
+      "female": false,
+      "birth": "1306.1.1",
+      "spouse": "nav_ruler",
+      "culture": "navarrese",
+      "religion": "catholic",
+      "country": "NAV",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "nav_child1": {
+      "name": "Joan",
+      "house": "evreux_capetian_nav",
+      "female": true,
+      "birth": "1326.1.1",
+      "father": "nav_spouse",
+      "mother": "nav_ruler",
+      "country": "NAV",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "nav_child2": {
+      "name": "Maria",
+      "house": "evreux_capetian_nav",
+      "female": true,
+      "birth": "1329.1.1",
+      "father": "nav_spouse",
+      "mother": "nav_ruler",
+      "country": "NAV",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "nav_child3": {
+      "name": "Blanche",
+      "house": "evreux_capetian_nav",
+      "female": true,
+      "birth": "1331.1.1",
+      "father": "nav_spouse",
+      "mother": "nav_ruler",
+      "country": "NAV",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "nav_child4": {
+      "name": "Charles",
+      "house": "evreux_capetian_nav",
+      "female": false,
+      "birth": "1332.1.1",
+      "father": "nav_spouse",
+      "mother": "nav_ruler",
+      "country": "NAV",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "nav_child5": {
+      "name": "Philip",
+      "house": "evreux_capetian_nav",
+      "female": false,
+      "birth": "1333.1.1",
+      "father": "nav_spouse",
+      "mother": "nav_ruler",
+      "country": "NAV",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "nav_child6": {
+      "name": "Agnes",
+      "house": "evreux_capetian_nav",
+      "female": true,
+      "birth": "1334.1.1",
+      "father": "nav_spouse",
+      "mother": "nav_ruler",
+      "country": "NAV",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "por_ruler": {
+      "name": "Afonso",
+      "house": "burgundy_portugal_por",
+      "female": false,
+      "birth": "1291.1.1",
+      "spouse": "por_spouse",
+      "country": "POR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "por_spouse": {
+      "name": "Beatrice of Castile",
+      "female": true,
+      "birth": "1293.1.1",
+      "spouse": "por_ruler",
+      "culture": "portuguese",
+      "religion": "catholic",
+      "country": "POR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "por_child1": {
+      "name": "Maria, Queen of Castile",
+      "house": "burgundy_portugal_por",
+      "female": true,
+      "birth": "1313.1.1",
+      "father": "por_ruler",
+      "mother": "por_spouse",
+      "country": "POR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "por_child2": {
+      "name": "Peter",
+      "house": "burgundy_portugal_por",
+      "female": false,
+      "birth": "1320.1.1",
+      "father": "por_ruler",
+      "mother": "por_spouse",
+      "country": "POR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "por_child3": {
+      "name": "Leonor",
+      "house": "burgundy_portugal_por",
+      "female": true,
+      "birth": "1328.1.1",
+      "father": "por_ruler",
+      "mother": "por_spouse",
+      "country": "POR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "sco_ruler": {
+      "name": "David",
+      "house": "bruce_sco",
+      "female": false,
+      "birth": "1324.1.1",
+      "spouse": "sco_spouse",
+      "country": "SCO",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "sco_spouse": {
+      "name": "Joan of the Tower",
+      "female": true,
+      "birth": "1321.1.1",
+      "spouse": "sco_ruler",
+      "culture": "scots",
+      "religion": "catholic",
+      "country": "SCO",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "tco_ruler": {
+      "name": "Conchobar \u00D3 Domhnaill",
+      "house": "o_domhnaill_tco",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "TCO",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "tfe_ruler": {
+      "name": "Unknown",
+      "house": "guanches_tfe",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "TFE",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "tho_ruler": {
+      "name": "Muirchertach \u00D3 Briain",
+      "house": "o_briain_tho",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "THO",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "tyr_ruler": {
+      "name": "\u00C9nr\u00ED \u00D3 N\u00E9ill",
+      "house": "o_neill_tyr",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "TYR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "vlt_ruler": {
+      "name": "Aymar",
+      "house": "poitiers_valentinois_vlt",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "VLT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    }
+  },
+  "countries": {
+    "ARA": {
+      "ruler": "ara_ruler",
+      "succession": "male_preference"
+    },
+    "BAL": {
+      "ruler": "bal_ruler",
+      "succession": "male_preference"
+    },
+    "BRT": {
+      "ruler": "brt_ruler",
+      "succession": "male_preference"
+    },
+    "BUR": {
+      "ruler": "bur_ruler",
+      "succession": "male_preference"
+    },
+    "CAS": {
+      "ruler": "cas_ruler",
+      "succession": "male_preference"
+    },
+    "CON": {
+      "ruler": "con_ruler",
+      "succession": "elective"
+    },
+    "DAU": {
+      "ruler": "dau_ruler",
+      "succession": "male_preference"
+    },
+    "ENG": {
+      "ruler": "eng_ruler",
+      "succession": "male_preference"
+    },
+    "FLA": {
+      "ruler": "fla_ruler",
+      "succession": "male_preference"
+    },
+    "FRA": {
+      "ruler": "fra_ruler",
+      "succession": "agnatic"
+    },
+    "FUE": {
+      "ruler": "fue_ruler",
+      "succession": "elective"
+    },
+    "GCA": {
+      "ruler": "gca_ruler",
+      "succession": "elective"
+    },
+    "GRA": {
+      "ruler": "gra_ruler",
+      "succession": "agnatic"
+    },
+    "ISL": {
+      "ruler": "isl_ruler",
+      "succession": "elective"
+    },
+    "LAN": {
+      "ruler": "lan_ruler",
+      "succession": "elective"
+    },
+    "LPA": {
+      "ruler": "lpa_ruler",
+      "succession": "elective"
+    },
+    "MAJ": {
+      "ruler": "maj_ruler",
+      "succession": "male_preference"
+    },
+    "NAV": {
+      "ruler": "nav_ruler",
+      "succession": "male_preference"
+    },
+    "POR": {
+      "ruler": "por_ruler",
+      "succession": "male_preference"
+    },
+    "SCO": {
+      "ruler": "sco_ruler",
+      "succession": "male_preference"
+    },
+    "TCO": {
+      "ruler": "tco_ruler",
+      "succession": "elective"
+    },
+    "TFE": {
+      "ruler": "tfe_ruler",
+      "succession": "elective"
+    },
+    "THO": {
+      "ruler": "tho_ruler",
+      "succession": "elective"
+    },
+    "TYR": {
+      "ruler": "tyr_ruler",
+      "succession": "elective"
+    },
+    "VLT": {
+      "ruler": "vlt_ruler",
+      "succession": "male_preference"
+    }
+  }
+}

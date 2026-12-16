@@ -1,0 +1,1369 @@
+// WEST gazetteer for 1 January 1337 (British Isles, France and the Arelat, Flanders, Iberia, Canaries, North Atlantic islands). See NOTES.md.
+// Polities: sovereign or effectively independent rulers on 1 January 1337. Unknown birth years are null.
+[
+  {
+    "tag": "ENG",
+    "name": "Kingdom of England",
+    "adjective": "English",
+    "capital": "London",
+    "realm_type": "parliamentary",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "english",
+    "overlord": null,
+    "ruler": {
+      "name": "Edward",
+      "regnal": "Edward III",
+      "house": "Plantagenet",
+      "born": 1312,
+      "spouse": {
+        "name": "Philippa of Hainault",
+        "born": 1314,
+        "house": "Avesnes"
+      },
+      "children": [
+        {
+          "name": "Edward of Woodstock, Earl of Chester",
+          "born": 1330
+        },
+        {
+          "name": "Isabella",
+          "born": 1332,
+          "female": true
+        },
+        {
+          "name": "Joan",
+          "born": 1333,
+          "female": true
+        },
+        {
+          "name": "William of Hatfield",
+          "born": 1336
+        }
+      ],
+      "kin": [
+        {
+          "name": "Isabella of France",
+          "relation": "mother, through whom Edward claimed the French crown",
+          "born": 1295
+        },
+        {
+          "name": "Thomas of Brotherton, Earl of Norfolk",
+          "relation": "uncle",
+          "born": 1300
+        },
+        {
+          "name": "Henry, Earl of Lancaster",
+          "relation": "cousin of his father",
+          "born": 1281
+        },
+        {
+          "name": "Henry of Grosmont",
+          "relation": "cousin",
+          "born": 1310
+        },
+        {
+          "name": "Eleanor of Woodstock",
+          "relation": "sister, wife of Reginald II of Guelders",
+          "born": 1318
+        },
+        {
+          "name": "Joan of the Tower",
+          "relation": "sister, wife of David II of Scotland",
+          "born": 1321
+        },
+        {
+          "name": "Robert III of Artois",
+          "relation": "exiled French prince at his court, urging the claim to France",
+          "born": 1287
+        }
+      ]
+    },
+    "strength": "Strong for the West: one common law, sheriffs and royal justices in every shire, the Exchequer, the wool customs and armies raised by contract. But direct taxes and wool subsidies needed Parliament's consent, the king borrowed heavily (Bardi, Peruzzi, William de la Pole), and royal writs did not run in the palatinates (Durham, Chester) or the Welsh March. Edward, 24, had ruled in person since seizing Mortimer in 1330; the war in Scotland was draining him. Ireland's colony was shrinking before Gaelic recovery and Gaelicised lords. William of Hatfield, born December 1336, died early in 1337; Joan was born December 1333 or January 1334; Philippa's birth year is given as c. 1310-1315.",
+    "sources": [
+      "W. M. Ormrod, Edward III (2011)",
+      "J. Sumption, The Hundred Years War I: Trial by Battle (1990)",
+      "M. Prestwich, Plantagenet England 1225-1360 (2005)",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "SCO",
+    "name": "Kingdom of Scotland",
+    "adjective": "Scottish",
+    "capital": "Dumbarton",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "scots",
+    "overlord": null,
+    "ruler": {
+      "name": "David",
+      "regnal": "David II",
+      "house": "Bruce",
+      "born": 1324,
+      "spouse": {
+        "name": "Joan of the Tower",
+        "born": 1321,
+        "house": "Plantagenet"
+      },
+      "children": [],
+      "kin": [
+        {
+          "name": "Robert the Steward",
+          "relation": "nephew and heir presumptive",
+          "born": 1316
+        },
+        {
+          "name": "Sir Andrew Murray of Bothwell",
+          "relation": "Guardian of Scotland, husband of the king's aunt Christian Bruce",
+          "born": 1298
+        },
+        {
+          "name": "Christian Bruce",
+          "relation": "aunt, holding Kildrummy",
+          "born": 1278
+        },
+        {
+          "name": "John Randolph, Earl of Moray",
+          "relation": "cousin, prisoner in England since 1335",
+          "born": 1306
+        },
+        {
+          "name": "Edward Balliol",
+          "relation": "rival king",
+          "born": 1283
+        }
+      ]
+    },
+    "strength": "The king, twelve, had lived in exile at Château Gaillard in Normandy since May 1334; the Bruce party governed through the Guardian Andrew Murray of Bothwell. England held the ceded southern counties and garrisoned Perth, Stirling, Bothwell and Fife for Balliol; Scottish power was the loyalty of a few earls and captains (Murray, Douglas of Liddesdale, the Steward, Dunbar) waging a war of raids and razed castles. Almost no royal revenue: the customs of Berwick and Edinburgh were English. Capital given as Dumbarton, the royal castle that never fell; Scone and Perth were in Balliol's hands. Christian Bruce's birth year is approximate.",
+    "sources": [
+      "R. Nicholson, Scotland: the Later Middle Ages (1974)",
+      "M. Penman, David II, 1329-71 (2004)",
+      "J. Sumption, The Hundred Years War I: Trial by Battle (1990)"
+    ]
+  },
+  {
+    "tag": "BAL",
+    "name": "Kingdom of Scots under Edward Balliol",
+    "adjective": "Balliol",
+    "capital": "Perth",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "scots",
+    "overlord": "ENG",
+    "ruler": {
+      "name": "Edward",
+      "regnal": "Edward Balliol",
+      "house": "Balliol",
+      "born": 1283,
+      "children": [],
+      "kin": [
+        {
+          "name": "Edward III of England",
+          "relation": "overlord to whom he did homage",
+          "born": 1312
+        }
+      ]
+    },
+    "strength": "A client king, crowned at Scone in 1332 after Dupplin Moor, who did homage to Edward III and ceded the southern counties to England by the Treaty of Newcastle (12 June 1334). After the defeat of his northern ally Strathbogie at Culblean (30 November 1335) he depended wholly on English garrisons (Perth, Stirling, Bothwell, the Fife castles) and on his own Galloway; he was unmarried and had no heir. His English-held castles north of the Forth fell to Murray in February-March 1337, and Galloway was raided in April 1337. Birth year approximate.",
+    "sources": [
+      "R. Nicholson, Scotland: the Later Middle Ages (1974)",
+      "M. Penman, David II, 1329-71 (2004)",
+      "A. Beam, The Balliol Dynasty 1210-1364 (2008)"
+    ]
+  },
+  {
+    "tag": "ISL",
+    "name": "Lordship of the Isles",
+    "adjective": "Islesman",
+    "capital": "Finlaggan",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "scottish_gaelic",
+    "overlord": null,
+    "ruler": {
+      "name": "John of Islay",
+      "regnal": "John I, Lord of the Isles",
+      "house": "MacDonald (Clann Domhnaill)",
+      "born": 1305,
+      "children": [],
+      "kin": []
+    },
+    "strength": "A Gaelic sea-lordship with its own galley fleet, council and inauguration at Finlaggan. John styled himself Lord of the Isles (dominus insularum) from 1336 and on 12 September 1336 made his own indenture with Edward Balliol, confirmed by Edward III, receiving the isles and Kintyre for his support. Nominally a Scottish vassal, in practice independent. His marriage to Amy MacRuairi (dispensation June 1337) had not yet taken place. Birth year approximate.",
+    "sources": [
+      "R. Nicholson, Scotland: the Later Middle Ages (1974)",
+      "R. A. McDonald, The Kingdom of the Isles (1997)",
+      "J. Munro and R. W. Munro, Acts of the Lords of the Isles (1986)"
+    ]
+  },
+  {
+    "tag": "TYR",
+    "name": "Kingdom of Tír Eoghain",
+    "adjective": "Tyrone",
+    "capital": "Tullaghoge",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Énrí Ó Néill",
+      "regnal": "Énrí Ó Néill, King of Tír Eoghain",
+      "house": "Ó Néill",
+      "born": null,
+      "children": [],
+      "kin": [
+        {
+          "name": "Áed Remar Ó Néill",
+          "relation": "kinsman and rival claimant, son of King Domhnall (d. 1325)",
+          "born": null
+        }
+      ]
+    },
+    "strength": "Gaelic over-kingship of mid-Ulster, contested since 1325 between Énrí (recognised king 1325-1345) and Áed Remar, son of the late king Domhnall; it gained from the collapse of the earldom of Ulster after 1333. Birth year unknown.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "TCO",
+    "name": "Kingdom of Tír Chonaill",
+    "adjective": "Tyrconnell",
+    "capital": "Kilmacrenan",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Conchobar Ó Domhnaill",
+      "regnal": "Conchobar Ó Domhnaill, King of Tír Chonaill",
+      "house": "Ó Domhnaill",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "King 1333-1342, son of Aodh; overlord of Inishowen and Fermanagh's western neighbours. Birth year unknown.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "FER",
+    "name": "Lordship of Fir Manach",
+    "adjective": "Fermanagh",
+    "capital": "Lisnaskea",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Ruaidhrí Mág Uidhir",
+      "regnal": "Ruaidhrí Mág Uidhir, King of Fir Manach",
+      "house": "Mág Uidhir",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "Lake-country lordship of the Maguires. The king's name (Ruaidhrí, 1327-1338) is from memory of the annals and uncertain. Birth year unknown.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "ORI",
+    "name": "Kingdom of Airgíalla (Oriel)",
+    "adjective": "Oriel",
+    "capital": "Monaghan",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Seoan Mac Mathghamhna",
+      "regnal": "Seoan Mac Mathghamhna, King of Airgíalla",
+      "house": "Mac Mathghamhna",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "Chief of the MacMahons 1331-1342, pressing on the English march of Louth. Birth year unknown.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "BRE",
+    "name": "Kingdom of West Breifne",
+    "adjective": "Breifne",
+    "capital": "Dromahair",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Ualgarg Mór Ó Ruairc",
+      "regnal": "Ualgarg Mór Ó Ruairc, King of Breifne",
+      "house": "Ó Ruairc",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "King 1316-1346. The O'Farrells of Annaly (Longford), formerly under Breifne's overlordship, are folded in here. Birth year unknown.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "EBR",
+    "name": "Kingdom of East Breifne",
+    "adjective": "Breifne",
+    "capital": "Clogh Oughter",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Maol Sheachlainn Ó Raghallaigh",
+      "regnal": "Ó Raghallaigh, King of East Breifne",
+      "house": "Ó Raghallaigh",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "The O'Reillys of Cavan. Who was king in 1337 is uncertain (Maol Sheachlainn is attested c. 1328; Risteard later). Birth year unknown.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "CON",
+    "name": "Kingdom of Connacht",
+    "adjective": "Connacht",
+    "capital": "Cloonfree",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Toirdhealbhach Ó Conchobhair",
+      "regnal": "Toirdhealbhach Ó Conchobhair, King of Connacht",
+      "house": "Ó Conchobhair",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "King 1324-1350 (with a break in 1342-43). After 1333 he contended with the Gaelicised Burkes for the lands of the murdered earl; his kingship was real only in Roscommon and the Sligo plains. Birth year unknown.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "UMA",
+    "name": "Kingdom of Uí Maine",
+    "adjective": "Uí Maine",
+    "capital": "Aughrim",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Ruaidhrí Ó Cellaigh",
+      "regnal": "Ruaidhrí Ó Cellaigh, King of Uí Maine",
+      "house": "Ó Cellaigh",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "The O'Kellys of east Galway and south Roscommon, king c. 1332-1339. Birth year unknown.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "THO",
+    "name": "Kingdom of Thomond",
+    "adjective": "Thomond",
+    "capital": "Ennis",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Muirchertach Ó Briain",
+      "regnal": "Muirchertach Ó Briain, King of Thomond",
+      "house": "Ó Briain",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "King 1317-1343 of the Clann Tairdelbaig; after the Ó Briain victory at Dysert O'Dea (1318) English Thomond collapsed, and Bunratty was destroyed in 1332. Birth year unknown.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "DSM",
+    "name": "Kingdom of Desmond (MacCarthy Mór)",
+    "adjective": "Desmond",
+    "capital": "Pallis",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Cormac Mac Cárthaigh Mór",
+      "regnal": "Cormac mac Domhnaill Óig, Mac Cárthaigh Mór",
+      "house": "Mac Cárthaigh",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "King of Desmond 1325-1359, overlord of the MacCarthy Reagh and other south Munster septs, in uneasy balance with the FitzGerald earl of Desmond. Birth year unknown.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "LEI",
+    "name": "Kingdom of Leinster (MacMurrough)",
+    "adjective": "Leinster",
+    "capital": "Ferns",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Domhnall mac Airt Mac Murchadha Caomhánach",
+      "regnal": "Domhnall mac Airt, King of Leinster",
+      "house": "Mac Murchadha Caomhánach",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "MacMurrough kingship of the Leinster uplands (Ferns, the Blackstairs), drawing a fee from the Dublin government to keep the peace; reign dates 1323-1338 from the king lists. Birth year unknown.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "OFA",
+    "name": "Uí Fhailghe (O'Connor Faly)",
+    "adjective": "Offaly",
+    "capital": "Croghan Hill",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Ó Conchobhair Failghe",
+      "regnal": "Ó Conchobhair Failghe (name uncertain)",
+      "house": "Ó Conchobhair Failghe",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "Midland sept raiding the Kildare march; the chief's name in 1337 is not known to us.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "OMR",
+    "name": "Laois (O'More)",
+    "adjective": "Laois",
+    "capital": "Dunamase",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Ó Mórdha",
+      "regnal": "Ó Mórdha (name uncertain)",
+      "house": "Ó Mórdha",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "Midland sept that had taken Dunamase and much of Laois from the English lords; the chief's name in 1337 is not known to us.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "OBR",
+    "name": "The Wicklow mountains (O'Byrne and O'Toole)",
+    "adjective": "Wicklow",
+    "capital": "Glenmalure",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Ó Broin",
+      "regnal": "Ó Broin (name uncertain)",
+      "house": "Ó Broin",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "The O'Byrnes and O'Tooles of the mountains south of Dublin, raiding the Pale; an aggregate of two septs. The chief's name in 1337 is not known to us.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "ELY",
+    "name": "Éile (O'Carroll)",
+    "adjective": "Ely",
+    "capital": "Birr",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "catholic",
+    "primary_culture": "irish",
+    "overlord": null,
+    "ruler": {
+      "name": "Ó Cearbhaill",
+      "regnal": "Ó Cearbhaill (name uncertain)",
+      "house": "Ó Cearbhaill",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "The O'Carrolls of Éile (south Offaly, north Tipperary), with the O'Kennedys of Ormond pressing on the Butler lands; the chief's name in 1337 is not known to us.",
+    "sources": [
+      "A. Cosgrove (ed.), A New History of Ireland II: Medieval Ireland 1169-1534 (1987)",
+      "Dictionary of Irish Biography (Royal Irish Academy), entries for the kings named",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "FRA",
+    "name": "Kingdom of France",
+    "adjective": "French",
+    "capital": "Paris",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "religion": "catholic",
+    "primary_culture": "french",
+    "overlord": null,
+    "ruler": {
+      "name": "Philip",
+      "regnal": "Philip VI",
+      "house": "Valois",
+      "born": 1293,
+      "spouse": {
+        "name": "Joan of Burgundy ('the Lame')",
+        "born": 1293,
+        "house": "Burgundy (Capetian)"
+      },
+      "children": [
+        {
+          "name": "John, Duke of Normandy",
+          "born": 1319
+        },
+        {
+          "name": "Philip",
+          "born": 1336
+        }
+      ],
+      "kin": [
+        {
+          "name": "Charles II, Count of Alençon",
+          "relation": "brother",
+          "born": 1297
+        },
+        {
+          "name": "Bonne of Luxembourg",
+          "relation": "daughter-in-law, wife of John",
+          "born": 1315
+        },
+        {
+          "name": "Odo IV, Duke of Burgundy",
+          "relation": "brother-in-law",
+          "born": 1295
+        },
+        {
+          "name": "Robert III of Artois",
+          "relation": "brother-in-law, banished 1332, at Edward III's court",
+          "born": 1287
+        },
+        {
+          "name": "Joan II of Navarre",
+          "relation": "cousin, set aside in 1328 (heir general of Louis X)",
+          "born": 1312
+        },
+        {
+          "name": "Edward III of England",
+          "relation": "cousin, set aside in 1328 (grandson of Philip IV through Isabella)",
+          "born": 1312
+        },
+        {
+          "name": "Charles of Navarre (Charles the Bad)",
+          "relation": "cousin's son, heir to Joan II's claim",
+          "born": 1332
+        }
+      ]
+    },
+    "strength": "Rich and prestigious but thin in reach. The royal domain covered most of the north, Champagne and Languedoc through baillis and sénéchaux, yet the great fiefs (Guyenne, Brittany, Flanders, Burgundy, Foix-Béarn, Armagnac) ran their own affairs, and the king could not tax without bargaining with assemblies, towns and lords case by case; there was no standing army until 1445. Philip's title, chosen by the barons in 1328 over Edward III and Joan of Navarre, was new. In 1336 he moved the crusade fleet from Marseille to the Norman ports and in December demanded the surrender of Robert of Artois from Edward; the confiscation of Gascony came on 24 May 1337.",
+    "sources": [
+      "J. Sumption, The Hundred Years War I: Trial by Battle (1990)",
+      "R. Cazelles, La société politique et la crise de la royauté sous Philippe de Valois (1958)",
+      "J. Favier, La guerre de Cent Ans (1980)",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "BRT",
+    "name": "Duchy of Brittany",
+    "adjective": "Breton",
+    "capital": "Nantes",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "breton",
+    "overlord": "FRA",
+    "ruler": {
+      "name": "John",
+      "regnal": "John III",
+      "house": "Dreux (Brittany)",
+      "born": 1286,
+      "spouse": {
+        "name": "Joan of Savoy",
+        "born": 1310,
+        "house": "Savoy"
+      },
+      "children": [],
+      "kin": [
+        {
+          "name": "John of Montfort",
+          "relation": "half-brother and claimant",
+          "born": 1295
+        },
+        {
+          "name": "Joan of Penthièvre",
+          "relation": "niece (daughter of his full brother Guy, d. 1331) and favoured heir",
+          "born": 1319
+        },
+        {
+          "name": "Charles of Blois",
+          "relation": "Joan's betrothed (married 4 June 1337), nephew of Philip VI",
+          "born": 1319
+        }
+      ]
+    },
+    "strength": "A great fief: the duke did simple homage, held his own parlement, coined money and taxed through his own estates, and was also Earl of Richmond in England. Childless, John III left the succession open between his niece Joan of Penthièvre and his half-brother John of Montfort, the cause of the war of 1341.",
+    "sources": [
+      "J. Sumption, The Hundred Years War I: Trial by Battle (1990)",
+      "M. Jones, Ducal Brittany 1364-1399 (1970)",
+      "J.-P. Leguay and H. Martin, Fastes et malheurs de la Bretagne ducale (1982)"
+    ]
+  },
+  {
+    "tag": "BUR",
+    "name": "Duchy of Burgundy",
+    "adjective": "Burgundian",
+    "capital": "Dijon",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "burgundian",
+    "overlord": "FRA",
+    "ruler": {
+      "name": "Odo",
+      "regnal": "Odo IV",
+      "house": "Burgundy (Capetian)",
+      "born": 1295,
+      "spouse": {
+        "name": "Joan III, Countess of Burgundy and Artois",
+        "born": 1308,
+        "house": "Burgundy (Capetian)"
+      },
+      "children": [
+        {
+          "name": "Philip",
+          "born": 1323
+        }
+      ],
+      "kin": [
+        {
+          "name": "Joan of Burgundy",
+          "relation": "sister, Queen of France",
+          "born": 1293
+        }
+      ]
+    },
+    "strength": "Peer of France and the king's brother-in-law, with a well-run duchy (chambre des comptes at Dijon, baillis). Through his wife he held the imperial County of Burgundy, where Jean de Chalon-Arlay and Henri de Faucogney led the barons in arms against him in 1336-37, and the County of Artois inside the kingdom (given here as a French lordship).",
+    "sources": [
+      "J. Sumption, The Hundred Years War I: Trial by Battle (1990)",
+      "J. Richard, Les ducs de Bourgogne et la formation du duché (1954)",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "FLA",
+    "name": "County of Flanders",
+    "adjective": "Flemish",
+    "capital": "Bruges",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "flemish",
+    "overlord": "FRA",
+    "ruler": {
+      "name": "Louis",
+      "regnal": "Louis I (of Nevers)",
+      "house": "Dampierre",
+      "born": 1304,
+      "spouse": {
+        "name": "Margaret of France",
+        "born": 1310,
+        "house": "Capet"
+      },
+      "children": [
+        {
+          "name": "Louis (of Male)",
+          "born": 1330
+        }
+      ],
+      "kin": [
+        {
+          "name": "Yolande of Flanders, Lady of Cassel",
+          "relation": "cousin",
+          "born": 1326
+        }
+      ]
+    },
+    "strength": "The weakest prince at home: restored by French arms at Cassel (1328), Count Louis depended on Philip VI against his own subjects. Ghent, Bruges and Ypres, the Three Members, governed themselves and their hinterlands and lived from English wool, which Edward III embargoed on 12 August 1336; the count's arrest of English merchants that autumn showed where he stood. Walloon Flanders (Lille, Douai, Orchies) had been royal since 1312; Imperial Flanders (Aalst, Waas, the Four Ambachten) was held of the Empire.",
+    "sources": [
+      "J. Sumption, The Hundred Years War I: Trial by Battle (1990)",
+      "D. Nicholas, Medieval Flanders (1992)",
+      "W. Prevenier and W. Blockmans, The Burgundian Netherlands (1986)"
+    ]
+  },
+  {
+    "tag": "DAU",
+    "name": "Dauphiné of Viennois",
+    "adjective": "Dauphinois",
+    "capital": "Grenoble",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "arpitan",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Humbert",
+      "regnal": "Humbert II",
+      "house": "La Tour-du-Pin",
+      "born": 1312,
+      "spouse": {
+        "name": "Marie des Baux",
+        "born": null,
+        "house": "Baux"
+      },
+      "children": [],
+      "kin": []
+    },
+    "strength": "An imperial principality outside the kingdom, rich in Alpine tolls but deep in debt; its estates and the Briançonnais communities bargained hard (charter of the escartons 1343). Humbert II, childless since his son Andrew died in 1335, sold the succession to the French crown in 1349. Recurrent war with Savoy.",
+    "sources": [
+      "A. Lemonde, Le temps des libertés en Dauphiné (2002)",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "VLT",
+    "name": "Counties of Valentinois and Diois",
+    "adjective": "Valentinois",
+    "capital": "Crest",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "vivaro_alpine",
+    "overlord": null,
+    "empire": true,
+    "ruler": {
+      "name": "Aymar",
+      "regnal": "Aymar V of Poitiers, Count of Valentinois and Diois",
+      "house": "Poitiers-Valentinois",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "Small imperial counties of the house of Poitiers, at feud with the bishops of Valence and Die and squeezed between the Dauphin and the papacy. The count's identity (Aymar V, d. 1339) is from memory and uncertain.",
+    "sources": [
+      "J. Chevalier, Essai historique sur l'église et la ville de Die (1888-1909)"
+    ]
+  },
+  {
+    "tag": "CAS",
+    "name": "Crown of Castile",
+    "adjective": "Castilian",
+    "capital": "Burgos",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "castilian",
+    "overlord": null,
+    "ruler": {
+      "name": "Alfonso",
+      "regnal": "Alfonso XI",
+      "house": "Burgundy-Ivrea (Castile)",
+      "born": 1311,
+      "spouse": {
+        "name": "Maria of Portugal",
+        "born": 1313,
+        "house": "Burgundy (Portugal)"
+      },
+      "children": [
+        {
+          "name": "Peter",
+          "born": 1334
+        }
+      ],
+      "kin": [
+        {
+          "name": "Leonor de Guzmán",
+          "relation": "mistress, mother of his illegitimate sons",
+          "born": 1310
+        },
+        {
+          "name": "Pedro Alfonso",
+          "relation": "illegitimate son (Leonor de Guzmán)",
+          "born": 1330
+        },
+        {
+          "name": "Sancho Alfonso",
+          "relation": "illegitimate son (Leonor de Guzmán)",
+          "born": 1331
+        },
+        {
+          "name": "Henry (Enrique) of Trastámara",
+          "relation": "illegitimate son (Leonor de Guzmán), twin of Fadrique",
+          "born": 1334
+        },
+        {
+          "name": "Fadrique Alfonso",
+          "relation": "illegitimate son (Leonor de Guzmán)",
+          "born": 1334
+        },
+        {
+          "name": "Fernando Alfonso",
+          "relation": "illegitimate son (Leonor de Guzmán)",
+          "born": 1336
+        },
+        {
+          "name": "Leonor of Castile",
+          "relation": "sister, dowager Queen of Aragon",
+          "born": 1307
+        },
+        {
+          "name": "Juan Manuel, Prince of Villena",
+          "relation": "cousin, in revolt",
+          "born": 1282
+        },
+        {
+          "name": "Juan Núñez III de Lara",
+          "relation": "magnate, submitted at Lerma 1336",
+          "born": 1314
+        },
+        {
+          "name": "Luis de la Cerda",
+          "relation": "head of the senior line set aside in 1275-84",
+          "born": 1291
+        }
+      ]
+    },
+    "strength": "A strong king at 25 after a ruinous minority: he had killed or broken the regency magnates (Juan el Tuerto 1326, Juan Alfonso de Haro 1334) and in 1336 besieged Juan Núñez de Lara in Lerma while Juan Manuel was in revolt. Royal power rested on the cities' militias and Cortes grants, the masterships of the military orders he could steer, and his favourites; great lords, the orders and the archbishops held much of the Meseta and the south. At war with Portugal since 1336; bound by the truce of 1334 with Granada and the Marinids, who had taken Gibraltar in 1333. Capital given as Burgos (the court was itinerant; Seville and Valladolid were as often its seat). Birth years of the illegitimate sons are approximate.",
+    "sources": [
+      "J. F. O'Callaghan, The Gibraltar Crusade: Castile and the Battle for the Strait (2011)",
+      "J. N. Hillgarth, The Spanish Kingdoms 1250-1516, vol. I (1976)",
+      "Crónica de Alfonso XI",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "ARA",
+    "name": "Crown of Aragon",
+    "adjective": "Aragonese",
+    "capital": "Barcelona",
+    "realm_type": "parliamentary",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "catalan",
+    "overlord": null,
+    "ruler": {
+      "name": "Peter",
+      "regnal": "Peter IV",
+      "house": "Barcelona",
+      "born": 1319,
+      "children": [],
+      "kin": [
+        {
+          "name": "James, Count of Urgell",
+          "relation": "brother and heir presumptive",
+          "born": 1321
+        },
+        {
+          "name": "Constance of Aragon",
+          "relation": "sister, Queen of Majorca",
+          "born": 1318
+        },
+        {
+          "name": "Ferdinand, Marquis of Tortosa",
+          "relation": "half-brother, in Castile with his mother",
+          "born": 1329
+        },
+        {
+          "name": "John",
+          "relation": "half-brother, in Castile with his mother",
+          "born": 1330
+        },
+        {
+          "name": "Leonor of Castile",
+          "relation": "stepmother, sister of Alfonso XI",
+          "born": 1307
+        },
+        {
+          "name": "Peter, Count of Ribagorza and Empúries",
+          "relation": "uncle",
+          "born": 1305
+        },
+        {
+          "name": "Ramon Berenguer, Count of Prades",
+          "relation": "uncle",
+          "born": 1308
+        },
+        {
+          "name": "Maria of Navarre",
+          "relation": "betrothed (married 23 July 1338)",
+          "born": 1329
+        }
+      ]
+    },
+    "strength": "King since January 1336, aged 17. His realms were bound by pacts: the Corts of Aragon, Catalonia and Valencia granted money only for redress of grievances, the Aragonese nobility had its Justicia and the memory of the Union, and the cities (Barcelona's Consell de Cent) ran themselves. He was already stripping his stepmother Leonor and her sons of the lands his father had given them (they fled to Castile), and pressing James III of Majorca for homage. Sardinia (Cagliari, Sassari) was half-conquered and is left to the centre region.",
+    "sources": [
+      "J. N. Hillgarth, The Spanish Kingdoms 1250-1516, vol. I (1976)",
+      "T. N. Bisson, The Medieval Crown of Aragon (1986)",
+      "Crònica de Pere el Cerimoniós",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "MAJ",
+    "name": "Kingdom of Majorca",
+    "adjective": "Majorcan",
+    "capital": "Perpignan",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "catalan",
+    "overlord": "ARA",
+    "ruler": {
+      "name": "James",
+      "regnal": "James III",
+      "house": "Barcelona (Majorca)",
+      "born": 1315,
+      "spouse": {
+        "name": "Constance of Aragon",
+        "born": 1318,
+        "house": "Barcelona"
+      },
+      "children": [
+        {
+          "name": "James",
+          "born": 1336
+        }
+      ],
+      "kin": [
+        {
+          "name": "Philip of Majorca",
+          "relation": "uncle, former regent (1324-29)",
+          "born": 1288
+        }
+      ]
+    },
+    "strength": "A small, rich realm in pieces: the Balearics, Roussillon-Cerdagne and, held of France, Montpellier and the Carladès. Its kings owed homage to Aragon (1279); James III delayed doing it to Peter IV until 1339 and was dispossessed in 1343-44. Revenue from Perpignan's cloth and the Majorcan trade, little military weight. Residence mostly at Perpignan.",
+    "sources": [
+      "J. N. Hillgarth, The Spanish Kingdoms 1250-1516, vol. I (1976)",
+      "D. Abulafia, A Mediterranean Emporium: the Catalan Kingdom of Majorca (1994)",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "NAV",
+    "name": "Kingdom of Navarre",
+    "adjective": "Navarrese",
+    "capital": "Pamplona",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "navarrese",
+    "overlord": null,
+    "ruler": {
+      "name": "Joan",
+      "regnal": "Joan II",
+      "house": "Évreux (Capetian)",
+      "born": 1312,
+      "female": true,
+      "spouse": {
+        "name": "Philip of Évreux (Philip III of Navarre, co-ruler)",
+        "born": 1306,
+        "house": "Évreux"
+      },
+      "children": [
+        {
+          "name": "Joan",
+          "born": 1326,
+          "female": true
+        },
+        {
+          "name": "Maria",
+          "born": 1329,
+          "female": true
+        },
+        {
+          "name": "Blanche",
+          "born": 1331,
+          "female": true
+        },
+        {
+          "name": "Charles",
+          "born": 1332
+        },
+        {
+          "name": "Philip",
+          "born": 1333
+        },
+        {
+          "name": "Agnes",
+          "born": 1334,
+          "female": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "Philip VI of France",
+          "relation": "cousin",
+          "born": 1293
+        }
+      ]
+    },
+    "strength": "A small Pyrenean kingdom whose Capetian queen and her husband, also Count of Évreux, ruled from Normandy and Paris through governors and the Cortes, which had made them swear the fueros (1329). Joan's claim to France and Champagne had been bought off in 1328 with Angoulême, Mortain and Longueville. The couple were in Navarre from April 1336 to October 1337. Philip's birth year is given as c. 1333.",
+    "sources": [
+      "J. N. Hillgarth, The Spanish Kingdoms 1250-1516, vol. I (1976)",
+      "B. Leroy, La Navarre au Moyen Âge (1984)",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "POR",
+    "name": "Kingdom of Portugal",
+    "adjective": "Portuguese",
+    "capital": "Lisbon",
+    "realm_type": "feudal",
+    "succession": "male_preference",
+    "religion": "catholic",
+    "primary_culture": "portuguese",
+    "overlord": null,
+    "ruler": {
+      "name": "Afonso",
+      "regnal": "Afonso IV",
+      "house": "Burgundy (Portugal)",
+      "born": 1291,
+      "spouse": {
+        "name": "Beatrice of Castile",
+        "born": 1293,
+        "house": "Burgundy-Ivrea (Castile)"
+      },
+      "children": [
+        {
+          "name": "Maria, Queen of Castile",
+          "born": 1313,
+          "female": true
+        },
+        {
+          "name": "Peter",
+          "born": 1320
+        },
+        {
+          "name": "Leonor",
+          "born": 1328,
+          "female": true
+        }
+      ],
+      "kin": [
+        {
+          "name": "Pedro Afonso, Count of Barcelos",
+          "relation": "half-brother",
+          "born": 1287
+        },
+        {
+          "name": "Constanza Manuel",
+          "relation": "Peter's betrothed, daughter of Juan Manuel, held by Alfonso XI at Toro",
+          "born": 1316
+        }
+      ]
+    },
+    "strength": "Compact and comparatively well governed: Afonso IV had won a civil war against his father (1319-24), the crown kept the military orders and the bishops in hand, the Cortes met often and royal inquiries (inquirições) checked noble usurpations. At war with Castile since 1336 over Alfonso XI's treatment of his daughter Maria and the detention of Constanza Manuel.",
+    "sources": [
+      "J. N. Hillgarth, The Spanish Kingdoms 1250-1516, vol. I (1976)",
+      "A. H. de Oliveira Marques, História de Portugal I (1972)",
+      "B. Vasconcelos e Sousa, D. Afonso IV (2005)",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "GRA",
+    "name": "Nasrid Emirate of Granada",
+    "adjective": "Granadan",
+    "capital": "Granada",
+    "realm_type": "household",
+    "succession": "agnatic",
+    "religion": "sunni",
+    "primary_culture": "andalusi",
+    "overlord": null,
+    "ruler": {
+      "name": "Yusuf",
+      "regnal": "Yusuf I",
+      "house": "Nasrid",
+      "born": 1318,
+      "children": [],
+      "kin": [
+        {
+          "name": "Fatima bint al-Ahmar",
+          "relation": "grandmother and adviser",
+          "born": 1260
+        },
+        {
+          "name": "Faraj",
+          "relation": "half-brother",
+          "born": null
+        },
+        {
+          "name": "Ismail",
+          "relation": "half-brother",
+          "born": null
+        }
+      ]
+    },
+    "strength": "Sultan since his brother Muhammad IV's murder in August 1333, aged 15, ruling through the hajib Ridwan and his grandmother Fatima. Granada's strength was its fortified frontier, its dense irrigated economy and the North African Volunteers of the Faith; the sultan's household troops and appointed governors made him stronger at home than a Christian king, but he leaned on the Marinids, who held Algeciras, Ronda, Marbella and (since 1333) Gibraltar. Bound by the four-year truce of Fez (26 February 1334) with Castile and the Marinids. No children yet (Muhammad V b. 1339).",
+    "sources": [
+      "J. F. O'Callaghan, The Gibraltar Crusade: Castile and the Battle for the Strait (2011)",
+      "L. P. Harvey, Islamic Spain 1250-1500 (1990)",
+      "R. Arié, L'Espagne musulmane au temps des Nasrides (1973)",
+      "Wikipedia articles on the rulers named (birth dates and children checked December 2026)"
+    ]
+  },
+  {
+    "tag": "LAN",
+    "name": "Lanzarote",
+    "adjective": "Canarian",
+    "capital": "Zonzamas",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "canarian_folk",
+    "primary_culture": "canarian",
+    "overlord": null,
+    "ruler": {
+      "name": "Unknown",
+      "regnal": "Chief of the Majos of Lanzarote (name unrecorded)",
+      "house": "Majos of Lanzarote",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "Neolithic island society; Lancelotto Malocello's Genoese stay (c. 1312-c. 1335) had ended. No ruler of 1337 is recorded; the polity exists because each island was a separate society until the conquest (1402-1496).",
+    "sources": [
+      "E. Aznar Vallejo, La integración de las Islas Canarias en la Corona de Castilla (1983)",
+      "A. Tejera Gaspar, Los cuatro viajes de Colón y las Islas Canarias (1998)"
+    ]
+  },
+  {
+    "tag": "FUE",
+    "name": "Fuerteventura",
+    "adjective": "Canarian",
+    "capital": "Maxorata",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "canarian_folk",
+    "primary_culture": "canarian",
+    "overlord": null,
+    "ruler": {
+      "name": "Unknown",
+      "regnal": "Chief of the Majoreros (name unrecorded)",
+      "house": "Majoreros",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "Island divided between the kingdoms of Maxorata and Jandía. No ruler of 1337 is recorded; the polity exists because each island was a separate society until the conquest (1402-1496).",
+    "sources": [
+      "E. Aznar Vallejo, La integración de las Islas Canarias en la Corona de Castilla (1983)",
+      "A. Tejera Gaspar, Los cuatro viajes de Colón y las Islas Canarias (1998)"
+    ]
+  },
+  {
+    "tag": "GCA",
+    "name": "Gran Canaria",
+    "adjective": "Canarian",
+    "capital": "Gáldar",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "canarian_folk",
+    "primary_culture": "canarian",
+    "overlord": null,
+    "ruler": {
+      "name": "Unknown",
+      "regnal": "Chief of the Canarios (name unrecorded)",
+      "house": "Canarios",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "The most populous island, ruled from Gáldar and Telde by guanartemes and faycanes. No ruler of 1337 is recorded; the polity exists because each island was a separate society until the conquest (1402-1496).",
+    "sources": [
+      "E. Aznar Vallejo, La integración de las Islas Canarias en la Corona de Castilla (1983)",
+      "A. Tejera Gaspar, Los cuatro viajes de Colón y las Islas Canarias (1998)"
+    ]
+  },
+  {
+    "tag": "TFE",
+    "name": "Tenerife",
+    "adjective": "Canarian",
+    "capital": "Taoro",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "canarian_folk",
+    "primary_culture": "canarian",
+    "overlord": null,
+    "ruler": {
+      "name": "Unknown",
+      "regnal": "Chief of the Guanches (name unrecorded)",
+      "house": "Guanches",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "Nine menceyatos; Taoro the strongest. No ruler of 1337 is recorded; the polity exists because each island was a separate society until the conquest (1402-1496).",
+    "sources": [
+      "E. Aznar Vallejo, La integración de las Islas Canarias en la Corona de Castilla (1983)",
+      "A. Tejera Gaspar, Los cuatro viajes de Colón y las Islas Canarias (1998)"
+    ]
+  },
+  {
+    "tag": "GOM",
+    "name": "La Gomera",
+    "adjective": "Canarian",
+    "capital": "Mulagua",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "canarian_folk",
+    "primary_culture": "canarian",
+    "overlord": null,
+    "ruler": {
+      "name": "Unknown",
+      "regnal": "Chief of the Gomeros (name unrecorded)",
+      "house": "Gomeros",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "Four bands (Agana, Hipalán, Mulagua, Orone). No ruler of 1337 is recorded; the polity exists because each island was a separate society until the conquest (1402-1496).",
+    "sources": [
+      "E. Aznar Vallejo, La integración de las Islas Canarias en la Corona de Castilla (1983)",
+      "A. Tejera Gaspar, Los cuatro viajes de Colón y las Islas Canarias (1998)"
+    ]
+  },
+  {
+    "tag": "LPA",
+    "name": "La Palma",
+    "adjective": "Canarian",
+    "capital": "Tedote",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "canarian_folk",
+    "primary_culture": "canarian",
+    "overlord": null,
+    "ruler": {
+      "name": "Unknown",
+      "regnal": "Chief of the Benahoaritas (name unrecorded)",
+      "house": "Benahoaritas",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "About twelve cantons; Tedote and Aceró (the Caldera) among them. No ruler of 1337 is recorded; the polity exists because each island was a separate society until the conquest (1402-1496).",
+    "sources": [
+      "E. Aznar Vallejo, La integración de las Islas Canarias en la Corona de Castilla (1983)",
+      "A. Tejera Gaspar, Los cuatro viajes de Colón y las Islas Canarias (1998)"
+    ]
+  },
+  {
+    "tag": "HIE",
+    "name": "El Hierro",
+    "adjective": "Canarian",
+    "capital": "Echedo",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "religion": "canarian_folk",
+    "primary_culture": "canarian",
+    "overlord": null,
+    "ruler": {
+      "name": "Unknown",
+      "regnal": "Chief of the Bimbaches (name unrecorded)",
+      "house": "Bimbaches",
+      "born": null,
+      "children": [],
+      "kin": []
+    },
+    "strength": "Smallest and poorest island. No ruler of 1337 is recorded; the polity exists because each island was a separate society until the conquest (1402-1496).",
+    "sources": [
+      "E. Aznar Vallejo, La integración de las Islas Canarias en la Corona de Castilla (1983)",
+      "A. Tejera Gaspar, Los cuatro viajes de Colón y las Islas Canarias (1998)"
+    ]
+  }
+]
