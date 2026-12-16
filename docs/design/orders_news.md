@@ -1,221 +1,198 @@
 # Orders and news: the court as a place, couriers and standing instructions (PLAN.md §5.6)
 
 Status: design (RD5). Owner: see `docs/agents/REGISTRY.md`. Research: `docs/research/rule_and_information.md` §A.
-Builds on characters, campaigning (seasons), the realm (seats, grip, loyalty terms) and armies by source. Last in
-the Phase 6b order, because it changes how every other system is commanded.
+Builds on characters, campaigning, the realm and armies by source.
 
 ## Goal
 
-The ruler is a person in a place. Orders leave the court at the speed of a rider or a ship. News comes back the
-same way. A distant army acts on its last instructions and its commander's judgement, and a distant place is seen as
-it was when the last report left it. Kings governed by being seen, so where the court stands matters. The AI obeys
-the same rules, and every delay is a travel time on the map.
+The ruler is a person in a place. Orders and news travel at the speed of a rider or a ship. A distant army acts on
+its last instructions and its commander's judgement, and a distant place is seen as it was when the last report
+left it. Where the court stands matters. The AI obeys the same rules.
 
 ## Model
 
 ### The court
 
-- `Country.Court` is the province where the ruler is: the capital at the start. Commands leave from there and news
-  arrives there.
-- **The king with his army.** A ruler who commands an army carries the court with him. Orders to that army are
-  immediate and orders home are slow, which is why kings going abroad left a keeper of the realm (lieutenants,
-  below).
-- **Moving the court** (`MoveCourtCmd`): the household travels at `court_km_per_day` (about 25 km a day).
+`Country.Court` is the province where the ruler is; at the start, the capital.
+
+- **With the army.** A ruler who commands an army carries the court with him. Orders to that army are immediate,
+  and orders home are slow.
+- **Moving.** `MoveCourtCmd` moves the household of about 500 people at `court_km_per_day` = 24 (Edward III
+  averaged 15 miles a day with his baggage).
 - **Presence** (needs the realm):
-  - The court counts as a crown seat for grip once it has stayed `court_settle_days` (7), fading over
-    `court_fade_days` (60) after it leaves.
-  - A lord whose seat is within `visit_days` (2) of a settled court gets "The king came to us (1342)",
-    +`visit_loyalty` (10), fading over 5 years.
-  - Five years into a reign, a lord never visited gets "Has not seen the king", up to −`neglect_loyalty` (8),
-    larger with distance.
-  - The household of `court_men` (about 500) eats where it stays, and long stays breed grievance (purveyance).
-- **The capital** holds the treasury and archive: while the court is there, tax collection gets
-  `capital_admin_bonus` (+5%). Stay where the machinery is, or ride out to be seen.
+  - A court settled for 7 days is a crown seat for grip; the effect fades over 60 days after it leaves.
+  - Lords whose seats lie within 2 courier days of it get "The king came to us (1342)": +10, fading over 5 years.
+  - Five years into a reign, unvisited lords get "Has not seen the king": down to −8, more with distance.
+  - The household eats where it stays, and long stays breed grievances.
+- **The capital.** The treasury and archive stay there, so the capital gives +5% tax collection
+  (`capital_admin_bonus`) while the court is present. The choice is the period's own: stay with the machinery, or
+  ride out to be seen.
 
 ### Which commands travel
 
 | Class | Commands | Version |
 |---|---|---|
-| At once | declare war; loans and budget; hiring or building in the court's province; anything aimed within `instant_days` (1 courier day) | v1 |
-| To the target | army orders (`MoveArmy`, `SetStance`, `Split`, `Merge`, `Disband`, `AssignCommander`; the new commander also travels); `Recruit` in a province (a commission of array) | v1 |
-| To the target | `Build` elsewhere; grants and confiscations (the writ, and the sheriff who enforces it); summons and objectives to lords; appointments (the appointee travels) | v2 |
-| Both ways | diplomacy: an envoy carries the offer and brings back the answer | v2 |
+| At once | declare war; loans and budget; hiring or building in the court's province; anything within 1 courier day | v1 |
+| To the target | army orders: `MoveArmy`, `SetStance`, `Split`, `Merge`, `Disband`, `AssignCommander` (the commander also travels); `Recruit` | v1 |
+| To the target | `Build` elsewhere; grants and confiscations; lords' summons (plus 40 days' notice); appointments (the appointee travels) | v2 |
+| Both ways | diplomacy by envoy | v2 |
 
 ### Delay
 
 `CourierDays(country, province)` is a Dijkstra search from the court over land provinces and sea zones.
-- **Land edge:** `NeighborDays × army_km_per_day / courier_km_per_day` (19/35 ≈ 0.54).
-  - Season: half the army's mud and snow loss.
-  - Enemy-controlled land: × `courier_hostile` (2).
-  - Relay posts: realms with relays (Mamluk- and Ottoman-like types; a later reform elsewhere) ride
-    `relay_km_per_day` (about 150) on their own land.
-- **Sea:** boarding costs `port_wait_days` (2 in summer, 6 in winter). Sea edges cost
-  `CenterDistance × km_per_pixel / ship_km_per_day` (about 60 a day, as in the disease system), ×
-  `sea_winter_factor` (2) in the closed season.
-- **Arrival:** today + `ceil(days)` to the target's province when sent, + 1 for an army on the move.
-- **Express:** an option per order, about twice routine speed for `express_cost` per 100 km.
-- **Scale:** a land province is about 72 km across. A courier crosses one in about 2 days and an army in about 4.
-  An England-sized realm (about 30 provinces) is 5–10 courier days end to end.
+
+- **Land edges:** `NeighborDays × 19 / 35`, for a courier riding 35 km a day (the routine 20–25 miles).
+  - Winter: ×1.25.
+  - Enemy-controlled land: ×2.
+  - Realms with a relay post (Mamluk- and Ottoman-like types; a later reform elsewhere) ride 160 km a day on their
+    own land.
+- **Sea:** boarding takes 3 days (up to 14 waiting for wind). Sea edges run at 60 km a day, ×2 in winter.
+- **Arrival:** `ceil(days)`, plus 1 day for an army on the move.
+- **Express:** an order can go by express rider at 66 km a day, for `express_cost` per 100 km.
+
+A courier crosses a province (about 72 km) in 2 days, and an England-sized realm in 5–10.
 
 ### Standing instructions and discretion
 
-Every army has an `Instruction`. Its commander carries it out on the spot, at once, with true local information:
-he is there, and the ruler is not.
-- **Hold** (default for player armies away from the court): stay. Fight attackers judged weaker, and fall back from
-  stronger ones toward the nearest own fortress or the court.
-- **March** (what a move order becomes): go there, then Hold.
-- **Free hand** in an area (anchor and radius in days; default for AI armies): the existing AI operational logic,
-  limited to the area.
-- v2: Defend area, Raid area, Besiege.
+Every army has an `Instruction`. Its commander carries it out on the spot, at once, with true local information.
 
-**Judgement.** The commander sees the odds as `true ratio × exp(ε)`, with σ = `judgement_sigma × (10 −
-leadership) / 5`. Bold and timid traits move his threshold for battle. Lords' contingents also weigh loyalty
-("objectives, not orders", `armies.md`).
+- **Hold** (default for player armies away from the court): stay, fight weaker attackers, and fall back from
+  stronger ones toward a fortress or the court.
+- **March** (what a move order becomes): go to the target, then Hold.
+- **Free hand** within an anchor and radius (default for AI armies): the existing AI operational logic, limited to
+  the area. This was the period's norm: Grosmont in 1345 was told "if there is war, do the best you can".
 
-**Failed orders.** An order that arrives and cannot be carried out falls back to Hold and sends a report home.
+A commander sees the odds as `true ratio × exp(ε)`, with σ = `judgement_sigma × (10 − leadership) / 5`. Bold and
+timid traits shift his threshold, and lords' contingents also weigh loyalty (`armies.md`). An order that can no
+longer be carried out falls back to Hold and reports home.
 
 ### News
 
-- Every message carries an **origin province**. The player learns of it on `Known = Day + CourierDays(player,
-  origin)`.
-  - Own commanders' and officials' reports ride at courier speed.
-  - Foreign news comes with merchants at `rumour_speed` (0.7 of courier speed).
-  - News of the court itself is immediate.
-- Own armies **report** after a battle, a siege's end, arrival, or a failed order, and weekly.
-- **The map** draws armies more than `fog_days` (3) from the court at their last reported position, with the
-  report's age ("12d"). Own armies show a ghost of their estimated position along the ordered route.
-- v2: occupation as of the last report.
-- v2 **rumours**: with a small chance per battle or death, the first report is wrong (wrong winner, a death that did
-  not happen) and a later report corrects it, at the research's rate.
+Every message has an origin province, and the player learns of it on `Known = Day + CourierDays(player, origin) ×
+f`:
+- Own commanders' and officials' reports: f = 1.
+- Foreign news: f = 1/0.8. Datini letters averaged about 28 km a day once waits are counted, and they carry a
+  log-normal spread (σ 0.4), since the slowest letter took about 2.5 × the mean.
+- News of the court itself is immediate.
+
+The spread comes from a hash of (day, origin, kind), never from the simulation RNG, so news cannot change the
+state. Own armies report after battles, sieges, arrivals and failed orders, and weekly.
+
+On the map, armies more than `fog_days` (3) from the court appear at their last reported position, with its age.
+Own armies also show a ghost of their estimated position. Rumours come in v2: some first reports are wrong and are
+corrected later (no rate was found; start at 5%).
 
 ### Lieutenants (v2)
 
-`AppointLieutenantCmd(country, character, anchor, radiusDays)` makes a character a second court for an area.
-- Orders inside the area start from him.
-- He runs crown troops there with a free hand, under a policy the crown sets (defend, take a target, keep the
-  peace), and summons the area's lords.
-- His seat extends crown grip, and lords there take a term from him ("The lieutenant is my kinsman" or "my rival").
-- He costs `lieutenant_pay`.
-- Long tenure builds an affinity, and a lieutenant with a claim is a claimant (`succession_wars.md`).
-- A **keeper of the realm** holds the home provinces while the king is abroad.
-- Appointing or recalling one travels like any order.
+`AppointLieutenantCmd(country, character, anchor, radiusDays)` makes a second court for an area.
+- Orders there start from him. He runs crown troops on a free hand under a crown policy (defend, take a target,
+  keep the peace) and summons the area's lords.
+- His seat extends crown grip. Local lords take a term from him: "The lieutenant is my kinsman", or "my rival".
+- His pay runs into arrears, which become a grievance (the crown owed York £38,666).
+- Tenures ran 2–4 years. A long tenure builds an affinity, and a lieutenant with a claim is a claimant
+  (`succession_wars.md`).
+- A keeper of the realm holds the home provinces while the king is abroad.
 
 ## UI
 
-- Top bar: "Court at Winchester", with a button to move it; the map marks the court.
-- Ordering a distant army previews "Courier: 9 days (by sea from Portsmouth)".
-- A pending order shows as a dashed line from the court, with a letter icon and its arrival date.
-- Army panel: orders in transit, the standing instruction (a selector), "Last report 5 days ago".
-- Message log: "12 May (news 23 May) ...", sorted by arrival. Optional pause when major news arrives.
-- Map mode **Reach** (courier days from the court) beside the grip mode. Province tooltip: "Orders reach here in 7
-  days; last report 9 days ago".
+- **Top bar:** "Court at Winchester", with a move button.
+- **Ordering a distant army:** a preview ("Courier: 9 days, by sea from Portsmouth"), then a dashed line with an
+  arrival date.
+- **Army panel:** orders in transit, an instruction selector, "Last report 5 days ago".
+- **Message log:** "12 May (news 23 May) …", sorted by arrival, with an optional pause on major news.
+- **Map mode Reach:** courier days from the court.
 
 ## AI
 
-- The AI uses the same `Execute`, so its direct orders to distant armies travel too. The operational layer becomes
-  the **commander's discretion**: it runs on the spot for armies on Free hand or Hold. The monthly strategic layer
-  sets instructions (theatre anchor, radius, objective), and those travel.
+- The AI goes through the same `Execute`, so its direct orders to distant armies travel too.
+- The **operational layer** becomes the commander's discretion: it runs on the spot for armies on Free hand or
+  Hold. The monthly **strategic layer** sets instructions, and those travel.
 - **No thrashing:**
-  - An army has at most one instruction in transit.
-  - The AI sends a new one only after a war, a peace or a lost battle, and only if the new objective beats the
-    current one by `ai_retarget_margin` (25%).
-  - Arriving orders older than the last one executed (`Army.OrderSeq`) are dropped.
-- **Knowledge:** in v1 the strategic layer reads the true state, a known advantage. In v2 it uses only events
-  `Known` from its own court.
-- **The court:** in war the AI ruler joins the main army if he is a good commander (leadership 6 or more, healthy).
-  In peace he tours low-loyalty lords within 10 days. Otherwise he stays at the capital. In v2 the AI appoints
-  lieutenants beyond `lieutenant_days` (20) or across the sea.
+  - at most one instruction in transit per army;
+  - a new one only after a war, a peace or a lost battle, and only if it beats the current objective by 25%;
+  - orders older than the last one executed (`Army.OrderSeq`) are dropped.
+- **What the AI knows:** in v1 the true state (a known advantage); in v2 only events `Known` at its court.
+- **The court:** in war a capable AI ruler (leadership 6 or more) joins the main army; in peace he tours
+  low-loyalty lords within 10 days.
 
 ## Scaling the effect
 
-- Setting `orders_news`: **Off** (today's behaviour, for tests), **Orders only**, or **Orders and news** (default).
-- `courier_speed_scale` (0.5–2) multiplies all speeds.
-- Pause on major news.
-- Console: `reach <country>`, `orders`.
+Setting `orders_news`: Off (today's behaviour), Orders only, or Orders and news (the default). Also
+`courier_speed_scale` (0.5–2), pause on major news, and the console commands `reach` and `orders`.
 
 ## Minimal first version (v1)
 
-1. `Country.Court`, the ruler moving with his army, `MoveCourtCmd`.
-2. The courier field over land and sea, with seasons and hostile land.
-3. Army commands travel: orders in transit are saved, and the arrival event runs today's `Do*` functions, falling
-   back to Hold on failure.
-4. The Hold and Free hand instructions. Player armies away from the court default to Hold.
-5. Messages carry an origin and a known day. The log, toasts and auto-pause use the known day.
-6. Other countries' armies beyond `fog_days` are drawn at their last report. Own armies stay exact, with the
-   report's age shown.
+1. `Country.Court`, armies led by the ruler carry the court, and `MoveCourtCmd`.
+2. The courier field over land and sea.
+3. Army commands travel. Orders in transit are saved, and the arrival event runs today's `Do*` functions.
+4. Hold and Free hand. Player armies away from the court default to Hold.
+5. Messages carry an origin and a known day, which the log, toasts and auto-pause use.
+6. Other countries' armies beyond `fog_days` are drawn at their last report.
 
-Later: presence (v1b, once the realm merges), lieutenants, envoys, lords' summons, the AI knowledge filter,
-relays, rumours.
+Later: presence, lieutenants, envoys, summons, the AI knowledge filter, relays, rumours.
 
 ## Calibration targets
 
-From research §A, checked with `reach` dumps and headless runs:
+From `reach` dumps and headless runs:
 - **Order times:**
   - capital to the edge of an England-sized realm: 5–12 days;
-  - to a Gascony-like province over sea: 10–20;
-  - to an Ireland-like one: 7–14;
-  - Rome-like to London-like: about 30.
-- **News:** a battle is known at its own court in 3–14 days and at distant courts in 3–8 weeks. Relay realms get
-  official news 3–4 times faster.
-- **Anti-thrash:** at most 1 instruction in transit per AI army on average, and fewer than 10% of orders
-  superseded before arrival.
+  - Gascony-like over the sea: about 11, plus up to 14 waiting;
+  - Florence-like to Rome-like: about 9;
+  - London-like to Florence-like: 35–55.
+- **News of a battle:** 1–18 days to its own court (Edward I's death reached London in 4) and 1–3 months to
+  distant ones (Constantinople's fall reached Venice in 31). Relay realms are 3–5 times faster.
+- **Anti-thrash:** at most 1 instruction in transit per AI army, and fewer than 10% of orders superseded.
 
 ## Implementation notes
 
 **State** (append-only; bump the save version):
-- `Country`: `Court`, `CourtPath` (`List<int>`), `CourtProgress`, `CourtSince`.
+- `Country`: `Court`, `CourtPath`, `CourtProgress`, `CourtSince`.
 - `Army`:
   - `Instruction` (`ArmyInstruction : byte { FreeHand, Hold, March }`), `InstructionAnchor`, `InstructionRadius`;
-  - `OrderSeq` (the last executed);
-  - `Reports`: a ring of at most 16 `ArmyReport { Day, Province, Men }`, appended on entering a province or
-    fighting.
-- `GameState`: `List<PendingOrder> Orders` and `NextOrderId`, with
-  `PendingOrder { Id, Seq, Country, Command Cmd, Sent, Arrives, From, Army }`. Saving the command needs
+  - `OrderSeq`;
+  - `Reports`: a ring of at most 16 `{ Day, Province, Men }`.
+- `GameState`: `Orders` (`List<PendingOrder>`) and `NextOrderId`, with
+  `PendingOrder { Id, Seq, Country, Command Cmd, Sent, Arrives, Army }`. Saving the command needs
   `[JsonPolymorphic]` and `[JsonDerivedType]` on `Command`.
-- `Message` gains `Origin` and `Known`; it stays view-only and unsaved.
-- Defines go in `common/defines/02_orders.json`. `EventKind.OrderArrives` (A = order id) needs a new block; claim it
-  in the registry (5xx is disease).
+- `Message`: `Origin` and `Known` (it stays view-only and unsaved).
+- Defines go in `common/defines/02_orders.json`. `EventKind.OrderArrives` needs a new block, claimed in the
+  registry.
 
-**Functions to change:**
-- `Commands.cs`:
-  - `Execute(cmd)` computes `OrderDelay(cmd)`. With a delay it stores a `PendingOrder` and schedules
-    `OrderArrives`; otherwise it calls `ExecuteNow(cmd)`, which is today's switch.
-  - The AI's operational layer calls `ExecuteNow` for armies whose instruction allows discretion.
-- `Simulation.Dispatch`: `OnOrderArrives(id)` drops stale orders, runs the rest, and reports failures.
-- `Simulation.Tick`: `Run("court", MoveCourts)`, for courts on the road only.
-- `Military.MoveArmies`: append reports; move the court with a ruler-led army.
-- `Characters.Crown`: the court resets to the capital. An heir from abroad must travel there first.
-- `Simulation.Post(kind, text, origin, countries)` computes `Known` from the player's field. `Main.CheckEvents`,
-  `Main.NeedsAttention` and `MessageLog.Refresh` filter on it.
-- `Ai.DailyUpdate`: `Operational` also runs player armies on Free hand; add Hold; strategic instructions with
-  hysteresis.
-- `MapOverlay` draws tokens from reports; `ArmyPanel` shows orders, the instruction and the report's age.
-- Realm, after the merge: `GripRecompute` adds the settled court as a seat, and loyalty gets the visit terms.
+**Change:**
+- `Commands.cs`: `Execute` computes `OrderDelay(cmd)`. With a delay it stores a `PendingOrder` and schedules
+  `OrderArrives`; otherwise it calls `ExecuteNow`, which is today's switch. Operational AI calls `ExecuteNow` for
+  armies with discretion.
+- `Dispatch`: `OnOrderArrives` drops stale orders and reports failures.
+- `Tick`: `Run("court", MoveCourts)`.
+- `Military.MoveArmies`: append reports, and move the court with a ruler-led army.
+- `Characters.Crown`: the heir travels to the capital.
+- `Post(kind, text, origin, countries)` sets `Known`. `Main.CheckEvents`, `NeedsAttention` and
+  `MessageLog.Refresh` filter on it.
+- `Ai.DailyUpdate`: run `Operational` for player armies on Free hand, add Hold, and add hysteresis.
+- `MapOverlay` and `ArmyPanel`: show reports and orders.
+- The realm's `GripRecompute` adds the settled court as a seat.
 
 **Deterministic and cheap:**
-- The courier field is a derived, unsaved cache: one `float[]` per country, keyed by (court, month, war version)
-  and computed lazily.
-- Dijkstra is capped at `courier_max_days` (90), and its distances do not depend on how ties are broken.
-- About 0.3 ms per field over about 4,000 nodes. v1 needs only the player's field and those of countries sending
-  distant orders.
+- The courier field is a derived, unsaved `float[]` per country, keyed by (court, month, war version).
+- It is computed lazily, with Dijkstra capped at 90 days; its distances do not depend on tie-breaking.
+- About 0.3 ms per field. v1 needs only the player's field and those of countries sending distant orders.
 - Orders arrive through the event queue in (day, seq) order.
-- Messages never touch the state, so observer hashes are unchanged.
+- Messages never touch the state, so observer hashes do not change.
 
 **Tests:**
-- An order to an army at the court runs at once. A distant one runs exactly on the computed day, and not before.
-- Two orders run in sending order, and the later wins.
-- A sea route beats a long land detour, and winter slows it.
+- Orders: at the court they run at once; distant ones run exactly on the computed day; they arrive in sending
+  order and the later wins.
+- Routes: sea beats a long detour, and winter slows it.
 - A ruler-led army carries the court.
-- Orders in transit survive save and load with the same hash. Seeded runs match.
+- Save and load with orders in transit gives the same hash.
 - A Hold army retreats from a stronger enemy.
-- A message stays hidden, and auto-pause waits, until the known day.
-- With `orders_news` Off, results equal a delay of zero.
+- Messages and auto-pause wait for the known day.
+- With the setting Off, results equal zero delay.
 
 ## Open questions
 
-- Own armies late on the map (realistic) or exact (playable)? Proposal: exact within `fog_days`, last report
-  beyond.
-- The AI knowledge filter in v1? Fairer, but a field per country.
-- Couriers intercepted in enemy land, with captured letters revealing plans.
-- Lords hearing news late: their reaction to a royal defeat could wait for news to reach their seat.
-- Two courts at once: a queen or keeper at home while the king campaigns abroad.
+- Own armies on the map: late or exact? Proposal: exact within `fog_days`.
+- The AI knowledge filter in v1?
+- Intercepted couriers and captured letters.
+- Lords hearing news late, so their reaction to a defeat waits for it to reach their seat.
+- A keeper at home while the king campaigns abroad: two courts.

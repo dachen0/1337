@@ -28,7 +28,7 @@ Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the rep
 | RD2 | research + design | The sea: fleets, transport, blockade, piracy, naval battle | `docs/research/sea.md`, `docs/design/sea.md` | those files only | – | done |
 | RD3 | research + design | Markets and trade: goods, carriage costs, tolls, merchants | `docs/research/trade.md`, `docs/design/markets.md` | those files only | – | done |
 | RD4 | research + design | Battle and siege detail; capture and ransom | `docs/research/battle_siege_ransom.md`, `docs/design/battles.md`, `docs/design/ransom.md` | those files only | – | done |
-| RD5 | research + design | Orders and news travel; contested succession, usurpation, civil war | `docs/research/rule_and_information.md`, `docs/design/orders_news.md`, `docs/design/succession_wars.md` | those files only | – | running |
+| RD5 | research + design | Orders and news travel; contested succession, usurpation, civil war | `docs/research/rule_and_information.md`, `docs/design/orders_news.md`, `docs/design/succession_wars.md` | those files only | – | done |
 | G1 | implement | Geography layers: climate, rivers, harbours, passes as data over existing provinces | `agent/geography` | new `sim/Generation/GeographyGenerator.cs`, new `data/map/geography.json`, `ProvinceDef` fields (append), `MapLoader` (append), CLI `geogen`, terrain map mode overlay (rivers), tests | – | running |
 | U1 | implement | Chronicle and ledger: a record of what the systems did, and graphs over time | `agent/chronicle` | new `sim/Chronicle.cs`, `GameState` field, new `game/src/UI/ChroniclePanel.cs`, `LedgerPanel.cs`, one HUD button each | – | running |
 | K1 | research + design + implement | Knowledge and technique: tech progression by invention and diffusion (PLAN §5.7) | `agent/technique` | `docs/research/technique.md`, `docs/design/technique.md`, new `sim/State/Techniques.cs`, `sim/Systems/Technique.cs`, `data/common/techniques`, one line in the modifier sources, `ModKeys` (append), Dispatch cases 600–699, `Commands.cs` (append), new `game/src/UI/TechniquePanel.cs`, technique map mode + HUD button, CLI stats, tests | – | running |
@@ -44,6 +44,8 @@ Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the rep
 | RD7 | research + design | Steppe and household states: hordes, revocable grants, military slavery (PLAN §5.9) | `docs/research/steppe_and_household_states.md`, `docs/design/hordes_households.md` | those files only | realm design | running |
 | RD8 | research + design | Law, justice and order (PLAN §5.9) | `docs/research/law_and_justice.md`, `docs/design/justice.md` | those files only | realm design | running |
 | RD9 | research + design | Land and settlement, migration, climate drift (PLAN §5.9) | `docs/research/land_and_settlement.md`, `docs/design/settlement.md` | those files only | wages design, harvests | running |
+| RD10 | design | The church, towns and leagues, assemblies and consent (from R4's research) | `docs/design/church.md`, `docs/design/towns.md`, `docs/design/assemblies.md` | those files only | R4, realm design | running |
+| M2 | implement | Markets and trade ([design](../design/markets.md)) | `agent/markets` | new `sim/Systems/Markets.cs`, `sim/State/Markets.cs`, `data/common/market_goods`, defines; small hooks in `Jobs.cs` (slot value), `Harvest.cs` (`TradeFood`), `Economy.cs` (income), `Commands.cs`; trade map mode; CLI `--markets`; tests | RD3, harvest | running |
 | C | coordinator | Godot pipelining (sim ticks overlap rendering) | `realism` | `game/src/Main.cs`, `game/src/Perf.cs` | – | done (139aa87) |
 | C | coordinator | Debug console | `realism` | `game/src/UI/DebugConsole.cs`, `game/src/Main.cs` | – | done (b82a085) |
 | C | coordinator | Wave-2 designs: realm, armies; plan pillar 7 and §5.3–5.5 | `realism` | `docs/design/`, `PLAN.md` | – | done |
@@ -57,6 +59,10 @@ Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the rep
 3. **Wave 3:** independent adversarial reviews: historical realism, game completeness, code correctness and
    determinism, performance at scale.
 4. **Wave 4:** fixes from the reviews, then further scope (epidemics, attrition and supply, diplomacy) as time allows.
+
+## Event kind ranges (`EventKind`)
+
+Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign; 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies; 1400–1499 justice; 1500–1599 settlement.
 
 ## Merge log
 
