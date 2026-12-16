@@ -11,6 +11,7 @@ public partial class Hud : Control
     TopBar top = null!;
     public ProvincePanel Province = null!;
     ArmyPanel army = null!;
+    public CharacterPanel Characters = null!;
     MapModeBar modes = null!;
     MessageLog log = null!;
     MainMenuPanel menu = null!;
@@ -35,6 +36,8 @@ public partial class Hud : Control
         AddChild(Province);
         army = new ArmyPanel();
         AddChild(army);
+        Characters = new CharacterPanel();
+        AddChild(Characters);
         modes = new MapModeBar();
         AddChild(modes);
         log = new MessageLog();
@@ -70,6 +73,7 @@ public partial class Hud : Control
             top.Refresh();
             Province.Refresh();
             army.Refresh();
+            Characters.Refresh();
             log.Refresh();
             menu.Refresh();
             modes.Refresh();
@@ -130,7 +134,7 @@ public partial class TopBar : PanelContainer
 {
     ColorRect swatch = null!;
     Label name = null!, gold = null!, manpower = null!, armyLabel = null!, wars = null!, date = null!, speed = null!;
-    Button pause = null!;
+    Button pause = null!, ruler = null!;
 
     public override void _Ready()
     {
@@ -145,8 +149,9 @@ public partial class TopBar : PanelContainer
         speed = Ui.Text("", 0, Ui.Dim, "Speed: 1-5 keys or +/-.  Pause: Space.");
         pause = Ui.Btn("Pause", () => { Main.I.TogglePause(); Main.I.Hud.MarkDirty(); });
         pause.CustomMinimumSize = new Vector2(70, 0);
+        ruler = Ui.Btn("", () => Main.I.Hud.Characters.ShowRuler(Main.I.Player, toggle: true));
         AddChild(Ui.Row(18,
-            Ui.Row(8, swatch, name), gold, manpower, armyLabel, wars, Ui.Spacer(), date,
+            Ui.Row(8, swatch, name), ruler, gold, manpower, armyLabel, wars, Ui.Spacer(), date,
             Ui.Row(4, pause, Ui.Btn(" - ", () => Main.I.ChangeSpeed(-1)), speed, Ui.Btn(" + ", () => Main.I.ChangeSpeed(1))),
             Ui.Btn("Menu", () => Dialogs.OpenPauseMenu(), "Save, load or quit (Esc)")));
     }
@@ -163,6 +168,7 @@ public partial class TopBar : PanelContainer
         {
             swatch.Color = Ui.Dim;
             name.Text = "Observer";
+            ruler.Visible = false;
             gold.Text = manpower.Text = armyLabel.Text = "";
             wars.Text = $"Wars in the world: {sim.State.Wars.Count}";
             wars.TooltipText = WarList(sim, sim.State.Wars, -1);
@@ -171,6 +177,15 @@ public partial class TopBar : PanelContainer
         var c = sim.C(pc);
         swatch.Color = Ui.Rgb(c.Color);
         name.Text = c.Name;
+        var r = sim.RulerOf(pc);
+        ruler.Visible = r != null;
+        if (r != null)
+        {
+            ruler.Text = $"{sim.NameOf(r)}, {sim.AgeOf(r)}" + (c.Minority ? " (regency)" : "");
+            ruler.TooltipText = $"{sim.FullName(r)}, ruler of {c.Name}.\n" +
+                                (c.Minority ? $"Under age: a regent governs until {sim.CR.MajorityAge}.\n" : "") +
+                                "Click for the ruler, the heir, succession and family.";
+        }
         double net = c.LastIncome - c.LastExpenses;
         gold.Text = $"Gold {Ui.F(c.Treasury, 0)} ({Ui.Signed(net)})";
         gold.AddThemeColorOverride("font_color", c.Treasury < 0 ? Ui.Bad : Ui.TextColor);

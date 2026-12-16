@@ -266,6 +266,26 @@ public static class CharacterData
     public static SuccessionLaw ParseLaw(string id) => (SuccessionLaw)Array.IndexOf(LawIds, id);
     public static string LawId(SuccessionLaw law) => LawIds[(int)law];
 
+    public static string LawName(SuccessionLaw law) => law switch
+    {
+        SuccessionLaw.Agnatic => "Agnatic primogeniture",
+        SuccessionLaw.Elective => "Elective monarchy",
+        _ => "Male-preference primogeniture",
+    };
+
+    public static string LawExplanation(SuccessionLaw law) => law switch
+    {
+        SuccessionLaw.Agnatic =>
+            "The eldest son inherits, then his line; then the ruler's brothers and their lines, and so on. " +
+            "Women can neither inherit nor pass on a claim. If no man of the male line is left, the nearest kin takes the crown.",
+        SuccessionLaw.Elective =>
+            "On the ruler's death the great men of the realm elect an adult layman of the ruling house or of another house " +
+            "of the realm, favouring the ruling house and the able. If nobody can be elected, the nearest kin succeeds.",
+        _ =>
+            "The eldest son inherits, then his line; daughters come after all their brothers. " +
+            "Then the ruler's siblings and their lines, in the same order. Minors inherit and rule under a regent.",
+    };
+
     public static CharacterRules LoadRules(IDataSource src, List<string> errors)
     {
         var merged = new JsonObject();
