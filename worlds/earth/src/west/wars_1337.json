@@ -131,11 +131,10 @@
     ],
     "since": "1336",
     "lordship_allies_of_attackers": [
-      "villena",
-      "lara"
+      "villena"
     ],
     "status_1337": "Active. Afonso IV invaded to force Alfonso XI to lift the siege of Lerma (begun June 1336), besieged Badajoz and lost at Villanueva de Barcarrota; the Portuguese fleet under Pessagno supported a raid into Galicia. Juan Núñez de Lara submitted at the end of the siege of Lerma (late 1336); Juan Manuel was still in revolt. Constanza Manuel, Peter of Portugal's betrothed, was held by Alfonso XI at Toro.",
-    "notes": "Ended by papal and French mediation and the Treaty of Seville (July 1339).",
+    "notes": "Ended by papal and French mediation and the Treaty of Seville (July 1339). Review 2026: 'lara' removed from the attackers' lordship allies, since Juan Núñez had made his peace at Lerma in late 1336 and was the king's alférez.",
     "sources": [
       "J. F. O'Callaghan, The Gibraltar Crusade (2011)",
       "Crónica de Alfonso XI"

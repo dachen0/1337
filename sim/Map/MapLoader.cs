@@ -116,6 +116,9 @@ public static class MapLoader
         }
 
         ComputeCenters(map);
+        int withCoords = defs.Count(d => d.Lat != null && d.Lon != null);
+        if (withCoords > 0 && withCoords < defs.Count) errors.Add($"map/provinces.json: {withCoords} of {defs.Count} provinces have lat/lon; give them for all or none");
+        map.HasCoordinates = withCoords == defs.Count;
         var land = defs.Where(d => !d.Sea && d.Area > 0).ToList();
         map.MeanLandArea = land.Count > 0 ? land.Average(d => (double)d.Area) : 1;
         if (errors.Count == 0) GeographyLoader.Load(src, map, errors);

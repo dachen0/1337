@@ -22,7 +22,8 @@ static class GeoGenCommand
             foreach (var id in modList.Split(',', StringSplitOptions.RemoveEmptyEntries))
                 mods.Add(available.FirstOrDefault(m => m.Id == id) ?? throw new DataException(new() { $"Mod '{id}' not found in {Path.Combine(root, "mods")}" }));
         }
-        var source = new LayeredDataSource(dataDir, mods);
+        var world = opts.TryGetValue("world", out var wid) && wid.Length > 0 && wid != "default" ? WorldInfo.Find(root, wid) : null;
+        var source = new LayeredDataSource(dataDir, mods, world);
         // Load the map and defines without any existing geography file, so a stale or broken one cannot block a rebuild.
         var data = GameData.Load(new WithoutFile(source, GeographyLoader.FilePath), mods.Select(m => m.Id));
         var d = data.Defines;
@@ -42,7 +43,7 @@ static class GeoGenCommand
         var heightBytes = source.ReadBytes("map/heightmap.png");
         var height = Png.Decode(heightBytes);
         var result = GeographyGenerator.Generate(data.Map, height, heightBytes, o, Console.WriteLine);
-        string outPath = opts.TryGetValue("out", out var op) ? Path.GetFullPath(op) : Path.Combine(dataDir, GeographyLoader.FilePath);
+        string outPath = opts.TryGetValue("out", out var op) ? Path.GetFullPath(op) : Path.Combine(world?.Path ?? dataDir, GeographyLoader.FilePath);
         Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
         File.WriteAllBytes(outPath, result.Json);
         Console.WriteLine($"  wrote {outPath} ({result.Json.Length / 1024} KiB) in {sw.Elapsed.TotalSeconds:F1}s");

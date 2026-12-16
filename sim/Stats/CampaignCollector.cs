@@ -13,6 +13,7 @@ public sealed class CampaignCollector : StatsCollector
     static readonly string[] Situations = { "own_peace", "own_war", "abroad_peace", "abroad_war" };
     readonly double[] sitMen = new double[4], sitLoss = new double[4], sitHunger = new double[4];
     double summerMen, summerLoss, winterMen, winterLoss, hungryMen, hungryLoss, siegeMen, siegeLoss;
+    double coldSummerMen, coldSummerLoss, coldWinterMen, coldWinterLoss;
     readonly List<double> siegeRates = new();
     double fieldMen, warPop;
     readonly List<double> fieldShares = new();
@@ -87,10 +88,18 @@ public sealed class CampaignCollector : StatsCollector
             }
             if (!sim.IsHostileTo(a.Owner, a.Location)) continue;
             if (r.Hunger > 0) { hungryMen += men; hungryLoss += men * r.Total; }
-            if (men < 5000 || men > 20000) continue;
             // Seasons turn round south of the map's equator.
             int m = sim.Latitude(a.Location) < 0 ? (month + 5) % 12 + 1 : month;
             double fed = r.Total - r.Hunger;
+            // The winter target comes from campaigns in northern Europe: the ratio compares only lands with a real
+            // winter (a month hard enough to stop a campaign), or a warm map would hide the effect. Any army of a
+            // thousand men counts: exposure depends little on an army's size.
+            if (men >= 1000 && sim.WinterMonths(a.Location) >= 1)
+            {
+                if (m is 6 or 7 or 8) { coldSummerMen += men; coldSummerLoss += men * fed; }
+                else if (sim.WinterSeverity(a.Location, month) >= 0.35) { coldWinterMen += men; coldWinterLoss += men * fed; }
+            }
+            if (men < 5000 || men > 20000) continue;
             if (m is 6 or 7 or 8) { summerMen += men; summerLoss += men * fed; }
             else if (m is 12 or 1 or 2) { winterMen += men; winterLoss += men * fed; }
         }
@@ -110,8 +119,9 @@ public sealed class CampaignCollector : StatsCollector
             $"armies of 5,000–20,000 men in hostile land, June–August, not besieging, losses other than hunger; {summerMen / 1000:F0}k man-months");
         r.Set("campaign.attrition_winter_hostile", winterMen > 0 ? winterLoss / winterMen : null,
             $"the same in December–February; {winterMen / 1000:F0}k man-months");
-        r.Set("campaign.winter_to_summer", summerMen > 0 && winterMen > 0 && summerLoss > 0 ? winterLoss / winterMen / (summerLoss / summerMen) : null,
-            "monthly losses in hostile land, winter against summer");
+        r.Set("campaign.winter_to_summer",
+            coldSummerMen > 0 && coldWinterMen > 0 && coldSummerLoss > 0 ? coldWinterLoss / coldWinterMen / (coldSummerLoss / coldSummerMen) : null,
+            $"lands with a hard winter month only: hard months against June–August; {coldWinterMen / 1000:F0}k and {coldSummerMen / 1000:F0}k man-months");
         r.Set("campaign.attrition_hungry", hungryMen > 0 ? hungryLoss / hungryMen : null, $"armies above supply in hostile land, all causes; {hungryMen / 1000:F0}k man-months");
         siegeRates.Sort();
         r.Set("campaign.siege_attrition", siegeRates.Count >= 10 ? siegeRates[Math.Min(siegeRates.Count - 1, (int)(0.9 * siegeRates.Count))] : null,
