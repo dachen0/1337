@@ -17,6 +17,8 @@ public sealed record DeclareWarCmd(int Country, int Target) : Command(Country);
 /// <summary>Peace proposal. The beneficiary receives the provinces and gold; the other side gives them.</summary>
 public sealed record OfferPeaceCmd(int Country, int WarId, int Beneficiary, int[] Provinces, double Gold) : Command(Country);
 public sealed record RespondPeaceCmd(int Country, int OfferId, bool Accept) : Command(Country);
+/// <summary>Puts a character at the head of an army (CharacterId -1 removes the commander).</summary>
+public sealed record AssignCommanderCmd(int Country, int ArmyId, int CharacterId) : Command(Country);
 
 public readonly record struct CommandResult(bool Ok, string Text)
 {
@@ -40,6 +42,7 @@ public sealed partial class Simulation
             DeclareWarCmd w => DoDeclareWar(w),
             OfferPeaceCmd o => DoOfferPeace(o),
             RespondPeaceCmd r => DoRespond(r),
+            AssignCommanderCmd a => DoAssignCommander(a),
             _ => CommandResult.Fail("Unknown command"),
         };
     }
