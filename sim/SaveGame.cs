@@ -12,7 +12,7 @@ public static class SaveGame
     public sealed class Header
     {
         public string Game = "project1337";
-        public int Version = 1;
+        public int Version = GameState.CurrentVersion;
         public string Date = "";
         public string Player = "";
         public List<string> Mods = new();
@@ -65,7 +65,25 @@ public static class SaveGame
         if (st.MapHash != data.Map.Hash) warnings.Add("The map bitmap has changed since this game was saved.");
         if (!st.Mods.SequenceEqual(data.ModIds))
             warnings.Add($"Saved with mods [{string.Join(", ", st.Mods)}], now running [{string.Join(", ", data.ModIds)}].");
+        Migrate(st);
         return new Simulation(data, st);
+    }
+
+    /// <summary>Brings an older save up to the current format.</summary>
+    static void Migrate(GameState st)
+    {
+        if (st.Version < 2)
+        {
+            // Version 1: every war was between exactly two countries, with no aim and no diplomacy state.
+            foreach (var w in st.Wars)
+            {
+                if (w.Attackers.Count == 0 && w.LegacyAttacker is int a) w.Attackers.Add(a);
+                if (w.Defenders.Count == 0 && w.LegacyDefender is int d) w.Defenders.Add(d);
+                w.Justified = true;
+            }
+        }
+        foreach (var w in st.Wars) { w.LegacyAttacker = null; w.LegacyDefender = null; }
+        st.Version = GameState.CurrentVersion;
     }
 
     /// <summary>Hash of the complete state, used by determinism tests.</summary>

@@ -9,7 +9,9 @@ namespace Sim.State;
 /// </summary>
 public sealed class GameState
 {
-    public int Version = 1;
+    /// <summary>Save format version. 2: wars have sides (lists of attackers and defenders) and diplomacy state.</summary>
+    public int Version = CurrentVersion;
+    public const int CurrentVersion = 2;
     public int Day;
     public Rng Rng = new(1);
     /// <summary>Country controlled by the human player, or -1 to watch the AI play.</summary>
@@ -24,6 +26,8 @@ public sealed class GameState
     public List<Battle> Battles = new();
     public List<Truce> Truces = new();
     public List<PeaceOffer> Offers = new();
+    /// <summary>Alliances, claims, grievances, calls to arms, trust and the record of past wars.</summary>
+    public DiplomacyState Diplomacy = new();
     /// <summary>Future events (births, deaths, lords' decision days, pay days...).</summary>
     public EventQueue Events = new();
 
@@ -109,18 +113,41 @@ public sealed class Army
     [JsonIgnore] public bool Removed;
 }
 
-/// <summary>A war between exactly two countries (alliances come later).</summary>
+/// <summary>
+/// A war between two sides. Each side has a leader (the first in its list) and may have allies who joined it.
+/// Use <see cref="Simulation.AtWar"/>, <see cref="Simulation.SideOf"/> and the other helpers in Diplomacy.cs
+/// rather than reading the lists directly; start wars with <see cref="Simulation.StartWar"/>.
+/// </summary>
 public sealed class War
 {
     public int Id;
     public string Name = "";
-    public int Attacker;
-    public int Defender;
+    /// <summary>Countries on the attacking side; the first is the leader.</summary>
+    public List<int> Attackers = new();
+    /// <summary>Countries on the defending side; the first is the leader.</summary>
+    public List<int> Defenders = new();
     public int StartDay;
-    /// <summary>Accumulated battle results from the attacker's point of view.</summary>
+    /// <summary>What the attackers declared they fight for, and the provinces it names (if any).</summary>
+    public WarAimKind Aim;
+    public List<int> AimProvinces = new();
+    /// <summary>The attackers had a claim or a grievance. Wars without one cost standing and opinion.</summary>
+    public bool Justified;
+    /// <summary>Accumulated battle results from the attackers' point of view.</summary>
     public double BattleScore;
+    /// <summary>Score from holding the war aim (positive) or failing to (negative) over time, attackers' point of view.</summary>
+    public double AimScore;
     public int LastOfferAttacker = -100000;
     public int LastOfferDefender = -100000;
+    public int SeparatePeaces;
+
+    /// <summary>Leader of the attackers.</summary>
+    [JsonIgnore] public int Attacker => Attackers.Count > 0 ? Attackers[0] : -1;
+    /// <summary>Leader of the defenders.</summary>
+    [JsonIgnore] public int Defender => Defenders.Count > 0 ? Defenders[0] : -1;
+
+    /// <summary>Version 1 saves: the two countries of a two-party war (read only; migrated on load).</summary>
+    [JsonPropertyName("Attacker"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? LegacyAttacker;
+    [JsonPropertyName("Defender"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? LegacyDefender;
 }
 
 public sealed class Battle
@@ -148,9 +175,15 @@ public sealed class PeaceOffer
     public int WarId;
     public int From;
     public int To;
-    /// <summary>Country receiving the provinces and gold (the other side gives them).</summary>
+    /// <summary>Country receiving the provinces and gold (the other party gives them).</summary>
     public int Beneficiary;
     public List<int> Provinces = new();
     public double Gold;
+    /// <summary>Years of yearly tribute the giver pays.</summary>
+    public int TributeYears;
+    /// <summary>The giver's ruler does homage to the beneficiary.</summary>
+    public bool Homage;
+    /// <summary>The giver admits defeat.</summary>
+    public bool Humble;
     public int Day;
 }
