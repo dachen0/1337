@@ -189,6 +189,7 @@ public sealed partial class Simulation
     {
         Run("monthly_population", MonthlyPopulation);
         Run("monthly_economy", MonthlyEconomy);
+        Run("finance", MonthlyFinance);
         Run("reinforce", ReinforceArmies);
         Run("stray_control", FixStrayControl);
         Run("characters", MonthlyCharacters);

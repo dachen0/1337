@@ -43,6 +43,7 @@ public sealed partial class Simulation
             OfferPeaceCmd o => DoOfferPeace(o),
             RespondPeaceCmd r => DoRespond(r),
             AssignCommanderCmd a => DoAssignCommander(a),
+            FinanceCommand f => DoFinance(f),
             _ => CommandResult.Fail("Unknown command"),
         };
     }

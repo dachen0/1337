@@ -1,0 +1,101 @@
+// Crown finance (sim/Systems/Finance.cs). Merged after 00_defines.json; a mod can override single keys from a later
+// file. Money in gold (1 gold = £35 of 1340) per month; rates per year (0.10 = 10%).
+// Sources and confidence: docs/research/crown_finance.md ("research" below).
+{
+  // ---- Ordinary charges. Research: English ordinary charges ran £40-60k a year against about £65k of gross ordinary
+  // revenue in the 1420s-30s (77-93%), and exceeded it in 1433. The household (wardrobe) took about 15-35% of revenue,
+  // annuities and fees 10-35% (Henry IV), Calais alone about 18%.
+  // Household and court, fees/annuities/gifts: shares of the crown's "establishment", a slow average of its revenue
+  // that rises within a couple of years of richer revenue and shrinks only over a decade (life annuities, offices
+  // and a household's dignity are hard to cut).
+  "court_share": 0.32,
+  "patronage_share": 0.20,
+  "establishment_rise_months": 24,
+  "establishment_fall_months": 120,
+  "establishment_cap": 1.5,          // at most this multiple of current revenue: beyond it wages and annuities go unpaid
+  "court_per_governance": -0.03,     // a capable governor trims the household's waste (per point above the average)
+  "court_traits": { "diligent": -0.05, "idle": 0.08, "worldly": 0.1, "pious": 0.03, "ambitious": 0.08 },
+  "patronage_traits": { "openhanded": 0.35, "grasping": -0.3, "just": 0.05, "arbitrary": -0.1 },
+  // Officials, collectors' fees and justice, as a share of this month's revenue.
+  "administration_share": 0.12,
+  // Garrisons of fortified places (capital, fortresses), per fort level; reinforced in war.
+  "garrison_per_fort_level": 0.25,
+  "garrison_war_factor": 2.0,
+
+  // ---- Lenders. Research: city-states' funded debt paid 4-7% (Venice 5%, Genoa 7-5.25%), Flemish and Catalan rentes
+  // 7-12.5%; princes borrowing short without secure collateral paid 15% to over 40%, and much more after a creditor
+  // failed (1294). Depth: lending capital as a multiple of a year's output of the lending class (towns: the realm's
+  // burghers; bankers: the burghers of the bank's home province; forced loans: a share of the realm's whole output).
+  "lender_class": "burghers",
+  "lender_towns":   { "name": "Towns",        "base_rate": 0.08, "depth": 0.3, "term_months": 24, "closed_above": 0.7, "coin_premium": 0.0,  "use_premium": 0.08 },
+  "lender_bankers": { "name": "Bankers",      "base_rate": 0.15, "depth": 8.0, "term_months": 12, "closed_above": 0.5, "coin_premium": 0.15, "use_premium": 0.10 },
+  "lender_forced":  { "name": "Forced loans", "base_rate": 0.25, "depth": 0.04, "term_months": 12, "closed_above": 1e9, "coin_premium": 0.0, "use_premium": 0.0, "standing": false },
+  "bank_count": 8,
+  // Credit standing: extra rate (per year) for each reason. Research: England owed 2.5 years of revenue in 1433 and
+  // 5.7 in 1449; lenders stop at max_debt_years of revenue (forced loans have no such limit).
+  "max_debt_years": 3.0,
+  "debt_premium": 0.03,              // per year of revenue owed
+  "war_premium": 0.02,
+  "default_premium": 0.10,           // times the memory of defaults (1 just after a repudiation)
+  "default_memory_half_life_years": 8,
+  "defaulter_ruler_premium": 0.04,
+  "minority_premium": 0.02,
+  "governance_premium": -0.004,      // per point of the governor's governance above the average
+  "history_discount": 0.01, "max_history_discount": 0.02, "history_half_life_years": 20,
+  "emergency_surcharge": 0.06,       // money raised in haste when the treasury runs dry
+  "arrears_penalty": 0.05, "arrears_memory": 0.05, "arrears_months": 6,
+  "min_rate": 0.04, "max_rate": 0.6, "min_loan": 1,
+
+  // ---- Default. A repudiation ruins the lenders in proportion to their capital: their output and the lending
+  // class's satisfaction fall where they live, and the ruin fades over years. Research: the Peruzzi failed in 1343 and
+  // the Bardi in 1344-46 with large unpaid claims on Edward III (Villani's figures are exaggerated, per Hunt).
+  "ruin_production": -0.2,
+  "ruin_satisfaction": -0.3,
+  "ruin_half_life_years": 4,
+  "forced_satisfaction": -0.15,      // whole realm, while forced loans equal a year of the crown's establishment
+
+  // ---- Retrenchment and largesse. Research: household ordinances (1318, 1445, 1478) and acts of resumption of royal
+  // grants (1450-56) cut the ordinary charges at the cost of the courtiers' and lords' goodwill; gifts, feasts and pious
+  // endowments bought it.
+  "retrench_to": 0.85,              // establishment cut to this share of current revenue
+  "retrench_blocked_above": 0.5,    // memory (1 just after) that must fade before the next retrenchment
+  "retrench_half_life_years": 3,
+  "retrench_satisfaction": { "nobles": -0.12, "clergy": -0.05 },
+  "largesse_satisfaction": { "nobles": 0.08, "clergy": 0.06 },   // per year of establishment given, up to largesse_max
+  "largesse_max": 1,
+  "largesse_half_life_years": 2,
+
+  // ---- Coinage. Research: normal seigniorage was 0.5-2% of the coin struck and at most about 5% of French royal
+  // revenue; at the debasement peaks of 1299, 1327 and 1349 it supplied 50-70%. Each episode ended in a costly
+  // return to "strong money" (1306, 1360, 1433).
+  "debase_step": 0.2,
+  "coin_floor": 0.25,
+  "money_months": 3,                 // coin in circulation: about a quarter of a year's output
+  "seigniorage_capture": 0.25,       // share of the silver taken out that the mints deliver to the crown
+  "restore_cost": 0.2,               // share of the silver put back that the crown must pay; restoring goes a step at a time
+  "price_adjust_months": 9,
+  "rent_adjust_years": 20,
+  // Satisfaction per unit of real rent lost (1 - rents / prices; negative after a restoration lowers prices).
+  "rent_erosion_satisfaction": { "nobles": -0.5, "clergy": -0.5, "peasants": 0.15 },
+  // Satisfaction per unit of debasement (1 - silver share of the coin).
+  "bad_coin_satisfaction": { "burghers": -0.4, "nobles": -0.1, "clergy": -0.1 },
+  "rent_erosion_tax": -0.5,
+  "bad_coin_production": -0.1,
+
+  // ---- AI budget.
+  "ai_war_chest_years": 0.75,
+  "ai_max_borrow_rate": 0.25,
+  "ai_war_months": 24,
+  "ai_max_debt_years": 1.25,        // the AI's own prudent limit on borrowing (lenders allow max_debt_years)
+  "ai_peace_army_share": 0.5,       // share of the peacetime surplus spent on the army; the rest is saved for building and the chest
+  "ai_peace_army_in_debt": 0.35,    // share of the peacetime army budget kept while repaying debts
+  "ai_default_min_debt_years": 0.5,
+  "ai_default_cooldown_years": 5,   // a crown that has just repudiated has little left to repudiate
+  "ai_largesse_above": 2,           // multiple of the war chest above which treasure goes in largesse
+  "ai_default_interest_share": 0.45,
+  "ai_default_debt_years": 4,
+  "ai_default_chance": 0.1,
+  "ai_debase_chance": 0.15,
+  "ai_debase_floor": 0.45,
+  "ai_restore_chance": 0.3
+}

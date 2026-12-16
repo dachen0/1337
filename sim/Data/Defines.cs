@@ -4,7 +4,7 @@ namespace Sim.Data;
 /// Tunable constants. Loaded from every file in common/defines/ (later files override single keys),
 /// so a mod can change one number without copying the rest. JSON keys are snake_case of the field names.
 /// </summary>
-public sealed class Defines
+public sealed partial class Defines
 {
     // --- Economy (per month; pops and jobs are counted in thousands) ---
     /// <summary>Crown taxes as a share of a province's output (before tax_efficiency).</summary>

@@ -32,6 +32,8 @@ public sealed class GameState
     /// <summary>Houses (dynasties), indexed by id. Never removed, so extinct houses stay in history.</summary>
     public List<House> Houses = new();
     public DemographyStats Demography = new();
+    /// <summary>Banks, ruined creditors and world counters of crown finance (Finance.cs).</summary>
+    public FinanceWorld Finance = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
 }
@@ -89,6 +91,8 @@ public sealed class Country
     public int Regent = -1;
     /// <summary>Rulers in order, the current one last.</summary>
     public List<Reign> Reigns = new();
+    /// <summary>Debts, credit history and coinage (Finance.cs).</summary>
+    public CrownFinance Finance = new();
 }
 
 public sealed class Army

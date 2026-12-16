@@ -46,6 +46,7 @@ public sealed partial class Simulation
             if (ps.SiegeBy >= 0) sum.Add("Under siege", Static("under_siege"));
             CountryModSources(ps.Owner, ref sum);
         }
+        FinanceProvinceMods(p, ref sum);
         return sum.Total;
     }
 
@@ -64,6 +65,7 @@ public sealed partial class Simulation
         if (country.Treasury < 0) sum.Add("In debt", Static("in_debt"));
         if (AtWarAny(c)) sum.Add("At war", Static("at_war"));
         RulerModSources(c, ref sum);
+        FinanceCountryMods(c, ref sum);
     }
 
     // ------------------------------------------------------------------ pops
@@ -131,6 +133,7 @@ public sealed partial class Simulation
             t += D.SatisfactionUnemployment * unemployed;
             b?.Pct($"Unemployed {ClassOf(g).Name}: {unemployed * 100:F0}%", D.SatisfactionUnemployment * unemployed);
         }
+        t += FinanceClassSatisfaction(c.Id, g.Class, p, b);
         t += double.IsNaN(provinceMod) ? ProvinceMod(p, ModKeys.Satisfaction, b) : provinceMod;
         return Math.Clamp(t, 0, 1);
     }
@@ -292,7 +295,7 @@ public sealed partial class Simulation
         b?.Add("Army upkeep", army);
         if (buildings > 0) b?.Add("Building upkeep", buildings);
         if (interest > 0) b?.Add("Interest on debt", interest);
-        return army + buildings + interest;
+        return army + buildings + interest + FinanceExpenses(c, b);
     }
 
     public double CountryMaxManpower(int c)
