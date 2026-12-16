@@ -135,6 +135,7 @@ public partial class DebugConsole : PanelContainer
             case "money":
             {
                 double amount = double.Parse(Arg(1, "0"), CultureInfo.InvariantCulture);
+                if (!double.IsFinite(amount)) throw new ArgumentException($"'{Arg(1)}' is not a finite amount");
                 int c = Country(2);
                 sim.C(c).Treasury += amount;
                 return $"{sim.CountryName(c)} now has {sim.C(c).Treasury:F0} gold.";

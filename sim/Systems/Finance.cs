@@ -1,0 +1,1086 @@
+using Sim.Data;
+using Sim.State;
+
+namespace Sim;
+
+/// <summary>Crown finance commands. One case in <see cref="Simulation.Execute"/> routes them all here.</summary>
+public abstract record FinanceCommand(int Country) : Command(Country);
+/// <summary>Borrows <paramref name="Amount"/> gold from a lender (<paramref name="Home"/>: the bank's province, or -1).</summary>
+public sealed record BorrowCmd(int Country, LenderKind Lender, int Home, double Amount) : FinanceCommand(Country);
+/// <summary>Repays part or all of a loan before it falls due.</summary>
+public sealed record RepayLoanCmd(int Country, int LoanId, double Amount) : FinanceCommand(Country);
+/// <summary>Repudiates every debt of the crown.</summary>
+public sealed record RepudiateDebtsCmd(int Country) : FinanceCommand(Country);
+/// <summary>Debases the coinage one step (mint profit now), or restores sound money (at a cost).</summary>
+public sealed record ChangeCoinageCmd(int Country, bool Debase) : FinanceCommand(Country);
+/// <summary>Household ordinances and resumption of grants: cuts the establishment to current means, at a cost in goodwill.</summary>
+public sealed record RetrenchCmd(int Country) : FinanceCommand(Country);
+/// <summary>Gifts, feasts and pious endowments: gold for the goodwill of nobles and clergy.</summary>
+public sealed record GrantLargesseCmd(int Country, double Amount) : FinanceCommand(Country);
+
+/// <summary>What one lender would lend the crown now, at what rate and why.</summary>
+public sealed record CreditOffer(LenderKind Lender, int Home, string Name, double Available, double Rate, int TermMonths,
+    string? Refusal, Breakdown RateBreakdown);
+
+/// <summary>
+/// Crown finance (docs/research/crown_finance.md): the ordinary charges of a medieval crown (household and court,
+/// fees and annuities, administration, garrisons), credit from towns, banks and forced loans at rates set by the crown's
+/// creditworthiness, repayment and arrears, repudiation and the ruin of creditors, and debasement of the coinage.
+/// Everything here runs on rates and state; nothing is scripted.
+/// </summary>
+public sealed partial class Simulation
+{
+    // ------------------------------------------------------------------ lookups
+
+    int lenderClass = -2;
+    double[]? rentErosionByClass, badCoinByClass;
+
+    double[]? retrenchByClass, largesseByClass;
+
+    int LenderClass => lenderClass != -2 ? lenderClass : lenderClass = Data.PopClasses.IndexOf(D.LenderClass);
+
+    double[] ClassTable(Dictionary<string, double> byId)
+    {
+        var a = new double[Data.PopClasses.Count];
+        foreach (var cls in Data.PopClasses.All)
+            if (byId.TryGetValue(cls.Id, out var v)) a[cls.Index] = v;
+        return a;
+    }
+
+    public LenderDef LenderDefOf(LenderKind k) => k switch
+    {
+        LenderKind.Towns => D.LenderTowns,
+        LenderKind.Bankers => D.LenderBankers,
+        _ => D.LenderForced,
+    };
+
+    public string LenderName(Loan l) => LenderName(l.Lender, l.Home);
+
+    public string LenderName(LenderKind k, int home) => k switch
+    {
+        LenderKind.Bankers when home >= 0 => $"{D.LenderBankers.Name} of {ProvinceName(home)}",
+        _ => LenderDefOf(k).Name,
+    };
+
+    /// <summary>The person who governs: the regent during a minority, otherwise the ruler.</summary>
+    public Character? Governor(int c)
+    {
+        var country = State.Countries[c];
+        return country.Minority ? Ch(country.Regent) : Ch(country.Ruler);
+    }
+
+    double AnnualRevenue(int c) => 12 * Math.Max(1, State.Countries[c].LastIncome);
+
+    public double TotalDebt(int c)
+    {
+        double d = 0;
+        foreach (var l in State.Countries[c].Finance.Loans) d += l.Principal;
+        return d;
+    }
+
+    double DebtOf(int c, LenderKind k)
+    {
+        double d = 0;
+        foreach (var l in State.Countries[c].Finance.Loans) if (l.Lender == k) d += l.Principal;
+        return d;
+    }
+
+    /// <summary>Debt to willing lenders (towns and banks), which counts against their limit.</summary>
+    double VoluntaryDebt(int c) => DebtOf(c, LenderKind.Towns) + DebtOf(c, LenderKind.Bankers);
+
+    public double MonthlyInterest(int c, Breakdown? b = null)
+    {
+        double total = 0;
+        foreach (var l in State.Countries[c].Finance.Loans)
+        {
+            double i = l.Principal * l.Rate / 12;
+            total += i;
+            b?.Add($"Interest to the {LenderName(l)} ({Breakdown.Num(l.Rate * 100, 1)}% on {Breakdown.Num(l.Principal, 0)})", i);
+        }
+        return total;
+    }
+
+    // ------------------------------------------------------------------ ordinary charges
+
+    /// <summary>The establishment the household and annuities have grown to (gold a month).</summary>
+    public double Establishment(int c)
+    {
+        var country = State.Countries[c];
+        return country.Finance.Establishment > 0 ? country.Finance.Establishment : Math.Max(0, country.LastIncome);
+    }
+
+    public double CourtCost(int c, Breakdown? b = null)
+    {
+        double est = Establishment(c);
+        double factor = 1;
+        b?.Base($"{Breakdown.Num(D.CourtShare * 100, 0)}% of the crown's establishment ({Breakdown.Num(est, 1)} a month)", D.CourtShare * est);
+        var g = Governor(c);
+        if (g != null)
+        {
+            double d = SkillOf(g, Skill.Governance) - CR.Generation.SkillMean;
+            if (d != 0 && D.CourtPerGovernance != 0)
+            {
+                factor += D.CourtPerGovernance * d;
+                b?.Pct($"Governance of {NameOf(g)} ({SkillOf(g, Skill.Governance)})", D.CourtPerGovernance * d);
+            }
+            factor += TraitFactor(g, D.CourtTraits, b);
+        }
+        return D.CourtShare * est * Math.Max(0.2, factor);
+    }
+
+    public double PatronageCost(int c, Breakdown? b = null)
+    {
+        double est = Establishment(c);
+        b?.Base($"{Breakdown.Num(D.PatronageShare * 100, 0)}% of the crown's establishment", D.PatronageShare * est);
+        var g = Governor(c);
+        double factor = 1 + (g != null ? TraitFactor(g, D.PatronageTraits, b) : 0);
+        return D.PatronageShare * est * Math.Max(0.2, factor);
+    }
+
+    double TraitFactor(Character g, Dictionary<string, double> table, Breakdown? b)
+    {
+        double f = 0;
+        foreach (var t in g.Traits)
+        {
+            if (!table.TryGetValue(t, out var v) || v == 0) continue;
+            f += v;
+            b?.Pct(Data.Traits.TryGet(t, out var td) ? $"{NameOf(g)} is {td.Name.ToLowerInvariant()}" : t, v);
+        }
+        return f;
+    }
+
+    public double AdministrationCost(int c, Breakdown? b = null)
+    {
+        double rev = Math.Max(0, State.Countries[c].LastIncome);
+        b?.Base($"{Breakdown.Num(D.AdministrationShare * 100, 0)}% of revenue ({Breakdown.Num(rev, 1)} a month): officials, collectors, justice", D.AdministrationShare * rev);
+        return D.AdministrationShare * rev;
+    }
+
+    public double GarrisonCost(int c, Breakdown? b = null)
+    {
+        int levels = 0, places = 0;
+        foreach (int p in ProvincesOf(c))
+        {
+            if (State.Provinces[p].Controller != c) continue;
+            // Walls and castles need garrisons; the lie of the land does not.
+            int f = FortLevel(p) - (int)Math.Round(TerrainOf(p).Modifiers.GetValueOrDefault(ModKeys.FortLevel));
+            if (f > 0) { levels += f; places++; }
+        }
+        double cost = levels * D.GarrisonPerFortLevel;
+        b?.Base($"{places} fortified places, {levels} fort levels × {Breakdown.Num(D.GarrisonPerFortLevel, 2)}", cost);
+        if (AtWarAny(c) && D.GarrisonWarFactor != 1)
+        {
+            b?.Pct("At war: garrisons reinforced", D.GarrisonWarFactor - 1);
+            cost *= D.GarrisonWarFactor;
+        }
+        return cost;
+    }
+
+    public double OrdinaryCosts(int c) => CourtCost(c) + PatronageCost(c) + AdministrationCost(c) + GarrisonCost(c);
+
+    /// <summary>
+    /// Called from <c>CountryExpenses</c>: the crown's ordinary charges and the interest on its debts, each a line in
+    /// the budget.
+    /// </summary>
+    double FinanceExpenses(int c, Breakdown? b)
+    {
+        double court = CourtCost(c), patronage = PatronageCost(c), admin = AdministrationCost(c), garrisons = GarrisonCost(c);
+        b?.Add("Household and court", court);
+        b?.Add("Fees, annuities and gifts", patronage);
+        b?.Add("Administration", admin);
+        if (garrisons > 0) b?.Add("Garrisons", garrisons);
+        return court + patronage + admin + garrisons + MonthlyInterest(c, b);
+    }
+
+    // ------------------------------------------------------------------ credit
+
+    /// <summary>Gold a month the lender class of a province earns in its own trades (towns' and banks' wealth).</summary>
+    public double Commerce(int p)
+    {
+        int lc = LenderClass;
+        var ps = State.Provinces[p];
+        if (lc < 0 || ps.Pops.Count == 0) return 0;
+        var j = Jobs(p);
+        Span<double> sat = stackalloc double[j.ClassSize.Length];
+        SatisfactionFactors(p, sat);
+        double v = 0;
+        foreach (var f in j.Fills)
+            if (f.Class == lc && j.Slots[f.Slot].Class == lc) v += f.Workers * j.Slots[f.Slot].Output * sat[lc];
+        return v;
+    }
+
+    Bank? BankAt(int province)
+    {
+        foreach (var bk in State.Finance.Banks) if (bk.Province == province) return bk;
+        return null;
+    }
+
+    /// <summary>Lent by a bank to all crowns together.</summary>
+    double BankOutstanding(int province)
+    {
+        double d = 0;
+        foreach (var c in State.Countries)
+            foreach (var l in c.Finance.Loans)
+                if (l.Lender == LenderKind.Bankers && l.Home == province) d += l.Principal;
+        return d;
+    }
+
+    /// <summary>
+    /// Interest a lender asks of the crown, per year, with every reason as a line in percentage points.
+    /// <paramref name="used"/> is the share of the lender's capital already lent (0..1).
+    /// </summary>
+    public double LoanRate(int c, LenderKind kind, double used, Breakdown? b = null)
+    {
+        var def = LenderDefOf(kind);
+        var country = State.Countries[c];
+        var f = country.Finance;
+        double r = def.BaseRate;
+        b?.Base($"{def.Name}: base rate for a sound crown", def.BaseRate * 100);
+        void Add(string label, double v) { if (v == 0) return; r += v; b?.Add(label, v * 100); }
+
+        if (AtWarAny(c)) Add("At war", D.WarPremium);
+        if (!def.Standing)
+        {
+            b?.Note("Subjects are compelled: the crown's debts and record as a borrower do not matter");
+            return Math.Clamp(r, D.MinRate, D.MaxRate);
+        }
+        double years = TotalDebt(c) / AnnualRevenue(c);
+        if (years > 0.01)
+            Add($"Debts of {Breakdown.Num(years, 1)} years of revenue" + (years > D.MaxDebtYears ? $" (counted up to {Breakdown.Num(D.MaxDebtYears, 1)})" : ""),
+                D.DebtPremium * Math.Min(years, D.MaxDebtYears));
+        if (f.DefaultMemory > 0.01)
+            Add($"Repudiated or fell into arrears (memory {Breakdown.Num(f.DefaultMemory, 2)}, fading)", D.DefaultPremium * f.DefaultMemory);
+        if (f.Defaulter >= 0 && f.Defaulter == country.Ruler) Add("The ruler who repudiated still reigns", D.DefaulterRulerPremium);
+        if (country.Minority) Add("A minor on the throne", D.MinorityPremium);
+        var g = Governor(c);
+        if (g != null)
+        {
+            int gov = SkillOf(g, Skill.Governance);
+            Add($"Governance of {NameOf(g)} ({gov})", D.GovernancePremium * (gov - CR.Generation.SkillMean));
+        }
+        if (f.Repaid > 0)
+            Add($"Record of repaid loans ({Breakdown.Num(f.Repaid, 0)} gold)", -Math.Min(D.MaxHistoryDiscount, D.HistoryDiscount * f.Repaid / AnnualRevenue(c)));
+        if (f.Coin < 1 && def.CoinPremium > 0) Add($"Debased coin ({Breakdown.Num(f.Coin * 100, 0)}% silver): repaid in bad money", def.CoinPremium * (1 - f.Coin));
+        if (used > 0.01 && def.UsePremium > 0) Add($"Lender's capital {Breakdown.Num(used * 100, 0)}% lent out", def.UsePremium * used * used);
+        double clamped = Math.Clamp(r, D.MinRate, D.MaxRate);
+        if (clamped != r) b?.Note($"Limited to {Breakdown.Num(D.MinRate * 100, 0)}–{Breakdown.Num(D.MaxRate * 100, 0)}%");
+        return clamped;
+    }
+
+    /// <summary>Years until lenders who refuse above <paramref name="closedAbove"/> lend again (0 if they lend now).</summary>
+    public double YearsUntilCredit(int c, double closedAbove)
+    {
+        double m = State.Countries[c].Finance.DefaultMemory;
+        if (m <= closedAbove || closedAbove <= 0) return 0;
+        return D.DefaultMemoryHalfLifeYears * Math.Log2(m / closedAbove);
+    }
+
+    /// <summary>Every lender the crown could turn to now: towns, each bank, forced loans.</summary>
+    public List<CreditOffer> CreditOffers(int c, bool breakdowns = false)
+    {
+        var list = new List<CreditOffer>();
+        var country = State.Countries[c];
+        var f = country.Finance;
+        double room = D.MaxDebtYears * AnnualRevenue(c) - VoluntaryDebt(c);
+        string? limit = room <= D.MinLoan ? $"The crown already owes {Breakdown.Num(VoluntaryDebt(c) / AnnualRevenue(c), 1)} years of revenue (lenders stop at {Breakdown.Num(D.MaxDebtYears, 1)})" : null;
+
+        string? Closed(LenderDef def)
+        {
+            double y = YearsUntilCredit(c, def.ClosedAbove);
+            return y > 0 ? $"Will not lend after the crown's default (for about {Breakdown.Num(Math.Ceiling(y), 0)} more years)" : null;
+        }
+
+        // The realm's towns.
+        {
+            double owed = DebtOf(c, LenderKind.Towns);
+            double cap = f.TownCapacity;
+            double used = cap > 0 ? Math.Min(1, owed / cap) : 1;
+            var b = breakdowns ? new Breakdown() : null;
+            double rate = LoanRate(c, LenderKind.Towns, used, b);
+            double avail = Math.Max(0, Math.Min(cap - owed, room));
+            string? why = Closed(D.LenderTowns) ?? limit ?? (cap - owed <= D.MinLoan ? $"The towns have nothing left to lend (capital {Breakdown.Num(cap, 0)}, lent {Breakdown.Num(owed, 0)})" : null);
+            b?.Note($"Lending capital of the realm's towns: {Breakdown.Num(cap, 0)} gold, of which {Breakdown.Num(owed, 0)} lent to the crown");
+            list.Add(new CreditOffer(LenderKind.Towns, -1, $"{D.LenderTowns.Name} of {country.Name}", why == null ? avail : 0, rate, D.LenderTowns.TermMonths, why, b ?? new Breakdown()));
+        }
+        // Banking houses anywhere in the world.
+        foreach (var bank in State.Finance.Banks)
+        {
+            if (!bank.Lending) continue;
+            double out_ = BankOutstanding(bank.Province);
+            double owedHere = 0;
+            foreach (var l in f.Loans) if (l.Lender == LenderKind.Bankers && l.Home == bank.Province) owedHere += l.Principal;
+            double used = bank.Capacity > 0 ? Math.Min(1, out_ / bank.Capacity) : 1;
+            var b = breakdowns ? new Breakdown() : null;
+            double rate = LoanRate(c, LenderKind.Bankers, used, b);
+            double avail = Math.Max(0, Math.Min(bank.Capacity - out_, room));
+            string? why = Closed(D.LenderBankers) ?? limit ?? (bank.Capacity - out_ <= D.MinLoan ? $"The bank has lent all its capital ({Breakdown.Num(bank.Capacity, 0)})" : null);
+            b?.Note($"Capital of the bank: {Breakdown.Num(bank.Capacity, 0)} gold; lent to all crowns {Breakdown.Num(out_, 0)}, to us {Breakdown.Num(owedHere, 0)}");
+            int owner = State.Provinces[bank.Province].Owner;
+            string name = LenderName(LenderKind.Bankers, bank.Province) + (owner >= 0 && owner != c ? $" ({CountryName(owner)})" : "");
+            list.Add(new CreditOffer(LenderKind.Bankers, bank.Province, name, why == null ? avail : 0, rate, D.LenderBankers.TermMonths, why, b ?? new Breakdown()));
+        }
+        // Forced loans from the crown's own subjects.
+        {
+            double owed = DebtOf(c, LenderKind.Forced);
+            var b = breakdowns ? new Breakdown() : null;
+            double rate = LoanRate(c, LenderKind.Forced, 0, b);
+            double avail = Math.Max(0, f.ForcedCapacity - owed);
+            string? why = avail <= D.MinLoan ? "The realm has been squeezed dry" : null;
+            b?.Note($"Subjects can be pressed for about {Breakdown.Num(f.ForcedCapacity, 0)} gold; {Breakdown.Num(owed, 0)} already taken");
+            b?.Note("Resented: lowers satisfaction across the realm while unpaid");
+            list.Add(new CreditOffer(LenderKind.Forced, -1, D.LenderForced.Name, why == null ? avail : 0, rate, D.LenderForced.TermMonths, why, b ?? new Breakdown()));
+        }
+        return list;
+    }
+
+    /// <summary>The cheapest lender willing to lend at least a little, or null.</summary>
+    public CreditOffer? BestOffer(int c, bool voluntaryOnly)
+    {
+        CreditOffer? best = null;
+        foreach (var o in CreditOffers(c))
+        {
+            if (o.Refusal != null || o.Available <= D.MinLoan) continue;
+            if (voluntaryOnly && o.Lender == LenderKind.Forced) continue;
+            if (best == null || o.Rate < best.Rate) best = o;
+        }
+        return best;
+    }
+
+    /// <summary>Gold the crown could borrow at or below a rate from willing lenders.</summary>
+    public double CreditAvailable(int c, double maxRate)
+    {
+        double sum = 0;
+        foreach (var o in CreditOffers(c))
+            if (o.Refusal == null && o.Lender != LenderKind.Forced && o.Rate <= maxRate) sum += o.Available;
+        return Math.Min(sum, Math.Max(0, D.MaxDebtYears * AnnualRevenue(c) - VoluntaryDebt(c)));
+    }
+
+    void AddToAccount(int c, LenderKind kind, int home, double amount, double rate, int termMonths)
+    {
+        var f = State.Countries[c].Finance;
+        int due = State.Day + termMonths * 30;
+        foreach (var l in f.Loans)
+        {
+            if (l.Lender != kind || l.Home != home) continue;
+            l.Rate = (l.Rate * l.Principal + rate * amount) / (l.Principal + amount);
+            l.Principal += amount;
+            l.Due = Math.Max(l.Due, due);
+            return;
+        }
+        f.Loans.Add(new Loan { Id = State.Finance.NextLoanId++, Lender = kind, Home = home, Principal = amount, Rate = rate, Taken = State.Day, Due = due });
+    }
+
+    // ------------------------------------------------------------------ commands
+
+    CommandResult DoFinance(FinanceCommand cmd) => cmd switch
+    {
+        BorrowCmd b => DoBorrow(b),
+        RepayLoanCmd r => DoRepay(r),
+        RepudiateDebtsCmd d => DoRepudiate(d),
+        ChangeCoinageCmd m => m.Debase ? DoDebase(m.Country) : DoRestore(m.Country),
+        RetrenchCmd r => DoRetrench(r.Country),
+        GrantLargesseCmd l => DoLargesse(l),
+        _ => CommandResult.Fail("Unknown command"),
+    };
+
+    /// <summary>Establishment after a retrenchment now.</summary>
+    public double RetrenchedEstablishment(int c) => Math.Min(Establishment(c), D.RetrenchTo * Math.Max(0, State.Countries[c].LastIncome));
+
+    public string? CannotRetrench(int c)
+    {
+        var f = State.Countries[c].Finance;
+        if (f.Retrenchment > D.RetrenchBlockedAbove)
+            return $"Grants were resumed too recently (memory {f.Retrenchment:F2}, must fall below {D.RetrenchBlockedAbove:F2})";
+        if (RetrenchedEstablishment(c) >= Establishment(c) - 0.01) return "The household already lives within the crown's means";
+        return null;
+    }
+
+    CommandResult DoRetrench(int c)
+    {
+        var why = CannotRetrench(c);
+        if (why != null) return CommandResult.Fail(why);
+        var country = State.Countries[c];
+        double before = Establishment(c);
+        country.Finance.Establishment = RetrenchedEstablishment(c);
+        country.Finance.Retrenchment += 1;
+        country.Finance.Retrenchments++;
+        State.Finance.Retrenchments++;
+        Post(MessageKind.Info, $"{country.Name} cuts its household and resumes grants: the establishment falls from {before:F1} to {country.Finance.Establishment:F1} a month.", c);
+        FinanceChanged();
+        return CommandResult.Done($"Establishment cut from {before:F1} to {country.Finance.Establishment:F1} gold a month.");
+    }
+
+    CommandResult DoLargesse(GrantLargesseCmd cmd)
+    {
+        var c = State.Countries[cmd.Country];
+        if (!(cmd.Amount >= D.MinLoan) || !double.IsFinite(cmd.Amount)) return CommandResult.Fail($"Give at least {D.MinLoan:F0} gold");
+        if (c.Treasury < cmd.Amount) return CommandResult.Fail($"Not enough gold (need {cmd.Amount:F0})");
+        c.Treasury -= cmd.Amount;
+        c.Finance.Largesse += cmd.Amount / (12 * Math.Max(1, Establishment(cmd.Country)));
+        State.Finance.Largesse += cmd.Amount;
+        FinanceChanged();
+        return CommandResult.Done($"Gave {cmd.Amount:F0} gold in gifts and endowments.");
+    }
+
+    CommandResult DoBorrow(BorrowCmd cmd)
+    {
+        if (!(cmd.Amount >= D.MinLoan) || !double.IsFinite(cmd.Amount)) return CommandResult.Fail($"Borrow at least {D.MinLoan:F0} gold");
+        CreditOffer? offer = null;
+        foreach (var o in CreditOffers(cmd.Country))
+            if (o.Lender == cmd.Lender && o.Home == cmd.Home) { offer = o; break; }
+        if (offer == null) return CommandResult.Fail("No such lender");
+        if (offer.Refusal != null) return CommandResult.Fail(offer.Refusal);
+        if (cmd.Amount > offer.Available + 0.001) return CommandResult.Fail($"{offer.Name} will lend at most {offer.Available:F0} gold");
+        var c = State.Countries[cmd.Country];
+        AddToAccount(cmd.Country, cmd.Lender, cmd.Home, cmd.Amount, offer.Rate, offer.TermMonths);
+        c.Treasury += cmd.Amount;
+        if (cmd.Lender == LenderKind.Forced) State.Finance.ForcedLoans++;
+        FinanceChanged();
+        return CommandResult.Done($"Borrowed {cmd.Amount:F0} gold from the {offer.Name} at {offer.Rate * 100:F1}% a year.");
+    }
+
+    CommandResult DoRepay(RepayLoanCmd cmd)
+    {
+        var c = State.Countries[cmd.Country];
+        Loan? loan = null;
+        foreach (var l in c.Finance.Loans) if (l.Id == cmd.LoanId) { loan = l; break; }
+        if (loan == null) return CommandResult.Fail("No such loan");
+        double amount = Math.Min(cmd.Amount, loan.Principal);
+        if (!(amount > 0)) return CommandResult.Fail("Nothing to repay");
+        if (c.Treasury < amount - 0.001) return CommandResult.Fail($"Not enough gold (need {amount:F0})");
+        Repay(c, loan, amount);
+        FinanceChanged();
+        return CommandResult.Done($"Repaid {amount:F0} gold to the {LenderName(loan)}.");
+    }
+
+    void Repay(Country c, Loan loan, double amount)
+    {
+        c.Treasury -= amount;
+        loan.Principal -= amount;
+        c.Finance.Repaid += amount;
+        if (loan.Principal < 0.01) c.Finance.Loans.Remove(loan);
+    }
+
+    /// <summary>Why the crown cannot repudiate now, or null.</summary>
+    public string? CannotRepudiate(int c) => State.Countries[c].Finance.Loans.Count == 0 ? "The crown owes nothing" : null;
+
+    CommandResult DoRepudiate(RepudiateDebtsCmd cmd)
+    {
+        var why = CannotRepudiate(cmd.Country);
+        if (why != null) return CommandResult.Fail(why);
+        double total = TotalDebt(cmd.Country);
+        WriteOff(cmd.Country, fallen: false);
+        return CommandResult.Done($"Repudiated {total:F0} gold of debts.");
+    }
+
+    /// <summary>
+    /// Cancels every debt of a crown (a repudiation, or a crown that fell with its debts). Each lender loses its loans:
+    /// a bank in proportion to its capital, the realm's towns and subjects in proportion to theirs.
+    /// </summary>
+    void WriteOff(int c, bool fallen)
+    {
+        var country = State.Countries[c];
+        var f = country.Finance;
+        if (f.Loans.Count == 0) return;
+        double domestic = 0, forced = 0, total = 0;
+        var ruined = new List<string>();
+        foreach (var l in f.Loans)
+        {
+            total += l.Principal;
+            if (l.Lender == LenderKind.Towns) domestic += l.Principal;
+            else if (l.Lender == LenderKind.Forced) forced += l.Principal;
+            else if (l.Home >= 0)
+            {
+                double capital = D.LenderBankers.Depth * 12 * Commerce(l.Home);
+                double sev = capital > 0 ? Math.Min(1, l.Principal / capital) : 1;
+                AddRuin(l.Home, sev, c);
+                if (sev >= 0.25) ruined.Add($"the {LenderName(l)}");
+                int owner = State.Provinces[l.Home].Owner;
+                if (owner >= 0 && owner != c)
+                    Post(sev >= 0.25 ? MessageKind.Bad : MessageKind.Info,
+                        $"{country.Name}'s {(fallen ? "fall" : "repudiation")} cost the {LenderName(l)} {l.Principal:F0} gold ({sev * 100:F0}% of their capital).", owner);
+            }
+        }
+        if ((domestic > 0 || forced > 0) && !fallen)
+        {
+            double townBase = 0, outputBase = 0;
+            foreach (int p in ProvincesOf(c)) { townBase += Commerce(p); outputBase += ProvinceOutput(p); }
+            double sev = (townBase > 0 ? domestic / (D.LenderTowns.Depth * 12 * townBase) : 0) +
+                         (outputBase > 0 ? forced / (D.LenderForced.Depth * 12 * outputBase) : 0);
+            sev = Math.Min(1, sev);
+            if (sev > 0.005)
+                foreach (int p in ProvincesOf(c))
+                    if (State.Provinces[p].Pops.Count > 0) AddRuin(p, sev, c);
+            if (sev >= 0.25) ruined.Add($"the towns of {country.Name}");
+        }
+        f.Loans.Clear();
+        State.Finance.Repudiated += total;
+        if (!fallen)
+        {
+            f.DefaultMemory += 1;
+            f.Defaults++;
+            f.LastDefaultDay = State.Day;
+            f.Defaulter = country.Ruler;
+            State.Finance.Defaults++;
+            Post(MessageKind.Major, $"{country.Name} repudiates its debts of {total:F0} gold" +
+                (ruined.Count > 0 ? $": {string.Join(" and ", ruined)} are ruined." : ".") +
+                $" Lenders will shun the crown for years.", c);
+        }
+        else
+            Post(MessageKind.Info, $"The debts of fallen {country.Name} ({total:F0} gold) are lost to its creditors.", c);
+        FinanceChanged();
+    }
+
+    void AddRuin(int p, double sev, int debtor)
+    {
+        var list = State.Finance.Ruin;
+        int i = 0;
+        while (i < list.Count && list[i].Province < p) i++;
+        if (i < list.Count && list[i].Province == p)
+        {
+            var r = list[i];
+            if (sev > r.Severity) r.Debtor = debtor;
+            r.Severity = 1 - (1 - r.Severity) * (1 - sev);
+        }
+        else list.Insert(i, new CreditorRuin { Province = p, Severity = Math.Min(1, sev), Debtor = debtor });
+        ruinDense = null;
+    }
+
+    // ------------------------------------------------------------------ coinage
+
+    /// <summary>Coin in circulation in a realm (gold), on which mint profit and the cost of restoring are reckoned.</summary>
+    public double MoneyStock(int c)
+    {
+        double o = 0;
+        foreach (int p in ProvincesOf(c)) o += ProvinceOutput(p);
+        return D.MoneyMonths * o;
+    }
+
+    public double NextCoin(int c) => Math.Max(D.CoinFloor, State.Countries[c].Finance.Coin * (1 - D.DebaseStep));
+
+    /// <summary>Mint profit from debasing one step now.</summary>
+    public double SeigniorageNow(int c) => D.SeigniorageCapture * (State.Countries[c].Finance.Coin - NextCoin(c)) * MoneyStock(c);
+
+    /// <summary>Coin after restoring one step (the reverse of a debasement step).</summary>
+    public double RestoredCoin(int c) => Math.Min(1, State.Countries[c].Finance.Coin / Math.Max(0.01, 1 - D.DebaseStep));
+
+    /// <summary>Gold needed to restore the coin one step now.</summary>
+    public double RestoreCostNow(int c) => D.RestoreCost * (RestoredCoin(c) - State.Countries[c].Finance.Coin) * MoneyStock(c);
+
+    public string? CannotDebase(int c) =>
+        State.Countries[c].Finance.Coin <= D.CoinFloor + 1e-6 ? $"The coin cannot be debased further (floor {D.CoinFloor * 100:F0}% silver)" : null;
+
+    public string? CannotRestore(int c)
+    {
+        var f = State.Countries[c].Finance;
+        if (f.Coin >= 1 - 1e-6) return "The coin is already sound";
+        double cost = RestoreCostNow(c);
+        if (State.Countries[c].Treasury < cost) return $"Not enough gold (need {cost:F0})";
+        return null;
+    }
+
+    CommandResult DoDebase(int c)
+    {
+        var why = CannotDebase(c);
+        if (why != null) return CommandResult.Fail(why);
+        var country = State.Countries[c];
+        double gain = SeigniorageNow(c);
+        double from = country.Finance.Coin;
+        country.Finance.Coin = NextCoin(c);
+        country.Finance.Debasements++;
+        country.Finance.LastCoinChange = State.Day;
+        country.Treasury += gain;
+        State.Finance.Debasements++;
+        State.Finance.Seigniorage += gain;
+        Post(MessageKind.Info, $"{country.Name} debases its coin from {from * 100:F0}% to {country.Finance.Coin * 100:F0}% silver; the mints yield {gain:F0} gold.", c);
+        FinanceChanged();
+        return CommandResult.Done($"The coin now holds {country.Finance.Coin * 100:F0}% of its silver. Mint profit: {gain:F0} gold.");
+    }
+
+    CommandResult DoRestore(int c)
+    {
+        var why = CannotRestore(c);
+        if (why != null) return CommandResult.Fail(why);
+        var country = State.Countries[c];
+        double cost = RestoreCostNow(c);
+        double from = country.Finance.Coin;
+        country.Treasury -= cost;
+        country.Finance.Coin = RestoredCoin(c);
+        if (country.Finance.Coin > 1 - 1e-6) country.Finance.Coin = 1;
+        country.Finance.Restorations++;
+        country.Finance.LastCoinChange = State.Day;
+        State.Finance.Restorations++;
+        Post(MessageKind.Info, $"{country.Name} strengthens its coin from {from * 100:F0}% to {country.Finance.Coin * 100:F0}% silver at a cost of {cost:F0} gold.", c);
+        FinanceChanged();
+        return CommandResult.Done($"Coin strengthened to {country.Finance.Coin * 100:F0}% silver for {cost:F0} gold.");
+    }
+
+    /// <summary>Real value of customary rents and fixed dues: below 1 after a debasement, above 1 after a restoration.</summary>
+    public double RealRents(int c)
+    {
+        var f = State.Countries[c].Finance;
+        return f.Prices > 0 ? f.Rents / f.Prices : 1;
+    }
+
+    // ------------------------------------------------------------------ modifiers
+
+    double[]? ruinDense;
+    Dictionary<string, double>?[]? ruinMods;
+    /// <summary>Per country: one-entry modifier dictionaries for the coinage and forced loans, and the state they were made from.</summary>
+    (Dictionary<string, double>? Tax, Dictionary<string, double>? Prod, Dictionary<string, double>? Sat)[] coinMods =
+        Array.Empty<(Dictionary<string, double>?, Dictionary<string, double>?, Dictionary<string, double>?)>();
+    (double Coin, double Real, double Forced, double Est)[] coinModsKey = Array.Empty<(double, double, double, double)>();
+
+    /// <summary>Severity of creditors' ruin in a province (0..1).</summary>
+    public double RuinOf(int p)
+    {
+        if (ruinDense == null || ruinDense.Length != State.Provinces.Length)
+        {
+            var d = new double[State.Provinces.Length];
+            var mods = new Dictionary<string, double>?[State.Provinces.Length];
+            foreach (var r in State.Finance.Ruin)
+            {
+                d[r.Province] = r.Severity;
+                mods[r.Province] = new() { [ModKeys.ProductionEfficiency] = D.RuinProduction * r.Severity };
+            }
+            ruinMods = mods;
+            ruinDense = d;
+        }
+        return ruinDense[p];
+    }
+
+    /// <summary>Called from <c>ProvinceMod</c>: lenders ruined by a default produce and trade less.</summary>
+    void FinanceProvinceMods(int p, ref ModSum sum)
+    {
+        if (RuinOf(p) <= 0) return;
+        sum.Add("Ruined creditors", ruinMods![p]);
+    }
+
+    /// <summary>Called from <c>CountryModSources</c>: the coinage and forced loans.</summary>
+    void FinanceCountryMods(int c, ref ModSum sum)
+    {
+        var f = State.Countries[c].Finance;
+        if (f.Coin >= 1 && f.Prices == 1 && f.Rents == 1 && f.Loans.Count == 0) return;
+        int n = State.Countries.Count;
+        if (coinMods.Length != n)
+        {
+            coinMods = new (Dictionary<string, double>?, Dictionary<string, double>?, Dictionary<string, double>?)[n];
+            coinModsKey = new (double, double, double, double)[n];
+            for (int i = 0; i < n; i++) coinModsKey[i] = (double.NaN, 0, 0, 0);
+        }
+        double real = RealRents(c);
+        double forced = DebtOf(c, LenderKind.Forced);
+        double est = Establishment(c);
+        var key = (f.Coin, real, forced, est);
+        if (!coinModsKey[c].Equals(key))
+        {
+            double erosion = 1 - real;
+            coinMods[c] = (
+                Math.Abs(erosion) > 1e-4 && D.RentErosionTax != 0 ? new() { [ModKeys.TaxEfficiency] = D.RentErosionTax * erosion } : null,
+                f.Coin < 1 && D.BadCoinProduction != 0 ? new() { [ModKeys.ProductionEfficiency] = D.BadCoinProduction * (1 - f.Coin) } : null,
+                forced > 0 && D.ForcedSatisfaction != 0 ? new() { [ModKeys.Satisfaction] = D.ForcedSatisfaction * Math.Min(1, forced / (12 * Math.Max(1, est))) } : null);
+            coinModsKey[c] = key;
+        }
+        var (tax, prod, sat) = coinMods[c];
+        if (tax != null) sum.Add(real < 1 ? "Fixed dues lose value to rising prices" : "Fixed dues gain value as prices fall", tax);
+        if (prod != null) sum.Add("Debased coin disrupts trade", prod);
+        if (sat != null) sum.Add("Forced loans", sat);
+    }
+
+    /// <summary>
+    /// Called from <c>SatisfactionTarget</c>: effects of the coinage that differ by class (landlords on fixed rents
+    /// lose, debtors gain, merchants hate bad coin) and the ruin of a province's lenders.
+    /// </summary>
+    double FinanceClassSatisfaction(int c, int cls, int p, Breakdown? b)
+    {
+        double v = 0;
+        var f = State.Countries[c].Finance;
+        if (f.Coin < 1 || f.Prices != 1 || f.Rents != 1)
+        {
+            rentErosionByClass ??= ClassTable(D.RentErosionSatisfaction);
+            badCoinByClass ??= ClassTable(D.BadCoinSatisfaction);
+            double erosion = 1 - RealRents(c);
+            double e = rentErosionByClass[cls] * erosion;
+            if (Math.Abs(e) > 1e-4)
+            {
+                v += e;
+                b?.Pct(erosion > 0 ? $"Rents worth {RealRents(c) * 100:F0}% of their old value" : $"Rents worth {RealRents(c) * 100:F0}% of their old value (prices fell)", e);
+            }
+            double bad = badCoinByClass[cls] * (1 - f.Coin);
+            if (Math.Abs(bad) > 1e-4)
+            {
+                v += bad;
+                b?.Pct($"Debased coin ({f.Coin * 100:F0}% silver)", bad);
+            }
+        }
+        if (f.Retrenchment > 0.01)
+        {
+            retrenchByClass ??= ClassTable(D.RetrenchSatisfaction);
+            double r = retrenchByClass[cls] * f.Retrenchment;
+            if (r != 0) { v += r; b?.Pct("Household cut and grants resumed", r); }
+        }
+        if (f.Largesse > 0.001)
+        {
+            largesseByClass ??= ClassTable(D.LargesseSatisfaction);
+            double l = largesseByClass[cls] * Math.Min(D.LargesseMax, f.Largesse);
+            if (l != 0) { v += l; b?.Pct("Royal largesse", l); }
+        }
+        if (cls == LenderClass && p >= 0)
+        {
+            double r = RuinOf(p);
+            if (r > 0 && D.RuinSatisfaction != 0)
+            {
+                v += D.RuinSatisfaction * r;
+                b?.Pct("Lenders ruined by a default", D.RuinSatisfaction * r);
+            }
+        }
+        return v;
+    }
+
+    void FinanceChanged()
+    {
+        ruinDense = null;
+        EconomyVersion++;
+    }
+
+    // ------------------------------------------------------------------ monthly
+
+    void MonthlyFinance()
+    {
+        var fw = State.Finance;
+        int n = State.Provinces.Length;
+        var commerce = new double[n];
+        for (int p = 0; p < n; p++)
+            if (State.Provinces[p].Owner >= 0) commerce[p] = Commerce(p);
+
+        // Ruin fades as the lenders recover.
+        double ruinDecay = Math.Pow(0.5, 1 / (12 * Math.Max(0.1, D.RuinHalfLifeYears)));
+        foreach (var r in fw.Ruin) r.Severity *= ruinDecay;
+        fw.Ruin.RemoveAll(r => r.Severity < 0.01);
+        ruinDense = null;
+
+        // Banking houses: the great commercial towns, chosen again each new year.
+        if (fw.Banks.Count == 0 || Date.Month == 1)
+        {
+            var order = new List<int>();
+            for (int p = 0; p < n; p++) if (commerce[p] > 0) order.Add(p);
+            order.Sort((a, b) => commerce[b] != commerce[a] ? commerce[b].CompareTo(commerce[a]) : a.CompareTo(b));
+            // A bank that is still owed money stays in business to collect it.
+            var keep = new List<int>();
+            foreach (var bk in fw.Banks) if (BankOutstanding(bk.Province) > 0) keep.Add(bk.Province);
+            // (It renews its loans but makes no new ones unless it is among the great banking towns this year.)
+            fw.Banks.Clear();
+            int lending = 0;
+            for (int i = 0; i < order.Count && (lending < D.BankCount || keep.Count > 0); i++)
+            {
+                int p = order[i];
+                bool top = lending < D.BankCount;
+                bool owed = keep.Remove(p);
+                if (!top && !owed) continue;
+                fw.Banks.Add(new Bank { Province = p, Lending = top });
+                if (top) lending++;
+            }
+            foreach (int p in keep) fw.Banks.Add(new Bank { Province = p, Lending = false });
+        }
+        foreach (var bk in fw.Banks)
+            bk.Capacity = D.LenderBankers.Depth * 12 * commerce[bk.Province] * (1 - RuinOf(bk.Province));
+
+        double memDecay = Math.Pow(0.5, 1 / (12 * Math.Max(0.1, D.DefaultMemoryHalfLifeYears)));
+        double histDecay = Math.Pow(0.5, 1 / (12 * Math.Max(0.1, D.HistoryHalfLifeYears)));
+        double retrenchDecay = Math.Pow(0.5, 1 / (12 * Math.Max(0.1, D.RetrenchHalfLifeYears)));
+        double largesseDecay = Math.Pow(0.5, 1 / (12 * Math.Max(0.1, D.LargesseHalfLifeYears)));
+        double priceStep = 1 - Math.Exp(-1 / Math.Max(0.1, D.PriceAdjustMonths));
+        double rentStep = 1 - Math.Exp(-1 / Math.Max(0.1, 12 * D.RentAdjustYears));
+        double rise = 1 - Math.Exp(-1 / Math.Max(0.1, D.EstablishmentRiseMonths));
+        double fall = 1 - Math.Exp(-1 / Math.Max(0.1, D.EstablishmentFallMonths));
+
+        foreach (var c in State.Countries)
+        {
+            var f = c.Finance;
+            if (!c.Alive)
+            {
+                if (f.Loans.Count > 0) WriteOff(c.Id, fallen: true);
+                continue;
+            }
+            // Interest was charged with the month's expenses.
+            double interest = MonthlyInterest(c.Id);
+            f.InterestPaid += interest;
+            fw.InterestPaid += interest;
+
+            // Capacities of the realm's lenders.
+            double towns = 0, output = 0;
+            foreach (int p in ProvincesOf(c.Id))
+            {
+                if (State.Provinces[p].Controller != c.Id) continue;
+                towns += commerce[p] * (1 - RuinOf(p));
+                output += ProvinceOutput(p);
+            }
+            f.TownCapacity = D.LenderTowns.Depth * 12 * towns;
+            f.ForcedCapacity = D.LenderForced.Depth * 12 * output;
+
+            // The establishment grows quickly with revenue and shrinks slowly.
+            double income = Math.Max(0, c.LastIncome);
+            if (f.Establishment <= 0) f.Establishment = income;
+            else f.Establishment += (income - f.Establishment) * (income > f.Establishment ? rise : fall);
+            // When revenue collapses (occupation, lost provinces) wages and annuities simply go unpaid beyond a point.
+            f.Establishment = Math.Min(f.Establishment, D.EstablishmentCap * income);
+
+            // Prices follow the coin within months, customary rents follow prices over decades. Debts to the realm's
+            // own subjects are reckoned in its money of account, so inflation lightens them.
+            if (f.Coin < 1 || f.Prices != 1 || f.Rents != 1)
+            {
+                double before = f.Prices;
+                f.Prices += (1 / f.Coin - f.Prices) * priceStep;
+                if (Math.Abs(f.Prices - 1 / f.Coin) < 1e-4) f.Prices = 1 / f.Coin;
+                f.Rents += (f.Prices - f.Rents) * rentStep;
+                if (Math.Abs(f.Rents - f.Prices) < 1e-3) f.Rents = f.Prices;
+                if (before != f.Prices)
+                    foreach (var l in f.Loans)
+                        if (l.Lender != LenderKind.Bankers) l.Principal *= before / f.Prices;
+            }
+
+            f.Retrenchment *= retrenchDecay;
+            if (f.Retrenchment < 0.005) f.Retrenchment = 0;
+            f.Largesse *= largesseDecay;
+            if (f.Largesse < 0.0005) f.Largesse = 0;
+            f.DefaultMemory *= memDecay;
+            if (f.DefaultMemory < 0.005) f.DefaultMemory = 0;
+            f.Repaid *= histDecay;
+            if (f.Defaulter >= 0 && f.Defaulter != c.Ruler) f.Defaulter = -1;
+
+            // An empty treasury is refilled by borrowing in haste, from willing lenders if any, else by force.
+            if (c.Treasury < 0) EmergencyBorrow(c, -c.Treasury);
+
+            // Loans falling due: repay, roll over, or fall into arrears.
+            if (f.Loans.Count > 0) Maturities(c);
+        }
+        FinanceChanged();
+    }
+
+    void EmergencyBorrow(Country c, double need)
+    {
+        var parts = new List<string>();
+        while (need > 0.001)
+        {
+            var o = BestOffer(c.Id, voluntaryOnly: true);
+            if (o == null) break;
+            double take = Math.Min(need, o.Available);
+            double rate = Math.Min(D.MaxRate, o.Rate + D.EmergencySurcharge);
+            AddToAccount(c.Id, o.Lender, o.Home, take, rate, o.TermMonths);
+            c.Treasury += take;
+            need -= take;
+            parts.Add($"{take:F0} from the {o.Name} at {rate * 100:F0}%");
+        }
+        if (need > 0.001)
+        {
+            double rate = LoanRate(c.Id, LenderKind.Forced, 0);
+            AddToAccount(c.Id, LenderKind.Forced, -1, need, rate, D.LenderForced.TermMonths);
+            c.Treasury += need;
+            State.Finance.ForcedLoans++;
+            parts.Add($"{need:F0} in forced loans at {rate * 100:F0}%");
+        }
+        c.Treasury = Math.Max(0, c.Treasury);
+        if (IsPlayer(c.Id) && parts.Count > 0)
+            Post(MessageKind.Bad, $"The treasury ran dry: borrowed {string.Join(", ", parts)}.", c.Id);
+    }
+
+    void Maturities(Country c)
+    {
+        var f = c.Finance;
+        double reserve = Math.Max(0, c.LastExpenses);
+        foreach (var l in f.Loans.ToArray())
+        {
+            if (l.Due > State.Day) continue;
+            double free = Math.Max(0, c.Treasury - reserve);
+            if (free >= l.Principal)
+            {
+                Repay(c, l, l.Principal);
+                continue;
+            }
+            // Pay what can be spared, then ask the lender to renew the rest.
+            if (free > D.MinLoan) Repay(c, l, free);
+            var def = LenderDefOf(l.Lender);
+            bool willing = l.Lender == LenderKind.Forced ||
+                           (YearsUntilCredit(c.Id, def.ClosedAbove) <= 0 && VoluntaryDebt(c.Id) <= D.MaxDebtYears * AnnualRevenue(c.Id) &&
+                            (l.Lender != LenderKind.Bankers || BankAt(l.Home) != null));
+            if (willing)
+            {
+                double used = l.Lender switch
+                {
+                    LenderKind.Towns => f.TownCapacity > 0 ? Math.Min(1, DebtOf(c.Id, LenderKind.Towns) / f.TownCapacity) : 1,
+                    LenderKind.Bankers => BankAt(l.Home) is { Capacity: > 0 } bk ? Math.Min(1, BankOutstanding(l.Home) / bk.Capacity) : 1,
+                    _ => 0,
+                };
+                l.Rate = LoanRate(c.Id, l.Lender, used);
+                l.Due = State.Day + def.TermMonths * 30;
+                continue;
+            }
+            l.Arrears++;
+            l.Rate = Math.Min(D.MaxRate, l.Rate + D.ArrearsPenalty);
+            l.Due = State.Day + D.ArrearsMonths * 30;
+            f.DefaultMemory += D.ArrearsMemory;
+            State.Finance.Arrears++;
+            if (IsPlayer(c.Id))
+                Post(MessageKind.Bad, $"We could not repay the {LenderName(l)} ({l.Principal:F0} gold) and they will not renew: the loan is in arrears at {l.Rate * 100:F0}%.", c.Id);
+        }
+    }
+
+    // ------------------------------------------------------------------ AI
+
+    /// <summary>Personality weight of the governing person's traits (honour, greed...), summed.</summary>
+    double Personality(int c, string key)
+    {
+        var g = Governor(c);
+        if (g == null) return 0;
+        double v = 0;
+        foreach (var t in g.Traits)
+            if (Data.Traits.TryGet(t, out var d) && d.Personality.TryGetValue(key, out var w)) v += w;
+        return v;
+    }
+
+    /// <summary>
+    /// Gold a month the AI may spend on its army: in peace a share of what is left after the ordinary charges, interest
+    /// and building upkeep (less while debts are owed, so they get repaid; the rest is saved for building and the war
+    /// chest) plus any treasure above the war chest; at war also what the treasury and cheap credit can sustain over a
+    /// planned campaign.
+    /// </summary>
+    public double AiMilitaryBudget(Country c)
+    {
+        double income = Math.Max(0, c.LastIncome);
+        double other = Math.Max(0, c.LastExpenses - ArmyUpkeep(c.Id));
+        double free = income - other;
+        double chest = D.AiWarChestYears * 12 * income;
+        if (!AtWarAny(c.Id))
+        {
+            // Part of the surplus keeps the army; the rest is saved for building, the war chest and debts.
+            double budget = Math.Min(Math.Max(0, free) * D.AiPeaceArmyShare, D.AiMilitaryShare * income);
+            if (c.Finance.Loans.Count > 0) budget *= D.AiPeaceArmyInDebt;
+            if (c.Treasury > chest) budget += (c.Treasury - chest) / 36;
+            return budget;
+        }
+        // At war: the surplus, or a war share of revenue while cheap credit lasts (fading as it is used up), plus what
+        // the treasury and that credit can sustain over a planned campaign. A crown that has borrowed what it
+        // prudently can falls back on its surplus, so the army shrinks before forced loans have to pay for it.
+        double credit = AiCredit(c);
+        double creditLeft = Math.Clamp(credit / Math.Max(1, D.AiMaxDebtYears * 12 * income), 0, 1);
+        return Math.Max(Math.Max(0, free), D.AiMilitaryShareWar * income * creditLeft) + (Math.Max(0, c.Treasury) + credit) / Math.Max(1, D.AiWarMonths);
+    }
+
+    /// <summary>Cheap credit the AI is still willing to use: up to its own prudent limit on debt.</summary>
+    double AiCredit(Country c) =>
+        Math.Max(0, Math.Min(CreditAvailable(c.Id, D.AiMaxBorrowRate), D.AiMaxDebtYears * 12 * Math.Max(1, c.LastIncome) - TotalDebt(c.Id)));
+
+    /// <summary>
+    /// The crown lives on forced loans, has debts in arrears, or has no willing lender and less than a month's
+    /// expenses in hand. (The treasury itself never goes below zero: an empty one borrows.)
+    /// </summary>
+    public bool InFinancialStraits(int c)
+    {
+        var country = State.Countries[c];
+        foreach (var l in country.Finance.Loans)
+            if (l.Lender == LenderKind.Forced || l.Arrears > 0) return true;
+        return country.Treasury < country.LastExpenses && BestOffer(c, voluntaryOnly: true) == null;
+    }
+
+    /// <summary>Wages go unpaid: the crown has squeezed more forced loans from its subjects than they can give.</summary>
+    public bool TroopsUnpaid(int c)
+    {
+        var f = State.Countries[c].Finance;
+        return f.Loans.Count > 0 && DebtOf(c, LenderKind.Forced) > Math.Max(D.MinLoan, f.ForcedCapacity);
+    }
+
+    /// <summary>Whether the AI should send an army home: well above its budget, in peace or when only forced loans remain.</summary>
+    public bool AiShouldDisband(Country c, int regiments, int target)
+    {
+        if (regiments <= target) return false;
+        if (!AtWarAny(c.Id)) return regiments > target * 1.25 + 1 || (target == 0 && c.LastIncome < c.LastExpenses);
+        // At war, only once the money has run out: forced loans, or no prudent credit left while running a deficit.
+        bool broke = DebtOf(c.Id, LenderKind.Forced) > 0 || (AiCredit(c) <= D.MinLoan && c.LastIncome < c.LastExpenses && c.Treasury < c.LastExpenses);
+        // Broke: pay off men down to what the revenue can keep.
+        return broke;
+    }
+
+    /// <summary>The AI's monthly money decisions, taken through the same commands as the player's.</summary>
+    public void AiFinance(Country c)
+    {
+        int id = c.Id;
+        var f = c.Finance;
+        double income = Math.Max(1, c.LastIncome);
+        double net = c.LastIncome - c.LastExpenses;
+        bool war = AtWarAny(id);
+        double debt = TotalDebt(id);
+
+        // Cornered: interest eats the revenue or the debt is past saving, and without the interest the crown would
+        // roughly pay its way (otherwise repudiating only buys a few months before it must borrow again).
+        // A crown that has just repudiated owes little but what it forced from its own subjects since.
+        bool recentlyDefaulted = f.Defaults > 0 && State.Day - f.LastDefaultDay < 365 * D.AiDefaultCooldownYears;
+        if (debt >= D.AiDefaultMinDebtYears * 12 * income && !recentlyDefaulted)
+        {
+            double interest = MonthlyInterest(id);
+            double primary = c.LastIncome - (c.LastExpenses - interest);
+            double forced = DebtOf(id, LenderKind.Forced);
+            bool squeezed = forced > 2 * f.ForcedCapacity;
+            // Repudiating only what was forced from one's own subjects gains little: they can be forced again.
+            bool worthIt = forced < 0.5 * debt || squeezed;
+            bool cornered = (interest > D.AiDefaultInterestShare * income || debt > D.AiDefaultDebtYears * 12 * income) &&
+                            (primary > -0.1 * income || squeezed) && worthIt;
+            if (cornered)
+            {
+                double honour = Math.Clamp(1 - Personality(id, "honour"), 0.25, 2);
+                if (Rng.Chance(D.AiDefaultChance * honour))
+                {
+                    Execute(new RepudiateDebtsCmd(id));
+                    return;
+                }
+            }
+        }
+
+        // Living beyond its means (the establishment outgrew a shrunken revenue, or forced loans keep the lights on):
+        // cut the household and resume grants.
+        if (net < 0 && (Establishment(id) > 1.1 * income || DebtOf(id, LenderKind.Forced) > 0) && CannotRetrench(id) == null &&
+            (!war || DebtOf(id, LenderKind.Forced) > 0))
+        {
+            Execute(new RetrenchCmd(id));
+        }
+
+        if (war)
+        {
+            // Borrow to keep the war going while the deficit lasts.
+            double deficit = Math.Max(0, -net);
+            if (deficit > 0 && c.Treasury < 3 * deficit)
+            {
+                var o = BestOffer(id, voluntaryOnly: true);
+                double room = AiCredit(c);
+                if (o != null && o.Rate <= D.AiMaxBorrowRate && room > D.MinLoan)
+                    Execute(new BorrowCmd(id, o.Lender, o.Home, Math.Min(Math.Min(o.Available, room), Math.Max(D.MinLoan, 6 * deficit))));
+                else if (f.Coin > D.AiDebaseFloor && CannotDebase(id) == null)
+                {
+                    double greed = Math.Clamp(1 + Personality(id, "greed"), 0.25, 2);
+                    if (Rng.Chance(D.AiDebaseChance * greed)) Execute(new ChangeCoinageCmd(id, true));
+                }
+            }
+            return;
+        }
+
+        // Peace: repay the dearest debts from what is above a working reserve.
+        double reserve = 20 + 3 * income;
+        if (f.Loans.Count > 0 && c.Treasury > reserve)
+        {
+            Loan? dearest = null;
+            foreach (var l in f.Loans) if (dearest == null || l.Rate > dearest.Rate) dearest = l;
+            Execute(new RepayLoanCmd(id, dearest!.Id, Math.Min(dearest.Principal, c.Treasury - reserve)));
+            return;
+        }
+        // Peace and money to spare: restore the coin, a step at a time.
+        if (f.Coin < 1 && VoluntaryDebt(id) < 3 * income && DebtOf(id, LenderKind.Forced) <= 0)
+        {
+            double cost = RestoreCostNow(id);
+            if (c.Treasury - cost > income && Rng.Chance(D.AiRestoreChance)) Execute(new ChangeCoinageCmd(id, false));
+            return;
+        }
+        // Treasure far above the war chest goes in gifts, feasts and endowments.
+        double chest = D.AiWarChestYears * 12 * income;
+        if (c.Treasury > D.AiLargesseAbove * chest && chest > 0)
+            Execute(new GrantLargesseCmd(id, Math.Floor((c.Treasury - chest) / 2)));
+    }
+}

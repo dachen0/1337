@@ -13,6 +13,9 @@ public sealed partial class Simulation
     double[] crownStrength = Array.Empty<double>();
 
     /// <summary>The crown's strength, cached for the day (loyalty asks for it once per lord).</summary>
+    /// <summary>How the leader of a rising took its throne (its reign is not counted in reign statistics).</summary>
+    public const string HowRising = "Rebellion";
+
     double CrownStrengthToday(int c)
     {
         int n = State.Countries.Count;
@@ -228,7 +231,7 @@ public sealed partial class Simulation
         foreach (var ch in State.Characters)
             if (ch.Alive && ch.House == house.Id && ch.Country == crown && RealmRuledBy(ch.Id) < 0) MoveTo(ch, id);
         EndLord(leader, LordEnd.Seceded);
-        Crown(id, head, "Rebellion", null);
+        Crown(id, head, HowRising, null);
         realmSeenOwnership = OwnershipVersion;
         foreach (var (seat, m) in armies)
         {
@@ -298,6 +301,9 @@ public sealed partial class Simulation
             {
                 cr.RebelOutcome = 2;
                 RealmOf(c).RevoltsWon++;
+                // The leader of the rising is now a ruler (until then the rising's "reign" is not one).
+                var reigns = State.Countries[i].Reigns;
+                if (reigns.Count > 0 && reigns[^1].How == HowRising) reigns[^1].How = "Independence";
                 Post(MessageKind.Major, $"{rebel.Name} has won its independence from {CountryName(c)}.", c, i);
             }
             // A peace that cost the rebels land, or ended a war they were losing badly, gives them no terms.

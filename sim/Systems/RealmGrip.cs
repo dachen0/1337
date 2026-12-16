@@ -293,13 +293,6 @@ public sealed partial class Simulation
         return Math.Clamp(g * (1 + mod), 0, 1);
     }
 
-    /// <summary>Whoever governs a country: the regent during a minority (or nobody for a council), else the ruler.</summary>
-    public Character? Governor(int c)
-    {
-        var country = State.Countries[c];
-        return country.Minority ? Ch(country.Regent) : Ch(country.Ruler);
-    }
-
     // ------------------------------------------------------------------ the split of the take
 
     /// <summary>

@@ -27,6 +27,7 @@ public readonly struct Date : IEquatable<Date>, IComparable<Date>
         int y = int.Parse(p[0]);
         int m = p.Length > 1 ? int.Parse(p[1]) : 1;
         int d = p.Length > 2 ? int.Parse(p[2]) : 1;
+        if (m < 1 || m > 12 || d < 1 || d > MonthLengths[m - 1]) throw new FormatException($"'{s}' is not a date (month 1-12, day within the month)");
         return Of(y, m, d);
     }
 

@@ -411,6 +411,7 @@ public sealed partial class Simulation
             a.Morale = Math.Max(0, a.Morale - MaxMorale(a) * D.HungerMoraleDaily * Math.Min(2, r.Hunger / Math.Max(1e-9, D.AttritionHunger)));
         if (menBefore >= D.MinArmyMen && a.Men < D.MinArmyMen && IsPlayer(a.Owner))
             Post(MessageKind.Bad, $"Our {a.Name} has melted away from hunger, disease and desertion in {ProvinceName(a.Location)}.", a.Owner);
+            ChronicleTag("attrition", Importance.Notable, new[] { a.Location });
     }
 
     /// <summary>Armies eat the land: hostile foraging and raids devastate it, and so do hungry armies at home.</summary>
