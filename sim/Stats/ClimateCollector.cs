@@ -218,7 +218,7 @@ public sealed class ClimateCollector : StatsCollector
         if (!climate)
         {
             foreach (var id in new[] { "climate.temp_annual_sd", "climate.temp_decade_sd", "climate.temp_lag1", "climate.coldest_decade", "climate.trend",
-                         "climate.eruptions_per_century", "climate.eruption_harvest_per_century", "climate.eruption_yield_drop", "climate.flood_fail_share",
+                         "climate.eruptions_per_century", "climate.eruption_harvest_per_century", "climate.eruption_harvest_share", "climate.eruption_yield_drop", "climate.flood_fail_share",
                          "climate.flood_fail_after_eruption", "climate.cold_decade_marginal", "climate.cold_decade_core", "climate.cold_decade_ratio" })
                 r.NotMeasured(id, "climate_enabled is off");
             return;
@@ -253,9 +253,13 @@ public sealed class ClimateCollector : StatsCollector
         r.Set("climate.trend", nodes > 0 ? trend / nodes : null, "least-squares trend of the summer anomaly at a place, °C a century (no trend is built in; the century-scale wander gives each run its own)");
         // Eruptions and their harvests.
         double centuries = Math.Max(1e-9, steps / 100.0);
+        // The long-run rate from the defines: arrivals × P(size ≥ the size that cools 50° by climate_veil_notable).
+        var dd = sim.D;
+        double sizeAt = Math.Pow(dd.ClimateVeilNotable / Math.Max(1e-9, dd.ClimateEruptionCooling), 1.5);
+        double longRun = sizeAt > dd.ClimateEruptionMaxTg ? 0 : dd.ClimateEruptionsPerCentury * Math.Pow(dd.ClimateEruptionMinTg / Math.Max(dd.ClimateEruptionMinTg, sizeAt), dd.ClimateEruptionTail);
         r.Set("climate.eruptions_per_century", steps >= 30 ? veilCooling.Count / centuries : null,
-            $"{veilCooling.Count} new dust veils cooling 50° by {sim.D.ClimateVeilNotable:F1} °C or more in {steps} years" +
-            (veilCooling.Count > 0 ? $" (largest {veilCooling.Max():F1} °C)" : ""));
+            $"{veilCooling.Count} new dust veils cooling 50° by {dd.ClimateVeilNotable:F1} °C or more in {steps} years" +
+            (veilCooling.Count > 0 ? $" (largest {veilCooling.Max():F1} °C)" : "") + $"; the long-run rate is {longRun:F1} a century (rare events: a run draws few)");
         int withHarvest = 0;
         double drop = 0;
         int counted2 = 0;
@@ -269,6 +273,8 @@ public sealed class ClimateCollector : StatsCollector
         }
         r.Set("climate.eruption_harvest_per_century", steps >= 30 ? withHarvest / centuries : null,
             $"{withHarvest} of {counted2} dust-veil years in which the harvest beyond 35° of latitude fell 3% or more below the other years'");
+        r.Set("climate.eruption_harvest_share", counted2 > 0 ? (double)withHarvest / counted2 : null,
+            $"of {counted2} dust-veil years; × the long-run rate of veils ({longRun:F1} a century) gives {(counted2 > 0 ? (double)withHarvest / counted2 * longRun : double.NaN):F1} a century with a harvest effect");
         r.Set("climate.eruption_yield_drop", counted2 > 0 ? drop / counted2 : null, "mean harvest beyond 35° of latitude in a dust-veil year against other years");
         // Floods.
         r.Set("climate.flood_fail_share", floodYears >= 100 ? Ratio(floodFails, floodYears) : null,

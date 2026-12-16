@@ -87,8 +87,8 @@ static class ClimateReport
                 int i = row[Math.Clamp((int)(at * row.Count), 0, row.Count - 1)];
                 sb.AppendLine($"cold spells in the {label} (node at {g.NodeKm[band[i]]:F0} km, {g.NodeLat[band[i]]:F0}°; 10-year mean ≤ −0.4 °C): {Spells(nodeSeries[i], -0.4, start)}");
             }
-            var big = eruptions.Where(e => e.Cool >= 0.4).ToList();
-            sb.AppendLine($"eruptions: {eruptions.Count} of ≥ {d.ClimateEruptionMinTg} Tg ({eruptions.Count * 100.0 / years:F1} a century), {big.Count} cooling 50° by ≥ 0.4 °C " +
+            var big = eruptions.Where(e => e.Cool >= d.ClimateVeilNotable).ToList();
+            sb.AppendLine($"eruptions: {eruptions.Count} of ≥ {d.ClimateEruptionMinTg} Tg ({eruptions.Count * 100.0 / years:F1} a century), {big.Count} cooling 50° by ≥ {d.ClimateVeilNotable:F1} °C " +
                           $"({big.Count * 100.0 / years:F1} a century): " + string.Join(", ", big.Select(e => $"{e.Year} {e.Size:F0} Tg (−{e.Cool:F1} °C{(e.Hem == 0 ? "" : e.Hem > 0 ? ", north" : ", south")})")));
             if (sources.Count > 0)
                 sb.AppendLine($"floods: {sources.Count} sources; failed in {(double)floodFails / floodYears:P1} of years; in a veil year or the year after {(veilYears > 0 ? (double)veilFails / veilYears : double.NaN):P1}");
