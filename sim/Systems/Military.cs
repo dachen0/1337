@@ -308,8 +308,9 @@ public sealed partial class Simulation
 
         double menA = att.Sum(a => a.Men), menD = def.Sum(a => a.Men);
         double defence = Math.Max(0, ProvinceMod(b.Province, ModKeys.Defence));
-        double combatA = 1 + CountryMod(b.Attacker, ModKeys.CombatAbility) + SideCommanderBonus(att, ModKeys.CombatAbility);
-        double combatD = 1 + CountryMod(b.Defender, ModKeys.CombatAbility) + SideCommanderBonus(def, ModKeys.CombatAbility);
+        // Modifiers below -100% must not turn casualties into reinforcements (floor as for MaxMorale, so battles still end).
+        double combatA = Math.Max(0.1, 1 + CountryMod(b.Attacker, ModKeys.CombatAbility) + SideCommanderBonus(att, ModKeys.CombatAbility));
+        double combatD = Math.Max(0.1, 1 + CountryMod(b.Defender, ModKeys.CombatAbility) + SideCommanderBonus(def, ModKeys.CombatAbility));
         // A commander's steadiness (army_morale) reduces the morale his side loses.
         double steadyA = Math.Max(0.5, 1 + SideCommanderBonus(att, ModKeys.ArmyMorale));
         double steadyD = Math.Max(0.5, 1 + SideCommanderBonus(def, ModKeys.ArmyMorale));

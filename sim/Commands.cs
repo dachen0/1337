@@ -134,6 +134,7 @@ public sealed partial class Simulation
         if (a == null || b == null || a == b || a.Owner != m.Country || b.Owner != m.Country) return CommandResult.Fail("Not your armies");
         if (a.Location != b.Location) return CommandResult.Fail("Armies must be in the same province");
         if (a.Retreating || b.Retreating) return CommandResult.Fail("Cannot merge a retreating army");
+        if (InBattle(a) || InBattle(b)) return CommandResult.Fail("Cannot merge an army in battle");
         a.Morale = (a.Morale * a.Men + b.Morale * b.Men) / Math.Max(1, a.Men + b.Men);
         a.Men += b.Men;
         a.Regiments += b.Regiments;

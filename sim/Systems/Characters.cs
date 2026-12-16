@@ -1,3 +1,4 @@
+using System.Globalization;
 using Sim.Data;
 using Sim.Generation;
 using Sim.State;
@@ -114,7 +115,12 @@ public sealed partial class Simulation
         if (h != null)
         {
             h.Living++;
-            if (h.Extinct) { h.Extinct = false; h.ExtinctDay = -1; }
+            if (h.Extinct)
+            {
+                h.Extinct = false;
+                h.ExtinctDay = -1;
+                if (h.Ruled) State.Demography.RulingHousesExtinct--;
+            }
             if (h.Head < 0) h.Head = c.Id;
         }
         CharacterVersion++;
@@ -730,12 +736,14 @@ public sealed partial class Simulation
         var country = State.Countries[countryId];
         if (heir.Country != countryId) MoveHousehold(heir, countryId);
         country.Ruler = heir.Id;
-        if (heir.Regnal == 0)
+        // Regnal numbers count per realm: a king crowned in a second realm takes that realm's next number.
+        int same = 0, own = 0;
+        foreach (var r in country.Reigns)
         {
-            int same = 0;
-            foreach (var r in country.Reigns) if (r.Name == heir.Name) same = Math.Max(same, r.Regnal);
-            heir.Regnal = same + 1;
+            if (r.Ruler == heir.Id) own = r.Regnal;
+            else if (r.Name == heir.Name) same = Math.Max(same, r.Regnal);
         }
+        heir.Regnal = own > 0 ? own : same + 1;
         country.Reigns.Add(new Reign
         {
             Ruler = heir.Id, Name = heir.Name, Regnal = heir.Regnal, House = heir.House, Start = State.Day,
@@ -1207,7 +1215,8 @@ public sealed partial class Simulation
         }
         var c = Ch(m.CharacterId);
         var ruler = RulerOf(m.Country);
-        if (c != null && ruler != null && !IsCandidate(c, m.Country, ruler))
+        if (ruler == null) return CommandResult.Fail($"{CountryName(m.Country)} has no ruler to appoint a commander");
+        if (c != null && !IsCandidate(c, m.Country, ruler))
             return CommandResult.Fail(CannotCommand(c, m.Country) ?? $"{c.Name} is neither the ruler nor a man of the ruling house");
         var why = CannotCommand(c, m.Country);
         if (why != null) return CommandResult.Fail(why);
@@ -1461,15 +1470,15 @@ public sealed class DemographySummary
 
     public string Text()
     {
-        string P(double v) => (v * 100).ToString("F0") + "%";
-        string F(double v) => v.ToString("F1");
+        string P(double v) => (v * 100).ToString("F0", CultureInfo.InvariantCulture) + "%";
+        string F(double v) => v.ToString("F1", CultureInfo.InvariantCulture);
         return $"""
             Characters: {Living} living, {Kept} kept in all; {Houses} houses ({HousesExtinct} extinct, {RulingHousesExtinct} of them had ruled)
             Births {S.Births}, marriages {S.Marriages} ({S.HouseMarriages} between houses), entered the church {S.ChurchEntries}
             Deaths: children {S.ChildDeaths}, adults (natural) {S.AdultNaturalDeaths}, childbirth {S.ChildbirthDeaths}, battle {S.BattleDeaths}, violence {S.ViolentDeaths}, murdered rulers {S.Murders}, epidemics {S.EpidemicDeaths}; pruned {S.Pruned}
             Life table: men e0 {F(MaleE0)} e20 {F(MaleE20)}; women e0 {F(FemaleE0)} e20 {F(FemaleE20)}; dying before 1 / 5 / 15: {P(DieBefore1)} / {P(DieBefore5)} / {P(DieBefore15)}
             Adults: mean age at death {F(MeanAdultDeathAge)}; violent share of men's deaths {P(AdultMaleViolentShare)}; married men leaving no son who reached 20: {P(SonlessShare)} (n={S.MarriedMenDied})
-            Marital fertility 15-19 ... 45-49: {string.Join(" ", MaritalFertility.Select(f => f.ToString("F2")))}; births per married woman 20-49 if fecund and both live: {F(TotalMaritalFertility20)}
+            Marital fertility 15-19 ... 45-49: {string.Join(" ", MaritalFertility.Select(f => f.ToString("F2", CultureInfo.InvariantCulture)))}; births per married woman 20-49 if fecund and both live: {F(TotalMaritalFertility20)}
             Successions {S.Successions}: mean reign {F(MeanReign)} years (completed reigns begun in game: {F(MeanCompletedReign)}, n={CompletedReigns}); under 15 at accession {P(Under15Share)}, regencies {P(MinorityShare)}; new ruling house {P(HouseChangeShare)} (no kin at all: {S.NewHouseSuccessions}, nearest kin outside the law: {S.KinSuccessions}); women {P(FemaleShare)}
             """;
     }
@@ -1479,7 +1488,7 @@ public sealed class DemographySummary
 
     public string CsvRow(int year) =>
         string.Join(",", year, Living, Houses, HousesExtinct, S.Births, S.ChildDeaths, S.AdultNaturalDeaths, S.ChildbirthDeaths, S.BattleDeaths,
-            S.ViolentDeaths, S.Murders, MaleE0.ToString("F2"), MaleE20.ToString("F2"), DieBefore5.ToString("F3"), MeanAdultDeathAge.ToString("F2"),
-            AdultMaleViolentShare.ToString("F3"), SonlessShare.ToString("F3"), S.Successions, MeanReign.ToString("F2"), Under15Share.ToString("F3"),
-            HouseChangeShare.ToString("F3"));
+            S.ViolentDeaths, S.Murders, MaleE0.ToString("F2", CultureInfo.InvariantCulture), MaleE20.ToString("F2", CultureInfo.InvariantCulture), DieBefore5.ToString("F3", CultureInfo.InvariantCulture), MeanAdultDeathAge.ToString("F2", CultureInfo.InvariantCulture),
+            AdultMaleViolentShare.ToString("F3", CultureInfo.InvariantCulture), SonlessShare.ToString("F3", CultureInfo.InvariantCulture), S.Successions, MeanReign.ToString("F2", CultureInfo.InvariantCulture), Under15Share.ToString("F3", CultureInfo.InvariantCulture),
+            HouseChangeShare.ToString("F3", CultureInfo.InvariantCulture));
 }
