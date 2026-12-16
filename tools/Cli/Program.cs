@@ -20,6 +20,7 @@ try
         "mapgen" => MapGen(),
         "run" => Run(),
         "validate" => Validate(),
+        "campaign-probe" => CampaignProbe(),
         _ => Help(),
     };
 }
@@ -38,9 +39,15 @@ int Help()
                    [--countries 160] [--cultures 42] [--religions 5] [--land 0.38]
                    Generate a fictional world into data/ (map/, common/cultures, common/religions, history/).
 
-          run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
+          run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile] [--campaign]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years and the final state hash (same seed => same hash).
+                   --campaign adds per-decade losses to attrition vs battle, army sizes against
+                   population, and devastation.
+
+          campaign-probe
+                   Attrition rates of a 10,000-man army by month, in friendly and hostile land,
+                   within and above supply, and besieging (calibration against the design targets).
 
           validate [--mods a,b]
                    Load all data (and mods) and report every problem found.
@@ -103,6 +110,7 @@ int Run()
             var (t, m, n) = profile.GetValueOrDefault(name);
             profile[name] = (t + ms, Math.Max(m, ms), n + 1);
         };
+    var campaign = opts.ContainsKey("campaign") ? new CampaignReport(sim) : null;
     var sw = Stopwatch.StartNew();
     int startYear = sim.Date.Year;
     Report();
@@ -110,10 +118,11 @@ int Run()
     for (int i = 0; i < days; i++)
     {
         sim.Tick();
+        if (sim.Date.IsFirstOfMonth) campaign?.Sample();
         if (sim.Date.IsFirstOfYear)
         {
             Stat();
-            if ((sim.Date.Year - startYear) % 10 == 0) Report();
+            if ((sim.Date.Year - startYear) % 10 == 0) { Report(); campaign?.Report(); }
         }
     }
     Console.WriteLine($"Simulated {years} years in {sw.Elapsed.TotalSeconds:F1}s ({days / sw.Elapsed.TotalSeconds:F0} days/s).");
@@ -142,6 +151,14 @@ int Run()
         Console.WriteLine($"{sim.Date.ToShort(),-12} countries {alive.Count,3}  wars {sim.State.Wars.Count,3}  armies {sim.State.Armies.Count,4}  " +
                           $"pop {pop / 1000:F1}M  largest: {string.Join(", ", top)}");
     }
+}
+
+int CampaignProbe()
+{
+    var data = LoadData();
+    var sim = Simulation.NewGame(data, 1);
+    Console.WriteLine(CampaignReport.Probe(sim));
+    return 0;
 }
 
 GameData LoadData()
