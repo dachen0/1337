@@ -125,9 +125,14 @@ int Validate()
                       $"{data.Cultures.Count} cultures, {data.Religions.Count} religions, mods: [{string.Join(", ", data.ModIds)}]");
     Console.WriteLine(data.Map.Geography is { } geo ? $"Geography: {geo.Rivers.Count} river lines, {geo.Borders.Count(b => b.Pass)} passes, {geo.Provinces.Count(g => g?.Harbour >= 0.65)} good harbours"
                       : data.Map.GeographyNote ?? "Geography: none (no map/geography.json)");
+    // Every passable province must be reachable by land or sea from the rest of the map.
+    var cut = Sim.Map.MapChecks.Unreachable(data.Map);
+    if (cut.Count > 0)
+        Console.WriteLine($"Reachability: {cut.Count} passable provinces no army can reach: " +
+                          string.Join(", ", cut.Take(20).Select(p => $"{p} {data.Map.Provinces[p].Name}")) + (cut.Count > 20 ? ", ..." : ""));
     var sim = Simulation.NewGame(data);
     Console.WriteLine($"New game starts {sim.Date}; state hash {SaveGame.StateHash(sim.State)}");
-    return 0;
+    return cut.Count > 0 ? 1 : 0;
 }
 
 int Inspect()

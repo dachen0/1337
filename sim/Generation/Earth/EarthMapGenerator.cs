@@ -412,6 +412,10 @@ public static class EarthMapGenerator
         // Tiny passable regions squeezed between others fold into the neighbour they share most border with.
         MergeSmall(label, cls, W, H, nextLabel, Px(o.MinProvinceKm2) / 4, Px(2000), comp, cSize);
 
+        // Passable land no army can reach (an oasis ringed by wasteland, a pocket behind a desert) becomes wasteland.
+        int unreachable = FoldUnreachable(label, cls, W, H, nextLabel, inputs.Straits.Where(st => st.A.Length >= 2 && st.B.Length >= 2).Select(st => (grid.ToPx(st.A[0], st.A[1]), grid.ToPx(st.B[0], st.B[1]))));
+        if (unreachable > 0) res.Notes.Add($"{unreachable} pieces of passable land that neither land nor sea reaches became wasteland");
+
         // ------------------------------------------------------------ compact ids: land (Hilbert order), then sea
         Step("Province ids and statistics");
         int L = nextLabel;
@@ -920,6 +924,72 @@ public static class EarthMapGenerator
                 queue[tail++] = j;
             }
         }
+    }
+
+    /// <summary>
+    /// Regions of passable land that are not connected, through passable land, water and the straits, to the largest
+    /// such network become wasteland and join the wasteland region they share most border with. Returns how many.
+    /// </summary>
+    static int FoldUnreachable(int[] label, byte[] cls, int W, int H, int nLabels, IEnumerable<((double X, double Y) A, (double X, double Y) B)> straits)
+    {
+        var type = new byte[nLabels];
+        var area = new long[nLabels];
+        for (int i = 0; i < label.Length; i++) { area[label[i]]++; type[label[i]] = cls[i]; }
+        var parent = new int[nLabels];
+        for (int l = 0; l < nLabels; l++) parent[l] = l;
+        int Find(int x) { while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+        void Union(int a, int c) { a = Find(a); c = Find(c); if (a != c) parent[Math.Max(a, c)] = Math.Min(a, c); }
+        var wasteBorder = new Dictionary<long, int>();
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                int i = y * W + x;
+                if (x + 1 < W) Link(i, i + 1);
+                if (y + 1 < H) Link(i, i + W);
+            }
+        void Link(int i, int j)
+        {
+            int a = label[i], c = label[j];
+            if (a == c) return;
+            bool pa = type[a] != ClsWaste, pc = type[c] != ClsWaste;
+            if (pa && pc) Union(a, c);
+            else if (pa != pc)
+            {
+                int land = pa ? a : c, waste = pa ? c : a;
+                long k = ((long)land << 32) | (uint)waste;
+                wasteBorder[k] = wasteBorder.GetValueOrDefault(k) + 1;
+            }
+        }
+        foreach (var (sa, sb) in straits)
+        {
+            int ia = (int)Math.Clamp(sa.Y, 0, H - 1) * W + (int)Math.Clamp(sa.X, 0, W - 1), ib = (int)Math.Clamp(sb.Y, 0, H - 1) * W + (int)Math.Clamp(sb.X, 0, W - 1);
+            if (type[label[ia]] == ClsLand && type[label[ib]] == ClsLand) Union(label[ia], label[ib]);
+        }
+        var compArea = new Dictionary<int, long>();
+        for (int l = 0; l < nLabels; l++) if (area[l] > 0 && type[l] != ClsWaste) compArea[Find(l)] = compArea.GetValueOrDefault(Find(l)) + area[l];
+        if (compArea.Count == 0) return 0;
+        int main = compArea.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key).First().Key;
+        var target = new int[nLabels];
+        int n = 0;
+        for (int l = 0; l < nLabels; l++)
+        {
+            target[l] = l;
+            if (area[l] == 0 || type[l] != ClsLand || Find(l) == main) continue;
+            n++;
+            target[l] = -1;
+            int best = 0;
+            foreach (var (k, cnt) in wasteBorder)
+                if ((int)(k >> 32) == l && cnt > best) { best = cnt; target[l] = (int)(k & 0xFFFFFFFF); }
+        }
+        if (n == 0) return 0;
+        for (int i = 0; i < label.Length; i++)
+        {
+            int t = target[label[i]];
+            if (t == label[i]) continue;
+            if (cls[i] == ClsLand) cls[i] = ClsWaste;
+            if (t >= 0) label[i] = t;
+        }
+        return n;
     }
 
     static void MergeSmall(int[] label, byte[] cls, int W, int H, int nLabels, int minLand, int minSea, int[] comp, List<int> compSize)
