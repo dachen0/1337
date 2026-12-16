@@ -155,7 +155,7 @@
   "alliance_accept_threshold": 10,
 
   // AI
-  "ai_war_chance": 0.006,
+  "ai_war_chance": 0.011,
   "ai_war_ratio": 1.5,
   "ai_war_cooldown_months": 36,
   "ai_peace_cooldown_days": 120,
@@ -170,5 +170,6 @@
   "ai_decisive_war_score": 50,
   "ai_annex_chance": 0.5,
   "wholly_occupied_cost_factor": 0.5,
-  "ai_annex_max_provinces": 6
+  "ai_annex_max_provinces": 8,
+  "overrun_share": 0.75
 }

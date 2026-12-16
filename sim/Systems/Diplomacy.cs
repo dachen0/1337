@@ -406,16 +406,28 @@ public sealed partial class Simulation
 
     double SideValue(int c) => Math.Max(1, CountryValue(c));
 
-    /// <summary>Is every province of the giver held by the beneficiary's side?</summary>
+    /// <summary>
+    /// Is the giver's realm overrun by the beneficiary's side: its capital taken and at least
+    /// <see cref="Defines.OverrunShare"/> of its land (by value) held? A realm so lost can be taken whole.
+    /// </summary>
     public bool WhollyOccupied(War w, int giver, int ben)
     {
         int side = SideOf(w, ben);
-        foreach (int p in ProvincesOf(giver))
+        bool Held(int p)
         {
             int ctl = State.Provinces[p].Controller;
-            if (ctl != ben && (side == 0 || SideOf(w, ctl) != side)) return false;
+            return ctl == ben || (side != 0 && SideOf(w, ctl) == side);
         }
-        return ProvincesOf(giver).Count > 0;
+        var c = State.Countries[giver];
+        if (ProvincesOf(giver).Count == 0 || c.Capital < 0 || !Held(c.Capital)) return false;
+        double held = 0, total = 0;
+        foreach (int p in ProvincesOf(giver))
+        {
+            double v = ProvinceValue(p);
+            total += v;
+            if (Held(p)) held += v;
+        }
+        return held >= D.OverrunShare * total - 1e-9;
     }
 
     /// <summary>
@@ -442,10 +454,10 @@ public sealed partial class Simulation
         }
         if (t.Provinces.Count > 0 && t.Provinces.Count == ProvincesOf(giver).Count && WhollyOccupied(w, giver, ben))
         {
-            // Debellatio: a realm wholly in enemy hands has nothing left to bargain with.
+            // Debellatio: a realm overrun, its capital taken, has little left to bargain with.
             double v = -cost * (1 - D.WhollyOccupiedCostFactor);
             cost += v;
-            b?.Add("The whole realm is in their hands", v);
+            b?.Add("The realm is overrun, its capital taken", v);
         }
         double income = Math.Max(1, State.Countries[giver].LastIncome);
         if (t.Gold > 0)
@@ -503,9 +515,8 @@ public sealed partial class Simulation
         if (!hasArmy) { v += 20; b?.Add("No army in the field", 20); }
         if (country.MaxManpower > 0 && country.Manpower < 0.2 * country.MaxManpower) { v += 10; b?.Add("Manpower exhausted", 10); }
         if (country.Capital >= 0 && AtWar(State.Provinces[country.Capital].Controller, c)) { v += 10; b?.Add("Capital occupied", 10); }
-        double occAll = 0;
-        foreach (int p in ProvincesOf(c)) if (AtWar(State.Provinces[p].Controller, c)) occAll += ProvinceValue(p);
-        if (occAll >= SideValue(c) - 0.01 && ProvincesOf(c).Count > 0) { v += 100; b?.Add("Completely occupied", 100); }
+        int foe = SideOf(w, c) > 0 ? w.Defender : w.Attacker;
+        if (foe >= 0 && WhollyOccupied(w, c, foe)) { v += 100; b?.Add("Overrun, the capital taken", 100); }
         int friends = SideList(w, SideOf(w, c) > 0).Count, foes = SideList(w, SideOf(w, c) < 0).Count;
         if (foes > friends) { v += 5 * (foes - friends); b?.Add("Outnumbered by allies", 5 * (foes - friends)); }
         return v;
@@ -664,6 +675,8 @@ public sealed partial class Simulation
 
     void SetTruce(int a, int b, int years)
     {
+        // Two countries still fighting each other in another war make no truce by this peace.
+        if (AtWar(a, b)) return;
         var t = TruceBetween(a, b);
         int until = State.Day + years * 365;
         if (t != null) t.Until = Math.Max(t.Until, until);

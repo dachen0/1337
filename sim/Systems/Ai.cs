@@ -151,8 +151,8 @@ public sealed partial class Ai
         bool attacker = w.Attacker == c.Id;
         bool ready = attacker && w.AimProvinces.Count > 0 ? (w.AimScore >= 6 * D.AimScoreMonthly && ws >= 20) || ws >= 40 : ws >= 20;
         // A conqueror clearly winning against a small realm presses on until it holds all of it.
-        if (ready && attacker && ws < 90 && months < 36 && s.ProvincesOf(enemy).Count <= D.AiAnnexMaxProvinces && c.Aggressiveness >= 1
-            && !s.WhollyOccupied(w, enemy, c.Id) && s.Strength(c.Id) > 2 * s.Strength(enemy))
+        if (ready && attacker && ws < 90 && months < 36 && s.ProvincesOf(enemy).Count <= D.AiAnnexMaxProvinces && c.Aggressiveness >= 0.8
+            && !s.WhollyOccupied(w, enemy, c.Id) && s.Strength(c.Id) > 1.5 * s.Strength(enemy))
             ready = false;
         if (!attacker && ws < 30 && ws >= 10 && months >= 12)
         {
@@ -231,6 +231,16 @@ public sealed partial class Ai
             if ((everything && !(attacker && s.ProvincesOf(enemy).All(w.AimProvinces.Contains)))
                 || s.PeaceCost(w, enemy, t with { Provinces = demand.ToArray() }) > budget) demand.RemoveAt(demand.Count - 1);
         }
+        // A clear winner also keeps border land it holds beyond the aim, at the price of overreaching (a few provinces at most).
+        if (attacker && demand.Count > 0 && w.AimProvinces.All(p => demand.Contains(p) || St.Provinces[p].Owner != enemy))
+            foreach (int p in theirs.Where(p => !demand.Contains(p) && s.BordersCountry(p, c.Id)
+                                               && Simulation.SideOf(w, St.Provinces[p].Controller) == Simulation.SideOf(w, c.Id))
+                         .OrderByDescending(s.ProvinceValue).ThenBy(p => p).ToList())
+            {
+                if (demand.Count >= D.MaxAimProvinces || demand.Count + 1 >= theirs.Count) break;
+                demand.Add(p);
+                if (s.PeaceCost(w, enemy, t with { Provinces = demand.ToArray() }) > budget) demand.RemoveAt(demand.Count - 1);
+            }
         t = t with { Provinces = demand.ToArray() };
         if (attacker)
         {

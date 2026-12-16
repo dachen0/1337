@@ -301,7 +301,7 @@ public sealed class Defines
     public double AllianceAcceptThreshold = 10;
 
     // --- AI ---
-    public double AiWarChance = 0.006;
+    public double AiWarChance = 0.011;
     public double AiWarRatio = 1.5;
     public int AiWarCooldownMonths = 36;
     public int AiPeaceCooldownDays = 120;
@@ -322,5 +322,7 @@ public sealed class Defines
     /// <summary>Price of taking every province of a realm wholly occupied, as a share of the usual price.</summary>
     public double WhollyOccupiedCostFactor = 0.5;
     /// <summary>Largest realm (in provinces) an AI conqueror swallows whole once it holds all of it.</summary>
-    public int AiAnnexMaxProvinces = 6;
+    public int AiAnnexMaxProvinces = 8;
+    /// <summary>Share of a realm's land (by value), with its capital, held by the enemy for it to count as overrun.</summary>
+    public double OverrunShare = 0.75;
 }
