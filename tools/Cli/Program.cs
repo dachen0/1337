@@ -176,6 +176,8 @@ int Run()
         Console.WriteLine(o != null ? $"Started {parts[0]} in {sim.ProvinceName(o.Province)}" : $"Could not start {forced}");
     }
     double popStart = sim.State.Provinces.Sum(p => p.Pops.Sum(g => g.Size));
+    var realmWindows = new List<string> { $"{sim.Date.Year}:\n{sim.RealmReport()}" };
+    var realmAtWindowStart = sim.RealmCountersByType();
     var sw = Stopwatch.StartNew();
     int startYear = sim.Date.Year;
     if (opts.ContainsKey("cull"))
@@ -231,6 +233,8 @@ int Run()
                                  $"direct line of the head {failed} of {headsAtWindowStart.Count} ({100.0 * failed / Math.Max(1, headsAtWindowStart.Count):F0}%)");
                 housesAtWindowStart = now;
                 headsAtWindowStart = sim.HouseHeads();
+                realmWindows.Add($"{sim.Date.Year}:\n{sim.RealmReport(realmAtWindowStart, $"{sim.Date.Year - 25}-{sim.Date.Year}")}");
+                realmAtWindowStart = sim.RealmCountersByType();
             }
             if ((sim.Date.Year - startYear) % 10 == 0) { Report(); Console.WriteLine("    " + finance.Summary()); campaign?.Report(); harvest?.Decade($"{sim.Date.Year - 10}s"); }
         }
@@ -248,6 +252,8 @@ int Run()
             Console.WriteLine($"  {new Date(r.Start).ToShort(),-12} {(r.End - r.Start) / 365.0,4:F1}y {r.Aim,-12} {(r.Justified ? "just  " : "unjust")} " +
                               $"{r.Attackers}v{r.Defenders} {r.Outcome,-13} ceded {r.ProvincesCeded} sep {r.SeparatePeaces}  {r.Name}");
     if (houseWindows.Count > 0) Console.WriteLine($"Houses extinct in the male line per 25 years (all branches; direct line of the head):\n  {string.Join("\n  ", houseWindows)}");
+    Console.WriteLine($"Realms (lords, domain, crown's and lords' shares of output, grip, loyalty; events per 25 years):\n{string.Join("", realmWindows)}" +
+                      $"Since the start:\n{sim.RealmReport()}");
     foreach (var (name, (t, m, n)) in profile.OrderByDescending(x => x.Value.Total))
         Console.WriteLine($"  {name,-20} total {t,8:F0} ms  calls {n,6}  avg {t / n,7:F3} ms  max {m,7:F2} ms");
     if (diseaseStats != null) Console.WriteLine(diseaseStats.Report(popStart));

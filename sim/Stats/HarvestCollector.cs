@@ -2,8 +2,9 @@ namespace Sim.Stats;
 
 /// <summary>
 /// Harvests, food prices and famine (docs/design/harvests.md, docs/research/harvests.md), the same measures as the
-/// CLI's <c>run --harvest</c>: sampled once a food year on the first day of the harvest month, when the new harvest is
-/// in and priced. Yield variability of a province, a region (cells of about 950 km, roughly England's size) and the
+/// CLI's <c>run --harvest</c>: each province is read on the first day of its own harvest month (by climate, or
+/// harvest_month for all), when its new harvest is in and priced, and the food year is tallied once in harvest_month
+/// from those readings. Yield variability of a province, a region (cells of about 950 km, roughly England's size) and the
 /// world; harvests a third or more below normal; the food price by the province's and the region's yield; famine
 /// (hunger at the famine threshold) before the great pandemic and after its first wave; and the deaths of a famine
 /// year, from the province's famine deaths counted over the food year that followed.
@@ -27,7 +28,12 @@ public sealed class HarvestCollector : StatsCollector
     long provYears, failed, famineAll, regionYears, dearRegionYears;
     long yearsBefore, famineBefore, yearsAfter, famineAfter;
     readonly double[] bandPrice = new double[5], bandPop = new double[5], regionBandPrice = new double[5], regionBandPop = new double[5];
+    readonly long[] regionBandN = new long[5], regionBandDear = new long[5];
     bool[] famineLast = Array.Empty<bool>();
+    // Each province at its latest harvest: people, normal and actual harvest, yield, price, hunger, last year's famine deaths.
+    bool[] seen = Array.Empty<bool>();
+    double[] hSize = Array.Empty<double>(), hNormal = Array.Empty<double>(), hGot = Array.Empty<double>(), hYield = Array.Empty<double>(),
+        hPrice = Array.Empty<double>(), hHunger = Array.Empty<double>(), hFamineDeaths = Array.Empty<double>();
     readonly List<double> famineTolls = new();
     double popSum;
     int samples;
@@ -52,6 +58,9 @@ public sealed class HarvestCollector : StatsCollector
         }
         provSum = new double[n]; provSq = new double[n]; provN = new int[n];
         famineLast = new bool[n];
+        seen = new bool[n];
+        hSize = new double[n]; hNormal = new double[n]; hGot = new double[n]; hYield = new double[n];
+        hPrice = new double[n]; hHunger = new double[n]; hFamineDeaths = new double[n];
         cellSum = new double[cells]; cellSq = new double[cells]; cellN = new int[cells];
         cellGot = new double[cells]; cellNormal = new double[cells]; cellPrice = new double[cells]; cellPop = new double[cells];
     }
@@ -59,7 +68,18 @@ public sealed class HarvestCollector : StatsCollector
     public override void Month(Simulation sim)
     {
         clock.Check(sim);
-        if (sim.Date.Month == harvestMonth) Sample(sim);
+        int month = sim.Date.Month;
+        for (int p = 0; p < n; p++)
+        {
+            if (!land[p] || sim.HarvestMonth(p) != month) continue;
+            var ps = sim.State.Provinces[p];
+            double size = 0;
+            foreach (var g in ps.Pops) size += g.Size;
+            seen[p] = true;
+            hSize[p] = size; hNormal[p] = ps.NormalHarvest; hGot[p] = ps.Harvested; hYield[p] = ps.HarvestFactor;
+            hPrice[p] = ps.FoodPrice; hHunger[p] = ps.Hunger; hFamineDeaths[p] = ps.FamineDeathsLastYear;
+        }
+        if (month == harvestMonth) Sample(sim);
     }
 
     static int Band(double y) => y < 2.0 / 3 ? 0 : y < 0.8 ? 1 : y < 0.9 ? 2 : y <= 1.1 ? 3 : 4;
@@ -75,25 +95,23 @@ public sealed class HarvestCollector : StatsCollector
         int counted = 0;
         for (int p = 0; p < n; p++)
         {
-            if (!land[p]) continue;
-            var ps = st.Provinces[p];
-            double size = 0;
-            foreach (var g in ps.Pops) size += g.Size;
-            if (size <= 0 || ps.NormalHarvest <= 0) { famineLast[p] = false; continue; }
+            if (!land[p] || !seen[p]) continue;
+            double size = hSize[p];
+            if (size <= 0 || hNormal[p] <= 0) { famineLast[p] = false; continue; }
             counted++;
-            double y = ps.HarvestFactor;
+            double y = hYield[p];
             provSum[p] += y; provSq[p] += y * y; provN[p]++;
             provYears++;
             if (y < 2.0 / 3) failed++;
-            got += ps.Harvested; normal += ps.NormalHarvest; pop += size;
+            got += hGot[p]; normal += hNormal[p]; pop += size;
             int c = cellOf[p];
-            cellGot[c] += ps.Harvested; cellNormal[c] += ps.NormalHarvest;
-            cellPrice[c] += ps.FoodPrice * size; cellPop[c] += size;
+            cellGot[c] += hGot[p]; cellNormal[c] += hNormal[p];
+            cellPrice[c] += hPrice[p] * size; cellPop[c] += size;
             int b = Band(y);
-            bandPrice[b] += ps.FoodPrice * size; bandPop[b] += size;
+            bandPrice[b] += hPrice[p] * size; bandPop[b] += size;
             // The famine deaths of the food year just ended, for provinces that started it in famine.
-            if (famineLast[p]) famineTolls.Add(ps.FamineDeathsLastYear / (size + ps.FamineDeathsLastYear));
-            bool famine = ps.Hunger >= famineThreshold;
+            if (famineLast[p]) famineTolls.Add(hFamineDeaths[p] / (size + hFamineDeaths[p]));
+            bool famine = hHunger[p] >= famineThreshold;
             famineLast[p] = famine;
             if (famine) { famineAll++; faminePop += size; }
             if (era == 0) { yearsBefore++; if (famine) famineBefore++; }
@@ -111,7 +129,8 @@ public sealed class HarvestCollector : StatsCollector
             int b = Band(y);
             regionBandPrice[b] += price * cellPop[c]; regionBandPop[b] += cellPop[c];
             regionYears++;
-            if (price > 1.5) dearRegionYears++;
+            regionBandN[b]++;
+            if (price > 1.5) { dearRegionYears++; regionBandDear[b]++; }
         }
         Point("harvest.world_yield", sim.Date.Year, normal > 0 ? got / normal : double.NaN);
         Point("harvest.famine_share", sim.Date.Year, Ratio(faminePop, pop));
@@ -180,7 +199,8 @@ public sealed class HarvestCollector : StatsCollector
         r.Set("harvest.price_rise_poor_year_region", BandPrice(regionBandPrice, regionBandPop, 1) - 1,
             "food price in a region (cell) whose total yield was 2/3–0.8 of normal; by band: " +
             string.Join(", ", Enumerable.Range(0, 5).Select(b => $"{Bands[b]} ×{BandPrice(regionBandPrice, regionBandPop, b):F2}")));
-        r.Set("harvest.dear_region_share", Ratio(dearRegionYears, regionYears), $"{dearRegionYears} of {regionYears} region-years with the food price above ×1.5");
+        r.Set("harvest.dear_region_share", Ratio(dearRegionYears, regionYears), $"{dearRegionYears} of {regionYears} region-years with the food price above ×1.5; dear of all by the region's yield: " +
+            string.Join(", ", Enumerable.Range(0, 5).Select(b => $"{Bands[b]} {regionBandDear[b]} of {regionBandN[b]}")));
 
         r.Set("harvest.famine_share", Ratio(famineAll, provYears), "province-years starting the food year in famine (hunger at the famine threshold)");
         r.Set("harvest.famine_share_before", yearsBefore > 0 ? Ratio(famineBefore, yearsBefore) : null, $"{famineBefore} of {yearsBefore} province-years before the pandemic took hold");

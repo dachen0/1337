@@ -1,0 +1,55 @@
+// Realm types: the starting values that make crowns differ (PLAN.md §5.1, docs/design/realm.md). Each country gets
+// one at the start (by culture, with variety: see regional_type_share in common/realm). Strong to weak crowns:
+// household, parliamentary, feudal, fragmented (docs/research/economy_lords_military.md, modelling note 8).
+//   domain_share        share of the realm's people the crown keeps as its own land, grown out from the capital
+//   domain_yield        share of the domain's rent that reaches the crown (default: domain_yield in common/realm);
+//                       household crowns ran their land through salaried officials, others farmed it out
+//   provinces_per_lord  average size of a lordship at the start; size_spread 0..1 (great magnates and small lords)
+//   max_lords           cap on lords at the start (the largest realms)
+//   owed_share          share of its take a lord owes the crown in peace (research: about 0.10 of the take, i.e. 1.6%
+//                       of output); war_owed_share at war, with consent where war_tax_consent is true
+//   hereditary          lordships pass to heirs; false: grants return to the crown when the holder dies (timars)
+//   levy_service_days   unpaid service a lord's levy owes (40 days was the custom; for the armies system)
+//   base_loyalty        loyalty every lord starts from, before its privileges (which count on top: a fragmented
+//                       realm's lords are loyal only because of their many privileges); base_compliance: dues
+//                       compliance at loyalty 0
+//   privileges          privileges (common/privileges) every lord holds at the start
+//   weight              chance of the type when types are drawn
+{
+  "fragmented": {
+    "name": "Fragmented realm",
+    "description": "Many strong lords with courts, castles and exemptions of their own, and a crown with little land (the Empire, Poland after 1374).",
+    "domain_share": 0.04, "provinces_per_lord": 3.0, "max_lords": 40, "size_spread": 0.8,
+    "owed_share": 0.04, "war_owed_share": 0.15, "war_tax_consent": true, "hereditary": true, "levy_service_days": 40,
+    "base_loyalty": -22, "base_compliance": 0.7,
+    "privileges": ["high_justice", "castles", "exemption", "retainers", "immunity"],
+    "weight": 0.25
+  },
+  "feudal": {
+    "name": "Feudal kingdom",
+    "description": "A crown rich in land but with few taxes, among great lords who hold courts and castles (France in 1337).",
+    "domain_share": 0.1, "provinces_per_lord": 4.5, "max_lords": 30, "size_spread": 0.6,
+    "owed_share": 0.05, "war_owed_share": 0.20, "war_tax_consent": true, "hereditary": true, "levy_service_days": 40,
+    "base_loyalty": -8, "base_compliance": 0.75,
+    "privileges": ["high_justice", "castles", "retainers"],
+    "weight": 0.35
+  },
+  "parliamentary": {
+    "name": "Parliamentary kingdom",
+    "description": "A relatively strong crown with royal justice everywhere, but new taxes need an assembly's consent (England).",
+    "domain_share": 0.08, "provinces_per_lord": 5.0, "max_lords": 30, "size_spread": 0.5,
+    "owed_share": 0.065, "war_owed_share": 0.25, "war_tax_consent": true, "hereditary": true, "levy_service_days": 40,
+    "base_loyalty": 2, "base_compliance": 0.85,
+    "privileges": ["retainers"],
+    "weight": 0.2
+  },
+  "household": {
+    "name": "Household realm",
+    "description": "A large crown domain and household troops; land grants are the crown's to assign and return to it when the holder dies (the Ottomans).",
+    "domain_yield": 0.38, "domain_share": 0.5, "provinces_per_lord": 4.0, "max_lords": 40, "size_spread": 0.2,
+    "owed_share": 0.04, "war_owed_share": 0.10, "war_tax_consent": false, "hereditary": false, "levy_service_days": 90,
+    "base_loyalty": 8, "base_compliance": 0.9,
+    "privileges": [],
+    "weight": 0.2
+  }
+}
