@@ -11,3 +11,4 @@ obj/
 # local outputs
 /out/
 *.csv
+__pycache__/

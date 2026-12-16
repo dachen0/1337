@@ -1,0 +1,21 @@
+{
+  "projection": "equidistant_conic",
+  "radius_km": 6371.0,
+  "lon0": 25.0,
+  "lat1": 28.0,
+  "lat2": 62.0,
+  "km_per_pixel": 1.6,
+  "x_min_km": -4880.0,
+  "y_max_km": -3136.196699,
+  "width": 6100,
+  "height": 4364,
+  "half_width_km": 4880.0,
+  "lat_top": 72.4,
+  "lat_bottom": 9.6,
+  "extent": {
+    "west": -25.0,
+    "east": 75.0,
+    "south": 10.0,
+    "north": 72.0
+  }
+}
