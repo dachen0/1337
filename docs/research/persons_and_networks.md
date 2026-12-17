@@ -771,8 +771,25 @@ rates elsewhere, the routes of replacement and the persistence of status.
   https://faculty.econ.ucdavis.edu/faculty/gclark/The%20Son%20Also%20Rises/Clark_Cummins_HN.pdf]. Sweden 1700–2012:
   0.7–0.8; 2,330 families enrolled in the House of Nobility in all, about 700 with living members in 2012, almost all
   enrolled before 1815 [read helper]. Critics dispute that one constant fits all places (reviews).
-- **Examinations.** 56% of Ming *jinshi* came from families with no earlier degree-holder (Hsu 2017; Ho about half)
-  (§2.5).
+- **Examinations.** 56% of Ming *jinshi* came from families with no earlier degree-holder (Hsu 2017, §2.5); Ho's
+  shares of *jinshi* with no degree-holder in the three previous generations are 47.5% for the Ming and 19.1% for the
+  Qing [snippet of a chapter citing Ho, pp. 107–125]. Shiue, *Journal of Economic History* 85 (2025), seven clans of
+  Tongcheng county, 8,893 father–son pairs over 18 generations: persistence of status 0.53 overall, about 0.69 for men
+  born before 1700 and 0.49 after; about 7% of *jinshi* fathers had *jinshi* sons [read helper]. The examinations
+  opened the top to new families more than European law did, and status still persisted.
+- **One-generation elites, in principle and in practice.** Mamluk sultans bought their soldiers (Baybars about 4,000,
+  Qalawun 6,000–7,000, Barquq about 5,000 Circassians) [2nd: Wikipedia citing Levanoni and Garcin]; Ayalon held that
+  mamluks' sons were confined to the inferior *halqa*, revisionists find them in office [snippets]. Among Ottoman
+  timar-holders, sons of sipahis received 63.8% of new grants in one district in 1563–64 and 9.5% in 1610–11 [snippet
+  of Howard's dissertation abstract, 1987]. The rule of exclusion was real but leaky, and its strength changed over
+  time: it belongs in realm data as a share, not a law.
+- McFarlane's often-quoted "16 of 136 baronial families of 1300 still male-represented in 1500" was found in no
+  source the helper could read (D gives it as second-hand); the quarter per 25 years stands on Fildes's reading of
+  McFarlane.
+- The Spanish Habsburgs: the coefficient of inbreeding rose from 0.025 to 0.254 over the dynasty, and about half of
+  Habsburg children survived to their first birthday against about 80% in Spanish villages (Alvarez, Ceballos and
+  Quinteiro, *PLoS ONE* 2009) [2nd: ScienceDaily summary]. No per-generation rate of failure of royal male lines was
+  found beyond Kokkonen and Sundell (R§1.3).
 
 ### 7.3 For the game [calc and inference]
 
