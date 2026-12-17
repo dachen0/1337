@@ -26,7 +26,7 @@ public sealed partial class Defines
     /// </summary>
     public List<string> ProductionNotCrops = new() { "Pastures", "Hunting grounds" };
     /// <summary>Hungry households eat the seed reserve when their ration would fall below this (rations a head a year).</summary>
-    public double ProductionSeedEatenBelow = 1.0;
+    public double ProductionSeedEatenBelow = 0.875;
     /// <summary>
     /// The extension (design §14 P1, tests only): one dry-grain class per province carrying settlement's holdings, its
     /// level the full holding's output from the land jobs, its customary days 1337's, no seed, feed or health. The crop

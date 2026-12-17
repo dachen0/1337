@@ -25,11 +25,12 @@ public sealed class FoodAccount
     public readonly double[] SurplusCost, SurplusKm, Unreached, WouldPay;
     /// <summary>
     /// Production (Production.cs, production_crops): the crops' gross; seed reserved from it and fed to draught animals
-    /// (neither enters the food stock: Grown is net of them); seed the hungry took back into the food stock (it is then
-    /// eaten as food: the stock's balance adds it); seed sown. The seed reserve's balance:
-    /// seed_end − seed_start = SeedKept − SeedEaten − SeedSown.
+    /// (neither enters the food stock: Grown is net of them); seed the hungry ate (counted in Eaten too, not through the
+    /// food stock); grain taken from the food stock to sow when the reserve was short; seed sown. The food stock's
+    /// balance adds SeedEaten back (Eaten counts it) and takes SeedTaken; the seed reserve's: seed_end − seed_start =
+    /// SeedKept + SeedTaken − SeedEaten − SeedSown.
     /// </summary>
-    public readonly double[] Gross, SeedKept, Fed, SeedEaten, SeedSown, SeedAtReset;
+    public readonly double[] Gross, SeedKept, Fed, SeedEaten, SeedTaken, SeedSown, SeedAtReset;
 
     public FoodAccount(int provinces)
     {
@@ -38,13 +39,13 @@ public sealed class FoodAccount
         Grown = A(); Normal = A(); Eaten = A(); Spoiled = A(); Bought = A(); StockAtReset = A();
         PersonMonths = A(); WantMonths = A(); FamineMonths = A(); PriceMonths = A();
         SurplusCost = A(); SurplusKm = A(); Unreached = A(); WouldPay = A();
-        Gross = A(); SeedKept = A(); Fed = A(); SeedEaten = A(); SeedSown = A(); SeedAtReset = A();
+        Gross = A(); SeedKept = A(); Fed = A(); SeedEaten = A(); SeedTaken = A(); SeedSown = A(); SeedAtReset = A();
     }
 
     public void Reset(Simulation sim)
     {
         foreach (var a in new[] { Grown, Normal, Eaten, Spoiled, Bought, PersonMonths, WantMonths, FamineMonths, PriceMonths, SurplusCost, SurplusKm, Unreached, WouldPay,
-                     Gross, SeedKept, Fed, SeedEaten, SeedSown })
+                     Gross, SeedKept, Fed, SeedEaten, SeedTaken, SeedSown })
             Array.Clear(a);
         for (int p = 0; p < Provinces; p++) { StockAtReset[p] = sim.FoodStock(p); SeedAtReset[p] = sim.SeedStock(p); }
     }

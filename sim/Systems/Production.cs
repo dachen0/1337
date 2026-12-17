@@ -146,7 +146,7 @@ public sealed partial class Simulation
             if (season < 1) b.Note($"Growing season {Breakdown.Num(GrowingSeasonDays(p), 0)} days (full at {Breakdown.Num(s.SeasonFull, 0)}): ×{Breakdown.Num(season, 2)}");
             if (rain < 1) b.Note($"Rain {Breakdown.Num(Rainfall(p), 0)} mm (full at {Breakdown.Num(s.RainFull, 0)}): ×{Breakdown.Num(rain, 2)}");
         }
-        farmFit[i] = k;
+        farmFit![i] = k;
         return k;
     }
 
@@ -197,7 +197,7 @@ public sealed partial class Simulation
     // ------------------------------------------------------------------ the crop function
 
     /// <summary>The curve (design §1.2): u × floor output below the floor, u^α up to the ceiling, flat beyond.</summary>
-    static double CropCurve(double u, double alpha, double floorOutput, double floor, double ceiling) =>
+    public static double CropCurve(double u, double alpha, double floorOutput, double floor, double ceiling) =>
         u <= 0 ? 0 : u < floor ? u * floorOutput : Math.Pow(Math.Min(u, ceiling), alpha);
 
     /// <summary>The year's weather for a system's land: the river's flood for irrigated land (where a river brings it), else the local year.</summary>
@@ -209,6 +209,32 @@ public sealed partial class Simulation
     }
 
     readonly List<CropClass> cropScratch = new();
+
+    /// <summary>
+    /// The crop function for one class (design §1.2–§1.4), from its arguments (system, area and worth, share sown, level,
+    /// climate, soil, technique, the year, days worked): the customary days with the crop-days term, days against
+    /// custom, the curve, gross, feed, and the seed the next sowing of the land the days can work needs. The seed
+    /// reserve itself is the province's (what it holds and how short the harvest is).
+    /// </summary>
+    public static void EvaluateCrop(CropClass c)
+    {
+        var sys = c.System;
+        c.CropDaysFactor = (1 - sys.CropDays) + sys.CropDays * c.Climate * c.Soil * c.Technique;
+        c.Days = sys.Days * c.CropDaysFactor;
+        c.Floor = Math.Pow(sys.FloorOutput, 1 / (sys.Alpha - 1));
+        c.Ceiling = sys.Ceiling;
+        double worked = c.Worth * c.Sown;
+        c.U = worked > 1e-12 && c.Days > 0 ? c.LabourDays / (worked * c.Days) : 0;
+        c.Curve = CropCurve(c.U, sys.Alpha, sys.FloorOutput, c.Floor, c.Ceiling);
+        c.Gross = worked * c.Level * c.Climate * c.Soil * c.Technique * c.Weather * c.Curve;
+        c.Feed = sys.Feed * c.Gross;
+        // Next year's seed: the area the days can work (at most the class; below the floor the rest lies idle).
+        double quality = c.Area > 1e-12 ? c.Worth / c.Area : 1;
+        double workable = c.Days > 0 ? Math.Min(c.Area, c.LabourDays / (c.Floor * c.Days * Math.Max(quality, 1e-6))) : c.Area;
+        c.SeedNeed = workable * sys.Seed * sys.Level * c.Climate;
+        c.Seed = Math.Min(c.SeedNeed, Math.Max(0, c.Gross - c.Feed));
+        c.Net = c.Gross - c.Feed - c.Seed;
+    }
 
     /// <summary>
     /// The province's crop classes this year (or in a normal one): each with its arguments and what comes off. With
@@ -256,22 +282,11 @@ public sealed partial class Simulation
             var sys = FarmingSystemOf(p, w);
             var c = new CropClass { Water = w, System = sys, Area = a, Worth = a * quality, Sown = sown, Level = sys.Level, Technique = tech };
             c.Climate = ClimateFit(p, sys);
-            c.CropDaysFactor = (1 - sys.CropDays) + sys.CropDays * c.Climate * c.Soil * c.Technique;
-            c.Days = sys.Days * c.CropDaysFactor;
             double share = norm > 1e-12 ? a * quality * sys.Level * c.Climate / norm : 0;
             c.Hands = hands * share;
             c.LabourDays = days * share;
-            c.Floor = Math.Pow(sys.FloorOutput, 1 / (sys.Alpha - 1));
-            c.Ceiling = sys.Ceiling;
-            double worked = c.Worth * c.Sown;
-            c.U = worked > 1e-12 && c.Days > 0 ? c.LabourDays / (worked * c.Days) : 0;
-            c.Curve = CropCurve(c.U, sys.Alpha, sys.FloorOutput, c.Floor, c.Ceiling);
             c.Weather = actual ? CropWeather(p, sys) : 1;
-            c.Gross = worked * c.Level * c.Climate * c.Soil * c.Technique * c.Weather * c.Curve;
-            c.Feed = sys.Feed * c.Gross;
-            // Next year's seed: the area the hands can work (at most the class; below the floor the rest lies idle).
-            double workable = c.Days > 0 ? Math.Min(c.Area, c.LabourDays / (c.Floor * c.Days * Math.Max(quality, 1e-6))) : c.Area;
-            c.SeedNeed = workable * sys.Seed * sys.Level * c.Climate;
+            EvaluateCrop(c);
             into.Add(c);
         }
         // The seed reserve: what the next sowing needs beyond the seed still held, from the gross less feed, best class first.
@@ -295,22 +310,22 @@ public sealed partial class Simulation
     /// </summary>
     void ExtensionYear(int p, ProvinceJobs j, bool actual, List<CropClass> into)
     {
-        double y = State.Provinces[p].HarvestFactor, hands = 0, food = 0, norm = 0;
+        double y = State.Provinces[p].HarvestFactor, food = 0, foodHands = 0;
         for (int i = 0; i < j.Slots.Length; i++)
         {
             var slot = j.Slots[i];
             if (slot.Origin != JobOrigin.Land || slot.Food <= 0 || j.Filled[i] <= 0) continue;
-            double w = actual ? Math.Max(0, 1 + slot.Weather * (y - 1)) : 1, t = TechniqueJobFactor(p, slot);
-            hands += j.Filled[i];
-            food += j.Filled[i] * slot.Food * w * t;
-            norm += j.Filled[i] * slot.Food;
+            double w = actual ? Math.Max(0, 1 + slot.Weather * (y - 1)) : 1;
+            foodHands += j.Filled[i];
+            food += j.Filled[i] * slot.Food * w * TechniqueJobFactor(p, slot);
         }
-        if (hands <= 0) return;
+        double hands = j.LandFilled; // settlement's hands a holding count every land job's hands
+        if (foodHands <= 0 || hands <= 0) return;
         var sys = Data.FarmingSystems.TryGet("dry_grain_northwest", out var nw) ? nw : MainFarmingSystem(p);
         double holdings = j.LandSlots * Wg.LandKept[p], d = D.ProductionDaysAHand;
         var c = new CropClass { Water = -1, System = sys, Area = holdings, Worth = holdings, Sown = 1, Climate = 1, Technique = 1, Weather = 1 };
-        c.Level = food / hands;   // the full holding's output a hand (weather and technique in), a "hectare" being a holding
-        c.Days = d;               // 1337's days a holding: a full holding has one hand
+        c.Level = food / hands;   // a full holding's output (weather and technique in): a "hectare" is a holding, one hand works it
+        c.Days = d;               // 1337's days a holding
         c.Hands = hands;
         c.LabourDays = hands * d;
         c.Floor = LandHandsFloor; c.Ceiling = LandHandsCeiling;
@@ -326,7 +341,7 @@ public sealed partial class Simulation
     /// feed and the seed reserve) and herding and hunting as settlement's. Called by the harvest's Gather in place of
     /// settlement's LandFood.
     /// </summary>
-    double ProductionLandFood(int p, bool actual, Breakdown? b)
+    internal double ProductionLandFood(int p, bool actual, Breakdown? b)
     {
         var classes = CropYear(p, actual, cropScratch);
         double net = 0;
@@ -335,6 +350,9 @@ public sealed partial class Simulation
         if (b != null) ExplainCrops(p, classes, other, otherHands, otherNorm, actual, b);
         return net + other;
     }
+
+    /// <summary>Settlement's LandFood on the same state (the extension test compares the two).</summary>
+    internal double SettlementLandFood(int p, bool actual) => LandFood(p, actual, null);
 
     /// <summary>Herding and hunting (land food jobs that are not crops): settlement's rule, on hands a holding against 1337.</summary>
     double OtherLandFood(int p, bool actual, out double hands, out double norm)
@@ -428,20 +446,21 @@ public sealed partial class Simulation
     }
 
     /// <summary>
-    /// Before the month's eating (ConsumeFood): households about to go hungry take the seed reserve into the larder,
-    /// as much as brings their ration to production_seed_eaten_below until the harvest (design §1.4).
+    /// The month's eating (ConsumeFood, after the larder's share): where it would leave the households below
+    /// production_seed_eaten_below rations, they eat the seed reserve, month by month as the hunger bites, up to that
+    /// line (design §1.4: "seed and grain first", and in famine it goes). Returns the seed eaten (thousands of rations).
     /// </summary>
-    internal void EatSeed(int p, ProvinceState ps, double pop, int months)
+    internal double EatSeed(int p, double eat, double pop)
     {
-        if (!ProductionCropsOn) return;
+        if (!ProductionCropsOn) return 0;
         double seed = Prod.Seed[p];
-        if (seed <= 0) return;
-        double want = D.ProductionSeedEatenBelow * pop * months / 12.0 - ps.Food;
-        if (want <= 0) return;
+        if (seed <= 0) return 0;
+        double want = D.ProductionSeedEatenBelow * pop / 12.0 - eat;
+        if (want <= 0) return 0;
         double take = Math.Min(want, seed);
         Prod.Seed[p] = seed - take;
-        ps.Food += take;
-        if (FoodAcct is { } fa) fa.SeedEaten[p] += take; // counting only (FoodAccount.cs)
+        if (FoodAcct is { } fa) { fa.SeedEaten[p] += take; fa.Eaten[p] += take; } // counting only (FoodAccount.cs)
+        return take;
     }
 
     /// <summary>The month of the province's sowing: its harvest month plus its main class's sowing lag.</summary>
@@ -449,6 +468,7 @@ public sealed partial class Simulation
 
     FarmingSystemDef MainSystemNow(int p)
     {
+        if (!ProductionCropsOn) return MainFarmingSystem(p);
         int best = 0;
         double most = -1;
         for (int w = 0; w < 4; w++)
@@ -485,10 +505,15 @@ public sealed partial class Simulation
         prodStamp++;
     }
 
-    /// <summary>Sowing: the seed held sows the area the hands can work, or less if it is short; the rest of the arable lies unsown.</summary>
+    /// <summary>
+    /// Sowing: the seed held sows the area the hands can work; where the reserve is short, grain from the stores and
+    /// then from the food in hand makes it up (they sow first, wealth §3.4: "seed and grain first"), as far as it leaves
+    /// the households hunger_full rations to the harvest; the rest of the arable lies unsown.
+    /// </summary>
     void Sow(int p)
     {
         var pr = Prod;
+        var ps = State.Provinces[p];
         double arable = Sett.Arable[p];
         pr.Sown[p] = 1; // reckon the need on the whole arable
         prodStamp++;
@@ -498,12 +523,26 @@ public sealed partial class Simulation
             need += c.SeedNeed;
             area += c.System.Seed > 0 && c.Level * c.Climate > 0 ? c.SeedNeed / (c.System.Seed * c.Level * c.Climate) : c.Area;
         }
+        double shortBy = need - pr.Seed[p];
+        if (shortBy > 0)
+        {
+            double keep = D.HungerFull * TotalPop(p) * MonthsToHarvest(p, Date.Month) / 12.0;
+            double spare = Math.Max(0, ps.Stores + ps.Food - keep), take = Math.Min(shortBy, spare);
+            if (take > 0)
+            {
+                double fromStores = Math.Min(take, ps.Stores);
+                ps.Stores -= fromStores;
+                ps.Food -= take - fromStores;
+                pr.Seed[p] += take;
+                if (FoodAcct is { } fa) fa.SeedTaken[p] += take; // counting only (FoodAccount.cs)
+            }
+        }
         double used = Math.Min(pr.Seed[p], need);
         double share = need > 1e-12 ? used / need : 1;
         pr.Sown[p] = arable > 1e-12 ? Math.Clamp(share * area / arable, 0, 1) : 1;
         pr.Seed[p] -= used;
         prodStamp++;
-        if (FoodAcct is { } fa) fa.SeedSown[p] += used; // counting only (FoodAccount.cs)
+        if (FoodAcct is { } fa2) fa2.SeedSown[p] += used; // counting only (FoodAccount.cs)
     }
 
     /// <summary>
@@ -575,22 +614,41 @@ public sealed partial class Simulation
                 State.Provinces[p].NormalHarvest = State.Provinces[p].Harvested = Gather(p, false, null);
     }
 
-    /// <summary>The land in use in 1337 from the hands at custom (see InitProduction), with the fill settled on it.</summary>
+    /// <summary>
+    /// The land in use in 1337 (see InitProduction), with the fill settled on it: what the province's crop hands work at
+    /// their system's custom; where every crop job is taken and the people are still short of the food they grow for,
+    /// more land worked less intensely (days against custom below 1, down to the floor), within the terrain's arable.
+    /// </summary>
     void SettleCropLand()
     {
         int n = Map.Count;
         var s = Sett;
         var w = Wg;
         var terrain = (double[])s.Arable.Clone();
-        for (int round = 0; round < 40; round++)
+        var spread = new double[n]; // land beyond custom: hectares a custom hectare (1 = at custom)
+        Array.Fill(spread, 1.0);
+        for (int round = 0; round < 60; round++)
         {
             bool moved = false;
             for (int p = 0; p < n; p++)
             {
                 if (Map.Provinces[p].Sea || State.Provinces[p].Pops.Count == 0) continue;
-                SetCropLandFromHands(p, terrain[p]);
                 var j = Jobs(p);
-                double lf = ProductionLandFactor(p, j);
+                // Short of food with every crop job taken: spread the hands over more land (G ∝ land^(1 − α) at given days).
+                double open = 0, cropHands = 0;
+                for (int i = 0; i < j.Slots.Length; i++)
+                    if (CropSlot(p, j.Slots[i])) { open += j.Slots[i].Count - j.Filled[i]; cropHands += j.Filled[i]; }
+                double need = TotalPop(p) * D.FoodNormalRation * (j.FoodTarget > 0 ? j.FoodTarget : 1), food = Gather(p, false, null);
+                var sys = FarmingSystemOf(p, WaterIndex(MainFarmingSystem(p)));
+                double maxSpread = Math.Pow(sys.FloorOutput, 1 / (1 - sys.Alpha)); // at the floor more land adds nothing
+                if (cropHands > 0 && open <= 1e-9 * Math.Max(1, cropHands) && food > 1e-9 && food < need * (1 - 1e-3))
+                {
+                    double f = Math.Pow(need / food, 1 / (1 - sys.Alpha));
+                    double next = Math.Min(maxSpread, spread[p] * Math.Min(f, 2));
+                    if (next > spread[p] * (1 + 1e-4)) { spread[p] = next; moved = true; }
+                }
+                SetCropLandFromHands(p, terrain[p], spread[p]);
+                double lf = ProductionLandFactor(p, Jobs(p));
                 if (Math.Abs(lf - w.LandFactor[p]) > D.FillFactorStep * w.LandFactor[p]) { w.LandFactor[p] = lf; moved = true; }
             }
             if (!moved) break;
@@ -598,7 +656,7 @@ public sealed partial class Simulation
         for (int p = 0; p < n; p++)
         {
             if (Map.Provinces[p].Sea) continue;
-            if (State.Provinces[p].Pops.Count > 0) SetCropLandFromHands(p, terrain[p]);
+            if (State.Provinces[p].Pops.Count > 0) SetCropLandFromHands(p, terrain[p], spread[p]);
             double spare = terrain[p] - s.Arable[p];
             s.Pasture[p] += spare;
             s.Arable0[p] = s.Arable[p];
@@ -612,8 +670,11 @@ public sealed partial class Simulation
         SettleWagesRounds(); // wages' references (rents, living standards at the start) on the settled fill
     }
 
-    /// <summary>Sets the province's arable to what its crop hands work at custom (u = 1), within <paramref name="cap"/> kha.</summary>
-    void SetCropLandFromHands(int p, double cap)
+    /// <summary>
+    /// Sets the province's arable to what its crop hands work at custom (u = 1) times <paramref name="spread"/> (more land
+    /// worked less intensely where food is short and every crop job taken), within <paramref name="cap"/> kha.
+    /// </summary>
+    void SetCropLandFromHands(int p, double cap, double spread = 1)
     {
         var s = Sett;
         int main = WaterIndex(MainFarmingSystem(p));
@@ -624,7 +685,7 @@ public sealed partial class Simulation
             if (CropSlot(p, j.Slots[i])) { hands += j.Filled[i]; tw += j.Filled[i] * TechniqueJobFactor(p, j.Slots[i]); }
         double tech = hands > 1e-12 ? tw / hands : 1, k = ClimateFit(p, sys);
         double custom = sys.Days * ((1 - sys.CropDays) + sys.CropDays * k * tech);
-        double worth = hands * D.ProductionDaysAHand / custom; // kha of normal land the days work at custom
+        double worth = spread * hands * D.ProductionDaysAHand * ProductionHealth(p) / custom; // kha of normal land the days work
         // Invert the quality integral: the arable whose worth is that, within the cap.
         double lo = 0, hi = cap;
         if (QualityArable(p, cap) <= worth) lo = cap;

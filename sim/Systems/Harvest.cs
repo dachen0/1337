@@ -285,10 +285,10 @@ public sealed partial class Simulation
             var ps = State.Provinces[p];
             double pop = TotalPop(p);
             if (pop <= 1e-9) { ps.Hunger = 0; ps.FoodPrice = 1; ps.Ration = D.FoodNormalRation; continue; }
-            EatSeed(p, ps, pop, months); // production (Production.cs): the hungry eat the seed reserve first
             double eat = ps.Food / months;
             if (FoodAcct is { } fa) fa.Eaten[p] += eat; // counting only (FoodAccount.cs)
             ps.Food -= eat;
+            eat += EatSeed(p, eat, pop); // production (Production.cs): below the famine line the hungry eat the seed reserve
             SetRation(ps, eat * 12 / pop);
         }
     }
