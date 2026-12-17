@@ -44,6 +44,30 @@ public class ChronicleTests
     }
 
     [Fact]
+    public void AnAbsorbedSubjectIsTheOneAnnexed()
+    {
+        // The overlord absorbs a subject: one annexation entry, the subject first and the overlord second, so the annals
+        // say the subject was annexed by its overlord and not the other way round; and the end is announced once.
+        var sim = NewSim(3);
+        Run(sim, 40);
+        var alive = sim.State.Countries.Where(c => c.Alive && sim.ProvincesOf(c.Id).Count > 0).OrderByDescending(c => sim.ProvincesOf(c.Id).Count).ToList();
+        int overlord = alive[0].Id, subject = alive[^1].Id;
+        int before = sim.Chronicle.Entries.Count, messages = sim.Messages.Count;
+        sim.AbsorbSubject(overlord, subject);
+        Assert.False(sim.State.Countries[subject].Alive);
+        var today = sim.Chronicle.Entries.Skip(before).Where(e => e.Kind == EntryKind.Annexation).ToList();
+        var x = Assert.Single(today);
+        Assert.Equal(subject, x.Country(0));
+        Assert.Equal(overlord, x.Country(1));
+        Assert.NotNull(x.Provinces);
+        Assert.DoesNotContain(sim.Chronicle.Entries.Skip(before), e => e.Kind == EntryKind.Cession);
+        // One announcement of the realm's end (its lords' new allegiance is its own message).
+        Assert.Single(sim.Messages.Skip(messages), m => m.Text.Contains("was absorbed"));
+        Assert.DoesNotContain(sim.Messages.Skip(messages), m => m.Text.Contains("has been annexed"));
+        Assert.Empty(sim.CheckInvariants());
+    }
+
+    [Fact]
     public void ChronicleDoesNotChangeWhatHappens()
     {
         var on = NewSim(6);
