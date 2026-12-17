@@ -48,7 +48,7 @@ int Help()
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
                    [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province] [--harvest] [--cull 0.4] [--sea]
-                   [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv]
+                   [--popaccount [file.csv]] [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
@@ -57,6 +57,8 @@ int Help()
                    --disease prints epidemic statistics; --outbreak starts one on the first day.
                    --harvest adds harvest, food price and famine statistics per decade;
                    --cull 0.4 removes that share of every pop at the start (a plague-sized fall).
+                   --popaccount [file.csv] prints the population account per decade (natural increase, deaths by
+                   each disease, hunger, war, unemployment) and writes it by region to the file.
                    --check runs Simulation.CheckInvariants every month and fails if the state is inconsistent.
                    --chronicle file.md [--country TAG] writes the annals of the world (or of one realm).
                    --markets prints trade, customs and price spread across markets every year.
@@ -209,6 +211,7 @@ int Run()
     var harvest = opts.ContainsKey("harvest") ? new HarvestReport(sim) { Verbose = opts.ContainsKey("harvest-verbose") } : null;
     var markets = opts.ContainsKey("markets") ? new MarketsReport(sim) : null;
     var sea = opts.ContainsKey("sea") ? new SeaReport(sim) : null;
+    var popAccount = opts.TryGetValue("popaccount", out var popAccountPath) ? new PopAccountReport(sim, popAccountPath == "true" ? null : popAccountPath) : null;
     harvest?.PrintStart();
     Report();
     int days = years * 365;
@@ -242,6 +245,7 @@ int Run()
             finance.Year();
             markets?.Year();
             diseaseStats?.YearTick();
+            popAccount?.Year();
             demography?.Append(sim.Demography().CsvRow(sim.Date.Year)).Append('\n');
             if ((sim.Date.Year - startYear) % 25 == 0)
             {
@@ -259,6 +263,7 @@ int Run()
         }
     }
     harvest?.Summary();
+    popAccount?.Finish();
     campaign?.Summary();
     sea?.Summary();
     Console.WriteLine($"Simulated {years} years in {sw.Elapsed.TotalSeconds:F1}s ({days / sw.Elapsed.TotalSeconds:F0} days/s).");

@@ -91,7 +91,24 @@ public sealed partial class Simulation
     public double FamineDeathRate(PopGroup g, double hunger) =>
         hunger > 0 ? D.FamineMortality * ClassOf(g).FamineVulnerability * hunger * hunger : 0;
 
-    double PopGrowthRate(PopGroup g, double growthMod, double capacity, double totalPop, double unemployed, double hunger, Breakdown? b = null)
+    double PopGrowthRate(PopGroup g, double growthMod, double capacity, double totalPop, double unemployed, double hunger, Breakdown? b = null) =>
+        GrowthParts(g, growthMod, capacity, totalPop, unemployed, hunger, b).Total;
+
+    /// <summary>A pop group's yearly growth rate split by cause (the population account reads the parts).</summary>
+    public readonly struct Growth
+    {
+        /// <summary>Births less ordinary deaths, with the modifiers (occupation and siege included: see <see cref="War"/>).</summary>
+        public readonly double Ordinary;
+        /// <summary>The share of <see cref="Ordinary"/> that comes from war modifiers (for the account only).</summary>
+        public readonly double War;
+        public readonly double Unemployment, FamineBirths, FamineDeaths;
+        public Growth(double ordinary, double war, double unemployment, double famineBirths, double famineDeaths)
+        { Ordinary = ordinary; War = war; Unemployment = unemployment; FamineBirths = famineBirths; FamineDeaths = famineDeaths; }
+        public double Total => Ordinary + Unemployment + (FamineBirths - FamineDeaths);
+    }
+
+    /// <param name="warMod">The part of <paramref name="growthMod"/> from occupation and siege (for the account).</param>
+    Growth GrowthParts(PopGroup g, double growthMod, double capacity, double totalPop, double unemployed, double hunger, Breakdown? b = null, double warMod = 0)
     {
         var cls = ClassOf(g);
         double rate = D.BasePopGrowth + cls.Growth;
@@ -100,24 +117,38 @@ public sealed partial class Simulation
         if (growthMod != 0) b?.Add("Modifiers", growthMod);
         rate += growthMod;
         double crowd = capacity > 0 ? 1 - totalPop / capacity : -1;
+        double war = warMod;
         if (rate > 0)
         {
             b?.Note($"Room to grow: {crowd * 100:F0}% (capacity {capacity:F1}k)");
             rate *= crowd;
+            war *= crowd;
         }
+        double unemp = 0, births = 0, deaths = 0;
         if (unemployed > 0 && D.GrowthUnemployment != 0)
         {
-            rate += D.GrowthUnemployment * unemployed;
-            b?.Add($"Unemployed {cls.Name}: {unemployed * 100:F0}%", D.GrowthUnemployment * unemployed);
+            unemp = D.GrowthUnemployment * unemployed;
+            b?.Add($"Unemployed {cls.Name}: {unemployed * 100:F0}%", unemp);
         }
         if (hunger > 0)
         {
-            double births = D.FamineFertility * hunger, deaths = FamineDeathRate(g, hunger);
-            rate += births - deaths;
+            births = D.FamineFertility * hunger;
+            deaths = FamineDeathRate(g, hunger);
             b?.Add($"Hunger {hunger * 100:F0}%: fewer births", births);
             b?.Add($"Hunger {hunger * 100:F0}%: deaths", -deaths);
         }
-        return rate;
+        return new Growth(rate, war, unemp, births, deaths);
+    }
+
+    /// <summary>The part of a province's pop_growth modifier that comes from occupation and siege (for the account).</summary>
+    double WarGrowthMod(int p)
+    {
+        var ps = State.Provinces[p];
+        if (ps.Owner < 0) return 0;
+        double w = 0;
+        if (ps.Controller != ps.Owner && Static("occupied") is { } occ) w += occ.GetValueOrDefault(ModKeys.PopGrowth);
+        if (ps.SiegeBy >= 0 && Static("under_siege") is { } sg) w += sg.GetValueOrDefault(ModKeys.PopGrowth);
+        return w;
     }
 
     public double SatisfactionTarget(int p, PopGroup g, Breakdown? b = null)
@@ -193,6 +224,8 @@ public sealed partial class Simulation
             // Employment at the start of the month, before anyone grows.
             var jobs = Jobs(p);
             double hunger = ps.Hunger;
+            var account = PopAccount;
+            double warMod = account != null ? WarGrowthMod(p) : 0;
             foreach (var g in ps.Pops)
             {
                 double unemployed = jobs.UnemployedShare(g.Class);
@@ -203,12 +236,31 @@ public sealed partial class Simulation
                     State.FamineDeaths += dead;
                     if (ps.Owner >= 0) Ledger.Track("famine_deaths", dead, ps.Owner);
                 }
-                g.Size += g.Size * PopGrowthRate(g, growthMod, capacity, total, unemployed, hunger) / 12.0;
+                var growth = GrowthParts(g, growthMod, capacity, total, unemployed, hunger, null, warMod);
+                double m = g.Size / 12.0;
+                if (account != null)
+                {
+                    account.Add(PopFlow.Natural, p, (growth.Ordinary - growth.War) * m);
+                    account.Add(PopFlow.War, p, growth.War * m);
+                    account.Add(PopFlow.Unemployment, p, growth.Unemployment * m);
+                    account.Add(PopFlow.FamineBirths, p, growth.FamineBirths * m);
+                    account.Add(PopFlow.FamineDeaths, p, -growth.FamineDeaths * m);
+                }
+                g.Size += g.Size * growth.Total / 12.0;
                 if (owner != null)
                     g.Satisfaction += (SatisfactionTarget(owner, g, satMod, unemployed, p, null) - g.Satisfaction) * D.SatisfactionDrift;
             }
-            ps.Pops.RemoveAll(g => g.Size < 0.001);
+            RemoveTinyPops(ps, p);
         }
+    }
+
+    /// <summary>Drops pop groups under one person in a thousand (counted in the population account).</summary>
+    void RemoveTinyPops(ProvinceState ps, int p)
+    {
+        if (PopAccount is { } account)
+            foreach (var g in ps.Pops)
+                if (g.Size < 0.001) account.Add(PopFlow.Other, p, -g.Size);
+        ps.Pops.RemoveAll(g => g.Size < 0.001);
     }
 
     void YearlyPopulation()
@@ -237,7 +289,7 @@ public sealed partial class Simulation
                 }
             }
             foreach (var m in moves) AddPops(ps, m.Cls, m.Cul, m.Rel, m.Size, m.Sat);
-            ps.Pops.RemoveAll(g => g.Size < 0.001);
+            RemoveTinyPops(ps, p);
         }
     }
 
