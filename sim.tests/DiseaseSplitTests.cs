@@ -128,4 +128,38 @@ public class DiseaseSplitTests
         }
         Assert.True(townDead / townPop > countryDead / countryPop, $"town {townDead / townPop:P1}, country {countryDead / countryPop:P1}");
     }
+
+    static GameData? fictional;
+    /// <summary>The default fictional world (data/), which has geography: the test world has none and hides what a rebuilt network does.</summary>
+    static GameData Fictional => fictional ??= GameData.Load(new LayeredDataSource(Path.Combine(WorldFixture.FindRoot(), "data"), null, null));
+
+    /// <summary>A save at many points of an outbreak with two parts, run on in lockstep with the game that was not saved (review wave 3's lesson).</summary>
+    [Theory]
+    [InlineData(1UL)]
+    [InlineData(2UL)]
+    public void SavesAtManyPointsOfAnOutbreakContinueIdenticallyOnAWorldWithGeography(ulong seed)
+    {
+        var a = Simulation.NewGame(Fictional, seed);
+        Run(a, 150);
+        int p = Town(a);
+        Assert.NotNull(a.StartOutbreak(Plague, p, 200));
+        var savePoints = new HashSet<int> { 1, 20, 45, 90, 200 };
+        var copies = new List<(int Until, Simulation Sim)>();
+        for (int d = 1; d <= 200 + 60; d++)
+        {
+            a.Tick();
+            foreach (var (_, s) in copies) s.Tick();
+            foreach (var (until, s) in copies.Where(x => x.Until == a.State.Day).ToList())
+            {
+                Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(s.State));
+                copies.RemoveAll(x => x.Sim == s);
+            }
+            if (!savePoints.Contains(d)) continue;
+            var b = SaveGame.Load(Fictional, SaveGame.Serialize(a), out _);
+            Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));
+            copies.Add((a.State.Day + 60, b));
+        }
+        Assert.Empty(copies);
+        Assert.True(a.State.Epidemics.Active.Any(o => o.Split != null) || a.DiseaseStateOf(0).TownImmune != null);
+    }
 }

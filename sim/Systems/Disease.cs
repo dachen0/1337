@@ -92,7 +92,7 @@ public sealed partial class Simulation
             var ds = Epi.Diseases[d];
             ds.Id = defs[d].Id;
             if (ds.Immune.Length != n) ds.Immune = Resized(ds.Immune, n, 0.0);
-            if (SplitOn && (ds.TownImmune == null || ds.TownImmune.Length != n)) ds.TownImmune = Resized(ds.TownImmune ?? new double[0], n, 0.0);
+            if (ds.TownImmune != null && ds.TownImmune.Length != n) ds.TownImmune = Resized(ds.TownImmune, n, 0.0);
             if (ds.LastToll.Length != n) ds.LastToll = Resized(ds.LastToll, n, 0.0);
             if (ds.LastSeverity.Length != n) ds.LastSeverity = Resized(ds.LastSeverity, n, 0.0);
             if (ds.LastStart.Length != n) ds.LastStart = Resized(ds.LastStart, n, NeverDay);

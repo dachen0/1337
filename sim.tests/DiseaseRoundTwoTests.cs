@@ -194,7 +194,9 @@ public class DiseaseRoundTwoTests
             Run(sim, 400);
             return (pop0 - sim.TotalPop(p)) / pop0;
         }
-        double on = Toll(w.Source);
+        // The "on" arm has the town and country split off: that is a later system that changes the first wave on purpose
+        // (the town is struck harder and some country spared; DiseaseSplitTests), and this test is about round two's stages.
+        double on = Toll(WorldFixture.WithDefines(w.Source, "{ \"disease_town_country_enabled\": false }"));
         double off = Toll(WithDiseaseDefines(w.Source, RoundTwoOff));
         // Not bit-identical, and not meant to be: the 400 days counted here run past the wave's end, where the two
         // immunity rules part company, and the want term bites in the first wave too (Florence 1400 began in the
@@ -246,8 +248,11 @@ public class DiseaseRoundTwoTests
             int p = BusyProvince(sim);
             foreach (var g in sim.State.Provinces[p].Pops) g.Size *= leave;
             double pop0 = sim.TotalPop(p);
-            sim.StartOutbreak(Plague, p, 30);
+            var o = sim.StartOutbreak(Plague, p, 30)!;
             Run(sim, 400);
+            // With the town and country split the town of an emptied province still burns (a town is crowded by being a
+            // town, whatever its size: a seam, docs/design/disease.md "Town and country"); what must stop is the country.
+            if (o.Split != null) return o.Split.CountryDeaths / o.Split.CountryPop0;
             return (pop0 - sim.TotalPop(p)) / pop0;
         }
         double full = Toll(1.0), empty = Toll(0.08);
@@ -444,8 +449,9 @@ public class DiseaseRoundTwoTests
         Assert.True(a.DiseaseStateOf(d).FirstArrivalDay > 0, "the plague arrived at all");
         Assert.Equal(a.DiseaseStateOf(d).FirstArrivalDay, b.DiseaseStateOf(d).FirstArrivalDay);
         // Where it lands is not pinned and should not be: the harbour is picked by the trade, and know-how changes
-        // what the harbours carry. It is the timing that confounded the experiments.
-        Assert.NotEqual(a.DiseaseStateOf(d).FirstArrivalProvince, b.DiseaseStateOf(d).FirstArrivalProvince);
+        // what the harbours carry. It is the timing that confounded the experiments. (It used to be asserted that the
+        // two differ; that is a coincidence of one seed, and with the town and country split the two arms do land in the
+        // same province, so neither is asserted.)
     }
 
     /// <summary>

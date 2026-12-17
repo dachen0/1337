@@ -92,7 +92,10 @@ public sealed partial class Simulation
     (double Town, double Country) PartImmune(DiseaseState ds, int p, double nT, double nC)
     {
         double all = Math.Min(nT + nC, ds.Immune[p]);
-        double t = ds.TownImmune != null ? Math.Min(Math.Min(ds.TownImmune[p], nT), all) : 0;
+        double t = ds.TownImmune != null ? ds.TownImmune[p] : 0;
+        // Immunity that came by another road (people who moved in, a test or a mod setting the stock) and does not fit in
+        // the country part is the town's.
+        t = Math.Min(Math.Min(Math.Max(t, all - nC), nT), all);
         double c = Math.Min(nC, all - t);
         return (t, Math.Max(0, c));
     }
@@ -232,7 +235,8 @@ public sealed partial class Simulation
     OutbreakSplit? SplitSeed(DiseaseDef def, DiseaseState ds, int d, int p, double n, double people, bool atTown, bool force, out double i0)
     {
         i0 = 0;
-        if (ds.TownImmune == null || ds.TownImmune.Length != ds.Immune.Length) return null;
+        // Made when the first outbreak with two parts begins, so that a new game's state, and its start hash, are as they were.
+        if (ds.TownImmune == null || ds.TownImmune.Length != ds.Immune.Length) ds.TownImmune = new double[ds.Immune.Length];
         double nT = TownPeople(p);
         if (nT < MinTown) nT = 0;
         double nC = n - nT;
