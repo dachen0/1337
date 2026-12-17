@@ -1,0 +1,18 @@
+// Frontiers (docs/design/frontiers.md §12-13). Stage 1, claims and ownerless land (sim/Systems/Founding.cs): the
+// harness runs the generated world, which has no unheld land, so these rows are not measured there; the CLI measures
+// them on the whole-Earth world (`p1337 frontiers --world globe --unheld --years 25`, docs/reviews/frontiers_claims.md).
+// No research value is fitted: they are kept so the gap stays visible.
+{
+  "targets": [
+    { "id": "frontiers.unheld_taken_25y", "group": "Frontiers", "unit": "share",
+      "description": "Unheld peopled provinces possessed by founding within 25 years",
+      "target": null, "min": null, "max": null, "confidence": "low",
+      "source": "information: no period count of forts founded in unheld country c. 1337-1362; wrong if Siberia or the deep steppe is taken (frontiers.md §12 item 1)",
+      "needs": "a world with unheld land (the globe) in the harness, and a collector counting claims of possession" },
+    { "id": "frontiers.unheld_kept_100y", "group": "Frontiers", "unit": "share",
+      "description": "Unheld peopled provinces still unheld after 100 years with no founding (horizon 0)",
+      "target": 1, "min": 1, "max": 1, "confidence": "high",
+      "source": "frontiers.md §2: ownership changes only by an event; tested in sim.tests/FoundingTests.cs on the generated world",
+      "needs": "a world with unheld land in the harness" }
+  ]
+}

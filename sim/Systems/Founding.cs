@@ -146,6 +146,9 @@ public sealed partial class Simulation
         return (best, best >= 0 ? bestDays : double.PositiveInfinity);
     }
 
+    /// <summary>The realm's borrowing rate a year: its best willing lender's, else the highest rate (only forced loans).</summary>
+    double BorrowingRate(int c) => LoanRateOffered(c) is var r && double.IsFinite(r) ? r : D.MaxRate;
+
     /// <summary>Gold a month per man at the realm's rate for arrayed foot (regiment_upkeep per regiment_size, with its army costs).</summary>
     public double FoundingPayPerMan(int c) => RegimentUpkeepNow(c) / Math.Max(1, D.RegimentSize);
 
@@ -172,7 +175,10 @@ public sealed partial class Simulation
     /// <summary>The founding account of realm <paramref name="c"/> for unheld province <paramref name="p"/>.</summary>
     public FoundingAccount FoundingAccountFor(int c, int p) => FoundingAccountFor(c, p, cannot: true);
 
-    FoundingAccount FoundingAccountFor(int c, int p, bool cannot)
+    /// <param name="rate">The realm's borrowing rate if already known (NaN: ask its lenders).</param>
+    /// <param name="search">False when the prospect search from the realm's seats has just been run (the AI's yearly look
+    /// runs it once for all its candidates).</param>
+    FoundingAccount FoundingAccountFor(int c, int p, bool cannot, double rate = double.NaN, bool search = true)
     {
         var a = new FoundingAccount { Country = c, Province = p, Men = Math.Max(1, D.FoundingMen), WorkDays = Math.Max(0, D.FoundingDays), Horizon = Math.Max(0, D.FoundingHorizonYears) };
         var (from, march) = FoundingFrom(c, p);
@@ -182,11 +188,10 @@ public sealed partial class Simulation
         a.Works = Data.Buildings.TryGet("fortress", out var fort) ? D.FoundingWorksShare * BuildCost(c, fort) : 0;
         a.OneOff = a.Men * a.PayPerMan * (a.MarchDays + a.WorkDays) / 30.0 + a.Works;
         a.PostPay = a.Men * a.PayPerMan;
-        double rate = LoanRateOffered(c);
-        a.Rate = double.IsFinite(rate) ? rate : D.MaxRate;
+        a.Rate = double.IsFinite(rate) ? rate : BorrowingRate(c);
 
         // Receipts: the province as our domain, by the conquest prospect's rule (grip from our seats, rent and tax).
-        ProspectSearch(CrownSeats(c), RR.GripMaxDays, messenger: true, null);
+        if (search) ProspectSearch(CrownSeats(c), RR.GripMaxDays, messenger: true, null);
         a.GripDays = ProspectDistance(p);
         var (share, grip, _, _) = ProspectSettle(p, c, new HashSet<int> { p }, a.GripDays, ProspectOwed(c), Governor(c));
         a.Output = ProvinceOutput(p);
@@ -353,9 +358,11 @@ public sealed partial class Simulation
         if (candidates == null) return;
         candidates.Sort();
         FoundingAccount? best = null;
+        double rate = BorrowingRate(c);
+        ProspectSearch(CrownSeats(c), RR.GripMaxDays, messenger: true, null);
         foreach (int q in candidates)
         {
-            var a = FoundingAccountFor(c, q, cannot: false);
+            var a = FoundingAccountFor(c, q, cannot: false, rate, search: false);
             if (a.Net <= 0 || (best != null && a.Net <= best.Net)) continue;
             if (CannotFound(c, q, a) != null) continue;
             best = a;

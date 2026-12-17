@@ -1,0 +1,4 @@
+// Frontiers stage 1 (sim/Systems/Founding.cs; docs/design/frontiers.md §12 item 1): on in the base game, off here.
+{
+  "frontiers_enabled": false
+}
