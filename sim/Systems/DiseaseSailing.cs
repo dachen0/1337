@@ -50,6 +50,7 @@ public sealed partial class Simulation
 
     PortLink[]?[] sailedLinks = Array.Empty<PortLink[]?>();
     long[] sailedStamp = Array.Empty<long>();
+    MarketNet? sailedNet;
 
     /// <summary>The links ships sail from a port this month: what <see cref="SendShip"/> picks among. Falls back to the
     /// geometric links when the switch is off. Cached for a month.</summary>
@@ -60,6 +61,10 @@ public sealed partial class Simulation
         if (sailedLinks.Length != n) { sailedLinks = new PortLink[]?[n]; sailedStamp = new long[n]; }
         // Coasting weights read the ports' trade, which changes by the day: the cache holds for a day, not a month, so that
         // a game and its loaded copy always pick among the same links.
+        // The links read the market network, which a finished harbour rebuilds mid-month (MarketsReformed): a cache made on
+        // the old one must not outlive it, as a loaded game would build the new.
+        var net = Net();
+        if (!ReferenceEquals(sailedNet, net)) { Array.Clear(sailedLinks); Array.Clear(sailedStamp); sailedNet = net; }
         long stamp = FlowsStamp() * 1000003 + State.Day;
         if (sailedLinks[from] is { } c && sailedStamp[from] == stamp) return c;
         var list = SailedLinks(from);
