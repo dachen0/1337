@@ -903,6 +903,95 @@ wealth; Epstein 1998 against Ogilvie 2019 on guilds; de Roover on banks and bill
 companies. Research: `docs/research/wealth_and_enterprise.md` (to be written). Design: `docs/design/money.md` for
 coin and the ledger; `docs/design/wealth.md` for holders, inheritance, bodies and prices (to be written).
 
+### 5.15 What output is made of: land, works, hands and technique (owner's direction; research and design to follow)
+
+The owner's direction of 16 December: "economy output should depend on buildings, land, and infrastructure. for
+example, peasants that grow crops scale to a certain point based on infrastructure (canals, irrigation), climate,
+fertility, technology, available land, taxes, age and gender demographics, culture, etc."
+
+Today output is filled jobs times a fixed output per job (jobs v1), with a correction for land per hand (wages),
+the year's weather (harvests) and, soon, land in use (settlement). The pieces the direction names exist as
+separate designs: works in `settlement.md` §6, practices in `technique.md`, the age pyramid in `family.md`,
+climate in `climate_change.md`. Nothing joins them. This section is the join, and it is the supply side of
+§5.14: what is made is a quantity of goods that enters a stock, not gold.
+
+**One production function for each line of work, with every argument a named thing the player can find on the
+map.** No multiplier without an owner, no composite "development" number (pillar 4).
+
+For crops, per province and year:
+
+- *Land:* area in use by class (settlement, §5.6), each class with its soil, slope and water.
+- *Water and season:* rain and growing season from the climate and the year's weather, or water brought by
+  works. Water is the limit in dry country and the works that bring it set the ceiling there.
+- *Soil:* fertility as a state that cropping runs down and rest, manure, flood silt and legumes restore.
+- *Works (infrastructure):* irrigation (canals, tanks, qanats, wheels), drainage and dykes, terraces, mills,
+  granaries, roads, bridges and harbours. Each is a stock with a builder, an owner, a cost in labour and goods,
+  upkeep, a condition and a way of failing. Works raise the ceiling (more land watered, a second crop, less lost
+  in store, grain that can reach a market); they do not multiply output without limit, and unkept works decay.
+- *Hands:* effective labour from the age and sex structure (family, §5.6), the custom of who does which work,
+  days worked in the year (what the lord's labour dues and holy days take), and health (a hungry or sick
+  population works less).
+- *Draught and tools:* oxen, horses and buffalo, ploughs and iron, held as the household's stock (wealth, §5.14)
+  and lost in war, murrain and distress sales.
+- *Technique:* the practices known and in use there (§5.7): rotations, crops, seed, the heavy plough, wet rice.
+- *What the cultivator keeps:* effort and investment answer to the share kept at the margin and to security of
+  tenure: a share rent, a fixed rent, labour dues and a head tax differ in what they do to the last hour worked
+  and to who will dig a ditch. Taxes and dues enter here, as incentives, not as a percentage off output.
+- *Culture:* crops and diet (rice, wheat, millet, maize; what is not eaten), household form and inheritance
+  (how holdings divide), custom of work. As data on peoples, with sources; never a bonus for a culture.
+
+The shape: on given land with given water and technique, output rises with hands and draught at a falling rate
+up to a ceiling; works, new land and new practices move the ceiling. So a full country gains little from more
+people and much from a canal, an empty one the reverse, and a plague, a war or a century of neglect each lower
+output by a different, visible route. Seed, feed and loss in store come off before anything is eaten or sold.
+
+Other lines of work follow the same rule with their own arguments: herding (pasture, herds, water, range),
+mining (ore fields, depth of practice, drainage works, timber and labour: money, §5.14), crafts (workshops and
+tools, skilled hands, materials bought from stocks that exist, and buyers), carriage and trade (roads, rivers,
+ports, animals and ships, and goods to move), building (hands, materials, masters).
+
+**Buildings and works are capital with owners** (D9): they are built out of labour and goods that exist, by
+someone who expects a return (a lord's mill, a monastery's drainage, a village's tank, a crown's canal, a town's
+harbour), kept up or neglected for reasons, and destroyed by named events. The great hydraulic systems (the
+Nile, Mesopotamia, the Yellow River dykes and the Grand Canal, the Khmer reservoirs, the valley of Mexico, the
+Andean terraces) are starting data in the gazetteers (Phase 6c), and their upkeep is a standing charge on
+whoever rules there.
+
+**Later: war on the things output is made of** (owner's direction; only after the stocks above exist and are
+right). Today devastation is one number from 0 to 1 on a province that foraging and raiding raise and that
+scales output (§5.5). When land, works, herds, stores, buildings and households' wealth are stocks, war acts on
+them by name and the number goes:
+
+- *Foraging* takes food and fodder from the stores and herds that are there, feeds the army with it, and leaves
+  the country that much poorer; what an army cannot find it cannot eat.
+- *The chevauchée* is a decision to burn and drive off: barns, mills, standing crops, plough teams and villages
+  are destroyed or carried away as plunder, the lord's rents fall the next year, and people flee to walls.
+- *The sack of a town* destroys buildings and stocks, kills and scatters people, and moves wealth to the men who
+  took it. It happens by order, or without one when a commander cannot hold unpaid mercenaries or irregulars
+  (the sources of men and their pay: armies by source), so control of one's own troops is a cost and a risk.
+- *Works neglected or cut in war* (dykes, canals, terraces) fail by their own rules and take years to restore.
+
+Recovery is then not a timer: it is rebuilding with labour and goods, restocking herds, and people coming back.
+
+**Order of work.** (1) Research and design (`docs/research/production_and_works.md`,
+`docs/design/production.md`): the functional form and its evidence for each argument, by farming system (dry
+grain, wet rice, irrigated valley, shifting cultivation, pastoral); what replaces the fixed output per job; the
+build stages. (2) Crops: quantities of goods from land, water, hands and technique, on the land stocks that
+settlement builds. (3) Works as stocks with owners, upkeep and failure. (4) Hands from the age and sex structure
+(needs family). (5) Incentives from tenure and taxes; draught and tools as household stock (needs wealth).
+(6) The other lines of work. Each stage behind a switch, measured, then optimised.
+
+**Tests.** Double the hands on full land: output rises by a small fraction. Dig a canal in dry country: the
+ceiling rises and people follow. Stop the upkeep: yields fall within a generation and the land goes back to
+waste (Egypt after the plague). Kill a third of the adults and no children: output per head falls, where killing
+a third of every age leaves it higher. Raise a share rent: effort on the lord's share falls; a fixed rent does
+not do this. Take the oxen: the same people on the same land grow less the next year.
+
+Sources to be verified by the research (from memory): Campbell on English seigniorial yields; Allen on
+agricultural productivity and labour inputs; Boserup against Malthus on intensification; Bray and Elvin on wet
+rice and Chinese water control; Borsch on Egypt's irrigation after the Black Death; Wittfogel and his critics
+on who built hydraulic works; Stiglitz and Cheung on share tenancy; Chayanov on household labour.
+
 ---
 
 ## 6. Roadmap

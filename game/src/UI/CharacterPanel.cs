@@ -135,6 +135,15 @@ public partial class CharacterPanel : PanelContainer, IHudPanel
             body.AddChild(flow);
         }
 
+        // Sections other modules add to the character page (UiRegistry: Host = SectionHost.View, View = "character").
+        if (SectionView.Candidates(SectionHost.View, null, new SectionContext(sim, c.Id, Main.I.Player), "character").Any())
+        {
+            body.AddChild(new HSeparator());
+            var more = new SectionView(SectionHost.View, x => x.Sim.State.Day / 30, "character");
+            body.AddChild(more);
+            more.Show(sim, c.Id, Main.I.Player, null);
+        }
+
         if (realm >= 0) BuildRealm(sim, realm);
         BuildFamily(sim, c);
         if (realm >= 0) BuildReigns(sim, realm);
