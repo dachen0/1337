@@ -428,8 +428,8 @@ code); plausibility over 4 seeds on and off (outputs in `out/tmp/settlement/`, n
   hands) and stayed there; ploughing back began in the 1390s (50–125 kha a year in the world) as hands per holding
   rose; deserted sites 24%. Refill after a 50% loss (design 50–80 years) is not reached in the century: it needs
   natural increase of +9 to +14 per 1,000 (owner: family and population).
-- *Holders' clearing* before the pandemic, while people grew: 0.6–0.95 Mha a year in the generated world (about a
-  sixth of a kha a land province), 0.9–2.2 Mha on Earth; it stops within a few years of the pandemic.
+- *Holders' clearing* before the pandemic, while people grew: 0.6–0.95 Mha a year in the generated world, 0.9–2.2
+  Mha on Earth; it stops within a few years of the pandemic.
 - *Plausibility, on against off* (same code, 4 seeds): outside settlement's own rows, 150 in range on and 152 off; most
   changes are seed noise (war, sea, succession). Systematic: real wages lower and nearer their ranges on
   (`wages.real_wage_10y` 1.60 against 1.70, `wages.irrigated_real_wage_30y` 1.54 against 1.83, `chain.rent_ratio` 0.58
