@@ -81,12 +81,17 @@ public sealed partial class Simulation
     /// For a system that moves people between provinces (towns, wages): the movers carry their share of the
     /// origin's immunity with them, so newcomers from a place that was never struck arrive susceptible and
     /// newcomers from a place that was arrive immune. Milan 1523: at least two-thirds of the plague's victims were
-    /// recent immigrants from the countryside. Call it with the same thousands as
-    /// <see cref="PopulationAccount.Migrated"/>; nothing moves people yet, so nothing calls it yet.
+    /// recent immigrants from the countryside.
+    ///
+    /// Call it **after** the people have moved, with the same thousands as <see cref="PopulationAccount.Migrated"/>:
+    /// the share carried is worked out against the origin's population before they left, which is its population now
+    /// plus the movers. Nothing moves people between provinces yet, so nothing calls it yet.
     /// </summary>
     public void MoveImmunity(int from, int to, double thousands)
     {
-        if (Data.Diseases.Count == 0 || thousands <= 0) return;
+        // Only under the cohort rule: with round one's clock the stock is not a cohort and moving it would change
+        // the state with the switch off.
+        if (!Data.DiseaseDefines.CohortImmunity || Data.Diseases.Count == 0 || thousands <= 0) return;
         if (from < 0 || from >= Map.Count || to < 0 || to >= Map.Count || from == to) return;
         EnsureDiseases();
         double nFrom = TotalPop(from) + thousands;   // before they left

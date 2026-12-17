@@ -123,8 +123,10 @@ public class DiseaseRoundTwoTests
             Run(sim, 365 * 20);
             return 1 - sim.ImmuneShare(d, p);
         }
-        double slow = Susceptible("{ \"base_pop_growth\": 0.0 }");
-        double fast = Susceptible("{ \"base_pop_growth\": 0.03 }");
+        // Wages off in both arms, so that only the growth rate differs: with wages on, people also migrate out of a
+        // province that grows too fast and take their immunity with them, which is right but is a second cause.
+        double slow = Susceptible("{ \"base_pop_growth\": 0.0, \"wages_enabled\": false }");
+        double fast = Susceptible("{ \"base_pop_growth\": 0.03, \"wages_enabled\": false }");
         Assert.True(fast > slow + 0.1,
             $"a fast-growing province should be markedly more susceptible twenty years on: {fast:P0} against {slow:P0}");
     }
