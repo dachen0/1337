@@ -19,6 +19,10 @@ public enum WarAimKind : byte
     Humble = 4,
     /// <summary>Rebels fighting to be free of their former liege (used by revolts).</summary>
     Independence = 5,
+    /// <summary>Rebels fighting for their own crown: to put a claimant on it, or to force a council on the king (Succession).</summary>
+    Throne = 6,
+    /// <summary>Rebels fighting for redress of grievances: terms that bind the crown, never a new realm (Succession).</summary>
+    Redress = 7,
 }
 
 public enum AllianceKind : byte
