@@ -1403,6 +1403,22 @@ five are built and measured; nothing has been retired on the strength of them ye
   of rule for peoples a court does not possess (under way: `orders.md`, first item); the routes the forecast
   misses on Earth (allies' sea lift, passage); the other side's numbers read from reports, not the true state
   (the known world, `known_world.md`).
+- *Why wars begin (17 December, later; `docs/research/war_motives.md`, `docs/design/war_motives.md`).* Examined.
+  Today a court goes to war by a monthly chance once set to match a count of wars, with every motive a multiplier
+  on a draw that happens anyway; two thirds of the generated world's wars are justified by a cultural majority
+  across a border, which is the nineteenth century's cause, and tribute is never an aim. The evidence asks for
+  something else: wars open on occasions (a ruler's death roughly doubles the chance that neighbours attack:
+  Kokkonen and Sundell 2017), most violence is below war and begun by lords and peoples, not crowns, what is
+  taken depends on where wealth lies (land and office, people, stock), broken ties start raids, and those who
+  gain are not those who pay. So the design gives each party inside a realm its own stake, lets the court weigh
+  them on an occasion, makes raids, feuds and tribute and punitive expeditions ventures that crowns license, buy
+  off, join or punish, and ends with the chance deleted. Seven stages, each in shadow first; the first (stakes and
+  occasions logged beside the present decision) is being built. Devastation and the mounted raid stop at a
+  designed seam, as directed. Coordinator's defaults on its open questions, the owner may overrule: a cultural
+  majority stops being a justification and becomes a want that needs an occasion; lords begin ventures by their
+  own will under any crown; a court ruined by stale reports is the simulation working, provided the player could
+  see the reports' age; feud comes before the justice design with a minimal ban and license; holy war waits for
+  the church.
 
 ---
 
