@@ -188,6 +188,16 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **16 Dec, after the reboot: the map's identity is a content hash (f93808f).** Two pinned-hash tests failed on the
+  system .NET that had passed the night before on Microsoft's build of the same runtime version (10.0.16). Cause:
+  `MapData.Hash` was FNV over the PNG file's bytes, and the two builds compress differently (bundled zlib-ng against
+  the system zlib), so every generated world's `MapHash`, and each state hash taken from one, depended on the build.
+  Now a hash of the decoded picture; the old file hash is still accepted by saves, geography files and the
+  save-to-world lookup. 214/214 under both builds; same start hashes (`FC458AEA8C2CC344` fictional,
+  `949393EDC611484A` earth) and the same hash after five years. Every branch retakes its pinned absolute hashes once
+  when it next merges `realism`. Microsoft's build is kept in `out/tools/dotnet-ms` as a second build to check
+  against; a standing cross-build check belongs in the long-run harness (LR2).
+
 - Baseline after business (100 years, seeds 1–4; `docs/reviews/plausibility_after_business.{md,json}`): 240 targets: 119 ok, 21 low, 18 high (after realm: 198 targets, 81 ok, 25 low, 21 high); 23 rows better, 12 worse. Hashes: fictional start `8F5F19820522CEA3`, earth start `0BA5E833A0EAE362`. Worst by group: `war.army_share_peak` 2.7% (0.5–1.0), `econ.men_affordable_per_1000` 7.2 (2–5), `realm.revolts_terms_share` 70% (15–50), `chain.output_per_head_ratio` 0.96 (1.35–1.65: wages), `char.line_failed_25y` 42%, `char.reign_ends_violently` 41% (15–30), `markets.wool_exporter_customs_share_output` 0.41% (1–2), `campaign.siege_attrition` 0.067 (0.10–0.50), `harvest.dear_region_share` 12%. `harvest.famine_after_to_before` reads 18.1 in that report through one seed whose pandemic came in the second year: the row now needs five harvests on each side (fixed after the report was written; the other three seeds give 0.81). Speed under tonight's load: 131 days a second (7.7 ms a day; AI 2.4, AI war 0.9, monthly economy 0.9, campaign 0.9, events 0.8): not comparable with earlier baselines taken on a quiet machine.
 - The first full-span run (400 years, seed 5, [review](../reviews/long_run_400y.md)): invariants clean, 476 MB; the population never recovers (32.1M to 5.6M), the map does not move, armies vanish after the first decade, forced loans every year, output a head flat, the crown's share flat. Answered by LR1 (population), LR2 (long-run rows), FX1, B2, A1, and titles and the state when they are built.
 
@@ -239,12 +249,3 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 | Branch | Merged into `realism` | Notes |
 |--------|-----------------------|-------|
-- **16 Dec, after the reboot: the map's identity is a content hash (f93808f).** Two pinned-hash tests failed on the
-  system .NET that had passed the night before on Microsoft's build of the same runtime version (10.0.16). Cause:
-  `MapData.Hash` was FNV over the PNG file's bytes, and the two builds compress differently (bundled zlib-ng against
-  the system zlib), so every generated world's `MapHash`, and each state hash taken from one, depended on the build.
-  Now a hash of the decoded picture; the old file hash is still accepted by saves, geography files and the
-  save-to-world lookup. 214/214 under both builds; same start hashes (`FC458AEA8C2CC344` fictional,
-  `949393EDC611484A` earth) and the same hash after five years. Every branch retakes its pinned absolute hashes once
-  when it next merges `realism`. Microsoft's build is kept in `out/tools/dotnet-ms` as a second build to check
-  against; a standing cross-build check belongs in the long-run harness (LR2).
