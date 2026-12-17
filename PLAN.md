@@ -957,6 +957,22 @@ Nile, Mesopotamia, the Yellow River dykes and the Grand Canal, the Khmer reservo
 Andean terraces) are starting data in the gazetteers (Phase 6c), and their upkeep is a standing charge on
 whoever rules there.
 
+**Later: war on the things output is made of** (owner's direction; only after the stocks above exist and are
+right). Today devastation is one number from 0 to 1 on a province that foraging and raiding raise and that
+scales output (§5.5). When land, works, herds, stores, buildings and households' wealth are stocks, war acts on
+them by name and the number goes:
+
+- *Foraging* takes food and fodder from the stores and herds that are there, feeds the army with it, and leaves
+  the country that much poorer; what an army cannot find it cannot eat.
+- *The chevauchée* is a decision to burn and drive off: barns, mills, standing crops, plough teams and villages
+  are destroyed or carried away as plunder, the lord's rents fall the next year, and people flee to walls.
+- *The sack of a town* destroys buildings and stocks, kills and scatters people, and moves wealth to the men who
+  took it. It happens by order, or without one when a commander cannot hold unpaid mercenaries or irregulars
+  (the sources of men and their pay: armies by source), so control of one's own troops is a cost and a risk.
+- *Works neglected or cut in war* (dykes, canals, terraces) fail by their own rules and take years to restore.
+
+Recovery is then not a timer: it is rebuilding with labour and goods, restocking herds, and people coming back.
+
 **Order of work.** (1) Research and design (`docs/research/production_and_works.md`,
 `docs/design/production.md`): the functional form and its evidence for each argument, by farming system (dry
 grain, wet rice, irrigated valley, shifting cultivation, pastoral); what replaces the fixed output per job; the
