@@ -1,5 +1,5 @@
 {
   "name": "Disease carrier on",
   "version": "1.0",
-  "description": "Turns on the carrier of diseases that have one (disease_carrier_enabled true): the great plague is held by a stock in each town and countryside, grows and stops with the weather, and cannot return until the stock has recovered. Off in the base game until its toll is right (docs/design/disease.md \"The carrier\")."
+  "description": "Turns on disease_carrier_enabled: the great plague takes its season from the temperature window of Krauer et al. 2021 (growth between 11.7 and 21.5 C, none above 26) and introductions that take hold with probability 1 - 1/R. Off in the base game until its rows are within evidence (docs/design/disease.md \"The carrier, second round\")."
 }
