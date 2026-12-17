@@ -290,6 +290,181 @@ required; determinism; save/load.
 7. **Estates** (L, with R4): clergy, towns, assemblies, tax by grant, T.
 8. **Movements** (M, with risings).
 
+## As implemented (agent/structures)
+
+**Files.** `sim/Systems/Pressures.cs` (the four pressures and Ψ), `Institutions.cs` (depths, personalness π, the ruler's
+channels), `Interests.cs` (loyalty and backing terms, who must agree, the war appetite and odds, the crown's case for a
+war, the building hurdle, "The realm is tired"), `Movements.cs` (leaders from movements); state in
+`sim/State/Structures.cs` (`GameState.Structures`); rules in `common/structures/00_structures.json`
+(`StructuresRules`); collector `sim/Stats/StructuresCollector.cs` with rows in `plausibility/50_structures.json`; CLI
+`structures` (yearly summary, `--explain TAG`, `--pair`, `--swap`); UI `game/src/UI/StructuresUi.cs` (registry).
+`Aggressiveness` and `Builder` are gone from `Country`, `CountrySetup`, both worlds' `setup.json`, the generators and
+the defines; the state gains `Structures`. The save format's number is the merge's to bump. A save from before (format
+11 on main) loads: its countries' `Aggressiveness` and `Builder` are ignored (`Json.Save` leaves unknown fields
+unread; only the content files refuse them), and with no `Structures` the structures start from the loaded state as a
+new game starts them (`MigrateStructures`, from `SaveGame.Load`; a test loads such a save and runs it on).
+
+**Pressures** (§1), reckoned each 1 January for every realm, each `1 − Π(1 − wᵢxᵢ)` with its terms apportioned by
+−ln(1 − wᵢxᵢ) so the breakdown lines sum to the value, then smoothed (`smoothing` 0.4 of the gap a year):
+- M̄ per province (`LandPressure(p)`), the realm's weighted by people: Want, Landless, Dear bread, Hopes taken back,
+  Burden. With wages on (the default) Want is 1 − the peasants' welfare ratio (`WelfareRatio`, 1 = the bare-bones
+  basket) and Hopes taken back their living standard against the standard they expect (`LivingStandard`,
+  `ExpectedWelfare`); with wages off, rations per head and a slow mean of rations. The burden is the holders' and
+  crown's take of output (`Split`).
+- E: Squeezed incomes, Crowding (sons of lords' heads without lands), Rivalry (lords past the revolt line). The squeeze
+  is wages' `Squeeze(lord)` (income against its twenty-year average) when wages are on; with wages off, a lord's
+  3-year mean income against its 20-year mean, deflated by food prices.
+- F: Debt (loans and the wages, pensions and pay in arrears), Interest (against twelve months' revenue), Deficit (the
+  last calendar year's accounts), Erosion (real revenue against its slow mean).
+- T: Slump, Tolls, War (trade with enemies), Exactions (forced loans; *interim* until towns' aids and loans).
+- Ψ = (M̄·E·F)^⅓. `Pressure(c, k)`, `Stress(c)`, `PressureBreakdown(c, k, b)`, `ReckonNow(c)` (a probe for tests).
+
+**Where they act** (§2): loyalty hook "Squeezed" −20·squeeze (not counted while the lord's lands are occupied in a war
+he left), "No place for my sons" −3 each to −12, "The king's favour has dried up" −10·F; war backing "Plunder, ransom and pay" +25·squeeze, "Lands for younger
+sons" +4 each to +12 (`StructuresWarTerms`, in the armies' `WarBacking` with armies by source on and in the loyalty-based
+backing with them off); the war appetite and the odds wanted (below); `RealmTired` in the peace `Willingness`.
+
+**Who must agree** (§4). `WhoMustAgree(c, act, target)` returns a `ConsentCheck`: each party's weight, stance, top
+three reasons and what would move it, whether its agreement is required, and a one-line summary.
+- War: where the realm type's `war_consent` is "lords" and the crown holds under `crown_alone` (0.6) of the realm's
+  men, half the lords' strength (`consent_needed`) must back it (`WarBacking` > 0). The towns' stance (trade with the
+  target) shows but does not vote until towns or assemblies.
+- Peace: the lords who would fight on (`ContinueBacking`); "The realm is tired" = 40·(1 − S). With armies by source on,
+  a lord fights on while its contingent serves its term in this war, and once its men have gone home if it would come
+  again (backing above the armies' `backing_refuse`, which counts service already done this year): `ServesOn`.
+- Loans: the lenders and their terms.
+- Acting against them: a war declared without the backing gives each opposing lord "Dragged into a war against X"
+  (−8, fading); lords of a crown that keeps the peace while 60% of their strength would fight for three years get
+  "The king will not fight" (−3). The AI does not declare a war its lords refuse (`WarOptionOn` returns the refusal).
+- Disputes (diplomacy round two): `DisputeDesire` takes the odds the realm wants (`WarRatioFactor`) and, where the
+  lords must agree and do not, stays under 1 (`DisputeConsent`): the claim may stay open under a truce, the war is
+  not taken up again.
+
+**The war appetite** replaces the temperament: `WarAppetite(c)` = 1 + E + 0.5·M̄ − F (the interim formula's weights),
+× (1 ± 0.25·π_war) for an ambitious or content king, bounded 0.25–2.5; the monthly war chance is `ai_war_chance` ×
+appetite × season × greatness (diplomacy's realm size). The base is 1, not the interim formula's 0.5: 1 is the mean of
+the old temperament, at which diplomacy set `ai_war_chance` against Brecke's wars per decade, so the two together keep
+that calibration; it was not turned to fit a row. `WarRatioFactor(c)` = 1 + F − E (0.6–1.6) multiplies the odds
+wanted. A war without a just cause needs appetite ≥ 1.2 (the old gate, `unjust_appetite`). The crown proposes the war
+its own score and its lords' pull favour (`WarCaseFactor`: λ = 1 − crown's share of men). `WarOptions(c)`,
+`WarOptionOn` and `WhoMustAgree` change nothing (a test holds the state hash), so other systems may call them as probes.
+
+**Building** (finding 5, interim until holders build): a crown builds when the yearly return per gold beats
+`BuildHurdle(c)`: 0.6% with no debts (idle treasure), else the rate of its best voluntary lender (what repaying would
+save).
+
+**Personalness and channels** (§5). `Personalness(c, f)` = (1 − C)(1 − ½A), C = max(the assembly's depth (none
+in a household realm), ½ administration), justice further reduced by professional judges; 0.05–1. `PersonalnessWar(c)` is the
+battles system's accessor. Every ruler effect goes through π of its function: governance 0.015 a point of tax
+efficiency (plus the grip's 0.02 a point; together ≈ the design's 0.06·π per SD), court cost and loan premia × π_revenue,
+traits' tax and building keys × π_revenue, morale keys × π_war, statecraft as "The king's handling" 6·π·z·presence
+(presence 1 within 7 days of the court, 0.3 beyond 20; *interim* until orders and news), regency and trait loyalty
+× π, personality fit × π. No ruler term touches output or the peasants' satisfaction. Elections weigh houses' strength
+(3 × share) over statecraft (0.5 per SD). Every read of a skill for these uses goes through one function per use,
+`AbilityPoints(ch, AbilityUse)` / `AbilityZ` in `Institutions.cs` (court cost, credit, grip, handling, election), the
+seam where PLAN §5.12's aptitudes, knowledge and ties replace the skills; the ruler's country modifiers read skills
+in `AddSkillMods` (Characters.cs); commanders and claims' "proven leader" are the battles' and succession's.
+
+**Institutions** (§6): five depths (administration, assembly, justice, credit, standing) start from the realm type and
+move each year by d += 0.08·u·(1 − d) − δ·d·(1 − u). The assembly's is the assembly's own when assemblies are on (the
+default): `Assembly.Depth` and `AssemblyUse` (grants weighted by who collects them, the coordinator's definition), with
+none in a household realm; the copy in the structures state follows it each 1 January. *Interim uses* for the other
+four until know-how: the domain's share collected by officers, courthouses, loans repaid, men kept in peace (and, with
+assemblies off, the lords' consent asked in the year). `InstitutionDepth(c, i)` is the one function to re-point. The
+ruler's country modifiers are cached for the personalness they were made with, since the depths they read move in
+other systems.
+
+**Leaders from movements** (§7): `MovementLeader(country, movement, province)` raises a new house of the province's
+people with a background (village notable, artisan, clergy, gentry, master, merchant) and its traits and skills;
+`LeaderEmergenceChance(strength, threshold, organisation)` for risings. Used now: a faction whose aggrieved lord is a
+child rises under its strongest grown lord that is itself past the revolt line (`FactionLeader`); a rebel realm whose
+leader dies without heirs is led by a man of its own gentry (`RebelSuccessor`).
+
+**Calibration and departures** (four seeds, 100 years, against `main` at 63bf253 with wages, assemblies and persons
+on; the report is `docs/reviews/plausibility_after_structures.md`, hashes 38A128E0CC5BBE35, B71081C19C61C537,
+2AA5F19B4C653A84, E46323C31405047E). Every constant is the design's value or a definition: none was turned to fit a
+row. Rows the change moves out of range are left there with their causes. 144 of 309 rows in range against main's 152
+of 299 (the ten new rows are this system's); 16 rows closer, 36 further. Departures from the design: "Squeezed" is not
+counted while the lord's lands are occupied in a war he has left (the squeeze is the war's, not the crown's); the
+appetite keeps the interim formula's weights with base 1 (above); no per-actor utility in months of income yet
+(backing and loyalty terms stand in); towns and clergy show stances but do not vote (the assembly's estates vote on
+grants, not on war).
+
+Rows the change moved out of range, with their causes (diagnostic runs with one term switched off, four seeds each):
+- `war.wars_per_decade_major` 1.33 → 1.07 and `war.at_war_share_major` 44% → 37.5%: the −F in the appetite and the
+  odds (with F out of both, on the realism of 2b481e5, the rows returned to 1.55 and 45%). Fiscal pressure rises
+  from 0 to about 0.3 over the century and pulls the mean appetite under the 1.2 a war without a claim needs. Neither
+  loyalty term moves them (without "Squeezed" 1.11 and 37%; without "favour dried up" 1.08 and 35%). Missing
+  mechanisms: how strained crowns paid for war (ransoms and plunder the lords expect; this system's per-actor utility
+  in months of income; assemblies' grants now exist but do not enter the appetite); a revenue that falls for a whole
+  century as people do (recovery). `war.countries_survival_century` 86% → 90% and `war.no_territory_change` 73% →
+  78% follow from the fewer wars.
+- `war.length_share.1` 28% → 30%, `succ.throne_war_median_years` 0.92 → 0.81, `succ.throne_war_claimant_died_share`
+  9.9% → 7.8%, `succ.throne_war_settled_share` 43% → 51%: "The realm is tired" at the design's 40·(1 − S) from the
+  first month (without it, on 2b481e5: 27%, 0.86 and 9%). It stood in for contingents going home and grants failing;
+  with armies by source it reads the contingents' service terms (`ServesOn`, above), and still stands in for grants.
+- `realm.crown_share_drift` 0.82 → 0.70 (all four seeds lower: 0.67–0.75 against 0.76–0.89): the lords' loyalty
+  terms lower compliance and so the dues that reach the crown. Without "Squeezed" 0.77, without "The king's favour
+  has dried up" 0.73. With wages on the squeeze is wages' (income against its twenty-year average), and after the
+  plague the lords' incomes fall to about a third (`wages.lord_income_low` 0.35), so the mean term is −3 against −1
+  before wages. The squeeze and the dried favour are the design's causes; the crown's answer to a squeezed nobility
+  (offices, pensions, war) is the mechanism missing, owned by this system's per-actor utility and the court.
+- `econ.output_per_head` 1.20 → 1.26 and `finance.max_debt_years` 6.7 → 7.3 (just out of range): fewer wars and
+  more risings (armed crises 6.1 → 7.3, in range); within 5% of the bounds and inside the spread of the seeds
+  (1.20–1.30, 6.6–8.7).
+- `war.army_share_war` (already high on main, 0.60% → 0.64%): fewer realms fight, and those that do are the solvent
+  ones, which field larger armies (finance sizes them).
+- Structures rows: `ruler_slope_personal` 0.016 against 0.12–0.18 and `ruler_slope_constrained` −0.074 against
+  ±0.05 (a ruler reaches territory only through war, and command is the battles system's; the slopes rest on 60-odd
+  reigns and moved by ±0.1 between diagnostic runs); `minority_civil_war_constrained` 0.45 is the base rate of the realms that are
+  constrained now (adult accessions 0.34): fragmented realms with strong lords, not crowns held by assemblies and
+  offices. `minority_civil_war_personal` 0.38 (in range).
+
+**The lords' loyalty in peace** (seed 1, 100 years, `p1337 structures`): after the first decade the mean is +4 to +9,
+the median +2 to +7, the tenth percentile about −10, the ninetieth +22 to +32; 28–38% are restive (below 0) and 2–7%
+under the revolt line (−15). The first two years are lower (mean −1.4 and +0.1, 13% and 10% under the line) while the
+starting realms settle. The realm's own terms dominate (privileges, the crown's strength, fealty, a fragmented realm,
+distance, culture); this system's are smaller: "Squeezed" −2.7 to −3.5 on average once wages' squeeze applies,
+"The king's favour has dried up" −3 to −4 as fiscal pressure grows, "No place for my sons" −0.3 to −0.5, "The king's
+handling" +0.4 to +1.2. Armed crises are 7.3 a realm-century (in range, 4–10; main 6.1): the baseline is not too low.
+
+**Fixes in other systems' code found by the checks** (each small, listed for their owners):
+- Markets (`Economy.cs` `DailyConstruction`): a completed building with sea carriers (a harbour) rebuilds the
+  markets' ports and links. `IsPortProvince` counts such buildings, but the net was built once, so a game that ran on
+  traded otherwise than its own save (the 46-year save-and-load check failed on both worlds; the realism baseline
+  passed only because no harbour was finished on a poor coast in its trajectory).
+- Succession (`SuccessionRisings.cs` `DemandInvalid`): a demand whose leader's head has since taken another crown is
+  withdrawn ("its leader now wears another crown"), as `ConsiderRevolt` and `RiseForClaimant` already refuse such a
+  leader; realm (`RealmCrown.cs` `WouldResist`): such a lord gives up confiscated land rather than rising. The Earth
+  100-year check found one ruler for two crowns from 1390 (a lapsed demand for independence). Main's union fix
+  (`Kill` succeeds every realm a ruler held) also mends the symptom.
+- `BuildHurdle` is cached for the day, not the month (a save falls between days).
+
+**With armies by source** (merged from `main` at 12bc3ed). The lords' backing for a war is the armies' (`WarBacking(l,
+view)`, Musters.cs) when they are on; this system adds its two needs to it, as it did to the loyalty-based backing, so
+a squeezed lord or one with landless sons backs a war in either. Two gates now stand before an AI war in a realm with
+lords: this system's `WhoMustAgree` (where the realm type's `war_consent` is "lords" and the crown holds under 0.6 of
+the men, half the lords' strength must back it: who has the right to agree) and the armies' `AiLordsWillFollow`
+(every realm with lords: the mean backing on the terms of the summons: whether they will come). Both read the same
+backing, so they agree more often than not; they are kept apart because one is the realm's constitution and the other
+the turnout. Whether the AI should ask once is a question for the two owners. On seed 1 over 40 years the AI put 145
+wars to its lords (main at bb16497: 224) and the armies' gate put off 14 of them (main: 41): the fewer wars come before
+that gate, from the appetite and this system's consent (the departure recorded above). One seed over 100 years at
+bb16497: major wars a decade 0.91 against main's 1.45, at war 24% against 32%; the four seeds were not run again.
+
+**With money and settlement** (merged from `main` at bb16497). The structures move no gold: they scale existing flows
+(court cost, loan premia) and record the year's accounts, so they add no `Book` line; the account's residual over 30
+years of seed 1 is under 10⁻⁹ gold a year. Settlement's `LandFood` reaches the land pressure through wages' welfare
+ratio and the jobs' unemployed peasants: on seed 1 the land pressure is within 0.01 of its value without money and
+settlement each year to 1345; after the plague the one seed's path differs both ways.
+
+**Not yet in line with the plan of 16 December.** Institution depths are one number per realm, where PLAN §5.8 now
+asks for capacity that is local and divisible (registers, collectors, courts and consent by place, not carried across
+a new border): `InstitutionDepth(c, i)` is the one function to re-point at a local ledger. Nothing here stores a
+province-wide acceptance of government or a generic `CustomYears` (the new "Attitudes to local government"); the land
+pressure M is a pressure on people, not an attitude. A war is still sought by a monthly roll scaled by the appetite,
+not reviewed when a claim, threat, petition or opportunity supplies an objective and a sponsor (PLAN §7, §5.11).
+
 ## Open questions
 
 - Should π vary by region? A province under a royal lieutenant is ruled less personally than the capital.

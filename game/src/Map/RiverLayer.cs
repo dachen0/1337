@@ -22,6 +22,8 @@ public partial class RiverLayer : MeshInstance2D
     public void Build(GeographyData? geo)
     {
         Mesh = null;
+        foreach (var copy in copies) copy.QueueFree();
+        copies.Clear();
         Visible = geo != null && geo.Rivers.Count > 0;
         if (!Visible) return;
         var verts = new List<Vector2>();
@@ -75,7 +77,17 @@ public partial class RiverLayer : MeshInstance2D
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         Mesh = mesh;
+        // A map that wraps: the same mesh again one map width either side (MapWrap).
+        if (MapWrap.On)
+            foreach (float dx in new[] { -MapWrap.Width, MapWrap.Width })
+            {
+                var copy = new MeshInstance2D { Mesh = mesh, Material = mat, Position = new Vector2(dx, 0) };
+                AddChild(copy);
+                copies.Add(copy);
+            }
     }
+
+    readonly List<MeshInstance2D> copies = new();
 
     public void SetZoom(float zoom) => mat.SetShaderParameter("zoom", zoom);
 }

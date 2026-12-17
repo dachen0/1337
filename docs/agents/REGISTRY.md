@@ -66,27 +66,30 @@ Consequences recorded here so they are not forgotten:
 | CQ1 | implement | Conquest prospects logged beside every war target, as a shadow (PLAN §12 item 5; `conquest.md`) | `agent/prospect` | merged (a48e474); stage 2 (the AI chooses by the prospect) waits for armies by source to merge |
 | PN1 | research + design | Persons: aptitude, knowledge by field, ties (PLAN §5.12) → `docs/research/persons_and_networks.md`, `docs/design/persons.md` | `agent/persons` | merged (0a97f5b); PLAN §5.12 rewritten to follow it |
 | PN2 | implement | Persons stages 0 and 1 (`persons.md` §11): career record, aptitude and knowledge in shadow; ties in shadow | `agent/persons-build` | merged (9a6f596); stage 2 (appointment by recorded competence) waits for know-how and armies |
-| E4b | implement | The whole Earth as one map (owner's direction of 16 December; `earth.md` "Extent", "The frame for the whole globe"): supersedes the Old World frame; world `worlds/globe` during construction; wrapping frame, projection by comparison, provinces at three densities with measured cost, placeholders where no gazetteer has landed, winds and currents, seasons by true latitude, crops and animals as place data, ore fields for the globe | `agent/earth2` | running (resumed) |
+| E4b | implement | The whole Earth as one map (owner's direction of 16 December; `earth.md` "Extent", "The frame for the whole globe"): supersedes the Old World frame; world `worlds/globe` during construction; wrapping frame, projection by comparison, provinces at three densities with measured cost, placeholders where no gazetteer has landed, winds and currents, seasons by true latitude, crops and animals as place data, ore fields for the globe | `agent/earth2` | merged (8fcc8f8): `worlds/globe`; follow-ups queued (islands below the map's resolution, the seam in climate and geography generation, sea winds and currents read, a lighter court for tribal and placeholder polities, the id swap) |
 | U2 | implement | HUD phase B (resumed; top bar overflow first) | `agent/hud` | merged (c12f568) |
 | FR1 | research + design | Frontiers: lines, marches and open country; posts and their accounts (PLAN §5.13) → `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` | `agent/frontiers` | merged (8bbe1c9); PLAN §5.13 rewritten to follow it |
 | FR2 | implement | Frontiers stage 0 (`frontiers.md` §12): a shadow of reach by channel, edge class and dispute exposure, checked against about thirty edges of 1337; a presence map mode | `agent/frontier-shadow` | merged (2b7ef9b); stage 1 (claims and ownerless land) is queued |
 | A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | merged (634bfa7) |
 | LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | merged (33dfef9) |
-| DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | four stages committed on `agent/disease2` (53c9e19); the Opus 5 agent was stopped by provider safeguards a second time on 17 December; by the owner's standing instruction the remaining engineering (merge, own random stream for arrivals, tests, measurement, report) continues on Sonnet 5.5 |
+| DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | presented at 06514c5 by the Sonnet 5.5 agent; a trial merge on top of structures left 7 tests failing (two pins, five coverage seeds); sent back with the list |
 | AS1 | implement | Assemblies and consent (resumed after the reboot; first in the queue because finance and the prospect log both name the missing war grant as a cause) | `agent/assemblies` | merged (384bc0c) |
 | MN2 | implement | Money, resumed under PLAN §5.14 (owner's direction of 16 December): merge `realism` into money v1; the money account (coin made from nothing and paid to no one, by cause); the ledger core and the closed purse behind `ledger_enabled` | `agent/money` | v1 and the account merged (660f4b0; save format 11); step 3 (the ledger behind `ledger_enabled`) running |
 | WD1 | research + design | Wealth, inheritance, guilds, firms, credit and a price on every good and service (PLAN §5.14) → `docs/research/wealth_and_enterprise.md`, `docs/design/wealth.md`; no code | `agent/wealth-design` | merged (2d330b3); plan §5.14 follows it (c637f0e); first build stage W1 (pop wealth by holding band, payments through markets, arrears and village credit) waits for money to close the purse |
 | PD1 | research + design | Production (PLAN §5.15, owner's direction): one production function for each line of work with named arguments; works as capital; hands, draught, technique, incentives, culture as data → `docs/research/production_and_works.md`, `docs/design/production.md`; no code | `agent/production-design` | merged (245cd01); plan §5.15 follows it (8491465); first build stage P1 (crops by farming system) waits for settlement v1 |
 | E3b–f | research (data) | Stage-2 gazetteers resumed in worktrees (`agent/gaz-<region>`, files in `worlds/earth/src/<region>/`): all merged: india (f55d9cb; tags SIN and ODR), seasia (cb914d5), china (446778a), africa_south (21d9869), northeast (4829c7b); the inner Asia review and a reconciliation pass (cross-region open points; `resources_1337.json` from the `NOTES.md` tables) queued | `agent/gaz-*` | running |
-| E5a–d | research (data) | Stage-3 gazetteers for 1 January 1337 (`earth.md` "Stage 3"; brief `out/tmp/coord/gazetteer_stage3_brief.md`): mesoamerica, south_america and north_america running; oceania queued | `agent/gaz-<region>` | running |
+| E5a–d | research (data) | Stage-3 gazetteers for 1 January 1337 (`earth.md` "Stage 3"; brief `out/tmp/coord/gazetteer_stage3_brief.md`): mesoamerica, south_america and north_america running; oceania queued | `agent/gaz-<region>` | mesoamerica merged (ab8ffaf); south_america merged (ffc9c5f); north_america and oceania running |
+| KW1 | research + design | The known world and ventures on the whole Earth (brief `out/tmp/coord/known_world_brief.md`): what each court knew in 1337, how knowledge moved and was lost, a venture as an investment through the ledger, nothing tied to a date → `docs/research/known_world.md`, `docs/design/known_world.md`, `ventures.md` revised | `agent/known-world` | running |
+| FR3 | implement | Frontiers stage 1, claims and ownerless land (`frontiers.md` §12 item 1): claim records with provenance, ownerless provinces tolerated by every reader of `Owner`, founding in unheld country; events 2700–2799 | `agent/frontiers-claims` | running |
+| CT3 | implement | Court step 4 (outsiders read the bargain; a holder settled over his head answers; the war rate ends with the peace; a second binding promise) and conquest prospects stage 2 (forces that would come, controllable receipts, the comparison of the forecast with the present decision) | `agent/court4` | running |
 | PR1 | implement | Production stage P1, crops by farming system (`production.md` §14; brief `out/tmp/coord/production_p1_brief.md`): the systems data file, a system per province and water class, the curve on absolute days, seed and feed, the breakdown; behind `production_crops`; first test: dry grain with 1337's days reproduces settlement's `LandFood` | `agent/production` | running |
 | K1 | implement | Know-how: last merge with `realism` (resumed after the reboot; six conflicts), plus seams for persons (depth of practice by field), disease (quarantine as a practice) and frontiers (surveying) | `agent/technique` | merged (b010043) |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
-| C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | reported once; `main` is frozen for code at bb16497 until it reports again (it retakes golden values once on the final tree: no off position) |
+| C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | merged (8d2ebd1; save format 12) |
 | B2 | implement | Armies by source (resumed) | `agent/armies` | merged (f3d110f) |
 
-**Queue, in order as slots free:** the last stage-3 gazetteer (E5: oceania); wealth W1, pop wealth by holding band (after money's ledger core); a reconciliation pass over the gazetteers and the inner Asia review; court step 4 and persons stage 2 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
+**Queue, in order as slots free:** the globe's follow-ups (one agent: rebuild the globe's history once North America and Oceania land, with south_america; islands below the map's resolution, 1.06M people not placed; the historic Lake Texcoco; the seam in the climate grid and the geography generator; the id swap `earth` → `earth_west`, `globe` → `earth`); the cost of 1,530 courts on the globe (a lighter court for tribal and placeholder polities: 5 years take 103 s, the AI the largest share); persons stage 2 (appointment by recorded competence); a reconciliation pass over the gazetteers and the inner Asia review; wealth W1, pop wealth by holding band (after money's ledger core); a reconciliation pass over the gazetteers and the inner Asia review; court step 4 and persons stage 2 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
 battles (B1), long-run harness (LR2), help (U3), modding (MD1), church (D1), towns (D2), assemblies (C3), money
 (N1), justice (J1), hordes (H1), risings (R1), earth stage 2 map (E4), the five stage-2 gazetteers and the inner
 Asia review (E3, GR5). Then, from the plan: court step 3 (a bounded mandate; a confirmed privilege survives
@@ -208,6 +211,54 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **agent/gaz-south-america → main (ffc9c5f): data at rest.** 54 polities (no ruler named; eight bodies), 1,633
+  places, 374 peoples, 216 regions, 16.91M people (literature at contact: 6 to over 50M), 50 works, 53 deposits (9
+  unknown), no coin. Tags CMR (Chimor), QSQ (Cuzco), QOL (Colla), TPA (Tapajó). Trinidad and Tobago stay with
+  Mesoamerica's files. **Not yet read by the globe** (its history is rebuilt once, when North America and Oceania
+  land). **Schema gaps:** an oracle's reach, a polity's colonies among other peoples, wars between two peoples
+  without tags, which of paired lords was senior, work kinds for raised and sunken fields, weirs, storehouses.
+- **agent/earth2 → main (8fcc8f8): 394 tests with the slow globe tests on, 1 skipped; the whole Earth as
+  `worlds/globe`.** Generated and stage-1 Earth start hashes unchanged (`F8E2523D6AA1C237`, `8AF032BE00DF7DDA`);
+  globe `9A211AC0A2532B16`. 12-year seed 4, Earth 10-year seed 2 and globe 5-year seed 1 `--check` clean. **The
+  globe's history was rebuilt at merge** (structures removed a field its setup carried; Mesoamerica appended to
+  `Gazetteer.LandedAfterStageOne`): 11 regions, 1,530 countries, 390.8M people: 333.0 in gazetteer realms, 33.5 in
+  773 tribal polities, 1.3 in unheld country (360 provinces), 23.0 in 185 placeholder realms; **1.06M in 30
+  regions of small islands not placed** (against the nobody-is-dropped rule: map follow-up). **Cost:** 5 years in
+  103 s (the agent: 15.9 s a simulated year at 1,386 countries, the tribal-polity rule doubling it; AI the largest
+  share). Stage-1 Earth names its four regions and regenerates as built. **Left to owners, with accessors named:**
+  the harvest's month and noise sampling (`Harvest.cs:228`, 309–310), disease's area and season lines, the climate
+  grid and geography generator at the seam, the sea's open-ocean flag and the unread `map/sea_climate.json`.
+  **Data defects for the reconciliation pass:** CHA's capital (Almaliq, not Qarshi), `tanistry` on CHA and GOL,
+  `tengri` and `kipchak` defined twice, three places on unreachable waste. **Generated files:** a rebuild of the
+  globe's history rewrites about half a million lines: rebuild once per batch of gazetteers, not per merge.
+- **agent/structures → main (8d2ebd1): 387 tests, 1 skipped; save format 12.** 100-year seed 1, 25-year seed 4 and
+  Earth 12-year seed 2 `--check` clean; money residual 4.6e-10; the Earth 100-year `--check` is clean with the
+  tie-cap fix. **Golden pins retaken once** (no off position): assemblies and climate `C2B2BDCFB6DF6A85` /
+  `AB89AE25D372B010`; commitments seed 2 `25DC46EE85E69824` / `AEFE0B1678835735`, seed 7 `387F730FDFB6A22B` /
+  `2DD417E625E49BEA`; markets and wages `37055E6071839298` / `7F85D7DC8D2A06F4`; money `907050EA9F0BC8F6` /
+  `5F62228FB2B742C6`; settlement `192C715B22901B1D` / `716A82B42514B591`. **Measured by the agent (one seed, a
+  century, against main):** major wars a decade 0.91 against 1.45; share of time at war 24% against 32% (the
+  appetite's cost term and the consent rule). **Open:** an AI war passes two lords' checks (`WhoMustAgree` and the
+  armies' `AiLordsWillFollow`): given to the court agent with prospects stage 2.
+- **agent/gaz-mesoamerica → main (ab8ffaf): data; read by the globe since 8fcc8f8.** 90 polities (83 rulers
+  unrecorded), 920 places, 161 regions, 10.97M people (contact-era estimates 3.5 to over 25M), 27 works, 43
+  deposits, no coin. The day, not 1519: the Mexica tributaries of Azcapotzalco, no Tarascan state, Mayapan under
+  the Cocom. **For the reconciliation pass:** 87 of 90 polities are `circle` (check against `orders.md`); many
+  petty lordships recorded as peoples (`order: lordships` now in the schema). **For the map:** the historic Lake
+  Texcoco (`ne_10m_lakes_historic`).
+- **Disease round two: not merged.** Presented at 06514c5 (four stages and an own random stream, all on by
+  default; the agent's runs: population at 1437 ×0.50 of 1337 against ×0.25 with the round off, at 1737 ×0.31
+  against ×0.06; plague 6–7 per 1,000 a year after the first century against a target near 2.5; the pool-at-risk
+  stage does not meet its own evidence, which the agent puts down to the province as the unit of an outbreak).
+  A trial merge on top of structures failed 7 tests: its off-test's pins (now equal to main's retaken values, as
+  they should), `CommitmentTests` (a second off mechanism that does not agree with the first), and five tests
+  whose seeds no longer produce a war or a petition in their window. Sent back; a loosened battle test to be
+  restored.
+- **Earth design (e76a3aa, coordinator): nobody is dropped.** A people too thin for a tribal polity is unheld
+  country with its people, not waste (found by the southern Africa author: 142,000 Khoe and San fell to waste);
+  records may name a people in place of a second tag; optional `body`, `regent`, `custody`, `senior`, `titular`
+  for who rules when it is not one named head. The three stage-3 authors and the map agent are told; the map
+  agent is to report people by kind of holder, summing to the world's total.
 - **agent/settlement → main (bb16497): 373 tests, 1 skipped; land and settlement v1, ON by default.** Start hashes
   `9CDEF6F9DDB1C5E8` (generated), `69A15D1E594D1231` (Earth). 100-year seed 1 and Earth 12-year seed 2 `--check`
   clean; the money account's residual is zero with it on. Land stocks (arable, pasture, scrub, wood, waste) sum to

@@ -12,15 +12,52 @@ public sealed class EarthSettings
     public int Seed = 1337;
     public int LandProvinces = 5000;
     public int SeaZones = 620;
+    /// <summary>The gazetteer folder (regions, regnal and domain tables), absolute; default the world's own src/.</summary>
+    public string Src = "";
+    /// <summary>Hand-written map input folders (straits, overrides, density anchors, routes, goods, names), absolute,
+    /// layered in order; default the world's src/map.</summary>
+    public List<string> MapInputs = new();
+    /// <summary>The prepared layers' folder name in the geodata cache.</summary>
+    public string Base = "base";
+    /// <summary>Placeholder peoples for regions whose gazetteer has not landed (the world's own src/placeholders_1337.json).</summary>
+    public string? Placeholders;
+    /// <summary>Owner tags no landed gazetteer defines leave their land unassigned (else a stub polity holds it).</summary>
+    public bool UndefinedOwnersUnassigned;
+    /// <summary>Provinces per placeholder realm (30); 0 leaves placeholder land without owners.</summary>
+    public int PlaceholderRealmProvinces = 30;
+    /// <summary>Modelled people per km² below which land is waste (arid land: the second); null keeps the generator's
+    /// (0.25 and 0.6, tuned on the stage-1 map, where the Sahara is the waste). The globe lowers them so that the
+    /// foragers' lands (the subarctic, Australia's rim, the Kalahari) stay land: ice and deep desert stay waste.</summary>
+    public double? WasteDensity, AridWasteDensity;
+    /// <summary>Ore-field inputs (docs/design/money.md §6), layered: the first entry with an id wins; missing files skipped;
+    /// "resources" for the gazetteer regions' gold and silver deposits.</summary>
+    public List<string> OreFields = new();
+    /// <summary>The gazetteer region folders this world reads (world.json earthgen "regions"); null reads every one.
+    /// The stage-1 world names its four, so regions landing later leave it as it was built.</summary>
+    public List<string>? Regions;
 
     public static EarthSettings Read(string worldDir)
     {
-        var s = new EarthSettings();
+        var s = new EarthSettings { Src = Path.Combine(worldDir, "src") };
         using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(worldDir, WorldInfo.FileName)), Json.Doc);
-        if (!doc.RootElement.TryGetProperty("earthgen", out var e)) return s;
+        if (!doc.RootElement.TryGetProperty("earthgen", out var e)) { s.MapInputs.Add(Path.Combine(s.Src, "map")); return s; }
         if (e.TryGetProperty("seed", out var v)) s.Seed = v.GetInt32();
         if (e.TryGetProperty("land_provinces", out v)) s.LandProvinces = v.GetInt32();
         if (e.TryGetProperty("sea_zones", out v)) s.SeaZones = v.GetInt32();
+        if (e.TryGetProperty("src", out v)) s.Src = Path.GetFullPath(Path.Combine(worldDir, v.GetString()!));
+        if (e.TryGetProperty("map_inputs", out v))
+            foreach (var d in v.EnumerateArray()) s.MapInputs.Add(Path.GetFullPath(Path.Combine(worldDir, d.GetString()!)));
+        else s.MapInputs.Add(Path.Combine(s.Src, "map"));
+        if (e.TryGetProperty("base", out v)) s.Base = v.GetString()!;
+        if (e.TryGetProperty("placeholders", out v)) s.Placeholders = Path.GetFullPath(Path.Combine(worldDir, v.GetString()!));
+        if (e.TryGetProperty("undefined_owners", out v)) s.UndefinedOwnersUnassigned = v.GetString() == "unassigned";
+        if (e.TryGetProperty("placeholder_realm_provinces", out v)) s.PlaceholderRealmProvinces = v.GetInt32();
+        if (e.TryGetProperty("waste_density", out v)) s.WasteDensity = v.GetDouble();
+        if (e.TryGetProperty("arid_waste_density", out v)) s.AridWasteDensity = v.GetDouble();
+        if (e.TryGetProperty("regions", out v)) s.Regions = v.EnumerateArray().Select(x => x.GetString()!).ToList();
+        if (e.TryGetProperty("ore_fields", out v))
+            foreach (var f in v.EnumerateArray())
+                s.OreFields.Add(f.GetString() == EarthOreFields.ResourcesInput ? EarthOreFields.ResourcesInput : Path.GetFullPath(Path.Combine(worldDir, f.GetString()!)));
         return s;
     }
 }
@@ -31,9 +68,11 @@ public static class EarthPipeline
     public static void BuildMap(WorldInfo world, string root, string baseDir, EarthMapOptions o, Action<string> log)
     {
         var b = EarthBase.Load(baseDir);
-        var gz = Gazetteer.Load(Path.Combine(world.Path, "src"));
+        var settings = EarthSettings.Read(world.Path);
+        var gz = Gazetteer.Load(settings.Src, settings.Regions);
+        gz.ThrowIfRefused();
         log($"Gazetteer: {gz.Regions.Count} regions, {gz.Polities.Count} polities, {gz.Places.Count} places, {gz.PopRegions.Count} population regions");
-        var inputs = EarthMapInputs.Load(Path.Combine(world.Path, "src", "map"));
+        var inputs = EarthMapInputs.Load(settings.MapInputs);
         var res = EarthMapGenerator.Generate(b, gz, inputs, o, log);
         // Load the new map the way the game does, to place lat/lon at the engine's own label points.
         var mem = new MemoryDataSource(new LayeredDataSource(Path.Combine(root, "data"), null, world));
@@ -61,15 +100,30 @@ public static class EarthPipeline
         var res = EarthGeography.Build(src, seed, log);
         Write(world.Path, GeographyLoader.FilePath, res.Json, log);
         log(res.Summary);
+        // The whole globe: winds and currents per sea zone (EarthSeaClimate), sea data for the sea system to read later.
+        var errors = new List<string>();
+        var map = MapLoader.Load(src, errors);
+        if (errors.Count == 0 && map.WrapsX)
+        {
+            IDataSource ds = src;
+            var lakes = EarthMapGenerator.ReadInfos(ds.ReadText("map/earth_provinces.json")).Where(i => i.Lake).Select(i => i.Id).ToHashSet();
+            var zones = EarthSeaClimate.Build(map, lakes);
+            Write(world.Path, "map/sea_climate.json", EarthSeaClimate.Json(zones), log);
+            log($"Seas: winds and currents for {zones.Count} sea zones ({zones.Count(z => z.Monsoon)} with monsoons)");
+        }
     }
 
     public static void BuildHistory(WorldInfo world, string root, Action<string> log)
     {
-        var gz = Gazetteer.Load(Path.Combine(world.Path, "src"));
+        var settings = EarthSettings.Read(world.Path);
+        var gz = Gazetteer.Load(settings.Src, settings.Regions);
+        gz.ThrowIfRefused();
         var src = new LayeredDataSource(Path.Combine(root, "data"), null, world);
-        var patchPath = Path.Combine(world.Path, "src", "diseases.json");
+        var patchPath = Path.Combine(settings.Src, "diseases.json");
         var patch = File.Exists(patchPath) ? JsonNode.Parse(File.ReadAllText(patchPath), documentOptions: Json.Doc) as JsonObject : null;
-        var result = EarthHistory.Assemble(src, gz, world.StartDate.Length > 0 ? world.StartDate : "1337.1.1", log, patch);
+        var ph = settings.Placeholders != null ? EarthPlaceholders.Load(settings.Placeholders) : null;
+        var result = EarthHistory.Assemble(src, gz, world.StartDate.Length > 0 ? world.StartDate : "1337.1.1", log, patch, ph, settings.UndefinedOwnersUnassigned,
+            Environment.GetEnvironmentVariable("EARTHGEN_PLACEHOLDER_REALM_PROVINCES") is { Length: > 0 } pr ? int.Parse(pr) : settings.PlaceholderRealmProvinces);
         // Generated history replaces the old files completely.
         foreach (var dir in new[] { "history", "common/cultures", "common/religions" })
         {
@@ -78,6 +132,17 @@ public static class EarthPipeline
                 foreach (var f in Directory.GetFiles(full)) File.Delete(f);
         }
         foreach (var (path, bytes) in result.Files) Write(world.Path, path, bytes, log);
+        if (settings.OreFields.Count > 0)
+        {
+            // Ore fields: coordinates resolved to this build's provinces (EarthOreFields).
+            IDataSource ds = src;
+            var map = ds.Exists("map/earth_provinces.json") ? EarthMapGenerator.ReadInfos(ds.ReadText("map/earth_provinces.json")) : new();
+            var defs = System.Text.Json.JsonSerializer.Deserialize<List<Sim.Map.ProvinceDef>>(ds.ReadText("map/provinces.json"), Json.Data) ?? new();
+            var notes = new List<string>();
+            var ore = EarthOreFields.Build(settings.OreFields, world.Path, map, defs, notes, gz.Resources);
+            if (ore != null) Write(world.Path, "common/ore_fields/00_fields.json", ore, log);
+            foreach (var n in notes) log("  " + n);
+        }
         log(result.Summary);
     }
 

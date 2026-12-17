@@ -37,6 +37,31 @@ public sealed class RouteDef
 }
 
 /// <summary>Hand-written map inputs in worlds/earth/src/map/ (all optional).</summary>
+/// <summary>
+/// A zone of crops and animals for 1337 (src/map/crops.json, the whole globe): where it applies (a box in degrees,
+/// optionally an elevation band), the staple and the animals kept, and the goods the terrain rules may not pick there
+/// (no horses, cattle, wheat or iron in the Americas). Later zones override earlier ones where they overlap.
+/// </summary>
+public sealed class CropZone
+{
+    public string Name = "";
+    /// <summary>[west, east, south, north] in degrees; west greater than east crosses the antimeridian.</summary>
+    public double[] Box = Array.Empty<double>();
+    public double? MinElev, MaxElev;
+    public string? Staple;
+    public string[] Animals = Array.Empty<string>();
+    /// <summary>Goods the terrain rules may not pick in the zone (the next choice by weight is taken).</summary>
+    public string[] Absent = Array.Empty<string>();
+    public string Source = "";
+
+    public bool Contains(double lon, double lat, double elev)
+    {
+        if (Box.Length != 4 || lat < Box[2] || lat > Box[3]) return false;
+        bool inLon = Box[0] <= Box[1] ? lon >= Box[0] && lon <= Box[1] : lon >= Box[0] || lon <= Box[1];
+        return inLon && (MinElev == null || elev >= MinElev) && (MaxElev == null || elev <= MaxElev);
+    }
+}
+
 public sealed class EarthMapInputs
 {
     public List<StraitDef> Straits = new();
@@ -44,6 +69,8 @@ public sealed class EarthMapInputs
     public List<PointRule> Terrain = new();
     public List<DensityAnchor> Density = new();
     public List<RouteDef> Routes = new();
+    /// <summary>Crop and animal zones (whole globe; none on the stage-1 map, whose rules assume the Old World's).</summary>
+    public List<CropZone> Crops = new();
     /// <summary>Modern Natural Earth place names to their 1337 form; null drops a place founded later.</summary>
     public Dictionary<string, string?> Names = new();
 
@@ -56,6 +83,21 @@ public sealed class EarthMapInputs
         PropertyNameCaseInsensitive = true,
         NumberHandling = JsonNumberHandling.AllowReadingFromString,
     };
+
+    /// <summary>Several input folders layered in order: lists are appended, names later folders win.</summary>
+    public static EarthMapInputs Load(IReadOnlyList<string> dirs)
+    {
+        if (dirs.Count == 1) return Load(dirs[0]);
+        var m = new EarthMapInputs();
+        foreach (var d in dirs)
+        {
+            var one = Load(d);
+            m.Straits.AddRange(one.Straits); m.Goods.AddRange(one.Goods); m.Terrain.AddRange(one.Terrain);
+            m.Density.AddRange(one.Density); m.Routes.AddRange(one.Routes); m.Crops.AddRange(one.Crops);
+            foreach (var (k, v) in one.Names) m.Names[k] = v;
+        }
+        return m;
+    }
 
     public static EarthMapInputs Load(string mapSrcDir)
     {
@@ -72,6 +114,7 @@ public sealed class EarthMapInputs
         m.Terrain = Read<List<PointRule>>("terrain.json") ?? new();
         m.Density = Read<List<DensityAnchor>>("density.json") ?? new();
         m.Routes = Read<List<RouteDef>>("routes.json") ?? new();
+        m.Crops = Read<List<CropZone>>("crops.json") ?? new();
         m.Names = Read<Dictionary<string, string?>>("names.json") ?? new();
         return m;
     }

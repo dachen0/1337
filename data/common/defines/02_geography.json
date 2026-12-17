@@ -28,6 +28,8 @@
   "geo_harvest_tropic_c": 15,               // coldest month at least this warm ...
   "geo_harvest_monsoon_share": 0.6,         // ... and this share of the rain in summer: crops follow the rains ...
   "geo_harvest_wet_month": 10,              // ... and come in this month (six months later south of the equator)
+  "geo_season_by_place": false,             // AI sailing months by the season at the capital (on for worlds/globe)
+  "geo_tropic_lat": 23.44,                  // within it SeasonAt reads wet and dry seasons from the climate class
 
   // Campaigning by climate: winter from each month's temperature, coldness from the coldest month, the food season
   // from the province's harvest month, no forage in deserts. Off: seasons from the map row (campaign_* tables).

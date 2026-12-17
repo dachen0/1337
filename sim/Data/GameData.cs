@@ -33,6 +33,7 @@ public sealed partial class GameData
     public readonly Registry<RealmTypeDef> RealmTypes = new("realm type");
     public readonly Registry<PrivilegeDef> Privileges = new("privilege");
     public RealmRules Realm = new();
+    public StructuresRules Structures = new();
     /// <summary>Armies by source: pay by kind of man, lords' service, companies (common/armies).</summary>
     public ArmyRules Armies = new();
     /// <summary>Assemblies and consent (common/assemblies): rules, kinds, tax forms, concessions, grievances.</summary>
@@ -84,6 +85,7 @@ public sealed partial class GameData
         LoadRegistry(src, "common/realm_types", g.RealmTypes, errors);
         LoadRegistry(src, "common/privileges", g.Privileges, errors);
         g.Realm = RealmData.LoadRules(src, errors);
+        g.Structures = StructuresData.LoadRules(src, errors);
         g.Armies = ArmyData.LoadRules(src, errors);
         g.Assemblies = AssemblyData.Load(src, errors);
         g.Succession = SuccessionData.LoadRules(src, errors);
@@ -290,7 +292,7 @@ public sealed partial class GameData
         {
             foreach (var p in Map.Provinces) p.Impassable = !p.Sea && p.TerrainIndex >= 0 && Terrains.All[p.TerrainIndex].Impassable;
             var passable = Map.Provinces.Where(p => !p.Sea && !p.Impassable && p.Area > 0).ToList();
-            if (passable.Count > 0) Map.MeanLandArea = passable.Average(p => (double)p.Area);
+            if (passable.Count > 0) Map.MeanLandArea = passable.Average(p => Map.AreaUnits(p.Id));
             Map.MinMovementCost = Math.Max(0.1, Terrains.All.Where(t => !t.Impassable).Select(t => t.MovementCost).DefaultIfEmpty(1).Min());
         }
 
@@ -334,6 +336,7 @@ public sealed partial class GameData
         CharacterData.Validate(this, errors);
         MarketData.Validate(this, errors);
         RealmData.Validate(this, errors);
+        StructuresData.Validate(this, errors);
         MoneyData.Validate(this, errors);
         ArmyData.Validate(this, errors);
         AssemblyData.Validate(this, errors);

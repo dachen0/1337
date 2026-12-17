@@ -84,6 +84,14 @@ public partial class MapView : Node2D
         var heightTex = ImageTexture.CreateFromImage(heightImg);
         sprite.Texture = heightTex;
         sprite.Scale = new Vector2((float)map.Width / heightImg.GetWidth(), (float)map.Height / heightImg.GetHeight());
+        // A map that wraps (the whole globe): one sprite over three map widths, -W to 2W, the shader taking x round
+        // the globe (MapWrap); the camera stays within [0, W) and the view within [-W/2, 3W/2].
+        MapWrap.Width = map.WrapsX ? map.Width : 0;
+        sprite.RegionEnabled = map.WrapsX;
+        sprite.TextureRepeat = map.WrapsX ? TextureRepeatEnum.Enabled : TextureRepeatEnum.ParentNode;
+        if (map.WrapsX) sprite.RegionRect = new Rect2(-heightImg.GetWidth(), 0, 3 * heightImg.GetWidth(), heightImg.GetHeight());
+        sprite.Position = new Vector2(map.WrapsX ? -map.Width : 0, 0);
+        mat.SetShaderParameter("wrap_x", map.WrapsX);
 
         lutRows = (map.Count + 255) / 256;
         palette = new byte[256 * lutRows * 4];
@@ -146,7 +154,8 @@ public partial class MapView : Node2D
     public void MarkDirty() => dirty = true;
 
     public Vector2 ScreenToWorld(Vector2 screen) => GetGlobalTransformWithCanvas().AffineInverse() * screen;
-    public Vector2 WorldToScreen(Vector2 world) => GetGlobalTransformWithCanvas() * world;
+    /// <summary>A map point on screen; on a map that wraps, at its copy nearest the camera (<see cref="MapWrap"/>).</summary>
+    public Vector2 WorldToScreen(Vector2 world) => GetGlobalTransformWithCanvas() * MapWrap.NearCamera(world);
 
     public override void _Process(double delta)
     {

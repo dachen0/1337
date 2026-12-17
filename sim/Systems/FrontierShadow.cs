@@ -459,35 +459,7 @@ public sealed partial class Simulation
 
     /// <summary>Length of the shared border of each province with each of its <see cref="Sim.Map.ProvinceDef.Neighbors"/>,
     /// in km: 4-connected pixel edges × π/4 (the mean overcount of a randomly oriented line) × km per pixel. Straits: 0.</summary>
-    public double[][] BorderKm()
-    {
-        if (frontierBorderKm != null) return frontierBorderKm;
-        int n = Map.Count, w = Map.Width, h = Map.Height;
-        var counts = new int[n][];
-        for (int p = 0; p < n; p++) counts[p] = new int[Map.Provinces[p].Neighbors.Length];
-        var px = Map.Pixels;
-        for (int y = 0; y < h; y++)
-        {
-            int row = y * w;
-            for (int x = 0; x < w; x++)
-            {
-                int i = row + x, a = px[i];
-                if (x + 1 < w && px[i + 1] != a) Count(a, px[i + 1]);
-                if (y + 1 < h && px[i + w] != a) Count(a, px[i + w]);
-            }
-        }
-        double km = Map.KmPerPixel * Math.PI / 4;
-        var result = new double[n][];
-        for (int p = 0; p < n; p++) result[p] = counts[p].Select(c => c * km).ToArray();
-        return frontierBorderKm = result;
-
-        void Count(int a, int b)
-        {
-            int ka = Array.IndexOf(Map.Provinces[a].Neighbors, b), kb = Array.IndexOf(Map.Provinces[b].Neighbors, a);
-            if (ka >= 0) counts[a][ka]++;
-            if (kb >= 0) counts[b][kb]++;
-        }
-    }
+    public double[][] BorderKm() => frontierBorderKm ??= Map.NeighborBorderKm();
 
     /// <summary>Gold one holder pays for its commissioner's retinue (<see cref="FrontierRules"/>): horse at the
     /// indentured rate, foot and servants at regiment_upkeep, for the months a commission sits.</summary>
@@ -511,7 +483,6 @@ public sealed partial class Simulation
             CommissionCostSide = CommissionCostSide(r), TakeShare = D.RentShare,
         };
         int peasants = Data.PopClasses.IndexOf("peasants");
-        double km2 = Map.KmPerPixel * Map.KmPerPixel;
         for (int p = 0; p < n; p++)
         {
             var pd = Map.Provinces[p];
@@ -530,7 +501,7 @@ public sealed partial class Simulation
             }
             x.StepDays[p] = step;
             if (pd.Sea) continue;
-            x.AreaKm2[p] = pd.Area * km2;
+            x.AreaKm2[p] = Map.AreaKm2(p);
             x.Output[p] = ProvinceOutput(p);
             foreach (var g in ps.Pops)
             {

@@ -228,6 +228,16 @@ name when it is written); in short:
   emperors); and on the polity `"titular": [{ "title", "name", "born", "house" }]` for those who held a great title
   and ruled nothing (the northern court's emperors under the Ashikaga, the caliph in Cairo). Succession and titles
   read these when they are built; until then they are kept and shown.
+- **Additions from the Mesoamerica gazetteer (17 December 2026).** `"body"` may also be `"pair"` (a lord and lady
+  ruling jointly, a ruler with a co-ruler). A place with a `people` may carry `"order":
+  "bands|villages|chiefdoms|lordships"`, how that people was ruled: where it says `lordships` (the Huastec,
+  Totonac and southern Mixtec towns: many petty lords with tribute, nobles and commoners, no one over them) the
+  assembler makes small polities of the realm type the region's notes give, one to a town and its country, not
+  one `tribal` polity. `"uninhabited": true` marks land nobody had reached (islands): it is waste until found.
+  Works may be of kind `drainage` or `road`; deposits of kind `obsidian`, `mercury`, `turquoise`, `jade`; money
+  `means` take any id a region needs (`copper_axes`, `shell_beads`, `jade_beads`, `copper_bells`, `cacao`), each
+  explained in the record's note. A shrine whose reach went beyond its ruler's (Cholula, Cozumel, the Sacred
+  Cenote) has no field yet: it belongs to the belief design's pilgrimage, and is kept in notes until then.
 
 ## Stage 3: the Americas and Oceania (added 16 December 2026)
 
@@ -289,6 +299,28 @@ who pays for an attempt, what comes back, and who learns of it. That design is t
   The target is set by measurement (stage 1 has 4,806 land provinces for 142 million people; the whole Earth of
   1337 held perhaps 350 to 450 million): the map agent reports the cost of a year at two or three province
   counts, and the owner's rule applies: build it, measure it, then optimise.
+
+**As built (world `globe`, agent/earth2, 16 December; details and the comparison table in `worlds/globe/README.md`):**
+
+- **Projection: Miller cylindrical**, 10,800 pixels round the equator (3.71 km a pixel there), 84°N to 57°S.
+  Wrapping needs a cylinder; of the cylinders Miller is truest in shape from the equator to 40° (within 11%),
+  19% wide at 50°, and gives the north of 60° a quarter of the pixels (Mercator a third); equal-area cylinders
+  flatten Europe 1.8×, Gall's stereographic stretches the tropics 14-17%.
+- **Seam 169.2°W**, cutting 11 km of land (St Lawrence Island's tip; the antimeridian cuts 520 km of Chukotka).
+  No province spans it; the last column's provinces neighbour the first's (`map/projection.json` "wraps"), so
+  adjacency, sea routes and armies cross it; the front end draws the map either side and the camera wraps.
+- **True area and position** come from the map data, one accessor each (`MapData.AreaKm2`/`AreaUnits`, `EastKm`,
+  `NeighborBorderKm`, `TouchesOpenEdge`, `ProvinceAtWrapped`), which return the old pixel arithmetic bit for bit on
+  the regional maps. Distances were already great circles.
+- **Seasons by place:** `Simulation.SeasonAt(p, day)` gives the season month (turned six months south of the
+  equator), the tropics and the rains (from the climate class); `AgriculturalYearTurns(month)` the one yearly turn.
+- **Seas:** `map/sea_climate.json`, winds (belts and monsoons) and currents (belts and sides of the basins) per sea
+  zone in January and July, as data for the sea system.
+- **Crops and animals** by zone (`src/map/crops.json`): the staple and animals per province, and goods the rules
+  may not pick (no horses, cattle, sheep, wine or iron in the Americas; llamas and alpaca wool in the Andes).
+  Works (irrigation, terraces, raised fields) stay the gazetteers' `works`.
+- **Placeholders:** land no landed gazetteer reaches takes the nearest cited placeholder area
+  (`src/placeholders_1337.json`) and becomes tribal realms marked as placeholders.
 
 ## Checks
 

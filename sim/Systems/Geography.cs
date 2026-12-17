@@ -303,6 +303,49 @@ public sealed partial class Simulation
         return (GeographyGenerator.SeaLevelTemp(lat, 0.5), GeographyGenerator.TempRange(lat, 0.5), lat);
     }
 
+    // ------------------------------------------------------------------ seasons by place (docs/design/earth.md, "Seasons")
+
+    /// <summary>
+    /// The season at a place on a day, by its true latitude (the map row's on a map without coordinates):
+    /// <list type="bullet">
+    /// <item><c>Month</c> 1-12: the month as a northern calendar names the season, the calendar month north of the
+    /// equator and six months on south of it (January in the south is "July": high summer), as campaigning
+    /// (Campaign.SeasonMonth), monthly temperatures (MonthTemp), harvests (HarvestMonth) and fleets
+    /// (SeaFleets.MonthIndex) already turn it;</item>
+    /// <item><c>South</c>: south of the equator;</item>
+    /// <item><c>Tropics</c>: within geo_tropic_lat of the equator, where the year is wet and dry rather than warm and cold;</item>
+    /// <item><c>Wet</c>: in the tropics, the rains: all year in the "tropical" climate class; where most rain falls in
+    /// summer (summer_rain at least geo_harvest_monsoon_share: monsoon and savanna) the four months before the harvest
+    /// of the rains (geo_harvest_wet_month, in season months); never elsewhere.</item>
+    /// </list>
+    /// Readers of the calendar month as a northern season should read <c>Month</c> from here; on the regional maps,
+    /// all north of the equator, it is the calendar month.
+    /// </summary>
+    public PlaceSeason SeasonAt(int p, int day)
+    {
+        double lat = RowLatitude(p);
+        bool south = lat < 0, tropics = Math.Abs(lat) < D.GeoTropicLat;
+        int cal = new Date(day).Month, month = south ? (cal + 5) % 12 + 1 : cal;
+        bool wet = false;
+        if (tropics && !Map.Provinces[p].Sea)
+        {
+            var g = Geo(p);
+            if (g != null && g.Climate == "tropical") wet = true;
+            else if (g != null && g.SummerRain >= D.GeoHarvestMonsoonShare)
+            {
+                int before = ((D.GeoHarvestWetMonth - month) % 12 + 12) % 12; // months until the harvest of the rains
+                wet = before is >= 1 and <= 4;
+            }
+        }
+        return new PlaceSeason(month, south, tropics, wet);
+    }
+
+    /// <summary>The month (1-12) in which the agricultural year turns for the whole world: harvest_month, the northern
+    /// harvest. The climate takes its yearly step then (Climate.MonthlyClimate) and the harvest draws its weather: one
+    /// draw per year serves the northern harvest that month, the southern six months later and the harvests of the
+    /// rains (geo_harvest_wet_month) between.</summary>
+    public bool AgriculturalYearTurns(int month) => month == D.HarvestMonth;
+
     /// <summary>Latitude from the map row: campaign_lat_top at the top, campaign_lat_bottom at the bottom.</summary>
     double RowLatitude(int p) => Map.HasCoordinates ? Map.Provinces[p].Lat!.Value : // a real map: the true latitude
         D.CampaignLatTop + (D.CampaignLatBottom - D.CampaignLatTop) * (Map.Provinces[p].CenterY + 0.5) / Math.Max(1, Map.Height);
@@ -317,3 +360,6 @@ public sealed partial class Simulation
         return Math.Clamp((Math.Abs(lat - 0.5) * 2 - 0.5) / 0.5, 0, 1);
     }
 }
+
+/// <summary>The season at a place on a day (<see cref="Simulation.SeasonAt"/>).</summary>
+public readonly record struct PlaceSeason(int Month, bool South, bool Tropics, bool Wet);

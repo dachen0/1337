@@ -10,6 +10,8 @@
   "earthgen": {
     "grid": { "lon0": 25.0, "lat1": 28.0, "lat2": 62.0, "km_per_px": 1.6, "half_width_km": 4880.0,
               "lat_top": 72.4, "lat_bottom": 9.6, "extent": [-25.0, 75.0, 10.0, 72.0] },
+    // The gazetteer regions this world was built from: regions landing later (inner_asia, india, ...) are the globe's.
+    "regions": ["centre", "east", "south", "west"],
     "seed": 1337,
     "land_provinces": 4600,
     "sea_zones": 480
