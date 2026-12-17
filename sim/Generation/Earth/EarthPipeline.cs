@@ -42,6 +42,9 @@ public sealed class EarthSettings
     /// a people ruled by petty lords ("order": "lordships") is a polity to each town, and near duplicates between
     /// regions keep the earlier-landed region's place. Off on the stage-1 map, which they would change.</summary>
     public bool IslandProvinces, GlobeRules, SplitSharedProvinces;
+    /// <summary>Whether the history reads the gazetteers' crops records (earthgen "read_crops"; off for the stage-1 world,
+    /// so its frozen regions may hold them without changing it).</summary>
+    public bool ReadCrops = true;
 
     public static EarthSettings Read(string worldDir)
     {
@@ -62,6 +65,7 @@ public sealed class EarthSettings
         if (e.TryGetProperty("waste_density", out v)) s.WasteDensity = v.GetDouble();
         if (e.TryGetProperty("arid_waste_density", out v)) s.AridWasteDensity = v.GetDouble();
         if (e.TryGetProperty("island_provinces", out v)) s.IslandProvinces = v.GetBoolean();
+        if (e.TryGetProperty("read_crops", out v)) s.ReadCrops = v.GetBoolean();
         if (e.TryGetProperty("split_shared_provinces", out v)) s.SplitSharedProvinces = v.GetBoolean();
         if (e.TryGetProperty("globe_rules", out v)) s.GlobeRules = v.GetBoolean();
         if (e.TryGetProperty("regions", out v)) s.Regions = v.EnumerateArray().Select(x => x.GetString()!).ToList();
@@ -79,7 +83,7 @@ public static class EarthPipeline
     {
         var b = EarthBase.Load(baseDir);
         var settings = EarthSettings.Read(world.Path);
-        var gz = Gazetteer.Load(settings.Src, settings.Regions);
+        var gz = Gazetteer.Load(settings.Src, settings.Regions, settings.GlobeRules);
         gz.ThrowIfRefused();
         log($"Gazetteer: {gz.Regions.Count} regions, {gz.Polities.Count} polities, {gz.Places.Count} places, {gz.PopRegions.Count} population regions");
         var inputs = EarthMapInputs.Load(settings.MapInputs);
@@ -143,7 +147,7 @@ public static class EarthPipeline
     public static void BuildHistory(WorldInfo world, string root, Action<string> log)
     {
         var settings = EarthSettings.Read(world.Path);
-        var gz = Gazetteer.Load(settings.Src, settings.Regions);
+        var gz = Gazetteer.Load(settings.Src, settings.Regions, settings.GlobeRules);
         gz.ThrowIfRefused();
         var src = new LayeredDataSource(Path.Combine(root, "data"), null, world);
         var patchPath = Path.Combine(settings.Src, "diseases.json");
@@ -151,7 +155,7 @@ public static class EarthPipeline
         var ph = settings.Placeholders != null ? EarthPlaceholders.Load(settings.Placeholders) : null;
         var result = EarthHistory.Assemble(src, gz, world.StartDate.Length > 0 ? world.StartDate : "1337.1.1", log, patch, ph, settings.UndefinedOwnersUnassigned,
             Environment.GetEnvironmentVariable("EARTHGEN_PLACEHOLDER_REALM_PROVINCES") is { Length: > 0 } pr ? int.Parse(pr) : settings.PlaceholderRealmProvinces,
-            settings.GlobeRules);
+            settings.GlobeRules, settings.ReadCrops);
         // Generated history replaces the old files completely.
         foreach (var dir in new[] { "history", "common/cultures", "common/religions" })
         {

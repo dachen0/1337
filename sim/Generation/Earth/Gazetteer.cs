@@ -123,6 +123,9 @@ public sealed class GzNamed
     public string Name = "";
     public string? Group;
     public string? Color;
+    /// <summary>On a copy of a definition another region owns: that home region (the reconciliation's rule).</summary>
+    public string? Home;
+    [JsonIgnore] public string Region = "";
 }
 
 /// <summary>Reads JSON strings, numbers and booleans (and arrays of them, joined) into a string.</summary>
@@ -208,7 +211,7 @@ public sealed class Gazetteer
 
     /// <summary>Loads every region folder under src (all but src/map), sorted by name; with <paramref name="only"/>,
     /// just those folders.</summary>
-    public static Gazetteer Load(string srcDir, IReadOnlyCollection<string>? only = null)
+    public static Gazetteer Load(string srcDir, IReadOnlyCollection<string>? only = null, bool globeRules = false)
     {
         var gz = new Gazetteer();
         if (!Directory.Exists(srcDir)) return gz;
@@ -220,6 +223,11 @@ public sealed class Gazetteer
             gz.LoadRegion(dir, region);
         }
         gz.Resolve();
+        if (globeRules)
+        {
+            gz.TakeHomeCopies();
+            gz.ApplyStageOneCorrections(Path.Combine(srcDir, "stage1_corrections_1337.json"));
+        }
         // Earlier rulers by name (src/regnal_1337.json), under what a polity entry gives itself.
         var regnalPath = Path.Combine(srcDir, "regnal_1337.json");
         if (File.Exists(regnalPath) && JsonNode.Parse(File.ReadAllText(regnalPath), documentOptions: Json.Doc) is JsonObject table)
@@ -308,10 +316,119 @@ public sealed class Gazetteer
         raw[region] = (pol, pl, lo, re, wars);
     }
 
+    /// <summary>Every copy of each culture and religion id, in folder order (for the home rule).</summary>
+    readonly Dictionary<(string What, string Id), List<GzNamed>> copies = new();
+
+    /// <summary>Notes of the globe's rules applied while loading (home copies, stage-1 corrections), for the report.</summary>
+    public readonly List<string> Applied = new();
+
+    /// <summary>
+    /// The reconciliation's rule for a culture or religion defined in more than one region (globe_rules): the home
+    /// region's copy, which the other copies name with "home"; where no copy names one and the copies differ (the
+    /// frozen stage-1 regions'), the copy of the region with most people of it in its places. Group and colour still
+    /// fall back to the other copies where the home's lack them.
+    /// </summary>
+    void TakeHomeCopies()
+    {
+        var weight = new Dictionary<(string What, string Id, string Region), double>();
+        foreach (var pl in Places)
+        {
+            if (pl.Culture is { } c) weight[("culture", c, pl.Region)] = weight.GetValueOrDefault(("culture", c, pl.Region)) + 1 + pl.Pop;
+            if (pl.Religion is { } r) weight[("religion", r, pl.Region)] = weight.GetValueOrDefault(("religion", r, pl.Region)) + 1 + pl.Pop;
+        }
+        int marked = 0, weighed = 0;
+        foreach (var ((what, id), list) in copies.OrderBy(kv => kv.Key.What, StringComparer.Ordinal).ThenBy(kv => kv.Key.Id, StringComparer.Ordinal))
+        {
+            if (list.Count < 2) continue;
+            var into = what == "culture" ? Cultures : Religions;
+            GzNamed? home = null;
+            var named = list.Select(x => x.Home).Where(h => !string.IsNullOrEmpty(h)).Distinct().ToList();
+            if (named.Count > 0)
+            {
+                home = list.FirstOrDefault(x => x.Region == named[0] && string.IsNullOrEmpty(x.Home));
+                if (named.Count > 1) Issues.Add($"{what} '{id}': copies name different homes ({string.Join(", ", named)}); took {named[0]}");
+                if (home != null) marked++;
+            }
+            else if (list.Select(x => (x.Name, x.Group ?? "", x.Color ?? "")).Distinct().Count() > 1)
+            {
+                home = list.OrderByDescending(x => weight.GetValueOrDefault((what, id, x.Region))).ThenBy(x => list.IndexOf(x)).First();
+                weighed++;
+                if (home != list[0]) Applied.Add($"{what} '{id}': copies differ; took src/{home.Region}'s, where most of its people are (was src/{list[0].Region}'s)");
+            }
+            if (home == null || ReferenceEquals(into[id], home)) continue;
+            var keep = new GzNamed { Id = id, Name = string.IsNullOrEmpty(home.Name) ? into[id].Name : home.Name, Region = home.Region,
+                                     Group = !string.IsNullOrEmpty(home.Group) ? home.Group : into[id].Group,
+                                     Color = !string.IsNullOrEmpty(home.Color) ? home.Color : into[id].Color };
+            into[id] = keep;
+        }
+        Applied.Add($"shared definitions: {marked} taken from the home their copies name, {weighed} differing ones from the region with most of their people");
+    }
+
+    /// <summary>
+    /// The reconciliation's corrections to the frozen stage-1 files (src/stage1_corrections_1337.json), applied in a world
+    /// built from all regions (globe_rules) and never in the stage-1 world: a polity's capital, succession (with its
+    /// lineage) or court, a lordship's seat, and new records for a region's wars file. An entry whose "from" no longer
+    /// matches, or which is text for its author (notes, doubles, places), is listed and left.
+    /// </summary>
+    void ApplyStageOneCorrections(string path)
+    {
+        if (!File.Exists(path)) return;
+        JsonArray? list;
+        try { list = JsonNode.Parse(File.ReadAllText(path), documentOptions: Json.Doc) as JsonArray; }
+        catch (JsonException e) { Issues.Add($"{Rel(path)}: unreadable, skipped ({e.Message})"); return; }
+        if (list == null) return;
+        static string? S(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+        int done = 0;
+        foreach (var e in list.OfType<JsonObject>())
+        {
+            string region = S(e["region"]) ?? "", file = S(e["file"]) ?? "", field = S(e["field"]) ?? "";
+            string? tag = S(e["tag"]), id = S(e["id"]), from = S(e["from"]);
+            var to = e["to"];
+            string what = tag ?? id ?? "?";
+            string? Left(string why) { Applied.Add($"stage-1 correction {region} {file} {what} {field}: {why}; left"); return null; }
+            if (file == "polities_1337.json" && tag != null)
+            {
+                var pol = Polities.FirstOrDefault(x => x.Tag == tag && x.Region == region);
+                if (pol == null) { Left("no such polity"); continue; }
+                switch (field)
+                {
+                    case "capital" when S(to) is { } cap:
+                        if (from != null && !string.Equals(pol.Capital, from, StringComparison.OrdinalIgnoreCase)) { Left($"its capital is '{pol.Capital}', not '{from}'"); continue; }
+                        pol.Capital = cap; break;
+                    case "succession" when S(to) is { } law:
+                        if (from != null && pol.Succession != from) { Left($"its succession is '{pol.Succession}', not '{from}'"); continue; }
+                        pol.Succession = law;
+                        if (e["lineage"] is JsonNode lin) (pol.Extra ??= new())["lineage"] = JsonSerializer.SerializeToElement(lin);
+                        break;
+                    case "court" when to is JsonObject:
+                        (pol.Extra ??= new())["court"] = JsonSerializer.SerializeToElement(to);
+                        break;
+                    default: Left("not a field the assembler sets"); continue;
+                }
+            }
+            else if (file == "lordships_1337.json" && id != null && field == "seat" && S(to) is { } seat)
+            {
+                var l = Lordships.FirstOrDefault(x => (x.Id == id || x.Id == region + ":" + id) && x.Region == region);
+                if (l == null) { Left("no such lordship"); continue; }
+                if (from != null && !string.Equals(l.Seat, from, StringComparison.OrdinalIgnoreCase)) { Left($"its seat is '{l.Seat}', not '{from}'"); continue; }
+                l.Seat = seat;
+            }
+            else if (file == "wars_1337.json" && field == "record" && to is JsonObject rec && Regions.Contains(region))
+                Wars.Add((region, new JsonArray(JsonNode.Parse(rec.ToJsonString()))));
+            else { Left("text for its author or the owner (notes, doubles, places)"); continue; }
+            done++;
+            Applied.Add($"stage-1 correction {region} {file} {what} {field}: {from ?? "(new)"} -> {(to is JsonValue ? S(to) : to?["id"] is JsonNode rid ? S(rid) : "set")}");
+        }
+        Applied.Add($"stage-1 corrections: {done} of {list.Count} applied");
+    }
+
     void AddNamed(Dictionary<string, GzNamed> into, GzNamed v, string region, string what)
     {
         if (string.IsNullOrWhiteSpace(v.Id)) { Issues.Add($"src/{region}: a {what} without an id"); return; }
         v.Id = v.Id.Trim();
+        v.Region = region;
+        if (!copies.TryGetValue((what, v.Id), out var cl)) copies[(what, v.Id)] = cl = new List<GzNamed>();
+        cl.Add(new GzNamed { Id = v.Id, Name = string.IsNullOrEmpty(v.Name) ? Sim.Data.GameData.Humanize(v.Id) : v.Name, Group = v.Group, Color = v.Color, Home = v.Home, Region = region });
         if (into.TryGetValue(v.Id, out var have))
         {
             // Regions share ids for the same people or faith (german, greek, catholic, ...): one definition, the

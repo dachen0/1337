@@ -1255,12 +1255,13 @@ public static class EarthMapGenerator
             var (fx, fy) = grid.ToPx(pl.Lon, pl.Lat);
             int x = (int)Math.Floor(fx), y = (int)Math.Floor(fy);
             if (x < 0 || y < 0 || x >= W || y >= H) continue;
-            // An uninhabited place, or one that gives its island's area, marks its island exactly (a rock or an atoll
-            // off a coast is not the coast); so does a place in the water by a near-shore entry (Tenochtitlan).
+            // An uninhabited place, or one that gives an island below a province's size (island_km2), marks its island
+            // exactly (a rock or an atoll off a coast is not the coast); so does a place in the water by a near-shore
+            // entry (Tenochtitlan). A larger island's place snaps to the land like any other.
             bool byShore = !isLand[y * W + x] && shoreDefs.Any(d => new[] { new[] { d.Lon, d.Lat } }.Concat(d.Points ?? Array.Empty<double[]>())
                                .Any(q => q.Length >= 2 && EarthGrid.GreatCircleKm(q[0], q[1], pl.Lon, pl.Lat) <= d.RadiusKm));
             if (byShore) { pls.Add((pl, x, y, -1)); continue; }
-            int px = NearestLand(isLand, W, H, x, y, pl.Uninhabited || pl.IslandKm2 != null ? 1 : 12);
+            int px = NearestLand(isLand, W, H, x, y, pl.Uninhabited || pl.IslandKm2 < o.IslandSeedKm2 ? 1 : 12);
             if (px >= 0)
             {
                 if (enclaveLabels.Contains(label[px]) || cSize[comp[px]] >= islandSeed) continue;

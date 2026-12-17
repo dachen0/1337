@@ -1,0 +1,18 @@
+// Desert roads of the globe beyond stage 1's (../earth/src/map/routes.json is read first; lists are appended). Each
+// is a line of [lon, lat] stops; land within width_km of it is never wasteland, so the stations on it stand on land
+// that can be held (RECONCILE.md "Needs the map" 1: Charchan, Galbyn Gobi and the Eastern Gobi wells fell on waste).
+[
+  // The southern road round the Tarim: Marco Polo's Pem, Ciarcian and Lop, then the desert crossing to Shazhou
+  // (Dunhuang). Stops are the gazetteer's (src/inner_asia); Polo, ed. Yule and Cordier (1903) I ch. 37-39; Stein,
+  // Serindia (1921) I, for the stations between Niya and Lop.
+  { "name": "Southern Tarim road: Khotan to Keriya, Niya, Charchan, Lop and Shazhou", "width_km": 40,
+    "points": [[79.93, 37.11], [81.67, 36.86], [82.69, 37.07], [85.53, 38.13], [88.17, 39.02], [91.5, 39.6], [94.66, 40.14]] },
+  // The Yuan relay roads (jam) from the Chinese frontier to Karakorum across the Gobi: the eastern road by Iren
+  // Dabasu and the wells near Sainshand and Mandalgovi, the western by the Galbyn Gobi and the Ongi. Olbricht, Das
+  // Postwesen in China unter der Mongolenherrschaft (1954); Shiraishi, "Avraga site" and the Mongol road network,
+  // in Komaroff (ed.), Beyond the Legacy of Genghis Khan (2006). Stops are the gazetteer's (src/inner_asia, src/china).
+  { "name": "Kalgan to Karakorum by the eastern Gobi wells", "width_km": 40,
+    "points": [[114.88, 40.81], [111.98, 43.65], [110.15, 44.87], [106.27, 45.75], [102.82, 47.2]] },
+  { "name": "Datong to Karakorum by the Galbyn Gobi", "width_km": 40,
+    "points": [[113.3, 40.09], [113.107, 41.033], [107.2, 43.3], [102.77, 46.25], [102.82, 47.2]] }
+]
