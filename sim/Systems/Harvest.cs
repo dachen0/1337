@@ -241,6 +241,7 @@ public sealed partial class Simulation
             }
             ps.NormalHarvest = Gather(p, false, null);
             ps.Harvested = Gather(p, true, null);
+            if (FoodAcct is { } fa) { fa.Grown[p] += ps.Harvested; fa.Normal[p] += ps.NormalHarvest; fa.Spoiled[p] += ps.Stores * StoreSpoilage(p); } // counting only (FoodAccount.cs)
             ps.Food += ps.Harvested + ps.Stores * (1 - StoreSpoilage(p));
             ps.Stores = 0;
         }
@@ -272,6 +273,7 @@ public sealed partial class Simulation
             double pop = TotalPop(p);
             if (pop <= 1e-9) { ps.Hunger = 0; ps.FoodPrice = 1; ps.Ration = D.FoodNormalRation; continue; }
             double eat = ps.Food / months;
+            if (FoodAcct is { } fa) fa.Eaten[p] += eat; // counting only (FoodAccount.cs)
             ps.Food -= eat;
             SetRation(ps, eat * 12 / pop);
         }
