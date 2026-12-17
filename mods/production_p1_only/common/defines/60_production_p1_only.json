@@ -1,0 +1,2 @@
+// Production stage P1 alone (sim/Systems/Production.cs; docs/design/production.md §14 P1): P1b's buffers and pastoral use off.
+{ "production_crops": true, "production_buffers": false, "production_pastoral": false }
