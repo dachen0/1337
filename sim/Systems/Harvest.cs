@@ -116,7 +116,7 @@ public sealed partial class Simulation
     /// Standard deviation of the province's yield factor: terrain × climate (<see cref="HarvestSensitivity"/>: erratic
     /// rain and short seasons with the climate layer, latitude without it).
     /// </summary>
-    public double YieldVariability(int p, Breakdown? b = null)
+    public double YieldVariability(int p, Breakdown? b = null, bool practices = true)
     {
         var t = TerrainOf(p);
         // With the climate layer, terrains that stood for a climate (desert, tundra) take their swing from it instead.
@@ -130,7 +130,7 @@ public sealed partial class Simulation
             foreach (var l in cb.Lines)
                 if (l.Kind == Breakdown.Kind.Add) b!.Pct(l.Label, l.Value);
                 else if (l.Kind == Breakdown.Kind.Note) b!.Note(l.Label);
-        v *= TechniqueHarvestSwing(p, b); // husbandry (Technique.cs)
+        if (practices) v *= TechniqueHarvestSwing(p, b); // husbandry (Technique.cs); without it, the weather's own swing
         return v * climate;
     }
 

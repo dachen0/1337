@@ -606,7 +606,7 @@ public sealed partial class Simulation
 
     double LocalShare(int p)
     {
-        double sigma = Math.Max(0.02, YieldVariability(p));
+        double sigma = Math.Max(0.02, YieldVariability(p, practices: false)); // how much of the weather is regional does not depend on how farmers buffer it (know-how), and the cache stays a function of the map
         double share = 1 - D.ClimateWeatherRescale * ClimateYieldVariance(p) / (sigma * sigma);
         return Math.Sqrt(Math.Max(D.ClimateWeatherMinShare, share));
     }

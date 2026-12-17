@@ -246,6 +246,8 @@ public class TechniqueTests
         var sim = Simulation.NewGame(w.Data, 20);
         int c = 0;
         int cap = sim.State.Countries[c].Capital;
+        // A standing force to read (since finance arrears, the test world's crowns start with none: their budgets carry none).
+        if (!sim.State.Armies.Any(a => a.Owner == c)) sim.CreateArmy(c, cap, 2, 1.0);
         foreach (int p in sim.ProvincesOf(c)) SetAll(sim, p, 3.5);
         var s = Reload(sim);
         var harvest = new Breakdown();
@@ -299,6 +301,7 @@ public class TechniqueTests
     {
         var sim = Simulation.NewGame(w.Data, 22);
         int c = 0;
+        if (!sim.State.Armies.Any(a => a.Owner == c)) sim.CreateArmy(c, sim.State.Countries[c].Capital, 2, 1.0); // buying is per regiment (the test world's crowns start with none since finance arrears)
         int k = K(sim, "letters");
         int p = sim.ProvincesOf(c).OrderByDescending(x => sim.TotalPop(x)).First();
         Assert.True(sim.Execute(new BanPracticeCmd(c, "letters", true)).Ok);

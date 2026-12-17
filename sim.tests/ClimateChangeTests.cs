@@ -63,7 +63,8 @@ public class ClimateChangeTests
         // (realism at cb7dca9). The state carries its format version: pin it, so a later format bump alone does not
         // change them.
         // Retaken for succession wars (agent/succession: its state and the risings' aims move every hash).
-        var sim = Simulation.NewGame(Off, 3);
+        // Know-how (on by default, agent/technique) is switched off too: that code had none, and off it leaves the state untouched.
+        var sim = Simulation.NewGame(Load("""{ "climate_enabled": false, "know_how_enabled": false }"""), 3);
         Assert.False(sim.ClimateOn);
         Assert.Null(sim.State.Climate);
         sim.State.Version = 7;
