@@ -285,15 +285,15 @@ slow. Each area's `source` line in `regions_1337.json` states its range and reas
 
 | overlord | vassal | type | grade | since | how often | what was sent | note |
 |---|---|---|---|---|---|---|---|
-| YUA | DAI (Đại Việt) | tributary | gifts | 1288 | 1 per 3 years | gold and silver vessels, rhinoceros horn, ivory, aromatics and local goods; the Trần refused the Yuan's demands that the king come in person, send hostages and accept a resident darughachi | investiture;  |
-| YUA | CMP (Champa) | tributary | gifts | 1285 |  | elephants, rhinoceros horn, ivory, eaglewood | investiture;  |
+| YUA | DAI (Đại Việt) | tributary | gifts | 1288 | 1 per 3 years | gold and silver vessels, rhinoceros horn, ivory, aromatics and local goods; the Trần refused the Yuan's demands that the king come in person, send hostages and accept a resident darughachi | investiture |
+| YUA | CMP (Champa) | tributary | gifts | 1285 |  | elephants, rhinoceros horn, ivory, eaglewood | investiture |
 | YUA | KHM (Kambuja (Angkor)) | tributary | gifts | 1285 |  | gold, rhinoceros horn, ivory, aromatics | uncertain |
 | YUA | SUK (Sukhothai) | tributary | gifts | 1292 |  | local goods, rhinoceros horn, ivory |  |
 | YUA | LAV (Lavo) | tributary | gifts | 1289 |  | elephants, rhinoceros horn, local goods | uncertain |
-| YUA | LNA (Lan Na) | tributary | gifts | 1312 | irregular | elephants and local goods with envoys | investiture;  |
+| YUA | LNA (Lan Na) | tributary | gifts | 1312 | irregular | elephants and local goods with envoys | investiture |
 | YUA | TMS (Temasek) | tributary | gifts | 1325 |  | local goods (the Yuan had sought tame elephants from Longyamen in 1320) | uncertain |
-| YUA | MMO (Möng Mao) | vassalage | service | 1330 | irregular | men when called, elephants, gold and silver as native-office tribute | investiture;  |
-| YUA | SPN (Sipsongpanna) | vassalage | service | 1296 | irregular | men when called, elephants, gold and silver as native-office tribute | investiture;  |
+| YUA | MMO (Möng Mao) | vassalage | service | 1330 | irregular | men when called, elephants, gold and silver as native-office tribute | investiture |
+| YUA | SPN (Sipsongpanna) | vassalage | service | 1296 | irregular | men when called, elephants, gold and silver as native-office tribute | investiture |
 | MMO | HSW (Hsenwi) | vassalage | service | 1336 |  | men for Si Kefa's wars, gold and silver |  |
 | MMO | MMT (Möng Mit) | vassalage | service | 1336 |  | men, rubies, gold |  |
 | PIN | PYI (Prome) | vassalage | service | 1313 |  | men for war, rice and presents at the court's festivals |  |
