@@ -1131,7 +1131,16 @@ The wealth rows:
    chapter summaries and the household accounts named above were read.
 2. *Rural ÷ urban wealth of 16.* Burghers hold only coin and grain in W1. Their shops, stock and houses (W3) are
    missing, so the row measures a missing system.
-3. *Dearth brings almost no credit.* A dearth raises the grain price, so the bands' sales bring more coin. Seed and
+3. *Metal still gathers where coin is not used* (globe, seed 1).
+   - W1 holds 6.4k by 1342, 13k by 1347, 17k by 1352 and 65k by 1357; two-thirds is with the bands. The ledger alone
+     holds 2.2k by 1342 and 6.0k by 1347.
+   - It comes in as pay from coin-using holders (realms' armies and lords) and goes out only with the dues. Where no
+     dues are paid in metal (lands with no lord or crown dues) it stays.
+   - Trade carries no coin on a route that touches a coinless market (money v1, L9). So the missing system is
+     traders buying such places' goods with metal by weight, which would carry it out.
+   - On the same globe, lords owe their household, retinue and servants' bands 68k by 1357. These are poor lords whose
+     coin income does not cover the part their kind does not feed; W2's estates should carry these debts.
+4. *Dearth brings almost no credit.* A dearth raises the grain price, so the bands' sales bring more coin. Seed and
    consumption loans in grain (Briggs) are not modelled: the shortfall chain is for dues only (§3.2). This points to
    production-buffers' seed advances as claims in kind, and to consumption credit in W2–W3.
 
