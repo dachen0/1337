@@ -98,6 +98,24 @@ coincide, risings find leaders and factions become civil wars.
 An actor's utility for a choice is ΔIncome + ΔSecurity + ΔStanding, in months of its income, each term named. A lord's
 personality traits scale the terms by ±25%: temperament colours interest; it does not replace it.
 
+### Attitudes to local government
+
+Do not store one province-wide acceptance of its government. A local arrangement affects different people
+differently, and their ability to act differs too.
+
+- A holder or office body weighs rents, fees, jurisdiction, office property, succession and protection.
+- Clergy weigh property, appointment, doctrine, courts and tolerated practice.
+- Town rulers, guilds and wage earners can disagree over tolls, farmed taxes, charters, policing and access to office.
+- Peasant groups weigh the total burden, predictability, land and common rights, protection, and where they can appeal.
+- Creditors weigh the security and priority of the revenue pledged to them.
+
+Use live changes to income, satisfaction, security and standing, plus named guarantees and memories. `CustomYears`
+belongs to a particular tax, court, service or privilege: long practice makes expectations and coordination stronger,
+but supplies no generic love of tradition. A reform can therefore split the locality. A receiver may resist while
+taxpayers provide evidence against it; a town council may support a royal court while guilds oppose the tax financing
+it. Actors contribute only what they control. Commons without a constitutional vote act through compliance, evasion,
+flight, petition, labour, militia, riot and rising.
+
 ### 4. Who must agree
 
 The realm type lists, per choice, whose agreement is needed and how votes count (majority, unanimity, by estate).

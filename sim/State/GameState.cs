@@ -48,6 +48,8 @@ public sealed class GameState
     public RealmState Realm = new();
     /// <summary>Pressures, institutions and the slow means behind them (docs/design/structures.md).</summary>
     public StructuresState Structures = new();
+    /// <summary>Claims, contests, risings' demands and wars for the throne (docs/design/succession_wars.md).</summary>
+    public SuccessionState Succession = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
 

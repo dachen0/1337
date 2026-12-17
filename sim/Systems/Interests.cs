@@ -90,21 +90,21 @@ public sealed partial class Simulation
             b?.Note($"Income {Breakdown.Num(sq * 100, 0)}% below its usual, but the enemy holds our lands: the grievance is the crown's war");
         if (sq > 0.005 && !occupied)
         {
-            double x = SR.LoyaltySqueezed * sq;
+            double x = STR.LoyaltySqueezed * sq;
             v += x;
             b?.Add($"Squeezed: our real income is {Breakdown.Num(sq * 100, 0)}% below its usual", x);
         }
         int sons = UnprovidedSons(l);
         if (sons > 0)
         {
-            double x = Math.Max(SR.LoyaltyUnprovidedCap, SR.LoyaltyUnprovidedSon * sons);
+            double x = Math.Max(STR.LoyaltyUnprovidedCap, STR.LoyaltyUnprovidedSon * sons);
             v += x;
             b?.Add($"No place for my sons ({sons} without land or office)", x);
         }
         double f = Pressure(l.Realm, PressureKind.Fiscal);
         if (f > 0.005)
         {
-            double x = SR.LoyaltyFavourDried * f;
+            double x = STR.LoyaltyFavourDried * f;
             v += x;
             b?.Add($"The king's favour has dried up (fiscal pressure {Breakdown.Num(f, 2)})", x);
         }
@@ -112,13 +112,13 @@ public sealed partial class Simulation
         var gov = Governor(l.Realm);
         if (gov != null)
         {
-            double z = SkillZ(gov, Skill.Statecraft);
+            double z = AbilityZ(gov, AbilityUse.Handling);
             double pi = Personalness(l.Realm);
             double presence = Presence(l);
-            double x = SR.HandlingPerZ * pi * z * presence;
+            double x = STR.HandlingPerZ * pi * z * presence;
             v += x;
             if (Math.Abs(x) >= 0.05)
-                b?.Add($"The {(country.Minority ? "regent" : "king")}'s handling (statecraft {SkillOf(gov, Skill.Statecraft)}; weight of the person {Breakdown.Num(pi, 2)}" +
+                b?.Add($"The {(country.Minority ? "regent" : "king")}'s handling (statecraft {Breakdown.Signed(AbilityPoints(gov, AbilityUse.Handling), 0)} from the mean; weight of the person {Breakdown.Num(pi, 2)}" +
                        (presence < 1 ? $"; seldom seen here, × {Breakdown.Num(presence, 2)}" : "") + ")", x);
         }
         return v;
@@ -134,14 +134,14 @@ public sealed partial class Simulation
         double sq = LordSqueeze(l);
         if (sq > 0.005)
         {
-            double x = SR.BackingPlunder * sq;
+            double x = STR.BackingPlunder * sq;
             v += x;
             b?.Add("Plunder, ransom and pay (our income is squeezed)", x);
         }
         int sons = UnprovidedSons(l);
         if (sons > 0)
         {
-            double x = Math.Min(SR.BackingYoungerCap, SR.BackingYoungerSon * sons);
+            double x = Math.Min(STR.BackingYoungerCap, STR.BackingYoungerSon * sons);
             v += x;
             b?.Add($"Lands for younger sons ({sons})", x);
         }
@@ -220,8 +220,8 @@ public sealed partial class Simulation
         double all = crown + lordsTotal;
         check.CrownShare = all > 0 ? crown / all : 1;
         bool lordsCount = rs.WarConsent == "lords" && lords.Count > 0;
-        check.Required = lordsCount && check.CrownShare < SR.CrownAlone;
-        check.Needed = SR.ConsentNeeded;
+        check.Required = lordsCount && check.CrownShare < STR.CrownAlone;
+        check.Needed = STR.ConsentNeeded;
         check.Parties.Add(new ConsentParty
         {
             Kind = GroupKind.Crown, Name = "The crown", Weight = check.CrownShare, Stance = 100, Agrees = true,
@@ -361,16 +361,13 @@ public sealed partial class Simulation
     public double WarAppetite(int c, Breakdown? b = null)
     {
         var cs = StructuresIfAny(c);
-        double e = cs?.Elite ?? 0, m = cs?.Land ?? 0, f = cs?.Fiscal ?? 0, t = cs?.Trade ?? 0, party = cs?.WarParty ?? 0.5;
-        double v = SR.AppetiteBase;
-        b?.Base("Any crown's quarrels with its neighbours", SR.AppetiteBase);
+        double e = cs?.Elite ?? 0, m = cs?.Land ?? 0, f = cs?.Fiscal ?? 0;
+        double v = STR.AppetiteBase;
+        b?.Base("Any crown's quarrels with its neighbours (the rate ai_war_chance was set at)", STR.AppetiteBase);
         void Term(string label, double x) { v += x; if (x != 0) b?.Add(label, x); }
-        Term($"Squeezed and crowded lords want war (elite pressure {Breakdown.Num(e, 2)})", SR.AppetiteElite * e);
-        Term($"Land hunger (land pressure {Breakdown.Num(m, 2)})", SR.AppetiteLand * m);
-        Term($"The treasury cannot pay (fiscal pressure {Breakdown.Num(f, 2)})", SR.AppetiteFiscal * f);
-        if (LordsOf(c).Count > 0)
-            Term($"War party: {Breakdown.Num(party * 100, 0)}% of the lords' strength would back a war", SR.AppetiteWarParty * (party - 0.5));
-        Term($"The towns' trade is choked (trade pressure {Breakdown.Num(t, 2)})", SR.AppetiteTrade * t);
+        Term($"Squeezed and crowded lords want war (elite pressure {Breakdown.Num(e, 2)})", STR.AppetiteElite * e);
+        Term($"Land hunger (land pressure {Breakdown.Num(m, 2)})", STR.AppetiteLand * m);
+        Term($"The treasury cannot pay (fiscal pressure {Breakdown.Num(f, 2)})", STR.AppetiteFiscal * f);
         var ruler = RulerOf(c);
         if (ruler != null && !State.Countries[c].Minority)
         {
@@ -380,13 +377,13 @@ public sealed partial class Simulation
             if (amb != 0)
             {
                 double pi = Personalness(c, PersonalFunction.War);
-                double x = SR.TraitColour * pi * amb;
+                double x = STR.TraitColour * pi * amb;
                 v *= 1 + x;
                 b?.Pct($"The {(amb > 0 ? "ambitious" : "content")} king (as far as his person weighs in war, {Breakdown.Num(pi, 2)})", x);
             }
         }
-        double clamped = Math.Clamp(v, SR.AppetiteMin, SR.AppetiteMax);
-        if (clamped != v) b?.Note($"Bounded to {Breakdown.Num(SR.AppetiteMin, 2)}–{Breakdown.Num(SR.AppetiteMax, 2)}");
+        double clamped = Math.Clamp(v, STR.AppetiteMin, STR.AppetiteMax);
+        if (clamped != v) b?.Note($"Bounded to {Breakdown.Num(STR.AppetiteMin, 2)}–{Breakdown.Num(STR.AppetiteMax, 2)}");
         return clamped;
     }
 
@@ -398,12 +395,12 @@ public sealed partial class Simulation
     {
         var cs = StructuresIfAny(c);
         double e = cs?.Elite ?? 0, f = cs?.Fiscal ?? 0;
-        double raw = 1 + SR.RatioFiscal * f - SR.RatioElite * e;
-        double v = Math.Clamp(raw, SR.RatioMin, SR.RatioMax);
+        double raw = 1 + STR.RatioFiscal * f - STR.RatioElite * e;
+        double v = Math.Clamp(raw, STR.RatioMin, STR.RatioMax);
         b?.Base("Odds wanted", 1);
-        if (f > 0.005) b?.Add($"The treasury cannot afford a long war (fiscal pressure {Breakdown.Num(f, 2)})", SR.RatioFiscal * f);
-        if (e > 0.005) b?.Add($"The lords will take their chances (elite pressure {Breakdown.Num(e, 2)})", -SR.RatioElite * e);
-        if (v != raw) b?.Note($"Bounded to {Breakdown.Num(SR.RatioMin, 1)}–{Breakdown.Num(SR.RatioMax, 1)}");
+        if (f > 0.005) b?.Add($"The treasury cannot afford a long war (fiscal pressure {Breakdown.Num(f, 2)})", STR.RatioFiscal * f);
+        if (e > 0.005) b?.Add($"The lords will take their chances (elite pressure {Breakdown.Num(e, 2)})", -STR.RatioElite * e);
+        if (v != raw) b?.Note($"Bounded to {Breakdown.Num(STR.RatioMin, 1)}–{Breakdown.Num(STR.RatioMax, 1)}");
         return v;
     }
 
@@ -414,7 +411,7 @@ public sealed partial class Simulation
     public double WarCaseFactor(int c, int target, ConsentCheck consent, Breakdown? b = null)
     {
         double lambda = 1 - consent.CrownShare;
-        double pull = LordsOf(c).Count > 0 ? SR.LordsPull * lambda * (consent.Support - 0.5) : 0;
+        double pull = LordsOf(c).Count > 0 ? STR.LordsPull * lambda * (consent.Support - 0.5) : 0;
         double share = TradeShareWith(c, target);
         double trade = -Math.Min(0.8, 4 * share) * 0.5;
         double v = (1 + pull) * (1 + trade);
@@ -439,9 +436,9 @@ public sealed partial class Simulation
         if (CannotDeclareWar(c, n, aim, provinces) is { } why) { o.Refusal = why; return o; }
         bool just = !truce && IsJustified(c, n, aim, provinces);
         o.Just = just;
-        if (!just && appetite < SR.UnjustAppetite)
+        if (!just && appetite < STR.UnjustAppetite)
         {
-            o.Refusal = $"No just cause, and the realm's appetite for war ({Breakdown.Num(appetite, 2)}) is below {Breakdown.Num(SR.UnjustAppetite, 2)}";
+            o.Refusal = $"No just cause, and the realm's appetite for war ({Breakdown.Num(appetite, 2)}) is below {Breakdown.Num(STR.UnjustAppetite, 2)}";
             return o;
         }
         var (atts, defs) = ExpectedAllies(c, n, just);
@@ -507,7 +504,7 @@ public sealed partial class Simulation
         if (check.Support >= check.Needed) return;
         string reason = $"Dragged into a war with {CountryName(target)}";
         foreach (var p in check.Parties)
-            if (p.Kind == GroupKind.Lord && !p.Agrees && LordById(p.Id) is { } l) Remember(l, reason, SR.AgainstWillMemory);
+            if (p.Kind == GroupKind.Lord && !p.Agrees && LordById(p.Id) is { } l) Remember(l, reason, STR.AgainstWillMemory);
         RealmVersion++;
     }
 
@@ -526,15 +523,15 @@ public sealed partial class Simulation
         if (b == null && hurdleMonth.TryGetValue(c, out var hit) && hit.Month == month) return hit.V;
         if (TotalDebt(c) <= 0)
         {
-            b?.Base($"No debts: idle treasure, so anything returning {Breakdown.Num(SR.BuildFloor * 100, 1)}% a year pays", SR.BuildFloor);
-            if (b == null) hurdleMonth[c] = (month, SR.BuildFloor);
-            return SR.BuildFloor;
+            b?.Base($"No debts: idle treasure, so anything returning {Breakdown.Num(STR.BuildFloor * 100, 1)}% a year pays", STR.BuildFloor);
+            if (b == null) hurdleMonth[c] = (month, STR.BuildFloor);
+            return STR.BuildFloor;
         }
         var offer = BestOffer(c, voluntaryOnly: true);
         double rate = offer?.Rate ?? D.MaxRate;
-        double v = Math.Max(SR.BuildFloor, SR.BuildHurdle * rate);
-        b?.Base(offer != null ? $"{Breakdown.Num(SR.BuildHurdle * 100, 0)}% of the {Breakdown.Num(rate * 100, 1)}% {offer.Name} ask" :
-                                $"{Breakdown.Num(SR.BuildHurdle * 100, 0)}% of the dearest rate ({Breakdown.Num(rate * 100, 1)}%): no one will lend", v);
+        double v = Math.Max(STR.BuildFloor, STR.BuildHurdle * rate);
+        b?.Base(offer != null ? $"{Breakdown.Num(STR.BuildHurdle * 100, 0)}% of the {Breakdown.Num(rate * 100, 1)}% {offer.Name} ask" :
+                                $"{Breakdown.Num(STR.BuildHurdle * 100, 0)}% of the dearest rate ({Breakdown.Num(rate * 100, 1)}%): no one will lend", v);
         if (b == null) hurdleMonth[c] = (month, v);
         return v;
     }
@@ -558,8 +555,8 @@ public sealed partial class Simulation
             var (party, target) = WarPartyOf(c);
             cs.WarParty = party;
             if (lords.Count == 0) { cs.WarPartyYears = 0; continue; }
-            if (AtWarAny(c) || cs.WarParty < SR.WillNotFightShare) { cs.WarPartyYears = 0; continue; }
-            if (++cs.WarPartyYears < SR.WillNotFightYears) continue;
+            if (AtWarAny(c) || cs.WarParty < STR.WillNotFightShare) { cs.WarPartyYears = 0; continue; }
+            if (++cs.WarPartyYears < STR.WillNotFightYears) continue;
             foreach (int id in lords)
             {
                 var l = State.Realm.Lords[id];
@@ -568,8 +565,8 @@ public sealed partial class Simulation
                 const string reason = "The king will not fight";
                 LordMemory? m = null;
                 foreach (var x in l.Memories) if (x.Reason == reason) { m = x; break; }
-                if (m == null) Remember(l, reason, SR.WillNotFightMemory);
-                else { m.Value = SR.WillNotFightMemory; m.Day = State.Day; }
+                if (m == null) Remember(l, reason, STR.WillNotFightMemory);
+                else { m.Value = STR.WillNotFightMemory; m.Day = State.Day; }
             }
         }
     }
@@ -622,19 +619,12 @@ public sealed partial class Simulation
     readonly Dictionary<(int, int), (int Day, double V)> tiredCache = new();
 
     /// <summary>
-    /// "The realm is tired": peace willingness from those who fight and pay. S is the share of the lords' strength
-    /// that would fight on; the term is 0 while at least half would, up to <c>peace_tired</c> when none would, and
-    /// grows over the war's first <c>tired_months</c> (grievances take a campaign or two to tell).
+    /// "The realm is tired" (structures.md §4): peace willingness from those who fight and pay, <c>peace_tired</c>·(1 − S),
+    /// S the share of the lords' strength that would fight on. As S falls, contingents go home and grants fail.
     /// </summary>
     public double RealmTired(int c, int enemy, Breakdown? b = null)
     {
         if (LordsOf(c).Count == 0) return 0;
-        War? war = null;
-        foreach (var x in State.Wars)
-            if (SideOf(x, c) != 0 && SideOf(x, enemy) == -SideOf(x, c)) { war = x; break; }
-        double months = war != null ? (State.Day - war.StartDay) / 30.0 : SR.TiredMonths;
-        double grown = Math.Clamp(months / SR.TiredMonths, 0, 1);
-        if (grown <= 0) return 0;
         double s;
         // A breakdown (the UI) asks with reasons, which reads the lords' loyalty without refreshing any record of it.
         if (b != null) s = WhoMustAgree(c, ConsentAct.Peace, enemy, reasons: true).Support;
@@ -644,9 +634,8 @@ public sealed partial class Simulation
             s = WhoMustAgree(c, ConsentAct.Peace, enemy, reasons: false).Support;
             tiredCache[(c, enemy)] = (State.Day, s);
         }
-        double v = SR.PeaceTired * 2 * Math.Max(0, 0.5 - s) * grown;
-        if (v > 0) b?.Add($"The realm is tired: only {Breakdown.Num(s * 100, 0)}% of the lords' strength would fight on" +
-                          (grown < 1 ? $" ({Breakdown.Num(months, 0)} of {Breakdown.Num(SR.TiredMonths, 0)} months)" : ""), v);
+        double v = STR.PeaceTired * (1 - s);
+        if (v > 0) b?.Add($"The realm is tired: {Breakdown.Num(s * 100, 0)}% of the lords' strength would fight on", v);
         return v;
     }
 }

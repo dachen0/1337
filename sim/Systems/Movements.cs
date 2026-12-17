@@ -22,7 +22,7 @@ public sealed partial class Simulation
     /// (1 + organisation), at most 1.
     /// </summary>
     public double LeaderEmergenceChance(double strength, double threshold, double organisation) =>
-        threshold <= 0 ? 0 : Math.Clamp(SR.LeaderEmergence * strength / threshold * (1 + organisation), 0, 1);
+        threshold <= 0 ? 0 : Math.Clamp(STR.LeaderEmergence * strength / threshold * (1 + organisation), 0, 1);
 
     /// <summary>
     /// A leader raised by a movement ("rural", "urban", "faction"): drawn from the movement's backgrounds by their
@@ -40,7 +40,7 @@ public sealed partial class Simulation
                 if (g.Size > best) { best = g.Size; culture = g.Culture; religion = g.Religion; }
         }
         var leader = Generator.FoundHouse(country, 25, 45, culture, religion);
-        if (SR.Backgrounds.TryGetValue(bg, out var def))
+        if (STR.Backgrounds.TryGetValue(bg, out var def))
         {
             foreach (var (trait, chance) in def.Traits)
                 if (Data.Traits.TryGet(trait, out var td) && !leader.Has(trait) && !Conflicts(leader, td) && Rng.Chance(chance))
@@ -57,7 +57,7 @@ public sealed partial class Simulation
 
     string PickBackground(string movement)
     {
-        if (!SR.LeaderBackgrounds.TryGetValue(movement, out var shares) || shares.Count == 0) return "gentry";
+        if (!STR.LeaderBackgrounds.TryGetValue(movement, out var shares) || shares.Count == 0) return "gentry";
         double total = 0;
         foreach (var (_, w) in shares) total += Math.Max(0, w);
         double x = Rng.NextDouble() * total;

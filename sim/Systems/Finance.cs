@@ -118,11 +118,11 @@ public sealed partial class Simulation
         if (g != null)
         {
             double pi = Personalness(c, PersonalFunction.Revenue); // the person's weight (Institutions.cs)
-            double d = SkillOf(g, Skill.Governance) - CR.Generation.SkillMean;
+            double d = AbilityPoints(g, AbilityUse.CourtCost); // the one read (Institutions.cs, PLAN §5.12)
             if (d != 0 && D.CourtPerGovernance != 0)
             {
                 factor += D.CourtPerGovernance * d * pi;
-                b?.Pct($"Governance of {NameOf(g)} ({SkillOf(g, Skill.Governance)})", D.CourtPerGovernance * d * pi);
+                b?.Pct($"Governance of {NameOf(g)} ({Breakdown.Signed(d, 0)} from the mean)", D.CourtPerGovernance * d * pi);
             }
             factor += TraitFactor(g, D.CourtTraits, b, pi);
         }
@@ -259,8 +259,8 @@ public sealed partial class Simulation
         var g = Governor(c);
         if (g != null)
         {
-            int gov = SkillOf(g, Skill.Governance);
-            Add($"Governance of {NameOf(g)} ({gov})", D.GovernancePremium * (gov - CR.Generation.SkillMean) * pi);
+            double gov = AbilityPoints(g, AbilityUse.Credit); // the one read (Institutions.cs, PLAN §5.12)
+            Add($"Governance of {NameOf(g)} ({Breakdown.Signed(gov, 0)} from the mean)", D.GovernancePremium * gov * pi);
         }
         if (f.Repaid > 0)
             Add($"Record of repaid loans ({Breakdown.Num(f.Repaid, 0)} gold)", -Math.Min(D.MaxHistoryDiscount, D.HistoryDiscount * f.Repaid / AnnualRevenue(c)));

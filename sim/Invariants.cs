@@ -101,7 +101,7 @@ public sealed partial class Simulation
             if (i > 0 && dip0.Suspended[i - 1].Id >= w.Id) Bad($"{what}: suspended wars not sorted by id");
             if (!warIds.Add(w.Id)) Bad($"{what}: also among the wars being fought, or listed twice");
             if (!w.Suspended) Bad($"{what}: no truce date");
-            if (IsRising(w)) Bad($"{what}: a rising may not be suspended by a truce");
+            if (IsRising(w)) Bad($"{what}: a rising for redress or independence may not be suspended by a truce (a war for the throne may)");
             if (w.Attackers.Count == 0 || w.Defenders.Count == 0) Bad($"{what}: a side is empty");
             var seen = new HashSet<int>();
             foreach (int c in w.Attackers.Concat(w.Defenders))
@@ -197,6 +197,7 @@ public sealed partial class Simulation
         if (SeaOn) CheckSeaInvariants(Bad); // the sea (Sea.cs)
         CheckRealmInvariants(Bad);
         CheckStructuresInvariants(Bad);
+        CheckSuccessionInvariants(Bad);
         return problems;
     }
 }

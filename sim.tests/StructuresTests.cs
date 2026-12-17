@@ -185,14 +185,14 @@ public class StructuresTests
         sim.State.PlayerCountry = c;
         Assert.True(sim.Execute(new DeclareWarCmd(c, target)).Ok);
         var war = sim.State.Wars.First(x => x.Attacker == c);
-        war.StartDay -= 3 * 365; // grievances take a campaign or two to tell
         var before = new Breakdown();
         double calm = sim.Willingness(c, war, before);
         foreach (int id in sim.LordsOf(c)) sim.Remember(sim.State.Realm.Lords[id], "Test: hates the war", -200);
         var after = new Breakdown();
         double tired = sim.Willingness(c, war, after);
-        Assert.Contains(after.Lines, l => l.Label.StartsWith("The realm is tired"));
-        Assert.True(tired >= calm + sim.Data.Structures.PeaceTired * 0.9);
+        // No lord would fight on: the term is at its full weight, 40·(1 − 0).
+        Assert.Contains(after.Lines, l => l.Label.StartsWith("The realm is tired") && l.Value >= sim.Data.Structures.PeaceTired * 0.99);
+        Assert.True(tired > calm);
     }
 
     [Fact]
@@ -246,6 +246,27 @@ public class StructuresTests
         double Mean(string type) => sim.State.Countries.Where(c => c.Alive && sim.RealmOf(c.Id).Type == type).Select(c => sim.Personalness(c.Id)).DefaultIfEmpty(double.NaN).Average();
         Assert.True(Mean("household") > Mean("feudal"));
         Assert.True(Mean("feudal") > Mean("parliamentary"));
+    }
+
+    [Fact]
+    public void WarOptionsAndConsentChangeNothing()
+    {
+        // Other systems (conquest prospects, the court's councillors) call the war-option scoring as a probe.
+        var sim = Simulation.NewGame(w.Data, 6);
+        Run(sim, 400);
+        string before = SaveGame.StateHash(sim.State);
+        foreach (var c in sim.State.Countries.Where(x => x.Alive).Take(60))
+        {
+            var options = sim.WarOptions(c.Id);
+            foreach (var o in options.Take(3))
+            {
+                var b = new Breakdown();
+                if (o.Refusal == null) sim.WarOptionOn(c.Id, o.Target, o.Aim, o.Provinces, sim.WarAppetite(c.Id), sim.WarRatioFactor(c.Id), sim.Strength(c.Id), b);
+                sim.WhoMustAgree(c.Id, ConsentAct.War, o.Target);
+            }
+            sim.WhoMustAgree(c.Id, ConsentAct.Loan);
+        }
+        Assert.Equal(before, SaveGame.StateHash(sim.State));
     }
 
     [Fact]

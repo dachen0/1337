@@ -34,6 +34,7 @@ public sealed partial class GameData
     public readonly Registry<PrivilegeDef> Privileges = new("privilege");
     public RealmRules Realm = new();
     public StructuresRules Structures = new();
+    public SuccessionWarRules Succession = new();
     public CharacterScenario ScenarioCharacters = new();
     public readonly Dictionary<string, Dictionary<string, double>> StaticModifiers = new();
     public readonly Registry<DiseaseDef> Diseases = new("disease");
@@ -72,6 +73,7 @@ public sealed partial class GameData
         LoadRegistry(src, "common/privileges", g.Privileges, errors);
         g.Realm = RealmData.LoadRules(src, errors);
         g.Structures = StructuresData.LoadRules(src, errors);
+        g.Succession = SuccessionData.LoadRules(src, errors);
         LoadStaticModifiers(src, g.StaticModifiers, errors);
         LoadRegistry(src, "common/diseases", g.Diseases, errors);
         LoadRegistry(src, "common/market_goods", g.MarketGoods, errors);
@@ -312,6 +314,7 @@ public sealed partial class GameData
         MarketData.Validate(this, errors);
         RealmData.Validate(this, errors);
         StructuresData.Validate(this, errors);
+        SuccessionData.Validate(this, errors);
         ClimateDefinesCheck.Validate(Defines, errors);
     }
 

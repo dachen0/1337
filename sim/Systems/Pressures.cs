@@ -81,7 +81,7 @@ public sealed partial class Simulation
         double avg = l.Id < st.LordIncomeAvg.Count ? st.LordIncomeAvg[l.Id] : 0;
         if (mean <= 0 || avg <= 0) { b?.Note("No income reckoned yet"); return 0; }
         double x = Math.Clamp(1 - avg / mean, 0, 1);
-        b?.Add($"Real income {Breakdown.Num(avg, 2)} a month of late against its {Breakdown.Num(SR.MeanYears, 0)}-year mean {Breakdown.Num(mean, 2)} (interim: until wages give the lords' rent trend)", x);
+        b?.Add($"Real income {Breakdown.Num(avg, 2)} a month of late against its {Breakdown.Num(STR.MeanYears, 0)}-year mean {Breakdown.Num(mean, 2)} (interim: until wages give the lords' rent trend)", x);
         return x;
     }
 
@@ -148,7 +148,7 @@ public sealed partial class Simulation
             Array.Resize(ref st.Expected, np);
             Array.Resize(ref st.BurdenMean, np);
         }
-        double alpha = 1 / SR.MeanYears, s = first ? 1 : SR.Smoothing;
+        double alpha = 1 / STR.MeanYears, s = first ? 1 : STR.Smoothing;
         int n = State.Countries.Count;
         var landTerms = new double[n, 5];
         var pop = new double[n];
@@ -183,7 +183,7 @@ public sealed partial class Simulation
             if (!l.Alive || l.Reckoned < 0) continue;
             double real = LordRealIncome(l);
             double a = st.LordIncomeAvg[l.Id];
-            st.LordIncomeAvg[l.Id] = a <= 0 ? real : a + (real - a) / SR.RecentYears;
+            st.LordIncomeAvg[l.Id] = a <= 0 ? real : a + (real - a) / STR.RecentYears;
             squeeze[l.Id] = LordSqueeze(l);
             double m = st.LordIncomeMean[l.Id];
             st.LordIncomeMean[l.Id] = m <= 0 ? real : m + alpha * (real - m);
@@ -197,7 +197,7 @@ public sealed partial class Simulation
             if (!country.Alive) continue;
             var cs = StructuresOf(c);
             bool fresh = first || !cs.Known;
-            double sc = fresh ? 1 : SR.Smoothing;
+            double sc = fresh ? 1 : STR.Smoothing;
             EnsureTerms(cs);
             // Close the year's accounts (the deficit is judged on a whole year's).
             if (!first)
@@ -234,7 +234,7 @@ public sealed partial class Simulation
             if (exactions > 0)
             {
                 // Combined on top of the markets' terms: 1 − (1 − T)(1 − w·x).
-                double wx = Math.Min(0.999, SR.ExactionsWeight * exactions);
+                double wx = Math.Min(0.999, STR.ExactionsWeight * exactions);
                 double newT = 1 - (1 - rawT) * (1 - wx);
                 double added = newT - rawT;
                 cs.Terms[3][3] += added;
@@ -250,7 +250,7 @@ public sealed partial class Simulation
         if (marketT != null)
         {
             var ms = State.Markets!;
-            double ta = 1 / SR.SlumpYears, tolla = 1 / SR.MeanYears;
+            double ta = 1 / STR.SlumpYears, tolla = 1 / STR.MeanYears;
             for (int m = 0; m < ms.List.Count; m++)
             {
                 double mv = marketV[m];
@@ -261,7 +261,7 @@ public sealed partial class Simulation
         st.Year = Date.Year;
     }
 
-    double RevenueAlpha => 1 / SR.ErosionYears;
+    double RevenueAlpha => 1 / STR.ErosionYears;
 
     /// <summary>Monthly, from the economy: the crown's income and spending into the year's accounts.</summary>
     void AccountMonth(int c, double income, double expenses)
@@ -326,10 +326,10 @@ public sealed partial class Simulation
         var st = State.Structures;
         var ps = State.Provinces[p];
         double ration = Math.Max(0, ps.Ration);
-        double want = Math.Clamp(1 - ration / SR.WantRatio, 0, 1);
+        double want = Math.Clamp(1 - ration / STR.WantRatio, 0, 1);
         int peasants = PeasantClass;
         double landless = peasants >= 0 ? Math.Clamp(Jobs(p).UnemployedShare(peasants), 0, 1) : 0;
-        double dearth = Math.Clamp((ps.FoodPrice - 1) / SR.DearthSpan, 0, 1);
+        double dearth = Math.Clamp((ps.FoodPrice - 1) / STR.DearthSpan, 0, 1);
         double expected = !first && p < st.Expected.Length && st.Expected[p] > 0 ? st.Expected[p] : ration;
         double frustration = expected > 0 ? Math.Clamp((expected - ration) / expected, 0, 1) : 0;
         double burden = 0, take = 0, mean = 0;
@@ -337,18 +337,18 @@ public sealed partial class Simulation
         {
             take = Split(p).Take;
             mean = !first && p < st.BurdenMean.Length ? st.BurdenMean[p] : take;
-            burden = Math.Clamp((take - mean) / SR.BurdenSpan, 0, 1);
+            burden = Math.Clamp((take - mean) / STR.BurdenSpan, 0, 1);
         }
         Span<double> wx = stackalloc double[5];
-        wx[0] = SR.WantWeight * want;
-        wx[1] = SR.LandlessWeight * landless;
-        wx[2] = SR.DearthWeight * dearth;
-        wx[3] = SR.FrustrationWeight * frustration;
-        wx[4] = SR.BurdenWeight * burden;
+        wx[0] = STR.WantWeight * want;
+        wx[1] = STR.LandlessWeight * landless;
+        wx[2] = STR.DearthWeight * dearth;
+        wx[3] = STR.FrustrationWeight * frustration;
+        wx[4] = STR.BurdenWeight * burden;
         double total = Combine(wx, parts);
         if (b != null)
         {
-            b.Add($"Want: {Breakdown.Num(ration, 2)} rations a head against {Breakdown.Num(SR.WantRatio, 1)} (interim: rations until wages give a welfare ratio)", parts[0]);
+            b.Add($"Want: {Breakdown.Num(ration, 2)} rations a head against {Breakdown.Num(STR.WantRatio, 1)} (interim: rations until wages give a welfare ratio)", parts[0]);
             b.Add($"Landless: {Breakdown.Num(landless * 100, 1)}% of peasants without work", parts[1]);
             b.Add($"Dear bread: food at {Breakdown.Num(ps.FoodPrice, 2)}× normal", parts[2]);
             b.Add($"Hopes taken back: rations {Breakdown.Num(ration, 2)} against the {Breakdown.Num(expected, 2)} people are used to", parts[3]);
@@ -377,7 +377,7 @@ public sealed partial class Simulation
             w += strength;
             double x = squeezeByLord != null && id < squeezeByLord.Length ? squeezeByLord[id] : LordSqueeze(l);
             sq += strength * x;
-            if (l.Loyalty < SR.RivalryLoyalty) rival += strength;
+            if (l.Loyalty < STR.RivalryLoyalty) rival += strength;
             lordships++;
             sons += UnprovidedSons(l);
         }
@@ -392,23 +392,23 @@ public sealed partial class Simulation
             foreach (int p in ProvincesOf(c))
                 foreach (var g in State.Provinces[p].Pops)
                     if (g.Class == nobles) gentry += g.Size;
-        gentry = gentry * 1000 / SR.GentryPerAspirant;
+        gentry = gentry * 1000 / STR.GentryPerAspirant;
         aspirants = sons + gentry;
-        places = lordships + commands + lordships * SR.GentryPlacesPerLord;
+        places = lordships + commands + lordships * STR.GentryPlacesPerLord;
         double ratio = places > 0 ? aspirants / places : 0;
-        double crowding = Math.Clamp((ratio - 1) / SR.CrowdingSpan, 0, 1);
+        double crowding = Math.Clamp((ratio - 1) / STR.CrowdingSpan, 0, 1);
         var cs = StructuresIfAny(c);
         if (cs != null && b == null) { cs.Squeeze = squeeze; cs.Crowding = crowding; cs.Rivalry = rivalry; }
         Span<double> wx = stackalloc double[3];
-        wx[0] = SR.SqueezeWeight * squeeze;
-        wx[1] = SR.CrowdingWeight * crowding;
-        wx[2] = SR.RivalryWeight * rivalry;
+        wx[0] = STR.SqueezeWeight * squeeze;
+        wx[1] = STR.CrowdingWeight * crowding;
+        wx[2] = STR.RivalryWeight * rivalry;
         double total = Combine(wx, parts);
         if (b != null)
         {
             b.Add($"Squeezed incomes: the lords' real income {Breakdown.Num(squeeze * 100, 0)}% below their usual (by strength)", parts[0]);
             b.Add($"Crowding: {Breakdown.Num(aspirants, 0)} aspirants ({sons} unprovided sons, {Breakdown.Num(gentry, 0)} gentry) for {Breakdown.Num(places, 0)} places", parts[1]);
-            b.Add($"Rivalry: {Breakdown.Num(rivalry * 100, 0)}% of the lords' strength below loyalty {Breakdown.Num(SR.RivalryLoyalty, 0)}", parts[2]);
+            b.Add($"Rivalry: {Breakdown.Num(rivalry * 100, 0)}% of the lords' strength below loyalty {Breakdown.Num(STR.RivalryLoyalty, 0)}", parts[2]);
             if (lordships == 0) b.Note("No lords: the crown's own household holds the realm");
         }
         return total;
@@ -433,18 +433,18 @@ public sealed partial class Simulation
         double mean = cs != null && cs.RevenueMean > 0 && !fresh ? cs.RevenueMean : real;
         double erosion = mean > 0 ? Math.Clamp(1 - real / mean, 0, 1) : 0;
         Span<double> wx = stackalloc double[4];
-        wx[0] = SR.DebtWeight * Math.Clamp(debt / r / SR.DebtSpan, 0, 1);
-        wx[1] = SR.InterestWeight * Math.Clamp(interest / r / SR.InterestSpan, 0, 1);
-        wx[2] = SR.DeficitWeight * deficit;
-        wx[3] = SR.ErosionWeight * erosion;
+        wx[0] = STR.DebtWeight * Math.Clamp(debt / r / STR.DebtSpan, 0, 1);
+        wx[1] = STR.InterestWeight * Math.Clamp(interest / r / STR.InterestSpan, 0, 1);
+        wx[2] = STR.DeficitWeight * deficit;
+        wx[3] = STR.ErosionWeight * erosion;
         double total = Combine(wx, parts);
         if (b != null)
         {
-            b.Add($"Debt: {Breakdown.Num(debt, 0)} gold, {Breakdown.Num(debt / r, 2)} years of revenue (full at {Breakdown.Num(SR.DebtSpan, 0)})", parts[0]);
+            b.Add($"Debt: {Breakdown.Num(debt, 0)} gold, {Breakdown.Num(debt / r, 2)} years of revenue (full at {Breakdown.Num(STR.DebtSpan, 0)})", parts[0]);
             b.Add($"Interest: {Breakdown.Num(interest, 1)} gold a year, {Breakdown.Num(100 * interest / r, 0)}% of revenue", parts[1]);
             b.Add(months > 0 ? $"Deficit: spent {Breakdown.Num(yExpenses, 0)} against an income of {Breakdown.Num(yIncome, 0)} over the last {months} months"
                              : "Deficit: no year's accounts yet", parts[2]);
-            b.Add($"Erosion: real revenue {Breakdown.Num(real, 0)} against its {Breakdown.Num(SR.ErosionYears, 0)}-year mean {Breakdown.Num(mean, 0)}", parts[3]);
+            b.Add($"Erosion: real revenue {Breakdown.Num(real, 0)} against its {Breakdown.Num(STR.ErosionYears, 0)}-year mean {Breakdown.Num(mean, 0)}", parts[3]);
         }
         return total;
     }
@@ -500,10 +500,10 @@ public sealed partial class Simulation
             double mean = !first && st.TradeMean[m] > 0 ? st.TradeMean[m] : v;
             double slump = mean > 0 ? Math.Clamp(1 - v / mean, 0, 1) : 0;
             double toll = ms.List[m].Toll, tollMean = first ? toll : st.TollMean[m];
-            double tolls = Math.Clamp((toll - tollMean) / SR.TollsSpan, 0, 1);
-            wx[0] = SR.SlumpWeight * slump;
-            wx[1] = SR.TollsWeight * tolls;
-            wx[2] = SR.WarTradeWeight * warShare[m];
+            double tolls = Math.Clamp((toll - tollMean) / STR.TollsSpan, 0, 1);
+            wx[0] = STR.SlumpWeight * slump;
+            wx[1] = STR.TollsWeight * tolls;
+            wx[2] = STR.WarTradeWeight * warShare[m];
             wx[3] = 0;
             t[m] = Combine(wx, parts);
             for (int i = 0; i < 4; i++) terms[m, i] = parts[i];
@@ -546,7 +546,7 @@ public sealed partial class Simulation
     {
         var cs = StructuresIfAny(c);
         if (cs == null || !cs.Known || cs.Terms.Length != 4) { b.Note("Not reckoned yet: pressures are reckoned each 1 January"); return 0; }
-        double s = SR.Smoothing;
+        double s = STR.Smoothing;
         int i = (int)k;
         double v = Pressure(c, k);
         double raw = 0;
@@ -619,7 +619,7 @@ public sealed partial class Simulation
     {
         Span<double> parts = stackalloc double[5];
         double raw = LandTerms(p, parts, b);
-        b.Note($"Reckoned on 1 January: {Breakdown.Num(LandPressure(p), 2)} (it moves {Breakdown.Num(SR.Smoothing * 100, 0)}% of the way each year)");
+        b.Note($"Reckoned on 1 January: {Breakdown.Num(LandPressure(p), 2)} (it moves {Breakdown.Num(STR.Smoothing * 100, 0)}% of the way each year)");
         return raw;
     }
 
@@ -647,7 +647,7 @@ public sealed partial class Simulation
             foreach (double d in cs.Depth)
                 if (!Share(d)) { bad($"structures: {State.Countries[c].Tag} institution depth {d}"); break; }
             double pi = Personalness(c);
-            if (!(pi >= SR.PersonalnessMin - 1e-9 && pi <= 1 + 1e-9)) bad($"structures: {State.Countries[c].Tag} personalness {pi}");
+            if (!(pi >= STR.PersonalnessMin - 1e-9 && pi <= 1 + 1e-9)) bad($"structures: {State.Countries[c].Tag} personalness {pi}");
         }
     }
 

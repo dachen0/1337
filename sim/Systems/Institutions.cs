@@ -10,6 +10,12 @@ public enum PersonalFunction { General = 0, War = 1, Revenue = 2, Justice = 3, D
 public enum Institution { Administration = 0, Assembly = 1, Justice = 2, Credit = 3, Standing = 4 }
 
 /// <summary>
+/// What a person's ability is read for (<see cref="Simulation.AbilityPoints"/>): the court's cost, the lenders' view of
+/// the crown, the grip of its officers, the king's handling of each lord, the electors' view of a candidate.
+/// </summary>
+public enum AbilityUse { CourtCost, Credit, Grip, Handling, Election }
+
+/// <summary>
 /// Institutions as practices that deepen by use, and personalness π: how much the ruler's person weighs in each
 /// function of rule (docs/design/structures.md §5–6, R§1.2, R§4). π = (1 − C)(1 − 0.5·A), with C the constraint
 /// (an assembly that must consent to taxes, or standing councils) and A the depth of administration. Every channel by
@@ -24,7 +30,7 @@ public enum Institution { Administration = 0, Assembly = 1, Justice = 2, Credit 
 /// </remarks>
 public sealed partial class Simulation
 {
-    StructuresRules SR => Data.Structures;
+    StructuresRules STR => Data.Structures;
 
     /// <summary>
     /// The places a ruler's or regent's person enters a formula, each scaled by the π of its function (for the audit
@@ -58,7 +64,7 @@ public sealed partial class Simulation
     public RealmStructure RealmStructureOf(int c)
     {
         string type = c >= 0 && c < State.Realm.Countries.Count ? State.Realm.Countries[c].Type : "";
-        return SR.RealmTypes.TryGetValue(type, out var rs) ? rs : DefaultStructure;
+        return STR.RealmTypes.TryGetValue(type, out var rs) ? rs : DefaultStructure;
     }
 
     static readonly RealmStructure DefaultStructure = new();
@@ -84,7 +90,7 @@ public sealed partial class Simulation
     {
         double d = depth ?? InstitutionDepth(c, i);
         string? best = null; double at = -1;
-        if (SR.Thresholds.TryGetValue(StructuresData.Institutions[(int)i], out var t))
+        if (STR.Thresholds.TryGetValue(StructuresData.Institutions[(int)i], out var t))
             foreach (var (name, v) in t)
                 if (d >= v && v > at) { at = v; best = name; }
         return best;
@@ -118,10 +124,10 @@ public sealed partial class Simulation
                 foreach (int p in ProvincesOf(c)) if (State.Provinces[p].Holder < 0) domain += CrownRevenue(p);
                 double all = Math.Max(1e-6, country.LastIncome);
                 double share = Math.Clamp(domain / all, 0, 1);
-                double officers = Math.Clamp(DomainYield(c) / SR.SalariedYield, 0, 1);
-                double u = Math.Min(SR.AdministrationUseCap, share * officers);
+                double officers = Math.Clamp(DomainYield(c) / STR.SalariedYield, 0, 1);
+                double u = Math.Min(STR.AdministrationUseCap, share * officers);
                 b?.Add($"Domain revenue {Breakdown.Num(share * 100, 0)}% of the crown's, {Breakdown.Num(officers * 100, 0)}% of it through its own officers" +
-                       (share * officers > SR.AdministrationUseCap ? $" (capped at {Breakdown.Num(SR.AdministrationUseCap, 2)}: the know-how of the age)" : ""), u);
+                       (share * officers > STR.AdministrationUseCap ? $" (capped at {Breakdown.Num(STR.AdministrationUseCap, 2)}: the know-how of the age)" : ""), u);
                 return u;
             }
             case Institution.Assembly:
@@ -129,8 +135,8 @@ public sealed partial class Simulation
                 if (!RealmStructureOf(c).TaxConsent) { b?.Note("Taxes need no consent in this realm: no assembly is asked"); return 0; }
                 var cs = StructuresIfAny(c);
                 double asks = (cs?.ConsentAsks ?? 0) * 10;
-                double u = Math.Clamp(asks / SR.AssemblyAsksPerDecade, 0, 1);
-                b?.Add($"Asked the lords' consent about {Breakdown.Num(asks, 1)} times a decade (full use at {Breakdown.Num(SR.AssemblyAsksPerDecade, 0)})", u);
+                double u = Math.Clamp(asks / STR.AssemblyAsksPerDecade, 0, 1);
+                b?.Add($"Asked the lords' consent about {Breakdown.Num(asks, 1)} times a decade (full use at {Breakdown.Num(STR.AssemblyAsksPerDecade, 0)})", u);
                 return u;
             }
             case Institution.Justice:
@@ -139,9 +145,9 @@ public sealed partial class Simulation
                 foreach (int p in ProvincesOf(c))
                 {
                     n++;
-                    if (State.Provinces[p].Buildings.Contains(SR.RoyalCourt)) courts++;
+                    if (State.Provinces[p].Buildings.Contains(STR.RoyalCourt)) courts++;
                 }
-                double u = n > 0 ? Math.Clamp(SR.JusticeUseScale * courts / n, 0, 1) : 0;
+                double u = n > 0 ? Math.Clamp(STR.JusticeUseScale * courts / n, 0, 1) : 0;
                 b?.Add($"Royal courts in {courts} of {n} provinces", u);
                 return u;
             }
@@ -163,7 +169,7 @@ public sealed partial class Simulation
                 double pop = 0;
                 foreach (int p in ProvincesOf(c)) pop += TotalPop(p);
                 double per1000 = pop > 0 ? men / pop : 0; // pop is in thousands
-                double u = Math.Clamp(per1000 / SR.StandingPer1000, 0, 1);
+                double u = Math.Clamp(per1000 / STR.StandingPer1000, 0, 1);
                 if (AtWarAny(c)) u = Math.Min(u, 0.5);
                 b?.Add($"Crown men under arms: {Breakdown.Num(per1000, 1)} per 1,000 people{(AtWarAny(c) ? " (at war: counted to half)" : "")}", u);
                 return u;
@@ -196,8 +202,8 @@ public sealed partial class Simulation
         {
             double u = InstitutionUse(c, (Institution)i);
             double d = cs.Depth[i];
-            double decay = SR.DepthDecay.GetValueOrDefault(StructuresData.Institutions[i]);
-            d += SR.DepthGrowth * u * (1 - d) - decay * d * (1 - u);
+            double decay = STR.DepthDecay.GetValueOrDefault(StructuresData.Institutions[i]);
+            d += STR.DepthGrowth * u * (1 - d) - decay * d * (1 - u);
             cs.Depth[i] = Math.Clamp(d, 0, 1);
         }
         cs.Personalness = Personalness(c);
@@ -230,8 +236,8 @@ public sealed partial class Simulation
             if (j > 0) b?.Pct($"Judges with life or bought seats decide regardless (justice {Breakdown.Num(InstitutionDepth(c, Institution.Justice), 2)})", -j);
             pi *= 1 - j;
         }
-        double clamped = Math.Clamp(pi, SR.PersonalnessMin, 1);
-        if (clamped != pi) b?.Note($"At least {Breakdown.Num(SR.PersonalnessMin, 2)}: a ruler always matters a little");
+        double clamped = Math.Clamp(pi, STR.PersonalnessMin, 1);
+        if (clamped != pi) b?.Note($"At least {Breakdown.Num(STR.PersonalnessMin, 2)}: a ruler always matters a little");
         return clamped;
     }
 
@@ -242,6 +248,26 @@ public sealed partial class Simulation
     public double SkillZ(Character ch, int skill) =>
         (SkillOf(ch, skill) - CR.Generation.SkillMean) / Math.Max(0.1, CR.Generation.SkillSpread);
 
+    // ------------------------------------------------------------------ abilities by use (PLAN §5.12 seam)
+
+    /// <summary>
+    /// The one read of a person's ability for each use the structures route through personalness. PLAN §5.12 replaces
+    /// the three skills with aptitudes, knowledge by field and ties: each use moves here to the fact it stands for
+    /// (accounts and finance for the court and credit, knowledge of the court and its people for handling and
+    /// elections), and nothing else changes. The ruler's country modifiers read skills in one place too
+    /// (<c>AddSkillMods</c>, Characters.cs); commanders are the battles system's.
+    /// </summary>
+    public double AbilityPoints(Character ch, AbilityUse use) => SkillOf(ch, SkillFor(use)) - CR.Generation.SkillMean;
+
+    /// <summary><see cref="AbilityPoints"/> in standard deviations.</summary>
+    public double AbilityZ(Character ch, AbilityUse use) => AbilityPoints(ch, use) / Math.Max(0.1, CR.Generation.SkillSpread);
+
+    static int SkillFor(AbilityUse use) => use switch
+    {
+        AbilityUse.Handling or AbilityUse.Election => Skill.Statecraft,
+        _ => Skill.Governance,
+    };
+
     /// <summary>
     /// How present the king is to a lord (structures.md §5): 1 at court or nearby, down to presence_far for a seat
     /// far from every crown seat. Interim until orders and news (visits, the court's travels) exist: distance stands in.
@@ -249,10 +275,10 @@ public sealed partial class Simulation
     public double Presence(Lord l)
     {
         double d = l.CapitalDays;
-        if (d <= SR.PresenceNearDays) return 1;
-        if (d >= SR.PresenceFarDays) return SR.PresenceFar;
-        double t = (d - SR.PresenceNearDays) / (SR.PresenceFarDays - SR.PresenceNearDays);
-        return 1 - t * (1 - SR.PresenceFar);
+        if (d <= STR.PresenceNearDays) return 1;
+        if (d >= STR.PresenceFarDays) return STR.PresenceFar;
+        double t = (d - STR.PresenceNearDays) / (STR.PresenceFarDays - STR.PresenceNearDays);
+        return 1 - t * (1 - STR.PresenceFar);
     }
 
     /// <summary>Function of a ruler's country modifier by its key (tax and building: revenue; morale and combat: war).</summary>

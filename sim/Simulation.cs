@@ -202,6 +202,7 @@ public sealed partial class Simulation
             case EventKind.BusinessDecides: OnBusinessDecides(e.A); break;
             case EventKind.LordThink: RunTimed("realm_lords", e.A, OnLordThink); break;
             case EventKind.GripRecompute: RunTimed("realm_crowns", e.A, OnRealmMonth); break;
+            case EventKind.ContestDecides: OnContestDecides(e.A); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }
@@ -220,6 +221,7 @@ public sealed partial class Simulation
         Run("stray_control", FixStrayControl);
         Run("characters", MonthlyCharacters);
         Run("diplomacy", MonthlyDiplomacy);
+        Run("succession", MonthlySuccession);
     }
 
     void YearlyUpdate()

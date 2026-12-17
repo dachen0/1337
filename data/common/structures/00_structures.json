@@ -42,38 +42,38 @@
   "exactions_weight": 0.6,        // forced loans and town aids: needs towns (not yet)
 
   // ------------------------------------------------------------------ where pressures act (§2)
-  "loyalty_squeezed": -15,        // design −20·Squeeze; −15 keeps armed crises in range (structures.md "As implemented")
+  "loyalty_squeezed": -20,        // structures.md §2 (the owner's design value; no research rate yet)
   "loyalty_unprovided_son": -3, "loyalty_unprovided_cap": -12,
-  "loyalty_favour_dried": -7,     // design −10·F; crowns now start in debt and at war, so F runs higher
+  "loyalty_favour_dried": -10,    // structures.md §2 (design value)
   "backing_plunder": 25,
   "backing_younger_son": 4, "backing_younger_cap": 12,
-  "peace_tired": 40,              // "The realm is tired" = 40 × 2 × (0.5 − S) while under half the lords would fight on
-  "tired_months": 24,             // ... growing over the war's first two years (design: 40·(1 − S); see "As implemented")
-  "against_will_memory": -6,      // lords dragged into a war they opposed (a memory, fading like any other)
+  "peace_tired": 40,              // "The realm is tired" = 40·(1 − S), structures.md §4 (design value)
+  "against_will_memory": -8,      // lords dragged into a war they opposed: a grievance memory, fading like the realm's others
+                                  // (no research rate: stands for the refusals and petitions of an unwilling nobility)
   "will_not_fight_memory": -3,    // "The king will not fight": squeezed lords of a crown that stays at peace
   "will_not_fight_share": 0.6,
   "will_not_fight_years": 3,
 
   // ------------------------------------------------------------------ the war appetite (§4; replaces aggressiveness)
-  // war chance a month = ai_war_chance × appetite; appetite = base + elite·E + land·M̄ + fiscal·F + war party + trade.
-  // Calibrated so that the mean appetite at the start is about 1 (the old mean temperament) and wars per decade do not fall.
-  "appetite_base": 1.05,
+  // war chance a month = ai_war_chance × appetite; appetite = base + elite·E + land·M̄ + fiscal·F (structures.md §4,
+  // the interim formula's weights). Base 1: the mean of the old temperament (uniform 0.5–1.5), at which diplomacy set
+  // ai_war_chance against Brecke's wars per decade; the design's 0.5 was never calibrated. Not turned to fit a row.
+  "appetite_base": 1.0,
   "appetite_elite": 1.0,
   "appetite_land": 0.5,
-  "appetite_fiscal": -0.6,        // a crown in debt holds back, but borrowed and fought on (debts outlast the century)
-  "appetite_war_party": 0.6,
-  "appetite_trade": -0.3,
+  "appetite_fiscal": -1.0,
   "appetite_min": 0.25, "appetite_max": 2.5,
-  "ratio_fiscal": 0.5, "ratio_elite": 1.0,  // odds wanted × (1 + 0.5·F − E): debt makes a crown careful, not timid
+  "ratio_fiscal": 1.0, "ratio_elite": 1.0,  // odds wanted × (1 + F − E′), structures.md §4
   "ratio_min": 0.6, "ratio_max": 1.6,
-  "unjust_appetite": 1.2,
+  "unjust_appetite": 1.2,         // the old gate (ai_unjust_war_aggressiveness 1.2): bare conquest only by a keen realm
   "consent_needed": 0.5,          // informal consent until assemblies: half the lords' weight must back the war
-  "crown_alone": 0.6,             // a crown with this share of the realm's men may fight without its lords
+  "crown_alone": 0.6,             // a crown with this share of the realm's men may fight without its lords (stands for a
+                                  // crown that can field the army itself; no research rate)
   "lords_pull": 1.0,
   "trait_colour": 0.25,           // structures.md AI: a ruler's traits colour the crown's weights by ±25%·π
 
   // ------------------------------------------------------------------ building (replaces the builder temperament)
-  "build_hurdle": 0.5,            // in debt, a project must return half the crown's marginal borrowing rate a year
+  "build_hurdle": 1.0,            // in debt, a project must return what repaying would save: the marginal borrowing rate
   "build_floor": 0.006,           // without debts, 0.6% a year (idle treasure earns nothing; the old AI's threshold)
   "build_consider": 0.6,
 
