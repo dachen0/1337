@@ -78,6 +78,12 @@ public sealed class MoneyState
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public CoinLedger? Ledger;
+    /// <summary>
+    /// Wealth W1 (Wealth*.cs, docs/design/wealth.md §15 W1): the holding bands' balance sheets other than coin (their coin
+    /// is the ledger's <see cref="CoinLedger.Pops"/>). Null while wealth_bands is off, so such a game saves as before.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public WealthState? Wealth;
 }
 
 /// <summary>The two metals of the coin. Every balance and transfer of the ledger names one. Never renumber.</summary>
@@ -96,6 +102,9 @@ public sealed class CoinLedger
     public double[] Crown = Array.Empty<double>(), Lord = Array.Empty<double>(), Lender = Array.Empty<double>(), Market = Array.Empty<double>();
     /// <summary>Free companies' purses by company id, in id order.</summary>
     public List<CompanyCoin> Companies = new();
+    /// <summary>Wealth W1: the holding bands' coin by (province × 8 + band) × 2 + metal; empty while wealth_bands is off.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double[]? Pops;
     /// <summary>Per market: gold's price in silver against the reference ratio (1 = gold_silver_ratio), and the
     /// market's opening silver and gold (the quantity rule moves the ratio with each metal's stock against these).</summary>
     public double[] Ratio = Array.Empty<double>(), Opening = Array.Empty<double>();

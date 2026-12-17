@@ -87,6 +87,9 @@ public enum MoneyCause : byte
     CompanyEnded = 68,
     // --- the ledger (MoneyLedger*.cs)
     LenderCapital = 69,
+    // --- wealth W1 (Wealth*.cs): the holding bands
+    BandsOpened = 70, Sale = 71, Purchase = 72, Tithe = 73, LeaseRent = 74, VillageLoan = 75, LoanRepaid = 76,
+    LoanInterest = 77, LandSale = 78, BandArrearsPaid = 79, KindSold = 80, Wages = 81,
 }
 
 /// <summary>
@@ -152,7 +155,8 @@ public sealed class MoneyAccount
         // Only kinds whose balances the code keeps: the rest (pops, the church, ...) are implied holders with no balance
         // yet, and the sources and endpoints (none, ground, beyond, wear) keep none. With the ledger on, its holders.
         bool ledger = sim.LedgerOn;
-        for (int k = 0; k < Kinds; k++) u[k] = (ledger ? LedgerKept((HolderKind)k) : Kept((HolderKind)k)) ? now[k] - AtReset[k] - net[k] : 0;
+        bool bands = sim.WealthOn; // the bands keep balances only with wealth W1 on (Wealth.cs)
+        for (int k = 0; k < Kinds; k++) u[k] = (ledger ? LedgerKept((HolderKind)k) && ((HolderKind)k != HolderKind.Pops || bands) : Kept((HolderKind)k)) ? now[k] - AtReset[k] - net[k] : 0;
         return u;
     }
 
@@ -160,7 +164,7 @@ public sealed class MoneyAccount
     public static bool Kept(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Hoard or HolderKind.Company;
 
     /// <summary>Kinds with a balance in the ledger.</summary>
-    public static bool LedgerKept(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Lender or HolderKind.Company;
+    public static bool LedgerKept(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Lender or HolderKind.Company or HolderKind.Pops;
 
     /// <summary>The cause's name and, for flows from or to no one, who would pay or receive it in a closed economy.</summary>
     public static (string Name, string Counterparty) Describe(MoneyCause c) => c switch
@@ -235,6 +239,18 @@ public sealed class MoneyAccount
         MoneyCause.MastersHired => ("masters hired (know-how)", "the masters and their home town"),
         MoneyCause.CompanyEnded => ("a company's purse when it breaks up or joins a household", "no one: nothing reads it again"),
         MoneyCause.LenderCapital => ("banking houses' capital drawn from or returned to their market", ""),
+        MoneyCause.BandsOpened => ("the bands' coin at the opening (from their market's)", ""),
+        MoneyCause.Sale => ("goods sold at market: the market's coin to the bands that sell", ""),
+        MoneyCause.Purchase => ("goods bought at market: the bands' coin to the market", ""),
+        MoneyCause.Tithe => ("tithe in coin", ""),
+        MoneyCause.LeaseRent => ("rent of land bought and let", ""),
+        MoneyCause.VillageLoan => ("village loans made", ""),
+        MoneyCause.LoanRepaid => ("village loans repaid", ""),
+        MoneyCause.LoanInterest => ("interest on village loans", ""),
+        MoneyCause.LandSale => ("land bought", ""),
+        MoneyCause.BandArrearsPaid => ("arrears of dues paid", ""),
+        MoneyCause.KindSold => ("grain from the holders' and crowns' barns sold", ""),
+        MoneyCause.Wages => ("servants' wages", ""),
         _ => (c.ToString(), ""),
     };
 }

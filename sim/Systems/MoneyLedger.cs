@@ -12,8 +12,10 @@ public readonly record struct Holder(HolderKind Kind, int Id)
     /// <summary>A banking house, by its province.</summary>
     public static Holder Lender(int province) => new(HolderKind.Lender, province);
     public static Holder Company(int id) => new(HolderKind.Company, id);
-    /// <summary>The people of a province: no balance yet (W1); with the ledger on, their coin is their market's.</summary>
-    public static Holder Pops(int province) => new(HolderKind.Pops, province);
+    /// <summary>The people of a province as a payee: paid to their market (whose coin reaches the bands that sell there).</summary>
+    public static Holder Pops(int province) => new(HolderKind.Pops, -2 - province);
+    /// <summary>A holding band of a province (wealth W1, Wealth.cs): its own coin.</summary>
+    public static Holder Band(int province, int band) => new(HolderKind.Pops, province * WealthState.Bands + band);
     public static readonly Holder Hoard = new(HolderKind.Hoard, -1);
 }
 
@@ -30,7 +32,10 @@ public readonly record struct Holder(HolderKind Kind, int Id)
 public sealed partial class Simulation
 {
     /// <summary>True once the ledger has opened (ledger_enabled, money on, after the first month's pass).</summary>
-    public bool LedgerOn => State.Money?.Ledger != null && D.LedgerEnabled && D.MoneyEnabled && MarketsOn;
+    public bool LedgerOn => State.Money?.Ledger != null && LedgerWanted && D.MoneyEnabled && MarketsOn;
+
+    /// <summary>ledger_enabled, or wealth_bands (W1 keeps the bands' coin in the ledger, so it reads the ledger as on).</summary>
+    bool LedgerWanted => D.LedgerEnabled || D.WealthBands;
 
     CoinLedger LG => State.Money!.Ledger!;
 
@@ -58,6 +63,7 @@ public sealed partial class Simulation
         HolderKind.Lord => LordById(h.Id) is { } l ? MarketOf(l.Seat) : -1,
         HolderKind.Lender => MarketOf(h.Id),
         HolderKind.Company => CompanyById(h.Id) is { } co ? MarketOf(co.Location) : -1,
+        HolderKind.Pops => h.Id >= 0 ? MarketOf(h.Id / WealthState.Bands) : MarketOf(-2 - h.Id),
         _ => -1,
     };
 
@@ -84,6 +90,7 @@ public sealed partial class Simulation
             case HolderKind.Lord: return lg.Lord = Grow(lg.Lord, h.Id, State.Realm.Lords.Count);
             case HolderKind.Lender: return lg.Lender = Grow(lg.Lender, h.Id, Map.Count);
             case HolderKind.Market: return lg.Market = Grow(lg.Market, h.Id, State.Money!.Markets.Count);
+            case HolderKind.Pops when h.Id >= 0: return lg.Pops = Grow(lg.Pops ?? Array.Empty<double>(), h.Id, Map.Count * WealthState.Bands);
             default: return null;
         }
     }
@@ -165,7 +172,7 @@ public sealed partial class Simulation
         return owing;
     }
 
-    static bool HoldsCoin(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Lender or HolderKind.Company;
+    static bool HoldsCoin(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Lender or HolderKind.Company or HolderKind.Pops;
 
     // ------------------------------------------------------------------ views
 
@@ -185,7 +192,7 @@ public sealed partial class Simulation
                 viewShown[Key(h)] = co.Purse = CoinValue(h) / HolderLevel(h);
                 break;
             case HolderKind.Market when h.Id < State.Money!.Markets.Count:
-                State.Money.Markets[h.Id].Coin = CoinValue(h);
+                if (!WealthOn) State.Money.Markets[h.Id].Coin = CoinValue(h); // with the bands, the market's coin is counted at fixed points (RecountCoin)
                 break;
         }
     }
@@ -298,7 +305,7 @@ public sealed partial class Simulation
         if (!LedgerOn) { PayOff(from, to, cause, gold); return gold; }
         if (!(gold > 0)) return 0;
         if (from.Kind == HolderKind.None || to.Kind == HolderKind.None) { LedgerRefused++; return 0; }
-        if (to.Kind == HolderKind.Pops) to = MarketAt(to.Id); // the people's coin is their market's until W1
+        if (to.Kind == HolderKind.Pops && to.Id < 0) to = MarketAt(-2 - to.Id); // the people of a province: their market (W1: the bands that sell there)
         if (to.Kind == HolderKind.Market && to.Id <= -2) { PayToRealmMarkets(from, -3 - to.Id is var c && c >= 0 ? c : from.Id, cause, gold); return gold; }
         to = NearMarket(to, from);
         if (from.Kind == HolderKind.Market && from.Id < 0) return 0;
