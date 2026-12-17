@@ -44,8 +44,11 @@ public static class SaveGame
     /// Older saves still load. The number rises so that older code refuses a save with such an event waiting.
     /// 16: disease, town and country (Outbreak.Split, the sick of each part, and DiseaseState.TownImmune, written from
     /// the first outbreak). Older saves still load; an outbreak under way in one runs on as one pool until it ends.
+    /// 17: a disease's carrier (DiseaseState.CarrierTown and CarrierCountry, written from the first carried outbreak;
+    /// OutbreakSplit.Carried and the infected carriers of each part). Older saves still load; an outbreak under way in
+    /// one is not carried and runs on as it began.
     /// </summary>
-    public const int FormatVersion = 16;
+    public const int FormatVersion = 17;
 
     /// <summary>The oldest format this build still reads, migrating it on load.</summary>
     public const int OldestReadableVersion = 7;

@@ -1,0 +1,4 @@
+// A disease's carrier (sim/Systems/DiseaseCarrier.cs; docs/design/disease.md "The carrier"): off in the base game, on here.
+{
+  "disease_carrier_enabled": true
+}

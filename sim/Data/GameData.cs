@@ -106,6 +106,7 @@ public sealed partial class GameData
         if (!g.Defines.DiseaseSailedLinksEnabled) g.DiseaseDefines.SailedLinks = false;
         if (!g.Defines.DiseaseTroddenLinksEnabled) g.DiseaseDefines.TroddenLinks = false;
         if (!g.Defines.DiseaseTownCountryEnabled) g.DiseaseDefines.TownCountry = false;
+        if (!g.Defines.DiseaseCarrierEnabled) g.DiseaseDefines.Carrier = false;
         ReportNulls(g.Defines, "common/defines", errors);
         ReportNulls(g.Characters, "common/characters", errors);
         ReportNulls(g.StaticModifiers, "common/static_modifiers", errors);
