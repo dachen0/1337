@@ -62,6 +62,12 @@ public enum EventKind : ushort
     /// <summary>The officer to whom a kind of business is delegated decides an item. A = item id.</summary>
     BusinessDecides = 1702,
 
+    // 2400-2499 other orders of rule (ties between rulers; Ties.cs)
+    /// <summary>A tie's due date: pay or add arrears, and the subject weighs its sum. A = tie id, B = token.</summary>
+    TieDue = 2400,
+    /// <summary>Six months after a ruler's death: the open tie is renewed, lowered or lapses. A = tie id, B = token.</summary>
+    TieRenew = 2401,
+
     // 2700-2799 frontiers (claims, posts, boundary records; Founding.cs)
     /// <summary>A founding party's post stands, or its work is lost. A = founding id.</summary>
     FoundingDone = 2700,

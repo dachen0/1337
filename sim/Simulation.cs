@@ -157,6 +157,7 @@ public sealed partial class Simulation
         if (sim.ArmiesOn) sim.StartForcesBySource();
         else sim.SizeStartArmies(); // armies by source off: the crown's regiments as the budget carries them
         foreach (var c in st.Countries) sim.UpdateCountryStats(c);
+        if (sim.RealmTiesOn) sim.StartTies(); // ties between rulers (TiesStart.cs): homage and tribute become ties
         sim.InitStructures(); // pressures and institutions (Pressures.cs, Institutions.cs), from the start's budgets and lords
         sim.AssessThreats();
         sim.StartChronicle();
@@ -250,6 +251,8 @@ public sealed partial class Simulation
             case EventKind.MissionLapses: OnMissionLapses(e.A); break;
             case EventKind.FoundingDone: OnFoundingDone(e.A); break; // frontiers (Founding.cs)
             case EventKind.PostPay: OnPostPay(e.A); break;
+            case EventKind.TieDue: OnTieDue(e.A, e.B); break; // ties between rulers (Ties.cs)
+            case EventKind.TieRenew: OnTieRenew(e.A, e.B); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }

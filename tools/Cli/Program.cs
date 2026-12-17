@@ -61,7 +61,7 @@ int Help()
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
                    [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province] [--harvest] [--cull 0.4] [--sea]
-                   [--popaccount [file.csv]] [--foodaccount [file.csv]] [--moneyaccount [file.csv]] [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv] [--technique]
+                   [--popaccount [file.csv]] [--foodaccount [file.csv]] [--moneyaccount [file.csv]] [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv] [--technique] [--ties]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
@@ -83,6 +83,7 @@ int Help()
                    --play TAG makes that realm the player's, whose business lapses unanswered (or, with
                    --delegate, is left to the fitting officer); both print what the business did.
                    --sea prints ports' shipping, fleets, crossings, naval battles, storms and raids each decade.
+                   --ties prints ties between rulers (with ties_enabled): made, renewed, lapsed, paid in coin and goods.
                    --technique prints know-how statistics: practices' frontier and spread, advances'
                    first year and place against history, independent crossings, years to 10/50/90%.
 
@@ -331,6 +332,7 @@ int Run()
         Console.WriteLine($"  {name,-20} total {t,8:F0} ms  calls {n,6}  avg {t / n,7:F3} ms  max {m,7:F2} ms");
     if (diseaseStats != null) Console.WriteLine(diseaseStats.Report(popStart));
     if (techniqueStats != null) Console.WriteLine(techniqueStats.Report());
+    if (opts.ContainsKey("ties")) Console.WriteLine(TiesReport.Text(sim)); // ties between rulers (TiesReport.cs)
     BusinessReport.Print(sim, opts);
     if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }

@@ -215,6 +215,7 @@ public sealed partial class Simulation
         CheckPersonsInvariants(Bad); // persons (PersonsInvariants.cs)
         CheckMoneyInvariants(Bad); // money (MoneyCoinage.cs)
         CheckFrontierInvariants(Bad); // frontiers: foundings and posts (Founding.cs)
+        CheckRealmTieInvariants(Bad); // ties between rulers (TiesStart.cs)
         return problems;
     }
 }

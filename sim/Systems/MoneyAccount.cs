@@ -87,6 +87,8 @@ public enum MoneyCause : byte
     CompanyEnded = 68,
     // --- the ledger (MoneyLedger*.cs)
     LenderCapital = 69,
+    // --- ties between rulers (Ties*.cs): dues in kind bought at the payer's market and sold at the overlord's; gifts and counter-gifts
+    TieGoodsBought = 70, TieGoodsSold = 71, TieGifts = 72, TieReturn = 73,
 }
 
 /// <summary>
@@ -235,6 +237,10 @@ public sealed class MoneyAccount
         MoneyCause.MastersHired => ("masters hired (know-how)", "the masters and their home town"),
         MoneyCause.CompanyEnded => ("a company's purse when it breaks up or joins a household", "no one: nothing reads it again"),
         MoneyCause.LenderCapital => ("banking houses' capital drawn from or returned to their market", ""),
+        MoneyCause.TieGoodsBought => ("dues in kind: goods bought in the payer's market (ties)", "the sellers of the payer's market"),
+        MoneyCause.TieGoodsSold => ("dues in kind: goods sold in the overlord's market (ties)", "the buyers of the overlord's market"),
+        MoneyCause.TieGifts => ("gifts on a tie of recognition", ""),
+        MoneyCause.TieReturn => ("counter-gifts given back on a tie of recognition", ""),
         _ => (c.ToString(), ""),
     };
 }

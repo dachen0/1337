@@ -656,6 +656,7 @@ public sealed partial class Simulation
             {
                 Payer = giver, Receiver = ben, Monthly = D.TributeShare * Math.Max(1, gc.LastIncome), Until = State.Day + t.TributeYears * 365,
             });
+        if (RealmTiesOn) TiesFromTributes(); // ties (Ties.cs): the years of tribute are a tribute tie
         if (t.Homage) SwearHomage(ben, giver);
         if (t.Humble)
         {

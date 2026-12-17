@@ -54,6 +54,7 @@ public sealed partial class Ai
         s.AiConsiderTrade(c.Id); // markets: duties, staples, embargoes (MarketsPolicy.cs)
         if (s.ArmiesOn) T("ai.armies", () => s.AiArmies(c.Id)); // armies by source (Companies.cs): companies, contingents' objectives
         s.AiConsiderWages(c.Id); // wages: wage laws, settlers, the domain's manors (WagesPolicy.cs)
+        if (s.RealmTiesOn) s.AiConsiderTies(c.Id); // ties: a tie on a people without a state, before a post there (TiesStart.cs)
         s.AiConsiderFounding(c.Id); // frontiers: a post in unheld country next door, once a year (Founding.cs)
         T("ai.recruit", () => Recruit(c));
         if ((St.Day / 30 + c.Id) % 3 == 0) T("ai.diplomacy", () => Diplomacy(c));
@@ -392,7 +393,7 @@ public sealed partial class Ai
         int lord = s.OverlordOf(c.Id);
         if (lord >= 0)
         {
-            if (!s.AtWarAny(c.Id) && s.Strength(c.Id) > 0.8 * s.Strength(lord) && s.Rng.Chance(0.2))
+            if (!s.RealmTiesOn && !s.AtWarAny(c.Id) && s.Strength(c.Id) > 0.8 * s.Strength(lord) && s.Rng.Chance(0.2)) // ties on: the subject weighs its sum (Ties.cs)
                 s.Execute(new RenounceHomageCmd(c.Id));
             return;
         }

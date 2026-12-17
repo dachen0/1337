@@ -767,12 +767,14 @@ public sealed partial class Simulation
         Dip.Guarantees.RemoveAll(g => g.Guarantor == subject);
         Dip.Stats.HomagesSworn++;
         BondsChanged();
+        if (RealmTiesOn) TieSworn(overlord, subject); // ties (Ties.cs): the service tie
         Post(MessageKind.Major, $"The ruler of {CountryName(subject)} did homage to the ruler of {CountryName(overlord)}.", subject, overlord);
     }
 
     void EndHomage(int overlord, int subject)
     {
         if (Dip.Homages.RemoveAll(h => h.Overlord == overlord && h.Subject == subject) > 0) BondsChanged();
+        if (RealmTiesOn) TieHomageEnded(overlord, subject); // ties (Ties.cs): the service tie ends
     }
 
     // ------------------------------------------------------------------ calls to arms
@@ -874,6 +876,7 @@ public sealed partial class Simulation
 
     void PayTributes()
     {
+        if (RealmTiesOn) { TiesMonth(); return; } // ties between rulers (Ties.cs): dues are paid at each tie's own date
         foreach (var t in Dip.Tributes.ToArray())
         {
             if (t.Until <= State.Day || !State.Countries[t.Payer].Alive || !State.Countries[t.Receiver].Alive) { Dip.Tributes.Remove(t); DiplomacyVersion++; continue; }
@@ -944,6 +947,7 @@ public sealed partial class Simulation
         Dip.Proposals.RemoveAll(x => x.From == c || x.To == c);
         if (Dip.Grievances.RemoveAll(g => g.From == c || g.Against == c) > 0) grievDirty = true;
         Dip.Fears = Dip.Fears.Where(f => f.From != c && f.Of != c).ToList();
+        if (RealmTiesOn) ForgetRealmTies(c); // ties (Ties.cs)
         BondsChanged();
     }
 }
