@@ -188,6 +188,7 @@ int Validate()
                           string.Join(", ", cut.Take(20).Select(p => $"{p} {data.Map.Provinces[p].Name}")) + (cut.Count > 20 ? ", ..." : ""));
     var sim = Simulation.NewGame(data);
     Console.WriteLine($"New game starts {sim.Date}; state hash {SaveGame.StateHash(sim.State)}");
+    if (sim.FamilyOn) Console.WriteLine(sim.FamilySummary()); // family (Family.cs): regimes, place factors
     // A world's start history (wars, ties, lordships) and what of it could not be applied.
     foreach (var note in sim.StartHistoryNotes.Where(n => n.StartsWith("lordships:", StringComparison.Ordinal)))
         Console.WriteLine("Start history: " + note);

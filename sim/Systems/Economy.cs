@@ -94,6 +94,7 @@ public sealed partial class Simulation
 
     /// <summary>Yearly growth rate of a pop group, including crowding and unemployment.</summary>
     public double PopGrowthRate(int p, PopGroup g, Breakdown? b = null) =>
+        FamilyOn ? ExplainFamilyGrowth(p, g, b) : // family (Family.cs): births and deaths replace the one net rate
         PopGrowthRate(g, ProvinceMod(p, ModKeys.PopGrowth), PopCapacity(p), TotalPop(p), Jobs(p).UnemployedShare(g.Class),
             State.Provinces[p].Hunger, b, p);
 
@@ -200,7 +201,9 @@ public sealed partial class Simulation
             if (ps.Pops.Count == 0) continue;
             // Every group in a province grows against the same start-of-month total.
             double growthMod = ProvinceMod(p, ModKeys.PopGrowth);
-            double capacity = PopCapacity(p);
+            bool family = FamilyOn; // family (Family.cs): each group's births and deaths, set on 1 January
+            double capacity = family ? 0 : PopCapacity(p);
+            double famine0 = ps.FamineDeaths;
             double total = TotalPop(p);
             var owner = ps.Owner >= 0 ? State.Countries[ps.Owner] : null;
             double satMod = owner != null ? ProvinceMod(p, ModKeys.Satisfaction) : 0;
@@ -217,12 +220,18 @@ public sealed partial class Simulation
                     State.FamineDeaths += dead;
                     if (ps.Owner >= 0) Ledger.Track("famine_deaths", dead, ps.Owner);
                 }
-                double rate = PopGrowthRate(g, growthMod, capacity, total, unemployed, hunger, null, p); // p: wages' living-standard terms
-                if (PopAccount is { } account) AccountGrowth(account, p, g, rate, growthMod, capacity, total, unemployed, hunger); // counting only
+                double rate = family ? FamilyRate(g, growthMod, hunger)
+                    : PopGrowthRate(g, growthMod, capacity, total, unemployed, hunger, null, p); // p: wages' living-standard terms
+                if (PopAccount is { } account) // counting only
+                {
+                    if (family) AccountFamily(account, p, g, growthMod, hunger);
+                    else AccountGrowth(account, p, g, rate, growthMod, capacity, total, unemployed, hunger);
+                }
                 g.Size += g.Size * rate / 12.0;
                 if (owner != null)
                     g.Satisfaction += (SatisfactionTarget(owner, g, satMod, unemployed, p, null) - g.Satisfaction) * D.SatisfactionDrift;
             }
+            if (family) FamilyMonth(p, ps.FamineDeaths - famine0); // the year's sums, the famine's dead by age, the ledger
             RemoveTinyPops(ps, p);
         }
     }
@@ -271,7 +280,13 @@ public sealed partial class Simulation
                 return;
             }
         }
-        ps.Pops.Add(new PopGroup { Class = cls, Culture = culture, Religion = religion, Size = size, Satisfaction = satisfaction });
+        // Family (Family.cs): a new group takes the married share and rates of the province's group of its class (or
+        // its first) until the next yearly pass; with family off these are all zero.
+        PopGroup? like = null;
+        foreach (var g in ps.Pops) if (g.Class == cls) { like = g; break; }
+        like ??= ps.Pops.Count > 0 ? ps.Pops[0] : null;
+        ps.Pops.Add(new PopGroup { Class = cls, Culture = culture, Religion = religion, Size = size, Satisfaction = satisfaction,
+            Married = like?.Married ?? 0, Births = like?.Births ?? 0, Deaths = like?.Deaths ?? 0 });
     }
 
     /// <summary>Largest culture and religion in a province (for map modes), or -1.</summary>
@@ -316,6 +331,12 @@ public sealed partial class Simulation
             for (int i = 0; i < byClass.Length; i++)
                 if (byClass[i] > 0) b.Base(Data.PopClasses[i].Name, byClass[i]);
         double mod = ProvinceMod(p, ModKeys.Manpower, b);
+        if (FamilyOn) // family (Family.cs): the men of fighting age, against the start's share of them
+        {
+            double age = FamilyManpowerFactor(p);
+            if (b != null) b.Pct($"Men 15–44: {MenOfFightingAge(p) * 1000:N0} ({Breakdown.SignedPct(age - 1)} against the start's share)", age - 1);
+            men *= age;
+        }
         return Math.Max(0, men * (1 + mod));
     }
 

@@ -139,6 +139,7 @@ public sealed partial class Simulation
             foreach (var g in st.Provinces[p].Pops)
                 g.Satisfaction = sim.SatisfactionTarget(p, g);
         sim.SettleWages(); // wages: the customary rent and what people expect, from the settled economy
+        sim.InitFamily(); // family (Family.cs): regimes, ages, place factors and rates; nothing unless family_enabled
         foreach (var c in st.Countries)
         {
             sim.UpdateCountryStats(c);
@@ -298,6 +299,7 @@ public sealed partial class Simulation
 
     void YearlyUpdate()
     {
+        Run("family", YearlyFamily); // family (Family.cs): ages, marriage, the year's births and deaths (its marriages close with the old year)
         Run("chronicle", YearlyChronicle);
         YearlyPopulation();
         Run("structures", YearlyStructures);

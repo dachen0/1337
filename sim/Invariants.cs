@@ -209,6 +209,7 @@ public sealed partial class Simulation
         CheckAssemblyInvariants(Bad);
         CheckWagesInvariants(Bad); // wages (Wages.cs)
         CheckSettlementInvariants(Bad); // settlement (Settlement.cs)
+        CheckFamilyInvariants(Bad); // family (Family.cs)
         CheckProductionInvariants(Bad); // production (Production.cs)
         CheckSuccessionInvariants(Bad);
         CheckCommitmentInvariants(Bad); // court commitments (Commitments.cs)

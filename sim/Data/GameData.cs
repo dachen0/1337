@@ -143,6 +143,7 @@ public sealed partial class GameData
         g.ValidateSea(errors);
         g.ValidateSettlement(errors); // settlement (SettlementDefines.cs)
         g.LoadProduction(src, errors); // production (ProductionDefines.cs): farming systems and a world's farming map
+        g.LoadFamily(src, errors); // family (FamilyDefines.cs): marriage regimes and the religions' marriage rules
         PracticeData.Validate(g, errors);
         if (errors.Count > 0) throw new DataException(errors);
         g.ComputeTravelTimes();

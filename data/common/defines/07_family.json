@@ -1,0 +1,84 @@
+// Family stage 1: ages, marriage, births and deaths (sim/Systems/Family.cs; docs/design/family.md; research
+// docs/research/marriage_and_households.md, cited as R§n). The regimes are data/common/marriage_regimes. Merged after
+// 06_production.json; a mod can override single keys from its own file.
+// Confidence: [R] read in the research; [S] second hand there; [U] memory, not verified; [calc] derived; h/m/l.
+{
+  // Off by default, by measurement (December 2026, four seeds of 100 years, mods/family_on against off): on, the
+  // population path and the family rows are in range, but noble pops grow +26 to +35 per 1,000 a year against the
+  // peasants' +2 (the class factors, with no way down for younger sons until stage 2's free young), so nobles go
+  // from 1.6% to 4.4% of the people in a century (econ.landowner_share 1–3%) and the surplus shows as unemployment
+  // (0.4% to 3.5%). Turn it on with mods/family_on. Off: one net growth rate per group as before (PopGrowthRate);
+  // nothing saved, nothing moves.
+  "family_enabled": false,
+
+  // The reference schedule of death rates by age (design §4), England-like: e0 about 37, e20 about 33, from Clark's
+  // tables (R§4: infant mortality 0.17, survival to 15 0.69, e20 33) [calc m]. Every rate is × the group's level m.
+  "family_infant": 0.165,              // first year
+  "family_child": 0.025,               // a year, 1–4 (the 0–4 band)
+  "family_young": 0.007,               // 5–14
+  "family_youth": 0.010,               // 15–24
+  "family_adult": 0.018,               // 25–44: the reference adult rate (death frees holdings, widowhood)
+  "family_middle": 0.035,              // 45–49
+  "family_old": 0.06,                  // 50 and over
+
+  // Household forms (design §1): how far the age at marriage (years) and the share never marrying move per unit of
+  // the squeeze. Nuclear: a couple needs a place of its own; joint: the young marry into the household [calc m, R§2].
+  "family_flex": { "nuclear": [3.0, 0.30], "stem": [1.5, 0.45], "joint": [0.3, 0.02] },
+
+  // The squeeze (design §3c), each term a line of the marriage breakdown.
+  "family_want_squeeze_max": 0.7,      // the want term ln(standard / WR) is held within ±this: beyond twice or half the standard more or less wealth stops moving marriage (nobles' WR is many times the basket) [calc l, an assumption of this build]
+  "family_deaths_free": 0.7,           // death frees holdings: −this × ln(adult deaths / family_adult) (B&DZ's constraint, R§1) [calc l]
+  // + this × (service / 0.45) × (pastoral share − at the start). V&V: +0.15 pastoral share, +0.6–1.2 years (R§2), so
+  // 4–8 years a unit of share, 1.3–2.7 at the north-west's 3 years a unit of squeeze; half strength, as decided (design
+  // open question 5; Bailey finds no rise in female service after 1350): 1.0. (The design's table wrote 2, which is
+  // V&V's middle at full strength.) [S l]
+  "family_herding": 1.0,
+  "family_dear_bread": 0.3,            // + this × the year's mean ln(food price) (the short-run check, R§2) [calc l]
+  "family_age_min": 14, "family_age_max": 32,
+  "family_single_min": 0.005, "family_single_max": 0.40,
+  "family_noble_years": -3,            // nobles marry this many years younger (R§1: Florentine, Qing and English elite brides) [S m]
+
+  // The married share (design §3d–e).
+  "family_widowed": 0.12,              // widowed share of married-age women at reference mortality without remarriage (R§3, B&DZ's Florence) [calc m]
+  "family_widowed_remarriage": 0.8,    // remarriage takes this share of it at remarriage 1
+  "family_marry_up": 0.2,              // a year: the share of the gap closed when the target is above (the waiting and the widowed marry)
+  "family_marry_down": 0.05,           // a year: the most the married share falls toward a lower target (marriages age out and are not replaced)
+  "family_adult_memory": 0.1,          // weight of last year's adult death rate in the running rate (a ten-year time constant)
+
+  // Births and deaths (design §3f, §4).
+  "family_hunger_births": 0.6,         // births × (1 − this × the year's mean hunger): famine_fertility's strength (−0.02 against a birth rate near 0.033)
+  "family_noble_fertility": 1.15,      // R§1: richer testators had 5.8 births against 4.2 [S m]
+  "family_noble_mortality": 0.85,      // R§4: testators' e25 [S m]
+  "family_want_elasticity": 0.3,       // m × (WR / standard)^−this, within the bounds below (design open question 7: weakly grounded, flagged) [calc l]
+  "family_want_min": 0.8, "family_want_max": 1.6,
+
+  // The start (design "New game"): each province's place factor (the endemic disease environment, the one number
+  // set by calibration) is solved so that its natural increase on day 1, with its pop_growth modifiers, is this.
+  // England 1290–1348 grew +0.2 per 1,000 a year on average with the Great Famine in the span (Broadberry et al. 2010
+  // T16: 4.75 m to 4.81 m); the Great Famine alone took 10–15% [U m], about 2–3 per 1,000 a year over the span, so the
+  // ordinary years of a full land ran near +3 [calc l]. Not tuned to any row.
+  "family_start_growth": 0.003,
+  "family_place_min": 0.3, "family_place_max": 4.0,
+
+  // Deaths in a crisis, by age (design §5): weights per head for the bands 0–4, 5–14, 15–44, 45+ [inferences, R Not verified].
+  "family_famine_profile": [2.5, 0.6, 0.5, 1.5],
+
+  // Religions (design §1). Widows' remarriage × this (default 1): Manu forbade it to the upper castes (R§1) [S m].
+  "family_widow_remarriage": { "hindu": 0.3, "jain": 0.3, "shaiva": 0.3 },
+  // The share of the clergy pops who may marry (default 1): Catholic priests and monks none; Orthodox parish clergy
+  // marry and monks do not (0.6); Buddhist monks none, Japanese Pure Land priests married (0.3) [U m]; Tibetan schools
+  // none, the Nyingma's lay tantrists married (0.5) [U l]; Jain monks none (design §1; R§3).
+  "family_clergy_marry": {
+    "catholic": 0, "waldensian": 0, "orthodox": 0.6, "armenian_apostolic": 0.6, "coptic": 0.6, "syriac_orthodox": 0.6,
+    "church_of_the_east": 0.6, "maronite": 0.6, "ethiopian_orthodox": 0.6, "nubian_christian": 0.6,
+    "buddhist": 0, "theravada": 0, "mahayana": 0, "tantric_buddhist": 0, "korean_buddhist": 0, "japanese_buddhist": 0.3,
+    "kagyu": 0, "sakya": 0, "jonang": 0, "kadam": 0, "nyingma": 0.5, "jain": 0, "manichaean": 0
+  },
+
+  // A culture no regime's rules place (not even by its home's climate) takes this regime.
+  "family_regime_fallback": "northwest",
+
+  // The chronicle notes a marriage boom when a realm's weddings of a year are above this × its mean of the five years
+  // before (design, ledger and chronicle). After 1348–50 marriages doubled or tripled for one to three years (R§2 [U m]).
+  "family_boom": 1.6
+}
