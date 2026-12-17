@@ -8,8 +8,9 @@ method, found at start-up by its attribute:
 `[UiModule] static void Register(UiRegistry r) { r.MapMode(...); r.Section(...); r.Panel(...); r.Alerts(...); }`
 
 Shared widgets are in `Widgets.cs`: `Widgets.Grid`, `StatRow` (label, value, breakdown tooltip), `Header`, `Link`,
-`ProvinceLink`, `CountryLink`, `CharacterLink`, `Tabs`, `SortableTable` and `HelpLink`. Every number gets a tooltip
-that says why.
+`ProvinceLink`, `CountryLink`, `CharacterLink`, `Tabs`, `SortableTable`, `HelpLink` and `Opinions` (several named
+opinions side by side: a council's members on one question, `Widgets.Opinion(who, verdict, colour, reasons)` each).
+Every number gets a tooltip that says why.
 
 **Help.** `SectionSpec`, `MapModeSpec` and `PanelSpec` take `HelpTopic = "<topic id>"`: the hosts draw a small "?"
 that opens the "help" panel on it (`--panel=help:<topic>`) at a section's top right, in a mode's legend and in the
@@ -90,7 +91,9 @@ r.Section(new SectionSpec
 `Flag` (`--chronicle=entries`) and `--panel=<id>:<arg>` come free; `ButtonLabel` and `ButtonTip` update the button.
 Buttons that do not fit the bar go in its "More" menu, in order. Docks: `Dock.Left` (the selection: province, army)
 and `Dock.Right` (country, character, market, chronicle, ledger) hold one panel each; opening one closes the one
-there, `Docks.cs` places it (`Width`; 0 takes the room left) and Esc closes the newest. `Dock.Modal` is for dialogs
+there, `Docks.cs` places it (`Width`; 0 takes the room left) and Esc closes the newest. Give `IsOpen` and `Close`;
+without them a panel made by `Create` counts as open while its node is visible and closes by hiding it. Do not
+anchor or position a docked panel yourself: the dock does it. `Dock.Modal` is for dialogs
 (`Main.I.Hud.OpenModal`). A button that only opens a country tab: `Toggle = () => CountryPanel.I.Open(pc, "Church", toggle: true)`.
 
 ```csharp
@@ -127,6 +130,16 @@ r.Alerts(new AlertSource
         }),
 });
 ```
+
+## 6. A view of its own (the realm's business, a war council, a settlement, local government)
+
+A view is a panel: `Dock.Right` (one at a time beside the selection; `Width` up to about 760) or `Dock.Screen` /
+`Dock.Modal` for one that takes the map. Others extend it through the registry, not by editing it: the view hosts
+`new SectionView(SectionHost.View, signature, "council")` (one per tab, `Show(sim, subject, player, tab)`), and any
+module adds to it with `r.Section(new SectionSpec { Id = "muster", Host = SectionHost.View, View = "council",
+Tab = "Armies", Build = ... })`. Alerts lead to it with `UiTarget.OpenPanel("council", arg)`; its top-bar button
+comes with `Button`. A report in a view shows its source, its date and how sure it is (pillar 4): who told us, when,
+and whether it is hearsay, an estimate or a count.
 
 ## Proof
 

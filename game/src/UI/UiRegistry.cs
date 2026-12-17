@@ -98,8 +98,8 @@ public sealed class UiRegistry
     public PanelSpec? FindPanel(string id) => Panels.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The sections of a host (and tab, if given) in display order.</summary>
-    public IEnumerable<SectionSpec> SectionsOf(SectionHost host, string? tab = null) =>
-        Sections.Where(s => s.Host == host && (tab == null || s.Tab == tab));
+    public IEnumerable<SectionSpec> SectionsOf(SectionHost host, string? tab = null, string view = "") =>
+        Sections.Where(s => s.Host == host && (tab == null || s.Tab == tab) && (host != SectionHost.View || s.View == view));
 
     /// <summary>Opens a registered panel (as <c>--panel=id:arg</c> does). False if there is none.</summary>
     public bool Open(string id, string arg = "")
@@ -225,7 +225,10 @@ public sealed class MapLayerSpec
 
 /// <summary>Where a section is shown, and what its <see cref="SectionContext.Id"/> is: a province, a country, an army
 /// (army panel, below attrition), or the country war would be declared on (declare-war dialog, above the buttons).</summary>
-public enum SectionHost { Province, Country, Army, DeclareWar }
+/// <summary>Where a section is shown. <see cref="View"/>: a module's own view (a war council, a settlement), named by
+/// <see cref="SectionSpec.View"/>, which other modules can add sections to; the view hosts them with
+/// <c>new SectionView(SectionHost.View, signature, "&lt;view id&gt;")</c>.</summary>
+public enum SectionHost { Province, Country, Army, DeclareWar, View }
 
 /// <summary>
 /// Tabs of the province and country panels; a section names the one it belongs to. The panels show their own tabs
@@ -266,6 +269,8 @@ public sealed class SectionSpec
     public string HelpTopic = "";
     public required string Id;
     public SectionHost Host = SectionHost.Province;
+    /// <summary>For <see cref="SectionHost.View"/>: the id of the view the section belongs to.</summary>
+    public string View = "";
     public string Tab = Tabs.Overview;
     /// <summary>Place in the panel, top to bottom.</summary>
     public int Order;

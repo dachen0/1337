@@ -18,6 +18,7 @@ public partial class SectionView : VBoxContainer
     }
 
     readonly SectionHost host;
+    readonly string view;
     readonly Func<SectionContext, long> defaultSignature;
     readonly Dictionary<string, Entry> entries = new();
     int id = -1, player = -2;
@@ -25,9 +26,11 @@ public partial class SectionView : VBoxContainer
     bool sea;
 
     /// <param name="defaultSignature">Signature of sections that give none: what the host's sections usually read.</param>
-    public SectionView(SectionHost host, Func<SectionContext, long> defaultSignature)
+    /// <param name="view">For <see cref="SectionHost.View"/>: the view's id (<see cref="SectionSpec.View"/>).</param>
+    public SectionView(SectionHost host, Func<SectionContext, long> defaultSignature, string view = "")
     {
         this.host = host;
+        this.view = view;
         this.defaultSignature = defaultSignature;
         AddThemeConstantOverride("separation", 5);
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -36,10 +39,10 @@ public partial class SectionView : VBoxContainer
     public SectionView() : this(SectionHost.Province, _ => 0) { }
 
     /// <summary>The sections that would show for this subject and tab (by their Visible test, before building).</summary>
-    public static IEnumerable<SectionSpec> Candidates(SectionHost host, string? tab, SectionContext x)
+    public static IEnumerable<SectionSpec> Candidates(SectionHost host, string? tab, SectionContext x, string view = "")
     {
         bool sea = host == SectionHost.Province && x.Sea;
-        foreach (var s in UiRegistry.I.SectionsOf(host, tab))
+        foreach (var s in UiRegistry.I.SectionsOf(host, tab, view))
         {
             if (host == SectionHost.Province && (sea ? !s.OnSea : !s.OnLand)) continue;
             bool visible;
@@ -60,7 +63,7 @@ public partial class SectionView : VBoxContainer
             id = subject; player = pov; tab = t; sea = isSea;
             Clear();
         }
-        var specs = Candidates(host, tabName, x).ToList();
+        var specs = Candidates(host, tabName, x, view).ToList();
         bool structural = entries.Count != specs.Count || specs.Any(s => !entries.ContainsKey(s.Id));
         if (structural)
             foreach (var key in entries.Keys.Where(k => specs.All(s => s.Id != k)).ToList())
