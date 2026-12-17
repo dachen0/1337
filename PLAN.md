@@ -338,7 +338,7 @@ simulation's event queue (a character is visited on its birthday), so thousands 
 The three skills are a placeholder. §5.12 and `docs/design/persons.md` say what replaces them: one hidden aptitude,
 knowledge by field gained from a person's career, ties that store facts, and a second, light tier of persons.
 
-### 5.4 Disease (round one built; round two follows the population account)
+### 5.4 Disease (round one built; round two built 17 December, its findings below)
 
 Plague, and the endemic diseases of camps and towns, are systems: an outbreak has a state per place (susceptible,
 infected, recovered shares of the population), spreads along land routes, sea links and with armies, and is
@@ -376,6 +376,17 @@ own evidence and the population is read afterwards.
 
 Each round reports the same account and the same one-switch runs, so that what a mechanism is worth is measured
 and not assumed.
+
+**Round two as built (17 December; `docs/design/disease.md`).** The three causes under item 1 are systems now: who can
+catch it is refilled by births and newcomers, how hard it strikes follows who lives there now, and it returns by
+contact with the places where it persists and meets quarantine as a practice. On one seed of the generated world
+the people stand at half their 1337 number a century on (a quarter without the round) and still fall to under a
+third by 1737. What is left, by the round's own evidence: later plague still takes 6 to 7 per 1,000 a year against
+about 2.5, and the intervals between returns are not reproduced, because a province is too coarse a unit for an
+outbreak (towns and villages within it: land and settlement's next stage); controls are barely adopted; and items 2
+to 6 above are untouched by it. Next in the chain, in order: what output is made of (§5.15, stage P1 under way),
+household formation answering to land and wages (family), then towns. On the whole Earth one more: ships must carry
+sickness only where ships sail (under way), or an ocean is no barrier.
 
 ### 5.5 Campaigning (sketch)
 
@@ -832,6 +843,14 @@ treasuries, lords' chests and markets hold a balance; pops, the church, towns, l
 carriers are named and hold nothing. The first version of money (`docs/design/money.md`) is closed inside the
 markets (its only outside flows are coin struck, worn and drained), but treasuries and chests sit outside it.
 What follows closes the rest.
+
+**Where it stands (17 December).** The ledger is built (`ledger_enabled`, off): coin by holder and metal, every
+payment from coin that exists, dues in coin and kind, coinless markets on the whole Earth. With it on the books
+close: nothing is made from nothing or paid to no one. It stays off because it exposes the next gap: lords keep
+what is left of each half-year, hold two thirds of the world's metal within thirty years, and prices fall by about
+70 percent. The saving was there before as bare numbers. The cure is not a rule on hoards but the spending that
+history shows (households, wages, building, plate, alms) paid to holders who exist: pop wealth by holding band,
+under way.
 
 **One ledger.**
 
