@@ -62,9 +62,9 @@ public class TownsTests(WorldFixture w)
     [Fact]
     public void OffEveryReaderAsMain()
     {
-        // Golden hashes taken from main at 4b8bd46 (save format 16) before the record's code, with the same days run:
-        // with the switch off nothing is saved and every reader (disease, markets, wages, know-how, the statistics,
-        // population) reads what it read before.
+        // Golden hashes taken from main's code without the record's (the test world at 4b8bd46; Earth and the globe at
+        // ce77628, after the sea passages; save format 16), with the same days run: with the switch off nothing is saved
+        // and every reader (disease, markets, wages, know-how, the statistics, population) reads what it read before.
         var sim = Simulation.NewGame(w.Data, 3);
         Assert.False(sim.UrbanOn);
         Assert.Null(sim.State.Urban);
@@ -78,9 +78,9 @@ public class TownsTests(WorldFixture w)
         var e = Simulation.NewGame(World("earth"), 1);
         Assert.Null(e.State.Urban);
         e.State.Version = 16;
-        Assert.Equal("75634CFCA6695FF4", SaveGame.StateHash(e.State));
+        Assert.Equal("9CF76C7C82DB903C", SaveGame.StateHash(e.State));
         Days(e, 120);
-        Assert.Equal("A4AEA114B6E99F81", SaveGame.StateHash(e.State));
+        Assert.Equal("294B91C068BA1E9A", SaveGame.StateHash(e.State));
     }
 
     [SlowFact]
@@ -90,9 +90,9 @@ public class TownsTests(WorldFixture w)
         Assert.Null(g.State.Urban);
         Assert.NotEmpty(g.Data.UrbanStart.Flows); // read, and not used
         g.State.Version = 16;
-        Assert.Equal("2F63E1C684AE3936", SaveGame.StateHash(g.State));
+        Assert.Equal("FAED7B05B4D1DB15", SaveGame.StateHash(g.State));
         Days(g, 31);
-        Assert.Equal("DDFD55C90189362F", SaveGame.StateHash(g.State));
+        Assert.Equal("11D4B6EDFEB2A0DF", SaveGame.StateHash(g.State));
     }
 
     // ------------------------------------------------------------------ the readers

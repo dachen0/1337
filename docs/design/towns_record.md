@@ -166,6 +166,7 @@ Readers of the record (§6):
 | reader | step | how often |
 |---|---|---|
 | disease (`TownPeople`, `PartFactors`, `KillUrbanPart`, the cohort's town immune) | `disease` | daily, per outbreak step |
+| disease's arrivals (the caravan, introduction and voyage events, through `TownPeople`) | `events` | when they fire |
 | population (`UrbanCountryPeople`) | `monthly_population`; `PopGrowthRate` for every view | monthly |
 | markets (`TownSize`) | `markets`, when the markets re-form | every `market_reform_years`, in January |
 | know-how (`Townspeople`) | `technique`, new year | yearly |
@@ -174,6 +175,16 @@ Readers of the record (§6):
 
 The record moves no coin. Its only write to another system's state is the flows' food, from one province's stock to
 another's, and `FoodAccount` counts it as moved: a balance that sums to zero.
+
+**The access lock** (`deps check`, `docs/design/architecture_graph/access.json`) is recorded with `deps lock` on the
+merge with main at ce77628. It has 84 differences, all from the new step:
+- the step `month:towns`, which writes Urban, (shared) (the provinces' food, `EconomyVersion`) and Realm;
+- reads of Urban by disease, events, know-how, markets, population and wages (§6);
+- the lags of a monthly step that reads last month's state.
+
+The write to Realm is the analyser's reach, not a write in fact. `CourtCost` → `Personalness` → `InstitutionDepth` →
+`AssemblyOf` → `RealmType` → `RealmOf` creates a realm record on read for a country that has none, and every living
+country has one from the start.
 
 ## Not in stage 1
 
@@ -212,11 +223,16 @@ Shared files edited (each edit marked `towns (Urban.cs)`):
 - `sim/Stats/EconomyCollector.cs`: `econ.urban_share`;
 - `sim/Generation/Earth/Gazetteer.cs`: `GzRegion` reads `grain_tribute_shi`, `tribute_route`, `works`;
 - `sim/Generation/Earth/EarthHistory.cs`: `TownsFile`;
-- `tools/Cli/Program.cs`: the `towns` command.
+- `tools/Cli/Program.cs`: the `towns` command;
+- `docs/design/architecture_graph/access.json`: recorded with `deps lock`.
+
+Sea passages' town (`PassageTown`: burghers at least 5% of the start's people) is not switched. It is read from the
+start data before the record exists, and kept static so that a loaded game sees the same passages. To switch it, the
+record's start shares would have to be computed from the start data (the scenario's capitals and the lordships' seats).
 
 No events, so none of 1330–1359 is used. The save format is unchanged: `Urban` is absent when the switch is off.
 
-**Off.** Every hash is main's (`TownsTests.OffEveryReaderAsMain`):
+**Off.** Every hash is main's, taken from main's code without the record (`TownsTests.OffEveryReaderAsMain`):
 - the test world, seed 3, at the start and after 800 days;
 - Earth, seed 1, at the start and after 120 days;
 - the globe, seed 1, at the start and after 31 days (slow).
