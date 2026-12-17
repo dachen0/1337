@@ -24,7 +24,9 @@ public partial class Simulation
         w.LordStandard = GrowTo(w.LordStandard, State.Realm.Lords.Count);
         ref double s = ref w.LordStandard[l.Id];
         if (s <= 0) s = household; // first reckoning: the household it kept before
-        double target = Math.Max(0, income * (1 - D.LordAlmsShare) - retinue - upkeep); // all it can, after its alms, men and works
+        // All it can, after its alms, men and works, and its creditors paid over a few years (a lord in debt retrenches).
+        double debt = OwedBy(Holder.Lord(l.Id)) / (12 * D.LordDebtRepayYears);
+        double target = Math.Max(0, income * (1 - D.LordAlmsShare) - retinue - upkeep - debt);
         double years = target > s ? D.LordStandardRiseYears : D.LordStandardFallYears;
         s += (target - s) * (1 - Math.Exp(-m / (12 * years)));
         return s;

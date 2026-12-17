@@ -53,6 +53,11 @@
   "lords_live_to_estate": true,
   "lord_standard_rise_years": 1,
   "lord_standard_fall_years": 8,
+  // A lord in debt retrenches: the standard aims at what is left after paying its creditors over a few years (the
+  // household broken up into a smaller riding household, servants put on board wages: Woolgar's account of retrenchment
+  // per the review, not read; the span is an [assumption]). Without it the quick rise and slow fall leave the class
+  // spending 109% of its income for a century (four seeds), its debts growing without end.
+  "lord_debt_repay_years": 5,
   // Alms by custom: small (Dyer, "Did the rich really help the poor in medieval England?", argues the quantity was
   // modest; the essay's text not reached, its argument read in summary); the ideal of a tenth was rarely met. 2% of
   // income, half to the church of the seat and half to its poor [assumption, checked against the 3rd Earl of Arundel's
