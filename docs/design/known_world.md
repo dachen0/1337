@@ -753,7 +753,7 @@ Each stage is behind its own switch (`common/defines`), off until its tests pass
 | orders and news | `CourierDays`, `Known`, couriers, envoys | the known graph for the search; far news only by packets |
 | markets | prices, stocks, links | standing routes as links; ventures as buyers and sellers |
 | the map | regions, sea zones, `sea_climate.json`, islands | §9.4's list |
-| disease | the `SeaDeaths` rate (its to give) | arrival records (§6.6); standing routes become sea links, so its stage-3 focus weights (`TradePop × exp(−days at sea / voyage_decay_days)` over `PortLinks`, `disease.md`) reach new ports without a change on its side |
+| disease | the `SeaDeaths` rate (its to give) | arrival records (§6.6); `SailedLinks(port)`: the ports a port's ships actually sail to (its markets' links, its communities' routes, standing routes). Disease's ship spread today reads static `PortLinks` (every coast within `max_voyage_days` over open sea, `Disease.cs`), so on the globe a ship from Lisbon reaches the Caribbean before anyone has sailed there; whether to read `SailedLinks` instead is the disease design's choice |
 | production | farming systems | crops carried by settlers as practices |
 | diplomacy, orders | treaties and ties only between courts that know each other | report on meeting |
 | business, structures | the `venture_offer` kind; objections | proposals with reasons |
@@ -803,7 +803,8 @@ Each stage is behind its own switch (`common/defines`), off until its tests pass
     provinces, tributaries are ties, and what the waves did is the disease design's.
 12. **`earth.md` "The known world":** point to this design.
 13. **`business.md`:** a `venture_offer` row in "What each coming system should raise".
-14. **The disease design:** reads arrival records; owns `SeaDeaths`.
+14. **The disease design:** reads arrival records; owns `SeaDeaths`; consider reading `SailedLinks(port)` in place of
+    the static `PortLinks` once KW3 runs, so that ships carry sickness only where ships go.
 15. **The gazetteers' reconciliation pass:** add §9.3's fields.
 16. **The globe's follow-ups:** §9.4's list (islands, months, ice, basins, harbours, the Mozambique currents).
 
