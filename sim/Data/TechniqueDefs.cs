@@ -13,6 +13,8 @@ public sealed partial class Defines
     public bool DiseaseRoundTwoEnabled = true;
     /// <summary>Ships carry sickness along the sailings the simulation knows, not along every coast in range (DiseaseSailing.cs).</summary>
     public bool DiseaseSailedLinksEnabled = true;
+    /// <summary>Overland loads carry sickness along the roads they take, not only to the neighbouring province (DiseaseTrodden.cs).</summary>
+    public bool DiseaseTroddenLinksEnabled = true;
 }
 
 /// <summary>

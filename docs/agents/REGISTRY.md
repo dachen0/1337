@@ -80,29 +80,44 @@ Consequences recorded here so they are not forgotten:
 | E3b–f | research (data) | Stage-2 gazetteers resumed in worktrees (`agent/gaz-<region>`, files in `worlds/earth/src/<region>/`): all merged: india (f55d9cb; tags SIN and ODR), seasia (cb914d5), china (446778a), africa_south (21d9869), northeast (4829c7b); the inner Asia review and a reconciliation pass (cross-region open points; `resources_1337.json` from the `NOTES.md` tables) queued | `agent/gaz-*` | running |
 | E5a–d | research (data) | Stage-3 gazetteers for 1 January 1337 (`earth.md` "Stage 3"; brief `out/tmp/coord/gazetteer_stage3_brief.md`): mesoamerica, south_america and north_america running; oceania queued | `agent/gaz-<region>` | all merged: mesoamerica (ab8ffaf), south_america (ffc9c5f), north_america (bec3623), oceania (d1319f0): the gazetteers cover the whole Earth; the globe reads the last three after E4c and GR6 |
 | KW1 | research + design | The known world and ventures on the whole Earth (brief `out/tmp/coord/known_world_brief.md`): what each court knew in 1337, how knowledge moved and was lost, a venture as an investment through the ledger, nothing tied to a date → `docs/research/known_world.md`, `docs/design/known_world.md`, `ventures.md` revised | `agent/known-world` | merged (01bb842): `docs/research/known_world.md`, `docs/design/known_world.md`, `ventures.md` revised; PLAN §5.9 and Phase 6c follow it; stage KW0 (shadow) queued |
-| FR3 | implement | Frontiers stage 1, claims and ownerless land (`frontiers.md` §12 item 1): claim records with provenance, ownerless provinces tolerated by every reader of `Owner`, founding in unheld country; events 2700–2799 | `agent/frontiers-claims` | running |
-| CT3 | implement | Court step 4 (outsiders read the bargain; a holder settled over his head answers; the war rate ends with the peace; a second binding promise) and conquest prospects stage 2 (forces that would come, controllable receipts, the comparison of the forecast with the present decision) | `agent/court4` | running |
-| PR1 | implement | Production stage P1, crops by farming system (`production.md` §14; brief `out/tmp/coord/production_p1_brief.md`): the systems data file, a system per province and water class, the curve on absolute days, seed and feed, the breakdown; behind `production_crops`; first test: dry grain with 1337's days reproduces settlement's `LandFood` | `agent/production` | running |
+| FR3 | implement | Frontiers stage 1, claims and ownerless land (`frontiers.md` §12 item 1): claim records with provenance, ownerless provinces tolerated by every reader of `Owner`, founding in unheld country; events 2700–2799 | `agent/frontiers-claims` | merged (2e78784; on by default; save format 14); stage 2 (posts and their money) queued |
+| CT3 | implement | Court step 4 (outsiders read the bargain; a holder settled over his head answers; the war rate ends with the peace; a second binding promise) and conquest prospects stage 2 (forces that would come, controllable receipts, the comparison of the forecast with the present decision) | `agent/court4` | merged (c37a89b): commitments and `ai_war_reads_prospect` stay off; the war rate ends with the peace, on |
+| PR1 | implement | Production stage P1, crops by farming system (`production.md` §14; brief `out/tmp/coord/production_p1_brief.md`): the systems data file, a system per province and water class, the curve on absolute days, seed and feed, the breakdown; behind `production_crops`; first test: dry grain with 1337's days reproduces settlement's `LandFood` | `agent/production` | merged (bc17a9b), off: famine and post-plague wages are worse with it on, for want of stores and of a pastoral use (PR2) |
 | W1 | implement | Wealth W1 (`wealth.md` §15: pop wealth by holding band, payments through markets, arrears and village credit, lords', church's and crowns' spending paid to bands; the ledger on by default is its test) | `agent/wealth` | running (the money agent, resumed) |
 | E4c | implement | The globe's follow-ups: small islands carried (nobody dropped), south_america, north_america and oceania read, the historic Lake Texcoco, the seam in climate and geography generation, the generated world's seasons, the known-world design's map list (`known_world.md` §9.4); one rebuild of the globe's history at the end | `agent/earth3` | running (the map agent, resumed) |
-| GR6 | research (data) | One reconciliation pass over the thirteen gazetteers (brief `out/tmp/coord/gazetteer_reconcile_brief.md`): open points between regions, definitions made twice, resources files for the seven regions without one, farming ids, schema proposals → `worlds/earth/src/RECONCILE.md` | `agent/gaz-reconcile` | running |
-| DS3 | implement | Disease on the globe: ships carry sickness only where ships sail (today any coast within 40 days counts as linked); measure first whether the pandemic of the 1340s reaches the Americas, Australia or the Pacific | `agent/disease3` | running (Sonnet 5.5, the disease agent resumed) |
-| KW2 | implement | The known world, stage KW0 (`known_world.md` §11): the shadow: units, holders, entries with grade and date, regular contact, decay and talk at shared markets, the 1337 derivation and a horizons file with sources, a map mode; behind `known_world`, off; events 2050–2099 | `agent/known-world-shadow` | running (the design's author, resumed) |
+| GR6 | research (data) | One reconciliation pass over the thirteen gazetteers (brief `out/tmp/coord/gazetteer_reconcile_brief.md`): open points between regions, definitions made twice, resources files for the seven regions without one, farming ids, schema proposals → `worlds/earth/src/RECONCILE.md` | `agent/gaz-reconcile` | merged (a854036): `worlds/earth/src/RECONCILE.md`; nine items of code for the map (E4c) |
+| DS3 | implement | Disease on the globe: ships carry sickness only where ships sail (today any coast within 40 days counts as linked); measure first whether the pandemic of the 1340s reaches the Americas, Australia or the Pacific | `agent/disease3` | merged (31582cd): sailed links, on; nothing crossed an ocean by ship before or after; the pandemic does not leave Central Asia in 20 years on the globe (DS4) |
+| KW2 | implement | The known world, stage KW0 (`known_world.md` §11): the shadow: units, holders, entries with grade and date, regular contact, decay and talk at shared markets, the 1337 derivation and a horizons file with sources, a map mode; behind `known_world`, off; events 2050–2099 | `agent/known-world-shadow` | merged (c5a3dce), off (mod `known_world_on`); KW1 (orders and AI targets need a grade) waits for PF1 to leave the AI files |
+| PF1 | implement | The globe's cost (about 20 s a simulated year): profile by system, then faster with the same results bit for bit (work not done, allocation, deterministic parallelism over provinces, markets and countries, pair loops restricted where provably idle); a section on what a thin people's court decides and what it costs, as input to a later design → `docs/reviews/performance_globe.md` | `agent/perf` | running |
+| PR2 | research + implement | Production P1b: what carries a household from one harvest to the next (stores with spoilage, seed advanced as a claim in kind, stock slaughtered) and a pastoral use for land with the choice between plough and grass by returns; systems for herders, foragers and dry millet | `agent/production-buffers` | running (the production agent, resumed) |
+| FM1 | implement | Family stage 1 (`family.md`): marriage regimes as data for every region, cohorts by province, the yearly pass, mortality by age, manpower by age; replaces `PopGrowthRate`; one cohort structure with disease's | `agent/family` | running (the design's author, resumed) |
+| OR1 | implement | Orders v1 item 1 (`orders.md`): ties between courts and peoples (tribute in coin through `Pay` and in kind where no coin is used), on the three worlds; the founding account's line for peoples who answer to no one; events 2400–2499 | `agent/orders-ties` | running (the design's author, resumed) |
+| DS4 | implement | Disease by land where people travel: loads carried overland along their routes and armies' marches as links across thin country (the land twin of sailed links); measure first why the front stops in Central Asia | `agent/disease4` | merged (3b71677; on; save format 15): roads deliver, the receiving province refuses (DS5) |
+| DS5 | implement | Disease: town and country within a province (two parts for an outbreak, each with its own people and crowding; roads and ships arrive at the town), so that sickness can pass from town to town across thin country; one cohort structure with family's | `agent/disease5` | running (Sonnet 5.5, the disease agent resumed) |
+| CR3 | review | Adversarial code review, wave 3: the merges since 12bc3ed (determinism and save/load with every switch on, switch purity, money writes, invariants' coverage, the map's seam and ownerless land, numbers, tests that cannot fail) → `docs/reviews/code_wave3.md`, `sim.tests/ReviewWave3Tests.cs`; no product code changed | `agent/review3` | running |
 | K1 | implement | Know-how: last merge with `realism` (resumed after the reboot; six conflicts), plus seams for persons (depth of practice by field), disease (quarantine as a practice) and frontiers (surveying) | `agent/technique` | merged (b010043) |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
 | C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | merged (8d2ebd1; save format 12) |
 | B2 | implement | Armies by source (resumed) | `agent/armies` | merged (f3d110f) |
 
-**Queue, in order as slots free:** the cost of 1,530 courts on
-the globe (after court step 4 lands, since both are in the AI's files: 5 years take 103 s, the courts' decisions the
-largest share; a lighter court for tribal and placeholder polities, the event scheduler); family stage 1, household
-formation answering to land and wages (after production P1 lands: natural growth is +4.5 per 1,000 and the people
-do not recover from the plague in four centuries; marriage age and the share never marrying are the valve the
-research names); persons stage 2 (appointment by recorded competence); settlement v2 (villages that shrink, vacant
-land taken up; also the unit disease's pool at risk lacks); the id swap `earth` → `earth_west`, `globe` → `earth`
-(when few branches are open); frontiers stage 2 (posts and their money); then battles, the long-run harness on the
-globe, help, modding, church, towns, justice, hordes, risings, titles and unions, orders and news, state stage 1.
+**Queue, in order as slots free:** persons stage 2 (appointment by recorded competence); settlement v2 (villages
+that shrink, vacant land taken up; also the unit disease's pool at risk lacks); frontiers stage 2 (posts and their
+money; founding by sea); the court's next step (finance counts a promised instalment as an obligation; an anchor for
+the alliance rows; then the decision below); the known world's KW1 (orders and AI targets need a grade) after KW0;
+the id swap `earth` → `earth_west`, `globe` → `earth` (when few branches are open); a lighter court for thin peoples
+by order of rule (a design, after PF1's section); then battles, the long-run harness on the globe, help, modding,
+church, towns, justice, hordes, risings, titles and unions, orders and news, state stage 1.
+
+**Open decisions kept by the coordinator.** (1) *The AI's choice of war.* The court agent measured three arms: the
+present decision; the lords asked once (`ai_lords_gate` off); the forecast read (`ai_war_reads_prospect` on). Asking
+twice costs 15–20% of major wars; reading the forecast removes the 30% of wars it calls untakeable and lowers major
+wars to 0.87 a decade on the generated world, where Brecke's band is 1.2–4.9. Asking once without reading the
+forecast would make the AI ignore its lords' reluctance, which the forecast is what counts. So the two switches move
+together or not at all, and not while wars are under the band for reasons unexamined (what makes courts seek war:
+claims, succession, plunder, tribute). Both stay as built. (2) *Founding on by default* while its account is wrong
+for herders: kept on, since without it unheld land can never be held; the rush of the first three years is OR1's
+to remove by giving the account its right line.
 
 ## Active and finished work
 
@@ -219,6 +234,58 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **agent/known-world-shadow → main (c5a3dce): 464 tests (slow on), 1 skipped; off; no format change.** Off: start
+  hashes unchanged, 25-year seed 4 ends on main's hash. On: 100-year, Earth 12-year, globe 5-year `--check`
+  clean; 58 ms a simulated year on the globe; 1.2 MB of a 121 MB save. `worlds/earth/src/horizons_1337.json`
+  (94 entries with sources); built files `worlds/{earth,globe}/history/known_world.json` (stamped with the map's
+  hash; the history step wipes them: E4c to call the builder and to write `history/regions.json`). **Check:** 68
+  facts about 21 courts in 1337: the derivation meets 34, the horizons file supplies 34. **Over-reach, for KW1:**
+  itineraries from every market sea link (the Chontal Maya know Louisiana); Mongol merchants' talk gives Venice
+  a report of Siberia. **Noted by the agent:** the globe now runs at 28.6 s a simulated year (PF1).
+- **agent/disease4 → main (3b71677): 452 tests (slow on), 1 skipped; save format 15; on.** Start hashes at format
+  15: generated `A4E1F8BC5A5590F5`, Earth `98B835A33139289D`, globe `6BD59B17B92E0675`. All `--check` runs clean,
+  residual 6.7e-10. `disease_trodden_links` in `Landed`; event `DiseaseCaravan` 502. **Fault fixed that was on
+  main:** the sailed-links cache was keyed by a thirty-day month and read trade when filled, so a game and its
+  loaded copy could differ. **Finding:** on the globe the pandemic still does not leave Central Asia (2 to 47
+  provinces on two seeds); across a border the chance of throwing sickness is 70–100% a year, and the receiving
+  province refuses it because its density divides its people by the whole province (DS5). The arrival is drawn
+  among four regions of the steppe by weight, at 6% a year.
+- **agent/gaz-reconcile → main (a854036): data and documents; built worlds unchanged.** `worlds/earth/src/
+  RECONCILE.md` is the list. PUR folded into KHS; 80 culture and religion copies follow a home region; 16
+  uninhabited islands placed; farming ids renamed to production's; trade fields on 50 of 52 trade records;
+  resources files for the seven regions without one (the four stage-1 regions: 21–30% of records on a source
+  read). World total 390.9M (published 350–500M); three areas above Maddison (Western Europe 67.5M, the Middle
+  East and North Africa about 27M, Latin America 27.9M: the authors' argued figures, not rescaled). **Code for
+  E4c:** nine items (home copies, seat lookup by realm, `uninhabited` and `order`, the stage-1 corrections file,
+  wars with lordships or peoples as sides, crops in frozen regions, trade fields, a hand-written comment in a
+  generated disease file). **For the owner:** whether twelve stage-1 corrections (Delhi's seat, Almaliq, CHA and
+  GOL succession, the quarters at Tana, Caffa and Pera) wait for an unfreeze or apply to the globe only.
+- **agent/court4 → main (c37a89b): 448 tests (slow on), 1 skipped; no format change.** One default change: the war
+  rate ends with the peace (`war_rate` line in `Landed`). Commitments, `ai_war_reads_prospect` off; `ai_lords_gate`
+  on. All `--check` runs clean, residual 6.6e-10. **Measured:** stake-only threat reading takes alliances from 1,409
+  to 594 (generated, 4 seeds × 30 years); 56 of 116 holders settled over their heads leave; 53% of payment
+  promises broken (the instalment is not in the budget's expenses: finance's seam, given to W1). 30% of declared
+  wars are ones the forecast calls untakeable; three in four take land that never pays within ten years. **Test
+  changed:** `WagesTests.IrrigatedLandDecays…` runs without AI wars. **Slip:** its merge commit e65a530 lacks the
+  co-author line.
+- **agent/production → main (bc17a9b): 442 tests (slow on), 1 skipped; off; no format change.** Off: 25-year seed 4
+  ends on main's hash. On: 100-year, Earth 12-year, and 30 years with the ledger on, all clean. **Why off:**
+  famine deaths 0.43 → 1.65 per 1,000 a year; after the plague output a day +43% against +96% (PR2). **Right:**
+  returns to hands by system, yield −14% after the plague, England's arable 5.5 Mha. **For E4c:** the globe's
+  climates (north China Mediterranean; the Congo and south China steppe). **Panel:** "Harvest 100%" beside "the
+  flood failed" on day one (PR2).
+- **agent/disease3 → main (31582cd): 428 tests (slow on), 1 skipped; start hashes unchanged.** Sailed links, own
+  switch, `disease_sailed_links` in `Landed`. All `--check` runs clean, residual 7.0e-10. **Realm record:** a
+  captive no longer leaves the record while held (coordinator's line in `MayLeaveRecord`), and leaving clears any
+  captive entry (the agent's line): the invariant "captive dead or unknown" had failed on the globe.
+- **agent/frontiers-claims → main (2e78784): 425 tests (slow on), 1 skipped; save format 14; on.** Start hashes at
+  format 14: generated `6E6C46D77CFFC98A`, Earth `EE587F2643807EF2`, globe `824241506595F46C`. All `--check` runs
+  clean, residual 4.4e-10, a format-13 save loads. **On the globe (agent, 25 years, seed 1):** 77 of 360 unheld
+  provinces founded in, 69 in 1337–39, 56 in Africa by tribal polities; none in Siberia. **Finding:** an account
+  positive on day one for land the gazetteers show unheld is wrong: it charges herders a settled domain's rent
+  (OR1). **Asked of the court's claim record:** a `Basis` beside `Origin`, `RecognisedBy`, `LastPressed`, one id
+  across a claim's provinces, no fixed lapse for possession. **Readers of `Owner` that misread −1,** listed with
+  lines in `docs/reviews/frontiers_claims.md` §2.
 - **agent/gaz-oceania → main (d1319f0): data at rest; every region of the Earth is now written.** 7 polities (every
   ruler unrecorded), 1,042 places naming 758 peoples and 60 uninhabited islands, 115 regions, 2.398M people, 31
   trade and tie records, 17 works, 46 deposits, no coin. NOTES carries every inhabited island or group with area,
