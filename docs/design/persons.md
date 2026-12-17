@@ -568,6 +568,279 @@ The design is wrong if:
 6. **Personality from the Big Five.** Should traits be re-based on five continuous temperament axes? Not now: the
    existing traits already act only on choices, and five more numbers would invite composite use.
 
+## 16. How many persons: two tiers, and where new families come from
+
+The owner asked for as many persons as the simulation can carry, and for new families when old ones die out.
+PLAN.md §5.12 ("How many persons") gives a first answer; this section checks it against the research (P§6, P§7) and
+against a measurement, and designs it.
+
+### 16.1 Who is at the top, and who holds something (P§6)
+
+- **The broad elite varied fourfold by region.** Legal nobility: about 0.5% of people in Sweden, 1–2% in England and
+  France, about 4.5% of men in Hungary (1784), 6–8% in Poland-Lithuania (a quarter to a half in some Mazovian
+  districts, under 2% around Kraków), about 10% in Castile (87% of households in Trasmiera, under 10% in most of
+  Andalusia); samurai about 6% of Japan's people. In King's England of 1688 lords and gentry were 2.8% of persons, and
+  officers, great merchants, lawyers and greater clergy added about as many families again (P§6.1).
+- **The holders a ruler bargained with one by one were few**: 160 English lords; 30–40 Polish magnates of political
+  weight among 200–300; about 30 Hungarian families holding over a quarter of the kingdom c. 1490; 137 Florentine
+  households holding 30% of the city's assessed wealth in 1427; 575 Mughal nobles of rank 1,000 or more among about
+  14,450 mansabdars (P§6.2).
+- **Large nobilities were mostly poor**: about 90% of Hungary's nobles; 12,000–13,000 one-plot nobles with no tenants
+  c. 1490; most of the szlachta, whose landless members lost their vote in the dietines in 1791 (P§6.2).
+
+So PLAN.md's "broad elite about 2–3% of people with families" holds for western Europe and must be set by region:
+6–15% where petty nobility was large (Poland, Castile's north, Hungary's east), under 1% in Sweden. The game's
+`nobles` pop class sits at 1.7–1.8% of people today (`econ.landowner_share`).
+
+The design separates those who **held something a ruler had to bargain for** (a fief or manor with men, a seat in an
+assembly, an office, a benefice with patronage, a fortune lent to the crown, armed men) from the rest of the broad
+elite (younger sons, wives, one-plot nobles, unbeneficed clergy). The first group is the pool the game's systems
+read; the second is family and reserve: the heirs, the spouses, the younger sons who become clergy, captains and
+officers.
+
+### 16.2 Two tiers
+
+| Tier | Who | What it stores | Decides? |
+|---|---|---|---|
+| **Full person** (today's `Character`) | rulers, heirs within the succession's reach, lords' heads, great-office holders, prelates, commanders of armies, claimants, envoys | everything in §1–§3 | yes (D10) |
+| **Light person** | every other member of the broad elite, as an individual, with family | the 85-byte record of §16.3 | no: is chosen, married, appointed, levied, followed |
+| Pop group | everyone else, in thousands | `PopGroup.Size` by class, culture, religion | as a group |
+
+Light persons are the pool that marriages, offices, loans, assemblies, garrisons and risings draw on. They are not
+small characters: they have no events of their own, no traits until promoted, and no choices. Everything they do is
+in the yearly pass (§16.4) or is done to them by a system that picks them.
+
+### 16.3 The light record (85 bytes, measured)
+
+Struct-of-arrays, one block per **region** (a fixed group of about 100 provinces), ids `(region << 24) | local`:
+
+| Field | Bytes | Notes |
+|---|---|---|
+| birth day, father, mother, spouse, house, holding | 24 | ids are global; `holding` is the stake (a manor, benefice, office, firm, seat, timar) or −1 |
+| province | 4 | where he lives |
+| flags (alive, sex, promoted), rank, class | 3 | rank from `persons.ranks` in data (§16.8) |
+| aptitude | 1 | z × 40, signed |
+| culture, religion | 3 | |
+| knowledge: per field L, floor, years of use | 12 | §2.3 in bytes; places are the province lived in plus one remembered region (folded into the spell) |
+| languages: three (language, level) | 6 | the mother tongue first |
+| current spell | 3 | kind and since (§2.5); the career beyond the current spell is not kept for light persons |
+| ties: four slots (other, kind, last contact) | 32 | kin, the lord and the house are derived and never stored |
+
+Names are not stored: a given name is drawn from the culture's list by a hash of the id, and the house carries the
+surname (houses are a small table). Traits are not stored either: on promotion they are drawn from a hash of the id,
+as if drawn at birth, so that a promoted man's temperament does not depend on when he was promoted.
+
+### 16.4 The yearly pass
+
+On 1 January, per region (as `family.md` §3's yearly pass is per province), every living light person, in id order:
+1. **Death**: the hazard of his age from the elite life table (`family.md` §4) × the province's plague and war factors
+   for the past year (disease and battle systems write them).
+2. **Knowledge** (§2.3, with u from the current spell) and language ageing.
+3. **Marriage** for the unmarried of marrying age: a partner of the same rank band and religion from the province's
+   pool, else the region's; a share of searches go outside the region (queued, §16.7). Full persons' marriages search
+   this pool before anything else (§16.5).
+4. **Births** for married women, by `family.md`'s fertility by age.
+5. **Ties**: lapse by kind (§3.5); a tie made during the year by a system (a shared campaign, a placement, service)
+   was written into a slot when it happened.
+6. **Spells**: schooling by rank and the region's institutions at 7–18; otherwise the spell a system set (office,
+   campaign, residence at court) or the holding's default (an estate: `accounts` at a quarter use).
+
+Systems that act on light persons outside the pass: a levy or a campaign sets `campaign` spells, draws battle deaths
+from the light men present and forms `Comrade` slots; an appointment sets an office spell and may promote (§16.5); an
+epidemic raises the hazard; business and finance move holdings (a sale, a forfeiture, a grant).
+
+### 16.5 Promotion and demotion
+
+A light person is **promoted** to a full person when he acquires a stake or a choice: he inherits a full person's title
+or claim; he marries an heiress whose stake passes to her husband or children; he is appointed to a great office, a
+prelacy, a command or an embassy; he is granted forfeited, escheated or conquered land; he buys a lordship; he leads a
+rising; or a contest for a throne opens and he is within the succession's reach. Promotion builds a `Character` from
+the record (traits from the hash, a career starting with the current spell, the four slots as `TieRecord`s) and marks
+the record `promoted`, so that ties pointing at it resolve.
+
+A full person is **demoted** instead of pruned (`characters.md` rule 4) when he holds no stake and no office, is no
+party to an open commitment, and is outside the succession's reach of every throne and lordship: he becomes a light
+person with his house, kin, knowledge and his four strongest ties. A landless house keeps its claim (in the house
+record) and its grudges (`House.Memory`), and goes on marrying and having children.
+
+`characters.md`'s bounding rules change: rule 3 (cadets beyond `cadet_generations` stop marrying) and the rule that
+women who marry into untracked families leave the record go, because such persons now continue in the light tier;
+the spouse generated "from an untracked minor family" is replaced by a light person of that rank.
+
+### 16.6 Ties at a million nodes, and reports
+
+- Light persons have four slots; full persons keep their `TieRecord`s (§3.4) and, rebuilt in each yearly pass, a sorted
+  **reverse index** of the light persons who have a slot pointing at them: that is a lord's affinity, a patron's
+  clients and a claimant's possible following.
+- Light-to-light ties are read only when one of the two is promoted, or when a report's path is traced: news reaches a
+  court along ties (§3.7) through at most two light intermediaries from the origin, so a search touches at most
+  4 + 16 slots.
+- No system iterates over all ties of all light persons except the yearly pass.
+
+### 16.7 Determinism and threads
+
+Each region's block is updated by one thread with its own RNG stream, seeded from (world seed, year, region). The pass
+writes only its own region. Everything that crosses regions (a marriage outside the region, a move, a promotion, a tie
+to someone elsewhere) is queued in the region's out-list and applied after the parallel phase, serially, in region
+order. New ids come from the region's own free list. Sums over persons are taken serially in region order. The result
+is the same for any number of threads: in the measurement below the state hash was identical with 1, 4 and 8 threads.
+
+### 16.8 The start
+
+From the gazetteer and the pop groups, per province:
+1. **Counts.** For each class, the households of each rank = the class's people ÷ household size (`family.md`) × the
+   region's rank shares from `persons.ranks` in data (P§6 by region and kind: what share of the nobility held a fief,
+   beneficed clergy per thousand people, patrician and great-merchant households in a town of a given size,
+   degree-holders per thousand in an examination realm).
+2. **Households.** Head's age from the stable pyramid of the elite life table; a spouse; children by marital fertility;
+   houses formed by grouping households into lineages with cadet branches (the house table); names from the culture.
+3. **Stakes.** The gazetteer's great lordships stay with full persons; manors and lesser fiefs are allotted to light
+   heads of knightly rank from the province's land; benefices to clergy; town seats to patricians; offices as
+   `state.md` and `bureaucracy.md` fill them.
+4. **Knowledge** from the rank's upbringing route (§6.1) applied over each person's age; **ties**: `Service` to the
+   province's holder for the knightly heads he retained (P§3.4), `Comrade` for those of age in the gazetteer's wars of
+   the 1330s.
+5. A ten-year burn-in of the yearly pass alone, to settle marriages and ties.
+
+### 16.9 Where new families come from (P§7)
+
+No one is created from nothing and no quota holds the number of houses constant. A house rises by one of the routes
+the period used, each a system's act on a light person:
+- **Marriage to an heiress**: the full person's daughter who inherits marries a light man; their children are the new
+  line, under his name or hers by the realm's custom.
+- **Purchase**: a lordship sold (debt, forfeiture, partition) goes to the light buyer with the means (a merchant's or
+  officer's holding).
+- **Grant for service**: forfeited or conquered land goes to a light man with `Service` ties to the grantor and a record
+  in war or office.
+- **Office**: in realms where office ennobled (P§7), a light officer or burgher appointed to such an office changes
+  rank and class.
+- **Examination**: in examination realms, a passed candidate becomes a light person of degree rank.
+- **One-generation elites**: where the elite was recruited and its sons excluded (mamluks, the Ottoman *kul*), new
+  members are light persons drawn from recruits, and their sons fall to a lower rank by the realm's custom.
+
+At the lower edge, a light household is drawn **out of a pop group** only when a system needs a holder and no light
+person qualifies in the region: a vacant benefice, office, council seat, command or examination pass, or a firm in
+`business.md` that grows past the size at which its master is a person. The household's members leave the pop group
+(its size falls by them) and take its class, culture and religion. In the other direction, a light household that has
+held nothing for two generations and has no rank its realm keeps by birth returns to its pop group. Where the tier
+covers all of a class (scale 1, §16.10), that pop group's size *is* the tier's count in the province, so the two
+cannot drift.
+
+### 16.10 Cost, measured
+
+Measured with a throwaway program that implements §16.3–§16.7 (`out/tmp/persons/charscale2/Program.cs`; yearly hazard
+deaths, four fields with floors, marriage by rank in the province then outside the region, births, four tie slots with
+lapse; 64 regions; .NET 10, Release, on the development machine):
+
+| Living light persons | Threads | ms per simulated year | ns per person-year | arrays |
+|---|---|---|---|---|
+| 1,000,000 | 1 | 58 | 57 | 82 MiB |
+| 1,000,000 | 8 | 10 | 10 | 82 MiB |
+| 4,000,000 | 1 | 238 | 59 | 325 MiB |
+| 4,000,000 | 4 | 64 | 16 | 325 MiB |
+| 4,000,000 | 8 | 42 | 10 | 325 MiB |
+| 10,000,000 | 8 | 109 | 11 | 812 MiB |
+
+The state hash was the same at every thread count. A save block written by column with deltas and compressed
+(Brotli, fastest) took 23 bytes a person and 0.3 s for a million. The coordinator's benchmark (one visit per birthday
+from 365 buckets) measured 0.12 µs a person-year here; a single yearly pass in id order is twice as fast because it
+walks the arrays in order.
+
+Against the simulation's present cost (about 7.7 ms a simulated day, 2.8 s a simulated year,
+`plausibility_after_business`), four million light persons add 1.5% on eight threads and 8.5% on one. **Time is not
+the limit; memory and saves are**: 85 bytes a person in memory plus growth room, and about 23 bytes in a save. The
+real cost will be higher where systems search the tier (candidates for an office, a marriage for a full person, a
+following): each must read per-province indexes rebuilt in the yearly pass, never scan the tier.
+
+**Budget.** The design fits a tier of about 400 MiB and a save block of about 100 MB: some 4 million persons. On the
+stage-1 map that is the whole broad elite with its families. On the Old World map (about three times the people) the
+setting `persons.light_scale` keeps every household that holds something (§16.1) and samples the rest of the broad
+elite by rank, so that the families who matter are complete and the one-plot nobility and unbeneficed clergy are
+thinner. The count is a world setting with a memory figure beside it on the new-game screen.
+
+### 16.11 Not on the GPU
+
+I agree with the coordinator's answer, for these reasons:
+- **Nothing to gain.** Four million light persons take 42 ms a simulated year on eight cores, about a tenth of a
+  millisecond a simulated day. Copying the 325 MiB tier to a graphics card and back costs more, and every reader
+  (marriages, appointments, the UI) needs the data on the CPU anyway.
+- **Wrong shape of work.** The pass branches on age, sex, marital state and rank, and its writes are sparse (a match,
+  a birth, a tie, a death): threads in a GPU warp would mostly wait. The dense arithmetic (knowledge ageing) is a few
+  float operations a person.
+- **Determinism.** The game must give the same result on every machine, headless and in tests. GPU compilers may fuse
+  multiply-adds, use approximate transcendental functions and order atomics freely; results differ between vendors
+  and drivers. Integer or fixed-point kernels could be exact, but would need a CPU twin for tests and for machines
+  without a suitable card, kept bit-identical forever.
+- **Shared device.** The Godot front end draws with the same card.
+
+Where data-parallel hardware does help this simulation:
+- **Cores**, by region in a fixed order, as measured (×5.7 on eight threads), for the persons tier and for other
+  per-province passes that write only their own province (harvests, population cohorts in `family.md`, local prices).
+- **CPU vector instructions** of a fixed width (`Vector128`/`Vector256`, never the machine-dependent `Vector<T>`) on
+  dense per-province arrays, with no cross-lane sums, or sums in a fixed order.
+- **The GPU for drawing**: map modes, heat maps of where persons of a rank live, borders.
+
+Where it would not help: the AI (a third of a tick, branching search), campaigns and paths (small, irregular graphs),
+events, the court's forecasts, and the persons tier.
+
+### 16.12 The succession findings: which the tiers fix
+
+The succession build measured three things (`succession_wars.md`, calibration; plausibility row `char.line_failed_25y`):
+1. **Ruling lines fail too often** (42–44% within 25 years against 20–30%). Part of this is what is tracked: the
+   record stops following cadets after `cadet_generations` and drops daughters who marry out, so the collaterals who
+   inherited in the period are missing. The light tier keeps them, and the heir search reaches into it (§16.5). The
+   rest is demography (marital fertility, child mortality, remarriage after a childless marriage, the age at which
+   heirs marry), which belongs to `family.md`. Test: line failure with the tier on and off at the same demography.
+2. **Three in four attainted houses are extinct when restoration is weighed**, because landless houses are not kept
+   going. Demotion instead of pruning (§16.5) fixes this directly: the attainted house goes on in the light tier.
+3. **Royal claimants have no following** because brothers and cousins hold no land. The ties graph and the tier give
+   a cadet the men tied to him (companions of his upbringing, comrades of his campaigns, retainers) and those men's
+   stakes (§16.6); land of his own (apanages) belongs to `titles.md` and the court work. Both are needed: ties without
+   land give a following of a few dozen knights, land without ties gives rents without men.
+
+### 16.13 UI: meeting a million people
+
+Nobody browses a million people. The player meets light persons where a decision needs them:
+- **Candidates** in every appointment, marriage and grant: the ten best by record within two steps of the deciding
+  court's ties, then the best strangers by reputation, each with a record card.
+- **A province's notables**: the light households with stakes there, largest first, with filters (rank, class, tied to
+  whom).
+- **A full person's people**: his kin in both tiers and the reverse index of those tied to him (affinity, clients,
+  comrades), grouped by kind.
+- **A house page**: all members, full and light, with the family tree and the house's memory.
+- **Reports** name the light persons in them ("Sir John Arderne, your father's retainer, writes from Calais").
+- **Search** by name and house; a map mode of where persons of a rank live.
+
+The record card shows what §4 allows: name, house, rank, holding, current and last spells, languages, ties to persons
+the player knows, and reputation with its source.
+
+### 16.14 Tests
+
+- **Threads**: the tier's hash and the whole state hash are identical with 1, 2 and 8 threads (pin
+  `sim.State.Version`).
+- **Conservation**: across a draw from a pop group, a return to it and a class change by office, the sum of tracked
+  persons and pop-group members by class and province is unchanged.
+- **Nothing from nothing**: a 100-year run creates no light person except by birth or a draw from a pop group, and
+  every draw names the vacancy it filled.
+- **Promotion and demotion round-trip**: a person demoted and promoted again keeps house, kin, knowledge, aptitude
+  and the four strongest ties.
+- **Save**: the binary block round-trips byte for byte; loading a save written with 8 threads and running on 1 gives
+  the same hash as continuing on 8.
+- **Plausibility rows** (P§7): male-line failure of houses within 25 years counting collaterals; the share of each
+  generation's elite households that are new; attainted houses still alive when restoration is weighed.
+
+### 16.15 Migration, after §11's stage 1
+
+- **T0. The tier in shadow**: generated at the start, the yearly pass runs, nothing reads it. *Test*: everything
+  outside the tier hashes the same with it on and off.
+- **T1. Spouses from the tier**: full persons marry light persons instead of generated outsiders. *Paired test*: the
+  same save, a king's daughter's marriage with the tier on and off: only the spouse's identity and record differ.
+- **T2. Demotion instead of pruning.** *Test*: attainted houses alive when restoration is weighed rise from 26% toward
+  the target.
+- **T3. Candidates from the tier** for offices, commands and prelacies.
+- **T4. Routes of new families and draws from pop groups**, with the conservation test.
+- **T5. Followings and risings** read the reverse index.
+
 ## Recommended plan changes (for the coordinator; PLAN.md is not edited here)
 
 - §5.12 point 1: replace "Two aptitudes" by "One hidden aptitude, acting only on the rate of learning and, a little,
