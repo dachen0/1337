@@ -5,17 +5,18 @@ secretariat north of Liaodong, the Amur and the coast to Sakhalin, Ezo, and Asia
 the Kolyma, Kamchatka, the Koryak country, Chukotka and the northern Kurils). The files were generated from compact
 lists by scripts kept outside the repository and checked by our own validator and by `earthgen history` (below).
 
-**Counts.** 9 polities (fixed tags ASH and YOS; Goryeo is **GRY**, see "Tags"), 1,103 places (8 cities, 98 towns,
-45 castles, 952 rural anchors; 500 of ASH, 124 of YOS, 184 of GRY, 44 of YUA, 69 of the six other polities, 182 of
-peoples outside every realm), 73 lordships, 124 regions, 9 records in `wars_1337.json` (4 ties), 12 works, 14
-deposits, 24 cultures, 5 religions; 11.52 million people.
+**Counts.** 9 polities (fixed tags ASH and YOS; Goryeo is **GRY**, see "Tags"), 1,109 places (8 cities, 98 towns,
+45 castles, 958 rural anchors; 500 of ASH, 124 of YOS, 184 of GRY, 44 of YUA, 69 of the six other polities, 188 of
+peoples outside every realm), 73 lordships, 124 regions, 8 records in `wars_1337.json` (3 ties; Goryeo's tie to the
+Yuan is the china region's, see "Goryeo"), 12 works, 14 deposits, 18 goods, 124 crop records, 6 money records, 24
+cultures, 5 religions; 11.52 million people.
 
 **How sources are marked.**
-- [R] read in this session: pages fetched by URL in December 2026 (en.wikipedia, ja.wikipedia, zh.wikisource's
-  Goryeosa, the Encyclopedia of Korean Culture at encykorea.aks.ac.kr), by me or by the research agents I sent, and
-  used for facts only.
+- [R] read in this session: pages fetched by URL in December 2026 (en, ja, ko and zh.wikipedia, zh.wikisource's
+  Goryeosa, the Encyclopedia of Korean Culture (EK) at encykorea.aks.ac.kr), by me or by the research agents I sent,
+  and used for facts only.
 - [S] second hand: a source quoted or summarised by a page we read (the Yuanshi's household counts, the Goryeosa's
-  county counts).
+  county counts as EK gives them).
 - [M] from memory of the standard works cited in the files' `sources`. Those works were not opened in this session,
   so every [M] fact should be checked against them.
 - [E] our own estimate.
@@ -23,32 +24,34 @@ deposits, 24 cultures, 5 religions; 11.52 million people.
 ## Sources by area
 
 - **The two courts and the date.**
-  - [R] ja.wikipedia 建武の乱 and 南北朝時代 (the day-by-day chronology of Kenmu 3), Emperor Go-Daigo, Ashikaga
-    Takauji, Ashikaga Tadayoshi, Emperor Kōmyō, Emperor Kōgon, Kitabatake Akiie, Kitabatake Chikafusa, Nitta
-    Yoshisada, Siege of Kanegasaki (1337), Kusunoki Masatsura; the shugo lists by province (ja.wikipedia 守護 per
-    province) for the houses.
+  - [R] ja.wikipedia 建武の乱, 南北朝時代 (日本) and 南朝 (日本) (the chronology of Kenmu 3), 後醍醐天皇, 足利尊氏,
+    北畠親房, 北畠顕家; en.wikipedia Kenmu Restoration and Ashikaga shogunate.
   - [M] the *Taiheiki* (tr. McCullough); the *Baishōron*; H. P. Varley, *Imperial Restoration in Medieval Japan*
     (1971); A. Goble, *Kenmu* (1996); Satō Shin'ichi, *Nanbokuchō no dōran* (1965).
-- **Japan's provinces and houses.** [R] ja.wikipedia articles on the houses (Shimazu, Ōtomo, Shōni, Kikuchi, Aso,
-  Sagara, Kimotsuki, Andō, Nanbu, Date, Yūki, Satake, Chiba, Akamatsu, Hosokawa, Misumi, Masuda) and on the sieges of
-  Uryū, Takajō and Kanegasaki. [M] J. Mass (ed.), *The Bakufu in Japanese History*; P. Souyri, *The World Turned
-  Upside Down* (2001).
-- **Goryeo.** [R] Goryeosa ch. 35 (Chungsuk), the jiriji's county counts and the 1308 list of royal-marriage
-  lineages (zh.wikisource; EK entries on Chungsuk, Chunghye, Ssangseong chonggwanbu, Tamna, the examinations, nongjang,
-  eunbyeong, Byeokgolje); en.wikipedia (Chungsuk of Goryeo; Goryeo under Mongol rule). [M] D. M. Robinson,
-  *Empire's Twilight* (2009); Ki-baik Lee, *A New History of Korea* (1984); P. Yun, "Mongols and Western Asia, Korea"
-  papers on the son-in-law kingdom.
+- **Japan's provinces and houses.** [R] ja.wikipedia: the article on each province (国) with its list of shugo,
+  守護 and 室町幕府の守護大名一覧, and the houses and men of 1336-37 (Shimazu, Ōtomo, Shōni, Itō, Sō, Munakata, Kōtō,
+  Ōuchi, Enya, Misumi, Nawa, Chiba, Satake, Utsunomiya, Oyama, Date, Nanbu, Andō, Togashi, Toki, Sasaki Dōyo,
+  Ogasawara, Imagawa, Akamatsu, Kitabatake and others, about 250 pages). [M] J. Mass (ed.), *The Bakufu in Japanese
+  History*; P. Souyri, *The World Turned Upside Down* (2001).
+- **Goryeo.** [R] Goryeosa ch. 35 (the annals of Chungsuk, whose entries place the king on the day) and ch. 73 (the
+  examinations) on zh.wikisource; en.wikipedia (Chungsuk, Chunghye, Goryeo, Goryeo under Mongol rule, Ssangseong
+  Prefecture, Tamna, Mongol rule over Jeju, Wang Go); ko.wikipedia (고려 충숙왕, 고려 충혜왕, 심왕 왕고, 쌍성총관부,
+  탐라총관부, 정동행성, 5도 양계, 상피제, 조선의 인구); EK articles on the population registers (E0046845) and the
+  counties (E0030457). [M] D. M. Robinson, *Empire's Twilight* (2009); Ki-baik Lee, *A New History of Korea* (1984).
 - **The Yuan's north-east.** [S] the Yuanshi geography treatise for the Kaiyuan and Water Tatar circuits and their
-  1330-33 household counts (via zh.wikipedia [R]); the annals for the Sakhalin campaigns of 1264-1308. [M] B. L.
-  Walker, *The Conquest of Ainu Lands* (2001); Nakamura Kazuyuki on the Mongols and the Ainu; L. Schrenck, *Die Völker
-  des Amur-Landes*.
-- **The Ryukyus.** [R] ja/en.wikipedia (Seii, Tamagusuku, Satto, Sanzan period, Hokuzan, Nanzan). [M] G. Smits,
-  *Maritime Ryukyu, 1050-1650* (2019); G. H. Kerr, *Okinawa* (1958).
+  1330-33 household counts (via zh.wikipedia 水达达路, 开原市, 农安县 [R]); the annals for the Sakhalin campaigns of
+  1264-1308 (via ja.wikipedia 元の樺太侵攻 and 北からの蒙古襲来 [R]). [M] B. L. Walker, *The Conquest of Ainu Lands*
+  (2001); Nakamura Kazuyuki on the Mongols and the Ainu; L. Schrenck, *Die Völker des Amur-Landes*.
+- **Ezo and the Andō.** [R] ja.wikipedia 安東氏, 安藤氏の乱, 十三湊, 渡党, 諏訪大明神絵詞, アイヌ文化.
+- **The Ryukyus.** [R] ja/en.wikipedia (Seii, Tamagusuku, Satto, Sanzan period, Hokuzan, Nanzan, 奄美群島の歴史,
+  千竈氏, 先島諸島). [M] G. Smits, *Maritime Ryukyu, 1050-1650* (2019); G. H. Kerr, *Okinawa* (1958).
 - **Asia east of 150°E.** [M] B. O. Dolgikh, *Rodovoi i plemennoi sostav narodov Sibiri v XVII v.* (1960) for the
   contact populations; J. Forsyth, *A History of the Peoples of Siberia* (1992).
-- **Population.** [R] the research summaries of Farris, Biraben and the Korean back-projections (en.wikipedia
-  Demographic history of Japan; Goryeo; EK on the 1395 and 1432 registers); [R] ja.wikipedia 石高 for the 1598
-  kokudaka by province.
+- **Population.** [R] en.wikipedia Demographic history of Japan before the Meiji Restoration (Farris's, Kitō's and
+  the other series), ja.wikipedia 近代以前の日本の人口統計 and 石高 (the 1598 kokudaka by province); EK E0046845 (the
+  1395 and 1432 registers and its back-projection).
+- **Money and production.** [R] en.wikipedia Sinan shipwreck. Everything else in `resources_1337.json` and in the
+  works is [M], with its state on the day an estimate.
 - **Coordinates.** Natural Earth 10m land, minor islands, lakes and populated places, and 50m countries (public
   domain), read by our own parsers; 88 place names match a Natural Earth populated place. Other sites from their
   known positions.
@@ -151,16 +154,28 @@ scattered and their dependants hidden from the registers, but the families had n
 own, so they are elite land, not lordships. The monasteries' estates (Haeinsa, Suseonsa, the Geumgangsan houses
 enriched by Yuan patrons) are exempt land for the same reason. No `appanage` or `command` existed in Goryeo itself.
 
-**The tie to the Yuan.** One `vassalage` record of grade `service` with the investiture fields:
-- the depositions of 1298, 1313, 1321, 1330 and 1332;
-- hostages: Chunghye, and the King of Shen raised at Dadu;
-- six Yuan marriages from Chungnyeol to Chunghye;
-- the Yuan's offices inside Goryeo: the Branch Secretariat headed by the king, Ssangseong, the Tamna myriarchy and
-  the falconry offices.
-
-What was sent: tribute in gold, silver, cloth, paper, ginseng and furs; falcons; Tamna's horses; palace women and
-eunuchs; ships and troops for the Japan campaigns. The events of 1337 are in the notes: the king at Dadu all year,
-and the confiscation of weapons and ban on riding horses from the 5th to the 12th month.
+**The tie to the Yuan is the china region's.** China landed first and wrote `yuan_goryeo` (vassalage, service,
+with the investiture fields) in its `wars_1337.json`, so this region does not write it. GRY's `overlord` is YUA and
+rests on that record. Checked against what we read and know of the tie on the day, it is right in substance; these
+changes are proposed for the china file (not made here):
+1. **`vassal` must be `GRY`, not `GOR`.** GOR is the centre region's County of Gorizia, so as written the tie binds
+   Gorizia to the Yuan and leaves Goryeo with an `overlord` and no tie.
+2. **`renewed`: 1332**, Chungsuk's restoration by the Yuan (it is null).
+3. **Where the king was on the day.** Goryeosa ch. 35 [R] has Chungsuk set out for the Yuan court in the 3rd month
+   of 1336 and linger at Seogyeong, cross the Yalu on the 12th month's 辛卯 day (about 21 January 1337), be "in the
+   Yuan" from the 1st month, and come home in the 12th month of 丁丑 (about January 1338). On 1 January 1337 he was
+   therefore still in Goryeo (at Seogyeong or on the road north). China's "summoned in 1335 and sent home in 1337"
+   (Yuanshi) is the same journey in lunar years. This answers china's open point.
+4. **`hostages`.** The same Goryeosa entry has the emperor send the former king Chunghye home in the 12th month of
+   the Korean year 1336 (about January 1337): he was at Dadu from 1332 until then, not "after 1332" without end. The
+   King of Shen, Wang Go, raised at the Yuan court as the alternative king, belongs here too.
+5. **`overlord_offices`** should add the Tamna myriarchy and the imperial horse pastures on Tamna, and the falconry
+   offices (*eungbang*) that took Goryeo's falcons and men.
+6. **`sent`** could add Tamna's horses, leather and furs, and the ships built for the Japan campaigns of 1274 and
+   1281.
+7. **`notes`** could carry the events of 1337: in the 5th month the Yuan confiscated Goryeo's weapons and banned
+   riding horses, lifted in the 12th month; and in 1339 it seized Chunghye and took him to Dadu.
+8. The marriages agree (china's "Jintong" is Kim Tong, Princess Joguk, of 1324).
 
 **Lineage.** Agnatic from Chungnyeol, electors `overlord`. Two lines: Chungsuk's, and the King of Shen's (Wang Go,
 born year not found). Three eligible adult men. The heir is Wang Jeong (Chunghye), already king once.
@@ -171,6 +186,7 @@ born year not found). Three eligible adult men. The heir is Wang Jeong (Chunghye
 - The Hamgyong coast from Hongwon to Gilju is the Helan prefecture under Jurchen chiefs (`native`, `helan`).
 - Beyond it the Tumen and the Gaema plateau, and the upper Yalu, are Jurchen with no owner.
 - Goryeo's claim to Ssangseong is a dormant `claim` record (it is retaken in 1356).
+- Its cultures are china's `korean` (group `koreanic`, which this region now uses too) and `jurchen` (`tungusic`).
 
 ## The Jurchen lands, the Amur, Sakhalin and Ezo
 
@@ -343,7 +359,7 @@ gives the reasoning and the sources.
   **The source of Japan's cash is China, and its endpoint is the estates' dues and the temples' and lenders' stores
   (the *dosō* pawnbrokers of Kyoto).**
 - **Goryeo.** The state cast the silver vessels (*eunbyeong*) in the capital from 1101. By the 14th century they
-  were much debased with copper, and a smaller vessel came in 1331 [R: EK]. Hemp and ramie cloth (five-thread cloth)
+  were much debased with copper, and a smaller vessel came in 1331 [M]. Hemp and ramie cloth (five-thread cloth)
   and rice are the everyday money. Yuan paper notes circulate from the 1280s. The coins of 1097-1102 found no use,
   and the salt monopoly of 1309 sold salt for cloth. Silver leaves for the Yuan as tribute, and the court's own
   silver came from small state silver villages (*eunso*) whose sites we do not have.
@@ -351,7 +367,7 @@ gives the reasoning and the sources.
 - **The north and east of 150°E.** No coin. Furs, pearls and falcons go to the Yuan in tribute, and the Ainu barter
   with the Andō.
 
-**Deposits** (14 records). Each also has a place where one was needed, marked "deposit:" in its notes.
+**Deposits** (14 records). As in china's file, each names a `place` of ours within 20 km (the deposit's own site where it has one, its notes beginning "deposit:"; Iōtorishima was added for its sulphur).
 - **Known and worked on the day:**
   - the Mutsu gold of Wakuya and the Kesen placers, small and largely worked out;
   - the iron sand of the Chūgoku mountains, smelted in tatara furnaces (Yokota in Okuizumo, Hino in Hōki);
@@ -387,7 +403,7 @@ gives the reasoning and the sources.
 - Bering walrus ivory;
 - Hakata's Chinese imports.
 
-**Works** (12 records, in being on the day, each with a place, kind and state; [M] or [S]):
+**Works** (12 records, in being on the day, each with a place, kind and state, and, as china's, a `condition` (0-1, our estimate from the state), an `owner` (production.md §4.5: crown, church or community) and `built` where known; all [M]):
 - **Japan:**
   - Sayamaike (reservoir, early 7th century, rebuilt by Chōgen in 1202: good);
   - Mannōike (broken since the flood of 1184, rebuilt only in 1625-31);
@@ -407,9 +423,9 @@ gives the reasoning and the sources.
   - the Tone and Arakawa works;
   - Joseon's reservoirs.
 
-**Crops** (one record per region). The `farming` ids are made from the rows of production.md §2, which has no ids
-of its own yet: `wet_rice_one_crop`, `wet_rice_double_crop` and `dry_grain_continental`. They are left out for
-foraging, fishing, reindeer and the fishing islands.
+**Crops** (one record per region). production.md §2 has no ids of its own yet; as china does, the `farming` ids are
+snake-case forms of its system names: `wet_rice_one_crop` (61 regions), `wet_rice_double` (26) and
+`dry_grain_continental` (14). They are left out (23 regions) for foraging, fishing, reindeer and the fishing islands.
 - **Japan, Kinai to northern Kyushu:** paddy rice with a winter barley or wheat crop (*nimōsaku*), attested in Bizen
   and Bingo by the shogunate's order of 1264 forbidding landlords to take a share of it.
 - **The rest of Japan:** one rice crop with millets, barley and soybeans on dry fields.
@@ -439,13 +455,17 @@ No American crops anywhere.
 10. Tamna is a `native` lordship of GRY. The Yuan's pastures there are a minority and an overlord office, not YUA
     land.
 11. The boundary with the china and inner_asia regions:
-    - in Manchuria we take the land north of about 43°N east of 124.5°E (and the Nen above 48°N east of 123.5°E);
-      the Nen plain below that and Hulunbuir are left to others;
+    - with china, its own line: china places nothing east of 124.0°E north of 40.3°N, and holds Xianping (Kaiyuan),
+      Tieling, Fushun, Shenyang and Poso. We take everything east and north of that, with the Nen above 48°N east of
+      123.5°E; the lower Nen plain and Hulunbuir are left to others. The hills between the Liaodong circuits and the
+      Yalu (Fengcheng, Kuandian, Xinbin, Qingyuan, Xifeng) are anchored as Jurchen land held by no office;
     - on the Okhotsk coast inner_asia holds the Uda mouth and the Aldan; we hold the Tugur and Shantar coast and
       everything east of 150°E.
 12. Rural anchors are named after modern places where no 1337 name is known, with the modern name in the notes.
     Places that share a name with another region's place carry a bracket: Nara (Yamato), Usa (Buzen), Saga
-    (Yamashiro), Kani (Mino), Obi (Hyūga), Ani (Dewa), Khanka lake.
+    (Yamashiro), Kani (Mino), Obi (Hyūga), Ani (Dewa), Khanka lake, and after china landed Hanyang (Goryeo), Jinan
+    (Goryeo), Yanggu (Goryeo), Danyang (Goryeo), Jiaohe (Lafa), Zhaoyuan (Songhua), Baishan (Badaojiang), Tonghua
+    (Hun river), Linjiang (Yalu), Baoqing (Naoli) and Longquanfu.
 
 ## Uncertainties
 
@@ -463,15 +483,18 @@ No American crops anywhere.
 ## Anchors placed for neighbours, and open points between regions
 
 - **Tags.**
-  - GRY replaces GOR (held by the centre's Gorizia). `docs/design/earth.md` and `bureaucracy.md` should say GRY.
-  - CHZ, NNZ, HKZ, WZE, JLM and GWE were checked free against all eight merged regions.
-- **china (not landed).**
+  - GRY replaces GOR (held by the centre's Gorizia). `docs/design/earth.md` (the northeast's fixed tags) and
+    `bureaucracy.md` should say GRY, and china's `yuan_goryeo` should name `GRY` as its vassal (see "Goryeo").
+  - CHZ, NNZ, HKZ, WZE, JLM and GWE were checked free against all nine merged regions.
+- **china (landed).**
   - YUA owns 44 places here: the Ssangseong commandery, the Helan coast, the Kaiyuan and Water Tatar circuits, and
-    Nurgan. It also has 9 `native` lordships here.
-  - The tie `yuan_goryeo` and the tributary ties of WZE, JLM and GWE name YUA as overlord.
-  - The china region should hold Liaodong (Shenyang, Liaoyang, the Yalu's west bank) and agree the boundary in
-    "Judgement calls" 11. Our westernmost anchors are Yitong, Panshi, Fuyu, Anda and Lindian.
-  - If china also places the Kaiyuan circuit's seat, one of the two should drop it.
+    Nurgan. It has 7 `native` lordships here (`ssangseong`, `helan`, `huligai`, `odoli`, `taowen`, `tuowolian`,
+    `bokujiang`), beside china's `yua_shen` (the King of Shen at Shenyang).
+  - The tributary ties of WZE, JLM and GWE (written here) name YUA as overlord. The tie with Goryeo is china's.
+  - The boundary follows china's line (Judgement calls 11). China's Huanglong (Nong'an), the Kaiyuan circuit's seat
+    until 1342, is not placed by china, so it is ours; china's Xianping is the later seat.
+  - China's `korean` culture has group `koreanic`; ours now agrees. Goryeo's religion is our `korean_buddhist`
+    (dharmic); china's Buddhists are `mahayana` (buddhist). A reconciliation pass may merge them.
 - **inner_asia.**
   - Its Hulunbuir and Khingan anchors (Khingan west foot, Upper Ergune) face our Greater Khingan anchors (Alihe,
     Jagdaqi, Mohe).
@@ -509,13 +532,16 @@ No American crops anywhere.
 - urban shares against the towns;
 - the area totals: Japan 7,000, Goryeo 4,000, Ryukyus 91, Ezo 35, east of 150°E 41.5;
 - the resources file's records and their source marks;
+- works' `condition` and `owner`, deposits' `place` (within 20 km), and `farming` ids against the snake-case names of
+  production.md §2;
+- service ties written by other regions (china's `yuan_goryeo`, whose vassal GOR it reports as a warning).
 - Natural Earth name matches;
 - coverage by area, against 100 km for Japan, Korea and the Ryukyus and 300 km for the north and the far east.
 
 ```
-places 1103 ({'rural': 952, 'city': 8, 'town': 98, 'castle': 45}), polities 9, lordships 73, regions 124, records 9, cultures 24, religions 5
+places 1109 ({'rural': 958, 'city': 8, 'town': 98, 'castle': 45}), polities 9, lordships 73, regions 124, records 8, cultures 24, religions 5
 people 11517.0 thousand: Japan 7000, Goryeo 4000, Ryukyus 91, Ezo 35, east of 150E 41.5
-Natural Earth: 88 of 1103 places match a populated place by name; 7 lie more than 25 km from it
+Natural Earth: 88 of 1109 places match a populated place by name; 7 lie more than 25 km from it
 coverage amur: 3229 cells; largest gap 182 km at (46.77, 136.82) (nearest Samarga); >100 km 813; over the 300 km limit 0
 coverage ezo: 247 cells; largest gap 89 km at (44.58, 147.22) (nearest Iturup); >100 km 0; over the 300 km limit 0
 coverage far_east: 8567 cells; largest gap 226 km at (67.35, 176.05) (nearest Pegtymel); >100 km 3635; over the 300 km limit 0
@@ -524,18 +550,25 @@ coverage korea: 582 cells; largest gap 64 km at (41.58, 128.82) (nearest Gyeongs
 coverage manchuria: 1718 cells; largest gap 123 km at (50.58, 126.03) (nearest Aigun); >100 km 31; over the 300 km limit 0
 coverage ryukyu: 12 cells; largest gap 12 km at (28.17, 129.43) (nearest Koniya); >100 km 0; over the 100 km limit 0
 coverage sakhalin: 245 cells; largest gap 90 km at (52.77, 143.22) (nearest Okha); >100 km 0; over the 300 km limit 0
+
 ERRORS 0
-WARNINGS 0
+
+WARNINGS 1
+  china:yuan_goryeo names vassal GOR (held by centre); it is GRY's tie and should say GRY
 ```
 
 The seven "far" Natural Earth matches are bracketed names that mean a different place on purpose: Kanazawa
 (Musashi), Matsuyama (Musashi and Bitchū), Fukuoka (Bizen), Ōtsu (Nagato), Gwangju (Gyeonggi), and Boli, the
 Ussuri-Amur confluence (modern Khabarovsk), not Boli county in Heilongjiang.
 
-**The repository's `earthgen history --world earth`**, run after merging main; its generated files were restored
-afterwards, since they are outside this folder.
-- It loads northeast with the seven other regions: 469 polities, 12,559 places, 641 lordships and 1,226 population
+**The repository's `earthgen history --world earth`**, run after merging main with the china region; the files it
+generates outside this folder were restored afterwards.
+- It loads northeast with the eight other regions: 477 polities, 14,464 places, 724 lordships and 1,386 population
   regions.
 - It reports no gazetteer issue, culture or religion group clash, or tag rename from northeast.
-- Its only notes on northeast come from the map's extent: every northeast region "has no province" and the
-  lordships of ASH, YOS and GRY are left out, because the earth map stops near 78°E.
+- Every northeast region "has no province", and the lordships of ASH, YOS and GRY and the war of the courts are left
+  out, because the earth map stops near 78°E.
+- YUA is a country of the map, so our 7 YUA `native` lordships reach `history/lordships.json` and are 7 of the run's
+  96 data errors ("kind must be lay, church, town, order or league"). 79 of the others are china's `appanage`,
+  `native` and `command` lordships. The kinds are those bureaucracy.md defines; the world loader's check has not
+  learnt them yet. That is a code change, not a data one.
