@@ -272,6 +272,7 @@ public sealed partial class Simulation
         YearlyTraits(c, age);
         if (age == CR.MajorityAge) ComeOfAge(c);
         if (age == CR.Church.DecisionAge) ConsiderChurch(c);
+        PersonsYearly(c, age); // persons (PersonsCareer.cs): the career and a year of learning; reads only, draws nothing
         if (age == 20 && !c.Female && Ch(c.Father) is { } father)
         {
             father.Flags |= CharacterFlags.AdultSon;
@@ -501,6 +502,7 @@ public sealed partial class Simulation
         // A wife may conceive in what is left of her year.
         int lived = State.Day - woman.Birth;
         ConsiderBirth(woman, lived / 365, 365 - lived % 365);
+        PersonsMarried(man, woman); // persons (PersonsTies.cs): contact between the two families
         if (!announce) return;
         foreach (var who in new[] { man, woman })
         {
@@ -680,6 +682,7 @@ public sealed partial class Simulation
         if (house != null && house.Head == c.Id) UpdateHead(house, c);
         if (house != null) RealmOnHeadDied(c, house);
         OnClaimantDied(c);
+        PersonsOnDeath(c); // persons (PersonsCareer.cs): the career ends
     }
 
     void UpdateHead(House h, Character dead)
@@ -1055,6 +1058,7 @@ public sealed partial class Simulation
             }
         }
         int removed = State.Characters.RemoveAll(c => !keep.Contains(c.Id));
+        if (removed > 0) PersonsPruned(); // persons (PersonsCareer.cs): the record goes with the character
         if (removed == 0) return;
         foreach (var c in State.Characters)
         {

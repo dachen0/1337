@@ -38,6 +38,8 @@ public sealed partial class GameData
     /// <summary>Assemblies and consent (common/assemblies): rules, kinds, tax forms, concessions, grievances.</summary>
     public AssemblyContent Assemblies = new();
     public SuccessionWarRules Succession = new();
+    /// <summary>Persons: aptitude, knowledge, careers and ties (common/persons; sim/Systems/Persons*.cs).</summary>
+    public PersonsRules Persons = new();
     public CharacterScenario ScenarioCharacters = new();
     public readonly Dictionary<string, Dictionary<string, double>> StaticModifiers = new();
     public readonly Registry<DiseaseDef> Diseases = new("disease");
@@ -79,6 +81,7 @@ public sealed partial class GameData
         g.Armies = ArmyData.LoadRules(src, errors);
         g.Assemblies = AssemblyData.Load(src, errors);
         g.Succession = SuccessionData.LoadRules(src, errors);
+        g.Persons = PersonsData.LoadRules(src, errors);
         LoadStaticModifiers(src, g.StaticModifiers, errors);
         LoadRegistry(src, "common/diseases", g.Diseases, errors);
         LoadRegistry(src, "common/market_goods", g.MarketGoods, errors);
@@ -321,6 +324,7 @@ public sealed partial class GameData
         ArmyData.Validate(this, errors);
         AssemblyData.Validate(this, errors);
         SuccessionData.Validate(this, errors);
+        PersonsData.Validate(this, errors);
         ClimateDefinesCheck.Validate(Defines, errors);
     }
 

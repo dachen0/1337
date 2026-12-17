@@ -525,6 +525,7 @@ public sealed partial class Simulation
     {
         State.Truces.Remove(t);
         Dip.Stats.TrucesBroken++;
+        PersonsTruceBroken(a, b); // persons (PersonsTies.cs): a promise broken to the other's loss
         AddTrust(a, -D.TruceBreakTrust);
         AddStanding(a, -D.TruceBreakStanding);
         AddGrievance(b, a, GrievanceKind.BrokeTruceWithUs, -50, 50);
