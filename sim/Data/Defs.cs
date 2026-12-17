@@ -397,6 +397,18 @@ public sealed class ArrivalRegion
 public sealed class DiseaseDefines
 {
     /// <summary>Round two's five stage switches all false (defines <c>disease_round_two_enabled</c>: false).</summary>
+    /// <summary>
+    /// True: ships carry sickness along the sailings the simulation knows (sea trade between markets, coasting, and
+    /// what other systems add: DiseaseSailing.cs) instead of to every coast within max_voyage_days. Defines
+    /// <c>disease_sailed_links_enabled</c> false turns it off.
+    /// </summary>
+    public bool SailedLinks = true;
+    /// <summary>Coasting reaches ports at most this many days away, on the same or a neighbouring sea zone. [fit] one day's
+    /// coasting at the ship's speed is about 60 km; no source gives a coastal range, so it is a few days.</summary>
+    public double CoastalVoyageDays = 6;
+    /// <summary>Coasting and fishing traffic as a share of a port's own sea loads. [fit] no source.</summary>
+    public double CoastalShare = 0.2;
+
     public void RoundTwoOff() { CohortImmunity = PresentNumbers = ContactReturn = ControlsByPlace = OwnRandomStream = false; }
 
     /// <summary>

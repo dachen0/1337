@@ -11,6 +11,8 @@ public sealed partial class Defines
     public bool KnowHowEnabled = true;
     /// <summary>Disease round two as a whole (docs/design/disease.md): false switches all five of its stages off.</summary>
     public bool DiseaseRoundTwoEnabled = true;
+    /// <summary>Ships carry sickness along the sailings the simulation knows, not along every coast in range (DiseaseSailing.cs).</summary>
+    public bool DiseaseSailedLinksEnabled = true;
 }
 
 /// <summary>

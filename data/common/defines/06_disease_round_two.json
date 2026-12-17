@@ -1,4 +1,5 @@
 // Disease round two as a whole (docs/design/disease.md "Round two"; its five stages are in common/disease_defines).
 {
-  "disease_round_two_enabled": true  // false: all five stages off, the epidemics as they were before it
+  "disease_round_two_enabled": true,    // false: all five stages off, the epidemics as they were before it
+  "disease_sailed_links_enabled": true  // false: ships link every coast within max_voyage_days, as before (DiseaseSailing.cs)
 }
