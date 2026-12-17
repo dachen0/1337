@@ -579,6 +579,11 @@ public sealed partial class Simulation
         b.Morale = a.Morale;
         b.Stance = a.Stance;
         b.CampDays = a.CampDays;
+        // Armies by source: the part split off keeps its source and pay (a household's establishment is shared).
+        b.Source = a.Source;
+        b.SourceId = a.SourceId;
+        b.PayRate = a.PayRate;
+        if (a.Establishment > 0) { b.Establishment = a.Establishment * c.Regiments / a.Regiments; a.Establishment -= b.Establishment; }
         a.Men -= men;
         a.Regiments -= c.Regiments;
         return CommandResult.Done($"Split the {b.Name} off the {a.Name}.");

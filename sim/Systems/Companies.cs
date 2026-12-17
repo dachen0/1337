@@ -544,6 +544,7 @@ public sealed partial class Simulation
                 && !AtWarAny(co.Employer) && ArmyById(co.ArmyId) is { } a)
             {
                 a.Source = ArmySource.Household;
+                a.Establishment = a.Men;
                 a.SourceId = -1;
                 a.PayRate = SourceRate(Compositions.Household);
                 Mu.Stats.CompaniesStanding++;

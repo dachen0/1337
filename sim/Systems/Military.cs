@@ -247,9 +247,10 @@ public sealed partial class Simulation
             var ps = State.Provinces[a.Location];
             if (ps.Controller != a.Owner) continue;
             var c = State.Countries[a.Owner];
-            double need = a.Regiments * D.RegimentSize - a.Men;
+            double full = FullStrength(a); // armies by source: a household is refilled to its establishment
+            double need = full - a.Men;
             if (need <= 0) continue;
-            double amount = Math.Min(Math.Min(need, a.Regiments * D.RegimentSize * D.ReinforceMonthly), c.Manpower);
+            double amount = Math.Min(Math.Min(need, full * D.ReinforceMonthly), c.Manpower);
             if (amount <= 0) continue;
             a.Men += amount;
             c.Manpower -= amount;

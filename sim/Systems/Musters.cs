@@ -60,6 +60,9 @@ public sealed partial class Simulation
     /// <summary>The crown commands this army directly (its arrayed men and household).</summary>
     public bool IsCrownArmy(Army a) => IsCrownSource(a.Source);
     public bool IsContingent(Army a) => a.Source == ArmySource.Lord;
+    /// <summary>The men an army is kept at and refilled to (Military.cs): a household its establishment, what its pay was
+    /// set for; other armies their regiments' full strength.</summary>
+    public double FullStrength(Army a) => a.Establishment > 0 ? a.Establishment : a.Regiments * D.RegimentSize;
     /// <summary>A hired company (finance's rule for unpaid men: companies plunder even their employer's land).</summary>
     public bool IsCompanyArmy(Army a) => a.Source == ArmySource.Company;
 
@@ -1253,6 +1256,7 @@ public sealed partial class Simulation
         foreach (var a in State.Armies)
         {
             if (!(a.PayRate >= 0) || !double.IsFinite(a.PayRate)) bad($"army {a.Id} ({a.Name}): pay rate {a.PayRate}");
+            if (!(a.Establishment >= 0) || !double.IsFinite(a.Establishment)) bad($"army {a.Id} ({a.Name}): establishment {a.Establishment}");
             if (a.Source == ArmySource.Lord && !Mu.Contingents.Any(k => k.ArmyId == a.Id)) bad($"army {a.Id} ({a.Name}): a lord's army without its contingent");
             if (a.Source == ArmySource.Company && !Mu.Companies.Any(co => co.ArmyId == a.Id && co.Employer == a.Owner)) bad($"army {a.Id} ({a.Name}): a company's army without its company");
         }
@@ -1262,25 +1266,28 @@ public sealed partial class Simulation
 
     /// <summary>
     /// The forces every realm starts with, by source (the one function new-game set-up and finance coordinate through):
-    /// the crown's household at its capital, sized to <c>start_household_budget</c> months of the crown's peacetime
-    /// army budget at household wages; nothing arrayed (the crown arrays men when it goes to war); the lords' retinues
+    /// the crown's household at its capital, sized to <c>start_household_budget</c> × the crown's peacetime army
+    /// budget (its share of the surplus of ordinary revenue) at household wages, and kept at that establishment; nothing arrayed (the crown arrays men when it goes to war); the lords' retinues
     /// and levies as the realm set them (they come when summoned); the world's free companies. Replaces the scenario's
     /// armies.
     /// </summary>
     internal void StartForcesBySource()
     {
         Mu.Rng = new Rng(State.Rng.NextU64() ^ 0x300A_4D1E_5000_0300UL);
+        // The household is paid from ordinary revenue: what the peace budget's share of the surplus carries (not the
+        // treasury's savings), reckoned before the setup's armies are dismissed (their pay is in last month's expenses).
+        var budgets = State.Countries.Select(c => c.Alive ? AiPeaceBudget(c) * AR.StartHouseholdBudget : 0).ToArray();
         foreach (var a in State.Armies.ToList()) RemoveArmy(a);
         double rate = SourceRate(Compositions.Household);
         foreach (var c in State.Countries)
         {
             if (!c.Alive || c.Capital < 0) continue;
             c.ArmyCounter = 0;
-            double budget = AiMilitaryBudget(c) * AR.StartHouseholdBudget;
-            double men = Math.Floor(budget / rate * 1000);
+            double men = Math.Floor(budgets[c.Id] / rate * 1000);
             if (men < D.MinArmyMen) continue;
             var a = CreateArmy(c.Id, c.Capital, Math.Max(1, (int)Math.Ceiling(men / D.RegimentSize)), 1.0);
             a.Men = men;
+            a.Establishment = men;
             a.Source = ArmySource.Household;
             a.PayRate = rate;
             a.Name = "Royal Household";
@@ -1311,6 +1318,7 @@ public sealed partial class Simulation
             {
                 var a = CreateArmy(country, seat, Math.Max(1, (int)Math.Ceiling(men / D.RegimentSize)), 1.0);
                 a.Men = men;
+                a.Establishment = men;
                 a.Source = ArmySource.Household;
                 a.PayRate = SourceRate(Compositions.Household);
                 a.Name = $"Host of {HouseName(l.House)}";

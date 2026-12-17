@@ -191,6 +191,8 @@ public sealed class Army
     public int SourceId = -1;
     /// <summary>Gold a month per 1,000 men this army is paid at when paid (common/armies: kinds of men and what each source brings).</summary>
     public double PayRate;
+    /// <summary>The men a household is kept at, what its pay was set for (armies by source); 0: its regiments' full strength.</summary>
+    public double Establishment;
     /// <summary>Id of the fleet the army is aboard (fleet ids start at 1), or 0 ashore (Sea.cs). An army aboard is in no
     /// province's list of armies: it neither fights, besieges nor forages, and its Location is where it went aboard
     /// until it lands. Not written when 0, so saves without the sea are unchanged.</summary>

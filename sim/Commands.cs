@@ -200,6 +200,7 @@ public sealed partial class Simulation
         if (InBattle(a) || InBattle(b)) return CommandResult.Fail("Cannot merge an army in battle");
         a.Morale = (a.Morale * a.Men + b.Morale * b.Men) / Math.Max(1, a.Men + b.Men);
         a.PayRate = (a.PayRate * a.Men + b.PayRate * b.Men) / Math.Max(1, a.Men + b.Men); // the crown's arrayed men and household
+        if (a.Establishment > 0 || b.Establishment > 0) a.Establishment = FullStrength(a) + FullStrength(b); // armies by source
         a.Men += b.Men;
         a.Regiments += b.Regiments;
         RemoveArmy(b);
