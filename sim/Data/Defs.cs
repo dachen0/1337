@@ -406,10 +406,11 @@ public sealed class DiseaseDefines
     public bool CohortImmunity = true;
     /// <summary>
     /// Yearly share of the immune who die of causes other than this disease: the people's crude death rate, not the
-    /// disease's. England 1541-1751, ordinary quinquennia: CDR 25.1 per 1,000 (24.4 for 1541-1641); France and
-    /// Italy 32-38 (docs/research/long_run_population.md a2, a3, a6, a7).
+    /// disease's. England's ordinary quinquennia give 24-25 per 1,000, but England is Europe's low-mortality
+    /// outlier; France and Italy run 32-38 and medieval rates were higher still, so a figure for all of Europe over
+    /// this span is about 30 (docs/research/long_run_population.md a1-a3, a6, a7).
     /// </summary>
-    public double OrdinaryDeathRate = 0.025;
+    public double OrdinaryDeathRate = 0.030;
     /// <summary>
     /// How much of a province's famine mortality falls on the immune as well (1 = the same rate as everyone else),
     /// so a province in dearth refills its susceptibles faster. Famine preceded and sparked waves in the

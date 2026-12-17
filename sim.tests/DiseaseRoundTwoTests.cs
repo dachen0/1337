@@ -101,9 +101,9 @@ public class DiseaseRoundTwoTests
         double ratio = untouched.Sum(p => ds.Immune[p]) / untouched.Sum(p => before[p]);
         double expected = Math.Pow(1 - sim.Data.DiseaseDefines.OrdinaryDeathRate / 12.0, 12 * 20);
         Assert.InRange(ratio, expected * 0.95, expected * 1.02);
-        // Twenty years on, half-life 25 years or so: well over half the stock is still there, against the quarter
+        // Twenty years on, a half-life of about 23 years: over half the stock is still there, against the quarter
         // that round one's ten-year clock would have left.
-        Assert.InRange(ratio, 0.5, 0.7);
+        Assert.InRange(ratio, 0.45, 0.70);
     }
 
     /// <summary>

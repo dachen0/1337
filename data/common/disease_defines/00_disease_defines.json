@@ -24,9 +24,12 @@
   // d(ln I/N)/dt = -deaths_of_immune - (births - deaths) = -births. Setting the one rate below therefore sets the
   // dilution. False restores round one's half-life clock exactly (same state, same hash).
   "cohort_immunity": true,
-  // England's crude death rate in ordinary quinquennia: 24.4 per 1,000 (1541-1641), 25.1 (1541-1751); France and
-  // Italy 32-38 (Wrigley et al. 1997 via docs/research/long_run_population.md a2, a3, a6, a7).
-  "ordinary_death_rate": 0.025,
+  // The crude death rate of the people, not of the disease. England's ordinary quinquennia give 24.4 per 1,000
+  // (1541-1641) and 25.1 (1541-1751), but England is Europe's low-mortality, late-marriage outlier; France and
+  // Italy run 32-38, and medieval rates were higher still (CBR 45-55). A figure for all of Europe over 1337-1737 is
+  // therefore about 30, not England's 25 (Wrigley et al. 1997 and Livi-Bacci via
+  // docs/research/long_run_population.md a1-a3, a6, a7).
+  "ordinary_death_rate": 0.030,
   // Hunger kills the immune with everyone else, so dearth refills the susceptible pool (Cohn 2008 on the
   // famine-plague correlation; the opposite of modern Yersinia, where good harvests feed the epidemic).
   "immune_famine_loss": 1.0,
