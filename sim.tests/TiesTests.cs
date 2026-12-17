@@ -318,6 +318,16 @@ public class TiesTests : IClassFixture<WorldFixture>
         Assert.True(n.PaidCoin + n.PaidGoods > 0);
         for (int g = 0; g < n.GoodsSent.Length; g++) Assert.Equal(n.GoodsSent[g], n.GoodsArrived[g], 9);
         Assert.Empty(sim.CheckInvariants());
+
+        // The court takes the land the day before a due: the due finds the people held and ends the tie (absorbed), unpaid.
+        t = Assert.Single(sim.TiesOnPeople(p));
+        while (sim.State.Day < t.NextDue - 1) sim.Tick();
+        double paid = n.PaidCoin + n.PaidGoods;
+        sim.SetOwner(p, c0);
+        sim.Tick();
+        Assert.Empty(sim.TiesOnPeople(p));
+        Assert.Equal(1, n.Absorbed);
+        Assert.Equal(paid, n.PaidCoin + n.PaidGoods);
     }
 
     // ------------------------------------------------------------------ saved

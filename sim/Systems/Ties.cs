@@ -458,10 +458,24 @@ public sealed partial class Simulation
     /// it refuses when paying costs more than refusing. Arrears of a year's due lapse a tie of tribute or gifts as unpaid; a
     /// tie of service stands in arrears, as homage did.
     /// </summary>
+    /// <summary>
+    /// Whether a tie's ends are gone: an end that has ceased to be, or a people's province that someone now holds (taken
+    /// by its overlord: absorbed). Asked monthly and at each due, so a people whose land was taken between two months does
+    /// not pay once more after it.
+    /// </summary>
+    TieEnd? TieEndsGone(Tie t)
+    {
+        if (!State.Countries[t.Overlord].Alive || (t.Subject >= 0 && !State.Countries[t.Subject].Alive)) return TieEnd.Gone;
+        if (t.Subject < 0 && State.Provinces[t.People].Owner >= 0)
+            return State.Provinces[t.People].Owner == t.Overlord ? TieEnd.Absorbed : TieEnd.Gone;
+        return null;
+    }
+
     void OnTieDue(int id, int token)
     {
         var t = TieById(id);
         if (t == null || t.Token != token) return;
+        if (TieEndsGone(t) is { } gone) { EndTie(t, gone); return; }
         if (t.Until >= 0 && State.Day >= t.Until) { TieExpired(t); return; }
         ScheduleTieDue(t, State.Day + 30 * t.EveryMonths);
         if (t.Open) return;
@@ -640,12 +654,7 @@ public sealed partial class Simulation
         if (Dip.Tributes.Count > 0) TiesFromTributes();
         foreach (var t in ts.List.ToList())
         {
-            if (!State.Countries[t.Overlord].Alive || (t.Subject >= 0 && !State.Countries[t.Subject].Alive)) { EndTie(t, TieEnd.Gone); continue; }
-            if (t.Subject < 0 && State.Provinces[t.People].Owner >= 0)
-            {
-                EndTie(t, State.Provinces[t.People].Owner == t.Overlord ? TieEnd.Absorbed : TieEnd.Gone);
-                continue;
-            }
+            if (TieEndsGone(t) is { } gone) { EndTie(t, gone); continue; }
             if (t.Subject >= 0 && AtWar(t.Subject, t.Overlord))
             {
                 // A tie does not outlast a war between its two ends (one begun while it stood open at a death, or one end
@@ -689,7 +698,7 @@ public sealed partial class Simulation
         var t = TieById(id);
         if (t == null || t.Token != token || !t.Open) return;
         var ts = TieS!;
-        if (!State.Countries[t.Overlord].Alive || (t.Subject >= 0 && !State.Countries[t.Subject].Alive)) { EndTie(t, TieEnd.Gone); return; }
+        if (TieEndsGone(t) is { } gone) { EndTie(t, gone); return; }
         t.Days = TieDaysFrom(t.Overlord, t.Subject, t.People);
         TieGrade? chosen = null;
         TieSum? s = null;

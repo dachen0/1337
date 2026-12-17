@@ -570,6 +570,10 @@ data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what the
   it stood open at a death, when the service tie is not a homage and `CannotDeclareWar` does not stop it, or a
   tributary drawn in as another's ally): the month they are at war the tie ends (`TieCounts.BrokenByWar`), and the
   peace makes whatever bond follows. Found on stage-1 Earth: Jolof fought Mali in 1355 and kept its tribute.
+- **Ends gone.** A tie whose end has ceased to be, or a people's whose province someone now holds, ends at the next
+  due, renewal or month, whichever comes first, unpaid: a people whose land was taken does not pay once more. Ties read
+  no frontier posts; a post stands up to 30 days after its province changes hands (Founding.cs drops it at its next
+  pay, unpaid), and nothing of ties depends on that.
 - **Commitments.** With `court_payment_promises` on, each tie's year is a closed `CommitmentKind.TieDue`, kept or
   broken, counted by `PromisesOn`.
 - **The founding account** (Founding.cs's two hooks): a people pays a court what a tie yields (0.8 of its sum), post
