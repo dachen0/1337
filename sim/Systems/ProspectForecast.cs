@@ -137,11 +137,15 @@ public sealed partial class Simulation
         int raise = Math.Max(0, warRegs - t.Regiments);
         int manpower = (int)(country.Manpower / D.RegimentSize);
         if (raise > manpower) { raise = manpower; cap = "the manpower in reserve now"; }
+        // Recruits are paid from the treasury (Ai.Recruit keeps 5 gold back); regiments raised later, as money comes in,
+        // are not counted in the muster.
+        int affordable = Math.Max(0, (int)((country.Treasury - 5) / D.RegimentCost));
+        if (raise > affordable) { raise = affordable; cap = "the treasury now (recruits are paid in cash)"; }
         t.NewRegiments = raise;
         t.RegimentCap = cap;
         t.MusterMen = t.FieldMen + raise * D.RegimentSize;
         pr.Fact(Q, $"The crown's armies: {t.FieldMen:N0} men in {t.Regiments} regiments", t.FieldMen);
-        pr.Fact(Q, $"At war its budget keeps {warRegs} regiments ({budget:F1} gold a month at {upkeep:F2} a regiment; limited by {cap}): {raise} to raise",
+        pr.Fact(Q, $"At war its budget keeps {warRegs} regiments ({budget:F1} gold a month at {upkeep:F2} a regiment): {raise} to raise now (limited by {cap})",
             raise, FactSource.Rule);
         foreach (int x in ours.Skip(1))
         {
@@ -166,6 +170,7 @@ public sealed partial class Simulation
         foreach (var a in State.Armies) if (a.Owner == n && !a.Removed) theirRegs += a.Regiments;
         var (theirWar, _, _, _) = ProspectWarRegiments(n);
         int theirRaise = Math.Min(Math.Max(0, theirWar - theirRegs), (int)(State.Countries[n].Manpower / D.RegimentSize));
+        theirRaise = Math.Min(theirRaise, Math.Max(0, (int)((State.Countries[n].Treasury - 5) / D.RegimentCost)));
         t.EnemyMusterMen = t.EnemyFieldMen + theirRaise * D.RegimentSize;
         pr.Fact(Q, $"{CountryName(n)}: {t.EnemyFieldMen:N0} men in the field; its war budget keeps {theirWar} regiments ({theirRaise} to raise)",
             t.EnemyMusterMen, FactSource.TrueState);
