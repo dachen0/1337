@@ -22,7 +22,7 @@ public static class Coupling
         ("Money", "Money"), ("Musters", "Armies"), ("Companies", "Armies"), ("Parallelism", "Core"), ("PopulationAccount", "Population"),
         ("Persons", "Persons"), ("Production", "Production"), ("Prospect", "Prospect"), ("Realm", "Realm"), ("Sea", "Sea"),
         ("Settlement", "Settlement"), ("StartHistory", "StartHistory"), ("Succession", "Succession"), ("Technique", "Technique"),
-        ("Ties", "Ties"), ("Wages", "Wages"), ("Wealth", "Wealth"),
+        ("Ties", "Ties"), ("Wages", "Wages"), ("Wealth", "Wealth"), ("WarStakes", "WarMotives"), ("WarOccasions", "WarMotives"),
     };
 
     static readonly Dictionary<string, string> StateFileSystem = new()

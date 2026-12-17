@@ -30,7 +30,7 @@ public static class Lock
     public static File Measure(Analysis a)
     {
         var cat = a.Fx.Cat;
-        string Owner(int k) => cat.Decls[k]?.ContainingType is { } t ? Coupling.SystemOf(SimSource.FileOf(t)) : "?";
+        string Owner(int k) => a.ModuleOf(k);
         var f = new File();
         foreach (var s in a.Schedule("year").Concat(a.Events))
         {

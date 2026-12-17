@@ -41,6 +41,8 @@ public static class Program
                 return Lock.Write(a, Opt(args, "--file") ?? Path.Combine(root, "docs", "design", "architecture_graph", "access.json"));
             case "check":
                 return Lock.Check(a, Opt(args, "--file") ?? Path.Combine(root, "docs", "design", "architecture_graph", "access.json"));
+            case "declare":
+                return Declarations.Run(a, args);
             case "lazy":
                 return Lazy.Run(a, args);
             case "why":
@@ -72,8 +74,24 @@ public sealed class Analysis
 {
     public required SimSource Src;
     public required Effects Fx;
-    public required List<Step> Day, Month, Year, Events;
-    public int MonthAt, YearAt;
+    /// <summary>The schedule in its order (the calendar, then <c>Simulation.Steps</c>), and the handlers of events.</summary>
+    public required List<Step> Table, Events;
+    /// <summary>The declared module of each field of the shared tables (sim/ScheduleAccess.cs, <c>Declared.Owners</c>).</summary>
+    public Dictionary<string, string> Owners = new();
+
+    /// <summary>
+    /// The module a field belongs to: the system of the file its type is declared in (sim/State/Climate.cs: Climate);
+    /// for the shared tables of GameState.cs, the declared owner, or else the table (ProvinceState: Province).
+    /// </summary>
+    public string ModuleOf(int k)
+    {
+        var cat = Fx.Cat;
+        if (cat.Decls[k]?.ContainingType is not { } t) return "?";
+        string sys = Coupling.SystemOf(SimSource.FileOf(t));
+        if (sys != "(shared)") return sys;
+        if (Owners.TryGetValue(cat.Keys[k], out var o)) return o;
+        return t.Name.EndsWith("State") && t.Name.Length > 5 ? t.Name[..^5] : t.Name;
+    }
 
     public static Analysis Run(string root, TextWriter log)
     {
@@ -87,10 +105,10 @@ public sealed class Analysis
         var cat = new Catalog(src);
         var fx = new Effects(src, cat);
         fx.Collect();
-        var (day, month, year, events, monthAt, yearAt) = StepReader.Read(fx);
+        var (table, events) = StepReader.Read(fx);
         fx.Analyze();
         fx.Propagate();
-        var a = new Analysis { Src = src, Fx = fx, Day = day, Month = month, Year = year, Events = events, MonthAt = monthAt, YearAt = yearAt };
+        var a = new Analysis { Src = src, Fx = fx, Table = table, Events = events, Owners = Declarations.ReadOwners(src) };
         a.FindCore();
         fx.PropagateCore(a.Core.Contains);
         a.FindInit();
@@ -151,15 +169,6 @@ public sealed class Analysis
     public int CoreMax;
 
     /// <summary>The steps of one kind of day, in the order they run: an ordinary day, the first of a month, the first of a year.</summary>
-    public List<Step> Schedule(string kind)
-    {
-        var res = new List<Step>();
-        for (int i = 0; i < Day.Count; i++)
-        {
-            if (i == MonthAt && kind is "month" or "year") res.AddRange(Month);
-            if (i == YearAt && kind == "year") res.AddRange(Year);
-            res.Add(Day[i]);
-        }
-        return res;
-    }
+    public List<Step> Schedule(string kind) =>
+        Table.Where(s => s.Phase == "day" || s.Phase == "month" && kind is "month" or "year" || s.Phase == "year" && kind == "year").ToList();
 }

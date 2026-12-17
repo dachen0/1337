@@ -280,6 +280,9 @@ public sealed class Effects
 
     readonly Dictionary<ISymbol, List<int>> hookTargets = new(SymbolEqualityComparer.Default);
 
+    /// <summary>Delegates held in the schedule's tables (filled by <see cref="StepReader"/>): the member, and the entries a call through it reaches.</summary>
+    public readonly Dictionary<ISymbol, List<int>> DelegateMembers = new(SymbolEqualityComparer.Default);
+
     /// <summary>Methods carrying an attribute whose name ends in "HookAttribute" and whose parameters (after the first,
     /// the Simulation the delegate is opened on) match the delegate type's: what a reflection-built hook table holds.</summary>
     public List<int> HookTargets(INamedTypeSymbol delegateType)
@@ -834,6 +837,14 @@ public sealed class Effects
                     var m = inv.TargetMethod;
                     if (m.MethodKind == MethodKind.DelegateInvoke)
                     {
+                        // A delegate held in a table of the schedule (Step.Run, Handler.Run): the call reaches every entry.
+                        ISymbol? held = inv.Instance switch { IPropertyReferenceOperation pr => pr.Property, IFieldReferenceOperation fr => fr.Field, _ => null };
+                        if (held != null && fx.DelegateMembers.TryGetValue(held.OriginalDefinition, out var entries))
+                        {
+                            foreach (int t in entries)
+                                node.Calls.Add(new CallSite { Callee = t, Loc = inv.Syntax.GetLocation(), ViaDelegate = true });
+                            break;
+                        }
                         // A hook table filled by reflection from an attribute ([RealmHook]): the call reaches every
                         // attributed method with the delegate's shape. Any other delegate is listed as a limit.
                         var hooks = fx.HookTargets(m.ContainingType);
