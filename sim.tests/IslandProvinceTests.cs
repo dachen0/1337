@@ -83,6 +83,8 @@ public class IslandProvinceTests
         {
             ("sim/Data/GameData.cs", "p.Area > 0"),
             ("sim/Systems/Disease.cs", "pd.Sea && (pd.MinX <= 0"),
+            // A year's sums of a farming system (hectares sown), not a province.
+            ("sim/Stats/ProductionCollector.cs", "d.Area > 0"),
         };
         var pixelRead = new Regex(@"\.(Area|MinX|MaxX|MinY|MaxY)\b(?!Km2|Units)", RegexOptions.Compiled);
         var found = new List<string>();

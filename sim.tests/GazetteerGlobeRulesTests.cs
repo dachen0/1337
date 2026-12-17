@@ -48,7 +48,7 @@ public class GazetteerGlobeRulesTests
         // Every copy that names a home: the definition kept is that region's.
         var src = Path.Combine(WorldFixture.FindRoot(), "worlds", "earth", "src");
         int checkedHomes = 0;
-        foreach (var file in new[] { "cultures_1337.json", "religions_1337.json" })
+        foreach (var file in new[] { "cultures.json", "religions.json" })
             foreach (var dir in Directory.GetDirectories(src).Where(d => Path.GetFileName(d) != "map"))
             {
                 var path = Path.Combine(dir, file);
