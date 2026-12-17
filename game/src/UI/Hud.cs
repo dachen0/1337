@@ -16,6 +16,8 @@ public partial class Hud : Control
     public ProvincePanel Province = null!;
     public CharacterPanel Characters = null!;
     public CountryPanel Country = null!;
+    /// <summary>The old name of the diplomacy panel, now the country panel's Diplomacy tab: <c>Hud.Diplomacy.Show(c)</c> still works.</summary>
+    public CountryPanel Diplomacy => Country;
     /// <summary>Places the left and right docks' panels; Esc closes the newest (Docks.cs).</summary>
     public readonly Docks Docks = new();
     MapModeBar modes = null!;
