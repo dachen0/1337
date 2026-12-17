@@ -1104,7 +1104,8 @@ It was then recorded into the lock as `main`'s present access.
 - The hot loop's two layouts give identical results, timed on the globe (C.6).
 - `deps check` passes against its own lock, recorded on the merge with `main` at 4b8bd46.
 - On that merge: `validate` gives the start hashes `F523DB92398E17AB` (generated), `FCDD704EED69C352` (Earth) and
-  `A4FB69AF93F6C87F` (globe), the same as `main`'s. The CLI and the game build. No simulation code was changed.
+  `A4FB69AF93F6C87F` (globe), the same as `main`'s. The CLI and the game build. The whole suite
+  (`P1337_SLOW=1 dotnet test sim.tests -c Release`) passes: 582 passed, 1 skipped. No simulation code was changed.
 
 **Not measured:**
 
