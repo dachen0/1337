@@ -17,5 +17,17 @@
   "quarantine_effect": 0.8,
   // The AI closes its ports while an epidemic runs in a port within this many days' sail, if affordable.
   "quarantine_threat_days": 20,
-  "quarantine_ai_max_income_share": 0.15
+  "quarantine_ai_max_income_share": 0.15,
+
+  // Round two, stage 1: who can catch it is refilled by births and newcomers, not by a clock.
+  // The immune are people, so the immune SHARE falls at the crude birth rate without anything being written for it:
+  // d(ln I/N)/dt = -deaths_of_immune - (births - deaths) = -births. Setting the one rate below therefore sets the
+  // dilution. False restores round one's half-life clock exactly (same state, same hash).
+  "cohort_immunity": true,
+  // England's crude death rate in ordinary quinquennia: 24.4 per 1,000 (1541-1641), 25.1 (1541-1751); France and
+  // Italy 32-38 (Wrigley et al. 1997 via docs/research/long_run_population.md a2, a3, a6, a7).
+  "ordinary_death_rate": 0.025,
+  // Hunger kills the immune with everyone else, so dearth refills the susceptible pool (Cohn 2008 on the
+  // famine-plague correlation; the opposite of modern Yersinia, where good harvests feed the epidemic).
+  "immune_famine_loss": 1.0
 }

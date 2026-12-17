@@ -475,5 +475,9 @@ public sealed partial class GameData
             errors.Add("common/disease_defines: quarantine_effect must be between 0 and 1");
         if (DiseaseDefines.QuarantineCostPerPort < 0 || DiseaseDefines.QuarantineThreatDays < 0 || DiseaseDefines.QuarantineAiMaxIncomeShare < 0)
             errors.Add("common/disease_defines: quarantine costs and thresholds must not be negative");
+        if (DiseaseDefines.OrdinaryDeathRate is < 0 or > 1)
+            errors.Add("common/disease_defines: ordinary_death_rate must be a yearly share between 0 and 1");
+        if (DiseaseDefines.ImmuneFamineLoss < 0)
+            errors.Add("common/disease_defines: immune_famine_loss must not be negative");
     }
 }

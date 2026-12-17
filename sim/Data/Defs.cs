@@ -251,7 +251,11 @@ public sealed class DiseaseDef : Def
     public double CaseFatality = 0.6;
     /// <summary>Extra fatality per unit of crowding above half of the land's capacity (poorer, hungrier places).</summary>
     public double CrowdingFatality = 0.3;
-    /// <summary>Immunity of survivors halves in this many years (waning plus the death of survivors, replaced by births).</summary>
+    /// <summary>
+    /// Round one only: immunity of survivors halves in this many years. Used only when
+    /// <see cref="DiseaseDefines.CohortImmunity"/> is false; with the cohort on, the immune die at the ordinary
+    /// death rate and births dilute them instead (DiseaseCohort.cs).
+    /// </summary>
     public double ImmunityHalfLifeYears = 15;
     /// <summary>Transmission multiplier by month, January first.</summary>
     public List<double> Seasonality = new() { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
@@ -357,6 +361,27 @@ public sealed class DiseaseDefines
     public double QuarantineThreatDays = 20;
     /// <summary>The AI pays for a quarantine only if it costs at most this share of its monthly income.</summary>
     public double QuarantineAiMaxIncomeShare = 0.15;
+
+    // --- Round two, stage 1: the pool at risk (docs/design/disease.md "Round two") ---
+
+    /// <summary>
+    /// Stage 1's switch. True: the immune are a cohort that dies off at the ordinary death rate and is diluted by
+    /// the births and newcomers the population rule adds, so the pool at risk is the people added since the last
+    /// outbreak. False: round one's fixed waning by <c>immunity_half_life_years</c>, with the same state and hash.
+    /// </summary>
+    public bool CohortImmunity = true;
+    /// <summary>
+    /// Yearly share of the immune who die of causes other than this disease: the people's crude death rate, not the
+    /// disease's. England 1541-1751, ordinary quinquennia: CDR 25.1 per 1,000 (24.4 for 1541-1641); France and
+    /// Italy 32-38 (docs/research/long_run_population.md a2, a3, a6, a7).
+    /// </summary>
+    public double OrdinaryDeathRate = 0.025;
+    /// <summary>
+    /// How much of a province's famine mortality falls on the immune as well (1 = the same rate as everyone else),
+    /// so a province in dearth refills its susceptibles faster. Famine preceded and sparked waves in the
+    /// late-medieval and early-modern record (Dubois, Carpentier, Blockmans via Cohn 2008).
+    /// </summary>
+    public double ImmuneFamineLoss = 1.0;
 }
 
 /// <summary>

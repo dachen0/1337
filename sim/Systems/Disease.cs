@@ -737,17 +737,8 @@ public sealed partial class Simulation
 
     void MonthlyDisease()
     {
-        for (int d = 0; d < Data.Diseases.Count; d++)
-        {
-            var imm = Epi.Diseases[d].Immune;
-            double keep = Math.Pow(0.5, 1.0 / (12 * Data.Diseases[d].ImmunityHalfLifeYears));
-            for (int p = 0; p < imm.Length; p++)
-            {
-                if (imm[p] <= 0) continue;
-                double v = imm[p] * keep;
-                imm[p] = v < 1e-6 ? 0 : v;
-            }
-        }
+        // Who can catch it again: round two's cohort, or round one's clock (DiseaseCohort.cs).
+        for (int d = 0; d < Data.Diseases.Count; d++) StepImmunity(d);
         diseaseChanged = true;
         ChargeQuarantine();
     }
