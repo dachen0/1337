@@ -343,12 +343,13 @@ fill grows for the normal ration × (arable a head against a full holding's)^0.6
 holding's arable a head is 1337's divided by wages' hands per holding in 1337 (`Full0`: 1 where the land was full,
 less where it was to spare), so a province with land to spare in 1337 grows a margin from the first September as it
 did under wages' margin (the first run without this left Earth's thinly settled provinces at the bare ration and
-raised hunger there). The target is set each September for the year ahead; until the first, it is the normal ration. Evidence (Broadberry,
-Campbell, Klein, Overton & van Leeuwen 2010, CAGE WP 21.2010, Tables 1, 16, 19) [calc]: England's arable a head rose
+raised hunger there). The target is set each September for the year ahead; until the first, wages' margin holds.
+Evidence (Broadberry, Campbell, Klein, Overton & van Leeuwen 2010, CAGE WP 21.2010, Tables 1, 16, 19) [calc]: England's arable a head rose
 ×1.52, ×1.57, ×1.62 against 1300 in the 1380s, 1420s, 1450s, and food a head (kilocalories from arable and animal
 food) ×1.48, ×1.27, ×1.32: an elasticity of 0.58–0.70. Yields per acre fell meanwhile (wheat 7.99 bushels net in the
-1300s, 6.52 in the 1450s, Table 2): fewer hands an acre, which the curve gives (an acre ×0.81 at half the hands, ×0.87 at England's 1450 arable a head); the
-first land given up was the worst, which the quality weighting gives (a few per cent). So the margin over need widens
+1300s, 6.52 in the 1450s, Table 2): fewer hands an acre, which the curve gives (an acre ×0.81 at half the hands,
+×0.87 at England's 1450 arable a head); the first land given up was the worst, which the quality weighting gives (a
+few per cent). So the margin over need widens
 through more land a head worked by fewer hands, not through better average yields. Pastoral output rose from 47% to
 70% of farm output (Table 9): pasture holdings at a fifth of the hands enter H; wool as a good and a Herds job are v2.
 
@@ -370,6 +371,11 @@ through more land a head worked by fewer hands, not through better average yield
 - *Regions' arable and forest* from the Earth gazetteers are not read yet: both worlds start from the terrain shares
   (farmland, forest and marsh are the design's; the rest are stand-ins between them, low confidence).
 
+- *Below wages' `land_kept_min` (0.2)* land kept stops falling while the stocks go on shrinking, so in a province
+  emptied to under a fifth of its holdings the slots overstate the land in use (seen only in the 400-year run).
+- *Wages' irrigation decay* still lowers land kept in irrigated provinces on top of the holdings given up there; the
+  two are stacked until works (v2) move the decay into the stocks (`wages.irrigated_output_ratio` 0.32 off, 0.24 on).
+
 **Seams for others.**
 - *Armies* (devastation, foraging, chevauchée): `LeaveArable(p, share)` moves a share of the arable to grass (fields
   left unsown) and wages' land kept with it; it is ploughed back at the grass rate when hands return. Nothing calls
@@ -384,6 +390,64 @@ through more land a head worked by fewer hands, not through better average yield
   against the land's share), not as a cut of output.
 - *Towns and migration*: settlement reads the peasants where they are; wages' migration and the draw to towns move
   them; town catchments are v2. Markets carrying food read the province's food as before.
+
+**Measured (December 2026).** Release CLI, `run --harvest --popaccount --foodaccount`: generated seeds 1–4 for 100
+years, seed 5 for 400, Earth seed 1 for 100; settlement on, and off by `settlement_enabled` false in the data (same
+code); plausibility over 4 seeds on and off (outputs in `out/tmp/settlement/`, not kept).
+- *Population path: the same on and off; the pandemic sets it.* Generated world in 1437 ×0.24–0.30 of 1337 on,
+  ×0.24–0.32 off (the pandemic's arrival year is a draw and differs between the two: seed 3 1346 on, 1377 off); Earth
+  ×0.30 on, ×0.31 off; seed 5 after 400 years ×0.05 both. The great plague is 90–95% of the deaths counted, −11 to
+  −19 per 1,000 a year in the first century against natural increase +2 to +6; `disease.pop_trough_ratio` 0.26 on,
+  0.28 off, against 0.35–0.65. Settlement neither causes nor cures this.
+- *Hunger deaths per 1,000 a year by century:* generated 0.46–0.61 on, 0.46–0.57 off (first century); Earth 1.26 on,
+  1.24 off; seed 5 on 0.41, 0.54, 0.54, 1.00 and off 0.46, 0.47, 0.59, 0.89 by century. The first on-run, before the
+  food target took 1337's land to spare into account, had Earth at 1.52.
+- *Famine and food by how full the province is* (share of person-months in famine; rations eaten a head a year),
+  seed 1: below 0.4 of 1337's people 0.26% and 1.92 on, 0.24% and 1.80 off; 0.4–0.6 0.44% and 1.88 on, 0.44% and
+  1.75 off; 0.8–1.0 2.07% and 1.37 on, 1.79% and 1.37 off; 1.0–1.2 0.89% and 1.34 on, 0.75% and 1.34 off. Earth: below
+  0.6, 0.68–1.54% on against 0.84–1.86% off; 0.8–1.0, 3.8% on against 3.4% off. Food a head follows land a head where
+  land is to spare; near 1337's numbers the two are the same within noise.
+- *Land in use against people* (generated, years after the pandemic took hold): +10, people ×0.54–0.58, arable
+  ×0.91–0.95; +25, ×0.46–0.50 and ×0.75–0.80; +50, ×0.32–0.37 and ×0.53–0.60; +75, ×0.26–0.28 and ×0.41–0.45.
+  Arable a head ×1.6–1.7 throughout, England's ×1.52–1.62 (Broadberry et al. Tables 1, 16). Earth: people ×0.30,
+  arable ×0.75 in 1437 (Europe's regions ×0.22–0.44, the rest of the map ×0.88). Seed 5: arable ×0.07 by 1737 with
+  people ×0.05; wood 70% of the land (from 29%).
+- *Rows* (`55_settlement.json`, mean of 4 seeds): `settle.food_head_50y` 1.37, in range; `settle.arable_10y` 0.92
+  (0.95–1.02), `settle.arable_60y` 0.51 (0.70–0.90) and `settle.wood_points` +8.8 (+2 to +8) out, because people at
+  50–70 years are ×0.29–0.35 against England's 0.42: arable a head matches England's, the people do not (owner:
+  disease). `settle.deserted_end` 65% (10–30%) out twice over: the people (as above), and the village rule, which
+  turns every hectare given up into lost sites; at England's 1450 arable (×0.67) and people (×0.42) it gives about 40%
+  deserted against England's ~20% (owner: this design, v2: villages that shrink without emptying).
+- *Deserted sites by terrain are inverted* against the design (rich lowlands < 10%, uplands 40–70%): seed 1, farmland
+  81% and plains 75%, hills 36%, mountains 27%. They follow where people died: farmland ×0.14 and plains ×0.18 of
+  1337's people, hills ×0.45, mountains ×0.57 (Earth: Low Countries ×0.11, France ×0.13, Scandinavia ×0.49). The
+  pandemic's transmission rises with settled density; nothing draws survivors from the uplands to vacant lowland
+  holdings yet (migration toward land, §8, v2).
+- *Without the pandemic* (`--cull 0.5`, the plague's arrival chance 0, seed 1): people grew +4.5 per 1,000 a year to
+  ×0.68 of 1337 in 1437; arable fell to ×0.83 within 30 years (where migration and the cull left under half the
+  hands) and stayed there; ploughing back began in the 1390s (50–125 kha a year in the world) as hands per holding
+  rose; deserted sites 24%. Refill after a 50% loss (design 50–80 years) is not reached in the century: it needs
+  natural increase of +9 to +14 per 1,000 (owner: family and population).
+- *Holders' clearing* before the pandemic, while people grew: 0.6–0.95 Mha a year in the generated world (about a
+  sixth of a kha a land province), 0.9–2.2 Mha on Earth; it stops within a few years of the pandemic.
+- *Plausibility, on against off* (same code, 4 seeds): outside settlement's own rows, 150 in range on and 152 off; most
+  changes are seed noise (war, sea, succession). Systematic: real wages lower and nearer their ranges on
+  (`wages.real_wage_10y` 1.60 against 1.70, `wages.irrigated_real_wage_30y` 1.54 against 1.83, `chain.rent_ratio` 0.58
+  against 0.46); lords' income lower on (`wages.lord_income_low` 0.33 against 0.40, `chain.lord_income_ratio` 0.41
+  against 0.45); irrigated output lower (above); and a poor year's price rise smaller (`harvest.price_rise_poor_year`
+  21.7% against 27.5%, range 50–100%), since households grow a larger margin on land to spare.
+- *Cost:* the settlement step averages 0.3 ms a month (about 3.5 ms in September; 71 ms in a 20-year run of 32 s);
+  the harvest and wages show no difference beyond timing noise.
+
+**Open, for others.**
+- *Area.* The land stocks take their area from `LandKha(p)` (`sim/Systems/Settlement.cs`): the province's pixels ×
+  `km_per_pixel`² × 0.1 kha. On Earth's projected map pixels are not equal areas; this is the one line to change when
+  the map's true-area accessor lands on main.
+- *Harvest season.* `Harvest.cs:227` rolls the weather in `harvest_month` (August) everywhere, and `Harvest.cs:308–309`
+  sample the weather noise at the province's pixel centre (`CenterX`, `CenterY`); both wait for the map's geography
+  function of place and date and its true-position accessor (not cheap to fix bit-identically here). Settlement's own
+  step runs in `settlement_month` (September) everywhere, which in the southern hemisphere and the monsoon lands is not
+  the end of the harvest; it should follow the same function.
 
 ## Open questions
 
