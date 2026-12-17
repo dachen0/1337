@@ -14,8 +14,8 @@ public class ProductionHandsTests
     public ProductionHandsTests(WorldFixture fixture) { w = fixture; }
 
     GameData? on, without;
-    GameData On => on ??= GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"production_crops\": true }"));
-    GameData Without => without ??= GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"production_crops\": true, \"production_hands\": false }"));
+    GameData On => on ??= GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"production_crops\": true, \"production_hands\": true }"));
+    GameData Without => without ??= GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"production_crops\": true }"));
 
     static IEnumerable<int> Land(Simulation sim) =>
         Enumerable.Range(0, sim.Map.Count).Where(p => !sim.Map.Provinces[p].Sea && sim.TotalPop(p) > 1e-6);
