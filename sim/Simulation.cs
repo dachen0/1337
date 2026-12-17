@@ -234,6 +234,7 @@ public sealed partial class Simulation
             case EventKind.CharacterBirth: OnCharacterBirth(e.A, e.B); break;
             case EventKind.DiseaseIntroduction: OnDiseaseIntroduction(e); break;
             case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
+            case EventKind.DiseaseCaravan: OnDiseaseCaravan(e); break;
             case EventKind.MastersArrive: OnMastersArrive(e); break;
             case EventKind.BusinessArrives: OnBusinessArrives(e.A); break;
             case EventKind.BusinessLapses: OnBusinessLapses(e.A); break;

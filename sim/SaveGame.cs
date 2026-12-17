@@ -40,8 +40,10 @@ public static class SaveGame
     /// 14: frontiers stage 1 (GameState.Frontiers: foundings under way and posts, written from the first founding;
     /// claims of possession with no holder). Older saves still load. The number rises so that older code refuses
     /// such a save instead of dropping the posts and their pay unseen.
+    /// 15: disease by road (a new queued event, DiseaseCaravan: a party on the road that arrives after its days).
+    /// Older saves still load. The number rises so that older code refuses a save with such an event waiting.
     /// </summary>
-    public const int FormatVersion = 14;
+    public const int FormatVersion = 15;
 
     /// <summary>The oldest format this build still reads, migrating it on load.</summary>
     public const int OldestReadableVersion = 7;
