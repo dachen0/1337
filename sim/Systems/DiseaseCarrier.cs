@@ -48,12 +48,14 @@ public sealed partial class Simulation
     /// place (this year's anomaly with the climate on) against the window. Growth is exactly one at the window's second
     /// and fourth values, so the multiplier there is 1 / R0. A stock grows as R0 times the window while it is under what feeds it, and a part's force on people is that stock (what feeds it sets how large).
     /// </summary>
-    public double CarrierWindow(DiseaseDef def, int p)
+    public double CarrierWindow(DiseaseDef def, int p) => CarrierWindow(def, p, Date.Month, true);
+
+    /// <summary>The window of a given month; <paramref name="anomaly"/> false reads the normal temperature (for tools).</summary>
+    public double CarrierWindow(DiseaseDef def, int p, int month, bool anomaly)
     {
         var w = def.CarrierWindowC;
         if (w.Count < 5 || def.CarrierR0 <= 0) return 1;
-        int month = Date.Month;
-        double t = MonthTemp(p, month) + SeasonAnomaly(p, month).Temp;
+        double t = MonthTemp(p, month) + (anomaly ? SeasonAnomaly(p, month).Temp : 0);
         double edge = 1 / def.CarrierR0;
         if (t <= w[0] || t >= w[4]) return 0;
         if (t < w[1]) return edge * (t - w[0]) / Math.Max(1e-9, w[1] - w[0]);
@@ -81,6 +83,16 @@ public sealed partial class Simulation
         double t = TownPeople(p);
         var (kT, kC) = CarrierFeed(Data.Diseases[disease], p, t);
         return (kT, kC, t);
+    }
+
+    /// <summary>For tools: the stock now in a province's town and country (0 before any carried outbreak) and the ploughed share of its land.</summary>
+    public (double Town, double Country, double Ploughed) CarrierStockNow(int disease, int p)
+    {
+        var ds = Epi.Diseases[disease];
+        double t = ds.CarrierTown != null && p < ds.CarrierTown.Length ? ds.CarrierTown[p] : 0;
+        double c = ds.CarrierCountry != null && p < ds.CarrierCountry.Length ? ds.CarrierCountry[p] : 0;
+        double pl = SettlementOn ? Sett.Arable[p] * 10.0 / Math.Max(1e-6, Map.AreaKm2(p)) : 0;
+        return (t, c, pl);
     }
 
     /// <summary>The stocks, made when a carried outbreak first begins (so a new game's state is as it was): full where fed.</summary>
