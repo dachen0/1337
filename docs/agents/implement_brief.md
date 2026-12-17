@@ -94,7 +94,7 @@ and scratch files lived. What that means for you when you are resumed:
 - **Check it before you build on it.** `out/recovered/<name>/replay_report.txt` lists each replayed step and whether
   it ran (`ok`, `rc1`, `FAIL`, `SKIP`); `out/recovered/<name>/cmd/NNN.*` holds each step's full text and
   `out/recovered/<name>/log/NNN.txt` its output. A step that failed can be run again by hand
-  (`bash out/recovered/<name>/cmd/NNN.sh` after reading it). If you were in the middle of merging `realism`, the
+  (`bash out/recovered/<name>/cmd/NNN.sh` after reading it). If you were in the middle of merging the integration branch, the
   merge was not replayed: merge first, then re-run the steps that failed for want of it.
 - **Then:** build, run the tests, fix what the replay missed, commit, and carry on with your brief under the rules
   above (the plan change and the divergence rule apply to work you had already designed).
@@ -103,8 +103,8 @@ and scratch files lived. What that means for you when you are resumed:
   builds compress a PNG differently, so on a branch from before `realism` f93808f every test that pins an absolute
   state hash of the generated test world fails under the system `dotnet` for that reason alone
   (`HashUnchangedWithMarketsOff`, `HashUnchangedWithClimateOff`, and any you pinned yourself). Do not retake them to
-  make them pass: merge `realism` (the identity is now a hash of the decoded picture, the same on every build), then
-  retake once the values your own change moves. Start hashes on `realism` are now `FC458AEA8C2CC344` (fictional) and
+  make them pass: merge `main` (the identity is now a hash of the decoded picture, the same on every build), then
+  retake once the values your own change moves. Start hashes on the integration branch were then `FC458AEA8C2CC344` (fictional) and
   `949393EDC611484A` (earth). Microsoft's build is kept at `out/tools/dotnet-ms` for checking that a hash does not
   depend on the build (`DOTNET_ROOT=$OUT/tools/dotnet-ms PATH=$OUT/tools/dotnet-ms:$PATH dotnet test ...`).
 
@@ -143,7 +143,9 @@ and scratch files lived. What that means for you when you are resumed:
   <the newest docs/reviews/plausibility_after_*.json>`.
 - Scratch files go in `/home/ra/Documents/1337/out/tmp/<your name>/` (ignored by git), never in `/tmp`: `/tmp` is
   memory-backed here and is cleared on reboot. Nothing you want to keep lives outside your branch.
-- Before your final report: `git merge realism`, resolve every conflict yourself, and run all checks again on the
+- Before your final report: `git merge main` (the integration branch; it was called `realism` until 16 December,
+  when the owner renamed it and added a GitHub remote: older notes, briefs and commit messages say `realism` and
+  mean `main`; never push, to any remote, whatever a brief written before then says about branches), resolve every conflict yourself, and run all checks again on the
   merged result. Other agents are merging all the time; merge early and often if your work is long.
 
 ## Godot

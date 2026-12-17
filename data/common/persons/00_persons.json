@@ -1,0 +1,107 @@
+// Persons: what a person brings (docs/design/persons.md, cited as §n; evidence in docs/research/persons_and_networks.md,
+// cited as P§n). Stages 0 and 1 are shadows: careers, aptitude, knowledge, languages, places and ties are recorded and
+// shown, and nothing in the simulation reads them (§11). Rates are yearly; levels are shares of a practice's reference
+// depth (1 = an accomplished practitioner of what was commonly practised in 1337, §2.2). [chosen] marks a number the
+// design does not give: it is listed in the design's "As built" section with its reason.
+{
+  "enabled": true,                 // false: no record kept, no state saved (the game is the one before persons)
+  "ties_enabled": true,            // stage 1 (needs enabled)
+
+  "aptitude": {
+    "heritability": 0.5,           // child on midparent: twin heritability .41 at 9, .55 at 12, .66 at 17 (Haworth et al. 2010,
+                                   // P§1.1); narrow heritability a little below twin estimates (§1.2)
+    "inbreeding_per_point": 0.06,  // a point = 1% of inbreeding: first cousins' children lose about 0.38 SD, between Joshi et al.'s
+                                   // 0.3 SD and Ottinger and Voigtländer's 0.45 for monarchs (P§4.2, §1.2)
+    "inbreeding_generations": 5,   // §1.2
+    "learning": 0.35,              // λ: 1 SD learns about a quarter faster; calibrated so r(a, competence) is 0.4-0.6 (§1.2, P§1.2)
+    "judgment": 0.08,              // μ: Hunter's (1986) path model, ability's direct path about half of knowledge's (§1.2); no reader yet
+    "clamp": 2.5,                  // §1.2
+    "traits": { "quick": 1.5, "slow": -1.5 },  // the congenital traits are tails of aptitude (§1.2)
+    "from_skills": 0.5             // characters from before persons: a = 0.5 × mean z of the inborn skills, z = (skill - 5)/2 (§11.1;
+                                   // z as structures.md §5)
+  },
+
+  // tau: years of full use to 63% of the depth; the period's routes took 2-7 years to working competence (P§2.5 table) and
+  // performance rises with experience for about five years (Schmidt, Hunter and Outerbridge 1986, P§2.6). forget: the part
+  // above the floor falls by a quarter a year unused; floor = min(0.8, 0.5 + 0.03 × years of use) of the peak (Bahrick 1984;
+  // Arthur et al. 1998: P§2.6, §2.3). practice: the know-how depth that caps learning (read when know-how is merged; until then
+  // every depth is 1, §2.2).
+  "fields": {
+    "war":      { "tau": 6, "forget": 0.25, "floor_base": 0.5, "floor_per_year": 0.03, "floor_max": 0.8, "practice": "drill" },        // page, squire, janissary novices 6-7 years
+    "law":      { "tau": 6, "forget": 0.25, "floor_base": 0.5, "floor_per_year": 0.03, "floor_max": 0.8, "practice": "justice" },      // law faculties and inns 5-7 years
+    "accounts": { "tau": 4, "forget": 0.25, "floor_base": 0.5, "floor_per_year": 0.03, "floor_max": 0.8, "practice": "administration" }, // abacus school 2 years, then the firm
+    "letters":  { "tau": 5, "forget": 0.25, "floor_base": 0.5, "floor_per_year": 0.03, "floor_max": 0.8, "practice": "letters" }       // grammar school, arts 5-7 years
+  },
+
+  "languages": {
+    "tau": 4,                      // years of residence among speakers (§2.3; the jeunes de langues took ~15 from childhood to a
+                                   // dragoman's command, a working command much sooner: P§2.5)
+    "forget": 0.25, "floor_base": 0.5, "floor_per_year": 0.03, "floor_max": 0.8,  // the same rule as the fields (§2.3; Bahrick's
+                                   // permastore is a study of a language learned at school)
+    "max": 4,                      // §2.1
+    "shown": 0.2                   // [chosen] below this a tongue is not listed as spoken
+  },
+
+  "places": {
+    "region_km": 400,              // [chosen] a region is a 400 km cell of the map (the harvest's regional weather scale), so that
+                                   // splitting a province changes no record (§12)
+    "gain_resident": 0.2,          // a year resident or governing (§2.3 [estimate])
+    "gain_campaign": 0.1,          // a campaign season (§2.3 [estimate])
+    "loss_absent": 0.05,           // a year absent (§2.3 [estimate])
+    "floor": 0.3,                  // of the peak (§2.3 [estimate])
+    "max": 6                       // §2.1
+  },
+
+  // Use of each field in a full year of a spell (u, §2.3). Overlapping spells add; a field's use is at most 1, and the
+  // year's uses together at most 1 (u is a share of one year: a man with three offices gives each a third) [chosen].
+  "uses": {
+    "reign":              { "accounts": 0.4, "law": 0.3, "letters": 0.3 },  // [chosen] the design gives no reign mix (§6.3: "u by the
+                                                                           // reign's mix"): the chief minister's (§6.2), governing a realm
+    "regency":            { "accounts": 0.4, "law": 0.3, "letters": 0.3 },  // the regent grows as if he ruled (§6.3)
+    "office_chancellor":  { "law": 0.5, "letters": 0.5 },                  // §6.2
+    "office_treasurer":   { "accounts": 1 },                               // §6.2
+    "office_marshal":     { "war": 1 },                                    // §6.2 (marshal or constable)
+    "command":            { "war": 0.25 },                                 // [chosen] an army in peace: garrison command is a route
+                                                                           // (P§2.5, §2.1) but no rate is given
+    "campaign":           { "war": 1 },                                    // months on campaign at full use (§2.3)
+    "lordship":           { "accounts": 0.25 },                            // an estate: accounts at a quarter use (§16.4 step 6)
+    "church":             { "letters": 1, "law": 0.5 },                    // §6.1 the Church: letters at full use, canon law half
+    "upbringing_court":   { "letters": 0.5 },                              // §6.1 own court: letters by the court's literacy; no system
+                                                                           // has literacy: [chosen] 0.5 (§5 example B: court-raised
+                                                                           // letters 0.7 at 20 needs about this)
+    "upbringing_household": { "war": 0.5, "accounts": 0.1 },               // §6.1 a lord's household
+    "upbringing_home":    { "letters": 0.5 }                               // [chosen] a family with no court and no lordship: as a court
+  },
+
+  "upbringing": {
+    "from_age": 7,                 // placement at 7-16 (§6.1)
+    "girls_no_war": true           // [chosen] pages and squires were boys; a girl takes the host's other uses
+  },
+
+  "career": {
+    "max_spells": 48,              // [chosen] the oldest closed battles and sieges go first; knowledge keeps its years of use
+    "dead_keep": 5                 // careers of the dead are cut to their last 5 spells (§9)
+  },
+
+  // Characters who existed before persons began (old saves; the generator's founders): §11.1.
+  "start": {
+    "skill_base": 0.1, "skill_per_point": 0.1, "skill_pivot": 3,  // war from leadership, accounts from governance (§11.1)
+    // law and letters "from rank and age" (§11.1 gives no numbers): [chosen], scaled down for the young (7 to majority)
+    "letters_ruler": 0.5, "letters_head": 0.35, "letters_member": 0.3, "letters_other": 0.2,
+    "law_ruler": 0.3, "law_head": 0.2, "law_member": 0.1, "law_other": 0.05,
+    "letters_church": 0.7, "law_church": 0.4,                      // [chosen] a cleric's life (§6.1 uses)
+    "home_place": 0.8                                              // §11.1
+  },
+
+  // Stored ties (§3.3-§3.5).
+  "ties": {
+    "lapse": {                     // years without contact; 0: never while both live (§3.3 table); a service by office or
+                                   // command ends with the term instead (§3.3), an enmity by its half-life
+      "upbringing": 0, "companion": 20, "service": 0, "patron": 10, "comrade": 15, "godparent": 0, "acquaintance": 5, "enmity": 0
+    },
+    "enmity_half_life": 30,        // as House.Memory (§3.3); dropped after three half-lives with no new wrong [chosen: weight 1/8]
+    "inherited_years": 5,          // an affinity followed the house only while the heir could deliver (§3.5, P§3.4)
+    "cap": 32, "cap_great": 48,    // §3.5: well above the tens of elite ties the research finds (P§3.10)
+    "battle_max": 10               // §14: at most k(k-1)/2 comrade ties for k ≤ 10 persons present
+  }
+}

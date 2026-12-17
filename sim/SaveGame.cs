@@ -19,8 +19,11 @@ public static class SaveGame
     /// 8: opening claims are their own record (province claims), no longer cessions dated the day before the start;
     /// also the fields added since 7 that default safely (the realm's business, climate over time, succession,
     /// arrears). A format-7 save still loads: its opening claims are moved on load (ProvinceClaims.cs).
+    /// 9: persons (careers, aptitude, knowledge, ties), saved when on; also the fields added since 8 that default
+    /// safely (wages, assemblies, court commitments). Format-7 and format-8 saves still load: persons begin on the
+    /// day of loading, every living character getting a record at once (Persons.cs).
     /// </summary>
-    public const int FormatVersion = 8;
+    public const int FormatVersion = 9;
 
     /// <summary>The oldest format this build still reads, migrating it on load.</summary>
     public const int OldestReadableVersion = 7;
@@ -105,7 +108,7 @@ public static class SaveGame
             warnings.Add($"Saved with mods [{string.Join(", ", st.Mods)}], now running [{string.Join(", ", data.ModIds)}].");
         var sim = new Simulation(data, st);
         sim.MigrateStartClaims(); // older saves: opening claims written as cessions become recorded claims (ProvinceClaims.cs)
-        st.Version = FormatVersion; // a migrated format-7 save is a format-8 game from here on
+        st.Version = FormatVersion; // an older save is a game of this format from here on
         return sim;
     }
 
