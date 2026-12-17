@@ -454,10 +454,11 @@ public sealed partial class Simulation
             {
                 if (g.Class != peasants) continue;
                 double take = g.Size * m / size;
+                FamilyLeaveSingle(g, take); // family stage 2 (FamilyMoves.cs): the young leave unmarried (Sharlin); nothing while off
                 g.Size -= take;
                 groups.Add((g.Culture, g.Religion, take, g.Satisfaction));
             }
-            foreach (var x in groups) AddPops(ps, burghers, x.Cul, x.Rel, x.Size, x.Sat);
+            foreach (var x in groups) { FamilyArriveSingle(ps, burghers, x.Cul, x.Rel, x.Size); AddPops(ps, burghers, x.Cul, x.Rel, x.Size, x.Sat); }
             AccountMove(2, p, m); // a change of class inside the province (population account)
             RemoveTinyPops(ps, p);
         }

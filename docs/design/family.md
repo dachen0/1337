@@ -715,14 +715,32 @@ share.
 
 The arrivals come unmarried, so the class they leave has a higher married share and the class they join a lower one.
 
+**The nobles' advantages go with the place.** Stage 1 gives every noble earlier marriage
+(`family_noble_years`), higher fertility and lower mortality. With stage 2 a noble group has those only in the
+share of it that holds a manor. Its people without one marry, bear and die as commoners of their regime. C§2 (Clark
+and Hamilton) puts the elite's demographic advantage in wealth, not status. Under `all`, a class far larger than its
+places therefore stops outgrowing everyone.
+
 **Vocations.** The church's places still open are filled from every class's unmarried young:
 - at most 2% of them a year;
 - weighted 4 a head for nobles, 2 for burghers, 1 for peasants (C§2: Venice's patrician daughters).
 
 Celibacy is stage 1's `family_clergy_marry` by religion.
 
-**Towns.** Burghers' death level is ×`family_town_mortality` (1.2; C§4: London needed about 8,000 migrants a year
-more than it lost). Wages' draw to towns, from peasants into vacant burgher places, refills them as before.
+**Towns.** The sink has two parts (C§4):
+- Wrigley: deaths. Burghers' death level is ×`family_town_mortality` (1.2; London needed about 8,000 migrants a year
+  more than it lost).
+- Sharlin: who the migrants were. Wages' draw to towns still takes peasants into vacant burgher places. With stage 2
+  the movers go unmarried (two one-line hooks in `DrawToTowns`): the village's married share rises, the town's falls,
+  and no married person is made or lost.
+
+Diagnosed, not tuned: at the start the burghers still grow, by −1 to +4 per 1,000 by regime (stage 1: +7 to +11).
+Design Tests §6 expects −2 to −8. The cause is their living standard:
+- wages give the class a welfare ratio of 2.7–2.9, against the peasants' 1.3–1.4;
+- stage 1's want term turns that into deaths about 13% below the peasants', which cancels most of the towns' factor.
+
+The town's poor are averaged with its masters and merchants. The want term should read W1's bands (wage-workers, band
+3) rather than the class's mean. That is a matter for wealth and family stage 3, not a constant to raise here.
 
 **Men missing.** A realm's battle losses of the closing year (`battle_losses` in the ledger, in men) are spread over
 its provinces' men 15–44 as one share (`MenShort`). It lowers:
@@ -738,6 +756,27 @@ by the weights a head 0.4, 0.6, 2.5, 1.2 and 0.3 for 0–4, 5–14, 15–24, 25�
 - `FamilyState.MenShort[province]`;
 - `FamilyState.LeftClass[province × class]`, last year's leavers, for the province section;
 - the ledger series `class_moves`.
+
+**What it reads and writes of other systems' state** (all inside the yearly family pass on 1 January unless said;
+the pass runs first in the yearly update):
+
+| State | Owner | Read or write | Step | Cadence |
+|---|---|---|---|---|
+| `Jobs(p)`: slots, filled, `UnemployedShare(class)` | jobs (Jobs.cs) | read | `FamilyMoves`, `NoblePremium` in `SetRates` | yearly; the province section on view |
+| `PopGroup.Size` | population (Economy) | write: young move between classes of a province | `FamilyMoves` → `MoveYoung` | yearly |
+| `PopGroup.Married` | family (stage 1) | write: the leaving group's rises, the receiving group's falls | `MoveYoung` | yearly |
+| `ProvinceState.Pops`: new groups | population (Economy) | write: `AddPops`; `RemoveTinyPops` | `MoveYoung`, `FamilyMoves` | yearly |
+| `PopGroup.Satisfaction` | pressures | write (mixed by `AddPops`, as every move does) | `MoveYoung` | yearly |
+| population account | `PopulationAccount.cs` | write: kind 2, changed class | `MoveYoung` | yearly |
+| ledger `class_moves` (new key) | chronicle (ledger) | write | `MoveYoung` | yearly |
+| ledger `battle_losses`, open year | war (Chronicle.cs) | read | `MenMissing` | yearly, before the year is closed |
+| `ProvinceState.Owner`, `Map.Provinces[p].Sea` | map, war | read | `FamilyMoves`, `MenMissing` | yearly |
+| manpower (`ManpowerOf` × `FamilyManpowerFactor`) | military | its factor written by family: × men at home | read by war at muster | when read |
+| wages migration (`from`, `to`, `moved`) | wages (WagesYear.cs) | read: one hook line calls `FamilyMove`, which writes only family's age ring | `Migrate` in `wages_year` | yearly, January's month step |
+| wages' draw to towns: the leaving and receiving groups' `Married` | wages (WagesYear.cs), family | write: two hook lines, `FamilyLeaveSingle` and `FamilyArriveSingle` | `DrawToTowns` in `wages_year` | yearly, January's month step |
+
+Wealth W1's band shares (`WealthState.People`) are neither read nor written: arrivals spread over the receiving class's
+bands by its present shares, as with wages' draw to towns. Leavers' coin stays with their band of origin.
 
 **Seam for wealth W2.** Arrivals in a class land in its bands by W1's shares. W2 should put leavers who go down to
 the land into the landless band (0), and own the dividing of holdings by custom. Places would then read from W2:

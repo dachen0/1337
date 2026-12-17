@@ -96,6 +96,29 @@ public class FamilyMovesTests
     }
 
     [Fact]
+    public void ANobleWithoutAPlaceHasACommonersFamily()
+    {
+        // Nobles three times their manors' places under the rule of every child (few leave): with stage 2 the two thirds
+        // without a manor marry, bear and die as commoners; in stage 1 every noble keeps the class's advantages.
+        (double Births, double Deaths) Rates(GameData d)
+        {
+            var sim = Simulation.NewGame(d, 1);
+            sim.FamilyRecalibrate("east_central");
+            Scale(sim, "nobles", 3);
+            sim.FamilyLabYear();
+            int c = d.PopClasses.IndexOf("nobles");
+            double n = 0, b = 0, x = 0;
+            foreach (int p in Land(sim)) foreach (var g in sim.State.Provinces[p].Pops.Where(g => g.Class == c)) { n += g.Size; b += g.Size * g.Births; x += g.Size * g.Deaths; }
+            return (b / n, x / n);
+        }
+        var one = Rates(Stage1);
+        var two = Rates(Moves);
+        Out($"nobles without places: births {one.Births * 1000:F1} -> {two.Births * 1000:F1} a 1,000, deaths {one.Deaths * 1000:F1} -> {two.Deaths * 1000:F1}");
+        Assert.True(two.Births < one.Births * 0.95, "fewer births");
+        Assert.True(two.Deaths > one.Deaths * 1.03, "more deaths");
+    }
+
+    [Fact]
     public void VocationsFillTheChurchFromEveryClassTheRichFirst()
     {
         var sim = Simulation.NewGame(Moves, 1);
@@ -128,6 +151,38 @@ public class FamilyMovesTests
         double off = Ratio(Stage1), on = Ratio(Moves);
         Out($"towns: burghers' deaths against peasants' ×{off:F3} in stage 1, ×{on:F3} with towns' graveyard");
         Assert.InRange(on / off, 1.1, 1.3);
+    }
+
+    [Fact]
+    public void TheDrawToTownsTakesTheSingle()
+    {
+        // Wages' draw to towns with stage 2: the married stay in the village and the arrivals come single (C§4, Sharlin),
+        // so married people are neither made nor lost; in stage 1 the movers take their group's married share.
+        double Moved(GameData d, out double peasantsBefore, out double peasantsAfter, out double burghersBefore, out double burghersAfter)
+        {
+            var sim = Simulation.NewGame(d, 1);
+            int pe = d.PopClasses.IndexOf("peasants"), bu = d.PopClasses.IndexOf("burghers");
+            int p = Land(sim).First(q => sim.State.Provinces[q].Pops.Any(g => g.Class == bu) && sim.State.Provinces[q].Pops.Any(g => g.Class == pe));
+            var ps = sim.State.Provinces[p];
+            var g = ps.Pops.First(x => x.Class == pe);
+            var h = ps.Pops.FirstOrDefault(x => x.Class == bu && x.Culture == g.Culture && x.Religion == g.Religion);
+            double married0 = g.Married * g.Size + (h != null ? h.Married * h.Size : 0);
+            peasantsBefore = g.Married; burghersBefore = h?.Married ?? 0;
+            double take = 0.05 * g.Size;
+            sim.FamilyLeaveSingle(g, take);
+            g.Size -= take;
+            sim.FamilyArriveSingle(ps, bu, g.Culture, g.Religion, take);
+            Simulation.AddPops(ps, bu, g.Culture, g.Religion, take, g.Satisfaction);
+            h = ps.Pops.First(x => x.Class == bu && x.Culture == g.Culture && x.Religion == g.Religion);
+            peasantsAfter = g.Married; burghersAfter = h.Married;
+            return g.Married * g.Size + h.Married * h.Size - married0;
+        }
+        double one = Moved(Stage1, out double p0, out double p1, out _, out _);
+        double two = Moved(Moves, out double q0, out double q1, out double b0, out double b1);
+        Out($"draw to towns: married made {one:F3}k in stage 1, {two:F6}k in stage 2; village married {q0:P1} -> {q1:P1}, town {b0:P1} -> {b1:P1}");
+        Assert.Equal(p0, p1, 12);
+        Assert.Equal(0, two, 6);
+        Assert.True(q1 > q0 && b1 < b0);
     }
 
     [Fact]

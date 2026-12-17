@@ -22,6 +22,13 @@ public sealed partial class Simulation
     /// <summary>Burghers' death level × the towns' factor (stage 2); 1 otherwise.</summary>
     double TownFactor(PopGroup g) => FamilyMovesOn && g.Class == TownClass ? D.FamilyTownMortality : 1;
 
+    /// <summary>
+    /// Stage 2: the share of a noble group's people who hold a noble place (manors), which carries the class's demographic
+    /// advantages (earlier marriage, fertility, survival): wealth, not status, set them (C§2: Clark and Hamilton). 1 for
+    /// other classes and with stage 2 off.
+    /// </summary>
+    double NoblePremium(int p, PopGroup g) => g.Class == NobleClass && FamilyMovesOn ? 1 - Jobs(p).UnemployedShare(NobleClass) : 1;
+
     /// <summary>A year's share of a group's young without a place of their class who leave it.</summary>
     double LeaveRate(PopGroup g)
     {
@@ -56,14 +63,13 @@ public sealed partial class Simulation
     }
 
     /// <summary>The yearly moves (from the pass, after the ring closes): men missing, leavers by route, vocations.</summary>
-    void FamilyMoves(int closingYear)
+    void FamilyMoves()
     {
         var f = Fam;
         int nc = Data.PopClasses.Count;
         var left = f.LeftClass!;
         Array.Clear(left);
         MenMissing();
-        var leave = new double[nc];
         var open = new double[nc];
         for (int p = 0; p < Map.Count; p++)
         {
@@ -76,7 +82,6 @@ public sealed partial class Simulation
             for (int c = 0; c < nc; c++) open[c] = OpenPlaces(jobs, c);
             // 1. Leavers: each class's young without a place of their class, at the group's rate.
             var movers = new List<(PopGroup G, double M)>();
-            Array.Clear(leave);
             foreach (var g in ps.Pops)
             {
                 double u = jobs.UnemployedShare(g.Class);
@@ -85,7 +90,6 @@ public sealed partial class Simulation
                 m = Math.Min(m, g.Size * (1 - g.Married) * 0.9); // the unmarried leave; never the whole group
                 if (m <= 1e-9) continue;
                 movers.Add((g, m));
-                leave[g.Class] += m;
             }
             // 2. Routes: each takes the open places of its class, first come; the last route takes the rest (down to
             // labour), except for peasants, who have no class below and wait for a place where they are.
@@ -162,6 +166,27 @@ public sealed partial class Simulation
         return m;
     }
 
+    /// <summary>Wages' draw to towns, before <paramref name="take"/> thousand leave group <paramref name="g"/>: they go
+    /// unmarried, so the married share of those who stay rises (C§4, Sharlin: the town's migrants were young and single).</summary>
+    internal void FamilyLeaveSingle(PopGroup g, double take)
+    {
+        if (!FamilyMovesOn || take <= 0 || g.Size - take <= 1e-12) return;
+        g.Married = Math.Clamp(g.Married * g.Size / (g.Size - take), 0, 1);
+    }
+
+    /// <summary>Wages' draw to towns, before <paramref name="size"/> thousand join the province's group of the class,
+    /// culture and religion: they arrive unmarried, so its married share falls. A new group takes its class's share.</summary>
+    internal void FamilyArriveSingle(ProvinceState ps, int cls, int culture, int religion, double size)
+    {
+        if (!FamilyMovesOn || size <= 0) return;
+        foreach (var g in ps.Pops)
+            if (g.Class == cls && g.Culture == culture && g.Religion == religion)
+            {
+                g.Married = g.Size + size > 1e-12 ? g.Married * g.Size / (g.Size + size) : 0;
+                return;
+            }
+    }
+
     /// <summary>Men missing: last year's share fades; the realm's battle losses of the closing year (the ledger's open
     /// year, men) are spread over its provinces' men 15–44 as one share.</summary>
     void MenMissing()
@@ -221,7 +246,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>Tests: the year's moves alone (men missing, leavers, vocations), without the rest of the pass.</summary>
-    internal void FamilyLabMoves() => FamilyMoves(Fam.Year - 1);
+    internal void FamilyLabMoves() => FamilyMoves();
 
     /// <summary>The province section's moves line: last year's leavers from each class, thousands.</summary>
     public double LeftClassLastYear(int p, int cls) =>
