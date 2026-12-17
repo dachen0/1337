@@ -1423,24 +1423,34 @@ drawing, as the persons' is), the purpose and the town (test `GuildsStandOnlyWhe
 - The rest, and the gap to the masters' share the town's trade supports (W1's share, where a town without a guild
   stays), are open to journeymen who have served the custom's term (`apprentice_years`, 5-7): the gap opens a term's
   share a year, since newcomers must serve first. Each pays the fee (`entry_fee_years` of a wage-worker's income: 1-1.5
-  years, after Ogilvie's "more than a year's income") from the journeymen's coin to the chest; as many enter as the coin
-  pays for (test `NewcomersComeInAsJourneymenAndMastersAreMadeOnlyByPaying`).
+  years, after Ogilvie's "more than a year's income") to the chest from the journeymen's coin (his savings and what his
+  kin and fellows lend), at most `guild_fee_coin_share` (half) of it in a year; as many enter as that pays for (test
+  `NewcomersComeInAsJourneymenAndMastersAreMadeOnlyByPaying`). Two bounds were tried and dropped: with none, a guild in
+  a town whose burghers hold little coin swept it into its chest year after year (seed 4: four guild towns' burghers
+  with almost no coin by 1400, the peasants' coin a head against theirs averaging 6.6 over the century); with each
+  entrant paying out of the band's coin a head, almost no journeyman could pay a year's income and the masters fell to
+  0.14 of the burghers in 30 years where the guild held the council.
 - **After a plague** (the town's burghers fell by `guild_plague_loss`, 15%, in a year) the council decides: one the
   guild does not hold cuts the fee to `guild_plague_fee_cut` (a quarter) and waives the term for `guild_relief_years`
   (5), so the gap fills at once; one the guild holds keeps entry as it was (Epstein: governments lifted entry rules after
   epidemics [R]; the guild's hold on the council decides whether they could; the numbers are [assumption]). Test
   `AfterAPlagueEntryIsTheCouncilsDecision` is the pair: one town, one plague, the council held or not.
 
-**The chest** is a ledger holder: members' dues (`guild_dues_share`, 1% of the masters' income) and fees in; aid to the
+**The chest** is a ledger holder: members' dues (`guild_dues_share`, 1% of the masters' income, from their coin: a
+month's income at most each month) and fees in (masters' sons pay the kin's fee as far as a master's coin a head goes); aid to the
 masters' band (`guild_aid_share`, half the chest a year: widows, the sick, burials) out. All through `MoveValue`, booked
 (test `TheChestIsAHolderAndTheBooksClose`).
 
-**Effect** (generated world seed 1, 30 years): before the plague the masters' share in guild towns is 0.33-0.34 against
-W1's 0.35 (the town's growth waits its term). After 1348 the towns whose council the guild does not hold refill their
-masters within the relief (0.350 in 1349-50), while those it holds fall to 0.305-0.31 by 1360 and stay there; a
-master's income a head against a journeyman's is 2.15 where the guild holds the council and 2.06 where it does not
-(W1: 2.00). On Earth the guild towns hold 28-36% of all market towns' masters (Vienna 1736: 32% of masters enrolled,
-Epstein [R], a later and bigger town). Prices, quotas of apprentices, monopoly against country work and the purchase of
+**Effect** (generated world seed 1, 30 years, `money --every 2`, merged code): before the plague the masters' share in
+guild towns is 0.33-0.34 against W1's 0.35 (the town's growth waits its term). After 1348 the towns whose council the
+guild does not hold refill their masters within the relief (0.350 in 1349 and 1351), while those it holds fall to 0.30
+by 1355 and stay there (0.305 in 1367, the others 0.327); a master's income a head against a journeyman's is 2.15 where
+the guild holds the council and 2.07 where it does not (W1: 2.00). Since 1337: 57k entered by the fee, 32k sons; fees
+1897, aid 2915, the chests 96. On Earth (85 guilds, 41 holding the council) the guild towns hold 29% of all market
+towns' masters (Vienna 1736: 32% of masters enrolled, Epstein [R], a later and bigger town), but the council makes
+little difference there: 0.333 where the guild holds it and 0.329 where it does not in 1367, premiums 2.05 and 2.10.
+A likely reason, not measured: Earth's towns refill after the plague more slowly, so the eased years find little gap to
+fill. To be measured again when towns' migration is built. Prices, quotas of apprentices, monopoly against country work and the purchase of
 privileges (§5.1-5.3) are not built; nor are excluded persons (women, Jews, migrants), which need persons (W2).
 
 ### 22.2 W3 part 3, credit: not built on this branch; what is left

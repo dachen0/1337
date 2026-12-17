@@ -23,8 +23,11 @@ public sealed class WealthCollector : StatsCollector
     int merchantYears, depositYears;
 
     int years;
-    double coinShareSum, peasantBurgherSum, ruralUrbanSum, inDebtSum, debtIncomeSum, lordsSum, plateSum;
-    int peasantBurgherN, ruralUrbanN, debtIncomeN;
+    double coinShareSum, ruralUrbanSum, inDebtSum, debtIncomeSum, lordsSum, plateSum;
+    int ruralUrbanN, debtIncomeN;
+    /// <summary>Peasants' coin a head against burghers' by market-town year (infinite where the burghers hold none): the
+    /// median is read, since a town whose burghers hold almost nothing makes the mean any size.</summary>
+    readonly List<double> peasantBurgher = new();
     double loansDearth, loansOther, landDearth, landOther, landAll;
     int dearthYears, otherYears;
 
@@ -60,7 +63,7 @@ public sealed class WealthCollector : StatsCollector
                 else if (b < 6) { bc += c; bp += people; urbanW += c + g + l; urbanP += people; }
                 if (d > 1e-9) { debt += d; debtorIncome += 12 * sim.BandGross(p, b); }
             }
-            if (towns.Contains(p) && pp > 0 && bp > 0 && bc > 0) { peasantBurgherSum += pc / pp / (bc / bp); peasantBurgherN++; }
+            if (towns.Contains(p) && pp > 0 && bp > 0 && pc + bc > 0) peasantBurgher.Add(bc > 0 ? pc / pp / (bc / bp) : double.PositiveInfinity);
             // Last year's loans and land sales (the year just closed), by whether the harvest that fed it was a dearth.
             double loans = sim.WealthCount(p, Sim.WealthCounter.LoansMade, lastYear: true);
             double land = sim.WealthCount(p, Sim.WealthCounter.LandShareSold, lastYear: true);
@@ -106,7 +109,15 @@ public sealed class WealthCollector : StatsCollector
         if (depositYears > 0) r.Set("wealth.deposits_to_capital", depositsSum / depositYears, "the named firms' deposits against their capital, yearly mean");
         else r.NotMeasured("wealth.deposits_to_capital", sim.MerchantsOn ? "no named firm in this world" : "wealth W3 part 1 is off (wealth_merchants)");
         r.Set("wealth.coin_share", coinShareSum / years, "the bands' coin against their coin, grain and land, yearly mean");
-        r.Set("wealth.peasant_vs_burgher_coin", peasantBurgherN > 0 ? peasantBurgherSum / peasantBurgherN : null, $"market towns, province-years {peasantBurgherN}");
+        if (peasantBurgher.Count > 0)
+        {
+            var sorted = peasantBurgher.OrderBy(x => x).ToList();
+            int n = sorted.Count;
+            double median = n % 2 == 1 ? sorted[n / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+            r.Set("wealth.peasant_vs_burgher_coin", double.IsFinite(median) ? median : null,
+                $"median of {n} market-town years; {sorted.Count(x => x > 1) / (double)n:P1} above 1, {sorted.Count(double.IsInfinity) / (double)n:P1} with burghers holding no coin");
+        }
+        else r.Set("wealth.peasant_vs_burgher_coin", null, "no market-town years");
         r.Set("wealth.rural_urban", ruralUrbanN > 0 ? ruralUrbanSum / ruralUrbanN : null, "peasants' wealth a head against burghers', yearly mean");
         r.Set("wealth.peasants_in_debt", inDebtSum / years, "share of the peasants in a band that owes, yearly mean");
         double ld = dearthYears > 0 ? loansDearth / dearthYears : 0, lo = otherYears > 0 ? loansOther / otherYears : 0;

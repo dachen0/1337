@@ -8,7 +8,7 @@
       "target": null, "min": 0.01, "max": 0.15, "confidence": "low",
       "source": "Design §15 W1 'Wrong if' coin above 15% or below 1% of wealth; England's coin 0.2–0.4 of a year's output against wealth of 5–7 years' output: 3–7% (wealth_and_enterprise.md §1.2 [calc])" },
     { "id": "wealth.peasant_vs_burgher_coin", "group": "Wealth", "unit": "×",
-      "description": "Peasants' coin a head against burghers' in market-town provinces",
+      "description": "Peasants' coin a head against burghers' in market-town provinces (median over market-town years)",
       "target": null, "min": 0.0, "max": 1.0, "confidence": "low",
       "source": "Design §15 W1 'Wrong if' peasants' coin per head above burghers' in a town province" },
     { "id": "wealth.rural_urban", "group": "Wealth", "unit": "×",

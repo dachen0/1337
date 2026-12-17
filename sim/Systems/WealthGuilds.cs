@@ -110,6 +110,18 @@ public partial class Simulation
         return g.Relief > 0 ? fee * D.GuildPlagueFeeCut : fee;
     }
 
+    /// <summary>
+    /// What a burgher band can pay the guild: its coin beyond a month's purchases (gold at 1337 prices). A band that holds
+    /// less pays nothing, so a guild never takes the last coin of a town whose burghers hold little.
+    /// </summary>
+    double GuildPurse(int p, int b)
+    {
+        int m = MarketOf(p);
+        if (m < 0) return 0;
+        var h = Holder.Band(p, b);
+        return Math.Max(0, CoinValue(h) / Math.Max(1e-12, HolderLevel(h)) - MuAt(m) * BandWant(p, b, wDiv, p * DL));
+    }
+
     /// <summary>One guild's year: newcomers as journeymen, the plague and the council, places and entry, dues and aid.</summary>
     void GuildYear(int i)
     {
@@ -145,12 +157,12 @@ public partial class Simulation
         double gap = Math.Max(0, D.BandPeopleBurghers[1] - s4);
         double open = vacant - sons + (eased ? gap : gap / c.ApprenticeYears);
         // Journeymen who have served their term seek the open places. The fees are paid from the journeymen's coin (an
-        // entrant's savings and what his kin and fellows lend him), at most guild_fee_coin_share of it in a year: as many
-        // enter as that pays for.
+        // entrant's savings and what his kin and fellows lend him) beyond a month's purchases, at most guild_fee_coin_share
+        // of it in a year: as many enter as that pays for.
         double served = eased ? s3 : s3 / c.ApprenticeYears;
         var band = Holder.Band(p, 3);
         double lv = Math.Max(1e-12, HolderLevel(band));
-        double purse = D.GuildFeeCoinShare * CoinValue(band) / lv;
+        double purse = D.GuildFeeCoinShare * GuildPurse(p, 3);
         double want = Math.Min(open, served), cost = want * size * fee;
         double entered = want;
         if (cost > 0)
@@ -159,10 +171,10 @@ public partial class Simulation
             entered = want * Math.Min(1, paid / cost);
             g.Fees += paid;
         }
-        // Sons take their fathers' places whatever they hold, paying the kin's fee as far as a master's coin a head goes.
+        // Sons take their fathers' places whatever they hold, paying the kin's fee as far as a master's purse a head goes.
         var masters = Holder.Band(p, 4);
         double lm = Math.Max(1e-12, HolderLevel(masters));
-        double head4 = CoinValue(masters) / lm / Math.Max(1e-12, s4 * size);
+        double head4 = GuildPurse(p, 4) / Math.Max(1e-12, s4 * size);
         double sonsFee = sons * size * Math.Min(fee * c.FeeKinShare, head4);
         if (sonsFee > 0) g.Fees += MoveValue(masters, Holder.Guild(i), MoneyCause.GuildFee, sonsFee * lm) / lm;
         // The vacant places not taken by sons fall back to the journeymen; those who entered become masters.
@@ -172,11 +184,11 @@ public partial class Simulation
         g.Entered += entered * size;
         g.Sons += sons * size;
         g.Refused += Math.Max(0, served - entered) * size;
-        // Dues to the chest, a share of the masters' income paid from their coin (a month's income at most each month,
-        // so where masters hold less coin than that, less), and aid from the chest.
+        // Dues to the chest, a share of the masters' income paid from their purse (a month's income at most each month,
+        // so where masters hold less beyond a month's purchases, less), and aid from the chest.
         var mb = masters;
         double lb = lm;
-        double dues = D.GuildDuesShare * 12 * Math.Min(BandGross(p, 4), CoinValue(mb) / lb);
+        double dues = D.GuildDuesShare * 12 * Math.Min(BandGross(p, 4), GuildPurse(p, 4));
         if (dues > 0) g.Dues += MoveValue(mb, Holder.Guild(i), MoneyCause.GuildDues, dues * lb) / lb;
         double aid = D.GuildAidShare * GuildChest(i);
         var chest = Holder.Guild(i);
