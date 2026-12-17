@@ -11,8 +11,10 @@ Built in wave 2 on branch `agent/technique`. The research note is `docs/research
 (`run --technique`). Data: `common/practices`, `common/advances`, `common/practice_defines`,
 `common/buildings/10_know_how.json`, `common/defines/04_know_how.json`. Merged with realism (finance, chronicle,
 diplomacy v2, climate, markets, the earth world; in December the realm's business, climate over time, succession,
-finance arrears, the court, the population and food accounts and HUD phase B). `know_how_enabled: false` (or the mod `know_how_off`) switches it
-off with behaviour and saves exactly as without it.
+finance arrears, the court, the population and food accounts, HUD phase B, wages, assemblies, the frontier shadow
+and persons stages 0–1). `know_how_enabled: false` (or the mod `know_how_off`) switches it off with behaviour and
+saves exactly as without it. On `main` at 1aec9f1 the start state with the mod is identical to `main`'s on both
+worlds, apart from the mod id the save records.
 
 ## Goal
 
@@ -340,52 +342,64 @@ nobles and town militias as well), and guns bought abroad cost 1 gold a regiment
   or without know-how (a realism-level matter); towns are therefore ranked, not sized.
 - **Bastion forts** are not built under finance's small treasuries (see the table): the AI needs a way to build
   works on credit or by instalments.
-- **Plausibility, December merge** (four seeds of 100 years, plague left to its own timing, against
-  `plausibility_after_business.json`).
+- **Plausibility, after wages, assemblies and persons** (four seeds of 100 years, plague left to its own timing,
+  against `plausibility_after_wages.json`).
 
-  Rows in range: 132 with know-how, 137 without on the same build, 119 in the baseline.
+  Rows in range: 151 with know-how, 152 without on the same build, 140 in the baseline. With know-how against
+  without, 28 rows are nearer their range and 33 farther.
 
-  Six rows are in range without know-how and out with it:
+  The great pandemic took hold after 10.6, 2.7, 59.7 and 10.4 years with know-how, against 26.1, 15.2, 47.6 and
+  47.7 without. The arrival is one `Rng.Chance(ArrivalChanceYearly)` a year on the shared stream (Disease.cs).
+  Know-how's own draws shift that stream, so the arrival is chance, not a mechanism. In the eight runs of this round
+  and the last, it came earlier with know-how in six.
+
+  Four rows are in range without know-how and out with it:
 
   | row | without | with | cause |
   |---|---|---|---|
-  | `harvest.yield_cv_region` | 0.1314 | 0.1299 (floor 0.13) | Husbandry narrows the harvest's swing by design (−6% of the swing per depth above 1.0), lower in every seed. This is know-how's own mechanism at the row's floor; it is left as it is. |
-  | `sea.fleet_cost_revenue` | 0.72 (0.60–0.93) | 0.81 (0.79–0.85) | See the note below the table. |
-  | `war.independence_land_share` | 0.29 | 0.52 | A median over 2–3 won risings per seed. One rising in seed 2 took 0.97 of its realm. Chance. |
-  | `econ.urban_share` | 0.0700 | 0.0698 | On the floor in both; the seeds overlap. Chance. |
-  | `war.wars_per_decade_major` | 1.22 | 1.20 | On the floor in both; the seeds overlap. Chance. |
-  | `succ.throne_war_claimant_died_share` | 0.128 | 0.096 | A few events per seed; the seeds overlap. Chance. |
+  | `econ.output_per_head` | 1.197 | 1.257 (max 1.2) | A mean over the century, so an earlier plague raises it: the three seeds where the plague came 12–37 years earlier are 5–9% higher, and the seed where it came later is +0.5%. With the plague started on the same day (below), know-how adds +0.5% and +1.5%. |
+  | `char.female_e0` | 28.7 | 27.7 (min 28) | Follows the plague's arrival in both: the latest arrival in either set (59.7 years with, 47.6 and 47.7 without) gives the highest e0 (29.7, 29.1, 29.7). |
+  | `realm.household_crown_revenue_share` | 0.375 | 0.361 (min 0.37) | Decomposed over 100 years and four seeds per arm (household realms, yearly): on held land the lords keep the same share (0.138 against 0.139) and the dues are the same (0.0073). The crown's take on its own land is lower in three seeds (0.071 against 0.074 on average): grip there is 0.755 against 0.768, and crown land is 0.498 of output against 0.507. Administration's tax efficiency is not the cause, since `ComputeSplit` multiplies the crown's and the lords' takes by the same factor. This is a different course of grants and grip in 21–29 household realms. The realm's. |
+  | `succ.throne_war_settled_share` | 0.43 | 0.58 (max 0.5) | 25 claimants made heir over four seeds; the seeds overlap (0.43 with know-how, 0.51 without). Chance. |
 
-  **`sea.fleet_cost_revenue`.** The seam gives the sea's yard depth from shipbuilding: depth ÷ 2.5. The sea's interim
-  rule (harbour × burghers) gives a 1337 mean of 0.18 across 177 ports; through the seam the mean is 0.40. Builds
-  are therefore about 8% faster: 1.30 instead of 1.41 times the base months. The yard depth's units and its effect
-  on build time belong to the sea's model and should be researched there; I have not turned the 2.5.
-  `sea.fleet_actions_per_decade` (5.0 → 7.8) is out of range in both, with seeds from 0 to 16.
+  Three rows come into range with know-how: `war.independence_land_share`, `assembly.sittings_war.feudal` and
+  `sea.fleet_actions_per_decade`.
 
-  The plague takes hold at different times: years 12, 34, 17 and 8 with know-how, against 10, 25, 31 and 16
-  without.
+  Rows out of range in both and farther with know-how:
+  - `econ.nonfarm_workers` 0.489 → 0.521 (range 0.30–0.45) and `econ.sector.agriculture` 0.373 → 0.352
+    (0.405–0.505). Know-how's crafts (cloth, building, machines, ironworking) raise job output where they are
+    practised, and husbandry raises only farm work, so work and output lean further off the land. The excess itself
+    is the division of work (jobs, wages).
+  - `econ.men_affordable_per_1000` 7.94 → 8.15 (2–5). Administration's tax efficiency and lower army maintenance add
+    to an excess that is finance's and the realm's.
+  - `harvest.price_rise_poor_year` 0.275 → 0.195 (0.5–1). Lower in three seeds. Husbandry narrows the swing, but
+    `harvest.yield_cv_region` is 0.141 against 0.139 this round, so this is not settled. The row is the markets'.
+  - The war rows (`war.no_territory_change`, `war.provinces_per_transfer`, `war.absorbed_share`,
+    `war.countries_survival_century`) and the succession rows are each worse in two or three seeds, with the seeds
+    overlapping. They are reported as they are.
 
-  `econ.men_affordable_per_1000` is out of range in both (6.74 → 7.13; range 2–5). Know-how adds to it through
-  administration's tax efficiency and lower army maintenance. The excess itself is there without know-how and is
-  finance's and the realm's.
-
-  One row comes into range with know-how: `disease.plague_year_elite_multiplier`.
-- **Output per head.** The population diagnosis found output a head flat over 400 years. Know-how raises it, but
-  little, measured as follows.
-  - **Population account.** `run --popaccount`, seeds 1 and 2, 100 years, plague started on the first day in both:
-    - output a head in 1437 is £1.04 and £1.01 with know-how, against £0.96 and £1.01 without;
-    - over the decades 1397–1437 it is +4.4% (seed 1) and +0.6% (seed 2);
-    - population in 1437 is 10.1 and 10.0 million, against 9.7 and 10.0;
-    - the account by cause is the same to a few hundredths per 1,000 a year: natural increase +2.35 in all four
-      runs; famine deaths −0.63/−0.62 against −0.66/−0.65 (husbandry's harvests); the great plague −16.7/−16.6
-      against −17.0/−16.6.
-  - **Plausibility runs** (four seeds): `econ.output_per_head` is 0.993 against 0.976 over the century, and the
-    gap widens by quarter-century (+0.3%, +1.5%, +2.8%, +3.7%). `chain.output_per_head_ratio` is 1.00 against
-    0.98; its target is 1.35–1.65.
-
-  So know-how adds about 0.04% a year. Depths grow about 0.1 a decade, and job output gains 0.1 a depth where a
-  practice names the job. The post-plague rise of a third to a half is the division of output among fewer hands
-  (land a hand, wages), which the diagnosis assigns to wages. I have not tuned toward it.
+  The sea's yard depth from shipbuilding (depth ÷ 2.5 against the sea's interim 0.18 mean) still makes builds about
+  8% faster. `sea.fleet_cost_revenue` is in range this round (0.56 against 0.52); the units remain the sea's to
+  research.
+- **Output per head, with the plague started on the same day** (`run --popaccount --outbreak great_plague:1200`,
+  seeds 1 and 2, 100 years). Output a head rises from £1.04 in 1337 to £1.54 and £1.59 in 1437 with know-how,
+  against £1.54 and £1.52 without. Over the decades 1347–1437 know-how adds about +0.5% (seed 1) and +1.5%
+  (seed 2). The rise of half is wages' division of output among fewer hands, which now carries
+  `chain.output_per_head_ratio` (1.42 with, 1.40 without, range 1.35–1.65). Depths grow about 0.1 a decade, and job
+  output gains 0.1 a depth where a practice names the job. I have not tuned toward anything. The population falls
+  from 32.1 to about 7 million by 1437 in both arms; that is not know-how's.
+- **Tests that the merges moved, measured rather than loosened.**
+  - `ClimateTests.HarvestComesEarlier...`: the hunger it compared was a chance regional failure. Weather was 2–3.7
+    standard deviations bad over the southern hemisphere, with no war and no devastation (24 provinces on seed 1
+    with know-how, 12 on seed 2 without). It now compares the two arms in steady weather (`harvest_variability`
+    0), where no arm has more than one hungry province on seeds 1–6, with or without know-how.
+  - `WagesTests.AfterAPlague...` switches know-how off, as it already switches assemblies off. With know-how the
+    rise a year on was +1.5%, +8.6% and +7.4% on seeds 2, 3 and 5, against +10.0%, +10.0% and +9.2% without.
+    Employment, the share on the land and the land factor were the same. Know-how's job factor accounted for at
+    most 0.3 points, and fragility 0 did not explain it. The value of a worker's output at the two dates differed
+    along a different course of wars.
+  - The golden-hash tests switch know-how off and go through persons off. Realism's values are kept and none was
+    retaken.
 - **Found in passing (succession).** A 100-year `run --check` on seed 1 with know-how fails on 1 November 1353
   with "contest 8: a second open contest for Les". Contest 7 for realm 147 opened on 4 October 1353, and its
   incumbent died on 15 October. `OnSucceeded` then opened contest 8 while contest 7 was still open:
