@@ -243,8 +243,9 @@ Read by hand (not fixed, as the brief asked):
    `Lord.Treasury`, `Company.Purse`).
    - This is not an accident: it is a ledger, written through `Pay`. Each payer reads its balance before paying.
    - It is where the "lock" picture fails. Coin is a shared account touched by every system, and a lock on it would
-     serialise everything. Transfers should be treated as commuting flows to be checked (C.5), not as dependencies to be
-     ordered.
+     serialise everything. The way out is to make transfers commute: payments claimed in a step and settled at a sync
+     point, checked by a balance test (C.5). That changes results. Until then, the ledger's writers keep their order in
+     the list.
 4. **The armies' fields** (`Army.Men`, `Army.Morale`, `Army.Location`, `Army.Path`) are written by fleets, battles,
    campaign, events and ai, and read between them. This is the war's pipeline in its intended order: movement, then
    landing, then battle, then siege.
