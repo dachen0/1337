@@ -53,6 +53,7 @@
   "storm_loss_min": 0.02,
   "storm_loss_max": 0.18,
   "ocean_storm": 1.5,
+  "open_ocean_km": 300,                // the globe: a zone this far from every coast is open ocean (no map edge there)
   "galley_short_leg_days": 2,         // galleys rarely stayed at sea more than three or four days (Dotson)
   "thirst_daily": 0.03,
   "aboard_disease_days": 14,          // in 1345 men and horses waited five weeks aboard

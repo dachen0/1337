@@ -140,6 +140,7 @@ public sealed partial class Simulation
     public double TargetArable(int p, Breakdown? b = null)
     {
         if (!SettlementOn) return 0;
+        if (ProductionPastoralOn) return PastoralTargetArable(p, b); // production P1b (ProductionBuffers.cs): what the crop days work at custom
         var s = Sett;
         double a0 = s.Arable0[p];
         b?.Base("Arable in 1337", a0);
@@ -295,11 +296,16 @@ public sealed partial class Simulation
         double hands = LandHands(p), k1 = Holdings(p, a, pa);
 
         // 1. Neglect: arable beyond what half the 1337 hands per holding can work is untenanted; 40% of it goes to grass.
+        //    With production's pastoral use (P1b): the arable the crop days cannot work at the floor of their curve, idle.
+        bool pastoral = ProductionPastoralOn;
         double h = ArableHandsAt(p, hands, a);
-        double neglect = a * Math.Max(0, 1 - h / D.SettlementMinHands) * D.SettlementNeglect;
+        double neglect = pastoral ? Math.Min(a, IdleArable(p)) * D.SettlementNeglect : a * Math.Max(0, 1 - h / D.SettlementMinHands) * D.SettlementNeglect;
         a -= neglect; pa += neglect;
-        // 2. Grass grazed by too few hands goes to scrub; 3. scrub beyond its 1337 extent goes to wood.
-        double graze = s.Hands0[p] > 1e-6 && pa > 1e-9 && s.Pasture0[p] > 1e-9 ? hands / s.Hands0[p] * (s.Pasture0[p] / pa) : 1;
+        // 2. Grass grazed by too few hands goes to scrub (with production's herd, P1b: by too few beasts); 3. scrub beyond
+        //    its 1337 extent goes to wood.
+        double herdGraze = pastoral ? HerdGrazing(p, pa) : double.NaN;
+        double graze = !double.IsNaN(herdGraze) ? herdGraze
+            : s.Hands0[p] > 1e-6 && pa > 1e-9 && s.Pasture0[p] > 1e-9 ? hands / s.Hands0[p] * (s.Pasture0[p] / pa) : 1;
         double scrubbed = pa * Math.Max(0, 1 - graze / D.SettlementUngrazed) * D.SettlementScrubbing;
         pa -= scrubbed; sc += scrubbed;
         double wooded = Math.Max(0, sc - s.Scrub0[p]) * D.SettlementWooding;
@@ -307,10 +313,12 @@ public sealed partial class Simulation
 
         // 4. The holders put the holdings still untenanted to grass, toward their target, at most 3% of the arable a year
         //    (tenanted land only by enclosure, v2: survivors and heirs take up vacant holdings down to half the hands).
+        //    With production's pastoral use (P1b): where a hectare of grass returns more than the arable's last.
         double target = TargetArable(p);
         h = ArableHandsAt(p, hands, a);
         double convert = 0;
-        if (a > target) convert = Math.Max(0, Math.Min(Math.Min(D.SettlementConvertMax * a, a - target), a * Math.Max(0, 1 - h / D.SettlementMinHands)));
+        if (pastoral) convert = Math.Min(a, PastoralConversion(p, a));
+        else if (a > target) convert = Math.Max(0, Math.Min(Math.Min(D.SettlementConvertMax * a, a - target), a * Math.Max(0, 1 - h / D.SettlementMinHands)));
         a -= convert; pa += convert;
 
         // 5. Where hands press on the land and the target is above the arable: plough grass, then scrub, then wood back,

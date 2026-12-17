@@ -258,6 +258,108 @@ What the evidence supports, by system:
   is double; Qing granary rules allowed losses and turned stocks over (Will & Wong 1991) [N].
 - **Milling and brewing.** 20–44% of grain lost in milling (oats most), 70% in brewing (Broadberry T19 [R]).
 
+### 1.11 What carries a household from one harvest to the next (stage P1b)
+
+The question: when a harvest fails, what stands between the household and the famine line, and what does using it
+cost the next year? Six things, in roughly the order the evidence ranks them.
+
+- **Grain carried over: little, and rarely.** McCloskey & Nash (1984) [R]: on the Winchester bishopric's manors "the
+  usual case was no carryover at all" (in 1220 six manors of seventeen had any old grain, in 1236 three of
+  eighteen); at Crawley 170 usable years 1208–1448 mention old wheat nine times, under 2% of the wheat grown; bonanzas
+  came only after runs of good years (1223: old grain 57% of the crop on fifteen manors). Monastic barns were not
+  evidence of big stores, because seed "was at medieval yields fully a quarter of the crop" and barns were built for
+  the best harvest. The decisive test is famine: with harvests at a standard deviation of 35% and starvation at half
+  of normal consumption, a carry-over of 20–50% gives waiting times between famines of 30 to 476 years, against the
+  10–15 observed; so carry-over was "probably closer to 5 percent or less, except after a spectacularly good year".
+  Storage cost explains it: rot "probably not more than 10 percent" a year, plus interest, against a seasonal price
+  rise that paid for about that much. By spring 1316 "the old stocks became completely exhausted" (Lucas, quoted
+  there); Winchester's net yields in 1315 and 1316 were about 45% of 1314's. [R h]
+- **Who held the stock.** The lord's barn sold rather than lent: famine prices in 1316–17 "delivered bumper profits to
+  many a demesne producer who still had surpluses to sell" (Campbell, book excerpt [S]). Ó Gráda (2005) [R]: a large
+  farm near Paris sold *more* of its grain early in the famine year 1693/94 than in normal years; seasonal price rises
+  in the famines 1693/94 and 1708/9 far exceeded the normal (Finland: about 10% from September to June in normal
+  years, two to three times that in 1867/68), which he reads as stocks exhausted, not hoarded. The tithe barn held a
+  tenth of the sheaves and the town's stores were bought in the market (Italian *abbondanza*) [N, not read]. **For the
+  build:** a store of about 0.05 of a year's need with a tenth lost a year, held where the harvest is (the province),
+  the granary building adding to it; no actor holds back grain against the price (that is wealth's market).
+- **China, Korea, Egypt, India: the state's granary.** Qing ever-normal granaries held 2.2–3.3 Mt, 5–8% of a year's
+  grain at the peak (`bureaucratic_empires.md` §5.1 [S]); magistrates bought cheap, sold below the market when dear and
+  lent seed and food in spring, repaid after the harvest; community (*shecang*) and charity granaries were the
+  gentry's (Will & Wong, *Nourish the People*, through that note and search results [S]; the open copy could not be
+  fetched here). Zhili 1743–44: about 1.6 M people relieved for eight months (Will [S via that note]). Korea's
+  *hwangok* lent at 20% for six months, later 10%, and after the wars of the 1590s–1630s turned into loans forced on
+  people "regardless of need" [S via that note]. Mamluk Cairo: relief by the sultan and the amirs was charity, not a
+  reserve, and the sultans and high amirs gained from the high prices (Levanoni, after Sabra 2000 [S]); grain riots
+  (Shoshan 1980 [S]). Mughal India: famines in the north, Bengal and the south (five in 1573–95 [S]); rulers opened
+  grain stores and remitted revenue in some famines (Wikipedia, Famine in India [S]); village storage pits (Habib [N,
+  not found]). **For the build:** the granary is a building that raises the province's store (crown, town or lord as
+  its owner), and the advance of seed is recorded against the province's holder; a state that relieves is the realm's
+  decision (not built here).
+- **Spring crops and mixed sowings.** Winchester's reeves sowed wheat, barley and oats; oat yields ran against wheat's
+  and barley's, so the portfolio swung less: in 1409 wheat alone would have raised the yield's coefficient of
+  variation from 13.2% to 19.4% (Salter 2023, LSE blog [S]). Drage (barley and oats) and maslin (wheat and rye) were
+  sown for the same reason [N: not found in what I read]. **For the build:** this is inside each system's weather
+  weight (north-west dry grain's swing is the portfolio's); a re-sowing in spring after a failed winter crop is not
+  built.
+- **Beasts eaten or sold.** In 1315–17 draught animals were slaughtered and seed grain eaten; the cattle murrain of
+  1319–20 then took about 62% of bovines (Wikipedia, Great Famine; Slavin 2012 [S]). A herd is a store that walks: it
+  is killed when the grass fails (no hay for the winter) and when people go hungry, down to the beasts they cannot
+  farm without; the steppe's herd grows about 0.3 a year net and takes about six years to recover from a 40% loss
+  (`steppe_and_household_states.md` §A1 [calc, unverified]). **For the build:** the farm's herd (livestock units, from
+  Broadberry T4/T9: 51 units a hundred acres of arable in 1300, about 1.24 a head [R]) is killed into food when its
+  feed falls short and in famine down to half its normal (the plough teams and breeding stock [N l]); it grows back at
+  a system's increase.
+- **Seed: kept, eaten, borrowed or advanced.** Seed a hectare does not fall with the crop, so a bad year's seed is a
+  larger share of a smaller harvest: at 45% of normal the quarter becomes more than half [calc]. Credit rose in
+  dearths and was often in grain: at West Halton 9 of 11 recorded loans were in grain or malt, 6 of them made in poor
+  harvests (1311, 1315, 1318, 1332–3); up to two-thirds of village households were in credit at once c. 1377, mostly
+  between peers (Briggs, via `wealth_and_enterprise.md` [S]). The mezzadria landlord supplied the seed and stock
+  (Munro [R]). Lords advancing seed to tenants (Dyer) and the French *prêt de semence* I could not find [N]. The
+  Chinese granary's spring loan of seed was repaid in kind after the harvest; the Korean loan cost 10–20% for six
+  months [S]. **What it cost the next year:** Bekar (2019, JEH, abstract [S]) finds harvest shocks persisted, a failed
+  harvest raising the chance of the next failing by 20–30%, through "varying supplies of seed corn and other harvest
+  inputs" as peasants balanced consumption against stores and sowing; Campbell & Ó Gráda (2011) [S]: the worst famines
+  were back-to-back shortfalls. **For the build:** the seed the farms lack at sowing comes first from their own food
+  above the famine line, then from the province's stores and food above it, recorded as owed in kind by the province
+  to its holder (or the crown); what still lacks is not sown (thinner sowing), and the crop next year is smaller
+  whatever the weather. The claim is a quantity, not credit: wealth (§3.4 of its design) settles it and sets any
+  interest.
+- **Gleaning, famine foods and flight.** Gleaning was the poor's right after the reaping [N]; the poor ate grass in
+  Mamluk famines (popular account [S]); in spring 1316 deaths in Ypres rose sharply (Lucas, via McCloskey & Nash [R]),
+  the town drawing the hungry from the country [N]. **For the build:** these are the famine line's and migration's
+  (harvests and settlement), not new stocks.
+
+### 1.12 Somewhere for arable to go: grass (stage P1b)
+
+- **England after 1348.** Arable fell from 11.52 to 7.64 M acres (1300–1450; Broadberry T1 [R]) while livestock units
+  a hundred acres of arable rose from 51 to 56–58 (T4 [R]) and the pastoral share of farm output from 47% to 70%
+  (T9 [R]). Campbell's demesnes cut their sown acres and kept more sheep (*English Seigniorial Agriculture* [N]); the
+  deserted villages of the Midlands became sheep walks (Dyer [N]; `land_and_settlement.md`). The cause on every
+  reading is the price of labour against the price of wool, meat and grain: grass needs far fewer hands a hectare.
+- **What grass returns to a day and a hectare [calc l].** A shepherd keeps about 350 sheep on some 140 ha of down for
+  about 300 days: about 6 rations a year in mutton and ewe's milk (0.04 a hectare, 2 days a hectare, 0.02 a day); a
+  cow on 1.5 ha gives about 550 litres of milk and some beef, about 0.75 rations for 45 days of milking and care (0.5
+  a hectare, 30 days a hectare, 0.017 a day). Dry grain gives 2.0 rations a hectare gross for 40 days (0.05 a day at
+  custom, falling with more days, 0 below the floor). So at 1337's hands a hectare grain wins by the hectare and the
+  day; when hands fall below the curve's floor the last hectare of grain returns nothing while grass, needing a
+  twentieth of the days, still returns its level. Wool, hides and horses go to markets (P5); here grass is its food.
+- **Transhumance and the steppe.** Castile's Mesta moved some millions of sheep between summer and winter grazing
+  [N]; the Alps and Pyrenees moved herds up the mountain in summer [N]. On the steppe about 15 sheep units a person
+  (a quarter of food from grain), 18 units a km² of steppe and 3 of desert, about a person a km² (`steppe_and_household
+  _states.md` §A1 [calc, unverified]); a herding household of two or three workers moves about 100 units over some
+  500 hectares the year round (1.5 days a hectare) [calc l]. Drought and the *dzud* winter swing the herd more than
+  a harvest [N].
+- **The choice, as built.** A hectare goes to grass when the rent of the last hectare of grass (rations a hectare at
+  the margin, less nothing for seed) exceeds the last hectare of grain's (less its seed), both read at the province's
+  own days and the local price; arable worked below the floor is the first to go. No rule says scarce hands move land
+  to grass: the curve does.
+
+**Systems that remain (not built).** Norse and Scottish infield–outfield with the byre's winter hay; Ceylon's dry-zone
+tank villages (a work, the tank, more than a system); tidal and mangrove rice of the Upper Guinea coast; wild sago in
+New Guinea and the Moluccas; raised and ridged fields (Titicaca, the Maya lowlands); reindeer herding in the north;
+fishing as a food system of its own (coasts, the Baltic, the Nile delta). The pastoral nomad, the forager and the
+Deccan's dry millet are in the data with their placeholders marked (stage P1b).
+
 ---
 
 ## 2. Works (question b)
@@ -559,7 +661,9 @@ Slicher van Bath's tables; Hutton's and Duffy's holy-day counts; Fogel's lecture
 Dodgen's tael figures; Habib's jagir transfers; Moosvi's yield chapter (paywalled); Dahl & Hjort's minimum herd;
 Denevan and Treacy on terraces and raised fields; Conklin's Hanunoo labour; Will & Wong on granaries; spade against
 plough days; ox prices (Farmer); mining labour and drainage; Masschaele's own article (read through `trade.md`);
-Langdon's *Mills in the Medieval Economy* (abstract only).
+Langdon's *Mills in the Medieval Economy* (abstract only). For §1.11–1.12: Will & Wong's open copy (not fetched);
+Dyer on seed advanced to tenants; the *prêt de semence*; drage and maslin as insurance; Habib on village storage;
+Campbell's *English Seigniorial Agriculture* on grass after 1348; the Mesta's numbers.
 
 ---
 
@@ -581,6 +685,18 @@ Read [R]:
 - Munro, J. H. (2013) lecture notes "Medieval woollens" (08clothm) and "Italy and Spain: late-medieval agriculture"
   (07ItalySpainLCagri), University of Toronto.
 - FAO, pastoralism monograph y2647e (no figures).
+- McCloskey, D. N. & Nash, J. (1984) "Corn at interest: the extent and cost of grain storage in medieval England",
+  *American Economic Review* 74(1), 174–187 (§1.11).
+- Ó Gráda, C. (2005) "Markets and famines in pre-industrial Europe", *Journal of Interdisciplinary History* 36(2),
+  143–166 (§1.11).
+
+Second hand for §1.11–1.12 [S]: Bekar, C. T. (2019) "The persistence of harvest shocks in medieval England", *JEH*
+79(4) (abstract); Campbell, B. M. S. & Ó Gráda, C. (2011) *JEH* 71(4) 859–886 (abstract); Salter, G. (2023) "Risk
+management in the 14th century", LSE Economic History blog; Will, P.-E. & Wong, R. B. with Lee, J. (1991; open ed.
+2020) *Nourish the People* (contents and reviews, and `bureaucratic_empires.md` §5.1); Sabra, A. (2000) *Poverty and
+Charity in Medieval Islam* and Levanoni (2005, *Mamluk Studies Review*); Shoshan, B. (1980) on Cairo's grain riots;
+Briggs, C. on village credit (via `wealth_and_enterprise.md`); Wikipedia, "Great Famine of 1315–1317" and "Famine in
+India"; Campbell, *English Seigniorial Agriculture* (excerpt).
 
 Second hand [S]: Allen 2008 (JEH, nitrogen) and 2009 (EcHR, Yangzi); Huang (rejoinder in *Modern China*); Penny et
 al. 2018 (*Science Advances*, Angkor); Bentzen, Kaarsen & Wingender 2017 (JEEA); Langdon 2004 (*Mills*); Jacobsen &

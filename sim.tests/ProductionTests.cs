@@ -310,15 +310,19 @@ public class ProductionTests
     static void AssertFoodAccountCloses(Simulation sim, double transit0)
     {
         var f = sim.FoodAcct!;
-        double eaten = f.Eaten.Sum(), moved = sim.FoodInTransit() - transit0, seedMoved = 0;
+        double eaten = f.Eaten.Sum(), moved = sim.FoodInTransit() - transit0, seedMoved = 0, herdMoved = 0;
         Assert.True(f.Grown.Sum() > 0 && eaten > 0);
         for (int p = 0; p < sim.Map.Count; p++)
         {
-            moved += sim.FoodStock(p) - f.StockAtReset[p] - f.Grown[p] - f.Bought[p] + f.Eaten[p] + f.Spoiled[p] - f.SeedEaten[p] + f.SeedTaken[p];
+            moved += f.Moved(sim, p);
             seedMoved += sim.SeedStock(p) - f.SeedAtReset[p] - f.SeedKept[p] - f.SeedTaken[p] + f.SeedEaten[p] + f.SeedSown[p];
+            herdMoved += sim.Herd(p) - f.HerdAtReset[p] - f.HerdBorn[p] + f.HerdKilled[p];
         }
         Assert.True(Math.Abs(moved) < 1e-6 * Math.Max(1, eaten), $"unexplained food {moved}");
         Assert.True(Math.Abs(seedMoved) < 1e-6 * Math.Max(1, f.SeedKept.Sum()), $"unexplained seed {seedMoved}");
+        Assert.True(Math.Abs(herdMoved) < 1e-6 * Math.Max(1, f.HerdAtReset.Sum()), $"unexplained beasts {herdMoved}");
+        // Of the seed taken to sow, what was advanced is owed (P1b): the claims hold every ration advanced since the reset.
+        Assert.True(f.SeedAdvanced.Sum() <= f.SeedTaken.Sum() + 1e-9);
         // Gross less seed and feed is what entered the stock from the crops (the rest of Grown is herding and hunting).
         Assert.True(f.Gross.Sum() >= f.SeedKept.Sum() + f.Fed.Sum());
     }

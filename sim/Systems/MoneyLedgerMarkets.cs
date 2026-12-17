@@ -375,6 +375,25 @@ public sealed partial class Simulation
             for (int k = 0; k < 2; k++) { metal[b * 2 + k] += lg.Market[a * 2 + k]; opening[b * 2 + k] += lg.Opening[a * 2 + k]; }
         }
         for (int b = 0; b < nn; b++) ratio[b] = weight[b] > 0 ? ratio[b] / weight[b] : MetalRegionAt(now[b].Town).Ratio / D.GoldSilverRatio;
+        // Sums owed to or by a market follow its people: to the market that took most of them (its town's, if none
+        // moved). Kept under the old number, a payment to it would land in another market's slot or one past the end,
+        // which the next re-forming dropped (metal short of the books on seed 1 from 1392 with the bands, 1417 without).
+        var heir = new int[no];
+        var heirPop = new double[no];
+        for (int a = 0; a < no; a++) { heir[a] = -1; heirPop[a] = -1; }
+        foreach (var (key, pop) in movedPop)
+        {
+            int a = (int)(key >> 32), b = (int)(key & 0xFFFFFFFF);
+            if (pop > heirPop[a]) { heirPop[a] = pop; heir[a] = b; }
+        }
+        for (int a = 0; a < no; a++)
+            if (heir[a] < 0) { int b = MarketOf(old[a].Town); heir[a] = b >= 0 && b < nn ? b : 0; }
+        foreach (var o in lg.Owed)
+        {
+            if (o.PayeeKind == (byte)HolderKind.Market && o.Payee >= 0) o.Payee = o.Payee < no ? heir[o.Payee] : 0;
+            if (o.PayerKind == (byte)HolderKind.Market && o.Payer >= 0) o.Payer = o.Payer < no ? heir[o.Payer] : 0;
+        }
+        owing = null;
         lg.Market = metal;
         lg.Opening = opening;
         lg.Ratio = ratio;
@@ -405,6 +424,12 @@ public sealed partial class Simulation
             }
         }
         Add(lg.Market, "market");
+        int nmk = State.Money!.Markets.Count;
+        for (int i = nmk * 2; i < lg.Market.Length; i++)
+            if (lg.Market[i] != 0) { bad($"ledger: market slot {i / 2} past the {nmk} markets holds {lg.Market[i]} {(Metal)(i % 2)} (a payment to a market that no longer exists)"); break; }
+        foreach (var o in lg.Owed)
+            if ((o.PayeeKind == (byte)HolderKind.Market && o.Payee >= nmk) || (o.PayerKind == (byte)HolderKind.Market && o.Payer >= nmk))
+            { bad($"ledger: a sum owed names market {(o.PayeeKind == (byte)HolderKind.Market ? o.Payee : o.Payer)} past the {nmk} markets"); break; }
         Add(lg.Crown, "crown");
         Add(lg.Lord, "lord");
         Add(lg.Lender, "lender");
