@@ -1028,7 +1028,8 @@ the weakest kinds with the oldest contact dropped first. Hooks, one line each: `
 **Decided** [chosen]: familiar kinds (upbringing, companion, acquaintance) are not stored between spouses or close kin
 (a parent or grandparent shared, `Characters.cs` `CloseKin`), whose tie the family record gives; companions within four
 years of age; the court is the ruler and those who live at his capital, not every pair of them; a promise is counted on
-the closest stored tie, or a new acquaintance; an enmity goes after three half-lives; a man who leaves great office
+the closest stored tie, or a new acquaintance (none between close kin, whose count is then not kept); an enmity goes
+after three half-lives; a man who leaves great office
 keeps his ties until his next new one (the invariant bounds every count by 48); commanders and the ruler who gives the
 army are a service.
 
@@ -1053,4 +1054,10 @@ army are a service.
 - **Broken promises outnumber kept** because a default breaks every loan at once, loans roll over rather than being
   repaid in full, and a refused call to arms is a broken promise while most answered ones are by allies.
 - **Cost**: earth 10 years, the monthly pass 0.84 s with ties (0.55 s without); save +0.3 MB.
+- **Court commitments.** Promises the court's commitment record keeps (court step 3: a holder's privilege confirmed
+  when his seat passed) are read from it, not copied: `PromisesOn(tie)` adds, while `State.Commitments` exists, each
+  confirmation between the holder who made the condition and the present ruler of the crown that gave it, kept if
+  settled or collected and not revoked, broken if revoked, on the closest tie between them. The tie stores only the
+  promises no other system records (calls to arms, truces, loans). With `court_on`, 20 years: 5 kept, 0 broken read
+  from the record beside 91 kept and 577 broken counted at events.
 

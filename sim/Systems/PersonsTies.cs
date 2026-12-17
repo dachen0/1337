@@ -193,7 +193,9 @@ public sealed partial class Simulation
         if (TieIndex().TryGetValue(promisor, out var mine))
             foreach (var t in mine)
                 if ((t.A == promisee || t.B == promisee) && t.Kind != TieKind.Enmity && (on == null || t.Kind < on.Kind)) on = t;
-        on ??= Tie(promisor, promisee, TieKind.Acquaintance, TieBasis.Promise, (int)kind);
+        // A new acquaintance, unless the two are close kin (the family record is their tie: the count is not kept).
+        on ??= promisor >= 0 && promisee >= 0 ? Familiar(promisor, promisee, TieKind.Acquaintance, TieBasis.Promise, (int)kind)
+                                               : Tie(promisor, promisee, TieKind.Acquaintance, TieBasis.Promise, (int)kind);
         if (on != null)
         {
             if (kept) on.Kept++; else on.Broken++;
