@@ -247,16 +247,19 @@ it. Under the ledger (step 3), these all become transfers:
 ## Step 3: the ledger on (`ledger_enabled`, mod `ledger_on`)
 
 Built at a569802 and after (docs/design/money.md "The ledger", L13 for what was built). Off by default; with it off
-every state hash is that of main (tests pinned at main bb16497 and 15ede0a; `run --years 12 --seed 4` gives
-9DAF9C009162BE2F on both).
+every state hash is that of main (`LedgerOffChangesNothing`, pinned at main 8d2ebd1 with everything on and with
+settlement off; `validate` on both worlds and `run --years 12 --seed 4` give main's F8E2523D6AA1C237,
+8AF032BE00DF7DDA and 14E7F988FB6A1F47).
 
 **The books.** With the ledger on, `CheckInvariants` holds every month over 100 years on seeds 1 and 2 of the
-generated world (98BC948965D7832B, E73DD2789859412A) and over 30 years of Earth (8BFE0F350C9E34E3): per metal, the
+generated world and over 30 years of Earth (on the tree merged with main 8d2ebd1: 89648C3F7F7BF936,
+D9A36D3D0AFA7E9A and 72E2FC4F8E5D770F; before it, 98BC948965D7832B, E73DD2789859412A, 8BFE0F350C9E34E3): per metal, the
 holders' coin equals opening + struck + landed − worn − lost − paid beyond; no balance below zero; no transfer to or
 from no one; every treasury, chest and purse equal to what the ledger last wrote. The account: made from nothing 0,
 paid to no one 0, largest residual 8e-10 (generated) and 3e-9 (Earth) gold in a year.
 
-**What moved** (generated seed 1, gold a year over 100 years, metal at 11:1):
+**What moved** (generated seed 1 before the structures merge, gold a year over 100 years, metal at 11:1; the merged
+tree gives the same lines within a few percent):
 
 | Line | Payer → payee | Gold a year |
 |---|---|---|
@@ -300,39 +303,46 @@ from the markets, so after 30 years two thirds of the world's metal is in lords'
 quarter of their coin. It comes back only as lordships end and crowns spend their chests, and as the deflation
 raises the chests' real value until lords build.
 
-**Prices, crown revenue and war budgets** (plausibility, seeds 1–4, 100 years, ledger off → on; the mean of seeds):
+**Prices, crown revenue and war budgets** (plausibility, seeds 1–4, 100 years, ledger off → on, on the tree merged
+with main 8d2ebd1 (structures); the mean of seeds):
 
 | 1 January | 1347 | 1357 | 1367 | 1377 | 1397 | 1417 | 1427 |
 |---|---|---|---|---|---|---|---|
-| world silver level, off | 1.00 | 1.03 | 1.04 | 0.92 | 1.05 | 1.15 | 1.22 |
-| world silver level, on | 0.51 | 0.42 | 0.30 | 0.38 | 0.69 | 0.86 | 0.96 |
-| markets' coin against the start, on | 38% | 27% | 26% | 38% | 61% | 68% | 70% |
-| crown revenue (gold a month, real), off | 1,899 | 1,744 | 1,514 | 1,421 | 1,026 | 724 | 641 |
-| crown revenue, on | 2,147 | 1,557 | 1,567 | 1,261 | 784 | 632 | 529 |
-| men under arms against population, off | 0.066% | 0.078% | 0.078% | 0.074% | 0.052% | 0.068% | 0.066% |
-| men under arms, on | 0.11% | 0.10% | 0.11% | 0.077% | 0.083% | 0.071% | 0.052% |
+| world silver level, off | 1.08 | 1.08 | 0.99 | 1.05 | 1.15 | 1.26 | 1.28 |
+| world silver level, on | 0.42 | 0.33 | 0.29 | 0.35 | 0.59 | 0.81 | 0.95 |
+| markets' coin against the start, on | 37% | 22% | 29% | 41% | 63% | 78% | 86% |
+| crown revenue (gold a month, real), off | 1,790 | 1,595 | 1,417 | 1,131 | 799 | 619 | 559 |
+| crown revenue, on | 2,330 | 2,104 | 2,030 | 1,857 | 1,302 | 839 | 715 |
+| men under arms against population, off | 0.059% | 0.073% | 0.057% | 0.060% | 0.043% | 0.049% | 0.040% |
+| men under arms, on | 0.059% | 0.086% | 0.10% | 0.073% | 0.060% | 0.038% | 0.028% |
 
-Targets: 158 ok on (159 off); 26 closer, 37 further. Money's own targets are all in range on (coin −31% a century,
-end level 1.00), but for the wrong reason: the coin is in the chests, not gone.
+Targets: 159 ok on against 153 off; 38 closer, 36 further. Now in range: the crown's share of output in war (2.4% →
+3.2%), war spending with loans (3.6% → 5.1%), the world's silver level at the end (1.33 → 1.01). Money's own
+targets look better for the wrong reason: the coin is in the chests, not gone. (Before the merge, on bb16497, the same
+comparison gave the same picture: levels 0.51, 0.42, 0.30 in 1347–67, 158 ok against 159.)
 
 Out of range, with owners:
-- **Prices fall by 70% in 30 years** (0.30 in the 1360s; England's prices rose after 1350 and fell about a third
-  from the 1370s to the 1440s). Owner: `Realm.cs`, the lords' half-year and building (no use for a lord's surplus);
-  the ledger only makes the saving real. W1's family estates need a rule for it (land, plate, lending, display).
-- **More men under arms in the first decades** (0.11% against 0.07%; `war.army_share_war` 0.41% → 0.49%, high).
-  A chest of silver buys more when prices fall: the crowns' treasuries are worth twice as much in real terms in the
-  1340s (seed 1: 19,787 against 10,060 gold, 0.73 against 0.46 years of revenue) and pay for more men. The ledger is
-  right to revalue them (L2); the cause is the deflation above.
-- **Crown revenue** is up 13% in the first decade (more wars, more conquest) and down 10–27% from the 1370s (output
-  falls faster: `pop.growth_per_decade` −12.5% → −14.1%; the income is reckoned as before, in real terms). The crown's share of output moves up: in war 2.4% → 2.7%
-  (closer to 3–5%), in peace 2.2% → 2.6% (now 3% above its range). Owner: the same chain (more wars early); the
-  revenue formulas are unchanged by the ledger.
+- **Prices fall by about 70% in 30 years** (0.29 in the 1360s; England's prices rose after 1350 and fell about a
+  third from the 1370s to the 1440s). Owner: `Realm.cs`, the lords' half-year and building (no use for a lord's
+  surplus); the ledger only makes the saving real. W1's family estates need a rule for it (land, plate, lending,
+  display).
+- **Crown revenue up 30–90% in real terms** from the 1340s to the 1390s. The revenue is reckoned as before; customary
+  rents and fixed dues are in money and follow prices over 20 years (money v1's sticky rents, `Finance.cs`
+  `RealRents` = rents / prices), so a fall in prices raises their real value. That is the right response to a
+  deflation; the cause is the deflation above. The crown's share of output in peace rises 2.1% → 2.7% (7% above its
+  range).
+- **More men under arms in the 1350s–60s** (0.10% against 0.06%; `war.army_share_war` 0.44% → 0.52%, high;
+  `war.army_share_peak` 1.0% → 1.1%, now above its range). A chest of silver buys more when prices fall, and the
+  revenue above is larger: in seed 1 the crowns' treasuries in 1347 are worth 0.73 years of revenue against 0.46. The
+  ledger is right to revalue them (L2); the cause is the deflation.
 - **Gold's price in silver** (output-weighted) rises from 11 to 16.5 by the 1360s and 19.4 by 1437, with markets that
   run out of gold at the guard (20); Europe's mint ratios stayed about 10–12. Owner: money's quantity rule for each
   metal (L3, elasticity 1 [estimate]) applied to each market's own stock, with only silver mined in the generated
   world and the markets' stocks shrinking (the lords' chests above), so each strike of silver moves the ratio more.
-- **`war.independence_land_share`** 63% → 87% (high, further), `chain.lord_income_ratio` 0.41 → 0.34 (low,
-  further): richer lords in real terms (their chests revalued in the deflation). Owner: the same chain.
+- **The lords' income per province of their land** falls further (`chain.lord_income_ratio` 0.44 → 0.30,
+  `wages.lord_income_low` 0.32 → 0.27, both low), and `war.independence_land_share` rises 54% → 57% (high). Not
+  traced; the likely path is the same rents rule (the shares a lord keeps against fixed money dues move with
+  `RealRents`). The cause is the deflation either way.
 
 **Cost** (`run --profile`, 30 years, seed 1; Earth 10 years; ms a month): monthly economy 10.5 → 14.4 (Earth 16.4 →
 22.2), markets 4.8 → 6.4 (Earth 8.8 → 13.4), money 1.0 → 1.6 (Earth 2.1 → 3.1), lords +0.01 a lord a half-year; the
