@@ -1204,7 +1204,7 @@ public sealed partial class Simulation
     public double AiMilitaryBudget(Country c, bool? atWar = null) // atWar: as if at war or at peace (the treasurer's plan for the men, Counsel.cs)
     {
         double income = Math.Max(0, c.LastIncome);
-        double other = Math.Max(0, c.LastExpenses - ArmyUpkeep(c.Id));
+        double other = Math.Max(0, c.LastExpenses - ArmyUpkeep(c.Id)) + PromisedInstalments(c.Id); // court step 4: reparations owed on a term
         double free = income - other;
         double chest = D.AiWarChestYears * 12 * income;
         if (!(atWar ?? AtWarAny(c.Id)))
@@ -1221,6 +1221,24 @@ public sealed partial class Simulation
         double credit = AiCredit(c);
         double creditLeft = Math.Clamp(credit / Math.Max(1, D.AiMaxDebtYears * 12 * income), 0, 1);
         return Math.Max(Math.Max(0, free), D.AiMilitaryShareWar * income * creditLeft) + (Math.Max(0, c.Treasury) + credit) / Math.Max(1, D.AiWarMonths);
+    }
+
+    /// <summary>
+    /// Gold a month a crown still owes on reparations it promised for a term (court step 4, CourtStep4.cs): what is
+    /// unpaid over the months left to the term. Not an expense of the month (the payment goes through <c>Pay</c> in
+    /// CollectPayments) but an obligation the budget for the army reads first; 0 while promises are off.
+    /// </summary>
+    double PromisedInstalments(int c)
+    {
+        var cs = State.Commitments;
+        if (cs == null || !PaymentPromisesOn) return 0;
+        double x = 0;
+        foreach (var k in cs.Open)
+        {
+            if (k.Kind != CommitmentKind.Payment || k.From != c) continue;
+            x += Math.Max(0, k.Promised - k.Delivered) / Math.Max(1, (k.Due - State.Day) / 30.4375);
+        }
+        return x;
     }
 
     /// <summary>Cheap credit the AI is still willing to use: up to its own prudent limit on debt.</summary>

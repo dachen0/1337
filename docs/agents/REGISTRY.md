@@ -83,7 +83,8 @@ Consequences recorded here so they are not forgotten:
 | FR3 | implement | Frontiers stage 1, claims and ownerless land (`frontiers.md` §12 item 1): claim records with provenance, ownerless provinces tolerated by every reader of `Owner`, founding in unheld country; events 2700–2799 | `agent/frontiers-claims` | merged (2e78784; on by default; save format 14); stage 2 (posts and their money) queued |
 | CT3 | implement | Court step 4 (outsiders read the bargain; a holder settled over his head answers; the war rate ends with the peace; a second binding promise) and conquest prospects stage 2 (forces that would come, controllable receipts, the comparison of the forecast with the present decision) | `agent/court4` | merged (c37a89b): commitments and `ai_war_reads_prospect` stay off; the war rate ends with the peace, on |
 | PR1 | implement | Production stage P1, crops by farming system (`production.md` §14; brief `out/tmp/coord/production_p1_brief.md`): the systems data file, a system per province and water class, the curve on absolute days, seed and feed, the breakdown; behind `production_crops`; first test: dry grain with 1337's days reproduces settlement's `LandFood` | `agent/production` | merged (bc17a9b), off: famine and post-plague wages are worse with it on, for want of stores and of a pastoral use (PR2) |
-| W1 | implement | Wealth W1 (`wealth.md` §15: pop wealth by holding band, payments through markets, arrears and village credit, lords', church's and crowns' spending paid to bands; the ledger on by default is its test) | `agent/wealth` | running (the money agent, resumed) |
+| W1 | implement | Wealth W1 (`wealth.md` §15: pop wealth by holding band, payments through markets, arrears and village credit, lords', church's and crowns' spending paid to bands; the ledger on by default is its test) | `agent/wealth` | merged (0cb363a), off (mod `wealth_bands_on`); a ledger fault found at merge (W1b) |
+| W1b | implement | Money: (1) the ledger's metal falls short of its books on seed 1 from a first of January (1392 with the bands, 1417 with the ledger alone): find the event, fix, test every way a holder ends; (2) the lords' outgoings: a household that grows to income and rank, plate as metal held, endowment and alms, building for show, in place of a fixed share that leaves four fifths of the metal in chests; (3) metal by weight out of coinless markets (design, then the smallest part); (4) metal data from the reconciliation (source files only) | `agent/wealth2` | running (the money agent resumed) |
 | E4c | implement | The globe's follow-ups: small islands carried (nobody dropped), south_america, north_america and oceania read, the historic Lake Texcoco, the seam in climate and geography generation, the generated world's seasons, the known-world design's map list (`known_world.md` §9.4); one rebuild of the globe's history at the end | `agent/earth3` | running (the map agent, resumed) |
 | GR6 | research (data) | One reconciliation pass over the thirteen gazetteers (brief `out/tmp/coord/gazetteer_reconcile_brief.md`): open points between regions, definitions made twice, resources files for the seven regions without one, farming ids, schema proposals → `worlds/earth/src/RECONCILE.md` | `agent/gaz-reconcile` | merged (a854036): `worlds/earth/src/RECONCILE.md`; nine items of code for the map (E4c) |
 | DS3 | implement | Disease on the globe: ships carry sickness only where ships sail (today any coast within 40 days counts as linked); measure first whether the pandemic of the 1340s reaches the Americas, Australia or the Pacific | `agent/disease3` | merged (31582cd): sailed links, on; nothing crossed an ocean by ship before or after; the pandemic does not leave Central Asia in 20 years on the globe (DS4) |
@@ -234,6 +235,21 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **agent/wealth → main (0cb363a): 473 tests (slow on), 1 skipped; off; no format change.** Off: start hashes
+  unchanged, 25-year seed 4 ends on main's hash (`07C625D9AD814890`). On (`wealth_bands_on`): account 30 years
+  makes nothing from nothing, residual 1.4e-9; Earth 12-year, globe 5-year `--check` clean; 100 years clean on
+  seeds 2 and 3. At merge: `WealthOffChangesNothingWithTheLedgerOn` now switches disease by road off and sets
+  format 14 (its pin predates both); `Landed` put in true landing order (war_rate before disease_trodden_links).
+  **Fault found, open (W1b):** seed 1, 100 years: the ledger's metal falls short of its books from 1 January 1392
+  with the bands on (0.19 silver) and from 1 January 1417 with the ledger alone (4.8 silver): the ledger's own
+  fault, not seen at its merge because no run was longer than 30 years. **From now on a ledger or wealth merge
+  runs 100 years on three seeds with `--check`.** **Findings:** lords still hold four fifths of the metal with
+  spending modelled (household 0.6 of income against about nine tenths in the accounts); prices 0.36 of the
+  start after a century (0.52 with the ledger alone); rural to urban wealth 16 (burghers have no stock or
+  houses); metal gathers in the globe's coinless markets (65k at 20 years); dearth brings almost no credit. The
+  finance seam (the AI's budget counts promised instalments): promises broken 54% → 47% by count, gold paid 65%
+  → 58%: unproven. Wealth pass costs 12% of the globe's time. Public for others: `Deliver(p, payee, cause,
+  gold)`, `Labour(p, payee, gold)`.
 - **agent/known-world-shadow → main (c5a3dce): 464 tests (slow on), 1 skipped; off; no format change.** Off: start
   hashes unchanged, 25-year seed 4 ends on main's hash. On: 100-year, Earth 12-year, globe 5-year `--check`
   clean; 58 ms a simulated year on the globe; 1.2 MB of a 121 MB save. `worlds/earth/src/horizons_1337.json`

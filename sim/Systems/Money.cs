@@ -135,6 +135,7 @@ public sealed partial class Simulation
         }
         var mm = MoneyS.Markets;
         double share = D.CoinPayShare;
+        if (WealthOn) RecountCoin(); // wealth W1 (Wealth.cs): each market's coin is its own and its bands'
         for (int m = 0; m < nm; m++)
         {
             tradeLevel[m] = mm[m].Level;
