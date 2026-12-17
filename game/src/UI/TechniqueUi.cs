@@ -16,6 +16,23 @@ public static class TechniqueUi
     public static TechniquePanel Panel => (TechniquePanel)UiRegistry.I.FindPanel("technique")!.Node!;
 
     static double frontier = 1;
+    static int frontierPractice = -1;
+    static long frontierVersion = -1;
+
+    /// <summary>The frontier of the practice the map shows, taken again when the practice or the depths change (the
+    /// picker can change the practice between a repaint's preparation and its legend).</summary>
+    static double Frontier(Simulation sim)
+    {
+        int k = Practice(sim);
+        if (k < 0) return 1;
+        if (k != frontierPractice || sim.TechniqueVersion != frontierVersion)
+        {
+            frontier = sim.PracticeFrontier(k).Depth;
+            frontierPractice = k;
+            frontierVersion = sim.TechniqueVersion;
+        }
+        return frontier;
+    }
 
     [UiModule]
     static void Register(UiRegistry r)
@@ -39,15 +56,15 @@ public static class TechniqueUi
             Id = ModeId, Label = "Know-how", Group = MapGroups.Economy, Order = 170,
             Tip = "Depth of a practice (choose which above): pale where it is little known, dark near the frontier.",
             RepaintKey = s => s.TechniqueVersion * 256L + TechniquePanel.MapPractice,
-            Prepare = x => frontier = Practice(x.Sim) is int k and >= 0 ? x.Sim.PracticeFrontier(k).Depth : 1,
-            Color = (x, p) => x.Sim.Data.Practices.Count == 0 ? new Color(0.62f, 0.60f, 0.55f) : TechniquePanel.MapColor(x.Sim, p, frontier),
+            Prepare = x => Frontier(x.Sim),
+            Color = (x, p) => x.Sim.Data.Practices.Count == 0 ? new Color(0.62f, 0.60f, 0.55f) : TechniquePanel.MapColor(x.Sim, p, Frontier(x.Sim)),
             Legend = x =>
             {
                 int k = Practice(x.Sim);
                 if (k < 0) return null;
                 var def = x.Sim.Data.Practices[k];
                 return LegendSpec.Scale($"{def.Name}: depth", TechniquePanel.Gradient, $"{def.Floor:0.0} (the floor)",
-                    $"{frontier:0.00} (the frontier)", "1 is an ordinary place in 1337.");
+                    $"{Frontier(x.Sim):0.00} (the frontier)", "1 is an ordinary place in 1337.");
             },
             Picker = () => new PracticePicker(),
         });
