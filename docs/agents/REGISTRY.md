@@ -205,6 +205,14 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **Money account, first measurement (MN2 step 2, on `agent/money` 99a48ff; not yet merged).** Coin made from
+  nothing is 13–14% of output a year: about 70 gold for every gold struck from mined silver on the generated
+  world, 120 on Earth; 80% of it is lords' income from their lands; about 90% is paid to no one within the year;
+  lords' chests grow 44k → 330k in 50 years (Earth: 150k → 1.24M in 30, 2.6× all market coin). Unexplained 0.
+  **Defects, all to be closed by the ledger (MN2 step 3):** chests of fallen realms and ended lordships freeze
+  (`Annex`, `EndLord`); a rebel crown's chest is copied to its new lord, not moved (`RealmConflict.cs`, 120–780
+  gold a year); expenses are booked before the coin is known to exist (`CoverShortfall`); grain bought abroad is
+  paid beyond the map (harvest). **Two metals decided: yes** (PLAN §5.14).
 - **agent/wealth-design → main (2d330b3): documents only.** `docs/research/wealth_and_enterprise.md` (600 lines),
   `docs/design/wealth.md` (1,005 lines; decisions D1–D18, stages W1–W4 with switches and tests, needs from the
   ledger in §13, placeholder regions in §11). Plan §5.14 rewritten to follow (c637f0e). **For money (MN2):** design
