@@ -33,6 +33,7 @@ public partial class Simulation
     double[] grainTown = Array.Empty<double>();
     readonly List<int> grainList = new();
     double[] grainN = Array.Empty<double>(), grainF = Array.Empty<double>(), grainA = Array.Empty<double>(), grainO = Array.Empty<double>();
+    double[] grainOwn = Array.Empty<double>();
     bool[] grainOut = Array.Empty<bool>();
 
     /// <summary>The town's grain price in the market at the last month's exchange (NaN: none yet, or the switch off).</summary>
@@ -57,13 +58,21 @@ public partial class Simulation
     internal double GrainPriceAt(double ration, double other)
     {
         if (ration <= 1e-12) return 1e6;
+        double hs = D.HungerStart, a = D.FoodPriceElasticity, b = D.FoodSurplusElasticity, lr = Math.Log(ration);
+        // Newton on ln p (ln R(e^x) falls and is smooth), from bread's own price, kept within a bracket.
         double lo = Math.Log(1e-4), hi = Math.Log(1e6);
+        double x = Math.Clamp(-Math.Log(ration / hs) / a, lo, hi);
         for (int k = 0; k < 60; k++)
         {
-            double mid = 0.5 * (lo + hi);
-            if (GrainRation(Math.Exp(mid), other) > ration) lo = mid; else hi = mid;
+            double pa = hs * Math.Exp(-a * x), pb = other * Math.Exp(-b * x), r = pa + pb;
+            double f = Math.Log(r) - lr;
+            if (Math.Abs(f) < 1e-13) break;
+            if (f > 0) lo = x; else hi = x; // too much eaten at this price: it is higher
+            double step = f * r / (a * pa + b * pb);
+            double next = x + step;
+            x = next > lo && next < hi ? next : 0.5 * (lo + hi);
         }
-        return Math.Exp(0.5 * (lo + hi));
+        return Math.Exp(x);
     }
 
     /// <summary>The province's price at a ration a head eaten, clamped to food_price_min…max (Harvest.cs SetRation's hook).</summary>
@@ -142,7 +151,7 @@ public partial class Simulation
         }
         int k = grainList.Count;
         if (k < 2) { if (k == 1) grainTown[m] = State.Provinces[grainList[0]].FoodPrice; return; }
-        if (grainN.Length < k) { grainN = new double[k * 2]; grainF = new double[k * 2]; grainA = new double[k * 2]; grainO = new double[k * 2]; grainOut = new bool[k * 2]; }
+        if (grainN.Length < k) { grainN = new double[k * 2]; grainF = new double[k * 2]; grainA = new double[k * 2]; grainO = new double[k * 2]; grainOut = new bool[k * 2]; grainOwn = new double[k * 2]; }
         for (int i = 0; i < k; i++)
         {
             int p = grainList[i];
@@ -153,13 +162,14 @@ public partial class Simulation
             grainO[i] = Prod.GrainOther[p];
             int cp = ps.Controller;
             grainOut[i] = !(cp >= 0 && cp != ct && cp < State.Countries.Count && State.Countries[cp].GrainExportBan);
+            grainOwn[i] = grainN[i] > 1e-12 ? GrainPriceAt(grainF[i] / grainN[i], grainO[i]) : 0;
         }
         // What province i sends (+) or takes (−) at a town price q.
         double Flow(int i, double q)
         {
             double n = grainN[i];
             if (n <= 1e-12) return 0;
-            double own = GrainPriceAt(grainF[i] / n, grainO[i]);
+            double own = grainOwn[i];
             double lo = q * (1 - grainA[i]), hi = q * (1 + grainA[i]);
             if (own < lo && grainOut[i]) return grainF[i] - n * GrainRation(lo, grainO[i]);
             if (own > hi) return grainF[i] - n * GrainRation(hi, grainO[i]);
