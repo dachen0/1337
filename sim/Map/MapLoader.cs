@@ -66,6 +66,7 @@ public static class MapLoader
         map.Pixels = pixels;
 
         int n = defs.Count;
+        map.WrapsX = ReadWraps(src, errors);
         foreach (var d in defs) { d.MinX = int.MaxValue; d.MinY = int.MaxValue; d.MaxX = -1; d.MaxY = -1; }
         var pairs = new HashSet<long>();
         for (int y = 0; y < h; y++)
@@ -84,6 +85,8 @@ public static class MapLoader
                 if (x + 1 < w && pixels[i + 1] != id) AddPair(pairs, defs, id, pixels[i + 1]);
                 if (y + 1 < h && pixels[i + w] != id) AddPair(pairs, defs, id, pixels[i + w]);
             }
+            // A map that wraps east to west: the last column touches the first (no province spans the seam).
+            if (map.WrapsX && pixels[row + w - 1] != pixels[row]) AddPair(pairs, defs, pixels[row + w - 1], pixels[row]);
         }
 
         if (src.Exists("map/adjacencies.json"))
@@ -124,6 +127,18 @@ public static class MapLoader
         map.MeanLandArea = land.Count > 0 ? land.Average(d => (double)d.Area) : 1;
         if (errors.Count == 0) GeographyLoader.Load(src, map, errors);
         return map;
+    }
+
+    /// <summary>Whether map/projection.json (written by earthgen) says the map wraps east to west.</summary>
+    static bool ReadWraps(IDataSource src, List<string> errors)
+    {
+        if (!src.Exists("map/projection.json")) return false;
+        try
+        {
+            using var doc = JsonDocument.Parse(src.ReadText("map/projection.json"), Json.Doc);
+            return doc.RootElement.TryGetProperty("wraps", out var v) && v.ValueKind == JsonValueKind.True;
+        }
+        catch (JsonException e) { errors.Add($"{src.Origin("map/projection.json")}: {e.Message}"); return false; }
     }
 
     static long Key(int a, int b) => a < b ? ((long)a << 16) | (uint)b : ((long)b << 16) | (uint)a;

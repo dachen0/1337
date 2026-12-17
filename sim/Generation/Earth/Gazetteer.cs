@@ -66,6 +66,8 @@ public sealed class GzPlace
     public string Kind = "rural";
     public double Pop;
     public bool Port;
+    /// <summary>A people outside every realm (with "owner": null), or inside one but answering to no one (stage-2 schema).</summary>
+    public string? People;
     [JsonConverter(typeof(FlexString))] public string? Notes;
     [JsonIgnore] public string Region = "";
 

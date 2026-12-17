@@ -33,7 +33,8 @@ public static class EarthHistory
     public const string CapacityFile = "common/terrain/90_earth_capacity.json";
     public const string DiseaseFile = "common/diseases/90_earth_capacity.json";
 
-    public static EarthHistoryResult Assemble(IDataSource src, Gazetteer gz, string startDate, Action<string> log, JsonObject? diseasePatch = null)
+    public static EarthHistoryResult Assemble(IDataSource src, Gazetteer gz, string startDate, Action<string> log, JsonObject? diseasePatch = null,
+                                              EarthPlaceholders? placeholders = null, bool undefinedOwnersUnassigned = false)
     {
         var res = new EarthHistoryResult();
         var rep = res.Report;
@@ -145,15 +146,46 @@ public static class EarthHistory
                 decider[p] = decider[s0]; fOwner[p] = fOwner[s0]; fRegion[p] = fRegion[s0]; fLord[p] = fLord[s0]; fCul[p] = fCul[s0]; fRel[p] = fRel[s0];
             }
 
+        // ------------------------------------------------------------ placeholder areas (regions without a gazetteer)
+        // Land no gazetteer place reaches takes the nearest anchor of an area whose gazetteer has not landed: its
+        // population region, culture and religion; it stays without an owner and becomes tribal placeholder realms.
+        var areas = placeholders?.Active(gz) ?? new List<EarthPlaceholders.Area>();
+        var areaOf = new int[n];
+        Array.Fill(areaOf, -1);
+        if (areas.Count > 0)
+        {
+            var anchors = areas.SelectMany((a, k) => a.Anchors.Where(x => x.Length >= 2).Select(x => (K: k, Lon: x[0], Lat: x[1]))).ToList();
+            for (int p = 0; p < n; p++)
+            {
+                if (!passable[p] || decider[p] >= 0) continue;
+                double best = double.MaxValue; int bk = -1;
+                foreach (var (k, lon, lat) in anchors)
+                {
+                    double dd = EarthGrid.GreatCircleKm(infos[p].Lon, infos[p].Lat, lon, lat);
+                    if (dd < best && dd <= areas[k].ReachKm) { best = dd; bk = k; }
+                }
+                if (bk < 0) continue;
+                areaOf[p] = bk; how[p] = 3;
+                fRegion[p] = areas[bk].RegionId; fCul[p] = areas[bk].Culture; fRel[p] = areas[bk].Religion;
+            }
+        }
+
         // ------------------------------------------------------------ polities
         var polities = new Dictionary<string, GzPolity>();
         foreach (var pol in gz.Polities) polities[pol.Tag] = pol;
         var owner = new string?[n];
+        var undefinedOwner = new SortedDictionary<string, int>(StringComparer.Ordinal);
         for (int p = 0; p < n; p++)
         {
             if (decider[p] < 0) continue;
             var tag = fOwner[p];
             if (string.IsNullOrEmpty(tag)) continue;
+            if (undefinedOwnersUnassigned && !polities.ContainsKey(tag))
+            {
+                // A tag no landed gazetteer defines (YUA before the china region lands): the land stays unassigned.
+                undefinedOwner[tag] = undefinedOwner.GetValueOrDefault(tag) + 1;
+                continue;
+            }
             owner[p] = tag;
             if (!polities.ContainsKey(tag))
             {
@@ -163,6 +195,10 @@ public static class EarthHistory
                         (Gazetteer.FixedTags.TryGetValue(tag, out var ff) ? $" (src/{ff.Region} defines it)" : ""));
             }
         }
+
+        foreach (var (tag, cnt) in undefinedOwner)
+            rep.Add($"places name owner {tag}, which no landed gazetteer defines" +
+                    (Gazetteer.FixedTags.TryGetValue(tag, out var fx) ? $" (src/{fx.Region} will)" : "") + $": {cnt} provinces left unassigned (placeholder realms)");
 
         // ------------------------------------------------------------ every polity gets a province if it can
         // A small polity outvoted everywhere takes its capital's province (else the province of its heaviest place)
@@ -203,6 +239,11 @@ public static class EarthHistory
         // ------------------------------------------------------------ placeholders for land no place reaches
         var usedTags = new HashSet<string>(polities.Keys);
         var placeholder = new Dictionary<string, (string Name, int Capital)>();
+        // Placeholder realms do not cross from one placeholder area, or one named people, to another.
+        var groupKey = new string[n];
+        for (int p = 0; p < n; p++)
+            groupKey[p] = areaOf[p] >= 0 ? "area:" + areas[areaOf[p]].Id
+                : decider[p] >= 0 && !string.IsNullOrEmpty(gz.Places[decider[p]].People) ? "people:" + gz.Places[decider[p]].People : "";
         {
             var realm = new int[n];
             Array.Fill(realm, -1);
@@ -221,7 +262,7 @@ public static class EarthHistory
                     int p = stack.Pop();
                     compList.Add(p);
                     foreach (int q in landNb[p])
-                        if (!seen[q] && owner[q] == null) { seen[q] = true; stack.Push(q); }
+                        if (!seen[q] && owner[q] == null && groupKey[q] == groupKey[s]) { seen[q] = true; stack.Push(q); }
                 }
                 compList.Sort();
                 // Scraps (oases, a coastal strip, an island) cut off by wasteland or sea join a neighbour, below.
@@ -239,7 +280,7 @@ public static class EarthHistory
                 {
                     int p = queue.Dequeue();
                     foreach (int q in landNb[p])
-                        if (owner[q] == null && realm[q] < 0) { realm[q] = realm[p]; queue.Enqueue(q); }
+                        if (owner[q] == null && realm[q] < 0 && groupKey[q] == groupKey[p]) { realm[q] = realm[p]; queue.Enqueue(q); }
                 }
             }
             // Each scrap goes to whoever holds the nearest province within reach (a gazetteer realm or a placeholder),
@@ -250,7 +291,7 @@ public static class EarthHistory
                 foreach (int p in compList)
                     for (int q = 0; q < n; q++)
                     {
-                        if (!passable[q] || (owner[q] == null && realm[q] < 0)) continue;
+                        if (!passable[q] || (owner[q] == null && realm[q] < 0) || (owner[q] == null && groupKey[q] != groupKey[p])) continue;
                         double dd = EarthGrid.GreatCircleKm(infos[p].Lon, infos[p].Lat, infos[q].Lon, infos[q].Lat);
                         if (dd < best) { best = dd; bestP = q; }
                     }
@@ -270,7 +311,11 @@ public static class EarthHistory
             for (int r = 0; r < nextRealm; r++)
             {
                 int cap = members[r].OrderByDescending(p => infos[p].Density * infos[p].AreaKm2).ThenBy(p => p).First();
-                placeholder[tagOf[r]] = ($"Lands of {map.Provinces[cap].Name}", cap);
+                string key = groupKey[cap];
+                string nm = key.StartsWith("area:", StringComparison.Ordinal) ? $"{areas[areaOf[cap]].Name} (placeholder): {map.Provinces[cap].Name}"
+                          : key.StartsWith("people:", StringComparison.Ordinal) ? $"The {key[7..]} of {map.Provinces[cap].Name}"
+                          : $"Lands of {map.Provinces[cap].Name}";
+                placeholder[tagOf[r]] = (nm, cap);
             }
         }
 
@@ -287,7 +332,10 @@ public static class EarthHistory
         var regionOf = new string?[n];
         for (int p = 0; p < n; p++) regionOf[p] = fRegion[p];
         var regionStats = new List<string>();
-        foreach (var r in gz.PopRegions)
+        var popRegions = new List<GzRegion>(gz.PopRegions);
+        foreach (var a in areas)
+            popRegions.Add(new GzRegion { Id = a.RegionId, Name = a.Name + " (placeholder)", PopulationK = a.PopulationK, UrbanShare = a.UrbanShare, Source = a.Source, Region = "placeholder" });
+        foreach (var r in popRegions)
         {
             var provs = Enumerable.Range(0, n).Where(p => passable[p] && regionOf[p] == r.Id).ToList();
             if (provs.Count == 0) { rep.Add($"region {r.Id} ({r.Name}, {r.PopulationK:F0}k) has no province: no place names it, or its places are off the map"); continue; }
@@ -314,6 +362,8 @@ public static class EarthHistory
         // ------------------------------------------------------------ cultures and religions
         var cultures = new Dictionary<string, GzNamed>(gz.Cultures);
         var religions = new Dictionary<string, GzNamed>(gz.Religions);
+        foreach (var c in placeholders?.Cultures ?? new()) cultures.TryAdd(c.Id, c);
+        foreach (var r in placeholders?.Religions ?? new()) religions.TryAdd(r.Id, r);
         string Cul(string? id, string? fallback)
         {
             id = string.IsNullOrWhiteSpace(id) ? fallback : id.Trim();
@@ -478,7 +528,7 @@ public static class EarthHistory
         }
         // Realms against the regional totals of the regions their places name.
         var targetBy = new Dictionary<string, double>();
-        var regionTarget = gz.PopRegions.ToDictionary(r => r.Id, r => r.PopulationK);
+        var regionTarget = popRegions.GroupBy(r => r.Id).ToDictionary(g => g.Key, g => g.First().PopulationK);
         var regionOwner = new Dictionary<string, Dictionary<string, int>>();
         foreach (var pl in gz.Places)
             if (pl.RegionId != null && pl.Owner != null)
@@ -505,6 +555,41 @@ public static class EarthHistory
             }
         }
         if (regionStats.Count > 0) { lines.Add(""); lines.Add("Regions:"); lines.AddRange(regionStats.Select(x => "  " + x)); }
+        if (placeholders != null)
+        {
+            // Coverage by gazetteer folder: people placed in provinces whose population region the folder defines,
+            // against the folder's regional totals; then the placeholder areas standing in for folders not landed.
+            var folderOf = popRegions.GroupBy(r => r.Id).ToDictionary(g => g.Key, g => g.First().Region);
+            var placed = new SortedDictionary<string, (double Pop, int N)>(StringComparer.Ordinal);
+            for (int p = 0; p < n; p++)
+                if (passable[p] && regionOf[p] != null && folderOf.TryGetValue(regionOf[p]!, out var f))
+                    placed[f] = (placed.GetValueOrDefault(f).Pop + pop[p], placed.GetValueOrDefault(f).N + 1);
+            lines.Add(""); lines.Add("Coverage by gazetteer region (people placed against the sum of its regions_1337.json):");
+            foreach (var reg in gz.Regions)
+            {
+                double target = gz.PopRegions.Where(r => r.Region == reg).Sum(r => r.PopulationK);
+                var (pk, cnt) = placed.GetValueOrDefault(reg);
+                lines.Add($"  {reg,-14} {cnt,6} provinces {pk,9:F0}k placed, regions {target,9:F0}k" + (target > 0 ? $" ({(pk - target) / target * 100:+0;-0}%)" : ""));
+            }
+            var phFile = new List<object>();
+            lines.Add(""); lines.Add($"Placeholder areas ({areas.Count} active of {placeholders.Areas.Count}; inactive once their gazetteer folder lands):");
+            for (int k = 0; k < areas.Count; k++)
+            {
+                var a = areas[k];
+                var provs = Enumerable.Range(0, n).Where(p => areaOf[p] == k).ToList();
+                var tags = provs.Select(p => owner[p]).Where(t => t != null).Distinct().OrderBy(t => t, StringComparer.Ordinal).ToList();
+                double pk = provs.Sum(p => pop[p]);
+                lines.Add($"  {a.Id,-16} {provs.Count,6} provinces in {tags.Count,4} realms {pk,9:F0}k placed, total {a.PopulationK,9:F0}k (range {string.Join("-", a.RangeK.Select(v => v.ToString("F0", CultureInfo.InvariantCulture)))}k), replaced by src/{a.ReplacedBy}");
+                phFile.Add(new
+                {
+                    id = a.Id, name = a.Name, replaced_by = a.ReplacedBy, population_k = a.PopulationK, range_k = a.RangeK, source = a.Source,
+                    culture = a.Culture, religion = a.Religion, placed_k = Math.Round(pk), realms = tags, provinces = provs,
+                });
+            }
+            foreach (var a in placeholders.Areas.Where(a => !areas.Contains(a)))
+                lines.Add($"  {a.Id,-16} inactive: src/{a.ReplacedBy} has landed");
+            res.Files["history/placeholders.json"] = JsonSerializer.SerializeToUtf8Bytes(phFile, new JsonSerializerOptions { WriteIndented = false });
+        }
         res.Files["history/report.txt"] = Encoding.UTF8.GetBytes(string.Join("\n", lines) + "\n");
         res.Summary = string.Join("\n", head);
         return res;

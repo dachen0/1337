@@ -55,6 +55,9 @@ public sealed class MapData
     public bool HasCoordinates;
     /// <summary>Map scale used to turn great-circle kilometres back into pixel units (defines campaign_km_per_pixel).</summary>
     public double KmPerPixel = 1.6;
+    /// <summary>The map wraps east to west (the whole globe): column 0 follows the last column; adjacency crosses the
+    /// seam, and no province spans it. From map/projection.json's "wraps".</summary>
+    public bool WrapsX;
     public double MinMovementCost = 1;
     /// <summary>Identity of the province bitmap: a hash of its decoded content (size and pixels), so that it does not
     /// depend on how the PNG was compressed. Compression differs between builds of the .NET runtime (the bundled

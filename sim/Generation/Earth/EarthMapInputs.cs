@@ -57,6 +57,21 @@ public sealed class EarthMapInputs
         NumberHandling = JsonNumberHandling.AllowReadingFromString,
     };
 
+    /// <summary>Several input folders layered in order: lists are appended, names later folders win.</summary>
+    public static EarthMapInputs Load(IReadOnlyList<string> dirs)
+    {
+        if (dirs.Count == 1) return Load(dirs[0]);
+        var m = new EarthMapInputs();
+        foreach (var d in dirs)
+        {
+            var one = Load(d);
+            m.Straits.AddRange(one.Straits); m.Goods.AddRange(one.Goods); m.Terrain.AddRange(one.Terrain);
+            m.Density.AddRange(one.Density); m.Routes.AddRange(one.Routes);
+            foreach (var (k, v) in one.Names) m.Names[k] = v;
+        }
+        return m;
+    }
+
     public static EarthMapInputs Load(string mapSrcDir)
     {
         var m = new EarthMapInputs();
