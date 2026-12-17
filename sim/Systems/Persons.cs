@@ -143,6 +143,7 @@ public sealed partial class Simulation
 
     bool IsRegentAnywhere(int id)
     {
+        if (id >= 0) return RealmRegentFor(id) >= 0; // indexed (Characters.cs)
         foreach (var k in State.Countries) if (k.Alive && k.Minority && k.Regent == id) return true;
         return false;
     }

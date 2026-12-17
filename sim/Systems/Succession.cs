@@ -580,6 +580,7 @@ public sealed partial class Simulation
         country.Ruler = -1;
         country.Minority = false;
         country.Regent = -1;
+        RulersChanged();
     }
 
     // ------------------------------------------------------------------ deposition
@@ -598,6 +599,7 @@ public sealed partial class Simulation
         EndReign(country, ReignEnd.Deposed);
         country.Ruler = -1;
         country.Regent = -1;
+        RulersChanged();
         country.Minority = false;
         Crown(realm, claimant, how, old);
         var cs = SuccessionOf(realm);
