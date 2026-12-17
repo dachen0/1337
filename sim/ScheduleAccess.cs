@@ -459,13 +459,14 @@ public static class Declared
             + "Markets Military Money PopGroup Province Realm Sea Structures Succession Wages"),
         new("month:succession",
             Reads: "Armies Army Assemblies Business Characters Chronicle Claims Core Country Court Diplomacy Economy "
-            + "Finance Game Markets Military Money PopGroup Province Realm Structures Succession Technique",
-            Writes: "Business Chronicle Money Realm Succession",
+            + "Finance Game KnownWorld Markets Military Money PopGroup Province Realm Structures Succession "
+            + "Technique",
+            Writes: "Business Chronicle KnownWorld Money Realm Succession",
             Triggers: "AnswerDemand DeposeRuler Execute[RealmCommand] Execute[SuccessionCommand] Kill RaiseBusiness "
             + "RefuseDemand Revolt SeekBacking YieldDemand",
             Streams: new[] { "GameState.Rng" },
-            Unread: "Armies Army Assemblies Business Characters Chronicle Country Court Diplomacy Finance Markets "
-            + "Military Money PopGroup Province Realm Structures"),
+            Unread: "Armies Army Assemblies Business Characters Chronicle Country Court Diplomacy Finance KnownWorld "
+            + "Markets Military Money PopGroup Province Realm Structures"),
         new("month:persons",
             Reads: "Army Characters Country Diplomacy Game Military Persons Province Realm",
             Writes: "Persons",
@@ -502,18 +503,19 @@ public static class Declared
         new("year:known_world",
             Reads: "Core Game KnownWorld Markets PopGroup Province",
             Writes: "KnownWorld",
-            Unread: "Markets Province"),
+            Unread: "KnownWorld Markets Province"),
         new("day:ai",
             Reads: "Armies Army Assemblies Business Characters Chronicle Claims Climate Core Country Court Diplomacy "
-            + "Disease Economy Family Finance Frontiers Game Harvest Markets Military Money Persons PopGroup "
-            + "Production Province Realm Sea Settlement Structures Succession Technique Ties Wages War Wealth",
+            + "Disease Economy Family Finance Frontiers Game Harvest KnownWorld Markets Military Money Persons "
+            + "PopGroup Production Province Realm Sea Settlement Structures Succession Technique Ties Wages War "
+            + "Wealth",
             Writes: "Armies Army Business Characters Chronicle Country Court Diplomacy Disease Finance Frontiers "
-            + "Harvest Markets Military Money Persons Province Realm Sea Ties Wages War Wealth",
+            + "Harvest KnownWorld Markets Military Money Persons Province Realm Sea Ties Wages War Wealth",
             Triggers: "Execute[AnswerCallCmd] Execute[ArmiesCommand] Execute[DeclareWarCmd] Execute[OfferPeaceCmd] "
             + "Execute[OfferTruceCmd] Execute[ProposeAllianceCmd] Execute[RequestGuaranteeCmd] "
             + "Execute[ResumeWarCmd]",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng", "MusterState.Rng" },
-            Unread: "Armies Army Business Chronicle Military Money Realm Sea"),
+            Unread: "Armies Army Business Chronicle KnownWorld Military Money Realm Sea"),
         new("day:armies",
             Reads: "Armies Army Assemblies Characters Chronicle Core Country Court Diplomacy Economy Finance Game "
             + "Markets Military Money Province Realm Sea Structures Technique",
@@ -531,9 +533,9 @@ public static class Declared
             Unread: "Money Realm Sea"),
         new("day:war_stakes",
             Reads: "Armies Army Assemblies Characters Claims Climate Core Country Court Diplomacy Economy Family "
-            + "Finance Game Harvest Markets Military Money PopGroup Production Province Realm Sea Settlement "
-            + "Structures Succession Technique Wages",
-            Writes: "Money Realm Sea"),
+            + "Finance Game Harvest KnownWorld Markets Military Money PopGroup Production Province Realm Sea "
+            + "Settlement Structures Succession Technique Wages",
+            Writes: "KnownWorld Money Realm Sea"),
         new("event:CharacterYearly",
             Reads: "Army Characters Chronicle Core Country Diplomacy Disease Game Military Persons PopGroup Province "
             + "Realm Succession Technique",

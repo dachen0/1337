@@ -245,7 +245,7 @@ public class KnownWorldTests : IClassFixture<WorldFixture>
         int heardAsOf = s.KnownMonth;
         kw.Routes.Add(new KnownRoute { Holder = ha, Lineage = 5, AsOf = heardAsOf, LastUsed = s.KnownMonth + 10000, From = town, To = seat, Units = new[] { u } });
         Pass(s);
-        Assert.Contains(0, s.KnownMarketsOf(b));
+        Assert.Contains(town, s.KnownMarketsOf(b));
         int hb = s.KwHolder(KnownHolderKind.Community, b, false);
         Assert.True(hb >= 0);
         var e = Simulation.EntryOf(kw.Holders[hb], u);

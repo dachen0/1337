@@ -161,6 +161,7 @@ public static class SaveGame
         var sim = new Simulation(data, st);
         sim.MigrateStartClaims(); // older saves: opening claims written as cessions become recorded claims (ProvinceClaims.cs)
         sim.MigrateStructures(); // saves from before the structures: pressures and institutions start from the loaded state (Pressures.cs)
+        sim.MigrateKnownWorld(); // saves from before the known world, or made with it off: it starts from the loaded state (KnownWorldOrders.cs)
         st.Version = FormatVersion; // an older save is a game of this format from here on
         return sim;
     }
