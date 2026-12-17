@@ -184,7 +184,6 @@ public partial class TopBar : PanelContainer
         men.TooltipText =
             $"{Ui.K(armed)} men under arms in {CountrySections.Plural(mine.Count, "army", "armies")} ({CountrySections.Plural(mine.Sum(a => a.Regiments), "regiment", "regiments")}), " +
             $"and {Ui.K(c.Manpower)} of {Ui.K(c.MaxManpower)} more to recruit, recovering by {Ui.K(c.MaxManpower / Math.Max(1, sim.D.ManpowerRecoveryMonths))} a month." +
-            (c.Stragglers > 1 ? $"\n{Ui.K(c.Stragglers)} stragglers are on their way home." : "") +
             "\n\n" + FinanceDialog.ManpowerTooltip(sim, pc) + "\n\n" + FinanceDialog.ArmyTooltip(sim, pc);
 
         // Standing and trust among princes.
