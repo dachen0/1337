@@ -88,7 +88,7 @@ static class CounselReport
         {
             // The recipient's gold a month a year on, less the forecast (which assumed domain land stays in the domain), by cause.
             var causes = year.SelectMany(x => x.O.VarianceYear).GroupBy(v => v.Cause).OrderBy(g => g.Key)
-                .Select(g => $"{g.Key} {g.Sum(v => v.Value):+0.00;-0.00} ({g.Count()})");
+                .Select(g => $"{g.Key} {Sg(g.Sum(v => v.Value))} ({g.Count()})");
             Console.WriteLine($"  a year on, actual less forecast to the recipient's crown, by cause (gold a month; provinces): {string.Join(", ", causes)}");
         }
         for (int i = 0; i < CounselLog.Years.Length; i++)
@@ -151,4 +151,7 @@ static class CounselReport
         if (l.Count == 0) return double.NaN;
         return l.Count % 2 == 1 ? l[l.Count / 2] : (l[l.Count / 2 - 1] + l[l.Count / 2]) / 2;
     }
+
+    /// <summary>Signed to two places, without "-0.00" for a value that rounds to nothing.</summary>
+    static string Sg(double v) => Math.Round(v, 2) == 0 ? "0.00" : v.ToString("+0.00;-0.00");
 }

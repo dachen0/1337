@@ -22,6 +22,9 @@ static class CourtReport
         public HashSet<int> AtWarThen = new();
         public HashSet<int> Fought = new(), Allied = new(), Guaranteed = new();
         public Dictionary<int, double> FearThen = new(), FearYear = new();
+        /// <summary>The same crown in the eyes of every other living realm (a baseline): mean threat at the signing and a year on.</summary>
+        public double RestThen, RestYear;
+        public int Rest;
         public bool Done;
         public IEnumerable<int> All => Allies.Concat(Claimants).Concat(Neighbours).Distinct();
     }
@@ -37,6 +40,7 @@ static class CourtReport
         var allEntries = new List<CounselEntry>();
         var collected = new List<Commitment>();
         var totals = new CommitmentCounts();
+        int heardByCourt = 0; // conditions put to the grantor's court itself (it received the offer: no envoy of its own)
         foreach (var seed in seeds)
         {
             var sim = Simulation.NewGame(data, seed);
@@ -66,14 +70,14 @@ static class CourtReport
             foreach (var c in cs.Closed.Concat(cs.Open).Where(c => c.Stage is CommitmentStage.Collected or CommitmentStage.Void).Take(list))
                 Console.WriteLine("    " + Line(sim, c));
             Add(totals, k);
+            heardByCourt += cs.Open.Concat(cs.Closed).Count(c => c.Envoy < 0 && c.By != CommitmentBy.Envoy && c.Stage != CommitmentStage.Declined && !c.Why.Contains("stands by"));
         }
 
         if (!off)
         {
             Console.WriteLine();
-            int envoyRefs = totals.Heard - totals.Declined - totals.EnvoyBound; // what reached a court: beyond the envoy's mandate, or put to the court itself
             Console.WriteLine($"All seeds: conditions heard {totals.Heard}; holders declined to treat {totals.Declined} ({Pct(totals.Declined, totals.Heard)}); " +
-                              $"accepted by an envoy {totals.EnvoyBound}; referred to a court {totals.Referred} ({Pct(totals.Referred, totals.Heard)}; {envoyRefs} of those heard after the declines): " +
+                              $"accepted by an envoy {totals.EnvoyBound}; referred to a court {totals.Referred} ({Pct(totals.Referred, totals.Heard)}: the envoy without authority {totals.Referred - heardByCourt}, the grantor received the offer and heard it itself {heardByCourt}): " +
                               $"confirmed {totals.CourtConfirmed}, refused {totals.CourtRefused}, no answer in time {totals.LapsedReplies}");
             Console.WriteLine($"  transfers with a condition: with the holder's assent {totals.Settled}, over his head {totals.OverHead} ({Pct(totals.OverHead, totals.Settled + totals.OverHead)})");
             var sec = collected.Where(c => c.Promised > 0).ToList();
@@ -85,7 +89,7 @@ static class CourtReport
                               $"with the privilege confirmed the forecast was {Sum(uns, c => c.Expected)}; delivered nothing {uns.Count(c => c.Delivered <= 1e-9)}");
             foreach (var (name, group) in new[] { ("secured", sec), ("unsecured", uns) })
             {
-                var causes = group.SelectMany(c => c.Variance).GroupBy(v => v.Cause).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Sum(v => v.Value):+0.00;-0.00}");
+                var causes = group.SelectMany(c => c.Variance).GroupBy(v => v.Cause).OrderBy(g => g.Key).Select(g => $"{g.Key} {Sg(g.Sum(v => v.Value))}");
                 Console.WriteLine($"  {name}: delivered less expected, by cause: {string.Join(", ", causes)}");
             }
             Outsiders(allWatches);
@@ -111,7 +115,7 @@ static class CourtReport
     static string Line(Simulation sim, Commitment c)
     {
         var l = sim.State.Realm.Lords[c.Holder];
-        string causes = string.Join(", ", c.Variance.Select(v => $"{v.Cause} {v.Value:+0.00;-0.00}"));
+        string causes = string.Join(", ", c.Variance.Select(v => $"{v.Cause} {Sg(v.Value)}"));
         return $"#{c.Id} {new Date(c.Made).ToShort()} {sim.LordName(l)} ({sim.State.Countries[c.From].Tag}->{sim.State.Countries[c.Grantor].Tag}), {c.Privilege}: {sim.StageText(c)}" +
                (c.Stage == CommitmentStage.Collected ? $"; promised {c.Promised:F2}, expected {(c.Promised > 0 ? c.Expected : c.Without):F2}, delivered {c.Delivered:F2}" + (causes.Length > 0 ? $" [{causes}]" : "") : "") +
                (c.Why.Length > 0 ? $" ({c.Why})" : "");
@@ -140,6 +144,9 @@ static class CourtReport
                 if (Enemies(st, o, grantor)) w.AtWarThen.Add(o);
                 w.FearThen[o] = Fear(st, o, grantor);
             }
+            var rest = Others(st, w).ToList();
+            w.Rest = rest.Count;
+            w.RestThen = rest.Count > 0 ? rest.Average(o => Fear(st, o, grantor)) : 0;
             watches.Add(w);
         }
         foreach (var w in watches)
@@ -158,10 +165,15 @@ static class CourtReport
             if (st.Day >= w.Signed + 365)
             {
                 foreach (int o in w.All) w.FearYear[o] = Fear(st, o, grantor);
+                var rest = Others(st, w).ToList();
+                w.RestYear = rest.Count > 0 ? rest.Average(o => Fear(st, o, grantor)) : 0;
                 w.Done = true;
             }
         }
     }
+
+    static IEnumerable<int> Others(GameState st, Watch w) =>
+        st.Countries.Where(c => c.Alive && c.Id != w.C.From && c.Id != w.C.Grantor && !w.All.Contains(c.Id)).Select(c => c.Id);
 
     static bool Enemies(GameState st, int a, int b)
     {
@@ -190,7 +202,8 @@ static class CourtReport
                               $"allied with the giver {group.Sum(w => w.Allied.Count)}; guaranteed the giver {group.Sum(w => w.Guaranteed.Count)}");
             var fear = group.SelectMany(w => w.All.Select(o => (Then: w.FearThen.GetValueOrDefault(o), Year: w.FearYear.GetValueOrDefault(o)))).ToList();
             if (fear.Count > 0)
-                Console.WriteLine($"    their threat assessment of the new crown: mean {fear.Average(x => x.Then):F2} at the signing, {fear.Average(x => x.Year):F2} a year on; rose for {fear.Count(x => x.Year > x.Then + 0.5)}, fell for {fear.Count(x => x.Year < x.Then - 0.5)}");
+                Console.WriteLine($"    their threat assessment of the new crown: mean {fear.Average(x => x.Then):F2} at the signing, {fear.Average(x => x.Year):F2} a year on; rose for {fear.Count(x => x.Year > x.Then + 0.5)}, fell for {fear.Count(x => x.Year < x.Then - 0.5)}; " +
+                                  $"every other realm's (the baseline): {group.Average(w => w.RestThen):F2} then, {group.Average(w => w.RestYear):F2} a year on");
         }
     }
 
@@ -221,4 +234,7 @@ static class CourtReport
         if (l.Count == 0) return double.NaN;
         return l.Count % 2 == 1 ? l[l.Count / 2] : (l[l.Count / 2 - 1] + l[l.Count / 2]) / 2;
     }
+
+    /// <summary>Signed to two places, without "-0.00" for a value that rounds to nothing.</summary>
+    static string Sg(double v) => Math.Round(v, 2) == 0 ? "0.00" : v.ToString("+0.00;-0.00");
 }

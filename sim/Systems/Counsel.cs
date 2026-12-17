@@ -308,9 +308,11 @@ public sealed partial class Simulation
     /// Why what a province yields its crown now differs from a forecast of it, by cause, in gold a month: it was lost or
     /// given up, it is occupied, it changed holder (granted to a lord, taken into the domain, another lord), or, with the
     /// same holder, its output, its tax efficiency and yield, the grip, the dues owed and the lord's compliance, each
-    /// substituted in turn into the same share formula; what remains is "other" (rounding, other systems' terms).
+    /// substituted in turn into the same share formula; what remains is "other" (rounding, other systems' terms). Given
+    /// the rate of dues the forecast took (<paramref name="warRateThen"/>), the dues owed are split into the crown's rate
+    /// (war or peace) and the lord's privileges.
     /// </summary>
-    public List<VarianceLine> ExplainVariance(int p, int owner, int holder, double output, double grip, double owed, double compliance, double share)
+    public List<VarianceLine> ExplainVariance(int p, int owner, int holder, double output, double grip, double owed, double compliance, double share, bool? warRateThen = null)
     {
         var lines = new List<VarianceLine>();
         void Add(string cause, double v) { if (Math.Abs(v) > 1e-9) lines.Add(new VarianceLine { Cause = cause, Value = v }); }
@@ -337,8 +339,17 @@ public sealed partial class Simulation
         {
             var l = State.Realm.Lords[holder];
             double owedNow = OwedShare(l);
+            if (warRateThen is bool then && RealmOf(owner).WarRate != then)
+            {
+                var rt = RealmType(owner);
+                double rate(bool war) => war ? rt.WarOwedShare : rt.OwedShare;
+                double owedRate = Math.Clamp(owed * rate(RealmOf(owner).WarRate) / Math.Max(1e-9, rate(then)), 0, 1);
+                double v3b = outNow * ShareAs(p, owner, holder, gripNow, owedRate, compliance, null, out _);
+                Add(RealmOf(owner).WarRate ? "the war rate of dues (the crown at war)" : "the peace rate of dues", v3b - v3);
+                v3 = v3b;
+            }
             double v4 = outNow * ShareAs(p, owner, holder, gripNow, owedNow, compliance, null, out _);
-            Add("dues owed (privileges, war rate)", v4 - v3);
+            Add(warRateThen != null ? "dues owed (privileges)" : "dues owed (privileges, war rate)", v4 - v3);
             v5 = outNow * ShareAs(p, owner, holder, gripNow, owedNow, l.Compliance, null, out _);
             Add("compliance", v5 - v4);
         }

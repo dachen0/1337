@@ -100,6 +100,8 @@ public sealed class LandTerms
 {
     public int Province, Holder = -1;
     public double Output, Grip, Owed = 1, Compliance = 1, Share;
+    /// <summary>The forecast took the crown's war rate of dues (it stays at war and its lords granted the rate).</summary>
+    public bool WarRate;
 }
 
 /// <summary>A court's standing instruction to its envoys: who goes, which privileges no envoy may confirm, and how

@@ -285,7 +285,8 @@ public sealed partial class Simulation
             if (keep != null)
             {
                 var f = keep.Value ? with : plain;
-                c.Terms.Add(new LandTerms { Province = p, Holder = f.HolderAfter, Output = f.Output, Grip = f.GripAfter, Owed = f.OwedAfter, Compliance = f.ComplianceAfter, Share = f.ShareAfter });
+                c.Terms.Add(new LandTerms { Province = p, Holder = f.HolderAfter, Output = f.Output, Grip = f.GripAfter, Owed = f.OwedAfter, Compliance = f.ComplianceAfter, Share = f.ShareAfter,
+                    WarRate = atWar && RealmOf(c.Grantor).WarRate });
             }
         }
         c.Promised = promised;
@@ -622,7 +623,7 @@ public sealed partial class Simulation
     {
         var total = new SortedDictionary<string, double>(StringComparer.Ordinal);
         foreach (var f in c.Terms)
-            foreach (var v in ExplainVariance(f.Province, c.Grantor, f.Holder, f.Output, f.Grip, f.Owed, f.Compliance, f.Share))
+            foreach (var v in ExplainVariance(f.Province, c.Grantor, f.Holder, f.Output, f.Grip, f.Owed, f.Compliance, f.Share, f.WarRate))
                 total[v.Cause] = total.GetValueOrDefault(v.Cause) + v.Value;
         return total.Where(x => Math.Abs(x.Value) > 1e-6).Select(x => new VarianceLine { Cause = x.Key, Value = Math.Round(x.Value, 4) }).ToList();
     }

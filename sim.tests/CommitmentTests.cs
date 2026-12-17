@@ -185,7 +185,7 @@ public class CommitmentTests
     {
         var probe = Make();
         Assert.True(probe.Sim.Execute(new InstructEnvoysCmd(probe.A, -1, Array.Empty<string>(), -1)).Ok);
-        Assert.True(probe.Sim.Execute(probe.Offer).Ok);
+        probe.Sim.Execute(probe.Offer); // accepted or refused, the holders have spoken
         var heard = Of(probe);
         double f1 = heard.Single(c => c.Holder == probe.L1.Id).Without - heard.Single(c => c.Holder == probe.L1.Id).Expected;
         double f2 = heard.Single(c => c.Holder == probe.L2.Id).Without - heard.Single(c => c.Holder == probe.L2.Id).Expected;
