@@ -1374,6 +1374,9 @@ Iran (12.3k, 26.2k, 11.9k and 7.3k out by 1367, about as much back), where W1 mo
 The drain to the East: Earth 6.7 t a year against 38.5 t mined in 1367 (17%; W1 18%); the generated world, a century
 sampled every ten years, 86.5 t against 132.4 t (65%; W1 67%, earlier measured 57% on another sampling). The
 merchants do not move the drain: it is the East's pull on the coin-using markets, not the coinless regions' metal.
+On the globe (5 years, seed 1) the stranded metal by region in 1342, W1's rule against the merchants: the Americas 18175
+and 18302 (no metal means there: trade stays in goods either way), West Africa 5384 and 4954, Rus' 727 and 1967 (it
+now holds the metal its trade by weight needs), Kongo and the lakes 1039 and 1113, the rest under 400 each.
 
 *Sources for (c)*: Day 1978 (*Past & Present* 79) was not read; the Great Bullion Famine article (Wikipedia, citing
 Day) was: Venice sent about 300,000 ducats of bullion a year to Alexandria before 1497, no size for the whole
