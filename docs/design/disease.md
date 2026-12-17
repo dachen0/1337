@@ -52,3 +52,261 @@ immunity), toasts for the player's country.
 - Elite mortality in a wave around 25% (deaths of characters come through the factor above).
 - Population recovers only slowly (decades), all else equal.
 - Performance: a pandemic year must not slow a tick noticeably (target under 0.3 ms per day on average).
+
+---
+
+# Round two: the pool, the place, the return and the controls
+
+Status: designed and built on `agent/disease2`, December 2026. Research: `docs/research/epidemics.md`
+"Round two" (cited below as **R2 §a–f**). Measurement this answers to: `docs/reviews/population_diagnosis.md`.
+
+Round one made a pandemic happen. The population account showed what it then does wrong: it never tapers. Four
+mechanisms are at fault, and this round replaces each with the one history gives, at its own scale. Nothing here is
+fitted to a population total: each mechanism answers to its own evidence, and the population path is read
+afterwards and reported as it falls.
+
+| | round one | round two |
+|---|---|---|
+| **who can catch it** | a fixed waning of immunity (half-life 10 years), so 81–95% are susceptible at every later outbreak | the immune die of ordinary causes and births and newcomers dilute them: the pool at risk is the people *added since the last outbreak* |
+| **how hard it strikes** | the terrain's settled capacity per area, fixed at the start (`density_exponent` 0.6), current crowding at the power 0.15 | the people actually living there per area now, how crowded they are against the land, how much of the place is town, and how hungry they are |
+| **where it comes back from** | 900–1,000 introductions a century, flat, half from the map's edge and half from places struck before | flares in the places where it continued, carried by the trade each port actually has with them; and local circulation between places whose susceptibles have refilled |
+| **what resists it** | one country-wide boolean, flat 0.8, gold per port | plague controls adopted place by place — bills of health, a lazaretto, a cordon — with a cost in customs and men and an enforcement that depends on the capacity of whoever ordered them |
+
+Each is a stage, each behind its own switch in data, each measured by the same account and the same one-switch runs.
+
+## Stage 1 (local): the pool at risk is what has been added since the last outbreak
+
+**The mechanism history gives.** At a recurrence the dead are the people a place has gained since it was last
+struck. Pisa 1374: 80% of plague deaths were aged twelve or under, exactly the interval since the last local wave
+(R2 §a). Siena's third and fourth waves: over half, then 88%, children. Milan 1523: at least two-thirds of plague
+deaths were recent immigrants from the countryside (R2 §a). Avignon's share *falling ill* ran two-thirds, a half, a
+tenth, a twentieth over four waves. And where the interval was a generation or more the age pattern is not
+child-weighted at all — Nonantola 1630 peaks at 40–60 — because at a seventy-year interval nearly everybody has
+been added. One rule covers all of it, and it needs no age pyramid.
+
+**What it reads.** The province's people (`TotalPop`), the immune stock the system already keeps
+(`DiseaseState.Immune`, thousands), and the province's current hunger (`Harvest.Hunger`). Nothing new from
+elsewhere.
+
+**What it changes.** The immune stock stops being a clock and becomes a cohort:
+
+- The immune die at the ordinary death rate of the time, so the stock falls by `ordinary_death_rate` a year.
+  **Births and newcomers do the rest for free**: the stock is in people, so the immune *share* is
+  `Immune / TotalPop`, and every person the pop rule adds lowers it. Writing I for the immune and N for the people,
+  `d(ln I/N)/dt = −d − (b − d) = −b`: **the immune share decays at exactly the crude birth rate**, which is the
+  mechanism stated as arithmetic. With England's CDR of 24–25 per 1,000 (R2 §f; `long_run_population.md` a2, a3)
+  and this build's net increase of 2.4, the share's half-life is 25 years, against round one's fitted 10.
+- Hunger kills the immune with everyone else, so the stock also falls by the province's famine death rate. A
+  province in dearth therefore refills its susceptibles faster — which is the sign the sources give (famine
+  preceded and sparked waves: Dubois, Carpentier, Blockmans via Cohn, R2 §b).
+- Where the population falls, the share stays high and the place is protected for longer. Where it grows or takes
+  migrants, the pool refills fast. **This is the whole point**: an emptied province stops being a plague sink.
+
+**The migration hook.** Nothing migrates yet (`PopFlow.MigrationIn/Out` are zero in every run). When towns or wages
+move people, they must call `MoveImmunity(from, to, thousands)`, which carries the movers' share of the origin's
+immune stock to the destination. Newcomers from a place never struck arrive wholly susceptible — Milan 1523 — and
+that falls out of the same call with nothing extra. One public method, documented for those owners; until they
+exist it is never called and changes nothing.
+
+**Data.** `ordinary_death_rate` per disease-defines (not per disease: it is the people's death rate, not the
+bug's), `immune_famine_loss` as a multiplier on the famine death rate, and `immunity_half_life_years` kept so a mod
+can restore round one's clock (set to 0 for "no clock", which is the new default).
+
+**Paired test.** Two provinces alike in everything but their net growth, both struck, both seeded twenty years
+later: the growing one's outbreak takes several times more of its people than the shrinking one's, and the
+difference is the share not immune at the start. A second pair: the same province with and without hunger between
+the waves.
+
+**What would show it wrong.** If later tolls do not fall where the land is empty; if the share not immune at a later
+outbreak stays above 80% once the clock is off; if intervals between a province's outbreaks do not lengthen from
+the fourteenth century to the seventeenth (Cohn's "every ten years … to absences of 120 years or more", R2 §b); or
+if the first wave's toll moves at all (it must not: nobody is immune in 1347).
+
+## Stage 2 (local): the toll from how many live there now and how they live
+
+**The mechanism history gives.** Transmission follows people, not soil. Tuscan tax records put later-medieval
+mortality higher the larger the town; by the sixteenth century plague was "essentially a disease of towns and of
+overcrowding" (Slack, Biraben via Cohn, R2 §b); Milan 1523 had 42% of its victims in 4 of 60 parishes, the poorest
+and most crowded; Florence 1400 began in the poor periphery and never bit in the rich centre; London's rich
+parishes went from the worst hit in 1563 (7.7× normal) to an island of low mortality in 1665 (3.3× against 6.8×
+in the extra-mural parishes) (R2 §b). The toll is set by how many people are close together and how poor they are.
+
+**What it reads.** `TotalPop(p)` and the province's area (the map), `PopCapacity(p)` for crowding against what the
+land can hold, `TradePop(p)` for how much of it is town, `Hunger(p)` for poverty until wages exist.
+
+**What it changes.** `DensityFactor` stops reading `landCap[p] / areaNorm[p]` — the terrain's capacity per area,
+fixed at the start — and reads the people per area **now**, against a reference of the same shape, at the same
+exponent. The crowding term (people against capacity) keeps its own exponent and is raised from 0.15, where it does
+nothing, to a value that makes a full province behave as round one's did. The town term and the seasonal and
+fatality terms are untouched. Poverty enters as a want term with a named fallback:
+
+- *now*: `1 + poverty_transmission × hunger(p)`, hunger being the harvest system's share of the ration missing.
+- *when wages land*: the same term driven by the wage index or the share below a subsistence basket, which is what
+  the sources actually measure (CKOG's parish wealth, Dyer's "poor's plague"). The define keeps its name so the
+  swap is one line.
+
+**The pervasiveness question, and why toll and spread are kept apart.** Alfani's central finding is that the toll
+in a struck place and the *chance a place is struck at all* are different variables: in the Maurienne in 1630, 56
+of 62 parishes were infected but only 17 reached 100‰ (R2 §b). The simulation already separates them — `Seed`'s
+take-hold check and `Spread`'s export decide pervasiveness, `Transmission` and `CaseFatality` decide the toll — and
+this stage changes both through the same density term, which is correct: a thinner population both catches it less
+and spreads it less. The targets below are therefore read as two rows, not one.
+
+**Data.** `density_reference_people` (people per province of average size that counts as the reference density),
+`crowding_exponent` raised, `poverty_transmission`, `density_min`/`density_max` kept.
+
+**Paired test.** The same province at 45% and at 8% of its capacity, seeded in the same month with the same
+immunity: the toll and the number of neighbours infected both fall by a stated factor. A second pair: the same
+province with and without hunger, toll rising with want.
+
+**What would show it wrong.** If the first wave's toll or its spread speed moves outside round one's ranges (the
+reference density must be chosen so that 1347 is unchanged); if later tolls still do not fall with fullness; if
+towns stop being worse than the countryside.
+
+## Stage 3 (global and regional): the return by contact with the places where it continued
+
+**The mechanism history gives.** Two channels, both evidenced, neither sufficient, and the model must not choose
+(R2 §c):
+
+1. *Flares in distant foci, carried by trade.* Schmid et al.'s 7,711 outbreaks give 61 candidate new introductions
+   into 17 of Europe's 46 main trade harbours over 1346–1859 — about one every eight or nine years for the whole
+   continent — and 16 years traceable to a new episode in southern Russia or the Caucasus, 11 of them following a
+   Central Asian climate event by 15 ± 1 years. The chain is a rodent crash, 10–12 years of overland carriage at
+   333–400 km a year, then under three years through the maritime network. Panzac's permanent foci are the
+   highlands of western Iran, northern Iraq and south-eastern Turkey, with the Hijaz and Yemen; his temporary ones
+   are the western Balkans, Moldavia and Wallachia, Istanbul, Anatolia and Egypt.
+2. *Circulation inside the map.* Ell's mechanism, which Schmid endorses as the alternative to a European reservoir:
+   plague "could have persisted solely by circulating between cities and villages, revisiting them as their
+   population of susceptible individuals recovered from earlier outbreaks". Varlık adds that a commensal rat
+   population of sixty thousand can hold it a hundred years with no import, so a great town is its own focus.
+
+**What it reads.** The disease's `arrival_regions` (already in data, used by the earth world), each port's
+`TradePop` and its sea links (`PortLinks`), and the provinces with an active outbreak.
+
+**What it changes.** `reservoir_per_year` — one flat Poisson rate, half to the map's edge and half to any province
+struck before, whatever its contacts — is replaced by two named sources:
+
+- **Foci.** Each origin region in data becomes a focus with a flare rate. A flare is a Poisson draw per focus per
+  year; each flare sends `seeds_per_flare` introductions to **ports weighted by the trade they have with that
+  focus**: `TradePop(port) × exp(−days at sea to the focus's own port / voyage_decay_days)`. On the generated
+  world, with no coordinates, the foci are the edge seas as now, so the generated world keeps a shape it can be
+  calibrated on; on the earth world they are the regions the research names. The flare rate is set from Schmid's
+  count, not from the simulation's outbreak total.
+- **Circulation.** Seeding from places struck before survives but stops being a world constant: it becomes a rate
+  per *province with an active outbreak* carried along the same trade weights as a voyage, which is what land and
+  sea spread already do. In effect the second half of `reservoir_per_year` is deleted and the work is given to the
+  spread rules that already exist, so a region with no outbreak anywhere near it gets nothing.
+
+**Why the outbreak count can now collapse after 1670 without a date in the code.** Three things act together:
+stage 1 keeps a struck place protected for a generation, so circulation dies out where populations are not
+growing; stage 2 means a thinned region neither catches nor exports; stage 3 makes a port's risk proportional to
+the trade it actually has with a focus, which the controls of stage 4 cut. None of them knows what year it is.
+
+**Data.** Per disease: `focus_flare_per_year`, `seeds_per_flare`, `circulation_per_outbreak_year`; per origin
+region: `weight` (kept) and optionally `flare_per_year`.
+
+**Paired test.** Two ports alike but for their trade with a focus: introductions arrive in proportion. A region
+whose last outbreak was centuries ago and which trades with no focus receives none.
+
+**What would show it wrong.** If outbreaks per decade stay flat to 1737; if the first arrival stops happening
+within 30 years in most games; if introductions concentrate where there is no trade.
+
+## Stage 4 (regional): quarantine and cordons as practices, with their cost
+
+**The mechanism history gives** (R2 §d). Controls were adopted place by place and worked locally: Ragusa's thirty
+days in 1377, Venice's lazaretto in 1423, the Italian health magistracies, Marseille's lazaret holding ships 50–60
+days and Provence's plague wall in 1720, the Habsburg military-border cordon from Charles VI's patent of 22 October
+1728, guarded by the border troops as their chief peacetime duty and standing until 1831. What the historians will
+say for them: "there is little doubt that controls between states were effective" and whole territories escaped
+(Alfani and Murphy); Rome held 1656–57 to 80‰ against 300–400‰ in the rest of Latium, credited to its cordons;
+western Piedmont and Apennine Tuscany were spared in 1630 where the ground made cordons easy; quarantine
+"probably worked on a local, limited scale" and cumulatively "made a return of epidemics much less likely"
+(Slack 2021). What they will not say: that it banished plague — Liguria's cordons failed completely in 1656, and
+Tuscany's health boards were no better than Lombardy's while its outcome was far better. So: a control is a local
+reduction in the chance a seed takes hold, not a wall, and its strength depends on who is enforcing it.
+
+**Design as a know-how practice (the hook).** Know-how (`docs/design/technique.md`, branch `agent/technique`)
+already carries this: its **medicine** practice is described as "plague ordinances and lazarettos, then quarantine
+at sea and inoculation", its activity reads `{ "kind": "epidemic" }` among other terms, and its effect is
+`{ "key": "quarantine", "scope": "court", "per_depth": 0.12, "max": 0.4 }`, read by `QuarantineStops(country)` in
+`Technique.cs`. The hook on this side is therefore **one line**: a method `ControlStrength(country, province)` in
+this system returns the base effect from data plus, when know-how is present, the court's `quarantine` modifier.
+When know-how merges, that line gains `+ CountryMod(country, ModKeys.Quarantine)` and nothing else changes; the
+name differs from know-how's `QuarantineStops` deliberately, so the merge is an addition and not a duplicate
+definition.
+
+**What it changes (self-contained, and save-compatible with the practice version).** The country-wide boolean
+becomes a per-province adoption, stored as a sorted list of provinces with the day adopted
+(`EpidemicState.Controls`). What a control does:
+
+- an introduction by sea into that port is stopped with chance `ControlStrength`;
+- a land seed crossing into that province from outside the realm is stopped with the same chance times
+  `cordon_land_share` (a cordon is harder than a harbour: men, not a gate);
+- nothing else. It never stops an outbreak already running, and it never stops local spread inside a realm.
+
+What it costs, every month it stands:
+- **gold**, as now, per province held;
+- **trade**: the province's customs and tolls fall by `control_trade_cost` while it stands — ships held forty days
+  do not pay duty. That is the cost the sources describe without putting a figure on it (London's 1720 Quarantine
+  Act "drew public outcry"; the measures were "unpopular with taxpayers"), so the number is **[fit]** and said to
+  be;
+- **men**, for a land cordon: `cordon_men` of the realm's forces posted, which `docs/design/frontiers.md`'s posts
+  will later carry. Until frontier posts exist the cost is charged as gold at the rate a company costs, and that is
+  stated in the tooltip.
+
+**Who can actually deliver it.** Enforcement is `base × grip`, the crown's grip on that province
+(`RealmGrip.Grip(p)`), so a crown that does not hold a place cannot close its port — which is the "rule through
+others" pillar and the reason Liguria's cordons failed while Rome's held. When `docs/design/state.md`'s capacities
+land, grip gives way to the relevant capacity and the line moves there.
+
+**The decision, with its reasons (pillar 4, no event chains).** Two commands, each with a `Cannot…` reason and a
+breakdown: `SetPortControlCmd(country, province, on)` and `SetCordonCmd(country, province, on)`. The AI court
+weighs them exactly as a court would: the chance a seed arrives here this year (from stage 3's own numbers for
+this port), times the people it would kill at this province's current susceptible share and density (stages 1 and
+2), against the customs, tolls and men it costs — and it says so in the counsel line: "Ragusa: plague at Smyrna,
+eighteen days' sail; closing the harbour costs 12 gold a month and a fifth of the customs". The same figures are
+the player's tooltip. Nothing is scripted and no date appears.
+
+**Paired test.** Two identical realms, one with controls on its ports and one without, both within reach of the
+same focus: the one with controls receives a stated fraction of the introductions and loses a stated share of its
+customs. A third realm orders controls on a province it does not hold: nothing is stopped and the cost is still
+paid.
+
+**What would show it wrong.** If controls stop outbreaks already running; if a realm with no grip can still close a
+port; if the customs cost does not show in the finance account; if controls alone (with stages 1–3 off) end the
+plague.
+
+## Targets: each mechanism against its own evidence
+
+Read from the run's own report (`run --disease --popaccount`), not from a population total.
+
+| # | what | target from R2 | where read |
+|---|---|---|---|
+| 1 | share not immune at a later outbreak, interval 10–20 years | 10–35% (Pisa 80% of deaths on a 12-year cohort; Avignon ill fell ⅔ → 1/20) | "share not immune at the start" |
+| 1 | the same, interval 40 years and over | 60–90% | the same, grouped by interval |
+| 1 | a province's interval between outbreaks killing 2%+, 14th c. | median 10–12 years | "recurrence in a province" |
+| 1 | the same, 17th c. | median 30 years or more, with long absences for big places | the same, by century |
+| 2 | later-outbreak toll where the land is under a tenth full, against over a third full | clearly lower; no historical ratio exists, so the test is the sign and that it is monotone | "by people against capacity at the start" |
+| 2 | toll in a struck town against the countryside around it | towns worse in the north; Italy 1629–30 rural equal to urban (322–689‰) | town/countryside split of the account |
+| 2 | first-wave toll | 30–60% of the land's people, median province about 49% (unchanged from round one) | `disease.pandemic_mortality` |
+| 3 | new introductions from outside, per century | Europe-wide 12 in a century (61 in 513 years), landing in about a third of the main harbours | "Outside"/"Reservoir" counts by route |
+| 3 | outbreaks per decade, shape | peak in the 1620s–30s, then a fall by a factor of 5–20 after 1670 (Biraben) | the decade table |
+| 4 | tolls in a realm with controls against one without | Rome 80‰ against Latium's 300–400‰ in the same wave | paired test |
+| 4 | share of a century's people lost to plague, by region | Italy 30–43%, south Germany 20–25%, the Dutch Republic 15–25%, Spain 18–19%, France 11–14%, England and Wales 8–10% | the account by region, earth world |
+| 4 | communities never struck in a century | England 43% of parishes (102 years), northern Italy 6% | share of provinces with no outbreak in a century |
+| all | crisis drag after the first century | about 2.5 per 1,000 a year for all crises in England 1541–1751; 3.0–4.3 for 17th-c. Italy | the account's century rows |
+
+**Plausibility rows.** Changed: `disease.recurrence_interval` (target 10, range 5–15) is a *fourteenth-century*
+number and should be read by century, so a second row `disease.recurrence_interval_late` is added with a target of
+30 and a range of 15–120 (Cohn; Dyer's English towns at 10–20 years and up to 40; Italian cities at 120). Added:
+`disease.later_toll_by_fullness` (the ratio of the mean later toll in provinces under a tenth of capacity to that
+in provinces over a third — target under 0.7); `disease.outbreak_decline_after_1670` (outbreaks per decade in
+1670–1737 against the peak decade — target 0.05–0.2); `disease.susceptible_at_return` (the share not immune at a
+later outbreak within 20 years — target 0.10–0.35). Unchanged but expected to move into range only when the whole
+round lands: `disease.pop_trough_ratio`, `disease.pop_trough_years`.
+`disease.recurrence_mortality` and `..._late` stay as they are.
+
+**Not targets of this design**: the population's ratio to 1337 at any date, and the trough. They are read and
+reported, and the review's bound stands — with the disease side alone, 0.85–0.92 of 1337 by 1737 is the most that
+natural increase of 2.4 per 1,000 can reach, against history's 1.24–1.44. The rest belongs to wages, family,
+settlement, towns and markets.
