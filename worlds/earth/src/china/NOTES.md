@@ -13,7 +13,7 @@ reference work or Wikipedia's summary of it) or **[memory]** (from general knowl
 | File | Entries |
 |---|---|
 | polities_1337.json | 8: YUA; DLI (the Duan of Dali), BOZ (Bozhou), SXI (Shuixi), SIZ (Sizhou), YSH (Yongshun), LJG (Lijiang), YAO (the Guangxi Yao in arms) |
-| places_1337.json | 1,908: 82 cities, 1,202 towns, 13 castles (passes and forts), 611 rural (428 of them coverage anchors); 1,055 county-level seats, 227 seats of lu, fu and native offices, 9 province seats, the capital; 26 with `people` |
+| places_1337.json | 1,899: 82 cities, 1,202 towns, 13 castles (passes and forts), 602 rural (419 of them coverage anchors); 1,055 county-level seats, 227 seats of lu, fu and native offices, 9 province seats, the capital; 26 with `people` |
 | lordships_1337.json | 83: 60 appanages, 13 native offices, 6 commands, 2 church, 2 lay |
 | regions_1337.json | 160, total 80,020 thousand (north 18,967, south 61,053) |
 | wars_1337.json | 9: 7 ties of service (DLI, BOZ, SXI, SIZ, YSH, LJG, GOR), 1 of gifts (PIN), 1 rising (the Guangxi Yao) |
@@ -36,6 +36,7 @@ reference work or Wikipedia's summary of it) or **[memory]** (from general knowl
   chancellors) [read]; J. W. Dardess, *Conquerors and Confucians* (1973) [memory]; *Cambridge History of China* vol. 6
   (Hsiao Ch'i-ch'ing; Dardess) [memory]; en/zh.wikipedia on Toghon Temür, Bayan, Budashiri, El Tegüs [read before the
   December reboot; the pages were not re-fetched].
+- **Jinchi lands**: Yongchang (Baoshan) and Tengyue, under the Jinchi pacification office, are YUA, not the Duan's.
 - **Yunnan and the south-west**: zh.wikipedia, 大理總管 (the Duan list) and 播州杨氏 (Bozhou), 水西 (Shuixi),
   雲南行省 [read]; *Yuanshi* ch. 61 and 63 [read]; the rest of the native houses (Sizhou, Yongshun, Lijiang, the Cen,
   Huang and Mo) [memory].
