@@ -272,6 +272,7 @@ public sealed partial class Simulation
             ps.Harvested = Gather(p, true, null);
             ProductionHarvest(p); // production (Production.cs): the seed reserve kept from the crop
             if (FoodAcct is { } fa) { fa.Grown[p] += ps.Harvested; fa.Normal[p] += ps.NormalHarvest; fa.Spoiled[p] += ps.Stores * StoreSpoilage(p); } // counting only (FoodAccount.cs)
+            WealthHarvest(p, ps.Harvested); // wealth W1 (Wealth.cs): the crop to the bands that grew it and the demesne's to the barn
             ps.Food += ps.Harvested + ps.Stores * (1 - StoreSpoilage(p));
             ps.Stores = 0;
         }

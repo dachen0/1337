@@ -71,7 +71,7 @@ public class ProductionTests
     {
         // Golden hashes of the test world (seed 3, persons off) taken from main at bec3623 before production (save format
         // 13, disease round two in), with the same days run. With production off nothing is saved and nothing moves.
-        var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithDefines(w.Source, "{ \"production_crops\": false }"), PersonsTests.Off)), 3);
+        var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithDefines(w.Source, "{ \"production_crops\": false, \"disease_trodden_links_enabled\": false }"), PersonsTests.Off)), 3); // trodden links landed after the pin
         Assert.False(sim.ProductionCropsOn);
         Assert.Null(sim.State.Production);
         Assert.Null(sim.State.Settlement!.RainFed);

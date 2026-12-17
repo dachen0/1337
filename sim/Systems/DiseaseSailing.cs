@@ -30,8 +30,26 @@ public sealed partial class Simulation
     /// </summary>
     public Func<int, IEnumerable<Sailing>>? ExtraVoyages;
 
+    /// <summary>
+    /// A cheap stamp of last month's trade flows, so that what is built from them is rebuilt exactly when they change and
+    /// is therefore the same after a save and load (a cache keyed by the calendar would hold a stale month in one game and
+    /// a fresh one in the loaded copy).
+    /// </summary>
+    long FlowsStamp()
+    {
+        if (!MarketsOn || State.Markets is not { } ms || ms.Flows.Count == 0) return 0;
+        var f = ms.Flows;
+        long h = f.Count;
+        for (int k = 0; k < 8; k++)
+        {
+            var x = f[(int)((long)k * (f.Count - 1) / 7)];
+            h = h * 1000003 + BitConverter.DoubleToInt64Bits(x.Amount) + x.Link * 31L + x.Good;
+        }
+        return h;
+    }
+
     PortLink[]?[] sailedLinks = Array.Empty<PortLink[]?>();
-    int[] sailedMonth = Array.Empty<int>();
+    long[] sailedStamp = Array.Empty<long>();
 
     /// <summary>The links ships sail from a port this month: what <see cref="SendShip"/> picks among. Falls back to the
     /// geometric links when the switch is off. Cached for a month.</summary>
@@ -39,9 +57,11 @@ public sealed partial class Simulation
     {
         if (!Data.DiseaseDefines.SailedLinks) return PortLinks(from);
         int n = Map.Count;
-        if (sailedLinks.Length != n) { sailedLinks = new PortLink[]?[n]; sailedMonth = new int[n]; Array.Fill(sailedMonth, -1); }
-        int month = State.Day / 30;
-        if (sailedLinks[from] is { } c && sailedMonth[from] == month) return c;
+        if (sailedLinks.Length != n) { sailedLinks = new PortLink[]?[n]; sailedStamp = new long[n]; }
+        // Coasting weights read the ports' trade, which changes by the day: the cache holds for a day, not a month, so that
+        // a game and its loaded copy always pick among the same links.
+        long stamp = FlowsStamp() * 1000003 + State.Day;
+        if (sailedLinks[from] is { } c && sailedStamp[from] == stamp) return c;
         var list = SailedLinks(from);
         double cum = 0;
         var links = new PortLink[list.Count];
@@ -51,7 +71,7 @@ public sealed partial class Simulation
             links[k] = new PortLink(list[k].Province, (float)list[k].Days, cum);
         }
         sailedLinks[from] = links;
-        sailedMonth[from] = month;
+        sailedStamp[from] = stamp;
         return links;
     }
 

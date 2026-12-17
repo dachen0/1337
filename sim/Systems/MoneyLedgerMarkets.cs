@@ -31,7 +31,7 @@ public sealed partial class Simulation
     /// </summary>
     internal bool MarketCoinless(int m)
     {
-        if (!D.LedgerEnabled || !D.MoneyEnabled || State.Money == null || m < 0) return false;
+        if (!LedgerWanted || !D.MoneyEnabled || State.Money == null || m < 0) return false;
         if (anyCoinless < 0) anyCoinless = !D.MetalDefault.CoinUse || D.MetalRegions.Exists(r => !r.CoinUse) ? 1 : 0;
         if (anyCoinless == 0) return false;
         var mm = MoneyS;
@@ -54,7 +54,7 @@ public sealed partial class Simulation
     /// </summary>
     void OpenLedger()
     {
-        if (!D.LedgerEnabled || State.Money == null) return;
+        if (!LedgerWanted || State.Money == null) return;
         var mm = MoneyS;
         var lg = new CoinLedger();
         mm.Ledger = lg;
@@ -85,6 +85,7 @@ public sealed partial class Simulation
         if (State.Musters is { } mu) foreach (var co in mu.Companies) OpenChest(Holder.Company(co.Id), co.Purse, MoneyCause.CompanyEnded);
         RebalanceLenders();
         RevalueChests();
+        OpenWealth(); // wealth W1 (Wealth.cs): the bands' balance sheets, once
     }
 
     void OpenChest(Holder h, double gold, MoneyCause owedCause)
@@ -211,6 +212,7 @@ public sealed partial class Simulation
             mm.Markets[m].Last[(int)CoinFlow.Wear] -= v;
             mm.Worn += v;
         }
+        if (WealthOn) WearBands(w); // wealth W1 (Wealth.cs): the bands' coin wears at the same rate
     }
 
     /// <summary>Good coin leaving a debased realm's market for a foreign one (Gresham).</summary>
@@ -279,10 +281,12 @@ public sealed partial class Simulation
     {
         var lg = LG;
         var mm = MoneyS;
+        if (WealthOn) RecountCoin(); // wealth W1 (Wealth.cs): each market's coin is its own and its bands'
         double lag = Math.Max(1, D.MoneyLevelMonths), lo = D.GoldRatioMin / D.GoldSilverRatio, hi = D.GoldRatioMax / D.GoldSilverRatio;
         for (int m = 0; m < mm.Markets.Count && m < lg.Ratio.Length; m++)
         {
             double s = lg.Market[m * 2], g = lg.Market[m * 2 + 1], s0 = lg.Opening[m * 2], g0 = lg.Opening[m * 2 + 1];
+            if (bandMetal != null && m * 2 + 1 < bandMetal.Length) { s += bandMetal[m * 2]; g += bandMetal[m * 2 + 1]; } // wealth W1: the bands' coin is the market's
             if (s0 > 0 && g0 > 0)
             {
                 double target = s > 0 && g > 0 ? OpeningRatio(m) * (s / s0) / (g / g0) : g > 0 ? lo : hi;
@@ -307,6 +311,7 @@ public sealed partial class Simulation
         var lg = LG;
         int nf = MarketMoney.Flows;
         double kappa = Math.Max(0.1, D.MoneyMonths), lag = Math.Max(1, D.MoneyLevelMonths);
+        if (WealthOn) RecountCoin(); // wealth W1 (Wealth.cs): each market's coin is its own and its bands'
         Array.Clear(mm.WorldFlows);
         if (lg.AtPass.Length < mm.Markets.Count) Array.Resize(ref lg.AtPass, mm.Markets.Count);
         for (int m = 0; m < mm.Markets.Count; m++)
@@ -379,6 +384,7 @@ public sealed partial class Simulation
             now[b].Coin = metal[b * 2] + ratio[b] * metal[b * 2 + 1];
             lg.AtPass[b] = now[b].Coin;
         }
+        if (WealthOn) { RecountCoin(); for (int b = 0; b < nn; b++) lg.AtPass[b] = now[b].Coin; } // wealth W1: the bands' coin counts at their new market
     }
 
     // ------------------------------------------------------------------ the books (L5)
@@ -387,7 +393,7 @@ public sealed partial class Simulation
     void CheckLedger(Action<string> bad)
     {
         var lg = State.Money?.Ledger;
-        if (lg == null || !D.LedgerEnabled) return;
+        if (lg == null || !LedgerWanted) return;
         var sum = new double[2];
         double scale = 1;
         void Add(double[] a, string who)
@@ -402,6 +408,7 @@ public sealed partial class Simulation
         Add(lg.Crown, "crown");
         Add(lg.Lord, "lord");
         Add(lg.Lender, "lender");
+        if (lg.Pops != null) Add(lg.Pops, "band");
         foreach (var cc in lg.Companies)
         {
             if (cc.Silver < -1e-9 || cc.Gold < -1e-9) bad($"ledger: company {cc.Id} holds {cc.Silver} silver, {cc.Gold} gold");
@@ -429,7 +436,8 @@ public sealed partial class Simulation
         if (State.Musters is { } mu)
             foreach (var co in mu.Companies)
                 if (viewShown.TryGetValue(Key(Holder.Company(co.Id)), out double v)) View($"company {co.Id}'s purse", co.Purse, v);
-        for (int m = 0; m < MoneyS.Markets.Count; m++) View($"market {m}'s coin", MoneyS.Markets[m].Coin, CoinValue(Holder.Market(m)));
+        if (!WealthOn) for (int m = 0; m < MoneyS.Markets.Count; m++) View($"market {m}'s coin", MoneyS.Markets[m].Coin, CoinValue(Holder.Market(m)));
+        if (WealthOn) CheckWealth(bad); // wealth W1 (WealthViews.cs): balances, grain, land and claims
     }
 
     /// <summary>The ledger's balances by kind, in metal at the reference ratio (the money account with the ledger on).</summary>
@@ -443,6 +451,7 @@ public sealed partial class Simulation
         b[(int)HolderKind.Lord] = Sum(lg.Lord);
         b[(int)HolderKind.Lender] = Sum(lg.Lender);
         foreach (var cc in lg.Companies) b[(int)HolderKind.Company] += cc.Silver + cc.Gold;
+        if (lg.Pops != null) b[(int)HolderKind.Pops] = Sum(lg.Pops); // wealth W1: the bands
         return b;
     }
 }

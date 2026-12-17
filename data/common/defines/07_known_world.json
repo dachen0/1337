@@ -1,0 +1,55 @@
+// The known world, stage KW0, the shadow (sim/Systems/KnownWorld*.cs; docs/design/known_world.md §1–3, §9, §11;
+// rates from docs/research/known_world.md, its targets K-T1 to K-T9). Who knows of what, by region and sea zone, at
+// four grades (rumour, report, itinerary, chart), with the date of the news; nothing else reads it yet. Off until
+// its tests pass and the coordinator accepts it: mods/known_world_on turns it on for comparing runs.
+{
+  "known_world_enabled": false,         // false: no known-world state; saves and hashes exactly as before
+
+  // Regular contact (design §1.4): a court's own regions and the sea off its coasts, its neighbours, and the seas
+  // within this many zones of its ports at chart grade (the markets' sea_link_zones, so a port's merchants know the
+  // seas their own ships cross); land within this many courier days of the seat at itinerary.
+  "known_world_near_sea_zones": 4,
+  "known_world_near_sea_km": 800,      // and no farther from the coast: the open ocean's zones are vast (a week's coasting at 100-150 km a day [estimate])
+  "known_world_near_days": 20,
+
+  // Loss (design §3; K-T3: a route not sailed is lost within a generation, 20–40 years (Norse Greenland, the Ming
+  // voyages, Torres Strait); an oral report decays to tradition in a few generations and to nothing in four centuries
+  // (Tupaia's chart of 1769 held no Aotearoa); a written report lasts while the archive that holds it stands).
+  "known_world_route_unused_years": 25,
+  "known_world_passage_half_years": 10,
+  "known_world_pilot_passages": 3,
+  "known_world_oral_report_years": 75,
+  "known_world_rumour_years": 300,
+
+  // Talk at a shared market (design §2.2; K-T4: a report crosses between merchants who share a market in months, a
+  // route by talk never). One pass a year: at 0.5 half the reports a community holds better pass in the first year and
+  // seven in eight within three [calc]; the design's 0.3 left half still untold after two years, which is K-T4's pace
+  // for charts and pilots, not for reports. Reports keep their date and gain a hop; at three hops a report is a rumour.
+  "known_world_contact_share": 0.5,
+  "known_world_max_hops": 3,
+
+  // Archives (design §9.1.6): a court writes down what it is told where its seat's letters depth (know-how) is above
+  // this; written reports do not decay to rumour while the court stands.
+  "known_world_archive_letters": 1.0,
+
+  // Communities (design §1.2): the merchants of a culture are present at a market where they are at least this share
+  // of its burghers [estimate: a quarter or a colony of merchants, not a few families].
+  "known_world_community_share": 0.1,
+  // Cultures that stand for no people in particular (the globe's placeholder land before its gazetteer lands): their
+  // "merchants" would be one community from Greenland to Alaska or from Tonga to Rapa Nui, so they are none ("x*":
+  // every id that starts with x; the placeholders' cultures are ph_*).
+  "known_world_no_community": ["unassigned", "ph_*"],
+
+  // Units where a world has no gazetteer regions (the generated world; land beyond the gazetteers' places): provinces
+  // grouped by adjacency, this many to a unit. Provinces are drawn to follow people (earthgen gives each about the
+  // same number), so a fixed count of provinces is a unit of comparable people, as a gazetteer region is: the globe's
+  // 15,740 land provinces fall into 1,682 regions, 9.4 to a region [calc].
+  "known_world_cluster_provinces": 9,
+
+  // The horizons file (worlds/earth/src/horizons_1337.json, built into history/known_world.json): false leaves it and
+  // its merchants' quarters out of the start, so that the derivation alone can be compared with the research.
+  "known_world_horizons": true,
+
+  // The region log (design §1.6): snapshots of each region's holder kept, for the place as a report of its date shows it.
+  "known_world_log_snapshots": 8
+}

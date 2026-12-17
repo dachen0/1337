@@ -435,6 +435,9 @@ public sealed partial class Simulation
             }
         }
 
+        // Overland traffic: parties on the roads that loaded routes lay through the province (DiseaseTrodden.cs).
+        if (Data.DiseaseDefines.TroddenLinks && def.LandTraffic > 0 && infectedShare > 0) SendTravellers(p, d, def, infectedShare, dt);
+
         // By sea: ships leave from ports in proportion to their trade, and some carry the disease.
         if (def.SeaSpread > 0 && pd.Coastal && infectedShare > 0)
         {
