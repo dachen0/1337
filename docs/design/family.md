@@ -780,12 +780,12 @@ Of the rows measured in both stage 2 and off:
 
 Stage 1 lost the same three, so they come with family's population path, not with the moves.
 
-Again after merging main 9d09ce7 (off against stage 2):
+Again after merging main 9d09ce7, and again at 2bd82b6 with the same means (off against stage 2):
 - 14.5M against 16.6M at the end;
 - nobles 2.5%, clergy 2.1%, burghers 11.4% at the end;
 - nobles 2.2% and urban share 9.1% over the run;
 - without work 1.1% at the end against 0.27%;
-- 170 targets ok against 166.
+- 170 targets ok against 166 (169 at 2bd82b6).
 
 Of the rows measured in both, one left its range: `war.independence_land_share`, the median share a winning rising
 takes. It was 65% against 38%; 55% against 45% at a655301. It swings from 30% to 90% between seeds. The cause is not
