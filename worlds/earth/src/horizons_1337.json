@@ -1,0 +1,251 @@
+// Horizons of 1337 (docs/design/known_world.md §9.2): what the research (docs/research/known_world.md, cited K§ with
+// its section) found that courts and merchant communities knew on 1 January 1337 that the gazetteers do not encode:
+// far itineraries, reports and rumours, and the foreign merchants resident at markets. Source data, like a gazetteer;
+// `known-world build --world <w>` resolves it into the world's history/known_world.json. What the sim derives on its
+// own (a realm's own land and seas, its neighbours and couriers, its markets' links, its ties, the trade records'
+// routes, and what merchants tell each other at shared markets) is not repeated here: this file supplies only the
+// difference, and `known-world check` shows, court by court, which is which.
+//
+// entries: { holder, place | region | lat+lon (+ sea), grade (rumour, report, itinerary, chart), as_of_year (the year
+//   the news behind it left the place), written (kept in a book, a chart, an archive), source, mark }.
+//   holder: a gazetteer polity's tag (its seat is the polity's capital) or community:<culture> (that culture's
+//   merchants); a holder the world lacks is stood in for by the realm holding its seat (holders below), and the
+//   entry says so. mark: the note's mark for the fact (read, WP, second hand, memory, repo, estimate); uncertain: the
+//   note could not settle it. Nothing is here to fill the map: a horizon the note does not establish is left out.
+// quarters: foreign merchants resident at a market in 1337: their community is present there and talks with the rest.
+// checks: what the note's table (K§a.10) says each court knew, for `known-world check`; the sim does not read them.
+{
+  "holders": {
+    "community:greenland_norse": { "seat": "Garðar (Igaliku)" },
+    "community:oc_tongan": { "seat": "Lapaha (Mu'a)" },
+    "community:oc_hawaiian": { "seat": "Hilo" },
+    "community:oc_maori": { "seat": "Wairau Bar" },
+    "community:sa_chincha": { "seat": "Islas Chincha" },
+    "community:chontal_maya": { "seat": "Xicalanco" }
+  },
+
+  "entries": [
+    // ---- Venice and Genoa (K§a.2, K§a.10): an itinerary to Cathay in Pegolotti's handbook, galleys to Tana, Alexandria and
+    // Bruges, Tabriz through the Ilkhan's treaties; India by report through Alexandria and Tabriz; Cipangu and the gold
+    // of the Niger by name.
+    { "holder": "VEN", "place": "Azak", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.2: Pegolotti, Pratica della mercatura (1335-43): the road to Cathay begins at Tana", "mark": "read" },
+    { "holder": "VEN", "place": "Hajji Tarkhan", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.2: Pegolotti: Tana to Astrakhan 25 days by ox-waggon", "mark": "read" },
+    { "holder": "VEN", "place": "Sarai", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.2: Pegolotti: to Sarai 1 day by river", "mark": "read" },
+    { "holder": "VEN", "place": "Urgench", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.2: Pegolotti: to Urgench 20 days by camel-waggon", "mark": "read" },
+    { "holder": "VEN", "place": "Almaliq", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.2: Pegolotti: to Almaliq 45 days with pack-asses", "mark": "read" },
+    { "holder": "VEN", "place": "Hangzhou", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.2: Pegolotti: by water to Hangzhou", "mark": "read" },
+    { "holder": "VEN", "place": "Dadu", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.2: Pegolotti: 30 days to Khanbaliq; about 280-290 days from Tana", "mark": "read" },
+    { "holder": "VEN", "place": "Tabriz", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.10: itinerary to Tana, Tabriz, Alexandria, Bruges", "mark": "estimate" },
+    { "holder": "VEN", "place": "south:Alexandria", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.10: itinerary to Tana, Tabriz, Alexandria, Bruges", "mark": "estimate" },
+    { "holder": "VEN", "place": "Bruges", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.10: itinerary to Tana, Tabriz, Alexandria, Bruges", "mark": "estimate" },
+    { "holder": "VEN", "place": "Hakata", "grade": "rumour", "as_of_year": 1298, "written": true, "source": "K§a.1: Cipangu in Polo's book (c. 1298)", "mark": "memory" },
+    { "holder": "VEN", "place": "Niani", "grade": "rumour", "as_of_year": 1330, "written": false, "source": "K§a.10: the gold of the Niger", "mark": "estimate" },
+    { "holder": "GEN", "place": "Azak", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.2: Pegolotti's road from Tana, held by the Italian merchants who travelled it", "mark": "read" },
+    { "holder": "GEN", "place": "Hajji Tarkhan", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.2: Pegolotti", "mark": "read" },
+    { "holder": "GEN", "place": "Sarai", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.2: Pegolotti", "mark": "read" },
+    { "holder": "GEN", "place": "Urgench", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.2: Pegolotti", "mark": "read" },
+    { "holder": "GEN", "place": "Almaliq", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.2: Pegolotti", "mark": "read" },
+    { "holder": "GEN", "place": "Hangzhou", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.2: Pegolotti", "mark": "read" },
+    { "holder": "GEN", "place": "Dadu", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.2: Pegolotti", "mark": "read" },
+    { "holder": "GEN", "place": "Tabriz", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.10", "mark": "estimate" },
+    { "holder": "GEN", "place": "south:Alexandria", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.10", "mark": "estimate" },
+    { "holder": "GEN", "place": "Bruges", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.10", "mark": "estimate" },
+    { "holder": "GEN", "place": "Gáldar", "grade": "report", "as_of_year": 1330, "written": true, "source": "K§a.2: Lanzarote reached by Lancelotto Malocello about 1312, who stayed about two decades; Dulcert's chart of 1339 labels it with his name", "mark": "WP" },
+    { "holder": "GEN", "place": "Hakata", "grade": "rumour", "as_of_year": 1298, "written": true, "source": "K§a.1: Cipangu in Polo's book", "mark": "memory" },
+    { "holder": "GEN", "place": "Niani", "grade": "rumour", "as_of_year": 1330, "written": false, "source": "K§a.10: the gold of the Niger", "mark": "estimate" },
+
+    // ---- Majorca, Portugal (K§a.2): the Canaries as report, from Malocello's stay and the chartmakers.
+    { "holder": "MAJ", "place": "Gáldar", "grade": "report", "as_of_year": 1330, "written": true, "source": "K§a.2: the Majorcan chartmakers; Dulcert's chart (1339) is the first to show Lanzarote", "mark": "WP" },
+    { "holder": "MAJ", "place": "Niani", "grade": "rumour", "as_of_year": 1330, "written": true, "source": "K§a.10: the gold of the Niger (the Catalan Atlas of c. 1375 draws Mansa Musa: later)", "mark": "WP" },
+    { "holder": "POR", "place": "Gáldar", "grade": "report", "as_of_year": 1330, "written": true, "uncertain": true, "source": "K§a.2: the Portuguese-sponsored, Italian-piloted expedition of 1341 sailed to islands already known (Malocello); what Lisbon held in 1337 is not attested", "mark": "WP" },
+
+    // ---- Paris and London (K§a.10): reports of Egypt, the Horde, Persia and Cathay (Polo, the friars); India's kings and
+    // Cipangu by name.
+    { "holder": "FRA", "place": "Cairo", "grade": "report", "as_of_year": 1330, "written": true, "source": "K§a.10: Mamluk Egypt at report", "mark": "estimate" },
+    { "holder": "FRA", "place": "Sarai", "grade": "report", "as_of_year": 1330, "written": true, "source": "K§a.10: the Horde at report", "mark": "estimate" },
+    { "holder": "FRA", "place": "Tabriz", "grade": "report", "as_of_year": 1330, "written": true, "source": "K§a.10: Persia at report", "mark": "estimate" },
+    { "holder": "FRA", "place": "Dadu", "grade": "report", "as_of_year": 1328, "written": true, "source": "K§a.2: Cathay from Polo and the friars' letters from Khanbaliq (Montecorvino, died c. 1328; Odoric, 1330)", "mark": "memory" },
+    { "holder": "FRA", "place": "Calicut", "grade": "rumour", "as_of_year": 1330, "written": true, "source": "K§a.10: India's kings", "mark": "estimate" },
+    { "holder": "FRA", "place": "Hakata", "grade": "rumour", "as_of_year": 1298, "written": true, "source": "K§a.1: Cipangu in Polo's book", "mark": "memory" },
+    { "holder": "ENG", "place": "Famagusta", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.10: the Levant through the Italians", "mark": "estimate" },
+    { "holder": "ENG", "place": "Cairo", "grade": "report", "as_of_year": 1330, "written": true, "source": "K§a.10: Mamluk Egypt at report", "mark": "estimate" },
+    { "holder": "ENG", "place": "Dadu", "grade": "report", "as_of_year": 1328, "written": true, "source": "K§a.2: Cathay from Polo and the friars", "mark": "memory" },
+    { "holder": "ENG", "place": "Hakata", "grade": "rumour", "as_of_year": 1298, "written": true, "source": "K§a.1: Cipangu in Polo's book", "mark": "memory" },
+
+    // ---- The Mamluk court (K§a.3, K§a.4, K§a.10): the hajj, the Karimi, embassies; the chancery wrote it down (al-Umari).
+    { "holder": "MAM", "place": "Niani", "grade": "itinerary", "as_of_year": 1324, "written": true, "source": "K§a.4: Mansa Musa in Cairo, 1324; the hajj caravans; al-Umari's informants", "mark": "WP" },
+    { "holder": "MAM", "place": "Sarai", "grade": "itinerary", "as_of_year": 1335, "written": true, "source": "K§a.3: embassies and the slave trade with the Golden Horde", "mark": "memory" },
+    { "holder": "MAM", "place": "Calicut", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.3: Karimi houses carried pepper from India through Aden (india trade record)", "mark": "repo" },
+    { "holder": "MAM", "place": "Delhi", "grade": "report", "as_of_year": 1335, "written": true, "source": "K§a.3: the chancery's reports of India (al-Umari, Masalik al-absar)", "mark": "memory" },
+    { "holder": "MAM", "place": "Dadu", "grade": "report", "as_of_year": 1330, "written": true, "source": "K§a.10: the Yuan at report", "mark": "estimate" },
+    { "holder": "MAM", "place": "Paris", "grade": "report", "as_of_year": 1330, "written": true, "source": "K§a.3: reports of the Franks", "mark": "memory" },
+    { "holder": "MAM", "lat": 16.0, "lon": -26.0, "sea": true, "name": "the ocean beyond Mali", "grade": "rumour", "as_of_year": 1324, "written": true, "source": "K§a.4: Mansa Musa's account of his predecessor's ships, told in Cairo through Ibn Amir Hajib", "mark": "WP" },
+
+    // ---- Mali (K§a.4, K§a.10): Cairo, Mecca and Sijilmasa by caravan; the Maghrib and al-Andalus by report; the
+    // western ocean as rumour.
+    { "holder": "MAL", "place": "Cairo", "grade": "itinerary", "as_of_year": 1325, "written": false, "source": "K§a.4: the hajj and the caravans (Mansa Musa, 1324)", "mark": "WP" },
+    { "holder": "MAL", "place": "Mecca", "grade": "itinerary", "as_of_year": 1325, "written": false, "source": "K§a.4: the hajj road", "mark": "WP" },
+    { "holder": "MAL", "place": "Sijilmasa", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.10: Sijilmasa by caravan", "mark": "estimate" },
+    { "holder": "MAL", "place": "Fez", "grade": "report", "as_of_year": 1336, "written": false, "source": "K§a.4: the Maghrib through the caravans", "mark": "estimate" },
+    { "holder": "MAL", "place": "Granada", "grade": "report", "as_of_year": 1330, "written": false, "source": "K§a.10: al-Andalus at report", "mark": "estimate" },
+    { "holder": "MAL", "lat": 13.0, "lon": -24.0, "sea": true, "name": "the western ocean", "grade": "rumour", "as_of_year": 1311, "written": false, "uncertain": true, "source": "K§a.4: the lost voyages of Mansa Musa's predecessor; the only source is his own account in Cairo", "mark": "WP" },
+
+    // ---- Kilwa and the Swahili towns (K§a.3, K§a.10): Sofala to Aden and Gujarat by the monsoon; Egypt, Persia and India's
+    // ports by report; nothing south of Sofala.
+    { "holder": "KIL", "place": "Aden", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.3: the Swahili ships sail with the north-east monsoon and return with the south-west (africa_south trade record)", "mark": "repo" },
+    { "holder": "KIL", "place": "Cambay", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.10: Sofala to Aden and Gujarat by monsoon", "mark": "estimate" },
+    { "holder": "KIL", "place": "Cairo", "grade": "report", "as_of_year": 1335, "written": false, "source": "K§a.10: Egypt at report", "mark": "estimate" },
+    { "holder": "KIL", "place": "Shiraz", "grade": "report", "as_of_year": 1335, "written": false, "source": "K§a.10: Persia at report", "mark": "estimate" },
+    { "holder": "KIL", "place": "Calicut", "grade": "report", "as_of_year": 1335, "written": false, "source": "K§a.10: India's ports at report", "mark": "estimate" },
+
+    // ---- Delhi (K§a.3, K§a.10): Ibn Battuta at court since 1334, come by Mecca, Anatolia, the Horde and Khurasan, having
+    // sailed to Kilwa in 1331; Egypt and the Yuan at report.
+    { "holder": "DEL", "place": "Herat", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.10: Khurasan within the court's itinerary", "mark": "estimate" },
+    { "holder": "DEL", "place": "Cairo", "grade": "report", "as_of_year": 1335, "written": true, "source": "K§a.10: Egypt at report", "mark": "estimate" },
+    { "holder": "DEL", "place": "Dadu", "grade": "report", "as_of_year": 1335, "written": true, "source": "K§a.10: the Yuan at report (the embassy of 1342 was to come)", "mark": "estimate" },
+    { "holder": "DEL", "place": "Sarai", "grade": "report", "as_of_year": 1333, "written": false, "source": "K§a.3: Ibn Battuta came by the Horde", "mark": "memory" },
+    { "holder": "DEL", "place": "Mecca", "grade": "report", "as_of_year": 1332, "written": false, "source": "K§a.3: Ibn Battuta came by Mecca", "mark": "memory" },
+    { "holder": "DEL", "place": "Kilwa Kisiwani", "grade": "report", "as_of_year": 1331, "written": false, "source": "K§a.3: Ibn Battuta sailed the Swahili coast to Kilwa in 1331 (africa_south NOTES)", "mark": "repo" },
+    { "holder": "DEL", "place": "Constantinople", "grade": "report", "as_of_year": 1332, "written": false, "source": "K§a.3: Ibn Battuta came by Anatolia and the Horde", "mark": "memory" },
+
+    // ---- The Yuan court (K§a.5, K§a.10): by sea from Quanzhou to Calicut and Hormuz; the Ilkhanate, Egypt, the Franks and
+    // East Africa by report (Rashid al-Din, Wang Dayuan, Li Zemin's map).
+    { "holder": "YUA", "place": "Calicut", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.6: Chinese junks at Calicut (india trade record); K§a.10: by sea from Quanzhou to Calicut and Hormuz", "mark": "repo" },
+    { "holder": "YUA", "place": "Hormuz", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.10: by sea from Quanzhou to Calicut and Hormuz", "mark": "estimate" },
+    { "holder": "YUA", "place": "Tabriz", "grade": "report", "as_of_year": 1335, "written": true, "source": "K§a.5: the Ilkhanate's lands through the Mongol courts and their servants (Rashid al-Din's history, c. 1307)", "mark": "memory" },
+    { "holder": "YUA", "place": "Cairo", "grade": "report", "as_of_year": 1330, "written": true, "source": "K§a.5: Egypt in Li Zemin's map, the Kangnido's source", "mark": "WP" },
+    { "holder": "YUA", "place": "Paris", "grade": "report", "as_of_year": 1330, "written": true, "source": "K§a.5: over 100 European names in the Kangnido, from Li Zemin's map", "mark": "WP" },
+    { "holder": "YUA", "place": "Mogadishu (Hamar)", "grade": "report", "as_of_year": 1333, "written": true, "uncertain": true, "source": "K§a.5: Wang Dayuan's voyages (1328-33; 1334-39 to North and East Africa) and the Kangnido's African names; the dating of Li Zemin's map is argued", "mark": "WP" },
+
+    // ---- Norway and the Greenland Norse (K§a.2, K§a.8): Bergen's royal trade to Greenland; the Greenlanders' sailing to
+    // Iceland, Norway, Markland and Norðrsetur, where they met the Thule; Vinland a report in the sagas.
+    { "holder": "NOR", "place": "Garðar (Igaliku)", "grade": "itinerary", "as_of_year": 1336, "written": true, "source": "K§a.8: Bergen held the route to Greenland (the royal trade)", "mark": "memory" },
+    { "holder": "NOR", "place": "L'Anse aux Meadows (northern tip)", "grade": "report", "as_of_year": 1300, "written": true, "source": "K§a.2: Vinland in the sagas, written in Iceland in the 13th-14th centuries; an Icelandic world description of about 1300", "mark": "WP" },
+    { "holder": "community:greenland_norse", "place": "Skálholt", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.8: the Greenlanders' itinerary to Iceland", "mark": "WP" },
+    { "holder": "community:greenland_norse", "place": "centre:Bergen", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.8: the Greenlanders' itinerary to Norway", "mark": "WP" },
+    { "holder": "community:greenland_norse", "place": "Hebron (Labrador north)", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.8: timber voyages to Markland (the annals of 1347; North American wood in Greenland sites)", "mark": "WP" },
+    { "holder": "community:greenland_norse", "place": "Qeqertarsuaq (Disko island)", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.8: the summer hunt at Norðrsetur, where the Thule were met (north_america NOTES, record marked uncertain)", "mark": "repo" },
+    { "holder": "community:greenland_norse", "place": "L'Anse aux Meadows (northern tip)", "grade": "report", "as_of_year": 1300, "written": false, "source": "K§a.8: Vinland a report in the sagas", "mark": "WP" },
+
+    // ---- The Tu'i Tonga (K§a.7, K§a.10): regular voyaging to Samoa, Fiji and 'Uvea (also the oceania trade record's own
+    // route); the Societies perhaps, by report.
+    { "holder": "TTO", "place": "Apia harbour", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.7: Tonga's maritime chiefdom linked Tonga, Samoa, Fiji, 'Uvea and Futuna by regular voyaging", "mark": "memory" },
+    { "holder": "TTO", "place": "Lakeba", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.7", "mark": "memory" },
+    { "holder": "TTO", "place": "Hahake ('Uvea)", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.7", "mark": "memory" },
+    { "holder": "TTO", "place": "'Opoa (Ra'iatea)", "grade": "report", "as_of_year": 1300, "written": false, "uncertain": true, "source": "K§a.10: the Societies? (not settled)", "mark": "estimate" },
+
+    // ---- The Americas (K§a.9, K§a.10).
+    { "holder": "community:sa_chincha", "place": "Jocay", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.9: Chincha's merchants sailed to the Ecuadorian coast for Spondylus on sailing rafts (south_america trade record)", "mark": "repo" },
+    { "holder": "community:sa_chincha", "place": "Cuzco", "grade": "report", "as_of_year": 1336, "written": false, "source": "K§a.10: the highlands at report", "mark": "estimate" },
+    { "holder": "community:chontal_maya", "place": "Mayapan", "grade": "report", "as_of_year": 1336, "written": false, "source": "K§a.10: the highlands at report (the canoe traders' inland partners)", "mark": "estimate" },
+    { "holder": "community:chontal_maya", "place": "Santiago (Cuba)", "grade": "rumour", "as_of_year": 1336, "written": false, "source": "K§a.10: the islands as rumour", "mark": "estimate" },
+    { "holder": "MXC", "place": "Cuetlaxtlan", "grade": "report", "as_of_year": 1336, "written": false, "source": "K§a.9, K§a.10: the Gulf at report", "mark": "estimate" },
+    { "holder": "MXC", "place": "Mazatlan (Soconusco)", "grade": "rumour", "as_of_year": 1336, "written": false, "source": "K§a.10: the Maya and the Soconusco through traders", "mark": "estimate" },
+    { "holder": "MXC", "place": "Mayapan", "grade": "rumour", "as_of_year": 1336, "written": false, "source": "K§a.10: the Maya through traders", "mark": "estimate" },
+    { "holder": "QSQ", "place": "Chucuito", "grade": "report", "as_of_year": 1336, "written": false, "source": "K§a.10: Titicaca at report", "mark": "estimate" },
+    { "holder": "QSQ", "place": "Islas Chincha", "grade": "report", "as_of_year": 1336, "written": false, "source": "K§a.10: the coast at report", "mark": "estimate" },
+
+    // ---- The Indian Ocean's shippers (K§a.6, K§a.10): each community a part of the monsoon seas.
+    { "holder": "community:gujarati", "place": "Aden", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.3: Gujarati merchants and pilots on the monsoon routes (india NOTES)", "mark": "repo" },
+    { "holder": "community:gujarati", "place": "Hormuz", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.3", "mark": "repo" },
+    { "holder": "community:gujarati", "place": "Calicut", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.3", "mark": "repo" },
+    { "holder": "community:gujarati", "place": "Pasai (Samudera)", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.6: Gujarati ship-owners sailed the Bay of Bengal and the Strait", "mark": "repo" },
+    { "holder": "community:gujarati", "place": "Malindi", "grade": "itinerary", "as_of_year": 1336, "written": false, "source": "K§a.10: the monsoon seas from East Africa, each community a part", "mark": "estimate" }
+  ],
+
+  // Trade records' party tags that name another folder's polity by a tag the merged gazetteers give to someone else
+  // (for the gazetteer reconciliation to fix at the source).
+  "party_aliases": [
+    { "record": "india:coromandel_trade", "tag": "PAS", "means": "SMP", "source": "the india gazetteer names Pasai PAS; in the merged gazetteers PAS is Passau (centre) and Samudera-Pasai is seasia's SMP" }
+  ],
+
+  "quarters": [
+    { "culture": "venetian", "place": "Azak", "source": "K§a.2: the Italians at Tana, where Pegolotti's road begins (a Venetian consul there from 1333)", "mark": "memory" },
+    { "culture": "genoese", "place": "Azak", "source": "K§a.2: the Italians at Tana", "mark": "memory" },
+    { "culture": "venetian", "place": "south:Alexandria", "source": "K§a.10: Venice knew India through Alexandria (its merchants' fondaco)", "mark": "memory" },
+    { "culture": "genoese", "place": "south:Alexandria", "source": "K§a.10", "mark": "memory" },
+    { "culture": "catalan", "place": "south:Alexandria", "source": "K§a.2: the Catalan and Majorcan trade to Egypt", "mark": "memory" },
+    { "culture": "venetian", "place": "Tabriz", "source": "K§a.10: India via Tabriz", "mark": "memory" },
+    { "culture": "genoese", "place": "Tabriz", "source": "K§a.10", "mark": "memory" },
+    { "culture": "venetian", "place": "Bruges", "source": "K§a.10: the Flanders galleys", "mark": "memory" },
+    { "culture": "genoese", "place": "Bruges", "source": "K§a.10", "mark": "memory" },
+    { "culture": "genoese", "place": "Pera", "source": "K§a.2: the Genoese at Pera", "mark": "memory" },
+    { "culture": "egyptian", "place": "Aden", "source": "K§a.3: the Karimi houses at Aden (south trade record)", "mark": "repo" },
+    { "culture": "gujarati", "place": "Aden", "source": "K§a.3: Gujarati merchants on the monsoon routes", "mark": "repo" },
+    { "culture": "gujarati", "place": "Calicut", "source": "K§a.3 (india trade record: Mappila, Karimi and Gujarati merchants carry the pepper)", "mark": "repo" },
+    { "culture": "egyptian", "place": "Calicut", "source": "K§a.3 (india trade record: the Karimi at Calicut)", "mark": "repo" },
+    { "culture": "huihui", "place": "Quanzhou", "source": "K§a.5: the Muslim merchants of Quanzhou's maritime trade (the gazetteer lists them as a minority)", "mark": "repo" },
+    { "culture": "north_low_saxon", "place": "centre:Bergen", "source": "K§b: the Hanse at Bergen", "mark": "memory" }
+  ],
+
+  "checks": [
+    { "holder": "VEN", "label": "Venice", "place": "Azak", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "VEN", "label": "Venice", "place": "Tabriz", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "VEN", "label": "Venice", "place": "south:Alexandria", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "VEN", "label": "Venice", "place": "Dadu", "grade": "itinerary", "source": "K§a.2 (Pegolotti)" },
+    { "holder": "VEN", "label": "Venice", "place": "Calicut", "grade": "report", "source": "K§a.10" },
+    { "holder": "VEN", "label": "Venice", "place": "Hakata", "grade": "rumour", "source": "K§a.10 (Cipangu)" },
+    { "holder": "GEN", "label": "Genoa", "place": "Azak", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "GEN", "label": "Genoa", "place": "Tabriz", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "GEN", "label": "Genoa", "place": "Dadu", "grade": "itinerary", "source": "K§a.2 (Pegolotti)" },
+    { "holder": "GEN", "label": "Genoa", "place": "Gáldar", "grade": "report", "source": "K§a.10 (the Canaries)" },
+    { "holder": "MAM", "label": "the Mamluk court", "place": "Mecca", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "MAM", "label": "the Mamluk court", "place": "Aden", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "MAM", "label": "the Mamluk court", "place": "Niani", "grade": "itinerary", "source": "K§a.10 (the hajj caravans)" },
+    { "holder": "MAM", "label": "the Mamluk court", "place": "Sarai", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "MAM", "label": "the Mamluk court", "place": "Calicut", "grade": "itinerary", "source": "K§a.10 (the Karimi)" },
+    { "holder": "MAM", "label": "the Mamluk court", "place": "Delhi", "grade": "report", "source": "K§a.10" },
+    { "holder": "MAM", "label": "the Mamluk court", "place": "Dadu", "grade": "report", "source": "K§a.10" },
+    { "holder": "DEL", "label": "Delhi", "place": "Lakhnauti (Gaur)", "grade": "itinerary", "source": "K§a.10 (Bengal)" },
+    { "holder": "DEL", "label": "Delhi", "place": "Daulatabad (Deogir)", "grade": "itinerary", "source": "K§a.10 (the Deccan)" },
+    { "holder": "DEL", "label": "Delhi", "place": "Herat", "grade": "itinerary", "source": "K§a.10 (Khurasan)" },
+    { "holder": "DEL", "label": "Delhi", "place": "Cairo", "grade": "report", "source": "K§a.10" },
+    { "holder": "DEL", "label": "Delhi", "place": "Dadu", "grade": "report", "source": "K§a.10" },
+    { "holder": "YUA", "label": "the Yuan court", "place": "Calicut", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "YUA", "label": "the Yuan court", "place": "Hormuz", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "YUA", "label": "the Yuan court", "place": "Tabriz", "grade": "report", "source": "K§a.10 (the Ilkhanate)" },
+    { "holder": "YUA", "label": "the Yuan court", "place": "Cairo", "grade": "report", "source": "K§a.10 (Egypt)" },
+    { "holder": "YUA", "label": "the Yuan court", "place": "Paris", "grade": "report", "source": "K§a.10 (the Franks)" },
+    { "holder": "YUA", "label": "the Yuan court", "place": "Mogadishu (Hamar)", "grade": "report", "source": "K§a.10 (East Africa)" },
+    { "holder": "MAL", "label": "Mali", "place": "Cairo", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "MAL", "label": "Mali", "place": "Mecca", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "MAL", "label": "Mali", "place": "Sijilmasa", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "MAL", "label": "Mali", "place": "Granada", "grade": "report", "source": "K§a.10 (al-Andalus)" },
+    { "holder": "NOR", "label": "Norway", "place": "Garðar (Igaliku)", "grade": "itinerary", "source": "K§a.8" },
+    { "holder": "NOR", "label": "Norway", "place": "Skálholt", "grade": "itinerary", "source": "K§a.8" },
+    { "holder": "NOR", "label": "Norway", "place": "L'Anse aux Meadows (northern tip)", "grade": "report", "source": "K§a.2 (Vinland in the sagas)" },
+    { "holder": "community:greenland_norse", "label": "the Greenland Norse", "place": "Skálholt", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "community:greenland_norse", "label": "the Greenland Norse", "place": "Hebron (Labrador north)", "grade": "itinerary", "source": "K§a.10 (Markland)" },
+    { "holder": "community:greenland_norse", "label": "the Greenland Norse", "place": "Qeqertarsuaq (Disko island)", "grade": "itinerary", "source": "K§a.8 (Norðrsetur)" },
+    { "holder": "community:greenland_norse", "label": "the Greenland Norse", "place": "L'Anse aux Meadows (northern tip)", "grade": "report", "source": "K§a.10 (Vinland)" },
+    { "holder": "TTO", "label": "the Tu'i Tonga", "place": "Apia harbour", "grade": "itinerary", "source": "K§a.10 (Samoa)" },
+    { "holder": "TTO", "label": "the Tu'i Tonga", "place": "Lakeba", "grade": "itinerary", "source": "K§a.10 (Fiji)" },
+    { "holder": "TTO", "label": "the Tu'i Tonga", "place": "Hahake ('Uvea)", "grade": "itinerary", "source": "K§a.10 ('Uvea)" },
+    { "holder": "community:sa_chincha", "label": "Chincha", "place": "Jocay", "grade": "itinerary", "source": "K§a.10 (Manta)" },
+    { "holder": "community:sa_chincha", "label": "Chincha", "place": "Cuzco", "grade": "report", "source": "K§a.10 (the highlands)" },
+    { "holder": "community:chontal_maya", "label": "the Maya canoe round", "place": "Cuzamil", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "community:chontal_maya", "label": "the Maya canoe round", "place": "Naco", "grade": "itinerary", "source": "K§a.10 (the Gulf of Honduras)" },
+    { "holder": "community:chontal_maya", "label": "the Maya canoe round", "place": "Mayapan", "grade": "report", "source": "K§a.10 (the highlands)" },
+    { "holder": "community:chontal_maya", "label": "the Maya canoe round", "place": "Santiago (Cuba)", "grade": "rumour", "source": "K§a.10 (the islands)" },
+    { "holder": "KIL", "label": "Kilwa", "place": "Sofala", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "KIL", "label": "Kilwa", "place": "Aden", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "KIL", "label": "Kilwa", "place": "Cambay", "grade": "itinerary", "source": "K§a.10 (Gujarat)" },
+    { "holder": "KIL", "label": "Kilwa", "place": "Cairo", "grade": "report", "source": "K§a.10 (Egypt)" },
+    { "holder": "KIL", "label": "Kilwa", "place": "Calicut", "grade": "report", "source": "K§a.10 (India's ports)" },
+    { "holder": "FRA", "label": "Paris", "place": "Cairo", "grade": "report", "source": "K§a.10" },
+    { "holder": "FRA", "label": "Paris", "place": "Sarai", "grade": "report", "source": "K§a.10 (the Horde)" },
+    { "holder": "FRA", "label": "Paris", "place": "Dadu", "grade": "report", "source": "K§a.10 (Cathay)" },
+    { "holder": "FRA", "label": "Paris", "place": "Hakata", "grade": "rumour", "source": "K§a.10 (Cipangu)" },
+    { "holder": "ENG", "label": "London", "place": "Famagusta", "grade": "itinerary", "source": "K§a.10 (the Levant)" },
+    { "holder": "ENG", "label": "London", "place": "Cairo", "grade": "report", "source": "K§a.10" },
+    { "holder": "MAJ", "label": "Majorca", "place": "Gáldar", "grade": "report", "source": "K§a.10 (the Canaries)" },
+    { "holder": "MAJ", "label": "Majorca", "place": "Niani", "grade": "rumour", "source": "K§a.10 (the gold of the Niger)" },
+    { "holder": "community:gujarati", "label": "the Gujarati shippers", "place": "Aden", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "community:gujarati", "label": "the Gujarati shippers", "place": "Pasai (Samudera)", "grade": "itinerary", "source": "K§a.10" },
+    { "holder": "community:oc_hawaiian", "label": "Hawaii", "place": "'Opoa (Ra'iatea)", "grade": "rumour", "source": "K§a.10 (Kahiki as tradition; the oceania record oc_hawaii_kahiki's far port)" },
+    { "holder": "community:oc_maori", "label": "Aotearoa", "place": "Ngatangiia (Takitumu)", "grade": "rumour", "source": "K§a.10 (Hawaiki as tradition; the oceania record oc_aotearoa_return's far port)" },
+    { "holder": "MXC", "label": "Tenochtitlan", "place": "Cuetlaxtlan", "grade": "report", "source": "K§a.10 (the Gulf)" },
+    { "holder": "QSQ", "label": "Cusco", "place": "Chucuito", "grade": "report", "source": "K§a.10 (Titicaca)" },
+    { "holder": "ASH", "label": "Japan", "place": "Qingyuan", "grade": "itinerary", "source": "K§a.5 (Hakata to Qingyuan)" }
+  ]
+}

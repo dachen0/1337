@@ -42,6 +42,8 @@ public enum EventKind : ushort
     DiseaseIntroduction = 500,
     /// <summary>An infected ship reaches port. A = destination province, B = disease index + 256 x origin province.</summary>
     DiseaseVoyage = 501,
+    /// <summary>Infected travellers on a loaded road reach a place. A = destination province, B = disease index + 256 x origin province.</summary>
+    DiseaseCaravan = 502,
 
     // Know-how (6xx)
     /// <summary>Masters of a practice arrive. A = destination province + 65536 x route (KnowRoute), B = practice index + 64 x origin province.</summary>
