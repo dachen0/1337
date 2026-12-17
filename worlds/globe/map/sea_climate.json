@@ -3,7 +3,7 @@
 // flows TOWARDS (null: none to speak of), knots]; monsoon: the wind reverses with the season; land_w_km/land_e_km:
 // open water along the parallel (capped at 6000). With src/map/seas.json: months: the wind of each month, January to
 // December; monsoon_sea; current_name: a current the data gives; ice: the share of sailing closed by ice each month;
-// basin: the named sea or ocean. Read by no system yet.
+// basin: the named sea or ocean. Read by sea passages (sim/Systems/SeaPassages.cs).
 [
   {"id":16096,"lat":81.92,"lon":-164.02,"wind":{"jan":[70,0.5],"jul":[70,0.5]},"current":{"jan":[null,0.2],"jul":[null,0.2]},"monsoon":false,"land_w_km":3356,"land_e_km":1165,"months":[[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5]],"ice":[1,1,1,1,1,1,0.8,0.5,0.5,0.9,1,1],"basin":"Arctic Ocean"},
   {"id":16097,"lat":78.95,"lon":-154.75,"wind":{"jan":[70,0.5],"jul":[70,0.5]},"current":{"jan":[null,0.2],"jul":[null,0.2]},"monsoon":false,"land_w_km":2148,"land_e_km":1065,"months":[[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5],[70,0.5]],"ice":[1,1,1,1,1,1,0.8,0.5,0.5,0.9,1,1],"basin":"Arctic Ocean"},

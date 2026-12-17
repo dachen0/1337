@@ -265,7 +265,7 @@ public static class EarthSeaClimate
         sb.Append("// flows TOWARDS (null: none to speak of), knots]; monsoon: the wind reverses with the season; land_w_km/land_e_km:\n");
         sb.Append("// open water along the parallel (capped at 6000). With src/map/seas.json: months: the wind of each month, January to\n");
         sb.Append("// December; monsoon_sea; current_name: a current the data gives; ice: the share of sailing closed by ice each month;\n");
-        sb.Append("// basin: the named sea or ocean. Read by no system yet.\n[\n");
+        sb.Append("// basin: the named sea or ocean. Read by sea passages (sim/Systems/SeaPassages.cs).\n[\n");
         string D(double? v) => v == null ? "null" : Math.Round(v.Value, 2).ToString(ci);
         for (int k = 0; k < zones.Count; k++)
         {

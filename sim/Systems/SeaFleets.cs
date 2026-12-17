@@ -170,7 +170,7 @@ public sealed partial class Simulation
         return Array.IndexOf(coastZones[p], zoneOf[f.Location]) >= 0;
     }
 
-    int MonthIndex(int zoneProvince) => (Date.Month - 1 + (RowLatitude(zoneProvince) < 0 ? 6 : 0)) % 12;
+    int MonthIndex(int zoneProvince) => (Date.Month - 1 + SeasonShiftMonths(zoneProvince)) % 12; // southern seas six months on only with geo_season_by_place
 
     static double MonthTable(double[] t, int m) => t.Length == 12 ? t[m] : 0;
 

@@ -1,0 +1,5 @@
+// Sea passages (sim/Systems/SeaPassages.cs; docs/design/sea_passages.md): on in the base game where the world has sea
+// data (map/sea_climate.json), off here.
+{
+  "sea_passages_enabled": false
+}
