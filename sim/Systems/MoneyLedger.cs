@@ -16,6 +16,7 @@ public readonly record struct Holder(HolderKind Kind, int Id)
     public static Holder Pops(int province) => new(HolderKind.Pops, -2 - province);
     /// <summary>A holding band of a province (wealth W1, Wealth.cs): its own coin.</summary>
     public static Holder Band(int province, int band) => new(HolderKind.Pops, province * WealthState.Bands + band);
+    public static Holder Plate(int lord) => new(HolderKind.Plate, lord);
     public static readonly Holder Hoard = new(HolderKind.Hoard, -1);
 }
 
@@ -60,7 +61,7 @@ public sealed partial class Simulation
     {
         HolderKind.Market => h.Id,
         HolderKind.Crown => CrownMarket(h.Id),
-        HolderKind.Lord => LordById(h.Id) is { } l ? MarketOf(l.Seat) : -1,
+        HolderKind.Lord or HolderKind.Plate => LordById(h.Id) is { } l ? MarketOf(l.Seat) : -1,
         HolderKind.Lender => MarketOf(h.Id),
         HolderKind.Company => CompanyById(h.Id) is { } co ? MarketOf(co.Location) : -1,
         HolderKind.Pops => h.Id >= 0 ? MarketOf(h.Id / WealthState.Bands) : MarketOf(-2 - h.Id),
@@ -71,7 +72,7 @@ public sealed partial class Simulation
     double HolderLevel(Holder h) => h.Kind switch
     {
         HolderKind.Crown => RealmSilverLevel(h.Id),
-        HolderKind.Lord => LordById(h.Id) is { } l ? RealmSilverLevel(l.Realm) : 1,
+        HolderKind.Lord or HolderKind.Plate => LordById(h.Id) is { } l ? RealmSilverLevel(l.Realm) : 1,
         _ => MarketLevel(HolderMarket(h)),
     };
 
@@ -91,6 +92,7 @@ public sealed partial class Simulation
             case HolderKind.Lender: return lg.Lender = Grow(lg.Lender, h.Id, Map.Count);
             case HolderKind.Market: return lg.Market = Grow(lg.Market, h.Id, State.Money!.Markets.Count);
             case HolderKind.Pops when h.Id >= 0: return lg.Pops = Grow(lg.Pops ?? Array.Empty<double>(), h.Id, Map.Count * WealthState.Bands);
+            case HolderKind.Plate: return lg.Plate = Grow(lg.Plate ?? Array.Empty<double>(), h.Id, State.Realm.Lords.Count);
             default: return null;
         }
     }
@@ -120,6 +122,7 @@ public sealed partial class Simulation
     {
         if (!LedgerOn || h.Id < 0) return 0;
         if (h.Kind == HolderKind.Company) return CoinOfCompany(h.Id, false) is { } cc ? (metal == Metal.Gold ? cc.Gold : cc.Silver) : 0;
+        if (h.Kind == HolderKind.Plate && (LG.Plate == null || h.Id * 2 + 1 >= LG.Plate.Length)) return 0; // no plate made yet
         var a = Store(h);
         return a == null ? 0 : a[h.Id * 2 + (int)metal];
     }
@@ -172,7 +175,7 @@ public sealed partial class Simulation
         return owing;
     }
 
-    static bool HoldsCoin(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Lender or HolderKind.Company or HolderKind.Pops;
+    static bool HoldsCoin(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Lender or HolderKind.Company or HolderKind.Pops or HolderKind.Plate;
 
     // ------------------------------------------------------------------ views
 
@@ -310,6 +313,7 @@ public sealed partial class Simulation
         to = NearMarket(to, from);
         if (from.Kind == HolderKind.Market && from.Id < 0) return 0;
         double level = HolderLevel(from), value = gold * level;
+        if (from.Kind == HolderKind.Lord && WealthOn) MeltPlateFor(from.Id, value); // wealth W1 (WealthLords.cs): plate melted in need before the debt
         double paid = MoveValue(from, to, cause, value) / level;
         double shortGold = gold - paid;
         if (shortGold > 1e-9 * Math.Max(1, gold) && IsChest(from))

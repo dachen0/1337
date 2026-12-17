@@ -1,0 +1,94 @@
+// What peoples hold for farming (docs/design/production.md §14 P1c; sim/Data/CropDefs.cs, sim/Systems/ProductionCrops.cs;
+// research: docs/research/production_and_works.md §1.13). Production (production_crops) reads it; off, nothing here is used.
+//
+// A farming system (common/farming) is a province's only where its climate and land allow it (its "where") and its
+// people hold what it names ("crops": any of them; "needs": all of them). What is held in 1337 comes from the world's
+// history/crops.json (earthgen's reading of the gazetteers' crops records and the map's crop zones): a crop is held
+// where a record's staples name it (terms, as whole words; "not" phrases taken out first), beasts where its animals
+// name them, and a practice where the staples name it or the record's farming system or crops imply it with the beasts
+// it needs. A world without that file holds production_crops_default everywhere (the Old World's: the generated and
+// stage-1 Earth worlds).
+//
+// Crops pass between peoples by contact (production_crop_spread): a province takes up a crop its neighbours, the ports
+// of its seas or its realm hold, slowly, and only where the system it opens out-yields what it grows (a hectare's
+// normal yield). "spreads": false holds a crop where it was in 1337 (the source says why).
+//
+// Confidence as common/farming: [R] read, [S] second hand, [N] memory, [calc] derived, h/m/l.
+{
+  "wheat_barley": {
+    "name": "Wheat and barley", "kind": "crop",
+    "terms": ["wheat", "barley", "rye", "oats", "emmer", "spelt", "buckwheat", "wheat barley", "millet wheat"],
+    "origin": "The winter and spring grains of the Near East's farming, carried with the plough over Europe, North Africa, the Iranian plateau, northern India, China and the Ethiopian highlands long before 1337.",
+    "sources": { "origin": "[N h] the Neolithic spread of the Near Eastern founder crops; the gazetteers' zones (src/map/crops.json) and records" }
+  },
+  "millet_sorghum": {
+    "name": "Millets and sorghum", "kind": "crop",
+    "terms": ["millet", "millets", "sorghum", "fonio", "jowar", "bajra", "ragi", "cumbu", "cholam", "kodo", "kutki", "teff", "millet sorghum", "sorghum millet", "yams sorghum", "millet wheat", "job's tears"],
+    "origin": "Sorghum, pearl and finger millet from the Sahel and East Africa (in India by the second millennium BC), the foxtail and broomcorn millets of north China; the dry grains of the summer rains.",
+    "sources": { "origin": "[N m] Watson 1983 (Agricultural Innovation in the Early Islamic World, ch. on sorghum: carried west across the Islamic world 700–1100) [S]; the gazetteers' records" }
+  },
+  "rice": {
+    "name": "Asian rice", "kind": "crop",
+    "terms": ["rice", "paddy"], "not": ["wild rice", "african rice"],
+    "origin": "Oryza sativa: South and East Asia, island South-East Asia, Madagascar (with the Austronesian settlers who brought it), the Islamic Mediterranean's irrigated plots (Watson). Not in Africa's interior in 1337: the Niger's rice is African rice, another plant.",
+    "sources": { "origin": "[S] Watson 1983 (rice carried west under Islam: Iraq, Egypt, al-Andalus, Sicily); [N m] Carney 2001, Black Rice (Oryza glaberrima on the Niger); the gazetteers' records" }
+  },
+  "early_rice": {
+    "name": "Early-ripening rice (double cropping)", "kind": "practice",
+    "terms": ["champa rice", "early rice", "double crop", "double-cropped"], "from_systems": ["wet_rice_double"],
+    "origin": "Early-ripening varieties (Champa rice, brought to Fujian and spread by the Song court from 1012) that let a second crop follow the first where the season is long; south China in 1337.",
+    "sources": { "origin": "[S] Ho Ping-ti 1956, 'Early-ripening rice in Chinese history', Economic History Review 9: 200–218 (the spread from Fujian over the Yangtze provinces over centuries)" }
+  },
+  "african_rice": {
+    "name": "African rice", "kind": "crop",
+    "terms": ["african rice", "glaberrima"],
+    "origin": "Oryza glaberrima, domesticated on the inner Niger delta: the floods of the Niger and the Senegambian mangroves.",
+    "sources": { "origin": "[N m] Carney 2001, Black Rice; no gazetteer record names it yet (the hoe system stands for it)" }
+  },
+  "maize": {
+    "name": "Maize", "kind": "crop",
+    "terms": ["maize", "maize beans squash"],
+    "origin": "The Americas in 1337, from the Saint Lawrence to Chile. Crossed the ocean after 1492: in Africa by 1540, common on the West African coast by the mid-seventeenth century, the Asante's staple in the eighteenth; in China two or three decades before 1550, the hill land's crop by the eighteenth; the Venetian republic's by the seventeenth.",
+    "sources": { "origin": "[S] McCann 2005, Maize and Grace (first record in Africa 1540; Juhé-Beaulaton on the Gold Coast, early 1600s; Asante) via the reviews in Nature 434: 825 and Future Agricultures; [S] Ho Ping-ti 1955, 'The introduction of American food plants into China', American Anthropologist 57: 191–201; [N] Crosby 1972, The Columbian Exchange" }
+  },
+  "potato": {
+    "name": "Potato and the Andean tubers", "kind": "crop",
+    "terms": ["potato", "potatoes", "oca", "ulluco", "mashua", "quinoa", "cañihua", "tarwi"], "not": ["sweet potato", "sweet potatoes"],
+    "origin": "The Andes in 1337. In Europe from the 1570s; a field crop of the north from the late seventeenth century (Ireland first, Flanders, Germany, then the east), when it raised what a hectare fed by two to four times grain's calories.",
+    "sources": { "origin": "[S] Nunn and Qian 2011, 'The potato's contribution to population and urbanization', QJE 126: 593–650; [N] Salaman 1949, The History and Social Influence of the Potato" }
+  },
+  "manioc": {
+    "name": "Manioc (cassava)", "kind": "crop",
+    "terms": ["manioc", "cassava"],
+    "origin": "Lowland South America and the Caribbean in 1337. Brought by the Portuguese to the Kongo coast in the sixteenth century; the forest's staple there and in Angola by the eighteenth.",
+    "sources": { "origin": "[N m] Jones 1959, Manioc in Africa; [N] Crosby 1972" }
+  },
+  "sweet_potato": {
+    "name": "Sweet potato", "kind": "crop",
+    "terms": ["sweet potato", "sweet potatoes", "kumara", "kūmara", "sweet potato fern root"],
+    "origin": "Tropical America and, carried by Polynesian voyagers before 1337, eastern Polynesia, Hawaii and New Zealand. Reached China from Luzon before 1594 (Fujian, then the hills).",
+    "sources": { "origin": "[S] Ho Ping-ti 1955 (American Anthropologist 57: 191–201); [N m] Roullier et al. 2013 (PNAS 110: 2205) on the Polynesian sweet potato; the gazetteers' Oceania records" }
+  },
+  "roots": {
+    "name": "Yams, taro, bananas and the tree crops", "kind": "crop",
+    "terms": ["yams", "yam", "taro", "bananas", "banana", "plantains", "plantain", "breadfruit", "sago", "cocoyam", "ensete", "enset", "taro breadfruit", "taro yams", "yams sorghum", "coconut", "pandanus", "arrowroot"],
+    "origin": "The tropical roots and trees: African yams of the forest and its edge; taro, Asian yams, bananas, breadfruit, sago and the coconut of South-East Asia and the Pacific (bananas in East and Central Africa long before 1337).",
+    "sources": { "origin": "[N m] the gazetteers' records; banana in Africa: De Langhe et al. 2009 [N l]" }
+  },
+  "plough": {
+    "name": "The plough and its team", "kind": "practice",
+    "terms": ["plough", "plow", "ard"],
+    "from_systems": ["irrigated_valley", "wet_rice_one_crop", "wet_rice_double", "dry_grain_continental", "dry_grain_northwest", "dry_grain_mediterranean", "dry_millet_monsoon"],
+    "from_crops": ["wheat_barley", "rice"],
+    "beasts": ["cattle", "oxen", "water buffalo", "buffalo", "zebu", "yaks", "yak", "mithan"], "beasts_not": ["dwarf", "tsetse", "few"],
+    "spreads": false,
+    "origin": "The ard or plough drawn by oxen or buffalo: Europe, North Africa, western and southern Asia, China, South-East Asia's paddies and the Ethiopian highlands; not in Africa south of Ethiopia, nor in the Americas or Oceania (no draught beasts).",
+    "sources": { "origin": "[N m] Goody 1971, Technology, Tradition and the State in Africa (the plough's absence south of Ethiopia: land abundant, the tsetse); held where a record farms by a ploughing system or holds wheat and barley or rice, with draught beasts that are not the tsetse belt's dwarf cattle [calc]; does not spread until the herds and their diseases are built (stage P5)" }
+  },
+  "herding": {
+    "name": "Grazing beasts", "kind": "beasts",
+    "terms": ["cattle", "oxen", "sheep", "goats", "goat", "horses", "camels", "camel", "yaks", "yak", "water buffalo", "buffalo", "zebu", "llama", "llamas", "alpaca", "reindeer", "donkeys", "mules", "mithan"],
+    "origin": "Cattle, sheep, goats, horses, camels and their kin over the Old World; llamas and alpacas in the Andes; reindeer in the far north. None else in the Americas or Oceania in 1337 (dogs, turkeys, guinea pigs and the Pacific rat are not grazers).",
+    "sources": { "origin": "[N h] Crosby 1972 (the Old World's beasts crossed after 1492); the gazetteers' animals" }
+  }
+}

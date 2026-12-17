@@ -1,0 +1,21 @@
+// Corrections from the reconciliation of the gazetteer (worlds/earth/src/east and centre and west/resources_1337.json)
+// with the ore fields (worlds/earth/common/ore_fields/00_fields.json). Tonnages are [estimate] as in the base file.
+{
+  // Hungary's gold was one field at Nagybánya; the gazetteer has Körmöcbánya (Kremnica) as its own, the gold for which
+  // Charles I founded the Kremnica mint in 1328 (the gazetteer's source: Wikipedia, Kremnica Mint). The kingdom's
+  // 1.0-1.5 t a year is split two-thirds Kremnica, one-third Nagybánya [assumption: the mint town's field the larger].
+  // Kremnica lies in the province named Selmecbánya on Earth's map (48.52 N, 19.10 E), with that town's silver.
+  "nagybanya": { "name": "Nagybánya", "place": "Nagybánya", "metal": "gold", "known": true,
+    "peak_t": [0.33, 0.5], "shallow_t": [8, 13], "deep_t": [10, 17], "copper_t": [0, 0], "low_grade_t": [7, 13],
+    "extracted_t": [3, 7], "source": "a third of Hungary's gold (base file: 1.0-1.5 t a year, [unverified]); the gazetteer's Nagybánya entry" },
+  "kremnica": { "name": "Körmöcbánya (Kremnica)", "place": "Selmecbánya", "metal": "gold", "known": true,
+    "peak_t": [0.67, 1.0], "shallow_t": [17, 27], "deep_t": [20, 33], "copper_t": [0, 0], "low_grade_t": [13, 27],
+    "extracted_t": [7, 13], "source": "two-thirds of Hungary's gold; the Kremnica mint from 1328 (gazetteer, east/resources_1337.json)" },
+  // Lead with some silver: small fields worked in 1337 (the gazetteer's entries are from memory, not checked).
+  "alston": { "name": "Alston Moor", "place": "Alston", "metal": "silver", "known": true,
+    "peak_t": [0.05, 0.2], "shallow_t": [2, 5], "deep_t": [2, 5], "copper_t": [0, 0], "low_grade_t": [1, 3],
+    "extracted_t": [5, 15], "source": "the northern Pennines' lead-silver, the 'silver mines of Carlisle' past their 12th-century peak [estimate; gazetteer west/resources_1337.json, from memory]" },
+  "massa_marittima": { "name": "Massa Marittima", "place": "Massa Marittima", "metal": "silver", "known": true,
+    "peak_t": [0.1, 0.3], "shallow_t": [3, 8], "deep_t": [3, 8], "copper_t": [5, 15], "low_grade_t": [2, 5],
+    "extracted_t": [5, 15], "source": "the Colline Metallifere's copper and silver under the mining code of the early 14th century [estimate; gazetteer centre/resources_1337.json, from memory]" }
+}

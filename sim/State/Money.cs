@@ -105,6 +105,9 @@ public sealed class CoinLedger
     /// <summary>Wealth W1: the holding bands' coin by (province × 8 + band) × 2 + metal; empty while wealth_bands is off.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double[]? Pops;
+    /// <summary>Wealth W1: the lordships' plate and jewels by lord × 2 + metal (WealthLords.cs); absent until a lord buys plate.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double[]? Plate;
     /// <summary>Per market: gold's price in silver against the reference ratio (1 = gold_silver_ratio), and the
     /// market's opening silver and gold (the quantity rule moves the ratio with each metal's stock against these).</summary>
     public double[] Ratio = Array.Empty<double>(), Opening = Array.Empty<double>();

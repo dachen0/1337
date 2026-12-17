@@ -357,8 +357,55 @@ cost the next year? Six things, in roughly the order the evidence ranks them.
 **Systems that remain (not built).** Norse and Scottish infield–outfield with the byre's winter hay; Ceylon's dry-zone
 tank villages (a work, the tank, more than a system); tidal and mangrove rice of the Upper Guinea coast; wild sago in
 New Guinea and the Moluccas; raised and ridged fields (Titicaca, the Maya lowlands); reindeer herding in the north;
-fishing as a food system of its own (coasts, the Baltic, the Nile delta). The pastoral nomad, the forager and the
-Deccan's dry millet are in the data with their placeholders marked (stage P1b).
+offshore and river fisheries (the Baltic herring, the Nile delta's lakes, the Newfoundland banks). Inshore fishing,
+the forager and the pastoral nomad are on the globe from stage P1c (§1.13).
+
+### 1.13 Crops are held by peoples, and pass between them (stage P1c)
+
+- **What a people does not grow it does not have.** Asian rice (*Oryza sativa*) was not grown on the African mainland
+  in 1337 outside the Swahili coast's gardens: it reached Madagascar with the Austronesian settlers of the first
+  millennium, and the rice of the inner Niger delta and the Upper Guinea coast is another plant, *O. glaberrima*,
+  domesticated there and grown by its own system of tidal, flood and upland fields (Carney 2001, *Black Rice* [N]).
+  The same climate in Zambia and in Bengal therefore carries millet and sorghum in the one and paddy in the other.
+  No rule of climate gives this; a record of what each people grows does (the gazetteers' staples and animals,
+  `history/crops.json`).
+- **The plough is a practice, and it did not spread south.** No plough was used in Africa south of Ethiopia before the
+  colonial period (Goody 1971, *Technology, Tradition and the State in Africa* [N]): the hoe, with land to spare and
+  the tsetse belt against draught cattle. The plough is held where the gazetteers record a draught system or a cereal
+  with cattle, oxen, buffalo or yaks (not "dwarf" cattle or "tsetse" country), and it does not pass by contact in
+  the game (`spreads: false`).
+- **Early-ripening rice was a practice that passed by order and by example.** The Song court distributed Champa rice
+  in Fujian and the lower Yangzi in 1012; double cropping in the south followed over centuries (Ho 1956, "Early-
+  ripening rice in Chinese history", *EcHR* 9: 200–218 [S]). Double-cropped paddy needs it (`early_rice`).
+- **The Columbian crops: how fast.** Maize was grown in China within two or three decades of 1550 (Yunnan and Fujian
+  gazetteers, 1550s–60s) and the sweet potato came from Luzon before 1594; both took two centuries to fill the hills of
+  the south and west, with the eighteenth century's migrants into the uplands (Ho 1955, "The introduction of American
+  food plants into China", *American Anthropologist* 57: 191–201 [R, abstract and summaries]). In Africa maize is
+  first recorded about 1540 and was common on the Gold Coast by the middle of the seventeenth century, a staple of
+  Asante in the eighteenth and nineteenth (McCann 2005, *Maize and Grace* [S, reviews]); in Europe the Venetian
+  republic grew it in the seventeenth century. The potato was a field crop of the north European plain only after
+  about 1700–50, and with it the old world's population density rose by an eighth to a quarter where the land suited
+  it (Nunn & Qian 2011, *QJE* 126: 593–650 [N]). Crosby (1972, *The Columbian Exchange* [N]) for the frame: the new
+  crops crossed with the ships and the empires and spread by land among peoples who saw them yield; Watson (1983,
+  *Agricultural Innovation in the Early Islamic World* [N]) for the old world's own case: sorghum, rice, hard wheat,
+  sugar cane and cotton moved west over three to four centuries along the caliphate's roads and courts.
+- **What this gives as a rate [calc l].** Contact first, then adoption where the crop out-yields what is grown, over
+  one to a few decades in a province once neighbours hold it, a front of the order of 5–20 km a year by land, faster
+  where a court or an empire carries it across a sea. As built: a crop's share of a province's people moves each year
+  by `production_crop_rate` (0.07) × contact × what is not yet held, contact being the mean share of its land
+  neighbours (weight 1), the best of the sea zones it fronts (0.5) and the best in its realm (0.3); a province not yet
+  holding it takes it up only in proportion to what the system it would open out-yields the one in use, and holds it
+  above half. A province alone beside one that holds it takes 15–35 years.
+- **Fishing.** A coral reef sustains about 5 t of fish a km² a year (Newton, Côté, Pilling, Jennings & Dulvy 2007,
+  *Current Biology* 17: 655–658 [S]); temperate inshore water a fraction of that [N l]. A day's fishing returns a few
+  thousand kcal over the search (Kelly 1995, *The Foraging Spectrum* [N]). As built: the ground is a belt 2 km off
+  each km of the province's coast (an island's shore at most 1.5 times a round island's of its true area), worth 0.024
+  rations a hectare, 2.5 times that on the reefs within 30° of the equator.
+- **Islands.** An island's people live on what its land and its reef carry: its crops and tree crops on the land, its
+  fish on the belt around it. The P1 floor `area_factor_min` held their capacity up before any fishing; it stays as
+  the job model's, and the fishing ground is added to the food.
+- **Foragers.** 0.05 to 2 people a km² (rich coasts and rivers the most) [N l]: the forager system's level is a
+  placeholder in that range, and a forager people's fish come from the coast as anyone's.
 
 ---
 
@@ -689,6 +736,15 @@ Read [R]:
   *American Economic Review* 74(1), 174–187 (§1.11).
 - Ó Gráda, C. (2005) "Markets and famines in pre-industrial Europe", *Journal of Interdisciplinary History* 36(2),
   143–166 (§1.11).
+- Ho, P.-T. (1955) "The introduction of American food plants into China", *American Anthropologist* 57: 191–201
+  (abstract and summaries; §1.13).
+- Newton, K., Côté, I. M., Pilling, G. M., Jennings, S. & Dulvy, N. K. (2007) "Current and future sustainability of
+  island coral reef fisheries", *Current Biology* 17: 655–658 (abstract; §1.13).
+
+Second hand for §1.13 [S]: McCann, J. C. (2005) *Maize and Grace: Africa's Encounter with a New World Crop,
+1500–2000* (reviews); Ho, P.-T. (1956) "Early-ripening rice in Chinese history", *EcHR* 9: 200–218 (abstract). From
+memory, not verified here [N]: Crosby (1972); Watson (1983); Goody (1971); Carney (2001); Nunn & Qian (2011); Kelly
+(1995).
 
 Second hand for §1.11–1.12 [S]: Bekar, C. T. (2019) "The persistence of harvest shocks in medieval England", *JEH*
 79(4) (abstract); Campbell, B. M. S. & Ó Gráda, C. (2011) *JEH* 71(4) 859–886 (abstract); Salter, G. (2023) "Risk
