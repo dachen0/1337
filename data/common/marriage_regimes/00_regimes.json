@@ -50,7 +50,7 @@
     "name": "Foragers", "color": "#8a7f5a", "order": 10, "household": "joint", "placeholder": true,
     "age0": 16, "single0": 0.01, "standard": 1.0, "service": 0.0, "remarriage": 0.8, "fertility": 0.19, "nursing": 0.8, "culling": 0.03,
     "where": [
-      { "religions": ["forager_traditional", "khoe_san_traditional", "ph_aboriginal_traditional", "ph_inuit_traditional", "ainu_religion", "siberian_shamanism"] },
+      { "religions": ["forager_traditional", "khoe_san_traditional", "ph_aboriginal_traditional", "oc_australian", "ph_inuit_traditional", "ainu_religion", "siberian_shamanism"] },
       { "religions": ["uralic_pagan"], "lat_min": 64 },
       { "cultures": ["andamanese", "semang", "aeta", "hadza_sandawe", "forest_foragers", "san"] },
       { "no_coordinates": true, "climates": ["tundra"] }
@@ -123,7 +123,7 @@
   "korean": {
     "name": "Korean", "color": "#b05a6a", "order": 30, "household": "joint", "placeholder": true,
     "age0": 17, "single0": 0.01, "standard": 1.0, "service": 0.05, "remarriage": 0.2, "fertility": 0.25, "nursing": 0.9, "culling": 0.01,
-    "where": [ { "religions": ["korean_buddhist"] } ],
+    "where": [ { "religions": ["korean_buddhist"] }, { "cultures": ["korean", "tamna"] } ],
     "sources": {
       "remarriage": "[U m] Joseon law from 1485 barred the sons of remarried widows from office; widow chastity was the elite's ideal",
       "rest": "placeholders between chinese and japanese; no infanticide assumed"
