@@ -505,3 +505,20 @@ that reach the whole province at the same rate for four centuries. It would need
 count after 1670. The population path (0.31-0.32 of 1337 at 1737 on the generated world, 0.70 at 1537 on Earth) is far
 below history's 0.85-1.4 and is not fitted: natural increase of 5.5-5.7 per 1,000 is the family system's, and the
 unemployment, famine and wage terms are small beside the plague's.
+
+### Sailed links (disease3, December 2026)
+
+Ships used to be linked to every coast within `max_voyage_days` at ship speed, whether anyone sailed there or not.
+`sailed_links` (disease_defines; off position `disease_sailed_links_enabled: false` in defines, a line in
+`WorldFixture.Landed` after round two) replaces that with what the simulation knows of sailing
+(`DiseaseSailing.cs`): the loads carried by sea between two ports' markets last month are the weight of the link
+(nothing carried, no link); coasting to ports on the same or a neighbouring sea zone within `coastal_voyage_days` at
+`coastal_share` of the port's own loads ([fit], no source for either); and `Simulation.ExtraVoyages`, a hook that
+ventures and the known world add sailings through (`Sailing(province, days, weight)`; no ventures are built here). The
+crossing time against how long the sickness lasts aboard is unchanged (`voyage_survival_days`). Fleets and armies by
+sea infect through the army route, as before. The number of ships still follows the port's trade.
+
+Measured on the globe, 20 years from 1337, seeds 1 and 2, before and after: the great pandemic reaches only Central Asia
+(1346 and 1340, Outside) and strikes 3-47 provinces there; nothing crosses an ocean by ship in either arm. The lesser
+epidemic reaches South America and Mesoamerica in 1340-1354 by the Reservoir route (stage 3's local flares, not ships),
+in both arms: that is stage 3's, and wants a rule about which places can flare, not a change to the ship links.
