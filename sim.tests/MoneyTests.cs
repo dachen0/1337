@@ -57,7 +57,8 @@ public class MoneyTests
     {
         // Golden hashes of the test world (seed 3) with markets on and money off, taken from the code before money
         // (main at 216bfcd: the default world there, with wages, assemblies, the climate over time, persons, know-how and armies by source on).
-        var sim = Simulation.NewGame(DataNoMoney, 3);
+        // Settlement (which landed after money) is off too: OffFrom switches off money and everything later.
+        var sim = Simulation.NewGame(GameData.Load(WorldFixture.WithDefines(w.Source, "{ " + WorldFixture.OffFrom("money") + " }")), 3);
         Assert.True(sim.MarketsOn);
         Assert.False(sim.MoneyOn);
         Assert.Null(sim.State.Money);
@@ -319,12 +320,18 @@ public class MoneyTests
     [Fact]
     public void LedgerOffChangesNothing()
     {
-        // Golden hashes of the default test world (money on, ledger off) taken at 15ede0a, before the ledger's code:
-        // every treasury write replaced by a ledger hook must do exactly what it did.
+        // Golden hashes of the default test world (money on, ledger off), from the code before the ledger: every
+        // treasury write replaced by a ledger hook must do exactly what it did. Taken at main bb16497 (everything on),
+        // and at 15ede0a (before settlement landed: settlement off here).
         Assert.False(w.Data.Defines.LedgerEnabled);
-        foreach (var (seed, start, end) in new[] { (3UL, "A784ADFEA0C2FEBD", "7B068AD7D47D9D21"), (7UL, "865F9156BB34723B", "71DD043F24ED4EE9") })
+        var noSettlement = GameData.Load(WorldFixture.WithDefines(w.Source, "{ " + WorldFixture.OffFrom("settlement") + " }"));
+        foreach (var (data, seed, start, end) in new[]
+                 {
+                     (w.Data, 3UL, "12CB4CDB283FFF32", "F086754587485EE0"), (w.Data, 7UL, "1217E3D86B7E79A9", "38E1F0E657397896"),
+                     (noSettlement, 3UL, "A784ADFEA0C2FEBD", "7B068AD7D47D9D21"), (noSettlement, 7UL, "865F9156BB34723B", "71DD043F24ED4EE9"),
+                 })
         {
-            var sim = Simulation.NewGame(w.Data, seed);
+            var sim = Simulation.NewGame(data, seed);
             sim.State.Version = 5;
             Assert.Equal(start, SaveGame.StateHash(sim.State));
             Days(sim, 800);

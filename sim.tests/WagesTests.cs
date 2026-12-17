@@ -88,7 +88,9 @@ public class WagesTests
         Assert.Equal(sim.D.LandFactorMax, sim.LandFactorAt(0.01), 12);
         // Over-full land: less per hand, down to the floor.
         Assert.True(sim.LandFactorAt(1.2) < 1);
-        Assert.Equal(sim.D.LandFactorMin, sim.LandFactorAt(100), 12);
+        // Wages alone floor it at land_factor_min; settlement's curve stops output growing past its ceiling instead.
+        if (sim.SettlementOn) Assert.Equal(sim.LandFactorAt(3) * 3, sim.LandFactorAt(100) * 100, 9);
+        else Assert.Equal(sim.D.LandFactorMin, sim.LandFactorAt(100), 12);
         // At the start the land is as full as in 1337: x = 1 everywhere.
         foreach (int p in Land(sim)) Assert.Equal(1, sim.LandPerHand(p), 6);
     }
@@ -276,7 +278,7 @@ public class WagesTests
         // same world), and the commands refuse.
         // Assemblies off too: they change every state; and know-how (on by default, agent/technique): that code had none.
         var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
-            "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, \"know_how_enabled\": false, \"armies_enabled\": false, \"money_enabled\": false }"),
+            "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, " + WorldFixture.LaterOff + " }"),
             "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)), 3); // persons off too: a shadow whose records are hashed
         Assert.False(sim.WagesOn);
         Assert.Null(sim.State.Wages);

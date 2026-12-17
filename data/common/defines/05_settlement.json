@@ -1,0 +1,86 @@
+// Land and settlement (sim/Systems/Settlement.cs; docs/design/settlement.md; numbers and sources in
+// docs/research/land_and_settlement.md and the design's "As built"). Needs wages (wages_enabled). Merged after
+// 04_wages.json; a mod can override single keys from its own file.
+{
+  "settlement_enabled": true,          // false: no land stocks; wages keep their own land in use and food margin; saves exactly as before
+
+  // Land at the start, shares of each province's area (arable / pasture / scrub / wood / waste, and the ploughable
+  // share). Farmland, forest and marsh are the design's (§1, from England c. 1300: 35% arable and 7% wood on the
+  // country's whole area, Broadberry et al. 2010 Table 1 with Rackham [unverified]; France 25%, Germany 30% wood,
+  // Williams 2003 [unverified]). The other terrains are stand-ins between them [calc], low confidence: the next
+  // version reads the earth world's regions_1337 (arable, forest) instead.
+  "settlement_land_use": {
+    "farmland":  { "arable": 0.55, "pasture": 0.22, "scrub": 0.05, "wood": 0.10, "waste": 0.08, "ploughable": 0.85 },
+    "plains":    { "arable": 0.45, "pasture": 0.25, "scrub": 0.07, "wood": 0.12, "waste": 0.11, "ploughable": 0.80 },
+    "forest":    { "arable": 0.15, "pasture": 0.10, "scrub": 0.07, "wood": 0.63, "waste": 0.05, "ploughable": 0.60 },
+    "hills":     { "arable": 0.22, "pasture": 0.35, "scrub": 0.10, "wood": 0.20, "waste": 0.13, "ploughable": 0.50 },
+    "mountains": { "arable": 0.08, "pasture": 0.40, "scrub": 0.10, "wood": 0.22, "waste": 0.20, "ploughable": 0.20 },
+    "marsh":     { "arable": 0.20, "pasture": 0.25, "scrub": 0.05, "wood": 0.03, "waste": 0.47, "ploughable": 0.40 },
+    "desert":    { "arable": 0.04, "pasture": 0.20, "scrub": 0.06, "wood": 0.00, "waste": 0.70, "ploughable": 0.08 },
+    "tundra":    { "arable": 0.01, "pasture": 0.12, "scrub": 0.05, "wood": 0.32, "waste": 0.50, "ploughable": 0.04 }
+  },
+  "settlement_month": 9,               // after the harvest, when next year's sowing is decided (design: September)
+
+  // Neglect (design §3). Arable is held down to half the 1337 hands per holding (longer fallows, doubled holdings);
+  // beyond that it is untenanted and 40% of it a year goes to rough grazing (tilled land is grass in 1–3 years,
+  // research table "reversion"). Pasture grazed by under 0.3 of the 1337 hands is left ungrazed and goes to scrub at
+  // 1/15 a year (10–20 years); scrub above its 1337 extent becomes wood at 1/40 a year (40–80 years). The 1337 scrub is
+  // kept by grazing and cutting (wood is v2).
+  "settlement_min_hands": 0.5,
+  "settlement_neglect": 0.4,
+  "settlement_ungrazed": 0.3,
+  "settlement_scrubbing": 0.0667,
+  "settlement_wooding": 0.025,
+
+  // Holdings in use, in arable hands: arable by quality plus pasture at a fifth of the hands a hectare (research
+  // table: labour per ha, pasture against arable 0.2, 0.1–0.3 [calc]). Quality q = 1 − 0.5 (arable / ploughable)²:
+  // the last land ploughed yields half (design §4, low confidence: Postan against Titow and Farmer; no regional
+  // series of yields on marginal land was found).
+  "settlement_pasture_hands": 0.2,
+  "settlement_pasture_goods": ["livestock", "wool", "horses"],   // land work on these goods is pasture (design §2)
+  "settlement_quality_fall": 0.5,
+
+  // Holders' choice (design §4). Target arable a* = arable₀ × (real wage / start)^−0.6 × (food price / wool price)^0.5:
+  // a wage of ×1.6 gives 0.75, England's arable by 1450 against 1300 (Broadberry et al. 2010 Table 1: 7.64 against
+  // 11.52 M acres is 0.66; Table 9: the pastoral share of farm output 47% → 70%) [calc]. Holders put vacant holdings to
+  // grass at up to 3% of the arable a year; tenanted land only under enclosure (v2). The guards keep a* within
+  // 0.5–1.5 of 1337. The design's grain-against-wool term (^0.5) is off in this version: the harvest's food price
+  // compares what is in hand with the normal ration, so the larger ration households grow where land is to spare
+  // reads as a glut and grain against wool fell to a fifth of its start within ten years of a plague in the test
+  // world, counting land a head a second time through the wage. It returns when food is priced against what
+  // households want (the production design, PLAN §5.15).
+  "settlement_wage_elasticity": -0.6,
+  "settlement_price_elasticity": 0.0,
+  "settlement_target_min": 0.5,
+  "settlement_target_max": 1.5,
+  "settlement_pastoral_good": "wool",
+  "settlement_price_memory": 0.3,      // this year's food price against the holders' running reckoning
+  "settlement_convert_max": 0.03,
+
+  // Reclamation (design §4): grass, scrub and wood back to the plough at 6, 35 and 110 labour-days a hectare (research
+  // table: 5–10, 20–50, 75–150 [calc]), the cheapest first. The days come from the unemployed (250 a year) and the
+  // slack season of hands beyond the 1337 holdings (60 a year): no job's output is lost to them. A stage is cleared
+  // while ten years of the new land's yield (the land's share, by its quality) repay its days at the day wage; at most
+  // 1% of the province's area a year (faster needs settlers, v2).
+  "settlement_days_grass": 6,
+  "settlement_days_scrub": 35,
+  "settlement_days_wood": 110,
+  "settlement_idle_days": 250,
+  "settlement_slack_days": 60,
+  "settlement_payoff_years": 10,
+  "settlement_pace_max": 0.01,
+
+  // Food a hand follows land a hand: households grow for the normal ration × (arable a head / 1337's)^0.6, never less
+  // than the normal ration. England: food a head ×1.48, ×1.27 and ×1.32 for arable a head ×1.52, ×1.57 and ×1.62 in
+  // the 1380s, 1420s and 1450s against 1300 (Broadberry et al. 2010 Tables 1, 16, 19; kilocalories a head from arable
+  // and animal food) [calc]: an elasticity of 0.58–0.70. This replaces wages' flat food_margin while settlement is on.
+  // The guard: at most twice the normal ration.
+  "settlement_food_elasticity": 0.6,
+  "settlement_food_margin_max": 1.0,
+
+  // Villages (design §11): 0.4 kha of arable a village in 1337 (north-west Europe 0.3–0.5 [unverified]); villages grow
+  // as hands per holding fall (survivors take over empty holdings), size × hands^−0.25, so villages empty faster than
+  // arable shrinks. Losses are deserted sites; gains refill them first.
+  "settlement_village_kha": 0.4,
+  "settlement_village_size": -0.25
+}

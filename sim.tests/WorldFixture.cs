@@ -1,3 +1,4 @@
+using System.Linq;
 using Sim.Data;
 using Sim.Generation;
 
@@ -65,6 +66,33 @@ public sealed class WorldFixture
     /// <summary>Assemblies, the climate over time, wages and money off: the world of realism's climate-off golden hashes.</summary>
     public GameData DataNoAssembliesNoClimateNoWages => dataNoAssembliesNoClimateNoWages ??= GameData.Load(NoPersons(WithFile(WithDefines(Source,
         "{ \"climate_enabled\": false, \"wages_enabled\": false, \"armies_enabled\": false, \"money_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff)));
+
+    /// <summary>
+    /// The systems that are on by default and came later than the golden pins, in the order they landed on main, each
+    /// with the defines member that switches it off. A new system adds its line here and nowhere else. Persons and
+    /// assemblies are switched off by files (PersonsTests.Off, AssembliesOff).
+    /// </summary>
+    static readonly (string Name, string Off)[] Landed =
+    {
+        ("know_how", "\"know_how_enabled\": false"),
+        ("armies", "\"armies_enabled\": false"),
+        ("money", "\"money_enabled\": false"),
+        ("settlement", "\"settlement_enabled\": false"),
+    };
+
+    /// <summary>All of them off: every test that pins an older hash appends this to its own switches.</summary>
+    public static readonly string LaterOff = OffFrom(Landed[0].Name);
+
+    /// <summary>
+    /// The named system and every one that landed after it, off: for a system's own "off, the state is as it was before
+    /// this system" test, whose pins were taken when the later ones did not exist.
+    /// </summary>
+    public static string OffFrom(string name)
+    {
+        int i = System.Array.FindIndex(Landed, x => x.Name == name);
+        if (i < 0) throw new System.ArgumentException($"no system '{name}' in WorldFixture.Landed");
+        return string.Join(", ", Landed.Skip(i).Select(x => x.Off));
+    }
 
     /// <summary>The source with one more defines file merged last.</summary>
     public static MemoryDataSource WithDefines(IDataSource src, string json)

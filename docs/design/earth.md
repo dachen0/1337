@@ -122,6 +122,34 @@ tributary's crown title a vassal title.
 Each region also writes `NOTES.md`: sources, what is uncertain, and judgement calls (for example how a contested
 area is assigned).
 
+## Resources file (added 16 December 2026; optional, one per region)
+
+Three gazetteers found the same gap: nothing in the schema carries deposits, goods of origin, crops or what passed
+as money, and all three wrote them as tables in `NOTES.md`. They matter now (PLAN §5.14: mines are the only source
+of new coin; §5.15: crops and works are what output is made of), so they get a file a program can read:
+`worlds/earth/src/<region>/resources_1337.json`, one object with four arrays. Every record has `"source"`: read,
+second hand, memory or estimate.
+
+- `deposits`: `{ "name", "lat", "lon", "kind": "gold|silver|copper|tin|iron|lead|salt|gems|pearls|…", "worked":
+  true|false|"unknown" (on 1 January 1337), "known": true|false (false: nobody had found it; it can be found),
+  "holder": TAG or people or null, "note" }`. The money design's ore fields (`money.md`, "The ledger", L10) are
+  built from these; a field that was not known in 1337 is on the map and unknown.
+- `goods`: `{ "good", "place" or "region", "note" }` for goods that came from particular places (cloves, nutmeg,
+  pepper, sandalwood, camphor, frankincense, amber, furs, cowries).
+- `crops`: `{ "region", "staples": [...], "animals": [...], "farming": "<system id from production.md §2>"?,
+  "note" }`: what was grown and kept there in 1337. Crops and animals not yet arrived are absent, and arrive only
+  when carried.
+- `money`: `{ "polity" or "region", "means": ["silver_coin", "gold_coin", "copper_cash", "paper", "cowries",
+  "cloth", "salt", "cacao", "silver_by_weight", "gold_dust", …], "mints": [place names], "note" }`. A region with
+  no coin says so; the ledger then opens its markets with none.
+
+`works` records in `regions_1337.json` carry a `place` (name or coordinates), a `kind` (`dyke`, `canal`,
+`irrigation`, `tank`, `terraces`, `reservoir`, `harbour`, `wall`), a `state` and a note, and are the starting
+works of the production design (§4).
+
+The India and South-East Asia gazetteers hold these as tables in their `NOTES.md` ("For money and production");
+a reconciliation pass converts them.
+
 ## Regions
 
 - **west**: British Isles, France, the Low Countries, Iberia.
@@ -147,13 +175,14 @@ globe, and a region without a gazetteer loads as a placeholder).
   the south, and a tag already in use keeps its holder, so that no existing world's tags move.) DEL
   Delhi stays defined by the south region: india adds its places and its governors east of 75°E as lordships.
 - **china**: China proper under the Yuan, with Yunnan and Liaodong. Fixed tag: YUA the Yuan.
-- **northeast**: Korea, Japan, the Ryukyus, the Jurchen lands and the Amur, Sakhalin and Ezo. Fixed tags: GOR
-  Goryeo, ASH the Ashikaga and the northern court, YOS the southern court at Yoshino.
+- **northeast**: Korea, Japan, the Ryukyus, the Jurchen lands and the Amur, Sakhalin and Ezo. Fixed tags: GRY
+  Goryeo (GOR is Gorizia, in the centre region), ASH the Ashikaga and the northern court, YOS the southern court at
+  Yoshino.
 - **inner_asia**: Mongolia, the eastern Chagatai lands and the Tarim east of 75°E, Tibet, the Hexi corridor's far
   side, Siberia east of 75°E. Fixed tags: SAK Sakya (Tibet), OIR the Oirats. YUA and CHA are defined elsewhere.
 - **seasia**: mainland and island South-East Asia with the Philippines and the Moluccas, and New Guinea's coast as
   peoples without states. Fixed tags: DAI Đại Việt, CMP Champa, KHM the Khmer, SUK Sukhothai, LAV Lavo, PIN Pinya,
-  HAN Hanthawaddy, MJP Majapahit, PAS Samudera-Pasai.
+  HAN Hanthawaddy, MJP Majapahit, SMP Samudera-Pasai (PAS is held by a polity of the centre region).
 - **africa_south**: Africa south of 10°N: the forest and savanna states of the west, the Congo basin, the Great
   Lakes, the Horn's south and the Swahili coast, the Zambezi and the plateau, Madagascar. Fixed tags: KIL Kilwa, MOG
   Mogadishu, ZIM Great Zimbabwe, BNN Benin, IFE Ife. ETH, MAL and the stage-1 Sahel polities stay with south.
@@ -204,8 +233,8 @@ the figure is a world setting that can be changed without touching the places.
   Saudeleur at Nan Madol) and Polynesia (the Tuʻi Tonga and the islands that paid them, Hawaiʻi, Aotearoa, Rapa
   Nui), and the uninhabited islands as empty land that can be found.
 
-Tags are chosen by each gazetteer's author and checked against every other region's before landing (323 are in
-use; `validate` refuses a duplicate). Asia east of 150°E (Kamchatka, Chukotka) goes to northeast.
+Tags are chosen by each gazetteer's author and checked against every other region's before landing; a tag
+already in use keeps its holder and the newcomer takes another. Asia east of 150°E (Kamchatka, Chukotka) goes to northeast.
 
 What stage 3 asks of the rules, each a named piece of work and none of it scripted:
 
