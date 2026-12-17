@@ -13,7 +13,8 @@ The document is in four parts:
 - **D.** Why the implementation stops at stage 0, and what stage 0 is.
 
 The generated tables are in [`architecture_graph/`](architecture_graph/). Every number below comes from them, or from a
-command given next to it, on `main` at e53f168.
+command given next to it, on `main` at e53f168. The one exception is the access lock, `access.json`, which is recorded on
+this branch's merge with `main` at 4b8bd46, so that `deps check` passes on it (D.1).
 
 ## Summary
 
@@ -55,7 +56,9 @@ command given next to it, on `main` at e53f168.
   Checking each access against a declaration doubles the loop's cost. Checking once per step costs nothing.
 - **Built here: stage 0.** The analyser, a recorder that checks it, and a lock file of every step's access at the grain
   of a system. `deps check` fails on a new cross-system read or write, a new implicit lag, a new cascade, or a new random
-  stream. It changes no simulation code and moves no hash.
+  stream. It changes no simulation code and moves no hash. On its first merge (war motives, D.1) it reported that a shadow
+  step meant to change nothing writes the coin ledger's, the realm's and the sea's saved arrays, through accessors that
+  create on read.
 
 ---
 
@@ -317,6 +320,15 @@ writes out.
 characters, commands, commitments, diplomacy, disputes, musters, realm, realm conflict, crown, succession, succession
 commands, risings, ties, ties start. This is the death–succession–business loop, and it is why the cascades reach
 everything.
+
+**Reads that write.** Lazy creation also hides inside accessors that are not called `Ensure`:
+
+- `Balance` (`MoneyLedger.cs:121`) calls `Store` (`:85`), which grows the ledger's saved balance arrays to hold the id
+  asked for.
+- `EnsureSea` (`Sea.cs:68`) resizes `SeaState.Zones` when it rebuilds its indexes.
+- `RealmOf` (`Realm.cs:93`) creates a country's realm record on first ask.
+
+A caller that only means to read can lengthen saved arrays. D.1 shows this mattering for a step meant to change nothing.
 
 ### A.8 Caches and stamps
 
@@ -1003,7 +1015,36 @@ That is stage 1 above. I stopped before it for three reasons.
 
 - `tools/Deps`: `analyse`, `record`, `lock`, `check`, `why`, `bench`, `lazy`, `hubs`, `callscc`, `core`, `sizes`,
   `keys`. Built with `dotnet build tools/Deps -c Release`.
-- `docs/design/architecture_graph/access.json`: the lock, at e53f168.
+- `docs/design/architecture_graph/access.json`: the lock, recorded on the merge with `main` at 4b8bd46.
+
+### D.1 The check on its first merge
+
+Merging `main` at 4b8bd46 brought in war motives stage 1: a shadow step, `war_stakes`, off by default, meant to log
+beside the present decision and change nothing. `deps check` against the lock recorded at e53f168 reported 97
+differences:
+
+- the new step;
+- the step's reads of 20 systems;
+- 73 new lags (13 on a day, 28 on the first of a month, 32 on the first of a year): the step runs last, and earlier steps read the money, realm and sea state it writes;
+- that it writes the state of three systems: money, realm and sea.
+
+Traced with `deps why`:
+
+- **The coin write is a read that writes:**
+  `WarShadowDay > WeighWar > ForecastProspect > … > CreditOffers > LenderCoinFor > CoinValue > Balance > Store`. `Store`
+  grows `CoinLedger.Crown` (and the other balance arrays) to hold the id asked for (`MoneyLedger.cs:85`–`97`).
+- **The sea write is the same pattern:** `OccasionsOf > WarCandidates > SeaNeighbours > EnsureSea > BuildSeaIndexes`
+  resizes `SeaState.Zones` (`Sea.cs:191`–`195`).
+- **So is the realm write:** `… > ProspectMoneyAndWorth > RealmOf` creates a country's `CountryRealm` record on first
+  ask (`Realm.cs:93`–`96`).
+
+Neither is a decision of the shadow. But if, on some day, the shadow is the first to ask for an id or a zone the arrays
+do not yet hold, the saved state with the shadow on differs from the state with it off. Then the shadow is not inert,
+in a way a test of one run would not show.
+
+That agent's own report gives the hashes on and off; I have not checked them. It is a candidate to read, found by the
+check on its first use. That is the kind of finding stage 0 exists to surface, and it was then recorded into the lock as
+`main`'s present access.
 - The tables of part A.
 
 ---
@@ -1048,7 +1089,9 @@ That is stage 1 above. I stopped before it for three reasons.
 - Climate's physics reads only its own state (A.4).
 - Hand reading of four candidate accidents (A.5) and three caches (A.8).
 - The hot loop's two layouts give identical results, timed on the globe (C.6).
-- `deps check` passes against its own lock.
+- `deps check` passes against its own lock, recorded on the merge with `main` at 4b8bd46.
+- On that merge: `validate` gives the start hashes `F523DB92398E17AB` (generated), `FCDD704EED69C352` (Earth) and
+  `A4FB69AF93F6C87F` (globe), the same as `main`'s. The CLI and the game build. No simulation code was changed.
 
 **Not measured:**
 
