@@ -1071,7 +1071,7 @@ It was then recorded into the lock as `main`'s present access.
 ## E. Stage 1: the schedule as data
 
 Done on `agent/architecture1`. Same calls in the same order: every start hash and long-run hash equal to `main`'s
-binary run beside it (E.7).
+binary run beside it (E.8).
 
 ### E.1 What changed
 
@@ -1172,7 +1172,7 @@ start-up checks to the order. The test runs in milliseconds; the analyser (about
 
 ### E.5 Lags and their words
 
-**Counts.** At module grain the order makes 1,022 lags: 608 of steps and 414 of handlers.
+**Counts.** At module grain the order makes 1,026 lags: 609 of steps and 417 of handlers.
 
 **Words.** Each lag carries one of these words:
 
@@ -1192,6 +1192,9 @@ reads, through `deps lags`. The verdict:
 | Meant | 175 | Held figures, by type:<br>• crowns' price and rent levels, credit lines and revenue;<br>• institutions' depth;<br>• the climate year (it turns before the harvest, as stated);<br>• the last harvest's figures and weather;<br>• land stocks and shares set after the harvest (as stated);<br>• the running ration;<br>• the month's prices, flows, threats and war scores;<br>• figures named for last month (`LastIncome`, `LastGross`);<br>• wages' land factor (commented as last month's on purpose), demand, expectations and serfdom;<br>• counts and the chronicle's records, read a day later.<br>Two are not lags in fact. `Ask.*` is a new object the writer builds to forecast, and the handler reads another. |
 | Unknown | 1 | **movement reads Sea:** `SeaZoneState.LeaderPresence` and `RivalPresence` (`Sea.cs:417`). Armies at sea march on yesterday's command of the zone; the fleets refresh it after them. A question for the sea's author. |
 | Suspect | 0 | |
+
+Since then, four more lags have their word. Disease's step and its three seeding events read the climate year, and
+they are declared Meant (E.7). That makes 179 Meant and 1 Unknown.
 
 **The remaining 846 lags are Unread.** [`unread_lags.md`](architecture_graph/unread_lags.md) lists them by the module
 read, so each owner has a list rather than a count. It is written by `deps lags --unread [--module M]`. Each line gives:
@@ -1226,7 +1229,9 @@ read. To give a lag a word, move its module from `Unread` to a `Lag` line. `deps
   constant, so it counts the write.
 - At run time nothing is written. The three lags it adds (succession, known_world and ai on KnownWorld) are declared
   Unread.
-- Stage 3 (lazy initialisers) is where accessors that can create stop doing it on read.
+- This is not a lazy initialiser: every reader passes `create: false` (`KnownWorldViews.cs:337`, `:464`). Splitting
+  the accessor into a finder and a creator would remove the three lags and change no hash. It is on the list for the
+  step before stage 3, with the initialisers.
 
 ### E.6 Merging a branch across this change
 
@@ -1275,7 +1280,54 @@ The open branches, as committed when this was written:
 | `church`, `justice`, `risings`, `hordes` | a step and a handler each |
 | `battles` | a step |
 
-### E.7 Verified
+### E.7 The review at merge: `deps check` by kind
+
+At the coordinator's request, `deps check` now prints its differences grouped by kind:
+
+- new steps or handlers;
+- new reads and new writes, each a module a step did not touch before;
+- new lags, by pair of steps, showing only the modules the pair gained;
+- new cascade reach;
+- new random streams;
+- what is gone.
+
+Each difference comes with the method that makes it:
+
+- for a read or a write, up to three of the module's fields, each with the line that touches it and the chain of calls
+  from the step;
+- for a lag, the fields with the reader's line and the writer's line;
+- for a cascade, the call that sets it off;
+- for a stream, the line that draws.
+
+A branch that leaves `access.json` as `main`'s gets its own review from `deps check`.
+
+For example, against the lock recorded before the disease carrier (2bd82b6):
+
+```
+New reads (a step reads a module it did not): 4
+  + day:disease reads Climate
+        ClimateState.Decade: in Yr at sim/Systems/Climate.cs:530, from DailyDisease > StepOutbreak > StepSplit > CarrierWindow > SeasonAnomaly > ClimateWinterTemp > Yr
+  ...
+New lags (a step reads what a later step of the same tick writes): 2
+  + month: disease < climate: Climate (it lagged already on Chronicle)
+        ClimateState.Decade [Climate]
+           read by disease: in Yr at sim/Systems/Climate.cs:530, from DailyDisease > ... > Yr
+           written by climate: in ClimateModel.Init at sim/Systems/Climate.cs:177, from MonthlyClimate > ClimateModel.Init
+```
+
+**That lag is real but held.** The carrier's window adds this year's anomaly (`SeasonAnomaly`, the climate year's
+`Winter` and `Summer`) to the month's normal temperature. The climate year changes once, on the first day of the
+harvest month, in the month's `climate` step. That step runs after the day's `disease` step and after the events. So
+on that one day a year:
+
+- disease, and a disease seeded that day, see the old year's anomaly;
+- from the next day they see the new one.
+
+It is not last month's anomaly. Movement, fleets and campaign have read the climate year the same way since before
+this change, and their lag is declared Meant. The four new ones are declared Meant with that note: an artefact of the
+order, removed when climate runs first (stage 2), as a one-day-a-year re-pin.
+
+### E.8 Verified
 
 Built from `main` at ddc5b4b and from this branch at its merge with it. Each run was done with each binary, side by side;
 every state hash was equal.

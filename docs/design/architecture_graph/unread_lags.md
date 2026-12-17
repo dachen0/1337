@@ -1,6 +1,6 @@
 # Lags without a word
 
-Written by `deps lags --unread` (tools/Deps) on `agent/architecture1` after its merge of `main` at ddc5b4b. These are the declared lags of [`sim/ScheduleAccess.cs`](../../../sim/ScheduleAccess.cs) that nobody has read yet, listed under the module read, so each module's owner has the list. Each line names the reader, the fields of the module it reads that a later step of the same tick writes, and those writers. To give a lag a word, see [architecture.md](../architecture.md), E.5. `deps lags --step S --module M --kind K` shows where each field is written and read.
+Written by `deps lags --unread` (tools/Deps) on `agent/architecture1` after its merge of `main` at 33b045b. These are the declared lags of [`sim/ScheduleAccess.cs`](../../../sim/ScheduleAccess.cs) that nobody has read yet, listed under the module read, so each module's owner has the list. Each line names the reader, the fields of the module it reads that a later step of the same tick writes, and those writers. To give a lag a word, see [architecture.md](../architecture.md), E.5. `deps lags --step S --module M --kind K` shows where each field is written and read.
 
 ```
 ## Realm: 55 lags without a word
@@ -823,9 +823,9 @@ Written by `deps lags --unread` (tools/Deps) on `agent/architecture1` after its 
    month:armies_monthly: no field it reads is written later (a lag of the module, not of a field); written later by ai
    event:CharacterYearly: CountryWave.Country, CountryWave.Disease, DiseaseState.Immune, DiseaseState.LastSeverity, DiseaseState.LastStart, DiseaseState.LastToll, DiseaseState.TownImmune, EpidemicState.Active and 3 more; written later by disease, wages, ai
    event:CharacterBirth: CountryWave.Country, CountryWave.Disease, DiseaseState.Immune, DiseaseState.LastSeverity, DiseaseState.LastStart, DiseaseState.LastToll, DiseaseState.TownImmune, EpidemicState.Active and 3 more; written later by disease, wages, ai
-   event:DiseaseIntroduction: CountryWave.ActiveOutbreaks, CountryWave.Country, CountryWave.Disease, CountryWave.Provinces, DiseaseState.FirstArrivalDay, DiseaseState.Immune, DiseaseState.LastSeverity, DiseaseState.LastStart and 8 more; written later by disease, wages, ai
-   event:DiseaseVoyage: CountryWave.ActiveOutbreaks, CountryWave.Country, CountryWave.Disease, CountryWave.Provinces, DiseaseState.FirstArrivalDay, DiseaseState.Immune, DiseaseState.LastSeverity, DiseaseState.LastStart and 8 more; written later by disease, wages, ai
-   event:DiseaseCaravan: CountryWave.ActiveOutbreaks, CountryWave.Country, CountryWave.Disease, CountryWave.Provinces, DiseaseState.FirstArrivalDay, DiseaseState.Immune, DiseaseState.LastSeverity, DiseaseState.LastStart and 7 more; written later by disease, wages, ai
+   event:DiseaseIntroduction: CountryWave.ActiveOutbreaks, CountryWave.Country, CountryWave.Disease, CountryWave.Provinces, DiseaseState.CarrierCountry, DiseaseState.CarrierTown, DiseaseState.FirstArrivalDay, DiseaseState.Immune and 10 more; written later by disease, wages, ai
+   event:DiseaseVoyage: CountryWave.ActiveOutbreaks, CountryWave.Country, CountryWave.Disease, CountryWave.Provinces, DiseaseState.CarrierCountry, DiseaseState.CarrierTown, DiseaseState.FirstArrivalDay, DiseaseState.Immune and 10 more; written later by disease, wages, ai
+   event:DiseaseCaravan: CountryWave.ActiveOutbreaks, CountryWave.Country, CountryWave.Disease, CountryWave.Provinces, DiseaseState.CarrierCountry, DiseaseState.CarrierTown, DiseaseState.FirstArrivalDay, DiseaseState.Immune and 9 more; written later by disease, wages, ai
    event:CompanyPay: CountryWave.Country, CountryWave.Disease, DiseaseState.Immune, DiseaseState.LastSeverity, DiseaseState.LastStart, DiseaseState.LastToll, DiseaseState.TownImmune, EpidemicState.Active and 3 more; written later by disease, wages, ai
 ## Finance: 10 lags without a word
    month:finance: CreditorRuin.Province, CreditorRuin.Severity, CrownFinance.Coin, CrownFinance.DefaultMemory, CrownFinance.Defaulter, CrownFinance.Defaults, CrownFinance.Establishment, CrownFinance.HouseholdArrears and 19 more; written later by ai

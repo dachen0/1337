@@ -6,7 +6,9 @@ namespace Deps;
 /// deps analyse [--root dir] [--out dir]: the static graph (docs/design/architecture.md, Part A).
 /// deps record [--root dir] [--out dir] [--world id] [--seed n] [--mods a,b]: the run-time recorder, checked against it.
 /// deps lock [--file path]: records every step's access at the grain of a system (docs/design/architecture_graph/access.json).
-/// deps check [--file path]: compares the access now with the record; exit 1 on any difference.
+/// deps check [--file path]: compares the access now with the record; exit 1 on any difference. The differences come by
+/// kind (new reads, writes, lags, cascade reach, streams; then what is gone), each with the field, the line and the chain
+/// of calls that makes it (Review.cs). On a branch that leaves access.json as main's, it is the branch's review at merge.
 /// deps declare [--owners]: rewrites sim/ScheduleAccess.cs (the declared access of the schedule) from the measurement,
 ///   keeping the owners of the shared tables' fields and the words and notes on lags; --owners adds owners it can propose.
 /// deps lags [--kind k] [--step s] [--module m] [--all]: the fields behind the lags, with where they are written and read.
