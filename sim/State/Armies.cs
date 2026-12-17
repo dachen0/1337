@@ -192,6 +192,9 @@ public sealed class CountryMuster
     public bool Consented = true;
     /// <summary>Days at war lately (grows a month at a time at war, fades at half that pace in peace): long wars breed companies.</summary>
     public int WarDays;
+    /// <summary>The crown keeps a household (it had one at the start, or formed or took one in since): one it loses
+    /// (beaten, starved, dismissed for debt) it re-forms when its budget carries it.</summary>
+    public bool KeepsHousehold;
 }
 
 /// <summary>Kinds of question the armies system puts to the player. Stored in saves: never renumber.</summary>

@@ -1085,6 +1085,7 @@ public sealed partial class Simulation
         country.Treasury -= HouseholdRecruitCost(k.Country, k.Men - now);
         if (k.Men == 0)
         {
+            CM(k.Country).KeepsHousehold = false;
             country.Manpower += h!.Men;
             RemoveArmy(h);
             return CommandResult.Done("The household is dismissed.");
@@ -1106,6 +1107,7 @@ public sealed partial class Simulation
         }
         h.Establishment = k.Men;
         h.Regiments = Math.Max(1, (int)Math.Ceiling(k.Men / (double)D.RegimentSize));
+        CM(k.Country).KeepsHousehold = true;
         ArmiesChanged();
         MusterVersion++;
         return CommandResult.Done($"The household is kept at {k.Men:N0} men.");
@@ -1414,6 +1416,7 @@ public sealed partial class Simulation
             a.Source = ArmySource.Household;
             a.PayRate = rate;
             a.Name = "Royal Household";
+            CM(c.Id).KeepsHousehold = true;
         }
         SeedCompanies();
         ArmiesChanged();
@@ -1445,6 +1448,7 @@ public sealed partial class Simulation
                 a.Source = ArmySource.Household;
                 a.PayRate = SourceRate(Compositions.Household);
                 a.Name = $"Host of {HouseName(l.House)}";
+                CM(country).KeepsHousehold = true;
                 continue;
             }
             var ans = new LordAnswer { Lord = l.Id, Men = men, Backing = 100, Turnout = 1 };

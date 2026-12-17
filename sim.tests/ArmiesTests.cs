@@ -64,11 +64,17 @@ public class ArmiesTests
         // Refusals with reasons; dismissing it returns the men to the pool.
         Assert.NotNull(sim.CannotKeepHousehold(c.Id, (int)sim.D.MinArmyMen - 1));
         Assert.NotNull(sim.CannotKeepHousehold(c.Id, (int)h.Establishment));
+        var copy = SaveGame.Load(w.Data, SaveGame.Serialize(sim), out _);
         double pool = c.Manpower;
         Assert.True(sim.Execute(new KeepHouseholdCmd(c.Id, 0)).Ok);
         Assert.Null(sim.HouseholdOf(c.Id));
         Assert.True(c.Manpower > pool);
-        // The AI re-forms a lost household at its capital when its peace budget carries one.
+        Assert.False(sim.MusterOf(c.Id).KeepsHousehold);
+        // The AI re-forms a household it lost (here: destroyed) at its capital when its peace budget carries one.
+        sim = copy;
+        c = sim.C(c.Id);
+        Assert.True(sim.MusterOf(c.Id).KeepsHousehold);
+        sim.RemoveArmy(sim.HouseholdOf(c.Id)!);
         sim.State.PlayerCountry = -1;
         for (int m = 0; m < 3 && sim.HouseholdOf(c.Id) == null; m++) Run(sim, 31);
         if (!sim.AtWarAny(c.Id) && sim.AiHouseholdMen(c.Id) > 0 && !sim.InFinancialStraits(c.Id))

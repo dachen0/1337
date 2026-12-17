@@ -545,6 +545,7 @@ public sealed partial class Simulation
             {
                 a.Source = ArmySource.Household;
                 a.Establishment = a.Men;
+                CM(a.Owner).KeepsHousehold = true;
                 a.SourceId = -1;
                 a.PayRate = SourceRate(Compositions.Household);
                 Mu.Stats.CompaniesStanding++;
