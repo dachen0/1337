@@ -113,6 +113,7 @@ public sealed partial class Simulation
             double all = row[o + RowTake], theta = all > 0 ? Math.Clamp(row[o + RowLandTake] / all, 0, 1) : 0;
             take = classTake * (theta * WS.Holdings[p * NB + b] + (1 - theta) * wgt);
         }
+        if (k == 1 && MerchantsOn) (made, take) = MerchantsIncome(p, b, row[o + RowMade + k], classTake, made, take); // W3 (WealthMerchants.cs): the margin is the merchants'
         double kept = made - take;
         if (b == 7) kept += row[o + RowTithe]; // the clergy live on the tithe, paid to them by the bands (TithePass)
         return (made, take, kept);
@@ -322,6 +323,8 @@ public sealed partial class Simulation
         LeasePass();
         LoansPass();
         Clearing();
+        if (MerchantsOn) FirmsMonth(); // wealth W3 (WealthFirms.cs): the named firms
+        if (GuildsOn) GuildsMonth(); // wealth W3 (WealthGuilds.cs): the guilds' January
         RecountCoin();
     }
 

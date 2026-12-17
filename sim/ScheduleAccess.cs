@@ -430,6 +430,7 @@ public static class Declared
             Reads: "Armies Assemblies Characters Climate Core Country Diplomacy Finance Game Harvest Markets "
             + "Military Money PopGroup Production Province Realm Settlement Structures Technique Wages Wealth",
             Writes: "Armies Money Realm Wealth",
+            Streams: new[] { "(a stream made on the spot: new Rng(key))" },
             Unread: "Armies Assemblies Characters Core Country Diplomacy Finance Game Harvest Markets Military Money "
             + "PopGroup Province Realm Structures Wages Wealth"),
         new("month:sea",

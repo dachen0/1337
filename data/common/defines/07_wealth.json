@@ -4,6 +4,77 @@
 // Off until measured; the mod wealth_bands_on turns it on (and with it the ledger). Merged after 05; a mod can override.
 {
   "wealth_bands": false,
+  // W3 part 1 (WealthMerchants.cs, design §22): the towns' merchants and masters, and trade that carries metal by
+  // weight where coin is not used. Off until measured; the mod wealth_merchants_on turns it on with the bands.
+  "wealth_merchants": false,
+  // The burghers' capital besides coin and grain. Every record of urban wealth lists land and houses, stock and tools,
+  // goods, coin and claims (docs/research/wealth_and_enterprise.md §1.1); houses and other real estate were 41-54% of
+  // taxable wealth in Konstanz 1418-60 and houses alone 49% in Oldenburg 1630 (Alfani, Gierok and Schaff, read there).
+  // Shops and tools: their income by stock capitalised at Allen's return on reproducible capital, about 9% in England
+  // in 1688 (NYUAD WP 2017-0002, read there; carried back to 1337, an assumption). The house: a year of the band's gross
+  // income, Britain's housing about one year of national income c. 1700 (Piketty 2014 from King and Petty, not read
+  // here) [assumption for a town house].
+  "burgher_capital_return": 0.09,
+  "burgher_house_years": 1,
+  // The named firms (worlds' 56_firms_*.json; WealthFirms.cs). A firm's capital is a stake in the stock in trade of
+  // the towns where it keeps a house, so none of the firms' metal is made: where its partners' capital is known
+  // (Bardi, Peruzzi), the stake is that capital over the towns' stock; where not, firm_rule_stake of each town's
+  // stock [assumption]. All firms of a town together hold at most firm_stake_cap of its stock [assumption: Florence
+  // had dozens of international companies and some 70-80 banks in the 1330s (Villani, via wealth_and_enterprise.md
+  // §6), so the named ones are not the whole trade].
+  "firm_stake_cap": 0.5,
+  "firm_rule_stake": 0.05,
+  // Deposits with the great banks earned 8-12% (the Medici's discrezione; wealth_and_enterprise.md §0 item 5 and §6,
+  // de Roover); the low end, as the Bardi and Peruzzi took deposits at about the same terms [assumption].
+  "firm_deposit_rate": 0.08,
+  // The share of the coin a lord would turn into plate that it deposits instead where a firm keeps a house at its
+  // seat's market [assumption: lords and churchmen were the depositors who brought the companies down in 1343-46,
+  // Hunt via wealth_and_enterprise.md §6; their share against plate is not measured].
+  "firm_deposit_share": 0.5,
+  // Deposits up to four times capital: the Medici's Rome branch in 1427 held about 100,000 florins of deposits
+  // against 25,000 of capital for the whole bank (de Roover, wealth_and_enterprise.md §0 item 9). The design's W3
+  // "wrong if" is ten times for years.
+  "firm_deposits_max": 4,
+  // A third of deposits kept in coin: Barcelona's Taula in 1433 held a third of its deposits as demandable
+  // (Roberds and Velde, wealth_and_enterprise.md §0 item 13) [assumption: a public bank's reserve for a private firm's].
+  "firm_reserve_share": 0.33,
+  // A firm whose coin and stock are worth less than its deposits for this many months in a row fails: its stock is sold
+  // to the merchants of its towns as they can pay, its coin shared among its depositors pro rata, and what is left of
+  // their deposits lost (Hunt via wealth_and_enterprise.md §6: the Peruzzi and Bardi failed in 1343-46 with "a decline in
+  // capital, ending in a run of depositors"; creditors recovered about 36% and 46%, unverified) [assumption for the
+  // months: a run is not modelled; part 3's claims and defaults replace this].
+  "firm_fail_months": 6,
+  // W3 part 2 (WealthGuilds.cs, design §5, §22): bodies of masters where the region's custom has them. Off until
+  // measured; the mod wealth_guilds_on turns it on with the bands. What both sides of the dispute agree existed
+  // (wealth_and_enterprise.md §4: Epstein JEH 1998, read; Ogilvie 2011/2019 via de Vries's review, read): an entry fee,
+  // a term of apprenticeship, favoured kin, a common chest, seats in town government, and entry eased after epidemics.
+  "wealth_guilds": false,
+  // The generated world has no coordinates: its one custom applies to every market town (a Latin-European stand-in).
+  // A world with coordinates replaces this list with boxes (worlds/*/common/defines/57_guilds_*.json).
+  "guild_customs": [
+    { "id": "latin_crafts", "name": "Craft guilds", "kind": "craft_guild",
+      "entry_fee_years": 1, "fee_kin_share": 0.1, "apprentice_years": 7, "council_share": 0.5, "status": "unverified",
+      "source": "Fee: entry fees averaged more than a year's income (Ogilvie via de Vries, read); kin: masters' kin paid low or no fees, the fee being a bond on trust (Epstein, read); term: seven years in England, terms varied between crafts (Epstein; Statute of Artificers 1563); council_share: an even split for a stand-in world [assumption]" }
+  ],
+  // A master's working life: a place falls vacant once in 25 years [assumption]; half of them go to masters' sons
+  // [assumption: kin networks kept skills in a trade, Epstein].
+  "guild_career_years": 25,
+  "guild_kin_share": 0.5,
+  // Governments lifted entry rules after epidemics (Epstein, read): a year in which a guild town's burghers fall by 15%
+  // counts as a plague; a council the guilds do not hold cuts the fee to a quarter for five years [assumption for the
+  // numbers]. Where the guilds hold the council, the fee stays (Ogilvie: guilds persisted by sharing rents with rulers).
+  "guild_plague_loss": 0.15,
+  "guild_plague_fee_cut": 0.25,
+  "guild_relief_years": 5,
+  // Fees are paid from the journeymen's coin, an entrant's savings and his kin's and fellows' loans, at most half of it in
+  // a year [assumption: a year's income is more than most journeymen held, Ogilvie; they borrowed, Epstein's kin networks].
+  "guild_fee_coin_share": 0.5,
+  // The chest: dues a small share of members' income, mutual aid to members' widows, the sick and burials (design §5.2;
+  // the shares are [assumption]).
+  "guild_dues_share": 0.01,
+  "guild_aid_share": 0.5,
+  // Guilds in towns whose burghers number at least 2,000 [assumption: the design's "a town above a size"].
+  "guild_min_burghers": 2,
   // Bands (design §1.2, D2). Campbell, "Benchmarking medieval economic development", EcHR 61 (2008), Table 17, England
   // c. 1290 (via docs/research/economy_lords_military.md §1): of households 16% substantial tenants and yardlanders at
   // £5–10 a year, 25% smallholders at £3, 39% cottagers, labourers and the poor at £2. Within the peasants: 0.20, 0.31,

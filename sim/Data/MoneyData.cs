@@ -90,6 +90,10 @@ public sealed class MetalRegion
     /// <summary>Whether its markets used coin in 1337 (false: coinless, docs/design/money.md L9: they open with no coin,
     /// pay their dues in kind, settle their trade in goods and keep no price level of their own). Read with the ledger only.</summary>
     public bool CoinUse = true;
+    /// <summary>Where coin is not used: the share of exchange paid in metal by weight (silver ingots, gold dust), which
+    /// gives such a market a price level of its metal and lets trade carry metal to and from it (wealth W3,
+    /// wealth_merchants; docs/design/wealth.md §9.4). 0: metal is no means of payment there, only a good.</summary>
+    public double WeightMu;
     public string Source = "";
 }
 
@@ -249,6 +253,7 @@ public static class MoneyData
                 if (!Range(l)) errors.Add($"{who}: {name} must be [min, max] with 0 <= min <= max");
             if (f.Prior < 0 || !double.IsFinite(f.Prior)) errors.Add($"{who}: prior must be zero or more");
         }
+        WealthDefinesCheck.ResolveFirms(d, Place, Need); // wealth W3: the named firms' places
         foreach (var n in g.BullionNodes.All)
         {
             string who = $"bullion node '{n.Id}'";

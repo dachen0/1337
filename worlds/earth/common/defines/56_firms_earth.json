@@ -1,0 +1,29 @@
+// The named firms of 1337 (wealth W3, sim/Systems/WealthFirms.cs; docs/design/wealth.md §6, §22). Read with
+// wealth_merchants only. Capital in gold at 1337 prices: 1 gold = £35 of 1340 (05_money.json) and 1 florin = 3s
+// (Villani's 900,000 florins = £135,000, Hunt 1990 n. 4, via Wikipedia "Compagnia dei Bardi"), so 233 florins a gold.
+// Capital 0: not known, by rule (a stake of firm_rule_stake in the stock in trade at each of its towns). Where no firm is named, the
+// merchants of a market town stand as the firm (WealthMerchants.cs).
+{
+  "firms": [
+    { "id": "bardi", "name": "the Bardi company", "kind": "compagnia", "seat": "Firenze",
+      "branches": ["Barcelona", "Seville", "Palma", "Paris", "Avignon", "Nice", "Marseille", "London", "Bruges", "Constantinople", "Rhodes", "Famagusta", "Jerusalem"],
+      "capital": 643, "capital_status": "unverified",
+      "source": "about 50% larger than the Peruzzi (Hunt and Murray, A History of Business in Medieval Europe, pp. 104-5, via Wikipedia 'Compagnia dei Bardi'): 150,000 florins; branches as Wikipedia 'Bardi family' lists them (from 'History of Banking', no year); failed 1344-46" },
+    { "id": "peruzzi", "name": "the Peruzzi company", "kind": "compagnia", "seat": "Firenze",
+      "branches": ["London", "Bruges", "Paris", "Avignon", "Rhodes"],
+      "capital": 429, "capital_status": "unverified",
+      "source": "more than 100,000 florins of capital, about 100 factors, fifteen branches in the 1330s (Wikipedia 'Peruzzi'; research trade.md); the branches the article names, the other ten not; failed 1343" },
+    { "id": "acciaiuoli", "name": "the Acciaiuoli company", "kind": "compagnia", "seat": "Firenze",
+      "branches": ["Napoli", "Avignon", "Rhodes"],
+      "capital": 0, "capital_status": "design",
+      "source": "third of the great companies, branches 'from Greece to Western Europe', failed 1345 without lending to Edward III (Wikipedia 'Acciaioli family'; Hunt via research wealth_and_enterprise.md); capital not found; Naples, Avignon and Rhodes [memory, unverified]" },
+    { "id": "lubeck_hanse", "name": "the merchants of Lübeck", "kind": "hanse", "seat": "Lübeck",
+      "branches": ["London", "Bruges", "Bergen", "Novgorod"],
+      "capital": 0, "capital_status": "design",
+      "source": "the Hanse's merchants kept Kontore abroad with privileges, courts and warehouses (research wealth_and_enterprise.md §4, not Ogilvie 2011): London's Steelyard, Bruges, Bergen and Novgorod's Peterhof [memory]; firms were partnerships of a few merchants, no capital found" },
+    { "id": "karimi", "name": "the Karimi merchants", "kind": "karimi", "seat": "Cairo",
+      "branches": ["Alexandria", "Qus", "Aydhab", "Aden"],
+      "capital": 0, "capital_status": "design",
+      "source": "Egypt's spice merchants of the Red Sea trade with Yemen, at times lenders to the Mamluk state, restricted under Barsbay 1422-38 (Labib, Ashtor 1956, Fischel 1958, as cited in Sato's review, MSR 2006, not read); gazetteer red_sea_trade (Aden, Aydhab, Cairo, Alexandria); no capital found" }
+  ]
+}

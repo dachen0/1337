@@ -74,6 +74,11 @@ public static class WealthUi
                          $"Makes {Ui.F(v.Gross, 2)} gold a month and keeps {Ui.F(v.Kept, 2)} after rent, tithe and tax; " +
                          $"wants to spend {Ui.F(v.Want, 2)} (its class's expected standard).\n" +
                          $"Coin {Ui.F(v.Coin, 2)} gold, grain {Ui.F(g, 2)}, land {Ui.F(l, 1)}; owes {Ui.F(v.Debt, 2)} in arrears and loans" +
+                         (sim.MerchantsOn && v.Band is >= 3 and <= 5 && sim.BurgherCapital(p, v.Band) is { Total: > 0 } k
+                             ? $"\nOf the land column, its capital: stock in trade {Ui.F(k.Stock, 1)}, shop and tools {Ui.F(k.Shop, 1)}, house {Ui.F(k.House, 1)}." : "") +
+                         (sim.GuildsOn && v.Band is 3 or 4 && sim.GuildOfTown(p) is >= 0 and var gi && sim.GuildAt(gi) is { } gs
+                             ? $"\nThe town's guild ({sim.Data.Defines.GuildCustoms[gs.Custom].Name}): a journeyman pays {Ui.F(sim.GuildFeeAHead(gi), 3)} gold to become a master" +
+                               (gs.Relief > 0 ? $", eased for {gs.Relief} more years after a plague" : "") + $"; the guild {(gs.Council ? "holds" : "does not hold")} the council; its chest {Ui.F(sim.GuildChest(gi), 1)} gold." : "") +
                          (v.Lent > 0 ? $", is owed {Ui.F(v.Lent, 2)} in village loans." : ".");
             cells.Add(Ui.Row(3, Ui.Swatch(BandColors[v.Band], 10), Ui.Text(Capital(v.Name), 0, null, tip)));
             cells.Add(Ui.Text($"{Ui.F(v.People, 1)}k"));

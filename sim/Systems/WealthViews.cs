@@ -99,6 +99,7 @@ public sealed partial class Simulation
         var w = WS;
         double level = Math.Max(1e-12, MarketLevel(MarketOf(p)));
         double land = b is 1 or 2 ? OwnHeld(p, b) * PeasantLandPrice(p) : b == 5 ? w.Leased[p * 2] * PeasantLandPrice(p) : 0;
+        if (MerchantsOn && b is >= 3 and <= 5) land += BurgherCapital(p, b).Total; // W3 (WealthMerchants.cs): stock, shop and tools, the house
         return (BandCoin(p, b) / level, w.Grain[p * NS + b] * GrainValue(p), land);
     }
 
@@ -140,5 +141,7 @@ public sealed partial class Simulation
         foreach (var ln in w.Loans)
             if (ln.Creditor == ln.Debtor || ln.Principal < -1e-9 || ln.Interest < -1e-9 || ln.Province < 0 || ln.Province >= n || ln.Creditor >= NB || ln.Debtor >= NB)
                 bad($"wealth: loan in {ln.Province} from band {ln.Creditor} to {ln.Debtor}: {ln.Principal} + {ln.Interest}");
+        if (w.Firms != null) CheckFirms(w.Firms, bad); // wealth W3 (WealthFirms.cs)
+        if (w.Guilds != null) CheckGuilds(w.Guilds, bad); // wealth W3 (WealthGuilds.cs)
     }
 }

@@ -1,0 +1,5 @@
+// Wealth W1 and W3 part 1 on (docs/design/wealth.md §15, §22).
+{
+  "wealth_bands": true,
+  "wealth_merchants": true
+}

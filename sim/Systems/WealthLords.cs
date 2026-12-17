@@ -73,6 +73,7 @@ public partial class Simulation
         if (surplus <= 0) return;
         double show = surplus * D.LordShowShare, plate = surplus - show;
         if (show > 0) { PayBands(lord, seat, MoneyCause.ShowBuilding, show, 4, 3, home); Flow(LordFlow.Show, show); }
+        if (plate > 0 && MerchantsOn) plate -= DepositFrom(l, plate * D.FirmDepositShare); // wealth W3 (WealthFirms.cs): deposited where a firm keeps a house
         if (plate > 0)
         {
             double fashion = plate * D.GoldsmithFashionShare, lv = Math.Max(1e-12, HolderLevel(lord));
@@ -102,7 +103,7 @@ public partial class Simulation
     double LordNet(Lord l)
     {
         var lord = Holder.Lord(l.Id);
-        return (CoinValue(lord) + CoinValue(Holder.Plate(l.Id))) / Math.Max(1e-12, HolderLevel(lord)) - OwedBy(lord);
+        return (CoinValue(lord) + CoinValue(Holder.Plate(l.Id))) / Math.Max(1e-12, HolderLevel(lord)) - OwedBy(lord) + (MerchantsOn ? LordDeposits(l.Id) : 0);
     }
 
     void Flow(int k, double x)

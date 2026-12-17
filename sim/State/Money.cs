@@ -108,6 +108,17 @@ public sealed class CoinLedger
     /// <summary>Wealth W1: the lordships' plate and jewels by lord × 2 + metal (WealthLords.cs); absent until a lord buys plate.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double[]? Plate;
+    /// <summary>Wealth W3: the named firms' metal [firm × 2 + metal] (WealthFirms.cs); null until they open.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double[]? Firm;
+    /// <summary>Wealth W3: each firm's seat (province), so that the ledger prices a firm's coin without the wealth state.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int[]? FirmSeat;
+    /// <summary>Wealth W3: the guilds' chests [guild × 2 + metal] and their towns (WealthGuilds.cs); null until they open.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double[]? Guild;
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int[]? GuildTown;
     /// <summary>Per market: gold's price in silver against the reference ratio (1 = gold_silver_ratio), and the
     /// market's opening silver and gold (the quantity rule moves the ratio with each metal's stock against these).</summary>
     public double[] Ratio = Array.Empty<double>(), Opening = Array.Empty<double>();

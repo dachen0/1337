@@ -46,6 +46,62 @@ public sealed class WealthState
     public double[] LordFlows = Array.Empty<double>();
     /// <summary>[lord]: its coin and plate less debts at its last reckoning (LordFlow.Saved).</summary>
     public double[] LordNetLast = Array.Empty<double>();
+    /// <summary>Wealth W3: the named firms (WealthFirms.cs), by ledger holder id; null until they open.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public List<FirmState>? Firms;
+    /// <summary>Wealth W3: the guilds (WealthGuilds.cs), by ledger holder id; null until they open.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public List<GuildState>? Guilds;
+    /// <summary>Wealth W3: the guilds' seed, for their keyed draws (the councils), taken when they open.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public ulong GuildSeed;
+}
+
+/// <summary>A town's body of masters (wealth W3 part 2, WealthGuilds.cs): its chest is in the ledger (HolderKind.Guild).</summary>
+public sealed class GuildState
+{
+    /// <summary>The town (province) and its custom (index into guild_customs).</summary>
+    public int Town = -1, Custom;
+    /// <summary>Whether the guild holds the town's council (it then keeps entry as it is after a plague).</summary>
+    public bool Council;
+    /// <summary>Years left of entry eased after a plague (the fee cut), and the burgher class's size last January (thousands).</summary>
+    public int Relief;
+    public double LastSize;
+    /// <summary>Since the opening: people who became masters by the fee and as masters' sons, and journeymen who had served
+    /// their term and found no place or could not pay, counted each year they waited (thousands); fees, dues and aid (gold
+    /// at 1337 prices); plagues seen.</summary>
+    public double Entered, Sons, Refused, Fees, Dues, Aid;
+    public int Plagues;
+}
+
+/// <summary>A named firm (wealth W3, WealthFirms.cs): its coin is in the ledger (HolderKind.Firm, id its index).</summary>
+public sealed class FirmState
+{
+    public string Id = "";
+    /// <summary>The seat (the partners' town) and the branches, provinces.</summary>
+    public int Seat = -1;
+    public int[] Branches = Array.Empty<int>();
+    /// <summary>The partners' capital at the opening (gold at 1337 prices): the value of its stake in the stock in trade then.</summary>
+    public double Capital;
+    /// <summary>Deposits by lord (claims on the firm, gold at 1337 prices, interest credited monthly).</summary>
+    public List<FirmDeposit> Deposits = new();
+    /// <summary>[seat, then each branch]: the firm's share of the stock in trade at that town's market (the merchants'
+    /// band holds the rest), and so of the merchants' margin there.</summary>
+    public double[] Stake = Array.Empty<double>();
+    /// <summary>Since the opening (gold at 1337 prices): margin earned, interest due on deposits (paid in coin or added
+    /// to them), deposits taken and repaid, stock bought and sold (from and to the merchants of its towns), dividends
+    /// paid, deposits lost by its creditors when it failed.</summary>
+    public double Earned, Interest, Deposited, Repaid, Bought, Sold, Dividends, WrittenOff;
+    /// <summary>Months in a row that its coin and stock have been worth less than its deposits.</summary>
+    public int Insolvent;
+    /// <summary>The day it failed (its stock sold and its coin shared among its depositors), or -1.</summary>
+    public int FailedDay = -1;
+}
+
+public sealed class FirmDeposit
+{
+    public int Lord;
+    public double Principal;
 }
 
 /// <summary>A village loan: what a band owes another band of the same province (gold at 1337 prices).</summary>

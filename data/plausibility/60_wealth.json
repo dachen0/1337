@@ -8,7 +8,7 @@
       "target": null, "min": 0.01, "max": 0.15, "confidence": "low",
       "source": "Design §15 W1 'Wrong if' coin above 15% or below 1% of wealth; England's coin 0.2–0.4 of a year's output against wealth of 5–7 years' output: 3–7% (wealth_and_enterprise.md §1.2 [calc])" },
     { "id": "wealth.peasant_vs_burgher_coin", "group": "Wealth", "unit": "×",
-      "description": "Peasants' coin a head against burghers' in market-town provinces",
+      "description": "Peasants' coin a head against burghers' in market-town provinces (median over market-town years)",
       "target": null, "min": 0.0, "max": 1.0, "confidence": "low",
       "source": "Design §15 W1 'Wrong if' peasants' coin per head above burghers' in a town province" },
     { "id": "wealth.rural_urban", "group": "Wealth", "unit": "×",
@@ -46,6 +46,19 @@
     { "id": "wealth.lords_income_spent", "group": "Wealth", "unit": "share",
       "description": "Share of the lords' income spent, realised: one less what their half-years left in coin and plate net of debts, over the income (debts written off count as spent)",
       "target": 0.92, "min": 0.85, "max": 1.0, "confidence": "low",
-      "source": "The aristocracy spent about £500,000 a year (Dyer 1989 ch. 3, summary) of some £541,350 landlords' income c.1310 (Campbell 2005 via Munro's handout; with tithe, a wider class) [calc: 92%]; the range is a judgement" }
+      "source": "The aristocracy spent about £500,000 a year (Dyer 1989 ch. 3, summary) of some £541,350 landlords' income c.1310 (Campbell 2005 via Munro's handout; with tithe, a wider class) [calc: 92%]; the range is a judgement" },
+    { "id": "wealth.merchants_income_share", "group": "Wealth", "unit": "share",
+      "description": "The merchants' and rentiers' band's gross income, with the named firms' margin, against all the bands' (wealth W3, wealth_merchants)",
+      "target": null, "min": 0.02, "max": 0.12, "confidence": "low",
+      "source": "Gregory King 1688: merchants and traders by sea 10,000 families, £2.4m (york.ac.uk/depts/maths/histstat/king.htm, read), against England's income of about £43.5m [not read here]: 5.5%; with shopkeepers and tradesmen £1.8m, 10%. 1337 less commercial, and the band holds rentiers as well [assumption for the range]" },
+    { "id": "wealth.deposits_to_capital", "group": "Wealth", "unit": "×",
+      "description": "The named firms' deposits against their capital (wealth W3, wealth_merchants)",
+      "target": null, "min": 0.0, "max": 4.0, "confidence": "low",
+      "source": "Deposits ÷ capital at a great bank's main branch up to 4: the Medici in Rome, 1427, about 100,000 florins of deposits against 25,000 of capital (de Roover, wealth_and_enterprise.md §0 item 9; design §10). Wrong if ten times for years (design W3)" },
+    { "id": "wealth.guild_masters_share", "group": "Wealth", "unit": "share",
+      "description": "Masters in guild towns against masters in all market towns (wealth W3, wealth_guilds)",
+      "target": null, "min": 0.2, "max": 0.95, "confidence": "low",
+      "source": "A majority of London's adult men were freemen of a company in the 1500s (Rappaport, not read); a minority of a big town's masters by the 1700s, Vienna 1736 32% enrolled (Epstein, read; wealth_and_enterprise.md §4); in 1337 guilds only in towns of regions that had them, so the share is below one [assumption for the range]" }
+  
   ]
 }

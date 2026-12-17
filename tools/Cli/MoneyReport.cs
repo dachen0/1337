@@ -197,6 +197,78 @@ static class MoneyReport
                               $"; plate held {sim.PlateHeld():F0}");
         var (nc, mcoin, bcoin) = sim.CoinlessCoin();
         if (nc > 0) Console.WriteLine($"        coinless markets {nc}: their markets' coin {mcoin:F4}, their bands' coin {bcoin:F4}");
+        if (nc > 0) // where coin is not used, the metal held by region (markets and bands; value with gold at each market's price in silver)
+            Console.WriteLine("        stranded metal by region: " + string.Join("; ", sim.CoinlessMetalByRegion().Select(kv =>
+                $"{kv.Key} {kv.Value.Markets} markets {kv.Value.Value:F0} (gold {kv.Value.Gold:F1})")));
+        if (sim.WeightFlows.Count > 0)
+        {
+            // Metal by weight across the edges of the coinless regions since the run began (trade paid by weight, bullion
+            // carried, and W1's rule when it runs): out of each coinless region by destination, and in.
+            foreach (var region in sim.WeightFlows.Keys.SelectMany(k => new[] { k.From, k.To }).Distinct().Where(r => sim.Data.Defines.MetalRegions.Any(x => x.Id == r && !x.CoinUse)).ToList())
+            {
+                var outs = sim.WeightFlows.Where(kv => kv.Key.From == region).Select(kv => $"{kv.Key.To} {kv.Value.Value:F0} (gold {kv.Value.Gold:F1})");
+                var ins = sim.WeightFlows.Where(kv => kv.Key.To == region).Select(kv => $"{kv.Key.From} {kv.Value.Value:F0} (gold {kv.Value.Gold:F1})");
+                Console.WriteLine($"        metal out of {region} since the start: " + string.Join("; ", outs) + "; in from " + string.Join("; ", ins));
+            }
+        }
+        if (sim.FirmCount > 0)
+        {
+            // The named firms (WealthFirms.cs): capital paid in, coin, deposits; since the opening, margin earned, interest credited, dividends.
+            var firms = new List<string>();
+            double cap = 0, dep = 0;
+            for (int i = 0; i < sim.FirmCount; i++)
+            {
+                var f = sim.FirmAt(i)!;
+                cap += f.Capital; dep += sim.FirmDeposits(i);
+                firms.Add($"{f.Id} capital {f.Capital:F0} stock {sim.FirmStock(i):F0} coin {sim.FirmCoin(i):F0} deposits {sim.FirmDeposits(i):F0} ({f.Deposits.Count} lords) earned {f.Earned:F0} interest {f.Interest:F0} dividends {f.Dividends:F0}"
+                    + (f.FailedDay >= 0 ? $" FAILED {new Sim.Date(f.FailedDay)} (lost {f.WrittenOff:F0})" : ""));
+            }
+            Console.WriteLine($"        firms (deposits/capital {dep / Math.Max(1e-9, cap):F2}): " + string.Join("; ", firms));
+        }
+        if (sim.GuildCount > 0)
+        {
+            // The guilds (WealthGuilds.cs): how many, held councils, masters' share in their towns, entry since the opening.
+            double entered = 0, sons = 0, refused = 0, fees = 0, aid = 0, chest = 0, s4 = 0, s4g = 0, pr = 0, prg = 0;
+            int council = 0, plagues = 0, relief = 0;
+            for (int i = 0; i < sim.GuildCount; i++)
+            {
+                var g = sim.GuildAt(i)!;
+                entered += g.Entered; sons += g.Sons; refused += g.Refused; fees += g.Fees; aid += g.Aid; chest += sim.GuildChest(i);
+                double prem = sim.GuildPremium(i);
+                pr += prem;
+                if (g.Council) { council++; s4g += sim.State.Money!.Wealth!.People[g.Town * Sim.State.WealthState.Bands + 4]; prg += prem; }
+                plagues += g.Plagues;
+                if (g.Relief > 0) relief++;
+                s4 += sim.State.Money!.Wealth!.People[g.Town * Sim.State.WealthState.Bands + 4];
+            }
+            var (gm, am) = sim.GuildMasters();
+            Console.WriteLine($"        guilds {sim.GuildCount} ({council} hold the council, {relief} easing entry now; plagues seen {plagues}): masters' share in their towns {s4 / sim.GuildCount:F3} (where the guild holds the council {s4g / Math.Max(1, council):F3}, elsewhere {(s4 - s4g) / Math.Max(1, sim.GuildCount - council):F3}; a master's income a head against a journeyman's {prg / Math.Max(1, council):F2} and {(pr - prg) / Math.Max(1, sim.GuildCount - council):F2}), "
+                + $"masters in guild towns {gm / Math.Max(1e-9, am):P0} of all; since the start {entered:F1}k entered by the fee, {sons:F1}k sons, {refused:F1}k journeyman-years waiting with the term served; fees {fees:F0}, aid {aid:F0}, chests {chest:F0}");
+        }
+        if (sim.LedgerOn)
+        {
+            // Gold by weight held in the Maghrib and in Egypt (markets and bands), where the Sahel's gold is to arrive.
+            double Held(Func<double, double, bool> inBox)
+            {
+                double gsum = 0;
+                var mm = sim.State.Money!.Markets;
+                for (int m = 0; m < mm.Count; m++)
+                {
+                    var pr = sim.Map.Provinces[mm[m].Town];
+                    if (pr.Lat is not double la || pr.Lon is not double lo || !inBox(la, lo)) continue;
+                    gsum += sim.Balance(Holder.Market(m), Metal.Gold);
+                }
+                if (sim.WealthOn)
+                    for (int p = 0; p < sim.Map.Count; p++)
+                    {
+                        var pr = sim.Map.Provinces[p];
+                        if (pr.Sea || pr.Lat is not double la || pr.Lon is not double lo || !inBox(la, lo)) continue;
+                        for (int b = 0; b < WealthState.Bands; b++) gsum += sim.Balance(Holder.Band(p, b), Metal.Gold);
+                    }
+                return gsum;
+            }
+            Console.WriteLine($"        gold by weight held: the Maghrib {Held((la, lo) => la is >= 27 and <= 38 && lo is >= -10 and <= 12):F1}, Egypt {Held((la, lo) => la is >= 22 and <= 32 && lo is >= 25 and <= 36):F1}");
+        }
         double Y(int k)
         {
             double s = 0;
