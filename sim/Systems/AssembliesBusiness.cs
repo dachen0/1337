@@ -243,7 +243,8 @@ public sealed partial class Simulation
             if (a.Grant && p.Condition) b.Add("Gold added to the grant", PetitionGold(p));
             if (!a.Grant) b.Note("The estates remember the refusal at the next ask");
         }
-        return new CommandPreview(a, a.Grant ? $"Grant {name}" : $"Refuse {name}", b, CannotAnswerPetition(a));
+        string what = p != null ? name.ToLowerInvariant() : name;
+        return new CommandPreview(a, a.Grant ? $"Grant the petition: {what}" : $"Refuse the petition: {what}", b, CannotAnswerPetition(a));
     }
 
     /// <summary>The estates' answer in a sentence (as told to the realm).</summary>
