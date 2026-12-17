@@ -41,6 +41,7 @@ static class ProductionReport
         sim.CropTakenUp += (p, c, yr) => { string k = sim.Data.CropDefs[c].Id; taken[k] = taken.GetValueOrDefault(k) + 1; };
         int start = sim.Date.Year;
         if (opts.TryGetValue("trace", out var tr)) { Trace(sim, tr, years); return 0; }
+        if (opts.TryGetValue("track", out var tk)) { Track(sim, tk, years, opts.TryGetValue("track-n", out var tn) ? int.Parse(tn) : 3); return 0; }
         if (opts.ContainsKey("wage-terms")) { WageTerms(sim, years); return 0; }
         var (names, of) = PopAccountReport.Regions(sim);
         var first = new double[names.Length + 1, 4]; // ration × people, people over the first ten years, then the first year (England last)
@@ -171,6 +172,58 @@ static class ProductionReport
                 Console.WriteLine($"{sim.Date}  {p,5} {F(sim.SeedStock(p), 2),7} {F(sim.State.Production?.Sown[p] ?? 0, 2),5} {F(ps.Food, 2),8} {F(ps.Stores, 2),7} {F(ps.Ration, 2),6} {F(ps.Harvested, 2),9} {F(ps.NormalHarvest, 2),7} {F(sim.TotalPop(p), 2),6}");
             }
         }
+    }
+
+    /// <summary>
+    /// --track auto|p,p,…: year by year, read at each province's own harvest: its yield, harvest against normal, the herd
+    /// (livestock units against what the land carries), the teams (oxen, horses), the draught's customary days, the
+    /// ration, price and hunger, the beasts eaten in famine and the famine's deaths. "auto" picks the provinces with the
+    /// most famine harvests in the run (ties by people); a list gives the same provinces to another run.
+    /// </summary>
+    static void Track(Simulation sim, string which, int years, int count)
+    {
+        int n = sim.Map.Count, k = sim.Data.Beasts.Count, start = sim.Date.Year;
+        int Kind(string id) { for (int i = 0; i < k; i++) if (sim.Data.Beasts[i].Id == id) return i; return -1; }
+        int ox = Kind("oxen"), horse = Kind("horses"), cattle = Kind("cattle"), sheep = Kind("sheep_goats");
+        double Head(int p, int i) => i >= 0 ? sim.Beasts(p, i) : 0;
+        double Eaten(int p) { var log = sim.HerdAcct; if (log == null) return 0; double e = 0; for (int i = 0; i < k; i++) e += log.FamineEaten[p * k + i]; return e; }
+        var rows = new List<(int P, string Line)>();
+        var famine = new int[n];
+        var eaten0 = new double[n];
+        double threshold = sim.D.FamineThreshold;
+        int end = start + Math.Max(1, years);
+        while (sim.Date.Year < end)
+        {
+            sim.Tick();
+            if (!sim.Date.IsFirstOfMonth) continue;
+            int month = sim.Date.Month;
+            for (int p = 0; p < n; p++)
+            {
+                if (sim.Map.Provinces[p].Sea || sim.HarvestMonth(p) != month || sim.TotalPop(p) <= 1e-9) continue;
+                var ps = sim.State.Provinces[p];
+                double cover = 0, area = 0, sown = sim.State.Production?.Sown.Length > p ? sim.State.Production.Sown[p] : 0;
+                foreach (var c in sim.CropClasses(p)) if (c.System.DraughtHead > 0) { cover += c.DraughtDays * c.Area; area += c.Area; }
+                double e = Eaten(p), ate = e - eaten0[p];
+                eaten0[p] = e;
+                if (ps.Hunger >= threshold) famine[p]++;
+                rows.Add((p, $"{sim.Date.Year,4} {p,5} {F(ps.HarvestFactor, 2),5} {F(ps.NormalHarvest > 0 ? ps.Harvested / ps.NormalHarvest : 0, 2),5} " +
+                    $"{F(sim.Herd(p), 1),8} {F(sim.HerdTargetLu(p), 1),8} {F(Head(p, ox), 1),7} {F(Head(p, horse), 1),7} {F(Head(p, cattle), 1),7} {F(Head(p, sheep), 1),8} " +
+                    $"{F(area > 0 ? cover / area : 1, 3),6} {F(sown, 2),5} {F(ps.Ration, 2),6} {F(ps.FoodPrice, 2),5} {F(ps.Hunger, 2),5} {F(ate, 1),7} {F(ps.FamineDeathsLastYear, 2),6} {F(sim.TotalPop(p), 1),7}"));
+            }
+        }
+        var picks = which == "auto"
+            ? Enumerable.Range(0, n).Where(p => famine[p] > 0).OrderByDescending(p => famine[p]).ThenByDescending(p => sim.TotalPop(p)).Take(count).ToList()
+            : which.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => int.Parse(t, CultureInfo.InvariantCulture)).ToList();
+        Console.WriteLine($"Tracked (famine harvests in {years} years): " + string.Join(", ", picks.Select(p => $"{p} {sim.ProvinceName(p)} {sim.MainFarmingSystem(p).Id} ({famine[p]})")));
+        Console.WriteLine("year  prov  yield  harv  herd kLU  carries   oxen k horses k cattle k  sheep k  draught sown  ration price hunger eaten k deaths  pop k");
+        foreach (int p in picks)
+        {
+            foreach (var r in rows) if (r.P == p) Console.WriteLine(r.Line);
+            Console.WriteLine();
+        }
+        int all = 0, provs = 0;
+        for (int p = 0; p < n; p++) if (!sim.Map.Provinces[p].Sea && sim.TotalPop(p) > 0) { all += famine[p]; provs++; }
+        Console.WriteLine($"famine harvests: {all} of about {provs * years} province-years");
     }
 
     /// <summary>The world's farming map against geography's assignment: ids the data lacks, and where the two differ.</summary>
@@ -415,6 +468,7 @@ static class ProductionReport
         var kinds = sim.Data.Beasts.All;
         var now = new double[kinds.Count]; var then = new double[kinds.Count];
         double care = 0, cw = 0, lu = 0, pop = 0, dung = 0, dungA = 0, luNo = 0, cover = 0, coverW = 0, pairMax = 0;
+        double herders = 0, herdDays = 0, onGrass = 0, herdersLu = 0;
         int pairOver = 0, pairN = 0;
         var pr = sim.State.Production!;
         int k = kinds.Count;
@@ -425,6 +479,11 @@ static class ProductionReport
             double h = sim.Herd(p);
             if (pr.HerdBase.Length > p * 6 + 1 && pr.HerdBase[p * 6 + 1] <= 1e-12) luNo += h; // no herders in 1337: the households' custom
             else if (sim.GrassClass(p, false) is { } g && h > 0) { care += g.U * h; cw += h; }
+            if (sim.GrassClass(p, false) is { } gc && gc.Hands > 0)
+            {
+                double gl = sim.HerdOnGrassLu(p);
+                herders += gc.Hands; herdDays += gc.LabourDays; onGrass += gl; herdersLu += h;
+            }
             double arable = 0, need = 0, work = 0;
             foreach (var c in sim.CropClasses(p))
             {
@@ -445,6 +504,8 @@ static class ProductionReport
         Console.WriteLine("  herds (P5a), thousand head (of 1337): " + string.Join(", ", kinds.Where(b => then[b.Index] > 0).Select(b => $"{b.Id} {F(now[b.Index], 0)} ({F(now[b.Index] / then[b.Index], 2)})")));
         Console.WriteLine($"  livestock units a head {F(pop > 0 ? lu / pop : 0, 2)}; herders' care a beast against 1337's {F(cw > 0 ? care / cw : 0, 2)} (units-weighted; {F(lu > 0 ? luNo / lu : 0, 2)} of the units where no one herded in 1337); " +
                           $"customary days for the draught ×{F(coverW > 0 ? cover / coverW : 1, 3)} (arable-weighted); dung {F(dung / 1000, 1)} Mt, {F(dung > 0 ? dungA / dung : 0, 2)} on the arable");
+        Console.WriteLine($"  herders {F(herders, 0)}k: {F(onGrass > 0 ? 100 * herders / onGrass : 0, 2)} a hundred livestock units on the grass ({F(onGrass, 0)}k), " +
+                          $"{F(herdersLu > 0 ? 100 * herders / herdersLu : 0, 2)} a hundred of all the units where they herd; {F(onGrass > 0 ? herdDays / onGrass : 0, 1)} days a unit on the grass a year");
         Console.WriteLine($"  Wrong if (design §14 P5): a team ploughs more than 15 ha a year: the arable a pair of ox-equivalents works, at most {F(pairMax, 1)} ha; {pairOver} of {pairN} provinces above 15");
         if (sim.HerdAcct is { } log)
             Console.WriteLine("  since 1337, thousand head (born / reared in or out / died / killed / eaten in famine; hides k; wool t): " + string.Join("; ", kinds.Where(b => then[b.Index] > 0).Select(b =>

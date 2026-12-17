@@ -572,6 +572,27 @@ public sealed partial class Simulation
         return a;
     }
 
+    /// <summary>What the province's land carries this year, in thousands of livestock units (the kinds' targets; a read-out).</summary>
+    public double HerdTargetLu(int p)
+    {
+        if (!HerdsReady) return 0;
+        var t = HerdTargetsOf(p);
+        double lu = 0;
+        foreach (var b in Data.Beasts.All) lu += t[b.Index] * b.Lu;
+        return lu;
+    }
+
+    /// <summary>The province's beasts on the grass (its herders' charge), thousands of livestock units: each kind's head × its share on the grass.</summary>
+    public double HerdOnGrassLu(int p)
+    {
+        if (!HerdsReady) return 0;
+        var t = HerdTargetsOf(p);
+        int k = Data.Beasts.Count;
+        double lu = 0;
+        foreach (var b in Data.Beasts.All) lu += Prod.Beasts[p * k + b.Index] * b.Lu * t[k + b.Index];
+        return lu;
+    }
+
     /// <summary>Tonnes of dung a year from the province's beasts (thousands), and the arable's share of it (the soil stage reads it).</summary>
     public double Dung(int p, out double onArable)
     {
