@@ -15,6 +15,8 @@ public sealed class SettlementState
     /// <summary>Per province, 1337: arable, pasture and scrub (kha), the land workers' and all people (thousands).</summary>
     public double[] Arable0 = Array.Empty<double>(), Pasture0 = Array.Empty<double>(), Scrub0 = Array.Empty<double>(),
         Hands0 = Array.Empty<double>(), People0 = Array.Empty<double>();
+    /// <summary>Per province: wages' hands per holding in 1337 (1 where the land was full; less where it was to spare).</summary>
+    public double[] Full0 = Array.Empty<double>();
     /// <summary>Per province: villages that till the arable, and deserted sites (fractional counts).</summary>
     public double[] Villages = Array.Empty<double>(), Deserted = Array.Empty<double>();
     /// <summary>Per province: the ration households grow for, against the normal (the harvest seam; 1 = normal).</summary>

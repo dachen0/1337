@@ -56,7 +56,7 @@ public sealed partial class Simulation
         var s = State.Settlement = new SettlementState
         {
             Arable = A(), Pasture = A(), Scrub = A(), Wood = A(), Waste = A(), Ploughable = A(), Arable0 = A(), Pasture0 = A(),
-            Scrub0 = A(), Hands0 = A(), People0 = A(), Villages = A(), Deserted = A(), FoodTarget = A(), Dear = A(), Dear0 = A(),
+            Scrub0 = A(), Hands0 = A(), People0 = A(), Full0 = A(), Villages = A(), Deserted = A(), FoodTarget = A(), Dear = A(), Dear0 = A(),
             Neglected = A(), Converted = A(), Cleared = A(), Days = A(),
         };
         Array.Fill(s.FoodTarget, 1.0);
@@ -80,6 +80,7 @@ public sealed partial class Simulation
             s.Scrub0[p] = s.Scrub[p];
             s.Hands0[p] = LandHands(p);
             s.People0[p] = TotalPop(p);
+            s.Full0[p] = Math.Clamp(LandPerHand(p), 1e-3, 1);
             s.Villages[p] = s.Arable[p] / D.SettlementVillageKha;
         }
     }
@@ -244,7 +245,7 @@ public sealed partial class Simulation
     /// </summary>
     internal double SettlementFoodTarget(int p) => SettlementOn ? Sett.FoodTarget[p] : 0;
 
-    /// <summary>Arable a head against 1337 (1 = as in 1337).</summary>
+    /// <summary>Arable a head against 1337 (1 = as in 1337; see <see cref="FoodTargetFor"/> for land a head against a full holding's).</summary>
     public double ArablePerHead(int p)
     {
         if (!SettlementOn) return 1;
@@ -254,11 +255,17 @@ public sealed partial class Simulation
         return s.Arable[p] / pop / (s.Arable0[p] / s.People0[p]);
     }
 
+    /// <summary>
+    /// The households' food target: (arable a head against a full holding's)^elasticity, where a full holding's is 1337's
+    /// divided by 1337's hands per holding (wages; 1 where the land was full, less where it was to spare, so land to spare
+    /// in 1337 already shows).
+    /// </summary>
     double FoodTargetFor(int p, Breakdown? b = null)
     {
-        double r = ArablePerHead(p);
+        double f0 = Sett.Full0[p] > 0 ? Sett.Full0[p] : 1, r = ArablePerHead(p) / f0;
         double t = Math.Clamp(Math.Pow(Math.Max(r, 1e-6), D.SettlementFoodElasticity), 1, 1 + D.SettlementFoodMarginMax);
-        b?.Base($"Arable a head ×{Breakdown.Num(r, 2)} of 1337, ^{Breakdown.Num(D.SettlementFoodElasticity, 1)}", t);
+        b?.Base($"Arable a head ×{Breakdown.Num(r, 2)} of a full holding's (×{Breakdown.Num(ArablePerHead(p), 2)} of 1337's, " +
+                $"{Breakdown.Num(f0, 2)} hands a holding then), ^{Breakdown.Num(D.SettlementFoodElasticity, 1)}", t);
         return t;
     }
 
