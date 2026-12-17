@@ -330,6 +330,7 @@ public sealed partial class Simulation
     ClimateCache? climateCache;
     /// <summary>Local weather's share per province (needs YieldVariability, so filled on first use by the harvest).</summary>
     double[] climateLocal = Array.Empty<double>();
+    double[] climateLocalSwing = Array.Empty<double>(); // husbandry's factor on the swing each share was taken with (TechniqueAccess.cs)
 
     ClimateCache Cc()
     {
@@ -586,6 +587,14 @@ public sealed partial class Simulation
             loc = new double[Map.Count];
             for (int q = 0; q < loc.Length; q++) loc[q] = Map.Provinces[q].Sea ? 1 : LocalShare(q);
             climateLocal = loc;
+            climateLocalSwing = new double[Map.Count];
+            for (int q = 0; q < loc.Length; q++) climateLocalSwing[q] = Map.Provinces[q].Sea ? 1 : TechniqueHarvestSwing(q, null);
+        }
+        // Husbandry (know-how) changes the swing as it deepens: retake the share when it has, so it follows the saved depths.
+        if (!Map.Provinces[p].Sea && TechniqueHarvestSwing(p, null) is var s && s != climateLocalSwing[p])
+        {
+            climateLocalSwing[p] = s;
+            loc[p] = LocalShare(p);
         }
         return loc[p];
     }

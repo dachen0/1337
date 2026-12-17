@@ -23,10 +23,15 @@ public enum EventKind : ushort
     GripRecompute = 201,
 
     // Military (3xx)
-    /// <summary>A contingent's term of service ends. A = army id, B = token.</summary>
+    /// <summary>A lord's contingent's term of service ends. A = contingent id, B = token.</summary>
     ContingentServiceEnds = 300,
-    /// <summary>A hired company's pay is due. A = company id, B = token.</summary>
+    /// <summary>A company's monthly day: pay due if hired, roaming and ravaging if free. A = company id, B = token.</summary>
     CompanyPay = 301,
+    /// <summary>A lord's contingent has mustered at its seat: its army takes the field. A = contingent id.</summary>
+    ContingentArrives = 302,
+    /// <summary>A hired company's contract ends. A = company id, B = token.</summary>
+    CompanyContractEnds = 303,
+
 
     // Countries (4xx)
     /// <summary>A country's strategic AI. A = country id.</summary>
@@ -38,6 +43,9 @@ public enum EventKind : ushort
     /// <summary>An infected ship reaches port. A = destination province, B = disease index + 256 x origin province.</summary>
     DiseaseVoyage = 501,
 
+    // Know-how (6xx)
+    /// <summary>Masters of a practice arrive. A = destination province + 65536 x route (KnowRoute), B = practice index + 64 x origin province.</summary>
+    MastersArrive = 600,
     // Assemblies and consent (1360–1389; 1300–1329 church, 1330–1359 towns)
     /// <summary>A summoned assembly opens its session. A = session id.</summary>
     AssemblyOpens = 1360,

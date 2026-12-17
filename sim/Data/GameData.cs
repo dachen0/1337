@@ -33,6 +33,8 @@ public sealed partial class GameData
     public readonly Registry<RealmTypeDef> RealmTypes = new("realm type");
     public readonly Registry<PrivilegeDef> Privileges = new("privilege");
     public RealmRules Realm = new();
+    /// <summary>Armies by source: pay by kind of man, lords' service, companies (common/armies).</summary>
+    public ArmyRules Armies = new();
     /// <summary>Assemblies and consent (common/assemblies): rules, kinds, tax forms, concessions, grievances.</summary>
     public AssemblyContent Assemblies = new();
     public SuccessionWarRules Succession = new();
@@ -45,6 +47,9 @@ public sealed partial class GameData
     /// <summary>Kinds of ship (common/ships; sim/Systems/Sea.cs).</summary>
     public readonly Registry<ShipKindDef> Ships = new("ship");
     public DiseaseDefines DiseaseDefines = new();
+    public readonly Registry<PracticeDef> Practices = new("practice");
+    public readonly Registry<AdvanceDef> Advances = new("advance");
+    public PracticeDefines PracticeDefines = new();
     public MapData Map = new();
     public ScenarioDef Scenario = new();
     /// <summary>Wars and ties at the start date (history/diplomacy.json, optional).</summary>
@@ -64,6 +69,7 @@ public sealed partial class GameData
         var errors = new List<string>();
 
         g.Defines = LoadDefines(src, errors);
+        g.Defines.ApplyArmies(); // armies by source: regiments of 100 (05_armies.json)
         LoadRegistry(src, "common/terrain", g.Terrains, errors);
         LoadRegistry(src, "common/goods", g.Goods, errors);
         LoadRegistry(src, "common/buildings", g.Buildings, errors);
@@ -75,6 +81,7 @@ public sealed partial class GameData
         LoadRegistry(src, "common/realm_types", g.RealmTypes, errors);
         LoadRegistry(src, "common/privileges", g.Privileges, errors);
         g.Realm = RealmData.LoadRules(src, errors);
+        g.Armies = ArmyData.LoadRules(src, errors);
         g.Assemblies = AssemblyData.Load(src, errors);
         g.Succession = SuccessionData.LoadRules(src, errors);
         g.Persons = PersonsData.LoadRules(src, errors);
@@ -87,6 +94,9 @@ public sealed partial class GameData
         ReportNulls(g.Characters, "common/characters", errors);
         ReportNulls(g.StaticModifiers, "common/static_modifiers", errors);
         ReportNulls(g.DiseaseDefines, "common/disease_defines", errors);
+        LoadRegistry(src, "common/practices", g.Practices, errors);
+        LoadRegistry(src, "common/advances", g.Advances, errors);
+        g.PracticeDefines = PracticeData.LoadDefines(src, errors);
         if (errors.Count > 0) throw new DataException(errors);
 
         g.Map = MapLoader.Load(src, errors);
@@ -115,6 +125,7 @@ public sealed partial class GameData
         HistorySetupData.Validate(g.StartDiplomacy, g.Lordships, g.Scenario, g.Map, errors);
         HistorySetupData.ValidateRealms(g.RealmStart, g.Scenario, g.RealmTypes.All.Select(t => t.Id).ToList(), g.Map, errors);
         g.ValidateSea(errors);
+        PracticeData.Validate(g, errors);
         if (errors.Count > 0) throw new DataException(errors);
         g.ComputeTravelTimes();
         return g;
@@ -317,6 +328,7 @@ public sealed partial class GameData
         CharacterData.Validate(this, errors);
         MarketData.Validate(this, errors);
         RealmData.Validate(this, errors);
+        ArmyData.Validate(this, errors);
         AssemblyData.Validate(this, errors);
         SuccessionData.Validate(this, errors);
         PersonsData.Validate(this, errors);

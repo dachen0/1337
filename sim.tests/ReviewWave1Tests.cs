@@ -227,7 +227,7 @@ public class ReviewWave1Tests
 
     /// <summary>Save, load and continue at many points (mid-war, regencies, pending events) equals an uninterrupted run.</summary>
     [Theory]
-    [InlineData(3UL)]
+    [InlineData(22UL)] // was 3: no war at its save points once lords were asked before a war (armies by source)
     [InlineData(4UL)]
     public void SaveLoadAtManyPointsContinuesIdentically(ulong seed)
     {

@@ -23,8 +23,9 @@ public sealed partial class Simulation
             { bad($"{who}: knowledge arrays of the wrong length"); continue; }
             for (int f = 0; f < KnowledgeField.Count; f++)
             {
-                // D_max is 1 until know-how gives practice depth.
-                if (r.Level[f] < 0 || r.Level[f] > 10000) bad($"{who}: {KnowledgeField.Ids[f]} {r.Level[f] / 10000.0} outside [0, 1]");
+                // D_max: the deepest any place has known the field's practice (know-how, TechniqueAccess.cs; 1 if off).
+                double dmax = KnowledgeDepthMax(KnowledgeField.Ids[f]);
+                if (r.Level[f] < 0 || r.Level[f] > Math.Round(dmax * 10000)) bad($"{who}: {KnowledgeField.Ids[f]} {r.Level[f] / 10000.0} outside [0, {dmax:0.####}]");
                 if (r.Peak[f] < r.Level[f]) bad($"{who}: {KnowledgeField.Ids[f]} above its peak");
                 if (r.Years[f] < 0) bad($"{who}: {KnowledgeField.Ids[f]} negative years of use");
             }

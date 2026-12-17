@@ -142,7 +142,9 @@ globe, and a region without a gazetteer loads as a placeholder).
 - **india**: the subcontinent east of 75°E (the stage-1 south region holds the Indus, Gujarat and the western
   Deccan), with Delhi itself and the Ganges plain, Bengal, Orissa, the Deccan and the south, Nepal and the
   Himalayan states, Assam, Ceylon and the Maldives. Fixed tags: VIJ Vijayanagara, HOY the Hoysalas, MDR the Madurai
-  sultanate, ORI Orissa (the Eastern Gangas), NEP Nepal (the Mallas), SNH the Sinhalese kingdom, JAF Jaffna. DEL
+  sultanate, ODR Orissa (the Eastern Gangas), NEP Nepal (the Mallas), SIN the Sinhalese kingdom, JAF Jaffna. (ODR and
+  SIN were ORI and SNH until the gazetteer landed: those two are held by Oriel in the west region and the Sanhaja in
+  the south, and a tag already in use keeps its holder, so that no existing world's tags move.) DEL
   Delhi stays defined by the south region: india adds its places and its governors east of 75°E as lordships.
 - **china**: China proper under the Yuan, with Yunnan and Liaodong. Fixed tag: YUA the Yuan.
 - **northeast**: Korea, Japan, the Ryukyus, the Jurchen lands and the Amur, Sakhalin and Ezo. Fixed tags: GOR
