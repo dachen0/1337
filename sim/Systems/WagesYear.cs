@@ -328,7 +328,7 @@ public sealed partial class Simulation
             else if (x > D.IrrigationRecoverAbove) kept = Math.Min(1, kept * (1 + D.IrrigationRecovery));
         }
         double want = Math.Min(1, j.LandFilled / j.LandSlots);
-        if (want > kept) kept += (want - kept) * D.LandClearing;
+        if (want > kept && !SettlementOn) kept += (want - kept) * D.LandClearing; // settlement clears land itself (Settlement.cs)
         w.LandKept[p] = Math.Clamp(kept, D.LandKeptMin, 1);
     }
 

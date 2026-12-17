@@ -605,7 +605,7 @@ correct; tags as in the research):
 | Tag | Realm type | Most important to record |
 |---|---|---|
 | YUA | bureaucratic | the 1290 register against real numbers by region; the 1335–40 abolition of the examinations; appanages and temple estates as exempt land; the sea grain shipments; the paper money; the native offices of the south-west; the descent-group quotas and reserved posts |
-| GOR | bureaucratic | the investiture tie with the Yuan and its depositions, hostage princes and marriages; the great families' estates as elite land; counties without resident magistrates; the Yuan's offices inside Goryeo |
+| GRY | bureaucratic | the investiture tie with the Yuan and its depositions, hostage princes and marriages; the great families' estates as elite land; counties without resident magistrates; the Yuan's offices inside Goryeo |
 | DAI | bureaucratic | the princes' estates as hereditary lordships; the seven-year examination; the senior emperor beside the reigning one; the tie with the Yuan |
 | ASH, YOS | feudal | not bureaucratic: the *shugo* as lordships, the two courts; the shogunate's own offices are great offices only |
 

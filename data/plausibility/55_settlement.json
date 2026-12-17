@@ -1,0 +1,29 @@
+// Land and settlement (docs/design/settlement.md, calibration targets), measured by sim/Stats/SettlementCollector.cs:
+// world arable, wood and deserted village sites once a year, food eaten a head once a month, against before the great
+// pandemic. Sources: docs/research/land_and_settlement.md; Broadberry, Campbell, Klein, Overton & van Leeuwen 2010,
+// "British Economic Growth 1270–1870" (CAGE WP 21.2010), Tables 1, 16 and 19. The design's rows for towns and their
+// inflow, movement across borders and refill after a war belong to towns, migration and family (not measured here).
+{
+  "targets": [
+    { "id": "settle.arable_10y", "group": "Land and settlement", "unit": "×",
+      "description": "World arable 8–12 years after the pandemic took hold against before",
+      "target": 0.97, "min": 0.95, "max": 1.02, "confidence": "medium",
+      "source": "Design target (> −5% at 10 years): Razi, heirs and the landless took vacant holdings within a year or two; England's arable 11.52 M acres in 1300, 8.73 M in 1380 (Broadberry et al. 2010 Table 1)" },
+    { "id": "settle.arable_60y", "group": "Land and settlement", "unit": "×",
+      "description": "World arable 50–70 years after the pandemic took hold against before",
+      "target": 0.8, "min": 0.7, "max": 0.9, "confidence": "medium",
+      "source": "Design target (−10 to −30% at 50–100 years); England 0.67 by 1420 and 0.66 by 1450, with people at 0.42 (Broadberry et al. 2010 Tables 1, 16) [calc]" },
+    { "id": "settle.deserted_end", "group": "Land and settlement", "unit": "share",
+      "description": "Deserted village sites against all sites at the end of a century's run",
+      "target": 0.2, "min": 0.1, "max": 0.3, "confidence": "low",
+      "source": "Design target: German-like 15–30% (Abel: some 40,000 of 170,000, 23% [unverified]); England's 2,000–3,500 deserted villages; Norway's farms 40–60%; rich lowlands < 10% (research table)" },
+    { "id": "settle.wood_points", "group": "Land and settlement", "unit": "points",
+      "description": "Wood's share of the land at the end of a century's run less before the pandemic",
+      "target": 0.05, "min": 0.02, "max": 0.08, "confidence": "low",
+      "source": "Design target +2 to +8 points in a century; central Europe +5 points 1350–1450 (KK10, pollen [unverified])" },
+    { "id": "settle.food_head_50y", "group": "Land and settlement", "unit": "×",
+      "description": "Rations eaten a head 45–55 years after the pandemic took hold against before",
+      "target": 1.4, "min": 1.2, "max": 1.6, "confidence": "medium",
+      "source": "Broadberry et al. 2010 Table 19: food kilocalories a head 1,381 (1300s), 2,042 (1380s), 1,760 (1420s) [calc ×1.27–1.48]" }
+  ]
+}

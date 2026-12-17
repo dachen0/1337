@@ -249,6 +249,15 @@ public sealed class Registry<T> where T : Def
     }
 
     public int IndexOf(string id) => index.TryGetValue(id, out int i) ? i : -1;
+
+    /// <summary>Drops an entry while the data loads (later entries move up). Not for use once a game exists.</summary>
+    public void Remove(string id)
+    {
+        if (!index.TryGetValue(id, out int i)) return;
+        items.RemoveAt(i);
+        index.Clear();
+        for (int k = 0; k < items.Count; k++) { items[k].Index = k; index[items[k].Id] = k; }
+    }
 }
 
 /// <summary>

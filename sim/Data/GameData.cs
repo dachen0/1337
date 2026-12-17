@@ -103,6 +103,9 @@ public sealed partial class GameData
         ReportNulls(g.StaticModifiers, "common/static_modifiers", errors);
         ReportNulls(g.DiseaseDefines, "common/disease_defines", errors);
         LoadRegistry(src, "common/practices", g.Practices, errors);
+        // The plague controls are disease round two's practice: with the round off there is no such practice, so that
+        // know-how's own start (which draws for every practice) is what it was before it.
+        if (!g.Defines.DiseaseRoundTwoEnabled) g.Practices.Remove("quarantine");
         LoadRegistry(src, "common/advances", g.Advances, errors);
         g.PracticeDefines = PracticeData.LoadDefines(src, errors);
         if (errors.Count > 0) throw new DataException(errors);
@@ -133,6 +136,7 @@ public sealed partial class GameData
         HistorySetupData.Validate(g.StartDiplomacy, g.Lordships, g.Scenario, g.Map, errors);
         HistorySetupData.ValidateRealms(g.RealmStart, g.Scenario, g.RealmTypes.All.Select(t => t.Id).ToList(), g.Map, errors);
         g.ValidateSea(errors);
+        g.ValidateSettlement(errors); // settlement (SettlementDefines.cs)
         PracticeData.Validate(g, errors);
         if (errors.Count > 0) throw new DataException(errors);
         g.ComputeTravelTimes();

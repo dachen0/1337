@@ -226,7 +226,7 @@ public class JobsTests
             // With wages the subsistence fill counts rations, not hands: last month's land factor, a margin where land is
             // to spare, the food jobs that feed most a hand first; food beyond it comes after other work.
             bool wages = sim.WagesOn;
-            double fill = sim.FillFactor(p), margin = wages ? 1 + sim.D.FoodMargin * Math.Clamp((fill - 1) * 4, 0, 1) : 1;
+            double fill = sim.FillFactor(p), margin = j.FoodTarget > 0 ? j.FoodTarget : wages ? 1 + sim.D.FoodMargin * Math.Clamp((fill - 1) * 4, 0, 1) : 1; // settlement's food target
             double foodCount = 0, foodRations = 0, foodWorkers = 0, grown = 0;
             for (int s = 0; s < j.Slots.Length; s++)
                 if (j.Slots[s].Food > 0)

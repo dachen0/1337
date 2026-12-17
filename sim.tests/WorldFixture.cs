@@ -1,3 +1,4 @@
+using System.Linq;
 using Sim.Data;
 using Sim.Generation;
 
@@ -75,11 +76,32 @@ public sealed class WorldFixture
         "{ \"climate_enabled\": false, \"wages_enabled\": false, \"armies_enabled\": false, \"money_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff)));
 
     /// <summary>
-    /// Defines members that switch off every system that is on by default and came later than the golden pins
-    /// (know-how, armies by source, money). Each test that pins a hash appends this to its own switches, so a new system adds
-    /// its switch here and nowhere else. Persons and assemblies are switched off by files (PersonsTests.Off, AssembliesOff).
+    /// The systems that are on by default and came later than the golden pins, in the order they landed on main, each
+    /// with the defines member that switches it off. A new system adds its line here and nowhere else. Persons and
+    /// assemblies are switched off by files (PersonsTests.Off, AssembliesOff).
     /// </summary>
-    public const string LaterOff = "\"know_how_enabled\": false, \"armies_enabled\": false, \"money_enabled\": false, \"disease_round_two_enabled\": false";
+    static readonly (string Name, string Off)[] Landed =
+    {
+        ("know_how", "\"know_how_enabled\": false"),
+        ("armies", "\"armies_enabled\": false"),
+        ("money", "\"money_enabled\": false"),
+        ("settlement", "\"settlement_enabled\": false"),
+        ("disease_round_two", "\"disease_round_two_enabled\": false"),
+    };
+
+    /// <summary>All of them off: every test that pins an older hash appends this to its own switches.</summary>
+    public static readonly string LaterOff = OffFrom(Landed[0].Name);
+
+    /// <summary>
+    /// The named system and every one that landed after it, off: for a system's own "off, the state is as it was before
+    /// this system" test, whose pins were taken when the later ones did not exist.
+    /// </summary>
+    public static string OffFrom(string name)
+    {
+        int i = System.Array.FindIndex(Landed, x => x.Name == name);
+        if (i < 0) throw new System.ArgumentException($"no system '{name}' in WorldFixture.Landed");
+        return string.Join(", ", Landed.Skip(i).Select(x => x.Off));
+    }
 
     /// <summary>
     /// DataNoMarketsNoWagesNoAssemblies with disease round two off as well: the world the markets golden hashes were

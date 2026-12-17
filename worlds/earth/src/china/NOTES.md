@@ -16,7 +16,7 @@ reference work or Wikipedia's summary of it) or **[memory]** (from general knowl
 | places_1337.json | 1,899: 82 cities, 1,202 towns, 13 castles (passes and forts), 602 rural (419 of them coverage anchors); 1,055 county-level seats, 227 seats of lu, fu and native offices, 9 province seats, the capital; 26 with `people` |
 | lordships_1337.json | 83: 60 appanages, 13 native offices, 6 commands, 2 church, 2 lay |
 | regions_1337.json | 160, total 80,020 thousand (north 18,967, south 61,053) |
-| wars_1337.json | 9: 7 ties of service (DLI, BOZ, SXI, SIZ, YSH, LJG, GOR), 1 of gifts (PIN), 1 rising (the Guangxi Yao) |
+| wars_1337.json | 9: 7 ties of service (DLI, BOZ, SXI, SIZ, YSH, LJG, GRY), 1 of gifts (PIN), 1 rising (the Guangxi Yao) |
 | resources_1337.json | 51 deposits, 26 goods, 160 crop records, 25 money records |
 | cultures.json, religions.json | 51 cultures, 14 religions |
 
@@ -134,7 +134,7 @@ The records are in `resources_1337.json`; this section gives the reasoning.
   Tufan commission, whose Amdo chiefs inner_asia holds as `yua_amdo`). The idiqut's house sits at Yongchang (mine,
   `yua_gaochang`).
 - **northeast** (not yet landed) holds the Kaiyuan circuit, the Jurchen and Goryeo. I place nothing east of
-  124.0°E north of 40.3°N; Xianping and Shenyang (with the King of Shen) are mine. I wrote the tie YUA-GOR
+  124.0°E north of 40.3°N; Xianping and Shenyang (with the King of Shen) are mine. I wrote the tie YUA-GRY
   (`yuan_goryeo`, service, with its investiture fields), since the vassal is a fixed tag and no other region had:
   northeast should not write it again. The Dongning circuit, returned to Goryeo in 1290, is left out.
 - **seasia** holds Möng Mao, Sipsongpanna, the Wa hills, the Tai routes and Taiwan, and wrote the ties with DAI, CMP,

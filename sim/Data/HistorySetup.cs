@@ -226,7 +226,10 @@ public static class HistorySetupData
             if (l.Id.Length == 0 || !ids.Add(l.Id)) errors.Add($"{who}: missing or repeated id");
             Tag(who, l.Realm);
             if (l.HeadRules != null) Tag(who + " head_rules", l.HeadRules);
-            if (l.Kind is not ("lay" or "church" or "town" or "order" or "league")) errors.Add($"{who}: kind must be lay, church, town, order or league");
+            // appanage, native and command are the bureaucracy design's kinds (docs/design/bureaucracy.md, "Lordships"): the
+            // stage-2 gazetteers record them; until that design is built they behave as lay lordships.
+            if (l.Kind is not ("lay" or "church" or "town" or "order" or "league" or "appanage" or "native" or "command"))
+                errors.Add($"{who}: kind must be lay, church, town, order, league, appanage, native or command");
             if (l.Autonomy < 0 || l.Autonomy > 1) errors.Add($"{who}: autonomy must be 0..1");
             if (l.SeatProvince >= 0) Prov(who, l.SeatProvince);
             foreach (var p in l.Provinces) Prov(who, p);

@@ -143,10 +143,16 @@ and scratch files lived. What that means for you when you are resumed:
   <the newest docs/reviews/plausibility_after_*.json>`.
 - Scratch files go in `/home/ra/Documents/1337/out/tmp/<your name>/` (ignored by git), never in `/tmp`: `/tmp` is
   memory-backed here and is cleared on reboot. Nothing you want to keep lives outside your branch.
-- **Golden-hash tests and a new system.** If your system is on by default and has a switch, add its switch to
-  `WorldFixture.LaterOff` in `sim.tests/WorldFixture.cs` and nowhere else: every test that pins a hash appends
-  that constant to its own switches. Keep `main`'s pinned values. A system with no off position is the only case
-  for retaking, once, on the final merged tree, with a before-and-after table in the report.
+- **Golden-hash tests and a new system.** If your system is on by default and has a switch, add one line for it at
+  the end of `WorldFixture.Landed` in `sim.tests/WorldFixture.cs` and nowhere else: every test that pins an older hash
+  appends `WorldFixture.LaterOff` (all of them off) to its own switches. Your own "off, the state is as before my
+  system" test loads `WorldFixture.OffFrom(name)`, naming the first system in `Landed` that did not exist when you
+  took your pins (your own, or an earlier one if `main` gained systems while you worked), so that systems landing
+  after you do not break it. Keep `main`'s pinned values. A system with no off position is the only case for
+  retaking, once, on the final merged tree, with a before-and-after table in the report.
+- **Money.** Every change of a treasury, a lord's chest, a company's purse or any other balance of gold needs a
+  `Book(cause, from, to, amount)` line beside it (`sim/Systems/MoneyAccount.cs`); the account's residual test runs on
+  default data and fails otherwise. `run --years 30 --seed 1 --moneyaccount <csv>` prints the account.
 - Before your final report: `git merge main` (the integration branch; it was called `realism` until 16 December,
   when the owner renamed it and added a GitHub remote: older notes, briefs and commit messages say `realism` and
   mean `main`; never push, to any remote, whatever a brief written before then says about branches), resolve every conflict yourself, and run all checks again on the
