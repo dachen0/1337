@@ -32,6 +32,14 @@ public sealed class ProductionState
     /// it, 1 for what was held in 1337; held at production_crop_held. Empty in a game saved before P1c: 1337's at the first use.
     /// </summary>
     public double[] CropShare = Array.Empty<double>();
+    /// <summary>
+    /// Per province (stage P1d, ProductionHands.cs): the share of the land's hands (crop and herding jobs) that herd the
+    /// grass, −1 where the split does not apply (no grass or no beasts, herders without crops); and the marginal returns
+    /// at the start (a crop hand's, a herding hand's: rations a year a thousand hands), against which today's are read.
+    /// Empty in a game saved before P1d: set from the fill as it stands at the first year.
+    /// </summary>
+    public double[] HerdShare = Array.Empty<double>();
+    public double[] Return0 = Array.Empty<double>();
 }
 
 /// <summary>Seed owed in kind by a province's farming households (thousands of rations) to its creditor.</summary>

@@ -45,6 +45,10 @@ public sealed partial class Defines
     public double ProductionFishBeltKm = 2, ProductionFishShore = 1.5;
     /// <summary>Coasts within this latitude have reefs: their ground yields production_fish_reef times the inshore water's.</summary>
     public double ProductionFishReefLat = 30, ProductionFishReef = 2.5;
+    /// <summary>Stage P1d (ProductionHands.cs): the land's hands go where a hand returns most against 1337 (with production_crops).</summary>
+    public bool ProductionHands = true;
+    /// <summary>Custom's drag: the share of the gap to where the returns would put the hands that moves in a year.</summary>
+    public double ProductionHandsDrag = 0.1;
 }
 
 public sealed partial class GameData
