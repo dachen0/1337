@@ -776,6 +776,73 @@ Mesoamerica (0.90 against 0.92) and the centre of Europe (0.94 against 0.97); Ch
 against 0.89). Who is fat: India eats 1.87 rations, Oceania 1.89. No crop is taken up in five years (the spread needs
 one to a few decades: the test world's 5–60 years).
 
+### P1d — Hands by what a hand returns (switch `production_hands`, with `production_crops`)
+
+**The wage after the pandemic, decomposed first** (CLI `production --wage-terms 1 --years 45|70`, `ClassWageTerms` in
+`ProductionHands.cs`; generated world, seeds 1 and 4, the years 22–28 after the pandemic took hold against the years
+before). The peasants' welfare ratio is W = K/S = (K/M) × [(LH/S)(LF/LH)(ML/LF) + (OH/S)(MO/OH)]: the share kept, land
+hands a head, food a land hand, baskets a ration, other hands a head and baskets an other hand.
+
+| term (ratio after/before) | off s1 | off s4 | P1c s1 | P1c s4 | P1d s1 | P1d s4 |
+|---|---|---|---|---|---|---|
+| real wage W | 1.58 | 1.52 | 1.25 | 1.21 | 1.17 | 1.15 |
+| land hands a head | 0.74 | 0.73 | 0.91 | 0.91 | 0.94 | 0.94 |
+| food a land hand | 1.88 | 1.90 | 1.42 | 1.42 | 1.40 | 1.39 |
+| baskets a ration (food's price) | 0.84 | 0.82 | 0.81 | 0.79 | 0.78 | 0.76 |
+| other hands a head | 1.54 | 1.51 | 1.18 | 1.19 | 1.13 | 1.13 |
+| baskets an other hand | 1.28 | 1.19 | 1.23 | 1.21 | 1.19 | 1.21 |
+| share kept | 1.02 | 1.04 | 1.00 | 0.99 | 0.99 | 0.98 |
+| customary rent a holding | 0.71 | 0.74 | 0.66 | 0.67 | 0.67 | 0.67 |
+| crop days against custom (u) | – | – | 0.58 | 0.58 | 0.59 | 0.59 |
+| hectares a crop hand | – | – | 1.67 | 1.69 | 1.64 | 1.68 |
+
+Read against off: land income a head (land hands a head × food a land hand × a ration's worth) rises 1.05 on against
+1.17 off; other income a head 1.46 against 1.97; the share kept is flat in both. The other work follows the wage itself
+(wages' Engel demand: crafts and services a head rise with the two-year welfare ratio), so a smaller rise of the land's
+income comes back about 1.3 times in the wage. The terms, each with the system whose cure it is:
+1. *Food a land hand* (1.42 against 1.88). Not custom's fixed days: days a hectare do fall (u 0.58) and the land kept
+   a hand rises 1.67; a hectare worked at 0.58 of its custom yields 0.58^0.3 = 0.85 of it (the crop curve's α, P§1.2),
+   and settlement abandons a fifth of the arable. Off, wages' land factor gives x^(α−1) with the land fixed. The evidence
+   (agricultural output a worker in England up about a half, 1300 → 1450: Broadberry et al. 2015, from memory) sits between; the cure
+   is not a steeper curve but days moved to where they return more than the arable's last: the grass and the slack
+   season's by-employments, and the grass valued with its wool, hides and meat at their prices (P5: herds as stock).
+2. *The order of jobs* (land hands a head 0.91 against 0.74). Wages' subsistence fill puts hands on the food jobs to the
+   households' food target first, then the other work there is, then more food; pasture fills after the arable. The
+   hands stay on the land because each makes less food (item 1) and the other work grows only with the wage (item 3).
+   Measured: a move of hands between the land and other work by the same relative rule as below kept more hands on the
+   land (W 1.17), since a land hand's last ration rises more than a craft's pay; by absolute returns it would strip the
+   food target's margin (seed, fodder, the bad year's store) wherever a craft slot is open. Not built: the cure is a
+   market households trust for their bread (markets) and the slots of other work (wages' Engel demand; family's
+   households for by-employments).
+3. *The wage rule reading output a head.* W is what the class keeps a head of its whole size, not a day's wage; the
+   evidence (Clark, Munro: day wages ×2 by the 1370s–1400s) is the price of a hired day, which rose more than a year's
+   income a head as days worked fell (Hatcher; Humphries & Weisdorf). The cure is a labour market for hired days whose
+   wage is a day's last return (family's households that hire; this stage's marginal returns are that number), and the
+   row should read it.
+4. *Rents and dues not falling.* They do fall: the customary rent a holding is 0.67 of before (−33%, against Clark's
+   −22% an acre by 1400–49), and the share kept stays flat because wages' rent follows land output a holding. The
+   evidence wants the labour share up a little (dues on other work are a fixed share); the cure is wages' rent rule
+   (the holders' bargaining with hands scarce), not production's.
+5. *A ration's worth* (0.81): surplus food sold at the surplus elasticity 1 (harvest's price rule). The cure is demand
+   for grain beyond bread: fodder for the herds (P5's feed) and ale.
+
+**Builds:** the land's hands (the crop and herding jobs' filled) are one pool; a share herds the grass
+(`ProductionState.HerdShare`), the rest work the crops and the wild. Each year (settlement's month, after the crops'
+spread) the share moves a tenth of the gap (`production_hands_drag`, custom's drag) toward where a crop hand's and a
+herding hand's last addition return alike against what each returned in 1337 (`Return0`; 1337's allocation is custom
+and shows what is not modelled: the calendar, risk, the wool). Limits: the land each use has (settlement's), the herd
+(the grass's food follows it). Where 1337's grass was worked past its ceiling (its last hand returned nothing) the split
+stays as the jobs have it. Code: `sim/Systems/ProductionHands.cs`; hooks: `CropYear` and `GrassClass` take the
+allocation's hands; `Settlement.cs` `MonthlySettlement` calls `HandsYear`. Mod `production_no_hands` measures without.
+**Measured** (seed 1): the grass's food eleven years after the pandemic 1.29 M rations against 0.87 M without (3.65 M in
+1337), but thirty years after 0.71 M against 0.83 M; the wage 25 years after 1.17 against 1.25 without. Most grass is
+worked below its floor (its days spread over more pasture than they can work, output in proportion to days): its last
+hand returns the same however few herd, while a crop hand's returns more as crop hands fall, so by food alone the
+hands go to the crops. The grass comes back only where its return in money rises against grain's (wool, hides and meat
+at their prices: P5), which is the evidence's mechanism (P§1.12). **Paired tests** (`ProductionHandsTests`): the start is the fill as it was;
+grass left empty draws hands back a tenth of the gap a year, to 1337's split; a use's last hand returns less as hands
+are added; off nothing splits.
+
 ### P2 — Soil as a state, switch `production_soil`
 
 **Builds:** S per class (§6), its drivers, erosion events, the breakdown lines.
