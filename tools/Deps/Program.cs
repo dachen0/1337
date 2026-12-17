@@ -10,6 +10,7 @@ namespace Deps;
 /// deps declare [--owners]: rewrites sim/ScheduleAccess.cs (the declared access of the schedule) from the measurement,
 ///   keeping the owners of the shared tables' fields and the words and notes on lags; --owners adds owners it can propose.
 /// deps lags [--kind k] [--step s] [--module m] [--all]: the fields behind the lags, with where they are written and read.
+/// deps lags --unread [--module m]: the lags without a word, by the module read, with their fields and later writers.
 /// deps bench [--world id] [--reps n]: one hot loop on objects and on columns (docs/design/architecture.md).
 /// </summary>
 public static class Program
