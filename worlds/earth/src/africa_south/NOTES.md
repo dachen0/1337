@@ -25,7 +25,8 @@ of the weight, and the files say which in every polity's `strength`. Most of the
 Tags: KIL, MOG, ZIM, BNN and IFE as fixed. The others are MRC, BRW, PAT, SHG, MDA, LMU, UNG, MLN, MBA, TNG, PEM,
 ZNZ, KTR, MPK, MBT, VGU, KDN, OYO, IJB, NRI, BON, BGH, HAD, DAW, SHK, BLI and ADL. **Malindi is MLN, not MLD**:
 MLD is the Maldives in the india region, and a tag already in use keeps its holder. No other tag clashes with any
-merged region (west, centre, east, south, india, inner_asia, seasia).
+merged region (west, centre, east, south, india, inner_asia, seasia, china). The East African Yao's culture
+id is `wayao`: `yao` is china's Yao (Mien), and a shared id would merge the two peoples.
 
 Places owned by other regions' polities: ETH (16 places, fixed tag), MAL (3, fixed) and IFA (3). **IFA is not a
 fixed tag**: it is the south region's. The loader accepted the reference in `earthgen history` (no rename, no
@@ -739,3 +740,7 @@ outside this folder were restored afterwards.
   ZIM, BNN, IFE and the others have no province, their lordships and ties are left out, and 26 regions near the line
   take a few provinces.
 - **Not run:** the globe world (`agent/earth2`, not merged into main) is the one that will hold this region whole.
+- **A later run, after main brought in the china region:** it assembled nine regions (500 polities, 14,355 places,
+  656 lordships, 1,397 population regions). It stopped with 89 data errors at load. The errors shown are all
+  china's lordships (`kind must be lay, church, town, order or league`); none names africa_south. The generated
+  files were restored again.

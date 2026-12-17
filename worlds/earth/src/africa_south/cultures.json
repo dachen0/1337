@@ -98,7 +98,7 @@
   {"id": "gogo", "name": "Gogo", "group": "bantu_east", "color": "#559c86"},
   {"id": "zigua_zaramo", "name": "Zigua, Luguru and Zaramo", "group": "bantu_east", "color": "#5c9393"},
   {"id": "southern_highlands", "name": "Peoples of the southern highlands (Hehe, Bena, Safwa, Fipa)", "group": "bantu_east", "color": "#67a1a3"},
-  {"id": "yao", "name": "Yao", "group": "bantu_east", "color": "#5cb495"},
+  {"id": "wayao", "name": "Yao (Wayao)", "group": "bantu_east", "color": "#53af90"},
   {"id": "makua", "name": "Makua and Lomwe", "group": "bantu_east", "color": "#5eaf90"},
   {"id": "makonde", "name": "Makonde and Mwera", "group": "bantu_east", "color": "#558283"},
   {"id": "swahili", "name": "Swahili", "group": "sabaki", "color": "#52b3a9"},
