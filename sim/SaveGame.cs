@@ -22,8 +22,12 @@ public static class SaveGame
     /// 9: persons (careers, aptitude, knowledge, ties), saved when on; also the fields added since 8 that default
     /// safely (wages, assemblies, court commitments). Format-7 and format-8 saves still load: persons begin on the
     /// day of loading, every living character getting a record at once (Persons.cs).
+    /// 10: know-how (practices and their depth by place) and armies by source (musters, companies, an army's
+    /// source and pay). Older saves still load: know-how begins on the day of loading from the 1337 depths, and
+    /// armies by source begin with the armies the save has, without the households and companies a new game starts
+    /// with (Musters.cs).
     /// </summary>
-    public const int FormatVersion = 9;
+    public const int FormatVersion = 10;
 
     /// <summary>The oldest format this build still reads, migrating it on load.</summary>
     public const int OldestReadableVersion = 7;

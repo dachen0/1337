@@ -221,7 +221,7 @@ public sealed partial class Simulation
         foreach (int lid in rebels)
         {
             var l = State.Realm.Lords[lid];
-            double m = l.Retinue + LevyPool(lid) * RR.LevyTurnout;
+            double m = ArmiesOn ? RisingMen(l) : l.Retinue + LevyPool(lid) * RR.LevyTurnout; // armies by source (Musters.cs): its retinue and the levy it raises for its own cause
             men += m;
             armies.Add((l.Seat, m));
             gold += Math.Max(0, l.Treasury);
@@ -247,18 +247,20 @@ public sealed partial class Simulation
         var claimant = plan?.Aim == RisingAim.Crown && plan.Claimant is { Alive: true } pc && RealmRuledBy(pc.Id) < 0 ? plan.Claimant : null;
         Crown(id, claimant ?? head, HowRising, null);
         if (plan != null) RecordRising(id, crown, plan, house.Id);
-        foreach (var (seat, m) in armies)
-        {
-            int regiments = (int)Math.Round(m / D.RegimentSize);
-            if (regiments >= 1 && State.Provinces[seat].Owner == id) CreateArmy(id, seat, regiments, 1.0);
-        }
+        if (!ArmiesOn) // armies by source off: the rebels' men as the new crown's regiments
+            foreach (var (seat, m) in armies)
+            {
+                int regiments = (int)Math.Round(m / D.RegimentSize);
+                if (regiments >= 1 && State.Provinces[seat].Owner == id) CreateArmy(id, seat, regiments, 1.0);
+            }
         UpdateCountryStats(country);
         country.Manpower = country.MaxManpower * 0.5;
         RealmChanged();
         RecomputeGrip(crown);
         RecomputeGrip(id);
         ScheduleRealmMonth(id);
-        StartWar(id, crown, plan != null ? WarAimOf(plan.Aim) : WarAimKind.Independence, callAllies: false);
+        var war = StartWar(id, crown, plan != null ? WarAimOf(plan.Aim) : WarAimKind.Independence, callAllies: false);
+        if (ArmiesOn) RaiseRising(id, leader, rebels, armies, war.Id); // the leader's household and the other rebels' contingents (Musters.cs)
         string with = rebels.Count > 1 ? $", joined by {rebels.Count - 1} other lord{(rebels.Count > 2 ? "s" : "")}," : "";
         string aim = plan == null ? $"and rules {country.Name} as its own" : plan.Aim switch
         {

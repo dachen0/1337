@@ -299,7 +299,10 @@ war, the building hurdle, "The realm is tired"), `Movements.cs` (leaders from mo
 (`StructuresRules`); collector `sim/Stats/StructuresCollector.cs` with rows in `plausibility/50_structures.json`; CLI
 `structures` (yearly summary, `--explain TAG`, `--pair`, `--swap`); UI `game/src/UI/StructuresUi.cs` (registry).
 `Aggressiveness` and `Builder` are gone from `Country`, `CountrySetup`, both worlds' `setup.json`, the generators and
-the defines; the save format is unchanged in version (the state gains `Structures`, the country loses two fields).
+the defines; the state gains `Structures`. The save format's number is the merge's to bump. A save from before (format
+10 on main) loads: its countries' `Aggressiveness` and `Builder` are ignored (`Json.Save` leaves unknown fields
+unread; only the content files refuse them), and with no `Structures` the structures start from the loaded state as a
+new game starts them (`MigrateStructures`, from `SaveGame.Load`; a test loads such a save and runs it on).
 
 **Pressures** (§1), reckoned each 1 January for every realm, each `1 − Π(1 − wᵢxᵢ)` with its terms apportioned by
 −ln(1 − wᵢxᵢ) so the breakdown lines sum to the value, then smoothed (`smoothing` 0.4 of the gap a year):
@@ -318,14 +321,17 @@ the defines; the save format is unchanged in version (the state gains `Structure
 
 **Where they act** (§2): loyalty hook "Squeezed" −20·squeeze (not counted while the lord's lands are occupied in a war
 he left), "No place for my sons" −3 each to −12, "The king's favour has dried up" −10·F; war backing "Plunder, ransom and pay" +25·squeeze, "Lands for younger
-sons" +4 each to +12; the war appetite and the odds wanted (below); `RealmTired` in the peace `Willingness`.
+sons" +4 each to +12 (`StructuresWarTerms`, in the armies' `WarBacking` with armies by source on and in the loyalty-based
+backing with them off); the war appetite and the odds wanted (below); `RealmTired` in the peace `Willingness`.
 
 **Who must agree** (§4). `WhoMustAgree(c, act, target)` returns a `ConsentCheck`: each party's weight, stance, top
 three reasons and what would move it, whether its agreement is required, and a one-line summary.
 - War: where the realm type's `war_consent` is "lords" and the crown holds under `crown_alone` (0.6) of the realm's
   men, half the lords' strength (`consent_needed`) must back it (`WarBacking` > 0). The towns' stance (trade with the
   target) shows but does not vote until towns or assemblies.
-- Peace: the lords who would fight on (`ContinueBacking`); "The realm is tired" = 40·(1 − S).
+- Peace: the lords who would fight on (`ContinueBacking`); "The realm is tired" = 40·(1 − S). With armies by source on,
+  a lord fights on while its contingent serves its term in this war, and once its men have gone home if it would come
+  again (backing above the armies' `backing_refuse`, which counts service already done this year): `ServesOn`.
 - Loans: the lenders and their terms.
 - Acting against them: a war declared without the backing gives each opposing lord "Dragged into a war against X"
   (−8, fading); lords of a crown that keeps the peace while 60% of their strength would fight for three years get
@@ -395,8 +401,8 @@ Rows the change moved out of range, with their causes (diagnostic runs with one 
   78% follow from the fewer wars.
 - `war.length_share.1` 28% → 30%, `succ.throne_war_median_years` 0.92 → 0.81, `succ.throne_war_claimant_died_share`
   9.9% → 7.8%, `succ.throne_war_settled_share` 43% → 51%: "The realm is tired" at the design's 40·(1 − S) from the
-  first month (without it, on 2b481e5: 27%, 0.86 and 9%). It stands in for contingents going home and grants failing
-  (armies by source; assemblies).
+  first month (without it, on 2b481e5: 27%, 0.86 and 9%). It stood in for contingents going home and grants failing;
+  with armies by source it reads the contingents' service terms (`ServesOn`, above), and still stands in for grants.
 - `realm.crown_share_drift` 0.82 → 0.70 (all four seeds lower: 0.67–0.75 against 0.76–0.89): the lords' loyalty
   terms lower compliance and so the dues that reach the crown. Without "Squeezed" 0.77, without "The king's favour
   has dried up" 0.73. With wages on the squeeze is wages' (income against its twenty-year average), and after the
@@ -433,6 +439,15 @@ handling" +0.4 to +1.2. Armed crises are 7.3 a realm-century (in range, 4–10; 
   100-year check found one ruler for two crowns from 1390 (a lapsed demand for independence). Main's union fix
   (`Kill` succeeds every realm a ruler held) also mends the symptom.
 - `BuildHurdle` is cached for the day, not the month (a save falls between days).
+
+**With armies by source** (merged from `main` at 12bc3ed). The lords' backing for a war is the armies' (`WarBacking(l,
+view)`, Musters.cs) when they are on; this system adds its two needs to it, as it did to the loyalty-based backing, so
+a squeezed lord or one with landless sons backs a war in either. Two gates now stand before an AI war in a realm with
+lords: this system's `WhoMustAgree` (where the realm type's `war_consent` is "lords" and the crown holds under 0.6 of
+the men, half the lords' strength must back it: who has the right to agree) and the armies' `AiLordsWillFollow`
+(every realm with lords: the mean backing on the terms of the summons: whether they will come). Both read the same
+backing, so they agree more often than not; they are kept apart because one is the realm's constitution and the other
+the turnout. Whether the AI should ask once is a question for the two owners.
 
 **Not yet in line with the plan of 16 December.** Institution depths are one number per realm, where PLAN §5.8 now
 asks for capacity that is local and divisible (registers, collectors, courts and consent by place, not carried across

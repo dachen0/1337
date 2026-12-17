@@ -34,6 +34,8 @@ public sealed partial class GameData
     public readonly Registry<PrivilegeDef> Privileges = new("privilege");
     public RealmRules Realm = new();
     public StructuresRules Structures = new();
+    /// <summary>Armies by source: pay by kind of man, lords' service, companies (common/armies).</summary>
+    public ArmyRules Armies = new();
     /// <summary>Assemblies and consent (common/assemblies): rules, kinds, tax forms, concessions, grievances.</summary>
     public AssemblyContent Assemblies = new();
     public SuccessionWarRules Succession = new();
@@ -68,6 +70,7 @@ public sealed partial class GameData
         var errors = new List<string>();
 
         g.Defines = LoadDefines(src, errors);
+        g.Defines.ApplyArmies(); // armies by source: regiments of 100 (05_armies.json)
         LoadRegistry(src, "common/terrain", g.Terrains, errors);
         LoadRegistry(src, "common/goods", g.Goods, errors);
         LoadRegistry(src, "common/buildings", g.Buildings, errors);
@@ -80,6 +83,7 @@ public sealed partial class GameData
         LoadRegistry(src, "common/privileges", g.Privileges, errors);
         g.Realm = RealmData.LoadRules(src, errors);
         g.Structures = StructuresData.LoadRules(src, errors);
+        g.Armies = ArmyData.LoadRules(src, errors);
         g.Assemblies = AssemblyData.Load(src, errors);
         g.Succession = SuccessionData.LoadRules(src, errors);
         g.Persons = PersonsData.LoadRules(src, errors);
@@ -327,6 +331,7 @@ public sealed partial class GameData
         MarketData.Validate(this, errors);
         RealmData.Validate(this, errors);
         StructuresData.Validate(this, errors);
+        ArmyData.Validate(this, errors);
         AssemblyData.Validate(this, errors);
         SuccessionData.Validate(this, errors);
         PersonsData.Validate(this, errors);

@@ -352,9 +352,15 @@ public sealed partial class Simulation
     public double ArmyUpkeep(int c, Breakdown? b = null)
     {
         if (b != null) return ArmyUpkeepLines(c, b);
-        int regs = 0;
-        foreach (var a in State.Armies) if (a.Owner == c) regs += a.Regiments;
-        return regs * D.RegimentUpkeep * Math.Max(0, 1 + CountryMod(c, ModKeys.ArmyMaintenance));
+        if (!ArmiesOn)
+        {
+            int regs = 0;
+            foreach (var a in State.Armies) if (a.Owner == c) regs += a.Regiments;
+            return regs * D.RegimentUpkeep * Math.Max(0, 1 + CountryMod(c, ModKeys.ArmyMaintenance));
+        }
+        double pay = 0; // armies by source (Musters.cs): each army's pay by its men and source; unpaid service costs nothing
+        foreach (var a in State.Armies) if (a.Owner == c) pay += ArmyPay(a);
+        return pay * Math.Max(0, 1 + CountryMod(c, ModKeys.ArmyMaintenance));
     }
 
     public double CountryExpenses(int c, Breakdown? b = null)
@@ -372,13 +378,23 @@ public sealed partial class Simulation
         return army + buildings + FleetExpenses(c, b) + FinanceExpenses(c, b) + WagesExpenses(c, b) + TechniqueExpenses(c, b); // fleets: Sea.cs; wages: justices (WagesPolicy.cs); know-how: Technique.cs
     }
 
-    /// <summary>The most men the realm can raise: each province's (by class, with its modifiers), occupied ones giving none.</summary>
+    /// <summary>
+    /// The crown's own manpower (armies by source): its domain's levy (men × grip), which it may array for paid service.
+    /// Lords' men come only when summoned (Musters.cs).
+    /// </summary>
     public double CountryMaxManpower(int c, Breakdown? b = null)
     {
-        if (b != null) return ManpowerLines(c, b);
-        double m = 0;
-        foreach (int p in ProvincesOf(c)) m += ManpowerOf(p);
-        return m;
+        if (!ArmiesOn) // the most men the realm can raise: each province's (by class, with its modifiers), occupied ones giving none
+        {
+            if (b != null) return ManpowerLines(c, b);
+            double m = 0;
+            foreach (int p in ProvincesOf(c)) m += ManpowerOf(p);
+            return m;
+        }
+        double pool = CrownArrayPool(c);
+        b?.Add("The crown's domain: its men under the crown's grip (the realm's crown levy)", pool);
+        b?.Note("Lords' men are not the crown's to array: they come when the lords answer a summons");
+        return pool;
     }
 
     public double CountryPopulation(int c)

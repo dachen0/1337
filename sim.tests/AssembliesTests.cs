@@ -64,7 +64,7 @@ public class AssembliesTests
         // assemblies off leaves realism's state untouched.
         // Know-how (on by default, agent/technique) is switched off too: that code had none, and off it leaves the state untouched.
         var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
-            "{ \"climate_enabled\": false, \"wages_enabled\": false, \"know_how_enabled\": false }"), "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)), 3); // persons off too
+            "{ \"climate_enabled\": false, \"wages_enabled\": false, " + WorldFixture.LaterOff + " }"), "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)), 3); // persons off too
         Assert.False(sim.AssembliesOn);
         Assert.Null(sim.State.Assemblies);
         sim.State.Version = 7; // pinned, so that a later format bump alone does not change the hashes
@@ -467,8 +467,9 @@ public class AssembliesTests
     public void AiPetitionsThroughTheQueueEqualTheDirectPath()
     {
         const int days = 6 * 365;
-        var direct = Simulation.NewGame(w.Data, 5);
-        var routed = Simulation.NewGame(w.Data, 5);
+        // Seed 4 since the structures (seed 5 has one petition in the six years, granted): two refused, three granted.
+        var direct = Simulation.NewGame(w.Data, 4);
+        var routed = Simulation.NewGame(w.Data, 4);
         routed.Business.RouteAi.Add(EstatePetitionKind.Key);
         routed.Business.RouteAi.Add(GrantAnswerKind.Key);
         for (int d = 0; d < days; d++) { direct.Tick(); routed.Tick(); }

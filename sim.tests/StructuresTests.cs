@@ -20,6 +20,15 @@ public class StructuresTests
         for (int i = 0; i < days; i++) sim.Tick();
     }
 
+    static GameData? noArmies;
+
+    /// <summary>
+    /// Armies by source off: the lords' backing is their loyalty and this system's terms, so a lord that hates the king
+    /// backs nothing (with armies on, loyalty counts at half weight among the armies' reasons; see the test of
+    /// <c>ServesOn</c> below).
+    /// </summary>
+    GameData NoArmies => noArmies ??= GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"armies_enabled\": false }"));
+
     static double Sum(Breakdown b) => b.Lines.Where(l => l.Kind is Breakdown.Kind.Base or Breakdown.Kind.Add).Sum(l => l.Value);
 
     /// <summary>A realm with lords, neighbours and a type whose lords must agree to a war.</summary>
@@ -137,7 +146,7 @@ public class StructuresTests
     [Fact]
     public void NoWarWithoutTheLordsWhereTheirConsentIsNeeded()
     {
-        var sim = Simulation.NewGame(w.Data, 6);
+        var sim = Simulation.NewGame(NoArmies, 6);
         Run(sim, 400);
         int c = FeudalRealm(sim);
         // Every lord against any war; the crown too weak to go alone.
@@ -181,7 +190,7 @@ public class StructuresTests
     [Fact]
     public void LordsWhoWillNotFightOnTireTheRealm()
     {
-        var sim = Simulation.NewGame(w.Data, 8);
+        var sim = Simulation.NewGame(NoArmies, 8);
         Run(sim, 400);
         int c = FeudalRealm(sim);
         int target = sim.Neighbours(c).First(n => sim.CannotDeclareWar(c, n) == null);
@@ -196,6 +205,30 @@ public class StructuresTests
         // No lord would fight on: the term is at its full weight, 40·(1 − 0).
         Assert.Contains(after.Lines, l => l.Label.StartsWith("The realm is tired") && l.Value >= sim.Data.Structures.PeaceTired * 0.99);
         Assert.True(tired > calm);
+    }
+
+    /// <summary>
+    /// Armies by source on: a lord fights on while its contingent serves its term in the war, whatever it now thinks of
+    /// the war; the others count as fighting on only if they would come again (ServesOn).
+    /// </summary>
+    [Fact]
+    public void WithArmiesBySourceLordsWhoseMenServeFightOn()
+    {
+        var sim = Simulation.NewGame(w.Data, 8);
+        Assert.True(sim.ArmiesOn);
+        Run(sim, 400);
+        int c = FeudalRealm(sim);
+        int target = sim.Neighbours(c).First(n => sim.CannotDeclareWar(c, n) == null);
+        Assert.True(sim.Execute(new DeclareWarCmd(c, target)).Ok);
+        Run(sim, 5); // the lords are summoned the day after the war begins
+        var serving = sim.LordsOf(c).Where(id => sim.ContingentOfLord(id) is { Rising: false }).ToHashSet();
+        Assert.NotEmpty(serving);
+        foreach (int id in sim.LordsOf(c)) sim.Remember(sim.State.Realm.Lords[id], "Test: hates the war", -200);
+        var check = sim.WhoMustAgree(c, ConsentAct.Peace, target);
+        var lords = check.Parties.Where(p => p.Kind == GroupKind.Lord).ToList();
+        Assert.All(lords.Where(p => serving.Contains(p.Id)), p => Assert.True(p.Agrees, $"{p.Name}'s men serve, yet it is counted out"));
+        Assert.All(lords.Where(p => !serving.Contains(p.Id)), p => Assert.Equal(sim.Turnout(p.Stance) > 0, p.Agrees));
+        Assert.True(check.Support >= lords.Where(p => serving.Contains(p.Id)).Sum(p => p.Weight) - 1e-9);
     }
 
     [Fact]
@@ -297,7 +330,7 @@ public class StructuresTests
     }
 
     /// <summary>
-    /// A save from before the structures (format 9 on main): its countries still carry <c>Aggressiveness</c> and
+    /// A save from before the structures (format 10 on main): its countries still carry <c>Aggressiveness</c> and
     /// <c>Builder</c> and it has no <c>Structures</c>. It loads; the temperaments are ignored and the structures start
     /// from the loaded state as a new game starts them, and the game runs on with its invariants clean.
     /// </summary>

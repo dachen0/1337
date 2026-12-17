@@ -285,7 +285,7 @@ public sealed partial class Simulation
             lordsTotal += w;
             var b = reasons ? new Breakdown() : null;
             double stance = ContinueBacking(l, enemy, b);
-            bool fight = stance > 0;
+            bool fight = ArmiesOn ? ServesOn(l, enemy, stance) : stance > 0;
             if (fight) yes += w;
             check.Parties.Add(new ConsentParty
             {
@@ -301,6 +301,17 @@ public sealed partial class Simulation
         check.Summary = lordsTotal > 0
             ? $"{Breakdown.Num(check.Support * 100, 0)}% of the lords' strength would fight on."
             : "No lords: the crown fights with its own men.";
+    }
+
+    /// <summary>
+    /// Armies by source: a lord fights on while its contingent serves its term in this war, and once the men have gone
+    /// home if it would answer the summons again (its backing, which counts service already done this year, above the
+    /// armies' <c>backing_refuse</c>; Musters.cs).
+    /// </summary>
+    bool ServesOn(Lord l, int enemy, double stance)
+    {
+        if (ContingentOfLord(l.Id) is { Rising: false } k && FindWar(k.War) is { } w && SideOf(w, enemy) != 0) return true;
+        return Turnout(stance) > 0;
     }
 
     void LoanParties(ConsentCheck check)
@@ -621,7 +632,9 @@ public sealed partial class Simulation
 
     /// <summary>
     /// "The realm is tired" (structures.md §4): peace willingness from those who fight and pay, <c>peace_tired</c>·(1 − S),
-    /// S the share of the lords' strength that would fight on. As S falls, contingents go home and grants fail.
+    /// S the share of the lords' strength that would fight on. With armies by source on, that reads the contingents'
+    /// service terms: a lord's men count while they serve, and after they have gone home only if it would come again
+    /// (<see cref="ServesOn"/>). With armies off it stands in for them: as S falls, contingents would go home.
     /// </summary>
     public double RealmTired(int c, int enemy, Breakdown? b = null)
     {
