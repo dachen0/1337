@@ -72,6 +72,59 @@ public sealed class MoneyState
     public double StartCoin, Mined, Landed, Drained, Worn, Created;
     /// <summary>Last month's world totals by <see cref="CoinFlow"/> (statistics and the ledger).</summary>
     public double[] WorldFlows = new double[MarketMoney.Flows];
+    /// <summary>
+    /// The ledger (docs/design/money.md "The ledger"; sim/Systems/MoneyLedger.cs): every holder's coin by metal, opened at
+    /// the first month's pass. Null while ledger_enabled is off or before the opening, so such a game saves as before.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CoinLedger? Ledger;
+}
+
+/// <summary>The two metals of the coin. Every balance and transfer of the ledger names one. Never renumber.</summary>
+public enum Metal : byte { Silver = 0, Gold = 1 }
+
+/// <summary>
+/// The ledger's balances (sim/Systems/MoneyLedger.cs). Each holder kind keeps its coin here by metal, at [id × 2 + metal]:
+/// silver in gold units of silver (11.2 kg), gold in the same unit at the reference ratio (gold_silver_ratio, 1 = 1.02 kg
+/// of gold). The views every system reads (a crown's <c>Treasury</c>, a lord's chest, a company's purse, a market's
+/// <c>Coin</c>) are derived from these and re-derived after every transfer. The counters close the books per metal:
+/// Σ balances = opening + struck + from beyond − worn − lost − to beyond.
+/// </summary>
+public sealed class CoinLedger
+{
+    /// <summary>Crowns by country id, lords by lord id, lenders (banking houses) by province, markets by market index.</summary>
+    public double[] Crown = Array.Empty<double>(), Lord = Array.Empty<double>(), Lender = Array.Empty<double>(), Market = Array.Empty<double>();
+    /// <summary>Free companies' purses by company id, in id order.</summary>
+    public List<CompanyCoin> Companies = new();
+    /// <summary>Per market: gold's price in silver against the reference ratio (1 = gold_silver_ratio), and the
+    /// market's opening silver and gold (the quantity rule moves the ratio with each metal's stock against these).</summary>
+    public double[] Ratio = Array.Empty<double>(), Opening = Array.Empty<double>();
+    /// <summary>Per market: its coin (in silver) at the last money pass, to split the month's change by flow.</summary>
+    public double[] AtPass = Array.Empty<double>();
+    /// <summary>What crowns and lords booked as paid and could not pay for want of coin, by payer and payee (gold at
+    /// 1337 prices): paid first from the next coin they receive, cleared into Finance's arrears or forgiven.</summary>
+    public List<Owed> Owed = new();
+    /// <summary>The books per metal [silver, gold]: opening stock (struck before 1337), mined and struck, landed from
+    /// beyond the map, worn, lost (hoards no one recovers), paid beyond the map.</summary>
+    public double[] Opened = new double[2], Struck = new double[2], FromBeyond = new double[2], Worn = new double[2], Lost = new double[2], ToBeyond = new double[2];
+    /// <summary>Statistics (gold at 1337 prices since the opening): dues not collected for want of coin, kind consumed on the spot.</summary>
+    public double DuesUncollected, KindConsumed;
+}
+
+/// <summary>A free company's coin by metal.</summary>
+public sealed class CompanyCoin
+{
+    public int Id;
+    public double Silver, Gold;
+}
+
+/// <summary>A sum a crown or lord booked as paid and could not pay: owed by the payer to the payee.</summary>
+public sealed class Owed
+{
+    public byte PayerKind, PayeeKind;
+    public int Payer, Payee;
+    public byte Cause;
+    public double Gold;
 }
 
 /// <summary>A market's coin and price level.</summary>
