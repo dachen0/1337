@@ -239,3 +239,12 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 | Branch | Merged into `realism` | Notes |
 |--------|-----------------------|-------|
+- **16 Dec, after the reboot: the map's identity is a content hash (f93808f).** Two pinned-hash tests failed on the
+  system .NET that had passed the night before on Microsoft's build of the same runtime version (10.0.16). Cause:
+  `MapData.Hash` was FNV over the PNG file's bytes, and the two builds compress differently (bundled zlib-ng against
+  the system zlib), so every generated world's `MapHash`, and each state hash taken from one, depended on the build.
+  Now a hash of the decoded picture; the old file hash is still accepted by saves, geography files and the
+  save-to-world lookup. 214/214 under both builds; same start hashes (`FC458AEA8C2CC344` fictional,
+  `949393EDC611484A` earth) and the same hash after five years. Every branch retakes its pinned absolute hashes once
+  when it next merges `realism`. Microsoft's build is kept in `out/tools/dotnet-ms` as a second build to check
+  against; a standing cross-build check belongs in the long-run harness (LR2).

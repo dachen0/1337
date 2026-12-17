@@ -66,9 +66,9 @@ public class ClimateChangeTests
         Assert.False(sim.ClimateOn);
         Assert.Null(sim.State.Climate);
         sim.State.Version = 7;
-        Assert.Equal("95E7543C005E8D1F", SaveGame.StateHash(sim.State));
+        Assert.Equal("C87ED975F73CFBA2", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("318875436870CA0C", SaveGame.StateHash(sim.State));
+        Assert.Equal("9FBEE83F5260C414", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Climate);
         Assert.DoesNotContain("\"Climate\"", SaveGame.Serialize(sim));
         int p = Enumerable.Range(0, sim.Map.Count).First(q => !sim.Map.Provinces[q].Sea);
