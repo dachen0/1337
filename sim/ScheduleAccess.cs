@@ -520,9 +520,9 @@ public static class Declared
             Unread: "KnownWorld Markets Province"),
         new("day:ai",
             Reads: "Armies Army Assemblies Business Characters Chronicle Claims Climate Core Country Court Diplomacy "
-            + "Disease Economy Family Finance Frontiers Game Harvest KnownWorld Markets Military Money Persons "
-            + "PopGroup Production Province Realm Sea Settlement Structures Succession Technique Ties TiesLog "
-            + "Wages War Wealth",
+            + "Disease Economy Family Finance Frontiers Game Harvest KnownWorld Lineage Markets Military Money "
+            + "Persons PopGroup Production Province Realm Sea Settlement Structures Succession Technique Ties "
+            + "TiesLog Wages War Wealth",
             Writes: "Armies Army Business Characters Chronicle Country Court Diplomacy Disease Finance Frontiers "
             + "Harvest KnownWorld Markets Military Money Persons Province Realm Sea Ties TiesLog Wages War "
             + "Wealth",
@@ -548,8 +548,8 @@ public static class Declared
             Unread: "Money Realm Sea"),
         new("day:war_stakes",
             Reads: "Armies Army Assemblies Characters Claims Climate Core Country Court Diplomacy Economy Family "
-            + "Finance Game Harvest KnownWorld Markets Military Money PopGroup Production Province Realm Sea "
-            + "Settlement Structures Succession Technique Wages",
+            + "Finance Game Harvest KnownWorld Lineage Markets Military Money PopGroup Production Province "
+            + "Realm Sea Settlement Structures Succession Technique Wages",
             Writes: "KnownWorld Money Realm Sea"),
         new("event:CharacterYearly",
             Reads: "Army Characters Chronicle Core Country Diplomacy Disease Game Lineage Military Persons PopGroup "

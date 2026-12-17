@@ -61,7 +61,8 @@ public enum WarSponsor : byte { Crown = 0, Lords = 1, House = 2, Marshal = 3, To
 
 /// <summary>
 /// One occasion on a court's list: its kind, the court, the target (-1: none, as for idle men), the day the change that
-/// made it happened (-1: standing, with no date in the state), its sponsor, and the provinces it names (claims).
+/// made it happened or, for a standing occasion, the day it began to hold as the state records it (WarCouncil.cs
+/// StandingSince; -1: no date in the state), its sponsor, and the provinces it names (claims).
 /// </summary>
 public sealed record WarOccasion(WarOccasionKind Kind, int Country, int Target, int Since, WarSponsor Sponsor, int[] Provinces)
 {
@@ -98,7 +99,15 @@ public sealed partial class Simulation
             }
         }
         targets.Remove(c);
-        foreach (int n in targets) OccasionsAgainst(c, n, list, inDay: false);
+        // The lords' petition needs a lord with a want of his own: none, and no target is weighed for it.
+        bool want = false;
+        if (StructuresIfAny(c) is { } cs && cs.WarParty >= STR.WillNotFightShare)
+            foreach (int id in LordsOf(c))
+            {
+                var l = State.Realm.Lords[id];
+                if (LordSqueeze(l) >= 0.05 || UnprovidedSons(l) > 0) { want = true; break; }
+            }
+        foreach (int n in targets) OccasionsAgainst(c, n, list, inDay: false, lordsWant: want);
         IdleMenOf(c, list);
         return list;
     }
@@ -107,9 +116,11 @@ public sealed partial class Simulation
     /// The occasions <paramref name="c"/> has against <paramref name="n"/>, added to <paramref name="into"/>. With
     /// <paramref name="inDay"/> (called from inside the AI's decision): only lookups the AI has already made for this
     /// pair today, or none cached for the day (a crown's claim by blood is reckoned afresh, not through the day's cache),
-    /// and the lords' answers as the weighing has just reckoned them (<paramref name="weighed"/>).
+    /// and the lords' answers as the weighing has just reckoned them (<paramref name="weighed"/>). Without
+    /// <paramref name="lordsWant"/> (no lord of the court has a want of his own: <see cref="OccasionsOf"/>) the lords'
+    /// petition is not looked for.
     /// </summary>
-    public void OccasionsAgainst(int c, int n, List<WarOccasion> into, bool inDay, WarWeighing? weighed = null)
+    public void OccasionsAgainst(int c, int n, List<WarOccasion> into, bool inDay, WarWeighing? weighed = null, bool lordsWant = true)
     {
         if (n < 0 || n >= State.Countries.Count || n == c) return;
         var tc = State.Countries[n];
@@ -135,7 +146,8 @@ public sealed partial class Simulation
         if (contested >= 0) into.Add(new WarOccasion(WarOccasionKind.ContestedThrone, c, n, contested, WarSponsor.Crown, Array.Empty<int>()));
 
         // Claims: by blood to the crown, lost land, the record's claims, and the cultural majority (listed apart).
-        if (ThroneClaimAfresh(c, n, inDay)) into.Add(new WarOccasion(WarOccasionKind.ThroneClaim, c, n, -1, WarSponsor.House, Array.Empty<int>()));
+        if (ThroneClaimAfresh(c, n, inDay))
+            into.Add(new WarOccasion(WarOccasionKind.ThroneClaim, c, n, StandingSince(WarOccasionKind.ThroneClaim, c, n, Array.Empty<int>()), WarSponsor.House, Array.Empty<int>()));
         EnsureHistory();
         List<int>? lost = null, recorded = null, cultural = null;
         var cul = CulturalClaims(c);
@@ -146,8 +158,16 @@ public sealed partial class Simulation
             else if (cul.Contains(p)) (cultural ??= new()).Add(p);
         }
         if (lost != null) into.Add(new WarOccasion(WarOccasionKind.LostLand, c, n, LastCession(c, n, lost), WarSponsor.Crown, lost.ToArray()));
-        if (recorded != null) into.Add(new WarOccasion(WarOccasionKind.RecordedClaim, c, n, -1, WarSponsor.Crown, recorded.ToArray()));
-        if (cultural != null) into.Add(new WarOccasion(WarOccasionKind.CulturalMajority, c, n, -1, WarSponsor.Crown, cultural.ToArray()));
+        if (recorded != null)
+        {
+            var ps = recorded.ToArray();
+            into.Add(new WarOccasion(WarOccasionKind.RecordedClaim, c, n, StandingSince(WarOccasionKind.RecordedClaim, c, n, ps), WarSponsor.Crown, ps));
+        }
+        if (cultural != null)
+        {
+            var ps = cultural.ToArray();
+            into.Add(new WarOccasion(WarOccasionKind.CulturalMajority, c, n, StandingSince(WarOccasionKind.CulturalMajority, c, n, ps), WarSponsor.Crown, ps));
+        }
 
         // Wrongs and broken ties: the grievances the present justification reads (at -10 or worse).
         int wrong = -1, tie = -1;
@@ -170,11 +190,11 @@ public sealed partial class Simulation
         // YearlyWarParty marks as remembering that the king will not fight) backs a war on this target, in a realm whose
         // war party (reckoned on 1 January) holds will_not_fight_share of the lords' strength and whose lords back this
         // war by that share now (on a war view built afresh).
-        if (LordsOf(c).Count > 0 && StructuresIfAny(c) is { } cs && cs.WarParty >= STR.WillNotFightShare)
+        if (lordsWant && LordsOf(c).Count > 0 && StructuresIfAny(c) is { } cs && cs.WarParty >= STR.WillNotFightShare)
         {
             var lw = weighed ?? LordsAfresh(c, n);
             if (lw.Support >= STR.WillNotFightShare && lw.Lords.Exists(Petitions))
-                into.Add(new WarOccasion(WarOccasionKind.LordsPetition, c, n, -1, WarSponsor.Lords, Array.Empty<int>()));
+                into.Add(new WarOccasion(WarOccasionKind.LordsPetition, c, n, StandingSince(WarOccasionKind.LordsPetition, c, n, Array.Empty<int>()), WarSponsor.Lords, Array.Empty<int>()));
         }
 
         // Trade refused: the target's embargo on goods to our markets.

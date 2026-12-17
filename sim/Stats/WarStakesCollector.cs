@@ -77,6 +77,22 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
         public int[] Received = Array.Empty<int>();
         public double Receipts;
         public int MonthsFollowed;
+        /// <summary>Province-months the attacker still held the land it received (of Received.Length × MonthsFollowed),
+        /// and the receipts net of holding it: the forecast's administration and establishment shares, garrisons and
+        /// buildings, as the stake reckons them.</summary>
+        public int HeldMonths;
+        public double NetReceipts;
+        /// <summary>The attacker's realm type at the start (the record's kind of realm).</summary>
+        public string Kind = "";
+        /// <summary>The attacker's income and expenses a month over the year before the war (NaN when not followed a
+        /// year), and over the war the sums of each month's income and expenses above them: what the war cost its books.</summary>
+        public double IncomeBefore = double.NaN, ExpensesBefore = double.NaN, ExtraIncome, ExtraExpenses;
+        public int MonthsBooked;
+        /// <summary>Provinces the attacker ceded to the other side at the peace.</summary>
+        public int LostProvinces;
+        /// <summary>The attacker's and the defender's treasuries and the defender's income at the start (what a peace's
+        /// gold is drawn from, in the record).</summary>
+        public double AttackerTreasury, DefenderTreasury, DefenderIncome;
     }
 
     /// <summary>Months of receipts followed after a war's end (the forecast's ten years).</summary>
@@ -85,7 +101,8 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
 
     public readonly List<WarRec> Wars = new();
     /// <summary>Each country's treasury less debt on the first of each of the last twelve months, and the day.</summary>
-    double[][] worthRing = Array.Empty<double[]>();
+    double[][] worthRing = Array.Empty<double[]>(), incomeRing = Array.Empty<double[]>(), expensesRing = Array.Empty<double[]>();
+    readonly List<WarRec> open = new();
     int[] ringDay = new int[12];
     int ringMonth;
     readonly Dictionary<int, WarRec> warById = new();
@@ -137,10 +154,16 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
         Array.Resize(ref AliveTo, n);
         Array.Resize(ref RealmTypes, n);
         Array.Resize(ref worthRing, n);
+        Array.Resize(ref incomeRing, n);
+        Array.Resize(ref expensesRing, n);
         for (int c = old; c < n; c++)
         {
             worthRing[c] = new double[12];
             Array.Fill(worthRing[c], double.NaN);
+            incomeRing[c] = new double[12];
+            Array.Fill(incomeRing[c], double.NaN);
+            expensesRing[c] = new double[12];
+            Array.Fill(expensesRing[c], double.NaN);
             reignsSeen[c] = s.State.Countries[c].Reigns.Count;
             AliveFrom[c] = s.State.Countries[c].Alive ? s.State.Day : -1;
             AliveTo[c] = -1;
@@ -180,6 +203,7 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
             var pw = hist[historySeen];
             if (!warById.TryGetValue(pw.Id, out var r) || r.End >= 0) continue;
             r.End = pw.End;
+            open.Remove(r);
             r.Outcome = pw.Outcome;
             r.Ceded = pw.ProvincesCeded;
             r.Gold = pw.Gold;
@@ -191,7 +215,10 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
                 var got = new List<int>();
                 var cs = st.Diplomacy.Cessions;
                 for (int i = cs.Count - 1; i >= 0 && cs[i].Day >= pw.End; i--)
+                {
                     if (cs[i].To == r.Attacker && pw.DefenderIds.Contains(cs[i].From)) got.Add(cs[i].Province);
+                    if (cs[i].From == r.Attacker && pw.DefenderIds.Contains(cs[i].To)) r.LostProvinces++;
+                }
                 r.Received = got.ToArray();
                 if (got.Count > 0) following.Add(r);
             }
@@ -201,7 +228,20 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
             int slot = ringMonth++ % 12;
             ringDay[slot] = st.Day;
             for (int c = 0; c < st.Countries.Count; c++)
-                worthRing[c][slot] = st.Countries[c].Alive ? st.Countries[c].Treasury - s.TotalDebt(c) : double.NaN;
+            {
+                var x = st.Countries[c];
+                worthRing[c][slot] = x.Alive ? x.Treasury - s.TotalDebt(c) : double.NaN;
+                incomeRing[c][slot] = x.Alive ? x.LastIncome : double.NaN;
+                expensesRing[c][slot] = x.Alive ? x.LastExpenses : double.NaN;
+            }
+            // Each open war's month on the attacker's books, against its year before.
+            foreach (var r in open)
+            {
+                if (r.Attacker < 0 || double.IsNaN(r.IncomeBefore) || !st.Countries[r.Attacker].Alive) continue;
+                r.ExtraIncome += st.Countries[r.Attacker].LastIncome - r.IncomeBefore;
+                r.ExtraExpenses += st.Countries[r.Attacker].LastExpenses - r.ExpensesBefore;
+                r.MonthsBooked++;
+            }
         }
         // The crown's receipts from the land it received, monthly while it holds it.
         if (s.Date.IsFirstOfMonth && following.Count > 0)
@@ -211,7 +251,13 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
                 if (r.MonthsFollowed >= FollowMonths) continue;
                 r.MonthsFollowed++;
                 foreach (int p in r.Received)
-                    if (st.Provinces[p].Owner == r.Attacker) r.Receipts += s.CrownRevenue(p);
+                    if (st.Provinces[p].Owner == r.Attacker)
+                    {
+                        double gross = s.CrownRevenue(p);
+                        r.Receipts += gross;
+                        r.NetReceipts += s.HeldNet(p, gross, r.MonthsFollowed);
+                        r.HeldMonths++;
+                    }
             }
             following.RemoveAll(r => r.MonthsFollowed >= FollowMonths);
         }
@@ -226,6 +272,17 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
         };
         if (r.Attacker >= 0)
         {
+            r.Kind = s.RealmType(r.Attacker).Id;
+            r.AttackerTreasury = s.State.Countries[r.Attacker].Treasury;
+        }
+        if (r.Defender >= 0)
+        {
+            r.DefenderTreasury = s.State.Countries[r.Defender].Treasury;
+            r.DefenderIncome = Math.Max(0, s.State.Countries[r.Defender].LastIncome);
+        }
+        open.Add(r);
+        if (r.Attacker >= 0)
+        {
             var a = s.State.Countries[r.Attacker];
             r.WorthStart = a.Treasury - s.TotalDebt(r.Attacker);
             r.IncomeStart = Math.Max(0.5, a.LastIncome);
@@ -234,6 +291,9 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
                 int oldest = ringMonth % 12;
                 double then = worthRing[r.Attacker][oldest];
                 if (!double.IsNaN(then)) r.Drift = (r.WorthStart - then) / Math.Max(1, (s.State.Day - ringDay[oldest]) / 30.0);
+                double inc = 0, exp = 0;
+                for (int i = 0; i < 12; i++) { inc += incomeRing[r.Attacker][i]; exp += expensesRing[r.Attacker][i]; }
+                if (!double.IsNaN(inc + exp)) { r.IncomeBefore = inc / 12; r.ExpensesBefore = exp / 12; }
             }
         }
         for (int i = Decisions.Count - 1; i >= 0; i--)

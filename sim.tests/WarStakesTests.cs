@@ -84,6 +84,13 @@ public class WarStakesTests
         Assert.NotEmpty(log.Councils);
         Assert.NotEmpty(log.Decisions);
         Assert.DoesNotContain("WarStakes", SaveGame.Serialize(on));
+        // Stage 2: the war's own income is set against its cost, never above it; the record's chances are chances.
+        foreach (var ww in log.Councils.SelectMany(c => c.Weighed).Concat(log.Decisions.SelectMany(d => d.Candidates.Select(k => k.Weighing))))
+        {
+            Assert.True(ww.WarRate <= ww.Campaign + 1e-9);
+            Assert.InRange(ww.WinChance + ww.LoseChance, 0, 1 + 1e-9);
+            Assert.True(ww.HorizonYears > 0);
+        }
         output.WriteLine($"seed {seed}: {log.Councils.Count} councils, {log.Councils.Sum(c => c.Occasions.Count)} occasions, " +
                          $"{log.Councils.Sum(c => c.Weighed.Count)} weighed; {log.Decisions.Count} decisions, {log.Decisions.Sum(d => d.Candidates.Count)} candidates");
     }
@@ -222,6 +229,118 @@ public class WarStakesTests
         var k0 = d0.Candidates[0];
         var again = s.WeighWar(d0.Country, k0.Target, k0.Aim, k0.Provinces, explain: true);
         double sum = again.Crown!.Lines.Where(l => l.Kind == Breakdown.Kind.Add).Sum(l => l.Value);
-        Assert.Equal(again.Stake, sum, 6);
+        Assert.Equal(s.D.WarStakesHorizon == "reign" ? again.StakeReign : again.Stake, sum, 6);
+    }
+
+    // ------------------------------------------------------------------ stage 2 part 1: the record and the cost of defeat
+
+    /// <summary>
+    /// Stage 2: the odds come from the record by the forecast's answer, a finer row drawn toward its answer's by
+    /// war_record_prior wars: the chance of winning and losing by the target's size against ours, the months and the
+    /// footing by the kind of realm; a bin with no record reads its answer's; no record at all reads stage 1's 1, ½, 0
+    /// and never lost.
+    /// </summary>
+    [Fact]
+    public void TheRecordDrawsAKindTowardItsAnswer()
+    {
+        var data = GameData.Load(WorldFixture.WithDefines(w.Source, """
+            { "war_stakes_shadow": true, "war_record_prior": 30,
+              "war_record": { "Yes": [100, 0.7, 0.1, 10, 6], "Yes/feudal": [10, 0.3, 0.4, 20, 12], "Yes@larger": [30, 0.4, 0.3, 14, 0],
+                              "keep/Yes": [500, 0.9] } }
+            """));
+        var s = Simulation.NewGame(data, 1);
+        var feudal = s.OddsOf(ProspectVerdict.Yes, "feudal", 11);
+        Assert.True(feudal.FromRecord);
+        Assert.Equal((10 * 0.3 + 30 * 0.7) / 40, feudal.Win, 9);
+        Assert.Equal((10 * 0.4 + 30 * 0.1) / 40, feudal.Lose, 9);
+        Assert.Equal((10 * 20 + 30 * 10) / 40.0, feudal.Months, 9);
+        Assert.Equal((10 * 12 + 30 * 6) / 40.0, feudal.Effort, 9);
+        // By the target's size the chance of winning and losing; by the kind the months and the footing.
+        var larger = s.OddsOf(ProspectVerdict.Yes, "feudal", 11, sizeRatio: 1.5);
+        Assert.Equal("larger", Simulation.SizeBin(1.5));
+        Assert.Equal((30 * 0.4 + 30 * 0.7) / 60, larger.Win, 9);
+        Assert.Equal((30 * 0.3 + 30 * 0.1) / 60, larger.Lose, 9);
+        Assert.Equal(feudal.Months, larger.Months, 9);
+        Assert.Equal(feudal.Effort, larger.Effort, 9);
+        var smaller = s.OddsOf(ProspectVerdict.Yes, "feudal", 11, sizeRatio: 0.2);
+        Assert.Equal(0.7, smaller.Win, 9);
+        var other = s.OddsOf(ProspectVerdict.Yes, "household", 11);
+        Assert.Equal(0.7, other.Win, 9);
+        Assert.Equal(6, other.Effort, 9);
+        Assert.Equal(0.9, s.KeepShareOf(ProspectVerdict.Yes), 9);
+        var none = s.OddsOf(ProspectVerdict.Doubtful, "feudal", 11);
+        Assert.False(none.FromRecord);
+        Assert.Equal(0.5, none.Win);
+        Assert.Equal(0, none.Lose);
+        Assert.Equal(11, none.Effort);
+    }
+
+    /// <summary>
+    /// Stage 2, the cost of defeat: the same war weighed with a record where such wars are never lost and with one where
+    /// half of them are. The stake falls by what a lost peace takes and the occupation of our border land, each times the
+    /// chance of losing, and the interest on what they add to the debt; nothing else moves.
+    /// </summary>
+    [Fact]
+    public void AWarThatMayBeLostWeighsWhatALostPeaceTakes()
+    {
+        WarWeighing Weigh(string lose)
+        {
+            string row = $"[100, 0.4, {lose}, 12, 8]";
+            var data = GameData.Load(WorldFixture.WithDefines(w.Source,
+                "{ \"war_stakes_shadow\": true, \"war_record\": { \"Yes\": " + row + ", \"Doubtful\": " + row + ", \"No\": " + row + " } }"));
+            var s = Simulation.NewGame(data, 3);
+            for (int i = 0; i < 200; i++) s.Tick();
+            bool Fit(int x, int n) => s.State.Countries[n].Alive && s.CannotDeclareWar(x, n) == null && s.RevenueOnTheBorder(x, n) > 0;
+            int c = Enumerable.Range(0, s.State.Countries.Count).First(x => s.State.Countries[x].Alive && s.WarsOf(x).Count == 0 && s.Neighbours(x).Any(n => Fit(x, n)));
+            int n = s.Neighbours(c).First(n => Fit(c, n));
+            var (aim, provinces) = s.SuggestAim(c, n);
+            return s.WeighWar(c, n, aim, provinces, explain: false);
+        }
+        var never = Weigh("0");
+        var half = Weigh("0.5");
+        Assert.Equal(0, never.LoseChance);
+        Assert.Equal(0.5, half.LoseChance);
+        Assert.True(half.Occupation > 0);
+        Assert.Equal(never.Campaign, half.Campaign, 9);
+        Assert.Equal(never.WarRate, half.WarRate, 9);
+        Assert.Equal(never.Land, half.Land, 9);
+        Assert.Equal(never.Spoils, half.Spoils, 9);
+        Assert.Equal(never.WillNotFight, half.WillNotFight, 9);
+        double defeat = 0.5 * (half.LostLand + half.LostGold + half.LostTribute) + half.Occupation + (half.Interest - never.Interest);
+        Assert.Equal(never.Stake - defeat, half.Stake, 9);
+        Assert.True(half.Stake < never.Stake);
+        output.WriteLine($"never lost {never.Stake:F2}, lost half the time {half.Stake:F2}: lost land {half.LostLand:F2}, gold {half.LostGold:F2}, tribute {half.LostTribute:F2}, occupation {half.Occupation:F2} months");
+    }
+
+    /// <summary>
+    /// Stage 2: the record's cost line. The AI's wars cost on the books a + b × the forecast's figure (Campaign less
+    /// WarRate plus Occupation), so the stake takes off what the line adds beyond that figure: a war the forecast thinks
+    /// cheap costs more than it says. Without the line nothing is added.
+    /// </summary>
+    [Fact]
+    public void AWarTheForecastThinksCheapCostsWhatSuchWarsHaveCost()
+    {
+        WarWeighing Weigh(string line)
+        {
+            const string row = "[100, 0.6, 0, 12, 8]";
+            var data = GameData.Load(WorldFixture.WithDefines(w.Source,
+                "{ \"war_stakes_shadow\": true, \"war_record\": { \"Yes\": " + row + ", \"Doubtful\": " + row + ", \"No\": " + row + line + " } }"));
+            var s = Simulation.NewGame(data, 3);
+            for (int i = 0; i < 200; i++) s.Tick();
+            bool Fit(int x, int n) => s.State.Countries[n].Alive && s.CannotDeclareWar(x, n) == null;
+            int c = Enumerable.Range(0, s.State.Countries.Count).First(x => s.State.Countries[x].Alive && s.WarsOf(x).Count == 0 && s.Neighbours(x).Any(n => Fit(x, n)));
+            int n = s.Neighbours(c).First(n => Fit(c, n));
+            var (aim, provinces) = s.SuggestAim(c, n);
+            return s.WeighWar(c, n, aim, provinces, explain: false);
+        }
+        var none = Weigh("");
+        var line = Weigh(", \"cost\": [500, 3, 0.5]");
+        Assert.Equal(0, none.Beyond);
+        double figure = line.Campaign - line.WarRate + line.Occupation;
+        Assert.Equal(3 + (0.5 - 1) * figure, line.Beyond, 9);
+        Assert.Equal(none.Campaign, line.Campaign, 9);
+        Assert.Equal(none.Stake - line.Beyond - (line.Interest - none.Interest) - line.LoseChance * (line.LostGold - none.LostGold + line.LostTribute - none.LostTribute), line.Stake, 9);
+        output.WriteLine($"the forecast's figure {figure:F2} months; the line adds {line.Beyond:F2}; stake {none.Stake:F2} -> {line.Stake:F2}");
     }
 }
+
