@@ -13,8 +13,10 @@ public sealed class CropClass
     public double Area, Worth, Sown;
     /// <summary>Level (rations a hectare at custom), climate fit, soil, technique, the year's weather.</summary>
     public double Level, Climate, Soil = 1, Technique, Weather = 1;
-    /// <summary>Customary days a hectare (with the crop-days term) and the crop-days factor alone.</summary>
+    /// <summary>Customary days a hectare (with the crop-days term and the draught cover) and the crop-days factor alone.</summary>
     public double Days, CropDaysFactor = 1;
+    /// <summary>The customary days against 1337's for the draught cover (stage P5a, ProductionHerds.cs; 1 without herds).</summary>
+    public double DraughtDays = 1;
     /// <summary>Thousands of hands, thousand labour-days worked, days against custom, the curve's factor, its floor and ceiling.</summary>
     public double Hands, LabourDays, U, Curve, Floor, Ceiling;
     /// <summary>Thousands of rations: gross, fed to draught animals, seed reserved for next year, into the food stock.</summary>
@@ -310,7 +312,7 @@ public sealed partial class Simulation
     {
         var sys = c.System;
         c.CropDaysFactor = (1 - sys.CropDays) + sys.CropDays * c.Climate * c.Soil * c.Technique;
-        c.Days = sys.Days * c.CropDaysFactor;
+        c.Days = sys.Days * c.CropDaysFactor * c.DraughtDays;
         c.Floor = Math.Pow(sys.FloorOutput, 1 / (sys.Alpha - 1));
         c.Ceiling = sys.Ceiling;
         double worked = c.Worth * c.Sown;
@@ -393,8 +395,14 @@ public sealed partial class Simulation
             c.Hands = cropHands * share;
             c.LabourDays = cropDays * share;
             c.Weather = actual ? CropWeather(p, sys) : 1;
-            EvaluateCrop(c);
             into.Add(c);
+        }
+        // Stage P5a (ProductionHerds.cs): the draught kinds' work against the classes' need sets their customary days.
+        double cover = HerdsReady ? DraughtCover(p, into) : 1;
+        foreach (var c in into)
+        {
+            c.DraughtDays = DraughtDaysFactor(p, c.System, cover);
+            EvaluateCrop(c);
         }
         // The seed reserve: what the next sowing needs beyond the seed still held, from the gross less feed, best class first.
         double held = actual ? Prod.Seed[p] : 0, need = 0;
@@ -754,6 +762,7 @@ public sealed partial class Simulation
         }
         prodStamp++;
         if (ProductionBuffersOn) EnsureHerd(); // stage P1b: every herd at what its land carries (before the grass's food reads it)
+        EnsureHerds(); // stage P5a (ProductionHerds.cs): the herd by kind, and the grass's base at 1337
         for (int p = 0; p < n; p++)
             if (!Map.Provinces[p].Sea && State.Provinces[p].Pops.Count > 0)
                 State.Provinces[p].NormalHarvest = State.Provinces[p].Harvested = Gather(p, false, null);
@@ -941,6 +950,10 @@ public sealed partial class Simulation
             if (!(pr.Sown[p] >= 0 && pr.Sown[p] <= 1)) bad($"production: sown share {pr.Sown[p]} in province {p}");
             for (int w = 0; w < 4; w++) if (ClassArray(w)![p] < -1e-9) bad($"production: negative water class in province {p}");
             if (ProductionBuffersOn && pr.Herd.Length == n && (!(pr.Herd[p] >= 0) || !double.IsFinite(pr.Herd[p]))) bad($"production: herd {pr.Herd[p]} in province {p}");
+            if (HerdsReady)
+                for (int i = 0; i < Data.Beasts.Count; i++)
+                    if (!(pr.Beasts[p * Data.Beasts.Count + i] >= 0) || !double.IsFinite(pr.Beasts[p * Data.Beasts.Count + i]))
+                        bad($"production: {Data.Beasts[i].Id} {pr.Beasts[p * Data.Beasts.Count + i]} in province {p}");
         }
         if (ProductionBuffersOn)
             foreach (var a in pr.Advances)

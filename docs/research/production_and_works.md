@@ -407,6 +407,57 @@ the forager and the pastoral nomad are on the globe from stage P1c (§1.13).
 - **Foragers.** 0.05 to 2 people a km² (rich coasts and rivers the most) [N l]: the forager system's level is a
   placeholder in that range, and a forager people's fish come from the coast as anyone's.
 
+### 1.14 Herds as a stock: beasts by kind, their year, and the herd as capital (stage P5a)
+
+- **What England held, by kind (Broadberry, Campbell, Klein, Overton & van Leeuwen 2010, CAGE WP 21 [R], the working
+  paper of the 2015 book).** T4, 1300–09: milk cattle 0.68 M, beef cattle 0.61 M, calves 0.68 M, sheep 16.14 M, swine
+  0.92 M; 51.37 livestock units a hundred acres of arable (adult cattle 1.2, immature 0.8, sheep and swine 0.1: Campbell
+  2000 pp. 104–107 [via R]). 1400–09: sheep 13.10 M, 57.45 units a hundred acres; 1450–59: sheep 16.24 M. Non-demesne
+  cattle density a third below the demesnes'; the peasants' working animals three quarters of the demesnes' density
+  (Wrigley 2006: 449, used by Broadberry et al. §II.1 [R]). Swine were the peasants' beast as much as the lords'.
+- **What a head gave (ibid. T5–T6 [R]).** Shares producing: milk 90% of milk cattle, beef 15%, veal 14.1%, mutton 26% of
+  sheep, pork 49% of swine, wool 90% of sheep. A year c. 1300: milk 100 gallons a cow, beef 169 lb a carcass, mutton
+  22 lb, pork 64 lb, wool 1.48 lb a fleece (Britnell's benchmark 1.4). Hides and skins from every beast that died or
+  was killed; hay from the non-farm horses (2.4 t a horse: Allen 2005, via ibid.).
+- **What the grass earned against the plough (ibid. T9 [R], current prices).** 1270s: arable 52.9%, pastoral 47.1%
+  (dairy 8.4, beef 2.7, pork 4.3, mutton 16.4, hay 0.7, wool 14.0, hides 0.7); 1350s: pastoral 63.4% (wool 14.9);
+  1450s: pastoral 70.3% (wool 9.3). Wool's share of the pastoral output: 0.30, 0.24, 0.13. The relative price of
+  pastoral to arable goods shows no clear medieval trend (ibid.). **Arable (T1 [R]):** 11.52 M acres in 1270 and 1300
+  (7.40 M sown), 8.73 M in 1380, 7.76 M in 1420, 7.64 M in 1450. (Last round's "9.4 M in 1400" was from memory and
+  wrong: about 8.2 M interpolated.)
+- **Births and deaths.** Slavin (2020, "Mites and merchants", *EcHR* 73(4) [R]): sheep mortality in normal years about
+  10% (wethers 6%, rams and ewes 8%, yearlings 13%, lambs 16%), bovines about 4%. Scab, 1276–80: demesne flocks fell
+  by at least half (deaths about 43%, panic sales 6%, panic slaughter 1%); outbreaks of 1285–6 (38%), 1293–4 (32%),
+  1313–14 (20%); the flocks were back to their 1274 level only by 1332. Cattle: calves 0.68 M to 1.29 M mature (T4),
+  a calf a year from about half the cows [calc]. Andean camelids at the Quimsachata station (Puno, 2021 [S, the
+  abstract]): real birth rates 20.8% (alpacas) and 22.3% (llamas) of the breeding females; mortality 6.8% and 4.8%.
+  Small stock restock far faster than cattle and camels and die faster in a drought (Dahl & Hjort 1976, as summarised
+  by the ODI [S]; the maximum cattle herd growth about 11% a year [S, garbled in the FAO copy]).
+- **The draught team.** Oxen still outnumbered horses two to one as demesne draught at the end of the fourteenth
+  century; a plough horse or ox worked a little over five years, a cart horse about seven (Langdon 1983 thesis, as
+  reviewed [S]); a horse worked about half as fast again as an ox on dearer feed (Langdon 1986 [N l]). An ox team
+  ploughed about half an acre a day (Langdon via Claridge et al. [R], §5). The ploughland of 120 acres for an
+  eight-ox team (the carucate [N l]) gives 0.165 oxen a hectare of arable; Campbell's demesnes c. 1300 kept about nine
+  working animals a hundred sown acres [N l, from memory]. Buck's China (1929–33): one draught animal a farm of 1.69
+  ha, 0.45–0.73 a hectare (§1.4 [R]).
+- **Murrains.** The panzootic of 1315–25 came from central Europe (Newfield 2009 [S]); in 1319–20 about 62% of the
+  bovines of England and Wales died (Slavin 2012, *EcHR* 65(4), abstract [S]; 62% against 4% in a normal year,
+  Slavin 2020 [R]). Recovery took a decade and more, and sped the turn to horses (Slavin 2012 [S]).
+- **Winter and the worst season.** Northern herds were bounded by the hay and straw that carried them through the
+  winter, not by the summer's grass [N m]; on the steppe the *dzud* (a winter of ice over the grass) killed beasts in
+  numbers: Mongolia's 1999–2001 dzuds halved the national herd, which was back by 2006, mostly in goats (a Hokkaido
+  University study [S, a snippet]).
+- **The herd as store and capital.** Households sell or kill beasts in a bad year, but less than the textbook: in
+  Burkina Faso livestock sales offset at most 30%, probably about 20%, of the income lost to drought (Fafchamps, Udry &
+  Czukas 1998, *JDE* 55 [S, the abstract]); a herd too small to restock leaves the herders' life (East Africa: 4–5.5
+  tropical livestock units a person to live by herding; 3.3 for agro-pastoralists in Karamoja [S]). The herd is the
+  capital: output follows the beasts, and another herder adds little (§1.8).
+- **Not found:** Khazanov's *Nomads and the Outside World* (the steppe's herd per person and its losses: only the
+  project's own steppe note, §1.8); Slicher van Bath's stocking tables; reindeer herd rates (every reindeer value is a
+  placeholder); Newfield's numbers for the continent.
+- **As built (P5a, design §14).** Ten kinds (`common/beasts`) with the values above and their markers; cattle, sheep
+  and pigs pinned to England c. 1300 (Broadberry T4–T9, Slavin 2020), the rest placeholders marked as such.
+
 ---
 
 ## 2. Works (question b)
@@ -710,7 +761,9 @@ Denevan and Treacy on terraces and raised fields; Conklin's Hanunoo labour; Will
 plough days; ox prices (Farmer); mining labour and drainage; Masschaele's own article (read through `trade.md`);
 Langdon's *Mills in the Medieval Economy* (abstract only). For §1.11–1.12: Will & Wong's open copy (not fetched);
 Dyer on seed advanced to tenants; the *prêt de semence*; drage and maslin as insurance; Habib on village storage;
-Campbell's *English Seigniorial Agriculture* on grass after 1348; the Mesta's numbers.
+Campbell's *English Seigniorial Agriculture* on grass after 1348; the Mesta's numbers. For §1.14: Khazanov's *Nomads and the Outside World*;
+Slicher van Bath's stocking tables; Campbell 2000's working-animal densities (from memory here); reindeer herd
+rates; Newfield 2009 beyond its summary; Dahl & Hjort's own tables.
 
 ---
 
@@ -718,7 +771,7 @@ Campbell's *English Seigniorial Agriculture* on grass after 1348; the Mesta's nu
 
 Read [R]:
 - Broadberry, S., Campbell, B. M. S., Klein, A., Overton, M. & van Leeuwen, B. (2010) *English Economic Growth,
-  1270–1700*, CAGE WP 21/2010, Tables 1, 2, 4, 19.
+  1270–1700*, CAGE WP 21/2010, Tables 1, 2, 4, 5, 6, 9, 19, and §II.
 - Claridge, J., Delabastita, V. & Gibbs, S. (2025) LSE Economic History WP 375 (famuli days, ploughing rates).
 - Clark, G. (2001) *Econ 110A*, ch. 12 lecture notes, UC Davis (threshing, days worked, labour and output).
 - Ma, Y. & Peng, J. (2021) CEPR DP 16614 (abstract: involution and seasonality).
@@ -728,6 +781,8 @@ Read [R]:
 - Soens, T. "Dijkenbouwers of rustverstoorders?" (Dutch; read in part).
 - Humphries, J. & Weisdorf, J. (2015) CAGE WP 215 (women's wages; read in part).
 - Kumon, Y. (2020) *The Labor Intensive Path*, CIRJE F-1154.
+- Slavin, P. (2020) "Mites and merchants: the crisis of English wool and textile trade revisited, c. 1275–1330",
+  *Economic History Review* 73(4) (sheep and bovine mortality, the scab outbreaks).
 - Bogart, D. (2013) *The Transport Revolution in Industrializing Britain: a survey*.
 - Munro, J. H. (2013) lecture notes "Medieval woollens" (08clothm) and "Italy and Spain: late-medieval agriculture"
   (07ItalySpainLCagri), University of Toronto.
@@ -740,6 +795,13 @@ Read [R]:
   (abstract and summaries; §1.13).
 - Newton, K., Côté, I. M., Pilling, G. M., Jennings, S. & Dulvy, N. K. (2007) "Current and future sustainability of
   island coral reef fisheries", *Current Biology* 17: 655–658 (abstract; §1.13).
+
+Second hand for §1.14 [S]: Slavin, P. (2012) "The great bovine pestilence and its economic and environmental
+consequences in England and Wales, 1318–50", *EcHR* 65(4) (abstract); Newfield, T. (2009) "A cattle panzootic in
+early fourteenth-century Europe", *Agricultural History Review* 57 (summary); Fafchamps, M., Udry, C. & Czukas, K.
+(1998) "Drought and saving in West Africa: are livestock a buffer stock?", *JDE* 55 (abstract); Dahl, G. & Hjort, A.
+(1976) *Having Herds* (ODI and FAO summaries); Langdon, J. (1983) thesis, Birmingham (a review); Quimsachata
+camelid station, Puno (2021, abstract); Mongolia's dzuds (Hokkaido University study, a snippet).
 
 Second hand for §1.13 [S]: McCann, J. C. (2005) *Maize and Grace: Africa's Encounter with a New World Crop,
 1500–2000* (reviews); Ho, P.-T. (1956) "Early-ripening rice in Chinese history", *EcHR* 9: 200–218 (abstract). From

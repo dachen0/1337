@@ -180,6 +180,7 @@ public sealed partial class GameData
         string? farming = e.TryGetProperty("farming", out var f) && f.ValueKind == JsonValueKind.String ? f.GetString() : null;
         CropsHeld1337[p] = CropsOfRecord(Strings(e, "staples"), Strings(e, "animals"), farming);
         CropsFromWorld = true;
+        ReadBeastsRecord(p, e, CropsHeld1337[p]); // beasts by kind (BeastDefs.cs)
     }
 
     /// <summary>For reports: the ids in a mask.</summary>

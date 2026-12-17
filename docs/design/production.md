@@ -847,6 +847,8 @@ hands go to the crops. The grass comes back only where its return in money rises
 at their prices: P5), which is the evidence's mechanism (P§1.12). As a first step the split reads the grass's return
 in money against 1337: a quarter of it wool at its market's price (`production_grass_wool_share`), the rest meat and
 milk at grain's, the crops' at grain's (grain's price over about a year, from the running ration).
+**Paired tests** (`ProductionHandsTests`): the start is the fill as it was; grass left empty draws hands back a tenth
+of the gap a year, to 1337's split; a use's last hand returns less as hands are added; off nothing splits.
 
 **A hundred years** (plausibility; generated seeds 1 and 4, 100 years; Earth seed 1, 60 years; `*` out of range;
 "now" is production on as it stands, P1c, with P1d off; P1d-on is mod `production_hands_on`):
@@ -880,32 +882,125 @@ the market's price moves only +0.16 off and +0.20 on. The damping, in order:
 The cure of 1 is the harvest's price rule (a single elasticity on the whole supply, ale and fodder priced as grain);
 of 2, nothing (it is the evidence after 1348: grain was cheap); 3 and 4 are markets' and the collector's.
 
-### P5 seam: herds as stock, what they yield at its price (specified; built here: the herd's wool in the split above)
+### P5a — Herds as a stock of beasts by kind (built), switch `production_herds`
 
-- *Animals by kind* (`ProductionState.Beasts`, province × kind, head): draught oxen, horses, cattle, sheep and goats,
-  pigs; camels, yaks and llamas where the gazetteers' animals name them (`history/crops.json`; `common/crops` beasts).
-  The start splits the P1b herd (livestock units) by the record's animals and the grass system's mix; each kind its
-  unit weight (an ox 1, a horse 0.8, a cow 0.8, a sheep 0.1, a pig 0.2).
-- *A year's flows per kind:* born (`increase` by kind, against the feed), died (a base rate, the winter's and the
-  drought's losses as P1b's), eaten (the households' slaughter: P1b's famine rule), sold (to the market at its price).
-  Murrain waits.
-- *Yields as goods on the markets at their prices:* wool (sheep), hides and tallow (cattle, oxen, horses: `materials`),
-  meat and dairy (`food`), each a quantity a head a year; supplied to the province's market through a named hook
-  (`Markets.cs` supply: the herd's goods as the jobs' are, so the sale is the slot's and the money rule holds: no gold
-  moves outside `Pay` or a named hook). The herding jobs' value then includes the wool and hides at their prices, and
-  wages' land factor no longer counts the grass as food alone.
-- *Draught as days:* oxen and horses give ploughing days (`draught_share` of the arable systems' custom days, `draught_hand`
-  days of a beast for a hand's); too few draught beasts lower the crop's days (u), the cart's days carry the harvest.
-- *Feed:* grass first, then fallow and stubble, then the crop's feed share (`feed`): in a short year the beasts eat
-  less or are killed (P1b), in a long one more are kept: grain's demand beyond bread (the price diagnosis' item 1).
-- *Land turns between arable and grass by rent:* the last hectare of each at its prices (grain, wool, meat, hides) less
-  its days at the day's last return (P1d); settlement's conversion reads it (now by food alone, P1b).
-- *The wealth bands own the beasts* when `wealth_bands` is on (W2's livestock): each band's beasts in proportion to its
-  land (the full holders' oxen, the smallholders' cow and pig, the demesne's flock); the sales are the band's income
-  through its `Pay`; famine slaughter from the poorest band first. Not wired: it needs the bands' stock slots.
- **Paired tests** (`ProductionHandsTests`): the start is the fill as it was;
-grass left empty draws hands back a tenth of the gap a year, to 1337's split; a use's last hand returns less as hands
-are added; off nothing splits.
+The P1d "P5 seam" specification of the last round, built (research P§1.14). With `production_crops`, `production_buffers` and
+`production_pastoral`; off by default (mods `production_herds_on`, and `production_herds_hands_on` with P1d).
+
+**Builds** (`sim/Systems/ProductionHerds.cs`; data `common/beasts`, `draught_head` in `common/farming`):
+- *Beasts by kind* (`ProductionState.Beasts`, province × kind, thousands of head; `Beasts0` at the start). Ten kinds
+  (cattle; oxen; buffalo; yaks; horses, donkeys and mules; sheep and goats; pigs; camels; llamas and alpacas; reindeer),
+  each with livestock units a head, births and deaths a year, a carcass's rations, a hide, a fleece, a year's value in
+  food and wool, draught work, dung, its weight in a farm's and a grass's herd, a slaughter order and a murrain group.
+  Held: the crops record's animals in 1337 (a quarter where it says "few"; the oxen only with the plough), the land
+  neighbours' where a province has none, the `default` kinds on a world without records.
+- *What the land carries* (thousand livestock units): the arable's farm beasts (each crop class's area × its system's
+  stock × climate fit, as P1b) and the grass's, 1337's grass units × the pasture against 1337's (the custom density).
+  The draught kinds are sized by the arable's need (`draught_head` ox-equivalents a hectare of arable: 0.15 in north-west
+  Europe, a pair to 13 ha; 0.5 in wet rice), oxen two to one over horses by head (`draught_weight`), at most
+  `production_draught_lu_max` of the arable's units; the rest divided among the kinds held by their weights (a pig does
+  not graze), with enough cattle on the farms to rear the oxen's replacements three times over (taken from the other
+  kinds' farm units; England c. 1300 held about two non-working cattle to each working beast). The start scales these
+  targets to P1b's herd, so the livestock units and the normal harvest are P1b's.
+- *The year at the harvest* (`HerdsYear`, in place of P1b's `HerdYear`): each kind loses `death` of its head and bears
+  `birth` × the herders' care a beast against 1337's to `production_herd_care_elasticity` (the grass's share of the kind;
+  the farms' beasts are the crop households') × the year's feed; the ox is reared from the cattle's steers (half their
+  young at most: `bred_from`), not born. The feed is the worse season: the grass's year (its weather × the harvest's
+  factor), or the winter's (hay, and the crop's straw, stubble and fodder in proportion to the arable's share of the
+  herd). Above the target × the feed in a good year (the target in a bad one) beasts are sold or killed; in a bad year
+  what the feed cannot carry is killed in `slaughter_order`, the small stock first and the team last, each kind no lower
+  than `1 − production_herd_loss_max` of what it held. The meat above the normal offtake goes into the food in hand
+  (`FoodAcct.Slaughtered`), every dead or killed beast gives its hide, the sheep are shorn (`HerdLog`, not state; the
+  CLI `production` report prints its totals by kind). A kind wiped out restocks from a twentieth
+  of its target bought in (P1b's rule; not conserved across provinces).
+- *The grass's food* is 1337's × the herd on the grass against 1337's × min(care, `production_herd_care_max`)^0.25: the
+  herd is the capital and another herder adds little (P§1.8). A grass no one herded in 1337 yields its system's custom a
+  unit when herded.
+- *Draught as days* (design §1.3): the draught kinds' work (head × `draught`, a horse 1.5 an ox) against the year's need
+  (the arable sown × `draught_head`) sets τ; the crops' customary days are multiplied by
+  [(1−σ)+σ(τ+(1−τ)m)] / [(1−σ)+σ(τ₀+(1−τ₀)m)] (`CropClass.DraughtDays`), so a team lost raises the days a hectare needs
+  and the same hands grow less.
+- *Famine* (`EatHerds`, from P1b's `FamineReserves`): the hungry kill by `slaughter_order`, pigs and sheep first, the team
+  last, each down to `production_herd_keep` of its target.
+- *Goods* (`HerdGoodsFactor`): the province's goods job (wool, horses) sells the herd's fleeces (or horses) against
+  1337's: one factor in `Jobs.SlotValue` and one in the markets' supply (`Markets.cs` Gather), so the sale is the job's
+  and the money rule holds. Hides are counted, not sold (no hides good yet); tallow and dairy are inside the food.
+- *P1d with herds:* a herding hand's return is the grass's food at grain's price and its wool (the kinds' own wool share
+  of their value) at wool's, plus the beasts its care adds to a herd below its land (births less deaths, up to the room,
+  at their carcass: the herd as capital and store), against 1337's.
+- *Land between arable and grass:* settlement's conversion reads a grass rent of (1 − 0.25) × 1337's food a hectare of
+  grass × (1 + the wool's value against the food's × wool's price against grain's), against the arable's last hectare.
+- *Seams:* `StrikeBeasts(p, group, share)` (a murrain: the disease system calls it; not called by the game);
+  `Dung(p, out onArable)` (the soil stage); `BeastsOfBand(p, band)` (a read-out by the peasant bands' land: the bands'
+  own stock is wealth's to wire, with herd sales in `BandSales`).
+**Not built:** the arable's beasts' milk and meat as food of their own (inside the crop's level); the horses' oats; a
+hides good; the bands' ownership; restocking's cost in food.
+**Paired tests** (`ProductionHerdsTests`): the start is P1b's herd by kind; no pair of ox-equivalents works more than
+15 ha; take the oxen and the same hands grow less, and the team is reared back; a murrain of 62% of the bovines, hides
+counted, the herd breeds back; sheep and pigs restock faster than cattle; a short crop kills what the winter cannot
+feed and its meat is eaten; famine eats the small stock first and keeps the team; the wool sold follows the sheep; a
+herding hand's return counts the restocking; the food account closes with herds and hands; saves at three points run on
+in lockstep; off, nothing by kind.
+**Wrong if:** a pair ploughs more than 15 ha (P5's); hides without dead beasts; a herd above what its land carries ×
+the year's feed after the year; the grass's food rising with herders alone more than care_max^0.25.
+**Measured** (77c64ff, main 9d09ce7 merged; e45bc3b after it only zeroes a kind's head where a subtraction's rounding
+left −1e-44; plausibility generated seeds 1 and 4, 100 years; Earth seed 1, 60 years; "P1c" is
+production on as it stands (`production_crops_on`), "herds" `production_herds_on`, "+hands" `production_herds_hands_on`;
+`*` out of range):
+
+| row | gen off | gen P1c | gen herds | gen +hands | Earth off | Earth P1c | Earth herds | Earth +hands | range |
+|---|---|---|---|---|---|---|---|---|---|
+| rows ok / out of range | 164 / 77 | 171 / 85 | 169 / 83 | 167 / 85 | 152 / 86 | 157 / 96 | 157 / 95 | 159 / 94 | |
+| famine after / before | 0.31 | 0.51 | 0.36 | 0.32 | 0.22 | 0.28 | 0.29 | 0.33 | 0–0.6 |
+| famine mortality | 0.079 | 0.108* | 0.113* | 0.108* | 0.104* | 0.109* | 0.120* | 0.114* | 0.05–0.1 |
+| famine share of years before / after | 0.060 / 0.014 | 0.082 / 0.046 | 0.096 / 0.032 | 0.095 / 0.032 | 0.099 / 0.021 | 0.130 / 0.036 | 0.138 / 0.040 | 0.129 / 0.043 | |
+| growth before the pandemic | −1.8% | −3.3%* | −4.5%* | −4.3%* | −8.7%* | −10.8%* | −12.0%* | −10.6%* | −2–3% |
+| real wage 25 years after | 1.69 | 1.29* | 1.21* | 1.17* | 1.80 | 1.46* | 1.33* | 1.25* | 1.5–2 |
+| arable 60 years after | 0.83 | 0.71 | 0.67* | 0.67* | – | – | – | – | 0.7–0.9 |
+| a short crop after a short one | – | 0.14 | 0.15 | 0.16 | – | 0.10 | 0.12 | 0.15 | 0.05–0.35 |
+| price rise, a poor year | 0.005* | 0.06* | 0.04* | 0.05* | 0.19* | 0.28* | 0.33* | 0.31* | 0.5–1 |
+
+The land after the pandemic (generated, seed 1, +hands against P1c): the arable falls to 0.55 of 1337's by 1437 against
+0.64 (England's 7.64 M acres of 1450 against 11.52 M of 1300 is 0.66, and 0.67 in 1420, about 70 years after:
+Broadberry et al. 2010 T1 [R]; the row's range 0.7–0.9 at 60 years sits above it); the grass's food holds at 3.1–3.3 M
+rations a year against 3.65 M in 1337, where P1c's falls to 0.5 M; livestock units a head go from 1.01 to 2.02 (England
+1.24 to about 2.2, 1300 to 1450: T1 and T4 [R, calc]). The herd is the bad year's store: the famine years after the
+pandemic fall from 0.046 of province-years to 0.032 and famine after against before from 0.51 to 0.32 (Earth 0.28 to
+0.33, still within 0–0.6, where its share of famine years before falls). Before the pandemic the herds make it worse:
+the store is spent in the crowded years and the teams with it (customary days ×1.07 for the draught by 1347), and
+a short crop is followed by another a little more often (0.16 against 0.14; Bekar's 0.2–0.3).
+**The wage, decomposed** (`production --wage-terms 1 --years 45`, ratios years 22–28 after against before; seeds 1 / 4):
+
+| term | P1c | +hands |
+|---|---|---|
+| real wage W | 1.31 / 1.28 | 1.19 / 1.15 |
+| land hands a head | 0.90 / 0.90 | 0.95 / 0.95 |
+| food a land hand | 1.49 / 1.48 | 1.47 / 1.45 |
+| a ration's worth | 0.81 / 0.79 | 0.78 / 0.77 |
+| other hands a head | 1.21 / 1.22 | 1.12 / 1.11 |
+| an other hand's baskets | 1.26 / 1.26 | 1.19 / 1.17 |
+| crop days against custom | 0.54 / 0.54 | 0.51 / 0.50 |
+| customary rent a holding | 0.63 / 0.63 | 0.66 / 0.66 |
+
+The land's food a head is higher with the herds (0.95 × 1.47 = 1.39 against 1.34), but the herders stay on the land
+(the herd keeps their food up, where P1c's grass emptied), fewer go to other work, whose demand follows the wage
+(wages' Engel term), and the ration is worth less. The cure is the price of grain (part 2: demand beyond bread, fodder
+among it) and a market for hired days, not the herd.
+**What P5a reads and writes of other systems' state:**
+
+| state | read / write | step | cadence |
+|---|---|---|---|
+| settlement `Pasture`, `Pasture0`, the crop classes' arable | read | what the land carries, the draught need, the grass rent | each harvest; settlement's yearly conversion; the land factor (monthly) |
+| jobs' herding and crop slots, filled | read | the herders' days, hence care (P1b's path) | monthly, each harvest |
+| province `HarvestFactor` | read | the year's feed | each province's harvest |
+| province `Food` | write: the meat above the normal offtake | `HerdsYear` | each harvest |
+| harvest's famine eating (`ConsumeFood`) | returns the rations eaten; the caller adds them | `EatHerds` | monthly, in famine |
+| `FoodAcct` Slaughtered, SlaughterEaten, Eaten, HerdBorn, HerdKilled | write (counting only) | year, famine, murrain | yearly, monthly |
+| markets' wool price; harvest's grain price at the running ration | read | the base at the start; the grass rent; P1d's herding return | start, yearly |
+| map neighbours, sea, the province's goods; data's crops records | read | the kinds held (cached) | start |
+| wealth `Holdings` | read | `BeastsOfBand` (a read-out, CLI) | on demand |
+| jobs' `SlotValue` and markets' supply read `Beasts`, `Beasts0` | read by them | `HerdGoodsFactor` | monthly |
+| the crop classes' customary days (`DraughtDays`) | write (production's own class) | `CropYear` | every crop year |
 
 ### P2 — Soil as a state, switch `production_soil`
 
