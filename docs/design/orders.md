@@ -551,11 +551,11 @@ data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what the
   interval, end date, arrears, open state, the pair of rulers, courier days, origin and record id). Homage stays as the
   view of the service ties that are not open, so every reader of homage is unchanged; a peace's years of tribute become
   a tribute tie with an end date; `TributesOf` stays empty with ties on. The hordes design's `Tribute` record is not on
-  main: when it lands it should become a `Tie` (decision 3).
+  main: when it lands it should become a `Tie` (decision 3; the mapping is in item 2's notes below).
 - **Reach** uses the messenger's days as the grip counts them, searched to `tie_max_days` (150); beyond, no reach.
   `CourierDays` is the seam for orders and news.
 - **The new ruler.** A tie standing at the start counts as renewed by the present rulers (the start rulers' reigns
-  begin on the start date). "Until he wins a battle" is not built.
+  begin on the start date). "Until he wins a battle" was not built in item 1 (item 2 built it).
 - **Arrears.** Tribute and gifts lapse after a year in arrears (tribute's rule before ties); service stands in
   arrears, as homage did.
 - **Dues in kind and in labour** (allowed by the owner), both ways. With wealth W1 on, a tie in labour is worked for
@@ -659,7 +659,8 @@ the successions. Tests: sim.tests/TiesLogTests.cs, LineageTests.cs.
   country ties the research names: Cilician Armenia to the Mamluks (tribute, silver and half of Ayas's customs),
   Ifat to Ethiopia and Sind (the Soomra) to Delhi (tribute), Badakhshan to the Chagatai (tribute in rubies and lapis),
   and Komi, Perm and Yugra to Novgorod (tribute in furs), each yearly. Earth's start with ties off hashes as before
-  (9CF76C7C82DB903C, `run --years 0`).
+  (`validate` after merging main 2bd82b6: generated DB66B57724C7D1B4, Earth BCF3BBF308F3176B, globe
+  F3DA35FBC610BC86, as main).
 - **Lineage succession** (§4). A realm whose gazetteer entry records `lineage`, `rotation` or `tanistry` (or carries
   a `lineage` object) takes `SuccessionLaw.Lineage` at a new game with its rule (`Country.Lineage`: descent agnatic,
   uterine or any; depth; electors; rotation): 47 realms on stage-1 Earth (all tanistry, with no object, so agnatic,
@@ -711,7 +712,45 @@ the successions. Tests: sim.tests/TiesLogTests.cs, LineageTests.cs.
 | A ruler's death in a lineage realm (Characters.cs, Claims.cs, Succession.cs) | the family, ages, ability, who rules where | nothing of its own: the heir chosen, the line, the claims and the contest rule |
 | A revolt (RealmConflict.cs) | the crown's lineage rule | the new country's rule |
 
-MEASURED-TBD
+**Measured** (December 2026, merged with main 2bd82b6; every run with `--check` clean; with ties and lineage off
+the start hashes and main's reference runs are unchanged: 25 years seed 4 36771EAD4C30F13D, 100 years seed 1
+677875F21637960D, Earth 12 years seed 2 ED9518C7A1DC69A0, globe 5 years seed 1 AE3704552E728C80).
+- **Refusal at openings, paired with item 1's rules** (`ties_v1`), 60 generated years: seed 1, 71 ties made against
+  49, 21 refused against 0, 10 punished by war (7 of them later, when the overlord was free), 11 ties of protection;
+  the punished row 10 of 15 refusals (67%) against no sample. Seed 2: 75 against 50, 18 refused against 4, 8
+  punished, the row 2 of 8 (25%) against none. 100 years seed 1: 37 weighings at an opening, 10 refused there; the row
+  11 of 17 (65%). The row now has a sample, in the band on seed 1 and below it on seed 2; Earth 20 years 5 of 15 (33%),
+  Earth 45 years 9 of 29 (31%): overlords there are more often busy for longer than three years. Not tuned.
+- **The log** (100 generated years, seed 1): gifts lived 6.1 years and paid 94% of their dues, tribute 1.6 years and
+  82%, service 7.2 years and 65%; service ends mostly absorbed (23) or refused (18, calls included); 17 calls answered,
+  6 refused. Tribute ties are short because peace-term tribute is refused at the next opening or replaced by a new
+  peace. On the globe in 5 years, 310 ties ended: 94 tribute ties renewed lower at deaths and 117 refused.
+- **Rings after a death** (`run --ties`; the harness rows are below): 100 generated years seed 1, secure 58.1% kept (14
+  rings), contested 0% (1); Earth 45 years with ties, secure 41.9% (24), contested 1 ring; Earth 45 years with ties
+  and lineage, secure 32.1% (18), contested 25.5% (5). Lineage gives the contested row a sample on Earth (5 rings, in
+  the 20–60% band); the secure row stays below 70–100%: subjects refuse at openings and tribute lapses after a year in
+  arrears, and the battle clause does not change that (its N factor is one input to pull, and a new ruler's ties were
+  renewed at 1 already when half his people renewed). HARNESS-TBD
+- **Lineage.** Stage-1 Earth, 45 years with ties: 47 realms at the start (73 with the risings' countries that took the
+  rule), 106 successions, 70 chosen in the lineage, 29 by nearest kin (no eligible grown man), 3 contested (5% of the
+  59 in realms with lords, against 50–90%), mean reign 14.8 years (against 5–12). Globe, 5 years: 360 realms at the
+  start, 6 of 44 successions with lords contested (14%), mean reign 17.5 years. Diagnosed, not tuned: (1) the courts
+  are thin: a month after an accession no other eligible man is living in 58 of 102 successions on Earth (36 of 57
+  with lords), because generated houses have few grown men within three generations and the untracked eligible
+  (design §4) are not built; (2) where there are rivals, succession wars' contest rule decides, and it gives the heir
+  crowned that day "crowned and anointed" (+25) while the lords lean by claim: a rival's right (40 × his claim over the
+  heir's) is never within the 20-point margin, so only a rival backed by 15% of the realm contests, and a lineage's
+  branches are not voters (the `kin` electors of §4); (3) half the lineage realms have no lords, and contests open only
+  where there are. Reigns are long for the same reasons. The next steps are the electors as voters and the untracked
+  eligible men, not a constant.
+- **Globe, 5 years** with ties: 1,186 ties made (1,029 on peoples), 973 standing, 33 weighings at an opening, 16 refused
+  there, 19 ties of protection; with wealth bands on as well (main's grain fix in): clean, 7,059 gold of grain from the
+  bands; but peoples' tribute ties churn: 1,877 made on peoples and 1,177 refused in five years, against 1,029 and about
+  100 with bands off. The same churn is there with item 1's rules (1,786 made, 1,068 refused), so it is item 1's ties
+  on peoples meeting the bands, not item 2; a people's due and income both scale with its output, so the refusals come
+  from the pull falling within the year (the people's men or the court's free strength under bands), not yet traced.
+- **Money**, 30 generated years with ties and bands: made from nothing 0, paid to no one 0, largest residual 2e-9 gold
+  in a year.
 
 ## Polity kinds in the south and east gazetteers
 
