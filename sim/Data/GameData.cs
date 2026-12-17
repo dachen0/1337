@@ -292,7 +292,7 @@ public sealed partial class GameData
         {
             foreach (var p in Map.Provinces) p.Impassable = !p.Sea && p.TerrainIndex >= 0 && Terrains.All[p.TerrainIndex].Impassable;
             var passable = Map.Provinces.Where(p => !p.Sea && !p.Impassable && p.Area > 0).ToList();
-            if (passable.Count > 0) Map.MeanLandArea = passable.Average(p => (double)p.Area);
+            if (passable.Count > 0) Map.MeanLandArea = passable.Average(p => Map.AreaUnits(p.Id));
             Map.MinMovementCost = Math.Max(0.1, Terrains.All.Where(t => !t.Impassable).Select(t => t.MovementCost).DefaultIfEmpty(1).Min());
         }
 

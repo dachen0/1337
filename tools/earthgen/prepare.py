@@ -66,14 +66,37 @@ def load_jsonc(path):
     return json.loads(txt)
 
 
+WINDOW = None  # (west, east, south, north) of the grid in use when it names one (the globe), else the windows above
+
+
 def in_window(parts):
     lo = min(p[:, 0].min() for p in parts); hi = max(p[:, 0].max() for p in parts)
     la = min(p[:, 1].min() for p in parts); lb = max(p[:, 1].max() for p in parts)
+    if WINDOW is not None:
+        return hi >= WINDOW[0] and lo <= WINDOW[1] and lb >= WINDOW[2] and la <= WINDOW[3]
     return hi >= LON_WINDOW[0] and lo <= LON_WINDOW[1] and lb >= LAT_WINDOW[0] and la <= LAT_WINDOW[1]
+
+
+def wrapped(grid, p):
+    """A lon/lat ring or line on a map that wraps east to west: its pixel coordinates kept continuous across the
+    seam, plus a copy shifted by the map's width where it runs past either side (the rasteriser clips each)."""
+    x, y = grid.to_px_unwrapped(p[:, 0], p[:, 1])
+    out = [np.column_stack([x, y])]
+    if x.min() < 0:
+        out.append(np.column_stack([x + grid.width, y]))
+    if x.max() >= grid.width:
+        out.append(np.column_stack([x - grid.width, y]))
+    return out
 
 
 def rings_px(grid, parts):
     out = []
+    if getattr(grid, "wraps", False):
+        for p in parts:
+            if p[:, 1].max() < grid.lat_bottom - 0.5:
+                continue  # below the frame (Antarctica)
+            out.extend(wrapped(grid, p))
+        return out
     for p in parts:
         if p[:, 0].min() < -150 or p[:, 0].max() > 179.999:
             p = shapes.clip_lon(p, -150.0, 179.999)
@@ -82,6 +105,14 @@ def rings_px(grid, parts):
         x, y = grid.to_px(p[:, 0], p[:, 1])
         out.append(np.column_stack([x, y]))
     return out
+
+
+def lines_px(grid, p):
+    """A lon/lat polyline in pixels (with its copy across the seam on a wrapping map)."""
+    if getattr(grid, "wraps", False):
+        return wrapped(grid, p)
+    x, y = grid.to_px(p[:, 0], p[:, 1])
+    return [np.column_stack([x, y])]
 
 
 def fill(grid, shape_list):
@@ -115,13 +146,17 @@ def lonlat_rows(grid, y0, y1):
 
 
 def main(world_dir, cache):
+    global WINDOW
     world = load_jsonc(os.path.join(world_dir, "world.json"))
-    gp = world["earthgen"]["grid"]
-    grid = proj.Grid(gp["lon0"], gp["lat1"], gp["lat2"], gp["km_per_px"], gp["half_width_km"], gp["lat_top"],
-                     gp["lat_bottom"], tuple(gp["extent"]))
+    eg = world["earthgen"]
+    gp = eg["grid"]
+    grid = proj.grid_from_settings(gp)
+    WINDOW = getattr(grid, "window", None)
     W, H = grid.width, grid.height
     ne = os.path.join(cache, "naturalearth")
-    out = os.path.join(cache, "base")
+    out = os.path.join(cache, eg.get("base", "base"))
+    # map inputs (overrides, straits): the world's source folders, in order
+    map_dirs = [os.path.normpath(os.path.join(world_dir, d)) for d in eg.get("map_inputs", ["src/map"])]
     os.makedirs(out, exist_ok=True)
     log(f"grid {W}x{H} at {grid.km_per_px} km/px")
 
@@ -157,18 +192,23 @@ def main(world_dir, cache):
     for a, name, box in sorted(items, key=lambda t: -t[0]):
         lake_names.append({"name": pretty(name), "area_px": a})
         paint(lakes_id, len(lake_names), box)
-    ov = load_jsonc(os.path.join(world_dir, "src", "map", "overrides.json"))
+    ov = {"water": [], "land": []}
+    straits = []
+    for d in map_dirs:
+        if os.path.exists(os.path.join(d, "overrides.json")):
+            o = load_jsonc(os.path.join(d, "overrides.json"))
+            ov["water"] += o.get("water", []); ov["land"] += o.get("land", [])
+        if os.path.exists(os.path.join(d, "straits.json")):
+            straits += load_jsonc(os.path.join(d, "straits.json"))
     for w in ov.get("water", []):
         land &= ~fill(grid, [[np.array(w["ring"], float)]])
     for w in ov.get("land", []):
         land |= fill(grid, [[np.array(w["ring"], float)]])
-    straits = load_jsonc(os.path.join(world_dir, "src", "map", "straits.json"))
     chan = np.zeros((H, W), np.uint8)
     for s in straits:
         if "channel" in s:
             c = np.array(s["channel"], float)
-            x, y = grid.to_px(c[:, 0], c[:, 1])
-            shapes.draw_lines([np.column_stack([x, y])], W, H, out=chan)
+            shapes.draw_lines(lines_px(grid, c), W, H, out=chan)
     # widen the channels to three pixels
     ch = chan > 0
     wide = ch.copy()
@@ -177,8 +217,9 @@ def main(world_dir, cache):
     log(f"land after lakes and overrides {land.mean():.3f}")
 
     # ------------------------------------------------------------------ elevation, land cover
-    et = np.load(os.path.join(cache, "etopo2022_60s", "z.npy"), mmap_mode="r")
-    em = json.load(open(os.path.join(cache, "etopo2022_60s", "z.json")))
+    et_dir = os.path.join(cache, eg.get("etopo", {}).get("dir", "etopo2022_60s"))
+    et = np.load(os.path.join(et_dir, "z.npy"), mmap_mode="r")
+    em = json.load(open(os.path.join(et_dir, "z.json")))
     nc = Image.open(os.path.join(ne, "NE1_HR_LC", "NE1_HR_LC.tif"))
     lc = np.asarray(nc)
     elev = np.zeros((H, W), np.int16)
@@ -231,8 +272,8 @@ def main(world_dir, cache):
             if europe:
                 v = min(v, 2)
             for p in parts:
-                x, y = grid.to_px(p[:, 0], p[:, 1])
-                lines.append(np.column_stack([x, y])); vals.append(v)
+                for ln in lines_px(grid, p):
+                    lines.append(ln); vals.append(v)
     shapes.draw_lines(lines, W, H, values=vals, out=river)
     river[~land] = 0
     log(f"rivers: {(river > 0).sum()} px")

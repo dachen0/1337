@@ -1,0 +1,21 @@
+// The globe's straits beyond stage 1's (layered after worlds/earth/src/map/straits.json; same format): sea crossings
+// that join two land provinces, where armies crossed by boat in a day. Wider waters (the Korea Strait, the Bering
+// Strait, Torres, Bass) are left to the sea.
+[
+  { "name": "Johor Strait", "a": [103.78, 1.43], "b": [103.76, 1.48] },
+  { "name": "Sunda Strait", "a": [105.88, -6.05], "b": [105.75, -5.87] },
+  { "name": "Bali Strait", "a": [114.40, -8.15], "b": [114.45, -8.20] },
+  { "name": "Palk Strait (Adam's Bridge)", "a": [79.30, 9.28], "b": [79.90, 9.05] },
+  { "name": "Qiongzhou Strait", "a": [110.20, 20.25], "b": [110.30, 20.03] },
+  { "name": "Kanmon Strait", "a": [130.95, 33.96], "b": [130.93, 33.92] },
+  { "name": "Akashi Strait", "a": [135.02, 34.64], "b": [134.98, 34.60] },
+  { "name": "Naruto Strait", "a": [134.66, 34.25], "b": [134.63, 34.21] },
+  { "name": "Tsugaru Strait", "a": [140.65, 41.20], "b": [140.45, 41.60] },
+  { "name": "Strait of Tartary (Nevelskoy)", "a": [141.50, 52.22], "b": [141.65, 52.22] },
+  { "name": "San Juanico Strait", "a": [125.00, 11.30], "b": [124.98, 11.25] },
+  { "name": "Cook Strait", "a": [174.60, -41.28], "b": [174.37, -41.19] },
+  { "name": "Seymour Narrows", "a": [-125.35, 50.13], "b": [-125.38, 50.15] },
+  { "name": "Strait of Canso", "a": [-61.40, 45.65], "b": [-61.35, 45.60] },
+  { "name": "First Narrows of Magellan", "a": [-69.65, -52.48], "b": [-69.55, -52.56] },
+  { "name": "Chacao Channel (Chiloé)", "a": [-73.50, -41.78], "b": [-73.52, -41.86] }
+]

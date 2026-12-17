@@ -55,6 +55,17 @@ public sealed class MapData
     public bool HasCoordinates;
     /// <summary>Map scale used to turn great-circle kilometres back into pixel units (defines campaign_km_per_pixel).</summary>
     public double KmPerPixel = 1.6;
+    /// <summary>The map wraps east to west (the whole globe): column 0 follows the last column; adjacency crosses the
+    /// seam, and no province spans it. From map/projection.json's "wraps".</summary>
+    public bool WrapsX;
+    /// <summary>Longitude of the seam (the map's west edge) on a map that wraps.</summary>
+    public double SeamLon;
+    /// <summary>On a map whose scale varies by row (Miller cylindrical, the whole globe; map/projection.json), the true
+    /// size of a pixel in each row: km² (<see cref="RowKm2"/>), km east-west and km north-south. Null on maps whose
+    /// pixels count alike (the fictional world, the stage-1 conic): there areas and positions stay in pixels.</summary>
+    public double[]? RowKm2, RowKmEW, RowKmNS;
+    /// <summary>True area of each province in km² where <see cref="RowKm2"/> is known (summed over its pixels' rows).</summary>
+    public double[]? TrueAreaKm2;
     public double MinMovementCost = 1;
     /// <summary>Identity of the province bitmap: a hash of its decoded content (size and pixels), so that it does not
     /// depend on how the PNG was compressed. Compression differs between builds of the .NET runtime (the bundled
@@ -83,6 +94,120 @@ public sealed class MapData
     }
 
     public bool AreNeighbors(int a, int b) => Array.IndexOf(Provinces[a].Neighbors, b) >= 0;
+
+    // ------------------------------------------------------------------ true area and position (docs/design/earth.md, "Frame")
+
+    /// <summary>The province's area in km²: its true area on a map whose scale varies (the globe), else its pixel
+    /// count × <see cref="KmPerPixel"/>² (as callers computed it before; bit-identical there).</summary>
+    public double AreaKm2(int p) => TrueAreaKm2 != null ? TrueAreaKm2[p] : Provinces[p].Area * (KmPerPixel * KmPerPixel);
+
+    /// <summary>The province's area in pixels of the campaign scale, for comparing provinces (<see cref="MeanLandArea"/>
+    /// is its mean over passable land): the pixel count where pixels count alike, else true km² / <see cref="KmPerPixel"/>².</summary>
+    public double AreaUnits(int p) => TrueAreaKm2 != null ? TrueAreaKm2[p] / (KmPerPixel * KmPerPixel) : Provinces[p].Area;
+
+    /// <summary>Latitude of the parallel along which <see cref="EastKm"/> measures on the globe.</summary>
+    public const double EastKmLat = 40;
+
+    /// <summary>
+    /// The province's position east-west in km, for fields laid out in (km east, latitude) such as the climate grid:
+    /// where pixels count alike, (label pixel column + 0.5) × <paramref name="kmPerPixel"/> (bit-identical to the
+    /// callers' old arithmetic); on the globe, the true longitude east of the seam measured in km along the parallel
+    /// <see cref="EastKmLat"/> (true there; 0.77 of the true distance on the equator, 1.5× it at 60°). On a map that
+    /// wraps the coordinate runs from 0 at the seam to <see cref="EastKmSpan"/> back at the seam.
+    /// </summary>
+    public double EastKm(int p, double kmPerPixel) => RowKm2 == null || !HasCoordinates
+        ? (Provinces[p].CenterX + 0.5) * kmPerPixel
+        : ((Provinces[p].Lon!.Value - SeamLon) % 360 + 360) % 360 * EastKmPerDegree;
+
+    /// <summary>On the globe, the length of the <see cref="EastKm"/> axis once round (0 where the map does not wrap).</summary>
+    public double EastKmSpan => RowKm2 != null && WrapsX ? 360 * EastKmPerDegree : 0;
+
+    static readonly double EastKmPerDegree = Math.PI / 180 * 6371.0 * Math.Cos(EastKmLat * Math.PI / 180);
+
+    /// <summary>
+    /// Length of each province's border with each of its <see cref="ProvinceDef.Neighbors"/> in km: 4-connected pixel
+    /// edges × π/4 (the mean overcount of a randomly oriented line) × km per pixel; straits 0. Where pixels count
+    /// alike, integer edge counts × <see cref="KmPerPixel"/> × π/4 (bit-identical to FrontierShadow's old count);
+    /// on the globe each edge at its row's true length, and the seam's edges counted.
+    /// </summary>
+    public double[][] NeighborBorderKm()
+    {
+        int n = Count, w = Width, h = Height;
+        var px = Pixels;
+        if (RowKm2 == null)
+        {
+            var counts = new int[n][];
+            for (int p = 0; p < n; p++) counts[p] = new int[Provinces[p].Neighbors.Length];
+            for (int y = 0; y < h; y++)
+            {
+                int row = y * w;
+                for (int x = 0; x < w; x++)
+                {
+                    int i = row + x, a = px[i];
+                    if (x + 1 < w && px[i + 1] != a) CountInt(a, px[i + 1]);
+                    if (y + 1 < h && px[i + w] != a) CountInt(a, px[i + w]);
+                }
+            }
+            double km = KmPerPixel * Math.PI / 4;
+            var result = new double[n][];
+            for (int p = 0; p < n; p++) result[p] = counts[p].Select(c => c * km).ToArray();
+            return result;
+
+            void CountInt(int a, int b)
+            {
+                int ka = Array.IndexOf(Provinces[a].Neighbors, b), kb = Array.IndexOf(Provinces[b].Neighbors, a);
+                if (ka >= 0) counts[a][ka]++;
+                if (kb >= 0) counts[b][kb]++;
+            }
+        }
+        var len = new double[n][];
+        for (int p = 0; p < n; p++) len[p] = new double[Provinces[p].Neighbors.Length];
+        for (int y = 0; y < h; y++)
+        {
+            int row = y * w;
+            // An edge between columns runs north-south (one pixel's height); between rows, east-west (the width at
+            // the boundary between the two rows, taken as the mean of theirs).
+            double ns = RowKmNS![y] * Math.PI / 4, ew = (y + 1 < h ? (RowKmEW![y] + RowKmEW[y + 1]) / 2 : 0) * Math.PI / 4;
+            for (int x = 0; x < w; x++)
+            {
+                int i = row + x, a = px[i];
+                int east = x + 1 < w ? px[i + 1] : WrapsX ? px[row] : a;
+                if (east != a) Add(a, east, ns);
+                if (y + 1 < h && px[i + w] != a) Add(a, px[i + w], ew);
+            }
+        }
+        return len;
+
+        void Add(int a, int b, double km)
+        {
+            int ka = Array.IndexOf(Provinces[a].Neighbors, b), kb = Array.IndexOf(Provinces[b].Neighbors, a);
+            if (ka >= 0) len[a][ka] += km;
+            if (kb >= 0) len[b][kb] += km;
+        }
+    }
+
+    /// <summary>Whether the province touches an edge of the map beyond which the world goes on (open ocean off a
+    /// regional map): any edge where the map does not wrap; on the globe only the top and bottom rows.</summary>
+    public bool TouchesOpenEdge(ProvinceDef pd) =>
+        pd.MinY <= 0 || pd.MaxY >= Height - 1 || (!WrapsX && (pd.MinX <= 0 || pd.MaxX >= Width - 1));
+
+    /// <summary>The province under a point in map pixels (fractional), or -1 off the map; on a map that wraps, x
+    /// is taken round the globe (the front end draws copies of the map either side of the seam).</summary>
+    public int ProvinceAtWrapped(double x, double y)
+    {
+        if (WrapsX && Width > 0) x = ((x % Width) + Width) % Width;
+        return x < 0 || y < 0 || x >= Width || y >= Height ? -1 : Pixels[(int)y * Width + (int)x];
+    }
+
+    /// <summary>On a map that wraps, <paramref name="x"/> moved by whole map widths to lie within half a width of
+    /// <paramref name="near"/> (so a line between two points crosses the seam rather than the whole map); else x.</summary>
+    public double UnwrapX(double x, double near)
+    {
+        if (!WrapsX || Width <= 0) return x;
+        while (x - near > Width / 2.0) x -= Width;
+        while (near - x > Width / 2.0) x += Width;
+        return x;
+    }
 
     /// <summary>Distance between two province centres in map pixels; on maps with true coordinates, the great-circle
     /// distance in kilometres divided by <see cref="KmPerPixel"/> (the projection's own scale varies by a few percent).</summary>
