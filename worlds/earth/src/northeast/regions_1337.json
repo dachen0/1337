@@ -101,7 +101,7 @@
   {"id": "kr_ssangseong", "name": "Ssangseong commandery (Yuan)", "population_k": 60, "urban_share": 0.05, "source": "Guess: Korean settlers, Jurchen and a few Mongols on the Hamhung and Yeongheung plains; the Yuan's census figures for the commandery are not known to us."},
   {"id": "kr_helan", "name": "Helan prefecture: the Hamgyong coast under the Yuan", "population_k": 30, "urban_share": 0.0, "source": "Guess (density about 1.5 a km2 on the coast)."},
   {"id": "kr_tumen", "name": "The Tumen and the Gaema plateau (Jurchen)", "population_k": 15, "urban_share": 0.0, "source": "Guess (density about 0.4 a km2)."},
-  {"id": "kr_upper_yalu", "name": "The upper Yalu (Jurchen)", "population_k": 8, "urban_share": 0.0, "source": "Guess (density about 0.4 a km2)."},
+  {"id": "kr_upper_yalu", "name": "The upper Yalu (Jurchen)", "population_k": 7, "urban_share": 0.0, "source": "Guess (density about 0.45 a km2)."},
   {"id": "ne_kaiyuan", "name": "Kaiyuan circuit (the Songhua and Lalin plains)", "population_k": 50, "urban_share": 0.06, "source": "Kaiyuan lu 4,367 tax households in 1330-33 (Yuanshi geography treatise, via the research notes) at 5 a household, plus unregistered Jurchen and Mongol herders; guess."},
   {"id": "ne_shuidadadi", "name": "Water Tatar circuit (Shuidadadi lu: the lower Songhua)", "population_k": 110, "urban_share": 0.018, "source": "Shuidadadi lu 20,906 tax households in 1330-33 (Yuanshi geography treatise) at 5 a household; guess for the unregistered."},
   {"id": "ne_changbai", "name": "The Changbai mountains (Jurchen)", "population_k": 25, "urban_share": 0.0, "source": "Guess (density about 0.25 a km2)."},
