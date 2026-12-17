@@ -127,8 +127,11 @@ public sealed partial class Simulation
     /// Head of each kind the province's land carries in a normal year (thousands): the draught kinds held sized by the
     /// arable's need (oxen two to one over horses where both are held: their draught_weight), within
     /// production_draught_lu_max of the arable's units; the rest of the arable's units and the grass's divided among the
-    /// kinds held by their crop and grass weights (a pig does not graze). <paramref name="onGrass"/> (if sized): each
-    /// kind's share on the grass (the herders'), the rest on the farms (the crop households').
+    /// kinds held by their crop and grass weights (a pig does not graze). A kind reared from another (the ox from the
+    /// cattle) has enough of that kind on the farms to replace its deaths three times over (bred_share of their births;
+    /// a team broken by a bad winter or a famine is made good in a few years, not only its normal deaths), taken from
+    /// the other kinds' farm units. <paramref name="onGrass"/> (if sized): each kind's share on the grass
+    /// (the herders'), the rest on the farms (the crop households').
     /// </summary>
     void HerdTargets(int p, Span<double> target, Span<double> onGrass = default)
     {
@@ -155,11 +158,34 @@ public sealed partial class Simulation
         }
         double ra = Math.Max(0, arable - draughtLu), wc = 0, wg = 0;
         foreach (var b in kinds) { wc += w[b.Index] * b.WeightCrop; if (b.Grazes) wg += w[b.Index] * b.WeightGrass; }
+        int k = kinds.Count;
+        Span<double> farm = stackalloc double[k], onG = stackalloc double[k]; // livestock units on the farms and on the grass
         foreach (var b in kinds)
         {
-            double lu = 0, lg = 0;
-            if (wc > 1e-12) lu += ra * w[b.Index] * b.WeightCrop / wc;
-            if (wg > 1e-12 && b.Grazes) lg = grass * w[b.Index] * b.WeightGrass / wg;
+            if (wc > 1e-12) farm[b.Index] = ra * w[b.Index] * b.WeightCrop / wc;
+            if (wg > 1e-12 && b.Grazes) onG[b.Index] = grass * w[b.Index] * b.WeightGrass / wg;
+        }
+        // The breeding stock of a kind reared from another: enough of it to replace the reared kind's deaths three times
+        // over [calc: at 60% of their target after a bad year, the cows' calves still replace the team's deaths]. England
+        // c. 1300 held about two non-working cattle to each working beast (Broadberry et al. 2010 T4 and Figure 2 [R]).
+        foreach (var b in kinds)
+        {
+            int s = b.BredIndex;
+            if (s < 0 || w[s] <= 0 || target[b.Index] <= 0) continue;
+            var src = Data.Beasts[s];
+            if (src.Birth <= 0) continue;
+            double want = target[b.Index] * b.Death * 3 / (b.BredShare * src.Birth) * src.Lu - farm[s] - onG[s];
+            if (want <= 1e-12) continue;
+            double others = 0;
+            foreach (var o in kinds) if (o.Index != s && o.Index != b.Index) others += farm[o.Index];
+            double take = Math.Min(want, others);
+            if (take <= 1e-12) continue;
+            foreach (var o in kinds) if (o.Index != s && o.Index != b.Index) farm[o.Index] -= farm[o.Index] * take / others;
+            farm[s] += take;
+        }
+        foreach (var b in kinds)
+        {
+            double lu = farm[b.Index], lg = onG[b.Index];
             double all = target[b.Index] * b.Lu + lu + lg;
             if (onGrass.Length > b.Index) onGrass[b.Index] = all > 1e-12 ? lg / all : 0;
             target[b.Index] += (lu + lg) / b.Lu;
@@ -335,6 +361,7 @@ public sealed partial class Simulation
         double bornLu = 0, goneLu = 0, meat = 0;
         var log = HerdAcct;
         Span<double> young = stackalloc double[k]; // each kind's births this year (a kind bred from another takes its young)
+        Span<double> kill = stackalloc double[k], held = stackalloc double[k], dead = stackalloc double[k], care = stackalloc double[k];
         foreach (var b in Data.Beasts.All)
         {
             int i = p * k + b.Index;
@@ -361,15 +388,38 @@ public sealed partial class Simulation
                 log?.Born1(p, b.Index, born);
             }
             young[b.Index] = born;
+            // Beyond what the land carries in a good year (its target × the feed, the target in a bad one) the beasts are sold or killed.
             double h1 = h - died + born;
-            double cap = Math.Max(t[b.Index] * feed, Math.Min(h, t[b.Index]) * (1 - D.ProductionHerdLossMax));
-            double killed = Math.Max(0, h1 - cap);
+            double killed = Math.Max(0, h1 - t[b.Index] * Math.Max(1, feed));
+            pr.Beasts[i] = h1 - killed;
+            kill[b.Index] = killed; held[b.Index] = h; dead[b.Index] = died; care[b.Index] = careBirth;
+            bornLu += born * b.Lu;
+        }
+        // A bad year: what the feed cannot carry is killed in slaughter order (the small stock first, the team last), each
+        // kind no lower than 1 − production_herd_loss_max of what it held (or of its target, if below).
+        if (feed < 1)
+        {
+            double excess = 0;
+            foreach (var b in Data.Beasts.All) excess += (pr.Beasts[p * k + b.Index] - t[b.Index] * feed) * b.Lu;
+            foreach (var b in Data.Beasts.All.OrderBy(b => b.SlaughterOrder).ThenBy(b => b.Index))
+            {
+                if (excess <= 1e-12) break;
+                int i = p * k + b.Index;
+                double floor = Math.Min(held[b.Index], t[b.Index]) * (1 - D.ProductionHerdLossMax);
+                double x = Math.Min(Math.Max(0, pr.Beasts[i] - floor), excess / b.Lu);
+                if (x <= 0) continue;
+                pr.Beasts[i] -= x; kill[b.Index] += x; excess -= x * b.Lu;
+            }
+        }
+        foreach (var b in Data.Beasts.All)
+        {
+            double h = held[b.Index], killed = kill[b.Index], died = dead[b.Index];
+            if (h <= 1e-12 && killed <= 0 && died <= 0) continue;
             // The normal offtake (what a full herd at a normal year leaves) is the grass's and the farms' food already; the rest goes into the food in hand.
-            double normal = Math.Max(0, (b.Birth * careBirth - b.Death) * Math.Min(h, t[b.Index]));
+            double normal = Math.Max(0, (b.Birth * care[b.Index] - b.Death) * Math.Min(h, t[b.Index]));
             double extra = Math.Max(0, killed - normal);
             meat += extra * b.Carcass;
-            pr.Beasts[i] = h1 - killed;
-            bornLu += born * b.Lu; goneLu += (died + killed) * b.Lu;
+            goneLu += (died + killed) * b.Lu;
             log?.Year(p, b.Index, 0, died, killed, extra * b.Carcass, (died + killed) * b.Hide, h * b.Wool);
         }
         if (meat > 0)

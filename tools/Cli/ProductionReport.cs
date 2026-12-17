@@ -17,6 +17,7 @@ static class ProductionReport
         int years = opts.TryGetValue("years", out var y) ? int.Parse(y) : 0;
         int every = opts.TryGetValue("every", out var e) ? int.Parse(e) : 10;
         var sim = Simulation.NewGame(data, (ulong)seed);
+        if (sim.ProductionHerdsOn) sim.HerdAcct = new HerdLog(sim.Map.Count, sim.Data.Beasts.Count); // the herds' flows since the start
         Console.WriteLine($"Production P1 {(sim.ProductionCropsOn ? "on" : "off")}; settlement {(sim.SettlementOn ? "on" : "off")}; seed {seed}");
         Assignment(sim);
         Report(sim);
@@ -430,6 +431,9 @@ static class ProductionReport
         Console.WriteLine("  herds (P5a), thousand head (of 1337): " + string.Join(", ", kinds.Where(b => then[b.Index] > 0).Select(b => $"{b.Id} {F(now[b.Index], 0)} ({F(now[b.Index] / then[b.Index], 2)})")));
         Console.WriteLine($"  livestock units a head {F(pop > 0 ? lu / pop : 0, 2)}; herders' care a beast against 1337's {F(cw > 0 ? care / cw : 0, 2)} (units-weighted; {F(lu > 0 ? luNo / lu : 0, 2)} of the units where no one herded in 1337); " +
                           $"customary days for the draught ×{F(coverW > 0 ? cover / coverW : 1, 3)} (arable-weighted); dung {F(dung / 1000, 1)} Mt, {F(dung > 0 ? dungA / dung : 0, 2)} on the arable");
+        if (sim.HerdAcct is { } log)
+            Console.WriteLine("  since 1337, thousand head (born / reared in or out / died / killed / eaten in famine; hides k; wool t): " + string.Join("; ", kinds.Where(b => then[b.Index] > 0).Select(b =>
+                $"{b.Id} {F(log.Total(log.Born, b.Index), 0)}/{F(log.Total(log.Reared, b.Index), 0)}/{F(log.Total(log.Died, b.Index), 0)}/{F(log.Total(log.Killed, b.Index), 0)}/{F(log.Total(log.FamineEaten, b.Index), 0)}; hides {F(log.Total(log.Hides, b.Index), 0)}; wool {F(log.Total(log.Wool, b.Index), 0)}")));
     }
 
     static void Report(Simulation sim)
