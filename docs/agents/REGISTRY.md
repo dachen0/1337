@@ -57,7 +57,8 @@ Consequences recorded here so they are not forgotten:
 
 | Id | Kind | Task | Branch | Status |
 |---|---|---|---|---|
-| CT1 | implement | Court experiment, steps 1 and 2 (PLAN §12; `court.md`): claims separated from transfers; two councillors' advice on a peace offer as a shadow | `agent/court` | running |
+| CT1 | implement | Court experiment, steps 1 and 2 (PLAN §12; `court.md`): claims separated from transfers; two councillors' advice on a peace offer as a shadow | `agent/court` | merged (52567ae) |
+| CT2 | implement | Court experiment, step 3 (`court.md` "Let the decision bind"): one negotiable condition (dues remitted for a named privilege confirmed), the envoy's mandate, the holder's assent, the settlement followed to its first collection; one decision function for AI, officers and previews | `agent/court` | running |
 | CQ1 | implement | Conquest prospects logged beside every war target, as a shadow (PLAN §12 item 5; `conquest.md`) | `agent/prospect` | running |
 | PN1 | research + design | Persons: aptitude, knowledge by field, ties (PLAN §5.12) → `docs/research/persons_and_networks.md`, `docs/design/persons.md` | `agent/persons` | merged (0a97f5b); PLAN §5.12 rewritten to follow it |
 | PN2 | implement | Persons stages 0 and 1 (`persons.md` §11): career record, aptitude and knowledge in shadow; ties in shadow | `agent/persons-build` | running |
@@ -193,6 +194,27 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **agent/court → realism (52567ae): 249 → 250 tests; save format 8.** Opening claims are `ProvinceClaim` records
+  (kind `Recorded`), never cessions: Earth day 0, positive threat assessments 3,258 → 3,120, assessments with a
+  growth term 550 → 0; the generated world is unchanged (it has no opening claims). Counsel is read-only: the
+  treasurer's cash at the next loan payment, the chancellor's holdings after the transfer; logged beside the AI's
+  answer (CLI `counsel`). Start hashes now `4301A3A88E64D5E1` (generated), `5B043AC94E122E15` (Earth).
+  **Format bump (coordinator):** `SaveGame.FormatVersion` 8, `OldestReadableVersion` 7; a format-7 save loads, its
+  opening claims are moved, and it is format 8 from then on. Golden-hash tests pin `State.Version`, so they did not
+  move. **Findings left open, with owners:**
+  - the treasurer's forecast is too pessimistic (actual cash beat it in 74–86% of offers) because it carries
+    war-time accounts forward while the court then pays men off: the forecast lacks the court's own plan for after
+    the peace (court step 3);
+  - the chancellor is right on the day (447 of 447 holders) and wrong a year on (receipts 37–94% of forecast after
+    one year, 10–101% after five) because the crown then grants the fallen land away (settlement, `conquest.md`);
+  - ceding a lord's seat can raise the ceding crown's revenue: his other lands fall to the domain, which yields far
+    more than his dues. Cause: a lord cannot hold of two crowns, so losing a seat is losing everything (titles and
+    unions; `titles.md`);
+  - the strength and cultural-claim caches are a day stale when land or armies change within the day (AI
+    performance pass);
+  - day-0 accounts are empty ("last month's accounts" on 1 January 1337 show income 4, expenses 80 for a realm at
+    war): the first month has no prior accounts to read (finance);
+  - the counsel text shows code names (`SyncHoldings`, `Finance.GarrisonCost`): for HUD or court step 3.
 - **agent/frontiers → realism (8bbe1c9): documents only.** Density does not draw lines: registers and courts on both
   sides, a neighbour that quarrels over land or people, a party that gains from a line, and surveying do; rich
   contested land was often shared; realm lines are mostly 18th century, so the 1337 data needs very few boundary
