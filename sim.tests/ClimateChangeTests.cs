@@ -28,9 +28,9 @@ public class ClimateChangeTests
     }
 
     GameData? off, zonal, offNoPersons;
-    GameData Off => off ??= Load("""{ "climate_enabled": false }""");
-    /// <summary>Climate off and persons off too (a shadow: PersonsTests): the world the pins were taken from.</summary>
-    GameData OffNoPersons => offNoPersons ??= GameData.Load(PersonsTests.WithPersons(WorldFixture.WithDefines(w.Source, """{ "climate_enabled": false }"""), PersonsTests.Off));
+    GameData Off => off ??= Load("""{ "climate_enabled": false, "wages_enabled": false }"""); // wages off: the hashes predate them
+    /// <summary>Climate and wages off, and persons off too (a shadow: PersonsTests): the world the pins were taken from.</summary>
+    GameData OffNoPersons => offNoPersons ??= GameData.Load(PersonsTests.WithPersons(WorldFixture.WithDefines(w.Source, """{ "climate_enabled": false, "wages_enabled": false }"""), PersonsTests.Off));
 
     /// <summary>
     /// The test world with a geography in which every province has the zonal climate of its latitude (sea level, 700 mm

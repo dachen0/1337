@@ -1160,13 +1160,13 @@ public sealed partial class Simulation
     /// chest) plus any treasure above the war chest; at war also what the treasury and cheap credit can sustain over a
     /// planned campaign.
     /// </summary>
-    public double AiMilitaryBudget(Country c)
+    public double AiMilitaryBudget(Country c, bool? atWar = null) // atWar: as if at war or at peace (the treasurer's plan for the men, Counsel.cs)
     {
         double income = Math.Max(0, c.LastIncome);
         double other = Math.Max(0, c.LastExpenses - ArmyUpkeep(c.Id));
         double free = income - other;
         double chest = D.AiWarChestYears * 12 * income;
-        if (!AtWarAny(c.Id))
+        if (!(atWar ?? AtWarAny(c.Id)))
         {
             // Part of the surplus keeps the army; the rest is saved for building, the war chest and debts.
             double budget = Math.Min(Math.Max(0, free) * D.AiPeaceArmyShare, D.AiMilitaryShare * income);

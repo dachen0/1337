@@ -209,6 +209,31 @@ public sealed partial class Simulation
         }
     }
 
+    /// <summary>
+    /// Promises kept and broken between the two ends of a tie (§3.4): those counted on the tie at events no other system
+    /// keeps a record of (calls to arms, truces, loans), and, while court commitments are on, the crown's confirmations
+    /// read from that record (Commitments.cs), never copied: a holder's privilege confirmed when his seat passed and not
+    /// revoked is a promise kept, revoked a promise broken, between the holder who made the condition and the present
+    /// ruler of the crown that confirmed it. They count on the closest tie between the two, as the others do.
+    /// </summary>
+    public (int Kept, int Broken) PromisesOn(TieRecord t)
+    {
+        int kept = t.Kept, broken = t.Broken;
+        var cs = State.Commitments;
+        if (cs == null || t.A < 0 || t.B < 0 || t.Kind == TieKind.Enmity) return (kept, broken);
+        if (TieIndex().TryGetValue(t.A, out var mine))
+            foreach (var o in mine)
+                if (o != t && o.Kind != TieKind.Enmity && o.Kind < t.Kind && ((o.A == t.A && o.B == t.B) || (o.A == t.B && o.B == t.A))) return (kept, broken);
+        foreach (var c in cs.Open.Concat(cs.Closed))
+        {
+            int crown = RulerNode(c.Grantor);
+            if (!((c.HolderHead == t.A && crown == t.B) || (c.HolderHead == t.B && crown == t.A))) continue;
+            if (c.Broken >= 0) broken++;
+            else if (c.Stage is CommitmentStage.Settled or CommitmentStage.Collected) kept++;
+        }
+        return (kept, broken);
+    }
+
     int RulerNode(int realm) => realm >= 0 && realm < State.Countries.Count && State.Countries[realm].Alive ? State.Countries[realm].Ruler : -1;
 
     // ------------------------------------------------------------------ formation in the monthly pass

@@ -20,6 +20,17 @@ public sealed class WorldFixture
     public GameData DataNoMarkets => dataNoMarkets ??= GameData.Load(PersonsTests.WithPersons(
         WithDefines(Source, "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false }"), PersonsTests.Off));
 
+    GameData? dataNoWages, dataNoMarketsNoWages;
+
+    /// <summary>The same world with wages off (wages_enabled false): jobs v1's output and the realm's fixed rent share.
+    /// Persons are off too (a shadow: PersonsTests), as in the worlds the golden hashes were taken from.</summary>
+    public GameData DataNoWages => dataNoWages ??= GameData.Load(PersonsTests.WithPersons(WithDefines(Source, "{ \"wages_enabled\": false }"), PersonsTests.Off));
+
+    /// <summary>DataNoMarkets with wages off too: the world the golden hashes were taken from, before wages (and before
+    /// persons, which are off).</summary>
+    public GameData DataNoMarketsNoWages => dataNoMarketsNoWages ??= GameData.Load(PersonsTests.WithPersons(WithDefines(Source,
+        "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false }"), PersonsTests.Off));
+
     /// <summary>The source with one more defines file merged last.</summary>
     public static MemoryDataSource WithDefines(IDataSource src, string json)
     {

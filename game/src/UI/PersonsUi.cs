@@ -164,8 +164,10 @@ public static class PersonsUi
         sb.Append($". Last in contact {new Date(t.LastContact).Year}.");
         int mine = first ? t.FavoursAB : t.FavoursBA, theirs = first ? t.FavoursBA : t.FavoursAB;
         if (mine + theirs > 0) sb.Append($"\nFavours: {mine} done, {theirs} received.");
-        if (t.Kept + t.Broken > 0)
-            sb.Append($"\nPromises between them: {t.Kept} kept, {t.Broken} broken; the last, {Simulation.PromiseText((PromiseKind)t.LastCommitment)} in {new Date(t.LastCommitmentDay).Year}.");
+        var (kept, broken) = sim.PromisesOn(t);
+        if (kept + broken > 0)
+            sb.Append($"\nPromises between them: {kept} kept, {broken} broken" +
+                      (t.Kept + t.Broken > 0 ? $"; the last, {Simulation.PromiseText((PromiseKind)t.LastCommitment)} in {new Date(t.LastCommitmentDay).Year}." : "."));
         return sb.ToString();
     }
 

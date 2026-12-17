@@ -207,6 +207,7 @@ public sealed partial class Simulation
         var l = State.Realm.Lords[r.Lord];
         var name = Data.Privileges.TryGet(r.Privilege, out var pr) ? pr.Name : r.Privilege;
         l.Privileges.Remove(r.Privilege);
+        PrivilegeRevoked(l, r.Privilege, r.Country); // court step 3: a privilege this crown confirmed was a promise; revoking it breaks it
         Remember(l, $"Lost {name.ToLowerInvariant()}", (pr?.Loyalty ?? 5) * RR.PrivilegeRevokeMemory);
         l.Loyalty = Loyalty(l);
         RealmChanged();

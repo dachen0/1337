@@ -668,6 +668,9 @@ public sealed partial class Simulation
                             : $"{Describe(c)} has died{how} at the age of {age}.", royal);
         }
         if (realm >= 0) Succeed(realm, c);
+        // A ruler crowned in a second realm (a union) leaves both: each finds its own heir.
+        for (int k = 0; k < State.Countries.Count; k++)
+            if (State.Countries[k].Alive && State.Countries[k].Ruler == c.Id) Succeed(k, c);
         foreach (var country in State.Countries)
         {
             if (!country.Alive || country.Regent != c.Id) continue;

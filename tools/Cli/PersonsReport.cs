@@ -266,7 +266,10 @@ static class PersonsTiesReport
         Console.WriteLine($"\nTies: {ps.Ties.Count} stored; by kind " + string.Join(", ", ps.Ties.GroupBy(t => t.Kind).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}")));
         Console.WriteLine("  by basis " + string.Join(", ", ps.Ties.GroupBy(t => t.Basis).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}")) +
                           $"; with a body (a lender) {ps.Ties.Count(t => t.A < 0 || t.B < 0)}; inherited {ps.Ties.Count(t => t.Inherited)}");
-        Console.WriteLine($"  promises kept {ps.Ties.Sum(t => t.Kept)}, broken {ps.Ties.Sum(t => t.Broken)}; favours {ps.Ties.Sum(t => t.FavoursAB + t.FavoursBA)}");
+        var promises = ps.Ties.Select(sim.PromisesOn).ToList();
+        Console.WriteLine($"  promises kept {promises.Sum(p => p.Kept)}, broken {promises.Sum(p => p.Broken)} (of them read from court commitments: kept " +
+                          $"{promises.Sum(p => p.Kept) - ps.Ties.Sum(t => t.Kept)}, broken {promises.Sum(p => p.Broken) - ps.Ties.Sum(t => t.Broken)}" +
+                          $"{(sim.CommitmentsOn ? "" : ", which are off")}); favours {ps.Ties.Sum(t => t.FavoursAB + t.FavoursBA)}");
         // Per adult tracked man, by kind of person: the design's band is a median of 4-20 (§12, P§3.10).
         Console.WriteLine("\nStored ties per adult man (median [p10-p90], share with none); the design is wrong if the median is outside 4-20 (§12)");
         var men = adults.Where(x => !x.C.Female).ToList();
