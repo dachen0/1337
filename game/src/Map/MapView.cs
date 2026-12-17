@@ -22,6 +22,10 @@ public partial class MapView : Node2D
     public string ModeId => ModeSpec.Id;
     public bool Is(MapMode m) => ModeSpec.Id == m.ToString();
     public int Width, Height;
+    /// <summary>Counts repaints of the map colours (the legend rebuilds with them).</summary>
+    public int Repaints { get; private set; }
+    /// <summary>What the last repaint saw: the legend is built from the same context.</summary>
+    public MapContext Context => ctx;
     public MapLabels Labels = null!;
     public RiverLayer Rivers = null!;
 
@@ -179,6 +183,7 @@ public partial class MapView : Node2D
 
     void UpdateTextures(int focus)
     {
+        Repaints++;
         var s = sim!;
         var map = data!.Map;
         var spec = ModeSpec;

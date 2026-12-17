@@ -8,18 +8,24 @@ namespace Game;
 /// One market in full (docs/design/markets.md): per good the price against the base, stock in months, what is made,
 /// wanted, bought in and sent away (each price with its tooltip of reasons), the largest trades with the gap, carriage,
 /// tolls and duties behind them, and, for the player's own market, duties, staples, the town's toll and embargoes.
+/// Docked right (Docks.cs); time runs while it is open, and it follows the month.
 /// </summary>
 public static class MarketPanel
 {
     static int shown = -1;
+    static PanelContainer? frame;
     static VBoxContainer? body;
     static ScrollContainer? scroller;
+    internal static int BuiltMonth = -1;
+
+    static bool IsOpen => frame != null && GodotObject.IsInstanceValid(frame) && frame.Visible;
 
     [UiModule]
     static void Register(UiRegistry r) => r.Panel(new PanelSpec
     {
         // "--panel=market[:<market id>]": by default the market of the selected province, or of the player's capital.
-        Id = "market", Title = "Market", Dock = Dock.Modal, Order = 110,
+        Id = "market", Title = "Market", Dock = Dock.Right, Order = 110, Width = 760,
+        IsOpen = () => IsOpen, Close = Close,
         Open = arg =>
         {
             var main = Main.I;
@@ -40,24 +46,30 @@ public static class MarketPanel
         var sim = Main.I.Sim;
         if (sim.Market(market) == null) return;
         shown = market;
-        var frame = new PanelContainer { CustomMinimumSize = new Vector2(760, 0) };
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(740, 560), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        body = Ui.Column(6);
-        body.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        scroll.AddChild(body);
-        scroller = scroll;
-        frame.AddChild(scroll);
-        Main.I.Hud.OpenModal(frame);
+        if (frame == null || !GodotObject.IsInstanceValid(frame))
+        {
+            frame = new MarketFrame();
+            var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+            body = Ui.Column(6);
+            body.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            scroll.AddChild(body);
+            scroller = scroll;
+            frame.AddChild(scroll);
+            Main.I.Hud.AddChild(frame);
+            UiRegistry.I.FindPanel("market")!.Node = frame;
+        }
+        frame.Visible = true;
         Build();
+        scroller!.ScrollVertical = 0;
+        Main.I.Hud.MarkDirty();
     }
 
     static void Close()
     {
         shown = -1;
-        body = null;
-        scroller = null;
-        Main.I.Hud.CloseModal();
+        if (frame != null && GodotObject.IsInstanceValid(frame)) frame.Visible = false;
     }
+
 
     /// <summary>Runs a policy command and rebuilds the panel with the new numbers.</summary>
     static void Do(Command cmd)
@@ -66,13 +78,14 @@ public static class MarketPanel
         Build();
     }
 
-    static void Build()
+    internal static void Build()
     {
         if (body == null || shown < 0) return;
         var sim = Main.I.Sim;
         var mk = sim.Market(shown);
         if (mk == null) { Close(); return; }
         Ui.Clear(body);
+        BuiltMonth = sim.State.Day / 30;
         int m = shown, player = Main.I.Player, owner = sim.MarketCountry(m);
         bool ours = player >= 0 && owner == player;
         var provs = sim.ProvincesOfMarket(m);
@@ -85,7 +98,7 @@ public static class MarketPanel
                               (sim.PortOf(m) >= 0 ? $"port {sim.ProvinceName(sim.PortOf(m))}" : "no port") +
                               $" · carriers: road {Ui.F(mk.LandUsed, 1)} of {Ui.F(mk.LandCapacity, 1)} loads, sea {Ui.F(mk.SeaUsed, 1)} of {Ui.F(mk.SeaCapacity, 1)}",
             13, Ui.Dim, "Loads: bulk × value of goods the market's merchants, carters and boats can move in a month.\n" +
-                        "Marketplaces add merchants; docks and a coast add ships. Full carriers leave price gaps open.", 720));
+                        "Marketplaces add merchants; docks and a coast add ships. Full carriers leave price gaps open.", 730));
 
         // Goods.
         body.AddChild(new HSeparator());
@@ -113,7 +126,7 @@ public static class MarketPanel
             cells.Add(Ui.Text(mk.Exports[g] > 0 ? Ui.F(mk.Exports[g], 2) : "-", 13, null, Partners(sim, m, g, false)));
         }
         body.AddChild(Grid(7, cells));
-        body.AddChild(Ui.Text("Prices are against the base price (×1). Food in thousands of rations a month; other goods in gold at the base price.", 12, Ui.Dim, width: 720));
+        body.AddChild(Ui.Text("Prices are against the base price (×1). Food in thousands of rations a month; other goods in gold at the base price.", 12, Ui.Dim, width: 730));
 
         // Largest trades.
         body.AddChild(new HSeparator());
@@ -127,17 +140,17 @@ public static class MarketPanel
             string duty = f.DutyOut + f.DutyIn > 0 ? $", duties {Ui.F((f.DutyOut + f.DutyIn) * 100, 0)}%" : "";
             body.AddChild(Ui.Text($"{(outgoing ? "→" : "←")} {sim.Data.MarketGoods[f.Good].Name} {(outgoing ? "to" : "from")} {other}: {Ui.F(f.Value, 1)} gold " +
                                   $"(×{Ui.F(f.PriceFrom, 2)} → ×{Ui.F(f.PriceTo, 2)}, carriage {Ui.F(f.Carriage, 3)}{duty})",
-                13, outgoing ? null : Ui.Gold, sim.LinkFlowTip(f), 720));
+                13, outgoing ? null : Ui.Gold, sim.LinkFlowTip(f), 730));
         }
 
         // Embargoes on this market.
         var blocks = new List<string>();
         for (int g = 0; g < sim.Data.MarketGoods.Count; g++) blocks.AddRange(sim.EmbargoesOn(m, g));
-        foreach (var line in blocks.Distinct().Take(6)) body.AddChild(Ui.Text(line, 13, Ui.Bad, width: 720));
+        foreach (var line in blocks.Distinct().Take(6)) body.AddChild(Ui.Text(line, 13, Ui.Bad, width: 730));
 
         if (ours) PolicySection(sim, m, mk, player);
         else if (owner >= 0 && sim.State.Countries[owner].Trade is { Reason.Length: > 0 } t)
-            body.AddChild(Ui.Text($"{sim.CountryName(owner)}'s last trade decision: {t.Reason}", 12, Ui.Dim, width: 720));
+            body.AddChild(Ui.Text($"{sim.CountryName(owner)}'s last trade decision: {t.Reason}", 12, Ui.Dim, width: 730));
     }
 
     /// <summary>"Bought from Bruges 1.2, Calais 0.4" for a good's imports or exports.</summary>
@@ -215,5 +228,16 @@ public static class MarketPanel
         g.AddThemeConstantOverride("v_separation", 3);
         foreach (var c in cells) g.AddChild(c);
         return g;
+    }
+}
+
+/// <summary>The market panel's docked frame; rebuilds its market when a month passes.</summary>
+public partial class MarketFrame : PanelContainer
+{
+    public override void _Process(double delta)
+    {
+        if (!Visible) return;
+        if (Main.I.InMenu || Main.I.Sim == null) { Visible = false; return; }
+        if (Main.I.Sim.State.Day / 30 != MarketPanel.BuiltMonth) MarketPanel.Build();
     }
 }
