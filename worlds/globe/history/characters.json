@@ -312,6 +312,12 @@
       "religion": "catholic",
       "country": "CON"
     },
+    "the_culhua_house_toltec_descent_claimed_cul": {
+      "name": "the Culhua house (Toltec descent claimed)",
+      "culture": "culhua",
+      "religion": "mesoamerican",
+      "country": "CUL"
+    },
     "lusignan_cyp": {
       "name": "Lusignan",
       "culture": "frankish",
@@ -495,7 +501,7 @@
     "wang_gry": {
       "name": "Wang",
       "culture": "korean",
-      "religion": "korean_buddhist",
+      "religion": "mahayana",
       "country": "GRY"
     },
     "geneva_gva": {
@@ -545,6 +551,12 @@
       "culture": "eastphalian",
       "religion": "catholic",
       "country": "HIL"
+    },
+    "haneji_nakijin_hkz": {
+      "name": "Haneji (Nakijin)",
+      "culture": "okinawan",
+      "religion": "ryukyuan_native",
+      "country": "HKZ"
     },
     "schauenburg_hls": {
       "name": "Schauenburg",
@@ -936,6 +948,12 @@
       "religion": "hindu",
       "country": "MLB"
     },
+    "theemuge_mld": {
+      "name": "Theemuge",
+      "culture": "dhivehi",
+      "religion": "sunni",
+      "country": "MLD"
+    },
     "mauli_malayu_mly": {
       "name": "Mauli (Malayu)",
       "culture": "malay",
@@ -1019,6 +1037,12 @@
       "culture": "persian",
       "religion": "sunni",
       "country": "MUZ"
+    },
+    "the_mexica_of_tenochtitlan_mxc": {
+      "name": "House of The Mexica of Tenochtitlan",
+      "culture": "mexica",
+      "religion": "mesoamerican",
+      "country": "MXC"
     },
     "piast_masovian_line_mzc": {
       "name": "Piast (Masovian line)",
@@ -1146,6 +1170,12 @@
       "religion": "catholic",
       "country": "OPO"
     },
+    "mac_mathghamhna_ori": {
+      "name": "Mac Mathghamhna",
+      "culture": "irish",
+      "religion": "catholic",
+      "country": "ORI"
+    },
     "prince_bishopric_of_osel_wiek_osl": {
       "name": "House of Prince-Bishopric of \u00D6sel-Wiek",
       "culture": "estonian",
@@ -1259,12 +1289,6 @@
       "culture": "purepecha",
       "religion": "tarascan_religion",
       "country": "PTZ"
-    },
-    "purang_royal_house_pur": {
-      "name": "Purang royal house",
-      "culture": "tod",
-      "religion": "kagyu",
-      "country": "PUR"
     },
     "pagan_cadet_line_of_prome_pyi": {
       "name": "Pagan (cadet line of Prome)",
@@ -2798,6 +2822,16 @@
       "traits": [],
       "church": false
     },
+    "cul_ruler": {
+      "name": "Achitometl",
+      "house": "the_culhua_house_toltec_descent_claimed_cul",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "CUL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "cyp_ruler": {
       "name": "Hugh",
       "house": "lusignan_cyp",
@@ -3806,6 +3840,16 @@
       "female": false,
       "birth": "1300.1.1",
       "country": "HIL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "hkz_ruler": {
+      "name": "Haniji",
+      "house": "haneji_nakijin_hkz",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "HKZ",
       "skills": {},
       "traits": [],
       "church": false
@@ -5445,6 +5489,16 @@
       "traits": [],
       "church": false
     },
+    "mld_ruler": {
+      "name": "Omar",
+      "house": "theemuge_mld",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "MLD",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "mly_ruler": {
       "name": "Akarendrawarman",
       "house": "mauli_malayu_mly",
@@ -5773,6 +5827,16 @@
       "birth": "1333.1.1",
       "father": "muz_ruler",
       "country": "MUZ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mxc_ruler": {
+      "name": "Tenoch",
+      "house": "the_mexica_of_tenochtitlan_mxc",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "MXC",
       "skills": {},
       "traits": [],
       "church": false
@@ -6272,6 +6336,16 @@
       "father": "opo_ruler",
       "mother": "opo_spouse",
       "country": "OPO",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "ori_ruler": {
+      "name": "Seoan",
+      "house": "mac_mathghamhna_ori",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "ORI",
       "skills": {},
       "traits": [],
       "church": false
@@ -6810,16 +6884,6 @@
       "female": false,
       "birth": "1302.1.1",
       "country": "PTZ",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "pur_ruler": {
-      "name": "Punyamalla",
-      "house": "purang_royal_house_pur",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "PUR",
       "skills": {},
       "traits": [],
       "church": false
@@ -8501,7 +8565,6 @@
     },
     "CHA": {
       "ruler": "cha_ruler",
-      "succession": "elective",
       "generated_court": true,
       "regnal": 1
     },
@@ -8545,6 +8608,11 @@
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
+    },
+    "CUL": {
+      "ruler": "cul_ruler",
+      "generated_court": true,
+      "regnal": 2
     },
     "CYP": {
       "ruler": "cyp_ruler",
@@ -8742,7 +8810,6 @@
     },
     "GOL": {
       "ruler": "gol_ruler",
-      "succession": "elective",
       "generated_court": true,
       "regnal": 1
     },
@@ -8813,6 +8880,12 @@
     "HIL": {
       "ruler": "hil_ruler",
       "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "HKZ": {
+      "ruler": "hkz_ruler",
+      "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
     },
@@ -9214,6 +9287,12 @@
       "generated_court": true,
       "regnal": 1
     },
+    "MLD": {
+      "ruler": "mld_ruler",
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
+    },
     "MLY": {
       "ruler": "mly_ruler",
       "generated_court": true,
@@ -9293,6 +9372,12 @@
     "MUZ": {
       "ruler": "muz_ruler",
       "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "MXC": {
+      "ruler": "mxc_ruler",
+      "succession": "elective",
       "generated_court": true,
       "regnal": 1
     },
@@ -9442,6 +9527,12 @@
       "generated_court": true,
       "regnal": 2
     },
+    "ORI": {
+      "ruler": "ori_ruler",
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
+    },
     "OSL": {
       "ruler": "osl_ruler",
       "succession": "elective",
@@ -9563,12 +9654,6 @@
     },
     "PTZ": {
       "ruler": "ptz_ruler",
-      "generated_court": true,
-      "regnal": 1
-    },
-    "PUR": {
-      "ruler": "pur_ruler",
-      "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
     },

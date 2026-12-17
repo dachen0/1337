@@ -31,6 +31,9 @@ public sealed class GeoGenOptions
     /// e.g. warmth the zonal formula cannot know (earthgen: the Gulf Stream's north, the hot dry interiors); null:
     /// none. Applied to each heightmap cell of the province too, for runoff.</summary>
     public Func<int, double, double>? TempAdjust;
+    /// <summary>Last say on a land province's yearly temperature range (province, modelled °C); null: none (earthgen
+    /// on the globe: the east sides of the northern continents, whose winters come off the land).</summary>
+    public Func<int, double, double>? RangeAdjust;
     /// <summary>Heightmap byte of the coastline (WorldGenerator writes the sea at or below 100).</summary>
     public double SeaByte = 100;
     /// <summary>Land height in metres = MaxElevation × ((byte - SeaByte) / (255 - SeaByte)) ^ ElevationExponent.</summary>
@@ -197,7 +200,11 @@ public static class GeographyGenerator
                 else elev[c] = (float)(-Math.Max(0, o.SeaByte - b) / Math.Max(1, o.SeaByte) * 4000 - 1);
             }
         });
-        double LatOfY(double mapY) => o.LatTop + (o.LatBottom - o.LatTop) * mapY / H;
+        // A map's row latitude for the wind and rain bands: linear between its top and bottom edges, except on a map
+        // that wraps (the globe, Miller's cylindrical projection), where it is the projection's latitude: a linear
+        // row latitude there put 40° N at 27° N and the equator at 6° S, and with them the deserts and the rain belts.
+        bool rowsFromProjection = map.WrapsX && o.LatitudeAt != null;
+        double LatOfY(double mapY) => rowsFromProjection ? o.LatitudeAt!(W * 0.5, Math.Clamp(mapY, 0, H)) : o.LatTop + (o.LatBottom - o.LatTop) * mapY / H;
         double LatOfProvince(int p) => o.LatitudeAt != null ? o.LatitudeAt(map.Provinces[p].CenterX + 0.5, map.Provinces[p].CenterY + 0.5)
                                                             : LatOfY(map.Provinces[p].CenterY + 0.5);
 
@@ -216,9 +223,11 @@ public static class GeographyGenerator
         // Smoothed land height (no sea mixed in) for routing, slopes and passes.
         var landH = new float[G];
         for (int c = 0; c < G; c++) landH[c] = land[c] ? elev[c] : 0;
-        var smooth = Blur(landH, gw, gh, 1.2);
+        // A map that wraps (the globe) is round east to west: blurs, distances, slopes and border pairs cross the seam.
+        bool wrap = map.WrapsX;
+        var smooth = Blur(landH, gw, gh, 1.2, wrap);
         // Rivers follow a smoother surface: the heightmap's fine grooves would otherwise line them up in parallel streaks.
-        var routeH = Blur(landH, gw, gh, RouteSigma);
+        var routeH = Blur(landH, gw, gh, RouteSigma, wrap);
 
         // ------------------------------------------------------------ climate on a coarse grid
         Step("Climate: winds, moisture and rain shadow");
@@ -249,11 +258,11 @@ public static class GeographyGenerator
                 aNum[k] = (float)a; aDen[k] = nl;
             }
         // Terrain moisture anomaly, smoothed over ~40 km (normalised convolution so coasts are not diluted).
-        var aBlurN = Blur(aNum, cw, ch, 1.5);
-        var aBlurD = Blur(aDen, cw, ch, 1.5);
+        var aBlurN = Blur(aNum, cw, ch, 1.5, wrap);
+        var aBlurD = Blur(aDen, cw, ch, 1.5, wrap);
         var anomC = new float[C];
         for (int k = 0; k < C; k++) anomC[k] = aBlurD[k] > 1e-3f ? aBlurN[k] / aBlurD[k] : 0;
-        var seaDistKm = Chamfer(seaC, cw, ch, stepKmBase);
+        var seaDistKm = Chamfer(seaC, cw, ch, stepKmBase, wrap);
         var rowLat = new double[ch];
         for (int cy = 0; cy < ch; cy++) rowLat[cy] = LatOfY(Math.Min(H, (cy * F + F * 0.5) * sy));
 
@@ -290,8 +299,8 @@ public static class GeographyGenerator
                     rain[k] = (float)(p0[cy] * (o.RainFloor + (1 - o.RainFloor) * qe) + oro);
                     cont[k] = (float)Math.Clamp(1 - me, 0, 1);
                 }
-            rainSeason[s] = Blur(rain, cw, ch, 1.0);
-            contSeason[s] = Blur(cont, cw, ch, 1.0);
+            rainSeason[s] = Blur(rain, cw, ch, 1.0, wrap);
+            contSeason[s] = Blur(cont, cw, ch, 1.0, wrap);
         }
 
         // Per heightmap cell: annual rain (with the terrain anomaly), summer share, continentality, temperature, runoff.
@@ -309,10 +318,10 @@ public static class GeographyGenerator
                 double lat = o.LatitudeAt != null ? o.LatitudeAt((x + 0.5) * sx, (y + 0.5) * sy) : rowLatY;
                 int c = y * gw + x;
                 double fx = (x + 0.5) / F - 0.5;
-                double rs = Sample(rainSeason[0], cw, ch, fx, fy), rw = Sample(rainSeason[1], cw, ch, fx, fy);
-                double cont = 0.5 * (Sample(contSeason[0], cw, ch, fx, fy) + Sample(contSeason[1], cw, ch, fx, fy));
+                double rs = Sample(rainSeason[0], cw, ch, fx, fy, wrap), rw = Sample(rainSeason[1], cw, ch, fx, fy, wrap);
+                double cont = 0.5 * (Sample(contSeason[0], cw, ch, fx, fy, wrap) + Sample(contSeason[1], cw, ch, fx, fy, wrap));
                 if (land[c] && o.ContinentalityAdjust != null) cont = o.ContinentalityAdjust(prov[c], cont);
-                double anom = Sample(anomC, cw, ch, fx, fy);
+                double anom = Sample(anomC, cw, ch, fx, fy, wrap);
                 double r = 0.5 * (rs + rw);
                 if (land[c]) r *= Math.Exp(0.5 * anom + 0.5 * terrMoist[prov[c]]);
                 if (land[c] && o.RainAdjust != null) r = o.RainAdjust(prov[c], r, double.NaN);
@@ -540,7 +549,8 @@ public static class GeographyGenerator
             {
                 int c = y * gw + x;
                 if (!land[c]) continue;
-                double ex = (smooth[y * gw + Math.Min(gw - 1, x + 1)] - smooth[y * gw + Math.Max(0, x - 1)]) / (2 * cellKm);
+                int xe = wrap ? (x + 1) % gw : Math.Min(gw - 1, x + 1), xw = wrap ? (x + gw - 1) % gw : Math.Max(0, x - 1);
+                double ex = (smooth[y * gw + xe] - smooth[y * gw + xw]) / (2 * cellKm);
                 double ey = (smooth[Math.Min(gh - 1, y + 1) * gw + x] - smooth[Math.Max(0, y - 1) * gw + x]) / (2 * cellKm);
                 slope[c] = (float)Math.Sqrt(ex * ex + ey * ey);
             }
@@ -582,6 +592,7 @@ public static class GeographyGenerator
             double temp = SeaLevelTemp(lat, cont) - o.LapseRate * settled / 1000;
             if (!pd.Sea && o.TempAdjust != null) temp = o.TempAdjust(p, temp);
             double range = TempRange(lat, cont);
+            if (!pd.Sea && o.RangeAdjust != null) range = o.RangeAdjust(p, range);
             g.Temp = Math.Round(temp, 1);
             g.TempRange = Math.Round(range, 1);
             g.SummerRain = Math.Round(summer, 2);
@@ -651,6 +662,7 @@ public static class GeographyGenerator
                 int c = y * gw + x;
                 if (!land[c]) continue;
                 if (x + 1 < gw) Pair(c, c + 1);
+                else if (wrap) Pair(c, c + 1 - gw); // across the seam
                 if (y + 1 < gh) Pair(c, c + gw);
             }
         void Pair(int c, int n)
@@ -1094,9 +1106,18 @@ public static class GeographyGenerator
         return (f[y0 * w + x0] * (1 - tx) + f[y0 * w + x1] * tx) * (1 - ty) + (f[y1 * w + x0] * (1 - tx) + f[y1 * w + x1] * tx) * ty;
     }
 
-    /// <summary>Bilinear sample of a coarse field at fractional cell coordinates (clamped to the edges).</summary>
-    static double Sample(float[] f, int w, int h, double x, double y)
+    /// <summary>Bilinear sample of a coarse field at fractional cell coordinates (clamped to the edges; round east to
+    /// west where the map wraps).</summary>
+    static double Sample(float[] f, int w, int h, double x, double y, bool wrap = false)
     {
+        if (wrap)
+        {
+            y = Math.Clamp(y, 0, h - 1);
+            x = (x % w + w) % w;
+            int wx0 = Math.Min(w - 1, (int)x), wx1 = (wx0 + 1) % w, wy0 = (int)y, wy1 = Math.Min(h - 1, wy0 + 1);
+            double ux = x - wx0, uy = y - wy0;
+            return (f[wy0 * w + wx0] * (1 - ux) + f[wy0 * w + wx1] * ux) * (1 - uy) + (f[wy1 * w + wx0] * (1 - ux) + f[wy1 * w + wx1] * ux) * uy;
+        }
         x = Math.Clamp(x, 0, w - 1); y = Math.Clamp(y, 0, h - 1);
         int x0 = (int)x, y0 = (int)y;
         int x1 = Math.Min(w - 1, x0 + 1), y1 = Math.Min(h - 1, y0 + 1);
@@ -1104,8 +1125,8 @@ public static class GeographyGenerator
         return (f[y0 * w + x0] * (1 - tx) + f[y0 * w + x1] * tx) * (1 - ty) + (f[y1 * w + x0] * (1 - tx) + f[y1 * w + x1] * tx) * ty;
     }
 
-    /// <summary>Separable Gaussian blur with clamped edges.</summary>
-    static float[] Blur(float[] src, int w, int h, double sigma)
+    /// <summary>Separable Gaussian blur with clamped edges (east and west wrapping where the map does).</summary>
+    static float[] Blur(float[] src, int w, int h, double sigma, bool wrap = false)
     {
         int r = Math.Max(1, (int)Math.Ceiling(sigma * 2.5));
         var k = new float[2 * r + 1];
@@ -1119,7 +1140,7 @@ public static class GeographyGenerator
             for (int x = 0; x < w; x++)
             {
                 float a = 0;
-                for (int i = -r; i <= r; i++) a += k[i + r] * src[y * w + Math.Clamp(x + i, 0, w - 1)];
+                for (int i = -r; i <= r; i++) a += k[i + r] * src[y * w + (wrap ? ((x + i) % w + w) % w : Math.Clamp(x + i, 0, w - 1))];
                 tmp[y * w + x] = a;
             }
         });
@@ -1135,12 +1156,38 @@ public static class GeographyGenerator
         return dst;
     }
 
-    /// <summary>Approximate distance (km) to the nearest sea cell (chamfer 3-4).</summary>
-    static double[] Chamfer(bool[] sea, int w, int h, double cellKm)
+    /// <summary>Approximate distance (km) to the nearest sea cell (chamfer 3-4); round east to west where the map
+    /// wraps (the passes run again with the seam's neighbours until nothing changes).</summary>
+    static double[] Chamfer(bool[] sea, int w, int h, double cellKm, bool wrap = false)
     {
         var d = new double[w * h];
         for (int i = 0; i < d.Length; i++) d[i] = sea[i] ? 0 : 1e9;
         double a = cellKm, b = cellKm * Math.Sqrt(2);
+        if (wrap)
+        {
+            bool changed = true;
+            for (int round = 0; changed && round < 8; round++)
+            {
+                changed = false;
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < w; x++)
+                    {
+                        int i = y * w + x, xw = (x + w - 1) % w, xe = (x + 1) % w; double v = d[i];
+                        v = Math.Min(v, d[y * w + xw] + a);
+                        if (y > 0) { v = Math.Min(v, d[i - w] + a); v = Math.Min(v, d[(y - 1) * w + xw] + b); v = Math.Min(v, d[(y - 1) * w + xe] + b); }
+                        if (v < d[i]) { d[i] = v; changed = true; }
+                    }
+                for (int y = h - 1; y >= 0; y--)
+                    for (int x = w - 1; x >= 0; x--)
+                    {
+                        int i = y * w + x, xw = (x + w - 1) % w, xe = (x + 1) % w; double v = d[i];
+                        v = Math.Min(v, d[y * w + xe] + a);
+                        if (y < h - 1) { v = Math.Min(v, d[i + w] + a); v = Math.Min(v, d[(y + 1) * w + xe] + b); v = Math.Min(v, d[(y + 1) * w + xw] + b); }
+                        if (v < d[i]) { d[i] = v; changed = true; }
+                    }
+            }
+            return d;
+        }
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {

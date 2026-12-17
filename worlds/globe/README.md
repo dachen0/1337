@@ -57,17 +57,128 @@ loader knows each row's pixel size, so the map data give:
 On the regional maps each returns what its callers computed before, bit for bit (start hashes unchanged).
 Callers moved to them: `Jobs.AreaFactor`, `Climate.ProvinceKm`, `ClimateCollector`, `FrontierShadow` (border
 length and area), `Sea` (zone size, open edge), `GameData`'s mean land area, `AiSea`'s sailing months (behind
-`geo_season_by_place`, on in this world's defines), the climate's yearly step and `Settlement.LandKha`. Still
-reading pixels or the calendar, with their owners: `Harvest.cs` 228 (the weather rolled in harvest_month
-everywhere: `AgriculturalYearTurns(month)`, or per province `HarvestMonth(p)`/`SeasonAt(p, day)`), 309-310 (noise
-at pixel centres: `MapData.EastKm` and the province's latitude) and `HarvestCollector.cs` 57 (settlement);
-`Disease.cs` 101 (`MapData.AreaUnits(p) / MeanLandArea`) and 259 (`SeasonAt(p, day).Month`) (disease); `ClimateGrid` (climate: its grid does not wrap; the kernel's east-west
-distance should be taken round `EastKmSpan`), `GeographyGenerator` (geography: blur, slope, river graph and
-distance transform stop at the seam). Distances stay in units of `campaign_km_per_pixel` (1.6 km), so march
-speeds and the like keep their meaning although this map's pixels are larger.
+`geo_season_by_place`, on in this world's defines), the climate's yearly step and `Settlement.LandKha`; since 17
+December also the harvest (the weather rolled when `AgriculturalYearTurns(month)`, its noise sampled at
+`MapData.PlaneXY(p)`), disease's season line (`SeasonShiftMonths(p)`), the climate grid (its kernel and nodes wrap
+round `EastKmSpan`) and the geography generator (blur, slope, distance transform and borders cross the seam).
+`SeasonAt` turns the southern rows only where `geo_season_by_place` is on: the generated world, whose rows have
+latitudes but whose calendar is one, keeps the calendar everywhere. Still reading the hemisphere without the
+define: `SeaFleets.cs` `MonthIndex` (owner: sea) shifts any zone with a negative latitude, which the generated
+world's southern rows have. Distances stay in units of `campaign_km_per_pixel` (1.6 km), so march speeds and the
+like keep their meaning although this map's pixels are larger.
 
 The front end draws the map over three widths and keeps the camera within one (`game/src/Map/MapWrap.cs`):
 picking, labels, rivers, trade lines, fleets and army routes cross the seam.
+
+## Climate on the whole Earth
+
+The geography's climate classes were built for stage 1 (the western Old World) and read wrongly elsewhere until
+18 December: north China "mediterranean" with 18% of its rain in summer, the Congo basin and south China's rice
+lands "steppe" at some 700 mm, double-crop rice at its climate floor in 419 of its 512 provinces. Three causes, all
+in the inputs rather than the classification's thresholds:
+
+- The generator's wind and rain bands took each row's latitude as linear between the map's top and bottom. On
+  Miller's projection that put 40° N at 27° N and the equator at 6° S. A map that wraps now takes the projection's
+  latitude (`GeographyGenerator.LatOfY`).
+- `EarthClimate` applied the stage-1 summer drought (south of 40.5° N; south of 42° N "across the dry interior of
+  Asia") at every longitude, put the monsoon's edge at 33° N east of the Indus and at 19° N everywhere else, took
+  every southern latitude for the tropics, and measured with the campaign's 1.6 km a pixel. On the globe the stage-1
+  drought holds only in the western Old World north of the equator. Elsewhere summer drought belongs to west coasts
+  facing 2,000 km or more of open ocean, between 26° and 42° N or 37° S (California, central Chile, the Cape,
+  south-western Australia). The summer rains run to an edge set by longitude in each hemisphere (Manchuria at 44° N,
+  the Mexican monsoon at 26-28° N, the Highveld at 28° S), and near the equator they fall in two seasons. The
+  westerlies blow in both hemispheres, from open ocean only (not the Yellow Sea or the Sea of Japan). The east sides
+  of the northern continents are colder by up to 3.5 °C and have a wider yearly range, by up to 6 °C
+  (`GeoGenOptions.RangeAdjust`). The tropics' inland heat is the dry tropics'. Every desert outside the monsoon has
+  hot summers. Cells take their true size from the projection, and Hudson Bay, the Bering Sea, the Sea of Okhotsk
+  and the Southern Ocean freeze.
+- The land cover's rain (forest 750 mm) was read off Europe at about 10 °C. On the globe forest and grassland
+  scale with the warmth they must outlast (1.25 × PET over PET at 10 °C). The raster's dark green is "boreal" in
+  the tropics too, and counts there as forest. A monsoon floor (about 1,300 mm by India's coasts, 1,900 by south
+  China's, less inland and northwards, less again on desert and scrub) holds over South and East Asia from 10° S.
+
+Measured on the committed globe map (before the rebuild), before → after: 87 stations of known Köppen class, 38 → 70
+right. Geography's farming system agrees with the gazetteers' in 801 → 933 of 3,407 provinces (all 3,870 once
+`maize_beans` is read: 1,264 → 1,393). Double-crop rice's mean climate fit went from 0.71 → 0.95, with provinces at
+the floor 419 → 37.
+What still disagrees is mostly the farming rules, not the climate: wet rice has no longitude bound (639 central
+African provinces with 1,400 mm of summer rain take it), the override-only systems (`wet_rice_double` 512,
+`root_and_banana` 395) can never be chosen by geography, and the north China plain and the Zambian plateau are
+Köppen's Cwa (no class in the rules gives them dry grain or millet). The stage-1 world's geography is unchanged byte
+for byte (every globe rule is behind `MapData.WrapsX`).
+
+## Islands below the grain
+
+The map's grain (`land_provinces`, some 9,000 km² a province on average) would leave out every island smaller than a
+few hundred km² and the people on them. With `"island_provinces": true` (earthgen map, `CarveIslands`) each such
+island or group gets a province of its own:
+
+- an island is any gazetteer place whose land (within 12 pixels) is a piece too small to seed a province, or which
+  stands on no land at all (the Pacific's atolls Natural Earth lacks); places of one population region and one
+  holder within 300 km are one group, places on one islet one group, and an entry of `src/map/islands.json` (or a
+  gazetteer folder's `islands_1337.json`, same fields) joins the places within its `radius_km` and gives the group's
+  name and true area with a source. A place may give its island's area itself (`island_km2`). `"near_shore": true`
+  marks an island beside a shore (Tenochtitlan in the historic Lake Texcoco, world.json `historic_lakes`);
+- its footprint is the islet's pixels plus a disc of 2.5 pixels (about 9 km) round each place over water that
+  touches no other land, so it can be seen and clicked and borders the sea zone it lies in (a port);
+- its area is the true one: `provinces.json` `area_km2`, which `MapLoader` puts in `TrueAreaKm2` (refused on a map
+  without a projection), so `AreaKm2`, `AreaUnits` and `MeanLandArea` read the island, not the disc;
+- uninhabited stepping stones (Bermuda, the Azores, Madeira, the Canaries' empty rocks, Cape Verde, St Helena,
+  Ascension, the Mascarenes, Kerguelen and the like, and gazetteer places with `"uninhabited": true`) are drawn the
+  same way, or recorded where the map has them already, and have nobody (`map/islands.json`; the history leaves
+  them without owner or people).
+
+What the footprint changes: distances are great circles between label points and do not move; the island gains
+a border with its sea zone (adjacency, `Coastal`), whose length `NeighborBorderKm` counts by the footprint's
+perimeter (only the sea reads island borders; `FrontierShadow` reads land borders). Readers of a province's
+pixels in the sim are the loader, the generators, the start's "has pixels" check (`GameData`) and disease's test
+of sea zones at the map's edge; `IslandProvinceTests` holds that no other system reads them. The front end draws
+and labels the footprint. Capacity reads the true area through `Jobs.AreaFactor`, whose floor
+(`area_factor_min`, 0.4 of a mean province) gives every island the same capacity: an island's own capacity (its
+sea, its trade) is a rule for the production design.
+
+As built on 18 December (all 14 gazetteers): 493 islands carved (383 inhabited, 110 uninhabited), 14 uninhabited
+islands recorded where the map had them, 233 places in the sea standing on the islands drawn for them. 15 of the
+carved have no area yet (Clarión, the Bonins, Minami-Torishima and twelve of Oceania's: each named in
+`map/report.txt`). Oceania's places give theirs with `island_km2` (292 filled from its NOTES tables). The map grew
+from 18,140 to 18,496 provinces.
+
+## Assembly rules (`"globe_rules"`, `"split_shared_provinces"`)
+
+Rules the stage-1 world does not use (it would change); each prints its line in `history/report.txt` or
+`map/report.txt`:
+
+- a polity or population region whose places win no province cuts the province where they weigh most (earthgen
+  map, `SplitShared`): each pixel goes to its nearest place, the claimant's or the others', where both parts keep
+  a sixteenth of the smallest province (Upolu's Atua and Tuamasaga, the Irish lordships, the Basin of Mexico's
+  city-states, the eastern highlands of New Guinea);
+- a population region still without a province takes one where its places lie if the holder region keeps
+  another, else is counted in the provinces its places lie in ("shares"): nobody is dropped;
+- a capital lying in a province another polity's places win takes it for its polity if the other keeps a province
+  and has not its own capital there;
+- a lordship outweighed wherever its places lie (by the crown's or another lordship's places: Garðar by the
+  Greenlanders' community) takes the province where its own places weigh most, its seat's first, if the one it
+  takes from keeps a province;
+- a people ruled by petty lords (its places' `"order": "lordships"`) is a polity to each town, of the place's
+  `realm_type` (else `circle`), "The lords of <town>", instead of one tribal polity (79 polities, 2.7 million
+  people, in Mesoamerica and the Andes);
+- the reconciliation's rules (`worlds/earth/src/RECONCILE.md`, "Needs code"): a culture or religion defined in
+  several regions is its home region's copy (else, where the copies differ, the copy of the region with most of
+  its people); `stage1_corrections_1337.json` is applied (Delhi's capital, Almaliq, Daulatabad, the two lineages,
+  Ethiopia's court, the three quarters); a lordship's seat is looked up in its own places, its realm's and its
+  region's before any other; a side that names a people is that people's largest polity; a lord's war or exiles'
+  (Genoa's, Zürich's, Juan Manuel's, the Comtois) is printed and kept as a record, since the start has no form for
+  it;
+- every record of the wars files, trade, quarters, contacts and travellers included, goes to `history/records.json`
+  with its countries, its lordships and their realms, the peoples it names with their polities and provinces, and
+  its places' provinces; `history/province_regions.json` gives each land province's gazetteer folder and
+  population region (for the known world's horizons, known_world.md §9.1);
+- `history/regions.json` (both worlds) lists each gazetteer region with the provinces this build gives it, after
+  the rules above, and the history step ends by rebuilding `history/known_world.json` (`KnownWorldBuild.Write`),
+  which its wipe of `history/` would otherwise delete. On the globe, 2,203 regions hold 15,542 of 16,055 passable
+  provinces; placeholder areas are left to the sim's own grouping;
+- near duplicates between gazetteers keep the place of the region that defines its owner, else the earlier-landed
+  region's (`LandedAfterStageOne`), and each is printed with its coordinates and distance.
 
 ## Who lives where
 
@@ -88,10 +199,13 @@ each connected piece of its land one polity of realm type `tribal`, "The <people
 is unheld country: its provinces have no owner and keep its people, culture and religion (`history/report.txt`
 lists each, with its numbers). Nobody is dropped: the report's "People" line splits the world's total between
 gazetteer realms, tribal polities, unheld country and placeholder realms, and names the regions it could not place
-(0.4 million in 15 regions: islands below the map's grain, such as the Maldives, the Laccadives, Malta, Oki, Iki
-and parts of the Ryukyus, and regions whose land another region's places decide, such as Hoàng Giang). Ruler and polity
-fields nothing reads yet (`body`, `members`, `regent`, `custody`, `senior`, `titular`) are kept in
-`history/polities.json`; records against a people are kept in `history/wars.json`.
+(as built on 16 December 0.4 million in 15 regions: islands below the map's grain, such as the Maldives, the
+Laccadives, Malta, Oki, Iki and parts of the Ryukyus, and regions whose land another region's places decide, such as
+Hoàng Giang; with the island provinces and the assembly rules above, none). As built on 18 December: 391.8
+million, 341.4 in gazetteer realms, 41.5 in 1,381 tribal polities of 1,284 peoples, 2.7 in 79 petty lordships,
+5.6 in unheld country (517 peoples, 1,426 provinces), 0.6 in 53 placeholder realms; not placed, none; 2,194
+countries. Ruler and polity fields nothing reads yet (`body`, `members`, `regent`, `custody`, `senior`, `titular`)
+are kept in `history/polities.json`; records against a people are kept in `history/records.json`.
 
 What unheld provinces do in the game today: their people eat (harvest, famine), are born and die, catch and pass
 on plague, and trade in the market of their nearest town; they pay no tax, raise no men, build nothing, have no
@@ -122,13 +236,23 @@ lands beside it.
   could water (the flood-plain and river-side share, from the heights and rivers `earthgen geography` already
   reads) and its water class (river, tank, rain); and the work's owner as a tag or lordship id.
 - `map/sea_climate.json` (`earthgen geography`): each sea zone's wind (from, strength) and current (towards,
-  knots) in January and July, and whether a monsoon reverses it. No system reads it yet. For the sea system
+  knots) in January and July, and whether a monsoon reverses it; from `src/map/seas.json` (sources in the file):
+  the wind of each month (`months`; the monsoon seas' months by hand, the turn of each monsoon included; elsewhere
+  the belts moved with the thermal equator), the currents the belts' rule gets wrong (the Mozambique Channel, the
+  East African Coastal and Madagascar currents, the Agulhas), the share of sailing closed by ice in each month
+  (`ice`: the Baltic's gulfs, the White Sea, Hudson Bay, the Greenland and Iceland drift ice, Okhotsk, the Bering
+  Sea), and each zone's named sea or ocean (`basin`). `map/harbours.json`: 71 ports of 1337 with their shelter
+  (1 an open roadstead, 2 a harbour with limits, 3 a fine natural harbour), each at its province and sea zone. No
+  system reads either yet. For the sea system
   (`Sea.cs`, `SeaFleets.cs`, owner: sea) to read it: a loader beside `SailingRoutes`; the zone's wind for the day
   (January's and July's, blended by the zone's season, `SeasonAt`); in `SailChance`/`DepartChance` the share of the
   wind that serves the course to the next zone (from the zones' positions) in place of the month table, and in a
   leg's days the current along it; a monsoon zone's crossing open only with the wind behind it. Its open-ocean
   storm flag (`Sea.cs` 108) is the map's open edge, which on this map is only the top and bottom rows: it should
   become a zone's distance from land or its area. The months by hemisphere are there already (`MonthIndex`).
+  Done 17 December: `Sea.cs`'s open-ocean flag on this map is a zone 300 km or more from any coast
+  (`open_ocean_km`, by the zones' centres through the seas) or one at the open edge; the regional maps keep the edge
+  rule.
 - Ore fields (`common/ore_fields/00_fields.json`, written by `earthgen history` from world.json `ore_fields`, in
   order): the money agent's earth file (`worlds/earth/common/ore_fields/`; its places are the stage-1 map's
   provinces, so each is placed by that province's coordinates); then `resources`, the gold and silver deposits of

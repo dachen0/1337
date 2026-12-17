@@ -100,6 +100,14 @@ public static class MapLoader
             }
             map.TrueAreaKm2 = area;
         }
+        // An island drawn larger than it is (a footprint that can be seen and clicked): its true area, not its pixels'.
+        foreach (var d in defs)
+        {
+            if (d.AreaKm2 is not double a) continue;
+            if (map.TrueAreaKm2 == null) { errors.Add($"map/provinces.json: province {d.Id} ({d.Name}) gives area_km2, which needs a map with a projection (map/projection.json)"); break; }
+            if (!(a > 0)) errors.Add($"map/provinces.json: province {d.Id} ({d.Name}) has area_km2 {a}; it must be positive");
+            else map.TrueAreaKm2[d.Id] = a;
+        }
 
         if (src.Exists("map/adjacencies.json"))
         {

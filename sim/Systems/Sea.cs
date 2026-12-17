@@ -72,6 +72,32 @@ public sealed partial class Simulation
         seaReady = true;
     }
 
+    /// <summary>
+    /// The globe's open ocean: zones at least open_ocean_km (centre to centre, over the zones) from every zone with a
+    /// coast. A regional map's open ocean is beyond its edges (MapData.TouchesOpenEdge); the globe has no such edge
+    /// but the poles, so the Atlantic and the Pacific are told from the Mediterranean by their distance from land.
+    /// </summary>
+    bool[] OpenOceanZones(int nz)
+    {
+        var dist = new double[nz];
+        Array.Fill(dist, double.MaxValue);
+        var pq = new PriorityQueue<int, double>();
+        for (int z = 0; z < nz; z++) if (zoneCoast[z].Length > 0) { dist[z] = 0; pq.Enqueue(z, 0); }
+        while (pq.TryDequeue(out int z, out double d))
+        {
+            if (d > dist[z]) continue;
+            for (int k = 0; k < zoneNbr[z].Length; k++)
+            {
+                int y = zoneNbr[z][k];
+                double nd = d + zoneNbrKm[z][k];
+                if (y >= 0 && nd < dist[y]) { dist[y] = nd; pq.Enqueue(y, nd); }
+            }
+        }
+        var open = new bool[nz];
+        for (int z = 0; z < nz; z++) open[z] = dist[z] >= D.OpenOceanKm || Map.TouchesOpenEdge(Map.Provinces[zoneProv[z]]);
+        return open;
+    }
+
     void BuildSeaIndexes()
     {
         int n = Map.Count;
@@ -105,9 +131,10 @@ public sealed partial class Simulation
             zoneNbrKm[z] = dk.ToArray();
             zoneCoast[z] = coast.ToArray();
             areas.Add(Map.AreaUnits(zoneProv[z]));
-            bool ocean = Map.TouchesOpenEdge(pd);
-            zoneStorm[z] = (ocean ? D.OceanStorm : 1) * (0.7 + 0.6 * RowColdness(zoneProv[z]));
         }
+        var ocean = Map.WrapsX ? OpenOceanZones(nz) : null;
+        for (int z = 0; z < nz; z++)
+            zoneStorm[z] = ((ocean != null ? ocean[z] : Map.TouchesOpenEdge(Map.Provinces[zoneProv[z]])) ? D.OceanStorm : 1) * (0.7 + 0.6 * RowColdness(zoneProv[z]));
         areas.Sort();
         double median = areas.Count > 0 ? Math.Max(1, areas[areas.Count / 2]) : 1;
         for (int z = 0; z < nz; z++)

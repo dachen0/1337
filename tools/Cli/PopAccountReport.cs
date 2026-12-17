@@ -244,7 +244,7 @@ sealed class PopAccountReport
             if (sim.Map.Provinces[p].Sea) continue;
             int r = regionOf[p];
             double stock = sim.FoodStock(p);
-            double moved = stock - f.StockAtReset[p] - f.Grown[p] - f.Bought[p] + f.Eaten[p] + f.Spoiled[p];
+            double moved = f.Moved(sim, p); // with production's seed and herd terms (FoodAccount.Moved)
             double[] x =
             {
                 f.PersonMonths[p] / 12, f.Grown[p], f.Normal[p], f.Eaten[p], f.Spoiled[p], moved, f.StockAtReset[p], stock,
