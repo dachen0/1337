@@ -218,7 +218,7 @@ public sealed partial class Ai
             double budget = ws + (enemyIsPlayer ? 0 : s.Willingness(enemy, w));
             var t = Demand(c, w, enemy, budget);
             if (!t.IsWhite)
-                s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, t.Provinces.ToArray(), t.Gold, t.TributeYears, t.Homage, t.Humble));
+                s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, t.Provinces.ToArray(), t.Gold, t.TributeYears, t.Homage, t.Humble, Promised: t.Promised));
             else if (months >= 30)
                 Stalemate(c, w);
             return;
@@ -255,7 +255,7 @@ public sealed partial class Ai
                 if (attacker && ws > 0 && w.AimProvinces.Any(p => Simulation.SideOf(w, St.Provinces[p].Controller) > 0))
                 {
                     var t = Demand(c, w, enemy, ws + (enemyIsPlayer ? 0 : s.Willingness(enemy, w)));
-                    if (t.Provinces.Count > 0 && s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, t.Provinces.ToArray(), t.Gold, t.TributeYears, t.Homage, t.Humble)).Ok)
+                    if (t.Provinces.Count > 0 && s.Execute(new OfferPeaceCmd(c.Id, w.Id, c.Id, t.Provinces.ToArray(), t.Gold, t.TributeYears, t.Homage, t.Humble, Promised: t.Promised)).Ok)
                         return;
                 }
                 Stalemate(c, w);
@@ -339,10 +339,17 @@ public sealed partial class Ai
         if (budget - cost > 3)
         {
             double perPoint = Math.Max(1, St.Countries[enemy].LastIncome) * D.PeaceGoldMonths / 100;
-            double gold = Math.Floor(Math.Min(treasury, (budget - cost) * perPoint));
+            double owed = (budget - cost) * perPoint;
+            double gold = Math.Floor(Math.Min(treasury, owed));
             if (gold >= 1) t = t with { Gold = gold };
+            // Court step 4 (CourtStep4.cs): the rest is promised for a term, unless the loser broke such a promise to us.
+            if (s.PaymentPromisesOn && !s.BrokePromiseTo(enemy, c.Id))
+            {
+                double rest = Math.Floor(Math.Min(s.PromiseCeiling(enemy), owed - Math.Max(0, gold)));
+                if (rest >= 1) t = t with { Promised = rest };
+            }
             // Tribute only from a loser whose treasury cannot pay (gold and tribute both count as a payment).
-            if (gold < 1 && budget - s.PeaceCost(w, enemy, t) > 8 && t.TributeYears == 0)
+            if (gold < 1 && t.Promised < 1 && budget - s.PeaceCost(w, enemy, t) > 8 && t.TributeYears == 0)
                 for (int years = D.MaxTributeYears; years >= 2; years--)
                     if (s.PeaceCost(w, enemy, t with { TributeYears = years }) <= budget) { t = t with { TributeYears = years }; break; }
         }

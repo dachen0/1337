@@ -456,6 +456,9 @@ public sealed partial class Simulation
         double ours = mine, theirs = Strength(n) / (1 + 0.5 * WarsOf(n).Count);
         foreach (var x in atts) ours += x.Chance * Strength(x.Country);
         foreach (var x in defs) theirs += x.Chance * Strength(x.Country) / (1 + 0.5 * WarsOf(x.Country).Count);
+        // Court step 4 (CourtStep4.cs): holders handed over without their assent who would come back to us.
+        double comeOver = HoldersWhoWouldComeOver(c, n, provinces, b);
+        if (comeOver > 0) { ours += comeOver; theirs = Math.Max(0, theirs - comeOver); }
         double ratio = ours / Math.Max(500, theirs);
         // A just cause (a claim, a wrong to avenge) is worth fighting for against a match; a bare conquest is not.
         double need = D.AiWarRatio * odds * (truce ? 2 : 1) * (just ? D.AiJustWarRatioFactor : 1.3);

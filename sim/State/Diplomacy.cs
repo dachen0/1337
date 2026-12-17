@@ -91,6 +91,8 @@ public enum GrievanceKind : byte
     UnpaidTribute = 12,
     /// <summary>Turned down our proposal (an alliance, a guarantee, a truce).</summary>
     Rebuffed = 13,
+    /// <summary>Did not pay the gold it promised us in a peace (court step 4: CourtStep4.cs).</summary>
+    BrokePayment = 14,
 }
 
 public enum WarResult : byte

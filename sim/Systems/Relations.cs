@@ -104,6 +104,7 @@ public sealed partial class Simulation
         GrievanceKind.RenouncedHomage => "Renounced the homage owed to us",
         GrievanceKind.UnpaidTribute => "Failed to pay tribute",
         GrievanceKind.Rebuffed => "Turned down our proposal",
+        GrievanceKind.BrokePayment => "Broke its promise to pay us",
         _ => k.ToString(),
     };
 
@@ -269,12 +270,13 @@ public sealed partial class Simulation
         }
         double ratio = RealmValue(c) / Math.Max(1, RealmValue(a));
         double power = ratio > 1.5 ? Math.Min(20, 10 * Math.Log2(ratio / 1.5)) : 0;
-        double growth = Math.Min(30, 3 * RecentConquests(c));
+        // Court step 4 (CourtStep4.cs): with the bargain read, only realms with a stake in a transfer count it.
+        double growth = ReadBargainOn ? StakeGrowth(a, c, b) : Math.Min(30, 3 * RecentConquests(c));
         double unjust = Math.Min(15, 5 * RecentUnjustWars(c));
         if (b != null)
         {
             if (power > 0) b.Add($"Realm {ratio:F1} times our size", power * reach);
-            if (growth > 0) b.Add($"Took {RecentConquests(c)} provinces in {D.ThreatYears} years", growth * reach);
+            if (growth > 0) b.Add(ReadBargainOn ? $"Took land in which we have a stake ({growth / 3:F0} provinces in {D.ThreatYears} years)" : $"Took {RecentConquests(c)} provinces in {D.ThreatYears} years", growth * reach);
             if (unjust > 0) b.Add($"{RecentUnjustWars(c)} unjust wars in 20 years", unjust * reach);
             if (reach < 1 && power + growth + unjust > 0) b.Note("Not a neighbour: counts half");
         }
@@ -506,7 +508,7 @@ public sealed partial class Simulation
         var dyn = DynasticClaim(a, b);
         if (dyn != null) { why?.Note($"Dynastic claim: {dyn}"); return true; }
         if (ClaimableProvinces(a, b).Count > 0 && aim != WarAimKind.Conquest) { why?.Note("They hold land we claim"); return true; }
-        foreach (var k in new[] { GrievanceKind.BrokeTruceWithUs, GrievanceKind.RenouncedHomage, GrievanceKind.UnpaidTribute, GrievanceKind.UnjustWarOnUs })
+        foreach (var k in new[] { GrievanceKind.BrokeTruceWithUs, GrievanceKind.RenouncedHomage, GrievanceKind.UnpaidTribute, GrievanceKind.UnjustWarOnUs, GrievanceKind.BrokePayment })
             if (GrievanceValue(a, b, k) <= -10) { why?.Note($"A wrong to avenge: {GrievanceLabel(k).ToLowerInvariant()}"); return true; }
         why?.Note("No claim and no wrong to avenge: an unjust war");
         return false;
@@ -578,7 +580,8 @@ public sealed partial class Simulation
         double threat = Threat(a, b);
         if (threat > 0) Add("They threaten us", -threat);
         var (x, common) = CommonThreat(a, b);
-        if (x >= 0) Add($"Common fear of {CountryName(x)}", Math.Min(20, common * 0.5));
+        // Court step 4: a common fear is counted once, where it is a reason (alliances, guarantees), not also through opinion.
+        if (x >= 0 && !ReadBargainOn) Add($"Common fear of {CountryName(x)}", Math.Min(20, common * 0.5));
 
         double sum = 0;
         foreach (int i in GrievancesFrom(a))

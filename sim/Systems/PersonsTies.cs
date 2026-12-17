@@ -232,6 +232,13 @@ public sealed partial class Simulation
                 if (o != t && o.Kind != TieKind.Enmity && o.Kind < t.Kind && ((o.A == t.A && o.B == t.B) || (o.A == t.B && o.B == t.A))) return (kept, broken);
         foreach (var c in cs.Open.Concat(cs.Closed))
         {
+            if (c.Kind == CommitmentKind.Payment)
+            {
+                // Court step 4: reparations promised by one ruler to another, kept or broken at the term.
+                if (c.Stage != CommitmentStage.Collected || !((c.Promisor == t.A && c.Promisee == t.B) || (c.Promisor == t.B && c.Promisee == t.A))) continue;
+                if (c.Broken >= 0) broken++; else kept++;
+                continue;
+            }
             int crown = RulerNode(c.Grantor);
             if (!((c.HolderHead == t.A && crown == t.B) || (c.HolderHead == t.B && crown == t.A))) continue;
             if (c.Broken >= 0) broken++;
