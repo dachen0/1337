@@ -33,6 +33,20 @@ public sealed partial class Defines
     /// function then gives settlement's LandFood: settlement's curve is its special case.
     /// </summary>
     public bool ProductionSettlementExtension = false;
+    /// <summary>Stage P1b (design §14 P1b): the stores by the evidence, seed advanced as a claim, the herd and its slaughter. Needs production_crops.</summary>
+    public bool ProductionBuffers = true;
+    /// <summary>Stage P1b: grass as a land use of its own, plough against grass by returns, abandonment reading the days term. Needs production_crops.</summary>
+    public bool ProductionPastoral = true;
+    /// <summary>With buffers: room in store without granaries (share of a year's need) and the share of the stores lost a year.</summary>
+    public double ProductionStoreBase = 0.05, ProductionStoreSpoilage = 0.1;
+    /// <summary>With pastoral on: the land food jobs whose hands herd (their food is the grass's), with the livestock goods jobs.</summary>
+    public List<string> ProductionHerdingJobs = new() { "Pastures" };
+    /// <summary>Rations a slaughtered livestock unit gives.</summary>
+    public double ProductionSlaughterRations = 0.4;
+    /// <summary>In famine households slaughter down to this share of the herd their land carries.</summary>
+    public double ProductionHerdKeep = 0.5;
+    /// <summary>The most of the herd a year's short grass kills.</summary>
+    public double ProductionHerdLossMax = 0.4;
 }
 
 /// <summary>Where a farming system is the province's (any of a system's conditions blocks may match; an empty block matches all).</summary>
@@ -53,8 +67,22 @@ public sealed class FarmingWhere
 /// <summary>A farming system (data/common/farming; design §2). Levels in rations a hectare a year, days a hectare a year.</summary>
 public sealed class FarmingSystemDef : Def
 {
+    /// <summary>
+    /// What it is (design §14 P1b): "crop" farms a water class of the arable; "grass" the province's grass (the herders'
+    /// food, its level rations of meat and dairy a hectare); "forage" is data only (foragers, stage P6).
+    /// </summary>
+    public string Kind = "crop";
     /// <summary>The land class it farms: rain_fed, irrigated, paddy or terraced (design §1.6).</summary>
     public string Water = "rain_fed";
+    /// <summary>
+    /// Livestock units a hectare in a normal year: a crop system's farm beasts a hectare of its arable (fallow, stubble,
+    /// meadow and common go with it); a grass system's a hectare of grass grazed at full climate fit.
+    /// </summary>
+    public double Stock;
+    /// <summary>The herd's increase a year at most (births less deaths), while it is below what its land carries.</summary>
+    public double Increase = 0.15;
+    /// <summary>Goods a livestock unit gives a year besides food (wool, hides, horses bred): data for stage P5, which puts them on the markets.</summary>
+    public Dictionary<string, double> Goods = new();
     /// <summary>Assignment order: the first system whose conditions match is the province's (lower first).</summary>
     public int Order;
     /// <summary>Conditions (any block); none: matches every province (the catch-all).</summary>
@@ -126,12 +154,19 @@ public sealed partial class GameData
         Need(d.ProductionHealthMemory is > 0 and <= 1, "production_health_memory must be in (0, 1]");
         Need(d.ProductionSeedEatenBelow >= 0, "production_seed_eaten_below must be zero or more");
         if (d.ProductionCrops) Need(d.SettlementEnabled && d.WagesEnabled, "production_crops needs settlement_enabled and wages_enabled");
-        string[] numbers = { "level", "days", "alpha", "floor_output", "ceiling", "seed", "feed", "fallow", "draught_share", "draught_hand", "crop_days", "weather", "sowing_lag", "fit" };
-        bool catchAll = false;
+        Need(d.ProductionStoreBase >= 0 && d.ProductionStoreSpoilage is >= 0 and <= 1, "production_store_base must be zero or more and production_store_spoilage a share");
+        Need(d.ProductionSlaughterRations >= 0 && d.ProductionHerdKeep is >= 0 and <= 1 && d.ProductionHerdLossMax is >= 0 and <= 1,
+            "production_slaughter_rations must be zero or more and production_herd_keep and production_herd_loss_max shares");
+        string[] numbers = { "level", "days", "alpha", "floor_output", "ceiling", "seed", "feed", "fallow", "draught_share", "draught_hand", "crop_days", "weather", "sowing_lag", "fit", "stock", "increase" };
+        bool catchAll = false, grassAll = false;
         foreach (var s in FarmingSystems.All)
         {
             string at = $"common/farming: system '{s.Id}'";
             void Bad(bool ok, string what) { if (!ok) errors.Add($"{at}: {what}"); }
+            Bad(s.Kind is "crop" or "grass" or "forage", "kind must be crop, grass or forage");
+            Bad(s.Stock >= 0 && s.Increase is >= 0 and <= 1, "stock must be zero or more and increase a share");
+            foreach (var (g, v) in s.Goods) Bad(Goods.IndexOf(g) >= 0 && v >= 0, $"goods: unknown good '{g}' or a negative amount");
+            if (s.Kind == "grass" && s.Where.Count == 0 && !s.OverrideOnly) grassAll = true;
             Bad(Array.IndexOf(WaterClasses, s.Water) >= 0, $"water must be one of {string.Join(", ", WaterClasses)}");
             Bad(s.Level > 0 && s.Days > 0, "level and days must be above zero");
             Bad(s.LevelRange.Length == 2 && s.LevelRange[0] <= s.Level && s.Level <= s.LevelRange[1], "level_range must be [low, high] around the level");
@@ -145,9 +180,10 @@ public sealed partial class GameData
             foreach (var w in s.Where)
                 foreach (var c in w.Climates) Bad(Climates.Ids.Contains(c), $"unknown climate '{c}'");
             foreach (var n in numbers) Bad(s.Sources.ContainsKey(n), $"no source for '{n}' (every number has its source and confidence)");
-            if (s.Water == "rain_fed" && s.Where.Count == 0 && !s.OverrideOnly) catchAll = true;
+            if (s.Kind == "crop" && s.Water == "rain_fed" && s.Where.Count == 0 && !s.OverrideOnly) catchAll = true;
         }
-        if (FarmingSystems.Count > 0 && !catchAll) errors.Add("common/farming: no rain-fed system without conditions (every province needs a rain-fed system)");
+        if (FarmingSystems.Count > 0 && !catchAll) errors.Add("common/farming: no rain-fed crop system without conditions (every province needs a rain-fed system)");
+        if (d.ProductionPastoral && FarmingSystems.Count > 0 && !grassAll) errors.Add("common/farming: production_pastoral is on and no grass system is without conditions (every province needs one)");
         if (d.ProductionCrops && FarmingSystems.Count == 0) errors.Add("common/farming: production_crops is on and no farming system is defined");
 
         // The world's crops in 1337 (history/crops.json, written by earthgen from the gazetteers' crops records and the
@@ -165,7 +201,7 @@ public sealed partial class GameData
                     string id = f.GetString()!;
                     if (!int.TryParse(e.Name, out int p) || p < 0 || p >= Map.Count) { errors.Add($"{src.Origin(cropsPath)}: no province '{e.Name}'"); continue; }
                     int s = FarmingSystems.IndexOf(id);
-                    if (s < 0) { FarmingUnknown[id] = FarmingUnknown.GetValueOrDefault(id) + 1; continue; }
+                    if (s < 0 || FarmingSystems[s].Kind != "crop") { FarmingUnknown[id] = FarmingUnknown.GetValueOrDefault(id) + 1; continue; }
                     FarmingOverride[p] = s;
                 }
             }
@@ -185,7 +221,7 @@ public sealed partial class GameData
                 int p = byName.TryGetValue(key, out var q) ? q : int.TryParse(key, out var k) ? Array.FindIndex(Map.Provinces, x => x.Id == k) : -1;
                 int s = FarmingSystems.IndexOf(id);
                 if (p < 0) errors.Add($"{src.Origin(path)}: no province '{key}'");
-                else if (s < 0) errors.Add($"{src.Origin(path)}: unknown farming system '{id}' for '{key}'");
+                else if (s < 0 || FarmingSystems[s].Kind != "crop") errors.Add($"{src.Origin(path)}: unknown farming system '{id}' for '{key}' (a crop system)");
                 else FarmingOverride[p] = s;
             }
         }

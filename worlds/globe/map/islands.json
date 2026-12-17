@@ -1,0 +1,4948 @@
+[
+  {
+    "name": "Herschel Island (Qikiqtaruk)",
+    "region": "north_america:nam_ar_mackenzie",
+    "km2": 113,
+    "inhabited": true,
+    "carved": true,
+    "province": 5,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "\u00CEle-\u00E0-la-Crosse",
+    "region": "north_america:nam_sa_cree_west",
+    "km2": 28,
+    "inhabited": true,
+    "carved": true,
+    "province": 79,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Bella Bella (Heiltsuk)",
+    "region": "north_america:nam_nw_central",
+    "km2": 315,
+    "inhabited": true,
+    "carved": true,
+    "province": 131,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Kitkatla",
+    "region": "north_america:nam_nw_tsimshian",
+    "km2": 24,
+    "inhabited": true,
+    "carved": true,
+    "province": 138,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Tanu",
+    "region": "north_america:nam_nw_haida",
+    "km2": 173,
+    "inhabited": true,
+    "carved": true,
+    "province": 146,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "King Island (Ugiuvak)",
+    "region": "north_america:nam_ak_seward",
+    "km2": 31,
+    "inhabited": true,
+    "carved": true,
+    "province": 172,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Sanak",
+    "region": "north_america:nam_ak_aleutians",
+    "km2": 162,
+    "inhabited": true,
+    "carved": true,
+    "province": 181,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Kaho\u0027olawe",
+    "region": "oceania:oc_po_maui_nui",
+    "km2": 116,
+    "inhabited": true,
+    "carved": true,
+    "province": 189,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "L\u0101na\u0027i (Maunalei)",
+    "region": "oceania:oc_po_maui_nui",
+    "km2": 364,
+    "inhabited": true,
+    "carved": true,
+    "province": 190,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ni\u0027ihau",
+    "region": "oceania:oc_po_kauai",
+    "km2": 180,
+    "inhabited": true,
+    "carved": true,
+    "province": 193,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Mokumanamana (Necker)",
+    "km2": 0.2,
+    "inhabited": false,
+    "carved": true,
+    "province": 194,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Nihoa",
+    "region": "oceania:oc_po_kauai",
+    "km2": 0.7,
+    "inhabited": true,
+    "carved": true,
+    "province": 195,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Lalo (French Frigate Shoals) and the northern atolls",
+    "km2": 8,
+    "inhabited": false,
+    "carved": true,
+    "province": 196,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Palmyra, Kingman and Jarvis",
+    "km2": 16,
+    "inhabited": false,
+    "carved": true,
+    "province": 197,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Tabuaeran (Fanning)",
+    "region": "oceania:oc_po_outposts",
+    "km2": 34,
+    "inhabited": true,
+    "carved": true,
+    "province": 198,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Teraina (Washington)",
+    "km2": 9.6,
+    "inhabited": false,
+    "carved": true,
+    "province": 199,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Kiritimati (Christmas island)",
+    "km2": 388,
+    "inhabited": false,
+    "carved": true,
+    "province": 200,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Malden island",
+    "km2": 39,
+    "inhabited": false,
+    "carved": true,
+    "province": 201,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Manihiki and Rakahanga",
+    "region": "oceania:oc_po_cooks",
+    "km2": 9,
+    "inhabited": true,
+    "carved": true,
+    "province": 202,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Pukapuka",
+    "region": "oceania:oc_po_cooks",
+    "km2": 5,
+    "inhabited": true,
+    "carved": true,
+    "province": 203,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Rose atoll (Motu Manu)",
+    "km2": 0.1,
+    "inhabited": false,
+    "carved": true,
+    "province": 204,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Palmerston",
+    "km2": 2.6,
+    "inhabited": false,
+    "carved": true,
+    "province": 205,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Suwarrow",
+    "km2": 0.4,
+    "inhabited": false,
+    "carved": true,
+    "province": 206,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Manuae (Hervey islands)",
+    "km2": 6,
+    "inhabited": false,
+    "carved": true,
+    "province": 207,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Aitutaki",
+    "region": "oceania:oc_po_cooks",
+    "km2": 18,
+    "inhabited": true,
+    "carved": true,
+    "province": 208,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Avarua (Te Au O Tonga)",
+    "region": "oceania:oc_po_cooks",
+    "km2": 67,
+    "inhabited": true,
+    "carved": true,
+    "province": 209,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Atiu",
+    "region": "oceania:oc_po_cooks",
+    "km2": 27,
+    "inhabited": true,
+    "carved": true,
+    "province": 211,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Mauke and Mitiaro",
+    "region": "oceania:oc_po_cooks",
+    "km2": 40,
+    "inhabited": true,
+    "carved": true,
+    "province": 212,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Maupiti",
+    "region": "oceania:oc_po_leewards",
+    "km2": 11,
+    "inhabited": true,
+    "carved": true,
+    "province": 213,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Manuae (Scilly) and Motu One (Bellingshausen)",
+    "km2": 5,
+    "inhabited": false,
+    "carved": true,
+    "province": 214,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Tongareva (Penrhyn)",
+    "region": "oceania:oc_po_cooks",
+    "km2": 10,
+    "inhabited": true,
+    "carved": true,
+    "province": 215,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Starbuck, Caroline, Vostok and Flint",
+    "km2": 20,
+    "inhabited": false,
+    "carved": true,
+    "province": 216,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Maeva (Huahine)",
+    "region": "oceania:oc_po_leewards",
+    "km2": 75,
+    "inhabited": true,
+    "carved": true,
+    "province": 217,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Porapora (Bora Bora)",
+    "region": "oceania:oc_po_leewards",
+    "km2": 30,
+    "inhabited": true,
+    "carved": true,
+    "province": 218,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Taha\u0027a",
+    "region": "oceania:oc_po_leewards",
+    "km2": 88,
+    "inhabited": true,
+    "carved": true,
+    "province": 219,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "\u0027Opoa (Ra\u0027iatea)",
+    "region": "oceania:oc_po_leewards",
+    "km2": 167,
+    "inhabited": true,
+    "carved": true,
+    "province": 220,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "\u0027Opunohu (Mo\u0027orea)",
+    "region": "oceania:oc_po_tahiti",
+    "km2": 134,
+    "inhabited": true,
+    "carved": true,
+    "province": 221,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Mehetia",
+    "km2": 2.3,
+    "inhabited": false,
+    "carved": true,
+    "province": 223,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Fakarava",
+    "region": "oceania:oc_po_tuamotu",
+    "km2": 300,
+    "inhabited": true,
+    "carved": true,
+    "province": 224,
+    "places": 5,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Anaa",
+    "region": "oceania:oc_po_tuamotu",
+    "km2": 10,
+    "inhabited": true,
+    "carved": true,
+    "province": 225,
+    "places": 1,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "Apataki and Arutua",
+    "region": "oceania:oc_po_tuamotu",
+    "km2": 250,
+    "inhabited": true,
+    "carved": true,
+    "province": 227,
+    "places": 4,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Fangatau",
+    "region": "oceania:oc_po_tuamotu",
+    "km2": 300,
+    "inhabited": true,
+    "carved": true,
+    "province": 228,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Hereheretue and the Duke of Gloucester islands",
+    "region": "oceania:oc_po_tuamotu",
+    "km2": 37,
+    "inhabited": true,
+    "carved": true,
+    "province": 229,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Nengonengo, Manuhangi and Paraoa",
+    "km2": 5,
+    "inhabited": false,
+    "carved": true,
+    "province": 230,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Amanu",
+    "region": "oceania:oc_po_tuamotu",
+    "km2": 178,
+    "inhabited": true,
+    "carved": true,
+    "province": 231,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "The Acteon group and Marutea (south)",
+    "km2": 8,
+    "inhabited": false,
+    "carved": true,
+    "province": 232,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Pukapuka (Tuamotu)",
+    "region": "oceania:oc_po_tuamotu",
+    "km2": 40,
+    "inhabited": true,
+    "carved": true,
+    "province": 233,
+    "places": 4,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "Atuona (Hiva Oa)",
+    "region": "oceania:oc_po_marquesas",
+    "km2": 320,
+    "inhabited": true,
+    "carved": true,
+    "province": 234,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Tahuata",
+    "region": "oceania:oc_po_marquesas",
+    "km2": 61,
+    "inhabited": true,
+    "carved": true,
+    "province": 235,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Omoa (Fatu Hiva)",
+    "region": "oceania:oc_po_marquesas",
+    "km2": 85,
+    "inhabited": true,
+    "carved": true,
+    "province": 236,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ua Pou (Hakahau)",
+    "region": "oceania:oc_po_marquesas",
+    "km2": 105,
+    "inhabited": true,
+    "carved": true,
+    "province": 237,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ua Huka (Hane)",
+    "region": "oceania:oc_po_marquesas",
+    "km2": 83,
+    "inhabited": true,
+    "carved": true,
+    "province": 238,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Hatiheu (Nuku Hiva)",
+    "region": "oceania:oc_po_marquesas",
+    "km2": 340,
+    "inhabited": true,
+    "carved": true,
+    "province": 239,
+    "places": 3,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Eiao",
+    "region": "oceania:oc_po_marquesas",
+    "km2": 40,
+    "inhabited": true,
+    "carved": true,
+    "province": 240,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Clipperton",
+    "km2": 1.7,
+    "inhabited": false,
+    "carved": true,
+    "province": 241,
+    "places": 1,
+    "source": "1.7 km\u00B2 of land round the lagoon (France, Clipperton)"
+  },
+  {
+    "name": "Islas Mar\u00EDas",
+    "km2": 134,
+    "inhabited": false,
+    "carved": true,
+    "province": 315,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Isla Cedros",
+    "region": "north_america:nam_mx_baja_central",
+    "km2": 369,
+    "inhabited": true,
+    "carved": true,
+    "province": 322,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Clari\u00F3n",
+    "km2": 10,
+    "inhabited": false,
+    "carved": true,
+    "province": 323,
+    "places": 1,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "Socorro",
+    "km2": 176,
+    "inhabited": false,
+    "carved": true,
+    "province": 324,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Isla Guadalupe",
+    "km2": 254,
+    "inhabited": false,
+    "carved": true,
+    "province": 325,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Pimu (Santa Catalina)",
+    "region": "north_america:nam_ca_tongva",
+    "km2": 267,
+    "inhabited": true,
+    "carved": true,
+    "province": 326,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "San Nicolas Island",
+    "region": "north_america:nam_ca_tongva",
+    "km2": 62,
+    "inhabited": true,
+    "carved": true,
+    "province": 327,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Limuw (Santa Cruz Island)",
+    "region": "north_america:nam_ca_chumash",
+    "km2": 507,
+    "inhabited": true,
+    "carved": true,
+    "province": 328,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Montauk",
+    "region": "north_america:nam_ne_hudson",
+    "km2": 44,
+    "inhabited": true,
+    "carved": true,
+    "province": 547,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Martha\u0027s Vineyard (Noepe)",
+    "region": "north_america:nam_ne_sne",
+    "km2": 380,
+    "inhabited": true,
+    "carved": true,
+    "province": 551,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Cape Hatteras",
+    "region": "north_america:nam_se_carolina_coast",
+    "km2": 118,
+    "inhabited": true,
+    "carved": true,
+    "province": 552,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Sapelo Island",
+    "region": "north_america:nam_se_georgia_coast",
+    "km2": 127,
+    "inhabited": true,
+    "carved": true,
+    "province": 575,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "The Dry Tortugas",
+    "km2": 0.4,
+    "inhabited": false,
+    "carved": true,
+    "province": 589,
+    "places": 1,
+    "source": "about 40 ha of land (US National Park Service)"
+  },
+  {
+    "name": "Key West",
+    "region": "north_america:nam_se_glades",
+    "km2": 15.4,
+    "inhabited": true,
+    "carved": true,
+    "province": 590,
+    "places": 1,
+    "source": "15.4 km\u00B2 (US Census Bureau, Key West city land area)"
+  },
+  {
+    "name": "Bimini",
+    "region": "mesoamerica:mes_lucayas",
+    "km2": 1502,
+    "inhabited": true,
+    "carved": true,
+    "province": 603,
+    "places": 12,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Navassa",
+    "km2": 5.4,
+    "inhabited": false,
+    "carved": true,
+    "province": 606,
+    "places": 1,
+    "source": "5.4 km\u00B2 (CIA World Factbook)"
+  },
+  {
+    "name": "Tortuga",
+    "region": "mesoamerica:mes_marien",
+    "km2": 186,
+    "inhabited": true,
+    "carved": true,
+    "province": 614,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Saona",
+    "region": "mesoamerica:mes_higuey",
+    "km2": 139,
+    "inhabited": true,
+    "carved": true,
+    "province": 623,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Aruba",
+    "region": "south_america:sa_coro",
+    "km2": 886,
+    "inhabited": true,
+    "carved": true,
+    "province": 625,
+    "places": 3,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Cayman Brac and Little Cayman",
+    "km2": 66,
+    "inhabited": false,
+    "carved": true,
+    "province": 630,
+    "places": 1,
+    "source": "Cayman Brac 38 km\u00B2, Little Cayman 28 km\u00B2 (Cayman Islands Economics and Statistics Office)"
+  },
+  {
+    "name": "Grand Cayman",
+    "km2": 197,
+    "inhabited": false,
+    "carved": true,
+    "province": 631,
+    "places": 1,
+    "source": "197 km\u00B2 (Cayman Islands Economics and Statistics Office)"
+  },
+  {
+    "name": "Providencia",
+    "km2": 18,
+    "inhabited": false,
+    "carved": true,
+    "province": 632,
+    "places": 1,
+    "source": "Providencia and Santa Catalina 18 km\u00B2 (DANE, Colombia)"
+  },
+  {
+    "name": "San Andr\u00E9s",
+    "km2": 26,
+    "inhabited": false,
+    "carved": true,
+    "province": 633,
+    "places": 1,
+    "source": "26 km\u00B2 (DANE, Colombia)"
+  },
+  {
+    "name": "Guanaja",
+    "region": "mesoamerica:mes_bay_islands",
+    "km2": 205,
+    "inhabited": true,
+    "carved": true,
+    "province": 650,
+    "places": 3,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Cuzamil",
+    "region": "mesoamerica:mes_ecab",
+    "km2": 457,
+    "inhabited": true,
+    "carved": true,
+    "province": 760,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Ambergris",
+    "region": "mesoamerica:mes_belize",
+    "km2": 101,
+    "inhabited": true,
+    "carved": true,
+    "province": 762,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "The Swan Islands",
+    "km2": 8.1,
+    "inhabited": false,
+    "carved": true,
+    "province": 763,
+    "places": 1,
+    "source": "8.1 km\u00B2 (Honduras, Islas del Cisne)"
+  },
+  {
+    "name": "Alacranes",
+    "km2": 145,
+    "inhabited": false,
+    "carved": true,
+    "province": 768,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Padre Island",
+    "region": "north_america:nam_se_texas_coast",
+    "km2": 148,
+    "inhabited": true,
+    "carved": true,
+    "province": 781,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Tenochtitlan",
+    "region": "mesoamerica:mes_tenochtitlan",
+    "km2": 8,
+    "inhabited": true,
+    "carved": true,
+    "province": 832,
+    "places": 1,
+    "source": "the island city covered 8 to 13.5 km\u00B2 at its height in 1519 (Wikipedia, Tenochtitlan, after Smith 2008); the lower figure for the twelve-year-old town of 1337, with Tlatelolco"
+  },
+  {
+    "name": "Ometepe",
+    "region": "mesoamerica:mes_rivas",
+    "km2": 279,
+    "inhabited": true,
+    "carved": true,
+    "province": 978,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Cocos Island",
+    "km2": 23.9,
+    "inhabited": false,
+    "carved": true,
+    "province": 991,
+    "places": 1,
+    "source": "23.85 km\u00B2 (SINAC, Costa Rica)"
+  },
+  {
+    "name": "Gal\u00E1pagos (San Crist\u00F3bal)",
+    "km2": 577,
+    "inhabited": false,
+    "carved": true,
+    "province": 993,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "The Chincha Islands",
+    "km2": 1.5,
+    "inhabited": false,
+    "carved": true,
+    "province": 1093,
+    "places": 1,
+    "source": "three islands of about 1.5 km\u00B2 together (Peru, guano reserve)"
+  },
+  {
+    "name": "Isla de la Plata",
+    "km2": 14.2,
+    "inhabited": false,
+    "carved": true,
+    "province": 1376,
+    "places": 1,
+    "source": "14.2 km\u00B2 (Machalilla National Park, Ecuador)"
+  },
+  {
+    "name": "Malpelo",
+    "km2": 1.2,
+    "inhabited": false,
+    "carved": true,
+    "province": 1442,
+    "places": 1,
+    "source": "1.2 km\u00B2 (Parques Nacionales Naturales de Colombia)"
+  },
+  {
+    "name": "Coiba",
+    "region": "mesoamerica:mes_veraguas",
+    "km2": 488,
+    "inhabited": true,
+    "carved": true,
+    "province": 1443,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "The Corn Islands",
+    "region": "mesoamerica:mes_rama",
+    "km2": 12.9,
+    "inhabited": true,
+    "carved": true,
+    "province": 1462,
+    "places": 1,
+    "source": "Great Corn 10 km\u00B2, Little Corn 2.9 km\u00B2 (INIDE, Nicaragua)"
+  },
+  {
+    "name": "The Pearl Islands",
+    "region": "mesoamerica:mes_pearl_islands",
+    "km2": 310,
+    "inhabited": true,
+    "carved": true,
+    "province": 1466,
+    "places": 1,
+    "source": "about 310 km\u00B2: Isla del Rey 241 km\u00B2, San Jos\u00E9 45 km\u00B2, Pedro Gonz\u00E1lez 15 km\u00B2 (BirdLife IBA factsheet, Pearl Archipelago) and some 200 islets"
+  },
+  {
+    "name": "Los Roques",
+    "region": "south_america:sa_margarita",
+    "km2": 40,
+    "inhabited": true,
+    "carved": true,
+    "province": 1581,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "La Orchila",
+    "km2": 53,
+    "inhabited": false,
+    "carved": true,
+    "province": 1582,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "La Tortuga",
+    "km2": 160,
+    "inhabited": false,
+    "carved": true,
+    "province": 1584,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "La Blanquilla",
+    "km2": 53,
+    "inhabited": false,
+    "carved": true,
+    "province": 1585,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Coche",
+    "region": "south_america:sa_margarita",
+    "km2": 53,
+    "inhabited": true,
+    "carved": true,
+    "province": 1588,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Tobago",
+    "region": "mesoamerica:mes_trinidad",
+    "km2": 253,
+    "inhabited": true,
+    "carved": true,
+    "province": 1617,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Itaparica",
+    "region": "south_america:sa_bahia",
+    "km2": 224,
+    "inhabited": true,
+    "carved": true,
+    "province": 1981,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Atol das Rocas",
+    "km2": 0.1,
+    "inhabited": false,
+    "carved": true,
+    "province": 2009,
+    "places": 1,
+    "source": "two sand cays of about 10 ha in a 7 km\u00B2 atoll (ICMBio)"
+  },
+  {
+    "name": "Barbados",
+    "region": "mesoamerica:mes_windward",
+    "km2": 1656,
+    "inhabited": true,
+    "carved": true,
+    "province": 2039,
+    "places": 5,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Isla de Aves",
+    "km2": 0.05,
+    "inhabited": false,
+    "carved": true,
+    "province": 2040,
+    "places": 1,
+    "source": "about 4.5 ha at low tide (Venezuela, Dependencias Federales)"
+  },
+  {
+    "name": "The Virgin Islands",
+    "region": "mesoamerica:mes_virgin_islands",
+    "km2": 499,
+    "inhabited": true,
+    "carved": true,
+    "province": 2042,
+    "places": 8,
+    "source": "US Virgin Islands 346 km\u00B2 (St Croix 214, St Thomas 81, St John 51) and British Virgin Islands 153 km\u00B2 (CIA World Factbook)"
+  },
+  {
+    "name": "Sombrero",
+    "km2": 0.38,
+    "inhabited": false,
+    "carved": true,
+    "province": 2043,
+    "places": 1,
+    "source": "38 ha (Anguilla National Trust)"
+  },
+  {
+    "name": "Anguilla",
+    "region": "mesoamerica:mes_leeward",
+    "km2": 1841,
+    "inhabited": true,
+    "carved": true,
+    "province": 2044,
+    "places": 13,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Redonda",
+    "km2": 1.6,
+    "inhabited": false,
+    "carved": true,
+    "province": 2045,
+    "places": 1,
+    "source": "1.6 km\u00B2 (Government of Antigua and Barbuda)"
+  },
+  {
+    "name": "Bermuda",
+    "km2": 53.2,
+    "inhabited": false,
+    "carved": true,
+    "province": 2046,
+    "places": 1,
+    "source": "53.2 km\u00B2 (Bermuda Department of Statistics); uninhabited until 1609"
+  },
+  {
+    "name": "Sable Island",
+    "km2": 49,
+    "inhabited": false,
+    "carved": true,
+    "province": 2075,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Magdalen Islands",
+    "region": "north_america:nam_ne_maritimes",
+    "km2": 51,
+    "inhabited": true,
+    "carved": true,
+    "province": 2076,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "\u00CEle aux Coudres",
+    "region": "north_america:nam_ne_st_lawrence",
+    "km2": 29,
+    "inhabited": true,
+    "carved": true,
+    "province": 2092,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Lake Nipigon",
+    "region": "north_america:nam_sa_shield_west",
+    "km2": 48,
+    "inhabited": true,
+    "carved": true,
+    "province": 2118,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Cape Dorset (Kinngait)",
+    "region": "north_america:nam_ar_baffin",
+    "km2": 19,
+    "inhabited": true,
+    "carved": true,
+    "province": 2160,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Diana Bay (Tuniit remnant?)",
+    "region": "north_america:nam_ar_ungava",
+    "km2": 31,
+    "inhabited": true,
+    "carved": true,
+    "province": 2174,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Igloolik (Foxe Basin)",
+    "region": "north_america:nam_ar_foxe",
+    "km2": 101,
+    "inhabited": true,
+    "carved": true,
+    "province": 2196,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Jan Mayen",
+    "km2": 377,
+    "inhabited": false,
+    "carved": false,
+    "province": 2301,
+    "places": 0,
+    "source": "377 km\u00B2 (Norwegian Polar Institute)"
+  },
+  {
+    "name": "The Isles of Scilly",
+    "region": "west:eng_southwest",
+    "km2": 16.4,
+    "inhabited": true,
+    "carved": true,
+    "province": 2350,
+    "places": 1,
+    "source": "16.4 km\u00B2 (Council of the Isles of Scilly)"
+  },
+  {
+    "name": "Le Palais",
+    "region": "west:brt_lower",
+    "km2": 88,
+    "inhabited": true,
+    "carved": true,
+    "province": 2364,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Saint-Martin-de-R\u00E9",
+    "region": "west:fr_saintonge",
+    "km2": 30,
+    "inhabited": true,
+    "carved": true,
+    "province": 2374,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Mont Orgueil",
+    "region": "west:chn_islands",
+    "km2": 111,
+    "inhabited": true,
+    "carved": true,
+    "province": 2491,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Colonsay",
+    "region": "west:sco_isles",
+    "km2": 118,
+    "inhabited": true,
+    "carved": true,
+    "province": 2623,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "South Ronaldsay",
+    "region": "west:nor_orkney",
+    "km2": 206,
+    "inhabited": true,
+    "carved": true,
+    "province": 2661,
+    "places": 3,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Hvalba",
+    "region": "west:far_faroes",
+    "km2": 256,
+    "inhabited": true,
+    "carved": true,
+    "province": 2663,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Kisimul",
+    "region": "west:sco_isles",
+    "km2": 73,
+    "inhabited": true,
+    "carved": true,
+    "province": 2676,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Kristiansund (Nordm\u00F8re)",
+    "region": "centre:trondelag",
+    "km2": 67,
+    "inhabited": true,
+    "carved": true,
+    "province": 2681,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Alstahaug (Helgeland)",
+    "region": "centre:halogaland",
+    "km2": 146,
+    "inhabited": true,
+    "carved": true,
+    "province": 2685,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Strand (Rungholt)",
+    "region": "centre:schleswig",
+    "km2": 29,
+    "inhabited": true,
+    "carved": true,
+    "province": 2761,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Texel",
+    "region": "centre:holland",
+    "km2": 164,
+    "inhabited": true,
+    "carved": true,
+    "province": 2887,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Hvar",
+    "region": "east:dl_dalmatia",
+    "km2": 1732,
+    "inhabited": true,
+    "carved": true,
+    "province": 3482,
+    "places": 7,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Burg auf Fehmarn",
+    "region": "centre:holstein",
+    "km2": 162,
+    "inhabited": true,
+    "carved": true,
+    "province": 3731,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Bear Island",
+    "km2": 178,
+    "inhabited": false,
+    "carved": false,
+    "province": 4220,
+    "places": 0,
+    "source": "178 km\u00B2 (Norwegian Polar Institute)"
+  },
+  {
+    "name": "Bjark\u00F8y",
+    "region": "centre:halogaland",
+    "km2": 99,
+    "inhabited": true,
+    "carved": true,
+    "province": 4233,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Svalbard",
+    "km2": 61022,
+    "inhabited": false,
+    "carved": false,
+    "province": 4237,
+    "places": 0,
+    "source": "61,022 km\u00B2 (Norwegian Polar Institute); found by the Dutch in 1596"
+  },
+  {
+    "name": "Svalbard",
+    "km2": 61022,
+    "inhabited": false,
+    "carved": false,
+    "province": 4249,
+    "places": 0,
+    "source": "61,022 km\u00B2 (Norwegian Polar Institute); found by the Dutch in 1596"
+  },
+  {
+    "name": "Svalbard",
+    "km2": 61022,
+    "inhabited": false,
+    "carved": false,
+    "province": 4252,
+    "places": 0,
+    "source": "61,022 km\u00B2 (Norwegian Polar Institute); found by the Dutch in 1596"
+  },
+  {
+    "name": "Dahlak Kebir",
+    "region": "south:et_eritrea",
+    "km2": 646,
+    "inhabited": true,
+    "carved": true,
+    "province": 5283,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Kamaran",
+    "region": "south:ye_tihama",
+    "km2": 91,
+    "inhabited": true,
+    "carved": true,
+    "province": 5311,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Farasan",
+    "region": "south:ar_asir",
+    "km2": 537,
+    "inhabited": true,
+    "carved": true,
+    "province": 5326,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Dalma",
+    "region": "south:om_oman",
+    "km2": 35,
+    "inhabited": true,
+    "carved": true,
+    "province": 5386,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Hormuz",
+    "region": "south:ir_hormuz",
+    "km2": 80,
+    "inhabited": true,
+    "carved": true,
+    "province": 5424,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Sandwip",
+    "region": "india:bn_samatata",
+    "km2": 520,
+    "inhabited": true,
+    "carved": true,
+    "province": 6614,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Cheduba (Man-aung)",
+    "region": "seasia:bm_ar_south",
+    "km2": 490,
+    "inhabited": true,
+    "carved": true,
+    "province": 7036,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Minicoy",
+    "region": "india:kl_lakshadweep",
+    "km2": 4.8,
+    "inhabited": true,
+    "carved": true,
+    "province": 8475,
+    "places": 1,
+    "source": "Minicoy 4.80 km\u00B2 (Census of India 2011, district census handbook): held from the Maldives, a province of its own"
+  },
+  {
+    "name": "The Laccadives",
+    "region": "india:kl_lakshadweep",
+    "km2": 27.8,
+    "inhabited": true,
+    "carved": true,
+    "province": 8476,
+    "places": 4,
+    "source": "Lakshadweep 32.62 km\u00B2 less Minicoy 4.80 km\u00B2 (Census of India 2011, district census handbook)"
+  },
+  {
+    "name": "The Maldives",
+    "region": "india:mv_maldives",
+    "km2": 298,
+    "inhabited": true,
+    "carved": true,
+    "province": 8574,
+    "places": 15,
+    "source": "land area 298 km\u00B2 (CIA World Factbook, Maldives); the atolls from Thiladhunmathi to Addu, one province"
+  },
+  {
+    "name": "Mannar",
+    "region": "india:lk_jaffna",
+    "km2": 108,
+    "inhabited": true,
+    "carved": true,
+    "province": 8609,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Kalpitiya",
+    "region": "india:lk_west",
+    "km2": 135,
+    "inhabited": true,
+    "carved": true,
+    "province": 8610,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Pulau Weh",
+    "region": "seasia:sm_lamuri",
+    "km2": 95,
+    "inhabited": true,
+    "carved": true,
+    "province": 8668,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Car Nicobar",
+    "region": "india:bay_andaman",
+    "km2": 364,
+    "inhabited": true,
+    "carved": true,
+    "province": 8670,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Ko Samui",
+    "region": "seasia:my_chaiya",
+    "km2": 228,
+    "inhabited": true,
+    "carved": true,
+    "province": 8683,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Langkawi",
+    "region": "seasia:my_kedah",
+    "km2": 667,
+    "inhabited": true,
+    "carved": true,
+    "province": 8688,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Thalang (Phuket)",
+    "region": "seasia:my_takua",
+    "km2": 541,
+    "inhabited": true,
+    "carved": true,
+    "province": 8704,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Batam",
+    "region": "seasia:my_temasek",
+    "km2": 536,
+    "inhabited": true,
+    "carved": true,
+    "province": 8740,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Pagai",
+    "region": "seasia:sm_nias",
+    "km2": 1207,
+    "inhabited": true,
+    "carved": true,
+    "province": 8753,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Enggano",
+    "region": "seasia:sm_rejang",
+    "km2": 409,
+    "inhabited": true,
+    "carved": true,
+    "province": 8773,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "The Cocos (Keeling) Islands",
+    "km2": 14,
+    "inhabited": false,
+    "carved": true,
+    "province": 8774,
+    "places": 1,
+    "source": "14 km\u00B2 (Australian Bureau of Statistics)"
+  },
+  {
+    "name": "The Chagos Archipelago",
+    "km2": 56,
+    "inhabited": false,
+    "carved": true,
+    "province": 8775,
+    "places": 0,
+    "source": "56 km\u00B2, Diego Garcia 30 km\u00B2 (CIA World Factbook, British Indian Ocean Territory)"
+  },
+  {
+    "name": "Rodrigues",
+    "km2": 108,
+    "inhabited": false,
+    "carved": true,
+    "province": 8776,
+    "places": 0,
+    "source": "108 km\u00B2 (Statistics Mauritius); uninhabited until 1691"
+  },
+  {
+    "name": "Mauritius",
+    "km2": 1865,
+    "inhabited": false,
+    "carved": false,
+    "province": 8777,
+    "places": 0,
+    "source": "1,865 km\u00B2 (Statistics Mauritius); uninhabited until 1638"
+  },
+  {
+    "name": "R\u00E9union",
+    "km2": 2512,
+    "inhabited": false,
+    "carved": false,
+    "province": 8778,
+    "places": 0,
+    "source": "2,512 km\u00B2 (INSEE); uninhabited until 1646"
+  },
+  {
+    "name": "The Seychelles",
+    "km2": 240,
+    "inhabited": false,
+    "carved": true,
+    "province": 8779,
+    "places": 0,
+    "source": "the granitic islands about 240 km\u00B2 (Mah\u00E9 157, Praslin 38, Silhouette 20, La Digue 10; National Bureau of Statistics, Seychelles); uninhabited until 1770"
+  },
+  {
+    "name": "Hafun",
+    "region": "south:et_zeila",
+    "km2": 281,
+    "inhabited": true,
+    "carved": true,
+    "province": 8789,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Kisimani Mafia",
+    "region": "africa_south:sw_kilwa",
+    "km2": 473,
+    "inhabited": true,
+    "carved": true,
+    "province": 9103,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Sima (Ndzuwani)",
+    "region": "africa_south:sw_comoros",
+    "km2": 1044,
+    "inhabited": true,
+    "carved": true,
+    "province": 9150,
+    "places": 4,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Nosy Be",
+    "region": "africa_south:mg_north",
+    "km2": 289,
+    "inhabited": true,
+    "carved": true,
+    "province": 9161,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Annob\u00F3n",
+    "km2": 17,
+    "inhabited": false,
+    "carved": true,
+    "province": 9764,
+    "places": 1,
+    "source": "17 km\u00B2 (Equatorial Guinea); uninhabited until the 1470s"
+  },
+  {
+    "name": "Pr\u00EDncipe",
+    "km2": 136,
+    "inhabited": false,
+    "carved": true,
+    "province": 9765,
+    "places": 1,
+    "source": "136 km\u00B2 (INE S\u00E3o Tom\u00E9 e Pr\u00EDncipe); uninhabited until the 1470s"
+  },
+  {
+    "name": "S\u00E3o Tom\u00E9",
+    "km2": 854,
+    "inhabited": false,
+    "carved": false,
+    "province": 9766,
+    "places": 0,
+    "source": "854 km\u00B2 (INE S\u00E3o Tom\u00E9 e Pr\u00EDncipe); uninhabited until the 1470s"
+  },
+  {
+    "name": "Bonny (Ibani)",
+    "region": "africa_south:ng_delta",
+    "km2": 178,
+    "inhabited": true,
+    "carved": true,
+    "province": 9844,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Sese islands",
+    "region": "africa_south:gl_buganda",
+    "km2": 275,
+    "inhabited": true,
+    "carved": true,
+    "province": 10409,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Karpathos",
+    "region": "south:kn_rhodes",
+    "km2": 275,
+    "inhabited": true,
+    "carved": true,
+    "province": 10817,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Kos (Narangia)",
+    "region": "south:kn_rhodes",
+    "km2": 517,
+    "inhabited": true,
+    "carved": true,
+    "province": 10991,
+    "places": 6,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Amorgos",
+    "region": "east:la_archipelago",
+    "km2": 644,
+    "inhabited": true,
+    "carved": true,
+    "province": 10993,
+    "places": 6,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Anafi",
+    "region": "east:la_archipelago",
+    "km2": 1253,
+    "inhabited": true,
+    "carved": true,
+    "province": 10994,
+    "places": 11,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Cerigo",
+    "region": "east:la_crete",
+    "km2": 300,
+    "inhabited": true,
+    "carved": true,
+    "province": 10996,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Aegina",
+    "region": "east:la_athens",
+    "km2": 75,
+    "inhabited": true,
+    "carved": true,
+    "province": 10998,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Ikaria",
+    "region": "east:by_islands",
+    "km2": 1918,
+    "inhabited": true,
+    "carved": true,
+    "province": 11005,
+    "places": 9,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Kassandreia",
+    "region": "east:by_thessalonica",
+    "km2": 375,
+    "inhabited": true,
+    "carved": true,
+    "province": 11051,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Zakynthos",
+    "region": "east:la_ionian",
+    "km2": 440,
+    "inhabited": true,
+    "carved": true,
+    "province": 11115,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Kasos",
+    "region": "east:la_crete",
+    "km2": 59,
+    "inhabited": true,
+    "carved": true,
+    "province": 11126,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Djerba",
+    "region": "south:tn_south",
+    "km2": 618,
+    "inhabited": true,
+    "carved": true,
+    "province": 11160,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Malta and Gozo",
+    "region": "centre:malta",
+    "km2": 316,
+    "inhabited": true,
+    "carved": true,
+    "province": 11167,
+    "places": 3,
+    "source": "Malta 246 km\u00B2, Gozo 67 km\u00B2, Comino 3.5 km\u00B2 (National Statistics Office, Malta)"
+  },
+  {
+    "name": "Lastovo",
+    "region": "east:dl_ragusa",
+    "km2": 67,
+    "inhabited": true,
+    "carved": true,
+    "province": 11205,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Portoferraio (Elba)",
+    "region": "centre:pisa",
+    "km2": 233,
+    "inhabited": true,
+    "carved": true,
+    "province": 11276,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Pantelleria",
+    "region": "centre:sicily_mazara",
+    "km2": 67,
+    "inhabited": true,
+    "carved": true,
+    "province": 11288,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Madeira",
+    "km2": 801,
+    "inhabited": false,
+    "carved": false,
+    "province": 12147,
+    "places": 0,
+    "source": "801 km\u00B2: Madeira 741, Porto Santo 42, the Desertas 14 (DREM, Madeira statistics); uninhabited until the 1420s"
+  },
+  {
+    "name": "Madeira",
+    "km2": 31,
+    "inhabited": false,
+    "carved": true,
+    "province": 12148,
+    "places": 0,
+    "source": "the land raster\u0027s area"
+  },
+  {
+    "name": "The Azores",
+    "km2": 828,
+    "inhabited": false,
+    "carved": true,
+    "province": 12152,
+    "places": 1,
+    "source": "the land raster\u0027s area"
+  },
+  {
+    "name": "El Hierro",
+    "region": "west:can_islands",
+    "km2": 269,
+    "inhabited": true,
+    "carved": true,
+    "province": 12153,
+    "places": 1,
+    "source": "268.7 km\u00B2 (ISTAC, Canary Islands statistics institute)"
+  },
+  {
+    "name": "La Gomera",
+    "region": "west:can_islands",
+    "km2": 370,
+    "inhabited": true,
+    "carved": true,
+    "province": 12154,
+    "places": 1,
+    "source": "369.8 km\u00B2 (ISTAC, Canary Islands statistics institute)"
+  },
+  {
+    "name": "Dakhla bay",
+    "region": "south:sa_west",
+    "km2": 59,
+    "inhabited": true,
+    "carved": true,
+    "province": 12156,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "The Cape Verde Islands",
+    "km2": 4033,
+    "inhabited": false,
+    "carved": false,
+    "province": 12176,
+    "places": 0,
+    "source": "4,033 km\u00B2 (INE Cabo Verde); uninhabited until the 1460s"
+  },
+  {
+    "name": "The Cape Verde Islands",
+    "km2": 4033,
+    "inhabited": false,
+    "carved": false,
+    "province": 12177,
+    "places": 0,
+    "source": "4,033 km\u00B2 (INE Cabo Verde); uninhabited until the 1460s"
+  },
+  {
+    "name": "The Cape Verde Islands",
+    "km2": 1598,
+    "inhabited": false,
+    "carved": true,
+    "province": 12178,
+    "places": 0,
+    "source": "the land raster\u0027s area"
+  },
+  {
+    "name": "The Cape Verde Islands",
+    "km2": 4033,
+    "inhabited": false,
+    "carved": false,
+    "province": 12179,
+    "places": 0,
+    "source": "4,033 km\u00B2 (INE Cabo Verde); uninhabited until the 1460s"
+  },
+  {
+    "name": "St Peter and St Paul Rocks",
+    "km2": 0.015,
+    "inhabited": false,
+    "carved": true,
+    "province": 12180,
+    "places": 1,
+    "source": "about 1.5 ha (Brazilian Navy)"
+  },
+  {
+    "name": "Fernando de Noronha",
+    "km2": 26,
+    "inhabited": false,
+    "carved": true,
+    "province": 12181,
+    "places": 1,
+    "source": "the archipelago 26 km\u00B2, the main island 18.4 km\u00B2 (IBGE)"
+  },
+  {
+    "name": "Bijagos",
+    "region": "south:wa_gambia",
+    "km2": 453,
+    "inhabited": true,
+    "carved": true,
+    "province": 12182,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Ascension",
+    "km2": 88,
+    "inhabited": false,
+    "carved": true,
+    "province": 12405,
+    "places": 0,
+    "source": "88 km\u00B2 (Ascension Island Government); uninhabited until 1815"
+  },
+  {
+    "name": "St Helena",
+    "km2": 122,
+    "inhabited": false,
+    "carved": true,
+    "province": 12406,
+    "places": 0,
+    "source": "121.7 km\u00B2 (St Helena Government); uninhabited until 1502"
+  },
+  {
+    "name": "Trindade and Martim Vaz",
+    "km2": 10.4,
+    "inhabited": false,
+    "carved": true,
+    "province": 12407,
+    "places": 1,
+    "source": "Trindade 10.1 km\u00B2, Martim Vaz 0.3 km\u00B2 (Brazilian Navy)"
+  },
+  {
+    "name": "Tristan da Cunha",
+    "km2": 115,
+    "inhabited": false,
+    "carved": true,
+    "province": 12408,
+    "places": 0,
+    "source": "Tristan 98 km\u00B2, Inaccessible 14 km\u00B2, Nightingale 3.4 km\u00B2 (Tristan da Cunha Government)"
+  },
+  {
+    "name": "Gough Island",
+    "km2": 65,
+    "inhabited": false,
+    "carved": true,
+    "province": 12409,
+    "places": 0,
+    "source": "65 km\u00B2 (UNESCO World Heritage listing)"
+  },
+  {
+    "name": "Bouvet Island",
+    "km2": 49,
+    "inhabited": false,
+    "carved": true,
+    "province": 12412,
+    "places": 0,
+    "source": "49 km\u00B2 (Norwegian Polar Institute)"
+  },
+  {
+    "name": "The Prince Edward Islands",
+    "km2": 335,
+    "inhabited": false,
+    "carved": true,
+    "province": 12546,
+    "places": 0,
+    "source": "335 km\u00B2, Marion 290 km\u00B2 (South African National Antarctic Programme)"
+  },
+  {
+    "name": "The Crozet Islands",
+    "km2": 352,
+    "inhabited": false,
+    "carved": true,
+    "province": 12547,
+    "places": 0,
+    "source": "352 km\u00B2 (TAAF)"
+  },
+  {
+    "name": "Kerguelen",
+    "km2": 7215,
+    "inhabited": false,
+    "carved": false,
+    "province": 12549,
+    "places": 0,
+    "source": "7,215 km\u00B2 (TAAF)"
+  },
+  {
+    "name": "Amsterdam and St Paul",
+    "km2": 61,
+    "inhabited": false,
+    "carved": true,
+    "province": 12550,
+    "places": 0,
+    "source": "Amsterdam 55 km\u00B2, St Paul 6 km\u00B2 (TAAF)"
+  },
+  {
+    "name": "Heard and McDonald Islands",
+    "km2": 372,
+    "inhabited": false,
+    "carved": false,
+    "province": 12551,
+    "places": 0,
+    "source": "372 km\u00B2 (Australian Antarctic Division)"
+  },
+  {
+    "name": "Isla de los Estados",
+    "km2": 286,
+    "inhabited": false,
+    "carved": true,
+    "province": 12552,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Melinka",
+    "region": "south_america:sa_chono",
+    "km2": 292,
+    "inhabited": true,
+    "carved": true,
+    "province": 12741,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Calbuco",
+    "region": "south_america:sa_chiloe",
+    "km2": 60,
+    "inhabited": true,
+    "carved": true,
+    "province": 12744,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Isla Santa Mar\u00EDa",
+    "region": "south_america:sa_biobio",
+    "km2": 29,
+    "inhabited": true,
+    "carved": true,
+    "province": 12766,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "The Desventuradas",
+    "km2": 3.3,
+    "inhabited": false,
+    "carved": true,
+    "province": 12794,
+    "places": 1,
+    "source": "San F\u00E9lix 2.1 km\u00B2, San Ambrosio 1.1 km\u00B2 (Chile)"
+  },
+  {
+    "name": "Juan Fern\u00E1ndez (Robinson Crusoe)",
+    "km2": 102,
+    "inhabited": false,
+    "carved": true,
+    "province": 12795,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Isla Hornos",
+    "region": "south_america:sa_yaghan",
+    "km2": 151,
+    "inhabited": true,
+    "carved": true,
+    "province": 12811,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Anakena",
+    "region": "oceania:oc_po_rapanui",
+    "km2": 164,
+    "inhabited": true,
+    "carved": true,
+    "province": 12813,
+    "places": 4,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Salas y G\u00F3mez (Motu Motiro Hiva)",
+    "km2": 0.15,
+    "inhabited": false,
+    "carved": true,
+    "province": 12814,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ducie",
+    "km2": 0.7,
+    "inhabited": false,
+    "carved": true,
+    "province": 12815,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Henderson (the north beach)",
+    "region": "oceania:oc_po_mangareva",
+    "km2": 37,
+    "inhabited": true,
+    "carved": true,
+    "province": 12816,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Oeno",
+    "km2": 0.7,
+    "inhabited": false,
+    "carved": true,
+    "province": 12817,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Pitcairn (Adamstown)",
+    "region": "oceania:oc_po_mangareva",
+    "km2": 4.6,
+    "inhabited": true,
+    "carved": true,
+    "province": 12818,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Temoe",
+    "region": "oceania:oc_po_mangareva",
+    "km2": 0.6,
+    "inhabited": true,
+    "carved": true,
+    "province": 12819,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Rikitea (Mangareva)",
+    "region": "oceania:oc_po_mangareva",
+    "km2": 25,
+    "inhabited": true,
+    "carved": true,
+    "province": 12820,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Morane and Maria (east)",
+    "km2": 3,
+    "inhabited": false,
+    "carved": true,
+    "province": 12821,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Moruroa and Fangataufa",
+    "km2": 20,
+    "inhabited": false,
+    "carved": true,
+    "province": 12822,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Marotiri (the Bass rocks)",
+    "km2": 0.04,
+    "inhabited": false,
+    "carved": true,
+    "province": 12823,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Rapa (Rapa Iti)",
+    "region": "oceania:oc_po_australs",
+    "km2": 40,
+    "inhabited": true,
+    "carved": true,
+    "province": 12824,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Raivavae",
+    "region": "oceania:oc_po_australs",
+    "km2": 16,
+    "inhabited": true,
+    "carved": true,
+    "province": 12825,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Tubuai",
+    "region": "oceania:oc_po_australs",
+    "km2": 45,
+    "inhabited": true,
+    "carved": true,
+    "province": 12826,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Rurutu",
+    "region": "oceania:oc_po_australs",
+    "km2": 32,
+    "inhabited": true,
+    "carved": true,
+    "province": 12827,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Rimatara",
+    "region": "oceania:oc_po_australs",
+    "km2": 8.6,
+    "inhabited": true,
+    "carved": true,
+    "province": 12828,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Maria (Hull) island",
+    "km2": 1.3,
+    "inhabited": false,
+    "carved": true,
+    "province": 12829,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Mangaia",
+    "region": "oceania:oc_po_cooks",
+    "km2": 52,
+    "inhabited": true,
+    "carved": true,
+    "province": 12830,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Motu Ihupuku (Campbell island)",
+    "km2": 113,
+    "inhabited": false,
+    "carved": true,
+    "province": 12831,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Macquarie island",
+    "km2": 128,
+    "inhabited": false,
+    "carved": true,
+    "province": 12832,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Wadjemup (Rottnest Island)",
+    "km2": 19,
+    "inhabited": false,
+    "carved": true,
+    "province": 12838,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Dirk Hartog island",
+    "km2": 620,
+    "inhabited": false,
+    "carved": true,
+    "province": 12844,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Houtman Abrolhos",
+    "km2": 20,
+    "inhabited": false,
+    "carved": true,
+    "province": 12845,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Swain and Marion reefs",
+    "km2": 0.1,
+    "inhabited": false,
+    "carved": true,
+    "province": 12907,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Minjerribah (Stradbroke Island)",
+    "region": "oceania:oc_au_seq",
+    "km2": 275,
+    "inhabited": true,
+    "carved": true,
+    "province": 12911,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Bruny island (Lunawanna-alonnah)",
+    "region": "oceania:oc_au_tasmania",
+    "km2": 362,
+    "inhabited": true,
+    "carved": true,
+    "province": 12961,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Lord Howe island",
+    "km2": 15,
+    "inhabited": false,
+    "carved": true,
+    "province": 12968,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ball\u0027s Pyramid and Middleton reef",
+    "km2": 0.2,
+    "inhabited": false,
+    "carved": true,
+    "province": 12969,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Cato, Wreck and Kenn reefs",
+    "km2": 0.2,
+    "inhabited": false,
+    "carved": true,
+    "province": 12970,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Kuni\u00E9 (Isle of Pines)",
+    "region": "oceania:oc_nc_south",
+    "km2": 152,
+    "inhabited": true,
+    "carved": true,
+    "province": 12972,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Emily Bay (Norfolk island)",
+    "region": "oceania:oc_po_outposts",
+    "km2": 35,
+    "inhabited": true,
+    "carved": true,
+    "province": 12973,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Phillip island",
+    "km2": 2,
+    "inhabited": false,
+    "carved": true,
+    "province": 12974,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Matthew and Hunter islands",
+    "km2": 1,
+    "inhabited": false,
+    "carved": true,
+    "province": 12975,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Conway reef (Ceva-i-Ra)",
+    "km2": 0.02,
+    "inhabited": false,
+    "carved": true,
+    "province": 12976,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Macauley and Curtis islands (southern Kermadecs)",
+    "km2": 3,
+    "inhabited": false,
+    "carved": true,
+    "province": 12977,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Low Flat (Raoul island)",
+    "region": "oceania:oc_po_outposts",
+    "km2": 30,
+    "inhabited": true,
+    "carved": true,
+    "province": 12978,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Minerva reefs",
+    "km2": 0.1,
+    "inhabited": false,
+    "carved": true,
+    "province": 12979,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "The Antipodes, Bounty and Snares islands",
+    "km2": 24,
+    "inhabited": false,
+    "carved": true,
+    "province": 12983,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Johnston atoll (Kalama)",
+    "km2": 2.6,
+    "inhabited": false,
+    "carved": true,
+    "province": 12984,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Abaiang",
+    "region": "oceania:oc_mi_kiribati",
+    "km2": 40,
+    "inhabited": true,
+    "carved": true,
+    "province": 12985,
+    "places": 3,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Abemama",
+    "region": "oceania:oc_mi_kiribati",
+    "km2": 65,
+    "inhabited": true,
+    "carved": true,
+    "province": 12986,
+    "places": 3,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Beru",
+    "region": "oceania:oc_mi_kiribati",
+    "km2": 135,
+    "inhabited": true,
+    "carved": true,
+    "province": 12987,
+    "places": 6,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Howland and Baker",
+    "km2": 3,
+    "inhabited": false,
+    "carved": true,
+    "province": 12988,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Manra (Sydney) and the Phoenix islands",
+    "km2": 30,
+    "inhabited": false,
+    "carved": true,
+    "province": 12989,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ofu and Olosega",
+    "region": "oceania:oc_po_samoa",
+    "km2": 56,
+    "inhabited": true,
+    "carved": true,
+    "province": 12990,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Leone (west Tutuila)",
+    "region": "oceania:oc_po_samoa",
+    "km2": 140,
+    "inhabited": true,
+    "carved": true,
+    "province": 12991,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Niue",
+    "region": "oceania:oc_po_niue",
+    "km2": 261,
+    "inhabited": true,
+    "carved": true,
+    "province": 12992,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Tonga under the Tu\u0027i Tonga",
+    "region": "oceania:oc_po_tonga",
+    "km2": 599.3,
+    "inhabited": true,
+    "carved": true,
+    "province": 12993,
+    "places": 13,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Fulaga",
+    "region": "oceania:oc_fj_lau",
+    "km2": 72,
+    "inhabited": true,
+    "carved": true,
+    "province": 12994,
+    "places": 3,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Lakeba",
+    "region": "oceania:oc_fj_lau",
+    "km2": 70,
+    "inhabited": true,
+    "carved": true,
+    "province": 12995,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Cicia",
+    "region": "oceania:oc_fj_lau",
+    "km2": 114,
+    "inhabited": true,
+    "carved": true,
+    "province": 12996,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Niuafo\u0027ou",
+    "region": "oceania:oc_po_niuas",
+    "km2": 50,
+    "inhabited": true,
+    "carved": true,
+    "province": 12997,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Futuna (Sigave and Alo)",
+    "region": "oceania:oc_po_uvea_futuna",
+    "km2": 82,
+    "inhabited": true,
+    "carved": true,
+    "province": 12999,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Hahake (\u0027Uvea)",
+    "region": "oceania:oc_po_uvea_futuna",
+    "km2": 77,
+    "inhabited": true,
+    "carved": true,
+    "province": 13000,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Niuatoputapu",
+    "region": "oceania:oc_po_niuas",
+    "km2": 18,
+    "inhabited": true,
+    "carved": true,
+    "province": 13001,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Olohega (Swains island)",
+    "km2": 1.9,
+    "inhabited": false,
+    "carved": true,
+    "province": 13006,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Atafu",
+    "region": "oceania:oc_po_tokelau_tuvalu",
+    "km2": 10,
+    "inhabited": true,
+    "carved": true,
+    "province": 13007,
+    "places": 3,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Rotuma",
+    "region": "oceania:oc_po_rotuma",
+    "km2": 43,
+    "inhabited": true,
+    "carved": true,
+    "province": 13008,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Niulakita",
+    "km2": 0.4,
+    "inhabited": false,
+    "carved": true,
+    "province": 13009,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Funafuti",
+    "region": "oceania:oc_po_tokelau_tuvalu",
+    "km2": 20,
+    "inhabited": true,
+    "carved": true,
+    "province": 13010,
+    "places": 2,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "Vaitupu",
+    "region": "oceania:oc_po_tokelau_tuvalu",
+    "km2": 10,
+    "inhabited": true,
+    "carved": true,
+    "province": 13011,
+    "places": 1,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "Nanumea",
+    "region": "oceania:oc_po_tokelau_tuvalu",
+    "km2": 26,
+    "inhabited": true,
+    "carved": true,
+    "province": 13012,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Nui",
+    "region": "oceania:oc_po_tokelau_tuvalu",
+    "km2": 10,
+    "inhabited": true,
+    "carved": true,
+    "province": 13013,
+    "places": 1,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "Somosomo (Taveuni)",
+    "region": "oceania:oc_fj_taveuni_lomaiviti",
+    "km2": 435,
+    "inhabited": true,
+    "carved": true,
+    "province": 13014,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Koro island",
+    "region": "oceania:oc_fj_taveuni_lomaiviti",
+    "km2": 104,
+    "inhabited": true,
+    "carved": true,
+    "province": 13015,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Naviti",
+    "region": "oceania:oc_fj_kadavu_yasawa",
+    "km2": 135,
+    "inhabited": true,
+    "carved": true,
+    "province": 13018,
+    "places": 3,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Malolo (the Mamanucas)",
+    "region": "oceania:oc_fj_kadavu_yasawa",
+    "km2": 30,
+    "inhabited": true,
+    "carved": true,
+    "province": 13019,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Kadavu east",
+    "region": "oceania:oc_fj_kadavu_yasawa",
+    "km2": 440,
+    "inhabited": true,
+    "carved": true,
+    "province": 13020,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ovalau",
+    "region": "oceania:oc_fj_taveuni_lomaiviti",
+    "km2": 101,
+    "inhabited": true,
+    "carved": true,
+    "province": 13024,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Gau",
+    "region": "oceania:oc_fj_taveuni_lomaiviti",
+    "km2": 136,
+    "inhabited": true,
+    "carved": true,
+    "province": 13025,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Nairai",
+    "region": "oceania:oc_fj_taveuni_lomaiviti",
+    "km2": 22,
+    "inhabited": true,
+    "carved": true,
+    "province": 13026,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Matuku",
+    "region": "oceania:oc_fj_lau",
+    "km2": 110,
+    "inhabited": true,
+    "carved": true,
+    "province": 13027,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Futuna (West Futuna)",
+    "region": "oceania:oc_vu_south",
+    "km2": 11,
+    "inhabited": true,
+    "carved": true,
+    "province": 13028,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Lenakel (west Tanna)",
+    "region": "oceania:oc_vu_south",
+    "km2": 550,
+    "inhabited": true,
+    "carved": true,
+    "province": 13030,
+    "places": 3,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Aneityum",
+    "region": "oceania:oc_vu_south",
+    "km2": 160,
+    "inhabited": true,
+    "carved": true,
+    "province": 13031,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Aniwa island",
+    "region": "oceania:oc_vu_south",
+    "km2": 8,
+    "inhabited": true,
+    "carved": true,
+    "province": 13032,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Lelepa (Mangaas)",
+    "region": "oceania:oc_vu_efate",
+    "km2": 50,
+    "inhabited": true,
+    "carved": true,
+    "province": 13034,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Merelava",
+    "region": "oceania:oc_vu_north",
+    "km2": 20,
+    "inhabited": true,
+    "carved": true,
+    "province": 13036,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Maewo",
+    "region": "oceania:oc_vu_north_central",
+    "km2": 300,
+    "inhabited": true,
+    "carved": true,
+    "province": 13037,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "North Pentecost (Raga)",
+    "region": "oceania:oc_vu_north_central",
+    "km2": 491,
+    "inhabited": true,
+    "carved": true,
+    "province": 13038,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Tongariki",
+    "region": "oceania:oc_vu_central",
+    "km2": 50,
+    "inhabited": true,
+    "carved": true,
+    "province": 13040,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Epi north (Lamen)",
+    "region": "oceania:oc_vu_central",
+    "km2": 444,
+    "inhabited": true,
+    "carved": true,
+    "province": 13041,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Paama",
+    "region": "oceania:oc_vu_central",
+    "km2": 60,
+    "inhabited": true,
+    "carved": true,
+    "province": 13042,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Emae (Mae)",
+    "region": "oceania:oc_vu_central",
+    "km2": 32,
+    "inhabited": true,
+    "carved": true,
+    "province": 13043,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Malo",
+    "region": "oceania:oc_vu_santo",
+    "km2": 240,
+    "inhabited": true,
+    "carved": true,
+    "province": 13044,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Vao and Atchin (the small islands)",
+    "region": "oceania:oc_vu_malakula",
+    "km2": 15,
+    "inhabited": true,
+    "carved": true,
+    "province": 13045,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ambae east (Lolowai)",
+    "region": "oceania:oc_vu_north_central",
+    "km2": 402,
+    "inhabited": true,
+    "carved": true,
+    "province": 13047,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Gaua",
+    "region": "oceania:oc_vu_north",
+    "km2": 342,
+    "inhabited": true,
+    "carved": true,
+    "province": 13049,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Mota",
+    "region": "oceania:oc_vu_north",
+    "km2": 314,
+    "inhabited": true,
+    "carved": true,
+    "province": 13050,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Motalava",
+    "region": "oceania:oc_vu_north",
+    "km2": 60,
+    "inhabited": true,
+    "carved": true,
+    "province": 13051,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Tiga",
+    "region": "oceania:oc_loyalty",
+    "km2": 11,
+    "inhabited": true,
+    "carved": true,
+    "province": 13053,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ouv\u00E9a north (Iaai)",
+    "region": "oceania:oc_loyalty",
+    "km2": 132,
+    "inhabited": true,
+    "carved": true,
+    "province": 13054,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ouv\u00E9a south (Fagauvea)",
+    "region": "oceania:oc_loyalty",
+    "km2": 74,
+    "inhabited": true,
+    "carved": true,
+    "province": 13055,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Belep islands",
+    "region": "oceania:oc_nc_north",
+    "km2": 70,
+    "inhabited": true,
+    "carved": true,
+    "province": 13058,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Chesterfield islands",
+    "km2": 1,
+    "inhabited": false,
+    "carved": true,
+    "province": 13060,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ulawa",
+    "region": "oceania:oc_sb_makira",
+    "km2": 65,
+    "inhabited": true,
+    "carved": true,
+    "province": 13061,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Uki",
+    "region": "oceania:oc_sb_makira",
+    "km2": 38,
+    "inhabited": true,
+    "carved": true,
+    "province": 13062,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Santa Ana (Owaraha)",
+    "region": "oceania:oc_sb_makira",
+    "km2": 20,
+    "inhabited": true,
+    "carved": true,
+    "province": 13064,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Nggela (the Florida islands)",
+    "region": "oceania:oc_sb_isabel_nggela",
+    "km2": 370,
+    "inhabited": true,
+    "carved": true,
+    "province": 13066,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Savo",
+    "region": "oceania:oc_sb_isabel_nggela",
+    "km2": 31,
+    "inhabited": true,
+    "carved": true,
+    "province": 13067,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Bellona (Mugiki)",
+    "region": "oceania:oc_sb_outliers",
+    "km2": 17,
+    "inhabited": true,
+    "carved": true,
+    "province": 13068,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Rennell (Mugaba)",
+    "region": "oceania:oc_sb_outliers",
+    "km2": 660,
+    "inhabited": true,
+    "carved": true,
+    "province": 13069,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Russell islands",
+    "region": "oceania:oc_sb_isabel_nggela",
+    "km2": 165,
+    "inhabited": true,
+    "carved": true,
+    "province": 13070,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Marovo lagoon",
+    "region": "oceania:oc_sb_west",
+    "km2": 566,
+    "inhabited": true,
+    "carved": true,
+    "province": 13073,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Rendova",
+    "region": "oceania:oc_sb_west",
+    "km2": 364,
+    "inhabited": true,
+    "carved": true,
+    "province": 13074,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Kolombangara",
+    "region": "oceania:oc_sb_west",
+    "km2": 690,
+    "inhabited": true,
+    "carved": true,
+    "province": 13075,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ranongga",
+    "region": "oceania:oc_sb_west",
+    "km2": 160,
+    "inhabited": true,
+    "carved": true,
+    "province": 13076,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Shortland islands (Alu)",
+    "region": "oceania:oc_sb_bougainville",
+    "km2": 230,
+    "inhabited": true,
+    "carved": true,
+    "province": 13077,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ontong Java (Luangiua)",
+    "region": "oceania:oc_sb_outliers",
+    "km2": 12,
+    "inhabited": true,
+    "carved": true,
+    "province": 13081,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Lau lagoon",
+    "region": "oceania:oc_sb_malaita",
+    "km2": 400,
+    "inhabited": true,
+    "carved": true,
+    "province": 13082,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Sikaiana",
+    "region": "oceania:oc_sb_outliers",
+    "km2": 2,
+    "inhabited": true,
+    "carved": true,
+    "province": 13084,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Utupua",
+    "region": "oceania:oc_sb_temotu",
+    "km2": 69,
+    "inhabited": true,
+    "carved": true,
+    "province": 13085,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Torres islands (Hiw and Loh)",
+    "region": "oceania:oc_vu_north",
+    "km2": 120,
+    "inhabited": true,
+    "carved": true,
+    "province": 13086,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Vanikoro",
+    "region": "oceania:oc_sb_temotu",
+    "km2": 173,
+    "inhabited": true,
+    "carved": true,
+    "province": 13087,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Nend\u00F6 (Santa Cruz)",
+    "region": "oceania:oc_sb_temotu",
+    "km2": 505,
+    "inhabited": true,
+    "carved": true,
+    "province": 13088,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Tinakula",
+    "km2": 8,
+    "inhabited": false,
+    "carved": true,
+    "province": 13089,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Reef islands",
+    "region": "oceania:oc_sb_temotu",
+    "km2": 7,
+    "inhabited": true,
+    "carved": true,
+    "province": 13090,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Taumako (Duff islands)",
+    "region": "oceania:oc_sb_outliers",
+    "km2": 14,
+    "inhabited": true,
+    "carved": true,
+    "province": 13091,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Tikopia",
+    "region": "oceania:oc_sb_outliers",
+    "km2": 5,
+    "inhabited": true,
+    "carved": true,
+    "province": 13092,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Anuta",
+    "region": "oceania:oc_sb_outliers",
+    "km2": 0.4,
+    "inhabited": true,
+    "carved": true,
+    "province": 13093,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Banaba (Ocean island)",
+    "region": "oceania:oc_mi_banaba_nauru",
+    "km2": 6,
+    "inhabited": true,
+    "carved": true,
+    "province": 13094,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Nauru (Buada lagoon)",
+    "region": "oceania:oc_mi_banaba_nauru",
+    "km2": 21,
+    "inhabited": true,
+    "carved": true,
+    "province": 13095,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Arno",
+    "region": "oceania:oc_mi_marshalls",
+    "km2": 85,
+    "inhabited": true,
+    "carved": true,
+    "province": 13096,
+    "places": 8,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ailinglaplap",
+    "region": "oceania:oc_mi_marshalls",
+    "km2": 85,
+    "inhabited": true,
+    "carved": true,
+    "province": 13097,
+    "places": 10,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ailinginae and Rongerik",
+    "km2": 4,
+    "inhabited": false,
+    "carved": true,
+    "province": 13098,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Kosrae",
+    "region": "oceania:oc_mi_kosrae",
+    "km2": 110,
+    "inhabited": true,
+    "carved": true,
+    "province": 13099,
+    "places": 3,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Pingelap",
+    "region": "oceania:oc_mi_pohnpei_outer",
+    "km2": 1.8,
+    "inhabited": true,
+    "carved": true,
+    "province": 13100,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Mokil",
+    "region": "oceania:oc_mi_pohnpei_outer",
+    "km2": 1.2,
+    "inhabited": true,
+    "carved": true,
+    "province": 13101,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Enewetak",
+    "region": "oceania:oc_mi_marshalls",
+    "km2": 7,
+    "inhabited": true,
+    "carved": true,
+    "province": 13102,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Oroluk and Minto reef",
+    "km2": 0.5,
+    "inhabited": false,
+    "carved": true,
+    "province": 13103,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Pohnpei under the Saudeleur",
+    "region": "oceania:oc_mi_pohnpei",
+    "km2": 337,
+    "inhabited": true,
+    "carved": true,
+    "province": 13104,
+    "places": 7,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Sapwuahfik (Ngatik)",
+    "region": "oceania:oc_mi_pohnpei_outer",
+    "km2": 1.7,
+    "inhabited": true,
+    "carved": true,
+    "province": 13105,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Nukumanu",
+    "region": "oceania:oc_sb_outliers",
+    "km2": 3,
+    "inhabited": true,
+    "carved": true,
+    "province": 13106,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Takuu (Mortlock islands)",
+    "region": "oceania:oc_sb_outliers",
+    "km2": 0.4,
+    "inhabited": true,
+    "carved": true,
+    "province": 13107,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Carteret islands (Kilinailau)",
+    "region": "oceania:oc_sb_bougainville",
+    "km2": 0.6,
+    "inhabited": true,
+    "carved": true,
+    "province": 13108,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Nissan (Green islands)",
+    "region": "oceania:oc_sb_bougainville",
+    "km2": 30,
+    "inhabited": true,
+    "carved": true,
+    "province": 13109,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Feni (Anir) islands",
+    "region": "oceania:oc_new_ireland",
+    "km2": 70,
+    "inhabited": true,
+    "carved": true,
+    "province": 13110,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Tanga islands",
+    "region": "oceania:oc_new_ireland",
+    "km2": 80,
+    "inhabited": true,
+    "carved": true,
+    "province": 13111,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Nuguria (Fead islands)",
+    "region": "oceania:oc_sb_outliers",
+    "km2": 5,
+    "inhabited": true,
+    "carved": true,
+    "province": 13112,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Tabar islands",
+    "region": "oceania:oc_new_ireland",
+    "km2": 150,
+    "inhabited": true,
+    "carved": true,
+    "province": 13114,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Lihir",
+    "region": "oceania:oc_new_ireland",
+    "km2": 200,
+    "inhabited": true,
+    "carved": true,
+    "province": 13115,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Duke of York islands",
+    "region": "oceania:oc_nb_gazelle",
+    "km2": 59,
+    "inhabited": true,
+    "carved": true,
+    "province": 13117,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Witu islands (Garove)",
+    "region": "oceania:oc_nb_west",
+    "km2": 60,
+    "inhabited": true,
+    "carved": true,
+    "province": 13119,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Rambutyo",
+    "region": "oceania:oc_admiralties",
+    "km2": 82,
+    "inhabited": true,
+    "carved": true,
+    "province": 13120,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Baluan",
+    "region": "oceania:oc_admiralties",
+    "km2": 180,
+    "inhabited": true,
+    "carved": true,
+    "province": 13121,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Mussau",
+    "region": "oceania:oc_new_ireland",
+    "km2": 450,
+    "inhabited": true,
+    "carved": true,
+    "province": 13123,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Emirau",
+    "region": "oceania:oc_new_ireland",
+    "km2": 41,
+    "inhabited": true,
+    "carved": true,
+    "province": 13124,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Kapingamarangi",
+    "region": "oceania:oc_mi_pohnpei_outer",
+    "km2": 1.1,
+    "inhabited": true,
+    "carved": true,
+    "province": 13126,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Nukuoro",
+    "region": "oceania:oc_mi_pohnpei_outer",
+    "km2": 1.7,
+    "inhabited": true,
+    "carved": true,
+    "province": 13127,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Weno",
+    "region": "oceania:oc_mi_chuuk",
+    "km2": 100,
+    "inhabited": true,
+    "carved": true,
+    "province": 13128,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Fefan",
+    "region": "oceania:oc_mi_chuuk",
+    "km2": 41,
+    "inhabited": true,
+    "carved": true,
+    "province": 13129,
+    "places": 5,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Losap and Nama",
+    "region": "oceania:oc_mi_chuuk_outer",
+    "km2": 14,
+    "inhabited": true,
+    "carved": true,
+    "province": 13130,
+    "places": 4,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Murilo (Hall islands)",
+    "region": "oceania:oc_mi_chuuk_outer",
+    "km2": 2.5,
+    "inhabited": true,
+    "carved": true,
+    "province": 13132,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ulul (Namonuito)",
+    "region": "oceania:oc_mi_chuuk_outer",
+    "km2": 4.4,
+    "inhabited": true,
+    "carved": true,
+    "province": 13133,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Satawal",
+    "region": "oceania:oc_mi_yap_outer",
+    "km2": 10,
+    "inhabited": true,
+    "carved": true,
+    "province": 13134,
+    "places": 1,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "Puluwat",
+    "region": "oceania:oc_mi_chuuk_outer",
+    "km2": 6,
+    "inhabited": true,
+    "carved": true,
+    "province": 13135,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Pulap",
+    "region": "oceania:oc_mi_chuuk_outer",
+    "km2": 10,
+    "inhabited": true,
+    "carved": true,
+    "province": 13136,
+    "places": 1,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "Eauripik",
+    "region": "oceania:oc_mi_yap_outer",
+    "km2": 10,
+    "inhabited": true,
+    "carved": true,
+    "province": 13137,
+    "places": 1,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "Woleai",
+    "region": "oceania:oc_mi_yap_outer",
+    "km2": 4.5,
+    "inhabited": true,
+    "carved": true,
+    "province": 13138,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ifalik",
+    "region": "oceania:oc_mi_yap_outer",
+    "km2": 1.7,
+    "inhabited": true,
+    "carved": true,
+    "province": 13139,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Lamotrek",
+    "region": "oceania:oc_mi_yap_outer",
+    "km2": 3.6,
+    "inhabited": true,
+    "carved": true,
+    "province": 13140,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Faraulep",
+    "region": "oceania:oc_mi_yap_outer",
+    "km2": 1,
+    "inhabited": true,
+    "carved": true,
+    "province": 13141,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Sorol",
+    "km2": 0.9,
+    "inhabited": false,
+    "carved": true,
+    "province": 13142,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Fais",
+    "region": "oceania:oc_mi_yap_outer",
+    "km2": 2.8,
+    "inhabited": true,
+    "carved": true,
+    "province": 13143,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Yap",
+    "region": "oceania:oc_mi_yap",
+    "km2": 100,
+    "inhabited": true,
+    "carved": true,
+    "province": 13144,
+    "places": 4,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ulithi (Mogmog)",
+    "region": "oceania:oc_mi_yap_outer",
+    "km2": 4.5,
+    "inhabited": true,
+    "carved": true,
+    "province": 13145,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Wuvulu and Aua",
+    "region": "oceania:oc_admiralties",
+    "km2": 15,
+    "inhabited": true,
+    "carved": true,
+    "province": 13146,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ninigo atolls",
+    "region": "oceania:oc_admiralties",
+    "km2": 15,
+    "inhabited": true,
+    "carved": true,
+    "province": 13147,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Hermit islands",
+    "region": "oceania:oc_admiralties",
+    "km2": 10,
+    "inhabited": true,
+    "carved": true,
+    "province": 13148,
+    "places": 1,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "Kaniet islands",
+    "region": "oceania:oc_admiralties",
+    "km2": 10,
+    "inhabited": true,
+    "carved": true,
+    "province": 13149,
+    "places": 1,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "Karkar",
+    "region": "seasia:ng_madang_huon",
+    "km2": 369,
+    "inhabited": true,
+    "carved": true,
+    "province": 13150,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Muralug (Prince of Wales island)",
+    "region": "oceania:oc_torres_strait",
+    "km2": 270,
+    "inhabited": true,
+    "carved": true,
+    "province": 13182,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Badu island",
+    "region": "oceania:oc_torres_strait",
+    "km2": 280,
+    "inhabited": true,
+    "carved": true,
+    "province": 13183,
+    "places": 3,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Boigu",
+    "region": "oceania:oc_torres_strait",
+    "km2": 40,
+    "inhabited": true,
+    "carved": true,
+    "province": 13184,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Saibai",
+    "region": "oceania:oc_torres_strait",
+    "km2": 200,
+    "inhabited": true,
+    "carved": true,
+    "province": 13185,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Iama (Yam island)",
+    "region": "oceania:oc_torres_strait",
+    "km2": 4,
+    "inhabited": true,
+    "carved": true,
+    "province": 13186,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Mer (Murray island)",
+    "region": "oceania:oc_torres_strait",
+    "km2": 10,
+    "inhabited": true,
+    "carved": true,
+    "province": 13187,
+    "places": 1,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "Erub (Darnley island)",
+    "region": "oceania:oc_torres_strait",
+    "km2": 10,
+    "inhabited": true,
+    "carved": true,
+    "province": 13188,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Kiwai island (Fly mouth)",
+    "region": "seasia:ng_gulf_fly",
+    "km2": 351,
+    "inhabited": true,
+    "carved": true,
+    "province": 13194,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Buka (Hahalis)",
+    "region": "oceania:oc_sb_bougainville",
+    "km2": 500,
+    "inhabited": true,
+    "carved": true,
+    "province": 13226,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Gawa and Iwa (Marshall Bennett islands)",
+    "region": "oceania:oc_massim_south",
+    "km2": 10,
+    "inhabited": true,
+    "carved": true,
+    "province": 13228,
+    "places": 1,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "The Trobriand islands",
+    "region": "oceania:oc_massim_trobriand",
+    "km2": 440,
+    "inhabited": true,
+    "carved": true,
+    "province": 13229,
+    "places": 4,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Tubetube",
+    "region": "oceania:oc_massim_south",
+    "km2": 15,
+    "inhabited": true,
+    "carved": true,
+    "province": 13231,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Conflict group",
+    "km2": 1,
+    "inhabited": false,
+    "carved": true,
+    "province": 13232,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Panaeati and the Calvados chain",
+    "region": "oceania:oc_massim_south",
+    "km2": 60,
+    "inhabited": true,
+    "carved": true,
+    "province": 13233,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Misima",
+    "region": "oceania:oc_massim_south",
+    "km2": 200,
+    "inhabited": true,
+    "carved": true,
+    "province": 13234,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Laughlan islands",
+    "region": "oceania:oc_massim_south",
+    "km2": 4,
+    "inhabited": true,
+    "carved": true,
+    "province": 13236,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Yela (Rossel island)",
+    "region": "oceania:oc_massim_south",
+    "km2": 290,
+    "inhabited": true,
+    "carved": true,
+    "province": 13238,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Amphlett islands",
+    "region": "oceania:oc_massim_dentrecasteaux",
+    "km2": 10,
+    "inhabited": true,
+    "carved": true,
+    "province": 13240,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Fergusson west (Kukuya)",
+    "region": "oceania:oc_massim_dentrecasteaux",
+    "km2": 2124,
+    "inhabited": true,
+    "carved": true,
+    "province": 13241,
+    "places": 3,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Coral Sea islets (Willis, Lihou, Coringa and Flinders reefs)",
+    "km2": 1,
+    "inhabited": false,
+    "carved": true,
+    "province": 13245,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Whitsunday islands",
+    "region": "oceania:oc_au_qld_central",
+    "km2": 110,
+    "inhabited": true,
+    "carved": true,
+    "province": 13246,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Palm islands",
+    "region": "oceania:oc_au_wet_tropics",
+    "km2": 70,
+    "inhabited": true,
+    "carved": true,
+    "province": 13247,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Bentinck island",
+    "region": "oceania:oc_au_gulf",
+    "km2": 150,
+    "inhabited": true,
+    "carved": true,
+    "province": 13258,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Sir Edward Pellew islands",
+    "region": "oceania:oc_au_gulf",
+    "km2": 2100,
+    "inhabited": true,
+    "carved": true,
+    "province": 13274,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Babar",
+    "region": "seasia:ml_southeast",
+    "km2": 1042,
+    "inhabited": true,
+    "carved": true,
+    "province": 13280,
+    "places": 4,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Goulburn islands",
+    "region": "oceania:oc_au_arnhem",
+    "km2": 100,
+    "inhabited": true,
+    "carved": true,
+    "province": 13282,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Kisar",
+    "region": "seasia:ns_timor_east",
+    "km2": 54,
+    "inhabited": true,
+    "carved": true,
+    "province": 13287,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Wangi-Wangi (Wakatobi)",
+    "region": "seasia:sl_buton",
+    "km2": 136,
+    "inhabited": true,
+    "carved": true,
+    "province": 13293,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Solor",
+    "region": "seasia:ns_solor",
+    "km2": 202,
+    "inhabited": true,
+    "carved": true,
+    "province": 13297,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Savu",
+    "region": "seasia:ns_rote",
+    "km2": 414,
+    "inhabited": true,
+    "carved": true,
+    "province": 13301,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Buccaneer archipelago",
+    "region": "oceania:oc_au_kimberley",
+    "km2": 50,
+    "inhabited": true,
+    "carved": true,
+    "province": 13308,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Barrow island",
+    "km2": 202,
+    "inhabited": false,
+    "carved": true,
+    "province": 13327,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Christmas Island",
+    "km2": 135,
+    "inhabited": false,
+    "carved": true,
+    "province": 13328,
+    "places": 1,
+    "source": "135 km\u00B2 (Australian Bureau of Statistics)"
+  },
+  {
+    "name": "Karimunjawa",
+    "region": "seasia:jv_pasisir",
+    "km2": 45.6,
+    "inhabited": true,
+    "carved": true,
+    "province": 13400,
+    "places": 1,
+    "source": "45.62 km\u00B2 (Statistics Indonesia, Karimunjawa district)"
+  },
+  {
+    "name": "Bawean",
+    "region": "seasia:jv_madura",
+    "km2": 150,
+    "inhabited": true,
+    "carved": true,
+    "province": 13401,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Kangean",
+    "region": "seasia:jv_madura",
+    "km2": 394,
+    "inhabited": true,
+    "carved": true,
+    "province": 13402,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Nusa Penida",
+    "region": "seasia:ns_bali",
+    "km2": 162,
+    "inhabited": true,
+    "carved": true,
+    "province": 13407,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Selayar",
+    "region": "seasia:sl_makassar",
+    "km2": 694,
+    "inhabited": true,
+    "carved": true,
+    "province": 13447,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Tarakan",
+    "region": "seasia:bo_north_east",
+    "km2": 247,
+    "inhabited": true,
+    "carved": true,
+    "province": 13469,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Karimata",
+    "region": "seasia:bo_kapuas",
+    "km2": 165,
+    "inhabited": true,
+    "carved": true,
+    "province": 13509,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Tioman",
+    "region": "seasia:my_pahang",
+    "km2": 151,
+    "inhabited": true,
+    "carved": true,
+    "province": 13525,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "The Tambelan Islands",
+    "region": "seasia:my_temasek",
+    "km2": 90.4,
+    "inhabited": true,
+    "carved": true,
+    "province": 13529,
+    "places": 2,
+    "source": "90.4 km\u00B2 (Statistics Indonesia, Tambelan district)"
+  },
+  {
+    "name": "C\u00F4n S\u01A1n (Pulau Kundur)",
+    "region": "seasia:kh_south",
+    "km2": 40,
+    "inhabited": true,
+    "carved": true,
+    "province": 13541,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Koh Tral (Ph\u00FA Qu\u1ED1c)",
+    "region": "seasia:kh_south",
+    "km2": 602,
+    "inhabited": true,
+    "carved": true,
+    "province": 13549,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Labuan",
+    "region": "seasia:bo_brunei",
+    "km2": 82,
+    "inhabited": true,
+    "carved": true,
+    "province": 13574,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Balabac",
+    "region": "seasia:ph_palawan",
+    "km2": 352,
+    "inhabited": true,
+    "carved": true,
+    "province": 13578,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Tawi-Tawi (Bongao)",
+    "region": "seasia:ph_sulu",
+    "km2": 41,
+    "inhabited": true,
+    "carved": true,
+    "province": 13584,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Siasi",
+    "region": "seasia:ph_sulu",
+    "km2": 41,
+    "inhabited": true,
+    "carved": true,
+    "province": 13585,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Cuyo",
+    "region": "seasia:ph_palawan",
+    "km2": 67,
+    "inhabited": true,
+    "carved": true,
+    "province": 13591,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Banggai",
+    "region": "seasia:sl_east",
+    "km2": 247,
+    "inhabited": true,
+    "carved": true,
+    "province": 13630,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Sanana",
+    "region": "seasia:ml_sula",
+    "km2": 576,
+    "inhabited": true,
+    "carved": true,
+    "province": 13632,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Hoamoal",
+    "region": "seasia:ml_seram",
+    "km2": 630,
+    "inhabited": true,
+    "carved": true,
+    "province": 13634,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Saparua (Lease)",
+    "region": "seasia:ml_ambon",
+    "km2": 178,
+    "inhabited": true,
+    "carved": true,
+    "province": 13636,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Tidore (Mareku)",
+    "region": "seasia:ml_tidore",
+    "km2": 96,
+    "inhabited": true,
+    "carved": true,
+    "province": 13642,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Ternate, Moti and Makian",
+    "region": "seasia:ml_ternate",
+    "km2": 165,
+    "inhabited": true,
+    "carved": true,
+    "province": 13643,
+    "places": 3,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Siau",
+    "region": "seasia:sl_minahasa",
+    "km2": 562,
+    "inhabited": true,
+    "carved": true,
+    "province": 13645,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Hatohobei (Tobi)",
+    "region": "oceania:oc_mi_palau_sw",
+    "km2": 0.6,
+    "inhabited": true,
+    "carved": true,
+    "province": 13648,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Helen reef",
+    "km2": 0.03,
+    "inhabited": false,
+    "carved": true,
+    "province": 13649,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "The Banda Islands",
+    "region": "seasia:ml_banda",
+    "km2": 180,
+    "inhabited": true,
+    "carved": true,
+    "province": 13654,
+    "places": 2,
+    "source": "about 180 km\u00B2 (Banda Neira, Lonthor, Ai, Run, Gunung Api; Hanna, Indonesian Banda, 1978)"
+  },
+  {
+    "name": "Gorom (Seram Laut)",
+    "region": "seasia:ml_seram",
+    "km2": 68,
+    "inhabited": true,
+    "carved": true,
+    "province": 13655,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Numfor",
+    "region": "seasia:ng_cenderawasih",
+    "km2": 316,
+    "inhabited": true,
+    "carved": true,
+    "province": 13661,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Aimeliik",
+    "region": "oceania:oc_mi_palau",
+    "km2": 391,
+    "inhabited": true,
+    "carved": true,
+    "province": 13671,
+    "places": 7,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Peleliu",
+    "region": "oceania:oc_mi_palau",
+    "km2": 13,
+    "inhabited": true,
+    "carved": true,
+    "province": 13672,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ngeaur (Angaur)",
+    "region": "oceania:oc_mi_palau",
+    "km2": 8,
+    "inhabited": true,
+    "carved": true,
+    "province": 13673,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Sonsorol (Dongosaro)",
+    "region": "oceania:oc_mi_palau_sw",
+    "km2": 3,
+    "inhabited": true,
+    "carved": true,
+    "province": 13674,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ngcheangel (Kayangel)",
+    "region": "oceania:oc_mi_palau",
+    "km2": 2,
+    "inhabited": true,
+    "carved": true,
+    "province": 13675,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Ngulu",
+    "region": "oceania:oc_mi_yap_outer",
+    "km2": 0.4,
+    "inhabited": true,
+    "carved": true,
+    "province": 13676,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Hokuzan\u0027s outer islands",
+    "region": "northeast:ry_amami",
+    "km2": 172,
+    "inhabited": true,
+    "carved": true,
+    "province": 13680,
+    "places": 4,
+    "source": "Okinoerabu 93.6 km\u00B2, Yoron 20.8 km\u00B2 (Kagoshima Prefecture), Iheya 20.7 km\u00B2, Izena 13.7 km\u00B2, Ie 22.8 km\u00B2 (Okinawa Prefecture)"
+  },
+  {
+    "name": "Kumejima",
+    "region": "northeast:ry_chuzan",
+    "km2": 69,
+    "inhabited": true,
+    "carved": true,
+    "province": 13682,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "The Miyako Islands",
+    "region": "northeast:ry_miyako",
+    "km2": 226,
+    "inhabited": true,
+    "carved": true,
+    "province": 13683,
+    "places": 3,
+    "source": "Miyakojima city 204.5 km\u00B2 (Miyako, Irabu, Shimoji, Ikema, Kurima, \u014Cgami) and Tarama 21.9 km\u00B2 (Okinawa Prefecture)"
+  },
+  {
+    "name": "The Yaeyama Islands",
+    "region": "northeast:ry_yaeyama",
+    "km2": 592,
+    "inhabited": true,
+    "carved": true,
+    "province": 13692,
+    "places": 4,
+    "source": "591.5 km\u00B2: Ishigaki 229 km\u00B2, Taketomi with Iriomote 334 km\u00B2, Yonaguni 28.9 km\u00B2 (Okinawa Prefecture)"
+  },
+  {
+    "name": "Pongso no Tao (Lanyu)",
+    "region": "seasia:tw_east",
+    "km2": 49,
+    "inhabited": true,
+    "carved": true,
+    "province": 13693,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Batanes (Basco)",
+    "region": "seasia:ph_cagayan",
+    "km2": 37,
+    "inhabited": true,
+    "carved": true,
+    "province": 13694,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Calayan (Babuyan islands)",
+    "region": "seasia:ph_cagayan",
+    "km2": 175,
+    "inhabited": true,
+    "carved": true,
+    "province": 13695,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Polillo",
+    "region": "seasia:ph_tagalog",
+    "km2": 546,
+    "inhabited": true,
+    "carved": true,
+    "province": 13709,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Sibuyan (Romblon)",
+    "region": "seasia:ph_visayas_west",
+    "km2": 53,
+    "inhabited": true,
+    "carved": true,
+    "province": 13716,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Lubang",
+    "region": "seasia:ph_mindoro",
+    "km2": 210,
+    "inhabited": true,
+    "carved": true,
+    "province": 13719,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Nansan",
+    "region": "china:hg_gaohua",
+    "km2": 98,
+    "inhabited": true,
+    "carved": true,
+    "province": 13828,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Chuandao",
+    "region": "china:jx_zhaoqing",
+    "km2": 158,
+    "inhabited": true,
+    "carved": true,
+    "province": 14292,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Wanshan",
+    "region": "china:jx_guangzhou",
+    "km2": 182,
+    "inhabited": true,
+    "carved": true,
+    "province": 14293,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Penghu",
+    "region": "china:jz_quanzhou",
+    "km2": 107,
+    "inhabited": true,
+    "carved": true,
+    "province": 14322,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Nanhai (Fuqing)",
+    "region": "china:jz_fuzhou",
+    "km2": 209,
+    "inhabited": true,
+    "carved": true,
+    "province": 14342,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Laoting coast (south-west)",
+    "region": "china:zs_dadu",
+    "km2": 119,
+    "inhabited": true,
+    "carved": true,
+    "province": 15385,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "The Miao Islands",
+    "region": "china:zs_banyang",
+    "km2": 56,
+    "inhabited": true,
+    "carved": true,
+    "province": 15430,
+    "places": 1,
+    "source": "the Changshan (Miao) islands, Changdao county, 56 km\u00B2 (Shandong yearbook)"
+  },
+  {
+    "name": "Gyodong",
+    "region": "northeast:kr_gaegyeong",
+    "km2": 38,
+    "inhabited": true,
+    "carved": true,
+    "province": 15552,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Guangludao",
+    "region": "china:ly_liaoyang",
+    "km2": 64,
+    "inhabited": true,
+    "carved": true,
+    "province": 15557,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Dinghai",
+    "region": "china:jz_qingyuan",
+    "km2": 488,
+    "inhabited": true,
+    "carved": true,
+    "province": 15599,
+    "places": 3,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Fukue",
+    "region": "northeast:jp_hizen",
+    "km2": 415,
+    "inhabited": true,
+    "carved": true,
+    "province": 15600,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Chuja",
+    "region": "northeast:kr_naju",
+    "km2": 402,
+    "inhabited": true,
+    "carved": true,
+    "province": 15602,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Geoje",
+    "region": "northeast:kr_jinju",
+    "km2": 399,
+    "inhabited": true,
+    "carved": true,
+    "province": 15628,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Tsushima",
+    "region": "northeast:jp_tsushima",
+    "km2": 744,
+    "inhabited": true,
+    "carved": true,
+    "province": 15629,
+    "places": 4,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Oki",
+    "region": "northeast:jp_oki",
+    "km2": 346,
+    "inhabited": true,
+    "carved": true,
+    "province": 15641,
+    "places": 3,
+    "source": "346.1 km\u00B2, D\u014Dgo and the three D\u014Dzen islands (Shimane Prefecture)"
+  },
+  {
+    "name": "\u014Cshima (Su\u014D)",
+    "region": "northeast:jp_suo",
+    "km2": 122,
+    "inhabited": true,
+    "carved": true,
+    "province": 15654,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "\u014Cmishima",
+    "region": "northeast:jp_iyo",
+    "km2": 101,
+    "inhabited": true,
+    "carved": true,
+    "province": 15655,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Ashizuri",
+    "region": "northeast:jp_tosa",
+    "km2": 31,
+    "inhabited": true,
+    "carved": true,
+    "province": 15661,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Iki",
+    "region": "northeast:jp_iki",
+    "km2": 139,
+    "inhabited": true,
+    "carved": true,
+    "province": 15678,
+    "places": 2,
+    "source": "Iki 133.8 km\u00B2, with its islets 138.6 km\u00B2 (Geospatial Information Authority of Japan)"
+  },
+  {
+    "name": "I\u014Djima",
+    "region": "northeast:jp_satsuma",
+    "km2": 139,
+    "inhabited": true,
+    "carved": true,
+    "province": 15689,
+    "places": 4,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Tanegashima",
+    "region": "northeast:jp_osumi",
+    "km2": 949,
+    "inhabited": true,
+    "carved": true,
+    "province": 15691,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Sh\u014Ddoshima",
+    "region": "northeast:jp_sanuki",
+    "km2": 181,
+    "inhabited": true,
+    "carved": true,
+    "province": 15714,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Usan",
+    "region": "northeast:kr_gangneung",
+    "km2": 85,
+    "inhabited": true,
+    "carved": true,
+    "province": 15757,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "\u014Cshima (Izu)",
+    "region": "northeast:jp_izu",
+    "km2": 100,
+    "inhabited": true,
+    "carved": true,
+    "province": 15808,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Iwo Jima (the Volcano Islands)",
+    "km2": 35,
+    "inhabited": false,
+    "carved": true,
+    "province": 15829,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Chichijima (the Bonin Islands)",
+    "km2": 10,
+    "inhabited": false,
+    "carved": true,
+    "province": 15830,
+    "places": 1,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "Farallon de Pajaros (Uracas)",
+    "km2": 2,
+    "inhabited": false,
+    "carved": true,
+    "province": 15831,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Luta (Rota)",
+    "region": "oceania:oc_mi_marianas",
+    "km2": 85,
+    "inhabited": true,
+    "carved": true,
+    "province": 15832,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Hag\u00E5t\u00F1a",
+    "region": "oceania:oc_mi_marianas",
+    "km2": 544,
+    "inhabited": true,
+    "carved": true,
+    "province": 15833,
+    "places": 6,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Saipan (Garapan)",
+    "region": "oceania:oc_mi_marianas",
+    "km2": 115,
+    "inhabited": true,
+    "carved": true,
+    "province": 15834,
+    "places": 2,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Tinian",
+    "region": "oceania:oc_mi_marianas",
+    "km2": 108,
+    "inhabited": true,
+    "carved": true,
+    "province": 15835,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Agrihan",
+    "region": "oceania:oc_mi_marianas",
+    "km2": 160,
+    "inhabited": true,
+    "carved": true,
+    "province": 15836,
+    "places": 3,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Minami-Torishima (Marcus Island)",
+    "km2": 10,
+    "inhabited": false,
+    "carved": true,
+    "province": 15837,
+    "places": 1,
+    "source": "no area known: 10 km\u00B2 a place (add it to src/map/islands.json)"
+  },
+  {
+    "name": "Wake island (Eneen-Kio)",
+    "km2": 7,
+    "inhabited": false,
+    "carved": true,
+    "province": 15838,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Bokak (Taongi) and Bikar",
+    "km2": 4,
+    "inhabited": false,
+    "carved": true,
+    "province": 15839,
+    "places": 1,
+    "source": "the gazetteer\u0027s island_km2"
+  },
+  {
+    "name": "Matua",
+    "region": "northeast:fe_kurils",
+    "km2": 437,
+    "inhabited": true,
+    "carved": true,
+    "province": 15869,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Shikotan",
+    "region": "northeast:ne_ezo_east",
+    "km2": 268,
+    "inhabited": true,
+    "carved": true,
+    "province": 15872,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Rishiri",
+    "region": "northeast:ne_ezo_west",
+    "km2": 180,
+    "inhabited": true,
+    "carved": true,
+    "province": 15876,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Amchitka",
+    "region": "north_america:nam_ak_aleutians",
+    "km2": 555,
+    "inhabited": true,
+    "carved": true,
+    "province": 16080,
+    "places": 2,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "Islands of Four Mountains (Chuginadak)",
+    "region": "north_america:nam_ak_aleutians",
+    "km2": 166,
+    "inhabited": true,
+    "carved": true,
+    "province": 16091,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "St George (Pribilof Islands)",
+    "km2": 80,
+    "inhabited": false,
+    "carved": true,
+    "province": 16093,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  },
+  {
+    "name": "St Paul (Pribilof Islands)",
+    "km2": 94,
+    "inhabited": false,
+    "carved": true,
+    "province": 16094,
+    "places": 1,
+    "source": "the land raster\u0027s area (no entry in src/map/islands.json)"
+  }
+]

@@ -251,25 +251,35 @@ unknown keys, so records may hold it today) or whether it needs the loader or as
 - **`home` on shared definitions** (data can already carry it; 80 copies marked). A culture or religion id defined
   by more than one region has one home region; other copies repeat it word for word and carry `"home": "<region>"`.
   The assembler takes the first copy in folder order, so it should take the home copy (needs the loader). Several
-  stage-1 copies still differ from each other (RECONCILE.md, "Cultures and religions").
+  stage-1 copies still differ from each other (RECONCILE.md, "Cultures and religions"). *Done for the globe
+  (globe_rules, 18 December):* the home copy; where no copy names one and the copies differ, the copy of the region
+  with most people of it; the stage-1 world still takes the first.
 - **`order` on a people's places** (data can already carry it: 211 mesoamerica and 95 south_america places). The
-  rule above (lordships make small polities, not one `tribal` polity) needs the assembler.
+  rule above (lordships make small polities, not one `tribal` polity) needs the assembler. *Done for the globe
+  (17 December):* "The lords of <town>", one to a town and its country, of the place's `realm_type` (default
+  circle).
 - **`uninhabited: true` and regions of population 0** (data can already carry it: Clarión, the Galápagos, the
   Falklands, Bermuda, Christmas Island, the Cocos, the Bonins, the Volcano Islands, Minami-Torishima, São Tomé,
   Príncipe, Annobón, Madeira, the Azores, the Cape Verdes, oceania's empty islands). Needs the assembler: it skips a
   region of population 0 and gives its provinces the model's density, so the globe has "The (none: uninhabited) of
-  Funchal" with 3,800 people. Such provinces should be empty land that can be found.
+  Funchal" with 3,800 people. Such provinces should be empty land that can be found. *Done for the globe
+  (17 December):* such provinces have nobody and no owner.
 - **One form for a side that is a people without a tag** (data can already carry it: oceania's 30 records). Ties,
   trade and wars carry `"peoples": [{ "people", "region" }]` beside or in place of the tags. This replaces the single
   `"people"` and `"region"` of the 17 December rule above, and serves the Americas' wars between peoples without tags
   (the Tupi, the Mapuche, the Northwest Coast raids, Crow Creek: north_america and south_america NOTES). Needs the
-  assembler.
+  assembler. *Done for the globe (18 December):* a side that names a people is that people's largest polity (tribal
+  polity or petty lordship) where it became one. Every record goes to `history/records.json` with the polities
+  and provinces of the peoples it names.
 - **Trade records** (data can already carry it: 50 of 52 trade records). `contact`: `regular`, `occasional` or
   `lapsed` on the day; `carriers`: culture ids (community ids when `common/communities` exists: the Karimi and the
   Mappila as bodies have none yet, so `red_sea_trade` has no carriers and `malabar_pepper` names `malayali`); `ports`:
   place names, the stations of a land route included; `vessels`: free text; `months`, the known-world design's name,
   optional, as `{ "<direction>": [months] }` (only `monsoon_trade` has it). Oceania's names are taken; the design's
-  `months` is added. known_world.md §9.1 reads them (needs the loader).
+  `months` is added. known_world.md §9.1 reads them (needs the loader). *Carried for the globe (18 December):*
+  `history/records.json` holds every record of the wars files as written (these fields included), with its
+  countries, lordships, peoples and its places' provinces; `history/province_regions.json` gives each land
+  province's gazetteer folder and population region.
 - **`quarter` records** in `wars_1337.json` (data can already carry it): `{ "id", "type": "quarter", "name", "host":
   TAG, "guests": [TAG or culture id], "place", "since", "notes", "sources" }` for resident foreign merchants. One made
   (Begho's Muslim quarter); three proposed for the frozen east file (Tana, Caffa, Pera:
@@ -287,14 +297,20 @@ unknown keys, so records may hold it today) or whether it needs the loader or as
 - **Work kinds** (data can already carry it: `kind` is any string). Add to the list above: `weir`, `fish_trap` (fish
   and eel traps: Budj Bim, Aotearoa), `taro_pit` (oceania wrote its pondfields and pits as `dyke`), `raised_fields`,
   `sunken_fields`, with `drainage` and `road` from mesoamerica. Production's works need them (needs the loader).
-- **True land area of small islands** (needs the map): no field holds it. The map's owner names the field; oceania's
-  NOTES table (240 rows) then fills it.
+- **True land area of small islands**: `"island_km2"` on a place, the land area in km² of the island or atoll group
+  it stands for (named by the map, 18 December). The globe's map gives a carved island the sum of its places'
+  `island_km2` (an entry in `worlds/globe/src/map/islands.json` overrides it), and a place whose `island_km2` is
+  below a province's size (460 km²) marks its island exactly instead of snapping to the nearest coast. Oceania's
+  NOTES tables fill 292 places (one row unmatched: Maiao and Tetiaroa, no place within 60 km).
 - **Crops in the stage-1 regions** (needs the loader). A `crops` record in a stage-1 `resources_1337.json` makes the
   frozen stage-1 world write `history/crops.json` (EarthHistory.CropsFile), so the stage-1 resources files have none.
-  The globe takes them from its crop zones meanwhile.
+  The globe takes them from its crop zones meanwhile. *Done (18 December):* the stage-1 world's earthgen
+  `"read_crops": false` makes it ignore crops records, so the four regions may now carry them.
 - **`stage1_corrections_1337.json`** (needs the loader): fixes to the frozen stage-1 files, as data, for worlds built
   from all regions (Delhi's capital, Almaliq, Daulatabad, tanistry → `lineage`, Ethiopia's court, the quarters,
-  Madeira and the Azores, the double records).
+  Madeira and the Azores, the double records). *Done for the globe (18 December):* capital, succession with its
+  lineage, court, a lordship's seat and new wars-file records are applied when the "from" still matches; the rest
+  (notes, doubles, places) is listed in the history report and left. The stage-1 world never reads the file.
 - **Farming for herders and foragers** (owner, production design): no system fits the steppe and Tibetan herds, the
   reindeer peoples, the foragers of the Americas, Australia and Siberia, the Norse byre and hay, or the raised and
   sunken fields. Their crops records have no `farming` until production decides.

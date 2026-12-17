@@ -281,12 +281,11 @@ public sealed partial class Simulation
     // ------------------------------------------------------------------ rates
 
     /// <summary>Seasonal multiplier: the monthly table, read later in the year in warm places (their peak comes earlier).</summary>
-    // Open seam with geography: a southern province should run six months on (Geography.SeasonAt). Reading it here moves
-    // the generated world's hashes (its rows count as south of an equator the map does not have), so it is left.
+    // Southern provinces run six months on where geo_season_by_place is on (the globe); SeasonShiftMonths is 0 elsewhere.
     double Season(DiseaseDef def, int p, int day)
     {
         var t = def.Seasonality;
-        double m = (day % 365) / 365.0 * 12 - 0.5 + def.SeasonShiftWarmMonths * warmth[p];
+        double m = (day % 365) / 365.0 * 12 - 0.5 + SeasonShiftMonths(p) + def.SeasonShiftWarmMonths * warmth[p];
         m %= 12;
         if (m < 0) m += 12;
         int a = (int)m;

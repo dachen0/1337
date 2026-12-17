@@ -318,13 +318,15 @@ public sealed partial class Simulation
     /// summer (summer_rain at least geo_harvest_monsoon_share: monsoon and savanna) the four months before the harvest
     /// of the rains (geo_harvest_wet_month, in season months); never elsewhere.</item>
     /// </list>
-    /// Readers of the calendar month as a northern season should read <c>Month</c> from here; on the regional maps,
-    /// all north of the equator, it is the calendar month.
+    /// Readers of the calendar month as a northern season should read <c>Month</c> from here (or add
+    /// <see cref="SeasonShiftMonths"/> to a month of their own). With geo_season_by_place off (every world but the
+    /// globe) nothing is southern and <c>Month</c> is the calendar month everywhere: the generated world's rows run to
+    /// campaign_lat_bottom (-70), south of an equator its seasons have never had, and must not turn.
     /// </summary>
     public PlaceSeason SeasonAt(int p, int day)
     {
         double lat = RowLatitude(p);
-        bool south = lat < 0, tropics = Math.Abs(lat) < D.GeoTropicLat;
+        bool south = D.GeoSeasonByPlace && lat < 0, tropics = Math.Abs(lat) < D.GeoTropicLat;
         int cal = new Date(day).Month, month = south ? (cal + 5) % 12 + 1 : cal;
         bool wet = false;
         if (tropics && !Map.Provinces[p].Sea)
@@ -346,6 +348,10 @@ public sealed partial class Simulation
     /// rains (geo_harvest_wet_month) between.</summary>
     public bool AgriculturalYearTurns(int month) => month == D.HarvestMonth;
 
+    /// <summary>Months to add to a calendar month (whole or fractional) to read it as the season at the place: 6 south of
+    /// the equator with geo_season_by_place on, else 0 (so a reader that adds it is unchanged on every other world).</summary>
+    public int SeasonShiftMonths(int p) => D.GeoSeasonByPlace && RowLatitude(p) < 0 ? 6 : 0;
+
     /// <summary>Latitude from the map row: campaign_lat_top at the top, campaign_lat_bottom at the bottom.</summary>
     double RowLatitude(int p) => Map.HasCoordinates ? Map.Provinces[p].Lat!.Value : // a real map: the true latitude
         D.CampaignLatTop + (D.CampaignLatBottom - D.CampaignLatTop) * (Map.Provinces[p].CenterY + 0.5) / Math.Max(1, Map.Height);
@@ -362,4 +368,8 @@ public sealed partial class Simulation
 }
 
 /// <summary>The season at a place on a day (<see cref="Simulation.SeasonAt"/>).</summary>
-public readonly record struct PlaceSeason(int Month, bool South, bool Tropics, bool Wet);
+public readonly record struct PlaceSeason(int Month, bool South, bool Tropics, bool Wet)
+{
+    /// <summary>6 south of the equator (with geo_season_by_place on), else 0: see Simulation.SeasonShiftMonths.</summary>
+    public int ShiftMonths => South ? 6 : 0;
+}
