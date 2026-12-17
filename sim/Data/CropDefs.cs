@@ -49,6 +49,8 @@ public sealed partial class Defines
     public bool ProductionHands = true;
     /// <summary>Custom's drag: the share of the gap to where the returns would put the hands that moves in a year.</summary>
     public double ProductionHandsDrag = 0.1;
+    /// <summary>Wool's share of what the grass's herd earns (the rest meat and milk at grain's price), for the hands' split.</summary>
+    public double ProductionGrassWoolShare = 0.25;
 }
 
 public sealed partial class GameData

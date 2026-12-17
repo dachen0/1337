@@ -34,8 +34,9 @@ public sealed class ProductionState
     public double[] CropShare = Array.Empty<double>();
     /// <summary>
     /// Per province (stage P1d, ProductionHands.cs): the share of the land's hands (crop and herding jobs) that herd the
-    /// grass, −1 where the split does not apply (no grass or no beasts, herders without crops); and the marginal returns
-    /// at the start (a crop hand's, a herding hand's: rations a year a thousand hands), against which today's are read.
+    /// grass, −1 where the split does not apply (no grass or no beasts, herders without crops); and, four a province, the
+    /// marginal returns at the start (a crop hand's, a herding hand's: rations a year a thousand hands) and grain's and
+    /// wool's prices then, against which today's are read.
     /// Empty in a game saved before P1d: set from the fill as it stands at the first year.
     /// </summary>
     public double[] HerdShare = Array.Empty<double>();

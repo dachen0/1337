@@ -137,7 +137,7 @@ public sealed partial class Simulation
         int n = Map.Count;
         if (pr.HerdShare.Length == n) return;
         var share = new double[n];
-        var r0 = new double[n * 2];
+        var r0 = new double[n * 4];
         Array.Fill(share, -1.0);
         for (int p = 0; p < n; p++)
         {
@@ -152,9 +152,21 @@ public sealed partial class Simulation
 
     void SetReturns0(int p, double[] r0, double pool, double g)
     {
-        if (pool <= 1e-9) { r0[p * 2] = r0[p * 2 + 1] = 0; return; }
+        r0[p * 4 + 2] = GrainPrice(p); r0[p * 4 + 3] = WoolPrice(p);
+        if (pool <= 1e-9) { r0[p * 4] = r0[p * 4 + 1] = 0; return; }
         var (rc, rg) = HandReturns(p, pool, g);
-        r0[p * 2] = rc; r0[p * 2 + 1] = rg;
+        r0[p * 4] = rc; r0[p * 4 + 1] = rg;
+    }
+
+    /// <summary>The price of the province's food over about a year (the running ration's), so one harvest's weather does not move hands.</summary>
+    double GrainPrice(int p) => PriceAtRation(Prod.Ration[p] > 0 ? Prod.Ration[p] : D.FoodNormalRation);
+
+    /// <summary>Wool's price in the province's market (1 with markets off or no wool traded).</summary>
+    double WoolPrice(int p)
+    {
+        if (!MarketsOn) return 1;
+        int g = Data.MarketGoods.IndexOf("wool");
+        return g >= 0 && Market(MarketOf(p)) is { } mk && g < mk.Price.Length && mk.Price[g] > 0 ? mk.Price[g] : 1;
     }
 
     /// <summary>
@@ -180,12 +192,17 @@ public sealed partial class Simulation
             if (share[p] < 0)
             {
                 share[p] = Math.Clamp(HerdSlotHands(p) / pool, 0, 1); // the grass newly here: from the jobs as they are
-                if (r0[p * 2] <= 0 || r0[p * 2 + 1] <= 0) SetReturns0(p, r0, pool, share[p]);
+                if (r0[p * 4] <= 0 || r0[p * 4 + 1] <= 0) SetReturns0(p, r0, pool, share[p]);
                 continue;
             }
-            double rc0 = r0[p * 2], rg0 = r0[p * 2 + 1];
+            double rc0 = r0[p * 4], rg0 = r0[p * 4 + 1];
             if (rc0 <= 1e-12 || rg0 <= 1e-12) continue;
-            double Gap(double g) { var (rc, rg) = HandReturns(p, pool, g); return rc / rc0 - rg / rg0; } // rises with g
+            // In money against 1337: the crops' at grain's price, the grass's a share in wool at its market's price and the
+            // rest (meat, milk) at grain's (P5 will price each of the herd's goods).
+            double pf = r0[p * 4 + 2] > 0 ? GrainPrice(p) / r0[p * 4 + 2] : 1, pw = r0[p * 4 + 3] > 0 ? WoolPrice(p) / r0[p * 4 + 3] : 1;
+            double wool = D.ProductionGrassWoolShare;
+            double vc = pf, vg = wool * pw + (1 - wool) * pf;
+            double Gap(double g) { var (rc, rg) = HandReturns(p, pool, g); return rc * vc / rc0 - rg * vg / rg0; } // rises with g
             double lo = 0, hi = 1, target;
             if (Gap(lo) >= 0) target = 0;
             else if (Gap(hi) <= 0) target = 1;
