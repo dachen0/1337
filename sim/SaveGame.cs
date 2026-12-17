@@ -94,7 +94,7 @@ public static class SaveGame
         foreach (var e in st.Events.Heap)
             if (e.Kind == EventKind.None || !Enum.IsDefined(e.Kind))
                 throw new InvalidDataException($"The save holds a scheduled event this version does not know ({e}); it is damaged or from another version.");
-        if (st.MapHash != data.Map.Hash) warnings.Add("The map bitmap has changed since this game was saved.");
+        if (st.MapHash != data.Map.Hash && st.MapHash != data.Map.FileHash) warnings.Add("The map bitmap has changed since this game was saved.");
         if (!st.Mods.SequenceEqual(data.ModIds))
             warnings.Add($"Saved with mods [{string.Join(", ", st.Mods)}], now running [{string.Join(", ", data.ModIds)}].");
         return new Simulation(data, st);

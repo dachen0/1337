@@ -98,6 +98,15 @@ and scratch files lived. What that means for you when you are resumed:
   merge was not replayed: merge first, then re-run the steps that failed for want of it.
 - **Then:** build, run the tests, fix what the replay missed, commit, and carry on with your brief under the rules
   above (the plan change and the divergence rule apply to work you had already designed).
+- **Pinned hashes after the reboot.** `dotnet` is now the system build of .NET 10.0.16; last night's was
+  Microsoft's build of the same version. The map's identity used to be a hash of the PNG file's bytes, and the two
+  builds compress a PNG differently, so on a branch from before `realism` f93808f every test that pins an absolute
+  state hash of the generated test world fails under the system `dotnet` for that reason alone
+  (`HashUnchangedWithMarketsOff`, `HashUnchangedWithClimateOff`, and any you pinned yourself). Do not retake them to
+  make them pass: merge `realism` (the identity is now a hash of the decoded picture, the same on every build), then
+  retake once the values your own change moves. Start hashes on `realism` are now `FC458AEA8C2CC344` (fictional) and
+  `949393EDC611484A` (earth). Microsoft's build is kept at `out/tools/dotnet-ms` for checking that a hash does not
+  depend on the build (`DOTNET_ROOT=$OUT/tools/dotnet-ms PATH=$OUT/tools/dotnet-ms:$PATH dotnet test ...`).
 
 ## Architecture rules
 
