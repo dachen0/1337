@@ -83,6 +83,10 @@ public sealed partial class Simulation
             MakeTie(y, x, -1, TieGrade.Tribute, t.Share, 1, TieOrigin.Start, Math.Min(start, HistorySetupData.SafeDay(t.Since) ?? start), until, announce: false);
         }
         Dip.Tributes.Clear();
+        // A tie standing on the start date is in force between the present rulers: renewed by them. (The start's rulers'
+        // reigns begin on the start date, their accession being unknown to the reign record; without this every
+        // overlord would count as a new ruler whose tied people have not renewed, N = tie_new_ruler_factor.)
+        foreach (var t in Dip.Ties.List) t.Renewed = start;
         BondsChanged();
     }
 
