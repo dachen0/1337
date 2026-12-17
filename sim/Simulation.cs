@@ -180,30 +180,7 @@ public sealed partial class Simulation
     /// </summary>
     public int ProfileCountry = -1;
 
-    /// <summary>Advances the game by one day.</summary>
-    public void Tick()
-    {
-        State.Day++;
-        var date = Date;
-        Run("technique", DailyTechnique);
-        Run("construction", DailyConstruction);
-        Run("movement", MoveArmies);
-        if (SeaOn) Run("fleets", DailyFleets); // the sea (SeaFleets.cs): sailing, storms, landings, raids, command, naval battle
-        Run("battles", ProcessBattles);
-        Run("sieges", ProcessSieges);
-        Run("army_recovery", DailyArmyRecovery);
-        Run("campaign", DailyCampaign);
-        Run("realm_sync", DailyRealm);
-        Run("events", RunDueEvents);
-        Run("disease", DailyDisease);
-        if (date.IsFirstOfMonth) MonthlyUpdate();
-        if (date.IsFirstOfYear) Run("yearly_population", YearlyUpdate);
-        Run("ai", Ai.DailyUpdate);
-        if (ArmiesOn) Run("armies", ArmiesDaily); // armies by source (Musters.cs): summons, contingents' decisions
-        RemoveDeadArmies();
-        Run("business", DailyBusiness); // last: the realm's business sees the day's outcome (Business.cs)
-        if (D.WarStakesShadow) Run("war_stakes", WarShadowDay); // after the last system: war motives in shadow (WarStakes.cs)
-    }
+    // Tick, the day's steps and the dispatch of events: Schedule.cs.
 
     void Run(string section, Action action)
     {
@@ -234,83 +211,6 @@ public sealed partial class Simulation
             EventsDispatched++;
             Dispatch(e);
         }
-    }
-
-    /// <summary>Routes an event to the system that owns its kind. Each system adds its cases here.</summary>
-    void Dispatch(in ScheduledEvent e)
-    {
-        switch (e.Kind)
-        {
-            case EventKind.CharacterYearly: OnCharacterYearly(e.A); break;
-            case EventKind.CharacterDeath: OnCharacterDeathEvent(e.A, (DeathCause)e.B); break;
-            case EventKind.CharacterBirth: OnCharacterBirth(e.A, e.B); break;
-            case EventKind.DiseaseIntroduction: OnDiseaseIntroduction(e); break;
-            case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
-            case EventKind.DiseaseCaravan: OnDiseaseCaravan(e); break;
-            case EventKind.MastersArrive: OnMastersArrive(e); break;
-            case EventKind.BusinessArrives: OnBusinessArrives(e.A); break;
-            case EventKind.BusinessLapses: OnBusinessLapses(e.A); break;
-            case EventKind.BusinessDecides: OnBusinessDecides(e.A); break;
-            case EventKind.LordThink:
-                if (Profiler != null) ProfileCountry = e.A >= 0 && e.A < State.Realm.Lords.Count ? State.Realm.Lords[e.A].Realm : -1;
-                RunTimed("realm_lords", e.A, OnLordThink);
-                ProfileCountry = -1;
-                break;
-            case EventKind.GripRecompute:
-                if (Profiler != null) ProfileCountry = e.A;
-                RunTimed("realm_crowns", e.A, OnRealmMonth);
-                ProfileCountry = -1;
-                break;
-            case EventKind.ContingentServiceEnds: ContingentServiceEnds(e.A, e.B); break;
-            case EventKind.CompanyPay: CompanyMonth(e.A, e.B); break;
-            case EventKind.ContingentArrives: ContingentArrives(e.A); break;
-            case EventKind.CompanyContractEnds: CompanyContractEnds(e.A, e.B); break;
-            case EventKind.AssemblyOpens: OnAssemblyOpens(e.A); break;
-            case EventKind.AssemblyDecides: OnAssemblyDecides(e.A); break;
-            case EventKind.ContestDecides: OnContestDecides(e.A); break;
-            case EventKind.MissionLapses: OnMissionLapses(e.A); break;
-            case EventKind.FoundingDone: OnFoundingDone(e.A); break; // frontiers (Founding.cs)
-            case EventKind.PostPay: OnPostPay(e.A); break;
-            case EventKind.TieDue: OnTieDue(e.A, e.B); break; // ties between rulers (Ties.cs)
-            case EventKind.TieRenew: OnTieRenew(e.A, e.B); break;
-            default:
-                throw new InvalidOperationException($"No handler for scheduled event {e}");
-        }
-    }
-
-    void MonthlyUpdate()
-    {
-        Run("markets", MonthlyMarkets); // before the harvest: food arriving this month is eaten this month
-        Run("money", MonthlyMoney); // right after the markets: settles their trade, moves coin and price levels
-        if (UrbanOn) Run("towns", MonthlyUrban); // towns (Urban.cs): the year's record (January) and the states' grain flows, before the harvest eats them
-        Run("climate", MonthlyClimate); // the year's climate (Climate.cs), before the harvest rolls its weather
-        Run("harvest", MonthlyHarvest);
-        Run("wages", MonthlyWages); // wages (Wages.cs): land factor, rents and serfdom (January), migration
-        Run("settlement", MonthlySettlement); // settlement (Settlement.cs): land stocks after the harvest (September)
-        Run("production", MonthlyProduction); // production (Production.cs): sowing, health and the water's moves, after settlement
-        Run("monthly_population", MonthlyPopulation);
-        Run("assemblies", MonthlyAssemblies); // grants collected this month count in this month's income (Assemblies.cs)
-        Run("monthly_economy", MonthlyEconomy);
-        Run("finance", MonthlyFinance);
-        Run("wealth", MonthlyWealth); // wealth W1 (Wealth.cs): the bands' sales and purchases, tithe, loans, land (January)
-        if (SeaOn) Run("sea", MonthlySea); // the sea (Sea.cs): ports' shipping, piracy, galleys' pay
-        Run("reinforce", ReinforceArmies);
-        Run("stray_control", FixStrayControl);
-        Run("characters", MonthlyCharacters);
-        Run("diplomacy", MonthlyDiplomacy);
-        if (ArmiesOn) Run("armies_monthly", ArmiesMonthly);
-        Run("succession", MonthlySuccession);
-        Run("persons", MonthlyPersons); // persons (PersonsCareer.cs): careers from the positions held; nothing reads them
-    }
-
-    void YearlyUpdate()
-    {
-        Run("family", YearlyFamily); // family (Family.cs): ages, marriage, the year's births and deaths (its marriages close with the old year)
-        Run("chronicle", YearlyChronicle);
-        YearlyPopulation();
-        Run("structures", YearlyStructures);
-        Run("prune_characters", PruneCharacters);
-        if (KnownWorldOn) Run("known_world", YearlyKnownWorld); // the known world (KnownWorld.cs): contact, talk, loss
     }
 
     // ------------------------------------------------------------------ lookups

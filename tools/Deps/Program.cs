@@ -6,7 +6,13 @@ namespace Deps;
 /// deps analyse [--root dir] [--out dir]: the static graph (docs/design/architecture.md, Part A).
 /// deps record [--root dir] [--out dir] [--world id] [--seed n] [--mods a,b]: the run-time recorder, checked against it.
 /// deps lock [--file path]: records every step's access at the grain of a system (docs/design/architecture_graph/access.json).
-/// deps check [--file path]: compares the access now with the record; exit 1 on any difference.
+/// deps check [--file path]: compares the access now with the record; exit 1 on any difference. The differences come by
+/// kind (new reads, writes, lags, cascade reach, streams; then what is gone), each with the field, the line and the chain
+/// of calls that makes it (Review.cs). On a branch that leaves access.json as main's, it is the branch's review at merge.
+/// deps declare [--owners]: rewrites sim/ScheduleAccess.cs (the declared access of the schedule) from the measurement,
+///   keeping the owners of the shared tables' fields and the words and notes on lags; --owners adds owners it can propose.
+/// deps lags [--kind k] [--step s] [--module m] [--all]: the fields behind the lags, with where they are written and read.
+/// deps lags --unread [--module m]: the lags without a word, by the module read, with their fields and later writers.
 /// deps bench [--world id] [--reps n]: one hot loop on objects and on columns (docs/design/architecture.md).
 /// </summary>
 public static class Program
@@ -41,6 +47,10 @@ public static class Program
                 return Lock.Write(a, Opt(args, "--file") ?? Path.Combine(root, "docs", "design", "architecture_graph", "access.json"));
             case "check":
                 return Lock.Check(a, Opt(args, "--file") ?? Path.Combine(root, "docs", "design", "architecture_graph", "access.json"));
+            case "lags":
+                return Lags.Run(a, args);
+            case "declare":
+                return Declarations.Run(a, args);
             case "lazy":
                 return Lazy.Run(a, args);
             case "why":
@@ -72,8 +82,24 @@ public sealed class Analysis
 {
     public required SimSource Src;
     public required Effects Fx;
-    public required List<Step> Day, Month, Year, Events;
-    public int MonthAt, YearAt;
+    /// <summary>The schedule in its order (the calendar, then <c>Simulation.Steps</c>), and the handlers of events.</summary>
+    public required List<Step> Table, Events;
+    /// <summary>The declared module of each field of the shared tables (sim/ScheduleAccess.cs, <c>Declared.Owners</c>).</summary>
+    public Dictionary<string, string> Owners = new();
+
+    /// <summary>
+    /// The module a field belongs to: the system of the file its type is declared in (sim/State/Climate.cs: Climate);
+    /// for the shared tables of GameState.cs, the declared owner, or else the table (ProvinceState: Province).
+    /// </summary>
+    public string ModuleOf(int k)
+    {
+        var cat = Fx.Cat;
+        if (cat.Decls[k]?.ContainingType is not { } t) return "?";
+        string sys = Coupling.SystemOf(SimSource.FileOf(t));
+        if (sys != "(shared)") return sys;
+        if (Owners.TryGetValue(cat.Keys[k], out var o)) return o;
+        return t.Name.EndsWith("State") && t.Name.Length > 5 ? t.Name[..^5] : t.Name;
+    }
 
     public static Analysis Run(string root, TextWriter log)
     {
@@ -87,10 +113,10 @@ public sealed class Analysis
         var cat = new Catalog(src);
         var fx = new Effects(src, cat);
         fx.Collect();
-        var (day, month, year, events, monthAt, yearAt) = StepReader.Read(fx);
+        var (table, events) = StepReader.Read(fx);
         fx.Analyze();
         fx.Propagate();
-        var a = new Analysis { Src = src, Fx = fx, Day = day, Month = month, Year = year, Events = events, MonthAt = monthAt, YearAt = yearAt };
+        var a = new Analysis { Src = src, Fx = fx, Table = table, Events = events, Owners = Declarations.ReadOwners(src) };
         a.FindCore();
         fx.PropagateCore(a.Core.Contains);
         a.FindInit();
@@ -151,15 +177,6 @@ public sealed class Analysis
     public int CoreMax;
 
     /// <summary>The steps of one kind of day, in the order they run: an ordinary day, the first of a month, the first of a year.</summary>
-    public List<Step> Schedule(string kind)
-    {
-        var res = new List<Step>();
-        for (int i = 0; i < Day.Count; i++)
-        {
-            if (i == MonthAt && kind is "month" or "year") res.AddRange(Month);
-            if (i == YearAt && kind == "year") res.AddRange(Year);
-            res.Add(Day[i]);
-        }
-        return res;
-    }
+    public List<Step> Schedule(string kind) =>
+        Table.Where(s => s.Phase == "day" || s.Phase == "month" && kind is "month" or "year" || s.Phase == "year" && kind == "year").ToList();
 }

@@ -90,7 +90,7 @@ public static partial class Reports
     const int Cap = 80;
 
     /// <summary>A number that measures something (not an id, a count of a list, a flag, an enum or a reference).</summary>
-    static bool Quantity(Catalog cat, string key)
+    public static bool Quantity(Catalog cat, string key)
     {
         int k = cat.Find(key);
         if (k < 0 || cat.Decls[k] is not { } d) return false;
