@@ -1,2 +1,2 @@
-// Production with stage P1d off (sim/Systems/ProductionHands.cs; docs/design/production.md §14 P1d).
-{ "production_crops": true, "production_hands": false }
+// Production with stage P1d on (sim/Systems/ProductionHands.cs; docs/design/production.md §14 P1d).
+{ "production_crops": true, "production_hands": true }

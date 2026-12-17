@@ -1,5 +1,5 @@
 {
-  "name": "Production without hands by return",
+  "name": "Production with hands by return",
   "version": "1.0",
-  "description": "Production on (P1, P1b, P1c) with stage P1d's hands by what a hand returns off (production_hands false): the land's hands split between crops and grass as the jobs' fill has them. To measure P1d against the stages before it."
+  "description": "Production on (P1, P1b, P1c) with stage P1d's hands by what a hand returns (production_hands true): the land's hands split between crops and grass where a hand's last addition returns as much against 1337, a tenth of the gap a year. Off by default until P5 values the herd."
 }

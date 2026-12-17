@@ -93,8 +93,10 @@
   // Stage P1d: hands by what a hand returns (sim/Systems/ProductionHands.cs; design §14 P1d). Each year the land's
   // hands are split between the crops and the grass where a hand's last addition returns as much against what it
   // returned in 1337 (custom: 1337's allocation shows the returns not modelled, the calendar and the risk); a share
-  // of the gap a year.
-  "production_hands": true,
+  // of the gap a year. Off until P5 values the herd (its wool, hides and meat at their prices, the beasts as the bad
+  // year's store): by food alone the hands leave the grass after the pandemic, and the famine years after it rise
+  // (design §14 P1d, measured; mod production_hands_on).
+  "production_hands": false,
   // [calc l] a tenth of the gap a year (half-life about 7 years): England's day wages and land use moved over the
   // decade after 1349 and the next (Clark 2007; Munro; Broadberry et al. 2015 T1: arable 11.5 M acres 1300 → 9.4 1400 → 7.6 1450)
   "production_hands_drag": 0.1,
