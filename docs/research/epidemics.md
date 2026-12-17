@@ -479,3 +479,84 @@ the country gives the town: a country many times the town's size receives few pe
 
 **Not in the evidence, and not built:** the towns' own death rates, how they grow and refill from the country (Milan's
 immigrants, above, are the towns design's), and ages (the family design's).
+
+## The carrier: speed, returns, reach, weather and what thinned it (disease6, December 2026)
+
+Why this section: after the town and country split the first wave crosses the world about three times too fast, returns do
+not lengthen, the long-run rate is about three times the literature's and the reach ignores climate and distance. The
+reading is that the model lets this sickness pass from person to person in a crowd, limited by who is left. Below is what
+I could read about carriers; each claim is tagged. **read** = I read the full text or a long extract; **summary** = I read
+a fetched summary of the paper (not the paper); **abstract** = abstract or search snippet only; **second hand** = said
+by another author about the source, not checked. No figure is mine. I did not look for, and the model does not use, any
+laboratory detail of the carriers: the model only needs "a stock that follows what feeds it".
+
+### 1. How long an outbreak takes to build and leave a town, and what that gives for speed
+
+- The weeks between arrival and first deaths, and the months an outbreak lasts. Benedictow 2004 gives a timetable
+  (epizootic in rats, then human cases, then the peak, then the end) **[second hand]**; I could not read it and found no
+  source I could read that states the weeks. His overland speed of 0.5 to 2.5 km a day and about 40 km by ship are
+  **[second hand]** (the existing note has about 2 km and 40, through Boerner and Severgnini). Krauer et al. 2021
+  **[summary]**: median outbreak duration nine months (range 4 to 103) over the European outbreaks they collected; the
+  median peak week is 35 (early September), later at higher latitudes (a 1 C drop in mean annual temperature delays the
+  peak by 1.4 weeks). Dean et al. 2018 **[summary]**: single outbreaks (Givry 1348, Florence 1400, Barcelona 1490,
+  London 1563, Eyam 1666, Gdansk 1709, Stockholm 1710, Moscow 1771, Malta 1813) are fitted by a human-ectoparasite
+  model best in seven of nine, with R0 of 1.5 (Eyam) to 1.9 (Barcelona); the rat-flea model grows slowly then peaks
+  higher than observed. They say their result "cannot be extended to plague transmission between localities".
+- Speed. Cohn 2002 **[read]**: the seventh-century plague of 664 took 91 days from Dover to Lastingham, 385 km, 4.2 km a
+  day (via Maddicott); the third pandemic moved overland 12 to 15 km a year in New Orleans and South Africa, "twenty-five
+  years" to do what the early plague did in three months; Christakos et al. found the Black Death at 1.5 to 6 km a day
+  (Cohn quoting them: **second hand** for Christakos; the abstract I saw says only that the Black Death moved much faster
+  than bubonic plague into virgin territory **[abstract]**). So the model's 8 km a day overland is above every reading;
+  1 to 4 is the middle.
+- Goods or people. Cohn **[read]** argues the Black Death correlated with town size in Tuscan tax records and that by
+  the sixteenth century plague was "essentially a disease of towns and of overcrowding", and that Ottoman plagues killed
+  up to 44 per cent with no sign of prior rat deaths (Panzac). Nothing I read gives which loads carried it between
+  towns. Benedictow and others say grain and cloth **[second hand, not checked]**. The model therefore names loads in
+  data and says the choice is a guess (grain, wool, people).
+- Evidence stops here: no source I could read gives the weeks from arrival to first deaths; the model's build-up time
+  comes from the carrier's growth rate (Dean's R0 and infectious days), not from a timetable.
+
+### 2. Who carried it, and what each case implies
+
+- Rats and their fleas (the received view; the third pandemic). Greenwood's argument, via Cohn **[read]**: rat-driven
+  plague has mortality inversely related to human population, and in India mortality rose for a decade then fell in the
+  1920s as rats acquired immunity. Keeling and Gilligan 2000, Nature 407 **[abstract]**: a metapopulation model in which
+  plague persists in rat subpopulations in which many are immune, giving human epidemics about every decade without
+  outside importation. Implication: a place struck once is safe until its rats have recovered (years), returns are decades
+  apart, and spread between places needs a load that carries rats or fleas (grain, ships).
+- Human fleas and lice. Dean et al. 2018 **[summary]**, above: fits seven of nine outbreaks; R0 1.5 to 1.9; pneumonic
+  1.04 to 1.10. Implication: spread by clothes, cloth, people; epidemics shorter; no wait for a rat recovery. A critique
+  (Park et al.) and a reply exist **[abstract]**: the models are weakly constrained.
+- Repeated reintroduction from Asia with climate. Schmid et al. 2015 **[already in this note]**. Implication: returns
+  come from outside with the climate, not from a local stock; a local stock does not set the interval.
+- What I take for the model, without settling it: a stock that follows what feeds it (a town's housing, the country's
+  stored grain), dies in the outbreak and recovers over years (which is the rats' case and gives returns about a decade
+  apart, Keeling and Gilligan), with R0 and infectious days of the carrier from Dean. For the long run: where the stock
+  recovers slowly the rate stays low; where it feeds fully again, returns come. The model does not decide whose fleas.
+
+### 3. Where and when it can live
+
+- Krauer, Viljugrein and Dean 2021 **[summary]**: positive epidemic growth between 11.7 C (CI 9.8 to 13.4) and 21.5 C
+  (20.3 to 22.5), the best at 17.3 C; no positive growth below 4 C or above 26 C; precipitation not associated with
+  peak timing; no place peaked in winter. This is the window in the data.
+- British India 1898 to 1949 **[summary]**: outbreaks began in the south each October and moved north over six to seven
+  months; relative humidity of 60 to 80 per cent was about twice as often followed by outbreaks as 40 to 60 or 80 to
+  100; temperature and rain gradients too flat to decide over most of the peninsula. The Plague Commission's "cool
+  season, stops in the hot months" finding is **[second hand, not found in anything I read]**; the model has no humidity
+  term (nothing supplies a monthly humidity per place), so only temperature is in.
+- Evidence stops here: Krauer's growth is epidemic growth in people, not the carrier's, and says nothing about the cold
+  months that a town's indoors keep warm. The model uses the temperature of the month in the place, outdoors.
+
+### 4. What ended or thinned it, and why the model's courts do not adopt it
+
+- Cipolla (health boards as the most original chapter of late medieval and early modern medicine **[second hand]**);
+  Dubrovnik's quarantine from 1377 and Venice's lazaretto from 1423 **[second hand, search snippets]**; Milan the first
+  stable Magistrato di Sanita in 1534 per one encyclopedia entry **[second hand]**; smaller towns had boards answerable
+  to the capital's **[second hand]**. In every case the actor is a town government (or a state's board for its towns),
+  not a crown or a lord; whether it worked is disputed (one view that quarantine was minimally effective, unsourced).
+- Alfani 2013 on the seventeenth century (already in this note): Italy's plagues struck villages too, the north's stayed
+  urban **[already in this note]**.
+- Why the model's courts rarely adopt `quarantine`: the practice is a know-how practice that a court adopts for the
+  whole realm and pays for as a state, but the history says the town did (a health board of a town, a market). That
+  is a gap in the model's actors, not in the data. Left as is here; a board that a town (trade-class pops of a market)
+  adopts is the next stage and I did not build it.

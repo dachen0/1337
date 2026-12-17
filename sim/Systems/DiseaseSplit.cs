@@ -167,12 +167,30 @@ public sealed partial class Simulation
         double sT = nT > 0 ? Math.Max(0, 1 - iT - immT / nT) : 0;
         double sC = nC > 0 ? Math.Max(0, 1 - iC - immC / nC) : 0;
 
-        var (fT, fC) = PartFactors(def, p, nC);
-        double season = def.Transmission * Season(def, p, State.Day);
         double m = nT > 0 ? Math.Clamp(dd.TownCountryContact, 0, 1) : 0;
         double mC = nC > 0 ? Math.Min(1, m * nT / nC) : 0;
-        double forceT = season * fT * ((1 - m) * iT + m * iC);
-        double forceC = season * fC * ((1 - mC) * iC + mC * iT);
+        double forceT, forceC;
+        if (sp.Carried && ds.CarrierTown != null && ds.CarrierCountry != null)
+        {
+            // Carried (DiseaseCarrier.cs): people are infected by infected carriers of their own part; infected people bring
+            // infected carriers (to their own part, and across it by the market's contacts); the weather sets the pace.
+            double window = CarrierWindow(def, p);
+            var (kT, kC) = CarrierFeed(def, p, nT);
+            double want = 1 + dd.PovertyTransmission * Math.Clamp(Want(p), 0, 1);
+            var (qT, cT) = StepCarrierPart(def, window, sp.TownQ, Math.Min(ds.CarrierTown[p], kT), (1 - m) * iT + m * iC, dt);
+            var (qC, cC) = StepCarrierPart(def, window, sp.CountryQ, Math.Min(ds.CarrierCountry[p], kC), (1 - mC) * iC + mC * iT, dt);
+            forceT = def.CarrierExposure * want * (sp.TownQ + qT) / 2;
+            forceC = def.CarrierExposure * want * (sp.CountryQ + qC) / 2;
+            sp.TownQ = qT; sp.CountryQ = qC;
+            ds.CarrierTown[p] = cT; ds.CarrierCountry[p] = cC;
+        }
+        else
+        {
+            var (fT, fC) = PartFactors(def, p, nC);
+            double season = def.Transmission * Season(def, p, State.Day);
+            forceT = season * fT * ((1 - m) * iT + m * iC);
+            forceC = season * fC * ((1 - mC) * iC + mC * iT);
+        }
         double newT = sT * (1 - Math.Exp(-forceT * dt)) * nT;
         double newC = sC * (1 - Math.Exp(-forceC * dt)) * nC;
         double rate = 1 - Math.Exp(-dt / def.DaysInfectious);
@@ -204,7 +222,8 @@ public sealed partial class Simulation
 
         SpreadSplit(o, def, sp, nT2, nC2, dt);
 
-        if ((sp.TownSick + sp.CountrySick) * 1000 < def.ExtinctionPeople)
+        // A carried outbreak is not over while the carrier is still infected: the weeks before the people fall ill are its first.
+        if ((sp.TownSick + sp.CountrySick) * 1000 < def.ExtinctionPeople && (!sp.Carried || sp.TownQ + sp.CountryQ < 1e-3))
         {
             EndOutbreak(o);
             return false;
@@ -278,14 +297,24 @@ public sealed partial class Simulation
         if (np <= 0) return null;
         double ip = Math.Min(0.5, people / 1000.0 / np);
         double sp = Math.Max(0, 1 - ip - (inTown ? immT : immC) / np);
-        var (fT, fC) = PartFactors(def, p, nC);
-        if (!force)
+        double q0 = 0;
+        bool carried = CarrierOn(def);
+        if (carried)
         {
-            double r = sp * def.Transmission * Season(def, p, State.Day) * (inTown ? fT : fC) * def.DaysInfectious;
-            if (r < 0.5) return null;
+            if (!CarrierSeedAllowed(def, ds, p, inTown, nT, force, out q0)) return null;
+        }
+        else
+        {
+            var (fT, fC) = PartFactors(def, p, nC);
+            if (!force)
+            {
+                double r = sp * def.Transmission * Season(def, p, State.Day) * (inTown ? fT : fC) * def.DaysInfectious;
+                if (r < 0.5) return null;
+            }
         }
         var s = new OutbreakSplit
         {
+            Carried = carried, TownQ = inTown ? q0 : 0, CountryQ = inTown ? 0 : q0,
             TownPop0 = nT, CountryPop0 = nC,
             TownS0 = nT > 0 ? Math.Max(0, 1 - immT / nT) : 0, CountryS0 = nC > 0 ? Math.Max(0, 1 - immC / nC) : 0,
         };

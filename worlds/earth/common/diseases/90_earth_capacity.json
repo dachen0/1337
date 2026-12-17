@@ -31,6 +31,26 @@
       0.45
     ],
     "season_shift_warm_months": 2.5,
+    "carrier_r0": 1.7,
+    "carrier_days": 5.2,
+    "carrier_window_c": [
+      4,
+      11.7,
+      17.3,
+      21.5,
+      26
+    ],
+    "carrier_recovery_years": 10,
+    "carrier_exposure": 0.22,
+    "carrier_from_people": 1.0,
+    "carrier_seed": 0.005,
+    "carrier_town_feed_people": 2,
+    "carrier_country_feed_arable": 0.25,
+    "carrier_by": {
+      "grain": 1.0,
+      "wool": 0.5,
+      "people": 0.25
+    },
     "reference_capacity": 201.24,
     "density_exponent": 0.6,
     "reference_crowding": 0.45,
