@@ -68,7 +68,8 @@ public sealed class TruceSetup
     public string Until = "";
 }
 
-/// <summary>A standing claim: recorded as land the claimant lost to the holder, so it justifies a war for it.</summary>
+/// <summary>A standing claim: recorded as a claim (Simulation.RecordClaim, origin StartHistory), so it justifies a war
+/// for the land, without counting as an acquisition of the holder.</summary>
 public sealed class ClaimSetup
 {
     public string Claimant = "", Holder = "";

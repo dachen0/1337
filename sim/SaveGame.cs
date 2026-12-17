@@ -97,7 +97,9 @@ public static class SaveGame
         if (st.MapHash != data.Map.Hash) warnings.Add("The map bitmap has changed since this game was saved.");
         if (!st.Mods.SequenceEqual(data.ModIds))
             warnings.Add($"Saved with mods [{string.Join(", ", st.Mods)}], now running [{string.Join(", ", data.ModIds)}].");
-        return new Simulation(data, st);
+        var sim = new Simulation(data, st);
+        sim.MigrateStartClaims(); // older saves: opening claims written as cessions become recorded claims (ProvinceClaims.cs)
+        return sim;
     }
 
     /// <summary>Hash of the complete state, used by determinism tests.</summary>

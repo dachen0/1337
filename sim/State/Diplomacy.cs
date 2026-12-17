@@ -37,6 +37,8 @@ public enum ClaimKind : byte
     Cultural = 1,
     /// <summary>The claimant's ruler descends from the holder's ruling house: a claim to the whole inheritance.</summary>
     Dynastic = 2,
+    /// <summary>A claim recorded in diplomacy with its own origin and date (<see cref="ProvinceClaim"/>): a world's opening claims.</summary>
+    Recorded = 3,
 }
 
 /// <summary>Why a call to arms was sent. Decides how strong the obligation is.</summary>
@@ -199,7 +201,8 @@ public sealed class TributeDue
     public int Missed;
 }
 
-/// <summary>A province changing hands, kept for claims on lost land and for how fast a realm grows.</summary>
+/// <summary>A province changing hands, kept for claims on lost land and for how fast a realm grows. Only actual
+/// transfers (<c>Simulation.TransferProvince</c>): a claim without a transfer is a <see cref="ProvinceClaim"/>.</summary>
 public sealed class Cession
 {
     public int Province;
@@ -322,4 +325,8 @@ public sealed class DiplomacyState
     /// <summary>Offers from AI rulers waiting for the human player's answer.</summary>
     public List<Proposal> Proposals = new();
     public int NextProposalId;
+    /// <summary>Claims recorded with their own origin and date (sim/Systems/ProvinceClaims.cs), in the order recorded; null,
+    /// and not saved, in a world that has none (the fictional world), so its saves and hashes are unchanged.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<ProvinceClaim>? ProvinceClaims;
 }
