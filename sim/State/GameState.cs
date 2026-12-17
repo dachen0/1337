@@ -176,6 +176,9 @@ public sealed class Country
     /// <summary>Character id of the ruler, or -1.</summary>
     public int Ruler = -1;
     public SuccessionLaw Succession;
+    /// <summary>The rule of a lineage realm (SuccessionLaw.Lineage, sim/Systems/Lineage.cs); null otherwise, and then not saved.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public LineageRule? Lineage;
     /// <summary>True while the ruler is a minor: a regent (or a council) governs.</summary>
     public bool Minority;
     /// <summary>Character governing for a minor ruler, or -1 (a regency council).</summary>

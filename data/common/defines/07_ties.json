@@ -67,5 +67,8 @@
   // minor, a protector at war with it: war motives' occasions within war_occasion_months) makes the subject weigh its sum
   // at the next due, a rival's cover lowers the fear, and an overlord busy at a refusal punishes when it is free. false:
   // as v1 item 1 (tie_war_free while at war, a yearly weighing).
-  "tie_openings_enabled": true
+  "tie_openings_enabled": true,
+  // The new ruler's N (tie_new_ruler_factor) lasts until he has reigned tie_new_ruler_years, half his tied people have
+  // renewed, or he has won a battle (orders.md §1: a reign is proved in the field, as the Aztec ruler's first campaign).
+  "tie_battle_clause": true
 }

@@ -64,7 +64,7 @@ int Help()
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
                    [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province] [--harvest] [--cull 0.4] [--sea]
-                   [--popaccount [file.csv]] [--foodaccount [file.csv]] [--moneyaccount [file.csv]] [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv] [--technique] [--ties]
+                   [--popaccount [file.csv]] [--foodaccount [file.csv]] [--moneyaccount [file.csv]] [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv] [--technique] [--ties] [--lineage]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
@@ -87,6 +87,7 @@ int Help()
                    --delegate, is left to the fitting officer); both print what the business did.
                    --sea prints ports' shipping, fleets, crossings, naval battles, storms and raids each decade.
                    --ties prints ties between rulers (with realm_ties_enabled): made, renewed, lapsed, paid in coin and goods.
+                   --lineage prints lineage succession (with lineage_enabled): successions, contests and reigns in lineage realms.
                    --technique prints know-how statistics: practices' frontier and spread, advances'
                    first year and place against history, independent crossings, years to 10/50/90%.
 
@@ -285,6 +286,8 @@ int Run()
     int logWarsUntil = opts.TryGetValue("log-wars", out var lw) ? sim.State.Day + int.Parse(lw) * 365 : -1;
     int logged = sim.MessageSerial;
     long countryMonths = 0, warMonths = 0;
+    var lineage = opts.ContainsKey("lineage") ? new Sim.Stats.LineageCollector() : null; // lineage succession (Lineage.cs)
+    lineage?.Start(sim);
     bool check = opts.ContainsKey("check");
     int invariantProblems = 0;
     double checkSeconds = 0;
@@ -310,7 +313,7 @@ int Run()
         }
         if (harvest != null && sim.Date.Day == 1) harvest.Sample();
         diseaseStats?.DayTick();
-        if (sim.Date.IsFirstOfMonth) { campaign?.Sample(); popAccount?.Month(); moneyAccount?.Month(); }
+        if (sim.Date.IsFirstOfMonth) { campaign?.Sample(); popAccount?.Month(); moneyAccount?.Month(); lineage?.Month(sim); }
         if (sim.Date.IsFirstOfYear)
         {
             Stat();
@@ -364,6 +367,7 @@ int Run()
     if (diseaseStats != null) Console.WriteLine(diseaseStats.Report(popStart));
     if (techniqueStats != null) Console.WriteLine(techniqueStats.Report());
     if (opts.ContainsKey("ties")) Console.WriteLine(TiesReport.Text(sim)); // ties between rulers (TiesReport.cs)
+    if (lineage != null) Console.WriteLine(lineage.Text(sim));
     BusinessReport.Print(sim, opts);
     if (opts.TryGetValue("save", out var savePath))
     {

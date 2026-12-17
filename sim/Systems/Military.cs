@@ -403,6 +403,7 @@ public sealed partial class Simulation
         State.Battles.Remove(b);
         double startW = attLost ? b.StartMenDefender : b.StartMenAttacker, startL = attLost ? b.StartMenAttacker : b.StartMenDefender;
         PersonsBattle(b, winner, att, def); // persons (PersonsCareer.cs): the commanders' careers
+        if (RealmTiesOn) TieBattleWon(winners); // ties (TiesRefusal.cs): a new ruler who wins a battle has his full pull
         CommanderFates(attLost ? def : att, winnerLosses / Math.Max(1, startW), losers, loserLosses / Math.Max(1, startL));
         foreach (var a in losers) if (a.Men >= D.MinArmyMen) Retreat(a); else RemoveArmy(a);
         ArmiesChanged();

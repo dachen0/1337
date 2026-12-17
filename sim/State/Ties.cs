@@ -164,6 +164,8 @@ public sealed class TiesState
     public int RefusalsPunished, RefusalsCounted;
     /// <summary>The log of ended ties (and grades renewed lower), in the order they ended (TiesLog.cs).</summary>
     public List<EndedTie> Ended = new();
+    /// <summary>The day each country last won a battle (TiesRefusal.cs: a new ruler who has won one has his full pull).</summary>
+    public Dictionary<int, int> Victories = new();
     /// <summary>The log holds every tie ended since the start (false in a save from before the log).</summary>
     public bool LogFromStart;
 }

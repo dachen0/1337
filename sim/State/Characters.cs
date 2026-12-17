@@ -31,6 +31,9 @@ public enum SuccessionLaw : byte
     Agnatic = 1,
     /// <summary>The most able adult man of the ruling house or of the realm's other houses.</summary>
     Elective = 2,
+    // 3 Partible (titles), 4 Open (hordes; Claims.OpenLaw), 5 Seniority: claimed in the registry.
+    /// <summary>Among the eligible men of a lineage, by its rule (Country.Lineage; sim/Systems/Lineage.cs).</summary>
+    Lineage = 6,
 }
 
 [Flags]

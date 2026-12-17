@@ -155,6 +155,17 @@ public sealed partial class Simulation
         if (made != null) TieS!.Counts.MadeForProtection++;
     }
 
+    /// <summary>A battle won (Military.cs): its day for each winning country (the new-ruler rule's "until he wins a
+    /// battle", orders.md §1; the Aztec ruler's first campaign, a khan's first raid).</summary>
+    internal void TieBattleWon(int[] winners)
+    {
+        if (TieS is not { } ts) return;
+        foreach (int c in winners) if (c >= 0) ts.Victories[c] = State.Day;
+    }
+
+    /// <summary>Has <paramref name="c"/> won a battle since <paramref name="day"/>?</summary>
+    public bool TieWonSince(int c, int day) => TieS is { } ts && ts.Victories.TryGetValue(c, out int d) && d >= day;
+
     /// <summary>
     /// Refusals followed (monthly): an overlord that could not punish at the refusal (busy, or not yet free to declare)
     /// punishes when it can, while the refusal is followed, if the subject is not tied to it again and its side still says so.

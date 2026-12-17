@@ -62,4 +62,6 @@ public sealed partial class Defines
     /// <summary>Refusal at an opening (TiesRefusal.cs): busy overlords free only what their wars leave, openings open the
     /// subject's question at the next due, a rival's cover lowers the fear, punishment when the overlord is free.</summary>
     public bool TieOpeningsEnabled = true;
+    /// <summary>The new-ruler rule's "until he wins a battle": a ruler in his first years who has won a battle has his full pull.</summary>
+    public bool TieBattleClause = true;
 }

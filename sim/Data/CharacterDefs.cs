@@ -270,6 +270,26 @@ public sealed class RealmSetup
     public int? Regnal;
     /// <summary>Rulers of each name before the start (see Country.RegnalBefore); the scenario ruler is not counted.</summary>
     public Dictionary<string, int>? RegnalBefore;
+    /// <summary>The gazetteer's own word for the succession (lineage, rotation, tanistry, designation...), when it is not
+    /// one of the game's laws as written (Lineage.cs reads it with lineage_enabled).</summary>
+    public string? Recorded;
+    /// <summary>The gazetteer's lineage object (docs/design/orders.md §4), as written.</summary>
+    public LineageSetup? Lineage;
+}
+
+/// <summary>A gazetteer's <c>lineage</c> object: descent, the base ancestor, depth, electors, houses and turn.</summary>
+public sealed class LineageSetup
+{
+    public string? Descent;
+    public string? Ancestor;
+    public int? Depth;
+    public string? Electors;
+    public List<string>? Council;
+    public List<string>? Houses;
+    public string? Turn;
+    public string? Heir;
+    public int? Eligible;
+    public bool? Confined;
 }
 
 /// <summary>Loading and validation of character content (traits are a normal registry in <see cref="GameData"/>).</summary>
@@ -284,6 +304,7 @@ public static class CharacterData
     {
         SuccessionLaw.Agnatic => "Agnatic primogeniture",
         SuccessionLaw.Elective => "Elective monarchy",
+        SuccessionLaw.Lineage => "Succession in the lineage",
         _ => "Male-preference primogeniture",
     };
 
@@ -295,6 +316,10 @@ public static class CharacterData
         SuccessionLaw.Elective =>
             "On the ruler's death the great men of the realm elect an adult layman of the ruling house or of another house " +
             "of the realm, favouring the ruling house and the able. If nobody can be elected, the nearest kin succeeds.",
+        SuccessionLaw.Lineage =>
+            "Every grown man of the lineage within a few generations of its ancestor has a right: brothers and cousins as well " +
+            "as sons. The kin, a council or the overlord choose among them, the nearest and most senior first, and the " +
+            "crown may turn among the branches. A rival with a near claim needs no other cause to contest the choice.",
         _ =>
             "The eldest son inherits, then his line; daughters come after all their brothers. " +
             "Then the ruler's siblings and their lines, in the same order. Minors inherit and rule under a regent.",

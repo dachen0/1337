@@ -1,7 +1,9 @@
 // Other orders of rule: ties between rulers (docs/design/orders.md "Calibration targets"; sim/Systems/Ties*.cs), measured
-// by sim/Stats/TiesCollector.cs when realm_ties_enabled is on. The research gives cases, not series (docs/research/
-// other_orders.md, cited R§n): most rows are low confidence, and none is fitted. The design's rows for men, labour,
-// stores, lineage and contact belong to later stages and are not listed until those are built.
+// by sim/Stats/TiesCollector.cs when realm_ties_enabled is on, and lineage succession (sim/Systems/Lineage.cs), measured
+// by sim/Stats/LineageCollector.cs when lineage_enabled is on (the earth worlds: the generated world has no lineage
+// realm). The research gives cases, not series (docs/research/other_orders.md, cited R§n): most rows are low
+// confidence, and none is fitted. The design's rows for men, labour, stores and contact belong to later stages and are
+// not listed until those are built.
 {
   "targets": [
     { "id": "ties.due_share", "group": "Ties", "unit": "share",
@@ -29,6 +31,16 @@
       "description": "Tied countries of the Balkans and the Danube with two or more overlords, 1400-1600",
       "target": 0.2, "min": 0.1, "max": 0.4, "confidence": "low",
       "source": "R§6 Ragusa (Venice and Serbia, later Hungary and the Ottomans), Moldavia (Poland and Hungary)",
+      "needs": "the earth worlds in the harness" },
+    { "id": "lineage.contested", "group": "Lineage", "unit": "share",
+      "description": "Successions in lineage realms with lords contested (a contest before the lords or a rising for the crown within a year)",
+      "target": 0.6, "min": 0.5, "max": 0.9, "confidence": "medium",
+      "source": "R§1 Ayutthaya 1600-1767, all but two by force; R§3 Mutapa, 16 of 19 known",
+      "needs": "the earth worlds in the harness" },
+    { "id": "lineage.reign", "group": "Lineage", "unit": "years",
+      "description": "Mean reign in lineage realms (reign-years over reigns ended)",
+      "target": 9, "min": 5, "max": 12, "confidence": "medium",
+      "source": "R§2 Kanem 5.3 years, Songhay 7.9; Kokkonen and Sundell, agnatic seniority 9.1",
       "needs": "the earth worlds in the harness" }
   ]
 }

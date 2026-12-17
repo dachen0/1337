@@ -329,6 +329,9 @@
     "overlord": "NOV",
     "vassal": "KMI",
     "since": "13th century",
+    "grade": "tribute",
+    "sent": "furs",
+    "every": 1,
     "tie": "fur tribute collected by Novgorod's expeditions"
   },
   {
@@ -338,6 +341,9 @@
     "overlord": "NOV",
     "vassal": "PRM",
     "since": "13th century",
+    "grade": "tribute",
+    "sent": "furs",
+    "every": 1,
     "tie": "fur tribute collected by Novgorod's expeditions"
   },
   {
@@ -347,6 +353,9 @@
     "overlord": "NOV",
     "vassal": "YUG",
     "since": "13th century",
+    "grade": "tribute",
+    "sent": "furs",
+    "every": 1,
     "tie": "fur tribute, irregular and often refused"
   },
   {

@@ -164,7 +164,7 @@ public sealed partial class Simulation
     {
         if (string.IsNullOrWhiteSpace(sent)) return (null, -1);
         string x = sent.ToLowerInvariant();
-        string? id = x.Contains("fur") || x.Contains("spice") || x.Contains("ivory") || x.Contains("pepper") ? "luxuries"
+        string? id = x.Contains("fur") || x.Contains("spice") || x.Contains("ivory") || x.Contains("pepper") || x.Contains("rub") || x.Contains("lapis") || x.Contains("gem") || x.Contains("pearl") ? "luxuries"
             : x.Contains("cloth") || x.Contains("textile") || x.Contains("mantle") ? "cloth"
             : x.Contains("horse") || x.Contains("iron") || x.Contains("timber") || x.Contains("copper") ? "materials"
             : x.Contains("salt") ? "salt" : x.Contains("wine") ? "wine" : x.Contains("wool") ? "wool" : null;

@@ -232,6 +232,7 @@ public sealed partial class Simulation
         if (reigns.Count == 0) return 1;
         int start = reigns[^1].Start;
         if (State.Day - start >= D.TieNewRulerYears * 365) return 1;
+        if (D.TieBattleClause && TieWonSince(c, start)) return 1; // "until he wins a battle" (orders.md §1)
         double all = 0, renewed = 0;
         foreach (var t in RealmTies)
         {
