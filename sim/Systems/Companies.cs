@@ -166,8 +166,7 @@ public sealed partial class Simulation
         if (why != null) return CommandResult.Fail(why);
         var (_, at) = CompanyReach(co!, h.Country);
         double price = CompanyPrice(co!);
-        State.Countries[h.Country].Treasury -= price;
-        Ledger.Track("company_hire", price, h.Country);
+        PayCompany(h.Country, co!, price, "company_hire");
         Hire(co!, h.Country, at);
         if (IsPlayer(h.Country) || co!.Captain < 0) return CommandResult.Done($"Hired {co!.Name}: {co.Men:N0} men for {price:F1} gold a month, until {new Date(co.ContractEnds)}.");
         return CommandResult.Done();
@@ -247,8 +246,7 @@ public sealed partial class Simulation
         if (co.Arrears <= 0) return CommandResult.Fail($"{co.Name} is owed nothing");
         var c = State.Countries[p.Country];
         if (c.Treasury < co.Arrears) return CommandResult.Fail($"Not enough gold (need {co.Arrears:F0})");
-        c.Treasury -= co.Arrears;
-        Ledger.Track("company_arrears_paid", co.Arrears, p.Country);
+        PayCompany(p.Country, co, co.Arrears, "company_arrears_paid");
         co.Arrears = 0;
         co.MonthsUnpaid = 0;
         CloseRequestsFor(MusterRequestKind.Arrears, co.Id, answered: true);
@@ -276,13 +274,12 @@ public sealed partial class Simulation
         var why = CannotBuyOff(b.Country, co);
         if (why != null) return CommandResult.Fail(why);
         double price = BuyOffPrice(co!);
-        State.Countries[b.Country].Treasury -= price;
-        co!.Purse += price;
-        co.BoughtOffBy = b.Country;
+        PayCompany(b.Country, co!, price, "");
+        co!.BoughtOffBy = b.Country;
         co.BoughtOffUntil = State.Day + (int)(AR.BuyOffYears * 365);
         Mu.Stats.CompaniesBoughtOff++;
         Ledger.Track("company_buy_off", price, b.Country);
-        MoveCompanyAway(co);
+        MoveCompanyAway(co!);
         MusterVersion++;
         if (IsPlayer(b.Country) || State.Provinces[co.Location].Owner >= 0)
             Post(MessageKind.Info, $"{CountryName(b.Country)} paid {co.Name} {price:F0} gold to leave its lands.", b.Country);
@@ -325,7 +322,7 @@ public sealed partial class Simulation
         }
         co.Men = a.Men;
         co.Location = a.Location;
-        if (!TroopsUnpaid(c)) { co.MonthsUnpaid = 0; co.Arrears = 0; return; }
+        if (!TroopsUnpaid(c)) { ReceiveCompanyPay(co, co.Price); co.MonthsUnpaid = 0; co.Arrears = 0; return; }
         co.MonthsUnpaid++;
         co.Arrears += co.Price;
         int beyond = co.MonthsUnpaid - AR.CompanyGraceMonths;
@@ -372,7 +369,7 @@ public sealed partial class Simulation
                 if (AiMilitaryBudget(State.Countries[e]) - ArmyUpkeep(e) < co.Price) continue;
                 // Over to the enemy, where they stand.
                 Mu.Stats.CompaniesTurned++;
-                State.Countries[e].Treasury -= co.Price;
+                PayCompany(e, co, co.Price, "");
                 if (IsPlayer(c)) { Post(MessageKind.Bad, $"{co.Name}, unpaid for {co.MonthsUnpaid} months, has gone over to {CountryName(e)}!", c, e); ChronicleTag("company", Importance.Notable, new[] { a.Location }); }
                 if (co.Hired >= 0) { Mu.Stats.ContractDaysSum += State.Day - co.Hired; Mu.Stats.ContractsEnded++; }
                 int at = a.Location;

@@ -315,7 +315,7 @@ public partial class MusterPanel : PanelContainer, IHudPanel
         }
 
         body.AddChild(new HSeparator());
-        var cos = sim.State.Musters.Companies;
+        var cos = sim.State.Musters!.Companies;
         var ours = cos.Where(x => x.Employer == pc).ToList();
         body.AddChild(Ui.Header($"Companies in our pay ({ours.Count})"));
         foreach (var co in ours)

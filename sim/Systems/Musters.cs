@@ -602,11 +602,9 @@ public sealed partial class Simulation
                 // Too few men to raise: the lord pays their wages for the term instead.
                 double fee = ans.Men * SourceRate(Compositions.Levy) / 1000 * RealmType(c).LevyServiceDays / 30.0;
                 fee = Math.Min(fee, Math.Max(0, l.Treasury));
-                l.Treasury -= fee;
-                State.Countries[c].Treasury += fee;
+                PayScutage(l, c, fee);
                 gold += fee;
                 scutage++;
-                Ledger.Track("scutage", fee, c);
                 continue;
             }
             Raise(l, c, w.Id, ans, view.Paid);
@@ -1084,7 +1082,7 @@ public sealed partial class Simulation
         var country = State.Countries[k.Country];
         var h = HouseholdOf(k.Country);
         double now = h?.Establishment > 0 ? h.Establishment : h?.Men ?? 0;
-        country.Treasury -= HouseholdRecruitCost(k.Country, k.Men - now);
+        PayHouseholdBounty(k.Country, country.Capital, HouseholdRecruitCost(k.Country, k.Men - now));
         if (k.Men == 0)
         {
             CM(k.Country).KeepsHousehold = false;
@@ -1341,6 +1339,45 @@ public sealed partial class Simulation
     }
 
     // ------------------------------------------------------------------ the ledger (Chronicle.cs) and invariants
+
+    // ------------------------------------------------------------------ flows: seams for the ledger (PLAN §5.14)
+    // Every payment armies by source makes is one of these, naming who pays, who receives and why. The ledger (agent/money)
+    // routes them; until then they move gold between the stocks that exist, and say where a side has none yet.
+
+    /// <summary>A lord pays scutage instead of sending men: the lord's treasury to the crown's (coin).</summary>
+    void PayScutage(Lord l, int crown, double gold)
+    {
+        l.Treasury -= gold;
+        State.Countries[crown].Treasury += gold;
+        Ledger.Track("scutage", gold, crown);
+    }
+
+    /// <summary>
+    /// The crown pays a company (coin): the first month of a hire, arrears, a buy-off, or the month's price that takes an
+    /// unpaid enemy's company over. The crown's treasury to the company's purse.
+    /// </summary>
+    void PayCompany(int country, Company co, double gold, string ledgerKey)
+    {
+        State.Countries[country].Treasury -= gold;
+        co.Purse += gold;
+        if (ledgerKey.Length > 0) Ledger.Track(ledgerKey, gold, country);
+    }
+
+    /// <summary>
+    /// A company's month of pay as it arrives: the payer's side is the crown's army upkeep (Finance's expenses: ArmyUpkeep →
+    /// <see cref="ArmyPay"/>), charged with the realm's other costs; the company's purse receives it here.
+    /// </summary>
+    void ReceiveCompanyPay(Company co, double gold) => co.Purse += gold;
+
+    /// <summary>
+    /// The crown's bounty to men taken into its household (coin): the crown's treasury to the men of the capital's province.
+    /// No stock on the receiving side yet (the people hold no coin): the gold leaves the economy until they do.
+    /// </summary>
+    void PayHouseholdBounty(int country, int province, double gold)
+    {
+        State.Countries[country].Treasury -= gold;
+        _ = province;
+    }
 
     static readonly bool armiesLedgerKeys = RegisterArmiesLedger();
 

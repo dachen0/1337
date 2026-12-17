@@ -38,7 +38,7 @@ public abstract class MusterBusinessKind : BusinessKind
     public override Office Office => Office.Marshal;
     protected abstract string IfSilent { get; }
 
-    public static MusterRequest? Of(Simulation s, BusinessItem it) => s.State.Musters.Requests.Find(r => r.Id == it.Int(0) && r.Country == it.To);
+    public static MusterRequest? Of(Simulation s, BusinessItem it) => s.State.Musters?.Requests.Find(r => r.Id == it.Int(0) && r.Country == it.To);
 
     public override string? Invalid(Simulation s, BusinessItem it) =>
         Of(s, it) is not { } r ? "It no longer stands" : s.DescribeRequest(r).Accept.Length == 0 ? "It no longer stands" : null;

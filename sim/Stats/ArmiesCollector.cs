@@ -19,7 +19,7 @@ public sealed class ArmiesCollector : StatsCollector
 
     public override void Start(Simulation sim)
     {
-        var s = sim.State.Musters.Stats;
+        var s = sim.State.Musters?.Stats ?? new ArmyCounters(); // armies by source off: nothing to count
         start = new ArmyCounters
         {
             Summons = s.Summons, Answers = s.Answers, Refusals = s.Refusals, PaidSummons = s.PaidSummons, PaidAnswers = s.PaidAnswers,
@@ -58,7 +58,7 @@ public sealed class ArmiesCollector : StatsCollector
         double pop = 0;
         foreach (var ps in st.Provinces) foreach (var g in ps.Pops) pop += g.Size * 1000;
         double free = 0;
-        foreach (var co in st.Musters.Companies) if (co.Employer < 0) free += co.Men;
+        if (st.Musters != null) foreach (var co in st.Musters.Companies) if (co.Employer < 0) free += co.Men;
         freeMenSum += free;
         popSum += pop;
         samples++;
@@ -67,7 +67,7 @@ public sealed class ArmiesCollector : StatsCollector
 
     public override void Finish(Simulation sim, StatsResult r)
     {
-        var s = sim.State.Musters.Stats;
+        var s = sim.State.Musters?.Stats ?? new ArmyCounters();
         double all = crownMen + householdMen + lordMen + companyMen;
         string mix = all > 0 ? $"men in the field at war: crown arrayed {crownMen / all:P0}, household {householdMen / all:P0}, lords {lordMen / all:P0}, companies {companyMen / all:P0}" : "no one at war";
         r.Set("armies.crown_share", all > 0 ? (crownMen + householdMen) / all : null, mix);

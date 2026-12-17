@@ -184,14 +184,14 @@ sealed class ArmiesReport
     void Decade()
     {
         if (months == 0) return;
-        var s = sim.State.Musters.Stats;
+        var s = sim.State.Musters!.Stats;
         double all = crown + household + lord + company;
         int summons = s.Summons - last.Summons, answers = s.Answers - last.Answers;
         double owed = s.MenOwed - last.MenOwed, sent = s.MenSent - last.MenSent;
         int home = s.ContingentsHome - last.ContingentsHome;
         int terms = s.UnpaidTermsServed - last.UnpaidTermsServed, paid = s.PaidContingents - last.PaidContingents;
         int contracts = s.ContractsEnded - last.ContractsEnded;
-        var cos = sim.State.Musters.Companies;
+        var cos = sim.State.Musters!.Companies;
         Console.WriteLine($"{sim.Date.Year}: at war in the field {all / months:N0} men a month ({all / Math.Max(1, pop):P3} of the world's people): " +
                           (all > 0 ? $"crown {crown / all:P0}, household {household / all:P0}, lords {lord / all:P0}, companies {company / all:P0}" : "none"));
         var comp = sim.Data.Armies.Compositions;
