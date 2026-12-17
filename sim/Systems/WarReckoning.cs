@@ -13,9 +13,13 @@ namespace Sim;
 // (a cultural claim on our land is reckoned here, not through CulturalClaims' day cache), so the candidates inside the
 // AI's day and the council at its end weigh alike.
 
-/// <summary>The record's odds for a war: the shares won and lost, the months it lasted, and the months of the
-/// forecast's war footing it cost (its extra expenses over the forecast's extra upkeep and war garrisons a month).</summary>
-public readonly record struct WarOdds(double Win, double Lose, double Months, double Effort, double Wars, bool FromRecord);
+/// <summary>The record's odds for a war: the shares won and lost, the months it lasted, the months of the forecast's
+/// war footing it cost (its extra expenses over the forecast's extra upkeep and war garrisons a month); what a won
+/// peace took (gold in months of the loser's income, years of tribute) and what a lost one did; the war's own income
+/// a month in months of the attacker's (the war rate and plunder less what the war disrupts, in wars not lost).</summary>
+public readonly record struct WarOdds(double Win, double Lose, double Months, double Effort, double Wars, bool FromRecord,
+    double GoldWon = double.NaN, double TributeWon = double.NaN, double GoldLost = double.NaN, double TributeLost = double.NaN,
+    double WarIncome = double.NaN);
 
 public sealed partial class Simulation
 {
@@ -33,12 +37,17 @@ public sealed partial class Simulation
             double c = take switch { ProspectVerdict.Yes or ProspectVerdict.NotEvaluated => 1, ProspectVerdict.Doubtful => 0.5, _ => 0 };
             return new WarOdds(c, 0, forecastMonths, forecastMonths, 0, false);
         }
+        double P(int i) => i < pooled.Length ? pooled[i] : double.NaN;
         if (!D.WarRecord.TryGetValue(v + "/" + kind, out var own) || own.Length < 5 || own[0] <= 0)
-            return new WarOdds(pooled[1], pooled[2], pooled[3], pooled[4], pooled[0], true);
+            return new WarOdds(P(1), P(2), P(3), P(4), P(0), true, P(5), P(6), P(7), P(8), P(9));
         double n = own[0], k = Math.Max(0, D.WarRecordPrior);
-        double Mix(int i) => (n * own[i] + k * pooled[i]) / (n + k);
-        return new WarOdds(Mix(1), Mix(2), Mix(3), Mix(4), n, true);
+        double Mix(int i) => i < own.Length && i < pooled.Length ? (n * own[i] + k * pooled[i]) / (n + k) : P(i);
+        return new WarOdds(Mix(1), Mix(2), Mix(3), Mix(4), n, true, Mix(5), Mix(6), Mix(7), Mix(8), Mix(9));
     }
+
+    /// <summary>The record's ratio of what conquered land paid the crown a month, gross, per province received, to what
+    /// the forecast said a province of the aim would (war_record "land"; 1 without a record).</summary>
+    public double LandPaidShare => D.WarRecord.TryGetValue("land", out var r) && r.Length >= 2 && r[0] > 0 ? r[1] : 1;
 
     /// <summary>The record's share of the province-months a winner still held the land it took, over the ten years
     /// after the peace, by the forecast's Keep answer (1/½/0 without a record).</summary>
@@ -126,10 +135,11 @@ public sealed partial class Simulation
     /// What a lost peace would take from <paramref name="c"/> (gold; and the land, a month's net receipts): as the
     /// present AI's winner asks it (Ai.PeaceTerms), our provinces <paramref name="n"/> has a claim on (land we took from
     /// it, its record's claims, our land next to it whose people are its culture), the most valuable first, at most
-    /// max_aim_provinces and never our last; the gold left in our treasury after the war, up to peace_gold_months of our
-    /// income; tribute for max_tribute_years when nothing is left to pay with.
+    /// max_aim_provinces and never our last; gold and tribute as lost peaces have taken them (the record's months of
+    /// the loser's income, within its treasury, and years of tribute) or, without a record, the gold left in our treasury after the war up to
+    /// peace_gold_months of our income and tribute for max_tribute_years when nothing is left to pay with.
     /// </summary>
-    public (double LandMonthly, double Gold, double Tribute, int Provinces) LostPeace(int c, int n, double spent)
+    public (double LandMonthly, double Gold, double Tribute, int Provinces) LostPeace(int c, int n, double spent, in WarOdds odds)
     {
         EnsureHistory();
         var ours = ProvincesOf(c);
@@ -158,6 +168,10 @@ public sealed partial class Simulation
         }
         var country = State.Countries[c];
         double income = Math.Max(0.5, country.LastIncome);
+        // As lost peaces have taken (the record: gold in months of the loser's income, never more than its treasury;
+        // years of tribute).
+        if (!double.IsNaN(odds.GoldLost) && !double.IsNaN(odds.TributeLost))
+            return (land, Math.Min(Math.Max(0, country.Treasury), odds.GoldLost * income), odds.TributeLost * 12 * D.TributeShare * income, taken);
         double left = Math.Max(0, country.Treasury - spent);
         double gold = Math.Min(left, D.PeaceGoldMonths * income);
         double tribute = left < 1 ? D.MaxTributeYears * 12 * D.TributeShare * income : 0;
@@ -165,13 +179,19 @@ public sealed partial class Simulation
     }
 
     /// <summary>
-    /// What a won peace would bring beyond the aim's land and tribute: as the present AI's winner asks it, the gold
-    /// left in the loser's treasury up to peace_gold_months of its income, or tribute for max_tribute_years from a loser
-    /// with nothing left (not twice for a tribute aim).
+    /// What a won peace would bring beyond the aim's land and tribute: as won peaces have taken it (the record's months
+    /// of the loser's income, within its treasury, and years of tribute) or, without a record, as the present AI's winner asks it: the gold
+    /// in the loser's treasury up to peace_gold_months of its income, or tribute for max_tribute_years from a loser
+    /// with nothing (not twice for a tribute aim).
     /// </summary>
-    public (double Gold, double Tribute) WonPeace(int n, WarAimKind aim)
+    public (double Gold, double Tribute) WonPeace(int n, WarAimKind aim, in WarOdds odds)
     {
         var t = State.Countries[n];
+        // As won peaces have taken (the record: gold in months of the loser's income, never more than its treasury;
+        // years of tribute, whatever the aim: the record holds no war won for tribute alone).
+        if (!double.IsNaN(odds.GoldWon) && !double.IsNaN(odds.TributeWon))
+            return (Math.Min(Math.Max(0, t.Treasury), odds.GoldWon * Math.Max(0.5, t.LastIncome)),
+                    odds.TributeWon * 12 * D.TributeShare * Math.Max(0, t.LastIncome));
         double income = Math.Max(0.5, t.LastIncome);
         double gold = Math.Min(Math.Max(0, t.Treasury), D.PeaceGoldMonths * income);
         double tribute = gold < 1 && aim != WarAimKind.Tribute ? D.MaxTributeYears * 12 * D.TributeShare * Math.Max(0, t.LastIncome) : 0;

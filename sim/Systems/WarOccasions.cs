@@ -99,7 +99,15 @@ public sealed partial class Simulation
             }
         }
         targets.Remove(c);
-        foreach (int n in targets) OccasionsAgainst(c, n, list, inDay: false);
+        // The lords' petition needs a lord with a want of his own: none, and no target is weighed for it.
+        bool want = false;
+        if (StructuresIfAny(c) is { } cs && cs.WarParty >= STR.WillNotFightShare)
+            foreach (int id in LordsOf(c))
+            {
+                var l = State.Realm.Lords[id];
+                if (LordSqueeze(l) >= 0.05 || UnprovidedSons(l) > 0) { want = true; break; }
+            }
+        foreach (int n in targets) OccasionsAgainst(c, n, list, inDay: false, lordsWant: want);
         IdleMenOf(c, list);
         return list;
     }
@@ -108,9 +116,11 @@ public sealed partial class Simulation
     /// The occasions <paramref name="c"/> has against <paramref name="n"/>, added to <paramref name="into"/>. With
     /// <paramref name="inDay"/> (called from inside the AI's decision): only lookups the AI has already made for this
     /// pair today, or none cached for the day (a crown's claim by blood is reckoned afresh, not through the day's cache),
-    /// and the lords' answers as the weighing has just reckoned them (<paramref name="weighed"/>).
+    /// and the lords' answers as the weighing has just reckoned them (<paramref name="weighed"/>). Without
+    /// <paramref name="lordsWant"/> (no lord of the court has a want of his own: <see cref="OccasionsOf"/>) the lords'
+    /// petition is not looked for.
     /// </summary>
-    public void OccasionsAgainst(int c, int n, List<WarOccasion> into, bool inDay, WarWeighing? weighed = null)
+    public void OccasionsAgainst(int c, int n, List<WarOccasion> into, bool inDay, WarWeighing? weighed = null, bool lordsWant = true)
     {
         if (n < 0 || n >= State.Countries.Count || n == c) return;
         var tc = State.Countries[n];
@@ -180,7 +190,7 @@ public sealed partial class Simulation
         // YearlyWarParty marks as remembering that the king will not fight) backs a war on this target, in a realm whose
         // war party (reckoned on 1 January) holds will_not_fight_share of the lords' strength and whose lords back this
         // war by that share now (on a war view built afresh).
-        if (LordsOf(c).Count > 0 && StructuresIfAny(c) is { } cs && cs.WarParty >= STR.WillNotFightShare)
+        if (lordsWant && LordsOf(c).Count > 0 && StructuresIfAny(c) is { } cs && cs.WarParty >= STR.WillNotFightShare)
         {
             var lw = weighed ?? LordsAfresh(c, n);
             if (lw.Support >= STR.WillNotFightShare && lw.Lords.Exists(Petitions))

@@ -90,6 +90,9 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
         public int MonthsBooked;
         /// <summary>Provinces the attacker ceded to the other side at the peace.</summary>
         public int LostProvinces;
+        /// <summary>The attacker's and the defender's treasuries and the defender's income at the start (what a peace's
+        /// gold is drawn from, in the record).</summary>
+        public double AttackerTreasury, DefenderTreasury, DefenderIncome;
     }
 
     /// <summary>Months of receipts followed after a war's end (the forecast's ten years).</summary>
@@ -267,7 +270,16 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
             Id = w.Id, Start = w.StartDay, Attacker = w.Attacker, Defender = w.Defender, Aim = w.Aim, Justified = w.Justified,
             Rising = Simulation.IsRising(w.Aim),
         };
-        if (r.Attacker >= 0) r.Kind = s.RealmType(r.Attacker).Id;
+        if (r.Attacker >= 0)
+        {
+            r.Kind = s.RealmType(r.Attacker).Id;
+            r.AttackerTreasury = s.State.Countries[r.Attacker].Treasury;
+        }
+        if (r.Defender >= 0)
+        {
+            r.DefenderTreasury = s.State.Countries[r.Defender].Treasury;
+            r.DefenderIncome = Math.Max(0, s.State.Countries[r.Defender].LastIncome);
+        }
         open.Add(r);
         if (r.Attacker >= 0)
         {

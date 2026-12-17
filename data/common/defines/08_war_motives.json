@@ -5,5 +5,30 @@
 {
   "war_stakes_shadow": false,
   "war_council_months": 3,     // a court reviews its occasions once a season (design §2.1)
-  "war_occasion_months": 12    // an opening stands a year after the change that made it (R§1.2: the year of a ruler's death, Kokkonen and Sundell 2017)
+  "war_occasion_months": 12,   // an opening stands a year after the change that made it (R§1.2: the year of a ruler's death, Kokkonen and Sundell 2017)
+
+  // Stage 2 part 1 (sim/Systems/WarReckoning.cs): the record of the AI's wars, measured (TRIAL: generated world only).
+  "war_record_prior": 30,
+  "war_stakes_horizon": "ten_years",
+  "war_record": {
+    "Doubtful": [285, 0.512, 0.081, 18.9, 6.90, 0.293, 1.41, 0.442, 2.17],
+    "Doubtful/feudal": [93, 0.495, 0.075, 15.6, 6.72, 0.142, 1.09, 0.709, 0.00],
+    "Doubtful/fragmented": [47, 0.511, 0.149, 24.0, 10.53, 0.751, 0.83, 0.342, 1.43],
+    "Doubtful/household": [75, 0.520, 0.107, 16.0, 5.89, 0.368, 1.28, 0.423, 5.00],
+    "Doubtful/parliamentary": [70, 0.529, 0.014, 23.0, 7.94, 0.559, 2.32, 0.535, 0.00],
+    "No": [328, 0.305, 0.280, 24.1, 8.28, 0.454, 1.55, 0.657, 0.54],
+    "No/feudal": [122, 0.270, 0.270, 27.9, 6.91, 0.439, 2.27, 0.630, 0.30],
+    "No/fragmented": [76, 0.211, 0.368, 30.3, 10.90, 0.481, 0.62, 0.680, 0.36],
+    "No/household": [44, 0.409, 0.295, 16.2, 7.34, 0.420, 2.22, 0.494, 2.31],
+    "No/parliamentary": [86, 0.384, 0.209, 17.3, 9.23, 0.466, 0.91, 0.776, 0.00],
+    "Yes": [497, 0.694, 0.046, 9.6, 3.27, 0.290, 2.01, 0.427, 1.30],
+    "Yes/feudal": [112, 0.598, 0.045, 10.7, 4.57, 0.457, 2.37, 0.666, 0.00],
+    "Yes/fragmented": [85, 0.694, 0.059, 10.7, 7.29, 0.205, 2.83, 0.827, 0.00],
+    "Yes/household": [202, 0.787, 0.035, 8.2, 2.22, 0.313, 1.43, 0.152, 2.86],
+    "Yes/parliamentary": [98, 0.612, 0.061, 10.3, 6.02, 0.197, 2.32, 0.386, 1.67],
+    "keep/Doubtful": [14050, 0.977],
+    "keep/NotEvaluated": [1680, 1.000],
+    "keep/Yes": [154761, 0.969],
+    "land": [571, 0.628]
+  }
 }

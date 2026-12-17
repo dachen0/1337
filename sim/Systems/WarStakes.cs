@@ -61,11 +61,14 @@ public sealed class WarWeighing
     /// <summary>The horizon: the years of the ruler's and his heir's lives (the "reign" horizon); ten years otherwise.</summary>
     public double HorizonYears = 10;
     /// <summary>A won peace: the land's receipts net of holding it over ten years after the peace (and over the reign
-    /// horizon), the tribute the aim imposes, and the gold or tribute a beaten loser pays besides.</summary>
-    public double Land, LandReign, Tribute, Spoils;
+    /// horizon), the tribute the aim imposes, and the gold and tribute a beaten loser pays besides (the spoils).</summary>
+    public double Land, LandReign, Tribute, SpoilsGold, SpoilsTribute;
+    public double Spoils => SpoilsGold + SpoilsTribute;
     /// <summary>The war: its cost to the crown's books (recruits, and the forecast's extra upkeep and war garrisons a
-    /// month for the record's months of footing), the war rate of dues set against it (never above it), the occupation
-    /// of our border land by a winning enemy, interest on what it borrows, lords dragged in against their will.</summary>
+    /// month for the record's months of footing), its own income set against it, never above it (the war rate of dues
+    /// and plunder less what the war disrupts, as the record has it; without one, the war rate as the crown would
+    /// collect it), the occupation of our border land by a winning enemy, interest on what it borrows, lords dragged in
+    /// against their will.</summary>
     public double Campaign, WarRate, Occupation, Interest, DraggedIn;
     /// <summary>A lost peace: the land the winner would take (its net over ten years, and over the reign), our gold,
     /// tribute from an empty treasury.</summary>
@@ -230,7 +233,8 @@ public sealed partial class Simulation
         w.HorizonYears = ReignHorizonYears(c);
         int reignMonths = (int)Math.Round(Math.Max(10, w.HorizonYears) * 12);
 
-        // A won peace: the land's receipts after the peace, net of holding it, to ten years and to the reign's end.
+        // A won peace: the land's receipts after the peace (the forecast's, as conquered land has paid them: war_record
+        // "land"), net of holding it, to ten years and to the reign's end.
         double land = 0, landReign = 0;
         int after = (int)Math.Ceiling(w.WarMonths);
         if (territorial && wo.Receipts > 0)
@@ -238,21 +242,26 @@ public sealed partial class Simulation
             {
                 double since = m - after;
                 double shares = wo.AdminShare + wo.EstablishmentShare * (1 - Math.Exp(-since / Math.Max(1, D.EstablishmentRiseMonths)));
-                double net = wo.Receipts * (1 - shares) - wo.Garrison - wo.Buildings;
+                double net = wo.Receipts * LandPaidShare * (1 - shares) - wo.Garrison - wo.Buildings;
                 if (m <= 120) land += net;
                 if (m <= reignMonths) landReign += net;
             }
         w.Land = land / w.Income;
         w.LandReign = landReign / w.Income;
-        if (aim == WarAimKind.Tribute)
+        // A tribute aim's tribute: as the present AI asks it (max_tribute_years) without a record; with one, the
+        // record's years of tribute, which every won peace may bring (in the spoils).
+        if (aim == WarAimKind.Tribute && !odds.FromRecord)
             w.Tribute = D.TributeShare * Math.Max(0, State.Countries[n].LastIncome) * 12 * D.MaxTributeYears / w.Income;
-        var won = WonPeace(n, aim);
-        w.Spoils = (won.Gold + won.Tribute) / w.Income;
+        var won = WonPeace(n, aim, odds);
+        w.SpoilsGold = won.Gold / w.Income;
+        w.SpoilsTribute = won.Tribute / w.Income;
 
-        // The war: its cost as wars have cost (the record's months of the forecast's footing), the war rate set against
-        // it, a winning enemy's occupation of our border land for the war's months.
+        // The war: its cost as wars have cost (the record's months of the forecast's footing); its own income set against
+        // it, never above it (the war rate and plunder less what the war disrupts, as wars not lost have had it; without
+        // a record, the war rate as the crown would collect it); a winning enemy's occupation of our border land for the
+        // war's months.
         double gross = wo.Recruitment + (wo.ExtraUpkeep + wo.WarGarrison) * w.Effort;
-        double rate = Math.Min(WarRateAsPaid(c) * w.WarMonths, gross);
+        double rate = Math.Min((double.IsNaN(odds.WarIncome) ? WarRateAsPaid(c) : odds.WarIncome * w.Income) * w.WarMonths, gross);
         double occupation = w.LoseChance * RevenueOnTheBorder(c, n) * w.WarMonths;
         w.Campaign = gross / w.Income;
         w.WarRate = rate / w.Income;
@@ -260,7 +269,7 @@ public sealed partial class Simulation
 
         // A lost peace.
         double spent = gross - rate + occupation;
-        var lost = LostPeace(c, n, spent);
+        var lost = LostPeace(c, n, spent, odds);
         int lostAfter = Math.Max(0, 120 - after), lostAfterReign = Math.Max(0, reignMonths - after);
         w.LostLand = lost.LandMonthly * lostAfter / w.Income;
         w.LostLandReign = lost.LandMonthly * lostAfterReign / w.Income;
@@ -330,10 +339,12 @@ public sealed partial class Simulation
                 b.Add($"The land's receipts over {years} after the peace, net of holding it, × the chance of winning ({Breakdown.Num(w.WinChance, 2)}) and of keeping it ({Breakdown.Num(w.KeepChance, 2)})",
                     w.WinChance * w.KeepChance * (reign ? w.LandReign : w.Land));
             if (w.Tribute > 0) b.Add($"Tribute a peace would impose ({Breakdown.Num(D.TributeShare * 100, 0)}% of their income for {D.MaxTributeYears} years) × the chance of winning", w.WinChance * w.Tribute);
-            if (w.Spoils > 0) b.Add("Their gold, or tribute from an empty treasury, a won peace would take × the chance of winning", w.WinChance * w.Spoils);
+            if (w.Spoils > 0) b.Add("The gold and tribute a won peace takes besides, as won peaces have taken them, × the chance of winning", w.WinChance * w.Spoils);
             if (!territorial && aim != WarAimKind.Tribute) b.Note($"{AimName(aim)}: what it brings the crown beyond money is not counted in this build");
             b.Add($"The war: recruits and {w.Effort:F1} months of the forecast's war footing (as such wars have cost)", -w.Campaign);
-            if (w.WarRate > 0) b.Add($"The lords' war rate of dues over {w.WarMonths:F0} months (never above the war's cost)", w.WarRate);
+            if (w.WarRate != 0) b.Add(odds.FromRecord && !double.IsNaN(odds.WarIncome)
+                    ? $"The war's own income over {w.WarMonths:F0} months, as such wars have had it: the war rate and plunder less what the war disrupts (never above its cost)"
+                    : $"The lords' war rate of dues over {w.WarMonths:F0} months (never above the war's cost)", w.WarRate);
             if (w.Occupation > 0) b.Add($"Our land on their border occupied if we lose, for {w.WarMonths:F0} months × the chance of losing", -w.Occupation);
             if (w.LoseChance > 0)
             {

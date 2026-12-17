@@ -6,8 +6,9 @@ namespace Sim;
 // a season each court lists its occasions; at peace and under no overlord it weighs a target when an occasion against
 // it is new since its last council: an opening, or a standing occasion that began to hold (a claim by blood from the
 // later of the two reigns, a claim from the cession that put the land in the target's hands, the lords' petition from
-// the war party's reckoning on 1 January). Each is weighed once, when it comes: no yearly sweep. Every day it reads is
-// in the state, so a loaded game holds the same councils and weighs the same targets.
+// the first 1 January its war party held its share in the present years of peace). Each is weighed once, when it comes:
+// no yearly sweep. Every day it reads is in the state, so a loaded game holds the same councils and weighs the same
+// targets.
 
 public sealed partial class Simulation
 {
@@ -93,7 +94,8 @@ public sealed partial class Simulation
 
     /// <summary>The day a standing occasion began to hold, read from the state: a claim by blood from the later of the
     /// two rulers' accessions; a claim on land from the latest cession that put any of its provinces in the target's
-    /// hands (the game's first day if none); the lords' petition from the war party's reckoning, this year's 1 January.</summary>
+    /// hands (the game's first day if none); the lords' petition from the 1 January on which the war party, reckoned
+    /// yearly, first held its share in the present run of years at peace (<c>WarPartyYears</c>).</summary>
     int StandingSince(WarOccasionKind kind, int c, int n, int[] provinces)
     {
         switch (kind)
@@ -109,7 +111,9 @@ public sealed partial class Simulation
                     if (cs[i].To == n && Array.IndexOf(provinces, cs[i].Province) >= 0) { day = Math.Max(day, cs[i].Day); break; }
                 return day;
             case WarOccasionKind.LordsPetition:
-                return State.Day / 365 * 365;
+                // The war party is reckoned on 1 January; WarPartyYears counts the years at peace it has held the share.
+                int years = StructuresIfAny(c)?.WarPartyYears ?? 0;
+                return State.Day / 365 * 365 - Math.Max(0, years - 1) * 365;
             default:
                 return -1;
         }

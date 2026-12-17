@@ -84,6 +84,13 @@ public class WarStakesTests
         Assert.NotEmpty(log.Councils);
         Assert.NotEmpty(log.Decisions);
         Assert.DoesNotContain("WarStakes", SaveGame.Serialize(on));
+        // Stage 2: the war's own income is set against its cost, never above it; the record's chances are chances.
+        foreach (var ww in log.Councils.SelectMany(c => c.Weighed).Concat(log.Decisions.SelectMany(d => d.Candidates.Select(k => k.Weighing))))
+        {
+            Assert.True(ww.WarRate <= ww.Campaign + 1e-9);
+            Assert.InRange(ww.WinChance + ww.LoseChance, 0, 1 + 1e-9);
+            Assert.True(ww.HorizonYears > 0);
+        }
         output.WriteLine($"seed {seed}: {log.Councils.Count} councils, {log.Councils.Sum(c => c.Occasions.Count)} occasions, " +
                          $"{log.Councils.Sum(c => c.Weighed.Count)} weighed; {log.Decisions.Count} decisions, {log.Decisions.Sum(d => d.Candidates.Count)} candidates");
     }
@@ -222,6 +229,76 @@ public class WarStakesTests
         var k0 = d0.Candidates[0];
         var again = s.WeighWar(d0.Country, k0.Target, k0.Aim, k0.Provinces, explain: true);
         double sum = again.Crown!.Lines.Where(l => l.Kind == Breakdown.Kind.Add).Sum(l => l.Value);
-        Assert.Equal(again.Stake, sum, 6);
+        Assert.Equal(s.D.WarStakesHorizon == "reign" ? again.StakeReign : again.Stake, sum, 6);
+    }
+
+    // ------------------------------------------------------------------ stage 2 part 1: the record and the cost of defeat
+
+    /// <summary>
+    /// Stage 2: the chance of winning and losing comes from the record by the forecast's answer and the kind of realm,
+    /// a kind's own record drawn toward its answer's by war_record_prior wars; a kind with no record reads its answer's;
+    /// no record at all reads stage 1's 1, ½, 0 and never lost.
+    /// </summary>
+    [Fact]
+    public void TheRecordDrawsAKindTowardItsAnswer()
+    {
+        var data = GameData.Load(WorldFixture.WithDefines(w.Source, """
+            { "war_stakes_shadow": true, "war_record_prior": 30,
+              "war_record": { "Yes": [100, 0.7, 0.1, 10, 6], "Yes/feudal": [10, 0.3, 0.4, 20, 12], "keep/Yes": [500, 0.9] } }
+            """));
+        var s = Simulation.NewGame(data, 1);
+        var feudal = s.OddsOf(ProspectVerdict.Yes, "feudal", 11);
+        Assert.True(feudal.FromRecord);
+        Assert.Equal((10 * 0.3 + 30 * 0.7) / 40, feudal.Win, 9);
+        Assert.Equal((10 * 0.4 + 30 * 0.1) / 40, feudal.Lose, 9);
+        Assert.Equal((10 * 20 + 30 * 10) / 40.0, feudal.Months, 9);
+        Assert.Equal((10 * 12 + 30 * 6) / 40.0, feudal.Effort, 9);
+        var other = s.OddsOf(ProspectVerdict.Yes, "household", 11);
+        Assert.Equal(0.7, other.Win, 9);
+        Assert.Equal(6, other.Effort, 9);
+        Assert.Equal(0.9, s.KeepShareOf(ProspectVerdict.Yes), 9);
+        var none = s.OddsOf(ProspectVerdict.Doubtful, "feudal", 11);
+        Assert.False(none.FromRecord);
+        Assert.Equal(0.5, none.Win);
+        Assert.Equal(0, none.Lose);
+        Assert.Equal(11, none.Effort);
+    }
+
+    /// <summary>
+    /// Stage 2, the cost of defeat: the same war weighed with a record where such wars are never lost and with one where
+    /// half of them are. The stake falls by what a lost peace takes and the occupation of our border land, each times the
+    /// chance of losing, and the interest on what they add to the debt; nothing else moves.
+    /// </summary>
+    [Fact]
+    public void AWarThatMayBeLostWeighsWhatALostPeaceTakes()
+    {
+        WarWeighing Weigh(string lose)
+        {
+            string row = $"[100, 0.4, {lose}, 12, 8]";
+            var data = GameData.Load(WorldFixture.WithDefines(w.Source,
+                "{ \"war_stakes_shadow\": true, \"war_record\": { \"Yes\": " + row + ", \"Doubtful\": " + row + ", \"No\": " + row + " } }"));
+            var s = Simulation.NewGame(data, 3);
+            for (int i = 0; i < 200; i++) s.Tick();
+            bool Fit(int x, int n) => s.State.Countries[n].Alive && s.CannotDeclareWar(x, n) == null && s.RevenueOnTheBorder(x, n) > 0;
+            int c = Enumerable.Range(0, s.State.Countries.Count).First(x => s.State.Countries[x].Alive && s.WarsOf(x).Count == 0 && s.Neighbours(x).Any(n => Fit(x, n)));
+            int n = s.Neighbours(c).First(n => Fit(c, n));
+            var (aim, provinces) = s.SuggestAim(c, n);
+            return s.WeighWar(c, n, aim, provinces, explain: false);
+        }
+        var never = Weigh("0");
+        var half = Weigh("0.5");
+        Assert.Equal(0, never.LoseChance);
+        Assert.Equal(0.5, half.LoseChance);
+        Assert.True(half.Occupation > 0);
+        Assert.Equal(never.Campaign, half.Campaign, 9);
+        Assert.Equal(never.WarRate, half.WarRate, 9);
+        Assert.Equal(never.Land, half.Land, 9);
+        Assert.Equal(never.Spoils, half.Spoils, 9);
+        Assert.Equal(never.WillNotFight, half.WillNotFight, 9);
+        double defeat = 0.5 * (half.LostLand + half.LostGold + half.LostTribute) + half.Occupation + (half.Interest - never.Interest);
+        Assert.Equal(never.Stake - defeat, half.Stake, 9);
+        Assert.True(half.Stake < never.Stake);
+        output.WriteLine($"never lost {never.Stake:F2}, lost half the time {half.Stake:F2}: lost land {half.LostLand:F2}, gold {half.LostGold:F2}, tribute {half.LostTribute:F2}, occupation {half.Occupation:F2} months");
     }
 }
+
