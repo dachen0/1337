@@ -180,7 +180,7 @@ public sealed partial class Simulation
             foreach (var o in kinds) if (o.Index != s && o.Index != b.Index) others += farm[o.Index];
             double take = Math.Min(want, others);
             if (take <= 1e-12) continue;
-            foreach (var o in kinds) if (o.Index != s && o.Index != b.Index) farm[o.Index] -= farm[o.Index] * take / others;
+            foreach (var o in kinds) if (o.Index != s && o.Index != b.Index) farm[o.Index] = Math.Max(0, farm[o.Index] * (1 - take / others));
             farm[s] += take;
         }
         foreach (var b in kinds)
@@ -270,7 +270,7 @@ public sealed partial class Simulation
             double lu = 0;
             for (int i = 0; i < k; i++) lu += t[i] * Data.Beasts[i].Lu;
             double scale = lu > 1e-12 ? pr.Herd[p] / lu : 0;
-            for (int i = 0; i < k; i++) b[p * k + i] = t[i] * scale;
+            for (int i = 0; i < k; i++) b[p * k + i] = Math.Max(0, t[i] * scale);
             hb[p * 6 + 3] = Math.Min(1, DraughtCover(p));
             hb[p * 6 + 4] = GrainPrice(p); hb[p * 6 + 5] = WoolPrice(p);
         }
