@@ -491,6 +491,7 @@ public sealed partial class Simulation
             if (mm.WearRate > 0) LedgerWear(1 - Math.Pow(1 - mm.WearRate, 1 / 12.0));
             MoneyGresham();
             LedgerCarry();
+            CoinlessMetalOut(); // wealth (WealthWeight.cs): metal by weight leaves where coin is not used; off without the bands
             var before = RealmLevelsNow();
             LedgerRatios();
             LedgerMonthEnd();

@@ -62,6 +62,17 @@ public sealed class FarmingWhere
     public double? LonMin, LonMax;
     /// <summary>Only where the harvest's geography says the land is watered by a river's flood (Irrigated: desert or steppe on a large river).</summary>
     public bool? Irrigated;
+    /// <summary>Relief (geography's rough, the spread of heights) at least this: the highland valleys and slopes.</summary>
+    public double RoughMin;
+    /// <summary>Growing degree-days above 10 °C at least this (from the mean and the yearly range: Production.cs DegreeDays).</summary>
+    public double GddMin;
+    /// <summary>
+    /// What the province's people must hold for the block to match (common/crops; ProductionCrops.cs): any of
+    /// <see cref="Crops"/>, all of <see cref="Needs"/>, none of <see cref="Without"/>. Empty: no condition.
+    /// </summary>
+    public List<string> Crops = new(), Needs = new(), Without = new();
+    /// <summary>The masks of <see cref="Crops"/>, <see cref="Needs"/> and <see cref="Without"/> (common/crops indices; set at load).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public ulong CropsMask, NeedsMask, WithoutMask;
 }
 
 /// <summary>A farming system (data/common/farming; design §2). Levels in rations a hectare a year, days a hectare a year.</summary>
@@ -89,6 +100,13 @@ public sealed class FarmingSystemDef : Def
     public List<FarmingWhere> Where = new();
     /// <summary>Never assigned from geography: only a world's farming map names it (or works, stage P3, make its land).</summary>
     public bool OverrideOnly;
+    /// <summary>
+    /// What the province's people must hold for the system to be theirs (common/crops; ProductionCrops.cs): any of
+    /// <see cref="Crops"/> (its staples) and all of <see cref="Needs"/> (the plough, the early rice). Empty: no condition.
+    /// </summary>
+    public List<string> Crops = new(), Needs = new();
+    /// <summary>The masks of <see cref="Crops"/> and <see cref="Needs"/> (common/crops indices; set at load).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public ulong CropsMask, NeedsMask;
     /// <summary>Gross rations a hectare of the class a year at customary days, normal soil, 1337's technique, normal weather (fallow included).</summary>
     public double Level;
     /// <summary>Customary labour-days a hectare a year.</summary>
@@ -147,6 +165,7 @@ public sealed partial class GameData
     void LoadProduction(IDataSource src, List<string> errors)
     {
         LoadRegistry(src, "common/farming", FarmingSystems, errors);
+        LoadCrops(src, errors); // what peoples hold (CropDefs.cs), before the world's crops records
         var d = Defines;
         void Need(bool ok, string what) { if (!ok) errors.Add("common/defines (production): " + what); }
         Need(d.ProductionDaysAHand > 0, "production_days_a_hand must be above zero");
@@ -163,7 +182,7 @@ public sealed partial class GameData
         {
             string at = $"common/farming: system '{s.Id}'";
             void Bad(bool ok, string what) { if (!ok) errors.Add($"{at}: {what}"); }
-            Bad(s.Kind is "crop" or "grass" or "forage", "kind must be crop, grass or forage");
+            Bad(s.Kind is "crop" or "grass" or "forage" or "fish", "kind must be crop, grass, forage or fish");
             Bad(s.Stock >= 0 && s.Increase is >= 0 and <= 1, "stock must be zero or more and increase a share");
             foreach (var (g, v) in s.Goods) Bad(Goods.IndexOf(g) >= 0 && v >= 0, $"goods: unknown good '{g}' or a negative amount");
             if (s.Kind == "grass" && s.Where.Count == 0 && !s.OverrideOnly) grassAll = true;
@@ -180,9 +199,9 @@ public sealed partial class GameData
             foreach (var w in s.Where)
                 foreach (var c in w.Climates) Bad(Climates.Ids.Contains(c), $"unknown climate '{c}'");
             foreach (var n in numbers) Bad(s.Sources.ContainsKey(n), $"no source for '{n}' (every number has its source and confidence)");
-            if (s.Kind == "crop" && s.Water == "rain_fed" && s.Where.Count == 0 && !s.OverrideOnly) catchAll = true;
+            if ((s.Kind == "crop" && s.Water == "rain_fed" || s.Kind == "forage") && s.Where.Count == 0 && !s.OverrideOnly) catchAll = true;
         }
-        if (FarmingSystems.Count > 0 && !catchAll) errors.Add("common/farming: no rain-fed crop system without conditions (every province needs a rain-fed system)");
+        if (FarmingSystems.Count > 0 && !catchAll) errors.Add("common/farming: no rain-fed crop or forage system without conditions (every province needs a rain-fed system)");
         if (d.ProductionPastoral && FarmingSystems.Count > 0 && !grassAll) errors.Add("common/farming: production_pastoral is on and no grass system is without conditions (every province needs one)");
         if (d.ProductionCrops && FarmingSystems.Count == 0) errors.Add("common/farming: production_crops is on and no farming system is defined");
 
@@ -197,9 +216,11 @@ public sealed partial class GameData
                 using var doc = JsonDocument.Parse(src.ReadText(cropsPath), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
                 foreach (var e in doc.RootElement.EnumerateObject())
                 {
-                    if (e.Value.ValueKind != JsonValueKind.Object || !e.Value.TryGetProperty("farming", out var f) || f.ValueKind != JsonValueKind.String) continue;
-                    string id = f.GetString()!;
+                    if (e.Value.ValueKind != JsonValueKind.Object) continue;
                     if (!int.TryParse(e.Name, out int p) || p < 0 || p >= Map.Count) { errors.Add($"{src.Origin(cropsPath)}: no province '{e.Name}'"); continue; }
+                    ReadCropsRecord(p, e.Value); // what its people held (CropDefs.cs)
+                    if (!e.Value.TryGetProperty("farming", out var f) || f.ValueKind != JsonValueKind.String) continue;
+                    string id = f.GetString()!;
                     int s = FarmingSystems.IndexOf(id);
                     if (s < 0 || FarmingSystems[s].Kind != "crop") { FarmingUnknown[id] = FarmingUnknown.GetValueOrDefault(id) + 1; continue; }
                     FarmingOverride[p] = s;

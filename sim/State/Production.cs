@@ -27,6 +27,11 @@ public sealed class ProductionState
     /// holder or the crown: one record a province and creditor, added to at each advance. Wealth settles them (not yet).
     /// </summary>
     public List<SeedAdvance> Advances = new();
+    /// <summary>
+    /// Per province × crop (common/crops index; stage P1c, ProductionCrops.cs): the share of the province's farms that grow
+    /// it, 1 for what was held in 1337; held at production_crop_held. Empty in a game saved before P1c: 1337's at the first use.
+    /// </summary>
+    public double[] CropShare = Array.Empty<double>();
 }
 
 /// <summary>Seed owed in kind by a province's farming households (thousands of rations) to its creditor.</summary>

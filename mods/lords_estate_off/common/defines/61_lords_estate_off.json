@@ -1,0 +1,4 @@
+// Lords' household as a fixed share of income (W1's first build), for comparison with living to one's estate.
+{
+  "lords_live_to_estate": false
+}

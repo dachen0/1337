@@ -79,7 +79,7 @@ public class ReviewWave3Tests
     /// the next day (<c>Epidemics.Own.Stream</c>). Here: harbours finished in coastal provinces that were not ports, and
     /// each province's roads compared with a loaded copy's.
     /// </summary>
-    [Fact(Skip = "review wave 3: finding 2, open")]
+    [Fact]
     public void RoadsAfterAHarbourIsBuiltMatchALoadedGame()
     {
         var data = Fictional;
@@ -161,7 +161,7 @@ public class ReviewWave3Tests
     /// world, seed 1: two lordships (one escheated, one whose lord was crowned) hold 37.6 of metal from 1 February 1337
     /// to the end of a 30-year run.
     /// </summary>
-    [Fact(Skip = "review wave 3: finding 5, open")]
+    [Fact]
     public void NoChestIsOpenedForALordshipThatHadAlreadyEnded()
     {
         var sim = Simulation.NewGame(FictionalLedger, 1);
