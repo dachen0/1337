@@ -445,7 +445,7 @@ public class CommitmentTests
     [Fact]
     public void OneWeighingForEveryAnswer()
     {
-        var sim = Simulation.NewGame(w.Data, 4);
+        var sim = Simulation.NewGame(w.Data, 5); // 5 since the structures: seed 4 has no war in its first three years
         int checkedOffers = 0;
         for (int d = 0; d < 3 * 365; d++)
         {
