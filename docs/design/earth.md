@@ -90,7 +90,8 @@ polity only by a fixed tag.
 - south: OTT the Ottomans, KAR Karaman, MAM the Mamluks, MAR the Marinids, TLE Tlemcen, HAF the Hafsids, MAL Mali,
   ETH Ethiopia, MKR Makuria, YEM the Rasulids, JAL the Jalayirids, CHO the Chobanids, INJ the Injuids, MUZ the
   Muzaffarids, KRT the Kartids, CHA the Chagatai khanate, DEL Delhi, CYP Cyprus, KNI the Knights of Rhodes, ARM
-  Cilician Armenia.
+  Cilician Armenia, IFA Ifat (added by the reconciliation of December 2026: africa_south's places and its
+  `zeila_caravans` record refer to it).
 
 The Holy Roman Empire is not a polity: its members are polities with `"empire": true` and the emperor is one of
 them. The same goes for other loose hierarchies. Use `overlord` only where a service or appointment relationship
@@ -170,7 +171,9 @@ globe, and a region without a gazetteer loads as a placeholder).
 - **india**: the subcontinent east of 75°E (the stage-1 south region holds the Indus, Gujarat and the western
   Deccan), with Delhi itself and the Ganges plain, Bengal, Orissa, the Deccan and the south, Nepal and the
   Himalayan states, Assam, Ceylon and the Maldives. Fixed tags: VIJ Vijayanagara, HOY the Hoysalas, MDR the Madurai
-  sultanate, ODR Orissa (the Eastern Gangas), NEP Nepal (the Mallas), SIN the Sinhalese kingdom, JAF Jaffna. (ODR and
+  sultanate, ODR Orissa (the Eastern Gangas), NEP Nepal (the Mallas), SIN the Sinhalese kingdom, JAF Jaffna, KHS the
+  Khasa Malla kingdom (Ya-rtse with Purang: inner_asia's Purang places are KHS's since the reconciliation of
+  December 2026, which folded inner_asia's PUR into it). (ODR and
   SIN were ORI and SNH until the gazetteer landed: those two are held by Oriel in the west region and the Sanhaja in
   the south, and a tag already in use keeps its holder, so that no existing world's tags move.) DEL
   Delhi stays defined by the south region: india adds its places and its governors east of 75°E as lordships.
@@ -250,10 +253,11 @@ the figure is a world setting that can be changed without touching the places.
 - **north_america**: north of the Mesoamerican frontier: the Mississippian towns and chiefdoms, the Pueblo
   country after the great drought, the Northwest Coast, the Plains before the horse, the Eastern Woodlands, the
   Arctic (the Thule Inuit) and the Norse settlements in Greenland (places of the Norwegian crown, tag NOR, which
-  the west region defines).
+  the centre region defines).
 - **mesoamerica**: central Mexico (the Tepanecs of Azcapotzalco, Culhuacan, Texcoco, the Mexica newly settled at
   Tenochtitlan), the Tarascans, the Mixtec and Zapotec kingdoms, the Maya of Yucatán under Mayapan and of the
-  highlands, Central America to Panama, and the Caribbean's chiefdoms.
+  highlands, Central America to Panama, and the Caribbean's chiefdoms. Fixed tags: CLN Culiacán, AZT Aztatlán
+  (north_america's `paquime_aztatlan` record refers to them).
 - **south_america**: Chimor on the north coast of Peru, the small kingdom at Cusco and its neighbours, the
   Aymara kingdoms round Lake Titicaca, the coast valleys, the Muisca, the Amazon and Orinoco peoples, the coast
   of Brazil, the Mapuche and the far south.

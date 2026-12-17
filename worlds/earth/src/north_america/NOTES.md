@@ -245,7 +245,7 @@ the Lake Cahuilla fish traps. **Irrigation**: the hay-field channels at Garðar 
   counted on strings (the Chumash bead-makers of Limuw) [read]. North-west California, the coast and The Dalles used
   dentalium. The Norse reckoned in ells of wadmal and paid their dues in walrus ivory. Everywhere else is "no money".
   Wampum is 17th-c. [read].
-- **Crops and animals**: maize, beans and squash with sunflower and the old Eastern crops (`maize_and_beans`, 90
+- **Crops and animals**: maize, beans and squash with sunflower and the old Eastern crops (`maize_beans`, 90
   regions); canal maize and cotton for the Hohokam and Paquimé (`irrigated_valley`, 3 regions). The only domestic
   animals are the dog, the turkey in the Southwest and Paquimé, and the scarlet macaw bred at Paquimé. The Norse kept
   cattle, sheep, goats and a few horses. The 102 forager regions and the Norse pastoral regions have no `farming`
@@ -357,3 +357,19 @@ anchor where a people lived:
 The totals by area are the same as before, apart from 5,000 moved from the Plateau to California. The resources file
 now has a crop record for every region, an empty one for the two uninhabited ones (Bermuda and the Pribilofs), since
 the assembler asks for one. I restored the files the run wrote outside this folder with `git checkout`.
+
+## Reconciliation (December 2026)
+
+Changes made by the reconciliation pass over all thirteen gazetteers (the full list, with what needs code and the
+owner, is `worlds/earth/src/RECONCILE.md`). Shared cultures and religions now carry `"home"`: the region whose
+people or adherents were most of them, whose definition every other copy repeats word for word.
+
+- `paquime_aztatlan` (trade, uncertain) added between CSG and mesoamerica's CLN and AZT, as the open point asked.
+  Sources: Wikipedia, Paquimé [read, December 2026] (copper bells and ornaments, marine shell beads, scarlet macaws
+  bred from Mesoamerican stock); Whalen and Minnis 2001 and Kelley 2000 [memory].
+- Clarión is in mesoamerica's file beside Socorro.
+- Farming id `maize_and_beans` renamed `maize_beans` (production's list).
+- `pame` (mesoamerica) and `siberian_yupik` (northeast) gain `home` here.
+- Types: the Mississippian paramount chiefdoms as `circle` are kept. The paramount took food and labour (mound
+  building) through the village heads, which is orders.md's test; the Hohokam canal communities under councils are
+  the weakest fit, and are kept as written.

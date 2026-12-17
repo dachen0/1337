@@ -914,3 +914,16 @@ Natural Earth name check: 226 places match a populated place by name; 1 of them 
 0 errors, 0 warnings
 ```
 
+## Reconciliation (December 2026)
+
+Changes made by the reconciliation pass over all thirteen gazetteers (the full list, with what needs code and the
+owner, is `worlds/earth/src/RECONCILE.md`). Shared cultures and religions now carry `"home"`: the region whose
+people or adherents were most of them, whose definition every other copy repeats word for word.
+
+- `SMP` is now used by india's `coromandel_trade`, which had named centre's `PAS` (Passau).
+- Shared ids conformed to their home: `hindu` repeats india's (name "Hindu", group `dharmic` like the south and india
+  files, not `hindu`), `mahayana` china's (its name now covers the Vietnamese sangha), `gujarati`, `hadrami` and
+  `persian` south's colours, `hokkien` china's name, `naga` and `tamil` india's. This file is the home of `theravada`,
+  `tai_folk`, `tai_lue`, `hill_animist`, `shan`, `kachin` and `palaung`.
+- New Guinea's western fringe (this file's coast to Milne Bay, the interior beyond about 80 km dropped, Torres Strait
+  left out) is for the oceania author to check; RECONCILE.md lists it.

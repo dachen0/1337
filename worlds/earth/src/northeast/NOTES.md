@@ -572,3 +572,18 @@ generates outside this folder were restored afterwards.
   96 data errors ("kind must be lay, church, town, order or league"). 79 of the others are china's `appanage`,
   `native` and `command` lordships. The kinds are those bureaucracy.md defines; the world loader's check has not
   learnt them yet. That is a code change, not a data one.
+
+## Reconciliation (December 2026)
+
+Changes made by the reconciliation pass over all thirteen gazetteers (the full list, with what needs code and the
+owner, is `worlds/earth/src/RECONCILE.md`). Shared cultures and religions now carry `"home"`: the region whose
+people or adherents were most of them, whose definition every other copy repeats word for word.
+
+- `korean_buddhist` is merged into china's `mahayana` (191 places and GRY), as this file's open points invited:
+  Goryeo's Seon, Cheontae and Hwaeom are the Korean branches of Chan, Tiantai and Huayan (Wikipedia, Korean Buddhism
+  [read, December 2026]). `japanese_buddhist` stays (the author's call: the kami cults are part of it).
+- The proposed fixes to china's `yuan_goryeo` (hostages to about January 1337, the King of Shen, the Tamna, pasture
+  and falconry offices, GOR to GRY, Chungsuk in Goryeo on the day) are made in china's file.
+- Shared ids conformed to their home: `even`, `evenk`, `yukaghir` and `siberian_shamanism` repeat inner_asia's
+  (names "Even (Lamut)", "Evenk (Tungus)", "Tungus, Yukaghir and Yeniseian shamanism", inner_asia's colours);
+  `mongol` takes inner_asia's colour. This file is the home of `jurchen`, `korean` and `siberian_yupik`.

@@ -1,0 +1,39 @@
+// Corrections to the four stage-1 regions (west, centre, south, east) that the reconciliation of December 2026 found
+// but did not make: those files are frozen, and an edit there would change the built stage-1 world (worlds/earth),
+// which must stay byte-identical. NOTHING READS THIS FILE YET (it sits beside the region folders, which are the only
+// thing Gazetteer.Load reads). Proposed use, for the map's owner: a world built from all regions (the globe) applies
+// these after loading the regions; the stage-1 world does not. See worlds/earth/src/RECONCILE.md.
+// Each entry: the region and file, the record ("tag" for polities, "id" for lordships and wars records), the field,
+// the value now ("from"), the value proposed ("to"), the regions that asked, and the source.
+[
+  {"region": "south", "file": "polities_1337.json", "tag": "DEL", "field": "capital", "from": "Lahore", "to": "Delhi",
+   "asked_by": ["india"],
+   "why": "Lahore was the stand-in while Delhi was off the stage-1 map; Delhi is now a city of the india region with owner DEL. The court had come back to Delhi from Daulatabad in 1334-35.",
+   "source": "Wikipedia, Muhammad bin Tughluq [read, December 2026], citing Satish Chandra, Medieval India (1997) pp. 101-102 (return 1335) and (2004) p. 105 (Ibn Battuta at Delhi from 1334); india NOTES (P. Jackson, The Delhi Sultanate, 1999 [memory])"},
+  {"region": "south", "file": "lordships_1337.json", "id": "del_deccan", "field": "seat", "from": "Nasik", "to": "Daulatabad (Deogir)",
+   "asked_by": ["india"],
+   "why": "Nasik was the in-map stand-in; Daulatabad (Deogir) is a city of the india region with owner DEL and lordship del_deccan. Qutlugh Khan governed the Deccan from it.",
+   "source": "south's own lordship note; india NOTES"},
+  {"region": "south", "file": "polities_1337.json", "tag": "CHA", "field": "capital", "from": "Qarshi (Nasaf)", "to": "Almaliq",
+   "asked_by": ["inner_asia"],
+   "why": "After Tarmashirin's fall (1334) the khans Buzan and Changshi ruled from the Ili. Almaliq is a city of the inner_asia region with owner CHA, marked court_stop. Qarshi was the stand-in while Almaliq (80.6 E) was off the stage-1 map.",
+   "source": "inner_asia NOTES (the Franciscan see at Almaliq, Benedict XII's letter of 1338 to Changshi, the friars killed there in 1339; Biran, Barthold [memory])"},
+  {"region": "south", "file": "polities_1337.json", "tag": "CHA", "field": "succession", "from": "tanistry", "to": "lineage",
+   "lineage": {"descent": "agnatic", "ancestor": "Du'a, of Chagatai's line", "depth": 3, "electors": "lords", "houses": ["line of Du'a", "Ali Sultan's line (Ögedeid pretender)"]},
+   "asked_by": ["inner_asia"],
+   "why": "orders.md replaces tanistry with lineage (agnatic, depth 3); for Chinggisid houses the electors are the lords (here the Dughlat, Barlas, Jalayir, Qa'uchin and Arlat emirs). Every khan of 1306-1343 came from Du'a's sons and grandsons.",
+   "source": "docs/design/orders.md (succession table); inner_asia NOTES"},
+  {"region": "east", "file": "polities_1337.json", "tag": "GOL", "field": "succession", "from": "tanistry", "to": "lineage",
+   "lineage": {"descent": "agnatic", "ancestor": "Jochi, through Batu", "depth": 3, "electors": "lords", "houses": ["Batuids"]},
+   "asked_by": ["inner_asia"],
+   "why": "As for CHA: a Chinggisid house under orders.md's lineage. Özbeg's sons Tini Beg and Jani Beg follow him (east's own ruler record).",
+   "source": "docs/design/orders.md; east's GOL ruler record"},
+  {"region": "south", "file": "polities_1337.json", "tag": "ETH", "field": "court", "from": null, "to": {"fixed": false, "circuit": ["Tegulet"]},
+   "asked_by": ["africa_south"],
+   "why": "Amda Seyon's court moved in camps; Tegulet in Shewa (africa_south's place, marked court_stop) was its best-known residence. The capital Amba Geshen is south's stand-in and can stay as the royal prison-mountain; only the circuit is added.",
+   "source": "africa_south NOTES (Taddesse Tamrat, Church and State in Ethiopia, 1972 [memory])"},
+  {"region": "south", "file": "wars_1337.json", "id": "delhi_revolts", "field": "notes", "from": "Ma'bar, Bengal and Vijayanagara 'outside the map'", "to": "name MDR, the Bengal lordships and VIJ (all in the india region)",
+   "asked_by": ["india"],
+   "why": "The places are now on the map; the text only is out of date.",
+   "source": "india NOTES"}
+]
