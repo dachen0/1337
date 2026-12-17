@@ -295,12 +295,25 @@ nobles and town militias as well), and guns bought abroad cost 1 gold a regiment
   whenever a depth changes (the yearly step, losses, masters arriving), ownership or a capital changes. Modifier keys
   are found by reference, so a hook that does not apply costs a pointer lookup. Saved know-how is matched to the data
   by id, so adding or removing a modded practice does not shift depths.
-- **Cost.** Final merged build (sea, diplomacy round two), four seeds of 100 years side by side with
-  `--mods know_how_off` and the plague started on day one in both (`--outbreak great_plague:1200`, so the two
-  histories keep the same people): 1,151 against 1,101 seconds, +4.5%. Left to its own timing the plague comes
-  decades later in some seeds with know-how and earlier in others (seeds 1–4: years 25, 38, 1, 31 against 4, 11, 1,
-  4), and a world that keeps its people longer is slower in every system: unaligned runs give +7% to +22%. The
-  system's own sections are about 2% (the yearly step 14–25 ms). Before the caches it was +19%.
+- **Cost, December merge.** `run --profile`, side by side with `--mods know_how_off`, the plague started on the
+  first day in both:
+
+  | world and run | with know-how | without | cost |
+  |---|---|---|---|
+  | fictional, four seeds × 100 years | 772 s | 720 s | +7.3% |
+  | fictional, four seeds × 40 years (the plague decades weigh more) | | | +6.7% and +8.0% in two pairs |
+  | earth, seed 1 × 20 years | 60.4 s | 57.4 s | +5.2% (+5.3% in a second pair) |
+
+  The system's own sections are 2.1–2.9%. The rest is the hooks: monthly economy +8–13%, the lords' accounts
+  +12–13%. The machine was shared with other agents' runs, so a pair varies by a couple of points.
+
+  Two changes in this round:
+  - A depth change in one place (masters arriving, a place's own losses) dropped every cached value on the map on
+    about 21 days a year. Now it drops only that place's values, unless an effect reads its neighbours ("use").
+  - The key and job-label lookups have a direct-mapped table in front of them.
+
+  Together these took the 40-year pairs from +9–10% to +7–8%. The state hashes are identical with and without
+  them. At the previous merge it was +4.5% (100 years, a quieter machine). Before the caches it was +19%.
 - **Personal rule.** §5.8 says a ruler's ability should weigh less where administration is deep. Ruler modifiers
   could be scaled by administration depth at the court, but that hook belongs to the realm owner.
 - **Effects not yet modelled:**
