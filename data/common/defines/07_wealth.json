@@ -40,5 +40,34 @@
   // A band keeps three months of its purchases in coin before it lends or buys land (money_months, 01_finance.json);
   // coin above it goes on goods and stock at the market within the same span (design §3.4: saving goes to stock and
   // land, coin last; W2 keeps the stock). The span is the reserve's own, not a measured rate [assumption].
-  "band_reserve_months": 3
+  "band_reserve_months": 3,
+
+  // Lords live to their estate (WealthLords.cs). The household grew to the income and the rank: a lord's standing among
+  // his peers and his hold on his men were shown by the size of his household, livery, table, building and gifts
+  // (Dyer, Standards of Living, ch. 2-3, chapter summaries read; Woolgar, The Great Household, and Mertes, The English
+  // Noble Household, not accessible: Woolgar tabulates household size against gross income, per the TMR review). So the
+  // standard follows income rather than a fixed share: it rises within a year of a richer income (new liveries, more
+  // servants: [assumption]) and falls over about eight years when income falls, since fees and annuities to retainers
+  // were granted for life (McFarlane's indentures for life, not read here; [assumption] on the span). The class fell
+  // behind in bad years into debts to its suppliers and servants (the ledger's sums owed), not into saving.
+  "lords_live_to_estate": true,
+  "lord_standard_rise_years": 1,
+  "lord_standard_fall_years": 8,
+  // Alms by custom: small (Dyer, "Did the rich really help the poor in medieval England?", argues the quantity was
+  // modest; the essay's text not reached, its argument read in summary); the ideal of a tenth was rarely met. 2% of
+  // income, half to the church of the seat and half to its poor [assumption, checked against the 3rd Earl of Arundel's
+  // will of 1375: about 2,200 of 108,367 marks to his tomb, a chantry of six priests, monks at Lewes and £20 a year for
+  // the poor (Salzman, Sussex Archaeological Collections 91, 1953, read)].
+  "lord_alms_share": 0.02,
+  "lord_alms_church_share": 0.5,
+  // At the head's death: the pious part of the will, Arundel's 2% of his money and goods (Salzman 1953).
+  "lord_bequest_share": 0.02,
+  // Coin above the steward's reserve (realm reserve_months) goes on building for show (halls, chapels, the house: to
+  // the seat's masters and wage-workers) and on plate. Arundel at his death held 90,359 marks in coin (43,981 in the keep
+  // at Arundel), 1,722 in plate and vessels, had lent the king £20,000 and bought some twenty manors (Salzman 1953): a
+  // hoarder, which the record notes as exceptional. The split between show and plate is [assumption] (half each).
+  "lord_show_share": 0.5,
+  // The goldsmith's making charge on plate, a share of the metal's value [assumption: fashion was paid by weight on
+  // top of the metal; no figure read].
+  "goldsmith_fashion_share": 0.1
 }

@@ -316,6 +316,7 @@ public sealed partial class Simulation
         ClearOwed(from);
         int c = l.Realm;
         var to = c >= 0 && c < State.Countries.Count && State.Countries[c].Alive ? Holder.Crown(c) : Holder.Hoard;
+        MoveValue(Holder.Plate(l.Id), to, MoneyCause.Fallen, CoinValue(Holder.Plate(l.Id))); // wealth W1: its plate with it (none otherwise)
         MoveValue(from, to, MoneyCause.Fallen, CoinValue(from));
         SyncView(from);
         if (IsChest(to)) SettleOwed(to);

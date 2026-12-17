@@ -48,6 +48,8 @@ public enum HolderKind : byte
     Office = 17,
     /// <summary>A free company's purse (armies by source, Companies.cs): hire money, monthly pay, plunder.</summary>
     Company = 18,
+    /// <summary>A lordship's plate and jewels (id: lord; wealth W1, WealthLords.cs): metal out of circulation, on the books, melted in need.</summary>
+    Plate = 19,
 }
 
 /// <summary>
@@ -90,6 +92,8 @@ public enum MoneyCause : byte
     // --- wealth W1 (Wealth*.cs): the holding bands
     BandsOpened = 70, Sale = 71, Purchase = 72, Tithe = 73, LeaseRent = 74, VillageLoan = 75, LoanRepaid = 76,
     LoanInterest = 77, LandSale = 78, BandArrearsPaid = 79, KindSold = 80, Wages = 81,
+    // --- the lords living to their estate (WealthLords.cs)
+    PlateMade = 82, PlateMelted = 83, Alms = 84, PiousBequest = 85, ShowBuilding = 86, GoldsmithWork = 87,
 }
 
 /// <summary>
@@ -102,7 +106,7 @@ public enum MoneyCause : byte
 /// </summary>
 public sealed class MoneyAccount
 {
-    public const int Kinds = 19;
+    public const int Kinds = 20;
     public static readonly int Causes = Enum.GetValues<MoneyCause>().Length;
     /// <summary>[cause, from, to] flattened: gold moved since the reset.</summary>
     public readonly double[] Flow = new double[Causes * Kinds * Kinds];
@@ -164,7 +168,7 @@ public sealed class MoneyAccount
     public static bool Kept(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Hoard or HolderKind.Company;
 
     /// <summary>Kinds with a balance in the ledger.</summary>
-    public static bool LedgerKept(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Lender or HolderKind.Company or HolderKind.Pops;
+    public static bool LedgerKept(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Lender or HolderKind.Company or HolderKind.Pops or HolderKind.Plate;
 
     /// <summary>The cause's name and, for flows from or to no one, who would pay or receive it in a closed economy.</summary>
     public static (string Name, string Counterparty) Describe(MoneyCause c) => c switch
@@ -251,6 +255,12 @@ public sealed class MoneyAccount
         MoneyCause.BandArrearsPaid => ("arrears of dues paid", ""),
         MoneyCause.KindSold => ("grain from the holders' and crowns' barns sold", ""),
         MoneyCause.Wages => ("servants' wages", ""),
+        MoneyCause.PlateMade => ("coin made into plate", ""),
+        MoneyCause.PlateMelted => ("plate melted into coin", ""),
+        MoneyCause.Alms => ("lords' alms", ""),
+        MoneyCause.PiousBequest => ("pious bequests at a lord's death", ""),
+        MoneyCause.ShowBuilding => ("lords' building for show", ""),
+        MoneyCause.GoldsmithWork => ("the goldsmiths' work on plate", ""),
         _ => (c.ToString(), ""),
     };
 }

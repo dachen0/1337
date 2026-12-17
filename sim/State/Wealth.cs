@@ -38,6 +38,12 @@ public sealed class WealthState
     public double[] Year = Array.Empty<double>(), LastYear = Array.Empty<double>();
     /// <summary>World totals since the opening, by <c>WealthCounter</c>.</summary>
     public double[] World = Array.Empty<double>();
+    /// <summary>[lord]: the household's standard a month (gold at 1337 prices) the lordship keeps (WealthLords.cs); 0: not yet set.</summary>
+    public double[] LordStandard = Array.Empty<double>();
+    /// <summary>[lord]: the head at the last reckoning (a new one: the old has died and his bequests are paid).</summary>
+    public int[] LordHead = Array.Empty<int>();
+    /// <summary>World totals since the opening of the lords' half-years, by <c>LordFlow</c> (gold at 1337 prices).</summary>
+    public double[] LordFlows = Array.Empty<double>();
 }
 
 /// <summary>A village loan: what a band owes another band of the same province (gold at 1337 prices).</summary>

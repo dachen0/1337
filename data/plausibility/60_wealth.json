@@ -38,6 +38,14 @@
     { "id": "wealth.lords_metal_share", "group": "Wealth", "unit": "share",
       "description": "Lords' chests against all metal in the ledger (yearly mean): the hoard the wealth design set out to explain",
       "target": null, "min": 0.0, "max": 0.4, "confidence": "low",
-      "source": "No measured share: towns and merchants held most of the coin, lords held it for short periods between rent days and spending (wealth_and_enterprise.md §1.2); the aristocracy spent about £500,000 a year (Dyer 1989 ch. 3) of some £541,350 income (Campbell 2005 via Munro) [calc: 92%] [the bound is a judgement]" }
+      "source": "No measured share: towns and merchants held most of the coin, lords held it for short periods between rent days and spending (wealth_and_enterprise.md §1.2); the aristocracy spent about £500,000 a year (Dyer 1989 ch. 3) of some £541,350 income (Campbell 2005 via Munro) [calc: 92%] [the bound is a judgement]" },
+    { "id": "wealth.plate_metal_share", "group": "Wealth", "unit": "share",
+      "description": "Lords' plate and jewels against all metal in the ledger (yearly mean)",
+      "target": null, "min": null, "max": null, "confidence": "low",
+      "source": "No measured share; the 3rd Earl of Arundel held 1,722 marks in plate and vessels against 90,359 in coin at his death in 1376 (Salzman 1953), a hoarder of coin; information only" },
+    { "id": "wealth.lords_income_spent", "group": "Wealth", "unit": "share",
+      "description": "Share of the lords' income from their lands spent on household, retinue, upkeep, alms, show, the goldsmiths and bequests (not kept as coin or plate)",
+      "target": 0.92, "min": 0.85, "max": 1.0, "confidence": "low",
+      "source": "The aristocracy spent about £500,000 a year (Dyer 1989 ch. 3, summary) of some £541,350 income (Campbell 2005 via Munro) [calc: 92%]; the range is a judgement" }
   ]
 }
