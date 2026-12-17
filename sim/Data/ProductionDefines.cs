@@ -45,6 +45,8 @@ public sealed partial class Defines
     public double ProductionSlaughterRations = 0.4;
     /// <summary>In famine households slaughter down to this share of the herd their land carries.</summary>
     public double ProductionHerdKeep = 0.5;
+    /// <summary>The most of the herd a year's short grass kills.</summary>
+    public double ProductionHerdLossMax = 0.4;
 }
 
 /// <summary>Where a farming system is the province's (any of a system's conditions blocks may match; an empty block matches all).</summary>
@@ -153,7 +155,8 @@ public sealed partial class GameData
         Need(d.ProductionSeedEatenBelow >= 0, "production_seed_eaten_below must be zero or more");
         if (d.ProductionCrops) Need(d.SettlementEnabled && d.WagesEnabled, "production_crops needs settlement_enabled and wages_enabled");
         Need(d.ProductionStoreBase >= 0 && d.ProductionStoreSpoilage is >= 0 and <= 1, "production_store_base must be zero or more and production_store_spoilage a share");
-        Need(d.ProductionSlaughterRations >= 0 && d.ProductionHerdKeep is >= 0 and <= 1, "production_slaughter_rations must be zero or more and production_herd_keep a share");
+        Need(d.ProductionSlaughterRations >= 0 && d.ProductionHerdKeep is >= 0 and <= 1 && d.ProductionHerdLossMax is >= 0 and <= 1,
+            "production_slaughter_rations must be zero or more and production_herd_keep and production_herd_loss_max shares");
         string[] numbers = { "level", "days", "alpha", "floor_output", "ceiling", "seed", "feed", "fallow", "draught_share", "draught_hand", "crop_days", "weather", "sowing_lag", "fit", "stock", "increase" };
         bool catchAll = false, grassAll = false;
         foreach (var s in FarmingSystems.All)

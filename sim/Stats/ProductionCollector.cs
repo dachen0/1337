@@ -13,6 +13,12 @@ public sealed class ProductionCollector : StatsCollector
         "prod.days_rice", "prod.rice_day_against_dry", "prod.double_dry", "prod.double_rice", "prod.yield_after_plague",
     };
 
+    /// <summary>Stage P1b's rows (production_buffers), from the harvests' record (<see cref="ProductionLog"/>).</summary>
+    static readonly string[] BufferIds =
+    {
+        "prod.carryover_months", "prod.seed_share_normal", "prod.seed_share_bad", "prod.repeat_failure", "prod.herd_per_head",
+    };
+
     const string Dry = "dry_grain_northwest", Rice = "wet_rice_one_crop", Double = "wet_rice_double", Continental = "dry_grain_continental";
 
     /// <summary>A year's sums for one system: area, gross, labour-days, area × fallow, hands.</summary>
@@ -22,10 +28,20 @@ public sealed class ProductionCollector : StatsCollector
     readonly SortedDictionary<int, Dictionary<string, Sums>> years = new();
     double? doubleDry, doubleRice;
 
+    double? herdPerHead;
+
     public override void Start(Simulation sim)
     {
         clock.Start(sim);
         if (!sim.ProductionCropsOn) return;
+        if (sim.ProductionBuffersOn)
+        {
+            sim.ProdLog = new ProductionLog();
+            double herd = 0, people = 0;
+            for (int p = 0; p < sim.Map.Count; p++)
+                if (!sim.Map.Provinces[p].Sea && sim.MainFarmingSystem(p).Id == Dry) { herd += sim.Herd(p); people += sim.TotalPop(p); }
+            herdPerHead = people > 0 ? herd / people : null;
+        }
         Sample(sim);
         doubleDry = Doubled(sim, Dry);
         doubleRice = Doubled(sim, Rice) ?? Doubled(sim, Double);
@@ -82,9 +98,10 @@ public sealed class ProductionCollector : StatsCollector
     {
         if (!sim.ProductionCropsOn)
         {
-            foreach (var id in Ids) r.NotMeasured(id, "production_crops is off");
+            foreach (var id in Ids.Concat(BufferIds)) r.NotMeasured(id, "production_crops is off");
             return;
         }
+        Buffers(sim, r);
         int startYear = years.Keys.Min();
         int arrival = clock.Day >= 0 ? new Date(clock.Day).Year : int.MaxValue;
         // Before the pandemic: the start to its arrival (at most the first ten years).
@@ -116,10 +133,60 @@ public sealed class ProductionCollector : StatsCollector
         SetOr("prod.double_dry", doubleDry, Dry, "gross with the days doubled against as they are, classes worked at 0.5 of custom or more in 1337");
         SetOr("prod.double_rice", doubleRice, Rice, "as for dry grain, on wet rice's classes in 1337");
         if (arrival == int.MaxValue) { r.Set("prod.yield_after_plague", null, "the pandemic never took hold in this run"); return; }
+
         var after = years.Where(kv => kv.Key - arrival >= 25 && kv.Key - arrival <= 35).Select(kv => kv.Value).ToList();
         double? yb = Ratio(before, Dry, s => s.Gross, s => s.Area), ya = Ratio(after, Dry, s => s.Gross, s => s.Area);
         double? hb = Ratio(before, Dry, s => s.Hands, s => s.Area), ha = Ratio(after, Dry, s => s.Hands, s => s.Area);
         if (yb == null || after.Count < 3) r.Set("prod.yield_after_plague", null, $"run ends before {arrival + 35} or no {Dry} land");
         else r.Set("prod.yield_after_plague", ya / yb, $"{after.Count} yearly samples {arrival + 25}–{arrival + 35}; hands a hectare ×{(hb > 0 ? ha / hb : 0):F2}");
+    }
+
+    /// <summary>
+    /// Stage P1b against its own evidence (data/plausibility/56_production.json): on north-west dry grain's provinces, the
+    /// months of need carried over at a harvest after a normal year (yield 0.9–1.1 the year before), the seed kept against
+    /// the gross in normal years and in bad ones (yield under 0.75); on every crop province, how much more often a short
+    /// crop (gross under 0.8 of the mean of the province's five before) follows a short one than comes at all; and the
+    /// herd a head at the start.
+    /// </summary>
+    void Buffers(Simulation sim, StatsResult r)
+    {
+        var log = sim.ProdLog;
+        if (!sim.ProductionBuffersOn || log == null)
+        {
+            foreach (var id in BufferIds) r.NotMeasured(id, "production_buffers is off");
+            return;
+        }
+        var byProvince = log.Harvests.Where(h => h.Gross > 0).GroupBy(h => h.Province).ToDictionary(g => g.Key, g => g.OrderBy(h => h.Year).ToList());
+        double carry = 0, carryN = 0, seedN = 0, grossN = 0, seedB = 0, grossB = 0;
+        int bad = 0, all = 0, badAfterBad = 0, afterBad = 0, wBad = 0, wAfterBad = 0, wBadAfterBad = 0;
+        foreach (var (_, hs) in byProvince)
+        {
+            for (int i = 0; i < hs.Count; i++)
+            {
+                var h = hs[i];
+                bool dry = h.System == Dry;
+                if (dry && i > 0 && hs[i - 1].Year == h.Year - 1 && Math.Abs(hs[i - 1].Yield - 1) <= 0.1 && h.Need > 0) { carry += h.CarryOver / (h.Need / 12); carryN++; }
+                if (dry && Math.Abs(h.Yield - 1) <= 0.1) { seedN += h.SeedKept; grossN += h.Gross; }
+                if (dry && h.Yield < 0.75) { seedB += h.SeedKept; grossB += h.Gross; }
+                if (i < 5) continue;
+                double mean = 0;
+                for (int k = i - 5; k < i; k++) mean += hs[k].Gross / 5;
+                double meanPrev = 0;
+                for (int k = i - 6; k < i - 1 && k >= 0; k++) meanPrev += hs[k].Gross / 5;
+                bool shortNow = h.Gross < 0.8 * mean, shortBefore = i >= 6 && hs[i - 1].Gross < 0.8 * meanPrev;
+                all++; if (shortNow) bad++;
+                if (i >= 6 && shortBefore) { afterBad++; if (shortNow) badAfterBad++; }
+                bool wNow = h.Yield < 0.8, wBefore = hs[i - 1].Yield < 0.8;
+                if (wNow) wBad++;
+                if (wBefore) { wAfterBad++; if (wNow) wBadAfterBad++; }
+            }
+        }
+        r.Set("prod.carryover_months", carryN > 0 ? carry / carryN : null, $"{carryN:F0} harvests of {Dry} after a normal year: stores and food in hand at the harvest over a month's need");
+        r.Set("prod.seed_share_normal", grossN > 0 ? seedN / grossN : null, $"seed kept over gross, {Dry} harvests at 0.9–1.1 of normal");
+        r.Set("prod.seed_share_bad", grossB > 0 ? seedB / grossB : null, $"seed kept over gross, {Dry} harvests under 0.75 of normal");
+        double? lift = all > 0 && afterBad > 0 ? (double)badAfterBad / afterBad - (double)bad / all : null;
+        double? wLift = all > 0 && wAfterBad > 0 ? (double)wBadAfterBad / wAfterBad - (double)wBad / all : null;
+        r.Set("prod.repeat_failure", lift, $"short crops {bad} of {all}; after a short one {badAfterBad} of {afterBad}; the weather alone (yield under 0.8) lifts it {wLift:F3}");
+        r.Set("prod.herd_per_head", herdPerHead, $"livestock units a head in {Dry}'s provinces at the start");
     }
 }

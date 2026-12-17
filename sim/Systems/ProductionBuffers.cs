@@ -61,8 +61,10 @@ public sealed partial class Simulation
 
     /// <summary>
     /// The herd the province's land carries in a normal year (thousand livestock units): each crop class's farm beasts
-    /// (its area × the system's stock × climate fit) and the grass its herders graze (what their days work at the
-    /// floor × the grass system's stock × fit). <paramref name="increase"/>: the herd's growth a year, weighted.
+    /// (its area × the system's stock × climate fit) and the grass its herders can graze (what the days of the herding
+    /// jobs' places, filled or not, work at the floor × the grass system's stock × fit: the pasture's capacity, not this
+    /// month's herders, so a month's shuffle of hands neither breeds nor kills beasts). <paramref name="increase"/>: the
+    /// herd's growth a year, weighted.
     /// </summary>
     public double HerdNormal(int p, out double increase)
     {
@@ -74,7 +76,7 @@ public sealed partial class Simulation
             double x = c.Area * c.System.Stock * c.Climate;
             h += x; inc += x * c.System.Increase;
         }
-        if (GrassClass(p, false, withHerd: false) is { } g)
+        if (GrassClass(p, false, withHerd: false, capacity: true) is { } g)
         {
             double x = g.Workable * g.System.Stock * g.Climate;
             h += x; inc += x * g.System.Increase;
@@ -84,7 +86,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>The herd against what its land carries (1 = full), at most 1: the grass's food follows it.</summary>
-    double HerdFactor(int p)
+    internal double HerdFactor(int p)
     {
         if (!ProductionBuffersOn || Prod.Herd.Length <= p) return 1;
         double n = HerdNormal(p, out _);
@@ -95,9 +97,10 @@ public sealed partial class Simulation
     /// The herd's year (at the harvest, after the crop is in): the year's feed is what the land carries × the year on
     /// grass (the grass system's weather sensitivity on the harvest's yield factor). A herd above it is slaughtered down to
     /// it, and the meat goes into the food in hand (the beasts that cannot be wintered); one below it grows back by the
-    /// herd's increase (from at least a twentieth of what the land carries, bought in from neighbours).
+    /// herd's increase (from at least a twentieth of what the land carries, bought in from neighbours). A short year kills at
+    /// most production_herd_loss_max of the herd (the rest live thin).
     /// </summary>
-    void HerdYear(int p)
+    internal void HerdYear(int p)
     {
         if (!ProductionBuffersOn) return;
         EnsureHerd();
@@ -107,7 +110,7 @@ public sealed partial class Simulation
         var gs = GrassSystemOf(p);
         double wg = gs?.Weather ?? 0.5;
         double feed = Math.Max(0, 1 + wg * (ps.HarvestFactor - 1));
-        double cap = normal * feed, h = pr.Herd[p];
+        double h = pr.Herd[p], cap = Math.Max(normal * feed, Math.Min(h, normal) * (1 - D.ProductionHerdLossMax));
         double killed = 0, born = 0;
         if (h > cap)
         {
@@ -176,7 +179,7 @@ public sealed partial class Simulation
     /// grain above their famine line; then the place's stores and grain above the province's famine line, advanced and
     /// owed in kind to the province's holder (else the crown). Returns what was found; the rest lies unsown.
     /// </summary>
-    double SeedChain(int p, double shortBy)
+    internal double SeedChain(int p, double shortBy)
     {
         var ps = State.Provinces[p];
         var pr = Prod;
@@ -247,9 +250,10 @@ public sealed partial class Simulation
     /// <summary>
     /// The province's grass as a class of its grass system (pastoral on): its area settlement's pasture, its days the
     /// herders', its output by the crops' function (below the floor the rest lies ungrazed), the food scaled by the
-    /// herd against what the land carries. Null with pastoral off or no grass.
+    /// herd against what the land carries. Null with pastoral off or no grass. <paramref name="capacity"/>: with the
+    /// herding jobs' places all filled (the herd's normal).
     /// </summary>
-    public CropClass? GrassClass(int p, bool actual, bool withHerd = true)
+    public CropClass? GrassClass(int p, bool actual, bool withHerd = true, bool capacity = false)
     {
         if (!ProductionPastoralOn || Map.Provinces[p].Sea) return null;
         var sys = GrassSystemOf(p);
@@ -260,9 +264,10 @@ public sealed partial class Simulation
         for (int i = 0; i < j.Slots.Length; i++)
         {
             var slot = j.Slots[i];
-            if (!HerdSlot(p, slot) || j.Filled[i] <= 0) continue;
-            hands += j.Filled[i];
-            tw += j.Filled[i] * TechniqueJobFactor(p, slot);
+            double x = capacity ? slot.Count : j.Filled[i];
+            if (!HerdSlot(p, slot) || x <= 0) continue;
+            hands += x;
+            tw += x * TechniqueJobFactor(p, slot);
         }
         var c = new CropClass
         {
