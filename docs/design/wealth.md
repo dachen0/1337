@@ -1386,7 +1386,9 @@ on to India) through Borsch 2004 and Munro. Garrard's extract gave no Saharan to
 in trade of Florence's market (its people and goods fell together) while deposits stood, and the Bardi and Peruzzi
 failed on 1 February 1348, the Acciaiuoli and the Hanse's Lübeck merchants on 1 March. Creditors lost 651, 423 and 114;
 the Hanse's creditors lose nothing, but its liquidation is slow (its stock in towns whose merchants have little coin is
-still being sold in 1367). The Kārimī survived. Historically the Bardi, Peruzzi and Acciaiuoli failed in 1343-46 on
+still being sold in 1367). The Kārimī survived. With the guilds on as well (the same seed; the towns' coin moves
+differently) the Bardi, Peruzzi, Acciaiuoli and Kārimī fail between April 1348 and February 1349, losing their creditors
+92, 0, 74 and 34, and the Hanse survives: in each run four of five fail after the plague. Historically the Bardi, Peruzzi and Acciaiuoli failed in 1343-46 on
 sovereign defaults (Edward III, Naples) and Florence's crisis, before the plague: the timing is the stand-in's, and four
 failures of five after one shock is near the "wrong if" (every firm failing after one shock). Part 3's claims, with
 loans to crowns, defaults and contagion, are the remedy; the rule of failure is a placeholder until then.
@@ -1423,35 +1425,66 @@ drawing, as the persons' is), the purpose and the town (test `GuildsStandOnlyWhe
 - The rest, and the gap to the masters' share the town's trade supports (W1's share, where a town without a guild
   stays), are open to journeymen who have served the custom's term (`apprentice_years`, 5-7): the gap opens a term's
   share a year, since newcomers must serve first. Each pays the fee (`entry_fee_years` of a wage-worker's income: 1-1.5
-  years, after Ogilvie's "more than a year's income") to the chest from the journeymen's coin (his savings and what his
-  kin and fellows lend), at most `guild_fee_coin_share` (half) of it in a year; as many enter as that pays for (test
-  `NewcomersComeInAsJourneymenAndMastersAreMadeOnlyByPaying`). Two bounds were tried and dropped: with none, a guild in
-  a town whose burghers hold little coin swept it into its chest year after year (seed 4: four guild towns' burghers
-  with almost no coin by 1400, the peasants' coin a head against theirs averaging 6.6 over the century); with each
-  entrant paying out of the band's coin a head, almost no journeyman could pay a year's income and the masters fell to
-  0.14 of the burghers in 30 years where the guild held the council.
+  years, after Ogilvie's "more than a year's income") to the chest from the journeymen's coin beyond a month's purchases
+  (his savings and what his kin and fellows lend), at most `guild_fee_coin_share` (half) of it in a year; as many enter
+  as that pays for (test `NewcomersComeInAsJourneymenAndMastersAreMadeOnlyByPaying`). With each entrant paying out of
+  the band's coin a head instead, almost no journeyman could pay a year's income and the masters fell to 0.14 of the
+  burghers in 30 years where the guild held the council; with no bound at all, a guild took the last coin of towns whose
+  burghers held little.
 - **After a plague** (the town's burghers fell by `guild_plague_loss`, 15%, in a year) the council decides: one the
   guild does not hold cuts the fee to `guild_plague_fee_cut` (a quarter) and waives the term for `guild_relief_years`
   (5), so the gap fills at once; one the guild holds keeps entry as it was (Epstein: governments lifted entry rules after
   epidemics [R]; the guild's hold on the council decides whether they could; the numbers are [assumption]). Test
   `AfterAPlagueEntryIsTheCouncilsDecision` is the pair: one town, one plague, the council held or not.
 
-**The chest** is a ledger holder: members' dues (`guild_dues_share`, 1% of the masters' income, from their coin: a
-month's income at most each month) and fees in (masters' sons pay the kin's fee as far as a master's coin a head goes); aid to the
+**The chest** is a ledger holder: members' dues (`guild_dues_share`, 1% of the masters' income, from their coin beyond
+a month's purchases) and fees in (masters' sons pay the kin's fee as far as that coin a head goes); aid to the
 masters' band (`guild_aid_share`, half the chest a year: widows, the sick, burials) out. All through `MoveValue`, booked
 (test `TheChestIsAHolderAndTheBooksClose`).
 
 **Effect** (generated world seed 1, 30 years, `money --every 2`, merged code): before the plague the masters' share in
 guild towns is 0.33-0.34 against W1's 0.35 (the town's growth waits its term). After 1348 the towns whose council the
 guild does not hold refill their masters within the relief (0.350 in 1349 and 1351), while those it holds fall to 0.30
-by 1355 and stay there (0.305 in 1367, the others 0.327); a master's income a head against a journeyman's is 2.15 where
-the guild holds the council and 2.07 where it does not (W1: 2.00). Since 1337: 57k entered by the fee, 32k sons; fees
-1897, aid 2915, the chests 96. On Earth (85 guilds, 41 holding the council) the guild towns hold 29% of all market
+by 1357 and stay there (0.306 in 1367, the others 0.336); a master's income a head against a journeyman's is 2.15 where
+the guild holds the council and 2.04 where it does not (W1: 2.00). Since 1337: 57k entered by the fee, 32k sons; fees
+1850, aid 2558, the chests 82. On Earth (85 guilds, 41 holding the council) the guild towns hold 27% of all market
 towns' masters (Vienna 1736: 32% of masters enrolled, Epstein [R], a later and bigger town), but the council makes
-little difference there: 0.333 where the guild holds it and 0.329 where it does not in 1367, premiums 2.05 and 2.10.
+little difference there: 0.329 where the guild holds it and 0.330 where it does not in 1367, premiums 2.07 and 2.08.
 A likely reason, not measured: Earth's towns refill after the plague more slowly, so the eased years find little gap to
 fill. To be measured again when towns' migration is built. Prices, quotas of apprentices, monopoly against country work and the purchase of
 privileges (§5.1-5.3) are not built; nor are excluded persons (women, Jews, migrants), which need persons (W2).
+
+### 22.1a Results: four seeds by a century, and the cost
+
+Generated world, seeds 1-4, 100 years (`plausibility`, merged main 2bd82b6); the bands alone, with the merchants, and
+with the merchants and the guilds. Means over the seeds.
+
+| Row (range) | Bands | + merchants | + guilds |
+|---|---|---|---|
+| `wealth.rural_urban`, peasants' wealth a head against burghers' (0.1-0.5) | 22.4 High | 0.281 | 0.281 |
+| `wealth.peasant_vs_burgher_coin`, median (0-1) | 0.469 | 0.471 | 0.469 |
+| market-town years with peasants' coin a head above burghers' | 6.6% | 7.2% | 6.5% |
+| market-town years whose burghers hold no coin | 1.8% | 1.7% | 1.5% |
+| `wealth.merchants_income_share` (0.02-0.12; King 1688) | – | 0.065 | 0.064 |
+| `wealth.deposits_to_capital` (0-4) | – | not measured: no named firm | – |
+| `wealth.guild_masters_share` (0.2-0.95) | – | – | 0.413 |
+| `finance.loan_rate`, crowns' loans (0.06-0.35) | 0.149 | 0.154 | 0.154 |
+| `wealth.coin_share` (0.01-0.15) | 0.029 | 0.021 | 0.021 |
+| `wealth.debt_to_income` (0-1) | 0.051 | 0.050 | 0.050 |
+| `wealth.lords_metal_share` (0-0.4) | 0.229 | 0.230 | 0.232 |
+| rows out of range (of those measured with a range: 250, 252, 249) | 75 | 76 | 76 |
+| seconds for the four (parallel) | 520 | 528 | 520 |
+
+The firms' deposits against capital are read on Earth (money report): 3.5 by 1347, then 0.2-0.4 after the failures.
+The deposit rate is the define (8%); the rates row is the crowns' (Finance.cs), which part 3 would replace. The
+peasants' against burghers' coin was a mean of ratios that skipped towns whose burghers held exactly nothing; it is now
+the median with those towns counted (a guild's aid of millionths to such a town made the mean any size). The 1.5-1.8% of
+market-town years whose burghers hold no coin at all are W1's, present with the bands alone: a fault to look at in the
+burghers' spending, not in W3. Rows whose verdict changes between the columns otherwise are war, sea and succession
+rows that differ as the runs diverge (sea fights, a handful a century, fall to none in one seed).
+
+Cost on the globe (5 years, `--profile`, a loaded machine): the wealth step 144 ms a month with the bands alone, 146
+with everything on; the money step 57 and 53; the whole run 341 s and 288 s. W3 costs less than the noise.
 
 ### 22.2 W3 part 3, credit: not built on this branch; what is left
 
