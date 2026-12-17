@@ -240,17 +240,19 @@ public sealed partial class Simulation
     public Breakdown FoundingBreakdown(FoundingAccount a)
     {
         var b = new Breakdown();
-        b.Base($"Receipts from the people there: output {Breakdown.Num(a.Output, 2)} a month × {Breakdown.Num(a.Share * 100, 1)}% (grip {Breakdown.Num(a.Grip * 100, 0)}% at {(double.IsFinite(a.GripDays) ? Breakdown.Num(a.GripDays, 0) + " days" : "beyond reach")} from our seats), over {a.Horizon} years", a.PvReceipts);
+        b.Base($"Receipts from the people there: output {Breakdown.Num(a.Output, 2)} a month × {Breakdown.Num(a.Share * 100, 1)}% (grip {Breakdown.Num(a.Grip * 100, 0)}% at {(double.IsFinite(a.GripDays) ? Days(a.GripDays) : "beyond reach")} from our seats), over {a.Horizon} years", a.PvReceipts);
         if (a.PvSettlers > 0)
             b.Add($"Settlers: {Breakdown.Num(Math.Min(a.Landless, a.Room), 1)}k of our {Breakdown.Num(a.Landless, 1)}k landless next door (room for {Breakdown.Num(a.Room, 1)}k), at most {Breakdown.Num(a.SettlersPerYear, 1)}k a year, {Breakdown.Num(a.SettlerYield, 3)} a month per thousand", a.PvSettlers);
         else b.Note($"Settlers: none counted ({a.SettlersNote ?? "none would come"})");
         b.Add($"The post: {a.Men:N0} men at {Breakdown.Num(a.PayPerMan * 1000, 1)} a month per 1,000 ({Breakdown.Num(a.PostPay, 2)} a month), over {a.Horizon} years", -a.PvPay);
-        b.Add($"Founding: the men's pay for {Breakdown.Num(a.MarchDays, 0)} days' march and {Breakdown.Num(a.WorkDays, 0)} days' work, and the works ({Breakdown.Num(a.Works, 1)})", -a.OneOff);
+        b.Add($"Founding: the men's pay for {Days(a.MarchDays)}' march and {Days(a.WorkDays)}' work, and the works ({Breakdown.Num(a.Works, 1)})", -a.OneOff);
         b.Note($"Discounted at {Breakdown.Num(a.Rate * 100, 1)}% a year, the realm's borrowing rate");
         foreach (var x in a.Claims) b.Note($"Claimed by {CountryName(x.Claimant)}: {ClaimProvenance(x)}");
         b.Note("Not counted: the route, raids and ties a post changes (stage 3's position column)");
         return b;
     }
+
+    static string Days(double d) => Breakdown.Num(d, 0) is var t && t == "1" ? "1 day" : t + " days";
 
     // ------------------------------------------------------------------ the command
 
