@@ -53,6 +53,9 @@ public sealed class EarthProvinceInfo
     public bool Coast;
     public double Elev, Rough;
     public double[] Biome = Array.Empty<double>();
+    /// <summary>The staple and the animals kept here in 1337, from src/map/crops.json (null without crop zones).</summary>
+    public string? Staple;
+    public string[]? Animals;
 }
 
 public sealed class EarthMapResult
@@ -87,6 +90,24 @@ public static class EarthMapGenerator
         int W = b.W, H = b.H, N = W * H;
         var grid = b.Grid;
         double pxKm2 = grid.KmPerPx * grid.KmPerPx;
+        // Scale by row. Stage 1's conic is treated as constant (every row its nominal scale, S = 1, so its output does
+        // not change); on the globe's Miller map a pixel's ground area and length vary with latitude: areas and the
+        // seed intensity are summed by row, distances in km converted by row, and the pixel-size heuristics tuned on
+        // stage 1's 1.6 km pixels (smoothing radii, kernels) scaled by S to the map's scale at 40°.
+        bool vs = grid.VariableScale;
+        var rowKm2 = new double[H];
+        var rowKm = new double[H];
+        for (int y = 0; y < H; y++)
+        {
+            double la = vs ? grid.ToLonLat(W / 2.0, y + 0.5).Lat : 0;
+            rowKm2[y] = vs ? grid.Km2PerPxAt(la) : pxKm2;
+            rowKm[y] = vs ? grid.LinearKmPerPxAt(la) : grid.KmPerPx;
+        }
+        double refKm = vs ? grid.LinearKmPerPxAt(40) : grid.KmPerPx;
+        double S = vs ? 1.6 / refKm : 1.0;
+        int R(double px) => (int)Math.Max(1, Math.Round(px * S));
+        // A pixel distance over a length tuned in stage 1's pixels (single-precision there, as it always was).
+        double Dv(float d, int k) => vs ? d / (k * S) : d / k;
         var rng = new Rng((ulong)o.Seed * 0x9E3779B97F4A7C15UL + 0xE4E7);
         var res = new EarthMapResult();
 
@@ -132,11 +153,11 @@ public static class EarthMapGenerator
         var elevF = new float[N];
         var elev2 = new float[N];
         for (int i = 0; i < N; i++) { float e = isLand[i] ? Math.Max(0, (float)b.Elev[i]) : 0; elevF[i] = e; elev2[i] = e * e; }
-        var meanE = Raster.BoxMean(elevF, isLand, W, H, 12);
-        var meanE2 = Raster.BoxMean(elev2, isLand, W, H, 12);
+        var meanE = Raster.BoxMean(elevF, isLand, W, H, R(12));
+        var meanE2 = Raster.BoxMean(elev2, isLand, W, H, R(12));
         var rough = new float[N];
         for (int i = 0; i < N; i++) rough[i] = isLand[i] ? (float)Math.Sqrt(Math.Max(0, meanE2[i] - (double)meanE[i] * meanE[i])) : 0;
-        var meanSmall = Raster.BoxMean(elevF, isLand, W, H, 6);
+        var meanSmall = Raster.BoxMean(elevF, isLand, W, H, R(6));
         elev2 = null!; meanE2 = null!;
 
         // ------------------------------------------------------------ gazetteer and Natural Earth places
@@ -170,14 +191,14 @@ public static class EarthMapGenerator
         {
             var aridF = new float[N];
             for (int i = 0; i < N; i++) aridF[i] = b.Biome[i] == EarthBase.Desert || b.Biome[i] == EarthBase.Shrub ? 1 : 0;
-            var aridShare = Raster.BoxMean(aridF, isLand, W, H, 18);
+            var aridShare = Raster.BoxMean(aridF, isLand, W, H, R(18));
             var hs = new bool[N]; var ars = new bool[N];
             foreach (var (px, _) in gzPx) if (aridShare[px] > 0.5f) ars[px] = true; else hs[px] = true;
             distHumidPlace = Raster.Distance(hs, W, H);
             distAridPlace = Raster.Distance(ars, W, H);
         }
         bool PlaceKeeps(int i) => distHumidPlace != null &&
-            (distHumidPlace[i] * grid.KmPerPx <= o.PlaceKeepsKm || distAridPlace![i] * grid.KmPerPx <= o.AridPlaceKeepsKm);
+            (distHumidPlace[i] * rowKm[i / W] <= o.PlaceKeepsKm || distAridPlace![i] * rowKm[i / W] <= o.AridPlaceKeepsKm);
 
         // ------------------------------------------------------------ density model
         Step("Density model");
@@ -195,22 +216,22 @@ public static class EarthMapGenerator
                 d /= 1 + Math.Max(0, elevF[i] - 500) / 1200;
                 d /= 1 + rough[i] / 300;
                 bool arid = bm == EarthBase.Shrub || bm == EarthBase.Desert;
-                if (arid) d = Math.Max(d, 35 * Math.Exp(-distRiver3[i] / 4) + 12 * Math.Exp(-distRiver2[i] / 3));
-                else d *= 1 + 0.5 * Math.Exp(-distRiver2[i] / 5);
-                d *= 1 + 0.35 * Math.Exp(-distOcean[i] / 5);
-                if (distOcean[i] <= 4) d = Math.Max(d, 0.45);
+                if (arid) d = Math.Max(d, 35 * Math.Exp(-Dv(distRiver3[i], 4)) + 12 * Math.Exp(-Dv(distRiver2[i], 3)));
+                else d *= 1 + 0.5 * Math.Exp(-Dv(distRiver2[i], 5));
+                d *= 1 + 0.35 * Math.Exp(-Dv(distOcean[i], 5));
+                if (distOcean[i] <= 4 * S) d = Math.Max(d, 0.45);
                 dens[i] = (float)d;
             }
         });
         // Places: a bump of settlement around each (gazetteer: by size; Natural Earth: a small, even nudge).
-        AddKernels(dens, isLand, W, H, gzPx.Select(t => (t.Pixel, 2.0 + 0.4 * Math.Max(0, t.Place.Pop))), 14);
+        AddKernels(dens, isLand, W, H, gzPx.Select(t => (t.Pixel, 2.0 + 0.4 * Math.Max(0, t.Place.Pop))), 14 * S);
         // Natural Earth places are modern: they only sharpen the model where it already expects people (×1.5 to ×2).
         var bump = new float[N];
-        AddKernels(bump, isLand, W, H, nePx.Select(t => (t.Pixel, t.Place.Rank <= 6 ? 1.0 : 0.5)), 10);
+        AddKernels(bump, isLand, W, H, nePx.Select(t => (t.Pixel, t.Place.Rank <= 6 ? 1.0 : 0.5)), 10 * S);
         for (int i = 0; i < N; i++) if (bump[i] > 0) dens[i] *= 1 + Math.Min(1f, bump[i]);
         bump = null!;
 
-        if (inputs.Density.Count > 0) ApplyPrior(dens, isLand, b.Biome, W, H, grid, inputs.Density, Step);
+        if (inputs.Density.Count > 0) ApplyPrior(dens, isLand, b.Biome, W, H, grid, refKm, inputs.Density, Step);
 
         // ------------------------------------------------------------ wastelands
         Step("Wastelands");
@@ -221,7 +242,7 @@ public static class EarthMapGenerator
             for (int i = 0; i < N; i++)
             {
                 if (!isLand[i]) continue;
-                double dp = distPlace == null ? double.MaxValue : distPlace[i] * grid.KmPerPx;
+                double dp = distPlace == null ? double.MaxValue : distPlace[i] * rowKm[i / W];
                 bool aridPx = b.Biome[i] == EarthBase.Desert || b.Biome[i] == EarthBase.Shrub;
                 bool keep = PlaceKeeps(i) || road[i];
                 bool empty = b.Biome[i] == EarthBase.Ice || (!inside[i] && dp > o.OutsideKm) || dens[i] < (aridPx ? o.AridWasteDensity : o.WasteDensity);
@@ -257,7 +278,7 @@ public static class EarthMapGenerator
         }
 
         // Region totals from the gazetteer: scale the model so each region's share follows its population.
-        if (gzPx.Count > 0 && gz.PopRegions.Count > 0) ScaleToRegions(dens, cls, W, H, gzPx, gz, pxKm2, distPlace!, o.RegionReachKm / grid.KmPerPx, res.Notes, Step);
+        if (gzPx.Count > 0 && gz.PopRegions.Count > 0) ScaleToRegions(dens, cls, W, H, gzPx, gz, rowKm2, distPlace!, rowKm.Select(k => o.RegionReachKm / k).ToArray(), res.Notes, Step);
 
         // ------------------------------------------------------------ seed intensity
         Step("Seeds");
@@ -289,11 +310,13 @@ public static class EarthMapGenerator
                 if (Sum(mid) > o.LandProvinces) z = mid; else a = mid;
             }
             double cc = Math.Sqrt(a * z);
+            if (vs) cc = AreaWeightedScale(pw, W, rowKm2, 1 / o.MaxProvinceKm2, 1 / o.MinProvinceKm2, o.LandProvinces);
             for (int i = 0; i < N; i++)
-                if (pw[i] > 0) lambda[i] = (float)Math.Clamp(cc * pw[i], lMin, lMax);
+                if (pw[i] > 0) lambda[i] = vs ? (float)(Math.Clamp(cc * pw[i], 1 / o.MaxProvinceKm2, 1 / o.MinProvinceKm2) * rowKm2[i / W])
+                                              : (float)Math.Clamp(cc * pw[i], lMin, lMax);
         }
         double lWaste = 1 / (double)Px(o.WasteProvinceKm2);
-        for (int i = 0; i < N; i++) if (cls[i] == ClsWaste) lambda[i] = (float)lWaste;
+        for (int i = 0; i < N; i++) if (cls[i] == ClsWaste) lambda[i] = vs ? (float)(rowKm2[i / W] / o.WasteProvinceKm2) : (float)lWaste;
         var landSeeds = Raster.SampleSeeds(lambda, W, H, rng);
         // Islands big enough for their own province but missed by the sampling get one at their most inland pixel.
         var lakeSeeds = new List<int>();
@@ -321,13 +344,15 @@ public static class EarthMapGenerator
         var seaLambda = new float[N];
         {
             int target = Math.Max(1, o.SeaZones - lakeSeeds.Count);
-            double g = o.SeaGrowthKm / grid.KmPerPx;
+            double g = o.SeaGrowthKm / refKm;
             double unit = 0;
+            // On a map whose scale varies, a sea pixel's weight is its ground area (relative to the scale at 40°).
+            double Wt(int i) => vs ? rowKm2[i / W] / (refKm * refKm) : 1;
             for (int i = 0; i < N; i++)
-                if (land[i] == 0 && !IsLakeComp(comp[i])) { double f = 1 + distLand[i] / g; unit += 1 / (f * f); }
+                if (land[i] == 0 && !IsLakeComp(comp[i])) { double f = 1 + distLand[i] / g; unit += Wt(i) / (f * f); }
             double a0 = unit / target;
             for (int i = 0; i < N; i++)
-                if (land[i] == 0 && !IsLakeComp(comp[i])) { double f = 1 + distLand[i] / g; seaLambda[i] = (float)(1 / (a0 * f * f)); }
+                if (land[i] == 0 && !IsLakeComp(comp[i])) { double f = 1 + distLand[i] / g; seaLambda[i] = (float)(Wt(i) / (a0 * f * f)); }
         }
         var seaSeeds = Raster.SampleSeeds(seaLambda, W, H, rng);
         seaSeeds.AddRange(lakeSeeds);
@@ -340,7 +365,7 @@ public static class EarthMapGenerator
             for (int x = 0; x < W; x++)
             {
                 int i = y * W + x;
-                double wig = Math.Clamp(0.5 + 0.9 * nWig.Fbm(x / 38.0, y / 38.0, 3), 0, 1);
+                double wig = Math.Clamp(0.5 + 0.9 * nWig.Fbm(x / (38.0 * S), y / (38.0 * S), 3), 0, 1);
                 if (cls[i] == ClsWater) { cost[i] = (byte)(10 + wig * 6); continue; }
                 double c = 10 + wig * 10;
                 if (cls[i] == ClsLand)
@@ -451,6 +476,7 @@ public static class EarthMapGenerator
 
         // ------------------------------------------------------------ statistics
         var pArea = new int[total];
+        var pAreaKm2 = new double[total];
         var pLandPx = new int[total]; var pWastePx = new int[total];
         var pSumX = new double[total]; var pSumY = new double[total];
         var pElev = new double[total]; var pRough = new double[total]; var pDens = new double[total];
@@ -470,6 +496,7 @@ public static class EarthMapGenerator
             {
                 int i = y * W + x, p = label[i];
                 pArea[p]++; pSumX[p] += x; pSumY[p] += y;
+                if (vs) pAreaKm2[p] += rowKm2[y];
                 if (inside[i]) pInside[p]++;
                 pComp[p] = comp[i];
                 if (isLand[i])
@@ -488,6 +515,7 @@ public static class EarthMapGenerator
                 }
                 if (x + 1 < W && label[i + 1] != p) Pair(i, i + 1);
                 if (y + 1 < H && label[i + W] != p) Pair(i, i + W);
+                if (grid.Wraps && x == W - 1 && label[i - W + 1] != p) Pair(i, i - W + 1);
             }
         void Pair(int i, int j)
         {
@@ -512,7 +540,7 @@ public static class EarthMapGenerator
             for (int k = 0; k < bio.Length; k++) bio[k] = lp > 0 ? Math.Round(pBiome[p, k] / (double)lp, 3) : 0;
             infos[p] = new EarthProvinceInfo
             {
-                Id = p, AreaKm2 = Math.Round(pArea[p] * pxKm2), Sea = p >= landCount, Lake = p >= landCount && pLake[p],
+                Id = p, AreaKm2 = Math.Round(vs ? pAreaKm2[p] : pArea[p] * pxKm2), Sea = p >= landCount, Lake = p >= landCount && pLake[p],
                 Waste = p < landCount && pWastePx[p] > pLandPx[p], Inside = pInside[p] * 2 >= pArea[p], Landmass = pComp[p],
                 Density = lp > 0 ? Math.Round(pDens[p] / lp, 3) : 0, River = pRiver[p], Coast = pCoast[p],
                 Elev = lp > 0 ? Math.Round(pElev[p] / lp) : 0, Rough = lp > 0 ? Math.Round(pRough[p] / lp) : 0, Biome = bio,
@@ -552,7 +580,16 @@ public static class EarthMapGenerator
 
         // ------------------------------------------------------------ goods
         var goods = new string?[total];
-        for (int p = 0; p < landCount; p++) goods[p] = PickGoods(infos[p], terrain[p], grid.ToLonLat(center[p].X, center[p].Y), rng);
+        CropZone?[] zone = new CropZone?[total];
+        if (inputs.Crops.Count > 0)
+            for (int p = 0; p < landCount; p++)
+            {
+                var ll = grid.ToLonLat(center[p].X, center[p].Y);
+                for (int k = inputs.Crops.Count - 1; k >= 0 && zone[p] == null; k--)
+                    if (inputs.Crops[k].Contains(ll.Lon, ll.Lat, infos[p].Elev)) zone[p] = inputs.Crops[k];
+                if (zone[p] != null) { infos[p].Staple = zone[p]!.Staple; infos[p].Animals = zone[p]!.Animals; }
+            }
+        for (int p = 0; p < landCount; p++) goods[p] = PickGoods(infos[p], terrain[p], grid.ToLonLat(center[p].X, center[p].Y), rng, zone[p]?.Absent);
         foreach (var r in inputs.Goods)
         {
             if (r.Goods == null) continue;
@@ -665,7 +702,35 @@ public static class EarthMapGenerator
         Step("Map done: " + res.Summary);
         return res;
 
-        int Px(double km2) => (int)Math.Max(1, Math.Round(km2 / pxKm2));
+        int Px(double km2) => (int)Math.Max(1, Math.Round(km2 / (vs ? refKm * refKm : pxKm2)));
+    }
+
+    /// <summary>The seed intensity's scale on a map whose pixel area varies: c such that Σ clamp(c·v, lo, hi)·area over
+    /// the eligible pixels (v &gt; 0) is the target count of provinces (lo and hi per km²).</summary>
+    static double AreaWeightedScale(float[] v, int W, double[] rowKm2, double lo, double hi, int target)
+    {
+        var idx = new List<int>();
+        for (int i = 0; i < v.Length; i++) if (v[i] > 0) idx.Add(i);
+        var vals = new double[idx.Count];
+        var areas = new double[idx.Count];
+        for (int k = 0; k < idx.Count; k++) { vals[k] = v[idx[k]]; areas[k] = rowKm2[idx[k] / W]; }
+        Array.Sort(vals, areas);
+        var pa = new double[vals.Length + 1];
+        var pva = new double[vals.Length + 1];
+        for (int k = 0; k < vals.Length; k++) { pa[k + 1] = pa[k] + areas[k]; pva[k + 1] = pva[k] + vals[k] * areas[k]; }
+        int Lb(double x) { int a = 0, b = vals.Length; while (a < b) { int m = (a + b) >> 1; if (vals[m] < x) a = m + 1; else b = m; } return a; }
+        double Sum(double c)
+        {
+            int l = Lb(lo / c), h = Lb(hi / c);
+            return lo * pa[l] + c * (pva[h] - pva[l]) + hi * (pa[vals.Length] - pa[h]);
+        }
+        double a0 = 1e-12, z = 1e3;
+        for (int it = 0; it < 120; it++)
+        {
+            double mid = Math.Sqrt(a0 * z);
+            if (Sum(mid) > target) z = mid; else a0 = mid;
+        }
+        return Math.Sqrt(a0 * z);
     }
 
     /// <summary>Fills in lat/lon (at the engine's label point) and writes provinces.json and map/earth_provinces.json.</summary>
@@ -697,7 +762,12 @@ public static class EarthMapGenerator
             var p = infos[k];
             sb.Append(ci, $"  {{\"id\":{p.Id},\"lat\":{p.Lat},\"lon\":{p.Lon},\"area\":{p.AreaKm2},\"sea\":{B(p.Sea)},\"lake\":{B(p.Lake)},\"waste\":{B(p.Waste)}," +
                           $"\"inside\":{B(p.Inside)},\"landmass\":{p.Landmass},\"density\":{p.Density},\"river\":{p.River},\"coast\":{B(p.Coast)}," +
-                          $"\"elev\":{p.Elev},\"rough\":{p.Rough},\"biome\":[{string.Join(",", p.Biome.Select(v => v.ToString(ci)))}]}}");
+                          $"\"elev\":{p.Elev},\"rough\":{p.Rough},\"biome\":[{string.Join(",", p.Biome.Select(v => v.ToString(ci)))}]");
+            // Crop zones (the globe): the staple and the animals; without them (the stage-1 map) the line ends as before.
+            if (p.Staple != null || p.Animals != null)
+                sb.Append(",\"staple\":").Append(p.Staple == null ? "null" : "\"" + p.Staple + "\"")
+                  .Append(",\"animals\":[").Append(string.Join(",", (p.Animals ?? Array.Empty<string>()).Select(a => "\"" + a + "\""))).Append(']');
+            sb.Append('}');
             sb.Append(k + 1 < infos.Count ? ",\n" : "\n");
         }
         sb.Append("]\n");
@@ -718,6 +788,8 @@ public static class EarthMapGenerator
                 Density = e.GetProperty("density").GetDouble(), River = e.GetProperty("river").GetInt32(), Coast = e.GetProperty("coast").GetBoolean(),
                 Elev = e.GetProperty("elev").GetDouble(), Rough = e.GetProperty("rough").GetDouble(),
                 Biome = e.GetProperty("biome").EnumerateArray().Select(v => v.GetDouble()).ToArray(),
+                Staple = e.TryGetProperty("staple", out var st) && st.ValueKind == JsonValueKind.String ? st.GetString() : null,
+                Animals = e.TryGetProperty("animals", out var an) && an.ValueKind == JsonValueKind.Array ? an.EnumerateArray().Select(v => v.GetString() ?? "").ToArray() : null,
             });
         return list;
     }
@@ -768,10 +840,10 @@ public static class EarthMapGenerator
     /// within ~100 km is compared with the anchor; the log ratios are blended with a ~300 km Gaussian and fade out
     /// beyond the anchors (factor 1). Empty desert is only ever scaled down, so oasis valleys do not lift the sand.
     /// </summary>
-    static void ApplyPrior(float[] dens, bool[] isLand, byte[] biome, int W, int H, EarthGrid grid, List<DensityAnchor> anchors, Action<string> step)
+    static void ApplyPrior(float[] dens, bool[] isLand, byte[] biome, int W, int H, EarthGrid grid, double refKm, List<DensityAnchor> anchors, Action<string> step)
     {
         step($"Calibrating density to {anchors.Count} anchors");
-        int rad = (int)Math.Round(100 / grid.KmPerPx);
+        int rad = (int)Math.Round(100 / refKm);
         var pts = new List<(double X, double Y, double LogR)>();
         foreach (var a in anchors)
         {
@@ -791,7 +863,7 @@ public static class EarthMapGenerator
         const int cell = 16;
         int cw = W / cell + 2, ch = H / cell + 2;
         var f = new float[cw * ch];
-        double s2 = 2 * Math.Pow(300 / grid.KmPerPx, 2), w0 = 0.02;
+        double s2 = 2 * Math.Pow(300 / refKm, 2), w0 = 0.02;
         Parallel.For(0, ch, cy =>
         {
             for (int cx = 0; cx < cw; cx++)
@@ -829,7 +901,7 @@ public static class EarthMapGenerator
         var mask = new bool[W * H];
         foreach (var r in routes)
         {
-            double half = r.WidthKm / 2 / grid.KmPerPx;
+            double half = r.WidthKm / 2 / grid.LinearKmPerPxAt(r.Points.Length > 0 ? r.Points[0][1] : 0);
             for (int k = 0; k + 1 < r.Points.Length; k++)
             {
                 var (x0, y0) = grid.ToPx(r.Points[k][0], r.Points[k][1]);
@@ -854,7 +926,7 @@ public static class EarthMapGenerator
     /// population, the model's density there is scaled towards it (partially: the model still shapes the inside).
     /// </summary>
     static void ScaleToRegions(float[] dens, byte[] cls, int W, int H, List<(int Pixel, GzPlace Place)> places, Gazetteer gz,
-                               double pxKm2, float[] distPlace, double reachPx, List<string> notes, Action<string> step)
+                               double[] rowKm2, float[] distPlace, double[] reachPx, List<string> notes, Action<string> step)
     {
         step("Scaling density to the gazetteer's regional populations");
         int N = W * H;
@@ -871,10 +943,10 @@ public static class EarthMapGenerator
         var areaKm = new double[regionIdx.Count];
         for (int i = 0; i < N; i++)
         {
-            if (cls[i] == ClsWater || near[i] < 0 || distPlace[i] > reachPx) continue;
+            if (cls[i] == ClsWater || near[i] < 0 || distPlace[i] > reachPx[i / W]) continue;
             int r = placeRegion[near[i]];
             if (r < 0) continue;
-            model[r] += dens[i] * pxKm2; areaKm[r] += pxKm2;
+            model[r] += dens[i] * rowKm2[i / W]; areaKm[r] += rowKm2[i / W];
         }
         var factor = new double[regionIdx.Count];
         double mean = 0; int nm = 0;
@@ -890,7 +962,7 @@ public static class EarthMapGenerator
         for (int k = 0; k < factor.Length; k++) factor[k] = double.IsNaN(factor[k]) ? 1 : Math.Exp(0.75 * (Math.Log(factor[k]) - mean));
         for (int i = 0; i < N; i++)
         {
-            if (cls[i] != ClsLand || near[i] < 0 || distPlace[i] > reachPx) continue;
+            if (cls[i] != ClsLand || near[i] < 0 || distPlace[i] > reachPx[i / W]) continue;
             int r = placeRegion[near[i]];
             if (r >= 0) dens[i] *= (float)factor[r];
         }
@@ -1203,7 +1275,7 @@ public static class EarthMapGenerator
         _ => "Plain",
     };
 
-    static string? PickGoods(EarthProvinceInfo p, string terrain, (double Lon, double Lat) at, Rng rng)
+    static string? PickGoods(EarthProvinceInfo p, string terrain, (double Lon, double Lat) at, Rng rng, string[]? absent = null)
     {
         double lat = at.Lat, lon = at.Lon;
         bool warm = lat < 47.5 && !(lon > 50 && lat > 40);
@@ -1224,6 +1296,12 @@ public static class EarthMapGenerator
             "tundra" => p.Coast ? new[] { ("furs", 3), ("fish", 3) } : new[] { ("furs", 5), ("livestock", 1) },
             _ => new[] { ("grain", 1) },
         };
+        if (absent != null && absent.Length > 0)
+        {
+            // A crop zone without some goods (the Americas: no horses, iron, wool or wine): the rest keep their weights.
+            var kept = opts.Where(t => Array.IndexOf(absent, t.Item1) < 0).ToArray();
+            opts = kept.Length > 0 ? kept : new[] { (Array.IndexOf(absent, "grain") < 0 ? "grain" : "fish", 1) };
+        }
         if (p.Coast && terrain is not ("desert" or "wasteland") && rng.Chance(0.18)) return "fish";
         int sum = opts.Sum(t => t.Item2), r = rng.Next(sum);
         foreach (var (g, w) in opts)

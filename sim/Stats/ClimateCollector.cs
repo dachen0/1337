@@ -49,7 +49,7 @@ public sealed class ClimateCollector : StatsCollector
         for (int p = 0; p < n; p++)
         {
             lat[p] = sim.Latitude(p);
-            maxKm = Math.Max(maxKm, (sim.Map.Provinces[p].CenterX + 0.5) * sim.D.CampaignKmPerPixel);
+            maxKm = Math.Max(maxKm, sim.Map.EastKm(p, sim.D.CampaignKmPerPixel));
             latMin = Math.Min(latMin, lat[p]);
         }
         regionCols = (int)(maxKm / RegionKm) + 1;
@@ -57,7 +57,7 @@ public sealed class ClimateCollector : StatsCollector
         int regionRows = 0, contRows = 0;
         for (int p = 0; p < n; p++)
         {
-            double km = (sim.Map.Provinces[p].CenterX + 0.5) * sim.D.CampaignKmPerPixel;
+            double km = sim.Map.EastKm(p, sim.D.CampaignKmPerPixel);
             int rr = (int)((lat[p] - latMin) / RegionLat), cr = (int)((lat[p] - latMin) / ContinentLat);
             regionRows = Math.Max(regionRows, rr + 1); contRows = Math.Max(contRows, cr + 1);
             regionOf[p] = rr * regionCols + (int)(km / RegionKm);

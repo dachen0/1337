@@ -1,0 +1,6 @@
+// Bullion entering or leaving the map (docs/design/money.md): none on the whole globe. The default nodes stand for
+// the world beyond a regional map's edges (the East that drained silver, the West that would send American silver);
+// here the Indies and China are on the map and trade with it, and Potosí and Zacatecas are ore fields not yet found
+// (src/ore_fields_1337.json). The map's only edges are the poles, and its east-west seam is the Bering Strait.
+{
+}

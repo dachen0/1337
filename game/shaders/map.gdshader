@@ -15,12 +15,14 @@ uniform int selected_id = -1;
 uniform int hover_id = -1;
 uniform float sea_level = 0.394;     // heightmap value of the coastline
 uniform float time_s = 0.0;
+uniform bool wrap_x = false;         // the map wraps east to west (the whole globe): the sprite spans -W..2W (MapView)
 
 const vec2 DIRS[8] = vec2[8](
 	vec2(1.0, 0.0), vec2(-1.0, 0.0), vec2(0.0, 1.0), vec2(0.0, -1.0),
 	vec2(0.7071, 0.7071), vec2(-0.7071, 0.7071), vec2(0.7071, -0.7071), vec2(-0.7071, -0.7071));
 
 int pid_at(vec2 p) {
+	if (wrap_x) p.x = mod(p.x, map_size.x);
 	ivec2 ip = clamp(ivec2(floor(p)), ivec2(0), ivec2(map_size) - ivec2(1));
 	vec2 c = texelFetch(id_map, ip, 0).rg;
 	return int(c.r * 255.0 + 0.5) + int(c.g * 255.0 + 0.5) * 256;
@@ -48,6 +50,7 @@ float vnoise(vec2 p) {
 
 void fragment() {
 	vec2 pos = UV * map_size;
+	if (wrap_x) pos.x = mod(pos.x, map_size.x);
 	int id = pid_at(pos);
 	bool is_sea = sea_of(id);
 	vec4 fl = texelFetch(flags, lut(id), 0);
