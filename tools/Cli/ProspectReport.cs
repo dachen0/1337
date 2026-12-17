@@ -322,7 +322,8 @@ static class ProspectReport
             o.WriteLine($"      {g.Key,-22} {g.Count(),6}  {Pct(g.Count(), sweeps.Count)}");
         o.WriteLine($"  Worthwhile prospects (all three Yes) the AI never considered before the next sweep: {worth.Count(e => !e.PairConsidered)} of {worth.Count}");
         o.WriteLine($"    the realm never rolled ConsiderWar in that time: {worth.Count(e => !e.TakerConsidered)}; rolled but did not look at this neighbour: {worth.Count(e => e.TakerConsidered && !e.PairConsidered)};"
-                    + $" looked and chose it: {worth.Count(e => e.PairChosen)}; looked and chose another or none: {worth.Count(e => e.PairConsidered && !e.PairChosen)}");
+                    + $" looked and chose it: {worth.Count(e => e.PairChosen)}; looked, scored it and chose another or none: {worth.Count(e => e.PairScored && !e.PairChosen)};"
+                    + $" looked and dropped it before scoring (odds, justification, truce): {worth.Count(e => e.PairConsidered && !e.PairScored)}");
         o.WriteLine();
     }
 
@@ -425,14 +426,14 @@ static class ProspectReport
         }
         using (var w = new StreamWriter(Path.Combine(dir, "sweep.csv")))
         {
-            w.WriteLine("seed,day,taker,target,province,take,take_binding,take_limits,keep,keep_binding,worth,worth_binding,receipts,first_year,ten_years,worthwhile,taker_considered,pair_considered,pair_chosen");
+            w.WriteLine("seed,day,taker,target,province,take,take_binding,take_limits,keep,keep_binding,worth,worth_binding,receipts,first_year,ten_years,worthwhile,taker_considered,pair_considered,pair_chosen,pair_scored");
             foreach (var r in runs)
                 foreach (var e in r.Log.Sweeps)
                 {
                     var p = e.Prospect;
                     w.WriteLine(string.Join(",", r.Seed, e.Day, Tag(r.Sim, e.Taker), Tag(r.Sim, e.Target), e.Province, p.Take.Verdict, p.Take.Binding, string.Join("|", p.Take.Limits),
                         p.Keep.Verdict, p.Keep.Binding, p.Worth.Verdict, p.Worth.Binding, F(p.Worth.Receipts), F(p.Worth.FirstYear), F(p.Worth.TenYears),
-                        e.Worthwhile ? 1 : 0, e.TakerConsidered ? 1 : 0, e.PairConsidered ? 1 : 0, e.PairChosen ? 1 : 0));
+                        e.Worthwhile ? 1 : 0, e.TakerConsidered ? 1 : 0, e.PairConsidered ? 1 : 0, e.PairChosen ? 1 : 0, e.PairScored ? 1 : 0));
                 }
         }
         Console.WriteLine($"Wrote decisions.csv, wars.csv and sweep.csv to {dir}");

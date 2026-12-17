@@ -114,7 +114,7 @@ public sealed class ProspectCollector : StatsCollector, IProspectObserver
         public ConquestProspect Prospect = null!;
         public bool Worthwhile;
         /// <summary>Before the next sweep: did the taker run ConsiderWar at all, consider this target, choose it, fight it?</summary>
-        public bool TakerConsidered, PairConsidered, PairChosen;
+        public bool TakerConsidered, PairConsidered, PairScored, PairChosen;
     }
 
     public readonly List<SweepEntry> Sweeps = new();
@@ -305,7 +305,12 @@ public sealed class ProspectCollector : StatsCollector, IProspectObserver
                 if (d.Taker != e.Taker || d.Day < e.Day || d.Day >= e.Day + window) continue;
                 e.TakerConsidered = true;
                 foreach (var c in d.Candidates)
-                    if (c.Target == e.Target) { e.PairConsidered = true; if (c.Chosen) e.PairChosen = true; }
+                    if (c.Target == e.Target)
+                    {
+                        e.PairConsidered = true;
+                        if (!double.IsNaN(c.Score)) e.PairScored = true;
+                        if (c.Chosen) e.PairChosen = true;
+                    }
             }
         int declared = Wars.Count(w => w.Decision != null);
         r.Set("prospect.decisions", Decisions.Count);
