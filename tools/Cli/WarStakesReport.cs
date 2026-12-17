@@ -54,6 +54,7 @@ static class WarStakesReport
         {
             var data = load();
             data.Defines.WarStakesShadow = !off;
+            Outcomes.TributeShare = data.Defines.TributeShare;
             var t = Stopwatch.StartNew();
             var sim = Simulation.NewGame(data, seeds[i]);
             int atStart = sim.State.Countries.Count;
@@ -421,7 +422,9 @@ static class WarStakesReport
         public double Ceded, Worth, Forecast, Realized, Excess, ExcessForecast;
         public int WorthN, FollowedN, ExcessN;
         // Stage 2: the level of what WeighWar expects against what came, on the same wars.
-        public double ExpWin, ExpLose, ExpWar, RealWar, ExpBooks, RealBooks, ExpLand, RealLand, ExpLost, RealLost;
+        public double ExpWin, ExpLose, ExpWar, RealWar, ExpBooks, RealBooks, ExpLand, RealLand, ExpLost, RealLost, ExpTribute, RealTribute;
+        /// <summary>The tribute share a peace's tribute is set at (defines), for the worth of tribute agreed.</summary>
+        public static double TributeShare = 0.1;
         public int WarN, BooksN, LandN, LostN;
         public void Add(WarStakesCollector.WarRec w)
         {
@@ -436,6 +439,10 @@ static class WarStakesReport
             {
                 ExpWin += ww.WinChance; ExpLose += ww.LoseChance;
                 LostN++; ExpLost += ww.LoseChance * LostProvincesExpected(ww); RealLost += w.LostProvinces;
+                // Tribute: the worth of what a won peace agreed over its years (paid after the war, so outside the
+                // over-the-war money), against the stake's chance of winning × its tribute.
+                ExpTribute += ww.WinChance * (ww.SpoilsTribute + ww.Tribute);
+                if (w.AttackerWon) RealTribute += w.TributeYears * 12 * TributeShare * Math.Max(1, w.DefenderIncome) / w.IncomeStart;
                 if (!double.IsNaN(w.IncomeBefore) && w.MonthsBooked > 0)
                 {
                     BooksN++;
@@ -479,7 +486,7 @@ static class WarStakesReport
             string M(double a, double b, int n) => n > 0 ? $"{F(a / n, 1)} / {F(b / n, 1)}" : "–";
             return $"won {P(ended > 0 ? ExpWin / ended : double.NaN)} / {P(Share(Won, ended))}, lost {P(ended > 0 ? ExpLose / ended : double.NaN)} / {P(Share(Lost, ended))}; " +
                    $"the war on the books {M(-ExpBooks, -RealBooks, BooksN)} ({BooksN}); over the war against the course, the peace's gold in {M(ExpWar, RealWar, WarN)} ({WarN}); " +
-                   $"the land won, net, ten years {M(ExpLand, RealLand, LandN)} ({LandN}); provinces lost at the peace {M(ExpLost, RealLost, LostN)}";
+                   $"the land won, net, ten years {M(ExpLand, RealLand, LandN)} ({LandN}); tribute agreed, its worth over its years {M(ExpTribute, RealTribute, LostN)}; provinces lost at the peace {M(ExpLost, RealLost, LostN)}";
         }
     }
 
