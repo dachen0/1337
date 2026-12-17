@@ -136,50 +136,100 @@ public static class Declared
             + "Markets Military Money PopGroup Province Realm Settlement Structures Technique Wages Wealth",
             Writes: "Armies Chronicle Money Province Realm Technique Wealth",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
-            Unread: "Armies Army Assemblies Characters Chronicle Core Country Diplomacy Disease Economy Finance Game "
-            + "Markets Military Money PopGroup Province Realm Settlement Structures Technique Wages Wealth"),
+            Unread: "Armies Army Characters Core Country Diplomacy Disease Game Markets Military Money PopGroup "
+            + "Province Structures Wealth",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Chronicle", Meant, "WarRecord.LostAttacker, LostDefender: the chronicle's record, read the next day"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+                new("Realm", Meant, "ProvinceState.GripDays: a count of days, a day behind"),
+                new("Settlement", Meant, "SettlementState.FoodTarget: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Technique", Meant, "PracticeDoing.Amount: an accumulator: the day's additions count from the next day"),
+                new("Wages", Meant, "WagesState.Demand: a two-year welfare ratio, slow; WagesState.LandFactor: last month's, so the subsistence fill does not chase itself (Wages.cs:225)"),
+            }),
         new("day:construction",
             Reads: "Characters Chronicle Core Country Diplomacy Game Military Province Realm",
             Writes: "Chronicle Province",
-            Unread: "Characters Chronicle Core Country Diplomacy Game Military Province Realm"),
+            Unread: "Characters Core Country Diplomacy Game Military Province Realm",
+            Lags: new Lag[]
+            {
+                new("Chronicle", Meant, "WarRecord.LostAttacker, LostDefender: the chronicle's record, read the next day"),
+            }),
         new("day:movement",
             Reads: "Army Climate Core Diplomacy Game Military Realm Sea",
             Writes: "Army",
-            Unread: "Army Climate Core Diplomacy Game Military Realm Sea"),
+            Unread: "Army Core Diplomacy Game Military Realm",
+            Lags: new Lag[]
+            {
+                new("Climate", Meant, "ClimateState.Decade, Monsoon, Slow, Summer, Wet, Winter, Eruption.Size: the climate year, held; it turns in the harvest month before the harvest (Climate.cs:446)"),
+                new("Sea", Unknown, "SeaZoneState.LeaderPresence, RivalPresence: armies at sea march on yesterday's command of the zone, refreshed when the fleets sail after them; nothing says which day's was wanted"),
+            }),
         new("day:fleets",
             Reads: "Armies Army Characters Chronicle Climate Core Country Diplomacy Game Markets Military Money "
             + "PopGroup Province Realm Sea War Wealth",
             Writes: "Armies Army Chronicle Military Money PopGroup Realm Sea War Wealth",
             Streams: new[] { "GameState.Rng" },
-            Unread: "Armies Army Characters Chronicle Climate Core Country Diplomacy Game Markets Military Money "
-            + "PopGroup Province Realm Sea War Wealth"),
+            Unread: "Armies Army Characters Core Country Diplomacy Game Markets Military Money PopGroup Province "
+            + "Realm Sea War Wealth",
+            Lags: new Lag[]
+            {
+                new("Chronicle", Meant, "WarRecord.LostAttacker, LostDefender: the chronicle's record, read the next day"),
+                new("Climate", Meant, "ClimateState.Decade, Monsoon, Slow, Summer, Wet, Winter, Eruption.Size: the climate year, held; it turns in the harvest month before the harvest (Climate.cs:446)"),
+            }),
         new("day:battles",
             Reads: "Armies Army Assemblies Characters Chronicle Core Country Diplomacy Economy Finance Game Markets "
             + "Military Money Persons Province Realm Sea Structures Technique War",
             Writes: "Army Characters Chronicle Game Military Money Persons Realm War",
             Triggers: "Kill",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "GameState.Rng" },
-            Unread: "Armies Army Assemblies Characters Chronicle Core Country Diplomacy Economy Finance Game Markets "
-            + "Military Money Persons Province Realm Sea Structures Technique War"),
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Game Markets Military Money Persons "
+            + "Province Realm Sea Structures Technique War",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+            }),
         new("day:sieges",
             Reads: "Armies Army Assemblies Characters Chronicle Core Country Diplomacy Economy Finance Game Markets "
             + "Military Money Persons Province Realm Sea Structures Technique",
             Writes: "Chronicle Core Military Money Persons Province Realm Sea",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "GameState.Rng" },
-            Unread: "Armies Army Assemblies Characters Chronicle Core Country Diplomacy Economy Finance Game Markets "
-            + "Military Money Persons Province Realm Sea Structures Technique"),
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Game Markets Military Money Persons "
+            + "Province Realm Sea Structures Technique",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+            }),
         new("day:army_recovery",
             Reads: "Armies Army Assemblies Characters Core Country Diplomacy Economy Finance Game Markets Military "
             + "Money Realm Sea Structures Technique",
             Writes: "Army Money Realm",
-            Unread: "Armies Army Assemblies Characters Core Country Diplomacy Economy Finance Game Markets Military "
-            + "Money Realm Sea Structures Technique"),
+            Unread: "Armies Army Characters Core Country Diplomacy Game Markets Military Money Realm Sea Structures "
+            + "Technique",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+            }),
         new("day:campaign",
             Reads: "Armies Army Assemblies Characters Chronicle Climate Core Country Diplomacy Economy Finance Game "
             + "Markets Military Money PopGroup Province Realm Sea Structures Technique Wealth",
             Writes: "Armies Army Chronicle Country Finance Military Money Realm Sea Wealth",
-            Unread: "Armies Army Assemblies Characters Chronicle Climate Core Country Diplomacy Economy Finance Game "
-            + "Markets Military Money PopGroup Province Realm Sea Structures Technique Wealth"),
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Game Markets Military Money PopGroup "
+            + "Province Realm Sea Structures Technique Wealth",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Climate", Meant, "ClimateState.Decade, Monsoon, Slow, Summer, Wet, Winter, Eruption.Size: the climate year, held; it turns in the harvest month before the harvest (Climate.cs:446)"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs; Country.MaxManpower: the month's ceiling, held"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+            }),
         new("day:realm_sync",
             Reads: "Armies Army Assemblies Characters Chronicle Climate Core Country Diplomacy Economy Finance Game "
             + "Harvest Markets Military Money Persons PopGroup Production Province Realm Settlement Structures "
@@ -187,88 +237,174 @@ public static class Declared
             Writes: "Armies Army Characters Chronicle Money Persons Province Realm Succession",
             Triggers: "SyncHoldings",
             Streams: new[] { "(a stream made on the spot: new Rng(key))" },
-            Unread: "Armies Army Assemblies Characters Chronicle Climate Core Country Diplomacy Economy Finance Game "
-            + "Harvest Markets Military Money Persons PopGroup Production Province Realm Settlement Structures "
-            + "Succession Technique Wages"),
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Game Military Persons PopGroup Province "
+            + "Structures Succession Technique",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Climate", Meant, "ClimateState.Decade, Effect, Monsoon, Slow, Summer, Wet, Winter, Eruption.Size: the climate year, held; it turns in the harvest month before the harvest (Climate.cs:446)"),
+                new("Economy", Meant, "Country.LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades"),
+                new("Harvest", Meant, "ProvinceState.HarvestFactor, Weather: the last harvest's, held until the next"),
+                new("Markets", Meant, "MarketState.Margin, Met, Price, MarketsState.AccessMean: the month's prices, held"),
+                new("Money", Meant, "OreField.Extracted, Reserves: the mines' state, moved once a month"),
+                new("Production", Meant, "ProductionState.CropShare, HerdShare: set after the harvest by settlement (stated in the schedule); ProductionState.Herd: the last harvest's, held until the next; ProductionState.Ration: a running average over about a year (ProductionHands.cs:161); ProductionState.Sown: sown in an earlier month than it is reaped"),
+                new("Realm", Meant, "Lord.Levy: the levy as of the lord's last decision day (RealmGrip.cs:412); Lord.Loyalty: read into the realm's ledger, a record"),
+                new("Settlement", Meant, "SettlementState.Arable, FoodTarget, Paddy, Pasture, Terraced: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Wages", Meant, "WagesState.Demand: a two-year welfare ratio, slow; WagesState.LandFactor: last month's, so the subsistence fill does not chase itself (Wages.cs:225)"),
+            }),
         new("day:events"),
         new("day:disease",
             Reads: "Armies Army Assemblies Characters Chronicle Core Country Diplomacy Disease Family Game Harvest "
             + "Markets Military Money PopGroup Province Realm Sea Settlement Structures Technique Wages Wealth",
             Writes: "Armies Army Chronicle Disease Family Money PopGroup Realm Technique Wealth",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
-            Unread: "Armies Army Assemblies Characters Chronicle Core Country Diplomacy Disease Family Game Harvest "
-            + "Markets Military Money PopGroup Province Realm Sea Settlement Structures Wages Wealth"),
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Disease Family Game Harvest Military "
+            + "Money PopGroup Province Realm Sea Structures Wealth",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Markets", Meant, "LinkFlow.Amount: the month's flows, held; disease's roads rebuild when they change (DiseaseTrodden.cs:97)"),
+                new("Settlement", Meant, "SettlementState.Arable, Pasture: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Wages", Meant, "WagesState.Living: the month's standard, held"),
+            }),
         new("month:markets",
             Reads: "Armies Assemblies Characters Climate Core Country Diplomacy Finance Game Harvest Markets "
             + "Military Money PopGroup Production Province Realm Sea Settlement Structures Technique Wages",
             Writes: "Armies Markets Money Province Realm",
-            Unread: "Armies Assemblies Characters Climate Core Country Diplomacy Finance Game Harvest Markets "
-            + "Military Money PopGroup Production Province Realm Sea Settlement Structures Wages"),
+            Unread: "Armies Characters Core Country Diplomacy Game Markets Military PopGroup Province Realm Sea "
+            + "Structures",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Climate", Meant, "ClimateState.Decade, Effect, Monsoon, Slow, Summer, Wet, Winter, Eruption.Size: the climate year, held; it turns in the harvest month before the harvest (Climate.cs:446)"),
+                new("Finance", Meant, "CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades"),
+                new("Harvest", Meant, "ProvinceState.HarvestFactor, Weather: the last harvest's, held until the next; ProvinceState.Harvested: the last harvest's, held until the next; in the harvest month the markets work on the old year (Markets.cs:1106) and the climate's year-end record reads the year that ended; markets read it only for the supply record"),
+                new("Money", Meant, "OreField.Extracted, Reserves: the mines' state, moved once a month"),
+                new("Production", Meant, "ProductionState.CropShare, HerdShare: set after the harvest by settlement (stated in the schedule); ProductionState.Herd: the last harvest's, held until the next; ProductionState.Ration: a running average over about a year (ProductionHands.cs:161); ProductionState.Sown: sown in an earlier month than it is reaped"),
+                new("Settlement", Meant, "SettlementState.Arable, FoodTarget, Paddy, Pasture, Terraced: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Wages", Meant, "WagesState.Demand: a two-year welfare ratio, slow; WagesState.LandFactor: last month's, so the subsistence fill does not chase itself (Wages.cs:225); WagesState.Serfdom: set once a year (January)"),
+            }),
         new("month:money",
             Reads: "Armies Army Assemblies Characters Chronicle Climate Core Country Diplomacy Economy Finance Game "
             + "Harvest Markets Military Money PopGroup Production Province Realm Settlement Structures "
             + "Technique Wages Wealth",
             Writes: "Armies Chronicle Finance Money Province Realm Wealth",
             Streams: new[] { "(a stream the analyser cannot name)", "MoneyState.Rng" },
-            Unread: "Armies Army Assemblies Characters Chronicle Climate Core Country Diplomacy Economy Finance Game "
-            + "Harvest Markets Military Money PopGroup Production Province Realm Settlement Structures Wages "
-            + "Wealth"),
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Game Markets Military Money PopGroup "
+            + "Province Realm Structures Wealth",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
+                new("Climate", Meant, "ClimateState.Decade, Effect, Monsoon, Slow, Summer, Wet, Winter, Eruption.Size: the climate year, held; it turns in the harvest month before the harvest (Climate.cs:446)"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades"),
+                new("Harvest", Meant, "ProvinceState.HarvestFactor, Weather: the last harvest's, held until the next"),
+                new("Production", Meant, "ProductionState.CropShare, HerdShare: set after the harvest by settlement (stated in the schedule); ProductionState.Herd: the last harvest's, held until the next; ProductionState.Ration: a running average over about a year (ProductionHands.cs:161); ProductionState.Sown: sown in an earlier month than it is reaped"),
+                new("Settlement", Meant, "SettlementState.Arable, FoodTarget, Paddy, Pasture, Terraced: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Wages", Meant, "WagesState.Demand: a two-year welfare ratio, slow; WagesState.Expected: set once a year; WagesState.LandFactor: last month's, so the subsistence fill does not chase itself (Wages.cs:225); WagesState.Serfdom: set once a year (January)"),
+            }),
         new("month:climate",
             Reads: "Characters Chronicle Climate Core Country Diplomacy Game Harvest Military PopGroup Province "
             + "Realm",
             Writes: "Chronicle Climate",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "ClimateState.Rng" },
-            Unread: "Characters Chronicle Core Country Diplomacy Game Harvest Military PopGroup Province Realm"),
+            Unread: "Characters Chronicle Core Country Diplomacy Game Military PopGroup Province Realm",
+            Lags: new Lag[]
+            {
+                new("Harvest", Meant, "ProvinceState.Harvested: the last harvest's, held until the next; in the harvest month the markets work on the old year (Markets.cs:1106) and the climate's year-end record reads the year that ended; markets read it only for the supply record; ProvinceState.NormalHarvest: the last harvest's; the climate's year-end record reads the year that ended"),
+            }),
         new("month:harvest",
             Reads: "Assemblies Characters Chronicle Climate Core Country Diplomacy Finance Game Harvest Markets "
             + "Military Money PopGroup Production Province Realm Settlement Structures Technique Wages Wealth",
             Writes: "Chronicle Harvest Production Province Realm Wealth",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "GameState.Rng" },
-            Unread: "Assemblies Characters Chronicle Core Country Diplomacy Finance Game Harvest Markets Military "
-            + "Money PopGroup Production Province Realm Settlement Structures Wages Wealth"),
+            Unread: "Characters Chronicle Core Country Diplomacy Game Harvest Markets Military Money PopGroup "
+            + "Province Realm Structures Wealth",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Finance", Meant, "CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades"),
+                new("Production", Meant, "ProductionState.CropShare, HerdShare: set after the harvest by settlement (stated in the schedule); ProductionState.Ration: a running average over about a year (ProductionHands.cs:161); ProductionState.Sown: sown in an earlier month than it is reaped"),
+                new("Settlement", Meant, "SettlementState.Arable, FoodTarget, Paddy, Pasture, Terraced: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Wages", Meant, "WagesState.Demand: a two-year welfare ratio, slow; WagesState.LandFactor: last month's, so the subsistence fill does not chase itself (Wages.cs:225)"),
+            }),
         new("month:wages",
             Reads: "Army Assemblies Characters Chronicle Climate Core Country Diplomacy Disease Economy Finance Game "
             + "Harvest Markets Military Money PopGroup Production Province Realm Settlement Structures "
             + "Succession Technique Ties Wages Wealth",
             Writes: "Disease PopGroup Province Realm Wages",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream" },
-            Unread: "Army Assemblies Characters Chronicle Core Country Diplomacy Disease Economy Finance Game Harvest "
-            + "Markets Military Money PopGroup Production Province Realm Settlement Structures Succession Ties "
-            + "Wages Wealth"),
+            Unread: "Army Characters Chronicle Core Country Diplomacy Disease Game Harvest Markets Military Money "
+            + "PopGroup Province Realm Structures Succession Ties Wages Wealth",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
+                new("Economy", Meant, "Country.LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "CrownFinance.ForcedCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades"),
+                new("Production", Meant, "ProductionState.CropShare, HerdShare: set after the harvest by settlement (stated in the schedule); ProductionState.Ration: a running average over about a year (ProductionHands.cs:161); ProductionState.Sown: sown in an earlier month than it is reaped"),
+                new("Settlement", Meant, "SettlementState.Arable, FoodTarget, Paddy, Pasture, Terraced: land stocks set once a year after the harvest (stated in the schedule)"),
+            }),
         new("month:settlement",
             Reads: "Assemblies Characters Climate Core Country Diplomacy Finance Game Harvest Markets Military "
             + "PopGroup Production Province Realm Sea Settlement Structures Technique Wages",
             Writes: "Production Realm Sea Settlement Wages",
-            Unread: "Assemblies Characters Core Country Diplomacy Finance Game Harvest Markets Military PopGroup "
-            + "Production Province Realm Sea Settlement Structures Wages"),
+            Unread: "Characters Core Country Diplomacy Game Harvest Markets Military PopGroup Province Realm Sea "
+            + "Settlement Structures Wages",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Finance", Meant, "CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades"),
+                new("Production", Meant, "ProductionState.Ration: a running average over about a year (ProductionHands.cs:161); ProductionState.Sown: sown in an earlier month than it is reaped"),
+            }),
         new("month:production",
             Reads: "Assemblies Characters Climate Core Country Diplomacy Finance Game Harvest Military PopGroup "
             + "Production Province Realm Settlement Structures Technique Wages",
             Writes: "Production Province Realm Settlement",
-            Unread: "Assemblies Characters Core Country Diplomacy Finance Game Harvest Military PopGroup Province "
-            + "Realm Structures Wages"),
+            Unread: "Characters Core Country Diplomacy Game Harvest Military PopGroup Province Realm Structures Wages",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Finance", Meant, "CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades"),
+            }),
         new("month:monthly_population",
             Reads: "Assemblies Characters Chronicle Core Country Diplomacy Economy Family Finance Game Harvest "
             + "Military PopGroup Province Realm Sea Settlement Structures Technique Wages",
             Writes: "Economy Family PopGroup Province Realm Sea",
-            Unread: "Assemblies Characters Chronicle Core Country Diplomacy Economy Family Finance Game Harvest "
-            + "Military PopGroup Province Realm Sea Structures Wages"),
+            Unread: "Characters Chronicle Core Country Diplomacy Family Game Harvest Military PopGroup Province Realm "
+            + "Structures Wages",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
+                new("Economy", Meant, "Country.LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "CrownFinance.ForcedCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades"),
+                new("Sea", Meant, "PortState.HeldMonths: a count of months, held"),
+            }),
         new("month:assemblies",
             Reads: "Armies Army Assemblies Business Characters Chronicle Claims Climate Core Country Court Diplomacy "
             + "Economy Finance Game Harvest Markets Military Money Persons PopGroup Production Province Realm "
             + "Sea Settlement Structures Succession Technique Ties Wages War Wealth",
             Writes: "Armies Army Assemblies Business Chronicle Country Finance Money Persons Realm Wealth",
             Streams: new[] { "(a stream made on the spot: new Rng(key))" },
-            Unread: "Armies Army Assemblies Business Characters Chronicle Core Country Court Diplomacy Economy "
-            + "Finance Game Harvest Markets Military Money Persons PopGroup Province Realm Sea Structures "
-            + "Succession Ties Wages War Wealth"),
+            Unread: "Armies Army Assemblies Business Characters Chronicle Core Country Court Game Harvest Markets "
+            + "Military Money Persons PopGroup Province Realm Sea Structures Succession Ties Wages War Wealth",
+            Lags: new Lag[]
+            {
+                new("Diplomacy", Meant, "Fear.Value: the month's assessment of threats, held; War.AimScore: the month's war score, held"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+            }),
         new("month:monthly_economy",
             Reads: "Armies Army Assemblies Characters Chronicle Climate Core Country Court Diplomacy Disease Economy "
             + "Family Finance Game Harvest Markets Military Money PopGroup Production Province Realm Sea "
             + "Settlement Structures Technique Wages Wealth",
             Writes: "Armies Chronicle Country Court Diplomacy Economy Money Realm Structures Wealth",
-            Unread: "Armies Army Assemblies Characters Chronicle Core Country Court Diplomacy Disease Family Finance "
-            + "Game Harvest Markets Military Money PopGroup Province Realm Sea Structures Wages Wealth"),
+            Unread: "Armies Army Assemblies Characters Chronicle Core Country Court Diplomacy Disease Family Game "
+            + "Harvest Markets Military Money PopGroup Province Realm Sea Structures Wages Wealth",
+            Lags: new Lag[]
+            {
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+            }),
         new("month:finance",
             Reads: "Armies Army Assemblies Characters Chronicle Climate Core Country Diplomacy Economy Finance Game "
             + "Harvest Markets Military Money Persons PopGroup Production Province Realm Settlement Structures "
@@ -420,20 +556,39 @@ public static class Declared
             + "PopGroup Province Realm Settlement Structures Technique Wages",
             Writes: "Chronicle Disease Realm",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
-            Unread: "Assemblies Characters Chronicle Core Country Diplomacy Disease Finance Game Harvest Military "
-            + "PopGroup Province Realm Settlement Structures Technique Wages"),
+            Unread: "Characters Chronicle Core Country Diplomacy Disease Game Harvest Military PopGroup Province "
+            + "Realm Structures Technique",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Finance", Meant, "CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades"),
+                new("Settlement", Meant, "SettlementState.Arable, Pasture: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Wages", Meant, "WagesState.Living: the month's standard, held"),
+            }),
         new("event:DiseaseVoyage",
             Reads: "Assemblies Characters Core Country Diplomacy Disease Finance Game Harvest PopGroup Province "
             + "Realm Settlement Structures Technique Wages",
             Writes: "Disease Realm",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
-            Unread: "Assemblies Characters Core Country Diplomacy Disease Finance Game Harvest PopGroup Province "
-            + "Realm Settlement Structures Technique Wages"),
+            Unread: "Characters Core Country Diplomacy Disease Game Harvest PopGroup Province Realm Structures "
+            + "Technique",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Finance", Meant, "CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades"),
+                new("Settlement", Meant, "SettlementState.Arable, Pasture: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Wages", Meant, "WagesState.Living: the month's standard, held"),
+            }),
         new("event:DiseaseCaravan",
             Reads: "Core Disease Game Harvest PopGroup Province Realm Settlement Wages",
             Writes: "Disease",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream" },
-            Unread: "Core Disease Game Harvest PopGroup Province Realm Settlement Wages"),
+            Unread: "Core Disease Game Harvest PopGroup Province Realm",
+            Lags: new Lag[]
+            {
+                new("Settlement", Meant, "SettlementState.Arable, Pasture: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Wages", Meant, "WagesState.Living: the month's standard, held"),
+            }),
         new("event:MastersArrive",
             Reads: "Characters Chronicle Core Country Diplomacy Game Military PopGroup Province Realm Technique",
             Writes: "Chronicle Technique",
@@ -447,17 +602,37 @@ public static class Declared
             + "Markets Military Money PopGroup Province Realm Sea Structures Succession Technique Wages",
             Writes: "Business Court Money Realm",
             Triggers: "ResolveBusiness",
-            Unread: "Armies Army Assemblies Business Characters Core Country Court Diplomacy Economy Finance Game "
-            + "Markets Military Money PopGroup Province Realm Sea Structures Succession Technique Wages"),
+            Unread: "Armies Army Business Characters Core Country Court Diplomacy Game Markets Military Money "
+            + "PopGroup Province Realm Sea Structures Succession Technique",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+                new("Wages", Meant, "LordWages.IncomeAvg: a yearly average"),
+            }),
         new("event:BusinessDecides",
             Reads: "Armies Army Assemblies Business Characters Chronicle Claims Climate Core Country Court Diplomacy "
             + "Economy Finance Game Harvest Markets Military Money PopGroup Production Province Realm Sea "
             + "Settlement Structures Succession Technique Ties Wages War Wealth",
             Writes: "Business Chronicle Money Realm",
             Triggers: "ResolveBusiness",
-            Unread: "Armies Army Assemblies Business Characters Chronicle Climate Core Country Court Diplomacy "
-            + "Economy Finance Game Harvest Markets Military Money PopGroup Production Province Realm Sea "
-            + "Settlement Structures Succession Technique Ties Wages War Wealth"),
+            Unread: "Armies Army Business Characters Chronicle Core Country Court Game Military PopGroup Province "
+            + "Realm Sea Structures Succession Technique Ties War Wealth",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
+                new("Climate", Meant, "ClimateState.Decade, Effect, Monsoon, Slow, Summer, Wet, Winter, Eruption.Size: the climate year, held; it turns in the harvest month before the harvest (Climate.cs:446)"),
+                new("Diplomacy", Meant, "Fear.Value: the month's assessment of threats, held; War.AimScore: the month's war score, held"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs; Country.MaxManpower: the month's ceiling, held"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+                new("Harvest", Meant, "ProvinceState.HarvestFactor, Weather: the last harvest's, held until the next"),
+                new("Markets", Meant, "LinkFlow.Value: the month's flows, held; MarketState.Margin, Met, Price, MarketsState.AccessMean: the month's prices, held"),
+                new("Money", Meant, "OreField.Extracted, Reserves: the mines' state, moved once a month"),
+                new("Production", Meant, "ProductionState.CropShare, HerdShare: set after the harvest by settlement (stated in the schedule); ProductionState.Herd: the last harvest's, held until the next; ProductionState.Ration: a running average over about a year (ProductionHands.cs:161); ProductionState.Sown: sown in an earlier month than it is reaped"),
+                new("Settlement", Meant, "SettlementState.Arable, FoodTarget, Paddy, Pasture, Terraced: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Wages", Meant, "LordWages.IncomeAvg: a yearly average; WagesState.Demand: a two-year welfare ratio, slow; WagesState.LandFactor: last month's, so the subsistence fill does not chase itself (Wages.cs:225)"),
+            }),
         new("event:LordThink",
             Reads: "Armies Army Assemblies Business Characters Chronicle Climate Core Country Diplomacy Economy "
             + "Family Finance Game Harvest Markets Military Money PopGroup Production Province Realm Settlement "
@@ -465,9 +640,21 @@ public static class Declared
             Writes: "Armies Business Chronicle Money Province Realm Succession Wealth",
             Triggers: "RaiseBusiness RefuseDemand Revolt YieldDemand",
             Streams: new[] { "GameState.Rng" },
-            Unread: "Armies Army Assemblies Business Characters Chronicle Climate Core Country Diplomacy Economy "
-            + "Family Finance Game Harvest Markets Military Money PopGroup Production Province Realm Settlement "
-            + "Structures Succession Technique Ties Wages Wealth"),
+            Unread: "Armies Army Business Characters Chronicle Core Country Diplomacy Family Game Military PopGroup "
+            + "Province Realm Structures Succession Technique Ties Wealth",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
+                new("Climate", Meant, "ClimateState.Decade, Effect, Monsoon, Slow, Summer, Wet, Winter, Eruption.Size: the climate year, held; it turns in the harvest month before the harvest (Climate.cs:446)"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+                new("Harvest", Meant, "ProvinceState.HarvestFactor, Weather: the last harvest's, held until the next"),
+                new("Markets", Meant, "MarketState.Margin, Met, Price, MarketsState.AccessMean: the month's prices, held"),
+                new("Money", Meant, "OreField.Extracted, Reserves: the mines' state, moved once a month"),
+                new("Production", Meant, "ProductionState.CropShare, HerdShare: set after the harvest by settlement (stated in the schedule); ProductionState.Herd: the last harvest's, held until the next; ProductionState.Ration: a running average over about a year (ProductionHands.cs:161); ProductionState.Sown: sown in an earlier month than it is reaped"),
+                new("Settlement", Meant, "SettlementState.Arable, FoodTarget, Paddy, Pasture, Terraced: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Wages", Meant, "LordWages.IncomeAvg: a yearly average; WagesState.Demand: a two-year welfare ratio, slow; WagesState.Expected: set once a year; WagesState.LandFactor: last month's, so the subsistence fill does not chase itself (Wages.cs:225); WagesState.Serfdom: set once a year (January)"),
+            }),
         new("event:GripRecompute",
             Reads: "Armies Army Assemblies Characters Chronicle Claims Climate Core Country Court Diplomacy Economy "
             + "Family Finance Game Harvest Markets Military Money PopGroup Production Province Realm Settlement "
@@ -476,17 +663,36 @@ public static class Declared
             + "Succession Ties Wealth",
             Triggers: "Annex DeposeRuler Execute[RealmCommand] Kill Patronage SyncHoldings",
             Streams: new[] { "GameState.Rng" },
-            Unread: "Armies Army Assemblies Characters Chronicle Climate Core Country Court Diplomacy Economy Family "
-            + "Finance Game Harvest Markets Military Money PopGroup Production Province Realm Settlement "
-            + "Structures Succession Technique Ties Wages War Wealth"),
+            Unread: "Armies Army Characters Chronicle Core Country Court Family Game Military PopGroup Province Realm "
+            + "Structures Succession Technique Ties War Wealth",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Climate", Meant, "ClimateState.Decade, Effect, Monsoon, Slow, Summer, Wet, Winter, Eruption.Size: the climate year, held; it turns in the harvest month before the harvest (Climate.cs:446)"),
+                new("Diplomacy", Meant, "War.AimScore: the month's war score, held"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+                new("Harvest", Meant, "ProvinceState.HarvestFactor, Weather: the last harvest's, held until the next"),
+                new("Markets", Meant, "MarketState.Margin, Met, Price, MarketsState.AccessMean: the month's prices, held"),
+                new("Money", Meant, "OreField.Extracted, Reserves: the mines' state, moved once a month"),
+                new("Production", Meant, "ProductionState.CropShare, HerdShare: set after the harvest by settlement (stated in the schedule); ProductionState.Herd: the last harvest's, held until the next; ProductionState.Ration: a running average over about a year (ProductionHands.cs:161); ProductionState.Sown: sown in an earlier month than it is reaped"),
+                new("Settlement", Meant, "SettlementState.Arable, FoodTarget, Paddy, Pasture, Terraced: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Wages", Meant, "LordWages.IncomeAvg: a yearly average; WagesState.Demand: a two-year welfare ratio, slow; WagesState.LandFactor: last month's, so the subsistence fill does not chase itself (Wages.cs:225)"),
+            }),
         new("event:ContingentServiceEnds",
             Reads: "Armies Army Assemblies Business Characters Chronicle Core Country Court Diplomacy Economy "
             + "Finance Game Markets Military Money PopGroup Province Realm Sea Structures Succession Technique "
             + "Wages",
             Writes: "Armies Army Business Chronicle Military Money Realm",
-            Unread: "Armies Army Assemblies Business Characters Chronicle Core Country Court Diplomacy Economy "
-            + "Finance Game Markets Military Money PopGroup Province Realm Sea Structures Succession Technique "
-            + "Wages"),
+            Unread: "Armies Army Business Characters Chronicle Core Country Court Diplomacy Game Markets Military "
+            + "Money PopGroup Province Realm Sea Structures Succession Technique",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+                new("Wages", Meant, "LordWages.IncomeAvg: a yearly average"),
+            }),
         new("event:CompanyPay",
             Reads: "Armies Army Assemblies Business Characters Chronicle Core Country Court Diplomacy Disease "
             + "Economy Finance Game Markets Military Money PopGroup Province Realm Sea Structures Succession "
@@ -494,9 +700,15 @@ public static class Declared
             Writes: "Armies Army Business Characters Chronicle Military Money Realm Wealth",
             Triggers: "RaiseRequest",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng", "MusterState.Rng" },
-            Unread: "Armies Army Assemblies Business Characters Chronicle Core Country Court Diplomacy Disease "
-            + "Economy Finance Game Markets Military Money PopGroup Province Realm Sea Structures Succession "
-            + "Technique Wages Wealth"),
+            Unread: "Armies Army Business Characters Chronicle Core Country Court Diplomacy Disease Game Markets "
+            + "Military Money PopGroup Province Realm Sea Structures Succession Technique Wealth",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+                new("Wages", Meant, "LordWages.IncomeAvg: a yearly average"),
+            }),
         new("event:ContingentArrives",
             Triggers: "ContingentArrives"),
         new("event:CompanyContractEnds",
@@ -504,9 +716,15 @@ public static class Declared
             + "Finance Game Markets Military Money PopGroup Province Realm Sea Structures Succession Technique "
             + "Wages",
             Writes: "Armies Army Business Chronicle Military Money Realm",
-            Unread: "Armies Army Assemblies Business Characters Chronicle Core Country Court Diplomacy Economy "
-            + "Finance Game Markets Military Money PopGroup Province Realm Sea Structures Succession Technique "
-            + "Wages"),
+            Unread: "Armies Army Business Characters Chronicle Core Country Court Diplomacy Game Markets Military "
+            + "Money PopGroup Province Realm Sea Structures Succession Technique",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+                new("Wages", Meant, "LordWages.IncomeAvg: a yearly average"),
+            }),
         new("event:AssemblyOpens",
             Reads: "Assemblies Business Characters Chronicle Core Country Diplomacy Game Military Realm",
             Writes: "Assemblies Business Chronicle Realm",
@@ -518,16 +736,35 @@ public static class Declared
             Writes: "Armies Army Assemblies Business Chronicle Country Finance Money Persons Realm Wealth",
             Triggers: "RaiseBusiness",
             Streams: new[] { "(a stream made on the spot: new Rng(key))" },
-            Unread: "Armies Army Assemblies Business Characters Chronicle Climate Core Country Court Diplomacy "
-            + "Economy Finance Game Harvest Markets Military Money Persons PopGroup Production Province Realm "
-            + "Sea Settlement Structures Succession Technique Ties Wages War Wealth"),
+            Unread: "Armies Army Business Characters Chronicle Core Country Court Game Military Persons PopGroup "
+            + "Province Realm Sea Structures Succession Technique Ties War Wealth",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Ask.Subsidies, Tenths: not a lag in fact: the writer builds new asks to forecast them, the handler reads the sitting session's; Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
+                new("Climate", Meant, "ClimateState.Decade, Effect, Monsoon, Slow, Summer, Wet, Winter, Eruption.Size: the climate year, held; it turns in the harvest month before the harvest (Climate.cs:446)"),
+                new("Diplomacy", Meant, "Fear.Value: the month's assessment of threats, held; War.AimScore: the month's war score, held"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+                new("Harvest", Meant, "ProvinceState.HarvestFactor, Weather: the last harvest's, held until the next"),
+                new("Markets", Meant, "MarketState.Margin, Met, Price, MarketsState.AccessMean: the month's prices, held"),
+                new("Money", Meant, "OreField.Extracted, Reserves: the mines' state, moved once a month"),
+                new("Production", Meant, "ProductionState.CropShare, HerdShare: set after the harvest by settlement (stated in the schedule); ProductionState.Herd: the last harvest's, held until the next; ProductionState.Ration: a running average over about a year (ProductionHands.cs:161); ProductionState.Sown: sown in an earlier month than it is reaped"),
+                new("Settlement", Meant, "SettlementState.Arable, FoodTarget, Paddy, Pasture, Terraced: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Wages", Meant, "LordWages.IncomeAvg: a yearly average; WagesState.Demand: a two-year welfare ratio, slow; WagesState.Expected: set once a year; WagesState.LandFactor: last month's, so the subsistence fill does not chase itself (Wages.cs:225); WagesState.Serfdom: set once a year (January)"),
+            }),
         new("event:ContestDecides",
             Reads: "Armies Army Assemblies Business Characters Chronicle Core Country Diplomacy Economy Finance Game "
             + "Markets Military Money Province Realm Structures Succession Technique",
             Writes: "Army Business Characters Chronicle Country Money Realm Succession",
             Triggers: "RaiseBusiness RefuseDemand Revolt YieldDemand",
-            Unread: "Armies Army Assemblies Business Characters Chronicle Core Country Diplomacy Economy Finance Game "
-            + "Markets Military Money Province Realm Structures Succession Technique"),
+            Unread: "Armies Army Business Characters Chronicle Core Country Diplomacy Game Markets Military Money "
+            + "Province Realm Structures Succession Technique",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+            }),
         new("event:MissionLapses",
             Reads: "Core Court Game",
             Writes: "Court",
@@ -537,8 +774,14 @@ public static class Declared
             Reads: "Assemblies Characters Chronicle Claims Core Country Diplomacy Economy Finance Frontiers Game "
             + "Military Province Realm Structures Technique",
             Writes: "Chronicle Claims Core Country Diplomacy Frontiers Province Realm",
-            Unread: "Assemblies Characters Chronicle Core Country Diplomacy Economy Finance Frontiers Game Military "
-            + "Province Realm Structures Technique"),
+            Unread: "Characters Chronicle Core Country Diplomacy Frontiers Game Military Province Realm Structures "
+            + "Technique",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Economy", Meant, "Country.MaxManpower: the month's ceiling, held"),
+                new("Finance", Meant, "CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades"),
+            }),
         new("event:PostPay",
             Reads: "Armies Core Country Diplomacy Frontiers Game Markets Money Realm Wealth",
             Writes: "Armies Frontiers Money Realm Wealth",
@@ -549,17 +792,41 @@ public static class Declared
             + "Structures Succession Technique Ties Wages Wealth",
             Writes: "Armies Chronicle Court Diplomacy Markets Money Province Realm Ties Wealth",
             Triggers: "TiePunish",
-            Unread: "Armies Army Assemblies Characters Chronicle Climate Core Country Court Diplomacy Economy Finance "
-            + "Game Harvest Markets Military Money PopGroup Production Province Realm Settlement Structures "
-            + "Succession Technique Ties Wages Wealth"),
+            Unread: "Armies Army Characters Chronicle Core Country Court Diplomacy Game Military PopGroup Province "
+            + "Realm Structures Succession Technique Ties Wealth",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
+                new("Climate", Meant, "ClimateState.Decade, Effect, Monsoon, Slow, Summer, Wet, Winter, Eruption.Size: the climate year, held; it turns in the harvest month before the harvest (Climate.cs:446)"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+                new("Harvest", Meant, "ProvinceState.HarvestFactor, Weather: the last harvest's, held until the next"),
+                new("Markets", Meant, "MarketState.Margin, Met, Price, MarketsState.AccessMean: the month's prices, held"),
+                new("Money", Meant, "OreField.Extracted, Reserves: the mines' state, moved once a month"),
+                new("Production", Meant, "ProductionState.CropShare, HerdShare: set after the harvest by settlement (stated in the schedule); ProductionState.Herd: the last harvest's, held until the next; ProductionState.Ration: a running average over about a year (ProductionHands.cs:161); ProductionState.Sown: sown in an earlier month than it is reaped"),
+                new("Settlement", Meant, "SettlementState.Arable, FoodTarget, Paddy, Pasture, Terraced: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Wages", Meant, "WagesState.Demand: a two-year welfare ratio, slow; WagesState.Expected: set once a year; WagesState.LandFactor: last month's, so the subsistence fill does not chase itself (Wages.cs:225); WagesState.Serfdom: set once a year (January)"),
+            }),
         new("event:TieRenew",
             Reads: "Armies Army Assemblies Characters Chronicle Claims Climate Core Country Court Diplomacy Economy "
             + "Finance Game Harvest Markets Military Money PopGroup Production Province Realm Settlement "
             + "Structures Succession Technique Ties Wages",
             Writes: "Chronicle Court Diplomacy Money Realm Ties",
             Triggers: "TiePunish",
-            Unread: "Armies Army Assemblies Characters Chronicle Climate Core Country Court Diplomacy Economy Finance "
-            + "Game Harvest Markets Military Money PopGroup Production Province Realm Settlement Structures "
-            + "Succession Technique Ties Wages"),
+            Unread: "Armies Army Characters Chronicle Core Country Court Diplomacy Game Military PopGroup Province "
+            + "Realm Structures Succession Technique Ties",
+            Lags: new Lag[]
+            {
+                new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Climate", Meant, "ClimateState.Decade, Effect, Monsoon, Slow, Summer, Wet, Winter, Eruption.Size: the climate year, held; it turns in the harvest month before the harvest (Climate.cs:446)"),
+                new("Economy", Meant, "Country.LastExpenses, LastIncome: last month's by name, the latest known when it runs"),
+                new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
+                new("Harvest", Meant, "ProvinceState.HarvestFactor, Weather: the last harvest's, held until the next"),
+                new("Markets", Meant, "MarketState.Margin, Met, Price, MarketsState.AccessMean: the month's prices, held"),
+                new("Money", Meant, "OreField.Extracted, Reserves: the mines' state, moved once a month"),
+                new("Production", Meant, "ProductionState.CropShare, HerdShare: set after the harvest by settlement (stated in the schedule); ProductionState.Herd: the last harvest's, held until the next; ProductionState.Ration: a running average over about a year (ProductionHands.cs:161); ProductionState.Sown: sown in an earlier month than it is reaped"),
+                new("Settlement", Meant, "SettlementState.Arable, FoodTarget, Paddy, Pasture, Terraced: land stocks set once a year after the harvest (stated in the schedule)"),
+                new("Wages", Meant, "WagesState.Demand: a two-year welfare ratio, slow; WagesState.LandFactor: last month's, so the subsistence fill does not chase itself (Wages.cs:225)"),
+            }),
     };
 }
