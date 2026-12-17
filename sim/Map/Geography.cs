@@ -26,7 +26,8 @@ public sealed class GeographyFile
 public sealed class GeoSource
 {
     public int Seed;
-    /// <summary>Hash of map/provinces.png (MapData.Hash) the file was made for.</summary>
+    /// <summary>Hash of map/provinces.png the file was made for: MapData.Hash (its content), or in older files
+    /// MapData.FileHash (the file's bytes).</summary>
     public string Provinces = "";
     /// <summary>Hash of map/heightmap.png.</summary>
     public string Heightmap = "";
@@ -181,7 +182,8 @@ public static class GeographyLoader
         catch (JsonException e) { errors.Add($"{origin}: {e.Message}"); return; }
         if (file == null) { errors.Add($"{origin}: empty file"); return; }
         if (file.Version != 1) { errors.Add($"{origin}: unsupported version {file.Version} (expected 1)"); return; }
-        if (file.Source != null && file.Source.Provinces.Length > 0 && map.Hash.Length > 0 && file.Source.Provinces != map.Hash)
+        if (file.Source != null && file.Source.Provinces.Length > 0 && map.Hash.Length > 0 && file.Source.Provinces != map.Hash
+            && file.Source.Provinces != map.FileHash)
         {
             // Made for another province map (e.g. a mod redrew provinces.png but did not ship new geography): do not use it.
             map.GeographyNote = $"{origin} was made for another provinces.png (hash {file.Source.Provinces}, loaded {map.Hash}); geography is off. Run geogen to rebuild it.";

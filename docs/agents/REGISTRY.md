@@ -63,10 +63,12 @@ Consequences recorded here so they are not forgotten:
 | FR1 | research + design | Frontiers: lines, marches and open country; posts and their accounts (PLAN §5.13) → `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` | `agent/frontiers` | running |
 | A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | running |
 | LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | running |
-| FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | running |
-| S1 | implement | Succession wars and rising aims (resumed; finishes its merge of `realism`; removes `CanLeave`) | `agent/succession` | running |
+| FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
+| S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
+| C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | running |
+| B2 | implement | Armies by source (resumed) | `agent/armies` | running |
 
-**Queue, in order as slots free:** structures (C1), armies (B2), HUD phase B (U2), know-how's last merge (K1),
+**Queue, in order as slots free:** HUD phase B (U2), know-how's last merge (K1),
 battles (B1), long-run harness (LR2), help (U3), modding (MD1), church (D1), towns (D2), assemblies (C3), money
 (N1), justice (J1), hordes (H1), risings (R1), earth stage 2 map (E4), the five stage-2 gazetteers and the inner
 Asia review (E3, GR5). Then, from the plan: court step 3 (a bounded mandate; a confirmed privilege survives
@@ -187,6 +189,37 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 `SuccessionLaw` values: 0–2 exist (see `sim/State/Characters.cs`); 3 `Partible` (titles), 4 `Open` (contest among sons; hordes and households, succession wars), 5 `Seniority`, 6 `Lineage`, 7 next free.
 
 ## Merge log
+
+- **agent/finance-fix → realism: conflicts only in the pinned hashes** (both it and succession had retaken them;
+  resolved and retaken with `out/tools/golden.py`, which every later merge will need). 238/238 tests; start hashes
+  `A12125B9FFDD8AB9` fictional, `2D1E620AEF5AF824` earth; 12- and 15-year runs clean. A played realm after a year:
+  447 gold, +12 a month, no debt, 1,000 men (was 0 gold, −112, 945 debt, 17,000 men). `ai_long_war_years` removed as
+  a row-fitting rule. Left out of range as diagnoses: defaults 1.5–2.4 per realm-century, forced loans, army share;
+  causes: revenue ~2.5% of output with no war grant (assemblies), men on a standing wage all war and upkeep far too
+  low (armies), credit not secured on named revenues (state). Unverified source: `lender_forced` depth tied to the
+  1337 wool seizure. TopBar strings ("1 armies", manpower tooltip) left for the HUD agent, with helpers.
+- **agent/succession → realism (951541c): clean.** 230/230 tests; both worlds validate (start hashes `0CEAB8E9D41A7B3C`
+  fictional, `CA47C90CBA0F8B3A` earth); earth 12 years with invariants clean. Contested successions, depositions, wars
+  for the throne (a truce can suspend one), rising aims (throne, redress, independence at the edge) in place of the
+  coordinator's `CanLeave` stopgap, which is removed with its defines; demands and backing a claimant are business
+  kinds. Four seeds: risings crushed/terms/independent 49/44/1.4% (was 29/70/0.5), reigns ending violently 19% (41),
+  armed crises per large realm per century 4.6 (10.2). Left out of range as diagnoses: depositions 0.11 per
+  realm-century (target 1.4) and wars for the throne 0.25 (1.75), because a royal claimant holds no land and has no
+  following (apanages: titles, persons, the court); attainders reversed 10% (66%), because 74% of attainted houses
+  are extinct before a restoration is weighed (landless houses are not kept going: family, persons); line failures
+  within 25 years 44% against a historical quarter per generation (family). Interfaces for others: `Choose`,
+  `Candidates`, `OpenLaw` (hordes); `SetAsideHeir`, `AddClaim`, `BackerOf` (titles); `ExtraVoters` (assemblies,
+  towns); `OnClaimantDied` (battles). The business panel's "council's view" is one summed score: the court work
+  replaces it with separate opinions.
+- **16 Dec, after the reboot: the map's identity is a content hash (f93808f).** Two pinned-hash tests failed on the
+  system .NET that had passed the night before on Microsoft's build of the same runtime version (10.0.16). Cause:
+  `MapData.Hash` was FNV over the PNG file's bytes, and the two builds compress differently (bundled zlib-ng against
+  the system zlib), so every generated world's `MapHash`, and each state hash taken from one, depended on the build.
+  Now a hash of the decoded picture; the old file hash is still accepted by saves, geography files and the
+  save-to-world lookup. 214/214 under both builds; same start hashes (`FC458AEA8C2CC344` fictional,
+  `949393EDC611484A` earth) and the same hash after five years. Every branch retakes its pinned absolute hashes once
+  when it next merges `realism`. Microsoft's build is kept in `out/tools/dotnet-ms` as a second build to check
+  against; a standing cross-build check belongs in the long-run harness (LR2).
 
 - Baseline after business (100 years, seeds 1–4; `docs/reviews/plausibility_after_business.{md,json}`): 240 targets: 119 ok, 21 low, 18 high (after realm: 198 targets, 81 ok, 25 low, 21 high); 23 rows better, 12 worse. Hashes: fictional start `8F5F19820522CEA3`, earth start `0BA5E833A0EAE362`. Worst by group: `war.army_share_peak` 2.7% (0.5–1.0), `econ.men_affordable_per_1000` 7.2 (2–5), `realm.revolts_terms_share` 70% (15–50), `chain.output_per_head_ratio` 0.96 (1.35–1.65: wages), `char.line_failed_25y` 42%, `char.reign_ends_violently` 41% (15–30), `markets.wool_exporter_customs_share_output` 0.41% (1–2), `campaign.siege_attrition` 0.067 (0.10–0.50), `harvest.dear_region_share` 12%. `harvest.famine_after_to_before` reads 18.1 in that report through one seed whose pandemic came in the second year: the row now needs five harvests on each side (fixed after the report was written; the other three seeds give 0.81). Speed under tonight's load: 131 days a second (7.7 ms a day; AI 2.4, AI war 0.9, monthly economy 0.9, campaign 0.9, events 0.8): not comparable with earlier baselines taken on a quiet machine.
 - The first full-span run (400 years, seed 5, [review](../reviews/long_run_400y.md)): invariants clean, 476 MB; the population never recovers (32.1M to 5.6M), the map does not move, armies vanish after the first decade, forced loans every year, output a head flat, the crown's share flat. Answered by LR1 (population), LR2 (long-run rows), FX1, B2, A1, and titles and the state when they are built.

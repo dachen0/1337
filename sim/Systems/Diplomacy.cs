@@ -103,7 +103,9 @@ public sealed partial class Simulation
     int AimHolding(War w)
     {
         if (w.Attackers.Count == 0 || w.Defenders.Count == 0) return 0;
-        if (w.Aim == WarAimKind.Independence)
+        if (w.Aim == WarAimKind.Throne && State.Countries[w.Defender].Capital is var throneSeat && throneSeat >= 0 && SideOf(w, State.Provinces[throneSeat].Controller) == 1)
+            return 1;
+        if (IsRising(w.Aim))
         {
             foreach (int a in w.Attackers)
                 foreach (int p in ProvincesOf(a))
@@ -159,7 +161,7 @@ public sealed partial class Simulation
         var why = CannotDeclareWar(attacker, target);
         if (why != null) return why;
         bool territorial = aim is WarAimKind.Conquest or WarAimKind.Claim;
-        if (aim == WarAimKind.Independence) return "Only rebels fight for independence";
+        if (IsRising(aim)) return "Only rebels fight for independence, redress or the crown";
         if (territorial && provinces.Count == 0) return "Name at least one province";
         if (!territorial && provinces.Count > 0) return "This war aim names no provinces";
         if (provinces.Count > D.MaxAimProvinces) return $"A war aim names at most {D.MaxAimProvinces} provinces";
@@ -201,6 +203,8 @@ public sealed partial class Simulation
         WarAimKind.Subjugation => "Homage",
         WarAimKind.Humble => "Humble them",
         WarAimKind.Independence => "Independence",
+        WarAimKind.Throne => "The crown",
+        WarAimKind.Redress => "Redress",
         _ => aim.ToString(),
     };
 
@@ -215,6 +219,7 @@ public sealed partial class Simulation
             WarAimKind.Subjugation => $"to make {CountryName(w.Defender)} do homage",
             WarAimKind.Humble => $"to humble {CountryName(w.Defender)}",
             WarAimKind.Independence => "for independence",
+            WarAimKind.Throne or WarAimKind.Redress => RisingAimText(w) ?? "",
             _ => "",
         };
     }
@@ -228,7 +233,7 @@ public sealed partial class Simulation
         var a = State.Countries[attacker];
         var d = State.Countries[target];
         var truce = TruceBetween(attacker, target);
-        bool just = aim == WarAimKind.Independence || IsJustified(attacker, target, aim, aimProvinces ?? Array.Empty<int>());
+        bool just = IsRising(aim) || IsJustified(attacker, target, aim, aimProvinces ?? Array.Empty<int>());
         var w = new War
         {
             Id = State.NextWarId++,
@@ -260,6 +265,8 @@ public sealed partial class Simulation
             WarAimKind.Claim when provinces is { Count: > 0 } => $"War of the {ProvinceName(provinces[0])} Claim",
             WarAimKind.Conquest when provinces is { Count: > 0 } => $"{a}'s War for {ProvinceName(provinces[0])}",
             WarAimKind.Independence => $"{a}n Revolt",
+            WarAimKind.Throne => $"War for the Crown of {d}",
+            WarAimKind.Redress => $"{a}n Rising",
             WarAimKind.Subjugation => $"{a}-{d} War of Homage",
             _ => $"{a}-{d} War",
         };

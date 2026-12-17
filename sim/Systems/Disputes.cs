@@ -102,7 +102,7 @@ public sealed partial class Simulation
     public bool StandingCause(War w)
     {
         if (IsRising(w)) return false;
-        if (w.Aim == WarAimKind.Independence) return true;
+        if (w.Aim is WarAimKind.Independence or WarAimKind.Throne) return true;
         if (!w.Justified || w.Attacker < 0) return false;
         if (w.Aim is WarAimKind.Claim or WarAimKind.Subjugation) return true;
         if (w.Aim == WarAimKind.Conquest)
@@ -112,14 +112,17 @@ public sealed partial class Simulation
     }
 
     /// <summary>
-    /// The war of a rising of lords against their crown (RealmConflict.cs): it ends by the realm's rules (the seat
-    /// taken, terms, independence won at a set war score) and then in a peace, never in a truce inside the war. A
-    /// crown does not suspend its quarrel with rebels, and the realm reads a rising at peace with its crown as ended;
-    /// a rising the realm has already decided (after revolt_max_years) whose war goes on is still no dispute.
+    /// The war of a rising of lords against their crown for redress or independence (RealmConflict.cs,
+    /// SuccessionRisings.cs): it ends by the realm's rules (the seat taken, terms, independence won at a set war
+    /// score) and then in a peace, never in a truce inside the war. A crown does not suspend its quarrel with rebels,
+    /// and the realm reads a rising at peace with its crown as ended; a rising the realm has already decided (after
+    /// revolt_max_years) whose war goes on is still no dispute. A war for the throne is not one of these: civil wars
+    /// over the crown had their truces and parleys (1153, 1459-60), so it is a dispute a truce may suspend, and the
+    /// rising stands while it is suspended.
     /// </summary>
     public bool IsRising(War w)
     {
-        if (w.Aim != WarAimKind.Independence || w.Attacker < 0) return false;
+        if (w.Aim is not (WarAimKind.Independence or WarAimKind.Redress) || w.Attacker < 0) return false;
         var r = RealmOf(w.Attacker);
         return r.RebelFrom >= 0 && r.RebelFrom == w.Defender;
     }
@@ -158,7 +161,7 @@ public sealed partial class Simulation
     {
         if (w.Suspended) return "The war is already under a truce";
         if (!State.Wars.Contains(w)) return "That war is over";
-        if (IsRising(w)) return "A rising ends in victory, terms or attainder, not a truce";
+        if (IsRising(w)) return "A rising for redress or independence ends in victory, terms or attainder, not a truce";
         if (!IsLeader(w, sender)) return "Only a side's leader can agree a truce";
         return null;
     }

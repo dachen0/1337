@@ -43,7 +43,10 @@
   "loyalty_statecraft_per_point": 2,
   "legitimacy": {                   // by how the ruler came to the throne, fading over legitimacy_years
     "Primogeniture": 5, "Agnatic primogeniture": 5, "Elected": 3, "Founder": 0, "Scenario": 0,
-    "Nearest kin": -5, "New house": -15, "Rebellion": -10
+    "Nearest kin": -5, "New house": -15, "Rebellion": -10,
+    // Succession (docs/design/succession_wars.md): a king chosen by the lords over the heir is accepted but owes them;
+    // one who deposed his predecessor, or won the crown in war, is a usurper for a generation (Henry IV, Edward IV).
+    "Chosen by the lords": -3, "Deposition": -12, "War for the throne": -8
   },
   "legitimacy_years": 10,
   "loyalty_regency": -10,
@@ -86,8 +89,6 @@
   "loyal_loyalty": 10,
   "revolt_power_ratio": 0.4,
   "revolt_independence_score": 45,  // a rising that ends ahead by this war score, with all its land and at least min_provinces_for_lords, is independent; else terms
-  "revolt_independence_days": 14,   // ...and only from the realm's edge: its seat this many messenger days from the crown's nearest seat (half where the rebels' culture is not the crown's),
-  "revolt_independence_max_share": 0.4, // holding less than this share of the realm's land; otherwise a rising that wins takes terms
   "revolt_terms": 10,
   "revolt_collapse_score": 20,      // a rising collapses (attainder) when its seat falls, or its host is gone and the crown leads by this
   "revolt_max_years": 3,            // a rising still fighting after this many years ends as its war stands
