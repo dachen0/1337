@@ -757,7 +757,8 @@ by the weights a head 0.4, 0.6, 2.5, 1.2 and 0.3 for 0–4, 5–14, 15–24, 25�
 - `FamilyState.LeftClass[province × class]`, last year's leavers, for the province section;
 - the ledger series `class_moves`.
 
-**Measured** (generated world, 100 years, seeds 1–4; `p1337 plausibility`, off against stage 1 against stage 2):
+**Measured** (generated world, 100 years, seeds 1–4; `p1337 plausibility`, off against stage 1 against stage 2;
+branch on main a655301):
 
 | | off | stage 1 | stage 2 |
 |---|---|---|---|
@@ -778,6 +779,17 @@ Of the rows measured in both stage 2 and off:
 - two entered it: `harvest.price_famine` and `settle.deserted_end`.
 
 Stage 1 lost the same three, so they come with family's population path, not with the moves.
+
+Again after merging main 9d09ce7 (off against stage 2):
+- 14.5M against 16.6M at the end;
+- nobles 2.5%, clergy 2.1%, burghers 11.4% at the end;
+- nobles 2.2% and urban share 9.1% over the run;
+- without work 1.1% at the end against 0.27%;
+- 170 targets ok against 166.
+
+Of the rows measured in both, one left its range: `war.independence_land_share`, the median share a winning rising
+takes. It was 65% against 38%; 55% against 45% at a655301. It swings from 30% to 90% between seeds. The cause is not
+found.
 
 Family's own rows out of range are stage 1's start: `family.e20_start` −7%, `family.married_start` +3%,
 `family.under15_start` +1%, and `family.marriage_boom` −12%.
