@@ -96,7 +96,8 @@ public static class StructuresUi
         double appetite = sim.WarAppetite(c, ab);
         cells.Add(Ui.Text("War appetite", 13));
         cells.Add(Ui.Text(Ui.F(appetite, 2), 13, appetite > 1.2 ? Ui.Bad : Ui.TextColor, ab.Format("War appetite", appetite, 2) +
-            "\n\nHow much the realm wants war (mean about 1), from its pressures and its lords' interests, not from its ruler's temper."));
+            "\n\nHow often the crown looks for a war (1 is the old average), from its pressures, not from its ruler's temper. " +
+            "Its lords' interests choose the target and give or refuse their consent."));
         var ob = new Breakdown();
         double odds = sim.WarRatioFactor(c, ob);
         cells.Add(Ui.Text("Odds it wants", 13));

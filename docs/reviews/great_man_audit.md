@@ -318,13 +318,13 @@ change.
 | 3 | Ruler skills and traits as flat modifiers | **Fixed.** Every ruler effect is scaled by personalness π of its function; satisfaction, output and production keys removed from ruler traits; statecraft acts per lord ("The king's handling" × presence). With π ≈ 0.1, +1 SD of governance moves revenue under 1% (test). | `Institutions.cs`, `Characters.cs`, `RealmLoyalty.cs`, `Finance.cs`, `RealmGrip.cs` |
 | 4 | Commanders' battle effect, king's morale | **Deferred to agent/battles.** π for war is available as `PersonalnessWar(c)`; the leadership lines of `common/characters` are untouched. | – |
 | 5 | The crown builds anything | **Partly fixed.** No temperament gate; a crown builds when the return beats the cost of money (`BuildHurdle`). Holders and towns building on their own land is deferred to the realm's business and towns. | `Interests.cs`, `Ai.cs` |
-| 6 | Peace as one will | **Partly fixed.** "The realm is tired" when fewer than half the lords' strength would fight on; a standing dispute is not taken up again against the lords' will. Payers (assemblies, towns) deferred to assemblies and towns. | `Interests.cs`, `Diplomacy.cs`, `Disputes.cs` |
+| 6 | Peace as one will | **Partly fixed.** "The realm is tired" = 40·(1 − S), S the lords' strength that would fight on; a standing dispute is not taken up again against the lords' will. Payers (assemblies, towns) deferred to assemblies and towns. | `Interests.cs`, `Diplomacy.cs`, `Disputes.cs` |
 | 7 | Regency and madness as flat penalties | **Fixed** as damping: regency and trait terms × π. Faction politics of a minority deferred to succession wars; a child-headed lord's faction now rises under a grown, aggrieved lord. | `RealmLoyalty.cs`, `Movements.cs` |
 | 8 | Commanders only from the ruling house | **Deferred to agent/battles** (command by rank) and armies. | – |
-| 9 | Elective succession by ability | **Fixed** now: electors weigh houses' strength (bargains) over statecraft; deposition by law deferred to succession. | `Characters.cs` |
+| 9 | Elective succession by ability | **Fixed** now: electors weigh houses' strength (bargains) over statecraft; succession's `Candidates` and `Choose` read the same score. Every read of a skill these uses make goes through `AbilityPoints(ch, use)` (the PLAN §5.12 seam). | `Characters.cs`, `Institutions.cs` |
 | 10 | National manpower, standing army by default | **Deferred to agent/armies** (armies by source); unchanged here. | – |
 | 11 | Town policies set by the crown | **Deferred to the towns agent.** | – |
-| 12 | Design notes and PLAN | **Fixed** in `characters.md`, `realm.md` and PLAN §0, §5, §5.1, §7; `battles.md` (commander caps, cautious realms) **deferred to agent/battles**. | docs |
+| 12 | Design notes and PLAN | **Fixed** in `characters.md` and `realm.md`. PLAN was rewritten by the owner on 16 December; two lines still read as before ("You are the ruler of one country", the AI row "declare war on weaker neighbours"): **left to the owner**. `battles.md` (commander caps, cautious realms) **deferred to agent/battles**. | docs |
 
 Disputed: none. Short of target: the ruler slope where rule is personal (`structures.ruler_slope_personal`) is far
 under 0.12–0.18; in this game territory moves only by war, which no longer depends on the ruler's ability, and the

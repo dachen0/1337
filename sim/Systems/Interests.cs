@@ -264,7 +264,7 @@ public sealed partial class Simulation
         }
         check.Support = lordsTotal > 0 ? yes / lordsTotal : 1;
         check.Given = !check.Required || check.Support >= check.Needed;
-        string lordsLine = lords.Count == 0 ? "no lords" : $"the lords {Breakdown.Num(check.Support * 100, 0)}% for (by strength)";
+        string lordsLine = lords.Count == 0 ? "no lords" : $"{Breakdown.Num(check.Support * 100, 0)}% of the lords by strength are for it";
         check.Summary = !lordsCount
             ? (lords.Count == 0 ? "The crown decides alone: it has no lords." : $"The crown decides: its lords hold their lands at its pleasure ({lordsLine}).")
             : !check.Required

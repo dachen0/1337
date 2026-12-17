@@ -309,13 +309,13 @@ the defines; the save format is unchanged in version (the state gains `Structure
 - E: Squeezed incomes (a lord's 3-year mean income against its 20-year mean, deflated by food prices), Crowding (sons
   of lords' heads without lands), Rivalry (lords past the revolt line). *Interim:* income trend until wages'
   `LordIncomeTrend`.
-- F: Debt, Interest (against twelve months' revenue), Deficit (the last calendar year's accounts), Erosion (real
-  revenue against its slow mean).
+- F: Debt (loans and the wages, pensions and pay in arrears), Interest (against twelve months' revenue), Deficit (the
+  last calendar year's accounts), Erosion (real revenue against its slow mean).
 - T: Slump, Tolls, War (trade with enemies), Exactions (forced loans; *interim* until towns' aids and loans).
 - Ψ = (M̄·E·F)^⅓. `Pressure(c, k)`, `Stress(c)`, `PressureBreakdown(c, k, b)`, `ReckonNow(c)` (a probe for tests).
 
-**Where they act** (§2): loyalty hook "Squeezed" −15·squeeze (design −20), "No place for my sons" −3 each to −12, "The
-king's favour has dried up" −7·F (design −10); war backing "Plunder, ransom and pay" +25·squeeze, "Lands for younger
+**Where they act** (§2): loyalty hook "Squeezed" −20·squeeze (not counted while the lord's lands are occupied in a war
+he left), "No place for my sons" −3 each to −12, "The king's favour has dried up" −10·F; war backing "Plunder, ransom and pay" +25·squeeze, "Lands for younger
 sons" +4 each to +12; the war appetite and the odds wanted (below); `RealmTired` in the peace `Willingness`.
 
 **Who must agree** (§4). `WhoMustAgree(c, act, target)` returns a `ConsentCheck`: each party's weight, stance, top
@@ -323,26 +323,27 @@ three reasons and what would move it, whether its agreement is required, and a o
 - War: where the realm type's `war_consent` is "lords" and the crown holds under `crown_alone` (0.6) of the realm's
   men, half the lords' strength (`consent_needed`) must back it (`WarBacking` > 0). The towns' stance (trade with the
   target) shows but does not vote until towns or assemblies.
-- Peace: the lords who would fight on (`ContinueBacking`); S under ½ gives "The realm is tired" = 40·2·(½ − S),
-  growing over the war's first 24 months (design 40·(1 − S), which made every short war end at once).
+- Peace: the lords who would fight on (`ContinueBacking`); "The realm is tired" = 40·(1 − S).
 - Loans: the lenders and their terms.
 - Acting against them: a war declared without the backing gives each opposing lord "Dragged into a war against X"
-  (−6, fading); lords of a crown that keeps the peace while 60% of their strength would fight for three years get
+  (−8, fading); lords of a crown that keeps the peace while 60% of their strength would fight for three years get
   "The king will not fight" (−3). The AI does not declare a war its lords refuse (`WarOptionOn` returns the refusal).
 - Disputes (diplomacy round two): `DisputeDesire` takes the odds the realm wants (`WarRatioFactor`) and, where the
   lords must agree and do not, stays under 1 (`DisputeConsent`): the claim may stay open under a truce, the war is
   not taken up again.
 
-**The war appetite** replaces the temperament: `WarAppetite(c)` = 1.05 + E + 0.5·M̄ − 0.6·F + 0.6·(war party − ½)
-− 0.3·T, × (1 ± 0.25·π_war) for an ambitious or content king, bounded 0.25–2.5; the monthly war chance is
-`ai_war_chance` × appetite × season × greatness (diplomacy's realm size). `WarRatioFactor(c)` = 1 + F − E (0.6–1.6)
-multiplies the odds wanted. A war without a just cause needs appetite ≥ 1.2 (the old temperament gate). The crown
-proposes the war its own score and its lords' pull favour (`WarCaseFactor`: λ = 1 − crown's share of men).
-`WarOptions(c)` lists every case with its refusal. The design's interim formula (0.5 + E′ + 0.5·M̄ − F) was replaced by
-this calibrated one.
+**The war appetite** replaces the temperament: `WarAppetite(c)` = 1 + E + 0.5·M̄ − F (the interim formula's weights),
+× (1 ± 0.25·π_war) for an ambitious or content king, bounded 0.25–2.5; the monthly war chance is `ai_war_chance` ×
+appetite × season × greatness (diplomacy's realm size). The base is 1, not the interim formula's 0.5: 1 is the mean of
+the old temperament, at which diplomacy set `ai_war_chance` against Brecke's wars per decade, so the two together keep
+that calibration; it was not turned to fit a row. `WarRatioFactor(c)` = 1 + F − E (0.6–1.6) multiplies the odds
+wanted. A war without a just cause needs appetite ≥ 1.2 (the old gate, `unjust_appetite`). The crown proposes the war
+its own score and its lords' pull favour (`WarCaseFactor`: λ = 1 − crown's share of men). `WarOptions(c)`,
+`WarOptionOn` and `WhoMustAgree` change nothing (a test holds the state hash), so other systems may call them as probes.
 
 **Building** (finding 5, interim until holders build): a crown builds when the yearly return per gold beats
-`BuildHurdle(c)`: 0.6% with no debts (idle treasure), else half the rate of its best voluntary lender.
+`BuildHurdle(c)`: 0.6% with no debts (idle treasure), else the rate of its best voluntary lender (what repaying would
+save).
 
 **Personalness and channels** (§5). `Personalness(c, f)` = (1 − C)(1 − ½A), C = max(assembly depth if taxes need
 consent, ½ administration), justice further reduced by professional judges; 0.05–1. `PersonalnessWar(c)` is the
@@ -351,7 +352,10 @@ efficiency (plus the grip's 0.02 a point; together ≈ the design's 0.06·π per
 traits' tax and building keys × π_revenue, morale keys × π_war, statecraft as "The king's handling" 6·π·z·presence
 (presence 1 within 7 days of the court, 0.3 beyond 20; *interim* until orders and news), regency and trait loyalty
 × π, personality fit × π. No ruler term touches output or the peasants' satisfaction. Elections weigh houses' strength
-(3 × share) over statecraft (0.5 per SD).
+(3 × share) over statecraft (0.5 per SD). Every read of a skill for these uses goes through one function per use,
+`AbilityPoints(ch, AbilityUse)` / `AbilityZ` in `Institutions.cs` (court cost, credit, grip, handling, election), the
+seam where PLAN §5.12's aptitudes, knowledge and ties replace the skills; the ruler's country modifiers read skills
+in `AddSkillMods` (Characters.cs); commanders and claims' "proven leader" are the battles' and succession's.
 
 **Institutions** (§6): five depths (administration, assembly, justice, credit, standing) start from the realm type and
 move each year by d += 0.08·u·(1 − d) − δ·d·(1 − u). *Interim uses* until know-how and assemblies: the domain's share
@@ -364,11 +368,38 @@ people with a background (village notable, artisan, clergy, gentry, master, merc
 child rises under its strongest grown lord that is itself past the revolt line (`FactionLeader`); a rebel realm whose
 leader dies without heirs is led by a man of its own gentry (`RebelSuccessor`).
 
-**Calibration and departures** (four seeds, 100 years, against realism with diplomacy round two; see the report in
-the merge): see `docs/reviews/plausibility_after_structures.md`. Departures: "Squeezed" −15 and favour −7 (design −20,
-−10) and realm types' `base_loyalty` +3, to keep armed crises in range; the tired term grows over two years and acts
-only below half; the appetite is a calibrated sum, not the design's interim product; no per-actor utility in months of
-income yet (backing and loyalty terms stand in); towns and clergy show stances but do not vote.
+**Calibration and departures** (four seeds, 100 years, against realism at 08b3a6a; the report is
+`docs/reviews/plausibility_after_structures.md`). Every constant is the design's value or a definition: none was
+turned to fit a row. Rows the change moves out of range are left there with their causes (the report). Departures
+from the design: "Squeezed" is not counted while the lord's lands are occupied in a war he has left (the squeeze is
+the war's, not the crown's); the appetite keeps the interim formula's weights with base 1 (above); no per-actor
+utility in months of income yet (backing and loyalty terms stand in); towns and clergy show stances but do not vote.
+
+Rows the change moved out of range, with their causes (diagnostic runs with one term switched off, four seeds):
+- `war.wars_per_decade_major` 1.22 → 1.00 and `war.at_war_share_major` 44% → 34%: the −F in the appetite and the
+  odds. Fiscal pressure rises from 0 to about 0.3 over the century (interest 0.09, erosion 0.11, debt and deficit
+  0.05 each in seed 1 after 1360) and pulls the mean appetite from 1.08 to 0.86, under the 1.2 a war without a claim
+  needs. With F out of the appetite the rows return to 1.55 and 45%. Missing mechanisms: how strained crowns paid
+  for war (grants and aids by assemblies, ransoms and plunder the lords expect: assemblies, finance, and this
+  system's per-actor utility in months of income); a revenue that falls for a whole century as people do (recovery).
+- `war.length_share.1` 27% → 30%, `succ.throne_war_median_years` 0.98 → 0.72, `succ.throne_war_claimant_died_share`
+  13% → 6%: "The realm is tired" at the design's 40·(1 − S) from the first month; without it 27%, 0.86 and 9%. It
+  stands in for contingents going home and grants failing (armies by source, assemblies).
+- `war.army_share_war` and `campaign.field_army_share` (higher in all four seeds): fewer realms fight, and those that
+  do are the solvent ones, which field larger armies (finance sizes them).
+- `succ.attainders_reversed_share` 12% → 9.5%: more risings at the design's loyalty terms (armed crises 5.7 → 6.8,
+  in range), so more attainders for the restorations (succession) to reverse.
+- Structures rows: `ruler_slope_personal` is noise around 0 (64 reigns; −0.05 to +0.10 across the diagnostic runs):
+  a ruler reaches territory only through war, and command is the battles system's; `minority_civil_war_constrained`
+  0.48 is the base rate of the realms that are constrained now (adult accessions 0.43): fragmented realms with
+  strong lords, not crowns held by assemblies and offices.
+
+**Not yet in line with the plan of 16 December.** Institution depths are one number per realm, where PLAN §5.8 now
+asks for capacity that is local and divisible (registers, collectors, courts and consent by place, not carried across
+a new border): `InstitutionDepth(c, i)` is the one function to re-point at a local ledger. Nothing here stores a
+province-wide acceptance of government or a generic `CustomYears` (the new "Attitudes to local government"); the land
+pressure M is a pressure on people, not an attitude. A war is still sought by a monthly roll scaled by the appetite,
+not reviewed when a claim, threat, petition or opportunity supplies an objective and a sponsor (PLAN §7, §5.11).
 
 ## Open questions
 
