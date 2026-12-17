@@ -146,6 +146,33 @@ public sealed class Gazetteer
     public readonly List<(string Region, JsonNode Node)> Wars = new();
     public readonly List<string> Issues = new();
     public readonly List<string> Renames = new();
+    /// <summary>Polities of a later region that took a tag already held (a tag in use keeps its holder).</summary>
+    public readonly List<string> Refused = new();
+
+    /// <summary>The regions of stage 1, which settle their shared tags among themselves as they always have: the first
+    /// folder by name keeps the tag, the others' polities are renamed (THO, BAL, POW, MEC, TYR, FER, BRE).</summary>
+    public static readonly string[] StageOneRegions = { "centre", "east", "inner_asia", "south", "west" };
+    /// <summary>Regions landed after stage 1, in the order they landed (append on merge). A tag in use keeps its holder:
+    /// a polity of one of these taking a tag a stage-1 region or an earlier one holds is refused, and earthgen stops.
+    /// A region not listed (one still being written) comes after every listed one.</summary>
+    public static readonly string[] LandedAfterStageOne = { "india" };
+
+    /// <summary>Stops the build when a region's polity took a tag already held.</summary>
+    public void ThrowIfRefused()
+    {
+        if (Refused.Count > 0)
+            throw new InvalidOperationException("gazetteer tags refused (a tag in use keeps its holder; the later region must choose another):\n  " +
+                                                string.Join("\n  ", Refused));
+    }
+
+    /// <summary>The order in which regions claim tags: stage 1 by folder name, then the later regions as they landed.</summary>
+    static int ClaimRank(string region)
+    {
+        int s = Array.IndexOf(StageOneRegions, region);
+        if (s >= 0) return 0;
+        int l = Array.IndexOf(LandedAfterStageOne, region);
+        return l >= 0 ? 1 + l : 1 + LandedAfterStageOne.Length;
+    }
     /// <summary>Places dropped as duplicates of another region's place nearby.</summary>
     public readonly List<string> Duplicates = new();
 
@@ -161,8 +188,9 @@ public sealed class Gazetteer
         PropertyNameCaseInsensitive = true,
     };
 
-    /// <summary>Loads every region folder under src (all but src/map), sorted by name.</summary>
-    public static Gazetteer Load(string srcDir)
+    /// <summary>Loads every region folder under src (all but src/map), sorted by name; with <paramref name="only"/>,
+    /// just those folders.</summary>
+    public static Gazetteer Load(string srcDir, IReadOnlyCollection<string>? only = null)
     {
         var gz = new Gazetteer();
         if (!Directory.Exists(srcDir)) return gz;
@@ -170,6 +198,7 @@ public sealed class Gazetteer
         {
             string region = Path.GetFileName(dir);
             if (region == "map") continue;
+            if (only != null && !only.Contains(region)) continue;
             gz.LoadRegion(dir, region);
         }
         gz.Resolve();
@@ -277,22 +306,28 @@ public sealed class Gazetteer
 
     void Resolve()
     {
-        // 1. Who defines each tag. Fixed tags belong to their region; any other tag to the first region (by folder name).
+        // 1. Who defines each tag. Fixed tags belong to their region; any other tag to the first region to claim it:
+        // the stage-1 regions by folder name, then the later regions in the order they landed. A later region's
+        // polity taking a tag already held is refused.
         var owner = new Dictionary<string, string>();
-        foreach (var region in Regions)
+        foreach (var region in Regions.OrderBy(ClaimRank).ThenBy(r => r, StringComparer.Ordinal))
             foreach (var p in raw[region].Pol)
             {
                 p.Tag = (p.Tag ?? "").Trim().ToUpperInvariant();
                 if (!IsTag(p.Tag)) { Issues.Add($"src/{region}: polity '{p.Name}' has a bad tag '{p.Tag}' (3-4 capital letters)"); continue; }
+                bool later = ClaimRank(region) > 0;
                 if (FixedTags.TryGetValue(p.Tag, out var f) && f.Region != region)
                 {
                     if (raw.TryGetValue(f.Region, out var fr) && fr.Pol.Any(q => (q.Tag ?? "").Trim().ToUpperInvariant() == p.Tag))
                     {
+                        if (later) Refused.Add($"{p.Tag} of src/{region} ({p.Name}): src/{f.Region} holds it");
                         Issues.Add($"src/{region}: defines {p.Tag} ({p.Name}), a fixed tag of region {f.Region}; using {f.Region}'s");
                         continue;
                     }
                     Issues.Add($"src/{region}: defines {p.Tag} ({p.Name}), a fixed tag of region {f.Region}, which has not defined it yet; using it for now");
                 }
+                if (later && owner.TryGetValue(p.Tag, out var holder) && holder != region)
+                    Refused.Add($"{p.Tag} of src/{region} ({p.Name}): src/{holder} holds it");
                 owner.TryAdd(p.Tag, region);
             }
         var used = new HashSet<string>(owner.Keys);

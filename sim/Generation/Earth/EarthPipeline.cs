@@ -31,6 +31,9 @@ public sealed class EarthSettings
     public double? WasteDensity, AridWasteDensity;
     /// <summary>Ore-field inputs (docs/design/money.md §6), layered: the first entry with an id wins; missing files skipped.</summary>
     public List<string> OreFields = new();
+    /// <summary>The gazetteer region folders this world reads (world.json earthgen "regions"); null reads every one.
+    /// The stage-1 world names its four, so regions landing later leave it as it was built.</summary>
+    public List<string>? Regions;
 
     public static EarthSettings Read(string worldDir)
     {
@@ -50,6 +53,7 @@ public sealed class EarthSettings
         if (e.TryGetProperty("placeholder_realm_provinces", out v)) s.PlaceholderRealmProvinces = v.GetInt32();
         if (e.TryGetProperty("waste_density", out v)) s.WasteDensity = v.GetDouble();
         if (e.TryGetProperty("arid_waste_density", out v)) s.AridWasteDensity = v.GetDouble();
+        if (e.TryGetProperty("regions", out v)) s.Regions = v.EnumerateArray().Select(x => x.GetString()!).ToList();
         if (e.TryGetProperty("ore_fields", out v))
             foreach (var f in v.EnumerateArray()) s.OreFields.Add(Path.GetFullPath(Path.Combine(worldDir, f.GetString()!)));
         return s;
@@ -63,7 +67,8 @@ public static class EarthPipeline
     {
         var b = EarthBase.Load(baseDir);
         var settings = EarthSettings.Read(world.Path);
-        var gz = Gazetteer.Load(settings.Src);
+        var gz = Gazetteer.Load(settings.Src, settings.Regions);
+        gz.ThrowIfRefused();
         log($"Gazetteer: {gz.Regions.Count} regions, {gz.Polities.Count} polities, {gz.Places.Count} places, {gz.PopRegions.Count} population regions");
         var inputs = EarthMapInputs.Load(settings.MapInputs);
         var res = EarthMapGenerator.Generate(b, gz, inputs, o, log);
@@ -109,7 +114,8 @@ public static class EarthPipeline
     public static void BuildHistory(WorldInfo world, string root, Action<string> log)
     {
         var settings = EarthSettings.Read(world.Path);
-        var gz = Gazetteer.Load(settings.Src);
+        var gz = Gazetteer.Load(settings.Src, settings.Regions);
+        gz.ThrowIfRefused();
         var src = new LayeredDataSource(Path.Combine(root, "data"), null, world);
         var patchPath = Path.Combine(settings.Src, "diseases.json");
         var patch = File.Exists(patchPath) ? JsonNode.Parse(File.ReadAllText(patchPath), documentOptions: Json.Doc) as JsonObject : null;

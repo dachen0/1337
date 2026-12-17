@@ -35,5 +35,21 @@
   "yunnan": { "name": "Yunnan silver", "at": [101.5, 25.0], "metal": "silver", "known": true,
     "peak_t": [3, 8], "shallow_t": [100, 300], "deep_t": [200, 400], "copper_t": [100, 300], "low_grade_t": [100, 300],
     "extracted_t": [50, 150],
-    "source": "Yunnan paid about half of the Yuan's silver tax in 1328 (Yuanshi) [unverified]; output well above the tax" }
+    "source": "Yunnan paid about half of the Yuan's silver tax in 1328 (Yuanshi) [unverified]; output well above the tax" },
+  // India: as the india gazetteer wrote them (worlds/earth/src/india/NOTES.md, "Deposits known in 1337"), stylised [E].
+  "kolar": { "name": "Kolar gold field", "at": [78.27, 12.95], "metal": "gold", "known": true,
+    "peak_t": [0.1, 0.4], "shallow_t": [20, 60], "deep_t": [600, 900], "copper_t": [0, 0], "low_grade_t": [50, 150],
+    "extracted_t": [10, 40], "source": "reef gold with deep old workings of the Ganga-Chola period; modern output 1880-2001 about 800 t; whether worked in 1337 is not known [estimate]" },
+  "hutti": { "name": "Hutti gold (Raichur doab)", "at": [76.65, 16.20], "metal": "gold", "known": true,
+    "peak_t": [0.05, 0.3], "shallow_t": [10, 40], "deep_t": [100, 250], "copper_t": [0, 0], "low_grade_t": [20, 60],
+    "extracted_t": [10, 40], "source": "reef gold worked from the first millennium AD (old workings); Delhi's land in 1337 [estimate]" },
+  "wynad": { "name": "Wynad and Nilambur alluvial gold", "at": [76.25, 11.45], "metal": "gold", "known": true,
+    "peak_t": [0.02, 0.1], "shallow_t": [5, 20], "deep_t": [0, 10], "copper_t": [0, 0], "low_grade_t": [5, 20],
+    "extracted_t": [2, 10], "source": "stream washings of the Malabar hills [estimate]" },
+  "khetri": { "name": "Khetri-Singhana copper", "at": [75.85, 28.10], "metal": "copper", "known": true,
+    "peak_t": [50, 200], "shallow_t": [0, 0], "deep_t": [0, 0], "copper_t": [20000, 60000], "low_grade_t": [0, 0],
+    "extracted_t": [5000, 20000], "source": "copper worked since the second millennium BC (Ganeshwar); DEL land [estimate]" },
+  "singhbhum": { "name": "Singhbhum copper", "at": [86.37, 22.62], "metal": "copper", "known": true,
+    "peak_t": [20, 100], "shallow_t": [0, 0], "deep_t": [0, 0], "copper_t": [10000, 40000], "low_grade_t": [0, 0],
+    "extracted_t": [2000, 10000], "source": "ancient workings of the Chota Nagpur copper belt [estimate]" }
 }
