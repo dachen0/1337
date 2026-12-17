@@ -702,6 +702,91 @@ ruler bargained with one by one were a few dozen to a few hundred families per r
 mostly poor. Two tiers follow from the evidence: an inner set with stakes and voices (hundreds per realm), and a
 broad elite whose size depends on region and law (thousands to hundreds of thousands per realm).
 
+## 7. How elite families died out and were replaced
+
+`demography_and_succession.md` (cited D) already has McFarlane's quarter of English baronial families dying out in the
+direct male line every 25 years, 1300–1500 (via Fildes 2009), Russell's inquisitions post mortem (before 1348 72% of
+landholders left sons or grandsons, 10% daughters only, 18% no issue; later in the century 57%, 15%, 29%), and the
+Zeeland nobility (34 of 125 families of 1431 surviving to 1535, about 27% lost per 25 years). This section adds the
+rates elsewhere, the routes of replacement and the persistence of status.
+
+### 7.1 Extinction
+
+- **Forez** (Perroy, "Social mobility among the French noblesse in the later Middle Ages", *Past & Present* 21, 1962):
+  of 215 noble lineages known in the 1200s, 66 (31%) were gone before 1300; of 149 alive in 1300, 80 (54%) were gone
+  by 1400; of 69 alive in 1400, 38 (55%) by 1500; at most 5 of the 215 survived to the Revolution. A noble line lasted
+  three to four generations on average; the nobility lost about half its families a century. Sanders's English
+  baronies (about 210, Conquest to 1327): only 36 stayed in the same male line for more than two centuries [2nd: a
+  reproduction of Perroy's text, read by helper].
+- **France, survival to the present**: of the noble families of 1789 (17,000–25,000), 3,494 of pre-1789 origin survived
+  in 1975 (Séréville and Saint-Simon): 365 of knightly (1300s) origin, 434 of the 1400s, 801 of the 1500s, 640
+  ennobled by letters patent, 1,010 by office, 244 annexed or foreign [2nd: Velde, heraldica.org; survival 14–21%
+  over two centuries is my calc].
+- **For the game** [calc]: half of noble families failing in the male line in a century is about 16% per 25 years for
+  Forez, against McFarlane's 25% for the English baronage; the plausibility target 20–30% per 25 years (D) is for
+  great houses with their collaterals excluded, and the house measure with collaterals should be lower.
+
+### 7.2 Routes of replacement
+
+- **Through women and cousins first.** Perroy: lines were continued by junior branches marrying heiresses, by gentry
+  from neighbouring provinces and by new men appearing as knights and squires without known ancestry, many of whom he
+  thought were of peasant stock [2nd]. Stone and Stone, *An Open Elite? England 1540–1880* (1984): most families could
+  not pass their estates from father to son for more than a century; estates passed to distant male cousins or through
+  the female line, often with a change of surname (20% of Northumberland's great families had taken a new surname by
+  the mid-1800s) [2nd: reviews by Mitchison, LRB 1984, and Cannadine, NYRB 1984].
+- **New men: a fifth to a third.** Stone and Stone (Hertfordshire, Northamptonshire, Northumberland; owners of great
+  houses): new entrants were never more than a third of owners (Hertfordshire, the most open) and almost always under
+  a fifth elsewhere; they came mainly from government office, the professions (law above all) and finance, rarely
+  from trade; fewer than 10% of families left the sample in any 60-year period; only about 42 younger sons who went
+  into trade, office or law returned to the great landowners in three and a half centuries [2nd: same reviews; critics:
+  three counties and a high threshold].
+- **Office in France.** About a quarter of the nobles of 1789 were ennobled during the 1700s: about 6,500 families,
+  about 1,000 by letters patent and the rest by office; about 4,000 offices conferred nobility; the *secrétaires du roi*
+  ennobled in the first degree, definitively after 20 years in office (edict of 1715) (Chaussinand-Nogaret) [2nd:
+  heraldica.org and Geneawiki].
+- **Titles for service and money in Castile.** About 168 titles in Castile c. 1627; about 307 titles at the end of
+  Philip III's reign (1621) and at least 1,047 by 1700; Philip IV created on the order of 120–330 (estimates differ by
+  author), Charles II at least about 300–411; from 1679 titles were sold (at least 35, 21 in Seville alone, some to
+  merchants of the Indies trade, at 30,000–38,000 ducats); until Philip IV titles went mostly to sons of great houses,
+  under Charles II to newcomers (Felices de la Fuente, *Studia Historica* 35, 2013) [read helper,
+  https://revistas.usal.es/index.php/Studia_Historica/article/download/11426/11848]. Lawsuits for hidalguía, about
+  200 a year in the 1550s, were the main route into the lower nobility [snippet].
+- **Poland: almost closed.** 815 ennoblements by the Diet in the 1700s, 98.5% of them in the second half (about 420 at
+  the Four-Year Diet 1788–92, 278 of all for military service), plus 205 naturalisations of foreign nobles; 364
+  ennoblements in the 1600s (Pereszczako, *Roczniki Humanistyczne* 33, 1985) [read helper]. Against about 700,000
+  szlachta, that is nothing: the Polish nobility renewed itself by its own births.
+- **Venice: closed, then sold.** Thirty families were added to the Great Council in 1381 after the war of Chioggia;
+  about 125 bought entry for 100,000 ducats each in 1646–1718 to pay for the wars of Candia and the Morea; 57% of them
+  came from merchant families, most from Bergamo (Cecchini and Pezzolo 2012, citing Sabbadini 1995) [read helper];
+  counts of extinct old families were not found.
+- **Status persists.** Clark and Cummins, surname analysis of England 1230–2012: the underlying correlation of status
+  between generations is 0.73–0.9, not the 0.3–0.5 of conventional estimates, and constant across the Reformation and
+  the industrial revolution; surnames of landholders in the inquisitions post mortem of 1236–99 were 30 times
+  over-represented at Oxford and Cambridge in 1230–59, persistence 0.90 [read helper:
+  https://faculty.econ.ucdavis.edu/faculty/gclark/The%20Son%20Also%20Rises/Clark_Cummins_HN.pdf]. Sweden 1700–2012:
+  0.7–0.8; 2,330 families enrolled in the House of Nobility in all, about 700 with living members in 2012, almost all
+  enrolled before 1815 [read helper]. Critics dispute that one constant fits all places (reviews).
+- **Examinations.** 56% of Ming *jinshi* came from families with no earlier degree-holder (Hsu 2017; Ho about half)
+  (§2.5).
+
+### 7.3 For the game [calc and inference]
+
+1. Male lines failed fast (a quarter of great houses per 25 years in England; half of Forez's noble families a
+   century), but **estates and names mostly passed to kin**: cousins, daughters' husbands, sons who took the name. The
+   game must track collaterals and daughters' lines to get this right; without them every failed male line looks like
+   a new house.
+2. **New men came from just below**: officers, lawyers, financiers, soldiers, merchants of the towns, the lesser
+   gentry. Status persisted strongly (correlation 0.7–0.9 between generations), so new elite families should mostly
+   come from the light tier and from the pop groups of burghers and clergy, not from peasants (Perroy's guess of
+   peasant origins for Forez is the exception to test).
+3. **Rates differed by law.** Open where office ennobled (France: a quarter in a century) or titles and hidalguía
+   could be bought or litigated (Castile); closed in Poland (a thousand ennoblements in two centuries against hundreds
+   of thousands of nobles) and in Venice until the wars forced sales. The route and its price belong in each realm's
+   data.
+4. **Plausibility rows**: male-line failure of great houses 20–30% per 25 years (D); the share of a region's great
+   landowners who are new in a 60-year window, a fifth to a third in England; the share of a nobility ennobled in the
+   past century, about a quarter in 1700s France and near zero in Poland.
+
 ## Gaps
 
 - Easterly and Pennings's published version was not compared with the working paper.
