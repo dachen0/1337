@@ -20,5 +20,5 @@
   {"id": "timucua_traditional", "name": "Timucua and St Johns religion (the chief's temple and the charnel house)", "group": "pagan", "color": "#7a5a8a"},
   {"id": "calusa_traditional", "name": "Religion of the south Florida peoples (the three souls, the temple mound and the masked processions)", "group": "pagan", "color": "#6a4a8a"},
   {"id": "gulf_coast_traditional", "name": "Religions of the Gulf coast (Atakapa and Karankawa)", "group": "pagan", "color": "#8a6a7a"},
-  {"id": "catholic", "name": "Catholic", "group": "christian", "color": "#3a4ac0"}
+  {"id": "catholic", "name": "Catholic", "group": "christian", "color": "#3a4ac0", "home": "centre"}
 ]

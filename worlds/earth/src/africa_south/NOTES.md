@@ -744,3 +744,24 @@ outside this folder were restored afterwards.
   656 lordships, 1,397 population regions). It stopped with 89 data errors at load. The errors shown are all
   china's lordships (`kind must be lay, church, town, order or league`); none names africa_south. The generated
   files were restored again.
+
+## Reconciliation (December 2026)
+
+Changes made by the reconciliation pass over all thirteen gazetteers (the full list, with what needs code and the
+owner, is `worlds/earth/src/RECONCILE.md`). Shared cultures and religions now carry `"home"`: the region whose
+people or adherents were most of them, whose definition every other copy repeats word for word.
+
+- IFA is now a fixed tag of the south region (earth.md), so this file's three Ifat places and `zeila_caravans`
+  refer to it properly. Ifat's sultan stays the south file's Jamal ad-Din (Wikipedia, Ifat Sultanate [read, December
+  2026]: Jamal ad-Din I from 1332, set up by Amda Seyon; Nasir ad-Din's dates unknown): a judgement call, not a
+  contradiction.
+- The ETH court circuit with Tegulet is written as a proposal in `worlds/earth/src/stage1_corrections_1337.json`.
+- Shared ids only gain `home` (south for `afar`, `amhara`, `dyula`, `gur`, `harla`, `malinke`, `sunni`,
+  `ethiopian_orthodox`); this file is the home of `dinka`, `plateau`, `sara`, `somali`, `african_traditional`,
+  `cushitic_traditional` and `nilotic_traditional`.
+- The islands nobody placed: São Tomé, Príncipe and Annobón (new region `gc_empty_islands`), and, held here only
+  because west and south are frozen, Madeira, the Azores and the Cape Verdes (new region `at_empty_islands`), all as
+  uninhabited places with population 0 (Wikipedia, São Tomé and Príncipe; Annobón; Madeira; Azores; Cape Verde
+  [read, December 2026]). Without them the globe gave each a placeholder realm with people.
+- Trade records gained `contact`, `carriers`, `ports` and `vessels` (oceania's field names; earth.md) where this file's
+  notes name them; `begho_muslim_quarter` added as a `quarter` record from this file's own akan_gold record and NOTES.

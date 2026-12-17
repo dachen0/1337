@@ -135,6 +135,6 @@
   {"id": "glades", "name": "Tequesta, Ais and the Glades peoples", "group": "gulf_florida", "color": "#704860"},
   {"id": "atakapa", "name": "Atakapa and Akokisa", "group": "gulf_florida", "color": "#74487f"},
   {"id": "karankawa", "name": "Karankawa", "group": "gulf_florida", "color": "#7d5d7f"},
-  {"id": "siberian_yupik", "name": "Siberian Yupik (Asiatic Eskimo)", "group": "eskaleut", "color": "#5f7f9a"},
-  {"id": "pame", "name": "Pame", "group": "otomanguean", "color": "#a569bd"}
+  {"id": "siberian_yupik", "name": "Siberian Yupik (Asiatic Eskimo)", "group": "eskaleut", "color": "#5f7f9a", "home": "northeast"},
+  {"id": "pame", "name": "Pame", "group": "otomanguean", "color": "#a569bd", "home": "mesoamerica"}
 ]

@@ -1,0 +1,45 @@
+// Corrections to the four stage-1 regions (west, centre, south, east) that the reconciliation of December 2026 found
+// but did not make: those files are frozen, and an edit there would change the built stage-1 world (worlds/earth),
+// which must stay byte-identical. NOTHING READS THIS FILE YET (it sits beside the region folders, which are the only
+// thing Gazetteer.Load reads). Proposed use, for the map's owner: a world built from all regions (the globe) applies
+// these after loading the regions; the stage-1 world does not. See worlds/earth/src/RECONCILE.md.
+// Each entry: the region and file, the record ("tag" for polities, "id" for lordships and wars records), the field,
+// the value now ("from"), the value proposed ("to"), the regions that asked, and the source.
+[
+  {"region": "south", "file": "polities_1337.json", "tag": "DEL", "field": "capital", "from": "Lahore", "to": "Delhi",
+   "asked_by": ["india"],
+   "why": "Lahore was the stand-in while Delhi was off the stage-1 map; Delhi is now a city of the india region with owner DEL. The court had come back to Delhi from Daulatabad in 1334-35.",
+   "source": "Wikipedia, Muhammad bin Tughluq [read, December 2026], citing Satish Chandra, Medieval India (1997) pp. 101-102 (return 1335) and (2004) p. 105 (Ibn Battuta at Delhi from 1334); india NOTES (P. Jackson, The Delhi Sultanate, 1999 [memory])"},
+  {"region": "south", "file": "lordships_1337.json", "id": "del_deccan", "field": "seat", "from": "Nasik", "to": "Daulatabad (Deogir)",
+   "asked_by": ["india"],
+   "why": "Nasik was the in-map stand-in; Daulatabad (Deogir) is a city of the india region with owner DEL and lordship del_deccan. Qutlugh Khan governed the Deccan from it.",
+   "source": "south's own lordship note; india NOTES"},
+  {"region": "south", "file": "polities_1337.json", "tag": "CHA", "field": "capital", "from": "Qarshi (Nasaf)", "to": "Almaliq",
+   "asked_by": ["inner_asia"],
+   "why": "After Tarmashirin's fall (1334) the khans Buzan and Changshi ruled from the Ili. Almaliq is a city of the inner_asia region with owner CHA, marked court_stop. Qarshi was the stand-in while Almaliq (80.6 E) was off the stage-1 map.",
+   "source": "inner_asia NOTES (the Franciscan see at Almaliq, Benedict XII's letter of 1338 to Changshi, the friars killed there in 1339; Biran, Barthold [memory])"},
+  {"region": "south", "file": "polities_1337.json", "tag": "CHA", "field": "succession", "from": "tanistry", "to": "lineage",
+   "lineage": {"descent": "agnatic", "ancestor": "Du'a, of Chagatai's line", "depth": 3, "electors": "lords", "houses": ["line of Du'a", "Ali Sultan's line (Ögedeid pretender)"]},
+   "asked_by": ["inner_asia"],
+   "why": "orders.md replaces tanistry with lineage (agnatic, depth 3); for Chinggisid houses the electors are the lords (here the Dughlat, Barlas, Jalayir, Qa'uchin and Arlat emirs). Every khan of 1306-1343 came from Du'a's sons and grandsons.",
+   "source": "docs/design/orders.md (succession table); inner_asia NOTES"},
+  {"region": "east", "file": "polities_1337.json", "tag": "GOL", "field": "succession", "from": "tanistry", "to": "lineage",
+   "lineage": {"descent": "agnatic", "ancestor": "Jochi, through Batu", "depth": 3, "electors": "lords", "houses": ["Batuids"]},
+   "asked_by": ["inner_asia"],
+   "why": "As for CHA: a Chinggisid house under orders.md's lineage. Özbeg's sons Tini Beg and Jani Beg follow him (east's own ruler record).",
+   "source": "docs/design/orders.md; east's GOL ruler record"},
+  {"region": "south", "file": "polities_1337.json", "tag": "ETH", "field": "court", "from": null, "to": {"fixed": false, "circuit": ["Tegulet"]},
+   "asked_by": ["africa_south"],
+   "why": "Amda Seyon's court moved in camps; Tegulet in Shewa (africa_south's place, marked court_stop) was its best-known residence. The capital Amba Geshen is south's stand-in and can stay as the royal prison-mountain; only the circuit is added.",
+   "source": "africa_south NOTES (Taddesse Tamrat, Church and State in Ethiopia, 1972 [memory])"},
+  {"region": "south", "file": "wars_1337.json", "id": "delhi_revolts", "field": "notes", "from": "Ma'bar, Bengal and Vijayanagara 'outside the map'", "to": "name MDR, the Bengal lordships and VIJ (all in the india region)",
+   "asked_by": ["india"],
+   "why": "The places are now on the map; the text only is out of date.",
+   "source": "india NOTES"},
+  {"region": "east", "file": "wars_1337.json", "id": "(new) venetian_quarter_tana", "field": "record", "from": null, "to": {"id": "venetian_quarter_tana", "type": "quarter", "name": "The Venetian quarter at Tana", "host": "GOL", "guests": ["VEN"], "place": "Tana", "since": "1332"}, "asked_by": ["known_world.md §9.3"], "why": "A foreign merchant quarter (the known-world design's 'quarter' record); the fact is already in east's own horde_venice_tana record ('Özbeg granted the Venetians a quarter at Tana beside Azak, 1332-33').", "source": "east wars_1337.json, horde_venice_tana"},
+  {"region": "east", "file": "wars_1337.json", "id": "(new) genoese_caffa", "field": "record", "from": null, "to": {"id": "genoese_caffa", "type": "quarter", "name": "Genoese Caffa", "host": "GOL", "guests": ["GEN"], "place": "Caffa", "since": "1316"}, "asked_by": ["known_world.md §9.3"], "why": "Caffa, refounded with Özbeg's leave after Toqta's sack (east's horde_genoa_caffa record). Whether Caffa is a quarter under the Horde or a Genoese town is the owner's call; the record makes it a quarter as east's text reads.", "source": "east wars_1337.json, horde_genoa_caffa"},
+  {"region": "east", "file": "wars_1337.json", "id": "(new) genoese_pera", "field": "record", "from": null, "to": {"id": "genoese_pera", "type": "quarter", "name": "Genoese Pera", "host": "BYZ", "guests": ["GEN"], "place": "Constantinople", "since": "unknown"}, "asked_by": ["known_world.md §9.3"], "why": "east's byzantium_genoa record says Genoese Pera kept its privileges (1336). The founding year of the Pera concession is not in the record (1267, from memory).", "source": "east wars_1337.json, byzantium_genoa"},
+  {"region": "centre/east", "file": "wars_1337.json", "id": "teutonic_vs_lithuania / teutonic_lithuanian_war", "field": "record", "from": "two records", "to": "one (east's, which names Bayernburg and the December 1337 grant; or centre's, which names John of Bohemia's Reise)", "asked_by": ["the globe report (one is left out)"], "why": "The same war, recorded by both regions; the globe assembler keeps the first. Also: bohemia_poland_visegrad (centre) and poland_bohemia_trencin (east); teutonic_vs_poland (centre) and poland_order_truce (east); sweden_novgorod (centre) and novgorod_sweden_peace (east); mamluk_golden_horde (south) and horde_mamluk_alliance (east). None contradicts the other: they are doubles.", "source": "the files"},
+  {"region": "south/east", "file": "wars_1337.json", "id": "ottoman_byzantine_war / byzantium_ottoman_tribute", "field": "record", "from": "a war (south) and a tributary tie (east) between OTT and BYZ", "to": "both kept: they describe the same 1333 agreement (payments for the remaining Bithynian towns) during the blockade of Nicomedia; the game needs a rule for a war and a tie between one pair", "asked_by": ["the globe report"], "why": "Not a contradiction of fact; a gap in the rules.", "source": "the files"},
+  {"region": "west", "file": "places_1337.json and regions_1337.json", "id": "(new) Madeira and the Azores", "field": "places", "from": "none: the stage-1 world gives Madeira (province 3201) and the Azores (provinces 2, 6, 8) to placeholder realms QAH 'Lands of Funchal' and QAG 'Lands of Ponta Delgada', with people", "to": "uninhabited places as in africa_south's at_empty_islands (which holds them for the globe meanwhile), in a west region of population 0; and the assembler must leave such provinces empty", "asked_by": ["ventures.md shore table (atlantic_isles: 0 people)"], "why": "Nobody lived there in 1337: Madeira claimed 1419, the Azores settled from 1439.", "source": "Wikipedia, Madeira; Azores [read, December 2026]"}
+]
