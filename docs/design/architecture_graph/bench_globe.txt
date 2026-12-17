@@ -1,0 +1,13 @@
+globe: new game in 36.8 s; 18496 provinces, 68816 groups, 2201 countries
+the province terms alone (ProvinceMod, PopCapacity, TotalPop, Jobs for every province): median 22.5 ms
+same results: famine sums 46.54621496250017 vs 46.54621496250017; largest difference in a group 0
+
+| version | median ms a pass | 10th–90th percentile |
+|---|---:|---:|
+| objects (today: a list of groups per province) | 1.006 | 0.729–1.665 |
+| columns (an array per field) | 0.633 | 0.597–1.040 |
+| columns through a declared handle (checked once a pass) | 0.630 | 0.601–0.982 |
+| columns, every access checked against the declaration | 1.287 | 1.186–1.972 |
+| columns, in parallel by province chunks | 0.251 | 0.189–0.452 |
+| objects copied to columns, the pass, copied back | 3.754 | 2.867–5.542 |
+| the real MonthlyPopulation (helpers included) | 42.172 | 35.928–77.356 |

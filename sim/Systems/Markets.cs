@@ -402,7 +402,7 @@ public sealed partial class Simulation
             double bestQ = -1, bestD = double.MaxValue;
             foreach (int p in net.ProvincesOf[m])
             {
-                if (!IsPortProvince(p)) continue;
+                if (!IsPortProvince(p) || !PassagePeopled(p)) continue; // with sea passages a port needs people (SeaPassages.cs)
                 double q = Map.Geography == null ? 1 : HarbourQuality(p);
                 if (p == towns[m]) q += 0.5;
                 if (q > bestQ + 1e-9 || (Math.Abs(q - bestQ) <= 1e-9 && net.DaysToTown[p] < bestD))
@@ -444,9 +444,11 @@ public sealed partial class Simulation
             if (D.RiverCostPerDay < D.LandCostPerDay && l.CostDays < 0.75 * straight) l.Mode = LinkMode.River;
         }
 
-        // Sea links: from each port, over sea zones up to sea_link_zones crossings, to other markets' ports.
+        // Sea links: with sea passages (SeaPassages.cs), the passages the ports' peoples can sail; else from each port,
+        // over sea zones up to sea_link_zones crossings, to other markets' ports.
         var sea = new Dictionary<long, MarketLink>();
-        if (D.SeaLinkZones > 0)
+        if (SeaPassagesOn) SeaLinksFromPassages(ms, net.Port, net.DaysToTown, land.Values, sea);
+        else if (D.SeaLinkZones > 0)
         {
             var portsByZone = new List<int>[n];
             for (int m = 0; m < nm; m++)

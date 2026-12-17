@@ -38,9 +38,11 @@ try
         "court" => CourtReport.Command(opts, LoadData),
         "court4" => Court4Report.Command(opts, LoadData), // court step 4 against step 3 (Court4Report.cs)
         "prospects" => ProspectReport.Command(opts, LoadData),
+        "war-stakes" => WarStakesReport.Command(opts, LoadData, WorldOption()?.Path), // why wars begin, stage 1 (WarStakesReport.cs)
         "wages" => WagesReport.Command(opts, LoadData), // wages: the arc after the plague (WagesReport.cs)
         "persons" => PersonsReport.Command(opts, LoadData),
         "known-world" => KnownWorldReport.Command(args, opts, LoadData, root), // the known world (KnownWorldReport.cs)
+        "sea-passages" => SeaPassagesReport.Command(args, opts, LoadData, root), // who sails where (SeaPassagesReport.cs)
         "production" => ProductionReport.Command(opts, LoadData), // production (ProductionReport.cs): crops by farming system
         _ => Help(),
     };
@@ -109,6 +111,10 @@ int Help()
                    realm (real income, rent a holding, lords' income, output a head, people at 0/10/25/50/100 years).
           known-world build --world <earth|globe> | check --world <w> [--why] | stats [--years 0]: the known world
                    (docs/design/known_world.md): write a world's history/known_world.json; the 1337 horizons against the research.
+          sea-passages stats [--lost]|check [--why]|trade [--months 24]|port --name <p> [--to <p>]|reach --names <p:tradition,..>|
+                   steps --zones <z,..> --tradition <t> --month <m>  --world <earth|globe>: who sails where
+                   (docs/design/sea_passages.md): sea links against the zone count (--lost: why a market lost its links),
+                   the 1337 passages, sea trade both ways, a port's links, one run's reach, a zone's steps.
 
           structures [--years 20] [--seed 1] | --swap [--seeds 1,2] [--replicates 6] [--years 20] | --pair [--country TAG] [--warm 2] [--forward 10]
                    Pressures, personalness, war appetite and the lords' consent year by year (docs/design/structures.md);
@@ -126,6 +132,9 @@ int Help()
           prospects [--years 100] [--seeds 1,2,3,4] [--sweep 5] [--csv dir] [--examples 2]: the shadow log of conquest
                    prospects beside the AI's war targets (docs/design/conquest_shadow.md): ranking, forecast against
                    outcome, misses.
+          war-stakes [--world earth|globe] [--years 100] [--seeds 1,2,3,4] [--parallel n] [--off] [--csv dir]: why wars begin,
+                   stage 1 (docs/design/war_motives.md §5): occasions by kind, the present declarations across them, the
+                   succession effect against a true baseline, where the crown's stake and the present decision disagree.
           court4   [--years 30] [--seeds 1,2,3,4] [--parallel n]: court step 4 against step 3, commitments on in both
                    (docs/design/court_experiment.md "4."): holders' answers, recovery wars, promises of payment, the
                    threat's growth term under both rules on the same state.
@@ -135,10 +144,10 @@ int Help()
 
           plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]
                    [--scenario closed|nomines|west]: AI-only runs checked against research targets (docs/plausibility.md).
-          earthgen [map|history|geography] [--geodata <cache dir>] [--prepare] [--seed 1337] [--provinces 5000] [--seas 620]
+          earthgen [map|history|geography|seas] [--geodata <cache dir>] [--prepare] [--seed 1337] [--provinces 5000] [--seas 620]
                    Build the earth world (worlds/earth/README.md): map/ from public-domain geodata (downloaded and
                    projected into the cache by tools/earthgen/*.py), history/ and cultures from the gazetteer in src/,
-                   map/geography.json from the real terrain and land cover.
+                   map/geography.json from the real terrain and land cover; seas: map/sea_climate.json alone.
 
         Common options: --root <repo dir>   --data <data dir>   --world <id> (a world in worlds/, e.g. earth)
         """);

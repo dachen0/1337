@@ -48,7 +48,9 @@ static class EarthGenCommand
             EarthPipeline.BuildHistory(world, root, Console.WriteLine);
         if (step is "geography" or "all")
             EarthPipeline.BuildGeography(world, root, Int("seed", settings.Seed), Console.WriteLine);
-        if (step is not ("map" or "history" or "geography" or "all")) { Console.Error.WriteLine($"earthgen: unknown step '{step}' (map, history, geography)"); return 1; }
+        if (step is "seas")
+            EarthPipeline.BuildSeas(world, root, Console.WriteLine); // the sea data alone (the globe's geography step ends with it)
+        if (step is not ("map" or "history" or "geography" or "all" or "seas")) { Console.Error.WriteLine($"earthgen: unknown step '{step}' (map, history, geography, seas)"); return 1; }
 
         var data = GameData.Load(new LayeredDataSource(Path.Combine(root, "data"), null, world));
         Console.WriteLine($"OK in {sw.Elapsed.TotalSeconds:F1}s: world {world.Id} loads: {data.Map.Width}x{data.Map.Height}, {data.Map.Count} provinces, " +
