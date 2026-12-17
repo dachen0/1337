@@ -24,7 +24,11 @@ public sealed partial class Ai
         foreach (var c in St.Countries)
         {
             if (!c.Alive || s.IsPlayer(c.Id)) continue;
-            if ((day + c.Id * 7) % 30 == 0) Strategic(c);
+            if ((day + c.Id * 7) % 30 != 0) continue;
+            if (s.Profiler == null) { Strategic(c); continue; }
+            s.ProfileCountry = c.Id; // profiling by kind of realm (Simulation.ProfileCountry)
+            T("ai.strategic", () => Strategic(c));
+            s.ProfileCountry = -1;
         }
         if (s.SeaOn) T("ai.fleets", () => { MarkSeaArmies(); DriveFleets(); MarkSeaArmies(); }); // AiSea.cs
         foreach (var a in St.Armies.ToArray())
@@ -35,7 +39,9 @@ public sealed partial class Ai
             if ((idle && (day + a.Id) % 3 == 0) || (day + a.Id) % 10 == 0)
             {
                 if (idle && s.ArmiesOn && HouseholdAtHomeInPeace(a)) continue; // nothing to decide (armies by source keep households at peace)
+                if (s.Profiler != null) s.ProfileCountry = a.Owner;
                 T("ai.operational", () => Operational(a));
+                s.ProfileCountry = -1;
             }
         }
     }
@@ -50,15 +56,16 @@ public sealed partial class Ai
         T("ai.famine", () => Famine(c));
         T("ai.finance", () => s.AiFinance(c));
         T("ai.build", () => Build(c));
-        s.AiConsiderQuarantine(c.Id);
-        s.AiConsiderTrade(c.Id); // markets: duties, staples, embargoes (MarketsPolicy.cs)
+        T("ai.quarantine", () => s.AiConsiderQuarantine(c.Id));
+        T("ai.trade_policy", () => s.AiConsiderTrade(c.Id)); // markets: duties, staples, embargoes (MarketsPolicy.cs)
         if (s.ArmiesOn) T("ai.armies", () => s.AiArmies(c.Id)); // armies by source (Companies.cs): companies, contingents' objectives
-        s.AiConsiderWages(c.Id); // wages: wage laws, settlers, the domain's manors (WagesPolicy.cs)
-        s.AiConsiderFounding(c.Id); // frontiers: a post in unheld country next door, once a year (Founding.cs)
+        T("ai.wages", () => s.AiConsiderWages(c.Id)); // wages: wage laws, settlers, the domain's manors (WagesPolicy.cs)
+        if (s.RealmTiesOn) T("ai.ties", () => s.AiConsiderTies(c.Id)); // ties: a tie on a people without a state, before a post there (TiesStart.cs)
+        T("ai.founding", () => s.AiConsiderFounding(c.Id)); // frontiers: a post in unheld country next door, once a year (Founding.cs)
         T("ai.recruit", () => Recruit(c));
         if ((St.Day / 30 + c.Id) % 3 == 0) T("ai.diplomacy", () => Diplomacy(c));
         T("ai.war", () => ConsiderWar(c));
-        SeaStrategy(c); // the sea (AiSea.cs): expeditions, blockades, raids; nothing for realms without a port
+        T("ai.sea_strategy", () => SeaStrategy(c)); // the sea (AiSea.cs): expeditions, blockades, raids; nothing for realms without a port
     }
 
     public double Power(int c) => s.Strength(c);
@@ -104,6 +111,7 @@ public sealed partial class Ai
     {
         if (meanRealmValueDay != St.Day)
         {
+            s.FillRealmValues(); // every realm's value for the day, in parallel; the mean is then summed in id order
             double sum = 0; int n = 0;
             foreach (var x in St.Countries) if (x.Alive) { sum += s.RealmValue(x.Id); n++; }
             meanRealmValue = sum / Math.Max(1, n);
@@ -392,7 +400,7 @@ public sealed partial class Ai
         int lord = s.OverlordOf(c.Id);
         if (lord >= 0)
         {
-            if (!s.AtWarAny(c.Id) && s.Strength(c.Id) > 0.8 * s.Strength(lord) && s.Rng.Chance(0.2))
+            if (!s.RealmTiesOn && !s.AtWarAny(c.Id) && s.Strength(c.Id) > 0.8 * s.Strength(lord) && s.Rng.Chance(0.2)) // ties on: the subject weighs its sum (Ties.cs)
                 s.Execute(new RenounceHomageCmd(c.Id));
             return;
         }

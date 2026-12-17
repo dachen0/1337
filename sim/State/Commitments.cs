@@ -39,6 +39,8 @@ public enum CommitmentKind : byte
     HolderCondition = 0,
     /// <summary>Gold of a peace the paying crown did not hold at the signing, promised for a term (step 4).</summary>
     Payment = 1,
+    /// <summary>A year's dues on a tie between rulers (Ties.cs), recorded closed at the year's reckoning, kept or broken.</summary>
+    TieDue = 2,
 }
 
 /// <summary>How a holder whose seat passed answered the bargain (court step 4; never renumber).</summary>

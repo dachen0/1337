@@ -165,12 +165,13 @@ public sealed partial class Simulation
     public double LordsSupport(int c, int target)
     {
         double w = 0, yes = 0;
+        WarView? view = null; // the war's view, built once for all the lords (WarBackingInTurn)
         foreach (int id in LordsOf(c))
         {
             var l = State.Realm.Lords[id];
             double s = Math.Max(1, LordStrength(id));
             w += s;
-            if (WarBacking(l, target) > 0) yes += s;
+            if (WarBackingInTurn(l, target, ref view) > 0) yes += s;
         }
         return w > 0 ? yes / w : 1;
     }
@@ -228,12 +229,13 @@ public sealed partial class Simulation
             Reasons = { "Proposes the war" },
         });
         double yes = 0;
+        WarView? view = null; // the war's view, built once for all the lords (WarBackingInTurn)
         foreach (int id in lords)
         {
             var l = State.Realm.Lords[id];
             double w = Math.Max(1, LordStrength(id));
             var b = reasons ? new Breakdown() : null;
-            double stance = WarBacking(l, target, b);
+            double stance = WarBackingInTurn(l, target, ref view, b);
             bool agrees = stance > 0;
             if (agrees) yes += w;
             var p = new ConsentParty

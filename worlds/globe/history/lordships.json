@@ -14158,101 +14158,6 @@
     ]
   },
   {
-    "id": "south:mal_takrur",
-    "name": "Kingdom of Takrur",
-    "realm": "MAL",
-    "seat": "Podor (Takrur)",
-    "seat_province": 11747,
-    "kind": "lay",
-    "house": null,
-    "hereditary": true,
-    "autonomy": 0.7,
-    "head": {
-      "name": "(the king of Takrur)",
-      "born": null
-    },
-    "head_rules": null,
-    "head_name": null,
-    "head_born": null,
-    "provinces": [
-      11721,
-      11722,
-      11723,
-      11731,
-      11732,
-      11733,
-      11734,
-      11736,
-      11737,
-      11746,
-      11747
-    ]
-  },
-  {
-    "id": "south:mal_jolof",
-    "name": "Jolof",
-    "realm": "MAL",
-    "seat": "Jolof (Yang-Yang)",
-    "seat_province": 11729,
-    "kind": "lay",
-    "house": "Ndiaye (traditional)",
-    "hereditary": true,
-    "autonomy": 0.7,
-    "head": {
-      "name": "(the burba Jolof)",
-      "born": null
-    },
-    "head_rules": null,
-    "head_name": null,
-    "head_born": null,
-    "provinces": [
-      11727,
-      11728,
-      11729,
-      11730,
-      11748,
-      12159,
-      12160,
-      12161,
-      12162,
-      12163,
-      12164,
-      12165,
-      12167,
-      12168,
-      12169
-    ]
-  },
-  {
-    "id": "south:mal_sine",
-    "name": "Sine and Saloum",
-    "realm": "MAL",
-    "seat": "Sine (Diakhao)",
-    "seat_province": 12167,
-    "kind": "lay",
-    "house": "Guelowar (traditional)",
-    "hereditary": true,
-    "autonomy": 0.7,
-    "head": {
-      "name": "(the maad of Sine)",
-      "born": null
-    },
-    "head_rules": null,
-    "head_name": null,
-    "head_born": null,
-    "provinces": [
-      11714,
-      11715,
-      11717,
-      11724,
-      11725,
-      11726,
-      12166,
-      12170,
-      12171
-    ]
-  },
-  {
     "id": "south:mal_kaabu",
     "name": "Kaabu",
     "realm": "MAL",
@@ -14349,68 +14254,6 @@
     ]
   },
   {
-    "id": "south:mal_diara",
-    "name": "Kingdom of Diara",
-    "realm": "MAL",
-    "seat": "Diara (Nioro)",
-    "seat_province": 11685,
-    "kind": "lay",
-    "house": "Niakhate",
-    "hereditary": true,
-    "autonomy": 0.7,
-    "head": {
-      "name": "(the Niakhate king of Diara)",
-      "born": null
-    },
-    "head_rules": null,
-    "head_name": null,
-    "head_born": null,
-    "provinces": [
-      11616,
-      11671,
-      11677,
-      11678,
-      11681,
-      11682,
-      11683,
-      11684,
-      11685,
-      11687,
-      11688,
-      11689,
-      11690,
-      11691,
-      11694,
-      11735,
-      11739,
-      11742,
-      11743
-    ]
-  },
-  {
-    "id": "south:mal_wagadu",
-    "name": "Wagadu (remnant of Ghana)",
-    "realm": "MAL",
-    "seat": "Koumbi Saleh",
-    "seat_province": 11679,
-    "kind": "lay",
-    "house": "Sisse (traditional)",
-    "hereditary": true,
-    "autonomy": 0.6,
-    "head": {
-      "name": "(the king of Ghana)",
-      "born": null
-    },
-    "head_rules": null,
-    "head_name": null,
-    "head_born": null,
-    "provinces": [
-      11679,
-      11680,
-      11686
-    ]
-  },
-  {
     "id": "south:mal_massufa",
     "name": "Walata and the Massufa",
     "realm": "MAL",
@@ -14447,32 +14290,6 @@
       11788,
       11789,
       11790
-    ]
-  },
-  {
-    "id": "south:mal_mema",
-    "name": "Mema",
-    "realm": "MAL",
-    "seat": "Mema",
-    "seat_province": 11622,
-    "kind": "lay",
-    "house": null,
-    "hereditary": true,
-    "autonomy": 0.6,
-    "head": {
-      "name": "(the farin of Mema)",
-      "born": null
-    },
-    "head_rules": null,
-    "head_name": null,
-    "head_born": null,
-    "provinces": [
-      11618,
-      11619,
-      11622,
-      11623,
-      11624,
-      11633
     ]
   },
   {
@@ -14532,47 +14349,6 @@
       11626,
       11627,
       11628
-    ]
-  },
-  {
-    "id": "south:mal_gao",
-    "name": "Kingdom of Gao (Songhay)",
-    "realm": "MAL",
-    "seat": "Gao",
-    "seat_province": 11597,
-    "kind": "lay",
-    "house": "Za (Dia) dynasty",
-    "hereditary": true,
-    "autonomy": 0.6,
-    "head": {
-      "name": "(the za of Gao)",
-      "born": null
-    },
-    "head_rules": null,
-    "head_name": null,
-    "head_born": null,
-    "provinces": [
-      9922,
-      9923,
-      9924,
-      11544,
-      11545,
-      11546,
-      11547,
-      11548,
-      11562,
-      11563,
-      11565,
-      11572,
-      11594,
-      11595,
-      11596,
-      11597,
-      11598,
-      11600,
-      11601,
-      11602,
-      11629
     ]
   },
   {

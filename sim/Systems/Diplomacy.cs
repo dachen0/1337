@@ -656,6 +656,7 @@ public sealed partial class Simulation
             {
                 Payer = giver, Receiver = ben, Monthly = D.TributeShare * Math.Max(1, gc.LastIncome), Until = State.Day + t.TributeYears * 365,
             });
+        if (RealmTiesOn) TiesFromTributes(); // ties (Ties.cs): the years of tribute are a tribute tie
         if (t.Homage) SwearHomage(ben, giver);
         if (t.Humble)
         {
@@ -807,7 +808,7 @@ public sealed partial class Simulation
         foreach (var a in State.Armies.Where(a => a.Owner == c).ToList())
         {
             if (a.Fleet > 0 || CanEnter(c, a.Location)) continue; // aboard: its fleet brings it home (AiSea.cs, or the player)
-            var reached = Search(c, a.Location, 10000, ignoreAccess: true);
+            var reached = Search(c, a.Location, 10000, ignoreAccess: true, until: p => State.Provinces[p].Owner == c && State.Provinces[p].Controller == c);
             int target = -1;
             foreach (int p in reached)
                 if (State.Provinces[p].Owner == c && State.Provinces[p].Controller == c) { target = p; break; }

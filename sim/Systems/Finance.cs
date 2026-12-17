@@ -311,6 +311,49 @@ public sealed partial class Simulation
         return d;
     }
 
+    double[] banksOutstanding = Array.Empty<double>();
+    int[] bankAt = Array.Empty<int>(), bankNext = Array.Empty<int>(); // banks by province, a chain in index order (scratch)
+
+    /// <summary>
+    /// <see cref="BankOutstanding"/> of every bank in <c>State.Finance.Banks</c>, by its index there, from one walk over
+    /// the crowns' loans (each bank's sum takes the same loans in the same order as its own walk would). The array is
+    /// reused: read it before the next call.
+    /// </summary>
+    double[] BanksOutstanding()
+    {
+        var banks = State.Finance.Banks;
+        if (banksOutstanding.Length != banks.Count) banksOutstanding = new double[banks.Count];
+        Array.Clear(banksOutstanding);
+        // Each loan goes to the banks of its home province, found by the province instead of by trying every bank (on
+        // the globe, with the ledger on, a tenth of the run). Built and cleared here, so nothing is kept between calls.
+        int n = Map.Count;
+        if (bankAt.Length != n) { bankAt = new int[n]; Array.Fill(bankAt, -1); }
+        if (bankNext.Length < banks.Count) bankNext = new int[banks.Count];
+        bool indexed = true;
+        for (int bi = banks.Count - 1; bi >= 0; bi--)
+        {
+            int p = banks[bi].Province;
+            if ((uint)p >= (uint)n) { indexed = false; continue; }
+            bankNext[bi] = bankAt[p];
+            bankAt[p] = bi;
+        }
+        foreach (var c in State.Countries)
+            foreach (var l in c.Finance.Loans)
+            {
+                if (l.Lender != LenderKind.Bankers) continue;
+                if (indexed)
+                {
+                    if ((uint)l.Home < (uint)n)
+                        for (int bi = bankAt[l.Home]; bi >= 0; bi = bankNext[bi]) banksOutstanding[bi] += l.Principal;
+                }
+                else
+                    for (int bi = 0; bi < banks.Count; bi++)
+                        if (banks[bi].Province == l.Home) banksOutstanding[bi] += l.Principal;
+            }
+        foreach (var b in banks) if ((uint)b.Province < (uint)n) bankAt[b.Province] = -1;
+        return banksOutstanding;
+    }
+
     /// <summary>
     /// Interest a lender asks of the crown, per year, with every reason as a line in percentage points.
     /// <paramref name="used"/> is the share of the lender's capital already lent (0..1).
@@ -322,7 +365,7 @@ public sealed partial class Simulation
         var f = country.Finance;
         double r = def.BaseRate;
         b?.Base($"{def.Name}: base rate for a sound crown", def.BaseRate * 100);
-        void Add(string label, double v) { if (v == 0) return; r += v; b?.Add(label, v * 100); }
+        void Add(string label, double v) { if (v == 0) return; r += v; b?.Add(label, v * 100); } // labels are built only for a breakdown
 
         if (AtWarAny(c)) Add("At war", D.WarPremium);
         if (!def.Standing)
@@ -332,10 +375,10 @@ public sealed partial class Simulation
         }
         double years = TotalDebt(c) / AnnualRevenue(c);
         if (years > 0.01)
-            Add($"Debts of {Breakdown.Num(years, 1)} years of revenue" + (years > D.MaxDebtYears ? $" (counted up to {Breakdown.Num(D.MaxDebtYears, 1)})" : ""),
+            Add(b == null ? "" : $"Debts of {Breakdown.Num(years, 1)} years of revenue" + (years > D.MaxDebtYears ? $" (counted up to {Breakdown.Num(D.MaxDebtYears, 1)})" : ""),
                 D.DebtPremium * Math.Min(years, D.MaxDebtYears));
         if (f.DefaultMemory > 0.01)
-            Add($"Repudiated or fell into arrears (memory {Breakdown.Num(f.DefaultMemory, 2)}, fading)", D.DefaultPremium * f.DefaultMemory);
+            Add(b == null ? "" : $"Repudiated or fell into arrears (memory {Breakdown.Num(f.DefaultMemory, 2)}, fading)", D.DefaultPremium * f.DefaultMemory);
         if (f.Defaulter >= 0 && f.Defaulter == country.Ruler) Add("The ruler who repudiated still reigns", D.DefaulterRulerPremium);
         // The governor's person counts as far as it weighs in the crown's finances (Institutions.cs).
         double pi = Personalness(c, PersonalFunction.Revenue);
@@ -344,12 +387,12 @@ public sealed partial class Simulation
         if (g != null)
         {
             double gov = AbilityPoints(g, AbilityUse.Credit); // the one read (Institutions.cs, PLAN §5.12)
-            Add($"Governance of {NameOf(g)} ({Breakdown.Signed(gov, 0)} from the mean)", D.GovernancePremium * gov * pi);
+            Add(b == null ? "" : $"Governance of {NameOf(g)} ({Breakdown.Signed(gov, 0)} from the mean)", D.GovernancePremium * gov * pi);
         }
         if (f.Repaid > 0)
-            Add($"Record of repaid loans ({Breakdown.Num(f.Repaid, 0)} gold)", -Math.Min(D.MaxHistoryDiscount, D.HistoryDiscount * f.Repaid / AnnualRevenue(c)));
-        if (f.Coin < 1 && def.CoinPremium > 0) Add($"Debased coin ({Breakdown.Num(f.Coin * 100, 0)}% silver): repaid in bad money", def.CoinPremium * (1 - f.Coin));
-        if (used > 0.01 && def.UsePremium > 0) Add($"Lender's capital {Breakdown.Num(used * 100, 0)}% lent out", def.UsePremium * used * used);
+            Add(b == null ? "" : $"Record of repaid loans ({Breakdown.Num(f.Repaid, 0)} gold)", -Math.Min(D.MaxHistoryDiscount, D.HistoryDiscount * f.Repaid / AnnualRevenue(c)));
+        if (f.Coin < 1 && def.CoinPremium > 0) Add(b == null ? "" : $"Debased coin ({Breakdown.Num(f.Coin * 100, 0)}% silver): repaid in bad money", def.CoinPremium * (1 - f.Coin));
+        if (used > 0.01 && def.UsePremium > 0) Add(b == null ? "" : $"Lender's capital {Breakdown.Num(used * 100, 0)}% lent out", def.UsePremium * used * used);
         Add("Book-keeping and credit (public debt, banks)", TechniqueLoanRate(c, r)); // know-how (Technique.cs)
         r += AssemblyRateTerm(c, kind, b); // the estates' guarantee, a refusal, a levy without consent (Assemblies.cs)
         double clamped = Math.Clamp(r, D.MinRate, D.MaxRate);
@@ -371,35 +414,53 @@ public sealed partial class Simulation
     /// account) adds its sources here, a <see cref="LenderKind"/> and a <see cref="Sim.Data.LenderDef"/>; offers, rates,
     /// limits and repayment then treat it like the others.
     /// </summary>
-    public List<LenderSource> LendersOf(int c)
+    public List<LenderSource> LendersOf(int c) => LendersOf(c, true);
+
+    /// <summary><see cref="LendersOf(int)"/>; without <paramref name="names"/> the banks' names are left empty (for sums).</summary>
+    List<LenderSource> LendersOf(int c, bool names)
     {
         var f = State.Countries[c].Finance;
-        var list = new List<LenderSource>
+        var list = new List<LenderSource>(State.Finance.Banks.Count + 2)
         {
             new(LenderKind.Towns, -1, $"{D.LenderTowns.Name} of {State.Countries[c].Name}", f.TownCapacity,
                 DebtOf(c, LenderKind.Towns), DebtOf(c, LenderKind.Towns)),
         };
-        foreach (var bank in State.Finance.Banks)
+        var banks = State.Finance.Banks;
+        var lentOut = BanksOutstanding(); // what each bank has lent to all crowns: one walk over the loans for all banks
+        for (int bi = 0; bi < banks.Count; bi++)
         {
+            var bank = banks[bi];
             if (!bank.Lending) continue;
             double owedHere = 0;
             foreach (var l in f.Loans) if (l.Lender == LenderKind.Bankers && l.Home == bank.Province) owedHere += l.Principal;
             int owner = State.Provinces[bank.Province].Owner;
-            string name = LenderName(LenderKind.Bankers, bank.Province) + (owner >= 0 && owner != c ? $" ({CountryName(owner)})" : "");
-            list.Add(new(LenderKind.Bankers, bank.Province, name, bank.Capacity, BankOutstanding(bank.Province), owedHere));
+            string name = !names ? "" : LenderName(LenderKind.Bankers, bank.Province) + (owner >= 0 && owner != c ? $" ({CountryName(owner)})" : "");
+            list.Add(new(LenderKind.Bankers, bank.Province, name, bank.Capacity, lentOut[bi], owedHere));
         }
         list.Add(new(LenderKind.Forced, -1, D.LenderForced.Name, f.ForcedCapacity, DebtOf(c, LenderKind.Forced), DebtOf(c, LenderKind.Forced)));
         return list;
     }
 
     /// <summary>What each lender would lend the crown now (<see cref="LendersOf"/>), at what rate and why.</summary>
-    public List<CreditOffer> CreditOffers(int c, bool breakdowns = false)
+    public List<CreditOffer> CreditOffers(int c, bool breakdowns = false) => CreditOffers(c, breakdowns, true);
+
+    /// <summary>A refusal without its sentence (<see cref="CreditOffers(int, bool, bool)"/> with texts off).</summary>
+    const string RefusedNoText = "refused";
+    static readonly Breakdown NoBreakdown = new();
+
+    /// <summary>
+    /// <see cref="CreditOffers(int, bool)"/>; with <paramref name="texts"/> off (for sums: <see cref="CreditAvailable"/>)
+    /// the same lenders, amounts and rates in the same order, but no names, refusals marked by <see cref="RefusedNoText"/>
+    /// and one shared empty breakdown (performance review, globe: the offers were built in full to be summed).
+    /// </summary>
+    List<CreditOffer> CreditOffers(int c, bool breakdowns, bool texts)
     {
-        var list = new List<CreditOffer>();
+        var list = new List<CreditOffer>(State.Finance.Banks.Count + 2);
         double creditLimit = CreditLimit(c);
         double room = creditLimit - VoluntaryDebt(c);
-        string? limit = room <= D.MinLoan ? $"The crown already owes {Breakdown.Num(VoluntaryDebt(c) / AnnualRevenue(c), 1)} years of revenue; its credit stops at {Breakdown.Num(creditLimit / AnnualRevenue(c), 1)}" : null;
-        foreach (var src in LendersOf(c))
+        string? limit = room <= D.MinLoan ? (texts ? $"The crown already owes {Breakdown.Num(VoluntaryDebt(c) / AnnualRevenue(c), 1)} years of revenue; its credit stops at {Breakdown.Num(creditLimit / AnnualRevenue(c), 1)}" : RefusedNoText) : null;
+        if (!texts) breakdowns = false;
+        foreach (var src in LendersOf(c, texts))
         {
             var def = LenderDefOf(src.Kind);
             var b = breakdowns ? new Breakdown() : null;
@@ -413,21 +474,22 @@ public sealed partial class Simulation
                 double y = YearsUntilCredit(c, def.ClosedAbove);
                 avail = Math.Max(0, Math.Min(left, room));
                 avail = Math.Min(avail, LenderCoinFor(c, src.Kind, src.Home)); // the ledger (MoneyLedgerBooks.cs): a lender lends only coin he holds; off, unchanged
-                why = y > 0 ? $"Will not lend after the crown's default (for about {Breakdown.Num(Math.Ceiling(y), 0)} more years)"
+                why = !texts ? (y > 0 || limit != null || left <= D.MinLoan ? RefusedNoText : null)
+                    : y > 0 ? $"Will not lend after the crown's default (for about {Breakdown.Num(Math.Ceiling(y), 0)} more years)"
                     : limit ?? (left <= D.MinLoan ? $"{src.Name} have lent all their capital ({Breakdown.Num(src.Capital, 0)})" : null);
                 b?.Note($"Capital: {Breakdown.Num(src.Capital, 0)} gold; lent to all crowns {Breakdown.Num(src.LentOut, 0)}, to us {Breakdown.Num(src.Owed, 0)}");
                 b?.Note($"Our credit limit with all willing lenders: {Breakdown.Num(creditLimit, 0)} gold, of which {Breakdown.Num(VoluntaryDebt(c), 0)} used");
             }
             else
             {
-                string who = string.Join(", ", D.ForcedClasses.Select(id => Data.PopClasses.TryGet(id, out var pc) ? pc.Name.ToLowerInvariant() : id));
                 avail = Math.Max(0, left);
                 avail = Math.Min(avail, LenderCoinFor(c, src.Kind, src.Home)); // the ledger (MoneyLedgerBooks.cs): forced loans only from coin that exists; off, unchanged
-                why = avail <= D.MinLoan ? $"The {who} have nothing more to lend ({Breakdown.Num(src.Owed, 0)} of {Breakdown.Num(src.Capital, 0)} taken)" : null;
+                string who = texts && (avail <= D.MinLoan || b != null) ? string.Join(", ", D.ForcedClasses.Select(id => Data.PopClasses.TryGet(id, out var pc) ? pc.Name.ToLowerInvariant() : id)) : "";
+                why = avail <= D.MinLoan ? (texts ? $"The {who} have nothing more to lend ({Breakdown.Num(src.Owed, 0)} of {Breakdown.Num(src.Capital, 0)} taken)" : RefusedNoText) : null;
                 b?.Note($"The {who} can be pressed for about {Breakdown.Num(src.Capital, 0)} gold ({Breakdown.Num(def.Depth * 12, 1)} months of what they earn); {Breakdown.Num(src.Owed, 0)} already taken");
                 b?.Note("Resented by them while unpaid, the more the larger the share taken");
             }
-            list.Add(new CreditOffer(src.Kind, src.Home, src.Name, why == null ? avail : 0, rate, def.TermMonths, why, b ?? new Breakdown()));
+            list.Add(new CreditOffer(src.Kind, src.Home, src.Name, why == null ? avail : 0, rate, def.TermMonths, why, b ?? (texts ? new Breakdown() : NoBreakdown)));
         }
         return list;
     }
@@ -449,7 +511,7 @@ public sealed partial class Simulation
     public double CreditAvailable(int c, double maxRate)
     {
         double sum = 0;
-        foreach (var o in CreditOffers(c))
+        foreach (var o in CreditOffers(c, false, texts: false)) // a sum: no names or sentences
             if (o.Refusal == null && o.Lender != LenderKind.Forced && o.Rate <= maxRate) sum += o.Available;
         return Math.Min(sum, Math.Max(0, CreditLimit(c) - VoluntaryDebt(c)));
     }

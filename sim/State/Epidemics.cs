@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 namespace Sim.State;
 
 /// <summary>
@@ -49,6 +50,12 @@ public sealed class DiseaseState
     public int FirstArrivalProvince = -1;
     /// <summary>Thousands of people per province who survived the disease and are immune. Wanes, and births dilute it.</summary>
     public double[] Immune = Array.Empty<double>();
+    /// <summary>
+    /// The town part of <see cref="Immune"/> (the rest is the country's), when the split is on (DiseaseSplit.cs). Null,
+    /// and left out of the save, while it is off.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double[]? TownImmune;
     /// <summary>Day the last outbreak in each province started (int.MinValue/2 if never).</summary>
     public int[] LastStart = Array.Empty<int>();
     /// <summary>Share of the population the last outbreak in each province has killed so far.</summary>
@@ -88,6 +95,32 @@ public sealed class Outbreak
     public double[] DeathsByClass = Array.Empty<double>();
     /// <summary>Thousands who were infected so far (dead or recovered).</summary>
     public double Cases;
+    /// <summary>
+    /// Family (Family.cs): years from the province's previous outbreak of the disease to this one's start, −1 if there
+    /// was none; the people born since have no immunity. Set only with family on (0, the default, is not written: every
+    /// age then counts as having lived through it).
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double PriorYears;
+    /// <summary>
+    /// Town and country, when the province's people are taken in two parts (disease_town_country_enabled,
+    /// DiseaseSplit.cs). Then <see cref="Infected"/> is still the whole province's share and is worked out from the two
+    /// parts. Null for an outbreak that began without the split, and left out of the save then.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public OutbreakSplit? Split;
+}
+
+/// <summary>An outbreak's two parts. People in thousands, so a part that grows or shrinks does not move the sick.</summary>
+public sealed class OutbreakSplit
+{
+    /// <summary>Thousands of infectious people in the town part and in the country part.</summary>
+    public double TownSick, CountrySick;
+    /// <summary>Thousands of people in each part, and the susceptible share of each, when the outbreak started.</summary>
+    public double TownPop0, CountryPop0, TownS0, CountryS0;
+    /// <summary>Thousands dead and thousands ever infected, by part.</summary>
+    public double TownDeaths, CountryDeaths, TownCases, CountryCases;
+    /// <summary>Highest share of each part infectious at once.</summary>
+    public double TownPeak, CountryPeak;
 }
 
 public sealed class ArmyInfection

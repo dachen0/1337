@@ -80,8 +80,10 @@ public sealed partial class Simulation
             lg.Opening[m * 2 + 1] = g;
             lg.AtPass[m] = mk.Coin;
         }
-        for (int c = 0; c < State.Countries.Count; c++) OpenChest(Holder.Crown(c), State.Countries[c].Treasury, MoneyCause.Household);
-        for (int l = 0; l < State.Realm.Lords.Count; l++) OpenChest(Holder.Lord(l), State.Realm.Lords[l].Treasury, MoneyCause.LordHousehold);
+        // Only standing holders: a realm fallen or a lordship ended before the ledger opens (it opens on 1 February 1337)
+        // has a chest nothing will ever spend (review 3, finding 5: 37.6 on the generated world, seed 1).
+        for (int c = 0; c < State.Countries.Count; c++) if (State.Countries[c].Alive) OpenChest(Holder.Crown(c), State.Countries[c].Treasury, MoneyCause.Household);
+        for (int l = 0; l < State.Realm.Lords.Count; l++) if (State.Realm.Lords[l].Alive) OpenChest(Holder.Lord(l), State.Realm.Lords[l].Treasury, MoneyCause.LordHousehold);
         if (State.Musters is { } mu) foreach (var co in mu.Companies) OpenChest(Holder.Company(co.Id), co.Purse, MoneyCause.CompanyEnded);
         RebalanceLenders();
         RevalueChests();
@@ -375,6 +377,25 @@ public sealed partial class Simulation
             for (int k = 0; k < 2; k++) { metal[b * 2 + k] += lg.Market[a * 2 + k]; opening[b * 2 + k] += lg.Opening[a * 2 + k]; }
         }
         for (int b = 0; b < nn; b++) ratio[b] = weight[b] > 0 ? ratio[b] / weight[b] : MetalRegionAt(now[b].Town).Ratio / D.GoldSilverRatio;
+        // Sums owed to or by a market follow its people: to the market that took most of them (its town's, if none
+        // moved). Kept under the old number, a payment to it would land in another market's slot or one past the end,
+        // which the next re-forming dropped (metal short of the books on seed 1 from 1392 with the bands, 1417 without).
+        var heir = new int[no];
+        var heirPop = new double[no];
+        for (int a = 0; a < no; a++) { heir[a] = -1; heirPop[a] = -1; }
+        foreach (var (key, pop) in movedPop)
+        {
+            int a = (int)(key >> 32), b = (int)(key & 0xFFFFFFFF);
+            if (pop > heirPop[a]) { heirPop[a] = pop; heir[a] = b; }
+        }
+        for (int a = 0; a < no; a++)
+            if (heir[a] < 0) { int b = MarketOf(old[a].Town); heir[a] = b >= 0 && b < nn ? b : 0; }
+        foreach (var o in lg.Owed)
+        {
+            if (o.PayeeKind == (byte)HolderKind.Market && o.Payee >= 0) o.Payee = o.Payee < no ? heir[o.Payee] : 0;
+            if (o.PayerKind == (byte)HolderKind.Market && o.Payer >= 0) o.Payer = o.Payer < no ? heir[o.Payer] : 0;
+        }
+        owing = null;
         lg.Market = metal;
         lg.Opening = opening;
         lg.Ratio = ratio;
@@ -405,10 +426,17 @@ public sealed partial class Simulation
             }
         }
         Add(lg.Market, "market");
+        int nmk = State.Money!.Markets.Count;
+        for (int i = nmk * 2; i < lg.Market.Length; i++)
+            if (lg.Market[i] != 0) { bad($"ledger: market slot {i / 2} past the {nmk} markets holds {lg.Market[i]} {(Metal)(i % 2)} (a payment to a market that no longer exists)"); break; }
+        foreach (var o in lg.Owed)
+            if ((o.PayeeKind == (byte)HolderKind.Market && o.Payee >= nmk) || (o.PayerKind == (byte)HolderKind.Market && o.Payer >= nmk))
+            { bad($"ledger: a sum owed names market {(o.PayeeKind == (byte)HolderKind.Market ? o.Payee : o.Payer)} past the {nmk} markets"); break; }
         Add(lg.Crown, "crown");
         Add(lg.Lord, "lord");
         Add(lg.Lender, "lender");
         if (lg.Pops != null) Add(lg.Pops, "band");
+        if (lg.Plate != null) Add(lg.Plate, "plate of lord");
         foreach (var cc in lg.Companies)
         {
             if (cc.Silver < -1e-9 || cc.Gold < -1e-9) bad($"ledger: company {cc.Id} holds {cc.Silver} silver, {cc.Gold} gold");
@@ -452,6 +480,7 @@ public sealed partial class Simulation
         b[(int)HolderKind.Lender] = Sum(lg.Lender);
         foreach (var cc in lg.Companies) b[(int)HolderKind.Company] += cc.Silver + cc.Gold;
         if (lg.Pops != null) b[(int)HolderKind.Pops] = Sum(lg.Pops); // wealth W1: the bands
+        if (lg.Plate != null) b[(int)HolderKind.Plate] = Sum(lg.Plate); // wealth W1: the lords' plate
         return b;
     }
 }

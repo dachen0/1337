@@ -56,7 +56,6 @@ public sealed partial class Simulation
 
     /// <summary>Bumped when a contingent, company or request changes (the front end rebuilds its panels).</summary>
     public int MusterVersion { get; private set; }
-    int musterDipSeen = -1;
 
     // ------------------------------------------------------------------ sources and pay
 
@@ -250,7 +249,7 @@ public sealed partial class Simulation
     public double FieldStrength(int c)
     {
         double s = 0, men = 0;
-        foreach (var a in State.Armies)
+        foreach (var a in ArmiesOwnedBy(c)) // State.Armies by owner, in its order
         {
             if (a.Owner != c || a.Removed) continue;
             s += a.Men * (0.5 + 0.5 * Math.Min(1, a.Morale / Math.Max(0.1, MaxMorale(a))));
@@ -527,9 +526,11 @@ public sealed partial class Simulation
     /// <summary>Daily: wars the realms have not yet mustered for, contingents' fates and decisions.</summary>
     void ArmiesDaily()
     {
-        if (musterDipSeen != DiplomacyVersion)
-        {
-            musterDipSeen = DiplomacyVersion;
+        // Every day, and from saved state only. This scan used to run only when the diplomatic version had changed
+        // since it last looked, and that memory was a field of the simulation that no save carried: a realm at war
+        // that gained its first lords after the war began was passed over by the game that ran on until the next
+        // treaty, and summoned at once by the same game loaded (code review wave 3, finding 1).
+        if (State.Wars.Count > 0)
             foreach (var w in State.Wars.ToArray())
                 foreach (int c in w.Attackers.Concat(w.Defenders).ToArray())
                 {
@@ -539,7 +540,6 @@ public sealed partial class Simulation
                     if (!IsPlayer(c)) AiChooseMusterPay(c, w);
                     Summon(c, w, first: true);
                 }
-        }
         for (int i = Mu.Contingents.Count - 1; i >= 0; i--)
         {
             if (i >= Mu.Contingents.Count) continue;

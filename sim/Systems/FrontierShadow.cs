@@ -563,6 +563,7 @@ public sealed partial class Simulation
             }
         foreach (var h in State.Diplomacy.Homages) x.Ties.Add((h.Subject, h.Overlord, "homage"));
         foreach (var t in State.Diplomacy.Tributes) x.Ties.Add((t.Payer, t.Receiver, "tribute"));
+        foreach (var t in RealmTies) if (t.Subject >= 0 && t.Grade != TieGrade.Service) x.Ties.Add((t.Subject, t.Overlord, "tribute")); // ties (Ties.cs)
         return x;
     }
 

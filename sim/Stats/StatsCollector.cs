@@ -267,7 +267,9 @@ public static class StatsCollectors
         new SettlementCollector(), // settlement (Settlement.cs)
         new WealthCollector(), // wealth W1 (Wealth.cs)
         new ProductionCollector(), // production (Production.cs)
+        new FamilyCollector(), // family (Family.cs)
         new SuccessionCollector(),
+        new TiesCollector(), // ties between rulers (Ties.cs)
         new PerformanceCollector(),
     };
 }

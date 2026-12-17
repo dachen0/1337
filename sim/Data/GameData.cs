@@ -58,6 +58,8 @@ public sealed partial class GameData
     public ScenarioDef Scenario = new();
     /// <summary>Wars and ties at the start date (history/diplomacy.json, optional).</summary>
     public DiplomacySetup StartDiplomacy = new();
+    /// <summary>The gazetteer's records with what the built world made of them (history/records.json, optional; read by ties).</summary>
+    public List<GazetteerRecordSetup> StartRecords = new();
     /// <summary>Great fiefs at the start date (history/lordships.json, optional; handed to the realm system).</summary>
     public List<LordshipSetup> Lordships = new();
     /// <summary>Realm types and crown provinces at the start (history/realms.json, optional, by tag).</summary>
@@ -103,6 +105,7 @@ public sealed partial class GameData
         if (!g.Defines.DiseaseRoundTwoEnabled) g.DiseaseDefines.RoundTwoOff();
         if (!g.Defines.DiseaseSailedLinksEnabled) g.DiseaseDefines.SailedLinks = false;
         if (!g.Defines.DiseaseTroddenLinksEnabled) g.DiseaseDefines.TroddenLinks = false;
+        if (!g.Defines.DiseaseTownCountryEnabled) g.DiseaseDefines.TownCountry = false;
         ReportNulls(g.Defines, "common/defines", errors);
         ReportNulls(g.Characters, "common/characters", errors);
         ReportNulls(g.StaticModifiers, "common/static_modifiers", errors);
@@ -130,6 +133,7 @@ public sealed partial class GameData
         }
         g.ScenarioCharacters = CharacterData.LoadScenario(src, errors);
         g.StartDiplomacy = HistorySetupData.LoadDiplomacy(src, errors);
+        g.StartRecords = HistorySetupData.LoadRecords(src, errors);
         g.Lordships = HistorySetupData.LoadLordships(src, errors);
         g.RealmStart = HistorySetupData.LoadRealms(src, errors);
         int nulls = errors.Count;
@@ -145,6 +149,7 @@ public sealed partial class GameData
         g.ValidateSeaPassages(errors); // sea passages (SeaPassageDefines.cs)
         g.ValidateSettlement(errors); // settlement (SettlementDefines.cs)
         g.LoadProduction(src, errors); // production (ProductionDefines.cs): farming systems and a world's farming map
+        g.LoadFamily(src, errors); // family (FamilyDefines.cs): marriage regimes and the religions' marriage rules
         PracticeData.Validate(g, errors);
         if (errors.Count > 0) throw new DataException(errors);
         g.ComputeTravelTimes();

@@ -56,7 +56,7 @@ public class ReviewWave3Tests
     /// them since) is summoned at the next diplomatic change in a game that runs on, but on the first day in a game that
     /// was loaded. Default switches, test world, seed 5: a save on 13 November 1341 diverges the next day.
     /// </summary>
-    [Fact(Skip = "review wave 3: finding 1, open")]
+    [Fact]
     public void SummonsAfterLoadingMatchesTheGameThatRanOn()
     {
         Assert.Equal(0, FirstDivergence(w.Data, 5, 4 * 365 + 316, 3));
@@ -79,7 +79,7 @@ public class ReviewWave3Tests
     /// the next day (<c>Epidemics.Own.Stream</c>). Here: harbours finished in coastal provinces that were not ports, and
     /// each province's roads compared with a loaded copy's.
     /// </summary>
-    [Fact(Skip = "review wave 3: finding 2, open")]
+    [Fact]
     public void RoadsAfterAHarbourIsBuiltMatchALoadedGame()
     {
         var data = Fictional;
@@ -108,7 +108,7 @@ public class ReviewWave3Tests
     /// afresh, and from the next month wages, satisfaction and population differ. Any save in January diverges by
     /// February (test world, seed 1: a save on 1 January 1338 differs on 1 February).
     /// </summary>
-    [Fact(Skip = "review wave 3: finding 3, open")]
+    [Fact]
     public void ProductionOnSaveAndLoadContinuesIdentically()
     {
         Assert.Equal(0, FirstDivergence(With(ProductionOn), 1, 365, 60));
@@ -129,10 +129,12 @@ public class ReviewWave3Tests
     /// 1 January 1417. Here: test world, seed 2, whose markets re-form on 1 January 1342 with the first town gone, so the
     /// later markets move down one index; a lord owing the second market before the re-forming still owes that index after it.
     /// </summary>
-    [Fact(Skip = "review wave 3: finding 4, open")]
+    [Fact]
     public void OwedToAMarketFollowsItsTownWhenTheMarketsReform()
     {
-        var data = With(LedgerOn);
+        // The town and country split (disease5) is off here: the test's precondition is one small world's history (its first
+        // town gone by 1342), which the plague's earlier toll in that world reshuffled; the split is not what it is about.
+        var data = With(LedgerOn + ", \"disease_town_country_enabled\": false");
         var sim = Simulation.NewGame(data, 2);
         Run(sim, 1824); // 31 December 1341: the markets re-form tomorrow
         int k = 1, town = sim.State.Markets!.List[k].Town;
@@ -161,7 +163,7 @@ public class ReviewWave3Tests
     /// world, seed 1: two lordships (one escheated, one whose lord was crowned) hold 37.6 of metal from 1 February 1337
     /// to the end of a 30-year run.
     /// </summary>
-    [Fact(Skip = "review wave 3: finding 5, open")]
+    [Fact]
     public void NoChestIsOpenedForALordshipThatHadAlreadyEnded()
     {
         var sim = Simulation.NewGame(FictionalLedger, 1);

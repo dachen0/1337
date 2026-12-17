@@ -63,7 +63,7 @@ int Help()
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
                    [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province] [--harvest] [--cull 0.4] [--sea]
-                   [--popaccount [file.csv]] [--foodaccount [file.csv]] [--moneyaccount [file.csv]] [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv] [--technique]
+                   [--popaccount [file.csv]] [--foodaccount [file.csv]] [--moneyaccount [file.csv]] [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv] [--technique] [--ties]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
@@ -85,6 +85,7 @@ int Help()
                    --play TAG makes that realm the player's, whose business lapses unanswered (or, with
                    --delegate, is left to the fitting officer); both print what the business did.
                    --sea prints ports' shipping, fleets, crossings, naval battles, storms and raids each decade.
+                   --ties prints ties between rulers (with ties_enabled): made, renewed, lapsed, paid in coin and goods.
                    --technique prints know-how statistics: practices' frontier and spread, advances'
                    first year and place against history, independent crossings, years to 10/50/90%.
 
@@ -193,6 +194,7 @@ int Validate()
                           string.Join(", ", cut.Take(20).Select(p => $"{p} {data.Map.Provinces[p].Name}")) + (cut.Count > 20 ? ", ..." : ""));
     var sim = Simulation.NewGame(data);
     Console.WriteLine($"New game starts {sim.Date}; state hash {SaveGame.StateHash(sim.State)}");
+    if (sim.FamilyOn) Console.WriteLine(sim.FamilySummary()); // family (Family.cs): regimes, place factors
     // A world's start history (wars, ties, lordships) and what of it could not be applied.
     foreach (var note in sim.StartHistoryNotes.Where(n => n.StartsWith("lordships:", StringComparison.Ordinal)))
         Console.WriteLine("Start history: " + note);
@@ -204,7 +206,7 @@ int Validate()
 int Inspect()
 {
     var data = LoadData();
-    var sim = SaveGame.Load(data, File.ReadAllText(opts["load"]), out _);
+    var sim = SaveGame.LoadFile(data, opts["load"], out _);
     var tag = opts.GetValueOrDefault("country", "");
     var c = sim.State.Countries.FirstOrDefault(x => x.Tag.Equals(tag, StringComparison.OrdinalIgnoreCase));
     if (c == null) { Console.Error.WriteLine($"No country with tag '{tag}'"); return 1; }
@@ -214,18 +216,23 @@ int Inspect()
 
 int Run()
 {
+    var setup = Stopwatch.StartNew();
     var data = LoadData();
+    double loadSeconds = setup.Elapsed.TotalSeconds;
     int years = Int("years", 50);
     var sim = Simulation.NewGame(data, (ulong)Int("seed", 1));
+    if (opts.ContainsKey("profile")) Console.WriteLine($"Data loaded in {loadSeconds:F1} s; new game set up in {setup.Elapsed.TotalSeconds - loadSeconds:F1} s.");
     BusinessReport.Setup(sim, opts);
     var stats = opts.TryGetValue("stats", out var statsPath) ? new StringBuilder("year,alive,wars,armies,men,largest,largest_provinces,total_treasury,total_income,total_output,population,unemployed,unemployment_rate\n") : null;
     var profile = new Dictionary<string, (double Total, double Max, int Count)>();
     var diseaseStats = opts.ContainsKey("disease") ? new DiseaseStats(sim) : null;
     var techniqueStats = opts.ContainsKey("technique") || opts.ContainsKey("technique-verbose") ? new TechniqueStats(sim) { Verbose = opts.ContainsKey("technique-verbose") } : null;
     techniqueStats?.YearTick();
+    var profileGroups = opts.ContainsKey("profile-groups") ? PerfGroups.Of(sim, WorldOption()?.Path) : null; // PerfGroups.cs
     if (opts.ContainsKey("profile"))
         sim.Profiler = (name, ms) =>
         {
+            if (profileGroups != null) name = PerfGroups.Name(sim, profileGroups, name);
             var (t, m, n) = profile.GetValueOrDefault(name);
             profile[name] = (t + ms, Math.Max(m, ms), n + 1);
             diseaseStats?.Profile(name, ms);
@@ -249,6 +256,9 @@ int Run()
     double popStart = sim.State.Provinces.Sum(p => p.Pops.Sum(g => g.Size));
     var realmWindows = new List<string> { $"{sim.Date.Year}:\n{sim.RealmReport()}" };
     var realmAtWindowStart = sim.RealmCountersByType();
+    long gcAlloc0 = GC.GetTotalAllocatedBytes();
+    var gcPause0 = GC.GetTotalPauseDuration();
+    int[] gcCount0 = { GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2) };
     var sw = Stopwatch.StartNew();
     int startYear = sim.Date.Year;
     if (opts.ContainsKey("cull"))
@@ -273,6 +283,7 @@ int Run()
     long countryMonths = 0, warMonths = 0;
     bool check = opts.ContainsKey("check");
     int invariantProblems = 0;
+    double checkSeconds = 0;
     for (int i = 0; i < days; i++)
     {
         sim.Tick();
@@ -287,8 +298,12 @@ int Run()
             logged = sim.MessageSerial;
         }
         if (check && sim.Date.IsFirstOfMonth)
+        {
+            long t0 = Stopwatch.GetTimestamp();
             foreach (var problem in sim.CheckInvariants())
                 if (invariantProblems++ < 50) Console.WriteLine("Invariant broken: " + problem);
+            checkSeconds += Stopwatch.GetElapsedTime(t0).TotalSeconds;
+        }
         if (harvest != null && sim.Date.Day == 1) harvest.Sample();
         diseaseStats?.DayTick();
         if (sim.Date.IsFirstOfMonth) { campaign?.Sample(); popAccount?.Month(); moneyAccount?.Month(); }
@@ -337,15 +352,35 @@ int Run()
                       $"Since the start:\n{sim.RealmReport()}");
     foreach (var (name, (t, m, n)) in profile.OrderByDescending(x => x.Value.Total))
         Console.WriteLine($"  {name,-20} total {t,8:F0} ms  calls {n,6}  avg {t / n,7:F3} ms  max {m,7:F2} ms");
+    if (opts.ContainsKey("profile")) // garbage collection during the simulated years (load and setup left out)
+        Console.WriteLine($"  GC while running: allocated {(GC.GetTotalAllocatedBytes() - gcAlloc0) / 1e9:F2} GB ({(GC.GetTotalAllocatedBytes() - gcAlloc0) / 1e6 / years:F0} MB a year), " +
+                          $"collections gen0 {GC.CollectionCount(0) - gcCount0[0]} gen1 {GC.CollectionCount(1) - gcCount0[1]} gen2 {GC.CollectionCount(2) - gcCount0[2]}, " +
+                          $"paused {(GC.GetTotalPauseDuration() - gcPause0).TotalSeconds:F1} s; heap {GC.GetGCMemoryInfo().HeapSizeBytes / 1e6:F0} MB, " +
+                          $"working set {Environment.WorkingSet / 1e6:F0} MB, server GC {System.Runtime.GCSettings.IsServerGC}");
     if (diseaseStats != null) Console.WriteLine(diseaseStats.Report(popStart));
     if (techniqueStats != null) Console.WriteLine(techniqueStats.Report());
+    if (opts.ContainsKey("ties")) Console.WriteLine(TiesReport.Text(sim)); // ties between rulers (TiesReport.cs)
     BusinessReport.Print(sim, opts);
-    if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
+    if (opts.TryGetValue("save", out var savePath))
+    {
+        var saveWatch = Stopwatch.StartNew();
+        SaveGame.Save(sim, savePath);
+        Console.WriteLine($"Saved to {savePath}" + (opts.ContainsKey("profile") ? $" in {saveWatch.Elapsed.TotalSeconds:F1} s ({new FileInfo(savePath).Length / 1e6:F0} MB)" : ""));
+        if (opts.ContainsKey("profile"))
+        {
+            // Load it back and compare: the time a player waits, and the round trip of the state.
+            saveWatch.Restart();
+            var loaded = SaveGame.LoadFile(data, savePath, out _);
+            double loadS = saveWatch.Elapsed.TotalSeconds;
+            Console.WriteLine($"Loaded it back in {loadS:F1} s; state hash {(SaveGame.StateHash(loaded.State) == SaveGame.StateHash(sim.State) ? "unchanged" : "CHANGED")} by the round trip.");
+        }
+    }
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }
     if (demography != null) { File.WriteAllText(demoPath!, demography.ToString()); Console.WriteLine($"Demography written to {demoPath}"); }
     if (opts.TryGetValue("finance", out var finPath)) { finance.Write(finPath); Console.WriteLine($"Finance statistics written to {finPath}"); }
     if (opts.TryGetValue("chronicle", out var chroniclePath)) ChronicleExport.Write(sim, chroniclePath, opts.GetValueOrDefault("country"));
-    if (check) Console.WriteLine(invariantProblems == 0 ? "Invariants: all monthly checks clean." : $"Invariants: {invariantProblems} problem(s) found.");
+    if (check) Console.WriteLine((invariantProblems == 0 ? "Invariants: all monthly checks clean." : $"Invariants: {invariantProblems} problem(s) found.") +
+                                 (opts.ContainsKey("profile") ? $" The checks took {checkSeconds:F1} s." : ""));
     return check && invariantProblems > 0 ? 1 : 0;
 
     void Stat()

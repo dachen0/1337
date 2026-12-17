@@ -1,0 +1,51 @@
+// Family (docs/design/family.md, Tests and plausibility), measured by sim/Stats/FamilyCollector.cs: life expectancy,
+// infant mortality, the share under 15 and the married share at the start; births a head before the great pandemic;
+// marriages around its arrival; women's age at first marriage by regime late in a long run. Sources are the
+// research's (docs/research/marriage_and_households.md, cited as R§): Clark, A Farewell to Alms (2007) Tables 4.1,
+// 5.2 and 5.3; Dennison and Ogilvie (2014, D&O) Tables 1 and 2; Bideau, Desjardins and Pérez Brignoli / Bardet and
+// Dupâquier as cited by the research (B&DZ). The start is a balance the calibration sets (natural increase
+// family_start_growth), so these rows test what that balance implies, not what it was tuned to.
+{
+  "targets": [
+    { "id": "family.e0_start", "group": "Family", "unit": "years",
+      "description": "Life expectancy at birth in 1337 at the provinces' levels (a normal year, crises apart), people-weighted",
+      "target": 28, "min": 20, "max": 38, "confidence": "medium",
+      "source": "R§4, Clark T5.2: Pistoia (medieval) 29, England 1550–1800 35–38, France 1750–89 28, Anhui 28, Beijing 26, rural Japan 33; B&DZ: medieval Italy about 20" },
+    { "id": "family.e20_start", "group": "Family", "unit": "years",
+      "description": "Life expectancy at 20 in 1337, as e0",
+      "target": 28, "min": 24, "max": 35, "confidence": "medium",
+      "source": "R§4, Clark T5.3: English tenants 1300–48 (Razi) 28, 1350–1400 32; T5.2: Pistoia 25, England 31–34, Beijing 30, Anhui 33" },
+    { "id": "family.imr_start", "group": "Family", "unit": "share",
+      "description": "Infant mortality (deaths in the first year against births) in 1337, births-weighted",
+      "target": 0.21, "min": 0.16, "max": 0.3, "confidence": "medium",
+      "source": "R§4, Clark T5.2: England 0.17–0.18, France 0.21, Pistoia 0.21, rural Japan 0.25, London 0.30; OWID (Volk and Atkinson): about 0.27 across historical populations" },
+    { "id": "family.under15_start", "group": "Family", "unit": "share",
+      "description": "People under 15 against all in 1337",
+      "target": 0.35, "min": 0.3, "max": 0.42, "confidence": "low",
+      "source": "R§4: Domesday (1086) 37.5% under 15 [S l]; B&DZ: under 12.5 27–37% (England 1696 to Legnago 1430); Coale–Demeny West stationary at e0 20–30: under 12.5 26–31% [+ about 5 points for 12.5–15, calc]" },
+    { "id": "family.married_start", "group": "Family", "unit": "share",
+      "description": "Married share of women 15–44 in 1337, people-weighted",
+      "target": 0.6, "min": 0.45, "max": 0.75, "confidence": "low",
+      "source": "R parameters: married share of women 15–49, west about 50%, east and medieval England about 70% (Wikipedia, WEMP) [m]" },
+    { "id": "family.cbr_before", "group": "Family", "unit": "per head",
+      "description": "Births a head a year before the great pandemic took hold",
+      "target": 0.04, "min": 0.03, "max": 0.055, "confidence": "medium",
+      "source": "R parameters (Clark; B&DZ): north-west 27–35 per 1,000 (early modern), early-marriage Europe 45–55, China about 35, Japan about 36; medieval Italy about 50" },
+    { "id": "family.marriage_boom", "group": "Family", "unit": "×",
+      "description": "Marriages a year in the three years after the great pandemic took hold against the three before",
+      "target": 2.0, "min": 1.3, "max": 3.5, "confidence": "low",
+      "source": "R§2: after 1348–50 marriages in Italian and English series doubled or tripled for one to three years as widows and widowers remarried and heirs married into vacant holdings [U m]" },
+    { "id": "family.age_northwest_late", "group": "Family", "unit": "years",
+      "description": "Women's mean age at first marriage, north-western regime, 1600 to the end of the run",
+      "target": 26, "min": 24.3, "max": 28.5, "confidence": "medium",
+      "source": "R parameters: north-west and central Europe, 17th–18th centuries, 26 (24.3–28.5) (D&O T1; Clark T4.2) [h]" },
+    { "id": "family.age_eastern_late", "group": "Family", "unit": "years",
+      "description": "Women's mean age at first marriage, eastern regime, 1600 to the end of the run",
+      "target": 20, "min": 17.5, "max": 22.7, "confidence": "medium",
+      "source": "R parameters: eastern Europe and Russia 20 (17.5–22.7) (D&O T1) [h]" },
+    { "id": "family.age_mediterranean_late", "group": "Family", "unit": "years",
+      "description": "Women's mean age at first marriage, Mediterranean regime, 1600 to the end of the run",
+      "target": 23, "min": 21.8, "max": 25.2, "confidence": "medium",
+      "source": "R parameters: Mediterranean, 17th–18th centuries, 23 (21.8–25.2) (D&O T1) [m]" }
+  ]
+}

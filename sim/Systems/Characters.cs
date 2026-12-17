@@ -53,8 +53,55 @@ public sealed partial class Simulation
     public int RealmRuledBy(int id)
     {
         if (id < 0) return -1;
-        foreach (var c in State.Countries) if (c.Ruler == id && c.Alive) return c.Id;
+        // The first living country in id order whose ruler this is, as a walk over all countries finds it; the index
+        // keeps every country of each ruler, living or not, in id order, and is rebuilt when a throne changes hands
+        // (RulersChanged) or a country is added.
+        if (rulerIndexDirty || rulerIndexCountries != State.Countries.Count) BuildRulerIndex();
+        if (!rulerIndex.TryGetValue(id, out var realms)) return -1;
+        foreach (var c in realms) if (c.Ruler == id && c.Alive) return c.Id;
         return -1;
+    }
+
+    /// <summary>
+    /// Living country with a minor on the throne for whom the character is regent, or -1: the first in id order, as a
+    /// walk over all countries finds it (the same index, by regent).
+    /// </summary>
+    public int RealmRegentFor(int id)
+    {
+        if (id < 0) return -1;
+        if (rulerIndexDirty || rulerIndexCountries != State.Countries.Count) BuildRulerIndex();
+        if (!regentIndex.TryGetValue(id, out var realms)) return -1;
+        foreach (var c in realms) if (c.Regent == id && c.Alive && c.Minority) return c.Id;
+        return -1;
+    }
+
+    readonly Dictionary<int, List<Country>> rulerIndex = new(), regentIndex = new();
+    bool rulerIndexDirty = true;
+    int rulerIndexCountries = -1;
+
+    /// <summary>Every write of <see cref="Country.Ruler"/> or <see cref="Country.Regent"/> calls this (the index of
+    /// <see cref="RealmRuledBy"/> and <see cref="RealmRegentFor"/>).</summary>
+    void RulersChanged() => rulerIndexDirty = true;
+
+    void BuildRulerIndex()
+    {
+        rulerIndex.Clear();
+        regentIndex.Clear();
+        foreach (var c in State.Countries)
+        {
+            if (c.Ruler >= 0)
+            {
+                if (!rulerIndex.TryGetValue(c.Ruler, out var l)) rulerIndex[c.Ruler] = l = new List<Country>(1);
+                l.Add(c);
+            }
+            if (c.Regent >= 0)
+            {
+                if (!regentIndex.TryGetValue(c.Regent, out var l)) regentIndex[c.Regent] = l = new List<Country>(1);
+                l.Add(c);
+            }
+        }
+        rulerIndexDirty = false;
+        rulerIndexCountries = State.Countries.Count;
     }
 
     /// <summary>Skill including trait bonuses.</summary>
@@ -114,6 +161,8 @@ public sealed partial class Simulation
         };
         State.Characters.Add(c);
         IndexCharacter(c);
+        CharacterCountrySet(c);
+        CharacterHouseSet(c);
         var h = HouseById(house);
         if (h != null)
         {
@@ -323,6 +372,7 @@ public sealed partial class Simulation
             var regent = Ch(country.Regent);
             country.Minority = false;
             country.Regent = -1;
+            RulersChanged();
             rulerVersion++;
             CharacterVersion++;
             Post(MessageKind.Info, $"{NameOf(c)} of {country.Name} has come of age and now rules in person" +
@@ -519,6 +569,7 @@ public sealed partial class Simulation
         if (c.Country == country) return;
         c.Country = country;
         IndexCharacter(c);
+        CharacterCountrySet(c);
         foreach (var a in State.Armies) if (a.Commander == c.Id) a.Commander = -1;
         ReleaseRegencies(c, -1);
     }
@@ -534,6 +585,7 @@ public sealed partial class Simulation
             if (!country.Alive || country.Regent != c.Id || country.Id == except) continue;
             if (c.Country == country.Id && RealmRuledBy(c.Id) < 0) continue;
             country.Regent = PickRegent(country);
+            RulersChanged();
             rulerVersion++;
             CharacterVersion++;
             var next = Ch(country.Regent);
@@ -675,6 +727,7 @@ public sealed partial class Simulation
         {
             if (!country.Alive || country.Regent != c.Id) continue;
             country.Regent = PickRegent(country);
+            RulersChanged();
             rulerVersion++;
             var next = Ch(country.Regent);
             Post(MessageKind.Info, next != null ? $"{NameOf(next)} is now regent of {country.Name}." : $"A council now governs {country.Name} for its young ruler.", country.Id);
@@ -693,7 +746,7 @@ public sealed partial class Simulation
             // The headship follows the male line (agnatic primogeniture within the house), then the senior member.
             foreach (var c in Line(dead, true, x => x.Alive && x.House == h.Id && !x.Church)) { next = c; break; }
             if (next == null)
-                foreach (var c in State.Characters)
+                foreach (var c in LivingOfHouse(h.Id)) // the same members in the same order as a walk over all (CharacterIndex.cs)
                 {
                     if (!c.Alive || c.House != h.Id) continue;
                     if (next == null || Senior(c, next)) next = c;
@@ -753,6 +806,7 @@ public sealed partial class Simulation
         var country = State.Countries[countryId];
         if (heir.Country != countryId) MoveHousehold(heir, countryId);
         country.Ruler = heir.Id;
+        RulersChanged();
         // Regnal numbers count per realm: a king crowned in a second realm takes that realm's next number.
         int same = country.RegnalBefore?.GetValueOrDefault(heir.Name) ?? 0, own = 0;
         foreach (var r in country.Reigns)
@@ -770,6 +824,7 @@ public sealed partial class Simulation
         if (house != null) { house.Ruled = true; house.Realm = countryId; }
         country.Minority = !IsAdult(heir);
         country.Regent = country.Minority ? PickRegent(country) : -1;
+        RulersChanged();
         foreach (var a in State.Armies) if (a.Commander == heir.Id && a.Owner != countryId) a.Commander = -1;
         ReleaseRegencies(heir, countryId);
         rulerVersion++;
@@ -964,7 +1019,7 @@ public sealed partial class Simulation
     {
         Character? best = null;
         double bestScore = double.MinValue;
-        foreach (var c in State.Characters)
+        foreach (var c in LivingIn(countryId)) // the same characters in the same order as a walk over all (CharacterIndex.cs)
         {
             if (!c.Alive || c.Female || c.Church || c.Country != countryId || c.House < 0 || !IsAdult(c)) continue;
             if (c.House != ruler.House && State.Houses[c.House].Realm != countryId) continue;
@@ -1038,10 +1093,11 @@ public sealed partial class Simulation
         int conqueror = country.AnnexedBy >= 0 ? country.AnnexedBy : country.Capital >= 0 ? State.Provinces[country.Capital].Owner : -1;
         country.Ruler = -1;
         country.Regent = -1;
+        RulersChanged();
         country.Minority = false;
         if (conqueror >= 0 && conqueror != country.Id)
         {
-            foreach (var c in State.Characters) if (c.Alive && c.Country == country.Id) { c.Country = conqueror; IndexCharacter(c); }
+            foreach (var c in State.Characters) if (c.Alive && c.Country == country.Id) { c.Country = conqueror; IndexCharacter(c); CharacterCountrySet(c); }
             foreach (var h in State.Houses) if (h.Realm == country.Id) h.Realm = conqueror;
         }
         rulerVersion++;

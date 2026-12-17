@@ -504,6 +504,21 @@
       "since": "1332.1.1"
     },
     {
+      "overlord": "MAL",
+      "subject": "WGD",
+      "since": "1240.1.1"
+    },
+    {
+      "overlord": "MAL",
+      "subject": "MEM",
+      "since": "1240.1.1"
+    },
+    {
+      "overlord": "MAL",
+      "subject": "GAO",
+      "since": "1325.1.1"
+    },
+    {
       "overlord": "KNM",
       "subject": "FZN",
       "since": "1250.1.1"
@@ -761,6 +776,30 @@
       "receiver": "GRM",
       "share": 0.1,
       "since": "1314.1.1"
+    },
+    {
+      "payer": "TKR",
+      "receiver": "MAL",
+      "share": 0.1,
+      "since": "1300.1.1"
+    },
+    {
+      "payer": "JLF",
+      "receiver": "MAL",
+      "share": 0.1,
+      "since": "1300.1.1"
+    },
+    {
+      "payer": "SNE",
+      "receiver": "MAL",
+      "share": 0.1,
+      "since": "1300.1.1"
+    },
+    {
+      "payer": "DIA",
+      "receiver": "MAL",
+      "share": 0.1,
+      "since": "1270.1.1"
     },
     {
       "payer": "HRC",
@@ -1360,5 +1399,6 @@
       "provinces": [],
       "since": "1316.1.1"
     }
-  ]
+  ],
+  "ties": []
 }

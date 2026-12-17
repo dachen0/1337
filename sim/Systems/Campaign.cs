@@ -316,7 +316,7 @@ public sealed partial class Simulation
 
     // Per-day pool of each country's own land and the men quartered on it. Rebuilt on the first use of a day,
     // which happens at the same point of the tick in a continued and a reloaded game, so it stays deterministic.
-    double[] realmCap = Array.Empty<double>(), realmLoad = Array.Empty<double>();
+    double[] realmCap = Array.Empty<double>(), realmLoad = Array.Empty<double>(), realmShare = Array.Empty<double>();
     int realmDay = int.MinValue;
 
     void EnsureRealmPool()
@@ -327,10 +327,24 @@ public sealed partial class Simulation
         if (realmCap.Length != n) { realmCap = new double[n]; realmLoad = new double[n]; }
         Array.Clear(realmCap);
         Array.Clear(realmLoad);
-        for (int p = 0; p < State.Provinces.Length; p++)
+        // Each province's share in parallel (it reads the province only), then summed by realm in province order, as the
+        // one loop did (Parallelism.cs).
+        EnsureCampaignTables();
+        int np = State.Provinces.Length;
+        if (realmShare.Length != np) realmShare = new double[np];
+        var shares = realmShare;
+        ParallelChunks(np, (lo, hi) =>
+        {
+            for (int p = lo; p < hi; p++)
+            {
+                var ps = State.Provinces[p];
+                if (ps.Owner >= 0 && ps.Owner == ps.Controller) shares[p] = RealmShare(p, SeasonFood(p));
+            }
+        });
+        for (int p = 0; p < np; p++)
         {
             var ps = State.Provinces[p];
-            if (ps.Owner >= 0 && ps.Owner == ps.Controller) realmCap[ps.Owner] += RealmShare(p, SeasonFood(p));
+            if (ps.Owner >= 0 && ps.Owner == ps.Controller) realmCap[ps.Owner] += shares[p];
         }
         foreach (var a in State.Armies)
             if (!a.Removed && a.Fleet == 0 && SuppliesAsFriend(a.Location, a.Owner)) realmLoad[a.Owner] += a.Men;

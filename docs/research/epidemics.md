@@ -446,3 +446,36 @@ and staffing come from search summaries of regional literature, **[U]**); Bos et
   which is one more reason not to build an age pyramid.
 - Flinn's and Dupâquier's crisis-mortality series: not reached. The share-of-deaths targets above rest on Alfani's
   table 1 and on England's 2.5 per 1,000.
+
+## Town and country (disease5, December 2026)
+
+What the model needs from the evidence for giving a province two parts for an outbreak, and where the evidence stops.
+Everything below is from the sections above; nothing new was read for it, and the tags are those sections' tags.
+
+**Why two parts.** The roads and the ships arrive at a town; the province-wide threshold divided the people by the whole
+province, so thin country refused what the road delivered. Sixteenth-century plague was "largely urban" everywhere
+(Alfani, above, **[S]**, h), a place's toll rose with its size (Dyer's English bands above, **[S]**), Tuscan tax records and
+Milan 1523 (42% of victims in 4 of 60 parishes, the poorest and most crowded) put the harm where people were crowded, and
+Ell's and Varlık's way of keeping it alive is a metapopulation of towns refilling with susceptibles and sending it to their
+hinterlands (above, **[S2]**, m). In the south, in the seventeenth century, it also spread to villages and hamlets, and a
+place struck by one wave was usually spared by the next (**[S]**, h). So: the town takes it first and hardest; the
+country takes it from the town, and from its neighbours, if it is crowded enough to carry it.
+
+**What a town's density is.** **[fit]**. No density figure was read for this note. The number used,
+`town_density_per_km2` = 10,000 (about 100 people a hectare inside the walls), is an order of magnitude from general
+urban history and is **not from a checked source**. It enters only through the transmission rule's cap
+(`density_max`), which every town of that kind reaches: an error of a factor of two either way changes nothing. What
+matters in the model is that a town's crowding is a property of being a town, not of the province's area.
+
+**The country's crowding** is its people over the land it uses: settlement's arable and pasture (where settlement is
+on), else a share of the area (`country_used_share`, **[fit]**, set so that a province with the world's average use
+of land is unchanged by the split). Villagers on ploughed land are crowded; herders over grass are thin, and stay thin.
+That a plague of this kind did not sustain itself among dispersed camps is the premise of the task, and agrees with
+Schmid's and Varlık's account of a disease kept by settled places, but no source read here gives a threshold.
+
+**Contact between the parts** (`town_country_contact` = 0.3, **[fit]**): a share of a townsman's contacts are with the
+country (market days, the church, tolls). No figure was found. Balanced, so that the contacts the town gives the country
+the country gives the town: a country many times the town's size receives few per person.
+
+**Not in the evidence, and not built:** the towns' own death rates, how they grow and refill from the country (Milan's
+immigrants, above, are the towns design's), and ages (the family design's).

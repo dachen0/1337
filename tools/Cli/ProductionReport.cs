@@ -20,8 +20,27 @@ static class ProductionReport
         Console.WriteLine($"Production P1 {(sim.ProductionCropsOn ? "on" : "off")}; settlement {(sim.SettlementOn ? "on" : "off")}; seed {seed}");
         Assignment(sim);
         Report(sim);
+        var gaz = GazetteerRegions(sim, opts, out var regionOf);
+        if (gaz != null) Gazetteers(sim, gaz, null);
+        if (regionOf != null) Extremes(sim, regionOf);
+        if (opts.TryGetValue("explain", out var ex))
+            foreach (var t in ex.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                int p = int.Parse(t, CultureInfo.InvariantCulture);
+                var b = new Breakdown();
+                double f = sim.NormalHarvestOf(p, b);
+                Console.WriteLine($"province {p} {sim.ProvinceName(p)} ({(regionOf != null ? regionOf[p] : "")}): {sim.MainFarmingSystem(p).Id}, holds {sim.Data.CropNames(sim.HeldMask(p))}, " +
+                                  $"people {F(sim.TotalPop(p), 1)}k need {F(sim.FoodNeed(p), 1)}k, land {F(sim.LandKha(p), 0)} kha arable {F(sim.State.Settlement?.Arable[p] ?? 0, 1)} pasture {F(sim.State.Settlement?.Pasture[p] ?? 0, 1)}, coast {F(sim.CoastKm(p), 0)} km");
+                Console.WriteLine(b.Format("  normal harvest", f, 2, "k"));
+                var jj = sim.Jobs(p);
+                Console.WriteLine("  jobs: " + string.Join("; ", Enumerable.Range(0, jj.Slots.Length).Select(k =>
+                    $"{jj.Slots[k].Source} ({jj.Slots[k].Origin}, food {F(jj.Slots[k].Food, 2)}) {F(jj.Filled[k], 1)}/{F(jj.Slots[k].Count, 1)}")));
+            }
+        var taken = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        sim.CropTakenUp += (p, c, yr) => { string k = sim.Data.CropDefs[c].Id; taken[k] = taken.GetValueOrDefault(k) + 1; };
         int start = sim.Date.Year;
         if (opts.TryGetValue("trace", out var tr)) { Trace(sim, tr, years); return 0; }
+        if (opts.ContainsKey("wage-terms")) { WageTerms(sim, years); return 0; }
         var (names, of) = PopAccountReport.Regions(sim);
         var first = new double[names.Length + 1, 4]; // ration × people, people over the first ten years, then the first year (England last)
         int firstMonths = 0;
@@ -59,7 +78,12 @@ static class ProductionReport
                     }
                 }
             }
-            if (k % every == 0 || k == years) { Console.WriteLine(); Report(sim); }
+            if (k % every == 0 || k == years)
+            {
+                Console.WriteLine(); Report(sim);
+                if (gaz != null) Gazetteers(sim, gaz, start);
+                if (taken.Count > 0) Console.WriteLine("  crops taken up since 1337 (provinces): " + string.Join(", ", taken.Select(kv => $"{kv.Key} {kv.Value}")));
+            }
         }
         if (years > 0)
         {
@@ -174,6 +198,187 @@ static class ProductionReport
     }
 
     static string F(double v, int d = 2) => v.ToString("F" + d, CultureInfo.InvariantCulture);
+
+    /// <summary>The world's gazetteer folder of each province (history/province_regions.json, the globe), or null.</summary>
+    static string?[]? GazetteerRegions(Simulation sim, Dictionary<string, string> opts, out string?[]? regionOf)
+    {
+        regionOf = null;
+        if (!opts.TryGetValue("world", out var w) || w.Length == 0 || w == "default") return null;
+        string root = opts.TryGetValue("root", out var r) ? Path.GetFullPath(r) : Directory.GetCurrentDirectory();
+        string path;
+        try { path = Path.Combine(WorldInfo.Find(root, w).Path, "history", "province_regions.json"); }
+        catch (Exception e) { Console.Error.WriteLine($"(no gazetteers: {e.Message})"); return null; }
+        if (!File.Exists(path)) { Console.Error.WriteLine($"(no gazetteers: no {path})"); return null; }
+        var of = new string?[sim.Map.Count];
+        var reg = regionOf = new string?[sim.Map.Count];
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path), new System.Text.Json.JsonDocumentOptions { CommentHandling = System.Text.Json.JsonCommentHandling.Skip });
+        foreach (var e in doc.RootElement.EnumerateArray())
+        {
+            int id = e.GetProperty("id").GetInt32();
+            if (id >= 0 && id < of.Length && e.TryGetProperty("gazetteer", out var g) && g.ValueKind == System.Text.Json.JsonValueKind.String) of[id] = g.GetString();
+            if (id >= 0 && id < of.Length && e.TryGetProperty("region", out var rg) && rg.ValueKind == System.Text.Json.JsonValueKind.String) reg[id] = rg.GetString();
+        }
+        return of;
+    }
+
+    /// <summary>
+    /// The peasants' real wage after the pandemic split into its terms (design §14 P1d): every 1 January the world's
+    /// peasants' size S, land hands LH and other hands OH, the food the land hands make LF (rations), what land and other
+    /// work make in baskets (ML, MO: each province's gold ÷ its basket) and what they keep K; with production on the crop
+    /// classes' days against custom (u) and hectares a crop hand. W = K/S = (K/M) × ((LH/S)(LF/LH)(ML/LF) + (OH/S)(MO/OH)).
+    /// At the end, each term's ratio 22–28 years after the arrival against the years before, and the wage's ratio with
+    /// that term held at its value before (what the term costs or gives).
+    /// </summary>
+    static void WageTerms(Simulation sim, int years)
+    {
+        var clock = new Sim.Stats.PandemicClock();
+        clock.Start(sim);
+        var rows = new SortedDictionary<int, double[]>();
+        const int N = 13; // S LH OH U ML MO LF K M foodPrice×S cropDays cropCustom cropArea(+hands at 13)
+        string[] head = { "S", "LH", "OH", "U", "ML", "MO", "LF", "K", "M", "Pf", "days", "custom", "area", "hands", "rent" };
+        void Sample()
+        {
+            var v = new double[N + 2];
+            for (int p = 0; p < sim.Map.Count; p++)
+            {
+                if (sim.Map.Provinces[p].Sea) continue;
+                var t = sim.WageTerms(p);
+                if (t.Size <= 0 || t.Basket <= 0) continue;
+                v[0] += t.Size; v[1] += t.LandHands; v[2] += t.OtherHands; v[3] += t.Unemployed;
+                v[4] += t.LandMade / t.Basket; v[5] += t.OtherMade / t.Basket; v[6] += t.LandFood; v[7] += t.Kept / t.Basket;
+                v[8] += (t.LandMade + t.OtherMade) / t.Basket; v[9] += t.FoodPrice * t.Size;
+                v[10] += t.CropDays; v[11] += t.CropCustom; v[12] += t.CropArea; v[13] += t.CropHands;
+                v[14] += sim.RentPerHolding(p) * t.Size;
+            }
+            rows[sim.Date.Year] = v;
+        }
+        Sample();
+        int start = sim.Date.Year;
+        while (sim.Date.Year < start + years)
+        {
+            sim.Tick();
+            clock.Check(sim);
+            if (sim.Date.Month == 1 && sim.Date.IsFirstOfMonth) Sample();
+        }
+        if (clock.Day < 0) { Console.WriteLine("The pandemic did not take hold."); return; }
+        int arrival = new Date(clock.Day).Year;
+        Console.WriteLine($"The pandemic took hold in {arrival}. The world's peasants on 1 January (thousands; baskets a month):");
+        Console.WriteLine("  year     S k    LH/S   OH/S    U/S   LF/LH   ML/LF   MO/OH    K/M      W  food price  u (days/custom)  ha/crop hand  rent/holding");
+        double[] Terms(double[] v)
+        {
+            double S = v[0], LH = v[1], OH = v[2];
+            return new[]
+            {
+                S, LH / S, OH / S, v[3] / S, LH > 0 ? v[6] / LH : 0, v[6] > 0 ? v[4] / v[6] : 0, OH > 0 ? v[5] / OH : 0, v[8] > 0 ? v[7] / v[8] : 0,
+                v[7] / S, v[9] / S, v[11] > 0 ? v[10] / v[11] : 0, v[13] > 0 ? v[12] / v[13] : 0, v[14] / S,
+            };
+        }
+        foreach (var (yr, v) in rows)
+        {
+            if (yr > arrival + 35 || (yr - arrival) % 1 != 0 && yr < arrival - 1) continue;
+            var t = Terms(v);
+            Console.WriteLine($"  {yr} {F(t[0], 0),8} {F(t[1], 3),7} {F(t[2], 3),6} {F(t[3], 3),6} {F(t[4], 3),7} {F(t[5], 4),7} {F(t[6], 4),7} {F(t[7], 3),6} {F(t[8], 3),6} {F(t[9], 3),11} {F(t[10], 3),16} {F(t[11], 3),13} {F(t[12], 4),13}");
+        }
+        double[] Mean(Func<int, bool> when)
+        {
+            var sel = rows.Where(kv => when(kv.Key)).Select(kv => Terms(kv.Value)).ToList();
+            var m = new double[13];
+            foreach (var t in sel) for (int i = 0; i < 13; i++) m[i] += t[i] / sel.Count;
+            return m;
+        }
+        var b = Mean(y => y <= arrival);
+        var a = Mean(y => y - arrival >= 22 && y - arrival <= 28);
+        Console.WriteLine($"Ratios 22–28 years after against the years to {arrival}:");
+        string[] names = { "peasants", "land hands a head (LH/S)", "other hands a head (OH/S)", "without work a head", "food a land hand (LF/LH)",
+                           "baskets a ration of land food (ML/LF)", "baskets an other hand (MO/OH)", "share kept (K/M)", "real wage (W = K/S)", "food price",
+                           "crop days against custom (u)", "hectares a crop hand", "customary rent a holding" };
+        for (int i = 0; i < 13; i++) Console.WriteLine($"  {names[i],-40} {F(b[i] > 0 ? a[i] / b[i] : 0, 3)}");
+        // W = k × (lh·lf·vl + oh·vo); hold each at its value before, the rest after.
+        double Wage(double k, double lh, double lf, double vl, double oh, double vo) => k * (lh * lf * vl + oh * vo);
+        double w0 = Wage(b[7], b[1], b[4], b[5], b[2], b[6]), w1 = Wage(a[7], a[1], a[4], a[5], a[2], a[6]);
+        Console.WriteLine($"  the wage from its terms: {F(w1 / w0, 3)} (land's part of income before {F(b[1] * b[4] * b[5] / (b[1] * b[4] * b[5] + b[2] * b[6]), 2)}, after {F(a[1] * a[4] * a[5] / (a[1] * a[4] * a[5] + a[2] * a[6]), 2)})");
+        Console.WriteLine("  the wage's ratio with one term held at its value before (above the whole: the term held it down):");
+        Console.WriteLine($"    share kept         {F(Wage(b[7], a[1], a[4], a[5], a[2], a[6]) / w0, 3)}");
+        Console.WriteLine($"    land hands a head  {F(Wage(a[7], b[1], a[4], a[5], a[2], a[6]) / w0, 3)}");
+        Console.WriteLine($"    food a land hand   {F(Wage(a[7], a[1], b[4], a[5], a[2], a[6]) / w0, 3)}");
+        Console.WriteLine($"    a ration's worth   {F(Wage(a[7], a[1], a[4], b[5], a[2], a[6]) / w0, 3)}");
+        Console.WriteLine($"    other hands a head {F(Wage(a[7], a[1], a[4], a[5], b[2], a[6]) / w0, 3)}");
+        Console.WriteLine($"    an other hand's    {F(Wage(a[7], a[1], a[4], a[5], a[2], b[6]) / w0, 3)}");
+    }
+
+    /// <summary>The gazetteers' population regions of 200k people or more whose land feeds the fewest and the most a head in a normal year (P1c).</summary>
+    static void Extremes(Simulation sim, string?[] regionOf)
+    {
+        var acc = new Dictionary<string, (double People, double Food, double Need, Dictionary<string, double> Sys)>();
+        for (int p = 0; p < sim.Map.Count; p++)
+        {
+            if (sim.Map.Provinces[p].Sea || regionOf[p] is not { } r) continue;
+            var a = acc.TryGetValue(r, out var x) ? x : (0, 0, 0, new Dictionary<string, double>());
+            double pop = sim.TotalPop(p);
+            a.Sys[sim.MainFarmingSystem(p).Id] = a.Sys.GetValueOrDefault(sim.MainFarmingSystem(p).Id) + pop;
+            acc[r] = (a.People + pop, a.Food + sim.State.Provinces[p].NormalHarvest, a.Need + sim.FoodNeed(p), a.Sys);
+        }
+        var big = acc.Where(kv => kv.Value.People >= 200 && kv.Value.Need > 0).Select(kv => (kv.Key, kv.Value.People, Ratio: kv.Value.Food / kv.Value.Need,
+            Sys: kv.Value.Sys.OrderByDescending(s => s.Value).First().Key)).ToList();
+        Console.WriteLine($"  population regions of 200k or more ({big.Count}): {big.Count(b => b.Ratio < 0.8)} with land food below 0.8 of need, {big.Count(b => b.Ratio > 1.5)} above 1.5; the lowest and the highest:");
+        foreach (var b in big.OrderBy(b => b.Ratio).Take(10).Concat(big.OrderByDescending(b => b.Ratio).Take(6)))
+            Console.WriteLine($"    {b.Key,-34} {F(b.People, 0),7}k  food/need {F(b.Ratio, 2)}  {b.Sys}");
+    }
+
+    /// <summary>
+    /// The globe by gazetteer (stage P1c): the gazetteers' people at the start against what their land gives in a normal
+    /// year (crops net of seed, the wild, the grass, the rest), a head against the normal ration: who starves and who is fat
+    /// before trade; with <paramref name="start"/>, the people now against the start and the ration eaten this month.
+    /// </summary>
+    static void Gazetteers(Simulation sim, string?[] gaz, int? start)
+    {
+        var names = gaz.Where(g => g != null).Distinct().OrderBy(g => g, StringComparer.Ordinal).ToList()!;
+        names.Add("(no gazetteer)");
+        int nr = names.Count;
+        var idx = names.Select((g, i) => (g, i)).ToDictionary(x => x.g!, x => x.i);
+        var acc = new double[nr + 1, 10]; // people, crops, wild, grass, other, need, people0, ration×people, forage provinces, famine deaths
+        var sys = new Dictionary<string, double>[nr];
+        for (int i = 0; i < nr; i++) sys[i] = new Dictionary<string, double>();
+        for (int p = 0; p < sim.Map.Count; p++)
+        {
+            if (sim.Map.Provinces[p].Sea) continue;
+            int r = gaz[p] is { } g0 ? idx[g0] : nr - 1;
+            double pop = sim.TotalPop(p);
+            double crops = 0, wild = 0, grass = 0;
+            foreach (var c in sim.CropClasses(p)) crops += c.Net;
+            foreach (var c in sim.WildClasses(p)) wild += c.Net;
+            if (sim.GrassClass(p, false) is { } gc) grass = gc.Net;
+            double all = sim.State.Provinces[p].NormalHarvest;
+            void Add(int i, double v) { acc[r, i] += v; acc[nr, i] += v; }
+            Add(0, pop); Add(1, crops); Add(2, wild); Add(3, grass); Add(4, Math.Max(0, all - crops - wild - grass)); Add(5, sim.FoodNeed(p));
+            Add(6, sim.State.Settlement?.People0[p] ?? pop); Add(7, sim.State.Provinces[p].Ration * pop);
+            if (sim.MainFarmingSystem(p).Kind == "forage") Add(8, 1);
+            Add(9, sim.State.Provinces[p].FamineDeathsLastYear);
+            string id = sim.MainFarmingSystem(p).Id;
+            sys[r][id] = sys[r].GetValueOrDefault(id) + pop;
+        }
+        Console.WriteLine(start == null
+            ? "By gazetteer at the start (P1c): the land's food in a normal year (thousand rations, before trade) against the people's need (1.3 a head):"
+            : $"By gazetteer in {sim.Date.Year}: the people against 1337, the ration eaten this month, famine deaths last year (k):");
+        Console.WriteLine(start == null
+            ? "  gazetteer           people k   food/need  crops%  wild%  grass%  other%  foraging provinces  main systems (by people)"
+            : "  gazetteer           people k   of 1337   ration  famine k  food/need (normal)");
+        for (int r = 0; r <= nr; r++)
+        {
+            if (acc[r, 0] <= 0 && acc[r, 6] <= 0) continue;
+            string name = r == nr ? "World" : names[r]!;
+            double food = acc[r, 1] + acc[r, 2] + acc[r, 3] + acc[r, 4];
+            double fn = acc[r, 5] > 0 ? food / acc[r, 5] : 0;
+            string Pct(int i) => food > 0 ? F(100 * acc[r, i] / food, 0) : "-";
+            if (start == null)
+            {
+                string top = r == nr ? "" : string.Join(", ", sys[r].OrderByDescending(kv => kv.Value).Take(3).Select(kv => $"{kv.Key} {F(100 * kv.Value / acc[r, 0], 0)}%"));
+                Console.WriteLine($"  {name,-18} {F(acc[r, 0], 0),9}   {F(fn, 2),9}  {Pct(1),6}  {Pct(2),5}  {Pct(3),6}  {Pct(4),6}  {F(acc[r, 8], 0),18}  {top}");
+            }
+            else
+                Console.WriteLine($"  {name,-18} {F(acc[r, 0], 0),9}   {F(acc[r, 6] > 0 ? acc[r, 0] / acc[r, 6] : 0, 3),7}   {F(acc[r, 0] > 0 ? acc[r, 7] / acc[r, 0] : 0, 2),6}  {F(acc[r, 9], 1),8}  {F(fn, 2),9}");
+        }
+    }
 
     /// <summary>
     /// Stage P1b (ProductionBuffers.cs) by region: the stores in months of need, the seed held and owed, the herd against

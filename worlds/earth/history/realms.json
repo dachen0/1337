@@ -268,6 +268,10 @@
     "type": "household",
     "crown_provinces": []
   },
+  "DIA": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
   "DIT": {
     "type": "parliamentary",
     "crown_provinces": []
@@ -387,6 +391,10 @@
     "crown_provinces": []
   },
   "GAL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "GAO": {
     "type": "feudal",
     "crown_provinces": []
   },
@@ -550,6 +558,10 @@
     "crown_provinces": []
   },
   "JAW": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "JLF": {
     "type": "feudal",
     "crown_provinces": []
   },
@@ -764,6 +776,10 @@
   },
   "MEI": {
     "type": "feudal",
+    "crown_provinces": []
+  },
+  "MEM": {
+    "type": "fragmented",
     "crown_provinces": []
   },
   "MET": {
@@ -1140,6 +1156,10 @@
     "type": "feudal",
     "crown_provinces": []
   },
+  "SNE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
   "SNH": {
     "type": "fragmented",
     "crown_provinces": []
@@ -1216,6 +1236,10 @@
   },
   "THOW": {
     "type": "fragmented",
+    "crown_provinces": []
+  },
+  "TKR": {
+    "type": "feudal",
     "crown_provinces": []
   },
   "TLE": {
@@ -1295,6 +1319,10 @@
     "crown_provinces": []
   },
   "WER": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "WGD": {
     "type": "feudal",
     "crown_provinces": []
   },

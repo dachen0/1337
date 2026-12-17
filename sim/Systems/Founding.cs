@@ -234,6 +234,7 @@ public sealed partial class Simulation
             for (int t = 1; t <= a.Horizon; t++)
                 a.PvSettlers += Math.Min(settlers, a.SettlersPerYear * t) * a.SettlerYield * 12 / Math.Pow(1 + a.Rate, t);
         a.Net = a.PvReceipts + a.PvSettlers - a.PvPay - a.OneOff;
+        if (RealmTiesOn) TieFoundingAccount(a); // ties (TiesStart.cs): a people pays what a tie yields, and a tie is the alternative
 
         foreach (var x in RecordedClaimsOn(p))
             if (x.Claimant != c) a.Claims.Add(x);
@@ -244,6 +245,7 @@ public sealed partial class Simulation
     /// <summary>The account as lines (for the province panel, the council and the CLI): money first, then what is not counted.</summary>
     public Breakdown FoundingBreakdown(FoundingAccount a)
     {
+        if (RealmTiesOn) return TieFoundingBreakdown(a); // ties (TiesStart.cs)
         var b = new Breakdown();
         b.Base($"Receipts from the people there: output {Breakdown.Num(a.Output, 2)} a month × {Breakdown.Num(a.Share * 100, 1)}% (grip {Breakdown.Num(a.Grip * 100, 0)}% at {(double.IsFinite(a.GripDays) ? Days(a.GripDays) : "beyond reach")} from our seats), over {a.Horizon} years", a.PvReceipts);
         if (a.PvSettlers > 0)

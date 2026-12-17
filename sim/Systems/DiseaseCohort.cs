@@ -48,10 +48,12 @@ public sealed partial class Simulation
         // The clock is replaced, not added to: immunity_half_life_years applies only with the switch off, so that
         // turning it off restores round one exactly and the two readings of that number never mix.
         double ordinary = Math.Clamp(dd.OrdinaryDeathRate, 0, 1) / 12.0;
+        var town = SplitOn ? Epi.Diseases[disease].TownImmune : null;
         for (int p = 0; p < imm.Length; p++)
         {
             if (imm[p] <= 0) continue;
-            double v = imm[p] * (1 - ordinary);
+            // Family on (Family.cs): the death rate of the ages that lived through the last outbreak, at the province's level.
+            double v = imm[p] * (1 - (FamilyOn ? FamilyImmuneDeathRate(disease, p) / 12.0 : ordinary));
             // Hunger takes the immune with everyone else, in proportion, which keeps the SHARE honest when a famine
             // thins a province -- without this the share would climb for nothing. The sources' other link, dearth
             // before plague, is stage 2's want term on transmission (DiseasePlace.cs), not this.
@@ -62,8 +64,11 @@ public sealed partial class Simulation
             // immune with it, and this is the only place that needs to know.
             double n = TotalPop(p);
             if (v > n) v = n;
+            // The town's part (DiseaseSplit.cs) wanes and starves with the whole, and cannot outlive the town's people.
+            if (town != null) town[p] = Math.Min(town[p] * (v / imm[p]), Math.Min(v, TownPeople(p)));
             imm[p] = v < 1e-6 ? 0 : v;
         }
+        if (town != null) for (int p = 0; p < town.Length; p++) if (town[p] < 1e-6 || imm[p] <= 0) town[p] = 0;
     }
 
     /// <summary>The province's people-weighted yearly famine death rate (Economy.cs's rule, averaged over its groups).</summary>

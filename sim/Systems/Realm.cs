@@ -15,8 +15,8 @@ public sealed partial class Simulation
     /// <summary>Bumped whenever holders, lords or their loyalty change in a way the interface shows.</summary>
     public int RealmVersion;
 
-    List<int>[] lordHoldings = Array.Empty<List<int>>();
-    List<int>[] countryLords = Array.Empty<List<int>>();
+    List<int>?[] lordHoldings = Array.Empty<List<int>?>();
+    List<int>?[] countryLords = Array.Empty<List<int>?>();
     int[] houseLord = Array.Empty<int>();
     bool[] houseHeldLordship = Array.Empty<bool>();
     bool realmDirty = true;
@@ -36,23 +36,23 @@ public sealed partial class Simulation
         var lords = State.Realm.Lords;
         int nl = lords.Count, nc = State.Countries.Count, nh = State.Houses.Count;
         if (!realmDirty && lordHoldings.Length == nl && countryLords.Length == nc && houseLord.Length == nh) return;
-        lordHoldings = new List<int>[nl];
-        for (int i = 0; i < nl; i++) lordHoldings[i] = new List<int>();
-        countryLords = new List<int>[nc];
-        for (int i = 0; i < nc; i++) countryLords[i] = new List<int>();
-        houseLord = new int[nh];
+        // New lists at each rebuild (a caller may be walking last version's), made only where there is something to list;
+        // the house arrays, read only through this class, are reused.
+        lordHoldings = new List<int>?[nl];
+        countryLords = new List<int>?[nc];
+        if (houseLord.Length != nh) { houseLord = new int[nh]; houseHeldLordship = new bool[nh]; }
+        else Array.Clear(houseHeldLordship);
         Array.Fill(houseLord, -1);
-        houseHeldLordship = new bool[nh];
         for (int p = 0; p < State.Provinces.Length; p++)
         {
             int h = State.Provinces[p].Holder;
-            if (h >= 0 && h < nl) lordHoldings[h].Add(p);
+            if (h >= 0 && h < nl) (lordHoldings[h] ??= new List<int>()).Add(p);
         }
         foreach (var l in lords)
         {
             if (l.House >= 0 && l.House < nh) houseHeldLordship[l.House] = true;
             if (!l.Alive) continue;
-            if (l.Realm >= 0 && l.Realm < nc) countryLords[l.Realm].Add(l.Id);
+            if (l.Realm >= 0 && l.Realm < nc) (countryLords[l.Realm] ??= new List<int>()).Add(l.Id);
             if (l.House >= 0 && l.House < nh && houseLord[l.House] < 0) houseLord[l.House] = l.Id;
         }
         realmDirty = false;
@@ -66,14 +66,14 @@ public sealed partial class Simulation
     public IReadOnlyList<int> HoldingsOf(int lordId)
     {
         EnsureRealmCache();
-        return lordId >= 0 && lordId < lordHoldings.Length ? lordHoldings[lordId] : Array.Empty<int>();
+        return lordId >= 0 && lordId < lordHoldings.Length ? lordHoldings[lordId] ?? (IReadOnlyList<int>)Array.Empty<int>() : Array.Empty<int>();
     }
 
     /// <summary>Living lords of a country, by id.</summary>
     public IReadOnlyList<int> LordsOf(int country)
     {
         EnsureRealmCache();
-        return country >= 0 && country < countryLords.Length ? countryLords[country] : Array.Empty<int>();
+        return country >= 0 && country < countryLords.Length ? countryLords[country] ?? (IReadOnlyList<int>)Array.Empty<int>() : Array.Empty<int>();
     }
 
     /// <summary>The living lordship a house holds, or null.</summary>

@@ -30,6 +30,8 @@ public sealed partial class Simulation
     sealed class RoadMonth
     {
         public long Stamp = long.MinValue;
+        /// <summary>The market network the roads were laid on: it is rebuilt mid-month when a harbour is finished, and the roads must follow.</summary>
+        public MarketNet? Net;
         public readonly List<(int[] Provinces, double[] Days, double Loads)> Routes = new();
         public readonly Dictionary<int, List<(int Route, int Pos)>> At = new();
         public readonly Dictionary<int, double> LoadsThrough = new();
@@ -95,10 +97,12 @@ public sealed partial class Simulation
     RoadMonth RoadsThisMonth()
     {
         long stamp = FlowsStamp();
-        if (roads.Stamp == stamp) return roads;
-        roads = new RoadMonth { Stamp = stamp };
-        if (!MarketsOn || State.Markets is not { } ms) return roads;
+        // Keyed by everything it reads: the month's flows and the network they are laid on. A finished harbour rebuilds the
+        // network in the middle of a month (MarketsReformed), and a loaded game lays its roads on the new one.
         var net = Net();
+        if (roads.Stamp == stamp && ReferenceEquals(roads.Net, net)) return roads;
+        roads = new RoadMonth { Stamp = stamp, Net = net };
+        if (!MarketsOn || State.Markets is not { } ms) return roads;
         if (net.Links.Length == 0) return roads;
         EnsureTownTree(net);
         EnsureCrossings(net);
@@ -204,6 +208,6 @@ public sealed partial class Simulation
         EnsureDiseases();
         int d = e.B & 255, from = e.B >> 8, p = e.A;
         if (d >= Data.Diseases.Count || p < 0 || p >= Map.Count || outbreakAt[d][p] != null) return;
-        Seed(d, p, OutbreakRoute.Land, from, Data.Diseases[d].SeedPeople, false);
+        Seed(d, p, OutbreakRoute.Land, from, Data.Diseases[d].SeedPeople, false, true);
     }
 }
