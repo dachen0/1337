@@ -147,6 +147,7 @@ public sealed partial class Simulation
         var posts = new List<HeldPost>();
         var held = new HashSet<int>(holders);
         var stillHeld = new List<int>(holders.Count);
+        var campaigning = new List<(int Realm, int Place, int Id)>();
         foreach (int id in visit)
         {
             var c = Ch(id);
@@ -169,14 +170,21 @@ public sealed partial class Simulation
                 {
                     int place = RegionOf(army.Location);
                     posts.Add(new HeldPost { Kind = SpellKind.Command, Realm = army.Owner, Ref = army.Id, Place = place });
-                    if (AtWarAny(army.Owner)) posts.Add(new HeldPost { Kind = SpellKind.Campaign, Realm = army.Owner, Ref = army.Id, Place = place });
+                    if (AtWarAny(army.Owner))
+                    {
+                        posts.Add(new HeldPost { Kind = SpellKind.Campaign, Realm = army.Owner, Ref = army.Id, Place = place });
+                        campaigning.Add((army.Owner, place, id));
+                    }
                 }
                 if (lords.TryGetValue(id, out var lord))
                     posts.Add(new HeldPost { Kind = SpellKind.Lordship, Realm = lord.Realm, Ref = lord.Id, Place = lord.Seat >= 0 ? RegionOf(lord.Seat) : -1 });
                 stillHeld.Add(id);
             }
             Reconcile(c, r, posts, MonthlyKinds);
+            MonthlyTies(id, posts, r);
         }
+        CampaignContacts(campaigning);
+        if (Date.Month == 1) YearlyTies();
         personsActive = stillHeld;
     }
 
@@ -323,6 +331,7 @@ public sealed partial class Simulation
     {
         if (!PersonsOn || State.Persons == null) return;
         var r = Person(c.Id);
+        TiesOnDeath(c, r);
         if (r != null) CloseCareer(c, r, (c.Flags & CharacterFlags.LeftRecord) != 0 ? SpellEnd.LeftRecord : SpellEnd.Died);
     }
 
@@ -332,6 +341,7 @@ public sealed partial class Simulation
         var ps = State.Persons;
         if (ps == null) return;
         ps.Records.RemoveAll(r => Ch(r.Id) == null);
+        TiesPruned();
     }
 
     /// <summary>A battle decided (Military.cs, before the commanders' fates): every commander present records it.</summary>
@@ -339,6 +349,7 @@ public sealed partial class Simulation
     {
         if (!PersonsOn) return;
         PersonsStateEnsured();
+        TiesBattle(b, att, def);
         int place = RegionOf(b.Province);
         foreach (var side in new[] { att, def })
         {
@@ -369,5 +380,6 @@ public sealed partial class Simulation
             TrimCareer(r, PR.Career.MaxSpells);
             present.Add(c);
         }
+        TiesSiege(province, present);
     }
 }

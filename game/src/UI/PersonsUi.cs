@@ -31,6 +31,12 @@ public static class PersonsUi
         });
         r.Section(new SectionSpec
         {
+            Id = "persons.ties", Host = SectionHost.View, View = View, Order = 250,
+            Visible = x => x.Sim.TiesOn && x.Sim.TiesOf(x.Id).Count > 0,
+            Build = Ties, Signature = Signature,
+        });
+        r.Section(new SectionSpec
+        {
             Id = "persons.record", Host = SectionHost.View, View = View, Order = 300,
             Visible = x => x.Sim.Person(x.Id) is { Career.Count: > 0 },
             Build = Record, Signature = Signature,
@@ -102,6 +108,68 @@ public static class PersonsUi
             body.AddChild(flow);
         }
     }
+
+    /// <summary>
+    /// Ties grouped by kind (§4, §10): who, what formed it and when, last contact, favours and promises. The player's
+    /// court knows the ties of its own people; of others, those formed in the open (service, patronage, comrades in arms,
+    /// wrongs) and those with one of its own [chosen until news carries them, stage 3].
+    /// </summary>
+    static void Ties(VBoxContainer body, SectionContext x)
+    {
+        var sim = x.Sim;
+        if (sim.Ch(x.Id) is not { } c) return;
+        bool ours = x.Player < 0 || c.Country == x.Player;
+        var shown = sim.TiesOf(x.Id).Where(t => ours || t.Kind is TieKind.Service or TieKind.Patron or TieKind.Comrade or TieKind.Enmity
+                                                || (sim.Ch(t.A == x.Id ? t.B : t.A) is { } o && o.Country == x.Player)).ToList();
+        if (shown.Count == 0) return;
+        body.AddChild(Ui.Header("Ties"));
+        foreach (var group in shown.GroupBy(t => t.Kind).OrderBy(g => g.Key))
+        {
+            var flow = new HFlowContainer();
+            flow.AddThemeConstantOverride("h_separation", 8);
+            flow.AddChild(Ui.Text(KindLabel(group.Key, group.First().A == x.Id) + ":", 13, Ui.Dim));
+            foreach (var t in group.OrderByDescending(t => t.LastContact).ThenBy(t => t.A).ThenBy(t => t.B))
+            {
+                bool first = t.A == x.Id;
+                int other = first ? t.B : t.A;
+                string label = sim.NodeName(other) + (Simulation.Symmetric(t.Kind) || group.All(u => (u.A == x.Id) == first) ? "" : $" ({KindLabel(t.Kind, first).ToLowerInvariant()})");
+                string tip = TieTip(sim, t, first);
+                if (other >= 0 && sim.Ch(other) is { } oc)
+                    flow.AddChild(Widgets.Link(label, () => Main.I.Hud.Characters.Show(oc.Id), tip, 13));
+                else flow.AddChild(Ui.Text(label, 13, Ui.TextColor, tip));
+            }
+            body.AddChild(flow);
+        }
+    }
+
+    static string KindLabel(TieKind k, bool first) => k switch
+    {
+        TieKind.Upbringing => first ? "Raised by" : "Brought up",
+        TieKind.Companion => "Raised with",
+        TieKind.Service => first ? "Serves" : "Served by",
+        TieKind.Patron => first ? "Patron of" : "Owes",
+        TieKind.Comrade => "Comrade in arms of",
+        TieKind.Godparent => first ? "Godparent of" : "Godchild of",
+        TieKind.Acquaintance => "Knows",
+        TieKind.Enmity => first ? "Holds a wrong against" : "Wronged",
+        _ => k.ToString(),
+    };
+
+    static string TieTip(Simulation sim, TieRecord t, bool first)
+    {
+        var sb = new StringBuilder();
+        string basis = sim.TieBasisText(t);
+        sb.Append($"{(basis != "" ? Capital(basis) + ", " : "")}since {new Date(t.Since).Year}");
+        if (t.Inherited) sb.Append(", inherited from the one before him");
+        sb.Append($". Last in contact {new Date(t.LastContact).Year}.");
+        int mine = first ? t.FavoursAB : t.FavoursBA, theirs = first ? t.FavoursBA : t.FavoursAB;
+        if (mine + theirs > 0) sb.Append($"\nFavours: {mine} done, {theirs} received.");
+        if (t.Kept + t.Broken > 0)
+            sb.Append($"\nPromises between them: {t.Kept} kept, {t.Broken} broken; the last, {Simulation.PromiseText((PromiseKind)t.LastCommitment)} in {new Date(t.LastCommitmentDay).Year}.");
+        return sb.ToString();
+    }
+
+    static string Capital(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
     static void Record(VBoxContainer body, SectionContext x)
     {

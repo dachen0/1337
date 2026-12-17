@@ -256,11 +256,62 @@ static class PersonsReport
     }
 }
 
-/// <summary>The ties part of the persons report (stage 1).</summary>
+/// <summary>The ties part of the persons report (stage 1, persons.md §3, §12).</summary>
 static class PersonsTiesReport
 {
     public static void Print(Simulation sim, List<(Character C, string Kind)> adults, HashSet<int> lordHeads)
     {
-        if (sim.State.Persons is not { } ps || !sim.PR.TiesEnabled) return;
+        if (sim.State.Persons is not { } ps || !sim.TiesOn) return;
+        var st = sim.State;
+        Console.WriteLine($"\nTies: {ps.Ties.Count} stored; by kind " + string.Join(", ", ps.Ties.GroupBy(t => t.Kind).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}")));
+        Console.WriteLine("  by basis " + string.Join(", ", ps.Ties.GroupBy(t => t.Basis).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}")) +
+                          $"; with a body (a lender) {ps.Ties.Count(t => t.A < 0 || t.B < 0)}; inherited {ps.Ties.Count(t => t.Inherited)}");
+        Console.WriteLine($"  promises kept {ps.Ties.Sum(t => t.Kept)}, broken {ps.Ties.Sum(t => t.Broken)}; favours {ps.Ties.Sum(t => t.FavoursAB + t.FavoursBA)}");
+        // Per adult tracked man, by kind of person: the design's band is a median of 4-20 (§12, P§3.10).
+        Console.WriteLine("\nStored ties per adult man (median [p10-p90], share with none); the design is wrong if the median is outside 4-20 (§12)");
+        var men = adults.Where(x => !x.C.Female).ToList();
+        foreach (var kind in men.Select(x => x.Kind).Distinct().Append("all men"))
+        {
+            var g = kind == "all men" ? men : men.Where(x => x.Kind == kind).ToList();
+            if (g.Count == 0) continue;
+            var n = g.Select(x => (double)sim.TiesOf(x.C.Id).Count).OrderBy(v => v).ToList();
+            var byKind = g.SelectMany(x => sim.TiesOf(x.C.Id)).GroupBy(t => t.Kind).OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Count() / (double)g.Count:F1}");
+            Console.WriteLine($"  {kind,-11} n {g.Count,5}: {PersonsReport.Q(n, 0.5),4:F0} [{PersonsReport.Q(n, 0.1):F0}-{PersonsReport.Q(n, 0.9):F0}], none {1 - PersonsReport.Share(n, 1):P0}; per man {string.Join(", ", byKind)}");
+        }
+        var women = adults.Where(x => x.C.Female).Select(x => (double)sim.TiesOf(x.C.Id).Count).OrderBy(v => v).ToList();
+        if (women.Count > 0) Console.WriteLine($"  women       n {women.Count,5}: {PersonsReport.Q(women, 0.5),4:F0} [{PersonsReport.Q(women, 0.1):F0}-{PersonsReport.Q(women, 0.9):F0}]");
+        // Across borders: the two ends live in different realms.
+        int both = 0, across = 0;
+        var acrossByKind = new SortedDictionary<TieKind, (int All, int Across)>();
+        foreach (var t in ps.Ties)
+        {
+            if (t.A < 0 || t.B < 0 || sim.Ch(t.A) is not { } a || sim.Ch(t.B) is not { } b) continue;
+            both++;
+            bool x = a.Country != b.Country;
+            if (x) across++;
+            var v = acrossByKind.GetValueOrDefault(t.Kind);
+            acrossByKind[t.Kind] = (v.All + 1, v.Across + (x ? 1 : 0));
+        }
+        Console.WriteLine($"\nAcross realm borders (the two ends live in different realms): {across} of {both} ties between persons ({(both > 0 ? (double)across / both : 0):P0}); " +
+                          string.Join(", ", acrossByKind.Select(kv => $"{kv.Key} {(kv.Value.All > 0 ? (double)kv.Value.Across / kv.Value.All : 0):P0}")));
+        // Lords' heads and their ruler: kin and homage are read, never stored; the design wants at least half with some
+        // other tie after 50 years (§12).
+        int lords = 0, tied = 0, kin = 0, tiedOrKin = 0;
+        var how = new SortedDictionary<TieKind, int>();
+        foreach (var l in st.Realm.Lords)
+        {
+            if (!l.Alive || l.Head < 0 || sim.Ch(l.Head) is not { Alive: true } head || l.Realm < 0 || l.Realm >= st.Countries.Count) continue;
+            int ruler = st.Countries[l.Realm].Ruler;
+            if (ruler < 0 || ruler == head.Id || sim.Ch(ruler) is not { } king) continue;
+            lords++;
+            var ties = sim.TiesOf(head.Id).Where(t => t.A == ruler || t.B == ruler).ToList();
+            bool isKin = head.House == king.House && head.House >= 0;
+            if (ties.Count > 0) tied++;
+            if (isKin) kin++;
+            if (ties.Count > 0 || isKin) tiedOrKin++;
+            foreach (var t in ties) how[t.Kind] = how.GetValueOrDefault(t.Kind) + 1;
+        }
+        Console.WriteLine($"Lords' heads with a stored tie to their ruler: {tied} of {lords} ({(lords > 0 ? (double)tied / lords : 0):P0}); of his house {kin}; either {(lords > 0 ? (double)tiedOrKin / lords : 0):P0} " +
+                          $"(the design is wrong below half, §12); by kind " + string.Join(", ", how.Select(kv => $"{kv.Key} {kv.Value}")));
     }
 }

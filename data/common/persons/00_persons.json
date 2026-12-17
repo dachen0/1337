@@ -5,7 +5,7 @@
 // design does not give: it is listed in the design's "As built" section with its reason.
 {
   "enabled": true,                 // false: no record kept, no state saved (the game is the one before persons)
-  "ties_enabled": false,           // stage 1 (needs enabled)
+  "ties_enabled": true,            // stage 1 (needs enabled)
 
   "aptitude": {
     "heritability": 0.5,           // child on midparent: twin heritability .41 at 9, .55 at 12, .66 at 17 (Haworth et al. 2010,
@@ -52,7 +52,8 @@
     "max": 6                       // §2.1
   },
 
-  // Use of each field in a full year of a spell (u, §2.3). Overlapping spells add, and a field's use is at most 1.
+  // Use of each field in a full year of a spell (u, §2.3). Overlapping spells add; a field's use is at most 1, and the
+  // year's uses together at most 1 (u is a share of one year: a man with three offices gives each a third) [chosen].
   "uses": {
     "reign":              { "accounts": 0.4, "law": 0.3, "letters": 0.3 },  // [chosen] the design gives no reign mix (§6.3: "u by the
                                                                            // reign's mix"): the chief minister's (§6.2), governing a realm
@@ -94,10 +95,11 @@
 
   // Stored ties (§3.3-§3.5).
   "ties": {
-    "lapse": {                     // years without contact; 0: never while both live (§3.3 table)
+    "lapse": {                     // years without contact; 0: never while both live (§3.3 table); a service by office or
+                                   // command ends with the term instead (§3.3), an enmity by its half-life
       "upbringing": 0, "companion": 20, "service": 0, "patron": 10, "comrade": 15, "godparent": 0, "acquaintance": 5, "enmity": 0
     },
-    "enmity_half_life": 30,        // as House.Memory (§3.3)
+    "enmity_half_life": 30,        // as House.Memory (§3.3); dropped after three half-lives with no new wrong [chosen: weight 1/8]
     "inherited_years": 5,          // an affinity followed the house only while the heir could deliver (§3.5, P§3.4)
     "cap": 32, "cap_great": 48,    // §3.5: well above the tens of elite ties the research finds (P§3.10)
     "battle_max": 10               // §14: at most k(k-1)/2 comrade ties for k ≤ 10 persons present

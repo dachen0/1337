@@ -502,6 +502,7 @@ public sealed partial class Simulation
         // A wife may conceive in what is left of her year.
         int lived = State.Day - woman.Birth;
         ConsiderBirth(woman, lived / 365, 365 - lived % 365);
+        PersonsMarried(man, woman); // persons (PersonsTies.cs): contact between the two families
         if (!announce) return;
         foreach (var who in new[] { man, woman })
         {

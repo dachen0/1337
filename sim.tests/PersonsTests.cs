@@ -84,13 +84,53 @@ public class PersonsTests
     }
 
     [Fact]
-    public void SameSeedGivesTheSamePersons()
+    public void SameSeedGivesTheSamePersonsAndTies()
     {
         var a = Simulation.NewGame(w.Data, 5);
         var b = Simulation.NewGame(w.Data, 5);
-        Days(a, 3 * 365);
-        Days(b, 3 * 365);
+        Assert.True(a.TiesOn);
+        Days(a, 12 * 365);
+        Days(b, 12 * 365);
+        Assert.NotEmpty(a.State.Persons!.Ties);
+        Assert.Equal(JsonSerializer.Serialize(a.State.Persons!.Ties, Json.Save), JsonSerializer.Serialize(b.State.Persons!.Ties, Json.Save));
         Assert.Equal(JsonSerializer.Serialize(a.State.Persons, Json.Save), JsonSerializer.Serialize(b.State.Persons, Json.Save));
+    }
+
+    // ------------------------------------------------------------------ ties (stage 1)
+
+    [Fact]
+    public void TiesFormFromEventsAndFollowTheRules()
+    {
+        var sim = Simulation.NewGame(w.Data, 3);
+        Days(sim, 15 * 365);
+        while (!sim.Date.IsFirstOfMonth) sim.Tick();
+        var ties = sim.State.Persons!.Ties;
+        Assert.Empty(sim.CheckInvariants());
+        foreach (var k in new[] { TieKind.Service, TieKind.Upbringing, TieKind.Acquaintance, TieKind.Patron })
+            Assert.Contains(ties, t => t.Kind == k);
+        // A service by office or command lasts the term: the servant holds one under his master, or serves his heir
+        // (inherited) until renewed or lapsed.
+        foreach (var t in ties.Where(t => t.Kind == TieKind.Service && t.Basis is TieBasis.Office or TieBasis.Command && !t.Inherited))
+        {
+            var r = sim.Person(t.A)!;
+            Assert.Contains(r.Career, s => s.IsOpen && s.Kind is SpellKind.Office or SpellKind.Command && sim.State.Countries[s.Realm].Ruler == t.B);
+        }
+        // Inherited ties are halved favours of an older tie, and none older than the rule allows.
+        foreach (var t in ties.Where(t => t.Inherited))
+            Assert.True(sim.State.Day - t.LastContact <= sim.PR.Ties.InheritedYears * 365 + 365);
+        // Familiar kinds are never stored between close kin (they are read from the family record).
+        foreach (var t in ties.Where(t => t.Kind is TieKind.Upbringing or TieKind.Companion or TieKind.Acquaintance && t.A >= 0 && t.B >= 0))
+        {
+            var a = sim.Ch(t.A)!;
+            var b = sim.Ch(t.B)!;
+            Assert.False(a.Father == b.Id || b.Father == a.Id || a.Mother == b.Id || b.Mother == a.Id || (a.Father >= 0 && a.Father == b.Father));
+        }
+        // Lapses: no tie of a kind that lapses is older in contact than its lapse (checked on the first of January).
+        foreach (var t in ties)
+        {
+            double lapse = sim.PR.Ties.Lapse.GetValueOrDefault(Sim.Data.PersonsData.TieKindIds[(int)t.Kind], 0);
+            if (lapse > 0) Assert.True(sim.State.Day - t.LastContact <= (lapse + 1) * 365, $"{t.Kind} {t.A}-{t.B} last contact {t.LastContact}");
+        }
     }
 
     // ------------------------------------------------------------------ saves
