@@ -22,6 +22,7 @@ public sealed partial class Simulation
 
     /// <summary>Markets that do not use coin (L9), from the region of each market's town (derived from data, not saved).</summary>
     bool[]? coinless;
+    int anyCoinless = -1;
 
     /// <summary>
     /// A market that does not use coin (docs/design/money.md L9; its region's <c>coin_use: false</c>, with the ledger
@@ -31,6 +32,8 @@ public sealed partial class Simulation
     internal bool MarketCoinless(int m)
     {
         if (!D.LedgerEnabled || !D.MoneyEnabled || State.Money == null || m < 0) return false;
+        if (anyCoinless < 0) anyCoinless = !D.MetalDefault.CoinUse || D.MetalRegions.Exists(r => !r.CoinUse) ? 1 : 0;
+        if (anyCoinless == 0) return false;
         var mm = MoneyS;
         if (coinless == null || coinless.Length != mm.Markets.Count)
         {

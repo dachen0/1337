@@ -657,6 +657,13 @@ coin floor.
 the ledger last wrote there. The money account reads the ledger (metal at R0), so "unexplained" is zero by
 construction and every flow has two named kinds.
 
+**Results** (`docs/reviews/money_account.md`, "Step 3"). The books close every month over 100 years (seeds 1, 2)
+and 30 years of Earth. The cost is 5–9 ms a month (L12 guessed under one): the expense lines recomputed per crown and
+a transfer per due, line and trade flow. Two things are out of range, each with an owner outside the ledger's
+arithmetic: the lords' chests take two thirds of the world's coin within 30 years, so prices fall to 0.3 before
+coming back (`Realm.cs`, the lords' surplus has no use), and gold's price in silver drifts to 16–19 (L3's quantity
+rule on each market's own stock, with only silver mined in the generated world).
+
 ## Open questions
 
 - Start with P = 1, or warm up so that west and east differ?
