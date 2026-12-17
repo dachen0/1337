@@ -8,108 +8,76 @@ namespace Game;
 /// <summary>
 /// The realm (docs/design/realm.md): the crown's domain and grip, and the lords with their loyalty, dues, men and
 /// privileges. For the player's own realm, the crown's commands: grant or revoke privileges, gifts, confiscation.
-/// Opened from the top bar, a holder in the province panel, or "-- --dialog=realm".
+/// The Realm tab of the country panel (CountryPanel.cs); opened from the top bar (R), a holder in the province
+/// panel, or "-- --dialog=realm".
 /// </summary>
-public partial class RealmPanel : PanelContainer, IHudPanel
+public static class RealmPanel
 {
-    /// <summary>The HUD's realm panel.</summary>
-    public static RealmPanel I => (RealmPanel)UiRegistry.I.FindPanel("realm")!.Node!;
+    /// <summary>The lord whose details are open (its holdings lit on the map), or -1.</summary>
+    public static int Selected = -1;
 
     [UiModule]
-    static void Register(UiRegistry r) => r.Panel(new PanelSpec
+    static void Register(UiRegistry r)
     {
-        Id = "realm", Title = "Realm", Dock = Dock.Right, Order = 35, EscCloses = false,
-        Create = () => new RealmPanel(),
-        // "--panel=realm[:<tag or id>]": a realm, the player's by default.
-        Open = arg => I.Open(UiArgs.Country(arg)),
-        IsOpen = () => I.Visible,
-        Close = () => I.Close(),
-        Toggle = () => { if (Main.I.Player >= 0) I.Toggle(Main.I.Player); },
-        Key = Key.R, Button = TopBarSlot.Left, ButtonText = "Realm",
-        Tip = "Your lords: their loyalty, dues and men, and the crown's commands (R).",
-        ButtonLabel = (sim, pc) =>
+        // The top-bar button and key open the country panel on this tab.
+        r.Panel(new PanelSpec
         {
-            var lords = sim.LordsOf(pc);
-            int restive = lords.Count(id => sim.State.Realm.Lords[id].Loyalty < 0);
-            return restive > 0 ? $"Realm ({lords.Count} lords, {restive} restive)" : $"Realm ({lords.Count} lords)";
-        },
-    });
-
-    VBoxContainer body = null!;
-    int country = -1, selected = -1;
-    (int Country, int Lord, int Version, int Month) builtFor = (-2, -2, -1, -1);
-
-    public override void _Ready()
-    {
-        AnchorLeft = 1; AnchorRight = 1; AnchorTop = 0; AnchorBottom = 1;
-        OffsetLeft = -8 - 470; OffsetRight = -8; OffsetTop = 56; OffsetBottom = -56;
-        GrowHorizontal = GrowDirection.Begin;
-        body = Ui.Column(4);
-        body.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        var margin = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        margin.AddThemeConstantOverride("margin_right", 14);
-        margin.AddChild(body);
-        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        scroll.AddChild(margin);
-        AddChild(scroll);
-        Visible = false;
+            Id = "realm", Title = "Realm", Dock = Dock.Right, Order = 35,
+            // "--panel=realm[:<tag or id>[:<lord id>]]": a realm, the player's by default, with a lord's details open.
+            Open = arg =>
+            {
+                var parts = arg.Split(':');
+                Open(UiArgs.Country(parts[0]), parts.Length > 1 && int.TryParse(parts[1], out int lord) ? lord : -1);
+            },
+            Toggle = () => { if (Main.I.Player >= 0) CountryPanel.I.Open(Main.I.Player, Tabs.Realm, toggle: true); },
+            Key = Key.R, Button = TopBarSlot.Left, ButtonText = "Realm",
+            Tip = "Your lords: their loyalty, dues and men, and the crown's commands (R).",
+            ButtonLabel = (sim, pc) =>
+            {
+                var lords = sim.LordsOf(pc);
+                int restive = lords.Count(id => sim.State.Realm.Lords[id].Loyalty < 0);
+                return restive > 0 ? $"Realm ({restive} restive)" : "Realm";
+            },
+            ButtonTip = (sim, pc) =>
+            {
+                var lords = sim.LordsOf(pc);
+                int restive = lords.Count(id => sim.State.Realm.Lords[id].Loyalty < 0);
+                return $"{CountrySections.Plural(lords.Count, "lord", "lords")}, {restive} of them restive (loyalty below 0): their loyalty, dues and men, and the crown's commands (R).";
+            },
+        });
+        r.Section(new SectionSpec
+        {
+            Id = "realm", Host = SectionHost.Country, Tab = Tabs.Realm, Order = 100,
+            Visible = x => x.Sim.C(x.Id).Alive,
+            Signature = x => HashCode.Combine(x.Sim.RealmVersion, Selected, x.Sim.State.Day / 30, x.Player),
+            Build = (body, x) => Build(body, x.Sim, x.Id),
+        });
     }
 
     /// <summary>Shows a country's realm, with one lord's details open (or none: -1).</summary>
-    public void Open(int countryId, int lordId = -1)
+    public static void Open(int countryId, int lordId = -1)
     {
         if (countryId < 0) return;
-        country = countryId;
-        selected = lordId;
-        Visible = true;
-        Main.I.Hud.Characters.Close();
-        builtFor = (-2, -2, -1, -1);
+        CountryPanel.I.Open(countryId, Tabs.Realm);
+        Selected = lordId;
         Highlight();
-        Main.I.Hud.MarkDirty();
+        CountryPanel.I.ForceRefresh();
     }
 
-    public void Toggle(int countryId)
+    static void Select(int lordId)
     {
-        if (Visible && country == countryId) Close();
-        else Open(countryId);
-    }
-
-    public void Close()
-    {
-        if (Visible && selected >= 0) Main.I.Map.SetHighlight(Array.Empty<int>());
-        Visible = false;
-        selected = -1;
-    }
-
-    void Select(int lordId)
-    {
-        selected = selected == lordId ? -1 : lordId;
-        builtFor = (-2, -2, -1, -1);
+        Selected = Selected == lordId ? -1 : lordId;
         Highlight();
-        Main.I.Hud.MarkDirty();
+        CountryPanel.I.ForceRefresh();
     }
 
-    void Highlight()
+    static void Highlight()
     {
         var sim = Main.I.Sim;
-        Main.I.Map.SetHighlight(selected >= 0 ? sim.HoldingsOf(selected).ToArray() : Array.Empty<int>());
+        Main.I.Map.SetHighlight(Selected >= 0 ? sim.HoldingsOf(Selected).ToArray() : Array.Empty<int>());
     }
 
-    public void Refresh()
-    {
-        var main = Main.I;
-        if (main.InMenu) { Visible = false; return; }
-        if (!Visible) return;
-        var sim = main.Sim;
-        if (country < 0 || country >= sim.State.Countries.Count || !sim.C(country).Alive) { Close(); return; }
-        var key = (country, selected, sim.RealmVersion, sim.State.Day / 30);
-        if (key == builtFor) return;
-        builtFor = key;
-        Ui.Clear(body);
-        Build(sim);
-    }
-
-    void Build(Simulation sim)
+    static void Build(VBoxContainer body, Simulation sim, int country)
     {
         var main = Main.I;
         var c = sim.C(country);
@@ -118,8 +86,7 @@ public partial class RealmPanel : PanelContainer, IHudPanel
         bool mine = main.Player == country;
         var lords = sim.LordsOf(country).Select(id => sim.State.Realm.Lords[id]).OrderByDescending(l => sim.LordStrength(l.Id)).ToList();
 
-        body.AddChild(Ui.Row(8, Ui.Swatch(Ui.Rgb(c.Color), 16), Ui.Text($"The realm of {c.Name}", 18, Ui.Gold), Ui.Spacer(), Ui.Btn(" x ", Close, "Close")));
-        body.AddChild(Ui.Text($"{rt.Name}: {rt.Description}", 13, Ui.Dim, width: 430));
+        body.AddChild(Ui.Text($"{rt.Name}: {rt.Description}", 13, Ui.Dim, width: 480));
 
         // The crown's side.
         double crownIncome = 0, dues = 0;
@@ -162,7 +129,7 @@ public partial class RealmPanel : PanelContainer, IHudPanel
             var btn = Ui.Btn(sim.HouseName(l.House), () => Select(id),
                 $"{sim.LordName(l)}" + (head != null ? $"\nHead: {sim.NameOf(head)}, {sim.AgeOf(head)}" : "") + "\nClick for details and actions.");
             btn.ToggleMode = true;
-            btn.SetPressedNoSignal(selected == id);
+            btn.SetPressedNoSignal(Selected == id);
             btn.Alignment = HorizontalAlignment.Left;
             btn.CustomMinimumSize = new Vector2(130, 0);
             cells.Add(btn);
@@ -178,23 +145,23 @@ public partial class RealmPanel : PanelContainer, IHudPanel
         }
         if (lords.Count > 0) body.AddChild(Grid(5, cells.ToArray()));
 
-        var sel = lords.FirstOrDefault(l => l.Id == selected);
-        if (sel != null) BuildLord(sim, sel, mine);
+        var sel = lords.FirstOrDefault(l => l.Id == Selected);
+        if (sel != null) BuildLord(body, sim, sel, mine);
     }
 
-    void BuildLord(Simulation sim, Lord l, bool mine)
+    static void BuildLord(VBoxContainer body, Simulation sim, Lord l, bool mine)
     {
         var main = Main.I;
         int player = main.Player;
         body.AddChild(new HSeparator());
         var head = sim.LordHead(l);
         var title = Ui.Row(6, Ui.Header(sim.LordName(l)), Ui.Spacer());
-        if (head != null) title.AddChild(Ui.Btn($"{sim.NameOf(head)}, {sim.AgeOf(head)}", () => { Close(); main.Hud.Characters.Show(head.Id); }, "The head of the house"));
+        if (head != null) title.AddChild(Ui.Btn($"{sim.NameOf(head)}, {sim.AgeOf(head)}", () => main.Hud.Characters.Show(head.Id), "The head of the house"));
         body.AddChild(title);
 
         var lb = new Breakdown();
         double loyalty = sim.Loyalty(l, lb);
-        body.AddChild(Ui.Text(lb.Format("Loyalty", loyalty, 0), 13, null, width: 430));
+        body.AddChild(Ui.Text(lb.Format("Loyalty", loyalty, 0), 13, null, width: 480));
         var wb = new Breakdown();
         var war = sim.WarsOf(l.Realm).FirstOrDefault();
         if (war != null)
@@ -257,12 +224,5 @@ public partial class RealmPanel : PanelContainer, IHudPanel
     static Color LoyaltyColor(Simulation sim, double v) =>
         v < sim.RR.RevoltLoyalty ? Ui.Bad : v < 0 ? new Color(0.93f, 0.72f, 0.40f) : v >= sim.RR.LoyalLoyalty ? Ui.Good : Ui.TextColor;
 
-    static GridContainer Grid(int columns, params Control[] cells)
-    {
-        var g = new GridContainer { Columns = columns };
-        g.AddThemeConstantOverride("h_separation", 12);
-        g.AddThemeConstantOverride("v_separation", 3);
-        foreach (var c in cells) g.AddChild(c);
-        return g;
-    }
+    static GridContainer Grid(int columns, params Control[] cells) => Widgets.Grid(columns, cells);
 }
