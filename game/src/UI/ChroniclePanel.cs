@@ -44,7 +44,7 @@ public partial class ChroniclePanel : PanelContainer
         AnchorLeft = 1; AnchorRight = 1; AnchorTop = 0; AnchorBottom = 1;
         OffsetTop = 56; OffsetBottom = -52;
         GrowHorizontal = GrowDirection.Begin;
-        Place();
+        OffsetLeft = -8 - Width; OffsetRight = -8;
 
         realmPick = ChronicleUi.Options();
         realmPick.CustomMinimumSize = new Vector2(230, 0);
@@ -122,18 +122,6 @@ public partial class ChroniclePanel : PanelContainer
         if (realm != want) { realm = want; section = -1; history.Clear(); }
         builtFor = default;
         timer = 0;
-        Place();
-    }
-
-    /// <summary>Docked right, or beside the character panel when that is open.</summary>
-    void Place()
-    {
-        float right = Main.I.Hud.Characters.Visible ? -8 - 420 - 8 : -8;
-        if (Math.Abs(OffsetRight - right) > 0.5f || Math.Abs(OffsetLeft - (right - Width)) > 0.5f)
-        {
-            OffsetRight = right;
-            OffsetLeft = right - Width;
-        }
     }
 
     public override void _Process(double delta)
@@ -141,7 +129,6 @@ public partial class ChroniclePanel : PanelContainer
         if (!Visible) return;
         var main = Main.I;
         if (main.InMenu || main.Sim == null) { Visible = false; return; }
-        Place();
         if (scrollToEnd > 0)
         {
             scrollToEnd--;

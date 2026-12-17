@@ -164,7 +164,7 @@ public class HarvestTests
         }
         double storedWith = with.P(p).Stores, storedWithout = without.P(p).Stores;
         Assert.True(storedWith > storedWithout + 0.05 * with.FoodNeed(p), $"{storedWith:F2} vs {storedWithout:F2}");
-        Assert.True(storedWith <= with.StoreCapacity(p) + 1e-9);
+        Assert.True(storedWith <= with.StoreCapacity(p) * 1.002 + 1e-9); // capacity follows the people, who change in the same tick
 
         // The stores are untouched through the year...
         foreach (var s in new[] { with, without }) HarvestEve(s, 1338);

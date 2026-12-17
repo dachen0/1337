@@ -49,6 +49,7 @@ public sealed partial class Ai
         s.AiConsiderQuarantine(c.Id);
         s.AiConsiderTrade(c.Id); // markets: duties, staples, embargoes (MarketsPolicy.cs)
         T("ai.armies", () => s.AiArmies(c.Id)); // armies by source (Companies.cs): companies, contingents' objectives
+        s.AiConsiderWages(c.Id); // wages: wage laws, settlers, the domain's manors (WagesPolicy.cs)
         T("ai.recruit", () => Recruit(c));
         if ((St.Day / 30 + c.Id) % 3 == 0) T("ai.diplomacy", () => Diplomacy(c));
         T("ai.war", () => ConsiderWar(c));
