@@ -171,7 +171,11 @@ centre's knowledge.
 The Western Settlement was abandoned about 1350; the last written record of the Eastern is a wedding in 1408 and its
 latest radiocarbon date about 1430 [WP]. In 1347 the Icelandic annals record a Greenland ship that had sailed to
 Markland for timber and drifted to Iceland; North American pine and hemlock in Greenland sites show the timber voyages
-were more than one [WP]. So in 1337 the Greenlanders held an itinerary to Markland and Iceland, Bergen held one to
+were more than one [WP]. Norse hunters went north each summer to Norðrsetur (Disko Bay and beyond) for walrus and
+narwhal and met the Thule Inuit there: Norse iron, copper, mail and wool turn up in Thule sites from Ellesmere to
+Disko, and the Kingittorsuaq runestone (c. 1300, 72°58'N) marks how far north they went [repo:
+`north_america/NOTES.md`, its `nordrsetur_thule` record, marked uncertain]. So in 1337 the Greenlanders held an
+itinerary to Markland, Norðrsetur and Iceland and knew the Thule at report, Bergen held one to
 Greenland (the royal trade), and Vinland was a report in the sagas.
 
 ### a.9 The Americas
@@ -190,7 +194,12 @@ Greenland (the royal trade), and Vinland was a report in the sagas.
 - **The Caribbean.** Taíno canoes linked the Greater Antilles; the Kalinago were in Grenada and St Vincent from about
   1250 [repo: `mesoamerica/NOTES.md`].
 - **North of Mexico.** The Mississippian towns were past their height; turquoise reached west Mexico from the
-  Southwest [repo]; the north_america gazetteer is being written.
+  Southwest, and Paquimé's shell, copper bells and macaws tie it to the Aztatlán trade; Plains hunters traded bison
+  meat, hides and Alibates flint for maize, cloth and turquoise at Pecos, Gran Quivira, Taos and Picuris; there was no
+  coin anywhere, and shell beads (Olivella, dentalium) served in California and the north-west [repo:
+  `north_america/NOTES.md`, landed 17 December; its one `trade` record is the Norse and the Thule, the Plains–Pueblo
+  trade is in its notes only]. Horizons here were the exchange networks' reach: a few hundred km, with goods passed
+  much further hand to hand.
 - No American court knew anything of the Old World, nor any Old World court of the Americas except the Norse of
   Markland. Whether Polynesians reached South America and returned (the sweet potato in the Cook Islands dated to about
   1000; Native American DNA in Polynesians) is argued [WP; the DNA dating, Ioannidis et al. 2020, memory]; by 1337 no

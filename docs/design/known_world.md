@@ -14,8 +14,8 @@ that crossings carry what travellers carry (§6.6).
   time and orders and news already gives their age. Beyond that, reports come only when someone who went comes
   back. The known world stores those reports: for each holder, each place it has heard of, how well (rumour,
   report, itinerary, chart) and as of when.
-- **Places are regions and sea zones; ways are routes.** Land is known by the gazetteers' population regions (about
-  1,900 now, about 2,300 with North America and Oceania), the sea by the map's sea zones (1,890), coasts from the sea
+- **Places are regions and sea zones; ways are routes.** Land is known by the gazetteers' population regions (2,093
+  in the thirteen written gazetteers, about 2,300 with Oceania), the sea by the map's sea zones (1,890), coasts from the sea
   zones off them, and a way there as a route: an ordered list of legs with seasons and days, held as a record,
   because the way out and the way back differ.
 - **Holders are courts and communities.** A court keeps an archive (what it was told and wrote down). A community
@@ -39,7 +39,7 @@ that crossings carry what travellers carry (§6.6).
 
 | Unit | Count | Why this grain |
 |---|---|---|
-| **Region** (land) | the gazetteers' population regions: 1,900 in the twelve written gazetteers (africa_south 135, centre 189, china 160, east 147, india 157, inner_asia 69, mesoamerica 161, northeast 124, seasia 208, south 212, south_america 216, west 122), about 2,300 with North America and Oceania | a report described a country ("Malabar", "Sofala", "the land of the Blacks"), not a county; the region already carries the 1337 data (people, ruler, goods) that the start is derived from; regions never change with ownership |
+| **Region** (land) | the gazetteers' population regions: 2,093 in the thirteen written gazetteers (africa_south 135, centre 189, china 160, east 147, india 157, inner_asia 69, mesoamerica 161, north_america 193, northeast 124, seasia 208, south 212, south_america 216, west 122), about 2,300 with Oceania | a report described a country ("Malabar", "Sofala", "the land of the Blacks"), not a county; the region already carries the 1337 data (people, ruler, goods) that the start is derived from; regions never change with ownership |
 | **Sea zone** | 1,890 with winds and currents (`sea_climate.json`; the other 510 sea provinces are lakes) | pilots knew seas zone by zone: winds, landfalls, dangers |
 | **Coast** | derived, not stored: a coastal province is known as coast at the grade of the best sea zone off it | the Portuguese charted Africa's shore and knew its interior as rumour (K§a.1) |
 | **Route** | a record: an ordered list of legs (each a list of sea zones or land provinces), a direction, months it can be sailed, believed days, its holder, its grade and its date | the volta do mar and the tornaviaje are routes whose way back is not the way out (K§c.2); a route sailed once can be lost while the place stays known as a report (Torres, K§b.4) |
@@ -53,7 +53,9 @@ together (regions first, then sea zones; 4,200 fit a `ushort`).
 subjects, written down where the court writes (its letters depth, `technique.md`), and lost when the archive is
 (§3). Tribal polities and peoples keep no archive; they see through their community.
 
-**Communities.** A community is the merchants and mariners of one culture, wherever that culture's people trade:
+**Communities.** (Not the ledger's `Community` holder kind, a village or commune: a trading community holds no coin;
+its members' coin is the burgher band's and the firms'. In code, `KnownWorld.Pools`.) A community is the merchants
+and mariners of one culture, wherever that culture's people trade:
 derived from cultures and markets (a culture with merchants at a market is present there), so it needs no data except
 for bodies that cut across cultures, declared in `common/communities` (the Karimi, the Hanse, the Juula, the
 Armenian merchants, the friars and later the Jesuits, the Church of the East). A community holds routes and sea
@@ -298,8 +300,8 @@ foreign court with an envoy there or merchants at its markets); a pilot changes 
 
 ### 4.1 A venture is a holder in the ledger
 
-A venture is a record and a ledger holder of its own kind (`Venture`, registered by this system as money's L2
-allows: "a new kind registers a store and is a holder"). It sits at its home port's market until it sails, then
+A venture is a record and a ledger holder of its own kind: `HolderKind.Venture` (19, appended), a list in the
+ledger's `CoinLedger` as W1's kinds will be (money L13, as built: one ledger with an array or list per kind). It sits at its home port's market until it sails, then
 travels with its ships. It has:
 - **funders**: holders of any kind that can pay (Crown, Lord, Town, Church, Family, Firm, the Market's merchants
   before wealth W1), each with a **stake** (coin paid in, ships and goods valued at their price) and a **share** of the
@@ -632,8 +634,8 @@ At setup (earthgen writes it to `history/known_world.json`, the sim loads it):
    vassalage records, as in china's) becomes routes between its parties' main ports or seats: the cheapest path over
    sea zones (in the months the winds allow, for monsoon zones) or land, held at itinerary by the community of the
    culture that carried it (the notes name them: Mappila, Karimi, Gujarati, Javanese and Malay, Wangara), with as-of
-   1336. The records today: africa_south 6, india 6, seasia 2, south 2, mesoamerica 3, northeast 1, south_america 1
-   (counted 17 December). Their regularly sailed sea routes become market links (§4.6).
+   1336. The records today: africa_south 6, india 6, seasia 2, south 2, mesoamerica 3, northeast 1, south_america 1,
+   north_america 1 (the Norse and the Thule at Norðrsetur) (counted 17 December). Their regularly sailed sea routes become market links (§4.6).
 4. **Ties** (vassalage, tribute, alliance, marriage records) give each party a report of the other's seat region.
 5. **Goods of origin** (`resources_1337.json`): where a good reaches a market a community trades at, that community
    holds the good's origin region at report if one hop away by trade links, rumour if more.
@@ -648,8 +650,8 @@ source }`, about 150–300 entries. From K§a:
 - Genoa, Majorca, Portugal: the Canaries at report (Malocello), Madeira at rumour, the Saharan coast to Cape Bojador at
   itinerary; phantom islands at rumour (Antillia, Brasil, St Brendan);
 - Majorca, Aragon, France (by 1375) and Cairo: Mali at report;
-- Bergen, Iceland: Greenland at itinerary; Greenland: Markland at itinerary; Vinland at report in the sagas
-  (written);
+- Bergen, Iceland: Greenland at itinerary; Greenland: Markland and Norðrsetur at itinerary, the Thule at report;
+  Vinland at report in the sagas (written);
 - Cairo: Mali, the Horde, the Ilkhanate, Yemen, Delhi at report (al-Umari's informants);
 - the Yuan court: the Ilkhanate, Egypt, the Franks and East Africa at report (Wang Dayuan, Li Zemin's map);
 - Delhi: Ibn Battuta as a person at court (a packet of the Horde, Mecca, Kilwa, Anatolia);
@@ -669,8 +671,9 @@ source }`, about 150–300 entries. From K§a:
    the Yuan, the Mamluks and the Horde.
 5. Travellers abroad on 1 January 1337 (Ibn Battuta at Delhi; Wang Dayuan at sea).
 6. Ship kinds and harbours by port and culture.
-7. Oceania's voyaging spheres (being written) and the Americas' exchange routes (four trade records between
-   Mesoamerica and South America; the Caribbean canoe links and the Andean caravan roads are in notes only).
+7. Oceania's voyaging spheres (being written) and the Americas' exchange routes (five trade records in Mesoamerica,
+   South America and North America; the Caribbean canoe links, the Andean caravan roads and the Plains–Pueblo trade
+   are in notes only).
 8. An oracle's or shrine's reach (south_america's own schema gap), which is a horizon too.
 
 Recommended: a `trade` record gains `carriers` (cultures or communities), `ports` (place names) and `months`; a
@@ -734,7 +737,7 @@ Each stage is behind its own switch (`common/defines`), off until its tests pass
 | KW0 shadow | `known_world` | units, holders, entries, regular contact, decay and market contact, the 1337 derivation and horizons file, map modes; nothing reads it, observer hashes unchanged when off | the globe (merged); gazetteer regions (merged); markets (built) |
 | KW1 filter | `known_world_orders` | orders, AI targets and diplomacy need the grades of §1.3; refusals with reasons; the player's map drawn by grade | KW0; a list of every order and AI target that names a province or court |
 | KW2 news | `known_world_news` | orders and news' courier search over the known graph; packets carried by envoys and couriers; far fleets report only by ship | orders and news v1 (not built) |
-| KW3 ventures | `ventures` | §4–§5 through the ledger: venture holder, ship kinds by tradition, the wind-aware leg, victuals, deaths placeholder, logs, standing routes, two new practices, `venture_offer` | money's ledger step 3 (holders, `Pay`, `Lose`); wealth W1 (`Deliver`, goods); the sea's wind loader from `sea_climate.json` |
+| KW3 ventures | `ventures` | §4–§5 through the ledger: venture holder, ship kinds by tradition, the wind-aware leg, victuals, deaths placeholder, logs, standing routes, two new practices, `venture_offer` | money's ledger step 3 (merged 17 December behind `ledger_enabled`, off: it must be on); wealth W1 (`Deliver`, goods); the sea's wind loader from `sea_climate.json` |
 | KW4 trade in knowledge | `knowledge_trade` | hire, purchase, capture, print, secrecy; firms as venture forms; standing routes as market links | KW3; wealth W3 (firms); the sea's capture hook; printing houses |
 | KW5 far posts | `far_posts` | first meetings (§6), factories and colonies through frontiers, settlement and production; arrival records | frontiers stages 1–2; family's `Move` by sea; disease reads arrival records |
 
@@ -750,7 +753,7 @@ Each stage is behind its own switch (`common/defines`), off until its tests pass
 | orders and news | `CourierDays`, `Known`, couriers, envoys | the known graph for the search; far news only by packets |
 | markets | prices, stocks, links | standing routes as links; ventures as buyers and sellers |
 | the map | regions, sea zones, `sea_climate.json`, islands | §9.4's list |
-| disease | (nothing) | arrival records (§6.6); the `SeaDeaths` rate is the disease design's to give |
+| disease | the `SeaDeaths` rate (its to give) | arrival records (§6.6); standing routes become sea links, so its stage-3 focus weights (`TradePop × exp(−days at sea / voyage_decay_days)` over `PortLinks`, `disease.md`) reach new ports without a change on its side |
 | production | farming systems | crops carried by settlers as practices |
 | diplomacy, orders | treaties and ties only between courts that know each other | report on meeting |
 | business, structures | the `venture_offer` kind; objections | proposals with reasons |
@@ -789,7 +792,7 @@ Each stage is behind its own switch (`common/defines`), off until its tests pass
 5. **`sea.md`:** ship kinds gain `pointing`, `ocean`, speeds by angle and endurance; the wind loader and the leg rule
    of §4.3 for fleets; the capture hook passes routes and the pilot.
 6. **`money.md`:** remove the "Atlantic venture" stand-in and the West/East nodes (already gone on the globe, L8);
-   add the `Venture` holder kind (§4.1).
+   add `HolderKind.Venture` (19) to the enum in `MoneyAccount.cs` and a list in `CoinLedger` (§4.1).
 7. **`wealth.md` §6.5:** the ventures' `MerchantCapital` is superseded: ventures are funded by holders with their
    forms; W3's firms take the forms of §4.1.
 8. **`frontiers.md`:** a `factory` post kind; `Discovery` reads the first-report records.
