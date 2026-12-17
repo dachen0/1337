@@ -199,8 +199,8 @@ public static class KnownWorldBuild
                         else if (p < 0) Report($"route {id}: port '{pn}' is no place on this map");
                     }
                 var allParties = (rec["parties"] as JsonArray)?.Select(x => (string?)x).Where(x => x != null).Select(x => Alias(x!)).ToList() ?? new();
-                if (ends.Count < 2)
-                    foreach (var t in allParties)
+                // The ports are stations, not the whole list: each party's end too (a record's parties trade along it).
+                foreach (var t in allParties)
                     {
                         // The lead's seat, then each party's nearest province to it (its realm here), else its gazetteer
                         // capital as a place on the map.
@@ -241,6 +241,91 @@ public static class KnownWorldBuild
             }
         }
         Report($"routes: {routes} from the gazetteers' trade records");
+
+        // ------------------------------------------------------------ quarters, embassies and travellers in the gazetteers
+        // (docs/design/earth.md, "Additions from the reconciliation"; the frozen stage-1 files' corrections included).
+        // A party's court here: its tag, else the realm that holds its gazetteer capital (a stand-in), else none.
+        (string? Tag, string? For) Court(string t)
+        {
+            if (TagHere(t)) return (t, null);
+            if (gz.Polities.FirstOrDefault(x => x.Tag == t)?.Capital is { } cp && PlaceProvince(cp) is int p and >= 0 && tagOf[p] is { } h) return (h, t);
+            return (null, null);
+        }
+        int Seat(string t) =>
+            TagHere(t) ? byTag[t].Capital : gz.Polities.FirstOrDefault(x => x.Tag == t)?.Capital is { } cp ? PlaceProvince(cp) : -1;
+        string? CultureOf(string g) =>
+            HasCulture(g) ? g : gz.Polities.FirstOrDefault(x => x.Tag == g)?.PrimaryCulture is { } pc && HasCulture(pc) ? pc : null;
+        int startYr = Sim.Date.Parse(data.Scenario.StartDate).Year;
+        int AgeOf(JsonObject rec) =>
+            (string?)rec["since"] is { } since && System.Text.RegularExpressions.Regex.Match(since, @"\d{4}") is { Success: true } m
+                ? Math.Max(6, (startYr - int.Parse(m.Value)) * 12 - 6) : 6;
+        var records = new List<(string Folder, JsonObject Rec)>();
+        foreach (var (folder, node) in gz.Wars)
+            if (node is JsonArray arr) foreach (var rec in arr.OfType<JsonObject>()) records.Add((folder, rec));
+        var corrections = System.IO.Path.Combine(settings.Src, "stage1_corrections_1337.json");
+        if (File.Exists(corrections) && JsonNode.Parse(File.ReadAllText(corrections), documentOptions: Json.Doc) is JsonArray fixes)
+            foreach (var fix in fixes.OfType<JsonObject>())
+                if (fix["to"] is JsonObject to) records.Add(("stage1_corrections", to));
+        int gzQuarters = 0, gzContacts = 0, gzTravellers = 0;
+        foreach (var (folder, rec) in records)
+        {
+            string id = $"{folder}:{(string?)rec["id"] ?? (string?)rec["name"]}";
+            string name = (string?)rec["name"] ?? id;
+            switch ((string?)rec["type"])
+            {
+                case "quarter":
+                {
+                    int p = (string?)rec["place"] is { } place ? PlaceProvince(place) : -1;
+                    if (p < 0) { Report($"quarter {id}: '{(string?)rec["place"]}' is no place on this map"); break; }
+                    foreach (var g in (rec["guests"] as JsonArray)?.Select(x => (string?)x).Where(x => x != null) ?? Enumerable.Empty<string?>())
+                    {
+                        if (CultureOf(g!) is not { } cul) { Report($"quarter {id}: guests '{g}' have no culture in this world"); continue; }
+                        if (file.Quarters.Any(q => q.Culture == cul && q.Province == p)) continue;
+                        if (tagOf[p] is { } host && byTag[host].Culture == cul) continue; // their own town here (Caffa is Genoa's)
+                        file.Quarters.Add(new KnownQuarterDef { Culture = cul, Province = p, Place = (string?)rec["place"] ?? "", Source = name + $" ({folder})" });
+                        gzQuarters++;
+                    }
+                    break;
+                }
+                case "contact":
+                {
+                    // An embassy: each party's court has a report of each other's seat, in letters.
+                    var ps = (rec["parties"] as JsonArray)?.Select(x => (string?)x).Where(x => x != null).Select(x => x!).ToList() ?? new();
+                    foreach (var a in ps)
+                        foreach (var b in ps)
+                        {
+                            if (a == b) continue;
+                            var (h, forTag) = Court(a);
+                            int seat = Seat(b);
+                            if (h == null || seat < 0) { Report($"contact {id}: {a} → {b} not in this world"); continue; }
+                            file.Horizons.Add(new KnownHorizonDef
+                            {
+                                Holder = h, For = forTag, Province = seat, Unit = b, Grade = "report", AgeMonths = AgeOf(rec), Written = true,
+                                Source = name + $" ({folder})",
+                            });
+                            gzContacts++;
+                        }
+                    break;
+                }
+                case "traveller":
+                {
+                    // A traveller in a court's service: that court has a report of his home (what he carries back home
+                    // is a packet, persons' and KW1's).
+                    if ((string?)rec["serves"] is not { } serves || (string?)rec["from"] is not { } from) break;
+                    var (h, forTag) = Court(serves);
+                    int seat = Seat(from);
+                    if (h == null || seat < 0) { Report($"traveller {id}: not in this world"); break; }
+                    file.Horizons.Add(new KnownHorizonDef
+                    {
+                        Holder = h, For = forTag, Province = seat, Unit = from, Grade = "report", AgeMonths = AgeOf(rec),
+                        Source = $"{(string?)rec["person"] ?? name} ({name}, {folder})",
+                    });
+                    gzTravellers++;
+                    break;
+                }
+            }
+        }
+        Report($"gazetteer records: {gzQuarters} quarters, {gzContacts} embassy entries, {gzTravellers} travellers' entries");
 
         // ------------------------------------------------------------ the horizons file
         if (hzNode is JsonObject hz)
@@ -306,6 +391,7 @@ public static class KnownWorldBuild
                 string cul = (string?)q["culture"] ?? "";
                 int p = Unit(q, UnitName(q));
                 if (!HasCulture(cul) || p < 0) { Report($"quarter of {cul} at {UnitName(q)}: " + (p < 0 ? "place not on this map" : "culture not in this world")); continue; }
+                if (file.Quarters.Any(x => x.Culture == cul && x.Province == p)) continue; // a gazetteer record has it
                 file.Quarters.Add(new KnownQuarterDef { Culture = cul, Province = p, Place = UnitName(q), Source = (string?)q["source"] ?? "", Mark = (string?)q["mark"] ?? "" });
             }
             foreach (var c in (hz["checks"] as JsonArray)?.OfType<JsonObject>() ?? Enumerable.Empty<JsonObject>())

@@ -87,7 +87,7 @@ public sealed partial class Simulation
     static long HolderKey(KnownHolderKind kind, int id) => ((long)kind << 32) | (uint)id;
 
     /// <summary>The index of a holder in the state's list, or -1 (with <paramref name="create"/>: a new holder).</summary>
-    int KwHolder(KnownHolderKind kind, int id, bool create)
+    internal int KwHolder(KnownHolderKind kind, int id, bool create)
     {
         var kw = State.KnownWorld!;
         if (kwHolderIndex == null || !ReferenceEquals(kwIndexFor, kw) || kwIndexCount != kw.Holders.Count)
@@ -139,7 +139,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>Gives a holder an entry if it is better than what the holder stores.</summary>
-    void Learn(int holder, ulong e)
+    internal void Learn(int holder, ulong e)
     {
         var h = State.KnownWorld!.Holders[holder];
         int i = FindEntry(h.Entries, KnownEntry.Unit(e));
@@ -281,7 +281,7 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ the yearly pass
 
-    void YearlyKnownWorld()
+    internal void YearlyKnownWorld()
     {
         var kw = State.KnownWorld!;
         kw.Passes++;

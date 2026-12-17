@@ -436,6 +436,7 @@ public sealed partial class Simulation
             _ => "",
         };
         int lin = v.Lineage[u];
+        if (lin == RegularContactLineage && v.Via[u] is KnownVia.Community or KnownVia.Foreign) return who + ", from the markets where they trade";
         if (lin == RegularContactLineage || lin >= kw.Lineages.Count) return who;
         var l = kw.Lineages[lin];
         string src = l.Kind switch

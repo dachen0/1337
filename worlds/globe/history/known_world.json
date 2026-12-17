@@ -226,6 +226,18 @@
       ]
     },
     {
+      "id": "africa_south:at_empty_islands",
+      "name": "The uninhabited islands of the eastern Atlantic (Madeira, the Azores, the Cape Verdes)",
+      "provinces": [
+        12142,
+        12143,
+        12144,
+        12146,
+        12169,
+        12170
+      ]
+    },
+    {
       "id": "africa_south:bw_east",
       "name": "Eastern Botswana (Bosutswe)",
       "provinces": [
@@ -1149,6 +1161,13 @@
         12363,
         12364,
         12365
+      ]
+    },
+    {
+      "id": "africa_south:gc_empty_islands",
+      "name": "The uninhabited islands of the Gulf of Guinea (S\u00E3o Tom\u00E9, Pr\u00EDncipe, Annob\u00F3n)",
+      "provinces": [
+        10001
       ]
     },
     {
@@ -15864,6 +15883,13 @@
       ]
     },
     {
+      "id": "northeast:jp_empty_islands",
+      "name": "The Bonin and Volcano islands and Minami-Torishima",
+      "provinces": [
+        15493
+      ]
+    },
+    {
       "id": "northeast:jp_etchu",
       "name": "Etch\u016B",
       "provinces": [
@@ -18393,6 +18419,13 @@
       "provinces": [
         13792,
         13797
+      ]
+    },
+    {
+      "id": "seasia:io_empty_islands",
+      "name": "The uninhabited islands of the eastern Indian Ocean (Christmas Island, the Cocos (Keeling) Islands)",
+      "provinces": [
+        13284
       ]
     },
     {
@@ -28100,18 +28133,34 @@
     {
       "id": "africa_south:sofala_gold",
       "holders": [
-        "community:karanga"
+        "community:swahili"
       ],
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9547,
-        9546,
-        9538,
-        9539,
-        9540,
-        9531,
-        9525
+        9525,
+        16989,
+        16986,
+        16987,
+        16985,
+        16984,
+        16957,
+        16956,
+        9441
+      ],
+      "source": "Sofala gold and ivory trade"
+    },
+    {
+      "id": "africa_south:sofala_gold",
+      "holders": [
+        "community:swahili"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        9525,
+        16989,
+        12486
       ],
       "source": "Sofala gold and ivory trade"
     },
@@ -28123,12 +28172,41 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9441,
-        16961,
-        16963,
-        16954,
+        6047,
+        16774,
+        16947,
+        16946,
+        16945,
+        16944,
+        16943,
+        16942,
+        16940,
         16937,
-        16939,
+        16954,
+        16963,
+        16961,
+        9410
+      ],
+      "source": "Monsoon trade of the Swahili coast"
+    },
+    {
+      "id": "africa_south:monsoon_trade",
+      "holders": [
+        "community:swahili"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        6047,
+        16774,
+        16947,
+        16946,
+        16945,
+        16944,
+        16943,
+        16942,
+        16940,
+        9121,
         9123
       ],
       "source": "Monsoon trade of the Swahili coast"
@@ -28141,11 +28219,15 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9441,
-        16961,
-        16963,
-        16954,
-        16937,
+        6047,
+        16774,
+        16947,
+        16946,
+        16945,
+        16944,
+        16943,
+        16942,
+        16940,
         16939,
         9122
       ],
@@ -28159,11 +28241,15 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9441,
-        16961,
-        16963,
-        16954,
-        16937,
+        6047,
+        16774,
+        16947,
+        16946,
+        16945,
+        16944,
+        16943,
+        16942,
+        16940,
         16939,
         9348
       ],
@@ -28177,9 +28263,17 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9441,
-        16961,
-        16962,
+        6047,
+        16774,
+        16947,
+        16946,
+        16945,
+        16944,
+        16943,
+        16942,
+        16940,
+        16937,
+        16954,
         16955,
         9361
       ],
@@ -28193,9 +28287,17 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9441,
-        16961,
-        16962,
+        6047,
+        16774,
+        16947,
+        16946,
+        16945,
+        16944,
+        16943,
+        16942,
+        16940,
+        16937,
+        16954,
         16955,
         9363
       ],
@@ -28209,10 +28311,19 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9441,
-        16961,
-        16962,
-        9364
+        6047,
+        16774,
+        16947,
+        16946,
+        16945,
+        16944,
+        16943,
+        16942,
+        16940,
+        16937,
+        16954,
+        16955,
+        9371
       ],
       "source": "Monsoon trade of the Swahili coast"
     },
@@ -28224,8 +28335,17 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9441,
-        16961,
+        6047,
+        16774,
+        16947,
+        16946,
+        16945,
+        16944,
+        16943,
+        16942,
+        16940,
+        16937,
+        16954,
         16962,
         9402
       ],
@@ -28239,8 +28359,18 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9441,
-        16961,
+        6047,
+        16774,
+        16947,
+        16946,
+        16945,
+        16944,
+        16943,
+        16942,
+        16940,
+        16937,
+        16954,
+        16962,
         9403
       ],
       "source": "Monsoon trade of the Swahili coast"
@@ -28253,9 +28383,17 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9441,
-        16961,
-        16962,
+        6047,
+        16774,
+        16947,
+        16946,
+        16945,
+        16944,
+        16943,
+        16942,
+        16940,
+        16937,
+        16954,
         16955,
         9359
       ],
@@ -28269,11 +28407,31 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9441,
-        16961,
-        16963,
-        16954,
-        16937,
+        6047,
+        16774,
+        16775,
+        16776,
+        16777,
+        16789,
+        16792,
+        16795,
+        16794,
+        16797,
+        16800,
+        16842,
+        8564
+      ],
+      "source": "Monsoon trade of the Swahili coast"
+    },
+    {
+      "id": "africa_south:benadir_red_sea",
+      "holders": [
+        "community:benadiri"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        9121,
         16940,
         16942,
         16943,
@@ -28282,31 +28440,9 @@
         16946,
         16947,
         16774,
-        5991
+        6047
       ],
-      "source": "Monsoon trade of the Swahili coast"
-    },
-    {
-      "id": "africa_south:monsoon_trade",
-      "holders": [
-        "community:swahili"
-      ],
-      "contact": "regular",
-      "age_months": 6,
-      "provinces": [
-        9441,
-        16956,
-        16965,
-        16964,
-        16936,
-        16933,
-        16929,
-        16927,
-        16799,
-        16846,
-        8857
-      ],
-      "source": "Monsoon trade of the Swahili coast"
+      "source": "Benadir cloth and the Red Sea"
     },
     {
       "id": "africa_south:benadir_red_sea",
@@ -28395,10 +28531,10 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9243,
-        9237,
-        9234,
-        9199
+        9186,
+        16949,
+        16774,
+        6047
       ],
       "source": "Caravans from the Ethiopian south to Zeila"
     },
@@ -28410,13 +28546,35 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9243,
-        9248,
-        9227,
-        9224,
-        9223,
-        9222,
-        9218,
+        9186,
+        9189,
+        9188,
+        9192,
+        9193,
+        9195,
+        9239,
+        9243
+      ],
+      "source": "Caravans from the Ethiopian south to Zeila"
+    },
+    {
+      "id": "africa_south:zeila_caravans",
+      "holders": [
+        "community:amhara"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        9186,
+        9189,
+        9190,
+        9204,
+        9203,
+        9202,
+        9201,
+        9211,
+        9212,
+        9217,
         9294
       ],
       "source": "Caravans from the Ethiopian south to Zeila"
@@ -28429,48 +28587,13 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9243,
-        9237,
-        9234,
-        9198,
-        9203
-      ],
-      "source": "Caravans from the Ethiopian south to Zeila"
-    },
-    {
-      "id": "africa_south:zeila_caravans",
-      "holders": [
-        "community:amhara"
-      ],
-      "contact": "regular",
-      "age_months": 6,
-      "provinces": [
-        9243,
-        9248,
-        9227,
-        9224,
-        9223,
-        9222,
-        9218
-      ],
-      "source": "Caravans from the Ethiopian south to Zeila"
-    },
-    {
-      "id": "africa_south:zeila_caravans",
-      "holders": [
-        "community:amhara"
-      ],
-      "contact": "regular",
-      "age_months": 6,
-      "provinces": [
-        9243,
-        9237,
-        9234,
-        9199,
-        9200,
-        9201,
+        9186,
+        9189,
+        9184,
+        9205,
+        9206,
         9210,
-        9208
+        9209
       ],
       "source": "Caravans from the Ethiopian south to Zeila"
     },
@@ -28482,12 +28605,16 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9243,
-        9237,
-        9234,
-        9198,
+        9186,
+        9189,
+        9190,
+        9204,
         9203,
-        9204
+        9202,
+        9201,
+        9211,
+        9212,
+        9217
       ],
       "source": "Caravans from the Ethiopian south to Zeila"
     },
@@ -28499,47 +28626,93 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9243,
-        9239,
-        9195,
-        9194,
-        5985,
-        5989,
+        9186,
+        9185,
+        9183,
+        9207,
+        9208,
+        9174,
+        9171,
+        9172
+      ],
+      "source": "Caravans from the Ethiopian south to Zeila"
+    },
+    {
+      "id": "africa_south:zeila_caravans",
+      "holders": [
+        "community:amhara"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        9186,
+        9185,
+        9183
+      ],
+      "source": "Caravans from the Ethiopian south to Zeila"
+    },
+    {
+      "id": "africa_south:zeila_caravans",
+      "holders": [
+        "community:amhara"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        9186,
+        16949,
+        16774,
+        5991
+      ],
+      "source": "Caravans from the Ethiopian south to Zeila"
+    },
+    {
+      "id": "africa_south:zeila_caravans",
+      "holders": [
+        "community:amhara"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        9186,
+        16949,
+        16774,
         16771,
-        5994
-      ],
-      "source": "Caravans from the Ethiopian south to Zeila"
-    },
-    {
-      "id": "africa_south:zeila_caravans",
-      "holders": [
-        "community:amhara"
-      ],
-      "contact": "regular",
-      "age_months": 6,
-      "provinces": [
-        9243,
-        9242,
-        5962,
-        5963,
-        5984,
-        5987,
         16770,
         16772,
         16773,
         16767,
         16763,
         16764,
-        10861,
-        10859,
-        10854
+        16765,
+        10864
       ],
       "source": "Caravans from the Ethiopian south to Zeila"
     },
     {
       "id": "africa_south:akan_gold",
       "holders": [
-        "community:akan"
+        "community:dyula"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        12322,
+        12279,
+        12280,
+        12281,
+        12282,
+        12286,
+        11687,
+        11680,
+        11679
+      ],
+      "source": "Akan gold and kola to the Niger"
+    },
+    {
+      "id": "africa_south:akan_gold",
+      "holders": [
+        "community:dyula"
       ],
       "contact": "regular",
       "age_months": 6,
@@ -28552,7 +28725,7 @@
     {
       "id": "africa_south:akan_gold",
       "holders": [
-        "community:akan"
+        "community:dyula"
       ],
       "contact": "regular",
       "age_months": 6,
@@ -28619,21 +28792,9 @@
     {
       "id": "india:malabar_pepper",
       "holders": [
-        "community:malayali"
-      ],
-      "contact": "regular",
-      "age_months": 6,
-      "provinces": [
-        8863,
-        8862,
-        8864
-      ],
-      "source": "The Malabar pepper trade"
-    },
-    {
-      "id": "india:malabar_pepper",
-      "holders": [
-        "community:malayali"
+        "community:malayali",
+        "community:gujarati",
+        "community:han"
       ],
       "contact": "regular",
       "age_months": 6,
@@ -28653,7 +28814,9 @@
     {
       "id": "india:malabar_pepper",
       "holders": [
-        "community:malayali"
+        "community:malayali",
+        "community:gujarati",
+        "community:han"
       ],
       "contact": "regular",
       "age_months": 6,
@@ -28668,7 +28831,49 @@
     {
       "id": "india:malabar_pepper",
       "holders": [
-        "community:malayali"
+        "community:malayali",
+        "community:gujarati",
+        "community:han"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        8863,
+        16848,
+        16799,
+        16928,
+        16793,
+        16790,
+        16777,
+        16776,
+        16775,
+        16774,
+        6047
+      ],
+      "source": "The Malabar pepper trade"
+    },
+    {
+      "id": "india:malabar_pepper",
+      "holders": [
+        "community:malayali",
+        "community:gujarati",
+        "community:han"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        8863,
+        8862,
+        8864
+      ],
+      "source": "The Malabar pepper trade"
+    },
+    {
+      "id": "india:malabar_pepper",
+      "holders": [
+        "community:malayali",
+        "community:gujarati",
+        "community:han"
       ],
       "contact": "regular",
       "age_months": 6,
@@ -28686,7 +28891,9 @@
     {
       "id": "india:malabar_pepper",
       "holders": [
-        "community:malayali"
+        "community:malayali",
+        "community:gujarati",
+        "community:han"
       ],
       "contact": "regular",
       "age_months": 6,
@@ -28717,7 +28924,9 @@
     {
       "id": "india:malabar_pepper",
       "holders": [
-        "community:malayali"
+        "community:malayali",
+        "community:gujarati",
+        "community:han"
       ],
       "contact": "regular",
       "age_months": 6,
@@ -28754,9 +28963,10 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        8922,
-        8924,
-        8920
+        8987,
+        16859,
+        16857,
+        8935
       ],
       "source": "Coromandel trade to the east"
     },
@@ -28768,14 +28978,52 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        8922,
-        8981,
-        8998,
-        8997,
-        8995,
-        9008,
-        8990,
-        8989,
+        8987,
+        16859,
+        16860,
+        7603
+      ],
+      "source": "Coromandel trade to the east"
+    },
+    {
+      "id": "india:coromandel_trade",
+      "holders": [
+        "community:hindavi"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        8987,
+        16859,
+        8976
+      ],
+      "source": "Coromandel trade to the east"
+    },
+    {
+      "id": "india:coromandel_trade",
+      "holders": [
+        "community:hindavi"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        8987,
+        16859,
+        8977,
+        8934
+      ],
+      "source": "Coromandel trade to the east"
+    },
+    {
+      "id": "india:coromandel_trade",
+      "holders": [
+        "community:hindavi"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        8987,
+        8988,
         9026
       ],
       "source": "Coromandel trade to the east"
@@ -28788,10 +29036,7 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        8922,
-        8981,
-        8982,
-        8983,
+        8987,
         16859,
         8986
       ],
@@ -28805,10 +29050,8 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        8922,
-        8923,
-        8978,
-        8977,
+        8987,
+        16859,
         16857,
         8953
       ],
@@ -28822,28 +29065,26 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        8922,
-        8981,
-        8982,
-        8983,
+        8987,
         16859,
-        16860,
-        16861,
-        16838,
-        16836,
-        16835,
-        16827,
-        16829,
-        16825,
-        7430,
-        7433,
-        7450,
-        7451,
-        7453,
-        7369,
-        7368,
-        7365,
-        7337
+        16858,
+        16862,
+        16863,
+        16864,
+        16871,
+        16870,
+        16874,
+        9033,
+        16877,
+        16878,
+        17817,
+        17812,
+        17815,
+        17819,
+        17933,
+        17938,
+        17935,
+        13692
       ],
       "source": "Coromandel trade to the east"
     },
@@ -28855,10 +29096,7 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        8922,
-        8981,
-        8982,
-        8983,
+        8987,
         16859,
         16858,
         16862,
@@ -28879,71 +29117,141 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        8922,
-        8924,
-        8920
-      ],
-      "source": "The horse trade to southern India"
-    },
-    {
-      "id": "india:gulf_horses",
-      "holders": [
-        "community:hindavi"
-      ],
-      "contact": "regular",
-      "age_months": 6,
-      "provinces": [
-        8922,
-        8894,
-        8892,
-        8886
-      ],
-      "source": "The horse trade to southern India"
-    },
-    {
-      "id": "india:gulf_horses",
-      "holders": [
-        "community:hindavi"
-      ],
-      "contact": "regular",
-      "age_months": 6,
-      "provinces": [
-        8922,
-        8894,
-        8893,
-        8889,
-        9003,
-        9014,
-        9016,
-        7582,
-        7584,
-        7586,
-        7593,
-        7596
-      ],
-      "source": "The horse trade to southern India"
-    },
-    {
-      "id": "india:gulf_horses",
-      "holders": [
-        "community:hindavi"
-      ],
-      "contact": "regular",
-      "age_months": 6,
-      "provinces": [
-        8922,
-        8923,
-        8978,
-        8977,
-        16857,
-        16849,
-        16847,
-        16799,
-        16928,
+        6047,
+        16774,
+        16775,
+        16776,
+        16777,
+        16790,
         16793,
-        16792,
-        6142,
-        6137
+        16928,
+        16799,
+        16847,
+        16849,
+        16857,
+        8935
+      ],
+      "source": "The horse trade to southern India"
+    },
+    {
+      "id": "india:gulf_horses",
+      "holders": [
+        "community:hindavi"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        6047,
+        16774,
+        16775,
+        16776,
+        16777,
+        16790,
+        16793,
+        16928,
+        16799,
+        16847,
+        16849,
+        16857,
+        16859,
+        8976
+      ],
+      "source": "The horse trade to southern India"
+    },
+    {
+      "id": "india:gulf_horses",
+      "holders": [
+        "community:hindavi"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        6047,
+        16774,
+        16775,
+        16776,
+        16777,
+        16790,
+        16793,
+        16928,
+        16799,
+        16847,
+        16849,
+        16857,
+        8977
+      ],
+      "source": "The horse trade to southern India"
+    },
+    {
+      "id": "india:gulf_horses",
+      "holders": [
+        "community:hindavi"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        6047,
+        16774,
+        16775,
+        16776,
+        16777,
+        16790,
+        16793,
+        16928,
+        16799,
+        16847,
+        16849,
+        8938,
+        8937
+      ],
+      "source": "The horse trade to southern India"
+    },
+    {
+      "id": "india:gulf_horses",
+      "holders": [
+        "community:hindavi"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        6047,
+        16774,
+        16775,
+        16776,
+        16777,
+        16790,
+        16793,
+        16928,
+        16799,
+        16848,
+        8834
+      ],
+      "source": "The horse trade to southern India"
+    },
+    {
+      "id": "india:gulf_horses",
+      "holders": [
+        "community:hindavi"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        6047,
+        16774,
+        16775,
+        16776,
+        16777,
+        16790,
+        16793,
+        16928,
+        16799,
+        16846,
+        8736,
+        8739,
+        8741,
+        8749,
+        8750,
+        8762
       ],
       "source": "The horse trade to southern India"
     },
@@ -29045,9 +29353,34 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        7933,
-        7935,
-        7955,
+        7932,
+        6786
+      ],
+      "source": "The Nepal-Tibet trade"
+    },
+    {
+      "id": "india:nepal_tibet",
+      "holders": [
+        "community:newar"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        7932,
+        7934
+      ],
+      "source": "The Nepal-Tibet trade"
+    },
+    {
+      "id": "india:nepal_tibet",
+      "holders": [
+        "community:newar"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        7932,
+        6786,
         6783,
         6784
       ],
@@ -29061,7 +29394,6 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        7933,
         7932,
         6788
       ],
@@ -29075,7 +29407,36 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        8952,
+        8947,
+        8948
+      ],
+      "source": "Ceylon\u0027s cinnamon, gems and pearls"
+    },
+    {
+      "id": "india:ceylon_trade",
+      "holders": [
+        "community:sinhalese"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        8947,
+        8948,
+        8945
+      ],
+      "source": "Ceylon\u0027s cinnamon, gems and pearls"
+    },
+    {
+      "id": "india:ceylon_trade",
+      "holders": [
+        "community:sinhalese"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        8947,
+        8950,
+        8949,
         8953,
         8973
       ],
@@ -29089,8 +29450,7 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        8952,
-        8949,
+        8947,
         16857,
         16849,
         16847,
@@ -29098,8 +29458,7 @@
         16928,
         16793,
         16792,
-        6142,
-        6137
+        6142
       ],
       "source": "Ceylon\u0027s cinnamon, gems and pearls"
     },
@@ -29111,27 +29470,28 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        8952,
-        8949,
+        8947,
         16857,
         16849,
         16847,
         16799,
-        16798,
-        16797,
-        16803,
-        16787,
-        16785,
-        16786,
-        16784,
-        16783,
-        16782,
-        16780,
-        16781,
-        16759,
-        5830,
-        5847,
-        5848
+        16928,
+        16793,
+        16790,
+        16777,
+        16776,
+        16775,
+        16774,
+        16771,
+        16770,
+        16772,
+        16773,
+        16767,
+        16763,
+        16764,
+        16765,
+        17033,
+        5904
       ],
       "source": "Ceylon\u0027s cinnamon, gems and pearls"
     },
@@ -29143,25 +29503,24 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        8952,
-        8955,
-        8956,
-        16862,
-        16863,
-        16864,
-        16872,
-        16827,
-        16829,
-        16825,
-        7430,
-        7433,
-        7450,
-        7451,
-        7453,
-        7369,
-        7368,
-        7365,
-        7337
+        8947,
+        16857,
+        16856,
+        16865,
+        16867,
+        16869,
+        16887,
+        16886,
+        9041,
+        16881,
+        16882,
+        17812,
+        17815,
+        17819,
+        17933,
+        17938,
+        17935,
+        13692
       ],
       "source": "Ceylon\u0027s cinnamon, gems and pearls"
     },
@@ -29175,6 +29534,21 @@
       "provinces": [
         896,
         1111
+      ],
+      "source": "The canoe route round Yucat\u00E1n"
+    },
+    {
+      "id": "mesoamerica:gulf_canoe_route",
+      "holders": [
+        "community:chontal_maya"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        896,
+        885,
+        886,
+        888
       ],
       "source": "The canoe route round Yucat\u00E1n"
     },
@@ -29362,6 +29736,22 @@
         362,
         15989,
         15990,
+        15986,
+        267
+      ],
+      "source": "The Aztatl\u00E1n route of the west coast"
+    },
+    {
+      "id": "mesoamerica:aztatlan_route",
+      "holders": [
+        "community:tahue"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        362,
+        15989,
+        15990,
         364
       ],
       "source": "The Aztatl\u00E1n route of the west coast"
@@ -29435,19 +29825,70 @@
       "source": "The Aztatl\u00E1n route of the west coast"
     },
     {
-      "id": "northeast:japan_yuan_trade",
+      "id": "north_america:paquime_aztatlan",
       "holders": [
-        "community:kamigata"
+        "community:tahue"
       ],
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        15385,
-        15400,
-        17993,
-        17995,
-        17996,
-        15201
+        438,
+        439,
+        359
+      ],
+      "source": "Paquim\u00E9 and the Aztatl\u00E1n coast"
+    },
+    {
+      "id": "north_america:paquime_aztatlan",
+      "holders": [
+        "community:tahue"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        438,
+        420,
+        15995,
+        15994,
+        15988,
+        15989,
+        15990,
+        366
+      ],
+      "source": "Paquim\u00E9 and the Aztatl\u00E1n coast"
+    },
+    {
+      "id": "northeast:japan_yuan_trade",
+      "holders": [
+        "community:kamigata"
+      ],
+      "contact": "occasional",
+      "age_months": 60,
+      "provinces": [
+        15363,
+        17979,
+        17975,
+        17970,
+        17971,
+        17973,
+        15299,
+        15285
+      ],
+      "source": "Private trade between Japan and Yuan China"
+    },
+    {
+      "id": "northeast:japan_yuan_trade",
+      "holders": [
+        "community:kamigata"
+      ],
+      "contact": "occasional",
+      "age_months": 60,
+      "provinces": [
+        15363,
+        17982,
+        17994,
+        17963,
+        15218
       ],
       "source": "Private trade between Japan and Yuan China"
     },
@@ -30203,12 +30644,106 @@
     {
       "id": "seasia:spice_route",
       "holders": [
-        "community:ternatan"
+        "community:javanese",
+        "community:malay",
+        "community:han"
       ],
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        13559,
+        13342,
+        13345,
+        13369
+      ],
+      "source": "The spice route of the archipelago"
+    },
+    {
+      "id": "seasia:spice_route",
+      "holders": [
+        "community:javanese",
+        "community:malay",
+        "community:han"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        13342,
+        13345,
+        13369,
+        13367
+      ],
+      "source": "The spice route of the archipelago"
+    },
+    {
+      "id": "seasia:spice_route",
+      "holders": [
+        "community:javanese",
+        "community:malay",
+        "community:han"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        13342,
+        13346,
+        17765,
+        17793,
+        17795,
+        17794,
+        17799,
+        17798,
+        17801,
+        16894,
+        16893,
+        16884,
+        16885,
+        9059
+      ],
+      "source": "The spice route of the archipelago"
+    },
+    {
+      "id": "seasia:spice_route",
+      "holders": [
+        "community:javanese",
+        "community:malay",
+        "community:han"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        13342,
+        17766,
+        17767,
+        17779,
+        17781,
+        17733,
+        17854,
+        17856,
+        17857,
+        17863,
+        13559
+      ],
+      "source": "The spice route of the archipelago"
+    },
+    {
+      "id": "seasia:spice_route",
+      "holders": [
+        "community:javanese",
+        "community:malay",
+        "community:han"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        13342,
+        17766,
+        17767,
+        17779,
+        17781,
+        17733,
+        17854,
+        17856,
+        17857,
         17863,
         13561
       ],
@@ -30217,26 +30752,47 @@
     {
       "id": "seasia:spice_route",
       "holders": [
-        "community:ternatan"
+        "community:javanese",
+        "community:malay",
+        "community:han"
       ],
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        13559,
-        17862,
-        13558
+        13342,
+        17766,
+        17767,
+        17779,
+        17781,
+        17733,
+        17854,
+        17856,
+        17859,
+        17858,
+        13557
       ],
       "source": "The spice route of the archipelago"
     },
     {
       "id": "seasia:spice_route",
       "holders": [
-        "community:ternatan"
+        "community:javanese",
+        "community:malay",
+        "community:han"
       ],
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        13559,
+        13342,
+        17766,
+        17767,
+        17779,
+        17781,
+        17733,
+        17854,
+        17856,
+        17857,
+        17864,
         13560
       ],
       "source": "The spice route of the archipelago"
@@ -30244,48 +30800,22 @@
     {
       "id": "seasia:spice_route",
       "holders": [
-        "community:ternatan"
+        "community:javanese",
+        "community:malay",
+        "community:han"
       ],
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        13559,
-        17863,
-        17857,
-        17856,
-        17854,
-        17733,
-        17781,
-        17779,
-        17767,
-        17770,
-        13361
-      ],
-      "source": "The spice route of the archipelago"
-    },
-    {
-      "id": "seasia:spice_route",
-      "holders": [
-        "community:ternatan"
-      ],
-      "contact": "regular",
-      "age_months": 6,
-      "provinces": [
-        13559,
-        17867,
-        17866,
-        17865,
-        17843,
-        17847,
-        17826,
-        17824,
-        17820,
-        17823,
-        17822,
-        17808,
-        17806,
-        17804,
-        17802,
+        13342,
+        13346,
+        17765,
+        17793,
+        17795,
+        17794,
+        17799,
+        17798,
+        17801,
         16894,
         16893,
         16884,
@@ -30297,53 +30827,45 @@
     {
       "id": "seasia:spice_route",
       "holders": [
-        "community:ternatan"
+        "community:javanese",
+        "community:malay",
+        "community:han"
       ],
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        13559,
-        17867,
-        17866,
-        17865,
-        17843,
-        17847,
-        17826,
-        17824,
-        17820,
-        17823,
-        17822,
-        17808,
-        17806,
-        17804,
-        13461
+        13342,
+        13346,
+        17765,
+        17793,
+        17795,
+        17794,
+        17799,
+        17800,
+        17802,
+        13459
       ],
       "source": "The spice route of the archipelago"
     },
     {
       "id": "seasia:spice_route",
       "holders": [
-        "community:ternatan"
+        "community:javanese",
+        "community:malay",
+        "community:han"
       ],
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        13559,
-        17863,
-        17857,
-        17856,
-        17854,
-        17733,
-        17781,
-        17779,
-        17767,
-        17792,
+        13342,
+        13346,
+        17765,
         17793,
         17795,
         17794,
         17799,
         17798,
-        13458
+        13456
       ],
       "source": "The spice route of the archipelago"
     },
@@ -30355,9 +30877,9 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9059,
+        9056,
         16888,
-        9056
+        9059
       ],
       "source": "The Bay of Bengal crossing"
     },
@@ -30369,8 +30891,94 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9059,
+        9056,
+        16888,
         16885,
+        9041
+      ],
+      "source": "The Bay of Bengal crossing"
+    },
+    {
+      "id": "seasia:bay_of_bengal_trade",
+      "holders": [
+        "community:acehnese"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        9056,
+        16888,
+        16887,
+        16875,
+        16874,
+        16826,
+        16825,
+        7437
+      ],
+      "source": "The Bay of Bengal crossing"
+    },
+    {
+      "id": "seasia:bay_of_bengal_trade",
+      "holders": [
+        "community:acehnese"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        9056,
+        16888,
+        16887,
+        16875,
+        16874,
+        16826,
+        16825,
+        7428
+      ],
+      "source": "The Bay of Bengal crossing"
+    },
+    {
+      "id": "seasia:bay_of_bengal_trade",
+      "holders": [
+        "community:acehnese"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        9056,
+        16888,
+        16887,
+        16875,
+        16874,
+        16824,
+        7536
+      ],
+      "source": "The Bay of Bengal crossing"
+    },
+    {
+      "id": "seasia:bay_of_bengal_trade",
+      "holders": [
+        "community:acehnese"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        9056,
+        16888,
+        9060
+      ],
+      "source": "The Bay of Bengal crossing"
+    },
+    {
+      "id": "seasia:bay_of_bengal_trade",
+      "holders": [
+        "community:acehnese"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        9056,
+        16888,
+        16887,
         16886,
         9040
       ],
@@ -30384,7 +30992,7 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9059,
+        9056,
         16888,
         16887,
         16875,
@@ -30402,7 +31010,7 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9059,
+        9056,
         16888,
         16869,
         16871,
@@ -30421,29 +31029,11 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        9059,
+        9056,
         16888,
         16887,
-        16875,
-        16874,
-        16824,
-        7536
-      ],
-      "source": "The Bay of Bengal crossing"
-    },
-    {
-      "id": "seasia:bay_of_bengal_trade",
-      "holders": [
-        "community:acehnese"
-      ],
-      "contact": "regular",
-      "age_months": 6,
-      "provinces": [
-        9059,
-        16885,
-        16886,
-        9055,
-        9039
+        16876,
+        9030
       ],
       "source": "The Bay of Bengal crossing"
     },
@@ -30455,24 +31045,98 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        12250,
-        12251,
-        12238,
-        12242,
-        12241,
-        12186,
-        12187,
-        12191,
-        12189,
-        17166,
-        17165,
-        17147,
-        17145,
-        17144,
-        17137,
-        17099,
-        17119,
+        11787,
+        11659,
+        11656,
+        11655,
+        11654
+      ],
+      "source": "Trans-Saharan gold, salt and slave trade"
+    },
+    {
+      "id": "south:trans_saharan_trade",
+      "holders": [
+        "community:malinke"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        11787,
+        11659,
+        11656,
+        11655,
+        11654,
+        11653,
+        11641,
+        11642
+      ],
+      "source": "Trans-Saharan gold, salt and slave trade"
+    },
+    {
+      "id": "south:trans_saharan_trade",
+      "holders": [
+        "community:malinke"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        11787,
+        11788,
+        11812,
+        11811,
+        11810,
+        11809,
+        11807,
+        11805,
+        11832,
+        11842
+      ],
+      "source": "Trans-Saharan gold, salt and slave trade"
+    },
+    {
+      "id": "south:trans_saharan_trade",
+      "holders": [
+        "community:malinke"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        11787,
+        11788,
+        11789,
+        11790,
+        11800,
         17117,
+        17116,
+        17115,
+        17114,
+        17101,
+        17102,
+        17103,
+        17097,
+        17096,
+        17087,
+        17084,
+        17086,
+        17072,
+        17070,
+        11246
+      ],
+      "source": "Trans-Saharan gold, salt and slave trade"
+    },
+    {
+      "id": "south:trans_saharan_trade",
+      "holders": [
+        "community:malinke"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        11787,
+        11788,
+        11789,
+        11790,
+        11800,
         12140
       ],
       "source": "Trans-Saharan gold, salt and slave trade"
@@ -30485,23 +31149,11 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        12250,
-        12251,
-        12238,
-        12242,
-        12241,
-        12186,
-        12187,
-        12191,
-        12189,
-        17166,
-        17165,
-        17147,
-        17145,
-        17144,
-        17137,
-        17099,
-        17119,
+        11787,
+        11788,
+        11789,
+        11790,
+        11800,
         17117,
         17116,
         17115,
@@ -30520,23 +31172,11 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        12250,
-        12251,
-        12238,
-        12242,
-        12241,
-        12186,
-        12187,
-        12191,
-        12189,
-        17166,
-        17165,
-        17147,
-        17145,
-        17144,
-        17137,
-        17099,
-        17119,
+        11787,
+        11788,
+        11789,
+        11790,
+        11800,
         17117,
         17116,
         17115,
@@ -30563,23 +31203,11 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        12250,
-        12251,
-        12238,
-        12242,
-        12241,
-        12186,
-        12187,
-        12191,
-        12189,
-        17166,
-        17165,
-        17147,
-        17145,
-        17144,
-        17137,
-        17099,
-        17119,
+        11787,
+        11788,
+        11789,
+        11790,
+        11800,
         17117,
         17116,
         17115,
@@ -30596,11 +31224,8 @@
         17075,
         17062,
         17067,
-        17068,
-        11223,
-        10834,
-        10833,
-        10809
+        11222,
+        11224
       ],
       "source": "Trans-Saharan gold, salt and slave trade"
     },
@@ -30612,14 +31237,7 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        12250,
-        12249,
-        11707,
-        11708,
-        11710,
-        11720,
-        11719,
-        11786,
+        11787,
         11788,
         11812,
         11811,
@@ -30636,39 +31254,16 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        12250,
-        12251,
-        12238,
-        12242,
-        12241,
-        12186,
-        12187,
-        12191,
-        12189,
-        17166,
-        17165,
-        17147,
-        17145,
-        17144,
-        17137,
-        17099,
-        17119,
-        17117,
-        17116,
-        17115,
-        17114,
-        17101,
-        17102,
-        17103,
-        17097,
-        17096,
-        17087,
-        17084,
-        17086,
-        17071,
-        11469,
-        11470,
-        11476,
+        11787,
+        11659,
+        11658,
+        11815,
+        11818,
+        11819,
+        11490,
+        11488,
+        11486,
+        11479,
         11478
       ],
       "source": "Trans-Saharan gold, salt and slave trade"
@@ -30681,31 +31276,21 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        12250,
-        12257,
-        12256,
-        12260,
-        12262,
-        12285,
-        12286,
-        12287,
-        12289,
-        12294,
-        12297,
-        12298,
-        12299,
-        10140,
-        10141,
-        10143,
-        10144,
-        10153,
-        11578,
-        11577,
-        11575,
-        11574,
-        11571,
-        11569,
-        11568,
+        11787,
+        11659,
+        11656,
+        11655,
+        11654,
+        11653,
+        11641,
+        11642,
+        11647,
+        11597,
+        11599,
+        11585,
+        11586,
+        11587,
+        11588,
         11559
       ],
       "source": "Trans-Saharan gold, salt and slave trade"
@@ -30718,9 +31303,123 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        5992,
-        5993,
-        5994,
+        6047,
+        16774,
+        16771,
+        16770,
+        16772,
+        16773,
+        16767,
+        16766,
+        5928
+      ],
+      "source": "Red Sea and Karimi trade"
+    },
+    {
+      "id": "south:red_sea_trade",
+      "holders": [
+        "community:yemeni"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        6047,
+        16774,
+        16771,
+        16770,
+        16772,
+        16773,
+        16767,
+        16766,
+        5930
+      ],
+      "source": "Red Sea and Karimi trade"
+    },
+    {
+      "id": "south:red_sea_trade",
+      "holders": [
+        "community:yemeni"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        6047,
+        16774,
+        16771,
+        16770,
+        16772,
+        16773,
+        16767,
+        16763,
+        5924
+      ],
+      "source": "Red Sea and Karimi trade"
+    },
+    {
+      "id": "south:red_sea_trade",
+      "holders": [
+        "community:yemeni"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        6047,
+        16774,
+        16771,
+        16770,
+        16772,
+        16773,
+        16767,
+        16763,
+        16764,
+        16765,
+        17033,
+        17034,
+        10910,
+        10909,
+        10908
+      ],
+      "source": "Red Sea and Karimi trade"
+    },
+    {
+      "id": "south:red_sea_trade",
+      "holders": [
+        "community:yemeni"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        6047,
+        16774,
+        16771,
+        16770,
+        16772,
+        16773,
+        16767,
+        16763,
+        16764,
+        16765,
+        17033,
+        17034,
+        10913,
+        10918,
+        10919,
+        10926,
+        10928,
+        10934
+      ],
+      "source": "Red Sea and Karimi trade"
+    },
+    {
+      "id": "south:red_sea_trade",
+      "holders": [
+        "community:yemeni"
+      ],
+      "contact": "regular",
+      "age_months": 6,
+      "provinces": [
+        6047,
+        16774,
         16771,
         16770,
         16772,
@@ -30741,14 +31440,13 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        5992,
-        5993,
-        5994,
+        6047,
+        16774,
         16771,
         16770,
         16769,
-        5979,
-        5978
+        16768,
+        5931
       ],
       "source": "Red Sea and Karimi trade"
     },
@@ -30760,9 +31458,8 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        5992,
-        5993,
-        5994,
+        6047,
+        16774,
         16771,
         16770,
         5987
@@ -30777,15 +31474,14 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        5992,
-        5993,
-        5994,
+        6047,
+        16774,
         16771,
         16770,
         16772,
         16773,
-        6021,
-        5920
+        16767,
+        5923
       ],
       "source": "Red Sea and Karimi trade"
     },
@@ -30797,8 +31493,7 @@
       "contact": "regular",
       "age_months": 6,
       "provinces": [
-        5992,
-        5991,
+        6047,
         16774,
         16775,
         16776,
@@ -30807,12 +31502,7 @@
         16792,
         16795,
         16796,
-        16788,
-        16787,
-        16785,
-        16786,
-        6101,
-        6100
+        6145
       ],
       "source": "Red Sea and Karimi trade"
     },
@@ -30836,6 +31526,39 @@
     }
   ],
   "horizons": [
+    {
+      "holder": "YUA",
+      "province": 11337,
+      "unit": "PAP",
+      "grade": "report",
+      "age_months": 6,
+      "written": true,
+      "uncertain": false,
+      "source": "The Yuan embassy to the pope (china)",
+      "mark": ""
+    },
+    {
+      "holder": "PAP",
+      "province": 14983,
+      "unit": "YUA",
+      "grade": "report",
+      "age_months": 6,
+      "written": true,
+      "uncertain": false,
+      "source": "The Yuan embassy to the pope (china)",
+      "mark": ""
+    },
+    {
+      "holder": "DEL",
+      "province": 11864,
+      "unit": "MAR",
+      "grade": "report",
+      "age_months": 42,
+      "written": false,
+      "uncertain": false,
+      "source": "Ibn Battuta (Ibn Battuta in the service of Delhi, india)",
+      "mark": ""
+    },
     {
       "holder": "VEN",
       "province": 5530,
@@ -31889,6 +32612,13 @@
   ],
   "quarters": [
     {
+      "culture": "dyula",
+      "province": 12322,
+      "place": "Begho",
+      "source": "The Muslim (Wangara) quarter at Begho (africa_south)",
+      "mark": ""
+    },
+    {
       "culture": "venetian",
       "province": 5530,
       "place": "Azak",
@@ -32561,7 +33291,8 @@
     }
   ],
   "report": [
-    "regions: 2150 gazetteer regions hold 15191 of 15740 land provinces (the rest are grouped by the sim); 56 regions of the gazetteers have no province on this map",
+    "regions: 2154 gazetteer regions hold 15200 of 15740 land provinces (the rest are grouped by the sim); 56 regions of the gazetteers have no province on this map",
+    "route india:cowrie_trade: port \u0027Male\u0027 is no place on this map",
     "route north_america:nordrsetur_thule: fewer than two ends in this world (parties present: NOR)",
     "route oceania:oc_tonga_samoa_fiji: port \u0027Vanua Balavu\u0027 is no place on this map",
     "route oceania:oc_tonga_samoa_fiji: port \u0027Kabara\u0027 is no place on this map",
@@ -32622,7 +33353,8 @@
     "route oceania:oc_rapanui_homeland: fewer than two ends in this world (parties present: )",
     "route oceania:oc_line_islands: port \u0027Tongareva (Penrhyn)\u0027 is no place on this map",
     "route oceania:oc_line_islands: fewer than two ends in this world (parties present: )",
-    "routes: 144 from the gazetteers\u0027 trade records",
-    "horizons: 94 entries placed, 0 not in this world; 16 quarters; 68 checks"
+    "routes: 179 from the gazetteers\u0027 trade records",
+    "gazetteer records: 1 quarters, 2 embassy entries, 1 travellers\u0027 entries",
+    "horizons: 94 entries placed, 0 not in this world; 17 quarters; 68 checks"
   ]
 }
