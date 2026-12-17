@@ -51,7 +51,8 @@ public sealed partial class Simulation
         for (int p = 0; p < imm.Length; p++)
         {
             if (imm[p] <= 0) continue;
-            double v = imm[p] * (1 - ordinary);
+            // Family on (Family.cs): the death rate of the ages that lived through the last outbreak, at the province's level.
+            double v = imm[p] * (1 - (FamilyOn ? FamilyImmuneDeathRate(disease, p) / 12.0 : ordinary));
             // Hunger takes the immune with everyone else, in proportion, which keeps the SHARE honest when a famine
             // thins a province -- without this the share would climb for nothing. The sources' other link, dearth
             // before plague, is stage 2's want term on transmission (DiseasePlace.cs), not this.
