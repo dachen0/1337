@@ -39,4 +39,13 @@ public sealed class FamilyState
     public double[] Share0 = Array.Empty<double>();
     /// <summary>Per culture: its marriage regime (index into common/marriage_regimes), resolved at the start from its home.</summary>
     public int[] RegimeOf = Array.Empty<int>();
+
+    /// <summary>Stage 2 (FamilyMoves.cs), null and not saved while family_moves is off. [province]: the share of the men
+    /// 15–44 missing (battle losses spread over the realm's provinces), fading as the cohorts age out.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double[]? MenShort;
+    /// <summary>Stage 2, null while off. [province × classes]: last year's moves out of each class (thousands; for the
+    /// province section and the account of moves).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double[]? LeftClass;
 }

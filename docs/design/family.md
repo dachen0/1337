@@ -679,6 +679,74 @@ Behind `family_enabled` (`data/common/defines/07_family.json`); off, a game save
 - **Cost:** the pass is about 9 ms a simulated year on the generated world. The disease's immune stock reading the
   ages each month is the larger part (per province and disease); the cohort means of the schedule are a table.
 
+### Stage 2: places and moves (as built, December 2026)
+
+Behind `family_moves_enabled`, under `family_enabled` (`mods/family_moves_on`). Off, stage 1 runs and saves as it was.
+Research: `docs/research/class_membership.md` (C§n). Code: `sim/Systems/FamilyMoves.cs`; it runs inside the yearly
+pass, after the ring closes and before the rates are set.
+
+**What stage 1 lacked.** With family on and no moves, the idle were nobles. Generated world, 100 years, seeds 1 and 2:
+- nobles went from 1.5% to 7.6–7.7% of the people;
+- 80% of them had no manor to hold, against places for 1.5% of the people;
+- the clergy went from 2.0% to 2.2–2.3% against places for 2.0%, a quarter of them without a benefice;
+- burghers and peasants had almost no idle;
+- the idle were everywhere (the worst tenth of provinces held only a quarter of them), and rose from the plague on.
+
+The lay elite's surplus children had no way out of the class.
+
+**Leaving a class.** Each year, in each province, the young of a class who have no place of it leave. The places are
+the class's job slots: manors, benefices, trades and land. The young are the class's idle times the province's share
+aged 15–29. The rate is a year's share of those young:
+- nobles go by their regime's rule of passing (`noble_passing`, with sources in the regimes file):
+  - `heir`, 1.0: the younger sons are commoners at once (England);
+  - `nobly`, 0.3: those who cannot live nobly derogate over a few years (France);
+  - `all`, 0.05: status passes to every child, and only the destitute give it up (Poland, Castile, Hungary).
+- the other classes go at 0.3.
+
+Only the unmarried leave. The rates are of the people without places, so they come from places open, not from a target
+share.
+
+**Routes** (`family_routes`). Each route takes the open places of its class, first come; the last takes the rest:
+- nobles: the church, the trades, then the land;
+- burghers: the church, then the land;
+- clergy without a benefice: the trades, then the land;
+- peasants: the church, then the trades; those still without a place stay and wait. Peasants have no class below, and
+  stage 1's places term already delays their marriage.
+
+The arrivals come unmarried, so the class they leave has a higher married share and the class they join a lower one.
+
+**Vocations.** The church's places still open are filled from every class's unmarried young:
+- at most 2% of them a year;
+- weighted 4 a head for nobles, 2 for burghers, 1 for peasants (C§2: Venice's patrician daughters).
+
+Celibacy is stage 1's `family_clergy_marry` by religion.
+
+**Towns.** Burghers' death level is ×`family_town_mortality` (1.2; C§4: London needed about 8,000 migrants a year
+more than it lost). Wages' draw to towns, from peasants into vacant burgher places, refills them as before.
+
+**Men missing.** A realm's battle losses of the closing year (`battle_losses` in the ledger, in men) are spread over
+its provinces' men 15–44 as one share (`MenShort`). It lowers:
+- the married share women can reach;
+- manpower.
+
+It fades by a thirtieth a year. The army dead are not taken from the pops: this is a scalar on the men at home.
+
+**Family.Move.** Wages' migration hook (`FamilyMove`, beside `MoveImmunity`): migrants take ages from the source ring
+by the weights a head 0.4, 0.6, 2.5, 1.2 and 0.3 for 0–4, 5–14, 15–24, 25–44 and 45+, and bring them.
+
+**State** (only when stage 2 is on; null otherwise):
+- `FamilyState.MenShort[province]`;
+- `FamilyState.LeftClass[province × class]`, last year's leavers, for the province section;
+- the ledger series `class_moves`.
+
+**Seam for wealth W2.** Arrivals in a class land in its bands by W1's shares. W2 should put leavers who go down to
+the land into the landless band (0), and own the dividing of holdings by custom. Places would then read from W2:
+- for peasants, the holdings coming free;
+- for nobles, the estates.
+
+Until then the places are the job slots (`ProvinceJobs`), the nearest present quantity: manors (`population_jobs`
+"Manors"), parishes, the trades, and the land's slots.
+
 ## Tests
 
 1. **Stable.**
