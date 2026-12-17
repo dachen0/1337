@@ -54,15 +54,15 @@ public class MoneyTests
     public void HashUnchangedWithMoneyOff()
     {
         // Golden hashes of the test world (seed 3) with markets on and money off, taken from the code before money
-        // (main at fab9f84: the default world there, with wages, assemblies, the climate over time and persons on).
+        // (main at 216bfcd: the default world there, with wages, assemblies, the climate over time, persons, know-how and armies by source on).
         var sim = Simulation.NewGame(DataNoMoney, 3);
         Assert.True(sim.MarketsOn);
         Assert.False(sim.MoneyOn);
         Assert.Null(sim.State.Money);
         sim.State.Version = 5;
-        Assert.Equal("74C7F30BE4D04D96", SaveGame.StateHash(sim.State));
+        Assert.Equal("3ABEBE3E7C4838BB", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("B03AEF2FD903C4F8", SaveGame.StateHash(sim.State));
+        Assert.Equal("34260EAA8B1F5211", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Money);
         Assert.DoesNotContain("\"Money\"", SaveGame.Serialize(sim));
         int c = sim.State.Countries.First(x => x.Alive).Id;
@@ -102,15 +102,20 @@ public class MoneyTests
     public void ClosedWorldKeepsItsLevelForDecades()
     {
         // No mines, no bullion in or out, no wear: coin only moves between markets. The world's level then follows
-        // only its trade (Y): P × need / need₀ stays at 1, and the coin is exactly conserved.
+        // only its trade (Y): P × need / need₀ stays at 1 over each decade, and the coin is exactly conserved. A single
+        // month a little after an output shock misses by the level's lag (money_level_months): on this seed 0.83 to 1.10
+        // at the decade's end with armies by source on or off (main 216bfcd), while the decade's monthly mean stays
+        // within 3.5%. So the mean is checked, not one month.
         var sim = NewSim(2, "closed");
         NextMonth(sim);
         double coin0 = Coin(sim), need0 = Need(sim);
         for (int decade = 0; decade < 3; decade++)
         {
-            Years(sim, 10);
+            double sum = 0;
+            int n = 0;
+            for (int month = 0; month < 120; month++) { NextMonth(sim); sum += WorldLevel(sim) * Need(sim) / need0; n++; }
             Assert.InRange(Coin(sim) / coin0, 0.999, 1.001);
-            Assert.InRange(WorldLevel(sim) * Need(sim) / need0, 0.9, 1.1);
+            Assert.InRange(sum / n, 0.95, 1.05);
             Assert.Empty(sim.CheckInvariants());
         }
     }

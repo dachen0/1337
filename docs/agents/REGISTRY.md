@@ -199,12 +199,20 @@ lane starts from `realism` after the previous one has merged. Shared files stay 
 
 ## Event kind ranges (`EventKind`)
 
-Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign; 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies (church 1300–1329, towns 1330–1359, assemblies 1360–1389: AssemblyOpens 1360, AssemblyDecides 1361); 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households; 1700–1799 the realm's business; 1800–1899 climate over time (if it needs any); 1900–1999 the state (offices and collection); 2000–2099 ventures; 2100–2199 bureaucracy; 2200–2299 woodland; 2300–2399 family (if it needs any); 2400–2499 other orders; 2500–2599 titles and unions and the far shores. 2600–2699 persons (PN2); 2700–2799 frontiers (claims, posts, boundary records). 2800–2899 court (commitments; CT2).
+Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign (armies by source: ContingentServiceEnds 300, CompanyPay 301, ContingentArrives 302, CompanyContractEnds 303); 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies (church 1300–1329, towns 1330–1359, assemblies 1360–1389: AssemblyOpens 1360, AssemblyDecides 1361); 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households; 1700–1799 the realm's business; 1800–1899 climate over time (if it needs any); 1900–1999 the state (offices and collection); 2000–2099 ventures; 2100–2199 bureaucracy; 2200–2299 woodland; 2300–2399 family (if it needs any); 2400–2499 other orders; 2500–2599 titles and unions and the far shores. 2600–2699 persons (PN2); 2700–2799 frontiers (claims, posts, boundary records). 2800–2899 court (commitments; CT2).
 
 `SuccessionLaw` values: 0–2 exist (see `sim/State/Characters.cs`); 3 `Partible` (titles), 4 `Open` (contest among sons; hordes and households, succession wars), 5 `Seniority`, 6 `Lineage`, 7 next free.
 
 ## Merge log
 
+- **Money account, first measurement (MN2 step 2, on `agent/money` 99a48ff; not yet merged).** Coin made from
+  nothing is 13–14% of output a year: about 70 gold for every gold struck from mined silver on the generated
+  world, 120 on Earth; 80% of it is lords' income from their lands; about 90% is paid to no one within the year;
+  lords' chests grow 44k → 330k in 50 years (Earth: 150k → 1.24M in 30, 2.6× all market coin). Unexplained 0.
+  **Defects, all to be closed by the ledger (MN2 step 3):** chests of fallen realms and ended lordships freeze
+  (`Annex`, `EndLord`); a rebel crown's chest is copied to its new lord, not moved (`RealmConflict.cs`, 120–780
+  gold a year); expenses are booked before the coin is known to exist (`CoverShortfall`); grain bought abroad is
+  paid beyond the map (harvest). **Two metals decided: yes** (PLAN §5.14).
 - **agent/wealth-design → main (2d330b3): documents only.** `docs/research/wealth_and_enterprise.md` (600 lines),
   `docs/design/wealth.md` (1,005 lines; decisions D1–D18, stages W1–W4 with switches and tests, needs from the
   ledger in §13, placeholder regions in §11). Plan §5.14 rewritten to follow (c637f0e). **For money (MN2):** design

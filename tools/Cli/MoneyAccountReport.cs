@@ -119,9 +119,9 @@ sealed class MoneyAccountReport
     // ------------------------------------------------------------------ summaries
 
     /// <summary>Sums of a flow table by class of flow: from nothing, to no one, between balances, sources, endpoints, opening.</summary>
-    static (double Nothing, double NoOne, double Between, double Sources, double Ends, double Opening, double Gross) Classes(double[] flow)
+    static (double Nothing, double NoOne, double Between, double Sources, double Ends, double Opening, double Gross, double Implied) Classes(double[] flow)
     {
-        double nothing = 0, noOne = 0, between = 0, sources = 0, ends = 0, opening = 0, gross = 0;
+        double nothing = 0, noOne = 0, between = 0, sources = 0, ends = 0, opening = 0, gross = 0, implied = 0;
         int K = MoneyAccount.Kinds;
         for (int i = 0; i < flow.Length; i++)
         {
@@ -137,9 +137,10 @@ sealed class MoneyAccountReport
             else if (t == HolderKind.None) { if (x > 0) noOne += x; else nothing -= x; }
             else if (f is HolderKind.Ground or HolderKind.Beyond) sources += x;
             else if (t is HolderKind.Wear or HolderKind.Beyond or HolderKind.Hoard) ends += x;
+            else if (!MoneyAccount.Kept(f) || !MoneyAccount.Kept(t)) implied += x; // to or from a holder with no balance yet (pops)
             else between += x;
         }
-        return (nothing, noOne, between, sources, ends, opening, gross);
+        return (nothing, noOne, between, sources, ends, opening, gross, implied);
     }
 
     void Decade()
@@ -151,7 +152,7 @@ sealed class MoneyAccountReport
         double outY = outputDecade / Math.Max(1, years); // gold a month summed over the months = gold a year
         Console.WriteLine(
             $"  {decadeStart}-{year}, gold a year: made from nothing {s.Nothing / years:F0}, paid to no one {s.NoOne / years:F0}, " +
-            $"between balances {s.Between / years:F0}, struck or landed {s.Sources / years:F0}, worn, sent beyond or frozen {s.Ends / years:F0}; " +
+            $"between balances {s.Between / years:F0}, to or from holders with no balance yet {s.Implied / years:F0}, struck or landed {s.Sources / years:F0}, worn, sent beyond or frozen {s.Ends / years:F0}; " +
             $"output {outY:F0} (from nothing = {s.Nothing / Math.Max(1e-9, outputDecade) * 100:F1}% of output)");
         if (impliedDecade[1] > 0)
             Console.WriteLine(
@@ -195,6 +196,7 @@ sealed class MoneyAccountReport
         if (s.Opening != 0) sb.Append(CultureInfo.InvariantCulture, $"  markets' opening coin set at the first month: {s.Opening:F0}\n");
         sb.Append(CultureInfo.InvariantCulture, $"  made from nothing {s.Nothing / years:F0} ({s.Nothing / Math.Max(1e-9, outputTotal) * 100:F2}% of output, {s.Nothing / Math.Max(1e-9, s.Gross) * 100:F0}% of all flows); " +
                                                 $"paid to no one {s.NoOne / years:F0} ({s.NoOne / Math.Max(1e-9, s.Gross) * 100:F0}%); between balances {s.Between / years:F0}; " +
+                                                $"to or from holders with no balance yet (pops) {s.Implied / years:F0}; " +
                                                 $"struck or landed {s.Sources / years:F0}; worn, sent beyond or frozen {s.Ends / years:F0}; output {outputTotal / years:F0}\n");
         if (impliedTotal[1] > 0)
             sb.Append(CultureInfo.InvariantCulture, $"  held by no one: kept by the classes {impliedTotal[2] / years:F0}, tithe {impliedTotal[5] / years:F0}, holders' take {impliedTotal[3] / years:F0}, " +

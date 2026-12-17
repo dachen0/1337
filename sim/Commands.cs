@@ -56,6 +56,18 @@ public sealed record SetQuarantineCmd(int Country, bool On) : Command(Country);
 public sealed record SetGrainPolicyCmd(int Country, GrainPolicy Policy, bool On) : Command(Country);
 /// <summary>Buys grain from abroad for one of the country's provinces: thousands of rations, paid in gold now.</summary>
 public sealed record BuyGrainCmd(int Country, int Province, double Rations) : Command(Country);
+/// <summary>Buy a practice's products (guns, ships) abroad for the armies, paid monthly (Technique.cs).</summary>
+public sealed record BuyAbroadCmd(int Country, string Practice, bool On) : Command(Country);
+/// <summary>Hire masters of a practice from the best workshops within reach and settle them in a province.</summary>
+public sealed record HireMastersCmd(int Country, string Practice, int Province) : Command(Country);
+/// <summary>Grant a patent (privilege and monopoly) in a practice to the workshops of a province.</summary>
+public sealed record GrantPatentCmd(int Country, string Practice, int Province) : Command(Country);
+/// <summary>The crown's stance towards the guilds: -1 break them, 0 leave them be, 1 back them.</summary>
+public sealed record GuildPolicyCmd(int Country, int Policy) : Command(Country);
+/// <summary>Forbid a practice in the realm (or lift the ban).</summary>
+public sealed record BanPracticeCmd(int Country, string Practice, bool On) : Command(Country);
+/// <summary>Expel the people of a religion from the realm; they leave with their crafts.</summary>
+public sealed record ExpelCmd(int Country, int Religion) : Command(Country);
 /// <summary>Markets: duty on a market good leaving (Export) or entering the realm, as a share of its value.</summary>
 public sealed record SetDutyCmd(int Country, string Good, bool Export, double Rate) : Command(Country);
 /// <summary>Markets: all exports of a good must leave through the market of this town (-1 lifts the staple).</summary>
@@ -103,6 +115,12 @@ public sealed partial class Simulation
             SetQuarantineCmd q => DoSetQuarantine(q),
             SetGrainPolicyCmd g => DoGrainPolicy(g),
             BuyGrainCmd g => DoBuyGrain(g),
+            BuyAbroadCmd x => DoBuyAbroad(x),
+            HireMastersCmd x => DoHireMasters(x),
+            GrantPatentCmd x => DoGrantPatent(x),
+            GuildPolicyCmd x => DoGuildPolicy(x),
+            BanPracticeCmd x => DoBanPractice(x),
+            ExpelCmd x => DoExpel(x),
             SetDutyCmd d => DoSetDuty(d),
             SetStapleCmd s => DoSetStaple(s),
             SetEmbargoCmd e => DoSetEmbargo(e),
@@ -111,6 +129,7 @@ public sealed partial class Simulation
             BusinessCommand b => DoBusiness(b),
             SeaCommand sc => SeaOn ? DoSea(sc) : CommandResult.Fail("The sea is off (sea_enabled)"),
             RealmCommand r => DoRealm(r),
+            ArmiesCommand a => DoArmies(a),
             AssemblyCommand a => DoAssembly(a),
             WagesCommand w => DoWages(w),
             SuccessionCommand s => DoSuccession(s),
@@ -123,6 +142,7 @@ public sealed partial class Simulation
     {
         var a = FindArmy(m.ArmyId);
         if (a == null || a.Owner != m.Country) return CommandResult.Fail("Not your army");
+        if (ArmyOrderRefused(a) is { } refused) return CommandResult.Fail(refused);
         if (a.Retreating) return CommandResult.Fail("The army is retreating");
         if (a.Fleet > 0) return CommandResult.Fail("The army is aboard a fleet: land it first");
         if (InBattle(a)) return CommandResult.Fail("The army is in battle");
@@ -144,6 +164,7 @@ public sealed partial class Simulation
         var ps = State.Provinces[p];
         if (Map.Provinces[p].Sea) return "Cannot recruit at sea";
         if (ps.Owner != c || ps.Controller != c) return "Must recruit in a province you own and control";
+        if (ArmiesOn && ps.Holder >= 0 && LordById(ps.Holder) is { } holder) return $"{ProvinceName(p)} is held by {LordName(holder)}: its men answer to their lord. Recruit on the crown's domain, or summon the lords";
         if (HasEnemyArmy(c, p)) return "Enemy army present";
         var country = State.Countries[c];
         double cost = regiments * D.RegimentCost;
@@ -163,7 +184,7 @@ public sealed partial class Simulation
         // Join an idle army already standing here, otherwise raise a new one.
         foreach (var a in ArmiesAt(r.Province))
         {
-            if (a.Owner != r.Country || a.Path.Count > 0 || a.Retreating || InBattle(a)) continue;
+            if (a.Owner != r.Country || a.Source != ArmySource.Crown || a.Path.Count > 0 || a.Retreating || InBattle(a)) continue;
             double newMen = (double)r.Regiments * D.RegimentSize;
             double morale = MaxMorale(a) * D.RecruitMorale;
             a.Morale = (a.Morale * a.Men + morale * newMen) / (a.Men + newMen);
@@ -182,6 +203,8 @@ public sealed partial class Simulation
         if (a == null || a.Owner != d.Country) return CommandResult.Fail("Not your army");
         if (a.Fleet > 0) return CommandResult.Fail("The army is aboard a fleet: land it first");
         if (InBattle(a)) return CommandResult.Fail("Cannot disband during a battle");
+        if (ArmiesOn && DisbandBySource(a) is { } bySource) return bySource; // lords' men go home, companies are released (Musters.cs)
+        if (ArmiesOn) VeteransOnDisband(a);
         State.Countries[d.Country].Manpower += a.Men * 0.5;
         RemoveArmy(a);
         return CommandResult.Done($"Disbanded the {a.Name}.");
@@ -193,10 +216,13 @@ public sealed partial class Simulation
         var b = FindArmy(m.OtherArmyId);
         if (a == null || b == null || a == b || a.Owner != m.Country || b.Owner != m.Country) return CommandResult.Fail("Not your armies");
         if (a.Location != b.Location) return CommandResult.Fail("Armies must be in the same province");
+        if (CannotMergeSources(a, b) is { } sources) return CommandResult.Fail(sources);
         if (a.Retreating || b.Retreating) return CommandResult.Fail("Cannot merge a retreating army");
         if (a.Fleet > 0 || b.Fleet > 0) return CommandResult.Fail("An army is aboard a fleet: land it first");
         if (InBattle(a) || InBattle(b)) return CommandResult.Fail("Cannot merge an army in battle");
         a.Morale = (a.Morale * a.Men + b.Morale * b.Men) / Math.Max(1, a.Men + b.Men);
+        a.PayRate = (a.PayRate * a.Men + b.PayRate * b.Men) / Math.Max(1, a.Men + b.Men); // the crown's arrayed men and household
+        if (a.Establishment > 0 || b.Establishment > 0) a.Establishment = FullStrength(a) + FullStrength(b); // armies by source
         a.Men += b.Men;
         a.Regiments += b.Regiments;
         RemoveArmy(b);

@@ -26,6 +26,7 @@ try
         "geogen" => GeoGenCommand.Run(opts, root, dataDir),
         "earthgen" => EarthGenCommand.Run(args, opts, root),
         "markets" => MarketsReport.Command(opts, LoadData),
+        "armies" => ArmiesReport.Command(opts, LoadData),
         "assemblies" => AssembliesReport.Command(opts, LoadData),
         "finance-probe" => FinanceProbe.Run(opts, LoadData),
         "climate" => ClimateReport.Command(opts, LoadData),
@@ -57,7 +58,7 @@ int Help()
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
                    [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province] [--harvest] [--cull 0.4] [--sea]
-                   [--popaccount [file.csv]] [--foodaccount [file.csv]] [--moneyaccount [file.csv]] [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv]
+                   [--popaccount [file.csv]] [--foodaccount [file.csv]] [--moneyaccount [file.csv]] [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv] [--technique]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
@@ -79,6 +80,8 @@ int Help()
                    --play TAG makes that realm the player's, whose business lapses unanswered (or, with
                    --delegate, is left to the fitting officer); both print what the business did.
                    --sea prints ports' shipping, fleets, crossings, naval battles, storms and raids each decade.
+                   --technique prints know-how statistics: practices' frontier and spread, advances'
+                   first year and place against history, independent crossings, years to 10/50/90%.
 
           campaign-probe
                    Attrition rates of a 10,000-man army by month, in friendly and hostile land,
@@ -200,6 +203,8 @@ int Run()
     var stats = opts.TryGetValue("stats", out var statsPath) ? new StringBuilder("year,alive,wars,armies,men,largest,largest_provinces,total_treasury,total_income,total_output,population,unemployed,unemployment_rate\n") : null;
     var profile = new Dictionary<string, (double Total, double Max, int Count)>();
     var diseaseStats = opts.ContainsKey("disease") ? new DiseaseStats(sim) : null;
+    var techniqueStats = opts.ContainsKey("technique") || opts.ContainsKey("technique-verbose") ? new TechniqueStats(sim) { Verbose = opts.ContainsKey("technique-verbose") } : null;
+    techniqueStats?.YearTick();
     if (opts.ContainsKey("profile"))
         sim.Profiler = (name, ms) =>
         {
@@ -275,6 +280,7 @@ int Run()
             finance.Year();
             markets?.Year();
             diseaseStats?.YearTick();
+            techniqueStats?.YearTick();
             popAccount?.Year();
             moneyAccount?.Year();
             demography?.Append(sim.Demography().CsvRow(sim.Date.Year)).Append('\n');
@@ -314,6 +320,7 @@ int Run()
     foreach (var (name, (t, m, n)) in profile.OrderByDescending(x => x.Value.Total))
         Console.WriteLine($"  {name,-20} total {t,8:F0} ms  calls {n,6}  avg {t / n,7:F3} ms  max {m,7:F2} ms");
     if (diseaseStats != null) Console.WriteLine(diseaseStats.Report(popStart));
+    if (techniqueStats != null) Console.WriteLine(techniqueStats.Report());
     BusinessReport.Print(sim, opts);
     if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }

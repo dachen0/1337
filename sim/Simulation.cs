@@ -140,13 +140,17 @@ public sealed partial class Simulation
             c.Manpower = c.MaxManpower;
         }
         sim.ApplyStartHistory(); // history/diplomacy.json and lordships.json (StartHistory.cs): nothing if absent
+        sim.InitTechniques(); // know-how of 1337 (Technique.cs), after the trade warm-up (its hooks are off until then); its effects enter the stats below
         // Crown finance (after the start history: its wars get a war budget, its lordships move dues): customs and tolls
         // of the warm-up's trade, lenders known from the first day, and every realm's standing force what its budget
         // carries (FinanceArrears.cs); the budgets then count the army each realm keeps.
         sim.StartTradeIncome();
         foreach (var c in st.Countries) sim.UpdateCountryStats(c);
         sim.InitFinance();
-        sim.SizeStartArmies();
+        // The start's forces by source (Musters.cs): the household the peace budget carries, the lords' service as the
+        // realm set it, the world's free companies (replaces SizeStartArmies; finance's pay book is kept there).
+        if (sim.ArmiesOn) sim.StartForcesBySource();
+        else sim.SizeStartArmies(); // armies by source off: the crown's regiments as the budget carries them
         foreach (var c in st.Countries) sim.UpdateCountryStats(c);
         sim.AssessThreats();
         sim.StartChronicle();
@@ -164,6 +168,7 @@ public sealed partial class Simulation
     {
         State.Day++;
         var date = Date;
+        Run("technique", DailyTechnique);
         Run("construction", DailyConstruction);
         Run("movement", MoveArmies);
         if (SeaOn) Run("fleets", DailyFleets); // the sea (SeaFleets.cs): sailing, storms, landings, raids, command, naval battle
@@ -177,6 +182,7 @@ public sealed partial class Simulation
         if (date.IsFirstOfMonth) MonthlyUpdate();
         if (date.IsFirstOfYear) Run("yearly_population", YearlyUpdate);
         Run("ai", Ai.DailyUpdate);
+        if (ArmiesOn) Run("armies", ArmiesDaily); // armies by source (Musters.cs): summons, contingents' decisions
         RemoveDeadArmies();
         Run("business", DailyBusiness); // last: the realm's business sees the day's outcome (Business.cs)
     }
@@ -222,11 +228,16 @@ public sealed partial class Simulation
             case EventKind.CharacterBirth: OnCharacterBirth(e.A, e.B); break;
             case EventKind.DiseaseIntroduction: OnDiseaseIntroduction(e); break;
             case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
+            case EventKind.MastersArrive: OnMastersArrive(e); break;
             case EventKind.BusinessArrives: OnBusinessArrives(e.A); break;
             case EventKind.BusinessLapses: OnBusinessLapses(e.A); break;
             case EventKind.BusinessDecides: OnBusinessDecides(e.A); break;
             case EventKind.LordThink: RunTimed("realm_lords", e.A, OnLordThink); break;
             case EventKind.GripRecompute: RunTimed("realm_crowns", e.A, OnRealmMonth); break;
+            case EventKind.ContingentServiceEnds: ContingentServiceEnds(e.A, e.B); break;
+            case EventKind.CompanyPay: CompanyMonth(e.A, e.B); break;
+            case EventKind.ContingentArrives: ContingentArrives(e.A); break;
+            case EventKind.CompanyContractEnds: CompanyContractEnds(e.A, e.B); break;
             case EventKind.AssemblyOpens: OnAssemblyOpens(e.A); break;
             case EventKind.AssemblyDecides: OnAssemblyDecides(e.A); break;
             case EventKind.ContestDecides: OnContestDecides(e.A); break;
@@ -252,6 +263,7 @@ public sealed partial class Simulation
         Run("stray_control", FixStrayControl);
         Run("characters", MonthlyCharacters);
         Run("diplomacy", MonthlyDiplomacy);
+        if (ArmiesOn) Run("armies_monthly", ArmiesMonthly);
         Run("succession", MonthlySuccession);
         Run("persons", MonthlyPersons); // persons (PersonsCareer.cs): careers from the positions held; nothing reads them
     }

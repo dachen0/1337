@@ -268,11 +268,8 @@ public sealed partial class Simulation
         return Math.Clamp(v, 0, 1);
     }
 
-    /// <summary>
-    /// For the armies system: how willing a lord is to back the crown in a war against <paramref name="enemy"/>
-    /// (-100..100), as its loyalty plus war-specific terms, each in the breakdown. Contingents and refusals build on this.
-    /// </summary>
-    public double WarBacking(Lord l, int enemy, Breakdown? b = null)
+    /// <summary>Armies by source off: its loyalty plus war-specific terms, each in the breakdown.</summary>
+    double WarBackingByLoyalty(Lord l, int enemy, Breakdown? b)
     {
         double v = Loyalty(l, b);
         if (enemy < 0 || enemy >= State.Countries.Count) return v;
@@ -293,6 +290,21 @@ public sealed partial class Simulation
         }
         if (near) { v += 10; b?.Add($"Our lands border {e.Name}", 10); }
         return Math.Clamp(v, -100, 100);
+    }
+
+    /// <summary>
+    /// How willing a lord is to back the crown in a war against <paramref name="enemy"/> (-100..100): the armies
+    /// system's backing (Musters.cs, <see cref="WarBacking(Lord, WarView, Breakdown?)"/>) for the war being fought
+    /// against it, or a war the crown would declare for its usual aim.
+    /// </summary>
+    public double WarBacking(Lord l, int enemy, Breakdown? b = null)
+    {
+        if (!ArmiesOn) return WarBackingByLoyalty(l, enemy, b);
+        if (enemy < 0 || enemy >= State.Countries.Count) return Math.Clamp(l.Loyalty, -100, 100);
+        foreach (var w in WarsOf(l.Realm))
+            if (SideOf(w, enemy) != 0 && SideOf(w, enemy) != SideOf(w, l.Realm)) return WarBacking(l, ViewOf(w, l.Realm), b);
+        var (aim, provinces) = SuggestAim(l.Realm, enemy);
+        return WarBacking(l, ProposedView(l.Realm, enemy, aim, provinces), b);
     }
 
     /// <summary>

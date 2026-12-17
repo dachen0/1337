@@ -1,3 +1,4 @@
+using Sim.Data;
 using Sim.State;
 
 namespace Sim;
@@ -41,6 +42,12 @@ public enum HolderKind : byte
     Wear = 14,
     /// <summary>Hoards no one recovers: today the chests of fallen realms and ended lordships, which nothing reads again.</summary>
     Hoard = 15,
+    /// <summary>A village or commune: common land, chest and debts (wealth.md §1.1; W1). Reserved.</summary>
+    Community = 16,
+    /// <summary>A venal or collecting office body (wealth.md §1.1; the state build). Reserved.</summary>
+    Office = 17,
+    /// <summary>A free company's purse (armies by source, Companies.cs): hire money, monthly pay, plunder.</summary>
+    Company = 18,
 }
 
 /// <summary>
@@ -75,6 +82,9 @@ public enum MoneyCause : byte
     Rounding = 54,
     // --- coin moving between markets (money v1): gross, each a transfer from market to market
     TradeSettled = 55, PurseSpent = 56, BullionCarried = 57, GoodCoinLeft = 58, CoinMoved = 59, MarketsReformed = 60,
+    // --- armies by source (Musters.cs, Companies.cs) and know-how (Technique*.cs), main 216bfcd
+    Scutage = 61, CompanyContract = 62, CompanyPay = 63, HouseholdBounty = 64, CompanyRavage = 65, ArmsBought = 66, MastersHired = 67,
+    CompanyEnded = 68,
 }
 
 /// <summary>
@@ -87,7 +97,7 @@ public enum MoneyCause : byte
 /// </summary>
 public sealed class MoneyAccount
 {
-    public const int Kinds = 16;
+    public const int Kinds = 19;
     public static readonly int Causes = Enum.GetValues<MoneyCause>().Length;
     /// <summary>[cause, from, to] flattened: gold moved since the reset.</summary>
     public readonly double[] Flow = new double[Causes * Kinds * Kinds];
@@ -130,14 +140,14 @@ public sealed class MoneyAccount
         var now = sim.MoneyBalances();
         var net = Net();
         var u = new double[Kinds];
-        for (int k = 0; k < Kinds; k++) u[k] = now[k] - AtReset[k] - net[k];
-        u[(int)HolderKind.None] = 0;
-        u[(int)HolderKind.Ground] = u[(int)HolderKind.Beyond] = u[(int)HolderKind.Wear] = 0; // no balance kept: sources and endpoints
+        // Only kinds whose balances the code keeps: the rest (pops, the church, ...) are implied holders with no balance
+        // yet, and the sources and endpoints (none, ground, beyond, wear) keep none.
+        for (int k = 0; k < Kinds; k++) u[k] = Kept((HolderKind)k) ? now[k] - AtReset[k] - net[k] : 0;
         return u;
     }
 
     /// <summary>Whether the kind holds a balance in today's code (the rest are named payers and payees with none).</summary>
-    public static bool Kept(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Hoard;
+    public static bool Kept(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Hoard or HolderKind.Company;
 
     /// <summary>The cause's name and, for flows from or to no one, who would pay or receive it in a closed economy.</summary>
     public static (string Name, string Counterparty) Describe(MoneyCause c) => c switch
@@ -203,6 +213,14 @@ public sealed class MoneyAccount
         MoneyCause.GoodCoinLeft => ("good coin leaving a debased realm", ""),
         MoneyCause.CoinMoved => ("coin moved by other systems (MoveCoin)", ""),
         MoneyCause.MarketsReformed => ("coin passed on when markets re-form", ""),
+        MoneyCause.Scutage => ("scutage (lords pay instead of serving)", ""),
+        MoneyCause.CompanyContract => ("crowns pay companies: hire, arrears, buy-off, turning coat", ""),
+        MoneyCause.CompanyPay => ("a company's month of pay arriving in its purse", "the crown, whose army upkeep pays it (booked there as paid to no one)"),
+        MoneyCause.HouseholdBounty => ("bounty to men taken into the household", "the men of the capital's province (pops)"),
+        MoneyCause.CompanyRavage => ("companies' plunder and protection money", "the people of the ravaged province"),
+        MoneyCause.ArmsBought => ("arms bought abroad (know-how)", "armourers abroad"),
+        MoneyCause.MastersHired => ("masters hired (know-how)", "the masters and their home town"),
+        MoneyCause.CompanyEnded => ("a company's purse when it breaks up or joins a household", "no one: nothing reads it again"),
         _ => (c.ToString(), ""),
     };
 }
@@ -235,6 +253,7 @@ public sealed partial class Simulation
         foreach (var c in State.Countries) b[(int)(c.Alive ? HolderKind.Crown : HolderKind.Hoard)] += c.Treasury;
         foreach (var l in State.Realm.Lords) b[(int)LordKind(l)] += l.Treasury;
         if (State.Money is { } mm) foreach (var mk in mm.Markets) b[(int)HolderKind.Market] += mk.Coin;
+        if (State.Musters is { } mu) foreach (var co in mu.Companies) b[(int)HolderKind.Company] += co.Purse;
         return b;
     }
 
@@ -266,8 +285,12 @@ public sealed partial class Simulation
                 if (Data.Buildings.TryGet(id, out var bd)) buildings += bd.Upkeep;
         }
         double fleets = FleetExpenses(c), court = CourtCost(c), patronage = PatronageCost(c), admin = AdministrationCost(c),
-            garrisons = GarrisonCost(c), interest = MonthlyInterest(c), justices = WagesExpenses(c, null);
-        Book(MoneyCause.ArmyPay, k, HolderKind.None, army);
+            garrisons = GarrisonCost(c), interest = MonthlyInterest(c), justices = WagesExpenses(c, null), arms = TechniqueExpenses(c);
+        // Armies by source: the companies' pay goes to no one here and arrives in their purses from no one
+        // (ReceiveCompanyPay); the rest is the men's pay (pops, no balance yet).
+        double companies = ArmiesOn ? CompanyArmyPay(c) : 0;
+        Book(MoneyCause.ArmyPay, k, HolderKind.None, companies);
+        Book(MoneyCause.ArmyPay, k, HolderKind.Pops, army - companies);
         Book(MoneyCause.BuildingUpkeep, k, HolderKind.None, buildings);
         Book(MoneyCause.Fleets, k, HolderKind.None, fleets);
         Book(MoneyCause.Household, k, HolderKind.None, court);
@@ -276,7 +299,8 @@ public sealed partial class Simulation
         Book(MoneyCause.Garrisons, k, HolderKind.None, garrisons);
         Book(MoneyCause.Interest, k, HolderKind.None, interest);
         Book(MoneyCause.Justices, k, HolderKind.None, justices);
-        double lines = own + dues + customs + tolls + grants + mint - (army + buildings + fleets + court + patronage + admin + garrisons + interest + justices);
+        Book(MoneyCause.ArmsBought, k, HolderKind.None, arms);
+        double lines = own + dues + customs + tolls + grants + mint - (army + buildings + fleets + court + patronage + admin + garrisons + interest + justices + arms);
         Book(MoneyCause.Rounding, HolderKind.None, k, income - expenses - lines);
     }
 
@@ -292,6 +316,14 @@ public sealed partial class Simulation
         Book(MoneyCause.GoodCoinLeft, HolderKind.Market, HolderKind.Market, Math.Max(0, mk.Last[(int)CoinFlow.Gresham]));
         Book(MoneyCause.CoinMoved, HolderKind.Market, HolderKind.Market, Math.Max(0, mk.Last[(int)CoinFlow.Transfers]));
         Book(MoneyCause.MarketsReformed, HolderKind.Market, HolderKind.Market, Math.Max(0, mk.Last[(int)CoinFlow.Reformed]));
+    }
+
+    /// <summary>This month's pay of the crown's company armies, as ArmyUpkeep counts it (with its modifiers).</summary>
+    double CompanyArmyPay(int c)
+    {
+        double pay = 0;
+        foreach (var a in State.Armies) if (a.Owner == c && a.Source == ArmySource.Company) pay += ArmyPay(a);
+        return pay * Math.Max(0, 1 + CountryMod(c, ModKeys.ArmyMaintenance));
     }
 
     /// <summary>Gold a crown shares among lords (each gets cost / n; with none, it goes to no one).</summary>

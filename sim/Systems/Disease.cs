@@ -596,7 +596,7 @@ public sealed partial class Simulation
         int d = e.B & 255, from = e.B >> 8, p = e.A;
         if (d >= Data.Diseases.Count || p < 0 || p >= Map.Count || outbreakAt[d][p] != null) return;
         int owner = State.Provinces[p].Owner;
-        if (owner >= 0 && IsQuarantined(owner) && Rng.Chance(Data.DiseaseDefines.QuarantineEffect)) return;
+        if (owner >= 0 && IsQuarantined(owner) && Rng.Chance(QuarantineStops(owner))) return;
         Seed(d, p, OutbreakRoute.Sea, from, Data.Diseases[d].SeedPeople, false);
     }
 
@@ -846,7 +846,7 @@ public sealed partial class Simulation
         if (route == OutbreakRoute.Outside && Map.Provinces[p].Coastal)
         {
             int owner = State.Provinces[p].Owner;
-            if (owner >= 0 && IsQuarantined(owner) && Rng.Chance(Data.DiseaseDefines.QuarantineEffect)) return;
+            if (owner >= 0 && IsQuarantined(owner) && Rng.Chance(QuarantineStops(owner))) return;
         }
         var o = Seed(d, p, route, -1, route == OutbreakRoute.Outside ? def.ArrivalPeople : def.SeedPeople, false);
         if (o != null && firstEver && !def.Endemic)

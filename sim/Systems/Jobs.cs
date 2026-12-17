@@ -277,7 +277,8 @@ public sealed partial class Simulation
     double SlotValue(int p, in JobSlot slot, double landFactor = 1) => (slot.Food > 0 ? slot.Output * FoodValue(p, slot.Weather)
         : slot.Good < 0 && slot.Origin == JobOrigin.Building && MoneyOn && slot.OriginId == D.MineBuilding ? MineSlotValue(p, slot) // money: ore left (MoneyMines.cs)
         : MarketsOn ? MarketSlotValue(p, slot) : slot.Output) // markets: market prices, less carriage and inputs (Markets.cs)
-        * (slot.Origin == JobOrigin.Land ? landFactor : 1); // wages: land output per hand (Wages.cs)
+        * (slot.Origin == JobOrigin.Land ? landFactor : 1) // wages: land output per hand (Wages.cs)
+        * TechniqueJobFactor(p, slot); // know-how (Technique.cs)
 
     /// <summary>Value of everything the province's workers produce in a month, in gold at fixed prices.</summary>
     public double ProvinceOutput(int p, Breakdown? b = null) => Output(p, Jobs(p), null, b);
@@ -304,6 +305,7 @@ public sealed partial class Simulation
                 if (j.Employed[c] > 0) parts.Add($"{Data.PopClasses[c].Name} ×{Breakdown.Num(satFactor[c], 2)}");
             if (parts.Count > 0) b.Note("Output per worker grows with satisfaction: " + string.Join(", ", parts));
             if (lf != 1) b.Note($"Land work ×{Breakdown.Num(lf, 2)} per hand: {Breakdown.Num(LandPerHand(p), 2)} hands per holding (Wages)");
+            TechniqueOutputNotes(p, j, b);
             var ps = State.Provinces[p];
             foreach (var slot in j.Slots)
                 if (slot.Food > 0)

@@ -208,9 +208,12 @@ public class ClimateTests
         var plain = Simulation.NewGame(w.Data, 1);
         int tropic = Near(plain, 10);
         var json = Zonal((p, g) => { if (p == tropic) g.SummerRain = 0.8; });
-        var data = Load(json, On);
+        // Steady weather in both (no year-to-year swing): the hunger compared at the end is then the shift's, not a chance
+        // regional failure's. With the swing, a year 2-3 standard deviations bad over a hemisphere starved one run and not
+        // the other on some seeds (24 provinces on seed 1 once know-how changed the course of events, 12 on seed 2 without it).
+        var data = Load(json, On.Replace(" }", ", \"harvest_variability\": 0 }"));
         var on = Simulation.NewGame(data, 1);
-        var off = Simulation.NewGame(Load(json, Off), 1);
+        var off = Simulation.NewGame(Load(json, Off.Replace(" }", ", \"harvest_variability\": 0 }")), 1);
         int n30 = Near(on, 32), n45 = Near(on, 45), n58 = Near(on, 58), s32 = Near(on, -32), s58 = Near(on, -58);
         Assert.InRange(on.HarvestMonth(n30), 5, 7);
         Assert.InRange(on.HarvestMonth(n45), 7, 8);

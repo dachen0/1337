@@ -31,6 +31,11 @@ public sealed class GameState
     public EventQueue Events = new();
     /// <summary>Outbreaks, immunity and infected armies (sim/Systems/Disease.cs).</summary>
     public EpidemicState Epidemics = new();
+    /// <summary>Know-how: depth of each practice in each province, advances, masters' homes, crown policies (Technique.cs).</summary>
+    [JsonIgnore] public KnowHowState KnowHow = new();
+    /// <summary>What is saved of <see cref="KnowHow"/>: nothing while know-how is off (know_how_enabled) or not started.</summary>
+    [JsonPropertyName("KnowHow"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public KnowHowState? KnowHowSaved { get => KnowHow.Started ? KnowHow : null; set => KnowHow = value ?? new(); }
 
     /// <summary>Living characters and the dead who still matter for family history, sorted by id.</summary>
     public List<Character> Characters = new();
@@ -46,6 +51,9 @@ public sealed class GameState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SeaState? Sea;
     /// <summary>Lords, holdings and realm types (docs/design/realm.md).</summary>
     public RealmState Realm = new();
+    /// <summary>Armies by source: lords' contingents, free companies, muster terms (docs/design/armies.md). Null with
+    /// armies by source off (armies_enabled), so those saves are unchanged.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MusterState? Musters;
     /// <summary>Claims, contests, risings' demands and wars for the throne (docs/design/succession_wars.md).</summary>
     public SuccessionState Succession = new();
 
@@ -193,6 +201,15 @@ public sealed class Army
     public bool Retreating;
     /// <summary>Character leading the army, or -1.</summary>
     public int Commander = -1;
+    // Armies by source (Musters.cs): not written when at their defaults, so saves with armies by source off are unchanged.
+    /// <summary>Who raised the army (armies by source): the crown's array or household, a lord, a company.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public ArmySource Source;
+    /// <summary>The lord (Source Lord) or company (Source Company) whose men these are; unused (0) for the crown's.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int SourceId;
+    /// <summary>Gold a month per 1,000 men this army is paid at when paid (common/armies: kinds of men and what each source brings).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double PayRate;
+    /// <summary>The men a household is kept at, what its pay was set for (armies by source); 0: its regiments' full strength.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double Establishment;
     /// <summary>Id of the fleet the army is aboard (fleet ids start at 1), or 0 ashore (Sea.cs). An army aboard is in no
     /// province's list of armies: it neither fights, besieges nor forages, and its Location is where it went aboard
     /// until it lands. Not written when 0, so saves without the sea are unchanged.</summary>
