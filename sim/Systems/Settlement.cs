@@ -27,7 +27,11 @@ public sealed partial class Simulation
 
     SettlementState Sett => State.Settlement!;
 
-    /// <summary>The province's land in thousands of hectares (its pixels at the map's scale).</summary>
+    /// <summary>
+    /// The province's land in thousands of hectares: its pixels at the map's scale. The one place settlement reads area:
+    /// on a projected world map (Earth) pixels are not equal areas, and this should read the province's true area once
+    /// the map offers it (the whole-Earth map's accessor).
+    /// </summary>
     public double LandKha(int p) => Map.Provinces[p].Sea ? 0 : Map.Provinces[p].Area * Map.KmPerPixel * Map.KmPerPixel * 0.1;
 
     /// <summary>Thousands of the land's workers (peasants; everyone if there is no such class).</summary>

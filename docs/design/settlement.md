@@ -343,7 +343,7 @@ fill grows for the normal ration × (arable a head against 1337)^0.6, never less
 Campbell, Klein, Overton & van Leeuwen 2010, CAGE WP 21.2010, Tables 1, 16, 19) [calc]: England's arable a head rose
 ×1.52, ×1.57, ×1.62 against 1300 in the 1380s, 1420s, 1450s, and food a head (kilocalories from arable and animal
 food) ×1.48, ×1.27, ×1.32: an elasticity of 0.58–0.70. Yields per acre fell meanwhile (wheat 7.99 bushels net in the
-1300s, 6.52 in the 1450s, Table 2): fewer hands an acre, which the curve gives (×0.87 an acre at half the hands); the
+1300s, 6.52 in the 1450s, Table 2): fewer hands an acre, which the curve gives (an acre ×0.81 at half the hands, ×0.87 at England's 1450 arable a head); the
 first land given up was the worst, which the quality weighting gives (a few per cent). So the margin over need widens
 through more land a head worked by fewer hands, not through better average yields. Pastoral output rose from 47% to
 70% of farm output (Table 9): pasture holdings at a fifth of the hands enter H; wool as a good and a Herds job are v2.

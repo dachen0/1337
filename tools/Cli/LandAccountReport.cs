@@ -110,7 +110,7 @@ sealed class LandAccountReport
         {
             double all = stock[4] + stock[5];
             line.Append(CultureInfo.InvariantCulture,
-                $"; pasture {stock[1] / area * 100:F1}%, scrub {stock[2] / area * 100:F1}%, wood {stock[3] / area * 100:F1}% ({(stock[3] - wood0) / area * 100:+0.0;-0.0} points) of the land; " +
+                $"; pasture {stock[1] / area * 100:F1}%, scrub {stock[2] / area * 100:F1}%, wood {stock[3] / area * 100:F1}% ({(stock[3] - wood0) / area * 100:+0.0;-0.0;+0.0} points) of the land; " +
                 $"deserted {(all > 0 ? stock[5] / all * 100 : 0):F1}% of village sites; this year cleared {stock[6]:F1} kha with {stock[7]:F0}k days, neglected {stock[8]:F1}, put to grass {stock[9]:F1}; " +
                 $"food target ×{(people > 0 ? ft / people : 1):F2}");
         }
