@@ -640,6 +640,68 @@ Why this is a poor model, by the evidence above and in R:
   models have no persons at all, and still reproduce large patterns: the default this design departs from only at
   the joints.
 
+## 6. How many were at the top (for PLAN.md §5.12 "How many persons")
+
+### 6.1 The broad elite, by region and kind
+
+**Nobility and gentry.**
+
+| Place, date | Share | Source |
+|---|---|---|
+| England 1688 | lords and gentry 16,586 families (160 temporal lords, 26 spiritual, 800 baronets, 600 knights, 3,000 esquires, 12,000 gentlemen) of 511,586: 3.2% of families, 2.8% of persons [calc] | Gregory King's table, Barnett (ed.), *Two Tracts* (1936) [read helper, https://www.york.ac.uk/depts/maths/histstat/king.htm] |
+| England c. 1640 | peerage and rich gentry about 500 families | Stone [snippet] |
+| France 1789 | about 140,000 nobles (0.5%, Bluche) to 300,000 (1%, Wright); about 26,750 noble families in Chaussinand-Nogaret's capitation classes [calc]; nobles held about a fifth of the land | [2nd: Wikipedia "French nobility"]; no figure for c. 1700 found |
+| Castile 1591 | hidalgo households: Trasmiera 87%, Burgos 75%, Valladolid over a third, Segovia 20%, Ávila and Toro under 10%; Jerez 750 of 6,816, Baeza 450 of 5,172 (about the national mean); Lucena 4 of 3,038; the Basque lands claimed universal nobility; few in the Crown of Aragon | Bennassar 2007, in *Les sociétés anglaise, espagnole et française au XVIIe siècle* (PUPS) [read helper] |
+| Spain, Poland, Russia, France, England, Sweden (1600s) | about 10%, 15%, 2–3%, 1–2%, 1%, 0.5% | Bennassar 2007 [read helper] |
+| same (Bush) | Poland 6–8%, Spain 12–13%, Britain and France 1–1.5% | Bush, *Noble Privilege* (1983/88), pp. 7ff [2nd: Bengtsson et al. 2017] |
+| Poland-Lithuania | 6.6% in the 1500s; 725,000 of 8.8 million (8.2%) in the 1770s–80s (Korzon); Płock 24.6%, Podlachia 26.7%, Wizna and Łomża near half; Kraków 1.7%, Royal Prussia 3% | [2nd: Wikipedia "Szlachta"] |
+| Hungary 1784 | 197,617 noblemen, about 4.5% of men; 6–16% in the north-east and east, about 3% in Croatia-Slavonia | [2nd: Wikipedia "Hungarian nobility", citing Schimert, Vermes, Engel] |
+| Sweden | about 50 noble families c. 1600; 9,000 persons in 1750, under 0.5% | Bengtsson, Missiaia, Olsson and Svensson, Lund Papers in Economic History 161 (2017) [read helper] |
+| Japan | samurai and lower retainers 1,940,241 of 33,110,825 in the 1872 register (5.9%) [calc]; 6–10% for the Tokugawa period is a snippet | [2nd: Wikipedia "Demographics of Japan before the Meiji Restoration"] |
+
+**Clergy.** Castile: over 91,000 clergy in 1591 and 110,000–120,000 c. 1640, about 1.4–1.5% of people (Dedieu, via
+Bennassar) [read helper]. England 1688: 2,000 families of greater and 8,000 of lesser clergy (King) [read helper].
+
+**Towns.** Florence 1427: 9,780 households in the city; the 137 (1.4%) assessed at 10,000 florins or more held 29.8%
+of the 10,081,080 florins assessed; 14.6% had none [read helper: Brown University catasto project,
+https://cds.library.brown.edu/projects/catasto/newsearch/map.html, from Herlihy and Klapisch-Zuber]. Venice: the Great
+Council had 300–400 members before 1297, over 1,100 by 1300 (about 1% of the people: Lane 1973, p. 112) and at most
+2,746 after 1506 [2nd: Wikipedia "Great Council of Venice"].
+
+**Officers and degree-holders.** England 1688: 5,000 families each of greater and lesser office-holders, 10,000 in
+law, 2,000 greater and 8,000 lesser merchants by sea (King) [read helper]. France: about 70,000 venal offices in the
+1700s (Doyle) [snippet]; the 46,000 often given for 1665 was not verified. China: about 500,000 licentiates c. 1600,
+one per 300 people (Elman, §2.5); about 1.1 million gentry in 1850 and 1.5 million in 1900 (Fairbank) [2nd].
+
+**Military households.** Mughal India: 1,823 *mansabdars* commanding at least 141,053 troopers in 1595; under
+Aurangzeb 6,992 holding assignments (*jagirs*) and 7,457 paid in cash; holders of rank 1,000 or more 437 under Shah
+Jahan, 486 in 1658–78 and 575 in 1679–1707; they took about 80% of assessed revenue; hereditary-service families held
+44–47% of the high ranks [2nd: Wikipedia "Mansabdar", citing Richards 1993 and Athar Ali 1966]. Mamluk Egypt: about
+10,000 mamluks c. 1293, 2,000 in 1316; Barquq brought about 5,000 Circassians [2nd: Wikipedia, citing Levanoni].
+Ottomans: about 10% of people tax-exempt (*askeri*) by Barkan's rule of thumb; 36% of households in Ayntab in 1697 and
+33–36% in Bursa were askeri; 11,203 timar-holding cavalry and 384 holders of larger fiefs in Rumelia in 1533 [all
+snippets]; a timar yielded under 20,000 akçe a year [2nd].
+
+### 6.2 Who held something a ruler had to bargain for
+
+| Place, date | Holders | Out of | Source |
+|---|---|---|---|
+| England 1688 | 160 lords with seats | 511,586 families | King |
+| Poland-Lithuania | 30–40 magnates of political weight among 200–300 | about a million szlachta | [2nd] |
+| Hungary c. 1490 | about 30 families owning over a quarter of the kingdom, 55 more owning a tenth; 12,000–13,000 one-plot nobles with no tenants | | [2nd] |
+| Hungary 1784 | almost 90% of nobles poor; over half of noble families ennobled after 1550 | | [2nd] |
+| Sweden | nobles held 20% of arable land in 1550, 65% in 1658, 33–40% after the reduction of 1680 | under 0.5% of people | Bengtsson et al. |
+| Florence 1427 | 137 households with 30% of assessed wealth | 9,780 | catasto |
+| Castile c. 1600 | about 100 titled nobles; eight Valencian magnates took 20% of Valencia's farm revenue (1609) | | Bennassar |
+| Mughal India | 575 nobles of rank 1,000+ | about 14,450 mansabdars | [2nd] |
+| Poland 1791 | landless szlachta excluded from the dietines | | [2nd] |
+
+**Reading** [calc and inference]. Legal elites ran from under 0.5% of people (Sweden) through 1–3% (England, France,
+most of western Europe) and about 4.5% of men (Hungary) to 6–15% (Poland, northern Castile). Everywhere the men a
+ruler bargained with one by one were a few dozen to a few hundred families per realm, and the large nobilities were
+mostly poor. Two tiers follow from the evidence: an inner set with stakes and voices (hundreds per realm), and a
+broad elite whose size depends on region and law (thousands to hundreds of thousands per realm).
+
 ## Gaps
 
 - Easterly and Pennings's published version was not compared with the working paper.
