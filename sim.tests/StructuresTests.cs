@@ -295,4 +295,33 @@ public class StructuresTests
         Run(c, 400);
         Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(c.State));
     }
+
+    /// <summary>
+    /// A save from before the structures (format 9 on main): its countries still carry <c>Aggressiveness</c> and
+    /// <c>Builder</c> and it has no <c>Structures</c>. It loads; the temperaments are ignored and the structures start
+    /// from the loaded state as a new game starts them, and the game runs on with its invariants clean.
+    /// </summary>
+    [Fact]
+    public void ASaveFromBeforeTheStructuresLoadsAndRunsOn()
+    {
+        var a = Simulation.NewGame(w.Data, 2);
+        Run(a, 200);
+        var node = System.Text.Json.Nodes.JsonNode.Parse(SaveGame.Serialize(a))!;
+        var state = node["State"]!.AsObject();
+        Assert.True(state.Remove("Structures"));
+        foreach (var c in state["Countries"]!.AsArray()) { c!["Aggressiveness"] = 1.3; c["Builder"] = 0.7; }
+        var old = SaveGame.Load(w.Data, node.ToJsonString(), out var warnings);
+        Assert.Empty(warnings);
+        Assert.Equal(old.State.Countries.Count, old.State.Structures.Countries.Count);
+        Assert.Equal(old.State.Provinces.Length, old.State.Structures.Land.Length);
+        Assert.Contains(old.State.Countries, c => c.Alive && old.Pressure(c.Id, PressureKind.Elite) > 0);
+        Assert.DoesNotContain("Aggressiveness", SaveGame.Serialize(old));
+        Run(old, 400);
+        Assert.Empty(old.CheckInvariants());
+        // A save of this version holds its structures and resumes exactly.
+        var b = SaveGame.Load(w.Data, SaveGame.Serialize(a), out _);
+        Run(a, 100);
+        Run(b, 100);
+        Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));
+    }
 }

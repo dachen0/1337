@@ -108,6 +108,7 @@ public static class SaveGame
             warnings.Add($"Saved with mods [{string.Join(", ", st.Mods)}], now running [{string.Join(", ", data.ModIds)}].");
         var sim = new Simulation(data, st);
         sim.MigrateStartClaims(); // older saves: opening claims written as cessions become recorded claims (ProvinceClaims.cs)
+        sim.MigrateStructures(); // saves from before the structures: pressures and institutions start from the loaded state (Pressures.cs)
         st.Version = FormatVersion; // an older save is a game of this format from here on
         return sim;
     }

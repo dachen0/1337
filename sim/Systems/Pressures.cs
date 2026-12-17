@@ -133,6 +133,16 @@ public sealed partial class Simulation
             if (State.Countries[c].Alive) StructuresOf(c).WarParty = WarPartyOf(c).Party;
     }
 
+    /// <summary>
+    /// A save from before the structures has none of their state: they start as a new game starts them, from the loaded
+    /// state (SaveGame.Load). Its <c>Aggressiveness</c> and <c>Builder</c> are not read (saves ignore unknown fields).
+    /// </summary>
+    internal void MigrateStructures()
+    {
+        if (State.Structures.Countries.Count > 0) return;
+        InitStructures();
+    }
+
     /// <summary>1 January: pressures, institutions, the war party, the ledger's series.</summary>
     void YearlyStructures()
     {
