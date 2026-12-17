@@ -21,7 +21,7 @@ public sealed record DeclareWarCmd(int Country, int Target, WarAimKind? Aim = nu
 /// either side it is a separate peace that takes only the junior out.
 /// </summary>
 public sealed record OfferPeaceCmd(int Country, int WarId, int Beneficiary, int[] Provinces, double Gold,
-    int TributeYears = 0, bool Homage = false, bool Humble = false, int To = -1) : Command(Country);
+    int TributeYears = 0, bool Homage = false, bool Humble = false, int To = -1, double Promised = 0) : Command(Country);
 public sealed record RespondPeaceCmd(int Country, int OfferId, bool Accept) : Command(Country);
 public sealed record ProposeAllianceCmd(int Country, int Target, AllianceKind Kind) : Command(Country);
 public sealed record BreakAllianceCmd(int Country, int Target) : Command(Country);
@@ -134,6 +134,7 @@ public sealed partial class Simulation
             WagesCommand w => DoWages(w),
             SuccessionCommand s => DoSuccession(s),
             CourtCommand c => DoCourt(c),
+            FrontierCommand f => DoFrontier(f), // frontiers (Founding.cs)
             _ => CommandResult.Fail("Unknown command"),
         };
     }
@@ -254,8 +255,8 @@ public sealed partial class Simulation
         return CommandResult.Done();
     }
 
-    static PeaceTerms TermsOf(OfferPeaceCmd o) => new(o.Beneficiary, o.Provinces, o.Gold, o.TributeYears, o.Homage, o.Humble);
-    static PeaceTerms TermsOf(PeaceOffer o) => new(o.Beneficiary, o.Provinces, o.Gold, o.TributeYears, o.Homage, o.Humble);
+    static PeaceTerms TermsOf(OfferPeaceCmd o) => new(o.Beneficiary, o.Provinces, o.Gold, o.TributeYears, o.Homage, o.Humble, o.Promised);
+    static PeaceTerms TermsOf(PeaceOffer o) => new(o.Beneficiary, o.Provinces, o.Gold, o.TributeYears, o.Homage, o.Humble, o.Promised);
 
     CommandResult DoOfferPeace(OfferPeaceCmd o)
     {
@@ -278,6 +279,7 @@ public sealed partial class Simulation
             {
                 Id = State.NextOfferId++, WarId = w.Id, From = o.Country, To = receiver, Beneficiary = o.Beneficiary,
                 Provinces = o.Provinces.ToList(), Gold = o.Gold, TributeYears = o.TributeYears, Homage = o.Homage, Humble = o.Humble, Day = State.Day,
+                Promised = o.Promised,
             };
             State.Offers.Add(offer);
             DiplomacyVersion++;
@@ -319,6 +321,8 @@ public sealed partial class Simulation
         // The situation may have changed since the offer was made.
         int giver = offer.Beneficiary == offer.From ? offer.To : offer.From;
         var t = TermsOf(offer) with { Gold = Math.Min(offer.Gold, Math.Max(0, State.Countries[giver].Treasury)) };
+        // Court step 4: gold the giver no longer holds is promised for the term instead (where promises are in force).
+        if (PaymentPromisesOn && offer.Gold - t.Gold > 0.5) t = t with { Promised = t.Promised + Math.Floor(offer.Gold - t.Gold) };
         var why = CannotOfferPeace(offer.From, w, offer.To, t);
         if (why != null) return CommandResult.Fail("The offer is no longer valid: " + why);
         BusinessAnsweredDirectly(r.Country, PeaceOfferKind.Key, offer.Id, accept: true);

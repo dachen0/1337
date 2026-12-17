@@ -1,0 +1,2 @@
+// Production stage P1 on (sim/Systems/Production.cs; docs/design/production.md §14 P1): crops by farming system.
+{ "production_crops": true }

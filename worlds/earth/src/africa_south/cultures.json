@@ -1,15 +1,15 @@
 // AFRICA_SOUTH gazetteer for 1 January 1337: Africa from 10 N to 35 S (the Guinea coast and forest, the savanna to the Nile south of 10 N, the Ethiopian highlands and the Horn south of 10 N, the Swahili coast and islands, Madagascar, the Great Lakes, the Congo basin, the Zambezi and the plateau, and the south). Schema: docs/design/earth.md, docs/design/orders.md.
 // Written from general historical knowledge and cited reference works; see NOTES.md. Most of this region had no written record in 1337: archaeology and later tradition carry the weight, and the notes say which.
 [
-  {"id": "malinke", "name": "Malinke (Mandinka)", "group": "mande", "color": "#c86438"},
-  {"id": "dyula", "name": "Dyula and Wangara traders", "group": "mande", "color": "#d88a58"},
-  {"id": "gur", "name": "Gurunsi, Gurma and Bwa", "group": "gur_voltaic", "color": "#985040"},
+  {"id": "malinke", "name": "Malinke (Mandinka)", "group": "mande", "color": "#c86438", "home": "south"},
+  {"id": "dyula", "name": "Dyula and Wangara traders", "group": "mande", "color": "#d88a58", "home": "south"},
+  {"id": "gur", "name": "Gurunsi, Gurma and Bwa", "group": "gur_voltaic", "color": "#985040", "home": "south"},
   {"id": "sara", "name": "Sara, Kara and Fertit peoples", "group": "nilo_saharan", "color": "#9c6c50"},
   {"id": "dinka", "name": "Dinka", "group": "nilo_saharan", "color": "#6c5040"},
   {"id": "plateau", "name": "Peoples of the Bauchi and Jos plateau", "group": "benue_congo", "color": "#a87860"},
-  {"id": "amhara", "name": "Amhara", "group": "ethiosemitic", "color": "#6c8cc0"},
-  {"id": "harla", "name": "Harla and Argobba", "group": "ethiosemitic", "color": "#8a8cb0"},
-  {"id": "afar", "name": "Afar", "group": "cushitic", "color": "#9c8c70"},
+  {"id": "amhara", "name": "Amhara", "group": "ethiosemitic", "color": "#6c8cc0", "home": "south"},
+  {"id": "harla", "name": "Harla and Argobba", "group": "ethiosemitic", "color": "#8a8cb0", "home": "south"},
+  {"id": "afar", "name": "Afar", "group": "cushitic", "color": "#9c8c70", "home": "south"},
   {"id": "somali", "name": "Somali", "group": "cushitic", "color": "#a89068"},
   {"id": "temne", "name": "Temne", "group": "atlantic", "color": "#bb825f"},
   {"id": "bullom", "name": "Bullom and Sherbro", "group": "atlantic", "color": "#946a4d"},

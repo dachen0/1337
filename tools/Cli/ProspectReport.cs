@@ -16,11 +16,17 @@ using Sim.Stats;
 ///     never considered.
 /// <c>--csv dir</c> writes decisions.csv, wars.csv and sweep.csv; <c>--examples n</c> prints the full evidence of n
 /// declared wars' prospects (the debug listing).
+/// Stage 2: <c>--arms present,once,prospect</c> runs each arm on every seed (present: the AI's choice by score with the
+/// lords' gate; once: the lords asked once, ai_lords_gate off; prospect: ai_war_reads_prospect on) and prints, per arm,
+/// the wars the decision starts that the forecast calls losing and the ones it declines that the forecast calls worth
+/// it, with outcomes, and the war rows (major wars a decade, years at war).
 /// </summary>
 static class ProspectReport
 {
     sealed class SeedRun
     {
+        public string Arm = "present";
+        public StatsResult Stats = null!;
         public ulong Seed;
         public ProspectCollector Log = null!;
         public Simulation Sim = null!;
@@ -39,15 +45,36 @@ static class ProspectReport
         int examples = opts.TryGetValue("examples", out var ex) ? int.Parse(ex) : 2;
         string? csv = opts.TryGetValue("csv", out var cv) ? cv : null;
 
-        var runs = new SeedRun[seeds.Count];
-        Parallel.For(0, seeds.Count, new ParallelOptions { MaxDegreeOfParallelism = parallel }, i =>
+        var arms = (opts.TryGetValue("arms", out var am) ? am : "present").Split(',', StringSplitOptions.RemoveEmptyEntries);
+        var jobs = arms.SelectMany(a => seeds.Select(sd => (Arm: a, Seed: sd))).ToList();
+        parallel = Math.Clamp(opts.TryGetValue("parallel", out var pa2) ? int.Parse(pa2) : Math.Min(jobs.Count, Environment.ProcessorCount), 1, Math.Max(1, jobs.Count));
+        var all = new SeedRun[jobs.Count];
+        Parallel.For(0, jobs.Count, new ParallelOptions { MaxDegreeOfParallelism = parallel }, i =>
         {
             var t = Stopwatch.StartNew();
-            var sim = Simulation.NewGame(data, seeds[i]);
+            var d = arms.Length == 1 && jobs[i].Arm == "present" ? data : load();
+            d.Defines.AiLordsGate = jobs[i].Arm == "present";
+            d.Defines.AiWarReadsProspect = jobs[i].Arm == "prospect";
+            var sim = Simulation.NewGame(d, jobs[i].Seed);
             var log = new ProspectCollector { SweepYears = sweep };
-            var r = StatsObserver.Run(sim, years * 365, new StatsCollector[] { log }, seed: seeds[i], parallel: parallel > 1);
-            runs[i] = new SeedRun { Seed = seeds[i], Log = log, Sim = sim, Hash = r.StateHash, Seconds = t.Elapsed.TotalSeconds };
+            var r = StatsObserver.Run(sim, years * 365, new StatsCollector[] { log, new WarCollector() }, seed: jobs[i].Seed, parallel: parallel > 1);
+            all[i] = new SeedRun { Arm = jobs[i].Arm, Seed = jobs[i].Seed, Log = log, Sim = sim, Stats = r, Hash = r.StateHash, Seconds = t.Elapsed.TotalSeconds };
         });
+        if (arms.Length > 1 || arms[0] != "present")
+        {
+            Console.WriteLine($"Conquest prospects, stage 2: {years} years, seeds {string.Join(",", seeds)}, arms {string.Join(",", arms)}, {data.Map.Count} provinces");
+            foreach (var arm in arms)
+            {
+                var ar = all.Where(x => x.Arm == arm).ToArray();
+                Console.WriteLine();
+                Console.WriteLine($"==== arm {arm} ====");
+                foreach (var r in ar) Console.WriteLine($"  seed {r.Seed}: {r.Log.Decisions.Count} decisions, {r.Log.Wars.Count(w => w.Decision != null)} wars declared by ConsiderWar; {r.Seconds:F0} s; hash {r.Hash}");
+                Stage2(Console.Out, ar);
+                Misses(Console.Out, ar);
+            }
+            return 0;
+        }
+        var runs = all;
 
         var o = Console.Out;
         o.WriteLine($"Conquest prospects beside the present AI's war targets: {years} years, seeds {string.Join(",", seeds)}, {data.Map.Count} provinces");
@@ -324,6 +351,91 @@ static class ProspectReport
         o.WriteLine($"    the realm never rolled ConsiderWar in that time: {worth.Count(e => !e.TakerConsidered)}; rolled but did not look at this neighbour: {worth.Count(e => e.TakerConsidered && !e.PairConsidered)};"
                     + $" looked and chose it: {worth.Count(e => e.PairChosen)}; looked, scored it and chose another or none: {worth.Count(e => e.PairScored && !e.PairChosen)};"
                     + $" looked and dropped it before scoring (odds, justification, truce): {worth.Count(e => e.PairConsidered && !e.PairScored)}");
+        o.WriteLine();
+    }
+
+    // ------------------------------------------------------------------ stage 2: the comparison
+
+    /// <summary>Did the taker fight this target within five years of the decision, and what came of it?</summary>
+    static ProspectCollector.WarRecord? LaterWar(SeedRun r, int day, int taker, int target) =>
+        r.Log.Wars.Where(w => w.Attacker == taker && w.Defender == target && w.Start >= day && w.Start <= day + 5 * 365).OrderBy(w => w.Start).FirstOrDefault();
+
+    /// <summary>Did the province change hands within five years (to the taker, or to anyone)?</summary>
+    static (bool ToTaker, bool ToOther) Moved(SeedRun r, int day, int taker, int province)
+    {
+        bool t = false, o = false;
+        foreach (var c in r.Sim.State.Diplomacy.Cessions)
+        {
+            if (c.Province != province || c.Day < day || c.Day > day + 5 * 365) continue;
+            if (c.To == taker) t = true; else o = true;
+        }
+        return (t, o);
+    }
+
+    static string Outcome(IEnumerable<ProspectCollector.WarRecord> ws)
+    {
+        var l = ws.ToList();
+        var done = l.Where(w => w.End >= 0).ToList();
+        return $"{l.Count,5} wars: land ceded to the attacker {Pct(done.Count(w => w.Ceded.Count > 0), done.Count)}, attackers won {Pct(done.Count(w => w.Outcome == WarResult.AttackersWon), done.Count)},"
+               + $" aim ever held whole {Pct(done.Count(w => w.DaysAllHeld > 0), done.Count)}, in straits {Pct(done.Count(w => w.StraitsMonths > 0), done.Count)},"
+               + $" median {Median(done.Select(w => (w.End - w.Start) / 30.0)):F0} months; land kept ten years {Pct(l.Count(w => w.Ceded.Count > 0 && w.Receipts.Count >= 120 && !w.Lost), l.Count(w => w.Ceded.Count > 0 && w.Receipts.Count >= 120))}";
+    }
+
+    static void Stage2(TextWriter o, SeedRun[] runs)
+    {
+        o.WriteLine("(d) The decisions against the forecast (stage 2: forces by source, money by who holds it)");
+        var wars = runs.SelectMany(r => r.Log.Wars.Where(w => w.Decision != null).Select(w => (r, w))).ToList();
+        bool Losing(ConquestProspect p) => p.Take.Verdict == ProspectVerdict.No;
+        bool Worth(ConquestProspect p) => p.Take.Verdict == ProspectVerdict.Yes && p.Keep.Verdict == ProspectVerdict.Yes && p.Worth.Verdict == ProspectVerdict.Yes;
+        o.WriteLine($"  Wars the decision starts: {wars.Count}");
+        o.WriteLine($"    the forecast calls them losing (take No): {Outcome(wars.Where(x => Losing(x.w.Candidate!.Prospect)).Select(x => x.w))}");
+        foreach (var g in wars.Where(x => Losing(x.w.Candidate!.Prospect)).GroupBy(x => x.w.Candidate!.Prospect.Take.Binding).OrderByDescending(g => g.Count()))
+            o.WriteLine($"      {g.Key,-16} {Outcome(g.Select(x => x.w))}");
+        o.WriteLine($"    takeable, doubtful:             {Outcome(wars.Where(x => x.w.Candidate!.Prospect.Take.Verdict == ProspectVerdict.Doubtful).Select(x => x.w))}");
+        o.WriteLine($"    takeable, yes:                  {Outcome(wars.Where(x => x.w.Candidate!.Prospect.Take.Verdict == ProspectVerdict.Yes).Select(x => x.w))}");
+        o.WriteLine($"    all three yes (worth it):       {Outcome(wars.Where(x => Worth(x.w.Candidate!.Prospect)).Select(x => x.w))}");
+
+        // Declined: targets the forecast calls worth it that the decision passed over.
+        var declined = new List<(SeedRun R, ProspectCollector.Decision D, ProspectCollector.Candidate C, string Why)>();
+        foreach (var r in runs)
+            foreach (var d in r.Log.Decisions)
+                foreach (var c in d.Candidates)
+                {
+                    if (!Worth(c.Prospect) || (c.Chosen && d.War != null)) continue;
+                    string why = c.Chosen ? (d.PutOff ? "chosen, put off: the lords would not follow" : "chosen, not declared")
+                        : double.IsNaN(c.Score) ? "dropped by the filters before scoring"
+                        : c.Score <= 0 ? "scored at or below zero"
+                        : d.Chosen != null ? "scored, another target chosen" : "scored, none chosen";
+                    declined.Add((r, d, c, why));
+                }
+        int puts = runs.Sum(r => r.Log.Decisions.Count(d => d.PutOff));
+        o.WriteLine($"  Targets the forecast calls worth it (take, keep and worth Yes) that the decision declined: {declined.Count} (decisions put off by the lords' gate, any target: {puts})");
+        foreach (var g in declined.GroupBy(x => x.Why).OrderByDescending(g => g.Count()))
+        {
+            var l = g.ToList();
+            int fought = 0, foughtLand = 0, toTaker = 0, toOther = 0, otherWar = 0, otherLand = 0, followed = 0;
+            foreach (var (r, d, c, _) in l)
+            {
+                if (d.Day + 5 * 365 > r.Log.EndDay) continue;
+                followed++;
+                var later = LaterWar(r, d.Day, d.Taker, c.Target);
+                if (later != null) { fought++; if (later.Ceded.Count > 0) foughtLand++; }
+                if (c.Provinces.Length > 0)
+                {
+                    var (t, oth) = Moved(r, d.Day, d.Taker, c.Provinces[0]);
+                    if (t) toTaker++;
+                    if (oth) toOther++;
+                }
+                if (d.War != null) { otherWar++; if (d.War.Ceded.Count > 0) otherLand++; }
+            }
+            o.WriteLine($"    {g.Key,-46} {l.Count,6}; followed five years {followed}: the taker fought this target {Pct(fought, followed)} (took land {foughtLand}),"
+                        + $" the province went to the taker {Pct(toTaker, followed)}, to another {Pct(toOther, followed)}; the war declared instead {otherWar} (took land {otherLand})");
+        }
+
+        // The war rows (WarCollector, as the plausibility harness reports them).
+        double M(string id) => Median(runs.Select(r => r.Stats.Metrics.TryGetValue(id, out var m) && m.Value is double v ? v : double.NaN));
+        o.WriteLine($"  Major wars a decade {M("war.wars_per_decade_major"):F2}, minor {M("war.wars_per_decade_minor"):F2}, all {M("war.wars_per_country_decade"):F2};"
+                    + $" years at war, majors {M("war.at_war_share_major"):P0}, minors {M("war.at_war_share_minor"):P0}; land changed hands a decade {M("war.provinces_changed_per_decade"):P1} (medians over seeds)");
         o.WriteLine();
     }
 

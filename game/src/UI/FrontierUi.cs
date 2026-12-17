@@ -1,12 +1,15 @@
 using Godot;
 using Sim;
+using Sim.State;
 
 namespace Game;
 
 /// <summary>
-/// The frontier shadow in the UI (docs/design/frontiers.md §9, §12 item 0), read-only: the "Presence" map mode (each
-/// realm's reach by channel, or the class of its frontiers) with a bar that picks which, and a province section with the
-/// reach of each channel, its source, and the province's frontier edges with their exposure terms.
+/// The frontiers in the UI (docs/design/frontiers.md §9, §12 items 0 and 1). The shadow, read-only: the "Presence" map
+/// mode (each realm's reach by channel, or the class of its frontiers) with a bar that picks which, and a province
+/// section with the reach of each channel, its source, and the province's frontier edges with their exposure terms.
+/// Claims and unheld land (stage 1): the "Unheld land" map mode, and a province section with the claims on unheld land,
+/// foundings under way, the player's founding account with its button, the neighbours' accounts, and a post's men.
 /// </summary>
 public static class FrontierUi
 {
@@ -24,6 +27,23 @@ public static class FrontierUi
             RepaintEveryDays = 30,
             Legend = x => Legend(x.Sim),
             Picker = () => new PresenceBar(),
+        });
+        r.MapMode(new MapModeSpec
+        {
+            Id = "Unheld", Label = "Unheld land", Group = MapGroups.Realm, Order = 175,
+            Tip = "Land nobody holds, who claims it, where a founding party is building a post, and the posts founded (in their " +
+                  "holder's colour). A realm takes unheld land only by founding a post there.",
+            Color = (x, p) => UnheldColor(x.Sim, p),
+            RepaintKey = s => ((long)s.OwnerVersion << 32) + ((long)s.DiplomacyVersion << 8) + s.Foundings.Count,
+            RepaintEveryDays = 30,
+            Legend = x => UnheldLegend(),
+        });
+        r.Section(new SectionSpec
+        {
+            Id = "unheld", Tab = Tabs.Overview, Order = 150,
+            Visible = x => x.Sim.Unheld(x.Id) || x.Sim.PostAt(x.Id) != null,
+            Signature = x => ((long)x.Sim.OwnerVersion << 32) + ((long)x.Sim.DiplomacyVersion << 8) + x.Sim.Foundings.Count + (x.Sim.State.Day / 30 << 4),
+            Build = (body, x) => UnheldRows(body, x.Sim, x.Id, x.Player),
         });
         r.Section(new SectionSpec
         {
@@ -94,6 +114,90 @@ public static class FrontierUi
         };
         return LegendSpec.Scale($"{Simulation.ChannelName(Channel)} reach (each realm in its colour)", t => Paper.Lerp(new Color(0.35f, 0.30f, 0.25f), (float)t),
             "beyond reach", "at the source", note + " Paper: beyond reach.");
+    }
+
+    // ------------------------------------------------------------------ unheld land (stage 1)
+
+    static readonly Color Sand = new(0.90f, 0.84f, 0.66f), Claimed = new(0.86f, 0.62f, 0.32f), Building = new(0.96f, 0.80f, 0.20f),
+        Faded = new(0.78f, 0.78f, 0.76f), PostInk = new(0.30f, 0.45f, 0.30f);
+
+    static LegendSpec UnheldLegend()
+    {
+        var l = LegendSpec.Keys("Unheld land", (Sand, "nobody's"), (Claimed, "nobody's, claimed"), (Building, "a post being built"),
+            (Faded, "held (faded, in its holder's colour)"), (PostInk, "a post founded (its holder's colour)"));
+        l.Note = "Possession arises only from a post founded there: men who set out paid, build in a season and stay. A claim on " +
+                 "unheld land is a record and takes nothing.";
+        return l;
+    }
+
+    static Color UnheldColor(Simulation s, int p)
+    {
+        var ps = s.State.Provinces[p];
+        if (ps.Owner >= 0)
+        {
+            var own = Ui.Rgb(s.C(ps.Owner).Color);
+            return s.PostAt(p) != null ? own : Faded.Lerp(own, 0.25f);
+        }
+        if (s.Map.Provinces[p].Impassable) return MapView.Unowned;
+        if (s.FoundingAt(p) != null) return Building;
+        return s.RecordedClaimsOn(p).Any() ? Claimed : Sand;
+    }
+
+    static void UnheldRows(VBoxContainer body, Simulation sim, int p, int player)
+    {
+        var ps = sim.State.Provinces[p];
+        if (sim.PostAt(p) is { } post)
+        {
+            body.AddChild(Widgets.Header("Post"));
+            body.AddChild(Ui.Text($"{post.Men:N0} men of {sim.CountryName(post.Holder)} since {new Date(post.Founded).Year}, paid {Ui.F(post.Men * post.PayPerMan, 2)} a month " +
+                                  $"({Ui.F(post.PayPerMan * 1000, 1)} per 1,000) from the treasury.", 13, null,
+                "A post founded in unheld country (frontiers stage 1). The men stay and are paid each month; stage 2 adds their " +
+                "supply, health, stores and the post's account.", 360));
+            foreach (var c in sim.RecordedClaimsOn(p))
+                body.AddChild(Ui.Text($"Claim of {sim.CountryName(c.Claimant)}: {sim.ClaimProvenance(c)}", 13, Ui.Dim, width: 360));
+            return;
+        }
+        body.AddChild(Widgets.Header("Unheld land"));
+        body.AddChild(Ui.Text($"Nobody holds this land; {Ui.F(sim.TotalPop(p), 1)}k people live here. No one collects, levies or judges, " +
+                              "and a realm takes it only by founding a post here.", 13, Ui.Dim, width: 360));
+        foreach (var c in sim.RecordedClaimsOn(p))
+            body.AddChild(Ui.Text($"Claimed by {sim.CountryName(c.Claimant)}: {sim.ClaimProvenance(c)}", 13, null,
+                "A claim on unheld land is a record: it takes nothing and justifies no war, since nobody holds the land. It " +
+                "counts against whoever founds a post here.", 360));
+        if (sim.FoundingAt(p) is { } f)
+        {
+            body.AddChild(Ui.Text($"Men of {sim.CountryName(f.Country)} are building a post: {f.Men:N0} men from {sim.ProvinceName(f.From)}, " +
+                                  $"{(sim.State.Day < f.Arrives ? $"arriving {new Date(f.Arrives)}" : "at work")}; it should stand on {new Date(f.Done)}.", 13, Ui.Gold, width: 360));
+            return;
+        }
+        // The realms next to it, the player's first, each with its account.
+        var realms = new SortedSet<int>();
+        foreach (int n in sim.Map.Provinces[p].Neighbors)
+            if (!sim.Map.Provinces[n].Sea && sim.State.Provinces[n].Owner >= 0) realms.Add(sim.State.Provinces[n].Owner);
+        if (!sim.FrontiersOn || realms.Count == 0) return;
+        if (player >= 0 && realms.Contains(player))
+        {
+            var a = sim.FoundingAccountFor(player, p);
+            var b = sim.FoundingBreakdown(a);
+            string tip = b.Format("A post here, over " + a.Horizon + " years", a.Net, 1);
+            body.AddChild(Ui.Text($"Our account for a post here: {(a.Net >= 0 ? "+" : "")}{Ui.F(a.Net, 1)} gold over {a.Horizon} years " +
+                                  $"(receipts {Ui.F(a.Receipts, 2)} a month, the post {Ui.F(a.PostPay, 2)} a month)", 13, a.Net > 0 ? Ui.Good : Ui.Bad, tip, 360));
+            body.AddChild(Ui.Btn($"Found a post ({a.Men:N0} men, {Ui.F(a.OneOff, 1)}g now)", () => Main.I.Do(new FoundPostCmd(player, p)),
+                a.Cannot ?? $"{a.Men:N0} men set out from {sim.ProvinceName(a.From)}, paid for {Ui.F(a.MarchDays, 0)} days' march and {Ui.F(a.WorkDays, 0)} days' work; " +
+                             $"the land is ours when the post stands, and the men stay at {Ui.F(a.PostPay, 2)} a month.\n\n" + tip, a.Cannot != null));
+        }
+        var others = realms.Where(r => r != player).ToList();
+        if (others.Count == 0) return;
+        body.AddChild(Ui.Text("Next to it (each court founds once a year, at peace, where its account is positive):", 13, Ui.Dim, width: 360));
+        var grid = Widgets.Grid(2);
+        foreach (int r in others.Take(6))
+        {
+            var a = sim.FoundingAccountFor(r, p);
+            string tip = sim.FoundingBreakdown(a).Format($"{sim.CountryName(r)}: a post here", a.Net, 1) + (a.Cannot != null ? $"\nCannot now: {a.Cannot}" : "");
+            grid.AddChild(Ui.Text(sim.CountryName(r), 0, null, tip));
+            grid.AddChild(Ui.Text($"{(a.Net >= 0 ? "+" : "")}{Ui.F(a.Net, 1)}", 0, a.Net > 0 && a.Cannot == null ? Ui.Gold : Ui.Dim, tip));
+        }
+        body.AddChild(grid);
     }
 
     // ------------------------------------------------------------------ the province section

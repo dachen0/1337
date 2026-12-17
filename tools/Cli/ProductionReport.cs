@@ -1,0 +1,234 @@
+using System.Globalization;
+using Sim;
+using Sim.Data;
+
+/// <summary>
+/// Production (docs/design/production.md, stage P1: crops by farming system) for the CLI. `production [--world earth]
+/// [--mods production_crops_on] [--seed 1] [--years 0] [--every 10]` prints, at the start and every few years: by
+/// region the people, crop hands, arable, days against custom, yields a hectare and a day, seed against gross and the
+/// ration eaten; the farming systems in use; and England (on the earth map) as the measured case.
+/// </summary>
+static class ProductionReport
+{
+    public static int Command(Dictionary<string, string> opts, Func<GameData> load)
+    {
+        var data = load();
+        int seed = opts.TryGetValue("seed", out var s) ? int.Parse(s) : 1;
+        int years = opts.TryGetValue("years", out var y) ? int.Parse(y) : 0;
+        int every = opts.TryGetValue("every", out var e) ? int.Parse(e) : 10;
+        var sim = Simulation.NewGame(data, (ulong)seed);
+        Console.WriteLine($"Production P1 {(sim.ProductionCropsOn ? "on" : "off")}; settlement {(sim.SettlementOn ? "on" : "off")}; seed {seed}");
+        Assignment(sim);
+        Report(sim);
+        int start = sim.Date.Year;
+        if (opts.TryGetValue("trace", out var tr)) { Trace(sim, tr, years); return 0; }
+        var (names, of) = PopAccountReport.Regions(sim);
+        var first = new double[names.Length + 1, 4]; // ration × people, people over the first ten years, then the first year (England last)
+        int firstMonths = 0;
+        int eng = sim.State.Countries.FindIndex(c => c.Tag == "ENG");
+        if (sim.ProductionCropsOn) ClassChecks(sim);
+        // The land's food a head in a normal year at the start (net of seed): the 1337 ration the land gives, whatever
+        // the first harvest's weather draws.
+        var normal = new double[names.Length + 1, 2];
+        for (int p = 0; p < sim.Map.Count; p++)
+        {
+            if (sim.Map.Provinces[p].Sea) continue;
+            double pop = sim.TotalPop(p), food = sim.State.Provinces[p].NormalHarvest;
+            normal[of[p], 0] += food; normal[of[p], 1] += pop;
+            if (eng >= 0 && sim.State.Provinces[p].Owner == eng && sim.Latitude(p) <= 55.8) { normal[names.Length, 0] += food; normal[names.Length, 1] += pop; }
+        }
+        for (int k = 1; k <= years; k++)
+        {
+            int target = start + k;
+            while (sim.Date.Year < target)
+            {
+                sim.Tick();
+                if (!sim.Date.IsFirstOfMonth || sim.Date.Year >= start + 10 && !(sim.Date.Year == start + 10 && sim.Date.Month == 1)) continue;
+                bool y1 = sim.Date.Year == start || sim.Date.Year == start + 1 && sim.Date.Month == 1;
+                if (y1) firstMonths++;
+                for (int p = 0; p < sim.Map.Count; p++)
+                {
+                    if (sim.Map.Provinces[p].Sea) continue;
+                    double pop = sim.TotalPop(p), r = sim.State.Provinces[p].Ration;
+                    first[of[p], 0] += r * pop; first[of[p], 1] += pop;
+                    if (y1) { first[of[p], 2] += r * pop; first[of[p], 3] += pop; }
+                    if (eng >= 0 && sim.State.Provinces[p].Owner == eng && sim.Latitude(p) <= 55.8)
+                    {
+                        first[names.Length, 0] += r * pop; first[names.Length, 1] += pop;
+                        if (y1) { first[names.Length, 2] += r * pop; first[names.Length, 3] += pop; }
+                    }
+                }
+            }
+            if (k % every == 0 || k == years) { Console.WriteLine(); Report(sim); }
+        }
+        if (years > 0)
+        {
+            Console.WriteLine();
+            int last = Math.Min(start + years, start + 10) - 1;
+            Console.WriteLine($"Wrong if (design §14 P1): the 1337 ration a head (England's 0.9–1.4; a region over a million people below 1.0 or above 1.8):");
+            Console.WriteLine($"  judged on the rations eaten, mean of the months to {last} (the weather averaged); beside, those eaten in {start} (one draw of");
+            Console.WriteLine($"  the weather) and the land's own food a head in a normal year at the start (before trade, net of seed)");
+            for (int r = 0; r <= names.Length; r++)
+            {
+                if (first[r, 1] <= 0 || first[r, 3] <= 0 || normal[r, 1] <= 0) continue;
+                double n0 = normal[r, 0] / normal[r, 1], m = first[r, 2] / first[r, 3], ten = first[r, 0] / first[r, 1], people = normal[r, 1];
+                bool england = r == names.Length;
+                bool Out(double x) => england ? x < 0.9 || x > 1.4 : people > 1000 && (x < 1.0 || x > 1.8);
+                Console.WriteLine($"  {(england ? "England (ENG, south of 55.8°)" : names[r]),-28} {F(people, 0),8}k  to {last}: {F(ten, 2)}{(Out(ten) ? " WRONG" : "     ")}   in {start}: {F(m, 2)}{(Out(m) ? " (outside)" : "")}   land's normal: {F(n0, 2)}{(Out(n0) ? " (outside)" : "")}");
+            }
+        }
+        return 0;
+    }
+
+    /// <summary>The crop classes' wrong-if conditions in a normal year at the start (design §14 P1).</summary>
+    static void ClassChecks(Simulation sim)
+    {
+        double hands = 0, below = 0, above = 0, seedHigh = 0, overFloor = 0;
+        double paddyG = 0, paddyA = 0, dryG = 0, dryA = 0;
+        var worst = new List<(double Ratio, string What)>();
+        for (int p = 0; p < sim.Map.Count; p++)
+        {
+            if (sim.Map.Provinces[p].Sea) continue;
+            foreach (var c in sim.CropClasses(p))
+            {
+                if (c.Gross <= 0 || c.Area <= 0) continue;
+                var s = c.System;
+                hands += c.Hands;
+                double y = Simulation.RangeYield(c); // at the system's own husbandry: know-how moves yields off the 1337 evidence
+                if (s.LevelRange.Length == 2 && y < s.LevelRange[0]) { below += c.Hands; worst.Add((y / s.LevelRange[0], $"{sim.ProvinceName(p)} {s.Id} {F(y, 2)}/ha (u {F(c.U, 2)}, climate {F(c.Climate, 2)}, technique {F(c.Technique, 2)})")); }
+                if (s.LevelRange.Length == 2 && y > s.LevelRange[1]) above += c.Hands;
+                if (c.Seed > 0.4 * c.Gross || c.SeedNeed > 0.4 * c.Gross) seedHigh += c.Hands;
+                double normalDay = c.Level * c.Climate * c.Soil * c.Technique / Math.Max(1e-9, c.Days);
+                if (c.OutputPerDay > s.FloorOutput * normalDay * (1 + 1e-9)) overFloor += c.Hands;
+                if (s.Water == "paddy") { paddyG += c.Gross; paddyA += c.Area; }
+                else if (s.Id.StartsWith("dry_grain", StringComparison.Ordinal)) { dryG += c.Gross; dryA += c.Area; }
+            }
+        }
+        string Share(double x) => hands > 0 ? $"{F(100 * x / hands, 1)}% of crop hands" : "-";
+        Console.WriteLine($"Wrong if (design §14 P1), the crop classes in a normal year at the start:");
+        Console.WriteLine($"  yield a hectare (at technique 1) below the system's range: {Share(below)}; above: {Share(above)}");
+        foreach (var (_, what) in worst.OrderBy(x => x.Ratio).Take(5)) Console.WriteLine($"    {what}");
+        Console.WriteLine($"  seed above 40% of gross: {Share(seedHigh)}");
+        Console.WriteLine($"  output a day above the floor's bound (floor_output × the system's normal): {Share(overFloor)}");
+        Console.WriteLine($"  rice a hectare {(paddyA > 0 ? F(paddyG / paddyA, 2) : "-")} against dry grain {(dryA > 0 ? F(dryG / dryA, 2) : "-")}{(paddyA > 0 && dryA > 0 && paddyG / paddyA < dryG / dryA ? "  WRONG" : "")}");
+    }
+
+    /// <summary>--trace: month by month for the lowest-sown provinces after a year (or the given index): seed, sown, food, ration.</summary>
+    static void Trace(Simulation sim, string which, int years)
+    {
+        var picks = new List<int>();
+        if (which != "true") picks.Add(int.Parse(which));
+        else
+        {
+            var probe = SaveGame.Load(sim.Data, SaveGame.Serialize(sim), out _);
+            for (int i = 0; i < 400; i++) probe.Tick();
+            picks.AddRange(Enumerable.Range(0, probe.Map.Count).Where(p => !probe.Map.Provinces[p].Sea && probe.TotalPop(p) > 1)
+                .OrderBy(p => probe.State.Production!.Sown[p]).Take(3));
+        }
+        foreach (int p in picks)
+        {
+            Console.WriteLine($"province {p} {sim.ProvinceName(p)}: {sim.MainFarmingSystem(p).Id}, harvest month {sim.HarvestMonth(p)}, sowing {sim.SowingMonth(p)}, climate {sim.ClimateOf(p)}, land factor {F(sim.LandFactor(p), 3)}, arable {F(sim.State.Settlement?.Arable[p] ?? 0, 1)} kha");
+            var j = sim.Jobs(p);
+            for (int i = 0; i < j.Slots.Length; i++)
+                Console.WriteLine($"   slot {j.Slots[i].Source,-20} {j.Slots[i].Origin,-10} food {F(j.Slots[i].Food, 2)} count {F(j.Slots[i].Count, 2)} filled {F(j.Filled[i], 2)}");
+            foreach (var c in sim.CropClasses(p))
+                Console.WriteLine($"   class {c.System.Id}: area {F(c.Area, 2)} hands {F(c.Hands, 2)} u {F(c.U, 2)} gross {F(c.Gross, 2)} seed {F(c.Seed, 2)} net {F(c.Net, 2)}");
+        }
+        Console.WriteLine("date        prov  seed     sown  food     stores  ration  harvested  normal  pop");
+        int end = sim.Date.Year + Math.Max(1, years);
+        while (sim.Date.Year < end)
+        {
+            sim.Tick();
+            if (!sim.Date.IsFirstOfMonth) continue;
+            foreach (int p in picks)
+            {
+                var ps = sim.State.Provinces[p];
+                Console.WriteLine($"{sim.Date}  {p,5} {F(sim.SeedStock(p), 2),7} {F(sim.State.Production?.Sown[p] ?? 0, 2),5} {F(ps.Food, 2),8} {F(ps.Stores, 2),7} {F(ps.Ration, 2),6} {F(ps.Harvested, 2),9} {F(ps.NormalHarvest, 2),7} {F(sim.TotalPop(p), 2),6}");
+            }
+        }
+    }
+
+    /// <summary>The world's farming map against geography's assignment: ids the data lacks, and where the two differ.</summary>
+    static void Assignment(Simulation sim)
+    {
+        var data = sim.Data;
+        var land = Enumerable.Range(0, sim.Map.Count).Where(p => !sim.Map.Provinces[p].Sea && !sim.Map.Provinces[p].Impassable).ToList();
+        var main = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        foreach (int p in land) { string id = sim.MainFarmingSystem(p).Id; main[id] = main.GetValueOrDefault(id) + 1; }
+        Console.WriteLine($"Farming systems of {land.Count} land provinces: " + string.Join(", ", main.Select(kv => $"{kv.Key} {kv.Value}")));
+        if (data.FarmingOverride.Count == 0 && data.FarmingUnknown.Count == 0) { Console.WriteLine("  (no world farming map: all from geography)"); return; }
+        Console.WriteLine($"  the world's farming map names {data.FarmingOverride.Count} provinces; the rest from geography");
+        foreach (var (id, n) in data.FarmingUnknown)
+            Console.WriteLine($"  not in common/farming: '{id}' ({n} provinces, left to geography)");
+        var pairs = new Dictionary<(string World, string Geo), int>();
+        int same = 0;
+        foreach (var (p, si) in data.FarmingOverride)
+        {
+            string wid = data.FarmingSystems[si].Id, gid = sim.FarmingFromGeography(p).Id;
+            if (wid == gid) { same++; continue; }
+            pairs[(wid, gid)] = pairs.GetValueOrDefault((wid, gid)) + 1;
+        }
+        Console.WriteLine($"  geography agrees with the world's map in {same} of {data.FarmingOverride.Count}; where they differ (world ← geography):");
+        foreach (var ((wid, gid), n) in pairs.OrderByDescending(kv => kv.Value).Take(25))
+            Console.WriteLine($"    {wid,-24} ← {gid,-26} {n,5}");
+    }
+
+    static string F(double v, int d = 2) => v.ToString("F" + d, CultureInfo.InvariantCulture);
+
+    static void Report(Simulation sim)
+    {
+        var (names, of) = PopAccountReport.Regions(sim);
+        int nr = names.Length;
+        // people, crop hands, arable, worth × sown × custom days, days worked, -, gross, seed, eaten, land food hands, land food (normal), class area
+        var acc = new double[nr + 2, 16]; // regions, England, the world; 15: pasture
+        int eng = sim.State.Countries.FindIndex(c => c.Tag == "ENG");
+        var systems = new SortedDictionary<string, double[]>();
+        for (int p = 0; p < sim.Map.Count; p++)
+        {
+            if (sim.Map.Provinces[p].Sea) continue;
+            double pop = sim.TotalPop(p);
+            int r = of[p];
+            bool england = eng >= 0 && sim.State.Provinces[p].Owner == eng && sim.Latitude(p) <= 55.8;
+            void Add(int i, double v) { acc[r, i] += v; acc[nr + 1, i] += v; if (england) acc[nr, i] += v; }
+            Add(0, pop);
+            Add(8, sim.RationPerHead(p) * pop);
+            var j = sim.Jobs(p);
+            for (int i = 0; i < j.Slots.Length; i++)
+                if (j.Slots[i].Origin == JobOrigin.Land && j.Slots[i].Food > 0) Add(9, j.Filled[i]);
+            Add(10, sim.NormalHarvestOf(p));
+            Add(2, sim.State.Settlement?.Arable[p] ?? 0);
+            Add(15, sim.State.Settlement?.Pasture[p] ?? 0);
+            Add(13, sim.SeedStock(p));
+            Add(14, sim.State.Provinces[p].FamineDeathsLastYear);
+            if (!sim.ProductionCropsOn) continue;
+            foreach (var c in sim.CropClasses(p))
+            {
+                Add(1, c.Hands);
+                Add(3, c.Worth * c.Sown * c.Days);
+                Add(4, c.LabourDays);
+                Add(6, c.Gross);
+                Add(7, c.Seed);
+                Add(11, c.Area);
+                Add(12, c.Area * c.Sown);
+                string key = $"{c.System.Id} ({GameData.FarmingWaterClasses[Math.Max(0, c.Water)]})";
+                if (!systems.TryGetValue(key, out var v)) systems[key] = v = new double[9];
+                v[0]++; v[1] += c.Area; v[2] += c.Hands; v[3] += c.Gross; v[4] += c.LabourDays; v[5] += c.Worth * c.Sown * c.Days;
+                if (c.System == sim.MainFarmingSystem(p)) { v[6] += pop; v[7] += sim.State.Provinces[p].FamineDeathsLastYear; v[8] += sim.RationPerHead(p) * pop; }
+            }
+        }
+        Console.WriteLine($"{sim.Date.Year}: region                 people k  crop hands k  arable kha  ha/head  u (days/custom)  yield/ha  out/day  seed/gross  ration  food/hand  sown  seed k  famine k  pasture kha  land food/ha");
+        for (int r = 0; r <= nr + 1; r++)
+        {
+            if (acc[r, 0] <= 0) continue;
+            string name = r < nr ? names[r] : r == nr ? "England (ENG, south of 55.8°)" : "World";
+            double u = acc[r, 3] > 0 ? acc[r, 4] / acc[r, 3] : 0;
+            Console.WriteLine($"  {name,-28} {F(acc[r, 0], 0),10} {F(acc[r, 1], 0),12} {F(acc[r, 2], 0),11} {F(acc[r, 2] / acc[r, 0], 2),8} {F(u, 2),16} " +
+                              $"{F(acc[r, 11] > 0 ? acc[r, 6] / acc[r, 11] : 0, 2),9} {F(acc[r, 4] > 0 ? acc[r, 6] / acc[r, 4] : 0, 3),8} " +
+                              $"{F(acc[r, 6] > 0 ? acc[r, 7] / acc[r, 6] : 0, 2),11} {F(acc[r, 8] / acc[r, 0], 2),7} {F(acc[r, 9] > 0 ? acc[r, 10] / acc[r, 9] : 0, 2),10} {F(acc[r, 11] > 0 ? acc[r, 12] / acc[r, 11] : 0, 2),5} {F(acc[r, 13], 0),7} {F(acc[r, 14], 1),9} {F(acc[r, 15], 0),12} {F(acc[r, 2] > 0 ? acc[r, 10] / acc[r, 2] : 0, 2),13}");
+        }
+        if (systems.Count == 0) return;
+        Console.WriteLine("  farming system (water)                       classes   arable kha  hands k   u     yield/ha  out/day  people k  ration  famine k");
+        foreach (var (k, v) in systems)
+            Console.WriteLine($"  {k,-44} {F(v[0], 0),8} {F(v[1], 0),12} {F(v[2], 0),8} {F(v[5] > 0 ? v[4] / v[5] : 0, 2),5} {F(v[1] > 0 ? v[3] / v[1] : 0, 2),10} {F(v[4] > 0 ? v[3] / v[4] : 0, 3),8} {F(v[6], 0),9} {F(v[6] > 0 ? v[8] / v[6] : 0, 2),7} {F(v[7], 1),9}");
+    }
+}

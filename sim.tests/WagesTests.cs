@@ -216,7 +216,10 @@ public class WagesTests
     [Fact]
     public void IrrigatedLandDecaysWithoutHandsSoRealIncomeBarelyRises()
     {
-        var sim = Simulation.NewGame(NoPlague(), 5);
+        // Without the AI's wars: a war that reaches the sample devastates it and moves real income for another reason (on
+        // seed 5 the war rate ending with the peace changed the war history so: 0.76; across seeds 1–6 without wars
+        // 0.97–1.34, with them 0.76–1.31).
+        var sim = Simulation.NewGame(NoPlague("{ \"ai_war_chance\": 0 }"), 5);
         // No irrigated land in the test world: make some, as if the Nile's.
         var irrigated = Land(sim).Take(40).ToList();
         foreach (int p in irrigated) sim.State.Wages!.Serfdom[p] = 0.6;

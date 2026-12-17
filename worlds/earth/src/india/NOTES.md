@@ -575,3 +575,25 @@ cells more than 120 km from a place: 0; more than 100 km: 1
 ```
 
 The warnings are other regions' tag and definition clashes (listed above). The Natural Earth 'far matches' are name qualifiers in brackets (Sagar, Raipur, Nellore, Vellore) that name a different place on purpose.
+
+## Reconciliation (December 2026)
+
+Changes made by the reconciliation pass over all thirteen gazetteers (the full list, with what needs code and the
+owner, is `worlds/earth/src/RECONCILE.md`). Shared cultures and religions now carry `"home"`: the region whose
+people or adherents were most of them, whose definition every other copy repeats word for word.
+
+- `coromandel_trade` named `PAS`, which is the centre region's Prince-Bishopric of Passau; the Samudera-Pasai meant is
+  seasia's fixed tag `SMP`. Changed.
+- KHS now also owns Purang, Khojarnath and Darchen (inner_asia's places): inner_asia's PUR named the same man,
+  Punyamalla, and was folded into KHS. Source: Wikipedia, Khasa Malla kingdom [read, December 2026] (Tucci 1956: of
+  the Purang royal house; Petech and Vitali: fl. 1336-1339). KHS is listed as a fixed tag of india in earth.md.
+- Shared ids conformed to their home: `theravada` now repeats seasia's (group `buddhist`, not `dharmic`), `tai_folk`
+  seasia's ("Tai spirit religion", group `folk`: the Ahom religion is that religion); `marathi`, `punjabi`, `rajput`,
+  `tulu`, `persian` (south), `lhoba`, `buddhist`, `kagyu`, `nyingma` (inner_asia), `jain`, `jewish`, `sunni`,
+  `church_of_the_east` (south) only gain `home`.
+- The asks for the south file (DEL's capital to Delhi, `del_deccan`'s seat to Daulatabad, `delhi_revolts`' text)
+  cannot be made in a frozen stage-1 file; they are written as data in `worlds/earth/src/stage1_corrections_1337.json`
+  for the globe to apply.
+- Trade records gained `contact`, `carriers` and `ports` from their own notes (Mappila carriers as `malayali`;
+  Kuti as Nyalam, inner_asia's place). `ibn_battuta_delhi` added as a `traveller` record (Wikipedia, Ibn Battuta
+  [read]: at the Indus on 12 September 1333, qadi for six years, left in 1341; his place on the day is assumed).

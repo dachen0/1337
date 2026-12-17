@@ -24,8 +24,8 @@
   {"id": "karen", "name": "Karen and Pa-O", "group": "tibeto_burman", "color": "#9a5a7a"},
   {"id": "chin", "name": "Chin and Kuki", "group": "tibeto_burman", "color": "#8e5070"},
   {"id": "kachin", "name": "Kachin (Jinghpaw) and Lisu", "group": "tibeto_burman", "color": "#865068"},
-  {"id": "naga", "name": "Naga", "group": "tibeto_burman", "color": "#7e4a62"},
-  {"id": "akha", "name": "Akha, Hani and Lahu", "group": "tibeto_burman", "color": "#925a72"},
+  {"id": "naga", "name": "Naga", "group": "tibeto_burman", "color": "#5a6a90", "home": "india"},
+  {"id": "akha", "name": "Akha, Hani and Lahu", "group": "tibeto_burman", "color": "#925a72", "home": "china"},
   {"id": "cham", "name": "Cham", "group": "chamic", "color": "#2e86ab"},
   {"id": "jarai", "name": "Jarai, Rhade and Raglai (Chamic highlanders)", "group": "chamic", "color": "#3a8eaa"},
   {"id": "malay", "name": "Malay", "group": "malayic", "color": "#1e8449"},
@@ -98,9 +98,9 @@
   {"id": "motu", "name": "Motu, Labu, Siassi and Papuan Tip Austronesians", "group": "melanesian", "color": "#7e4a1a"},
   {"id": "formosan_plains", "name": "Plains Formosans (Siraya, Babuza, Ketagalan, Kavalan)", "group": "formosan", "color": "#7b9e3a"},
   {"id": "formosan_mountain", "name": "Mountain and east-coast Formosans (Atayal, Bunun, Tsou, Paiwan, Amis)", "group": "formosan", "color": "#73963a"},
-  {"id": "hokkien", "name": "Hokkien (Chinese sea traders)", "group": "sinitic", "color": "#b22222"},
-  {"id": "tamil", "name": "Tamil (Chola-country merchants)", "group": "dravidian", "color": "#cc6600"},
-  {"id": "gujarati", "name": "Gujarati", "group": "indo_aryan", "color": "#d98c2b"},
-  {"id": "persian", "name": "Persian", "group": "iranian", "color": "#4b8b3b"},
-  {"id": "hadrami", "name": "Hadrami", "group": "arabic_south", "color": "#c8a060"}
+  {"id": "hokkien", "name": "Hokkien and the Southern Min (Quanzhou, Zhangzhou, Chaozhou, Leizhou, Hainan)", "group": "sinitic", "color": "#f08870", "home": "china"},
+  {"id": "tamil", "name": "Tamil", "group": "dravidian", "color": "#8a5aa0", "home": "india"},
+  {"id": "gujarati", "name": "Gujarati", "group": "indo_aryan", "color": "#d87098", "home": "south"},
+  {"id": "persian", "name": "Persian", "group": "iranian", "color": "#4f7fbf", "home": "south"},
+  {"id": "hadrami", "name": "Hadrami", "group": "arabic_south", "color": "#b88434", "home": "south"}
 ]

@@ -26,7 +26,7 @@ of `docs/design/orders.md`. Files: `polities_1337.json`, `places_1337.json`, `lo
 
 ## Counts
 
-90 polities, 920 places (6 cities, 150 towns, 764 rural anchors, 14 of them uninhabited islands), 16 lordships,
+90 polities, 921 places (6 cities, 150 towns, 765 rural anchors, 15 of them uninhabited islands: Clarión added by the reconciliation), 16 lordships,
 161 regions in 19 areas, 91 peoples without a realm (by the `people` name on places), 14 war and tie records, 96
 cultures, 7 religions, 27 works, and in `resources_1337.json` 43 deposits, 36 goods, 161 crop records (one per region)
 and 251 money records (one per polity and one per region). Population 10.97 million.
@@ -225,7 +225,7 @@ and causeways are roads.
   islands (manioc the Taíno staple, on mounded conucos); peach palm in Lower Central America. Animals: the turkey and
   the dog; stingless bees in Yucatán; the Muscovy duck in Lower Central America; only the dog in the islands. No
   draught animal, plough, wheel for carriage or iron tool; no Old World crop or animal.
-- **Farming systems** (`production.md` §2): `maize_and_beans` for the maize zone, `chinampa` for Xochimilco and the
+- **Farming systems** (`production.md` §2): `maize_beans` for the maize zone, `chinampa` for Xochimilco and the
   Mexica islands, `shifting_cultivation` for the Caribbean-slope forests and the thin lowland forests, and
   `root_and_banana` for the Antilles (manioc and sweet potato; there were no bananas or plantains, and the note says
   so).
@@ -290,3 +290,29 @@ and causeways are roads.
   reports this region's polities, places, regions and lordships as off the map (the map has no Americas yet); the
   three tributary ties are left out for the same reason. It rewrote files under `worlds/earth/history` and
   `worlds/earth/common`, which were restored with `git checkout`.
+
+## Reconciliation (December 2026)
+
+Changes made by the reconciliation pass over all thirteen gazetteers (the full list, with what needs code and the
+owner, is `worlds/earth/src/RECONCILE.md`). Shared cultures and religions now carry `"home"`: the region whose
+people or adherents were most of them, whose definition every other copy repeats word for word.
+
+- `"order"` (earth.md, 17 December) is now on the places of the peoples this file's notes call petty lordships or
+  chiefdoms: `lordships` on 142 places (the Huastec, Totonac, Sierra Norte, Coatzacualco, Purépecha, Cohuixca, west
+  Mexican, southern Mixtec, Sierra Zapotec, Chinantec, Mazatec and Cuicatec lordships, and the cacao towns of
+  Xoconochco), `chiefdoms` on 69 (the Lenca, the chiefdoms of Costa Rica and Panama, and Borikén's Taíno).
+- Clarión added beside Socorro as an uninhabited island (18.36 N, 114.73 W: Wikipedia, Clarion Island [read,
+  December 2026]: no sign of prehistoric human activity), at the north_america author's request: 15 uninhabited
+  islands, 921 places.
+- The Pitch Lake (La Brea, Trinidad) added to `deposits` as bitumen, `worked: "unknown"`: the south_america author
+  dropped it with their Trinidad. Source: Wikipedia, Pitch Lake [read, December 2026] (Raleigh caulked his ships with
+  it in 1595; Amerindian artefacts in the pitch).
+- Trinidad and Tobago: this file's 20 thousand and Arawakan Tobago stand; south_america's withdrawn reading had 30 and 3
+  thousand and a Carib Tobago. A judgement call between ranges, kept as written.
+- Farming id `maize_and_beans` renamed `maize_beans` (production's list, `data/common/farming/00_systems.json` on
+  `agent/production`).
+- CLN and AZT are fixed tags (earth.md): north_america's new `paquime_aztatlan` trade record names them.
+- `pame` is this file's (north_america's copy gains `home`).
+- Types: the altepetl as `circle` is kept. It fits orders.md's test (a core holding men through the calpolli, offices
+  in the lord's gift, dues in labour and goods); MXC and YOP as `tribal` are argued here and kept.
+- The trade records gained `contact`, `carriers` (Chontal Maya), `ports` and `vessels` from their own notes.

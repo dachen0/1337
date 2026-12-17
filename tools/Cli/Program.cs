@@ -36,10 +36,12 @@ try
         "frontiers" => FrontierReport.Command(opts, LoadData, root),
         "counsel" => CounselReport.Command(opts, LoadData),
         "court" => CourtReport.Command(opts, LoadData),
+        "court4" => Court4Report.Command(opts, LoadData), // court step 4 against step 3 (Court4Report.cs)
         "prospects" => ProspectReport.Command(opts, LoadData),
         "wages" => WagesReport.Command(opts, LoadData), // wages: the arc after the plague (WagesReport.cs)
         "persons" => PersonsReport.Command(opts, LoadData),
         "known-world" => KnownWorldReport.Command(args, opts, LoadData, root), // the known world (KnownWorldReport.cs)
+        "production" => ProductionReport.Command(opts, LoadData), // production (ProductionReport.cs): crops by farming system
         _ => Help(),
     };
 }
@@ -123,6 +125,9 @@ int Help()
           prospects [--years 100] [--seeds 1,2,3,4] [--sweep 5] [--csv dir] [--examples 2]: the shadow log of conquest
                    prospects beside the AI's war targets (docs/design/conquest_shadow.md): ranking, forecast against
                    outcome, misses.
+          court4   [--years 30] [--seeds 1,2,3,4] [--parallel n]: court step 4 against step 3, commitments on in both
+                   (docs/design/court_experiment.md "4."): holders' answers, recovery wars, promises of payment, the
+                   threat's growth term under both rules on the same state.
 
           money    [--years 100] [--seed 1] [--scenario closed|nomines|west] [--every 10] [--market <town>]
                    Price levels (world, western and eastern thirds), coin, mines, bullion in and out, velocity.

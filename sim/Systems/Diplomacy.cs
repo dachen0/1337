@@ -3,10 +3,11 @@ using Sim.State;
 namespace Sim;
 
 /// <summary>Terms of a peace between two parties of a war. The beneficiary receives; the other party gives.</summary>
-public sealed record PeaceTerms(int Beneficiary, IReadOnlyList<int> Provinces, double Gold = 0, int TributeYears = 0, bool Homage = false, bool Humble = false)
+public sealed record PeaceTerms(int Beneficiary, IReadOnlyList<int> Provinces, double Gold = 0, int TributeYears = 0, bool Homage = false, bool Humble = false,
+    double Promised = 0)
 {
     public static PeaceTerms White(int beneficiary) => new(beneficiary, Array.Empty<int>());
-    public bool IsWhite => Provinces.Count == 0 && Gold <= 0 && TributeYears <= 0 && !Homage && !Humble;
+    public bool IsWhite => Provinces.Count == 0 && Gold <= 0 && Promised <= 0 && TributeYears <= 0 && !Homage && !Humble;
 }
 
 /// <summary>
@@ -294,6 +295,7 @@ public sealed partial class Simulation
         // A member leaving a suspended war keeps its truces with the other side, as truces sworn at a peace.
         foreach (var t in State.Truces) if (t.WarId == w.Id && (t.A == c || t.B == c)) t.WarId = -1;
         WarsChanged();
+        WarRateEnds(c); // the war rate of dues ends with the realm's last war (RealmLoyalty.cs)
         if (w.Attackers.Count == 0 || w.Defenders.Count == 0) EndWar(w, WarResult.Ended, 0);
     }
 
@@ -302,6 +304,7 @@ public sealed partial class Simulation
     {
         if (!State.Wars.Remove(w) && !Dip.Suspended.Remove(w)) return;
         WarsChanged();
+        foreach (int x in w.Attackers.Concat(w.Defenders).ToList()) WarRateEnds(x); // the war rate ends with the last war (RealmLoyalty.cs)
         State.Offers.RemoveAll(o => o.WarId == w.Id);
         Dip.Calls.RemoveAll(x => x.WarId == w.Id);
         Dip.Proposals.RemoveAll(x => x.WarId == w.Id);
@@ -511,6 +514,13 @@ public sealed partial class Simulation
             cost += v;
             b?.Add($"{t.Gold:F0} gold", v);
         }
+        if (t.Promised > 0)
+        {
+            // Gold promised for a term costs the giver as gold paid now does (court step 4).
+            double v = 100 * t.Promised / (income * D.PeaceGoldMonths);
+            cost += v;
+            b?.Add($"{t.Promised:F0} gold promised in {D.CourtPaymentMonths} months", v);
+        }
         if (t.TributeYears > 0)
         {
             double v = 100 * t.TributeYears * 12 * D.TributeShare / D.PeaceGoldMonths * D.TributeCostFactor;
@@ -614,6 +624,9 @@ public sealed partial class Simulation
         if (t.Provinces.Distinct().Count() != t.Provinces.Count) return "Province listed twice";
         if (!double.IsFinite(t.Gold) || t.Gold < 0) return "Gold must be positive";
         if (t.Gold > Math.Max(0, State.Countries[giver].Treasury) + 0.001) return $"{CountryName(giver)} only has {Math.Max(0, State.Countries[giver].Treasury):F0} gold";
+        if (!double.IsFinite(t.Promised) || t.Promised < 0) return "Gold promised must be positive";
+        if (t.Promised > 0 && !PaymentPromisesOn) return "Promises of payment are not part of a peace (court_payment_promises)";
+        if (t.Promised > PromiseCeiling(giver) + 0.001) return $"{CountryName(giver)} can promise at most what its books leave by the term ({PromiseCeiling(giver):F0} gold)";
         if (t.TributeYears < 0 || t.TributeYears > D.MaxTributeYears) return $"Tribute runs for at most {D.MaxTributeYears} years";
         if (t.Homage && (OverlordOf(t.Beneficiary) == giver || SubjectsOf(giver).Count > 0)) return "Homage is not possible between these two";
         if (t.Homage && t.Provinces.Count == ProvincesOf(giver).Count) return "Cannot take homage and every province";
@@ -637,6 +650,7 @@ public sealed partial class Simulation
 
         foreach (int p in t.Provinces) TransferProvince(p, ben);
         if (t.Gold > 0) Pay(Holder.Crown(giver), Holder.Crown(ben), MoneyCause.PeaceGold, t.Gold); // the ledger (MoneyLedger*.cs): off, as before
+        if (t.Promised > 0) RecordPaymentPromise(w, giver, ben, t.Promised); // court step 4 (CourtStep4.cs): paid monthly over its term
         if (t.TributeYears > 0)
             Dip.Tributes.Add(new TributeDue
             {
@@ -718,6 +732,7 @@ public sealed partial class Simulation
         var parts = new List<string>();
         if (t.Provinces.Count > 0) parts.Add(t.Provinces.Count == 1 ? ProvinceName(t.Provinces[0]) : $"{t.Provinces.Count} provinces");
         if (t.Gold > 0) parts.Add($"{t.Gold:F0} gold");
+        if (t.Promised > 0) parts.Add($"{t.Promised:F0} gold promised in {D.CourtPaymentMonths} months");
         if (t.TributeYears > 0) parts.Add($"tribute for {t.TributeYears} years");
         if (t.Homage) parts.Add($"homage from {CountryName(giver)}");
         if (t.Humble) parts.Add($"{CountryName(giver)} admits defeat");

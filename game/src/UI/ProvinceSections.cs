@@ -113,9 +113,11 @@ public static class ProvinceSections
                               (cls.FallbackIndex >= 0 ? $"\nWhen their own jobs are full they take {Jobs(sim.Data.PopClasses[cls.FallbackIndex])}." : "");
             pops.Add(Ui.Text(cls.Name, 13, Ui.Rgb(cls.Rgb), classTip));
             pops.Add(Ui.Text(sim.Data.Cultures[g.Culture].Name, 13, owner != null && g.Culture != owner.PrimaryCulture ? Ui.Bad : null,
-                owner != null && g.Culture != owner.PrimaryCulture ? $"Not {owner.Name}'s culture. Slowly assimilates while you hold the province." : "Primary culture"));
+                owner == null ? "Nobody holds this land: no ruler's culture to assimilate to" // frontiers: unheld land
+                : g.Culture != owner.PrimaryCulture ? $"Not {owner.Name}'s culture. Slowly assimilates while you hold the province." : "Primary culture"));
             pops.Add(Ui.Text(sim.Data.Religions[g.Religion].Name, 13, owner != null && g.Religion != owner.Religion ? Ui.Bad : null,
-                owner != null && g.Religion != owner.Religion ? "Not the state religion. Temples speed up conversion." : "State religion"));
+                owner == null ? "Nobody holds this land: no state religion"
+                : g.Religion != owner.Religion ? "Not the state religion. Temples speed up conversion." : "State religion"));
             pops.Add(Ui.Text($"{Ui.F(g.Size, 2)}k", 13, null, ClassEmploymentTip(sim, jobs, g.Class)));
             pops.Add(Ui.Text(Ui.Pct(g.Satisfaction), 13, Ui.Gradient(g.Satisfaction),
                 $"Satisfaction {Ui.Pct(g.Satisfaction)}, moving towards {Ui.Pct(target)}.\n" + satB.Format("Target", target).Split('\n', 2)[^1]));

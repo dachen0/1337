@@ -80,6 +80,9 @@ public sealed partial class Simulation
     bool MayLeaveRecord(Character c)
     {
         if (RealmRuledBy(c.Id) >= 0 || IsHeirPresumptive(c)) return false;
+        // A captive is someone's business until he is ransomed or freed: his keeper holds him and his house owes
+        // for him, so the record keeps him (seen on the whole Earth: six captives left the record in 25 years).
+        if (IsCaptive(c.Id)) return false;
         foreach (var country in State.Countries)
             if (country.Alive && country.Regent == c.Id) return false;
         return true;
@@ -100,6 +103,9 @@ public sealed partial class Simulation
         }
         if (Ch(c.Spouse) is { } sp && sp.Spouse == c.Id && sp.Alive) sp.Spouse = -1;
         foreach (var a in State.Armies) if (a.Commander == c.Id) a.Commander = -1;
+        // A man the record stops following is no longer held in anyone's prison (the yearly prune drops him, and the
+        // captive list would name a character that does not exist).
+        if (Sx.Captives.Count > 0) Sx.Captives.RemoveAll(x => x.Character == c.Id);
         PersonsOnDeath(c); // persons (PersonsCareer.cs): the career ends where the record stops following him
         CharacterVersion++;
     }

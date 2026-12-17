@@ -1,0 +1,32 @@
+// Production (sim/Systems/Production.cs; docs/design/production.md; numbers and sources in
+// docs/research/production_and_works.md, cited as P§). Needs settlement (settlement_enabled) and wages. Merged after
+// 05_settlement.json; a mod can override single keys from its own file. Farming systems: common/farming.
+{
+  // Stage P1, crops by farming system (design §14 P1): the land's food from each province's farming system, on days
+  // worked a hectare against the system's custom. Off: nothing is saved and nothing moves.
+  "production_crops": false,
+
+  // Hands before family (design §3.2): E = filled crop jobs × days × health. A filled job is a person of any age in a
+  // crop job, so the days are a household's field days spread over its members. England c. 1300: 11.52 M acres of
+  // arable (Broadberry et al. 2010 T1 [R]) at 40 days a hectare (P§1.1, 35–50) is 186 M days, for 4.75 M people
+  // (Broadberry et al. 2015) of whom the game puts 57% in crop jobs (England's provinces on the earth map in 1337):
+  // 186 / (0.57 × 4.75) ≈ 69 days a crop job [calc m]; 60–85 with the range of days a hectare.
+  "production_days_a_hand": 70,
+  // Health (design §3.1): days are whole at a running ration of 1.1 or more, falling linearly to half at 0.7 (Fogel's
+  // energy argument [N], low confidence; the epidemics design may add sickness). The running ration is the eaten
+  // ration a head with a year's memory.
+  "production_health_full": 1.1,
+  "production_health_low": 0.7,
+  "production_health_min": 0.5,
+  "production_health_memory": 0.0833,
+  // Herding and hunting are not crops: their food stays settlement's (on hands a holding against 1337) until the herd
+  // (design §7) and other lines (P6). Pasture goods jobs (settlement_pasture_goods) likewise.
+  "production_not_crops": ["Pastures", "Hunting grounds"],
+  // The seed reserve (design §1.4): households eat it before they starve (wealth §3.4: "seed and grain first", and in
+  // famine it goes): the farming households, month by month, when the month's ration would fall below the famine line,
+  // where hunger reaches famine_threshold (1.0 − 0.25 × (1.0 − 0.5) = 0.875 rations; hunger_start, hunger_full) [calc].
+  // Short of seed at sowing, they sow from their stores and food above the same line.
+  "production_seed_eaten_below": 0.875,
+  // Tests only: the extension (design §14 P1): settlement's holdings as one dry-grain class, its customary days 1337's.
+  "production_settlement_extension": false
+}

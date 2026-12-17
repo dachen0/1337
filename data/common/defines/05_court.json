@@ -1,4 +1,12 @@
 // The court (docs/design/court.md; sim/Systems/Commitments.cs). Merged after 04_climate.json.
 {
-  "court_commitments": false   // true: holders' conditions on a peace, envoys' mandates, delivery at the first collection
+  "court_commitments": false,       // true: holders' conditions on a peace, envoys' mandates, delivery at the first collection
+  // Court step 4 (docs/design/court_experiment.md "4."): each read only while court_commitments is on.
+  "court_read_bargain": true,       // the claimant and a guarantor read whether the holder assented (the threat's growth term)
+  "court_common_fear_once": true,   // a common fear counted once: in alliances and guarantees, not again through opinion
+  "court_holder_answers": true,     // a holder settled over his head leaves, or comes over aggrieved; one who assented does not
+  "court_payment_promises": true,   // the gold of a peace not in the treasury at the signing is promised, paid monthly over a term
+  "court_payment_months": 12,       // the term: the first yearly term of the ransoms of David II (1357) and John II (1360)
+  // The realm's rule, found by the court's first collections (step 3): on by default.
+  "war_rate_ends_with_peace": true  // the war rate of dues ends the day the realm's last war ends, not at its next monthly review
 }

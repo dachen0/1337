@@ -606,7 +606,7 @@ public sealed partial class Simulation
 
     void SendShip(int from, int d, DiseaseDef def)
     {
-        var links = PortLinks(from);
+        var links = ShipLinks(from);
         if (links.Length == 0) return;
         double r = DRng.NextDouble() * links[^1].Cumulative;
         int lo = 0, hi = links.Length - 1;
@@ -936,7 +936,7 @@ public sealed partial class Simulation
                 if (Data.Diseases[d].Endemic || Epi.Active.Count == 0) continue;
                 var at = outbreakAt[d];
                 if (at[p] != null) return true;
-                foreach (var l in PortLinks(p))
+                foreach (var l in ShipLinks(p))
                     if (l.Days <= maxDays && at[l.Province] != null) return true;
             }
         }

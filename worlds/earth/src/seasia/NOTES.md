@@ -914,3 +914,26 @@ Natural Earth name check: 226 places match a populated place by name; 1 of them 
 0 errors, 0 warnings
 ```
 
+## Reconciliation (December 2026)
+
+Changes made by the reconciliation pass over all thirteen gazetteers (the full list, with what needs code and the
+owner, is `worlds/earth/src/RECONCILE.md`). Shared cultures and religions now carry `"home"`: the region whose
+people or adherents were most of them, whose definition every other copy repeats word for word.
+
+- `SMP` is now used by india's `coromandel_trade`, which had named centre's `PAS` (Passau).
+- Shared ids conformed to their home: `hindu` repeats india's (name "Hindu", group `dharmic` like the south and india
+  files, not `hindu`), `mahayana` china's (its name now covers the Vietnamese sangha), `gujarati`, `hadrami` and
+  `persian` south's colours, `hokkien` china's name, `naga` and `tamil` india's. This file is the home of `theravada`,
+  `tai_folk`, `tai_lue`, `hill_animist`, `shan`, `kachin` and `palaung`.
+- New Guinea's western fringe (this file's coast to Milne Bay, the interior beyond about 80 km dropped, Torres Strait
+  left out) is for the oceania author to check; RECONCILE.md lists it.
+- Christmas Island and the Cocos (Keeling) Islands added as uninhabited places in a new region `io_empty_islands`
+  (population 0), at the oceania author's request: Christmas Island first sighted in 1615, found empty by Dampier in
+  1688 and settled after 1888; the Cocos found by Keeling in 1609 and settled in the early 19th century (Wikipedia,
+  Christmas Island; Cocos (Keeling) Islands [read, December 2026]).
+- `resources_1337.json` written by the reconciliation from this file's tables (see its header).
+- New Guinea: oceania holds the interior at 600 thousand (its range 0.3-1.1 million), against this file's guess of
+  about 340 thousand for the part it left; each figure stays with its author. The nearest anchors of the two files are
+  36 km apart and name different peoples (oceania's Huon and Owen Stanley mountain peoples, this file's coast
+  peoples), so nothing is counted twice on the ground. The island's total in the two files is 960 thousand.
+- `spice_route` and `bay_of_bengal_trade` gained `contact`, `carriers` and `ports` from their own notes.

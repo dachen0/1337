@@ -265,6 +265,7 @@ public static class StatsCollectors
         new AssembliesCollector(),
         new WagesCollector(),
         new SettlementCollector(), // settlement (Settlement.cs)
+        new ProductionCollector(), // production (Production.cs)
         new SuccessionCollector(),
         new PerformanceCollector(),
     };

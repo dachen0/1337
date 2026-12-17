@@ -162,7 +162,8 @@
     {"region": "ry_hokuzan", "staples": ["rice", "millet", "taro", "barley"], "animals": ["cattle", "horses"], "farming": "wet_rice_one_crop", "note": "Small paddies with dry-field millet, barley and taro; the sweet potato is not yet here (1605). Pigs uncertain before the Ming contacts.", "source": "memory"},
     {"region": "ry_amami", "staples": ["millet", "taro", "rice"], "animals": ["cattle"], "note": "Dry-field millet and taro with little rice; fishing.", "source": "memory"},
     {"region": "ry_miyako", "staples": ["millet", "taro", "rice"], "animals": ["cattle"], "note": "Dry-field millet and taro with little rice; fishing.", "source": "memory"},
-    {"region": "ry_yaeyama", "staples": ["millet", "taro", "rice"], "animals": ["cattle"], "note": "Dry-field millet and taro with little rice; fishing.", "source": "memory"}
+    {"region": "ry_yaeyama", "staples": ["millet", "taro", "rice"], "animals": ["cattle"], "note": "Dry-field millet and taro with little rice; fishing.", "source": "memory"},
+    {"region": "jp_empty_islands", "staples": [], "animals": [], "note": "Uninhabited (added by the reconciliation of December 2026).", "source": "read (see the region's source)"}
   ],
   "money": [
     {"polity": "ASH", "means": ["copper_cash", "cloth", "rice", "gold_dust"], "mints": [], "note": "No Japanese coin since the Kengen taihō of 958. Chinese copper cash of the Song and Yuan, brought in by the ships (the Sinan wreck of 1323 carried about 28 t), pays most market dealings and, since the 13th century, many estate dues (the shift from rice and silk to cash dues); bills of exchange (kawase, saifu) move dues from the provinces to Kyoto. Silk and hemp cloth and rice still pass as money; gold dust by weight for large payments and the China trade. Go-Daigo's plan of 1334 for a coin and paper notes (Kenmu tsūhō) was never carried out.", "source": "memory"},

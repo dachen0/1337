@@ -25,6 +25,56 @@ sealed class DiseaseStats
     readonly Dictionary<(int, int), CWave> openWaves = new();
     readonly List<CWave> closedWaves = new();
 
+    // First arrival in each continent (by boxes of longitude and latitude, rough) with its route, and provinces first
+    // struck by year since the start: for reading how far a sickness goes and by what road.
+    readonly Dictionary<(int, string), (int Day, OutbreakRoute Route, int Province, string From)> firstByContinent = new();
+    readonly int[,] struckByYear = new int[8, 40];
+
+    string Continent(int p)
+    {
+        var pd = sim.Map.Provinces[p];
+        if (!sim.Map.HasCoordinates || pd.Lat == null || pd.Lon == null) return "map";
+        double la = pd.Lat.Value, lo = pd.Lon.Value;
+        if (la >= 63 && la <= 67 && lo >= -25 && lo <= -13) return "Iceland";
+        if (la >= 59 && lo >= -75 && lo <= -10) return "Greenland";
+        if (lo < -30 && lo >= -170 && la >= 24) return "North America";
+        if (lo < -55 && la >= 7 && la < 24 && lo >= -120) return "Mesoamerica and Caribbean";
+        if (lo < -30 && la < 12 && lo >= -85) return "South America";
+        if (lo <= -140 || lo >= 155) return "Oceania";
+        if ((la >= 27 && la <= 42 && lo >= 26 && lo <= 62) || (la >= 12 && la < 27 && lo >= 35 && lo <= 60)) return "West Asia";
+        if (la >= 36 && lo >= -12 && lo < 45 && la <= 72) return "Europe";
+        if (la >= -36 && la < 37 && lo >= -20 && lo <= 52) return "Africa";
+        if (la >= 56 && lo >= 45) return "North Asia";
+        if (la >= 36 && lo >= 45 && lo < 93) return "Central Asia";
+        if (la >= 6 && lo >= 60 && lo < 93) return "South Asia";
+        if (la >= 18 && lo >= 93 && lo <= 150) return "East Asia";
+        if (la >= -11 && lo >= 93 && lo < 141) return "South-East Asia";
+        if (la < 0 && lo >= 100) return "Oceania";
+        return "elsewhere";
+    }
+
+    string ContinentReport()
+    {
+        var sb = new StringBuilder();
+        var defs = sim.Data.Diseases;
+        sb.AppendLine();
+        sb.AppendLine("First arrival by continent (year, route, and the continent it came from when by sea or land):");
+        for (int d = 0; d < defs.Count; d++)
+        {
+            sb.AppendLine($"  {defs[d].Name}:");
+            foreach (var g in firstByContinent.Where(k => k.Key.Item1 == d).OrderBy(k => k.Value.Day))
+                sb.AppendLine($"    {g.Key.Item2,-28} {new Date(g.Value.Day).Year} {g.Value.Route,-9} {(g.Value.From.Length > 0 ? "from " + g.Value.From : ""),-28} first at {sim.ProvinceName(g.Value.Province)}");
+            var seen = firstByContinent.Where(k => k.Key.Item1 == d).Select(k => k.Key.Item2).ToHashSet();
+            var all = new[] { "Europe", "West Asia", "Africa", "Central Asia", "South Asia", "East Asia", "South-East Asia", "North Asia", "North America", "Mesoamerica and Caribbean", "South America", "Greenland", "Iceland", "Oceania" };
+            var none = all.Where(c => !seen.Contains(c)).ToList();
+            if (none.Count > 0) sb.AppendLine($"    not reached: {string.Join(", ", none)}");
+            sb.Append("    provinces first struck by year since the start:");
+            for (int y = 0; y < 40; y++) { if (y > 0 && y % 10 == 0 && struckByYear[d, y] == 0 && struckByYear[d, y - 1] == 0) break; sb.Append(' ').Append(struckByYear[d, y]); }
+            sb.AppendLine();
+        }
+        return sb.ToString();
+    }
+
     public DiseaseStats(Simulation sim)
     {
         this.sim = sim;
@@ -45,7 +95,15 @@ sealed class DiseaseStats
             popAtStart[o] = byClass;
             if (popAtArrival[o.Disease] == null)
                 popAtArrival[o.Disease] = Enumerable.Range(0, sim.Map.Count).Select(p => sim.Map.Provinces[p].Sea ? 0 : sim.TotalPop(p)).ToArray();
-            if (firstStart[o.Disease][o.Province] < 0) firstStart[o.Disease][o.Province] = o.StartDay;
+            if (firstStart[o.Disease][o.Province] < 0)
+            {
+                firstStart[o.Disease][o.Province] = o.StartDay;
+                int yr = new Date(o.StartDay).Year - startYear;
+                if (yr >= 0 && yr < 40) struckByYear[o.Disease, yr]++;
+                string cont = Continent(o.Province);
+                if (!firstByContinent.ContainsKey((o.Disease, cont)))
+                    firstByContinent[(o.Disease, cont)] = (o.StartDay, o.Route, o.Province, o.Source >= 0 ? Continent(o.Source) : "");
+            }
             if (o.Country >= 0)
             {
                 if (!openWaves.TryGetValue((o.Disease, o.Country), out var w))
@@ -334,6 +392,7 @@ sealed class DiseaseStats
             sb.AppendLine($"Disease system time: mean {msByYear.Values.Sum(v => v.Ms) / msByYear.Values.Sum(v => v.Days):F3} ms/day; " +
                           $"worst year {worst.Key}: {worst.Value.Ms / worst.Value.Days:F3} ms/day");
         }
+        sb.Append(ContinentReport());
         return sb.ToString();
     }
 }

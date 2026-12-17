@@ -2,13 +2,13 @@
 // Written from general historical knowledge and cited reference works; see NOTES.md for sources (read, second hand or from memory), uncertainties and judgement calls. Generated from compact lists by a script outside the repository.
 // Cultures. punjabi, rajput, marathi, kannada, tulu, malayali and persian as the south region; lhoba and bhutia's group as the inner_asia region.
 [
-  {"id": "punjabi", "name": "Punjabi", "group": "indo_aryan", "color": "#c86088"},
-  {"id": "rajput", "name": "Rajasthani (Rajput and Jat)", "group": "indo_aryan", "color": "#d0788c"},
-  {"id": "marathi", "name": "Marathi", "group": "indo_aryan", "color": "#c87890"},
+  {"id": "punjabi", "name": "Punjabi", "group": "indo_aryan", "color": "#c86088", "home": "south"},
+  {"id": "rajput", "name": "Rajasthani (Rajput and Jat)", "group": "indo_aryan", "color": "#d0788c", "home": "south"},
+  {"id": "marathi", "name": "Marathi", "group": "indo_aryan", "color": "#c87890", "home": "south"},
   {"id": "kannada", "name": "Kannada", "group": "dravidian", "color": "#b07898"},
-  {"id": "tulu", "name": "Tulu", "group": "dravidian", "color": "#a87090"},
+  {"id": "tulu", "name": "Tulu", "group": "dravidian", "color": "#a87090", "home": "south"},
   {"id": "malayali", "name": "Malayali", "group": "dravidian", "color": "#a06888"},
-  {"id": "persian", "name": "Persian", "group": "iranian", "color": "#4f7fbf"},
+  {"id": "persian", "name": "Persian", "group": "iranian", "color": "#4f7fbf", "home": "south"},
   {"id": "hindavi", "name": "Hindavi (Khari Boli and Haryanvi)", "group": "indo_aryan", "color": "#d86a78"},
   {"id": "braj", "name": "Braj", "group": "indo_aryan", "color": "#e07a7a"},
   {"id": "awadhi", "name": "Awadhi", "group": "indo_aryan", "color": "#e08870"},
@@ -53,7 +53,7 @@
   {"id": "kirati", "name": "Kirati (Rai and Limbu)", "group": "tibeto_burman", "color": "#8868a0"},
   {"id": "lepcha", "name": "Lepcha", "group": "tibeto_burman", "color": "#7c78a8"},
   {"id": "monpa", "name": "Monpa and Sharchop (Tshangla)", "group": "tibeto_burman", "color": "#7a80b0"},
-  {"id": "lhoba", "name": "Lhoba (Tani)", "group": "tani", "color": "#7a8a50"},
+  {"id": "lhoba", "name": "Lhoba (Tani)", "group": "tani", "color": "#7a8a50", "home": "inner_asia"},
   {"id": "mishmi", "name": "Mishmi", "group": "tibeto_burman", "color": "#6a7098"},
   {"id": "naga", "name": "Naga", "group": "tibeto_burman", "color": "#5a6a90"},
   {"id": "mizo", "name": "Kuki-Chin", "group": "tibeto_burman", "color": "#5a7090"},

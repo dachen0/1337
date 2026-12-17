@@ -1,0 +1,19 @@
+// Frontiers stage 1: claims and ownerless land (sim/Systems/Founding.cs; docs/design/frontiers.md §2, §3, §12 item 1;
+// research in docs/research/frontiers_and_borders.md). Merged after 05_court.json; a mod can override single keys.
+{
+  "frontiers_enabled": true,          // false: nobody founds in unheld country and no history claim names it; saves exactly as before
+
+  // A founding party: the men who build a post in an unheld province next to the realm's land and stay as its garrison,
+  // paid at the realm's rate for arrayed foot (regiment_upkeep per regiment_size). Siberian tribute posts were held by
+  // parties of 20-50 men (Richards 2014, The World Hunt, pp. 68-76); northern New Spain had 562 men in 15 presidios in
+  // 1701, about 37 a post (Perez Martinez 2006, after Moorhead 1975).
+  "founding_men": 40,
+  // Days of work once the party arrives: a palisade, huts and a store, a season's work [estimate: the Ming's 800 strong
+  // points of 1,100 km were built "in months" by 40,000 men, about 50 men a point; no figure for one ostrog was found].
+  "founding_days": 120,
+  // Tools, iron and presents to the people there, as a share of a fortress's cost [estimate; the men's labour is in
+  // their pay].
+  "founding_works_share": 0.05,
+  // Years over which a court weighs a founding (as the commission's horizon in the shadow) [estimate].
+  "founding_horizon_years": 30
+}
