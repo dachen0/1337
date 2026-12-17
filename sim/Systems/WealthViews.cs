@@ -68,6 +68,26 @@ public sealed partial class Simulation
         return (coin, debt, people);
     }
 
+    /// <summary>
+    /// The price of a province's whole peasant land (gold at 1337 prices): its net rent a year ÷ the secure rate
+    /// (design §8.1, land_secure_rate); 0 before the month's division is noted.
+    /// </summary>
+    public double PeasantLandPrice(int p) =>
+        WealthOn && wDiv.Length == Map.Count * DL ? (1 - D.BandLabourSharePeasants) * Math.Max(0, wDiv[p * DL + RowKept]) * 12 / D.LandSecureRate : 0;
+
+    /// <summary>A band's wealth in gold at 1337 prices: coin, grain, and the land it owns (the merchants: the land they let).</summary>
+    public (double Coin, double Grain, double Land) BandWealth(int p, int b)
+    {
+        if (!WealthOn) return (0, 0, 0);
+        var w = WS;
+        double level = Math.Max(1e-12, MarketLevel(MarketOf(p)));
+        double land = b is 1 or 2 ? OwnHeld(p, b) * PeasantLandPrice(p) : b == 5 ? w.Leased[p * 2] * PeasantLandPrice(p) : 0;
+        return (BandCoin(p, b) / level, w.Grain[p * NS + b] * GrainValue(p), land);
+    }
+
+    /// <summary>A band's gross income a month (gold at 1337 prices) from this month's division (0 before it is noted).</summary>
+    public double BandGross(int p, int b) => WealthOn && wDiv.Length == Map.Count * DL ? Math.Max(0, BandIncome(p, b, wDiv, p * DL).Gross) : 0;
+
     /// <summary>The bands' invariants: shares within bounds, grain owned no more than the food there is, claims well formed.</summary>
     void CheckWealth(Action<string> bad)
     {

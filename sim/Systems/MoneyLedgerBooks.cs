@@ -164,7 +164,7 @@ public sealed partial class Simulation
             double ate = Math.Min(kindGot, eatable);
             eatShare = eatable > 0 ? ate / eatable : 0;
             LG.KindConsumed += ate;
-            SellSurplusKind(crown, kindGot - ate);
+            SellSurplusKind(crown, kindGot - ate, fresh: false);
             foreach (var (cause, g) in new[] { (MoneyCause.Customs, customs), (MoneyCause.Tolls, tolls), (MoneyCause.MintFees, mint) })
                 if (g > 0) LG.DuesUncollected += Math.Max(0, g - PayFromRealmMarkets(id, crown, cause, g));
             SettleOwed(crown);

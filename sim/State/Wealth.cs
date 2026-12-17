@@ -20,6 +20,9 @@ public sealed class WealthState
     /// <summary>[province × 2 + owner]: the share of the peasants' land owned by the merchants' band (0) or the province's
     /// holder (1) and let to the peasants, who pay its rent.</summary>
     public double[] Leased = Array.Empty<double>();
+    /// <summary>[province]: last month's rent of the land the holder bought or took and let (gold at 1337 prices), the
+    /// lord's income from it (read between the monthly passes, so kept).</summary>
+    public double[] LeaseRent = Array.Empty<double>();
     /// <summary>[province × 10 + slot]: thousands of rations of the province's food each band, barn or granary owns.</summary>
     public double[] Grain = Array.Empty<double>();
     /// <summary>[province]: the province's food at the last pass; owned grain falls with it as the province eats.</summary>

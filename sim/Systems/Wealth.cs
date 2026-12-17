@@ -176,7 +176,7 @@ public sealed partial class Simulation
         int n = Map.Count;
         var w = new WealthState
         {
-            People = new double[n * NB], Holdings = new double[n * NB], Leased = new double[n * 2], Grain = new double[n * NS],
+            People = new double[n * NB], Holdings = new double[n * NB], Leased = new double[n * 2], LeaseRent = new double[n], Grain = new double[n * NS],
             FoodRef = new double[n], Arrears = new double[n * NB], ArrearsCrown = new double[n * NB], DebtSince = new int[n * NB],
             Year = new double[n * WealthCounter.Count], LastYear = new double[n * WealthCounter.Count], World = new double[WealthCounter.Count],
         };
@@ -313,12 +313,32 @@ public sealed partial class Simulation
             Array.Copy(w.Year, w.LastYear, w.Year.Length);
             Array.Clear(w.Year);
         }
+        if (SettlementOn && Date.Month == D.SettlementMonth) ReclamationLabour();
         GrainEaten();
         TithePass();
         LeasePass();
         LoansPass();
         Clearing();
         RecountCoin();
+    }
+
+    /// <summary>
+    /// Settlement's reclamation (Settlement.cs: the year's days clearing grass, scrub and wood, by the idle and in the
+    /// slack season) is the peasant bands' own labour on their own land: booked to them as days and as gold at the
+    /// landless band's day wage, with no payment (the land it makes is theirs by their holdings).
+    /// </summary>
+    void ReclamationLabour()
+    {
+        var days = State.Settlement!.Days;
+        for (int p = 0; p < Map.Count && p < days.Length; p++)
+        {
+            double d = days[p];
+            if (!(d > 0)) continue;
+            double size = wDiv[p * DL + RowSize] * WS.People[p * NB];
+            double perHead = size > 1e-9 ? BandIncome(p, 0, wDiv, p * DL).Gross / size : 0;
+            Count(p, WealthCounter.ReclamationDays, d);
+            Count(p, WealthCounter.ReclamationValue, d * perHead * 12 / D.WorkDaysYear);
+        }
     }
 
     /// <summary>
@@ -581,6 +601,7 @@ public sealed partial class Simulation
             if (l0 <= 0 && l1 <= 0) continue;
             double land = (1 - om) * Math.Max(0, wDiv[p * DL + RowKept]);
             if (l0 > 0) PayLease(p, Holder.Band(p, 5), land * l0);
+            w.LeaseRent[p] = land * l1;
             if (l1 > 0)
             {
                 var ps = State.Provinces[p];
@@ -594,11 +615,10 @@ public sealed partial class Simulation
     [RealmHook(RealmHookKind.LordIncome, order: 90)]
     double WealthLeaseIncome(Lord l, Breakdown? b)
     {
-        if (!WealthOn || wDiv.Length != Map.Count * DL) return 0;
+        if (!WealthOn) return 0;
         var w = WS;
-        double v = 0, om = D.BandLabourSharePeasants;
-        foreach (int p in HoldingsOf(l.Id))
-            if (w.Leased[p * 2 + 1] > 0) v += (1 - om) * Math.Max(0, wDiv[p * DL + RowKept]) * w.Leased[p * 2 + 1];
+        double v = 0;
+        foreach (int p in HoldingsOf(l.Id)) v += w.LeaseRent[p]; // last month's (LeasePass), so the same after a load
         if (v > 0) b?.Add("Rent of land bought and let (wealth)", v);
         return v;
     }
@@ -615,7 +635,7 @@ public sealed partial class Simulation
             var ln = w.Loans[i];
             ln.Interest += ln.Principal * r;
             int p = ln.Province;
-            double spare = BandSpare(p, ln.Debtor);
+            double spare = BandSpare(p, ln.Debtor, wDiv, p * DL);
             if (spare <= 0) continue;
             int m = MarketOf(p);
             double level = MarketLevel(m);
@@ -637,12 +657,12 @@ public sealed partial class Simulation
     }
 
     /// <summary>A band's coin beyond its reserve (band_reserve_months of its purchases), in gold at 1337 prices.</summary>
-    double BandSpare(int p, int b)
+    double BandSpare(int p, int b, double[] row, int o)
     {
         int m = MarketOf(p);
-        if (m < 0 || MarketCoinless(m) || wDiv.Length != Map.Count * DL) return 0;
+        if (m < 0 || MarketCoinless(m) || row.Length < o + DL) return 0;
         double level = MarketLevel(m), mu = MuAt(m);
-        double reserve = D.BandReserveMonths * mu * BandWant(p, b, wDiv, p * DL);
+        double reserve = D.BandReserveMonths * mu * BandWant(p, b, row, o);
         return CoinValue(Holder.Band(p, b)) / level - reserve;
     }
 
@@ -677,7 +697,8 @@ public static class WealthCounter
 {
     public const int DuesCoin = 0, DuesKind = 1, DuesLabour = 2, LabourDays = 3, ArrearsAdded = 4, ArrearsPaid = 5,
         LoansMade = 6, LoansRepaid = 7, InterestPaid = 8, WrittenOff = 9, LandSold = 10, LandShareSold = 11,
-        PeopleDown = 12, TitheCoin = 13, TitheKind = 14, TitheUnpaid = 15, KindSold = 16, LandSurrendered = 17, Count = 18;
+        PeopleDown = 12, TitheCoin = 13, TitheKind = 14, TitheUnpaid = 15, KindSold = 16, LandSurrendered = 17, ReclamationDays = 18,
+        ReclamationValue = 19, Count = 20;
 
     public static readonly string[] Names =
     {
@@ -685,5 +706,6 @@ public static class WealthCounter
         "village loans made", "village loans repaid", "interest paid", "debts written off", "land sold (gold)",
         "land sold (share of the peasants')", "people moved down a band (thousands)", "tithe in coin", "tithe in kind",
         "tithe unpaid", "grain sold by barns", "arrears met by land surrendered to the holder",
+        "reclamation days (thousands, the peasants' own)", "reclamation at the day wage",
     };
 }

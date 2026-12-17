@@ -40,9 +40,9 @@ public sealed partial class Simulation
         {
             double x = gold * wt[b] / sum;
             if (x <= 0) continue;
-            paidK += SettleArrears(p, b, payee, toCrown, coin, level, gv, slot);
+            paidK += SettleArrears(p, b, payee, toCrown, coin, level, gv, slot, row, o);
             double lab = x * Math.Clamp(labourShare, 0, 1), rest = x - lab;
-            if (lab > 0) { paidL += lab; BookLabour(p, lab); }
+            if (lab > 0) { paidL += lab; BookLabour(p, lab, row, o); }
             double c = rest * mu, k = rest - c;
             double gotC = c > 0 ? MoveValue(Holder.Band(p, b), payee, cause, c * level) / level : 0;
             paidC += gotC;
@@ -72,22 +72,76 @@ public sealed partial class Simulation
         return (paidC, paidK, paidL);
     }
 
-    /// <summary>Days worked on the demesne for a due's labour part, at the landless band's day wage.</summary>
-    void BookLabour(int p, double gold)
+    // ------------------------------------------------------------------ kind and labour for other systems (design §13)
+
+    /// <summary>
+    /// Kind paid by the people of province <paramref name="p"/> to <paramref name="payee"/> (wealth W1): grain from the
+    /// province's bands, each by its share of the take, valued at the province's grain price, into the payee's barn: a
+    /// crown's granary in its capital, a lord's barn at its seat, any other payee's in the province itself. The grain
+    /// leaves the province's food and joins the barn's province's food (nothing is made or lost on the way). What the
+    /// bands lack is not delivered (the caller decides what is owed). Returns the gold delivered (1337 prices); 0 with
+    /// W1 off, when kind is not tracked and the caller keeps its own path.
+    /// </summary>
+    public double Deliver(int p, Holder payee, MoneyCause cause, double gold)
     {
-        double days = 0;
-        if (wDiv.Length == Map.Count * DL)
+        if (!WealthOn || !(gold > 0) || p < 0 || p >= Map.Count || Map.Provinces[p].Sea) return 0;
+        var w = WS;
+        int dest = p, slot = WealthState.HolderBarn;
+        if (payee.Kind == HolderKind.Crown && payee.Id >= 0 && payee.Id < State.Countries.Count && State.Countries[payee.Id].Capital >= 0)
+        { dest = State.Countries[payee.Id].Capital; slot = WealthState.CrownBarn; }
+        else if (payee.Kind == HolderKind.Lord && LordById(payee.Id) is { } lord && lord.Seat >= 0) dest = lord.Seat;
+        double gv = GrainValue(p), want = gold / gv, have = 0;
+        Span<double> wt = stackalloc double[NB];
+        var row = wDiv.Length == Map.Count * DL ? wDiv : FreshRow(p);
+        int o = row == wDiv ? p * DL : 0;
+        double sum = 0;
+        for (int b = 0; b < NB; b++) { have += w.Grain[p * NS + b]; sum += wt[b] = Math.Max(0, BandIncome(p, b, row, o).Take); }
+        double q = Math.Min(want, have);
+        if (q <= 0) return 0;
+        // Each band by its share of the take, as far as its grain goes; the rest from the others in proportion to their grain.
+        double taken = 0;
+        if (sum > 0)
+            for (int b = 0; b < NB; b++) { double x = Math.Min(q * wt[b] / sum, w.Grain[p * NS + b]); w.Grain[p * NS + b] -= x; taken += x; }
+        double left = q - taken, rest = 0;
+        for (int b = 0; b < NB; b++) rest += w.Grain[p * NS + b];
+        if (left > 0 && rest > 0) for (int b = 0; b < NB; b++) w.Grain[p * NS + b] -= left * w.Grain[p * NS + b] / rest;
+        w.Grain[dest * NS + slot] += q;
+        if (dest != p)
         {
-            double size = wDiv[p * DL + RowSize] * WS.People[p * NB];
-            double perHead = size > 1e-9 ? BandIncome(p, 0, wDiv, p * DL).Gross / size : 0; // gold a month a thousand landless
-            double dayWage = perHead * 12 / D.WorkDaysYear; // gold a thousand days
-            if (dayWage > 0) days = gold / dayWage;
+            State.Provinces[p].Food -= q; w.FoodRef[p] -= q;
+            State.Provinces[dest].Food += q; w.FoodRef[dest] += q;
         }
+        Count(p, WealthCounter.DuesKind, q * gv);
+        return q * gv;
+    }
+
+    /// <summary>
+    /// Labour owed by the people of province <paramref name="p"/> to <paramref name="payee"/> (wealth W1): days worked on
+    /// the payee's land, valued at the landless band's day wage (the work's product is the payee's, as the demesne's crop
+    /// is the holder's at the harvest). Books the days; returns them (thousands); 0 with W1 off.
+    /// </summary>
+    public double Labour(int p, Holder payee, double gold)
+    {
+        if (!WealthOn || !(gold > 0) || p < 0 || p >= Map.Count) return 0;
+        var row = wDiv.Length == Map.Count * DL ? wDiv : FreshRow(p);
+        int o = row == wDiv ? p * DL : 0;
+        Count(p, WealthCounter.DuesLabour, gold);
+        return BookLabour(p, gold, row, o);
+    }
+
+    /// <summary>Days worked on the demesne for a due's labour part, at the landless band's day wage.</summary>
+    double BookLabour(int p, double gold, double[] row, int o)
+    {
+        double days = 0, size = row[o + RowSize] * WS.People[p * NB];
+        double perHead = size > 1e-9 ? BandIncome(p, 0, row, o).Gross / size : 0; // gold a month a thousand landless
+        double dayWage = perHead * 12 / D.WorkDaysYear; // gold a thousand days
+        if (dayWage > 0) days = gold / dayWage;
         Count(p, WealthCounter.LabourDays, days);
+        return days;
     }
 
     /// <summary>A band's arrears to a payee met at the rent day: from coin, by a village loan, then in grain. Returns the kind paid.</summary>
-    double SettleArrears(int p, int b, Holder payee, bool toCrown, bool coin, double level, double gv, int slot)
+    double SettleArrears(int p, int b, Holder payee, bool toCrown, bool coin, double level, double gv, int slot, double[] row, int o)
     {
         var w = WS;
         var arr = toCrown ? w.ArrearsCrown : w.Arrears;
@@ -97,7 +151,7 @@ public sealed partial class Simulation
         if (coin)
         {
             paid += MoveValue(Holder.Band(p, b), payee, MoneyCause.BandArrearsPaid, a * level) / level;
-            if (a - paid > 1e-12 && Borrow(p, b, a - paid) > 0)
+            if (a - paid > 1e-12 && Borrow(p, b, a - paid, row, o) > 0)
                 paid += MoveValue(Holder.Band(p, b), payee, MoneyCause.BandArrearsPaid, (a - paid) * level) / level;
         }
         double q = Math.Min((a - paid) / gv, w.Grain[p * NS + b]);
@@ -113,7 +167,7 @@ public sealed partial class Simulation
     /// merchants, the clergy (the parish's purse until the church holds one), in that order (design §3.4 step 3).
     /// Returns what it borrowed (gold at 1337 prices).
     /// </summary>
-    double Borrow(int p, int b, double need)
+    double Borrow(int p, int b, double need, double[] row, int o)
     {
         int m = MarketOf(p);
         if (m < 0 || MarketCoinless(m) || need <= 0) return 0;
@@ -127,7 +181,7 @@ public sealed partial class Simulation
         for (int i = 0; i < nOrder && got < need - 1e-12; i++)
         {
             int c = order[i];
-            double spare = BandSpare(p, c);
+            double spare = BandSpare(p, c, row, o);
             if (spare <= 0) continue;
             double x = MoveValue(Holder.Band(p, c), Holder.Band(p, b), MoneyCause.VillageLoan, Math.Min(spare, need - got) * level) / level;
             if (x <= 0) continue;
@@ -152,16 +206,18 @@ public sealed partial class Simulation
     /// A payee's grain in a province's barn sold to the bands there that have coin beyond their reserve, up to
     /// <paramref name="gold"/>: the grain to the buyers, their coin to the payee. Returns the gold it brought.
     /// </summary>
-    double SellBarn(int p, int slot, Holder payee, double gold)
+    double SellBarn(int p, int slot, Holder payee, double gold, bool fresh)
     {
         int m = MarketOf(p);
         if (m < 0 || MarketCoinless(m) || !(gold > 0)) return 0;
         var w = WS;
+        var row = fresh ? FreshRow(p) : wDiv;
+        int o = fresh ? 0 : p * DL;
         double gv = GrainValue(p), level = MarketLevel(m), got = 0;
         double grain = Math.Min(w.Grain[p * NS + slot], gold / gv);
         for (int b = 0; b < NB && grain > 1e-12; b++)
         {
-            double spare = BandSpare(p, b);
+            double spare = BandSpare(p, b, row, o);
             if (spare <= 0) continue;
             double q = Math.Min(grain, spare / gv);
             double paid = MoveValue(Holder.Band(p, b), payee, MoneyCause.KindSold, q * gv * level) / level;
@@ -175,13 +231,16 @@ public sealed partial class Simulation
         return got;
     }
 
-    /// <summary>Sells the surplus of the kind the last dues brought (in proportion to where it came), for coin.</summary>
-    double SellSurplusKind(Holder payee, double surplus)
+    /// <summary>
+    /// Sells the surplus of the kind the last dues brought (in proportion to where it came), for coin; <paramref name="fresh"/>:
+    /// between the monthly passes (a lord's half-year), when the bands' income is read from the division now.
+    /// </summary>
+    double SellSurplusKind(Holder payee, double surplus, bool fresh)
     {
         double total = 0, got = 0;
         foreach (var k in kindIn) total += k.Kind;
         if (total <= 0 || surplus <= 0) { kindIn.Clear(); return 0; }
-        foreach (var (p, kind, slot) in kindIn) got += SellBarn(p, slot, payee, surplus * kind / total);
+        foreach (var (p, kind, slot) in kindIn) got += SellBarn(p, slot, payee, surplus * kind / total, fresh);
         kindIn.Clear();
         return got;
     }
@@ -245,12 +304,12 @@ public sealed partial class Simulation
             var row = FreshRow(p);
             var (c, k, lab) = BandsPay(p, lord, MoneyCause.LordIncome, x, ServileShareOf(p), false, row, 0);
             inKind += k + lab;
-            lordDues.Add((MarketOf(p), x));
-            w += x;
+            int mk = MarketOf(p);
+            if (mk >= 0 && !MarketCoinless(mk)) { lordDues.Add((mk, x)); w += x; } // purchases in coin where coin is used
         }
         double eatable = (household + retinue) * m, eaten = Math.Min(inKind, eatable);
         LG.KindConsumed += eaten;
-        SellSurplusKind(lord, inKind - eaten);
+        SellSurplusKind(lord, inKind - eaten, fresh: true);
         double eatShare = eatable > 0 ? eaten / eatable : 0;
         int seat = l.Seat;
         int seatMarket = MarketOf(seat);
@@ -346,8 +405,8 @@ public sealed partial class Simulation
                     Holder buyer;
                     double spare;
                     int owner = -1;
-                    if (k == 0) { if (b == 2) continue; buyer = Holder.Band(p, 2); spare = BandSpare(p, 2); }
-                    else if (k == 1) { buyer = Holder.Band(p, 5); spare = BandSpare(p, 5); owner = 0; }
+                    if (k == 0) { if (b == 2) continue; buyer = Holder.Band(p, 2); spare = BandSpare(p, 2, wDiv, p * DL); }
+                    else if (k == 1) { buyer = Holder.Band(p, 5); spare = BandSpare(p, 5, wDiv, p * DL); owner = 0; }
                     else
                     {
                         var ps = State.Provinces[p];
