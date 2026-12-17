@@ -113,4 +113,35 @@ public class ReviewWave3Tests
         var differ = land.Where(p => !sim.TroddenLinks(p).SequenceEqual(loaded.TroddenLinks(p))).ToList();
         Assert.True(differ.Count == 0, $"{differ.Count} provinces' roads differ between the game and its loaded copy (first: {(differ.Count > 0 ? sim.ProvinceName(differ[0]) : "")})");
     }
+
+    // ------------------------------------------------------------------ finding 4: what is owed to a market (MoneyLedger*.cs)
+
+    /// <summary>
+    /// Finding 4 (major with the ledger on). An entry owed to a market (<c>LedgerState.Owed</c>, payee kind Market) names the
+    /// market by its index, and nothing re-maps it when the markets re-form (<c>LedgerReform</c>, MoneyLedgerMarkets.cs:343,
+    /// moves the metal by people but leaves <c>Owed</c> alone). After a re-forming the debt is paid to whichever town now has
+    /// that index, or to an index past the end of the list: <c>Store</c> grows the market array for it, the coin sits in a
+    /// market that does not exist, and the next re-forming drops it, so the ledger's books no longer balance. Seen in a run
+    /// first: test world, all four switches on, seed 19: on 4 May 1422 a lord's <c>SettleOwed</c> pays 0.67 silver and 0.16
+    /// gold to market 31 of 31; on 1 January 1427 the markets re-form and <c>CheckInvariants</c> reports "Silver held
+    /// 14141.598422 against the books 14142.272837". Here: seed 2, whose markets re-form on 1 January 1342 with the first
+    /// town gone, so every later market moves down one index; a crown owing the second market before the re-forming still
+    /// owes that index after it.
+    /// </summary>
+    [Fact(Skip = "review wave 3: finding 4, open")]
+    public void OwedToAMarketFollowsItsTownWhenTheMarketsReform()
+    {
+        var data = With(LedgerOn);
+        var sim = Simulation.NewGame(data, 2);
+        Run(sim, 1824); // 31 December 1341: the markets re-form tomorrow
+        int k = 1, town = sim.State.Markets!.List[k].Town;
+        var lord = sim.State.Realm.Lords.First(l => l.EndDay < 0);
+        // A lord short of coin owes the market it buys from (MoneyLedger.cs:310 AddOwed); a lord settles at its half-year.
+        sim.State.Money!.Ledger!.Owed.Add(new Owed { PayerKind = (byte)HolderKind.Lord, Payer = lord.Id, PayeeKind = (byte)HolderKind.Market, Payee = k, Cause = (byte)MoneyCause.LordHousehold, Gold = 5 });
+        sim = SaveGame.Load(data, SaveGame.Serialize(sim), out _); // as a player's save: the cache of who owes is rebuilt
+        Run(sim, 1);
+        Assert.True(sim.MarketOf(town) != k, $"the re-forming moved the town's market from index {k} to {sim.MarketOf(town)}");
+        var owed = Assert.Single(sim.State.Money!.Ledger!.Owed, o => o.PayerKind == (byte)HolderKind.Lord && o.Payer == lord.Id && o.PayeeKind == (byte)HolderKind.Market);
+        Assert.True(owed.Payee == sim.MarketOf(town), $"owed to market {owed.Payee} (town {sim.State.Markets!.List[owed.Payee].Town}), but the market of town {town} is now {sim.MarketOf(town)}");
+    }
 }
