@@ -144,7 +144,8 @@ public sealed partial class Simulation
     static readonly TieKind[] WeakestFirst = { TieKind.Acquaintance, TieKind.Comrade, TieKind.Companion };
 
     /// <summary>Over the cap, the tie with the oldest contact among the weakest kinds goes (acquaintance, then comrade,
-    /// then companion); if he has none of those, the oldest contact of any kind but upbringing [chosen].</summary>
+    /// then companion); if he has none of those, the oldest contact of any kind but upbringing [chosen]; and if every
+    /// tie he has is one of upbringing (a long-lived host of many wards), the oldest of those, so the cap always holds.</summary>
     void KeepCap(int id)
     {
         if (!tieIndex!.TryGetValue(id, out var mine)) return;
@@ -161,6 +162,9 @@ public sealed partial class Simulation
             if (drop == null)
                 foreach (var t in mine)
                     if (t.Kind != TieKind.Upbringing && (drop == null || t.LastContact < drop.LastContact || (t.LastContact == drop.LastContact && CompareTies(t, drop) < 0))) drop = t;
+            if (drop == null)
+                foreach (var t in mine)
+                    if (drop == null || t.LastContact < drop.LastContact || (t.LastContact == drop.LastContact && CompareTies(t, drop) < 0)) drop = t;
             if (drop == null) return;
             RemoveTie(drop);
         }

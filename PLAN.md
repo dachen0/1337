@@ -935,7 +935,7 @@ silver east but not the flow of gold west or the ratios' later convergence. Euro
 (Munro); that China's was about half of that in the sixteenth century is at second hand (Flynn and Giráldez), and
 the fourteenth-century ratios for India and China are not verified: they are data, marked as such.
 
-### 5.15 What output is made of: land, works, hands and technique (owner's direction; research and design to follow)
+### 5.15 What output is made of: land, works, hands and technique (owner's direction; design: `docs/design/production.md`)
 
 The owner's direction of 16 December: "economy output should depend on buildings, land, and infrastructure. for
 example, peasants that grow crops scale to a certain point based on infrastructure (canals, irrigation), climate,
@@ -958,7 +958,9 @@ For crops, per province and year:
 - *Soil:* fertility as a state that cropping runs down and rest, manure, flood silt and legumes restore.
 - *Works (infrastructure):* irrigation (canals, tanks, qanats, wheels), drainage and dykes, terraces, mills,
   granaries, roads, bridges and harbours. Each is a stock with a builder, an owner, a cost in labour and goods,
-  upkeep, a condition and a way of failing. Works raise the ceiling (more land watered, a second crop, less lost
+  upkeep, a condition and a way of failing. Owners were of many kinds and mostly not states: Egypt's dykes had
+  two (the sultan's and the villages'), Flanders' were paid for by the landholders through their water boards.
+  Neglect shows fast (an uncleared canal silts half a metre to a metre and a half a year). Works raise the ceiling (more land watered, a second crop, less lost
   in store, grain that can reach a market); they do not multiply output without limit, and unkept works decay.
 - *Hands:* effective labour from the age and sex structure (family, §5.6), the custom of who does which work,
   days worked in the year (what the lord's labour dues and holy days take), and health (a hungry or sick
@@ -968,14 +970,33 @@ For crops, per province and year:
 - *Technique:* the practices known and in use there (§5.7): rotations, crops, seed, the heavy plough, wet rice.
 - *What the cultivator keeps:* effort and investment answer to the share kept at the margin and to security of
   tenure: a share rent, a fixed rent, labour dues and a head tax differ in what they do to the last hour worked
-  and to who will dig a ditch. Taxes and dues enter here, as incentives, not as a percentage off output.
-- *Culture:* crops and diet (rice, wheat, millet, maize; what is not eaten), household form and inheritance
-  (how holdings divide), custom of work. As data on peoples, with sources; never a bonus for a culture.
+  and to who will dig a ditch. Taxes and dues enter here, as incentives acting on days and manure supplied and on
+  upkeep, never as a percentage off output (share land yielded 16 to 23 percent less, through fewer inputs;
+  where the landlord supplied the stock, as in mezzadria, the gap closed).
+- *Culture:* staple and diet (rice, wheat, millet, maize; what is not eaten or drunk, what is brewed), days of
+  rest and the length of the work year (150 to 350 days), women's field work, household form and inheritance (how
+  holdings divide). Each is a data field on a people with one named channel into the function, with sources;
+  never a bonus for a culture.
 
-The shape: on given land with given water and technique, output rises with hands and draught at a falling rate
-up to a ceiling; works, new land and new practices move the ceiling. So a full country gains little from more
-people and much from a canal, an empty one the reverse, and a plague, a war or a century of neglect each lower
-output by a different, visible route. Seed, feed and loss in store come off before anything is eaten or sold.
+The shape, as the research found it. There is one functional form, and its curvature, ceiling, level and customary
+days of work a hectare are data for each farming system: no single curve fits the world. The lower Yangzi made
+about nine times England's output a hectare at about nine tenths of its output a day (Allen), which a curve that
+flattens as early as dry grain's cannot give. Dry grain bends early (doubling the days on full land adds about a
+quarter), wet rice late (about three eighths, with a ceiling near three times custom), shifting cultivation and
+herding hardly respond to more hands at all. So:
+
+- The argument of the curve is **days worked against the system's custom** (about 40 a hectare for dry grain, about
+  160 a crop for wet rice), not hands against 1337. Part of the work scales with the crop and not the area, so a
+  practice that doubles yields raises output a day by only a fifth or so once hands come to the land.
+- Most of the difference between places is **the system and its water**, not density. Malthus and Boserup both
+  hold in one model if a denser people can change to a more intensive system at a cost in days and works.
+- **Works change the area in each water class** (rain-fed, irrigated, paddy, terraced) and the system that can be
+  farmed on it; a work in poor condition serves less area; no work multiplies yields. The river and canal works of
+  the bureaucracy design are this same model.
+- **Weather, climate, soil and technique move the level;** draught and tools shorten the days a hectare needs.
+- A full country gains little from more people and much from a canal, an empty one the reverse, and a plague, a
+  war or a century of neglect each lower output by a different, visible route. Seed and feed come off before
+  anything is eaten or sold (eaten seed shrinks next year's sowing), and a barn loses about a tenth a year.
 
 Other lines of work follow the same rule with their own arguments: herding (pasture, herds, water, range),
 mining (ore fields, depth of practice, drainage works, timber and labour: money, §5.14), crafts (workshops and
@@ -1005,24 +1026,31 @@ them by name and the number goes:
 
 Recovery is then not a timer: it is rebuilding with labour and goods, restocking herds, and people coming back.
 
-**Order of work.** (1) Research and design (`docs/research/production_and_works.md`,
-`docs/design/production.md`): the functional form and its evidence for each argument, by farming system (dry
-grain, wet rice, irrigated valley, shifting cultivation, pastoral); what replaces the fixed output per job; the
-build stages. (2) Crops: quantities of goods from land, water, hands and technique, on the land stocks that
-settlement builds. (3) Works as stocks with owners, upkeep and failure. (4) Hands from the age and sex structure
-(needs family). (5) Incentives from tenure and taxes; draught and tools as household stock (needs wealth).
-(6) The other lines of work. Each stage behind a switch, measured, then optimised.
+**Order of work** (stages P1 to P6 in the design). (1) Crops by farming system: quantities of goods from land,
+water, days and technique, on the land stocks that settlement builds; it replaces the fixed food per job and makes
+wages' land factor a ratio read from production. (2) Soil as a yearly state. (3) Works as stocks with owners,
+upkeep and failure; they may come before pop wealth if their days come out of the slack season and are counted.
+(4) Hands from the age and sex structure (needs family's first stage). (5) Draught and tools from the bands'
+stock, and incentives from tenure and taxes (after wealth's first stage). (6) The other lines of work as recipes
+with named limits: capacity, days, inputs, buyers. Each stage behind a switch, measured, then optimised.
 
-**Tests.** Double the hands on full land: output rises by a small fraction. Dig a canal in dry country: the
-ceiling rises and people follow. Stop the upkeep: yields fall within a generation and the land goes back to
-waste (Egypt after the plague). Kill a third of the adults and no children: output per head falls, where killing
-a third of every age leaves it higher. Raise a share rent: effort on the lord's share falls; a fixed rent does
-not do this. Take the oxen: the same people on the same land grow less the next year.
+**Tests.** With dry grain and 1337's days, production gives exactly what settlement gave. Double the hands on
+full land: output rises by about a quarter in dry grain, by more in wet rice, and by nothing past the ceiling. Take
+the same share of hands from a dry-grain and a rice province: output a day rises more in the first. Eat the seed
+after a harvest at half: next year's sown area shrinks. Dig a canal in dry country: the watered area rises and
+people follow. Shift the burden of upkeep onto villages that have lost their people: canals silt within years and
+the land goes back to waste (Egypt after the plague). Kill a third of the adults and no children: output a head
+falls, where killing a third of every age leaves it higher. Put land under a share rent: days and manure on it
+fall and it yields a tenth to a quarter less; give the tenant the landlord's stock and the gap closes; a fixed
+rent does neither. Take the oxen: the same people on the same land grow less the next year.
 
-Sources to be verified by the research (from memory): Campbell on English seigniorial yields; Allen on
-agricultural productivity and labour inputs; Boserup against Malthus on intensification; Bray and Elvin on wet
-rice and Chinese water control; Borsch on Egypt's irrigation after the Black Death; Wittfogel and his critics
-on who built hydraulic works; Stiglitz and Cheung on share tenancy; Chayanov on household labour.
+Sources (status in `docs/research/production_and_works.md`): Broadberry and others on English output, Clark on
+labour inputs, Borsch on Egypt's irrigation after the Black Death, Buck's survey of Chinese farms, Li and van
+Zanden on the Yangzi, Kumon, Munro and Bogart were read; Allen's comparison of England and the Yangzi, Shaban on
+share tenancy, Langdon on draught animals and Bentzen and others on who controlled irrigation are at second hand;
+Bray, Elvin, Stiglitz, Cheung and Chayanov were not read. Yields for the Mediterranean, India, Africa, the
+Americas, terraces and qanats are placeholders, marked in the design; the ceiling itself has no series behind it
+and is a parameter to test.
 
 ---
 

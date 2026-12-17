@@ -74,16 +74,17 @@ Consequences recorded here so they are not forgotten:
 | LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | merged (33dfef9) |
 | DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | running on Claude Opus 5 at the owner's decision (agent type `general-opus5`, `.claude/agents/general-opus5.md`, untracked and temporary; brief in `out/tmp/coord/disease2_brief.md`). The first attempt, on Opus 5.5, was stopped by the provider's safeguards within minutes; if this one is stopped too, the owner's fallback is Sonnet 5.5 |
 | AS1 | implement | Assemblies and consent (resumed after the reboot; first in the queue because finance and the prospect log both name the missing war grant as a cause) | `agent/assemblies` | merged (384bc0c) |
-| MN2 | implement | Money, resumed under PLAN §5.14 (owner's direction of 16 December): merge `realism` into money v1; the money account (coin made from nothing and paid to no one, by cause); the ledger core and the closed purse behind `ledger_enabled` | `agent/money` | running |
+| MN2 | implement | Money, resumed under PLAN §5.14 (owner's direction of 16 December): merge `realism` into money v1; the money account (coin made from nothing and paid to no one, by cause); the ledger core and the closed purse behind `ledger_enabled` | `agent/money` | running: v1 and the account presented at 573d130 but `main` had moved (six conflicts; armies and know-how add flows the account must book): re-merging; the ledger design is in `money.md` (bb645d5); step 3 follows |
 | WD1 | research + design | Wealth, inheritance, guilds, firms, credit and a price on every good and service (PLAN §5.14) → `docs/research/wealth_and_enterprise.md`, `docs/design/wealth.md`; no code | `agent/wealth-design` | merged (2d330b3); plan §5.14 follows it (c637f0e); first build stage W1 (pop wealth by holding band, payments through markets, arrears and village credit) waits for money to close the purse |
-| PD1 | research + design | Production (PLAN §5.15, owner's direction): one production function for each line of work with named arguments; works as capital; hands, draught, technique, incentives, culture as data → `docs/research/production_and_works.md`, `docs/design/production.md`; no code | `agent/production-design` | running |
-| K1 | implement | Know-how: last merge with `realism` (resumed after the reboot; six conflicts), plus seams for persons (depth of practice by field), disease (quarantine as a practice) and frontiers (surveying) | `agent/technique` | running |
+| PD1 | research + design | Production (PLAN §5.15, owner's direction): one production function for each line of work with named arguments; works as capital; hands, draught, technique, incentives, culture as data → `docs/research/production_and_works.md`, `docs/design/production.md`; no code | `agent/production-design` | merged (245cd01); plan §5.15 follows it (8491465); first build stage P1 (crops by farming system) waits for settlement v1 |
+| E3b–f | research (data) | Stage-2 gazetteers resumed in worktrees (`agent/gaz-<region>`, files in `worlds/earth/src/<region>/`): india merged (f55d9cb; tags SIN and ODR); china, seasia and northeast running; africa_south and the inner Asia review queued | `agent/gaz-*` | running |
+| K1 | implement | Know-how: last merge with `realism` (resumed after the reboot; six conflicts), plus seams for persons (depth of practice by field), disease (quarantine as a practice) and frontiers (surveying) | `agent/technique` | merged (b010043) |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
-| C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | running |
-| B2 | implement | Armies by source (resumed) | `agent/armies` | running |
+| C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | reported; merging `main` again (know-how and armies landed first); golden hashes to be retaken once on the final tree (no off position) |
+| B2 | implement | Armies by source (resumed) | `agent/armies` | merged (f3d110f) |
 
-**Queue, in order as slots free:** the stage-2 gazetteers, india and china first (the silver's destinations), then seasia, northeast, africa_south and the inner Asia review (E3, GR5: resume from `out/tmp/<region>_work`); the stage-3 gazetteers (E5: north_america, mesoamerica, south_america, oceania); court step 4 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
+**Queue, in order as slots free:** the africa_south gazetteer and the inner Asia review (E3, GR5: resume from `out/tmp/<region>_work`); the stage-3 gazetteers (E5: north_america, mesoamerica, south_america, oceania); production P1, crops by farming system (after settlement v1 merges); wealth W1, pop wealth by holding band (after money's ledger core); court step 4 and persons stage 2 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
 battles (B1), long-run harness (LR2), help (U3), modding (MD1), church (D1), towns (D2), assemblies (C3), money
 (N1), justice (J1), hordes (H1), risings (R1), earth stage 2 map (E4), the five stage-2 gazetteers and the inner
 Asia review (E3, GR5). Then, from the plan: court step 3 (a bounded mandate; a confirmed privilege survives
@@ -199,12 +200,53 @@ lane starts from `realism` after the previous one has merged. Shared files stay 
 
 ## Event kind ranges (`EventKind`)
 
-Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign; 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies (church 1300–1329, towns 1330–1359, assemblies 1360–1389: AssemblyOpens 1360, AssemblyDecides 1361); 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households; 1700–1799 the realm's business; 1800–1899 climate over time (if it needs any); 1900–1999 the state (offices and collection); 2000–2099 ventures; 2100–2199 bureaucracy; 2200–2299 woodland; 2300–2399 family (if it needs any); 2400–2499 other orders; 2500–2599 titles and unions and the far shores. 2600–2699 persons (PN2); 2700–2799 frontiers (claims, posts, boundary records). 2800–2899 court (commitments; CT2).
+Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign (armies by source: ContingentServiceEnds 300, CompanyPay 301, ContingentArrives 302, CompanyContractEnds 303); 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies (church 1300–1329, towns 1330–1359, assemblies 1360–1389: AssemblyOpens 1360, AssemblyDecides 1361); 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households; 1700–1799 the realm's business; 1800–1899 climate over time (if it needs any); 1900–1999 the state (offices and collection); 2000–2099 ventures; 2100–2199 bureaucracy; 2200–2299 woodland; 2300–2399 family (if it needs any); 2400–2499 other orders; 2500–2599 titles and unions and the far shores. 2600–2699 persons (PN2); 2700–2799 frontiers (claims, posts, boundary records). 2800–2899 court (commitments; CT2).
 
 `SuccessionLaw` values: 0–2 exist (see `sim/State/Characters.cs`); 3 `Partible` (titles), 4 `Open` (contest among sons; hordes and households, succession wars), 5 `Seniority`, 6 `Lineage`, 7 next free.
 
 ## Merge log
 
+- **Golden tests: one place for a new system's switch (coordinator).** `WorldFixture.LaterOff` holds the
+  off-switches of the default-on systems later than the pins (know-how, armies); every pinned test appends it.
+  Three merges in a row conflicted on those lines; the agents' brief now says to add a switch there only.
+- **agent/gaz-india → main (f55d9cb; tags fixed in 216bfcd): data at rest.** 58 polities, 1,530 places, 37
+  lordships, 157 regions, 76.8M people (literature 75–96M for the subcontinent; 88M used), 32 works in being on
+  the day, deposits, coinage and crops in `NOTES.md` ("For money and production"). The present Earth world is
+  unchanged (start hash checked). **Coordinator's correction:** the design's fixed tags SNH and ORI were already
+  held by the Sanhaja (south) and Oriel (west); India's became SIN and ODR, so no existing tag moves. **Open for the
+  reconciliation pass:** PUR (inner Asia) and KHS (India) are one ruler; DEL's capital and `del_deccan`'s seat;
+  Bathinda, Kashmir east of 75°E and Kishtwar unplaced; Hoysala ties missing in the south's files. **Schema gaps:**
+  no fields for deposits, crops, coinage or mints; no nominal ruler with power elsewhere; no tributary record for a
+  people outside every realm; collective rulers.
+- **agent/production-design → main (245cd01): documents only.** `docs/research/production_and_works.md`,
+  `docs/design/production.md` (stages P1–P6). Plan §5.15 rewritten to follow (8491465). Asks of others: harvests
+  to define the ration (about 1,500 kcal a day); settlement to split arable into four water classes; know-how to
+  declare new crops as practices.
+- **Persons fix (2b0d0f7, coordinator):** `KeepCap` left a person over the tie cap when every tie was one of
+  upbringing (found by the structures branch on Earth, 1424). To confirm on the structures run.
+- **agent/armies → main (f3d110f): 352 tests, 1 skipped; armies by source, ON by default; save format 10** (know-how
+  and armies; older saves load). Start hashes `E5C5DBEF00570BBD` (generated), `E2A0E662F30F982D` (Earth);
+  100-year seed 1, 25-year seed 4, Earth 12-year seed 2 `--check` clean. Measured by the agent (100 years):
+  wars declared with no army 94% → 18% (Earth 72% → 4%); wars that took land 17% → 46% (Earth 28% → 44%); comrade
+  ties 16 → 327 in 30 years. Cost: −21 to −37% days a second (about five times the armies). **Out of range, with
+  owners:** wars short and decisive (`HandlePeace`; frontiers for a siege minimum scaled to the garrison); crown
+  arrays dominate (armies); muster still falls over the century (finance's budget); attrition of small armies too
+  low: **the campaign attrition test is skipped** (campaigning). **For court:** the war rate of dues should end
+  with the peace (`UpdateWarRate`). **For prospects stage 2:** `FieldStrength(c)`, `ForcesFor(realm, target)`.
+  **Seams for the ledger:** `PayScutage`, `PayCompany`, `ReceiveCompanyPay`, `PayHouseholdBounty`, `TakePlunder`,
+  `Ravage`; bounty and wages have no receiver stock, plunder is devastation × people.
+- **agent/technique → main (b010043): 336 tests; know-how, ON by default.** Start hashes then `891FFB15FF49ED1C`,
+  `300E37CEC2F4C11B`; 100-year seed 1, 25-year seed 4, Earth 10-year `--check` clean. Know-how off leaves the
+  state as before. With the plague aligned, know-how adds 0.5–1.5% to output a head over a century. Cost +5–9%.
+  **Seams:** persons' `PracticeDepth` wired (law has no practice of its own); money reads
+  `PracticeDepth(c, "mining")` (0 when off); a practice can be declared in data alone (`AddPracticeAt`).
+  **Open, with owners:** the great pandemic's arrival is one draw a year on the shared random stream
+  (`Disease.cs:761`), so any system's draws move it and every between-arm comparison is confounded (disease);
+  `realm.household_crown_revenue_share` just under range (realm); non-farm share and agriculture share farther
+  out (jobs, wages: now production); bastion forts not built under small treasuries; surveying not declared
+  (frontiers); the practice picker overlaps the panel at 1280×720. **Tests switched off for know-how:** the wages
+  test of output a head a year after a die-off (also off for assemblies): the test depends on the course of wars
+  and should be made a paired experiment (wages).
 - **Money account, first measurement (MN2 step 2, on `agent/money` 99a48ff; not yet merged).** Coin made from
   nothing is 13–14% of output a year: about 70 gold for every gold struck from mined silver on the generated
   world, 120 on Earth; 80% of it is lords' income from their lands; about 90% is paid to no one within the year;

@@ -29,11 +29,11 @@ public class ClimateChangeTests
     }
 
     GameData? off, zonal, offNoPersons;
-    // Wages and assemblies (which came later) are off too, so this is the world the golden hashes were taken from.
-    GameData Off => off ??= Load("""{ "climate_enabled": false, "wages_enabled": false }""", assembliesOff: true);
+    // Wages, assemblies and armies by source (which came later) are off too, so this is the world the golden hashes were taken from.
+    GameData Off => off ??= Load("""{ "climate_enabled": false, "wages_enabled": false, "armies_enabled": false }""", assembliesOff: true);
     /// <summary>Climate, wages and assemblies off, and persons off too (a shadow: PersonsTests): the world the pins were taken from.</summary>
     GameData OffNoPersons => offNoPersons ??= GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
-        """{ "climate_enabled": false, "wages_enabled": false, "know_how_enabled": false }"""), "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off));
+        "{ \"climate_enabled\": false, \"wages_enabled\": false, " + WorldFixture.LaterOff + " }"), "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off));
 
     /// <summary>
     /// The test world with a geography in which every province has the zonal climate of its latitude (sea level, 700 mm

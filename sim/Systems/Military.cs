@@ -243,13 +243,14 @@ public sealed partial class Simulation
     {
         foreach (var a in State.Armies)
         {
-            if (a.Retreating || a.Fleet > 0 || InBattle(a)) continue; // the sea: no recruits reach an army aboard
+            if (a.Retreating || a.Fleet > 0 || InBattle(a) || !IsCrownArmy(a)) continue; // the sea: no recruits reach an army aboard; lords and companies fill their own ranks
             var ps = State.Provinces[a.Location];
-            if (ps.Controller != a.Owner) continue;
+            if (ps.Controller != a.Owner && !(ArmiesOn && DraftsReach(a))) continue; // armies by source: drafts come up a short line (Musters.cs)
             var c = State.Countries[a.Owner];
-            double need = a.Regiments * D.RegimentSize - a.Men;
+            double full = FullStrength(a); // armies by source: a household is refilled to its establishment
+            double need = full - a.Men;
             if (need <= 0) continue;
-            double amount = Math.Min(Math.Min(need, a.Regiments * D.RegimentSize * D.ReinforceMonthly), c.Manpower);
+            double amount = Math.Min(Math.Min(need, full * D.ReinforceMonthly), c.Manpower);
             if (amount <= 0) continue;
             a.Men += amount;
             c.Manpower -= amount;
