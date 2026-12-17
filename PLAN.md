@@ -195,6 +195,22 @@ wealth branches merge, then markets. 5: the rest, leaves first. Stages 0 to 5 mo
 results, each approved on its own (cascades deferred, keyed streams for old code, parallel steps, deletions).
 A module is never moved while another branch edits its files.
 
+**Stages 1 and 2 as built (17 December, evening; no hash moved).** The tick is a table, `sim/Schedule.cs`: a line
+a step (name, phase, module, what runs it, any stated before or after) and a line an event kind. Before the first
+tick a plan is built once and checked: every step and handler declared once; stated orders agree with the list;
+two writers of one module ordered by data or by a stated constraint; every lag declared and every declared lag
+real. What each step reads, writes and draws is measured by the analyser and written to a generated file, with the
+owners' words on each lag kept by hand. Climate is the first module: what it reads of the game is one block of
+forwarders, its step is split in three, and its save-and-load lockstep test is the pattern the next module
+copies. Of 1,070 lags at module grain 301 are read and meant, one is suspect (a lapsed peace mission closes a
+month late) and one unknown (armies at sea read yesterday's command of the zone); the rest wait for their owners,
+who now word the lags their steps read as part of each stage. On the owner's question whether a step should carry
+its own declaration in code and lock what it names, the recommendation is not yet: measured access changes
+whenever a callee does, so a hand-written declaration would be edited by every branch in the one file all of them
+touch, and mods are data only; splitting the generated file by module gives the same locality. The owner may
+overrule. Next: climate first in the month (the one change of result so far, a re-pin), then stage 3 on the
+modules no branch is in.
+
 **The owner's decisions, with the coordinator's defaults until overruled:** declared and checked order (yes);
 lags at module grain reviewed at merges (yes); cascades deferred after stage 4 (yes, re-pins); keyed streams for
 new code now (yes); no column store (agreed); which of each pair of competing models stays (ledger or treasury
@@ -490,6 +506,22 @@ with the lungs as a third route in the cold; and a wave ends when the weather cl
 burden of vermin on people would be one state shared by every disease that uses it, camp fever among them, and
 fed by armies, sieges and dearth, which is where war and famine would meet disease by mechanism.
 
+**The window as a season, and seeds that take (17 December, evening; still off).** Stage 7 measured before it
+built. One of the four readings fell: the stock is spent when a local wave ends, so the quick returns are not a
+stock left over. Two things were built behind the carrier's switch: the temperature window read as a season of
+the place's own year, and an introduction that takes with probability 1 − 1/R where it lands, so that most seeds
+into a place below threshold die out. With both, the toll among those reached is 26 to 29% (towns 45 to 48%, the
+country 25 to 27%), a local wave lasts 5.8 months, the front moves 5.1 km a day, returns come every 15 to 17
+years and the long-run toll is 4.6 to 4.8 per thousand a year against about 2.5; 155 rows stand within the
+evidence against 167 with it off, so it stays off. What fails is the next stage's work (under way): a wave ends
+in autumn and nothing resumes in spring, where the record has epidemics of two seasons with a winter lull;
+villages are struck too lightly against the manorial evidence of a third to a half; and an epidemic cannot last
+longer in a larger town without a structure within the place. *Coordinator's addition:* sickness should travel
+with what is carried and in its measure. Carriage between markets is being built from what carries (§5.15), and
+grain is the cargo that carries the rodent and its flea. One record of traffic on a link (what moved, in what,
+when), written by carriage and by the states' grain flows and read by disease, by news and by war, would replace
+the three separate notions of a link that disease, the markets and the known world now keep.
+
 ### 5.5 Campaigning (sketch)
 
 Disease and desertion killed more soldiers than battle did. Each place can feed a number of men that depends on its
@@ -640,8 +672,8 @@ express. Same rules: rates from research, no scripts, a design note and plausibi
 | **Culture and language** | Languages with relatives and a distance between them, a written standard or none, and a few customs other systems read. Each class's speech pulled by the domains it lives in (home, marriage, market, church, courts of law, the ruler's court, letters); bilingualism as the slow middle step; shift by generations, reversible, held back by faith, endogamy, own law, quarters and the cost of switching; migration, towns and settlers carrying speech; chanceries and print making standards; the cost of ruling across a language line until clerks learn the tongue | The flat 1% a year assimilation to the owner's culture turns any province over in a few generations. In the period nobles changed speech within one to six generations while peasants kept theirs for centuries; conquerors more often took their subjects' tongue or kept apart than spread their own; standards and learned chanceries shaped how cheaply a realm was run | design `culture.md` |
 | **Bureaucratic empires** | Rule by salaried, examined, rotating officials over a registered peasantry: a gentry whose cooperation collection needs, registers that go stale, fixed quotas, granaries as a duty; decay and recovery from mechanisms, never a clock; the tribute order and sea bans | the state, realm, harvests | design `bureaucracy.md` (officials as a body with oversight; clerks; the gentry as a body per region; registers and quotas that decay from visible causes; public stores; investiture on ties; sea bans); built after the state's first stage |
 | **Woodland, fuel and materials** | A second material constraint beside food: one stock of wood per province drawn on by hearths, iron, salt, building and ships; fuel in the cost of living; peat and coal as practices; ship timber and naval stores as strategic trade; forest rights as a grievance | settlement, markets, know-how | design `woodland.md` (a yearly wood account per province; fuel, coal, timber and naval stores as goods moved by water; coal replacing wood use by use; ship oak that takes a century); built after settlement and the markets' speed work |
-| **Marriage, households and age** | Marriage regimes as customs: where people marry late and many never marry, births answer wages and the chance of a holding, so the population brakes before famine; age bands for the echo of an epidemic and the supply of servants and soldiers; inheritance customs split holdings or send the young away | wages, settlement, culture | design `family.md` (nine marriage regimes as customs; marriage age and celibacy answer wages, places and policy; a ring of ten five-year cohorts per province). **Stage 1 built (17 December, off):** eighteen regimes for every culture of three worlds, births and deaths by age in place of one growth rate, the marriage boom after a crisis, vacated holdings bringing earlier marriage. Off because nobles grow 26 to 35 per thousand a year with nothing to move a child out of its class: stage 2 (under way) is how a class's place passes and where the others go (church, arms, town, down) |
-| **Other orders of rule** | What the 1337 map needs beyond lords, hordes, households and officials: graded and overlapping overlordship, rule counted in people where land is plentiful, taxation in labour and goods, succession by lineage and rotation, the moving court | realm, diplomacy, settlement, ventures | design `orders.md` (ties graded gifts, tribute, service; rule counted in men; labour and stores; lineage succession). **Ties built (17 December, off):** one record for gifts, tribute and service in coin, goods or labour, renewed or lapsing at a ruler's death; the globe's records read as graded ties (the Yuan's gift-givers hold); a frontier post must pay better than a tie with the same people (7 posts by 1340 against 152). Off until lineage (a ring outlives a secure heir 62% against 70 to 100%) |
+| **Marriage, households and age** | Marriage regimes as customs: where people marry late and many never marry, births answer wages and the chance of a holding, so the population brakes before famine; age bands for the echo of an epidemic and the supply of servants and soldiers; inheritance customs split holdings or send the young away | wages, settlement, culture | design `family.md` (nine marriage regimes as customs; marriage age and celibacy answer wages, places and policy; a ring of ten five-year cohorts per province). **Stage 1 built (17 December, off):** eighteen regimes for every culture of three worlds, births and deaths by age in place of one growth rate, the marriage boom after a crisis, vacated holdings bringing earlier marriage. Off because nobles grow 26 to 35 per thousand a year with nothing to move a child out of its class: stage 2 is how a class's place passes and where the others go. **Stage 2 built (17 December, evening, off):** a class's place passes by the regime's rule (to every son, to those who can live to it, to the heir alone) and the rest go to the church, to arms and service, to the town or down; nobles are 2.5% where stage 1 gave 7.7%, and those without work 1.1%. Still off: thirteen tests of other systems steer through the old growth rate, four start rows are out of range, burghers grow at the start, and a poor noble has no land to work. Stage 3 (under way) gives each its mechanism (the endemic burden of crowded places read from the town record; nobles who till where every child inherits) and asks the question the chain exists for: does the population find its trough a century after the first wave and recover by 1737 |
+| **Other orders of rule** | What the 1337 map needs beyond lords, hordes, households and officials: graded and overlapping overlordship, rule counted in people where land is plentiful, taxation in labour and goods, succession by lineage and rotation, the moving court | realm, diplomacy, settlement, ventures | design `orders.md` (ties graded gifts, tribute, service; rule counted in men; labour and stores; lineage succession). **Ties built (17 December, off):** one record for gifts, tribute and service in coin, goods or labour, renewed or lapsing at a ruler's death; the globe's records read as graded ties (the Yuan's gift-givers hold); a frontier post must pay better than a tie with the same people (7 posts by 1340 against 152). **Item 2 built (17 December, evening, off):** the log of ended ties, a tie as a term of peace, succession by lineage and rotation, refusal at an opening (punished in half the cases). Lineage contests arise in 5 to 14% of successions against the 50 to 90% of the record, because a court tracks few eligible men and no lords sit among the electors: it waits for persons' light tier. The peoples' ties are demanded and refused every year when the wealth bands are on (cause not yet found; not on wealth's side) |
 
 ### 5.10 What a peace actually buys (proposal)
 
@@ -980,7 +1012,28 @@ and rank, plate is metal held, alms and bequests go to named bands and the churc
 builders; traders carry metal by weight out of markets that use no coin. Prices now end a century at 0.70 of the
 start where they fell to a third, and the lords hold about a quarter of the metal in chests and a fifth as plate
 where they held four fifths. Plate melts only by need, so what unlocks it is the next stage: dowries, inheritance
-and the land market, with family. Guilds, firms and credit beyond the village are under way.
+and the land market, with family.
+
+**Merchants, firms and guilds as built (17 December, evening; `wealth_merchants`, `wealth_guilds`, off).** The
+burghers' band holds capital and stock and finances a market town's trade; named firms with a seat, branches and
+deposits open where capital gathers; guilds hold a chest, take dues and sit on the town's council. With merchants
+the rural to urban wealth ratio comes inside the evidence (22.4 to 0.28). Four of the five named firms failed
+right after the first wave in every run: an artefact (a firm's goods were a share of the town's stock, so they
+halved with nothing sold), removed in the credit stage now under way, where a firm owns its goods at cost and
+what a crown owes is a claim a named lender holds. That stage's first runs (not yet on its last version) have
+Naples default on its own finances within five years of the start and England not while it owes the firms, with
+the Bardi and Peruzzi failing of Naples in some seeds and absorbing the loss in others: failure from the
+borrower's books, not from a date. Raised rents were traced too:
+the peasants' coin is back to parity within two years through the holders' spending; what stays lower is what
+they keep of their crop, and their number.
+
+**A question for the owner: paper money.** The Yuan's markets are short of coin (the cap cuts 0.3 to 0.8 of a
+month's grain purchases at Dadu and Fuzhou) because the model's money is metal and theirs was the chao. The rule
+that new coin comes only from mined bullion stands. A note is not coin: it is a claim on its issuer that passes as
+money where the issuer takes it for taxes, and it loses value when more is issued than taxes take back or the
+issuer's writ fails (the chao after 1350). The same account gives the bill of exchange and a bank's book money.
+It is being designed inside credit, as a liability created with its matching claim so that the ledger still
+closes, and will not be built before the owner agrees.
 
 **One ledger.**
 
@@ -1263,6 +1316,56 @@ plentiful grass has no bound: 102 million llamas on the globe. **What the beasts
   devastation, as directed, has its object here). Armies by source should draw horses from where they are bred.
 - *Wealth.* Beasts are the chief movable wealth of most households and peoples (bridewealth, tribute in head,
   raiding for stock): the bands' ownership, ties paid in beasts, and raids as ventures all want this stock.
+
+**The price of grain as built (17 December, evening; `production_grain`, off).** Demand is bread (inelastic) plus
+the uses beyond it (ale, the beasts' grain, a better diet; elastic); within a market grain moves each month
+toward one town price, each province inside its band of carriage; holders carry a cheap harvest toward the next.
+The rise in a poor year goes from 0.33 to 0.47 against Clark's 0.59 for England, a province's price follows its
+own harvest less (−0.37 to −0.22; Clark about 0), the trap in which a failed crop left no seed for ten to twenty
+years is gone, and the real wage 25 years after the first wave reaches 1.32 on the generated world and 1.45 on
+Earth (evidence 1.5 to 2). Carry-over is a third of a month against Clark's one to one and a half, the carry
+being too dear at a constant 10% interest and 10% loss: the rate belongs to credit. The herds at the start are
+now bounded by the herders who keep them (llamas on the globe 102.6 to 50.7 million). Found and next: continental
+dry-grain provinces begin at 0.86 rations in their own normal year, the first link of the chain the population
+diagnosis names; and the price between markets is still the old curve.
+
+**What feeds a great town, measured (17 December, evening; `docs/research/towns_grain.md`).** With the town
+record on or off the great towns emptied within five years (Paris's province 369 to 205 thousand, Cairo's 498 to
+235). Taken apart town by town before anything was built:
+1. By default grain did not move inside a market at all: the harvest routes carried 3 to 12% of what Paris, Delhi
+   and Cairo wanted, under a cap with no source. With the grain switch these towns eat.
+2. Between markets the volume a link may carry was a share of the people at its ends, where it should be what
+   boats, beasts and ships can lift in the season. Built (`towns_carriage`, off): Paris, Cairo, Hangzhou and
+   London then hold hunger under 0.04, and a lost sea link raises the price within a season. Where no beast
+   carries, porters must (Mesoamerica, the Andes); the sea in winter is a share that still sails, not a closure.
+3. With carriage that works the country's famine deaths rise by a third, because the model's grain is one pool
+   that the price can draw to the bone. In the record what left a village was held by others than those who ate
+   (rent in kind, tithe, the demesne, the larger tenants: 30 to 40% of the crop by value in southern England,
+   about half under sharecropping). So the harvest is to be split into the household's keep and the marketable
+   part by tenure, a household that runs short buying back; this is also where a famine beside full granaries
+   comes from.
+4. The geography knows navigable water by discharge alone: the Thames at London does not count, and Hangzhou and
+   Dadu have no water. A world rebuild (under way) records where boats went, tidal reaches, and canals as works
+   with dates.
+5. A fed town still empties, because the model has no account of what a town lives by: two thirds to three
+   quarters of the burghers of the thirty largest towns have no work at the start.
+
+*Coordinator's addition, now designed (`towns_work`, `docs/design/towns_work.md`):* a town's work rests on income
+drawn from outside it (the rents, tithes and taxes spent at a seat, a court, goods made for sale elsewhere,
+carriage and exchange) and on the trades that serve its own people, which scale with that income. A town that
+loses its court or its trade then loses its people within a generation, and one that gains them fills. The start
+lacks the seats that spent in the great towns (branch governments, lords' town houses, sees, customs houses),
+most of all in China, and gets them as data with sources. *A lesson kept:* the great towns, the workless
+burghers, the 0.86 rations and the firms' goods were each a start out of balance, seen only when someone asked
+why a later number was wrong. A report of each system's drift over the first one, five and ten years with
+disease off is queued, so that the start is checked as a state the systems would hold.
+
+**Where the population chain stands (17 December, evening).** With family as the demography the generated world
+still ends four centuries at a third of its people and Earth at four fifths, with natural increase of 9 to 12 per
+thousand a year after the first century, above England's. What holds the people down is no longer births, land or
+bread: the later plague takes 9 to 10 per thousand a year in every century, about twice the evidence, and it does
+so with family off as well. So the returns of the sickness (§5.4: where it comes from, what carries it across a
+winter, how often it comes back) are now the first link, and the start's balance in grain the second.
 
 ---
 
@@ -1569,9 +1672,17 @@ five are built and measured; nothing has been retired on the strength of them ye
   fifth to a quarter of the courts' wars on the real maps open on no occasion at all; that a ruler's death raises
   attacks by 1.29, under the evidence's doubling; that the forecast's "can be taken" is right in about seven
   cases of ten; and that the stake as first built would begin eight to twelve times today's wars, because it
-  counts the war rate as income and defeat as free. So the second stage (under way) first makes the stake worth
-  deciding with (the war's cost against what it yields, a cost of defeat, the chance of winning from the record)
-  and only then lets a war begin on an occasion by those whose consent it needs, with the monthly chance gone. Devastation and the mounted raid stop at a
+  counts the war rate as income and defeat as free. **The second stage's first part is built (17 December,
+  evening; still a shadow):** the stake reads the record of the AI's own wars (the chance by the target's size,
+  what peaces took, what wars cost on the books), and its go's now win as often as it expects (66% of 70) and
+  are 0.7 to 1.7 times today's declarations a world-year where they were eight to twelve. But fragmented and
+  parliamentary realms still begin three times too many, and two terms are missing: what lords and estates will
+  turn out and grant for this war, and what a lost war costs the ruler himself, which the simulation leaves free
+  (risings follow 5.8% of lost wars and 12.2% of won ones). The second part (under way) lets a war begin on an
+  occasion by those whose consent it needs, with the monthly chance gone; asks the estates about a war not yet
+  begun; and treats defeat as facts in each lord's tie to the ruler (a call answered that ended in loss, ransom
+  or land gone) that weigh on his next answer, on a rival claimant's hearing and on the next grant, with no score
+  of legitimacy. Devastation and the mounted raid stop at a
   designed seam, as directed. Coordinator's defaults on its open questions, the owner may overrule: a cultural
   majority stops being a justification and becomes a want that needs an occasion; lords begin ventures by their
   own will under any crown; a court ruined by stale reports is the simulation working, provided the player could
