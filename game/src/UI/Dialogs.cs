@@ -28,7 +28,11 @@ public static class Dialogs
     // War and peace live in WarDialogs; these names are kept for existing callers.
     public static void ConfirmWar(int target) => WarDialogs.DeclareWar(target);
     public static void OpenPeace(int warId) => WarDialogs.Peace(warId);
-    public static void OpenOffer(PeaceOffer o) => WarDialogs.Offer(o);
+    /// <summary>A peace offer to the player is the realm's business: its page opens from the inbox (BusinessUi pauses by its rules), not a modal.</summary>
+    public static void OpenOffer(PeaceOffer o)
+    {
+        if (!BusinessUi.ShowsOffer(o)) WarDialogs.Offer(o);
+    }
 
     // ------------------------------------------------------------------ menus
 
@@ -64,7 +68,8 @@ public static class Dialogs
             try
             {
                 var h = Sim.SaveGame.ReadHeader(f.FullName);
-                label = $"{h.Player}, {h.Date}" + (h.Mods.Count > 0 ? $"  [mods: {string.Join(", ", h.Mods)}]" : "");
+                main.WorldOfSave(f.FullName, h, out _, out string worldName);
+                label = $"{h.Player}, {h.Date}  [{worldName}]" + (h.Mods.Count > 0 ? $"  [mods: {string.Join(", ", h.Mods)}]" : "  [no mods]");
             }
             catch (Exception) { label = "(unreadable)"; }
             string path = f.FullName;
@@ -119,78 +124,5 @@ public static class Dialogs
         var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(740, 400) };
         scroll.AddChild(label);
         Hud.OpenModal(Frame(760, Ui.Header(title), scroll, Ui.Row(8, Ui.Spacer(), Ui.Btn("Close", Hud.CloseModal))));
-    }
-}
-
-/// <summary>Start screen: pick a country on the map, observe, load, or manage mods.</summary>
-public partial class MainMenuPanel : PanelContainer
-{
-    VBoxContainer body = null!;
-    int shown = -2;
-
-    public override void _Ready()
-    {
-        CustomMinimumSize = new Vector2(600, 0);
-        body = Ui.Column(6);
-        AddChild(body);
-    }
-
-    public override void _Process(double delta)
-    {
-        if (Visible) Position = new Vector2(Mathf.Round((GetViewportRect().Size.X - Size.X) / 2), 14);
-    }
-
-    public void Refresh()
-    {
-        if (!Visible) return;
-        int c = Main.I.MenuCountry;
-        if (c == shown && body.GetChildCount() > 0) return;
-        shown = c;
-        Build(c);
-    }
-
-    void Build(int country)
-    {
-        Ui.Clear(body);
-        var main = Main.I;
-        var sim = main.Sim;
-        var title = Ui.Text("PROJECT 1337", 30, Ui.Gold);
-        title.HorizontalAlignment = HorizontalAlignment.Center;
-        body.AddChild(title);
-        var sub = Ui.Text($"A fictional world, {sim.Date}. {sim.State.Countries.Count} countries, {sim.Map.Count} provinces." +
-                          (main.EnabledMods.Count > 0 ? $"  Mods: {string.Join(", ", main.EnabledMods)}" : ""), 13, Ui.Dim);
-        sub.HorizontalAlignment = HorizontalAlignment.Center;
-        body.AddChild(sub);
-        body.AddChild(new HSeparator());
-        if (country < 0)
-        {
-            var hint = Ui.Text("Click a country on the map to choose it.  Scroll to zoom, drag or WASD to move.", 14);
-            hint.HorizontalAlignment = HorizontalAlignment.Center;
-            body.AddChild(hint);
-        }
-        else
-        {
-            var c = sim.C(country);
-            var armies = sim.ArmiesOf(country).ToList();
-            body.AddChild(Ui.Row(8, Ui.Spacer(), Ui.Swatch(Ui.Rgb(c.Color), 20), Ui.Text(c.Name, 22, Ui.Gold), Ui.Spacer()));
-            var stats = Ui.Text($"{sim.ProvincesOf(country).Count} provinces · {Ui.F(sim.CountryPopulation(country) / 1000, 2)}M people · " +
-                                $"income {Ui.F(c.LastIncome, 1)}/month · {armies.Sum(a => a.Regiments)} regiments · " +
-                                $"{sim.Data.Cultures[c.PrimaryCulture].Name}, {sim.Data.Religions[c.Religion].Name}", 13);
-            stats.HorizontalAlignment = HorizontalAlignment.Center;
-            body.AddChild(stats);
-            var neighbors = sim.NeighborCountries(country);
-            var nb = Ui.Text($"Neighbours: {string.Join(", ", neighbors.Take(8).Select(sim.CountryName))}{(neighbors.Count > 8 ? ", ..." : "")}", 12, Ui.Dim);
-            nb.HorizontalAlignment = HorizontalAlignment.Center;
-            body.AddChild(nb);
-        }
-        var play = Ui.Btn(country >= 0 ? $"Play as {sim.C(country).Name}" : "Play", () => main.PlayAs(country), null, country < 0);
-        body.AddChild(Ui.Row(8, Ui.Spacer(),
-            play,
-            Ui.Btn("Observe", main.Observe, "Let the AI play every country."),
-            Ui.Btn("Load game", Dialogs.OpenLoad),
-            Ui.Btn("Mods", Dialogs.OpenMods),
-            Ui.Btn("Quit", () => main.GetTree().Quit()),
-            Ui.Spacer()));
-        ResetSize();
     }
 }

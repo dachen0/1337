@@ -25,9 +25,10 @@ public class JobsTests
                 { "name": "Good fields", "class": "peasants", "count": 2, "output": 1.0 } ] }
             """));
         src.Put("common/terrain/99_test.json", "{" + terrains + "}");
+        // The sea off: its arsenal is one more building that employs burghers, which the workshop tests do not expect.
         src.Put("common/defines/99_test.json", """
             { "area_factor_min": 1, "area_factor_max": 1, "wages_enabled": false,
-              "population_jobs": [ { "name": "Crafts", "class": "burghers", "per_pop": 0.01, "output": 2.0 } ] }
+              "population_jobs": [ { "name": "Crafts", "class": "burghers", "per_pop": 0.01, "output": 2.0 } ], "sea_enabled": false }
             """);
         src.Put("common/buildings/99_test.json", """
             { "workshop": { "cost": 50, "jobs": [ { "name": "Workshop", "class": "burghers", "count": 1, "output": 3.0 } ] } }

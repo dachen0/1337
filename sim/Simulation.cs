@@ -86,6 +86,7 @@ public sealed partial class Simulation
         }
 
         var sim = new Simulation(data, st);
+        sim.InitClimate(); // climate over time (Climate.cs): its own stream, seeded from the game's; nothing unless climate_enabled
         for (int i = 0; i < sc.Countries.Count; i++)
         {
             var cs = sc.Countries[i];
@@ -112,6 +113,7 @@ public sealed partial class Simulation
                 sim.CreateArmy(i, a.Location, a.Regiments, 1.0);
 
         sim.InitHarvest();
+        sim.InitSea(); // the sea (Sea.cs): ports' shipping; before the markets' warm-up, which reads it but moves no ship
         sim.InitMarkets(); // markets (Markets.cs): nothing unless markets_enabled
         sim.InitWages(); // wages (Wages.cs): nothing unless wages_enabled
         // Settle satisfaction at its target and fill caches so the first month is not a jump.
@@ -124,6 +126,7 @@ public sealed partial class Simulation
             sim.UpdateCountryStats(c);
             c.Manpower = c.MaxManpower;
         }
+        sim.ApplyStartHistory(); // history/diplomacy.json and lordships.json (StartHistory.cs): nothing if absent
         sim.AssessThreats();
         sim.StartChronicle();
         return sim;
@@ -141,6 +144,7 @@ public sealed partial class Simulation
         var date = Date;
         Run("construction", DailyConstruction);
         Run("movement", MoveArmies);
+        if (SeaOn) Run("fleets", DailyFleets); // the sea (SeaFleets.cs): sailing, storms, landings, raids, command, naval battle
         Run("battles", ProcessBattles);
         Run("sieges", ProcessSieges);
         Run("army_recovery", DailyArmyRecovery);
@@ -152,6 +156,7 @@ public sealed partial class Simulation
         if (date.IsFirstOfYear) Run("yearly_population", YearlyUpdate);
         Run("ai", Ai.DailyUpdate);
         RemoveDeadArmies();
+        Run("business", DailyBusiness); // last: the realm's business sees the day's outcome (Business.cs)
     }
 
     void Run(string section, Action action)
@@ -195,6 +200,9 @@ public sealed partial class Simulation
             case EventKind.CharacterBirth: OnCharacterBirth(e.A, e.B); break;
             case EventKind.DiseaseIntroduction: OnDiseaseIntroduction(e); break;
             case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
+            case EventKind.BusinessArrives: OnBusinessArrives(e.A); break;
+            case EventKind.BusinessLapses: OnBusinessLapses(e.A); break;
+            case EventKind.BusinessDecides: OnBusinessDecides(e.A); break;
             case EventKind.LordThink: RunTimed("realm_lords", e.A, OnLordThink); break;
             case EventKind.GripRecompute: RunTimed("realm_crowns", e.A, OnRealmMonth); break;
             default:
@@ -205,11 +213,13 @@ public sealed partial class Simulation
     void MonthlyUpdate()
     {
         Run("markets", MonthlyMarkets); // before the harvest: food arriving this month is eaten this month
+        Run("climate", MonthlyClimate); // the year's climate (Climate.cs), before the harvest rolls its weather
         Run("harvest", MonthlyHarvest);
         Run("wages", MonthlyWages); // wages (Wages.cs): land factor, rents and serfdom (January), migration
         Run("monthly_population", MonthlyPopulation);
         Run("monthly_economy", MonthlyEconomy);
         Run("finance", MonthlyFinance);
+        if (SeaOn) Run("sea", MonthlySea); // the sea (Sea.cs): ports' shipping, piracy, galleys' pay
         Run("reinforce", ReinforceArmies);
         Run("stray_control", FixStrayControl);
         Run("characters", MonthlyCharacters);
@@ -262,7 +272,7 @@ public sealed partial class Simulation
         if (armiesDirty)
         {
             foreach (var l in armiesAt) l.Clear();
-            foreach (var a in State.Armies) armiesAt[a.Location].Add(a);
+            foreach (var a in State.Armies) if (a.Fleet == 0) armiesAt[a.Location].Add(a); // aboard a fleet: at sea (Sea.cs)
             armiesDirty = false;
         }
         return armiesAt[province];

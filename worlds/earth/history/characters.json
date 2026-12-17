@@ -12,30 +12,6 @@
       "religion": "sunni",
       "country": "AFA"
     },
-    "afghan_tribes_of_roh_afg": {
-      "name": "House of Afghan tribes of Roh",
-      "culture": "pashtun",
-      "religion": "sunni",
-      "country": "AFG"
-    },
-    "sultanate_of_takedda_air": {
-      "name": "House of Sultanate of Takedda",
-      "culture": "tuareg",
-      "religion": "sunni",
-      "country": "AIR"
-    },
-    "none_ala": {
-      "name": "none",
-      "culture": "alan",
-      "religion": "orthodox",
-      "country": "ALA"
-    },
-    "kingdom_of_alwa_alw": {
-      "name": "House of Kingdom of Alwa",
-      "culture": "nubian",
-      "religion": "nubian_christian",
-      "country": "ALW"
-    },
     "ascania_anh": {
       "name": "Ascania",
       "culture": "eastphalian",
@@ -78,12 +54,6 @@
       "religion": "catholic",
       "country": "ARZ"
     },
-    "tribes_of_asir_and_najran_asr": {
-      "name": "House of Tribes of Asir and Najran",
-      "culture": "yemeni",
-      "religion": "sunni",
-      "country": "ASR"
-    },
     "barcelona_sicilian_line_ath": {
       "name": "Barcelona (Sicilian line)",
       "culture": "catalan",
@@ -95,12 +65,6 @@
       "culture": "austrian",
       "religion": "catholic",
       "country": "AUS"
-    },
-    "avar_nutsals_avr": {
-      "name": "Avar nutsals",
-      "culture": "avar",
-      "religion": "orthodox",
-      "country": "AVR"
     },
     "aydinid_ayd": {
       "name": "Aydinid",
@@ -144,35 +108,11 @@
       "religion": "catholic",
       "country": "BAV"
     },
-    "shahs_of_badakhshan_bdk": {
-      "name": "House of Shahs of Badakhshan",
-      "culture": "badakhshani",
-      "religion": "sunni",
-      "country": "BDK"
-    },
-    "beja_of_the_red_sea_hills_bej": {
-      "name": "House of Beja of the Red Sea hills",
-      "culture": "beja",
-      "religion": "sunni",
-      "country": "BEJ"
-    },
-    "brahui_and_baluch_chiefs_of_turan_blc": {
-      "name": "House of Brahui and Baluch chiefs of Turan",
-      "culture": "brahui",
-      "religion": "sunni",
-      "country": "BLC"
-    },
     "luxembourg_boh": {
       "name": "Luxembourg",
       "culture": "czech",
       "religion": "catholic",
       "country": "BOH"
-    },
-    "commune_of_bologna_bol": {
-      "name": "House of Commune of Bologna",
-      "culture": "emilian",
-      "religion": "catholic",
-      "country": "BOL"
     },
     "kotromanic_bos": {
       "name": "Kotromani\u0107",
@@ -216,12 +156,6 @@
       "religion": "catholic",
       "country": "BRN"
     },
-    "arab_tribes_of_barqa_brq": {
-      "name": "House of Arab tribes of Barqa",
-      "culture": "sulaymi",
-      "religion": "sunni",
-      "country": "BRQ"
-    },
     "dreux_brittany_brt": {
       "name": "Dreux (Brittany)",
       "culture": "breton",
@@ -264,6 +198,12 @@
       "religion": "orthodox",
       "country": "BYZ"
     },
+    "auxonne_cam": {
+      "name": "Auxonne",
+      "culture": "picard",
+      "religion": "catholic",
+      "country": "CAM"
+    },
     "burgundy_ivrea_castile_cas": {
       "name": "Burgundy-Ivrea (Castile)",
       "culture": "castilian",
@@ -276,35 +216,17 @@
       "religion": "sunni",
       "country": "CHA"
     },
-    "chudasamas_of_sorath_chd": {
-      "name": "House of Chudasamas of Sorath",
-      "culture": "gujarati",
-      "religion": "hindu",
-      "country": "CHD"
-    },
     "chobanid_cho": {
       "name": "Chobanid",
       "culture": "mongol",
       "religion": "sunni",
       "country": "CHO"
     },
-    "khichi_chauhans_of_champaner_chp": {
-      "name": "House of Khichi Chauhans of Champaner",
-      "culture": "gujarati",
-      "religion": "hindu",
-      "country": "CHP"
-    },
     "ribi_chu": {
       "name": "Ribi",
       "culture": "romansh",
       "religion": "catholic",
       "country": "CHU"
-    },
-    "none_cir": {
-      "name": "none",
-      "culture": "circassian",
-      "religion": "orthodox",
-      "country": "CIR"
     },
     "cleves_cle": {
       "name": "Cleves",
@@ -330,12 +252,6 @@
       "religion": "catholic",
       "country": "CYP"
     },
-    "daju_kingdom_of_darfur_daj": {
-      "name": "House of Daju kingdom of Darfur",
-      "culture": "fur",
-      "religion": "nilotic_traditional",
-      "country": "DAJ"
-    },
     "la_tour_du_pin_dau": {
       "name": "La Tour-du-Pin",
       "culture": "arpitan",
@@ -353,42 +269,6 @@
       "culture": "danish",
       "religion": "catholic",
       "country": "DEN"
-    },
-    "deora_chauhans_of_abu_and_sirohi_deo": {
-      "name": "House of Deora Chauhans of Abu and Sirohi",
-      "culture": "rajput",
-      "religion": "hindu",
-      "country": "DEO"
-    },
-    "dogon_and_kurumba_country_dgn": {
-      "name": "House of Dogon and Kurumba country",
-      "culture": "dogon",
-      "religion": "african_traditional",
-      "country": "DGN"
-    },
-    "sultanate_of_dahlak_dhl": {
-      "name": "House of Sultanate of Dahlak",
-      "culture": "tigre",
-      "religion": "sunni",
-      "country": "DHL"
-    },
-    "dithmarschen_dit": {
-      "name": "House of Dithmarschen",
-      "culture": "north_low_saxon",
-      "religion": "catholic",
-      "country": "DIT"
-    },
-    "daura_dra": {
-      "name": "House of Daura",
-      "culture": "hausa",
-      "religion": "african_traditional",
-      "country": "DRA"
-    },
-    "dardic_hill_states_drd": {
-      "name": "House of Dardic hill states",
-      "culture": "dardic",
-      "religion": "sunni",
-      "country": "DRD"
     },
     "dolen_dahlen_drp": {
       "name": "Dolen (Dahlen)",
@@ -414,12 +294,6 @@
       "religion": "catholic",
       "country": "EIC"
     },
-    "o_cearbhaill_ely": {
-      "name": "\u00D3 Cearbhaill",
-      "culture": "irish",
-      "religion": "catholic",
-      "country": "ELY"
-    },
     "plantagenet_eng": {
       "name": "Plantagenet",
       "culture": "english",
@@ -437,12 +311,6 @@
       "culture": "turkish",
       "religion": "sunni",
       "country": "ERE"
-    },
-    "city_of_erfurt_erf": {
-      "name": "House of City of Erfurt",
-      "culture": "thuringian",
-      "religion": "catholic",
-      "country": "ERF"
     },
     "solomonic_eth": {
       "name": "Solomonic",
@@ -468,12 +336,6 @@
       "religion": "catholic",
       "country": "FLA"
     },
-    "republic_of_florence_flo": {
-      "name": "House of Republic of Florence",
-      "culture": "tuscan",
-      "religion": "catholic",
-      "country": "FLO"
-    },
     "ordelaffi_for": {
       "name": "Ordelaffi",
       "culture": "romagnol",
@@ -492,41 +354,17 @@
       "religion": "catholic",
       "country": "FRI"
     },
-    "majoreros_fue": {
-      "name": "Majoreros",
-      "culture": "canarian",
-      "religion": "canarian_folk",
-      "country": "FUE"
-    },
     "hohenberg_ful": {
       "name": "Hohenberg",
       "culture": "east_franconian",
       "religion": "catholic",
       "country": "FUL"
     },
-    "fezzan_fzn": {
-      "name": "House of Fezzan",
-      "culture": "kanembu",
-      "religion": "sunni",
-      "country": "FZN"
-    },
     "piast_masovian_line_gal": {
       "name": "Piast (Masovian line)",
       "culture": "ruthenian",
       "religion": "orthodox",
       "country": "GAL"
-    },
-    "gobir_gbr": {
-      "name": "House of Gobir",
-      "culture": "hausa",
-      "religion": "african_traditional",
-      "country": "GBR"
-    },
-    "canarios_gca": {
-      "name": "Canarios",
-      "culture": "canarian",
-      "religion": "canarian_folk",
-      "country": "GCA"
     },
     "wassenberg_guelders_gel": {
       "name": "Wassenberg (Guelders)",
@@ -545,36 +383,6 @@
       "culture": "georgian",
       "religion": "orthodox",
       "country": "GEO"
-    },
-    "ghadames_ghd": {
-      "name": "House of Ghadames",
-      "culture": "nafusi",
-      "religion": "ibadi",
-      "country": "GHD"
-    },
-    "biya_pas_western_gilan_glf": {
-      "name": "House of Biya-pas (western Gilan)",
-      "culture": "gilaki",
-      "religion": "sunni",
-      "country": "GLF"
-    },
-    "gilgit_glg": {
-      "name": "House of Gilgit",
-      "culture": "dardic",
-      "religion": "buddhist",
-      "country": "GLG"
-    },
-    "biya_pish_eastern_gilan_gll": {
-      "name": "House of Biya-pish (eastern Gilan)",
-      "culture": "gilaki",
-      "religion": "zaydi",
-      "country": "GLL"
-    },
-    "gurma_chiefdoms_gma": {
-      "name": "House of Gurma chiefdoms",
-      "culture": "gur",
-      "religion": "african_traditional",
-      "country": "GMA"
     },
     "gohil_goh": {
       "name": "Gohil",
@@ -606,12 +414,6 @@
       "religion": "sunni",
       "country": "GRM"
     },
-    "stateless_peoples_of_the_volta_basin_gur": {
-      "name": "House of Stateless peoples of the Volta basin",
-      "culture": "gur",
-      "religion": "african_traditional",
-      "country": "GUR"
-    },
     "geneva_gva": {
       "name": "Geneva",
       "culture": "arpitan",
@@ -636,18 +438,6 @@
       "religion": "catholic",
       "country": "HBS"
     },
-    "turcomans_of_canik_hce": {
-      "name": "House of Turcomans of Canik",
-      "culture": "turcoman",
-      "religion": "sunni",
-      "country": "HCE"
-    },
-    "hadramawt_hdr": {
-      "name": "House of Hadramawt",
-      "culture": "hadrami",
-      "religion": "sunni",
-      "country": "HDR"
-    },
     "henneberg_hen": {
       "name": "Henneberg",
       "culture": "east_franconian",
@@ -665,12 +455,6 @@
       "culture": "eastphalian",
       "religion": "catholic",
       "country": "HIL"
-    },
-    "ayyubids_of_hisn_kayfa_hkf": {
-      "name": "House of Ayyubids of Hisn Kayfa",
-      "culture": "kurdish",
-      "religion": "sunni",
-      "country": "HKF"
     },
     "schauenburg_hls": {
       "name": "Schauenburg",
@@ -701,12 +485,6 @@
       "culture": "lur",
       "religion": "sunni",
       "country": "HZR"
-    },
-    "rathores_of_idar_idr": {
-      "name": "House of Rathores of Idar",
-      "culture": "gujarati",
-      "religion": "hindu",
-      "country": "IDR"
     },
     "walashma_ifa": {
       "name": "Walashma",
@@ -744,47 +522,17 @@
       "religion": "catholic",
       "country": "JAW"
     },
-    "rajas_of_jammu_and_rajauri_jmu": {
-      "name": "House of Rajas of Jammu and Rajauri",
-      "culture": "punjabi",
-      "religion": "hindu",
-      "country": "JMU"
-    },
     "jangladesh_jng": {
       "name": "House of Jangladesh",
       "culture": "rajput",
       "religion": "hindu",
       "country": "JNG"
     },
-    "atlantic_coastal_peoples_jola_papel_bijago_baga_jol": {
-      "name": "House of Atlantic coastal peoples (Jola, Papel, Bijago, Baga)",
-      "culture": "jola",
-      "religion": "african_traditional",
-      "country": "JOL"
-    },
-    "jarwanid_emirate_of_al_hasa_and_bahrain_jrw": {
-      "name": "House of Jarwanid emirate of al-Hasa and Bahrain",
-      "culture": "bahrani",
-      "religion": "twelver",
-      "country": "JRW"
-    },
-    "bhatis_of_jaisalmer_jsl": {
-      "name": "House of Bhatis of Jaisalmer",
-      "culture": "rajput",
-      "religion": "hindu",
-      "country": "JSL"
-    },
     "julich_heimbach_jul": {
       "name": "J\u00FClich (Heimbach)",
       "culture": "ripuarian",
       "religion": "catholic",
       "country": "JUL"
-    },
-    "utsmis_of_kaitag_kai": {
-      "name": "utsmis of Kaitag",
-      "culture": "dargin",
-      "religion": "sunni",
-      "country": "KAI"
     },
     "bagauda_line_kan": {
       "name": "Bagauda line",
@@ -798,29 +546,11 @@
       "religion": "sunni",
       "country": "KAR"
     },
-    "samma_jadeja_chiefs_of_kutch_kch": {
-      "name": "House of Samma (Jadeja) chiefs of Kutch",
-      "culture": "sindhi",
-      "religion": "hindu",
-      "country": "KCH"
-    },
-    "kafiristan_kfr": {
-      "name": "House of Kafiristan",
-      "culture": "nuristani",
-      "religion": "kafir_traditional",
-      "country": "KFR"
-    },
     "gediminids_probably_kie": {
       "name": "Gediminids (probably)",
       "culture": "ruthenian",
       "religion": "orthodox",
       "country": "KIE"
-    },
-    "none_kmi": {
-      "name": "none",
-      "culture": "komi",
-      "religion": "uralic_pagan",
-      "country": "KMI"
     },
     "villeneuve_kni": {
       "name": "Villeneuve",
@@ -833,12 +563,6 @@
       "culture": "kanembu",
       "religion": "sunni",
       "country": "KNM"
-    },
-    "free_city_of_cologne_koe": {
-      "name": "House of Free City of Cologne",
-      "culture": "ripuarian",
-      "religion": "catholic",
-      "country": "KOE"
     },
     "julich_kol": {
       "name": "J\u00FClich",
@@ -882,35 +606,11 @@
       "religion": "hindu",
       "country": "KSH"
     },
-    "katsina_kts": {
-      "name": "House of Katsina",
-      "culture": "hausa",
-      "religion": "african_traditional",
-      "country": "KTS"
-    },
     "habsburg_laufenburg_neu_kyburg_kyb": {
       "name": "Habsburg-Laufenburg (Neu-Kyburg)",
       "culture": "alemannic",
       "religion": "catholic",
       "country": "KYB"
-    },
-    "shamkhals_of_ghazi_kumukh_lak": {
-      "name": "shamkhals of Ghazi-Kumukh",
-      "culture": "lak",
-      "religion": "sunni",
-      "country": "LAK"
-    },
-    "majos_of_lanzarote_lan": {
-      "name": "Majos of Lanzarote",
-      "culture": "canarian",
-      "religion": "canarian_folk",
-      "country": "LAN"
-    },
-    "maliks_of_lar_lar": {
-      "name": "House of Maliks of Lar",
-      "culture": "persian",
-      "religion": "sunni",
-      "country": "LAR"
     },
     "ascania_lau": {
       "name": "Ascania",
@@ -960,23 +660,11 @@
       "religion": "catholic",
       "country": "LOR"
     },
-    "benahoaritas_lpa": {
-      "name": "Benahoaritas",
-      "culture": "canarian",
-      "religion": "canarian_folk",
-      "country": "LPA"
-    },
     "khorshidi_lrs": {
       "name": "Khorshidi",
       "culture": "lur",
       "religion": "sunni",
       "country": "LRS"
-    },
-    "free_city_of_lubeck_lub": {
-      "name": "House of Free City of L\u00FCbeck",
-      "culture": "north_low_saxon",
-      "religion": "catholic",
-      "country": "LUB"
     },
     "welf_lun": {
       "name": "Welf",
@@ -1026,6 +714,12 @@
       "religion": "sunni",
       "country": "MAR"
     },
+    "chalon_montbeliard_mbl": {
+      "name": "Chalon (Montb\u00E9liard)",
+      "culture": "franc_comtois",
+      "religion": "catholic",
+      "country": "MBL"
+    },
     "mecklenburg_nikloting_mec": {
       "name": "Mecklenburg (Nikloting)",
       "culture": "mecklenburgish",
@@ -1062,12 +756,6 @@
       "religion": "hindu",
       "country": "MEW"
     },
-    "mahra_mhr": {
-      "name": "House of Mahra",
-      "culture": "mahri",
-      "religion": "sunni",
-      "country": "MHR"
-    },
     "visconti_mil": {
       "name": "Visconti",
       "culture": "lombard",
@@ -1079,24 +767,6 @@
       "culture": "westphalian",
       "religion": "catholic",
       "country": "MIN"
-    },
-    "maliks_of_makran_mkn": {
-      "name": "House of Maliks of Makran",
-      "culture": "baluch",
-      "religion": "sunni",
-      "country": "MKN"
-    },
-    "kingdom_of_makuria_dongola_mkr": {
-      "name": "House of Kingdom of Makuria (Dongola)",
-      "culture": "nubian",
-      "religion": "nubian_christian",
-      "country": "MKR"
-    },
-    "parihars_of_mandore_mnd": {
-      "name": "House of Parihars of Mandore",
-      "culture": "rajput",
-      "religion": "hindu",
-      "country": "MND"
     },
     "menteshe_mnt": {
       "name": "Menteshe",
@@ -1116,29 +786,11 @@
       "religion": "orthodox",
       "country": "MOS"
     },
-    "ma_qil_arabs_of_the_far_maghreb_mql": {
-      "name": "House of Ma\u0027qil Arabs of the far Maghreb",
-      "culture": "hassani",
-      "religion": "sunni",
-      "country": "MQL"
-    },
     "la_marck_mrk": {
       "name": "La Marck",
       "culture": "westphalian",
       "religion": "catholic",
       "country": "MRK"
-    },
-    "rathores_of_kher_and_mallani_mrw": {
-      "name": "House of Rathores of Kher and Mallani",
-      "culture": "rajput",
-      "religion": "hindu",
-      "country": "MRW"
-    },
-    "mossi_chiefdom_of_tenkodogo_msi": {
-      "name": "House of Mossi chiefdom of Tenkodogo",
-      "culture": "mossi",
-      "religion": "african_traditional",
-      "country": "MSI"
     },
     "monteil_mtb": {
       "name": "Monteil",
@@ -1152,12 +804,6 @@
       "religion": "catholic",
       "country": "MUN"
     },
-    "rurikids_murom_line_mur": {
-      "name": "Rurikids (Murom line)",
-      "culture": "russian",
-      "religion": "orthodox",
-      "country": "MUR"
-    },
     "hulaguid_grandson_of_baydu_mus": {
       "name": "Hulaguid (grandson of Baydu)",
       "culture": "mongol",
@@ -1169,12 +815,6 @@
       "culture": "persian",
       "religion": "sunni",
       "country": "MUZ"
-    },
-    "ibadi_mzab_mzb": {
-      "name": "House of Ibadi Mzab",
-      "culture": "nafusi",
-      "religion": "ibadi",
-      "country": "MZB"
     },
     "piast_masovian_line_mzc": {
       "name": "Piast (Masovian line)",
@@ -1236,11 +876,11 @@
       "religion": "catholic",
       "country": "NBG"
     },
-    "najd_and_al_yamama_njd": {
-      "name": "House of Najd and al-Yamama",
-      "culture": "najdi",
-      "religion": "sunni",
-      "country": "NJD"
+    "neuchatel_fenis_neu": {
+      "name": "Neuch\u00E2tel (Fenis)",
+      "culture": "arpitan",
+      "religion": "catholic",
+      "country": "NEU"
     },
     "bjalbo_sverre_line_through_his_mother_nor": {
       "name": "Bj\u00E4lbo (Sverre line through his mother)",
@@ -1254,18 +894,6 @@
       "religion": "orthodox",
       "country": "NOV"
     },
-    "rurikids_olgovichi_of_chernigov_nvl": {
-      "name": "Rurikids (Olgovichi of Chernigov)",
-      "culture": "russian",
-      "religion": "orthodox",
-      "country": "NVL"
-    },
-    "o_broin_obr": {
-      "name": "\u00D3 Broin",
-      "culture": "irish",
-      "religion": "catholic",
-      "country": "OBR"
-    },
     "oldenburg_old": {
       "name": "Oldenburg",
       "culture": "north_low_saxon",
@@ -1278,12 +906,6 @@
       "religion": "ibadi",
       "country": "OMN"
     },
-    "o_mordha_omr": {
-      "name": "\u00D3 M\u00F3rdha",
-      "culture": "irish",
-      "religion": "catholic",
-      "country": "OMR"
-    },
     "premyslid_opava_opa": {
       "name": "P\u0159emyslid (Opava)",
       "culture": "czech",
@@ -1295,12 +917,6 @@
       "culture": "polish",
       "religion": "catholic",
       "country": "OPO"
-    },
-    "mac_mathghamhna_ori": {
-      "name": "Mac Mathghamhna",
-      "culture": "irish",
-      "religion": "catholic",
-      "country": "ORI"
     },
     "prince_bishopric_of_osel_wiek_osl": {
       "name": "House of Prince-Bishopric of \u00D6sel-Wiek",
@@ -1356,12 +972,6 @@
       "religion": "sunni",
       "country": "PDS"
     },
-    "commune_of_perugia_per": {
-      "name": "House of Commune of Perugia",
-      "culture": "central_italian",
-      "religion": "catholic",
-      "country": "PER"
-    },
     "della_gherardesca_donoratico_pis": {
       "name": "della Gherardesca (Donoratico)",
       "culture": "tuscan",
@@ -1373,12 +983,6 @@
       "culture": "north_low_saxon",
       "religion": "catholic",
       "country": "PLN"
-    },
-    "peoples_of_the_bauchi_and_jos_plateau_plt": {
-      "name": "House of Peoples of the Bauchi and Jos plateau",
-      "culture": "plateau",
-      "religion": "african_traditional",
-      "country": "PLT"
     },
     "piast_pol": {
       "name": "Piast",
@@ -1404,23 +1008,11 @@
       "religion": "catholic",
       "country": "POW"
     },
-    "none_prm": {
-      "name": "none",
-      "culture": "permyak",
-      "religion": "uralic_pagan",
-      "country": "PRM"
-    },
     "rurikids_tver_line_psk": {
       "name": "Rurikids (Tver line)",
       "culture": "novgorodian",
       "religion": "orthodox",
       "country": "PSK"
-    },
-    "venetian_patriciate_rag": {
-      "name": "Venetian patriciate",
-      "culture": "dalmatian",
-      "religion": "catholic",
-      "country": "RAG"
     },
     "da_polenta_rav": {
       "name": "da Polenta",
@@ -1451,24 +1043,6 @@
       "culture": "russian",
       "religion": "orthodox",
       "country": "RYA"
-    },
-    "none_sam": {
-      "name": "none",
-      "culture": "samoyed",
-      "religion": "uralic_pagan",
-      "country": "SAM"
-    },
-    "sao_kotoko_towns_sao": {
-      "name": "House of Sao (Kotoko) towns",
-      "culture": "sao",
-      "religion": "african_traditional",
-      "country": "SAO"
-    },
-    "peoples_of_the_southern_savanna_chari_to_the_bahr_al_arab_sar": {
-      "name": "House of Peoples of the southern savanna (Chari to the Bahr al-Arab)",
-      "culture": "sara",
-      "religion": "nilotic_traditional",
-      "country": "SAR"
     },
     "savoy_sav": {
       "name": "Savoy",
@@ -1524,23 +1098,11 @@
       "religion": "sunni",
       "country": "SHI"
     },
-    "kasranid_shv": {
-      "name": "Kasranid",
-      "culture": "azari",
-      "religion": "sunni",
-      "country": "SHV"
-    },
     "barcelona_aragon_sic": {
       "name": "Barcelona (Aragon)",
       "culture": "sicilian",
       "religion": "catholic",
       "country": "SIC"
-    },
-    "republic_of_siena_sie": {
-      "name": "House of Republic of Siena",
-      "culture": "tuscan",
-      "religion": "catholic",
-      "country": "SIE"
     },
     "la_tour_chatillon_sio": {
       "name": "La Tour (Ch\u00E2tillon)",
@@ -1566,29 +1128,11 @@
       "religion": "catholic",
       "country": "SLU"
     },
-    "somali_clans_of_the_north_coast_sml": {
-      "name": "House of Somali clans of the north coast",
-      "culture": "somali",
-      "religion": "sunni",
-      "country": "SML"
-    },
     "rurikids_smolensk_line_smo": {
       "name": "Rurikids (Smolensk line)",
       "culture": "ruthenian",
       "religion": "orthodox",
       "country": "SMO"
-    },
-    "sanhaja_of_the_western_desert_snh": {
-      "name": "House of Sanhaja of the western desert",
-      "culture": "zenaga",
-      "religion": "sunni",
-      "country": "SNH"
-    },
-    "soomra_chiefs_of_lower_sind_soo": {
-      "name": "House of Soomra chiefs of lower Sind",
-      "culture": "sindhi",
-      "religion": "sunni",
-      "country": "SOO"
     },
     "ehrenberg_spe": {
       "name": "Ehrenberg",
@@ -1632,29 +1176,11 @@
       "religion": "catholic",
       "country": "SWI"
     },
-    "sultans_of_swat_swt": {
-      "name": "House of Sultans of Swat",
-      "culture": "tajik",
-      "religion": "sunni",
-      "country": "SWT"
-    },
     "the_swiss_confederates_waldstatten_swz": {
       "name": "House of The Swiss Confederates (Waldst\u00E4tten)",
       "culture": "alemannic",
       "religion": "catholic",
       "country": "SWZ"
-    },
-    "rurikids_olgovichi_of_chernigov_tar": {
-      "name": "Rurikids (Olgovichi of Chernigov)",
-      "culture": "russian",
-      "religion": "orthodox",
-      "country": "TAR"
-    },
-    "tubu_of_tibesti_borku_ennedi_and_kawar_tbu": {
-      "name": "House of Tubu of Tibesti, Borku, Ennedi and Kawar",
-      "culture": "tubu",
-      "religion": "nilotic_traditional",
-      "country": "TBU"
     },
     "o_domhnaill_tco": {
       "name": "\u00D3 Domhnaill",
@@ -1673,12 +1199,6 @@
       "culture": "prussian_german",
       "religion": "catholic",
       "country": "TEU"
-    },
-    "guanches_tfe": {
-      "name": "Guanches",
-      "culture": "canarian",
-      "religion": "canarian_folk",
-      "country": "TFE"
     },
     "thopia_tho": {
       "name": "Thopia",
@@ -1710,12 +1230,6 @@
       "religion": "orthodox",
       "country": "TRE"
     },
-    "tuareg_confederations_ahaggar_ajjer_tadmekka_trg": {
-      "name": "House of Tuareg confederations (Ahaggar, Ajjer, Tadmekka)",
-      "culture": "tuareg",
-      "religion": "sunni",
-      "country": "TRG"
-    },
     "luxembourg_tri": {
       "name": "Luxembourg",
       "culture": "moselle_franconian",
@@ -1733,12 +1247,6 @@
       "culture": "russian",
       "religion": "orthodox",
       "country": "TVE"
-    },
-    "the_ksour_of_tuat_and_gourara_twt": {
-      "name": "House of The ksour of Tuat and Gourara",
-      "culture": "zenati",
-      "religion": "sunni",
-      "country": "TWT"
     },
     "luxembourg_tyr": {
       "name": "Luxembourg",
@@ -1770,12 +1278,6 @@
       "religion": "catholic",
       "country": "UTR"
     },
-    "none_vai": {
-      "name": "none",
-      "culture": "vainakh",
-      "religion": "caucasian_pagan",
-      "country": "VAI"
-    },
     "dandolo_ven": {
       "name": "Dandolo",
       "culture": "venetian",
@@ -1794,12 +1296,6 @@
       "religion": "catholic",
       "country": "VLT"
     },
-    "none_vya": {
-      "name": "none",
-      "culture": "novgorodian",
-      "religion": "orthodox",
-      "country": "VYA"
-    },
     "basarab_wal": {
       "name": "Basarab",
       "culture": "vlach",
@@ -1811,12 +1307,6 @@
       "culture": "mecklenburgish",
       "religion": "catholic",
       "country": "WER"
-    },
-    "sultanate_of_ouargla_wrg": {
-      "name": "House of Sultanate of Ouargla",
-      "culture": "nafusi",
-      "religion": "ibadi",
-      "country": "WRG"
     },
     "wolfskeel_wrz": {
       "name": "Wolfskeel",
@@ -1842,12 +1332,6 @@
       "religion": "sunni",
       "country": "YEM"
     },
-    "none_yug": {
-      "name": "none",
-      "culture": "ugric",
-      "religion": "uralic_pagan",
-      "country": "YUG"
-    },
     "hasanid_zaydi_imams_zay": {
       "name": "Hasanid (Zaydi imams)",
       "culture": "yemeni",
@@ -1860,23 +1344,11 @@
       "religion": "nilotic_traditional",
       "country": "ZGW"
     },
-    "zamfara_and_kebbi_zmf": {
-      "name": "House of Zamfara and Kebbi",
-      "culture": "hausa",
-      "religion": "african_traditional",
-      "country": "ZMF"
-    },
     "brun_zur": {
       "name": "Brun",
       "culture": "alemannic",
       "religion": "catholic",
       "country": "ZUR"
-    },
-    "zazzau_zzu": {
-      "name": "House of Zazzau",
-      "culture": "hausa",
-      "religion": "african_traditional",
-      "country": "ZZU"
     }
   },
   "characters": {
@@ -1891,51 +1363,11 @@
       "church": false
     },
     "afa_ruler": {
-      "name": "Afar sultans and clan heads (Awsa, Tadjoura)",
+      "name": "Afar",
       "house": "afar_sultanates_afa",
       "female": false,
       "birth": "1302.1.1",
       "country": "AFA",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "afg_ruler": {
-      "name": "the jirgas and khans of the Pashtun tribes",
-      "house": "afghan_tribes_of_roh_afg",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "AFG",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "air_ruler": {
-      "name": "the Berber sultan of Takedda (Izar is attested in 1353)",
-      "house": "sultanate_of_takedda_air",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "AIR",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "ala_ruler": {
-      "name": "not established",
-      "house": "none_ala",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "ALA",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "alw_ruler": {
-      "name": "the king of Alwa (unknown)",
-      "house": "kingdom_of_alwa_alw",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "ALW",
       "skills": {},
       "traits": [],
       "church": false
@@ -1951,7 +1383,7 @@
       "church": false
     },
     "aqu_ruler": {
-      "name": "Bertrand of Saint-Geni\u00E8s",
+      "name": "Bertrand",
       "house": "saint_genies_aqu",
       "female": false,
       "birth": "1260.1.1",
@@ -1992,7 +1424,7 @@
       "church": false
     },
     "arm_spouse": {
-      "name": "Constance of Sicily",
+      "name": "Constance",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "arm_ruler",
@@ -2014,21 +1446,11 @@
       "church": false
     },
     "arz_ruler": {
-      "name": "Pier Saccone",
+      "name": "Pier",
       "house": "tarlati_arz",
       "female": false,
       "birth": "1265.1.1",
       "country": "ARZ",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "asr_ruler": {
-      "name": "the shaykhs of the Asir and Yam tribes",
-      "house": "tribes_of_asir_and_najran_asr",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "ASR",
       "skills": {},
       "traits": [],
       "church": false
@@ -2055,23 +1477,13 @@
       "church": false
     },
     "aus_spouse": {
-      "name": "Joanna of Pfirt (Ferrette)",
+      "name": "Joanna",
       "female": true,
       "birth": "1300.1.1",
       "spouse": "aus_ruler",
       "culture": "austrian",
       "religion": "catholic",
       "country": "AUS",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "avr_ruler": {
-      "name": "not established",
-      "house": "avar_nutsals_avr",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "AVR",
       "skills": {},
       "traits": [],
       "church": false
@@ -2107,7 +1519,7 @@
       "church": false
     },
     "bam_ruler": {
-      "name": "Leopold of Egloffstein",
+      "name": "Leopold",
       "house": "egloffstein_bam",
       "female": false,
       "birth": "1280.1.1",
@@ -2127,7 +1539,7 @@
       "church": false
     },
     "bas_ruler": {
-      "name": "John Senn of M\u00FCnsingen",
+      "name": "John",
       "house": "senn_von_munsingen_bas",
       "female": false,
       "birth": "1300.1.1",
@@ -2148,7 +1560,7 @@
       "church": false
     },
     "bav_spouse": {
-      "name": "Margaret of Hainaut",
+      "name": "Margaret",
       "female": true,
       "birth": "1311.1.1",
       "spouse": "bav_ruler",
@@ -2171,7 +1583,7 @@
       "church": false
     },
     "bav_child2": {
-      "name": "Louis (Margrave of Brandenburg)",
+      "name": "Louis",
       "house": "wittelsbach_bav",
       "female": false,
       "birth": "1315.1.1",
@@ -2217,7 +1629,7 @@
       "church": false
     },
     "bav_child6": {
-      "name": "Louis \u0027the Roman\u0027",
+      "name": "Louis",
       "house": "wittelsbach_bav",
       "female": false,
       "birth": "1328.1.1",
@@ -2264,36 +1676,6 @@
       "traits": [],
       "church": false
     },
-    "bdk_ruler": {
-      "name": "the shah of Badakhshan (name not recorded)",
-      "house": "shahs_of_badakhshan_bdk",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "BDK",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "bej_ruler": {
-      "name": "the Hadariba chief (al-Hadrabi in Ibn Battuta) and Beja clan heads",
-      "house": "beja_of_the_red_sea_hills_bej",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "BEJ",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "blc_ruler": {
-      "name": "the chiefs of Kalat, Khuzdar and the Kachhi",
-      "house": "brahui_and_baluch_chiefs_of_turan_blc",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "BLC",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "boh_ruler": {
       "name": "John",
       "house": "luxembourg_boh",
@@ -2306,7 +1688,7 @@
       "church": false
     },
     "boh_spouse": {
-      "name": "Beatrice of Bourbon",
+      "name": "Beatrice",
       "female": true,
       "birth": "1320.1.1",
       "spouse": "boh_ruler",
@@ -2318,7 +1700,7 @@
       "church": false
     },
     "boh_child1": {
-      "name": "Margaret (Duchess of Lower Bavaria)",
+      "name": "Margaret",
       "house": "luxembourg_boh",
       "female": true,
       "birth": "1313.1.1",
@@ -2329,7 +1711,7 @@
       "church": false
     },
     "boh_child2": {
-      "name": "Bonne (Jutta), wife of John of Normandy",
+      "name": "Bonne",
       "house": "luxembourg_boh",
       "female": true,
       "birth": "1315.1.1",
@@ -2340,7 +1722,7 @@
       "church": false
     },
     "boh_child3": {
-      "name": "Charles, Margrave of Moravia",
+      "name": "Charles",
       "house": "luxembourg_boh",
       "female": false,
       "birth": "1316.1.1",
@@ -2351,7 +1733,7 @@
       "church": false
     },
     "boh_child4": {
-      "name": "John Henry, Count of Tyrol",
+      "name": "John",
       "house": "luxembourg_boh",
       "female": false,
       "birth": "1322.1.1",
@@ -2362,22 +1744,12 @@
       "church": false
     },
     "boh_child5": {
-      "name": "Anna, wife of Otto of Austria",
+      "name": "Anna",
       "house": "luxembourg_boh",
       "female": true,
       "birth": "1323.1.1",
       "father": "boh_ruler",
       "country": "BOH",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "bol_ruler": {
-      "name": "Commune of Bologna",
-      "house": "commune_of_bologna_bol",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "BOL",
       "skills": {},
       "traits": [],
       "church": false
@@ -2394,7 +1766,7 @@
       "church": false
     },
     "bos_spouse": {
-      "name": "Elizabeth of Kuyavia",
+      "name": "Elizabeth",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "bos_ruler",
@@ -2417,7 +1789,7 @@
       "church": false
     },
     "bra_spouse": {
-      "name": "Margaret of Denmark",
+      "name": "Margaret",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "bra_ruler",
@@ -2440,7 +1812,7 @@
       "church": false
     },
     "brb_spouse": {
-      "name": "Marie of \u00C9vreux",
+      "name": "Marie",
       "female": true,
       "birth": "1303.1.1",
       "spouse": "brb_ruler",
@@ -2452,7 +1824,7 @@
       "church": false
     },
     "brb_child1": {
-      "name": "Joanna (wife of William of Hainaut)",
+      "name": "Joanna",
       "house": "leuven_reginar_brb",
       "female": true,
       "birth": "1322.1.1",
@@ -2512,7 +1884,7 @@
       "church": false
     },
     "bre_ruler": {
-      "name": "Burchard Grelle",
+      "name": "Burchard",
       "house": "grelle_bre",
       "female": false,
       "birth": "1290.1.1",
@@ -2522,7 +1894,7 @@
       "church": false
     },
     "brew_ruler": {
-      "name": "Ualgarg M\u00F3r \u00D3 Ruairc",
+      "name": "Ualgarg",
       "house": "o_ruairc_brew",
       "female": false,
       "birth": "1302.1.1",
@@ -2542,21 +1914,11 @@
       "church": false
     },
     "brn_ruler": {
-      "name": "Schultheiss and council of Bern",
+      "name": "Schultheiss",
       "house": "city_of_bern_brn",
       "female": false,
       "birth": "1302.1.1",
       "country": "BRN",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "brq_ruler": {
-      "name": "the shaykhs of the Hayb and Banu Salim (Sulaym)",
-      "house": "arab_tribes_of_barqa_brq",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "BRQ",
       "skills": {},
       "traits": [],
       "church": false
@@ -2573,7 +1935,7 @@
       "church": false
     },
     "brt_spouse": {
-      "name": "Joan of Savoy",
+      "name": "Joan",
       "female": true,
       "birth": "1310.1.1",
       "spouse": "brt_ruler",
@@ -2605,7 +1967,7 @@
       "church": false
     },
     "bul_ruler": {
-      "name": "Ivan Alexander",
+      "name": "Ivan",
       "house": "shishman_sratsimir_branch_bul",
       "female": false,
       "birth": "1300.1.1",
@@ -2616,7 +1978,7 @@
       "church": false
     },
     "bul_spouse": {
-      "name": "Theodora of Wallachia",
+      "name": "Theodora",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "bul_ruler",
@@ -2628,7 +1990,7 @@
       "church": false
     },
     "bul_child1": {
-      "name": "Michael Asen",
+      "name": "Michael",
       "house": "shishman_sratsimir_branch_bul",
       "female": false,
       "birth": "1322.1.1",
@@ -2640,7 +2002,7 @@
       "church": false
     },
     "bul_child2": {
-      "name": "Ivan Sratsimir",
+      "name": "Ivan",
       "house": "shishman_sratsimir_branch_bul",
       "female": false,
       "birth": "1324.1.1",
@@ -2652,7 +2014,7 @@
       "church": false
     },
     "bul_child3": {
-      "name": "Ivan Asen",
+      "name": "Ivan",
       "house": "shishman_sratsimir_branch_bul",
       "female": false,
       "birth": "1326.1.1",
@@ -2675,7 +2037,7 @@
       "church": false
     },
     "bur_spouse": {
-      "name": "Joan III, Countess of Burgundy and Artois",
+      "name": "Joan",
       "female": true,
       "birth": "1308.1.1",
       "spouse": "bur_ruler",
@@ -2720,7 +2082,7 @@
       "church": false
     },
     "byz_spouse": {
-      "name": "Anna of Savoy",
+      "name": "Anna",
       "female": true,
       "birth": "1306.1.1",
       "spouse": "byz_ruler",
@@ -2732,7 +2094,7 @@
       "church": false
     },
     "byz_child1": {
-      "name": "Maria (Irene)",
+      "name": "Maria",
       "house": "palaiologos_byz",
       "female": true,
       "birth": "1327.1.1",
@@ -2767,6 +2129,16 @@
       "traits": [],
       "church": false
     },
+    "cam_ruler": {
+      "name": "William",
+      "house": "auxonne_cam",
+      "female": false,
+      "birth": "1290.1.1",
+      "country": "CAM",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "cas_ruler": {
       "name": "Alfonso",
       "house": "burgundy_ivrea_castile_cas",
@@ -2779,7 +2151,7 @@
       "church": false
     },
     "cas_spouse": {
-      "name": "Maria of Portugal",
+      "name": "Maria",
       "female": true,
       "birth": "1313.1.1",
       "spouse": "cas_ruler",
@@ -2812,16 +2184,6 @@
       "traits": [],
       "church": false
     },
-    "chd_ruler": {
-      "name": "the Chudasama ra of Junagadh (name uncertain)",
-      "house": "chudasamas_of_sorath_chd",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "CHD",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "cho_ruler": {
       "name": "Hasan",
       "house": "chobanid_cho",
@@ -2832,32 +2194,12 @@
       "traits": [],
       "church": false
     },
-    "chp_ruler": {
-      "name": "the Khichi raja of Pavagadh (name not recorded)",
-      "house": "khichi_chauhans_of_champaner_chp",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "CHP",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "chu_ruler": {
-      "name": "Ulrich Ribi of Lenzburg",
+      "name": "Ulrich",
       "house": "ribi_chu",
       "female": false,
       "birth": "1290.1.1",
       "country": "CHU",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "cir_ruler": {
-      "name": "not established",
-      "house": "none_cir",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "CIR",
       "skills": {},
       "traits": [],
       "church": false
@@ -2874,7 +2216,7 @@
       "church": false
     },
     "cle_spouse": {
-      "name": "Margaret of Guelders",
+      "name": "Margaret",
       "female": true,
       "birth": "1295.1.1",
       "spouse": "cle_ruler",
@@ -2918,7 +2260,7 @@
       "church": false
     },
     "con_ruler": {
-      "name": "Toirdhealbhach \u00D3 Conchobhair",
+      "name": "Toirdhealbhach",
       "house": "o_conchobhair_con",
       "female": false,
       "birth": "1302.1.1",
@@ -2939,7 +2281,7 @@
       "church": false
     },
     "cyp_spouse": {
-      "name": "Alice of Ibelin",
+      "name": "Alice",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "cyp_ruler",
@@ -3009,16 +2351,6 @@
       "traits": [],
       "church": false
     },
-    "daj_ruler": {
-      "name": "the Daju king (name not recorded)",
-      "house": "daju_kingdom_of_darfur_daj",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "DAJ",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "dau_ruler": {
       "name": "Humbert",
       "house": "la_tour_du_pin_dau",
@@ -3031,7 +2363,7 @@
       "church": false
     },
     "dau_spouse": {
-      "name": "Marie des Baux",
+      "name": "Marie",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "dau_ruler",
@@ -3043,7 +2375,7 @@
       "church": false
     },
     "del_ruler": {
-      "name": "Muhammad ibn Tughluq",
+      "name": "Muhammad",
       "house": "tughluq_del",
       "female": false,
       "birth": "1290.1.1",
@@ -3062,68 +2394,8 @@
       "traits": [],
       "church": false
     },
-    "deo_ruler": {
-      "name": "the Deora rao of Abu (name not recorded)",
-      "house": "deora_chauhans_of_abu_and_sirohi_deo",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "DEO",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "dgn_ruler": {
-      "name": "village elders (hogon)",
-      "house": "dogon_and_kurumba_country_dgn",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "DGN",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "dhl_ruler": {
-      "name": "the sultan of Dahlak (name not recorded for the 1330s)",
-      "house": "sultanate_of_dahlak_dhl",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "DHL",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "dit_ruler": {
-      "name": "The land of Dithmarschen",
-      "house": "dithmarschen_dit",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "DIT",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "dra_ruler": {
-      "name": "the queen or king of Daura (name not recorded)",
-      "house": "daura_dra",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "DRA",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "drd_ruler": {
-      "name": "the chiefs of Chitral, Chilas and Kohistan",
-      "house": "dardic_hill_states_drd",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "DRD",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "drp_ruler": {
-      "name": "Engelbert of Dolen",
+      "name": "Engelbert",
       "house": "dolen_dahlen_drp",
       "female": false,
       "birth": "1280.1.1",
@@ -3133,7 +2405,7 @@
       "church": false
     },
     "dsm_ruler": {
-      "name": "Cormac Mac C\u00E1rthaigh M\u00F3r",
+      "name": "Cormac",
       "house": "mac_carthaigh_dsm",
       "female": false,
       "birth": "1302.1.1",
@@ -3143,7 +2415,7 @@
       "church": false
     },
     "ebr_ruler": {
-      "name": "Maol Sheachlainn \u00D3 Raghallaigh",
+      "name": "Maol",
       "house": "o_raghallaigh_ebr",
       "female": false,
       "birth": "1302.1.1",
@@ -3153,21 +2425,11 @@
       "church": false
     },
     "eic_ruler": {
-      "name": "Henry Schenk of Reicheneck",
+      "name": "Henry",
       "house": "reicheneck_eic",
       "female": false,
       "birth": "1285.1.1",
       "country": "EIC",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "ely_ruler": {
-      "name": "\u00D3 Cearbhaill",
-      "house": "o_cearbhaill_ely",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "ELY",
       "skills": {},
       "traits": [],
       "church": false
@@ -3184,7 +2446,7 @@
       "church": false
     },
     "eng_spouse": {
-      "name": "Philippa of Hainault",
+      "name": "Philippa",
       "female": true,
       "birth": "1314.1.1",
       "spouse": "eng_ruler",
@@ -3196,7 +2458,7 @@
       "church": false
     },
     "eng_child1": {
-      "name": "Edward of Woodstock, Earl of Chester",
+      "name": "Edward",
       "house": "plantagenet_eng",
       "female": false,
       "birth": "1330.1.1",
@@ -3232,7 +2494,7 @@
       "church": false
     },
     "eng_child4": {
-      "name": "William of Hatfield",
+      "name": "William",
       "house": "plantagenet_eng",
       "female": false,
       "birth": "1336.1.1",
@@ -3274,18 +2536,8 @@
       "traits": [],
       "church": false
     },
-    "erf_ruler": {
-      "name": "Council of Erfurt",
-      "house": "city_of_erfurt_erf",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "ERF",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "eth_ruler": {
-      "name": "Amda Seyon",
+      "name": "Amda",
       "house": "solomonic_eth",
       "female": false,
       "birth": "1302.1.1",
@@ -3295,7 +2547,7 @@
       "church": false
     },
     "eth_child1": {
-      "name": "Newaya Krestos (Sayfa Ar\u0027ad)",
+      "name": "Newaya",
       "house": "solomonic_eth",
       "female": false,
       "birth": "1327.1.1",
@@ -3316,7 +2568,7 @@
       "church": false
     },
     "ferw_ruler": {
-      "name": "Ruaidhr\u00ED M\u00E1g Uidhir",
+      "name": "Ruaidhr\u00ED",
       "house": "mag_uidhir_ferw",
       "female": false,
       "birth": "1302.1.1",
@@ -3337,7 +2589,7 @@
       "church": false
     },
     "fla_spouse": {
-      "name": "Margaret of France",
+      "name": "Margaret",
       "female": true,
       "birth": "1310.1.1",
       "spouse": "fla_ruler",
@@ -3349,23 +2601,13 @@
       "church": false
     },
     "fla_child1": {
-      "name": "Louis (of Male)",
+      "name": "Louis",
       "house": "dampierre_fla",
       "female": false,
       "birth": "1330.1.1",
       "father": "fla_ruler",
       "mother": "fla_spouse",
       "country": "FLA",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "flo_ruler": {
-      "name": "The Priors and the Gonfaloniere of Justice",
-      "house": "republic_of_florence_flo",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "FLO",
       "skills": {},
       "traits": [],
       "church": false
@@ -3392,7 +2634,7 @@
       "church": false
     },
     "fra_spouse": {
-      "name": "Joan of Burgundy (\u0027the Lame\u0027)",
+      "name": "Joan",
       "female": true,
       "birth": "1293.1.1",
       "spouse": "fra_ruler",
@@ -3404,7 +2646,7 @@
       "church": false
     },
     "fra_child1": {
-      "name": "John, Duke of Normandy",
+      "name": "John",
       "house": "valois_fra",
       "female": false,
       "birth": "1319.1.1",
@@ -3428,7 +2670,7 @@
       "church": false
     },
     "fri_ruler": {
-      "name": "Frisian land communities",
+      "name": "Frisian",
       "house": "the_frisian_lands_fri",
       "female": false,
       "birth": "1302.1.1",
@@ -3437,32 +2679,12 @@
       "traits": [],
       "church": false
     },
-    "fue_ruler": {
-      "name": "Unknown",
-      "house": "majoreros_fue",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "FUE",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "ful_ruler": {
-      "name": "Henry of Hohenberg",
+      "name": "Henry",
       "house": "hohenberg_ful",
       "female": false,
       "birth": "1280.1.1",
       "country": "FUL",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "fzn_ruler": {
-      "name": "the ruler of Traghan (name not recorded), Kanem\u0027s client",
-      "house": "fezzan_fzn",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "FZN",
       "skills": {},
       "traits": [],
       "church": false
@@ -3479,33 +2701,13 @@
       "church": false
     },
     "gal_spouse": {
-      "name": "Eufemia (Ofka) of Lithuania",
+      "name": "Eufemia",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "gal_ruler",
       "culture": "ruthenian",
       "religion": "orthodox",
       "country": "GAL",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "gbr_ruler": {
-      "name": "the sarkin Gobir (name not recorded)",
-      "house": "gobir_gbr",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "GBR",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "gca_ruler": {
-      "name": "Unknown",
-      "house": "canarios_gca",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "GCA",
       "skills": {},
       "traits": [],
       "church": false
@@ -3522,7 +2724,7 @@
       "church": false
     },
     "gel_spouse": {
-      "name": "Eleanor of Woodstock",
+      "name": "Eleanor",
       "female": true,
       "birth": "1318.1.1",
       "spouse": "gel_ruler",
@@ -3558,7 +2760,7 @@
       "church": false
     },
     "gen_ruler": {
-      "name": "Raffaele Doria and Galeotto Spinola",
+      "name": "Raffaele",
       "house": "republic_of_genoa_gen",
       "female": false,
       "birth": "1302.1.1",
@@ -3584,56 +2786,6 @@
       "birth": "1327.1.1",
       "father": "geo_ruler",
       "country": "GEO",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "ghd_ruler": {
-      "name": "the council (jama\u0027a) of the clans of Ghadames",
-      "house": "ghadames_ghd",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "GHD",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "glf_ruler": {
-      "name": "the Ishaqwand amir of Fuman (name not recorded)",
-      "house": "biya_pas_western_gilan_glf",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "GLF",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "glg_ruler": {
-      "name": "the Trakhan raja of Gilgit (traditional chronology)",
-      "house": "gilgit_glg",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "GLG",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "gll_ruler": {
-      "name": "the amir of Lahijan (name not recorded)",
-      "house": "biya_pish_eastern_gilan_gll",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "GLL",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "gma_ruler": {
-      "name": "the Gurma chiefs",
-      "house": "gurma_chiefdoms_gma",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "GMA",
       "skills": {},
       "traits": [],
       "church": false
@@ -3672,7 +2824,7 @@
       "church": false
     },
     "gol_child1": {
-      "name": "Tini Beg",
+      "name": "Tini",
       "house": "jochids_batuids_gol",
       "female": false,
       "birth": "1327.1.1",
@@ -3684,7 +2836,7 @@
       "church": false
     },
     "gol_child2": {
-      "name": "Jani Beg",
+      "name": "Jani",
       "house": "jochids_batuids_gol",
       "female": false,
       "birth": "1327.1.1",
@@ -3696,7 +2848,7 @@
       "church": false
     },
     "gor_ruler": {
-      "name": "John Henry",
+      "name": "John",
       "house": "meinhardiner_gorizia_gor",
       "female": false,
       "birth": "1322.1.1",
@@ -3707,7 +2859,7 @@
       "church": false
     },
     "gor_spouse": {
-      "name": "Anna of Austria",
+      "name": "Anna",
       "female": true,
       "birth": "1318.1.1",
       "spouse": "gor_ruler",
@@ -3739,7 +2891,7 @@
       "church": false
     },
     "grm_child1": {
-      "name": "Mehmed (Chakshadan)",
+      "name": "Mehmed",
       "house": "germiyanid_grm",
       "female": false,
       "birth": "1327.1.1",
@@ -3749,21 +2901,11 @@
       "traits": [],
       "church": false
     },
-    "gur_ruler": {
-      "name": "earth-priests and lineage heads (Gurunsi, Bwa, Senufo, Lobi, Nyonyose)",
-      "house": "stateless_peoples_of_the_volta_basin_gur",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "GUR",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "gva_ruler": {
       "name": "Amadeus",
       "house": "geneva_gva",
       "female": false,
-      "birth": "1300.1.1",
+      "birth": "1311.1.1",
       "spouse": "gva_spouse",
       "country": "GVA",
       "skills": {},
@@ -3771,7 +2913,7 @@
       "church": false
     },
     "gva_spouse": {
-      "name": "Mahaut of Auvergne-Boulogne",
+      "name": "Mahaut",
       "female": true,
       "birth": "1315.1.1",
       "spouse": "gva_ruler",
@@ -3786,15 +2928,16 @@
       "name": "Aymon",
       "house": "geneva_gva",
       "female": false,
-      "birth": "1325.1.1",
+      "birth": "1335.1.1",
       "father": "gva_ruler",
+      "mother": "gva_spouse",
       "country": "GVA",
       "skills": {},
       "traits": [],
       "church": false
     },
     "haf_ruler": {
-      "name": "Abu Bakr ibn Yahya",
+      "name": "Abu Bakr",
       "house": "hafsid_haf",
       "female": false,
       "birth": "1302.1.1",
@@ -3804,7 +2947,7 @@
       "church": false
     },
     "haf_child1": {
-      "name": "Abu Zakariya Yahya",
+      "name": "Abu Zakariya",
       "house": "hafsid_haf",
       "female": false,
       "birth": "1327.1.1",
@@ -3815,7 +2958,7 @@
       "church": false
     },
     "haf_child2": {
-      "name": "Abu Abd Allah Muhammad",
+      "name": "Abu Abd",
       "house": "hafsid_haf",
       "female": false,
       "birth": "1327.1.1",
@@ -3826,7 +2969,7 @@
       "church": false
     },
     "haf_child3": {
-      "name": "al-Fadl",
+      "name": "Abu l-Abbas",
       "house": "hafsid_haf",
       "female": false,
       "birth": "1327.1.1",
@@ -3837,7 +2980,7 @@
       "church": false
     },
     "haf_child4": {
-      "name": "Abu l-Abbas Ahmad",
+      "name": "Abu Hafs",
       "house": "hafsid_haf",
       "female": false,
       "birth": "1327.1.1",
@@ -3848,18 +2991,7 @@
       "church": false
     },
     "haf_child5": {
-      "name": "Abu Hafs Umar",
-      "house": "hafsid_haf",
-      "female": false,
-      "birth": "1327.1.1",
-      "father": "haf_ruler",
-      "country": "HAF",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "haf_child6": {
-      "name": "Abu Ishaq Ibrahim",
+      "name": "Abu Ishaq",
       "house": "hafsid_haf",
       "female": false,
       "birth": "1336.1.1",
@@ -3869,7 +3001,7 @@
       "traits": [],
       "church": false
     },
-    "haf_child7": {
+    "haf_child6": {
       "name": "Fatima",
       "house": "hafsid_haf",
       "female": true,
@@ -3892,7 +3024,7 @@
       "church": false
     },
     "hai_spouse": {
-      "name": "Joan of Valois",
+      "name": "Joan",
       "female": true,
       "birth": "1294.1.1",
       "spouse": "hai_ruler",
@@ -3904,7 +3036,7 @@
       "church": false
     },
     "hai_child1": {
-      "name": "William (heir, Count of Ostrevant)",
+      "name": "William",
       "house": "avesnes_hai",
       "female": false,
       "birth": "1307.1.1",
@@ -3916,7 +3048,7 @@
       "church": false
     },
     "hai_child2": {
-      "name": "Margaret (Empress)",
+      "name": "Margaret",
       "house": "avesnes_hai",
       "female": true,
       "birth": "1311.1.1",
@@ -3928,7 +3060,7 @@
       "church": false
     },
     "hai_child3": {
-      "name": "Philippa (Queen of England)",
+      "name": "Philippa",
       "house": "avesnes_hai",
       "female": true,
       "birth": "1314.1.1",
@@ -3940,7 +3072,7 @@
       "church": false
     },
     "hai_child4": {
-      "name": "Joanna (wife of William of J\u00FClich)",
+      "name": "Joanna",
       "house": "avesnes_hai",
       "female": true,
       "birth": "1315.1.1",
@@ -3964,31 +3096,11 @@
       "church": false
     },
     "hbs_ruler": {
-      "name": "Albert of Brunswick",
+      "name": "Albert",
       "house": "welf_hbs",
       "female": false,
       "birth": "1294.1.1",
       "country": "HBS",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "hce_ruler": {
-      "name": "the beys of the Bayramlu and Canik Turcoman clans (later the Haciemir and Taceddin beyliks)",
-      "house": "turcomans_of_canik_hce",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "HCE",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "hdr_ruler": {
-      "name": "the tribal rulers of Shibam and Tarim (Al Yamani and others)",
-      "house": "hadramawt_hdr",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "HDR",
       "skills": {},
       "traits": [],
       "church": false
@@ -4037,7 +3149,7 @@
       "church": false
     },
     "hes_spouse": {
-      "name": "Elisabeth of Meissen",
+      "name": "Elisabeth",
       "female": true,
       "birth": "1306.1.1",
       "spouse": "hes_ruler",
@@ -4073,21 +3185,11 @@
       "church": false
     },
     "hil_ruler": {
-      "name": "Henry of Brunswick",
+      "name": "Henry",
       "house": "welf_hil",
       "female": false,
       "birth": "1300.1.1",
       "country": "HIL",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "hkf_ruler": {
-      "name": "the Ayyubid malik of Hisn Kayfa (name not established for 1337)",
-      "house": "ayyubids_of_hisn_kayfa_hkf",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "HKF",
       "skills": {},
       "traits": [],
       "church": false
@@ -4104,7 +3206,7 @@
       "church": false
     },
     "hls_spouse": {
-      "name": "Sophia of Werle",
+      "name": "Sophia",
       "female": true,
       "birth": "1300.1.1",
       "spouse": "hls_ruler",
@@ -4171,7 +3273,7 @@
       "church": false
     },
     "hun_spouse": {
-      "name": "Elizabeth of Poland",
+      "name": "Elizabeth",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "hun_ruler",
@@ -4230,7 +3332,7 @@
       "church": false
     },
     "hzr_ruler": {
-      "name": "Yusuf Shah",
+      "name": "Yusuf",
       "house": "hazaraspid_hzr",
       "female": false,
       "birth": "1302.1.1",
@@ -4239,18 +3341,8 @@
       "traits": [],
       "church": false
     },
-    "idr_ruler": {
-      "name": "the Rathore rao of Idar (name not recorded)",
-      "house": "rathores_of_idar_idr",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "IDR",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "ifa_ruler": {
-      "name": "Jamal ad-Din ibn Umar",
+      "name": "Jamal",
       "house": "walashma_ifa",
       "female": false,
       "birth": "1302.1.1",
@@ -4260,7 +3352,7 @@
       "church": false
     },
     "inc_ruler": {
-      "name": "Murad Arslan",
+      "name": "Murad",
       "house": "inancid_inc",
       "female": false,
       "birth": "1302.1.1",
@@ -4270,7 +3362,7 @@
       "church": false
     },
     "inj_ruler": {
-      "name": "Kay Khusraw",
+      "name": "Kay",
       "house": "injuid_inj",
       "female": false,
       "birth": "1302.1.1",
@@ -4280,7 +3372,7 @@
       "church": false
     },
     "isl_ruler": {
-      "name": "John of Islay",
+      "name": "John",
       "house": "macdonald_clann_domhnaill_isl",
       "female": false,
       "birth": "1305.1.1",
@@ -4290,7 +3382,7 @@
       "church": false
     },
     "jal_ruler": {
-      "name": "Hasan ibn Husayn",
+      "name": "Hasan",
       "house": "jalayir_jal",
       "female": false,
       "birth": "1302.1.1",
@@ -4301,7 +3393,7 @@
       "church": false
     },
     "jal_spouse": {
-      "name": "Dilshad Khatun",
+      "name": "Dilshad",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "jal_ruler",
@@ -4324,7 +3416,7 @@
       "church": false
     },
     "jaw_spouse": {
-      "name": "Agnes of Bohemia",
+      "name": "Agnes",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "jaw_ruler",
@@ -4335,52 +3427,12 @@
       "traits": [],
       "church": false
     },
-    "jmu_ruler": {
-      "name": "the raja of Jammu (name not recorded)",
-      "house": "rajas_of_jammu_and_rajauri_jmu",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "JMU",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "jng_ruler": {
-      "name": "Jat cantons and Sankhla Rajput chiefs",
+      "name": "Jat",
       "house": "jangladesh_jng",
       "female": false,
       "birth": "1302.1.1",
       "country": "JNG",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "jol_ruler": {
-      "name": "village and lineage heads",
-      "house": "atlantic_coastal_peoples_jola_papel_bijago_baga_jol",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "JOL",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "jrw_ruler": {
-      "name": "the Jarwanid emir (name not recorded)",
-      "house": "jarwanid_emirate_of_al_hasa_and_bahrain_jrw",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "JRW",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "jsl_ruler": {
-      "name": "the Bhati rawal of Jaisalmer (name not recorded)",
-      "house": "bhatis_of_jaisalmer_jsl",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "JSL",
       "skills": {},
       "traits": [],
       "church": false
@@ -4397,7 +3449,7 @@
       "church": false
     },
     "jul_spouse": {
-      "name": "Joanna of Hainaut",
+      "name": "Joanna",
       "female": true,
       "birth": "1315.1.1",
       "spouse": "jul_ruler",
@@ -4443,16 +3495,6 @@
       "traits": [],
       "church": false
     },
-    "kai_ruler": {
-      "name": "not established",
-      "house": "utsmis_of_kaitag_kai",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "KAI",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "kan_ruler": {
       "name": "Tsamiya",
       "house": "bagauda_line_kan",
@@ -4473,26 +3515,6 @@
       "traits": [],
       "church": false
     },
-    "kch_ruler": {
-      "name": "the Samma chief of Kutch (name not recorded)",
-      "house": "samma_jadeja_chiefs_of_kutch_kch",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "KCH",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "kfr_ruler": {
-      "name": "village councils",
-      "house": "kafiristan_kfr",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "KFR",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "kie_ruler": {
       "name": "Fyodor",
       "house": "gediminids_probably_kie",
@@ -4503,18 +3525,8 @@
       "traits": [],
       "church": false
     },
-    "kmi_ruler": {
-      "name": "not established",
-      "house": "none_kmi",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "KMI",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "kni_ruler": {
-      "name": "Helion de Villeneuve",
+      "name": "Helion",
       "house": "villeneuve_kni",
       "female": false,
       "birth": "1270.1.1",
@@ -4524,7 +3536,7 @@
       "church": false
     },
     "knm_ruler": {
-      "name": "Selema ibn Abd Allah",
+      "name": "Selema",
       "house": "sayfawa_knm",
       "female": false,
       "birth": "1302.1.1",
@@ -4533,18 +3545,8 @@
       "traits": [],
       "church": false
     },
-    "koe_ruler": {
-      "name": "Council of Cologne",
-      "house": "free_city_of_cologne_koe",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "KOE",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "kol_ruler": {
-      "name": "Walram of J\u00FClich",
+      "name": "Walram",
       "house": "julich_kol",
       "female": false,
       "birth": "1304.1.1",
@@ -4564,7 +3566,7 @@
       "church": false
     },
     "krf_ruler": {
-      "name": "Nuba hill communities and Arab cattle-nomad shaykhs",
+      "name": "Nuba",
       "house": "kordofan_krf",
       "female": false,
       "birth": "1302.1.1",
@@ -4615,23 +3617,13 @@
       "church": false
     },
     "ksh_spouse": {
-      "name": "Kota Rani",
+      "name": "Kota",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "ksh_ruler",
       "culture": "kashmiri",
       "religion": "hindu",
       "country": "KSH",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "kts_ruler": {
-      "name": "the sarkin Katsina of the Durbawa line (name not recorded)",
-      "house": "katsina_kts",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "KTS",
       "skills": {},
       "traits": [],
       "church": false
@@ -4648,7 +3640,7 @@
       "church": false
     },
     "kyb_spouse": {
-      "name": "Anastasia of Signau",
+      "name": "Anastasia",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "kyb_ruler",
@@ -4683,36 +3675,6 @@
       "traits": [],
       "church": false
     },
-    "lak_ruler": {
-      "name": "not established",
-      "house": "shamkhals_of_ghazi_kumukh_lak",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "LAK",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "lan_ruler": {
-      "name": "Unknown",
-      "house": "majos_of_lanzarote_lan",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "LAN",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "lar_ruler": {
-      "name": "the Miladi malik of Lar (name not recorded)",
-      "house": "maliks_of_lar_lar",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "LAR",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "lau_ruler": {
       "name": "Eric",
       "house": "ascania_lau",
@@ -4725,7 +3687,7 @@
       "church": false
     },
     "lau_spouse": {
-      "name": "Elisabeth of Pomerania",
+      "name": "Elisabeth",
       "female": true,
       "birth": "1291.1.1",
       "spouse": "lau_ruler",
@@ -4749,7 +3711,7 @@
       "church": false
     },
     "lau_child2": {
-      "name": "John (later Bishop of Cammin)",
+      "name": "John",
       "house": "ascania_lau",
       "female": false,
       "birth": "1325.1.1",
@@ -4784,7 +3746,7 @@
       "church": false
     },
     "lbv_spouse": {
-      "name": "Margaret of Bohemia",
+      "name": "Margaret",
       "female": true,
       "birth": "1313.1.1",
       "spouse": "lbv_ruler",
@@ -4819,7 +3781,7 @@
       "church": false
     },
     "leg_spouse": {
-      "name": "Katarina \u0160ubi\u0107",
+      "name": "Katarina",
       "female": true,
       "birth": "1300.1.1",
       "spouse": "leg_ruler",
@@ -4855,7 +3817,7 @@
       "church": false
     },
     "lei_ruler": {
-      "name": "Domhnall mac Airt Mac Murchadha Caomh\u00E1nach",
+      "name": "Domhnall",
       "house": "mac_murchadha_caomhanach_lei",
       "female": false,
       "birth": "1302.1.1",
@@ -4865,7 +3827,7 @@
       "church": false
     },
     "lie_ruler": {
-      "name": "Adolph of La Marck",
+      "name": "Adolph",
       "house": "la_marck_lie",
       "female": false,
       "birth": "1288.1.1",
@@ -5011,7 +3973,7 @@
       "church": false
     },
     "lit_child11": {
-      "name": "Anastasia (Aigusta)",
+      "name": "Anastasia",
       "house": "gediminids_lit",
       "female": true,
       "birth": "1316.1.1",
@@ -5034,7 +3996,7 @@
       "church": false
     },
     "liv_ruler": {
-      "name": "Eberhard of Monheim",
+      "name": "Eberhard",
       "house": "monheim_liv",
       "female": false,
       "birth": "1275.1.1",
@@ -5055,7 +4017,7 @@
       "church": false
     },
     "lor_spouse": {
-      "name": "Marie of Blois-Ch\u00E2tillon",
+      "name": "Marie",
       "female": true,
       "birth": "1323.1.1",
       "spouse": "lor_ruler",
@@ -5066,32 +4028,12 @@
       "traits": [],
       "church": false
     },
-    "lpa_ruler": {
-      "name": "Unknown",
-      "house": "benahoaritas_lpa",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "LPA",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "lrs_ruler": {
       "name": "Husayn",
       "house": "khorshidi_lrs",
       "female": false,
       "birth": "1302.1.1",
       "country": "LRS",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "lub_ruler": {
-      "name": "Council of L\u00FCbeck",
-      "house": "free_city_of_lubeck_lub",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "LUB",
       "skills": {},
       "traits": [],
       "church": false
@@ -5108,7 +4050,7 @@
       "church": false
     },
     "lun_spouse": {
-      "name": "Matilda of Mecklenburg",
+      "name": "Matilda",
       "female": true,
       "birth": "1293.1.1",
       "spouse": "lun_ruler",
@@ -5120,7 +4062,7 @@
       "church": false
     },
     "mag_ruler": {
-      "name": "Otto of Hesse",
+      "name": "Otto",
       "house": "brabant_hesse_mag",
       "female": false,
       "birth": "1301.1.1",
@@ -5130,7 +4072,7 @@
       "church": false
     },
     "mai_ruler": {
-      "name": "Henry of Virneburg",
+      "name": "Henry",
       "house": "virneburg_mai",
       "female": false,
       "birth": "1295.1.1",
@@ -5151,7 +4093,7 @@
       "church": false
     },
     "maj_spouse": {
-      "name": "Constance of Aragon",
+      "name": "Constance",
       "female": true,
       "birth": "1318.1.1",
       "spouse": "maj_ruler",
@@ -5175,7 +4117,7 @@
       "church": false
     },
     "mal_ruler": {
-      "name": "Musa ibn Abi Bakr",
+      "name": "Musa",
       "house": "keita_mal",
       "female": false,
       "birth": "1280.1.1",
@@ -5185,7 +4127,7 @@
       "church": false
     },
     "mal_child1": {
-      "name": "Maghan (Muhammad)",
+      "name": "Maghan",
       "house": "keita_mal",
       "female": false,
       "birth": "1327.1.1",
@@ -5196,7 +4138,7 @@
       "church": false
     },
     "mam_ruler": {
-      "name": "Muhammad ibn Qalawun",
+      "name": "Muhammad",
       "house": "qalawunid_mam",
       "female": false,
       "birth": "1285.1.1",
@@ -5349,7 +4291,7 @@
       "church": false
     },
     "man_spouse": {
-      "name": "Caterina Malatesta",
+      "name": "Caterina",
       "female": true,
       "birth": "1290.1.1",
       "spouse": "man_ruler",
@@ -5394,7 +4336,7 @@
       "church": false
     },
     "mar_ruler": {
-      "name": "Abu al-Hasan Ali ibn Uthman",
+      "name": "Abu al-Hasan",
       "house": "marinid_banu_marin_mar",
       "female": false,
       "birth": "1297.1.1",
@@ -5405,7 +4347,7 @@
       "church": false
     },
     "mar_spouse": {
-      "name": "Fatima bint Abi Bakr",
+      "name": "Fatima",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "mar_ruler",
@@ -5417,7 +4359,7 @@
       "church": false
     },
     "mar_child1": {
-      "name": "Abu Malik Abd al-Wahid",
+      "name": "Abu Malik",
       "house": "marinid_banu_marin_mar",
       "female": false,
       "birth": "1315.1.1",
@@ -5428,7 +4370,7 @@
       "church": false
     },
     "mar_child2": {
-      "name": "Abu Abd al-Rahman Ya\u0027qub",
+      "name": "Abu Abd",
       "house": "marinid_banu_marin_mar",
       "female": false,
       "birth": "1327.1.1",
@@ -5440,7 +4382,7 @@
       "church": false
     },
     "mar_child3": {
-      "name": "Abu Umar Tashufin",
+      "name": "Abu Umar",
       "house": "marinid_banu_marin_mar",
       "female": false,
       "birth": "1327.1.1",
@@ -5452,7 +4394,7 @@
       "church": false
     },
     "mar_child4": {
-      "name": "Abu Inan Faris",
+      "name": "Abu Inan",
       "house": "marinid_banu_marin_mar",
       "female": false,
       "birth": "1329.1.1",
@@ -5476,13 +4418,23 @@
       "church": false
     },
     "mar_child6": {
-      "name": "Abu Salim Ibrahim",
+      "name": "Abu Salim",
       "house": "marinid_banu_marin_mar",
       "female": false,
       "birth": "1327.1.1",
       "father": "mar_ruler",
       "mother": "mar_spouse",
       "country": "MAR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mbl_ruler": {
+      "name": "Othenin",
+      "house": "chalon_montbeliard_mbl",
+      "female": false,
+      "birth": "1290.1.1",
+      "country": "MBL",
       "skills": {},
       "traits": [],
       "church": false
@@ -5499,7 +4451,7 @@
       "church": false
     },
     "mec_spouse": {
-      "name": "Euphemia of Sweden",
+      "name": "Euphemia",
       "female": true,
       "birth": "1317.1.1",
       "spouse": "mec_ruler",
@@ -5511,7 +4463,7 @@
       "church": false
     },
     "mecs_ruler": {
-      "name": "Rumaytha ibn Abi Numayy",
+      "name": "Rumaytha",
       "house": "banu_qatada_hasanid_sharifs_mecs",
       "female": false,
       "birth": "1302.1.1",
@@ -5543,7 +4495,7 @@
       "church": false
     },
     "med_ruler": {
-      "name": "Wudayy ibn Jammaz",
+      "name": "Wudayy",
       "house": "banu_muhanna_husaynid_med",
       "female": false,
       "birth": "1302.1.1",
@@ -5564,7 +4516,7 @@
       "church": false
     },
     "mei_spouse": {
-      "name": "Matilda of Bavaria",
+      "name": "Matilda",
       "female": true,
       "birth": "1313.1.1",
       "spouse": "mei_ruler",
@@ -5612,7 +4564,7 @@
       "church": false
     },
     "met_ruler": {
-      "name": "Ma\u00EEtre-\u00E9chevin and the Thirteen",
+      "name": "Ma\u00EEtre-\u00E9chevin",
       "house": "city_of_metz_met",
       "female": false,
       "birth": "1302.1.1",
@@ -5622,21 +4574,11 @@
       "church": false
     },
     "mew_ruler": {
-      "name": "Hammir Singh",
+      "name": "Hammir",
       "house": "sisodia_guhila_mew",
       "female": false,
       "birth": "1302.1.1",
       "country": "MEW",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "mhr_ruler": {
-      "name": "the Mahra tribal sultans",
-      "house": "mahra_mhr",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "MHR",
       "skills": {},
       "traits": [],
       "church": false
@@ -5653,7 +4595,7 @@
       "church": false
     },
     "mil_spouse": {
-      "name": "Catherine of Savoy-Vaud",
+      "name": "Catherine",
       "female": true,
       "birth": "1310.1.1",
       "spouse": "mil_ruler",
@@ -5665,41 +4607,11 @@
       "church": false
     },
     "min_ruler": {
-      "name": "Ludwig of Brunswick",
+      "name": "Ludwig",
       "house": "welf_brunswick_luneburg_min",
       "female": false,
       "birth": "1285.1.1",
       "country": "MIN",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "mkn_ruler": {
-      "name": "the malik of Kech (name not recorded)",
-      "house": "maliks_of_makran_mkn",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "MKN",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "mkr_ruler": {
-      "name": "the king of Dongola (unknown after Siti, attested to December 1333; Muslim and Christian claimants alternate)",
-      "house": "kingdom_of_makuria_dongola_mkr",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "MKR",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "mnd_ruler": {
-      "name": "the Parihar raja of Mandore (name not recorded)",
-      "house": "parihars_of_mandore_mnd",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "MND",
       "skills": {},
       "traits": [],
       "church": false
@@ -5726,7 +4638,7 @@
       "church": false
     },
     "mon_spouse": {
-      "name": "Argentina Spinola",
+      "name": "Argentina",
       "female": true,
       "birth": "1295.1.1",
       "spouse": "mon_ruler",
@@ -5750,7 +4662,7 @@
       "church": false
     },
     "mon_child2": {
-      "name": "Yolande (Countess of Savoy)",
+      "name": "Yolande",
       "house": "palaiologos_mon",
       "female": true,
       "birth": "1318.1.1",
@@ -5855,16 +4767,6 @@
       "traits": [],
       "church": false
     },
-    "mql_ruler": {
-      "name": "the shaykhs of the Dhawi Hassan and Shabbanat (Ma\u0027qil)",
-      "house": "ma_qil_arabs_of_the_far_maghreb_mql",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "MQL",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "mrk_ruler": {
       "name": "Adolf",
       "house": "la_marck_mrk",
@@ -5877,7 +4779,7 @@
       "church": false
     },
     "mrk_spouse": {
-      "name": "Margaret of Cleves",
+      "name": "Margaret",
       "female": true,
       "birth": "1310.1.1",
       "spouse": "mrk_ruler",
@@ -5924,28 +4826,8 @@
       "traits": [],
       "church": false
     },
-    "mrw_ruler": {
-      "name": "the Rathore chief of Kher (Jalansi or a near kinsman; uncertain)",
-      "house": "rathores_of_kher_and_mallani_mrw",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "MRW",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "msi_ruler": {
-      "name": "the naaba of Tenkodogo (name not recorded)",
-      "house": "mossi_chiefdom_of_tenkodogo_msi",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "MSI",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "mtb_ruler": {
-      "name": "Adh\u00E9mar de Monteil",
+      "name": "Adh\u00E9mar",
       "house": "monteil_mtb",
       "female": false,
       "birth": "1290.1.1",
@@ -5955,21 +4837,11 @@
       "church": false
     },
     "mun_ruler": {
-      "name": "Ludwig of Hesse",
+      "name": "Ludwig",
       "house": "brabant_hesse_mun",
       "female": false,
       "birth": "1283.1.1",
       "country": "MUN",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "mur_ruler": {
-      "name": "not established",
-      "house": "rurikids_murom_line_mur",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "MUR",
       "skills": {},
       "traits": [],
       "church": false
@@ -5985,23 +4857,10 @@
       "church": false
     },
     "muz_ruler": {
-      "name": "Muhammad ibn al-Muzaffar",
+      "name": "Muhammad",
       "house": "muzaffarid_muz",
       "female": false,
       "birth": "1301.1.1",
-      "spouse": "muz_spouse",
-      "country": "MUZ",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "muz_spouse": {
-      "name": "Khan Qutlugh Makhdum Shah",
-      "female": true,
-      "birth": "1305.1.1",
-      "spouse": "muz_ruler",
-      "culture": "persian",
-      "religion": "sunni",
       "country": "MUZ",
       "skills": {},
       "traits": [],
@@ -6013,7 +4872,6 @@
       "female": false,
       "birth": "1327.1.1",
       "father": "muz_ruler",
-      "mother": "muz_spouse",
       "country": "MUZ",
       "skills": {},
       "traits": [],
@@ -6025,18 +4883,7 @@
       "female": false,
       "birth": "1333.1.1",
       "father": "muz_ruler",
-      "mother": "muz_spouse",
       "country": "MUZ",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "mzb_ruler": {
-      "name": "the halqa of the \u0027azzaba (Ibadi clerical councils)",
-      "house": "ibadi_mzab_mzb",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "MZB",
       "skills": {},
       "traits": [],
       "church": false
@@ -6053,7 +4900,7 @@
       "church": false
     },
     "mzc_spouse": {
-      "name": "Maria of Galicia",
+      "name": "Maria",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "mzc_ruler",
@@ -6076,7 +4923,7 @@
       "church": false
     },
     "mzc_child2": {
-      "name": "Siemowit III",
+      "name": "Siemowit",
       "house": "piast_masovian_line_mzc",
       "female": false,
       "birth": "1320.1.1",
@@ -6151,7 +4998,7 @@
       "church": false
     },
     "nap_spouse": {
-      "name": "Sancha of Majorca",
+      "name": "Sancha",
       "female": true,
       "birth": "1285.1.1",
       "spouse": "nap_ruler",
@@ -6217,7 +5064,7 @@
       "church": false
     },
     "nav_spouse": {
-      "name": "Philip of \u00C9vreux (Philip III of Navarre, co-ruler)",
+      "name": "Philip",
       "female": false,
       "birth": "1306.1.1",
       "spouse": "nav_ruler",
@@ -6322,7 +5169,7 @@
       "church": false
     },
     "nbg_spouse": {
-      "name": "Elisabeth of Henneberg",
+      "name": "Elisabeth",
       "female": true,
       "birth": "1310.1.1",
       "spouse": "nbg_ruler",
@@ -6345,12 +5192,23 @@
       "traits": [],
       "church": false
     },
-    "njd_ruler": {
-      "name": "settled clans and bedouin shaykhs",
-      "house": "najd_and_al_yamama_njd",
+    "neu_ruler": {
+      "name": "Rudolf",
+      "house": "neuchatel_fenis_neu",
       "female": false,
-      "birth": "1302.1.1",
-      "country": "NJD",
+      "birth": "1274.1.1",
+      "country": "NEU",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "neu_child1": {
+      "name": "Louis",
+      "house": "neuchatel_fenis_neu",
+      "female": false,
+      "birth": "1305.1.1",
+      "father": "neu_ruler",
+      "country": "NEU",
       "skills": {},
       "traits": [],
       "church": false
@@ -6367,7 +5225,7 @@
       "church": false
     },
     "nor_spouse": {
-      "name": "Blanche of Namur",
+      "name": "Blanche",
       "female": true,
       "birth": "1320.1.1",
       "spouse": "nor_ruler",
@@ -6379,31 +5237,11 @@
       "church": false
     },
     "nov_ruler": {
-      "name": "Vasily Kalika",
+      "name": "Vasily",
       "house": "none_archbishop_nov",
       "female": false,
       "birth": "1302.1.1",
       "country": "NOV",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "nvl_ruler": {
-      "name": "not established",
-      "house": "rurikids_olgovichi_of_chernigov_nvl",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "NVL",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "obr_ruler": {
-      "name": "\u00D3 Broin",
-      "house": "o_broin_obr",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "OBR",
       "skills": {},
       "traits": [],
       "church": false
@@ -6419,21 +5257,11 @@
       "church": false
     },
     "omn_ruler": {
-      "name": "Abu Muhammad ibn Nabhan",
+      "name": "Abu Muhammad",
       "house": "nabhani_omn",
       "female": false,
       "birth": "1302.1.1",
       "country": "OMN",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "omr_ruler": {
-      "name": "\u00D3 M\u00F3rdha",
-      "house": "o_mordha_omr",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "OMR",
       "skills": {},
       "traits": [],
       "church": false
@@ -6450,7 +5278,7 @@
       "church": false
     },
     "opa_spouse": {
-      "name": "Anna of Racib\u00F3rz",
+      "name": "Anna",
       "female": true,
       "birth": "1292.1.1",
       "spouse": "opa_ruler",
@@ -6485,7 +5313,7 @@
       "church": false
     },
     "opo_spouse": {
-      "name": "Elisabeth of \u015Awidnica",
+      "name": "Elisabeth",
       "female": true,
       "birth": "1315.1.1",
       "spouse": "opo_ruler",
@@ -6508,16 +5336,6 @@
       "traits": [],
       "church": false
     },
-    "ori_ruler": {
-      "name": "Seoan Mac Mathghamhna",
-      "house": "mac_mathghamhna_ori",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "ORI",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "osl_ruler": {
       "name": "Jacob",
       "house": "prince_bishopric_of_osel_wiek_osl",
@@ -6529,7 +5347,7 @@
       "church": false
     },
     "osn_ruler": {
-      "name": "Gottfried of Arnsberg",
+      "name": "Gottfried",
       "house": "arnsberg_cuyk_osn",
       "female": false,
       "birth": "1285.1.1",
@@ -6550,7 +5368,7 @@
       "church": false
     },
     "ott_spouse": {
-      "name": "Nilufer (Holofira)",
+      "name": "Nilufer",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "ott_ruler",
@@ -6562,7 +5380,7 @@
       "church": false
     },
     "ott_child1": {
-      "name": "Suleyman Pasha",
+      "name": "Suleyman",
       "house": "ottoman_ott",
       "female": false,
       "birth": "1310.1.1",
@@ -6620,7 +5438,7 @@
       "church": false
     },
     "pad_ruler": {
-      "name": "Bernhard of Lippe",
+      "name": "Bernhard",
       "house": "lippe_pad",
       "female": false,
       "birth": "1277.1.1",
@@ -6661,7 +5479,7 @@
       "church": false
     },
     "pas_ruler": {
-      "name": "Albert of Saxony",
+      "name": "Albert",
       "house": "ascania_saxe_wittenberg_pas",
       "female": false,
       "birth": "1285.1.1",
@@ -6671,7 +5489,7 @@
       "church": false
     },
     "pav_ruler": {
-      "name": "Musso Beccaria",
+      "name": "Musso",
       "house": "beccaria_pav",
       "female": false,
       "birth": "1280.1.1",
@@ -6690,18 +5508,8 @@
       "traits": [],
       "church": false
     },
-    "per_ruler": {
-      "name": "The Priors of Perugia",
-      "house": "commune_of_perugia_per",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "PER",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "pis_ruler": {
-      "name": "Fazio Novello della Gherardesca",
+      "name": "Fazio",
       "house": "della_gherardesca_donoratico_pis",
       "female": false,
       "birth": "1300.1.1",
@@ -6731,16 +5539,6 @@
       "traits": [],
       "church": false
     },
-    "plt_ruler": {
-      "name": "village heads",
-      "house": "peoples_of_the_bauchi_and_jos_plateau_plt",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "PLT",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "pol_ruler": {
       "name": "Casimir",
       "house": "piast_pol",
@@ -6753,7 +5551,7 @@
       "church": false
     },
     "pol_spouse": {
-      "name": "Aldona Anna of Lithuania",
+      "name": "Aldona",
       "female": true,
       "birth": "1309.1.1",
       "spouse": "pol_ruler",
@@ -6800,7 +5598,7 @@
       "church": false
     },
     "por_spouse": {
-      "name": "Beatrice of Castile",
+      "name": "Beatrice",
       "female": true,
       "birth": "1293.1.1",
       "spouse": "por_ruler",
@@ -6812,7 +5610,7 @@
       "church": false
     },
     "por_child1": {
-      "name": "Maria, Queen of Castile",
+      "name": "Maria",
       "house": "burgundy_portugal_por",
       "female": true,
       "birth": "1313.1.1",
@@ -6858,7 +5656,7 @@
       "church": false
     },
     "pos_child1": {
-      "name": "Barnim III",
+      "name": "Barnim",
       "house": "griffin_pos",
       "female": false,
       "birth": "1300.1.1",
@@ -6878,16 +5676,6 @@
       "traits": [],
       "church": false
     },
-    "prm_ruler": {
-      "name": "not established",
-      "house": "none_prm",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "PRM",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "psk_ruler": {
       "name": "Alexander",
       "house": "rurikids_tver_line_psk",
@@ -6900,7 +5688,7 @@
       "church": false
     },
     "psk_spouse": {
-      "name": "Anastasia of Galicia",
+      "name": "Anastasia",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "psk_ruler",
@@ -6995,16 +5783,6 @@
       "traits": [],
       "church": false
     },
-    "rag_ruler": {
-      "name": "not established",
-      "house": "venetian_patriciate_rag",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "RAG",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "rav_ruler": {
       "name": "Ostasio",
       "house": "da_polenta_rav",
@@ -7016,7 +5794,7 @@
       "church": false
     },
     "rig_ruler": {
-      "name": "Frederick of Pernstein",
+      "name": "Frederick",
       "house": "pernstejn_rig",
       "female": false,
       "birth": "1270.1.1",
@@ -7047,7 +5825,7 @@
       "church": false
     },
     "rim_child2": {
-      "name": "Malatesta \u0027Ungaro\u0027",
+      "name": "Malatesta",
       "house": "malatesta_rim",
       "female": false,
       "birth": "1327.1.1",
@@ -7069,7 +5847,7 @@
       "church": false
     },
     "ros_spouse": {
-      "name": "Maria of Moscow",
+      "name": "Maria",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "ros_ruler",
@@ -7090,36 +5868,6 @@
       "traits": [],
       "church": false
     },
-    "sam_ruler": {
-      "name": "not established",
-      "house": "none_sam",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "SAM",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "sao_ruler": {
-      "name": "the mra (kings) of the walled Kotoko towns",
-      "house": "sao_kotoko_towns_sao",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "SAO",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "sar_ruler": {
-      "name": "village and clan heads of the Sara, Kara, Fertit and Dinka",
-      "house": "peoples_of_the_southern_savanna_chari_to_the_bahr_al_arab_sar",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "SAR",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "sav_ruler": {
       "name": "Aymon",
       "house": "savoy_sav",
@@ -7132,7 +5880,7 @@
       "church": false
     },
     "sav_spouse": {
-      "name": "Yolande of Montferrat",
+      "name": "Yolande",
       "female": true,
       "birth": "1318.1.1",
       "spouse": "sav_ruler",
@@ -7179,7 +5927,7 @@
       "church": false
     },
     "sax_spouse": {
-      "name": "Agnes of Lindow-Ruppin",
+      "name": "Agnes",
       "female": true,
       "birth": "1314.1.1",
       "spouse": "sax_ruler",
@@ -7213,7 +5961,7 @@
       "church": false
     },
     "sbg_ruler": {
-      "name": "Frederick of Leibnitz",
+      "name": "Frederick",
       "house": "leibnitz_sbg",
       "female": false,
       "birth": "1270.1.1",
@@ -7223,7 +5971,7 @@
       "church": false
     },
     "sbi_ruler": {
-      "name": "Berthold of Buchegg",
+      "name": "Berthold",
       "house": "buchegg_sbi",
       "female": false,
       "birth": "1280.1.1",
@@ -7254,7 +6002,7 @@
       "church": false
     },
     "sco_spouse": {
-      "name": "Joan of the Tower",
+      "name": "Joan",
       "female": true,
       "birth": "1321.1.1",
       "spouse": "sco_ruler",
@@ -7266,7 +6014,7 @@
       "church": false
     },
     "ser_ruler": {
-      "name": "Stefan Du\u0161an",
+      "name": "Stefan",
       "house": "nemanjic_ser",
       "female": false,
       "birth": "1308.1.1",
@@ -7277,7 +6025,7 @@
       "church": false
     },
     "ser_spouse": {
-      "name": "Helena of Bulgaria",
+      "name": "Helena",
       "female": true,
       "birth": "1315.1.1",
       "spouse": "ser_ruler",
@@ -7289,7 +6037,7 @@
       "church": false
     },
     "ser_child1": {
-      "name": "Stefan Uro\u0161",
+      "name": "Stefan",
       "house": "nemanjic_ser",
       "female": false,
       "birth": "1336.1.1",
@@ -7331,16 +6079,6 @@
       "traits": [],
       "church": false
     },
-    "shv_ruler": {
-      "name": "Kay-Qubad",
-      "house": "kasranid_shv",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "SHV",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "sic_ruler": {
       "name": "Frederick",
       "house": "barcelona_aragon_sic",
@@ -7353,7 +6091,7 @@
       "church": false
     },
     "sic_spouse": {
-      "name": "Eleanor of Anjou",
+      "name": "Eleanor",
       "female": true,
       "birth": "1289.1.1",
       "spouse": "sic_ruler",
@@ -7365,7 +6103,7 @@
       "church": false
     },
     "sic_child1": {
-      "name": "Peter (co-king since 1321)",
+      "name": "Peter",
       "house": "barcelona_aragon_sic",
       "female": false,
       "birth": "1305.1.1",
@@ -7377,7 +6115,7 @@
       "church": false
     },
     "sic_child2": {
-      "name": "Constance (Queen of Armenia)",
+      "name": "Constance",
       "house": "barcelona_aragon_sic",
       "female": true,
       "birth": "1304.1.1",
@@ -7389,7 +6127,7 @@
       "church": false
     },
     "sic_child3": {
-      "name": "Elisabeth (Duchess in Bavaria)",
+      "name": "Elisabeth",
       "house": "barcelona_aragon_sic",
       "female": true,
       "birth": "1310.1.1",
@@ -7401,7 +6139,7 @@
       "church": false
     },
     "sic_child4": {
-      "name": "William, Duke of Athens",
+      "name": "William",
       "house": "barcelona_aragon_sic",
       "female": false,
       "birth": "1312.1.1",
@@ -7413,7 +6151,7 @@
       "church": false
     },
     "sic_child5": {
-      "name": "John, Duke of Randazzo",
+      "name": "John",
       "house": "barcelona_aragon_sic",
       "female": false,
       "birth": "1317.1.1",
@@ -7448,18 +6186,8 @@
       "traits": [],
       "church": false
     },
-    "sie_ruler": {
-      "name": "The Nine (Noveschi)",
-      "house": "republic_of_siena_sie",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "SIE",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "sio_ruler": {
-      "name": "Aymon de la Tour",
+      "name": "Aymon",
       "house": "la_tour_chatillon_sio",
       "female": false,
       "birth": "1290.1.1",
@@ -7490,7 +6218,7 @@
       "church": false
     },
     "sle_spouse": {
-      "name": "Richardis of Schwerin",
+      "name": "Richardis",
       "female": true,
       "birth": "1315.1.1",
       "spouse": "sle_ruler",
@@ -7513,7 +6241,7 @@
       "church": false
     },
     "slu_spouse": {
-      "name": "Ricciarda Visconti",
+      "name": "Ricciarda",
       "female": true,
       "birth": "1304.1.1",
       "spouse": "slu_ruler",
@@ -7548,16 +6276,6 @@
       "traits": [],
       "church": false
     },
-    "sml_ruler": {
-      "name": "clan elders and port shaykhs",
-      "house": "somali_clans_of_the_north_coast_sml",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "SML",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "smo_ruler": {
       "name": "Ivan",
       "house": "rurikids_smolensk_line_smo",
@@ -7579,28 +6297,8 @@
       "traits": [],
       "church": false
     },
-    "snh_ruler": {
-      "name": "the chiefs of the Lamtuna, Juddala and Idaw al-Hajj",
-      "house": "sanhaja_of_the_western_desert_snh",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "SNH",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "soo_ruler": {
-      "name": "the Soomra chief (name not established for 1337)",
-      "house": "soomra_chiefs_of_lower_sind_soo",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "SOO",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "spe_ruler": {
-      "name": "Gerhard of Ehrenberg",
+      "name": "Gerhard",
       "house": "ehrenberg_spe",
       "female": false,
       "birth": "1290.1.1",
@@ -7620,7 +6318,7 @@
       "church": false
     },
     "str_ruler": {
-      "name": "Ammeister and council",
+      "name": "Ammeister",
       "house": "city_of_strasbourg_str",
       "female": false,
       "birth": "1302.1.1",
@@ -7630,7 +6328,7 @@
       "church": false
     },
     "sut_ruler": {
-      "name": "Hajji Taghay",
+      "name": "Hajji",
       "house": "sutayid_oirat_sut",
       "female": false,
       "birth": "1302.1.1",
@@ -7694,7 +6392,7 @@
       "church": false
     },
     "swe_spouse": {
-      "name": "Blanche of Namur",
+      "name": "Blanche",
       "female": true,
       "birth": "1320.1.1",
       "spouse": "swe_ruler",
@@ -7715,18 +6413,8 @@
       "traits": [],
       "church": false
     },
-    "swt_ruler": {
-      "name": "the Jahangiri sultan of Swat (name not recorded)",
-      "house": "sultans_of_swat_swt",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "SWT",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "swz_ruler": {
-      "name": "Landamm\u00E4nner of Uri, Schwyz and Unterwalden",
+      "name": "Landamm\u00E4nner",
       "house": "the_swiss_confederates_waldstatten_swz",
       "female": false,
       "birth": "1302.1.1",
@@ -7735,28 +6423,8 @@
       "traits": [],
       "church": false
     },
-    "tar_ruler": {
-      "name": "not established",
-      "house": "rurikids_olgovichi_of_chernigov_tar",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "TAR",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "tbu_ruler": {
-      "name": "the clan heads of the Teda and Daza",
-      "house": "tubu_of_tibesti_borku_ennedi_and_kawar_tbu",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "TBU",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "tco_ruler": {
-      "name": "Conchobar \u00D3 Domhnaill",
+      "name": "Conchobar",
       "house": "o_domhnaill_tco",
       "female": false,
       "birth": "1302.1.1",
@@ -7776,21 +6444,11 @@
       "church": false
     },
     "teu_ruler": {
-      "name": "Dietrich of Altenburg",
+      "name": "Dietrich",
       "house": "altenburg_teu",
       "female": false,
       "birth": "1275.1.1",
       "country": "TEU",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "tfe_ruler": {
-      "name": "Unknown",
-      "house": "guanches_tfe",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "TFE",
       "skills": {},
       "traits": [],
       "church": false
@@ -7806,7 +6464,7 @@
       "church": false
     },
     "thow_ruler": {
-      "name": "Muirchertach \u00D3 Briain",
+      "name": "Muirchertach",
       "house": "o_briain_thow",
       "female": false,
       "birth": "1302.1.1",
@@ -7816,7 +6474,7 @@
       "church": false
     },
     "tle_ruler": {
-      "name": "Abu Tashufin Abd al-Rahman ibn Musa",
+      "name": "Abu Tashufin",
       "house": "zayyanid_banu_abd_al_wad_tle",
       "female": false,
       "birth": "1293.1.1",
@@ -7848,7 +6506,7 @@
       "church": false
     },
     "tog_ruler": {
-      "name": "Togha Temur",
+      "name": "Togha",
       "house": "chinggisid_line_of_jochi_qasar_tog",
       "female": false,
       "birth": "1302.1.1",
@@ -7869,7 +6527,7 @@
       "church": false
     },
     "tre_spouse": {
-      "name": "Irene Palaiologina",
+      "name": "Irene",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "tre_ruler",
@@ -7880,18 +6538,8 @@
       "traits": [],
       "church": false
     },
-    "trg_ruler": {
-      "name": "the amenokals of the Kel Ahaggar, Kel Ajjer and Kel Tadmekka (names not recorded)",
-      "house": "tuareg_confederations_ahaggar_ajjer_tadmekka_trg",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "TRG",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "tri_ruler": {
-      "name": "Baldwin of Luxembourg",
+      "name": "Baldwin",
       "house": "luxembourg_tri",
       "female": false,
       "birth": "1285.1.1",
@@ -7901,7 +6549,7 @@
       "church": false
     },
     "trp_ruler": {
-      "name": "Muhammad ibn Thabit",
+      "name": "Muhammad",
       "house": "banu_thabit_trp",
       "female": false,
       "birth": "1302.1.1",
@@ -7922,7 +6570,7 @@
       "church": false
     },
     "tve_spouse": {
-      "name": "Sofia of Moscow",
+      "name": "Sofia",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "tve_ruler",
@@ -7957,18 +6605,8 @@
       "traits": [],
       "church": false
     },
-    "twt_ruler": {
-      "name": "the jama\u0027as of the ksour (Tamentit leading)",
-      "house": "the_ksour_of_tuat_and_gourara_twt",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "TWT",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "tyr_ruler": {
-      "name": "John Henry",
+      "name": "John",
       "house": "luxembourg_tyr",
       "female": false,
       "birth": "1322.1.1",
@@ -7979,7 +6617,7 @@
       "church": false
     },
     "tyr_spouse": {
-      "name": "Margaret \u0027Maultasch\u0027, Countess of Tyrol",
+      "name": "Margaret",
       "female": true,
       "birth": "1318.1.1",
       "spouse": "tyr_ruler",
@@ -7991,7 +6629,7 @@
       "church": false
     },
     "tyrw_ruler": {
-      "name": "\u00C9nr\u00ED \u00D3 N\u00E9ill",
+      "name": "\u00C9nr\u00ED",
       "house": "o_neill_tyrw",
       "female": false,
       "birth": "1302.1.1",
@@ -8001,7 +6639,7 @@
       "church": false
     },
     "uma_ruler": {
-      "name": "Ruaidhr\u00ED \u00D3 Cellaigh",
+      "name": "Ruaidhr\u00ED",
       "house": "o_cellaigh_uma",
       "female": false,
       "birth": "1302.1.1",
@@ -8021,7 +6659,7 @@
       "church": false
     },
     "utr_ruler": {
-      "name": "Jan van Diest",
+      "name": "Jan",
       "house": "van_diest_utr",
       "female": false,
       "birth": "1290.1.1",
@@ -8030,18 +6668,8 @@
       "traits": [],
       "church": false
     },
-    "vai_ruler": {
-      "name": "not established",
-      "house": "none_vai",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "VAI",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "ven_ruler": {
-      "name": "Francesco Dandolo",
+      "name": "Francesco",
       "house": "dandolo_ven",
       "female": false,
       "birth": "1258.1.1",
@@ -8062,7 +6690,7 @@
       "church": false
     },
     "ver_spouse": {
-      "name": "Taddea da Carrara",
+      "name": "Taddea",
       "female": true,
       "birth": "1310.1.1",
       "spouse": "ver_ruler",
@@ -8074,7 +6702,7 @@
       "church": false
     },
     "ver_child1": {
-      "name": "Beatrice Regina",
+      "name": "Beatrice",
       "house": "della_scala_ver",
       "female": true,
       "birth": "1333.1.1",
@@ -8110,7 +6738,7 @@
       "church": false
     },
     "ver_child4": {
-      "name": "Fregnano (natural son)",
+      "name": "Fregnano",
       "house": "della_scala_ver",
       "female": false,
       "birth": "1329.1.1",
@@ -8125,18 +6753,8 @@
       "name": "Aymar",
       "house": "poitiers_valentinois_vlt",
       "female": false,
-      "birth": "1302.1.1",
+      "birth": "1271.1.1",
       "country": "VLT",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "vya_ruler": {
-      "name": "not established",
-      "house": "none_vya",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "VYA",
       "skills": {},
       "traits": [],
       "church": false
@@ -8165,7 +6783,7 @@
       "church": false
     },
     "wal_child1": {
-      "name": "Nicholas Alexander",
+      "name": "Nicholas",
       "house": "basarab_wal",
       "female": false,
       "birth": "1327.1.1",
@@ -8198,18 +6816,8 @@
       "traits": [],
       "church": false
     },
-    "wrg_ruler": {
-      "name": "the sultan of the Banu Abi Ghabul (name not recorded)",
-      "house": "sultanate_of_ouargla_wrg",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "WRG",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "wrz_ruler": {
-      "name": "Otto of Wolfskeel",
+      "name": "Otto",
       "house": "wolfskeel_wrz",
       "female": false,
       "birth": "1285.1.1",
@@ -8230,7 +6838,7 @@
       "church": false
     },
     "wur_spouse": {
-      "name": "Sophie of Pfirt",
+      "name": "Sophie",
       "female": true,
       "birth": "1295.1.1",
       "spouse": "wur_ruler",
@@ -8277,7 +6885,7 @@
       "church": false
     },
     "yar_spouse": {
-      "name": "Evdokia of Moscow",
+      "name": "Evdokia",
       "female": true,
       "birth": "1305.1.1",
       "spouse": "yar_ruler",
@@ -8289,7 +6897,7 @@
       "church": false
     },
     "yem_ruler": {
-      "name": "Ali ibn Dawud",
+      "name": "Ali",
       "house": "rasulid_yem",
       "female": false,
       "birth": "1306.1.1",
@@ -8298,29 +6906,8 @@
       "traits": [],
       "church": false
     },
-    "yem_child1": {
-      "name": "al-Abbas (al-Afdal)",
-      "house": "rasulid_yem",
-      "female": false,
-      "birth": "1327.1.1",
-      "father": "yem_ruler",
-      "country": "YEM",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "yug_ruler": {
-      "name": "not established",
-      "house": "none_yug",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "YUG",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "zay_ruler": {
-      "name": "Yahya ibn Hamza",
+      "name": "Yahya",
       "house": "hasanid_zaydi_imams_zay",
       "female": false,
       "birth": "1270.1.1",
@@ -8330,7 +6917,7 @@
       "church": false
     },
     "zgw_ruler": {
-      "name": "Zaghawa clan chiefs",
+      "name": "Zaghawa",
       "house": "zaghawa_zgw",
       "female": false,
       "birth": "1302.1.1",
@@ -8339,32 +6926,12 @@
       "traits": [],
       "church": false
     },
-    "zmf_ruler": {
-      "name": "the chiefs of Zamfara and Kebbi",
-      "house": "zamfara_and_kebbi_zmf",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "ZMF",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
     "zur_ruler": {
-      "name": "Rudolf Brun",
+      "name": "Rudolf",
       "house": "brun_zur",
       "female": false,
       "birth": "1290.1.1",
       "country": "ZUR",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "zzu_ruler": {
-      "name": "the sarkin Zazzau (name not recorded)",
-      "house": "zazzau_zzu",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "ZZU",
       "skills": {},
       "traits": [],
       "church": false
@@ -8373,1255 +6940,1552 @@
   "countries": {
     "ACH": {
       "ruler": "ach_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "AFA": {
       "ruler": "afa_ruler",
-      "succession": "elective"
-    },
-    "AFG": {
-      "ruler": "afg_ruler",
-      "succession": "elective"
-    },
-    "AIR": {
-      "ruler": "air_ruler",
-      "succession": "elective"
-    },
-    "ALA": {
-      "ruler": "ala_ruler",
-      "succession": "elective"
-    },
-    "ALW": {
-      "ruler": "alw_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ANH": {
       "ruler": "anh_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "AQU": {
       "ruler": "aqu_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ARA": {
       "ruler": "ara_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 4,
+      "regnal_before": {
+        "Peter": 3,
+        "James": 2,
+        "Alfonso": 4,
+        "Ramiro": 2,
+        "Petronilla": 1
+      }
     },
     "ARB": {
       "ruler": "arb_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "ARM": {
       "ruler": "arm_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 4
     },
     "ART": {
       "ruler": "art_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "ARZ": {
       "ruler": "arz_ruler",
-      "succession": "agnatic"
-    },
-    "ASR": {
-      "ruler": "asr_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "ATH": {
       "ruler": "ath_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 2
     },
     "AUS": {
       "ruler": "aus_ruler",
-      "succession": "agnatic"
-    },
-    "AVR": {
-      "ruler": "avr_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2,
+      "regnal_before": {
+        "Albert": 1,
+        "Rudolph": 3,
+        "Frederick": 2,
+        "Leopold": 2,
+        "Otto": 1
+      }
     },
     "AYD": {
       "ruler": "ayd_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "BAD": {
       "ruler": "bad_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 4
     },
     "BAL": {
       "ruler": "bal_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "BAM": {
       "ruler": "bam_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "BAR": {
       "ruler": "bar_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 4
     },
     "BAS": {
       "ruler": "bas_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "BAV": {
       "ruler": "bav_ruler",
-      "succession": "agnatic"
-    },
-    "BDK": {
-      "ruler": "bdk_ruler",
-      "succession": "agnatic"
-    },
-    "BEJ": {
-      "ruler": "bej_ruler",
-      "succession": "elective"
-    },
-    "BLC": {
-      "ruler": "blc_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 4,
+      "regnal_before": {
+        "Louis": 3,
+        "Stephen": 1,
+        "Otto": 4,
+        "Rudolph": 1,
+        "Henry": 15
+      }
     },
     "BOH": {
       "ruler": "boh_ruler",
-      "succession": "male_preference"
-    },
-    "BOL": {
-      "ruler": "bol_ruler",
-      "succession": "elective"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1,
+      "regnal_before": {
+        "Wenceslaus": 3,
+        "Ottokar": 2,
+        "Vladislaus": 2,
+        "Rudolph": 1,
+        "Henry": 1
+      }
     },
     "BOS": {
       "ruler": "bos_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2,
+      "regnal_before": {
+        "Stephen": 1
+      }
     },
     "BRA": {
       "ruler": "bra_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 5
     },
     "BRB": {
       "ruler": "brb_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3,
+      "regnal_before": {
+        "John": 2,
+        "Henry": 3,
+        "Godfrey": 3
+      }
     },
     "BRE": {
       "ruler": "bre_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "BREW": {
       "ruler": "brew_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "BRG": {
       "ruler": "brg_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 6
     },
     "BRN": {
       "ruler": "brn_ruler",
-      "succession": "elective"
-    },
-    "BRQ": {
-      "ruler": "brq_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "BRT": {
       "ruler": "brt_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "BRU": {
       "ruler": "bru_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "BRY": {
       "ruler": "bry_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "BUL": {
       "ruler": "bul_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "BUR": {
       "ruler": "bur_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 4
     },
     "BVD": {
       "ruler": "bvd_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "BYZ": {
       "ruler": "byz_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3,
+      "regnal_before": {
+        "Andronikos": 2,
+        "John": 4,
+        "Michael": 9,
+        "Constantine": 10,
+        "Manuel": 1,
+        "Alexios": 5,
+        "Isaac": 2,
+        "Theodore": 2,
+        "Romanos": 4,
+        "Basil": 2,
+        "Leo": 6
+      }
+    },
+    "CAM": {
+      "ruler": "cam_ruler",
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "CAS": {
       "ruler": "cas_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 11,
+      "regnal_before": {
+        "Alfonso": 10,
+        "Ferdinand": 4,
+        "Sancho": 4,
+        "Henry": 1,
+        "Urraca": 1,
+        "Berengaria": 1
+      }
     },
     "CHA": {
       "ruler": "cha_ruler",
-      "succession": "elective"
-    },
-    "CHD": {
-      "ruler": "chd_ruler",
-      "succession": "agnatic"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "CHO": {
       "ruler": "cho_ruler",
-      "succession": "elective"
-    },
-    "CHP": {
-      "ruler": "chp_ruler",
-      "succession": "agnatic"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "CHU": {
       "ruler": "chu_ruler",
-      "succession": "elective"
-    },
-    "CIR": {
-      "ruler": "cir_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "CLE": {
       "ruler": "cle_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 9
     },
     "CND": {
       "ruler": "cnd_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "CON": {
       "ruler": "con_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "CYP": {
       "ruler": "cyp_ruler",
-      "succession": "male_preference"
-    },
-    "DAJ": {
-      "ruler": "daj_ruler",
-      "succession": "agnatic"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 4,
+      "regnal_before": {
+        "Hugh": 3,
+        "Henry": 2,
+        "John": 1,
+        "Aimery": 1
+      }
     },
     "DAU": {
       "ruler": "dau_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 2
     },
     "DEL": {
       "ruler": "del_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "DEN": {
       "ruler": "den_ruler",
-      "succession": "elective"
-    },
-    "DEO": {
-      "ruler": "deo_ruler",
-      "succession": "agnatic"
-    },
-    "DGN": {
-      "ruler": "dgn_ruler",
-      "succession": "elective"
-    },
-    "DHL": {
-      "ruler": "dhl_ruler",
-      "succession": "agnatic"
-    },
-    "DIT": {
-      "ruler": "dit_ruler",
-      "succession": "elective"
-    },
-    "DRA": {
-      "ruler": "dra_ruler",
-      "succession": "elective"
-    },
-    "DRD": {
-      "ruler": "drd_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 4,
+      "regnal_before": {
+        "Valdemar": 3,
+        "Christopher": 2,
+        "Eric": 6,
+        "Canute": 6,
+        "Olaf": 1,
+        "Abel": 1,
+        "Sweyn": 3,
+        "Harald": 3,
+        "Magnus": 1,
+        "Niels": 1
+      }
     },
     "DRP": {
       "ruler": "drp_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "DSM": {
       "ruler": "dsm_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "EBR": {
       "ruler": "ebr_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "EIC": {
       "ruler": "eic_ruler",
-      "succession": "elective"
-    },
-    "ELY": {
-      "ruler": "ely_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ENG": {
       "ruler": "eng_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3,
+      "regnal_before": {
+        "William": 2,
+        "Stephen": 1,
+        "Henry": 3,
+        "Richard": 1,
+        "John": 1,
+        "Edward": 2
+      }
     },
     "EPI": {
       "ruler": "epi_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "ERE": {
       "ruler": "ere_ruler",
-      "succession": "elective"
-    },
-    "ERF": {
-      "ruler": "erf_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ETH": {
       "ruler": "eth_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "FER": {
       "ruler": "fer_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "FERW": {
       "ruler": "ferw_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "FLA": {
       "ruler": "fla_ruler",
-      "succession": "male_preference"
-    },
-    "FLO": {
-      "ruler": "flo_ruler",
-      "succession": "elective"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "FOR": {
       "ruler": "for_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "FRA": {
       "ruler": "fra_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 6,
+      "regnal_before": {
+        "Louis": 10,
+        "Philip": 5,
+        "Charles": 4,
+        "John": 1,
+        "Henry": 1,
+        "Robert": 2,
+        "Hugh": 1,
+        "Lothair": 1,
+        "Odo": 1,
+        "Rudolph": 1,
+        "Carloman": 2
+      }
     },
     "FRI": {
       "ruler": "fri_ruler",
-      "succession": "elective"
-    },
-    "FUE": {
-      "ruler": "fue_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "FUL": {
       "ruler": "ful_ruler",
-      "succession": "elective"
-    },
-    "FZN": {
-      "ruler": "fzn_ruler",
-      "succession": "agnatic"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "GAL": {
       "ruler": "gal_ruler",
-      "succession": "elective"
-    },
-    "GBR": {
-      "ruler": "gbr_ruler",
-      "succession": "elective"
-    },
-    "GCA": {
-      "ruler": "gca_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 2
     },
     "GEL": {
       "ruler": "gel_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 2
     },
     "GEN": {
       "ruler": "gen_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "GEO": {
       "ruler": "geo_ruler",
-      "succession": "agnatic"
-    },
-    "GHD": {
-      "ruler": "ghd_ruler",
-      "succession": "elective"
-    },
-    "GLF": {
-      "ruler": "glf_ruler",
-      "succession": "agnatic"
-    },
-    "GLG": {
-      "ruler": "glg_ruler",
-      "succession": "agnatic"
-    },
-    "GLL": {
-      "ruler": "gll_ruler",
-      "succession": "agnatic"
-    },
-    "GMA": {
-      "ruler": "gma_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 5
     },
     "GOH": {
       "ruler": "goh_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "GOL": {
       "ruler": "gol_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "GOR": {
       "ruler": "gor_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 4
     },
     "GRA": {
       "ruler": "gra_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "GRM": {
       "ruler": "grm_ruler",
-      "succession": "agnatic"
-    },
-    "GUR": {
-      "ruler": "gur_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "GVA": {
       "ruler": "gva_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "HAF": {
       "ruler": "haf_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "HAI": {
       "ruler": "hai_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "HBS": {
       "ruler": "hbs_ruler",
-      "succession": "elective"
-    },
-    "HCE": {
-      "ruler": "hce_ruler",
-      "succession": "elective"
-    },
-    "HDR": {
-      "ruler": "hdr_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "HEN": {
       "ruler": "hen_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 7
     },
     "HES": {
       "ruler": "hes_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "HIL": {
       "ruler": "hil_ruler",
-      "succession": "elective"
-    },
-    "HKF": {
-      "ruler": "hkf_ruler",
-      "succession": "agnatic"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "HLS": {
       "ruler": "hls_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "HMD": {
       "ruler": "hmd_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "HRM": {
       "ruler": "hrm_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "HUN": {
       "ruler": "hun_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1,
+      "regnal_before": {
+        "Stephen": 5,
+        "Ladislaus": 4,
+        "B\u00E9la": 4,
+        "Andrew": 3,
+        "Coloman": 1,
+        "G\u00E9za": 2,
+        "Emeric": 1,
+        "Solomon": 1,
+        "Wenceslaus": 1,
+        "Otto": 1
+      }
     },
     "HZR": {
       "ruler": "hzr_ruler",
-      "succession": "agnatic"
-    },
-    "IDR": {
-      "ruler": "idr_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "IFA": {
       "ruler": "ifa_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "INC": {
       "ruler": "inc_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "INJ": {
       "ruler": "inj_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "ISL": {
       "ruler": "isl_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "JAL": {
       "ruler": "jal_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "JAW": {
       "ruler": "jaw_ruler",
-      "succession": "agnatic"
-    },
-    "JMU": {
-      "ruler": "jmu_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "JNG": {
       "ruler": "jng_ruler",
-      "succession": "elective"
-    },
-    "JOL": {
-      "ruler": "jol_ruler",
-      "succession": "elective"
-    },
-    "JRW": {
-      "ruler": "jrw_ruler",
-      "succession": "agnatic"
-    },
-    "JSL": {
-      "ruler": "jsl_ruler",
-      "succession": "agnatic"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "JUL": {
       "ruler": "jul_ruler",
-      "succession": "male_preference"
-    },
-    "KAI": {
-      "ruler": "kai_ruler",
-      "succession": "agnatic"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 5
     },
     "KAN": {
       "ruler": "kan_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "KAR": {
       "ruler": "kar_ruler",
-      "succession": "agnatic"
-    },
-    "KCH": {
-      "ruler": "kch_ruler",
-      "succession": "agnatic"
-    },
-    "KFR": {
-      "ruler": "kfr_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KIE": {
       "ruler": "kie_ruler",
-      "succession": "agnatic"
-    },
-    "KMI": {
-      "ruler": "kmi_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KNI": {
       "ruler": "kni_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "KNM": {
       "ruler": "knm_ruler",
-      "succession": "elective"
-    },
-    "KOE": {
-      "ruler": "koe_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "KOL": {
       "ruler": "kol_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "KOZ": {
       "ruler": "koz_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KRF": {
       "ruler": "krf_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "KRM": {
       "ruler": "krm_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KRS": {
       "ruler": "krs_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KRT": {
       "ruler": "krt_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KSH": {
       "ruler": "ksh_ruler",
-      "succession": "agnatic"
-    },
-    "KTS": {
-      "ruler": "kts_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "KYB": {
       "ruler": "kyb_ruler",
-      "succession": "agnatic"
-    },
-    "LAK": {
-      "ruler": "lak_ruler",
-      "succession": "agnatic"
-    },
-    "LAN": {
-      "ruler": "lan_ruler",
-      "succession": "elective"
-    },
-    "LAR": {
-      "ruler": "lar_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "LAU": {
       "ruler": "lau_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "LBV": {
       "ruler": "lbv_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 14
     },
     "LEG": {
       "ruler": "leg_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "LEI": {
       "ruler": "lei_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "LIE": {
       "ruler": "lie_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "LIT": {
       "ruler": "lit_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "LIV": {
       "ruler": "liv_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "LOR": {
       "ruler": "lor_ruler",
-      "succession": "male_preference"
-    },
-    "LPA": {
-      "ruler": "lpa_ruler",
-      "succession": "elective"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "LRS": {
       "ruler": "lrs_ruler",
-      "succession": "agnatic"
-    },
-    "LUB": {
-      "ruler": "lub_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "LUN": {
       "ruler": "lun_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "MAG": {
       "ruler": "mag_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MAI": {
       "ruler": "mai_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MAJ": {
       "ruler": "maj_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3,
+      "regnal_before": {
+        "James": 2,
+        "Sancho": 1
+      }
     },
     "MAL": {
       "ruler": "mal_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MAM": {
       "ruler": "mam_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MAN": {
       "ruler": "man_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MAR": {
       "ruler": "mar_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "MBL": {
+      "ruler": "mbl_ruler",
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "MEC": {
       "ruler": "mec_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "MECS": {
       "ruler": "mecs_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MED": {
       "ruler": "med_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MEI": {
       "ruler": "mei_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "MET": {
       "ruler": "met_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MEW": {
       "ruler": "mew_ruler",
-      "succession": "agnatic"
-    },
-    "MHR": {
-      "ruler": "mhr_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MIL": {
       "ruler": "mil_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MIN": {
       "ruler": "min_ruler",
-      "succession": "elective"
-    },
-    "MKN": {
-      "ruler": "mkn_ruler",
-      "succession": "agnatic"
-    },
-    "MKR": {
-      "ruler": "mkr_ruler",
-      "succession": "elective"
-    },
-    "MND": {
-      "ruler": "mnd_ruler",
-      "succession": "agnatic"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MNT": {
       "ruler": "mnt_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MON": {
       "ruler": "mon_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "MOS": {
       "ruler": "mos_ruler",
-      "succession": "agnatic"
-    },
-    "MQL": {
-      "ruler": "mql_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1,
+      "regnal_before": {
+        "Daniel": 1,
+        "Yuri": 1
+      }
     },
     "MRK": {
       "ruler": "mrk_ruler",
-      "succession": "male_preference"
-    },
-    "MRW": {
-      "ruler": "mrw_ruler",
-      "succession": "agnatic"
-    },
-    "MSI": {
-      "ruler": "msi_ruler",
-      "succession": "elective"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 2
     },
     "MTB": {
       "ruler": "mtb_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MUN": {
       "ruler": "mun_ruler",
-      "succession": "elective"
-    },
-    "MUR": {
-      "ruler": "mur_ruler",
-      "succession": "agnatic"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MUS": {
       "ruler": "mus_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "MUZ": {
       "ruler": "muz_ruler",
-      "succession": "agnatic"
-    },
-    "MZB": {
-      "ruler": "mzb_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MZC": {
       "ruler": "mzc_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "MZK": {
       "ruler": "mzk_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "MZP": {
       "ruler": "mzp_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "MZR": {
       "ruler": "mzr_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "NAM": {
       "ruler": "nam_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3
     },
     "NAP": {
       "ruler": "nap_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1,
+      "regnal_before": {
+        "Charles": 2
+      }
     },
     "NAS": {
       "ruler": "nas_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "NAV": {
       "ruler": "nav_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 2,
+      "regnal_before": {
+        "Joan": 1,
+        "Sancho": 7,
+        "Garcia": 6,
+        "Theobald": 2,
+        "Henry": 1,
+        "Louis": 1,
+        "Philip": 2,
+        "Charles": 1
+      }
     },
     "NAX": {
       "ruler": "nax_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "NBG": {
       "ruler": "nbg_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
-    "NJD": {
-      "ruler": "njd_ruler",
-      "succession": "elective"
+    "NEU": {
+      "ruler": "neu_ruler",
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 4
     },
     "NOR": {
       "ruler": "nor_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 7,
+      "regnal_before": {
+        "Magnus": 6,
+        "Haakon": 5,
+        "Olaf": 3,
+        "Eric": 2,
+        "Sverre": 1,
+        "Inge": 2,
+        "Sigurd": 2,
+        "Harald": 4
+      }
     },
     "NOV": {
       "ruler": "nov_ruler",
-      "succession": "elective"
-    },
-    "NVL": {
-      "ruler": "nvl_ruler",
-      "succession": "agnatic"
-    },
-    "OBR": {
-      "ruler": "obr_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "OLD": {
       "ruler": "old_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "OMN": {
       "ruler": "omn_ruler",
-      "succession": "agnatic"
-    },
-    "OMR": {
-      "ruler": "omr_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "OPA": {
       "ruler": "opa_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "OPO": {
       "ruler": "opo_ruler",
-      "succession": "agnatic"
-    },
-    "ORI": {
-      "ruler": "ori_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "OSL": {
       "ruler": "osl_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "OSN": {
       "ruler": "osn_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "OTT": {
       "ruler": "ott_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "PAD": {
       "ruler": "pad_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "PAL": {
       "ruler": "pal_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "PAP": {
       "ruler": "pap_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 12
     },
     "PAS": {
       "ruler": "pas_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "PAV": {
       "ruler": "pav_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "PDS": {
       "ruler": "pds_ruler",
-      "succession": "agnatic"
-    },
-    "PER": {
-      "ruler": "per_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "PIS": {
       "ruler": "pis_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "PLN": {
       "ruler": "pln_ruler",
-      "succession": "agnatic"
-    },
-    "PLT": {
-      "ruler": "plt_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "POL": {
       "ruler": "pol_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3,
+      "regnal_before": {
+        "W\u0142adys\u0142aw": 1,
+        "Casimir": 2,
+        "Mieszko": 2,
+        "Boles\u0142aw": 2,
+        "Przemys\u0142": 2,
+        "Wenceslaus": 2
+      }
     },
     "POR": {
       "ruler": "por_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 4,
+      "regnal_before": {
+        "Afonso": 3,
+        "Sancho": 2,
+        "Denis": 1
+      }
     },
     "POS": {
       "ruler": "pos_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "POW": {
       "ruler": "pow_ruler",
-      "succession": "agnatic"
-    },
-    "PRM": {
-      "ruler": "prm_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 5
     },
     "PSK": {
       "ruler": "psk_ruler",
-      "succession": "elective"
-    },
-    "RAG": {
-      "ruler": "rag_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "RAV": {
       "ruler": "rav_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "RIG": {
       "ruler": "rig_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "RIM": {
       "ruler": "rim_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "ROS": {
       "ruler": "ros_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "RYA": {
       "ruler": "rya_ruler",
-      "succession": "agnatic"
-    },
-    "SAM": {
-      "ruler": "sam_ruler",
-      "succession": "elective"
-    },
-    "SAO": {
-      "ruler": "sao_ruler",
-      "succession": "elective"
-    },
-    "SAR": {
-      "ruler": "sar_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SAV": {
       "ruler": "sav_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1,
+      "regnal_before": {
+        "Amadeus": 5,
+        "Humbert": 3,
+        "Thomas": 1,
+        "Peter": 2,
+        "Philip": 1,
+        "Edward": 1,
+        "Boniface": 1
+      }
     },
     "SAX": {
       "ruler": "sax_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SBG": {
       "ruler": "sbg_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SBI": {
       "ruler": "sbi_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SBK": {
       "ruler": "sbk_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SCO": {
       "ruler": "sco_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 2,
+      "regnal_before": {
+        "David": 1,
+        "Robert": 1,
+        "Alexander": 3,
+        "Malcolm": 4,
+        "William": 1,
+        "Duncan": 2,
+        "Donald": 3,
+        "Edgar": 1,
+        "Kenneth": 3,
+        "Constantine": 3,
+        "John": 1,
+        "Margaret": 1
+      }
     },
     "SER": {
       "ruler": "ser_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 4,
+      "regnal_before": {
+        "Stefan": 3
+      }
     },
     "SHB": {
       "ruler": "shb_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SHI": {
       "ruler": "shi_ruler",
-      "succession": "agnatic"
-    },
-    "SHV": {
-      "ruler": "shv_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SIC": {
       "ruler": "sic_ruler",
-      "succession": "male_preference"
-    },
-    "SIE": {
-      "ruler": "sie_ruler",
-      "succession": "elective"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 3,
+      "regnal_before": {
+        "Frederick": 2,
+        "Peter": 1,
+        "James": 1,
+        "Roger": 2,
+        "William": 3,
+        "Tancred": 1,
+        "Manfred": 1,
+        "Conrad": 1,
+        "Charles": 1
+      }
     },
     "SIO": {
       "ruler": "sio_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SIS": {
       "ruler": "sis_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SLE": {
       "ruler": "sle_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 5
     },
     "SLU": {
       "ruler": "slu_ruler",
-      "succession": "male_preference"
-    },
-    "SML": {
-      "ruler": "sml_ruler",
-      "succession": "elective"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 2
     },
     "SMO": {
       "ruler": "smo_ruler",
-      "succession": "agnatic"
-    },
-    "SNH": {
-      "ruler": "snh_ruler",
-      "succession": "elective"
-    },
-    "SOO": {
-      "ruler": "soo_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SPE": {
       "ruler": "spe_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SRH": {
       "ruler": "srh_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "STR": {
       "ruler": "str_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SUT": {
       "ruler": "sut_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "SUZ": {
       "ruler": "suz_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "SWE": {
       "ruler": "swe_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 4,
+      "regnal_before": {
+        "Magnus": 3,
+        "Eric": 11,
+        "Charles": 7,
+        "Birger": 1,
+        "Valdemar": 1,
+        "Canute": 2,
+        "Sverker": 2,
+        "Inge": 2
+      }
     },
     "SWI": {
       "ruler": "swi_ruler",
-      "succession": "agnatic"
-    },
-    "SWT": {
-      "ruler": "swt_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "SWZ": {
       "ruler": "swz_ruler",
-      "succession": "elective"
-    },
-    "TAR": {
-      "ruler": "tar_ruler",
-      "succession": "agnatic"
-    },
-    "TBU": {
-      "ruler": "tbu_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "TCO": {
       "ruler": "tco_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "TEK": {
       "ruler": "tek_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "TEU": {
       "ruler": "teu_ruler",
-      "succession": "elective"
-    },
-    "TFE": {
-      "ruler": "tfe_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "THO": {
       "ruler": "tho_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "THOW": {
       "ruler": "thow_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "TLE": {
       "ruler": "tle_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "TOG": {
       "ruler": "tog_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "TRE": {
       "ruler": "tre_ruler",
-      "succession": "agnatic"
-    },
-    "TRG": {
-      "ruler": "trg_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "TRI": {
       "ruler": "tri_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "TRP": {
       "ruler": "trp_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "TVE": {
       "ruler": "tve_ruler",
-      "succession": "agnatic"
-    },
-    "TWT": {
-      "ruler": "twt_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "TYR": {
       "ruler": "tyr_ruler",
-      "succession": "male_preference"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 1
     },
     "TYRW": {
       "ruler": "tyrw_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "UMA": {
       "ruler": "uma_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "URB": {
       "ruler": "urb_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "UTR": {
       "ruler": "utr_ruler",
-      "succession": "elective"
-    },
-    "VAI": {
-      "ruler": "vai_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "VEN": {
       "ruler": "ven_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "VER": {
       "ruler": "ver_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "VLT": {
       "ruler": "vlt_ruler",
-      "succession": "male_preference"
-    },
-    "VYA": {
-      "ruler": "vya_ruler",
-      "succession": "elective"
+      "succession": "male_preference",
+      "generated_court": true,
+      "regnal": 5
     },
     "WAL": {
       "ruler": "wal_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "WER": {
       "ruler": "wer_ruler",
-      "succession": "agnatic"
-    },
-    "WRG": {
-      "ruler": "wrg_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 2
     },
     "WRZ": {
       "ruler": "wrz_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "WUR": {
       "ruler": "wur_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 3
     },
     "YAR": {
       "ruler": "yar_ruler",
-      "succession": "agnatic"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "YEM": {
       "ruler": "yem_ruler",
-      "succession": "agnatic"
-    },
-    "YUG": {
-      "ruler": "yug_ruler",
-      "succession": "elective"
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "ZAY": {
       "ruler": "zay_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ZGW": {
       "ruler": "zgw_ruler",
-      "succession": "elective"
-    },
-    "ZMF": {
-      "ruler": "zmf_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     },
     "ZUR": {
       "ruler": "zur_ruler",
-      "succession": "elective"
-    },
-    "ZZU": {
-      "ruler": "zzu_ruler",
-      "succession": "elective"
+      "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
     }
   }
 }

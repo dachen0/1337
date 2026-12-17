@@ -37,11 +37,14 @@ godot --path game
 The game looks for `data/` and `mods/` next to the executable (exported builds) or in the repository root
 (when run from the editor). Override with `godot --path game -- --root=/some/dir`.
 
+The main menu offers the fictional world and every world under `worlds/` (such as the earth of 1337); start on one
+directly with `--world=earth`. A saved game reloads the world it was played on.
+
 ### Controls
 
 | Input | Action |
 |-------|--------|
-| Left click | Select a province or an army token. In the main menu, pick a country. |
+| Left click | Select a province or an army token. In the main menu, pick a country (or find it by name in the list). |
 | Right click | Order the selected army to march there. |
 | Drag (left or middle), WASD, arrows | Pan |
 | Mouse wheel | Zoom towards the cursor |
@@ -49,6 +52,7 @@ The game looks for `data/` and `mods/` next to the executable (exported builds) 
 | 1–5, +/- | Game speed (5 runs as fast as the machine allows) |
 | F1–F8 | Map modes: political, terrain, population, culture, religion, goods, economy, diplomacy |
 | Home | Jump to your capital |
+| B | The realm's business: peace offers, calls to arms and other questions put to you, with reasons and what each answer does |
 | Esc | Close dialog, clear selection, open the game menu |
 | ` (backquote) | Debug console: `help` lists commands (`tick`, `money`, `own`, `play`, `observe`, `find`, `info`, `hash`, `events`, ...). They bypass the rules. |
 
@@ -95,6 +99,7 @@ dotnet run --project tools/Cli -c Release -- <command>
 | `validate [--mods a,b]` | Loads all data and reports every error. |
 | `geogen [--seed 1337] [--mods a,b] [--out file.json] [--preview file.png]` | Derives `map/geography.json` (climate, rivers, harbours, relief, passes, town sites) from the province map and heightmap without changing them. `--preview` draws a small check picture. |
 | `run ... --markets` | Adds a yearly markets line to `run`: trade across borders and margins against output, customs and tolls, full carriers, trade by good, mean duties, and each good's mean price and spread. |
+| `run ... --sea` | Adds the sea to `run`: zones, ports and the largest merchant fleets at the start, a line a decade (arrests, crossings, naval battles, raids, storms) and a summary at the end against the calibration targets (tons a man, months to gather, wages against revenue, storm losses by season). |
 | `markets [--years 10] [--seed 1] [--market <town>] [--good <id>] [--probe embargo]` | Runs a game and dumps the markets: per good the world's supply, demand, stocks, trade and price spread, the busiest links, and one market in full (`--market`, a town's name or id). `--probe embargo` finds a town that buys most of its wool from one country, embargoes it, and compares the two games month by month. |
 
 All commands take `--root <dir>` (a folder containing `data/`); by default the tool searches upward from the current directory.
@@ -161,11 +166,56 @@ goods find their prices and travel between them each month.
   `sea_cost_per_100km`, `port_cost`, `sea_link_zones`), price bounds, tolls and duties, and the AI's duty and
   embargo rules. Set `"markets_enabled": false` to play with fixed prices exactly as before.
 
+**The sea** (`sea_enabled`, docs/design/sea.md). Crowns arrest merchant ships, hire galleys and build a few of their own;
+fleets carry armies across water in season, command sea zones, blockade ports, raid coasts and fight.
+
+- `common/ships`: the kinds of ship, by id. Each has `name`, `color`, `tons` (burden of one hull: what it carries at
+  `tons_per_soldier` a man), `crew` and `marines` (seamen and fighting men a hull), `troops_short` and `troops_long`
+  (soldiers a hull carries besides its tonnage on legs of `galley_short_leg_days` or less, and longer), `fight` (value
+  of the men aboard in grappling), `cost` and `build_months` (a royal ship), `needs` (a building the port must have,
+  e.g. the galley's `arsenal`), `wind_bound` (waits in port for a fair wind), `storm` (multiplier on storm losses),
+  `water_days` (days without water before the crew starts to die; 0 for none) and `hire` (offered for hire in
+  squadrons). At least one kind must be wind-bound and carry cargo: arrests take that kind.
+- A port's merchant shipping is `tons_per_sea_load` tons per sea load the markets count on it (`port_loads_per_pop`
+  and the jobs with `"carries": "sea"`), so the ships the crown arrests are the ships that carry its trade, and an
+  arrest, piracy or a blockade cuts the port's sea carrying capacity in the markets.
+- Buildings can be `"sea_only": true` (only buildable with the sea on), like the `arsenal` in
+  `common/buildings/10_sea.json`.
+- Defines in `common/defines/03_sea.json`: shipping and arrest, wages, embarking and landing, month tables for sailing,
+  departing and storms (southern-hemisphere zones read them six months on), command of the sea, contact and naval
+  battle, sea supply and blockade, raids, piracy, and the AI. Set `"sea_enabled": false` to play without fleets
+  exactly as before (no sea state is saved; armies cross water only at the map's straits).
+
+**Climate over time** (`climate_enabled`, docs/design/climate_change.md). Each game draws its own climate history from
+seeded random processes: cold decades over regions of 1,000–3,000 km, a slow wander, wet and dry patterns that set
+neighbouring regions against each other, a monsoon index that feeds the rivers' floods, and volcanic eruptions whose
+dust veils cool the next summers (most towards the poles). No dates appear in code or data. The harvest's weather is
+the province's own plus the region's year; campaign winters follow the year's winter.
+
+- Defines in `common/defines/04_climate.json`, with sources: the processes' sizes, persistences and correlation
+  lengths (`climate_decade_sd`, `climate_wet_km`, `climate_seesaw`, ...), eruptions (`climate_eruptions_per_century`,
+  `climate_eruption_tail`, `climate_eruption_cooling`, `climate_eruption_decay`), how yields answer (`climate_yield_cold`
+  where the season is short, `climate_yield_dry` where rain is scant, `climate_yield_wet` where summers are cool,
+  `climate_yield_flood` for irrigated valleys), and what the chronicle records (`climate_failed_yield`,
+  `climate_frost`, `climate_veil_notable`). Set `"climate_enabled": false` for a fixed climate exactly as before.
+- Without `map/geography.json` only latitude is known: the cold term grows towards the poles, and there is no
+  drought, rot or flood term.
+- `climate --years 400 --seeds 1,2,3` (CLI) prints the climate a game on each seed would have.
+
 The data is JSON with comments and trailing commas allowed. Keys are `snake_case`, and **unknown keys are errors**, so
 typos fail loudly. Modifier names are checked against the list in `sim/Data/Defs.cs` (`ModKeys`): `tax_efficiency`,
 `production_efficiency`, `manpower`, `pop_growth`, `pop_capacity`, `satisfaction`, `assimilation`, `conversion`,
 `fort_level`, `defence`, `army_morale`, `army_maintenance`, `combat_ability`, `siege_ability`, `build_cost`.
 Check a mod with `validate --mods my_mod`, which lists every problem with the file it came from.
+
+### The realm's business
+
+Questions put to the player (a peace offer, a call to arms, a loan the lender will not renew, lands fallen to the
+crown) and the alerts under the top bar are **code, not content**: each kind of business is a C# handler registered in
+`sim/Systems/Business.cs`, whose answers run the game's ordinary commands and whose reasons are the deciding system's
+own breakdown. There are no event files, and a mod cannot add kinds of business or alerts; it changes them only through
+the rates and rules the systems read (defines, traits' personality, lenders, realm rules). The player's pause rules
+and delegations are settings and save data, not mod data. See docs/design/business.md.
 
 ### Characters
 

@@ -26,6 +26,8 @@ try
         "geogen" => GeoGenCommand.Run(opts, root, dataDir),
         "earthgen" => EarthGenCommand.Run(args, opts, root),
         "markets" => MarketsReport.Command(opts, LoadData),
+        "climate" => ClimateReport.Command(opts, LoadData),
+        "realm" => RealmReport.Command(opts, LoadData),
         "wages" => WagesReport.Command(opts, LoadData), // wages: the arc after the plague (WagesReport.cs)
         _ => Help(),
     };
@@ -46,7 +48,7 @@ int Help()
                    Generate a fictional world into data/ (map/, common/cultures, common/religions, history/).
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
-                   [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province] [--harvest] [--cull 0.4]
+                   [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province] [--harvest] [--cull 0.4] [--sea]
                    [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
@@ -59,6 +61,10 @@ int Help()
                    --check runs Simulation.CheckInvariants every month and fails if the state is inconsistent.
                    --chronicle file.md [--country TAG] writes the annals of the world (or of one realm).
                    --markets prints trade, customs and price spread across markets every year.
+                   --business routes every kind of business of AI realms through the queue (Business.cs);
+                   --play TAG makes that realm the player's, whose business lapses unanswered (or, with
+                   --delegate, is left to the fitting officer); both print what the business did.
+                   --sea prints ports' shipping, fleets, crossings, naval battles, storms and raids each decade.
 
           campaign-probe
                    Attrition rates of a 10,000-man army by month, in friendly and hostile land,
@@ -79,6 +85,10 @@ int Help()
                    (prices with their reasons, links, flows); --probe embargo runs the wool-embargo experiment.
           wages    [--years 110] [--seed 1] [--kill 0.4 --at 1347]: the arc after the plague for a feudal and a household
                    realm (real income, rent a holding, lords' income, output a head, people at 0/10/25/50/100 years).
+
+          climate  [--years 400] [--seeds 1,2,3] [--lat-min 40] [--lat-max 60] [--verbose]: the climate a game on each seed
+                   would have (docs/design/climate_change.md): a latitude band's temperature by decade, cold spells,
+                   eruptions, floods, and the patterns' correlation with distance.
 
           plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]: AI-only runs checked against research targets (docs/plausibility.md).
           earthgen [map|history|geography] [--geodata <cache dir>] [--prepare] [--seed 1337] [--provinces 5000] [--seas 620]
@@ -128,9 +138,19 @@ int Validate()
                       $"{data.Cultures.Count} cultures, {data.Religions.Count} religions, mods: [{string.Join(", ", data.ModIds)}]");
     Console.WriteLine(data.Map.Geography is { } geo ? $"Geography: {geo.Rivers.Count} river lines, {geo.Borders.Count(b => b.Pass)} passes, {geo.Provinces.Count(g => g?.Harbour >= 0.65)} good harbours"
                       : data.Map.GeographyNote ?? "Geography: none (no map/geography.json)");
+    // Every passable province must be reachable by land or sea from the rest of the map.
+    var cut = Sim.Map.MapChecks.Unreachable(data.Map);
+    if (cut.Count > 0)
+        Console.WriteLine($"Reachability: {cut.Count} passable provinces no army can reach: " +
+                          string.Join(", ", cut.Take(20).Select(p => $"{p} {data.Map.Provinces[p].Name}")) + (cut.Count > 20 ? ", ..." : ""));
     var sim = Simulation.NewGame(data);
     Console.WriteLine($"New game starts {sim.Date}; state hash {SaveGame.StateHash(sim.State)}");
-    return 0;
+    // A world's start history (wars, ties, lordships) and what of it could not be applied.
+    foreach (var note in sim.StartHistoryNotes.Where(n => n.StartsWith("lordships:", StringComparison.Ordinal)))
+        Console.WriteLine("Start history: " + note);
+    if (sim.StartHistoryNotes.Count > 1)
+        Console.WriteLine($"Start history: {sim.StartHistoryNotes.Count - 1} notes: " + string.Join("; ", sim.StartHistoryNotes.Where(n => !n.StartsWith("lordships:", StringComparison.Ordinal)).Take(6)) + " ...");
+    return cut.Count > 0 ? 1 : 0;
 }
 
 int Inspect()
@@ -149,6 +169,7 @@ int Run()
     var data = LoadData();
     int years = Int("years", 50);
     var sim = Simulation.NewGame(data, (ulong)Int("seed", 1));
+    BusinessReport.Setup(sim, opts);
     var stats = opts.TryGetValue("stats", out var statsPath) ? new StringBuilder("year,alive,wars,armies,men,largest,largest_provinces,total_treasury,total_income,total_output,population,unemployed,unemployment_rate\n") : null;
     var profile = new Dictionary<string, (double Total, double Max, int Count)>();
     var diseaseStats = opts.ContainsKey("disease") ? new DiseaseStats(sim) : null;
@@ -190,6 +211,7 @@ int Run()
     }
     var harvest = opts.ContainsKey("harvest") ? new HarvestReport(sim) { Verbose = opts.ContainsKey("harvest-verbose") } : null;
     var markets = opts.ContainsKey("markets") ? new MarketsReport(sim) : null;
+    var sea = opts.ContainsKey("sea") ? new SeaReport(sim) : null;
     harvest?.PrintStart();
     Report();
     int days = years * 365;
@@ -236,11 +258,12 @@ int Run()
                 realmWindows.Add($"{sim.Date.Year}:\n{sim.RealmReport(realmAtWindowStart, $"{sim.Date.Year - 25}-{sim.Date.Year}")}");
                 realmAtWindowStart = sim.RealmCountersByType();
             }
-            if ((sim.Date.Year - startYear) % 10 == 0) { Report(); Console.WriteLine("    " + finance.Summary()); campaign?.Report(); harvest?.Decade($"{sim.Date.Year - 10}s"); }
+            if ((sim.Date.Year - startYear) % 10 == 0) { Report(); Console.WriteLine("    " + finance.Summary()); campaign?.Report(); harvest?.Decade($"{sim.Date.Year - 10}s"); sea?.Decade(); }
         }
     }
     harvest?.Summary();
     campaign?.Summary();
+    sea?.Summary();
     Console.WriteLine($"Simulated {years} years in {sw.Elapsed.TotalSeconds:F1}s ({days / sw.Elapsed.TotalSeconds:F0} days/s).");
     Console.WriteLine($"State hash: {SaveGame.StateHash(sim.State)}");
     var events = sim.EventsDispatched;
@@ -257,6 +280,7 @@ int Run()
     foreach (var (name, (t, m, n)) in profile.OrderByDescending(x => x.Value.Total))
         Console.WriteLine($"  {name,-20} total {t,8:F0} ms  calls {n,6}  avg {t / n,7:F3} ms  max {m,7:F2} ms");
     if (diseaseStats != null) Console.WriteLine(diseaseStats.Report(popStart));
+    BusinessReport.Print(sim, opts);
     if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }
     if (demography != null) { File.WriteAllText(demoPath!, demography.ToString()); Console.WriteLine($"Demography written to {demoPath}"); }
@@ -335,7 +359,8 @@ static string DiplomacyReport(Simulation sim, int[] startOwners, int startCountr
            $"longest {(lengths.Count > 0 ? lengths[^1] : 0):F1}\n" +
            $"  outcomes: white peace {Pct(white, ended.Count)}, no land changed hands {Pct(noLand, ended.Count)}, attackers won {Pct(attWon, ended.Count)}; " +
            $"with allies {Pct(multi, ended.Count)}; unjust wars {s.UnjustWars}; truces broken {s.TrucesBroken}; separate peaces {s.SeparatePeaces}\n" +
-           $"  calls to arms {s.CallsMade}: honoured {s.CallsHonoured} ({Pct(s.CallsHonoured, answered)} of those without an excuse), excused {s.CallsExcused}\n" +
+           $"  disputes: truces inside wars {s.WarTruces}, renewed {s.WarTrucesRenewed}, broken {s.WarTrucesBroken}, resumed at expiry {s.WarsResumed}, lapsed {s.DisputesLapsed}; suspended now {d.Suspended.Count}; subjects absorbed {s.SubjectsAbsorbed}\n" +
+           $"  calls to arms {s.CallsMade} ({s.ChainCalls} down a chain of allies): honoured {s.CallsHonoured} ({Pct(s.CallsHonoured, answered)} of those without an excuse), excused {s.CallsExcused}\n" +
            $"  alliances now {d.Alliances.Count} (formed {s.AlliancesFormed}, lapsed with a ruler {s.AlliancesLapsed}, broken {s.AlliancesBroken}); homage now {d.Homages.Count} (sworn {s.HomagesSworn}); tributes {d.Tributes.Count}\n" +
            $"  country-years at war {(countryMonths > 0 ? 100.0 * warMonths / countryMonths : 0):F0}%; at war now {atWar} of {alive.Count}; wars now {st.Wars.Count}\n" +
            $"  borders: {changed} of {land} provinces changed owner ({Pct(changed, land)}); countries {startCountries} -> {alive.Count}; " +

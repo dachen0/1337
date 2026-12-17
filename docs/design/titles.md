@@ -40,10 +40,10 @@ calls the others (`CallKind.Union`), the ruler answers for all, but each realm's
 
 ### Homage
 
-The vassal's title carries `Form` (simple, liege, imperial, tributary), `Status` (sworn, due, disputed, defaulted,
-renounced, forfeited), `Due`, and who swore to whom. The form sets the obligations (data): limited war service,
-answering summonses, appeals of the fief's lords to the liege's court, no help or shelter for the liege's enemies,
-tribute if tributary.
+A jurisdictional vassal title carries `Form` (simple, liege or imperial), `Status` (sworn, due, disputed, defaulted,
+renounced or forfeited), `Due`, who swore to whom and the clauses actually owed. A data template may propose limited
+war service, summonses, appeals of the fief's lords to the liege's court, or no help and shelter for the liege's
+enemies, but the saved clauses—not the form name—are authoritative.
 
 - **Renewal:** due within `homage_term_days` (365) of each change of lord or vassal, in person (the court moves) or
   by a proxy the liege may refuse. Simple homage where liege is owed makes it Disputed.
@@ -65,6 +65,27 @@ tribute if tributary.
 - **The Empire** uses the Imperial form: no tribute, no routine service. A majority of `Elector` titles chooses the
   emperor; he regrants escheated fiefs and may declare the ban (forfeiture) after a default, with a majority of
   electors or after a victory. Princes are sovereign in fact, vassals in law.
+
+### Recognition and tribute are not title lieges
+
+An unequal diplomatic relationship between two crown titles is an `InterRealmTie`, not automatically
+`Title.Liege`. It stores independent clauses for:
+
+- recognition and investiture of a ruler, ceremonial rank and forms of address;
+- missions, gifts or tribute with an amount, interval, route and reciprocal reception;
+- border peace, safe conduct, market access, guarantees and return of fugitives or prisoners;
+- military service, foreign-policy limits, succession approval, hostages, garrisons or outside appointments, if any.
+
+Each clause names its performer, beneficiary, renewal and response to breach. The interface derives labels such as
+**tributary**, **client** or **protectorate** from the live bundle. Those words confer nothing by themselves. A court
+that receives investiture and sends tribute can retain its own taxation, officials, courts, army, succession and
+foreign policy; a client with outside garrisons and a service obligation is a materially different arrangement even
+if both courts use language of hierarchy.
+
+This separation is required for Ming–Đại Việt. After the withdrawal from Jiaozhi, Ming recognition and investiture
+continued above a Vietnamese court, but the Ming provincial offices, ordinary appointments, taxation, adjudication
+and military administration did not. Representing both situations as stronger and weaker values of one vassal status
+would reproduce the error this system is meant to avoid.
 
 ### Unions
 
@@ -96,7 +117,7 @@ Below 0.35 power-weighted backing for the absent ruler, `ClaimantThink` runs for
 candidates: its greatest native lord, a younger son of the ruler, a foreign protector. A rising is a war of
 `War.Kind = Secession`; won, the realm becomes a separate crown.
 
-### Breaking and integrating
+### Breaking and constitutional incorporation
 
 Unions break in four ways:
 - **Different laws.** Each title passes by its own law, so the union splits where the laws differ (1328, 1837).
@@ -105,14 +126,29 @@ Unions break in four ways:
   (`DesignateHeirCmd`, `AbdicateCmd`; 1343, 1458).
 - **Secession**, as above.
 
-**Incorporation** (`IncorporateCmd`) moves a member's provinces and lords into the seat realm; its title is marked
-merged and its lords keep "Keeps the law of X". Two routes:
+**Incorporation** ends a member crown's separate succession and foreign policy. It does not make government uniform.
+The title remains as a constituent title holding its provinces, law, assembly, purse or earmarked funds, collection
+rows, offices, privileges, debts, church settlement and military customs. Those systems change only through their own
+commands and bargains (`conquest.md` §2). Until they can attach to a constituent title after its `Country` is removed,
+do not implement
+`IncorporateCmd`.
+
+There is no union-integration percentage. The five union practices in §Unions describe repeated cooperation and make
+constitutional incorporation easier. After incorporation they can continue to differ by function: a common army with
+a separate purse, royal appeals beside local law, or common customs while the regional estates still vote tax. Two
+routes can end the separate crown:
 - **Consent:** backing of 0.5 in both realms. The member's lords weigh "Our realm would end" (−30) against shared
   practices (+25 × mean depth), "Protection we need" (Lithuania 1569), "Our trade with them" (Scotland), +5 per
   guarantee (law, church, courts), money × greed, and their grievances. The seat's lords weigh "One king for ever"
   (if the member could choose its own heir) against the cost.
 - **Force:** within 10 years of crushing its secession (1627, Nueva Planta). Its lords get "Our liberties taken by
   force" (−30, fading over 50 years), lords of the other realms −10 (over 30).
+
+Force removes the constitutional veto where victory permits. It still supplies no collectors, accounts, judges or
+local cooperation. If the crown abolishes an assembly or court, confiscates offices or imposes a new collector, each
+is an additional executable act with its own enforcement and displaced interests. A later bargain can restore regional
+collection, privileges or a resident council without recreating the separate crown. Devolution is therefore compatible
+with a durable union.
 
 ### Inheritance: joining and splitting
 

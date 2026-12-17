@@ -6,10 +6,21 @@ run, a screenshot or a source), the severity (breaks realism or play / weakens i
 Reviewers are told what to look at, not what to conclude, and are asked to try to break things rather than confirm
 them.
 
+**A finding about a divergence from history is a diagnosis, not a number to fix** (`implement_brief.md`,
+"Divergences from history are diagnosed, not patched"). For each departure: decompose the aggregate until it is
+located in particular flows; say at which scales (local, regional, global) a mechanism is missing, has the wrong
+sign or strength, or is compensated by another error; name the mechanism history gives, with a source; name the
+system that should own it. A proposed fix that turns a constant, adds a brake or a bonus, or writes the outcome
+into a rule is not acceptable as a fix. Reviewers also flag every place where a composite score stands in for a
+cause (PLAN §3.5, §5.10, §5.11) and every mechanic that is there because strategy games have it (§11).
+
+Environment: `source /home/ra/Documents/1337/out/env.sh`; worktrees under `/home/ra/Documents/1337/out/wt/`;
+nothing kept in `/tmp` (cleared on reboot).
+
 ## H: historical realism
 
 Read PLAN.md (pillars 6 and 7), `docs/research/*.md`, the designs and the code. Run 100-year headless games on
-several seeds and compare the outcomes against the research. Areas to check:
+several seeds, and 400-year games on at least two, on both worlds, and compare the outcomes against the research. Areas to check:
 - demography, life tables, house extinction and reigns;
 - the economy: output per head, the shares going to rent, tithe and the crown, the urban share;
 - armies: their size relative to population, pay, service, and attrition against battle deaths;

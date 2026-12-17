@@ -330,15 +330,22 @@ public sealed class DiseaseCollector : StatsCollector
             // Crossing: from 1% to 90% of the land's people reached.
             double acc = 0;
             int day1 = -1, day90 = -1;
+            var marks = new[] { 0.25, 0.5, 0.75 };
+            var markDay = new int[marks.Length];
+            Array.Fill(markDay, -1);
             foreach (var rec in first.Values.OrderBy(x => x.Start))
             {
                 acc += popAtArrival[rec.Province];
                 if (day1 < 0 && acc >= 0.01 * land) day1 = rec.Start;
+                for (int m = 0; m < marks.Length; m++) if (markDay[m] < 0 && acc >= marks[m] * land) markDay[m] = rec.Start;
                 if (day90 < 0 && acc >= 0.9 * land) { day90 = rec.Start; break; }
             }
             double reached = first.Values.Sum(x => popAtArrival[x.Province]) / Math.Max(1e-9, land);
+            // How fast it spread on the way (on a large map it may never reach 90%): years from 1% to each share.
+            string pace = day1 < 0 ? "" : "; from 1%: " + string.Join(", ", marks.Select((m, i) =>
+                $"{m:P0} {(markDay[i] >= 0 ? $"{(markDay[i] - day1) / 365.0:F1} y" : "not reached")}"));
             r.Set("disease.pandemic_crossing_years", day1 >= 0 && day90 >= 0 ? (day90 - day1) / 365.0 : null,
-                day90 >= 0 ? "1% to 90% of the land's people at the arrival reached" : $"only {reached:P0} of the people reached by the end");
+                (day90 >= 0 ? "1% to 90% of the land's people at the arrival reached" : $"only {reached:P0} of the people reached by the end") + pace);
 
             double deaths = first.Values.Sum(x => x.Deaths);
             double struckPop = first.Values.Sum(x => x.Pop0);
