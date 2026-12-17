@@ -42,7 +42,7 @@ public sealed class ProvinceJobs
     public double LandSlots, LandFilled;
     internal double FillFactor = 1, Demand = 1;
     /// <summary>Settlement: the ration the subsistence fill grows for, against the normal (0: settlement off).</summary>
-    internal double FoodTarget;
+    public double FoodTarget { get; internal set; }
     /// <summary>Wages: the land factor, cached for the land kept it was computed with (NaN: not yet).</summary>
     internal double Factor = 1, FactorKept = double.NaN;
 

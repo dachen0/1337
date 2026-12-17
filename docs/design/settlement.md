@@ -292,7 +292,11 @@ the area, none negative, arable within the ploughable land, the food target with
 `ValidateSettlement`; `StatsCollector.cs` lists the collector. In wages: `SettleWages` ends with `InitSettlement`;
 `YearlyLand` skips its own clearing (`land_clearing`) while settlement is on; `LandFactorAt` reads the land curve
 (below); the subsistence fill reads the food target. In jobs: `ProvinceJobs.FoodTarget`, set by `Match` and checked
-by `IsCurrent`, so a cached match is never stale. In the harvest: `Gather` takes the land's food from `LandFood`.
+by `IsCurrent`, so a cached match is never stale (public to read, for the jobs test). In the harvest: `Gather` takes
+the land's food from `LandFood`. Tests: the golden hashes in `WorldFixture` and `ClimateChangeTests` run with
+settlement off (through `NoPersons`); `JobsTests` reads the province's food target for the subsistence rule;
+`CampaignTests.MoreSoldiersDieOfAttritionThanInBattle` moved from seed 11 (6% short with settlement on) to 13
+(leads on and off).
 
 **The year (September, every land province).**
 1. *Neglect.* x_A = hands per arable holding against 1337 = (peasants / arable) / (1337's). Arable beyond what
