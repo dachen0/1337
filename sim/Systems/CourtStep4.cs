@@ -253,16 +253,19 @@ public sealed partial class Simulation
     }
 
     /// <summary>
-    /// Gold a crown may promise in a peace (0 when promises are off): what its books leave by the term once its army is
-    /// paid off, its last month's income less its expenses other than the army's pay, for court_payment_months. A
-    /// promise beyond what the payer's own accounts can carry is not one the winner can expect to see paid.
+    /// Gold a crown may promise in a peace (0 when promises are off): what its books leave by the term at peace, its last
+    /// month's income less its expenses other than the army's pay and less the army it keeps at peace (the AI's peace
+    /// budget for the men, <c>AiMilitaryBudget</c>), for court_payment_months. A promise beyond what the payer's own
+    /// accounts can carry is not one the winner can expect to see paid. (The first ceiling left the army out entirely,
+    /// as if a beaten crown disbanded it: 63% of the promises broke in 30 years of four seeds.)
     /// </summary>
     public double PromiseCeiling(int payer)
     {
         if (!PaymentPromisesOn) return 0;
         var c = State.Countries[payer];
         double other = Math.Max(0, c.LastExpenses - ArmyUpkeep(payer));
-        return Math.Max(0, c.LastIncome - other) * D.CourtPaymentMonths;
+        double army = AiMilitaryBudget(c, atWar: false);
+        return Math.Max(0, c.LastIncome - other - army) * D.CourtPaymentMonths;
     }
 
     /// <summary>The peace is signed (Diplomacy.ApplyPeace): the gold promised is recorded, due at the first accounts after the term.</summary>
