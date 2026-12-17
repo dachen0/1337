@@ -30,7 +30,7 @@ public static class Lock
     public static File Measure(Analysis a)
     {
         var cat = a.Fx.Cat;
-        string Owner(int k) => cat.Decls[k]?.ContainingType is { } t ? Coupling.SystemOf(SimSource.FileOf(t)) : "?";
+        string Owner(int k) => a.ModuleOf(k);
         var f = new File();
         foreach (var s in a.Schedule("year").Concat(a.Events))
         {
@@ -62,35 +62,10 @@ public static class Lock
         return 0;
     }
 
+    /// <summary>Compares the measured access with the lock; the differences by kind, each with the method that makes it (<see cref="Review"/>).</summary>
     public static int Check(Analysis a, string path)
     {
         var was = JsonSerializer.Deserialize<File>(System.IO.File.ReadAllText(path))!;
-        var now = Measure(a);
-        var diffs = new List<string>();
-        void Cmp(string what, IEnumerable<string> before, IEnumerable<string> after)
-        {
-            var b = before.ToHashSet();
-            var n = after.ToHashSet();
-            foreach (var x in n.Except(b).OrderBy(x => x)) diffs.Add($"+ {what}: {x}");
-            foreach (var x in b.Except(n).OrderBy(x => x)) diffs.Add($"- {what}: {x}");
-        }
-        foreach (var id in was.Steps.Keys.Union(now.Steps.Keys).OrderBy(x => x))
-        {
-            var b = was.Steps.GetValueOrDefault(id) ?? new StepAccess();
-            var n = now.Steps.GetValueOrDefault(id) ?? new StepAccess();
-            if (!was.Steps.ContainsKey(id)) diffs.Add($"+ step {id}");
-            if (!now.Steps.ContainsKey(id)) diffs.Add($"- step {id}");
-            Cmp($"{id} writes", b.Writes, n.Writes);
-            Cmp($"{id} reads", b.Reads, n.Reads);
-            Cmp($"{id} triggers", b.Triggers, n.Triggers);
-            Cmp($"{id} draws from", b.Streams, n.Streams);
-        }
-        foreach (var kind in was.Lags.Keys.Union(now.Lags.Keys).OrderBy(x => x))
-            Cmp($"{kind} lag", was.Lags.GetValueOrDefault(kind) ?? new(), now.Lags.GetValueOrDefault(kind) ?? new());
-        foreach (var d in diffs) Console.WriteLine(d);
-        Console.WriteLine(diffs.Count == 0
-            ? $"access as recorded in {path}"
-            : $"{diffs.Count} differences from {path}: read them; if they are meant, record them with `deps lock`");
-        return diffs.Count == 0 ? 0 : 1;
+        return Review.Print(a, was, Measure(a), path);
     }
 }
