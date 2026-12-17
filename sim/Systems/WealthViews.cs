@@ -45,6 +45,23 @@ public sealed partial class Simulation
     /// <summary>Gold in the holder's barn (0) or the crown's granary (1) of a province.</summary>
     public double BarnGrain(int p, int which) => WealthOn ? WS.Grain[p * NS + (which == 0 ? WealthState.HolderBarn : WealthState.CrownBarn)] * GrainValue(p) : 0;
 
+    /// <summary>The coinless markets (§9.2): how many, the coin their markets hold and the coin their bands hold (both should stay zero unless coin was booked to them by a payment from outside).</summary>
+    public (int Markets, double MarketCoin, double BandCoin) CoinlessCoin()
+    {
+        if (!WealthOn) return (0, 0, 0);
+        int n = 0;
+        double mc = 0, bc = 0;
+        var ms = State.Money!.Markets;
+        for (int m = 0; m < ms.Count; m++) if (MarketCoinless(m)) { n++; mc += ms[m].Coin; }
+        for (int p = 0; p < Map.Count; p++)
+        {
+            int m = MarketOf(p);
+            if (Map.Provinces[p].Sea || m < 0 || !MarketCoinless(m)) continue;
+            for (int b = 0; b < NB; b++) bc += BandCoin(p, b);
+        }
+        return (n, mc, bc);
+    }
+
     /// <summary>World totals by band: coin (gold at its market's level), debts, land share held (peasants' bands, by people).</summary>
     public (double[] Coin, double[] Debt, double[] People) WealthTotals()
     {

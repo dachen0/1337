@@ -191,6 +191,8 @@ static class MoneyReport
         for (int b = 0; b < coin.Length; b++)
             parts.Add($"{Simulation.BandNames[b]} {people[b] / 1000:F1}M {coin[b] / Math.Max(1e-9, people[b]) * 1000:F2}/kh debt {debt[b]:F0}");
         Console.WriteLine("        bands (people, coin per thousand, debt): " + string.Join("; ", parts));
+        var (nc, mcoin, bcoin) = sim.CoinlessCoin();
+        if (nc > 0) Console.WriteLine($"        coinless markets {nc}: their markets' coin {mcoin:F4}, their bands' coin {bcoin:F4}");
         double Y(int k)
         {
             double s = 0;

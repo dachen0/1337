@@ -24,6 +24,9 @@ public sealed class WealthCollector : StatsCollector
     /// <summary>A harvest this far below the normal makes a province's year a dearth (HarvestFactor).</summary>
     const double Dearth = 0.85;
 
+    /// <summary>Each province's harvest factor at the last count: the harvest that fed the year now closing (eaten from autumn to the next harvest), so its loans and sales are set against it.</summary>
+    double[]? fedBy;
+
     public override void Year(Simulation sim)
     {
         if (!sim.WealthOn) return;
@@ -34,6 +37,9 @@ public sealed class WealthCollector : StatsCollector
         var towns = new HashSet<int>(sim.State.Money!.Markets.Select(m => m.Town));
         for (int p = 0; p < n; p++)
         {
+            fedBy ??= Enumerable.Repeat(1.0, n).ToArray();
+            bool dearth = fedBy[p] < Dearth;
+            fedBy[p] = sim.State.Provinces[p].HarvestFactor;
             if (sim.Map.Provinces[p].Sea || sim.State.Provinces[p].Pops.Count == 0) continue;
             double pc = 0, pp = 0, bc = 0, bp = 0;
             for (int b = 0; b < Sim.State.WealthState.Bands; b++)
@@ -47,8 +53,7 @@ public sealed class WealthCollector : StatsCollector
                 if (d > 1e-9) { debt += d; debtorIncome += 12 * sim.BandGross(p, b); }
             }
             if (towns.Contains(p) && pp > 0 && bp > 0 && bc > 0) { peasantBurgherSum += pc / pp / (bc / bp); peasantBurgherN++; }
-            // Last year's loans and land sales (the year just closed), by whether its harvest was a dearth.
-            bool dearth = sim.State.Provinces[p].HarvestFactor < Dearth;
+            // Last year's loans and land sales (the year just closed), by whether the harvest that fed it was a dearth.
             double loans = sim.WealthCount(p, Sim.WealthCounter.LoansMade, lastYear: true);
             double land = sim.WealthCount(p, Sim.WealthCounter.LandShareSold, lastYear: true);
             landAll += land;

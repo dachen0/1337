@@ -1003,3 +1003,145 @@ Through HUD views (each line with a `Breakdown` and its counterparty):
 W1, after money's ledger closes the purse (§5.14 item 2). First tests to write: the closed account with wealth on;
 bad harvest against normal (loans and land sales); coin-poor against coin-rich (kind and arrears); the lord's chest
 exactly income − spending with the spending received by bands; the coinless market in the Americas.
+
+---
+
+## 20. As built: W1 (`agent/wealth`)
+
+**Switches.** `wealth_bands` (data/common/defines/07_wealth.json) is off in data; the mod `wealth_bands_on` turns it
+on. W1 needs the ledger, so the ledger runs when either switch is on (`LedgerWanted => ledger_enabled ||
+wealth_bands`), and the bands run only when the ledger and wages are both on (`WealthOn`). Off, nothing changes: the
+state hashes as before with the ledger off and on (`WealthOffChangesNothingWithTheLedgerOn`).
+
+**Built** (sim/Systems/Wealth.cs, WealthDues.cs, WealthViews.cs; state sim/State/Wealth.cs):
+- Eight bands per province (§1.2: three peasant, three burgher, nobles, clergy), each with people, holdings, coin
+  (in the ledger as `HolderKind.Pops`), grain, arrears to the holder and to the crown, and village loans.
+- The division as income statement (§3.1). The peasants' take on land (rent, servile dues and tithe) falls by holdings;
+  the rest of their share falls by ω × people + (1 − ω) × holdings. The burghers', nobles' and clergy's shares fall
+  by people.
+- Funded purchases (§3.2), monthly. The market's coin in transit goes to the bands by their sales and to the barns'
+  owners by the grain eaten from the barns. The bands then buy their basket at μ × want × level and spend the coin
+  above a reserve of `band_reserve_months` within that span.
+- The payment custom (§9.1): dues in coin up to the market's μ, then in kind (grain to the holder's or crown's barn),
+  then in labour days at the landless day wage. What is still missing becomes arrears.
+- The shortfall chain (§3.4). At the rent day the arrears are paid from coin, then from a village loan from the bands
+  above, then from grain. Arrears are also met in grain from the next crop. After twice the tolerance the land is
+  surrendered to the holder, and what is left is written off.
+- The land market for holdings (§8.1), each January. Indebted bands sell their own land (not leased land) to full
+  holders, merchants or the lord at 12 × (1 − ω) × kept ÷ `land_secure_rate`. The households move down a band.
+- Lords' spending paid to named bands (§3.2). Purchases go to the coin-using markets of the lord's lands and wages to
+  their bands. Kind the lord cannot eat is sold from its barn.
+- The crown's dues come from the bands through the same custom. Customs, tolls and the mint are paid from the
+  realm's markets.
+- Coinless markets (§9.2) pay in grain and labour.
+- `Deliver(p, payee, cause, gold)` and `Labour(p, payee, gold)` are public for the other systems. They move grain
+  between barns, and food between provinces with it, or book days.
+- Settlement's reclamation days are paid through `Labour`.
+
+**Replaced.**
+- The lords' half-year `Treasury += (income − household − retinue − upkeep)`: the income now comes from bands, and the
+  spending goes to bands.
+- The crown's land dues from no one.
+- The market's coin as one pool: it is now transit plus the bands' coin there, recounted at fixed points.
+
+**Where it differs from §13, and which side should move.**
+1. Per-market totals are recounted at fixed points rather than kept running. The ledger should move to running totals
+   when W3 adds holders that pay mid-month.
+2. M excludes chests (lords', crowns'). The design should say so: chests are hoards, not circulation.
+3. Claims are only arrears and village loans, in the wealth state rather than in the ledger. They should move to the
+   ledger with W3's claims.
+4. There is no bulk-booking API: the bands are booked per province and line, and the account adds them, so the cost is
+   already at the province's scale. The design can drop item 5.
+5. There are no Community or Office kinds yet. The clergy band stands in for the parish pool. Both wait for W2–W3.
+6. Goods are grain only (with labour days), valued at the local grain price. Livestock, tools and stock wait for W2–W3.
+
+**Production P1, assumed.**
+- W1 reads `Division(p)` as built. With `production_crops_on` the base of dues is the crops' land factor net of seed.
+- Seed is production's own, held by farm households and never part of the bands' grain. `WealthHarvest` receives the
+  harvest after `ProductionHarvest`.
+- Seed advances as claims in kind (from `agent/production-buffers`) are not yet settled here.
+
+**Paired tests** (sim.tests/WealthTests.cs):
+- off changes nothing;
+- the books close with the bands (seeds 1 and 2);
+- the lord's chest is income less spending, and the bands receive it;
+- a bad harvest brings arrears and barn sales;
+- coin-poor bands pay less in coin and owe more;
+- raised rents take more and leave the bands poorer;
+- a plague leaves the survivors more coin each;
+- a coinless place pays in kind and labour with no coin;
+- the bands survive a save and load.
+
+**Results.**
+
+Account checks:
+- The account closes: made from nothing 0 and paid to no one 0. The largest yearly residual is 9.5e-10 (generated, 100
+  years) and 5.2e-9 (Earth, 20 years). The invariants are clean.
+
+Plausibility, 4 seeds × 100 years (base without the ledger / ledger / W1):
+
+| Row | Base | Ledger | W1 |
+|---|---|---|---|
+| Rows ok | 172 | 170 | 175 |
+| `money.silver_level_end` | 0.77 | 0.52 | 0.36 |
+| `money.coin_change_century` (circulating) | +0.04 | −0.22 | −0.48 |
+| `econ.crown_share_peace` | 0.021 | 0.025 | 0.025 |
+| `chain.lord_income_ratio` | 0.69 | 0.55 | 0.61 |
+
+The wealth rows:
+
+| Row | Value | Verdict |
+|---|---|---|
+| Coin share of wealth | 3.9% | ok |
+| Peasants' coin a head ÷ burghers' | 0.92 | ok |
+| Debt ÷ income | 0.06 | ok |
+| Land sold over the century | 480 provinces' worth | ok |
+| Lords' share of metal | 0.80 | high |
+| Rural ÷ urban wealth | 16 | high |
+| Peasants in debt | 0.099 | low |
+| Loans after a dearth ÷ other years | 1.09 | low |
+| Land sales after a dearth ÷ other years | 0.99 | low |
+
+**Findings (not fitted).**
+
+1. *The hoard remains with spending modelled.* Lords save about a quarter of income after household (0.6), retinue
+   (0.15) and building gated by a 25-year payback.
+   - Alice de Bryene's household took about 62% of her income, which matches the household share.
+   - Dyer (*Standards of Living*, ch. 2–3) and Campbell (via Munro) put the class's spending near nine-tenths of
+     income.
+   - The research (wealth_and_enterprise.md §1.2) says lords held coin only between rent days and spending.
+   - The missing outgoings are the systems that would close the gap:
+     - building not gated by payback (Mahaut of Artois's accounts, Richard 1887);
+     - alms and endowment (the Swinfield roll; Elizabeth de Burgh's household);
+     - dowries and marriage (W2);
+     - litigation and fees;
+     - plate and the goldsmiths' demand for metal;
+     - land purchase (W1 adds a little);
+     - lending at interest (W3).
+
+   Dowries, plate and church endowment are probably first, as they are the largest named lumps in the household
+   accounts after food. Duby's and Bois's full texts, McFarlane's and Dyer's full chapters were not accessible; the
+   chapter summaries and the household accounts named above were read.
+2. *Rural ÷ urban wealth of 16.* Burghers hold only coin and grain in W1. Their shops, stock and houses (W3) are
+   missing, so the row measures a missing system.
+3. *Dearth brings almost no credit.* A dearth raises the grain price, so the bands' sales bring more coin. Seed and
+   consumption loans in grain (Briggs) are not modelled: the shortfall chain is for dues only (§3.2). This points to
+   production-buffers' seed advances as claims in kind, and to consumption credit in W2–W3.
+
+**Cost** (globe, single seed, profile):
+- Five years under load: the wealth pass 72 ms a month, and the whole run 193 s against 149 s with the ledger alone.
+- Two years quieter: 42 ms a month, and the whole run 58.7 s against 52.4 s (+12%).
+- About 40 ms of that is the crown's and lords' pay through the bands (finance and the crown's month).
+- The pass is linear in provinces × bands.
+
+**Saved.** `MoneyState.Wealth` (null when off) and `CoinLedger.Pops` (null when off). WealthState holds People,
+Holdings, Leased, LeaseRent, Grain, FoodRef, Arrears, ArrearsCrown, DebtSince, Loans, and the Year, LastYear and World
+counters. The save format is unchanged: null when off.
+
+**W2 needs.**
+- Livestock, draught and tools as goods.
+- Peasants buying land with savings, not only from the indebted.
+- The burghers' stock and houses.
+- Claims in kind from production-buffers' seed advances.
+- The lords' outgoings beyond the household (above).
+- Persons' estates to carry the nobles' and clergy's bands.
