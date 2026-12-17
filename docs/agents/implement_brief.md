@@ -143,6 +143,10 @@ and scratch files lived. What that means for you when you are resumed:
   <the newest docs/reviews/plausibility_after_*.json>`.
 - Scratch files go in `/home/ra/Documents/1337/out/tmp/<your name>/` (ignored by git), never in `/tmp`: `/tmp` is
   memory-backed here and is cleared on reboot. Nothing you want to keep lives outside your branch.
+- **Golden-hash tests and a new system.** If your system is on by default and has a switch, add its switch to
+  `WorldFixture.LaterOff` in `sim.tests/WorldFixture.cs` and nowhere else: every test that pins a hash appends
+  that constant to its own switches. Keep `main`'s pinned values. A system with no off position is the only case
+  for retaking, once, on the final merged tree, with a before-and-after table in the report.
 - Before your final report: `git merge main` (the integration branch; it was called `realism` until 16 December,
   when the owner renamed it and added a GitHub remote: older notes, briefs and commit messages say `realism` and
   mean `main`; never push, to any remote, whatever a brief written before then says about branches), resolve every conflict yourself, and run all checks again on the

@@ -276,7 +276,7 @@ public class WagesTests
         // same world), and the commands refuse.
         // Assemblies off too: they change every state; and know-how (on by default, agent/technique): that code had none.
         var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
-            "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, \"know_how_enabled\": false, \"armies_enabled\": false }"),
+            "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, " + WorldFixture.LaterOff + " }"),
             "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)), 3); // persons off too: a shadow whose records are hashed
         Assert.False(sim.WagesOn);
         Assert.Null(sim.State.Wages);
