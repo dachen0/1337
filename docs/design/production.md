@@ -769,6 +769,12 @@ Of 603 population regions of 200,000 or more, 90 have land food below 0.8 of nee
 are places whose job slots put most hands in crafts, carriage and mines (Guatavita on the Bogotá savanna: 4,600
 land hands for 85,000 people): the fixed job counts, which P1d's allocation replaces. The fattest are the
 double-cropped deltas of Guangdong and Thanh Hoa (2.0–2.1), Igboland's yams (1.9) and the Indus (1.8).
+Five years on (seed 1, 1342): the globe holds 0.944 of its 1337 people (P1b 0.946, off 0.950), with 2.15 M famine
+deaths in the fifth year (P1b 1.89 M, off 1.23 M). Who starves, against off: the herders and foragers of inner Asia
+(0.82 of 1337 against 0.97), the Andes and the coast of Peru (0.81 against 0.88), north America (0.91 against 1.01),
+Mesoamerica (0.90 against 0.92) and the centre of Europe (0.94 against 0.97); China does better than off (0.92
+against 0.89). Who is fat: India eats 1.87 rations, Oceania 1.89. No crop is taken up in five years (the spread needs
+one to a few decades: the test world's 5–60 years).
 
 ### P2 — Soil as a state, switch `production_soil`
 
