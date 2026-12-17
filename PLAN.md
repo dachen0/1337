@@ -335,6 +335,9 @@ male line at historical rates, which drives escheat, contested successions and n
 Younger children may enter the church, which keeps the number of tracked people bounded. Life events run on the
 simulation's event queue (a character is visited on its birthday), so thousands of characters cost little.
 
+The three skills are a placeholder. §5.12 proposes what replaces them: two aptitudes, knowledge by field gained from
+a person's career, and a graph of ties.
+
 ### 5.4 Disease (sketch)
 
 Plague, and the endemic diseases of camps and towns, are systems: an outbreak has a state per place (susceptible,
@@ -594,6 +597,130 @@ Start by logging this forecast beside the current AI without changing its decisi
 population-based target value, add one alternative settlement, and follow predicted receipts and holding costs into
 actual performance and succession. Keep war score and current threat as controls until the replacements outperform
 them. See the [conquest design](docs/design/conquest.md) for the ledger, UI, migration and falsification cases.
+
+### 5.12 What a person brings: aptitude, knowledge and ties (proposal)
+
+Today a character has three skills drawn at birth (governance, leadership, statecraft) that act as bonuses. That is
+the genre's usual device and the great-man view in small: talent as a number that adds to a realm. Replace it with
+three kinds of fact about a person, none of which adds output by itself.
+
+1. **Two aptitudes.** *Reasoning* is how fast a person learns and how well they weigh a report, an account or an
+   estimate. *Reading people* is how accurately they judge what another party wants, fears and will settle for, and
+   how well they keep a following. Both are set early, are partly inherited and partly made by upbringing, and
+   change little in adult life. They act only in two places: the rate at which knowledge is gained, and the error in
+   a judgment. Personnel research finds that general ability predicts performance mostly by way of the job knowledge
+   it lets a person acquire (Schmidt and Hunter 1998), which is the path the game uses. "Emotional intelligence" as
+   one broad score is contested: measured as an ability to read emotion it is a narrow skill, and measured by
+   self-report it largely restates personality (Mayer and Salovey 1990; Joseph and Newman 2010). The second aptitude
+   is therefore kept narrow, and temperament stays in traits.
+2. **Knowledge by field.** A short vector: law; accounts and finance; command in the field; sieges and works; the
+   sea; estates and husbandry; trade; letters and doctrine; the languages a person speaks; and knowledge of
+   particular regions and courts (their holders, routes and customs). It comes from where a person has been: the
+   household or school that raised them, offices held, campaigns served, voyages made, years lived in a place. It
+   grows with use at a rate set by reasoning, fades without use, and is capped by what was there to learn: nobody
+   learns gunnery where no one casts guns (§5.7). When a person moves, their knowledge moves with them, which is how
+   much practice actually spread. A councillor's estimate is as good as their knowledge of the field and the place,
+   and can be confidently wrong outside it (pillar 4, §7).
+3. **Ties.** A graph between persons and bodies: kinship and marriage, fosterage and schooling, patronage and
+   service, debt, oath, shared campaigns, friendship and feud. Each tie carries its history of promises kept and
+   broken (the court's commitments, `court.md`). Ties decide who hears what and how soon, who vouches for whom, who
+   is offered an office and who can call on men or money that are not their own. Power in the period lay as much in
+   position between families as in any one person's talent (Padgett and Ansell 1993 on the Medici; Kettering 1986
+   on patrons, brokers and clients in France).
+
+What follows from it:
+
+- **It answers the design test directly.** "Who can actually deliver" is holdings and ties. "What have they heard" is
+  knowledge and the reports that reach them through ties.
+- **It keeps pillar 8.** A clever king with no knowledge of accounts and no treasurer he can trust does badly; an
+  ordinary one who inherits a working exchequer and his father's clients does well. The weight of a person still
+  scales with how personal the rule is (§5.8).
+- **Aptitudes are not shown as numbers.** The court learns what a person is from their record, as contemporaries did:
+  offices held and how they ended, battles, debts paid, what their former masters say. Knowledge is more visible
+  (a man who has served ten years at the exchequer knows accounts). The interface shows the record and an estimate
+  with its source.
+- **Upbringing becomes a decision.** Where an heir is fostered, who tutors him and whether he is sent on campaign or
+  to a law school changes what he knows and whom he knows at twenty. So does a regency.
+- **Cost.** Only tracked characters carry this (a few thousand). Kin ties are read from the family record; other ties
+  are created by events (service, office, marriage, loan, campaign) and capped per person. A dozen small numbers
+  for knowledge.
+- **Migration.** First compute knowledge from the careers the game already records and show it beside the present
+  skills without changing any result. Then move each use of a skill (elective choice, regents, commanders, the
+  loyalty and finance terms that structures route through personalness) to the fact it stands for. The three
+  skills go when nothing reads them.
+
+Research and design: `docs/research/persons_and_networks.md`, `docs/design/persons.md` (to be written; the sources
+above are the starting list, to be checked there).
+
+### 5.13 Where a realm ends: lines, marches and open country (proposal)
+
+The map gives every realm an edge drawn with the same line. In 1337 a line existed only where land was dense and
+valuable enough that someone had walked it. In settled country the boundary was known village by village: which
+parish paid tithe where, which manor owed suit to which court, with stones, streams and sworn perambulations. In
+forest, mountain, steppe and desert, realms ended in zones. Authority there was a fort, a patrol, a tribute visit in
+season, a claim on a map that nobody could enforce, and often two such claims at once. When France and Spain divided
+the Cerdanya in 1659–60 they did it by listing villages; stones were set along a line only in 1868 (Sahlins 1989).
+Siam and its neighbours shared tributaries without any bounded edge until European surveyors demanded one
+(Thongchai 1994). Russia and the Qing first agreed a line at Nerchinsk in 1689, after both had posts on the Amur
+(Perdue 2005).
+
+The game should not store a border type. Whether an edge is a line or a zone comes out of other systems.
+
+1. **A line is drawn when it is worth a dispute.** Boundaries are defined when quarrels over taxable things
+   (fields, pasture, woods, mills, tolls, mines) are frequent enough that the holders on each side pay to settle
+   them, and when there is a court, register or treaty to record the result. Both follow from density, land value
+   and the reach of justice (§5.9). A demarcation is a dated record with its parties: a treaty clause, a judged
+   boundary, a survey. Where there is none, the edge is customary or unclaimed, and the two sides may each count the
+   same valley.
+2. **In open country, control is presence.** The start ledger already separates possession, revenue, justice, force,
+   religion and market (`state.md`), and grip already spreads from seats (§5.2). In thinly peopled land those
+   channels reach only as far as posts do: a fort, a garrison town, a customs house, a mission, a colony of
+   soldier-settlers, the radius a patrol can ride and return. Beyond them people pay when visited, pay two lords, or
+   pay none, and move away when the demand rises (Scott 2009). Ownership on the map is then a claim; what a ruler
+   receives depends on presence. Claims can overlap and can be empty. The 1337 gazetteers already mark places
+   as ownerless; the rules should let them stay so.
+3. **A post is a bad investment and a good position.** Its account in money is nearly always negative: pay, food
+   carried over distance at the campaign system's costs, men lost to sickness and desertion, against a little
+   tribute or toll. Strabo made the same reckoning for Britain: the tribute would not cover the garrison (4.5.3).
+   Qing Xinjiang was paid for with silver from the interior provinces (Millward 1998), and the Habsburg border in
+   Croatia by the estates of Inner Austria (Rothenberg 1960). What a post buys is position, and the game must
+   compute it from things that happen, not from a prestige score:
+   - warning time and fewer losses to raids in the settled land behind it;
+   - a pass, ford or strait held, which changes the route to the capital (§5.11);
+   - a supplied base that shortens the next campaign's line, and denies the same to a rival;
+   - protection for a trade route, for settlers, or for a tributary who will otherwise change patron;
+   - a presence that later bargaining recognises as a claim.
+   An empire that holds a march at a loss is making a defensible choice when those terms are large, and wasting
+   money when they are not. The treasurer and the marshal will disagree about it in council (§5.10).
+4. **The edge moves with people.** When numbers press on land, settlers follow protection into the march; the
+   march fills; disputes multiply; lines get drawn and the posts move forward or become towns. Muscovy's fortified
+   lines went south this way through the 1500s and 1600s, with service-men settled along them and the land behind
+   filling up (Davies 2007; Khodarkovsky 2002). After a plague or a lost war the reverse happens: marginal land is
+   left, posts are withdrawn, and a line lapses into a zone. So the kind of edge follows density, protection and
+   courts: global causes (climate, plague), regional ones (a steppe neighbour, a rival power) and local ones (a
+   pass, a mine).
+5. **Zones and lines make different diplomacy.** An open zone lets two powers coexist without a quarrel, and a raid
+   across it is ordinary business between border people. Once a mine, a route or settlers make the zone valuable,
+   the overlapping claims become specific disputes, and a boundary commission is one of the things a peace can buy
+   (§5.10). Across a drawn line a raid is a legible breach by a named party.
+6. **Steppe and farmland meet at an economic limit, not a wall.** The frontier between intensive farming and
+   pastoral land sits where the return on farming falls below its cost of defence and transport (Lattimore 1940);
+   walls and garrison lines were expensive choices made after trade and tribute arrangements failed (Waldron 1990).
+   Frontiers were zones of exchange as much as of defence (Whittaker 1994, against the reading of Roman frontiers as
+   a planned perimeter in Luttwak 1976). The hordes, markets and campaign systems should produce that limit.
+
+What it replaces: the assumption that every province has one owner with full rights up to a line; a colonisation
+timer; a fort's abstract zone of control. What it needs: claims as records separate from ownership; presence per
+channel from posts as well as seats; raids with losses that a post can reduce; the settlement system moving people
+into protected land; demarcation as a clause in a settlement. On the map, a drawn line where one is recorded, a
+fading wash where the edge is customary, and nothing where no one rules.
+
+Paired tests: the same march with and without a fort (raid losses, warning days, the next campaign's reach, the
+post's cash account); density raised on both sides of a customary edge (disputes, then a recorded line); a plague
+behind a held march (withdrawal, lapse); two claimants and one tributary people (who is paid, and what changes it).
+
+Research and design: `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` (to be written; the
+sources above are the starting list, to be checked there).
 
 ---
 
