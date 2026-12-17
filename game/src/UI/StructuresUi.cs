@@ -27,7 +27,7 @@ public static class StructuresUi
         });
         r.Section(new SectionSpec
         {
-            Id = "land-pressure", Tab = Tabs.Land, Order = 310,
+            Id = "land-pressure", Tab = Tabs.People, Order = 310,
             Visible = x => x.Province.Owner >= 0,
             Signature = x => x.Sim.State.Structures.Year,
             Build = (body, x) => ProvinceRow(body, x.Sim, x.Id),
