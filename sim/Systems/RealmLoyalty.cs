@@ -39,7 +39,7 @@ public sealed partial class Simulation
                 Personality(ruler, pr);
                 double match = 0;
                 for (int i = 0; i < pl.Length; i++) match += pl[i] * pr[i];
-                double x = match * r.PersonalityMatch;
+                double x = match * r.PersonalityMatch * Personalness(c); // as far as the ruler's person weighs (Institutions.cs)
                 v += x;
                 if (Math.Abs(x) >= 0.05) b?.Add("Temperaments of lord and ruler", x);
             }
@@ -170,25 +170,21 @@ public sealed partial class Simulation
                 b?.Add($"Ruler came to the throne: {reign.How.ToLowerInvariant()} ({Breakdown.Num(years, 0)} years ago)", x);
             }
         }
+        // The person's terms count as far as the person weighs (personalness, Institutions.cs); the governor's
+        // statecraft is "The king's handling", per lord by presence (Interests.cs).
+        double pi = Personalness(c);
         if (country.Minority && r.LoyaltyRegency != 0)
         {
-            v += r.LoyaltyRegency;
-            b?.Add("A minor rules under a regent", r.LoyaltyRegency);
-        }
-        var gov = Governor(c);
-        if (gov != null)
-        {
-            int sc = SkillOf(gov, Skill.Statecraft);
-            double x = (sc - CR.Generation.SkillMean) * r.LoyaltyStatecraftPerPoint;
+            double x = r.LoyaltyRegency * pi;
             v += x;
-            if (x != 0) b?.Add($"{(country.Minority ? "Regent" : "Ruler")}'s statecraft ({sc})", x);
+            b?.Add("A minor rules under a regent", x);
         }
         if (ruler != null && !country.Minority)
             foreach (var t in ruler.Traits)
                 if (r.RulerTraits.TryGetValue(t, out var tv) && tv != 0)
                 {
-                    v += tv;
-                    b?.Add($"Ruler is {(Data.Traits.TryGet(t, out var td) ? td.Name.ToLowerInvariant() : t)}", tv);
+                    v += tv * pi;
+                    b?.Add($"Ruler is {(Data.Traits.TryGet(t, out var td) ? td.Name.ToLowerInvariant() : t)}", tv * pi);
                 }
         return v;
     }
@@ -289,6 +285,7 @@ public sealed partial class Simulation
             if (near) break;
         }
         if (near) { v += 10; b?.Add($"Our lands border {e.Name}", 10); }
+        v += StructuresWarTerms(l, b);
         return Math.Clamp(v, -100, 100);
     }
 

@@ -1,6 +1,8 @@
 // Character traits. Keys:
 //   name, description, kind: personality (picked at majority), congenital (at birth), health (caught), injury (battle)
-//   ruler: country modifiers while the character rules as an adult (source "Ruler: <name>")
+//   ruler: country modifiers while the character rules as an adult (source "Ruler: <name>"), scaled by the
+//          personalness of their function (docs/design/structures.md §5): no ruler term touches output, the
+//          peasants' satisfaction or conversion; tax and building costs only as far as the person weighs
 //   commander: combat_ability / army_morale while leading an army in battle
 //   skills: added to governance / leadership / statecraft
 //   personality: weights for later AI (ambition, greed, honour, piety)
@@ -10,30 +12,30 @@
 {
   // ---- personality
   "just":        { "name": "Just", "description": "Judges fairly and keeps the law.", "adult_weight": 1,
-                   "ruler": { "satisfaction": 0.03 }, "personality": { "honour": 0.6 }, "opposites": ["arbitrary"] },
+                   "personality": { "honour": 0.6 }, "opposites": ["arbitrary"] },
   "arbitrary":   { "name": "Arbitrary", "description": "Rules by whim; the law is what pleases.", "adult_weight": 1,
-                   "ruler": { "satisfaction": -0.03, "tax_efficiency": 0.02 }, "personality": { "honour": -0.4 } },
+                   "ruler": { "tax_efficiency": 0.02 }, "personality": { "honour": -0.4 } },
   "diligent":    { "name": "Diligent", "description": "Reads the accounts and sits in council.", "adult_weight": 1,
                    "skills": { "governance": 1 }, "ruler": { "tax_efficiency": 0.03, "build_cost": -0.05 } , "opposites": ["idle"] },
   "idle":        { "name": "Idle", "description": "Leaves the business of the realm to others.", "adult_weight": 1,
                    "skills": { "governance": -1 }, "ruler": { "tax_efficiency": -0.03 } },
   "pious":       { "name": "Pious", "description": "Endows churches and keeps the fasts.", "adult_weight": 1,
-                   "ruler": { "satisfaction": 0.02, "conversion": 0.002 }, "personality": { "piety": 0.8 }, "opposites": ["worldly"] },
+                   "personality": { "piety": 0.8 }, "opposites": ["worldly"] },
   "worldly":     { "name": "Worldly", "description": "More at home at the feast than at mass.", "adult_weight": 1,
-                   "ruler": { "production_efficiency": 0.02 }, "personality": { "piety": -0.6 } },
+                   "personality": { "piety": -0.6 } },
   "bold":        { "name": "Bold", "description": "First into the fight.", "adult_weight": 1,
                    "skills": { "leadership": 1 }, "ruler": { "army_morale": 0.05 }, "commander": { "combat_ability": 0.05 },
                    "personality": { "honour": 0.2 }, "opposites": ["timid"] },
   "timid":       { "name": "Timid", "description": "Avoids danger, and battle.", "adult_weight": 1,
                    "skills": { "leadership": -1 }, "ruler": { "army_morale": -0.05 }, "commander": { "combat_ability": -0.05, "army_morale": -0.05 } },
   "ambitious":   { "name": "Ambitious", "description": "Wants more than they have.", "adult_weight": 1,
-                   "ruler": { "build_cost": -0.05, "satisfaction": -0.01 }, "personality": { "ambition": 0.8 }, "opposites": ["content"] },
+                   "ruler": { "build_cost": -0.05 }, "personality": { "ambition": 0.8 }, "opposites": ["content"] },
   "content":     { "name": "Content", "description": "Asks little of the world.", "adult_weight": 1,
-                   "ruler": { "satisfaction": 0.01 }, "personality": { "ambition": -0.6 } },
+                   "personality": { "ambition": -0.6 } },
   "grasping":    { "name": "Grasping", "description": "Squeezes every penny from land and people.", "adult_weight": 1,
-                   "ruler": { "tax_efficiency": 0.05, "satisfaction": -0.03 }, "personality": { "greed": 0.8 }, "opposites": ["openhanded"] },
+                   "ruler": { "tax_efficiency": 0.05 }, "personality": { "greed": 0.8 }, "opposites": ["openhanded"] },
   "openhanded":  { "name": "Openhanded", "description": "Generous with gifts and favours.", "adult_weight": 1,
-                   "ruler": { "tax_efficiency": -0.03, "satisfaction": 0.03 }, "personality": { "greed": -0.6 } },
+                   "ruler": { "tax_efficiency": -0.03 }, "personality": { "greed": -0.6 } },
   "shrewd":      { "name": "Shrewd", "description": "Reads people and their motives.", "adult_weight": 0.8,
                    "skills": { "statecraft": 2 }, "opposites": ["trusting"] },
   "trusting":    { "name": "Trusting", "description": "Believes what they are told.", "adult_weight": 0.8,
@@ -57,7 +59,7 @@
   // Incapacity produced faction, not merely weak rule (research §6: Charles VI of France, Henry VI of England).
   "mad":         { "name": "Mad", "description": "Bouts of madness; the court splits into factions.", "kind": "health",
                    "yearly_chance": 0.002, "min_age": 16, "recovery_chance": 0.05, "prevents_command": true,
-                   "skills": { "governance": -3, "statecraft": -3 }, "ruler": { "tax_efficiency": -0.1, "satisfaction": -0.05 } },
+                   "skills": { "governance": -3, "statecraft": -3 }, "ruler": { "tax_efficiency": -0.1 } },
 
   // ---- injury
   "wounded":     { "name": "Wounded", "description": "Recovering from a wound taken in battle.", "kind": "injury",

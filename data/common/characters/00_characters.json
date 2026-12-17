@@ -82,7 +82,12 @@
   },
 
   // The three skills are fixed by the code; names and effects are data. Effects are per point above or below the
-  // average (generation.skill_mean) and show in breakdowns as e.g. "Ruler's governance (7)".
+  // average (generation.skill_mean) and show in breakdowns as e.g. "Ruler's governance (7)". A ruler's effects count
+  // as far as the person weighs in each function (personalness, common/structures; docs/design/structures.md §5):
+  // governance's 0.015 a point here and the realm's grip_governance_per_point 0.02 together make about the design's
+  // 0.06·π per standard deviation of crown revenue (R§1.2: +1 SD of ability ≈ a few percent where rule is personal,
+  // about nothing where it is constrained). Statecraft acts on each lord's loyalty ("The king's handling"), not on
+  // the peasants' satisfaction.
   "skills": {
     "governance": {
       "name": "Governance",
@@ -98,21 +103,25 @@
     "statecraft": {
       "name": "Statecraft",
       "description": "Handling lords, prelates and towns (more uses with lords).",
-      "ruler_per_point": { "satisfaction": 0.006 }
+      "ruler_per_point": {}
     }
   },
   "personality_traits": 2,
 
   // While a minor rules. Research: minorities meant council or uncle government, faction and alienation of crown
-  // resources, but did not automatically lose the realm.
-  "regency": { "tax_efficiency": -0.06, "satisfaction": -0.03 },
+  // resources, but did not automatically lose the realm. Scaled by personalness: absorbed where rule was not personal (R§4).
+  "regency": { "tax_efficiency": -0.06 },
 
   "succession": {
     "max_generations": 4,             // collateral heirs up to third cousins of the ruler
     "kin_search_depth": 10,
     // Laws for countries the scenario does not set.
     "law_weights": { "male_preference": 0.6, "agnatic": 0.25, "elective": 0.15 },
-    "elective_house_bonus": 2         // electors' preference for the ruling house, in skill points
+    // Electors bargained (R§1.3; great-man audit finding 9): kin of the late ruler, the power of a candidate's house,
+    // a man they could deal with. Ability as such was not what they chose.
+    "elective_house_bonus": 2,        // the late ruler's house
+    "elective_power": 3,              // the strongest lord's house of the realm (less for weaker houses)
+    "elective_statecraft": 0.5        // per standard deviation of statecraft
   },
 
   "commanders": {

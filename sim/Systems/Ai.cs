@@ -85,7 +85,10 @@ public sealed partial class Ai
 
     /// <summary>
     /// War against a neighbour, chosen by what can be gained (a claim is worth far more than a bare conquest) and the
-    /// odds, counting the allies each side can expect to come.
+    /// odds, counting the allies each side can expect to come. How often the crown looks for one and the odds it wants
+    /// come from the realm's position (<see cref="Simulation.WarAppetite"/>, <see cref="Simulation.WarRatioFactor"/>):
+    /// squeezed lords, land hunger, the treasury. Where the lords must agree it asks them first
+    /// (<see cref="Simulation.WhoMustAgree"/>), and their wishes pull the choice of target.
     /// </summary>
     // The mean value of a living realm, for the weight of great powers (computed once a day).
     double meanRealmValue;
@@ -117,10 +120,14 @@ public sealed partial class Ai
         if (St.Day - Date.Parse(s.Data.Scenario.StartDate).Days < D.AiGraceMonths * 30) return;
         // Wars were declared for the campaigning season: seldom in winter.
         double season = c.Capital >= 0 ? s.WarSeason(c.Capital) : 1;
-        if (!s.Rng.Chance(D.AiWarChance * c.Aggressiveness * season * great)) return;
+        // How often the crown looks for a war comes from the realm's position (pressures and the lords' interests), and
+        // great powers had more quarrels than small realms (Greatness: the realm's size, not a temper).
+        double appetite = s.WarAppetite(c.Id);
+        if (!s.Rng.Chance(D.AiWarChance * appetite * season * great)) return;
         if (s.OverlordOf(c.Id) >= 0) return;
 
         double mine = s.Strength(c.Id);
+        double odds = s.WarRatioFactor(c.Id);
         int best = -1; double bestScore = 0;
         WarAimKind bestAim = WarAimKind.Conquest;
         int[] bestProvinces = Array.Empty<int>();
@@ -134,21 +141,10 @@ public sealed partial class Ai
             bool truce = s.TruceBetween(c.Id, n) != null;
             if (truce && s.Trust(c.Id) < D.TrustBase) continue;
             var (aim, provinces) = ChooseAim(c, n);
-            if (s.CannotDeclareWar(c.Id, n, aim, provinces) != null) continue;
-            bool just = !truce && s.IsJustified(c.Id, n, aim, provinces);
-            if (!just && c.Aggressiveness < D.AiUnjustWarAggressiveness) continue;
-            var (atts, defs) = s.ExpectedAllies(c.Id, n, just);
-            double ours = overSea ? Math.Min(mine, D.AiSeaLiftFactor * lift) : mine, theirs = s.Strength(n) / (1 + 0.5 * s.WarsOf(n).Count);
-            foreach (var x in atts) ours += x.Chance * s.Strength(x.Country);
-            foreach (var x in defs) theirs += x.Chance * s.Strength(x.Country) / (1 + 0.5 * s.WarsOf(x.Country).Count);
-            double ratio = ours / Math.Max(500, theirs);
-            // A just cause (a claim, a wrong to avenge) is worth fighting for against a match; a bare conquest is not.
-            double need = D.AiWarRatio / c.Aggressiveness * (truce ? 2 : 1) * (just ? D.AiJustWarRatioFactor : 1.3);
-            if (ratio < need) continue;
-            double gain = provinces.Length > 0 ? provinces.Sum(s.ProvinceValue) : 0.3 * s.RealmValue(n);
-            // Rulers fought over claims and grudges more than over weakness: the odds only need to be good enough.
-            double score = (0.5 + 0.25 * Math.Min(ratio, 2)) * Math.Sqrt(gain) * (just ? 1 : D.AiUnjustWarFactor) * (truce ? 0.2 : 1)
-                           * (1 - s.Opinion(c.Id, n) / 100) * (overSea ? D.AiSeaWarFactor : 1);
+            // Over water, only the men the ships can carry count (AiSea.cs).
+            var option = s.WarOptionOn(c.Id, n, aim, provinces, appetite, odds, overSea ? Math.Min(mine, D.AiSeaLiftFactor * lift) : mine);
+            if (option.Refusal != null) continue;
+            double score = option.Score * (overSea ? D.AiSeaWarFactor : 1);
             if (score > bestScore) { bestScore = score; best = n; bestAim = aim; bestProvinces = provinces; }
             s.Prospects?.Scored(c.Id, n, score); // the shadow log of conquest prospects (Prospect.cs)
         }
@@ -208,7 +204,7 @@ public sealed partial class Ai
         if (attacker && !ready && seasonEnd >= 0.5 && ws >= D.SeasonEndWarScore
             && w.AimProvinces.Any(p => Simulation.SideOf(w, St.Provinces[p].Controller) > 0)) ready = true;
         // A conqueror clearly winning against a small realm presses on until it holds all of it.
-        if (ready && attacker && ws < 90 && months < 36 && s.ProvincesOf(enemy).Count <= D.AiAnnexMaxProvinces && (c.Aggressiveness >= 0.8 || Greatness(c.Id) >= 2)
+        if (ready && attacker && ws < 90 && months < 36 && s.ProvincesOf(enemy).Count <= D.AiAnnexMaxProvinces && (s.WarAppetite(c.Id) >= 0.8 || Greatness(c.Id) >= 2)
             && !s.WhollyOccupied(w, enemy, c.Id) && s.Strength(c.Id) > 1.5 * s.Strength(enemy))
             ready = false;
         if (!attacker && ws < 30 && ws >= 10 && months >= 12)
@@ -422,7 +418,7 @@ public sealed partial class Ai
             if (protector >= 0) s.Execute(new RequestGuaranteeCmd(c.Id, protector));
             return;
         }
-        var kind = c.Aggressiveness > 1.2 && !s.IsPlayer(best) && s.AllianceAcceptance(best, c.Id, AllianceKind.Full) >= D.AllianceAcceptThreshold
+        var kind = s.WarAppetite(c.Id) > s.Data.Structures.UnjustAppetite && !s.IsPlayer(best) && s.AllianceAcceptance(best, c.Id, AllianceKind.Full) >= D.AllianceAcceptThreshold
             ? AllianceKind.Full : AllianceKind.Defensive;
         s.Execute(new ProposeAllianceCmd(c.Id, best, kind));
     }
@@ -431,7 +427,10 @@ public sealed partial class Ai
     {
         bool atWar = s.AtWarAny(c.Id);
         double reserve = 20 + Math.Max(0, c.LastIncome) * (atWar ? 8 : 3);
-        if (c.Treasury < reserve || !s.Rng.Chance(Math.Min(1, 0.6 * c.Builder))) return;
+        if (c.Treasury < reserve || !s.Rng.Chance(s.Data.Structures.BuildConsider)) return;
+        // A project must earn its keep: a yearly return of at least a share of what the crown would pay to borrow.
+        double hurdle = s.BuildHurdle(c.Id) / 12;
+        buildThreatened = s.Threats(c.Id).Count > 0;
         // Richer countries start several projects at once instead of hoarding gold.
         int projects = 1 + (int)Math.Min(4, (c.Treasury - reserve) / 150);
         // Score every option once; a project only rules out its own province and spends gold.
@@ -453,7 +452,7 @@ public sealed partial class Ai
                     room = Math.Clamp(jobs.Vacant / Math.Max(0.1, s.TotalPop(p)) * 5, 0.1, 1.0);
                 }
                 double score = BuildingValue(c, p, b, revenue, room) / cost;
-                if (score > 0.0005) options.Add((score, p, b));
+                if (score > hurdle) options.Add((score, p, b));
             }
         }
         for (int i = 0; i < projects; i++)
@@ -499,6 +498,9 @@ public sealed partial class Ai
         if (rations * 1000 >= 100) s.Execute(new BuyGrainCmd(c.Id, worst, rations));
     }
 
+    /// <summary>Whether the realm building now fears a neighbour (forts are worth more): set by <see cref="Build"/>.</summary>
+    bool buildThreatened;
+
     /// <summary>
     /// Rough monthly gold value of a building in a province: the change in crown revenue from its jobs (filled by the
     /// workers there now) and its tax and production modifiers, minus upkeep, plus guesses for indirect effects.
@@ -526,7 +528,7 @@ public sealed partial class Ai
                 ModKeys.PopCapacity => revenue * amount * 0.4 * room,
                 ModKeys.Satisfaction => revenue * amount * 0.8,
                 ModKeys.Conversion or ModKeys.Assimilation => revenue * amount * 5 * ForeignShare(c, p),
-                ModKeys.FortLevel => IsBorder(c.Id, p) ? 0.15 * amount * (c.Aggressiveness < 1 ? 1.5 : 1.0) : 0,
+                ModKeys.FortLevel => IsBorder(c.Id, p) ? 0.15 * amount * (buildThreatened ? 1.5 : 1.0) : 0,
                 _ => 0,
             };
         }

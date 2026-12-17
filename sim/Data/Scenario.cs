@@ -17,8 +17,6 @@ public sealed class CountrySetup
     public string Culture = "";
     public string Religion = "";
     public double Treasury = 50;
-    public double Aggressiveness = 1;
-    public double Builder = 1;
     public List<int> Provinces = new();
     public List<ArmySetup> Armies = new();
 }

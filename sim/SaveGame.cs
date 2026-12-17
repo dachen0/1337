@@ -30,8 +30,12 @@ public static class SaveGame
     /// province, villages: Settlement.cs), each saved when on. Older saves still load: money begins on the day of
     /// loading with the opening stock each market's trade calls for; settlement stays off in them, since its land
     /// stocks are measured against the holdings of the start day and begin only with a new game.
+    /// 12: the structures (each realm's four pressures and the means they are judged against, its interim
+    /// institutions, the provinces' land pressure, rulers' temperaments: Structures.cs). Older saves still load: the
+    /// structures start from the loaded state as a new game starts them (Pressures.cs, MigrateStructures). The number
+    /// rises so that older code refuses such a save, which it would otherwise read with every temperament at zero.
     /// </summary>
-    public const int FormatVersion = 11;
+    public const int FormatVersion = 12;
 
     /// <summary>The oldest format this build still reads, migrating it on load.</summary>
     public const int OldestReadableVersion = 7;
@@ -116,6 +120,7 @@ public static class SaveGame
             warnings.Add($"Saved with mods [{string.Join(", ", st.Mods)}], now running [{string.Join(", ", data.ModIds)}].");
         var sim = new Simulation(data, st);
         sim.MigrateStartClaims(); // older saves: opening claims written as cessions become recorded claims (ProvinceClaims.cs)
+        sim.MigrateStructures(); // saves from before the structures: pressures and institutions start from the loaded state (Pressures.cs)
         st.Version = FormatVersion; // an older save is a game of this format from here on
         return sim;
     }

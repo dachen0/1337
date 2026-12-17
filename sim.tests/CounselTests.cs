@@ -49,8 +49,9 @@ public class CounselTests
     [Fact]
     public void HashUnchangedWithAdvice()
     {
-        var plain = Simulation.NewGame(w.Data, 5);
-        var shadowed = Simulation.NewGame(w.Data, 5);
+        // Seed 3 since structures (wars from pressures, not temperaments): seed 5 has no peace offer in three years.
+        var plain = Simulation.NewGame(w.Data, 3);
+        var shadowed = Simulation.NewGame(w.Data, 3);
         var log = shadowed.CounselLog = new CounselLog();
         for (int i = 0; i < 3 * 365; i++)
         {

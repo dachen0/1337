@@ -171,7 +171,6 @@ public class JobsTests
                 if (b.Id != "workshop" && sim.CannotBuild(0, p, b, checkMoney: false) == null) ps.Buildings.Add(b.Id);
         }
         c.Treasury = 100000;
-        c.Builder = 2;
         for (int day = 0; day < 400; day++) sim.Tick();
         return sim.ProvincesOf(0).Any(p => sim.State.Provinces[p].Buildings.Contains("workshop") || sim.State.Provinces[p].Constructing == "workshop");
     }

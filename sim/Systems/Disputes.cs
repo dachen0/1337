@@ -139,14 +139,17 @@ public sealed partial class Simulation
 
     /// <summary>
     /// A ruler's desire for war in this dispute: its side's odds against the odds it needs (a just cause needs less;
-    /// a bolder ruler less still). 1 means it would fight; more is keener. The one place the AI's appetite for a
+    /// the realm's position sets the rest: <see cref="WarRatioFactor"/>), times the backing of those who must agree
+    /// (<see cref="DisputeConsent"/>). 1 means it would fight; more is keener. The one place the AI's appetite for a
     /// dispute is computed: the decisions (<see cref="Ai"/>'s OpenDispute and DecideDispute, and an AI's answer to a
     /// renewal) take it as an input.
     /// </summary>
-    public double DisputeDesire(int c, War w)
+    public double DisputeDesire(int c, War w, Breakdown? b = null)
     {
-        double aggr = Math.Max(0.3, State.Countries[c].Aggressiveness);
-        return SideOdds(w, c) / (D.AiWarRatio / aggr * D.AiJustWarRatioFactor);
+        double odds = SideOdds(w, c), need = D.AiWarRatio * WarRatioFactor(c) * D.AiJustWarRatioFactor;
+        double v = odds / need;
+        b?.Base($"Our side's odds, {Breakdown.Num(odds, 2)} to 1, against the {Breakdown.Num(need, 2)} the realm wants", v);
+        return v * DisputeConsent(c, Enemy(w, c), v, b);
     }
 
     /// <summary>Could the ruler fight the dispute now: its side's leader, able to pay, in no other war?</summary>

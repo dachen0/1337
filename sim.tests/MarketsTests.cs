@@ -35,6 +35,7 @@ public class MarketsTests
         // diplomacy round 2 (standing disputes add state and change how wars end); and for succession wars (agent/succession: claims, contests, depositions and risings with aims add state and change how risings end).
         // Wages off too (agent/wages: with wages on the division of output changes every state); assemblies off too; and
         // know-how (on by default, agent/technique): that code had none, and off it leaves the state untouched.
+        // Retaken once for the structures (agent/structures: no temperaments; pressures and institutions in the state; no switch).
         var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
             "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, " + WorldFixture.LaterOff + " }"),
             "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)), 3); // persons off too: a shadow whose records are hashed
@@ -42,9 +43,9 @@ public class MarketsTests
         Assert.Null(sim.State.Markets);
         // The state carries its format version: pin it, so that a later format bump alone does not change the hashes.
         sim.State.Version = 5;
-        Assert.Equal("58D8BE64CD490D7B", SaveGame.StateHash(sim.State));
+        Assert.Equal("37055E6071839298", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("31ACCD28D6E64F4A", SaveGame.StateHash(sim.State));
+        Assert.Equal("7F85D7DC8D2A06F4", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Markets);
         Assert.All(sim.State.Countries, c => Assert.Null(c.Trade));
         Assert.DoesNotContain("\"Markets\"", SaveGame.Serialize(sim));
