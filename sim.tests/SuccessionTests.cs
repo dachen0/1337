@@ -21,6 +21,8 @@ public class SuccessionTests
         for (int i = 0; i < days; i++) sim.Tick();
     }
 
+    static string Json(IEnumerable<Command> cmds) => string.Join("\n", cmds.Select(c => c.GetType().Name + System.Text.Json.JsonSerializer.Serialize(c, c.GetType())));
+
     static double Sum(Breakdown b) => b.Lines.Where(l => l.Kind != Breakdown.Kind.Note).Sum(l => l.Value);
 
     /// <summary>Realms with lords and a ruler, largest first.</summary>
@@ -208,12 +210,18 @@ public class SuccessionTests
             int before = sim.RealmOf(c.Id).Revolts;
             Assert.True(sim.RiseOrDemand(leader, new List<int> { leader.Id }));
             Assert.Equal(before + 1, sim.RealmOf(c.Id).Revolts);
-            var p = sim.State.Diplomacy.Proposals.Single(x => x.Kind == ProposalKind.LordsDemand && x.To == c.Id);
-            Assert.Null(sim.ProposalInvalid(p));
-            Assert.NotEmpty(sim.ProposalReasons(p).Lines);
+            // The demand is the realm's business: answering runs exactly the previewed commands.
+            var it = Assert.Single(sim.OpenBusiness(c.Id), i => i.Kind == LordsDemandKind.Key);
+            Assert.Equal(Actor.Lord(leader.Id), it.From);
+            var kind = sim.KindOf(it);
+            Assert.NotEmpty(sim.BusinessReasons(it).Lines);
             Assert.Empty(sim.CheckInvariants());
             int privileges = leader.Privileges.Count;
-            Assert.True(sim.Execute(new AnswerProposalCmd(c.Id, p.Id, true)).Ok);
+            var preview = sim.PreviewBusiness(it, kind.Yes);
+            Assert.Null(preview.Blocked);
+            Assert.True(sim.Execute(new AnswerBusinessCmd(c.Id, it.Id, kind.Yes)).Ok);
+            Assert.Equal(Json(preview.Commands.Select(x => x.Command)), Json(sim.LastBusinessCommands));
+            Assert.Equal(BusinessStatus.Answered, it.Status);
             Assert.True(leader.Alive);
             Assert.Equal(c.Id, leader.Realm);
             Assert.True(leader.Privileges.Count >= privileges);
@@ -363,5 +371,110 @@ public class SuccessionTests
         Assert.Empty(a.CheckInvariants());
         var s = a.State.Succession.Stats;
         Assert.True(s.Successions > 0);
+    }
+
+    /// <summary>A lord about to rise for redress in the realm, with his plan (or null).</summary>
+    static (Country Realm, Lord Leader)? RedressLeader(Simulation sim)
+    {
+        foreach (var c in Realms(sim, 3))
+        {
+            var lords = sim.LordsOf(c.Id).Select(id => sim.State.Realm.Lords[id])
+                .Where(x => x.Seat != c.Capital && sim.P(x.Seat).Controller == c.Id && sim.LordHead(x) is { } h && sim.IsAdult(h)).ToList();
+            if (lords.Count < 2) continue;
+            var leader = lords[^1];
+            if (sim.PlanRising(leader, new List<int> { leader.Id }).Aim == RisingAim.Liberties) return (c, leader);
+        }
+        return null;
+    }
+
+    [Fact]
+    public void AnUnansweredDemandLapsesAndTheLordsRise()
+    {
+        var sim = NewSim(8);
+        Run(sim, 10);
+        var (c, leader) = RedressLeader(sim) ?? throw new Xunit.Sdk.XunitException("no lord would rise for redress");
+        sim.State.PlayerCountry = c.Id;
+        Assert.True(sim.RiseOrDemand(leader, new List<int> { leader.Id }));
+        var it = Assert.Single(sim.OpenBusiness(c.Id), i => i.Kind == LordsDemandKind.Key);
+        Assert.Equal(1, sim.KindOf(it).LapseOption);
+        while (sim.State.Day <= it.Lapses && it.Status == BusinessStatus.Open) sim.Tick();
+        Assert.Equal(BusinessStatus.Lapsed, it.Status);
+        Assert.Empty(sim.State.Succession.Demands);
+        Assert.Contains(sim.State.Succession.Risings, r => r.Crown == c.Id && r.Aim == RisingAim.Liberties);
+        Assert.Empty(sim.CheckInvariants());
+    }
+
+    [Fact]
+    public void AiDemandsAndBackingThroughTheQueueEqualTheDirectPath()
+    {
+        const int days = 12 * 365;
+        var direct = NewSim(5);
+        var routed = NewSim(5);
+        routed.Business.RouteAi.Add(LordsDemandKind.Key);
+        routed.Business.RouteAi.Add(ClaimantBackingKind.Key);
+        for (int d = 0; d < days; d++)
+        {
+            direct.Tick();
+            routed.Tick();
+        }
+        var items = routed.State.Business!.Closed;
+        Assert.Contains(items, i => i.Kind == LordsDemandKind.Key && i.By == AnsweredBy.Ai);
+        Assert.Empty(routed.State.Business.Open);
+        Assert.Empty(routed.CheckInvariants());
+
+        static string Normal(Simulation s)
+        {
+            var st = s.State;
+            var business = st.Business;
+            var chronicle = st.Chronicle;
+            st.Business = null;
+            st.Chronicle = new Chronicle();
+            try { return SaveGame.StateHash(st); }
+            finally { st.Business = business; st.Chronicle = chronicle; }
+        }
+        Assert.Equal(direct.State.Succession.Stats.Demands, routed.State.Succession.Stats.Demands);
+        Assert.Equal(direct.State.Succession.Stats.DemandsYielded, routed.State.Succession.Stats.DemandsYielded);
+        Assert.Equal(Normal(direct), Normal(routed));
+    }
+
+    [Fact]
+    public void APretenderAsksThePlayerForBackingAndBackingRecordsTheClaim()
+    {
+        for (ulong seed = 1; seed <= 8; seed++)
+        {
+            var sim = NewSim(seed);
+            Run(sim, 10);
+            foreach (var c in Realms(sim))
+            {
+                var ruler = sim.RulerOf(c.Id)!;
+                var pretender = sim.State.Characters.FirstOrDefault(x => x.Alive && x.Country == c.Id && sim.IsAdult(x) && !x.Female && !x.Church
+                                                                         && sim.RealmRuledBy(x.Id) < 0 && x.House != ruler.House && x.House >= 0);
+                if (pretender == null) continue;
+                int player = sim.Neighbours(c.Id).FirstOrDefault(n => sim.State.Countries[n].Alive && n != c.Id, -1);
+                if (player < 0) continue;
+                sim.AddClaim(pretender.Id, c.Id, ClaimBasis.LostContest, pressed: true);
+                sim.State.PlayerCountry = player;
+                var it = sim.RaiseBusiness(ClaimantBackingKind.Key, Actor.Character(pretender.Id), player, new[] { pretender.Id, c.Id, -1, -1 })!;
+                Assert.NotNull(it);
+                var kind = sim.KindOf(it);
+                Assert.Null(kind.Invalid(sim, it));
+                Assert.NotEmpty(sim.BusinessReasons(it).Lines);
+                var interest = new Breakdown();
+                double v = sim.BusinessInterest(it, interest);
+                Assert.Equal(v, Sum(interest), 6);
+                var preview = sim.PreviewBusiness(it, kind.Yes);
+                Assert.Null(preview.Blocked);
+                Assert.True(sim.Execute(new AnswerBusinessCmd(player, it.Id, kind.Yes)).Ok);
+                Assert.Equal(Json(preview.Commands.Select(x => x.Command)), Json(sim.LastBusinessCommands));
+                Assert.Equal(player, sim.BackerOf(pretender.Id, c.Id));
+                // The lords now see the backing among his reasons.
+                var res = sim.Choose(c.Id, new List<int> { ruler.Id, pretender.Id }, ruler.Id, keepLeans: true);
+                int lord = res.Leans.FindIndex(l => l.Voter.Kind == VoterKind.Lord);
+                Assert.Contains(sim.LeanBreakdown(res, lord, 1).Lines, l => l.Label == $"Backed by {sim.CountryName(player)}");
+                Assert.Empty(sim.CheckInvariants());
+                return;
+            }
+        }
+        Assert.Fail("no pretender found");
     }
 }
