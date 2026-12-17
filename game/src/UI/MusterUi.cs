@@ -269,6 +269,19 @@ public partial class MusterPanel : PanelContainer, IHudPanel
                 "Lords who have done their service this year like a second summons less."));
         }
 
+        // The household: its establishment (what the crown pays for) and what the peace budget would carry.
+        var hh = sim.HouseholdOf(pc);
+        int carry = sim.AiHouseholdMen(pc);
+        int est = hh == null ? 0 : (int)(hh.Establishment > 0 ? hh.Establishment : hh.Men);
+        var hrow = Ui.Row(6, Ui.Text(hh == null ? "No household: the crown keeps no men of its own." : $"Household: {hh.Men:N0} of {est:N0} men kept", 13, Ui.TextColor, null, 230));
+        if (carry > 0 && carry != est)
+        {
+            string why = sim.CannotKeepHousehold(pc, carry) ?? "";
+            hrow.AddChild(Ui.Btn(hh == null ? $"Re-form ({carry:N0})" : $"Keep {carry:N0}", () => Main.I.Do(new KeepHouseholdCmd(pc, carry)),
+                why.Length > 0 ? why : $"What the peace budget carries at household wages; recruits cost {sim.HouseholdRecruitCost(pc, carry - est):F1} gold now.", why.Length > 0));
+        }
+        body.AddChild(hrow);
+
         var questions = sim.MusterRequests(pc);
         if (questions.Count > 0)
         {

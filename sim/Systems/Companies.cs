@@ -599,6 +599,18 @@ public sealed partial class Simulation
     public double StandingAllowance(int c) =>
         AiPeaceBudget(State.Countries[c]) * AR.StandingBudgetShare * AdministrationDepth(c);
 
+    /// <summary>
+    /// The household an AI crown keeps in peace: what its peace budget carries at household wages, after the companies
+    /// it keeps; 0 when that is fewer than a household's least men. The start's household is set the same way.
+    /// </summary>
+    public int AiHouseholdMen(int c)
+    {
+        double companies = 0;
+        foreach (var a in State.Armies) if (a.Owner == c && !a.Removed && a.Source == ArmySource.Company) companies += ArmyPay(a);
+        double men = Math.Floor(Math.Max(0, AiPeaceBudget(State.Countries[c]) * AR.StartHouseholdBudget - companies) / SourceRate(Compositions.Household) * 1000);
+        return men < D.MinArmyMen ? 0 : (int)men;
+    }
+
     double AiPeaceBudget(Country c)
     {
         double income = Math.Max(0, c.LastIncome);

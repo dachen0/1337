@@ -50,6 +50,53 @@ public class ArmiesTests
     }
 
     [Fact]
+    public void AHouseholdIsKeptAtItsEstablishmentAndReformedWhenLost()
+    {
+        var sim = NewSim();
+        var c = sim.State.Countries.Where(x => x.Alive && !sim.AtWarAny(x.Id) && sim.HouseholdOf(x.Id) != null).OrderBy(x => x.Id).First();
+        var h = sim.HouseholdOf(c.Id)!;
+        Assert.Equal(h.Men, h.Establishment);
+        Assert.True(h.Establishment < sim.FullStrength(h) + 1 && h.Establishment <= h.Regiments * sim.D.RegimentSize);
+        // Losses are made good by drafts up to the establishment, never beyond it.
+        h.Men = h.Establishment / 2;
+        Run(sim, 200);
+        Assert.InRange(h.Men, h.Establishment * 0.99, h.Establishment + 0.01);
+        // Refusals with reasons; dismissing it returns the men to the pool.
+        Assert.NotNull(sim.CannotKeepHousehold(c.Id, (int)sim.D.MinArmyMen - 1));
+        Assert.NotNull(sim.CannotKeepHousehold(c.Id, (int)h.Establishment));
+        double pool = c.Manpower;
+        Assert.True(sim.Execute(new KeepHouseholdCmd(c.Id, 0)).Ok);
+        Assert.Null(sim.HouseholdOf(c.Id));
+        Assert.True(c.Manpower > pool);
+        // The AI re-forms a lost household at its capital when its peace budget carries one.
+        sim.State.PlayerCountry = -1;
+        for (int m = 0; m < 3 && sim.HouseholdOf(c.Id) == null; m++) Run(sim, 31);
+        if (!sim.AtWarAny(c.Id) && sim.AiHouseholdMen(c.Id) > 0 && !sim.InFinancialStraits(c.Id))
+        {
+            var again = sim.HouseholdOf(c.Id);
+            Assert.NotNull(again);
+            Assert.Equal(c.Capital, again!.Location);
+            Assert.True(again.Establishment >= sim.D.MinArmyMen);
+        }
+        Assert.Empty(sim.CheckInvariants());
+    }
+
+    [Fact]
+    public void StrengthIsWhatTheSourcesCanFieldNotTheReserve()
+    {
+        var sim = NewSim();
+        var c = sim.State.Countries.Where(x => x.Alive).OrderByDescending(x => x.Manpower).First();
+        double before = sim.FieldStrength(c.Id);
+        // More men in reserve that no budget can pay do not make a realm stronger.
+        c.Treasury = 0;
+        c.Finance.DefaultMemory = 20;
+        double poor = sim.FieldStrength(c.Id);
+        c.Manpower *= 10;
+        Assert.Equal(poor, sim.FieldStrength(c.Id), 6);
+        Assert.True(poor <= before);
+    }
+
+    [Fact]
     public void ArrayedPayAgreesWithFinanceRegimentUpkeep()
     {
         var sim = NewSim();

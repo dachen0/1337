@@ -587,6 +587,9 @@ public sealed partial class Ai
         // Peace: the arrayed men go home; the household stays unless the crown cannot pay it.
         foreach (var a in crown)
             if (a.Source == ArmySource.Crown && !s.InBattle(a)) s.Execute(new DisbandArmyCmd(c.Id, a.Id));
+        // A crown that has lost its household (beaten, starved, dismissed for debt) re-forms it when its budget carries one.
+        if (s.HouseholdOf(c.Id) == null && !s.TroopsUnpaid(c.Id) && !s.InFinancialStraits(c.Id) && s.AiHouseholdMen(c.Id) is > 0 and var keep)
+            s.Execute(new KeepHouseholdCmd(c.Id, keep));
         if (pay > budget * 1.3 && s.InFinancialStraits(c.Id))
         {
             var smallest = crown.Where(a => !a.Removed && !s.InBattle(a)).OrderBy(a => a.Men).ThenBy(a => a.Id).FirstOrDefault();

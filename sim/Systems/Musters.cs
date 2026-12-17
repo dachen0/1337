@@ -17,6 +17,8 @@ public sealed record SummonLordsCmd(int Country, int WarId) : ArmiesCommand(Coun
 public sealed record OfferLordPayCmd(int Country, int Lord, int WarId) : ArmiesCommand(Country);
 /// <summary>Answers a question the armies system put to the player (accept or refuse).</summary>
 public sealed record AnswerMusterCmd(int Country, int Request, bool Accept) : ArmiesCommand(Country);
+/// <summary>Sets the men the crown keeps in its household (0 dismisses it): it is re-formed at the capital if it has none.</summary>
+public sealed record KeepHouseholdCmd(int Country, int Men) : ArmiesCommand(Country);
 
 /// <summary>How a lord sees a war: the context its backing is scored in (a war that exists, or one being proposed).</summary>
 public sealed class WarView
@@ -1030,12 +1032,84 @@ public sealed partial class Simulation
         SummonLordsCmd s => DoSummonLords(s),
         OfferLordPayCmd o => DoOfferLordPay(o),
         AnswerMusterCmd a => DoAnswerMuster(a),
+        KeepHouseholdCmd k => DoKeepHousehold(k),
         HireCompanyCmd h => DoHireCompany(h),
         ReleaseCompanyCmd r => DoReleaseCompany(r),
         PayArrearsCmd p => DoPayCompanyArrears(p),
         BuyOffCompanyCmd b => DoBuyOff(b),
         _ => CommandResult.Fail("Unknown command"),
     };
+
+    /// <summary>The crown's household army (the largest, if it keeps more than one), or null.</summary>
+    public Army? HouseholdOf(int c)
+    {
+        Army? best = null;
+        foreach (var a in State.Armies)
+            if (a.Owner == c && !a.Removed && a.Source == ArmySource.Household && (best == null || a.Men > best.Men)) best = a;
+        return best;
+    }
+
+    /// <summary>What taking <paramref name="men"/> more into the household costs at once: recruits' bounty, as for arrayed men.</summary>
+    public double HouseholdRecruitCost(int c, double men) => Math.Max(0, men) / D.RegimentSize * D.RegimentCost;
+
+    public string? CannotKeepHousehold(int c, int men)
+    {
+        if (c < 0 || c >= State.Countries.Count || !State.Countries[c].Alive) return "No such realm";
+        if (men < 0) return "A household cannot be fewer than no men";
+        var h = HouseholdOf(c);
+        double now = h?.Establishment > 0 ? h.Establishment : h?.Men ?? 0;
+        if (men == (int)now) return "The household is already kept at that";
+        if (men > 0 && men < D.MinArmyMen) return $"A household of fewer than {D.MinArmyMen:N0} men is no household";
+        if (h == null && men > 0)
+        {
+            var country = State.Countries[c];
+            if (country.Capital < 0 || State.Provinces[country.Capital].Controller != c) return "The household gathers at the capital, which we do not hold";
+        }
+        if (h != null && (InBattle(h) || h.Fleet > 0)) return "The household is in battle or aboard a fleet";
+        double cost = HouseholdRecruitCost(c, men - now);
+        if (cost > State.Countries[c].Treasury) return $"Taking the men on costs {cost:F1} gold, more than the treasury holds";
+        return null;
+    }
+
+    /// <summary>
+    /// The household is kept at an establishment the crown sets and pays (Prestwich, <i>Armies and Warfare</i>: the
+    /// household's knights and archers were the permanent core of the king's army). A crown that has lost it re-forms it
+    /// at its capital with the men its manpower gives now; the rest come with the monthly drafts (Military.cs).
+    /// </summary>
+    CommandResult DoKeepHousehold(KeepHouseholdCmd k)
+    {
+        if (CannotKeepHousehold(k.Country, k.Men) is { } why) return CommandResult.Fail(why);
+        var country = State.Countries[k.Country];
+        var h = HouseholdOf(k.Country);
+        double now = h?.Establishment > 0 ? h.Establishment : h?.Men ?? 0;
+        country.Treasury -= HouseholdRecruitCost(k.Country, k.Men - now);
+        if (k.Men == 0)
+        {
+            country.Manpower += h!.Men;
+            RemoveArmy(h);
+            return CommandResult.Done("The household is dismissed.");
+        }
+        if (h == null)
+        {
+            double men = Math.Min(k.Men, Math.Max(D.MinArmyMen, country.Manpower));
+            h = CreateArmy(k.Country, country.Capital, Math.Max(1, (int)Math.Ceiling(k.Men / (double)D.RegimentSize)), D.RecruitMorale);
+            h.Men = men;
+            country.Manpower = Math.Max(0, country.Manpower - men);
+            h.Source = ArmySource.Household;
+            h.PayRate = SourceRate(Compositions.Household);
+            h.Name = "Royal Household";
+        }
+        else if (k.Men < h.Men)
+        {
+            country.Manpower += h.Men - k.Men;
+            h.Men = k.Men;
+        }
+        h.Establishment = k.Men;
+        h.Regiments = Math.Max(1, (int)Math.Ceiling(k.Men / (double)D.RegimentSize));
+        ArmiesChanged();
+        MusterVersion++;
+        return CommandResult.Done($"The household is kept at {k.Men:N0} men.");
+    }
 
     public string? CannotSetObjective(int c, Army? a, ObjectiveKind kind, int p)
     {
