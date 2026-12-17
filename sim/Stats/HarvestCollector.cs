@@ -206,8 +206,10 @@ public sealed class HarvestCollector : StatsCollector
         r.Set("harvest.famine_share_before", yearsBefore > 0 ? Ratio(famineBefore, yearsBefore) : null, $"{famineBefore} of {yearsBefore} province-years before the pandemic took hold");
         r.Set("harvest.famine_share_after", yearsAfter > 0 ? Ratio(famineAfter, yearsAfter) : null, $"{famineAfter} of {yearsAfter} province-years from five years after it took hold");
         double before = Ratio(famineBefore, yearsBefore), after = Ratio(famineAfter, yearsAfter);
-        r.Set("harvest.famine_after_to_before", yearsBefore >= 1000 && yearsAfter >= 1000 && before > 0 ? after / before : null,
-            yearsBefore >= 1000 && yearsAfter >= 1000 ? $"{after:P2} of province-years after against {before:P2} before"
+        // Five harvests' worth of province-years on each side, or the ratio rests on one year (a pandemic that arrives in the second year).
+        bool enough = yearsBefore >= 5 * sim.State.Provinces.Length && yearsAfter >= 5 * sim.State.Provinces.Length;
+        r.Set("harvest.famine_after_to_before", enough && before > 0 ? after / before : null,
+            enough ? $"{after:P2} of province-years after against {before:P2} before"
                 : clock.Day < 0 ? "the pandemic never took hold" : "too few harvests on one side of the pandemic");
         r.Set("harvest.famine_mortality", famineTolls.Count >= 10 ? Percentile(famineTolls, 0.9) : null,
             famineTolls.Count > 0 ? $"90th percentile of the deaths of {famineTolls.Count} famine province-years; mean {famineTolls.Average():P1}, worst {famineTolls.Max():P1}" : "no famine");

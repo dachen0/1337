@@ -1,7 +1,8 @@
-# Project 1337: Plan for a grand strategy game in the EU5 style
+# Project 1337 — Ruling through others
 
-> Working title only. This is an **original** game in the same genre as EU5 (real-time-with-pause, map-based
-> grand strategy), not a clone. See [§11 Staying original](#11-staying-original).
+> A real-time-with-pause grand strategy game spanning 1337 to 1737. See §6 for the original MVP milestones,
+> [a peace negotiated through the court](docs/design/court.md) and [why a ruler would take a place](docs/design/conquest.md)
+> for the proposed next experiments.
 
 ---
 
@@ -13,31 +14,26 @@
   and slowly building a state that can give orders.
 - **How:** Keep the **pure simulation core** (plain C#, deterministic, runs headless, unit-tested) separate
   from the **presentation layer** (Godot 4: map rendering, UI, input). Put all content in data files.
-- **Order:** Build the map tech first, then the simulation skeleton, then a small playable loop (economy,
-  war and AI on a small region). Add depth layers (lords and estates, private investment, markets, religion) one at a time after that.
-- **Biggest risk:** scope. EU5 took a large studio years to make. The plan works only if each phase ends
-  in something playable and the "later" list stays later.
+- **Design test.** Who stands to gain, who can actually deliver, what have they heard and what else could they
+  do? If a rule changes someone's behaviour, we should be able to answer those questions for them.
+- **Biggest risk.** Scope. Prove one whole bargain, from an offer to the first payment or breach, before
+  extending the same machinery to other kinds of business.
 
 ---
 
-## 1. Vision and pillars (you fill these in)
+## 1. Vision and pillars
 
-Before writing code, write down in one sentence each:
-
-1. **The hook.** What makes this game different from EU5? Some examples: a narrower region
-   with deeper simulation, a fictional world, a single theme (trade, religion, colonization), shorter
-   sessions, or a stronger character/dynasty layer.
-   **Hook: the powerless sovereign.** You play a ruler whose power is borrowed. At the start the
+1. **The powerless sovereign.** You play a ruler whose power is borrowed. At the start the
    crown commands only its own lands, troops and hired companies. Lords decide whether there is a war, whether
    they join and how they fight; they build the castles and own most of the economy; and the crown's laws reach
    only as far as lords enforce them. The arc of a campaign is whether the crown buys, builds or bargains its
    way to command, shares power, or loses it. Conquest changes who the lords answer to, not who the lords are.
    How weak a ruler is depends on the realm and the date, not on a switch called absolutism (see the nuances
    in §5.1). See D9–D11, §5.1 and §5.2.
-2. **Setting and start date.** The folder name suggests 1337. Historical or fictional? (Decision D2.)
-3. **Session length.** A full campaign of 400+ years, or a tighter 100–150 year arc?
-4. **Explainability.** Recommended as a fixed pillar: *every number in the UI can be hovered to see where
-   it comes from.* This genre depends on it, and it shapes the architecture (see §3.5).
+2. **Setting and start date.** Earth in 1337 and a generated world for comparison (§6, Phase 6c).
+3. **Campaign length.** About four centuries. The same rules must explain how power can grow or disperse (§5.9).
+4. **Explainability.** Every number in the UI can be hovered to see where it comes from (§3.5). For a report,
+   show the source, date and uncertainty. A councillor's estimate can be understandable and wrong (§7).
 5. **Rule through others.** Fixed pillar: *until the crown
    builds the means to command, the player asks, bargains and rewards instead of ordering, and every refusal
    comes with its reasons.*
@@ -67,15 +63,15 @@ Before writing code, write down in one sentence each:
 | #  | Decision | Recommendation | Why / trade-off |
 |----|----------|----------------|-----------------|
 | D1 | Engine and language | **Godot 4 (.NET build) + C#** | Godot's UI system copes with the genre's many panels, tables and tooltips. C# is fast enough for the sim if it is written data-oriented. You already have the .NET 8 SDK; Godot is a free download. *Alternative:* Rust + Bevy (you have Rust): faster, but the UI tooling is much weaker and the engine API still changes often. *Alternative:* TypeScript + WebGL: easy to share, lower performance ceiling. |
-| D2 | Setting | **Prototype on a small fictional test map; make the final setting decision before Phase 8** | A historical 1337 map needs a lot of research and hand-drawn province data. Starting fictional keeps map work from blocking the systems work. The map pipeline is the same either way. |
-| D3 | Map scale | Prototype ~200 provinces → MVP region 300–800 → full game 3,000–10,000 | EU5 has tens of thousands of locations. You don't need that. Fewer, more meaningful provinces are also better gameplay. |
+| D2 | Setting | **Earth in 1337 and a generated world.** | Run the same rules on both to separate the effects of starting conditions from the effects of a rule. |
+| D3 | Map scale | Prototype ~200 provinces → MVP region 300–800 → full game 3,000–10,000 | Subdividing a holding on the map should leave its rights, resources and diplomatic consequences intact. |
 | D4 | Multiplayer | **No multiplayer in v1, but keep the sim deterministic** | Lockstep multiplayer needs bit-exact determinism, which in practice means **fixed-point math** in the sim. If multiplayer is "maybe someday", use a `Fixed` number type from day one, because it is very hard to retrofit. If it is "never", `double` plus same-machine determinism tests is enough. |
 | D5 | Population model | **Pop groups + jobs.** Pop groups per location, keyed by (class, culture, religion). The land and the buildings on it offer jobs for particular classes, pops fill those jobs, and output comes from filled jobs, not from headcount. | The deepest option: unemployment, labour shortages and class conflict come out of the rules instead of being scripted. It is also the heaviest system in the game, so build it in steps: jobs at fixed prices first (Phase 3), wages and building ownership with the estates (Phase 6), market prices last (Phase 7). Keep groups aggregated (5–20 per location) and job matching simple (the best-paying jobs fill first; no individual workers). |
 | D6 | Art direction | **Stylized 2D "paper map"** (parchment, ink borders, painted terrain) | A solo developer can make it and it looks distinctive. A realistic 3D terrain globe is a large art and tech investment. |
 | D7 | Modding | **Yes, data-driven from day one** | It costs almost nothing early and enforces a clean content/code split. |
 | D8 | Team | Solo? Contract an artist or composer later? | This changes how much of the art and audio budget is placeholder. |
 | D9 | Who builds and who fights | **Every building has an owner: the Crown (the player), a lord (D10), the church or a town.** The player builds only on crown land. Owners keep their buildings' profits and reinvest them through the same `BuildBuilding` command. **Armies are assembled, not recruited:** lords' levies and retinues, companies hired under contract, and troops from the crown's own lands. A **standing army** is a later reform that needs money and state capacity. **Castles** belong to whoever built them: privileges decide whether lords may build them, and the crown can license, seize or demolish them. The player steers the rest with taxes, laws, charters, privileges and patronage. | Matches the period: the state took a small share of output (in England roughly 2–3% of national income in peacetime and 4–6% in war before 1688, about 9% by the 1710s) and spent most of it on war, debt and patronage, not on building. Lords, the church, towns, merchants and peasants did most of the building, and lords' men and hired contractors did much of the fighting; state-paid standing armies mostly date from the later 1600s. It also stops the player micromanaging every mill and castle. Indirect control will frustrate some players, which is accepted (pillar 6), but the levers must be visible (pillar 4). The crown's share can grow or shrink over the campaign (§5.1). Use your own names for the estates and levers (§11). |
-| D10 | Local lords | **Lords are entities in every country.** Each holds whole locations and has a house, culture, religion, treasury, retinue, castles, privileges and loyalty to a liege. Vassal states are the same thing at the top of one autonomy scale, not a separate system. Minor gentry stays a pop class; the church and towns stay aggregated estates at first. | Makes countries different inside (a realm of a few great magnates plays differently from one of many small lords) and lets conquest and betrayal work the way they did. Cost: tens of extra AI agents per country and more UI. Keep lords coarse (roughly 5–40 per country), run their AI monthly and staggered, and give every decision readable reasons. |
+| D10 | Local authority | **Represent whoever can deliver or withhold resources.** A lord has holdings, a house, culture, religion, treasury, retinue, castles and privileges. In other arrangements the key party may be a town, a household or a body of officials (§5.9). | Keep minor gentry aggregated. Give a person or group a separate decision when it controls something at stake. A change of ruler can leave local power intact. |
 | D11 | What the player commands | **Only what the crown holds or pays for:** crown lands, crown troops, hired companies, and later a standing army and royal officials. Everything else is asked for: lords' backing for a war, their contingents and how they fight, consent to new taxes, and enforcement of laws on their lands. Command is bought over the campaign as the state grows (§5.1). | Matches the period: in much of Europe lords expected a say in war and taxes, limited their service, fought private wars and led their own contingents. Some players will find this frustrating; that is accepted (pillar 6). The player still needs ways to persuade (grant, pay, marry, appoint, threaten), and lords' decisions must be readable, with warnings before refusals (pillar 4). Prototype it early (Phase 4b). Vary it by realm (nuances in §5.1): some rulers, such as the Ottoman sultan with household troops and centrally assigned land grants, start much stronger. |
 
 ---
@@ -118,10 +114,11 @@ Before writing code, write down in one sentence each:
 - Iterate in a **stable order** (no `Dictionary` iteration in sim logic) and use **one seeded RNG**
   per sim. This is required for determinism.
 
-### 3.5 The modifier system (core of the genre)
+### 3.5 Modifiers and explanations
 
-Nearly every number in the game is *base value × stacked modifiers from many sources*. Build this
-system early and make it general:
+Keep accounts of money, people, rights and commitments in the systems that own them. A lord withholding
+dues changes what the treasury receives. Charging the crown again through a country-wide penalty would count
+the loss twice. Use modifiers for changes to a rate, such as the effect of terrain on travel time.
 
 - **Modifier types**: id, additive or multiplicative, display format (`+10%`, `+0.5`).
 - **Sources**: building, law, ruler trait, terrain, event, estate privilege…
@@ -190,13 +187,13 @@ draw your own province borders on top. Never use another game's map files.
 | **Social classes** | – | Estates with power, satisfaction and their own treasuries; estates own and build buildings (D9); privileges as trade-offs. The nobility is made of individual lords (D10); the church and towns stay aggregated |
 | **Lords** | – | Lords as entities (D10): holdings, privileges, loyalty, levies, castles, defection, conquest that keeps local lords (§5.1) |
 | **Military** | Recruit armies, move (A* on the province graph), battles (dice + modifiers), sieges, occupation | Unit types, generals, attrition, supply, navies and naval combat; lords' levies and retinues, hired companies, a standing army as a reform (D9); lords' contingents take objectives, not orders (D11) |
-| **War and peace** | Declare war, war score, peace treaty (take provinces, pay gold) | Casus belli and war goals, alliances joining wars, separate peace, truces; lords' backing for wars, lords' own raids and private wars (D11) |
-| **Diplomacy** | – | Opinion, alliances, marriages, subjects/vassals (the top of the lords' autonomy scale, D10), coalitions against aggressive expansion |
+| **War and peace** | Declare war, war score, peace treaty (take provinces, pay gold) | Before war, distinguish whether an objective can be taken, kept and made worthwhile; compare annexation with tribute, access, client rule and raids (§5.11). At peace, each party compares the terms it can secure with another season or a truce, and local holders decide what they will deliver (§5.10). |
+| **Diplomacy** | – | Claims, marriages, trade, homage and guarantees give particular parties a stake. Allies have to agree on an aim and what each will contribute (§5.10). |
 | **Religion and culture** | Tag on each location (for map modes) | Tolerance, conversion, cultural acceptance, religious events |
 | **Progress** | – | Tech/advancements, innovations spreading geographically |
 | **Narrative** | – | No scripted events or missions (pillar 7). Stories come from the systems: successions, feuds, revolts, plague, bankruptcy. Decisions are open actions with costs and reasons |
-| **Society** | – | Your own version of society/value sliders (design it as your own system, not a copy) |
-| **AI** | Recruit, declare war on weaker neighbours, move armies, sue for peace, balance the budget | Diplomacy, long-term goals, personalities, difficulty levels |
+| **Society** | – | Who owns land, extends credit, holds office and consents to taxation changes through grants, debts, inheritance and repeated practice (§5.8). |
+| **AI** | Recruit, declare war on weaker neighbours, move armies, sue for peace, balance the budget | Rulers set priorities. Councillors propose terms, bargain within instructions and answer for the result. The same rules govern every court (§7). |
 | **Characters** | Rulers, heirs, families and houses; birth, marriage, death at period rates; succession by law; regency; skills and traits with visible effects; commanders (§5.3) | Lords' heads and their families (D10), marriages as diplomacy, claims and pretenders, education, court offices |
 | **Disease** | – | Epidemics that spread between places along routes and with armies, endemic disease, plague recurrences that hit the young; deaths fall on pops and characters (§5.4) |
 | **Campaigning** | – | Supply, attrition, desertion and camp disease, seasons and winter, devastation from foraging and raids (§5.5) |
@@ -223,9 +220,18 @@ little a ruler could command (pillars 5 and 6), with these nuances:
 - **The trend ran both ways.** Poland-Lithuania's magnates grew stronger, the German princes won the right to
   make foreign alliances in 1648, and Ottoman provincial notables gained power in the 1700s.
 
-**Open: how to implement the nuances.** Probably per-realm starting values (crown grip §5.2, privileges, how
-much of the army is the crown's own, D11) and per-realm paths rather than one global rule, but this is still
-to be decided.
+**Start from local government, not a country template.** In the historical world, every land province resolves a
+dated starting arrangement for possession, dues and taxes, courts, consent, forts and service, religious jurisdiction
+and market privileges. Most records cover a historical region or lordship and apply to its provinces; a province
+override handles a palatinate, chartered town, bishopric, march, governorate or other exception. Country-level realm
+types are fallbacks for facts the research has not yet supplied and for generated worlds, not the source of an
+England-like, France-like or Ottoman-like bonus.
+
+The history data materialises the ordinary systems at new game: named lords and office bodies, collection rows,
+assemblies, courts, privileges, garrisons and obligations. It does not leave a saved `LocalGovernmentType`. Each
+record carries its date, sources and confidence, and the generator reports how many provinces use a researched local
+record, an inferred regional record or a realm default. Unknown detail remains visibly inferred instead of acquiring
+false precision.
 
 - **Holdings.** Every location is held by the crown (its domain) or by a lord. The holder owns most buildings
   there, collects local dues and raises troops there. The crown gets what the lord's privileges oblige them to pay,
@@ -233,16 +239,18 @@ to be decided.
 - **Privileges** are per lord, with country-wide defaults set by laws: raise troops, build castles, collect
   taxes, hold courts, mint coin, conduct their own diplomacy. Granting one buys loyalty; revoking one costs
   loyalty and may provoke a revolt.
-- **Loyalty** is a score with a breakdown: the liege's strength and legitimacy, privileges, patronage, shared
-  culture and religion, marriages, rivals at court, and what enemies are offering. Lords compare their liege with
-  the alternatives using the same utility AI as countries (§7).
+- **Loyalty** summarises a relationship. For each demand, ask what the lord owes, what it would cost to
+  comply and who could enforce or improve the terms. A lord may remit dues faithfully, refuse service
+  overseas and defend a neighbour's succession claim, all in the same year (§7).
 - **Betrayal.** A disloyal lord can refuse the levy, hold back in battle, open a castle's gates, defect to an
   invader with their lands, back a pretender or revolt. Each is an event with reasons, and the player gets
   warning signs first.
-- **Conquest changes the liege, not the lord.** When a location changes hands, its lord comes with it and
-  decides whether to submit, resist or flee. The conqueror can confirm them (cheap, but loyalty starts low),
-  replace them with their own followers (costly, causes unrest, and other lords notice) or take the land into the
-  domain. A peace treaty can transfer a lord, not only provinces.
+- **A change of liege.** A lord whose seat changes hands may submit on terms, resist or flee. Confirming the
+  holder preserves local collection and may concede rights the crown wanted. Replacing the holder requires
+  someone who can take over and a way to meet their costs. Keep a record of whose rights were displaced (§5.10).
+- **Conquest is not incorporation.** A peace can change a title's holder or liege without changing its local
+  holders, courts, assembly, collectors, register, privileges, debts, church settlement or military obligations.
+  Those continue until a term or a later bargain changes each one. Military occupation alone supplies none of them.
 - **War needs backing.** Declaring war is a proposal to the realm. Each lord scores it (gain, plunder,
   grievances against the target, distance, risk), and their support decides how many contingents come and how
   soon. Some realms also need an assembly's consent. The crown can go to war without backing, but then only
@@ -258,8 +266,9 @@ to be decided.
 - **Policy reach.** Laws apply on crown land as far as the crown's grip reaches (§5.2), and only partly on
   lords' lands, depending on their loyalty and privileges. In some realms new taxes need an assembly's
   consent, bought with privileges.
-- **Vassal states** are lords with high autonomy, their own foreign policy and their own lords beneath them
-  (one level of nesting at first).
+- **Homage.** Specify the lands and obligations covered. A ruler can owe service for a duchy while retaining
+  an independent crown. Tribute, investiture, succession, consent to taxation and the right to make alliances can
+  each have different terms. Ceremonial hierarchy or tribute alone does not make a crown a vassal (§5.9).
 - **Crown tools for centralising:** grow the domain (a house dies out, lands confiscated after a revolt,
   purchase, marriage), royal officials, courts and royal castles (which extend crown grip, §5.2), contracts
   with captains, crown-paid troops, a standing army, licensing or demolishing castles, and drawing lords into
@@ -325,6 +334,9 @@ battle), marry within their religion, and pass on crowns and lordships by each r
 male line at historical rates, which drives escheat, contested successions and new dynasties without any script.
 Younger children may enter the church, which keeps the number of tracked people bounded. Life events run on the
 simulation's event queue (a character is visited on its birthday), so thousands of characters cost little.
+
+The three skills are a placeholder. §5.12 proposes what replaces them: two aptitudes, knowledge by field gained from
+a person's career, and a graph of ties.
 
 ### 5.4 Disease (sketch)
 
@@ -455,6 +467,10 @@ the evidence supports it, and keeps people where they did matter.
   reforms to be enacted. They deepen by use (§5.7): a parliament becomes hard to ignore because kings kept needing
   it for war taxes; a standing army appears where war lasted so long that keeping companies was cheaper than
   disbanding them. Named institutions are recognised when the practice is deep enough, and can decay.
+- **Capacity is local and divisible.** A crown can command an army while provincial estates collect its taxes,
+  hear appeals while local lords police the roads, or keep separate laws and customs borders under one ruler.
+  Registers, collectors, courts and consent do not spread across a newly drawn border. There is no single
+  centralisation level and no modern unitary state waiting at the end of a progress bar.
 - **Leaders come from movements.** A heresy, a rising or a faction that has grown produces its spokesmen; removing
   one delays it, and another appears if the pressure remains.
 - **Chance is real and bounded.** Plague, harvests, deaths and battles are rolled, and structure decides how far
@@ -484,6 +500,229 @@ express. Same rules: rates from research, no scripts, a design note and plausibi
 | **Woodland, fuel and materials** | A second material constraint beside food: one stock of wood per province drawn on by hearths, iron, salt, building and ships; fuel in the cost of living; peat and coal as practices; ship timber and naval stores as strategic trade; forest rights as a grievance | settlement, markets, know-how | design `woodland.md` (a yearly wood account per province; fuel, coal, timber and naval stores as goods moved by water; coal replacing wood use by use; ship oak that takes a century); built after settlement and the markets' speed work |
 | **Marriage, households and age** | Marriage regimes as customs: where people marry late and many never marry, births answer wages and the chance of a holding, so the population brakes before famine; age bands for the echo of an epidemic and the supply of servants and soldiers; inheritance customs split holdings or send the young away | wages, settlement, culture | design `family.md` (nine marriage regimes as customs; marriage age and celibacy answer wages, places and policy; a ring of ten five-year cohorts per province); built after wages and settlement |
 | **Other orders of rule** | What the 1337 map needs beyond lords, hordes, households and officials: graded and overlapping overlordship, rule counted in people where land is plentiful, taxation in labour and goods, succession by lineage and rotation, the moving court | realm, diplomacy, settlement, ventures | design `orders.md` (ties graded gifts, tribute, service; rule counted in men; labour and stores; lineage succession); built after hordes, succession and settlement |
+
+### 5.10 What a peace actually buys (proposal)
+
+A ruler takes the town that collects tolls on a river. Four questions now matter.
+
+1. **Who will collect?** The local lord will recognise the new ruler if the crown confirms the existing
+   exemptions. The treasurer's brother wants the office. The crown can insist on its own collector if it can
+   pay, protect and supervise one. Each arrangement leaves a different share of the tolls in the treasury.
+2. **What must give elsewhere?** Paying the collector's escort can leave too little for a debt due next month.
+   A distant lord who collects locally and remits on time may cost almost nothing to keep. A disputed town
+   next door can ruin a solvent crown. Charge only the actual obligations and losses (§5.2).
+3. **Who abroad has a reason to act?** A town upriver needs passage, an heir wants the lordship restored,
+   and a rival port profits from diverted trade. One seeks an exemption, one seeks allies, one may finance
+   the new ruler. Closing the river can provoke a league even if the border never moves.
+4. **What would settle it?** The exemption can split the league while the heir's claim survives. The crown
+   may accept lower dues now to reopen trade, or take tribute and leave the lordship where it is. Compare
+   each party's alternatives to determine which terms last.
+
+The plan drops overextension as a general penalty and replaces aggressive expansion with responses to
+specific losses and risks. The current build still counts recent cessions in diplomatic threat and prices
+peace in war score. See [the court design](docs/design/court.md) for how to test each replacement separately.
+
+### 5.11 Why conquer this place? (proposal)
+
+A border is not an invitation to annex. Before proposing a war, distinguish three questions.
+
+1. **Can it be taken?** Use the forces that will actually serve, the route's narrowest supply point, sea lift,
+   forts, relief forces, the campaigning season, service expiry and the treasury's first failure date. Terrain
+   changes these facts. It does not supply a generic conquest-resistance modifier.
+2. **Can it be kept?** Identify who controls the dues, forts, justice, troops and routes. Ask which holders will
+   submit, what they require and which hostile forces or outside patrons remain. Taking a capital does not bind
+   clans, towns or lords whom its ruler could never command.
+3. **Is the intended result worth it to those paying?** Compare the crown's receipts after grip and concessions,
+   followers' land and plunder, trade and concrete security gains with debt, garrisons, officials, subsidies,
+   foregone projects and injured interests. Keep first-year cash separate from a ten-year return.
+
+Evaluate an **objective paired with a settlement**, not a province in isolation. The finite first menu is raid and
+withdraw, payment or access, install or confirm a local ruler, a ruler-mediated bundle of recognition, tribute,
+service and other accepted clauses, annex through existing holders, and direct administration. A mountain valley may
+be impossible to occupy directly yet willing to guard a pass for
+pay. A rich island is worthless to an army the fleet cannot carry. A poor march may justify its cost if holding its
+fort measurably changes the route to the capital. Religion affects the people who legitimise, finance, resist or
+deliver a settlement; there is no blanket wrong-faith penalty or holy-war bonus.
+
+A claimant, border holder, merchant body, clergy, soldiers or the ruler brings a proposal and whatever support it
+can assemble. The treasurer, troop providers and affected local powers answer from their own obligations and reports.
+The ruler may pursue a losing war with resources the crown controls, but the game names the constraint and applies
+the consequence. AI courts compare a few live prospects with doing nothing and with cheaper non-territorial terms.
+Power increases the available choices; it is not itself a desire for war.
+
+**A victorious peace changes sovereignty before government.** The old holders, law, assembly, tax register,
+collectors, offices, debts, church settlement and military customs survive unless the agreement changes a named one.
+Confirming them can produce revenue and peace quickly while leaving most power local. Replacing them creates vacancies,
+lost accounts, hostile claimants and a garrison problem. Crown ownership therefore has no automatic yield advantage.
+
+Direct administration is a bundle of later projects: obtain consent or override it, survey, staff offices, establish
+accounts and courts, secure forts and roads, settle religious and legal guarantees, and make the new chain work through
+at least one succession. Each takes its own time, money and cooperation. There is no integration percentage or passive
+"core" timer. The interface derives consolidation from which institutions actually function for the new ruler.
+
+Occupation has no maturity timer either. Years count only through staffed offices, closed accounts, remittances,
+heard cases, locally supplied garrisons and other practices that actually occurred. They can instead record subsidy,
+private extraction, lost routes, failed relief armies and the growth of a rival local government. A twenty-year
+occupation can therefore end in evacuation and recognition rather than becoming cheaper by elapsed time.
+
+Devolution is a durable strategy, not failed centralisation. A crown can leave a local dynasty, assembly, governor,
+tax farmer or religious jurisdiction in place because their delivery costs less than replacing them. Fiscal or military
+pressure can also reverse earlier consolidation by selling offices, farming taxes, granting a governorship or restoring
+privileges. By 1737 some realms may have central treasuries and standing forces, but even these can govern locally
+through estates, office-holders and corporate bodies. Other realms remain composite by a workable bargain rather than
+waiting to become modern states.
+
+**Local government persists because it is the current bargain, not because history protects it.** For each proposed
+reform, compare the working arrangement with a named replacement. The crown values the extra net receipts, security,
+justice and military command after surveys, salaries, compensation, garrisons, lost revenue during transition and its
+own borrowing cost. Each affected lord, town, clergy, office body, creditor and population group values the change to
+its income, burden, land, safety, law, faith, access to office and protection. Existing custom makes promises credible
+and coordinates compliance; it is not a flat “traditional government” loyalty bonus.
+
+This normally favours staying put: the old collector already knows the base, the court is used, local people know what
+they owe, and replacement begins with expense and uncertainty. It can also make reform locally popular. Subjects may
+prefer a salaried collector to a predatory farmer, royal appeal to a lord's court, equal assessment to an arbitrary
+levy, or a garrison that actually protects them. People without a formal veto respond through payment, concealment,
+flight, petition, service, riot or a rising rather than a province-wide opinion score. The player may force a reform,
+but must supply the officials and coercion and bear the named consequences.
+
+Calibrate those rules against contrasts, not one exemplary empire: Wales and Scotland under the same crown; Mughal
+accommodation of Rajput rulers and zamindars against the long Deccan war; Qing–Ming chieftain rule against bureaucratic
+replacement; Siberian tribute against Muscovy's dismantling of Novgorod; and Portuguese port networks against
+territorial occupation. Foreign reaction gets the same treatment: Cambrai, the northern coalition of 1700 and the
+Spanish succession test whether concrete claims, routes, trade and inheritance can produce and dissolve coalitions
+without an aggressive-expansion score. See the [comparative cases](docs/research/conquest_and_incorporation_cases.md).
+
+Start by logging this forecast beside the current AI without changing its decision. Then replace the current
+population-based target value, add one alternative settlement, and follow predicted receipts and holding costs into
+actual performance and succession. Keep war score and current threat as controls until the replacements outperform
+them. See the [conquest design](docs/design/conquest.md) for the ledger, UI, migration and falsification cases.
+
+### 5.12 What a person brings: aptitude, knowledge and ties (proposal)
+
+Today a character has three skills drawn at birth (governance, leadership, statecraft) that act as bonuses. That is
+the genre's usual device and the great-man view in small: talent as a number that adds to a realm. Replace it with
+three kinds of fact about a person, none of which adds output by itself.
+
+1. **Two aptitudes.** *Reasoning* is how fast a person learns and how well they weigh a report, an account or an
+   estimate. *Reading people* is how accurately they judge what another party wants, fears and will settle for, and
+   how well they keep a following. Both are set early, are partly inherited and partly made by upbringing, and
+   change little in adult life. They act only in two places: the rate at which knowledge is gained, and the error in
+   a judgment. Personnel research finds that general ability predicts performance mostly by way of the job knowledge
+   it lets a person acquire (Schmidt and Hunter 1998), which is the path the game uses. "Emotional intelligence" as
+   one broad score is contested: measured as an ability to read emotion it is a narrow skill, and measured by
+   self-report it largely restates personality (Mayer and Salovey 1990; Joseph and Newman 2010). The second aptitude
+   is therefore kept narrow, and temperament stays in traits.
+2. **Knowledge by field.** A short vector: law; accounts and finance; command in the field; sieges and works; the
+   sea; estates and husbandry; trade; letters and doctrine; the languages a person speaks; and knowledge of
+   particular regions and courts (their holders, routes and customs). It comes from where a person has been: the
+   household or school that raised them, offices held, campaigns served, voyages made, years lived in a place. It
+   grows with use at a rate set by reasoning, fades without use, and is capped by what was there to learn: nobody
+   learns gunnery where no one casts guns (§5.7). When a person moves, their knowledge moves with them, which is how
+   much practice actually spread. A councillor's estimate is as good as their knowledge of the field and the place,
+   and can be confidently wrong outside it (pillar 4, §7).
+3. **Ties.** A graph between persons and bodies: kinship and marriage, fosterage and schooling, patronage and
+   service, debt, oath, shared campaigns, friendship and feud. Each tie carries its history of promises kept and
+   broken (the court's commitments, `court.md`). Ties decide who hears what and how soon, who vouches for whom, who
+   is offered an office and who can call on men or money that are not their own. Power in the period lay as much in
+   position between families as in any one person's talent (Padgett and Ansell 1993 on the Medici; Kettering 1986
+   on patrons, brokers and clients in France).
+
+What follows from it:
+
+- **It answers the design test directly.** "Who can actually deliver" is holdings and ties. "What have they heard" is
+  knowledge and the reports that reach them through ties.
+- **It keeps pillar 8.** A clever king with no knowledge of accounts and no treasurer he can trust does badly; an
+  ordinary one who inherits a working exchequer and his father's clients does well. The weight of a person still
+  scales with how personal the rule is (§5.8).
+- **Aptitudes are not shown as numbers.** The court learns what a person is from their record, as contemporaries did:
+  offices held and how they ended, battles, debts paid, what their former masters say. Knowledge is more visible
+  (a man who has served ten years at the exchequer knows accounts). The interface shows the record and an estimate
+  with its source.
+- **Upbringing becomes a decision.** Where an heir is fostered, who tutors him and whether he is sent on campaign or
+  to a law school changes what he knows and whom he knows at twenty. So does a regency.
+- **Cost.** Only tracked characters carry this (a few thousand). Kin ties are read from the family record; other ties
+  are created by events (service, office, marriage, loan, campaign) and capped per person. A dozen small numbers
+  for knowledge.
+- **Migration.** First compute knowledge from the careers the game already records and show it beside the present
+  skills without changing any result. Then move each use of a skill (elective choice, regents, commanders, the
+  loyalty and finance terms that structures route through personalness) to the fact it stands for. The three
+  skills go when nothing reads them.
+
+Research and design: `docs/research/persons_and_networks.md`, `docs/design/persons.md` (to be written; the sources
+above are the starting list, to be checked there).
+
+### 5.13 Where a realm ends: lines, marches and open country (proposal)
+
+The map gives every realm an edge drawn with the same line. In 1337 a line existed only where land was dense and
+valuable enough that someone had walked it. In settled country the boundary was known village by village: which
+parish paid tithe where, which manor owed suit to which court, with stones, streams and sworn perambulations. In
+forest, mountain, steppe and desert, realms ended in zones. Authority there was a fort, a patrol, a tribute visit in
+season, a claim on a map that nobody could enforce, and often two such claims at once. When France and Spain divided
+the Cerdanya in 1659–60 they did it by listing villages; stones were set along a line only in 1868 (Sahlins 1989).
+Siam and its neighbours shared tributaries without any bounded edge until European surveyors demanded one
+(Thongchai 1994). Russia and the Qing first agreed a line at Nerchinsk in 1689, after both had posts on the Amur
+(Perdue 2005).
+
+The game should not store a border type. Whether an edge is a line or a zone comes out of other systems.
+
+1. **A line is drawn when it is worth a dispute.** Boundaries are defined when quarrels over taxable things
+   (fields, pasture, woods, mills, tolls, mines) are frequent enough that the holders on each side pay to settle
+   them, and when there is a court, register or treaty to record the result. Both follow from density, land value
+   and the reach of justice (§5.9). A demarcation is a dated record with its parties: a treaty clause, a judged
+   boundary, a survey. Where there is none, the edge is customary or unclaimed, and the two sides may each count the
+   same valley. A known boundary is not a tidy one: dense country was full of enclaves, shared lordships and
+   villages owing different things to different lords, and trading those for one continuous line was a project of
+   the 1600s and 1700s (France and the Austrian Netherlands exchanged enclaves by treaty in 1769 and 1779).
+2. **In open country, control is presence.** The start ledger already separates possession, revenue, justice, force,
+   religion and market (`state.md`), and grip already spreads from seats (§5.2). In thinly peopled land those
+   channels reach only as far as posts do: a fort, a garrison town, a customs house, a mission, a colony of
+   soldier-settlers, the radius a patrol can ride and return. Beyond them people pay when visited, pay two lords, or
+   pay none, and move away when the demand rises (Scott 2009). Ownership on the map is then a claim; what a ruler
+   receives depends on presence. Claims can overlap and can be empty. The 1337 gazetteers already mark places
+   as ownerless; the rules should let them stay so.
+3. **A post is a bad investment and a good position.** Its account in money is nearly always negative: pay, food
+   carried over distance at the campaign system's costs, men lost to sickness and desertion, against a little
+   tribute or toll. Strabo made the same reckoning for Britain: the tribute would not cover the garrison (4.5.3).
+   Qing Xinjiang was paid for with silver from the interior provinces (Millward 1998), and the Habsburg border in
+   Croatia by the estates of Inner Austria (Rothenberg 1960). What a post buys is position, and the game must
+   compute it from things that happen, not from a prestige score:
+   - warning time and fewer losses to raids in the settled land behind it;
+   - a pass, ford or strait held, which changes the route to the capital (§5.11);
+   - a supplied base that shortens the next campaign's line, and denies the same to a rival;
+   - protection for a trade route, for settlers, or for a tributary who will otherwise change patron;
+   - a presence that later bargaining recognises as a claim.
+   An empire that holds a march at a loss is making a defensible choice when those terms are large, and wasting
+   money when they are not. The treasurer and the marshal will disagree about it in council (§5.10).
+4. **The edge moves with people.** When numbers press on land, settlers follow protection into the march; the
+   march fills; disputes multiply; lines get drawn and the posts move forward or become towns. Muscovy's fortified
+   lines went south this way through the 1500s and 1600s, with service-men settled along them and the land behind
+   filling up (Davies 2007; Khodarkovsky 2002). After a plague or a lost war the reverse happens: marginal land is
+   left, posts are withdrawn, and a line lapses into a zone. So the kind of edge follows density, protection and
+   courts: global causes (climate, plague), regional ones (a steppe neighbour, a rival power) and local ones (a
+   pass, a mine).
+5. **Zones and lines make different diplomacy.** An open zone lets two powers coexist without a quarrel, and a raid
+   across it is ordinary business between border people. Once a mine, a route or settlers make the zone valuable,
+   the overlapping claims become specific disputes, and a boundary commission is one of the things a peace can buy
+   (§5.10). Across a drawn line a raid is a legible breach by a named party.
+6. **Steppe and farmland meet at an economic limit, not a wall.** The frontier between intensive farming and
+   pastoral land sits where the return on farming falls below its cost of defence and transport (Lattimore 1940);
+   walls and garrison lines were expensive choices made after trade and tribute arrangements failed (Waldron 1990).
+   Frontiers were zones of exchange as much as of defence (Whittaker 1994, against the reading of Roman frontiers as
+   a planned perimeter in Luttwak 1976). The hordes, markets and campaign systems should produce that limit.
+
+What it replaces: the assumption that every province has one owner with full rights up to a line; a colonisation
+timer; a fort's abstract zone of control. What it needs: claims as records separate from ownership; presence per
+channel from posts as well as seats; raids with losses that a post can reduce; the settlement system moving people
+into protected land; demarcation as a clause in a settlement. On the map, a drawn line where one is recorded, a
+fading wash where the edge is customary, and nothing where no one rules.
+
+Paired tests: the same march with and without a fort (raid losses, warning days, the next campaign's reach, the
+post's cash account); density raised on both sides of a customary edge (disputes, then a recorded line); a plague
+behind a held march (withdrawal, lapse); two claimants and one tributary people (who is paid, and what changes it).
+
+Research and design: `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` (to be written; the
+sources above are the starting list, to be checked there).
 
 ---
 
@@ -538,14 +777,20 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
   not fun (pillar 6): if it doesn't hold up against the history, rework the model.
 
 ### Phase 5: Diplomacy (4–6 weeks)
-- Opinion, alliances with calls to arms, truces, coalitions against aggressive expanders. (Subjects move to
-  Phase 6, because they are high-autonomy lords: D10.)
-- AI diplomatic evaluation that shows its **reasons** ("Will accept: +20 shared rival, −15 distance").
+- Claims, disputes, truces, marriages, guarantees, alliances and calls to arms. A league needs a shared
+  aim and members willing to contribute. Members can seek separate terms.
+- Show whose interests are at stake, what a court has heard, and which concession could change its answer (§5.10).
+- Log conquest prospects beside current declarations: purpose, campaign bottleneck, likely settlement, receipts,
+  holding requirements and cheaper alternatives. Do not change the war decision until the forecast is calibrated (§5.11).
 
 ### Phase 6: Depth layer A: people and authority (10–16 weeks)
+- Replace the Earth start's generic local proxies with the historical governance ledger: resolve every province's
+  holder and channel-specific arrangement from title, region and jurisdiction records; materialise towns, church
+  lands, orders and governorates in their own systems; publish read/inferred/fallback coverage. Generated worlds keep
+  realm-type grammar.
 - Lords in full (D10, D11, §5.1), building on the Phase 4b prototype: holdings, privileges, loyalty with
   reasons, levies and hired companies, castles, private wars, policy reach, defection, conquest that keeps
-  local lords, vassal states as high-autonomy lords.
+  local lords, homage with specific rights and duties.
 - Estates and privileges. Building ownership (D9): lords, the church and towns take their buildings' profits
   and build new ones through the same commands as the player. Wages and living standards feed satisfaction.
 - Grip spreading from each holder's seats, with the crown's share set by obligation and compliance (§5.2);
@@ -575,8 +820,8 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
   decisions with conditions, costs and effects (no event chains, pillar 7).
 
 ### Phase 8: Content (open-ended)
-- Final map (historical 1337 or a fictional world), countries, characters, events, balance passes using
-  headless runs (watch for runaway "blob" countries and economic collapse).
+- Refine the historical map, countries, characters and starting ties. Compare headless runs on both maps
+  for durable expansion, fragmentation, economic collapse and recovery.
 
 ### Phase 9: Polish and release
 - UI/UX overhaul, terrain art, map labels, audio and music, tutorial, performance profiling, modding docs,
@@ -589,16 +834,29 @@ scope after every phase.
 
 ## 7. AI approach
 
-- **Utility-based scoring**, not scripted behaviour trees. Each option (war target, building, alliance)
-  gets a score from weighted factors, and personalities are different weights.
-- **Four layers**:
-  - **Strategic:** monthly and staggered. Picks rivals, war targets and the budget split.
-  - **Operational:** daily, cheap. Assigns armies to defend, siege or hunt, and plans paths.
-  - **Diplomatic:** answers proposals. Always produces a readable list of reasons.
-  - **Lords:** monthly and staggered, and whenever asked. Each lord weighs loyalty to its liege against the
-    alternatives, whether to back a war, which objective to follow, when to go home and what to build, with
-    the same kind of reasons list.
-- Use headless AI-only games as your main balance and regression tool from Phase 4 onward.
+**One set of rules for every court.** The player supplies the crown's priorities and decisions. Elsewhere
+a small C# planner does that job. Each office, lord or body decides for itself when its information, rights
+or resources matter. Only the people involved in a question need to deliberate. A court costs nothing in
+model tokens, including in a 400-year observer run.
+
+- **Initiative.** A creditor calls in a debt, a town petitions to reopen trade, a lord offers service for a
+  grant. A councillor can bring the ruler a proposal that serves their own house. Offices and assets give
+  people options. Temperament colours how they choose among them (§5.8).
+- **Authority.** The crown can act in person within its rights (D11), name a delegate, set a limit and
+  reserve a decision. A chancellor can promise only what the mandate covers. The lord who must deliver can
+  still refuse. Use the same command checks for a player, AI ruler and delegate.
+- **Knowledge.** Give each decision maker dated reports and the commitments they know of. Local action
+  continues under standing instructions while dispatches travel. Explain the advice from those reports.
+  Keep hidden interests and the true state available for observer diagnostics.
+- **Choice.** Compare a few feasible offers with doing nothing or continuing the present course. Use the
+  actor's own interests (§5.8), binding consents, available funds and due dates. Save the bargains made.
+  Their performance changes who will extend credit, serve or trust the envoy next time.
+- **War.** Review a war when a claim, threat, petition or opportunity supplies a concrete objective and sponsor.
+  Compare whether each objective can be taken, kept and paid for under several forms of rule. Geography limits
+  the campaign, institutions determine delivery, and the ledger identifies who gains and pays (§5.11).
+- **Time.** Keep daily operations local and cheap. Stagger strategic reviews, and reconsider a live question
+  when a relevant report, offer, succession or deadline arrives. Only the player's court needs dialogue and
+  detailed presentation. [Court design and cost comparison](docs/design/court.md).
 
 ---
 
@@ -608,8 +866,18 @@ This genre is largely UI. Budget for it from the start.
 
 - **MVP screens:** top bar, province panel, country panel, army panel, war/peace dialog, map-mode bar,
   notifications/outliner, main menu, country select, save/load.
-- **Tooltips everywhere**, nested (hover a term inside a tooltip to get another tooltip) once the
-  basics work.
+- **The realm's business** shows the proposal, competing advice, authority to sign, when a reply is due and
+  who will carry it out. Keep the original estimate alongside what was delivered. A standing instruction
+  handles routine cases. Bring exceptions back to the ruler.
+- **The war council** shows the purpose, promised forces, route and season bottleneck, first cash failure,
+  intended settlement, first-year and ten-year flows, supporters and opponents, and what could change their advice.
+- **The settlement view** keeps occupation, sovereignty and government separate. For each acquired region it shows
+  who holds the forts, collects each due, keeps the register, judges, consents, supplies troops and guarantees local
+  law, plus the time, cost and opposition to changing that arrangement. It never shows an integration percentage.
+- **The local-government view** uses the same rows in 1337 and after a conquest: current holder and delivery chain,
+  the dated source of starting facts, later acts that changed them, current net receipts and burdens, and previews of
+  who gains, loses, supports or can obstruct each targeted reform.
+- **Nested tooltips** show the terms of an agreement separately from the court's forecast of compliance.
 - Build a small set of reusable widgets early: stat row with breakdown tooltip, sortable table,
   icon+value, modal dialog. Every panel then becomes a composition of these.
 - Write UI theme constants (fonts, colors, spacing) in one place so the art pass later is a reskin,
@@ -620,9 +888,25 @@ This genre is largely UI. Budget for it from the start.
 ## 9. Testing and tooling
 
 - **Unit tests** for formulas (combat, income, pop growth, modifier stacking).
-- **Determinism test** (Phase 2 onward).
+- **Determinism test** (Phase 2 onward). Save during negotiations and resume to the same outcome.
+- **Paired tests.** Keep borders fixed and change a toll. Keep the toll fixed and change the title. Give a
+  councillor kin on one side, then remove their authority. Check which decisions change and why (§5.10).
+- **Conquest tests.** Change one route, local ally, fleet, fort, privilege, creditor or religious policy at a time.
+  Check that feasibility, delivery or return changes for the named reason, while splitting the same land into more
+  provinces changes nothing (§5.11).
+- **Consolidation tests.** A transfer preserves every institution not named in its terms. Direct seizure initially
+  produces less regular revenue and more enforcement work than confirmed local rule; only staffed, funded projects can
+  reverse that result. Tax collection can devolve while military command centralises, and both survive save/load.
 - **Soak test:** a headless 200–400 year AI-only run on every significant change. Fail on
   exceptions and on invariant violations (negative pops, provinces without an owner…).
+- **Divergences are diagnosed, not patched.** When a run departs from the record, do not turn a constant until the
+  number fits or add a rule whose purpose is the missing outcome. Decompose the aggregate by cause, place and
+  decade; ask what is missing or mis-set at each scale (the household and holding, the region's markets, routes and
+  disease pool, the world's bullion, climate and long trades); name the mechanism history gives, with its source;
+  change the mechanism in the system that owns it. A composite problem (a population that never recovers, a map
+  that never moves, a state that never grows) may need several systems before the progression looks reasonable at
+  all, and a row left out of range is better than one brought into range by a compensating error. The first
+  full-span run and its diagnosis: `docs/reviews/long_run_400y.md`.
 - **Stats dump:** the headless runner writes yearly CSVs (country sizes, treasuries, wars) so you
   can chart balance over time.
 - **Historical plausibility runs:** observer games checked against the period: how often lords change sides
@@ -642,7 +926,7 @@ This genre is largely UI. Budget for it from the start.
 | Performance collapses as depth grows | Data-oriented arrays, staggered AI, aggregated pops, profile each phase against the 5k-province stress map. |
 | Determinism breaks silently | Hash test in CI from Phase 2; ban `Dictionary` iteration and `DateTime.Now`/unseeded RNG inside `/sim`. |
 | Map content is a slog | Fictional test map until systems are solid; a validator script; draw over public-domain geography. |
-| Snowballing and balance | Headless runs + CSV stats; coalitions, overextension and weak grip over distant conquests (§5.2) as built-in brakes. |
+| Conquests accumulate too easily or the map stagnates | Trace campaign bottlenecks, settlement form, receipts, holding costs, obligations, reversals and survival through succession. Compare both worlds and several seeds. Investigate which interests and bargains made growth possible or impossible (§§5.10–5.11). |
 | The jobs economy is hard to balance and hard for the AI to read | Build it in steps (D5). Log employment, wages and estate investment in the yearly CSVs. Give the AI simple signals (unfilled jobs, unemployed pops, profit per building) instead of making it model the whole economy. |
 | Lords make the realm hard to read, or betrayal feels arbitrary | Loyalty always shows its breakdown; warning signs come before a defection; the player has visible levers (grants, patronage, marriages, offices). Tune in observer games. |
 | The simulation drifts from history (lords too obedient, crowns centralising too fast or all the same way) | Realism is the test (pillar 6). Check observer runs against the period (§9) and the reading list, and tune toward the history, not toward comfort. |
@@ -657,16 +941,24 @@ Game mechanics in a genre are fair to build on. The specific expression of anoth
   pause, map modes, estates as a historical concept), and your own names, art, UI and data.
 - **Don't:** use Paradox's names or branding ("Europa Universalis", their logos), extract or copy their
   map/province files, icons, art, music, text or data tables, or copy their UI layout pixel for pixel.
-- Give mechanics your own terminology and your own twist. This also helps with the "hook" in §1.
+- Do not blindly copy mechanics. Reason about mechanics that would help reach our goals instead. This also helps with the "hook" in §1.
 
 ---
 
 ## 12. Next steps
 
-1. Read this and decide **D1–D8** (or accept the recommendations).
-2. Write the one-line hook and pillars (§1).
-3. Then: **Phase 0** scaffolding and the **Phase 1** map prototype. This is the best first build,
-   because the map rendering is the riskiest tech and the most motivating thing to see working.
+Test the court and diplomacy proposal (§5.10, §7) in four steps.
+
+1. Separate starting claims from actual transfers. Check the opening diplomatic assessments on Earth.
+2. Show two councillors' advice on one existing peace offer alongside the current decision. Check the
+   estimates against subsequent receipts and costs without changing the simulation.
+3. Give the envoy a limited mandate and let a local holder bargain. Follow the settlement to its first
+   payment. Apply the same rules to AI courts, then test how affected outsiders respond.
+4. Compare the new decisions with the old ones on both maps before retiring the shortcuts. See the
+   [experiment and acceptance tests](docs/design/court.md).
+5. In parallel, log one [conquest prospect](docs/design/conquest.md) beside every current war target. First replace
+   gross population with controllable receipts and campaign bottlenecks; add alternative forms of rule only after
+   the shadow forecast explains the cases the current decision misses.
 
 ---
 
