@@ -11,6 +11,8 @@ using Sim.Stats;
 /// 25, 50 and 100 years after the plague took hold, each against the year before; and the world's serfdom, wage laws
 /// and manor policies. Options: --years (default 110), --seed, --kill &lt;share&gt; --at &lt;year&gt; (a plague made by hand: the
 /// great plague is kept away and the share of every province dies on 1 January of that year).
+/// It also keeps a population account by cause, region and decade (Account below): births and deaths by cause,
+/// migration in and out, so a fall or a rise can be traced to the system that makes it.
 /// </summary>
 static class WagesReport
 {
@@ -57,6 +59,7 @@ static class WagesReport
             world[year] = Measure(sim, Enumerable.Range(0, sim.Map.Count).ToArray());
         }
         Sample();
+        var account = new Account(sim);
         for (int i = 0; i < years * 365; i++)
         {
             if (kill > 0 && sim.Date.Year == at && sim.Date.Month == 1 && sim.Date.Day == 1 && arrival < 0)
@@ -66,7 +69,7 @@ static class WagesReport
                 Console.WriteLine($"{kill * 100:F0}% of everyone died on 1 January {at}.");
             }
             sim.Tick();
-            if (sim.Date.IsFirstOfMonth) clock.Check(sim);
+            if (sim.Date.IsFirstOfMonth) { clock.Check(sim); account.Month(); }
             if (arrival < 0 && clock.Day >= 0) arrival = new Date(clock.Day).Year;
             if (sim.Date.IsFirstOfYear) Sample();
         }
@@ -88,6 +91,7 @@ static class WagesReport
         var policies = ws.Lords.Where((l, i) => i < sim.State.Realm.Lords.Count && sim.State.Realm.Lords[i].Alive).GroupBy(l => l.Policy)
             .Select(g => $"{Simulation.PolicyName(g.Key).ToLowerInvariant()} {g.Count()}");
         Console.WriteLine($"Now: {laws} wage laws ({justices} with justices); lords' manors: {string.Join(", ", policies)}.");
+        account.Print();
         return 0;
     }
 
@@ -126,5 +130,128 @@ static class WagesReport
             r.SerfN += pop;
         }
         return r;
+    }
+
+    /// <summary>
+    /// The population account: each month's change in every province split by cause, summed by region (the realm type
+    /// of the province's owner at the start) and decade. The growth terms are read from the rules after the month's
+    /// update (the hunger and jobs it used, the people it acted on), so they are exact to within the month's own
+    /// change; epidemics have no hook here and are what is left (with war's deaths in battle, which take no pops).
+    /// Columns, a year per 1,000 people: natural (the net base rate under crowding, with pop_growth modifiers such as
+    /// occupation), births that follow living standards, deaths of chronic want, the unemployed's fewer births, births
+    /// lost to hunger, deaths of hunger, migration in and out, epidemics and other (by difference); then food at a
+    /// normal yield a head against the normal ration, and the share of province-years in famine.
+    /// </summary>
+    sealed class Account
+    {
+        const int Natural = 0, Living = 1, Want = 2, Unemployed = 3, FamineBirths = 4, FamineDeaths = 5, In = 6, Out = 7, Other = 8, N = 9;
+        static readonly string[] Names = { "natural", "living", "want", "unempl", "f.births", "f.deaths", "mig.in", "mig.out", "epid+oth" };
+        readonly Simulation sim;
+        readonly int[] region;
+        readonly List<string> regions = new();
+        readonly double[] last, moved;
+        // [region][decade] -> sums
+        readonly Dictionary<(int Region, int Decade), double[]> flows = new();
+        readonly Dictionary<(int Region, int Decade), double[]> extra = new(); // person-years, start pop, end pop, food a head × years, famine years, harvest years
+
+        public Account(Simulation sim)
+        {
+            this.sim = sim;
+            int n = sim.Map.Count;
+            region = new int[n];
+            last = new double[n];
+            moved = new double[n];
+            for (int p = 0; p < n; p++)
+            {
+                var ps = sim.State.Provinces[p];
+                string name = ps.Owner >= 0 ? sim.RealmType(ps.Owner).Id : "unowned";
+                int r = regions.IndexOf(name);
+                if (r < 0) { r = regions.Count; regions.Add(name); }
+                region[p] = r;
+                last[p] = sim.TotalPop(p);
+            }
+            sim.WagesMigrated = (from, to, k) => { moved[from] -= k; moved[to] += k; Flow(from, Out, -k); Flow(to, In, k); };
+        }
+
+        int Decade => sim.Date.Year / 10 * 10;
+
+        double[] Get(Dictionary<(int, int), double[]> d, int p, int len)
+        {
+            var key = (region[p], Decade);
+            if (!d.TryGetValue(key, out var v)) d[key] = v = new double[len];
+            return v;
+        }
+
+        void Flow(int p, int k, double x) => Get(flows, p, N)[k] += x;
+
+        /// <summary>After the tick that ran the month's update.</summary>
+        public void Month()
+        {
+            var D = sim.D;
+            bool harvestYear = sim.Date.Month == 1;
+            for (int p = 0; p < sim.Map.Count; p++)
+            {
+                if (sim.Map.Provinces[p].Sea) continue;
+                var ps = sim.State.Provinces[p];
+                double pop = sim.TotalPop(p);
+                var e = Get(extra, p, 6);
+                if (e[1] == 0) e[1] = last[p] > 0 ? last[p] : 1e-12; // start of the decade (the first month seen)
+                e[0] += pop / 12;
+                if (ps.Pops.Count > 0)
+                {
+                    var j = sim.Jobs(p);
+                    double hunger = ps.Hunger;
+                    double[] f = Get(flows, p, N);
+                    double sum = 0;
+                    foreach (var g in ps.Pops)
+                    {
+                        double rate = sim.PopGrowthRate(p, g);
+                        double size = g.Size / (1 + rate / 12); // the people the month's rate acted on
+                        var (births, want) = sim.LivingGrowthTerms(p, g);
+                        double un = j.UnemployedShare(g.Class), unemployed = un > 0 ? D.GrowthUnemployment * un : 0;
+                        double fb = hunger > 0 ? D.FamineFertility * hunger : 0, fd = hunger > 0 ? -sim.FamineDeathRate(g, hunger) : 0;
+                        double natural = rate - births - want - unemployed - fb - fd;
+                        double m = size / 12;
+                        f[Natural] += natural * m; f[Living] += births * m; f[Want] += want * m;
+                        f[Unemployed] += unemployed * m; f[FamineBirths] += fb * m; f[FamineDeaths] += fd * m;
+                        sum += rate * m;
+                    }
+                    f[Other] += pop - last[p] - sum - moved[p];
+                    if (harvestYear && pop > 0)
+                    {
+                        e[3] += ps.NormalHarvest / Math.Max(1e-9, sim.FoodNeed(p));
+                        e[5] += 1;
+                        if (ps.FamineDeathsLastYear > 0 && ps.FamineDeathsLastYear > 1e-4 * pop) e[4] += 1;
+                    }
+                }
+                else Get(flows, p, N)[Other] += pop - last[p] - moved[p];
+                e[2] = pop;
+                last[p] = pop;
+                moved[p] = 0;
+            }
+        }
+
+        public void Print()
+        {
+            Console.WriteLine();
+            Console.WriteLine("Population account, a year per 1,000 people (regions: the owner's realm type at the start). food: normal");
+            Console.WriteLine("harvest a head against the normal ration; famine: share of province-years with deaths of hunger.");
+            for (int r = 0; r < regions.Count; r++)
+            {
+                var keys = flows.Keys.Where(k => k.Region == r).Select(k => k.Decade).Distinct().OrderBy(x => x).ToList();
+                if (keys.Count == 0) continue;
+                Console.WriteLine($"  {regions[r]}");
+                Console.WriteLine("    decade   people  " + string.Join(" ", Names.Select(x => $"{x,8}")) + "     net   food  famine");
+                foreach (int d in keys)
+                {
+                    var f = flows[(r, d)];
+                    var e = extra.TryGetValue((r, d), out var x) ? x : new double[6];
+                    double py = Math.Max(1e-9, e[0]);
+                    double net = f.Sum();
+                    Console.WriteLine($"    {d}s {e[1] / 1000,7:F2}M  " + string.Join(" ", f.Select(v => $"{v / py * 1000,8:F1}")) +
+                                      $" {net / py * 1000,7:F1} {(e[5] > 0 ? e[3] / e[5] : 0),6:F2} {(e[5] > 0 ? e[4] / e[5] : 0),6:P0}");
+                }
+            }
+        }
     }
 }

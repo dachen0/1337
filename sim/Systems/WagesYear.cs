@@ -84,20 +84,33 @@ public sealed partial class Simulation
     double WagesGrowth(int p, PopGroup g, Breakdown? b)
     {
         if (!WagesOn) return 0;
+        var (births, want) = LivingGrowthTerms(p, g);
         double wr = LivingStandard(p, g.Class);
-        if (wr <= 0) return 0;
-        double v = 0;
-        double l = Math.Log(wr / D.WelfareReference);
-        double births = Math.Clamp(D.WelfareBirths * l, -D.WelfareBirthsCap, D.WelfareBirthsCap);
-        if (Math.Abs(births) > 1e-6) { v += births; b?.Add($"Living standard {Breakdown.Num(wr, 2)}: {(births > 0 ? "more" : "fewer")} births", births); }
-        if (wr < 1 && D.WantDeaths != 0)
-        {
-            double want = -D.WantDeaths * (1 - wr);
-            v += want;
-            b?.Add($"Chronic want ({Breakdown.Num(wr, 2)} of the bare-bones basket)", want);
-        }
-        return v;
+        if (Math.Abs(births) > 1e-6) b?.Add($"Living standard {Breakdown.Num(wr, 2)}: {(births > 0 ? "more" : "fewer")} births", births);
+        if (want != 0) b?.Add($"Chronic want ({Breakdown.Num(wr, 2)} of the bare-bones basket)", want);
+        return births + want;
     }
+
+    /// <summary>
+    /// The two yearly growth terms living standards add to a pop group (wages_enabled): births that follow the
+    /// two-year welfare ratio, and deaths from chronic want below the bare-bones line (negative). For the population
+    /// account in reports; both are zero with wages off.
+    /// </summary>
+    public (double Births, double Want) LivingGrowthTerms(int p, PopGroup g)
+    {
+        if (!WagesOn || p < 0) return (0, 0);
+        double wr = LivingStandard(p, g.Class);
+        if (wr <= 0) return (0, 0);
+        double births = Math.Clamp(D.WelfareBirths * Math.Log(wr / D.WelfareReference), -D.WelfareBirthsCap, D.WelfareBirthsCap);
+        double want = wr < 1 ? -D.WantDeaths * (1 - wr) : 0;
+        return (births, want);
+    }
+
+    /// <summary>
+    /// For reports only (the CLI's population account), never state: called with (from, to, thousands) for each move
+    /// of people between provinces that wages makes.
+    /// </summary>
+    public Action<int, int, double>? WagesMigrated;
 
     // ------------------------------------------------------------------ the year
 
@@ -375,6 +388,7 @@ public sealed partial class Simulation
             double f = total > cap && total > 0 ? flow * cap / total : flow;
             if (f <= 1e-6 || size <= 0) continue;
             MovePeople(from, to, c, f / size);
+            WagesMigrated?.Invoke(from, to, f);
             w.Flight[from] += f * w.Serfdom[from];
             if (State.Provinces[from].Owner >= 0) Ledger.Track("migrants", f, State.Provinces[from].Owner);
         }
