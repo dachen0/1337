@@ -919,3 +919,35 @@ should take itineraries from links that carried goods (or `SailedLinks`), not fr
 Pacific are still placeholder realms, so Greenland, Tonga, Hawaii, Aotearoa, Chincha and Cusco are answered by the
 realm holding their seat, a stand-in that the check marks.
 
+
+## 16. KW1: what needs which grade
+
+Behind `known_world_orders` (off; it needs `known_world_enabled`). Every order, AI target choice and diplomatic
+proposal in the code (17 December) that names a province, a court or a sea, with where the choice is made and the
+grade the actor's court must hold (§1.3). A court is known as well as the best-known of its lands; a land neighbour is
+always charted (regular contact). The grades are data (`known_world_need_*`).
+
+| Action | Who and where the choice is made | Names | Needs | Filtered at |
+|---|---|---|---|---|
+| Declare war | player `DeclareWarCmd`; AI `Ai.ConsiderWar` over `WarCandidates` (land neighbours, then sea neighbours within `sea_neighbour_days`); backing a claimant to a foreign throne (`CannotJoinThroneWar`, `SuccessionRisings.ThroneWarMonth`) | court | report | `Diplomacy.CannotDeclareWar` (one test serves all three) |
+| Join an ally's war | player `AnswerCallCmd`; AI `Ai.AnswerCalls` | the enemy's leader | report | `Commands.DoAnswerCall` (accepting); `Ai.AnswerCalls` (an AI that does not know the enemy declines) |
+| Propose an alliance | player `ProposeAllianceCmd`; AI `Ai.Diplomacy` over neighbours and second neighbours | court | itinerary (an envoy) | `Relations.CannotProposeAlliance` |
+| Guarantee a realm; ask for a guarantee | player `GuaranteeCmd`, `RequestGuaranteeCmd`; AI asks land neighbours only | court | itinerary (an envoy) | `Commands.DoGuarantee`, `Commands.DoRequestGuarantee` |
+| Embargo | player `SetEmbargoCmd`; AI `MarketsPolicy.AiConsiderTrade` over its trade partners | court | report | `MarketsPolicy.CannotSetEmbargo`; the AI's target loop |
+| Found a post | player `FoundPostCmd`; AI `Founding.AiConsiderFounding` | province | report | `Founding.KnowsOf` (frontiers' seam) |
+| A tie with a people | ties (`agent/orders-ties`): `TiesStart.TieKnows`, which asks `KnowsOf` | province | report | `Founding.KnowsOf` |
+| March | player `MoveArmyCmd`; AI `Ai.Operational`'s targets | province | itinerary, or the army's own ground (its province and the next) | `Commands.DoMove`; `Ai.Operational`'s candidate loop |
+| A contingent's objective | player `SetObjectiveCmd` | province | itinerary, or the army's ground | `Musters.CannotSetObjective` |
+| Sail | player `MoveFleetCmd`; AI `AiSea.PlanExpedition`'s targets and raid targets | sea zone, coast | itinerary (a pilot), or the fleet's zone and the next | `SeaFleets.CannotMoveFleet`; `AiSea.PlanExpedition` and the raid's target loop |
+| Land from a fleet | `DisembarkCmd` | province | none: the fleet stands off that coast | — |
+| Peace, truce, resuming, disputes | `OfferPeaceCmd`, `RespondPeaceCmd`, `OfferTruceCmd`, `ResumeWarCmd`; `Ai.HandlePeace`, `AiDisputes` | the enemy | none: a war is a tie (report of the enemy's seat) | — |
+| Renounce homage, absorb a subject, break an alliance | `RenounceHomageCmd`, `AbsorbSubjectCmd`, `BreakAllianceCmd` | a tie | none: known through the tie | — |
+| Marriage | `Characters.FindMatch` | same realm or a land neighbour | none: always charted | — |
+| Court commitments, bargains read | `Commitments`, `CourtStep4.StakeIn` | parties and stakeholders | none: all tied | — |
+| Recruit, build, buy grain, grants, masters, patents, staples, tolls, arresting and building ships | their commands | own provinces | none: own land is charted | — |
+| Borrow | `BorrowCmd` | a lender's home | none in KW1: lenders come to the court | — |
+| Trade between markets | the markets' links and flows (`Markets*.cs`; the sea passages' work) | not a court's order | the carriers' itinerary | not filtered here: measured; the sea passages ask `Knows` at their named place |
+| Threats, fears, strength read | `Relations.Threats`, `CommonThreat`, `Strength` | courts | not filtered in KW1 | `KnownRealm(court, realm)` gives grade and age for the war-motives design |
+
+A refusal for the player says what is known and what is needed ("We have a report of Mali (news of 1335, from
+Majorcan merchants at Alexandria): an itinerary is needed to send an envoy"); the AI's candidate is passed over.
