@@ -29,13 +29,12 @@ public sealed partial class Simulation
 
     sealed class RoadMonth
     {
-        public int Month = -1;
+        public long Stamp = long.MinValue;
         public readonly List<(int[] Provinces, double[] Days, double Loads)> Routes = new();
         public readonly Dictionary<int, List<(int Route, int Pos)>> At = new();
         public readonly Dictionary<int, double> LoadsThrough = new();
-        public readonly Dictionary<int, TroddenLink[]> Cache = new();
+        public readonly Dictionary<int, List<Trodden>> Cache = new();
     }
-    readonly record struct TroddenLink(int Province, float Days, double Cumulative);
 
     RoadMonth roads = new();
     int[]? townParent; float[]? townParentDays; MarketNet? townTreeFor;
@@ -95,9 +94,9 @@ public sealed partial class Simulation
     /// <summary>Last month's overland loads laid along the roads they take (rebuilt once a month).</summary>
     RoadMonth RoadsThisMonth()
     {
-        int month = State.Day / 30;
-        if (roads.Month == month) return roads;
-        roads = new RoadMonth { Month = month };
+        long stamp = FlowsStamp();
+        if (roads.Stamp == stamp) return roads;
+        roads = new RoadMonth { Stamp = stamp };
         if (!MarketsOn || State.Markets is not { } ms) return roads;
         var net = Net();
         if (net.Links.Length == 0) return roads;
@@ -170,23 +169,6 @@ public sealed partial class Simulation
         return w.Select(kv => new Trodden(kv.Key, days[kv.Key], kv.Value)).ToList();
     }
 
-    TroddenLink[] RoadLinks(int from)
-    {
-        var r = RoadsThisMonth();
-        if (r.Cache.TryGetValue(from, out var c)) return c;
-        var list = TroddenLinks(from);
-        double decay = Math.Max(0.1, Data.DiseaseDefines.TroddenDecayDays), cum = 0;
-        var res = new TroddenLink[list.Count];
-        for (int k = 0; k < res.Length; k++)
-        {
-            // Parties stop where there is trade: a caravan's halts are its towns, not the empty country between them.
-            cum += list[k].Weight * Math.Exp(-list[k].Days / decay) * (TradePop(list[k].Province) + 0.01);
-            res[k] = new TroddenLink(list[k].Province, (float)list[k].Days, cum);
-        }
-        r.Cache[from] = res;
-        return res;
-    }
-
     /// <summary>Parties on the road from an infected province this day: they carry it to somewhere on a loaded route.</summary>
     void SendTravellers(int from, int d, DiseaseDef def, double infectedShare, double dt)
     {
@@ -195,11 +177,21 @@ public sealed partial class Simulation
         int parties = Poisson(def.LandTraffic * infectedShare * loads * dt / 30.0);
         for (int v = 0; v < parties; v++)
         {
-            var links = RoadLinks(from);
-            if (links.Length == 0) return;
-            double rr = DRng.NextDouble() * links[^1].Cumulative;
-            int lo = 0, hi = links.Length - 1;
-            while (lo < hi) { int mid = (lo + hi) >> 1; if (links[mid].Cumulative > rr) hi = mid; else lo = mid + 1; }
+            var r = RoadsThisMonth();
+            if (!r.Cache.TryGetValue(from, out var links)) r.Cache[from] = links = TroddenLinks(from);
+            if (links.Count == 0) return;
+            // Weighted by the loads, the days on the road and where there is trade to stop for (a caravan's halts are its
+            // towns). The trade is read now, not cached: it changes by the day and a cache would differ after a load.
+            double decay = Math.Max(0.1, Data.DiseaseDefines.TroddenDecayDays), total = 0;
+            var cum = new double[links.Count];
+            for (int k = 0; k < cum.Length; k++)
+            {
+                total += links[k].Weight * Math.Exp(-links[k].Days / decay) * (TradePop(links[k].Province) + 0.01);
+                cum[k] = total;
+            }
+            double rr = DRng.NextDouble() * total;
+            int lo = 0, hi = cum.Length - 1;
+            while (lo < hi) { int mid = (lo + hi) >> 1; if (cum[mid] > rr) hi = mid; else lo = mid + 1; }
             var pick = links[lo];
             if (!DRng.Chance(Math.Exp(-pick.Days / Math.Max(0.1, def.VoyageSurvivalDays)))) continue;
             Schedule(State.Day + Math.Max(1, (int)Math.Ceiling(pick.Days)), EventKind.DiseaseCaravan, pick.Province, d + 256 * from);
