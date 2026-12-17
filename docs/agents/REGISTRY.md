@@ -77,14 +77,14 @@ Consequences recorded here so they are not forgotten:
 | MN2 | implement | Money, resumed under PLAN §5.14 (owner's direction of 16 December): merge `realism` into money v1; the money account (coin made from nothing and paid to no one, by cause); the ledger core and the closed purse behind `ledger_enabled` | `agent/money` | running: v1 and the account presented at 573d130 but `main` had moved (six conflicts; armies and know-how add flows the account must book): re-merging; the ledger design is in `money.md` (bb645d5); step 3 follows |
 | WD1 | research + design | Wealth, inheritance, guilds, firms, credit and a price on every good and service (PLAN §5.14) → `docs/research/wealth_and_enterprise.md`, `docs/design/wealth.md`; no code | `agent/wealth-design` | merged (2d330b3); plan §5.14 follows it (c637f0e); first build stage W1 (pop wealth by holding band, payments through markets, arrears and village credit) waits for money to close the purse |
 | PD1 | research + design | Production (PLAN §5.15, owner's direction): one production function for each line of work with named arguments; works as capital; hands, draught, technique, incentives, culture as data → `docs/research/production_and_works.md`, `docs/design/production.md`; no code | `agent/production-design` | merged (245cd01); plan §5.15 follows it (8491465); first build stage P1 (crops by farming system) waits for settlement v1 |
-| E3b–f | research (data) | Stage-2 gazetteers resumed in worktrees (`agent/gaz-<region>`, files in `worlds/earth/src/<region>/`): india merged (f55d9cb; tags SIN and ODR); china, seasia and northeast running; africa_south and the inner Asia review queued | `agent/gaz-*` | running |
+| E3b–f | research (data) | Stage-2 gazetteers resumed in worktrees (`agent/gaz-<region>`, files in `worlds/earth/src/<region>/`): india merged (f55d9cb; tags SIN and ODR); seasia merged (cb914d5); china, northeast and africa_south running; the inner Asia review and a reconciliation pass (cross-region open points; `resources_1337.json` from the `NOTES.md` tables) queued | `agent/gaz-*` | running |
 | K1 | implement | Know-how: last merge with `realism` (resumed after the reboot; six conflicts), plus seams for persons (depth of practice by field), disease (quarantine as a practice) and frontiers (surveying) | `agent/technique` | merged (b010043) |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
 | C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | reported; merging `main` again (know-how and armies landed first); golden hashes to be retaken once on the final tree (no off position) |
 | B2 | implement | Armies by source (resumed) | `agent/armies` | merged (f3d110f) |
 
-**Queue, in order as slots free:** the africa_south gazetteer and the inner Asia review (E3, GR5: resume from `out/tmp/<region>_work`); the stage-3 gazetteers (E5: north_america, mesoamerica, south_america, oceania); production P1, crops by farming system (after settlement v1 merges); wealth W1, pop wealth by holding band (after money's ledger core); court step 4 and persons stage 2 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
+**Queue, in order as slots free:** the stage-3 gazetteers (E5: north_america, mesoamerica, south_america, oceania); production P1, crops by farming system (after settlement v1 merges); wealth W1, pop wealth by holding band (after money's ledger core); court step 4 and persons stage 2 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
 battles (B1), long-run harness (LR2), help (U3), modding (MD1), church (D1), towns (D2), assemblies (C3), money
 (N1), justice (J1), hordes (H1), risings (R1), earth stage 2 map (E4), the five stage-2 gazetteers and the inner
 Asia review (E3, GR5). Then, from the plan: court step 3 (a bounded mandate; a confirmed privilege survives
@@ -206,6 +206,14 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **agent/gaz-seasia → main (cb914d5): data at rest.** 72 polities (68 circle, Đại Việt bureaucratic, 3 tribal),
+  1,222 places, 21 lordships, 208 regions, 19.8M people, 28 works, 32 war and tie records; money by polity, 60
+  goods by place of origin, 33 deposits and crops by region in `NOTES.md`. Samudera-Pasai is SMP (PAS was in use);
+  five other tags renamed by the same rule. The present Earth world is unchanged. **Open for the reconciliation
+  pass:** Möng Mao, Sipsongpanna, the Wa hills and Taiwan placed here (check against china); the Kale–Manipur
+  border (india); New Guinea's interior, the Bismarcks and Micronesia left to oceania. **Schema:** `earth.md` now
+  defines `resources_1337.json` (deposits, goods of origin, crops, money) and fields on `works`; india's and
+  seasia's `NOTES.md` tables are to be converted by the reconciliation pass.
 - **Golden tests: one place for a new system's switch (coordinator).** `WorldFixture.LaterOff` holds the
   off-switches of the default-on systems later than the pins (know-how, armies); every pinned test appends it.
   Three merges in a row conflicted on those lines; the agents' brief now says to add a switch there only.

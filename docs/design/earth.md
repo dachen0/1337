@@ -122,6 +122,34 @@ tributary's crown title a vassal title.
 Each region also writes `NOTES.md`: sources, what is uncertain, and judgement calls (for example how a contested
 area is assigned).
 
+## Resources file (added 16 December 2026; optional, one per region)
+
+Three gazetteers found the same gap: nothing in the schema carries deposits, goods of origin, crops or what passed
+as money, and all three wrote them as tables in `NOTES.md`. They matter now (PLAN §5.14: mines are the only source
+of new coin; §5.15: crops and works are what output is made of), so they get a file a program can read:
+`worlds/earth/src/<region>/resources_1337.json`, one object with four arrays. Every record has `"source"`: read,
+second hand, memory or estimate.
+
+- `deposits`: `{ "name", "lat", "lon", "kind": "gold|silver|copper|tin|iron|lead|salt|gems|pearls|…", "worked":
+  true|false|"unknown" (on 1 January 1337), "known": true|false (false: nobody had found it; it can be found),
+  "holder": TAG or people or null, "note" }`. The money design's ore fields (`money.md`, "The ledger", L10) are
+  built from these; a field that was not known in 1337 is on the map and unknown.
+- `goods`: `{ "good", "place" or "region", "note" }` for goods that came from particular places (cloves, nutmeg,
+  pepper, sandalwood, camphor, frankincense, amber, furs, cowries).
+- `crops`: `{ "region", "staples": [...], "animals": [...], "farming": "<system id from production.md §2>"?,
+  "note" }`: what was grown and kept there in 1337. Crops and animals not yet arrived are absent, and arrive only
+  when carried.
+- `money`: `{ "polity" or "region", "means": ["silver_coin", "gold_coin", "copper_cash", "paper", "cowries",
+  "cloth", "salt", "cacao", "silver_by_weight", "gold_dust", …], "mints": [place names], "note" }`. A region with
+  no coin says so; the ledger then opens its markets with none.
+
+`works` records in `regions_1337.json` carry a `place` (name or coordinates), a `kind` (`dyke`, `canal`,
+`irrigation`, `tank`, `terraces`, `reservoir`, `harbour`, `wall`), a `state` and a note, and are the starting
+works of the production design (§4).
+
+The India and South-East Asia gazetteers hold these as tables in their `NOTES.md` ("For money and production");
+a reconciliation pass converts them.
+
 ## Regions
 
 - **west**: British Isles, France, the Low Countries, Iberia.
