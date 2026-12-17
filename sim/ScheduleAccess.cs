@@ -258,8 +258,9 @@ public static class Declared
             }),
         new("day:events"),
         new("day:disease",
-            Reads: "Armies Army Assemblies Characters Chronicle Core Country Diplomacy Disease Family Game Harvest "
-            + "Markets Military Money PopGroup Province Realm Sea Settlement Structures Technique Wages Wealth",
+            Reads: "Armies Army Assemblies Characters Chronicle Climate Core Country Diplomacy Disease Family Game "
+            + "Harvest Markets Military Money PopGroup Province Realm Sea Settlement Structures Technique Wages "
+            + "Wealth",
             Writes: "Armies Army Chronicle Disease Family Money PopGroup Realm Technique Wealth",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
             Unread: "Armies Army Characters Chronicle Core Country Diplomacy Disease Family Game Harvest Military "
@@ -267,6 +268,7 @@ public static class Declared
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Climate", Meant, "ClimateState.Winter, Summer, Slow and the rest of the climate year, through the carrier's window (CarrierWindow > SeasonAnomaly, DiseaseCarrier.cs): a yearly figure, held; it turns on the first day of the harvest month, so on that one day disease sees the old year's anomaly, as movement does; an artefact of the order, which stage 2 (climate first) removes"),
                 new("Markets", Meant, "LinkFlow.Amount: the month's flows, held; disease's roads rebuild when they change (DiseaseTrodden.cs:97)"),
                 new("Settlement", Meant, "SettlementState.Arable, Pasture: land stocks set once a year after the harvest (stated in the schedule)"),
                 new("Wages", Meant, "WagesState.Living: the month's standard, held"),
@@ -557,8 +559,8 @@ public static class Declared
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
             Unread: "Characters Chronicle Core Country Diplomacy Disease Game Military Province Realm"),
         new("event:DiseaseIntroduction",
-            Reads: "Assemblies Characters Chronicle Core Country Diplomacy Disease Finance Game Harvest Military "
-            + "PopGroup Province Realm Settlement Structures Technique Wages",
+            Reads: "Assemblies Characters Chronicle Climate Core Country Diplomacy Disease Finance Game Harvest "
+            + "Military PopGroup Province Realm Settlement Structures Technique Wages",
             Writes: "Chronicle Disease Realm",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
             Unread: "Characters Chronicle Core Country Diplomacy Disease Game Harvest Military PopGroup Province "
@@ -566,13 +568,14 @@ public static class Declared
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Climate", Meant, "ClimateState.Winter, Summer, Slow and the rest of the climate year, through the carrier's window when a disease is seeded (Seed > SplitSeed > CarrierSeedAllowed > CarrierWindow): a yearly figure, held; on the day it turns (the first of the harvest month) the old year's; an artefact of the order, which stage 2 removes"),
                 new("Finance", Meant, "CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades"),
                 new("Settlement", Meant, "SettlementState.Arable, Pasture: land stocks set once a year after the harvest (stated in the schedule)"),
                 new("Wages", Meant, "WagesState.Living: the month's standard, held"),
             }),
         new("event:DiseaseVoyage",
-            Reads: "Assemblies Characters Core Country Diplomacy Disease Finance Game Harvest PopGroup Province "
-            + "Realm Settlement Structures Technique Wages",
+            Reads: "Assemblies Characters Climate Core Country Diplomacy Disease Finance Game Harvest PopGroup "
+            + "Province Realm Settlement Structures Technique Wages",
             Writes: "Disease Realm",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
             Unread: "Characters Core Country Diplomacy Disease Game Harvest PopGroup Province Realm Structures "
@@ -580,17 +583,19 @@ public static class Declared
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
+                new("Climate", Meant, "ClimateState.Winter, Summer, Slow and the rest of the climate year, through the carrier's window when a disease is seeded (Seed > SplitSeed > CarrierSeedAllowed > CarrierWindow): a yearly figure, held; on the day it turns (the first of the harvest month) the old year's; an artefact of the order, which stage 2 removes"),
                 new("Finance", Meant, "CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades"),
                 new("Settlement", Meant, "SettlementState.Arable, Pasture: land stocks set once a year after the harvest (stated in the schedule)"),
                 new("Wages", Meant, "WagesState.Living: the month's standard, held"),
             }),
         new("event:DiseaseCaravan",
-            Reads: "Core Disease Game Harvest PopGroup Province Realm Settlement Wages",
+            Reads: "Climate Core Disease Game Harvest PopGroup Province Realm Settlement Wages",
             Writes: "Disease",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream" },
             Unread: "Core Disease Game Harvest PopGroup Province Realm",
             Lags: new Lag[]
             {
+                new("Climate", Meant, "ClimateState.Winter, Summer, Slow and the rest of the climate year, through the carrier's window when a disease is seeded (Seed > SplitSeed > CarrierSeedAllowed > CarrierWindow): a yearly figure, held; on the day it turns (the first of the harvest month) the old year's; an artefact of the order, which stage 2 removes"),
                 new("Settlement", Meant, "SettlementState.Arable, Pasture: land stocks set once a year after the harvest (stated in the schedule)"),
                 new("Wages", Meant, "WagesState.Living: the month's standard, held"),
             }),

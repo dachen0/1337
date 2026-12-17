@@ -32,6 +32,43 @@ sealed class DiseaseStats
     readonly int[,] struckByYear = new int[8, 40];
     readonly Dictionary<(int, int), double> peakShare = new();   // (disease, province) -> highest share infectious seen
 
+    /// <summary>The regions of the first-wave table (by position; the literature's regions, rough boxes of latitude and longitude).</summary>
+    static readonly string[] Regions = { "Europe", "Near East", "North Africa", "Central Asia", "China", "India", "South-East Asia", "Africa south of the Sahara", "Islands and the rest" };
+
+    string RegionOf(int p)
+    {
+        var pd = sim.Map.Provinces[p];
+        if (!sim.Map.HasCoordinates || pd.Lat == null || pd.Lon == null) return Regions[^1];
+        double la = pd.Lat.Value, lo = pd.Lon.Value;
+        if (lo < -30 || lo > 150 && la < 20) return Regions[^1];
+        if (la >= 36 && lo >= -12 && lo < 45 && la <= 72) return "Europe";
+        if (la >= 23 && la < 38 && lo >= -20 && lo <= 36) return "North Africa";
+        if (la >= 12 && la < 42 && lo >= 26 && lo < 63) return "Near East";
+        if (la >= 36 && lo >= 45 && lo < 93 || la >= 42 && lo >= 93 && lo < 120 || la >= 56 && lo >= 45) return "Central Asia";
+        if (la >= 6 && la < 36 && lo >= 63 && lo < 93) return "India";
+        if (la >= 18 && lo >= 93 && lo <= 150) return "China";
+        if (la >= -11 && la < 23 && lo >= 93 && lo < 141) return "South-East Asia";
+        if (la >= -36 && la < 23 && lo >= -20 && lo <= 52) return "Africa south of the Sahara";
+        return Regions[^1];
+    }
+
+    /// <summary>The first wave's toll by region, beside what the literature gives (written in docs/research/epidemics.md).</summary>
+    string RegionTollReport(int d, List<Rec> first, IList<double> pop0)
+    {
+        var sb = new StringBuilder("  first wave by region (people at arrival, struck provinces, dead as a share of the region's people):\n");
+        foreach (var r in Regions)
+        {
+            var ps = Enumerable.Range(0, sim.Map.Count).Where(p => pop0[p] > 0 && RegionOf(p) == r).ToList();
+            if (ps.Count == 0) continue;
+            double people = ps.Sum(p => pop0[p]);
+            var set = ps.ToHashSet();
+            var rec = first.Where(x => set.Contains(x.Province)).ToList();
+            double dead = rec.Sum(x => x.Deaths);
+            sb.AppendLine($"    {r,-28} {people / 1000,7:F1}M people, {rec.Count,5} of {ps.Count,5} provinces struck, {dead / 1000,7:F2}M dead = {dead / people * 100,5:F1}%");
+        }
+        return sb.ToString();
+    }
+
     string Continent(int p)
     {
         var pd = sim.Map.Provinces[p];
@@ -181,6 +218,26 @@ sealed class DiseaseStats
         return sb.ToString();
     }
 
+    /// <summary>What a land province's town and country can feed of a carrier, by percentile, at the start and at the end.</summary>
+    string CarrierFeedLine(string when)
+    {
+        var sb = new StringBuilder();
+        for (int d = 0; d < sim.Data.Diseases.Count; d++)
+        {
+            if (sim.Data.Diseases[d].CarrierR0 <= 0) continue;
+            var land = Enumerable.Range(0, sim.Map.Count).Where(p => !sim.Map.Provinces[p].Sea && sim.TotalPop(p) > 0).ToList();
+            string Pct(Func<int, double> f)
+            {
+                var v = land.Select(f).OrderBy(x => x).ToArray();
+                return $"p10 {v[v.Length / 10]:F2}, p25 {v[v.Length / 4]:F2}, median {v[v.Length / 2]:F2}, p75 {v[v.Length * 3 / 4]:F2}, p90 {v[v.Length * 9 / 10]:F2}";
+            }
+            sb.AppendLine($"  carrier feed of the {sim.Data.Diseases[d].Name} {when}: {land.Count} provinces; town {Pct(p => sim.CarrierFeedNow(d, p).Town)}; country {Pct(p => sim.CarrierFeedNow(d, p).Country)}; town people (thousands) {Pct(p => sim.CarrierFeedNow(d, p).TownPeople)}");
+        }
+        return sb.ToString();
+    }
+
+    string startFeed = "";
+
     public DiseaseStats(Simulation sim)
     {
         this.sim = sim;
@@ -190,6 +247,7 @@ sealed class DiseaseStats
         popAtArrival = new double[nd][];
         for (int d = 0; d < nd; d++) { firstStart[d] = Enumerable.Repeat(-1, n).ToArray(); }
         sim.OutbreakObserver = Observe;
+        startFeed = CarrierFeedLine("at the start");
     }
 
     void Observe(Outbreak o, OutbreakPhase phase)
@@ -357,6 +415,7 @@ sealed class DiseaseStats
                 sb.AppendLine($"  first wave: {firstDeaths / 1000:F2}M dead = {firstDeaths / land * 100:F1}% of the land's people at arrival " +
                               $"({first.Count} provinces struck of {pop0.Count(x => x > 0)})");
                 sb.Append(TownCountryReport(d, first, recs));
+                sb.Append(RegionTollReport(d, first, pop0));
                 var tolls = Enumerable.Range(0, sim.Map.Count).Where(p => pop0[p] > 0)
                     .Select(p => (Pop: pop0[p], Toll: first.FirstOrDefault(r => r.Province == p) is { } r ? r.Deaths / r.Pop0 : 0.0))
                     .OrderBy(x => x.Toll).ToList();
@@ -501,6 +560,7 @@ sealed class DiseaseStats
             sb.AppendLine($"Disease system time: mean {msByYear.Values.Sum(v => v.Ms) / msByYear.Values.Sum(v => v.Days):F3} ms/day; " +
                           $"worst year {worst.Key}: {worst.Value.Ms / worst.Value.Days:F3} ms/day");
         }
+        sb.AppendLine(); sb.Append(startFeed); sb.Append(CarrierFeedLine("at the end"));
         sb.Append(ContinentReport());
         sb.Append(PortsReport());
         sb.Append(FrontReport());

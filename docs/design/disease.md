@@ -615,3 +615,55 @@ its people are not immune, so it is struck again as soon as births have refilled
 the town. The cause is the town's crowding at the cap (`density_max`) with nothing in the model that rations a town's returns
 other than people (no rat stock, no quarantine learning in the town itself): stage 1's and stage 2's numbers, not the split's.
 Not patched.
+
+### The carrier (disease6, December 2026; `disease_carrier_enabled`, default off, mod `disease_carrier_on`; research: epidemics.md "The carrier")
+
+**Off at merge (17 December).** Four seeds of a hundred years on the generated world, carrier on against off: the first
+wave kills 14% where it killed 44% (evidence 35 to 60%), a place's wave lasts 2.8 months where it lasted 5.7 (4 to 12),
+the sickness returns every 4.6 years where it returned every 8.5 (5 to 15), and seventeen rows that were within the
+evidence leave it, the wages and rents after the plague among them. On the globe the spread is at the pace of the
+sources and Africa south of the Sahara is spared, which the crowd model could not do. So the carrier stays in the
+code and off until its toll is right; what it lacks is taken up in the next stage (the routes beside the carrier).
+
+**What.** A disease may name a carrier in data (`carrier_r0` above 0: an animal host or a vector, the model does not say
+which; none for the other diseases). Each province has, per disease, a stock in its town and in its country
+(`DiseaseState.CarrierTown/CarrierCountry`, a share of a full stock, saved only for a disease with a carrier and made at
+the first carried outbreak, so start hashes are unchanged). What feeds it caps the stock: the town's people against
+`carrier_town_feed_people` (housing), the country's ploughed land against `carrier_country_feed_arable` (stored grain; read
+from `Settlement.Arable`, not from the production stores, which are off by default). In a carried outbreak
+(`OutbreakSplit.Carried`, with `TownQ`/`CountryQ`, the infected share of a full stock) the carriers grow by `carrier_r0`
+times the weather's window while under their stock, die within `carrier_days` and so take the stock down, and the stock
+recovers over `carrier_recovery_years` after the outbreak leaves the place. People are infected by the carriers of their part
+(`carrier_exposure`), and infected people infect carriers back (`carrier_from_people`). Arrivals are gated by the carrier
+(R0 x window of the month in the place at least one; a stock of at least 0.02), not by the crowd. The window is the month's
+mean temperature of the place (`MonthTemp` plus this year's anomaly) against `carrier_window_c`: nothing at or under the
+first value or at or over the last, one over R0 at the second and fourth, one at the third. Roads carry it with named loads:
+`carrier_by` weights goods (and "people") in the monthly road loads (`RoadMonth.CarriedThrough`), instead of every load.
+A disease without a carrier takes none of these paths, and the proof is a test: a world with every `carrier_r0` 0 and the
+same world with the switch off have the same state hash after an outbreak (DiseaseCarrierTests).
+
+**`[fit]` values I own, before and after.** Before (disease5): `town_density_per_km2` 10000, `country_used_share` 0.5,
+`town_country_contact` 0.3, `land_traffic`, `trodden_decay_days`, `coastal_*`. None of these was touched. The carrier adds:
+sourced: `carrier_r0` 1.7 (Dean et al. 2018, 1.5 to 1.9), `carrier_days` 5.2 (Dean's infectious period), `carrier_window_c`
+(Krauer et al. 2021), `carrier_recovery_years` 10 (Keeling and Gilligan's decade between human epidemics). `[fit]` (no source):
+`carrier_exposure` 0.22, `carrier_from_people` 1.0, `carrier_seed` 0.005, `carrier_town_feed_people` 2,
+`carrier_country_feed_arable` 0.25, and the weights in `carrier_by` (grain 1, wool 0.5, people 0.25). Eight values without
+a source, against the two (R0 and days) the crowd model had for the same job; the research could not give the rest.
+
+**What it did (measured, rebuilt globe 30 years seeds 1 and 2; the first wave; the off arm is the disease5 run).**
+See the table in the report; in short: the first wave's toll fell from 39 per cent of the world's people to 19 to 21; the
+sweep, which took 1.9 years from 1 to 90 per cent, now takes 7 to 20 years to reach half of the people and never reaches
+all of them (72 to 75 per cent by the end); Africa south of the Sahara (0.1 per cent) and South-East Asia (3 per cent)
+are nearly spared, as the evidence allows; **China and India are still struck as hard as Europe** (25 to 30 per cent
+against 26 to 27), which the evidence does not carry. What would fix that is not in this research: nothing I read gives a
+per-place reason why the carrier could not live in India or China in the fourteenth century (Sussman's case is that
+there is no evidence of the epidemic there, not that the climate forbids it), so no place-specific term was added; a world
+file could name regions the arrival does not reach (`arrival_regions` already names where it enters) but that would be a
+fit to the answer.
+
+Stage-1 Earth, 200 years, seed 1 (carrier on against the disease5 run): first wave 31.1M dead = 24 per cent of the people
+(51.1M, 38.5 per cent); 50 per cent of the people reached after 3.3 years (0.8); Africa south of the Sahara 5 of 661 provinces,
+0.1 per cent; Europe 28 per cent, North Africa 25, India 25, Near East 12. **Returns and the long run did not improve**:
+plague deaths per 1,000 a year 9.7 (1357 to 1436) and 6.6 (1437 to 1536) against 7.5 and 7.3 before; a province's
+recurrence median 4 to 5 years. The carrier slows the first wave and thins its reach, but later outbreaks still start by
+neighbour, road and ship contact in every place whose stock has recovered; the gate is a stock of at least 0.02, which a stock recovering a tenth of its gap a year reaches in a few months, so it does not hold a place against a return. A gate at a share of a full stock would, but its value would be a fit to the interval, which I did not do.
