@@ -17,6 +17,12 @@
 //   weight              chance of the type when types are drawn
 //   assembly            kind of assembly whose consent extraordinary taxes need (common/assemblies "kinds"); none in
 //                       household realms, whose crowns raise the war rate of dues without asking (docs/design/assemblies.md §1)
+//   serfdom             wages (docs/design/wages.md): share of the land held in villeinage at the start (England 0.4:
+//                       Campbell 2005, 40% of land on lay manors; lower in France, where most villeinage had been
+//                       commuted by 1300; higher where lords held courts and the crown was far, and under household
+//                       crowns whose grant-holders coerced as a class: Mamluk Egypt, Borsch 2005) [unverified beyond England]
+//   bind_peasants       lords may bind their peasants to the soil where the crown's grip at their seat is weak (the
+//                       second serfdom east of the Elbe: Brenner; Piotrków 1496)
 {
   "fragmented": {
     "name": "Fragmented realm",
@@ -25,7 +31,7 @@
     "owed_share": 0.04, "war_owed_share": 0.15, "war_tax_consent": true, "hereditary": true, "levy_service_days": 40,
     "base_loyalty": -22, "base_compliance": 0.7,
     "privileges": ["high_justice", "castles", "exemption", "retainers", "immunity"],
-    "weight": 0.25, "assembly": "diet"
+    "weight": 0.25, "serfdom": 0.45, "bind_peasants": true, "assembly": "diet"
   },
   "feudal": {
     "name": "Feudal kingdom",
@@ -34,7 +40,7 @@
     "owed_share": 0.05, "war_owed_share": 0.20, "war_tax_consent": true, "hereditary": true, "levy_service_days": 40,
     "base_loyalty": -8, "base_compliance": 0.75,
     "privileges": ["high_justice", "castles", "retainers"],
-    "weight": 0.35, "assembly": "estates_general"
+    "weight": 0.35, "serfdom": 0.3, "bind_peasants": false, "assembly": "estates_general"
   },
   "parliamentary": {
     "name": "Parliamentary kingdom",
@@ -43,7 +49,7 @@
     "owed_share": 0.065, "war_owed_share": 0.25, "war_tax_consent": true, "hereditary": true, "levy_service_days": 40,
     "base_loyalty": 2, "base_compliance": 0.85,
     "privileges": ["retainers"],
-    "weight": 0.2, "assembly": "parliament"
+    "weight": 0.2, "serfdom": 0.4, "bind_peasants": false, "assembly": "parliament"
   },
   "household": {
     "name": "Household realm",
@@ -52,6 +58,6 @@
     "owed_share": 0.04, "war_owed_share": 0.10, "war_tax_consent": false, "hereditary": false, "levy_service_days": 90,
     "base_loyalty": 8, "base_compliance": 0.9,
     "privileges": [],
-    "weight": 0.2
+    "weight": 0.2, "serfdom": 0.6, "bind_peasants": false
   }
 }

@@ -40,6 +40,25 @@ public sealed class WorldFixture
         return m;
     }
 
+    GameData? dataNoWages, dataNoMarketsNoWages;
+
+    /// <summary>The same world with wages off (wages_enabled false): jobs v1's output and the realm's fixed rent share.</summary>
+    public GameData DataNoWages => dataNoWages ??= GameData.Load(WithDefines(Source, "{ \"wages_enabled\": false }"));
+
+    /// <summary>DataNoMarkets with wages off too: the world the golden hashes were taken from, before wages.</summary>
+    public GameData DataNoMarketsNoWages => dataNoMarketsNoWages ??= GameData.Load(WithDefines(Source,
+        "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false }"));
+
+    GameData? dataNoMarketsNoWagesNoAssemblies, dataNoAssembliesNoClimateNoWages;
+
+    /// <summary>DataNoMarketsNoWages with assemblies off too (the markets golden hashes predate both).</summary>
+    public GameData DataNoMarketsNoWagesNoAssemblies => dataNoMarketsNoWagesNoAssemblies ??= GameData.Load(WithFile(WithDefines(Source,
+        "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff));
+
+    /// <summary>Assemblies, the climate over time and wages off: the world of realism's climate-off golden hashes.</summary>
+    public GameData DataNoAssembliesNoClimateNoWages => dataNoAssembliesNoClimateNoWages ??= GameData.Load(WithFile(WithDefines(Source,
+        "{ \"climate_enabled\": false, \"wages_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff));
+
     /// <summary>The source with one more defines file merged last.</summary>
     public static MemoryDataSource WithDefines(IDataSource src, string json)
     {

@@ -341,6 +341,13 @@ public sealed partial class Simulation
         heads.Clear();
         var ps = State.Provinces[p];
         foreach (var g in ps.Pops) heads[g.Class] += g.Size;
+        if (WagesOn)
+        {
+            // What each class makes in the wages division (Wages.cs), the base its grants are assessed on and paid from.
+            var d = Division(p);
+            for (int i = 0; i < output.Length && i < d.Made.Length; i++) output[i] = d.Made[i];
+            return;
+        }
         var j = Jobs(p);
         Span<double> sat = stackalloc double[output.Length];
         SatisfactionFactors(p, sat);
@@ -440,10 +447,36 @@ public sealed partial class Simulation
         return c < burdenByCountry.Length && burdenByCountry[c] is { } arr && cls < arr.Length ? arr[cls] : 0;
     }
 
-    /// <summary>Called from <c>SatisfactionTarget</c>: extraordinary taxes weigh on the classes that pay them, where they are collected.</summary>
-    double AssemblySatisfaction(int c, int cls, int p, Breakdown? b)
+    /// <summary>
+    /// Gold a month a class pays in a province to the grants and levies being collected there (gross), given what it
+    /// makes and its size (thousands). Wages' division takes it out of what the class keeps.
+    /// </summary>
+    public double GrantTakenFrom(int p, int cls, double made, double size)
     {
         if (!AssembliesOn) return 0;
+        var ps = State.Provinces[p];
+        int c = ps.Owner;
+        if (c < 0 || ps.Controller != c) return 0;
+        var grants = GrantsBeingCollected(c);
+        if (grants.Count == 0) return 0;
+        double month = 0;
+        foreach (var g in grants)
+        {
+            if (g.Ended || cls >= g.Rates.Length || g.Rates[cls] <= 0) continue;
+            bool perHead = Data.Assemblies.Forms.TryGet(g.Form, out var f) && f.PerHead;
+            month += g.Rates[cls] * (perHead ? size : made);
+        }
+        return month;
+    }
+
+    /// <summary>
+    /// Called from <c>SatisfactionTarget</c>: extraordinary taxes weigh on the classes that pay them, where they are
+    /// collected. With wages on, the money is out of what they keep (<see cref="GrantTakenFrom"/>) and its weight is the
+    /// living standard's: no term here.
+    /// </summary>
+    double AssemblySatisfaction(int c, int cls, int p, Breakdown? b)
+    {
+        if (!AssembliesOn || WagesOn) return 0;
         double v = ClassTaxBurden(c, cls);
         if (v <= 0 || State.Provinces[p].Controller != c) return 0;
         double s = -Math.Min(AR.TaxSatisfactionCap, AR.TaxSatisfaction * v);

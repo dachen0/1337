@@ -29,8 +29,8 @@ public class ClimateChangeTests
     }
 
     GameData? off, zonal;
-    // Assemblies (which came later) are off too, so this is the world the golden hashes were taken from.
-    GameData Off => off ??= Load("""{ "climate_enabled": false }""", assembliesOff: true);
+    // Wages and assemblies (which came later) are off too, so this is the world the golden hashes were taken from.
+    GameData Off => off ??= Load("""{ "climate_enabled": false, "wages_enabled": false }""", assembliesOff: true);
 
     /// <summary>
     /// The test world with a geography in which every province has the zonal climate of its latitude (sea level, 700 mm

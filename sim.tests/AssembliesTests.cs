@@ -59,10 +59,10 @@ public class AssembliesTests
     [Fact]
     public void HashUnchangedWithAssembliesOff()
     {
-        // Golden hashes of the test world (seed 3) with assemblies and the climate over time off: the same values as
+        // Golden hashes of the test world (seed 3) with assemblies, the climate over time and wages off: the same values as
         // realism's own HashUnchangedWithClimateOff (realism a3c4e79, after the map identity fix), so the code with
         // assemblies off leaves realism's state untouched.
-        var sim = Simulation.NewGame(w.DataNoAssembliesNoClimate, 3);
+        var sim = Simulation.NewGame(w.DataNoAssembliesNoClimateNoWages, 3);
         Assert.False(sim.AssembliesOn);
         Assert.Null(sim.State.Assemblies);
         sim.State.Version = 7; // pinned, so that a later format bump alone does not change the hashes
@@ -223,6 +223,20 @@ public class AssembliesTests
         int p = sim.ProvincesOf(c).First(x => sim.State.Provinces[x].Controller == c);
         Assert.True(sim.TaxBurden(p, burghers) > 0);
         Assert.True(sim.ClassTaxBurden(c, burghers) > 0);
+        // Paid out of what the classes keep in the wages division: the grant lowers their welfare ratio there.
+        Assert.True(sim.WagesOn);
+        var d = sim.Division(p);
+        Assert.True(d.Grant > 0);
+        double paid = sim.GrantTakenFrom(p, burghers, d.Made[burghers], d.Size[burghers]);
+        Assert.True(paid > 0);
+        Assert.Equal(d.Output, d.Labour + d.Holder + d.Crown + d.Tithe, 6);
+        double withGrant = sim.WelfareRatio(p, burghers), peasantsWith = sim.WelfareRatio(p, peasants);
+        foreach (var x in sim.State.Assemblies!.Grants) x.Ended = true;
+        var free = sim.Division(p);
+        Assert.Equal(0, free.Grant);
+        Assert.True(free.Welfare[burghers] > withGrant && free.Welfare[peasants] > peasantsWith);
+        Assert.Equal(free.Kept[burghers] - paid, d.Kept[burghers], 6);
+        foreach (var x in sim.State.Assemblies!.Grants) x.Ended = false;
         Assert.Equal(sim.LastGrantDay(c), sim.AssemblyOf(c)!.LastGrant);
         Assert.Empty(sim.CheckInvariants());
         _ = before;

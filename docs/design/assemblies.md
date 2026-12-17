@@ -229,7 +229,10 @@ realism's.
   (`Kind`, `Since`, `Until`, `Session`) as commitments.
 - **Grants** are collected monthly over their months from the named classes of the named provinces at
   `efficiency_base + efficiency_depth × depth` (× grip for royal receivers, × compliance for lords); appropriated grants
-  stop at the peace. A grant is a row of state.md's collection chain (`Grant`: channel, collector, rates, consent,
+  stop at the peace. With wages on, the base is what each class makes in the wages division, and what it pays comes
+  out of what it keeps there (`Division(p).Grant`, part of the crown's take), so a grant lowers the payers' welfare
+  ratio and living standard; the separate satisfaction term for extraordinary taxes is then off. A grant is a row of
+  state.md's collection chain (`Grant`: channel, collector, rates, consent,
   last gross and net).
 - **Without consent** (`LevyWithoutConsentCmd`): half the yield (placeholder, unverified), "Taxed without consent" on
   every lord × (1 + 2·depth), lenders' premium, the risings' new-tax term ×1.5, a grievance.

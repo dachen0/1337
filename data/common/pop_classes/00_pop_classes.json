@@ -7,13 +7,18 @@
 // weights between classes matter: a new game scales each good so that the world's demand equals its supply at base
 // prices. Food is the harvest's (food_normal_ration) and is not listed. Lords want wine, cloth and spices; peasants
 // salt, a little cloth and wool to spin at home; burghers' crafts use materials and wool.
+// Wages (docs/design/wages.md): pays_rent: the class pays the holder rent on the land it works and dues on its other
+// output (the commons); wage_earner: part of it works for hire (servants, labourers, journeymen), so a wage law caps
+// its pay.
 {
   "nobles":   { "color": "#8e5bb5", "manpower": 0,  "growth": -0.001, "fallback": null, "famine_vulnerability": 0.15,
                 "demand": { "salt": 2, "wine": 12, "materials": 6, "wool": 0.5, "cloth": 12, "luxuries": 10 } },
   "clergy":   { "color": "#e1c86a", "manpower": 0,  "growth": -0.001, "fallback": null, "famine_vulnerability": 0.4,
                 "demand": { "salt": 1.5, "wine": 6, "materials": 3, "wool": 0.5, "cloth": 5, "luxuries": 3 } },
   "burghers": { "color": "#4e86c4", "manpower": 10, "growth": 0.001,  "fallback": "peasants", "famine_vulnerability": 1.2,
+                "pays_rent": true, "wage_earner": true,
                 "demand": { "salt": 1.2, "wine": 2, "materials": 4, "wool": 1.5, "cloth": 2, "luxuries": 0.6 } },
   "peasants": { "color": "#7a9a4a", "manpower": 60, "growth": 0.0,    "fallback": null, "famine_vulnerability": 1.0,
+                "pays_rent": true, "wage_earner": true,
                 "demand": { "salt": 1, "wine": 0.15, "materials": 0.6, "wool": 0.5, "cloth": 0.2 } }
 }

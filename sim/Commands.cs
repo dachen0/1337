@@ -112,6 +112,7 @@ public sealed partial class Simulation
             SeaCommand sc => SeaOn ? DoSea(sc) : CommandResult.Fail("The sea is off (sea_enabled)"),
             RealmCommand r => DoRealm(r),
             AssemblyCommand a => DoAssembly(a),
+            WagesCommand w => DoWages(w),
             SuccessionCommand s => DoSuccession(s),
             _ => CommandResult.Fail("Unknown command"),
         };

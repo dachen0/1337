@@ -33,6 +33,7 @@ try
         "frontiers" => FrontierReport.Command(opts, LoadData, root),
         "counsel" => CounselReport.Command(opts, LoadData),
         "prospects" => ProspectReport.Command(opts, LoadData),
+        "wages" => WagesReport.Command(opts, LoadData), // wages: the arc after the plague (WagesReport.cs)
         _ => Help(),
     };
 }
@@ -91,6 +92,8 @@ int Help()
 
           markets  [--years 0] [--seed 1] [--market <town id or name>] [--probe embargo]: one market in full after a run
                    (prices with their reasons, links, flows); --probe embargo runs the wool-embargo experiment.
+          wages    [--years 110] [--seed 1] [--kill 0.4 --at 1347]: the arc after the plague for a feudal and a household
+                   realm (real income, rent a holding, lords' income, output a head, people at 0/10/25/50/100 years).
 
           assemblies [--years 30] [--seed 1] [--country TAG] [--save file.json]: sittings, grants, refusals and depth by realm
                    type each decade; the deepest and most withered assemblies; a session for a war in full (answers, reasons,
