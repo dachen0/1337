@@ -44,7 +44,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>A unit's coin price on a trade link (Markets.cs's hook): none where either end is coinless (settled in goods, L9).</summary>
-    internal double TradeUnitSilver(int a, int b, double silver) => (MarketCoinless(a) || MarketCoinless(b)) ? 0 : silver;
+    internal double TradeUnitSilver(int a, int b, double silver) => (MarketBarters(a) || MarketBarters(b)) ? 0 : silver;
 
     /// <summary>
     /// At the first month's pass, right after the coin is set to what trade needs (CalibrateMoney): every holder's coin
@@ -73,7 +73,9 @@ public sealed partial class Simulation
             var mk = mm.Markets[m];
             var r = MetalRegionAt(mk.Town);
             lg.Ratio[m] = r.Ratio / r0;
-            double v = MarketCoinless(m) ? 0 : mk.Coin, s = (1 - r.GoldShare) * v, g = r.GoldShare * v / lg.Ratio[m];
+            // A market paying by weight (wealth W3) opens with the metal its exchange by weight needs.
+            double v = MarketBarters(m) ? 0 : MarketCoinless(m) ? Math.Max(0.1, D.MoneyMonths) * WeightMuAt(m) * mk.Output : mk.Coin;
+            double s = (1 - r.GoldShare) * v, g = r.GoldShare * v / lg.Ratio[m];
             Create(HolderKind.Ground, Holder.Market(m), MoneyCause.OpeningCoin, Metal.Silver, s);
             Create(HolderKind.Ground, Holder.Market(m), MoneyCause.OpeningCoin, Metal.Gold, g);
             lg.Opening[m * 2] = s;
@@ -153,6 +155,7 @@ public sealed partial class Simulation
     {
         double paid = MoveValueTracked(Holder.Market(b), Holder.Market(a), MoneyCause.TradeSettled, silver);
         if (paid <= 0) return;
+        CountWeightFlow(b, a, moved.Item1, moved.Item2); // wealth W3 (WealthMerchants.cs): counting only
         MoneyS.Markets[b].Pending[(int)CoinFlow.TradeOut] -= paid;
         MoneyS.Markets[a].Pending[(int)CoinFlow.TradeIn] += MovedValueAt(a);
     }
@@ -267,6 +270,7 @@ public sealed partial class Simulation
                 x = Math.Min(x, carryRoom[from] / rho);
                 if (x <= 0) continue;
                 x = MoveMetal(Holder.Market(from), Holder.Market(to), MoneyCause.BullionCarried, metal, x);
+                if (metal == Metal.Gold) CountWeightFlow(from, to, 0, x); else CountWeightFlow(from, to, x, 0); // wealth W3 (WealthMerchants.cs): counting only
                 carryRoom[from] -= x * rho;
                 mm.Markets[from].Last[(int)CoinFlow.Carried] -= x * rho;
                 mm.Markets[to].Last[(int)CoinFlow.Carried] += x * (metal == Metal.Gold ? LG.Ratio[to] : 1);
@@ -321,7 +325,7 @@ public sealed partial class Simulation
             var mk = mm.Markets[m];
             double add = 0;
             for (int k = 0; k < nf; k++) { add += mk.Last[k]; mm.WorldFlows[k] += mk.Last[k]; }
-            if (MarketCoinless(m)) { lg.AtPass[m] = mk.Coin; continue; } // no level of its own, nothing to decompose (L9)
+            if (MarketBarters(m)) { lg.AtPass[m] = mk.Coin; continue; } // no level of its own, nothing to decompose (L9); by weight, one (WealthMerchants.cs)
             double before = Math.Max(1e-12, lg.AtPass[m]), after = Math.Max(1e-12, mk.Coin), ln = Math.Log(after / before);
             if (Math.Abs(add) > 1e-9 * before)
             {
@@ -351,6 +355,7 @@ public sealed partial class Simulation
     {
         var lg = LG;
         coinless = null;
+        weighs = null; areaOf = null; // wealth W3 (WealthMerchants.cs): which markets pay by weight, and their areas, again
         int nn = now.Count, no = old.Count;
         var metal = new double[nn * 2];
         var opening = new double[nn * 2];
@@ -437,6 +442,7 @@ public sealed partial class Simulation
         Add(lg.Lender, "lender");
         if (lg.Pops != null) Add(lg.Pops, "band");
         if (lg.Plate != null) Add(lg.Plate, "plate of lord");
+        if (lg.Firm != null) Add(lg.Firm, "firm"); // wealth W3
         foreach (var cc in lg.Companies)
         {
             if (cc.Silver < -1e-9 || cc.Gold < -1e-9) bad($"ledger: company {cc.Id} holds {cc.Silver} silver, {cc.Gold} gold");
@@ -481,6 +487,7 @@ public sealed partial class Simulation
         foreach (var cc in lg.Companies) b[(int)HolderKind.Company] += cc.Silver + cc.Gold;
         if (lg.Pops != null) b[(int)HolderKind.Pops] = Sum(lg.Pops); // wealth W1: the bands
         if (lg.Plate != null) b[(int)HolderKind.Plate] = Sum(lg.Plate); // wealth W1: the lords' plate
+        if (lg.Firm != null) b[(int)HolderKind.Firm] = Sum(lg.Firm); // wealth W3: the firms
         return b;
     }
 }

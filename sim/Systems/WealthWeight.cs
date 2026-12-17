@@ -24,7 +24,9 @@ public partial class Simulation
         bool any = false;
         for (int m = 0; m < nm; m++)
         {
-            if (MarketCoinless(m)) { coinHops[m] = int.MaxValue; any = true; }
+            // Wealth W3 (WealthMerchants.cs): where metal by weight is a means of payment, trade and bullion carriage move it
+            // (as between coin-using markets), so such a market is a destination here, as a coin-using one is.
+            if (MarketBarters(m)) { coinHops[m] = int.MaxValue; any = true; }
             else { coinHops[m] = 0; hopOrder[tail++] = m; }
         }
         if (!any) return;
@@ -68,6 +70,7 @@ public partial class Simulation
                     double q = (metal == Metal.Silver ? s : g) * k;
                     if (q <= 0) continue;
                     q = MoveMetal(from, Holder.Market(o), MoneyCause.BullionCarried, metal, q);
+                    if (metal == Metal.Gold) CountWeightFlow(m, o, 0, q); else CountWeightFlow(m, o, q, 0); // counting only (WealthMerchants.cs)
                     MoneyS.Markets[m].Last[(int)CoinFlow.Carried] -= q * (metal == Metal.Gold ? RatioAt(m) : 1);
                     MoneyS.Markets[o].Last[(int)CoinFlow.Carried] += q * (metal == Metal.Gold ? RatioAt(o) : 1);
                 }

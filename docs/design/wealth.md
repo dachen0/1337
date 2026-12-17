@@ -1298,3 +1298,56 @@ silently. It needs the loans behind methods first.
 
 **Also fixed.** Review 3's finding 5: the ledger opens no chest for a realm or lordship that ended before it opened.
 A secession through the rising machinery passes the rebels' chests to the rebel crown, the books closed (test).
+
+## 22. As built: W3 part 1, the merchants, the firms, metal by weight (`agent/wealth3`)
+
+**Switches.** `wealth_merchants` (false in data; the mod `wealth_merchants_on` turns it on with `wealth_bands`). With
+it off nothing below runs and no state is made: the firms' list and the ledger's firm array stay empty, no market pays
+by weight (tests `OffKeepsNoneOfIt`; with the bands on and merchants off, seeds 1-3 for 25 years give main's hashes).
+New causes 92-97 (`FirmMargin`, `Deposit`, `DepositRepaid`, `Dividend`, `FirmStock`, `DepositInterest`); holder kind
+`Firm` (11). Files: `sim/Systems/WealthMerchants.cs`, `WealthFirms.cs`; one-line hooks in `Wealth.cs` (BandIncome,
+MonthlyWealth), `WealthViews.cs`, `WealthLords.cs`, `WealthWeight.cs`, `MoneyLedger.cs` (`Pay`: deposits drawn
+before plate is melted), `MoneyLedgerMarkets.cs` (settlement by weight, opening, counting), `Money.cs` (μ at
+calibration). Finance.cs and Economy.cs are not touched.
+
+**(a) The burghers' capital and the margin.** The markets' trade margin (Markets.cs's "Trade" line of the market
+town's output, `MarketTradeOutput`) was shared over the burgher class by hands and stock; it is now the merchants'
+band's (5) alone, less the named firms' stake at that town; the rest of the class's income is shared as before and its
+take falls in proportion. A burgher band's wealth besides coin and grain (`BurgherCapital`, read as wealth like land;
+nothing moves): the merchants' stock in trade (the market's goods at their prices, less the firms' stake), shops and
+tools (the band's income by stock at `burgher_capital_return` 0.09, Allen's return on reproducible capital in 1688),
+the house (`burgher_house_years` 1 of the band's gross income). The goods are held once: the market's stock in trade
+is the merchants' plus the firms' stakes (test `TheMarginIsTheMerchantsAndTheStockIsHeldOnce`, every market town of
+Earth after a year); no goods are moved or made, so the goods account is the markets' own and is unchanged.
+
+**(b) The firms.** Data: `worlds/*/common/defines/56_firms_*.json`, five firms of 1337 with seat and branches (the
+Bardi 643 gold of capital = 1.5 × the Peruzzi's 429, Hunt and Murray via Wikipedia; the Acciaiuoli, the Hanse's
+Lübeck merchants and the Kārimī of Cairo with capital by rule). The generated world names none: there, the merchants'
+band of each market town stands as the firm. A firm (ledger holder `Firm`, `FirmState` in the wealth state):
+- *Capital* is a stake in the stock in trade of its towns, not coin: the data's capital spread over the towns' stock
+  (or `firm_rule_stake` 0.05 of each), all firms of a town within `firm_stake_cap` 0.5. It earns that share of the
+  merchants' margin, paid in coin by the market holder (`FirmMargin`).
+- *Deposits*: a lord whose seat's market has one of the firm's houses deposits `firm_deposit_share` (0.5) of what it
+  would turn into plate, up to `firm_deposits_max` (4) × capital and no more than the firm can employ in stock within
+  the cap. Interest `firm_deposit_rate` 0.08 a year is paid monthly in coin where the firm has it, otherwise added to
+  the deposit. When a lord's payment would leave a debt, `Pay` draws on its deposits before melting plate (the firm
+  sells stock to its towns' merchants if it lacks coin). A dead lordship's chest takes its deposits back.
+- *Employment*: the firm keeps `firm_reserve_share` (0.33, the Taula's third demandable) of its deposits in coin and
+  buys stock with the rest from the merchants of its towns (`FirmStock`); below its reserve it sells stock back.
+- *Profit*: each January what it holds above its deposits and its partners' capital, out of the coin above its
+  reserve, is paid to its partners, the merchants' band of its seat (`Dividend`).
+- *Failure* (a stand-in until part 3's claims): coin and stock worth less than its deposits for `firm_fail_months` (6)
+  months in a row and it fails: no new deposits and no draws on demand; each month it sells what stock its towns'
+  merchants can pay for and shares its coin among its depositors pro rata; when nothing is left, the rest of their
+  deposits is lost (`WrittenOff`), any coin over goes to the partners (test `AnInsolventFirmFailsAndSharesWhatItHasProRata`).
+- The firms do not yet lend to crowns, lords or towns: `Bank.Capacity`, the crowns' TownCapacity and ForcedCapacity,
+  `LenderKind` and `CreditorRuin` are unchanged (part 3).
+
+**(c) Metal goes where trade goes.** A metal region's `weight_mu` (Rus' and West Africa 0.05 on Earth and the globe,
+[assumption]) is the share of a coinless market's exchange paid in metal by weight (silver ingots, gold dust). Such a
+market opens with the metal that share of its exchange needs, keeps a price level of its metal, takes part in
+settlement (a balance is paid in metal by weight where one end does not use coin, in coin where both do) and in the
+bullion carry. Metal is then worth more where it is scarce, so it moves along trade: the Sahel's gold north, Western
+silver into Rus'. Where metal is no means of payment (`weight_mu` 0: the Americas, Kongo, Australia) trade stays in
+goods. W1's rule of a link a month (`WealthWeight.cs`) is replaced where metal pays by weight and kept where it does
+not: it moves only metal that has no use there (test `TheRuleOfALinkAMonthNowMovesOnlyWhereMetalIsNoMeans`).

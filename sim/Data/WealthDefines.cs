@@ -9,6 +9,33 @@ public sealed partial class Defines
     /// the ledger as on (wealth_bands needs it) and needs wages.
     /// </summary>
     public bool WealthBands;
+    /// <summary>
+    /// Wealth W3 part 1, with wealth_bands (docs/design/wealth.md §21-22): the towns' merchants and masters hold their
+    /// stock, the trade margin is the merchants' income, and trade carries metal by weight to and from markets where
+    /// coin is not used (metal regions' weight_mu). Off: as W1.
+    /// </summary>
+    public bool WealthMerchants;
+    /// <summary>The yearly return on burghers' shops and tools, by which their income by stock is capitalised (W3).</summary>
+    public double BurgherCapitalReturn = 0.09;
+    /// <summary>A burgher band's house, in years of its gross income (W3).</summary>
+    public double BurgherHouseYears = 1;
+    /// <summary>Named firms of the opening (W3, design §6): each a ledger holder with its partners' capital and deposits.
+    /// Where the data names none, the merchants' band of a market town stands as the firm.</summary>
+    public List<FirmDef> Firms = new();
+    /// <summary>All the firms of a town together hold at most this share of its market's stock in trade.</summary>
+    public double FirmStakeCap = 0.5;
+    /// <summary>A named firm whose capital the data does not give: its stake in the stock in trade at each of its towns.</summary>
+    public double FirmRuleStake = 0.05;
+    /// <summary>The yearly interest (discrezione) a firm credits on its deposits.</summary>
+    public double FirmDepositRate = 0.08;
+    /// <summary>The share of the coin a lord would make into plate that it deposits instead, where a firm keeps a house.</summary>
+    public double FirmDepositShare = 0.5;
+    /// <summary>A firm takes deposits up to this multiple of its capital.</summary>
+    public double FirmDepositsMax = 4;
+    /// <summary>The share of its deposits a firm keeps in coin; the rest it employs in stock in trade.</summary>
+    public double FirmReserveShare = 0.33;
+    /// <summary>A firm whose coin and stock are worth less than its deposits this many months in a row fails.</summary>
+    public int FirmFailMonths = 6;
     /// <summary>Peasant households by band (landless, smallholders, full holders) and their shares of the land held.</summary>
     public List<double> BandPeoplePeasants = new() { 0.49, 0.31, 0.20 };
     public List<double> BandHoldingsPeasants = new() { 0, 0.22, 0.78 };
@@ -57,8 +84,42 @@ public sealed partial class Defines
 }
 
 /// <summary>Checks the wealth defines.</summary>
+/// <summary>A named firm (W3; data "firms" in a world's defines): its seat and branches by province name, its capital.</summary>
+public sealed class FirmDef
+{
+    public string Id = "";
+    public string Name = "";
+    /// <summary>compagnia (a Florentine company), hanse (a Hanse town's merchants and their Kontore), karimi (Egypt's spice merchants).</summary>
+    public string Kind = "compagnia";
+    public string Seat = "";
+    public List<string> Branches = new();
+    /// <summary>Partners' capital, gold at 1337 prices; 0: not known, by rule (firm_rule_stake).</summary>
+    public double Capital;
+    public string CapitalStatus = "unverified";
+    public string Source = "";
+    /// <summary>Resolved at load: the seat's and the branches' provinces.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public int SeatProvince = -1;
+    [System.Text.Json.Serialization.JsonIgnore] public int[] BranchProvinces = Array.Empty<int>();
+}
+
 public static class WealthDefinesCheck
 {
+    /// <summary>The named firms' places, by unique land province name (called from MoneyDataCheck with its resolver).</summary>
+    public static void ResolveFirms(Defines d, Func<string, string, int> place, Action<bool, string> need)
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var f in d.Firms)
+        {
+            string who = $"firm '{f.Id}'";
+            need(f.Id.Length > 0 && ids.Add(f.Id), $"{who}: ids must be given and unique");
+            need(f.Kind is "compagnia" or "hanse" or "karimi", $"{who}: kind must be compagnia, hanse or karimi");
+            need(f.Capital >= 0 && double.IsFinite(f.Capital), $"{who}: capital must be zero or more");
+            need(f.CapitalStatus is "verified" or "unverified" or "design", $"{who}: capital_status must be verified, unverified or design");
+            f.SeatProvince = place(who, f.Seat);
+            f.BranchProvinces = f.Branches.Select(b => place(who, b)).Where(p => p >= 0 && p != f.SeatProvince).Distinct().ToArray();
+        }
+    }
+
     public static void Validate(Defines d, Action<bool, string> need)
     {
         static bool Shares(List<double> l) => l.Count == 3 && l.All(x => x >= 0) && Math.Abs(l.Sum() - 1) < 1e-6;
@@ -71,6 +132,10 @@ public static class WealthDefinesCheck
         need(d.VillageLoanRate is >= 0 and < 1 && d.LandSecureRate is > 0 and < 1, "village_loan_rate must be in [0, 1), land_secure_rate in (0, 1)");
         need(d.DebtToleranceMonths >= 1 && d.WorkDaysYear > 0 && d.BandReserveMonths >= 0, "debt_tolerance_months >= 1, work_days_year > 0, band_reserve_months >= 0");
         need(d.CoinlessMetalOutMonths >= 0, "coinless_metal_out_months must be >= 0");
+        need(d.BurgherCapitalReturn > 0 && d.BurgherHouseYears >= 0, "burgher_capital_return must be > 0 and burgher_house_years >= 0");
+        need(d.FirmStakeCap is >= 0 and <= 1 && d.FirmRuleStake is >= 0 and <= 1 && d.FirmDepositShare is >= 0 and <= 1 && d.FirmReserveShare is >= 0 and <= 1
+             && d.FirmDepositRate is >= 0 and < 1 && d.FirmDepositsMax >= 0 && d.FirmFailMonths >= 1,
+            "firm_stake_cap, firm_rule_stake, firm_deposit_share and firm_reserve_share must be in [0, 1], firm_deposit_rate in [0, 1), firm_deposits_max >= 0");
         need(d.LordStandardRiseYears > 0 && d.LordStandardFallYears > 0 && d.LordDebtRepayYears > 0,
             "lord_standard_rise_years, lord_standard_fall_years and lord_debt_repay_years must be > 0");
         need(d.LordAlmsShare is >= 0 and < 1 && d.LordAlmsChurchShare is >= 0 and <= 1 && d.LordShowShare is >= 0 and <= 1

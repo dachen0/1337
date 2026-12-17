@@ -1,0 +1,5 @@
+{
+  "name": "Wealth W3 part 1 on (merchants)",
+  "version": "1.0",
+  "description": "Turns on the holding bands (W1, and with them the ledger) and W3's first part: the towns' merchants and masters with their stock, the trade margin as merchants' income, and trade that carries metal by weight where coin is not used (docs/design/wealth.md §22)."
+}
