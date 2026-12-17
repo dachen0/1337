@@ -679,6 +679,169 @@ Behind `family_enabled` (`data/common/defines/07_family.json`); off, a game save
 - **Cost:** the pass is about 9 ms a simulated year on the generated world. The disease's immune stock reading the
   ages each month is the larger part (per province and disease); the cohort means of the schedule are a table.
 
+### Stage 2: places and moves (as built, December 2026)
+
+Behind `family_moves_enabled`, under `family_enabled` (`mods/family_moves_on`). Off, stage 1 runs and saves as it was.
+Research: `docs/research/class_membership.md` (C§n). Code: `sim/Systems/FamilyMoves.cs`; it runs inside the yearly
+pass, after the ring closes and before the rates are set.
+
+**What stage 1 lacked.** With family on and no moves, the idle were nobles. Generated world, 100 years, seeds 1 and 2:
+- nobles went from 1.5% to 7.6–7.7% of the people;
+- 80% of them had no manor to hold, against places for 1.5% of the people;
+- the clergy went from 2.0% to 2.2–2.3% against places for 2.0%, a quarter of them without a benefice;
+- burghers and peasants had almost no idle;
+- the idle were everywhere (the worst tenth of provinces held only a quarter of them), and rose from the plague on.
+
+The lay elite's surplus children had no way out of the class.
+
+**Leaving a class.** Each year, in each province, the young of a class who have no place of it leave. The places are
+the class's job slots: manors, benefices, trades and land. The young are the class's idle times the province's share
+aged 15–29. The rate is a year's share of those young:
+- nobles go by their regime's rule of passing (`noble_passing`, with sources in the regimes file):
+  - `heir`, 1.0: the younger sons are commoners at once (England);
+  - `nobly`, 0.3: those who cannot live nobly derogate over a few years (France);
+  - `all`, 0.05: status passes to every child, and only the destitute give it up (Poland, Castile, Hungary).
+- the other classes go at 0.3.
+
+Only the unmarried leave. The rates are of the people without places, so they come from places open, not from a target
+share.
+
+**Routes** (`family_routes`). Each route takes the open places of its class, first come; the last takes the rest:
+- nobles: the church, the trades, then the land;
+- burghers: the church, then the land;
+- clergy without a benefice: the trades, then the land;
+- peasants: the church, then the trades; those still without a place stay and wait. Peasants have no class below, and
+  stage 1's places term already delays their marriage.
+
+The arrivals come unmarried, so the class they leave has a higher married share and the class they join a lower one.
+
+**The nobles' advantages go with the place.** Stage 1 gives every noble earlier marriage
+(`family_noble_years`), higher fertility and lower mortality. With stage 2 a noble group has those only in the
+share of it that holds a manor. Its people without one marry, bear and die as commoners of their regime. C§2 (Clark
+and Hamilton) puts the elite's demographic advantage in wealth, not status. Under `all`, a class far larger than its
+places therefore stops outgrowing everyone.
+
+**Vocations.** The church's places still open are filled from every class's unmarried young:
+- at most 2% of them a year;
+- weighted 4 a head for nobles, 2 for burghers, 1 for peasants (C§2: Venice's patrician daughters).
+
+Celibacy is stage 1's `family_clergy_marry` by religion.
+
+**Towns.** The sink has two parts (C§4):
+- Wrigley: deaths. Burghers' death level is ×`family_town_mortality` (1.2; London needed about 8,000 migrants a year
+  more than it lost).
+- Sharlin: who the migrants were. Wages' draw to towns still takes peasants into vacant burgher places. With stage 2
+  the movers go unmarried (two one-line hooks in `DrawToTowns`): the village's married share rises, the town's falls,
+  and no married person is made or lost.
+
+Diagnosed, not tuned: at the start the burghers still grow, by −1 to +4 per 1,000 by regime (stage 1: +7 to +11).
+Design Tests §6 expects −2 to −8. The cause is their living standard:
+- wages give the class a welfare ratio of 2.7–2.9, against the peasants' 1.3–1.4;
+- stage 1's want term turns that into deaths about 13% below the peasants', which cancels most of the towns' factor.
+
+The town's poor are averaged with its masters and merchants. The want term should read W1's bands (wage-workers, band
+3) rather than the class's mean. That is a matter for wealth and family stage 3, not a constant to raise here.
+
+**Men missing.** A realm's battle losses of the closing year (`battle_losses` in the ledger, in men) are spread over
+its provinces' men 15–44 as one share (`MenShort`). It lowers:
+- the married share women can reach;
+- manpower.
+
+It fades by a thirtieth a year. The army dead are not taken from the pops: this is a scalar on the men at home.
+
+**Family.Move.** Wages' migration hook (`FamilyMove`, beside `MoveImmunity`): migrants take ages from the source ring
+by the weights a head 0.4, 0.6, 2.5, 1.2 and 0.3 for 0–4, 5–14, 15–24, 25–44 and 45+, and bring them.
+
+**State** (only when stage 2 is on; null otherwise):
+- `FamilyState.MenShort[province]`;
+- `FamilyState.LeftClass[province × class]`, last year's leavers, for the province section;
+- the ledger series `class_moves`.
+
+**Measured** (generated world, 100 years, seeds 1–4; `p1337 plausibility`, off against stage 1 against stage 2;
+branch on main a655301):
+
+| | off | stage 1 | stage 2 |
+|---|---|---|---|
+| people at the end | 14.7M | 16.8M | 16.7M |
+| lowest against 1340 | 0.46 | 0.52 | 0.51 |
+| nobles at the end | 1.6% | 7.7% | 2.5% |
+| clergy at the end | 1.5% | 2.4% | 2.1% |
+| burghers at the end | 13.2% | 12.3% | 11.5% |
+| peasants at the end | 83.7% | 77.6% | 83.9% |
+| nobles, run mean (`econ.landowner_share`, 1–3%) | 1.7% | 4.6% | 2.2% |
+| urban share, run mean (`econ.urban_share`, 7–15%) | 9.9% | 9.9% | 9.1% |
+| without work at the end | 0.27% | 6.9% | 1.1% |
+| targets ok | 169 | 176 | 171 |
+
+Of the rows measured in both stage 2 and off:
+- three left their range: `realm.revolts_crushed_share` +2%, `sea.great_arrest_share` −22%,
+  `structures.ruler_slope_constrained`;
+- two entered it: `harvest.price_famine` and `settle.deserted_end`.
+
+Stage 1 lost the same three, so they come with family's population path, not with the moves.
+
+Again after merging main 9d09ce7, and again at 2bd82b6 with the same means (off against stage 2):
+- 14.5M against 16.6M at the end;
+- nobles 2.5%, clergy 2.1%, burghers 11.4% at the end;
+- nobles 2.2% and urban share 9.1% over the run;
+- without work 1.1% at the end against 0.27%;
+- 170 targets ok against 166 (169 at 2bd82b6).
+
+Of the rows measured in both, one left its range: `war.independence_land_share`, the median share a winning rising
+takes. It was 65% against 38%; 55% against 45% at a655301. It swings from 30% to 90% between seeds. The cause is not
+found.
+
+Family's own rows out of range are stage 1's start: `family.e20_start` −7%, `family.married_start` +3%,
+`family.under15_start` +1%, and `family.marriage_boom` −12%.
+
+By rule of passing (seed 1, 1437):
+
+| Rule | Nobles, share of the people | Without a manor |
+|---|---|---|
+| `heir` | 1.5% | 10% |
+| `nobly` | 1.9% | 20% |
+| `all` | 3.8% | 58% |
+
+Under `all` the poor noble who keeps the status has no job: jobs give nobles no fallback, where the szlachta's poor
+farmed (C§1).
+
+**Not on by default yet.**
+- The family rows above, and Tests §6 (towns), are not met.
+- `ordinary_death_rate` stays.
+- What would settle it:
+  - the start's age shape and married share (stage 1);
+  - the want term reading W1's bands;
+  - a land fallback for nobles under `all` (jobs).
+
+**What it reads and writes of other systems' state** (all inside the yearly family pass on 1 January unless said;
+the pass runs first in the yearly update):
+
+| State | Owner | Read or write | Step | Cadence |
+|---|---|---|---|---|
+| `Jobs(p)`: slots, filled, `UnemployedShare(class)` | jobs (Jobs.cs) | read | `FamilyMoves`, `NoblePremium` in `SetRates` | yearly; the province section on view |
+| `PopGroup.Size` | population (Economy) | write: young move between classes of a province | `FamilyMoves` → `MoveYoung` | yearly |
+| `PopGroup.Married` | family (stage 1) | write: the leaving group's rises, the receiving group's falls | `MoveYoung` | yearly |
+| `ProvinceState.Pops`: new groups | population (Economy) | write: `AddPops`; `RemoveTinyPops` | `MoveYoung`, `FamilyMoves` | yearly |
+| `PopGroup.Satisfaction` | pressures | write (mixed by `AddPops`, as every move does) | `MoveYoung` | yearly |
+| population account | `PopulationAccount.cs` | write: kind 2, changed class | `MoveYoung` | yearly |
+| ledger `class_moves` (new key) | chronicle (ledger) | write | `MoveYoung` | yearly |
+| ledger `battle_losses`, open year | war (Chronicle.cs) | read | `MenMissing` | yearly, before the year is closed |
+| `ProvinceState.Owner`, `Map.Provinces[p].Sea` | map, war | read | `FamilyMoves`, `MenMissing` | yearly |
+| manpower (`ManpowerOf` × `FamilyManpowerFactor`) | military | its factor written by family: × men at home | read by war at muster | when read |
+| wages migration (`from`, `to`, `moved`) | wages (WagesYear.cs) | read: one hook line calls `FamilyMove`, which writes only family's age ring | `Migrate` in `wages_year` | yearly, January's month step |
+| wages' draw to towns: the leaving and receiving groups' `Married` | wages (WagesYear.cs), family | write: two hook lines, `FamilyLeaveSingle` and `FamilyArriveSingle` | `DrawToTowns` in `wages_year` | yearly, January's month step |
+
+Wealth W1's band shares (`WealthState.People`) are neither read nor written: arrivals spread over the receiving class's
+bands by its present shares, as with wages' draw to towns. Leavers' coin stays with their band of origin.
+
+**Seam for wealth W2.** Arrivals in a class land in its bands by W1's shares. W2 should put leavers who go down to
+the land into the landless band (0), and own the dividing of holdings by custom. Places would then read from W2:
+- for peasants, the holdings coming free;
+- for nobles, the estates.
+
+Until then the places are the job slots (`ProvinceJobs`), the nearest present quantity: manors (`population_jobs`
+"Manors"), parishes, the trades, and the land's slots.
+
 ## Tests
 
 1. **Stable.**

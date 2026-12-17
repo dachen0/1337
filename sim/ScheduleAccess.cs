@@ -335,13 +335,13 @@ public static class Declared
                 new("Wages", Meant, "WagesState.Demand: a two-year welfare ratio, slow; WagesState.LandFactor: last month's, so the subsistence fill does not chase itself (Wages.cs:225)"),
             }),
         new("month:wages",
-            Reads: "Army Assemblies Characters Chronicle Climate Core Country Diplomacy Disease Economy Finance Game "
-            + "Harvest Markets Military Money PopGroup Production Province Realm Settlement Structures "
-            + "Succession Technique Ties Wages Wealth",
-            Writes: "Disease PopGroup Province Realm Wages",
+            Reads: "Army Assemblies Characters Chronicle Climate Core Country Diplomacy Disease Economy Family "
+            + "Finance Game Harvest Markets Military Money PopGroup Production Province Realm Settlement "
+            + "Structures Succession Technique Ties Wages Wealth",
+            Writes: "Disease Family PopGroup Province Realm Wages",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream" },
-            Unread: "Army Characters Chronicle Core Country Diplomacy Disease Game Harvest Markets Military Money "
-            + "PopGroup Province Realm Structures Succession Ties Wages Wealth",
+            Unread: "Army Characters Chronicle Core Country Diplomacy Disease Family Game Harvest Markets Military "
+            + "Money PopGroup Province Realm Structures Succession Ties Wages Wealth",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
@@ -480,7 +480,7 @@ public static class Declared
         new("year:family",
             Reads: "Assemblies Characters Chronicle Core Country Diplomacy Family Finance Game PopGroup Province "
             + "Realm Settlement Structures Technique Wages",
-            Writes: "Family PopGroup Realm",
+            Writes: "Family PopGroup Province Realm",
             Unread: "Assemblies Characters Chronicle Country Diplomacy Finance PopGroup Province Realm Structures "
             + "Wages"),
         new("year:chronicle",

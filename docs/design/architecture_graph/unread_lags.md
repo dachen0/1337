@@ -1,6 +1,6 @@
 # Lags without a word
 
-Written by `deps lags --unread` (tools/Deps) on `agent/architecture1` after its merge of `main` at 33b045b. These are the declared lags of [`sim/ScheduleAccess.cs`](../../../sim/ScheduleAccess.cs) that nobody has read yet, listed under the module read, so each module's owner has the list. Each line names the reader, the fields of the module it reads that a later step of the same tick writes, and those writers. To give a lag a word, see [architecture.md](../architecture.md), E.5. `deps lags --step S --module M --kind K` shows where each field is written and read.
+Written by `deps lags --unread` (tools/Deps) on `agent/architecture1` after its merge of `main` at 9b13de9. These are the declared lags of [`sim/ScheduleAccess.cs`](../../../sim/ScheduleAccess.cs) that nobody has read yet, listed under the module read, so each module's owner has the list. Each line names the reader, the fields of the module it reads that a later step of the same tick writes, and those writers. To give a lag a word, see [architecture.md](../architecture.md), E.5. `deps lags --step S --module M --kind K` shows where each field is written and read.
 
 ```
 ## Realm: 55 lags without a word
@@ -314,54 +314,54 @@ Written by `deps lags --unread` (tools/Deps) on `agent/architecture1` after its 
    event:TieDue: no field it reads is written later (a lag of the module, not of a field); written later by diplomacy
    event:TieRenew: no field it reads is written later (a lag of the module, not of a field); written later by diplomacy
 ## Province: 48 lags without a word
-   day:technique: ProvinceState.Buildings, ProvinceState.Constructing, ProvinceState.Holder, ProvinceState.Pops, ProvinceState.SiegeBy; written later by construction, sieges, realm_sync, events, markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   day:construction: ProvinceState.Buildings, ProvinceState.Constructing, ProvinceState.ConstructionDone; written later by sieges, realm_sync, events, markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   day:fleets: ProvinceState.Pops; written later by sieges, realm_sync, events, markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   day:battles: ProvinceState.Buildings, ProvinceState.Holder, ProvinceState.Pops, ProvinceState.SiegeBy; written later by sieges, realm_sync, events, markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   day:sieges: ProvinceState.Buildings, ProvinceState.Holder, ProvinceState.Pops, ProvinceState.SiegeBy, ProvinceState.SiegeProgress; written later by realm_sync, events, markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   day:campaign: ProvinceState.Pops, ProvinceState.SiegeBy; written later by realm_sync, events, markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   day:realm_sync: ProvinceState.Buildings, ProvinceState.Holder, ProvinceState.Pops, ProvinceState.SiegeBy; written later by events, markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   day:disease: ProvinceState.Buildings, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   month:markets: ProvinceState.Buildings, ProvinceState.Food, ProvinceState.FoodTrade, ProvinceState.Pops, ProvinceState.SiegeBy; written later by money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   month:money: ProvinceState.Food, ProvinceState.Pops, ProvinceState.SiegeBy; written later by harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   month:climate: ProvinceState.Pops; written later by harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   month:harvest: ProvinceState.FamineDeaths, ProvinceState.Food, ProvinceState.FoodTrade, ProvinceState.Pops, ProvinceState.SiegeBy, ProvinceState.Stores; written later by wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   month:wages: ProvinceState.FoodTrade, ProvinceState.Pops, ProvinceState.SiegeBy; written later by production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   month:settlement: ProvinceState.Pops, ProvinceState.SiegeBy; written later by production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   month:production: ProvinceState.Food, ProvinceState.Pops, ProvinceState.SiegeBy; written later by monthly_population, stray_control, diplomacy, yearly_population, ai
-   month:monthly_population: ProvinceState.Pops, ProvinceState.SiegeBy; written later by stray_control, diplomacy, yearly_population, ai
-   month:assemblies: ProvinceState.Pops, ProvinceState.SiegeBy; written later by stray_control, diplomacy, yearly_population, ai
-   month:monthly_economy: ProvinceState.Pops, ProvinceState.SiegeBy; written later by stray_control, diplomacy, yearly_population, ai
-   month:finance: ProvinceState.Pops, ProvinceState.SiegeBy; written later by stray_control, diplomacy, yearly_population, ai
-   month:wealth: ProvinceState.Food, ProvinceState.Pops, ProvinceState.SiegeBy; written later by stray_control, diplomacy, yearly_population, ai
-   month:sea: ProvinceState.Pops, ProvinceState.SiegeBy; written later by stray_control, diplomacy, yearly_population, ai
-   month:diplomacy: ProvinceState.Pops; written later by yearly_population, ai
-   month:armies_monthly: ProvinceState.Pops; written later by yearly_population, ai
-   month:succession: ProvinceState.Pops; written later by yearly_population, ai
-   month:persons: no field it reads is written later (a lag of the module, not of a field); written later by yearly_population, ai
+   day:technique: ProvinceState.Buildings, ProvinceState.Constructing, ProvinceState.Holder, ProvinceState.Pops, ProvinceState.SiegeBy; written later by construction, sieges, realm_sync, events, markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   day:construction: ProvinceState.Buildings, ProvinceState.Constructing, ProvinceState.ConstructionDone; written later by sieges, realm_sync, events, markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   day:fleets: ProvinceState.Pops; written later by sieges, realm_sync, events, markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   day:battles: ProvinceState.Buildings, ProvinceState.Holder, ProvinceState.Pops, ProvinceState.SiegeBy; written later by sieges, realm_sync, events, markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   day:sieges: ProvinceState.Buildings, ProvinceState.Holder, ProvinceState.Pops, ProvinceState.SiegeBy, ProvinceState.SiegeProgress; written later by realm_sync, events, markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   day:campaign: ProvinceState.Pops, ProvinceState.SiegeBy; written later by realm_sync, events, markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   day:realm_sync: ProvinceState.Buildings, ProvinceState.Holder, ProvinceState.Pops, ProvinceState.SiegeBy; written later by events, markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   day:disease: ProvinceState.Buildings, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   month:markets: ProvinceState.Buildings, ProvinceState.Food, ProvinceState.FoodTrade, ProvinceState.Pops, ProvinceState.SiegeBy; written later by money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   month:money: ProvinceState.Food, ProvinceState.Pops, ProvinceState.SiegeBy; written later by harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   month:climate: ProvinceState.Pops; written later by harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   month:harvest: ProvinceState.FamineDeaths, ProvinceState.Food, ProvinceState.FoodTrade, ProvinceState.Pops, ProvinceState.SiegeBy, ProvinceState.Stores; written later by wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   month:wages: ProvinceState.FoodTrade, ProvinceState.Pops, ProvinceState.SiegeBy; written later by production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   month:settlement: ProvinceState.Pops, ProvinceState.SiegeBy; written later by production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   month:production: ProvinceState.Food, ProvinceState.Pops, ProvinceState.SiegeBy; written later by monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   month:monthly_population: ProvinceState.Pops, ProvinceState.SiegeBy; written later by stray_control, diplomacy, family, yearly_population, ai
+   month:assemblies: ProvinceState.Pops, ProvinceState.SiegeBy; written later by stray_control, diplomacy, family, yearly_population, ai
+   month:monthly_economy: ProvinceState.Pops, ProvinceState.SiegeBy; written later by stray_control, diplomacy, family, yearly_population, ai
+   month:finance: ProvinceState.Pops, ProvinceState.SiegeBy; written later by stray_control, diplomacy, family, yearly_population, ai
+   month:wealth: ProvinceState.Food, ProvinceState.Pops, ProvinceState.SiegeBy; written later by stray_control, diplomacy, family, yearly_population, ai
+   month:sea: ProvinceState.Pops, ProvinceState.SiegeBy; written later by stray_control, diplomacy, family, yearly_population, ai
+   month:diplomacy: ProvinceState.Pops; written later by family, yearly_population, ai
+   month:armies_monthly: ProvinceState.Pops; written later by family, yearly_population, ai
+   month:succession: ProvinceState.Pops; written later by family, yearly_population, ai
+   month:persons: no field it reads is written later (a lag of the module, not of a field); written later by family, yearly_population, ai
    year:family: ProvinceState.Pops; written later by yearly_population, ai
    year:chronicle: ProvinceState.Pops; written later by yearly_population, ai
    year:yearly_population: no field it reads is written later (a lag of the module, not of a field); written later by ai
    year:structures: no field it reads is written later (a lag of the module, not of a field); written later by ai
    year:known_world: no field it reads is written later (a lag of the module, not of a field); written later by ai
-   event:CharacterYearly: ProvinceState.Pops; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:CharacterBirth: no field it reads is written later (a lag of the module, not of a field); written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:DiseaseIntroduction: ProvinceState.Buildings, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:DiseaseVoyage: ProvinceState.Buildings, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:DiseaseCaravan: ProvinceState.Pops; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:MastersArrive: ProvinceState.Pops; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:BusinessLapses: ProvinceState.Pops; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:BusinessDecides: ProvinceState.Buildings, ProvinceState.Pops, ProvinceState.SiegeBy, ProvinceState.SiegeProgress; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:LordThink: ProvinceState.Buildings, ProvinceState.Constructing, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:GripRecompute: ProvinceState.Buildings, ProvinceState.Constructing, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:ContingentServiceEnds: ProvinceState.Pops; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:CompanyPay: ProvinceState.Pops; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:CompanyContractEnds: ProvinceState.Pops; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:AssemblyDecides: ProvinceState.Buildings, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:ContestDecides: no field it reads is written later (a lag of the module, not of a field); written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:FoundingDone: ProvinceState.Buildings; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:TieDue: ProvinceState.Buildings, ProvinceState.Food, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
-   event:TieRenew: ProvinceState.Buildings, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, yearly_population, ai
+   event:CharacterYearly: ProvinceState.Pops; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:CharacterBirth: no field it reads is written later (a lag of the module, not of a field); written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:DiseaseIntroduction: ProvinceState.Buildings, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:DiseaseVoyage: ProvinceState.Buildings, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:DiseaseCaravan: ProvinceState.Pops; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:MastersArrive: ProvinceState.Pops; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:BusinessLapses: ProvinceState.Pops; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:BusinessDecides: ProvinceState.Buildings, ProvinceState.Pops, ProvinceState.SiegeBy, ProvinceState.SiegeProgress; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:LordThink: ProvinceState.Buildings, ProvinceState.Constructing, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:GripRecompute: ProvinceState.Buildings, ProvinceState.Constructing, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:ContingentServiceEnds: ProvinceState.Pops; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:CompanyPay: ProvinceState.Pops; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:CompanyContractEnds: ProvinceState.Pops; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:AssemblyDecides: ProvinceState.Buildings, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:ContestDecides: no field it reads is written later (a lag of the module, not of a field); written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:FoundingDone: ProvinceState.Buildings; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:TieDue: ProvinceState.Buildings, ProvinceState.Food, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
+   event:TieRenew: ProvinceState.Buildings, ProvinceState.Pops, ProvinceState.SiegeBy; written later by markets, money, harvest, wages, production, monthly_population, stray_control, diplomacy, family, yearly_population, ai
 ## Core: 47 lags without a word
    day:technique: ProvinceState.Controller, ProvinceState.Owner; written later by sieges, events, stray_control, diplomacy
    day:construction: ProvinceState.Controller, ProvinceState.Owner; written later by sieges, events, stray_control, diplomacy
@@ -432,7 +432,7 @@ Written by `deps lags --unread` (tools/Deps) on `agent/architecture1` after its 
    month:diplomacy: PopGroup.Class, PopGroup.Satisfaction, PopGroup.Size; written later by family, yearly_population
    month:armies_monthly: PopGroup.Culture, PopGroup.Religion, PopGroup.Size; written later by family, yearly_population
    month:succession: PopGroup.Culture, PopGroup.Size; written later by family, yearly_population
-   year:family: PopGroup.Births, PopGroup.Class, PopGroup.Culture, PopGroup.Deaths, PopGroup.Married, PopGroup.Religion, PopGroup.Size; written later by yearly_population
+   year:family: PopGroup.Births, PopGroup.Class, PopGroup.Culture, PopGroup.Deaths, PopGroup.Married, PopGroup.Religion, PopGroup.Satisfaction, PopGroup.Size; written later by yearly_population
    year:chronicle: PopGroup.Class, PopGroup.Satisfaction, PopGroup.Size; written later by yearly_population
    event:CharacterYearly: PopGroup.Culture, PopGroup.Size; written later by disease, wages, monthly_population, family, yearly_population
    event:DiseaseIntroduction: PopGroup.Class, PopGroup.Culture, PopGroup.Religion, PopGroup.Size; written later by disease, wages, monthly_population, family, yearly_population
@@ -867,12 +867,13 @@ Written by `deps lags --unread` (tools/Deps) on `agent/architecture1` after its 
    event:BusinessDecides: War.BattleScore; written later by diplomacy, ai
    event:GripRecompute: War.BattleScore; written later by diplomacy, ai
    event:AssemblyDecides: War.BattleScore; written later by diplomacy, ai
-## Family: 5 lags without a word
-   day:disease: FamilyState.Ages, FamilyState.CrisisAdult, FamilyState.CrisisYoung, FamilyState.Level, FamilyState.Year; written later by monthly_population, family
+## Family: 6 lags without a word
+   day:disease: FamilyState.Ages, FamilyState.CrisisAdult, FamilyState.CrisisYoung, FamilyState.Level, FamilyState.Year; written later by wages, monthly_population, family
+   month:wages: FamilyState.Ages, FamilyState.MenShort, FamilyState.Year; written later by monthly_population, family
    month:monthly_population: FamilyState.Ages, FamilyState.BirthHunger, FamilyState.CrisisAdult, FamilyState.CrisisYoung, FamilyState.HungerYear, FamilyState.Infant, FamilyState.Newborn, FamilyState.PriceYear and 1 more; written later by family
-   month:monthly_economy: FamilyState.Ages, FamilyState.Year; written later by family
-   event:LordThink: FamilyState.Ages, FamilyState.Year; written later by disease, monthly_population, family
-   event:GripRecompute: FamilyState.Ages, FamilyState.Year; written later by disease, monthly_population, family
+   month:monthly_economy: FamilyState.Ages, FamilyState.MenShort, FamilyState.Year; written later by family
+   event:LordThink: FamilyState.Ages, FamilyState.MenShort, FamilyState.Year; written later by disease, wages, monthly_population, family
+   event:GripRecompute: FamilyState.Ages, FamilyState.MenShort, FamilyState.Year; written later by disease, wages, monthly_population, family
 ## KnownWorld: 3 lags without a word
    month:succession: KnownHolder.Entries, KnownHolder.Id, KnownHolder.Kind, KnownLineage.Holder, KnownLineage.Kind, KnownLineage.Province, KnownLineage.Source, KnownMarket.Contact and 8 more; written later by known_world, ai, war_stakes
    year:known_world: KnownHolder.Id, KnownHolder.Kind, KnownWorldState.Holders; written later by ai, war_stakes
@@ -882,5 +883,5 @@ Written by `deps lags --unread` (tools/Deps) on `agent/architecture1` after its 
    event:PostPay: GameState.Frontiers; written later by ai
 ## Settlement: 1 lag without a word
    month:settlement: SettlementState.Irrigated, SettlementState.RainFed; written later by production
-846 lags without a word, on 33 modules; 135 of them read no field a later step writes
+847 lags without a word, on 33 modules; 135 of them read no field a later step writes
 ```

@@ -32,6 +32,24 @@ public sealed partial class Defines
     /// <summary>The chronicle's marriage boom: a realm's weddings above this × its mean of the five years before.</summary>
     public double FamilyBoom = 1.6;
     public string FamilyRegimeFallback = "northwest";
+
+    /// <summary>Stage 2 (FamilyMoves.cs): places and moves between classes, the church's vocations, towns' graveyard, men
+    /// missing, migrants' ages. Under family_enabled; off, stage 1 as it was.</summary>
+    public bool FamilyMovesEnabled = false;
+    /// <summary>A year's share of a class's young without a place of their class who leave it: nobles by the regime's rule of
+    /// passing (heir, nobly, all), the other classes alike.</summary>
+    public double FamilyLeaveHeir = 1.0, FamilyLeaveNobly = 0.3, FamilyLeaveAll = 0.05, FamilyLeaveOther = 0.3;
+    /// <summary>By class id: the classes leavers go to, in order (each takes its open places, the last the rest).</summary>
+    public Dictionary<string, List<string>> FamilyRoutes = new();
+    /// <summary>Vocations: at most this share of the unmarried young a year, weighted a head by class id (absent: 1).</summary>
+    public double FamilyVocationMax = 0.02;
+    public Dictionary<string, double> FamilyVocationWeight = new();
+    /// <summary>Burghers' death level × this (towns' graveyard).</summary>
+    public double FamilyTownMortality = 1.2;
+    /// <summary>The share of men missing fades by this a year as the cohorts age out of 15–44.</summary>
+    public double FamilyMenFade = 1.0 / 30;
+    /// <summary>Migrants' weights a head by band (0–4, 5–14, 15–24, 25–44, 45+).</summary>
+    public double[] FamilyMigrantAges = { 0.4, 0.6, 2.5, 1.2, 0.3 };
 }
 
 /// <summary>Where a regime is a culture's (any block; a block's conditions all hold). Read on the culture's home province.</summary>
@@ -48,6 +66,9 @@ public sealed class MarriageRegimeDef : Def
 {
     /// <summary>nuclear, stem or joint: whether a couple needs a place of its own (sets the flexes from family_flex).</summary>
     public string Household = "nuclear";
+    /// <summary>How noble status passes (stage 2): heir (to the heir alone), nobly (to those who live nobly), all (to every
+    /// child). Sets the rate at which nobles without a noble place leave the class.</summary>
+    public string NoblePassing = "nobly";
     /// <summary>Overrides of the household's flexes (years a unit of squeeze; share never marrying a unit of squeeze).</summary>
     public double? FlexAge, FlexSingle;
     public double Age0 = 25, Single0 = 0.1, Standard = 1.0, Service, Remarriage = 0.5, Fertility = 0.3, Nursing = 1.0, Culling;
@@ -68,6 +89,10 @@ public sealed partial class GameData
     /// <summary>Per religion index: × widows' remarriage, and the share of the clergy who may marry.</summary>
     public double[] WidowRemarriageOf = Array.Empty<double>(), ClergyMarryOf = Array.Empty<double>();
     public static readonly string[] HouseholdForms = { "nuclear", "stem", "joint" };
+    public static readonly string[] NoblePassings = { "heir", "nobly", "all" };
+    /// <summary>Stage 2, by class index: the classes leavers go to, in order; vocation weights a head.</summary>
+    public int[][] FamilyRoutesOf = Array.Empty<int[]>();
+    public double[] FamilyVocationOf = Array.Empty<double>();
 
     void LoadFamily(IDataSource src, List<string> errors)
     {
@@ -101,6 +126,7 @@ public sealed partial class GameData
             string at = $"common/marriage_regimes: regime '{r.Id}'";
             void Bad(bool ok, string what) { if (!ok) errors.Add($"{at}: {what}"); }
             Bad(Array.IndexOf(HouseholdForms, r.Household) >= 0, $"household must be one of {string.Join(", ", HouseholdForms)}");
+            Bad(Array.IndexOf(NoblePassings, r.NoblePassing) >= 0, $"noble_passing must be one of {string.Join(", ", NoblePassings)}");
             Bad(r.Age0 > 10 && r.Age0 < 40, "age0 must be between 10 and 40");
             Bad(r.Single0 is >= 0 and < 1 && r.Service is >= 0 and <= 1 && r.Remarriage is >= 0 and <= 1 && r.Culling is >= 0 and < 1, "single0, service, remarriage and culling must be shares");
             Bad(r.Standard > 0 && r.Fertility is > 0 and < 1 && r.Nursing > 0, "standard, nursing and fertility (below 1) must be above zero");
@@ -116,6 +142,22 @@ public sealed partial class GameData
             r.AgeFlex = r.FlexAge ?? (flex.Length > 0 ? flex[0] : 0);
             r.SingleFlex = r.FlexSingle ?? (flex.Length > 1 ? flex[1] : 0);
         }
+        foreach (var (name, v) in new[] { ("family_leave_heir", d.FamilyLeaveHeir), ("family_leave_nobly", d.FamilyLeaveNobly), ("family_leave_all", d.FamilyLeaveAll),
+                     ("family_leave_other", d.FamilyLeaveOther), ("family_vocation_max", d.FamilyVocationMax), ("family_men_fade", d.FamilyMenFade) })
+            Need(v >= 0 && v <= 1, $"{name} must be between 0 and 1");
+        Need(d.FamilyTownMortality > 0, "family_town_mortality must be above zero");
+        Need(d.FamilyMigrantAges.Length == 5 && d.FamilyMigrantAges.All(x => x >= 0) && d.FamilyMigrantAges.Any(x => x > 0), "family_migrant_ages: five weights, zero or more, not all zero");
+        FamilyRoutesOf = new int[PopClasses.Count][];
+        FamilyVocationOf = new double[PopClasses.Count];
+        for (int c = 0; c < PopClasses.Count; c++)
+        {
+            var routes = d.FamilyRoutes.GetValueOrDefault(PopClasses[c].Id) ?? new List<string>();
+            foreach (var id in routes) Need(PopClasses.IndexOf(id) >= 0 && id != PopClasses[c].Id, $"family_routes '{PopClasses[c].Id}': '{id}' is not another class");
+            FamilyRoutesOf[c] = routes.Select(id => PopClasses.IndexOf(id)).Where(i => i >= 0 && i != c).ToArray();
+            FamilyVocationOf[c] = d.FamilyVocationWeight.GetValueOrDefault(PopClasses[c].Id, 1.0);
+        }
+        foreach (var id in d.FamilyRoutes.Keys) Need(PopClasses.IndexOf(id) >= 0, $"family_routes: unknown class '{id}'");
+        foreach (var (id, v) in d.FamilyVocationWeight) Need(PopClasses.IndexOf(id) >= 0 && v >= 0, $"family_vocation_weight: '{id}' must be a class, its weight zero or more");
         if (MarriageRegimes.Count > 0) Need(MarriageRegimes.IndexOf(d.FamilyRegimeFallback) >= 0, $"family_regime_fallback names unknown regime '{d.FamilyRegimeFallback}'");
         if (d.FamilyEnabled) Need(MarriageRegimes.Count > 0, "family_enabled is on and common/marriage_regimes defines no regime");
     }

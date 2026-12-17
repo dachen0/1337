@@ -64,7 +64,7 @@ this branch's merge with `main` at 4b8bd46, so that `deps check` passes on it (D
   today's order by one loop. Each step's and handler's access and lags are declared at module grain and checked at
   start: the stated order holds, two writers of a module are ordered, and every lag is declared. A test holds the
   declarations to the measurement. Of the 176 lags behind a month's 61 quantity rows, 175 are meant and 1 is a question
-  for an owner; 846 others wait to be read. No hash moved.
+  for an owner; 4 more (disease on the climate year) are meant; 847 others wait to be read. No hash moved.
 
 ---
 
@@ -1172,7 +1172,7 @@ start-up checks to the order. The test runs in milliseconds; the analyser (about
 
 ### E.5 Lags and their words
 
-**Counts.** At module grain the order makes 1,026 lags: 609 of steps and 417 of handlers.
+**Counts.** At module grain the order makes 1,027 lags at `main`'s 9b13de9: 610 of steps and 417 of handlers.
 
 **Words.** Each lag carries one of these words:
 
@@ -1196,7 +1196,7 @@ reads, through `deps lags`. The verdict:
 Since then, four more lags have their word. Disease's step and its three seeding events read the climate year, and
 they are declared Meant (E.7). That makes 179 Meant and 1 Unknown.
 
-**The remaining 846 lags are Unread.** [`unread_lags.md`](architecture_graph/unread_lags.md) lists them by the module
+**The remaining 847 lags are Unread.** [`unread_lags.md`](architecture_graph/unread_lags.md) lists them by the module
 read, so each owner has a list rather than a count. It is written by `deps lags --unread [--module M]`. Each line gives:
 
 - the reader;
@@ -1206,7 +1206,7 @@ read, so each owner has a list rather than a count. It is written by `deps lags 
 By module, most fall on Realm (55), Characters (51), Country (51), Military (50), Diplomacy (49), Game (48) and
 Province (48).
 
-135 of the 846 read no field that a later step writes. They are lags of the module only: the reader reads one field
+135 of the 847 read no field that a later step writes. They are lags of the module only: the reader reads one field
 and a later step writes another. 37 are on Game, the table module of `GameState`'s own fields; the rest are spread over
 Technique (16), Markets (13), Military (12), Realm (11) and others. They can be given a word without reading code, or
 they go once a module splits its state into parts that are declared apart.
@@ -1314,6 +1314,15 @@ New lags (a step reads what a later step of the same tick writes): 2
            read by disease: in Yr at sim/Systems/Climate.cs:530, from DailyDisease > ... > Yr
            written by climate: in ClimateModel.Init at sim/Systems/Climate.cs:177, from MonthlyClimate > ClimateModel.Init
 ```
+
+The merge of family moves (9b13de9) listed:
+
+- 1 new read: wages reads Family, through `Migrate > FamilyMove`;
+- 2 new writes: wages writes Family, and family writes Province through `RemoveTinyPops`;
+- 30 pairs of steps that gained a lag.
+
+At module grain those made one new declared lag: wages reads Family, which monthly_population and family write later.
+The others fell on modules the pairs already lagged on.
 
 **That lag is real but held.** The carrier's window adds this year's anomaly (`SeasonAnomaly`, the climate year's
 `Winter` and `Summer`) to the month's normal temperature. The climate year changes once, on the first day of the
