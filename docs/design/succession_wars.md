@@ -196,3 +196,40 @@ CLI statistics for each calibration target.
 - Claims on foreign crowns as war aims: merge with diplomacy's claims by blood.
 - Bastards; the church's role (dispensation, coronation, excommunication).
 - May the player switch sides?
+
+## As built (agent/succession, 16 December 2026)
+
+What a rising is for. The aim is set when the rising starts, from its structure (`PlanRising`, SuccessionRisings.cs):
+the crown when a claimant stands with the rebels or they are `crown_aim_share` of the realm's strength (a claimant
+crowned, or a council forced on the king); independence only for an edge (`EdgeCanLeave`: the leader's seat
+`edge_days` by messenger from the crown's nearest seat, half for another people, and under `edge_max_share` of the
+land); otherwise redress (terms or attainder, never a new realm). The aim replaces the coordinator's `CanLeave`
+stopgap (removed with `revolt_independence_days` and `revolt_independence_max_share`): there is no outcome filter at
+the war's end. Before arms the rebels put a demand (`Demand`); the AI crown yields by `DemandValue` (their strength
+against the loyal side, what yielding costs, the king's temper, a war already fought, the purse); the player answers it
+as the realm's business (`LordsDemandKind`, `AnswerDemandCmd`). A demand yielded to is not a rising in arms: it is
+counted in `succ.demands_yielded_share`, not in `realm.revolts_*`.
+
+Truces. A war for the throne may be suspended by a truce (the rising stands; near a draw for 24 months it ends in a
+compromise, the claimant sworn heir); a rising for redress or independence may not (the invariant says so).
+
+Departures from the design.
+- The faction is the realm's rebel country (RealmConflict's `Revolt`), with the claimant crowned in it: the war system
+  needs a country for a side.
+- The lords' choice adds three terms the design did not name: the oath to an anointed king (`fealty`, × the lord's
+  honour; not for a provisional heir), foreign backing of a candidate (`foreign_backing`), and commitment: a lord tied by
+  blood or his house's memory (`commit_memory`) to a candidate does not follow the bandwagon. Without the oath the
+  first build deposed 3.6 kings a realm-century, most of them in cascades (a usurper deposed within months).
+- Deposition without war needs a real weakness (`depose_weakness`: a minor, madness, captivity, defeat, a usurper's
+  title, not merely no son), a willing claimant and a monthly chance (`depose_rate`); a new king is not tested for
+  `settle_years`.
+- Pretenders seek a foreign backer at a contest and in a war for the throne (`BackingValue`; `ClaimantBackingKind`).
+
+Calibration (four seeds, 100 years, against plausibility_after_business): risings in arms end crushed 49%, on terms
+44%, independent 1.4%, the claimant crowned 4% (before: 29% / 70% / 0.5%); 2.6 new realms per 100 realms a century;
+armed crises 4.6 per large realm a century (10.2); reigns ending violently 19% (41%); accessions under 15 25% (28.5%).
+Out of range and not compensated: depositions 0.11 a realm-century and wars for the throne 0.25 (targets 1.4 and 1.75):
+royal cadets hold no land (no apanages), so a claimant of the blood has no following of his own and the lords'
+choice is bimodal; that belongs to the titles and court work (apanages, the king's kin as great lords). Attainders
+reversed 10% (66%): three in four attainted houses have died out when a restoration is weighed, because the family
+system does not follow houses without land; the rest lost their lands to new grantees.

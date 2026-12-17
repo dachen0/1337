@@ -26,6 +26,7 @@ try
         "geogen" => GeoGenCommand.Run(opts, root, dataDir),
         "earthgen" => EarthGenCommand.Run(args, opts, root),
         "markets" => MarketsReport.Command(opts, LoadData),
+        "finance-probe" => FinanceProbe.Run(opts, LoadData),
         "climate" => ClimateReport.Command(opts, LoadData),
         "realm" => RealmReport.Command(opts, LoadData),
         "counsel" => CounselReport.Command(opts, LoadData),
@@ -84,6 +85,8 @@ int Help()
           markets  [--years 0] [--seed 1] [--market <town id or name>] [--probe embargo]: one market in full after a run
                    (prices with their reasons, links, flows); --probe embargo runs the wool-embargo experiment.
 
+          finance-probe [--seed 1] [--play TAG] [--years 20]: crowns' budgets at the start, the AI's armies over the
+                   first year, and with --play a passive player's debts, arrears and army over the years.
           climate  [--years 400] [--seeds 1,2,3] [--lat-min 40] [--lat-max 60] [--verbose]: the climate a game on each seed
                    would have (docs/design/climate_change.md): a latitude band's temperature by decade, cold spells,
                    eruptions, floods, and the patterns' correlation with distance.

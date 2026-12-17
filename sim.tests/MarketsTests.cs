@@ -32,15 +32,15 @@ public class MarketsTests
     {
         // Golden hashes of the test world (seed 3) with markets off. First taken from the code without markets (realism
         // at 5df2b5b, before the merge); retaken when the realm merged (agent/realm: lords change every state) and for
-        // diplomacy round 2 (standing disputes add state and change how wars end).
+        // diplomacy round 2 (standing disputes add state and change how wars end); and for succession wars (agent/succession: claims, contests, depositions and risings with aims add state and change how risings end).
         var sim = Simulation.NewGame(w.DataNoMarkets, 3);
         Assert.False(sim.MarketsOn);
         Assert.Null(sim.State.Markets);
         // The state carries its format version: pin it, so that a later format bump alone does not change the hashes.
         sim.State.Version = 5;
-        Assert.Equal("B77471C9EBDE804B", SaveGame.StateHash(sim.State));
+        Assert.Equal("58D8BE64CD490D7B", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("808C26BD69A43615", SaveGame.StateHash(sim.State));
+        Assert.Equal("31ACCD28D6E64F4A", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Markets);
         Assert.All(sim.State.Countries, c => Assert.Null(c.Trade));
         Assert.DoesNotContain("\"Markets\"", SaveGame.Serialize(sim));
@@ -69,7 +69,8 @@ public class MarketsTests
             outOff += off.ProvinceOutput(p);
         }
         Assert.InRange(outOn / outOff, 0.98, 1.02);
-        double incOn = on.State.Countries.Where(c => c.Alive).Sum(c => on.CountryIncome(c.Id));
+        // Customs and tolls are the markets' own lines (the warm-up's tolls are credited on day one, FinanceArrears.cs).
+        double incOn = on.State.Countries.Where(c => c.Alive).Sum(c => on.CountryIncome(c.Id) - on.CustomsIncome(c.Id) - on.TollIncome(c.Id));
         double incOff = off.State.Countries.Where(c => c.Alive).Sum(c => off.CountryIncome(c.Id));
         Assert.InRange(incOn / incOff, 0.98, 1.02);
         // Prices open near the base price in the towns, and every market's food is the harvest's.

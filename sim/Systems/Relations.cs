@@ -227,9 +227,9 @@ public sealed partial class Simulation
         FillRecordedClaims(recordedClaims, claimFrom);
         int unjustFrom = State.Day - 20 * 365;
         foreach (var r in Dip.History)
-            if (!r.Justified && r.Start >= unjustFrom && r.Attacker >= 0 && r.Attacker < n && r.Aim != WarAimKind.Independence) unjustCount[r.Attacker]++;
+            if (!r.Justified && r.Start >= unjustFrom && r.Attacker >= 0 && r.Attacker < n && !IsRising(r.Aim)) unjustCount[r.Attacker]++;
         foreach (var w in State.Wars)
-            if (!w.Justified && w.StartDay >= unjustFrom && w.Attacker >= 0 && w.Attacker < n && w.Aim != WarAimKind.Independence) unjustCount[w.Attacker]++;
+            if (!w.Justified && w.StartDay >= unjustFrom && w.Attacker >= 0 && w.Attacker < n && !IsRising(w.Aim)) unjustCount[w.Attacker]++;
         conquestDay = State.Day;
     }
 
@@ -387,6 +387,9 @@ public sealed partial class Simulation
     public string? DynasticClaim(int a, int b)
     {
         if (a == b) return null;
+        // One notion of a claim to a crown: the succession system's (Claims.cs, ForeignClaim): the line under the
+        // crown's law and the other rule, and recorded claims (deposed lines, lost contests, sworn heirs).
+        if (SR.Enabled) return ForeignClaim(a, b);
         var ra = RulerOf(a);
         var rb = RulerOf(b);
         if (ra == null || rb == null || rb.House < 0) return null;
@@ -488,7 +491,7 @@ public sealed partial class Simulation
     /// </summary>
     public bool IsJustified(int a, int b, WarAimKind aim, IReadOnlyList<int> provinces, Breakdown? why = null)
     {
-        if (aim == WarAimKind.Independence) { why?.Note("Rebels fighting for freedom"); return true; }
+        if (IsRising(aim)) { why?.Note(aim == WarAimKind.Independence ? "Rebels fighting for freedom" : "Lords rising against their own crown"); return true; }
         if (provinces.Count > 0 && provinces.All(p => Claims(a, p))) { why?.Note("We claim every province we name"); return true; }
         var dyn = DynasticClaim(a, b);
         if (dyn != null) { why?.Note($"Dynastic claim: {dyn}"); return true; }
