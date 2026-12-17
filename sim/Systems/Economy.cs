@@ -327,8 +327,9 @@ public sealed partial class Simulation
         foreach (int p in ProvincesOf(c))
         {
             // The realm (RealmGrip.cs): rents and taxes of the crown's own land, dues from the lords' land.
-            if (State.Provinces[p].Holder >= 0) dues += CrownRevenue(p);
-            else revenue += CrownRevenue(p);
+            double rev = CrownRevenue(p);
+            if (State.Provinces[p].Holder >= 0) dues += rev; else revenue += rev;
+            crownDueSink?.Add((p, rev)); // the ledger (MoneyLedgerBooks.cs): the month's dues by province for the crown's month; null off
             if (b == null) continue;
             output += ProvinceOutput(p);
             if (State.Provinces[p].Controller != c) occupied++;
@@ -417,7 +418,7 @@ public sealed partial class Simulation
         foreach (var c in State.Countries)
         {
             if (!c.Alive) continue;
-            double income = CountryIncome(c.Id);
+            double income = LedgerOn ? CrownIncomeWithDues(c.Id) : CountryIncome(c.Id); // the ledger (MoneyLedgerBooks.cs): the same income, its dues kept by province
             double expenses = CountryExpenses(c.Id);
             if (MoneyAcct != null) BookEconomy(c.Id, income, expenses); // money account (MoneyAccount.cs): counting only
             CrownMonth(c, income, expenses); // the ledger (MoneyLedgerBooks.cs): off, the treasury takes income less expenses as before

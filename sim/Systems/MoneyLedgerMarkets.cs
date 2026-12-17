@@ -20,6 +20,29 @@ public sealed partial class Simulation
         return D.MetalDefault;
     }
 
+    /// <summary>Markets that do not use coin (L9), from the region of each market's town (derived from data, not saved).</summary>
+    bool[]? coinless;
+
+    /// <summary>
+    /// A market that does not use coin (docs/design/money.md L9; its region's <c>coin_use: false</c>, with the ledger
+    /// switched on): its monetization μ is zero, it opens with no coin, its dues are paid in kind and its trade is
+    /// settled in goods; coin that reaches it by a transfer is held there as metal.
+    /// </summary>
+    internal bool MarketCoinless(int m)
+    {
+        if (!D.LedgerEnabled || !D.MoneyEnabled || State.Money == null || m < 0) return false;
+        var mm = MoneyS;
+        if (coinless == null || coinless.Length != mm.Markets.Count)
+        {
+            coinless = new bool[mm.Markets.Count];
+            for (int i = 0; i < coinless.Length; i++) coinless[i] = !MetalRegionAt(mm.Markets[i].Town).CoinUse;
+        }
+        return m < coinless.Length && coinless[m];
+    }
+
+    /// <summary>A unit's coin price on a trade link (Markets.cs's hook): none where either end is coinless (settled in goods, L9).</summary>
+    internal double TradeUnitSilver(int a, int b, double silver) => (MarketCoinless(a) || MarketCoinless(b)) ? 0 : silver;
+
     /// <summary>
     /// At the first month's pass, right after the coin is set to what trade needs (CalibrateMoney): every holder's coin
     /// is set once, struck before 1337 (booked from the ground): the markets' as calibrated, the crowns' treasuries
@@ -47,7 +70,7 @@ public sealed partial class Simulation
             var mk = mm.Markets[m];
             var r = MetalRegionAt(mk.Town);
             lg.Ratio[m] = r.Ratio / r0;
-            double v = mk.Coin, s = (1 - r.GoldShare) * v, g = r.GoldShare * v / lg.Ratio[m];
+            double v = MarketCoinless(m) ? 0 : mk.Coin, s = (1 - r.GoldShare) * v, g = r.GoldShare * v / lg.Ratio[m];
             Create(HolderKind.Ground, Holder.Market(m), MoneyCause.OpeningCoin, Metal.Silver, s);
             Create(HolderKind.Ground, Holder.Market(m), MoneyCause.OpeningCoin, Metal.Gold, g);
             lg.Opening[m * 2] = s;
@@ -69,6 +92,7 @@ public sealed partial class Simulation
             if (IsChest(h)) AddOwed(h, Holder.Market(m >= 0 ? m : 0), owedCause, -gold);
             return;
         }
+        if (MarketCoinless(m)) return; // a chest at a coinless market holds goods, not coin (L9): nothing to open
         var r = MetalRegionAt(m >= 0 ? MoneyS.Markets[m].Town : -1);
         double v = gold * HolderLevel(h), rho = RatioAt(m);
         Create(HolderKind.Ground, h, MoneyCause.OpeningCoin, Metal.Silver, (1 - r.GoldShare) * v);
@@ -287,6 +311,7 @@ public sealed partial class Simulation
             var mk = mm.Markets[m];
             double add = 0;
             for (int k = 0; k < nf; k++) { add += mk.Last[k]; mm.WorldFlows[k] += mk.Last[k]; }
+            if (MarketCoinless(m)) { lg.AtPass[m] = mk.Coin; continue; } // no level of its own, nothing to decompose (L9)
             double before = Math.Max(1e-12, lg.AtPass[m]), after = Math.Max(1e-12, mk.Coin), ln = Math.Log(after / before);
             if (Math.Abs(add) > 1e-9 * before)
             {
@@ -315,6 +340,7 @@ public sealed partial class Simulation
     void LedgerReform(List<MarketMoney> now, SortedDictionary<long, double> movedPop, double[] popOld, bool[] passed, List<MarketMoney> old)
     {
         var lg = LG;
+        coinless = null;
         int nn = now.Count, no = old.Count;
         var metal = new double[nn * 2];
         var opening = new double[nn * 2];
@@ -392,22 +418,14 @@ public sealed partial class Simulation
         {
             if (Math.Abs(shown - truth) > 1e-6 * Math.Max(1, Math.Abs(truth))) bad($"ledger: {who} shows {shown:F6} but holds {truth:F6} (written outside the ledger)");
         }
+        // What a system reads against what the ledger last wrote there (a write outside the ledger changes one).
         for (int c = 0; c < State.Countries.Count; c++)
-        {
-            var h = Holder.Crown(c);
-            View($"the treasury of {State.Countries[c].Name}", State.Countries[c].Treasury, CoinValue(h) / HolderLevel(h) - OwedBy(h));
-        }
+            if (viewShown.TryGetValue(Key(Holder.Crown(c)), out double v)) View($"the treasury of {State.Countries[c].Name}", State.Countries[c].Treasury, v);
         for (int l = 0; l < State.Realm.Lords.Count; l++)
-        {
-            var h = Holder.Lord(l);
-            View($"lord {l}'s chest", State.Realm.Lords[l].Treasury, CoinValue(h) / HolderLevel(h) - OwedBy(h));
-        }
+            if (viewShown.TryGetValue(Key(Holder.Lord(l)), out double v)) View($"lord {l}'s chest", State.Realm.Lords[l].Treasury, v);
         if (State.Musters is { } mu)
             foreach (var co in mu.Companies)
-            {
-                var h = Holder.Company(co.Id);
-                View($"company {co.Id}'s purse", co.Purse, CoinValue(h) / HolderLevel(h));
-            }
+                if (viewShown.TryGetValue(Key(Holder.Company(co.Id)), out double v)) View($"company {co.Id}'s purse", co.Purse, v);
         for (int m = 0; m < MoneyS.Markets.Count; m++) View($"market {m}'s coin", MoneyS.Markets[m].Coin, CoinValue(Holder.Market(m)));
     }
 

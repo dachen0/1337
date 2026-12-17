@@ -377,6 +377,48 @@ public class MoneyTests
     }
 
     [Fact]
+    public void CoinlessMarketsOpenWithNoCoinAndTradeInGoods()
+    {
+        // Earth with one box declared coinless (a test box, not a claim: L9's mechanism). Its markets open with no coin,
+        // pay in kind (μ = 0), keep the level 1 and settle no trade in coin; the books still close.
+        var root = WorldFixture.FindRoot();
+        var earth = new LayeredDataSource(Path.Combine(root, "data"), null, WorldInfo.Find(root, "earth"));
+        const string coinless = """
+            { "ledger_enabled": true, "metal_regions": [
+              { "id": "test_coinless", "name": "Test", "lat": [55, 75], "lon": [30, 80], "ratio": 11, "ratio_status": "design",
+                "gold_share": 0.3, "gold_share_status": "design", "coin_use": false, "source": "test" } ] }
+            """;
+        var data = GameData.Load(WorldFixture.WithDefines(earth, coinless));
+        var sim = Simulation.NewGame(data, 1);
+        NextMonth(sim);
+        Assert.True(sim.LedgerOn);
+        var mm = sim.State.Money!;
+        var lg = mm.Ledger!;
+        var dry = Enumerable.Range(0, mm.Markets.Count).Where(m => sim.MetalRegionAt(mm.Markets[m].Town).Id == "test_coinless").ToList();
+        Assert.NotEmpty(dry);
+        Assert.True(dry.Count < mm.Markets.Count / 2);
+        foreach (int m in dry)
+        {
+            Assert.Equal(0, lg.Opening[m * 2] + lg.Opening[m * 2 + 1]);
+            Assert.Equal(0, mm.Markets[m].Mu);
+        }
+        for (int month = 0; month < 4; month++)
+        {
+            NextMonth(sim);
+            Assert.Empty(sim.CheckInvariants());
+            foreach (int m in dry)
+            {
+                var mk = mm.Markets[m];
+                Assert.Equal(1, mk.Level);
+                Assert.Equal(0, mk.Last[(int)CoinFlow.TradeIn]);
+                Assert.Equal(0, mk.Last[(int)CoinFlow.TradeOut]);
+            }
+        }
+        // The rest of the world trades in coin as before.
+        Assert.Contains(Enumerable.Range(0, mm.Markets.Count).Except(dry), m => mm.Markets[m].Last[(int)CoinFlow.TradeIn] > 0);
+    }
+
+    [Fact]
     public void LedgerSurvivesASaveAndLoad()
     {
         var sim = Simulation.NewGame(DataLedger, 5);

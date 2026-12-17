@@ -290,8 +290,9 @@ landing-driven West, gold as a second metal, the wage index (`Division`).
 
 ## The ledger (PLAN §5.14 items 1–2; `ledger_enabled`)
 
-**Status.** This section is the design. It is built in step 3 behind `ledger_enabled` (in `05_money.json`, off in data,
-needs `money_enabled`); with it off the state hashes are unchanged (a test). The money account (`MoneyAccount.cs`,
+**Status.** This section is the design; step 3 is built behind `ledger_enabled` (in `05_money.json`, off in data,
+needs `money_enabled`; the mod `ledger_on` turns it on), and L13 says where the build differs. With it off the state
+hashes are unchanged (test `LedgerOffChangesNothing`, pinned at main bb16497 and at 15ede0a). The money account (`MoneyAccount.cs`,
 `run --moneyaccount`, `docs/reviews/money_account.md`) measured the code as it was: 13–14% of output was booked as coin
 made from nothing each year, 80% of it lords' income, and nine tenths of spending was paid to no one. The ledger
 closes both: every change in anyone's coin is one transfer between two named holders.
@@ -594,6 +595,67 @@ Africa's and the Americas' fields in this format.
 - **Format.** The new state is appended in `State.Money`: crown, lord and lender coin by metal, the invariant
   counters, the ratios, and the coinless flags. Older saves load with the ledger never started, so there is no
   format bump. Turning the ledger on in a running game is refused: the opening is set only at a game's start.
+
+### L13. As built (step 3)
+
+**Where.** `sim/Systems/MoneyLedger.cs` (holders, balances, views, `Pay`, owed), `MoneyLedgerBooks.cs` (the crown's
+month, the lords' half-year, the holders' ends, grain abroad, Finance's hooks), `MoneyLedgerMarkets.cs` (the opening,
+coinless markets, banking houses' coin, every market flow of v1 as a transfer, the local ratio, the month's
+decomposition, re-formed markets, the invariant); state `CoinLedger` in `sim/State/Money.cs` (`State.Money.Ledger`,
+null and not written while off, so no format bump); data `ledger_enabled`, `lender_coin_cap`, `gold_ratio_min/max`,
+`metal_default` in `05_money.json`, Earth's `metal_regions` in `worlds/earth/common/defines/55_money_earth.json`.
+
+**Differences from L2–L12.**
+- *Stores.* One `CoinLedger` with arrays by kind ([id × 2 + metal]: crowns, lords, lenders by province, markets) and a
+  list of companies' purses, not a store interface per system. W1's kinds add an array or a list here.
+- *`Pay(from, to, cause, gold)`* takes gold at 1337 prices and pays it at the payer's level in the payer's own mix of
+  metals. Below it are `MoveValue` (silver value, pro rata in the metals), `MoveMetal` (one metal) and `Create` (from
+  the ground or beyond: the only place metal comes into being). `TryPay` and `PayLine` were not needed.
+- *Owed.* A crown or lord short of coin owes the payee the rest (`CoinLedger.Owed`), so its view (metal / L − owed)
+  falls by the whole sum, as the old line did, and Finance's `if (Treasury < 0)` works unchanged: a loan from a lender
+  that holds the coin settles it first, and what is left passes into Finance's arrears (`OwedToArrears`). A lord's
+  debt beyond six months' income is forgiven: its payees lose the claims (`LordDebtFloor`). Owed is paid first from
+  the next coin a holder receives.
+- *Circulating and reserve* (L2) are separate holders: a market's balance is its circulating coin (v1's `Coin`, which
+  P* reads), and the chests (crowns, lords, banking houses, companies) are the reserve.
+- *Kind* (L7): the crown's land dues and grants are paid in coin at the market's μ and the rest in kind; customs,
+  tolls and the mint in coin. The court, the garrisons and the armies at home eat the kind; what they cannot eat is
+  sold for coin in the same markets (paid as far as they hold coin; the rest is counted as dues not collected). A
+  lord's household and retinue eat his kind in the same way. Every remaining line is paid to a named holder: each
+  army where it stands (a free company's to its purse), the garrisons to the realm's markets by output, the court,
+  officials, patronage, justices, fleets and arms to the capital's market, building upkeep to the province's market,
+  interest to the banking house or to the realm's markets (towns and forced loans).
+- *Banking houses* hold coin: yearly each lending house draws from its market its lending capital not lent out, at
+  most `lender_coin_cap` (0.5) of the market's coin, and returns what it no longer needs (`LenderCapital`). Finance's
+  offers are capped by that coin (`LenderCoinFor`); a forced loan by the realm's markets' coin.
+- *The opening* is set at the first month's pass, after the calibration: markets as calibrated, chests from their
+  treasuries, both split by the region's gold share at its ratio; a treasury below zero is owed to its market.
+- *Coinless markets* (L9): a region with `coin_use: false` (with the ledger on) gives its markets μ = 0, no opening
+  coin, no level of their own (1) and no coin paid on their trade links (`TradeUnitSilver`, the one line in
+  `Markets.cs`); a chest there opens with none. No present world declares one; the map agent's regions do.
+- *Ore fields*: v1 already treats a field with `known: false` as unworkable (no mine stands, nothing is extracted)
+  until prospectors find it (`MoneyMines.cs`); the gazetteers' deposits with `known: false` enter as such.
+
+**The hooks.** Every write to a treasury, chest or purse outside the opening is one line calling the ledger, which
+with the switch off does exactly the replaced line (and books the account as before). `Economy.cs`: the crown's month
+(`CrownMonth`). `Finance.cs`: largesse, borrowing (`Borrowed`), repayment (`RepayLender`), debasement
+(`Seigniorage`), restoring (`Recoin`), the two emergency loans in `CoverShortfall`, arrears (`OwedToArrears`), the
+floor (`TreasuryFloor`), and two added lines capping credit offers by the lender's coin (`LenderCoinFor`; +∞ off).
+`FinanceArrears.cs`: arrears paid to the men and to the capital. `Realm.cs`: the lords' half-year, the debt floor,
+lords' building, an ended lordship's chest (`ChestOfEndedLord`). `Diplomacy.cs`: peace gold, a fallen realm's chest
+(`ChestOfFallen`). `RealmConflict.cs`: rebel lords' chests, the rebel crown's chest moved (`RebelChestSet`,
+`RebelTermsChest`). `Relations.cs` tribute and homage, `RealmCrown.cs` gifts, `SuccessionCommands.cs` shared gifts,
+`Assemblies.cs` and `AssembliesSession.cs` grants and hospitality, `Commands.cs` recruitment and construction,
+`SeaFleets.cs` sea plunder, galleys and ships, `Harvest.cs` grain abroad (`PayGrainAbroad`, and no grain where no
+seller), `Disease.cs` quarantine, `TechniqueLevers.cs` masters, `Musters.cs` plunder, scutage, company pay and
+bounties, `Companies.cs` ravaging and a company's end. Money v1's own flows (`Money.cs`, `MoneyMines.cs`,
+`MoneyCoinage.cs`) call the ledger's market transfers when it is on and skip the purse, `CoinForNewMarket` and the
+coin floor.
+
+**The books.** `CheckInvariants` (with the ledger on): per metal, Σ balances = opening + struck + from beyond − worn
+− lost − to beyond to 1e-9 of the stock; no balance below zero; no transfer named no one; every view equal to what
+the ledger last wrote there. The money account reads the ledger (metal at R0), so "unexplained" is zero by
+construction and every flow has two named kinds.
 
 ## Open questions
 

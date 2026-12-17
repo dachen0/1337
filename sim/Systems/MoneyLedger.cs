@@ -147,10 +147,22 @@ public sealed partial class Simulation
     /// <summary>What a crown or lord owes for want of coin (gold at 1337 prices).</summary>
     public double OwedBy(Holder h)
     {
-        if (!LedgerOn) return 0;
+        if (!LedgerOn || !Owing().Contains(Key(h))) return 0;
         double s = 0;
         foreach (var o in LG.Owed) if (o.PayerKind == (byte)h.Kind && o.Payer == h.Id) s += o.Gold;
+        if (s <= 0) owing!.Remove(Key(h));
         return s;
+    }
+
+    /// <summary>Holders that may owe (a superset, not state: rebuilt from the list after a load), so views need not scan the list.</summary>
+    HashSet<long>? owing;
+
+    HashSet<long> Owing()
+    {
+        if (owing != null) return owing;
+        owing = new HashSet<long>();
+        foreach (var o in LG.Owed) owing.Add(Key(new Holder((HolderKind)o.PayerKind, o.Payer)));
+        return owing;
     }
 
     static bool HoldsCoin(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Lender or HolderKind.Company;
@@ -164,19 +176,28 @@ public sealed partial class Simulation
         switch (h.Kind)
         {
             case HolderKind.Crown when h.Id < State.Countries.Count:
-                State.Countries[h.Id].Treasury = CoinValue(h) / HolderLevel(h) - OwedBy(h);
+                viewShown[Key(h)] = State.Countries[h.Id].Treasury = CoinValue(h) / HolderLevel(h) - OwedBy(h);
                 break;
             case HolderKind.Lord when h.Id < State.Realm.Lords.Count:
-                State.Realm.Lords[h.Id].Treasury = CoinValue(h) / HolderLevel(h) - OwedBy(h);
+                viewShown[Key(h)] = State.Realm.Lords[h.Id].Treasury = CoinValue(h) / HolderLevel(h) - OwedBy(h);
                 break;
             case HolderKind.Company when CompanyById(h.Id) is { } co:
-                co.Purse = CoinValue(h) / HolderLevel(h);
+                viewShown[Key(h)] = co.Purse = CoinValue(h) / HolderLevel(h);
                 break;
             case HolderKind.Market when h.Id < State.Money!.Markets.Count:
                 State.Money.Markets[h.Id].Coin = CoinValue(h);
                 break;
         }
     }
+
+    /// <summary>
+    /// The view last written for each chest (not state): a chest whose holder moved (a company marching, a lord under a
+    /// new liege) shows the value at its old market until the month's revaluation, so the invariant compares what a
+    /// system reads with what the ledger last wrote, which only a write outside the ledger can change.
+    /// </summary>
+    readonly Dictionary<long, double> viewShown = new();
+
+    static long Key(Holder h) => ((long)h.Kind << 32) | (uint)h.Id;
 
     /// <summary>Monthly, after the levels and ratios move: every chest's view re-derived (a revaluation, not a flow).</summary>
     void RevalueChests()
@@ -324,6 +345,7 @@ public sealed partial class Simulation
 
     void AddOwed(Holder from, Holder to, MoneyCause cause, double gold)
     {
+        if (Owing().Contains(Key(from)))
         foreach (var o in LG.Owed)
             if (o.PayerKind == (byte)from.Kind && o.Payer == from.Id && o.PayeeKind == (byte)to.Kind && o.Payee == to.Id && o.Cause == (byte)cause)
             {
@@ -331,6 +353,7 @@ public sealed partial class Simulation
                 return;
             }
         LG.Owed.Add(new Owed { PayerKind = (byte)from.Kind, Payer = from.Id, PayeeKind = (byte)to.Kind, Payee = to.Id, Cause = (byte)cause, Gold = gold });
+        Owing().Add(Key(from));
     }
 
     int settling;
@@ -338,11 +361,8 @@ public sealed partial class Simulation
     /// <summary>A crown or lord that owes pays its payees, oldest first, from the coin it now holds.</summary>
     void SettleOwed(Holder h)
     {
-        if (settling > 1) return;
+        if (settling > 1 || !Owing().Contains(Key(h))) return;
         var owed = LG.Owed;
-        bool any = false;
-        foreach (var o in owed) if (o.PayerKind == (byte)h.Kind && o.Payer == h.Id) { any = true; break; }
-        if (!any) return;
         settling++;
         double level = HolderLevel(h);
         for (int i = 0; i < owed.Count; i++)
@@ -364,6 +384,7 @@ public sealed partial class Simulation
     double ClearOwed(Holder h, double gold = double.PositiveInfinity)
     {
         double cleared = 0;
+        if (!Owing().Contains(Key(h))) { SyncView(h); return 0; }
         foreach (var o in LG.Owed)
         {
             if (o.PayerKind != (byte)h.Kind || o.Payer != h.Id || cleared >= gold) continue;

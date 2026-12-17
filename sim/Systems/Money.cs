@@ -377,6 +377,7 @@ public sealed partial class Simulation
             mk.Output = output[m];
             double share = pop[m] > 0 ? burghers[m] / pop[m] : 0, s = pop[m] > 0 ? serf[m] / pop[m] : 0;
             mk.Mu = Math.Clamp(D.MonetizationBase + D.MonetizationBurghers * share + D.MonetizationSerfdom * s, D.MonetizationMin, D.MonetizationMax);
+            if (MarketCoinless(m)) mk.Mu = 0; // the ledger (MoneyLedgerMarkets.cs): a coinless market pays in kind (L9)
         }
     }
 

@@ -65,6 +65,20 @@ public sealed partial class Simulation
     readonly List<(Holder Payee, MoneyCause Cause, double Gold, bool Kind)> crownLines = new();
     readonly List<(int Market, MoneyCause Cause, double Gold, bool Land)> crownDues = new();
 
+    /// <summary>While set, <see cref="CountryIncome"/> notes each province's crown revenue here (the month's dues by province).</summary>
+    List<(int Province, double Gold)>? crownDueSink;
+    readonly List<(int Province, double Gold)> crownDuesNoted = new();
+    int crownDuesOf = -1;
+
+    /// <summary>The crown's income (exactly <see cref="CountryIncome"/>), keeping its land dues by province for <see cref="CrownMonth"/>.</summary>
+    internal double CrownIncomeWithDues(int c)
+    {
+        crownDuesNoted.Clear();
+        crownDueSink = crownDuesNoted;
+        try { return CountryIncome(c); }
+        finally { crownDueSink = null; crownDuesOf = c; }
+    }
+
     /// <summary>
     /// The crown's month (Economy.cs's hook). Off: the treasury takes income less expenses, as before. On: the dues are
     /// paid by the markets where they arise, in coin at the market's monetization μ (customs, tolls and the mint wholly in
@@ -83,9 +97,10 @@ public sealed partial class Simulation
         // Income where it arises.
         crownDues.Clear();
         double land = 0;
-        foreach (int p in ProvincesOf(id))
+        if (crownDuesOf != id) CrownIncomeWithDues(id); // called without the month's income (a test): note the dues now
+        crownDuesOf = -1;
+        foreach (var (p, rev) in crownDuesNoted)
         {
-            double rev = CrownRevenue(p);
             if (rev <= 0) continue;
             crownDues.Add((MarketOf(p), State.Provinces[p].Holder >= 0 ? MoneyCause.LordsDues : MoneyCause.CrownLand, rev, true));
             land += rev;

@@ -122,5 +122,29 @@ static class MoneyReport
                           $"  {(mm.Mined - prev.Mined) / dy * kg / 1000,9:F1}  {(mm.Landed - prev.Landed) / dy * kg / 1000,10:F1}  {(mm.Drained - prev.Drained) / dy * kg / 1000,11:F1}  {(mm.Worn - prev.Worn) / dy * kg / 1000,8:F1}" +
                           $"  {(coin > 0 ? 12 * py / coin : 0),8:F1}  {cv,4:F2}  {mm.Fields.Count(f => f.Known),3}/{mm.Fields.Count(f => f.Known && f.ExhaustedYear < 0),-3}  {realm}");
         prev = (mm.Mined, mm.Landed, mm.Drained, mm.Worn, sim.Date.Year);
+        if (mm.Ledger is { } lg && sim.LedgerOn) LedgerLine(sim, lg);
+    }
+
+    /// <summary>The ledger (docs/design/money.md "The ledger"): metal by holder kind, owed, dues not collected, kind eaten, gold's price in silver.</summary>
+    static void LedgerLine(Simulation sim, CoinLedger lg)
+    {
+        static (double S, double G) Sum(double[] a)
+        {
+            double s = 0, g = 0;
+            for (int i = 0; i + 1 < a.Length; i += 2) { s += a[i]; g += a[i + 1]; }
+            return (s, g);
+        }
+        string M((double S, double G) x) => $"{x.S + x.G:F0} ({x.G / Math.Max(1e-9, x.S + x.G) * 100:F0}% gold)";
+        var co = (lg.Companies.Sum(c => c.Silver), lg.Companies.Sum(c => c.Gold));
+        var mm = sim.State.Money!;
+        double r0 = sim.Data.Defines.GoldSilverRatio, rMin = double.MaxValue, rMax = 0, rSum = 0, ySum = 0;
+        for (int m = 0; m < mm.Markets.Count && m < lg.Ratio.Length; m++)
+        {
+            double r = lg.Ratio[m] * r0, y = mm.Markets[m].Output;
+            rMin = Math.Min(rMin, r); rMax = Math.Max(rMax, r); rSum += r * y; ySum += y;
+        }
+        Console.WriteLine($"        ledger: crowns {M(Sum(lg.Crown))}, lords {M(Sum(lg.Lord))}, markets {M(Sum(lg.Market))}, banking houses {M(Sum(lg.Lender))}, " +
+                          $"companies {M(co)}; owed {lg.Owed.Sum(o => o.Gold):F0} ({lg.Owed.Count}); since 1337: dues not collected {lg.DuesUncollected:F0}, " +
+                          $"kind eaten {lg.KindConsumed:F0}; gold:silver {rMin:F1}-{rSum / Math.Max(1e-9, ySum):F1}-{rMax:F1}");
     }
 }

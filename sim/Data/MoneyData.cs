@@ -87,6 +87,9 @@ public sealed class MetalRegion
     public string RatioStatus = "unverified";
     public double GoldShare = 0.3;
     public string GoldShareStatus = "unverified";
+    /// <summary>Whether its markets used coin in 1337 (false: coinless, docs/design/money.md L9: they open with no coin,
+    /// pay their dues in kind, settle their trade in goods and keep no price level of their own). Read with the ledger only.</summary>
+    public bool CoinUse = true;
     public string Source = "";
 }
 

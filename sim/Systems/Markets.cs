@@ -1189,7 +1189,7 @@ public sealed partial class Simulation
             double share = bySea ? D.FoodTradeSeaCapacity : D.FoodTradeLandCapacity;
             x = Math.Min(x, share * Math.Min(w.FoodNeed[a], w.FoodNeed[b]) / 12 - w.FoodUsed[li]);
         }
-        double silver = tradeSettling ? pa * gc.UnitValue * tradeLevel[a] : 0; // money (Money.cs): coin paid a unit
+        double silver = tradeSettling ? TradeUnitSilver(a, b, pa * gc.UnitValue * tradeLevel[a]) : 0; // money (Money.cs): coin paid a unit; the ledger: none to or from a coinless market
         if (silver > 0) x = CoinCap(b, x, silver);
         if (x <= 1e-9) return false;
         if (g == FoodGood) w.FoodUsed[li] += x;
