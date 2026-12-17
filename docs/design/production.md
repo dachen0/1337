@@ -698,6 +698,78 @@ settles it:
 4. *Tests both ways:* wealth off, the claim on the holder as now; wealth on, a seed shortfall leaves a claim of a named
    band on a named band or barn, repaid from the next crop, and the bands' grain, the barns and `Prod.Seed` close.
 
+### P1c — Crops held by peoples (with `production_crops`; part of P1's switch)
+
+A province's farming systems are those its climate and land allow **among the crops its people hold** (research
+§1.13). Code: `sim/Data/CropDefs.cs` (the crops, practices and beasts; reading a record), `sim/Systems/
+ProductionCrops.cs` (what is held, the spread, the wild classes), the assignment in `Production.cs`
+(`AssignFarming`), one line in `Settlement.cs` (`MonthlySettlement` calls `CropSpreadYear`). Data:
+`data/common/crops/00_crops.json`, the farming rules in `00_systems.json`, the defines in `06_production.json`.
+**Builds:**
+- *Crops as data:* staples (wheat and barley, millet and sorghum, rice, African rice, maize, potato, manioc, sweet
+  potato, roots), practices (the plough, early-ripening rice) and grazing beasts, each with the words that name it in
+  a gazetteer's record, what it is not ("wild rice", "sweet potato" is not "potato"), its origin and sources. A
+  practice is held by its words or by the record's system and crops (the plough where a draught system is recorded, or
+  a cereal with cattle, oxen, buffalo or yaks and not "dwarf" or "tsetse" cattle).
+- *Held at the start:* from the world's `history/crops.json` (the gazetteers' staples, animals and system); a province
+  without a record takes its land neighbours' union; a world without records holds the old world's
+  (`production_crops_default`: wheat and barley, millet and sorghum, rice, the plough, herding).
+- *Systems by what is held:* each system names the crops it grows (`crops`, any of them) and the practices it needs
+  (`needs`), and a where-block may require (`crops`, `needs`) or exclude (`without`) crops. First match by order per
+  water class as before; the world's farming map still overrides at the start. The rules added: dry grain and millet
+  under a summer-rain subtropical climate (Cwa: the north China plain, the Zambian plateau by who holds what);
+  hoe millet in the subtropics where the plough is not held; wet rice under a subtropical monsoon of 800 mm with 85% in
+  the warm half; double-cropped paddy wherever early-ripening rice is held (not override-only); root crops and
+  bananas in the wet tropics, and where no grain is held; potato and grain in the north (for the potato's arrival);
+  maize in the tropics' frost-free highlands and wherever 1,000 degree-days fall; the Andes by height and latitude,
+  not longitude; herding systems need beasts; foragers and herders on the globe.
+- *The wild as classes:* a people with no crop its land allows forages its land (the `forager` system, kind
+  `forage`), a people with grazing beasts and no crop herds the grass with its crop jobs' hands; every coast is
+  fished (`inshore_fishing`, kind `fish`: 2 km off each km of shore, an island's shore at most 1.5 times a round
+  island's, 0.024 rations a hectare, 2.5 times on reefs within 30°). The wild takes the crop jobs' days in proportion
+  to its normal output against the crops' (the seam of P1d's allocation). Herding jobs where no grazing beasts are held
+  work the crops. Islands: their food rests on their land and their reef; the area floor (`area_factor_min`) still
+  sets their jobs, not their food.
+- *Crops pass between peoples:* `ProductionState.CropShare` (province × crop: the share of its people that grow it;
+  older saves start from the record) moves each year by rate 0.07 × contact × (1 − share) × gain, contact being the
+  land neighbours' mean (weight 1), the best port of its seas (0.5) and the best of its realm (0.3); gain how much more
+  the system the crop opens yields here than the one grown, 0 where it opens nothing better. Held at half: the
+  province's systems are assigned again, a class keeps its system while its people hold it unless the new one
+  out-yields it. The plough does not spread. `CropTakenUp` tells the reports. No scheduled events (kinds 2900–2999
+  unused).
+**Paired tests** (`ProductionCropsTests`): a record's staples and animals give what is held; a world without records
+holds the old world's; a people without crops forages and one without beasts keeps none; a crop that out-yields
+spreads by contact in 5–60 years and on to the neighbours' neighbours, one that opens nothing does not; the plough
+does not come back; the coast is fished and the reef gives more; the food account closes with the wild.
+**Measured on the globe** (seed 1; production on): the systems agree with the gazetteers' in 5,812 of 7,884 provinces
+(3,261 before). What still differs is mostly shifting cultivation where the rules give paddy, milpa or root crops
+(1,069 provinces: Boserup's choice by density, left to the gazetteer at the start), and hoe millet against root crops
+at the forest's edge (214). On worlds without records (generated, stage-1 Earth) everyone holds the plough, so the
+Deccan's plough millet now takes the savanna the hoe had (hoe 445 → 144 provinces on the generated world, 266 → 3 on
+Earth): Goody's Africa needs records.
+| gazetteer | people (M) | land food / need at the start | crops / wild / grass % | foraging provinces |
+|---|---|---|---|---|
+| africa_south | 24.6 | 1.10 | 86 / 1 / 13 | 84 |
+| centre | 36.6 | 0.87 | 96 / 0 / 4 | 0 |
+| china | 80.0 | 1.07 | 94 / 0 / 6 | 0 |
+| east | 20.2 | 1.01 | 88 / 0 / 11 | 0 |
+| india | 76.8 | 1.26 | 95 / 0 / 4 | 0 |
+| inner_asia | 3.1 | 0.64 | 21 / 9 / 57 | 299 |
+| mesoamerica | 11.0 | 1.03 | 98 / 2 / 0 | 0 |
+| north_america | 2.9 | 1.03 | 73 / 25 / 0 | 354 |
+| northeast | 11.5 | 1.22 | 91 / 1 / 8 | 48 |
+| oceania | 2.4 | 1.33 | 78 / 18 / 0 | 114 |
+| seasia | 19.8 | 1.19 | 85 / 2 / 12 | 0 |
+| south | 53.9 | 1.04 | 92 / 0 / 7 | 0 |
+| south_america | 16.9 | 0.78 | 79 / 3 / 16 | 80 |
+| west | 30.9 | 1.05 | 97 / 0 / 3 | 0 |
+| world | 391.8 | 1.08 | 92 / 1 / 7 | 1,236 |
+Of 603 population regions of 200,000 or more, 90 have land food below 0.8 of need and 53 above 1.5. The lowest
+(Kathmandu, the Moche valley, the Mantaro and Titicaca highlands, Kashmir, Liguria, Campania, eastern Java, Wolaita)
+are places whose job slots put most hands in crafts, carriage and mines (Guatavita on the Bogotá savanna: 4,600
+land hands for 85,000 people): the fixed job counts, which P1d's allocation replaces. The fattest are the
+double-cropped deltas of Guangdong and Thanh Hoa (2.0–2.1), Igboland's yams (1.9) and the Indus (1.8).
+
 ### P2 — Soil as a state, switch `production_soil`
 
 **Builds:** S per class (§6), its drivers, erosion events, the breakdown lines.
