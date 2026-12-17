@@ -36,7 +36,7 @@ public class MarketsTests
         // Wages off too (agent/wages: with wages on the division of output changes every state); assemblies off too; and
         // know-how (on by default, agent/technique): that code had none, and off it leaves the state untouched.
         var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
-            "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, \"know_how_enabled\": false, \"armies_enabled\": false }"),
+            "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, " + WorldFixture.LaterOff + " }"),
             "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)), 3); // persons off too: a shadow whose records are hashed
         Assert.False(sim.MarketsOn);
         Assert.Null(sim.State.Markets);
