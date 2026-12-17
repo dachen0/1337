@@ -3,17 +3,17 @@
 // Religions used by the china places; ids shared with other regions where they exist.
 [
   {"id": "chinese_folk", "name": "Chinese popular religion and Daoism", "group": "chinese", "color": "#c05050"},
-  {"id": "mahayana", "name": "Mahayana Buddhism (Chan, Tiantai, Pure Land and the Chinese and Bai sangha)", "group": "buddhist", "color": "#e0a020"},
-  {"id": "sakya", "name": "Sakya Buddhism", "group": "dharmic", "color": "#d8902a"},
+  {"id": "mahayana", "name": "Mahayana Buddhism (Chan, Seon and Thiền, Tiantai, Huayan and Pure Land: the Chinese, Bai, Korean and Vietnamese sangha)", "group": "buddhist", "color": "#e0a020"},
+  {"id": "sakya", "name": "Sakya Buddhism", "group": "dharmic", "color": "#d8902a", "home": "inner_asia"},
   {"id": "white_lotus", "name": "White Lotus and Maitreya societies", "group": "buddhist", "color": "#d8d0c0"},
   {"id": "manichaean", "name": "Manichaeism (Mingjiao)", "group": "manichaean", "color": "#7a7a9a"},
-  {"id": "sunni", "name": "Sunni Islam", "group": "muslim", "color": "#2e8b57"},
-  {"id": "church_of_the_east", "name": "Church of the East", "group": "christian", "color": "#7c5a96"},
-  {"id": "catholic", "name": "Catholic", "group": "christian", "color": "#3a4ac0"},
-  {"id": "jewish", "name": "Judaism", "group": "jewish", "color": "#c0a030"},
-  {"id": "hindu", "name": "Hinduism", "group": "dharmic", "color": "#e07020"},
-  {"id": "tengri", "name": "Mongol and Turkic shamanism", "group": "pagan", "color": "#8a7a5a"},
-  {"id": "tai_folk", "name": "Tai spirit religion (phi and the ancestors)", "group": "pagan", "color": "#a89a50"},
-  {"id": "hill_animist", "name": "Hill spirit religion of the mainland", "group": "folk", "color": "#7a8a50"},
-  {"id": "siberian_shamanism", "name": "Tungus, Yukaghir and Yeniseian shamanism", "group": "pagan", "color": "#7a6a4a"}
+  {"id": "sunni", "name": "Sunni Islam", "group": "muslim", "color": "#2e8b57", "home": "south"},
+  {"id": "church_of_the_east", "name": "Church of the East", "group": "christian", "color": "#7c5a96", "home": "south"},
+  {"id": "catholic", "name": "Catholic", "group": "christian", "color": "#3a4ac0", "home": "centre"},
+  {"id": "jewish", "name": "Judaism", "group": "jewish", "color": "#c0a030", "home": "south"},
+  {"id": "hindu", "name": "Hindu", "group": "dharmic", "color": "#e07020", "home": "india"},
+  {"id": "tengri", "name": "Mongol and Turkic shamanism", "group": "pagan", "color": "#8a7a5a", "home": "inner_asia"},
+  {"id": "tai_folk", "name": "Tai spirit religion (phi and the ancestors)", "group": "folk", "color": "#8e9e5e", "home": "seasia"},
+  {"id": "hill_animist", "name": "Hill spirit religion of the mainland", "group": "folk", "color": "#7e8e4e", "home": "seasia"},
+  {"id": "siberian_shamanism", "name": "Tungus, Yukaghir and Yeniseian shamanism", "group": "pagan", "color": "#7a6a4a", "home": "inner_asia"}
 ]
