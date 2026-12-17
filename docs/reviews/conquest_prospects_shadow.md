@@ -142,3 +142,14 @@ ratio at the same time, or the AI will keep declaring wars it cannot fight.
   asks that a transfer preserve them.
 - `ChooseAim` draws from the random stream (annexing a small neighbour, homage): the hook sits after it for that
   reason.
+
+## Stage 2 (17 December 2026, `agent/court4`)
+
+With armies by source the take answer now reads the forces that would come by source (the lords' answers with their
+term and muster, companies within reach, men arrayed from the budget's room) and the money by who holds it; the
+binding limits moved from `TooFewMen` (stage 1) to `Outmatched` and the new `TermEnds`. The decision against the
+forecast, the switch that lets the AI read it (`ai_war_reads_prospect`, off) and the lords asked once
+(`ai_lords_gate`) are in [conquest_shadow.md](../design/conquest_shadow.md) "Stage 2". In short: three wars in ten
+that the present AI starts are forecast losing and take land a third (generated) to three fifths (Earth) as often as
+those forecast takeable; three in four take land the worth answer says never pays the crown, so the worth answer
+ranks and does not forbid; the switch stays off because the generated world's war rows are already below their band.

@@ -181,7 +181,7 @@ Shares of land ceded and of wars won are of the wars that ended.
 | of which the forecast calls losing (take No) | 217 (30%) | 220 (29%) | 0 | 165 (31%) | 179 (29%) | 0 |
 | land ceded: take No / Doubtful / Yes | 23% / 47% / 68% | 31% / 46% / 67% | – / 40% / 66% | 36% / 56% / 59% | 34% / 53% / 58% | – / 55% / 57% |
 | attackers won: take No / Doubtful / Yes | 24% / 49% / 73% | 31% / 47% / 71% | – / 43% / 68% | 42% / 65% / 66% | 37% / 58% / 64% | – / 58% / 60% |
-| land that the worth answer says never pays within ten years | 76% | 78% | 80% | 73% | 75% | 80% |
+| land that the worth answer says never pays within ten years | 76% | 78% | 80% | 73% | 75% | 81% |
 | decisions put off by the lords' gate | 71 | 0 | 0 | 122 | 0 | 0 |
 | major wars a decade (median of seeds) | 0.99 | 1.14 | 0.87 | 2.06 | 2.59 | 2.17 |
 | years at war, majors / minors | 22% / 10% | 24% / 11% | 19% / 9% | 40% / 12% | 47% / 12% | 39% / 11% |
