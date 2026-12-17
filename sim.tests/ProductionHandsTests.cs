@@ -35,10 +35,10 @@ public class ProductionHandsTests
             Assert.Equal(b.State.Provinces[p].NormalHarvest, a.State.Provinces[p].NormalHarvest, 9);
             Assert.Equal(b.GrassClass(p, false)?.Net ?? 0, a.GrassClass(p, false)?.Net ?? 0, 9);
         }
-        var noReturn = split.Where(p => !(a.State.Production!.Return0[p * 2] > 0 && a.State.Production!.Return0[p * 2 + 1] > 0)).ToList();
+        var noReturn = split.Where(p => !(a.State.Production!.Return0[p * 4] > 0 && a.State.Production!.Return0[p * 4 + 1] > 0)).ToList();
         // Where 1337's grass is worked past its ceiling its last hand returns nothing: the split stays as the jobs have it.
         Assert.True(noReturn.Count <= split.Count / 5, $"{noReturn.Count} of {split.Count} without returns: " +
-            string.Join("; ", noReturn.Take(5).Select(p => $"{p} share {a.State.Production!.HerdShare[p]:F3} crop {a.State.Production!.Return0[p * 2]:G3} herd {a.State.Production!.Return0[p * 2 + 1]:G3} grass u {a.GrassClass(p, false)?.U:F2}")));
+            string.Join("; ", noReturn.Take(5).Select(p => $"{p} share {a.State.Production!.HerdShare[p]:F3} crop {a.State.Production!.Return0[p * 4]:G3} herd {a.State.Production!.Return0[p * 4 + 1]:G3} grass u {a.GrassClass(p, false)?.U:F2}")));
         // Nothing has moved: the year's step leaves the split where 1337's returns put it.
         var before = split.Select(p => a.State.Production!.HerdShare[p]).ToArray();
         a.HandsYear();
