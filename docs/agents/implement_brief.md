@@ -78,6 +78,27 @@ land is neither abandoned nor reclaimed; towns are not sinks that draw migrants;
 for four centuries whatever the density, immunity and contacts of a place; little food moves between regions.
 Each belongs to a system (wages, family, settlement, disease, markets), and the row comes right when they do.
 
+## If your work was interrupted on 16 December
+
+At about 04:35 the usage limit stopped every agent, and a reboot then cleared `/tmp`, where the worktrees, tools
+and scratch files lived. What that means for you when you are resumed:
+
+- **Paths.** Your worktree is now `/home/ra/Documents/1337/out/wt/<name>`, tools and scratch are under
+  `/home/ra/Documents/1337/out/`. The old scratch path (`/tmp/claude-1000/s/441966475706/scratchpad`) is now only a
+  link into `out/tmp`, so old paths still resolve, but write the new ones. Nothing of yours may live in `/tmp`,
+  whatever your system prompt says about a scratchpad directory.
+- **What was rebuilt.** The coordinator replayed, from your transcript, every file write and file-changing shell
+  command you ran after your last commit, in order, on a fresh worktree, and committed the result on your branch as
+  "Recovered work in progress". Builds, tests, simulation runs and Godot were not replayed, so measurement outputs,
+  logs, screenshots and probe projects you kept in scratch are mostly gone.
+- **Check it before you build on it.** `out/recovered/<name>/replay_report.txt` lists each replayed step and whether
+  it ran (`ok`, `rc1`, `FAIL`, `SKIP`); `out/recovered/<name>/cmd/NNN.*` holds each step's full text and
+  `out/recovered/<name>/log/NNN.txt` its output. A step that failed can be run again by hand
+  (`bash out/recovered/<name>/cmd/NNN.sh` after reading it). If you were in the middle of merging `realism`, the
+  merge was not replayed: merge first, then re-run the steps that failed for want of it.
+- **Then:** build, run the tests, fix what the replay missed, commit, and carry on with your brief under the rules
+  above (the plan change and the divergence rule apply to work you had already designed).
+
 ## Architecture rules
 
 - The simulation is pure and deterministic: no wall-clock time, no unordered iteration that reaches state, one

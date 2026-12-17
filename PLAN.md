@@ -671,7 +671,9 @@ The game should not store a border type. Whether an edge is a line or a zone com
    them, and when there is a court, register or treaty to record the result. Both follow from density, land value
    and the reach of justice (§5.9). A demarcation is a dated record with its parties: a treaty clause, a judged
    boundary, a survey. Where there is none, the edge is customary or unclaimed, and the two sides may each count the
-   same valley.
+   same valley. A known boundary is not a tidy one: dense country was full of enclaves, shared lordships and
+   villages owing different things to different lords, and trading those for one continuous line was a project of
+   the 1600s and 1700s (France and the Austrian Netherlands exchanged enclaves by treaty in 1769 and 1779).
 2. **In open country, control is presence.** The start ledger already separates possession, revenue, justice, force,
    religion and market (`state.md`), and grip already spreads from seats (§5.2). In thinly peopled land those
    channels reach only as far as posts do: a fort, a garrison town, a customs house, a mission, a colony of
