@@ -1,0 +1,5 @@
+{
+  "name": "Ties on",
+  "version": "1.0",
+  "description": "Turns on ties between rulers (ties_enabled true; docs/design/orders.md §1): homage and tribute become graded ties weighed by the subject's sum, renewed at deaths, peace terms and a rebel's tributary settlement as ties, ties on peoples without a state, dues in kind in coinless country, and the founding account's receipts from a people as what a tie yields."
+}

@@ -165,36 +165,83 @@ public class MetalByWeightTests
             """));
     }
 
-    [Fact]
-    public void MetalByWeightIsCarriedTowardCoin()
+    static readonly BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+
+    static double Move(Simulation sim, Holder from, Holder to, Metal metal, double x) =>
+        (double)typeof(Simulation).GetMethod("MoveMetal", Any)!.Invoke(sim, new object[] { from, to, MoneyCause.BullionCarried, metal, x })!;
+
+    static void Carry(Simulation sim) => typeof(Simulation).GetMethod("CoinlessMetalOut", Any)!.Invoke(sim, null);
+
+    /// <summary>Total metal by kind in the ledger (silver, gold), summed over every market holder and the rest by value.</summary>
+    static double Total(Simulation sim) => sim.MoneyBalances().Sum();
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(4)]
+    public void MetalByWeightIsCarriedTowardCoin(ulong seed)
     {
-        var on = Simulation.NewGame(Earth(""), 1);
+        // A constructed case, not a ratio of two histories: every coinless market's own metal is emptied into a coin-using
+        // market, then one coinless market next to coin is given a known stock of silver and gold, and the rule
+        // (CoinlessMetalOut, called alone, nothing else of the month) runs month by month. What must hold whatever the
+        // world's history: each month the stated share 1 - exp(-1/coinless_metal_out_months) of each metal leaves it, all
+        // of it to linked markets nearer to coin, split by 1 / the link's days; no other market's metal moves; nothing is
+        // made or lost and the account explains every movement; with the rule off (0 months) nothing moves.
+        var on = Simulation.NewGame(Earth(""), seed);
         var acc = on.EnsureMoneyAccount();
         NextMonth(on);
         var mm = on.State.Money!;
-        var dry = Enumerable.Range(0, mm.Markets.Count).Where(m => on.MetalRegionAt(mm.Markets[m].Town).Id == "test_coinless").ToHashSet();
-        var dryProvinces = Enumerable.Range(0, on.Map.Count).Where(p => !on.Map.Provinces[p].Sea && dry.Contains(on.MarketOf(p))).ToList();
-        // A coinless market linked to one that uses coin, and that market: half its silver carried in by weight.
+        int nm = mm.Markets.Count;
+        var dry = Enumerable.Range(0, nm).Where(on.MarketCoinless).ToHashSet(); // the test box (and any coinless region the world declares)
+        Assert.Contains(dry, m => on.MetalRegionAt(mm.Markets[m].Town).Id == "test_coinless");
         var links = on.MarketLinks;
-        var (into, wet) = links.Where(l => dry.Contains(l.A) != dry.Contains(l.B)).Select(l => dry.Contains(l.A) ? (l.A, l.B) : (l.B, l.A)).First();
-        double x = 0.5 * on.Balance(Holder.Market(wet), Metal.Silver);
-        Assert.True(x > 1, $"the coin market holds {2 * x} of silver");
-        typeof(Simulation).GetMethod("MoveMetal", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-            .Invoke(on, new object[] { Holder.Market(wet), Holder.Market(into), MoneyCause.BullionCarried, Metal.Silver, x });
+        int Other(int li, int m) => links[li].A == m ? links[li].B : links[li].A;
+        // A coinless market with at least one link to a coin-using market not at war with it.
+        int src = dry.Where(m => on.LinksOfMarket(m).Any(li => !dry.Contains(Other(li, m)) && !on.AtWar(on.MarketCountry(m), on.MarketCountry(Other(li, m))))).Min();
+        var nearer = on.LinksOfMarket(src).Where(li => !dry.Contains(Other(li, src)) && !on.AtWar(on.MarketCountry(src), on.MarketCountry(Other(li, src))))
+            .Select(li => (Market: Other(li, src), W: 1 / Math.Max(1.0, links[li].Days))).GroupBy(x => x.Market).ToDictionary(g => g.Key, g => g.Sum(x => x.W));
+        int bank = nearer.Keys.Min();
+        // Empty every coinless market's own metal into the bank, then give the source a known stock from it.
+        foreach (int m in dry)
+            foreach (var metal in new[] { Metal.Silver, Metal.Gold })
+            {
+                double b = on.Balance(Holder.Market(m), metal);
+                if (b > 0) Move(on, Holder.Market(m), Holder.Market(bank), metal, b);
+            }
+        double s0 = 0.5 * on.Balance(Holder.Market(bank), Metal.Silver), g0 = 0.5 * on.Balance(Holder.Market(bank), Metal.Gold);
+        Assert.True(s0 > 0 && g0 > 0, $"the coin market holds {2 * s0} of silver and {2 * g0} of gold");
+        Move(on, Holder.Market(bank), Holder.Market(src), Metal.Silver, s0);
+        Move(on, Holder.Market(bank), Holder.Market(src), Metal.Gold, g0);
         var off = SaveGame.Load(Earth("\"coinless_metal_out_months\": 0,"), SaveGame.Serialize(on), out _);
-        double Held(Simulation s) => dry.Sum(m => s.CoinValue(Holder.Market(m))) + dryProvinces.Sum(p => Enumerable.Range(0, WealthState.Bands).Sum(b => s.BandCoin(p, b)));
-        double start = Held(on);
-        Assert.True(start >= x, $"the box holds {start}");
-        for (int i = 0; i < 12; i++)
+        double f = 1 - Math.Exp(-1 / on.Data.Defines.CoinlessMetalOutMonths), wsum = nearer.Values.Sum();
+        double total = Total(on);
+        double[] Snapshot(Simulation sim) => Enumerable.Range(0, nm).SelectMany(m => new[] { sim.Balance(Holder.Market(m), Metal.Silver), sim.Balance(Holder.Market(m), Metal.Gold) }).ToArray();
+        for (int month = 1; month <= 12; month++)
         {
-            NextMonth(on); NextMonth(off);
-            var bad = on.CheckInvariants();
-            Assert.True(bad.Count == 0, $"{on.Date}: {string.Join("; ", bad.Take(3))}");
-            var u = acc.Unexplained(on);
+            var before = Snapshot(on);
+            Carry(on);
+            var after = Snapshot(on);
+            for (int x = 0; x < 2; x++)
+            {
+                double held = before[src * 2 + x], left = after[src * 2 + x];
+                Assert.True(Math.Abs(left - (1 - f) * held) <= 1e-12 * held, $"month {month}, metal {x}: {left} left of {held}, expected {(1 - f) * held}");
+                foreach (var (o, wt) in nearer)
+                {
+                    double got = after[o * 2 + x] - before[o * 2 + x];
+                    Assert.True(Math.Abs(got - f * held * wt / wsum) <= 1e-9 * held, $"month {month}: market {o} received {got}, expected {f * held * wt / wsum}");
+                }
+            }
+            for (int m = 0; m < nm; m++)
+                if (m != src && !nearer.ContainsKey(m))
+                    for (int x = 0; x < 2; x++) Assert.Equal(before[m * 2 + x], after[m * 2 + x]);
+            Assert.True(Math.Abs(Total(on) - total) <= 1e-9 * total, $"month {month}: the metal came to {Total(on)} from {total}");
             double scale = 1 + on.MoneyBalances().Sum(Math.Abs);
-            foreach (double r in u) Assert.True(Math.Abs(r) < 1e-9 * scale, $"unexplained {r} on {on.Date}");
+            foreach (double r in acc.Unexplained(on)) Assert.True(Math.Abs(r) < 1e-9 * scale, $"unexplained {r} in month {month}");
         }
-        double kept = Held(on), keptOff = Held(off);
-        Assert.True(kept < 0.7 * keptOff, $"after a year the box holds {kept} with traders carrying metal out, {keptOff} without");
+        // After a year (twelve months of 1 / 12) e^-1 of the stock is left at the source.
+        Assert.True(Math.Abs(on.Balance(Holder.Market(src), Metal.Silver) - s0 * Math.Pow(1 - f, 12)) <= 1e-9 * s0);
+        var offBefore = Snapshot(off);
+        Carry(off);
+        Assert.Equal(offBefore, Snapshot(off));
     }
 }

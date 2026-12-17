@@ -46,7 +46,8 @@ public class PersonsTests
 
     [Theory]
     [InlineData(1UL)]
-    [InlineData(3UL)] // 2 before the town and country split reshuffled the small world: at seed 2 a great officer (character 3056) has no person record by year 50, which persons should look at
+    [InlineData(2UL)]
+    [InlineData(3UL)]
     public void FiftyYearsOnAndOffHashTheSameOutsidePersons(ulong seed)
     {
         var on = Simulation.NewGame(w.Data, seed);
@@ -69,7 +70,14 @@ public class PersonsTests
         // birthday (a record begins when persons begin, on a birthday, or with a position); careers have been written.
         var ps = on.State.Persons!;
         Assert.All(on.State.Countries.Where(k => k.Alive && k.Ruler >= 0), k => Assert.NotNull(on.Person(k.Ruler)));
-        Assert.All(on.GreatOfficesNow().Keys, id => Assert.NotNull(on.Person(id)));
+        // A record begins with a position at the month's pass (PersonsCareer.cs), and fifty years of days end on the
+        // eleventh of a month: at seed 2 a marshal appointed since the first has none until the next pass. So run on to
+        // the next first of a month: whoever held a great office before it and holds it still has a record.
+        var officers = on.GreatOfficesNow().Keys.ToHashSet();
+        do on.Tick(); while (!on.Date.IsFirstOfMonth);
+        var still = on.GreatOfficesNow().Keys.Where(officers.Contains).ToList();
+        Assert.NotEmpty(still);
+        Assert.All(still, id => Assert.NotNull(on.Person(id)));
         var living = on.State.Characters.Where(c => c.Alive).ToList();
         Assert.True(living.Count(c => on.Person(c.Id) != null) >= 0.95 * living.Count);
         Assert.Contains(ps.Records, r => r.Career.Any(s => s.Kind == SpellKind.Reign));

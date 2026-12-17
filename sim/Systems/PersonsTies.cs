@@ -232,7 +232,7 @@ public sealed partial class Simulation
                 if (o != t && o.Kind != TieKind.Enmity && o.Kind < t.Kind && ((o.A == t.A && o.B == t.B) || (o.A == t.B && o.B == t.A))) return (kept, broken);
         foreach (var c in cs.Open.Concat(cs.Closed))
         {
-            if (c.Kind == CommitmentKind.Payment)
+            if (c.Kind is CommitmentKind.Payment or CommitmentKind.TieDue) // TieDue: a year's dues on a tie between rulers (Ties.cs)
             {
                 // Court step 4: reparations promised by one ruler to another, kept or broken at the term.
                 if (c.Stage != CommitmentStage.Collected || !((c.Promisor == t.A && c.Promisee == t.B) || (c.Promisor == t.B && c.Promisee == t.A))) continue;

@@ -135,6 +135,7 @@ public sealed partial class Simulation
             SuccessionCommand s => DoSuccession(s),
             CourtCommand c => DoCourt(c),
             FrontierCommand f => DoFrontier(f), // frontiers (Founding.cs)
+            TieCommand t => DoTie(t), // ties between rulers (TiesStart.cs)
             _ => CommandResult.Fail("Unknown command"),
         };
     }

@@ -123,7 +123,7 @@ static class FrontierReport
             {
                 var c = st.Countries[a.Country];
                 Console.WriteLine($"  {c.Tag} → {sim.ProvinceName(a.Province)} #{a.Province} ({sim.TotalPop(a.Province):N1}k): net {a.Net:F1} = receipts {a.PvReceipts:F1} " +
-                                  $"({a.Receipts:F3}/mo, grip {a.Grip:P0} at {a.GripDays:F0} d) + settlers {a.PvSettlers:F1} − post {a.PvPay:F1} − founding {a.OneOff:F1}; " +
+                                  $"({a.Receipts:F3}/mo, grip {a.Grip:P0} at {a.GripDays:F0} d){(sim.RealmTiesOn ? $" − a tie instead {a.PvReceipts:F1}" : "")} + settlers {a.PvSettlers:F1} − post {a.PvPay:F1} − founding {a.OneOff:F1}; " + // ties (TiesStart.cs): the tie's yield is the alternative
                                   $"rate {a.Rate:P1}{(a.Cannot != null ? $"; cannot: {a.Cannot}" : "")}{(a.SettlersNote != null ? $"; settlers: {a.SettlersNote}" : "")}");
             }
             foreach (var a in list.OrderByDescending(a => a.Net).ThenBy(a => a.Country).ThenBy(a => a.Province).Take(accounts)) Print(a);

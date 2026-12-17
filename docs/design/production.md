@@ -776,6 +776,137 @@ Mesoamerica (0.90 against 0.92) and the centre of Europe (0.94 against 0.97); Ch
 against 0.89). Who is fat: India eats 1.87 rations, Oceania 1.89. No crop is taken up in five years (the spread needs
 one to a few decades: the test world's 5–60 years).
 
+### P1d — Hands by what a hand returns (switch `production_hands`, with `production_crops`)
+
+**The wage after the pandemic, decomposed first** (CLI `production --wage-terms 1 --years 45|70`, `ClassWageTerms` in
+`ProductionHands.cs`; generated world, seeds 1 and 4, the years 22–28 after the pandemic took hold against the years
+before). The peasants' welfare ratio is W = K/S = (K/M) × [(LH/S)(LF/LH)(ML/LF) + (OH/S)(MO/OH)]: the share kept, land
+hands a head, food a land hand, baskets a ration, other hands a head and baskets an other hand.
+
+| term (ratio after/before) | off s1 | off s4 | P1c s1 | P1c s4 | P1d s1 | P1d s4 |
+|---|---|---|---|---|---|---|
+| real wage W | 1.58 | 1.52 | 1.25 | 1.21 | 1.17 | 1.15 |
+| land hands a head | 0.74 | 0.73 | 0.91 | 0.91 | 0.94 | 0.94 |
+| food a land hand | 1.88 | 1.90 | 1.42 | 1.42 | 1.40 | 1.39 |
+| baskets a ration (food's price) | 0.84 | 0.82 | 0.81 | 0.79 | 0.78 | 0.76 |
+| other hands a head | 1.54 | 1.51 | 1.18 | 1.19 | 1.13 | 1.13 |
+| baskets an other hand | 1.28 | 1.19 | 1.23 | 1.21 | 1.19 | 1.21 |
+| share kept | 1.02 | 1.04 | 1.00 | 0.99 | 0.99 | 0.98 |
+| customary rent a holding | 0.71 | 0.74 | 0.66 | 0.67 | 0.67 | 0.67 |
+| crop days against custom (u) | – | – | 0.58 | 0.58 | 0.59 | 0.59 |
+| hectares a crop hand | – | – | 1.67 | 1.69 | 1.64 | 1.68 |
+
+Read against off: land income a head (land hands a head × food a land hand × a ration's worth) rises 1.05 on against
+1.17 off; other income a head 1.46 against 1.97; the share kept is flat in both. The other work follows the wage itself
+(wages' Engel demand: crafts and services a head rise with the two-year welfare ratio), so a smaller rise of the land's
+income comes back about 1.3 times in the wage. The terms, each with the system whose cure it is:
+1. *Food a land hand* (1.42 against 1.88). Not custom's fixed days: days a hectare do fall (u 0.58) and the land kept
+   a hand rises 1.67; a hectare worked at 0.58 of its custom yields 0.58^0.3 = 0.85 of it (the crop curve's α, P§1.2),
+   and settlement abandons a fifth of the arable. Off, wages' land factor gives x^(α−1) with the land fixed. The evidence
+   (agricultural output a worker in England up about a half, 1300 → 1450: Broadberry et al. 2015, from memory) sits between; the cure
+   is not a steeper curve but days moved to where they return more than the arable's last: the grass and the slack
+   season's by-employments, and the grass valued with its wool, hides and meat at their prices (P5: herds as stock).
+2. *The order of jobs* (land hands a head 0.91 against 0.74). Wages' subsistence fill puts hands on the food jobs to the
+   households' food target first, then the other work there is, then more food; pasture fills after the arable. The
+   hands stay on the land because each makes less food (item 1) and the other work grows only with the wage (item 3).
+   Measured: a move of hands between the land and other work by the same relative rule as below kept more hands on the
+   land (W 1.17), since a land hand's last ration rises more than a craft's pay; by absolute returns it would strip the
+   food target's margin (seed, fodder, the bad year's store) wherever a craft slot is open. Not built: the cure is a
+   market households trust for their bread (markets) and the slots of other work (wages' Engel demand; family's
+   households for by-employments).
+3. *The wage rule reading output a head.* W is what the class keeps a head of its whole size, not a day's wage; the
+   evidence (Clark, Munro: day wages ×2 by the 1370s–1400s) is the price of a hired day, which rose more than a year's
+   income a head as days worked fell (Hatcher; Humphries & Weisdorf). The cure is a labour market for hired days whose
+   wage is a day's last return (family's households that hire; this stage's marginal returns are that number), and the
+   row should read it.
+4. *Rents and dues not falling.* They do fall: the customary rent a holding is 0.67 of before (−33%, against Clark's
+   −22% an acre by 1400–49), and the share kept stays flat because wages' rent follows land output a holding. The
+   evidence wants the labour share up a little (dues on other work are a fixed share); the cure is wages' rent rule
+   (the holders' bargaining with hands scarce), not production's.
+5. *A ration's worth* (0.81): surplus food sold at the surplus elasticity 1 (harvest's price rule). The cure is demand
+   for grain beyond bread: fodder for the herds (P5's feed) and ale.
+
+**Builds:** the land's hands (the crop and herding jobs' filled) are one pool; a share herds the grass
+(`ProductionState.HerdShare`), the rest work the crops and the wild. Each year (settlement's month, after the crops'
+spread) the share moves a tenth of the gap (`production_hands_drag`, custom's drag) toward where a crop hand's and a
+herding hand's last addition return alike against what each returned in 1337 (`Return0`; 1337's allocation is custom
+and shows what is not modelled: the calendar, risk, the wool). Limits: the land each use has (settlement's), the herd
+(the grass's food follows it). Where 1337's grass was worked past its ceiling (its last hand returned nothing) the split
+stays as the jobs have it. Code: `sim/Systems/ProductionHands.cs`; hooks: `CropYear` and `GrassClass` take the
+allocation's hands; `Settlement.cs` `MonthlySettlement` calls `HandsYear`. **Off by default** (`production_hands`
+false; mod `production_hands_on`): measured against P1c alone (generated, seeds 1 and 4, 100 years) the wage 25 years
+after is 1.22 against 1.23, the share of famine years after the pandemic 0.073 against 0.050 (`famine_after_to_before`
+0.72 against 0.55, out of its range), the arable at 60 years 0.72 against 0.73; rows in range 172 against 179. The
+hands that leave the grass leave the herd, which is the bad year's store (P1b's slaughter): its worth as a store is in
+1337's allocation (custom) but not in a hand's return. It goes on when P5 values the herd.
+**Measured** (seed 1): the grass's food eleven years after the pandemic 1.29 M rations against 0.87 M without (3.65 M in
+1337), but thirty years after 0.71 M against 0.83 M; the wage 25 years after 1.17 against 1.25 without. Most grass is
+worked below its floor (its days spread over more pasture than they can work, output in proportion to days): its last
+hand returns the same however few herd, while a crop hand's returns more as crop hands fall, so by food alone the
+hands go to the crops. The grass comes back only where its return in money rises against grain's (wool, hides and meat
+at their prices: P5), which is the evidence's mechanism (P§1.12). As a first step the split reads the grass's return
+in money against 1337: a quarter of it wool at its market's price (`production_grass_wool_share`), the rest meat and
+milk at grain's, the crops' at grain's (grain's price over about a year, from the running ration).
+
+**A hundred years** (plausibility; generated seeds 1 and 4, 100 years; Earth seed 1, 60 years; `*` out of range;
+"now" is production on as it stands, P1c, with P1d off; P1d-on is mod `production_hands_on`):
+
+| row | gen off | gen P1b | gen now | gen P1d-on | Earth off | Earth P1b | Earth now | Earth P1d-on | range |
+|---|---|---|---|---|---|---|---|---|---|
+| rows ok / out | 165 / 75 | 178 / 77 | 179 / 76 | 172 / 83 | 146 / 88 | 153 / 94 | 153 / 95 | 157 / 86 | |
+| real wage 25 years after | 1.55 | 1.16* | 1.23* | 1.22* | 1.25* | 1.19* | 1.11* | 1.10* | 1.5–2 |
+| output a head (chain) | 1.40 | 1.19* | 1.21* | 1.21* | 1.26* | 1.20* | 1.19* | 1.18* | 1.35–1.65 |
+| famine mortality | 0.082 | 0.107* | 0.107* | 0.115* | 0.072 | 0.098 | 0.110* | 0.125* | 0.05–0.1 |
+| famine after / before | 0.33 | 0.54 | 0.55 | 0.72* | 0.49 | 0.53 | 0.55 | 0.79* | 0–0.6 |
+| famine deaths a 1,000 a year | 0.53 | 1.17 | 1.36 | 1.10 | 1.44 | 2.97 | 3.37 | 3.00 | |
+| growth before the pandemic | −0.9% | −1.8% | −2.5%* | −2.1%* | −7.2%* | −10.4%* | −10.7%* | −10.3%* | −2–3% |
+| price rise, a poor year | 0.16* | 0.20* | 0.16* | 0.19* | 0.56 | 0.69 | 0.77 | 0.70 | 0.5–1 |
+| arable after 10 years | 0.96 | 0.945* | 0.926* | 0.929* | 1.02* | 0.99 | 1.01 | 0.99 | 0.95–1.02 |
+
+**Diagnosis: where a poor year's price is damped** (CLI `markets --probe harvest --years 20`, generated seed 1; the row
+`harvest.price_rise_poor_year` reads the province's price at its harvest, people-weighted, over the whole run). At a
+yield of 0.67–0.8 (mean 0.74) the province's price at the harvest is 1.46 off and 1.63 on, +0.57 and +0.61 against its
+own normal-year price (0.93, 1.01): Davenant–King's mark (a quarter short, about +1.0) is half met at the harvest, and
+the market's price moves only +0.16 off and +0.20 on. The damping, in order:
+1. *Demand that gives way too easily above the ration* (`Harvest.cs` `PriceAtRation`: elasticity 0.4 below 1.3 rations,
+   `food_surplus_elasticity` 1.0 above). A normal year's land food is 1.16–1.18 times need, so the first sixth of a
+   shortfall is priced at elasticity 1: from 1.55 rations to 1.3 the price rises a fifth, not the half King's rule
+   gives. King and Davenant priced the whole crop, ale and fodder included.
+2. *After the pandemic the land feeds 1.3–1.4 times need*: a quarter short never takes the ration below 1.3, so the
+   price hardly moves; over a hundred years those years dominate the row (0.19).
+3. *Smoothing:* trade within the market (5% of a year's need in the poor band) and the stores (4%); the market's own
+   price is set on the market's pooled food and waits in the harvest month for the new crop (`Markets.cs`).
+4. *The row's reference:* the price against 1, not against the province's normal-year price (0.93 off).
+The cure of 1 is the harvest's price rule (a single elasticity on the whole supply, ale and fodder priced as grain);
+of 2, nothing (it is the evidence after 1348: grain was cheap); 3 and 4 are markets' and the collector's.
+
+### P5 seam: herds as stock, what they yield at its price (specified; built here: the herd's wool in the split above)
+
+- *Animals by kind* (`ProductionState.Beasts`, province × kind, head): draught oxen, horses, cattle, sheep and goats,
+  pigs; camels, yaks and llamas where the gazetteers' animals name them (`history/crops.json`; `common/crops` beasts).
+  The start splits the P1b herd (livestock units) by the record's animals and the grass system's mix; each kind its
+  unit weight (an ox 1, a horse 0.8, a cow 0.8, a sheep 0.1, a pig 0.2).
+- *A year's flows per kind:* born (`increase` by kind, against the feed), died (a base rate, the winter's and the
+  drought's losses as P1b's), eaten (the households' slaughter: P1b's famine rule), sold (to the market at its price).
+  Murrain waits.
+- *Yields as goods on the markets at their prices:* wool (sheep), hides and tallow (cattle, oxen, horses: `materials`),
+  meat and dairy (`food`), each a quantity a head a year; supplied to the province's market through a named hook
+  (`Markets.cs` supply: the herd's goods as the jobs' are, so the sale is the slot's and the money rule holds: no gold
+  moves outside `Pay` or a named hook). The herding jobs' value then includes the wool and hides at their prices, and
+  wages' land factor no longer counts the grass as food alone.
+- *Draught as days:* oxen and horses give ploughing days (`draught_share` of the arable systems' custom days, `draught_hand`
+  days of a beast for a hand's); too few draught beasts lower the crop's days (u), the cart's days carry the harvest.
+- *Feed:* grass first, then fallow and stubble, then the crop's feed share (`feed`): in a short year the beasts eat
+  less or are killed (P1b), in a long one more are kept: grain's demand beyond bread (the price diagnosis' item 1).
+- *Land turns between arable and grass by rent:* the last hectare of each at its prices (grain, wool, meat, hides) less
+  its days at the day's last return (P1d); settlement's conversion reads it (now by food alone, P1b).
+- *The wealth bands own the beasts* when `wealth_bands` is on (W2's livestock): each band's beasts in proportion to its
+  land (the full holders' oxen, the smallholders' cow and pig, the demesne's flock); the sales are the band's income
+  through its `Pay`; famine slaughter from the poorest band first. Not wired: it needs the bands' stock slots.
+ **Paired tests** (`ProductionHandsTests`): the start is the fill as it was;
+grass left empty draws hands back a tenth of the gap a year, to 1337's split; a use's last hand returns less as hands
+are added; off nothing splits.
+
 ### P2 — Soil as a state, switch `production_soil`
 
 **Builds:** S per class (§6), its drivers, erosion events, the breakdown lines.

@@ -212,11 +212,19 @@ public class WealthTests
 
     // ------------------------------------------------------------------ where coin is not used
 
-    [Fact]
-    public void ACoinlessPlacePaysInKindAndLabourWithNoCoin()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(4)]
+    public void ACoinlessPlacePaysInKindAndLabourWithNoCoin(ulong seed)
     {
-        // Earth with one box declared coinless (L9; the globe's Americas are coinless in its data). With the bands on, its
-        // markets and bands hold no coin, its dues are paid in grain and in labour, and the books close.
+        // A constructed case, not a measure of one history: Earth with one box declared coinless (L9). Its markets open with
+        // no coin. Then one province of the box pays a known due to its crown by the dues' own call (BandsPay), first with
+        // its bands' metal emptied out, then with a known stock of it. What must hold whatever the history: with no metal
+        // nothing is paid in coin; the labour share is paid in days; the rest in grain up to what the bands hold, and the
+        // shortfall becomes arrears, so coin + kind + labour + new arrears is the due; with metal, no more is paid by weight
+        // than the bands held, and what left them is what was paid; nothing is made or lost, the account explains every
+        // movement, and the game runs on with the books closed.
         var root = WorldFixture.FindRoot();
         var earth = new LayeredDataSource(Path.Combine(root, "data"), null, WorldInfo.Find(root, "earth"));
         const string coinless = """
@@ -224,36 +232,73 @@ public class WealthTests
               { "id": "test_coinless", "name": "Test", "lat": [55, 75], "lon": [30, 80], "ratio": 11, "ratio_status": "design",
                 "gold_share": 0.3, "gold_share_status": "design", "coin_use": false, "source": "test" } ] }
             """;
-        var sim = Simulation.NewGame(GameData.Load(WorldFixture.WithDefines(earth, coinless)), 1);
+        var sim = Simulation.NewGame(GameData.Load(WorldFixture.WithDefines(earth, coinless)), seed);
         var acc = sim.EnsureMoneyAccount();
         NextMonth(sim);
         Assert.True(sim.WealthOn);
         var mm = sim.State.Money!;
         var dry = Enumerable.Range(0, mm.Markets.Count).Where(m => sim.MetalRegionAt(mm.Markets[m].Town).Id == "test_coinless").ToHashSet();
-        var dryProvinces = Enumerable.Range(0, sim.Map.Count).Where(p => !sim.Map.Provinces[p].Sea && dry.Contains(sim.MarketOf(p))).ToList();
-        Assert.NotEmpty(dryProvinces);
+        Assert.NotEmpty(dry);
         var lg = mm.Ledger!;
         foreach (int m in dry) Assert.Equal(0, lg.Opening[m * 2] + lg.Opening[m * 2 + 1]); // opened with no coin
-        double kind = 0, labour = 0, coinDues = 0;
-        for (int month = 0; month < 24; month++)
+
+        var any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+        void Move(Holder from, Holder to, Metal metal, double x) =>
+            typeof(Simulation).GetMethod("MoveMetal", any)!.Invoke(sim, new object[] { from, to, MoneyCause.BullionCarried, metal, x });
+        var row = (double[])typeof(Simulation).GetField("wDiv", any)!.GetValue(sim)!;
+        int dl = (int)typeof(Simulation).GetField("DL", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetRawConstantValue()!;
+        const int NB = WealthState.Bands;
+        var ws = mm.Wealth!;
+        // The box's most peopled province with a crown, and a market that uses coin to hold what is taken out.
+        int p = Enumerable.Range(0, sim.Map.Count).Where(q => !sim.Map.Provinces[q].Sea && dry.Contains(sim.MarketOf(q)) && sim.State.Provinces[q].Owner >= 0)
+            .OrderByDescending(q => sim.State.Provinces[q].Pops.Sum(g => g.Size)).ThenBy(q => q).First();
+        int m0 = sim.MarketOf(p), c = sim.State.Provinces[p].Owner;
+        int bank = Enumerable.Range(0, mm.Markets.Count).First(m => !sim.MarketCoinless(m));
+        double level = sim.MarketLevel(m0);
+        double BandsMetal() => Enumerable.Range(0, NB).Sum(b => sim.BandCoin(p, b));
+        double Arrears() => Enumerable.Range(0, NB).Sum(b => ws.ArrearsCrown[p * NB + b]);
+        void Books(string when)
         {
-            Checked(sim, acc, 1);
-            foreach (int p in dryProvinces)
-            {
-                kind += sim.WealthCount(p, WealthCounter.DuesKind);
-                labour += sim.WealthCount(p, WealthCounter.DuesLabour);
-                coinDues += sim.WealthCount(p, WealthCounter.DuesCoin);
-            }
+            double scale = 1 + sim.MoneyBalances().Sum(Math.Abs);
+            foreach (double r in acc.Unexplained(sim)) Assert.True(Math.Abs(r) < 1e-9 * scale, $"unexplained {r} {when}");
         }
-        // Coin reaches the box only by booked payments from outside it (a lord of both sides paying his servants), never
-        // from no one: the account closed every month above. What reaches it goes out again by weight with the dues
-        // (design §9.2; Rus' paid the Horde's tribute in silver by weight), so it does not build up there: the box holds
-        // less than six months of what leaves. The globe's Americas, with no coin anywhere, keep none.
-        double held = dry.Sum(m => mm.Markets[m].Coin); // the markets' transit and their bands' coin (RecountCoin)
-        Assert.True(kind > 0, "no dues in kind where coin is not used");
-        Assert.True(labour > 0, "no labour dues where coin is not used");
-        Assert.True(coinDues < kind, $"dues in metal {coinDues} against {kind} in kind");
-        Assert.True(held < 0.25 * coinDues, $"the box holds {held} of metal against {coinDues} gone out with the dues in two years");
+        for (int b = 0; b < NB; b++)
+        {
+            foreach (var metal in new[] { Metal.Silver, Metal.Gold })
+            {
+                double x = sim.Balance(Holder.Band(p, b), metal);
+                if (x > 0) Move(Holder.Band(p, b), Holder.Market(bank), metal, x);
+            }
+            ws.ArrearsCrown[p * NB + b] = 0; // no old arrears to this payee: the due is the only call on the bands
+        }
+        Assert.Equal(0, BandsMetal(), 12);
+        double total = sim.MoneyBalances().Sum();
+
+        // No metal: nothing in coin, the labour share in days, the rest in grain or owed.
+        const double due = 50, labourShare = 0.25;
+        double a0 = Arrears();
+        var (coin, kind, labour) = sim.BandsPay(p, Holder.Crown(c), MoneyCause.CrownLand, due, labourShare, true, row, p * dl);
+        Assert.True(coin + kind + labour > 0, "the province's bands took nothing to pay from");
+        Assert.Equal(0, coin);
+        Assert.Equal(labourShare * due, labour, 9);
+        Assert.Equal(due, coin + kind + labour + (Arrears() - a0), 9);
+        Assert.Equal(total, sim.MoneyBalances().Sum(), 6);
+        Books("after a due paid with no metal");
+
+        // A known stock of metal by weight: no more paid than held, and what left the bands is what was paid.
+        double s0 = 0.25 * sim.Balance(Holder.Market(bank), Metal.Silver);
+        Assert.True(s0 > 0);
+        Move(Holder.Market(bank), Holder.Band(p, 1), Metal.Silver, s0);
+        double held = BandsMetal();
+        a0 = Arrears();
+        (coin, kind, labour) = sim.BandsPay(p, Holder.Crown(c), MoneyCause.CrownLand, due, labourShare, true, row, p * dl);
+        Assert.True(coin * level <= held * (1 + 1e-12), $"paid {coin * level} by weight with {held} held");
+        Assert.Equal(held - coin * level, BandsMetal(), 9);
+        Assert.Equal(due, coin + kind + labour + (Arrears() - a0), 9);
+        Assert.Equal(total, sim.MoneyBalances().Sum(), 6);
+        Books("after a due paid with metal");
+
+        Checked(sim, acc, 2);
     }
 
     // ------------------------------------------------------------------ saves
