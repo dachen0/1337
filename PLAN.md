@@ -1110,6 +1110,19 @@ retreat into when hands are scarce (no pastoral use). Both are being built (stor
 slaughtered; grass against plough by returns), with systems for herders, foragers and dry millet that the
 gazetteers found missing. A third of its numbers are still placeholders from memory, marked.
 
+**Stores and herds as built (17 December, later; still off).** Stores sized by the evidence (a twentieth of a
+year's need: McCloskey and Nash), seed advanced as a claim in kind on a named creditor, a herd in livestock units
+that is eaten before the seed, grass systems on the herders' days. Famine after the plague against before and
+arable sixty years on are back in range; carry-over is 0.65 months against about 0.6. It stays off (80 rows out of
+range against 74 with it off; England's ration 1.48 against 0.9 to 1.4), and names two causes that are the next
+stage: jobs are filled in a fixed order with pasture last, so grass feeds fewer after the plague where it should
+feed more, and the wage 25 years on rises to 1.21 against 1.5 to 2; and grass is counted as food only, so land
+never turns to grass by rent. Next, in order: crops held by peoples and passing by contact (which is also how
+maize and cassava will cross the ocean); a household's days going where a day returns most, with custom's drag;
+herds as stock by kind whose wool, hides, meat, dairy and draught are priced on the markets. One more gap is the
+markets' and not production's: a poor year raises the price of grain by a fifth where the evidence has a half to
+double, with stores already as small as the sources say.
+
 ---
 
 ## 6. Roadmap
@@ -1200,14 +1213,17 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
   whole Earth** (owner's direction, 16 December), so nothing is "off the map": no system may use the map's edge as
   a source or a sink. Build order: the western Old World (built: Iceland to the Indus, the Sahel to the Arctic),
   the rest of the Old World, the Americas and Oceania. **Where it stands (17 December):** the whole globe is a
-  world of its own (`--world globe`, to take the name `earth` when the ids are swapped): about 15,700 passable
-  land provinces wrapping east to west, 1,530 countries and peoples, 390.8 million people; the gazetteers of the
-  whole Old World, Mesoamerica and South America are written and all but the last are read; North America and
-  Oceania are being written. A people outside every realm is a tribal polity where dense and unheld country
-  with its people where thin; nobody is dropped, except, today, 1.06 million on islands smaller than the map's
-  grain. It costs about twenty seconds a simulated year, the courts' decisions the largest share. What a court
-  lacks is knowledge of far places, not map: each realm has a known world that grows by people who went and came
-  back (design: `docs/design/known_world.md`; stages KW0–KW5).
+  world of its own (`--world globe`, to take the name `earth` when the ids are swapped), rebuilt from all
+  fourteen gazetteers: 18,496 provinces wrapping east to west, 2,194 countries and peoples, 391.8 million people,
+  none left unplaced (341 million in the gazetteers' realms, 42 million in 1,381 tribal polities, 6 million on
+  unheld land); small islands are provinces of their own. Its climates are corrected against stations (70 of 87
+  in the right class) and its seas carry monsoons, currents and ice as data. It costs about half a minute a
+  simulated year, the courts' decisions the largest share (being profiled). What a court lacks is knowledge of
+  far places, not map: each realm has a known world that grows by people who went and came back (design:
+  `docs/design/known_world.md`; stages KW0–KW5; the first stage, a shadow, is built). What the rebuilt globe
+  showed is next: sea links that count zones reach 3,500 km of open ocean, so who sails where must come from the
+  ship, the wind, the season and a way home (under way); and farming systems follow climate alone, so rice grows
+  wherever it rains enough: a system needs crops that its people hold (§5.15, under way).
 - What the whole Earth asks of the rules: crops, animals and diseases as data on places and peoples, carried only
   by people; seasons by true latitude; winds and currents as sea data; ventures (§5.9) revised from records
   beyond the map's edge to attempts on real seas and shores.
