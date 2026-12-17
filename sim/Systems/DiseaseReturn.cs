@@ -31,6 +31,9 @@ public sealed partial class Simulation
     /// One year's introductions of a disease already established, by contact: flares in the foci beyond the map,
     /// and flares in the towns that still hold it. Returns false if the caller should use round one's rule.
     /// </summary>
+    readonly List<int> focusSites = new();
+    readonly List<double> focusWeight = new();
+
     bool YearlyReturn(int d)
     {
         var def = Data.Diseases[d];
@@ -55,34 +58,33 @@ public sealed partial class Simulation
         {
             var last = Epi.Diseases[d].LastStart;
             int memory = (int)Math.Round(def.ReservoirMemoryYears * 365);
+            // Gather the foci and their weights once a year, in province order, and pick from that.
+            focusSites.Clear();
+            focusWeight.Clear();
             double total = 0;
-            int count = 0;
             foreach (int p in allLand)
             {
                 if (last[p] == NeverDay || State.Day - last[p] > memory) continue;
                 double town = TradePop(p);
                 if (town < def.ReservoirMinTradePeople) continue;
+                focusSites.Add(p);
+                focusWeight.Add(town);
                 total += town;
-                count++;
             }
-            if (count > 0)
+            if (focusSites.Count > 0)
             {
-                int k = Poisson(count * def.LocalFlarePerYear);
+                int k = Poisson(focusSites.Count * def.LocalFlarePerYear);
                 for (int j = 0; j < k; j++)
                 {
                     // Weighted by the size of the town: the bigger the market, the more rats and the more traffic.
                     double r = Rng.NextDouble() * total;
-                    int site = -1;
-                    foreach (int p in allLand)
+                    int site = focusSites[^1];
+                    for (int i = 0; i < focusSites.Count; i++)
                     {
-                        if (last[p] == NeverDay || State.Day - last[p] > memory) continue;
-                        double town = TradePop(p);
-                        if (town < def.ReservoirMinTradePeople) continue;
-                        r -= town;
-                        if (r < 0) { site = p; break; }
+                        r -= focusWeight[i];
+                        if (r < 0) { site = focusSites[i]; break; }
                     }
-                    if (site >= 0)
-                        Schedule(State.Day + Rng.Next(365), EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Reservoir, site);
+                    Schedule(State.Day + Rng.Next(365), EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Reservoir, site);
                 }
             }
         }
