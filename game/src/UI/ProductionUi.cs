@@ -73,6 +73,39 @@ public static class ProductionUi
             $"Kept from the harvest in {Date.MonthNames[harvest - 1]} for the sowing in {Date.MonthNames[sow - 1]}. Farming households eat it, month by month, " +
             $"when the ration would fall below {Ui.F(sim.D.ProductionSeedEatenBelow, 3)} (famine); then less is sown next year, unless stores and food make it up.\n" +
             $"Running ration {Ui.F(pr.Ration[p], 2)}: health {Ui.F(sim.ProductionHealth(p), 2)} of the days (whole at {Ui.F(sim.D.ProductionHealthFull, 1)} or more)."));
+        // Stage P1b (ProductionBuffers.cs): the grass, the herd and the seed owed.
+        if (sim.GrassClass(p, false) is { } g)
+        {
+            var gs = g.System;
+            cells.Add(Ui.Text("Grass"));
+            cells.Add(Ui.Text($"{Ui.F(g.Area, 0)} kha, {Ui.F(g.Workable, 1)} kha grazed: {Ui.F(g.Net, 1)}k rations", 0, null,
+                $"{gs.Name}: meat and dairy from {Ui.F(g.Hands, 1)}k herders' days ({Ui.F(g.LabourDays, 0)}k) at {Ui.F(g.Days, 1)} customary days a hectare, " +
+                $"intensity {Ui.F(g.U, 2)} of custom; below the floor ({Ui.F(g.Floor, 2)}) the rest of the grass lies ungrazed.\n" +
+                $"A hectare of grass returns {Ui.F(sim.GrassRent(p), 3)} rations a year at the margin, the arable's last hectare {Ui.F(sim.ArableRent(p), 2)}: " +
+                "the holders put arable to grass where grass returns more, and land the crop days cannot work goes to grass.\n" +
+                "Wool, hides and horses bred are not on the markets yet (stage P5).\n\n" + Sources(gs, "level", "days", "stock")));
+        }
+        if (sim.ProductionBuffersOn)
+        {
+            double normal = sim.HerdNormal(p, out double inc), herd = sim.Herd(p);
+            cells.Add(Ui.Text("Herd"));
+            cells.Add(Ui.Text($"{Ui.F(herd, 1)}k livestock units of {Ui.F(normal, 1)}k", 0, herd < 0.75 * normal ? Ui.Bad : null,
+                $"The farms' beasts go with the arable ({Ui.F(main.Stock, 2)} units a hectare for {main.Name}) and the herders' with the grass they graze.\n" +
+                $"The herd grows back by up to {Ui.Pct(inc)} a year; when the year's feed fails the beasts that cannot be wintered are slaughtered and eaten; " +
+                $"in famine households slaughter down to {Ui.Pct(sim.D.ProductionHerdKeep)} of what the land carries before they eat the seed " +
+                $"({Ui.F(sim.D.ProductionSlaughterRations, 2)} rations a unit).\n\n" + Sources(main, "stock", "increase")));
+            double owed = sim.SeedOwed(p);
+            if (owed > 1e-6)
+            {
+                var lines = sim.SeedAdvances(p).Select(a =>
+                    $"{Ui.F(a.Rations, 1)}k to {(a.Lord >= 0 ? sim.LordName(sim.State.Realm.Lords[a.Lord]) : "the crown of " + sim.CountryName(a.Country))}, since {new Date(a.First).ToShort()}" +
+                    (a.Day != a.First ? $" (the last {Ui.F(a.Last, 1)}k on {new Date(a.Day).ToShort()})" : ""));
+                cells.Add(Ui.Text("Seed owed"));
+                cells.Add(Ui.Text($"{Ui.F(owed, 1)}k rations", 0, Ui.Gold,
+                    "Seed advanced at sowing from the barns and the town's grain when the farming households' own fell short, owed in kind:\n" +
+                    string.Join("\n", lines) + "\nIt stands until the lords' and the villages' accounts (wealth) settle it."));
+            }
+        }
         body.AddChild(ProvinceSections.Grid(2, cells.ToArray()));
     }
 }

@@ -48,6 +48,29 @@
     { "id": "prod.yield_after_plague", "group": "Production", "unit": "×",
       "description": "Gross yield a hectare of north-west dry grain 25–35 years after the pandemic took hold against before",
       "target": 0.85, "min": 0.8, "max": 0.9, "confidence": "medium",
-      "source": "Broadberry et al. 2010 Table 2 [R]: yields a hectare down 10–20% within 30 years where hands a hectare fell a third" }
+      "source": "Broadberry et al. 2010 Table 2 [R]: yields a hectare down 10–20% within 30 years where hands a hectare fell a third" },
+
+    // Stage P1b (production_buffers; P§1.11): what carries a household from one harvest to the next, each mechanism
+    // against its own evidence. Measured on north-west dry grain's provinces (England's system) unless said.
+    { "id": "prod.carryover_months", "group": "Production", "unit": "months",
+      "description": "Grain carried over at the harvest after a normal year (stores and food left in hand), in months of the province's need",
+      "target": 0.5, "min": 0, "max": 1.2, "confidence": "medium",
+      "source": "McCloskey & Nash 1984 [R]: carry-over 'probably closer to 5 percent or less, except after a spectacularly good year' (0.6 months); on the Winchester manors 'the usual case was no carryover at all'; a tenth of a year at most" },
+    { "id": "prod.seed_share_normal", "group": "Production", "unit": "share",
+      "description": "Seed kept for the next sowing against the gross crop, harvests at 0.9–1.1 of normal",
+      "target": 0.25, "min": 0.18, "max": 0.33, "confidence": "medium",
+      "source": "McCloskey & Nash 1984 [R]: seed 'fully a quarter of the crop'; yield ratios about 4 (P§1.10 [N]); Broadberry et al. 2010 Table 2 [R]" },
+    { "id": "prod.seed_share_bad", "group": "Production", "unit": "share",
+      "description": "Seed kept for the next sowing against the gross crop, harvests under 0.75 of normal",
+      "target": 0.42, "min": 0.3, "max": 0.6, "confidence": "low",
+      "source": "The seed a hectare does not fall with the crop: McCloskey & Nash 1984 [R], the Winchester manors' net yields in 1315 and 1316 about 45% of 1314's; at a gross of 0.5–0.75 of normal the quarter becomes a third to a half [calc l]" },
+    { "id": "prod.repeat_failure", "group": "Production", "unit": "points",
+      "description": "How much more often a short crop (gross under 0.8 of the province's five before) follows a short crop than comes at all, every crop province",
+      "target": 0.2, "min": 0.05, "max": 0.35, "confidence": "low",
+      "source": "Bekar 2019 [S, abstract]: a failed harvest raised the probability that the next failed by 20–30%, through the seed corn and households balancing food, stores and sowing; Campbell & Ó Gráda 2011 [S]: the worst famines were back-to-back shortfalls (1315–17)" },
+    { "id": "prod.herd_per_head", "group": "Production", "unit": "LU/head",
+      "description": "Livestock units a head in north-west dry grain's provinces at the start",
+      "target": 1.24, "min": 0.9, "max": 1.6, "confidence": "medium",
+      "source": "Broadberry et al. 2010 Table 9 [R]: 51 livestock units a hundred acres of arable in 1300, on 11.52 M acres (Table 1): 5.9 M units; 4.75 M people (Broadberry et al. 2015 [S])" }
   ]
 }

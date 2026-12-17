@@ -175,6 +175,34 @@ static class ProductionReport
 
     static string F(double v, int d = 2) => v.ToString("F" + d, CultureInfo.InvariantCulture);
 
+    /// <summary>
+    /// Stage P1b (ProductionBuffers.cs) by region: the stores in months of need, the seed held and owed, the herd against
+    /// what its land carries and a head, the grass's food, grazed and ungrazed, idle arable, and the rents of a hectare.
+    /// </summary>
+    static void Buffers(Simulation sim, string[] names, int[] of)
+    {
+        int nr = names.Length;
+        var acc = new double[nr + 1, 12]; // need, stores, seed, owed, herd, herd normal, people, grass food, grass kha, grazed kha, idle kha, arable kha
+        for (int p = 0; p < sim.Map.Count; p++)
+        {
+            if (sim.Map.Provinces[p].Sea) continue;
+            int r = of[p];
+            void Add(int i, double v) { acc[r, i] += v; acc[nr, i] += v; }
+            Add(0, sim.FoodNeed(p)); Add(1, sim.State.Provinces[p].Stores); Add(2, sim.SeedStock(p)); Add(3, sim.SeedOwed(p));
+            Add(4, sim.Herd(p)); Add(5, sim.HerdNormal(p, out _)); Add(6, sim.TotalPop(p));
+            if (sim.GrassClass(p, false) is { } g) { Add(7, g.Net); Add(8, g.Area); Add(9, g.Workable); }
+            Add(10, sim.IdleArable(p)); Add(11, sim.State.Settlement?.Arable[p] ?? 0);
+        }
+        Console.WriteLine("  buffers (P1b): region       stores months  seed months  seed owed k  herd k LU  of normal  LU/head  grass food k  grass kha  grazed  idle arable");
+        for (int r = 0; r <= nr; r++)
+        {
+            if (acc[r, 6] <= 0) continue;
+            double m = acc[r, 0] / 12;
+            Console.WriteLine($"  {(r < nr ? names[r] : "World"),-28} {F(m > 0 ? acc[r, 1] / m : 0, 2),13} {F(m > 0 ? acc[r, 2] / m : 0, 2),12} {F(acc[r, 3], 1),12} {F(acc[r, 4], 0),10} " +
+                              $"{F(acc[r, 5] > 0 ? acc[r, 4] / acc[r, 5] : 0, 2),10} {F(acc[r, 4] / acc[r, 6], 2),8} {F(acc[r, 7], 0),13} {F(acc[r, 8], 0),10} {F(acc[r, 8] > 0 ? acc[r, 9] / acc[r, 8] : 0, 3),7} {F(acc[r, 11] > 0 ? acc[r, 10] / acc[r, 11] : 0, 3),12}");
+        }
+    }
+
     static void Report(Simulation sim)
     {
         var (names, of) = PopAccountReport.Regions(sim);
@@ -226,6 +254,7 @@ static class ProductionReport
                               $"{F(acc[r, 11] > 0 ? acc[r, 6] / acc[r, 11] : 0, 2),9} {F(acc[r, 4] > 0 ? acc[r, 6] / acc[r, 4] : 0, 3),8} " +
                               $"{F(acc[r, 6] > 0 ? acc[r, 7] / acc[r, 6] : 0, 2),11} {F(acc[r, 8] / acc[r, 0], 2),7} {F(acc[r, 9] > 0 ? acc[r, 10] / acc[r, 9] : 0, 2),10} {F(acc[r, 11] > 0 ? acc[r, 12] / acc[r, 11] : 0, 2),5} {F(acc[r, 13], 0),7} {F(acc[r, 14], 1),9} {F(acc[r, 15], 0),12} {F(acc[r, 2] > 0 ? acc[r, 10] / acc[r, 2] : 0, 2),13}");
         }
+        if (sim.ProductionBuffersOn || sim.ProductionPastoralOn) Buffers(sim, names, of);
         if (systems.Count == 0) return;
         Console.WriteLine("  farming system (water)                       classes   arable kha  hands k   u     yield/ha  out/day  people k  ration  famine k");
         foreach (var (k, v) in systems)

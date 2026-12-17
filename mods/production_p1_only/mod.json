@@ -1,0 +1,5 @@
+{
+  "name": "Production P1 alone",
+  "version": "1.0",
+  "description": "Production stage P1 without stage P1b (production_crops true, production_buffers and production_pastoral false): crops by farming system and the seed reserve, the stores as the harvest's, herding as settlement's. To measure P1 alone against P1 with P1b (production_crops_on)."
+}
