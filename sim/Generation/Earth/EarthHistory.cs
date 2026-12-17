@@ -87,7 +87,7 @@ public static class EarthHistory
 
     public static EarthHistoryResult Assemble(IDataSource src, Gazetteer gz, string startDate, Action<string> log, JsonObject? diseasePatch = null,
                                               EarthPlaceholders? placeholders = null, bool undefinedOwnersUnassigned = false,
-                                              int placeholderRealmSize = PlaceholderSize)
+                                              int placeholderRealmSize = PlaceholderSize, bool placeEveryRegion = false)
     {
         var res = new EarthHistoryResult();
         var rep = res.Report;
@@ -107,6 +107,12 @@ public static class EarthHistory
             var pd = map.Provinces[p];
             passable[p] = !pd.Sea && !infos[p].Waste && !(terrain.TryGetValue(pd.Terrain, out var t) && t.Impassable);
         }
+        // Islands below the grain (map/islands.json, the globe): an uninhabited one is land with nobody and no owner,
+        // a stepping stone for ships (docs/design/known_world.md §6.5).
+        var islandList = src.Exists(EarthIsland.FilePath)
+            ? JsonSerializer.Deserialize<List<EarthIsland>>(src.ReadText(EarthIsland.FilePath), Json.Data) ?? new() : new List<EarthIsland>();
+        var empty = new bool[n];
+        foreach (var isl in islandList) if (!isl.Inhabited && isl.Province >= 0 && isl.Province < n && passable[isl.Province]) empty[isl.Province] = true;
         var landNb = new List<int>[n];
         for (int p = 0; p < n; p++) landNb[p] = map.Provinces[p].Neighbors.Where(q => passable[q]).ToList();
         foreach (var s in map.Straits)
@@ -123,17 +129,52 @@ public static class EarthHistory
             ? JsonSerializer.Deserialize<List<EarthEnclave>>(src.ReadText(EarthEnclave.FilePath), Json.Data) ?? new() : new List<EarthEnclave>();
         var enclaveOf = enclaves.Where(e => e.Province < n && e.Parent < n).ToDictionary(e => e.Province);
         int enclavesPlaced = 0;
+        var uninhabitedAt = new HashSet<int>();
         for (int k = 0; k < gz.Places.Count; k++)
         {
             var pl = gz.Places[k];
-            placeProv[k] = ProvinceAt(map, grid, pl.Lon, pl.Lat, passable);
+            placeProv[k] = ProvinceAt(map, grid, pl.Lon, pl.Lat, passable, pl.Uninhabited ? 1 : 8);
             var own = enclaves.FirstOrDefault(e => e.Name == pl.Name && e.Owner == pl.Owner && e.Lat == pl.Lat && e.Lon == pl.Lon);
             if (own != null && own.Province < n) { placeProv[k] = own.Province; enclavesPlaced++; }
             else if (placeProv[k] >= 0 && enclaveOf.TryGetValue(placeProv[k], out var e)) placeProv[k] = e.Parent;
             if (placeProv[k] < 0) { offMap++; continue; }
+            // An uninhabited place (an island nobody lived on) marks land; it does not vote for owner, region or people.
+            if (pl.Uninhabited) { uninhabitedAt.Add(placeProv[k]); continue; }
             inProv[placeProv[k]].Add(k);
         }
         if (enclaves.Count > 0) rep.Add($"{enclavesPlaced} of {enclaves.Count} enclave towns hold their own province (map/enclaves.json)");
+        for (int p = 0; p < n; p++)
+            if (empty[p] && inProv[p].Count > 0)
+            {
+                empty[p] = false;
+                rep.Add($"island {map.Provinces[p].Name} ({p}) is listed as uninhabited, but places stand on it ({string.Join(", ", inProv[p].Select(k => gz.Places[k].Name))}): its people are kept");
+            }
+        // Land nobody lived on: a piece of land (provinces joined overland or by a strait) whose only places are
+        // uninhabited ones (the Galápagos, the Falklands, Bermuda) is left with nobody and no owner.
+        {
+            var seenC = new bool[n];
+            var emptied = new List<string>();
+            foreach (int s0 in uninhabitedAt.OrderBy(p => p))
+            {
+                if (seenC[s0] || !passable[s0]) continue;
+                var piece = new List<int> { s0 };
+                seenC[s0] = true;
+                bool lived = false;
+                for (int h = 0; h < piece.Count; h++)
+                {
+                    int p = piece[h];
+                    if (inProv[p].Count > 0) lived = true;
+                    foreach (int q in landNb[p]) if (!seenC[q]) { seenC[q] = true; piece.Add(q); }
+                }
+                if (lived) continue;
+                foreach (int p in piece) if (!empty[p]) { empty[p] = true; emptied.Add(map.Provinces[p].Name); }
+            }
+            if (emptied.Count > 0) rep.Add($"{emptied.Count} provinces of land whose only places are uninhabited are left with nobody: {string.Join(", ", emptied)}");
+        }
+        if (islandList.Count > 0)
+            rep.Add($"{islandList.Count(x => x.Carved)} islands below the grain hold provinces drawn larger than they are, with their true areas " +
+                    $"(map/islands.json); {empty.Count(e => e)} islands are uninhabited, with nobody: " +
+                    string.Join(", ", Enumerable.Range(0, n).Where(p => empty[p]).Select(p => map.Provinces[p].Name)));
         if (offMap > 0) rep.Add($"{offMap} places fall outside the map or on no passable land: " +
             string.Join(", ", gz.Places.Where((_, k) => placeProv[k] < 0).Take(25).Select(x => $"{x.Name} (src/{x.Region})")) + (offMap > 25 ? ", ..." : ""));
 
@@ -187,7 +228,7 @@ public static class EarthHistory
             {
                 double nd = d + EarthGrid.GreatCircleKm(infos[p].Lon, infos[p].Lat, infos[q].Lon, infos[q].Lat);
                 double reach = infos[q].Density < 2 ? SparseReachKm : ReachKm;
-                if (nd >= dist[q] || nd > reach || how[q] == 1) continue;
+                if (nd >= dist[q] || nd > reach || how[q] == 1 || empty[q]) continue;
                 dist[q] = nd; srcProv[q] = srcProv[p]; how[q] = 2;
                 pq.Enqueue(q, nd);
             }
@@ -210,7 +251,7 @@ public static class EarthHistory
             var anchors = areas.SelectMany((a, k) => a.Anchors.Where(x => x.Length >= 2).Select(x => (K: k, Lon: x[0], Lat: x[1]))).ToList();
             for (int p = 0; p < n; p++)
             {
-                if (!passable[p] || decider[p] >= 0) continue;
+                if (!passable[p] || decider[p] >= 0 || empty[p]) continue;
                 double best = double.MaxValue; int bk = -1;
                 foreach (var (k, lon, lat) in anchors)
                 {
@@ -292,7 +333,11 @@ public static class EarthHistory
         // ------------------------------------------------------------ populations (thousands)
         var pop = new double[n];
         var urban = new double[n];
-        for (int p = 0; p < n; p++) if (passable[p]) pop[p] = Math.Max(0.2, infos[p].Density * infos[p].AreaKm2 / 1000);
+        for (int p = 0; p < n; p++) if (passable[p] && !empty[p]) pop[p] = Math.Max(0.2, infos[p].Density * infos[p].AreaKm2 / 1000);
+        // An inhabited island with no gazetteer place of its own takes the population region map/islands.json names.
+        foreach (var isl in islandList)
+            if (isl.Inhabited && isl.Region != null && isl.Province >= 0 && isl.Province < n && passable[isl.Province] && fRegion[isl.Province] == null)
+                fRegion[isl.Province] = isl.Region;
         // Towns where they stand (the place's own province, or the province it decided if it fell between).
         for (int k = 0; k < gz.Places.Count; k++)
         {
@@ -301,6 +346,47 @@ public static class EarthHistory
         }
         var regionOf = new string?[n];
         for (int p = 0; p < n; p++) regionOf[p] = fRegion[p];
+        // Nobody is dropped (place_every_region, the globe): a population region whose places are outvoted wherever they
+        // lie takes the province where they weigh most, if the region holding it keeps another; else its people are
+        // counted in the provinces its places lie in (by their weight there), beside the region that holds them.
+        var sharedK = new double[n];
+        var sharedRegions = new HashSet<string>(StringComparer.Ordinal);
+        if (placeEveryRegion)
+        {
+            var provCount = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (int p = 0; p < n; p++) if (passable[p] && regionOf[p] != null) provCount[regionOf[p]!] = provCount.GetValueOrDefault(regionOf[p]!) + 1;
+            var weights = new Dictionary<string, Dictionary<int, double>>(StringComparer.Ordinal);
+            for (int k = 0; k < gz.Places.Count; k++)
+            {
+                var pl = gz.Places[k];
+                int q = placeProv[k];
+                if (pl.RegionId == null || q < 0 || !passable[q] || empty[q]) continue;
+                if (!weights.TryGetValue(pl.RegionId, out var w)) weights[pl.RegionId] = w = new Dictionary<int, double>();
+                w[q] = w.GetValueOrDefault(q) + PlaceWeight(pl);
+            }
+            foreach (var r in gz.PopRegions.OrderBy(r => r.Id, StringComparer.Ordinal))
+            {
+                if (provCount.GetValueOrDefault(r.Id) > 0 || r.PopulationK <= 0 || !weights.TryGetValue(r.Id, out var w)) continue;
+                var order = w.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key).Select(kv => kv.Key).ToList();
+                int took = order.FirstOrDefault(q => regionOf[q] == null || provCount.GetValueOrDefault(regionOf[q]!) >= 2, -1);
+                if (took >= 0)
+                {
+                    string? from = regionOf[took];
+                    if (from != null) provCount[from]--;
+                    regionOf[took] = r.Id;
+                    provCount[r.Id] = 1;
+                    rep.Add($"region {r.Id} ({r.Name}, {r.PopulationK:F0}k) was outvoted wherever its places lie: takes {took} {map.Provinces[took].Name} from {from ?? "no region"}");
+                }
+                else
+                {
+                    double tw = w.Values.Sum();
+                    foreach (var (q, wq) in w) sharedK[q] += r.PopulationK * wq / tw;
+                    sharedRegions.Add(r.Id);
+                    rep.Add($"region {r.Id} ({r.Name}, {r.PopulationK:F0}k) shares {string.Join(", ", order.Select(q => $"{q} {map.Provinces[q].Name} ({regionOf[q]})"))}, " +
+                            "each its region's only province: its people are counted there");
+                }
+            }
+        }
         var regionStats = new List<string>();
         var popRegions = new List<GzRegion>(gz.PopRegions);
         foreach (var a in areas)
@@ -308,7 +394,11 @@ public static class EarthHistory
         foreach (var r in popRegions)
         {
             var provs = Enumerable.Range(0, n).Where(p => passable[p] && regionOf[p] == r.Id).ToList();
-            if (provs.Count == 0) { rep.Add($"region {r.Id} ({r.Name}, {r.PopulationK:F0}k) has no province: no place names it, or its places are off the map"); continue; }
+            if (provs.Count == 0)
+            {
+                if (!sharedRegions.Contains(r.Id) && !(placeEveryRegion && r.PopulationK <= 0)) rep.Add($"region {r.Id} ({r.Name}, {r.PopulationK:F0}k) has no province: no place names it, or its places are off the map");
+                continue;
+            }
             if (r.PopulationK <= 0) continue;
             double towns = provs.Sum(p => urban[p]);
             double rural = Math.Max(r.PopulationK * 0.3, r.PopulationK - towns);
@@ -327,7 +417,7 @@ public static class EarthHistory
             }
             regionStats.Add($"{r.Id}: {r.PopulationK:F0}k over {provs.Count} provinces (model said {model + towns:F0}k)");
         }
-        for (int p = 0; p < n; p++) pop[p] += urban[p];
+        for (int p = 0; p < n; p++) pop[p] += urban[p] + sharedK[p];
 
         // ------------------------------------------------------------ placeholders for land no place reaches
         var usedTags = new HashSet<string>(polities.Keys);
@@ -369,7 +459,7 @@ public static class EarthHistory
             var smallComps = new List<List<int>>();
             for (int s = 0; s < n; s++)
             {
-                if (!passable[s] || owner[s] != null || seen[s] || Unheld(s)) continue;
+                if (!passable[s] || owner[s] != null || seen[s] || Unheld(s) || empty[s]) continue;
                 // One component of unowned land (ids follow a Hilbert curve, so id order walks it compactly).
                 var compList = new List<int>();
                 var stack = new Stack<int>();
@@ -379,7 +469,7 @@ public static class EarthHistory
                     int p = stack.Pop();
                     compList.Add(p);
                     foreach (int q in landNb[p])
-                        if (!seen[q] && owner[q] == null && groupKey[q] == groupKey[s]) { seen[q] = true; stack.Push(q); }
+                        if (!seen[q] && !empty[q] && owner[q] == null && groupKey[q] == groupKey[s]) { seen[q] = true; stack.Push(q); }
                 }
                 compList.Sort();
                 // Placeholder areas' land in realms of placeholder_realm_provinces each (world.json; 0: left without
@@ -402,7 +492,7 @@ public static class EarthHistory
                 {
                     int p = queue.Dequeue();
                     foreach (int q in landNb[p])
-                        if (owner[q] == null && realm[q] < 0 && groupKey[q] == groupKey[p]) { realm[q] = realm[p]; queue.Enqueue(q); }
+                        if (owner[q] == null && !empty[q] && realm[q] < 0 && groupKey[q] == groupKey[p]) { realm[q] = realm[p]; queue.Enqueue(q); }
                 }
             }
             // Each scrap goes to whoever holds the nearest province within reach (a gazetteer realm or a placeholder),
@@ -413,7 +503,7 @@ public static class EarthHistory
                 foreach (int p in compList)
                     for (int q = 0; q < n; q++)
                     {
-                        if (!passable[q] || (owner[q] == null && realm[q] < 0) || (owner[q] == null && groupKey[q] != groupKey[p])) continue;
+                        if (!passable[q] || empty[q] || (owner[q] == null && realm[q] < 0) || (owner[q] == null && groupKey[q] != groupKey[p])) continue;
                         double dd = EarthGrid.GreatCircleKm(infos[p].Lon, infos[p].Lat, infos[q].Lon, infos[q].Lat);
                         if (dd < best) { best = dd; bestP = q; }
                     }
@@ -603,13 +693,15 @@ public static class EarthHistory
                 else inGz += pop[p];
             }
             var placedRegions = new HashSet<string?>(Enumerable.Range(0, n).Where(p => passable[p]).Select(p => regionOf[p]));
-            var unplaced = popRegions.Where(r => r.PopulationK > 0 && !placedRegions.Contains(r.Id)).ToList();
+            var unplaced = popRegions.Where(r => r.PopulationK > 0 && !placedRegions.Contains(r.Id) && !sharedRegions.Contains(r.Id)).ToList();
             string M(double k) => (k / 1000).ToString("F2", CultureInfo.InvariantCulture);
             head.Add($"People (millions): {M(inGz)} in realms from the gazetteers, {M(inTribal)} in {tribalTags.Count} tribal polities of " +
                      $"{tribalPeoples.Count} peoples outside every realm, {M(inUnheld)} in unheld country ({unheldPeoples.Count} peoples, {unheldProv} provinces " +
                      $"without an owner), {M(inPh)} in {placeholder.Count - tribalTags.Count} placeholder realms" +
                      (inNone > 0 ? $", {M(inNone)} in other land without an owner" : "") + $"; total {M(inGz + inTribal + inUnheld + inPh + inNone)}." +
-                     (unplaced.Count > 0 ? $" Not placed: {M(unplaced.Sum(r => r.PopulationK))} in {unplaced.Count} regions with no province (listed below)." : ""));
+                     (unplaced.Count > 0 ? $" Not placed: {M(unplaced.Sum(r => r.PopulationK))} in {unplaced.Count} regions with no province (listed below)." : placeEveryRegion ? " Not placed: none." : "") +
+                     (sharedRegions.Count > 0 ? $" {sharedRegions.Count} regions outvoted wherever their places lie are counted in those provinces ({M(gz.PopRegions.Where(r => sharedRegions.Contains(r.Id)).Sum(r => r.PopulationK))})." : "") +
+                     (empty.Any(e => e) ? $" {empty.Count(e => e)} uninhabited islands with nobody." : ""));
             foreach (var (who, t) in unheldPeoples)
                 rep.Add(string.Create(CultureInfo.InvariantCulture, $"unheld country: the {who}, {t.PopK:F0}k on {t.Km2:F0} km² ({t.PopK * 1000 / Math.Max(1, t.Km2):F2} a km²; no neighbour's record names them)"));
         }
@@ -718,11 +810,11 @@ public static class EarthHistory
 
     internal static double PlaceWeight(GzPlace p) => (p.Kind switch { "city" => 4, "town" => 2.5, "castle" => 1.5, _ => 1.0 }) + Math.Max(0, p.Pop) / 20;
 
-    static int ProvinceAt(MapData map, EarthGrid grid, double lon, double lat, bool[] passable)
+    static int ProvinceAt(MapData map, EarthGrid grid, double lon, double lat, bool[] passable, int reach = 8)
     {
         var (fx, fy) = grid.ToPx(lon, lat);
         int x0 = (int)fx, y0 = (int)fy;
-        for (int r = 0; r <= 8; r++)
+        for (int r = 0; r <= reach; r++)
             for (int dy = -r; dy <= r; dy++)
                 for (int dx = -r; dx <= r; dx++)
                 {
@@ -799,13 +891,14 @@ public static class EarthHistory
             }
         var land = Enumerable.Range(0, map.Count).Where(p => passable[p]).ToList();
         if (land.Count == 0) return null;
-        double mean = land.Average(p => (double)map.Provinces[p].Area);
-        double cap = land.Sum(p => (terrain.TryGetValue(map.Provinces[p].Terrain, out var t) ? t.Capacity : 0) * Math.Clamp(map.Provinces[p].Area / mean, min, max));
+        // Areas through the map's accessor, as the game reads them (an island's true area, not its footprint's pixels).
+        double mean = land.Average(p => map.AreaUnits(p));
+        double cap = land.Sum(p => (terrain.TryGetValue(map.Provinces[p].Terrain, out var t) ? t.Capacity : 0) * Math.Clamp(map.AreaUnits(p) / mean, min, max));
         if (cap <= 0) return null;
         // Real density varies a hundredfold while terrain capacity follows area: size the factor so that the provinces
         // holding 85% of the people start within their capacity (the empty steppe and north then have room to spare).
         var ratios = land.Select(p => (R: pop[p] / Math.Max(1e-6, (terrain.TryGetValue(map.Provinces[p].Terrain, out var t) ? t.Capacity : 0)
-                                            * Math.Clamp(map.Provinces[p].Area / mean, min, max)), W: pop[p])).OrderBy(x => x.R).ToList();
+                                            * Math.Clamp(map.AreaUnits(p) / mean, min, max)), W: pop[p])).OrderBy(x => x.R).ToList();
         double total = ratios.Sum(x => x.W), acc = 0, q = ratios[^1].R;
         foreach (var (r, w) in ratios) { acc += w; if (acc >= 0.85 * total) { q = r; break; } }
         factor = Math.Round(Math.Max(1, Math.Max(1.25 * pop.Sum() / cap, q)), 2);

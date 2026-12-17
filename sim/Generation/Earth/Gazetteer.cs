@@ -73,6 +73,13 @@ public sealed class GzPlace
     /// <summary>A people outside every realm (with "owner": null), or inside one but answering to no one (stage-2 schema).</summary>
     public string? People;
     [JsonConverter(typeof(FlexString))] public string? Notes;
+    /// <summary>An island or rock nobody lived on in 1337 (pop 0, "people": "(none: uninhabited)"; the Americas' files):
+    /// it marks land to be drawn and found, with nobody (EarthHistory, EarthMapGenerator.CarveIslands).</summary>
+    public bool Uninhabited;
+    /// <summary>The true land area (km²) of the island or atoll the place stands for, where the map's grain is too
+    /// coarse for it (the Pacific's atolls): with the position alone it makes an island province of that area, whether
+    /// or not the coast data has a polygon for it (EarthMapGenerator.CarveIslands). Places of one group add up.</summary>
+    [JsonPropertyName("island_km2")] public double? IslandKm2;
     [JsonIgnore] public string Region = "";
 
     /// <summary>Rank for "the main place of a province": cities over towns over castles over rural anchors, then size.</summary>
@@ -161,7 +168,7 @@ public sealed class Gazetteer
     /// <summary>Regions landed after stage 1, in the order they landed (append on merge). A tag in use keeps its holder:
     /// a polity of one of these taking a tag a stage-1 region or an earlier one holds is refused, and earthgen stops.
     /// A region not listed (one still being written) comes after every listed one.</summary>
-    public static readonly string[] LandedAfterStageOne = { "india", "seasia", "china", "africa_south", "northeast", "mesoamerica" };
+    public static readonly string[] LandedAfterStageOne = { "india", "seasia", "china", "africa_south", "northeast", "mesoamerica", "south_america", "north_america" };
 
     /// <summary>Stops the build when a region's polity took a tag already held.</summary>
     public void ThrowIfRefused()

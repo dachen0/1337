@@ -28,6 +28,25 @@ public sealed class DensityAnchor
     public double Lon, Lat, Density;
 }
 
+/// <summary>
+/// An island or group the globe draws although it is below the map's grain (src/map/islands.json; earthgen map with
+/// island_provinces): its name, a point (and more points for a group whose islands lie apart), its true land area in
+/// km² with a source, whether anyone lived there in 1337, and the population region it belongs to (by id, with or
+/// without the gazetteer folder). Gazetteer places within radius_km of a point, or of the region, join it.
+/// </summary>
+public sealed class IslandDef
+{
+    public string Name = "";
+    public double Lat, Lon;
+    public double Km2;
+    public bool Inhabited = true;
+    public string? Region;
+    public double RadiusKm = 60;
+    /// <summary>More [lon, lat] points of the group (each drawn as a disc).</summary>
+    public double[][]? Points;
+    public string Source = "";
+}
+
 /// <summary>A desert road kept passable through wastelands (src/map/routes.json).</summary>
 public sealed class RouteDef
 {
@@ -71,6 +90,8 @@ public sealed class EarthMapInputs
     public List<RouteDef> Routes = new();
     /// <summary>Crop and animal zones (whole globe; none on the stage-1 map, whose rules assume the Old World's).</summary>
     public List<CropZone> Crops = new();
+    /// <summary>Islands below the grain the globe draws (src/map/islands.json).</summary>
+    public List<IslandDef> Islands = new();
     /// <summary>Modern Natural Earth place names to their 1337 form; null drops a place founded later.</summary>
     public Dictionary<string, string?> Names = new();
 
@@ -93,7 +114,7 @@ public sealed class EarthMapInputs
         {
             var one = Load(d);
             m.Straits.AddRange(one.Straits); m.Goods.AddRange(one.Goods); m.Terrain.AddRange(one.Terrain);
-            m.Density.AddRange(one.Density); m.Routes.AddRange(one.Routes); m.Crops.AddRange(one.Crops);
+            m.Density.AddRange(one.Density); m.Routes.AddRange(one.Routes); m.Crops.AddRange(one.Crops); m.Islands.AddRange(one.Islands);
             foreach (var (k, v) in one.Names) m.Names[k] = v;
         }
         return m;
@@ -115,6 +136,7 @@ public sealed class EarthMapInputs
         m.Density = Read<List<DensityAnchor>>("density.json") ?? new();
         m.Routes = Read<List<RouteDef>>("routes.json") ?? new();
         m.Crops = Read<List<CropZone>>("crops.json") ?? new();
+        m.Islands = Read<List<IslandDef>>("islands.json") ?? new();
         m.Names = Read<Dictionary<string, string?>>("names.json") ?? new();
         return m;
     }

@@ -40,6 +40,7 @@ static class EarthGenCommand
             if (opts.TryGetValue("density-exponent", out var de)) o.DensityExponent = double.Parse(de, CultureInfo.InvariantCulture);
             if (settings.WasteDensity is double wd) o.WasteDensity = wd;
             if (settings.AridWasteDensity is double ad) o.AridWasteDensity = ad;
+            o.IslandProvinces = settings.IslandProvinces;
             EarthPipeline.BuildMap(world, root, baseDir, o, Console.WriteLine);
         }
         if (step is "history" or "all")

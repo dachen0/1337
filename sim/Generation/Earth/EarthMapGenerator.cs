@@ -37,6 +37,13 @@ public sealed class EarthMapOptions
     /// <summary>Enclave towns (another realm's town inside a province): radius of their province, its smallest size in pixels, how many.</summary>
     public double EnclaveRadiusKm = 12;
     public int EnclaveMinPx = 90, EnclaveMax = 60;
+    /// <summary>Islands below the grain get provinces of their own (world.json earthgen "island_provinces"; the globe):
+    /// every island or group a gazetteer place stands on that is too small for a province (or not in the land raster at
+    /// all), and every entry of src/map/islands.json. The footprint is a disc of IslandRadiusPx pixels around each place
+    /// (so it can be seen and clicked) over the island's own pixels; the province's area is the island's true area.
+    /// Places of one population region within IslandLinkKm of each other are one group.</summary>
+    public bool IslandProvinces;
+    public double IslandRadiusPx = 2.5, IslandLinkKm = 300;
 }
 
 /// <summary>Per-province facts the history assembly and the geography layers need, written to map/earth_provinces.json.</summary>
@@ -446,6 +453,13 @@ public static class EarthMapGenerator
         // Trading towns held by another realm than their hinterland (Caffa, Tana, Modon, Pera) get a province of their own.
         var enclaves = new List<EarthEnclave>();
         if (gzPx.Count > 0) CarveEnclaves(label, cls, W, H, ref nextLabel, gzPx, o, grid, res.Notes, enclaves);
+        // Islands below the grain: a province each, with a footprint that can be seen and the island's true area.
+        var islands = new List<EarthIsland>();
+        if (o.IslandProvinces)
+        {
+            var enclaveLabels = enclaves.Select(e => e.Province).ToHashSet();
+            CarveIslands(label, cls, isLand, land, comp, cSize, W, H, ref nextLabel, gz, inputs.Islands, grid, o, islandSeed, rowKm2, enclaveLabels, res.Notes, islands);
+        }
 
         // ------------------------------------------------------------ compact ids: land (Hilbert order), then sea
         Step("Province ids and statistics");
@@ -473,6 +487,11 @@ public static class EarthMapGenerator
         for (int i = 0; i < N; i++) label[i] = remap[label[i]];
         foreach (var e in enclaves) { e.Province = remap[e.Province]; e.Parent = remap[e.Parent]; }
         res.Files[EarthEnclave.FilePath] = JsonSerializer.SerializeToUtf8Bytes(enclaves.OrderBy(e => e.Province).ToList(), Json.DataWrite);
+        foreach (var e in islands) e.Province = remap[e.Province];
+        islands.RemoveAll(e => e.Province < 0);
+        if (o.IslandProvinces) res.Files[EarthIsland.FilePath] = JsonSerializer.SerializeToUtf8Bytes(islands.OrderBy(e => e.Province).ToList(), Json.DataWrite);
+        var islandAt = new Dictionary<int, EarthIsland>();
+        foreach (var e in islands) islandAt.TryAdd(e.Province, e);
 
         // ------------------------------------------------------------ statistics
         var pArea = new int[total];
@@ -545,6 +564,12 @@ public static class EarthMapGenerator
                 Density = lp > 0 ? Math.Round(pDens[p] / lp, 3) : 0, River = pRiver[p], Coast = pCoast[p],
                 Elev = lp > 0 ? Math.Round(pElev[p] / lp) : 0, Rough = lp > 0 ? Math.Round(pRough[p] / lp) : 0, Biome = bio,
             };
+            // An island drawn larger than it is: its true area; its density from its own land, else a settled coast's.
+            if (islandAt.TryGetValue(p, out var isl) && isl.Carved)
+            {
+                infos[p].AreaKm2 = isl.Km2;
+                infos[p].Density = isl.Inhabited ? Math.Max(infos[p].Density, IslandDensity) : 0;
+            }
         }
 
         // ------------------------------------------------------------ terrain
@@ -641,6 +666,7 @@ public static class EarthMapGenerator
             }
             names[p] = region;
         }
+        foreach (var (p, isl) in islandAt) if (isl.Carved) names[p] = isl.Name;
         // Seas: the marine area name; lakes their own; repeated names qualified by the nearest coast.
         for (int p = landCount; p < total; p++)
         {
@@ -689,7 +715,8 @@ public static class EarthMapGenerator
 
         var defs = new List<ProvinceDef>();
         for (int p = 0; p < total; p++)
-            defs.Add(new ProvinceDef { Id = p, Name = names[p], Color = Json.ColorHex(colors[p]), Sea = p >= landCount, Terrain = terrain[p], Goods = goods[p] });
+            defs.Add(new ProvinceDef { Id = p, Name = names[p], Color = Json.ColorHex(colors[p]), Sea = p >= landCount, Terrain = terrain[p], Goods = goods[p],
+                                       AreaKm2 = islandAt.TryGetValue(p, out var isl) && isl.Carved ? isl.Km2 : null });
         res.Defs = defs;
         res.Files["map/adjacencies.json"] = JsonSerializer.SerializeToUtf8Bytes(straits, Json.DataWrite);
         res.Files["map/projection.json"] = Encoding.UTF8.GetBytes(b.GridJson + "\n");
@@ -1078,6 +1105,187 @@ public static class EarthMapGenerator
     /// until it has EnclaveMinPx pixels, clipped to land and to the parent province, never more than half of it).
     /// The EnclaveMax largest by population are carved; the rest are listed.
     /// </summary>
+    /// <summary>Modelled density of a carved island with no land of its own in the raster (a settled coast's).</summary>
+    const double IslandDensity = 10;
+
+    /// <summary>
+    /// Islands below the grain (EarthMapOptions.IslandProvinces): each gazetteer place standing on land too small for a
+    /// province of its own (a component below the island-seed size, which would join the nearest province across the
+    /// water) or on no land in the raster at all is an island place; places of one population region within
+    /// IslandLinkKm of each other (or on one islet) are a group, and an islands.json entry joins the groups it names
+    /// (by region, or by a place within its radius_km) and gives the group its name and true area. Entries no place
+    /// reaches are islands with no gazetteer place (Bermuda, uninhabited in 1337). Each group or entry becomes one
+    /// province: its islets' own pixels and a disc of IslandRadiusPx around each place and point, over water only and
+    /// never touching other land or another island. An uninhabited entry whose point already lies on a province's land
+    /// (the Azores, Madeira) is recorded without carving, for the history to leave with nobody.
+    /// </summary>
+    static void CarveIslands(int[] label, byte[] cls, bool[] isLand, byte[] land, int[] comp, List<int> cSize, int W, int H, ref int nextLabel,
+                             Gazetteer gz, List<IslandDef> defs, EarthGrid grid, EarthMapOptions o, int islandSeed, double[] rowKm2,
+                             HashSet<int> enclaveLabels, List<string> notes, List<EarthIsland> islands)
+    {
+        int N = W * H;
+        // 1. Island places.
+        var pls = new List<(GzPlace Pl, int X, int Y, int Comp)>();
+        foreach (var pl in gz.Places)
+        {
+            var (fx, fy) = grid.ToPx(pl.Lon, pl.Lat);
+            int x = (int)Math.Floor(fx), y = (int)Math.Floor(fy);
+            if (x < 0 || y < 0 || x >= W || y >= H) continue;
+            // An uninhabited place, or one that gives its island's area, marks its island exactly (a rock or an atoll
+            // off a coast is not the coast).
+            int px = NearestLand(isLand, W, H, x, y, pl.Uninhabited || pl.IslandKm2 != null ? 1 : 12);
+            if (px >= 0)
+            {
+                if (enclaveLabels.Contains(label[px]) || cSize[comp[px]] >= islandSeed) continue;
+                pls.Add((pl, x, y, comp[px]));
+            }
+            else pls.Add((pl, x, y, -1));
+        }
+        // 2. Groups: one population region (else owner, else people) within the link distance, or one islet.
+        var parent = Enumerable.Range(0, pls.Count + defs.Count).ToArray();
+        int Find(int a) { while (parent[a] != a) a = parent[a] = parent[parent[a]]; return a; }
+        void Union(int a, int b) { a = Find(a); b = Find(b); if (a != b) parent[Math.Max(a, b)] = Math.Min(a, b); }
+        // One region and one holder: two lordships' islets (La Gomera, El Hierro) stay two provinces; an uninhabited
+        // place is an island of its own (it joins others only on one islet or through an entry).
+        string Key(GzPlace pl) => pl.Uninhabited ? "uninhabited:" + pl.Name :
+            (pl.RegionId ?? "") + "|" + (pl.Owner is { Length: > 0 } ow ? ow : pl.People is { Length: > 0 } pe ? "people:" + pe : "place:" + pl.Name);
+        for (int a = 0; a < pls.Count; a++)
+            for (int b = a + 1; b < pls.Count; b++)
+                if ((pls[a].Comp >= 0 && pls[a].Comp == pls[b].Comp) ||
+                    (Key(pls[a].Pl) == Key(pls[b].Pl) && EarthGrid.GreatCircleKm(pls[a].Pl.Lon, pls[a].Pl.Lat, pls[b].Pl.Lon, pls[b].Pl.Lat) <= o.IslandLinkKm))
+                    Union(a, b);
+        // 3. Entries: each joins the groups it names; an entry no place reaches stands alone.
+        bool RegionIs(string? id, string? want) => id != null && want != null && (id == want || id.EndsWith(":" + want, StringComparison.Ordinal));
+        var defPoints = defs.Select(d => new[] { new[] { d.Lon, d.Lat } }.Concat(d.Points ?? Array.Empty<double[]>()).Where(q => q.Length >= 2).ToList()).ToList();
+        // Each entry's points: on land big enough for a province (an island the map already has: recorded, not drawn),
+        // on an islet (drawn with its pixels), or in the sea (drawn).
+        var defBig = new List<int>[defs.Count];
+        var defSmall = new List<(int X, int Y, int Comp)>[defs.Count];
+        for (int d = 0; d < defs.Count; d++)
+        {
+            var def = defs[d];
+            for (int a = 0; a < pls.Count; a++)
+                if (RegionIs(pls[a].Pl.RegionId, def.Region) ||
+                    defPoints[d].Any(q => EarthGrid.GreatCircleKm(q[0], q[1], pls[a].Pl.Lon, pls[a].Pl.Lat) <= def.RadiusKm))
+                    Union(pls.Count + d, a);
+            defBig[d] = new List<int>();
+            defSmall[d] = new List<(int, int, int)>();
+            foreach (var q in defPoints[d])
+            {
+                var (fx, fy) = grid.ToPx(q[0], q[1]);
+                int x = (int)Math.Floor(fx), y = (int)Math.Floor(fy);
+                if (x < 0 || y < 0 || x >= W || y >= H) { notes.Add($"island {def.Name}: a point ({q[1]}, {q[0]}) is off the map"); continue; }
+                int at = NearestLand(isLand, W, H, x, y, 2);
+                if (at >= 0 && (cSize[comp[at]] >= islandSeed || enclaveLabels.Contains(label[at]))) { if (!defBig[d].Contains(label[at])) defBig[d].Add(label[at]); }
+                else defSmall[d].Add((x, y, at >= 0 ? comp[at] : -1));
+            }
+        }
+        var units = new SortedDictionary<int, (List<int> Places, List<int> Defs)>();
+        for (int a = 0; a < pls.Count + defs.Count; a++)
+        {
+            int r = Find(a);
+            if (!units.TryGetValue(r, out var u)) units[r] = u = (new List<int>(), new List<int>());
+            if (a < pls.Count) u.Places.Add(a); else u.Defs.Add(a - pls.Count);
+        }
+        // 4. Footprints.
+        var regionPlaces = gz.Places.Where(pl => pl.RegionId != null).GroupBy(pl => pl.RegionId!).ToDictionary(g => g.Key, g => g.Count());
+        var carved = new int[N];
+        Array.Fill(carved, -1);
+        var wantComp = new bool[cSize.Count];
+        foreach (var u in units.Values) foreach (int a in u.Places) if (pls[a].Comp >= 0) wantComp[pls[a].Comp] = true;
+        var compPixels = new Dictionary<int, List<int>>();
+        for (int i = 0; i < N; i++)
+            if (isLand[i] && wantComp[comp[i]]) { if (!compPixels.TryGetValue(comp[i], out var l)) compPixels[comp[i]] = l = new List<int>(); l.Add(i); }
+        int rr = (int)Math.Ceiling(o.IslandRadiusPx);
+        double r2 = o.IslandRadiusPx * o.IslandRadiusPx;
+        int Wrap(int x) => grid.Wraps ? ((x % W) + W) % W : x;
+        int unitNo = 0;
+        foreach (var (_, u) in units)
+        {
+            var def = u.Defs.Count > 0 ? defs[u.Defs[0]] : null;
+            // Islands of an entry the map already has: an uninhabited one is recorded for the history (with nobody).
+            foreach (int d in u.Defs)
+                if (!defs[d].Inhabited && u.Places.Count == 0)
+                    foreach (int l in defBig[d])
+                        islands.Add(new EarthIsland { Name = defs[d].Name, Km2 = defs[d].Km2, Inhabited = false, Carved = false, Province = l, Source = defs[d].Source });
+            if (u.Places.Count == 0 && u.Defs.All(d => defSmall[d].Count == 0)) continue;
+            var comps = u.Places.Select(a => pls[a].Comp).Where(c => c >= 0).Distinct().ToHashSet();
+            var pts = u.Places.Select(a => (pls[a].X, pls[a].Y)).ToList();
+            foreach (int d in u.Defs)
+                foreach (var (x, y, c) in defSmall[d])
+                {
+                    pts.Add((x, y));
+                    if (c >= 0) comps.Add(c);
+                }
+            var foot = new List<int>();
+            double landKm2 = 0;
+            foreach (int c in comps)
+                foreach (int i in compPixels.GetValueOrDefault(c) ?? CompPixels(c))
+                    if (carved[i] < 0) { foot.Add(i); landKm2 += rowKm2[i / W]; }
+            bool OtherLand(int j) => (isLand[j] && !comps.Contains(comp[j]) && carved[j] < 0) || (carved[j] >= 0 && carved[j] != unitNo);
+            foreach (var (x0, y0) in pts)
+                for (int dy = -rr; dy <= rr; dy++)
+                    for (int dx = -rr; dx <= rr; dx++)
+                    {
+                        if (dx * dx + dy * dy > r2) continue;
+                        int y = y0 + dy, x = Wrap(x0 + dx);
+                        if (y < 1 || y >= H - 1 || x < 0 || x >= W) continue;
+                        int i = y * W + x;
+                        if (isLand[i] || carved[i] >= 0) continue;
+                        bool clear = true;
+                        for (int ey = -1; ey <= 1 && clear; ey++)
+                            for (int ex = -1; ex <= 1 && clear; ex++)
+                            {
+                                int xx = Wrap(x + ex);
+                                if (xx < 0 || xx >= W) continue;
+                                int j = (y + ey) * W + xx;
+                                if (OtherLand(j)) clear = false;
+                            }
+                        if (!clear) continue;
+                        carved[i] = unitNo; foot.Add(i);
+                    }
+            foreach (int i in foot) carved[i] = unitNo;
+            var places = u.Places.Select(a => pls[a].Pl).ToList();
+            string? region = places.GroupBy(pl => pl.RegionId).Where(g => g.Key != null).OrderByDescending(g => g.Sum(pl => pl.Weight + 1)).ThenBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key).FirstOrDefault()
+                             ?? (def?.Region is { } dr ? gz.PopRegions.FirstOrDefault(r => RegionIs(r.Id, dr))?.Id : null);
+            // The entry's name; else the region's where every place of the region is on this island (the Maldives); else
+            // the main place's (Key West, Corn Islands, Navassa).
+            bool wholeRegion = region != null && regionPlaces.GetValueOrDefault(region) == places.Count(pl => pl.RegionId == region) && places.All(pl => !pl.Uninhabited);
+            string name = def?.Name ?? (wholeRegion ? gz.PopRegions.FirstOrDefault(r => r.Id == region)?.Name : null)
+                          ?? places.OrderByDescending(pl => pl.Weight).ThenBy(pl => pl.Name, StringComparer.Ordinal).First().Name;
+            if (foot.Count == 0) { notes.Add($"island {name}: no water around it to draw it in; left out"); unitNo++; continue; }
+            // The entry's area where the province is the whole entry; where part of it is already on the map (Cape Verde's
+            // larger islands), the drawn part's own land.
+            bool whole = def != null && def.Km2 > 0 && u.Defs.All(d => defBig[d].Count == 0);
+            // Else the gazetteer's island_km2 on the group's places, added up (the Pacific's atolls).
+            bool given = !whole && places.Any(pl => pl.IslandKm2 > 0);
+            double km2 = whole ? def!.Km2 : given ? places.Sum(pl => Math.Max(0, pl.IslandKm2 ?? 0)) : landKm2 > 0 ? Math.Round(landKm2) : 10 * Math.Max(1, places.Count);
+            string source = whole ? def!.Source : given ? "the gazetteer's island_km2" : landKm2 > 0 ? "the land raster's area" + (def == null ? " (no entry in src/map/islands.json)" : "") : "no area known: 10 km² a place (add it to src/map/islands.json)";
+            if (!whole && !given && landKm2 <= 0) notes.Add($"island {name} ({string.Join(", ", places.Select(pl => pl.Name))}): no area known, add it to src/map/islands.json");
+            int nl = nextLabel++;
+            foreach (int i in foot)
+            {
+                label[i] = nl;
+                if (!isLand[i]) { isLand[i] = true; land[i] = 1; }
+                cls[i] = ClsLand;
+            }
+            var dwellers = places.Where(pl => !pl.Uninhabited).ToList();
+            bool inhabited = (def?.Inhabited ?? true) && (dwellers.Count > 0 || places.Count == 0);
+            if (!inhabited && dwellers.Count > 0) { notes.Add($"island {name}: listed as uninhabited, but gazetteer places stand on it ({string.Join(", ", dwellers.Select(pl => pl.Name))}); inhabited"); inhabited = true; }
+            islands.Add(new EarthIsland { Name = name, Region = inhabited ? region : null, Km2 = km2, Inhabited = inhabited, Carved = true, Province = nl, Places = places.Count, Source = source });
+            unitNo++;
+        }
+        notes.Add($"islands below the grain: {islands.Count(x => x.Carved)} carved ({islands.Count(x => x.Carved && x.Inhabited)} inhabited, " +
+                  $"{islands.Count(x => x.Carved && !x.Inhabited)} uninhabited), {islands.Count(x => !x.Carved)} uninhabited islands already on the map");
+
+        List<int> CompPixels(int c)
+        {
+            var l = new List<int>();
+            for (int i = 0; i < N; i++) if (isLand[i] && comp[i] == c) l.Add(i);
+            return compPixels[c] = l;
+        }
+    }
+
     static void CarveEnclaves(int[] label, byte[] cls, int W, int H, ref int nextLabel, List<(int Pixel, GzPlace Place)> places,
                               EarthMapOptions o, EarthGrid grid, List<string> notes, List<EarthEnclave> enclaves)
     {
@@ -1417,6 +1625,23 @@ public static class EarthMapGenerator
 
 /// <summary>map/enclaves.json: a town carved out as its own province (Caffa, Pera, Modon); the history step gives that
 /// province to this place alone and the other places inside it to the parent province.</summary>
+/// <summary>
+/// An island below the map's grain with a province of its own (map/islands.json, written by earthgen map on the globe):
+/// carved (a footprint drawn larger than the island, its true area in provinces.json's area_km2) or an existing
+/// province an islands.json entry names (an uninhabited stepping stone big enough for the map: the Azores, Madeira).
+/// The history leaves an uninhabited island with nobody and no owner.
+/// </summary>
+public sealed class EarthIsland
+{
+    public const string FilePath = "map/islands.json";
+    public string Name = "";
+    public string? Region;
+    public double Km2;
+    public bool Inhabited = true, Carved;
+    public int Province, Places;
+    public string Source = "";
+}
+
 public sealed class EarthEnclave
 {
     public const string FilePath = "map/enclaves.json";

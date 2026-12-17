@@ -33,6 +33,11 @@
     // Ore fields (docs/design/money.md §6): the money agent's earth file when it lands, then the globe's seed; the
     // history step resolves coordinates to provinces and writes common/ore_fields/00_fields.json.
     "ore_fields": ["../earth/common/ore_fields/00_fields.json", "resources", "src/ore_fields_1337.json"],
+    // Nobody is dropped (README.md, "Islands below the grain"): islands too small for the grain get provinces of their
+    // own (src/map/islands.json for names, true areas and the uninhabited stepping stones), and a population region
+    // outvoted wherever its places lie takes one of those provinces, or is counted in them.
+    "island_provinces": true,
+    "place_every_region": true,
     "seed": 1337,
     "land_provinces": 15000,
     "sea_zones": 2400

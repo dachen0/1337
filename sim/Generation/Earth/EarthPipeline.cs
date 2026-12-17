@@ -35,6 +35,10 @@ public sealed class EarthSettings
     /// <summary>The gazetteer region folders this world reads (world.json earthgen "regions"); null reads every one.
     /// The stage-1 world names its four, so regions landing later leave it as it was built.</summary>
     public List<string>? Regions;
+    /// <summary>Islands below the grain get provinces (earthgen "island_provinces"; EarthMapOptions.IslandProvinces), and
+    /// a population region whose places are outvoted everywhere takes a province or shares one (earthgen
+    /// "place_every_region"; EarthHistory): the globe's rule that nobody is dropped. Off on the stage-1 map.</summary>
+    public bool IslandProvinces, PlaceEveryRegion;
 
     public static EarthSettings Read(string worldDir)
     {
@@ -54,6 +58,8 @@ public sealed class EarthSettings
         if (e.TryGetProperty("placeholder_realm_provinces", out v)) s.PlaceholderRealmProvinces = v.GetInt32();
         if (e.TryGetProperty("waste_density", out v)) s.WasteDensity = v.GetDouble();
         if (e.TryGetProperty("arid_waste_density", out v)) s.AridWasteDensity = v.GetDouble();
+        if (e.TryGetProperty("island_provinces", out v)) s.IslandProvinces = v.GetBoolean();
+        if (e.TryGetProperty("place_every_region", out v)) s.PlaceEveryRegion = v.GetBoolean();
         if (e.TryGetProperty("regions", out v)) s.Regions = v.EnumerateArray().Select(x => x.GetString()!).ToList();
         if (e.TryGetProperty("ore_fields", out v))
             foreach (var f in v.EnumerateArray())
@@ -123,7 +129,8 @@ public static class EarthPipeline
         var patch = File.Exists(patchPath) ? JsonNode.Parse(File.ReadAllText(patchPath), documentOptions: Json.Doc) as JsonObject : null;
         var ph = settings.Placeholders != null ? EarthPlaceholders.Load(settings.Placeholders) : null;
         var result = EarthHistory.Assemble(src, gz, world.StartDate.Length > 0 ? world.StartDate : "1337.1.1", log, patch, ph, settings.UndefinedOwnersUnassigned,
-            Environment.GetEnvironmentVariable("EARTHGEN_PLACEHOLDER_REALM_PROVINCES") is { Length: > 0 } pr ? int.Parse(pr) : settings.PlaceholderRealmProvinces);
+            Environment.GetEnvironmentVariable("EARTHGEN_PLACEHOLDER_REALM_PROVINCES") is { Length: > 0 } pr ? int.Parse(pr) : settings.PlaceholderRealmProvinces,
+            settings.PlaceEveryRegion);
         // Generated history replaces the old files completely.
         foreach (var dir in new[] { "history", "common/cultures", "common/religions" })
         {
