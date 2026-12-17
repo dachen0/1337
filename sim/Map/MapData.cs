@@ -119,6 +119,16 @@ public sealed class MapData
         ? (Provinces[p].CenterX + 0.5) * kmPerPixel
         : ((Provinces[p].Lon!.Value - SeamLon) % 360 + 360) % 360 * EastKmPerDegree;
 
+    /// <summary>
+    /// The province's place on a plane of <paramref name="kmPerPixel"/> pixels, for noise and other fields sampled by
+    /// position: where pixels count alike, its label pixel (bit-identical to reading CenterX and CenterY); on the globe,
+    /// <see cref="EastKm"/> and the true km south of the pole, each ÷ <paramref name="kmPerPixel"/>, so a field tuned
+    /// in regional pixels keeps its scale and shape at every latitude (it is cut at the seam, in the Bering Strait).
+    /// </summary>
+    public (double X, double Y) PlaneXY(int p, double kmPerPixel) => RowKm2 == null || !HasCoordinates
+        ? (Provinces[p].CenterX, Provinces[p].CenterY)
+        : (EastKm(p, kmPerPixel) / kmPerPixel, (90 - Provinces[p].Lat!.Value) * (Math.PI / 180 * 6371.0) / kmPerPixel);
+
     /// <summary>On the globe, the length of the <see cref="EastKm"/> axis once round (0 where the map does not wrap).</summary>
     public double EastKmSpan => RowKm2 != null && WrapsX ? 360 * EastKmPerDegree : 0;
 

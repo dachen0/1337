@@ -225,7 +225,7 @@ public sealed partial class Simulation
     void MonthlyHarvest()
     {
         int month = Date.Month;
-        if (month == D.HarvestMonth) RollWeather();
+        if (AgriculturalYearTurns(month)) RollWeather(); // one draw a year serves both hemispheres' harvests (Geography.cs)
         bool harvest = false;
         for (int p = 0; p < Map.Count && !harvest; p++) harvest = !Map.Provinces[p].Sea && HarvestMonth(p) == month;
         if (harvest) GatherHarvest(month);
@@ -306,8 +306,9 @@ public sealed partial class Simulation
         {
             var pd = Map.Provinces[p];
             if (pd.Sea) continue;
-            a[p] = large.Fbm(pd.CenterX / ls + lx, pd.CenterY / ls + ly, 2);
-            r[p] = regional.Fbm(pd.CenterX / rs + rx, pd.CenterY / rs + ry, 2);
+            var (x, y) = Map.PlaneXY(p, D.CampaignKmPerPixel); // the label pixel; true km on the globe (MapData.PlaneXY)
+            a[p] = large.Fbm(x / ls + lx, y / ls + ly, 2);
+            r[p] = regional.Fbm(x / rs + rx, y / rs + ry, 2);
         }
         Standardise(a);
         Standardise(r);
