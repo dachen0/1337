@@ -153,7 +153,7 @@ public sealed partial class Simulation
         if (SameSide(attacker, target)) return $"Fighting on the same side as {CountryName(target)}";
         var dispute = DisputeBetween(attacker, target);
         if (dispute != null) return $"The {dispute.Name} is still open: resume it from the war panel";
-        return null;
+        return KnownRefusal(attacker, target, KnownPurpose.War); // known world (KW1): a report of them is needed, or null
     }
 
     /// <summary>Why this aim cannot be declared (null if it can).</summary>

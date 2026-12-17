@@ -85,10 +85,11 @@ public sealed partial class Simulation
     public bool FrontiersOn => D.FrontiersEnabled;
 
     /// <summary>
-    /// The known-world seam (docs/design/known_world.md, being written): whether the realm knows of the province. Every
-    /// decision here that names a province asks it. Every realm knows every province until that design is built.
+    /// The known-world seam (docs/design/known_world.md §16): whether the realm knows the province well enough to found
+    /// there (known_world_need_found: a report). Every decision here that names a province asks it. Every realm knows
+    /// every province while known_world_orders is off.
     /// </summary>
-    public bool KnowsOf(int country, int province) => true;
+    public bool KnowsOf(int country, int province) => !KnownOrdersOn || Knows(country, province) >= NeedFor(KnownPurpose.Found); // known world (KW1)
 
     /// <summary>Is the province land that can be entered and that nobody holds?</summary>
     public bool Unheld(int p) => p >= 0 && p < Map.Count && !Map.Provinces[p].Sea && !Map.Provinces[p].Impassable && State.Provinces[p].Owner < 0;

@@ -29,13 +29,15 @@ static class KnownWorldReport
             "build" => Build(opts, load, root),
             "check" => Check(opts, load),
             "stats" => Stats(opts, load),
+            "orders" => KnownWorldOrdersReport.Main(opts, load),
             _ => Usage(),
         };
     }
 
     static int Usage()
     {
-        Console.WriteLine("known-world build --world <earth|globe> | check --world <w> [--years n] | stats [--world w] [--years n] [--seed s]");
+        Console.WriteLine("known-world build --world <earth|globe> | check --world <w> [--years n] | stats [--world w] [--years n] [--seed s] | " +
+                          "orders [--world w] [--years n] [--seeds 1,2]");
         return 1;
     }
 
@@ -89,7 +91,7 @@ static class KnownWorldReport
                 vb = bare.CommunityView(culture);
                 vf = full.CommunityView(culture);
                 var markets = full.KnownMarketsOf(culture);
-                centre = markets.Count > 0 ? full.State.Markets!.List[markets[0]].Town : -1;
+                centre = markets.Count > 0 ? markets[0] : -1;
                 who = $"{full.Data.Cultures[culture].Name} merchants (a community; present at {markets.Count} markets)";
             }
             else

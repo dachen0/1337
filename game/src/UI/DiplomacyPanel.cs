@@ -165,7 +165,7 @@ public static class DiplomacyPanel
         foreach (var kind in new[] { AllianceKind.Defensive, AllianceKind.Full })
         {
             if (al != null && al.Kind == kind) continue;
-            var why = sim.CannotProposeAlliance(player, id, kind);
+            var why = sim.CannotProposeAlliance(player, id, kind) ?? sim.KnownRefusal(player, id, KnownPurpose.Envoy); // known world (KW1): an envoy
             var b = new Breakdown();
             double v = sim.AllianceAcceptance(id, player, kind, b);
             string tip = why ?? b.Format("Their interest in the alliance", v, 0) + $"\n\nThey agree at {Ui.F(sim.D.AllianceAcceptThreshold, 0)} or more." +

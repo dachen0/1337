@@ -414,7 +414,7 @@ public sealed partial class Ai
         var cand = new List<(int X, double Score)>();
         foreach (int x in s.Neighbours(c.Id).Concat(s.SecondNeighbours(c.Id)))
         {
-            if (s.Allied(c.Id, x) || s.OverlordOf(x) >= 0 || s.CannotProposeAlliance(c.Id, x, AllianceKind.Defensive) != null) continue;
+            if (s.Allied(c.Id, x) || s.OverlordOf(x) >= 0 || s.CannotProposeAlliance(c.Id, x, AllianceKind.Defensive) != null || s.KnownRefusal(c.Id, x, KnownPurpose.Envoy) != null) continue;
             double quick = s.CommonThreat(c.Id, x).Value + Math.Clamp(8 * Math.Log2(Math.Max(0.01, s.Strength(x) / Math.Max(500, s.Strength(c.Id)))), -15, 15)
                            + (s.AreNeighbours(c.Id, x) ? 0 : -10) + (St.Countries[x].Religion == c.Religion ? 15 : -20);
             cand.Add((x, quick));
@@ -707,6 +707,7 @@ public sealed partial class Ai
         foreach (int p in reached)
         {
             if (crowded && p == a.Location) continue;
+            if (s.KnownRefusalAt(a.Owner, p, KnownPurpose.March, a.Location) != null) continue; // known world (KW1): the way there
             double dist = s.Distance(p);
             double enemyMen = s.EnemyMenAt(a.Owner, p);
             if (enemyMen > 0)

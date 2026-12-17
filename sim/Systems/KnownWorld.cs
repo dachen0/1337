@@ -145,6 +145,7 @@ public sealed partial class Simulation
         int i = FindEntry(h.Entries, KnownEntry.Unit(e));
         if (i >= 0) { if (Better(e, h.Entries[i])) h.Entries[i] = e; }
         else h.Entries.Insert(~i, e);
+        KwChanged();
     }
 
     int NewLineage(KnownSource kind, string source, int holder = -1, int province = -1)
@@ -160,6 +161,7 @@ public sealed partial class Simulation
     /// <summary>The known world of the start (design §9): ties, the world's file, archives, and the talk at rest.</summary>
     public void InitKnownWorld()
     {
+        if (D.KnownWorldOrders) KnownNeeds(); // the grades the orders need, checked before the game runs
         var units = KnownUnits;
         var kw = State.KnownWorld = new KnownWorldState { Units = units.Count, LandUnits = units.Land };
         int now = KnownMonth;
@@ -193,11 +195,13 @@ public sealed partial class Simulation
                 foreach (int y in w.Defenders) Tie(x, y);
 
         if (KnownFile is { } file) ApplyKnownFile(file, now);
+        TakeKnownMarkets();
 
         // What trade chains had carried by the start: the talk to its rest, every report passing (as many rounds as a
         // report has hands), the dates those of the news it passed on.
         for (int round = 0; round < Math.Max(1, D.KnownWorldMaxHops); round++) KnownTalk(1.0, -1 - round);
         LogRegions(now);
+        KwChanged();
     }
 
     void ApplyKnownFile(KnownWorldFile file, int now)
@@ -286,12 +290,12 @@ public sealed partial class Simulation
         var kw = State.KnownWorld!;
         kw.Passes++;
         int now = KnownMonth;
-        kwPresence = null; // markets and people have moved on: presence and the markets' contact are taken again
+        TakeKnownMarkets(); // markets and people have moved on: who trades where, and the markets' contact, are taken again
         KnownTalk(D.KnownWorldContactShare, kw.Passes);
         RenewAndFadeRoutes(now);
         FadeEntries(now);
         LogRegions(now);
-        kwViewCache.Clear();
+        KwChanged();
     }
 
     /// <summary>Routes renew while their two ends still trade (their markets joined by links that carried goods last
