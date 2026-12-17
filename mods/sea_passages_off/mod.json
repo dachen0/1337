@@ -1,0 +1,5 @@
+{
+  "name": "Sea passages off",
+  "version": "1.0",
+  "description": "Turns off sea passages (sea_passages_enabled false): the markets' sea links are counted in sea zones again (sea_link_zones), as on a world without sea data. Compare a run on the globe or Earth with and without it (p1337 sea-passages stats, trade)."
+}

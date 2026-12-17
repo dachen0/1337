@@ -42,6 +42,7 @@ try
         "wages" => WagesReport.Command(opts, LoadData), // wages: the arc after the plague (WagesReport.cs)
         "persons" => PersonsReport.Command(opts, LoadData),
         "known-world" => KnownWorldReport.Command(args, opts, LoadData, root), // the known world (KnownWorldReport.cs)
+        "sea-passages" => SeaPassagesReport.Command(args, opts, LoadData, root), // who sails where (SeaPassagesReport.cs)
         "production" => ProductionReport.Command(opts, LoadData), // production (ProductionReport.cs): crops by farming system
         "towns" => TownsReport.Command(opts, LoadData), // towns stage 1 (TownsReport.cs): the town record, its flows and the urban share
         _ => Help(),
@@ -111,6 +112,10 @@ int Help()
                    realm (real income, rent a holding, lords' income, output a head, people at 0/10/25/50/100 years).
           known-world build --world <earth|globe> | check --world <w> [--why] | stats [--years 0]: the known world
                    (docs/design/known_world.md): write a world's history/known_world.json; the 1337 horizons against the research.
+          sea-passages stats [--lost]|check [--why]|trade [--months 24]|port --name <p> [--to <p>]|reach --names <p:tradition,..>|
+                   steps --zones <z,..> --tradition <t> --month <m>  --world <earth|globe>: who sails where
+                   (docs/design/sea_passages.md): sea links against the zone count (--lost: why a market lost its links),
+                   the 1337 passages, sea trade both ways, a port's links, one run's reach, a zone's steps.
 
           structures [--years 20] [--seed 1] | --swap [--seeds 1,2] [--replicates 6] [--years 20] | --pair [--country TAG] [--warm 2] [--forward 10]
                    Pressures, personalness, war appetite and the lords' consent year by year (docs/design/structures.md);
@@ -140,10 +145,10 @@ int Help()
 
           plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]
                    [--scenario closed|nomines|west]: AI-only runs checked against research targets (docs/plausibility.md).
-          earthgen [map|history|geography] [--geodata <cache dir>] [--prepare] [--seed 1337] [--provinces 5000] [--seas 620]
+          earthgen [map|history|geography|seas] [--geodata <cache dir>] [--prepare] [--seed 1337] [--provinces 5000] [--seas 620]
                    Build the earth world (worlds/earth/README.md): map/ from public-domain geodata (downloaded and
                    projected into the cache by tools/earthgen/*.py), history/ and cultures from the gazetteer in src/,
-                   map/geography.json from the real terrain and land cover.
+                   map/geography.json from the real terrain and land cover; seas: map/sea_climate.json alone.
 
         Common options: --root <repo dir>   --data <data dir>   --world <id> (a world in worlds/, e.g. earth)
         """);
