@@ -244,6 +244,22 @@ sealed class DiseaseStats
             var byWave = byProv.SelectMany(l => l.Select((r, i) => (Wave: i + 1, Toll: r.Deaths / r.Pop0))).GroupBy(x => Math.Min(x.Wave, 5))
                 .OrderBy(g => g.Key).Select(g => $"{(g.Key == 5 ? "5+" : g.Key.ToString())}: {g.Count()} x {g.Average(x => x.Toll) * 100:F1}%");
             sb.AppendLine($"  mean toll of a province's nth outbreak (2%+): {string.Join(", ", byWave)}");
+            // Later outbreaks (after a province's first) by century and by how full the land was: does the plague's force
+            // follow density, immunity and contact as the people thin out? S0: share not immune at the start.
+            var firstOf = recs.GroupBy(r => r.Province).ToDictionary(g => g.Key, g => g.Min(r => r.Start));
+            var later = recs.Where(r => r.Start > firstOf[r.Province] && r.Pop0 > 0).ToList();
+            foreach (var g in later.GroupBy(r => (new Date(r.Start).Year - startYear) / 100).OrderBy(g => g.Key))
+            {
+                var sig = g.Where(r => r.Deaths / r.Pop0 >= sigToll).ToList();
+                sb.AppendLine($"  later outbreaks {startYear + g.Key * 100}-{startYear + g.Key * 100 + 99}: {g.Count()} started ({g.Count(r => r.Route == OutbreakRoute.Reservoir)} reintroduced), " +
+                              $"{sig.Count} killed 2%+, their mean toll {(sig.Count > 0 ? sig.Average(r => r.Deaths / r.Pop0) * 100 : 0):F1}%, " +
+                              $"share not immune at the start {(sig.Count > 0 ? sig.Average(r => r.S0) * 100 : 0):F0}%; by people against capacity at the start: " +
+                              string.Join(", ", new[] { (0.0, 0.1), (0.1, 0.2), (0.2, 0.35), (0.35, 9.0) }.Select(b =>
+                              {
+                                  var x = sig.Where(r => { double c = sim.PopCapacity(r.Province); double u = c > 0 ? r.Pop0 / c : 0; return u >= b.Item1 && u < b.Item2; }).ToList();
+                                  return $"{b.Item1 * 100:F0}-{(b.Item2 > 1 ? "" : (b.Item2 * 100).ToString("F0"))}% {x.Count} x {(x.Count > 0 ? x.Average(r => r.Deaths / r.Pop0) * 100 : 0):F1}%";
+                              })));
+            }
 
             var countryWaves = new List<(int Country, int Start, int End, double Deaths, int Wave)>();
             foreach (var g in recs.Where(r => r.Country >= 0).GroupBy(r => r.Country))
