@@ -19,7 +19,7 @@ public static class CounselUi
         var a = sim.AdvisePeace(offer.To, war, offer.From, PeaceOfferKind.Terms(offer));
         body.AddChild(new HSeparator());
         body.AddChild(Ui.Header("Two councillors"));
-        body.AddChild(Ui.Text("Each speaks to his own office; neither decides. Where a number comes from is written after it.", 12, Ui.Dim, width: width));
+        body.AddChild(Ui.Text("Each speaks for one office; neither decides. Where each number comes from is written below it.", 12, Ui.Dim, width: width));
         Treasurer(body, sim, a, width);
         Chancellor(body, sim, a, width);
     }
