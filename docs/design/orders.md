@@ -585,20 +585,19 @@ data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what the
   KnownGrade.Report` at the known world's next stage.
 - **Not built:** men sent by a tie (no Musters source: a service subject is called as homage is), a subject calling
   any overlord, the peace term `Tie {grade, due}` beyond homage and years of tribute, lineage (item 2).
-- **Measured** (December 2026, ties on). Four seeds of 100 generated years: due share 10.1% (ok); far service 0%
-  (ok, one seed with data); a secure heir's ring kept 49.6% after 20 years (low against 70–100%: 6 rings a seed; the
-  rings are lost to tribute lapsing after a year's arrears, refusals by distant subjects and wars between the two ends;
-  lineage and the "wins a battle" clause are item 2); a contested heir's 77.1% on one ring a seed (high, no sample);
-  punishment has no data: a subject refuses only when half the pull times its income is below the due, which almost
-  never happens above a pull of 0.5, so the overlord's war on a refusal is never tested (structural, not tuned). The
-  rebuilt globe (2,201 countries with Mali's kings), seed 1: ties off, 86 posts and claims of possession on unheld land
-  by 1338, 144 by 1339, 152 by 1340 and 170 posts with 186 claims by 1362; on, 3, 5 and 5, and 5 posts with 6
-  claims by 1362, because a people's tie is worth more to a court than a post; in five years 1,177 ties made, 1,040 of
-  them on peoples, 1,015 standing, 808 paid in kind, goods sent and arrived equal for every good. With wealth W1 on,
-  one globe year paid 1,888 in coin, 159 in market goods, 68 in grain from the bands and 6 in labour. Five globe years
-  run side by side, off and on, take the same time within the noise (6 min 41 s and 6 min 35 s under load). Stage-1 Earth, 20 years: 25
-  ties standing, Ragusa still paying Serbia; Mali, its mansa deposed in 1339, absorbed Wagadu and Mema, took Sine by
-  war, fought Takrur and Jolof in 1355 and kept none of its kings (seed 1). Saves at ten points over 30 years on the
+- **Measured** (December 2026, ties on, main 1051ba3). Four seeds of 100 generated years: due share 10.1% (ok); far
+  service 0% (ok); a secure heir's ring kept 62.4% after 20 years (low against 70–100%, 18 rings: tribute lapsing after
+  a year's arrears, refusals by distant subjects and wars between the two ends lose them; lineage and the "wins a
+  battle" clause are item 2); a contested heir's 66.7% (2 rings); punishment 0 of 1 refusal under a pull above 0.5: a
+  subject refuses only when half the pull times its income is below the due, which almost never happens above a pull
+  of 0.5, so the row has almost no sample (structural, not tuned). The rebuilt globe (2,201 countries with Mali's
+  kings), seed 1: ties off, 86 posts and claims of possession on unheld land by 1338, 144 by 1339, 152 by 1340 and
+  159 posts with 178 claims by 1362; on, 3, 6 and 7, and 4 posts with 7 claims by 1362, because a people's tie is worth
+  more to a court than a post. In five years 1,191 ties made, 1,050 of them on peoples, 1,016 standing, 816 paid in
+  kind, goods sent and arrived equal for every good. With wealth W1 on, one globe year paid 1,673 in coin, 168 in
+  market goods, 260 in grain from the bands and 6 in labour. Five globe years run side by side, off and on, take the
+  same time within the noise. Stage-1 Earth, 20 years: Ragusa paying Serbia; Mali, its mansa deposed in 1339 (seed
+  1), absorbed Wagadu and Mema, took Sine by war and kept none of its kings. Saves at ten points over 30 years on the
   generated world, seeds 1 and 2, ties alone and with the ledger, the court and wealth, and at six points over 12
   years on stage-1 Earth, seeds 1 and 2: every loaded game ran 200 (Earth 120) days in lockstep with the one that ran on.
 - **What the globe's start reads.** diplomacy.json carries the gazetteers' homages and tributes without their grades.
