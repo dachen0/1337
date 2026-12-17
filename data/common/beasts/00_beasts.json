@@ -134,8 +134,8 @@
     "weight_crop": 0.3, "weight_grass": 0.6, "grazes": true, "slaughter_order": 2, "group": "camelid",
     "sources": {
       "lu": "PLACEHOLDER [calc l]",
-      "birth": "[R] Quimsachata camelid station (Puno), 2021: real birth rates 20.8% (alpacas) and 22.3% (llamas) of the breeding females; breeding females about half the herd [calc]",
-      "death": "[R] ibid.: mortality 6.8% (alpacas) and 4.8% (llamas) against the breeding females; a station herd, a household's higher [calc l]",
+      "birth": "[S, the abstract] Quimsachata camelid station (Puno), 2021: real birth rates 20.8% (alpacas) and 22.3% (llamas) of the breeding females; breeding females about half the herd [calc]",
+      "death": "[S] ibid.: mortality 6.8% (alpacas) and 4.8% (llamas) against the breeding females; a station herd, a household's higher [calc l]",
       "carcass": "[calc l] ch'arki", "wool": "PLACEHOLDER [N l]: an alpaca's fleece about 2 kg in two years",
       "value": "PLACEHOLDER [calc l]: fibre, meat and the pack trains", "weights": "PLACEHOLDER [calc l]", "dung": "PLACEHOLDER [N l]: the puna's fuel"
     }
