@@ -3,6 +3,10 @@
     "type": "feudal",
     "crown_provinces": []
   },
+  "ADL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
   "AFA": {
     "type": "fragmented",
     "crown_provinces": []
@@ -13,7 +17,7 @@
   },
   "AHM": {
     "crown_provinces": [
-      6841
+      7265
     ]
   },
   "AIR": {
@@ -43,7 +47,7 @@
   "ARA": {
     "type": "parliamentary",
     "crown_provinces": [
-      12084
+      11969
     ]
   },
   "ARB": {
@@ -53,7 +57,7 @@
   "ARM": {
     "type": "feudal",
     "crown_provinces": [
-      5264
+      5571
     ]
   },
   "ART": {
@@ -62,6 +66,10 @@
   },
   "ARZ": {
     "type": "household",
+    "crown_provinces": []
+  },
+  "ASH": {
+    "type": "feudal",
     "crown_provinces": []
   },
   "ASR": {
@@ -120,6 +128,10 @@
     "type": "fragmented",
     "crown_provinces": []
   },
+  "BGH": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
   "BGL": {
     "type": "feudal",
     "crown_provinces": []
@@ -132,19 +144,35 @@
     "type": "fragmented",
     "crown_provinces": []
   },
+  "BLI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BNN": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
   "BOH": {
     "type": "feudal",
     "crown_provinces": [
-      3965,
-      4164,
-      4221
+      4401,
+      4465,
+      4478
     ]
   },
   "BOL": {
     "type": "parliamentary",
     "crown_provinces": []
   },
+  "BON": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
   "BOS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BOZ": {
     "type": "feudal",
     "crown_provinces": []
   },
@@ -184,6 +212,10 @@
     "type": "feudal",
     "crown_provinces": []
   },
+  "BRW": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
   "BRY": {
     "type": "feudal",
     "crown_provinces": []
@@ -219,11 +251,11 @@
   "CAS": {
     "type": "feudal",
     "crown_provinces": [
-      12031,
-      12034,
-      12073,
-      12086,
-      12141
+      11908,
+      11914,
+      11958,
+      11964,
+      12031
     ]
   },
   "CDL": {
@@ -258,6 +290,10 @@
     "type": "feudal",
     "crown_provinces": []
   },
+  "CHZ": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
   "CIR": {
     "type": "fragmented",
     "crown_provinces": []
@@ -270,15 +306,18 @@
     "type": "feudal",
     "crown_provinces": []
   },
+  "CMP": {
+    "crown_provinces": [
+      13617
+    ]
+  },
   "CND": {
     "type": "household",
     "crown_provinces": []
   },
   "CON": {
     "type": "fragmented",
-    "crown_provinces": [
-      3117
-    ]
+    "crown_provinces": []
   },
   "CTY": {
     "type": "feudal",
@@ -287,7 +326,12 @@
   "CYP": {
     "type": "feudal",
     "crown_provinces": [
-      11122
+      10950
+    ]
+  },
+  "DAI": {
+    "crown_provinces": [
+      13781
     ]
   },
   "DAJ": {
@@ -295,6 +339,10 @@
     "crown_provinces": []
   },
   "DAU": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "DAW": {
     "type": "feudal",
     "crown_provinces": []
   },
@@ -321,6 +369,12 @@
   "DIT": {
     "type": "parliamentary",
     "crown_provinces": []
+  },
+  "DLI": {
+    "type": "household",
+    "crown_provinces": [
+      7332
+    ]
   },
   "DLK": {
     "type": "feudal",
@@ -365,15 +419,15 @@
   "ENG": {
     "type": "parliamentary",
     "crown_provinces": [
-      3269,
-      3270,
-      3284,
-      3300,
-      3302,
-      3317,
-      3340,
-      3341,
-      3372
+      3460,
+      3476,
+      3486,
+      3495,
+      3513,
+      3535,
+      3537,
+      3540,
+      3569
     ]
   },
   "EPI": {
@@ -391,7 +445,9 @@
   "ETH": {
     "type": "feudal",
     "crown_provinces": [
-      8753
+      9220,
+      9232,
+      9243
     ]
   },
   "FER": {
@@ -418,20 +474,21 @@
     "type": "feudal",
     "domain_share": 0.55,
     "crown_provinces": [
-      3146,
-      3187,
-      3190,
-      3598,
-      3622,
-      3625,
-      3710,
-      3721,
-      3723,
-      3729,
-      3747,
-      3779,
-      11548,
-      12059
+      3329,
+      3372,
+      3376,
+      3808,
+      3831,
+      3834,
+      3923,
+      3936,
+      3943,
+      3949,
+      3963,
+      3997,
+      11402,
+      11404,
+      11942
     ]
   },
   "FRI": {
@@ -473,8 +530,8 @@
   "GEO": {
     "type": "feudal",
     "crown_provinces": [
-      5344,
-      5357
+      5655,
+      5670
     ]
   },
   "GHD": {
@@ -525,10 +582,15 @@
     "type": "fragmented",
     "crown_provinces": []
   },
+  "GRY": {
+    "crown_provinces": [
+      15302
+    ]
+  },
   "GUG": {
     "type": "feudal",
     "crown_provinces": [
-      6365
+      6738
     ]
   },
   "GUN": {
@@ -540,6 +602,14 @@
     "crown_provinces": []
   },
   "GVA": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "GWE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "HAD": {
     "type": "feudal",
     "crown_provinces": []
   },
@@ -606,14 +676,14 @@
   "HUN": {
     "type": "feudal",
     "crown_provinces": [
-      4103,
-      4179,
-      4425,
-      4439,
-      4451,
-      4453,
-      4486,
-      4488
+      4333,
+      4417,
+      4683,
+      4701,
+      4714,
+      4715,
+      4748,
+      4751
     ]
   },
   "HZR": {
@@ -625,6 +695,14 @@
     "crown_provinces": []
   },
   "IFA": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "IFE": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "IJB": {
     "type": "feudal",
     "crown_provinces": []
   },
@@ -643,7 +721,7 @@
   "JAF": {
     "type": "feudal",
     "crown_provinces": [
-      8467
+      8973
     ]
   },
   "JAL": {
@@ -652,6 +730,10 @@
   },
   "JAW": {
     "type": "feudal",
+    "crown_provinces": []
+  },
+  "JLM": {
+    "type": "fragmented",
     "crown_provinces": []
   },
   "JMU": {
@@ -702,6 +784,10 @@
     "type": "feudal",
     "crown_provinces": []
   },
+  "KDN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
   "KFR": {
     "type": "fragmented",
     "crown_provinces": []
@@ -714,12 +800,22 @@
     "type": "feudal",
     "crown_provinces": []
   },
+  "KHM": {
+    "crown_provinces": [
+      7518,
+      13637
+    ]
+  },
   "KHS": {
     "type": "feudal",
     "crown_provinces": []
   },
   "KIE": {
     "type": "feudal",
+    "crown_provinces": []
+  },
+  "KIL": {
+    "type": "household",
     "crown_provinces": []
   },
   "KLC": {
@@ -862,6 +958,10 @@
     "type": "feudal",
     "crown_provinces": []
   },
+  "LJG": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
   "LOR": {
     "type": "feudal",
     "crown_provinces": []
@@ -897,7 +997,7 @@
   "MAL": {
     "type": "feudal",
     "crown_provinces": [
-      12347
+      12250
     ]
   },
   "MAM": {
@@ -912,11 +1012,19 @@
   "MAR": {
     "type": "household",
     "crown_provinces": [
-      11985
+      11864
     ]
+  },
+  "MBA": {
+    "type": "household",
+    "crown_provinces": []
   },
   "MBL": {
     "type": "feudal",
+    "crown_provinces": []
+  },
+  "MDA": {
+    "type": "parliamentary",
     "crown_provinces": []
   },
   "MDR": {
@@ -959,6 +1067,11 @@
     "type": "feudal",
     "crown_provinces": []
   },
+  "MJP": {
+    "crown_provinces": [
+      13333
+    ]
+  },
   "MKN": {
     "type": "fragmented",
     "crown_provinces": []
@@ -966,11 +1079,15 @@
   "MKR": {
     "type": "feudal",
     "crown_provinces": [
-      10934
+      10752
     ]
   },
   "MLB": {
     "type": "feudal",
+    "crown_provinces": []
+  },
+  "MLN": {
+    "type": "household",
     "crown_provinces": []
   },
   "MND": {
@@ -978,6 +1095,10 @@
     "crown_provinces": []
   },
   "MNT": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "MOG": {
     "type": "household",
     "crown_provinces": []
   },
@@ -991,6 +1112,10 @@
   },
   "MQL": {
     "type": "fragmented",
+    "crown_provinces": []
+  },
+  "MRC": {
+    "type": "parliamentary",
     "crown_provinces": []
   },
   "MRK": {
@@ -1029,6 +1154,10 @@
     "type": "household",
     "crown_provinces": []
   },
+  "MYI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
   "MZB": {
     "type": "feudal",
     "crown_provinces": []
@@ -1060,8 +1189,8 @@
   "NAP": {
     "type": "feudal",
     "crown_provinces": [
-      11443,
-      11467
+      11293,
+      11318
     ]
   },
   "NAS": {
@@ -1071,7 +1200,7 @@
   "NAV": {
     "type": "feudal",
     "crown_provinces": [
-      12066
+      11960
     ]
   },
   "NAX": {
@@ -1085,7 +1214,7 @@
   "NEP": {
     "type": "fragmented",
     "crown_provinces": [
-      7479
+      7933
     ]
   },
   "NEU": {
@@ -1099,13 +1228,21 @@
   "NOR": {
     "type": "feudal",
     "crown_provinces": [
-      3111,
-      3391,
-      3423
+      3293,
+      3588,
+      3622
     ]
   },
   "NOV": {
     "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "NRI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "NSR": {
+    "type": "fragmented",
     "crown_provinces": []
   },
   "NVL": {
@@ -1118,10 +1255,6 @@
   },
   "ODR": {
     "type": "feudal",
-    "crown_provinces": []
-  },
-  "OFA": {
-    "type": "fragmented",
     "crown_provinces": []
   },
   "OIR": {
@@ -1148,10 +1281,6 @@
     "type": "feudal",
     "crown_provinces": []
   },
-  "ORI": {
-    "type": "fragmented",
-    "crown_provinces": []
-  },
   "OSL": {
     "type": "feudal",
     "crown_provinces": []
@@ -1162,6 +1291,10 @@
   },
   "OTT": {
     "type": "household",
+    "crown_provinces": []
+  },
+  "OYO": {
+    "type": "feudal",
     "crown_provinces": []
   },
   "PAD": {
@@ -1180,12 +1313,20 @@
     "type": "feudal",
     "crown_provinces": []
   },
+  "PAT": {
+    "type": "household",
+    "crown_provinces": []
+  },
   "PAV": {
     "type": "parliamentary",
     "crown_provinces": []
   },
   "PDS": {
     "type": "feudal",
+    "crown_provinces": []
+  },
+  "PEM": {
+    "type": "fragmented",
     "crown_provinces": []
   },
   "PER": {
@@ -1219,15 +1360,14 @@
   "POL": {
     "type": "feudal",
     "crown_provinces": [
-      4428,
-      4429,
-      4430
+      4687,
+      4689
     ]
   },
   "POR": {
     "type": "feudal",
     "crown_provinces": [
-      12197
+      12089
     ]
   },
   "POS": {
@@ -1257,11 +1397,15 @@
   "PUR": {
     "type": "feudal",
     "crown_provinces": [
-      6400
+      6777
     ]
   },
   "RAG": {
     "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "RAV": {
+    "type": "household",
     "crown_provinces": []
   },
   "RCH": {
@@ -1327,31 +1471,37 @@
   "SCO": {
     "type": "feudal",
     "crown_provinces": [
-      3362
+      3559
     ]
   },
   "SER": {
     "type": "feudal",
     "crown_provinces": [
-      11334,
-      11335,
-      11340,
-      11341,
-      11342
+      4736,
+      11172,
+      11178
     ]
   },
   "SHB": {
     "type": "household",
     "crown_provinces": []
   },
+  "SHG": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
   "SHI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SHK": {
     "type": "feudal",
     "crown_provinces": []
   },
   "SIC": {
     "type": "feudal",
     "crown_provinces": [
-      11504
+      11358
     ]
   },
   "SIE": {
@@ -1361,7 +1511,7 @@
   "SIN": {
     "type": "feudal",
     "crown_provinces": [
-      8446
+      8952
     ]
   },
   "SIO": {
@@ -1369,6 +1519,10 @@
     "crown_provinces": []
   },
   "SIS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SIZ": {
     "type": "feudal",
     "crown_provinces": []
   },
@@ -1420,6 +1574,15 @@
     "type": "parliamentary",
     "crown_provinces": []
   },
+  "SUK": {
+    "crown_provinces": [
+      7486
+    ]
+  },
+  "SUL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
   "SUT": {
     "type": "household",
     "crown_provinces": []
@@ -1431,7 +1594,7 @@
   "SWE": {
     "type": "feudal",
     "crown_provinces": [
-      3436
+      3637
     ]
   },
   "SWI": {
@@ -1444,6 +1607,10 @@
   },
   "SWZ": {
     "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "SXI": {
+    "type": "feudal",
     "crown_provinces": []
   },
   "TAR": {
@@ -1484,6 +1651,10 @@
   },
   "TLE": {
     "type": "household",
+    "crown_provinces": []
+  },
+  "TNG": {
+    "type": "parliamentary",
     "crown_provinces": []
   },
   "TOG": {
@@ -1528,6 +1699,10 @@
   },
   "UMA": {
     "type": "fragmented",
+    "crown_provinces": []
+  },
+  "UNG": {
+    "type": "household",
     "crown_provinces": []
   },
   "URB": {
@@ -1598,12 +1773,28 @@
     "type": "feudal",
     "crown_provinces": []
   },
+  "WZE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "YAO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
   "YAR": {
     "type": "feudal",
     "crown_provinces": []
   },
   "YEM": {
     "type": "household",
+    "crown_provinces": []
+  },
+  "YOS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "YSH": {
+    "type": "feudal",
     "crown_provinces": []
   },
   "YUG": {
@@ -1623,6 +1814,10 @@
     "crown_provinces": []
   },
   "ZMF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "ZNZ": {
     "type": "fragmented",
     "crown_provinces": []
   },

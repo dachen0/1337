@@ -42,6 +42,12 @@
       "religion": "catholic",
       "country": "ARB"
     },
+    "launggyet_ark": {
+      "name": "Launggyet",
+      "culture": "arakanese",
+      "religion": "theravada",
+      "country": "ARK"
+    },
     "hetumid_arm": {
       "name": "Hetumid",
       "culture": "armenian",
@@ -59,6 +65,12 @@
       "culture": "tuscan",
       "religion": "catholic",
       "country": "ARZ"
+    },
+    "ashikaga_seiwa_genji_ash": {
+      "name": "Ashikaga (Seiwa Genji)",
+      "culture": "kamigata",
+      "religion": "japanese_buddhist",
+      "country": "ASH"
     },
     "barcelona_sicilian_line_ath": {
       "name": "Barcelona (Sicilian line)",
@@ -114,6 +126,24 @@
       "religion": "catholic",
       "country": "BAV"
     },
+    "warmadewa_bedahulu_bln": {
+      "name": "Warmadewa (Bedahulu)",
+      "culture": "balinese",
+      "religion": "shaiva",
+      "country": "BLN"
+    },
+    "bone_to_manurung_bne": {
+      "name": "Bone (To Manurung)",
+      "culture": "bugis",
+      "religion": "austronesian_folk",
+      "country": "BNE"
+    },
+    "the_eweka_dynasty_bnn": {
+      "name": "the Eweka dynasty",
+      "culture": "edo",
+      "religion": "edo_traditional",
+      "country": "BNN"
+    },
     "luxembourg_boh": {
       "name": "Luxembourg",
       "culture": "czech",
@@ -125,6 +155,12 @@
       "culture": "bosnian",
       "religion": "bosnian_church",
       "country": "BOS"
+    },
+    "yang_of_bozhou_boz": {
+      "name": "Yang of Bozhou",
+      "culture": "gelao",
+      "religion": "chinese_folk",
+      "country": "BOZ"
     },
     "wittelsbach_bra": {
       "name": "Wittelsbach",
@@ -240,11 +276,23 @@
       "religion": "catholic",
       "country": "CHU"
     },
+    "eiso_chz": {
+      "name": "Eiso",
+      "culture": "okinawan",
+      "religion": "ryukyuan_native",
+      "country": "CHZ"
+    },
     "cleves_cle": {
       "name": "Cleves",
       "culture": "guelderish",
       "religion": "catholic",
       "country": "CLE"
+    },
+    "champa_royal_house_vijaya_cmp": {
+      "name": "Champa royal house (Vijaya)",
+      "culture": "cham",
+      "religion": "shaiva",
+      "country": "CMP"
     },
     "candarid_isfendiyarid_cnd": {
       "name": "Candarid (Isfendiyarid)",
@@ -264,6 +312,12 @@
       "religion": "catholic",
       "country": "CYP"
     },
+    "tran_dai": {
+      "name": "Tr\u1EA7n",
+      "culture": "viet",
+      "religion": "mahayana",
+      "country": "DAI"
+    },
     "la_tour_du_pin_dau": {
       "name": "La Tour-du-Pin",
       "culture": "arpitan",
@@ -281,6 +335,12 @@
       "culture": "danish",
       "religion": "catholic",
       "country": "DEN"
+    },
+    "duan_of_dali_dli": {
+      "name": "Duan of Dali",
+      "culture": "bai",
+      "religion": "mahayana",
+      "country": "DLI"
     },
     "dolen_dahlen_drp": {
       "name": "Dolen (Dahlen)",
@@ -426,6 +486,12 @@
       "religion": "sunni",
       "country": "GRM"
     },
+    "wang_gry": {
+      "name": "Wang",
+      "culture": "korean",
+      "religion": "korean_buddhist",
+      "country": "GRY"
+    },
     "geneva_gva": {
       "name": "Geneva",
       "culture": "arpitan",
@@ -443,6 +509,12 @@
       "culture": "hollandic",
       "religion": "catholic",
       "country": "HAI"
+    },
+    "wareru_han": {
+      "name": "Wareru",
+      "culture": "mon",
+      "religion": "theravada",
+      "country": "HAN"
     },
     "welf_hbs": {
       "name": "Welf",
@@ -576,6 +648,12 @@
       "religion": "sunni",
       "country": "KAR"
     },
+    "angkor_royal_house_chronicle_line_khm": {
+      "name": "Angkor royal house (chronicle line)",
+      "culture": "khmer",
+      "religion": "theravada",
+      "country": "KHM"
+    },
     "purang_royal_house_by_birth_king_of_the_khasa_mallas_khs": {
       "name": "Purang royal house (by birth); king of the Khasa Mallas",
       "culture": "khas",
@@ -587,6 +665,12 @@
       "culture": "ruthenian",
       "religion": "orthodox",
       "country": "KIE"
+    },
+    "mahdali_the_line_of_abu_al_mawahib_kil": {
+      "name": "Mahdali (the line of Abu al-Mawahib)",
+      "culture": "swahili",
+      "religion": "sunni",
+      "country": "KIL"
     },
     "katoch_kng": {
       "name": "Katoch",
@@ -648,6 +732,12 @@
       "religion": "hindu",
       "country": "KSH"
     },
+    "kutai_kartanegara_kti": {
+      "name": "Kutai Kartanegara",
+      "culture": "malay",
+      "religion": "shaiva",
+      "country": "KTI"
+    },
     "habsburg_laufenburg_neu_kyburg_kyb": {
       "name": "Habsburg-Laufenburg (Neu-Kyburg)",
       "culture": "alemannic",
@@ -695,6 +785,12 @@
       "culture": "baltic_german",
       "religion": "catholic",
       "country": "LIV"
+    },
+    "mangrai_lna": {
+      "name": "Mangrai",
+      "culture": "tai_yuan",
+      "religion": "theravada",
+      "country": "LNA"
     },
     "lorraine_chatenois_lor": {
       "name": "Lorraine (Ch\u00E2tenois)",
@@ -816,11 +912,29 @@
       "religion": "catholic",
       "country": "MIN"
     },
+    "rajasa_mjp": {
+      "name": "Rajasa",
+      "culture": "javanese",
+      "religion": "shaiva",
+      "country": "MJP"
+    },
     "malla_of_mallabhum_mlb": {
       "name": "Malla of Mallabhum",
       "culture": "bengali",
       "religion": "hindu",
       "country": "MLB"
+    },
+    "mauli_malayu_mly": {
+      "name": "Mauli (Malayu)",
+      "culture": "malay",
+      "religion": "tantric_buddhist",
+      "country": "MLY"
+    },
+    "mong_mao_mmo": {
+      "name": "M\u00F6ng Mao",
+      "culture": "shan",
+      "religion": "theravada",
+      "country": "MMO"
     },
     "ningthouja_mnp": {
       "name": "Ningthouja",
@@ -833,6 +947,12 @@
       "culture": "turkish",
       "religion": "sunni",
       "country": "MNT"
+    },
+    "not_recorded_mog": {
+      "name": "(not recorded)",
+      "culture": "benadiri",
+      "religion": "sunni",
+      "country": "MOG"
     },
     "palaiologos_mon": {
       "name": "Palaiologos",
@@ -857,6 +977,12 @@
       "culture": "telugu",
       "religion": "hindu",
       "country": "MSN"
+    },
+    "khun_lo_line_msu": {
+      "name": "Khun Lo line",
+      "culture": "lao",
+      "religion": "theravada",
+      "country": "MSU"
     },
     "monteil_mtb": {
       "name": "Monteil",
@@ -912,6 +1038,12 @@
       "religion": "catholic",
       "country": "NAM"
     },
+    "phukha_line_nan": {
+      "name": "Phukha line",
+      "culture": "tai_yuan",
+      "religion": "theravada",
+      "country": "NAN"
+    },
     "anjou_nap": {
       "name": "Anjou",
       "culture": "neapolitan",
@@ -954,6 +1086,12 @@
       "religion": "catholic",
       "country": "NEU"
     },
+    "black_tai_chiefs_of_nguu_hong_ngh": {
+      "name": "Black Tai chiefs of Ng\u01B0u H\u1ED1ng",
+      "culture": "black_tai",
+      "religion": "tai_folk",
+      "country": "NGH"
+    },
     "bjalbo_sverre_line_through_his_mother_nor": {
       "name": "Bj\u00E4lbo (Sverre line through his mother)",
       "culture": "norwegian",
@@ -995,12 +1133,6 @@
       "culture": "polish",
       "religion": "catholic",
       "country": "OPO"
-    },
-    "mac_mathghamhna_ori": {
-      "name": "Mac Mathghamhna",
-      "culture": "irish",
-      "religion": "catholic",
-      "country": "ORI"
     },
     "prince_bishopric_of_osel_wiek_osl": {
       "name": "House of Prince-Bishopric of \u00D6sel-Wiek",
@@ -1056,6 +1188,18 @@
       "religion": "sunni",
       "country": "PDS"
     },
+    "ngam_mueang_s_line_phy": {
+      "name": "Ngam Mueang\u0027s line",
+      "culture": "tai_yuan",
+      "religion": "theravada",
+      "country": "PHY"
+    },
+    "myinsaing_pagan_line_through_mi_saw_u_pin": {
+      "name": "Myinsaing (Pagan line through Mi Saw U)",
+      "culture": "burmese",
+      "religion": "theravada",
+      "country": "PIN"
+    },
     "della_gherardesca_donoratico_pis": {
       "name": "della Gherardesca (Donoratico)",
       "culture": "tuscan",
@@ -1103,6 +1247,18 @@
       "culture": "tod",
       "religion": "kagyu",
       "country": "PUR"
+    },
+    "pagan_cadet_line_of_prome_pyi": {
+      "name": "Pagan (cadet line of Prome)",
+      "culture": "burmese",
+      "religion": "theravada",
+      "country": "PYI"
+    },
+    "da_polenta_rav": {
+      "name": "da Polenta",
+      "culture": "romagnol",
+      "religion": "catholic",
+      "country": "RAV"
     },
     "recherla_velama_rch": {
       "name": "Recherla (Velama)",
@@ -1188,6 +1344,12 @@
       "religion": "orthodox",
       "country": "SER"
     },
+    "myinsaing_saw_yun_s_sagaing_branch_sga": {
+      "name": "Myinsaing (Saw Yun\u0027s Sagaing branch)",
+      "culture": "burmese",
+      "religion": "theravada",
+      "country": "SGA"
+    },
     "sahib_atai_shb": {
       "name": "Sahib Atai",
       "culture": "turkish",
@@ -1248,6 +1410,12 @@
       "religion": "orthodox",
       "country": "SMO"
     },
+    "malik_as_salih_s_smp": {
+      "name": "Malik as-Salih\u0027s",
+      "culture": "acehnese",
+      "religion": "sunni",
+      "country": "SMP"
+    },
     "ehrenberg_spe": {
       "name": "Ehrenberg",
       "culture": "rhine_franconian",
@@ -1265,6 +1433,24 @@
       "culture": "alsatian",
       "religion": "catholic",
       "country": "STR"
+    },
+    "phra_ruang_si_inthrathit_s_line_suk": {
+      "name": "Phra Ruang (Si Inthrathit\u0027s line)",
+      "culture": "siamese",
+      "religion": "theravada",
+      "country": "SUK"
+    },
+    "sunda_galuh_sun": {
+      "name": "Sunda-Galuh",
+      "culture": "sundanese",
+      "religion": "shaiva",
+      "country": "SUN"
+    },
+    "suphannaphum_u_thong_line_sup": {
+      "name": "Suphannaphum (U Thong) line",
+      "culture": "siamese",
+      "religion": "theravada",
+      "country": "SUP"
     },
     "sutayid_oirat_sut": {
       "name": "Sutayid (Oirat)",
@@ -1308,11 +1494,23 @@
       "religion": "sunni",
       "country": "TEK"
     },
+    "ternate_cico_s_line_ter": {
+      "name": "Ternate (Cico\u0027s line)",
+      "culture": "ternatan",
+      "religion": "austronesian_folk",
+      "country": "TER"
+    },
     "altenburg_teu": {
       "name": "Altenburg",
       "culture": "prussian_german",
       "religion": "catholic",
       "country": "TEU"
+    },
+    "toungoo_chiefs_thawun_gyi_s_successors_tgo": {
+      "name": "Toungoo chiefs (Thawun Gyi\u0027s successors)",
+      "culture": "burmese",
+      "religion": "theravada",
+      "country": "TGO"
     },
     "thopia_tho": {
       "name": "Thopia",
@@ -1428,6 +1626,12 @@
       "religion": "catholic",
       "country": "WER"
     },
+    "wolio_wol": {
+      "name": "Wolio",
+      "culture": "butonese",
+      "religion": "austronesian_folk",
+      "country": "WOL"
+    },
     "wolfskeel_wrz": {
       "name": "Wolfskeel",
       "culture": "east_franconian",
@@ -1451,6 +1655,18 @@
       "culture": "yemeni",
       "religion": "sunni",
       "country": "YEM"
+    },
+    "imperial_daikakuji_line_yos": {
+      "name": "Imperial (Daikakuji line)",
+      "culture": "kamigata",
+      "religion": "japanese_buddhist",
+      "country": "YOS"
+    },
+    "borjigin_chinggisid_line_of_qubilai_yua": {
+      "name": "Borjigin (Chinggisid, line of Qubilai)",
+      "culture": "mongol",
+      "religion": "sakya",
+      "country": "YUA"
     },
     "hasanid_zaydi_imams_zay": {
       "name": "Hasanid (Zaydi imams)",
@@ -1542,6 +1758,16 @@
       "traits": [],
       "church": false
     },
+    "ark_ruler": {
+      "name": "Min",
+      "house": "launggyet_ark",
+      "female": false,
+      "birth": "1273.1.1",
+      "country": "ARK",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "arm_ruler": {
       "name": "Levon",
       "house": "hetumid_arm",
@@ -1581,6 +1807,53 @@
       "female": false,
       "birth": "1265.1.1",
       "country": "ARZ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "ash_ruler": {
+      "name": "Ashikaga",
+      "house": "ashikaga_seiwa_genji_ash",
+      "female": false,
+      "birth": "1305.1.1",
+      "spouse": "ash_spouse",
+      "country": "ASH",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "ash_spouse": {
+      "name": "Akahashi",
+      "female": true,
+      "birth": "1306.1.1",
+      "spouse": "ash_ruler",
+      "culture": "kamigata",
+      "religion": "japanese_buddhist",
+      "country": "ASH",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "ash_child1": {
+      "name": "Ashikaga",
+      "house": "ashikaga_seiwa_genji_ash",
+      "female": false,
+      "birth": "1330.1.1",
+      "father": "ash_ruler",
+      "mother": "ash_spouse",
+      "country": "ASH",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "ash_child2": {
+      "name": "Ashikaga",
+      "house": "ashikaga_seiwa_genji_ash",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "ash_ruler",
+      "mother": "ash_spouse",
+      "country": "ASH",
       "skills": {},
       "traits": [],
       "church": false
@@ -1806,6 +2079,47 @@
       "traits": [],
       "church": false
     },
+    "bln_ruler": {
+      "name": "Sri",
+      "house": "warmadewa_bedahulu_bln",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "BLN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bne_ruler": {
+      "name": "To",
+      "house": "bone_to_manurung_bne",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "BNE",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bnn_ruler": {
+      "name": "Ohen",
+      "house": "the_eweka_dynasty_bnn",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "BNN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "bnn_child1": {
+      "name": "Egbeka",
+      "house": "the_eweka_dynasty_bnn",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "bnn_ruler",
+      "country": "BNN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "boh_ruler": {
       "name": "John",
       "house": "luxembourg_boh",
@@ -1903,6 +2217,16 @@
       "culture": "bosnian",
       "religion": "bosnian_church",
       "country": "BOS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "boz_ruler": {
+      "name": "Yang",
+      "house": "yang_of_bozhou_boz",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "BOZ",
       "skills": {},
       "traits": [],
       "church": false
@@ -2344,6 +2668,16 @@
       "traits": [],
       "church": false
     },
+    "chz_ruler": {
+      "name": "Seii",
+      "house": "eiso_chz",
+      "female": false,
+      "birth": "1328.1.1",
+      "country": "CHZ",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "cle_ruler": {
       "name": "Dietrich",
       "house": "cleves_cle",
@@ -2363,6 +2697,27 @@
       "culture": "guelderish",
       "religion": "catholic",
       "country": "CLE",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "cmp_ruler": {
+      "name": "Ch\u1EBF",
+      "house": "champa_royal_house_vijaya_cmp",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "CMP",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "cmp_child1": {
+      "name": "Ch\u1EBF",
+      "house": "champa_royal_house_vijaya_cmp",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "cmp_ruler",
+      "country": "CMP",
       "skills": {},
       "traits": [],
       "church": false
@@ -2491,6 +2846,16 @@
       "traits": [],
       "church": false
     },
+    "dai_ruler": {
+      "name": "Tr\u1EA7n",
+      "house": "tran_dai",
+      "female": false,
+      "birth": "1319.1.1",
+      "country": "DAI",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "dau_ruler": {
       "name": "Humbert",
       "house": "la_tour_du_pin_dau",
@@ -2530,6 +2895,16 @@
       "female": false,
       "birth": "1320.1.1",
       "country": "DEN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "dli_ruler": {
+      "name": "Duan",
+      "house": "duan_of_dali_dli",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "DLI",
       "skills": {},
       "traits": [],
       "church": false
@@ -3041,6 +3416,38 @@
       "traits": [],
       "church": false
     },
+    "gry_ruler": {
+      "name": "Wang",
+      "house": "wang_gry",
+      "female": false,
+      "birth": "1294.1.1",
+      "country": "GRY",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "gry_child1": {
+      "name": "Wang",
+      "house": "wang_gry",
+      "female": false,
+      "birth": "1315.1.1",
+      "father": "gry_ruler",
+      "country": "GRY",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "gry_child2": {
+      "name": "Wang",
+      "house": "wang_gry",
+      "female": false,
+      "birth": "1330.1.1",
+      "father": "gry_ruler",
+      "country": "GRY",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "gva_ruler": {
       "name": "Amadeus",
       "house": "geneva_gva",
@@ -3231,6 +3638,41 @@
       "father": "hai_ruler",
       "mother": "hai_spouse",
       "country": "HAI",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "han_ruler": {
+      "name": "Binnya",
+      "house": "wareru_han",
+      "female": false,
+      "birth": "1308.1.1",
+      "spouse": "han_spouse",
+      "country": "HAN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "han_spouse": {
+      "name": "Sanda",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "han_ruler",
+      "culture": "mon",
+      "religion": "theravada",
+      "country": "HAN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "han_child1": {
+      "name": "Binnya",
+      "house": "wareru_han",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "han_ruler",
+      "mother": "han_spouse",
+      "country": "HAN",
       "skills": {},
       "traits": [],
       "church": false
@@ -3698,6 +4140,16 @@
       "traits": [],
       "church": false
     },
+    "khm_ruler": {
+      "name": "Trasak",
+      "house": "angkor_royal_house_chronicle_line_khm",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "KHM",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "khs_ruler": {
       "name": "Punya",
       "house": "purang_royal_house_by_birth_king_of_the_khasa_mallas_khs",
@@ -3714,6 +4166,38 @@
       "female": false,
       "birth": "1302.1.1",
       "country": "KIE",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "kil_ruler": {
+      "name": "Dawud",
+      "house": "mahdali_the_line_of_abu_al_mawahib_kil",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "KIL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "kil_child1": {
+      "name": "Sulayman",
+      "house": "mahdali_the_line_of_abu_al_mawahib_kil",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "kil_ruler",
+      "country": "KIL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "kil_child2": {
+      "name": "Talut",
+      "house": "mahdali_the_line_of_abu_al_mawahib_kil",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "kil_ruler",
+      "country": "KIL",
       "skills": {},
       "traits": [],
       "church": false
@@ -3827,6 +4311,16 @@
       "culture": "kashmiri",
       "religion": "hindu",
       "country": "KSH",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "kti_ruler": {
+      "name": "Aji",
+      "house": "kutai_kartanegara_kti",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "KTI",
       "skills": {},
       "traits": [],
       "church": false
@@ -4204,6 +4698,27 @@
       "female": false,
       "birth": "1275.1.1",
       "country": "LIV",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lna_ruler": {
+      "name": "Kham",
+      "house": "mangrai_lna",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "LNA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "lna_child1": {
+      "name": "Pha",
+      "house": "mangrai_lna",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "lna_ruler",
+      "country": "LNA",
       "skills": {},
       "traits": [],
       "church": false
@@ -4829,12 +5344,79 @@
       "traits": [],
       "church": false
     },
+    "mjp_ruler": {
+      "name": "Dyah",
+      "house": "rajasa_mjp",
+      "female": true,
+      "birth": "1310.1.1",
+      "spouse": "mjp_spouse",
+      "country": "MJP",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mjp_spouse": {
+      "name": "Cakradhara",
+      "female": false,
+      "birth": "1305.1.1",
+      "spouse": "mjp_ruler",
+      "culture": "javanese",
+      "religion": "shaiva",
+      "country": "MJP",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mjp_child1": {
+      "name": "Hayam",
+      "house": "rajasa_mjp",
+      "female": false,
+      "birth": "1334.1.1",
+      "father": "mjp_spouse",
+      "mother": "mjp_ruler",
+      "country": "MJP",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mjp_child2": {
+      "name": "Dyah",
+      "house": "rajasa_mjp",
+      "female": true,
+      "birth": "1327.1.1",
+      "father": "mjp_spouse",
+      "mother": "mjp_ruler",
+      "country": "MJP",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "mlb_ruler": {
       "name": "Dinabandhu",
       "house": "malla_of_mallabhum_mlb",
       "female": false,
       "birth": "1302.1.1",
       "country": "MLB",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mly_ruler": {
+      "name": "Akarendrawarman",
+      "house": "mauli_malayu_mly",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "MLY",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mmo_ruler": {
+      "name": "Si",
+      "house": "mong_mao_mmo",
+      "female": false,
+      "birth": "1294.1.1",
+      "country": "MMO",
       "skills": {},
       "traits": [],
       "church": false
@@ -4855,6 +5437,16 @@
       "female": false,
       "birth": "1302.1.1",
       "country": "MNT",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "mog_ruler": {
+      "name": "Abu Bakr",
+      "house": "not_recorded_mog",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "MOG",
       "skills": {},
       "traits": [],
       "church": false
@@ -5069,6 +5661,16 @@
       "traits": [],
       "church": false
     },
+    "msu_ruler": {
+      "name": "Phagna",
+      "house": "khun_lo_line_msu",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "MSU",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "mtb_ruler": {
       "name": "Adh\u00E9mar",
       "house": "monteil_mtb",
@@ -5225,6 +5827,27 @@
       "female": false,
       "birth": "1319.1.1",
       "country": "NAM",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "nan_ruler": {
+      "name": "Phanong",
+      "house": "phukha_line_nan",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "NAN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "nan_child1": {
+      "name": "Kan",
+      "house": "phukha_line_nan",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "nan_ruler",
+      "country": "NAN",
       "skills": {},
       "traits": [],
       "church": false
@@ -5466,6 +6089,16 @@
       "traits": [],
       "church": false
     },
+    "ngh_ruler": {
+      "name": "Xa",
+      "house": "black_tai_chiefs_of_nguu_hong_ngh",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "NGH",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "nor_ruler": {
       "name": "Magnus",
       "house": "bjalbo_sverre_line_through_his_mother_nor",
@@ -5595,16 +6228,6 @@
       "father": "opo_ruler",
       "mother": "opo_spouse",
       "country": "OPO",
-      "skills": {},
-      "traits": [],
-      "church": false
-    },
-    "ori_ruler": {
-      "name": "Seoan",
-      "house": "mac_mathghamhna_ori",
-      "female": false,
-      "birth": "1302.1.1",
-      "country": "ORI",
       "skills": {},
       "traits": [],
       "church": false
@@ -5777,6 +6400,87 @@
       "female": false,
       "birth": "1302.1.1",
       "country": "PDS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "phy_ruler": {
+      "name": "Khamlue",
+      "house": "ngam_mueang_s_line_phy",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "PHY",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "pin_ruler": {
+      "name": "Uzana",
+      "house": "myinsaing_pagan_line_through_mi_saw_u_pin",
+      "female": false,
+      "birth": "1298.1.1",
+      "spouse": "pin_spouse",
+      "country": "PIN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "pin_spouse": {
+      "name": "Atula",
+      "female": true,
+      "birth": "1305.1.1",
+      "spouse": "pin_ruler",
+      "culture": "burmese",
+      "religion": "theravada",
+      "country": "PIN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "pin_child1": {
+      "name": "Sithu",
+      "house": "myinsaing_pagan_line_through_mi_saw_u_pin",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "pin_ruler",
+      "mother": "pin_spouse",
+      "country": "PIN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "pin_child2": {
+      "name": "Thihapate",
+      "house": "myinsaing_pagan_line_through_mi_saw_u_pin",
+      "female": false,
+      "birth": "1327.1.1",
+      "father": "pin_ruler",
+      "mother": "pin_spouse",
+      "country": "PIN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "pin_child3": {
+      "name": "Saw",
+      "house": "myinsaing_pagan_line_through_mi_saw_u_pin",
+      "female": true,
+      "birth": "1327.1.1",
+      "father": "pin_ruler",
+      "mother": "pin_spouse",
+      "country": "PIN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "pin_child4": {
+      "name": "Mway",
+      "house": "myinsaing_pagan_line_through_mi_saw_u_pin",
+      "female": true,
+      "birth": "1327.1.1",
+      "father": "pin_ruler",
+      "mother": "pin_spouse",
+      "country": "PIN",
       "skills": {},
       "traits": [],
       "church": false
@@ -6066,6 +6770,26 @@
       "traits": [],
       "church": false
     },
+    "pyi_ruler": {
+      "name": "Kyaswa",
+      "house": "pagan_cadet_line_of_prome_pyi",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "PYI",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "rav_ruler": {
+      "name": "Ostasio",
+      "house": "da_polenta_rav",
+      "female": false,
+      "birth": "1290.1.1",
+      "country": "RAV",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "rch_ruler": {
       "name": "Singama",
       "house": "recherla_velama_rch",
@@ -6351,6 +7075,16 @@
       "traits": [],
       "church": false
     },
+    "sga_ruler": {
+      "name": "Shwetaungtet",
+      "house": "myinsaing_saw_yun_s_sagaing_branch_sga",
+      "female": false,
+      "birth": "1313.1.1",
+      "country": "SGA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "shb_ruler": {
       "name": "Ahmed",
       "house": "sahib_atai_shb",
@@ -6620,6 +7354,16 @@
       "traits": [],
       "church": false
     },
+    "smp_ruler": {
+      "name": "Mahmud",
+      "house": "malik_as_salih_s_smp",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "SMP",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "spe_ruler": {
       "name": "Gerhard",
       "house": "ehrenberg_spe",
@@ -6646,6 +7390,36 @@
       "female": false,
       "birth": "1302.1.1",
       "country": "STR",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "suk_ruler": {
+      "name": "Ngua",
+      "house": "phra_ruang_si_inthrathit_s_line_suk",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "SUK",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "sun_ruler": {
+      "name": "Prabu",
+      "house": "sunda_galuh_sun",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "SUN",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "sup_ruler": {
+      "name": "Phraya",
+      "house": "suphannaphum_u_thong_line_sup",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "SUP",
       "skills": {},
       "traits": [],
       "church": false
@@ -6766,12 +7540,32 @@
       "traits": [],
       "church": false
     },
+    "ter_ruler": {
+      "name": "Shah Alam",
+      "house": "ternate_cico_s_line_ter",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "TER",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "teu_ruler": {
       "name": "Dietrich",
       "house": "altenburg_teu",
       "female": false,
       "birth": "1275.1.1",
       "country": "TEU",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "tgo_ruler": {
+      "name": "Kayin",
+      "house": "toungoo_chiefs_thawun_gyi_s_successors_tgo",
+      "female": false,
+      "birth": "1302.1.1",
+      "country": "TGO",
       "skills": {},
       "traits": [],
       "church": false
@@ -7149,6 +7943,16 @@
       "traits": [],
       "church": false
     },
+    "wol_ruler": {
+      "name": "Wa",
+      "house": "wolio_wol",
+      "female": true,
+      "birth": "1302.1.1",
+      "country": "WOL",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "wrz_ruler": {
       "name": "Otto",
       "house": "wolfskeel_wrz",
@@ -7239,6 +8043,52 @@
       "traits": [],
       "church": false
     },
+    "yos_ruler": {
+      "name": "Takaharu",
+      "house": "imperial_daikakuji_line_yos",
+      "female": false,
+      "birth": "1288.1.1",
+      "spouse": "yos_spouse",
+      "country": "YOS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "yos_spouse": {
+      "name": "Ano",
+      "female": true,
+      "birth": "1301.1.1",
+      "spouse": "yos_ruler",
+      "culture": "kamigata",
+      "religion": "japanese_buddhist",
+      "country": "YOS",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "yua_ruler": {
+      "name": "Toghon",
+      "house": "borjigin_chinggisid_line_of_qubilai_yua",
+      "female": false,
+      "birth": "1320.1.1",
+      "spouse": "yua_spouse",
+      "country": "YUA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
+    "yua_spouse": {
+      "name": "Bayan",
+      "female": true,
+      "birth": "1324.1.1",
+      "spouse": "yua_ruler",
+      "culture": "mongol",
+      "religion": "sakya",
+      "country": "YUA",
+      "skills": {},
+      "traits": [],
+      "church": false
+    },
     "zay_ruler": {
       "name": "Yahya",
       "house": "hasanid_zaydi_imams_zay",
@@ -7319,6 +8169,11 @@
       "generated_court": true,
       "regnal": 3
     },
+    "ARK": {
+      "ruler": "ark_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
     "ARM": {
       "ruler": "arm_ruler",
       "succession": "male_preference",
@@ -7334,6 +8189,11 @@
     "ARZ": {
       "ruler": "arz_ruler",
       "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "ASH": {
+      "ruler": "ash_ruler",
       "generated_court": true,
       "regnal": 1
     },
@@ -7405,6 +8265,21 @@
         "Henry": 15
       }
     },
+    "BLN": {
+      "ruler": "bln_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "BNE": {
+      "ruler": "bne_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "BNN": {
+      "ruler": "bnn_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
     "BOH": {
       "ruler": "boh_ruler",
       "succession": "male_preference",
@@ -7426,6 +8301,12 @@
       "regnal_before": {
         "Stephen": 1
       }
+    },
+    "BOZ": {
+      "ruler": "boz_ruler",
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "BRA": {
       "ruler": "bra_ruler",
@@ -7567,11 +8448,22 @@
       "generated_court": true,
       "regnal": 1
     },
+    "CHZ": {
+      "ruler": "chz_ruler",
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
+    },
     "CLE": {
       "ruler": "cle_ruler",
       "succession": "male_preference",
       "generated_court": true,
       "regnal": 9
+    },
+    "CMP": {
+      "ruler": "cmp_ruler",
+      "generated_court": true,
+      "regnal": 1
     },
     "CND": {
       "ruler": "cnd_ruler",
@@ -7596,6 +8488,11 @@
         "John": 1,
         "Aimery": 1
       }
+    },
+    "DAI": {
+      "ruler": "dai_ruler",
+      "generated_court": true,
+      "regnal": 1
     },
     "DAU": {
       "ruler": "dau_ruler",
@@ -7626,6 +8523,12 @@
         "Magnus": 1,
         "Niels": 1
       }
+    },
+    "DLI": {
+      "ruler": "dli_ruler",
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
     },
     "DRP": {
       "ruler": "drp_ruler",
@@ -7792,6 +8695,11 @@
       "generated_court": true,
       "regnal": 1
     },
+    "GRY": {
+      "ruler": "gry_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
     "GVA": {
       "ruler": "gva_ruler",
       "succession": "male_preference",
@@ -7809,6 +8717,11 @@
       "succession": "male_preference",
       "generated_court": true,
       "regnal": 3
+    },
+    "HAN": {
+      "ruler": "han_ruler",
+      "generated_court": true,
+      "regnal": 1
     },
     "HBS": {
       "ruler": "hbs_ruler",
@@ -7954,6 +8867,11 @@
       "generated_court": true,
       "regnal": 1
     },
+    "KHM": {
+      "ruler": "khm_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
     "KHS": {
       "ruler": "khs_ruler",
       "generated_court": true,
@@ -7962,6 +8880,11 @@
     "KIE": {
       "ruler": "kie_ruler",
       "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "KIL": {
+      "ruler": "kil_ruler",
       "generated_court": true,
       "regnal": 1
     },
@@ -8024,6 +8947,11 @@
       "generated_court": true,
       "regnal": 1
     },
+    "KTI": {
+      "ruler": "kti_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
     "KYB": {
       "ruler": "kyb_ruler",
       "succession": "agnatic",
@@ -8069,6 +8997,11 @@
     "LIV": {
       "ruler": "liv_ruler",
       "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "LNA": {
+      "ruler": "lna_ruler",
       "generated_court": true,
       "regnal": 1
     },
@@ -8196,9 +9129,24 @@
       "generated_court": true,
       "regnal": 1
     },
+    "MJP": {
+      "ruler": "mjp_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
     "MLB": {
       "ruler": "mlb_ruler",
       "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "MLY": {
+      "ruler": "mly_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "MMO": {
+      "ruler": "mmo_ruler",
       "generated_court": true,
       "regnal": 1
     },
@@ -8210,6 +9158,11 @@
     "MNT": {
       "ruler": "mnt_ruler",
       "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "MOG": {
+      "ruler": "mog_ruler",
       "generated_court": true,
       "regnal": 1
     },
@@ -8237,6 +9190,11 @@
     },
     "MSN": {
       "ruler": "msn_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "MSU": {
+      "ruler": "msu_ruler",
       "generated_court": true,
       "regnal": 1
     },
@@ -8294,6 +9252,11 @@
       "generated_court": true,
       "regnal": 3
     },
+    "NAN": {
+      "ruler": "nan_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
     "NAP": {
       "ruler": "nap_ruler",
       "succession": "male_preference",
@@ -8348,6 +9311,11 @@
       "generated_court": true,
       "regnal": 4
     },
+    "NGH": {
+      "ruler": "ngh_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
     "NOR": {
       "ruler": "nor_ruler",
       "succession": "male_preference",
@@ -8400,12 +9368,6 @@
       "generated_court": true,
       "regnal": 2
     },
-    "ORI": {
-      "ruler": "ori_ruler",
-      "succession": "elective",
-      "generated_court": true,
-      "regnal": 1
-    },
     "OSL": {
       "ruler": "osl_ruler",
       "succession": "elective",
@@ -8457,6 +9419,16 @@
     "PDS": {
       "ruler": "pds_ruler",
       "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "PHY": {
+      "ruler": "phy_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "PIN": {
+      "ruler": "pin_ruler",
       "generated_court": true,
       "regnal": 1
     },
@@ -8517,6 +9489,17 @@
     },
     "PUR": {
       "ruler": "pur_ruler",
+      "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "PYI": {
+      "ruler": "pyi_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "RAV": {
+      "ruler": "rav_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
@@ -8630,6 +9613,11 @@
         "Stefan": 3
       }
     },
+    "SGA": {
+      "ruler": "sga_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
     "SHB": {
       "ruler": "shb_ruler",
       "succession": "agnatic",
@@ -8701,6 +9689,11 @@
       "generated_court": true,
       "regnal": 1
     },
+    "SMP": {
+      "ruler": "smp_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
     "SPE": {
       "ruler": "spe_ruler",
       "succession": "elective",
@@ -8718,6 +9711,21 @@
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
+    },
+    "SUK": {
+      "ruler": "suk_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "SUN": {
+      "ruler": "sun_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "SUP": {
+      "ruler": "sup_ruler",
+      "generated_court": true,
+      "regnal": 4
     },
     "SUT": {
       "ruler": "sut_ruler",
@@ -8771,9 +9779,19 @@
       "generated_court": true,
       "regnal": 1
     },
+    "TER": {
+      "ruler": "ter_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
     "TEU": {
       "ruler": "teu_ruler",
       "succession": "elective",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "TGO": {
+      "ruler": "tgo_ruler",
       "generated_court": true,
       "regnal": 1
     },
@@ -8890,6 +9908,11 @@
       "generated_court": true,
       "regnal": 2
     },
+    "WOL": {
+      "ruler": "wol_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
     "WRZ": {
       "ruler": "wrz_ruler",
       "succession": "elective",
@@ -8911,6 +9934,16 @@
     "YEM": {
       "ruler": "yem_ruler",
       "succession": "agnatic",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "YOS": {
+      "ruler": "yos_ruler",
+      "generated_court": true,
+      "regnal": 1
+    },
+    "YUA": {
+      "ruler": "yua_ruler",
       "generated_court": true,
       "regnal": 1
     },

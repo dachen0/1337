@@ -1,30 +1,12 @@
 [
   {
-    "name": "Derry",
-    "owner": "TYRW",
-    "region": "west",
-    "lat": 55,
-    "lon": -7.32,
-    "province": 3112,
-    "parent": 3114
-  },
-  {
-    "name": "Pontorson",
-    "owner": "FRA",
-    "region": "west",
-    "lat": 48.55,
-    "lon": -1.51,
-    "province": 3236,
-    "parent": 3235
-  },
-  {
     "name": "St Peter Port",
     "owner": "ENG",
     "region": "west",
     "lat": 49.46,
     "lon": -2.54,
-    "province": 3247,
-    "parent": 3248
+    "province": 3435,
+    "parent": 3436
   },
   {
     "name": "Armagh",
@@ -32,8 +14,8 @@
     "region": "west",
     "lat": 54.35,
     "lon": -6.65,
-    "province": 3353,
-    "parent": 3352
+    "province": 3550,
+    "parent": 3548
   },
   {
     "name": "Dunbar",
@@ -41,8 +23,8 @@
     "region": "west",
     "lat": 56,
     "lon": -2.52,
-    "province": 3370,
-    "parent": 3373
+    "province": 3567,
+    "parent": 3570
   },
   {
     "name": "Rendsburg",
@@ -50,26 +32,8 @@
     "region": "centre",
     "lat": 54.301,
     "lon": 9.663,
-    "province": 3476,
-    "parent": 3475
-  },
-  {
-    "name": "Vechta",
-    "owner": "MUN",
-    "region": "centre",
-    "lat": 52.729,
-    "lon": 8.286,
-    "province": 3499,
-    "parent": 3500
-  },
-  {
-    "name": "Hameln",
-    "owner": "BRU",
-    "region": "centre",
-    "lat": 52.104,
-    "lon": 9.357,
-    "province": 3508,
-    "parent": 3505
+    "province": 3678,
+    "parent": 3677
   },
   {
     "name": "Herford",
@@ -77,62 +41,62 @@
     "region": "centre",
     "lat": 52.115,
     "lon": 8.672,
-    "province": 3510,
-    "parent": 3513
+    "province": 3712,
+    "parent": 3713
   },
   {
-    "name": "Hofgeismar",
+    "name": "Marsberg",
+    "owner": "KOL",
+    "region": "centre",
+    "lat": 51.462,
+    "lon": 8.847,
+    "province": 3722,
+    "parent": 3721
+  },
+  {
+    "name": "Fritzlar",
     "owner": "MAI",
     "region": "centre",
-    "lat": 51.494,
-    "lon": 9.385,
-    "province": 3520,
-    "parent": 3519
+    "lat": 51.132,
+    "lon": 9.276,
+    "province": 3726,
+    "parent": 3727
   },
   {
-    "name": "Dortmund",
-    "owner": "BAV",
+    "name": "Am\u00F6neburg",
+    "owner": "MAI",
     "region": "centre",
-    "lat": 51.514,
-    "lon": 7.465,
-    "province": 3540,
-    "parent": 3538
+    "lat": 50.795,
+    "lon": 8.923,
+    "province": 3729,
+    "parent": 3728
   },
   {
-    "name": "Aachen",
-    "owner": "BAV",
+    "name": "Dinslaken",
+    "owner": "CLE",
     "region": "centre",
-    "lat": 50.776,
-    "lon": 6.084,
-    "province": 3552,
-    "parent": 3555
+    "lat": 51.563,
+    "lon": 6.743,
+    "province": 3747,
+    "parent": 3746
   },
   {
-    "name": "Namur",
+    "name": "Heinsberg",
+    "owner": "JUL",
+    "region": "centre",
+    "lat": 51.064,
+    "lon": 6.096,
+    "province": 3756,
+    "parent": 3755
+  },
+  {
+    "name": "Bouvignes",
     "owner": "NAM",
     "region": "centre",
-    "lat": 50.465,
-    "lon": 4.867,
-    "province": 3562,
-    "parent": 3563
-  },
-  {
-    "name": "Stenay",
-    "owner": "BAR",
-    "region": "centre",
-    "lat": 49.493,
-    "lon": 5.187,
-    "province": 3647,
-    "parent": 3648
-  },
-  {
-    "name": "\u00C9tain",
-    "owner": "BAR",
-    "region": "centre",
-    "lat": 49.212,
-    "lon": 5.64,
-    "province": 3650,
-    "parent": 3646
+    "lat": 50.271,
+    "lon": 4.899,
+    "province": 3769,
+    "parent": 3770
   },
   {
     "name": "Fribourg (Freiburg im \u00DCechtland)",
@@ -140,8 +104,8 @@
     "region": "centre",
     "lat": 46.806,
     "lon": 7.162,
-    "province": 3787,
-    "parent": 3788
+    "province": 4007,
+    "parent": 4006
   },
   {
     "name": "Thun",
@@ -149,62 +113,44 @@
     "region": "centre",
     "lat": 46.758,
     "lon": 7.628,
-    "province": 3790,
-    "parent": 3789
+    "province": 4008,
+    "parent": 4009
   },
   {
-    "name": "Carmagnola",
-    "owner": "SLU",
+    "name": "Burgdorf",
+    "owner": "KYB",
     "region": "centre",
-    "lat": 44.846,
-    "lon": 7.718,
-    "province": 3813,
-    "parent": 3814
+    "lat": 47.056,
+    "lon": 7.628,
+    "province": 4096,
+    "parent": 4102
   },
   {
-    "name": "Belfort",
-    "owner": "AUS",
+    "name": "\u00C9pinal",
+    "owner": "MTB",
     "region": "centre",
-    "lat": 47.638,
-    "lon": 6.863,
-    "province": 3875,
-    "parent": 3881
+    "lat": 48.173,
+    "lon": 6.451,
+    "province": 4108,
+    "parent": 4109
   },
   {
-    "name": "Reichenweier (Riquewihr)",
-    "owner": "WUR",
+    "name": "Sierck",
+    "owner": "LOR",
     "region": "centre",
-    "lat": 48.167,
-    "lon": 7.297,
-    "province": 3888,
-    "parent": 3889
+    "lat": 49.442,
+    "lon": 6.358,
+    "province": 4130,
+    "parent": 4129
   },
   {
-    "name": "Longwy",
-    "owner": "BAR",
-    "region": "centre",
-    "lat": 49.519,
-    "lon": 5.762,
-    "province": 3905,
-    "parent": 3906
-  },
-  {
-    "name": "Sankt Goar (Rheinfels)",
-    "owner": "MAI",
-    "region": "centre",
-    "lat": 50.152,
-    "lon": 7.712,
-    "province": 3913,
-    "parent": 3912
-  },
-  {
-    "name": "Worms",
+    "name": "Schweinfurt",
     "owner": "BAV",
     "region": "centre",
-    "lat": 49.632,
-    "lon": 8.36,
-    "province": 3920,
-    "parent": 3921
+    "lat": 50.049,
+    "lon": 10.23,
+    "province": 4164,
+    "parent": 4165
   },
   {
     "name": "Herrieden",
@@ -212,8 +158,17 @@
     "region": "centre",
     "lat": 49.237,
     "lon": 10.506,
-    "province": 3945,
-    "parent": 3944
+    "province": 4171,
+    "parent": 4170
+  },
+  {
+    "name": "Ried im Innkreis",
+    "owner": "LBV",
+    "region": "centre",
+    "lat": 48.21,
+    "lon": 13.489,
+    "province": 4213,
+    "parent": 4212
   },
   {
     "name": "Albona (Labin)",
@@ -221,17 +176,17 @@
     "region": "centre",
     "lat": 45.093,
     "lon": 14.123,
-    "province": 4065,
-    "parent": 4064
+    "province": 4296,
+    "parent": 4295
   },
   {
-    "name": "Trieste",
+    "name": "Muggia",
     "owner": "AQU",
     "region": "centre",
-    "lat": 45.65,
-    "lon": 13.777,
-    "province": 4067,
-    "parent": 4066
+    "lat": 45.604,
+    "lon": 13.767,
+    "province": 4298,
+    "parent": 4297
   },
   {
     "name": "Pettau (Ptuj)",
@@ -239,26 +194,26 @@
     "region": "centre",
     "lat": 46.42,
     "lon": 15.87,
-    "province": 4088,
-    "parent": 4089
+    "province": 4318,
+    "parent": 4317
   },
   {
-    "name": "Tschernembl (\u010Crnomelj)",
-    "owner": "GOR",
+    "name": "Rann (Bre\u017Eice)",
+    "owner": "SBG",
     "region": "centre",
-    "lat": 45.571,
-    "lon": 15.189,
-    "province": 4093,
-    "parent": 4097
+    "lat": 45.904,
+    "lon": 15.591,
+    "province": 4322,
+    "parent": 4323
   },
   {
-    "name": "M\u00F6ttling (Metlika)",
-    "owner": "GOR",
-    "region": "centre",
-    "lat": 45.647,
-    "lon": 15.314,
-    "province": 4094,
-    "parent": 4090
+    "name": "Sopron",
+    "owner": "HUN",
+    "region": "east",
+    "lat": 47.68,
+    "lon": 16.59,
+    "province": 4369,
+    "parent": 4367
   },
   {
     "name": "Kluczbork (Kreuzburg)",
@@ -266,35 +221,62 @@
     "region": "centre",
     "lat": 50.973,
     "lon": 18.218,
-    "province": 4185,
-    "parent": 4412
+    "province": 4424,
+    "parent": 4423
   },
   {
-    "name": "Goslar",
-    "owner": "BAV",
+    "name": "Dzier\u017Coni\u00F3w (Reichenbach)",
+    "owner": "SWI",
     "region": "centre",
-    "lat": 51.906,
-    "lon": 10.429,
-    "province": 4271,
-    "parent": 4272
+    "lat": 50.728,
+    "lon": 16.651,
+    "province": 4429,
+    "parent": 4428
   },
   {
-    "name": "Lauenburg (Elbe)",
-    "owner": "LAU",
+    "name": "\u015Awidnica (Schweidnitz)",
+    "owner": "SWI",
     "region": "centre",
-    "lat": 53.373,
-    "lon": 10.562,
-    "province": 4277,
-    "parent": 4278
+    "lat": 50.843,
+    "lon": 16.488,
+    "province": 4430,
+    "parent": 4431
   },
   {
-    "name": "J\u00FCterbog",
-    "owner": "MAG",
+    "name": "Byczyna (Pitschen)",
+    "owner": "LEG",
     "region": "centre",
-    "lat": 51.995,
-    "lon": 13.075,
-    "province": 4288,
-    "parent": 4287
+    "lat": 51.112,
+    "lon": 18.213,
+    "province": 4438,
+    "parent": 4439
+  },
+  {
+    "name": "Strzegom (Striegau)",
+    "owner": "SWI",
+    "region": "centre",
+    "lat": 50.961,
+    "lon": 16.351,
+    "province": 4468,
+    "parent": 4466
+  },
+  {
+    "name": "Kamienna G\u00F3ra (Landeshut)",
+    "owner": "SWI",
+    "region": "centre",
+    "lat": 50.784,
+    "lon": 16.03,
+    "province": 4469,
+    "parent": 4470
+  },
+  {
+    "name": "Boizenburg",
+    "owner": "MEC",
+    "region": "centre",
+    "lat": 53.38,
+    "lon": 10.722,
+    "province": 4527,
+    "parent": 4526
   },
   {
     "name": "Ratzeburg",
@@ -302,8 +284,17 @@
     "region": "centre",
     "lat": 53.7,
     "lon": 10.756,
-    "province": 4304,
-    "parent": 4305
+    "province": 4554,
+    "parent": 4552
+  },
+  {
+    "name": "Bergedorf",
+    "owner": "LAU",
+    "region": "centre",
+    "lat": 53.488,
+    "lon": 10.212,
+    "province": 4555,
+    "parent": 4556
   },
   {
     "name": "Pszczyna (Pless)",
@@ -311,8 +302,8 @@
     "region": "centre",
     "lat": 49.979,
     "lon": 18.954,
-    "province": 4421,
-    "parent": 4422
+    "province": 4681,
+    "parent": 4680
   },
   {
     "name": "Caffa",
@@ -320,26 +311,8 @@
     "region": "east",
     "lat": 45.03,
     "lon": 35.38,
-    "province": 4583,
-    "parent": 4582
-  },
-  {
-    "name": "Karachev",
-    "owner": "KOZ",
-    "region": "east",
-    "lat": 53.12,
-    "lon": 34.98,
-    "province": 4597,
-    "parent": 4598
-  },
-  {
-    "name": "Lemsal (Limba\u017Ei)",
-    "owner": "RIG",
-    "region": "centre",
-    "lat": 57.513,
-    "lon": 24.713,
-    "province": 4695,
-    "parent": 4696
+    "province": 4850,
+    "parent": 5540
   },
   {
     "name": "Volok Lamsky",
@@ -347,8 +320,8 @@
     "region": "east",
     "lat": 56.03,
     "lon": 35.95,
-    "province": 5103,
-    "parent": 5104
+    "province": 5400,
+    "parent": 5401
   },
   {
     "name": "Tana",
@@ -356,8 +329,17 @@
     "region": "east",
     "lat": 47.12,
     "lon": 39.4,
-    "province": 5226,
-    "parent": 5227
+    "province": 5530,
+    "parent": 5531
+  },
+  {
+    "name": "Kumukh",
+    "owner": "LAK",
+    "region": "east",
+    "lat": 42.18,
+    "lon": 47.12,
+    "province": 5689,
+    "parent": 5686
   },
   {
     "name": "Kish (Qays)",
@@ -365,26 +347,35 @@
     "region": "south",
     "lat": 26.53,
     "lon": 53.98,
-    "province": 5760,
-    "parent": 5759
+    "province": 6099,
+    "parent": 6098
   },
   {
-    "name": "Heraclea Pontica",
-    "owner": "BYZ",
-    "region": "south",
-    "lat": 41.28,
-    "lon": 31.42,
-    "province": 11180,
-    "parent": 11199
+    "name": "Shanga",
+    "owner": "SHG",
+    "region": "africa_south",
+    "lat": -2.12,
+    "lon": 41.06,
+    "province": 9361,
+    "parent": 9360
   },
   {
-    "name": "Naxos",
-    "owner": "NAX",
+    "name": "Pera",
+    "owner": "GEN",
     "region": "east",
-    "lat": 37.11,
-    "lon": 25.38,
-    "province": 11264,
-    "parent": 11270
+    "lat": 41.03,
+    "lon": 28.975,
+    "province": 11037,
+    "parent": 11038
+  },
+  {
+    "name": "Negroponte",
+    "owner": "VEN",
+    "region": "east",
+    "lat": 38.46,
+    "lon": 23.6,
+    "province": 11105,
+    "parent": 11104
   },
   {
     "name": "Modon",
@@ -392,8 +383,8 @@
     "region": "east",
     "lat": 36.82,
     "lon": 21.7,
-    "province": 11372,
-    "parent": 11371
+    "province": 11215,
+    "parent": 11214
   },
   {
     "name": "Ragusa",
@@ -401,16 +392,61 @@
     "region": "east",
     "lat": 42.64,
     "lon": 18.11,
-    "province": 11434,
-    "parent": 11435
+    "province": 11282,
+    "parent": 11283
   },
   {
-    "name": "Ayamonte",
-    "owner": "CAS",
+    "name": "Ston",
+    "owner": "RAG",
+    "region": "east",
+    "lat": 42.84,
+    "lon": 17.7,
+    "province": 11285,
+    "parent": 11286
+  },
+  {
+    "name": "Miranda do Douro",
+    "owner": "POR",
     "region": "west",
-    "lat": 37.21,
-    "lon": -7.41,
-    "province": 12176,
-    "parent": 12178
+    "lat": 41.5,
+    "lon": -6.27,
+    "province": 12013,
+    "parent": 12014
+  },
+  {
+    "name": "Gowa (Kale Gowa)",
+    "owner": "GOW",
+    "region": "seasia",
+    "lat": -5.2,
+    "lon": 119.45,
+    "province": 13389,
+    "parent": 13388
+  },
+  {
+    "name": "Muara Kaman",
+    "owner": "KMP",
+    "region": "seasia",
+    "lat": -0.17,
+    "lon": 116.73,
+    "province": 13413,
+    "parent": 13402
+  },
+  {
+    "name": "Tidore (Mareku)",
+    "owner": "TID",
+    "region": "seasia",
+    "lat": 0.73,
+    "lon": 127.43,
+    "province": 13561,
+    "parent": 13559
+  },
+  {
+    "name": "Xiaba",
+    "owner": "BOZ",
+    "region": "china",
+    "lat": 26.722,
+    "lon": 106.924,
+    "province": 13855,
+    "parent": 13823
   }
 ]

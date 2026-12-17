@@ -6,7 +6,7 @@
   "description": "The real world on 1 January 1337: the whole globe, wrapping east to west, with placeholder peoples where no gazetteer has landed yet.",
   "start_date": "1337.1.1",
   // Folders of data/ this world replaces instead of adding to.
-  "replaces": ["map", "history", "common/cultures", "common/religions"],
+  "replaces": ["map", "history", "common/cultures", "common/religions", "common/bullion"],
   // earthgen parameters (tools/earthgen and the CLI's earthgen command).
   "earthgen": {
     // The gazetteer is stage 1's folder, read in place (every region folder that has landed).

@@ -155,7 +155,7 @@ public sealed class Gazetteer
     /// <summary>Regions landed after stage 1, in the order they landed (append on merge). A tag in use keeps its holder:
     /// a polity of one of these taking a tag a stage-1 region or an earlier one holds is refused, and earthgen stops.
     /// A region not listed (one still being written) comes after every listed one.</summary>
-    public static readonly string[] LandedAfterStageOne = { "india" };
+    public static readonly string[] LandedAfterStageOne = { "india", "seasia", "china", "africa_south", "northeast" };
 
     /// <summary>Stops the build when a region's polity took a tag already held.</summary>
     public void ThrowIfRefused()

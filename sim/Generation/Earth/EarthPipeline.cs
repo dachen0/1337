@@ -137,7 +137,7 @@ public static class EarthPipeline
             var map = ds.Exists("map/earth_provinces.json") ? EarthMapGenerator.ReadInfos(ds.ReadText("map/earth_provinces.json")) : new();
             var defs = System.Text.Json.JsonSerializer.Deserialize<List<Sim.Map.ProvinceDef>>(ds.ReadText("map/provinces.json"), Json.Data) ?? new();
             var notes = new List<string>();
-            var ore = EarthOreFields.Build(settings.OreFields, map, defs, notes);
+            var ore = EarthOreFields.Build(settings.OreFields, world.Path, map, defs, notes);
             if (ore != null) Write(world.Path, "common/ore_fields/00_fields.json", ore, log);
             foreach (var n in notes) log("  " + n);
         }

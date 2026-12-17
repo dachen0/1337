@@ -75,8 +75,10 @@ populations as on stage 1. Land no gazetteer place reaches takes the nearest pla
 gazetteer folder that replaces it (the area is ignored once that folder exists). Its land becomes
 placeholder realms of about 30 provinces (`placeholder_realm_provinces`; with no realm type they run as feudal
 courts), named "<area> (placeholder): <capital>"
-and listed in `history/placeholders.json`. Owner tags no landed gazetteer defines (YUA before `china` lands)
-leave their land to the placeholders, with a warning in `history/report.txt`.
+and listed in `history/placeholders.json`. Owner tags no landed gazetteer defines leave their land to the
+placeholders, with a warning in `history/report.txt`. As built (16 December) ten regions are in: the five of stage
+1, india, seasia, china, africa_south and northeast; the placeholders hold the Americas, Australia and the
+Pacific, and what the gazetteers leave between them.
 
 A tag in use keeps its holder (`Gazetteer.Resolve`): the five stage-1 regions settle the tags they share as they
 always have (the first folder by name keeps it; THO, BAL, POW, MEC, TYR, FER and BRE of the later folders are
@@ -109,9 +111,14 @@ lands beside it.
   become a zone's distance from land or its area. The months by hemisphere are there already (`MonthIndex`).
 - `src/ore_fields_1337.json`: ore fields with coordinates, resolved to provinces by `earthgen history` into
   `common/ore_fields/00_fields.json` after the money agent's earth file (`worlds/earth/common/ore_fields/`), which
-  wins for an id both name. Seeded with Iwami, Potosí and Zacatecas (not known in 1337, with a prospecting prior),
-  Bambuk, Bure, the Akan fields, the Zimbabwe plateau and Yunnan (known), and the india gazetteer's Kolar, Hutti,
-  Wynad, Khetri and Singhbhum.
+  wins for an id both name; that file's places are the stage-1 map's provinces, so each is placed by its
+  province's coordinates on that map (`EarthOreFields`). Seeded with Iwami, Potosí and Zacatecas (not known in
+  1337, with a prospecting prior), Bambuk, Bure, the Akan fields, the Zimbabwe plateau and Yunnan (known), and the
+  india gazetteer's gold (Kolar, Hutti, Wynad); its copper (Khetri, Singhbhum) waits, as money's fields are silver
+  and gold. The gazetteers' `resources_1337.json` deposits (china, africa_south) carry no tonnages and are not read
+  yet.
+- `common/bullion/00_nodes.json`: no bullion nodes. The default ones stand for the world beyond a regional map's
+  east and west edges; on the globe the Indies are on the map and American silver is ore fields not yet found.
 
 ## Measured (16 December, 8 cores, `run --profile --check`)
 

@@ -143,6 +143,90 @@
       "Vasto"
     ]
   },
+  "acehnese": {
+    "name": "Acehnese (Lamuri, Pedir, Pasai)",
+    "color": "#16784a",
+    "male_names": [
+      "Mahmud",
+      "Akarendrawarman",
+      "Aji",
+      "Ibrahim",
+      "Abu Bakr",
+      "Hasan",
+      "Muhammad",
+      "Husayn",
+      "Yusuf",
+      "Hajji",
+      "Ahmad",
+      "Anuk",
+      "Isma'il",
+      "Kujuk",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Abu Abd",
+      "Changshi",
+      "Yesun",
+      "Abu Inan",
+      "Abu Ishaq",
+      "Abu Malik",
+      "Abu Salim",
+      "Abu Umar",
+      "Abu al-Fadl",
+      "Abu al-Hasan",
+      "Abu Hafs",
+      "Abu Zakariya",
+      "Abu l-Abbas",
+      "Mehmed",
+      "Suleyman",
+      "Ahmed",
+      "Ali",
+      "Eretna",
+      "Musa",
+      "Orhan",
+      "Sulayman",
+      "Jani",
+      "Mas'ud"
+    ],
+    "female_names": [
+      "Fatima",
+      "Dilshad",
+      "Taydula",
+      "Nilufer",
+      "Khadijah"
+    ],
+    "house_names": [
+      "Malik as-Salih's",
+      "Lamuri",
+      "Pedir",
+      "Perlak",
+      "Kutai Kartanegara",
+      "Mauli",
+      "Beruas",
+      "Bintan",
+      "Brunei",
+      "Dharmasraya",
+      "Kota Kubang Labu",
+      "Kuala Berang",
+      "Kuala Kedah",
+      "Kutai Lama",
+      "Langkasuka",
+      "Muara Jambi",
+      "Pahang",
+      "Palembang",
+      "Patani",
+      "Tanjungpura",
+      "Temasek"
+    ]
+  },
+  "adamawa": {
+    "name": "Adamawa peoples (Mbum, Mundang, Chamba)",
+    "color": "#8b6b4c"
+  },
+  "aeta": {
+    "name": "Aeta and Agta (Negrito)",
+    "color": "#3c5070"
+  },
   "afar": {
     "name": "Afar",
     "color": "#9c8c70",
@@ -174,9 +258,12 @@
     ],
     "house_names": [
       "Tadjoura",
+      "(not recorded)",
       "Aydhab",
+      "Barawa",
       "Berbera",
       "Lalibela",
+      "Merca",
       "Suakin"
     ]
   },
@@ -188,9 +275,104 @@
     "name": "Tai Ahom",
     "color": "#5a9a8a"
   },
+  "ainu": {
+    "name": "Ainu of Ezo",
+    "color": "#6a9a8a"
+  },
+  "akan": {
+    "name": "Akan (Bono, Brong and forest Akan)",
+    "color": "#999041"
+  },
+  "akha": {
+    "name": "Akha, Hani and Lahu",
+    "color": "#925a72",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Yuanjiang",
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile"
+    ]
+  },
   "alan": {
-    "name": "Alan (Ossetian)",
-    "color": "#98d15e",
+    "name": "Alan (Asud)",
+    "color": "#7a9ab8",
     "male_names": [
       "Hasan",
       "Changshi",
@@ -425,6 +607,10 @@
       "Zug"
     ]
   },
+  "alor_pantar": {
+    "name": "Alor and Pantar peoples",
+    "color": "#806050"
+  },
   "alsatian": {
     "name": "Alsatian",
     "color": "#ba64a3",
@@ -488,7 +674,82 @@
   },
   "altai_turk": {
     "name": "Telengut and Altai Turks",
-    "color": "#8fb49e"
+    "color": "#8fb49e",
+    "male_names": [
+      "Changshi",
+      "Yesun",
+      "Jani",
+      "Tini",
+      "Özbeg",
+      "Hajji",
+      "Hasan",
+      "Togha",
+      "Abu Bakr",
+      "Ahmad",
+      "Anuk",
+      "Husayn",
+      "Ibrahim",
+      "Isma'il",
+      "Kujuk",
+      "Muhammad",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Yusuf"
+    ],
+    "female_names": [
+      "Taydula",
+      "Dilshad",
+      "Bayan"
+    ],
+    "house_names": [
+      "Chagatayid",
+      "Aksu",
+      "Almatu",
+      "Andkhoy",
+      "Artush",
+      "Bai",
+      "Beshbaliq",
+      "Bugur",
+      "Changbaliq",
+      "Charchan",
+      "Elbistan",
+      "Emil",
+      "Ercis",
+      "Guma",
+      "Ili-Baliq",
+      "Isaccea",
+      "Karakash",
+      "Karashahr",
+      "Karghalik",
+      "Keriya",
+      "Kirkuk",
+      "Korla",
+      "Kucha",
+      "Lop",
+      "Lukchun",
+      "Maras",
+      "Olon Sume",
+      "Pichan",
+      "Qarshi",
+      "Qayaliq",
+      "Qianqianzhou",
+      "Qomul",
+      "Samsun",
+      "Sayram",
+      "Suzhou",
+      "Talkhiz",
+      "Taraz",
+      "Toksun",
+      "Turfan",
+      "Uch",
+      "Uzgend",
+      "Yengi Hisar"
+    ]
+  },
+  "amami": {
+    "name": "Amami islanders",
+    "color": "#d4913a"
   },
   "amdowa": {
     "name": "Amdowa",
@@ -497,6 +758,10 @@
   "amhara": {
     "name": "Amhara",
     "color": "#6c8cc0"
+  },
+  "amur_tungus": {
+    "name": "Amur peoples (Nanai, Ulch, Udege: the Water Tatars and Wuzhe)",
+    "color": "#5ea052"
   },
   "andalusi": {
     "name": "Andalusi",
@@ -790,6 +1055,79 @@
       "Youghal"
     ]
   },
+  "antalaotra": {
+    "name": "Antalaotra (Muslim traders of Madagascar)",
+    "color": "#489c9b",
+    "male_names": [
+      "Sulayman",
+      "Talut",
+      "Dawud",
+      "Husayn",
+      "Ibrahim",
+      "Abu Bakr",
+      "Hasan",
+      "Muhammad",
+      "Yusuf",
+      "Hajji",
+      "Ahmad",
+      "Anuk",
+      "Isma'il",
+      "Kujuk",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Abu Abd",
+      "Changshi",
+      "Yesun",
+      "Abu Inan",
+      "Abu Ishaq",
+      "Abu Malik",
+      "Abu Salim",
+      "Abu Umar",
+      "Abu al-Fadl",
+      "Abu al-Hasan",
+      "Abu Hafs",
+      "Abu Zakariya",
+      "Abu l-Abbas",
+      "Mehmed",
+      "Suleyman",
+      "Ahmed",
+      "Ali",
+      "Eretna",
+      "Musa",
+      "Orhan",
+      "Jani",
+      "Mas'ud",
+      "Murad"
+    ],
+    "female_names": [
+      "Fatima",
+      "Dilshad",
+      "Taydula",
+      "Nilufer",
+      "Khadijah"
+    ],
+    "house_names": [
+      "Mahilaka",
+      "Mahdali",
+      "Gedi",
+      "Kaole",
+      "Kisimani Mafia",
+      "Kizimkazi",
+      "Lamu",
+      "Malindi",
+      "Manda",
+      "Mombasa",
+      "Mtambwe Mkuu",
+      "Pate",
+      "Ras Mkumbuu",
+      "Shanga",
+      "Sima",
+      "Sofala",
+      "Tongoni",
+      "Ungwana"
+    ]
+  },
   "aragonese": {
     "name": "Aragonese",
     "color": "#d84991",
@@ -839,6 +1177,95 @@
       "Sos",
       "Tarazona",
       "Teruel"
+    ]
+  },
+  "arakanese": {
+    "name": "Arakanese (Rakhine)",
+    "color": "#a8466e",
+    "male_names": [
+      "Min",
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi",
+      "Sanda",
+      "Tala"
+    ],
+    "house_names": [
+      "Launggyet",
+      "Ramree",
+      "Sandoway",
+      "Myinsaing",
+      "Dolakha",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi"
     ]
   },
   "armenian": {
@@ -1053,6 +1480,14 @@
       "Narwar",
       "Paranda"
     ]
+  },
+  "ateker": {
+    "name": "Ateker (Teso, Karamojong and Toposa ancestors)",
+    "color": "#a7894f"
+  },
+  "atoni": {
+    "name": "Atoni (Dawan) and Helong of Timor",
+    "color": "#a06856"
   },
   "austrian": {
     "name": "Austrian (Danube Bavarian)",
@@ -1397,6 +1832,10 @@
       "Urmia"
     ]
   },
+  "azuma": {
+    "name": "Azuma (eastern Japanese of the Kantō and Tōkai)",
+    "color": "#d9534f"
+  },
   "badakhshani": {
     "name": "Badakhshani (Pamiri)",
     "color": "#9888c0",
@@ -1632,9 +2071,80 @@
       "Piram"
     ]
   },
+  "bahnaric": {
+    "name": "Bahnaric hill peoples (Bahnar, Sedang, Mnong, Stieng, Koho)",
+    "color": "#76643e"
+  },
   "bahrani": {
     "name": "Bahrani Arab",
     "color": "#a8a050"
+  },
+  "bai": {
+    "name": "Bai (Baiman of Dali)",
+    "color": "#b8a040",
+    "male_names": [
+      "Duan",
+      "Nawrahta",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Duan of Dali",
+      "Anning",
+      "Chenggong",
+      "Dayao",
+      "Dengchuan",
+      "Eryuan",
+      "Heqing",
+      "Jianchuan",
+      "Jinning",
+      "Tengchong",
+      "Xiaguan",
+      "Yanglin",
+      "Yaozhou",
+      "Yiliang",
+      "Yongchang",
+      "Yunnan zhou",
+      "Zhaozhou"
+    ]
+  },
+  "balinese": {
+    "name": "Balinese",
+    "color": "#a569bd",
+    "male_names": [
+      "Sri",
+      "Chế",
+      "Cakradhara",
+      "Hayam",
+      "Prabu",
+      "Ragamulya",
+      "Trà"
+    ],
+    "female_names": [
+      "Dyah",
+      "Gayatri",
+      "Kudamerta"
+    ],
+    "house_names": [
+      "Warmadewa",
+      "Bedahulu",
+      "Buleleng"
+    ]
   },
   "balti": {
     "name": "Balti",
@@ -1802,9 +2312,62 @@
     "name": "Bamana",
     "color": "#b85a32"
   },
+  "banda": {
+    "name": "Banda",
+    "color": "#ac9b5c"
+  },
+  "bandanese": {
+    "name": "Bandanese",
+    "color": "#e47830"
+  },
+  "bari": {
+    "name": "Bari, Lotuko and Kakwa",
+    "color": "#8a734e"
+  },
+  "bariba": {
+    "name": "Bariba (Baatombu)",
+    "color": "#c4867a"
+  },
   "bashkir": {
     "name": "Bashkir",
-    "color": "#d1cb5e"
+    "color": "#d1cb5e",
+    "male_names": [
+      "Jani",
+      "Tini",
+      "Özbeg",
+      "Hasan",
+      "Changshi",
+      "Yesun",
+      "El",
+      "Hajji",
+      "Malik Ashraf",
+      "Musa",
+      "Togha",
+      "Toghon"
+    ],
+    "female_names": [
+      "Taydula",
+      "Bayan",
+      "Dilshad"
+    ],
+    "house_names": [
+      "Jochids",
+      "Azak",
+      "Beljamen",
+      "Chimgi-Tura",
+      "Costești",
+      "Dzhulat",
+      "Hajji Tarkhan",
+      "Kamianka",
+      "Majar",
+      "Mokhshi",
+      "Qırq Yer",
+      "Saray-Jük",
+      "Shehr al-Jedid",
+      "Solkhat",
+      "Sygnak",
+      "Ukek"
+    ]
   },
   "basque": {
     "name": "Basque",
@@ -1849,6 +2412,14 @@
       "Segura",
       "Tolosa"
     ]
+  },
+  "bata": {
+    "name": "Bata and Bachama",
+    "color": "#a37953"
+  },
+  "batak": {
+    "name": "Toba, Angkola and Mandailing Batak",
+    "color": "#5d6d2e"
   },
   "bavarian": {
     "name": "Bavarian",
@@ -1977,8 +2548,55 @@
     "house_names": [
       "Aydhab",
       "Suakin",
+      "(not recorded)",
+      "Barawa",
       "Berbera",
       "Lalibela",
+      "Merca",
+      "Tadjoura"
+    ]
+  },
+  "bemba": {
+    "name": "Bemba, Bisa, Lala and Lamba",
+    "color": "#72c25f"
+  },
+  "benadiri": {
+    "name": "Benadiri townsmen",
+    "color": "#8d6c4b",
+    "male_names": [
+      "Abu Bakr",
+      "Afar",
+      "Ahmad",
+      "Amda",
+      "Anuk",
+      "Hajji",
+      "Hasan",
+      "Husayn",
+      "Ibrahim",
+      "Isma'il",
+      "Kujuk",
+      "Muhammad",
+      "Newaya",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Yusuf"
+    ],
+    "female_names": [
+      "Fatima",
+      "Dilshad",
+      "Taydula",
+      "Nilufer",
+      "Khadijah"
+    ],
+    "house_names": [
+      "(not recorded)",
+      "Barawa",
+      "Merca",
+      "Aydhab",
+      "Berbera",
+      "Lalibela",
+      "Suakin",
       "Tadjoura"
     ]
   },
@@ -2029,6 +2647,10 @@
       "Sylhet",
       "Tamralipta"
     ]
+  },
+  "berta": {
+    "name": "Berta and Mao",
+    "color": "#815245"
   },
   "bhil": {
     "name": "Bhil",
@@ -2163,9 +2785,112 @@
     "name": "Bhotia (Himalayan Tibetic: Ngalop, Sikkimese, Sherpa, Dolpo, Lo)",
     "color": "#b87860"
   },
+  "biak": {
+    "name": "Biak, Numfor and Raja Ampat Austronesians",
+    "color": "#6e2c00"
+  },
+  "bidayuh": {
+    "name": "Bidayuh and Kendayan (Land Dayak)",
+    "color": "#b85818"
+  },
+  "bikol": {
+    "name": "Bikol",
+    "color": "#469cce"
+  },
+  "bimanese": {
+    "name": "Bima and Dompu (Mbojo)",
+    "color": "#c0887a"
+  },
+  "black_tai": {
+    "name": "Black and White Tai (Tai Dam, Tai Don)",
+    "color": "#c9a227"
+  },
   "bodo": {
     "name": "Bodo-Kachari (Bodo, Mech, Chutia, Dimasa)",
-    "color": "#6a78a0"
+    "color": "#6a78a0",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Chutia",
+      "Dimasa",
+      "Dimapur",
+      "Sadiya",
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile"
+    ]
   },
   "bohemian_german": {
     "name": "Bohemian and Moravian German",
@@ -2290,9 +3015,9 @@
       "Eretna",
       "Musa",
       "Orhan",
+      "Sulayman",
       "Mas'ud",
-      "Murad",
-      "Togha"
+      "Murad"
     ],
     "female_names": [
       "Taydula",
@@ -2367,6 +3092,10 @@
       "Srebrenica",
       "Visoko"
     ]
+  },
+  "bouyei": {
+    "name": "Bouyei (Zhongjia) and the Eight Fan",
+    "color": "#c0a840"
   },
   "bozo": {
     "name": "Bozo",
@@ -2722,6 +3451,14 @@
       "Vannes"
     ]
   },
+  "bubi": {
+    "name": "Bubi",
+    "color": "#4c9243"
+  },
+  "bugis": {
+    "name": "Bugis",
+    "color": "#117a65"
+  },
   "bulgarian": {
     "name": "Bulgarian",
     "color": "#5eccd1",
@@ -2778,6 +3515,10 @@
       "Vodena",
       "Yambol"
     ]
+  },
+  "bullom": {
+    "name": "Bullom and Sherbro",
+    "color": "#946a4d"
   },
   "bundeli": {
     "name": "Bundeli",
@@ -2885,9 +3626,87 @@
       "Vesoul"
     ]
   },
+  "burmese": {
+    "name": "Burmese (Bamar)",
+    "color": "#b03a6a",
+    "male_names": [
+      "Nawrahta",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Shwetaungtet",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi",
+      "Sanda",
+      "Tala"
+    ],
+    "house_names": [
+      "Myinsaing",
+      "Pagan",
+      "Toungoo chiefs",
+      "Meiktila",
+      "Minbu",
+      "Pakhan",
+      "Pinle",
+      "Prome",
+      "Salin",
+      "Tagaung",
+      "Taungdwingyi",
+      "Thayet",
+      "Toungoo",
+      "Yamethin",
+      "Ye-U"
+    ]
+  },
   "buryat": {
     "name": "Bargut and Buryat (Baikal Mongols)",
-    "color": "#3f6e98"
+    "color": "#3f6e98",
+    "male_names": [
+      "Hasan",
+      "El",
+      "Hajji",
+      "Malik Ashraf",
+      "Musa",
+      "Togha",
+      "Toghon",
+      "Jani",
+      "Tini",
+      "Özbeg",
+      "Changshi",
+      "Yesun"
+    ],
+    "female_names": [
+      "Bayan",
+      "Dilshad",
+      "Taydula"
+    ],
+    "house_names": [
+      "Borjigin",
+      "Chinggisid",
+      "Chobanid",
+      "Hulaguid",
+      "Jalayir",
+      "Oirat",
+      "Sutayid",
+      "Chaghan Na'ur",
+      "Chinqai Balgasun",
+      "Gaozhou",
+      "Great Ordo",
+      "Kondui",
+      "Yingchang"
+    ]
+  },
+  "butonese": {
+    "name": "Butonese and Muna",
+    "color": "#32b898"
   },
   "calabrian": {
     "name": "Calabrian",
@@ -3288,12 +4107,27 @@
       "Velletri"
     ]
   },
+  "central_maluku": {
+    "name": "Ambonese, Seram, Buru and Sula peoples",
+    "color": "#e06c20"
+  },
+  "central_sudanic": {
+    "name": "Central Sudanic peoples (Moru, Madi, Lugbara, Lendu, Mangbetu)",
+    "color": "#877452"
+  },
+  "chaga_pare": {
+    "name": "Chaga, Pare and Shambaa",
+    "color": "#4f8275"
+  },
   "chagatai": {
     "name": "Chagatai Turco-Mongol",
     "color": "#5aa080",
     "male_names": [
       "Changshi",
       "Yesun",
+      "Jani",
+      "Tini",
+      "Özbeg",
       "Hajji",
       "Hasan",
       "Togha",
@@ -3311,9 +4145,9 @@
       "Yusuf"
     ],
     "female_names": [
+      "Taydula",
       "Dilshad",
       "Fatima",
-      "Taydula",
       "Nilufer",
       "Khadijah"
     ],
@@ -3335,6 +4169,7 @@
       "Ercis",
       "Guma",
       "Ili-Baliq",
+      "Isaccea",
       "Karakash",
       "Karashahr",
       "Karghalik",
@@ -3351,6 +4186,7 @@
       "Qianqianzhou",
       "Qomul",
       "Samsun",
+      "Suzhou",
       "Talkhiz",
       "Taraz",
       "Toksun",
@@ -3363,6 +4199,36 @@
   "chakma": {
     "name": "Chakma",
     "color": "#c8a87a"
+  },
+  "cham": {
+    "name": "Cham",
+    "color": "#2e86ab",
+    "male_names": [
+      "Chế",
+      "Trà",
+      "Cakradhara",
+      "Hayam",
+      "Prabu",
+      "Ragamulya",
+      "Sri"
+    ],
+    "female_names": [
+      "Dyah",
+      "Gayatri",
+      "Kudamerta"
+    ],
+    "house_names": [
+      "Champa royal house",
+      "Aya",
+      "Châu Sa",
+      "Kauthara",
+      "Mỹ Sơn",
+      "Panduranga",
+      "Phan Thiết",
+      "Simhapura",
+      "Thị Nại",
+      "Đại Chiêm"
+    ]
   },
   "chaoui": {
     "name": "Chaoui (Aures)",
@@ -3470,6 +4336,10 @@
       "Taza"
     ]
   },
+  "chewa": {
+    "name": "Chewa, Nsenga and Nyanja",
+    "color": "#73c05c"
+  },
   "chhattisgarhi": {
     "name": "Chhattisgarhi",
     "color": "#c09070",
@@ -3560,6 +4430,105 @@
       "Narnala",
       "Narwar"
     ]
+  },
+  "chin": {
+    "name": "Chin and Kuki",
+    "color": "#8e5070",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Minbu"
+    ]
+  },
+  "chinzei": {
+    "name": "Chinzei (Kyushu)",
+    "color": "#a8323e"
+  },
+  "chopi": {
+    "name": "Tonga and Chopi of Inhambane",
+    "color": "#8cbc72"
+  },
+  "chukchi": {
+    "name": "Chukchi",
+    "color": "#6e5640"
   },
   "cimbrian": {
     "name": "Cimbrian (Bavarian of the Veneto hills)",
@@ -3744,6 +4713,79 @@
       "Copa",
       "Matrega",
       "Tskhumi"
+    ]
+  },
+  "comorian": {
+    "name": "Comorian",
+    "color": "#77b4ba",
+    "male_names": [
+      "Sulayman",
+      "Talut",
+      "Dawud",
+      "Husayn",
+      "Ibrahim",
+      "Abu Bakr",
+      "Hasan",
+      "Muhammad",
+      "Yusuf",
+      "Hajji",
+      "Ahmad",
+      "Anuk",
+      "Isma'il",
+      "Kujuk",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Abu Abd",
+      "Changshi",
+      "Yesun",
+      "Abu Inan",
+      "Abu Ishaq",
+      "Abu Malik",
+      "Abu Salim",
+      "Abu Umar",
+      "Abu al-Fadl",
+      "Abu al-Hasan",
+      "Abu Hafs",
+      "Abu Zakariya",
+      "Abu l-Abbas",
+      "Mehmed",
+      "Suleyman",
+      "Ahmed",
+      "Ali",
+      "Eretna",
+      "Musa",
+      "Orhan",
+      "Jani",
+      "Mas'ud",
+      "Murad"
+    ],
+    "female_names": [
+      "Fatima",
+      "Dilshad",
+      "Taydula",
+      "Nilufer",
+      "Khadijah"
+    ],
+    "house_names": [
+      "Sima",
+      "Mahdali",
+      "Gedi",
+      "Kaole",
+      "Kisimani Mafia",
+      "Kizimkazi",
+      "Lamu",
+      "Mahilaka",
+      "Malindi",
+      "Manda",
+      "Mombasa",
+      "Mtambwe Mkuu",
+      "Pate",
+      "Ras Mkumbuu",
+      "Shanga",
+      "Sofala",
+      "Tongoni",
+      "Ungwana"
     ]
   },
   "cornish": {
@@ -4037,7 +5079,44 @@
   },
   "cuman": {
     "name": "Cuman",
-    "color": "#5ea6d1"
+    "color": "#5ea6d1",
+    "male_names": [
+      "Jani",
+      "Tini",
+      "Özbeg",
+      "Hasan",
+      "Changshi",
+      "Yesun",
+      "El",
+      "Hajji",
+      "Malik Ashraf",
+      "Musa",
+      "Togha",
+      "Toghon"
+    ],
+    "female_names": [
+      "Taydula",
+      "Bayan",
+      "Dilshad"
+    ],
+    "house_names": [
+      "Jochids",
+      "Azak",
+      "Beljamen",
+      "Chimgi-Tura",
+      "Costești",
+      "Dzhulat",
+      "Hajji Tarkhan",
+      "Kamianka",
+      "Majar",
+      "Mokhshi",
+      "Qırq Yer",
+      "Saray-Jük",
+      "Shehr al-Jedid",
+      "Solkhat",
+      "Sygnak",
+      "Ukek"
+    ]
   },
   "curonian": {
     "name": "Curonian",
@@ -4269,6 +5348,10 @@
       "Zadar"
     ]
   },
+  "dan": {
+    "name": "Dan, Mano and Guro",
+    "color": "#986e62"
+  },
   "danish": {
     "name": "Danish",
     "color": "#9cc968",
@@ -4373,10 +5456,10 @@
       "Eretna",
       "Musa",
       "Orhan",
+      "Sulayman",
       "Jani",
       "Mas'ud",
-      "Murad",
-      "Tini"
+      "Murad"
     ],
     "female_names": [
       "Fatima",
@@ -4393,6 +5476,10 @@
       "Khunzakh",
       "Kumukh"
     ]
+  },
+  "dayak_barito": {
+    "name": "Ngaju, Ma'anyan and Barito Dayak",
+    "color": "#a04000"
   },
   "dhivehi": {
     "name": "Dhivehi (Maldivian)",
@@ -4494,6 +5581,14 @@
   "dogon": {
     "name": "Dogon",
     "color": "#9c6048"
+  },
+  "dong": {
+    "name": "Dong (Kam) and Sui",
+    "color": "#a8a060"
+  },
+  "duala": {
+    "name": "Duala and coastal Bantu",
+    "color": "#4f8549"
   },
   "dyula": {
     "name": "Dyula and Wangara traders",
@@ -4705,6 +5800,10 @@
       "Zerbst"
     ]
   },
+  "edo": {
+    "name": "Edo (Bini and Esan)",
+    "color": "#9d5073"
+  },
   "egyptian": {
     "name": "Egyptian Arab",
     "color": "#d8c060",
@@ -4755,6 +5854,10 @@
       "Suez",
       "Tanta"
     ]
+  },
+  "ekoi": {
+    "name": "Ejagham (Ekoi)",
+    "color": "#8b574b"
   },
   "emilian": {
     "name": "Emilian",
@@ -5252,6 +6355,22 @@
       "Warneton",
       "Wervik"
     ]
+  },
+  "florenese": {
+    "name": "Manggarai, Ngada, Ende and Lio (Flores)",
+    "color": "#b07866"
+  },
+  "forest_foragers": {
+    "name": "Forest foragers (Baka, Aka, Mbuti)",
+    "color": "#969e55"
+  },
+  "formosan_mountain": {
+    "name": "Mountain and east-coast Formosans (Atayal, Bunun, Tsou, Paiwan, Amis)",
+    "color": "#73963a"
+  },
+  "formosan_plains": {
+    "name": "Plains Formosans (Siraya, Babuza, Ketagalan, Kavalan)",
+    "color": "#7b9e3a"
   },
   "franc_comtois": {
     "name": "Franc-Comtois",
@@ -5763,6 +6882,14 @@
     "name": "Fur and Daju",
     "color": "#8c6450"
   },
+  "ga_dangme": {
+    "name": "Ga and Dangme",
+    "color": "#c0bd7d"
+  },
+  "gafat": {
+    "name": "Gafat",
+    "color": "#485583"
+  },
   "galician": {
     "name": "Galician",
     "color": "#d88254",
@@ -5891,9 +7018,100 @@
       "Vitré"
     ]
   },
+  "gan": {
+    "name": "Gan (Jiangxi speech)",
+    "color": "#e06a50"
+  },
+  "ganda": {
+    "name": "Ganda and Soga",
+    "color": "#8b9c5b"
+  },
   "garo": {
     "name": "Garo",
-    "color": "#62729a"
+    "color": "#62729a",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Minbu"
+    ]
   },
   "gascon": {
     "name": "Gascon",
@@ -5959,6 +7177,26 @@
       "Tartas",
       "Vielha"
     ]
+  },
+  "gayo": {
+    "name": "Gayo and Alas",
+    "color": "#6e7c36"
+  },
+  "gbari": {
+    "name": "Gbari",
+    "color": "#8c6340"
+  },
+  "gbaya": {
+    "name": "Gbaya and Ngbaka",
+    "color": "#a28d5d"
+  },
+  "gbe": {
+    "name": "Ewe, Aja and Fon (Gbe)",
+    "color": "#bdc361"
+  },
+  "gelao": {
+    "name": "Gelao",
+    "color": "#90884c"
   },
   "genoese": {
     "name": "Genoese (Ligurian)",
@@ -6331,9 +7569,21 @@
       "Jurjan"
     ]
   },
+  "gogo": {
+    "name": "Gogo",
+    "color": "#559c86"
+  },
   "gond": {
     "name": "Gond",
     "color": "#7a8a5a"
+  },
+  "gonga": {
+    "name": "Gonga peoples (Kafa, Shinasha, Ennarea, Bosha)",
+    "color": "#654095"
+  },
+  "gorontalo": {
+    "name": "Gorontalo",
+    "color": "#0e6e5a"
   },
   "gothic": {
     "name": "Crimean Gothic",
@@ -6424,6 +7674,14 @@
       "Viborg",
       "Växjö"
     ]
+  },
+  "grassfields": {
+    "name": "Grassfields peoples (Tikar, Bamileke and others)",
+    "color": "#bc7b5e"
+  },
+  "great_lakes": {
+    "name": "Rwanda, Rundi, Ha and Kivu peoples",
+    "color": "#6c8645"
   },
   "greek": {
     "name": "Greek (Italo-Greek of Calabria and the Salento)",
@@ -6517,6 +7775,14 @@
       "Drama"
     ]
   },
+  "guan": {
+    "name": "Guan",
+    "color": "#b8b155"
+  },
+  "guanzhong": {
+    "name": "Guanzhong (Shaanxi and Longyou speech)",
+    "color": "#b85040"
+  },
   "guelderish": {
     "name": "Guelderish and Cleves",
     "color": "#7866ba",
@@ -6558,7 +7824,7 @@
   },
   "gujarati": {
     "name": "Gujarati",
-    "color": "#d87098",
+    "color": "#d98c2b",
     "male_names": [
       "Mokhdaji",
       "Muhammad",
@@ -6610,9 +7876,53 @@
     "name": "Gurunsi, Gurma and Bwa",
     "color": "#985040"
   },
+  "gurage": {
+    "name": "Gurage",
+    "color": "#424c83"
+  },
+  "hadiya": {
+    "name": "Hadiya and Kambata",
+    "color": "#a98d4e",
+    "male_names": [
+      "Abu Bakr",
+      "Afar",
+      "Ahmad",
+      "Amda",
+      "Anuk",
+      "Hajji",
+      "Hasan",
+      "Husayn",
+      "Ibrahim",
+      "Isma'il",
+      "Kujuk",
+      "Muhammad",
+      "Newaya",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Yusuf"
+    ],
+    "female_names": [
+      "Fatima",
+      "Dilshad",
+      "Taydula",
+      "Nilufer",
+      "Khadijah"
+    ],
+    "house_names": [
+      "(not recorded)",
+      "Aydhab",
+      "Barawa",
+      "Berbera",
+      "Lalibela",
+      "Merca",
+      "Suakin",
+      "Tadjoura"
+    ]
+  },
   "hadrami": {
     "name": "Hadrami",
-    "color": "#b88434",
+    "color": "#c8a060",
     "male_names": [
       "Ali",
       "Yahya",
@@ -6649,11 +7959,11 @@
       "Eretna",
       "Musa",
       "Orhan",
+      "Sulayman",
       "Jani",
       "Mas'ud",
       "Murad",
-      "Tini",
-      "Togha"
+      "Tini"
     ],
     "female_names": [
       "Fatima",
@@ -6684,6 +7994,14 @@
       "Sa'da",
       "Zafar"
     ]
+  },
+  "hadza_sandawe": {
+    "name": "Hadza and Sandawe",
+    "color": "#688838"
+  },
+  "hakka": {
+    "name": "Hakka (Kejia of the Gan-Min-Yue hills)",
+    "color": "#d07060"
   },
   "halbi": {
     "name": "Halbi (Bastar)",
@@ -6776,6 +8094,10 @@
       "Piram"
     ]
   },
+  "halmahera": {
+    "name": "Tobelo, Galela, Sahu and the peoples of Halmahera",
+    "color": "#dc6010"
+  },
   "han": {
     "name": "Han Chinese",
     "color": "#d04040"
@@ -6821,9 +8143,9 @@
       "Eretna",
       "Musa",
       "Orhan",
+      "Sulayman",
       "Jani",
-      "Mas'ud",
-      "Murad"
+      "Mas'ud"
     ],
     "female_names": [
       "Fatima",
@@ -6834,6 +8156,8 @@
     ],
     "house_names": [
       "Walashma",
+      "Harar plateau",
+      "Ifat towns",
       "Walale",
       "Zeila",
       "Solomonic",
@@ -6841,7 +8165,8 @@
       "Aksum",
       "Debarwa",
       "Enderta",
-      "Massawa"
+      "Massawa",
+      "Tegulet"
     ]
   },
   "hassani": {
@@ -6950,6 +8275,10 @@
     "name": "Hausa",
     "color": "#c47a5a"
   },
+  "haya": {
+    "name": "Haya and Zinza",
+    "color": "#91a366"
+  },
   "hejazi": {
     "name": "Hejazi Arab",
     "color": "#c0a050",
@@ -6991,6 +8320,10 @@
       "Taif",
       "Yanbu"
     ]
+  },
+  "herero": {
+    "name": "Herero and Himba ancestors",
+    "color": "#49ab59"
   },
   "hessian": {
     "name": "Hessian",
@@ -7100,6 +8433,10 @@
       "Thanesar"
     ]
   },
+  "hokkien": {
+    "name": "Hokkien and the Southern Min (Quanzhou, Zhangzhou, Chaozhou, Leizhou, Hainan)",
+    "color": "#f08870"
+  },
   "hollandic": {
     "name": "Hollandic and Zeelandic",
     "color": "#bec94a",
@@ -7151,6 +8488,114 @@
       "Zierikzee",
       "Zwolle"
     ]
+  },
+  "huihui": {
+    "name": "Huihui (Muslim semu: Persians, Arabs and Central Asian Turks in China)",
+    "color": "#4f8fb0",
+    "male_names": [
+      "Hasan",
+      "Changshi",
+      "Yesun",
+      "Husayn",
+      "Abu Ishaq",
+      "Kay",
+      "Mas'ud",
+      "Muhammad",
+      "Shams al-Din",
+      "Togha",
+      "Qutb al-Din",
+      "Kay-Qubad",
+      "Shah Muzaffar",
+      "Shah Shuja",
+      "Sultan Muhammad",
+      "Yusuf",
+      "Ardashir",
+      "Iskandar",
+      "Nizam al-Din",
+      "Tahamtan",
+      "Hajji",
+      "Andrew",
+      "Casimir",
+      "Charles",
+      "Coloman",
+      "Jani",
+      "Louis",
+      "Robert",
+      "Stephen",
+      "Tini",
+      "Özbeg"
+    ],
+    "female_names": [
+      "Dilshad",
+      "Elizabeth",
+      "Taydula"
+    ],
+    "house_names": [
+      "Bavandid",
+      "Hazaraspid",
+      "Hormuzi maliks",
+      "Injuid",
+      "Kart",
+      "Kasranids",
+      "Khorshidi",
+      "Mihrabanid",
+      "Muzaffarid",
+      "Paduspanid",
+      "Shabankara",
+      "Alamut",
+      "Amadiya",
+      "Gerger",
+      "Abarquh",
+      "Abhar",
+      "Ahar",
+      "Ahlat",
+      "Akhsikat",
+      "Amol",
+      "Amul",
+      "Ardabil",
+      "Ardestan",
+      "Astarabad",
+      "Baku",
+      "Balkh",
+      "Bam",
+      "Barfurush",
+      "Behbahan",
+      "Bistam",
+      "Bitlis",
+      "Borujerd",
+      "Damghan",
+      "Darabgerd",
+      "Derbent",
+      "Dezful",
+      "Faizabad",
+      "Farah",
+      "Fasa",
+      "Firuzabad",
+      "Fuman",
+      "Ganja",
+      "Ghazni",
+      "Golpayegan",
+      "Hakkari",
+      "Hazarasp",
+      "Hisar",
+      "Hisn Kayfa",
+      "Idhaj",
+      "Irbil",
+      "Isfarayin",
+      "Isfizar",
+      "Jahrom",
+      "Jajarm",
+      "Jazirat ibn Umar",
+      "Jiroft",
+      "Jizzakh",
+      "Jurjan",
+      "Kabul",
+      "Kandahar"
+    ]
+  },
+  "huizhou": {
+    "name": "Huizhou",
+    "color": "#d86860"
   },
   "hungarian": {
     "name": "Hungarian",
@@ -7301,6 +8746,18 @@
       "Újlak"
     ]
   },
+  "iban": {
+    "name": "Iban",
+    "color": "#b05010"
+  },
+  "ibanag": {
+    "name": "Ibanag, Gaddang and Ivatan",
+    "color": "#4094c6"
+  },
+  "ibibio": {
+    "name": "Ibibio, Annang and Efik",
+    "color": "#c464be"
+  },
   "icelandic": {
     "name": "Icelandic",
     "color": "#c65fb7",
@@ -7387,6 +8844,10 @@
       "Växjö"
     ]
   },
+  "idoma": {
+    "name": "Idoma",
+    "color": "#c49454"
+  },
   "ifriqi": {
     "name": "Ifriqiyan Arab",
     "color": "#d4b06a",
@@ -7454,6 +8915,26 @@
       "Tozeur"
     ]
   },
+  "igala": {
+    "name": "Igala",
+    "color": "#804458"
+  },
+  "igbo": {
+    "name": "Igbo",
+    "color": "#a05999"
+  },
+  "igorot": {
+    "name": "Igorot (Cordillera peoples)",
+    "color": "#246a9a"
+  },
+  "ijo": {
+    "name": "Ijo",
+    "color": "#527d8a"
+  },
+  "ilocano": {
+    "name": "Ilocano",
+    "color": "#3a8cbe"
+  },
   "iraqi": {
     "name": "Iraqi Arab",
     "color": "#c0b060",
@@ -7500,6 +8981,10 @@
       "Takrit",
       "Wasit"
     ]
+  },
+  "iraqw": {
+    "name": "Southern Cushites (Iraqw and Gorowa)",
+    "color": "#8c7d51"
   },
   "irish": {
     "name": "Irish (Gaelic)",
@@ -7608,6 +9093,10 @@
     "name": "Italian Jews (Italkim)",
     "color": "#4b8bbc"
   },
+  "itelmen": {
+    "name": "Itelmen (Kamchadal)",
+    "color": "#a0785a"
+  },
   "izhorian": {
     "name": "Izhorian",
     "color": "#5ec3d1",
@@ -7663,6 +9152,14 @@
       "Ulvila",
       "Viipuri"
     ]
+  },
+  "jakun": {
+    "name": "Jakun and Temuan (Proto-Malay)",
+    "color": "#4a8a5a"
+  },
+  "jarai": {
+    "name": "Jarai, Rhade and Raglai (Chamic highlanders)",
+    "color": "#3a8eaa"
   },
   "jassic": {
     "name": "Jász (Alans of Hungary)",
@@ -7805,13 +9302,74 @@
       "Kandahar"
     ]
   },
+  "javanese": {
+    "name": "Javanese",
+    "color": "#7d3c98",
+    "male_names": [
+      "Cakradhara",
+      "Hayam",
+      "Prabu",
+      "Ragamulya",
+      "Chế",
+      "Trà",
+      "Sri"
+    ],
+    "female_names": [
+      "Dyah",
+      "Gayatri",
+      "Kudamerta"
+    ],
+    "house_names": [
+      "Rajasa",
+      "Balambangan",
+      "Canggu",
+      "Daha",
+      "Gresik",
+      "Hujung Galuh",
+      "Kahuripan",
+      "Lamajang",
+      "Lasem",
+      "Matahun",
+      "Pajang",
+      "Palah",
+      "Pasuruan",
+      "Tuban",
+      "Tumapel",
+      "Wengker",
+      "Wurawan"
+    ]
+  },
+  "jianghuai": {
+    "name": "Jianghuai (Huainan and Nanjing speech)",
+    "color": "#d85848"
+  },
   "jiarong": {
     "name": "Gyalrong",
     "color": "#906050"
   },
+  "jin": {
+    "name": "Jin (Shanxi speech)",
+    "color": "#b84a48"
+  },
+  "jingchu": {
+    "name": "Jingchu (Hubei speech)",
+    "color": "#cc5a4a"
+  },
   "jola": {
     "name": "Jola, Bainuk and Papel",
     "color": "#a07a3c"
+  },
+  "jukun": {
+    "name": "Jukun",
+    "color": "#815952"
+  },
+  "jurchen": {
+    "name": "Jurchen",
+    "color": "#b08850"
+  },
+  "kabye": {
+    "name": "Kabye, Tem and Bassar",
+    "color": "#c4645b"
   },
   "kabyle": {
     "name": "Kabyle (Zwawa)",
@@ -7919,9 +9477,116 @@
       "Taza"
     ]
   },
+  "kachin": {
+    "name": "Kachin (Jinghpaw) and Lisu",
+    "color": "#865068",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Minbu"
+    ]
+  },
+  "kadazan": {
+    "name": "Kadazan-Dusun",
+    "color": "#c86828"
+  },
+  "kaili": {
+    "name": "Kaili, Pamona, Saluan and the peoples of central Sulawesi",
+    "color": "#22a888"
+  },
+  "kalanga": {
+    "name": "Kalanga",
+    "color": "#838f59"
+  },
+  "kalenjin": {
+    "name": "Southern Nilotes (Kalenjin ancestors)",
+    "color": "#97664e"
+  },
   "kamasin": {
     "name": "Kamasin and Mator (Sayan Samoyeds)",
     "color": "#58b8a0"
+  },
+  "kamigata": {
+    "name": "Kamigata (Kinai and western Japanese)",
+    "color": "#c8102e"
   },
   "kanembu": {
     "name": "Kanembu and Kanuri",
@@ -7963,10 +9628,10 @@
       "Eretna",
       "Musa",
       "Orhan",
+      "Sulayman",
       "Jani",
       "Mas'ud",
-      "Murad",
-      "Tini"
+      "Murad"
     ],
     "female_names": [
       "Fatima",
@@ -8035,9 +9700,100 @@
       "Talakad"
     ]
   },
+  "kapampangan": {
+    "name": "Kapampangan",
+    "color": "#2e7cae"
+  },
+  "karanga": {
+    "name": "Karanga (the Shona of Great Zimbabwe)",
+    "color": "#b8c46b"
+  },
   "karbi": {
     "name": "Karbi",
-    "color": "#5e6e96"
+    "color": "#5e6e96",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Minbu"
+    ]
   },
   "karelian": {
     "name": "Karelian",
@@ -8093,6 +9849,150 @@
       "Turku",
       "Ulvila",
       "Viipuri"
+    ]
+  },
+  "karen": {
+    "name": "Karen and Pa-O",
+    "color": "#9a5a7a",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Minbu"
+    ]
+  },
+  "karo": {
+    "name": "Karo, Pakpak and Simalungun Batak",
+    "color": "#66762f",
+    "male_names": [
+      "Ibrahim",
+      "Abu Bakr",
+      "Hasan",
+      "Muhammad",
+      "Husayn",
+      "Yusuf",
+      "Hajji",
+      "Ahmad",
+      "Anuk",
+      "Isma'il",
+      "Kujuk",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Abu Abd",
+      "Changshi",
+      "Yesun",
+      "Abu Inan",
+      "Abu Ishaq",
+      "Abu Malik",
+      "Abu Salim",
+      "Abu Umar",
+      "Abu al-Fadl",
+      "Abu al-Hasan",
+      "Abu Hafs",
+      "Abu Zakariya",
+      "Abu l-Abbas",
+      "Mehmed",
+      "Suleyman",
+      "Ahmed",
+      "Ali",
+      "Eretna",
+      "Musa",
+      "Orhan",
+      "Sulayman",
+      "Jani",
+      "Mas'ud",
+      "Murad",
+      "Tini",
+      "Togha"
+    ],
+    "female_names": [
+      "Fatima",
+      "Dilshad",
+      "Taydula",
+      "Nilufer",
+      "Khadijah"
+    ],
+    "house_names": [
+      "Aru",
+      "Barus"
     ]
   },
   "kashmiri": {
@@ -8236,6 +10136,18 @@
       "Schwetz",
       "Tuchel"
     ]
+  },
+  "katuic": {
+    "name": "Katuic hill peoples (Bru, Katu, Ta Oi, Kuy)",
+    "color": "#6e5e40"
+  },
+  "kayan": {
+    "name": "Kayan and Kenyah",
+    "color": "#a84808"
+  },
+  "kerek": {
+    "name": "Kerek",
+    "color": "#7d6048"
   },
   "ket": {
     "name": "Ket, Arin and Kott (Yeniseian)",
@@ -8431,6 +10343,69 @@
     "name": "Khasi and Pnar",
     "color": "#5a8a6a"
   },
+  "khitan": {
+    "name": "Khitan",
+    "color": "#5a8ab0"
+  },
+  "khmer": {
+    "name": "Khmer",
+    "color": "#8e6c3a",
+    "male_names": [
+      "Trasak",
+      "Binnya",
+      "Li",
+      "Ngua",
+      "Nawrahta",
+      "Bhuvanaikabahu",
+      "Parakramabahu",
+      "Tarabya",
+      "Vijayabahu",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Kham",
+      "Khun",
+      "Pha",
+      "Min",
+      "Shwetaungtet",
+      "Kan",
+      "Khamlue",
+      "Phagna",
+      "Phanong",
+      "Phraya",
+      "Ramathibodi",
+      "Si",
+      "Kayin"
+    ],
+    "female_names": [
+      "Sanda",
+      "Tala",
+      "Atula",
+      "Mway",
+      "Saw"
+    ],
+    "house_names": [
+      "Angkor royal house",
+      "Battambang",
+      "Chaktomuk",
+      "Chanthaburi",
+      "Hariharālaya",
+      "Kampong Chhnang",
+      "Lingapura",
+      "Vimayapura",
+      "Wat Nokor"
+    ]
+  },
+  "khmu": {
+    "name": "Khmu and Lamet (Lao Theung)",
+    "color": "#7a6a4a"
+  },
+  "khoe": {
+    "name": "Khoe herders (Nama, Damara and Cape Khoe)",
+    "color": "#c6c65d"
+  },
   "khond": {
     "name": "Khond (Kui)",
     "color": "#7a9060"
@@ -8606,15 +10581,256 @@
   },
   "kinnauri": {
     "name": "Kinnauri and Lahauli (West Himalayish)",
-    "color": "#8478b0"
+    "color": "#8478b0",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Minbu"
+    ]
   },
   "kipchak": {
-    "name": "Kipchak (steppe nomads)",
-    "color": "#d15e93"
+    "name": "Kipchak",
+    "color": "#70b090",
+    "male_names": [
+      "Jani",
+      "Tini",
+      "Özbeg",
+      "Changshi",
+      "Yesun",
+      "Hajji",
+      "Hasan",
+      "Togha",
+      "Abu Bakr",
+      "Ahmad",
+      "Anuk",
+      "Husayn",
+      "Ibrahim",
+      "Isma'il",
+      "Kujuk",
+      "Muhammad",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Yusuf"
+    ],
+    "female_names": [
+      "Taydula",
+      "Dilshad",
+      "Bayan"
+    ],
+    "house_names": [
+      "Isaccea",
+      "Chagatayid",
+      "Aksu",
+      "Almatu",
+      "Andkhoy",
+      "Artush",
+      "Bai",
+      "Beshbaliq",
+      "Bugur",
+      "Changbaliq",
+      "Charchan",
+      "Elbistan",
+      "Emil",
+      "Ercis",
+      "Guma",
+      "Ili-Baliq",
+      "Karakash",
+      "Karashahr",
+      "Karghalik",
+      "Keriya",
+      "Kirkuk",
+      "Korla",
+      "Kucha",
+      "Lop",
+      "Lukchun",
+      "Maras",
+      "Olon Sume",
+      "Pichan",
+      "Qarshi",
+      "Qayaliq",
+      "Qianqianzhou",
+      "Qomul",
+      "Samsun",
+      "Sayram",
+      "Suzhou",
+      "Talkhiz",
+      "Taraz",
+      "Toksun",
+      "Turfan",
+      "Uch",
+      "Uzgend",
+      "Yengi Hisar"
+    ]
   },
   "kirati": {
     "name": "Kirati (Rai and Limbu)",
-    "color": "#8868a0"
+    "color": "#8868a0",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Minbu"
+    ]
+  },
+  "kissi": {
+    "name": "Kissi",
+    "color": "#836644"
   },
   "kodava": {
     "name": "Kodava",
@@ -8715,6 +10931,10 @@
     "name": "Komi (Zyrian)",
     "color": "#9b5ed1"
   },
+  "kongo": {
+    "name": "Kongo",
+    "color": "#4e8465"
+  },
   "konkani": {
     "name": "Konkani",
     "color": "#c08098",
@@ -8806,9 +11026,37 @@
       "Paranda"
     ]
   },
+  "kono": {
+    "name": "Kono and Vai",
+    "color": "#7f5a44"
+  },
+  "korean": {
+    "name": "Korean",
+    "color": "#6a6ad0"
+  },
   "korku": {
     "name": "Korku",
     "color": "#72925a"
+  },
+  "koryak": {
+    "name": "Koryak",
+    "color": "#8c6a4f"
+  },
+  "kota": {
+    "name": "Kota and Ogooue peoples",
+    "color": "#40903e"
+  },
+  "kpelle": {
+    "name": "Kpelle, Loma and Mende",
+    "color": "#a17755"
+  },
+  "kru": {
+    "name": "Kru, Grebo and Bete",
+    "color": "#a07d55"
+  },
+  "kuba": {
+    "name": "Kuba and Lele",
+    "color": "#62a443"
   },
   "kumyk": {
     "name": "Kumyk",
@@ -8851,9 +11099,9 @@
       "Eretna",
       "Musa",
       "Orhan",
+      "Sulayman",
       "Mas'ud",
-      "Murad",
-      "Togha"
+      "Murad"
     ],
     "female_names": [
       "Taydula",
@@ -8870,7 +11118,6 @@
       "Costești",
       "Dzhulat",
       "Hajji Tarkhan",
-      "Isaccea",
       "Kamianka",
       "Majar",
       "Mokhshi",
@@ -8947,13 +11194,88 @@
       "Sinjar"
     ]
   },
+  "kuril_ainu": {
+    "name": "Kuril Ainu",
+    "color": "#8fbcae"
+  },
   "kurukh": {
     "name": "Kurukh (Oraon)",
     "color": "#80905a"
   },
   "kyrgyz_yenisei": {
     "name": "Yenisei Kyrgyz",
-    "color": "#86b08c"
+    "color": "#86b08c",
+    "male_names": [
+      "Changshi",
+      "Yesun",
+      "Jani",
+      "Tini",
+      "Özbeg",
+      "Hajji",
+      "Hasan",
+      "Togha",
+      "Abu Bakr",
+      "Ahmad",
+      "Anuk",
+      "Husayn",
+      "Ibrahim",
+      "Isma'il",
+      "Kujuk",
+      "Muhammad",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Yusuf"
+    ],
+    "female_names": [
+      "Taydula",
+      "Dilshad",
+      "Bayan"
+    ],
+    "house_names": [
+      "Chagatayid",
+      "Aksu",
+      "Almatu",
+      "Andkhoy",
+      "Artush",
+      "Bai",
+      "Beshbaliq",
+      "Bugur",
+      "Changbaliq",
+      "Charchan",
+      "Elbistan",
+      "Emil",
+      "Ercis",
+      "Guma",
+      "Ili-Baliq",
+      "Isaccea",
+      "Karakash",
+      "Karashahr",
+      "Karghalik",
+      "Keriya",
+      "Kirkuk",
+      "Korla",
+      "Kucha",
+      "Lop",
+      "Lukchun",
+      "Maras",
+      "Olon Sume",
+      "Pichan",
+      "Qarshi",
+      "Qayaliq",
+      "Qianqianzhou",
+      "Qomul",
+      "Samsun",
+      "Sayram",
+      "Suzhou",
+      "Talkhiz",
+      "Taraz",
+      "Toksun",
+      "Turfan",
+      "Uch",
+      "Uzgend",
+      "Yengi Hisar"
+    ]
   },
   "ladakhi": {
     "name": "Ladakhi",
@@ -9091,6 +11413,10 @@
       "Alençon"
     ]
   },
+  "lagoon": {
+    "name": "Lagoon peoples (Ebrie, Adjukru, Avikam)",
+    "color": "#a0a363"
+  },
   "lak": {
     "name": "Lak",
     "color": "#5ed1a0",
@@ -9131,10 +11457,10 @@
       "Eretna",
       "Musa",
       "Orhan",
+      "Sulayman",
       "Jani",
       "Mas'ud",
-      "Murad",
-      "Tini"
+      "Murad"
     ],
     "female_names": [
       "Fatima",
@@ -9151,6 +11477,14 @@
       "Khunzakh",
       "Kubachi"
     ]
+  },
+  "lamaholot": {
+    "name": "Lamaholot and Sikka",
+    "color": "#a8705e"
+  },
+  "lampung": {
+    "name": "Lampung",
+    "color": "#607030"
   },
   "languedocien": {
     "name": "Languedocien",
@@ -9224,6 +11558,97 @@
       "Villeneuve-sur-Lot"
     ]
   },
+  "lao": {
+    "name": "Lao",
+    "color": "#d8b850",
+    "male_names": [
+      "Khun",
+      "Phagna",
+      "Trần",
+      "Kham",
+      "Pha",
+      "Li",
+      "Ngua",
+      "Kan",
+      "Khamlue",
+      "Phanong",
+      "Phraya",
+      "Ramathibodi",
+      "Si",
+      "Xa",
+      "Sukhrangpha",
+      "Sutupha"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Sanda",
+      "Saw",
+      "Tala"
+    ],
+    "house_names": [
+      "Khun Lo line",
+      "Viang Chan",
+      "Xieng Dong Xieng Thong",
+      "Xieng Khouang",
+      "Mangrai",
+      "Möng Mao",
+      "Ahom",
+      "Ngam Mueang's line",
+      "Phaya Choeng's line",
+      "Phra Ruang",
+      "Phukha line",
+      "Sri Thammasokarat line",
+      "Suphannaphum",
+      "Pingxiang",
+      "Taiping",
+      "Ayodhya",
+      "Chaiya",
+      "Chakangrao",
+      "Charaideo",
+      "Cheng fan",
+      "Chiang Hung",
+      "Chiang Rai",
+      "Chiang Saen",
+      "Chiang Tung",
+      "Fang",
+      "Hsenwi",
+      "Jingdong",
+      "Kale",
+      "Khelang Nakhon",
+      "Laian",
+      "Lamphun",
+      "Lavo",
+      "Liuzhou",
+      "Lạng Sơn",
+      "Mohnyin",
+      "Möng Kawng",
+      "Möng Mit",
+      "Möng Nai",
+      "Mường Muổi",
+      "Nakhon Chai Si",
+      "Nakhon Si Thammarat",
+      "Nandan",
+      "Onbaung",
+      "Phatthalung",
+      "Phayao",
+      "Phetchaburi",
+      "Phichai",
+      "Phra Bang",
+      "Phrae",
+      "Pua",
+      "Puding",
+      "Quy Hóa",
+      "Ratchaburi",
+      "Sathing Phra",
+      "Shuidong",
+      "Shunyuan",
+      "Si Satchanalai",
+      "Si'en",
+      "Song Khwae",
+      "Suphan Buri"
+    ]
+  },
   "latvian": {
     "name": "Latgalian (Letts)",
     "color": "#608cb2",
@@ -9259,6 +11684,10 @@
       "Segewold",
       "Wolmar"
     ]
+  },
+  "lawa": {
+    "name": "Lawa (Lua)",
+    "color": "#80704c"
   },
   "laz": {
     "name": "Laz",
@@ -9335,6 +11764,10 @@
       "Telavi"
     ]
   },
+  "lega": {
+    "name": "Lega, Bembe and Maniema peoples",
+    "color": "#638841"
+  },
   "leonese": {
     "name": "Leonese and Asturian",
     "color": "#d6b76f",
@@ -9382,7 +11815,90 @@
   },
   "lepcha": {
     "name": "Lepcha",
-    "color": "#7c78a8"
+    "color": "#7c78a8",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Minbu"
+    ]
   },
   "levantine": {
     "name": "Levantine Arab",
@@ -9505,10 +12021,10 @@
       "Eretna",
       "Musa",
       "Orhan",
+      "Sulayman",
       "Jani",
       "Mas'ud",
-      "Murad",
-      "Tini"
+      "Murad"
     ],
     "female_names": [
       "Fatima",
@@ -9529,6 +12045,14 @@
   "lhoba": {
     "name": "Lhoba (Tani)",
     "color": "#7a8a50"
+  },
+  "li": {
+    "name": "Li (Hlai) of Hainan",
+    "color": "#88a050"
+  },
+  "limba": {
+    "name": "Limba",
+    "color": "#a57a49"
   },
   "limburgish": {
     "name": "Limburgish",
@@ -9848,6 +12372,26 @@
       "Étain"
     ]
   },
+  "lower_omo": {
+    "name": "Dassanech and Hamar",
+    "color": "#80764f"
+  },
+  "luba": {
+    "name": "Luba and Luluwa",
+    "color": "#4e8048"
+  },
+  "luhya": {
+    "name": "Luhya, Gisu, Gusii and Kuria",
+    "color": "#8db551"
+  },
+  "lumad": {
+    "name": "Manobo and other Lumad",
+    "color": "#205f8a"
+  },
+  "lunda_chokwe": {
+    "name": "Lunda, Chokwe and Luvale",
+    "color": "#76b25b"
+  },
   "lur": {
     "name": "Lur",
     "color": "#7a70b4",
@@ -9899,6 +12443,57 @@
       "Borujerd",
       "Idhaj",
       "Khorramabad"
+    ]
+  },
+  "luyana": {
+    "name": "Luyana and Subiya",
+    "color": "#76c352"
+  },
+  "maa": {
+    "name": "Maa speakers",
+    "color": "#a37553"
+  },
+  "madurese": {
+    "name": "Madurese",
+    "color": "#9b59b6",
+    "male_names": [
+      "Cakradhara",
+      "Hayam",
+      "Prabu",
+      "Ragamulya",
+      "Chế",
+      "Trà",
+      "Sri"
+    ],
+    "female_names": [
+      "Dyah",
+      "Gayatri",
+      "Kudamerta"
+    ],
+    "house_names": [
+      "Sumenep",
+      "Rajasa",
+      "Sunda-Galuh",
+      "Balambangan",
+      "Banten Girang",
+      "Canggu",
+      "Daha",
+      "Gresik",
+      "Hujung Galuh",
+      "Kahuripan",
+      "Kawali",
+      "Lamajang",
+      "Lasem",
+      "Matahun",
+      "Pajang",
+      "Pakuan",
+      "Palah",
+      "Pasuruan",
+      "Sunda Kalapa",
+      "Tuban",
+      "Tumapel",
+      "Wengker",
+      "Wurawan"
     ]
   },
   "magahi": {
@@ -9997,59 +12592,88 @@
     "color": "#9070a8",
     "male_names": [
       "Jayari",
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
       "Telheiba",
-      "Ballappa",
-      "Vira",
-      "Virupaksha",
-      "Bhanu",
-      "Narasimha",
-      "Kapaya",
-      "Rajanarayana",
-      "Venrumankonda",
-      "Bukka",
-      "Harihara",
-      "Kampana",
-      "Marappa",
-      "Muddappa",
-      "Muhammad",
-      "Prithvi",
-      "Anavota",
-      "Prolaya",
-      "Anapota",
-      "Gunabhushana",
-      "Hammir",
-      "Jat",
-      "Mada",
-      "Martanda",
-      "Punya",
-      "Singama",
-      "Udayanadeva",
-      "Annamaraja",
-      "Dinabandhu",
-      "Jalal al-Din",
-      "Mokhdaji"
+      "Kayin"
     ],
     "female_names": [
       "Devaladevi",
+      "Atula",
+      "Mway",
+      "Saw",
       "Chikkayi-tayi",
       "Kota"
     ],
     "house_names": [
+      "Myinsaing",
       "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
       "Chutia",
       "Dimasa",
+      "Duan of Dali",
       "Malla",
+      "Nasu Yi of Mu'ege",
       "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
       "Tripura",
+      "Anning",
+      "Baixing",
       "Banepa",
+      "Baoshan",
       "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
       "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
       "Kailashahar",
       "Kangla",
-      "Nuwakot",
-      "Patan",
-      "Rangamati",
-      "Sadiya"
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Minbu"
     ]
   },
   "maghrebi": {
@@ -10111,6 +12735,10 @@
       "Tetouan"
     ]
   },
+  "maguindanao": {
+    "name": "Maguindanao and Maranao (Danao)",
+    "color": "#1c5e88"
+  },
   "mahri": {
     "name": "Mahri",
     "color": "#a07834",
@@ -10150,11 +12778,11 @@
       "Eretna",
       "Musa",
       "Orhan",
+      "Sulayman",
       "Jani",
       "Mas'ud",
       "Murad",
-      "Tini",
-      "Togha"
+      "Tini"
     ],
     "female_names": [
       "Fatima",
@@ -10276,6 +12904,26 @@
       "Paranda",
       "Piram"
     ]
+  },
+  "makassar": {
+    "name": "Makassarese",
+    "color": "#138d75"
+  },
+  "makonde": {
+    "name": "Makonde and Mwera",
+    "color": "#558283"
+  },
+  "makua": {
+    "name": "Makua and Lomwe",
+    "color": "#5eaf90"
+  },
+  "malagasy": {
+    "name": "Malagasy",
+    "color": "#5e458a"
+  },
+  "malay": {
+    "name": "Malay",
+    "color": "#1e8449"
   },
   "malayali": {
     "name": "Malayali",
@@ -10480,6 +13128,14 @@
       "Ujjain"
     ]
   },
+  "mandar": {
+    "name": "Mandar",
+    "color": "#16a085"
+  },
+  "mangyan": {
+    "name": "Mangyan",
+    "color": "#30709c"
+  },
   "manx": {
     "name": "Manx",
     "color": "#44ba4e",
@@ -10608,6 +13264,10 @@
       "Dornoch"
     ]
   },
+  "manyika_ndau": {
+    "name": "Manyika, Teve and Ndau",
+    "color": "#c3bf5e"
+  },
   "marathi": {
     "name": "Marathi",
     "color": "#c87890",
@@ -10666,6 +13326,10 @@
     "name": "Mari (Cheremis)",
     "color": "#5e85d1"
   },
+  "massa": {
+    "name": "Massa and Tupuri",
+    "color": "#b28849"
+  },
   "mazandarani": {
     "name": "Mazandarani (Tabari)",
     "color": "#5470b0",
@@ -10716,6 +13380,14 @@
       "Nur",
       "Sari"
     ]
+  },
+  "mbomu": {
+    "name": "Mbomu (Zande ancestors)",
+    "color": "#a08d43"
+  },
+  "mbundu": {
+    "name": "Mbundu",
+    "color": "#50806a"
   },
   "mecklenburgish": {
     "name": "Mecklenburgish",
@@ -10775,7 +13447,126 @@
   },
   "meitei": {
     "name": "Meitei",
-    "color": "#6a6aa0"
+    "color": "#6a6aa0",
+    "male_names": [
+      "Telheiba",
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Ningthouja",
+      "Kangla",
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Minbu"
+    ]
+  },
+  "melanau": {
+    "name": "Melanau",
+    "color": "#c06020"
+  },
+  "mentawai": {
+    "name": "Mentawai",
+    "color": "#7e8c46"
+  },
+  "miao": {
+    "name": "Miao (Hmong and Qo Xiong)",
+    "color": "#7a9a40"
+  },
+  "michinoku": {
+    "name": "Michinoku (Mutsu and Dewa)",
+    "color": "#e07b7b"
+  },
+  "mijikenda": {
+    "name": "Mijikenda ancestors",
+    "color": "#56b7ba"
+  },
+  "min_east": {
+    "name": "Eastern Min (Fuzhou speech)",
+    "color": "#e87860"
+  },
+  "min_north": {
+    "name": "Northern Min (Jianning speech)",
+    "color": "#e08068"
+  },
+  "minahasa": {
+    "name": "Minahasa and Mongondow",
+    "color": "#0a6050"
+  },
+  "minangkabau": {
+    "name": "Minangkabau and Kerinci",
+    "color": "#27904f"
   },
   "mingrelian": {
     "name": "Mingrelian",
@@ -10858,23 +13649,435 @@
   },
   "mishmi": {
     "name": "Mishmi",
-    "color": "#6a7098"
+    "color": "#6a7098",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Minbu"
+    ]
   },
   "mizo": {
     "name": "Kuki-Chin",
-    "color": "#5a7090"
+    "color": "#5a7090",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Minbu"
+    ]
   },
   "moghul": {
     "name": "Moghul",
-    "color": "#64a888"
+    "color": "#64a888",
+    "male_names": [
+      "Changshi",
+      "Yesun",
+      "Jani",
+      "Tini",
+      "Özbeg",
+      "Hajji",
+      "Hasan",
+      "Togha",
+      "Abu Bakr",
+      "Ahmad",
+      "Anuk",
+      "Husayn",
+      "Ibrahim",
+      "Isma'il",
+      "Kujuk",
+      "Muhammad",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Yusuf"
+    ],
+    "female_names": [
+      "Taydula",
+      "Dilshad",
+      "Bayan"
+    ],
+    "house_names": [
+      "Emil",
+      "Taraz",
+      "Uzgend",
+      "Chagatayid",
+      "Aksu",
+      "Almatu",
+      "Andkhoy",
+      "Artush",
+      "Bai",
+      "Beshbaliq",
+      "Bugur",
+      "Changbaliq",
+      "Charchan",
+      "Elbistan",
+      "Ercis",
+      "Guma",
+      "Ili-Baliq",
+      "Isaccea",
+      "Karakash",
+      "Karashahr",
+      "Karghalik",
+      "Keriya",
+      "Kirkuk",
+      "Korla",
+      "Kucha",
+      "Lop",
+      "Lukchun",
+      "Maras",
+      "Olon Sume",
+      "Pichan",
+      "Qarshi",
+      "Qayaliq",
+      "Qianqianzhou",
+      "Qomul",
+      "Samsun",
+      "Sayram",
+      "Suzhou",
+      "Talkhiz",
+      "Toksun",
+      "Turfan",
+      "Uch",
+      "Yengi Hisar"
+    ]
+  },
+  "mole_dagbani": {
+    "name": "Mole-Dagbani",
+    "color": "#c28467"
+  },
+  "mon": {
+    "name": "Mon",
+    "color": "#a07840",
+    "male_names": [
+      "Binnya",
+      "Li",
+      "Ngua",
+      "Trasak",
+      "Nawrahta",
+      "Bhuvanaikabahu",
+      "Parakramabahu",
+      "Tarabya",
+      "Vijayabahu",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Kham",
+      "Khun",
+      "Pha",
+      "Min",
+      "Shwetaungtet",
+      "Kan",
+      "Khamlue",
+      "Phagna",
+      "Phanong",
+      "Phraya",
+      "Ramathibodi",
+      "Si",
+      "Kayin"
+    ],
+    "female_names": [
+      "Sanda",
+      "Tala",
+      "Atula",
+      "Mway",
+      "Saw"
+    ],
+    "house_names": [
+      "Wareru",
+      "Bassein",
+      "Dagon",
+      "Mergui",
+      "Myaungmya",
+      "Pegu",
+      "Syriam",
+      "Tavoy",
+      "Tenasserim",
+      "Thaton"
+    ]
+  },
+  "mongo": {
+    "name": "Mongo and the river peoples",
+    "color": "#73b979"
   },
   "mongol": {
     "name": "Mongol",
-    "color": "#4a7aa0"
+    "color": "#4a7aa0",
+    "male_names": [
+      "Hasan",
+      "El",
+      "Hajji",
+      "Malik Ashraf",
+      "Musa",
+      "Togha",
+      "Toghon",
+      "Jani",
+      "Tini",
+      "Özbeg",
+      "Changshi",
+      "Yesun"
+    ],
+    "female_names": [
+      "Bayan",
+      "Dilshad",
+      "Taydula"
+    ],
+    "house_names": [
+      "Borjigin",
+      "Chinggisid",
+      "Chobanid",
+      "Hulaguid",
+      "Jalayir",
+      "Sutayid",
+      "Chaghan Na'ur",
+      "Chinqai Balgasun",
+      "Great Ordo",
+      "Kondui",
+      "Yingchang"
+    ]
   },
   "monpa": {
     "name": "Monpa and Sharchop (Tshangla)",
-    "color": "#7a80b0"
+    "color": "#7a80b0",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Minbu"
+    ]
   },
   "mordvin": {
     "name": "Mordvin (Erzya and Moksha)",
@@ -10956,6 +14159,10 @@
   "mossi": {
     "name": "Mossi",
     "color": "#a85440"
+  },
+  "motu": {
+    "name": "Motu, Labu, Siassi and Papuan Tip Austronesians",
+    "color": "#7e4a1a"
   },
   "mozarab": {
     "name": "Mozarab (Arabised Christians of Toledo)",
@@ -11084,12 +14291,12 @@
       "Eretna",
       "Musa",
       "Orhan",
+      "Sulayman",
       "Jani",
       "Mas'ud",
       "Murad",
       "Tini",
-      "Togha",
-      "Özbeg"
+      "Togha"
     ],
     "female_names": [
       "Fatima",
@@ -11103,13 +14310,108 @@
     "name": "Munda (Mundari, Ho, Santal, Bhumij, Kharwar)",
     "color": "#6a8a50"
   },
+  "muong": {
+    "name": "Mường",
+    "color": "#cd5c4a"
+  },
+  "murut": {
+    "name": "Murut, Lun Bawang and Tidung",
+    "color": "#985000"
+  },
+  "myene": {
+    "name": "Myene (Mpongwe and Orungu)",
+    "color": "#4d8a3e"
+  },
   "nafusi": {
     "name": "Nafusi and Ibadi Berber",
     "color": "#a2b878"
   },
   "naga": {
     "name": "Naga",
-    "color": "#5a6a90"
+    "color": "#5a6a90",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Minbu"
+    ]
   },
   "nagpuri": {
     "name": "Nagpuri (Sadri)",
@@ -11335,6 +14637,40 @@
       "Viana"
     ]
   },
+  "naxi": {
+    "name": "Naxi (Moxie) and Mosuo",
+    "color": "#a88850",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "A of Lijiang",
+      "Baixing",
+      "Baoshan",
+      "Jujin",
+      "Lijiang",
+      "Shunzhou",
+      "Yongning"
+    ]
+  },
   "neapolitan": {
     "name": "Neapolitan and Apulian",
     "color": "#b78d5d",
@@ -11454,40 +14790,24 @@
     "color": "#a06ab8",
     "male_names": [
       "Jayari",
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
       "Telheiba",
-      "Ballappa",
-      "Vira",
-      "Virupaksha",
-      "Bhanu",
-      "Narasimha",
-      "Kapaya",
-      "Rajanarayana",
-      "Venrumankonda",
-      "Bukka",
-      "Harihara",
-      "Kampana",
-      "Marappa",
-      "Muddappa",
-      "Muhammad",
-      "Prithvi",
-      "Anavota",
-      "Prolaya",
-      "Anapota",
-      "Gunabhushana",
-      "Hammir",
-      "Jat",
-      "Mada",
-      "Martanda",
-      "Punya",
-      "Singama",
-      "Udayanadeva",
-      "Annamaraja",
-      "Dinabandhu",
-      "Jalal al-Din",
-      "Mokhdaji"
+      "Kayin"
     ],
     "female_names": [
       "Devaladevi",
+      "Atula",
+      "Mway",
+      "Saw",
       "Chikkayi-tayi",
       "Kota"
     ],
@@ -11497,25 +14817,90 @@
       "Banepa",
       "Bhaktapur",
       "Patan",
+      "Myinsaing",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
       "Chutia",
       "Dimasa",
+      "Duan of Dali",
+      "Nasu Yi of Mu'ege",
       "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
       "Tripura",
+      "Anning",
+      "Baixing",
+      "Baoshan",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
       "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
       "Kailashahar",
       "Kangla",
-      "Nuwakot",
-      "Rangamati",
-      "Sadiya"
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile"
     ]
   },
   "nganasan": {
     "name": "Nganasan and Enets (Tavgi)",
     "color": "#78d0bc"
   },
+  "ngangela": {
+    "name": "Ngangela and Mbunda",
+    "color": "#76a453"
+  },
+  "ngbandi": {
+    "name": "Ngbandi and Nzakara",
+    "color": "#c59358"
+  },
+  "nguni": {
+    "name": "Nguni",
+    "color": "#88c45e"
+  },
+  "nias": {
+    "name": "Nias and Simeulue",
+    "color": "#76843e"
+  },
   "nicobarese": {
     "name": "Nicobarese",
     "color": "#5a8070"
+  },
+  "nivkh": {
+    "name": "Nivkh (Jilimi)",
+    "color": "#7b6aa8"
   },
   "norman": {
     "name": "Norman",
@@ -11825,17 +15210,146 @@
     "name": "Nubian",
     "color": "#a06c4c"
   },
+  "nuer": {
+    "name": "Nuer",
+    "color": "#b5945c"
+  },
+  "nupe": {
+    "name": "Nupe",
+    "color": "#97665d"
+  },
   "nuristani": {
     "name": "Kafir (Nuristani)",
     "color": "#9a7aa8"
   },
+  "nyamwezi": {
+    "name": "Nyamwezi, Sukuma and Kimbu",
+    "color": "#59b19d"
+  },
+  "nyaneka": {
+    "name": "Nyaneka and Nkhumbi",
+    "color": "#3e8b4d"
+  },
+  "nyoro": {
+    "name": "Nyoro, Toro and Nkore (Kitara)",
+    "color": "#79965f"
+  },
   "ob_turk": {
     "name": "Baraba and Ob Turks",
-    "color": "#98bca4"
+    "color": "#98bca4",
+    "male_names": [
+      "Changshi",
+      "Yesun",
+      "Jani",
+      "Tini",
+      "Özbeg",
+      "Hajji",
+      "Hasan",
+      "Togha",
+      "Abu Bakr",
+      "Ahmad",
+      "Anuk",
+      "Husayn",
+      "Ibrahim",
+      "Isma'il",
+      "Kujuk",
+      "Muhammad",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Yusuf"
+    ],
+    "female_names": [
+      "Taydula",
+      "Dilshad",
+      "Bayan"
+    ],
+    "house_names": [
+      "Chagatayid",
+      "Aksu",
+      "Almatu",
+      "Andkhoy",
+      "Artush",
+      "Bai",
+      "Beshbaliq",
+      "Bugur",
+      "Changbaliq",
+      "Charchan",
+      "Elbistan",
+      "Emil",
+      "Ercis",
+      "Guma",
+      "Ili-Baliq",
+      "Isaccea",
+      "Karakash",
+      "Karashahr",
+      "Karghalik",
+      "Keriya",
+      "Kirkuk",
+      "Korla",
+      "Kucha",
+      "Lop",
+      "Lukchun",
+      "Maras",
+      "Olon Sume",
+      "Pichan",
+      "Qarshi",
+      "Qayaliq",
+      "Qianqianzhou",
+      "Qomul",
+      "Samsun",
+      "Sayram",
+      "Suzhou",
+      "Talkhiz",
+      "Taraz",
+      "Toksun",
+      "Turfan",
+      "Uch",
+      "Uzgend",
+      "Yengi Hisar"
+    ]
   },
   "oirat": {
     "name": "Oirat",
-    "color": "#5a84b0"
+    "color": "#5a84b0",
+    "male_names": [
+      "Hasan",
+      "El",
+      "Hajji",
+      "Malik Ashraf",
+      "Musa",
+      "Togha",
+      "Toghon",
+      "Jani",
+      "Tini",
+      "Özbeg",
+      "Changshi",
+      "Yesun"
+    ],
+    "female_names": [
+      "Bayan",
+      "Dilshad",
+      "Taydula"
+    ],
+    "house_names": [
+      "Oirat",
+      "Borjigin",
+      "Chinggisid",
+      "Chobanid",
+      "Hulaguid",
+      "Jalayir",
+      "Sutayid",
+      "Chaghan Na'ur",
+      "Chinqai Balgasun",
+      "Gaozhou",
+      "Great Ordo",
+      "Kondui",
+      "Yingchang"
+    ]
+  },
+  "okinawan": {
+    "name": "Okinawan",
+    "color": "#e8a33d"
   },
   "old_prussian": {
     "name": "Old Prussian",
@@ -11912,6 +15426,10 @@
     "name": "Ongud",
     "color": "#6c8fb0"
   },
+  "orang_laut": {
+    "name": "Orang Laut and Moken (sea peoples)",
+    "color": "#3a9a6a"
+  },
   "oriya": {
     "name": "Oriya",
     "color": "#e0b878",
@@ -11950,6 +15468,18 @@
       "Konark",
       "Puri"
     ]
+  },
+  "oromo": {
+    "name": "Oromo",
+    "color": "#ac8247"
+  },
+  "ovambo": {
+    "name": "Ambo (Ovambo)",
+    "color": "#62b85b"
+  },
+  "ovimbundu": {
+    "name": "Ovimbundu ancestors",
+    "color": "#549563"
   },
   "pahari": {
     "name": "Pahari (western hills)",
@@ -12004,6 +15534,22 @@
       "Rajban",
       "Sarahan"
     ]
+  },
+  "palaung": {
+    "name": "Palaung and Wa",
+    "color": "#6a5a3a"
+  },
+  "palawan": {
+    "name": "Palawan and Tagbanwa",
+    "color": "#3678a4"
+  },
+  "pangasinan": {
+    "name": "Pangasinan",
+    "color": "#3484b6"
+  },
+  "papuan_lowland": {
+    "name": "New Guinea lowland and coastal Papuans",
+    "color": "#784212"
   },
   "pashtun": {
     "name": "Pashtun (Afghan)",
@@ -12521,6 +16067,10 @@
       "Valenza"
     ]
   },
+  "pinghua": {
+    "name": "Pinghua (the old Han speech of Guangxi)",
+    "color": "#d89878"
+  },
   "plateau": {
     "name": "Peoples of the Bauchi and Jos plateau",
     "color": "#a87860"
@@ -12588,6 +16138,10 @@
       "Talmont",
       "Thouars"
     ]
+  },
+  "pokomo": {
+    "name": "Pokomo",
+    "color": "#458080"
   },
   "polabian": {
     "name": "Polabian (Drawehn Wends)",
@@ -13079,6 +16633,10 @@
       "Wormditt"
     ]
   },
+  "punan": {
+    "name": "Punan",
+    "color": "#904808"
+  },
   "punjabi": {
     "name": "Punjabi",
     "color": "#c86088",
@@ -13125,6 +16683,58 @@
       "Sirhind",
       "Sunam",
       "Uch"
+    ]
+  },
+  "punu": {
+    "name": "Punu and Lumbu",
+    "color": "#65a152"
+  },
+  "qiang": {
+    "name": "Qiang (Maozhou and Wenchuan)",
+    "color": "#946a50"
+  },
+  "qilu": {
+    "name": "Qi-Lu (Shandong speech)",
+    "color": "#c04a3a"
+  },
+  "rahanweyn": {
+    "name": "Digil and Rahanweyn",
+    "color": "#7f654b",
+    "male_names": [
+      "Abu Bakr",
+      "Afar",
+      "Ahmad",
+      "Amda",
+      "Anuk",
+      "Hajji",
+      "Hasan",
+      "Husayn",
+      "Ibrahim",
+      "Isma'il",
+      "Kujuk",
+      "Muhammad",
+      "Newaya",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Yusuf"
+    ],
+    "female_names": [
+      "Fatima",
+      "Dilshad",
+      "Taydula",
+      "Nilufer",
+      "Khadijah"
+    ],
+    "house_names": [
+      "(not recorded)",
+      "Aydhab",
+      "Barawa",
+      "Berbera",
+      "Lalibela",
+      "Merca",
+      "Suakin",
+      "Tadjoura"
     ]
   },
   "rajbanshi": {
@@ -13273,6 +16883,10 @@
       "Sambhar",
       "Sirohi"
     ]
+  },
+  "rejang": {
+    "name": "Rejang, Pasemah and Enggano",
+    "color": "#58682a"
   },
   "rhine_franconian": {
     "name": "Rhine Franconian",
@@ -13802,6 +17416,10 @@
       "Alençon"
     ]
   },
+  "rotinese": {
+    "name": "Rote and Savu",
+    "color": "#c89082"
+  },
   "russian": {
     "name": "Russian (north-eastern Rus)",
     "color": "#d15ec2",
@@ -13965,8 +17583,8 @@
     "name": "Saho",
     "color": "#94886c",
     "male_names": [
-      "Afar",
       "Abu Bakr",
+      "Afar",
       "Ahmad",
       "Amda",
       "Anuk",
@@ -13991,9 +17609,12 @@
       "Khadijah"
     ],
     "house_names": [
+      "(not recorded)",
       "Aydhab",
+      "Barawa",
       "Berbera",
       "Lalibela",
+      "Merca",
       "Suakin",
       "Tadjoura"
     ]
@@ -14036,7 +17657,90 @@
   },
   "sakha": {
     "name": "Sakha (Yakut)",
-    "color": "#a0c0a8"
+    "color": "#a0c0a8",
+    "male_names": [
+      "Changshi",
+      "Yesun",
+      "Jani",
+      "Tini",
+      "Özbeg",
+      "Hajji",
+      "Hasan",
+      "Togha",
+      "Abu Bakr",
+      "Ahmad",
+      "Anuk",
+      "Husayn",
+      "Ibrahim",
+      "Isma'il",
+      "Kujuk",
+      "Muhammad",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Yusuf"
+    ],
+    "female_names": [
+      "Taydula",
+      "Dilshad",
+      "Bayan"
+    ],
+    "house_names": [
+      "Chagatayid",
+      "Aksu",
+      "Almatu",
+      "Andkhoy",
+      "Artush",
+      "Bai",
+      "Beshbaliq",
+      "Bugur",
+      "Changbaliq",
+      "Charchan",
+      "Elbistan",
+      "Emil",
+      "Ercis",
+      "Guma",
+      "Ili-Baliq",
+      "Isaccea",
+      "Karakash",
+      "Karashahr",
+      "Karghalik",
+      "Keriya",
+      "Kirkuk",
+      "Korla",
+      "Kucha",
+      "Lop",
+      "Lukchun",
+      "Maras",
+      "Olon Sume",
+      "Pichan",
+      "Qarshi",
+      "Qayaliq",
+      "Qianqianzhou",
+      "Qomul",
+      "Samsun",
+      "Sayram",
+      "Suzhou",
+      "Talkhiz",
+      "Taraz",
+      "Toksun",
+      "Turfan",
+      "Uch",
+      "Uzgend",
+      "Yengi Hisar"
+    ]
+  },
+  "sakhalin_ainu": {
+    "name": "Sakhalin Ainu",
+    "color": "#7fae9e"
+  },
+  "sakishima": {
+    "name": "Sakishima (Miyako and Yaeyama) islanders",
+    "color": "#c9a24a"
+  },
+  "sama_bajau": {
+    "name": "Sama-Bajau",
+    "color": "#1a5a84"
   },
   "sami": {
     "name": "Sami",
@@ -14077,6 +17781,14 @@
   "samoyed": {
     "name": "Samoyed (Nenets)",
     "color": "#5ed1b8"
+  },
+  "san": {
+    "name": "San",
+    "color": "#b2ac71"
+  },
+  "sangir": {
+    "name": "Sangir and Talaud",
+    "color": "#085848"
   },
   "sao": {
     "name": "Sao (Kotoko)",
@@ -14172,6 +17884,10 @@
       "Terranova",
       "Villa di Chiesa"
     ]
+  },
+  "sasak": {
+    "name": "Sasak",
+    "color": "#af7ac5"
   },
   "scanian": {
     "name": "Scanian",
@@ -14508,6 +18224,10 @@
       "Wolmar"
     ]
   },
+  "semang": {
+    "name": "Semang (Negrito Orang Asli)",
+    "color": "#5a4a32"
+  },
   "semigallian": {
     "name": "Semigallian",
     "color": "#688bd8",
@@ -14574,6 +18294,18 @@
       "Windau",
       "Wolmar"
     ]
+  },
+  "sena": {
+    "name": "Sena and Nyungwe",
+    "color": "#639244"
+  },
+  "senoi": {
+    "name": "Senoi (Temiar, Semai)",
+    "color": "#625238"
+  },
+  "senufo": {
+    "name": "Senufo",
+    "color": "#8d4749"
   },
   "sephardi": {
     "name": "Sephardi and Provençal Jews",
@@ -14647,6 +18379,49 @@
     "name": "Serer",
     "color": "#bc7e3c"
   },
+  "shan": {
+    "name": "Shan (Tai Yai, Tai Mao, Khamti)",
+    "color": "#c8a838",
+    "male_names": [
+      "Si",
+      "Trần",
+      "Kham",
+      "Khun",
+      "Pha",
+      "Li",
+      "Ngua",
+      "Kan",
+      "Khamlue",
+      "Phagna",
+      "Phanong",
+      "Phraya",
+      "Ramathibodi",
+      "Xa",
+      "Sukhrangpha",
+      "Sutupha"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Sanda",
+      "Saw",
+      "Tala"
+    ],
+    "house_names": [
+      "Möng Mao",
+      "Hsenwi",
+      "Kale",
+      "Mohnyin",
+      "Möng Kawng",
+      "Möng Mit",
+      "Möng Nai",
+      "Onbaung"
+    ]
+  },
+  "she": {
+    "name": "She",
+    "color": "#80a050"
+  },
   "shilha": {
     "name": "Masmuda Berber (Shilha)",
     "color": "#7a9a5c",
@@ -14701,6 +18476,10 @@
       "Tagaost",
       "Taroudant"
     ]
+  },
+  "shilluk": {
+    "name": "Shilluk, Anuak and Pari (Luo)",
+    "color": "#8a6a3b"
   },
   "shirvani": {
     "name": "Shirvani",
@@ -14809,6 +18588,68 @@
       "Kabul"
     ]
   },
+  "shona": {
+    "name": "Shona (Zezuru, Korekore and Budya ancestors)",
+    "color": "#c5c462"
+  },
+  "shu": {
+    "name": "Shu (Sichuan speech)",
+    "color": "#c06050"
+  },
+  "siamese": {
+    "name": "Siamese (Syam) Tai",
+    "color": "#e0b030",
+    "male_names": [
+      "Li",
+      "Ngua",
+      "Khun",
+      "Phraya",
+      "Ramathibodi",
+      "Trần",
+      "Kham",
+      "Pha",
+      "Kan",
+      "Khamlue",
+      "Phagna",
+      "Phanong",
+      "Si",
+      "Xa",
+      "Sukhrangpha",
+      "Sutupha"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Sanda",
+      "Saw",
+      "Tala"
+    ],
+    "house_names": [
+      "Phra Ruang",
+      "Sri Thammasokarat line",
+      "Suphannaphum",
+      "Ayodhya",
+      "Chaiya",
+      "Chakangrao",
+      "Lavo",
+      "Nakhon Chai Si",
+      "Nakhon Si Thammarat",
+      "Phatthalung",
+      "Phetchaburi",
+      "Phichai",
+      "Phra Bang",
+      "Ratchaburi",
+      "Sathing Phra",
+      "Si Satchanalai",
+      "Song Khwae",
+      "Suphan Buri",
+      "Takua Pa"
+    ]
+  },
+  "siberian_yupik": {
+    "name": "Siberian Yupik (Asiatic Eskimo)",
+    "color": "#5f7f9a"
+  },
   "sicilian": {
     "name": "Sicilian",
     "color": "#6bbed6",
@@ -14908,6 +18749,46 @@
       "Taormina",
       "Termini Imerese",
       "Troina"
+    ]
+  },
+  "sidama": {
+    "name": "Sidama, Gedeo and Bali highlanders",
+    "color": "#9a744c",
+    "male_names": [
+      "Abu Bakr",
+      "Afar",
+      "Ahmad",
+      "Amda",
+      "Anuk",
+      "Hajji",
+      "Hasan",
+      "Husayn",
+      "Ibrahim",
+      "Isma'il",
+      "Kujuk",
+      "Muhammad",
+      "Newaya",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Yusuf"
+    ],
+    "female_names": [
+      "Fatima",
+      "Dilshad",
+      "Taydula",
+      "Nilufer",
+      "Khadijah"
+    ],
+    "house_names": [
+      "(not recorded)",
+      "Aydhab",
+      "Barawa",
+      "Berbera",
+      "Lalibela",
+      "Merca",
+      "Suakin",
+      "Tadjoura"
     ]
   },
   "silesian_german": {
@@ -15013,7 +18894,47 @@
   },
   "sinhalese": {
     "name": "Sinhalese",
-    "color": "#e8c070"
+    "color": "#e8c070",
+    "male_names": [
+      "Bhuvanaikabahu",
+      "Parakramabahu",
+      "Vijayabahu",
+      "Muhammad",
+      "Bhanu",
+      "Narasimha",
+      "Prithvi",
+      "Ahmed",
+      "Omar",
+      "Hammir",
+      "Jat",
+      "Punya",
+      "Udayanadeva",
+      "Annamaraja",
+      "Dinabandhu",
+      "Jalal al-Din",
+      "Mokhdaji"
+    ],
+    "female_names": [
+      "Khadijah",
+      "Kota",
+      "Atula",
+      "Mway",
+      "Sanda",
+      "Saw",
+      "Tala"
+    ],
+    "house_names": [
+      "Siri Sanga Bo",
+      "Yapahuwa",
+      "Beruwala",
+      "Chilaw",
+      "Colombo",
+      "Dondra",
+      "Galle",
+      "Kurunegala",
+      "Negombo",
+      "Weligama"
+    ]
   },
   "slovak": {
     "name": "Slovak",
@@ -15144,8 +19065,8 @@
     "name": "Somali",
     "color": "#a89068",
     "male_names": [
-      "Afar",
       "Abu Bakr",
+      "Afar",
       "Ahmad",
       "Amda",
       "Anuk",
@@ -15171,8 +19092,11 @@
     ],
     "house_names": [
       "Berbera",
+      "(not recorded)",
       "Aydhab",
+      "Barawa",
       "Lalibela",
+      "Merca",
       "Suakin",
       "Tadjoura"
     ]
@@ -15232,6 +19156,10 @@
     "house_names": [
       "Kukiya"
     ]
+  },
+  "songye": {
+    "name": "Songye",
+    "color": "#79a152"
   },
   "soninke": {
     "name": "Soninke",
@@ -15341,6 +19269,26 @@
       "Gostyń",
       "Grójec"
     ]
+  },
+  "sotho_tswana": {
+    "name": "Sotho-Tswana",
+    "color": "#6c8e4f"
+  },
+  "south_cameroon": {
+    "name": "Southern Cameroon forest peoples",
+    "color": "#5d9965"
+  },
+  "southeast_maluku": {
+    "name": "Kei, Aru and Tanimbar islanders",
+    "color": "#e88440"
+  },
+  "southern_highlands": {
+    "name": "Peoples of the southern highlands (Hehe, Bena, Safwa, Fipa)",
+    "color": "#67a1a3"
+  },
+  "subanen": {
+    "name": "Subanen",
+    "color": "#2a6894"
   },
   "sudani_arab": {
     "name": "Sudanese Arab (Juhayna)",
@@ -15527,6 +19475,61 @@
       "Msila"
     ]
   },
+  "sumbanese": {
+    "name": "Sumbanese",
+    "color": "#b8806e"
+  },
+  "sumbawan": {
+    "name": "Sumbawan (Samawa)",
+    "color": "#b884c8"
+  },
+  "sundanese": {
+    "name": "Sundanese",
+    "color": "#8e44ad",
+    "male_names": [
+      "Prabu",
+      "Ragamulya",
+      "Cakradhara",
+      "Hayam",
+      "Chế",
+      "Trà",
+      "Sri"
+    ],
+    "female_names": [
+      "Dyah",
+      "Gayatri",
+      "Kudamerta"
+    ],
+    "house_names": [
+      "Sunda-Galuh",
+      "Banten Girang",
+      "Kawali",
+      "Pakuan",
+      "Sunda Kalapa",
+      "Rajasa",
+      "Balambangan",
+      "Canggu",
+      "Daha",
+      "Gresik",
+      "Hujung Galuh",
+      "Kahuripan",
+      "Lamajang",
+      "Lasem",
+      "Matahun",
+      "Pajang",
+      "Palah",
+      "Pasuruan",
+      "Sumenep",
+      "Tuban",
+      "Tumapel",
+      "Wengker",
+      "Wurawan"
+    ]
+  },
+  "surma": {
+    "name": "Surmic peoples (Majang, Mursi, Bodi)",
+    "color": "#a08865"
+  },
   "svan": {
     "name": "Svan",
     "color": "#d1a55e",
@@ -15675,6 +19678,77 @@
       "Wimpfen",
       "Öhringen",
       "Überlingen"
+    ]
+  },
+  "swahili": {
+    "name": "Swahili",
+    "color": "#52b3a9",
+    "male_names": [
+      "Sulayman",
+      "Talut",
+      "Dawud",
+      "Husayn",
+      "Ibrahim",
+      "Abu Bakr",
+      "Hasan",
+      "Muhammad",
+      "Yusuf",
+      "Hajji",
+      "Ahmad",
+      "Anuk",
+      "Isma'il",
+      "Kujuk",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Abu Abd",
+      "Changshi",
+      "Yesun",
+      "Abu Inan",
+      "Abu Ishaq",
+      "Abu Malik",
+      "Abu Salim",
+      "Abu Umar",
+      "Abu al-Fadl",
+      "Abu al-Hasan",
+      "Abu Hafs",
+      "Abu Zakariya",
+      "Abu l-Abbas",
+      "Mehmed",
+      "Suleyman",
+      "Ahmed",
+      "Ali",
+      "Eretna",
+      "Musa",
+      "Orhan",
+      "Jani",
+      "Mas'ud",
+      "Murad"
+    ],
+    "female_names": [
+      "Fatima",
+      "Dilshad",
+      "Taydula",
+      "Nilufer",
+      "Khadijah"
+    ],
+    "house_names": [
+      "Mahdali",
+      "Gedi",
+      "Kaole",
+      "Kisimani Mafia",
+      "Kizimkazi",
+      "Lamu",
+      "Malindi",
+      "Manda",
+      "Mombasa",
+      "Mtambwe Mkuu",
+      "Pate",
+      "Ras Mkumbuu",
+      "Shanga",
+      "Sofala",
+      "Tongoni",
+      "Ungwana"
     ]
   },
   "swedish": {
@@ -15867,6 +19941,57 @@
       "Óbuda"
     ]
   },
+  "tagalog": {
+    "name": "Tagalog",
+    "color": "#2874a6"
+  },
+  "tai_lue": {
+    "name": "Tai Lu and Tai Khun",
+    "color": "#dcc060"
+  },
+  "tai_yuan": {
+    "name": "Tai Yuan (Lan Na)",
+    "color": "#e8c040",
+    "male_names": [
+      "Kham",
+      "Pha",
+      "Kan",
+      "Khamlue",
+      "Phanong",
+      "Trần",
+      "Khun",
+      "Li",
+      "Ngua",
+      "Phagna",
+      "Phraya",
+      "Ramathibodi",
+      "Si",
+      "Xa",
+      "Sukhrangpha",
+      "Sutupha"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Sanda",
+      "Saw",
+      "Tala"
+    ],
+    "house_names": [
+      "Mangrai",
+      "Ngam Mueang's line",
+      "Phukha line",
+      "Chiang Rai",
+      "Chiang Saen",
+      "Fang",
+      "Khelang Nakhon",
+      "Lamphun",
+      "Phayao",
+      "Phrae",
+      "Pua",
+      "Tak"
+    ]
+  },
   "tajik": {
     "name": "Tajik",
     "color": "#6490c8",
@@ -15939,7 +20064,90 @@
   },
   "tamang": {
     "name": "Tamang",
-    "color": "#9878b8"
+    "color": "#9878b8",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Nuwakot",
+      "Myinsaing",
+      "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
+      "Chutia",
+      "Dimasa",
+      "Duan of Dali",
+      "Malla",
+      "Nasu Yi of Mu'ege",
+      "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Tripura",
+      "Anning",
+      "Baixing",
+      "Banepa",
+      "Baoshan",
+      "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
+      "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
+      "Kailashahar",
+      "Kangla",
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile"
+    ]
   },
   "tamazight": {
     "name": "Sanhaja Berber (Middle Atlas)",
@@ -16048,8 +20256,8 @@
     ]
   },
   "tamil": {
-    "name": "Tamil",
-    "color": "#8a5aa0",
+    "name": "Tamil (Chola-country merchants)",
+    "color": "#a05a30",
     "male_names": [
       "Rajanarayana",
       "Venrumankonda",
@@ -16116,6 +20324,10 @@
       "Vavuniya"
     ]
   },
+  "tamna": {
+    "name": "Tamna (Jeju islanders)",
+    "color": "#4f8fd1"
+  },
   "tangut": {
     "name": "Tangut",
     "color": "#a08068"
@@ -16161,9 +20373,9 @@
       "Eretna",
       "Musa",
       "Orhan",
+      "Sulayman",
       "Mas'ud",
-      "Murad",
-      "Togha"
+      "Murad"
     ],
     "female_names": [
       "Taydula",
@@ -16190,6 +20402,18 @@
       "Sygnak",
       "Ukek"
     ]
+  },
+  "tausug": {
+    "name": "Tausug",
+    "color": "#1f618d"
+  },
+  "tay": {
+    "name": "Tày and Nùng",
+    "color": "#d4a017"
+  },
+  "teke": {
+    "name": "Teke (Tio)",
+    "color": "#659f67"
   },
   "telugu": {
     "name": "Telugu",
@@ -16263,6 +20487,22 @@
       "Tirupati",
       "Vemulawada"
     ]
+  },
+  "temne": {
+    "name": "Temne",
+    "color": "#bb825f"
+  },
+  "ternatan": {
+    "name": "Ternatan and Tidorese",
+    "color": "#d35400"
+  },
+  "tetum": {
+    "name": "Tetum, Bunak and the peoples of eastern Timor",
+    "color": "#98604e"
+  },
+  "thagicu": {
+    "name": "Thagicu (Kikuyu, Embu, Meru and Kamba ancestors)",
+    "color": "#75bda9"
   },
   "tharu": {
     "name": "Tharu",
@@ -16459,9 +20699,9 @@
       "Eretna",
       "Musa",
       "Orhan",
+      "Sulayman",
       "Jani",
-      "Mas'ud",
-      "Murad"
+      "Mas'ud"
     ],
     "female_names": [
       "Fatima",
@@ -16478,9 +20718,16 @@
       "Aksum",
       "Debarwa",
       "Enderta",
+      "Harar plateau",
+      "Ifat towns",
+      "Tegulet",
       "Walale",
       "Zeila"
     ]
+  },
+  "tiv": {
+    "name": "Tiv",
+    "color": "#b0814d"
   },
   "tod": {
     "name": "Western Tibetan (Ngari, To)",
@@ -16580,6 +20827,18 @@
       "Barkur",
       "Belgaum"
     ]
+  },
+  "tolaki": {
+    "name": "Tolaki and Mekongga",
+    "color": "#2ab090"
+  },
+  "tonga": {
+    "name": "Tonga, Ila and Lenje",
+    "color": "#6a9155"
+  },
+  "toraja": {
+    "name": "Toraja",
+    "color": "#1a9a80"
   },
   "toucouleur": {
     "name": "Haalpulaar (Takrur)",
@@ -16874,40 +21133,24 @@
     "name": "Tripuri (Kokborok)",
     "color": "#7070a0",
     "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
       "Jayari",
       "Telheiba",
-      "Ballappa",
-      "Vira",
-      "Virupaksha",
-      "Bhanu",
-      "Narasimha",
-      "Kapaya",
-      "Rajanarayana",
-      "Venrumankonda",
-      "Bukka",
-      "Harihara",
-      "Kampana",
-      "Marappa",
-      "Muddappa",
-      "Muhammad",
-      "Prithvi",
-      "Anavota",
-      "Prolaya",
-      "Anapota",
-      "Gunabhushana",
-      "Hammir",
-      "Jat",
-      "Mada",
-      "Martanda",
-      "Punya",
-      "Singama",
-      "Udayanadeva",
-      "Annamaraja",
-      "Dinabandhu",
-      "Jalal al-Din",
-      "Mokhdaji"
+      "Kayin"
     ],
     "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
       "Devaladevi",
       "Chikkayi-tayi",
       "Kota"
@@ -16916,19 +21159,68 @@
       "Tripura",
       "Kailashahar",
       "Rangamati",
+      "Myinsaing",
       "Dolakha",
+      "Launggyet",
+      "Pagan",
+      "A of Lijiang",
       "Chutia",
       "Dimasa",
+      "Duan of Dali",
       "Malla",
+      "Nasu Yi of Mu'ege",
       "Ningthouja",
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Toungoo chiefs",
+      "Anning",
+      "Baixing",
       "Banepa",
+      "Baoshan",
       "Bhaktapur",
+      "Chenggong",
+      "Chengjiang",
+      "Dayao",
+      "Dechang",
+      "Dengchuan",
       "Dimapur",
+      "Dingyuan",
+      "Dongchuan",
+      "Enshi",
+      "Eryuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Heqing",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jianchuan",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Jinning",
+      "Jujin",
       "Kangla",
-      "Nuwakot",
-      "Patan",
-      "Sadiya"
+      "Lijiang",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Meiktila",
+      "Menghua",
+      "Mengzi",
+      "Mile"
     ]
+  },
+  "tsonga": {
+    "name": "Tsonga and Ronga",
+    "color": "#76a84f"
   },
   "tuareg": {
     "name": "Tuareg",
@@ -17040,6 +21332,40 @@
     "name": "Tubu (Teda and Daza)",
     "color": "#a07a60"
   },
+  "tujia": {
+    "name": "Tujia (Bizika)",
+    "color": "#a07a50",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Peng of Yongshun",
+      "Tian of Sizhou",
+      "Enshi",
+      "Pengshui",
+      "Sizhou",
+      "Yongshun",
+      "Yongshunbaojingnanwei"
+    ]
+  },
   "tulu": {
     "name": "Tulu",
     "color": "#a87090",
@@ -17135,6 +21461,10 @@
       "Banavasi"
     ]
   },
+  "tumbuka": {
+    "name": "Tumbuka",
+    "color": "#8fb571"
+  },
   "turcoman": {
     "name": "Turcoman",
     "color": "#4c9a78",
@@ -17157,8 +21487,8 @@
     ],
     "female_names": [
       "Dilshad",
-      "Fatima",
       "Taydula",
+      "Fatima",
       "Nilufer",
       "Khadijah"
     ],
@@ -17181,6 +21511,7 @@
       "Emil",
       "Guma",
       "Ili-Baliq",
+      "Isaccea",
       "Karakash",
       "Karashahr",
       "Karghalik",
@@ -17196,6 +21527,7 @@
       "Qianqianzhou",
       "Qomul",
       "Sayram",
+      "Suzhou",
       "Talkhiz",
       "Taraz",
       "Toksun",
@@ -17211,6 +21543,9 @@
     "male_names": [
       "Changshi",
       "Yesun",
+      "Jani",
+      "Tini",
+      "Özbeg",
       "Hajji",
       "Hasan",
       "Togha",
@@ -17228,9 +21563,9 @@
       "Yusuf"
     ],
     "female_names": [
+      "Taydula",
       "Dilshad",
       "Fatima",
-      "Taydula",
       "Nilufer",
       "Khadijah"
     ],
@@ -17454,7 +21789,78 @@
   },
   "tuvan": {
     "name": "Tuba and the Sayan forest peoples (Urianghai)",
-    "color": "#7aa49a"
+    "color": "#7aa49a",
+    "male_names": [
+      "Changshi",
+      "Yesun",
+      "Jani",
+      "Tini",
+      "Özbeg",
+      "Hajji",
+      "Hasan",
+      "Togha",
+      "Abu Bakr",
+      "Ahmad",
+      "Anuk",
+      "Husayn",
+      "Ibrahim",
+      "Isma'il",
+      "Kujuk",
+      "Muhammad",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Yusuf"
+    ],
+    "female_names": [
+      "Taydula",
+      "Dilshad",
+      "Bayan"
+    ],
+    "house_names": [
+      "Qianqianzhou",
+      "Chagatayid",
+      "Aksu",
+      "Almatu",
+      "Andkhoy",
+      "Artush",
+      "Bai",
+      "Beshbaliq",
+      "Bugur",
+      "Changbaliq",
+      "Charchan",
+      "Elbistan",
+      "Emil",
+      "Ercis",
+      "Guma",
+      "Ili-Baliq",
+      "Isaccea",
+      "Karakash",
+      "Karashahr",
+      "Karghalik",
+      "Keriya",
+      "Kirkuk",
+      "Korla",
+      "Kucha",
+      "Lop",
+      "Lukchun",
+      "Maras",
+      "Olon Sume",
+      "Pichan",
+      "Qarshi",
+      "Qayaliq",
+      "Qomul",
+      "Samsun",
+      "Sayram",
+      "Suzhou",
+      "Talkhiz",
+      "Taraz",
+      "Toksun",
+      "Turfan",
+      "Uch",
+      "Uzgend",
+      "Yengi Hisar"
+    ]
   },
   "tyrolean": {
     "name": "Tyrolean",
@@ -17595,6 +22001,10 @@
       "Zwickau"
     ]
   },
+  "urhobo": {
+    "name": "Urhobo and Isoko",
+    "color": "#bb7398"
+  },
   "uyghur": {
     "name": "Uyghur (Turfan, Qomul and Kucha)",
     "color": "#4e9472"
@@ -17602,6 +22012,10 @@
   "vainakh": {
     "name": "Vainakh",
     "color": "#5e9dd1"
+  },
+  "venda": {
+    "name": "Venda ancestors",
+    "color": "#81bc5e"
   },
   "venetian": {
     "name": "Venetian",
@@ -17728,6 +22142,14 @@
       "Ulvila",
       "Viipuri"
     ]
+  },
+  "viet": {
+    "name": "Việt (Kinh)",
+    "color": "#c0392b"
+  },
+  "visayan": {
+    "name": "Visayan",
+    "color": "#4ca4d6"
   },
   "vivaro_alpine": {
     "name": "Vivaro-Alpine Occitan",
@@ -17915,6 +22337,10 @@
       "Visé"
     ]
   },
+  "wayao": {
+    "name": "Yao (Wayao)",
+    "color": "#53af90"
+  },
   "welsh": {
     "name": "Welsh",
     "color": "#cc7059",
@@ -18092,9 +22518,37 @@
       "Wiedenbrück"
     ]
   },
+  "wolaita": {
+    "name": "Wolaita, Gamo, Dawro and Yem",
+    "color": "#6346ac"
+  },
   "wolof": {
     "name": "Wolof",
     "color": "#c88a40"
+  },
+  "wu": {
+    "name": "Northern Wu (Taihu and Hangzhou speech)",
+    "color": "#e05050"
+  },
+  "wu_south": {
+    "name": "Southern Wu (Wuzhou, Taizhou, Wenzhou, Chuzhou, Quzhou)",
+    "color": "#e06058"
+  },
+  "xiang": {
+    "name": "Xiang (Hunan speech)",
+    "color": "#c86858"
+  },
+  "yaka_pende": {
+    "name": "Yaka, Pende, Mbala and Mbun",
+    "color": "#71b090"
+  },
+  "yan": {
+    "name": "Yan-Ji (Hebei and Dadu speech)",
+    "color": "#c84040"
+  },
+  "yao": {
+    "name": "Yao (Mien)",
+    "color": "#6a9048"
   },
   "yemeni": {
     "name": "Yemeni Arab",
@@ -18135,11 +22589,11 @@
       "Eretna",
       "Musa",
       "Orhan",
+      "Sulayman",
       "Jani",
       "Mas'ud",
       "Murad",
-      "Tini",
-      "Togha"
+      "Tini"
     ],
     "female_names": [
       "Fatima",
@@ -18164,6 +22618,85 @@
       "Rada'",
       "Sa'da"
     ]
+  },
+  "yi": {
+    "name": "Yi (Luoluo, Nasu and Nuosu; the Wuman of Yunnan)",
+    "color": "#9a7040",
+    "male_names": [
+      "Nawrahta",
+      "Duan",
+      "Tarabya",
+      "Kyaswa",
+      "Kyawswa",
+      "Sithu",
+      "Thihapate",
+      "Uzana",
+      "Min",
+      "Shwetaungtet",
+      "Jayari",
+      "Telheiba",
+      "Kayin"
+    ],
+    "female_names": [
+      "Atula",
+      "Mway",
+      "Saw",
+      "Devaladevi"
+    ],
+    "house_names": [
+      "Nasu Yi of Mu'ege",
+      "Chengjiang",
+      "Dechang",
+      "Dingyuan",
+      "Dongchuan",
+      "Fanghua",
+      "Guangtong",
+      "Guangxi",
+      "Hexi",
+      "Huichuan",
+      "Jianchang",
+      "Jiangchuan",
+      "Jiangzhou",
+      "Jianshui",
+      "Lin'an",
+      "Lixi",
+      "Lizhou",
+      "Lu'nan",
+      "Lugu",
+      "Luliang",
+      "Luquan",
+      "Mahu",
+      "Malong",
+      "Menghua",
+      "Mengzi",
+      "Mile",
+      "Mu'ege",
+      "Ningzhou",
+      "Pu'an",
+      "Qujing",
+      "Rende",
+      "Shiping",
+      "Shizong",
+      "Songming",
+      "Weichu",
+      "Wuding",
+      "Wumeng",
+      "Wusa",
+      "Xi'e",
+      "Xinxing",
+      "Yangzong",
+      "Yuezhou",
+      "Zhanyi",
+      "Zhennan"
+    ]
+  },
+  "yoruba": {
+    "name": "Yoruba",
+    "color": "#9f5e7d"
+  },
+  "yue": {
+    "name": "Yue (Cantonese)",
+    "color": "#e89070"
   },
   "yukaghir": {
     "name": "Yukaghir",
@@ -18323,5 +22856,17 @@
       "Tiaret",
       "Timimoun"
     ]
+  },
+  "zhongyuan": {
+    "name": "Central Plains (Henan speech)",
+    "color": "#d04838"
+  },
+  "zhuang": {
+    "name": "Zhuang (Northern and Central Tai of Guangxi and Guangnan)",
+    "color": "#c8b048"
+  },
+  "zigua_zaramo": {
+    "name": "Zigua, Luguru and Zaramo",
+    "color": "#5c9393"
   }
 }

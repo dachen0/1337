@@ -56,6 +56,19 @@
       "since": "1335.1.1"
     },
     {
+      "id": "china:guangxi_yao_rising",
+      "name": "The Guangxi Yao rising",
+      "attackers": [
+        "YAO"
+      ],
+      "defenders": [
+        "YUA"
+      ],
+      "aim": "independence",
+      "aim_provinces": [],
+      "since": "1333.12.1"
+    },
+    {
       "id": "east:albanian_revolt",
       "name": "Albanian revolt in the Berat and Kanina hills",
       "attackers": [
@@ -93,6 +106,32 @@
       "aim": "conquest",
       "aim_provinces": [],
       "since": "1335.1.1"
+    },
+    {
+      "id": "northeast:war_of_the_courts",
+      "name": "The war of the two courts (Nanbokuch\u014D)",
+      "attackers": [
+        "ASH"
+      ],
+      "defenders": [
+        "YOS"
+      ],
+      "aim": "conquest",
+      "aim_provinces": [],
+      "since": "1335.12.1"
+    },
+    {
+      "id": "seasia:daiviet_nguu_hong",
+      "name": "\u0110\u1EA1i Vi\u1EC7t against Ng\u01B0u H\u1ED1ng",
+      "attackers": [
+        "DAI"
+      ],
+      "defenders": [
+        "NGH"
+      ],
+      "aim": "conquest",
+      "aim_provinces": [],
+      "since": "1329.1.1"
     },
     {
       "id": "south:siege_tlemcen",
@@ -180,6 +219,16 @@
   ],
   "homages": [
     {
+      "overlord": "ETH",
+      "subject": "HAD",
+      "since": "1320.1.1"
+    },
+    {
+      "overlord": "ETH",
+      "subject": "BLI",
+      "since": "1332.1.1"
+    },
+    {
       "overlord": "ARA",
       "subject": "ARB",
       "since": "1323.1.1"
@@ -193,6 +242,41 @@
       "overlord": "FRA",
       "subject": "BAR",
       "since": "1301.6.4"
+    },
+    {
+      "overlord": "YUA",
+      "subject": "DLI",
+      "since": "1254.1.1"
+    },
+    {
+      "overlord": "YUA",
+      "subject": "BOZ",
+      "since": "1277.1.1"
+    },
+    {
+      "overlord": "YUA",
+      "subject": "SXI",
+      "since": "1283.1.1"
+    },
+    {
+      "overlord": "YUA",
+      "subject": "SIZ",
+      "since": "1276.1.1"
+    },
+    {
+      "overlord": "YUA",
+      "subject": "YSH",
+      "since": "1276.1.1"
+    },
+    {
+      "overlord": "YUA",
+      "subject": "LJG",
+      "since": "1253.1.1"
+    },
+    {
+      "overlord": "YUA",
+      "subject": "GRY",
+      "since": "1259.1.1"
     },
     {
       "overlord": "BOH",
@@ -335,6 +419,51 @@
       "since": "1100.1.1"
     },
     {
+      "overlord": "YUA",
+      "subject": "SAK",
+      "since": "1264.1.1"
+    },
+    {
+      "overlord": "YUA",
+      "subject": "OIR",
+      "since": "1208.1.1"
+    },
+    {
+      "overlord": "YUA",
+      "subject": "MMO",
+      "since": "1330.1.1"
+    },
+    {
+      "overlord": "YUA",
+      "subject": "SPN",
+      "since": "1296.1.1"
+    },
+    {
+      "overlord": "MMO",
+      "subject": "HSW",
+      "since": "1336.1.1"
+    },
+    {
+      "overlord": "MMO",
+      "subject": "MMT",
+      "since": "1336.1.1"
+    },
+    {
+      "overlord": "PIN",
+      "subject": "PYI",
+      "since": "1313.1.1"
+    },
+    {
+      "overlord": "LNA",
+      "subject": "KTU",
+      "since": "1300.1.1"
+    },
+    {
+      "overlord": "MJP",
+      "subject": "MLY",
+      "since": "1286.1.1"
+    },
+    {
       "overlord": "MAM",
       "subject": "ARM",
       "since": "1323.1.1"
@@ -448,6 +577,30 @@
   ],
   "tributes": [
     {
+      "payer": "DAW",
+      "receiver": "ETH",
+      "share": 0.1,
+      "since": "1332.1.1"
+    },
+    {
+      "payer": "SHK",
+      "receiver": "ETH",
+      "share": 0.1,
+      "since": "1332.1.1"
+    },
+    {
+      "payer": "BNN",
+      "receiver": "IFE",
+      "share": 0.1,
+      "since": ""
+    },
+    {
+      "payer": "PIN",
+      "receiver": "YUA",
+      "share": 0.1,
+      "since": "1303.1.1"
+    },
+    {
       "payer": "BYZ",
       "receiver": "OTT",
       "share": 0.1,
@@ -490,6 +643,12 @@
       "since": "1300.1.1"
     },
     {
+      "payer": "KRG",
+      "receiver": "YUA",
+      "share": 0.1,
+      "since": "1207.1.1"
+    },
+    {
       "payer": "GUG",
       "receiver": "SAK",
       "share": 0.1,
@@ -502,6 +661,84 @@
       "since": "1250.1.1"
     },
     {
+      "payer": "CHA",
+      "receiver": "YUA",
+      "share": 0.1,
+      "since": "1304.1.1"
+    },
+    {
+      "payer": "JLM",
+      "receiver": "YUA",
+      "share": 0.1,
+      "since": "1264.1.1"
+    },
+    {
+      "payer": "GWE",
+      "receiver": "YUA",
+      "share": 0.1,
+      "since": "1308.1.1"
+    },
+    {
+      "payer": "WZE",
+      "receiver": "YUA",
+      "share": 0.1,
+      "since": "1233.1.1"
+    },
+    {
+      "payer": "DAI",
+      "receiver": "YUA",
+      "share": 0.1,
+      "since": "1288.1.1"
+    },
+    {
+      "payer": "CMP",
+      "receiver": "YUA",
+      "share": 0.1,
+      "since": "1285.1.1"
+    },
+    {
+      "payer": "KHM",
+      "receiver": "YUA",
+      "share": 0.1,
+      "since": "1285.1.1"
+    },
+    {
+      "payer": "SUK",
+      "receiver": "YUA",
+      "share": 0.1,
+      "since": "1292.1.1"
+    },
+    {
+      "payer": "LAV",
+      "receiver": "YUA",
+      "share": 0.1,
+      "since": "1289.1.1"
+    },
+    {
+      "payer": "LNA",
+      "receiver": "YUA",
+      "share": 0.1,
+      "since": "1312.1.1"
+    },
+    {
+      "payer": "TMS",
+      "receiver": "YUA",
+      "share": 0.1,
+      "since": "1325.1.1"
+    },
+    {
+      "payer": "TGO",
+      "receiver": "PIN",
+      "share": 0.1,
+      "since": "1325.1.1"
+    },
+    {
+      "payer": "PHN",
+      "receiver": "DAI",
+      "share": 0.1,
+      "since": "1300.1.1"
+    },
+    {
       "payer": "BYZ",
       "receiver": "GRM",
       "share": 0.1,
@@ -509,6 +746,12 @@
     }
   ],
   "alliances": [
+    {
+      "a": "MPK",
+      "b": "MBT",
+      "kind": "defensive",
+      "since": ""
+    },
     {
       "a": "MEC",
       "b": "SWE",
@@ -600,6 +843,48 @@
       "since": "1336.1.1"
     },
     {
+      "a": "TER",
+      "b": "JAI",
+      "kind": "defensive",
+      "since": "1322.1.1"
+    },
+    {
+      "a": "TER",
+      "b": "TID",
+      "kind": "defensive",
+      "since": "1322.1.1"
+    },
+    {
+      "a": "TER",
+      "b": "BAC",
+      "kind": "defensive",
+      "since": "1322.1.1"
+    },
+    {
+      "a": "JAI",
+      "b": "TID",
+      "kind": "defensive",
+      "since": "1322.1.1"
+    },
+    {
+      "a": "JAI",
+      "b": "BAC",
+      "kind": "defensive",
+      "since": "1322.1.1"
+    },
+    {
+      "a": "TID",
+      "b": "BAC",
+      "kind": "defensive",
+      "since": "1322.1.1"
+    },
+    {
+      "a": "NAN",
+      "b": "LNA",
+      "kind": "defensive",
+      "since": "1330.1.1"
+    },
+    {
       "a": "MAR",
       "b": "HAF",
       "kind": "defensive",
@@ -679,6 +964,11 @@
       "until": "1339.1.1"
     },
     {
+      "a": "HAN",
+      "b": "SUK",
+      "until": "1339.1.1"
+    },
+    {
       "a": "MAM",
       "b": "JAL",
       "until": "1339.1.1"
@@ -740,6 +1030,12 @@
     }
   ],
   "claims": [
+    {
+      "claimant": "ETH",
+      "holder": "ADL",
+      "provinces": [],
+      "since": "1332.1.1"
+    },
     {
       "claimant": "DEN",
       "holder": "SWE",
@@ -847,6 +1143,126 @@
       "holder": "KNG",
       "provinces": [],
       "since": "1337.1.1"
+    },
+    {
+      "claimant": "YUA",
+      "holder": "CHA",
+      "provinces": [],
+      "since": "1283.1.1"
+    },
+    {
+      "claimant": "GRY",
+      "holder": "YUA",
+      "provinces": [],
+      "since": "1258.1.1"
+    },
+    {
+      "claimant": "DAI",
+      "holder": "CMP",
+      "provinces": [],
+      "since": "1318.1.1"
+    },
+    {
+      "claimant": "SUK",
+      "holder": "HAN",
+      "provinces": [],
+      "since": "1330.1.1"
+    },
+    {
+      "claimant": "MJP",
+      "holder": "TJP",
+      "provinces": [],
+      "since": "1334.1.1"
+    },
+    {
+      "claimant": "MJP",
+      "holder": "ARU",
+      "provinces": [],
+      "since": "1334.1.1"
+    },
+    {
+      "claimant": "MJP",
+      "holder": "PHG",
+      "provinces": [],
+      "since": "1334.1.1"
+    },
+    {
+      "claimant": "MJP",
+      "holder": "DMP",
+      "provinces": [],
+      "since": "1334.1.1"
+    },
+    {
+      "claimant": "MJP",
+      "holder": "BLN",
+      "provinces": [],
+      "since": "1334.1.1"
+    },
+    {
+      "claimant": "MJP",
+      "holder": "SUN",
+      "provinces": [],
+      "since": "1334.1.1"
+    },
+    {
+      "claimant": "MJP",
+      "holder": "PLM",
+      "provinces": [],
+      "since": "1334.1.1"
+    },
+    {
+      "claimant": "MJP",
+      "holder": "TMS",
+      "provinces": [],
+      "since": "1334.1.1"
+    },
+    {
+      "claimant": "SUK",
+      "holder": "TMS",
+      "provinces": [],
+      "since": "1290.1.1"
+    },
+    {
+      "claimant": "SUK",
+      "holder": "PHG",
+      "provinces": [],
+      "since": "1290.1.1"
+    },
+    {
+      "claimant": "LIG",
+      "holder": "LGK",
+      "provinces": [],
+      "since": ""
+    },
+    {
+      "claimant": "LIG",
+      "holder": "KED",
+      "provinces": [],
+      "since": ""
+    },
+    {
+      "claimant": "LIG",
+      "holder": "KEL",
+      "provinces": [],
+      "since": ""
+    },
+    {
+      "claimant": "LIG",
+      "holder": "PHG",
+      "provinces": [],
+      "since": ""
+    },
+    {
+      "claimant": "PIN",
+      "holder": "ARK",
+      "provinces": [],
+      "since": "1334.1.1"
+    },
+    {
+      "claimant": "LNA",
+      "holder": "PHY",
+      "provinces": [],
+      "since": "1330.1.1"
     },
     {
       "claimant": "MAR",
