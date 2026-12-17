@@ -294,6 +294,7 @@ public sealed partial class Simulation
         // A member leaving a suspended war keeps its truces with the other side, as truces sworn at a peace.
         foreach (var t in State.Truces) if (t.WarId == w.Id && (t.A == c || t.B == c)) t.WarId = -1;
         WarsChanged();
+        WarRateEnds(c); // the war rate of dues ends with the realm's last war (RealmLoyalty.cs)
         if (w.Attackers.Count == 0 || w.Defenders.Count == 0) EndWar(w, WarResult.Ended, 0);
     }
 
@@ -302,6 +303,7 @@ public sealed partial class Simulation
     {
         if (!State.Wars.Remove(w) && !Dip.Suspended.Remove(w)) return;
         WarsChanged();
+        foreach (int x in w.Attackers.Concat(w.Defenders).ToList()) WarRateEnds(x); // the war rate ends with the last war (RealmLoyalty.cs)
         State.Offers.RemoveAll(o => o.WarId == w.Id);
         Dip.Calls.RemoveAll(x => x.WarId == w.Id);
         Dip.Proposals.RemoveAll(x => x.WarId == w.Id);

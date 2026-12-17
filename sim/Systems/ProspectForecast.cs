@@ -636,7 +636,7 @@ public sealed partial class Simulation
                 {
                     var lost = l.Privileges.Except(rt.Privileges).ToList();
                     pr.Fact(Q, $"{LordName(l)} comes over with its land (its seat is ceded): it owes {owed:P1} of its take at {l.Compliance:P0} compliance (its present compliance carried over)"
-                               + (lost.Count > 0 ? $"; ChangeLiege replaces its privileges ({string.Join(", ", lost)}) with the {rt.Name} ones" : ""),
+                               + (lost.Count > 0 ? $"; on coming under our crown it loses the privileges our custom lacks ({string.Join(", ", lost.Select(PrivilegeName))}) and holds by the {rt.Name} custom" : ""),
                         pp.CrownShare, FactSource.Rule);
                     double terms = -10 + (house != null && house.Culture != takerCulture ? RR.OtherCulture : RR.SameCulture)
                                    + (house != null && house.Religion != takerReligion ? RR.OtherReligion : 0);
