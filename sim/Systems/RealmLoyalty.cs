@@ -306,6 +306,8 @@ public sealed partial class Simulation
         bool war = AtWarAny(c);
         bool before = cr.WarRate;
         if (!war) { cr.WarRate = false; cr.ConsentAsked = -1; return; }
+        // Where an assembly grants war taxes, its grants replace the war rate (Assemblies.cs); household realms keep it.
+        if (AssemblyOf(c) != null) { if (before) RealmVersion++; cr.WarRate = false; cr.ConsentAsked = -1; return; }
         if (cr.WarRate) WarDuesGrievance(c);
         if (!rt.WarTaxConsent) { cr.WarRate = true; return; }
         if (cr.ConsentAsked >= 0 && State.Day - cr.ConsentAsked < 365) return;

@@ -106,7 +106,9 @@ public static class RealmPanel
             Ui.Text("From the domain"), Ui.Text($"{Ui.F(crownIncome, 1)} / month", 0, null, "Rents and taxes from the crown's own land, as far as its grip reaches."),
             Ui.Text("Lords' dues"), Ui.Text($"{Ui.F(dues, 1)} / month", 0, null,
                 $"What the lords pay of what they owe: {Ui.Pct(rt.OwedShare)} of their take in peace" + (cr.WarRate ? $", {Ui.Pct(rt.WarOwedShare)} now (war rate)." : ".")),
-            Ui.Text("War rate"), Ui.Text(cr.WarRate ? "Collected" : "Not collected", 0, cr.WarRate ? Ui.Good : null, consent),
+            Ui.Text("War rate"), sim.AssemblyOf(country) is { } asm // assemblies (AssemblyUi.cs): grants replace the war rate
+                ? Ui.Text($"Grants of the {sim.KindOf(asm).Name}", 0, null, "War taxes are granted by the assembly (G); the lords owe the peace rate.")
+                : Ui.Text(cr.WarRate ? "Collected" : "Not collected", 0, cr.WarRate ? Ui.Good : null, consent),
             Ui.Text("Crown's levy"), Ui.Text($"{Ui.K(cr.Levy)} men", 0, null, "Men of the domain times the crown's grip there: what the crown can raise itself."),
             Ui.Text("Strength"), Ui.Text($"crown {Ui.K(crownStrength)} · lords {Ui.K(lordStrength)}", 0, null,
                 "The crown's armies and levy against the lords' retinues and levies. Lords weigh it before defying the crown, and it makes them more loyal.")));

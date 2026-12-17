@@ -1,0 +1,293 @@
+// Assemblies and consent to taxation (docs/design/assemblies.md, sim/Systems/Assemblies*.cs). Sections, merged by key
+// across files and mods:
+//   rules        the numbers of the system, each with its source
+//   kinds        assemblies by kind; a realm type names its kind (common/realm_types "assembly"), none for household realms
+//   forms        forms of a tax: which classes pay it, on their output or by head
+//   concessions  what the crown can grant the estates in return, the grievances each answers and what it costs
+//   grievances   what the estates complain of: whom it touches, how big, how long it lasts once its cause has gone
+// Research: docs/research/church_towns_estates.md part C (§10, modelling note 6) and docs/research/crown_finance.md.
+// [calc] is our arithmetic, [unverified] a number without a source, [estimate] a modelling choice.
+{
+  "rules": {
+    "enabled": true,                     // false: no assemblies; the realm's war rate of dues as before (saves unchanged)
+
+    // ---- the ask
+    "subsidy_share": 0.008,              // a standard subsidy: England's fifteenth and tenth of 1334, £38,000 (Unwin ed., Finance and Trade under
+                                         // Edward III, 1918, "The estate of merchants", british-history.ac.uk/node/26122: "the normal Parliamentary
+                                         // grant of direct taxation brought in £38,000", against ordinary revenue of about £30,000, Ramsay's estimate),
+                                         // against England's output of £4.7m (Broadberry et al. 2010): ≈ 0.8% of a year's output [calc]
+    "tenth_share": 0.1,                  // a clerical tenth: a tenth of the clergy's income (yield £16,000, 0.42 of a lay subsidy: church_towns_estates parameters)
+    "max_subsidies": 6,                  // the most asked at once (England granted up to three fifteenths and tenths in a session [unverified])
+    "max_tenths": 3,                     // "up to 3 in one grant" (church_towns_estates, modelling note 2)
+    "perpetual_subsidies": 0.5,          // a tax for ever, yearly, in subsidies (France's taille after 1439 [estimate of scale])
+
+    // ---- stances: each member's points, share granted = logistic(points / stance_scale) (structures.md §4)
+    "stance_scale": 3,                   // [estimate] so that a defensive war with no recent grant gets 0.8 or more and a lost war after two grants 0.5 or less (assemblies.md tests)
+    "refuse_below": 0.25,                // an answer under this is a refusal; grants run 0.45–1.0 of the request and refusal is rare (§10)
+    "full_above": 0.9,                   // granted in full
+    "condition_gain": 0.05,              // petitions add at least this share to the grant: the estates tie the grant to them ("on conditions")
+    "necessity_invaded": 6,              // "Our lands are invaded" (assemblies.md §3)
+    "necessity_attacked": 4,             // attacked but not yet invaded [estimate]
+    "necessity_own_lands": 2,            // a member whose own lands are occupied [estimate]
+    "necessity_no_war": -3,              // "No war" (assemblies.md §3)
+    "necessity_debts": 1,                // to pay debts the towns hold [estimate]
+    "necessity_ally": 1,                 // a war for an ally [estimate]
+    "just_cause": 1,                     // a claim of the crown's [estimate]
+    "unjust_war": -2,                    // a war without a cause [estimate]
+    "other_religion_enemy": 1,           // the clergy back a war on unbelievers [estimate]
+    "trade_war": -1,                     // the towns lose trade with the enemy [estimate]
+    "backing_scale": 0.1,                // a lord's backing of the war (−100..100, the realm's WarBacking) in points
+    "backing_cap": 6,
+    "knights_war": 1,                    // pay, plunder and ransom for the gentry [estimate]
+    "failure_per_loss": -1,              // "The last grant was wasted": −1 per province or battle lost since (§3)
+    "failure_cap": -5,
+    "failure_score": 10,                 // war score lost that counts as one lost battle [estimate]
+    "loyalty_divisor": 30,               // + loyalty / 30 (§3)
+    "contentment_scale": 6,              // estates without a loyalty: (mean satisfaction − 0.5) × this [estimate]
+    "standing_divisor": 10,              // the ruler's standing (the realm's ruler terms of loyalty) / this, for estates other than the lords
+    "burden_weight": 1,                  // − its share of the tax / its monthly income, in months (§3)
+    "hard_times": 0.3,                   // acceptance −0.3·M̄ in logits (structures.md §4); M̄ from hunger and dear food until pressures exist
+    "estates_collect": 1,                // "Our own receivers collect it" (state.md §3 gives +3 for a perpetual grant [estimate for one grant])
+    "perpetual_per_depth": -4,           // "A tax for ever frees the king from us" −4·d (state.md §3)
+    "grievance_depth_factor": 1,         // grievances weigh ×(1 + this·depth): a practised assembly refuses more readily over grievances (§7)
+
+    // ---- the session
+    "distant_days": 20,                  // members over 20 courier days away count half (§2)
+    "distant_weight": 0.5,
+    "riding_per_messenger_day": 1.46,    // members ride 24 km a day, messengers 35 (§5)
+    "attendance": 0.8,                   // the session opens when four fifths of the weight can arrive (§5)
+    "sitting_days_per_grievance": 4,     // sessions sat 20–40 days (§5; England about 47 sitting days a year, A9)
+    "hospitality_per_day": 0.004,        // the court stays near the assembly and pays its hospitality [estimate: a session costs a few days' revenue]
+    "petition_days": 60,                 // petitions not answered within two months lapse, refused [estimate]
+
+    // ---- collection
+    "efficiency_base": 0.6,              // efficiency 0.6 + 0.35·depth, × grip where royal receivers collect, × compliance where lords collect (§5);
+    "efficiency_depth": 0.35,            // the estates' receivers keep 0.40 − 0.35·d (state.md §0)
+    "without_consent_yield": 0.5,        // [unverified] placeholder: taxing without consent brings in half (decisions; on the recheck list)
+    "without_consent_loyalty": -10,      // "Taxed without consent" −10 × (1 + 2·depth) on every member (§6)
+    "without_consent_depth_factor": 2,
+    "without_consent_felt": 1.5,         // risings' "New tax" term ×1.5 (§6); the same weight on satisfaction
+    "without_consent_grievance": 3,      // the estates' grievance, × (1 + 2·depth) [estimate]
+    "broken_promise_loyalty": -15,       // "The king broke his word" −15, halving over 8 years (the realm's memory half-life) (§4)
+    "tax_satisfaction": 2,               // satisfaction lost per unit of a class's yearly income taken (2 subsidies ≈ 2% of income: −0.04) [estimate]
+    "tax_satisfaction_cap": 0.25,
+
+    // ---- depth: d += gain·u·(1 − d) − decay·d·(1 − u) yearly (structures.md §6)
+    "depth_gain": 0.08,
+    "depth_decay": 0.025,                // structures.md has 0.04; with grants the only use counted, 0.04 lapsed most estates within
+                                         // twenty years of peace, while France's general estates met about once a decade for 1340–1484
+                                         // without lapsing (§10): 0.025 keeps them at about 0.25 then [calibrated]
+    "use_per_decade": 5,                 // u = weighted grants in the last ten years / 5 (§7)
+    "use_estates": 1,                    // decisions: a grant collected by the assembly's own men deepens fully,
+    "use_crown": 0.5,                    // one handed to royal collectors by half,
+    "use_lords": 0.3,                    // lords collecting in their own lands less [estimate],
+    "use_no_grant": 0.1,                 // a meeting that hears redress and grants nothing by a tenth,
+    "use_levy": -1,                      // and each levy without consent takes one off (§7)
+    "regular_depth": 0.3,                // thresholds (structures.md §6): 0.3 regular, 0.6 "Holds the purse", below 0.15 "No longer summoned"
+    "purse_depth": 0.6,
+    "lapsed_depth": 0.15,
+    "reassess_depth": 0.5,               // a new assessment is accepted from 0.5 (§7)
+
+    // ---- credit (finance's loan rates)
+    "guarantee_discount": 0.04,          // debt the estates guarantee costs 0.04·d less (§7)
+    "refusal_premium": 0.02,             // "The estates refused" (§6) [estimate of size]
+    "refusal_premium_years": 2,
+    "levy_premium": 0.03,                // lenders after a levy without consent [estimate]
+    "levy_premium_years": 3,
+
+    // ---- the crown AI (§ AI)
+    "ai_chest_months": 6,                // asks when the war chest is under 6 months of war costs
+    "ai_debt_years": 2,                  // in peace, asks to pay debts over 2 years of revenue
+    "ai_debt_interest_share": 0.2,       // ...when interest takes a fifth of revenue
+    "ai_peace_ask_years": 3,
+    "ai_min_months_between": 4,
+    "ai_perpetual_war_months": 60,       // a crown at war five years in ten, invaded, asks for a tax for ever
+    "ai_perpetual_depth": 0.35,          // ...only where the assembly is shallow
+    "ai_levy_depth": 0.3,                // taxes without consent only when in straits and depth is under 0.3
+    "ai_repeat_after_refusal_months": 12,
+    "ai_refusal_cost": 0.5,              // a refused petition leaves a grievance: the AI counts it as half a month of revenue [estimate]
+    "household_grievance_above": 1.25,   // "The king does not live of his own" when the household costs this × ordinary revenue [estimate]
+
+    // ---- the record
+    "keep_votes": 2,
+    "keep_sessions": 12,
+    "keep_grants": 12,
+    "keep_petitions": 24
+  },
+
+  "kinds": {
+    "parliament": {
+      "name": "Parliament",
+      "description": "Lords, knights of the shire and burgesses; the clergy grant their own tenths in convocation. Taxes above the ordinary need its consent, and its own commissioners collect them on a frozen quota (England: 8.4 parliaments a decade in 1330–1449; church_towns_estates §10; state.md).",
+      "estates": { "lords": 0.3, "knights": 0.35, "towns": 0.35 },
+      "estate_names": { "lords": "Lords", "knights": "Knights of the shire", "towns": "Burgesses", "clergy": "Convocation" },
+      "rule": "weighted", "clergy_tenths": true, "collector": "estates",
+      "depth": 0.35, "custom": 1.5,
+      "notice_days": 40, "sitting_days_min": 20, "sitting_days_max": 40, "collection_months": 9
+    },
+    "estates_general": {
+      "name": "Estates General",
+      "description": "Clergy, nobles and the towns of the third estate; extraordinary aids need their consent, which royal receivers then collect (France: about one meeting a decade in 1340–1484, none 1484–1560 once the taille was permanent; §10).",
+      "estates": { "lords": 0.2, "knights": 0.13, "clergy": 0.33, "towns": 0.34 },
+      "estate_names": { "lords": "Great lords", "knights": "Lesser nobles", "clergy": "First estate", "towns": "Third estate" },
+      "rule": "majority", "clergy_tenths": true, "collector": "crown",
+      "depth": 0.25, "custom": 0.5,
+      "notice_days": 40, "sitting_days_min": 20, "sitting_days_max": 40, "collection_months": 12
+    },
+    "cortes": {
+      "name": "Cortes",
+      "description": "The towns' procuradores vote the servicios; nobles and clergy are exempt (Castile: about five a decade; 45–83% of the asked granted in 1406–08; §10). A variant set per polity.",
+      "estates": { "towns": 1.0 },
+      "estate_names": { "towns": "Procuradores of the towns" },
+      "rule": "weighted", "clergy_tenths": false, "collector": "estates",
+      "exempt": ["nobles", "clergy"], "lords_exempt": true,
+      "depth": 0.3, "custom": 1.0,
+      "notice_days": 40, "sitting_days_min": 20, "sitting_days_max": 40, "collection_months": 12
+    },
+    "diet": {
+      "name": "Diet",
+      "description": "Princes, lesser lords and free towns, each in their college; every college must agree, so grants are rare and small, and an elective crown sells privileges for them (the Empire's diet; Poland's sejm; §9–10).",
+      "estates": { "lords": 0.5, "knights": 0.2, "towns": 0.3 },
+      "estate_names": { "lords": "Princes", "knights": "Counts and knights", "towns": "Free towns" },
+      "rule": "all", "clergy_tenths": true, "collector": "lords", "privilege_sales": true,
+      "depth": 0.2, "custom": -1.0,
+      "notice_days": 40, "sitting_days_min": 20, "sitting_days_max": 30, "collection_months": 12
+    }
+  },
+
+  "forms": {
+    "movables": {
+      "name": "Subsidy on movables",
+      "description": "A fifteenth of movable goods in the country and a tenth in the towns, on a frozen quota (England 1334).",
+      "base": "output",
+      "classes": { "peasants": 1.0, "burghers": 1.5, "nobles": 0.5, "lords": 0.5 }
+    },
+    "poll": {
+      "name": "Poll tax",
+      "description": "So much a head on every lay adult, graded for the rich (England 1377–81): it falls on those not asked.",
+      "base": "heads",
+      "classes": { "peasants": 1.0, "burghers": 1.5, "nobles": 4.0 },
+      "felt": 1.5
+    },
+    "tenth": {
+      "name": "Clerical tenth",
+      "description": "A tenth of the clergy's income, granted by the clergy themselves.",
+      "base": "output", "clerical": true,
+      "classes": { "clergy": 1.0 }
+    }
+  },
+
+  "concessions": {
+    "sound_money": {
+      "name": "Sound money",
+      "description": "The crown promises not to alter the coin for five years.",
+      "effect": "promise", "years": 5, "broken_by": ["debase"],
+      "answers": ["bad_coin"], "estates": ["towns", "clergy"], "value": 0.5,
+      "ai_cost": 0.5, "cost": "No debasement for five years"
+    },
+    "confirm_charters": {
+      "name": "Confirm the charters",
+      "description": "The crown confirms the liberties of the realm: no lands seized without judgement for ten years.",
+      "effect": "promise", "years": 10, "broken_by": ["confiscate"],
+      "answers": ["seized_lands"], "estates": ["lords", "knights"], "value": 0.5,
+      "ai_cost": 0.5, "cost": "No confiscation for ten years"
+    },
+    "no_new_tax": {
+      "name": "No new tax for a year",
+      "description": "The crown promises to ask for nothing more, and to levy nothing, for a year (Castile 1407: a promise then broken).",
+      "effect": "promise", "years": 1, "broken_by": ["summon", "levy"],
+      "answers": ["heavy_burden"], "estates": ["lords", "knights", "towns", "commons"], "value": 0.5,
+      "ai_cost": 2, "cost": "No assembly and no levy for a year"
+    },
+    "no_tax_without_consent": {
+      "name": "No tax without consent",
+      "description": "A statute: no aid or tax but by common assent of the realm, for twenty years.",
+      "effect": "promise", "years": 20, "broken_by": ["levy"],
+      "answers": ["taxed_without_consent"], "estates": ["lords", "knights", "clergy", "towns", "commons"], "value": 1,
+      "ai_cost": 1, "cost": "No levy without consent for twenty years"
+    },
+    "audit": {
+      "name": "Treasurers of war",
+      "description": "The estates name their own treasurers, who collect the grant, spend it only on the war and account for it (England 1340, France 1355–57).",
+      "effect": "audit", "min_depth": 0.3,
+      "answers": ["wasted_grant"], "estates": ["knights", "towns"], "value": 1,
+      "ai_cost": 1, "cost": "The estates collect it and it pays only for the war: what is not yet collected at the peace is not collected"
+    },
+    "appropriation": {
+      "name": "Appropriation",
+      "description": "The grant goes into a war fund, spent only on troops and ships, never on the household.",
+      "effect": "appropriation",
+      "answers": ["wasted_grant", "costly_household"], "estates": ["lords", "knights", "towns"], "value": 0.5,
+      "ai_cost": 0.5, "cost": "Spent only on the war: collection stops at the peace, and none of it feeds the household"
+    },
+    "retrench": {
+      "name": "Live of his own",
+      "description": "Household ordinances and the resumption of grants: the king cuts his household to his ordinary revenue.",
+      "effect": "retrench",
+      "answers": ["costly_household"], "estates": ["knights", "towns"], "value": 0.5,
+      "ai_cost": 1.5, "cost": "The household and annuities are cut now (the court resents it)"
+    },
+    "repay_forced": {
+      "name": "Repay the forced loans",
+      "description": "What the grant brings in first repays the loans forced from the king's subjects.",
+      "effect": "repay_forced",
+      "answers": ["forced_loans"], "estates": ["towns", "clergy"], "value": 0.5,
+      "ai_cost": 1, "cost": "The grant repays the forced loans before anything else"
+    },
+    "privileges": {
+      "name": "Privileges for the nobles",
+      "description": "Every lord's lands pay half the dues for ever (Poland: Koszyce 1374). Each succession crisis is a sale of privileges.",
+      "effect": "privilege", "privilege": "exemption",
+      "answers": [], "estates": ["lords", "knights"], "value": 3,
+      "ai_cost": 12, "cost": "Half the lords' dues lost for ever"
+    }
+  },
+
+  "grievances": {
+    "bad_coin": {
+      "name": "The coin is debased",
+      "description": "Prices rise, rents and debts are paid in bad money.",
+      "estates": ["towns", "clergy", "knights", "lords"], "size": 2, "half_life_years": 3
+    },
+    "forced_loans": {
+      "name": "Forced loans",
+      "description": "The crown takes loans from its subjects by force and does not repay them on time.",
+      "estates": ["towns", "clergy"], "size": 2, "half_life_years": 3
+    },
+    "costly_household": {
+      "name": "The king does not live of his own",
+      "description": "The household and the annuities eat the revenue, and the king asks the realm to pay.",
+      "estates": ["lords", "knights", "towns"], "size": 1.5, "half_life_years": 3
+    },
+    "seized_lands": {
+      "name": "Lands seized",
+      "description": "The crown has confiscated the lands of its lords, or kept lands it should have granted out.",
+      "estates": ["lords", "knights"], "size": 2, "half_life_years": 6
+    },
+    "wasted_grant": {
+      "name": "The last grant was wasted",
+      "description": "Battles and provinces were lost since the last grant (per loss).",
+      "estates": ["lords", "knights", "clergy", "towns", "commons"], "size": 1, "half_life_years": 4
+    },
+    "heavy_burden": {
+      "name": "Grant upon grant",
+      "description": "The realm has paid grant upon grant: each grant adds one (fatigue, −1 per grant in the last 3 years: assemblies.md §3).",
+      "estates": ["lords", "knights", "towns", "commons"], "size": 1, "half_life_years": 2
+    },
+    "taxed_without_consent": {
+      "name": "Taxed without consent",
+      "description": "The crown levied a tax the estates had not granted.",
+      "estates": ["lords", "knights", "clergy", "towns", "commons"], "size": 1, "half_life_years": 8
+    },
+    "broken_promise": {
+      "name": "The king broke his word",
+      "description": "The crown broke a promise it made for a grant.",
+      "estates": ["lords", "knights", "clergy", "towns", "commons"], "size": 4, "half_life_years": 8
+    },
+    "refused_petition": {
+      "name": "Our petitions were refused",
+      "description": "The crown refused, or left unanswered, what the estates asked for with their grant.",
+      "estates": ["lords", "knights", "clergy", "towns", "commons"], "size": 1, "half_life_years": 3
+    }
+  }
+}
