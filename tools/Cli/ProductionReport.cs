@@ -24,6 +24,7 @@ static class ProductionReport
         if (opts.TryGetValue("trace", out var tr)) { Trace(sim, tr, years); return 0; }
         var (names, of) = PopAccountReport.Regions(sim);
         var first = new double[names.Length + 1, 4]; // ration × people, people over the first ten years, then the first year (England last)
+        int firstMonths = 0;
         int eng = sim.State.Countries.FindIndex(c => c.Tag == "ENG");
         if (sim.ProductionCropsOn) ClassChecks(sim);
         for (int k = 1; k <= years; k++)
@@ -33,11 +34,12 @@ static class ProductionReport
             {
                 sim.Tick();
                 if (!sim.Date.IsFirstOfMonth || sim.Date.Year >= start + 10 && !(sim.Date.Year == start + 10 && sim.Date.Month == 1)) continue;
+                bool y1 = sim.Date.Year == start || sim.Date.Year == start + 1 && sim.Date.Month == 1;
+                if (y1) firstMonths++;
                 for (int p = 0; p < sim.Map.Count; p++)
                 {
                     if (sim.Map.Provinces[p].Sea) continue;
                     double pop = sim.TotalPop(p), r = sim.State.Provinces[p].Ration;
-                    bool y1 = sim.Date.Year == start || sim.Date.Year == start + 1 && sim.Date.Month == 1;
                     first[of[p], 0] += r * pop; first[of[p], 1] += pop;
                     if (y1) { first[of[p], 2] += r * pop; first[of[p], 3] += pop; }
                     if (eng >= 0 && sim.State.Provinces[p].Owner == eng && sim.Latitude(p) <= 55.8)
@@ -56,7 +58,7 @@ static class ProductionReport
             for (int r = 0; r <= names.Length; r++)
             {
                 if (first[r, 1] <= 0 || first[r, 3] <= 0) continue;
-                double m = first[r, 2] / first[r, 3], ten = first[r, 0] / first[r, 1], people = first[r, 3] / 13;
+                double m = first[r, 2] / first[r, 3], ten = first[r, 0] / first[r, 1], people = first[r, 3] / Math.Max(1, firstMonths);
                 bool england = r == names.Length;
                 bool wrong = england ? m < 0.9 || m > 1.4 : people > 1000 && (m < 1.0 || m > 1.8);
                 Console.WriteLine($"  {(england ? "England (ENG, south of 55.8°)" : names[r]),-28} {F(people, 0),8}k  {F(m, 2)}{(wrong ? "  WRONG" : "")}   (to {Math.Min(start + years, start + 10) - 1}: {F(ten, 2)})");

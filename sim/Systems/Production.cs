@@ -663,7 +663,14 @@ public sealed partial class Simulation
                     if (CropSlot(p, j.Slots[i])) { open += j.Slots[i].Count - j.Filled[i]; cropHands += j.Filled[i]; }
                 double need = TotalPop(p) * D.FoodNormalRation * (j.FoodTarget > 0 ? j.FoodTarget : 1), food = Gather(p, false, null);
                 var sys = FarmingSystemOf(p, WaterIndex(MainFarmingSystem(p)));
-                double maxSpread = Math.Pow(sys.FloorOutput, 1 / (1 - sys.Alpha)); // at the floor more land adds nothing
+                // At most to the floor (more land adds nothing there), and not below the system's evidence for a hectare's
+                // yield (level × climate × technique × spread^−α ≥ level_range[0]): beyond that the people are short.
+                double maxSpread = Math.Pow(sys.FloorOutput, 1 / (1 - sys.Alpha));
+                if (sys.LevelRange.Length == 2 && sys.LevelRange[0] > 0)
+                {
+                    double atCustom = sys.Level * ClimateFit(p, sys) * CropTechnique(p, j);
+                    maxSpread = Math.Min(maxSpread, Math.Max(1, Math.Pow(atCustom / sys.LevelRange[0], 1 / sys.Alpha)));
+                }
                 if (cropHands > 0 && open <= 1e-9 * Math.Max(1, cropHands) && food > 1e-9 && food < need * (1 - 1e-3))
                 {
                     double f = Math.Pow(need / food, 1 / (1 - sys.Alpha));
@@ -703,10 +710,10 @@ public sealed partial class Simulation
         int main = WaterIndex(MainFarmingSystem(p));
         var sys = FarmingSystemOf(p, main);
         var j = Jobs(p);
-        double hands = 0, tw = 0;
+        double hands = 0;
         for (int i = 0; i < j.Slots.Length; i++)
-            if (CropSlot(p, j.Slots[i])) { hands += j.Filled[i]; tw += j.Filled[i] * TechniqueJobFactor(p, j.Slots[i]); }
-        double tech = hands > 1e-12 ? tw / hands : 1, k = ClimateFit(p, sys);
+            if (CropSlot(p, j.Slots[i])) hands += j.Filled[i];
+        double tech = CropTechnique(p, j), k = ClimateFit(p, sys);
         double custom = sys.Days * ((1 - sys.CropDays) + sys.CropDays * k * tech);
         double worth = spread * hands * D.ProductionDaysAHand * ProductionHealth(p) / custom; // kha of normal land the days work
         // Invert the quality integral: the arable whose worth is that, within the cap.
@@ -723,6 +730,21 @@ public sealed partial class Simulation
         ClassArray(main)![p] = a;
         s.Arable[p] = a;
         prodStamp++;
+    }
+
+    /// <summary>Know-how's factor on the province's crop jobs, weighted by their hands (by their jobs with none filled).</summary>
+    double CropTechnique(int p, ProvinceJobs j)
+    {
+        double hands = 0, tw = 0, cnt = 0, tc = 0;
+        for (int i = 0; i < j.Slots.Length; i++)
+        {
+            var slot = j.Slots[i];
+            if (!CropSlot(p, slot)) continue;
+            double t = TechniqueJobFactor(p, slot);
+            hands += j.Filled[i]; tw += j.Filled[i] * t;
+            cnt += slot.Count; tc += slot.Count * t;
+        }
+        return hands > 1e-12 ? tw / hands : cnt > 0 ? tc / cnt : 1;
     }
 
     // ------------------------------------------------------------------ explanations and checks
