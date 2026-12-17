@@ -209,6 +209,7 @@ public sealed partial class Simulation
         CheckSettlementInvariants(Bad); // settlement (Settlement.cs)
         CheckSuccessionInvariants(Bad);
         CheckCommitmentInvariants(Bad); // court commitments (Commitments.cs)
+        CheckPersonsInvariants(Bad); // persons (PersonsInvariants.cs)
         return problems;
     }
 }
