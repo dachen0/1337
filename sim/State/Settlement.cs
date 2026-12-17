@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Sim.State;
 
 /// <summary>
@@ -27,4 +29,9 @@ public sealed class SettlementState
     /// <summary>Per province, last year: kha of arable left to grass untenanted, put to grass by holders, ploughed back; labour-days (thousands) spent clearing.</summary>
     public double[] Neglected = Array.Empty<double>(), Converted = Array.Empty<double>(), Cleared = Array.Empty<double>(),
         Days = Array.Empty<double>();
+    /// <summary>
+    /// Production (Production.cs, design §1.6): the arable split by water, kha (rain-fed, irrigated, paddy, terraced),
+    /// summing to Arable. Null, and not saved, while production_crops is off.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double[]? RainFed, Irrigated, Paddy, Terraced;
 }

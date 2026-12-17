@@ -39,6 +39,7 @@ try
         "prospects" => ProspectReport.Command(opts, LoadData),
         "wages" => WagesReport.Command(opts, LoadData), // wages: the arc after the plague (WagesReport.cs)
         "persons" => PersonsReport.Command(opts, LoadData),
+        "production" => ProductionReport.Command(opts, LoadData), // production (ProductionReport.cs): crops by farming system
         _ => Help(),
     };
 }

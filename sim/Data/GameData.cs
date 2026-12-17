@@ -140,6 +140,7 @@ public sealed partial class GameData
         HistorySetupData.ValidateRealms(g.RealmStart, g.Scenario, g.RealmTypes.All.Select(t => t.Id).ToList(), g.Map, errors);
         g.ValidateSea(errors);
         g.ValidateSettlement(errors); // settlement (SettlementDefines.cs)
+        g.LoadProduction(src, errors); // production (ProductionDefines.cs): farming systems and a world's farming map
         PracticeData.Validate(g, errors);
         if (errors.Count > 0) throw new DataException(errors);
         g.ComputeTravelTimes();
