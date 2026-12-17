@@ -22,6 +22,7 @@ public sealed class CounselLog
         var e = new CounselEntry { Advice = s.AdvisePeace(receiver, w, from, t) };
         var f = s.State.Countries[receiver];
         e.TreasuryThen = f.Treasury;
+        e.IncomeThen = f.LastIncome;
         e.DebtThen = s.TotalDebt(receiver);
         if (e.Advice.Treasurer.DueLoan >= 0) e.PrincipalThen = e.Advice.Treasurer.Principal;
         e.ArrearsThen = f.Finance.Loans.Sum(l => l.Arrears);
@@ -109,6 +110,8 @@ public sealed class CounselLog
                     e.ReceiptsAt[i] = e.Receipts;
                     e.TreasuryAt[i] = s.State.Countries[r].Treasury;
                     e.HeldAt[i] = AllLand(a).Count(lf => s.State.Provinces[lf.Province].Owner == r);
+                    if (i == 0)
+                        foreach (var o in e.Land) { var ps = s.State.Provinces[o.Province]; o.OwnerYear = ps.Owner; o.HolderYear = ps.Holder; o.CrownYear = s.CrownRevenue(o.Province); }
                 }
         }
     }
@@ -127,7 +130,7 @@ public sealed class CounselEntry
     public int AnsweredDay = -1;
     public string Reason = "";
     public bool Withdrawn;
-    public double TreasuryThen, DebtThen, PrincipalThen;
+    public double TreasuryThen, IncomeThen, DebtThen, PrincipalThen;
     public int ArrearsThen;
 
     /// <summary>The course taken: accept, or refuse and fight on.</summary>
@@ -174,4 +177,7 @@ public sealed class LandOutcome
     public bool HolderMatch;
     public List<string> Privileges = new();
     public double ShareFirstMonth = double.NaN, CrownFirstMonth = double.NaN, GripFirstMonth = double.NaN;
+    /// <summary>A year after the answer: owner, holder and gold a month to the owner's crown (-2: not yet).</summary>
+    public int OwnerYear = -2, HolderYear = -2;
+    public double CrownYear = double.NaN;
 }

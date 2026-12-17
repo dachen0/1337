@@ -28,6 +28,7 @@ try
         "markets" => MarketsReport.Command(opts, LoadData),
         "climate" => ClimateReport.Command(opts, LoadData),
         "realm" => RealmReport.Command(opts, LoadData),
+        "counsel" => CounselReport.Command(opts, LoadData),
         _ => Help(),
     };
 }
