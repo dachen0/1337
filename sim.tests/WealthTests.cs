@@ -316,4 +316,45 @@ public class WealthTests
         Assert.Equal(SaveGame.StateHash(sim.State), SaveGame.StateHash(copy.State));
         Assert.Empty(copy.CheckInvariants());
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GrainTakenOutOfAPlaceNeverLeavesItsFoodBelowZero(bool repay)
+    {
+        // A constructed case: a province's bands hold uneven grain whose sum is one step above the province's food (the
+        // two are one quantity kept twice and can differ in the last bit). The whole of it is taken to the crown's
+        // capital in three uneven parts, as dues in kind (Deliver) or as a loan repaid by one band (RepayInKind). After
+        // each part the province's food, the bands' sum and the reference agree, none is below zero, and the food taken
+        // arrives (the world's food unchanged). Wrong before the fix: the last part took the bands' sum and left the
+        // food at minus a rounding, which became a negative ration in the month before the harvest.
+        var sim = Simulation.NewGame(DataWealth, 3);
+        NextMonth(sim);
+        var ws = sim.State.Money!.Wealth!;
+        int NS = WealthState.Slots;
+        int p = Enumerable.Range(0, sim.Map.Count).First(x => !sim.Map.Provinces[x].Sea && sim.State.Provinces[x].Pops.Count > 0
+            && sim.State.Provinces[x].Owner >= 0 && sim.State.Countries[sim.State.Provinces[x].Owner].Capital is int c && c >= 0 && c != x);
+        int crown = sim.State.Provinces[p].Owner, dest = sim.State.Countries[crown].Capital;
+        double[] uneven = { 0.7, 0.05, 1.9, 0.3, 0.11, 0.6, 0.02, 0.4 };
+        int band = 2;
+        double sum = 0;
+        for (int b = 0; b < WealthState.Bands; b++) { ws.Grain[p * NS + b] = repay ? (b == band ? 3.3 : 0) : uneven[b]; sum += ws.Grain[p * NS + b]; }
+        double food = Math.BitDecrement(sum);
+        sim.State.Provinces[p].Food = food;
+        ws.FoodRef[p] = food;
+        double world = sim.State.Provinces.Sum(x => x.Food), destBefore = sim.State.Provinces[dest].Food;
+        double gv = (double)typeof(Simulation).GetMethod("GrainValue", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(sim, new object[] { p })!;
+        double took = 0;
+        foreach (double part in new[] { 0.23, 0.31, 0.66 })
+        {
+            took += repay ? sim.RepayInKind(p, band, Holder.Crown(crown), part * sum) : sim.Deliver(p, Holder.Crown(crown), MoneyCause.CrownLand, part * sum * gv) / gv;
+            double f = sim.State.Provinces[p].Food, bands = Enumerable.Range(0, WealthState.Bands).Sum(b => ws.Grain[p * NS + b]);
+            Assert.True(f >= 0 && ws.FoodRef[p] >= 0 && Enumerable.Range(0, WealthState.Bands).All(b => ws.Grain[p * NS + b] >= 0), $"food {f}, reference {ws.FoodRef[p]}, bands {bands}");
+            Assert.True(Math.Abs(f - bands) <= 1e-12 * sum && Math.Abs(f - ws.FoodRef[p]) <= 1e-12 * sum, $"food {f}, bands {bands}, reference {ws.FoodRef[p]}");
+            Assert.True(Math.Abs(sim.State.Provinces.Sum(x => x.Food) - world) <= 1e-9 * world, "the world's food changed");
+        }
+        Assert.Equal(0, sim.State.Provinces[p].Food);
+        Assert.Equal(food, took, 12);
+        Assert.Equal(destBefore + took, sim.State.Provinces[dest].Food, 9);
+    }
 }

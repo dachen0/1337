@@ -53,28 +53,84 @@ public sealed class KnownView
     }
 
     public ulong Entry(int u) => Grade[u] == KnownGrade.Unknown ? 0 : KnownEntry.Make(u, Grade[u], AsOf[u], Lineage[u], Hops[u]);
+
+    public void Clear()
+    {
+        Array.Clear(Grade); Array.Clear(AsOf); Array.Clear(Hops); Array.Clear(Lineage); Array.Clear(Via);
+        Array.Fill(ViaId, -1);
+    }
+
+    /// <summary>Offers every unit another view knows (at report at most if <paramref name="capAtReport"/>), as known by
+    /// <paramref name="via"/>: the same as offering every entry the other view was made from, grade for grade.</summary>
+    public void Merge(KnownView o, KnownVia via, int viaId, bool capAtReport)
+    {
+        for (int u = 0; u < Grade.Length; u++)
+        {
+            var g = o.Grade[u];
+            if (g == KnownGrade.Unknown) continue;
+            ulong e = o.Entry(u);
+            if (capAtReport && g > KnownGrade.Report) e = KnownEntry.WithGrade(e, KnownGrade.Report);
+            Offer(e, via, viaId);
+        }
+    }
 }
 
 public sealed partial class Simulation
 {
     // ------------------------------------------------------------------ communities at markets
 
+    /// <summary>The markets as taken at the last pass (<see cref="KnownWorldState.Markets"/>), indexed for reading.</summary>
     sealed class KwPresence
     {
-        /// <summary>Per market: cultures whose merchants are there, ascending, and whether by its own people (else a quarter).</summary>
+        public List<KnownMarket>? For;
+        /// <summary>Per market taken: its town, the cultures whose merchants are there (ascending), and whether by its own
+        /// people (else a quarter).</summary>
+        public int[] Town = Array.Empty<int>();
         public int[][] Cultures = Array.Empty<int[]>();
         public bool[][] Subjects = Array.Empty<bool[]>();
-        /// <summary>Per culture: markets where its merchants are, ascending.</summary>
+        /// <summary>Per culture: the markets taken where its merchants are, ascending.</summary>
         public List<int>[] MarketsOf = Array.Empty<List<int>>();
-        /// <summary>Per market: the units its merchants know by regular contact, packed (unit and grade), by unit.</summary>
+        /// <summary>Per market taken: the units its merchants know by regular contact, packed, by unit.</summary>
         public ulong[][] Contact = Array.Empty<ulong[]>();
+        /// <summary>Market taken at a town.</summary>
+        public Dictionary<int, int> AtTown = new();
     }
 
     KwPresence? kwPresence;
     int[] kwStamp = Array.Empty<int>(), kwOrigin = Array.Empty<int>();
     int kwStampNow;
 
-    KwPresence Presence() => kwPresence ??= BuildPresence();
+    /// <summary>The markets as the last pass took them, indexed (rebuilt when the state's list is another).</summary>
+    KwPresence Presence()
+    {
+        var kw = State.KnownWorld!;
+        if (kwPresence != null && ReferenceEquals(kwPresence.For, kw.Markets)) return kwPresence;
+        var pr = new KwPresence { For = kw.Markets };
+        int nc = Data.Cultures.Count, n = kw.Markets.Count, units = KnownUnits.Count;
+        pr.MarketsOf = new List<int>[nc];
+        for (int c = 0; c < nc; c++) pr.MarketsOf[c] = new List<int>();
+        pr.Town = new int[n]; pr.Cultures = new int[n][]; pr.Subjects = new bool[n][]; pr.Contact = new ulong[n][];
+        for (int i = 0; i < n; i++)
+        {
+            var m = kw.Markets[i];
+            pr.Town[i] = m.Town;
+            pr.AtTown.TryAdd(m.Town, i);
+            var cs = new List<int>(); var subj = new List<bool>();
+            foreach (int x in m.Cultures)
+            {
+                int c = x >> 1;
+                if (c < 0 || c >= nc) continue;
+                cs.Add(c); subj.Add((x & 1) != 0);
+                pr.MarketsOf[c].Add(i);
+            }
+            pr.Cultures[i] = cs.ToArray(); pr.Subjects[i] = subj.ToArray();
+            var con = new List<ulong>(m.Contact.Length);
+            foreach (int x in m.Contact)
+                if (x >> 3 is int u && u >= 0 && u < units) con.Add(KnownEntry.Make(u, (KnownGrade)(x & 7), kw.MarketsMonth, RegularContactLineage));
+            pr.Contact[i] = con.ToArray();
+        }
+        return kwPresence = pr;
+    }
 
     bool[]? kwNoCommunity;
 
@@ -94,71 +150,66 @@ public sealed partial class Simulation
         return kwNoCommunity = a;
     }
 
-    KwPresence BuildPresence()
+    /// <summary>
+    /// Takes the markets as they are now (the start, each 1 January, a load that starts the known world): the cultures
+    /// whose merchants are a share of each market's burghers or keep a quarter there, and what its merchants know by
+    /// regular contact: its provinces and its sea (chart), the towns its links that carried goods last month reach
+    /// (itinerary; a link that carried nothing is a road, not a trade). Read until the next pass.
+    /// </summary>
+    void TakeKnownMarkets()
     {
-        var pr = new KwPresence();
-        int nc = Data.Cultures.Count;
-        pr.MarketsOf = new List<int>[nc];
-        for (int c = 0; c < nc; c++) pr.MarketsOf[c] = new List<int>();
-        if (!MarketsOn || State.Markets is not { } ms) return pr;
-        int nm = ms.List.Count;
-        pr.Cultures = new int[nm][];
-        pr.Subjects = new bool[nm][];
-        pr.Contact = new ulong[nm][];
-        int burg = Data.PopClasses.IndexOf("burghers");
-        var none = NoCommunity();
-        var share = new Dictionary<int, double>();
-        var quarters = State.KnownWorld?.Quarters ?? new List<KnownQuarter>();
-        var units = KnownUnits;
-        var links = MarketLinks;
-        var grade = new KnownGrade[units.Count];
-        var touched = new List<int>();
-        int now = KnownMonth;
-        for (int m = 0; m < nm; m++)
+        var kw = State.KnownWorld!;
+        var list = new List<KnownMarket>();
+        kw.MarketsMonth = KnownMonth;
+        if (MarketsOn && State.Markets is { } ms)
         {
-            share.Clear();
-            double total = 0;
-            foreach (int p in ProvincesOfMarket(m))
-                foreach (var g in State.Provinces[p].Pops)
-                {
-                    if (burg >= 0 && g.Class != burg) continue;
-                    share[g.Culture] = share.GetValueOrDefault(g.Culture) + g.Size;
-                    total += g.Size;
-                }
-            var cs = new List<int>();
-            if (total > 0)
-                foreach (var (c, s) in share)
-                    if (s >= D.KnownWorldCommunityShare * total && c >= 0 && c < nc && !none[c]) cs.Add(c);
-            cs.Sort();
-            var subj = cs.Select(_ => true).ToList();
-            foreach (var q in quarters)
-                if (MarketOf(q.Province) == m && !cs.Contains(q.Culture) && !none[q.Culture])
-                {
-                    int at = cs.BinarySearch(q.Culture);
-                    cs.Insert(~at, q.Culture); subj.Insert(~at, false);
-                }
-            pr.Cultures[m] = cs.ToArray();
-            pr.Subjects[m] = subj.ToArray();
-            foreach (int c in cs) pr.MarketsOf[c].Add(m);
-
-            // The market's own world: its provinces and its sea (chart), the towns its links reach (itinerary).
-            void Set(int u, KnownGrade g)
+            int nm = ms.List.Count, nc = Data.Cultures.Count;
+            int burg = Data.PopClasses.IndexOf("burghers");
+            var none = NoCommunity();
+            var share = new Dictionary<int, double>();
+            var units = KnownUnits;
+            var links = MarketLinks;
+            var traded = new bool[links.Count];
+            foreach (var f in ms.Flows) if (f.Amount > 0 && f.Link >= 0 && f.Link < traded.Length) traded[f.Link] = true;
+            var grade = new KnownGrade[units.Count];
+            var touched = new List<int>();
+            for (int m = 0; m < nm; m++)
             {
-                if (grade[u] == KnownGrade.Unknown) touched.Add(u);
-                if (g > grade[u]) grade[u] = g;
+                share.Clear();
+                double total = 0;
+                foreach (int p in ProvincesOfMarket(m))
+                    foreach (var g in State.Provinces[p].Pops)
+                    {
+                        if (burg >= 0 && g.Class != burg) continue;
+                        share[g.Culture] = share.GetValueOrDefault(g.Culture) + g.Size;
+                        total += g.Size;
+                    }
+                var cs = new SortedDictionary<int, bool>();
+                if (total > 0)
+                    foreach (var (c, sh) in share)
+                        if (sh >= D.KnownWorldCommunityShare * total && c >= 0 && c < nc && !none[c]) cs[c] = true;
+                foreach (var q in kw.Quarters)
+                    if (q.Culture >= 0 && q.Culture < nc && !none[q.Culture] && MarketOf(q.Province) == m) cs.TryAdd(q.Culture, false);
+
+                void Set(int u, KnownGrade g)
+                {
+                    if (grade[u] == KnownGrade.Unknown) touched.Add(u);
+                    if (g > grade[u]) grade[u] = g;
+                }
+                foreach (int p in ProvincesOfMarket(m)) Set(units.UnitOf[p], KnownGrade.Chart);
+                int port = PortOf(m);
+                if (port >= 0) foreach (int z in SeaWithin(new[] { port }, D.KnownWorldNearSeaZones)) Set(units.UnitOf[z], KnownGrade.Chart);
+                foreach (int li in LinksOfMarket(m))
+                    if (traded[li] && Market(links[li].Other(m)) is { } far) Set(units.UnitOf[far.Town], KnownGrade.Itinerary);
+                touched.Sort();
+                var contact = new int[touched.Count];
+                for (int i = 0; i < contact.Length; i++) { contact[i] = touched[i] * 8 + (int)grade[touched[i]]; grade[touched[i]] = KnownGrade.Unknown; }
+                touched.Clear();
+                list.Add(new KnownMarket { Town = ms.List[m].Town, Cultures = cs.Select(x => x.Key * 2 + (x.Value ? 1 : 0)).ToArray(), Contact = contact });
             }
-            foreach (int p in ProvincesOfMarket(m)) Set(units.UnitOf[p], KnownGrade.Chart);
-            int port = PortOf(m);
-            if (port >= 0) foreach (int z in SeaWithin(new[] { port }, D.KnownWorldNearSeaZones)) Set(units.UnitOf[z], KnownGrade.Chart);
-            foreach (int li in LinksOfMarket(m))
-                if (Market(links[li].Other(m)) is { } far) Set(units.UnitOf[far.Town], KnownGrade.Itinerary);
-            touched.Sort();
-            var arr = new ulong[touched.Count];
-            for (int i = 0; i < arr.Length; i++) { arr[i] = KnownEntry.Make(touched[i], grade[touched[i]], now, RegularContactLineage); grade[touched[i]] = KnownGrade.Unknown; }
-            touched.Clear();
-            pr.Contact[m] = arr;
         }
-        return pr;
+        kw.Markets = list;
+        KwChanged();
     }
 
     /// <summary>Sea provinces within <paramref name="depth"/> zones of the given provinces (the adjacent zone is 1) and
@@ -194,8 +245,9 @@ public sealed partial class Simulation
     /// <summary>
     /// A court's regular contact (design §1.4): its own regions and the seas off its coasts, the regions and seas it
     /// borders, and the seas within near_sea_zones of its coasts (chart); land within near_days courier days of its seat
-    /// and the towns its own markets trade with (itinerary); the seats of the realms it has a tie, treaty or war with
-    /// (report). Dated now; derived, never stored.
+    /// and the towns its own markets' links carried goods to at the last pass (itinerary). Dated now; derived, never
+    /// stored. Its ties (alliance, homage, tribute, war) are not in it: they are read when asked (<see cref="Knows"/>),
+    /// so that a view need not be taken again when a war begins.
     /// </summary>
     public void CourtContact(int c, KnownView v)
     {
@@ -236,21 +288,15 @@ public sealed partial class Simulation
                 }
             }
         }
-        if (MarketsOn && State.Markets is { } ms)
-        {
-            var links = MarketLinks;
-            for (int m = 0; m < ms.List.Count; m++)
-            {
-                if (State.Provinces[ms.List[m].Town].Owner != c) continue;
-                foreach (int li in LinksOfMarket(m))
-                    if (Market(links[li].Other(m)) is { } far) Set(far.Town, KnownGrade.Itinerary);
-            }
-        }
-        foreach (int o in KnownTiesOf(c))
-            if (State.Countries[o].Capital is int oc and >= 0) Set(oc, KnownGrade.Report);
+        // The towns its own markets traded with (as taken at the last pass).
+        var pr = Presence();
+        foreach (int p in own)
+            if (pr.AtTown.TryGetValue(p, out int m))
+                foreach (ulong e in pr.Contact[m])
+                    if (KnownEntry.Grade(e) == KnownGrade.Itinerary) v.Offer(KnownEntry.WithAsOf(e, now), KnownVia.Contact, -1);
     }
 
-    /// <summary>The realms a court has a tie, treaty or war with (vassalage, alliance, tribute, war).</summary>
+    /// <summary>The realms a court has a tie, treaty or war with (vassalage, alliance, tribute, war), ascending.</summary>
     public List<int> KnownTiesOf(int c)
     {
         var r = new List<int>();
@@ -268,9 +314,22 @@ public sealed partial class Simulation
         return r.Distinct().ToList();
     }
 
+    /// <summary>The tie that makes a court know a realm at report at least (its envoys, its enemies' heralds), or null:
+    /// "war", "alliance", "homage" or "tribute".</summary>
+    public string? TieWith(int court, int other)
+    {
+        if (court == other || court < 0 || other < 0) return null;
+        if (AtWar(court, other)) return "war";
+        if (Allied(court, other)) return "alliance";
+        if (OverlordOf(court) == other || OverlordOf(other) == court) return "homage";
+        foreach (var t in State.Diplomacy.Tributes)
+            if ((t.Payer == court && t.Receiver == other) || (t.Payer == other && t.Receiver == court)) return "tribute";
+        return null;
+    }
+
     // ------------------------------------------------------------------ views
 
-    /// <summary>A community's view: its own entries, its routes, its markets' regular contact.</summary>
+    /// <summary>A community's view: its own entries, its routes, its markets' contact.</summary>
     void CommunityInto(int culture, KnownView v, KnownVia via, bool capAtReport)
     {
         var pr = Presence();
@@ -288,31 +347,119 @@ public sealed partial class Simulation
     void RoutesInto(int holder, KnownView v, KnownVia via, bool capAtReport)
     {
         var kw = State.KnownWorld!;
-        for (int i = 0; i < kw.Routes.Count; i++)
+        foreach (int i in RoutesOf(holder))
         {
             var r = kw.Routes[i];
-            if (r.Holder != holder) continue;
             var g = capAtReport && r.Grade > KnownGrade.Report ? KnownGrade.Report : r.Grade;
             foreach (int u in r.Units) v.Offer(KnownEntry.Make(u, g, r.AsOf, r.Lineage), via, via == KnownVia.Route ? i : kw.Holders[holder].Id);
         }
     }
 
-    readonly Dictionary<int, KnownView> kwViewCache = new();
-    int kwViewOwners = -1;
+    // Caches. None is saved; each is keyed by everything it reads: the known world's stored state (the epoch, moved by
+    // every change to it and by another state after a load), and for a court its lands, its seat and its culture.
+    int kwEpoch;
+    KnownWorldState? kwEpochFor;
+    List<KnownMarket>? kwEpochMarkets;
+    Dictionary<int, List<int>>? kwRoutesOf;
+    int kwRoutesEpoch = -1;
+    KnownView?[] kwCultureViews = Array.Empty<KnownView?>();
+    int[] kwCultureEpoch = Array.Empty<int>();
+    KwCourtSlot?[] kwCourts = Array.Empty<KwCourtSlot?>();
+    readonly KwCourtSlot kwFull = new();
+    KnownView? kwScratch;
 
-    /// <summary>
-    /// A court's view (design §1.2): the best of its regular contact, its own entries and routes, the entries, routes
-    /// and markets of the communities based in its realm (its primary culture's merchants, and those present at its own
-    /// markets by its own people), and, at report at most, what foreign merchants resident at its markets know. Cached
-    /// until the next yearly pass or a change of owners.
-    /// </summary>
-    public KnownView KnownViewOf(int court)
+    sealed class KwCourtSlot
+    {
+        public int Court = -1, Epoch = -1, Owners = -1, Capital, Culture;
+        public ulong Lands;
+        public byte[] Grade = Array.Empty<byte>();
+        public KnownView? View;
+    }
+
+    /// <summary>The known world's stored state changed: every view is taken again.</summary>
+    void KwChanged() => kwEpoch++;
+
+    int KwEpoch()
+    {
+        var kw = State.KnownWorld;
+        if (!ReferenceEquals(kwEpochFor, kw) || !ReferenceEquals(kwEpochMarkets, kw?.Markets))
+        {
+            kwEpochFor = kw;
+            kwEpochMarkets = kw?.Markets;
+            kwEpoch++;
+        }
+        return kwEpoch;
+    }
+
+    /// <summary>The routes a holder holds (indices into the state's list).</summary>
+    IReadOnlyList<int> RoutesOf(int holder)
+    {
+        int epoch = KwEpoch();
+        if (kwRoutesOf == null || kwRoutesEpoch != epoch)
+        {
+            kwRoutesOf = new Dictionary<int, List<int>>();
+            var routes = State.KnownWorld!.Routes;
+            for (int i = 0; i < routes.Count; i++)
+            {
+                if (!kwRoutesOf.TryGetValue(routes[i].Holder, out var l)) kwRoutesOf[routes[i].Holder] = l = new List<int>();
+                l.Add(i);
+            }
+            kwRoutesEpoch = epoch;
+        }
+        return kwRoutesOf.TryGetValue(holder, out var r) ? r : Array.Empty<int>();
+    }
+
+    /// <summary>A hash of a court's lands (the provinces it owns, ascending).</summary>
+    ulong LandsKey(int court)
+    {
+        var own = ProvincesOf(court);
+        ulong h = 14695981039346656037UL ^ (ulong)own.Count;
+        foreach (int p in own) { h ^= (uint)p; h *= 1099511628211UL; }
+        return h;
+    }
+
+    /// <summary>Whether a slot still holds this court's view: same epoch, seat and culture, and the same lands (looked at
+    /// again only when some owner has changed).</summary>
+    bool SlotFresh(KwCourtSlot s, int court, int epoch)
+    {
+        var co = State.Countries[court];
+        if (s.Court != court || s.Epoch != epoch || s.Capital != co.Capital || s.Culture != co.PrimaryCulture) return false;
+        if (s.Owners == OwnerVersion) return true;
+        if (LandsKey(court) != s.Lands) return false;
+        s.Owners = OwnerVersion;
+        return true;
+    }
+
+    void Stamp(KwCourtSlot s, int court, int epoch)
+    {
+        var co = State.Countries[court];
+        s.Court = court; s.Epoch = epoch; s.Owners = OwnerVersion; s.Lands = LandsKey(court); s.Capital = co.Capital; s.Culture = co.PrimaryCulture;
+    }
+
+    /// <summary>A community's view (its own entries, routes and markets' contact), kept until the known world changes.
+    /// Read only.</summary>
+    public KnownView CommunityView(int culture)
     {
         var units = KnownUnits;
-        if (!KnownWorldOn || court < 0 || court >= State.Countries.Count) return new KnownView(units.Count);
-        if (kwViewOwners != OwnerVersion) { kwViewCache.Clear(); kwViewOwners = OwnerVersion; }
-        if (kwViewCache.TryGetValue(court, out var cached)) return cached;
-        var v = new KnownView(units.Count);
+        if (!KnownWorldOn || culture < 0 || culture >= Data.Cultures.Count) return new KnownView(units.Count);
+        int epoch = KwEpoch();
+        if (kwCultureViews.Length != Data.Cultures.Count) { kwCultureViews = new KnownView?[Data.Cultures.Count]; kwCultureEpoch = new int[Data.Cultures.Count]; }
+        if (kwCultureViews[culture] is { } v && kwCultureEpoch[culture] == epoch) return v;
+        v = kwCultureViews[culture] ?? new KnownView(units.Count);
+        v.Clear();
+        CommunityInto(culture, v, KnownVia.Own, false);
+        kwCultureViews[culture] = v;
+        kwCultureEpoch[culture] = epoch;
+        return v;
+    }
+
+    /// <summary>
+    /// A court's view (design §1.2) but for its ties: the best of its regular contact, its own entries and routes, the
+    /// views of the communities based in its realm (its primary culture's merchants, and those present at its own
+    /// markets by its own people), and, at report at most, of the foreign merchants resident at its markets.
+    /// </summary>
+    void ComposeCourt(int court, KnownView v)
+    {
         CourtContact(court, v);
         int h = KwHolder(KnownHolderKind.Court, court, false);
         if (h >= 0)
@@ -321,11 +468,46 @@ public sealed partial class Simulation
             RoutesInto(h, v, KnownVia.Route, false);
         }
         var (based, foreign) = CommunitiesOf(court);
-        foreach (int c in based) CommunityInto(c, v, KnownVia.Community, false);
-        foreach (int c in foreign) CommunityInto(c, v, KnownVia.Foreign, true);
-        if (kwViewCache.Count > 64) kwViewCache.Clear();
-        kwViewCache[court] = v;
-        return v;
+        foreach (int c in based) v.Merge(CommunityView(c), KnownVia.Community, c, false);
+        foreach (int c in foreign) v.Merge(CommunityView(c), KnownVia.Foreign, c, true);
+    }
+
+    /// <summary>A court's view with the dates and sources of what it knows (for the map's hover, refusals and reports;
+    /// its ties are read apart, <see cref="Knows"/>). The last court's is kept. Read only.</summary>
+    public KnownView KnownViewOf(int court)
+    {
+        var units = KnownUnits;
+        if (!KnownWorldOn || court < 0 || court >= State.Countries.Count) return new KnownView(units.Count);
+        int epoch = KwEpoch();
+        var s = kwFull;
+        if (s.View != null && s.View.Grade.Length == units.Count && SlotFresh(s, court, epoch)) return s.View;
+        s.View = new KnownView(units.Count); // a new one: a caller may still hold the last
+        ComposeCourt(court, s.View);
+        Stamp(s, court, epoch);
+        return s.View;
+    }
+
+    /// <summary>The grade of every unit in a court's view (what decisions read), kept per court until the known world,
+    /// its lands, its seat or its culture change.</summary>
+    byte[] CourtGrades(int court)
+    {
+        var units = KnownUnits;
+        int epoch = KwEpoch();
+        if (kwCourts.Length < State.Countries.Count) Array.Resize(ref kwCourts, State.Countries.Count);
+        var s = kwCourts[court] ??= new KwCourtSlot();
+        if (s.Grade.Length == units.Count && SlotFresh(s, court, epoch)) return s.Grade;
+        KnownView v;
+        if (kwFull.View != null && kwFull.View.Grade.Length == units.Count && SlotFresh(kwFull, court, epoch)) v = kwFull.View;
+        else
+        {
+            v = kwScratch is { } k && k.Grade.Length == units.Count ? k : kwScratch = new KnownView(units.Count);
+            v.Clear();
+            ComposeCourt(court, v);
+        }
+        if (s.Grade.Length != units.Count) s.Grade = new byte[units.Count];
+        for (int u = 0; u < s.Grade.Length; u++) s.Grade[u] = (byte)v.Grade[u];
+        Stamp(s, court, epoch);
+        return s.Grade;
     }
 
     /// <summary>The communities a court hears: based in its realm (full grade) and foreign ones resident at its markets.</summary>
@@ -333,41 +515,59 @@ public sealed partial class Simulation
     {
         var based = new SortedSet<int>();
         var foreign = new SortedSet<int>();
-        if (court >= 0 && court < State.Countries.Count && State.Countries[court].PrimaryCulture is int pc and >= 0 && !NoCommunity()[pc]) based.Add(pc);
+        if (court < 0 || court >= State.Countries.Count) return (new List<int>(), new List<int>());
+        if (State.Countries[court].PrimaryCulture is int pc and >= 0 && pc < Data.Cultures.Count && !NoCommunity()[pc]) based.Add(pc);
         var pr = Presence();
-        if (State.Markets is { } ms)
-            for (int m = 0; m < pr.Cultures.Length; m++)
-            {
-                if (State.Provinces[ms.List[m].Town].Owner != court) continue;
-                for (int i = 0; i < pr.Cultures[m].Length; i++)
-                    (pr.Subjects[m][i] ? based : foreign).Add(pr.Cultures[m][i]);
-            }
+        foreach (int p in ProvincesOf(court))
+        {
+            if (!pr.AtTown.TryGetValue(p, out int m)) continue;
+            for (int i = 0; i < pr.Cultures[m].Length; i++)
+                (pr.Subjects[m][i] ? based : foreign).Add(pr.Cultures[m][i]);
+        }
         foreign.ExceptWith(based);
         return (based.ToList(), foreign.ToList());
     }
 
-    /// <summary>The markets where a culture's merchants are (ascending; empty while the known world is off).</summary>
-    public IReadOnlyList<int> KnownMarketsOf(int culture) =>
-        KnownWorldOn && culture >= 0 && culture < Presence().MarketsOf.Length ? Presence().MarketsOf[culture] : Array.Empty<int>();
-
-    /// <summary>A community's view (its own entries, routes and markets' contact).</summary>
-    public KnownView CommunityView(int culture)
+    /// <summary>The markets where a culture's merchants were at the last pass (their towns, ascending; empty while the
+    /// known world is off).</summary>
+    public IReadOnlyList<int> KnownMarketsOf(int culture)
     {
-        var v = new KnownView(KnownUnits.Count);
-        if (KnownWorldOn) CommunityInto(culture, v, KnownVia.Own, false);
-        return v;
+        if (!KnownWorldOn || culture < 0 || culture >= Presence().MarketsOf.Length) return Array.Empty<int>();
+        var pr = Presence();
+        var towns = pr.MarketsOf[culture].Select(m => pr.Town[m]).ToList();
+        towns.Sort();
+        return towns;
     }
 
     /// <summary>
-    /// What a court knows of a province (the seam for frontiers, orders and the AI; stage KW1 makes them ask it): the
-    /// grade of its unit, or of the sea off it if the coast is known better (design §1.1). Chart for everything while
-    /// the known world is off, so callers may ask unconditionally.
+    /// What a court knows of a province (the seam for frontiers, orders and the AI): the grade of its unit, or of the
+    /// sea off it if the coast is known better (design §1.1); its own land is charted, and a realm it is tied to
+    /// (alliance, homage, tribute, war) known at report at least. Chart for everything while the known world is off, so
+    /// callers may ask unconditionally.
     /// </summary>
-    public KnownGrade Knows(int court, int province)
+    public KnownGrade Knows(int court, int province) => KnowsAt(court, province, true);
+
+    /// <summary><see cref="Knows"/>, with the tie's report left out unless <paramref name="ties"/> (a caller that needs
+    /// more than a report need not look for one).</summary>
+    KnownGrade KnowsAt(int court, int province, bool ties)
     {
         if (!KnownWorldOn) return KnownGrade.Chart;
-        if (province < 0 || province >= Map.Count) return KnownGrade.Unknown;
-        return GradeAt(KnownViewOf(court), province);
+        if (province < 0 || province >= Map.Count || court < 0 || court >= State.Countries.Count) return KnownGrade.Unknown;
+        int owner = State.Provinces[province].Owner;
+        if (owner == court) return KnownGrade.Chart;
+        var g = GradeIn(CourtGrades(court), province);
+        if (ties && g < KnownGrade.Report && owner >= 0 && TieWith(court, owner) != null) g = KnownGrade.Report;
+        return g;
+    }
+
+    KnownGrade GradeIn(byte[] grades, int province)
+    {
+        var units = KnownUnits;
+        var g = (KnownGrade)grades[units.UnitOf[province]];
+        if (g < KnownGrade.Chart && !Map.Provinces[province].Sea)
+            foreach (int q in Map.Provinces[province].Neighbors)
+                if (Map.Provinces[q].Sea && (KnownGrade)grades[units.UnitOf[q]] > g) g = (KnownGrade)grades[units.UnitOf[q]];
+        return g;
     }
 
     /// <summary>A province's grade in a view: its unit's, or the best sea zone's off its coast if higher.</summary>
@@ -390,23 +590,27 @@ public sealed partial class Simulation
     public List<string> KnownReason(int court, int province)
     {
         var lines = new List<string>();
-        if (!KnownWorldOn || province < 0 || province >= Map.Count) return lines;
+        if (!KnownWorldOn || province < 0 || province >= Map.Count || court < 0 || court >= State.Countries.Count) return lines;
         var units = KnownUnits;
         var v = KnownViewOf(court);
         int u = units.UnitOf[province];
         var g = v.Grade[u];
         var gp = GradeAt(v, province);
         string unitName = units.Name[u];
+        int owner = State.Provinces[province].Owner;
+        if (Knows(court, province) > gp)
+        {
+            lines.Add($"{unitName}: {GradeName(Knows(court, province))}, through our {TieWith(court, owner)} with {CountryName(owner)}");
+            if (gp == KnownGrade.Unknown) return lines;
+            lines.Add($"besides: {GradeName(gp)}");
+        }
         if (g == KnownGrade.Unknown && gp == KnownGrade.Unknown) { lines.Add($"{unitName}: unknown to {CountryName(court)}"); return lines; }
         if (gp > g)
         {
             // Known as coast from the sea off it.
-            int best = -1;
-            foreach (int q in Map.Provinces[province].Neighbors)
-                if (Map.Provinces[q].Sea && (best < 0 || v.Grade[units.UnitOf[q]] > v.Grade[units.UnitOf[best]])) best = q;
+            int best = BestSeaOff(v, province);
             lines.Add($"{unitName}: {GradeName(gp)} of the coast (from {ProvinceName(best)}), {GradeName(g)} inland");
             u = units.UnitOf[best];
-            g = gp;
         }
         int month = v.AsOf[u], age = KnownMonth - month;
         string when = v.Via[u] == KnownVia.Contact || age <= 0 ? "news of this year" : $"news of {KnownYear(month)} ({AgeText(age)} old)";
@@ -417,6 +621,30 @@ public sealed partial class Simulation
         if (!units.IsSea(u) && v.Via[u] != KnownVia.Contact && KnownHolderAsOf(u, month) is int then and >= 0 && then < State.Countries.Count)
             lines.Add($"held then by {CountryName(then)}" + (State.Provinces[units.Seat[u]].Owner != then ? $" (now {CountryName(State.Provinces[units.Seat[u]].Owner)})" : ""));
         return lines;
+    }
+
+    /// <summary>The sea zone off a coast that a view knows best.</summary>
+    int BestSeaOff(KnownView v, int province)
+    {
+        var units = KnownUnits;
+        int best = -1;
+        foreach (int q in Map.Provinces[province].Neighbors)
+            if (Map.Provinces[q].Sea && (best < 0 || v.Grade[units.UnitOf[q]] > v.Grade[units.UnitOf[best]])) best = q;
+        return best;
+    }
+
+    /// <summary>Where, how fresh and who brought it, in one line (for refusals): "Niani (news of 1335 (2 years old);
+    /// Majorcan merchants resident at its markets (report at most); ...)".</summary>
+    string KnownHow(KnownView v, int province)
+    {
+        var units = KnownUnits;
+        int u = units.UnitOf[province];
+        string name = units.Name[u];
+        if (GradeAt(v, province) > v.Grade[u] && BestSeaOff(v, province) is int z and >= 0) { u = units.UnitOf[z]; name += $" (its coast, from {ProvinceName(z)})"; }
+        int month = v.AsOf[u], age = KnownMonth - month;
+        if (v.Via[u] == KnownVia.Contact) return $"{name} (by regular contact)";
+        string when = age <= 0 ? "news of this year" : $"news of {KnownYear(month)}, {AgeText(age)} old";
+        return $"{name} ({when}; {Brought(v, u)})";
     }
 
     static string AgeText(int months) => months < 12 ? $"{months} month{(months == 1 ? "" : "s")}" : $"{months / 12} year{(months / 12 == 1 ? "" : "s")}";
@@ -523,7 +751,7 @@ public sealed partial class Simulation
             foreach (var (s, m) in speakers)
             {
                 int hs = KwHolder(KnownHolderKind.Community, s, true);
-                int town = State.Markets!.List[m].Town;
+                int town = pr.Town[m];
                 int lin = -1;
                 foreach (ulong e in said[s]!)
                 {

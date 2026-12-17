@@ -111,6 +111,7 @@ int Help()
                    realm (real income, rent a holding, lords' income, output a head, people at 0/10/25/50/100 years).
           known-world build --world <earth|globe> | check --world <w> [--why] | stats [--years 0]: the known world
                    (docs/design/known_world.md): write a world's history/known_world.json; the 1337 horizons against the research.
+                   | orders [--years 20] [--seeds 1,2]: its orders on against off (acts by grade, refusals, farthest pairs, cost).
           sea-passages stats [--lost]|check [--why]|trade [--months 24]|port --name <p> [--to <p>]|reach --names <p:tradition,..>|
                    steps --zones <z,..> --tradition <t> --month <m>  --world <earth|globe>: who sails where
                    (docs/design/sea_passages.md): sea links against the zone count (--lost: why a market lost its links),

@@ -1,0 +1,5 @@
+{
+  "name": "The known world's orders on",
+  "version": "1.0",
+  "description": "The known world, stages KW0 and KW1 (docs/design/known_world.md §11, §16): who knows of what, and orders, the AI's targets and diplomacy needing a grade of what they name (a report to declare war, an itinerary to send an envoy, march or sail), with refusals that say what is known and what is needed. For comparing runs; off in the base data until it is accepted."
+}

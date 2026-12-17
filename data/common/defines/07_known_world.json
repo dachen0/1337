@@ -51,5 +51,17 @@
   "known_world_horizons": true,
 
   // The region log (design §1.6): snapshots of each region's holder kept, for the place as a report of its date shows it.
-  "known_world_log_snapshots": 8
+  "known_world_log_snapshots": 8,
+
+  // Stage KW1 (design §16): orders, the AI's targets and diplomacy need a grade of what they name. Off: everything may
+  // be named as before (the known world, if on, is only kept). Needs known_world_enabled. The grades a court must hold
+  // (design §1.3; a court is known as well as the best known of its lands, a land neighbour always charted, a realm it
+  // is tied to (alliance, homage, tribute, war) at report at least):
+  "known_world_orders": false,
+  "known_world_need_war": "report",        // to declare war (and to back a claimant to a foreign throne): who rules, roughly where
+  "known_world_need_envoy": "itinerary",   // to send an envoy (an alliance, a guarantee): the way there, its stages and seasons
+  "known_world_need_embargo": "report",    // to name a realm in an embargo: who its merchants are
+  "known_world_need_found": "report",      // to found a post (frontiers' KnowsOf): a report of the land, as the ventures were sent
+  "known_world_need_march": "itinerary",   // to march an army there (or the ground it stands on and the next province)
+  "known_world_need_sail": "itinerary"     // to sail a fleet there (or its own zone and the next): a pilot of those waters
 }
