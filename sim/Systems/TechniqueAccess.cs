@@ -53,6 +53,59 @@ public sealed partial class Simulation
     /// an ordinary yard of 1337, gives 0.4; 2 gives 0.8; 2.5 and over, the frontier of the 1400s, gives 1.</summary>
     public double ShipyardSkill(int port) => Math.Clamp(ShipbuildingDepthAt(port) / 2.5, 0, 1);
 
+    // ------------------------------------------------------------------ persons: knowledge measured against practice
+
+    static readonly string[] KnowWar = { "drill" }, KnowLaw = { "administration", "letters" },
+        KnowAccounts = { "credit", "administration" }, KnowLetters = { "letters" };
+
+    /// <summary>
+    /// The practices a person's knowledge of a field is measured against (persons.md §2.2-2.3); the deepest counts.
+    /// <c>war</c>: arms and drill (command of formed bodies; the gunners' and engineers' craft is not the commander's);
+    /// <c>law</c>: administration (chancery and courts: the courthouse is part of its doing) or letters (the lawyers'
+    /// schooling), whichever is deeper; <c>accounts</c>: book-keeping and credit or administration, whichever is deeper;
+    /// <c>letters</c>: letters and learning. Any other name is read as a practice id, so persons data can name one.
+    /// </summary>
+    public static IReadOnlyList<string> KnowledgePractices(string field) => field switch
+    {
+        "war" => KnowWar, "law" => KnowLaw, "accounts" => KnowAccounts, "letters" => KnowLetters,
+        _ => new[] { field },
+    };
+
+    /// <summary>
+    /// D_learn for persons (persons.md §2.3): the depth of practice of a knowledge field (war, law, accounts, letters,
+    /// or a practice id) among the people of a place, which a year spent there lets a person's level approach. In
+    /// practice-depth units (1 = what was commonly practised in 1337). 1 if know-how is off or nothing measures the
+    /// field. Cheap: a lookup per practice.
+    /// </summary>
+    public double KnowledgeDepthAt(int province, string field)
+    {
+        if (!KhOn || province < 0 || province >= Map.Count) return 1;
+        double best = -1;
+        foreach (var id in KnowledgePractices(field))
+        {
+            int k = Data.Practices.IndexOf(id);
+            if (k >= 0) best = Math.Max(best, Depth(k, province));
+        }
+        return best < 0 ? 1 : best;
+    }
+
+    /// <summary>
+    /// D_use for persons (persons.md §2.2): the depth of a knowledge field where a realm uses it: the crown's arms
+    /// practice as its paymaster fields it, its administration, credit and letters at their best place
+    /// (<see cref="PracticeDepth"/>). 1 if know-how is off or nothing measures the field. Cheap (cached per realm).
+    /// </summary>
+    public double KnowledgeDepth(int country, string field)
+    {
+        if (!KhOn || country < 0 || country >= State.Countries.Count) return 1;
+        double best = -1;
+        foreach (var id in KnowledgePractices(field))
+        {
+            int k = Data.Practices.IndexOf(id);
+            if (k >= 0) best = Math.Max(best, PaymasterDepth(country, k));
+        }
+        return best < 0 ? 1 : best;
+    }
+
     /// <summary>Whether a realm practises an advance somewhere (common/advances id); false if know-how is off.</summary>
     public bool HasAdvance(int country, string advance)
     {

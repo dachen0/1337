@@ -34,13 +34,16 @@ public sealed class KnowHowState
     public List<PracticeDoing> LastDoing = new();
 }
 
-/// <summary>Doing added to one practice of one realm for one reason (an assembly's sittings, salaried collection).</summary>
+/// <summary>Doing added to one practice of one realm for one reason (an assembly's sittings, salaried collection), at the
+/// realm's seat or at a named place (a port's quarantine, a cordon, a commission's survey).</summary>
 public sealed class PracticeDoing
 {
     public int Country;
+    /// <summary>The place it was done, or -1 for the realm's seat (its capital at the step).</summary>
+    public int Province = -1;
     public string Practice = "";
     public string Reason = "";
-    /// <summary>Seat-years: 1 keeps the realm's seat half busy in the practice for a year on its own.</summary>
+    /// <summary>Seat-years (place-years with a province): 1 keeps the place half busy in the practice for a year on its own.</summary>
     public double Amount;
 }
 
