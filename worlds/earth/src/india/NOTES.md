@@ -238,7 +238,7 @@ All [M] unless marked.
 | Hoysala and Kakatiya lands | HOY and the old Kakatiya mints: gold gadyana and varaha (the pagoda, about 3.9 g) and small gold fanams | The Musunuris' and Reddis' own issues are not established. Vijayanagara's first gold is later (Bukka I is the first secure issuer) |
 | The Tamil country | Pandya and Sambuvaraya copper | |
 | Kerala | Small gold fanams (panam) | Pepper is bought with gold and silver brought by the Gulf and Red Sea merchants, and with Chinese copper cash |
-| Ceylon | SNH's copper massa; JAF's copper Setu coins | Pearls, gems and cinnamon bring in gold and silver |
+| Ceylon | SIN's copper massa; JAF's copper Setu coins | Pearls, gems and cinnamon bring in gold and silver |
 | Bengal and Orissa | Small change in cowries | Ibn Battuta gives 400,000 shells to the gold dinar at Male. Orissa's revenue was partly reckoned in cowries until the 19th century |
 | Nepal | No coinage of its own (none between the Licchavis and the 1560s) | The Tibet trade pays in gold dust, salt and silver by weight |
 | Assam, Manipur and the hills | No coin | Barter and service |
@@ -538,7 +538,7 @@ are no American crops (maize, groundnut, chilli, tobacco) in 1337.
   - The Andamans and Nicobars are here as peoples. If seasia also places the Nicobars, one of the two should drop them.
 - **china (not landed).** No shared border on the map. Yunnan is beyond the Mishmi hills (`Hayuliang`, `Tezu`).
 - **Tag collisions.**
-  - The south region's SNH (Sanhaja) and the west region's ORI (Airgíalla) use india's fixed tags. Those regions must
+  - The south region's SIN (Sanhaja) and the west region's ODR (Airgíalla) use india's fixed tags. Those regions must
     rename.
   - The centre's CHU (Chur) was avoided: the Chutias here are CTY.
 - **Different definitions.** `sunni` and `jewish` are defined differently by the east region (groups `islam` and
@@ -548,7 +548,7 @@ are no American crops (maize, groundnut, chilli, tobacco) in 1337.
 
 Run: our own validator (`validate.py`, outside the repository), which checks: JSON with `//` comments only at the top; known keys; every reference (owner, lordship and its realm, region, culture, religion, minorities, overlord, capital owned by its polity, seat inside its lordship, the south's `del_deccan` and `del_ajmer`); lineage objects; ties (grades, one service tie per vassal, equal to `overlord`); `people` and `share`; works' places; duplicate names here and in every other region; places within 5 km of each other or of the south's and inner_asia's; bounds; urban shares; area sums; Natural Earth name matches; and coverage on a 0.25° grid over the land of India east of 75°E (less Ladakh), Nepal, Bhutan, Bangladesh and Sri Lanka. The globe assembler (`agent/earth2`) was not run here.
 
-Also run, after merging main: the repository's `earthgen history --world earth` (its generated files then restored, since they are outside this folder). It loads india with the other five regions (388 polities, 10,234 places, 547 lordships, 894 population regions) and reports no bad reference, no bad coordinate and no double definition from india. It renames the south's SNH to SNHS and the west's ORI to ORIW, because india holds those fixed tags. The rest of its notes on india come from the map's extent: the earth map stops near 78°E, so most of india's places are off it, their regions have no province, their lordships and ties are left out, and Delhi-side regions are spread over few provinces. The globe world (`agent/earth2`) is the one that holds the whole region.
+Also run, after merging main: the repository's `earthgen history --world earth` (its generated files then restored, since they are outside this folder). It loads india with the other five regions (388 polities, 10,234 places, 547 lordships, 894 population regions) and reports no bad reference, no bad coordinate and no double definition from india. It renames the south's SIN to SNHS and the west's ODR to ORIW, because india holds those fixed tags. The rest of its notes on india come from the map's extent: the earth map stops near 78°E, so most of india's places are off it, their regions have no province, their lordships and ties are left out, and Delhi-side regions are spread over few provinces. The globe world (`agent/earth2`) is the one that holds the whole region.
 
 ```
 places 1530, polities 58, lordships 37, regions 157, records 22, cultures 62, religions 15
@@ -556,8 +556,8 @@ people 76810 thousand; in places of 2k+ 1488 thousand
 ERRORS 0
 
 WARNINGS 4
-south uses india's fixed tag SNH (Sanhaja of the western desert)
-west uses india's fixed tag ORI (Kingdom of Airgíalla (Oriel))
+south uses india's fixed tag SIN (Sanhaja of the western desert)
+west uses india's fixed tag ODR (Kingdom of Airgíalla (Oriel))
 religion sunni differs from east: {'id': 'sunni', 'name': 'Sunni Islam', 'group': 'islam', 'color': '#3e9e4f'} vs {'id': 'sunni', 'name': 'Sunni Islam', 'group': 'muslim', 'color': '#2e8b57'}
 religion jewish differs from east: {'id': 'jewish', 'name': 'Rabbinic Judaism', 'group': 'judaism', 'color': '#4ab0c4'} vs {'id': 'jewish', 'name': 'Judaism', 'group': 'jewish', 'color': '#c0a030'}
 NE far matches
