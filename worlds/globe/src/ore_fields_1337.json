@@ -3,8 +3,8 @@
 // "shallow_t", "deep_t", "copper_t", "low_grade_t", "extracted_t", "source"), with "at": [lon, lat] in place of
 // "place": the globe's provinces are generated, so `earthgen history --world globe` resolves "at" to the nearest land
 // province and writes common/ore_fields/00_fields.json with "province" ids. The money file's own fields (Kutná Hora,
-// the Erzgebirge, the Alps, the Balkans, Bambuk and Bure by place name) come first when it lands; a field here with
-// the same id is then skipped. "known": worked in 1337 (true) or not yet found (false, with the prospecting "prior").
+// the Erzgebirge, the Alps, the Balkans, Bambuk and Bure by place name) and the gazetteers' deposits come first; a
+// field here with the same id, or within 100 km of theirs, is left out (lending its tonnages to a deposit). "known": worked in 1337 (true) or not yet found (false, with the prospecting "prior").
 // Tonnages are stylised [estimate] or [unverified] as marked; dates of discovery are the usual ones.
 {
   "iwami": { "name": "Iwami Ginzan", "at": [132.44, 35.11], "metal": "silver", "known": false, "prior": 0.6,

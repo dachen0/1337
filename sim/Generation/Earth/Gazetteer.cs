@@ -22,6 +22,8 @@ public sealed class GzPerson
     public List<GzPerson> Children = new();
     public List<GzPerson> Kin = new();
     public string? Relation;
+    /// <summary>Fields nothing reads yet, kept as written (on a ruler: body, members, regent, custody, senior).</summary>
+    [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; set; }
 }
 
 public sealed class GzPolity
@@ -44,6 +46,8 @@ public sealed class GzPolity
     [JsonConverter(typeof(FlexString))] public string? Strength;
     public string? Color;
     [JsonIgnore] public string Region = "";
+    /// <summary>Fields nothing reads yet, kept as written (titular, bonds, crown_men, labour, in_kind, court, ...).</summary>
+    [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; set; }
 }
 
 public sealed class GzMinority
@@ -146,6 +150,8 @@ public sealed class Gazetteer
     public readonly List<(string Region, JsonNode Node)> Wars = new();
     public readonly List<string> Issues = new();
     public readonly List<string> Renames = new();
+    /// <summary>Each region's resources_1337.json (docs/design/earth.md, "Resources file"), as written.</summary>
+    public readonly Dictionary<string, JsonObject> Resources = new();
     /// <summary>Polities of a later region that took a tag already held (a tag in use keeps its holder).</summary>
     public readonly List<string> Refused = new();
 
@@ -274,6 +280,12 @@ public sealed class Gazetteer
         {
             try { wars = JsonNode.Parse(File.ReadAllText(warPath), documentOptions: Json.Doc); }
             catch (JsonException e) { Issues.Add($"{Rel(warPath)}: unreadable, skipped ({e.Message})"); }
+        }
+        var resPath = Path.Combine(dir, "resources_1337.json");
+        if (File.Exists(resPath))
+        {
+            try { if (JsonNode.Parse(File.ReadAllText(resPath), documentOptions: Json.Doc) is JsonObject res) Resources[region] = res; }
+            catch (JsonException e) { Issues.Add($"{Rel(resPath)}: unreadable, skipped ({e.Message})"); }
         }
         foreach (var c in ReadList<GzNamed>(dir, "cultures.json")) AddNamed(Cultures, c, region, "culture");
         foreach (var r in ReadList<GzNamed>(dir, "religions.json")) AddNamed(Religions, r, region, "religion");

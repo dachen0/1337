@@ -29,7 +29,8 @@ public sealed class EarthSettings
     /// (0.25 and 0.6, tuned on the stage-1 map, where the Sahara is the waste). The globe lowers them so that the
     /// foragers' lands (the subarctic, Australia's rim, the Kalahari) stay land: ice and deep desert stay waste.</summary>
     public double? WasteDensity, AridWasteDensity;
-    /// <summary>Ore-field inputs (docs/design/money.md §6), layered: the first entry with an id wins; missing files skipped.</summary>
+    /// <summary>Ore-field inputs (docs/design/money.md §6), layered: the first entry with an id wins; missing files skipped;
+    /// "resources" for the gazetteer regions' gold and silver deposits.</summary>
     public List<string> OreFields = new();
     /// <summary>The gazetteer region folders this world reads (world.json earthgen "regions"); null reads every one.
     /// The stage-1 world names its four, so regions landing later leave it as it was built.</summary>
@@ -55,7 +56,8 @@ public sealed class EarthSettings
         if (e.TryGetProperty("arid_waste_density", out v)) s.AridWasteDensity = v.GetDouble();
         if (e.TryGetProperty("regions", out v)) s.Regions = v.EnumerateArray().Select(x => x.GetString()!).ToList();
         if (e.TryGetProperty("ore_fields", out v))
-            foreach (var f in v.EnumerateArray()) s.OreFields.Add(Path.GetFullPath(Path.Combine(worldDir, f.GetString()!)));
+            foreach (var f in v.EnumerateArray())
+                s.OreFields.Add(f.GetString() == EarthOreFields.ResourcesInput ? EarthOreFields.ResourcesInput : Path.GetFullPath(Path.Combine(worldDir, f.GetString()!)));
         return s;
     }
 }
@@ -137,7 +139,7 @@ public static class EarthPipeline
             var map = ds.Exists("map/earth_provinces.json") ? EarthMapGenerator.ReadInfos(ds.ReadText("map/earth_provinces.json")) : new();
             var defs = System.Text.Json.JsonSerializer.Deserialize<List<Sim.Map.ProvinceDef>>(ds.ReadText("map/provinces.json"), Json.Data) ?? new();
             var notes = new List<string>();
-            var ore = EarthOreFields.Build(settings.OreFields, world.Path, map, defs, notes);
+            var ore = EarthOreFields.Build(settings.OreFields, world.Path, map, defs, notes, gz.Resources);
             if (ore != null) Write(world.Path, "common/ore_fields/00_fields.json", ore, log);
             foreach (var n in notes) log("  " + n);
         }

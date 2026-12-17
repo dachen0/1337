@@ -57,9 +57,11 @@ loader knows each row's pixel size, so the map data give:
 On the regional maps each returns what its callers computed before, bit for bit (start hashes unchanged).
 Callers moved to them: `Jobs.AreaFactor`, `Climate.ProvinceKm`, `ClimateCollector`, `FrontierShadow` (border
 length and area), `Sea` (zone size, open edge), `GameData`'s mean land area, `AiSea`'s sailing months (behind
-`geo_season_by_place`, on in this world's defines) and the climate's yearly step. Still reading pixels or the
-calendar, with their owners: `Harvest.cs` 225 and 306-307 and `HarvestCollector.cs` 57 (settlement),
-`Disease.cs` 101 and 259 (disease), `ClimateGrid` (climate: its grid does not wrap; the kernel's east-west
+`geo_season_by_place`, on in this world's defines), the climate's yearly step and `Settlement.LandKha`. Still
+reading pixels or the calendar, with their owners: `Harvest.cs` 228 (the weather rolled in harvest_month
+everywhere: `AgriculturalYearTurns(month)`, or per province `HarvestMonth(p)`/`SeasonAt(p, day)`), 309-310 (noise
+at pixel centres: `MapData.EastKm` and the province's latitude) and `HarvestCollector.cs` 57 (settlement);
+`Disease.cs` 101 (`MapData.AreaUnits(p) / MeanLandArea`) and 259 (`SeasonAt(p, day).Month`) (disease); `ClimateGrid` (climate: its grid does not wrap; the kernel's east-west
 distance should be taken round `EastKmSpan`), `GeographyGenerator` (geography: blur, slope, river graph and
 distance transform stop at the seam). Distances stay in units of `campaign_km_per_pixel` (1.6 km), so march
 speeds and the like keep their meaning although this map's pixels are larger.
@@ -80,6 +82,23 @@ placeholders, with a warning in `history/report.txt`. As built (16 December) ten
 1, india, seasia, china, africa_south and northeast; the placeholders hold the Americas, Australia and the
 Pacific, and what the gazetteers leave between them.
 
+A people outside every realm (places with `"owner": null` and a `"people"`) is a tribal polity where it was
+denser than 0.5 a km² or a neighbour's record in `wars_1337.json` names it (`"people"`: raided, taxed, hired):
+each connected piece of its land one polity of realm type `tribal`, "The <people> of <capital>". A thinner people
+is unheld country: its provinces have no owner and keep its people, culture and religion (`history/report.txt`
+lists each, with its numbers). Nobody is dropped: the report's "People" line splits the world's total between
+gazetteer realms, tribal polities, unheld country and placeholder realms, and names the regions it could not place
+(0.4 million in 15 regions: islands below the map's grain, such as the Maldives, the Laccadives, Malta, Oki, Iki
+and parts of the Ryukyus, and regions whose land another region's places decide, such as Hoàng Giang). Ruler and polity
+fields nothing reads yet (`body`, `members`, `regent`, `custody`, `senior`, `titular`) are kept in
+`history/polities.json`; records against a people are kept in `history/wars.json`.
+
+What unheld provinces do in the game today: their people eat (harvest, famine), are born and die, catch and pass
+on plague, and trade in the market of their nearest town; they pay no tax, raise no men, build nothing, have no
+wage law, neither send nor take migrants, and a mine field there is never found (prospecting needs an owner).
+Armies may cross them; no rule lets a realm take them (land changes hands only by treaty, dispute or rising, and
+war and raids need an owner): the frontiers design's open country is where that rule would go.
+
 A tag in use keeps its holder (`Gazetteer.Resolve`): the five stage-1 regions settle the tags they share as they
 always have (the first folder by name keeps it; THO, BAL, POW, MEC, TYR, FER and BRE of the later folders are
 renamed), and a polity of a region landed later (`Gazetteer.LandedAfterStageOne`, in landing order: append a
@@ -90,7 +109,8 @@ lands beside it.
 ## Crops, animals, seas and ores
 
 - `src/map/crops.json`: staple, animals and the goods the terrain rules may not pick, by zone; written per
-  province to `map/earth_provinces.json` (`staple`, `animals`). The Americas have no horses, cattle, sheep, wine
+  province to `map/earth_provinces.json` (`staple`, `animals`), and the fallback of `history/crops.json` where no
+  gazetteer resources file speaks. The Americas have no horses, cattle, sheep, wine
   or iron goods; the Andes keep llamas (`livestock`) and alpaca `wool`; Australia and the Pacific have no metals.
   What the goods rules cannot say: a staple's own calendar and yield (two rice crops a year, manioc dug in any
   month, potatoes and quinoa above 3,000 m), animals as traction and carriage (llamas carry but pull no plough or
@@ -109,14 +129,18 @@ lands beside it.
   leg's days the current along it; a monsoon zone's crossing open only with the wind behind it. Its open-ocean
   storm flag (`Sea.cs` 108) is the map's open edge, which on this map is only the top and bottom rows: it should
   become a zone's distance from land or its area. The months by hemisphere are there already (`MonthIndex`).
-- `src/ore_fields_1337.json`: ore fields with coordinates, resolved to provinces by `earthgen history` into
-  `common/ore_fields/00_fields.json` after the money agent's earth file (`worlds/earth/common/ore_fields/`), which
-  wins for an id both name; that file's places are the stage-1 map's provinces, so each is placed by its
-  province's coordinates on that map (`EarthOreFields`). Seeded with Iwami, Potosí and Zacatecas (not known in
-  1337, with a prospecting prior), Bambuk, Bure, the Akan fields, the Zimbabwe plateau and Yunnan (known), and the
-  india gazetteer's gold (Kolar, Hutti, Wynad); its copper (Khetri, Singhbhum) waits, as money's fields are silver
-  and gold. The gazetteers' `resources_1337.json` deposits (china, africa_south) carry no tonnages and are not read
-  yet.
+- Ore fields (`common/ore_fields/00_fields.json`, written by `earthgen history` from world.json `ore_fields`, in
+  order): the money agent's earth file (`worlds/earth/common/ore_fields/`; its places are the stage-1 map's
+  provinces, so each is placed by that province's coordinates); then `resources`, the gold and silver deposits of
+  the gazetteers' `resources_1337.json` (china, africa_south, northeast), "known": false deposits present and
+  unknown with a prospecting prior, tonnages stylised by metal and by whether worked (the file gives none); then
+  `src/ore_fields_1337.json`, hand-written fields with coordinates (Potosí and Zacatecas, not known in 1337; Bambuk,
+  Bure; India's Kolar, Hutti and Wynad gold from its NOTES). A field within 100 km of an earlier input's field of the
+  same metal is the same deposit and is left out; when the earlier one is a resources deposit, the hand field lends
+  it its tonnages (Iwami, the Akan fields, the Zimbabwe plateau, Yunnan). India's copper (Khetri, Singhbhum) waits:
+  money's fields are silver and gold. India's and South-East Asia's deposits are still tables in their NOTES.
+- `history/crops.json` (`earthgen history`): per land province its staples, animals and farming system: its
+  population region's `crops` record in the region's `resources_1337.json`, else its crop zone. Nothing reads it yet.
 - `common/bullion/00_nodes.json`: no bullion nodes. The default ones stand for the world beyond a regional map's
   east and west edges; on the globe the Indies are on the map and American silver is ore fields not yet found.
 

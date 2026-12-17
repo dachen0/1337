@@ -1,8 +1,9 @@
 Earth history assembled for 1337.1.1 from 10 gazetteer regions (africa_south, centre, china, east, india, inner_asia, northeast, seasia, south, west): 509 polities, 15464 places, 729 lordships, 1521 population regions, 609 cultures, 89 religions.
-15688 passable land provinces: 8426 hold a place, 3033 take the nearest place, 4866 are in 299 placeholder realms.
+15688 passable land provinces: 8426 hold a place, 3033 take the nearest place, 5988 are in 885 placeholder realms.
 762 provinces hold places of more than one owner (listed below).
-800 countries (501 from the gazetteer), 583 characters in 281 houses.
+1386 countries (501 from the gazetteer), 583 characters in 281 houses.
 Population 397.5 million; terrain capacities and land jobs scaled ×9.81 so the provinces holding 85% of it start within capacity (common/terrain/90_earth_capacity.json).
+People (millions): 327.32 in realms from the gazetteers, 28.85 in 678 tribal polities of 635 peoples outside every realm, 1.32 in unheld country (93 peoples, 357 provinces without an owner), 39.98 in 207 placeholder realms; total 397.47. Not placed: 0.40 in 15 regions with no province (listed below).
 
 Gazetteer issues:
   src/east: culture 'catalan' has group 'romance', but 'catalan' elsewhere; keeping 'catalan'
@@ -368,7 +369,7 @@ Gaps:
   lordship west:ruthin (Lordship of Dyffryn Clwyd (Ruthin)) decides no province (no place names it, or the crown's places outweigh its own)
   lordship west:cassel (Lordship of Cassel (Robert of Cassel's heirs)) decides no province (no place names it, or the crown's places outweigh its own)
   lordship west:alburquerque (Lordship of Alburquerque) decides no province (no place names it, or the crown's places outweigh its own)
-  realms: 423 countries take their realm type from the gazetteer; 80 provinces start in the crown's domain because their places are royal (notes naming a royal or crown town or castle)
+  realms: 1101 countries take their realm type from the gazetteer; 80 provinces start in the crown's domain because their places are royal (notes naming a royal or crown town or castle)
   diplomacy: war centre:genoese_exiles: a side is lordships or countries off the map; left out
   diplomacy: war centre:zurich_exiles: a side is lordships or countries off the map; left out
   diplomacy: war east:teutonic_lithuanian_war repeats centre:teutonic_vs_lithuania (TEU against LIT); kept centre:teutonic_vs_lithuania
@@ -377,6 +378,100 @@ Gaps:
   diplomacy: war west:revolt_juan_manuel: a side is lordships or countries off the map; left out
   diplomacy: war west:comtois_revolt: a side is lordships or countries off the map; left out
   diplomacy: 16 wars, 71 homages, 28 tributes, 30 alliances, 20 truces, 45 claims; ties with no form in the game yet: 24 dispute, 5 dynastic, 2 embargo, 8 endemic_raiding, 1 homage_dispute, 2 peace, 17 trade, 10 treaty
+  crops: 3600 provinces from the gazetteers' resources files, 12049 from the crop zones
+  unheld country: the Ainu, 17k on 67440 km² (0.26 a km²; no neighbour's record names them)
+  unheld country: the Aka, 6k on 19362 km² (0.29 a km²; no neighbour's record names them)
+  unheld country: the Amur Tungus, 13k on 606336 km² (0.02 a km²; no neighbour's record names them)
+  unheld country: the Androy herders, 7k on 18528 km² (0.40 a km²; no neighbour's record names them)
+  unheld country: the Asmat, 10k on 51488 km² (0.19 a km²; no neighbour's record names them)
+  unheld country: the Baka, 12k on 31753 km² (0.37 a km²; no neighbour's record names them)
+  unheld country: the Bakwele and Baka, 31k on 79495 km² (0.38 a km²; no neighbour's record names them)
+  unheld country: the Bali and Mbuti, 9k on 20863 km² (0.42 a km²; no neighbour's record names them)
+  unheld country: the Bara herders, 13k on 40270 km² (0.31 a km²; no neighbour's record names them)
+  unheld country: the Baraba, 8k on 108527 km² (0.08 a km²; no neighbour's record names them)
+  unheld country: the Bird's Head peoples, 36k on 96180 km² (0.37 a km²; no neighbour's record names them)
+  unheld country: the Boa, 25k on 61738 km² (0.41 a km²; no neighbour's record names them)
+  unheld country: the Bomitaba and Aka, 22k on 49168 km² (0.46 a km²; no neighbour's record names them)
+  unheld country: the Borana and Guji, 7k on 15415 km² (0.47 a km²; no neighbour's record names them)
+  unheld country: the Bulagat and Ekhirit (Buryat), 9k on 268572 km² (0.03 a km²; no neighbour's record names them)
+  unheld country: the Chokwe and Lunda, 20k on 40638 km² (0.49 a km²; no neighbour's record names them)
+  unheld country: the Chokwe and Lwena, 35k on 70314 km² (0.49 a km²; no neighbour's record names them)
+  unheld country: the Chukchi, 8k on 391366 km² (0.02 a km²; no neighbour's record names them)
+  unheld country: the Damara, 13k on 203609 km² (0.06 a km²; no neighbour's record names them)
+  unheld country: the Damara and Himba, 7k on 45260 km² (0.16 a km²; no neighbour's record names them)
+  unheld country: the Dusun and Ma'anyan, 5k on 15597 km² (0.33 a km²; no neighbour's record names them)
+  unheld country: the Elema, 3k on 16387 km² (0.17 a km²; no neighbour's record names them)
+  unheld country: the Enets, 1k on 151865 km² (0.00 a km²; no neighbour's record names them)
+  unheld country: the Even, 6k on 396363 km² (0.01 a km²; no neighbour's record names them)
+  unheld country: the Even (Lamut), 0k on 57165 km² (0.00 a km²; no neighbour's record names them)
+  unheld country: the Evenk, 33k on 3346221 km² (0.01 a km²; no neighbour's record names them)
+  unheld country: the Evenk hunters, 2k on 80494 km² (0.02 a km²; no neighbour's record names them)
+  unheld country: the Galwa and Enenga, 7k on 15782 km² (0.47 a km²; no neighbour's record names them)
+  unheld country: the Gulf and Fly peoples, 24k on 59685 km² (0.39 a km²; no neighbour's record names them)
+  unheld country: the Hai//om San, 17k on 91907 km² (0.18 a km²; no neighbour's record names them)
+  unheld country: the Himba ancestors, 24k on 50214 km² (0.48 a km²; no neighbour's record names them)
+  unheld country: the Himba and Herero ancestors, 6k on 15971 km² (0.38 a km²; no neighbour's record names them)
+  unheld country: the Itelmen, 13k on 214315 km² (0.06 a km²; no neighbour's record names them)
+  unheld country: the Jurchen of the Changbai, 10k on 73563 km² (0.13 a km²; no neighbour's record names them)
+  unheld country: the Jurchen of the Tumen, 5k on 20754 km² (0.26 a km²; no neighbour's record names them)
+  unheld country: the Jurchen of the upper Yalu, 12k on 26277 km² (0.45 a km²; no neighbour's record names them)
+  unheld country: the Kamasin and Mator, 2k on 51041 km² (0.03 a km²; no neighbour's record names them)
+  unheld country: the Kamoro, 2k on 31892 km² (0.06 a km²; no neighbour's record names them)
+  unheld country: the Kavango farmers, 25k on 61316 km² (0.41 a km²; no neighbour's record names them)
+  unheld country: the Kavango farmers and San, 5k on 37563 km² (0.12 a km²; no neighbour's record names them)
+  unheld country: the Kayan and Kenyah, 22k on 69673 km² (0.32 a km²; no neighbour's record names them)
+  unheld country: the Ket, 4k on 186946 km² (0.02 a km²; no neighbour's record names them)
+  unheld country: the Khanty, 8k on 187849 km² (0.04 a km²; no neighbour's record names them)
+  unheld country: the Khoe, 27k on 117213 km² (0.23 a km²; no neighbour's record names them)
+  unheld country: the Khoe and San, 4k on 50079 km² (0.07 a km²; no neighbour's record names them)
+  unheld country: the Khoe and Tswana, 8k on 62842 km² (0.13 a km²; no neighbour's record names them)
+  unheld country: the Kiwai, 5k on 15495 km² (0.35 a km²; no neighbour's record names them)
+  unheld country: the Koryak, 9k on 241025 km² (0.04 a km²; no neighbour's record names them)
+  unheld country: the Kota, 23k on 62375 km² (0.37 a km²; no neighbour's record names them)
+  unheld country: the Kuril Ainu, 1k on 5439 km² (0.18 a km²; no neighbour's record names them)
+  unheld country: the Lose phase herders, 14k on 30363 km² (0.46 a km²; no neighbour's record names them)
+  unheld country: the Lun Bawang, 4k on 16449 km² (0.22 a km²; no neighbour's record names them)
+  unheld country: the Luyana, 36k on 143675 km² (0.25 a km²; no neighbour's record names them)
+  unheld country: the Maa speakers, 16k on 35936 km² (0.43 a km²; no neighbour's record names them)
+  unheld country: the Marind and Kimaam, 7k on 28786 km² (0.23 a km²; no neighbour's record names them)
+  unheld country: the Mbede and Teke, 14k on 35750 km² (0.39 a km²; no neighbour's record names them)
+  unheld country: the Mbunda, 18k on 42234 km² (0.43 a km²; no neighbour's record names them)
+  unheld country: the Mishmi, 13k on 34504 km² (0.37 a km²; no neighbour's record names them)
+  unheld country: the Nama, 24k on 278322 km² (0.09 a km²; no neighbour's record names them)
+  unheld country: the Nenets, 3k on 302429 km² (0.01 a km²; no neighbour's record names them)
+  unheld country: the Ngaju, 50k on 107015 km² (0.47 a km²; no neighbour's record names them)
+  unheld country: the Nganasan, 0k on 292023 km² (0.00 a km²; no neighbour's record names them)
+  unheld country: the Ngangela and San, 5k on 20792 km² (0.24 a km²; no neighbour's record names them)
+  unheld country: the Ngbandi, 17k on 38699 km² (0.45 a km²; no neighbour's record names them)
+  unheld country: the Nkoya, 25k on 62354 km² (0.39 a km²; no neighbour's record names them)
+  unheld country: the Nzakara, 12k on 28678 km² (0.43 a km²; no neighbour's record names them)
+  unheld country: the Ob Turks (Chat and Eushta), 5k on 129154 km² (0.04 a km²; no neighbour's record names them)
+  unheld country: the Okande, 11k on 36354 km² (0.31 a km²; no neighbour's record names them)
+  unheld country: the Orungu, 15k on 31370 km² (0.47 a km²; no neighbour's record names them)
+  unheld country: the Punu, 8k on 18138 km² (0.42 a km²; no neighbour's record names them)
+  unheld country: the Rahanweyn, 20k on 41325 km² (0.49 a km²; no neighbour's record names them)
+  unheld country: the River Khoe and San fishers, 1k on 62857 km² (0.02 a km²; no neighbour's record names them)
+  unheld country: the Sakha, 10k on 433022 km² (0.02 a km²; no neighbour's record names them)
+  unheld country: the San, 77k on 776408 km² (0.10 a km²; no neighbour's record names them)
+  unheld country: the San (/Xam), 4k on 29713 km² (0.13 a km²; no neighbour's record names them)
+  unheld country: the San and Khoe, 2k on 61458 km² (0.03 a km²; no neighbour's record names them)
+  unheld country: the San and Tswana outposts, 3k on 26362 km² (0.12 a km²; no neighbour's record names them)
+  unheld country: the Selkup, 2k on 301400 km² (0.01 a km²; no neighbour's record names them)
+  unheld country: the Shor (Kuznetsk hunters), 6k on 45704 km² (0.13 a km²; no neighbour's record names them)
+  unheld country: the Siang and Murung, 5k on 15178 km² (0.32 a km²; no neighbour's record names them)
+  unheld country: the Somali (Darod and Hawiye), 11k on 22677 km² (0.47 a km²; no neighbour's record names them)
+  unheld country: the Somali (Darod), 102k on 219997 km² (0.46 a km²; no neighbour's record names them)
+  unheld country: the Southern Nilotes, 10k on 20766 km² (0.47 a km²; no neighbour's record names them)
+  unheld country: the Subiya, 10k on 69017 km² (0.14 a km²; no neighbour's record names them)
+  unheld country: the Tabi and Sentani, 30k on 106055 km² (0.28 a km²; no neighbour's record names them)
+  unheld country: the Telengut, 16k on 160985 km² (0.10 a km²; no neighbour's record names them)
+  unheld country: the Tidung, 7k on 37321 km² (0.20 a km²; no neighbour's record names them)
+  unheld country: the Tidung and Berau peoples, 18k on 50969 km² (0.34 a km²; no neighbour's record names them)
+  unheld country: the Topnaar (Nama), 0k on 1572 km² (0.08 a km²; no neighbour's record names them)
+  unheld country: the Trans-Fly peoples (Nambu, Kanum), 8k on 34671 km² (0.24 a km²; no neighbour's record names them)
+  unheld country: the Tswana ancestors, 36k on 103745 km² (0.35 a km²; no neighbour's record names them)
+  unheld country: the Vezo fishers, 19k on 47455 km² (0.39 a km²; no neighbour's record names them)
+  unheld country: the Yukaghir, 8k on 1186592 km² (0.01 a km²; no neighbour's record names them)
 
 Duplicates dropped:
   Philadelphia (src/south, BYZ) duplicates Philadelphia (src/east, BYZ); kept src/east's
@@ -1167,72 +1262,67 @@ Provinces holding places of another owner (762; the owner with most place weight
   15546 Tongjiang: WZE by Bikin; also Tongjiang (YUA)
 
 Realms: provinces, people on the map, and the total of the regions whose places they mostly own:
-  YUA  Great Yuan                               1736 provinces    80657k   regions    80557k (+0%)
-  DEL  Sultanate of Delhi                       1045 provinces    50708k   regions    50750k (-+0%)
+  YUA  Great Yuan                               1721 provinces    80491k   regions    80557k (-+0%)
+  DEL  Sultanate of Delhi                        996 provinces    49481k   regions    50750k (-2%)
   FRA  Kingdom of France                         286 provinces    14483k   regions    14408k (+1%)
-  ZIM  Great Zimbabwe                            497 provinces     6309k   regions      730k (+764%)
   MAM  Mamluk Sultanate                          176 provinces     6274k   regions     6280k (-+0%)
   ASH  The Ashikaga and the northern court       132 provinces     6084k   regions     5988k (+2%)
   ENG  Kingdom of England                        127 provinces     5639k   regions     5901k (-4%)
-  ETH  Kingdom of Ethiopia                       219 provinces     4574k   regions     2710k (+69%)
-  MAL  Mali Empire                               257 provinces     4400k   regions     3800k (+16%)
-  HOY  Hoysala kingdom                            98 provinces     4070k   regions     3850k (+6%)
-  GRY  Goryeo                                     90 provinces     4012k   regions     4000k (+0%)
+  HOY  Hoysala kingdom                            97 provinces     4053k   regions     3850k (+5%)
+  GRY  Goryeo                                     88 provinces     4000k   regions     4000k (-+0%)
+  MAL  Mali Empire                               207 provinces     3587k   regions     3800k (-6%)
   MAR  Marinid Sultanate                         116 provinces     3246k   regions     3360k (-3%)
   CAS  Crown of Castile                          113 provinces     3200k   regions     3200k (-+0%)
   NAP  Kingdom of Sicily (Naples)                 66 provinces     3131k   regions     3140k (-+0%)
   CHA  Chagatai Khanate                          190 provinces     3129k   regions     3123k (+0%)
   MDR  Sultanate of Madurai (Ma'bar)              53 provinces     3050k   regions     3050k (+0%)
-  DAI  Đại Việt                                   66 provinces     3015k   regions     3015k (-+0%)
-  ODR  Orissa (the Eastern Gangas)                62 provinces     2871k   regions     3050k (-6%)
+  DAI  Đại Việt                                   63 provinces     2988k   regions     3015k (-1%)
   MJP  Majapahit                                  62 provinces     2870k   regions     2870k (-+0%)
   BOH  Kingdom of Bohemia                         68 provinces     2831k   regions     3270k (-13%)
   HUN  Kingdom of Hungary                        109 provinces     2830k   regions     2830k (-+0%)
-  GOL  Golden Horde (Ulus of Jochi)              246 provinces     2676k   regions     2625k (+2%)
+  ODR  Orissa (the Eastern Gangas)                54 provinces     2670k   regions     3050k (-12%)
+  GOL  Golden Horde (Ulus of Jochi)              233 provinces     2653k   regions     2625k (+1%)
   BAV  Upper Bavaria (the Emperor Louis IV)       47 provinces     2584k   regions     1790k (+44%)
-  MSN  Musunuri nayakas of Warangal               52 provinces     2418k   regions     2500k (-3%)
+  ETH  Kingdom of Ethiopia                        97 provinces     2520k   regions     2710k (-7%)
+  MSN  Musunuri nayakas of Warangal               45 provinces     2258k   regions     2500k (-10%)
   SMB  Sambuvarayas of Padaiveedu                 38 provinces     2251k   regions     2500k (-10%)
   AUS  Duchy of Austria (the Habsburg lands)      50 provinces     2156k   regions     2485k (-13%)
   JAL  Ilkhanate of Hasan Buzurg (Jalayirid)      98 provinces     2122k   regions     2100k (+1%)
   HAF  Hafsid Sultanate                           67 provinces     2090k   regions     2090k (+0%)
-  KMT  Kamata (the Kamateshvaras)                 50 provinces     2089k   regions     1700k (+23%)
+  KMT  Kamata (the Kamateshvaras)                 35 provinces     1951k   regions     1700k (+15%)
   VIJ  Vijayanagara (the Sangama kingdom)         37 provinces     1950k   regions     1950k (+0%)
   BYZ  Byzantine Empire                           54 provinces     1752k   regions     1890k (-7%)
   ERE  Eretna's governorate of Rum                52 provinces     1418k   regions     1450k (-2%)
-  KHM  Kambuja (Angkor)                           65 provinces     1369k   regions     1180k (+16%)
   MIL  Lordship of Milan                          21 provinces     1285k   regions     1285k (-+0%)
+  KHM  Kambuja (Angkor)                           52 provinces     1230k   regions     1180k (+4%)
   ARA  Crown of Aragon                            43 provinces     1209k   regions     1245k (-3%)
   BRT  Duchy of Brittany                          27 provinces     1202k   regions     1202k (+0%)
   PAP  The Papal States                           24 provinces     1141k   regions     1345k (-15%)
-  KLC  Kalachuris of Ratanpur                     39 provinces     1132k   regions      800k (+41%)
   POL  Kingdom of Poland                          37 provinces     1110k   regions     1080k (+3%)
   MOS  Grand Principality of Moscow and Vladimir   43 provinces     1094k   regions      990k (+11%)
-  MBA  Mombasa                                    80 provinces     1063k   regions       60k (+1671%)
   SIC  Kingdom of Trinacria (Sicily)              20 provinces     1050k   regions     1062k (-1%)
   VER  Lordship of Verona (della Scala)           18 provinces     1037k   regions     1115k (-7%)
   LIT  Grand Duchy of Lithuania                   49 provinces     1026k   regions     1010k (+2%)
   GAL  Principality of Galicia–Volhynia           36 provinces     1020k   regions     1020k (-+0%)
-  TPR  Tripura                                    24 provinces     1017k   regions     1100k (-8%)
   POR  Kingdom of Portugal                        38 provinces     1000k   regions     1000k (+0%)
   SER  Kingdom of Serbia                          34 provinces      985k   regions     1030k (-4%)
   BUR  Duchy of Burgundy                          20 provinces      980k   regions      942k (+4%)
   YEM  Rasulid Sultanate                          36 provinces      959k   regions      900k (+7%)
   SWE  Kingdom of Sweden                          51 provinces      943k   regions      930k (+1%)
-  YOS  The southern court (Yoshino)               34 provinces      927k   regions     1012k (-8%)
+  TPR  Tripura                                    21 provinces      922k   regions     1100k (-16%)
   MEI  Margraviate of Meissen and Landgraviate of Thuringia   20 provinces      917k   regions     1155k (-21%)
   RDI  Reddi kingdom of Addanki                   23 provinces      906k   regions      800k (+13%)
+  YOS  The southern court (Yoshino)               27 provinces      900k   regions     1012k (-11%)
   SIN  Sinhalese kingdom (Kurunegala)             20 provinces      893k   regions      940k (-5%)
-  SAK  Sakya (Tibet under the Sakya and the Yuan)   46 provinces      879k   regions      750k (+17%)
   GEO  Kingdom of Georgia                         25 provinces      862k   regions      890k (-3%)
-  PIN  Pinya                                      28 provinces      850k   regions      800k (+6%)
-  KTR  Bigo chiefdom (Kitara of tradition)        60 provinces      819k   regions      300k (+173%)
+  PIN  Pinya                                      26 provinces      827k   regions      800k (+3%)
   MUS  Ilkhanate of Musa Khan (Baghdad)           38 provinces      815k   regions      930k (-12%)
   DEN  Kingdom of Denmark (interregnum)           24 provinces      814k   regions      780k (+4%)
   BUL  Tsardom of Bulgaria                        31 provinces      800k   regions      800k (+0%)
+  KLC  Kalachuris of Ratanpur                     27 provinces      800k   regions      800k (+0%)
   SOO  Soomra chiefs of lower Sind                31 provinces      800k   regions      800k (-+0%)
   BRB  Duchy of Brabant and Limburg               11 provinces      784k   regions      660k (+19%)
-  NAG  Nagvanshis of Chota Nagpur                 32 provinces      777k   regions      500k (+55%)
-  IFE  Ife                                        31 provinces      753k   regions      220k (+242%)
+  SAK  Sakya (Tibet under the Sakya and the Yuan)   39 provinces      780k   regions      750k (+4%)
   GEN  Republic of Genoa                          16 provinces      750k   regions      515k (+46%)
   NOV  Republic of Novgorod                       44 provinces      746k   regions      735k (+1%)
   SAV  County of Savoy                            14 provinces      737k   regions      760k (-3%)
@@ -1241,7 +1331,6 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   FLA  County of Flanders                         13 provinces      691k   regions      766k (-10%)
   OTT  Ottoman Beylik                             16 provinces      662k   regions      620k (+7%)
   INJ  Injuid Fars                                27 provinces      661k   regions      700k (-6%)
-  CMP  Champa                                     23 provinces      651k   regions      550k (+18%)
   PND  Pandya princes of Tirunelveli              10 provinces      650k   regions      650k (-+0%)
   VEN  Republic of Venice                         14 provinces      616k   regions      600k (+3%)
   CHD  Chudasamas of Sorath                       17 provinces      614k   regions      900k (-32%)
@@ -1251,50 +1340,42 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   PAL  Palatinate of the Rhine                    13 provinces      596k   regions      675k (-12%)
   MAI  Electorate of Mainz                         9 provinces      582k   regions      480k (+21%)
   SUN  Sunda                                      20 provinces      580k   regions      580k (+0%)
-  SAR  Peoples of the southern savanna (Chari to the Bahr al-Arab)   63 provinces      579k   regions      100k (+479%)
-  MLY  Malayu-Dharmasraya                         31 provinces      571k   regions      415k (+38%)
-  BLN  Bali (Bedahulu)                            10 provinces      560k   regions      400k (+40%)
   KSH  Kingdom of Kashmir                         12 provinces      554k   regions      600k (-8%)
-  GUR  Stateless peoples of the Volta basin       40 provinces      532k   regions      650k (-18%)
+  CMP  Champa                                     15 provinces      550k   regions      550k (+0%)
   SUK  Sukhothai                                  20 provinces      517k   regions      500k (+3%)
   KNM  Kingdom of Kanem                           34 provinces      511k   regions      450k (+14%)
-  TON  Tondo                                      21 provinces      506k   regions       60k (+743%)
-  LNA  Lan Na                                     18 provinces      497k   regions      470k (+6%)
+  NAG  Nagvanshis of Chota Nagpur                 16 provinces      500k   regions      500k (+0%)
   SUT  Sutayid emirate of Diyar Bakr              24 provinces      491k   regions      500k (-2%)
-  KHS  Khasa Malla kingdom (Ya-rtse)              18 provinces      489k   regions      350k (+40%)
-  HAD  Hadiya                                     10 provinces      489k   regions      260k (+88%)
   MRW  Rathores of Kher and Mallani               17 provinces      483k   regions      900k (-46%)
-  PLT  Peoples of the Bauchi and Jos plateau      36 provinces      480k   regions      150k (+220%)
+  LNA  Lan Na                                     16 provinces      481k   regions      470k (+2%)
   NOR  Kingdom of Norway                          56 provinces      480k   regions      477k (+1%)
   KAR  Karaman Beylik                             15 provinces      470k   regions      470k (+0%)
   FLO  Republic of Florence                        6 provinces      469k   regions      520k (-10%)
   HAN  Hanthawaddy (Martaban)                     21 provinces      468k   regions      450k (+4%)
   SCO  Kingdom of Scotland                        21 provinces      467k   regions      415k (+13%)
-  IJB  Ijebu                                      22 provinces      465k   regions      180k (+158%)
+  MLY  Malayu-Dharmasraya                         24 provinces      457k   regions      415k (+10%)
+  GUR  Stateless peoples of the Volta basin       35 provinces      452k   regions      650k (-31%)
   KCW  Kachhwahas of Amber                         8 provinces      448k   regions      500k (-10%)
-  BNN  Kingdom of Benin                           18 provinces      437k   regions      250k (+75%)
-  NEP  Nepal (the Malla kingdom of the valley)    12 provinces      436k   regions      300k (+45%)
-  CDP  Chandradvipa (Bakla)                       11 provinces      431k   regions      400k (+8%)
   ZAY  Zaydi Imamate                              17 provinces      427k   regions      400k (+7%)
-  ZAM  Nediyiruppu (the Samuthiri of Calicut)      6 provinces      409k   regions      400k (+2%)
-  MYI  Ma-i                                       22 provinces      401k   regions       40k (+902%)
   WAL  Wallachia                                  16 provinces      400k   regions      400k (+0%)
-  VND  Venad (the Kupaka kings of Kollam)          8 provinces      395k   regions      450k (-12%)
+  ZAM  Nediyiruppu (the Samuthiri of Calicut)      5 provinces      400k   regions      400k (+0%)
+  CDP  Chandradvipa (Bakla)                        6 provinces      400k   regions      400k (+0%)
+  BLN  Bali (Bedahulu)                             5 provinces      400k   regions      400k (+0%)
   WUR  County of Württemberg                       7 provinces      395k   regions      695k (-43%)
   RCH  Recherla Velamas of Amanagal               13 provinces      388k   regions      450k (-14%)
   BGL  Baghelas of Bandhavgarh                    14 provinces      387k   regions      350k (+11%)
   KNG  Kangra (Trigarta)                           6 provinces      385k   regions      300k (+28%)
   FER  Lordship of Ferrara (Este)                  9 provinces      383k   regions      445k (-14%)
-  BGH  Begho                                      25 provinces      382k
   AYD  Aydin Beylik                                7 provinces      380k   regions      380k (+0%)
   LIE  Prince-Bishopric of Liège                   8 provinces      377k   regions      350k (+8%)
   KRT  Kartid Maliks of Herat                     27 provinces      374k   regions      360k (+4%)
-  MLB  Mallabhum                                  12 provinces      372k   regions      300k (+24%)
   GRM  Germiyan Beylik                            12 provinces      370k   regions      350k (+6%)
+  VND  Venad (the Kupaka kings of Kollam)          7 provinces      365k   regions      450k (-19%)
   BOS  Banate of Bosnia                           14 provinces      360k   regions      360k (+0%)
   LBV  Lower Bavaria                               8 provinces      352k   regions      520k (-32%)
   TVE  Principality of Tver                        9 provinces      350k   regions      350k (+0%)
   GRA  Nasrid Emirate of Granada                  12 provinces      350k   regions      350k (+0%)
+  KHS  Khasa Malla kingdom (Ya-rtse)              13 provinces      350k   regions      350k (-+0%)
   KOL  Electorate of Cologne                       8 provinces      343k   regions      675k (-49%)
   KPL  Koppula nayakas of Pithapuram               7 provinces      339k
   RYA  Grand Principality of Ryazan               14 provinces      334k   regions      360k (-7%)
@@ -1306,40 +1387,36 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   ZMF  Zamfara and Kebbi                          22 provinces      303k   regions      900k (-66%)
   SHI  Shirvan                                    11 provinces      300k   regions      300k (+0%)
   SGA  Sagaing                                    12 provinces      300k   regions      300k (+0%)
+  MLB  Mallabhum                                   8 provinces      300k   regions      300k (+0%)
   KRS  Karasi Beylik                               9 provinces      300k   regions      300k (+0%)
   ALW  Kingdom of Alwa                            35 provinces      300k   regions      300k (-+0%)
   LAV  Lavo                                       16 provinces      300k   regions      300k (-+0%)
   BRY  Principality of Bryansk                    12 provinces      296k   regions      370k (-20%)
-  ARK  Arakan                                     14 provinces      293k   regions      250k (+17%)
-  ARU  Aru                                        12 provinces      291k   regions       70k (+316%)
   ALP  Alupas of Tulu Nadu                         6 provinces      288k   regions      400k (-28%)
-  WOL  Buton                                      12 provinces      287k   regions       50k (+475%)
+  NEP  Nepal (the Malla kingdom of the valley)     7 provinces      287k   regions      300k (-4%)
   POW  Pomerania-Wolgast                           8 provinces      284k   regions      265k (+7%)
   FRI  The Frisian lands                           9 provinces      280k   regions      280k (+0%)
   PRP  Perumpadappu (the Kochi house)              2 provinces      278k   regions      450k (-38%)
   GEL  County of Guelders                          6 provinces      277k   regions      165k (+68%)
-  MBT  Mbata                                      18 provinces      268k
   TRI  Electorate of Trier                         6 provinces      264k   regions      215k (+23%)
-  OYO  Oyo                                        13 provinces      264k   regions      300k (-12%)
-  KIL  Sultanate of Kilwa                         19 provinces      262k   regions      190k (+38%)
   HDA  Hadas of the Uparmal                        9 provinces      261k   regions      500k (-48%)
   TYR  County of Tyrol                            10 provinces      260k   regions      260k (+0%)
   JAF  Kingdom of Jaffna (the Aryacakravartis)     5 provinces      260k   regions      200k (+30%)
-  LWU  Luwu                                       20 provinces      257k   regions       80k (+221%)
   MND  Parihars of Mandore                         7 provinces      251k
   MKR  Kingdom of Makuria (Dongola)               24 provinces      251k   regions      240k (+4%)
   JNG  Jangladesh                                  8 provinces      250k   regions      250k (+0%)
   SUP  Suphanburi                                  8 provinces      250k   regions      250k (+0%)
   SIE  Republic of Siena                           6 provinces      250k   regions      250k (+0%)
+  ARK  Arakan                                     12 provinces      250k   regions      250k (+0%)
   MNT  Mentese Beylik                              6 provinces      250k   regions      250k (+0%)
   KCH  Samma (Jadeja) chiefs of Kutch             11 provinces      250k   regions      250k (-+0%)
   SIZ  Sizhou (the Tian)                          13 provinces      250k   regions      250k (-+0%)
   IFA  Sultanate of Ifat                           7 provinces      248k   regions      240k (+3%)
-  BLI  Bali                                       17 provinces      248k   regions      200k (+24%)
   MAG  Archbishopric of Magdeburg                  3 provinces      240k   regions      240k (+0%)
   BOL  Commune of Bologna                          5 provinces      235k   regions      235k (+0%)
   MUN  Prince-Bishopric of Münster                 6 provinces      231k   regions      265k (-13%)
   MRK  County of the Mark                          4 provinces      230k
+  SAR  Peoples of the southern savanna (Chari to the Bahr al-Arab)   24 provinces      228k   regions      100k (+128%)
   GRW  Garhwal (the fifty-two garhs)               8 provinces      226k   regions      200k (+13%)
   AFG  Afghan tribes of Roh                       19 provinces      225k   regions      330k (-32%)
   BRU  Duchy of Brunswick (Göttingen-Wolfenbüttel)    3 provinces      225k   regions      225k (-+0%)
@@ -1352,78 +1429,73 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   NJD  Najd and al-Yamama                         21 provinces      218k   regions      200k (+9%)
   MAN  Lordship of Mantua                          4 provinces      217k   regions      155k (+40%)
   WRZ  Prince-Bishopric of Würzburg                5 provinces      216k   regions      415k (-48%)
-  VDK  Vadakkumkur                                 5 provinces      215k   regions      350k (-39%)
   CIR  Circassians                                 7 provinces      214k   regions      200k (+7%)
-  BON  Bono                                       13 provinces      209k   regions      150k (+39%)
   HES  Landgraviate of Hesse                       7 provinces      206k   regions      240k (-14%)
   MAJ  Kingdom of Majorca                          7 provinces      205k   regions      205k (+0%)
   LOR  Duchy of Lorraine                           6 provinces      201k   regions      340k (-41%)
   DAJ  Daju kingdom of Darfur                     21 provinces      200k   regions      250k (-20%)
   BOZ  Bozhou (the Yang)                           8 provinces      200k   regions      200k (+0%)
+  BLI  Bali                                       10 provinces      200k   regions      200k (-+0%)
   LUN  Duchy of Lüneburg                           7 provinces      200k   regions      230k (-13%)
-  CTY  Chutia kingdom (Sadiya)                    10 provinces      199k   regions      150k (+33%)
   TRE  Empire of Trebizond                         8 provinces      198k   regions      220k (-10%)
   HZR  Hazaraspid Atabegs of the Greater Lur      14 provinces      198k   regions      100k (+98%)
   BAR  County of Bar                               6 provinces      198k   regions      185k (+7%)
   SBG  Archbishopric of Salzburg                   7 provinces      197k   regions      150k (+32%)
   PER  Commune of Perugia                          4 provinces      196k
+  ZIM  Great Zimbabwe                             13 provinces      196k   regions      730k (-73%)
   MEC  Lordship of Mecklenburg                     6 provinces      195k   regions      195k (+0%)
+  IFE  Ife                                         6 provinces      194k   regions      220k (-12%)
   KRM  Kerman                                     15 provinces      193k   regions      180k (+7%)
   SRH  Saruhan Beylik                              5 provinces      193k   regions      280k (-31%)
   GOH  Gohils of Piram                             5 provinces      191k
   LIV  Livonian Order                             12 provinces      190k   regions      260k (-27%)
   ACH  Principality of Achaea                     10 provinces      190k   regions      190k (+0%)
-  BHJ  Bhanjas of Khijjinga                        4 provinces      190k
-  BST  Bastar (the Kakatiyas of Bastar)            9 provinces      187k   regions      200k (-7%)
+  VDK  Vadakkumkur                                 4 provinces      187k   regions      350k (-46%)
   LIG  Nakhon Si Thammarat                         8 provinces      185k   regions      185k (+0%)
   PAV  Commune of Pavia                            4 provinces      185k   regions      185k (-+0%)
-  KRF  Kordofan                                   19 provinces      182k   regions      150k (+21%)
   HRM  Kingdom of Hormuz                          15 provinces      180k   regions       60k (+200%)
   HDR  Hadramawt                                  14 provinces      180k   regions      180k (+0%)
   CYP  Kingdom of Cyprus                           5 provinces      180k   regions      180k (+0%)
   TEK  Teke Beylik                                 4 provinces      180k   regions      180k (+0%)
   KLT  Kolathunadu (the Kolathiri)                 2 provinces      180k   regions      360k (-50%)
-  AHM  Ahom kingdom                                5 provinces      179k   regions      150k (+20%)
+  HAD  Hadiya                                      4 provinces      179k   regions      260k (-31%)
   JMU  Rajas of Jammu and Rajauri                  8 provinces      178k   regions      220k (-19%)
   EDP  Edappally (Elangallur Swarupam)             1 provinces      172k
   BRE  Archbishopric of Bremen                     6 provinces      171k   regions      170k (+1%)
   GMA  Gurma chiefdoms                            15 provinces      170k
-  VGU  Vungu                                      10 provinces      170k   regions      450k (-62%)
   NAV  Kingdom of Navarre                          3 provinces      170k   regions      170k (+0%)
   KAN  Kano                                       10 provinces      169k
-  MMO  Möng Mao                                    9 provinces      169k   regions      120k (+40%)
-  MOG  Sultanate of Mogadishu                      5 provinces      168k   regions       90k (+86%)
   UTR  Prince-Bishopric of Utrecht                 5 provinces      167k   regions      175k (-5%)
-  DMS  Dimasa kingdom (Dimapur)                    8 provinces      166k   regions      200k (-17%)
   BEJ  Beja of the Red Sea hills                  15 provinces      165k   regions       90k (+84%)
-  BRW  Barawa                                     18 provinces      165k
   PIS  Republic of Pisa                            2 provinces      165k   regions      165k (+0%)
   SPN  Sipsongpanna                                6 provinces      164k   regions      120k (+37%)
+  CTY  Chutia kingdom (Sadiya)                     4 provinces      162k   regions      150k (+8%)
+  BHJ  Bhanjas of Khijjinga                        3 provinces      161k
   CHP  Khichi Chauhans of Champaner                5 provinces      160k
   BVD  Bavandids of Mazandaran                     5 provinces      160k   regions      200k (-20%)
+  BST  Bastar (the Kakatiyas of Bastar)            8 provinces      158k   regions      200k (-21%)
+  OYO  Oyo                                         8 provinces      154k   regions      300k (-49%)
   IDR  Rathores of Idar                            4 provinces      152k
   MUZ  Muzaffarids of Yazd                         9 provinces      150k   regions      150k (+0%)
+  AHM  Ahom kingdom                                3 provinces      150k   regions      150k (+0%)
   GOA  Kadambas of Goa                             7 provinces      150k   regions      150k (+0%)
   PYI  Prome                                       3 provinces      150k   regions      150k (+0%)
   JSL  Bhatis of Jaisalmer                         8 provinces      150k   regions      150k (+0%)
+  PLT  Peoples of the Bauchi and Jos plateau      14 provinces      150k   regions      150k (+0%)
+  KRF  Kordofan                                   15 provinces      150k   regions      150k (+0%)
   DGN  Dogon and Kurumba country                  10 provinces      150k   regions      150k (+0%)
-  SML  Somali clans of the north coast            18 provinces      149k   regions      100k (+49%)
-  PLK  Palakkad (Tarur Swarupam)                   4 provinces      148k   regions      350k (-58%)
-  SAO  Sao (Kotoko) towns                         19 provinces      148k   regions      150k (-2%)
   JOL  Atlantic coastal peoples (Jola, Papel, Bijago, Baga)   10 provinces      147k
-  SDR  Sidenreng                                   4 provinces      146k
-  KDN  Kongo dia Nlaza                             9 provinces      145k
   GOR  County of Gorizia                           4 provinces      144k   regions       60k (+139%)
   CDL  Chandelas of Kalinjar                       5 provinces      143k
-  SMP  Samudera-Pasai                              7 provinces      141k   regions      110k (+28%)
-  DMP  Dompo                                       6 provinces      140k   regions       35k (+300%)
   MON  Marquisate of Montferrat                    2 provinces      140k   regions      140k (+0%)
-  TNG  Mtangata                                    8 provinces      138k   regions       30k (+360%)
+  MMO  Möng Mao                                    8 provinces      139k   regions      120k (+15%)
   FUL  Prince-Abbey of Fulda                       4 provinces      137k   regions       90k (+52%)
+  DMS  Dimasa kingdom (Dimapur)                    6 provinces      135k   regions      200k (-32%)
   KHC  Khichis of Gagron                           5 provinces      134k
   NBG  Burgraviate of Nuremberg                    4 provinces      134k
-  BTU  Butuan                                     11 provinces      133k   regions       40k (+232%)
+  BNN  Kingdom of Benin                            6 provinces      132k   regions      250k (-47%)
   BALW Kingdom of Scots under Edward Balliol       3 provinces      132k   regions      217k (-39%)
+  KTR  Bigo chiefdom (Kitara of tradition)         7 provinces      131k   regions      300k (-56%)
   OSN  Prince-Bishopric of Osnabrück               2 provinces      131k   regions      105k (+24%)
   PSK  Pskov                                       5 provinces      130k   regions      130k (+0%)
   MZC  Duchy of Czersk                             6 provinces      130k   regions      130k (-+0%)
@@ -1434,7 +1506,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   SWT  Sultans of Swat                             6 provinces      125k
   ARB  Judicate of Arborea                         3 provinces      125k   regions      125k (-+0%)
   BLC  Brahui and Baluch chiefs of Turan          12 provinces      124k   regions      150k (-17%)
-  ZZU  Zazzau                                      8 provinces      123k
+  SMP  Samudera-Pasai                              5 provinces      123k   regions      110k (+12%)
   SPE  Prince-Bishopric of Speyer                  2 provinces      122k
   BDK  Shahs of Badakhshan                        10 provinces      121k   regions      100k (+21%)
   GBR  Gobir                                       9 provinces      120k
@@ -1443,9 +1515,8 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   INC  Inancid Beylik of Ladik                     4 provinces      120k   regions      120k (+0%)
   YSH  Yongshun (the Peng)                         3 provinces      120k   regions      120k (+0%)
   DAW  Dawaro                                      6 provinces      120k   regions      160k (-25%)
-  NGH  Ngưu Hống                                   7 provinces      120k   regions      110k (+9%)
   VLV  Valluvanad                                  2 provinces      119k
-  MNP  Manipur (Kangleipak)                        4 provinces      118k   regions      100k (+18%)
+  KIL  Sultanate of Kilwa                          7 provinces      118k   regions      190k (-38%)
   MECS Sharifate of Mecca                          9 provinces      118k   regions      200k (-41%)
   LEG  Duchy of Legnica-Brzeg                      4 provinces      117k
   KRB  Kurumbranad                                 1 provinces      117k
@@ -1453,41 +1524,35 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   POS  Pomerania-Stettin                           4 provinces      116k   regions      135k (-14%)
   ART  Artuqid Sultanate of Mardin                 5 provinces      116k   regions      150k (-23%)
   AVR  Avar nutsaldom                              3 provinces      115k   regions      200k (-43%)
-  TGO  Toungoo                                     8 provinces      115k   regions       60k (+91%)
-  TJP  Tanjungpura                                11 provinces      115k   regions       30k (+282%)
   DHL  Sultanate of Dahlak                         4 provinces      114k
   TLE  Zayyanid Kingdom of Tlemcen                 1 provinces      114k
-  LJG  Lijiang (the Naxi chiefs)                   8 provinces      114k   regions       90k (+26%)
-  PLM  Palembang                                  10 provinces      113k   regions       85k (+33%)
   HNW  Sultanate of Honavar                        2 provinces      112k
   KTS  Katsina                                     7 provinces      111k
   JUL  Margraviate of Jülich                       3 provinces      111k   regions      300k (-63%)
-  HSW  Hsenwi                                      5 provinces      111k   regions      110k (+0%)
+  ZZU  Zazzau                                      7 provinces      110k
   PAS  Prince-Bishopric of Passau                  2 provinces      109k
   HBS  Prince-Bishopric of Halberstadt             3 provinces      106k   regions      140k (-25%)
   SIS  Mihrabanid Maliks of Sistan                 9 provinces      106k   regions      120k (-12%)
   TKK  Thekkumkur                                  2 provinces      105k
-  KLE  Kale                                        9 provinces      105k   regions       40k (+163%)
   MKN  Maliks of Makran                           12 provinces      105k   regions      100k (+5%)
   LAU  Saxe-Lauenburg                              3 provinces      105k   regions       75k (+40%)
-  ZNZ  Unguja                                      6 provinces      104k   regions       40k (+159%)
-  KTI  Kutai Kartanegara                          12 provinces      103k   regions       45k (+130%)
   MIN  Prince-Bishopric of Minden                  3 provinces      103k   regions      155k (-33%)
   NVL  Principality of Novosil                     6 provinces      103k   regions      200k (-49%)
   GHD  Ghadames                                    8 provinces      103k   regions       10k (+927%)
   YAO  Yao of the Guangxi uplands in arms          3 provinces      102k
   OPA  Duchy of Opava and Racibórz                 3 provinces      102k
+  LJG  Lijiang (the Naxi chiefs)                   7 provinces      100k   regions       90k (+11%)
   SHB  Sahib Ata Beylik                            4 provinces      100k   regions      120k (-16%)
   SBK  Shabankara                                  4 provinces      100k   regions      100k (+0%)
+  MNP  Manipur (Kangleipak)                        3 provinces      100k   regions      100k (+0%)
   MNI  Möng Nai                                    4 provinces      100k   regions      100k (+0%)
   HSP  Onbaung                                     4 provinces      100k   regions       70k (+42%)
-  KMP  Kutai Martadipura                          12 provinces       98k
   BRG  County of Berg                              3 provinces       98k   regions       85k (+15%)
   ERF  City of Erfurt                              1 provinces       97k
   STR  City of Strasbourg                          1 provinces       97k
-  TID  Tidore                                      4 provinces       96k   regions       15k (+537%)
   ATH  Duchy of Athens and Neopatras               4 provinces       95k   regions       95k (+0%)
   ARZ  Lordship of Arezzo (Tarlati)                3 provinces       95k   regions       95k (-+0%)
+  KDN  Kongo dia Nlaza                             6 provinces       94k
   JAW  Duchy of Jawor                              3 provinces       93k
   SBI  Prince-Bishopric of Strasbourg              2 provinces       93k   regions      335k (-72%)
   DEO  Deora Chauhans of Abu and Sirohi            3 provinces       92k
@@ -1496,19 +1561,18 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   VTE  Viang Chan                                  5 provinces       90k   regions       90k (+0%)
   EPI  Despotate of Epirus                         4 provinces       90k   regions       90k (+0%)
   CLE  County of Cleves                            2 provinces       90k   regions      160k (-44%)
-  SIA  Siang                                       3 provinces       89k
   SHK  Sharkha                                     4 provinces       89k
+  SAO  Sao (Kotoko) towns                         15 provinces       89k   regions      150k (-41%)
   KOE  Free City of Cologne                        1 provinces       89k
-  MSU  Muang Sua                                   7 provinces       87k   regions       80k (+9%)
+  PLK  Palakkad (Tarur Swarupam)                   2 provinces       88k   regions      350k (-75%)
   DRA  Daura                                       7 provinces       87k
-  TER  Ternate                                    11 provinces       87k   regions       15k (+480%)
+  TON  Tondo                                       2 provinces       87k   regions       60k (+45%)
   SLU  Marquisate of Saluzzo                       1 provinces       87k
   MED  Emirate of Medina                           8 provinces       87k
   LRS  Atabegs of the Lesser Lur                   7 provinces       87k   regions       80k (+8%)
   SLE  Duchy of Schleswig                          4 provinces       86k   regions      120k (-28%)
+  PLM  Palembang                                   9 provinces       85k   regions       85k (+0%)
   HIL  Prince-Bishopric of Hildesheim              1 provinces       85k   regions       85k (+0%)
-  BAC  Bacan                                       7 provinces       85k   regions       10k (+750%)
-  OIR  Oirats                                     10 provinces       85k   regions       50k (+70%)
   KYM  Odanad (Kayamkulam)                         1 provinces       85k
   BAS  Prince-Bishopric of Basel                   3 provinces       84k
   LUB  Free City of Lübeck                         1 provinces       83k
@@ -1518,15 +1582,18 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   BAM  Prince-Bishopric of Bamberg                 2 provinces       80k   regions      210k (-62%)
   TBU  Tubu of Tibesti, Borku, Ennedi and Kawar   29 provinces       80k   regions       25k (+221%)
   AFA  Afar sultanates                            16 provinces       80k   regions       80k (+0%)
+  MSU  Muang Sua                                   6 provinces       80k   regions       80k (+0%)
+  LWU  Luwu                                        4 provinces       80k   regions       80k (+0%)
   GLL  Biya-pish (eastern Gilan)                   4 provinces       79k
   FZN  Fezzan                                     17 provinces       79k   regions       40k (+97%)
   KMN  Kumaon (the Chands of Champawat)            3 provinces       79k
   KAI  Utsmiate of Kaitag                          1 provinces       77k
+  OIR  Oirats                                      4 provinces       76k   regions       50k (+52%)
   JNT  Jaintia (Sutnga)                            2 provinces       76k   regions      120k (-37%)
   PAD  Prince-Bishopric of Paderborn               3 provinces       75k   regions       75k (+0%)
   WER  Lordship of Werle                           2 provinces       75k   regions       75k (-+0%)
-  PKN  Purakizhanad (Kottayam of Malabar)          3 provinces       74k
-  BRI  Brunei                                      6 provinces       74k   regions       40k (+86%)
+  VGU  Vungu                                       4 provinces       74k   regions      450k (-84%)
+  NGH  Ngưu Hống                                   4 provinces       74k   regions      110k (-33%)
   HLS  Holstein-Rendsburg                          2 provinces       72k   regions      195k (-63%)
   TRG  Tuareg confederations (Ahaggar, Ajjer, Tadmekka)   29 provinces       71k   regions       60k (+18%)
   HKF  Ayyubids of Hisn Kayfa                      3 provinces       71k
@@ -1535,6 +1602,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   SUZ  Principality of Suzdal                      2 provinces       70k   regions       70k (+0%)
   CMB  Chamba                                      4 provinces       70k   regions       70k (+0%)
   PET  Phetchaburi                                 3 provinces       70k   regions       70k (+0%)
+  ARU  Aru                                         5 provinces       70k   regions       70k (+0%)
   BNE  Bone                                        1 provinces       70k   regions       70k (+0%)
   SWI  Duchy of Świdnica                           4 provinces       67k
   KHL  Kahlur (Bilaspur)                           2 provinces       67k
@@ -1546,84 +1614,100 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   DRP  Prince-Bishopric of Dorpat                  2 provinces       63k
   MZK  Lordship of the Muzaka                      3 provinces       62k
   RAV  Lordship of Ravenna (da Polenta)            1 provinces       62k
-  KRG  Kyrgyz of the Yenisei                      14 provinces       61k   regions       30k (+105%)
+  HSW  Hsenwi                                      3 provinces       61k   regions      110k (-45%)
   MET  City of Metz                                1 provinces       60k   regions      140k (-57%)
   OPO  Duchy of Opole                              3 provinces       60k
   EIC  Prince-Bishopric of Eichstätt               2 provinces       60k
+  TGO  Toungoo                                     3 provinces       60k   regions       60k (+0%)
   PHY  Phayao                                      3 provinces       60k   regions       60k (+0%)
   SAX  Duchy of Saxony (Saxe-Wittenberg)           1 provinces       60k   regions       60k (+0%)
   MUR  Principality of Murom                       1 provinces       60k   regions       60k (+0%)
   KTU  Chiang Tung                                 4 provinces       60k   regions       60k (+0%)
   NAN  Nan                                         2 provinces       60k   regions       60k (+0%)
+  MBA  Mombasa                                     4 provinces       60k   regions       60k (+0%)
   LAR  Maliks of Lar                               4 provinces       60k   regions       60k (-+0%)
   KUL  Kullu                                       3 provinces       60k   regions       60k (-+0%)
   GLG  Gilgit                                      2 provinces       60k
-  NSR  Nan Sarunai                                 6 provinces       59k   regions       50k (+19%)
   KED  Kedah                                       4 provinces       58k   regions       45k (+29%)
   BRN  City of Bern                                2 provinces       58k   regions       95k (-39%)
-  KEL  Kelantan                                    2 provinces       57k   regions       40k (+42%)
   MBL  County of Montbéliard                       1 provinces       57k
-  FNS  Barus                                       3 provinces       56k   regions       25k (+123%)
+  KLE  Kale                                        5 provinces       56k   regions       40k (+40%)
   BSH  Bushahr                                     3 provinces       55k   regions      200k (-72%)
   DIT  Dithmarschen                                1 provinces       55k   regions       55k (+0%)
-  LMR  Lamuri                                      2 provinces       54k   regions       50k (+8%)
   ZUR  City of Zürich                              1 provinces       54k
+  SML  Somali clans of the north coast             6 provinces       54k   regions      100k (-46%)
   NRI  Nri                                         1 provinces       54k   regions      300k (-82%)
   EBR  Kingdom of East Breifne                     1 provinces       53k
+  PKN  Purakizhanad (Kottayam of Malabar)          1 provinces       53k
   GVA  County of Geneva                            1 provinces       53k   regions      140k (-62%)
+  BRI  Brunei                                      3 provinces       52k   regions       40k (+30%)
   KOZ  Principality of Kozelsk                     3 provinces       52k
   SRM  Sirmur                                      2 provinces       52k
   CAM  Prince-Bishopric of Cambrai                 1 provinces       52k
+  PAT  Pate                                        3 provinces       51k
+  WOL  Buton                                       3 provinces       50k   regions       50k (+1%)
   PHN  Muang Phuan                                 4 provinces       50k   regions       50k (+0%)
   LGK  Langkasuka                                  2 provinces       50k   regions       50k (+0%)
+  LMR  Lamuri                                      1 provinces       50k   regions       50k (+0%)
   PDR  Pedir                                       1 provinces       50k   regions       50k (+0%)
   AIR  Sultanate of Takedda                       10 provinces       50k   regions       50k (+0%)
-  SUL  Sulu                                        2 provinces       50k   regions       50k (+0%)
-  JAI  Jailolo                                     2 provinces       50k   regions       15k (+233%)
   TWT  The ksour of Tuat and Gourara              16 provinces       50k   regions       50k (-+0%)
   ZGW  Zaghawa                                     6 provinces       50k
   RIM  Lordship of Rimini (Malatesta)              1 provinces       49k
   BTG  Bantaeng                                    1 provinces       49k   regions      120k (-59%)
   FERW Lordship of Fir Manach                      1 provinces       47k
   THOW Kingdom of Thomond                          1 provinces       47k   regions       47k (+0%)
-  PHG  Pahang                                      5 provinces       46k   regions       30k (+54%)
   TAR  Principality of Tarusa                      2 provinces       45k
   CHU  Prince-Bishopric of Chur                    2 provinces       45k   regions       45k (+0%)
   THO  Lordship of the Thopia                      1 provinces       45k   regions       60k (-25%)
   MZR  Duchy of Rawa                               1 provinces       45k   regions       75k (-41%)
+  MBT  Mbata                                       3 provinces       44k
+  IJB  Ijebu                                       1 provinces       44k   regions      180k (-76%)
   DRD  Dardic hill states                          3 provinces       43k   regions       90k (-52%)
   SXI  Shuixi (the Nasu Yi of Mu'ege)              2 provinces       42k
+  SDR  Sidenreng                                   1 provinces       42k
+  NSR  Nan Sarunai                                 3 provinces       42k   regions       50k (-17%)
   GOW  Gowa                                        1 provinces       41k
   VYA  Vyatka                                      2 provinces       40k   regions       40k (+0%)
   PRE  Phrae                                       1 provinces       40k   regions       40k (+0%)
+  KEL  Kelantan                                    1 provinces       40k   regions       40k (+0%)
+  ZNZ  Unguja                                      1 provinces       40k   regions       40k (+0%)
   KNI  Knights Hospitaller of Rhodes               3 provinces       40k   regions       40k (+0%)
   SOP  Soppeng                                     1 provinces       40k   regions       40k (+0%)
+  BTU  Butuan                                      3 provinces       40k   regions       40k (+0%)
   PEM  Pemba                                       1 provinces       40k   regions       40k (-+0%)
   PDS  Paduspanids of Rustamdar                    2 provinces       40k
   PLN  Holstein-Plön                               1 provinces       40k
   TYRW Kingdom of Tír Eoghain                      2 provinces       39k
+  MOG  Sultanate of Mogadishu                      2 provinces       39k   regions       90k (-57%)
+  BON  Bono                                        3 provinces       38k   regions      150k (-75%)
   KYB  County of Neu-Kyburg                        2 provinces       37k
   LEI  Kingdom of Leinster (MacMurrough)           1 provinces       37k
   CGL  Changalvas of Kodagu                        2 provinces       36k   regions       80k (-55%)
   BRQ  Arab tribes of Barqa                        9 provinces       36k   regions       90k (-60%)
   MYN  Mohnyin                                     2 provinces       36k
   SWZ  The Swiss Confederates (Waldstätten)        2 provinces       36k   regions       55k (-35%)
+  KRG  Kyrgyz of the Yenisei                       6 provinces       35k   regions       30k (+17%)
   OLD  County of Oldenburg                         1 provinces       35k   regions       35k (+0%)
   LAD  Maryul (Ladakh)                             5 provinces       35k   regions       35k (+0%)
   BAL  Baltistan (Skardu)                          3 provinces       35k   regions       35k (+0%)
   NAX  Duchy of the Archipelago                    1 provinces       35k   regions       35k (+0%)
+  DMP  Dompo                                       2 provinces       35k   regions       35k (+0%)
   CHZ  Chūzan                                      1 provinces       35k   regions       35k (+0%)
   WZE  Wuzhe (the peoples of the Ussuri and lower Amur)    9 provinces       35k   regions       25k (+38%)
   NEU  County of Neuchâtel                         1 provinces       34k
   KTY  Katyuri rajas                               1 provinces       34k   regions      200k (-83%)
-  UNG  Ungwana                                     4 provinces       34k
   BREW Kingdom of West Breifne                     1 provinces       34k
   DSM  Kingdom of Desmond (MacCarthy Mór)          1 provinces       34k
   CHO  Chobanid princes at Karahisar               1 provinces       34k
-  TMS  Temasek                                    10 provinces       32k   regions       25k (+28%)
+  BGH  Begho                                       2 provinces       32k
   WRG  Sultanate of Ouargla                        5 provinces       31k   regions       40k (-24%)
   OSL  Prince-Bishopric of Ösel-Wiek               2 provinces       30k   regions       40k (-24%)
   HEN  Princely County of Henneberg                1 provinces       30k
+  PHG  Pahang                                      4 provinces       30k   regions       30k (+0%)
+  TJP  Tanjungpura                                 2 provinces       30k   regions       30k (-+0%)
+  SIA  Siang                                       1 provinces       29k
+  KTI  Kutai Kartanegara                           3 provinces       29k   regions       45k (-37%)
   URB  Lordship of Urbino (Montefeltro)            1 provinces       28k
   UMA  Kingdom of Uí Maine                         1 provinces       28k
   CNA  Cina                                        1 provinces       28k   regions       70k (-61%)
@@ -1631,6 +1715,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   SIO  Prince-Bishopric of Sion (Valais)           1 provinces       27k   regions       45k (-41%)
   KMI  Vychegda Perm                               9 provinces       26k   regions       26k (+1%)
   CON  Kingdom of Connacht                         1 provinces       26k
+  SUL  Sulu                                        1 provinces       26k   regions       50k (-49%)
   MQL  Ma'qil Arabs of the far Maghreb             9 provinces       25k
   OBR  The Wicklow mountains (O'Byrne and O'Toole)    1 provinces       25k
   GUG  Guge                                        4 provinces       25k   regions       25k (+0%)
@@ -1638,7 +1723,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   RAG  Commune of Ragusa                           2 provinces       25k   regions       25k (+0%)
   YUG  Yugra                                      10 provinces       25k   regions       25k (+0%)
   BRS  Beruas                                      2 provinces       25k   regions       25k (+0%)
-  MDA  Manda                                       2 provinces       25k
+  FNS  Barus                                       2 provinces       25k   regions       25k (+0%)
   MGG  Möng Kawng                                  1 provinces       24k   regions       60k (-59%)
   OMR  Laois (O'More)                              1 provinces       23k
   MHR  Mahra                                       4 provinces       21k   regions       40k (-47%)
@@ -1649,22 +1734,32 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   TGN  Terengganu                                  1 provinces       20k   regions       20k (+0%)
   MMT  Möng Mit                                    1 provinces       20k
   VAI  Vainakh highlanders                         1 provinces       20k
+  TMS  Temasek                                     5 provinces       20k   regions       25k (-22%)
   ELY  Éile (O'Carroll)                            1 provinces       19k
   TCO  Kingdom of Tír Chonaill                     1 provinces       18k   regions       57k (-68%)
-  SAM  Samoyed tundra                             30 provinces       17k   regions       10k (+68%)
+  BRW  Barawa                                      2 provinces       17k
+  KMP  Kutai Martadipura                           3 provinces       16k
   MLN  Malindi                                     2 provinces       16k   regions       50k (-68%)
   ISL  Lordship of the Isles                       2 provinces       16k
   GCA  Gran Canaria                                1 provinces       16k
+  TNG  Mtangata                                    1 provinces       15k   regions       30k (-49%)
   FUE  Fuerteventura                               1 provinces       15k
+  TER  Ternate                                     1 provinces       15k   regions       15k (+0%)
+  JAI  Jailolo                                     1 provinces       15k   regions       15k (+0%)
+  TID  Tidore                                      1 provinces       15k   regions       15k (+0%)
   TFE  Tenerife                                    1 provinces       14k   regions       60k (-76%)
+  SAM  Samoyed tundra                             25 provinces       14k   regions       10k (+36%)
   MRC  Merca                                       1 provinces       13k
   DLK  Dolakha                                     2 provinces       13k
+  MDA  Manda                                       1 provinces       13k
+  UNG  Ungwana                                     1 provinces       12k
   KFR  Kafiristan                                  1 provinces       12k
+  MYI  Ma-i                                        1 provinces       11k   regions       40k (-72%)
   LAN  Lanzarote                                   1 provinces       10k
   PUR  Purang                                      2 provinces       10k   regions       10k (+0%)
-  JLM  Jilimi (the Nivkh of the Amur mouth)        6 provinces       10k   regions        8k (+21%)
+  BAC  Bacan                                       2 provinces       10k   regions       10k (+0%)
   MZB  Ibadi Mzab                                  2 provinces        9k
-  PAT  Pate                                        1 provinces        9k
+  JLM  Jilimi (the Nivkh of the Amur mouth)        3 provinces        8k   regions        8k (+2%)
   SHG  Shanga                                      1 provinces        6k
   LPA  La Palma                                    1 provinces        5k
   GWE  Guwei (the Ainu of Sakhalin)                1 provinces        3k   regions        3k (+0%)

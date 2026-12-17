@@ -32,7 +32,7 @@
     "arid_waste_density": 0.05,
     // Ore fields (docs/design/money.md §6): the money agent's earth file when it lands, then the globe's seed; the
     // history step resolves coordinates to provinces and writes common/ore_fields/00_fields.json.
-    "ore_fields": ["../earth/common/ore_fields/00_fields.json", "src/ore_fields_1337.json"],
+    "ore_fields": ["../earth/common/ore_fields/00_fields.json", "resources", "src/ore_fields_1337.json"],
     "seed": 1337,
     "land_provinces": 15000,
     "sea_zones": 2400

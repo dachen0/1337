@@ -530,8 +530,1318 @@
     "source": "Volta gold, opened to the Dyula trade in the 14th-15th centuries [unverified]",
     "province": 12281
   },
-  "iwami": {
-    "name": "Iwami Ginzan",
+  "africa_south_tain_and_wenchi_goldfields": {
+    "name": "Tain and Wenchi goldfields",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/africa_south/resources_1337.json: Tain and Wenchi goldfields (worked: yes; second hand (Wilks, Forests of Gold; Effah-Gyamfi)); tonnages stylised by earthgen [estimate]",
+    "province": 12323
+  },
+  "africa_south_banda_hills_goldfields": {
+    "name": "Banda hills goldfields",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/africa_south/resources_1337.json: Banda hills goldfields (worked: yes; memory); tonnages stylised by earthgen [estimate]",
+    "province": 12322
+  },
+  "africa_south_akan_forest_alluvial_gold_ofin_pra_and_birim": {
+    "name": "Akan forest alluvial gold (Ofin, Pra and Birim)",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.5,
+      1.5
+    ],
+    "shallow_t": [
+      100,
+      200
+    ],
+    "deep_t": [
+      100,
+      250
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      50,
+      100
+    ],
+    "extracted_t": [
+      5,
+      20
+    ],
+    "source": "src/africa_south/resources_1337.json: Akan forest alluvial gold (Ofin, Pra and Birim) (worked: unknown; second hand (Wilks)); tonnages from akan: forest gold worked by the 14th century and carried north through Begho to Jenne; about 0.7 t a year reached Elmina c. 1500 [unverified]",
+    "province": 12327
+  },
+  "africa_south_masvingo_greenstone_belt_near_great_zimbabwe": {
+    "name": "Masvingo greenstone belt (near Great Zimbabwe)",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.5,
+      1.0
+    ],
+    "shallow_t": [
+      200,
+      400
+    ],
+    "deep_t": [
+      100,
+      200
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      50,
+      150
+    ],
+    "extracted_t": [
+      50,
+      150
+    ],
+    "source": "src/africa_south/resources_1337.json: Masvingo greenstone belt (near Great Zimbabwe) (worked: yes; memory (Summers, Ancient Mining in Rhodesia, 1969)); tonnages from zimbabwe: reef and alluvial gold of the plateau, Great Zimbabwe's wealth, exported through Sofala and Kilwa in the 14th century [unverified]",
+    "province": 9547
+  },
+  "africa_south_midlands_goldfields_kwekwe_and_gweru": {
+    "name": "Midlands goldfields (Kwekwe and Gweru)",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/africa_south/resources_1337.json: Midlands goldfields (Kwekwe and Gweru) (worked: yes; second hand (Summers 1969; Pikirayi 2001)); tonnages stylised by earthgen [estimate]",
+    "province": 9561
+  },
+  "africa_south_mazowe_goldfields": {
+    "name": "Mazowe goldfields",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/africa_south/resources_1337.json: Mazowe goldfields (worked: yes; second hand (Pikirayi 2001)); tonnages stylised by earthgen [estimate]",
+    "province": 9564
+  },
+  "africa_south_kadoma_and_chegutu_goldfields": {
+    "name": "Kadoma and Chegutu goldfields",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/africa_south/resources_1337.json: Kadoma and Chegutu goldfields (worked: yes; memory); tonnages stylised by earthgen [estimate]",
+    "province": 9560
+  },
+  "africa_south_bulawayo_and_gwanda_belts": {
+    "name": "Bulawayo and Gwanda belts",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/africa_south/resources_1337.json: Bulawayo and Gwanda belts (worked: yes; memory); tonnages stylised by earthgen [estimate]",
+    "province": 9550
+  },
+  "africa_south_tati_goldfields": {
+    "name": "Tati goldfields",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/africa_south/resources_1337.json: Tati goldfields (worked: yes; memory); tonnages stylised by earthgen [estimate]",
+    "province": 9551
+  },
+  "africa_south_manica_goldfields": {
+    "name": "Manica goldfields",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/africa_south/resources_1337.json: Manica goldfields (worked: yes; second hand (Pikirayi 2001; Barros)); tonnages stylised by earthgen [estimate]",
+    "province": 9532
+  },
+  "africa_south_witwatersrand_conglomerate_gold": {
+    "name": "Witwatersrand conglomerate gold",
+    "metal": "gold",
+    "known": false,
+    "prior": 0.3,
+    "peak_t": [
+      0.1,
+      0.5
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      0,
+      0
+    ],
+    "source": "src/africa_south/resources_1337.json: Witwatersrand conglomerate gold (worked: no; memory); tonnages stylised by earthgen [estimate]",
+    "province": 12444
+  },
+  "africa_south_barberton_greenstone_gold": {
+    "name": "Barberton greenstone gold",
+    "metal": "gold",
+    "known": false,
+    "prior": 0.3,
+    "peak_t": [
+      0.1,
+      0.5
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      0,
+      0
+    ],
+    "source": "src/africa_south/resources_1337.json: Barberton greenstone gold (worked: unknown; memory); tonnages stylised by earthgen [estimate]",
+    "province": 12449
+  },
+  "africa_south_lake_victoria_goldfields_geita": {
+    "name": "Lake Victoria goldfields (Geita)",
+    "metal": "gold",
+    "known": false,
+    "prior": 0.3,
+    "peak_t": [
+      0.1,
+      0.5
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      0,
+      0
+    ],
+    "source": "src/africa_south/resources_1337.json: Lake Victoria goldfields (Geita) (worked: no; memory); tonnages stylised by earthgen [estimate]",
+    "province": 10537
+  },
+  "africa_south_kakamega_goldfield": {
+    "name": "Kakamega goldfield",
+    "metal": "gold",
+    "known": false,
+    "prior": 0.3,
+    "peak_t": [
+      0.1,
+      0.5
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      0,
+      0
+    ],
+    "source": "src/africa_south/resources_1337.json: Kakamega goldfield (worked: no; memory); tonnages stylised by earthgen [estimate]",
+    "province": 10565
+  },
+  "africa_south_lupa_goldfield": {
+    "name": "Lupa goldfield",
+    "metal": "gold",
+    "known": false,
+    "prior": 0.3,
+    "peak_t": [
+      0.1,
+      0.5
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      0,
+      0
+    ],
+    "source": "src/africa_south/resources_1337.json: Lupa goldfield (worked: no; memory); tonnages stylised by earthgen [estimate]",
+    "province": 9656
+  },
+  "africa_south_kilo_moto_goldfields": {
+    "name": "Kilo-Moto goldfields",
+    "metal": "gold",
+    "known": false,
+    "prior": 0.3,
+    "peak_t": [
+      0.1,
+      0.5
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      0,
+      0
+    ],
+    "source": "src/africa_south/resources_1337.json: Kilo-Moto goldfields (worked: no; memory); tonnages stylised by earthgen [estimate]",
+    "province": 10477
+  },
+  "africa_south_damot_and_wollega_gold": {
+    "name": "Damot and Wollega gold",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/africa_south/resources_1337.json: Damot and Wollega gold (worked: yes; second hand (Taddesse Tamrat 1972)); tonnages stylised by earthgen [estimate]",
+    "province": 9267
+  },
+  "africa_south_ennarea_gold": {
+    "name": "Ennarea gold",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.1,
+      0.5
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      0,
+      3
+    ],
+    "source": "src/africa_south/resources_1337.json: Ennarea gold (worked: unknown; memory); tonnages stylised by earthgen [estimate]",
+    "province": 9272
+  },
+  "africa_south_berta_gold_beni_shangul": {
+    "name": "Berta gold (Beni Shangul)",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/africa_south/resources_1337.json: Berta gold (Beni Shangul) (worked: yes; memory); tonnages stylised by earthgen [estimate]",
+    "province": 10707
+  },
+  "africa_south_adola_goldfield_guji": {
+    "name": "Adola goldfield (Guji)",
+    "metal": "gold",
+    "known": false,
+    "prior": 0.3,
+    "peak_t": [
+      0.1,
+      0.5
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      0,
+      0
+    ],
+    "source": "src/africa_south/resources_1337.json: Adola goldfield (Guji) (worked: no; memory); tonnages stylised by earthgen [estimate]",
+    "province": 9300
+  },
+  "china_tanzhou_silver": {
+    "name": "Tanzhou silver",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Tanzhou silver (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 15162
+  },
+  "china_fengshan_silver": {
+    "name": "Fengshan silver",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Fengshan silver (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 15160
+  },
+  "china_yunzhou_silver": {
+    "name": "Yunzhou silver",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Yunzhou silver (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 14979
+  },
+  "china_huizhou_silver": {
+    "name": "Huizhou silver",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Huizhou silver (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 15153
+  },
+  "china_shangzhou_silver": {
+    "name": "Shangzhou silver",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Shangzhou silver (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 14864
+  },
+  "china_luoshan_silver": {
+    "name": "Luoshan silver",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Luoshan silver (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 14611
+  },
+  "china_tongling_silver": {
+    "name": "Tongling silver",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Tongling silver (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 14361
+  },
+  "china_qingyuan_silver": {
+    "name": "Qingyuan silver",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Qingyuan silver (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 14234
+  },
+  "china_youxi_silver": {
+    "name": "Youxi silver",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Youxi silver (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 14185
+  },
+  "china_le_an_gold": {
+    "name": "Le'an gold",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/china/resources_1337.json: Le'an gold (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 14020
+  },
+  "china_fuzhou_and_ruizhou_silver_jiangxi": {
+    "name": "Fuzhou and Ruizhou silver (Jiangxi)",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Fuzhou and Ruizhou silver (Jiangxi) (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 14011
+  },
+  "china_shaozhou_silver": {
+    "name": "Shaozhou silver",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Shaozhou silver (worked: yes; second hand); tonnages stylised by earthgen [estimate]",
+    "province": 14063
+  },
+  "china_chenzhou_silver_hunan": {
+    "name": "Chenzhou silver (Hunan)",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Chenzhou silver (Hunan) (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 14076
+  },
+  "china_nan_an_silver": {
+    "name": "Nan'an silver",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      3,
+      8
+    ],
+    "shallow_t": [
+      100,
+      300
+    ],
+    "deep_t": [
+      200,
+      400
+    ],
+    "copper_t": [
+      100,
+      300
+    ],
+    "low_grade_t": [
+      100,
+      300
+    ],
+    "extracted_t": [
+      50,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Nan'an silver (worked: yes; read); tonnages from yunnan: Yunnan paid about half of the Yuan's silver tax in 1328 (Yuanshi) [unverified]; output well above the tax",
+    "province": 7322
+  },
+  "china_mengzi_silver": {
+    "name": "Mengzi silver",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Mengzi silver (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 7349
+  },
+  "china_yuanjiang_gold_and_silver": {
+    "name": "Yuanjiang gold and silver",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Yuanjiang gold and silver (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 7344
+  },
+  "china_jinchi_gold": {
+    "name": "Jinchi gold",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/china/resources_1337.json: Jinchi gold (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 7286
+  },
+  "china_jinsha_gold": {
+    "name": "Jinsha gold",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/china/resources_1337.json: Jinsha gold (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 7294
+  },
+  "china_lanping_silver": {
+    "name": "Lanping silver",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      1,
+      4
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      20,
+      150
+    ],
+    "source": "src/china/resources_1337.json: Lanping silver (worked: yes; second hand); tonnages stylised by earthgen [estimate]",
+    "province": 7329
+  },
+  "china_qixia_gold": {
+    "name": "Qixia gold",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/china/resources_1337.json: Qixia gold (worked: yes; read); tonnages stylised by earthgen [estimate]",
+    "province": 15262
+  },
+  "northeast_aikawa_gold_and_silver_lodes_sado": {
+    "name": "Aikawa gold and silver lodes (Sado)",
+    "metal": "gold",
+    "known": false,
+    "prior": 0.3,
+    "peak_t": [
+      0.1,
+      0.5
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      0,
+      0
+    ],
+    "source": "src/northeast/resources_1337.json: Aikawa gold and silver lodes (Sado) (worked: no; memory); tonnages stylised by earthgen [estimate]",
+    "province": 15438
+  },
+  "northeast_nishimikawa_placer_gold_sado": {
+    "name": "Nishimikawa placer gold (Sado)",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.1,
+      0.5
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      0,
+      3
+    ],
+    "source": "src/northeast/resources_1337.json: Nishimikawa placer gold (Sado) (worked: unknown; memory); tonnages stylised by earthgen [estimate]",
+    "province": 15438
+  },
+  "northeast_iwami_ginzan_omori": {
+    "name": "Iwami Ginzan (Ōmori)",
     "metal": "silver",
     "known": false,
     "prior": 0.6,
@@ -559,8 +1869,166 @@
       0,
       0
     ],
-    "source": "found 1526 (Kamiya Jutei), cupellation (haifuki) from 1533; Japan's exports about 150-200 t a year c. 1600, Iwami a large share [unverified]",
+    "source": "src/northeast/resources_1337.json: Iwami Ginzan (Ōmori) (worked: no; memory); tonnages from iwami: found 1526 (Kamiya Jutei), cupellation (haifuki) from 1533; Japan's exports about 150-200 t a year c. 1600, Iwami a large share [unverified]",
     "province": 15341
+  },
+  "northeast_ikuno_silver_tajima": {
+    "name": "Ikuno silver (Tajima)",
+    "metal": "silver",
+    "known": false,
+    "prior": 0.3,
+    "peak_t": [
+      2,
+      8
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      0,
+      0
+    ],
+    "source": "src/northeast/resources_1337.json: Ikuno silver (Tajima) (worked: no; memory); tonnages stylised by earthgen [estimate]",
+    "province": 15396
+  },
+  "northeast_tsushima_silver_kashine": {
+    "name": "Tsushima silver (Kashine)",
+    "metal": "silver",
+    "known": true,
+    "peak_t": [
+      2,
+      8
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      0,
+      20
+    ],
+    "source": "src/northeast/resources_1337.json: Tsushima silver (Kashine) (worked: unknown; memory); tonnages stylised by earthgen [estimate]",
+    "province": 15324
+  },
+  "northeast_mutsu_gold_the_kesen_and_motoyoshi_placers_first_found_at_wakuya": {
+    "name": "Mutsu gold (the Kesen and Motoyoshi placers; first found at Wakuya)",
+    "metal": "gold",
+    "known": true,
+    "peak_t": [
+      0.05,
+      0.3
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      2,
+      15
+    ],
+    "source": "src/northeast/resources_1337.json: Mutsu gold (the Kesen and Motoyoshi placers; first found at Wakuya) (worked: yes; memory); tonnages stylised by earthgen [estimate]",
+    "province": 15466
+  },
+  "northeast_danchon_silver_hamgyong": {
+    "name": "Danchon silver (Hamgyong)",
+    "metal": "silver",
+    "known": false,
+    "prior": 0.3,
+    "peak_t": [
+      2,
+      8
+    ],
+    "shallow_t": [
+      30,
+      120
+    ],
+    "deep_t": [
+      30,
+      120
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      30,
+      120
+    ],
+    "extracted_t": [
+      0,
+      0
+    ],
+    "source": "src/northeast/resources_1337.json: Danchon silver (Hamgyong) (worked: no; memory); tonnages stylised by earthgen [estimate]",
+    "province": 15201
+  },
+  "northeast_zeya_and_selemdzha_placer_gold": {
+    "name": "Zeya and Selemdzha placer gold",
+    "metal": "gold",
+    "known": false,
+    "prior": 0.3,
+    "peak_t": [
+      0.1,
+      0.5
+    ],
+    "shallow_t": [
+      3,
+      15
+    ],
+    "deep_t": [
+      5,
+      30
+    ],
+    "copper_t": [
+      0,
+      0
+    ],
+    "low_grade_t": [
+      3,
+      15
+    ],
+    "extracted_t": [
+      0,
+      0
+    ],
+    "source": "src/northeast/resources_1337.json: Zeya and Selemdzha placer gold (worked: no; memory); tonnages stylised by earthgen [estimate]",
+    "province": 15557
   },
   "potosi": {
     "name": "Potosí (Cerro Rico)",
@@ -625,99 +2093,6 @@
     ],
     "source": "found 1546; patio amalgamation from the 1550s [estimate]",
     "province": 337
-  },
-  "akan": {
-    "name": "Akan goldfields",
-    "metal": "gold",
-    "known": true,
-    "peak_t": [
-      0.5,
-      1.5
-    ],
-    "shallow_t": [
-      100,
-      200
-    ],
-    "deep_t": [
-      100,
-      250
-    ],
-    "copper_t": [
-      0,
-      0
-    ],
-    "low_grade_t": [
-      50,
-      100
-    ],
-    "extracted_t": [
-      5,
-      20
-    ],
-    "source": "forest gold worked by the 14th century and carried north through Begho to Jenne; about 0.7 t a year reached Elmina c. 1500 [unverified]",
-    "province": 12327
-  },
-  "zimbabwe": {
-    "name": "Zimbabwe plateau gold",
-    "metal": "gold",
-    "known": true,
-    "peak_t": [
-      0.5,
-      1.0
-    ],
-    "shallow_t": [
-      200,
-      400
-    ],
-    "deep_t": [
-      100,
-      200
-    ],
-    "copper_t": [
-      0,
-      0
-    ],
-    "low_grade_t": [
-      50,
-      150
-    ],
-    "extracted_t": [
-      50,
-      150
-    ],
-    "source": "reef and alluvial gold of the plateau, Great Zimbabwe's wealth, exported through Sofala and Kilwa in the 14th century [unverified]",
-    "province": 9561
-  },
-  "yunnan": {
-    "name": "Yunnan silver",
-    "metal": "silver",
-    "known": true,
-    "peak_t": [
-      3,
-      8
-    ],
-    "shallow_t": [
-      100,
-      300
-    ],
-    "deep_t": [
-      200,
-      400
-    ],
-    "copper_t": [
-      100,
-      300
-    ],
-    "low_grade_t": [
-      100,
-      300
-    ],
-    "extracted_t": [
-      50,
-      150
-    ],
-    "source": "Yunnan paid about half of the Yuan's silver tax in 1328 (Yuanshi) [unverified]; output well above the tax",
-    "province": 7322
   },
   "kolar": {
     "name": "Kolar gold field",
