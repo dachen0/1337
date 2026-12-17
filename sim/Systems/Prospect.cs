@@ -158,6 +158,9 @@ public sealed class TakeAnswer
     public double EnemyFieldMen, EnemyMusterMen, EnemyAllyMen, ReliefMen;
     /// <summary>Strength as the AI's raid rule counts it (armies by morale, half the reserve), ours and theirs.</summary>
     public double OurStrength, TheirStrength;
+    /// <summary>The share of our strength as the present AI counts it (<c>Strength</c>: armies by morale and half the
+    /// manpower in reserve) that is reserve manpower, which the war budget cannot pay to raise.</summary>
+    public double ReserveShareOfStrength;
     public bool OverSea;
     public double LiftMen;
     public double RouteDays, SeaDays;

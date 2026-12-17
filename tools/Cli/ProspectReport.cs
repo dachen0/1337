@@ -58,6 +58,7 @@ static class ProspectReport
         o.WriteLine();
         Ranking(o, runs);
         Outcomes(o, runs);
+        Causes(o, runs);
         Misses(o, runs);
         Inputs(o, runs);
         if (examples > 0) Examples(o, runs, examples);
@@ -228,12 +229,65 @@ static class ProspectReport
         o.WriteLine($"    receipts in year 5 ({fiveY.Count}): {Median(fiveY.Select(x => x.w.Receipts.Skip(48).Take(12).Sum() / Math.Max(1e-9, 12 * ReceiptsForecastFor(x.w)))):F2};"
                     + $" year 10 ({tenY.Count}): {Median(tenY.Select(x => x.w.Receipts.Skip(108).Take(12).Sum() / Math.Max(1e-9, 12 * ReceiptsForecastFor(x.w)))):F2};"
                     + $" kept ten years: {Pct(tenY.Count(x => !x.w.Lost), tenY.Count)}");
+        var keptY = tenY.Where(x => x.w.Candidate!.Prospect.Keep.Verdict == ProspectVerdict.Yes).ToList();
+        var keptN = tenY.Where(x => x.w.Candidate!.Prospect.Keep.Verdict != ProspectVerdict.Yes).ToList();
+        o.WriteLine($"    kept ten years by the keep forecast: Yes {Pct(keptY.Count(x => !x.w.Lost), keptY.Count)} of {keptY.Count}, Doubtful or No {Pct(keptN.Count(x => !x.w.Lost), keptN.Count)} of {keptN.Count}");
         var fails = wars.Where(x => x.w.End >= 0).ToList();
         int predFail = fails.Count(x => FailsBeforePeace(x.w.Candidate!.Prospect));
         int actFail = fails.Count(x => x.w.StraitsMonths > 0);
         int both = fails.Count(x => FailsBeforePeace(x.w.Candidate!.Prospect) && x.w.StraitsMonths > 0);
         o.WriteLine($"    the treasury: forecast to fail before the peace in {predFail} wars, in straits during the war in {actFail}, both in {both}");
+        var straits = fails.Where(x => x.w.StraitsMonths > 0).ToList();
+        if (straits.Count > 0)
+            o.WriteLine($"      the wars in straits: first in straits in month {Median(straits.Select(x => (double)x.w.FirstStraitsMonth)):F0} (median), lasting {Median(straits.Select(x => (double)x.w.Months)):F0} months"
+                        + $" against a forecast peace in month {Median(straits.Select(x => x.w.Candidate!.Prospect.Worth.WarMonths)):F0}; {Pct(straits.Count(x => x.w.Ceded.Count == 0 && x.w.MaxAimShare == 0), straits.Count)} never entered the aim");
         o.WriteLine($"    extra army upkeep a month: forecast median {Median(fails.Select(x => x.w.Candidate!.Prospect.Worth.ExtraUpkeep)):F2}, actual median {Median(fails.Select(x => x.w.Months > 0 ? x.w.UpkeepSum / x.w.Months - x.w.UpkeepStart : double.NaN)):F2}");
+        o.WriteLine();
+    }
+
+    /// <summary>
+    /// Why a war declared by the AI ended without land, by the forecast's first binding limit, the means split by
+    /// whether the budget keeps any regiment at all; for wars the forecast found takeable, what happened instead.
+    /// </summary>
+    static string Cause(ProspectCollector.WarRecord w)
+    {
+        var p = w.Candidate!.Prospect;
+        var t = p.Take;
+        return t.Binding switch
+        {
+            TakeLimit.TooFewMen when t.WarRegiments == 0 => "no means: the budget keeps no regiment at war",
+            TakeLimit.TooFewMen => "no means: too few men to hold a siege",
+            TakeLimit.RouteCannotFeed => "no means: hunger on the way",
+            TakeLimit.Outmatched => "outmatched: the other side is stronger",
+            TakeLimit.NoRoute => "no route",
+            TakeLimit.NoMoney => "no money",
+            TakeLimit.NoBacking => "no backing: the lords refuse the war rate",
+            TakeLimit.SecondSeason => "winter: a second season needed",
+            _ => w.AimProvinces.Length == 0 ? "takeable; no land named"
+                : w.DaysAllHeld > 0 ? "takeable; aim held, the peace gave no land"
+                : w.MaxAimShare > 0 ? "takeable; aim only partly held"
+                : "takeable; aim never entered",
+        };
+    }
+
+    static void Causes(TextWriter o, SeedRun[] runs)
+    {
+        var wars = runs.SelectMany(r => r.Log.Wars.Where(w => w.Decision != null && w.End >= 0)).ToList();
+        var none = wars.Where(w => w.Ceded.Count == 0).ToList();
+        o.WriteLine($"(b2) The {none.Count} ended wars of {wars.Count} ({Pct(none.Count, wars.Count)}) that ceded no land to the attacker, war by war by cause (wars.csv lists each):");
+        foreach (var g in none.GroupBy(Cause).OrderByDescending(g => g.Count()))
+        {
+            int all = wars.Count(w => Cause(w) == g.Key);
+            o.WriteLine($"    {g.Key,-48} {g.Count(),5}  {Pct(g.Count(), none.Count)} of the failures  (of {all} such wars {Pct(all - g.Count(), all)} took land)");
+        }
+        var early = wars.Where(w => w.Start < runs[0].Log.StartDay + 20 * 365).ToList();
+        var late = wars.Where(w => w.Start >= runs[0].Log.StartDay + 80 * 365).ToList();
+        if (late.Count > 0)
+            o.WriteLine($"    first 20 years: land in {Pct(early.Count(w => w.Ceded.Count > 0), early.Count)}, no means in {Pct(early.Count(w => Cause(w).StartsWith("no means")), early.Count)};"
+                        + $" years 80+: land in {Pct(late.Count(w => w.Ceded.Count > 0), late.Count)}, no means in {Pct(late.Count(w => Cause(w).StartsWith("no means")), late.Count)}");
+        var tooFew = wars.Where(w => w.Candidate!.Prospect.Take.Binding == TakeLimit.TooFewMen).ToList();
+        if (tooFew.Count > 0)
+            o.WriteLine($"    In the wars without the means, the present AI's strength counted a median {Median(tooFew.Select(w => w.Candidate!.Prospect.Take.ReserveShareOfStrength)):P0} of the attacker's strength from reserve manpower it could not pay to raise");
         o.WriteLine();
     }
 
@@ -335,7 +389,7 @@ static class ProspectReport
         using (var w = new StreamWriter(Path.Combine(dir, "decisions.csv")))
         {
             w.WriteLine("seed,day,taker,target,aim,provinces,gain,score,chosen,war,take,take_binding,take_limits,keep,keep_binding,worth,worth_binding,receipts,receipts_now,output,first_year,five_years,ten_years,"
-                        + "fail_month,fail_month_no_war_rate,war_rate_granted,campaign_days,season_left,peace_days,operable,muster,relief,our_strength,their_strength,over_sea,lift,route_days,bottleneck_feeds,war_regiments,regiment_cap,forts_on_route,siege_days");
+                        + "fail_month,fail_month_no_war_rate,war_rate_granted,campaign_days,season_left,peace_days,operable,muster,relief,our_strength,their_strength,over_sea,lift,route_days,bottleneck_feeds,war_regiments,regiment_cap,forts_on_route,siege_days,reserve_share,domain,through_lords");
             foreach (var r in runs)
                 foreach (var d in r.Log.Decisions)
                     foreach (var c in d.Candidates)
@@ -345,14 +399,15 @@ static class ProspectReport
                             d.War != null && c.Chosen ? d.War.Id : -1, t.Verdict, t.Binding, string.Join("|", t.Limits), p.Keep.Verdict, p.Keep.Binding, p.Worth.Verdict, p.Worth.Binding,
                             F(p.Worth.Receipts), F(p.Worth.ReceiptsNow), F(p.Worth.GrossOutput), F(p.Worth.FirstYear), F(p.Worth.FiveYears), F(p.Worth.TenYears),
                             t.FailureMonth, t.FailureMonthNoWarRate, t.WarRateGranted ? 1 : 0, F(t.CampaignDays), F(t.SeasonDaysLeft), F(t.PeaceDays), F(t.OperableMen), F(t.MusterMen), F(t.ReliefMen),
-                            F(t.OurStrength), F(t.TheirStrength), t.OverSea ? 1 : 0, F(t.LiftMen), F(t.RouteDays), F(t.BottleneckFeeds), t.WarRegiments, $"\"{t.RegimentCap}\"", t.HostileFortsOnRoute, F(t.SiegeDays)));
+                            F(t.OurStrength), F(t.TheirStrength), t.OverSea ? 1 : 0, F(t.LiftMen), F(t.RouteDays), F(t.BottleneckFeeds), t.WarRegiments, $"\"{t.RegimentCap}\"", t.HostileFortsOnRoute, F(t.SiegeDays),
+                            F(t.ReserveShareOfStrength), p.Keep.Domain, p.Keep.ThroughLords));
                     }
         }
         using (var w = new StreamWriter(Path.Combine(dir, "wars.csv")))
         {
             w.WriteLine("seed,war,start,end,attacker,defender,aim,justified,declared_by_ai,take,take_binding,take_limits,keep,worth,fate,outcome,months,max_aim_share,days_all_held,first_all_held,"
                         + "ceded,forecast_campaign_days,forecast_peace_days,forecast_receipts,receipts_y1,receipts_y5,receipts_y10,months_followed,kept,straits_months,first_straits_month,forecast_fail_month,"
-                        + "upkeep_start,upkeep_mean,forecast_extra_upkeep,peak_men,men_start,debt_start,debt_end");
+                        + "upkeep_start,upkeep_mean,forecast_extra_upkeep,peak_men,men_start,debt_start,debt_end,war_regiments,muster,arrival,cause");
             foreach (var r in runs)
                 foreach (var x in r.Log.Wars)
                 {
@@ -364,7 +419,8 @@ static class ProspectReport
                         F(x.Receipts.Count >= 12 ? x.Receipts.Take(12).Sum() : double.NaN), F(x.Receipts.Count >= 60 ? x.Receipts.Skip(48).Take(12).Sum() : double.NaN),
                         F(x.Receipts.Count >= 120 ? x.Receipts.Skip(108).Take(12).Sum() : double.NaN), x.Receipts.Count, x.Ceded.Count > 0 ? (x.Lost ? 0 : 1) : -1,
                         x.StraitsMonths, x.FirstStraitsMonth, p?.Take.FailureMonth ?? -1,
-                        F(x.UpkeepStart), F(x.Months > 0 ? x.UpkeepSum / x.Months : double.NaN), F(p?.Worth.ExtraUpkeep ?? double.NaN), F(x.PeakMen), F(x.MenStart), F(x.DebtStart), F(x.DebtEnd)));
+                        F(x.UpkeepStart), F(x.Months > 0 ? x.UpkeepSum / x.Months : double.NaN), F(p?.Worth.ExtraUpkeep ?? double.NaN), F(x.PeakMen), F(x.MenStart), F(x.DebtStart), F(x.DebtEnd),
+                        p?.Take.WarRegiments ?? -1, F(p?.Take.MusterMen ?? double.NaN), F(p?.Take.OperableMen ?? double.NaN), $"\"{(p != null ? Cause(x) : "")}\""));
                 }
         }
         using (var w = new StreamWriter(Path.Combine(dir, "sweep.csv")))

@@ -181,6 +181,10 @@ public sealed partial class Simulation
             pr.Fact(Q, $"{CountryName(x)} would be called to their side ({men:N0} men)", men, FactSource.TrueState);
         }
         t.OurStrength = ProspectStrength(c, raise);
+        double strengthNow = ProspectStrength(c, 0);
+        t.ReserveShareOfStrength = strengthNow > 0 ? 0.5 * Math.Max(0, country.Manpower) / strengthNow : 0;
+        pr.Fact(Q, $"The present AI's strength counts {t.ReserveShareOfStrength:P0} of ours from the manpower in reserve (half of it), which the budget cannot pay to raise",
+            t.ReserveShareOfStrength, FactSource.Rule);
         t.TheirStrength = ProspectStrength(n, theirRaise);
 
         // The route: a march from the muster point through land the army may enter once at war (its own, the other
