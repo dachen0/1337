@@ -190,6 +190,10 @@ public sealed partial class Simulation
         return cap >= 0 ? RegionOf(cap) : -1;
     }
 
+    /// <summary>Who holds each great office in every living realm now: holder → (realm, office). One pass for all realms; the
+    /// same people <see cref="OfficeHolder"/> names one at a time (a test holds them to it).</summary>
+    public Dictionary<int, List<(int Realm, Office Office)>> GreatOfficesNow() => OfficeHoldersNow(ThronesNow().Rules);
+
     /// <summary>
     /// Who holds each great office in every living realm now, as <see cref="OfficeHolder"/> picks him (the council member
     /// best at its skill, the elder on a tie), computed for all realms in one pass: holder → (realm, office).
@@ -295,7 +299,7 @@ public sealed partial class Simulation
         int day = c.Death >= 0 ? c.Death : State.Day;
         var career = r.Career;
         for (int j = 0; j < career.Count; j++)
-            if (career[j].IsOpen) career[j] = career[j] with { End = day, How = how };
+            if (career[j].IsOpen) career[j] = career[j] with { End = Math.Max(career[j].Start, day), How = how };
         int keep = PR.Career.DeadKeep;
         if (r.Career.Count > keep) r.Career.RemoveRange(0, r.Career.Count - keep);
     }
@@ -313,11 +317,13 @@ public sealed partial class Simulation
         LearnYear(c, r);
     }
 
-    /// <summary>A death (Characters.cs Kill): the career ends, cut to its last spells (§9).</summary>
-    void PersonsOnDeath(Character c)
+    /// <summary>A death (Characters.cs Kill; CharacterGenerator.cs Bury, a death the start's history records), or the
+    /// record ceasing to follow a cadet (RealmRecord.cs LeaveRecord): the career ends, cut to its last spells (§9).</summary>
+    internal void PersonsOnDeath(Character c)
     {
-        if (!PersonsOn || State.Persons == null || Person(c.Id) is not { } r) return;
-        CloseCareer(c, r, SpellEnd.Died);
+        if (!PersonsOn || State.Persons == null) return;
+        var r = Person(c.Id);
+        if (r != null) CloseCareer(c, r, (c.Flags & CharacterFlags.LeftRecord) != 0 ? SpellEnd.LeftRecord : SpellEnd.Died);
     }
 
     /// <summary>The yearly prune (Characters.cs PruneCharacters): a pruned character's record and ties go with it.</summary>

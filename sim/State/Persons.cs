@@ -64,7 +64,7 @@ public struct LanguageLevel
     [JsonPropertyName("L")] public int Level;
     [JsonPropertyName("Pk")] public int Peak;
     /// <summary>Years among its speakers (1/1000), for the forgetting floor.</summary>
-    [JsonPropertyName("Y")] public int Years;
+    [JsonPropertyName("Y"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int Years;
     /// <summary>The mother tongue: never forgotten.</summary>
     [JsonPropertyName("M"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Mother;
 }
@@ -206,6 +206,7 @@ public enum TieBasis : byte
     Confiscation = 13,
     Godchild = 14,
     Regency = 15,
+    Command = 16,
 }
 
 /// <summary>Kinds of promise closed between two parties. Stored in saves: never renumber.</summary>

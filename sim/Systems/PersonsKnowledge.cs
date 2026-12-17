@@ -215,13 +215,24 @@ public sealed partial class Simulation
     // ------------------------------------------------------------------ reading (the panel, the CLI report)
 
     /// <summary>"knows accounts well": a band, never the number (§4). [chosen] bands on the level.</summary>
-    public static string KnowledgeBand(double level) => level switch
+    /// <summary>A field's level as words for the panel (§4: a band, never the number) [chosen bands: 0.1, 0.3, 0.55, 0.8; 0.6
+    /// is the design's working command, so "well" begins a little above it].</summary>
+    public static string KnowledgeBand(string field, double level) => level switch
     {
-        < 0.1 => "knows nothing of",
-        < 0.3 => "knows a little",
-        < 0.55 => "knows some",
-        < 0.8 => "knows well",
-        _ => "is a master of",
+        < 0.1 => $"Knows nothing of {field}",
+        < 0.3 => $"Knows a little of {field}",
+        < 0.55 => $"Knows something of {field}",
+        < 0.8 => $"Knows {field} well",
+        _ => $"A master of {field}",
+    };
+
+    /// <summary>A spoken tongue's level as words [chosen bands].</summary>
+    public static string LanguageBand(double level) => level switch
+    {
+        >= 0.999 => "mother tongue",
+        >= 0.8 => "fluent",
+        >= 0.5 => "speaks it",
+        _ => "a few words",
     };
 
     /// <summary>The spells that gave a field, newest first, with the years of use each gave (the record knowledge comes from).</summary>
@@ -242,13 +253,14 @@ public sealed partial class Simulation
     }
 
     /// <summary>"Treasurer of Arland 1351–1358 (won)": a spell for the panel.</summary>
-    public string DescribeSpell(Spell s)
+    public string DescribeSpell(Spell s, int who = -1)
     {
         string realm = s.Realm >= 0 && s.Realm < State.Countries.Count ? State.Countries[s.Realm].Name : "";
         string what = s.Kind switch
         {
             SpellKind.Upbringing => s.Variant switch
             {
+                RaisedAtCourt when s.Ref == who && who >= 0 => $"Raised at his own court, a ruler under age{(realm != "" ? $" ({realm})" : "")}",
                 RaisedAtCourt => $"Raised at the court of {(Ch(s.Ref) is { } h ? NameOf(h) : "the ruler")}{(realm != "" ? $" ({realm})" : "")}",
                 RaisedInHousehold => $"Raised in the household of {(Ch(s.Ref) is { } h2 ? $"{NameOf(h2)} of House {HouseName(h2.House)}" : "a lord")}",
                 _ => $"Raised at home by {(Ch(s.Ref) is { } h3 ? NameOf(h3) : "kin")}",
