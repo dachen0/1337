@@ -136,7 +136,9 @@ grain came from other regions [F7, F13].
 
 **Health and decay.** Garrison men die at the campaign system's camp rate for a static force (no march attrition) plus
 winter exposure where the climate is severe, and are replaced by the source (a company at its price, crown troops from
-the manpower pool, settlers from their households). Unpaid months (`Arrears`) desert as hired companies do (PLAN §5.1);
+the manpower pool, settlers from their households). A post's `Arrears` are part of finance's pay arrears
+(`FinanceArrears.cs`: unpaid garrisons are among the first charges left unpaid, and are paid from the first surplus or
+written off at a cost). Unpaid months desert at finance's rate, which grows with the months owed (PLAN §5.1);
 soldier-settlers do not desert for arrears but leave when raids make their land worse than land elsewhere (settlement's
 attraction, §8). A post below its minimum men is a caretaker; its works decay with the building system's upkeep rules.
 A post is lost to siege (existing), withdrawn by command, handed over by a peace clause, or abandoned when its holder
@@ -499,7 +501,7 @@ century before day 1 (Open question 4).
 |---|---|---|
 | every province has one owner with full rights up to an inked line | possession plus reach per channel; the line drawn only where recorded | stages 1, 6 |
 | `CanEnter`: any owned province is closed at peace | open country is crossed by border people, herders and raiders without war; recorded lines and settled land stay closed (stage 4) | stage 4 |
-| `GarrisonCost`: a flat sum per fort level | the sum of posts' pay and food (day 1 identical by migration) | stage 2 |
+| `GarrisonCost`: a flat sum per fort level, capped at a share of the establishment with the rest "held by castle-guard and the lords' men", and multiplied at war | the sum of posts' pay and food. The cap becomes posts paid by land and service (`Source` = service or land), which cost no coin and show forgone rent. Day 1 is identical by migration | stage 2 |
 | hordes' `Shelter` and catch chance from `FortLevel` alone | the same terms read the post's men and the watch line's warning | stage 3 |
 | `ventures.md` §9's "20 years of revenue plus strategic weight" for a holding in peace terms | the post's account | stage 3 |
 | a colonisation timer or core timer | none exists in the code; none is added. Settlement and the ledger carry it | – |
@@ -542,8 +544,8 @@ when off. Event kinds: claim a block in `docs/agents/REGISTRY.md` before stage 2
      - posts outlive their pay for decades;
      - a march province's own revenue covers far more than the historical share of its posts' pay (§13), or a customs
        post on a busy route runs at a loss in peace;
-     - war multiplies a march's cost by much less than the warden's 4× (£3,000 to £12,000). Today's `GarrisonCost` only
-       doubles it.
+     - war multiplies a march's cost by much less than the warden's 4× (£3,000 to £12,000). Today's `GarrisonCost`
+       applies one realm-wide war factor (`GarrisonWarFactor`) to every fortress, whether on the war's edge or not.
 3. **Position** (M; needs hordes merged, and the conquest forecast for the route line). The account's position column;
    hordes' shelter and catch read posts; ties measure days from posts.
    - Tests (the plan's paired test): the same march with and without a fort gives raid losses, warning days, the next
