@@ -1,0 +1,5 @@
+{
+  "name": "Production with herds by kind",
+  "version": "1.0",
+  "description": "Production on (P1, P1b, P1c) with stage P5a's herds as a stock of beasts by kind (production_herds true): births, deaths, slaughter and sale by kind, the worst season's feed, draught cover of the arable's days, wool and horses sold through the province's goods job. To measure P5a against production on without it."
+}

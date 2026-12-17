@@ -1,0 +1,2 @@
+// Production with stage P5a on (sim/Systems/ProductionHerds.cs; docs/design/production.md §14 P5a).
+{ "production_crops": true, "production_herds": true }
