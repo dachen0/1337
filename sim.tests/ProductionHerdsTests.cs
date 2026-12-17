@@ -59,20 +59,25 @@ public class ProductionHerdsTests
         Assert.True(a.ProductionHerdsOn);
         Assert.Empty(b.State.Production!.Beasts);
         Assert.NotEmpty(Mixed(a));
-        int k = a.Data.Beasts.Count, moved = 0;
+        int k = a.Data.Beasts.Count, moved = 0, kept = 0;
         foreach (int p in Land(a))
         {
-            // The same livestock units as P1b's herd, now by kind; the same food in a normal year (the grass's with it).
+            // The same livestock units as P1b's herd, now by kind, at most what the herders keep (the grass's units the
+            // area their days work at the system's least care); the same food in a normal year (the grass's with it).
             // Where the game's first day was a harvest the herds have had a year since: P1b's and P5a's years differ.
             double lu = 0;
             foreach (var d in a.Data.Beasts.All) lu += a.State.Production!.Beasts0[p * k + d.Index] * d.Lu;
-            Assert.Equal(b.State.Production!.Herd0[p], lu, 6);
+            Assert.True(lu <= b.State.Production!.Herd0[p] + 1e-6);
+            if (a.GrassClass(p, false, withHerd: false, capacity: true) is { } gc)
+                Assert.True(a.State.Production!.HerdBase[p * 6 + 2] <= gc.Workable * gc.System.Stock * gc.Climate + 1e-9);
+            if (lu < b.State.Production!.Herd0[p] - 1e-6) { kept++; continue; }
             Assert.Equal(b.State.Provinces[p].NormalHarvest, a.State.Provinces[p].NormalHarvest, 6);
             if (Math.Abs(b.Herd(p) - b.State.Production!.Herd0[p]) > 1e-12 || Math.Abs(a.Herd(p) - b.State.Production!.Herd0[p]) > 1e-9) { moved++; continue; }
             foreach (var c in a.CropClasses(p)) Assert.Equal(1, c.DraughtDays, 9);
             for (int i = 0; i < k; i++) Assert.Equal(a.State.Production!.Beasts0[p * k + i], a.State.Production!.Beasts[p * k + i]);
         }
         Assert.True(moved < Land(a).Count() / 4, $"{moved} herds had a harvest on the first day");
+        Assert.True(kept < Land(a).Count() / 2, $"{kept} herds bound by their keepers");
     }
 
     [Fact]
