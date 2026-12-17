@@ -57,7 +57,20 @@ public sealed partial class Simulation
     /// year the pandemic arrives does not move when another system is switched on or off (three agents measured
     /// that confounding before it was fixed); otherwise the game's shared stream, exactly as before.
     /// </summary>
-    Rng DRng => Data.DiseaseDefines.OwnRandomStream && Epi.Own != null ? Epi.Own : State.Rng;
+    Rng DRng => Data.DiseaseDefines.OwnRandomStream && Epi.Own != null ? Epi.Own.Stream : State.Rng;
+
+    /// <summary>
+    /// A draw that depends on the game's seed, the disease and the year and on nothing else at all — not on the
+    /// state, not on how many times anything has drawn. This is what makes the year a pandemic arrives the same in
+    /// both arms of an experiment: with the shared stream it moved by decades (10.6 against 26.1 years, measured).
+    /// With the switch off it is the shared stream, as before.
+    /// </summary>
+    Rng ArrivalRng(int disease)
+    {
+        int year = State.Day / 365;
+        ulong k = Epi.Own!.Seed ^ ((ulong)disease * 0x9E3779B97F4A7C15UL) ^ ((ulong)(uint)year * 0xBF58476D1CE4E5B9UL);
+        return new Rng(k);
+    }
 
     /// <summary>Sizes the saved per-disease arrays to the data and the map, and builds the caches.</summary>
     void EnsureDiseases()
@@ -67,7 +80,10 @@ public sealed partial class Simulation
         // without drawing from it (as Persons.cs and the climate do). A new game seeds it in NewGame instead,
         // from the seed itself, where nothing has drawn yet.
         if (Data.DiseaseDefines.OwnRandomStream && Epi.Own == null)
-            Epi.Own = new Rng(new Rng(State.Rng.State ^ 0x00D15EA5E1337UL).NextU64());
+        {
+            ulong s0 = new Rng(State.Rng.State ^ 0x00D15EA5E1337UL).NextU64();
+            Epi.Own = new DiseaseRandom { Seed = s0, Stream = new Rng(s0) };
+        }
         var defs = Data.Diseases;
         int n = Map.Count;
         while (Epi.Diseases.Count < defs.Count) Epi.Diseases.Add(new DiseaseState());
@@ -763,10 +779,17 @@ public sealed partial class Simulation
         {
             var def = Data.Diseases[d];
             var ds = Epi.Diseases[d];
-            if (!ds.Established && def.ArrivalChanceYearly > 0 && DRng.Chance(def.ArrivalChanceYearly))
+            if (!ds.Established && def.ArrivalChanceYearly > 0)
             {
-                int site = ArrivalSite(d);
-                if (site >= 0) Schedule(State.Day + DRng.Next(365), EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Outside, site);
+                // Both draws from the derived stream, so the day the pandemic arrives is the same in both arms of
+                // an experiment. Where it lands still follows the world's own trade (ArrivalSite).
+                var ar = Data.DiseaseDefines.OwnRandomStream && Epi.Own != null ? ArrivalRng(d) : State.Rng;
+                if (ar.Chance(def.ArrivalChanceYearly))
+                {
+                    int day = State.Day + ar.Next(365);
+                    int site = ArrivalSite(d);
+                    if (site >= 0) Schedule(day, EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Outside, site);
+                }
             }
             // Round two, stage 3: it comes back from the places it continued in, by contact (DiseaseReturn.cs).
             if (ds.Established && YearlyReturn(d)) continue;
@@ -914,7 +937,10 @@ public sealed partial class Simulation
     /// <summary>AI: quarantine the ports while an epidemic is a short sail away, if the country can afford it.</summary>
     public void AiConsiderQuarantine(int c)
     {
-        double cost = QuarantineCost(c);
+        // Round two, stage 4: the cost is the guards' gold and the customs given up while the ships are held
+        // (DiseaseControls.cs). A realm that lives by its harbours pays far more for closing them than one that
+        // does not, which is the trade-off the decision is supposed to be about.
+        double cost = QuarantineCost(c) + ControlCustomsForgone(c);
         bool on = IsQuarantined(c);
         if (cost <= 0 && !on) return;
         var country = State.Countries[c];
@@ -931,6 +957,9 @@ public sealed partial class Simulation
             int c = Epi.Quarantine[k];
             if (c < 0 || c >= State.Countries.Count || !State.Countries[c].Alive) { Epi.Quarantine.RemoveAt(k); continue; }
             State.Countries[c].Treasury -= QuarantineCost(c);
+            // Round two, stage 4: a month of holding ships and guarding a line is a month of learning how
+            // (DiseaseControls.cs).
+            LearnControls(c);
         }
     }
 }

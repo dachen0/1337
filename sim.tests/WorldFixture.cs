@@ -88,7 +88,7 @@ public sealed class WorldFixture
     /// </summary>
     public GameData DataNoMarketsNoWagesNoRoundTwo => dataNoMarketsNoWagesNoRoundTwo ??= GameData.Load(
         NoPersons(WithDiseaseDefines(WithFile(WithDefines(Source,
-            "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false }"),
+            "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, " + LaterOff + " }"),
             "common/assemblies/99_test_off.json", AssembliesOff), RoundTwoOff)));
 
     /// <summary>The source with one more disease_defines file merged last.</summary>

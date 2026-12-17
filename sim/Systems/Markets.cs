@@ -195,7 +195,10 @@ public sealed partial class Simulation
             for (int g = 0; g < t.CustomsByGood.Length; g++)
                 if (t.CustomsByGood[g] > 0.005) b.Note($"      {Data.MarketGoods[g].Name}: {Breakdown.Num(t.CustomsByGood[g], 2)}");
         }
-        return t.Customs;
+        // Epidemics round two, stage 4: ships held in quarantine pay no duty (DiseaseControls.cs ControlTradeShare).
+        double q = ControlTradeShare(c);
+        if (q < 1) b?.Note($"      less the quarantine: ×{Breakdown.Num(q, 2)}");
+        return t.Customs * q;
     }
 
     /// <summary>Tolls the crown's towns took last month (an income line; Economy.cs adds it).</summary>

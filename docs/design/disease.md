@@ -394,3 +394,46 @@ A caution for whoever adds the rest of Asia: stage 3's `focus_flare_per_year` is
 taken from Schmid's count of introductions into *Europe's* harbours. On a map that includes the foci themselves,
 the flare is no longer an arrival from outside but an outbreak at home, and the rate belongs to the focus, not to
 the map. The data shape (a rate per region) already allows that; the number does not yet mean it.
+
+### Stage 4 as built: the plague controls are a practice, and they cost what they save
+
+Know-how merged while this was in hand, so stage 4 is no longer only a hook. The controls are now:
+
+- **A practice declared in data alone** — `data/common/practices/50_quarantine.json`, no code of its own. It is
+  deliberately **not** medicine. Cipolla's argument in *Public Health and the Medical Profession in the Renaissance*
+  is that the health boards worked while the physicians' theory of them was wrong: what spread was an apparatus — a
+  standing magistracy, a lazaretto outside the walls, bills of health, guards on a line — copied between
+  governments, not an advance in what a physician knew. So it is its own practice, learnt where the plague is
+  (`activity: epidemic`) and copied harbour to harbour far faster than it goes inland (`routes: sea 1.2, land 0.3`).
+  It starts at a people-weighted mean of **0.05** where every other practice starts at 1.0, with one centre: nobody
+  has it in 1337, and Ragusa's thirty days are forty years away.
+- **Learnt by doing it** — every month a realm's controls stand at a port it actually holds,
+  `AddPracticeAt(port, "quarantine", 0.02, "Ships held in quarantine")`. This is the historical sequence as a rule:
+  Ragusa 1377 → Venice's lazaretto 1423 → Milan's standing magistracy 1448 → Florence 1527 → the boards'
+  correspondence → England's plague orders 1578 and first act only 1710 → Marseille's fifty to sixty days in 1720.
+  A realm that never held a ship never learns any of it.
+- **Only as strong as the hold of whoever orders them** — `ControlStrength` is know-how's `QuarantineStops(country)`
+  (the data's base plus the court's quarantine modifier from medicine and from this practice) plus
+  `0.15 ×` the **local** depth, all multiplied by the crown's grip at that province, and **zero** where the owner
+  does not control the place. Rome held 1656-57 to 80 per thousand against 300-400 in Latium; Liguria's cordons
+  failed completely in the same wave; the difference was who could hold the line (pillar 3).
+- **Paid for twice** — the guards' gold per port, as before, and now **a quarter of the realm's customs** while the
+  controls stand (`control_trade_cost`), because a ship held forty days pays no duty and a merchant who can go
+  elsewhere does. Marseille's Levant trade did not recover for years after 1720. The AI weighs both: a realm that
+  lives by its harbours pays far more for closing them than one that does not, which is the trade-off the decision
+  is supposed to be about (pillar 4: a decision with a cost and a reason).
+
+What is **not** built, and belongs to markets: the goods themselves still move while the controls stand — only the
+duty is lost. Diverted trade (the ships that went to a neighbour's harbour instead, which is how Livorno grew)
+would be markets' to model, and `ControlTradeShare(country)` is the one line it would read.
+
+### One random stream for the epidemics
+
+The pandemic's arrival was one `Rng.Chance` a year on the game's **shared** stream, so any other system's draws moved
+the year it arrived: with know-how on, the same four seeds gave 10.6, 2.7, 59.7 and 10.4 years against 26.1, 15.2,
+47.6 and 47.7 with it off. Three agents had to work around that before it was fixed. Under `own_random_stream`
+(round two, on by default) the epidemics draw from their own stream, seeded from the game's seed in `NewGame`
+before anything has drawn, and the **arrival** draws — the yearly chance and the day within the year — come from a
+stream derived from `(seed, disease, year)` alone, so they cannot move at all. Where it lands still follows the
+world's own trade, which is as it should be. With the switch off the shared stream is used, and the state is byte
+for byte what it was: `Epidemics.Own` is left out of the save when null.

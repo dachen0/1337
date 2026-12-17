@@ -53,7 +53,22 @@
   "contact_return": true,
 
   // Round two, stage 4: controls are only as good as the hold of whoever orders them (Rome 1656-57 held to 80 per
-  // thousand against 300-400 in Latium; Liguria's cordons failed completely in the same wave). Off until know-how
-  // merges, which is where the practice itself belongs -- see docs/design/disease.md "Round two", stage 4.
-  "controls_by_place": false
+  // thousand against 300-400 in Latium; Liguria's cordons failed completely in the same wave). The practice itself
+  // is declared in data under common/practices/50_quarantine.json, with no code of its own (know-how's seam).
+  "controls_by_place": true,
+  // How much of the local practice's depth is added to what the court knows: a lazaretto is at a port, not at the
+  // seat. [fit] -- no source puts a number on how much a lazaretto stops.
+  "control_per_local_depth": 0.15,
+  // Place-years of the practice added each month the controls stand at a port the crown holds: this is how the
+  // boards were learnt. Ragusa 1377 -> Venice's lazaretto 1423 -> Milan's standing magistracy 1448 -> Marseille's
+  // fifty to sixty days 1720, each copied from the last by governments that had done it.
+  "control_doing_per_month": 0.02,
+  // The other half of what controls cost: a ship held forty days pays no duty, and a merchant who can go elsewhere
+  // does. Marseille's Levant trade did not recover for years after 1720. [fit] on the share.
+  "control_trade_cost": 0.25,
+
+  // Round two: the epidemics draw from their own stream, so the year a pandemic arrives does not move when another
+  // system is switched on or off. Measured before the fix: the same seeds gave 10.6, 2.7, 59.7 and 10.4 years with
+  // know-how on against 26.1, 15.2, 47.6 and 47.7 with it off, which confounds every experiment.
+  "own_random_stream": true
 }

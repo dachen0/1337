@@ -80,7 +80,11 @@ public sealed partial class Simulation
         };
         // The epidemics' own stream, from the seed itself before anything has drawn, so the pandemic arrives in the
         // same year whatever else is switched on (docs/design/disease.md "Round two"; Disease.cs DRng).
-        if (data.DiseaseDefines.OwnRandomStream) st.Epidemics.Own = new Rng(new Rng(seed ^ 0x00D15EA5E1337UL).NextU64());
+        if (data.DiseaseDefines.OwnRandomStream)
+        {
+            ulong s0 = new Rng(seed ^ 0x00D15EA5E1337UL).NextU64();
+            st.Epidemics.Own = new DiseaseRandom { Seed = s0, Stream = new Rng(s0) };
+        }
         for (int i = 0; i < st.Provinces.Length; i++) st.Provinces[i] = new ProvinceState();
 
         foreach (var ps in sc.Provinces)

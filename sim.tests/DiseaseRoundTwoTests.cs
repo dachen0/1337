@@ -341,4 +341,106 @@ public class DiseaseRoundTwoTests
         Run(sim, 365 * 5);
         Assert.InRange(sim.YearsSinceOutbreak(d, p), 4.9, 5.1);
     }
+
+    // ---------------------------------------------------------------- stage 4: the controls, and their cost
+
+    /// <summary>The practice is declared in data alone, and the controls read it: no state of their own.</summary>
+    [Fact]
+    public void ThePlagueControlsAreAPracticeInData()
+    {
+        Assert.True(w.Data.Practices.IndexOf(Simulation.QuarantinePractice) >= 0);
+        Assert.True(w.Data.DiseaseDefines.ControlsByPlace);
+        var sim = Simulation.NewGame(w.Data, 5);
+        // 1337: almost nobody has it. Ragusa's thirty days are forty years away.
+        // Every other practice starts at a people-weighted mean of 1.0, the ordinary level of the time; this one at
+        // a twentieth of that, in one place, because nobody has it yet.
+        double most = Enumerable.Range(0, sim.Map.Count).Max(p => sim.PracticeDepthAt(p, Simulation.QuarantinePractice));
+        double medicine = Enumerable.Range(0, sim.Map.Count).Max(p => sim.PracticeDepthAt(p, "medicine"));
+        Assert.InRange(most, 0, 0.6);
+        Assert.True(most < medicine * 0.5, $"plague controls {most:F3} against medicine {medicine:F3}");
+    }
+
+    /// <summary>A crown that does not hold a place cannot close its harbour (Liguria 1656 against Rome 1656-57).</summary>
+    [Fact]
+    public void ControlsNeedTheCrownsGripOnThePlace()
+    {
+        var sim = Simulation.NewGame(w.Data, 5);
+        Run(sim, 40);
+        int p = BusyProvince(sim);
+        int c = sim.State.Provinces[p].Owner;
+        double held = sim.ControlStrength(c, p);
+        Assert.InRange(held, 0.01, 1.0);
+        // The same province in another realm's hands: the owner's controls stop nothing there.
+        int other = Enumerable.Range(0, sim.State.Countries.Count).First(x => x != c && sim.State.Countries[x].Alive);
+        sim.State.Provinces[p].Controller = other;
+        Assert.True(sim.ControlStrength(c, p) < held,
+            $"occupied {sim.ControlStrength(c, p)} against held {held}");
+    }
+
+    /// <summary>Holding ships is how the boards were learnt: a realm that keeps its controls deepens the practice at its ports.</summary>
+    [Fact]
+    public void HoldingShipsTeachesTheBoards()
+    {
+        var a = Simulation.NewGame(w.Data, 5);
+        var b = Simulation.NewGame(w.Data, 5);
+        Run(a, 40);
+        Run(b, 40);
+        int c = Enumerable.Range(0, a.State.Countries.Count)
+            .Where(x => a.State.Countries[x].Alive)
+            .OrderByDescending(x => a.ProvincesOf(x).Count(p => a.Map.Provinces[p].Coastal && a.Grip(p) >= 0.5))
+            .First();
+        int port = a.ProvincesOf(c).First(p => a.Map.Provinces[p].Coastal && a.Grip(p) >= 0.5);
+        a.State.Countries[c].Treasury += 100000;
+        Assert.True(a.Execute(new SetQuarantineCmd(c, true)).Ok);
+        Run(a, 365 * 10);
+        Run(b, 365 * 10);
+        Assert.True(a.PracticeDepthAt(port, Simulation.QuarantinePractice)
+                    > b.PracticeDepthAt(port, Simulation.QuarantinePractice) + 0.001,
+            $"with controls {a.PracticeDepthAt(port, Simulation.QuarantinePractice):F4} " +
+            $"against {b.PracticeDepthAt(port, Simulation.QuarantinePractice):F4}");
+    }
+
+    /// <summary>A ship held forty days pays no duty: the controls cost their customs while they stand.</summary>
+    [Fact]
+    public void TheControlsCostTheirCustoms()
+    {
+        var sim = Simulation.NewGame(w.Data, 5);
+        Run(sim, 400);
+        int c = Enumerable.Range(0, sim.State.Countries.Count)
+            .Where(x => sim.State.Countries[x].Alive)
+            .OrderByDescending(x => sim.CustomsIncome(x)).First();
+        double free = sim.CustomsIncome(c);
+        Assert.True(free > 0, "a country with customs to lose");
+        Assert.Equal(1, sim.ControlTradeShare(c));
+        // What it would give up is known before it is ordered: that is what the decision weighs.
+        Assert.InRange(sim.ControlCustomsForgone(c), free * 0.2, free * 0.4);
+        sim.State.Countries[c].Treasury += 100000;
+        Assert.True(sim.Execute(new SetQuarantineCmd(c, true)).Ok);
+        Assert.True(sim.CustomsIncome(c) < free * 0.999,
+            $"held {sim.CustomsIncome(c)} against free {free}");
+        Assert.InRange(sim.ControlCustomsForgone(c), free * 0.2, free * 0.4);
+    }
+
+    // ---------------------------------------------------------------- the epidemics' own stream
+
+    /// <summary>
+    /// The pandemic arrives in the same year whatever else is switched on: the epidemics draw from their own stream,
+    /// so an experiment's two arms are not confounded by plague timing (three agents hit that before it was fixed).
+    /// </summary>
+    [Fact]
+    public void TheArrivalDoesNotMoveWhenAnotherSystemIsSwitchedOff()
+    {
+        Assert.True(w.Data.DiseaseDefines.OwnRandomStream);
+        var other = GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"know_how_enabled\": false }"));
+        int d = w.Data.Diseases.IndexOf(Plague);
+        var a = Simulation.NewGame(w.Data, 5);
+        var b = Simulation.NewGame(other, 5);
+        Run(a, 365 * 60);
+        Run(b, 365 * 60);
+        Assert.True(a.DiseaseStateOf(d).FirstArrivalDay > 0, "the plague arrived at all");
+        Assert.Equal(a.DiseaseStateOf(d).FirstArrivalDay, b.DiseaseStateOf(d).FirstArrivalDay);
+        // Where it lands is not pinned and should not be: the harbour is picked by the trade, and know-how changes
+        // what the harbours carry. It is the timing that confounded the experiments.
+        Assert.NotEqual(a.DiseaseStateOf(d).FirstArrivalProvince, b.DiseaseStateOf(d).FirstArrivalProvince);
+    }
 }
