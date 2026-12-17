@@ -848,6 +848,21 @@ at their prices: P5), which is the evidence's mechanism (P§1.12). As a first st
 in money against 1337: a quarter of it wool at its market's price (`production_grass_wool_share`), the rest meat and
 milk at grain's, the crops' at grain's (grain's price over about a year, from the running ration).
 
+**A hundred years** (plausibility; generated seeds 1 and 4, 100 years; Earth seed 1, 60 years; `*` out of range;
+"now" is production on as it stands, P1c, with P1d off; P1d-on is mod `production_hands_on`):
+
+| row | gen off | gen P1b | gen now | gen P1d-on | Earth off | Earth P1b | Earth now | Earth P1d-on | range |
+|---|---|---|---|---|---|---|---|---|---|
+| rows ok / out | 165 / 75 | 178 / 77 | 179 / 76 | 172 / 83 | 146 / 88 | 153 / 94 | 153 / 95 | 157 / 86 | |
+| real wage 25 years after | 1.55 | 1.16* | 1.23* | 1.22* | 1.25* | 1.19* | 1.11* | 1.10* | 1.5–2 |
+| output a head (chain) | 1.40 | 1.19* | 1.21* | 1.21* | 1.26* | 1.20* | 1.19* | 1.18* | 1.35–1.65 |
+| famine mortality | 0.082 | 0.107* | 0.107* | 0.115* | 0.072 | 0.098 | 0.110* | 0.125* | 0.05–0.1 |
+| famine after / before | 0.33 | 0.54 | 0.55 | 0.72* | 0.49 | 0.53 | 0.55 | 0.79* | 0–0.6 |
+| famine deaths a 1,000 a year | 0.53 | 1.17 | 1.36 | 1.10 | 1.44 | 2.97 | 3.37 | 3.00 | |
+| growth before the pandemic | −0.9% | −1.8% | −2.5%* | −2.1%* | −7.2%* | −10.4%* | −10.7%* | −10.3%* | −2–3% |
+| price rise, a poor year | 0.16* | 0.20* | 0.16* | 0.19* | 0.56 | 0.69 | 0.77 | 0.70 | 0.5–1 |
+| arable after 10 years | 0.96 | 0.945* | 0.926* | 0.929* | 1.02* | 0.99 | 1.01 | 0.99 | 0.95–1.02 |
+
 **Diagnosis: where a poor year's price is damped** (CLI `markets --probe harvest --years 20`, generated seed 1; the row
 `harvest.price_rise_poor_year` reads the province's price at its harvest, people-weighted, over the whole run). At a
 yield of 0.67–0.8 (mean 0.74) the province's price at the harvest is 1.46 off and 1.63 on, +0.57 and +0.61 against its
