@@ -128,7 +128,6 @@ public sealed partial class Ai
             bool truce = s.TruceBetween(c.Id, n) != null;
             if (truce && s.Trust(c.Id) < D.TrustBase) continue;
             var (aim, provinces) = ChooseAim(c, n);
-            s.Prospects?.Considered(c.Id, n, aim, provinces); // the shadow log of conquest prospects (Prospect.cs)
             if (s.CannotDeclareWar(c.Id, n, aim, provinces) != null) continue;
             bool just = !truce && s.IsJustified(c.Id, n, aim, provinces);
             if (!just && c.Aggressiveness < D.AiUnjustWarAggressiveness) continue;
@@ -144,13 +143,20 @@ public sealed partial class Ai
             // Rulers fought over claims and grudges more than over weakness: the odds only need to be good enough.
             double score = (0.5 + 0.25 * Math.Min(ratio, 2)) * Math.Sqrt(gain) * (just ? 1 : D.AiUnjustWarFactor) * (truce ? 0.2 : 1)
                            * (1 - s.Opinion(c.Id, n) / 100) * (overSea ? D.AiSeaWarFactor : 1);
-            s.Prospects?.Scored(c.Id, n, score);
             if (score > bestScore) { bestScore = score; best = n; bestAim = aim; bestProvinces = provinces; }
+            s.Prospects?.Scored(c.Id, n, score); // the shadow log of conquest prospects (Prospect.cs)
         }
         if (best >= 0) s.Execute(new DeclareWarCmd(c.Id, best, bestAim, bestProvinces));
     }
 
     (WarAimKind, int[]) ChooseAim(Country c, int n)
+    {
+        var chosen = ChooseAimFor(c, n);
+        s.Prospects?.Considered(c.Id, n, chosen.Item1, chosen.Item2); // the shadow log of conquest prospects (Prospect.cs)
+        return chosen;
+    }
+
+    (WarAimKind, int[]) ChooseAimFor(Country c, int n)
     {
         var claimed = s.ClaimableProvinces(c.Id, n);
         if (claimed.Count > 0 && claimed.Count == s.ProvincesOf(n).Count && claimed.Count <= D.MaxAimProvinces)
