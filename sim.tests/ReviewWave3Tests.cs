@@ -62,23 +62,7 @@ public class ReviewWave3Tests
         Assert.Equal(0, FirstDivergence(w.Data, 5, 4 * 365 + 316, 3));
     }
 
-    // ------------------------------------------------------------------ finding 2: production's land factor cache
-
-    /// <summary>
-    /// Finding 2 (critical with production_crops on). <c>ProductionLandFactor</c> (Production.cs:400-410) caches the land
-    /// factor keyed on <c>khDepthStamp</c> and <c>OwnershipVersion</c>, but know-how's job factor moves without either:
-    /// <c>InvalidateProvinceValues</c> (TechniqueCache.cs:44) drops one province's cached factors when a depth changes
-    /// there and leaves <c>khDepthStamp</c> alone. The running game keeps the stale factor; a loaded one computes it
-    /// afresh, and from the next month wages, satisfaction and population differ. Any save in January diverges by
-    /// February (test world, seed 1: a save on 1 January 1338 differs on 1 February).
-    /// </summary>
-    [Fact(Skip = "review wave 3: finding 2, open")]
-    public void ProductionOnSaveAndLoadContinuesIdentically()
-    {
-        Assert.Equal(0, FirstDivergence(With(ProductionOn), 1, 365, 60));
-    }
-
-    // ------------------------------------------------------------------ finding 3: the roads' month (DiseaseTrodden.cs)
+    // ------------------------------------------------------------------ finding 2: the roads' month (DiseaseTrodden.cs)
 
     static GameData? fictional;
     /// <summary>The fictional default world (data/): the test world has no geography, so every coast is a port there and a
@@ -86,7 +70,7 @@ public class ReviewWave3Tests
     static GameData Fictional => fictional ??= GameData.Load(new LayeredDataSource(Path.Combine(WorldFixture.FindRoot(), "data"), null, null));
 
     /// <summary>
-    /// Finding 3 (critical, disease by road, on by default). <c>RoadsThisMonth</c> (DiseaseTrodden.cs:99-103) rebuilds the
+    /// Finding 2 (critical, disease by road, on by default). <c>RoadsThisMonth</c> (DiseaseTrodden.cs:95-98) rebuilds the
     /// month's roads only when <c>FlowsStamp</c> changes, but the roads are laid on the market network (<c>Net()</c>, the
     /// town tree and the crossings), which is rebuilt mid-month when a harbour is finished (Economy.cs:470
     /// <c>MarketsReformed</c>). The running game keeps the roads of the old network until the next month's flows; a
@@ -95,7 +79,7 @@ public class ReviewWave3Tests
     /// the next day (<c>Epidemics.Own.Stream</c>). Here: harbours finished in coastal provinces that were not ports, and
     /// each province's roads compared with a loaded copy's.
     /// </summary>
-    [Fact(Skip = "review wave 3: finding 3, open")]
+    [Fact(Skip = "review wave 3: finding 2, open")]
     public void RoadsAfterAHarbourIsBuiltMatchALoadedGame()
     {
         var data = Fictional;
@@ -114,6 +98,22 @@ public class ReviewWave3Tests
         Assert.True(differ.Count == 0, $"{differ.Count} provinces' roads differ between the game and its loaded copy (first: {(differ.Count > 0 ? sim.ProvinceName(differ[0]) : "")})");
     }
 
+    // ------------------------------------------------------------------ finding 3: production's land factor cache
+
+    /// <summary>
+    /// Finding 3 (critical with production_crops on). <c>ProductionLandFactor</c> (Production.cs:400-406) caches the land
+    /// factor keyed on <c>khDepthStamp</c> and <c>OwnershipVersion</c>, but know-how's job factor moves without either:
+    /// <c>InvalidateProvinceValues</c> (TechniqueCache.cs:47) drops one province's cached factors when a depth changes
+    /// there and leaves <c>khDepthStamp</c> alone. The running game keeps the stale factor; a loaded one computes it
+    /// afresh, and from the next month wages, satisfaction and population differ. Any save in January diverges by
+    /// February (test world, seed 1: a save on 1 January 1338 differs on 1 February).
+    /// </summary>
+    [Fact(Skip = "review wave 3: finding 3, open")]
+    public void ProductionOnSaveAndLoadContinuesIdentically()
+    {
+        Assert.Equal(0, FirstDivergence(With(ProductionOn), 1, 365, 60));
+    }
+
     // ------------------------------------------------------------------ finding 4: what is owed to a market (MoneyLedger*.cs)
 
     /// <summary>
@@ -124,9 +124,10 @@ public class ReviewWave3Tests
     /// market that does not exist, and the next re-forming drops it, so the ledger's books no longer balance. Seen in a run
     /// first: test world, all four switches on, seed 19: on 4 May 1422 a lord's <c>SettleOwed</c> pays 0.67 silver and 0.16
     /// gold to market 31 of 31; on 1 January 1427 the markets re-form and <c>CheckInvariants</c> reports "Silver held
-    /// 14141.598422 against the books 14142.272837". Here: seed 2, whose markets re-form on 1 January 1342 with the first
-    /// town gone, so every later market moves down one index; a crown owing the second market before the re-forming still
-    /// owes that index after it.
+    /// 14141.598422 against the books 14142.272837". The same on the fictional world, ledger_on alone, seed 1: paid to
+    /// market 355 of 354 on 5 March and 1 September 1412, and 4.789061 silver and 0.600351 gold dropped by the re-forming of
+    /// 1 January 1417. Here: test world, seed 2, whose markets re-form on 1 January 1342 with the first town gone, so the
+    /// later markets move down one index; a lord owing the second market before the re-forming still owes that index after it.
     /// </summary>
     [Fact(Skip = "review wave 3: finding 4, open")]
     public void OwedToAMarketFollowsItsTownWhenTheMarketsReform()
