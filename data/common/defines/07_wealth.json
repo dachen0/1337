@@ -37,6 +37,8 @@
   // Labour dues are counted in days at the landless band's day wage over 250 working days (production design PD9:
   // 150–350 days a year by class and custom; placeholder within it).
   "work_days_year": 250,
-  // A band keeps three months of its purchases in coin before it lends or buys land (money_months, 01_finance.json).
+  // A band keeps three months of its purchases in coin before it lends or buys land (money_months, 01_finance.json);
+  // coin above it goes on goods and stock at the market within the same span (design §3.4: saving goes to stock and
+  // land, coin last; W2 keeps the stock). The span is the reserve's own, not a measured rate [assumption].
   "band_reserve_months": 3
 }

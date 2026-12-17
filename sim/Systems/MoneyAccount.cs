@@ -249,7 +249,7 @@ public sealed class MoneyAccount
         MoneyCause.LoanInterest => ("interest on village loans", ""),
         MoneyCause.LandSale => ("land bought", ""),
         MoneyCause.BandArrearsPaid => ("arrears of dues paid", ""),
-        MoneyCause.KindSold => ("dues in kind sold to the bands", ""),
+        MoneyCause.KindSold => ("grain from the holders' and crowns' barns sold", ""),
         MoneyCause.Wages => ("servants' wages", ""),
         _ => (c.ToString(), ""),
     };

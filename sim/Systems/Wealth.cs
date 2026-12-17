@@ -52,9 +52,10 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ the income statement (wages' division)
 
-    /// <summary>Per province: the class slots' made, kept and size, the tithe and the basket (a row of <see cref="DL"/>).</summary>
-    const int DL = 14;
-    const int RowMade = 0, RowKept = 4, RowSize = 8, RowTithe = 12, RowBasket = 13;
+    /// <summary>Per province: the class slots' made, kept and size, the tithe, the basket, the servile dues (worked on the
+    /// demesne), and the take on land (rent, servile, tithe) against the whole take (a row of <see cref="DL"/>).</summary>
+    const int DL = 17;
+    const int RowMade = 0, RowKept = 4, RowSize = 8, RowTithe = 12, RowBasket = 13, RowServile = 14, RowLandTake = 15, RowTake = 16;
 
     /// <summary>This month's division by province, noted in the wages pass (not state: every reader runs after it).</summary>
     double[] wDiv = Array.Empty<double>();
@@ -79,6 +80,9 @@ public sealed partial class Simulation
         }
         row[o + RowTithe] = d.Tithe;
         row[o + RowBasket] = d.Basket;
+        row[o + RowServile] = d.Servile;
+        row[o + RowLandTake] = d.Rent + d.Servile + d.Tithe;
+        row[o + RowTake] = d.Holder + d.Crown + d.Tithe;
     }
 
     readonly double[] freshRow = new double[DL];
@@ -91,14 +95,32 @@ public sealed partial class Simulation
         return freshRow;
     }
 
-    /// <summary>A band's gross, take and kept income a month (gold at 1337 prices) from a division row.</summary>
+    /// <summary>
+    /// A band's gross, take and kept income a month (gold at 1337 prices) from a division row: the class's by the band's
+    /// hands and land or stock (design §3.1); of the peasants' take, the part on land (rent, servile dues, tithe) falls on
+    /// the holdings and the rest by income.
+    /// </summary>
     (double Gross, double Take, double Kept) BandIncome(int p, int b, double[] row, int o)
     {
         int k = BandClassSlot(b);
-        double wgt = BandWeight(p, b), made = row[o + RowMade + k] * wgt, kept = row[o + RowKept + k] * wgt;
-        double take = Math.Max(0, made - kept);
+        double wgt = BandWeight(p, b), made = row[o + RowMade + k] * wgt;
+        double classTake = Math.Max(0, row[o + RowMade + k] - row[o + RowKept + k]), take = classTake * wgt;
+        if (k == 0)
+        {
+            double all = row[o + RowTake], theta = all > 0 ? Math.Clamp(row[o + RowLandTake] / all, 0, 1) : 0;
+            take = classTake * (theta * WS.Holdings[p * NB + b] + (1 - theta) * wgt);
+        }
+        double kept = made - take;
         if (b == 7) kept += row[o + RowTithe]; // the clergy live on the tithe, paid to them by the bands (TithePass)
         return (made, take, kept);
+    }
+
+    /// <summary>What a band sells: its gross less the servile dues its holdings work on the demesne (the lord's crop).</summary>
+    double BandSales(int p, int b, double[] row, int o)
+    {
+        double g = BandIncome(p, b, row, o).Gross;
+        if (BandClassSlot(b) == 0) g -= row[o + RowServile] * WS.Holdings[p * NB + b];
+        return Math.Max(0, g);
     }
 
     /// <summary>Thousands of people in a band.</summary>
@@ -111,15 +133,23 @@ public sealed partial class Simulation
         return size * (BandClassSlot(b) >= 2 ? 1 : WS.People[p * NB + b]);
     }
 
-    /// <summary>What a band wants to spend a month: its people × the basket × the standard its class expects (design §3.4).</summary>
+    /// <summary>
+    /// What a band wants to spend a month: its kept income × the standard its class expects ÷ the standard the class has
+    /// now (wages' sticky expectation, design §3.4): a band spends what it keeps while things are as people expect, tries
+    /// to keep its standard when income falls (drawing its coin) and saves when income rises above it.
+    /// </summary>
     double BandWant(int p, int b, double[] row, int o)
     {
         int k = BandClassSlot(b), c = ClassOfSlot(k);
         if (c < 0) return 0;
         int nc = Data.PopClasses.Count;
-        double expect = Wg.Expected.Length > p * nc + c ? Wg.Expected[p * nc + c] : 1;
-        double people = row[o + RowSize + k] * (k >= 2 ? 1 : WS.People[p * NB + b]);
-        return people * row[o + RowBasket] * Math.Max(0, expect);
+        double expect = Wg.Expected.Length > p * nc + c ? Wg.Expected[p * nc + c] : 0;
+        double size = row[o + RowSize + k], basket = row[o + RowBasket];
+        double classKept = row[o + RowKept + k] + (k == 3 ? row[o + RowTithe] : 0);
+        double now = size > 1e-9 && basket > 0 ? classKept / size / basket : 0;
+        double kept = Math.Max(0, BandIncome(p, b, row, o).Kept);
+        if (expect <= 0 || now <= 0) return kept;
+        return kept * expect / now;
     }
 
     /// <summary>Gold (1337 prices) a thousand rations of the province's food are worth: the basket's food share at its price.</summary>
@@ -291,22 +321,81 @@ public sealed partial class Simulation
         RecountCoin();
     }
 
-    /// <summary>Owned grain falls with the province's food as it is eaten, spoils or is lost (the harvest adds the new crop).</summary>
+    /// <summary>
+    /// What the province ate, spoiled or sent away since last month comes out of the bands' own grain, in proportion to
+    /// what each holds; when theirs is gone they eat the holder's and the crown's barns, and buy that grain: in coin as
+    /// far as they have it, the rest owed to the barn's owner (design §3.4: dearth borrowing). The harvest adds the crop.
+    /// </summary>
     void GrainEaten()
     {
         var w = WS;
+        if (barnEaten.Length != Map.Count * 2) barnEaten = new double[Map.Count * 2];
+        else Array.Clear(barnEaten);
         for (int p = 0; p < Map.Count; p++)
         {
             double food = Math.Max(0, State.Provinces[p].Food), refFood = w.FoodRef[p];
             if (refFood > 0 && food < refFood)
             {
-                double f = food / refFood;
-                for (int s = 0; s < NS; s++) w.Grain[p * NS + s] *= f;
+                double eat = refFood - food, own = 0;
+                for (int s = 0; s < NB; s++) own += w.Grain[p * NS + s];
+                double fromBands = Math.Min(eat, own);
+                if (own > 0)
+                {
+                    double f = (own - fromBands) / own;
+                    for (int s = 0; s < NB; s++) w.Grain[p * NS + s] *= f;
+                }
+                eat -= fromBands;
+                if (eat > 1e-12) BarnsEaten(p, eat);
             }
             double owned = 0;
             for (int s = 0; s < NS; s++) owned += w.Grain[p * NS + s];
             if (owned > food && owned > 0) for (int s = 0; s < NS; s++) w.Grain[p * NS + s] *= food / owned;
             w.FoodRef[p] = food;
+        }
+    }
+
+    /// <summary>Per province, the holder's and the crown's barn grain eaten this month, in gold (not state: noted and cleared in one pass).</summary>
+    double[] barnEaten = Array.Empty<double>();
+
+    /// <summary>The barn's owner: the province's lord, else its crown (the holder's barn); the crown (the crown's).</summary>
+    Holder? BarnOwner(int p, int k)
+    {
+        var ps = State.Provinces[p];
+        if (k == 0 && ps.Holder >= 0 && LordById(ps.Holder) is { } lord) return Holder.Lord(lord.Id);
+        return ps.Owner >= 0 ? Holder.Crown(ps.Owner) : null;
+    }
+
+    /// <summary>
+    /// The province eats the barns' grain (holder's, then crown's) when the bands' own is gone. Where coin is used the
+    /// barn's owner sold it at the market and is paid in the month's clearing with the bands that sold (the eaters paid
+    /// for it in their purchases); where it is not, the eaters owe it, in grain from the next crop, by their numbers.
+    /// </summary>
+    void BarnsEaten(int p, double eat)
+    {
+        var w = WS;
+        int m = MarketOf(p);
+        bool coin = m >= 0 && !MarketCoinless(m);
+        double gv = GrainValue(p);
+        for (int k = 0; k < 2 && eat > 1e-12; k++)
+        {
+            int slot = k == 0 ? WealthState.HolderBarn : WealthState.CrownBarn;
+            double q = Math.Min(eat, w.Grain[p * NS + slot]);
+            if (q <= 0) continue;
+            w.Grain[p * NS + slot] -= q;
+            eat -= q;
+            if (BarnOwner(p, k) is null) continue; // no one's barn: eaten
+            if (coin) { barnEaten[p * 2 + k] += q * gv; continue; }
+            double total = 0;
+            for (int b = 0; b < NB; b++) total += BandPeople(p, b);
+            if (total <= 0) continue;
+            for (int b = 0; b < NB; b++)
+            {
+                double owed = q * gv * BandPeople(p, b) / total;
+                if (owed <= 1e-12) continue;
+                if (k == 0) w.Arrears[p * NB + b] += owed; else w.ArrearsCrown[p * NB + b] += owed;
+                if (w.DebtSince[p * NB + b] < 0) w.DebtSince[p * NB + b] = State.Day;
+                Count(p, WealthCounter.ArrearsAdded, owed);
+            }
         }
     }
 
@@ -330,6 +419,21 @@ public sealed partial class Simulation
         if (total > 0) for (int b = 0; b < 3; b++) w.Grain[p * NS + b] += rest * wt[b] / total;
         else w.Grain[p * NS + WealthState.HolderBarn] += rest;
         w.FoodRef[p] = Math.Max(0, ps.Food) + crop;
+        // Arrears are met in grain from the new crop first (the holder's to its barn, the crown's to the crown's).
+        double gv = GrainValue(p);
+        for (int b = 0; b < NB; b++)
+            for (int k = 0; k < 2; k++)
+            {
+                var arr = k == 0 ? w.Arrears : w.ArrearsCrown;
+                double a = arr[p * NB + b];
+                if (a <= 1e-12) continue;
+                double q = Math.Min(a / gv, w.Grain[p * NS + b]);
+                if (q <= 0) continue;
+                w.Grain[p * NS + b] -= q;
+                w.Grain[p * NS + (k == 0 ? WealthState.HolderBarn : WealthState.CrownBarn)] += q;
+                arr[p * NB + b] = Math.Max(0, a - q * gv);
+                Count(p, WealthCounter.ArrearsPaid, Math.Min(a, q * gv));
+            }
     }
 
     // ------------------------------------------------------------------ the clearing: sales and purchases at each market
@@ -353,12 +457,13 @@ public sealed partial class Simulation
             if (MarketCoinless(m)) continue;
             int a = wMarketStart[m], z = wMarketStart[m + 1];
             if (a == z) continue;
-            // Sales: the transit coin to the bands by gross.
+            // Sales: the transit coin to the bands by what they sell, and to the owners of the barn grain eaten.
             double sumG = 0;
             for (int i = a; i < z; i++)
             {
                 int p = wMarketProvinces[i];
-                for (int b = 0; b < NB; b++) sumG += Math.Max(0, BandIncome(p, b, wDiv, p * DL).Gross);
+                for (int b = 0; b < NB; b++) sumG += BandSales(p, b, wDiv, p * DL);
+                sumG += barnEaten[p * 2] + barnEaten[p * 2 + 1];
             }
             var mh = Holder.Market(m);
             double s0 = Balance(mh, Metal.Silver), g0 = Balance(mh, Metal.Gold);
@@ -369,11 +474,22 @@ public sealed partial class Simulation
                     int p = wMarketProvinces[i];
                     for (int b = 0; b < NB; b++)
                     {
-                        double share = Math.Max(0, BandIncome(p, b, wDiv, p * DL).Gross) / sumG;
+                        double share = BandSales(p, b, wDiv, p * DL) / sumG;
                         if (share <= 0) continue;
                         double s = Math.Min(s0 * share, Balance(mh, Metal.Silver)), g = Math.Min(g0 * share, Balance(mh, Metal.Gold));
                         ShiftMetal(mh, Holder.Band(p, b), s, g);
                         sold += s + g;
+                    }
+                    for (int k = 0; k < 2; k++)
+                    {
+                        double share = barnEaten[p * 2 + k] / sumG;
+                        if (share <= 0 || BarnOwner(p, k) is not { } o) continue;
+                        double s = Math.Min(s0 * share, Balance(mh, Metal.Silver)), g = Math.Min(g0 * share, Balance(mh, Metal.Gold));
+                        ShiftMetal(mh, o, s, g);
+                        SyncView(o);
+                        MoneyAcct?.Add(MoneyCause.KindSold, HolderKind.Market, o.Kind, s + g);
+                        Count(p, WealthCounter.KindSold, (s + RatioAt(m) * g) / Math.Max(1e-12, MarketLevel(m)));
+                        if (IsChest(o)) SettleOwed(o);
                     }
                 }
             }
@@ -392,7 +508,10 @@ public sealed partial class Simulation
                     double want = BandWant(p, b, wDiv, p * DL), cons = kept;
                     if (kept > want) cons = want; // saved: above the standard it expects
                     else if (kept < want) cons = kept + Math.Min(want - kept, have / (mu * level)); // drawn from its coin
-                    double pay = Math.Min(have, Math.Max(0, cons) * mu * level);
+                    // Coin above the band's reserve (its wages and pay from lords, land sold, loans repaid) goes on goods
+                    // and stock at the market within the reserve's span (design §3.4: saving goes to stock and land).
+                    double months = Math.Max(1, D.BandReserveMonths), reserve = months * mu * want * level;
+                    double pay = Math.Min(have, Math.Max(0, cons) * mu * level + Math.Max(0, have - reserve) / months);
                     if (pay <= 0) continue;
                     double k = pay / have;
                     ShiftMetal(bh, mh, bs * k, bg * k);
@@ -558,13 +677,13 @@ public static class WealthCounter
 {
     public const int DuesCoin = 0, DuesKind = 1, DuesLabour = 2, LabourDays = 3, ArrearsAdded = 4, ArrearsPaid = 5,
         LoansMade = 6, LoansRepaid = 7, InterestPaid = 8, WrittenOff = 9, LandSold = 10, LandShareSold = 11,
-        PeopleDown = 12, TitheCoin = 13, TitheKind = 14, TitheUnpaid = 15, KindSold = 16, Count = 17;
+        PeopleDown = 12, TitheCoin = 13, TitheKind = 14, TitheUnpaid = 15, KindSold = 16, LandSurrendered = 17, Count = 18;
 
     public static readonly string[] Names =
     {
         "dues in coin", "dues in kind", "dues in labour", "labour days (thousands)", "arrears added", "arrears paid",
         "village loans made", "village loans repaid", "interest paid", "debts written off", "land sold (gold)",
         "land sold (share of the peasants')", "people moved down a band (thousands)", "tithe in coin", "tithe in kind",
-        "tithe unpaid", "dues in kind sold",
+        "tithe unpaid", "grain sold by barns", "arrears met by land surrendered to the holder",
     };
 }

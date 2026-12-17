@@ -146,6 +146,9 @@ static class MoneyReport
         Console.WriteLine($"        ledger: crowns {M(Sum(lg.Crown))}, lords {M(Sum(lg.Lord))}, markets {M(Sum(lg.Market))}, banking houses {M(Sum(lg.Lender))}, " +
                           $"companies {M(co)}{(lg.Pops != null ? $", bands {M(Sum(lg.Pops))}" : "")}; owed {lg.Owed.Sum(o => o.Gold):F0} ({lg.Owed.Count}); since 1337: dues not collected {lg.DuesUncollected:F0}, " +
                           $"kind eaten {lg.KindConsumed:F0}; gold:silver {rMin:F1}-{rSum / Math.Max(1e-9, ySum):F1}-{rMax:F1}");
+        if (lg.Owed.Count > 0)
+            Console.WriteLine("        owed by: " + string.Join(", ", lg.Owed.GroupBy(o => ((HolderKind)o.PayerKind, (MoneyCause)o.Cause))
+                .OrderByDescending(g => g.Sum(o => o.Gold)).Take(6).Select(g => $"{g.Key.Item1} {MoneyAccount.Describe(g.Key.Item2).Name} {g.Sum(o => o.Gold):F0} ({g.Count()})")));
         if (sim.WealthOn) WealthLine(sim);
         // Coinless markets (L9): how many, their share of output, the coin that has reached them since by transfers.
         int nc = 0;

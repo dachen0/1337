@@ -51,6 +51,12 @@ public sealed partial class Simulation
             if (q > 0) { w.Grain[p * NS + b] -= q; w.Grain[p * NS + slot] += q; }
             paidK += q * gv;
             double owed = k - q * gv;
+            if (owed > 1e-12 && coin) // grain it lacks it pays in coin if it has it
+            {
+                double more = MoveValue(Holder.Band(p, b), payee, cause, owed * level) / level;
+                paidC += more;
+                owed -= more;
+            }
             if (owed > 1e-12)
             {
                 if (toCrown) w.ArrearsCrown[p * NB + b] += owed; else w.Arrears[p * NB + b] += owed;
@@ -331,7 +337,7 @@ public sealed partial class Simulation
             {
                 int since = w.DebtSince[p * NB + b];
                 if (since < 0 || State.Day - since < tol) continue;
-                double debt = BandDebt(p, b), held = w.Holdings[p * NB + b];
+                double debt = BandDebt(p, b), held = OwnHeld(p, b);
                 if (debt <= 1e-9 || held <= 1e-12) continue;
                 double want = Math.Min(held, debt / price);
                 // Buyers in order: the full holders (not from themselves), the merchants, the province's lord.
@@ -372,14 +378,39 @@ public sealed partial class Simulation
                 }
                 PayDebtsFromCoin(p, b);
             }
-            // Those with no land to sell: debts unpaid twice the tolerance are written off.
+            // Debts unpaid twice the tolerance: a holder's arrears met by land surrendered to it (taken into its hand and
+            // let again to the full holders), the rest written off (the creditors' loss).
             for (int b = 0; b < NB; b++)
             {
                 int since = w.DebtSince[p * NB + b];
-                if (since < 0 || State.Day - since < 2 * tol || (b is 1 or 2 && w.Holdings[p * NB + b] > 1e-9 && coin)) continue;
+                if (since < 0 || State.Day - since < 2 * tol) continue;
+                if (b is 1 or 2 && price > 0) Surrender(p, b, price);
                 WriteOff(p, b);
             }
         }
+    }
+
+    /// <summary>The land a peasant band holds of its own (the full holders farm the land let to them too).</summary>
+    double OwnHeld(int p, int b) => Math.Max(0, WS.Holdings[p * NB + b] - (b == 2 ? WS.Leased[p * 2] + WS.Leased[p * 2 + 1] : 0));
+
+    /// <summary>A band's arrears to the province's holder met by surrendering land to it at the land's price.</summary>
+    void Surrender(int p, int b, double price)
+    {
+        var w = WS;
+        double a = w.Arrears[p * NB + b], held = OwnHeld(p, b);
+        var ps = State.Provinces[p];
+        if (a <= 1e-12 || held <= 1e-12 || (ps.Holder < 0 && ps.Owner < 0)) return;
+        double q = Math.Min(held, a / price), before = w.Holdings[p * NB + b];
+        w.Holdings[p * NB + b] -= q;
+        w.Holdings[p * NB + 2] += q;
+        w.Leased[p * 2 + 1] += q;
+        w.Arrears[p * NB + b] = Math.Max(0, a - q * price);
+        double moved = w.People[p * NB + b] * Math.Min(1, q / before);
+        w.People[p * NB + b] -= moved;
+        w.People[p * NB + b - 1] += moved;
+        Count(p, WealthCounter.LandSurrendered, Math.Min(a, q * price));
+        Count(p, WealthCounter.LandShareSold, q);
+        Count(p, WealthCounter.PeopleDown, moved * wDiv[p * DL + RowSize]);
     }
 
     /// <summary>A band pays what it owes from its coin: arrears to the holder and the crown, then its loans.</summary>
