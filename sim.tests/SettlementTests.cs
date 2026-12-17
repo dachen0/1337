@@ -56,13 +56,15 @@ public class SettlementTests
         // know-how and armies by source on, save format 10), with the same days run. With settlement off nothing is
         // saved and nothing moves.
         // Money landed on main between the taking of these pins and settlement's merge: it is off too.
+        // Retaken once for the structures (agent/structures: no temperaments; pressures and institutions in the state; no
+        // switch): the same values as that branch's code before money and settlement (7cc5af5) gives.
         var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithDefines(w.Source, "{ " + WorldFixture.OffFrom("money") + " }"), PersonsTests.Off)), 3);
         Assert.False(sim.SettlementOn);
         Assert.Null(sim.State.Settlement);
         sim.State.Version = 10; // pinned, so that a later format bump alone does not change the hashes
-        Assert.Equal("500BF46D63556007", SaveGame.StateHash(sim.State));
+        Assert.Equal("192C715B22901B1D", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("29B704E23B26EBB5", SaveGame.StateHash(sim.State));
+        Assert.Equal("716A82B42514B591", SaveGame.StateHash(sim.State));
         Assert.DoesNotContain("\"Settlement\"", SaveGame.Serialize(sim));
         Assert.Equal(0, sim.LeaveArable(sim.ProvincesOf(sim.State.Countries.First(c => c.Alive).Id).First(), 0.5));
     }

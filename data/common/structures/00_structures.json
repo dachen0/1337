@@ -1,0 +1,136 @@
+// Rules of the structures layer (docs/design/structures.md; research docs/research/structure_and_agency.md, cited R§n).
+// Pressures, where they act, the war appetite and consent that replace national temperaments, personalness and the
+// interim institutions, leaders from movements. Files in common/structures/ are merged by top-level key, so a mod can
+// override one rule. Shares are 0..1; loyalty and backing are points (-100..100).
+{
+  // ------------------------------------------------------------------ pressures (structures.md §1)
+  // Each pressure is 1 - Π(1 - w·x) over its terms and closes this share of the gap to this year's value on 1 January.
+  "smoothing": 0.4,
+
+  // Land, M: people against land (Malthusian want; the post-plague route of hopes taken back). Weights as designed.
+  "want_weight": 0.6,
+  "want_ratio": 1.2,              // welfare ratio at which want vanishes (interim: yearly rations per head until wages)
+  "landless_weight": 0.4,
+  "dearth_weight": 0.3,
+  "dearth_span": 2,               // food price 3× normal is full dearth
+  "frustration_weight": 0.8,      // 1381: wage laws and poll taxes took back gains people expected (wages_rents_risings.md)
+  "burden_weight": 0.5,
+  "burden_span": 0.1,             // the holders' take rising 10 points of output over its 20-year mean is full burden
+  "mean_years": 20,
+  "recent_years": 3,              // a lord's recent income: a 3-year average (wages: Lord.IncomeAvg)
+
+  // Elite, E: nobles against incomes and places (R§2.3: the 1400s squeeze, the 1540-1640 crowding).
+  "squeeze_weight": 1.0,
+  "crowding_weight": 0.7,
+  "crowding_span": 2,
+  "gentry_per_aspirant": 50,      // untracked gentry: the nobles class, one aspirant per 50 people [design]
+  "gentry_places_per_lord": 20,   // manors, stewardships and household posts a lordship gives the untracked gentry [calc: England 1310,
+                                  // 925 knights and 8,500 gentry on 127 baronies and earldoms ≈ 74 per great lordship; a third have places]
+  "rivalry_weight": 0.5,
+  "rivalry_loyalty": -15,         // an active grievance: the realm's revolt_loyalty
+
+  // Fiscal, F: the crown's obligations against its revenue (R§2: revenue lagging prices).
+  "debt_weight": 1.0, "debt_span": 4,
+  "interest_weight": 1.0, "interest_span": 0.5,
+  "deficit_weight": 0.5,
+  "erosion_weight": 0.5, "erosion_years": 30,
+
+  // Trade, T: the towns' trade against the tolls and wars that choke it (markets.md).
+  "slump_weight": 1.0, "slump_years": 10,
+  "tolls_weight": 0.6, "tolls_span": 0.1,
+  "war_trade_weight": 1.0,
+  "exactions_weight": 0.6,        // forced loans and town aids: needs towns (not yet)
+
+  // ------------------------------------------------------------------ where pressures act (§2)
+  "loyalty_squeezed": -20,        // structures.md §2 (the owner's design value; no research rate yet)
+  "loyalty_unprovided_son": -3, "loyalty_unprovided_cap": -12,
+  "loyalty_favour_dried": -10,    // structures.md §2 (design value)
+  "backing_plunder": 25,
+  "backing_younger_son": 4, "backing_younger_cap": 12,
+  "peace_tired": 40,              // "The realm is tired" = 40·(1 − S), structures.md §4 (design value)
+  "against_will_memory": -8,      // lords dragged into a war they opposed: a grievance memory, fading like the realm's others
+                                  // (no research rate: stands for the refusals and petitions of an unwilling nobility)
+  "will_not_fight_memory": -3,    // "The king will not fight": squeezed lords of a crown that stays at peace
+  "will_not_fight_share": 0.6,
+  "will_not_fight_years": 3,
+
+  // ------------------------------------------------------------------ the war appetite (§4; replaces aggressiveness)
+  // war chance a month = ai_war_chance × appetite; appetite = base + elite·E + land·M̄ + fiscal·F (structures.md §4,
+  // the interim formula's weights). Base 1: the mean of the old temperament (uniform 0.5–1.5), at which diplomacy set
+  // ai_war_chance against Brecke's wars per decade; the design's 0.5 was never calibrated. Not turned to fit a row.
+  "appetite_base": 1.0,
+  "appetite_elite": 1.0,
+  "appetite_land": 0.5,
+  "appetite_fiscal": -1.0,
+  "appetite_min": 0.25, "appetite_max": 2.5,
+  "ratio_fiscal": 1.0, "ratio_elite": 1.0,  // odds wanted × (1 + F − E′), structures.md §4
+  "ratio_min": 0.6, "ratio_max": 1.6,
+  "unjust_appetite": 1.2,         // the old gate (ai_unjust_war_aggressiveness 1.2): bare conquest only by a keen realm
+  "consent_needed": 0.5,          // informal consent until assemblies: half the lords' weight must back the war
+  "crown_alone": 0.6,             // a crown with this share of the realm's men may fight without its lords (stands for a
+                                  // crown that can field the army itself; no research rate)
+  "lords_pull": 1.0,
+  "trait_colour": 0.25,           // structures.md AI: a ruler's traits colour the crown's weights by ±25%·π
+
+  // ------------------------------------------------------------------ building (replaces the builder temperament)
+  "build_hurdle": 1.0,            // in debt, a project must return what repaying would save: the marginal borrowing rate
+  "build_floor": 0.006,           // without debts, 0.6% a year (idle treasure earns nothing; the old AI's threshold)
+  "build_consider": 0.6,
+
+  // ------------------------------------------------------------------ personalness and institutions (§5, §6)
+  // π = (1 - C)(1 - 0.5·A), C = max(assembly × [taxes need consent], 0.5 × administration), clamped to personalness_min..1.
+  "personalness_min": 0.05,
+  "handling_per_z": 6,            // statecraft: "The king's handling" 6·π·z × presence (structures.md §5)
+  "presence_near_days": 7, "presence_far_days": 20, "presence_far": 0.3,   // interim until orders_news: distance stands for visits
+  "depth_growth": 0.08,
+  "depth_decay": { "administration": 0.02, "assembly": 0.04, "justice": 0.02, "credit": 0.10, "standing": 0.05 },
+  "thresholds": {
+    "administration": { "Chancery and exchequer": 0.3, "Standing councils": 0.5, "Intendants": 0.7, "Cabinet and treasury board": 0.85 },
+    "assembly": { "Meets regularly": 0.3, "Holds the purse": 0.6 },
+    "justice": { "Royal courts above the lords'": 0.4, "Professional judges": 0.7 },
+    "credit": { "Funded town debt": 0.4, "Funded national debt": 0.7 },
+    "standing": { "Standing companies": 0.4, "Standing army": 0.7 }
+  },
+  // Interim uses until know-how and assemblies: revenue through the crown's own officers (the domain's rent share
+  // reaching the crown against a household crown's salaried stewards, 0.38 in common/realm_types), capped by the
+  // know-how of the age so that administration deepens over generations, not years (France: officers ×5 by 1573, R§4);
+  // royal courts (a courthouse) for justice.
+  "salaried_yield": 0.38,
+  "administration_use_cap": 0.08,
+  "royal_court": "courthouse",
+  "justice_use_scale": 0.5,
+  "standing_per1000": 2,          // crown men kept through a year of peace per 1,000 people that count as full use
+  "assembly_asks_per_decade": 5,  // structures.md §6: meetings asked for grants per decade / 5
+
+  // Starting depths per realm type, chosen to give the design's illustrative personalness in 1337 (R§4 [calc]):
+  // household (Ottomans) ≈ 0.95, feudal (France) ≈ 0.75, parliamentary (England) ≈ 0.5, fragmented (the king of a
+  // realm of electors and diets) ≈ 0.5. war_consent "lords": a war needs the lords' backing by weight (informal
+  // consent until assemblies); "none": the crown decides (household troops, revocable grants).
+  "realm_types": {
+    "household":     { "depths": { "administration": 0.05, "assembly": 0.0, "justice": 0.1, "credit": 0.05, "standing": 0.25 },
+                       "war_consent": "none", "tax_consent": false },
+    "feudal":        { "depths": { "administration": 0.25, "assembly": 0.15, "justice": 0.3, "credit": 0.1, "standing": 0.05 },
+                       "war_consent": "lords", "tax_consent": true },
+    "parliamentary": { "depths": { "administration": 0.3, "assembly": 0.4, "justice": 0.45, "credit": 0.15, "standing": 0.05 },
+                       "war_consent": "lords", "tax_consent": true },
+    "fragmented":    { "depths": { "administration": 0.15, "assembly": 0.45, "justice": 0.15, "credit": 0.1, "standing": 0.05 },
+                       "war_consent": "lords", "tax_consent": true }
+  },
+
+  // ------------------------------------------------------------------ leaders from movements (§7, R§5)
+  "leader_emergence": 0.3,
+  // Leaders were acclaimed within days from village notables, artisans, lower clergy and minor gentry (R§5 pattern).
+  "leader_backgrounds": {
+    "rural": { "village_notable": 0.45, "artisan": 0.2, "clergy": 0.15, "gentry": 0.2 },
+    "urban": { "master": 0.5, "merchant": 0.2, "clergy": 0.15, "gentry": 0.15 },
+    "faction": { "gentry": 1.0 }
+  },
+  "backgrounds": {
+    "village_notable": { "name": "village notable", "traits": { "bold": 0.3, "just": 0.25 }, "skills": { "statecraft": 1 } },
+    "artisan":         { "name": "artisan", "traits": { "bold": 0.3, "ambitious": 0.3 }, "skills": { "leadership": 1 } },
+    "clergy":          { "name": "priest", "traits": { "pious": 0.7, "just": 0.2 }, "skills": { "statecraft": 1, "governance": 1 } },
+    "gentry":          { "name": "minor gentry", "traits": { "bold": 0.35, "ambitious": 0.35 }, "skills": { "leadership": 2 } },
+    "master":          { "name": "guild master", "traits": { "diligent": 0.35, "ambitious": 0.3 }, "skills": { "governance": 1, "statecraft": 1 } },
+    "merchant":        { "name": "merchant", "traits": { "shrewd": 0.4, "grasping": 0.3 }, "skills": { "governance": 2 } }
+  }
+}

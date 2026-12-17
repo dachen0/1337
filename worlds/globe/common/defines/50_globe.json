@@ -1,0 +1,11 @@
+// Whole-globe overrides. Distances in the simulation are great circles between provinces' true latitudes and
+// longitudes (map/provinces.json), expressed in units of campaign_km_per_pixel; it stays at the fictional world's
+// 1.6 km so marching speed (12 units a day, about 19 km), weather feature sizes and disease distances keep their
+// meaning, although the globe's pixels are larger (3.7 km on the equator, see worlds/globe/README.md). Code that still
+// reads pixel coordinates as kilometres is listed there as wrong on this map. The row latitudes below are the frame's
+// top and bottom (Miller's rows are not linear in latitude: these are only a fallback for code without coordinates).
+{
+  "campaign_lat_top": 84.0,
+  "campaign_lat_bottom": -57.0,
+  "geo_season_by_place": true          // realms on both sides of the equator: the AI sails by the season at its capital
+}

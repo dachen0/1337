@@ -351,6 +351,10 @@ public static class WorldGenerator
             double manpower = 0;
             foreach (int p in provs) manpower += totalPop[p] * 0.9 * 60;
             int regiments = Math.Max(1, (int)Math.Round(manpower * 0.45 / 1000));
+            // Two draws that once gave each country a fixed temperament (aggressiveness, builder), removed by the
+            // structures work (docs/design/structures.md): still drawn so generated worlds stay as they were.
+            rng.Range(0.5, 1.5);
+            rng.Range(0.5, 1.5);
             countries.Add(new CountrySetup
             {
                 Tag = tag,
@@ -360,8 +364,6 @@ public static class WorldGenerator
                 Culture = cultureIds[cul],
                 Religion = religionIds[religionOf[capital]],
                 Treasury = 25 + 3 * provs.Count,
-                Aggressiveness = Math.Round(rng.Range(0.5, 1.5), 2),
-                Builder = Math.Round(rng.Range(0.5, 1.5), 2),
                 Provinces = provs,
                 Armies = new List<ArmySetup> { new() { Location = capital, Regiments = regiments } },
             });

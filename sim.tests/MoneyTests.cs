@@ -56,14 +56,16 @@ public class MoneyTests
         // Golden hashes of the test world (seed 3) with markets on and money off, taken from the code before money
         // (main at 216bfcd: the default world there, with wages, assemblies, the climate over time, persons, know-how and armies by source on).
         // Settlement (which landed after money) is off too: OffFrom switches off money and everything later.
+        // Retaken once for the structures (agent/structures: no temperaments; pressures and institutions in the state; no
+        // switch): the same values as that branch's code before money (7cc5af5) gives.
         var sim = Simulation.NewGame(GameData.Load(WorldFixture.WithDefines(w.Source, "{ " + WorldFixture.OffFrom("money") + " }")), 3);
         Assert.True(sim.MarketsOn);
         Assert.False(sim.MoneyOn);
         Assert.Null(sim.State.Money);
         sim.State.Version = 5;
-        Assert.Equal("3ABEBE3E7C4838BB", SaveGame.StateHash(sim.State));
+        Assert.Equal("907050EA9F0BC8F6", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("34260EAA8B1F5211", SaveGame.StateHash(sim.State));
+        Assert.Equal("5F62228FB2B742C6", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Money);
         Assert.DoesNotContain("\"Money\"", SaveGame.Serialize(sim));
         int c = sim.State.Countries.First(x => x.Alive).Id;

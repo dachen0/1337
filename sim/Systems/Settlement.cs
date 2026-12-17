@@ -32,7 +32,7 @@ public sealed partial class Simulation
     /// on a projected world map (Earth) pixels are not equal areas, and this should read the province's true area once
     /// the map offers it (the whole-Earth map's accessor).
     /// </summary>
-    public double LandKha(int p) => Map.Provinces[p].Sea ? 0 : Map.Provinces[p].Area * Map.KmPerPixel * Map.KmPerPixel * 0.1;
+    public double LandKha(int p) => Map.Provinces[p].Sea ? 0 : Map.AreaUnits(p) * Map.KmPerPixel * Map.KmPerPixel * 0.1;
 
     /// <summary>Thousands of the land's workers (peasants; everyone if there is no such class).</summary>
     double LandHands(int p)

@@ -260,6 +260,7 @@ public static class StatsCollectors
         new SeaCollector(),
         new MoneyCollector(),
         new RealmCollector(),
+        new StructuresCollector(),
         new ArmiesCollector(),
         new AssembliesCollector(),
         new WagesCollector(),

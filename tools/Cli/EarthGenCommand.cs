@@ -20,14 +20,15 @@ static class EarthGenCommand
         var world = WorldInfo.Find(root, worldId);
         string geodata = opts.TryGetValue("geodata", out var g) ? Path.GetFullPath(g)
             : Environment.GetEnvironmentVariable("EARTHGEN_GEODATA") is { Length: > 0 } env ? env
+            : Environment.GetEnvironmentVariable("OUT") is { Length: > 0 } outDir ? Path.Combine(outDir, "tmp", "geodata")
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".cache", "earthgen");
         var settings = EarthSettings.Read(world.Path);
         if (step is "map" or "all")
         {
-            string baseDir = Path.Combine(geodata, "base");
+            string baseDir = Path.Combine(geodata, settings.Base);
             if (opts.ContainsKey("prepare") || !File.Exists(Path.Combine(baseDir, "meta.json")))
             {
-                Python(root, "fetch.py", geodata);
+                Python(root, "fetch.py", geodata, world.Path);
                 Python(root, "prepare.py", world.Path, geodata);
             }
             var o = new EarthMapOptions
@@ -37,6 +38,8 @@ static class EarthGenCommand
                 SeaZones = Int("seas", settings.SeaZones),
             };
             if (opts.TryGetValue("density-exponent", out var de)) o.DensityExponent = double.Parse(de, CultureInfo.InvariantCulture);
+            if (settings.WasteDensity is double wd) o.WasteDensity = wd;
+            if (settings.AridWasteDensity is double ad) o.AridWasteDensity = ad;
             EarthPipeline.BuildMap(world, root, baseDir, o, Console.WriteLine);
         }
         if (step is "history" or "all")

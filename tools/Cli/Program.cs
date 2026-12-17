@@ -26,6 +26,7 @@ try
         "geogen" => GeoGenCommand.Run(opts, root, dataDir),
         "earthgen" => EarthGenCommand.Run(args, opts, root),
         "markets" => MarketsReport.Command(opts, LoadData),
+        "structures" => StructuresReport.Command(opts, LoadData),
         "armies" => ArmiesReport.Command(opts, LoadData),
         "assemblies" => AssembliesReport.Command(opts, LoadData),
         "finance-probe" => FinanceProbe.Run(opts, LoadData),
@@ -104,6 +105,10 @@ int Help()
           wages    [--years 110] [--seed 1] [--kill 0.4 --at 1347]: the arc after the plague for a feudal and a household
                    realm (real income, rent a holding, lords' income, output a head, people at 0/10/25/50/100 years).
 
+          structures [--years 20] [--seed 1] | --swap [--seeds 1,2] [--replicates 6] [--years 20] | --pair [--country TAG] [--warm 2] [--forward 10]
+                   Pressures, personalness, war appetite and the lords' consent year by year (docs/design/structures.md);
+                   --swap: the ruler-swap experiment (share of variance from ruler vs structure); --pair: one realm in three
+                   positions (as it stands, nobility squeezed, crown in debt), its choices with reasons, played forward.
           assemblies [--years 30] [--seed 1] [--country TAG] [--save file.json]: sittings, grants, refusals and depth by realm
                    type each decade; the deepest and most withered assemblies; a session for a war in full (answers, reasons,
                    petitions, who paid); --save: the country played, asking at war, saved with the estates' petitions waiting.

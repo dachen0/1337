@@ -77,13 +77,16 @@ public partial class MapCamera : Camera2D
         ClampToMap();
     }
 
-    /// <summary>Keeps the view over the map; centres it on an axis where the whole map fits on screen.</summary>
+    /// <summary>Keeps the view over the map; centres it on an axis where the whole map fits on screen. On a map that
+    /// wraps (<see cref="MapWrap"/>) x is not clamped but kept within [0, width) by whole map widths: the map is drawn
+    /// either side of the seam, so the jump does not show.</summary>
     void ClampToMap()
     {
         var vs = GetViewportRect().Size;
         float shift = leftInset / 2 / Zoom.X; // from the screen's centre to the centre of the part left uncovered
         var half = new Vector2(vs.X - leftInset, vs.Y) / 2 / Zoom.X;
-        float x = MapSize.X <= half.X * 2 ? MapSize.X / 2 : Math.Clamp(Position.X + shift, half.X, MapSize.X - half.X);
+        float x = MapWrap.On ? ((Position.X + shift) % MapSize.X + MapSize.X) % MapSize.X
+            : MapSize.X <= half.X * 2 ? MapSize.X / 2 : Math.Clamp(Position.X + shift, half.X, MapSize.X - half.X);
         float y = MapSize.Y <= half.Y * 2 ? MapSize.Y / 2 : Math.Clamp(Position.Y, half.Y, MapSize.Y - half.Y);
         Position = new Vector2(x - shift, y);
     }

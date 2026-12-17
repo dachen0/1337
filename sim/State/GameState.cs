@@ -51,6 +51,8 @@ public sealed class GameState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SeaState? Sea;
     /// <summary>Lords, holdings and realm types (docs/design/realm.md).</summary>
     public RealmState Realm = new();
+    /// <summary>Pressures, institutions and the slow means behind them (docs/design/structures.md).</summary>
+    public StructuresState Structures = new();
     /// <summary>Armies by source: lords' contingents, free companies, muster terms (docs/design/armies.md). Null with
     /// armies by source off (armies_enabled), so those saves are unchanged.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MusterState? Musters;
@@ -158,8 +160,6 @@ public sealed class Country
     public double MaxManpower;
     public double LastIncome;
     public double LastExpenses;
-    public double Aggressiveness = 1;
-    public double Builder = 1;
     public int LastPeaceDay = -100000;
     public int ArmyCounter;
 
