@@ -56,7 +56,14 @@ public sealed class MapData
     /// <summary>Map scale used to turn great-circle kilometres back into pixel units (defines campaign_km_per_pixel).</summary>
     public double KmPerPixel = 1.6;
     public double MinMovementCost = 1;
+    /// <summary>Identity of the province bitmap: a hash of its decoded content (size and pixels), so that it does not
+    /// depend on how the PNG was compressed. Compression differs between builds of the .NET runtime (the bundled
+    /// zlib-ng against a system zlib), and a hash of the file bytes made generated worlds, and every state hash
+    /// taken from them, differ from one machine to the next.</summary>
     public string Hash = "";
+    /// <summary>Hash of the PNG file's bytes: what <see cref="Hash"/> was before, kept so that saves and geography
+    /// files that recorded it are still recognised.</summary>
+    public string FileHash = "";
     /// <summary>Climate, rivers, harbours, passes and town sites from the optional map/geography.json, or null.</summary>
     public GeographyData? Geography;
     /// <summary>Why the geography file was not used, if it was present but made for another map.</summary>
