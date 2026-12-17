@@ -173,6 +173,10 @@ Rules the stage-1 world does not use (it would change); each prints its line in 
   with its countries, its lordships and their realms, the peoples it names with their polities and provinces, and
   its places' provinces; `history/province_regions.json` gives each land province's gazetteer folder and
   population region (for the known world's horizons, known_world.md §9.1);
+- `history/regions.json` (both worlds) lists each gazetteer region with the provinces this build gives it, after
+  the rules above, and the history step ends by rebuilding `history/known_world.json` (`KnownWorldBuild.Write`),
+  which its wipe of `history/` would otherwise delete. On the globe, 2,203 regions hold 15,542 of 16,055 passable
+  provinces; placeholder areas are left to the sim's own grouping;
 - near duplicates between gazetteers keep the place of the region that defines its owner, else the earlier-landed
   region's (`LandedAfterStageOne`), and each is printed with its coordinates and distance.
 
