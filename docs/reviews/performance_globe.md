@@ -373,8 +373,10 @@ the lists of `At`.
 
 For the disease author (`Disease*.cs`, not changed further here):
 - `RoadsThisMonth` is keyed on `FlowsStamp()`, a hash of the flows' count and eight sampled flows: two months whose
-  samples agree would keep last month's roads. `FlowsVersion` with the list's identity and length (as `SeaFlowIndex`)
-  is exact and costs nothing; it starts again at each load, when the cache is empty anyway.
+  samples agree would keep last month's roads, and a market network rebuilt in mid-month (a harbour finished) keeps
+  the old roads, which the third code review found (its finding 2). `FlowsVersion` with the list's identity and length
+  and the network's links (as `SeaFlowIndex` is keyed) is exact and costs nothing; it starts again at each load, when
+  the cache is empty anyway.
 - `SeaThreat` needs only which ports lie within `maxDays`, not the day's coasting weights; a monthly set of
   reachable ports per port (keyed as above) would take it off the daily key altogether (now 0.27 s a year).
 - `RoadsThisMonth` could presize `At` (two passes, as the index) to save a third of its 35 ms a month.
