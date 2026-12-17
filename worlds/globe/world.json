@@ -25,6 +25,14 @@
     // gazetteer defines (YUA before china lands) leave their land to them.
     "placeholders": "src/placeholders_1337.json",
     "undefined_owners": "unassigned",
+    // Waste only where nobody lived (ice, deep desert, the high Arctic): modelled people per km² below these (arid
+    // land the second). Stage 1 used 0.25 and 0.6, which would make the foragers' lands of the subarctic, Australia
+    // and the Kalahari waste.
+    "waste_density": 0.005,
+    "arid_waste_density": 0.05,
+    // Ore fields (docs/design/money.md §6): the money agent's earth file when it lands, then the globe's seed; the
+    // history step resolves coordinates to provinces and writes common/ore_fields/00_fields.json.
+    "ore_fields": ["../earth/common/ore_fields/00_fields.json", "src/ore_fields_1337.json"],
     "seed": 1337,
     "land_provinces": 15000,
     "sea_zones": 2400

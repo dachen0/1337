@@ -23,6 +23,12 @@ public sealed class EarthSettings
     public string? Placeholders;
     /// <summary>Owner tags no landed gazetteer defines leave their land unassigned (else a stub polity holds it).</summary>
     public bool UndefinedOwnersUnassigned;
+    /// <summary>Modelled people per km² below which land is waste (arid land: the second); null keeps the generator's
+    /// (0.25 and 0.6, tuned on the stage-1 map, where the Sahara is the waste). The globe lowers them so that the
+    /// foragers' lands (the subarctic, Australia's rim, the Kalahari) stay land: ice and deep desert stay waste.</summary>
+    public double? WasteDensity, AridWasteDensity;
+    /// <summary>Ore-field inputs (docs/design/money.md §6), layered: the first entry with an id wins; missing files skipped.</summary>
+    public List<string> OreFields = new();
 
     public static EarthSettings Read(string worldDir)
     {
@@ -39,6 +45,10 @@ public sealed class EarthSettings
         if (e.TryGetProperty("base", out v)) s.Base = v.GetString()!;
         if (e.TryGetProperty("placeholders", out v)) s.Placeholders = Path.GetFullPath(Path.Combine(worldDir, v.GetString()!));
         if (e.TryGetProperty("undefined_owners", out v)) s.UndefinedOwnersUnassigned = v.GetString() == "unassigned";
+        if (e.TryGetProperty("waste_density", out v)) s.WasteDensity = v.GetDouble();
+        if (e.TryGetProperty("arid_waste_density", out v)) s.AridWasteDensity = v.GetDouble();
+        if (e.TryGetProperty("ore_fields", out v))
+            foreach (var f in v.EnumerateArray()) s.OreFields.Add(Path.GetFullPath(Path.Combine(worldDir, f.GetString()!)));
         return s;
     }
 }
@@ -80,6 +90,17 @@ public static class EarthPipeline
         var res = EarthGeography.Build(src, seed, log);
         Write(world.Path, GeographyLoader.FilePath, res.Json, log);
         log(res.Summary);
+        // The whole globe: winds and currents per sea zone (EarthSeaClimate), sea data for the sea system to read later.
+        var errors = new List<string>();
+        var map = MapLoader.Load(src, errors);
+        if (errors.Count == 0 && map.WrapsX)
+        {
+            IDataSource ds = src;
+            var lakes = EarthMapGenerator.ReadInfos(ds.ReadText("map/earth_provinces.json")).Where(i => i.Lake).Select(i => i.Id).ToHashSet();
+            var zones = EarthSeaClimate.Build(map, lakes);
+            Write(world.Path, "map/sea_climate.json", EarthSeaClimate.Json(zones), log);
+            log($"Seas: winds and currents for {zones.Count} sea zones ({zones.Count(z => z.Monsoon)} with monsoons)");
+        }
     }
 
     public static void BuildHistory(WorldInfo world, string root, Action<string> log)
@@ -99,6 +120,17 @@ public static class EarthPipeline
                 foreach (var f in Directory.GetFiles(full)) File.Delete(f);
         }
         foreach (var (path, bytes) in result.Files) Write(world.Path, path, bytes, log);
+        if (settings.OreFields.Count > 0)
+        {
+            // Ore fields: coordinates resolved to this build's provinces (EarthOreFields).
+            IDataSource ds = src;
+            var map = ds.Exists("map/earth_provinces.json") ? EarthMapGenerator.ReadInfos(ds.ReadText("map/earth_provinces.json")) : new();
+            var defs = System.Text.Json.JsonSerializer.Deserialize<List<Sim.Map.ProvinceDef>>(ds.ReadText("map/provinces.json"), Json.Data) ?? new();
+            var notes = new List<string>();
+            var ore = EarthOreFields.Build(settings.OreFields, map, defs, notes);
+            if (ore != null) Write(world.Path, "common/ore_fields/00_fields.json", ore, log);
+            foreach (var n in notes) log("  " + n);
+        }
         log(result.Summary);
     }
 

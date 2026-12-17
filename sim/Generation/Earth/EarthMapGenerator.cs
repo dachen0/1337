@@ -53,6 +53,9 @@ public sealed class EarthProvinceInfo
     public bool Coast;
     public double Elev, Rough;
     public double[] Biome = Array.Empty<double>();
+    /// <summary>The staple and the animals kept here in 1337, from src/map/crops.json (null without crop zones).</summary>
+    public string? Staple;
+    public string[]? Animals;
 }
 
 public sealed class EarthMapResult
@@ -577,7 +580,16 @@ public static class EarthMapGenerator
 
         // ------------------------------------------------------------ goods
         var goods = new string?[total];
-        for (int p = 0; p < landCount; p++) goods[p] = PickGoods(infos[p], terrain[p], grid.ToLonLat(center[p].X, center[p].Y), rng);
+        CropZone?[] zone = new CropZone?[total];
+        if (inputs.Crops.Count > 0)
+            for (int p = 0; p < landCount; p++)
+            {
+                var ll = grid.ToLonLat(center[p].X, center[p].Y);
+                for (int k = inputs.Crops.Count - 1; k >= 0 && zone[p] == null; k--)
+                    if (inputs.Crops[k].Contains(ll.Lon, ll.Lat, infos[p].Elev)) zone[p] = inputs.Crops[k];
+                if (zone[p] != null) { infos[p].Staple = zone[p]!.Staple; infos[p].Animals = zone[p]!.Animals; }
+            }
+        for (int p = 0; p < landCount; p++) goods[p] = PickGoods(infos[p], terrain[p], grid.ToLonLat(center[p].X, center[p].Y), rng, zone[p]?.Absent);
         foreach (var r in inputs.Goods)
         {
             if (r.Goods == null) continue;
@@ -750,7 +762,12 @@ public static class EarthMapGenerator
             var p = infos[k];
             sb.Append(ci, $"  {{\"id\":{p.Id},\"lat\":{p.Lat},\"lon\":{p.Lon},\"area\":{p.AreaKm2},\"sea\":{B(p.Sea)},\"lake\":{B(p.Lake)},\"waste\":{B(p.Waste)}," +
                           $"\"inside\":{B(p.Inside)},\"landmass\":{p.Landmass},\"density\":{p.Density},\"river\":{p.River},\"coast\":{B(p.Coast)}," +
-                          $"\"elev\":{p.Elev},\"rough\":{p.Rough},\"biome\":[{string.Join(",", p.Biome.Select(v => v.ToString(ci)))}]}}");
+                          $"\"elev\":{p.Elev},\"rough\":{p.Rough},\"biome\":[{string.Join(",", p.Biome.Select(v => v.ToString(ci)))}]");
+            // Crop zones (the globe): the staple and the animals; without them (the stage-1 map) the line ends as before.
+            if (p.Staple != null || p.Animals != null)
+                sb.Append(",\"staple\":").Append(p.Staple == null ? "null" : "\"" + p.Staple + "\"")
+                  .Append(",\"animals\":[").Append(string.Join(",", (p.Animals ?? Array.Empty<string>()).Select(a => "\"" + a + "\""))).Append(']');
+            sb.Append('}');
             sb.Append(k + 1 < infos.Count ? ",\n" : "\n");
         }
         sb.Append("]\n");
@@ -771,6 +788,8 @@ public static class EarthMapGenerator
                 Density = e.GetProperty("density").GetDouble(), River = e.GetProperty("river").GetInt32(), Coast = e.GetProperty("coast").GetBoolean(),
                 Elev = e.GetProperty("elev").GetDouble(), Rough = e.GetProperty("rough").GetDouble(),
                 Biome = e.GetProperty("biome").EnumerateArray().Select(v => v.GetDouble()).ToArray(),
+                Staple = e.TryGetProperty("staple", out var st) && st.ValueKind == JsonValueKind.String ? st.GetString() : null,
+                Animals = e.TryGetProperty("animals", out var an) && an.ValueKind == JsonValueKind.Array ? an.EnumerateArray().Select(v => v.GetString() ?? "").ToArray() : null,
             });
         return list;
     }
@@ -1256,7 +1275,7 @@ public static class EarthMapGenerator
         _ => "Plain",
     };
 
-    static string? PickGoods(EarthProvinceInfo p, string terrain, (double Lon, double Lat) at, Rng rng)
+    static string? PickGoods(EarthProvinceInfo p, string terrain, (double Lon, double Lat) at, Rng rng, string[]? absent = null)
     {
         double lat = at.Lat, lon = at.Lon;
         bool warm = lat < 47.5 && !(lon > 50 && lat > 40);
@@ -1277,6 +1296,12 @@ public static class EarthMapGenerator
             "tundra" => p.Coast ? new[] { ("furs", 3), ("fish", 3) } : new[] { ("furs", 5), ("livestock", 1) },
             _ => new[] { ("grain", 1) },
         };
+        if (absent != null && absent.Length > 0)
+        {
+            // A crop zone without some goods (the Americas: no horses, iron, wool or wine): the rest keep their weights.
+            var kept = opts.Where(t => Array.IndexOf(absent, t.Item1) < 0).ToArray();
+            opts = kept.Length > 0 ? kept : new[] { (Array.IndexOf(absent, "grain") < 0 ? "grain" : "fish", 1) };
+        }
         if (p.Coast && terrain is not ("desert" or "wasteland") && rng.Chance(0.18)) return "fish";
         int sum = opts.Sum(t => t.Item2), r = rng.Next(sum);
         foreach (var (g, w) in opts)
