@@ -1,7 +1,7 @@
-Earth history assembled for 1337.1.1 from 14 gazetteer regions (africa_south, centre, china, east, india, inner_asia, mesoamerica, north_america, northeast, oceania, seasia, south, south_america, west): 683 polities, 20450 places, 756 lordships, 2210 population regions, 1119 cultures, 129 religions.
+Earth history assembled for 1337.1.1 from 14 gazetteer regions (africa_south, centre, china, east, india, inner_asia, mesoamerica, north_america, northeast, oceania, seasia, south, south_america, west): 690 polities, 20450 places, 749 lordships, 2210 population regions, 1119 cultures, 129 religions.
 16055 passable land provinces: 11326 hold a place, 4213 take the nearest place, 3591 are in 1513 placeholder realms.
-760 provinces hold places of more than one owner (listed below).
-2194 countries (681 from the gazetteer), 591 characters in 289 houses.
+763 provinces hold places of more than one owner (listed below).
+2201 countries (688 from the gazetteer), 591 characters in 289 houses.
 Population 391.8 million; terrain capacities and land jobs scaled ×9.44 so the provinces holding 85% of it start within capacity (common/terrain/90_earth_capacity.json).
 People (millions): 341.35 in realms from the gazetteers, 41.53 in 1381 tribal polities of 1284 peoples outside every realm, 2.70 in 79 petty lordships of peoples ruled by lords, 5.64 in unheld country (517 peoples, 1426 provinces without an owner), 0.56 in 53 placeholder realms; total 391.78. Not placed: none. 138 uninhabited islands with nobody.
 
@@ -64,6 +64,7 @@ Gaps:
   PDS (Paduspanids of Rustamdar): its capital Nur lies in 4973 Amol, which BVD has its own capital in; left with it
   RIG (Archbishopric of Riga): its capital Kokenhusen (Koknese) lay in 3780 Kokenhusen (Koknese), won by LIV's places: the capital takes it
   SGA (Sagaing): its capital Sagaing lies in 6849 Pinya, which PIN has its own capital in; left with it
+  SNE (Sine and Saloum): its capital Sine (Diakhao) lay in 12167 Bawol (Diourbel), won by JLF's places: the capital takes it
   URB (Lordship of Urbino (Montefeltro)): its capital Urbino lay in 3441 Urbino, won by PAP's places: the capital takes it
   XOC (Xochimilco): its capital Xochimilco lay in 830 Azcapotzalco, won by AZC's places: the capital takes it
   YCP (Yacapichtla): its capital Yacapichtla lies in 839 Huaxtepec, which HXP has its own capital in; left with it
@@ -185,6 +186,7 @@ Gaps:
   DEO: ruler 'the Deora rao of Abu (name not recorded)' is not one person; the court is generated
   DGN: ruler 'village elders (hogon)' is not one person; the court is generated
   DHL: ruler 'the sultan of Dahlak (name not recorded for the 1330s)' is not one person; the court is generated
+  DIA: ruler 'the Niakhate king of Diara (name not recorded)' is not one person; the court is generated
   DIT: ruler 'The land of Dithmarschen' is not one person; the court is generated
   DLK: ruler '(the king of Dolakha; name not established)' is not one person; the court is generated
   DMP: ruler '(the king of Dompo, not identified)' is not one person; the court is generated
@@ -201,6 +203,7 @@ Gaps:
   FNS: ruler '(the raja of Barus, not identified; Hulu and Hilir lines in its chronicles)' is not one person; the court is generated
   FUE: ruler 'Unknown' is not one person; the court is generated
   FZN: ruler 'the ruler of Traghan (name not recorded), Kanem's client' is not one person; the court is generated
+  GAO: ruler 'the za of Gao (name not recorded)' is not one person; the court is generated
   GBR: ruler 'the sarkin Gobir (name not recorded)' is not one person; the court is generated
   GCA: ruler 'Unknown' is not one person; the court is generated
   GHD: ruler 'the council (jama'a) of the clans of Ghadames' is not one person; the court is generated
@@ -248,6 +251,7 @@ Gaps:
   IZC: ruler '(unrecorded)' is not one person; the court is generated
   JAI: ruler '(the kolano of Jailolo, not identified)' is not one person; the court is generated
   JAW (Duchy of Jawor): capital 'Jawor (Jauer)' is not a place inside its provinces; using its most populous province
+  JLF: ruler 'the burba Jolof (name not recorded)' is not one person; the court is generated
   JLM: ruler '(Nivkh village elders; none named)' is not one person; the court is generated
   JLT: ruler '(unrecorded)' is not one person; the court is generated
   JMU: ruler 'the raja of Jammu (name not recorded)' is not one person; the court is generated
@@ -308,6 +312,7 @@ Gaps:
   MAI (Electorate of Mainz): capital 'Mainz' is not a place inside its provinces; using its most populous province
   MBA: ruler '(a ruler of Mombasa, not known by name)' is not one person; the court is generated
   MBT: ruler '(a ruler of the Nsaku Lau clan; not known by name)' is not one person; the court is generated
+  MEM: ruler 'the farin of Mema (name not recorded)' is not one person; the court is generated
   MGG: ruler '(the saopha of Möng Kawng, not identified)' is not one person; the court is generated
   MGN: ruler '(unrecorded)' is not one person; the court is generated
   MGU: ruler '(unrecorded)' is not one person; the court is generated
@@ -409,6 +414,7 @@ Gaps:
   SIZ: ruler '(the head of the Tian of Sizhou; not identified)' is not one person; the court is generated
   SKT: ruler '(the Sen raja of Suket; name not established)' is not one person; the court is generated
   SML: ruler 'clan elders and port shaykhs' is not one person; the court is generated
+  SNE: ruler 'the maad of Sine (name not recorded)' is not one person; the court is generated
   SNH: ruler 'the chiefs of the Lamtuna, Juddala and Idaw al-Hajj' is not one person; the court is generated
   SOO: ruler 'the Soomra chief (name not established for 1337)' is not one person; the court is generated
   SOP: ruler '(the Datu of Soppeng, not identified)' is not one person; the court is generated
@@ -432,6 +438,7 @@ Gaps:
   TIL: ruler '(unrecorded)' is not one person; the court is generated
   TJP: ruler '(the raja of Tanjungpura, not identified)' is not one person; the court is generated
   TKK: ruler '(the Thekkumkur raja; name not established)' is not one person; the court is generated
+  TKR: ruler 'the king of Takrur (name not recorded)' is not one person; the court is generated
   TLH: ruler '(unrecorded)' is not one person; the court is generated
   TLN: ruler '(unrecorded)' is not one person; the court is generated
   TLP: ruler '(unrecorded)' is not one person; the court is generated
@@ -465,6 +472,7 @@ Gaps:
   VND: ruler '(the Venad king, Chiravay Mooppan; Vira Udaya Martanda Varma or Vira Rama Udaya Martanda Varma: the lists differ)' is not one person; the court is generated
   VTE: ruler '(the chao of Viang Chan, not identified)' is not one person; the court is generated
   VYA: ruler 'not established' is not one person; the court is generated
+  WGD: ruler 'the king of Ghana (name not recorded)' is not one person; the court is generated
   WNK: ruler '(unrecorded)' is not one person; the court is generated
   WRG: ruler 'the sultan of the Banu Abi Ghabul (name not recorded)' is not one person; the court is generated
   WVL: ruler '(unrecorded)' is not one person; the court is generated
@@ -535,7 +543,7 @@ Gaps:
   lordship west:ruthin (Lordship of Dyffryn Clwyd (Ruthin)) decides no province (no place names it, or the crown's places outweigh its own)
   lordship west:march (Earldom of March (Dunbar)) decides no province (no place names it, or the crown's places outweigh its own)
   lordship west:clisson (Lordship of Clisson) decides no province (no place names it, or the crown's places outweigh its own)
-  realms: 1856 countries take their realm type from the gazetteer; 91 provinces start in the crown's domain because their places are royal (notes naming a royal or crown town or castle)
+  realms: 1863 countries take their realm type from the gazetteer; 91 provinces start in the crown's domain because their places are royal (notes naming a royal or crown town or castle)
   diplomacy: rebellion centre:genoese_exiles: a side is a lordship (monaco of GEN, fieschi of GEN): a lord's war has no form at the start; kept as a record (history/records.json)
   diplomacy: war centre:zurich_exiles: a side is a lordship (habsburg_laufenburg of AUS): a lord's war has no form at the start; kept as a record (history/records.json)
   diplomacy: war east:teutonic_lithuanian_war repeats centre:teutonic_vs_lithuania (TEU against LIT); kept centre:teutonic_vs_lithuania
@@ -544,7 +552,7 @@ Gaps:
   diplomacy: war south_america:sa_cuzco_ayarmaca: no sides, only parties (QSQ, AYR); kept as a record (history/records.json)
   diplomacy: rebellion west:revolt_juan_manuel: a side is a lordship (villena of CAS): a lord's war has no form at the start; kept as a record (history/records.json)
   diplomacy: rebellion west:comtois_revolt: a side is a lordship (chalon_arlay of BUR): a lord's war has no form at the start; kept as a record (history/records.json)
-  diplomacy: 16 wars, 71 homages, 34 tributes, 34 alliances, 20 truces, 45 claims; ties with no form in the game yet: 1 contact, 29 dispute, 5 dynastic, 2 embargo, 21 endemic_raiding, 1 homage_dispute, 2 peace, 4 quarter, 52 trade, 2 traveller, 10 treaty
+  diplomacy: 16 wars, 74 homages, 38 tributes, 34 alliances, 20 truces, 45 claims; ties with no form in the game yet: 1 contact, 29 dispute, 5 dynastic, 2 embargo, 21 endemic_raiding, 1 homage_dispute, 2 peace, 4 quarter, 52 trade, 2 traveller, 10 treaty
   crops: 9986 provinces from the gazetteers' resources files, 6026 from the crop zones; regions of a resources file without a crops record: centre:abruzzo, centre:alsace_lower, centre:alsace_upper, centre:altmark, centre:anhalt, centre:aosta, centre:arborea, centre:arezzo, centre:asti_alessandria, centre:austria_lower, centre:austria_upper, centre:baden_breisgau, centre:bar, centre:basilicata, centre:bav_lower, centre:bav_upper, centre:berg, centre:bergamo, centre:blekinge, centre:bohemia_central, centre:bohemia_east, centre:bohemia_north, centre:bohemia_south, centre:bohemia_west, centre:bologna, centre:bornholm, centre:brabant, centre:bremen_stade, centre:brescia, centre:bresse_bugey, centre:brunswick, centre:calabria_citra, centre:calabria_ultra, centre:capitanata_molise, centre:carinthia, centre:carniola, centre:cleves_lower_rhine, centre:cologne_rhine, centre:como_valtellina, centre:corsica, centre:courland, centre:cremona_lodi, centre:dalarna_norrland, centre:dithmarschen, centre:ermland, centre:estonia_danish, centre:estonia_south, centre:ferrara_polesine, centre:finland, centre:florentine, centre:franconia_lower, centre:franconia_middle, centre:franconia_upper, centre:frisia_east, centre:frisia_west, centre:friuli, centre:fulda, centre:funen, centre:geneva_genevois, centre:genovesato, centre:gorizia, centre:gotaland, centre:gotland, centre:grisons, centre:guelders, centre:hainaut, centre:halberstadt_harz, centre:halland, centre:halogaland, centre:hesse, centre:hildesheim, centre:holland, centre:holstein, centre:julich_aachen, centre:jutland, centre:kulm_land, centre:liege, centre:livonia_order, centre:logudoro_gallura, centre:lolland_falster, centre:loon, centre:lorraine, centre:lower_lusatia, centre:lubeck_lauenburg, centre:lucca_lunigiana, centre:luneburg, centre:luxembourg, centre:magdeburg, centre:malta, centre:mantua, centre:march_ancona, centre:march_north, centre:march_south, centre:mark_westphalia, centre:mecklenburg, centre:meissen, centre:metz_pays_messin, centre:milanese, centre:minden_ravensberg, centre:mittelmark, centre:montferrat, centre:moravia_north, centre:moravia_south, centre:munster, centre:namur, centre:nassau_lahn, centre:neckar, centre:neumark, centre:oldenburg, centre:opplandene, centre:osel_wiek, centre:osnabruck, centre:osterland, centre:oversticht, centre:paderborn, centre:padua, centre:palatinate_rhine, centre:parma, centre:patrimony_tuscia, centre:pavia_lomellina, centre:piacenza, centre:piedmont_achaea, centre:pisa, centre:pomerania_farther, centre:pomerania_stettin, centre:pomerania_west, centre:pomerelia, centre:pomesania, centre:prignitz_uckermark, centre:principato, centre:prussian_wilderness, centre:reggio_modena, centre:rhine_mainz, centre:riga_archbishopric, centre:riviera_levante, centre:riviera_ponente, centre:romagna, centre:rome_campagna, centre:saar, centre:saluzzo_cuneo, centre:salzburg, centre:samland, centre:sardinia_cagliari, centre:savoy, centre:saxe_wittenberg, centre:scania, centre:schleswig, centre:sicily_demone, centre:sicily_mazara, centre:sicily_noto, centre:siena_maremma, centre:silesia_lower, centre:silesia_middle, centre:silesia_upper, centre:styria, centre:swabia_east, centre:swabia_upper, centre:swiss_aargau_basel, centre:swiss_bern, centre:swiss_central, centre:swiss_east, centre:swiss_romand, centre:swiss_zurich, centre:terra_d_otranto, centre:terra_di_bari, centre:terra_di_lavoro, centre:thuringia, centre:trentino, centre:treviso_belluno, centre:trier_moselle, centre:trieste_istria, centre:trondelag, centre:tyrol, centre:umbria, centre:upper_lusatia, centre:upper_palatinate, centre:uppland, centre:utrecht, centre:valais, centre:venice_dogado, centre:vercelli_novara, centre:verona, centre:vestlandet, centre:vicenza, centre:viken, centre:werle, centre:wetterau, centre:zealand, centre:zeeland, east:al_berat, east:al_durazzo, east:al_mat, east:bg_danube, east:bg_dobruja, east:bg_sofia, east:bg_tarnovo, east:bg_thrace, east:bg_vidin, east:bs_bosnia, east:bs_donji_kraji, east:bs_hum, east:bs_usora, east:by_asia, east:by_constantinople, east:by_ioannina, east:by_islands, east:by_morea, east:by_rhodope, east:by_strymon, east:by_thessalonica, east:by_thessaly, east:by_thrace_east, east:by_thrace_maritsa, east:by_west_macedonia, east:dl_dalmatia, east:dl_ragusa, east:ep_arta, east:gh_azov_don, east:gh_bolghar, east:gh_budjak, east:gh_crimea, east:gh_dnieper, east:gh_khwarazm, east:gh_kuban, east:gh_lower_volga, east:gh_mari, east:gh_middle_volga, east:gh_moldavia, east:gh_mordva, east:gh_shiban, east:gh_terek, east:gh_white_horde, east:gh_yaik, east:gv_chelm_belz, east:gv_galicia, east:gv_przemysl, east:gv_volhynia, east:hr_croatia, east:hr_slavonia, east:hu_bihar, east:hu_centre, east:hu_plain, east:hu_srem_macso, east:hu_temes, east:hu_tisza_north, east:hu_transdanubia_nw, east:hu_transdanubia_s, east:hu_upper_east, east:hu_upper_west, east:kv_abkhazia, east:kv_alania, east:kv_circassia, east:kv_dagestan, east:kv_imereti, east:kv_kakheti, east:kv_kartli, east:kv_odishi, east:kv_samtskhe, east:kv_shirvan, east:kv_svaneti_racha, east:kv_trebizond, east:la_achaea, east:la_archipelago, east:la_athens, east:la_corinth_argos, east:la_crete, east:la_ionian, east:la_negroponte, east:la_neopatras, east:la_venetian_morea, east:lt_aukstaitija, east:lt_black_ruthenia, east:lt_brest, east:lt_minsk, east:lt_pinsk_turov, east:lt_polotsk, east:lt_samogitia, east:lt_vitebsk, east:mz_czersk, east:mz_plock, east:mz_rawa, east:nr_bashkir, east:nr_great_perm, east:nr_pechora, east:nr_samoyed, east:nr_vyatka, east:nr_vychegda, east:nr_yugra, east:nv_bezhetsk, east:nv_karelia, east:nv_ladoga, east:nv_novgorod, east:nv_obonezhye, east:nv_pskov, east:nv_tre, east:nv_zavolochye, east:pl_dobrzyn, east:pl_kalisz, east:pl_krakow, east:pl_kuyavia, east:pl_leczyca, east:pl_lublin, east:pl_poznan, east:pl_sandomierz, east:pl_sieradz, east:ru_beloozero, east:ru_bryansk, east:ru_chernigov, east:ru_galich, east:ru_kashin, east:ru_kostroma, east:ru_kyiv, east:ru_moscow, east:ru_murom, east:ru_nizhny, east:ru_podolia, east:ru_rostov, east:ru_ryazan, east:ru_smolensk, east:ru_suzdal, east:ru_tver, east:ru_upper_oka, east:ru_vladimir, east:ru_yaroslavl, east:sr_kosovo, east:sr_morava, east:sr_new, east:sr_raska, east:sr_skopje, east:sr_trebinje, east:sr_zeta, east:tr_counties, east:tr_saxon, east:tr_szekely, east:wl_muntenia, east:wl_oltenia, south:af_badakhshan, south:af_balkh, south:af_bamiyan, south:af_ghazni, south:af_kabul, south:af_peshawar, south:af_roh, south:af_tokharistan, south:an_afyon, south:an_amasya, south:an_ani, south:an_ankara, south:an_aydin, south:an_bithynia, south:an_cappadocia, south:an_cilicia, south:an_denizli, south:an_elbistan, south:an_erzincan, south:an_erzurum, south:an_eskisehir, south:an_germiyan, south:an_hamid, south:an_isauria, south:an_karaman, south:an_karasi, south:an_kastamonu, south:an_kocaeli, south:an_malatya, south:an_mentese, south:an_pontus, south:an_sakarya, south:an_saruhan, south:an_sivas, south:an_teke, south:an_van, south:ar_asir, south:ar_hasa, south:ar_hejaz, south:ar_mahra, south:ar_najd, south:ar_north, south:ba_kalat, south:ba_makran, south:cy_cyprus, south:dz_algiers, south:dz_bejaia, south:dz_bone, south:dz_chelif, south:dz_constantine, south:dz_kabylia, south:dz_plateaux, south:dz_zab, south:eg_cairo, south:eg_delta_central, south:eg_delta_east, south:eg_delta_west, south:eg_middle, south:eg_oases, south:eg_sinai, south:eg_upper, south:et_afar, south:et_amhara, south:et_begemder, south:et_eritrea, south:et_gojjam, south:et_ifat, south:et_semien, south:et_tigray, south:et_zeila, south:in_ajmer, south:in_bikaner, south:in_desh, south:in_dipalpur, south:in_gilgit, south:in_goa, south:in_gujarat, south:in_jaisalmer, south:in_jammu, south:in_kanara, south:in_kashmir, south:in_kathiawar, south:in_khandesh, south:in_konkan_north, south:in_konkan_south, south:in_kutch, south:in_lahore, south:in_marwar, south:in_mewar, south:in_multan, south:in_potohar, south:in_sind_lower, south:in_sind_upper, south:in_thar, south:in_uch, south:iq_baghdad, south:iq_basra, south:iq_euphrates, south:iq_hilla, south:iq_kurdistan, south:iq_mosul, south:iq_wasit, south:ir_ardabil, south:ir_armenia, south:ir_arran, south:ir_fars, south:ir_ghur, south:ir_gilan, south:ir_gorgan, south:ir_greater_lur, south:ir_herat, south:ir_hormuz, south:ir_isfahan, south:ir_jibal_north, south:ir_jibal_south, south:ir_kandahar, south:ir_kerman, south:ir_kermanshah, south:ir_khuzistan, south:ir_lar, south:ir_luristan, south:ir_maragha, south:ir_mazandaran, south:ir_merv, south:ir_nishapur, south:ir_quhistan, south:ir_shabankara, south:ir_sistan, south:ir_tabriz, south:ir_tus, south:ir_yazd, south:jz_diyarbakr, south:jz_mardin, south:kn_rhodes, south:ly_cyrenaica, south:ly_fezzan, south:ly_ghadames, south:ly_tripoli, south:ma_draa, south:ma_east, south:ma_fes, south:ma_gharb, south:ma_marrakesh, south:ma_middle_atlas, south:ma_north, south:ma_sus, south:ma_tamesna, south:om_oman, south:sa_air, south:sa_tibesti, south:sa_tuareg, south:sa_tuat, south:sa_wargla, south:sa_west, south:su_alwa, south:su_beja, south:su_darfur, south:su_kordofan, south:su_lower_nubia, south:su_makuria, south:su_south, south:sy_aleppo, south:sy_damascus, south:sy_desert, south:sy_euphrates, south:sy_hama_homs, south:sy_karak, south:sy_lebanon, south:sy_palestine, south:sy_safad, south:sy_tripoli, south:tl_tlemcen, south:tn_jarid, south:tn_sahel, south:tn_south, south:tn_tunis, south:tn_west, south:tr_bukhara, south:tr_fergana, south:tr_khuttal, south:tr_khwarazm_south, south:tr_qarshi, south:tr_samarkand, south:tr_shash, south:tr_syr, south:tr_talas, south:tr_termez, south:wa_bambuk, south:wa_bornu, south:wa_chad_south, south:wa_dogon, south:wa_gambia, south:wa_gao, south:wa_gur, south:wa_hausa, south:wa_hausa_south, south:wa_inner_delta, south:wa_kanem, south:wa_manden, south:wa_mossi, south:wa_niger_middle, south:wa_sahel_west, south:wa_serer, south:wa_takrur, south:wa_timbuktu, south:wa_wolof, south:ye_hadramawt, south:ye_north, south:ye_south, south:ye_tihama, west:ara_ebro, west:ara_upper, west:brt_lower, west:brt_upper, west:can_islands, west:cas_asturias, west:cas_basque, west:cas_burgos, west:cas_cadiz, west:cas_cordoba, west:cas_cuenca, west:cas_extremadura, west:cas_galicia, west:cas_jaen, west:cas_leon, west:cas_mancha, west:cas_murcia, west:cas_rioja, west:cas_salamanca, west:cas_seville, west:cas_soria_segovia, west:cas_toledo, west:cas_valladolid, west:cat_new, west:cat_old, west:chn_islands, west:comtat, west:dauphine, west:eng_chilterns, west:eng_east_anglia, west:eng_east_midlands, west:eng_essex_cambs, west:eng_lincoln, west:eng_london, west:eng_northeast, west:eng_northwest, west:eng_severn, west:eng_southeast, west:eng_southwest, west:eng_wessex, west:eng_west_midlands, west:eng_yorkshire, west:far_faroes, west:fcomte, west:fla_east, west:fla_west, west:fr_agenais, west:fr_anjou_touraine, west:fr_armagnac, west:fr_artois, west:fr_auvergne, west:fr_bearn, west:fr_berry, west:fr_bordelais, west:fr_bourbonnais, west:fr_burgundy, west:fr_carcassonne, west:fr_champagne, west:fr_foix_comminges, west:fr_iledefrance, west:fr_landes, west:fr_lille, west:fr_limousin, west:fr_lyonnais, west:fr_maconnais, west:fr_maine, west:fr_nimes, west:fr_nivernais, west:fr_norm_lower, west:fr_norm_upper, west:fr_orleanais, west:fr_perigord_quercy, west:fr_picardy, west:fr_poitou, west:fr_ponthieu, west:fr_rouergue, west:fr_saintonge, west:fr_toulousain, west:fr_vivarais, west:gra_almeria, west:gra_malaga, west:gra_vega, west:irl_connacht, west:irl_east_munster, west:irl_east_ulster, west:irl_midlands, west:irl_pale, west:irl_south_leinster, west:irl_south_ulster, west:irl_thomond, west:irl_west_munster, west:irl_west_ulster, west:isl_iceland, west:maj_balearics, west:maj_roussillon, west:man, west:mar_estrecho, west:nav_navarre, west:nor_orkney, west:por_alentejo, west:por_algarve, west:por_beira, west:por_estremadura, west:por_minho, west:por_tras, west:provence, west:sco_argyll, west:sco_clyde, west:sco_fife_perth, west:sco_galloway, west:sco_isles, west:sco_lothian, west:sco_merse, west:sco_moray, west:sco_north, west:sco_northeast, west:val_north, west:val_south, west:wal_gwynedd, west:wal_powys, west:wal_south, west:wal_west
   regions: 2203 gazetteer regions hold 15542 of 16055 passable land provinces (history/regions.json)
   unheld country: the Abenaki ancestors, 6k on 68826 km² (0.09 a km²; no neighbour's record names them)
@@ -1119,7 +1127,7 @@ Near places of two regions with different names (kept):
   Scutari (Chrysopolis) (src/south, BYZ) and Chalcedon (src/east, BYZ), 3.4 km apart: both kept
   Scutari (Chrysopolis) (src/south, BYZ) and Pera (src/east, GEN), 3.9 km apart: both kept
 
-Provinces holding places of another owner (760; the owner with most place weight inside wins):
+Provinces holding places of another owner (763; the owner with most place weight inside wins):
   381 Pueblo Grande: PGR by Pueblo Grande; also Casa Blanca (middle Gila) (CGR)
   613 Gonaïves: MRN by Gonaïves; also Saint-Marc (JRG)
   618 Azua: HGY by San Cristóbal; also Azua (MGN)
@@ -1798,8 +1806,10 @@ Provinces holding places of another owner (760; the owner with most place weight
   11319 Burgos (Goceano): ARB by Burgos (Goceano); also Monteleone Rocca Doria (GEN), Bonorva (ARA)
   11330 Castelló d'Empúries: ARA by Castelló d'Empúries; also Collioure (MAJ), Céret (MAJ)
   11342 Tarascon-sur-Ariège: ARA by Andorra; also Tarascon-sur-Ariège (FRA)
-  11566 Niamey (Zarma): GMA by Torodi; also Niamey (Zarma) (MAL)
-  11755 Tichitt: SNH by Tichitt; also Aioun (Hodh) (MAL)
+  11566 Niamey (Zarma): GAO by Niamey (Zarma); also Torodi (GMA)
+  11679 Koumbi Saleh: WGD by Koumbi Saleh; also Nema (MAL)
+  11739 Selibaby (Guidimaka): DIA by Selibaby (Guidimaka); also Maghama (TKR)
+  11755 Tichitt: SNH by Tichitt; also Aioun (Hodh) (WGD)
   11756 Walata: MAL by Walata; also Aouker (SNH)
   11852 Algeciras: MAR by Algeciras; also Tarifa (CAS)
   11863 Tlemcen: TLE by Tlemcen; also Ain Temouchent (MAR)
@@ -1832,6 +1842,7 @@ Provinces holding places of another owner (760; the owner with most place weight
   12100 North-East Chaves: POR by Chaves; also Verín (Monterrei) (CAS)
   12113 Tui: CAS by Tui; also Ponte de Lima (POR), Valença (POR)
   12144 Nul Lamta (Guelmim): MAR by Nul Lamta (Guelmim); also Wadi Draa mouth (Tan-Tan) (MQL)
+  12167 Bawol (Diourbel): SNE by Sine (Diakhao); also Bawol (Diourbel) (JLF)
   13002 Leulumoega: AAN by Leulumoega; also Malie (MLT)
   13446 Gowa (Kale Gowa): GOW by Gowa (Kale Gowa); also Jeneponto (BTG)
   13459 Soppeng: SOP by Soppeng; also Lappariaja (BNE), Tempe lake (CNA)
@@ -1890,7 +1901,6 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   ENG  Kingdom of England                        145 provinces     5727k   regions     5901k (-3%)
   GRY  Goryeo                                    102 provinces     4000k   regions     4000k (-+0%)
   HOY  Hoysala kingdom                           102 provinces     3906k   regions     3850k (+1%)
-  MAL  Mali Empire                               226 provinces     3559k   regions     3800k (-6%)
   MAR  Marinid Sultanate                         130 provinces     3248k   regions     3360k (-3%)
   CAS  Crown of Castile                          126 provinces     3180k   regions     3200k (-1%)
   NAP  Kingdom of Sicily (Naples)                 75 provinces     3145k   regions     3140k (+0%)
@@ -1907,6 +1917,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   SMB  Sambuvarayas of Padaiveedu                 41 provinces     2262k   regions     2500k (-10%)
   AUS  Duchy of Austria (the Habsburg lands)      61 provinces     2220k   regions     2485k (-11%)
   MSN  Musunuri nayakas of Warangal               51 provinces     2212k   regions     2500k (-12%)
+  MAL  Mali Empire                               142 provinces     2204k   regions     2470k (-11%)
   JAL  Ilkhanate of Hasan Buzurg (Jalayirid)     106 provinces     2149k   regions     2100k (+2%)
   KMT  Kamata (the Kamateshvaras)                 46 provinces     2121k   regions     1700k (+25%)
   HAF  Hafsid Sultanate                           78 provinces     2090k   regions     2090k (+0%)
@@ -1993,6 +2004,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   BOS  Banate of Bosnia                           16 provinces      360k   regions      360k (+0%)
   RYA  Grand Principality of Ryazan               16 provinces      360k   regions      360k (-+0%)
   CND  Candar Beylik                              13 provinces      350k   regions      400k (-12%)
+  JLF  Jolof                                      14 provinces      350k   regions      350k (+0%)
   LIE  Prince-Bishopric of Liège                   8 provinces      350k   regions      350k (+0%)
   TVE  Principality of Tver                       12 provinces      350k   regions      350k (+0%)
   GRA  Nasrid Emirate of Granada                  13 provinces      350k   regions      350k (+0%)
@@ -2028,7 +2040,6 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   BRU  Duchy of Brunswick (Göttingen-Wolfenbüttel)    4 provinces      262k   regions      225k (+16%)
   TYR  County of Tyrol                             9 provinces      260k   regions      260k (+0%)
   DAU  Dauphiné of Viennois                       10 provinces      260k   regions      360k (-28%)
-  GMA  Gurma chiefdoms                            23 provinces      259k
   SHI  Shirvan                                    12 provinces      259k   regions      300k (-14%)
   TRI  Electorate of Trier                         4 provinces      258k   regions      215k (+20%)
   MAN  Lordship of Mantua                          3 provinces      256k   regions      155k (+65%)
@@ -2038,6 +2049,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   SUP  Suphanburi                                  7 provinces      250k   regions      250k (+0%)
   SIE  Republic of Siena                           6 provinces      250k   regions      250k (+0%)
   SIZ  Sizhou (the Tian)                          13 provinces      250k   regions      250k (+0%)
+  TKR  Kingdom of Takrur                          11 provinces      250k   regions      250k (-+0%)
   KLT  Kolathunadu (the Kolathiri)                 5 provinces      246k   regions      360k (-32%)
   IFA  Sultanate of Ifat                          14 provinces      244k   regions      240k (+2%)
   HES  Landgraviate of Hesse                       8 provinces      243k   regions      240k (+1%)
@@ -2045,6 +2057,8 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   NJD  Najd and al-Yamama                         21 provinces      240k   regions      200k (+20%)
   MKR  Kingdom of Makuria (Dongola)               25 provinces      240k   regions      240k (+0%)
   SAR  Peoples of the southern savanna (Chari to the Bahr al-Arab)   25 provinces      239k   regions      100k (+139%)
+  GMA  Gurma chiefdoms                            21 provinces      238k
+  GAO  Kingdom of Gao (Songhay)                   23 provinces      237k   regions      300k (-21%)
   CUZ  Cuzcatlan                                   6 provinces      230k   regions      230k (+0%)
   CHP  Khichi Chauhans of Champaner                6 provinces      230k
   SRH  Saruhan Beylik                              6 provinces      229k   regions      280k (-18%)
@@ -2080,6 +2094,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   BVD  Bavandids of Mazandaran                     7 provinces      190k   regions      200k (-5%)
   WRZ  Prince-Bishopric of Würzburg                5 provinces      190k   regions      415k (-54%)
   ACH  Principality of Achaea                     10 provinces      190k   regions      190k (+0%)
+  DIA  Kingdom of Diara                           19 provinces      189k   regions      250k (-24%)
   BOL  Commune of Bologna                          3 provinces      189k   regions      235k (-20%)
   PAV  Commune of Pavia                            4 provinces      185k   regions      185k (+0%)
   LIG  Nakhon Si Thammarat                        13 provinces      185k   regions      185k (+0%)
@@ -2090,6 +2105,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   IDR  Rathores of Idar                            5 provinces      182k
   KRM  Kerman                                     18 provinces      180k   regions      180k (+0%)
   CYP  Kingdom of Cyprus                           5 provinces      180k   regions      180k (+0%)
+  SNE  Sine and Saloum                            10 provinces      180k   regions      180k (+0%)
   HDR  Hadramawt                                  15 provinces      180k   regions      180k (-+0%)
   TEK  Teke Beylik                                 5 provinces      180k   regions      180k (-+0%)
   MAG  Archbishopric of Magdeburg                  5 provinces      179k   regions      240k (-25%)
@@ -2143,6 +2159,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   FUL  Prince-Abbey of Fulda                       3 provinces      136k   regions       90k (+51%)
   YRV  Yaro (Yarovilca)                            3 provinces      135k   regions      135k (+0%)
   POS  Pomerania-Stettin                           3 provinces      135k   regions      135k (+0%)
+  MEM  Mema                                        6 provinces      134k
   BAM  Prince-Bishopric of Bamberg                 4 provinces      133k   regions      210k (-36%)
   DEO  Deora Chauhans of Abu and Sirohi            5 provinces      133k
   ASR  Tribes of Asir and Najran                  11 provinces      132k   regions      200k (-34%)
@@ -2410,6 +2427,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   ETW  Etowah                                      3 provinces       36k   regions       28k (+30%)
   TZC  Teozacoalco                                 1 provinces       36k
   EBR  Kingdom of East Breifne                     2 provinces       36k
+  WGD  Wagadu                                      3 provinces       36k
   ACU  Achiutla                                    1 provinces       36k   regions       80k (-56%)
   MGN  Maguana                                     2 provinces       35k   regions       35k (+0%)
   JRG  Jaragua                                     4 provinces       35k   regions       35k (+0%)
