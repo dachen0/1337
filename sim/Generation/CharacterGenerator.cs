@@ -252,6 +252,7 @@ internal sealed class CharacterGenerator
     {
         c.Death = Math.Max(c.Birth, day);
         c.Cause = cause;
+        s.PersonsOnDeath(c); // persons (PersonsCareer.cs): a career begun in the prehistory ends
         var h = s.HouseById(c.House);
         if (h != null) h.Living--;
         var spouse = s.Ch(c.Spouse);

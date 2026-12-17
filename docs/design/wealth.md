@@ -1,0 +1,1005 @@
+# Wealth: holders, balance sheets, inheritance, guilds, firms, credit and prices (PLAN.md §5.14, stages 3–6)
+
+Status: design (agent/wealth-design, 16 December 2026). Research: `docs/research/wealth_and_enterprise.md` (cited
+below as W§n; its summary rows as W-row n). Builds on `money.md` (the account and, when it lands, "The ledger"),
+`wages.md` (the division of output), `markets.md`, `jobs.md`, `persons.md` §16 (the light tier), `family.md`
+(marriage regimes, division of holdings), `state.md` (collectors, offices, farms), `towns.md`, `church.md`,
+`settlement.md` §6 (works), PLAN §5.15 (production). No code is written here.
+
+## Goal
+
+The owner's direction of 16 December: money has clear sources and endpoints; pops and characters have wealth;
+families inherit it; guilds, businesses and other economic bodies exist; goods and services are all priced; payment
+in kind is fine as long as nothing appears or disappears out of the ether.
+
+So: **every holder on the map has a balance sheet; every change to one is a transfer from or to another holder or to
+a named source or endpoint; every claim is one record that is an asset of one holder and a liability of another.**
+Income is the wages division read as each holder's income statement; spending is purchases at markets that exist;
+saving is what is left, put into things that exist. Wealth's distribution, the price of land, the rate of interest
+and the reach of credit are results.
+
+## 0. Decisions at a glance
+
+| # | Decision | Evidence it rests on |
+|---|---|---|
+| D1 | Holders are the map's own: pop bands, persons' estates, lordships, crowns, church holders, towns, guilds, firms, markets' carriers. No holder beyond the map; only the `earth_west` test world may declare an edge node, and it is then a named holder | Owner's whole-Earth direction; PLAN §5.14 items 2, 3, 6 |
+| D2 | Pop groups are split into **holding bands** (peasants: landless, smallholders, full holders; burghers: wage-workers, masters, merchants) each with its own balance sheet | Campbell's social table (16% / 25% / 39% of households) and the named cause of rising inequality, proletarianisation (W§1.3, A&R [R]) |
+| D3 | Assets are six kinds: coin (by metal), goods in stock (incl. draught animals and tools), rights (land, dues, tithes, offices, works), shares in bodies, claims; and liabilities are claims held by others. Net worth is derived | Every tax record of the period lists the same kinds and differs only in what the law leaves out (W§1.1) |
+| D4 | Land and buildings are most of wealth (41–75% of urban taxable wealth, more in the country), coin 3–7% of it; the opening balance sheets are set to this | AGS [R]; Ball's coin table [R] against Broadberry's GDP (W§1.2) |
+| D5 | Dues are paid in coin, kind or labour by a **payment custom** per place and due that moves both ways (commutation in England; corvée rising in Poland and Bohemia) | W§7 [S]; wages.md's division |
+| D6 | A shortfall runs a fixed chain: pay in kind if the payee takes it → arrears (a claim) → borrow from neighbours → sell stock → sell land → flee. Every step is a named transfer | Briggs's village credit in dearths; land sales after crises; Italian famine sales of 1590–93 (W§2) |
+| D7 | Claims (arrears, village loans, crown loans) come in with pop wealth, not with firms; firms, deposits, bills and rentes come later | The shortfall chain needs claims at once (D6) |
+| D8 | Inheritance, dowry and death dues are data by custom of place and class, separately for land and movables, changing by date and realm law (entail from the 1500s–1650s) | `marriage_and_households.md` §5; Botticini [R]; Magna Carta cl. 2 [S]; Bonfield [S] |
+| D9 | A lordship's chest stays the lordship's (passes by the law of fiefs); the holder's family has its own estate (passes by family custom). The lordship pays the family a named draw | Fiefs and movables followed different law everywhere the research reached (W§3.1) |
+| D10 | Guilds are bodies whose rules are data and whose effects follow from the rules; neither Epstein's benefits nor Ogilvie's harms are assumed; a town enforces, and relaxes after plagues | Epstein [R]; Ogilvie [S]; Vienna 1736: 32% of masters enrolled (W§4) |
+| D11 | Firms are bodies with owners, capital, deposits, branches and a form that sets liability (compagnia, holding of partnerships, commenda, joint-stock); failure spreads through their claims | de Roover [R]: Medici branches separate, Lyons not liable for Bruges; Rome deposits 4× the bank's capital (W§5) |
+| D12 | A great firm fails when several debtors fail and depositors run together; one king's default alone rarely suffices | Hunt [S] against Villani (W§5) |
+| D13 | Interest is a price per (lender, borrower, form): a local secure rate from the supply and demand of lendable coin, plus a risk premium from the borrower's record and the security, plus the form's cost | Rates by borrower: towns 5–12.5%, deposits 8–12%, princes 15–40%, pawn 5% or 20–30% (W§6.2) |
+| D14 | Usury law caps a stated rate for some forms; lenders switch form (rente, bill, sale on credit, partnership), and the effective price stays | Munro [R]: Regimini 1425/1455; Habsburg 1540 12%; England 1545 10% (W§6.3) |
+| D15 | Land's price is the rent divided by the local secure rate, and land is sold in a land market with named sellers and buyers | 10 → 20 years' purchase in England c. 1300 → 1375–1450; Florence 7% (W§7) |
+| D16 | Commodity monies (cowries, cacao, cloth, salt, grain) are goods held in stocks and used as payment; paper is a claim on its issuer; no coin is created where none was used | W§9 |
+| D17 | The ledger should carry silver and gold as two metals with a local ratio (the money agent decides) | Ratio gaps between Europe and China (W§9 [S], disputed by Melitz) |
+| D18 | Nothing composite is stored: net worth, top-tenth shares, Gini, years' purchase, the credit multiplier, inherited share are reports | Pillar 4; §5.14 "the distribution is a result to check" |
+
+---
+
+## 1. Holders
+
+### 1.1 Kinds
+
+The money agent's `HolderKind` (on `agent/money`, `sim/Systems/MoneyAccount.cs`, commit 99a48ff, not yet merged) already names
+Crown, Lord, Market, Lender, Church, Town, Pops, Person, Family, Guild, Firm, Beyond, Ground, Wear and Hoard. This
+design uses them with ids as follows and asks for two more (§13).
+
+| Kind | Id | Who it is | Enters at |
+|---|---|---|---|
+| Pops | a band index (province, class, culture, band) | the people of one class and holding band in a province: their common balance sheet | W1 |
+| Lord | lordship | the lordship's chest, demesne, rights and debts (D9) | exists |
+| Crown | country | the treasury, domain, regalia, debts | exists |
+| Church | see, house, parish pool (province × religion), waqf | the church holders of `church.md` | W1 (parish pool), church build |
+| Town | province | the town chest, town debt, common land (`towns.md`) | towns build |
+| Market | market | the coin of those trading there **until W1**; afterwards only carriers' and traders' goods in transit (§3.3) | exists |
+| Family | household estate | a person's household (the head's estate) and, where entailed, the house's settled estate | W2 |
+| Person | — | not a holder of its own: a person's wealth is his household's (§4.1) | — |
+| Guild | guild | the common chest, hall, privileges | W3 |
+| Firm | firm | capital, deposits, stock, branches | W3 |
+| Lender | — | retired when firms and towns hold the crown's loans (W3) | — |
+| Ground, Wear, Hoard | — | the one source of coin and the endpoints (money) | exists |
+| Beyond | edge node | only in a test world that declares it (D1) | test only |
+| *Community* (new) | village or commune | a village's common land, common chest and common debts (the Russian *mir*, the Castilian *concejo*, the Indian village) | W1 |
+| *Office* (new) | office body | a venal or collecting body with capital (`state.md` §2) | state build |
+
+### 1.2 Holding bands (D2)
+
+Each pop group (class × culture in a province) is split into bands by what its households hold:
+
+| Class | Band 0 | Band 1 | Band 2 |
+|---|---|---|---|
+| Peasants | landless (cottagers, labourers, servants) | smallholders (land but no plough team) | full holders (a holding and a team: yardlanders, *laboureurs*, *Vollbauern*) |
+| Burghers | wage-workers and journeymen | masters (own shop, tools and stock) | merchants and rentiers (capital in goods, claims and rights) |
+| Nobles, clergy | one band each (their distribution is carried by persons' estates and church holders) | | |
+
+Bands hold **sizes** (households and people) and **holdings** (peasant land in holdings; burgher shops). A band's
+share of the class's labour income is by hands; the return on land and stock goes with the land and stock (§3.1). So
+a smallholder band that sells its land moves households into band 0 and land to the buyer, and income follows by the
+same rule. That is the mechanism the research names for rising inequality (proletarianisation, W§1.3); the bands are
+what makes it visible and nothing tunes it.
+
+Starting band shares come from social tables (England 1290: of households, 2% landowners, 16% substantial tenants and
+yardlanders, 25% smallholders, 39% cottagers and labourers, 14% townspeople [Campbell, via
+`economy_lords_military.md`]); other regions' tables are placeholders (§11).
+
+### 1.3 What each holds
+
+| Asset | Unit | Kept by | Notes |
+|---|---|---|---|
+| Coin | gold value by metal (silver, gold); see D17 | every holder | located at a market (§3.3) |
+| Goods in stock | quantity by good | bands (food, wool, cloth, materials, livestock, draught, tools), lords and church (the barn and demesne stock), firms (stock and goods in transit), towns (granary), crowns (arsenal, granary) | conserved (§2.3) |
+| Rights | a record: province, kind, size (holdings or a share of a flow), owner | lordships (dues, demesne), church (tithe, glebe), crowns (domain, tolls, regalia), bands (their holdings: a number, not records), towns (excise, common land), estates (manors, rentes on land, offices) | a right yields a flow from the wages division or a toll; sold at a price (§8) |
+| Works and buildings | `WorkState` and buildings with an owner (settlement §6, D9 of PLAN) | whoever built or bought | capital with upkeep (PLAN §5.15) |
+| Shares | a share of a body (firm, mine *Kux*, ship carat, joint stock) | estates, firms, bands (ship shares), church | dividends and calls (§6.3) |
+| Claims | a record (§7.1) | creditor | the debtor's liability |
+
+Plate and jewellery are goods (luxuries) with a melt value: they are pawned, melted at a mint into coin (money's
+mints) or sold (W§1.2: exempt from tax in Augsburg; melted in need).
+
+### 1.4 No holder beyond the map
+
+Every mine, market and people is on the map (earth.md "Extent"). The money v1 placeholders (the East node, the West
+node) become the markets of India, China and the Atlantic coasts once those regions are on the map. Silver going east
+is a purchase by a firm or a band at a western market of goods sold at an eastern one, paid in coin that travels and
+is credited to the seller. A test world cut from the Earth (`earth_west`) may declare an edge node as data; it is then
+a holder of kind Beyond with a balance and prices, and the invariant counts it. Nothing else is off the map.
+
+---
+
+## 2. Reconciliation: nothing from nowhere
+
+### 2.1 Coin
+
+Coin enters only from the Ground (mines through mints) and leaves only to Wear and Hoard (lost or buried): money's
+rule. Every other change is a transfer between two holders with a cause. The money account's "unexplained" residual
+per kind stays zero (money's test), with Pops, Family, Guild, Firm, Town, Church and Community added to the kinds that
+keep balances.
+
+### 2.2 Claims
+
+A claim is one record with a creditor and a debtor (§7.1). It is never stored twice. Writing one off is a named event
+(default, remission, cancellation by a ruler) that removes the asset and the liability at once: the creditor's loss
+equals the debtor's gain, and the report shows both.
+
+### 2.3 Goods
+
+For every good and province, each month:
+
+    stock change = made (production, PLAN §5.15) + bought in (arrivals) − sold out (departures)
+                 − eaten or used − spoiled (stock × the good's loss in store) − worn (tools, buildings, ships)
+                 − lost (wreck, fire, plunder taken away) − destroyed (war, flood, murrain)
+
+with plunder a transfer to the plunderer (it leaves the province with the army) and sowing seed a use. Loss rates per
+good are data (W§8: grain 0.1–0.3 a year, wine about 1% a month, salt and metal little). A good used as money
+(cowries, cacao, cloth) is in this account like any other.
+
+### 2.4 Labour
+
+Labour services are paid in days: the band delivers days to the lord's demesne; the demesne's output is the lord's.
+Days are not stored, so no stock is needed: the account shows days owed, days done and days commuted (bought off) by
+province and year, and the output they make enters the goods account as the lord's.
+
+### 2.5 The opening
+
+At the first month of a game every balance sheet is set once, booked under the opening cause (as money's
+`OpeningCoin`). Coin is placed by money's opening stock; land by settlement's stocks and the wages division's holder
+shares; goods by a year's needs (grain to the next harvest, livestock by holdings); claims from data (crown loans in
+`Finance`, the Florentine companies' loans, §6.4). After that, never again.
+
+### 2.6 Invariant
+
+`CheckInvariants` gains: no holder's coin or stock below zero; Σ coin = opening + struck − worn − hoarded; for each
+claim, creditor and debtor exist (or the claim is closed in the same step as its holder); Σ land in holdings and
+rights per province = land in use (settlement); no transfer has a None side when wealth is on.
+
+---
+
+## 3. Flows: income, spending, saving and ruin
+
+### 3.1 Income: the wages division as income statement
+
+`Division(p)` (wages, as built) already divides output Y into Labour by class, Rent, Servile, Dues, Tithe, Tax,
+Withheld, Fines and Grant. Under wealth each line becomes a transfer with a payer and a payee:
+
+| Division line | Payer → payee | In | Notes |
+|---|---|---|---|
+| Labour W_c | stays with the class: split among its bands by hands (wage) and by holdings and stock (the holder's residual) | goods made, plus coin from sales | the bands' made goods enter their stock; what they sell brings coin |
+| Rent R, Servile, Dues | the bands holding land → the holder of the lordship right (lord, church, crown, town, estate) | coin, kind or labour by payment custom (D5) | the right's owner is now a holder, not "the realm's split" |
+| Tithe T | producing bands → the parish pool and see (`church.md` 0.65 / 0.35) | kind mostly (a tenth of crops and young stock) | church owners of tithe rights may be lay (impropriation) |
+| Tax X, Grant | bands and estates → collectors → crown (`state.md` collection chain) | coin, kind | collectors keep their share as named income |
+| Withheld H, Fines | workers → holder; fines → crown | coin | wage laws (wages §5) |
+
+The split of Labour within a class follows from holdings: a band's labour income = its hands × the local wage + its
+holdings × the holder's residual per holding + its stock × the return on stock. The wage and the residual come from
+the division (wages: income per hand and land factor), so the bands add no new number. Allen's factor shares for
+English agriculture in 1688 (labour 39%, capital 15%, land 46% [R]) are the check that the three parts are of the right
+size; the residual per holding is what the land's owner-occupier keeps of the land's 46%.
+
+### 3.2 Spending: purchases at markets, funded
+
+Today markets' class demand baskets are fixed and scaled to supply (`markets.md`), not funded by income. Under W1:
+
+1. Each band first eats from its own stock (food it grew) and uses its own materials.
+2. It then buys at its province's market what its basket still needs, in the order of the basket (food, salt,
+   fuel and materials, cloth, wine, luxuries), paying from its coin, or by barter in goods the market takes where
+   coin is short.
+3. What it cannot pay for it goes without: the welfare ratio (wages §6) falls and the shortfall chain (§3.4) starts
+   only for dues, not for consumption.
+
+Demand at a market is then the sum of what its holders can pay for at the price, which is what markets need for
+prices to answer to incomes. Lords', church holders' and crowns' household spending is bought the same way: their
+servants, retainers and purveyors are bands of the place (burghers and peasants band 0), paid wages in coin and kind.
+This replaces "household, retinue and upkeep paid to no one" (`Realm.cs`, the lords' half-year reckoning).
+
+### 3.3 Where coin sits
+
+Every holder's coin is at a market: a band's at its province's market, an estate's at its head's province's market,
+a firm's at each branch's market, a crown's at its capital's market. Money v1's price level P* = M/(κμY) reads M per
+market; under wealth M is the sum of coin of the holders located there, kept as a running total that every transfer
+updates (§13). The market itself then holds only coin in transit with carriers and traders (until firms exist, a
+traders' band of the burghers holds it).
+
+### 3.4 Saving, dissaving and the shortfall chain
+
+**Saving.** What a band keeps above its basket at the expected standard (wages' `Expected`) is saved, by class
+preference (data, with sources):
+- peasants: seed and grain first (to the next harvest), then livestock and draught, then land bought at the land
+  market, then coin;
+- burghers: stock of their trade, then coin, rentes and claims, then land (W§2: Italian merchants turned from trade to
+  land and rentes in the 1400s–1500s);
+- nobles and clergy: no rule here (their spending is a decision of persons and lords).
+
+**Dissaving.** When income falls short of the basket, a band draws its coin, then its grain, then sells stock.
+
+**The shortfall chain for dues** (D6). When a band owes a due it cannot pay in coin:
+1. **Kind**, if the payee's custom accepts kind for that due (§9).
+2. **Arrears**: the unpaid due becomes a claim of the payee on the band, at no interest, payable at the next rent day.
+3. **Borrow**: from bands of the same place with coin or grain (W§2: up to two-thirds of village households in credit
+   within a year c. 1377; loans in grain in dearths; between peers; Briggs [S]). The lender is chosen by who has
+   surplus, in order: the band above, the burghers' merchants, the parish pool, the lord. Rate by §7.2.
+4. **Sell stock**: livestock and goods at the market (prices fall when many sell: the murrain and famine case).
+5. **Sell land**: holdings at the land market (§8.1) to buyers with coin: full holders, burghers, the church, lords.
+   The seller's households move down a band.
+6. **Flee**: households leave (wages §6 migration with their movables); their land falls to the lord as vacant; the
+   arrears are written off as the lord's loss.
+
+Each step is recorded and shown (the band's ledger and the province's "why" view).
+
+**Ruin and recovery.** A band ruined by war or murrain rebuilds from saving: livestock regrows by breeding (a
+herd's natural increase) and purchase. A plausibility row checks that a region's livestock returns within 5–15 years
+after a war or murrain (placeholder, W§2).
+
+### 3.5 Who stands to gain: the bands are not AI
+
+Bands follow these rules; they make no choices beyond the order of spending and the chain. Choices belong to persons
+(heads of households), lords, crowns, guilds and firms (§12).
+
+---
+
+## 4. Persons, families and inheritance
+
+### 4.1 Estates
+
+A household's wealth is its **estate**: one balance sheet per head of household, held by the family, not by each
+person. Wives' dowries and widows' rights are claims on the estate (§4.3). Children have no estate until they marry or
+inherit.
+
+- **Full persons** (characters): an estate record each head; a lord's family estate is separate from the lordship's
+  chest (D9). The lordship pays its holder a named draw each half-year (what lords take from their chests today for
+  household, retinue and building becomes spending from the family estate).
+- **Light persons** (persons §16): +4 bytes in the light record, the estate id (the household's; −1 for none). The
+  estate table is a separate structure of arrays by region, as the light tier is.
+
+**The light estate record (32 bytes):**
+
+| Field | Bytes |
+|---|---|
+| head (person id) | 4 |
+| silver, gold (float32 gold value; the ledger's double totals per market carry exactness, §13) | 8 |
+| plate and grain in store (two 16-bit quantities) | 4 |
+| first right, first claim (indices into the rights and claims tables; linked lists) | 8 |
+| market (where its coin sits) | 2 |
+| custom (index into the inheritance customs table) and flags (entailed, in wardship, insolvent) | 2 |
+| last year's income and spending (two 16-bit values, for the panel and the family head's decisions) | 4 |
+
+At the persons budget of four million and about 3.5 persons a household, that is about 1.15 million estates [calc]:
+37 MB, plus 16 MB for the estate ids, plus rights (12 bytes each) and claims (24 bytes each) at one or two a household,
+about 30–60 MB; **about 25–30 bytes a light person in all**, and about 8–10 compressed in a save [calc, from the
+persons' 85 → 23 bytes].
+
+The light person's `holding` field (persons §16.3) stays: it is the stake (a manor, benefice, office, firm) that
+defines his role; the estate's rights list holds what he owns, which includes it when it is his.
+
+### 4.2 The flows of an estate
+
+Income at rent days (two or four quarter days a year by custom: Lady Day and Michaelmas in England; the chalked-up
+debts settled quarterly, W§6.5 Palma [R]): rents and dues from its rights, interest on its claims, dividends on its
+shares, office fees, the lordship's draw, pay. Spending: household (bought at market), dowries, building, buying
+rights, interest owed. The estate's head decides only what persons allow full and light persons to decide (§12).
+
+### 4.3 Marriage settlements
+
+At a marriage (family.md's marriage events; persons' matches) the custom of the bride's place and class says:
+
+- **Direction**: dowry (bride's family → couple or husband), bride-price (groom's family → bride's family), mahr (groom →
+  bride, her own property), or none. W§3.2.
+- **Size**: a share of the bride's family estate by class, raised when she marries up and the match is wanted, lowered
+  when she marries down (Botticini: larger dowries when daughters married down; urban dowries 6× rural by the 1420s
+  [R]). The size is the family head's decision within the custom's range (§12).
+- **Form**: coin, goods (trousseau), land, or a claim (a Monte delle doti credit: the Florentine dowry fund paid 11–12%
+  on deposits over 7.5 or 15 years [S]).
+- **Return**: the dowry is a claim of the wife on the husband's estate, repaid to her (or her kin) at his death or the
+  marriage's end, where the custom says so (Florence, Roman law); a jointure is an income from the husband's lands for
+  her widowhood (England); dower is a life share (a third of the husband's lands at English common law [N]).
+
+Dowered daughters are excluded from the inheritance where the custom says so (the Italian rule); otherwise the dowry
+counts as an advance on her share.
+
+### 4.4 Inheritance (D8)
+
+At a head's death (persons' `Kill`, `LeaveRecord`; characters' death) the estate is divided by the custom of the
+place and class, **separately for land and movables**:
+
+| Rule | Land | Movables | Where (W§3.1, `marriage_and_households.md` §5) |
+|---|---|---|---|
+| Primogeniture / one heir | to the eldest son (or chosen heir); others paid a portion below value | divided among children | English fiefs and much of northern peasant land (Anerbenrecht) |
+| Partible among sons | equal shares | equal shares | Italy's patricians and peasants, Realteilung lands, China |
+| Partible among all children | equal | equal | parts of France and the Low Countries [N] |
+| Islamic shares | fixed shares (a daughter half a son's), a third freely bequeathed | same | Islamic lands |
+| Coparcenary | joint family property, divided at partition | joint | India [N] |
+| Stem heir | one heir keeps the house's land; others leave | heir | Japan [N] |
+| Redistribution | to the commune | household | Russian *mir* [N] |
+| Entail | to the next heir under the settlement; the holder has income only and cannot sell | by the general rule | fideicommissum (Italy, 1500s–1600s), mayorazgo (Castile, licence; Laws of Toro 1505), strict settlement (England from the 1650s) [N/S] |
+
+For bands, the rule acts on the band's holdings: partible inheritance raises the number of smallholdings and moves
+households from band 2 to band 1; one-heir inheritance sends non-heirs to band 0 or to the towns (wages §6 migration).
+The band's aggregate wealth does not change at a death (it stays in the band); its distribution among bands does. So
+the Black Death raised land per survivor within a band, and a century of partible division ran it down again: both
+are visible.
+
+**What lords, church and crown take at a death** (`death_dues` by realm and class, data):
+- relief (for a fief: about a year's income for a tenant-in-chief, a quarter for an under-tenant; £100 a barony, 100s
+  a knight's fee in 1215 [S]);
+- heriot (the best beast to the lord) and mortuary (the second best to the priest) for peasants [N]; an entry fine
+  for the heir of customary land (rising when land is scarce, falling after 1348);
+- wardship of a minor heir: the lord takes the estate's income until majority and sells the ward's marriage (both
+  named transfers; the value at auction is the income it brings);
+- escheat with no heir; confiscation of officials' estates where the law has it (Ottoman *müsadere*, Mughal *zabt* of
+  nobles' estates [N]);
+- pious bequests (a share of movables to the church by will; placeholder 2–10% [N]; capped at a third in Islamic law);
+- the Islamic *waqf* founded during life to keep property whole and pay a family line (church.md's waqf).
+
+Orphans' goods held by a guardian, a court or a public bank (Barcelona's Taula had the monopoly of such deposits from
+1401, W§6.1 [R]) are claims of the minor on the holder.
+
+### 4.5 Links to persons' routes into the elite
+
+Persons' routes (heiress, purchase, grant, office, sale of rank, examination, recruitment) become payments:
+- **Heiress**: her estate's rights pass to her husband's house by the custom (and the fief by the law of fiefs).
+- **Purchase** of a manor or lordship: the buyer pays the seller the price (§8.1) from an estate or from a band. When a
+  pop band supplies a household for a named vacancy (persons §16), the new household's estate is funded by a transfer
+  from the band (the merchants' or full holders' band), and the band loses a household. No household is made rich from
+  nothing.
+- **Office**: the buyer pays the price (state.md: income × 1 / the town rentes rate); the office's fees are his income.
+- **Sale of rank**: a payment to the crown.
+- **Grant**: a right transferred from the crown or a lord: an asset moves, nothing is created.
+- **Examination** (China): the household's cost of years of study is spending of the estate or band (a family with land
+  can spare a son).
+
+### 4.6 Persistence is a check
+
+Florence 1427: status between generations 0.8–0.9; surnames rich in 1427 still richer in 2011 (Barone & Mocetti [S]);
+surname studies 0.7–0.9 (Clark, via persons research). The design does not set these: inheritance rules, dowries,
+entails and the land market do. A plausibility row checks them (§10).
+
+---
+
+## 5. Guilds (D10)
+
+### 5.1 The body
+
+```
+GuildState: Id, Town (province), Line (job or good), Kind (craft, merchant, esnaf, za, huiguan/gongsuo, caste body),
+  Masters, Journeymen, Apprentices (counts within the town's burgher bands 1 and 0 of that line),
+  Chest (coin; a holder), Hall (a building, a right), Privilege (charter: from whom, date, price paid, renewal),
+  Rules: EntryFee (gold), FeeKin (share charged to masters' sons and widows' new husbands), Years (apprenticeship),
+         Quota (apprentices per master), Excludes (women, aliens, religion: flags), PriceRule (maximum, minimum, none),
+         Quality (inspection: yes/no), Monopoly (others barred from the line in the town: yes/no), Gedik (a saleable
+         seat, Ottoman 18th century)
+  Duties: watch and militia, a share of town taxes, a seat in council (towns' GuildVoice)
+```
+
+### 5.2 Effects from the rules
+
+- **Entry**: a journeyman becomes a master when he can pay the fee and finds a seat (a master's death, a quota not full,
+  or a gedik bought). Masters' sons pay `FeeKin`. Excluded persons cannot enter; they work outside the guild where the
+  town lets them (most of Vienna's masters in 1736 were outside [R]).
+- **Apprenticeship** moves know-how: apprentices learn the line's practices (persons' knowledge by field; technique's
+  practices) at the master's depth; a quota limits how many learn. Contracts end early at a measured rate (Wallis:
+  many London apprenticeships ended early [S]).
+- **Prices**: a maximum or minimum set by the guild or the town for the line's good at the town's market (Epstein: few
+  price rules, mostly maxima and quality minima [R]; the Ottoman narh lists set by the kadı, irregularly [S]).
+- **Monopoly**: outside work is barred inside the town's walls; work moves to the countryside (putting-out by firms,
+  §6) where the town's writ does not run.
+- **Chest**: dues from members (a small share of income), fees; pays mutual aid (members' widows, sickness, burial)
+  and the guild's share of town taxes and the price of its privileges.
+
+### 5.3 Decisions, by the design test
+
+| Decision | Who stands to gain | Who can actually deliver | What have they heard | What else could they do |
+|---|---|---|---|---|
+| Raise the entry fee or close the trade | the masters (fewer rivals) | the town council (it enforces), the ruler (charter) | prices of the good, outsiders' work, the masters' incomes | buy a monopoly from the ruler; let rules lapse |
+| Admit outsiders after a plague | the town (supply of work), the ruler (taxes) | the council against the masters' votes (GuildVoice) | deaths, the price of the good | lower the fee; let journeymen work without mastership |
+| Buy or renew a privilege | masters | the ruler, who wants coin | the ruler's need (crown finance) | do without; let the town buy it |
+| Sell gedik seats | masters (capital) | the kadı and the guild | rents and demand | keep seats for sons |
+
+Enforcement is the town's (regime weights, `towns.md`): a guild's rule binds only as far as the town acts on it, so the
+same rule bites in a guild-governed German town and not in a merchant-ruled Dutch one (Ogilvie: strongest in German,
+Nordic and Iberian lands, weakest in the Low Countries and Britain [S]).
+
+### 5.4 Where they exist
+
+The region's body type is data (§11): craft and merchant guilds in Latin Europe; esnaf in Ottoman towns; za in Japan
+(to the 1570s–80s, when Oda Nobunaga's free markets abolished many [N]); native-place and trade associations in Ming
+and Qing China; caste and merchant bodies in India (placeholder). At the start a town above a size gets guilds for its
+main lines where its region's type exists; later they form when masters of a line in a town exceed a number and the
+town or ruler grants a charter (a decision with a price).
+
+---
+
+## 6. Firms (D11, D12)
+
+### 6.1 The body
+
+```
+FirmState: Id, Form, Seat (market), Owners (holder, share)[], Partners (persons who run it), Factors (persons),
+  Capital (corpo: paid in), Extra (sopraccorpo: undivided profit and partners' extra), Branches (market)[],
+  Assets: coin by market, goods by market and in transit, claims, shares, ships, rights (tax farms, mines)
+  Liabilities: deposits (claims of depositors), bills payable, borrowings
+  Lines: trade (which goods on which links), banking (deposits, loans, bills), mining, shipping, putting-out,
+         tax farming, insurance (later)
+  Term: renewal date (partnerships, 3–5 years); Liability: by form and realm law
+```
+
+### 6.2 Forms
+
+| Form | Owners | Liability | Life | Regions (§11) | Evidence |
+|---|---|---|---|---|---|
+| Sea loan | lender and shipper | lender bears the sea risk | one voyage | Mediterranean (until the 1230s ban [N]), Asia | W§5 [S] |
+| Commenda, colleganza, qirad, mudaraba | sleeping partner(s), travelling partner | the investor's capital at risk; the traveller his labour | one voyage | Mediterranean, Islamic lands, Indian Ocean | ¾–¼ or ⅔–⅓ shares [S]; Udovitch [S] |
+| Compagnia | family and outside partners | unlimited, joint | 3–5 years, renewed | Italy, then Germany (Fugger) | Peruzzi, Bardi (`trade.md`) |
+| Holding of partnerships | a parent partnership owning majorities in branch partnerships | each branch for its own debts | 3–5 years each | Medici | de Roover [R] |
+| Ship by shares | many holders by carats or 1/64 | to the share | the ship's life | everywhere at sea | [N] |
+| Mine by shares (Kuxe) | 128 shares; calls for losses | to calls | the mine's life | central Europe | [N] |
+| Putting-out | a merchant; the workers own their tools | the merchant's | open | Flanders, Italy, England, later everywhere | A&R [R] |
+| Family firm | a joint family | the family's property | the family's | India, China, Ottoman, Europe | [N] |
+| Chartered joint stock | many subscribers; shares sold to exit | limited to paid-in capital (VOC 1602) | permanent capital | Dutch Republic, England (realm law, 1600–) | VOC [S] |
+
+Forms are available by region and date, as data; a new form (joint stock) appears where a realm's law grants a
+charter. Firms choose a form when they form; changing it is a reformation (a decision with a cost).
+
+### 6.3 Decisions, by the design test
+
+Partners decide monthly at the seat (cost §14):
+- **Trade**: buy goods at one market and sell at another where the price gap exceeds carriage, tolls, the price of
+  money (the bill between the two markets) and loss in transit. This is what markets' trade does today; the firm adds an
+  owner, capital that limits it, and a risk of loss.
+- **Lend**: to whom, in what form, at what rate (§7.2); the firm has heard of borrowers' records only where it has
+  branches or factors (news, `orders_news.md`).
+- **Take deposits**: pay a rate (8–12% at the great banks, W§6.2) and lend them on.
+- **Open or close a branch**, **renew or dissolve** at term, **pay dividends** or keep profit as extra.
+
+| Who stands to gain | Who can actually deliver | What have they heard | What else could they do |
+|---|---|---|---|
+| partners (profit), depositors (interest), the ruler (loans) | factors at branches; the ruler's courts (enforcement); carriers | prices at markets where they have branches; the ruler's revenue; other firms' failures | buy land or rentes; keep coin; lend at home |
+
+### 6.4 Failure and contagion
+
+A firm fails when what falls due (deposits withdrawn, bills presented) exceeds its coin and what it can borrow or sell.
+Then:
+1. Its claims on debtors are called; its goods sold (prices fall).
+2. Creditors share what is left pro rata (the Peruzzi and Bardi paid about 36% and 46% [unverified]).
+3. Under unlimited liability the partners' estates answer: families fall (persons, §4).
+4. Depositors' losses are their losses: firms, estates, church houses, towns that deposited may fail in turn.
+5. Reprisal: where a realm's law allows, creditors abroad seize goods of the bankrupt's fellow townsmen (Florence's
+   statutes of 1322, 1355 and 1415 treated bankruptcy as public for this reason [S]).
+
+A holding of partnerships stops at the branch (Lyons was not liable for Bruges [R]); a joint stock stops at capital.
+
+**The 1337 opening.** The Bardi, Peruzzi and Acciaiuoli start as compagnie in Florence with branches (`trade.md` §4:
+Peruzzi >100,000 florins of capital, ~100 factors, 15 branches) and claims on the English crown, Naples, the papacy
+and Florence's own debt, and with deposits from Florentines. If Edward III defaults, the claim is lost; whether the firm
+falls depends on its other debtors and its depositors (Hunt). The game must allow both outcomes (D12).
+
+### 6.5 Links
+
+- **Towns**: a firm's seat is a town; it pays town taxes, lends to the town, its partners sit in councils (towns'
+  regime weights).
+- **Know-how**: partners and factors are persons with accounts and letters (persons' knowledge); a branch needs a
+  factor with the market's language (persons).
+- **Markets and freight**: firms carry goods themselves or pay carriers (§8.2).
+- **Ventures**: `ventures.md`'s `MerchantCapital` per port market (from nothing today) becomes the capital that firms at
+  that port commit to voyages, by commenda or company.
+- **Crown finance**: `Finance` loans from `LenderKind.Bankers` become claims held by named firms; `Bank.Capacity`
+  (from trade today) becomes the firm's lendable funds (capital + deposits − loans − reserve).
+- **Mining**: mines' owners (money's mines) are firms or lords or crowns; the Fugger route (lend to a prince for a mine's
+  output) is a claim repaid in metal.
+
+---
+
+## 7. Credit
+
+### 7.1 The claim
+
+```
+Claim: Id, Creditor (holder), Debtor (holder), Kind, Principal (gold, or a quantity of a good for grain loans),
+  Rate (a year), Opened, Due (or none for perpetual), Life (person id for life rents), Security (right, good, pledge),
+  Market (where payable), Arrears (unpaid interest), Flags (transferable, forced, usurious form)
+Kinds: arrears; village loan (coin or grain); pawn; deposit; bill of exchange (two markets, usance);
+  loan to a prince; perpetual rente (redeemable by the seller); life rente; censo, census, Leibrente (the same);
+  dowry claim; jointure; Monte credit (funded public debt, transferable); sea loan (contingent on a voyage);
+  tax-farm advance; partnership capital is a share, not a claim
+```
+
+Interest accrues lazily (computed when paid, inspected or called). Payment days are events in the queue (§14).
+
+### 7.2 The rate (D13)
+
+    rate = secure rate of the market (r_m) + risk premium (borrower, security, form) + the form's cost
+
+- **r_m**, the local secure rate, moves slowly (as wages' sticky indices) toward the rate at which the coin that
+  holders at the market want to lend (surplus over their wants) meets what borrowers ask. Its anchors: land at
+  10 years' purchase (10%) c. 1300 and 20 (5%) by 1375–1450 in England; rent charges 5–5.8% in the 1600s; Florence's
+  catasto capitalised at 7% (W§7). Where coin is scarce or credit young, r_m is high; it falls with deep markets and
+  funded debt.
+- **Risk premium** = expected loss: the borrower's record of default (crowns, lords, firms; persons' and realms'
+  records), the security (land or revenue pledged: low; none: high), the creditor's power to enforce (a town's own
+  courts over its citizens; a prince who cannot be sued), and life (a life rent pays about twice a perpetual one,
+  Munro [R]).
+- **Form's cost**: a pawn at a charitable monte di pietà (about 5%) against a commercial pawnbroker (20–30% under town
+  ceilings [S]).
+
+The design's check is the table of W§6.2 (towns 5–12.5%, deposits 8–12%, princes 15–40%, French crown 25.9% in
+1631–57, monti 5%, Jewish lenders 20–30%), produced by the rule, not entered.
+
+### 7.3 Usury law (D14)
+
+A realm's law (data, changing by date and decision) caps the stated rate for some kinds (e.g. 12% for commercial
+loans in the Habsburg Netherlands from 1540, 10% in England from 1545, 8% from 1623, 6% from 1660, 5% from 1713 [R]),
+or forbids stated interest (canon law; Islamic law). A lender facing a cap chooses a form the law allows at the same
+effective price: a rente (licit if secured on property and redeemable only by the seller, Regimini 1425 and 1455 [R]),
+a bill with interest in the exchange, a sale on credit at a higher price, a partnership share. The game needs no
+penalty mechanic: the law changes the form, and the form changes who can lend (a rente needs a property to secure it,
+so landless borrowers cannot use it).
+
+### 7.4 Default
+
+A debtor who cannot pay on the due day goes into arrears on the claim; beyond the creditor's tolerance (by kind:
+a village loan a season, a crown loan by the court's choice), the creditor enforces: seizes the security, sues in
+the debtor's courts (if it can), or writes off. A ruler can repudiate, reschedule or convert (Castile's asientos into
+5% juros, 1557, 1560, 1575, 1596; Sully's cut of rentes from 8.33% to 6.25% [R]); the losses fall on the named
+creditors and spread through their own claims (§6.4).
+
+### 7.5 Public banks and funded debt
+
+A town's funded debt (Florence's Monte, Venice's prestiti, Genoa's San Giorgio *luoghi*) is a set of transferable
+claims held by citizens' estates, bands and church holders; its market price falls as interest goes into arrears
+(Monte shares at 60% of par in 1427, 35% in 1431, 20% in 1458 [R]). A public bank (Barcelona 1401, Genoa 1408,
+Venice 1587, Amsterdam 1609) is a holder whose liabilities are deposits; it may lend to its town, and if it does and
+the town fails to repay, it suspends (Barcelona 1468) and its book money stands at a discount against coin [R].
+
+### 7.6 How far credit multiplies coin
+
+Not set. Deposits lent on and bills netted at fairs and between branches let claims exceed coin; the check is that
+before about 1680 claims outstanding stay close to coin in England (Palma: M2 ≈ coin [R]), that deposits a head at a
+public bank are 6–30 ducats where one exists (W§6.1) and that the multiplier is near 1 where no deposit bank or funded
+debt exists. Muldrew's view (most trade on credit, coin settling balances) and Palma's (complements) both fit this
+representation; the model can stay neutral.
+
+---
+
+## 8. Prices for everything (question g)
+
+| Price | Where it forms | Seller → buyer | Paid in | Rule |
+|---|---|---|---|---|
+| Goods (7 market goods; more with W4) | market | holders with stock → holders with coin or goods | coin, kind, commodity money | markets as built, demand funded (§3.2) |
+| Land (holdings, demesnes, manors) | the province's land market, yearly | named sellers (distress, partible heirs, heirless, firms in trouble) → buyers with coin | coin, claims | price = net rent ÷ r_m of the buyer's market, plus a premium where land carries status or rights (§8.1) |
+| Rights (dues, tithes, tolls, offices) | the same, or the crown's sale | owner → buyer | coin | yield ÷ the secure rate; offices by state.md (8–25 years' purchase) |
+| Claims (rentes, Monte credits) | the market where payable | creditor → buyer | coin | coupon ÷ (r_m + the issuer's risk premium) |
+| Carriage and freight | per link | carriers (bands of carters and boatmen, ship owners, firms) → shippers | coin, kind | cost of hands, animals, fodder, ship's wear and crew + margin (markets' carriage rates, `trade.md` §2) |
+| Building | the province | masons and labourers (bands), material sellers → builder | coin, kind, labour | hands × wage + materials at market (`economy_lords_military.md` §6) |
+| Soldiers' pay; companies | the contract | captains (firms or persons) → paymaster | coin | the wage at the recruiting place × a premium for risk; monthly in advance on 4–6 month contracts (`economy_lords_military.md` §3); unpaid → arrears and plunder |
+| Ransoms | the captor | captive's estate → captor | coin, claims | 1–3× the captive's yearly income (`battle_siege_ransom.md`), paid in instalments: a claim |
+| Legal and notarial fees | the court and the notary | litigants → courts, notaries (persons) | coin | a share of the value conveyed or in dispute (placeholder: not found, W§7) |
+| Tolls and customs | the toll's right | carriers → the right's owner | coin, kind | markets as built |
+| Money itself | the market for claims | lenders → borrowers | coin | §7.2; bills between markets carry the exchange |
+| Labour | the province | bands → employers | coin, kind, food | wages as built |
+
+### 8.1 The land market
+
+Once a year per province: sellers are bands under the chain (§3.4), heirs dividing (§4.4), estates and firms raising
+coin, the crown selling domain or confiscated land, the church selling under need (rare: mortmain, `church.md`).
+Buyers are holders with coin above their wants who prefer land (bands 2, burghers' merchants, estates, church houses
+where mortmain allows, lords). The price clears between them around rent ÷ r_m. A sale moves the right (or holdings),
+the coin, and for bands the households (down a band for sellers). After a famine many sell and few can buy: the price
+falls and those with coin (the merchants and the church) gain; after a plague land is plentiful and cheap and the
+survivors buy. Both are W§2 and W§1.3.
+
+### 8.2 Carriers
+
+Carriage today is a cost on the link. Under W4 it is paid to carriers: carters and boatmen are band-0 and band-1
+burghers and peasants of the route's provinces (part-time, by season), ships are owned by firms, ship-share holders,
+crowns and towns. The payment for a shipment goes to them in coin; their costs (fodder, a ship's wear) are purchases
+and losses.
+
+---
+
+## 9. Coin, kind, labour and money without coin
+
+### 9.1 The payment custom (D5)
+
+Per region, class and due (rent, dues, tithe, tax, wage) the custom gives the shares paid in coin, kind and labour,
+and the goods accepted in kind. It changes by date (data) and by decisions: a lord commutes labour for money
+(wages' `Commute` policy) or binds peasants and raises labour dues (wages' `Reaction`, the second serfdom: Poland one
+day a week by 1520 to three or four by the late 1500s; Bohemia three days by law in 1680 [S]); a crown commutes taxes
+to silver (China's Single Whip, 1570s–80s). The custom is the default; what a payer actually pays also depends on
+what he has (§3.4).
+
+### 9.2 Commodity monies
+
+A **means of payment** is a good that people of a region accept in payment: silver and gold coin everywhere they
+circulate; copper cash in China (a good minted by the state, a third metal in the account but a low-value one);
+cowries in West Africa and Bengal (1,150 to the gold mithqal at Gao in Ibn Battuta's time, 3,000–4,000 later [S]);
+cacao beans and cotton cloth (*quachtli*) in Mesoamerica [N]; strip cloth, salt bars and copper in Africa [N]; grain
+and labour almost everywhere. In the ledger these are goods: they have stocks, origins (cowries from the Maldives,
+cacao from the Soconusco and Tabasco), losses (cacao rots) and prices against other goods. A market whose means of
+payment are goods has no coin and no money price level: money v1's μ (monetisation) is the share of its exchange paid
+in coin, which is zero there; trade is in goods at relative prices; the report shows them in gold equivalents only for
+comparison, marked. No coin is created where none was used: money v1's `CoinForNewMarket` and `CoinFloor` (coin from no
+one) must not fire in such markets.
+
+**Paper**: the Yuan's paper money and the Ming *baochao* are claims on the state that issued them; their value is what
+holders accept, falling with overissue [N].
+
+### 9.3 Two metals (D17)
+
+The research (W§9) finds the gold:silver ratio differed by region (Europe about 1:10–12 in the 1300s–1500s, 1:15 by
+1700; China lower, about 1:5–6 in the 1500s by the usual account, 1:10–11 by 1700 [S]); the gap drew silver east and
+gold west, and the closing of the gap is part of Flynn and Giráldez's account (disputed by Melitz [S]). With one metal at
+a fixed ratio, the silver flowing into China and the gold leaving it are one net flow and the ratio cannot drive them.
+**Recommendation to the money agent**: carry silver and gold as two balances per holder (and per market total), with
+a local ratio formed at each market by the supply and demand of the two, and arbitrage by firms along links. Mints
+strike each metal into its coin at the realm's mint ratio; Gresham then acts on the gap between the mint ratio and the
+market's. Copper cash and billon are goods (W4). If the agent keeps one metal, §13 lists what this design needs anyway.
+
+---
+
+## 10. Plausibility and calibration targets
+
+Each target is the mechanism's own evidence; outcome checks (distribution, persistence) are marked **check** and must
+not be tuned with a constant.
+
+| Row | Range | Mechanism | Source |
+|---|---|---|---|
+| Coin as share of total wealth, England | 3–7% | opening and flows | [calc] Ball [R], Broadberry |
+| Coin per head, England | £1–1.5 (1700 prices) in the 1550s; ~£5 by 1790s | money and wealth | Palma [R] |
+| Real estate share of urban taxable wealth | 41–75% | holders' composition | AGS [R] |
+| Rural household wealth ÷ urban | 0.21–0.29 | bands by class | AGS; A&R [R] |
+| Households in credit in a village within a year | up to two-thirds (c. 1377) | §3.4 step 3 | Briggs [S] |
+| Village loans in bad harvest years | most loans (6 of 11 in dearth years, West Halton) | §3.4 | Briggs [S] |
+| Land transfers after a famine | a peak in the 1–3 years after | §8.1 | [S]; A&R [R] |
+| Dowry: urban median ÷ rural median, Florence | 2 (1250s) → 6 (1420s) | §4.3 | Botticini [R] |
+| Dowry relative to the bride's family wealth (urban middling) | a fifth to a half | §4.3 | [calc] Botticini and catasto |
+| Rates by borrower | W§6.2 table | §7.2 | Munro, de Roover [R] |
+| Deposits ÷ capital at a great bank's main branch | up to 4 | §6 | de Roover [R] |
+| Public bank deposits a head | 6–30 ducats (1433–1631); 68–116 by 1721 | §7.5 | Roberds & Velde [R] |
+| Land price | 10 years' purchase c. 1300 → 20 (1375–1450), 17–23 (1600–1749), England; 14 (Florence 1427) | §8.1 | Clark [N]; catasto [R] |
+| Guild membership among a big town's masters | a minority by the 1700s (Vienna 32%) | §5.2 | Epstein [R] |
+| **Check**: top 10% share | rural Tuscany ~40% c. 1450 → >50% 1600s; towns 60–80%; Kastamonu men 38–57% | all | A&A, Coşgel [R] |
+| **Check**: Gini | Germany 0.60–0.68 (1350–1700); Tuscany villages 0.43–0.52 c. 1450 | all | AGS, A&A [R] |
+| **Check**: inequality after a plague killing a third | falls for 50–100 years | §4.4, §8.1 | A&A [R] |
+| **Check**: status persistence between generations | 0.7–0.9 | §4 | Barone & Mocetti [S]; Clark [N] |
+
+---
+
+## 11. Regions: the customs schema and what is placeholder
+
+All of §3–§9's customs are data in `data/common/economy_customs/` keyed by region (and culture where it differs),
+each with dates and sources, so the whole Earth is covered by one schema:
+
+```json
+{ "id": "tuscany", "regions": ["tuscany", "umbria"], "from": 1337, "until": null, "status": "values",
+  "bands": { "peasants": [0.39, 0.25, 0.36], "burghers": [0.55, 0.35, 0.10], "source": "placeholder from England" },
+  "payment": { "rent": {"coin": 0.3, "kind": 0.7, "labour": 0, "kind_goods": ["food", "wine"]},
+               "tithe": {"coin": 0.1, "kind": 0.9}, "tax": {"coin": 0.9, "kind": 0.1}, "source": "mezzadria [N]" },
+  "means_of_payment": ["silver", "gold"],
+  "inheritance": { "peasants": {"land": "partible_sons", "movables": "partible_sons"},
+                   "burghers": {"land": "partible_sons", "movables": "partible_sons"},
+                   "nobles": {"land": "partible_sons", "movables": "partible_sons",
+                              "entail": {"kind": "fideicommissum", "from": 1520}},
+                   "daughters": "dowry_excludes", "widow": "dowry_restitution", "free_bequest": null },
+  "marriage": { "transfer": "dowry", "share_of_estate": {"peasants": [0.1, 0.3], "burghers": [0.2, 0.5],
+                "nobles": [0.2, 0.5]}, "fund": "monte_delle_doti", "source": "Botticini [R]" },
+  "death_dues": { "relief": null, "heriot": false, "mortuary": true, "pious_share": [0.02, 0.1], "wardship": false },
+  "bodies": ["craft_guild", "merchant_guild"],
+  "firms": ["commenda", "compagnia", "holding", "ship_shares", "putting_out"],
+  "credit": ["bill", "deposit", "rente_perpetual", "rente_life", "monte", "pawn_monte", "pawn_jewish", "village"],
+  "usury": { "cap": null, "forbids_stated": true, "forms_allowed": ["rente", "bill", "commenda"] },
+  "saving": { "peasants": ["grain", "livestock", "land", "coin"], "burghers": ["stock", "coin", "claims", "land"] }
+}
+```
+
+Realm laws (usury caps, entail licences, charters for joint stock, the Single Whip) override the custom by date and
+by decision.
+
+**What the evidence fills and what is placeholder** (W§10):
+
+| Region | Status | What is filled | What would need reading |
+|---|---|---|---|
+| Italy, Low Countries, Germany, England | values | all fields | probate inventories' composition; heriot and relief values |
+| France, Iberia | values, some placeholders | inheritance, rentes, juros, censals | bands; payment shares; guild rules |
+| Scandinavia, Poland, Bohemia, Hungary, Russia | placeholders except labour rent | corvée days (east-central) | bands; inheritance in numbers; credit |
+| Ottoman lands, Egypt, Syria | partly | terekes, Islamic shares, esnaf and gedik, timar kind, qirad | Canbakal's series; cash waqfs' rates; Kuran on partnership |
+| Persia, Central Asia, steppe | placeholders | none | everything |
+| India | placeholders | coparcenary, sarraf firms, hundi, zabt cash revenue (memory) | Habib on banking and usury; Subrahmanyam on merchants |
+| China | placeholders | equal division, hehuo partnerships, pawnshops, Single Whip, paper | Zelin, McDermott, Pomeranz on contracts and firms; interest rates |
+| Japan | placeholders | stem heir, za, rice stipends (memory) | everything with numbers |
+| South-East Asia | placeholders | none | everything |
+| Sub-Saharan Africa | placeholders | cowries (snippet) | Johnson and Hogendorn on cowries; Sahel trade; inheritance |
+| Americas | placeholders | no coin; tribute in goods and labour; cacao and cloth (memory) | Berdan on Mexica markets and tribute; Murra on the Andes |
+| Oceania | placeholders | no coin | Kirch, Sahlins on exchange and chiefly redistribution |
+
+A placeholder region uses the nearest filled region's values only for fields that do not decide its character; its
+payment custom and means of payment must never default to coin. Americas and Oceania start with coin share zero and
+means of payment from the list above; Africa's interior with cowries, cloth, salt and gold dust as data.
+
+---
+
+## 12. Decisions by persons, lords and courts (AI)
+
+Each decision is an AI choice for the AI and a command for the player, with `Cannot…` reasons and a `Breakdown`.
+
+| Who | Decision | Design test, short |
+|---|---|---|
+| Court (crown) | borrow: from whom, in what form (loan, rente, forced loan, juro), at what rate | gain: the war or the household; deliver: lenders with coin and towns that will collect; heard: rates offered, the last default; else: tax (assemblies), sell offices, debase (money) |
+| Court | default, reschedule, convert | gain: the treasury; deliver: the court itself; heard: what lenders will do after; else: cut spending |
+| Court | sell offices, rank, domain land | gain: coin now; deliver: buyers with coin (§8); heard: prices; else: borrow |
+| Court | charter a guild or a joint-stock company for a payment | gain: the price and taxes; deliver: the town (enforcement); heard: the petitioners; else: refuse |
+| Court | confiscate (where the law allows) | gain: the estate; deliver: the court's grip; heard: loyalty; else: tax |
+| Family head | the daughter's dowry and match; the son's career (inherit, apprentice, the Church, study, a firm, soldier) | gain: the house's standing and alliances (persons' ties); deliver: the estate's coin, the other family; heard: offers through ties; else: a convent, a smaller dowry, later marriage |
+| Family head | buy land, rentes, a share in a firm, an office | gain: income and status; deliver: sellers; heard: prices and rates at his market; else: keep coin |
+| Family head | entail (where the law and a licence allow), make a will (pious share) | gain: the line; deliver: the law; heard: neighbours' practice; else: divide |
+| Lord | commute or bind (wages' policies), raise entry fines, sell or lease the demesne | gain: rent; deliver: grip; heard: tenants' flight, neighbours' rents; else: wait |
+| Partners of a firm | trade, lend, take deposits, open a branch, renew or dissolve | §6.3 |
+| Guild masters | rules, privileges, admission | §5.3 |
+
+Bands make no choices (§3.5).
+
+---
+
+## 13. What this design needs from the ledger (money agent)
+
+As of this writing `money.md` on `agent/money` has no "The ledger" section; the API in progress
+(`MoneyAccount.cs`, committed on `agent/money` as 99a48ff) books flows by `(MoneyCause, HolderKind from, HolderKind to, amount)` and says step 3
+will keep balances by kind and id. This design builds on that and needs:
+
+1. **A holder key (kind, id)** with stable ids that saves keep: Pops by band index; Family by estate id; Guild; Firm;
+   Town; Church (see, house, parish pool, waqf); and two new kinds, **Community** and **Office** (§1.1).
+2. **One transfer call for coin and goods** with the same causes: `Pay(from, to, cause, metal, amount)` and
+   `Deliver(from, to, cause, good, quantity)`, both counted in the account (goods valued at the local price for the
+   report). Labour days counted as a third (§2.4).
+3. **Per-market running totals** of coin held by holders located there, updated by every transfer, so money's P* reads
+   M per market in O(1) (§3.3), and a holder's market recorded with its balance.
+4. **Claims in the ledger**: open, pay interest, repay, transfer (sell a rente), default and write off, with the
+   invariant that each claim is one record; the crown's `Loan` records become claims (W3).
+5. **Bulk booking**: the division pays a province's bands' rent, tithe and tax in one call per line, not one per band
+   per good, so W1's cost stays at the province's scale; the account adds them as one flow.
+6. **Determinism with parallel regions**: per-region subledgers merged in a fixed order each month; float32 is
+   acceptable in estates if the per-market totals are double and recomputed from holders at load and checked.
+7. **Two metals** (D17) or, if one, a statement of how gold's flows are carried.
+8. **Causes** to add (append only, as the enum says): Rent, Servile, Dues, Tithe, Tax, Wage, Purchase, Sale, Barter,
+   Dowry, BridePrice, Inheritance, Relief, Heriot, Mortuary, EntryFine, Wardship, Escheat, Confiscation, PiousBequest,
+   Alms, InterestPrivate, Principal, Deposit, Withdrawal, Bill, Fee, Dividend, CapitalPaidIn, CapitalReturned, LandSale,
+   RightSale, OfficeSale, Ransom, Freight, ContractPay, Draw (lordship → family), WriteOff (claims), Opening (all
+   balance sheets, once).
+9. **No `None` side** when wealth is on (a test), and no `Beyond` outside a test world that declares one.
+
+---
+
+## 14. Scale and cost
+
+### 14.1 Holders on the whole Earth
+
+The map agent will measure; these are planning figures [calc] from the stage-1 Earth (4,806 land provinces, 142 million
+people, 682 markets) scaled to ~15,000 provinces and 350–450 million people:
+
+| Holder | Count | Bytes each | Memory |
+|---|---|---|---|
+| Pop bands (8 per province and culture where present; ~1.3 cultures) | 100,000–160,000 | ~128 (coin by metal as double, 7–10 goods, holdings, sizes, pointers) | 13–20 MB |
+| Markets | ~2,000–2,500 | as built | small |
+| Crowns and polities | 400–1,500 | as built | small |
+| Lordships | 10,000–60,000 | + rights list | small |
+| Church holders (sees, great houses, parish pools by province and religion, waqfs) | 20,000–40,000 | ~96 | 2–4 MB |
+| Towns and communities | 10,000–15,000 towns; communities by province ~15,000–30,000 | ~96 | 2–4 MB |
+| Guilds and other bodies | 20,000–60,000 | ~64 | 1–4 MB |
+| Firms | 5,000–30,000 | ~256 + branches and positions | 5–20 MB |
+| Light estates (at four million persons) | ~1.15 million | 32 (+4 a person) | ~53 MB |
+| Rights (elite and bodies) | 1–2 million | 12 | 12–24 MB |
+| Claims | 0.5–3 million (village credit aggregated by band pair) | 24–32 | 12–96 MB |
+
+Total about 120–250 MB in memory; saves about 40–80 MB compressed at the full persons budget [calc]. Memory and saves
+bind before time does, as for persons.
+
+### 14.2 Time per stage
+
+Baseline for scale: stage-1 Earth runs about 150 ms a simulated month on the measuring machine (persons' profile: 18.4
+s for ten years, loaded machine); a whole Earth of three times the provinces would be about 450 ms [calc]. Single-core
+figures, with eight threads by region in brackets:
+
+| Stage | Work per month | Estimate |
+|---|---|---|
+| W1 pop wealth | each band: its share of the division, dues by line (bulk), the basket at market, saving; the shortfall chain where needed | 100–160k bands × 0.2–0.4 µs = 20–65 ms (3–10 ms) |
+| W2 estates | estates at rent days (2–4 a year), inheritances (~3% of persons a year), dowries | ~1.15M × 4 a year × 0.2 µs ÷ 12 ≈ 75 ms averaged, spiky on rent days (10–15 ms); deaths ~20 ms averaged |
+| W3 guilds, firms, credit | firms' monthly choices; claims falling due; guild rules (yearly) | firms 10–60 ms (2–8 ms); claims due 10–25 ms (2–4 ms); guilds < 1 ms |
+| W4 priced | land market (yearly), carriers' pay per shipment, building and soldiers' contracts | < 10 ms (2 ms) |
+
+So wealth would add roughly 130–260 ms a month on one core (30–55% of a whole-Earth month) and 20–40 ms on eight
+(5–10%). The owner's rule applies: build, measure, then optimise.
+
+### 14.3 Optimisations for later
+
+- Fold the bands' flows into the division's per-province kernel (one pass, structure of arrays by region).
+- Estates at quarter days by region in parallel; interest lazy; claims stored by (creditor, debtor) pair where a pair
+  has many.
+- Firms decide per market (one merchant decision per link) where they are many and small; the named great firms decide
+  alone.
+- Aggregate village credit by band pair per province (already in the plan above).
+- float32 for estates and stocks inside a region, double for per-market and world totals, recomputed at load.
+
+---
+
+## 15. Stages
+
+The order continues PLAN §5.14's: (1) money account on present code and (2) money v1 with the purse closed are the
+money agent's; this design is (3)–(6). Each stage has a switch in `data/common/defines` (`wealth_bands`,
+`wealth_estates`, `wealth_bodies`, `wealth_priced`), off in data until measured, a mod to turn it on, and tests in pairs.
+
+### W1 — Pop wealth, payments through markets, arrears and village credit (§5.14 item 3)
+
+**Builds**: bands (§1.2), band balance sheets with coin, goods (food, materials, wool, cloth, livestock and draught,
+tools) and holdings; the division as income statement (§3.1); funded purchases (§3.2); the payment custom (§9.1); the
+shortfall chain with arrears and village loans as claims (§3.4); the land market for holdings (§8.1); lords', church
+and crowns' spending paid to bands (servants, retainers, sellers); the opening (§2.5); the parish pool and
+communities as holders; commodity monies and coinless markets (§9.2).
+
+**Replaces**: lords' income from nothing and spending to no one (`Realm.cs` half-year reckoning,
+`l.Treasury += (income - household - retinue - upkeep) * m`); the crown's income lines from no one (CrownLand,
+LordsDues, Tolls, Grants: from bands through collectors); fixed class baskets in markets; the market's coin as one
+pool (now the sum of its holders'); `CoinForNewMarket` and `CoinFloor` in coinless markets.
+
+**Paired tests**:
+- *Closed*: with wealth on, 50 years on seeds 1 and 2, the account's unexplained residual is zero for every kind and no
+  flow has a None side; off, the state hashes as before.
+- *Bad harvest against a normal one*, same seed: village loans and arrears rise in the bad year and land sales rise in
+  the next one or two; in the normal year neither does.
+- *Coin-poor against coin-rich*, same output: in the coin-poor province more dues are paid in kind and more arrears
+  accrue; the coin-rich pays in coin.
+- *Rent raised against not*: the smallholder band's coin falls, its debts rise, households move to band 0 within a
+  decade; not raised, they do not.
+- *Plague kills half against none*: land and stock per surviving household rise; the share of the top band falls for
+  decades (a check, not a target).
+- *Lord's spending*: the lord's chest changes by exactly income − spending, and the bands of the place receive the
+  spending.
+- *Coinless market*: a province in the Americas trades and pays dues in goods and labour for 50 years with zero coin
+  and no coin booked from no one.
+- Save and load round trip; two .NET builds hash the same.
+
+**Wrong if**: any balance negative; coin from no one; peasants' coin per head above burghers' in a town province;
+coin above 15% or below 1% of total wealth; no land sold in 50 years that include a famine; credit outstanding above a
+year of the borrowers' income for a whole region; rural ÷ urban household wealth outside 0.1–0.5.
+
+**Plausibility rows** (in `data/plausibility/`): coin share of wealth, coin per head, rural ÷ urban, households in
+credit, loans in dearth years, land sales after famine (§10).
+
+**Cost**: §14.2 W1.
+
+### W2 — Persons' and families' wealth, inheritance and marriage (§5.14 item 4)
+
+**Builds**: estates for full and light persons (§4.1); the lordship's draw (D9); marriage settlements (§4.3);
+inheritance by custom with death dues and wardship (§4.4); entails by realm law and date; links to persons' routes
+(§4.5); the house's settled estate.
+
+**Replaces**: characters and houses without wealth; persons.md open question 7 (light persons read wealth from the
+holding) is superseded: the estate holds it; lords' household and building spending comes from the family estate.
+
+**Paired tests**:
+- *Partible against impartible*, same start: after a century the partible region has more, smaller holdings and more
+  band-1 households; the impartible has more band-0 non-heirs and more migration to towns.
+- *Entail allowed against not*: entailed houses keep their land through a bad heir; without entail, debts force sales.
+- *Dowry*: a daughter marrying down gets a larger dowry than her sister marrying up from the same estate (custom
+  permitting); urban dowries rise against rural ones where wealth concentrates in towns.
+- *Wardship*: a minor heir's estate pays its income to the lord until majority, then returns.
+- *A purchase route*: a merchant household enters the elite only by paying a seller; the band it left is poorer by the
+  price.
+- Death with no heir: escheat; the estate's claims pass to the lord or crown with it.
+
+**Wrong if**: estates grow without income; persistence between generations below 0.5 or above 0.95 in the elite; a
+dowry above the bride's family's estate; an entailed estate sold.
+
+**Plausibility rows**: dowry ratios (Botticini), persistence (check), relief (a year's income).
+
+### W3 — Guilds, firms and credit (§5.14 item 5)
+
+**Builds**: guilds (§5), firms (§6) with the 1337 Florentine companies, claims of every kind (§7.1), the rate (§7.2),
+usury law (§7.3), default and contagion (§7.4, §6.4), funded debt and public banks (§7.5), ventures' capital from firms.
+
+**Replaces**: `Bank.Capacity` from trade; `CrownFinance.TownCapacity` and `ForcedCapacity` from trade; `LenderKind`
+(Towns, Bankers, Forced) by named creditors; `CreditorRuin` by firm failure through claims; `MerchantCapital` in
+ventures; the markets' trade margin as a line of town output becomes firms' and merchants' income.
+
+**Paired tests**:
+- *One royal default against several defaults with a run*: the Peruzzi survive one king's default if other debtors pay
+  and depositors stay; they fail with several debtors failing and depositors withdrawing (D12, Hunt).
+- *Holding against compagnia*: a branch's failure stops at the branch in a holding; it takes the partners' estates in a
+  compagnia.
+- *Usury cap against none*: with a cap, the share of lending in rentes and bills rises and the effective rate does not
+  fall below the uncapped rate for the same borrower.
+- *Town lending to itself*: a public bank that lends to its town suspends when the town defaults; one that does not, does
+  not.
+- *Plague and guild*: a guild town after a plague lowers entry (the council's decision) and masters' numbers recover
+  faster than in a town whose guild holds the council.
+- *Rates*: a prince pays more than his own towns, a life rent more than a perpetual one, a monte di pietà less than a
+  pawnbroker.
+
+**Wrong if**: a firm's deposits ten times its capital for years; a prince borrowing below his towns' rente rate; no great
+firm failing in 400 years; every firm failing after one default; a guild existing in a region with no such body in its
+data; credit multiplier above 2 before 1680 in England.
+
+**Plausibility rows**: rates (W§6.2), deposits ÷ capital, public bank deposits a head, guild membership share.
+
+### W4 — Everything priced (§5.14 item 6)
+
+**Builds**: the rights market (offices, dues, tithes, tolls), carriers paid (§8.2), building contracts, soldiers' and
+companies' contracts, ransoms as claims, legal and notarial fees, new goods (copper, cowries, cacao, more crafts)
+with their stocks and losses (W§8, §2.3).
+
+**Replaces**: the Construction, ShipBuilding, Recruitment, ArmyPay, Fleets causes paid to no one; carriage as a cost
+paid to no one; the ransom design's transfer as a lump.
+
+**Paired tests**: a war doubles army spending: masons' and soldiers' bands and arms sellers' incomes rise where the
+money is spent; a canal (PLAN §5.15) is paid to the bands that dig it and its owner then collects; a ransom paid in
+instalments leaves the captive's estate in debt for years.
+
+**Wrong if**: any service paid to no one; land at under 5 or over 40 years' purchase; office prices outside 8–25 years'
+income.
+
+**Plausibility rows**: land years' purchase, office prices, ransom ÷ income.
+
+---
+
+## 16. UI
+
+Through HUD views (each line with a `Breakdown` and its counterparty):
+
+- **Accounts** (any holder): balance sheet by asset kind and liability; last year's income statement by cause, each
+  line linked to who paid or was paid; claims list with rate and its breakdown (secure rate, risk, form).
+- **Province "Wealth"**: bands (households, holdings, coin, stock, debts), this year's land sales and price in years'
+  purchase, village credit, dues paid in coin, kind and labour, arrears.
+- **Map modes** (reports, derived): coin per head, years' purchase of land, the secure rate, share of dues in coin, means
+  of payment, top-tenth share.
+- **Family**: estate, entail, dowries given and received, a "what happens at death" preview by the custom.
+- **Firm** and **Guild** panels: owners and rules, branches and members, positions and chest, decisions taken and why.
+- **Ledger report** (money account extended): flows by cause and kind for the world, a realm or a market.
+
+## 17. Open questions (with recommendations)
+
+1. **Bands per class.** Recommend three for peasants and burghers, one for nobles and clergy; data may add more.
+2. **Splitting the market's coin at W1.** Recommend dividing each market's coin at the switch among its bands and
+   holders by income, booked as the opening.
+3. **Noble pop groups and light estates.** Recommend that once light estates exist, the nobles' band is the sum of its
+   estates and holds nothing itself (no double count).
+4. **Lordship chest and family estate.** Recommend keeping both (D9) with a draw rule (the family takes what the
+   lordship's income allows after upkeep and the retinue).
+5. **The secure rate.** Recommend the sticky local rate of §7.2 over a table; the table is the check.
+6. **Claims among peasants.** Recommend aggregated by band pair per province, not by household.
+7. **Firms at start.** Recommend named great firms from data (Florentine, Genoese, Venetian, Hanseatic, Karimi, Gujarati
+   and Chinese merchant houses as the regional data allows) and generic firms by rule at each market with trade.
+8. **Guilds at start.** Recommend by rule (town size and region's body type), with gazetteers adding named ones.
+9. **Two metals.** Recommend yes (§9.3); the money agent decides.
+10. **Labour as payment.** Recommend counting days owed and done in the account, not storing them.
+
+## 18. Recommended plan changes (PLAN §5.14)
+
+1. **Claims come with stage 3**, not stage 5: arrears and village credit are needed by the shortfall chain; firms,
+   deposits, bills and rentes stay in stage 5.
+2. **Pop groups split by holding band** (landless, smallholders, full holders; wage-workers, masters, merchants):
+   proletarianisation is the main cause of rising inequality named by the research and needs somewhere to happen.
+3. **Name the causes of the distribution as flows** (forced sales in crises, interest on public debt to the creditors,
+   war contracts, putting-out, inheritance custom) and say that the distribution is a check; no constant may tune it.
+4. **Bardi and Peruzzi**: add the test that one default alone does not break a great firm while several debtors and a run
+   do (Hunt), beside the existing test.
+5. **Credit multiplier**: near 1 at the start; grows only with deposit banks, public banks and funded debt; test its
+   absence where they are absent.
+6. **Lordship and family**: fiefs pass by the law of fiefs and movables by family custom; the lordship's chest and the
+   family's estate are two holders.
+7. **Labour as a means of payment** beside coin and kind, with commutation in both directions (England out of labour,
+   Poland and Bohemia into it).
+8. **Coinless economies**: the Americas and Oceania start with no coin; money v1's coin for new markets and coin floor
+   must not fire there.
+9. **Two metals** in the ledger, or a stated reason for one (§9.3).
+10. **Draught and tools** (§5.15 item 5) are band stock from W1, so production's incentives stage can start after W1.
+11. **Sources** (§5.14's list): Alfani, Epstein, de Roover read; Mayhew's coin stock confirmed through Ball's table;
+   Ogilvie, Hunt, Flynn and Giráldez second-hand; Spufford and Day not read here.
+
+## 19. First build stage
+
+W1, after money's ledger closes the purse (§5.14 item 2). First tests to write: the closed account with wealth on;
+bad harvest against normal (loans and land sales); coin-poor against coin-rich (kind and arrears); the lord's chest
+exactly income − spending with the spending received by bands; the coinless market in the Americas.

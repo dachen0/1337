@@ -54,15 +54,15 @@ public class MoneyTests
     public void HashUnchangedWithMoneyOff()
     {
         // Golden hashes of the test world (seed 3) with markets on and money off, taken from the code before money
-        // (realism at eaeb87b: the default world there, with wages, assemblies and the climate over time on).
+        // (main at fab9f84: the default world there, with wages, assemblies, the climate over time and persons on).
         var sim = Simulation.NewGame(DataNoMoney, 3);
         Assert.True(sim.MarketsOn);
         Assert.False(sim.MoneyOn);
         Assert.Null(sim.State.Money);
         sim.State.Version = 5;
-        Assert.Equal("027463EBE2FA66F1", SaveGame.StateHash(sim.State));
+        Assert.Equal("74C7F30BE4D04D96", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("99BE15CBAF791FAF", SaveGame.StateHash(sim.State));
+        Assert.Equal("B03AEF2FD903C4F8", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Money);
         Assert.DoesNotContain("\"Money\"", SaveGame.Serialize(sim));
         int c = sim.State.Countries.First(x => x.Alive).Id;

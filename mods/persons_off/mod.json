@@ -1,0 +1,5 @@
+{
+  "name": "Persons off",
+  "version": "1.0",
+  "description": "Turns persons off (docs/design/persons.md): no careers, knowledge or ties are recorded and nothing is saved for them. Stages 0 and 1 are shadows, so the game is otherwise the same; a check of that and of their cost."
+}

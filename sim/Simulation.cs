@@ -253,6 +253,7 @@ public sealed partial class Simulation
         Run("characters", MonthlyCharacters);
         Run("diplomacy", MonthlyDiplomacy);
         Run("succession", MonthlySuccession);
+        Run("persons", MonthlyPersons); // persons (PersonsCareer.cs): careers from the positions held; nothing reads them
     }
 
     void YearlyUpdate()
