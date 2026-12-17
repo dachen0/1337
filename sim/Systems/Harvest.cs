@@ -52,6 +52,22 @@ public sealed partial class Simulation
         return m == 0 ? 12 : m;
     }
 
+    /// <summary>
+    /// Which of the province's harvests this year's weather falls on (the climate's year, begun in the last
+    /// harvest_month, and the year's weather draw): 1 the coming one (the province's harvest month comes before the
+    /// next step), 0 the last one gathered, -1 the last one, gathered before the game began (the start takes that year
+    /// as normal: this weather did not make it). The panel's weather line reads it beside the last harvest.
+    /// </summary>
+    public int WeatherHarvest(int p)
+    {
+        int h = D.HarvestMonth, now = Date.Month;
+        int since = ((now - h) % 12 + 12) % 12, at = ((HarvestMonth(p) - h) % 12 + 12) % 12;
+        if (at > since) return 1;
+        int year = Date.Year, month = now - (since - at);
+        if (month < 1) { month += 12; year--; }
+        return Sim.Date.Of(year, month, 1).Days <= Sim.Date.Parse(Data.Scenario.StartDate).Days ? -1 : 0;
+    }
+
     /// <summary>Months the province's food in hand must still last after this month's share has been eaten (0 in the last month).</summary>
     public int MonthsLeftAfterThis(int p) => MonthsToHarvest(p, Date.Month) - 1;
 
@@ -174,8 +190,8 @@ public sealed partial class Simulation
     /// <summary>Thousands of rations the province can keep in store across years.</summary>
     public double StoreCapacity(int p, Breakdown? b = null)
     {
-        double share = D.FoodStoreBase;
-        b?.Base("Barns and households", D.FoodStoreBase);
+        double share = StoreBase; // production stage P1b (ProductionBuffers.cs): the evidence's 5% with buffers on, else food_store_base
+        b?.Base("Barns and households", share);
         foreach (var id in State.Provinces[p].Buildings)
             if (Data.Buildings.TryGet(id, out var bd) && bd.FoodStorage != 0)
             {
@@ -189,14 +205,15 @@ public sealed partial class Simulation
     public double StoreSpoilage(int p, Breakdown? b = null)
     {
         double mod = 0;
-        b?.Base("Rot, mice and damp", D.FoodSpoilage);
+        double baseLoss = StoreSpoilageBase; // production stage P1b (ProductionBuffers.cs): a tenth with buffers on, else food_spoilage
+        b?.Base("Rot, mice and damp", baseLoss);
         foreach (var id in State.Provinces[p].Buildings)
             if (Data.Buildings.TryGet(id, out var bd) && bd.FoodSpoilage != 0)
             {
                 mod += bd.FoodSpoilage;
                 b?.Pct(bd.Name, bd.FoodSpoilage);
             }
-        return Math.Clamp(D.FoodSpoilage * (1 + mod), 0, 1);
+        return Math.Clamp(baseLoss * (1 + mod), 0, 1);
     }
 
     // ------------------------------------------------------------------ the food year
@@ -288,7 +305,7 @@ public sealed partial class Simulation
             double eat = ps.Food / months;
             if (FoodAcct is { } fa) fa.Eaten[p] += eat; // counting only (FoodAccount.cs)
             ps.Food -= eat;
-            eat += EatSeed(p, eat, pop); // production (Production.cs): below the famine line the hungry eat the seed reserve
+            eat += FamineReserves(p, eat, pop); // production (Production.cs, ProductionBuffers.cs): below the famine line the hungry slaughter beasts, then eat the seed
             SetRation(ps, eat * 12 / pop);
         }
     }

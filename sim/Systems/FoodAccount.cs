@@ -31,6 +31,13 @@ public sealed class FoodAccount
     /// SeedKept + SeedTaken − SeedEaten − SeedSown.
     /// </summary>
     public readonly double[] Gross, SeedKept, Fed, SeedEaten, SeedTaken, SeedSown, SeedAtReset;
+    /// <summary>
+    /// Production stage P1b (ProductionBuffers.cs, production_buffers): of SeedTaken, what was advanced from the place's
+    /// stores and grain (owed); beasts slaughtered when the feed failed, into the food stock (rations); beasts slaughtered
+    /// and eaten in famine (rations, counted in Eaten too, not through the food stock); the herd's units killed and
+    /// born, and the herd at the reset: herd_end − herd_start = HerdBorn − HerdKilled.
+    /// </summary>
+    public readonly double[] SeedAdvanced, Slaughtered, SlaughterEaten, HerdKilled, HerdBorn, HerdAtReset;
 
     public FoodAccount(int provinces)
     {
@@ -40,15 +47,24 @@ public sealed class FoodAccount
         PersonMonths = A(); WantMonths = A(); FamineMonths = A(); PriceMonths = A();
         SurplusCost = A(); SurplusKm = A(); Unreached = A(); WouldPay = A();
         Gross = A(); SeedKept = A(); Fed = A(); SeedEaten = A(); SeedTaken = A(); SeedSown = A(); SeedAtReset = A();
+        SeedAdvanced = A(); Slaughtered = A(); SlaughterEaten = A(); HerdKilled = A(); HerdBorn = A(); HerdAtReset = A();
     }
 
     public void Reset(Simulation sim)
     {
         foreach (var a in new[] { Grown, Normal, Eaten, Spoiled, Bought, PersonMonths, WantMonths, FamineMonths, PriceMonths, SurplusCost, SurplusKm, Unreached, WouldPay,
-                     Gross, SeedKept, Fed, SeedEaten, SeedTaken, SeedSown })
+                     Gross, SeedKept, Fed, SeedEaten, SeedTaken, SeedSown, SeedAdvanced, Slaughtered, SlaughterEaten, HerdKilled, HerdBorn })
             Array.Clear(a);
-        for (int p = 0; p < Provinces; p++) { StockAtReset[p] = sim.FoodStock(p); SeedAtReset[p] = sim.SeedStock(p); }
+        for (int p = 0; p < Provinces; p++) { StockAtReset[p] = sim.FoodStock(p); SeedAtReset[p] = sim.SeedStock(p); HerdAtReset[p] = sim.Herd(p); }
     }
+
+    /// <summary>
+    /// What moved into the province's food stock from elsewhere since the reset (harvest routes, markets): the stock's
+    /// change less what was grown, bought and slaughtered into it, plus what was eaten from it (not the seed and beasts
+    /// eaten, which never were in it), spoiled, and taken to sow. Summed over the map it is zero but for food in transit.
+    /// </summary>
+    public double Moved(Simulation sim, int p) =>
+        sim.FoodStock(p) - StockAtReset[p] - Grown[p] - Bought[p] - Slaughtered[p] + Eaten[p] - SeedEaten[p] - SlaughterEaten[p] + Spoiled[p] + SeedTaken[p];
 
     // Routes as an adjacency list with carriage cost and kilometres (built once from the harvest's food routes).
     internal int[] Start = Array.Empty<int>(), To = Array.Empty<int>();
