@@ -34,15 +34,15 @@ public class MarketsTests
         // at 5df2b5b, before the merge); retaken when the realm merged (agent/realm: lords change every state), for
         // diplomacy round 2 (standing disputes add state and change how wars end) and for crown finance
         // (agent/finance-fix: start armies sized by the budget, credit known on day one, arrears; retaken after merging
-        // realism at 3cf5aef, which no longer matched its own A02B0B78A943EA67).
+        // realism at a652126, whose map identity no longer depends on the .NET build).
         var sim = Simulation.NewGame(w.DataNoMarkets, 3);
         Assert.False(sim.MarketsOn);
         Assert.Null(sim.State.Markets);
         // The state carries its format version: pin it, so that a later format bump alone does not change the hashes.
         sim.State.Version = 5;
-        Assert.Equal("059DB8A496B531DA", SaveGame.StateHash(sim.State));
+        Assert.Equal("4A5AF3616FC63BD5", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("11B96213276DF397", SaveGame.StateHash(sim.State));
+        Assert.Equal("4E45A5DE27D6FD11", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Markets);
         Assert.All(sim.State.Countries, c => Assert.Null(c.Trade));
         Assert.DoesNotContain("\"Markets\"", SaveGame.Serialize(sim));

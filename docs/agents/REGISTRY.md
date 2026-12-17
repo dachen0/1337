@@ -2,9 +2,76 @@
 
 Maintained by the coordinating agent. One row per agent task. Implementation agents work in their own git
 worktree on their own branch, branched from `realism`; the coordinator reviews and merges into `realism`.
-At most four agents run at once.
+About eight agents run at once (the owner's cap of four was lifted on 15 December).
 
-Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the repository.
+Worktrees live in `out/wt/<name>` inside the repository (ignored by git); tools in `out/tools`, scratch in
+`out/tmp/<name>`, screenshots in `out/shots`. Nothing is kept in `/tmp` (see the interruption below).
+
+## 16 December: the interruption, the recovery and the plan change
+
+**What happened.** At 04:35 the weekly usage limit stopped every agent (about 28, counting their own
+sub-agents). The machine was then rebooted and `/tmp`, which is memory-backed, was cleared: every worktree, the
+Godot build, the map source data, screenshots and the agents' scratch folders. Committed work survived on the
+branches.
+
+**Recovery.** The agents' transcripts are kept under `~/.claude` and record every file write and shell command.
+`out/tools/recover/replay.py` reapplies, in order, the file-changing steps an agent ran after its branch's last
+commit (builds, runs and Godot are not replayed; commits are blocked; nothing replayed can stop another process).
+The result was committed on each branch as "Recovered work in progress". Each agent's report is in
+`out/recovered/<name>/` (`replay_report.txt`, `cmd/`, `log/`). The old scratch path is now a link into `out/tmp`,
+so anything an agent writes there by habit lands on disk.
+
+| Branch | Recovered after its last commit | State |
+|---|---|---|
+| `agent/wages` | 22 files, +1,282/−130 (an hour of work: collector, tests, report, UI, Engel demand, invariants) | builds |
+| `agent/help` | 16 files, +3,118 (the whole encyclopedia: data pages, panel, links, first-hour guide, tests) | builds |
+| `agent/modding` | 36 files, +2,190/−181 (content loader, schema, lint, mod check, scaffold, two example mods) | builds |
+| `agent/recovery` | 5 files, +282/−10 (the population account and its report) | builds |
+| `agent/succession` | 11 files, +372/−151 | builds after `realism` is merged (was mid-merge) |
+| `agent/church` | 6 files, +434/−33 | builds after `realism` is merged (was mid-merge) |
+| `agent/assemblies` | 8 files, +455/−46 | builds |
+| `agent/justice`, `hordes`, `hud`, `battles`, `armies`, `earth2` | 1–4 files each, small | build |
+| `agent/finance-fix`, `structures`, `technique`, `money`, `towns`, `risings`, `longrun` | nothing was uncommitted | as committed |
+| Gazetteers india, china, north-east, south-east Asia, Africa south; the inner Asia review | drafts lived in scratch folders; replayed into `out/tmp/<region>_work` | see the merge log |
+
+Lost for good: measurement outputs, logs, screenshots and probe projects kept in scratch; whatever an agent
+changed through a build or a run rather than through an edit.
+
+**The plan changed the same morning** (owner's rewrite, c732941; then §5.12 and §5.13 from the owner's notes):
+ruling through others; the court as bargaining over the realm's business; what a peace buys; conquest prospects
+and forms of rule; local government from a dated ledger; no composite scores standing in for causes; one set of
+rules for every court. And two standing instructions for all work: *a divergence from history is diagnosed as
+missing or wrong dynamic systems at global, regional and local scale, never patched at the symptom*; *research
+and cite; no mechanic because the genre has it*. `implement_brief.md` and `review_briefs.md` carry these.
+
+Consequences recorded here so they are not forgotten:
+- LR1 (population) is re-briefed as measurement and diagnosis: a population account and a food account by cause,
+  place and decade, and `docs/reviews/population_diagnosis.md`. No growth rule is to be tuned.
+- The coordinator's `CanLeave` stopgap in `RealmConflict.cs` (independence only at 14+ messenger days and under 40%
+  of the land) is a symptom patch. Succession's rising aims replace it; it is removed when they land.
+- Open calibration items (terms share of risings, lords' loyalty baseline, crown income, army size, line failures,
+  dear regions, cross-border trade, peace payments) are diagnoses to be made in their owning systems, not dials.
+- `ChangeLiege` must stop clearing privileges and memories (court step 3, conquest); nobody builds on that reset.
+
+**Running now (eight at a time; the night's wider licence ended with the old week's limit).**
+
+| Id | Kind | Task | Branch | Status |
+|---|---|---|---|---|
+| CT1 | implement | Court experiment, steps 1 and 2 (PLAN §12; `court.md`): claims separated from transfers; two councillors' advice on a peace offer as a shadow | `agent/court` | running |
+| CQ1 | implement | Conquest prospects logged beside every war target, as a shadow (PLAN §12 item 5; `conquest.md`) | `agent/prospect` | running |
+| PN1 | research + design | Persons: aptitude, knowledge by field, ties (PLAN §5.12) → `docs/research/persons_and_networks.md`, `docs/design/persons.md` | `agent/persons` | running |
+| FR1 | research + design | Frontiers: lines, marches and open country; posts and their accounts (PLAN §5.13) → `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` | `agent/frontiers` | running |
+| A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | running |
+| LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | running |
+| FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | running |
+| S1 | implement | Succession wars and rising aims (resumed; finishes its merge of `realism`; removes `CanLeave`) | `agent/succession` | running |
+
+**Queue, in order as slots free:** structures (C1), armies (B2), HUD phase B (U2), know-how's last merge (K1),
+battles (B1), long-run harness (LR2), help (U3), modding (MD1), church (D1), towns (D2), assemblies (C3), money
+(N1), justice (J1), hordes (H1), risings (R1), earth stage 2 map (E4), the five stage-2 gazetteers and the inner
+Asia review (E3, GR5). Then, from the plan: court step 3 (a bounded mandate; a confirmed privilege survives
+`ChangeLiege`), the governance ledger's stage 0 (format, compiler, validator, coverage) with a pilot region,
+land and settlement, family, and the builds that follow the persons and frontiers designs.
 
 ## Active and finished work
 
@@ -172,3 +239,12 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 | Branch | Merged into `realism` | Notes |
 |--------|-----------------------|-------|
+- **16 Dec, after the reboot: the map's identity is a content hash (f93808f).** Two pinned-hash tests failed on the
+  system .NET that had passed the night before on Microsoft's build of the same runtime version (10.0.16). Cause:
+  `MapData.Hash` was FNV over the PNG file's bytes, and the two builds compress differently (bundled zlib-ng against
+  the system zlib), so every generated world's `MapHash`, and each state hash taken from one, depended on the build.
+  Now a hash of the decoded picture; the old file hash is still accepted by saves, geography files and the
+  save-to-world lookup. 214/214 under both builds; same start hashes (`FC458AEA8C2CC344` fictional,
+  `949393EDC611484A` earth) and the same hash after five years. Every branch retakes its pinned absolute hashes once
+  when it next merges `realism`. Microsoft's build is kept in `out/tools/dotnet-ms` as a second build to check
+  against; a standing cross-build check belongs in the long-run harness (LR2).

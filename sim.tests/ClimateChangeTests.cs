@@ -61,15 +61,15 @@ public class ClimateChangeTests
     {
         // Golden hashes of the test world (seed 3, markets and the sea on) from the code before climate over time
         // (realism at cb7dca9), retaken for crown finance (agent/finance-fix: start armies sized by the budget, credit
-        // known on day one, arrears; realism at 3cf5aef no longer matched them either). The state carries its format
-        // version: pin it, so a later format bump alone does not change them.
+        // known on day one, arrears; realism at a652126). The state carries its format version: pin it, so a later
+        // format bump alone does not change them.
         var sim = Simulation.NewGame(Off, 3);
         Assert.False(sim.ClimateOn);
         Assert.Null(sim.State.Climate);
         sim.State.Version = 7;
-        Assert.Equal("DE98D334279BE343", SaveGame.StateHash(sim.State));
+        Assert.Equal("9080B9E7DC5FF26E", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("BE212B32F6462F98", SaveGame.StateHash(sim.State));
+        Assert.Equal("A20099EBD08EC3EC", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Climate);
         Assert.DoesNotContain("\"Climate\"", SaveGame.Serialize(sim));
         int p = Enumerable.Range(0, sim.Map.Count).First(q => !sim.Map.Provinces[q].Sea);
