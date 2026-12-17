@@ -943,6 +943,64 @@ herding hand's return counts the restocking; the food account closes with herds 
 in lockstep; off, nothing by kind.
 **Wrong if:** a pair ploughs more than 15 ha (P5's); hides without dead beasts; a herd above what its land carries ×
 the year's feed after the year; the grass's food rising with herders alone more than care_max^0.25.
+**Measured** (77c64ff, main 9d09ce7 merged; e45bc3b after it only zeroes a kind's head where a subtraction's rounding
+left −1e-44; plausibility generated seeds 1 and 4, 100 years; Earth seed 1, 60 years; "P1c" is
+production on as it stands (`production_crops_on`), "herds" `production_herds_on`, "+hands" `production_herds_hands_on`;
+`*` out of range):
+
+| row | gen off | gen P1c | gen herds | gen +hands | Earth off | Earth P1c | Earth herds | Earth +hands | range |
+|---|---|---|---|---|---|---|---|---|---|
+| rows ok / out of range | 164 / 77 | 171 / 85 | 169 / 83 | 167 / 85 | 152 / 86 | 157 / 96 | 157 / 95 | 159 / 94 | |
+| famine after / before | 0.31 | 0.51 | 0.36 | 0.32 | 0.22 | 0.28 | 0.29 | 0.33 | 0–0.6 |
+| famine mortality | 0.079 | 0.108* | 0.113* | 0.108* | 0.104* | 0.109* | 0.120* | 0.114* | 0.05–0.1 |
+| famine share of years before / after | 0.060 / 0.014 | 0.082 / 0.046 | 0.096 / 0.032 | 0.095 / 0.032 | 0.099 / 0.021 | 0.130 / 0.036 | 0.138 / 0.040 | 0.129 / 0.043 | |
+| growth before the pandemic | −1.8% | −3.3%* | −4.5%* | −4.3%* | −8.7%* | −10.8%* | −12.0%* | −10.6%* | −2–3% |
+| real wage 25 years after | 1.69 | 1.29* | 1.21* | 1.17* | 1.80 | 1.46* | 1.33* | 1.25* | 1.5–2 |
+| arable 60 years after | 0.83 | 0.71 | 0.67* | 0.67* | – | – | – | – | 0.7–0.9 |
+| a short crop after a short one | – | 0.14 | 0.15 | 0.16 | – | 0.10 | 0.12 | 0.15 | 0.05–0.35 |
+| price rise, a poor year | 0.005* | 0.06* | 0.04* | 0.05* | 0.19* | 0.28* | 0.33* | 0.31* | 0.5–1 |
+
+The land after the pandemic (generated, seed 1, +hands against P1c): the arable falls to 0.55 of 1337's by 1437 against
+0.64 (England's 7.64 M acres of 1450 against 11.52 M of 1300 is 0.66, and 0.67 in 1420, about 70 years after:
+Broadberry et al. 2010 T1 [R]; the row's range 0.7–0.9 at 60 years sits above it); the grass's food holds at 3.1–3.3 M
+rations a year against 3.65 M in 1337, where P1c's falls to 0.5 M; livestock units a head go from 1.01 to 2.02 (England
+1.24 to about 2.2, 1300 to 1450: T1 and T4 [R, calc]). The herd is the bad year's store: the famine years after the
+pandemic fall from 0.046 of province-years to 0.032 and famine after against before from 0.51 to 0.32 (Earth 0.28 to
+0.33, still within 0–0.6, where its share of famine years before falls). Before the pandemic the herds make it worse:
+the store is spent in the crowded years and the teams with it (customary days ×1.07 for the draught by 1347), and
+a short crop is followed by another a little more often (0.16 against 0.14; Bekar's 0.2–0.3).
+**The wage, decomposed** (`production --wage-terms 1 --years 45`, ratios years 22–28 after against before; seeds 1 / 4):
+
+| term | P1c | +hands |
+|---|---|---|
+| real wage W | 1.31 / 1.28 | 1.19 / 1.15 |
+| land hands a head | 0.90 / 0.90 | 0.95 / 0.95 |
+| food a land hand | 1.49 / 1.48 | 1.47 / 1.45 |
+| a ration's worth | 0.81 / 0.79 | 0.78 / 0.77 |
+| other hands a head | 1.21 / 1.22 | 1.12 / 1.11 |
+| an other hand's baskets | 1.26 / 1.26 | 1.19 / 1.17 |
+| crop days against custom | 0.54 / 0.54 | 0.51 / 0.50 |
+| customary rent a holding | 0.63 / 0.63 | 0.66 / 0.66 |
+
+The land's food a head is higher with the herds (0.95 × 1.47 = 1.39 against 1.34), but the herders stay on the land
+(the herd keeps their food up, where P1c's grass emptied), fewer go to other work, whose demand follows the wage
+(wages' Engel term), and the ration is worth less. The cure is the price of grain (part 2: demand beyond bread, fodder
+among it) and a market for hired days, not the herd.
+**What P5a reads and writes of other systems' state:**
+
+| state | read / write | step | cadence |
+|---|---|---|---|
+| settlement `Pasture`, `Pasture0`, the crop classes' arable | read | what the land carries, the draught need, the grass rent | each harvest; settlement's yearly conversion; the land factor (monthly) |
+| jobs' herding and crop slots, filled | read | the herders' days, hence care (P1b's path) | monthly, each harvest |
+| province `HarvestFactor` | read | the year's feed | each province's harvest |
+| province `Food` | write: the meat above the normal offtake | `HerdsYear` | each harvest |
+| harvest's famine eating (`ConsumeFood`) | returns the rations eaten; the caller adds them | `EatHerds` | monthly, in famine |
+| `FoodAcct` Slaughtered, SlaughterEaten, Eaten, HerdBorn, HerdKilled | write (counting only) | year, famine, murrain | yearly, monthly |
+| markets' wool price; harvest's grain price at the running ration | read | the base at the start; the grass rent; P1d's herding return | start, yearly |
+| map neighbours, sea, the province's goods; data's crops records | read | the kinds held (cached) | start |
+| wealth `Holdings` | read | `BeastsOfBand` (a read-out, CLI) | on demand |
+| jobs' `SlotValue` and markets' supply read `Beasts`, `Beasts0` | read by them | `HerdGoodsFactor` | monthly |
+| the crop classes' customary days (`DraughtDays`) | write (production's own class) | `CropYear` | every crop year |
 
 ### P2 — Soil as a state, switch `production_soil`
 
