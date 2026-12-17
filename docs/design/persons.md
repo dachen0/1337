@@ -1,0 +1,555 @@
+# Persons: what a person brings (aptitude, knowledge, ties)
+
+Design for PLAN.md §5.12 (pillars 4, 7 and 8). Status: design, not built.
+- Research: `docs/research/persons_and_networks.md` (cited **P§n**); `docs/research/structure_and_agency.md` (**R§n**).
+- Replaces: the three inborn skills of `characters.md` (governance, leadership, statecraft) and the parts of traits that
+  stand for ability (`quick`, `slow`, `shrewd`, `trusting` as skill shifts).
+- Builds on: `characters.md` (the family record and the yearly birthday event), `structures.md` §5 (personalness π),
+  `court.md` (person or body, office and instructions, report, commitment), `state.md` §2 and §5 (great offices,
+  ministers), `orders_news.md` (news, a commander's judgement, lieutenants), `succession_wars.md` (claims, the lords'
+  choice, regencies), `culture.md` (languages), `technique.md` on `agent/technique` (practice depth), `battles.md`
+  (commanders), `church.md` (prelates), `bureaucracy.md` (great offices, examinations), `hordes_households.md`
+  (households and cohorts), `realm.md` (lords' memories and kinship).
+
+## Decisions in one table
+
+| # | Decision | Main evidence |
+|---|---|---|
+| 1 | **No "IQ" and "EQ" as two numbers.** One hidden **aptitude**, acting only on how fast a person learns and, a little, on the noise of his judgments. What "EQ" is used for is split between **temperament** (the existing traits, which colour choices) and **acquaintance** (a property of a tie: you read well the people you know). | P§1: general ability predicts performance mostly by way of the knowledge it helps acquire; emotional intelligence as one broad score either is narrow (ability tests) or restates personality (self-report); accuracy in judging a person rises with acquaintance (P§3.1). |
+| 2 | **Knowledge by field**: four dense fields (war, law, accounts, letters) and two sparse lists (languages, places). Each is read by at least one system. Gained by doing, at a rate set by aptitude, toward the depth of practice where it is done; fades without use; moves with the person. | P§2: expertise is domain specific and learned by practice in a setting; P§2.5: how the period trained its lawyers, clerks, soldiers and merchants; P§4.3: formal schooling alone is weak evidence. |
+| 3 | **Ties as facts, not opinions.** A tie stores its basis, since when, last contact, favours each way and promises kept and broken (court.md's commitments). Kin, homage, office and debt are read from the systems that own them, never copied. | P§3: power lay in position between families, patrons, brokers and clients; ties had a basis and a history; kin ties are cheap to keep, others need contact. |
+| 4 | **Visibility.** Aptitude is never shown. Knowledge is shown as the record it comes from. Reputation is another court's estimate, derived from what that court has heard, with a source and an age, and it may be wrong. | P§4.1: outcomes over a whole tenure reveal little about a leader (93.5% indistinguishable from zero). |
+| 5 | **The weight of a person stays a variable.** Every person term acts inside a decision (an error, a delay, a cost, who is asked or offered), and wherever it reaches the realm it is multiplied by π of its function (`structures.md` §5). No person term touches output, peasants' satisfaction, or armies he does not lead. | R§1; P§4.2: capable monarchs acted through choices (which wars, which servants, which reforms), and only where rule was unconstrained. |
+
+Where this departs from PLAN.md §5.12, plainly:
+- §5.12 proposed **two aptitudes**, "reasoning" and "reading people". The evidence supports one. A broad inborn
+  "reading people" score is the contested "EQ" under another name (P§1.4); what made a courtier good at reading a
+  particular lord was knowing him and his house (P§3.1), which the ties carry. A small temperament term (`shrewd`,
+  `trusting`) is kept, and it acts only on that reading.
+- The owner's "IQ" survives in a narrower role than an IQ number suggests: it speeds learning and slightly steadies
+  judgment; it is never a bonus to anything a realm produces. Under institutional rule it hardly matters at all
+  (π), and under personal rule it matters mostly through what the person has learned and whom he trusts.
+- §5.12's field list is cut: "sieges and works", "the sea", "estates and husbandry" and "trade" go (below, §2.1, why);
+  "knowledge of courts" is derived from places and ties instead of stored.
+
+## Goal
+
+A person's effect on events comes from three things a historian can name: **what he knows** (and where he learned it),
+**whom he knows** (and what they owe each other), and **his temperament**. A fourth, his native wit, changes how fast
+the first grows. All four are bounded by the position he holds and by how personal the rule is.
+
+The design must answer, for any decision a person takes part in: who is asked (ties, office), what he has heard
+(ties, reports), how well he judges it (knowledge of the field and the place, a little aptitude), and what he wants
+(interests, kin, temperament). That is PLAN.md §0's test.
+
+## 1. Aptitude
+
+### 1.1 What the evidence allows (P§1)
+
+- General ability is real, broad and stable in adults, partly inherited and partly made by environment and schooling
+  (P§1.1). It predicts performance at work, but most of the path runs through the job knowledge it lets a person
+  acquire, and its measured validity has been revised downward (P§1.2).
+- Intelligence and leadership correlate modestly, and less with objective effectiveness than with how leaders are
+  perceived (P§1.3).
+- "Emotional intelligence": an ability version measures a narrow skill with small incremental validity; mixed and
+  self-report versions overlap heavily with personality (P§1.4). Personality is moderately heritable and stable in
+  adulthood, and it is what most uses of "EQ" describe (P§1.5).
+- The one historical study with causal identification (P§4.2) finds that inborn differences in monarchs' ability
+  moved outcomes where rule was personal, mostly through cognitive ability, via choices, and not where rule was
+  constrained.
+
+### 1.2 Model
+
+`Aptitude` *a* is one hidden number per person, a z-score (mean 0, SD 1 in the general elite population), set at
+birth and never changed afterwards.
+
+**Generation.**
+- *a* = *b* × (midparent − mean) + residual, *b* = `aptitude_heritability` (0.45 [P§1.1: parent–offspring regression
+  on adult general ability; to confirm]), residual SD √(1 − b²/2) so that the population SD stays 1 [calc].
+  A spouse from an untracked family has *a* drawn at mean 0.
+- **Inbreeding.** *a* −= `inbreeding_per_point` × I, with I the coefficient of inbreeding in percent computed from the
+  family record (first cousins 6.25, uncle and niece 12.5) to `inbreeding_generations` (5) generations. Default 0.06 a
+  point, so first cousins' children lose about 0.38 SD, between Joshi et al.'s 0.3 SD for measured ability and
+  Ottinger and Voigtländer's 0.45 for monarchs' rated ability (P§4.2) [calc]. The game already keeps pedigrees; this
+  is the only causal, measured route from birth to ability that the period evidence gives.
+- The congenital traits `quick` and `slow` become tails of *a* at generation (they are drawn as now and add ±1.5 to
+  *a*) and stop being stored traits; what contemporaries saw is shown as reputation (§4).
+
+**Where aptitude acts (only here):**
+1. **Rate of learning.** Every field grows at rate × (1 + λ·*a*), *a* clamped to ±2.5, λ = `aptitude_learning` (0.25
+   [calc from the path coefficients in P§1.2; to confirm]). A person 1 SD above the mean reaches the same level in
+   about a fifth less time.
+2. **Noise of a judgment.** Wherever a system draws a person's estimate (odds of a battle, receipts of a tax, another
+   court's minimum terms), its spread is × (1 − μ·*a*), μ = `aptitude_judgment` (0.08). Knowledge of the field and the
+   place moves the same spread by a factor of up to 3 (§2.4). So a clever man who does not know the matter judges it
+   badly, as the evidence on job knowledge says (P§1.2).
+
+Aptitude never enters revenue, loyalty, morale, combat, building cost, satisfaction or any modifier.
+
+### 1.3 Temperament (the existing traits)
+
+Traits stay as they are in data, with their personality weights (ambition, greed, honour, piety), and act only on
+choices: the officer's colouring of a decision (`BusinessOfficers.Colour`), the crown AI's weights (±25%·π,
+`structures.md` §AI), a commander's attack threshold (`rash`, `cautious`, `bold`, `timid`), the lords' view of the fit
+(`RealmLoyalty`). Their realm-wide modifiers go, as `structures.md`'s migration already plans.
+
+`shrewd` and `trusting` lose their skill shifts and keep one effect: the spread of the holder's estimate of what
+another party wants or will accept is ×0.85 (shrewd) or ×1.2 (trusting) [estimate]. That is the residue of "reading
+people" the evidence supports as an individual difference (P§1.4), and it is small beside acquaintance (§3.6).
+
+## 2. Knowledge
+
+### 2.1 Fields
+
+| Field | What it covers | How the period learned it (P§2.5) | Read by |
+|---|---|---|---|
+| `war` | Command in the field and at sieges: choosing ground and time, reading the enemy's numbers, keeping a host fed and together on the march. Not the gunners' or engineers' craft, which is practice depth (`technique.md`). | Page and squire in a lord's household, campaigns, garrison commands | battles (judgement of the odds, preparation, rout; `battles.md` "Commanders"), orders and news (a commander's σ), AI commander choice, claims ("Proven leader", from the record) |
+| `law` | Civil, canon and customary law; procedure; drafting | University law faculties, inns of court, chancery and court service | the chancellor's and envoys' drafting and checking of terms (court steps 3–5), justice (the great justice office), titles and claims (pleading a claim), the church (prelates) |
+| `accounts` | Household, estate and treasury accounts; credit | Household office (wardrobe, stewardship), exchequer and chamber service, merchant apprenticeship and the abacus school, running an estate | the treasurer's forecasts and proposals (court step 2; `state.md` "the treasurer proposes … skill widens his list"), finance (the lenders' view of the governing hand), crown collection (`structures.md` §5 governance channel, until `state.md`'s audits replace it) |
+| `letters` | Reading and writing the chancery's and the learned tongue; doctrine and rhetoric | Grammar and cathedral schools, university arts, the church, madrasas, examinations | whether a ruler reads his reports himself or through a secretary (§3.7), eligibility for the chancellor's office and for embassies, the church (prelates), bureaucracy (great offices where examinations rule) |
+
+Sparse lists:
+- **Languages**: (language, level 0..1), at most 4. Mother tongue at 1; the court's language and a nurse's or
+  household's tongue from upbringing; others from residence; learned languages (Latin, Church Slavonic, classical
+  Arabic, Persian as a court language; `culture.md` decision 3) from schooling. Read by envoys (an interpreter costs days
+  and adds error), by `culture.md` §6 (the ruler's and the court's tongue), and in a contest only as a tilt between
+  candidates when something else has split the lords (culture.md's rule that language alone never raises unrest).
+- **Places**: (region, level 0..1), at most 6. Years lived, governed or campaigned in a region: its holders, routes and
+  customs. Read by the commander's judgement and route choice there, the choice of governors and lieutenants
+  (`orders_news.md`), a councillor's advice about that region (court step 2), and an envoy at a court seated there.
+- **Courts** are not stored. Knowledge of a court = place knowledge of its seat's region, plus acquaintances at that
+  court through ties (§3). That avoids two records of the same thing.
+
+Cut from §5.12, with reasons:
+- *Sieges and works*: in the period the siege craft belonged to master gunners, miners and engineers, hired as
+  practitioners; it is practice depth in `technique.md`. A commander's part (whether to besiege, when to assault) is
+  `war`.
+- *The sea*: no system has a person commanding at sea (the sea build left "commanders in naval battle" for later;
+  `REGISTRY.md`), and `ventures.md` carries route knowledge in pilots as bodies. Add the field when fleets get
+  commanders (open question 3).
+- *Estates and husbandry*: the part that touches the crown is accounting (`accounts`); the farming practice is depth
+  (`husbandry` in `technique.md`) carried by stewards and peasants, not by tracked lords.
+- *Trade*: no tracked person trades in the game (creditors and merchant bodies are bodies). A merchant councillor's
+  competence is `accounts` plus places.
+
+### 2.2 Units
+
+Each dense field stores a level **L** in units of practice depth: 1 is an accomplished practitioner of what was
+commonly practised in 1337 (`technique.md`'s reference depth 1). Systems read **competence c = L / D_use**, where D_use is
+the depth of the practice in the setting where the knowledge is used (the paymaster's arms practice for a commander;
+the realm's administration for a treasurer). With know-how off, D = 1 everywhere and c = L.
+
+Storing L against the practice, not against the person, makes knowledge age correctly: a commander who learned war
+before the bastion and the field gun keeps his L while D rises around him, and his c falls. It also caps learning by
+what was there to learn: nobody learns gunnery where no one casts guns (PLAN.md §5.7).
+
+### 2.3 Gain and loss (yearly, on the birthday event)
+
+No new event: `CharacterYearly` already visits every living character once a year.
+
+ΔL = r_f · (1 + λ·a) · u · max(0, D_learn − L) − δ_f · (1 − u) · max(0, L − F·L_peak)
+
+- u (0..1): the share of the past year spent using the field, read from the **career record** (§2.5): an office's
+  field mix, months on campaign, schooling, residence.
+- D_learn: the depth of the practice where the year was spent: the place's depth for the field's practice
+  (`war` → arms and drill, `law` → the justice institution's depth, `accounts` → book-keeping and credit or
+  administration, whichever is deeper, `letters` → letters and learning), or 1 with know-how off. Teachers can only
+  teach what they know.
+- r_f = 1/τ_f, with τ_f the years of full use that take a novice to 63% of D: `war` 6, `law` 6, `accounts` 4,
+  `letters` 5 [from the period's training lengths, P§2.5; to confirm]. Full-time from age 7 to 21 (a page and squire),
+  `war` reaches 1 − e^(−14/6) ≈ 0.90 [calc].
+- Forgetting: δ_f = 0.05 a year of disuse, down to a floor F = 0.5 of the peak (deep learning leaves a floor; P§2.4)
+  [to confirm against the skill-decay meta-analysis].
+- Languages: +0.25 a year of residence among speakers (×(1 + λ·a)), −0.03 a year unused down to 0.5 of the peak
+  [estimate]. Places: +0.2 a year resident or governing, +0.1 a campaign season, −0.05 a year absent, floor 0.3 of peak
+  [estimate].
+
+### 2.4 How competence enters a judgment
+
+Every estimate a person forms is drawn with spread
+
+σ = σ0_kind × (1 − 0.65·min(1, c_field)) × (1 − 0.35·min(1, ℓ_place)) × (1 − μ·a) × trait factor + staleness
+
+σ0_kind is per kind of estimate (the odds of a battle, receipts of a tax, the other side's minimum, a claim's
+strength) and is set by the system that owns the estimate. At full knowledge of field and place, σ is about a quarter
+of a novice's [calc: 0.35 × 0.65]; aptitude moves it by 8% a SD. Staleness is the age of the reports the estimate
+uses (`orders_news.md`, court step "Report"). Draws come from a hash of (day, person, subject) as news spreads do,
+never from the simulation RNG, so reading an estimate cannot change the state (`court.md` "Put two opinions on one
+offer").
+
+### 2.5 The career record
+
+A short append-only list per person of **spells**: {kind, realm, place, start, end, how it ended}. Kinds: upbringing
+(host), school, office (which), command (army), campaign (battle or siege present), embassy (to which court), regency,
+reign, residence change, captivity. How it ended: served out, dismissed, died, defected, captured, won, lost.
+
+The record is what the court knows of a person and what knowledge is computed from. It is also the visible part of a
+person (§4). Spells are appended by events the simulation already has: `AssignCommanderCmd` and AI assignment, battles
+and sieges, `OfficeHolder` changes (today derived; later `AppointCmd`), regency start and end, succession, an heir's
+move abroad, marriage into another realm, a church entry at 12.
+
+### 2.6 Carried between places
+
+Knowledge belongs to the person and goes where he goes: an heir raised abroad brings that court's language, letters
+and places; a bride brings her languages and her family's court (P§2.5, P§3.8). Tracked persons do not raise a
+place's practice depth: practices live in many untracked practitioners (`technique.md`'s masters are parties of
+them), and one noble's learning is not a workshop.
+
+## 3. Ties
+
+### 3.1 What the evidence says (P§3)
+
+- Power in the period lay in position between families as much as in any person: the Medici married into patrician
+  houses and did business with new men who were not connected to each other (P§3.2); French patrons worked through
+  brokers who traded access (P§3.3); English magnates kept affinities of indentured and fee'd men whose loyalty
+  followed the house only as long as the house could deliver (P§3.4).
+- Ties had a basis (kin, marriage, service, office, credit, shared campaign, godparenthood), a history of favours and
+  broken promises, and a cost of upkeep that differs by basis: kin cheap, others needing contact (P§3.1).
+- Sizes: a person's ties to other members of the tracked elite were tens, not hundreds; retinues of hundreds were
+  mostly men below the tracked elite (P§3.10).
+
+### 3.2 Nodes
+
+A node is a **person** (a character id) or a **body** (kind, id): a realm's council, an assembly, a town, an office
+body (`state.md` §2.1), a corps (`hordes_households.md`), a lender. Bodies have no ties among themselves here; their
+relations are their own systems'.
+
+### 3.3 Kinds
+
+Read from the systems that own them, never stored here:
+- blood kin and in-laws (the family record; `characters.md`), house membership, house memories (`succession_wars.md`
+  `House.Memory`);
+- homage and lordship (`titles.md`, `realm.md`), office (`state.md`), a loan (finance), a grant's memory (`LordMemory`).
+
+Stored, because nothing else records them:
+
+| Kind | Meaning | Formed by | Lapses |
+|---|---|---|---|
+| `Upbringing` | A was raised in B's household or was B's ward | placement at 7–16 (§6.1); a regency over a minor | never while both live |
+| `Companion` | raised, schooled or served as pages together | same host or school in the same years | 20 years without contact |
+| `Service` | A serves B: retainer, client, household officer, indenture for life or term | appointment to a household or great office; a lord's retaining (later, with affinities) | end of term, death (then §3.5), defection |
+| `Patron` | B owes A an office, grant, pardon or marriage obtained through A's word | appointment with a voucher (§3.7); a grant on a councillor's petition | 10 years without renewal |
+| `Comrade` | fought in the same battle or siege on the same side | battle and siege resolution | 15 years without contact |
+| `Godparent` | spiritual kinship (where the religion has it) | a birth in a tracked house: the parents choose (§3.4) | never while both live |
+| `Acquaintance` | met at a court or on an embassy | a year's residence at the same court; an embassy | 5 years without contact |
+| `Enmity` | a named wrong: kin killed, lands taken, a promise broken to his loss | battle death of kin by the other's side; confiscation; a broken commitment with injury | its weight halves every 30 years, as `House.Memory` |
+
+### 3.4 What a tie stores
+
+`TieRecord { A, B, Kind, Since, LastContact, FavoursAB, FavoursBA, Kept, Broken, LastCommitment, Inherited }`
+
+- Favours: count of favours done each way (an office, a grant, a loan, a vote, a ransom paid), not a value in gold.
+- Kept and Broken: promises between A and B that `court.md`'s commitment record has closed as performed or breached;
+  `LastCommitment` is the id of the most recent, so a tooltip can name it.
+- No opinion, trust or "relation" number is stored. Decisions compute named terms from these facts (§3.7), which keeps
+  the working rule against composite scores standing in for causes.
+
+Godparents: parents pick from their ties by rank, favouring a patron or a higher-ranked kinsman (P§3.7). Where the
+religion has no godparenthood (`ReligionDef` flag), none.
+
+### 3.5 Contact, decay, death and inheritance
+
+- **Contact** refreshes `LastContact`: a year at the same court (counted on the birthday), a campaign together, an
+  embassy between their courts, a favour, a marriage between their houses.
+- **Decay** is by kind (the table); kin is never stored, so never decays; friendships cost upkeep, kin does not (P§3.1).
+- **Death.** Ties of the dead are removed. A dead patron's or lord's `Service` and `Patron` ties pass to the heir of his
+  house or office with `Inherited` set and favours halved, and lapse after 5 years unless the heir renews them by a
+  favour: an affinity followed the house only while the heir could deliver (P§3.4; `structures.md` §5: retainers'
+  loyalty moves 30% toward neutral at a lord's death).
+- **Caps.** At most 32 stored ties a person (48 for rulers and great-office holders). Over the cap, the tie with the
+  oldest `LastContact` among the weakest kinds (`Acquaintance`, then `Comrade`, then `Companion`) is dropped. Caps are
+  set well above the tens of elite ties the research finds (P§3.10), so that they bind only in a few courts.
+
+### 3.6 Acquaintance and reading a person
+
+The spread of A's estimate of what B wants or will accept (court steps 3–4; succession's lords' choice when A guesses
+B's side) is ×(1 − 0.5·k), with k = 1 for kin in the same household, 0.8 for `Upbringing`, `Companion` and `Service`,
+0.6 for `Comrade`, 0.4 for `Acquaintance`, 0 for strangers, times min(1, years of contact / 5) [estimate; shape from
+P§3.1]. Temperament (`shrewd`, `trusting`) multiplies it as in §1.3. Aptitude does not enter.
+
+### 3.7 What ties decide
+
+- **Who hears what, how soon.** `orders_news.md` gives own reports f = 1 and foreign news f = 1.25. A court hears news
+  from a place at the own rate if one of its members has a stored or kin tie to a person at the origin (a holder, an
+  officer, a commander), at the foreign rate otherwise, and only as rumour (f = 2, `orders_news.md` v2's wrong-first
+  reports) if no tie and no treaty or trade link reaches it [estimate]. The member hears first and passes it on with
+  the delay and the colouring of `court.md` step 3 ("omit a rival's bid from a report they control"). A ruler with
+  `letters` below 0.3 reads through his secretary, who is then such a member for every written report.
+- **Who is offered an office.** `AppointCmd` (state.md) and the AI's choice list as candidates the eligible persons
+  within two steps of the ruler: kin, court residents, his `Service`, `Companion` and `Comrade` ties, and the clients
+  of his councillors; anyone who petitions. A candidate who is not the ruler's own tie needs a **voucher**: a councillor
+  with a tie to him. The appointment adds `Patron` (voucher → appointee) and records the recommendation as a promise on
+  the voucher's tie to the ruler, so the appointee's defection, default or disgrace becomes a broken promise of the
+  voucher's (P§3.2: letters of recommendation staked the writer's standing). The AI orders candidates by the field's
+  recorded competence, then by ties to the ruler, then by rank, then by id.
+- **Who vouches.** A person vouches when his tie to the candidate is `Service`, `Upbringing`, kin or `Patron` (as
+  patron) and his own standing with the ruler (kept minus broken) is not negative.
+- **Who backs a claimant** (`succession_wars.md`, the lords' choice) gains named terms: "Served with him" (`Comrade`),
+  "Raised with him" (`Companion`, `Upbringing`), "His man" (`Service`), "His line made us" (`Patron` from his house),
+  "He broke his word to us" (Broken > 0), "Blood between us" (`Enmity`), beside the kinship terms already there.
+- **Lords' loyalty** (`RealmLoyalty`). The ruler's statecraft term ("The king's handling", 6·π·z × presence) is
+  replaced by the same named tie terms between the ruler and the lord's head, plus "Our man at court" (a councillor
+  with a `Service` or `Patron` tie to the lord) and "The king keeps his word" (kept and broken commitments between
+  them), each × π (general) and the existing presence factor.
+
+## 4. What is visible (pillar 4)
+
+- **Aptitude**: never shown, also not as a band. The observer view and debug console show it.
+- **Knowledge**: shown as the record it comes from ("At the exchequer 1351–58; treasurer of the household 1360–63")
+  and a band ("knows accounts well"), with the tooltip naming the spells that made it.
+- **Reputation** in a field is a court's estimate of a person's competence, derived on demand, never stored:
+  a prior by rank and upbringing, updated by the outcomes that court has heard of (battles won and lost and at what
+  odds, accounts closed or in arrears, missions concluded or failed, offices ended in dismissal), each weighted by
+  how informative it is, with a spread that narrows slowly (P§4.1). The tooltip names the source of each item and the
+  date the court heard it. Two courts can hold different reputations of one man, and both can be wrong.
+- **Ties**: the player sees the ties of persons at his court and, for others, the ties his court could know of (kin,
+  public offices, and ties formed at events his court heard about).
+- **Labels contemporaries used** ("the Simple", "quick-witted") come from reputation, not from a stored trait.
+
+## 5. The weight of a person, composed (pillar 8)
+
+Each person term is one of: an error in a judgment (§2.4, §3.6), a delay (an officer's time to decide, an envoy's
+interpreter), a cost (a voucher's stake, an interpreter's pay), or a change in who is asked, offered, heard or
+backed (§3.7). Where it reaches the realm's accounts, the existing channel carries it × π of that function
+(`structures.md` §5, `state.md` §5). The worked examples use π, m and the governance channel as `state.md` defines
+them; competence is mapped to the old z by z = (c − 0.5) / 0.25 so that the calibrated coefficients carry over [calc].
+
+**A. A gifted king who never learned accounts, and no treasurer he trusts.** *a* = +2 (one king in fifty); raised in a
+lord's household and on campaign: `war` 0.9, `accounts` 0.1, `letters` 0.4. Personal rule, π_rev = 0.8; administration
+A = 0.2, so a minister's weight m = 0.3 + 0.5·0.2 = 0.4. His treasurer is a campaign comrade (`accounts` 0.2).
+- The governing hand's accounts: c = 0.6·0.1 + 0.4·0.2 = 0.14 → z = −1.4 → crown collection ×(1 + 0.06·0.8·(−1.4)) =
+  ×0.93 [calc].
+- His forecast of next quarter's receipts: σ = σ0 × (1 − 0.65·0.14) × (1 − 0.08·2) = 0.76·σ0; with σ0 = 40% of the
+  receipts [estimate], about ±30%. On the court's opening example (8 free, 12 due) he signs the direct collection that
+  leaves him short 2, and defaults.
+- His aptitude shows in what he can still do: three years at the exchequer (u = 0.5) take his `accounts` from 0.1 to
+  1 − 0.9·(1 − 0.2·1.5·0.5)³ ≈ 0.45, where an average king would reach 0.34 [calc]. Or he can take a treasurer vouched
+  for by his chancellor, at the cost of a `Patron` tie that makes the chancellor's client his treasurer.
+
+**B. An ordinary heir to a working exchequer and his father's clients.** *a* = 0; raised at court: `accounts` 0.3,
+`letters` 0.7. Administration A = 0.5 with an assembly that does not hold the purse: π_rev = (1 − 0.25)(1 − 0.25) ≈
+0.56; m = 0.55. His father's treasurer stays (`accounts` 0.9; his `Service` tie passes to the son, inherited).
+- c = 0.45·0.3 + 0.55·0.9 = 0.63 → z = +0.5 → collection ×1.017 [calc]. Forecasts come from the treasurer: σ = (1 −
+  0.65·0.9)·σ0 ≈ 0.42·σ0.
+- The lords his father retained keep "His man" and "The king keeps his word" terms toward the son, with favours
+  halved, for five years; the son keeps them by renewing a favour each.
+- Result: he does better than A in money and in loyalty, with no talent at all, because of position and inheritance.
+
+**C. A brilliant commander with unpaid troops.** *a* = +2, `war` 1.0, places 0.8 in the theatre. His army is three
+months in arrears.
+- Judgement: σ of the odds = σ0 × (1 − 0.65) × (1 − 0.35·0.8) × (1 − 0.16) ≈ 0.21·σ0: he reads the odds well [calc].
+- In battle his terms (Prepared, rout, small combat) are capped so that a top commander adds +20–25 pp at even odds
+  (`structures.md` §5 targets, R§1.4).
+- But unpaid companies desert and plunder (`armies.md`), contingents go home at the end of their term, and morale and
+  cohesion fall. If arrears cost him a third of his men, the numbers term alone outweighs his skill (R§1.4; `battles.md`).
+- The judgement is what is left: he sees the poor odds and declines battle, or retreats to where he can be paid. That
+  is the period's most valuable use of a good commander (P§4.2: capable rulers fought fewer wars and won more of those
+  they fought).
+
+Calibration that guards against the great man coming back (§12): the regression of reign outcomes on aptitude alone
+must stay below the regression on recorded competence, and both must vanish as π falls.
+
+## 6. Decisions with costs
+
+### 6.1 Upbringing
+
+`PlaceWardCmd(child, host)` between 7 and 16, for children of the ruling house and of lords' heads (the AI decides for
+everyone else by realm custom in data):
+
+| Host | Fields and lists | Ties | Costs and risks |
+|---|---|---|---|
+| Own court (default) | `letters` by the court's literacy, the court's language, places at home | `Companion` with other children at court | none |
+| A lord's household | `war` 0.5, `accounts` 0.1; that lord's region | `Upbringing` to the lord, `Companion` with his sons | the lord gains a hold on the heir; if the lord rebels, the child is a hostage |
+| A foreign court | its language, `letters` by that court's, its places | `Upbringing` to its ruler, `Companion` there | the heir learns another court's ways and tongue; can be kept as a hostage; news from home is foreign news |
+| A school (a university, inn of court, madrasa, or the palace school where the realm has one) | `law` or `letters` at full use; the learned language | `Companion` with the cohort | fees (data); a school must exist within reach (know-how's `university` advance or realm data) |
+| The church | `letters` at full use, `law` (canon) half | `Companion`, `Patron` to the bishop | leaves the succession (as now) |
+| Campaign from 14 | `war` at full use | `Comrade` | the violent hazard of a combatant (`characters.md`) |
+
+### 6.2 Appointments
+
+Great offices (at most eight a realm, `state.md` decision 3) are appointed from the candidate list of §3.7. The preview
+shows each candidate's record and reputation in the office's fields, his ties to the ruler and to the court's factions,
+who vouches, and what the voucher gains. Dismissal records the spell's end and, if the office was held by a voucher's
+client, how it bears on the voucher. Until `AppointCmd` exists, `BusinessOfficers.OfficeHolder` picks by recorded
+competence in the office's fields (stage 2).
+
+Office field mixes for u (data): chancellor `law` 0.5, `letters` 0.5; treasurer `accounts` 1; marshal or constable
+`war` 1; chief minister `accounts` 0.4, `law` 0.3, `letters` 0.3; governor or lieutenant `war` 0.4, `accounts` 0.3,
+`law` 0.3 and his region; envoy `letters` 0.5, `law` 0.5, the court's place and language.
+
+### 6.3 Regencies
+
+The regent's household brings up the minor: the king gets `Upbringing` to the regent and `Companion` with the
+regent's household. At his majority his court is full of the regent's clients, which is how "whoever held the king's
+person mattered more than his wits" (R§4) appears without a rule saying so. The regent's own record grows as if he
+ruled (u by the reign's mix), and the regent's knowledge, not the minor's, enters the governing hand.
+
+## 7. How each system reads persons
+
+| Consumer | Today | New reading | Stage |
+|---|---|---|---|
+| Office holder (`BusinessOfficers.OfficeHolder`, `OfficerDelay`) | best skill at court; delay = max − skill | recorded competence in the office's fields; delay from c; candidates by ties (§3.7) | 2 |
+| Commanders: AI choice (`AssignCommanders`) | best leadership among the ruler's house | rank first (cohesion is authority, `structures.md` §5), then reputation in `war`, then ties | 3 |
+| Commanders in battle (`CommanderBonus`; `battles.md` Prepared, rout, judgement) | leadership points | c_war and places for judgement; c_war for the capped Prepared and rout terms; aptitude only via σ | 3 |
+| Orders and news: commander's σ (`orders_news.md`) | (10 − leadership)/5 | §2.4 with c_war and the place | 3 |
+| Lords' loyalty (`RealmLoyalty`) | statecraft × π × presence | tie terms × π × presence (§3.7) | 4 |
+| Elective choice (`ElectiveScore`) | skills sum (realism); power and statecraft (structures) | power of his house, ties and promises to electors (court commitments), age, reputation (small) | 5 |
+| Claims (`succession_wars.md` "Proven leader") | leadership above 5 | the record: battles commanded and won | 5 |
+| Regency (`PickRegent`, regency terms) | regent's skills | regent's knowledge as the governing hand; upbringing ties (§6.3) | 5 |
+| Crown collection, court cost, lenders' view (`RealmGrip`, `Finance.CourtCost`, `LoanRate`) | ruler's governance | governing hand's c_accounts (ruler and treasurer by m), × π_rev; later `state.md` audits | 6 |
+| Councillors' advice (court step 2) | (being designed) | σ from c_field, places, report age; bias from interests and ties | with court step 2 |
+| Envoys' mandates (court step 3) | (being designed) | σ on the other side's minimum from court knowledge (places + ties), language, `shrewd`/`trusting`; channel through ties | with court step 3 |
+| News (`orders_news.md`) | courier days × f | f by ties (§3.7) | 7 |
+| Church (`church.md`: "Former royal clerk", "Kinsman of Lord X") | design | from the career record and ties | with the church |
+
+## 8. Data
+
+`common/persons/00_persons.json` (merged by top-level key, like `common/characters`), every number with its source:
+- `aptitude`: heritability, inbreeding per point, generations, learning λ, judgment μ, the `quick`/`slow` shift;
+- `fields`: per field τ, δ, floor, the practice its D comes from;
+- `languages`, `places`: gain, loss, floor, list caps;
+- `offices`: field mix per office kind;
+- `upbringing`: hosts with their field uses, ties formed, costs, and customs by realm type and culture (the AI's
+  default placement: a page in a lord's household, a palace school, an examination track, the church);
+- `ties`: per kind the lapse years, the acquaintance factor k, the inheritance rule; caps; the news factors;
+- `judgment`: σ0 per kind of estimate is owned by the consuming system's data, not here.
+
+## 9. State and saves
+
+A side table, so `Characters.cs` changes little: `GameState.Persons`:
+- `PersonRecord { Id, Aptitude, Knowledge[4], Peak[4], Languages[(lang, level, peak)], Places[(region, level, peak)],
+  Career[Spell] }`, sorted by character id, created with the character, kept while the character is kept.
+- `Ties`: a list of `TieRecord` sorted by (A, B, Kind); a per-person index is a cache rebuilt on load.
+- Pruning follows `characters.md`: a pruned character's record and ties go with it.
+- Determinism: all iteration in id order; one RNG stream `persons` for the few rolls (godparent choice among equals,
+  upbringing for the AI); judgment draws from hashes (§2.4).
+- Save size [calc]: 8,600 kept characters × (≈ 60 bytes of fields + a career of ≈ 10 spells × 24 bytes) ≈ 2.6 MB of
+  JSON at most; ties ≈ 3,000 living adults × 10 stored ties ÷ 2 ≈ 15,000 records × 60 bytes ≈ 0.9 MB. Careers of the
+  dead are cut to their last 5 spells when they die.
+- Do not bump `SaveGame.FormatVersion` (the coordinator does at merge).
+
+## 10. UI
+
+- **Character panel**: the record (spells with dates and how they ended), knowledge as bands with the spells behind
+  them, languages, places; ties grouped by kind with since, last contact, favours and promises (each naming the
+  commitment); reputation as our court holds it, with sources and dates. Never aptitude.
+- **Appointment preview** (`AppointCmd`): candidates, record, reputation in the office's fields, ties to the ruler and
+  to factions, voucher and his stake.
+- **Upbringing**: from the heir's line in the character panel, the hosts available with their costs.
+- **Breakdowns**: every term that comes from a person names the person, the tie or the spell ("Served with the king at
+  Sluys, 1340" in a lord's loyalty; "Treasurer's forecast: knows accounts well (exchequer 6 years); reports 3 weeks
+  old" in advice).
+
+## 11. Migration
+
+Each stage ships alone, behind `persons_enabled` and later per-consumer switches, with a paired test. The three skills
+stay until nothing reads them.
+
+0. **Career record and knowledge in shadow.** Append spells from existing events; compute aptitude (from the old skills
+   for existing characters, §11.1), knowledge and places yearly; show them in the character panel beside the skills.
+   Nothing reads them. *Test*: 50 years, seeds 1–2, persons on and off: every part of the state outside `Persons` hashes
+   the same (pin `sim.State.Version`, as `HashUnchangedWithMarketsOff`).
+1. **Ties in shadow.** Form, decay and inherit ties; show them. *Test*: as stage 0; and a test that two runs with the same
+   seed produce byte-identical `Ties`.
+2. **First consumer: who holds an office and how long he takes.** `OfficeHolder` and `OfficerDelay` read recorded
+   competence. *Paired test*: same save, the treasurer's `accounts` set to 0.2 and to 0.9: only the treasurer's delegated
+   business changes (its decision days, its choice where the forecast crosses the threshold), and nothing else in the
+   first 30 days.
+3. **Commanders.** AI choice by rank and reputation; battle terms and judgement from `war`. *Paired test*: the battle
+   replica of the great-man audit, `war` 0.2 against 1.0 at equal aptitude: win chance gains within `structures.md`'s
+   targets (+6–8 pp per SD, top commander +20–25); aptitude +2 against 0 at equal `war`: under 2 pp.
+4. **Lords' loyalty from ties.** *Paired test*: the same king and lord, with and without a `Comrade` tie from a shared
+   battle: only that lord's "Served with the king" term changes, by its π-scaled value; at π 0.1 the change is under one
+   point.
+5. **Succession**: elective score, claims' "Proven leader", regents. *Paired test*: two equal candidates, one with
+   `Service` ties to two electors: the vote shifts only through those electors.
+6. **Ruler channels**: governance → the governing hand's `accounts`; statecraft gone (stage 4); leadership only when
+   commanding (already so in `structures.md`). Remove `Character.Skills`, `SkillDef`, the trait skill shifts and the
+   `skills` block of `00_characters.json`. *Paired test*: swap the treasurer at A = 0.2 and at A = 0.8: the revenue
+   effect is larger at A = 0.8 (m larger) and both are × π_rev.
+7. **Reports along ties, vouching, upbringing as a command.** *Paired test*: the same event, a court with and without a
+   member tied to its origin: only that court's `Known` day changes.
+
+### 11.1 Old saves and the start
+
+- Old saves: aptitude = 0.5 × the mean of the three skills' z [calc: keeps the inborn part, which the old skills mixed
+  with what they stood for]; `war` from leadership, `accounts` from governance (L = 0.1 + 0.1 × (skill − 3), clamped);
+  `law` and `letters` from rank and age; places = home region 0.8; no stored ties (kin is derived).
+- New games: `CharacterGenerator` lives a 60-year prehistory through the real handlers, so spells and ties are formed
+  as in play; placements before the prehistory's start come from the realm's upbringing custom in data.
+
+## 12. Tests and what would show the design wrong
+
+Unit and invariant tests: knowledge stays in [0, D_max]; a person cannot have more than the caps; every stored tie has
+two living ends; ties are sorted; reading an estimate consumes no RNG and leaves the hash unchanged; save and load
+round-trip `Persons`.
+
+The design is wrong if:
+- **The great man comes back.** In headless runs at π ≥ 0.8 the slope of log territory per reign on *aptitude alone*
+  is as large as on recorded competence, or either exceeds 0.18; or at π ≤ 0.3 either exceeds 0.05 (R§1.2,
+  `structures.md` §5).
+- **Knowledge is inert.** Swapping a treasurer with `accounts` 0.9 for one with 0.2 changes nothing measurable at
+  π_rev ≥ 0.5 (receipts, forecasts, defaults on due dates), or swapping commanders changes no battle decision.
+- **Everyone is a master.** More than a third of adult laymen reach c > 0.8 in `war` and in `accounts` at once by
+  40, or knowledge does not depend on upbringing and career (fields too fast, or u too generous).
+- **Reputations are too good.** Observers identify which rulers are able, from outcomes alone, much more often than
+  in P§4.1 (more than one in ten with an error band clear of "ordinary" after one reign).
+- **Ties form a hairball or nothing.** Median stored ties per adult tracked man outside 4–20, or fewer than half of
+  lords' heads with any tie to their ruler beyond kin, after 50 years [estimate from P§3.10; to fix with the research].
+- **Splitting a province** into three changes any tie, record or estimate.
+- **The heir raised abroad** is indistinguishable at 20 from one raised at home (language, places, ties).
+
+## 13. Plausibility rows
+
+| Row | Target | Source |
+|---|---|---|
+| `persons.ruler_slope_personal` | log territory per reign on recorded competence: +0.12 to +0.18 at π ≥ 0.8 | R§1.2; P§4.2 |
+| `persons.ruler_slope_constrained` | under +0.05 at π ≤ 0.3 | R§1.2 |
+| `persons.aptitude_slope_share` | slope on aptitude alone ÷ slope on recorded competence: under 1 | P§4.2 [calc] |
+| `persons.able_rulers_war_starts` | fewer wars started per reign by rulers in the top third of recorded competence at π ≥ 0.8 | P§4.2 (direction only) |
+| `persons.reputation_resolved` | rulers whose reputation band clears "ordinary" after one reign: under 10% | P§4.1 [calc] |
+| `persons.commander_sd` | +6–8 pp of win chance per SD of commander competence at even odds; top 2% +20–25 pp | R§1.4; `structures.md` |
+| `persons.law_per_realm` | tracked persons with `law` ≥ 0.6, per realm and century | P§2.5 (scarcity: tens of new jurists a year for all Germany c. 1400) |
+| `persons.ties_median` | median stored ties per tracked adult man | P§3.10 |
+| `persons.retinue_inherited` | share of a dead lord's `Service` ties still standing 5 years later | P§3.4 |
+
+## 14. Cost
+
+- Yearly: one update per living character on its birthday (≈ 13 character events a day today; the knowledge update
+  adds four fields, two short lists and a career read: under a microsecond each) [calc from `characters.md`'s
+  1.6 µs per event].
+- Ties: formation at events (a battle forms at most k(k − 1)/2 `Comrade` ties for k tracked persons present, k ≤ 10);
+  decay checked on each end's birthday; inheritance at death. About 15,000–40,000 records.
+- News by ties: at an event, scan the stored ties of the persons at the origin (≤ 48 each) to find the courts that hear
+  it at the own rate.
+- Estimates: computed on demand, a handful of multiplications, from hashes.
+- Inbreeding: computed once at birth over 5 generations (≤ 62 ancestors) by the path method.
+
+## 15. Open questions
+
+1. **Lords below the tracked elite.** Affinities and clienteles were mostly made of men the game does not track. Should
+   a lord's retinue and a patron's clientele be a body with a size, a fee bill and a loyalty, tied to its lord as one
+   node? Recommend yes, with the realm's `Lord.Retinue` as its size, when the realm design next changes.
+2. **Women's ties.** Queens and great ladies brokered marriages, offices and pardons; the design gives them the same
+   ties and knowledge, but no system yet lets a woman hold a great office or an embassy. Recommend the same rules as
+   for men, with eligibility set by realm custom in data.
+3. **The sea field.** Add `sea` when fleets get commanders; the cut is for want of a reader, not of evidence.
+4. **Correspondence.** Letters kept ties alive across distance (merchants, kin abroad, envoys). A yearly "contact by
+   letter" for ties between courts with a treaty, trade or marriage link? Recommend yes for kin and `Service`, at half
+   the refresh of residence.
+5. **Bodies' memory.** A town or an assembly remembers a ruler's broken promise. That belongs to `court.md`'s
+   commitment record indexed by party, not to ties; confirm with the court design.
+6. **Personality from the Big Five.** Should traits be re-based on five continuous temperament axes? Not now: the
+   existing traits already act only on choices, and five more numbers would invite composite use.
+
+## Recommended plan changes (for the coordinator; PLAN.md is not edited here)
+
+- §5.12 point 1: replace "Two aptitudes" by "One hidden aptitude, acting only on the rate of learning and, a little,
+  on the noise of judgment; temperament stays in traits; reading a particular person comes from knowing him (ties)."
+- §5.12 point 2: replace the field list by `war`, `law`, `accounts`, `letters`, languages and places; courts derived
+  from places and ties; state that levels are in practice depth so that knowledge ages as practice advances.
+- §5.12 point 3: add "a tie stores facts (basis, since, last contact, favours, promises kept and broken); no opinion
+  score"; "kin, homage, office and debt are read from their own systems".
+- §5.12 "Migration": add "stage 0 records careers, which the game does not yet keep".
+- §5.3: "The three skills are a placeholder" → point to `docs/design/persons.md`.
+- §9 paired tests: add "give a king a comrade, then remove the shared battle: only that lord's term changes".
