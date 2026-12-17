@@ -222,8 +222,9 @@ public class CharacterTests
     public void RulersAndMenOfTheRulingHouseCanCommandOthersCannot()
     {
         var sim = Simulation.NewGame(w.Data, 4);
-        int c = sim.State.Countries.FindIndex(x => !x.Minority && sim.State.Armies.Any(a => a.Owner == x.Id));
-        var army = sim.State.Armies.First(a => a.Owner == c);
+        int c = sim.State.Countries.FindIndex(x => x.Alive && !x.Minority);
+        // Most realms start without a field army now (the start force is what the budget carries): raise one if needed.
+        var army = sim.State.Armies.FirstOrDefault(a => a.Owner == c) ?? sim.CreateArmy(c, sim.State.Countries[c].Capital, 1, 1.0);
         var ruler = sim.RulerOf(c)!;
         ruler.Traits.RemoveAll(t => Trait(sim, t).PreventsCommand);
         Assert.True(sim.Execute(new AssignCommanderCmd(c, army.Id, ruler.Id)).Ok);
