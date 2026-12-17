@@ -821,11 +821,17 @@ The owner's direction of 16 December, in three statements:
   bodies exist as holders and actors.
 - **Every good and service has a price.** Speed comes second: build it, measure it, then optimise.
 
-Today the game does not meet any of the three. Output is valued in gold, incomes are shares of that value and appear
-each month, upkeep and building costs are paid to no one, and only crowns and lenders hold a balance. The first
-version of money (`docs/design/money.md`, built on `agent/money`, not yet merged) already treats coin as a stock of
-silver in each market, filled by mines and emptied by wear and the drain east, with a price level that follows it;
-but treasuries and incomes still sit outside that stock. What follows extends it to the whole economy.
+Today the game does not meet any of the three, and the money account (`docs/reviews/money_account.md`,
+`run --moneyaccount`) measures by how much. For every gold struck from mined silver the code makes about 70 from
+nothing on the generated world and about 120 on Earth: 13 to 14 percent of output every year. Four fifths of it is
+the lords' income from their lands; then the crown's domain revenue, customs, dues, and loans whose lenders are
+never debited. About nine tenths is paid to no one within the year (households, retinues, army pay, patronage,
+administration). The rest piles up: lords' chests grow about eightfold in fifty years and on Earth reach 2.6 times
+all the coin in the markets in thirty, and the chests of fallen realms stay frozen in the state. Only crown
+treasuries, lords' chests and markets hold a balance; pops, the church, towns, lenders, soldiers, builders and
+carriers are named and hold nothing. The first version of money (`docs/design/money.md`) is closed inside the
+markets (its only outside flows are coin struck, worn and drained), but treasuries and chests sit outside it.
+What follows closes the rest.
 
 **One ledger.**
 
@@ -922,8 +928,12 @@ Sources (status in `docs/research/wealth_and_enterprise.md`): Alfani's wealth se
 Roover on banks and bills and Munro on interest and usury were read; Mayhew's coin stock is confirmed through
 Ball's table; Ogilvie on guilds, Hunt on the Florentine companies and Flynn and Giráldez on silver's flow east
 are at second hand; Spufford and Day on the bullion famine are not yet read. Outside Europe most values are
-placeholders, listed in the design's §11. Open: whether the ledger carries gold and silver as two metals (the
-design recommends it, since ratio gaps moved bullion; the evidence is disputed and the money agent reports).
+placeholders, listed in the design's §11. **Two metals** (decided 16 December on both
+agents' recommendation): every balance and transfer names its metal, gold or silver, from the start; prices and
+the money of account stay in silver, and the ratio between them is local. One metal can produce the drain of
+silver east but not the flow of gold west or the ratios' later convergence. Europe's ratio was about 12 to 1
+(Munro); that China's was about half of that in the sixteenth century is at second hand (Flynn and Giráldez), and
+the fourteenth-century ratios for India and China are not verified: they are data, marked as such.
 
 ### 5.15 What output is made of: land, works, hands and technique (owner's direction; research and design to follow)
 
