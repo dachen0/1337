@@ -1,0 +1,314 @@
+using Sim.Data;
+using Sim.State;
+
+namespace Sim.Tests;
+
+/// <summary>Money and bullion (sim/Systems/Money*.cs, docs/design/money.md).</summary>
+[Collection("world")]
+public class MoneyTests
+{
+    readonly WorldFixture w;
+    static GameData? dataNoMoney;
+
+    public MoneyTests(WorldFixture fixture) { w = fixture; }
+
+    GameData DataNoMoney => dataNoMoney ??= GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"money_enabled\": false }"));
+
+    Simulation NewSim(ulong seed = 1, string? scenario = null)
+    {
+        var sim = Simulation.NewGame(w.Data, seed);
+        if (scenario != null) Assert.Null(sim.ApplyMoneyScenario(scenario));
+        return sim;
+    }
+
+    static void Days(Simulation sim, int n) { for (int i = 0; i < n; i++) sim.Tick(); }
+
+    static void NextMonth(Simulation sim)
+    {
+        do sim.Tick(); while (!sim.Date.IsFirstOfMonth);
+    }
+
+    static void Years(Simulation sim, int n)
+    {
+        int target = sim.Date.Year + n;
+        while (sim.Date.Year < target || !sim.Date.IsFirstOfMonth) sim.Tick();
+    }
+
+    static double WorldLevel(Simulation sim)
+    {
+        double y = 0, py = 0;
+        foreach (var mk in sim.State.Money!.Markets) { y += mk.Output; py += mk.Output * mk.Level; }
+        return py / y;
+    }
+
+    static double Need(Simulation sim) =>
+        sim.State.Money!.Markets.Sum(mk => sim.Data.Defines.MoneyMonths * mk.Mu * mk.Output);
+
+    static double Coin(Simulation sim) => sim.State.Money!.Markets.Sum(mk => mk.Coin);
+
+    static Simulation Clone(Simulation sim) => SaveGame.Load(sim.Data, SaveGame.Serialize(sim), out _);
+
+    // ------------------------------------------------------------------ money off
+
+    [Fact]
+    public void HashUnchangedWithMoneyOff()
+    {
+        // Golden hashes of the test world (seed 3) with markets on and money off, taken from the code before money
+        // (main at 216bfcd: the default world there, with wages, assemblies, the climate over time, persons, know-how and armies by source on).
+        var sim = Simulation.NewGame(DataNoMoney, 3);
+        Assert.True(sim.MarketsOn);
+        Assert.False(sim.MoneyOn);
+        Assert.Null(sim.State.Money);
+        sim.State.Version = 5;
+        Assert.Equal("3ABEBE3E7C4838BB", SaveGame.StateHash(sim.State));
+        Days(sim, 400);
+        Assert.Equal("34260EAA8B1F5211", SaveGame.StateHash(sim.State));
+        Assert.Null(sim.State.Money);
+        Assert.DoesNotContain("\"Money\"", SaveGame.Serialize(sim));
+        int c = sim.State.Countries.First(x => x.Alive).Id;
+        Assert.Equal(0, sim.MintIncome(c));
+        Assert.Equal(1, sim.SilverPriceLevel(sim.State.Countries[c].Capital));
+        // No mine can stand without money.
+        var mine = sim.Data.Buildings.All.First(b => b.Id == sim.Data.Defines.MineBuilding);
+        Assert.NotNull(sim.CannotBuild(c, sim.ProvincesOf(c).First(), mine, checkMoney: false));
+        // Nor by a lord in his own lands (before this check lords built some 1,900 mines in 50 years with money off).
+        foreach (var l in sim.State.Realm.Lords.Where(l => l.Alive).Take(20))
+            foreach (int p in sim.HoldingsOf(l.Id))
+                Assert.NotNull(sim.CannotLordBuild(l, p, mine));
+    }
+
+    // ------------------------------------------------------------------ the start
+
+    [Fact]
+    public void StartsAtLevelOneWithIncomesWithinTwoPercent()
+    {
+        var on = NewSim(4);
+        var off = Simulation.NewGame(DataNoMoney, 4);
+        NextMonth(on);
+        NextMonth(off);
+        Assert.True(on.State.Money!.Calibrated);
+        foreach (var mk in on.State.Money.Markets) Assert.InRange(mk.Level, 0.97, 1.03);
+        // Crown incomes as without money, but for the new lines: mint fees and the mining regale (1-3% of income).
+        double mint = on.State.Countries.Where(c => c.Alive).Sum(c => on.MintIncome(c.Id));
+        double a = on.State.Countries.Where(c => c.Alive).Sum(c => c.LastIncome);
+        double b = off.State.Countries.Where(c => c.Alive).Sum(c => c.LastIncome);
+        Assert.InRange((a - mint) / b, 0.98, 1.02);
+        Assert.InRange(mint / a, 0.001, 0.03);
+        // The coin each market holds is what its trade needs.
+        Assert.InRange(Coin(on) / Need(on), 0.97, 1.03);
+    }
+
+    [Fact]
+    public void ClosedWorldKeepsItsLevelForDecades()
+    {
+        // No mines, no bullion in or out, no wear: coin only moves between markets. The world's level then follows
+        // only its trade (Y): P × need / need₀ stays at 1 over each decade, and the coin is exactly conserved. A single
+        // month a little after an output shock misses by the level's lag (money_level_months): on this seed 0.83 to 1.10
+        // at the decade's end with armies by source on or off (main 216bfcd), while the decade's monthly mean stays
+        // within 3.5%. So the mean is checked, not one month.
+        var sim = NewSim(2, "closed");
+        NextMonth(sim);
+        double coin0 = Coin(sim), need0 = Need(sim);
+        for (int decade = 0; decade < 3; decade++)
+        {
+            double sum = 0;
+            int n = 0;
+            for (int month = 0; month < 120; month++) { NextMonth(sim); sum += WorldLevel(sim) * Need(sim) / need0; n++; }
+            Assert.InRange(Coin(sim) / coin0, 0.999, 1.001);
+            Assert.InRange(sum / n, 0.95, 1.05);
+            Assert.Empty(sim.CheckInvariants());
+        }
+    }
+
+    [Fact]
+    public void DoublingCoinDoublesPricesWithinYears()
+    {
+        var sim = NewSim(5, "closed");
+        NextMonth(sim);
+        var mm = sim.State.Money!;
+        foreach (var mk in mm.Markets) { mm.Created += mk.Coin; mk.Coin *= 2; }
+        double need0 = Need(sim);
+        Years(sim, 4);
+        Assert.InRange(WorldLevel(sim) * Need(sim) / need0, 1.8, 2.2);
+        Assert.Empty(sim.CheckInvariants());
+    }
+
+    [Fact]
+    public void DrainWithoutMinesLowersPrices()
+    {
+        var sim = NewSim(6, "nomines");
+        NextMonth(sim);
+        double coin0 = Coin(sim), need0 = Need(sim);
+        Years(sim, 20);
+        Assert.True(sim.State.Money!.Drained > 0);
+        Assert.True(Coin(sim) < 0.85 * coin0, $"coin {Coin(sim) / coin0:P0} of the start");
+        Assert.True(WorldLevel(sim) * Need(sim) / need0 < 0.9);
+        Assert.Empty(sim.CheckInvariants());
+    }
+
+    // ------------------------------------------------------------------ flows
+
+    [Fact]
+    public void CoinIsConservedAndExplained()
+    {
+        var sim = NewSim(7);
+        for (int m = 0; m < 30; m++)
+        {
+            NextMonth(sim);
+            Assert.Empty(sim.CheckInvariants());
+        }
+        var mm = sim.State.Money!;
+        // Trade, the purse, carriage and Gresham move coin without making any.
+        foreach (var k in new[] { CoinFlow.Taxes, CoinFlow.Carried, CoinFlow.Gresham })
+            if (k == CoinFlow.Taxes) Assert.InRange(mm.WorldFlows[(int)CoinFlow.Taxes] + mm.WorldFlows[(int)CoinFlow.Spending], -1e-6, 1e-6);
+            else Assert.InRange(mm.WorldFlows[(int)k], -1e-6, 1e-6);
+        Assert.InRange(mm.WorldFlows[(int)CoinFlow.TradeIn] + mm.WorldFlows[(int)CoinFlow.TradeOut], -1e-6, 1e-6);
+        // The level's causes add up to its log.
+        for (int m = 0; m < mm.Markets.Count; m++)
+            Assert.InRange(sim.LevelCauses(m).Sum(c => c.Log) - Math.Log(mm.Markets[m].Level), -1e-6, 1e-6);
+        int p = sim.State.Countries.First(c => c.Alive).Capital;
+        Assert.StartsWith("Prices here", sim.PriceLevelSentence(p));
+    }
+
+    [Fact]
+    public void MoveCoinCarriesSilverBetweenMarkets()
+    {
+        var sim = NewSim(8);
+        NextMonth(sim);
+        var mm = sim.State.Money!;
+        int a = mm.Markets[0].Town, b = mm.Markets[^1].Town;
+        double ca = mm.Markets[0].Coin, cb = mm.Markets[^1].Coin;
+        double s = sim.MoveCoin(a, b, 1, CoinFlow.Transfers);
+        Assert.True(s > 0);
+        Assert.Equal(ca - s, mm.Markets[0].Coin, 9);
+        Assert.Equal(cb + s, mm.Markets[^1].Coin, 9);
+        NextMonth(sim);
+        Assert.Empty(sim.CheckInvariants());
+    }
+
+    // ------------------------------------------------------------------ mines
+
+    [Fact]
+    public void MinesRunDownAndWaitForDepth()
+    {
+        var sim = NewSim(9);
+        var mm = sim.State.Money!;
+        Assert.NotEmpty(mm.Fields);
+        var f = mm.Fields.FirstOrDefault(x => x.Known);
+        Assert.NotNull(f);
+        Assert.Contains(sim.Data.Defines.MineBuilding, sim.State.Provinces[f!.Province].Buildings);
+        Assert.Null(sim.CannotBuild(sim.State.Provinces[f.Province].Owner, f.Province, sim.Data.Buildings.All.First(b => b.Id == sim.Data.Defines.MineBuilding), checkMoney: false) is { } why && why.Contains("ore") ? why : null);
+        NextMonth(sim);
+        double rich0 = sim.FieldRichness(f);
+        Years(sim, 10);
+        Assert.True(sim.FieldRichness(f) < rich0 || sim.MineManning(f.Province) == 0);
+        // Worked out to the depth the realm reaches: nothing more until deeper ore comes within reach.
+        int owner = sim.State.Provinces[f.Province].Owner;
+        double reach = sim.ReachableOre(f, sim.MiningDepth(owner));
+        f.Extracted = reach;
+        NextMonth(sim);
+        Assert.Equal(0, f.Month);
+        Assert.Equal(reach, f.Extracted);
+        Assert.True(sim.ReachableOre(f, 0.6) > reach && sim.ReachableOre(f, 0.8) > sim.ReachableOre(f, 0.6));
+        // A province without known ore cannot take a mine.
+        int other = Enumerable.Range(0, sim.Map.Count).First(p => !sim.Map.Provinces[p].Sea && sim.State.Provinces[p].Owner >= 0 && sim.FieldAt(p) == null);
+        var mine = sim.Data.Buildings.All.First(b => b.Id == sim.Data.Defines.MineBuilding);
+        Assert.NotNull(sim.CannotBuild(sim.State.Provinces[other].Owner, other, mine, checkMoney: false));
+        // A lord is held to the same rule in his own lands.
+        foreach (var l in sim.State.Realm.Lords.Where(l => l.Alive))
+            foreach (int p in sim.HoldingsOf(l.Id))
+                if (sim.FieldAt(p) is not { Known: true }) Assert.NotNull(sim.CannotLordBuild(l, p, mine));
+    }
+
+    // ------------------------------------------------------------------ bullion beyond the map
+
+    [Fact]
+    public void WestStaysClosedUnlessTheScenarioOpensIt()
+    {
+        var closed = NewSim(10);
+        var open = NewSim(10, "west");
+        Years(closed, 6);
+        Years(open, 6);
+        var w0 = closed.State.Money!.Nodes.First(n => n.Model == "west");
+        var w1 = open.State.Money!.Nodes.First(n => n.Model == "west");
+        Assert.False(w0.Open);
+        Assert.Equal(0, w0.Total);
+        Assert.True(w1.Open && w1.Total > 0);
+        Assert.True(open.State.Money.Landed > 0);
+        Assert.True(Coin(open) > Coin(closed));
+        Assert.Empty(open.CheckInvariants());
+    }
+
+    // ------------------------------------------------------------------ coinage
+
+    [Fact]
+    public void DebasementRaisesPricesAndRepeatsYieldLess()
+    {
+        var sim = NewSim(11);
+        NextMonth(sim);
+        var country = sim.State.Countries.Where(c => c.Alive).OrderByDescending(c => sim.CountryPopulation(c.Id)).First();
+        int c = country.Id;
+        double g1 = sim.SeigniorageNow(c);
+        Assert.True(g1 > 0);
+        double treasury = country.Treasury;
+        Assert.True(sim.Execute(new ChangeCoinageCmd(c, true)).Ok);
+        Assert.Equal(treasury + g1, country.Treasury, 6);
+        // The next step within a few years yields 0.6 of a first step, on a smaller step (0.16 against 0.2).
+        double g2 = sim.SeigniorageNow(c);
+        Assert.InRange(g2 / g1, 0.6 * 0.8 * 0.9, 0.6 * 0.8 * 1.1);
+        Assert.True(sim.State.Money!.Realms[c].GreshamPending > 0);
+        // Good coin leaves for foreign neighbours.
+        NextMonth(sim);
+        var r = sim.State.Money.Realms[c];
+        double outflow = r.Markets.Sum(m => sim.State.Money.Markets[m].Last[(int)CoinFlow.Gresham]);
+        Assert.True(outflow < 0);
+        // Within a year and a half the realm's prices stand at its silver level over its coin.
+        for (int i = 0; i < 17; i++) NextMonth(sim);
+        Assert.InRange(country.Finance.Prices / (sim.RealmSilverLevel(c) / country.Finance.Coin), 0.95, 1.05);
+        Assert.Empty(sim.CheckInvariants());
+    }
+
+    // ------------------------------------------------------------------ saves
+
+    [Fact]
+    public void SaveAndLoadKeepTheSameCourse()
+    {
+        var sim = NewSim(12);
+        Days(sim, 400);
+        var copy = Clone(sim);
+        Assert.Equal(SaveGame.StateHash(sim.State), SaveGame.StateHash(copy.State));
+        Days(sim, 120);
+        Days(copy, 120);
+        Assert.Equal(SaveGame.StateHash(sim.State), SaveGame.StateHash(copy.State));
+    }
+
+    // ------------------------------------------------------------------ the money account
+
+    /// <summary>
+    /// The money account counts and changes nothing: the same game with and without it hashes alike; and every change in
+    /// a balance (treasuries, lords' chests, markets' coin, the fallen's chests) is booked, money on and off.
+    /// </summary>
+    [Fact]
+    public void MoneyAccountChangesNothingAndExplainsEveryBalance()
+    {
+        foreach (var data in new[] { w.Data, DataNoMoney })
+        {
+            var a = Simulation.NewGame(data, 6);
+            var b = Simulation.NewGame(data, 6);
+            var acc = b.EnsureMoneyAccount();
+            for (int i = 0; i < 2 * 365; i++)
+            {
+                a.Tick();
+                b.Tick();
+                if (!b.Date.IsFirstOfMonth) continue;
+                var u = acc.Unexplained(b);
+                double scale = 1 + b.MoneyBalances().Sum(Math.Abs);
+                foreach (double x in u) Assert.True(Math.Abs(x) < 1e-9 * scale, $"unexplained {x} on {b.Date}");
+            }
+            Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));
+            // Something was booked both ways: income from no one, spending to no one (the present code's purse is open).
+            Assert.True(acc.Get(MoneyCause.CrownLand, HolderKind.None, HolderKind.Crown) > 0);
+            Assert.True(acc.Get(MoneyCause.Household, HolderKind.Crown, HolderKind.None) > 0);
+        }
+    }
+}

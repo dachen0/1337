@@ -345,6 +345,7 @@ public sealed partial class Simulation
         revenue += dues;
         revenue += CustomsIncome(c, b) + TollIncome(c, b); // markets: dues on trade (Markets.cs); 0 with markets off
         revenue += GrantIncome(c, b); // assemblies: grants and levies being collected (Assemblies.cs); 0 with assemblies off
+        revenue += MintIncome(c, b); // money: mint fees and mining regale (MoneyCoinage.cs); 0 with money off
         return revenue;
     }
 
@@ -418,6 +419,7 @@ public sealed partial class Simulation
             if (!c.Alive) continue;
             double income = CountryIncome(c.Id);
             double expenses = CountryExpenses(c.Id);
+            if (MoneyAcct != null) BookEconomy(c.Id, income, expenses); // money account (MoneyAccount.cs): counting only
             c.Treasury += income - expenses;
             c.LastIncome = income;
             c.LastExpenses = expenses;
@@ -445,6 +447,7 @@ public sealed partial class Simulation
         if (b.CoastalOnly && !pd.Coastal) return "Requires a coastal province";
         if (b.MarketsOnly && !MarketsOn) return "Needs markets (markets_enabled)";
         if (b.SeaOnly && !SeaOn) return "Needs the sea (sea_enabled)";
+        if (b.OreOnly && MineCannotStand(p) is { } noOre) return noOre; // money (Money.cs): mines only on known ore
         if (b.Terrain.Count > 0 && !b.Terrain.Contains(pd.Terrain)) return $"Requires terrain: {string.Join(", ", b.Terrain)}";
         if (TechniqueBuildingBlock(p, b) is { } lacking) return lacking;
         if (checkMoney && State.Countries[c].Treasury < BuildCost(c, b)) return $"Not enough gold (need {BuildCost(c, b):F0})";

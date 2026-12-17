@@ -133,6 +133,7 @@ public sealed partial class Simulation
         sim.InitHarvest();
         sim.InitSea(); // the sea (Sea.cs): ports' shipping; before the markets' warm-up, which reads it but moves no ship
         sim.InitMarkets(); // markets (Markets.cs): nothing unless markets_enabled
+        sim.InitMoney(); // money (Money.cs): coin by market and the mines; before wages, which fill the land with the hands left
         sim.InitAssemblies(); // assemblies (Assemblies.cs): nothing unless enabled
         sim.InitWages(); // wages (Wages.cs): nothing unless wages_enabled
         // Settle satisfaction at its target and fill caches so the first month is not a jump.
@@ -256,6 +257,7 @@ public sealed partial class Simulation
     void MonthlyUpdate()
     {
         Run("markets", MonthlyMarkets); // before the harvest: food arriving this month is eaten this month
+        Run("money", MonthlyMoney); // right after the markets: settles their trade, moves coin and price levels
         Run("climate", MonthlyClimate); // the year's climate (Climate.cs), before the harvest rolls its weather
         Run("harvest", MonthlyHarvest);
         Run("wages", MonthlyWages); // wages (Wages.cs): land factor, rents and serfdom (January), migration

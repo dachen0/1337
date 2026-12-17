@@ -103,7 +103,7 @@ public class RealmTests
         Assert.True(lordLand > 0);
         foreach (var c in sim.State.Countries)
         {
-            double income = sim.CountryIncome(c.Id) - sim.CustomsIncome(c.Id) - sim.TollIncome(c.Id); // markets add dues on trade
+            double income = sim.CountryIncome(c.Id) - sim.CustomsIncome(c.Id) - sim.TollIncome(c.Id) - sim.MintIncome(c.Id); // markets add dues on trade, money the mints
             double sum = sim.ProvincesOf(c.Id).Sum(p => sim.ProvinceOutput(p) * sim.Split(p).Crown);
             Assert.Equal(sum, income, 6);
         }

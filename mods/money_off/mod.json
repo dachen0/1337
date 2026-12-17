@@ -1,0 +1,5 @@
+{
+  "name": "Money off",
+  "version": "1.0",
+  "description": "Turns money and bullion off (fixed price level 1 everywhere, no coin, mines or bullion; finance's coinage as before money). A calibration aid: compare a run, a profile or a plausibility report with and without it."
+}

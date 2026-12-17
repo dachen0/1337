@@ -230,6 +230,7 @@ public sealed partial class Simulation
                     double pay = Math.Min(lordRate * Math.Max(0, l.LastIncome), Math.Max(0, l.Treasury));
                     if (pay <= 0) continue;
                     l.Treasury -= pay;
+                    Book(MoneyCause.LordGrants, LordKind(l), HolderKind.None, pay); // money account (MoneyAccount.cs): counting only
                     gross += pay;
                     net += pay * baseEff * (g.Collector == Collector.Lords ? Math.Clamp(l.Compliance, 0, 1) : 1);
                 }

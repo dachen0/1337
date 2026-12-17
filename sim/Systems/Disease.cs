@@ -960,6 +960,7 @@ public sealed partial class Simulation
             // Round two, stage 4: a month of holding ships and guarding a line is a month of learning how
             // (DiseaseControls.cs).
             LearnControls(c);
+            Book(MoneyCause.Quarantine, CrownKind(c), HolderKind.None, QuarantineCost(c)); // money account (MoneyAccount.cs): counting only
         }
     }
 }

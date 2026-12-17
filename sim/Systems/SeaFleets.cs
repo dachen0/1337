@@ -606,6 +606,7 @@ public sealed partial class Simulation
         AddDevastation(ps, D.RaidDevastationDaily * strength);
         double plunder = (ps.Devastation - before) * TotalPop(p) * D.PlunderPerPop;
         State.Countries[f.Owner].Treasury += plunder;
+        Book(MoneyCause.Plunder, HolderKind.None, CrownKind(f.Owner), plunder); // money account (MoneyAccount.cs): counting only
         CampaignStats.Plunder += plunder;
         Sea.Raided[p] = State.Day;
         if (PortStateOf(p) is { } port)
@@ -784,6 +785,7 @@ public sealed partial class Simulation
             }
         }
         if (paid > 0) State.Countries[c].Treasury -= paid;
+        if (paid > 0) Book(MoneyCause.GalleysReleased, CrownKind(c), HolderKind.None, paid); // money account (MoneyAccount.cs): counting only
         f.Lots.RemoveAll(l => l.Hulls <= 0);
         string text = $"The {f.Name} let {released} ships go" + (paid > 0 ? $" (paid {paid:F1} gold to end the galleys' contract)" : "") +
                       (sold > 0 ? $"; {sold:N0} tons of prizes sold to our merchants" : "") + ".";
@@ -834,6 +836,7 @@ public sealed partial class Simulation
         if (why != null) return CommandResult.Fail(why);
         var k = Data.Ships[Data.Ships.IndexOf(cmd.Kind)];
         State.Countries[cmd.Country].Treasury -= k.Cost * cmd.Hulls;
+        Book(MoneyCause.ShipBuilding, CrownKind(cmd.Country), HolderKind.None, k.Cost * cmd.Hulls); // money account (MoneyAccount.cs): counting only
         int months = (int)Math.Ceiling(k.BuildMonths * (1.5 - 0.5 * ShipbuildingDepth(cmd.Port)));
         Sea.Builds.Add(new ShipBuild { Country = cmd.Country, Port = cmd.Port, Kind = k.Id, Hulls = cmd.Hulls, Done = State.Day + months * 30 });
         return CommandResult.Done($"Laid down {cmd.Hulls} {k.Name.ToLowerInvariant()}{(cmd.Hulls > 1 ? "s" : "")} at {ProvinceName(cmd.Port)}: ready in {months} months.");

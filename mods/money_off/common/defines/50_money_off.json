@@ -1,0 +1,2 @@
+// Money and bullion off (docs/design/money.md): the game as before money, for comparisons.
+{ "money_enabled": false }
