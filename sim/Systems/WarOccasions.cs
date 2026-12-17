@@ -106,9 +106,9 @@ public sealed partial class Simulation
     /// The occasions <paramref name="c"/> has against <paramref name="n"/>, added to <paramref name="into"/>. With
     /// <paramref name="inDay"/> (called from inside the AI's decision): only lookups the AI has already made for this
     /// pair today, or none cached for the day (a crown's claim by blood is reckoned afresh, not through the day's cache),
-    /// and the lords' support for the war as the weighing has just reckoned it (<paramref name="lordsSupport"/>).
+    /// and the lords' answers as the weighing has just reckoned them (<paramref name="weighed"/>).
     /// </summary>
-    public void OccasionsAgainst(int c, int n, List<WarOccasion> into, bool inDay, double? lordsSupport = null)
+    public void OccasionsAgainst(int c, int n, List<WarOccasion> into, bool inDay, WarWeighing? weighed = null)
     {
         if (n < 0 || n >= State.Countries.Count || n == c) return;
         var tc = State.Countries[n];
@@ -165,11 +165,16 @@ public sealed partial class Simulation
         if (wrong >= 0) into.Add(new WarOccasion(WarOccasionKind.Wrong, c, n, wrong, WarSponsor.Crown, Array.Empty<int>()));
         if (tie >= 0) into.Add(new WarOccasion(WarOccasionKind.TieBroken, c, n, tie, WarSponsor.Crown, Array.Empty<int>()));
 
-        // The lords' petition: a realm whose war party (reckoned on 1 January) holds will_not_fight_share of the lords'
-        // strength, and whose lords back a war on this target by that share now (on a war view built afresh).
-        if (LordsOf(c).Count > 0 && StructuresIfAny(c) is { } cs && cs.WarParty >= STR.WillNotFightShare
-            && (lordsSupport ?? LordsSupportAfresh(c, n)) >= STR.WillNotFightShare)
-            into.Add(new WarOccasion(WarOccasionKind.LordsPetition, c, n, -1, WarSponsor.Lords, Array.Empty<int>()));
+        // The lords' petition: a lord with a want of his own (his rents squeezed, or sons without land: the lords
+        // YearlyWarParty marks as remembering that the king will not fight) backs a war on this target, in a realm whose
+        // war party (reckoned on 1 January) holds will_not_fight_share of the lords' strength and whose lords back this
+        // war by that share now (on a war view built afresh).
+        if (LordsOf(c).Count > 0 && StructuresIfAny(c) is { } cs && cs.WarParty >= STR.WillNotFightShare)
+        {
+            var lw = weighed ?? LordsAfresh(c, n);
+            if (lw.Support >= STR.WillNotFightShare && lw.Lords.Exists(Petitions))
+                into.Add(new WarOccasion(WarOccasionKind.LordsPetition, c, n, -1, WarSponsor.Lords, Array.Empty<int>()));
+        }
 
         // Trade refused: the target's embargo on goods to our markets.
         if (tc.Trade is { } tt)
@@ -217,15 +222,30 @@ public sealed partial class Simulation
         }
     }
 
-    /// <summary>The share of <paramref name="c"/>'s lords' strength that backs a war on <paramref name="n"/> for the aim a
-    /// ruler would name, on a war view built afresh (as the weighing's).</summary>
-    double LordsSupportAfresh(int c, int n)
+    /// <summary><paramref name="c"/>'s lords' answers to a war on <paramref name="n"/> for the aim a ruler would name, on a
+    /// war view built afresh (as the weighing's).</summary>
+    WarWeighing LordsAfresh(int c, int n)
     {
         var (aim, provinces) = SuggestAim(c, n);
         var w = new WarWeighing { Country = c, Target = n, Aim = aim, Provinces = provinces };
         LordsOnWar(c, n, aim, provinces, w, explain: false);
-        return w.Support;
+        return w;
     }
+
+    /// <summary>A lord who backs the war with a want of his own: his rents 5% or more below their average, or sons
+    /// without land (as YearlyWarParty picks the lords who remember that the king will not fight).</summary>
+    static bool Petitions(PartyStake l) => l.For && (l.Squeeze >= 0.05 * 12 || l.Sons > 0);
+
+    /// <summary>
+    /// An opening (design §2.1): an occasion made by a change within war_occasion_months (a death, a minority's first
+    /// year, a contest, a wrong, a broken tie, a war elsewhere, a truce run out, an ally's war, a neighbour's gain, an
+    /// embargo laid). The rest stand: claims, the cultural majority, the lords' petition, a minority after its first
+    /// year, idle men.
+    /// </summary>
+    public bool IsOpening(WarOccasion o, int day) =>
+        o.Since >= 0 && day - o.Since <= D.WarOccasionMonths * 30
+        && o.Kind is not (WarOccasionKind.LostLand or WarOccasionKind.RecordedClaim or WarOccasionKind.CulturalMajority or WarOccasionKind.ThroneClaim
+            or WarOccasionKind.LordsPetition or WarOccasionKind.IdleMen);
 
     /// <summary>The day of the last cession by which <paramref name="c"/> lost one of <paramref name="provinces"/> to anyone.</summary>
     int LastCession(int c, int n, List<int> provinces)

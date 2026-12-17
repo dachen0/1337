@@ -68,10 +68,26 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
         public bool Homage;
         /// <summary>The attacker's treasury less its debt at the start and at the end, and its income at the start.</summary>
         public double WorthStart, WorthEnd = double.NaN, IncomeStart;
+        /// <summary>The attacker's treasury less debt gained a month over the year before the war (its course without
+        /// this war; NaN when it was not followed a year).</summary>
+        public double Drift = double.NaN;
         public bool AttackerWon => Outcome == WarResult.AttackersWon || Outcome == WarResult.Ended && Ceded > 0;
+        /// <summary>The provinces the attacker's crown received at the peace, the crown's receipts from them a month while
+        /// it holds them (gold, summed), and the months followed (up to <see cref="FollowMonths"/>).</summary>
+        public int[] Received = Array.Empty<int>();
+        public double Receipts;
+        public int MonthsFollowed;
     }
 
+    /// <summary>Months of receipts followed after a war's end (the forecast's ten years).</summary>
+    public const int FollowMonths = 120;
+    readonly List<WarRec> following = new();
+
     public readonly List<WarRec> Wars = new();
+    /// <summary>Each country's treasury less debt on the first of each of the last twelve months, and the day.</summary>
+    double[][] worthRing = Array.Empty<double[]>();
+    int[] ringDay = new int[12];
+    int ringMonth;
     readonly Dictionary<int, WarRec> warById = new();
     int nextWarSeen, historySeen;
 
@@ -120,8 +136,11 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
         Array.Resize(ref AliveFrom, n);
         Array.Resize(ref AliveTo, n);
         Array.Resize(ref RealmTypes, n);
+        Array.Resize(ref worthRing, n);
         for (int c = old; c < n; c++)
         {
+            worthRing[c] = new double[12];
+            Array.Fill(worthRing[c], double.NaN);
             reignsSeen[c] = s.State.Countries[c].Reigns.Count;
             AliveFrom[c] = s.State.Countries[c].Alive ? s.State.Day : -1;
             AliveTo[c] = -1;
@@ -167,7 +186,34 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
             r.TributeYears = pw.TributeYears;
             r.Homage = pw.Homage;
             if (r.Attacker >= 0 && r.Attacker < st.Countries.Count && st.Countries[r.Attacker].Alive)
+            {
                 r.WorthEnd = st.Countries[r.Attacker].Treasury - s.TotalDebt(r.Attacker);
+                var got = new List<int>();
+                var cs = st.Diplomacy.Cessions;
+                for (int i = cs.Count - 1; i >= 0 && cs[i].Day >= pw.End; i--)
+                    if (cs[i].To == r.Attacker && pw.DefenderIds.Contains(cs[i].From)) got.Add(cs[i].Province);
+                r.Received = got.ToArray();
+                if (got.Count > 0) following.Add(r);
+            }
+        }
+        if (s.Date.IsFirstOfMonth)
+        {
+            int slot = ringMonth++ % 12;
+            ringDay[slot] = st.Day;
+            for (int c = 0; c < st.Countries.Count; c++)
+                worthRing[c][slot] = st.Countries[c].Alive ? st.Countries[c].Treasury - s.TotalDebt(c) : double.NaN;
+        }
+        // The crown's receipts from the land it received, monthly while it holds it.
+        if (s.Date.IsFirstOfMonth && following.Count > 0)
+        {
+            foreach (var r in following)
+            {
+                if (r.MonthsFollowed >= FollowMonths) continue;
+                r.MonthsFollowed++;
+                foreach (int p in r.Received)
+                    if (st.Provinces[p].Owner == r.Attacker) r.Receipts += s.CrownRevenue(p);
+            }
+            following.RemoveAll(r => r.MonthsFollowed >= FollowMonths);
         }
     }
 
@@ -183,6 +229,12 @@ public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
             var a = s.State.Countries[r.Attacker];
             r.WorthStart = a.Treasury - s.TotalDebt(r.Attacker);
             r.IncomeStart = Math.Max(0.5, a.LastIncome);
+            if (ringMonth >= 12 && r.Attacker < worthRing.Length)
+            {
+                int oldest = ringMonth % 12;
+                double then = worthRing[r.Attacker][oldest];
+                if (!double.IsNaN(then)) r.Drift = (r.WorthStart - then) / Math.Max(1, (s.State.Day - ringDay[oldest]) / 30.0);
+            }
         }
         for (int i = Decisions.Count - 1; i >= 0; i--)
         {

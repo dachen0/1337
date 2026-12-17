@@ -142,7 +142,7 @@ public sealed partial class Simulation
             Refusal = option.Refusal, Score = option.Score, Ratio = option.Ratio, Need = option.Need,
         };
         k.Weighing = WeighWar(c, n, aim, provinces, explain: false);
-        OccasionsAgainst(c, n, k.Occasions, inDay: true, lordsSupport: k.Weighing.Lords.Count > 0 ? k.Weighing.Support : null);
+        OccasionsAgainst(c, n, k.Occasions, inDay: true, weighed: k.Weighing);
         warShadowOpen.Candidates.Add(k);
     }
 
@@ -278,7 +278,7 @@ public sealed partial class Simulation
                 if (!ls.For) dragged += DuesAtRisk(State.Realm.Lords[ls.Id], STR.AgainstWillMemory);
         if (StructuresIfAny(c) is { } cs && cs.WarParty >= STR.WillNotFightShare)
             foreach (var ls in w.Lords)
-                if (ls.For && (ls.Squeeze >= 0.05 * 12 || ls.Sons > 0)) refused += DuesAtRisk(State.Realm.Lords[ls.Id], STR.WillNotFightMemory);
+                if (Petitions(ls)) refused += DuesAtRisk(State.Realm.Lords[ls.Id], STR.WillNotFightMemory);
         w.DraggedIn = dragged / w.Income;
         w.WillNotFight = refused / w.Income;
 
