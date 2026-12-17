@@ -288,6 +288,7 @@ int Run()
     int logged = sim.MessageSerial;
     long countryMonths = 0, warMonths = 0;
     var lineage = opts.ContainsKey("lineage") ? new Sim.Stats.LineageCollector() : null; // lineage succession (Lineage.cs)
+    var rings = opts.ContainsKey("ties") ? new Sim.Stats.TiesCollector() : null; // ties: rings 20 years after a death
     lineage?.Start(sim);
     bool check = opts.ContainsKey("check");
     int invariantProblems = 0;
@@ -314,7 +315,7 @@ int Run()
         }
         if (harvest != null && sim.Date.Day == 1) harvest.Sample();
         diseaseStats?.DayTick();
-        if (sim.Date.IsFirstOfMonth) { campaign?.Sample(); popAccount?.Month(); moneyAccount?.Month(); lineage?.Month(sim); }
+        if (sim.Date.IsFirstOfMonth) { campaign?.Sample(); popAccount?.Month(); moneyAccount?.Month(); lineage?.Month(sim); rings?.Month(sim); }
         if (sim.Date.IsFirstOfYear)
         {
             Stat();
@@ -368,6 +369,12 @@ int Run()
     if (diseaseStats != null) Console.WriteLine(diseaseStats.Report(popStart));
     if (techniqueStats != null) Console.WriteLine(techniqueStats.Report());
     if (opts.ContainsKey("ties")) Console.WriteLine(TiesReport.Text(sim)); // ties between rulers (TiesReport.cs)
+    if (rings != null && sim.RealmTiesOn)
+    {
+        var (sec, ns, con, nc) = rings.Rings();
+        Console.WriteLine($"  Rings 20 years after an overlord's death: heir secure {(ns > 0 ? $"{sec:P1}" : "-")} kept ({ns} rings; ties.after_founder_secure 70-100%), " +
+                          $"heir contested {(nc > 0 ? $"{con:P1}" : "-")} ({nc} rings; ties.after_founder 20-60%).");
+    }
     if (lineage != null) Console.WriteLine(lineage.Text(sim));
     BusinessReport.Print(sim, opts);
     if (opts.TryGetValue("save", out var savePath))

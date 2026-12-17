@@ -42,6 +42,11 @@ public sealed class TiesCollector : StatsCollector
         }
     }
 
+    /// <summary>The two rings rows as measured so far (the CLI's <c>run --ties</c>): the mean share kept 20 years after an
+    /// overlord's death, heir secure and contested, and how many rings each.</summary>
+    public (double Secure, int SecureRings, double Contested, int ContestedRings) Rings() =>
+        (keptSecure.Count > 0 ? keptSecure.Average() : double.NaN, keptSecure.Count, keptContested.Count > 0 ? keptContested.Average() : double.NaN, keptContested.Count);
+
     public override void Finish(Simulation sim, StatsResult r)
     {
         var ts = sim.State.Diplomacy.Ties;

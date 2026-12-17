@@ -712,6 +712,10 @@ public sealed partial class Simulation
             }
         }
         TiePunishLater(); // TiesRefusal.cs: an overlord busy at a refusal punishes when free
+        // A ring's heir contested in the first year after the death (a contest opens after the crowning; a war for the
+        // throne or a rising may come later) counts as contested for the after-founder rows.
+        foreach (var c in TieS!.Circles)
+            if (!c.Contested && State.Day - c.Day < 365 && TieContested(c.Overlord)) c.Contested = true;
         TieFollowRefusals();
     }
 
@@ -879,7 +883,7 @@ public sealed partial class Simulation
         foreach (var t in ts.List)
             if (t.Overlord == overlord) { circle.Subjects.Add(t.Subject >= 0 ? t.Subject : -1 - t.People); circle.People.Add(TiePeople(t.Subject, t.People)); }
         if (circle.Subjects.Count > 0) ts.Circles.Add(circle);
-        // Contested later in the first year counts as contested (a contest opens after the crowning).
+        // Contested later in the first year counts as contested (TiesMonth).
     }
 
     void TieFollowRefusals()

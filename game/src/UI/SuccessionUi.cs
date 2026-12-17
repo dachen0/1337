@@ -125,6 +125,7 @@ public static class SuccessionUi
             SuccessionLaw.MalePreference => "Primogeniture (sons before daughters)",
             SuccessionLaw.Agnatic => "Agnatic primogeniture (men through men)",
             SuccessionLaw.Elective => "Elective (the lords choose among the royal house)",
+            SuccessionLaw.Lineage => $"Lineage ({country.Lineage?.Descent.ToString().ToLowerInvariant() ?? "agnatic"}: the grown men of the royal kin, the strongest claim{(country.Lineage?.Rotation == true ? " or the branch whose turn it is" : "")})", // Lineage.cs
             _ => country.Succession.ToString(),
         };
         body.AddChild(Line($"{law}; {Simulation.FemaleRuleName(cs.FemaleRule)}." +
