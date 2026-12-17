@@ -80,7 +80,7 @@ household goods, state land, endowments). The game's balance sheet can carry all
   real estate 64% in Augsburg (1698); houses alone 49% and all real estate 61% in Oldenburg (1630); 73% in Trier
   (1624) and 59% (1653). Movables (trade goods, cash, loans, stock) were the rest. In the countryside real estate and
   stock were nearly all of it [N].
-- England 1688 [S Allen, NYUAD WP 2017-0002]: agriculture's factor shares were labour 39%, capital 15%, land 46%;
+- England 1688 [R Allen, NYUAD WP 2017-0002]: agriculture's factor shares were labour 39%, capital 15%, land 46%;
   owner-occupying farmers received 35% of the land's rent in 1688, 31% in 1759, 28% in 1798; the return on
   reproducible capital was about 9% (1688), higher than the 5–6% on land and mortgages.
 - National wealth to income in Britain c. 1700 was about 7 to 1, of which farmland about 4 and housing about 1
@@ -378,7 +378,7 @@ international companies and about 70–80 banks in the 1330s (Villani [N]); the 
 | Pawn: monti di pietà; Jewish lenders | ~5%; 20–30% | 1460s– | [S] |
 | English land, rent charges | 10% (c. 1300) → 5% (1375–1450); 5–5.8% (1600s), 4.3–4.8% (1700–49) | England | Clark [N via wages and EM research] |
 | English bonds | 8% (1550s), 7.6–7.9% (1600–49), 5% (1650–1749) | England | Clark via EM [N] |
-| Reproducible capital | ~9% | England 1688 | Allen [S] |
+| Reproducible capital | ~9% | England 1688 | Allen [R] |
 | Usury ceilings | 12% commercial (Habsburg Netherlands 1540), 10% (England 1545), 8% (1623), 6% (1660), 5% (1713) | | Munro [R] |
 
 The pattern the model must reproduce: the rate is a property of the pair (lender, borrower) and of the security —

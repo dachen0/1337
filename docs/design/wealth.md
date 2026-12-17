@@ -179,7 +179,7 @@ Withheld, Fines and Grant. Under wealth each line becomes a transfer with a paye
 The split of Labour within a class follows from holdings: a band's labour income = its hands × the local wage + its
 holdings × the holder's residual per holding + its stock × the return on stock. The wage and the residual come from
 the division (wages: income per hand and land factor), so the bands add no new number. Allen's factor shares for
-English agriculture in 1688 (labour 39%, capital 15%, land 46% [S]) are the check that the three parts are of the right
+English agriculture in 1688 (labour 39%, capital 15%, land 46% [R]) are the check that the three parts are of the right
 size; the residual per holding is what the land's owner-occupier keeps of the land's 46%.
 
 ### 3.2 Spending: purchases at markets, funded
