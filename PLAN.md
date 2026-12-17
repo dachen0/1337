@@ -1080,8 +1080,6 @@ Bray, Elvin, Stiglitz, Cheung and Chayanov were not read. Yields for the Mediter
 Americas, terraces and qanats are placeholders, marked in the design; the ceiling itself has no series behind it
 and is a parameter to test.
 
----
-
 **Where it stands (17 December).** Stage P1, crops by farming system, is built behind a switch, off: twelve systems
 as data (levels, days of work a hectare, returns to hands), output from land, days worked, climate and technique.
 It reproduces the right orders of size (doubling hands gives ×1.23 in dry grain and ×1.37 in rice; yields a hectare
@@ -1091,6 +1089,8 @@ rows worse, for two reasons that are missing systems: nothing carries a househol
 retreat into when hands are scarce (no pastoral use). Both are being built (stores, seed advanced as a claim, stock
 slaughtered; grass against plough by returns), with systems for herders, foragers and dry millet that the
 gazetteers found missing. A third of its numbers are still placeholders from memory, marked.
+
+---
 
 ## 6. Roadmap
 
