@@ -34,7 +34,8 @@ public static class EarthHistory
     public const string DiseaseFile = "common/diseases/90_earth_capacity.json";
 
     public static EarthHistoryResult Assemble(IDataSource src, Gazetteer gz, string startDate, Action<string> log, JsonObject? diseasePatch = null,
-                                              EarthPlaceholders? placeholders = null, bool undefinedOwnersUnassigned = false)
+                                              EarthPlaceholders? placeholders = null, bool undefinedOwnersUnassigned = false,
+                                              int placeholderRealmSize = PlaceholderSize)
     {
         var res = new EarthHistoryResult();
         var rep = res.Report;
@@ -265,9 +266,13 @@ public static class EarthHistory
                         if (!seen[q] && owner[q] == null && groupKey[q] == groupKey[s]) { seen[q] = true; stack.Push(q); }
                 }
                 compList.Sort();
+                // Placeholder areas' land in realms of placeholder_realm_provinces each (world.json; 0: left without
+                // an owner, to measure what the placeholder realms cost); other unowned land in realms of 30.
+                int size = groupKey[s].StartsWith("area:", StringComparison.Ordinal) ? placeholderRealmSize : PlaceholderSize;
+                if (size <= 0) continue;
                 // Scraps (oases, a coastal strip, an island) cut off by wasteland or sea join a neighbour, below.
-                if (compList.Count < PlaceholderSize / 4) { smallComps.Add(compList); continue; }
-                int k = Math.Max(1, (int)Math.Round(compList.Count / (double)PlaceholderSize));
+                if (compList.Count < size / 4) { smallComps.Add(compList); continue; }
+                int k = Math.Max(1, (int)Math.Round(compList.Count / (double)size));
                 var queue = new Queue<int>();
                 for (int j = 0; j < k; j++)
                 {

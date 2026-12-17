@@ -23,6 +23,8 @@ public sealed class EarthSettings
     public string? Placeholders;
     /// <summary>Owner tags no landed gazetteer defines leave their land unassigned (else a stub polity holds it).</summary>
     public bool UndefinedOwnersUnassigned;
+    /// <summary>Provinces per placeholder realm (30); 0 leaves placeholder land without owners.</summary>
+    public int PlaceholderRealmProvinces = 30;
     /// <summary>Modelled people per km² below which land is waste (arid land: the second); null keeps the generator's
     /// (0.25 and 0.6, tuned on the stage-1 map, where the Sahara is the waste). The globe lowers them so that the
     /// foragers' lands (the subarctic, Australia's rim, the Kalahari) stay land: ice and deep desert stay waste.</summary>
@@ -45,6 +47,7 @@ public sealed class EarthSettings
         if (e.TryGetProperty("base", out v)) s.Base = v.GetString()!;
         if (e.TryGetProperty("placeholders", out v)) s.Placeholders = Path.GetFullPath(Path.Combine(worldDir, v.GetString()!));
         if (e.TryGetProperty("undefined_owners", out v)) s.UndefinedOwnersUnassigned = v.GetString() == "unassigned";
+        if (e.TryGetProperty("placeholder_realm_provinces", out v)) s.PlaceholderRealmProvinces = v.GetInt32();
         if (e.TryGetProperty("waste_density", out v)) s.WasteDensity = v.GetDouble();
         if (e.TryGetProperty("arid_waste_density", out v)) s.AridWasteDensity = v.GetDouble();
         if (e.TryGetProperty("ore_fields", out v))
@@ -111,7 +114,8 @@ public static class EarthPipeline
         var patchPath = Path.Combine(settings.Src, "diseases.json");
         var patch = File.Exists(patchPath) ? JsonNode.Parse(File.ReadAllText(patchPath), documentOptions: Json.Doc) as JsonObject : null;
         var ph = settings.Placeholders != null ? EarthPlaceholders.Load(settings.Placeholders) : null;
-        var result = EarthHistory.Assemble(src, gz, world.StartDate.Length > 0 ? world.StartDate : "1337.1.1", log, patch, ph, settings.UndefinedOwnersUnassigned);
+        var result = EarthHistory.Assemble(src, gz, world.StartDate.Length > 0 ? world.StartDate : "1337.1.1", log, patch, ph, settings.UndefinedOwnersUnassigned,
+            Environment.GetEnvironmentVariable("EARTHGEN_PLACEHOLDER_REALM_PROVINCES") is { Length: > 0 } pr ? int.Parse(pr) : settings.PlaceholderRealmProvinces);
         // Generated history replaces the old files completely.
         foreach (var dir in new[] { "history", "common/cultures", "common/religions" })
         {

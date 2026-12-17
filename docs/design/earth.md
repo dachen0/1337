@@ -241,6 +241,28 @@ who pays for an attempt, what comes back, and who learns of it. That design is t
   1337 held perhaps 350 to 450 million): the map agent reports the cost of a year at two or three province
   counts, and the owner's rule applies: build it, measure it, then optimise.
 
+**As built (world `globe`, agent/earth2, 16 December; details and the comparison table in `worlds/globe/README.md`):**
+
+- **Projection: Miller cylindrical**, 10,800 pixels round the equator (3.71 km a pixel there), 84°N to 57°S.
+  Wrapping needs a cylinder; of the cylinders Miller is truest in shape from the equator to 40° (within 11%),
+  19% wide at 50°, and gives the north of 60° a quarter of the pixels (Mercator a third); equal-area cylinders
+  flatten Europe 1.8×, Gall's stereographic stretches the tropics 14-17%.
+- **Seam 169.2°W**, cutting 11 km of land (St Lawrence Island's tip; the antimeridian cuts 520 km of Chukotka).
+  No province spans it; the last column's provinces neighbour the first's (`map/projection.json` "wraps"), so
+  adjacency, sea routes and armies cross it; the front end draws the map either side and the camera wraps.
+- **True area and position** come from the map data, one accessor each (`MapData.AreaKm2`/`AreaUnits`, `EastKm`,
+  `NeighborBorderKm`, `TouchesOpenEdge`, `ProvinceAtWrapped`), which return the old pixel arithmetic bit for bit on
+  the regional maps. Distances were already great circles.
+- **Seasons by place:** `Simulation.SeasonAt(p, day)` gives the season month (turned six months south of the
+  equator), the tropics and the rains (from the climate class); `AgriculturalYearTurns(month)` the one yearly turn.
+- **Seas:** `map/sea_climate.json`, winds (belts and monsoons) and currents (belts and sides of the basins) per sea
+  zone in January and July, as data for the sea system.
+- **Crops and animals** by zone (`src/map/crops.json`): the staple and animals per province, and goods the rules
+  may not pick (no horses, cattle, sheep, wine or iron in the Americas; llamas and alpaca wool in the Andes).
+  Works (irrigation, terraces, raised fields) stay the gazetteers' `works`.
+- **Placeholders:** land no landed gazetteer reaches takes the nearest cited placeholder area
+  (`src/placeholders_1337.json`) and becomes tribal realms marked as placeholders.
+
 ## Checks
 
 `validate --world earth` loads cleanly; every province has an owner or is marked waste; populations sum to the
