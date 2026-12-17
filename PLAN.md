@@ -822,6 +822,15 @@ Research: `docs/research/frontiers_and_borders.md` (it lists what could not be v
 Granada truce was in force on 1 January 1337, the form of Alcañices, and several treaties known only from
 encyclopedia summaries). Design, data, build order and calibration targets: `docs/design/frontiers.md`.
 
+**Where it stands (17 December).** Stage 0 (the shadow of reach by channel) and stage 1 (claims and ownerless land)
+are built. Unheld country can become held in one way only: a realm next door sends paid men who build for a season,
+and the province passes to it with a claim of possession and a post whose men are paid each month; a claim on
+unheld land is a record and takes nothing. Each court, and the player, sees a founding account before deciding. On
+the whole Earth the account founds in 77 of 360 unheld provinces in 25 years, nearly all in the first three and
+most in Africa, and nowhere in Siberia. The rush is wrong and says why: for herders and hunters the account counts
+a settled domain's rent and tax, where what such peoples yielded was tribute through a tie. Ties are being built;
+posts and their money (stage 2) follow.
+
 ### 5.14 A closed economy: money, wealth and prices (owner's direction; design: `docs/design/money.md`, `docs/design/wealth.md`)
 
 The owner's direction of 16 December, in three statements:
@@ -1072,6 +1081,16 @@ Americas, terraces and qanats are placeholders, marked in the design; the ceilin
 and is a parameter to test.
 
 ---
+
+**Where it stands (17 December).** Stage P1, crops by farming system, is built behind a switch, off: twelve systems
+as data (levels, days of work a hectare, returns to hands), output from land, days worked, climate and technique.
+It reproduces the right orders of size (doubling hands gives ×1.23 in dry grain and ×1.37 in rice; yields a hectare
+fall 14% after the plague; England's arable is 5.5 million hectares against about 4.7) and it makes the plausibility
+rows worse, for two reasons that are missing systems: nothing carries a household from a bad harvest to the next
+(seed is a fixed claim on a harvest that moves with the weather, and the hungry eat it), and arable has nothing to
+retreat into when hands are scarce (no pastoral use). Both are being built (stores, seed advanced as a claim, stock
+slaughtered; grass against plough by returns), with systems for herders, foragers and dry millet that the
+gazetteers found missing. A third of its numbers are still placeholders from memory, marked.
 
 ## 6. Roadmap
 
@@ -1326,6 +1345,28 @@ Test the court and diplomacy proposal (§5.10, §7) in four steps.
 5. In parallel, log one [conquest prospect](docs/design/conquest.md) beside every current war target. First replace
    gross population with controllable receipts and campaign bottlenecks; add alternative forms of rule only after
    the shadow forecast explains the cases the current decision misses.
+
+**Where these stand (17 December; `docs/design/court_experiment.md` §1–4, `docs/design/conquest_shadow.md`).** All
+five are built and measured; nothing has been retired on the strength of them yet.
+
+- *Steps 1–3* are merged; commitments sit behind a switch, off (mod `court_on`).
+- *Step 4, the comparison.* Counting a cession as a threat only for those with a stake in it (who gave the land
+  up, lost it before, claims it or guarantees the giver) takes the threat's growth term from a quarter of all
+  pairs of courts to one in a hundred, and halves the alliances formed. A holder settled over his head is
+  aggrieved and about half leave. Half of the payments promised for a term are broken, probably because the
+  instalment is not among the expenses the budget reads. So the new reading explains what the shortcut missed, and
+  moves diplomacy a long way: it stays off until alliances and guarantees have a historical anchor to be measured
+  against. The common fear can leave opinion now.
+- *Step 5, prospects.* The forecast of "can it be taken" reads the forces that would come by source and the money
+  to pay them; "is it worth it" reads controllable receipts and land in use. On paired runs, three in ten wars the
+  present decision starts are ones the forecast calls untakeable, and they take land a third of the time against
+  two thirds for the rest; three in four take land that never pays the crown within ten years. Letting the AI
+  read the forecast is built behind a switch, off, because wars on the generated world are already under the
+  historical band and what makes courts seek war (claims, succession, plunder, tribute) has not been examined.
+- *What follows from them:* finance counts a promise as an obligation; ties and tribute as the alternative form
+  of rule for peoples a court does not possess (under way: `orders.md`, first item); the routes the forecast
+  misses on Earth (allies' sea lift, passage); the other side's numbers read from reports, not the true state
+  (the known world, `known_world.md`).
 
 ---
 
