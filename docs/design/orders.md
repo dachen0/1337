@@ -583,8 +583,9 @@ data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what the
   year when the ask is worth `tie_min_due`; the player may demand one from the province panel. "Known" is one function,
   `TieKnows` (today the founding's `KnowsOf`, true everywhere), which becomes `Knows(court, province) >=
   KnownGrade.Report` at the known world's next stage.
-- **Not built:** men sent by a tie (no Musters source: a service subject is called as homage is), a subject calling
-  any overlord, the peace term `Tie {grade, due}` beyond homage and years of tribute, lineage (item 2).
+- **Not built in item 1:** men sent by a tie (no Musters source: a service subject is called as homage is), a subject
+  calling any overlord, the peace term `Tie {grade, due}` beyond homage and years of tribute, lineage. Item 2 (below)
+  built the peace term and lineage.
 - **Measured** (December 2026, ties on, main 1051ba3). Four seeds of 100 generated years: due share 10.1% (ok); far
   service 0% (ok); a secure heir's ring kept 62.4% after 20 years (low against 70–100%, 18 rings: tribute lapsing after
   a year's arrears, refusals by distant subjects and wars between the two ends lose them; lineage and the "wins a
@@ -607,8 +608,8 @@ data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what the
   of the plain homage or tribute between the same two (a homage graded tribute or gifts is dropped as a homage); a
   people's record ties the polities the people became and its provinces nobody holds. Dropped: disputed homages,
   records naming no overlord in this world, and the investiture fields (form, insignia received, hostages, depositions,
-  offices, missions, marriages), which wait for the bureaucracy design. Stage-1 Earth has no records file: its ties
-  are its homages and tributes. A `ties` list in diplomacy.json, in `TieSetup` form, still wins over a record.
+  offices, missions, marriages), which wait for the bureaucracy design. Stage-1 Earth had no records file then (item 2
+  gives it one). A `ties` list in diplomacy.json, in `TieSetup` form, still wins over a record.
 
 ## Polity kinds in the south and east gazetteers
 

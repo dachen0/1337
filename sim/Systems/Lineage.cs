@@ -54,6 +54,11 @@ public sealed partial class Simulation
         return rule;
     }
 
+    /// <summary>A copy of a lineage rule for a new country that takes its law from another (a rising's country,
+    /// RealmConflict.Revolt): the custom, not the turn.</summary>
+    internal static LineageRule? LineageRuleCopy(LineageRule? l) =>
+        l == null ? null : new LineageRule { Descent = l.Descent, Depth = l.Depth, Electors = l.Electors, Rotation = l.Rotation };
+
     /// <summary>The parent through whom the lineage runs: the father (agnatic), the mother (uterine), either (any: the
     /// father where he is known).</summary>
     Character? LineageParent(Character c, LineageDescent d) => d switch
@@ -227,16 +232,15 @@ public sealed partial class Simulation
     /// <summary>The heir under a lineage realm's rule: the eligible man with the strongest claim, or null.</summary>
     Character? LineageHeir(int realm, Character dead) => LineageCandidates(realm, dead, 1) is { Count: > 0 } l ? l[0].C : null;
 
-    /// <summary>A realm under the lineage law carries its rule, and only such a realm does; the rule's depth is in range and
-    /// its turn names a character or none.</summary>
+    /// <summary>A realm under the lineage law carries its rule, and only such a realm does; the rule's depth is in range.</summary>
     void CheckLineageInvariants(Action<string> bad)
     {
         foreach (var c in State.Countries)
         {
             bool law = c.Succession == SuccessionLaw.Lineage;
             if (law != (c.Lineage != null)) bad($"{c.Tag}: law {c.Succession} with{(c.Lineage == null ? "out" : "")} a lineage rule");
-            if (c.Lineage is { } l && (l.Depth < 1 || l.Depth > 5 || (l.TurnBranch >= 0 && Ch(l.TurnBranch) == null)))
-                bad($"{c.Tag}: lineage rule out of range (depth {l.Depth}, turn {l.TurnBranch})");
+            if (c.Lineage is { } l && (l.Depth < 1 || l.Depth > 5))
+                bad($"{c.Tag}: lineage rule out of range (depth {l.Depth})");
         }
     }
 

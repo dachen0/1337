@@ -39,6 +39,7 @@ public sealed class LineageCollector : StatsCollector
             bool lords = c.Alive && sim.LordsOf(c.Id).Count > 0;
             for (int i = c.Reigns.Count - 1; i >= 0 && c.Reigns[i].Start > lastMonth; i--)
             {
+                if (c.Reigns[i].How is Simulation.HowRising or "Independence") continue; // a rising's leader: no succession
                 accessions.Add((c.Id, c.Reigns[i].Start, lords));
                 // The eligible men (other than the one crowned) still living a month after, and the runner-up's claim
                 // against the first's: the room a contest has.

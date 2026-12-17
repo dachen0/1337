@@ -205,6 +205,7 @@ public sealed partial class Simulation
             PrimaryCulture = house.Culture,
             Religion = house.Religion,
             Succession = old.Succession,
+            Lineage = LineageRuleCopy(old.Lineage), // Lineage.cs: a lineage realm's rebels keep its custom
         };
         State.Countries.Add(country);
         ownedDirty = true;

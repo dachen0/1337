@@ -36,9 +36,8 @@ public sealed class LineageRule
     /// great-grandfather: 3).</summary>
     public int Depth = 3;
     public LineageElectors Electors;
-    /// <summary>The crown turns among the branches (the sons of the base ancestor and their lines): the gazetteer's
-    /// "rotation", or two or more houses with a turn named.</summary>
+    /// <summary>The crown turns among the branches (the children of the base ancestor and their lines): the gazetteer's
+    /// "rotation", or two or more houses with a turn named. The turn is the next branch after the dead ruler's, so
+    /// nothing more is stored.</summary>
     public bool Rotation;
-    /// <summary>The branch whose turn it is next (the id of the branch head, a son of the base ancestor), or -1.</summary>
-    public int TurnBranch = -1;
 }
