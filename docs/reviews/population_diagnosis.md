@@ -205,7 +205,7 @@ Readings:
 | plague's end in the west | never | London 1679, Netherlands 1664, Italy 1657, Marseille 1720 the last major | R f, S, m |
 | towns: births per death | the same natural increase as the countryside | London 0.87 births per death (1580–1650); towns' death rates 1.5–1.8 × rural; migrants about 1.6% of a town a year | R g1–g4, S/C, m |
 | real wages after the plague | output over population (run stats) 2.44 in 1338 → 2.28 in 1737; `chain.output_per_head_ratio` 0.96 | London labourers ×1.75–1.8 by the 1420s–90s; Florence ×1.6–1.85 by the 1360s | R h1–h2, C, h–m |
-| famine after the plague | as frequent (1.0–1.2% of person-months; `harvest.famine_after_to_before` 0.81–0.82 in three seeds of four, 70 in the fourth, which had almost no famine before) | rarer (prices above ×2 in 1316, 1317 and 1439 only: Campbell 2009, cited by the harvest row) | the row's source |
+| famine after the plague | as frequent (1.0–1.2% of person-months; `harvest.famine_after_to_before` 0.72 over four seeds, 0.58–0.88) | rarer (prices above ×2 in 1316, 1317 and 1439 only: Campbell 2009, cited by the harvest row) | the row's source |
 | trough | none in 400 years; 0.17 of 1337 in 1737 | England 1450 at 0.40; the west about 1420–60 at 0.55–0.70; Europe 1400–20 at 0.70–0.75 | R d1–d3, S/C/U |
 | recovery | none | the west back to its pre-plague level about 1580–1600; 1.11 in 1700, 1.24 in 1737 | R c1, C, m (from 1500) |
 
@@ -313,19 +313,21 @@ first because it is four-fifths of the deaths and because a recovery cannot show
 (counterfactual F); wages remain the precondition for family, and the two lines can be built side by side. Neither
 is sufficient alone: A, B and F bound what each can do (0.85–0.92 and 0.33 of 1337 by 1737, against 1.24–1.44).
 
-**Plausibility rows expected to stay out of range, and until when.**
+**Plausibility rows expected to stay out of range, and until when** (values from the 4-seed, 100-year report on
+this branch after merging `realism` at 08b3a6a; the accounts change no game, so these are realism's values).
 - The long-run population rows (on `agent/longrun`: people against 1340 at 1437, 1537, 1637, 1737, and the
   trough): low until disease round two *and* wages with family land. With disease alone expect 0.6–0.7 at 1437 and
   0.85–0.92 at 1737; with wages and family on top, the recovery.
-- `disease.pop_trough_ratio` and `disease.pop_trough_years` (100-year rows): read in range today only because the
-  trough is the run's last year; they become meaningful when a trough exists.
-- `chain.output_per_head_ratio` (0.96 against 1.35–1.65) and `chain.output_ratio`: until wages.
-- `harvest.famine_after_to_before` (0.81–0.82 in three seeds, mean 18 with the fourth, against 0–0.6): until
-  settlement and harvests give a wider margin on plentiful land; wages help through demand.
-- `harvest.dear_region_share` (12% against 1–8%), `markets.cross_border_share`, `markets.grain_gap_sea`: until markets
-  carry food in volume.
-- `pop.growth_after_pandemic` (−7.2% a decade against −8 to +2) and `pop.growth_per_decade` (−9.7% against −10 to
-  0) are in range at the edge: they were set on England's fall to 1450, the extreme case, and the simulation's first
+- `disease.pop_trough_ratio` (0.34 against 0.35–0.65, now just low) and `disease.pop_trough_years` (80, in range):
+  the "trough" is the run's last years, still falling; both become meaningful when a trough exists, after disease
+  round two.
+- `chain.output_per_head_ratio` (0.98 against 1.35–1.65) and `chain.output_ratio`: until wages.
+- `harvest.famine_after_to_before` (0.72, seeds 0.58–0.88, against 0–0.6): until settlement and harvests give a
+  wider margin on plentiful land; wages help through demand.
+- `harvest.dear_region_share` (12.6% against 1–8%), `markets.cross_border_share` (3.8% against 5–10%),
+  `markets.grain_gap_sea` (34.5% against 10–25%): until markets carry food in volume.
+- `pop.growth_after_pandemic` (−7.4% a decade against −8 to +2) and `pop.growth_per_decade` (−10.1% against −10 to
+  0, now just low) sit at the edge: they were set on England's fall to 1450, the extreme case, and the simulation's first
   century sits there. Once disease round two lands they should move to the middle; they say nothing about recovery.
 
 ## 8. For the long-run harness (`agent/longrun`)
