@@ -137,9 +137,11 @@ Why this is a poor model, by the evidence above and in R:
   permanently; early rust recovers [2nd: Dwarf Fortress wiki pages on Skill and Rust, versions 0.31–0.34; timings
   differ between versions]. This is the shape the evidence in §2 supports: learning by use, decay without it, and an
   aptitude acting on the rate, not on the result.
-- **Hidden attributes seen through an observer.** Sports-management games hide players' true attributes and show a
-  scout's estimate, whose accuracy depends on the scout's own knowledge [unverified: from general knowledge of the
-  genre]. That is pillar 4's "an estimate with a source".
+- **Hidden attributes seen through an observer.** A football-management series masks players' attributes as ranges
+  that narrow with the club's knowledge, which comes from scouts assigned to a player, from knowledge of his nation or
+  league, and from watching or playing him; the knowledge screen names its source [2nd: player guides,
+  https://www.passion4fm.com/football-manager-player-attributes/ and https://www.fmscout.com/ ]. That is pillar 4's
+  "an estimate with a source", with knowledge of a region as one of the sources.
 
 **5.3 Models outside games.**
 - **Kinship microsimulation.** SOCSIM (Hammel, Hutchinson, Wachter et al. 1976; SOCSIM II 1990) simulates individuals
@@ -152,9 +154,13 @@ Why this is a poor model, by the evidence above and in R:
   traders on a network, and compares the simulated distributions of tableware with the archaeological ones; limited
   market integration does not produce the wide distributions observed [abstract read, https://jasss.soc.surrey.ac.uk/19/1/3.html].
   Lesson: a network hypothesis can be tested against aggregate patterns.
-- **Polity-level models** (Cederman's GeoSim 1997; Turchin et al., PNAS 2013, on the spread of complex societies)
-  represent states, not persons [unverified for GeoSim's details]. They show how far history can be modelled without
-  persons, which is the default this design departs from only at the joints.
+- **Polity-level models.** Turchin, Currie, Turner and Gavrilets, "War, space, and the evolution of Old World complex
+  societies", PNAS 110 (2013) 16384–16389: a spatial agent-based model of Afro-Eurasia in which warfare and the spread
+  of military technology from the steppe select for large states; a press release reports that it explains about
+  two-thirds of the variation in where large-scale societies arose [abstract; the figure is from the release, not
+  checked in the paper; open access PMC3799307]. Cederman's GeoSim (1997) is similar in spirit [unverified]. These
+  models have no persons at all, and still reproduce large patterns: the default this design departs from only at
+  the joints.
 
 ## 3.1 Ties: mechanisms from sociology
 
@@ -199,6 +205,21 @@ Cantoni and Yuchtman, "Medieval universities, legal institutions, and the Commer
 - **For the game.** Learned law was scarce (tens of new jurists a year in a large region), learned in a few places,
   carried by persons into offices, and absent where it was not taught. Knowledge of law is a career fact with a place
   of origin, and its supply is a practice with a local cap.
+
+## 2.5 (cont.) Princes trained in office, and the end of it: the Ottoman case
+
+- Ottoman princes were sent, "while still teenagers", to govern a province (sancak) with a *lala*, an experienced
+  statesman as tutor; up to Mehmed III (r. 1595–1603) every sultan had governed a province before reigning, and on
+  accession a prince's lala "was usually promoted as a vizier". Ahmed I (r. 1603–17), enthroned in his early teens
+  without a governorship, banned the practice [read, https://en.wikipedia.org/wiki/Lala_(title)]. Princes were
+  afterwards kept in the palace (the *kafes*), where in principle they could not gather followers; most stayed there
+  until death and some were called out to reign [2nd: Wikipedia "Şehzade" and Daily JSTOR summary; Peirce 1993, *The
+  Imperial Harem*, not read].
+- **For the game.** Upbringing was a policy with a price on both sides. A prince trained in a province gained
+  knowledge of rule and war, a tutor who became his vizier (an upbringing tie turning into an office) and a following
+  that could fight his brothers for the throne; a prince kept at court came to the throne without either. The same
+  choice must be open to any dynasty, and its consequences must come from the knowledge and ties it creates, not
+  from a modifier.
 
 ## Gaps (so far)
 
