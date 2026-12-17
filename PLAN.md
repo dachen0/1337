@@ -1238,6 +1238,32 @@ as a stock by kind, their products sold at their price, draught as ploughing day
 makes the price of grain (uses beyond bread, stocks carried and released, the cost of carriage), not a steeper
 curve.
 
+**Herds as built (17 December, later still; off, `production_herds`).** Ten kinds of beast by province, each with
+births and deaths, a carcass, a fleece, a hide, draught and dung. The land's carrying sets the herd and the year's
+feed, the worse of the grass's year and the winter's hay and straw, decides what is born, sold and killed. A team
+lost raises the days a hectare needs. The hungry eat pigs and sheep first and the team last. A herding hand's
+return counts the herd it rebuilds, the herd being both capital and the bad year's store. With that the land goes
+to grass after the plague and stays: famine after against before is 0.32 where crops alone gave 0.51 (evidence
+under 0.6), and livestock a head doubles as England's did (Campbell). It stays off for three things it shows.
+The wage 25 years on falls further, to 1.17 against 1.5 to 2, with more hands on the land, where grass in history
+needed a fraction of the plough's hands (being examined: herders a beast against the manorial accounts). Famine
+before the plague is worse, the herd being eaten in the crowded years; whether that is a start out of balance or
+the spiral of 1315 to 1322 (beasts eaten, teams short, harvests smaller) is being measured. And a kind with
+plentiful grass has no bound: 102 million llamas on the globe. **What the beasts make possible, to build on them
+(coordinator's additions, each to be researched before it is designed):**
+- *A murrain* is a disease whose hosts are beasts (the seam exists). The cattle plague of 1319 to 1320 killed
+  about three fifths of England's bovines (Newfield; Slavin), and the wet years of 1315 to 1317 brought sheep
+  murrain. Weather, then sickness of beasts, then teams and dung, then harvests and wool for export: a chain
+  through four systems with no event in it. It belongs to the disease system once its routes are settled (§5.4).
+- *Carriage.* Pack and cart beasts are what a caravan and a road's traffic are made of: camels for the desert
+  roads, oxen and horses for carts, mules for mountains. The cost of carrying goods overland, which the markets
+  now take from distance and terrain alone, should come from the beasts a region keeps and their feed on the way.
+- *War.* Mounts, remounts and baggage are herds: a steppe host is its horses a man, a chevauchée needs remounts,
+  a siege train needs oxen, and an army eats and takes the beasts of the country it crosses (the future work on
+  devastation, as directed, has its object here). Armies by source should draw horses from where they are bred.
+- *Wealth.* Beasts are the chief movable wealth of most households and peoples (bridewealth, tribute in head,
+  raiding for stock): the bands' ownership, ties paid in beasts, and raids as ventures all want this stock.
+
 ---
 
 ## 6. Roadmap
