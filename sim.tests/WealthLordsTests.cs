@@ -244,4 +244,30 @@ public class MetalByWeightTests
         Carry(off);
         Assert.Equal(offBefore, Snapshot(off));
     }
+    [Fact]
+    public void AProvinceWithNoPeopleKeepsNoDivisionAndASaveRunsOn()
+    {
+        // Earth has provinces with no people. The bands' division of such a province is empty, not the last province
+        // divided (the buffer is not state, so a game and its save differed at the next month's tithe); a save in the
+        // middle of a month runs on through the month's passes with the game that was not saved.
+        var data = Earth("");
+        var a = Simulation.NewGame(data, 1);
+        int start = a.State.Day;
+        while (a.State.Day < start + 45) a.Tick();
+        var row = (double[])typeof(Simulation).GetField("wDiv", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(a)!;
+        int empty = 0;
+        for (int p = 0; p < a.Map.Count; p++)
+        {
+            if (a.Map.Provinces[p].Sea || a.State.Provinces[p].Pops.Count > 0) continue;
+            empty++;
+            for (int k = 0; k < 17; k++) Assert.True(row[p * 17 + k] == 0, $"province {p} with no people: row {k} is {row[p * 17 + k]}");
+        }
+        Assert.True(empty > 0, "no province without people to test");
+        var b = SaveGame.Load(data, SaveGame.Serialize(a), out _);
+        for (int d = 1; d <= 20; d++)
+        {
+            a.Tick(); b.Tick();
+            Assert.True(SaveGame.StateHash(a.State) == SaveGame.StateHash(b.State), $"diverged {d} days after the save");
+        }
+    }
 }
