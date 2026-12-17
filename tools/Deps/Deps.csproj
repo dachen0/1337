@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The dependency analyser (docs/design/architecture.md, Part A): reads sim/ with Roslyn and reports, for every step
+       of the day, month and year and every scheduled event's handler, the state it reads and writes, the random
+       streams it draws from, the caches it reads or sets and the other systems it calls. Also a run-time recorder of
+       the fields each step changes, to check the static answer. Not referenced by the simulation or the game. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>deps</AssemblyName>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../sim/Sim.csproj" />
+  </ItemGroup>
+
+</Project>

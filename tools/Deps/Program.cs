@@ -1,0 +1,131 @@
+using System.Diagnostics;
+
+namespace Deps;
+
+/// <summary>
+/// deps analyse [--root dir] [--out dir]: the static graph (docs/design/architecture.md, Part A).
+/// deps record [--root dir] [--out dir] [--world id] [--seed n] [--mods a,b]: the run-time recorder, checked against it.
+/// deps declarations [--root dir]: checks the declared access of every step against the analyser (Part D).
+/// </summary>
+public static class Program
+{
+    public static int Main(string[] args)
+    {
+        string cmd = args.Length > 0 && !args[0].StartsWith("--") ? args[0] : "analyse";
+        string root = Opt(args, "--root") ?? FindRoot();
+        string outDir = Opt(args, "--out") ?? Path.Combine(root, "out", "tmp", "architecture", "deps");
+        Directory.CreateDirectory(outDir);
+        var sw = Stopwatch.StartNew();
+        var a = Analysis.Run(root, Console.Error);
+        Console.Error.WriteLine($"analysed in {sw.Elapsed.TotalSeconds:F1} s: {a.Fx.Nodes.Count} methods, {a.Fx.Cat.Keys.Count} keys");
+        switch (cmd)
+        {
+            case "analyse":
+                Reports.WriteAll(a, outDir);
+                Console.Error.WriteLine($"written to {outDir}");
+                return 0;
+            case "hubs":
+                return Hubs.Run(a, args);
+            case "callscc":
+                return CallScc.Run(a, args);
+            case "sizes":
+                return Sizes.Run(a, args);
+            case "core":
+                return CoreView.Run(a, args);
+            case "why":
+                return Query.Run(a, args);
+            case "record":
+                return Recorder.Run(a, root, outDir, args);
+            default:
+                Console.Error.WriteLine($"unknown command {cmd}");
+                return 2;
+        }
+    }
+
+    public static string? Opt(string[] args, string name)
+    {
+        int i = Array.IndexOf(args, name);
+        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+    }
+
+    static string FindRoot()
+    {
+        for (var d = new DirectoryInfo(Directory.GetCurrentDirectory()); d != null; d = d.Parent)
+            if (File.Exists(Path.Combine(d.FullName, "sim", "Sim.csproj"))) return d.FullName;
+        throw new InvalidOperationException("run inside the repository or pass --root");
+    }
+}
+
+/// <summary>The analysis, done once: sources, catalog of fields, effects, steps.</summary>
+public sealed class Analysis
+{
+    public required SimSource Src;
+    public required Effects Fx;
+    public required List<Step> Day, Month, Year, Events;
+    public int MonthAt, YearAt;
+
+    public static Analysis Run(string root, TextWriter log)
+    {
+        var src = new SimSource(root);
+        var errs = src.Errors();
+        if (errs.Count > 0)
+        {
+            foreach (var e in errs.Take(20)) log.WriteLine(e);
+            throw new InvalidOperationException($"{errs.Count} compile errors: the analysis would be of another program");
+        }
+        var cat = new Catalog(src);
+        var fx = new Effects(src, cat);
+        fx.Collect();
+        var (day, month, year, events, monthAt, yearAt) = StepReader.Read(fx);
+        fx.Analyze();
+        fx.Propagate();
+        var a = new Analysis { Src = src, Fx = fx, Day = day, Month = month, Year = year, Events = events, MonthAt = monthAt, YearAt = yearAt };
+        a.FindCore();
+        fx.PropagateCore(a.Core.Contains);
+        return a;
+    }
+
+    /// <summary>
+    /// Entry points of the world's cascades: a command, a death, a succession or deposition, a war begun, a peace, an
+    /// annexation, an item of business raised. Each reaches nearly the whole state; the core view cuts calls into them.
+    /// </summary>
+    public static readonly string[] CoreSeeds =
+    {
+        "Simulation.Execute", "Simulation.Kill", "Simulation.Succeed", "Simulation.DeposeRuler", "Simulation.StartWar",
+        "Simulation.ApplyPeace", "Simulation.Annex", "Simulation.RaiseBusiness",
+    };
+
+    /// <summary>The core: the seeds and every method they reach whose own closure writes at least 80% of the largest seed's.</summary>
+    public HashSet<int> Core = new();
+
+    void FindCore()
+    {
+        var fx = Fx;
+        int Size(int i) => fx.Nodes[i].TWrites.Items().Count(k => fx.Cat.Cats[k] == Cat.State);
+        var seeds = fx.Nodes.Where(n => !n.Pseudo && CoreSeeds.Contains(n.Name)).Select(n => n.Id).ToList();
+        int max = seeds.Max(Size);
+        var reach = new HashSet<int>();
+        foreach (int s in seeds) reach.UnionWith(fx.Reach(s));
+        foreach (int i in reach)
+            if (seeds.Contains(i) || (!fx.Nodes[i].Pseudo && Size(i) >= 0.8 * max)) Core.Add(i);
+        // the arms and prefix of a split type switch whose method is in the core
+        foreach (var n in fx.Nodes)
+            if (n.Switch != null && Core.Contains(n.Id)) { foreach (var (_, a) in n.Switch.Arms) if (Size(a) >= 0.8 * max) Core.Add(a); }
+        CoreMax = max;
+    }
+
+    public int CoreMax;
+
+    /// <summary>The steps of one kind of day, in the order they run: an ordinary day, the first of a month, the first of a year.</summary>
+    public List<Step> Schedule(string kind)
+    {
+        var res = new List<Step>();
+        for (int i = 0; i < Day.Count; i++)
+        {
+            if (i == MonthAt && kind is "month" or "year") res.AddRange(Month);
+            if (i == YearAt && kind == "year") res.AddRange(Year);
+            res.Add(Day[i]);
+        }
+        return res;
+    }
+}
