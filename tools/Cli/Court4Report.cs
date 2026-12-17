@@ -52,6 +52,7 @@ static class Court4Report
         int years = opts.TryGetValue("years", out var y) ? int.Parse(y) : 30;
         var seeds = (opts.TryGetValue("seeds", out var s) ? s : opts.GetValueOrDefault("seed", "1,2,3,4"))
             .Split(',', StringSplitOptions.RemoveEmptyEntries).Select(ulong.Parse).ToList();
+        if (opts.ContainsKey("warrate")) return WarRate(opts, load, years, seeds);
         // step4-fear: step 4 with the common fear still counted through opinion too (to separate the two changes).
         var arms = opts.ContainsKey("split") ? new[] { "step3", "step4", "step4-fear" } : new[] { "step3", "step4" };
         var jobs = seeds.SelectMany(sd => arms.Select(a => (Seed: sd, Arm: a))).ToList();
@@ -82,6 +83,51 @@ static class Court4Report
             Diplomacy(o, rs);
             if (arm != "step3") SideBySide(o, rs);
         }
+        return 0;
+    }
+
+    /// <summary>
+    /// <c>--warrate</c>: the default game (court off) with war_rate_ends_with_peace off ("lag": the rate ends at the next
+    /// monthly review) and on ("ends": on the day of the last peace). Counts the realm-days a realm with no war still
+    /// owed the war rate, the war rates that outlived their war, and the hash.
+    /// </summary>
+    static int WarRate(Dictionary<string, string> opts, Func<GameData> load, int years, List<ulong> seeds)
+    {
+        var arms = new[] { "lag", "ends" };
+        var jobs = seeds.SelectMany(sd => arms.Select(a => (Seed: sd, Arm: a))).ToList();
+        int parallel = Math.Clamp(opts.TryGetValue("parallel", out var pa) ? int.Parse(pa) : Math.Min(jobs.Count, Environment.ProcessorCount), 1, jobs.Count);
+        var res = new (long Days, int Outlived, int Ended, string Hash, int Wars)[jobs.Count];
+        Parallel.For(0, jobs.Count, new ParallelOptions { MaxDegreeOfParallelism = parallel }, i =>
+        {
+            var data = load();
+            data.Defines.WarRateEndsWithPeace = jobs[i].Arm == "ends";
+            var sim = Simulation.NewGame(data, jobs[i].Seed);
+            var st = sim.State;
+            long days = 0;
+            int outlived = 0, ended = 0;
+            var on = new bool[st.Countries.Count];
+            var lagging = new bool[st.Countries.Count];
+            for (int d = 0; d < years * 365; d++)
+            {
+                sim.Tick();
+                if (on.Length < st.Countries.Count) { Array.Resize(ref on, st.Countries.Count); Array.Resize(ref lagging, st.Countries.Count); }
+                for (int c = 0; c < st.Countries.Count; c++)
+                {
+                    if (!st.Countries[c].Alive) { on[c] = lagging[c] = false; continue; }
+                    bool rate = sim.RealmOf(c).WarRate, war = sim.WarsOf(c).Count > 0;
+                    if (rate && !war) { days++; if (!lagging[c]) { outlived++; lagging[c] = true; } }
+                    else lagging[c] = false;
+                    if (on[c] && !rate) ended++;
+                    on[c] = rate;
+                }
+            }
+            res[i] = (days, outlived, ended, SaveGame.StateHash(st), st.NextWarId);
+        });
+        var o = Console.Out;
+        o.WriteLine($"The war rate of dues after the last war: {years} years, seeds {string.Join(",", seeds)} (court off; war_rate_ends_with_peace off = lag, on = ends)");
+        for (int i = 0; i < jobs.Count; i++)
+            o.WriteLine($"  {jobs[i].Arm,-4} seed {jobs[i].Seed}: war rates ended {res[i].Ended}, of which outlived the realm's last war {res[i].Outlived}; realm-days owing the war rate at peace {res[i].Days}"
+                        + $" ({(res[i].Outlived > 0 ? (double)res[i].Days / res[i].Outlived : 0):F1} days each); wars begun {res[i].Wars}; hash {res[i].Hash}");
         return 0;
     }
 

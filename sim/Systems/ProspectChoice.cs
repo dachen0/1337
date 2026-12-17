@@ -12,9 +12,11 @@ namespace Sim;
 public sealed partial class Simulation
 {
     /// <summary>
-    /// Of the targets that passed the AI's filters, the one whose prospect comes first (<see cref="ConquestProspect.CompareForChoice"/>),
-    /// leaving out any the forecast says cannot be taken, kept, or made to pay (a "No" on any answer). Ties go to the
-    /// first candidate. Returns -1 if none remains.
+    /// Of the targets that passed the AI's filters, the one whose prospect comes first (<see cref="ConquestProspect.CompareForChoice"/>:
+    /// take, keep, worth, then the ten-year net), leaving out any the forecast says cannot be taken. Keep and worth rank
+    /// but do not forbid: measured beside the present AI, three in four of its wars take land the worth answer says
+    /// would not pay the crown within ten years, and refusing those cut the wars by three quarters (conquest_shadow.md
+    /// "Stage 2"): crowns fought for more than their receipts. Ties go to the first candidate. Returns -1 if none remains.
     /// </summary>
     internal (int Target, WarAimKind Aim, int[] Provinces) ChooseByProspect(int c, List<(int Target, WarAimKind Aim, int[] Provinces, double Score)> passed)
     {
@@ -24,7 +26,7 @@ public sealed partial class Simulation
         {
             if (!(x.Score > 0)) continue;
             var pr = ForecastProspect(c, x.Target, x.Aim, x.Provinces);
-            if (pr.Take.Verdict == ProspectVerdict.No || pr.Keep.Verdict == ProspectVerdict.No || pr.Worth.Verdict == ProspectVerdict.No) continue;
+            if (pr.Take.Verdict == ProspectVerdict.No) continue;
             if (best == null || ConquestProspect.CompareForChoice(pr, best) < 0) { best = pr; choice = (x.Target, x.Aim, x.Provinces); }
         }
         Prospects?.Chose(c, choice.Item1);
