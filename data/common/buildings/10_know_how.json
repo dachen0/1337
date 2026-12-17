@@ -1,0 +1,38 @@
+// Buildings that need an advance to be practised in the province first (common/advances "unlocks"). Their jobs
+// exercise practices (common/practices activity) and their modifiers feed know-how (technique_spread, shipping).
+{
+  "university": {
+    "description": "A studium generale: masters and scholars teach the arts, law, medicine and theology. Letters and medicine grow here, and learning spreads faster.",
+    "cost": 70, "months": 24, "upkeep": 0.3, "modifiers": { "technique_spread": 0.15 },
+    "jobs": [ { "name": "Scholars", "class": "clergy", "count": 0.15, "output": 4.0 } ]
+  },
+  "printing_house": {
+    "description": "Presses, type and paper: books and broadsheets by the thousand. Printers exercise letters and machines.",
+    "cost": 30, "months": 6, "upkeep": 0.1, "modifiers": { "technique_spread": 0.1 },
+    "jobs": [ { "name": "Printers", "class": "burghers", "count": 0.12, "output": 6.0 } ]
+  },
+  "paper_mill": {
+    "description": "Water-driven stampers beat rags into pulp for paper: cheaper writing, then print.",
+    "cost": 25, "months": 6, "upkeep": 0.05, "modifiers": {},
+    "jobs": [ { "name": "Paper makers", "class": "burghers", "count": 0.1, "output": 5.0 } ]
+  },
+  "ironworks": {
+    "description": "A blast furnace and finery forge: cast iron and bar iron in quantity, burning a forest's worth of charcoal.",
+    "cost": 50, "months": 10, "upkeep": 0.2, "modifiers": {},
+    "jobs": [ { "name": "Furnace and forge", "class": "peasants", "count": 0.4, "output": 3.6 } ]
+  },
+  "gun_foundry": {
+    "description": "The crown's foundry and powder works: guns cast at home rather than bought, and gunners trained.",
+    "cost": 60, "months": 12, "upkeep": 0.5, "modifiers": {},
+    "jobs": [ { "name": "Gun founders", "class": "burghers", "count": 0.08, "output": 6.5 } ]
+  },
+  "bastion_fort": {
+    "description": "Low, thick walls with angled bastions that cover each other with guns: the answer to the siege train. Ruinously dear.",
+    "cost": 160, "months": 30, "upkeep": 1.0, "modifiers": { "fort_level": 3, "defence": 0.15 }
+  },
+  "shipyard": {
+    "description": "Slips, sheds and ropewalks for building full-rigged ships.",
+    "cost": 50, "months": 12, "upkeep": 0.2, "coastal_only": true, "modifiers": { "shipping": 0.2 },
+    "jobs": [ { "name": "Shipwrights", "class": "burghers", "count": 0.25, "output": 5.0 } ]
+  }
+}

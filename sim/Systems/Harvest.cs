@@ -138,6 +138,7 @@ public sealed partial class Simulation
             foreach (var l in cb.Lines)
                 if (l.Kind == Breakdown.Kind.Add) b!.Pct(l.Label, l.Value);
                 else if (l.Kind == Breakdown.Kind.Note) b!.Note(l.Label);
+        v *= TechniqueHarvestSwing(p, b); // husbandry (Technique.cs)
         return v * climate;
     }
 

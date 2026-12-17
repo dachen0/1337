@@ -207,16 +207,19 @@ public sealed partial class Simulation
         double y = State.Provinces[p].HarvestFactor;
         double kept = Wg.LandKept[p], k = j.LandSlots * kept, x = k > 1e-9 ? j.LandFilled / k : 1;
         double perHand = LandFactorOf(p, j); // = LandCurve(x) / x (Wages.LandFactorAt)
-        const double technique = 1, works = 1; // hooks: a husbandry practice (technique.md), works (settlement.md §6, v2)
-        double handsA = 0, handsP = 0, normA = 0, normP = 0, foodA = 0, foodP = 0;
+        const double works = 1; // hook: works (settlement.md §6, v2; production §4)
+        double handsA = 0, handsP = 0, normA = 0, normP = 0, foodA = 0, foodP = 0, techA = 0, techP = 0;
         for (int i = 0; i < j.Slots.Length; i++)
         {
             var slot = j.Slots[i];
             if (slot.Origin != JobOrigin.Land || slot.Food <= 0 || j.Filled[i] <= 0) continue;
             double w = actual ? Math.Max(0, 1 + slot.Weather * (y - 1)) : 1;
+            // Technique: know-how's factor on this land job (1 with know-how off), the same one jobs' SlotValue applies to
+            // its value, so the food in the stock and the value of the work agree.
+            double technique = TechniqueJobFactor(p, slot);
             double hands = j.Filled[i], norm = hands * slot.Food, v = norm * w * perHand * technique * works;
-            if (PastureSlot(p, slot)) { handsP += hands; normP += norm; foodP += v; }
-            else { handsA += hands; normA += norm; foodA += v; }
+            if (PastureSlot(p, slot)) { handsP += hands; normP += norm; foodP += v; techP += norm * technique; }
+            else { handsA += hands; normA += norm; foodA += v; techA += norm * technique; }
         }
         if (b != null)
         {
@@ -227,11 +230,13 @@ public sealed partial class Simulation
                    $"{Breakdown.Num(x, 2)} a holding");
             b.Note($"Output per hand ×{Breakdown.Num(perHand, 2)} of a full holding's: falling as hands crowd the land, nothing more beyond " +
                    $"{Breakdown.Num(LandHandsCeiling, 2)} a holding");
-            string Weather(double hands, double norm, double food) =>
-                actual && norm > 0 ? $", weather ×{Breakdown.Num(food / Math.Max(1e-12, norm * perHand * technique * works), 2)}" : "";
-            if (handsA > 0) b.Base($"Arable: {Breakdown.Num(handsA, 1)}k hands × {Breakdown.Num(normA / handsA, 2)} rations a hand on a full holding{Weather(handsA, normA, foodA)}", foodA);
-            if (handsP > 0) b.Base($"Pasture: {Breakdown.Num(handsP, 1)}k hands × {Breakdown.Num(normP / handsP, 2)} rations a hand on a full holding{Weather(handsP, normP, foodP)}", foodP);
-            b.Note("Technique ×1 (no husbandry practice yet); works: none yet");
+            string Lines(double norm, double tech, double food) =>
+                (norm > 0 ? $", technique ×{Breakdown.Num(tech / norm, 2)}" : "") +
+                (actual && tech > 0 ? $", the year ×{Breakdown.Num(food / Math.Max(1e-12, tech * perHand * works), 2)}" : "");
+            if (handsA > 0) b.Base($"Arable: {Breakdown.Num(handsA, 1)}k hands × {Breakdown.Num(normA / handsA, 2)} rations a hand on a full holding{Lines(normA, techA, foodA)}", foodA);
+            if (handsP > 0) b.Base($"Pasture: {Breakdown.Num(handsP, 1)}k hands × {Breakdown.Num(normP / handsP, 2)} rations a hand on a full holding{Lines(normP, techP, foodP)}", foodP);
+            b.Note("Technique: know-how's practices on the land's jobs (Know-how); the year: weather, with husbandry's harvest " +
+                   "effect and devastation as in the yield; works: none yet");
         }
         return foodA + foodP;
     }

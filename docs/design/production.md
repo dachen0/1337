@@ -1,0 +1,767 @@
+# Production: land, works, hands and technique (PLAN.md §5.15)
+
+Status: design only (agent/production-design, December 2026). No code is written here. Research:
+`docs/research/production_and_works.md` (cited as P§). Builds on `settlement.md` (land stocks and, as built on
+`agent/settlement`, the land's production function `LandFood` and its curve `LandCurve`), `wages.md` (the division,
+the land factor), `harvests.md` (weather, food stock), `jobs.md` (slots and matching), `wealth.md` (holders, bands,
+goods and labour accounts), `technique.md` (practices), `family.md` (age cohorts), `climate_change.md`,
+`bureaucracy.md` §10 (works in the empires), `hordes_households.md` A1 (herds), `markets.md` and `money.md`.
+
+## Goal
+
+The owner's direction of 16 December: output "should depend on buildings, land, and infrastructure", crops scaling
+"to a certain point" by infrastructure, climate, fertility, technology, available land, taxes, age and sex,
+culture. This design writes one production function per line of work, with every argument a stock or a datum the
+player can find, so that a full country gains little from more people and much from a canal, an empty one the
+reverse, and a plague, a war or a century of neglect each lower output by its own visible route. Outputs are
+quantities of goods that enter stocks; markets price them.
+
+---
+
+## 0. Decisions at a glance
+
+| # | Decision | Evidence (P§) |
+|---|---|---|
+| PD1 | One functional form for land, with parameters per **farming system**: output a hectare rises with effective days a hectare at a falling rate (power α) up to a ceiling; below a floor each day works no more land. Settlement's `LandCurve` is the dry-grain case | Clark's α 0.3 for English grain (wages research); English yields fell 15–20% when hands an acre fell a third (P§1.1); wet rice absorbs ten times the days at 0.9× the output a day (P§1.4) |
+| PD2 | The curve's argument is **absolute**: effective labour-days a hectare against the system's customary days a hectare (dry grain about 40, wet rice about 160 a crop), not hands against 1337's holdings | Days a hectare measured or calculable by system (P§1.1, §1.4, §1.6); a relative measure hides that Flanders and the Yangzi started crowded |
+| PD3 | Systems differ in level, customary days, curvature and ceiling; most of the gap between places is the system and its water, not density on one curve | Allen's Yangzi: 9× output a hectare at 0.9× output a day (P§1.9) |
+| PD4 | Days a hectare are partly fixed by area (ploughing) and partly by the crop (reaping, threshing): a yield-raising practice raises the days needed | Clark: doubling yields 1300–1850 raised output a worker only about 20% (P§1.1) |
+| PD5 | Weather, climate, soil and technique move the **level**; works move the **area in each water class** (watered, drained, terraced) and the system on it; nothing multiplies output without an owner | PLAN §5.15; works raise the ceiling, not a percentage (P§2) |
+| PD6 | Seed for next year and feed for draught come off the gross harvest before it enters the food stock; seed is a stock that hunger can eat, and eaten seed shrinks next year's sown area | PLAN §5.15; wealth §2.3 (seed a use); Broadberry T19 (P§1.10) |
+| PD7 | Works are stocks with kind, extent, condition, owner, upkeep in days and goods, decay, failure and repair; condition lowers the area served, not the yield on it | Borsch: silt 0.5–1.5 m a year, upkeep 10–14 man-days a hectare, a quarter of revenue (P§2.1) |
+| PD8 | Builders and upkeepers are whoever stands to gain and can deliver: crowns for interconnecting works, communities and water boards for local ones, lords for mills, towns and merchants for harbours and drainage; corvée where the builder can compel, wages where not | Egypt sultani/baladi, Low Countries water boards, Lombardy, English mills (P§2.6); Wittfogel's critics and Bentzen et al. |
+| PD9 | Hands are effective labour-days: people by age (and men's share) × participation by custom × days a year by class and custom − holy days − dues days elsewhere × health | Work years of 150–350 days (P§4); women's work by system (Alesina et al.); Fogel (P§4) |
+| PD10 | Draught covers the draught tasks of a system; without it those tasks take several times the days. Draught and tools are band stock (wealth W1) | Ox team ½ acre a day; murrain 62%; Japan's oxen −68% (P§5) |
+| PD11 | Incentives act on inputs, never as a percentage off output: the share kept at the margin sets days supplied; security and the share set investment (upkeep, manure, works); landlords' supplied stock and supervision offset share rent | Shaban 16–23%; mezzadria; Cheung against Marshall; Stone on dues (P§6) |
+| PD12 | Soil is a yearly state per land class with named drivers (fallow, manure, legumes, flood silt, salt, erosion events) moving toward an equilibrium at a slow rate | Allen 2008 (nitrogen slow); Bork (1342 erosion) (P§3) |
+| PD13 | Pastoral output is a herd's offtake, the herd a stock capped by pasture (hordes design A1), not a land curve | P§1.8; hordes A1 |
+| PD14 | Other lines are recipes: inputs from stocks that exist, days by step, capacity from buildings and tools, limited by buyers | Munro's broadcloth; iron's charcoal ratios; Bogart's freight (P§8) |
+| PD15 | Culture enters as data with a channel (staple and taboo goods, rest days, women's field work, inheritance and holding size, brewing), never as a bonus | P§7 |
+| PD16 | Nothing derived is stored: output a hectare, output a day, u, yield ratio, marginal product and "development" are reports | Pillar 4 |
+
+---
+
+## 1. The crop function
+
+### 1.1 Arguments and units
+
+Per province p, per **land class** c (the arable of one farming system and water class: rain-fed, irrigated, paddy,
+terraced; pasture is §4), each year at the harvest (settlement's September step, after the weather is known):
+
+| Symbol | Meaning | Unit | From |
+|---|---|---|---|
+| A_c | area of the class in use | ha | settlement's stocks (arable split by water class, §1.6) |
+| q_c | what the area is worth in the system's normal land (the worst ploughed last) | 0–1 | settlement's `QualityArable` |
+| s | the class's farming system | id | §2, assigned from geography and gazetteers |
+| y_s | level: gross output a hectare at customary days, normal soil, the 1337 technique of the region and normal weather | rations ha⁻¹ yr⁻¹ | §2 table |
+| K_p,s | climate: the province's fit to the system (season, rain) and its drift (`ClimateYieldChange`) | factor | climate (exists) |
+| S_c | soil state | factor (1 = system normal) | §6 |
+| T_c | technique: the practices of the place that act on this system's level | factor | technique (`PracticeDepthAt`) |
+| w_t,s | the year's weather for the system (rain-fed: the harvest's factor; irrigated valley: the flood index) | factor | harvests, climate |
+| E_c | effective labour-days worked on the class this year | days | §3 (hands), §5 (incentives) |
+| L*_c | customary days a hectare for the system at its normal draught and level | days ha⁻¹ yr⁻¹ | §2, adjusted by §1.3 |
+| α_s, u_lo,s, u_hi,s | curvature, floor and ceiling | – | §2 |
+
+A **ration** is one person's food for a year at subsistence. I fix it at about 1,500 kcal a day (0.55 million kcal a
+year), so the game's normal ration 1.3 is about 1,950 kcal and England's 1,381 kcal a head in the 1300s is 0.92
+(P§ units) [calc]. A ration is about 200 kg of wheat (after milling), 153 kg of milled rice, 170 kg of maize or
+700 kg of potatoes [calc, m]. Goods leave the function in rations of food by staple and in units of the other goods
+of the class (livestock, wool, fodder is not tracked).
+
+### 1.2 The form
+
+    u_c   = E_c / (q_c · A_c · L*_c)                         hands' intensity against custom (absolute)
+    F_s(u) = u · u_lo^(α−1)            for u < u_lo           each day works no more land; land lies idle
+           = u^α                       for u_lo ≤ u ≤ u_hi    a falling rate
+           = u_hi^α                    for u > u_hi           the ceiling: more days add nothing
+    G_c   = q_c · A_c · y_s · K_p,s · S_c · T_c · w_t,s · F_s(u_c)        gross output of the class
+
+Marginal product of a day (between the bounds): ∂G/∂E = α_s · G_c / E_c. Average product of a day: G_c / E_c.
+
+This is settlement's `LandCurve` with three changes: α, the floor and the ceiling are per system (settlement's are
+the dry-grain values: α = 0.3, u_lo ≈ 0.27, u_hi ≈ 2.07 from wages' bounds); the argument is days against the
+system's custom, not hands against 1337's holdings; and the level carries named factors where settlement has
+`technique = 1, works = 1` constants.
+
+**Why a power with hard ends, not a smooth saturating curve.** Wages calibrated α = 0.3 from Clark's rents and wages
+after the Black Death (rents −22%, wages +64% at half the hands), and that elasticity is the one number on the
+response to hands that the evidence fixes (P§1.9). A saturating curve (Mitscherlich) would need a second parameter
+the evidence does not give. The ceiling stays a parameter to test (P§1.9: no series of output against hands on fixed
+land was found for any system).
+
+### 1.3 Draught and the crop in the customary days
+
+    L*_c = L*_s · [(1 − σ_s) + σ_s · (τ_c + (1 − τ_c) · m_s)] / [(1 − σ_s) + σ_s · (τ_s + (1 − τ_s) · m_s)]
+                · [(1 − h_s) + h_s · K_p,s · S_c · T_c]
+
+- σ_s: the share of customary days that are draught tasks (ploughing, harrowing, carting) when teams cover them;
+  τ_c: the share of those tasks teams can cover this year (§5.1); τ_s: the system's normal cover; m_s: how many
+  times the days a task takes by hand. Taking the oxen raises L*, so u falls and output falls along the curve
+  ("take the oxen", §5.15).
+- h_s: the share of days that scale with the crop (reaping, binding, carting, threshing). A practice that raises the
+  level raises the days needed (PD4). Clark's 20% rise in output a worker for a doubling of yields gives h ≈ 0.65 for
+  dry grain [calc from P§1.1: at custom, output a day = 2/(1 + h) = 1.2]; weather is left out of this term (a bad
+  year still needs its ploughing). With the same people and a doubled level, u falls to 1/1.65 and output rises
+  ×2 × 1.65^−0.3 ≈ 1.72; as hands come to the richer land output a day settles about 20% higher.
+
+### 1.4 What comes off
+
+    seed_c   = A_sown,c · seed_s                 (rations a hectare sown, §2)
+    feed_p   = Σ_k draught_k · feed_k            (grain fed to horses and oxen, §5.1)
+    N_p      = Σ_c G_c − seed reserved − feed    enters the food stock (harvest's Gather)
+
+- **Seed.** The next year's seed is reserved from this harvest into a seed stock (per province, held by the bands
+  from W1; before W1 a province stock). If the harvest is short, the households eat the reserve before they starve
+  (wealth §3.4: peasants save "seed and grain first", and in famine it goes); the area sown next year is
+  min(arable to crop, seed held ÷ seed_s). This is the famine spiral the records show and costs one number per
+  province.
+- **Feed.** Draught animals' grain (oats for horses) comes off; oxen mostly graze (pasture) and eat straw (not
+  tracked).
+- **Store loss** stays the harvest's monthly `food_spoilage` on the food stock; a granary (§4) lowers it where it
+  holds the stock. The evidence is 10% a year for barn-kept grain (Overton & Campbell via Broadberry, P§1.10); the
+  game's 0.2 is double (open question 4).
+- **Milling and brewing.** The ration counts food after milling (in the conversion above). Brewing (England's barley
+  and oats to ale, a 70% loss in food value) is a matter of diet and is data on the people (§9), not production.
+
+### 1.5 One statement of diminishing returns: what it replaces and what wages reads
+
+**Replaced:**
+- jobs v1's fixed output per land job (`slot.Food`, e.g. 3.0 rations a worker for Fields) as the source of food from
+  land: the land's food is N_p from §1.4; land jobs remain only as the count of places for hands until stage P4;
+- wages' `LandFactorAt(x) = clamp(x^(α−1), 0.6, 2.5)` as an independent formula (settlement already reads it from
+  `LandCurve(x)/x`);
+- settlement's relative argument x (hands per holding against 1337) in `LandFood` and `LandCurve`;
+- for land output only: jobs v1's satisfaction factor (`output_satisfaction_base` + satisfaction) and the country's
+  `production_efficiency`; their place is taken by days worked (health, incentives) and technique's practices,
+  each a named line. They stay on building and population jobs until stage P6.
+
+**Kept:** settlement's land stocks, quality weighting, neglect, reclamation and `LeaveArable`; its food target and
+the households' subsistence fill; harvests' weather and food stock; wages' division and its sticky rents; jobs'
+matching; campaigning's devastation until the war seam. Settlement's reclamation pay-off ((1 − α)/α × the land's
+share) reads the class's α_s and level in place of wages' α, and its `SettlementHusbandry` hook reads the same
+technique factor T as the level, so the holders' target and the harvest cannot disagree.
+
+**What wages reads.** Production publishes per province the land's output in goods (food N_p and the pasture goods)
+and, per class, E_c and α_s. Wages' callers of `LandFactorOf(p)` (jobs' `SlotValue`, wages' `ClassOutputs`, markets,
+harvest) get the derived ratio
+
+    LandFactorOf(p) = (value of the land's output) / (Σ filled land jobs × slot value at the reference)
+
+so every reader of land output reads the same number as the food stock (as settlement does today with
+`LandCurve(x)/x`). Where wages needs a marginal product (the wage a hired hand on the land is worth; the competitive
+rent the sticky rent drifts toward) it reads α_s · G_c / E_c and (1 − α_s) · G_c: wages' `land_labour_elasticity`
+becomes the dry-grain system's α, and other systems carry their own. Allen's English shares for 1688 (labour 39%,
+capital 15%, land 46%, wealth §3.1) remain the check on the division.
+
+### 1.6 Water classes of land (settlement's stocks, split)
+
+Settlement keeps arable as one number. Production needs it split by water: **rain-fed, irrigated, paddy, terraced**
+(four numbers per province; most provinces have one). Works (§4) move land between them: a canal turns rain-fed (or
+waste in desert) into irrigated; neglect turns it back. Paddy is arable levelled and bunded (made by labour, §4
+table); its own small channels and bunds are inside the system's customary days (the village's *baladi* works),
+not separate stocks. This split is the only change production asks of settlement's state (recommended plan change
+3).
+
+---
+
+## 2. Farming systems as data
+
+`data/common/farming/00_systems.json`, one entry per system, every number with its source and confidence. Each
+province gets one system per water class from geography (climate class, rain, summer rain, season, river class,
+elevation) and the gazetteer (staple, `farming` override). Values: **level** in gross rations a hectare of the class
+a year (fallow included); **days** customary labour-days a hectare a year.
+
+| System | Where (assignment) | Level y | Days L* | α | Ceiling u_hi | Seed (share of gross) | Fallow | Draught σ / m | Crop-days h | Weather | Sources and confidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Dry grain, NW Europe (two- and three-field, mixed with stock) | temperate, season ≥ 180 days, rain ≥ 500 mm, rain-fed | 2.0 (1.5–2.5) | 40 (35–50) | 0.3 (0.2–0.4) | 2.07 (1.5–3) | 0.25 (0.2–0.33) | 0.36 (0.3–0.4) in 1300 | 0.35 / 4 (3–6) | 0.65 | 1 | Broadberry et al. T1, T2 [R]; Clark [R]; days [calc m]; α Clark via wages; ceiling settlement [l] |
+| Dry grain, Mediterranean (two-field, with olive and vine) | summer-dry climate, rain-fed | 1.4 (1.0–1.8) | 30 (25–40) | 0.25 | 1.8 | 0.2 | 0.5 | 0.3 / 4 | 0.6 | 1.2 | Munro [R]; Slicher van Bath [N]; days [calc l] |
+| Dry grain, continental and east (rye and oats, long fallow or outfield) | short season, cold winter | 1.2 (0.8–1.6) | 25 (20–35) | 0.25 | 1.8 | 0.3 | 0.33–0.5 | 0.35 / 4 | 0.6 | 1.2 | Slicher van Bath [N]; [calc l] |
+| Irrigated valley (basin or canal; wheat, barley, beans; second crop where season allows) | desert or steppe on a river of class ≥ 2 with works (§4), or a qanat or tank | 4 (3–6) | 60 (40–90) + works upkeep 10–14 | 0.35 | 2.5 | 0.1 | 0 (silt) | 0.3 / 4 | 0.6 | flood index (`FloodIndex`) | Borsch [R] for upkeep; level [N l] |
+| Wet rice, one crop | monsoon or warm humid, season ≥ 240, rain ≥ 1,000 mm or river, paddy class | 9 (6–12) | 160 (130–200) | 0.45 (0.35–0.55) | 3 (2–4) | 0.05 | 0 | 0.2 / 3 | 0.5 | 0.8 | Buck via Wang et al. [R]; Huang [S]; α and ceiling [calc l] from Allen [S] |
+| Wet rice, double crop or rice–wheat | season ≥ 300 and water, paddy class with works | 18 (12–25) | 280 (250–330) | 0.45 | 3 | 0.05 | 0 | 0.2 / 3 | 0.5 | 0.8 | Li & van Zanden [R]; Buck double crop 3,680 kg/ha [R]; [calc m] |
+| Hoe millet and sorghum (savanna, bush fallow) | tropical savanna and Sahel, hoe | 1.5 (1–2.5) per hectare in the cycle | 50 (30–90) | 0.25 | 2 | 0.05 | 0.5 | 0 / – | 0.5 | 1.3 | [N l] (no series found, P§1.5) |
+| Shifting cultivation (forest fallow) | tropical forest | 0.5 (0.3–0.8) per hectare in the cycle; 4–6 cropped | 15 per hectare in the cycle (145 cropped) | 0.15 | 1.5 | 0.05 | 0.85–0.9 | 0 / – | 0.5 | 1 | Laos swidden [S]; Mertz [S]; level [N l] |
+| Maize and beans (milpa) | Mesoamerica, maize zone of the Americas | 3 (2–4.5) | 70 (50–100) | 0.35 | 2.5 | 0.01 | 0.5 | 0 / – | 0.5 | 1 | Sanders et al. via the codex test [S]; Offner [S]; [N l] |
+| Chinampa (raised beds in water) | Basin of Mexico lake margins, with works | 12 (8–20) | 300 (200–400) | 0.45 | 3 | 0.01 | 0 | 0 / – | 0.5 | 0.6 | multi-harvest claims [S]; Robertson [S]; [N l] |
+| Andean potato and maize (terraces, sectoral fallow) | Andes above 2,500 m, terraced class | 5 (3–8) | 100 (60–150) | 0.35 | 2.5 | 0.1 | 0.5–0.8 | 0 / – | 0.5 | 1.2 (frost) | potato 3–4× wheat (`land_and_settlement.md`) [calc]; [N l] |
+| Root and banana (manioc, yam, taro) | humid tropics | 5 (3–8) | 80 [N] | 0.3 | 2 | 0.1 | 0.5–0.8 | 0 / – | 0.5 | 0.7 | [N l] |
+
+**What each number is checked against** is in §11. Values marked [N l] are placeholders until the regional reading
+in the research's §9 is done; the structure does not depend on them.
+
+**Switching system (Boserup).** A province can move land from one system to a more intensive one (long fallow →
+three-field; rain-fed → irrigated by works; one rice crop → two with water and a practice) only by a decision (§4.3
+for works, technique for practices) that costs days and goods. Density alone grants nothing; density raises the
+return to the switch because the marginal day on the old system is worth less (P§1.6).
+
+**Crops arriving.** Maize, potatoes, manioc and sweet potatoes after 1492 are practices (technique) with a date and
+diffusion; a province that adopts one moves part of its land to the system or raises the system's level (a maize
+field in the Balkans, potatoes in Ireland after 1600, sweet potato in Fujian after the 1590s) [N]. Recommended to
+technique: declare each new crop as a practice with `system` and `level` effects.
+
+---
+
+## 3. Hands
+
+### 3.1 Effective labour-days
+
+    E_own,p     = Σ_a N_a · π_a · d_p,class · H_p − D_dues,p − D_works,p      days on the households' own holdings
+    E_demesne,p = e_dues · D_dues,p + D_hired,p                               days on the lord's demesne
+
+- N_a: people in age cohort a (family's `Ages[11]`); with the "men missing" scalar M_p (share of adult men absent or
+  dead) the adult cohorts carry a men's share (1 − M_p)/2 and women's 1/2.
+- π_a: participation in field work by age and sex, by system and custom (data, §9): dry grain with the plough
+  (men 0.95, women 0.35, children 10–14 0.3) against hoe and wet-rice systems (women 0.6–0.8) [values N l; the
+  direction from Alesina et al. and Boserup, P§4].
+- d: days a year by class and custom: holders 250–300, servants 300–350, casual labourers' hired days 150–165, Japan
+  310–330, Yangzi hands 345 (P§4); less holy days by religion and date (late medieval England about 40–50 feasts
+  beyond Sundays [N], cut after 1536 and 1552).
+- H: health: 1 at last year's ration ≥ 1.1, falling linearly to 0.5 at 0.7 (Fogel's energy argument [N], low
+  confidence; the epidemics design may add sickness).
+- Dues: days owed to the lord are worked on the demesne at effort e_dues = 0.6–0.8 of a hired day (Stone 1997 [S], l);
+  the payment custom (wealth §9.1) sets them.
+
+Who works which land: households work their own holdings first, the demesne by dues and hire, and the landless are
+hired (jobs' matching assigns hands to slots as now until P4; from P4 the bands' days are split by holdings, wealth
+§1.2). Days spent on works (corvée, §4.4) and reclamation (settlement's slack-season days) are counted against the
+year and shown.
+
+### 3.2 Interim before family
+
+Until family stage 1 is built, E = filled land jobs × d (class custom) × H. No age, no sex. Test against today's
+output: with d set so that E/(A·L*) = 1 in a 1337 dry-grain province, the dry-grain case reproduces settlement (§10,
+P1's first test).
+
+### 3.3 The seam with family
+
+Family keeps cohorts of both sexes combined and defers sexes to a "men missing" scalar (family.md open question 3).
+Production needs exactly that scalar and nothing more: participation by sex is data, the share of men comes from M.
+**Recommendation:** build the scalar with family stage 1, because both production's hands and armies' losses need it.
+
+---
+
+## 4. Works as stocks
+
+### 4.1 The record
+
+    Work { kind, provinces[], extent (ha served, or km, or capacity), condition W ∈ [0,1], owner (holder key),
+           built (year), upkeep owed (days, goods per year), upkeep done this year, last failure }
+
+Kept in `GameState.Production.Works` (a list with stable ids; saved). One record per named system or per province
+and kind (a province's mills are one record with a count and capacity, not one per mill).
+
+**Effect through area, not yield.** The area a work serves is extent × g(W), g(W) = clamp((W − 0.2)/0.6, 0, 1): full
+service from W = 0.8, none below 0.2 (silted canals reach fewer fields; a slumped terrace grows nothing). That area
+is in the work's water class (irrigated, drained, terraced); the rest returns to rain-fed, marsh or waste.
+
+### 4.2 Kinds
+
+`data/common/works/00_work_kinds.json`:
+
+| Kind | Effect | Unit | Build | Upkeep a year | Decay without upkeep | Failure | Usual owners | Sources |
+|---|---|---|---|---|---|---|---|---|
+| Interconnecting canals and basin dykes | rain-fed or desert land → irrigated class; flood held on basins | ha served | 50–200 days/ha [N l]; great dykes as data (Jisr Shibin: 12,000 men, 3 months) | 10–14 days/ha (Upper Egypt) | 0.15–0.3 (silt 0.5–1.5 m a year chokes a canal in 2–8 years) | breach in a high flood: p = p0 · (1 + 9(1 − W)²) · flood; the basins it held flood or dry for the year, downstream ×0.7 (bureaucracy §10) | crown or its assignee (sultani), community (baladi) | Borsch [R] |
+| Branch canals and field channels | inside the irrigated and paddy system's days | – | – | in L* | – | – | community | Borsch [R] |
+| Tank or reservoir | rain stored for a dry-season crop: rain-fed → irrigated | ha served | [N] | 2–5 days/ha [N] | 0.05–0.1 (silting) | breach in heavy rain | community, temple, crown | Leach, Lansing [N] |
+| Qanat | irrigated land at the outlet | ha (or l/s) | years of skilled work [S] | shaft clearing [S] | 0.05–0.1 | collapse in earthquakes; aquifer fall | community, landlord, waqf | [S] |
+| Well with wheel (noria, Persian wheel, shaduf) | irrigated land, needs draught | ha | [N] | draught days | 0.1 (wooden gear) | – | holder | [N] |
+| Drainage and sea or river dyke (polder) | marsh → ploughable (raises settlement's `Ploughable`); holds floods out | ha protected | gravity 100–250 days/ha, pumped lake 200–600 (Beemster ~200–250) | 2–5 days/ha [N] | 0.03–0.1 | storm surge or flood breach: land to marsh for years, people killed | water board, lord, abbey, merchants | `land_and_settlement.md`; Soens [R] |
+| Terraces | slope land ploughable; erosion events (§6) do not strike | ha | [gap] | 5–10 days/ha [N] | 0.03–0.05 | slump in heavy rain | community | [N] |
+| Paddy making | rain-fed or marsh → paddy class | ha | 100–300 days/ha [N l] | in L* | – | – | holder, community | [N] |
+| Grain mill (water, wind, animal) | grinding capacity; frees the hand-grinding days; toll in grain to the owner | rations ground a year | £10–40 a mill in England c. 1300 [N] | timber, stones, iron | 0.05 | fire, flood | lord (suit of mill), abbey, town, free miller | Langdon [S] |
+| Fulling mill | cloth fulled ×3.3 a worker (P6) | cloths a year | a grain mill converted [R] | as mill | 0.05 | as mill | lord, clothier | Munro [R] |
+| Granary | food stock held at lower loss (0.05 a year against 0.1–0.2) | rations held | [N] | 0.02–0.05 | fire, theft | crown (ever-normal), town, church, lord | Will & Wong [N]; Broadberry [R] |
+| Road | carriage cost and days on a network edge | km | [N] | [N] | 0.1 under traffic (Bogart [R]) | floods | crown, town, turnpike trust (after 1663) | Bogart [R] |
+| Bridge | crossing in days and cost | crossing | [N] | | 0.02 | flood | town, church, crown | [N] |
+| River navigation and canal for carriage | water carriage on an edge (cost 1/10–1/3 of road) | km | Lombardy ~100 km 1439–75 [R] | dredging [N] | 0.05–0.1 | silting | crown, town, merchants | Munro, Bogart [R] |
+| Harbour | port capacity, ships' losses | berths | [N] | dredging | 0.02–0.05 | storm, silting | town, crown | [N] |
+
+Mines, workshops and furnaces are **buildings** of the other lines (§8) under the same record.
+
+### 4.3 The builder's decision
+
+The design test (PLAN, persons): who stands to gain, who can deliver, what have they heard, what else could they do.
+Every holder that can own works (crown, lordship, church holder, community, water board as a community, town, firm
+from W3) runs the same rule once a year in its provinces, with player commands using the same numbers.
+
+1. **Who stands to gain.** Gain = Δ(the province's output by the production function, evaluated with and without the
+   work at this year's hands, weather normal) × the price (markets) × the holder's share of that gain:
+   - a lordship: the rent share (wages' division) plus tolls the work earns (multure for a mill);
+   - a crown: its tax share plus revenue and what it needs (grain carried to its capital: the Grand Canal);
+   - a community: its members' kept share (the households' labour income from wages' division);
+   - a church holder: rent and tithe on its land;
+   - a town: its dues and its own food (granary, harbour, roads to its market);
+   - a firm: sales of drained land and rents (Beemster).
+2. **Who can deliver.** Days: the holder's right to labour dues or corvée (the payment custom gives the share in
+   labour; bureaucracy's registered households' service days), or coin to hire at the local day wage, or the
+   community's members' slack days. Goods: timber, stone, iron bought or held. Know-how: the practice of the kind
+   (`PracticeDepthAt(p, "building" | "milling and machines" | "surveying")`); below a threshold the kind is not on
+   offer. A right to the ground and the water (the province's ruler or lord grants; a work across a border needs both
+   holders).
+3. **What have they heard.** A holder evaluates works only in provinces where it holds a right, plus those its
+   officers report (orders and news); the player sees any province he holds.
+4. **What else could they do.** Build when the gain over the holder's horizon beats the cost and the upkeep at the
+   holder's own rate:
+
+        Σ_{t≥1} gain/(1 + r + σ)^t − build cost − Σ upkeep/(1 + r + σ)^t > 0, best project first
+
+   r: the local secure rate (wealth D13); σ: the yearly chance the holder loses the right (hereditary fief 0.02,
+   crown 0.01–0.03, community 0.005, jagir moved every few years 0.25–0.35, three-year tax farm 0.33, life farm
+   (malikâne) about 0.05, war zone + raid frequency) [N l for the values; P§6 for the cases].
+
+**Upkeep is the same decision every year:** pay the upkeep when the output it protects (the area lost as W falls,
+over the horizon) times the holder's share beats the cost. Egypt's decay then follows without a script: after the
+plague villages lost people, the elite moved the burden to corvée and raised rents, assignees with short horizons
+paid little, and baladi works were neglected (P§1.3).
+
+### 4.4 Labour for works: corvée and wages
+
+- **Corvée:** days owed to the work's owner by right, booked as labour days (wealth §2.4: owed, done, commuted). The
+  days come out of the households' year (§3.1): Egypt's 120,000 men in the slack season between harvest and flood.
+- **Paid:** days hired at the local wage, the coin paid to the bands that dig (wealth W4's canal test).
+- **Before W1:** upkeep and building days are taken from the slack-season days of the province's peasants, as
+  settlement takes reclamation days (counted, shown, taken from no job); coin costs book to the owner under the
+  ledger's Construction cause (exists).
+
+### 4.5 Starting works: gazetteer data
+
+Extend the gazetteer field of `bureaucracy.md` (`"works": [{name, state, notes}]`) to
+
+    "works": [{ "kind", "name", "provinces", "extent", "condition": 0–1, "owner": "crown|lord|church|community|town|water_board",
+                "built", "sources", "notes" }]
+
+The great systems listed in PLAN §5.15 (the Nile's basins, sultani and baladi; Mesopotamia's canals, largely broken by
+1337 [N]; the Yellow River dykes and Grand Canal; the Khmer barays, declining; the Valley of Mexico's chinampas and,
+later, Nezahualcoyotl's dyke as a work the AI may build; Andean terraces; the Dutch and Flemish polders and their
+water boards; Lombardy's canals; Persia's qanats; south India's and Sri Lanka's tanks; the Valencian huerta's water
+court) are entries with sources. Mills by province from a count per head where no record exists (England about one
+to 450–500 people c. 1300 [S]). Bureaucracy §10's works (condition, breach, repair) become this model: one works
+system, not two.
+
+### 4.6 Failure, repair and abandonment
+
+- **Decay:** W falls each year by the kind's rate × (1 − upkeep done / upkeep owed).
+- **Failure:** an event with the kind's hazard, rising as (1 − W)²; it sets W to 0 for the failed section and runs the
+  kind's consequence (land to marsh, basins dry, downstream flood, carriage cut).
+- **Repair:** to raise W from W₀ to W₁ costs (W₁ − W₀) × the build cost × 0.5 (settlement §6), in days and goods.
+- **Abandonment:** an owner may abandon; the record stays with W falling; the land it served returns to its class.
+
+---
+
+## 5. Draught, tools and incentives (wealth's side)
+
+### 5.1 Draught and tools: what production reads from a band's stock
+
+Wealth carries draught animals and tools as goods in band stock from W1 (D3; §1.3; full holders are the band with a
+team, D2). Production reads, per province and class:
+
+    τ_c = min(1, Σ teams (bands and demesne) × hectares a team works a year / sown area to be worked)
+
+with hectares a team works a year 8–12 ha of arable (½ acre a day ploughed twice, fallow more, over the ploughing
+seasons [calc from Claridge et al. R, l]); horses and oxen and buffalo as kinds with feed (grain for horses), and
+mixed teams. Smallholders without teams borrow or hire from full holders: the cover is the province's, not the
+band's, until hire of teams is priced (W4). Murrain (1319–20 killed 62% of bovines, P§5), war and distress sales
+(wealth §3.4 step 4, "sell stock") lower τ next year; breeding and purchase restore it (wealth's 5–15 year
+recovery check).
+
+Tools (iron shares, coulters, sickles, scythes, spades): a stock per band; hands without tools work at a lower
+effectiveness (0.6–0.8 [N l]); in practice they matter after war and in the crafts (P6). Before W1 τ is the
+system's normal cover and tools are present: no term, no stock.
+
+### 5.2 Incentives: the share kept at the margin and security
+
+Per **tenure form** (owner-occupied; customary fixed rent; leasehold at a money rent; share rent; demesne worked by
+dues; demesne worked by hire), with its share of each class's area as data and wealth rights:
+
+- s_m: the share of the last unit of output the cultivator keeps: 1 for owner-occupiers, fixed rents, labour dues on
+  his own land, head and land taxes assessed on area; 1 − share for a share rent; 1 − rate for a tax or tithe on the
+  crop (tithe 0.9; Mughal dastur about ⅔ [S]).
+- **Days supplied** on that land: d × (s_m)^(η · (1 − μ)), with η = 0.5 (0.3–0.8) calibrated so that half shares cut
+  days a hectare by 20–40% and output by 10–25% (Shaban's 16–23%, P§6) and μ the landlord's supervision (0 for
+  peasant tenures; 0.3–0.6 where a bailiff or *fattore* oversees, Cheung's case) [l].
+- **Need:** a household whose food fell short last year raises its days up to the work year's maximum (Chayanov's
+  labour–consumer balance; Kumon's desperation, P§4); the income effect is the same under share and fixed rent, so
+  it does not mask the margin.
+- **Investment** (upkeep of works by communities and holders, manuring and marling (§6), reclamation (settlement's
+  ten-year payoff)): the holder's expected return uses s_m × the gain and the horizon 1/(r + σ) of §4.3. A share
+  tenant whose landlord supplies the stock (mezzadria: seed, oxen, trees, P§1.2) gets τ from the landlord's stock.
+
+**Raising a share rent** then lowers days a hectare on share land and the upkeep its tenants do; a fixed rent changes
+neither at the margin (it changes need, and so days, through income). Nothing is subtracted from output: every
+change goes through E, τ, S or W.
+
+### 5.3 Joins to wealth (by section)
+
+| Wealth | Join |
+|---|---|
+| §0 D3 | draught animals and tools are goods in band stock; production reads them (§5.1) and wears tools |
+| §0 D5, §9.1 | the payment custom's labour share is days owed to the demesne and to works (§3.1, §4.4); commutation returns days to the households; the second serfdom moves them to the demesne |
+| §0 D6, §3.4 | the shortfall chain's "sell stock" lowers τ next year; "seed and grain first" holds the seed stock (§1.4); flight lowers hands; production's output is the band's income that the chain starts from |
+| §0 D9 | the lordship holds the demesne, its draught and its works; their output is the lordship's |
+| §1 (holders, bands) | works owners are holder keys; full holders (band 2) hold the teams; holdings fix who works which land |
+| §2.3 (goods account) | production is "made"; seed and feed are "used"; store loss "spoiled"; tools "worn"; works' goods "used"; war's burning "destroyed"; plunder a transfer |
+| §2.4 (labour) | dues and corvée days owed, done, commuted; production reads days done at effort e_dues |
+| §3.1 (division) | production's output is Y_L; the residual per holding and the return on stock are what the curve leaves after the wage (α_s · G at the margin); a team's earning is its marginal product through L* |
+| §13 (ledger) | needs `Deliver` for made, seed held, fed, upkeep goods; labour days as the third quantity with causes `Corvee`, `Upkeep`, `Multure`, `WaterLevy`, `Seed` (append-only) |
+| §15 (stages) | P1–P4 do not need W1 (upkeep days before W1 by §4.4); P5 starts after W1 (draught and tools are band stock from W1, wealth §18 item 10); P6 after W1 for funded buyers and W4 for priced building and carriage; W4's canal test is P3 + W4 |
+
+---
+
+## 6. Soil
+
+A yearly state S_c per land class and province (1 = the system's normal), moving toward an equilibrium:
+
+    S_c ← S_c + k_s · (S*_c − S_c),   k_s = 0.1 a year (0.05–0.2)
+    S*_c = (fallow_c / fallow_s)^φ_f · (stock units a hectare / system's)^φ_m · legumes_c · silt_c · salt_c
+
+- fallow: the share rested against the system's (more land a head after a plague → more rest → S* rises);
+- manure: livestock units a hectare of arable against the system's (England 44–58 a hundred acres 1270s–1450,
+  P§3); φ_m = 0.2 (0.1–0.3) [l];
+- legumes: a practice (technique: clover, beans, convertible husbandry) raising S* (Allen 2008: about half the later
+  rise in yields, slowly) [S];
+- silt: flood-renewed systems (the Nile, delta rice) have S* = 1 regardless of fallow;
+- salt: irrigated land without drainage works loses S* slowly (0.002–0.01 a year [l]; Jacobsen & Adams against Powell:
+  disputed scale);
+- **erosion** is an event, not a rate: in a year of extreme rain (the weather's tail) on cleared slopes (settlement's
+  arable on rough terrain) without terraces, a share of that arable goes to waste and S falls (the Magdalene flood of
+  1342: over a third of 1,500 years' erosion in one storm, villages losing half their arable [S]).
+
+The yearly rates are parameters to test (P§3: no measured yearly rate found). k_s = 0.1 gives recovery over 10–20
+years, which is the swidden and fallow evidence's order [l].
+
+---
+
+## 7. Pastoral
+
+Herding uses the hordes design's herd as the function (A1): a herd stock per province (wealth's livestock good from
+W1), capacity K_p from pasture area × sheep units a km² (steppe 18, mountain 8, desert 3 [calc, unverified]),
+logistic growth 0.3 a year, winter (dzud) losses from the weather's tail, output = offtake × min(1, herders' care),
+herders needed one to 100–200 sheep units [N]. In settled country the pasture class (settlement's) carries the same
+herd stock at its density; draught animals are part of it. Herds are the capital; extra herders add little (the
+response is near flat: P§1.8).
+
+---
+
+## 8. Other lines as recipes
+
+`data/common/recipes/00_recipes.json`: a line of work is a recipe
+
+    output = min( capacity (buildings, tools, ships, animals),
+                  days available ÷ days a unit,
+                  each input in stock ÷ its use a unit,
+                  what buyers take at the price (markets) )
+
+with each limit named in the breakdown (the binding one first).
+
+| Line | Inputs a unit | Days a unit | Capacity | Sources |
+|---|---|---|---|---|
+| Broadcloth (24 × 1.75 yards) | wool 0.45 of a wool unit (markets), dyestuffs, fuller's earth | 30–35 people's work over about three weeks: weaving two weeks, preparation and spinning two thirds of labour cost | looms; fulling by mill (a day) or foot (3–5 days); finishing | Munro [R] |
+| Cotton cloth (Yangzi) | raw cotton | growing, spinning, weaving 160–180 days a mu | wheels, looms | Huang [S]; Li & van Zanden [R] |
+| Pig and bar iron | ore; 2–2.4 t of charcoal a ton of pig; 20–50 t of wood a ton of bar | [N] | bloomery or blast furnace (about 360 t a year by the 18th century), finery (≤ 50 t bar) | `woodland_and_fuel.md` |
+| Silver and copper | ore field (money's mines); timber; drainage | [gap] | adits, pumps (works) | `money.md` §6 [N] |
+| Salt | brine and fuel (boiled), or sun (solar pans) | [N] | pans (Lüneburg 216) | `woodland_and_fuel.md` |
+| Flour | grain | by hand [gap] or mill | mills (§4) | Langdon [S] |
+| Building | stone, timber, lime, iron | masons and labourers (Beaumaris peak 2,600 men) | masters (a building practice) | `economy_lords_military.md` |
+| Carriage | animals, carts, boats, ships; days | tonne-km a day by mode | road, river, coast: cost 8 : 4 : 1 medieval; road 1 : old river 0.1 : navigation 0.33 : coast < 0.02 c. 1700; packhorses ×1.12 the wagon | Masschaele via `trade.md`; Bogart [R] |
+
+These replace jobs v1's fixed output per worker in building and population jobs one line at a time (P6). Mechanised
+steps (fulling mills, water-powered hammers, wind pumps) are capacity a worker, so a fulling mill raises cloth a
+worker by about 15% overall (fulling 20% → 5% of costs, P§8) [calc], not a percentage on the town.
+
+---
+
+## 9. Culture as data
+
+On peoples (culture design's customs table) and religions, each with a source and a channel:
+
+| Field | Channel | Example |
+|---|---|---|
+| `staple` (by people where geography allows a choice) | which system's crop is grown on the class | rice for the Han in the south, wheat in the north; maize in Mesoamerica |
+| `taboo_goods` | which herds exist and what is eaten | no pigs among Muslims and Jews; cattle not eaten by Hindus (draught and milk) |
+| `rest_days` (by religion and date) | days a year (§3.1) | feasts beyond Sundays; Friday; the Reformation's cuts |
+| `women_field_work` (by system and class) | participation π (§3.1) | lower with the plough; class seclusion among the propertied (not a whole people) |
+| `inheritance` (exists) | holdings' division, hands and teams a holding | partible against impartible (marriage research §5) |
+| `brewed_share` | food value of grain eaten as ale (diet, not production) | England barley ale; Mediterranean wine |
+| `work_year` (by class and region) | days a year | Japan 310–330; English casual labourers 150–165 |
+
+No field is a multiplier on output. A people's industriousness is not a trait: long years appear where land a worker
+is small and draught dear, in any culture (Kumon; P§7).
+
+---
+
+## 10. War on the things output is made of: what each stock means when taken, burnt or neglected
+
+For the later war seam (PLAN §5.15), every stock is destroyable or takable by name:
+
+| Stock | Taken | Burnt or destroyed | Neglected |
+|---|---|---|---|
+| Land in use (by class) | the taker's holder gets the right (rent, tax); the land stays | the standing crop's share is lost this year; if hands flee, fields go unsown (`LeaveArable`) | untenanted land goes to grass, scrub, wood (settlement's neglect) |
+| Works (extent, condition) | the right and the upkeep duty pass to the taker | a cut dyke or canal: W = 0 on the section and the failure runs (flood, dry basins, carriage cut) | W falls at the kind's rate; failure hazard rises as (1 − W)²; served area shrinks |
+| Herds and draught | driven off to the army (food, carts) or as plunder: a transfer that leaves the province | killed: "destroyed" in the goods account | too few herders: losses, no breeding; τ falls next season |
+| Stores (food, fodder) and the seed reserve | foraged or requisitioned: a transfer to the army | burnt: destroyed | higher store loss without a granary's upkeep; eaten seed shrinks next year's sowing |
+| Buildings (mills, barns, workshops, granaries, furnaces) | the right and its toll pass to the taker | capacity 0 until rebuilt at build cost | condition and capacity fall |
+| Tools | plunder (a transfer) | destroyed | worn and not replaced: hands work at lower effectiveness |
+| Soil | – | – (salting the fields is not a recorded practice [N]) | rest restores it; drainage neglected waterlogs it (through works) |
+
+Recovery is then rebuilding with labour and goods, restocking herds and people returning: no timer.
+
+---
+
+## 11. Calibration targets: each term's own evidence
+
+Never a total population or output figure. Rows go to `data/plausibility/56_production.json` with their sources.
+
+| Term | Target | Source |
+|---|---|---|
+| Dry-grain level, England 1300–1450 | wheat 6.5–8.5 bushels an acre net of seed (≈ 440–570 kg/ha sown gross) | Broadberry T2 [R] |
+| Dry-grain level after practices, England 1690s | wheat 13–16 bushels net | Broadberry T2 [R] |
+| Fallow share, England | 0.33–0.40 (1300–1450), 0.20 (1700) | Broadberry T1 [R] |
+| Rice level, Yangzi before 1820 | 2,500–3,900 kg/ha husked a year (normal years) | Li & van Zanden [R]; Buck [R] |
+| China wheat zone (as a ceiling for 1737) | ≤ 1,000 kg/ha | Buck via Wang et al. [R] |
+| Days a hectare | dry grain 35–50; wet rice 130–200 a crop; swidden about 145 a cropped hectare | P§1.1, §1.4, §1.6 |
+| Output a day, rice against dry grain (1620–1820) | 0.8–1.0 | Allen [S] |
+| Marginal response | double hands on full dry-grain land → output ×1.15–1.30; rice ×1.30–1.45 | Clark's α via wages; P§1.9 [calc] |
+| Yields after a plague | yields a hectare down 10–20% within 30 years where hands a hectare fall a third | Broadberry T2 [R] |
+| Seed ratio, dry grain medieval | 3–5 | Slicher van Bath [N]; Broadberry [calc] |
+| Store loss, barn | 10% a year | Overton & Campbell via Broadberry [R] |
+| Works upkeep, Egypt | 10–14 days a hectare served a year; about a quarter of the revenue of the land | Borsch [R] |
+| Neglected canal | chokes in 2–8 years | Borsch [R] silt rates [calc] |
+| Decay after plague, Egypt | sultani system degraded within 2–4 decades of 1347 | Borsch [R] |
+| Draught loss and recovery | murrain −60% of bovines; herds back in 5–15 years | Slavin [S]; wealth's check |
+| Work year | 250–330 by class; casual 150–165 | P§4 |
+| Share tenancy | output on share land 10–25% below owned land of the same people | Shaban [S] |
+| Broadcloth | 30–35 people, about three weeks a cloth | Munro [R] |
+| Freight ratios | road : river : coast within the ranges of §8 | Bogart [R], Masschaele |
+
+---
+
+## 12. What is derived, the player's breakdown and the UI
+
+**Stored:** land by class (settlement), works records, soil S per class, the seed reserve, herds, band stocks
+(wealth), tenure shares, the farming system of each class (data). **Derived and never stored:** u, F(u), output a
+hectare, output a day, marginal product, yield ratio, L*, τ, the land factor, works' served area.
+
+**The breakdown** (harvest panel, "Land" section, each line a tooltip with its own breakdown):
+
+    Arable, rain-fed (dry grain, three-field): 120 kha in use, worth 110 kha of normal land
+      Level 2.0 rations a hectare: climate ×0.97, soil ×1.02 (fallow ×1.01, manure ×1.01), husbandry ×1.05
+      Customary days 40 a hectare: draught cover 0.85 (teams 1,200; 0.15 dug by hand ×4), crop days ×1.03
+      Days worked 4.1 million: 14k hands × 290 days (holy days −40) × health 0.97, dues 0.2 million at 0.7
+      Intensity 0.93 of custom: ×0.98 on the curve (ceiling at 2.07)
+      Weather ×0.88
+      Gross 196k rations − seed reserved 45k − feed 12k = 139k into the stores
+    Arable, irrigated (irrigated valley): 30 kha served by the Bahr Yusuf canals (condition 0.62, owner: the iqta of …)
+    Pasture: herd 80k sheep units of a capacity 95k; offtake …
+
+**HUD views** (the project's one UI pattern):
+- Province section **Land and works** (beside settlement's "Land"): the classes and systems with the breakdown above;
+  the works serving it with condition, owner, upkeep owed and done, failure risk; soil; draught cover; days by who
+  worked them (own, dues, hired, corvée).
+- **Works panel** (any holder's): its works, upkeep due, candidates with their expected return over its horizon;
+  commands `BuildWork`, `RepairWork`, `FundUpkeep`, `AbandonWork`, `CallCorvee`, each with `Cannot…` reasons (no
+  right to the ground or water, no labour or coin, goods short, practice too shallow, no water source).
+- **Map modes** (reports): farming system; output a hectare; output a day worked; works condition; soil; draught
+  cover; intensity u against the ceiling.
+
+**AI holders** decide by §4.3 and §5.2 with the same functions as the player's previews; bands make no choices
+(wealth §3.5).
+
+---
+
+## 13. Scale and cost on the whole Earth
+
+About 15,000 land provinces, most with one or two land classes.
+
+| Stage | Work a year | Estimate |
+|---|---|---|
+| P1 crops | per class: a power, a dozen multiplications, a breakdown only on demand; once a year at the harvest | 15k × 2 × ~0.5 µs ≈ 15 ms a year |
+| P2 soil | per class: one update | < 5 ms a year |
+| P3 works | 20–40k records: decay, hazard, upkeep paid; holders' evaluations: each candidate is two evaluations of the province's function | records < 10 ms; evaluations 15k holders × ≤ 5 candidates × 2 × ~1 µs ≈ 150 ms a year, spread over the months (a twelfth a month) |
+| P4 hands | 11 cohorts × participation per province, monthly or yearly | < 5 ms a year |
+| P5 draught and incentives | band stock reads (wealth's arrays) and 2–4 tenure forms per class: P1's cost ×3 | ≈ 50 ms a year |
+| P6 recipes | 15k provinces × ~10 recipes × 12 months × ~0.3 µs | ≈ 0.5 s a year at most, less with lines only where buildings exist |
+
+Memory: works 40k × ~64 bytes; soil and seed 15k × 4 doubles: a few MB. The cost that matters is not the CPU: it is the
+calibration runs (60-year runs on several seeds per stage) and the data reading for regions marked [N]. The owner
+accepts slowness first; optimisation after measurement (works evaluations only where a candidate's expected gain
+changed by more than a set share since last year; recipes only where capacity exists).
+
+---
+
+## 14. Stages
+
+PLAN §5.15's order: (1) research and design (this); (2) crops; (3) works; (4) hands; (5) incentives, draught and tools;
+(6) other lines. Each stage has a switch in `data/common/defines/06_production.json`, off in data until measured,
+a mod to turn it on, tests in pairs, and plausibility rows. Off: the state hashes as before.
+
+### P1 — Crops by farming system (PLAN order 2), switch `production_crops`
+
+**Builds:** `00_systems.json`; system assignment per province and class; the curve per system on absolute days
+(§1.2); the level with climate, technique (husbandry depth, 1 with know-how off) and soil = 1; customary days with
+the crop-days term; seed reserve (§1.4) and feed as a share until P5; the land's goods (food in rations by staple,
+pasture goods as settlement's); hands as §3.2 (filled land jobs × days × health); the breakdown; wages reading the
+derived land factor (§1.5); settlement's arable split by water class (§1.6) with irrigated land where `Irrigated(p)`
+says today.
+**Replaces:** jobs v1's `slot.Food` on land; wages' independent `LandFactorAt`; settlement's relative x and its
+`technique`/`works` constants; satisfaction and `production_efficiency` on land output; the harvest's `Irrigated(p)`
+boolean as a yield term.
+**Follows:** settlement v1 merged (its `LandFood` is the seam); harvests and climate (built); technique's
+`PracticeDepthAt` if merged (else 1).
+**Paired tests:**
+- *Extension:* one dry-grain class per province carrying settlement's holdings, its level set to settlement's
+  full-holding output a hectare and its customary days to 1337's days a hectare, seed and feed 0: P1 on reproduces
+  settlement's `LandFood` within 1e-9 for 20 years on seed 1 (settlement's curve is the special case).
+- *Double the hands on full land* against not: dry grain ×2^0.3 = 1.23; wet rice ×2^0.45 = 1.37; past the ceiling ×1.
+- *Same fall in hands a hectare* in a dry-grain and a rice province: output a day rises more in the dry-grain one.
+- *Eaten seed:* a harvest at 0.5 against 1.0, same seed: the next year's sown area is smaller in the first, equal in
+  the second.
+- *A practice that doubles the level* against none: customary days a hectare rise by about 65%, and output a day at
+  custom by 15–30%, not 100% (the crop-days term); with the same people output rises about ×1.7 in the first year.
+- *Food account closes* with P1 on (settlement's `FoodAccountClosesWithSettlementOn` extended); save and load; two
+  builds hash the same.
+**Wrong if:** a class yields outside its system's range in a normal year; output a day above the floor's bound
+(2.5 times the system's normal) at any density; seed above 40% of gross; rice below dry grain a hectare; England's 1337 ration outside 0.9–1.4;
+any region with over a million people starting below 1.0 or above 1.8 rations a head.
+**Plausibility rows:** §11's first nine.
+**Cost:** §13.
+
+### P2 — Soil as a state, switch `production_soil`
+
+**Builds:** S per class (§6), its drivers, erosion events, the breakdown lines.
+**Replaces:** nothing in code (soil = 1 in P1).
+**Follows:** P1; livestock per hectare from settlement's pasture or the herd (A1) where built.
+**Paired tests:** halve stock units a hectare against not: yields 5–15% lower after 20 years; a plague that doubles
+fallow against none: S higher within 10–20 years; irrigated land without drainage against with: S lower over a
+century; an extreme-rain year on cleared slopes against flat land: arable lost on the slopes only.
+**Wrong if:** S outside 0.5–1.3; a decade's change above 0.3 without an erosion event; Nile land losing fertility
+under fallow.
+**Plausibility rows:** yields after plague (§11), erosion share of arable on slopes in 1342-type years.
+
+### P3 — Works as stocks (PLAN order 3), switch `production_works`
+
+**Builds:** the works record (§4.1), kinds (§4.2), served area by condition into the water classes, decay, failure,
+repair, abandonment; the builders' and upkeepers' decisions (§4.3) and the player's commands; corvée and paid labour
+(§4.4) with the before-W1 rule; starting works from gazetteers (§4.5); mills and granaries as capacity (store loss in
+a granary; flour milled); bureaucracy §10's works absorbed.
+**Replaces:** wages' irrigation decay on `LandKept`; harvest's `Irrigated(p)` as a fixed flag (now land in the
+irrigated class served by works); bureaucracy §10's separate works rule (when built); settlement's `works` hook and
+the `Ploughable` area that drainage raises.
+**Follows:** P1; settlement's `Ploughable`; the money ledger's Construction cause; wealth W1 for corvée as labour
+payment (before it, §4.4's rule); W4 for priced building contracts.
+**Paired tests:**
+- *Dig a canal in dry country* against not: irrigated land and output rise; people follow (migration) within a decade.
+- *Stop the upkeep* (Egypt) against keep: served area falls within 10–20 years, yields of the valley fall within a
+  generation, land returns to waste; kept, it holds.
+- *Plague with the burden shifted* (villages lose half their people, the owner keeps rents and moves upkeep to corvée)
+  against a plague where the owner pays: the first decays faster.
+- *Short horizon* (jagir σ = 0.3) against hereditary (0.02): the short holder pays less upkeep and builds nothing.
+- *Corvée against paid:* the same canal; with corvée the bands' days fall; paid, their coin rises (from W1).
+- *War cuts a dyke* against peace: the land behind floods for years until repair.
+**Wrong if:** a work kept up and never at risk fails more than once a century; a neglected canal still serves after
+15 years; works built where no holder gains; corvée days above the slack season's.
+**Plausibility rows:** upkeep days a hectare, decay times, Egypt's decline, Low Countries' payers' shares (Soens).
+
+### P4 — Hands from the age and sex structure (PLAN order 4), switch `production_hands`
+
+**Builds:** §3.1 with family's cohorts and the men-missing scalar; participation by age, sex, system and custom;
+days a year by class and custom less holy days; health from last year's ration; dues days on the demesne.
+**Replaces:** filled land jobs as the hands on the land (land slots remain for non-farm matching until P6).
+**Follows:** family stage 1 (`Ages`) and the men-missing scalar (recommended with it); culture's rest days and women's
+field work fields.
+**Paired tests:** kill a third of adults and no children against a third of every age: output a head falls in the
+first, rises in the second; a famine year against a normal one: days fall next year through health; holy days cut
+by a third against not: days a year up by 4–6%; a war that kills men in a plough system against a hoe system: output
+falls more in the plough system.
+**Wrong if:** participation of 10–14-year-olds above that of adults; days a year outside 150–350; output responding
+to children under 7.
+**Plausibility rows:** work year by class (§11), women's share of field days (a quarter to a third in England [R in
+part]).
+
+### P5 — Draught, tools and incentives (PLAN order 5), switches `production_stock`, `production_incentives`
+
+**Builds:** τ from band and demesne teams (§5.1), feed by animal kind, tools; tenure forms by class, s_m, supervision,
+days supplied and investment (§5.2); landlord-supplied stock (mezzadria).
+**Replaces:** the system's normal draught cover and feed share of P1; any remaining flat effect of rent or tax on
+output (there should be none).
+**Follows:** wealth W1 (band stock: draught and tools; payment custom; shortfall chain); P1; P3 for investment in
+works.
+**Paired tests:** *take the oxen* against not: the same people on the same land grow less the next year; *murrain*
+−60% bovines: output falls, recovers as herds breed; *raise a share rent* against a fixed rent: days a hectare and
+upkeep fall on share land, not on fixed-rent land; *mezzadria with the landlord's oxen* against without: share land
+output not lower; *distress sale of teams* in a famine: lower output next year (the poverty trap is visible).
+**Wrong if:** output changes with the rent when days, draught and investment did not; a team ploughs more than 15 ha
+a year; share land above owned land of the same people.
+**Plausibility rows:** share-tenancy gap, draught recovery, peasant draught density ¾ of demesne (Wrigley).
+
+### P6 — Other lines as recipes (PLAN order 6), switch `production_lines`
+
+**Builds:** recipes (§8) one line at a time: cloth, iron, salt, flour (mills), mining (with money's mines), building,
+carriage (with markets' edges and works' roads and rivers); capacity from buildings and tools; buyers from markets.
+**Replaces:** jobs v1's fixed output in building and population jobs, line by line; satisfaction and
+`production_efficiency` on those lines (practices take their place); carriage cost paid to no one (with W4).
+**Follows:** W1 (funded buyers), W4 (priced building and carriage), technique's line practices (cloth, mining,
+machines, ironworking), markets.
+**Paired tests:** a fulling mill against foot-fulling: cloth a worker +10–20%; wool cut by half: cloth falls, weavers
+idle; wood short: iron falls; a road neglected: carriage dearer and the town's grain dearer.
+**Wrong if:** goods made from inputs not in stock; a line producing with no buyers for years; carriage ratios outside §8.
+**Plausibility rows:** broadcloth labour, iron's charcoal ratio, freight ratios.
+
+---
+
+## 15. Open questions, with recommendations
+
+1. **Absolute days against 1337's holdings.** Moving the curve's argument changes the 1337 food of crowded places.
+   *Recommend* the absolute form with P1's extension test and a calibration pass whose rows are per-term, not
+   population totals.
+2. **The ration in kilocalories.** *Recommend* harvests' design state 1 ration ≈ 1,500 kcal a day (0.55 M kcal a
+   year), so goods in kilograms convert and Broadberry's kilocalorie series checks directly.
+3. **One food good or staples.** *Recommend* keeping food as one market good in rations; record the staple mix for
+   diet, culture and the breakdown; split only when markets need rice against wheat prices.
+4. **Store loss 0.2 against 0.1.** *Recommend* 0.1 in barns, 0.05 in a granary, 0.2 kept only for stores in war or
+   without a building, after P3.
+5. **Family's sexes.** *Recommend* the men-missing scalar with family stage 1 (§3.3).
+6. **Hand-milling days.** No evidence found. *Recommend* leaving them out until P6 (mills as capacity and toll only).
+7. **Corvée before wealth.** *Recommend* §4.4's rule (slack-season days, counted) so P3 can precede W1.
+8. **Water classes in settlement.** *Recommend* settlement carry arable as four water classes (§1.6) in its v2.
+9. **Pastoral.** *Recommend* the hordes design's herd stock for all pasture (A1), shared with wealth's livestock good.
+10. **New crops.** *Recommend* technique declare maize, potato, manioc and sweet potato as practices with system and
+    level effects and dates.
+11. **Values marked [N l]** (Mediterranean, India, Africa, the Americas, terraces, qanats): *recommend* a regional
+    reading pass before P1's calibration for the regions that the Earth's stage 2 gazetteers cover first (India,
+    China).
+
+---
+
+## 16. Recommended plan changes (PLAN §5.15)
+
+1. **One form, parameters by system.** Replace "on given land … output rises with hands and draught at a falling
+   rate up to a ceiling" with: one functional form whose curvature, ceiling, level and customary days are data per
+   farming system; dry grain bends early (α ≈ 0.3), wet rice late (α ≈ 0.45, ceiling about three times custom),
+   shifting and pastoral hardly respond. The evidence contradicts a single curve: Allen's Yangzi has 9× the output a
+   hectare at 0.9× the output a day, which no one curve with α = 0.3 can give.
+2. **The argument is days against custom,** not hands against 1337; days a hectare depend partly on the crop (Clark).
+3. **"Works raise the ceiling" made concrete:** works change the area in each water class and the system on it;
+   condition lowers the area served; no work multiplies yields. Bureaucracy §10's works become this one model.
+4. **Order:** add soil as a cheap stage after crops; works may precede wealth W1 if upkeep and building days come from
+   the slack season and are counted; hands need family stage 1 *and* the men-missing scalar; incentives, draught and
+   tools after W1 (as wealth §18 item 10 says).
+5. **Tests:** add the extension test (dry grain reproduces settlement); add eaten seed; phrase Egypt's test as the
+   burden shifted, not hands lost; phrase the share-rent test as days and upkeep on share land falling (output 10–25%
+   lower, Shaban), with the mezzadria counter-test (landlord's stock removes the gap, Cheung).
+6. **Store loss** 10% a year in barns (Overton & Campbell), not 20%.
+7. **Culture fields** to add: staple, taboo goods, rest days, women's field work, brewed share, work year.
+8. **The war seam table** (§10) as the list the later war design must use.
+9. **Sources** in §5.15 written from memory: Campbell (via Broadberry et al., read) and Allen (2008, 2009, second
+   hand) hold in direction; Borsch read and sharper than stated (two owners, corvée, a quarter of revenue, the elite
+   shifting the burden); Wittfogel's critics real and now with a statistical test that finds elite control of water,
+   not his bureaucracy (Bentzen et al., second hand); Boserup and Malthus both fit one model with system switching;
+   Bray, Elvin, Stiglitz, Cheung and Chayanov not read (Chayanov second hand); Shaban second hand gives the size.
+
+---
+
+## 17. First build stage
+
+**P1, crops by farming system,** after settlement v1 merges. First tests to write: the extension test (dry grain with
+1337's days reproduces settlement's `LandFood`); doubling hands on full land by system; the same fall in hands in a
+dry-grain and a rice province; eaten seed; a level-doubling practice raising output a day by 15–30%; the food account
+closing with production on; off hashes as before.

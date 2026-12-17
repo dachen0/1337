@@ -8,12 +8,14 @@ namespace Sim;
 /// (persons.md §2.3):
 /// ΔL = r·(1 + λ·a)·u·max(0, D − L) − δ·(1 − u)·max(0, L − F·L_peak), r = 1/τ, F = min(F_max, F_0 + 0.03·Y),
 /// with u the share of the past year spent using the field (from the spells that overlap it), and D the depth of the
-/// practice where the year was spent: 1 everywhere until know-how is merged (§2.2's fallback).
+/// practice where the year was spent: know-how's depth there (1 with know-how off, §2.2's fallback).
 /// </summary>
 public sealed partial class Simulation
 {
-    /// <summary>The depth of a field's practice where a person spends the year. Know-how is not merged: 1 (§2.2).</summary>
-    static double PracticeDepth(int field, int province) => 1.0;
+    /// <summary>The depth of a field's practice where a person spends the year: know-how's depth at the place
+    /// (<see cref="KnowledgeDepthAt"/>, TechniqueAccess.cs: war is drill; law administration or letters; accounts credit
+    /// or administration; letters letters). 1 with know-how off or where no practice stands behind a field (§2.2).</summary>
+    double PracticeDepth(int field, int province) => KnowledgeDepthAt(province, KnowledgeField.Ids[field]);
 
     /// <summary>Use of each field a spell gives in a full year (persons.uses), for this person.</summary>
     public double[] SpellUse(Character c, Spell s)

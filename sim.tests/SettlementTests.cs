@@ -13,8 +13,23 @@ public class SettlementTests
     GameData? off;
     /// <summary>The test world with settlement off (and persons off, as every golden-hash variant).</summary>
     GameData Off => off ??= GameData.Load(PersonsTests.WithPersons(WorldFixture.WithDefines(w.Source, "{ \"settlement_enabled\": false }"), PersonsTests.Off));
-    GameData? noPersons;
-    GameData NoPersons => noPersons ??= GameData.Load(PersonsTests.WithPersons(w.Source, PersonsTests.Off));
+    /// <summary>Know-how off, settlement on and off: on day 1 the two must agree (know-how's factor on the land's jobs is
+    /// read by settlement's harvest and not by wages' own, so it is left out to see settlement alone).</summary>
+    GameData NoKnowHow(bool settlement) => GameData.Load(PersonsTests.WithPersons(WorldFixture.WithDefines(w.Source,
+        $"{{ \"know_how_enabled\": false, \"settlement_enabled\": {(settlement ? "true" : "false")} }}"), PersonsTests.Off));
+    GameData? noPlague;
+    /// <summary>The test world with no pandemic arriving (as WagesTests.NoPlague): the arc of a cull alone.</summary>
+    GameData NoPlague
+    {
+        get
+        {
+            if (noPlague != null) return noPlague;
+            noPlague = GameData.Load(w.Source);
+            foreach (var d in noPlague.Diseases.All)
+                if (!d.Endemic) d.ArrivalChanceYearly = 0;
+            return noPlague;
+        }
+    }
 
     static void Days(Simulation sim, int n) { for (int i = 0; i < n; i++) sim.Tick(); }
 
@@ -37,16 +52,16 @@ public class SettlementTests
     [Fact]
     public void HashUnchangedWithSettlementOff()
     {
-        // Golden hashes of the test world (seed 3, persons off) taken from the code before settlement (main at 90be367,
-        // where the integration branch realism now lives), with the same days run. With settlement off nothing is saved
-        // and nothing moves.
+        // Golden hashes of the test world (seed 3, persons off) taken from the code before settlement (main at 12bc3ed:
+        // know-how and armies by source on, save format 10), with the same days run. With settlement off nothing is
+        // saved and nothing moves.
         var sim = Simulation.NewGame(Off, 3);
         Assert.False(sim.SettlementOn);
         Assert.Null(sim.State.Settlement);
-        sim.State.Version = 9; // pinned, so that a later format bump alone does not change the hashes
-        Assert.Equal("05B5D939550D5902", SaveGame.StateHash(sim.State));
+        sim.State.Version = 10; // pinned, so that a later format bump alone does not change the hashes
+        Assert.Equal("500BF46D63556007", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("F33F370B34AAFEA7", SaveGame.StateHash(sim.State));
+        Assert.Equal("29B704E23B26EBB5", SaveGame.StateHash(sim.State));
         Assert.DoesNotContain("\"Settlement\"", SaveGame.Serialize(sim));
         Assert.Equal(0, sim.LeaveArable(sim.ProvincesOf(sim.State.Countries.First(c => c.Alive).Id).First(), 0.5));
     }
@@ -56,8 +71,8 @@ public class SettlementTests
     [Fact]
     public void DayOneIsUnchanged()
     {
-        var on = Simulation.NewGame(NoPersons, 3);
-        var off = Simulation.NewGame(Off, 3);
+        var on = Simulation.NewGame(NoKnowHow(true), 3);
+        var off = Simulation.NewGame(NoKnowHow(false), 3);
         Assert.True(on.SettlementOn);
         foreach (int p in Land(on))
         {
@@ -184,11 +199,12 @@ public class SettlementTests
     [Fact]
     public void ArablePlagueArc()
     {
-        var sim = Simulation.NewGame(w.Data, 7);
+        // No pandemic: a random arrival within the ten years would add its own losses to the cull's.
+        var sim = Simulation.NewGame(NoPlague, 7);
         var s = sim.State.Settlement!;
         double a0 = Land(sim).Sum(p => s.Arable[p]);
         // A 40% loss: survivors and heirs take up the vacant holdings (hands ≈ 0.6 a holding), nothing is untenanted.
-        var once = Simulation.NewGame(w.Data, 7);
+        var once = Simulation.NewGame(NoPlague, 7);
         Cull(once, 0.4);
         for (int y = 0; y < 3; y++) ToNextStep(once);
         Assert.True(Land(once).Sum(p => once.State.Settlement!.Arable[p]) > 0.98 * a0);
