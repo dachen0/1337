@@ -166,6 +166,16 @@ build 5,199), events 41,092, campaign 36,661, wages 23,006, monthly economy 19,0
 population 15,223, succession 13,310, realm lords 8,941, realm crowns 8,096, persons 6,534, harvest 5,698. The
 prospect and frontier shadows run inside ai.war and ai.diplomacy.
 
+As built on 17 December (ten gazetteer regions, money and settlement on, peoples outside every realm as tribal
+polities or unheld country; 1,386 countries: 501 from the gazetteers, 678 tribal polities, 207 placeholder realms):
+5 years in 107.3 s (21.5 s a year, 1.55 GB); 25 years in 397.1 s (15.9 s a year, 23 days/s, 2.15 GB, save 161 MB,
+every monthly check clean; 1,386 countries fall to 1,273 and 12% of the provinces change hands). By system over 25
+years (ms): ai 150,682 (operational 44,207, diplomacy 37,392, war 25,591, armies 9,578, peace 9,570), events
+39,302, campaign 32,787, wages 17,850, monthly economy 16,727, succession 15,223, markets 14,630, monthly
+population 12,918, realm crowns 7,677, persons 7,357; money 2,362, settlement 238. The same world with the peoples
+outside every realm folded into their neighbours or into placeholder realms (800 countries) ran 5 years in 51.6 s:
+the tribal polities double the cost, ai and diplomacy most (ai ×2.7 for ×1.7 countries).
+
 What the placeholder realms cost (5 years, merged tree, the same map; `EARTHGEN_PLACEHOLDER_REALM_PROVINCES` or
 world.json `placeholder_realm_provinces`):
 
