@@ -48,6 +48,7 @@ public sealed partial class Simulation
         // The clock is replaced, not added to: immunity_half_life_years applies only with the switch off, so that
         // turning it off restores round one exactly and the two readings of that number never mix.
         double ordinary = Math.Clamp(dd.OrdinaryDeathRate, 0, 1) / 12.0;
+        var town = SplitOn ? Epi.Diseases[disease].TownImmune : null;
         for (int p = 0; p < imm.Length; p++)
         {
             if (imm[p] <= 0) continue;
@@ -62,8 +63,11 @@ public sealed partial class Simulation
             // immune with it, and this is the only place that needs to know.
             double n = TotalPop(p);
             if (v > n) v = n;
+            // The town's part (DiseaseSplit.cs) wanes and starves with the whole, and cannot outlive the town's people.
+            if (town != null) town[p] = Math.Min(town[p] * (v / imm[p]), Math.Min(v, TownPeople(p)));
             imm[p] = v < 1e-6 ? 0 : v;
         }
+        if (town != null) for (int p = 0; p < town.Length; p++) if (town[p] < 1e-6 || imm[p] <= 0) town[p] = 0;
     }
 
     /// <summary>The province's people-weighted yearly famine death rate (Economy.cs's rule, averaged over its groups).</summary>
