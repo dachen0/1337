@@ -80,5 +80,45 @@
 
   // The chronicle notes a marriage boom when a realm's weddings of a year are above this × its mean of the five years
   // before (design, ledger and chronicle). After 1348–50 marriages doubled or tripled for one to three years (R§2 [U m]).
-  "family_boom": 1.6
+  "family_boom": 1.6,
+
+  // Stage 2: places and moves (docs/design/family.md "Stage 2"; research docs/research/class_membership.md, cited C§n).
+  // Under family_enabled; off, stage 1 runs as it was and nothing more is saved.
+  "family_moves_enabled": false,
+  // A class's young with no place of their class (its unemployed, as jobs count them, times the share of its adults
+  // aged 15–29) leave it at this rate a year, by the regime's rule of passing for nobles (noble_passing in
+  // common/marriage_regimes) and by class for the rest. heir: the younger sons are commoners at once (England, C§1);
+  // nobly: those who cannot live nobly derogate over years (France, C§1: half of Forez's lineages gone in a century);
+  // all: status passes to every child, and only the destitute give it up (Poland, Castile, Hungary, C§1) [U l: the rates;
+  // the ranking is C§1's].
+  "family_leave_heir": 1.0,
+  "family_leave_nobly": 0.3,
+  "family_leave_all": 0.05,
+  "family_leave_other": 0.3,           // burghers, peasants and clergy without a place of their class [U l]
+  // Where leavers go, in order; each route takes what places of that class are open, and the last takes the rest (down
+  // to labour, C§2: Clark and Hamilton's rich whose descendants moved down). Peasants have no class below: those
+  // without a place stay, and wait for one (service, C§3), as stage 1's places term has them do.
+  "family_routes": {
+    "nobles": ["clergy", "burghers", "peasants"],
+    "burghers": ["clergy", "peasants"],
+    "clergy": ["burghers", "peasants"],
+    "peasants": ["clergy", "burghers"]
+  },
+  // The church's open places (its job slots above its people) are also filled by vocation from the unmarried young of
+  // every class, at most this share of them a year, weighted a head by class (younger children of the rich first,
+  // C§2: Venice's patrician daughters, nearly 60% in convents) [U l: the weights].
+  "family_vocation_max": 0.02,
+  "family_vocation_weight": { "nobles": 4, "burghers": 2, "peasants": 1 },
+  // Towns' graveyard (C§4): burghers' death level × this. London 1650–1750 needed about 8,000 migrants a year more than
+  // it lost, about 16 a 1,000 of its people [S h for the 8,000; C l for the rate on about half a million]; most towns
+  // were smaller and nearer balance, and burghers here include village crafts [C l: a fifth more deaths].
+  "family_town_mortality": 1.2,
+  // Men missing (design §5): a realm's battle losses of a year are spread over its provinces' men 15–44 as a share
+  // missing, which lowers the married share women can reach and the manpower, and fades as the cohorts age out of
+  // 15–44 (a thirtieth a year) [U l: the fade].
+  "family_men_fade": 0.0333,
+  // Migrants' ages (Family.Move): weights a head by band 0–4, 5–14, 15–24, 25–44, 45+ for those who move between
+  // provinces; the young adult moves most (C§3: Kussmaul's servants, 60% of those 15–24; C§4: Sharlin's temporary
+  // migrants, young and unmarried) [U l: the weights].
+  "family_migrant_ages": [0.4, 0.6, 2.5, 1.2, 0.3]
 }
