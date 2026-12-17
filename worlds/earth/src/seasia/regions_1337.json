@@ -1,4 +1,4 @@
-// SEASIA gazetteer for 1 January 1337 (mainland and island South-East Asia, the Philippines, the Moluccas, New Guinea to 150 E; also Taiwan, the Andamans and Nicobars, Palau, Yap and the Marianas, flagged in NOTES.md). Schema: docs/design/earth.md, docs/design/orders.md, docs/design/bureaucracy.md.
+// SEASIA gazetteer for 1 January 1337 (mainland and island South-East Asia, the Philippines, the Moluccas and New Guinea's coast; also Sipsongpanna and the Wa hills, and Taiwan, placed here for the china region: see NOTES.md). Schema: docs/design/earth.md, docs/design/orders.md, docs/design/bureaucracy.md.
 // Written from general historical knowledge and cited reference works; see NOTES.md.
 // Regions: population in thousands in 1 January 1337 and urban share (people in listed towns of 2,000+ / population, unless given).
 // Area totals ("// <area>: N thousand") are fitted to the estimates in each area's source; shares within an area are ours.

@@ -1,4 +1,4 @@
-// SEASIA gazetteer for 1 January 1337 (mainland and island South-East Asia, the Philippines, the Moluccas, New Guinea to 150 E; also Taiwan, the Andamans and Nicobars, Palau, Yap and the Marianas, flagged in NOTES.md). Schema: docs/design/earth.md, docs/design/orders.md, docs/design/bureaucracy.md.
+// SEASIA gazetteer for 1 January 1337 (mainland and island South-East Asia, the Philippines, the Moluccas and New Guinea's coast; also Sipsongpanna and the Wa hills, and Taiwan, placed here for the china region: see NOTES.md). Schema: docs/design/earth.md, docs/design/orders.md, docs/design/bureaucracy.md.
 // Written from general historical knowledge and cited reference works; see NOTES.md.
 // Polities: sovereign or effectively independent rulers, and tributaries who kept their own court and dynasty, on 1 January 1337.
 // Ties of tribute and service are records in wars_1337.json (types vassalage and tributary); overlord = the liege of grade service only.

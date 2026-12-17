@@ -1,4 +1,4 @@
-// SEASIA gazetteer for 1 January 1337 (mainland and island South-East Asia, the Philippines, the Moluccas, New Guinea to 150 E; also Taiwan, the Andamans and Nicobars, Palau, Yap and the Marianas, flagged in NOTES.md). Schema: docs/design/earth.md, docs/design/orders.md, docs/design/bureaucracy.md.
+// SEASIA gazetteer for 1 January 1337 (mainland and island South-East Asia, the Philippines, the Moluccas and New Guinea's coast; also Sipsongpanna and the Wa hills, and Taiwan, placed here for the china region: see NOTES.md). Schema: docs/design/earth.md, docs/design/orders.md, docs/design/bureaucracy.md.
 // Written from general historical knowledge and cited reference works; see NOTES.md.
 // Places: owner TAG, or null with "people" for a people outside every realm; "people" with an owner (and "share") marks a people inside a realm who answered to no one.
 // Đại Việt places carry offices ("office", "storehouses", "garrison", "exam_hall", "trade_office"). pop in thousands; "population a guess" in notes where no source gives it (nearly all). Modern names in brackets or notes.
