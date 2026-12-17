@@ -437,3 +437,71 @@ before anything has drawn, and the **arrival** draws — the yearly chance and t
 stream derived from `(seed, disease, year)` alone, so they cannot move at all. Where it lands still follows the
 world's own trade, which is as it should be. With the switch off the shared stream is used, and the state is byte
 for byte what it was: `Epidemics.Own` is left out of the save when null.
+
+### Merge-ready measurement (17 December 2026, on `main` bb16497 with money and settlement)
+
+One run of each, on the final merged tree, with round two **on** (all four stages and the own stream) and **off** (the one
+switch `disease_round_two_enabled: false`, which switches all five flags off and drops the `quarantine` practice from
+the data). Generated world seeds 5 and 1, 400 years; `--world earth` seed 1, 200 years. Outputs are under
+`out/tmp/disease2/runs/final` and `final_off`.
+
+**Switches and defaults.** Everything is on by default: `cohort_immunity`, `present_numbers`, `contact_return`,
+`controls_by_place`, `own_random_stream`, and the practice `quarantine`. Reasons: the stages are the mechanisms the
+historians give (each cited above), none breaks a test or an invariant (`run --check` clean on both worlds), the
+first-wave toll is where round one had it (39.5% of the land's people, median province 48%, target 30-60%, about 49%),
+and with everything off the generated world falls to 0.06 of 1337 and Earth to 0.22 by 1537, which no one would defend.
+`disease_round_two_enabled` is the one key a test or a counterfactual needs; it is in `WorldFixture.Landed`
+after settlement, so every golden pin that predates it keeps its value (none was retaken).
+
+**The arrival year.** Under `own_random_stream` the yearly draw and the day come from `(seed, disease, year)` alone, and a
+ship from outside now takes hold where it lands (`Seed(..., force: true)`): before, the season and the trade at the
+harbour could refuse it, and those move with whatever else is on, so the year of the first outbreak moved by years even
+with the draw fixed (the first test run showed 1351 against 1357). Test:
+`TheArrivalDoesNotMoveWhenAnotherSystemIsSwitchedOff` (know-how on against off, one seed, the same first outbreak day).
+Where it lands still differs, as it should.
+
+**Account, generated world** (seed 5 / seed 1; deaths from the great plague per 1,000 a year by century):
+
+| | 1337-1437 | 1437-1537 | 1537-1637 | 1637-1737 |
+|---|---|---|---|---|
+| on | -10.6 / -11.3 | -7.2 / -6.6 | -6.5 / -6.9 | -6.4 / -6.0 |
+| off | -18.9 / -17.8 | -12.7 / -13.2 | -9.7 / -9.2 | -7.3 / -7.3 |
+
+Ratio of population to 1337 (on / off): 1437 0.51 / 0.24, 1537 0.41 / 0.12, 1637 0.35 / 0.07, 1737 0.31 / 0.06 (seed 5;
+seed 1: 0.50, 0.42, 0.36, 0.32 on and 0.25, 0.12, 0.08, 0.06 off). Earth, seed 1: plague -4.95 and -4.87 on against
+-7.24 and -13.35 off; ratio 0.69 and 0.70 on against 0.44 and 0.22 off (the pandemic reaches Earth's seed 1 only in
+the 1390s, hence the shallow first century).
+
+**Outbreaks per decade** (all / killing 1%+), average by century, on: seed 5 2,132 / 1,135, 2,762 / 1,369,
+2,465 / 1,293, 2,358 / 1,266; off: 4,732 / 2,851, 4,129 / 3,156, 2,772 / 2,403, 1,778 / 1,585. Earth on: 2,424 / 729
+and 7,562 / 1,952 in the first two centuries.
+
+**Per stage, against its own evidence**
+
+1. *Pool at risk.* The mechanism acts (immune share falls at the birth rate; movers carry theirs), and the share not
+   immune at a later outbreak is 76% at 0-10 and 10-20 years against a target of 10-35%, 82% at 20-40 and 91% at 40+
+   (target 60-90%): **not matched** at short intervals, and no better than off (67-77%). The cause is the unit: the model's
+   outbreak is a province's, where an outbreak that kills 10% leaves about a fifth of the people immune, while Pisa's and
+   Avignon's figures are for a town the wave went through whole. It is in the province-sized unit of settlement and
+   towns, which would carry the town as its own place. Median recurrence in a province: 24-26 years in every century
+   against 10-12 in the fourteenth and 30+ in the seventeenth; off gives 12, 11, 14, 19.
+2. *Toll from present numbers.* Matched in sign and shape: later-outbreak toll by people against capacity 8.6% below a
+   tenth full, 9.5%, 14.3%, 21.8% over a third full (ratio 0.39 against the target under 0.7), the same in every century.
+   Towns against the countryside were not read this run. Settlement's `LandFood` (food after a die-off) did not move this
+   evidence: the want term already read wages' living standard and the numbers above are the same ones as before the merge.
+3. *Return by contact.* New introductions from outside: 49 and 51 in 400 years, about 12 a century (target 12). The
+   shape of outbreaks per decade is **not matched**: a flat 2,300-2,800 a decade to 1737, with no fall by a factor of
+   5-20 after 1670, because the spread is by land (89,000 of 97,000 outbreaks) and the model has no places that stop being
+   reached; Biraben's collapse is the controls' work (stage 4) and the adoption is too slow.
+4. *Controls.* Built and tested (paired tests: grip, cost in customs, learning by holding ships); in the run an average of
+   0.9 countries have their ports closed at a time. That is too few and too late to bend the century counts above; the
+   adoption of the practice is carried by know-how's routes and is measured by the practice's depth, not by this table.
+   The regional rows (Italy 30-43%, England 8-10%) need the Earth run to 1737 and were not made.
+
+**Out of range, and whose.** The great plague takes 6-7 per 1,000 a year after the first century against about 2.5 for
+all crises together (England 1541-1751): this is the epidemic system's own and is still its largest excess: outbreaks
+that reach the whole province at the same rate for four centuries. It would need the town as the unit of an outbreak
+(towns), settlement's abandonment of land so that an emptied country has fewer contacts, and the controls bending the
+count after 1670. The population path (0.31-0.32 of 1337 at 1737 on the generated world, 0.70 at 1537 on Earth) is far
+below history's 0.85-1.4 and is not fitted: natural increase of 5.5-5.7 per 1,000 is the family system's, and the
+unemployment, famine and wage terms are small beside the plague's.
