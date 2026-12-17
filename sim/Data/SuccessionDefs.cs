@@ -50,6 +50,8 @@ public sealed class SuccessionWarRules
     public double WaitMargin = 5;
     public double GrievanceWeight = 0.5;
     public double HouseMemoryWeight = 1;
+    /// <summary>A house's memory of a candidate's house this strong either way commits its lord (he does not follow the bandwagon).</summary>
+    public double CommitMemory = 10;
     /// <summary>An anointed king's hold on lords sworn to him, × (1 + the lord's honour); not for a provisional heir.</summary>
     public double Fealty = 25;
 

@@ -59,6 +59,7 @@
   "wait_margin": 5,                 // a lord of low honour with two candidates this close waits to see who wins
   "grievance_weight": 0.5,          // grievances against the crown count against the incumbent
   "house_memory_weight": 1,
+  "commit_memory": 10,              // a house that fought for or against a candidate's house is committed: it does not follow the bandwagon (Neville and York, Beaufort and Lancaster)
   "fealty": 25,                     // the oath to an anointed king: lords broke it rarely and late (1327, 1399 came after years of grievance)
 
   // Usurpation and deposition: a claimant weighs the lords' backing against a weakened incumbent. Deposition or

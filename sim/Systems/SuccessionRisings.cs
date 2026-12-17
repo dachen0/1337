@@ -406,15 +406,14 @@ public sealed partial class Simulation
         switch (d.Aim)
         {
             case RisingAim.Crown when Ch(d.Claimant) is { Alive: true } claimant:
-                st.RisingsDeposed++;
+                st.DemandsDeposed++;
                 foreach (int id in d.Rebels)
                     if (LordById(id) is { Alive: true } l) RememberHouse(l.House, claimant.House, $"Raised {NameOf(claimant)} to the throne", SR.MemoryFoughtFor);
                 DeposeRuler(crown, claimant, HowDeposition, $"the lords rose for {NameOf(claimant)} and the crown gave way");
                 break;
             case RisingAim.Crown:
-                st.RisingsTerms++;
+                st.DemandsCouncil++;
                 st.Councils++;
-                RealmOf(crown).RevoltsSettled++;
                 ForceCouncil(crown, d.Rebels);
                 break;
             case RisingAim.Independence:
@@ -427,11 +426,14 @@ public sealed partial class Simulation
                     RealmOf(crown).Rebels.Remove(rebel);
                     WinIndependence(rebel, crown);
                     SetTruce(rebel, crown, D.TruceYears);
+                    // Let go before arms: no rising in arms ended (the realm's and the risings' counts of outcomes).
+                    RealmOf(crown).RevoltsWon--;
+                    st.RisingsIndependent--;
+                    st.DemandsLeave++;
                 }
                 break;
             default:
-                st.RisingsTerms++;
-                RealmOf(crown).RevoltsSettled++;
+                st.DemandsRedress++;
                 GrantRedress(crown, d.Rebels, $"the crown granted the lords' demands");
                 break;
         }

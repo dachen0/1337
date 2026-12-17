@@ -217,9 +217,30 @@ public sealed partial class Simulation
         }
         if (!isInc && IsAdult(c)) Add("He promises grants", r.Promise * Math.Clamp(0.5 + greed, 0, 1.5));
         if (backer >= 0) Add(b == null ? "" : $"Backed by {CountryName(backer)}", r.ForeignBacking);
-        if (bandwagon > 0) Add(b == null ? "" : $"Most lords are with him ({bandwagon:P0})", bandwagon * r.Bandwagon);
+        if (bandwagon > 0)
+        {
+            // A lord tied by blood or by his house's memory to one of the candidates stands by his own, whatever the
+            // others do; only the uncommitted follow the winner (the Stanleys in 1485, the Percies in 1399; the Nevilles
+            // stayed with York and the Beauforts with Lancaster).
+            if (head != null && Committed(head, chars)) b?.Note("Committed by blood or memory: he does not follow the others");
+            else Add(b == null ? "" : $"Most lords are with him ({bandwagon:P0})", bandwagon * r.Bandwagon);
+        }
         if (ambition > 0 && (!IsAdult(c) || c.Female)) Add(b == null ? "" : c.Female ? "A woman on the throne suits me" : "A minor on the throne suits me", r.MinorOrWomanSuitsAmbitious * ambition);
         return s;
+    }
+
+    /// <summary>
+    /// The head of a lord's house is tied to one of the candidates: of his house, himself, close kin, married into his
+    /// house, or his house remembers it (fought for or against it, <c>commit_memory</c> or more either way).
+    /// </summary>
+    bool Committed(Character head, Character[] chars)
+    {
+        foreach (var c in chars)
+        {
+            if (head == c || (head.House >= 0 && head.House == c.House) || CloseKinOf(head, c) || MarriedIntoHouse(head, c.House)) return true;
+            if (head.House >= 0 && c.House >= 0 && Math.Abs(HouseMemoryOf(head.House, c.House)) >= SR.CommitMemory) return true;
+        }
+        return false;
     }
 
     /// <summary>The two lords' lands touch.</summary>
@@ -599,7 +620,7 @@ public sealed partial class Simulation
             st.DeposedPrison++;
             fate = "and imprisoned";
             AddClaim(old.Id, realm, ClaimBasis.Deposed, pressed: false, from: old.Id);
-            MakeCaptive(old, realm, realm);
+            MakeCaptive(old, realm, realm, deposed: true);
         }
         else
         {
@@ -643,10 +664,10 @@ public sealed partial class Simulation
 
     public bool IsCaptive(int character) => Sx.Captives.Exists(x => x.Character == character);
 
-    void MakeCaptive(Character c, int holder, int realm)
+    void MakeCaptive(Character c, int holder, int realm, bool deposed = false)
     {
         if (IsCaptive(c.Id)) return;
-        Sx.Captives.Add(new Captive { Character = c.Id, Holder = holder, Since = State.Day, Realm = realm });
+        Sx.Captives.Add(new Captive { Character = c.Id, Holder = holder, Since = State.Day, Realm = realm, Deposed = deposed });
         if (c.Country != holder) MoveTo(c, holder);
         CharacterVersion++;
     }
@@ -672,6 +693,7 @@ public sealed partial class Simulation
             if (!Rng.Chance(1 - Math.Pow(1 - annual, 1 / 12.0))) continue;
             list.RemoveAt(i);
             Sx.Stats.CaptivesMurdered++;
+            if (cp.Deposed) Sx.Stats.DeposedDiedCaptive++;
             Post(MessageKind.Info, $"{FullName(c)}, held captive by {CountryName(holder)}, has died in prison.", holder);
             ChronicleTag("death", Importance.Notable, null, new[] { c.Id });
             Kill(c, DeathCause.Murder);

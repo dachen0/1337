@@ -162,7 +162,8 @@ public sealed class RealmCollector : StatsCollector
             terms += cr.RevoltsSettled;
             won += cr.RevoltsWon;
         }
-        // Risings for the crown that won put their claimant on the throne (Succession.cs): an end of their own.
+        // Risings for the crown that won put their claimant on the throne (Succession.cs): an end of their own. Risings in
+        // arms only: a demand the crown yielded to before arms came to no rising (succ.demands_yielded_share).
         int crowned = sim.State.Succession.Stats.RisingsDeposed;
         int ended = crushed + terms + won + crowned;
         string mix = $"{ended} risings ended: {crushed} crushed, {terms} on terms, {won} independent, {crowned} crowned their claimant; {rv2 - revoltsAtStart} began";

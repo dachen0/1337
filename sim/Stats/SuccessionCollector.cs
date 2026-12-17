@@ -76,8 +76,9 @@ public sealed class SuccessionCollector : StatsCollector
         r.Set("succ.throne_war_settled_share", Share(s.ThroneWarsSettled - a.ThroneWarsSettled, ended), $"{s.CompromiseHeirs - a.CompromiseHeirs} claimants made heir");
 
         int prison = s.DeposedPrison - a.DeposedPrison, exile = s.DeposedExile - a.DeposedExile, killed = s.DeposedKilled - a.DeposedKilled;
-        int fates = prison + exile + killed, murdered = s.CaptivesMurdered - a.CaptivesMurdered;
-        r.Set("succ.deposed_died_share", Share(killed + murdered, fates), $"{fates} deposed: {prison} imprisoned, {exile} exiled, {killed} killed; {murdered} captives died in prison");
+        int fates = prison + exile + killed, died = s.DeposedDiedCaptive - a.DeposedDiedCaptive, murdered = s.CaptivesMurdered - a.CaptivesMurdered;
+        r.Set("succ.deposed_died_share", Share(killed + died, fates),
+            $"{fates} deposed: {prison} imprisoned, {exile} exiled, {killed} killed; {died} of them died in prison ({murdered} captives in all, with children set aside and claimants taken)");
 
         int minors = s.Minorities - a.Minorities;
         r.Set("succ.minors_usurped_share", Share(s.MinoritiesUsurped - a.MinoritiesUsurped, minors), $"{minors} minorities begun");
@@ -85,7 +86,8 @@ public sealed class SuccessionCollector : StatsCollector
 
         int risings = s.AimLiberties - a.AimLiberties + s.AimCrown - a.AimCrown + s.AimIndependence - a.AimIndependence;
         string aims = $"{risings} risings: {s.AimLiberties - a.AimLiberties} for redress, {s.AimCrown - a.AimCrown} for the crown, {s.AimIndependence - a.AimIndependence} for independence; " +
-                      $"{s.DemandsYielded - a.DemandsYielded} demands yielded, {s.DemandsRefused - a.DemandsRefused} refused";
+                      $"{s.DemandsYielded - a.DemandsYielded} demands yielded ({s.DemandsDeposed - a.DemandsDeposed} the crown, {s.DemandsCouncil - a.DemandsCouncil} a council, " +
+                      $"{s.DemandsRedress - a.DemandsRedress} redress, {s.DemandsLeave - a.DemandsLeave} leave to go), {s.DemandsRefused - a.DemandsRefused} refused";
         r.Set("succ.rising_aim_crown_share", Share(s.AimCrown - a.AimCrown, risings), aims);
         r.Set("succ.rising_aim_independence_share", Share(s.AimIndependence - a.AimIndependence, risings), aims);
         int demands = s.DemandsYielded - a.DemandsYielded + s.DemandsRefused - a.DemandsRefused;

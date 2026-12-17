@@ -159,6 +159,8 @@ public sealed class Captive
     public int Since;
     /// <summary>The crown he was deposed from (anyone acting in his name raises the danger to his life), or -1.</summary>
     public int Realm = -1;
+    /// <summary>A deposed ruler (not a child set aside or a claimant taken).</summary>
+    public bool Deposed;
 }
 
 /// <summary>A house's memory of another line: partisans and feuds (halves every <c>house_memory_half_life_years</c>).</summary>
@@ -215,10 +217,12 @@ public sealed class SuccessionStats
     public int Depositions, DepositionsWithoutWar, Councils, CompromiseHeirs;
     /// <summary>Depositions and rulers murdered in realms with lords, under primogeniture (male preference, agnatic) and otherwise.</summary>
     public int DepositionsPrimo, DepositionsOther, RulersMurderedPrimo, RulersMurderedOther;
-    public int DeposedPrison, DeposedExile, DeposedKilled, CaptivesMurdered;
+    public int DeposedPrison, DeposedExile, DeposedKilled, CaptivesMurdered, DeposedDiedCaptive;
     public int Demands, DemandsYielded, DemandsRefused;
-    /// <summary>Risings (yielded demands and wars) by how they ended: crushed, terms (redress, councils, compromises),
-    /// independent, the claimant crowned.</summary>
+    /// <summary>Demands the crown yielded to before arms, by what it gave: the crown, a council, redress, the edge's leave.</summary>
+    public int DemandsDeposed, DemandsCouncil, DemandsRedress, DemandsLeave;
+    /// <summary>Risings in arms by how they ended: crushed, terms (redress, councils, compromises), independent, the
+    /// claimant crowned. A demand yielded to before arms is not among them (it came to no rising).</summary>
     public int RisingsCrushed, RisingsTerms, RisingsIndependent, RisingsDeposed;
     public int AimLiberties, AimCrown, AimIndependence;
     public int ThroneWars, ThroneWarsEnded, ThroneWarsClaimantDied, ThroneWarsSettled;
