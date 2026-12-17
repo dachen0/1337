@@ -60,6 +60,8 @@ public sealed class GameState
     /// <summary>Markets and trade (Markets.cs); null, and not saved, while markets are off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MarketsState? Markets;
 
+    /// <summary>Assemblies, sessions, grants and petitions (Assemblies.cs); null, and not saved, while assemblies are off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public AssemblyWorld? Assemblies;
     /// <summary>Wages, rents and serfdom (Wages.cs); null, and not saved, while wages are off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public WagesState? Wages;
     /// <summary>Climate over time (Climate.cs); null, and not saved, while climate_enabled is off.</summary>

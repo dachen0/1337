@@ -173,6 +173,7 @@ public sealed partial class Simulation
             b?.Pct("Taxes remitted in the famine", D.RemitTaxesSatisfaction);
         }
         t += FinanceClassSatisfaction(c.Id, g.Class, p, b);
+        t += AssemblySatisfaction(c.Id, g.Class, p, b); // extraordinary taxes (Assemblies.cs)
         t += WagesSatisfaction(p, g, b); // wages: living standard against what people expect, and want (Wages.cs)
         t += SeaSatisfaction(p, g.Class, b); // the sea (Sea.cs): the port's ships held by the crown
         t += double.IsNaN(provinceMod) ? ProvinceMod(p, ModKeys.Satisfaction, b) : provinceMod;
@@ -331,6 +332,7 @@ public sealed partial class Simulation
         }
         revenue += dues;
         revenue += CustomsIncome(c, b) + TollIncome(c, b); // markets: dues on trade (Markets.cs); 0 with markets off
+        revenue += GrantIncome(c, b); // assemblies: grants and levies being collected (Assemblies.cs); 0 with assemblies off
         return revenue;
     }
 

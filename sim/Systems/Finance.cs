@@ -346,6 +346,7 @@ public sealed partial class Simulation
             Add($"Record of repaid loans ({Breakdown.Num(f.Repaid, 0)} gold)", -Math.Min(D.MaxHistoryDiscount, D.HistoryDiscount * f.Repaid / AnnualRevenue(c)));
         if (f.Coin < 1 && def.CoinPremium > 0) Add($"Debased coin ({Breakdown.Num(f.Coin * 100, 0)}% silver): repaid in bad money", def.CoinPremium * (1 - f.Coin));
         if (used > 0.01 && def.UsePremium > 0) Add($"Lender's capital {Breakdown.Num(used * 100, 0)}% lent out", def.UsePremium * used * used);
+        r += AssemblyRateTerm(c, kind, b); // the estates' guarantee, a refusal, a levy without consent (Assemblies.cs)
         double clamped = Math.Clamp(r, D.MinRate, D.MaxRate);
         if (clamped != r) b?.Note($"Limited to {Breakdown.Num(D.MinRate * 100, 0)}–{Breakdown.Num(D.MaxRate * 100, 0)}%");
         return clamped;
@@ -975,10 +976,12 @@ public sealed partial class Simulation
             f.Revenue = f.Revenue <= 0 ? income : f.Revenue + (income - f.Revenue) * revenueStep;
 
             // The establishment grows quickly with revenue and shrinks slowly.
-            if (f.Establishment <= 0) f.Establishment = income;
-            else f.Establishment += (income - f.Establishment) * (income > f.Establishment ? rise : fall);
+            // It follows ordinary revenue: war grants are for the war, not the household (Assemblies.cs).
+            double ordinary = Math.Max(0, c.LastIncome - ExtraordinaryIncome(c.Id));
+            if (f.Establishment <= 0) f.Establishment = ordinary;
+            else f.Establishment += (ordinary - f.Establishment) * (ordinary > f.Establishment ? rise : fall);
             // When revenue collapses (occupation, lost provinces) wages and annuities simply go unpaid beyond a point.
-            f.Establishment = Math.Min(f.Establishment, D.EstablishmentCap * income);
+            f.Establishment = Math.Min(f.Establishment, D.EstablishmentCap * ordinary);
 
             // Prices follow the coin within months, customary rents follow prices over decades. Debts to the realm's
             // own subjects are reckoned in its money of account, so inflation lightens them.

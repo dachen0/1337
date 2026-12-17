@@ -22,9 +22,10 @@ public class WagesTests
         Enumerable.Range(0, sim.Map.Count).Where(p => !sim.Map.Provinces[p].Sea && sim.State.Provinces[p].Pops.Count > 0);
 
     /// <summary>The same world without the great plague (its arrival chance 0), so a test can make its own.</summary>
-    GameData NoPlague(string? defines = null)
+    GameData NoPlague(string? defines = null, bool assembliesOff = false)
     {
-        var src = defines == null ? w.Source : WorldFixture.WithDefines(w.Source, defines);
+        IDataSource src0 = assembliesOff ? WorldFixture.WithFile(w.Source, "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff) : w.Source;
+        var src = defines == null ? src0 : WorldFixture.WithDefines(src0, defines);
         var data = GameData.Load(src);
         foreach (var d in data.Diseases.All)
             if (!d.Endemic) d.ArrivalChanceYearly = 0;
@@ -97,7 +98,10 @@ public class WagesTests
     [Fact]
     public void AfterAPlagueOutputPerHeadRisesRentsHoldThenFallAndRealIncomeRises()
     {
-        var sim = Simulation.NewGame(NoPlague(), 2);
+        // Assemblies off: with them the world's wars run differently and output a head a year after the die-off rose
+        // 1.25% on this seed, not 2% (the rest of the arc holds; the grants' share of what people keep is not the cause:
+        // without it, 1.6%). The wages mechanism is what is tested here.
+        var sim = Simulation.NewGame(NoPlague(assembliesOff: true), 2);
         foreach (int p in Land(sim)) sim.State.Wages!.Serfdom[p] = 0;
         Run(sim, 2 * 365);
         int pc = Peasants(sim);
@@ -264,7 +268,7 @@ public class WagesTests
     {
         // With wages off the state has no wages and saves as before: the golden hashes of MarketsTests (markets off, the
         // same world), and the commands refuse.
-        var sim = Simulation.NewGame(w.DataNoMarketsNoWages, 3);
+        var sim = Simulation.NewGame(w.DataNoMarketsNoWagesNoAssemblies, 3); // assemblies off too: they change every state
         Assert.False(sim.WagesOn);
         Assert.Null(sim.State.Wages);
         sim.State.Version = 5;

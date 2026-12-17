@@ -174,6 +174,8 @@ public static class BusinessKinds
         Register(new CompanyArrearsKind());
         Register(new CompanyOfferKind());
         Register(new CompanyContractKind());
+        Register(new EstatePetitionKind());
+        Register(new GrantAnswerKind());
         Register(new LordsDemandKind());
         Register(new ClaimantBackingKind());
         Register(new HolderTermsKind());
@@ -354,6 +356,7 @@ public sealed partial class Simulation
         ActorKind.Creditor => a.Id >= 0 && a.Id <= (int)LenderKind.Forced ? LenderName((LenderKind)a.Id, a.Sub) : "a lender",
         ActorKind.Town => a.Id >= 0 && a.Id < Map.Count ? ProvinceName(a.Id) : "a town",
         ActorKind.Lord => LordById(a.Id) is { } l ? LordName(l) : a.Sub >= 0 && a.Sub < State.Countries.Count ? $"The lords of {CountryName(a.Sub)}" : "the lords",
+        ActorKind.Estate => EstateActorName(a.Id, a.Sub),
         _ => a.Kind.ToString().ToLowerInvariant(),
     };
 

@@ -69,7 +69,9 @@ Consequences recorded here so they are not forgotten:
 | A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | merged (634bfa7) |
 | LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | merged (33dfef9) |
 | DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | running on Claude Opus 5 at the owner's decision (agent type `general-opus5`, `.claude/agents/general-opus5.md`, untracked and temporary; brief in `out/tmp/coord/disease2_brief.md`). The first attempt, on Opus 5.5, was stopped by the provider's safeguards within minutes; if this one is stopped too, the owner's fallback is Sonnet 5.5 |
-| AS1 | implement | Assemblies and consent (resumed after the reboot; first in the queue because finance and the prospect log both name the missing war grant as a cause) | `agent/assemblies` | reported; merging `realism` again (wages landed first: ten conflicts) |
+| AS1 | implement | Assemblies and consent (resumed after the reboot; first in the queue because finance and the prospect log both name the missing war grant as a cause) | `agent/assemblies` | merged (384bc0c) |
+| MN2 | implement | Money, resumed under PLAN §5.14 (owner's direction of 16 December): merge `realism` into money v1; the money account (coin made from nothing and paid to no one, by cause); the ledger core and the closed purse behind `ledger_enabled` | `agent/money` | running |
+| WD1 | research + design | Wealth, inheritance, guilds, firms, credit and a price on every good and service (PLAN §5.14) → `docs/research/wealth_and_enterprise.md`, `docs/design/wealth.md`; no code | `agent/wealth-design` | running |
 | K1 | implement | Know-how: last merge with `realism` (resumed after the reboot; six conflicts), plus seams for persons (depth of practice by field), disease (quarantine as a practice) and frontiers (surveying) | `agent/technique` | running |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
@@ -192,12 +194,29 @@ lane starts from `realism` after the previous one has merged. Shared files stay 
 
 ## Event kind ranges (`EventKind`)
 
-Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign (armies by source: ContingentServiceEnds 300, CompanyPay 301, ContingentArrives 302, CompanyContractEnds 303); 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies; 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households; 1700–1799 the realm's business; 1800–1899 climate over time (if it needs any); 1900–1999 the state (offices and collection); 2000–2099 ventures; 2100–2199 bureaucracy; 2200–2299 woodland; 2300–2399 family (if it needs any); 2400–2499 other orders; 2500–2599 titles and unions and the far shores. 2600–2699 persons (PN2); 2700–2799 frontiers (claims, posts, boundary records). 2800–2899 court (commitments; CT2).
+Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign (armies by source: ContingentServiceEnds 300, CompanyPay 301, ContingentArrives 302, CompanyContractEnds 303); 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies (church 1300–1329, towns 1330–1359, assemblies 1360–1389: AssemblyOpens 1360, AssemblyDecides 1361); 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households; 1700–1799 the realm's business; 1800–1899 climate over time (if it needs any); 1900–1999 the state (offices and collection); 2000–2099 ventures; 2100–2199 bureaucracy; 2200–2299 woodland; 2300–2399 family (if it needs any); 2400–2499 other orders; 2500–2599 titles and unions and the far shores. 2600–2699 persons (PN2); 2700–2799 frontiers (claims, posts, boundary records). 2800–2899 court (commitments; CT2).
 
 `SuccessionLaw` values: 0–2 exist (see `sim/State/Characters.cs`); 3 `Partible` (titles), 4 `Open` (contest among sons; hordes and households, succession wars), 5 `Seniority`, 6 `Lineage`, 7 next free.
 
 ## Merge log
 
+- **PLAN §5.14 added (4b9cb83), owner's direction of 16 December: a closed economy.** Mines are the only source
+  of coin; every payment names payer, payee and cause; goods are conserved the same way and payments in kind are
+  carried; pops, persons and families hold wealth and it is inherited; guilds, firms and credit; a price on every
+  good and service; speed comes after. Order of work: money account → ledger and closed purse (MN2) → pops' wealth
+  → persons' and families' wealth → bodies and credit → everything priced (design: WD1).
+- **agent/assemblies → realism (384bc0c, test fix deba732): 303 tests; assemblies and consent, ON by default.**
+  Start hashes `398E50944AA6FB64` (generated), `B2F2749A4CE2CE00` (Earth); 12-year seed 4 and Earth 10-year seed 2
+  `--check` clean. Grants are assessed on each class's share in the wages division and taken from what it keeps
+  (`Division.Grant`), so the burden reaches living standards once. Measured: grants raise regiments at war by about
+  a third, but the median realm at war pays 1.2–1.6 regiments in the 1330s and under one by the 1420s with or
+  without them. **Open, with owners:** the budget is sized to revenue and not to what the aim needs, and one
+  regiment cannot hold a siege (armies); population that never recovers (disease, settlement, family); an
+  establishment that leaves almost nothing free (finance; now the closed purse, MN2). **To look at:** with
+  assemblies on, output a head one year after a die-off rises 1.25–1.6% against wages' 2% bound (one wages test
+  runs with assemblies off; not caused by the grants' take; unexplained). **Coordinator's slip:** the merge was
+  committed with one court golden test failing (its pins predate assemblies); fixed in the next commit by pinning
+  with assemblies off.
 - **agent/court → realism (0eccaa7): 287 tests; court step 3, off by default (define `court_commitments`, mod
   `court_on`).** With the switch off the state is unchanged (three-year hashes on seeds 2 and 7 equal the tree
   before the merge). One negotiable condition (dues kept for a named privilege confirmed), the envoy's mandate, the

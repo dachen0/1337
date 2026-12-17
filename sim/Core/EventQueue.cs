@@ -43,6 +43,11 @@ public enum EventKind : ushort
     /// <summary>An infected ship reaches port. A = destination province, B = disease index + 256 x origin province.</summary>
     DiseaseVoyage = 501,
 
+    // Assemblies and consent (1360–1389; 1300–1329 church, 1330–1359 towns)
+    /// <summary>A summoned assembly opens its session. A = session id.</summary>
+    AssemblyOpens = 1360,
+    /// <summary>A sitting assembly answers the crown's ask. A = session id.</summary>
+    AssemblyDecides = 1361,
     // Succession: contests, depositions, wars for the throne (10xx)
     /// <summary>The lords decide a contested succession. A = contest id.</summary>
     ContestDecides = 1000,

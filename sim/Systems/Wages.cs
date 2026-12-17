@@ -17,6 +17,8 @@ public sealed class WageDivision
     public double Rent, Servile, Dues;
     /// <summary>Crown taxes (crown land), wages held back by a wage law (to holder and crown) and the crown's fines from them.</summary>
     public double Tax, Withheld, Fines;
+    /// <summary>Extraordinary taxes (assemblies' grants and levies, Assemblies.cs) paid out of what the classes keep; part of <see cref="Crown"/>.</summary>
+    public double Grant;
     /// <summary>Hands per holding and the land factor (output per hand against a full holding).</summary>
     public double X = 1, LandFactor = 1;
     public double Grip;
@@ -588,7 +590,7 @@ public sealed partial class Simulation
         }
         d.Province = p;
         Array.Clear(d.Made); Array.Clear(d.Kept); Array.Clear(d.HeldBack); Array.Clear(d.Welfare);
-        d.Output = d.LandOutput = d.Labour = d.Holder = d.Crown = d.Tithe = d.Rent = d.Servile = d.Dues = d.Tax = d.Withheld = d.Fines = 0;
+        d.Output = d.LandOutput = d.Labour = d.Holder = d.Crown = d.Tithe = d.Rent = d.Servile = d.Dues = d.Tax = d.Withheld = d.Fines = d.Grant = 0;
         d.X = LandPerHand(p);
         d.LandFactor = LandFactor(p);
         d.PriceIndex = PriceIndex(p);
@@ -678,6 +680,17 @@ public sealed partial class Simulation
             d.Made[c] = made[c];
             d.Kept[c] = made[c] - rc - xc - tc - d.HeldBack[c];
         }
+        // Extraordinary taxes (Assemblies.cs) come out of what each class keeps, gross of what the collectors keep, and go
+        // to the crown: a grant lowers the payers' living standard here, not through a separate penalty.
+        for (int c = 0; c < nc; c++)
+        {
+            double g = Math.Min(Math.Max(0, d.Kept[c]), GrantTakenFrom(p, c, made[c], d.Size[c]));
+            if (g <= 0) continue;
+            d.Kept[c] -= g;
+            d.Grant += g;
+        }
+        d.Labour -= d.Grant;
+        d.Crown += d.Grant;
         // The parish clergy live on the tithe until the church holds it.
         int clergy = ClergyClass;
         for (int c = 0; c < nc; c++)
@@ -699,6 +712,7 @@ public sealed partial class Simulation
         if (d.Servile > 0) b.Base($"Servile dues ({Pct(d.Servile)}; villein land {Breakdown.Num(Serfdom(p) * 100, 0)}%)", d.Servile);
         if (d.Dues > 0) b.Base($"Dues on mills, tolls and courts ({Pct(d.Dues)})", d.Dues);
         if (d.Tax > 0) b.Base($"Crown taxes ({Pct(d.Tax)})", d.Tax);
+        if (d.Grant > 0) b.Base($"Extraordinary taxes: grants and levies ({Pct(d.Grant)})", d.Grant);
         if (d.Withheld > 0) b.Base($"Wages held back by the wage law ({Pct(d.Withheld)})", d.Withheld);
         if (d.Tithe > 0) b.Base($"Tithe to the church ({Pct(d.Tithe)})", d.Tithe);
         b.Note($"Of the take, the holder keeps {Breakdown.Num(d.Holder, 2)} and the crown gets {Breakdown.Num(d.Crown, 2)} " +
