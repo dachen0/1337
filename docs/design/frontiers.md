@@ -652,7 +652,7 @@ rule reads it.
   §13 wants few recorded edges in 1337: stage 4 must add what each side expects to lose in the allocation and the cheaper
   courts (an overlord's). (3) The reach of household and horde realms' lords and of tribal realms' generated lords needs
   `state.md`'s channels by realm type before the Horde–Rus edges come out as §10 says.
-- **Cost.** About 130 ms per computation on Earth (searches and edges), plus 69 ms once per map for border lengths:
+- **Cost.** About 130–230 ms per computation on Earth (snapshot, searches and edges), plus about 70–120 ms once per map for border lengths:
   fine on demand, far over §12's 1 ms a month for a monthly system. Stage 2 should take revenue from `GripDays` and
   search only when a realm's sources change.
 - **Stage 1 (claims and ownerless land) will meet** no crash and 17 places that drop ownerless land or misread it

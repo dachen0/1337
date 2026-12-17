@@ -88,6 +88,10 @@ static class FrontierReport
         }
         Console.WriteLine($"  marches: {oneSide} with one side beyond ordinary reach, {bothSides} with both, {empty} with both ordinary but a side almost empty; " +
                           $"sides beyond ordinary revenue {revenueFar}, revenue ordinary but justice not {justiceFar}.");
+        // Where the frontier's revenue comes from: a lord's seat or the crown's.
+        var sides = f.Edges.SelectMany(e => new[] { e.A, e.B }).Where(sd => sd.Owner >= 0).ToList();
+        int lordSide = sides.Count(sd => f.Source[(int)ReachChannel.Revenue][sd.Province] is int si && si >= 0 && x.Sources[si].Scope >= 0);
+        Console.WriteLine($"  edge sides whose revenue comes from a lord's seat: {lordSide} of {sides.Count} ({Pct(lordSide, sides.Count)}); the rest from the crown's seats.");
         // Reach of each channel over owned land.
         var owned = Enumerable.Range(0, x.Count).Where(p => x.Land[p] && x.Passable[p] && x.Owner[p] >= 0).ToList();
         Console.WriteLine($"  reach over {owned.Count} owned passable provinces: " + string.Join("; ", Enum.GetValues<ReachChannel>().Select(c =>

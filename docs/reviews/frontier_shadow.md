@@ -49,8 +49,8 @@ indentured rate, 31 against 7 gold a month per 1,000) = 33.3 gold (about £1,170
 their costs. The report also gives each stretch's break-even contested share, so the verdict can be read without
 trusting the 10%.
 
-**Cost.** Earth: border lengths 69 ms once per map, the snapshot 56 ms, reach, edges and commissions 77 ms (4,737
-sources, 3,560 province pairs). Generated world: 47, 61 and 64 ms. The design's target for a monthly system is under
+**Cost.** Earth: border lengths 69–117 ms once per map, the snapshot 56–106 ms, reach, edges and commissions 77–123 ms
+(4,737 sources, 3,560 province pairs; the range is two runs on a loaded machine). Generated world: 47, 61 and 64 ms. The design's target for a monthly system is under
 1 ms a simulated month; the shadow is computed on demand (CLI, and the UI at most monthly through a cache keyed by
 ownership, holdings and the month's economy) and is far from it. Stage 2 can reuse `GripDays` for revenue (it is the
 same number) and search only when a realm's sources change, as grip's signature does.
@@ -75,7 +75,7 @@ Would be recorded against recorded in 1337: 20 of 35 agree. By confidence: read 
 | FRA–FLA, FRA–HAI, BRB–HAI, BRB–FLA, KOL–JUL, KOL–MRK, KOL–TRI, MAI–PAL, PAL–TRI, KOE–KOL, FRA–LOR | customary | customary; **a commission would pay** | the commission is priced at its retinue alone; §4 weighs it against what each side expects to lose in the allocation and against a court both accept (FLA, BUR and BRT do homage to FRA: the overlord's court is the cheap settlement), and neither exists before stage 4; the contested share is unsourced | frontiers stage 4 (settling, allocation loss, the overlord's court); `court.md`'s bargain weighing |
 | ENG–SCO, BAL–SCO | march | customary | both sides collect and judge up to the edge through lords' seats; the worked example's march rests on war and garrisons, and §7's test asks for neither | frontiers design §7 (needs hostility: at war, or only truces, makes a march, as §4's "hostile neighbours" row says); stage 2 posts |
 | CAS–GRA | march | customary 60% | as above: Granada is small enough that its court reaches everywhere, and Castile's Andalusian lords collect to the edge | §7 hostility; stage 2 posts |
-| GOL–NVL/MUR, GOL–BRY, GOL–HUN, GOL–WAL, GOL–GAL | march | customary 63–100% (GOL–BRY and GOL–GAL would record) | the Horde (realm type `household`) has 14 lords on Earth; their seats count as ordinary collectors and courts exactly as a feudal lord's. 81% of all frontier sides take their revenue from a lord's seat | `state.md` (channels by realm type: a horde collects through clan chiefs and counts men, not land); realm (lords of household and horde realms); hordes |
+| GOL–NVL/MUR, GOL–BRY, GOL–HUN, GOL–WAL, GOL–GAL | march | customary 63–100% (GOL–BRY and GOL–GAL would record) | the Horde (realm type `household`) has 14 lords on Earth; their seats count as ordinary collectors and courts exactly as a feudal lord's. 69% of all frontier sides on Earth take their revenue from a lord's seat (86% on the generated world) | `state.md` (channels by realm type: a horde collects through clan chiefs and counts men, not land); realm (lords of household and horde realms); hordes |
 | MAM–MKR | march | customary 54% | as above for Mamluk and Makurian lords; the cataract is the one clear point | as above |
 | LIV–LIT, TEU–LIT | march | customary 77%; march 61% but would record | the Sudovian and Samogitian wilderness is not in the map's people: provinces spread people evenly, so few are "almost empty" | the map pipeline (people by place, wilderness left by raids); settlement |
 | FRA–MAJ | customary | march (France's side 19.8 days) | France collects only from Paris and its royal castles; the seneschals of Carcassonne and Beaucaire are not seats | realm (`CrownSeats`), `state.md`'s collection chain |
