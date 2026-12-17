@@ -310,3 +310,37 @@ round lands: `disease.pop_trough_ratio`, `disease.pop_trough_years`.
 reported, and the review's bound stands — with the disease side alone, 0.85–0.92 of 1337 by 1737 is the most that
 natural increase of 2.4 per 1,000 can reach, against history's 1.24–1.44. The rest belongs to wages, family,
 settlement, towns and markets.
+
+## As built (December 2026, `agent/disease2`)
+
+Four things came out differently from the design above, and the design is left as it was written so that the
+difference can be read.
+
+1. **Crowding is not a second term.** The design said the crowding exponent would be raised alongside the new
+   people-per-area term. It should not be: people per area *is* capacity per area times fullness, so raising both
+   counts crowding twice. Stage 2 therefore folds crowding into the one density term at the density exponent and
+   leaves `crowding_exponent` unused while `present_numbers` is on. Crowding keeps its separate hold on **case
+   fatality**, where it stands for want rather than for contact, and that is untouched.
+2. **Want reads wages, not hunger.** Wages merged while this was being built (`realism` at 634bfa7), so the want
+   term reads `LivingStandard(p, cls)` — the welfare ratio against `welfare_reference` — and falls back to the
+   harvest's hunger only where wages is off. That is what the design asked for; it arrived sooner than expected.
+   The coefficient is still [fit]: CKOG's London parishes (the poorest extra-mural at 6.8× normal mortality in 1665
+   against the rich centre's 3.3×) are an upper anchor for a *parish*, and a province's average cannot spread that
+   far.
+3. **The switch is pinned by a run, not only by a unit test.** The golden 400-day hashes cannot prove a disease
+   switch: in those 400 days nobody is immune yet. The real pin is a whole game — 100 years of the fictional world,
+   seed 5, with the stage's switch false in the data, hashing exactly what the branch point hashes. A **mod cannot
+   be used** for that check, because a mod's id goes into `State.Mods` and so changes the hash by itself; the switch
+   has to be flipped in a copy of the data root.
+4. **Stage 4 stops at the hook, as the task allowed.** Know-how has not merged, so there is no per-province
+   adoption, no trade cost and no cordon yet: there is `ControlStrength(country, province)`, which scales the
+   data's effect by the crown's grip on the place, behind `controls_by_place` (default **false**). Everything else
+   in stage 4 above is design only.
+
+One measurement correction, which matters for reading any of this: **a place's susceptibility must be read between
+epidemics, not between outbreaks.** The report first grouped later outbreaks by the years since the place's last
+outbreak of any size and found 84% still not immune even at intervals under ten years — which looks like stage 1
+failing. It is not: most outbreaks are fizzles that kill almost nobody and leave almost nobody immune, while still
+resetting the clock. Grouped between outbreaks killing 2%+ of the province, the line says what the mechanism
+claims. `run --disease` now prints it that way, and the plausibility row `disease.susceptible_at_return` is defined
+the same way.

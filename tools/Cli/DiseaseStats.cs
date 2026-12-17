@@ -271,18 +271,19 @@ sealed class DiseaseStats
             // at 10-20 years the dead are the children born since (Pisa 1374, 80% aged twelve or under) and the
             // share falling ill drops to a tenth or a twentieth (Avignon); at 40 years and more nearly everybody is
             // new again (Nonantola 1630 peaks at 40-60).
+            // Between real epidemics, not fizzles: an outbreak that killed almost nobody leaves almost nobody immune,
+            // so counting it would say a place is still susceptible when nothing has happened to it.
             var prevOf = new Dictionary<(int, int), double>();
-            foreach (var l in recs.GroupBy(r => r.Province).Select(g => g.OrderBy(r => r.Start).ToList()))
+            foreach (var l in byProv)
                 for (int i = 1; i < l.Count; i++) prevOf[(l[i].Province, l[i].Start)] = (l[i].Start - l[i - 1].Start) / 365.0;
-            var gapped = later.Where(r => prevOf.ContainsKey((r.Province, r.Start))).ToList();
+            var gapped = byProv.SelectMany(l => l.Skip(1)).Where(r => prevOf.ContainsKey((r.Province, r.Start))).ToList();
             if (gapped.Count > 0)
-                sb.AppendLine("  later outbreaks by the years since the place's last one: " + string.Join(", ",
+                sb.AppendLine("  epidemics (2%+) by the years since the place's last one: " + string.Join(", ",
                     new[] { (0.0, 10.0), (10.0, 20.0), (20.0, 40.0), (40.0, 1e9) }.Select(b =>
                     {
                         var x = gapped.Where(r => prevOf[(r.Province, r.Start)] >= b.Item1 && prevOf[(r.Province, r.Start)] < b.Item2).ToList();
-                        var sig = x.Where(r => r.Deaths / r.Pop0 >= sigToll).ToList();
                         return $"{b.Item1:F0}-{(b.Item2 > 1e8 ? "" : b.Item2.ToString("F0"))}y {x.Count} x not immune " +
-                               $"{(x.Count > 0 ? x.Average(r => r.S0) * 100 : 0):F0}%, toll {(sig.Count > 0 ? sig.Average(r => r.Deaths / r.Pop0) * 100 : 0):F1}%";
+                               $"{(x.Count > 0 ? x.Average(r => r.S0) * 100 : 0):F0}%, toll {(x.Count > 0 ? x.Average(r => r.Deaths / r.Pop0) * 100 : 0):F1}%";
                     })));
             // Where it could come back from now (round two, stage 3), and how it came back over the run.
             var foci = sim.LocalFoci(d);
