@@ -413,8 +413,8 @@ public sealed class DiseaseDefines
     public double OrdinaryDeathRate = 0.030;
     /// <summary>
     /// How much of a province's famine mortality falls on the immune as well (1 = the same rate as everyone else),
-    /// so a province in dearth refills its susceptibles faster. Famine preceded and sparked waves in the
-    /// late-medieval and early-modern record (Dubois, Carpentier, Blockmans via Cohn 2008).
+    /// which keeps the immune share honest when a famine thins a place. The sources' other link, dearth before
+    /// plague, is <see cref="PovertyTransmission"/>.
     /// </summary>
     public double ImmuneFamineLoss = 1.0;
 

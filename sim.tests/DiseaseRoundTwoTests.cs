@@ -131,9 +131,9 @@ public class DiseaseRoundTwoTests
             $"a fast-growing province should be markedly more susceptible twenty years on: {fast:P0} against {slow:P0}");
     }
 
-    /// <summary>Hunger takes the immune with everyone else, so a province in dearth refills its pool faster.</summary>
+    /// <summary>Hunger takes the immune with everyone else, so a famine does not leave a place looking more immune than it is.</summary>
     [Fact]
-    public void DearthRefillsThePoolFaster()
+    public void HungerTakesTheImmuneToo()
     {
         double Immune(double famineLoss)
         {

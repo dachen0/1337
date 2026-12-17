@@ -96,9 +96,9 @@ elsewhere.
   `d(ln I/N)/dt = −d − (b − d) = −b`: **the immune share decays at exactly the crude birth rate**, which is the
   mechanism stated as arithmetic. With England's CDR of 24–25 per 1,000 (R2 §f; `long_run_population.md` a2, a3)
   and this build's net increase of 2.4, the share's half-life is 25 years, against round one's fitted 10.
-- Hunger kills the immune with everyone else, so the stock also falls by the province's famine death rate. A
-  province in dearth therefore refills its susceptibles faster — which is the sign the sources give (famine
-  preceded and sparked waves: Dubois, Carpentier, Blockmans via Cohn, R2 §b).
+- Hunger kills the immune with everyone else, so the stock also falls by the province's famine death rate. (As
+  built: this keeps the *share* honest when a famine thins a place — it does not refill the pool, because the
+  people fall with the stock. The sources' other link, dearth before plague, is stage 2's want term.)
 - Where the population falls, the share stays high and the place is protected for longer. Where it grows or takes
   migrants, the pool refills fast. **This is the whole point**: an emptied province stops being a plague sink.
 

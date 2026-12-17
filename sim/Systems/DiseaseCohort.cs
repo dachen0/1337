@@ -52,7 +52,9 @@ public sealed partial class Simulation
         {
             if (imm[p] <= 0) continue;
             double v = imm[p] * (1 - ordinary);
-            // Hunger takes the immune with the rest: a province in dearth refills its susceptibles faster.
+            // Hunger takes the immune with everyone else, in proportion, which keeps the SHARE honest when a famine
+            // thins a province -- without this the share would climb for nothing. The sources' other link, dearth
+            // before plague, is stage 2's want term on transmission (DiseasePlace.cs), not this.
             double hunger = State.Provinces[p].Hunger;
             if (hunger > 0 && dd.ImmuneFamineLoss > 0)
                 v *= 1 - Math.Clamp(dd.ImmuneFamineLoss * ProvinceFamineDeathRate(p, hunger) / 12.0, 0, 1);

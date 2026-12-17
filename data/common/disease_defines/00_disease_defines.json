@@ -30,8 +30,8 @@
   // therefore about 30, not England's 25 (Wrigley et al. 1997 and Livi-Bacci via
   // docs/research/long_run_population.md a1-a3, a6, a7).
   "ordinary_death_rate": 0.030,
-  // Hunger kills the immune with everyone else, so dearth refills the susceptible pool (Cohn 2008 on the
-  // famine-plague correlation; the opposite of modern Yersinia, where good harvests feed the epidemic).
+  // Hunger kills the immune with everyone else, in proportion, so a famine does not leave a province looking more
+  // immune than it is. (The sources' other link, dearth before plague, is poverty_transmission below.)
   "immune_famine_loss": 1.0,
 
   // Round two, stage 2: how hard it strikes follows the people who are there now, not the terrain's capacity.
