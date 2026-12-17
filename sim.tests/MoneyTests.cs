@@ -71,6 +71,10 @@ public class MoneyTests
         // No mine can stand without money.
         var mine = sim.Data.Buildings.All.First(b => b.Id == sim.Data.Defines.MineBuilding);
         Assert.NotNull(sim.CannotBuild(c, sim.ProvincesOf(c).First(), mine, checkMoney: false));
+        // Nor by a lord in his own lands (before this check lords built some 1,900 mines in 50 years with money off).
+        foreach (var l in sim.State.Realm.Lords.Where(l => l.Alive).Take(20))
+            foreach (int p in sim.HoldingsOf(l.Id))
+                Assert.NotNull(sim.CannotLordBuild(l, p, mine));
     }
 
     // ------------------------------------------------------------------ the start
@@ -205,6 +209,10 @@ public class MoneyTests
         int other = Enumerable.Range(0, sim.Map.Count).First(p => !sim.Map.Provinces[p].Sea && sim.State.Provinces[p].Owner >= 0 && sim.FieldAt(p) == null);
         var mine = sim.Data.Buildings.All.First(b => b.Id == sim.Data.Defines.MineBuilding);
         Assert.NotNull(sim.CannotBuild(sim.State.Provinces[other].Owner, other, mine, checkMoney: false));
+        // A lord is held to the same rule in his own lands.
+        foreach (var l in sim.State.Realm.Lords.Where(l => l.Alive))
+            foreach (int p in sim.HoldingsOf(l.Id))
+                if (sim.FieldAt(p) is not { Known: true }) Assert.NotNull(sim.CannotLordBuild(l, p, mine));
     }
 
     // ------------------------------------------------------------------ bullion beyond the map

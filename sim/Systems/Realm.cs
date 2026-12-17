@@ -814,6 +814,7 @@ public sealed partial class Simulation
         if (b.Id == RR.RoyalCastle) return "Only the crown builds royal castles";
         if (b.CoastalOnly && !Map.Provinces[p].Coastal) return "Needs a coast";
         if (b.Terrain.Count > 0 && !b.Terrain.Contains(Map.Provinces[p].Terrain)) return "Wrong terrain";
+        if (b.OreOnly && MineCannotStand(p) is { } noOre) return noOre; // money (MoneyMines.cs): mines only on known ore, as for the crown
         if (b.Modifiers.TryGetValue(ModKeys.FortLevel, out var fort) && fort > 0 && !HasCastlePrivilege(l)) return "Needs the privilege to build castles";
         if (l.Treasury < b.Cost) return "Not enough gold";
         return null;
