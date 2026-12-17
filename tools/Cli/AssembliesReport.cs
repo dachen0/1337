@@ -19,8 +19,9 @@ static class AssembliesReport
         var sw = Stopwatch.StartNew();
         ulong seed = (ulong)(opts.TryGetValue("seed", out var s) ? int.Parse(s) : 1);
         var sim = Simulation.NewGame(data, seed);
-        if (!sim.AssembliesOn) { Console.WriteLine("Assemblies are off (common/assemblies rules \"enabled\")."); return 1; }
         int years = opts.TryGetValue("years", out var y) ? int.Parse(y) : 30;
+        if (opts.ContainsKey("war-budget")) return WarBudgets(sim, years);
+        if (!sim.AssembliesOn) { Console.WriteLine("Assemblies are off (common/assemblies rules \"enabled\")."); return 1; }
         var start = sim.State.Assemblies!.Assemblies.ToDictionary(a => a.Id, a => (a.Depth, a.Sittings, a.Grants));
         var w = sim.State.Assemblies!;
         int sit0 = w.Sittings, grants0 = w.GrantsMade, ref0 = w.Refusals, lev0 = w.Levies, perp0 = w.PerpetualGrants, broken0 = w.BrokenPromises;
@@ -89,6 +90,47 @@ static class AssembliesReport
         Console.WriteLine($"{country.Tag}: {sim.SessionAnswerText(s)}; {sim.PetitionsOf(s).Count(p => p.Status == PetitionStatus.Open)} petitions wait, {sim.OpenBusiness(c).Count} items of business.");
         SaveGame.Save(sim, path);
         Console.WriteLine($"Saved to {path}");
+        return 0;
+    }
+
+    /// <summary>
+    /// `--war-budget`: what a crown at war can keep in the field, and why, each decade (works with assemblies on or off):
+    /// medians over realms at war on the first of every month of revenue, grants, ordinary revenue, what the AI's war
+    /// budget carries, the regiments by budget, by manpower and by the realm's food, and the regiments it keeps.
+    /// Money in units of one regiment's monthly upkeep, so that prices and the plague's wages cancel.
+    /// </summary>
+    static int WarBudgets(Simulation sim, int years)
+    {
+        var rows = new List<double[]>();
+        Console.WriteLine($"Assemblies {(sim.AssembliesOn ? "on" : "off")}. Realms at war, medians on the first of each month, money in regiments' upkeep a month:");
+        Console.WriteLine("decade  n      income  grants  ordinary  free   budget  by budget  by men  by food  target  regiments kept  grant share");
+        for (int day = 0; day < years * 365; day++)
+        {
+            sim.Tick();
+            if (sim.Date.Day == 1)
+                foreach (var c in sim.State.Countries)
+                {
+                    if (!c.Alive || !sim.AtWarAny(c.Id) || sim.ProvincesOf(c.Id).Count == 0) continue;
+                    double up = sim.RegimentUpkeepNow(c.Id);
+                    if (up <= 0) continue;
+                    double grants = sim.GrantIncome(c.Id);
+                    double income = Math.Max(0, c.LastIncome);
+                    double other = Math.Max(0, c.LastExpenses - sim.ArmyUpkeep(c.Id));
+                    double budget = sim.AiMilitaryBudget(c);
+                    double men = c.MaxManpower / sim.D.RegimentSize * 1.2 + 1;
+                    double food = sim.RealmSupply(c.Id) / sim.D.RegimentSize;
+                    double kept = sim.State.Armies.Where(a => a.Owner == c.Id).Sum(a => a.Men) / sim.D.RegimentSize;
+                    rows.Add(new[] { sim.Date.Year, income / up, grants / up, (income - grants) / up, (income - other) / up, budget / up, budget / up, men, food, sim.ArmyTarget(c.Id), kept, income > 0 ? grants / income : 0 });
+                }
+            if (sim.Date.IsFirstOfYear && sim.Date.Year % 10 == 0 && rows.Count > 0)
+            {
+                static double Med(IEnumerable<double> v) { var l = v.OrderBy(x => x).ToList(); return l.Count == 0 ? double.NaN : l[l.Count / 2]; }
+                double M(int i) => Med(rows.Select(r => r[i]));
+                Console.WriteLine($"{sim.Date.Year - 10}s  {rows.Count,5}  {M(1),6:F2}  {M(2),6:F2}  {M(3),8:F2}  {M(4),5:F2}  {M(5),6:F2}  {M(6),9:F2}  {M(7),6:F1}  {M(8),7:F1}  {M(9),6:F1}  {M(10),14:F2}  " +
+                                  $"{rows.Average(r => r[11]):P1}");
+                rows.Clear();
+            }
+        }
         return 0;
     }
 
