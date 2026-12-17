@@ -82,25 +82,40 @@ public sealed class GrainCollector : StatsCollector
             return;
         }
         // The poor year: a market's price where its yield was 2/3–0.8 of normal, against its mean over the ten years before
-        // (at least five): Clark's measure (his lnP = 0.05 − 1.342 lnY, price over the previous ten years' average).
-        double rise = 0, riseW = 0;
+        // (at least five), in the years after one at or above that mean, when no stocks were carried in: Clark's measure
+        // (his lnP = 0.05 − 1.342 lnY on such years, price over the previous ten years' average). Beside it, the same
+        // regression's slope here, and the rise in all years.
+        double rise = 0, riseW = 0, riseAll = 0, riseAllW = 0;
         int poorN = 0;
+        double sx = 0, sy = 0, sxy = 0, sx2 = 0, sw = 0;
         var bands = new double[5]; var bandW = new double[5];
         foreach (var (_, list) in markets)
-            for (int i = 5; i < list.Count; i++)
+        {
+            double? prevRel = null;
+            for (int i = 0; i < list.Count; i++)
             {
                 var x = list[i];
                 double s0 = 0; int k = 0;
                 for (int j = Math.Max(0, i - 10); j < i; j++) if (list[j].Year >= x.Year - 10) { s0 += list[j].Price; k++; }
-                if (k < 5 || s0 <= 0) continue;
-                double rel = x.Price / (s0 / k);
+                double? rel = k >= 5 && s0 > 0 ? x.Price / (s0 / k) : null;
+                bool fresh = prevRel >= 1 && i > 0 && list[i - 1].Year == x.Year - 1; // nothing worth carrying into this year
+                prevRel = rel;
+                if (rel is not double v) continue;
                 int b = x.Yield < 2.0 / 3 ? 0 : x.Yield < 0.8 ? 1 : x.Yield < 0.9 ? 2 : x.Yield <= 1.1 ? 3 : 4;
-                bands[b] += x.People * rel; bandW[b] += x.People;
-                if (b == 1) { rise += x.People * (rel - 1); riseW += x.People; poorN++; }
+                if (b == 1) { riseAll += x.People * (v - 1); riseAllW += x.People; }
+                if (!fresh) continue;
+                bands[b] += x.People * v; bandW[b] += x.People;
+                if (b == 1) { rise += x.People * (v - 1); riseW += x.People; poorN++; }
+                if (x.Yield > 1e-6) { double lx = Math.Log(x.Yield), ly = Math.Log(v); sx += lx; sy += ly; sxy += lx * ly; sx2 += lx * lx; sw++; }
             }
+        }
+        double? slope = sw > 2 && sx2 * sw - sx * sx > 0 ? (sw * sxy - sx * sy) / (sw * sx2 - sx * sx) : null;
         string[] names = { "below 0.67", "0.67–0.8", "0.8–0.9", "0.9–1.1", "above 1.1" };
         string bandNote = string.Join(", ", Enumerable.Range(0, 5).Where(b => bandW[b] > 0).Select(b => $"{names[b]} ×{bands[b] / bandW[b]:F2}"));
-        r.Set("grain.rise_poor_year", riseW > 0 ? rise / riseW : null, $"{poorN} market-years at 2/3–0.8 of normal, people-weighted, against its mean over the ten years before; by the market's yield: {bandNote}");
+        r.Set("grain.rise_poor_year", riseW > 0 ? rise / riseW : null,
+            $"{poorN} market-years at 2/3–0.8 of normal after a year at or above the decade's mean, people-weighted, against the decade's mean; " +
+            $"ln price on ln yield in such years: slope {slope:F2}, intercept {(sw > 0 && slope is double sl ? (sy - sl * sx) / sw : 0):F2} ({sw:F0} market-years; Clark −1.34, 0.05); " +
+            $"in all years {(riseAllW > 0 ? riseAll / riseAllW : 0):P0}; by the market's yield: {bandNote}");
 
         // A province's price against its own harvest, within its market: deviations from the province's own means.
         double sxz = 0, sxx = 0;

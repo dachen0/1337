@@ -87,11 +87,11 @@ public sealed partial class Simulation
     }
 
     /// <summary>Sets the ration being eaten now and the price and hunger that follow from it.</summary>
-    void SetRation(ProvinceState ps, double ration)
+    void SetRation(ProvinceState ps, double ration, int p = -1)
     {
         ps.Ration = ration;
         ps.Hunger = HungerAtRation(ration);
-        ps.FoodPrice = PriceAtRation(ration);
+        ps.FoodPrice = p >= 0 && ProductionGrainOn ? GrainPriceAtRation(p, ration) : PriceAtRation(ration); // production part 2 (ProductionGrain.cs): bread and the uses beyond it
     }
 
     /// <summary>Hunger at a yearly ration per head: 0 above <c>hunger_start</c>, 1 at <c>hunger_full</c>.</summary>
@@ -249,6 +249,7 @@ public sealed partial class Simulation
         bool harvest = false;
         for (int p = 0; p < Map.Count && !harvest; p++) harvest = !Map.Provinces[p].Sea && HarvestMonth(p) == month;
         if (harvest) GatherHarvest(month);
+        GrainMonth(month); // production part 2 (ProductionGrain.cs): grain moved within each market, and the holders' stock at a town's harvest
         ConsumeFood();
         if (harvest) HarvestMessages(month);
     }
@@ -273,15 +274,19 @@ public sealed partial class Simulation
             ProductionHarvest(p); // production (Production.cs): the seed reserve kept from the crop
             if (FoodAcct is { } fa) { fa.Grown[p] += ps.Harvested; fa.Normal[p] += ps.NormalHarvest; fa.Spoiled[p] += ps.Stores * StoreSpoilage(p); } // counting only (FoodAccount.cs)
             WealthHarvest(p, ps.Harvested); // wealth W1 (Wealth.cs): the crop to the bands that grew it and the demesne's to the barn
-            ps.Food += ps.Harvested + ps.Stores * (1 - StoreSpoilage(p));
-            ps.Stores = 0;
+            if (ProductionGrainOn) { ps.Food += ps.Harvested; ps.Stores *= 1 - StoreSpoilage(p); } // production part 2 (ProductionGrain.cs): the holders' stock stays held, less its loss
+            else
+            {
+                ps.Food += ps.Harvested + ps.Stores * (1 - StoreSpoilage(p));
+                ps.Stores = 0;
+            }
         }
         TradeFood(month);
         // What is more than the normal eating to the next harvest goes into store, as far as there is room; the rest
         // is eaten, brewed and fed to animals over the year (a cheap year).
         for (int p = 0; p < State.Provinces.Length; p++)
         {
-            if (Map.Provinces[p].Sea) continue;
+            if (Map.Provinces[p].Sea || ProductionGrainOn) continue; // production part 2: the market's holders decide (ProductionGrain.cs)
             var ps = State.Provinces[p];
             double excess = ps.Food - FoodNeed(p) * (MonthsToHarvest(p, month) / 12.0);
             if (excess <= 0) continue;
@@ -307,7 +312,7 @@ public sealed partial class Simulation
             if (FoodAcct is { } fa) fa.Eaten[p] += eat; // counting only (FoodAccount.cs)
             ps.Food -= eat;
             eat += FamineReserves(p, eat, pop); // production (Production.cs, ProductionBuffers.cs): below the famine line the hungry slaughter beasts, then eat the seed
-            SetRation(ps, eat * 12 / pop);
+            SetRation(ps, eat * 12 / pop, p);
         }
     }
 
@@ -491,6 +496,7 @@ public sealed partial class Simulation
                 if (na <= 0 || nb <= 0) continue;
                 if (HarvestMonth(a) != month && HarvestMonth(b) != month) continue; // one end harvests now
                 if (MarketsCarryFood && !SameMarket(a, b)) continue; // markets: trade between markets runs monthly (Markets.cs)
+                if (ProductionGrainOn) continue; // production part 2: within a market the grain moves monthly (ProductionGrain.cs)
                 double cap = (routes.Sea[e] ? D.FoodTradeSeaCapacity : D.FoodTradeLandCapacity) * Math.Min(na, nb) - routes.Used[e];
                 if (cap <= 1e-9) continue;
                 var pa = prov[a]; var pb = prov[b];
@@ -644,7 +650,7 @@ public sealed partial class Simulation
         if (FoodAcct is { } fa) fa.Bought[g.Province] += g.Rations; // counting only (FoodAccount.cs)
         // The new food is eaten over the months left to the harvest, from now on.
         double pop = TotalPop(g.Province);
-        if (pop > 0) SetRation(ps, ps.Ration + g.Rations / Math.Max(1, MonthsLeftAfterThis(g.Province)) * 12 / pop);
+        if (pop > 0) SetRation(ps, ps.Ration + g.Rations / Math.Max(1, MonthsLeftAfterThis(g.Province)) * 12 / pop, g.Province);
         EconomyVersion++;
         return CommandResult.Done($"Bought {g.Rations * 1000:N0} rations of grain for {ProvinceName(g.Province)} ({cost:F0} gold).");
     }

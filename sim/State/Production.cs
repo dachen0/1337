@@ -53,6 +53,12 @@ public sealed class ProductionState
     /// need, at most 1), and grain's and wool's prices: the herd's grass is read against them.
     /// </summary>
     public double[] HerdBase = Array.Empty<double>();
+    /// <summary>
+    /// Per province (part 2, production_grain; ProductionGrain.cs): the grain a head goes to beyond bread at a price of 1
+    /// (ale, the beasts' grain, a better diet; yearly rations), its market's custom when the switch first ran: what the
+    /// market's normal crop held beyond bread then. Empty in a game saved before part 2, or with the switch off: set at the first use.
+    /// </summary>
+    public double[] GrainOther = Array.Empty<double>();
 }
 
 /// <summary>Seed owed in kind by a province's farming households (thousands of rations) to its creditor.</summary>
