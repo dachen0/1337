@@ -1,0 +1,24 @@
+// NORTH_AMERICA gazetteer for 1 January 1337: America north of the Mesoamerican farming frontier (northern Mexico and Baja California, the Southwest, California, the Great Basin and Plateau, the Northwest Coast, the Plains, the Mississippi valley, the South-East and Florida, the North-East and Great Lakes, the subarctic and the Arctic, Alaska with the Aleutians, St Lawrence Island and the Pribilofs), Greenland with the Norse settlements, and Bermuda. Schema: docs/design/earth.md, docs/design/orders.md.
+// No written record was kept in this region in 1337 except by the Norse of Greenland: archaeology, radiocarbon and later (16th-18th c.) accounts carry the weight; every record says which (see NOTES.md).
+[
+  {"id": "inuit_traditional", "name": "Inuit, Yupik and Unangan religion (the angakkuq, the sea woman and the souls of the hunted)", "group": "pagan", "color": "#5a7a9a"},
+  {"id": "dene_traditional", "name": "Northern Dene religion (dreamers, animal masters and the bush spirits)", "group": "pagan", "color": "#6a8a5a"},
+  {"id": "algonquian_traditional", "name": "Algonquian religion of the woods and coasts (the manitous and the shaking tent)", "group": "pagan", "color": "#4f7a4f"},
+  {"id": "iroquoian_traditional", "name": "Iroquoian religion (the Sky Woman and the Twins, the feast of the dead)", "group": "pagan", "color": "#9a5a3a"},
+  {"id": "northwest_coast_traditional", "name": "Northwest Coast religion (the crests, the winter ceremonial and the first salmon)", "group": "pagan", "color": "#3a7a7a"},
+  {"id": "plateau_traditional", "name": "Plateau religion (the guardian spirit and the first-foods feasts)", "group": "pagan", "color": "#6a9a7a"},
+  {"id": "california_traditional", "name": "Religions of California (the Kuksu, the World Renewal and the toloache initiations)", "group": "pagan", "color": "#b08a4a"},
+  {"id": "great_basin_traditional", "name": "Great Basin religion (the round dance and the shaman's power)", "group": "pagan", "color": "#a89a7a"},
+  {"id": "pueblo_religion", "name": "Pueblo religion (the kiva societies and the katsina cult)", "group": "pagan", "color": "#b05a3a"},
+  {"id": "southwest_desert_traditional", "name": "Religions of the southern deserts (the Hohokam and Salado platform-mound cult, the River Yuman dream)", "group": "pagan", "color": "#c0703a"},
+  {"id": "oasisamerican_traditional", "name": "Religion of Paquimé and the northern sierra (the plumed serpent, the macaw and the ballcourt)", "group": "pagan", "color": "#c08a3a"},
+  {"id": "aridoamerican_traditional", "name": "Religions of the northern Mexican peoples (the mitote dance, peyote, the shaman)", "group": "pagan", "color": "#9a8a5a"},
+  {"id": "plains_traditional", "name": "Plains religion (the sacred bundle, the pipe and the bison)", "group": "pagan", "color": "#a0a04a"},
+  {"id": "mississippian_religion", "name": "Mississippian religion (the Southeastern Ceremonial Complex: the falcon dancer, the sacred fire and the mound temple)", "group": "pagan", "color": "#8a2a3a"},
+  {"id": "caddo_traditional", "name": "Caddo religion (the xinesi and the temple fire)", "group": "pagan", "color": "#7a3a5a"},
+  {"id": "eastern_woodlands_traditional", "name": "Religion of the Woodland and Oneota villagers (the clan bundles, the thunderers and the underwater panther)", "group": "pagan", "color": "#5a6a3a"},
+  {"id": "timucua_traditional", "name": "Timucua and St Johns religion (the chief's temple and the charnel house)", "group": "pagan", "color": "#7a5a8a"},
+  {"id": "calusa_traditional", "name": "Religion of the south Florida peoples (the three souls, the temple mound and the masked processions)", "group": "pagan", "color": "#6a4a8a"},
+  {"id": "gulf_coast_traditional", "name": "Religions of the Gulf coast (Atakapa and Karankawa)", "group": "pagan", "color": "#8a6a7a"},
+  {"id": "catholic", "name": "Catholic", "group": "christian", "color": "#3a4ac0"}
+]

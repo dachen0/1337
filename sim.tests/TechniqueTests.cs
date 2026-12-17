@@ -55,6 +55,8 @@ public class TechniqueTests
         for (int k = 0; k < sim.Data.Practices.Count; k++)
         {
             var start = sim.Data.Practices[k].Start;
+            // The plague controls are the one practice that nobody has at the start (mean 0.05, one centre).
+            if (sim.Data.Practices[k].Id == Simulation.QuarantinePractice) { Assert.True(start.Mean < 0.1); continue; }
             double s = 0, n = 0;
             foreach (int p in land) { s += sim.TotalPop(p) * sim.Depth(k, p); n += sim.TotalPop(p); }
             // Supports can only lower the mean set by the start.

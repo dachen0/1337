@@ -97,11 +97,17 @@ public sealed partial class GameData
         LoadRegistry(src, "common/ore_fields", g.OreFields, errors);
         LoadRegistry(src, "common/bullion", g.BullionNodes, errors);
         g.DiseaseDefines = LoadDiseaseDefines(src, errors);
+        // One switch for the whole of disease round two (the five below it are its stages), so that a golden test can
+        // put it in WorldFixture.LaterOff with the other late systems.
+        if (!g.Defines.DiseaseRoundTwoEnabled) g.DiseaseDefines.RoundTwoOff();
         ReportNulls(g.Defines, "common/defines", errors);
         ReportNulls(g.Characters, "common/characters", errors);
         ReportNulls(g.StaticModifiers, "common/static_modifiers", errors);
         ReportNulls(g.DiseaseDefines, "common/disease_defines", errors);
         LoadRegistry(src, "common/practices", g.Practices, errors);
+        // The plague controls are disease round two's practice: with the round off there is no such practice, so that
+        // know-how's own start (which draws for every practice) is what it was before it.
+        if (!g.Defines.DiseaseRoundTwoEnabled) g.Practices.Remove("quarantine");
         LoadRegistry(src, "common/advances", g.Advances, errors);
         g.PracticeDefines = PracticeData.LoadDefines(src, errors);
         if (errors.Count > 0) throw new DataException(errors);
@@ -505,5 +511,13 @@ public sealed partial class GameData
             errors.Add("common/disease_defines: quarantine_effect must be between 0 and 1");
         if (DiseaseDefines.QuarantineCostPerPort < 0 || DiseaseDefines.QuarantineThreatDays < 0 || DiseaseDefines.QuarantineAiMaxIncomeShare < 0)
             errors.Add("common/disease_defines: quarantine costs and thresholds must not be negative");
+        if (DiseaseDefines.OrdinaryDeathRate is < 0 or > 1)
+            errors.Add("common/disease_defines: ordinary_death_rate must be a yearly share between 0 and 1");
+        if (DiseaseDefines.ImmuneFamineLoss < 0)
+            errors.Add("common/disease_defines: immune_famine_loss must not be negative");
+        if (DiseaseDefines.DensityReferencePeople < 0)
+            errors.Add("common/disease_defines: density_reference_people must not be negative (0 derives it per disease)");
+        if (DiseaseDefines.PovertyTransmission < 0)
+            errors.Add("common/disease_defines: poverty_transmission must not be negative");
     }
 }

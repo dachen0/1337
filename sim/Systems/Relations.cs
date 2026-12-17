@@ -876,9 +876,7 @@ public sealed partial class Simulation
             if (t.Until <= State.Day || !State.Countries[t.Payer].Alive || !State.Countries[t.Receiver].Alive) { Dip.Tributes.Remove(t); DiplomacyVersion++; continue; }
             var payer = State.Countries[t.Payer];
             double paid = Math.Min(t.Monthly, Math.Max(0, payer.Treasury));
-            payer.Treasury -= paid;
-            State.Countries[t.Receiver].Treasury += paid;
-            Book(MoneyCause.Tribute, CrownKind(t.Payer), CrownKind(t.Receiver), paid); // money account (MoneyAccount.cs): counting only
+            Pay(Holder.Crown(t.Payer), Holder.Crown(t.Receiver), MoneyCause.Tribute, paid); // the ledger (MoneyLedger*.cs): off, as before
             if (paid < t.Monthly * 0.5 && ++t.Missed >= 12)
             {
                 Dip.Tributes.Remove(t);
@@ -892,9 +890,7 @@ public sealed partial class Simulation
             var sub = State.Countries[h.Subject];
             double due = D.HomageShare * Math.Max(0, sub.LastIncome);
             double paid = Math.Min(due, Math.Max(0, sub.Treasury));
-            sub.Treasury -= paid;
-            State.Countries[h.Overlord].Treasury += paid;
-            Book(MoneyCause.Homage, CrownKind(h.Subject), CrownKind(h.Overlord), paid); // money account (MoneyAccount.cs): counting only
+            Pay(Holder.Crown(h.Subject), Holder.Crown(h.Overlord), MoneyCause.Homage, paid); // the ledger (MoneyLedger*.cs): off, as before
         }
     }
 

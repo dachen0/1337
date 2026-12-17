@@ -1,0 +1,49 @@
+// Disease round two, stage 4: the plague controls as a practice, declared in data alone (know-how's seam; no code
+// of its own). It is not medicine. Cipolla's point in "Public Health and the Medical Profession in the Renaissance"
+// is that the health boards worked while the physicians' theory of them was wrong: the apparatus -- a standing
+// magistracy, a lazaretto, bills of health, guards on a line -- spread by imitation between governments, not by
+// any advance in what a physician knew. So it is its own practice, learnt where plague is and copied along the
+// routes that carry both the trade and the disease.
+//
+// Dates it is fitted to: Ragusa's thirty days in 1377, the first anywhere; Venice's lazaretto on Santa Maria di
+// Nazareth in 1423; Milan's permanent health magistracy by 1448, Florence's by 1527; the Italian boards'
+// correspondence network through the sixteenth century; England's plague orders in 1578 and first quarantine act
+// only in 1710; Marseille's fifty to sixty days and the mur de la peste in 1720. Nobody has it in 1337 -- it is
+// invented in answer to the plague, forty years after the Black Death -- so it starts at almost nothing and the
+// epidemic itself is what drives the doing.
+{
+  "quarantine": {
+    "name": "Plague controls",
+    "field": "learning",
+    "description": "Health boards holding ships, goods and travellers apart for a set term: a lazaretto outside the walls, bills of health, guards on a line.",
+    "practitioners": "burghers",
+    "activity": [
+      // Learnt where the plague is, and at the ports where the ships are held.
+      { "kind": "epidemic", "weight": 0.6 },
+      { "kind": "jobs", "jobs": ["Docks"], "weight": 0.3 },
+      { "kind": "class", "class": "burghers", "weight": 0.5 }
+    ],
+    "activity_half": 0.3,
+    "doing": 0.04,
+    "diminish": 4,
+    // It leans on being able to write letters and keep a register: the boards' whole apparatus is clerical.
+    "leans_on": { "letters": 1.2, "administration": 2.0 },
+    "catch_up": 0.04,
+    // Copied harbour to harbour far faster than it goes inland: Italy's boards wrote to each other for two
+    // centuries before England passed an act.
+    "routes": { "land": 0.3, "sea": 1.2, "court": 0.8, "culture": 0.2, "war": 0 },
+    "forget": 0.02,
+    "floor": 0,
+    "fragility": 0.3,
+    "masters": 1,
+    // 1337: almost nobody, one faint beginning. Ragusa's thirty days are forty years away, and every other practice
+    // here starts at a people-weighted mean of 1.0 (the ordinary level of the time) -- this one at a twentieth of
+    // that, with a single centre, because it does not exist yet and the plague is what will call it into being.
+    "start": { "level": 0, "activity": 0.1, "centres": 1, "radius_km": 300, "bump": 0.3, "smooth": 2, "noise": 0.02, "mean": 0.05 },
+    "base": 1.0,
+    // Small beside medicine's own quarantine effect (per_depth 0.12, max 0.4 at the court): this is the part a
+    // government learns by running the boards, over what its physicians know. [fit] -- no source puts a number on
+    // either, and the two together are clamped at 0.98 in QuarantineStops.
+    "effects": [ { "key": "quarantine", "scope": "court", "per_depth": 0.05, "base": 0, "min": 0, "max": 0.2 } ]
+  }
+}

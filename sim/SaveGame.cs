@@ -34,8 +34,11 @@ public static class SaveGame
     /// institutions, the provinces' land pressure, rulers' temperaments: Structures.cs). Older saves still load: the
     /// structures start from the loaded state as a new game starts them (Pressures.cs, MigrateStructures). The number
     /// rises so that older code refuses such a save, which it would otherwise read with every temperament at zero.
+    /// 13: disease round two: the epidemics' own random stream (EpidemicState.Own), written when the round is on.
+    /// Older saves still load and start that stream on their first day. The number rises so that older code refuses
+    /// such a save: it would drop the stream unseen and draw the epidemics from the shared one.
     /// </summary>
-    public const int FormatVersion = 12;
+    public const int FormatVersion = 13;
 
     /// <summary>The oldest format this build still reads, migrating it on load.</summary>
     public const int OldestReadableVersion = 7;

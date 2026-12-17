@@ -217,7 +217,8 @@ public sealed partial class Simulation
             f.ThisYear += silver;
             mm.Mined += silver;
             Book(MoneyCause.Struck, HolderKind.Ground, HolderKind.Market, silver); // money account (MoneyAccount.cs): counting only
-            mm.Markets[m].Last[(int)CoinFlow.Mines] += silver;
+            if (LedgerOn) LedgerStrike(f, m, silver); // the ledger: struck from the ground in the field's metal
+            else mm.Markets[m].Last[(int)CoinFlow.Mines] += silver;
             double level = mm.Markets[m].Level;
             Mint(MarketCountry(m), silver, level, false);
             int c = ps.Controller;
@@ -384,7 +385,13 @@ public sealed partial class Simulation
                 if (m < 0 || m >= mm.Markets.Count) continue;
                 var mk = mm.Markets[m];
                 double x = amount * n.GateWeights[i] / wsum;
-                if (n.Sink)
+                if (LedgerOn)
+                {
+                    // The ledger: landed from beyond, or paid out, in the node's metal.
+                    x = LedgerNode(n, mm.Nodes.IndexOf(n), m, x);
+                    if (n.Sink) mm.Drained += x; else mm.Landed += x;
+                }
+                else if (n.Sink)
                 {
                     x = Math.Min(x, 0.1 * mk.Coin);
                     mk.Last[(int)CoinFlow.Sinks] -= x;

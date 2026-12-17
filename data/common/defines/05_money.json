@@ -62,6 +62,18 @@
   // yield 2% of the world's starting coin a year when fresh and fully manned; worked 5-25 years already, they give
   // some 1.3-1.5% at the start, a little above the drain and wear (Europe c. 1340: some tens of tonnes a year against
   // some thousands in coin [unverified]), and run down from there; hidden ones 0.1-0.4% each.
+  // The ledger (docs/design/money.md "The ledger", PLAN §5.14 items 1-2): every holder's coin by metal, moved only by
+  // transfers between named holders; coin made only from the ground (and a declared node), ended only in wear, hoards
+  // and a declared node. Off until accepted (the mod ledger_on turns it on); with it off nothing changes (a test).
+  "ledger_enabled": false,
+  "lender_coin_cap": 0.5,             // a banking house holds at most half its market's coin [estimate; a guard, not a calibration]
+  "gold_ratio_min": 4,                // gold's price in silver kept within 4-20: a guard around the period's range, about
+  "gold_ratio_max": 20,               // 5.5 in 16th-century China to 15-16 in 17th-century Europe (Flynn and Giraldez 1995 [S])
+  // Where no region applies (the generated world, and Earth outside the boxes of worlds/earth): a design value, with
+  // Latin Europe's ratio (Munro: 1:10-12 in the 1300s) and a gold share of coin by value of 0.3 [estimate].
+  "metal_default": { "id": "default", "name": "Default", "ratio": 11, "ratio_status": "design", "gold_share": 0.3, "gold_share_status": "design",
+                     "source": "design value: docs/design/money.md L3" },
+
   "ore_generation": {
     "goods": { "gold": 1.0, "copper": 0.5, "iron": 0.15, "salt": 0.05 },
     "terrain": { "mountains": 1.0, "hills": 0.4 },
