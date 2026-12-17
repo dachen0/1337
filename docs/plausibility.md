@@ -155,6 +155,7 @@ Rules:
   which other collectors use to split before and after the plague), harvests, campaigning, post-plague economy
   (reads the economy collector's series at the end), performance.
 - `sim/Stats/Targets.cs`: loading `data/plausibility/*.json` and the verdicts.
+- `sim/Stats/SettlementCollector.cs` with `data/plausibility/55_settlement.json`: land and settlement (docs/design/settlement.md). Five rows against the great pandemic's arrival: `settle.arable_10y` (world arable 8–12 years on, 0.95–1.02), `settle.arable_60y` (50–70 years on, 0.70–0.90), `settle.deserted_end` (deserted village sites at the end of a century, 10–30%), `settle.wood_points` (wood's share of the land, +2 to +8 points) and `settle.food_head_50y` (rations eaten a head 45–55 years on, ×1.2–1.6, Broadberry et al. 2010 Table 19); series `settle.arable`, `settle.wood_share`, `settle.deserted_share`, `settle.ration`. The design's rows for towns, movement across borders and refill after a war are left to towns, migration and family.
 - `tools/Cli/Plausibility.cs`: the command, the report and the determinism check.
 - `docs/reviews/plausibility_baseline.md`: a sample report with comments.
 - `docs/reviews/plausibility_wave1_full.md` (and `.json`, for `--compare`): every merged system measured, with a
