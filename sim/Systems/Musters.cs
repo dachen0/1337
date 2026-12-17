@@ -812,7 +812,10 @@ public sealed partial class Simulation
         State.Countries[a.Owner].Stragglers += men;
     }
 
-    /// <summary>Hook for raids (Campaign.cs): who keeps the plunder (the crown its third of lords' winnings; a company its own).</summary>
+    /// <summary>
+    /// Hook for raids (Campaign.cs), a seam for the ledger: who keeps the plunder (the crown its third of lords' winnings; a
+    /// company its own). The gold is made by Campaign.cs from devastation times people, not taken from a stock: no payer yet.
+    /// </summary>
     void TakePlunder(Army a, double gold)
     {
         if (gold <= 0) return;

@@ -106,6 +106,14 @@ business kinds; `ForcesFor`), `data/common/armies/00_armies.json`, `sim/Stats/Ar
   `agent/prospect`); `LordPortCompliance` (the sea's `ArrestCompliance`); `IsCompanyArmy` (finance's `IsCompany`);
   `ArmySource.Town` reserved for towns; the five business kinds `contingent_term`, `lord_refusal`,
   `company_arrears`, `company_offer`, `company_contract`.
+- **Seams for the ledger (PLAN §5.14).** Every payment is one function naming payer, payee and cause, for `agent/money`
+  to route: `PayScutage` (lord's treasury to the crown's), `PayCompany` (crown to a company's purse: hire, arrears,
+  buy-off, the month that takes an unpaid enemy's company over), `ReceiveCompanyPay` (the month's pay as it arrives;
+  its payer side is finance's `ArmyUpkeep` through `ArmyPay`), `PayHouseholdBounty` (crown to the men of the capital),
+  `TakePlunder` (a raid's winnings: the crown's third and the lord's rest, or the company's purse) and `Ravage` (a
+  company's plunder and protection money). With no stock yet: the bounty's and the wages' receivers (the people hold no
+  coin), and the gold of `TakePlunder` and `Ravage`, which is made from devastation times people rather than taken from
+  a stock. These takings come out of the ether until the ledger gives the people a purse and a store to take from.
 
 Open, with the systems that should answer them:
 

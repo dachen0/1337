@@ -414,7 +414,10 @@ public sealed partial class Simulation
         OfferService(co);
     }
 
-    /// <summary>Lays waste where the company stands and takes what it can carry (plunder and protection money). Returns the gold.</summary>
+    /// <summary>
+    /// Lays waste where the company stands and takes what it can carry (plunder and protection money). Returns the gold. A
+    /// seam for the ledger: the gold is made from devastation times people, not taken from a stock (no payer yet).
+    /// </summary>
     double Ravage(Company co, int p, double men, double intensity)
     {
         var ps = State.Provinces[p];
