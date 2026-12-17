@@ -79,7 +79,7 @@ public sealed class WorldFixture
     /// (know-how, armies by source, money). Each test that pins a hash appends this to its own switches, so a new system adds
     /// its switch here and nowhere else. Persons and assemblies are switched off by files (PersonsTests.Off, AssembliesOff).
     /// </summary>
-    public const string LaterOff = "\"know_how_enabled\": false, \"armies_enabled\": false, \"money_enabled\": false";
+    public const string LaterOff = "\"know_how_enabled\": false, \"armies_enabled\": false, \"money_enabled\": false, \"disease_round_two_enabled\": false";
 
     /// <summary>
     /// DataNoMarketsNoWagesNoAssemblies with disease round two off as well: the world the markets golden hashes were

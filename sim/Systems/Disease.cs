@@ -874,7 +874,11 @@ public sealed partial class Simulation
         var ds = Epi.Diseases[d];
         bool firstEver = ds.FirstArrivalDay < 0;
         if (route == OutbreakRoute.Outside && Map.Provinces[p].Coastal && ControlsStop(p)) return;
-        var o = Seed(d, p, route, -1, route == OutbreakRoute.Outside ? def.ArrivalPeople : def.SeedPeople, false);
+        // A ship that brings it from outside takes hold where it lands: whether it could have in that month and at that
+        // harbour depended on the season and on the trade there, which moves with whatever else is switched on, and the
+        // year the pandemic arrives must not (own_random_stream). The outbreak's course is the model's, as before.
+        bool landsForSure = route == OutbreakRoute.Outside && Data.DiseaseDefines.OwnRandomStream && Epi.Own != null;
+        var o = Seed(d, p, route, -1, route == OutbreakRoute.Outside ? def.ArrivalPeople : def.SeedPeople, landsForSure);
         if (o != null && firstEver && !def.Endemic)
             Post(MessageKind.Major, $"A ship from beyond the known world has brought the {def.Name} to {ProvinceName(p)}" +
                                     (o.Country >= 0 ? $" in {CountryName(o.Country)}." : "."), o.Country >= 0 ? new[] { o.Country } : Array.Empty<int>());

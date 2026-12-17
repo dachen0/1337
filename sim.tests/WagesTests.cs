@@ -64,7 +64,7 @@ public class WagesTests
             // Workers + holder + crown + tithe = output, and each class's share adds up to what it keeps.
             Assert.Equal(d.Output, d.Labour + d.Holder + d.Crown + d.Tithe, 9);
             Assert.Equal(d.Labour, d.Kept.Sum(), 6);
-            Assert.Equal(d.Crown, sim.CrownRevenue(p), 9);
+            Assert.Equal(d.Crown - d.Grant, sim.CrownRevenue(p), 9); // a grant voted by an assembly is the crown's too, but not its revenue from the land
             Assert.All(d.Kept, k => Assert.True(k >= -1e-9));
             // The breakdown's base lines are the parts of the output.
             Assert.Equal(d.Output, b.Lines.Where(l => l.Kind == Breakdown.Kind.Base).Sum(l => l.Value), 6);

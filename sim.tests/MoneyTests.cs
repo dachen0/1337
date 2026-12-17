@@ -55,7 +55,8 @@ public class MoneyTests
     {
         // Golden hashes of the test world (seed 3) with markets on and money off, taken from the code before money
         // (main at 216bfcd: the default world there, with wages, assemblies, the climate over time, persons, know-how and armies by source on).
-        var sim = Simulation.NewGame(DataNoMoney, 3);
+        // Disease round two (later than the pin, on by default) is off too, as in main's own pinned tests.
+        var sim = Simulation.NewGame(GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"money_enabled\": false, \"disease_round_two_enabled\": false }")), 3);
         Assert.True(sim.MarketsOn);
         Assert.False(sim.MoneyOn);
         Assert.Null(sim.State.Money);

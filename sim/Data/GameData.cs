@@ -95,6 +95,9 @@ public sealed partial class GameData
         LoadRegistry(src, "common/ore_fields", g.OreFields, errors);
         LoadRegistry(src, "common/bullion", g.BullionNodes, errors);
         g.DiseaseDefines = LoadDiseaseDefines(src, errors);
+        // One switch for the whole of disease round two (the five below it are its stages), so that a golden test can
+        // put it in WorldFixture.LaterOff with the other late systems.
+        if (!g.Defines.DiseaseRoundTwoEnabled) g.DiseaseDefines.RoundTwoOff();
         ReportNulls(g.Defines, "common/defines", errors);
         ReportNulls(g.Characters, "common/characters", errors);
         ReportNulls(g.StaticModifiers, "common/static_modifiers", errors);

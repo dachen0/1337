@@ -9,6 +9,8 @@ public sealed partial class Defines
 {
     /// <summary>Practices, advances and their effects (Technique.cs). Off: behaviour and saves exactly as without them.</summary>
     public bool KnowHowEnabled = true;
+    /// <summary>Disease round two as a whole (docs/design/disease.md): false switches all five of its stages off.</summary>
+    public bool DiseaseRoundTwoEnabled = true;
 }
 
 /// <summary>

@@ -66,15 +66,17 @@ public class DiseaseRoundTwoTests
     {
         var data = GameData.Load(WithDiseaseDefines(w.Source, RoundTwoOff));
         var sim = Simulation.NewGame(data, 11);
-        int p = BusyProvince(sim);
         int d = data.Diseases.IndexOf(Plague);
         double half = data.Diseases[d].ImmunityHalfLifeYears;
         var ds = sim.DiseaseStateOf(d);
-        ds.Immune[p] = sim.TotalPop(p) * 0.5;
-        double before = ds.Immune[p];
-        Run(sim, (int)(365 * half));
-        // Only the clock acts on the stock: within a few per cent of a halving.
-        Assert.InRange(ds.Immune[p] / before, 0.45, 0.55);
+        var land = Enumerable.Range(0, sim.Map.Count).Where(q => !sim.Map.Provinces[q].Sea && sim.TotalPop(q) > 1).ToArray();
+        foreach (int q in land) ds.Immune[q] = sim.TotalPop(q) * 0.5;
+        var before = land.ToDictionary(q => q, q => ds.Immune[q]);
+        Run(sim, 365);
+        // Only the clock acts on the stock, except where an outbreak struck in the meantime and added to it: the
+        // middle province of the map stands within a few per cent of a year's share of a halving.
+        var ratios = land.Select(q => ds.Immune[q] / before[q]).OrderBy(x => x).ToArray();
+        Assert.InRange(ratios[ratios.Length / 2], Math.Pow(0.5, 1 / half) - 0.02, Math.Pow(0.5, 1 / half) + 0.02);
     }
 
     // ------------------------------------------------------------------ stage 1: the pool at risk

@@ -387,6 +387,9 @@ public sealed class ArrivalRegion
 
 public sealed class DiseaseDefines
 {
+    /// <summary>Round two's five stage switches all false (defines <c>disease_round_two_enabled</c>: false).</summary>
+    public void RoundTwoOff() { CohortImmunity = PresentNumbers = ContactReturn = ControlsByPlace = OwnRandomStream = false; }
+
     /// <summary>
     /// Map scale. move_pixels_per_day (12) is an army's march on open ground, about 19 km a day in the research
     /// (docs/research/economy_lords_military.md), so a map pixel is about 1.6 km.
