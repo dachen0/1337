@@ -178,7 +178,7 @@ public sealed partial class Simulation
                 if (a.Source == ArmySource.Household) household += a.Men;
                 else if (a.Source == ArmySource.Crown) arrayed += a.Men;
             }
-        var coming = answers.Where(x => !x.Refuses && !x.Scutage && !x.Serving && !x.SeatLost && x.Men >= AR.ContingentMinMen).ToList();
+        var coming = answers.Where(x => !x.Refuses && !x.Scutage && !x.Serving && !x.SeatLost && x.Men >= AMR.ContingentMinMen).ToList();
         double lordsMen = coming.Sum(x => x.Men);
         double wages = paid ? lordsMen * SourceRate(Compositions.Retinue) / 1000 : 0;
         double budget = AiMilitaryBudget(country);
@@ -189,13 +189,13 @@ public sealed partial class Simulation
         {
             var (days, p) = CompanyReach(co, realm);
             double price = CompanyPrice(co);
-            if (p < 0 || days > AR.HireReachDays || coPrice + price > room) continue;
+            if (p < 0 || days > AMR.HireReachDays || coPrice + price > room) continue;
             coMen += co.Men;
             coPrice += price;
         }
         double arrayRate = SourceRate(Compositions.Arrayed);
         double arrayMore = Math.Max(0, Math.Min(country.Manpower, (room - coPrice) / Math.Max(1e-9, arrayRate) * 1000));
-        int term = paid ? AR.PaidTermDays : RealmType(realm).LevyServiceDays;
+        int term = paid ? AMR.PaidTermDays : RealmType(realm).LevyServiceDays;
         double cost = ArmyUpkeep(realm) + wages + coPrice + arrayMore * arrayRate / 1000;
         return new ServingForces(paid, household, arrayed, arrayMore, answers, lordsMen,
             coming.Count > 0 ? coming.Max(x => x.Days) : 0, term, coMen, coPrice, cost, budget);

@@ -49,7 +49,7 @@ public sealed class LordAnswer
 /// </summary>
 public sealed partial class Simulation
 {
-    ArmyRules AR => Data.Armies;
+    ArmyRules AMR => Data.Armies;
     MusterState Mu => State.Musters ??= new();
     /// <summary>Armies by source on (armies_enabled): off, the crown's regiments only, and saves exactly as before.</summary>
     public bool ArmiesOn => D.ArmiesEnabled;
@@ -74,7 +74,7 @@ public sealed partial class Simulation
     public double SourceRate(string composition)
     {
         int i = Array.IndexOf(Compositions.All, composition);
-        return i >= 0 && i < AR.CompositionPay.Length ? AR.CompositionPay[i] : D.RegimentUpkeep * 1000.0 / Math.Max(1, D.RegimentSize);
+        return i >= 0 && i < AMR.CompositionPay.Length ? AMR.CompositionPay[i] : D.RegimentUpkeep * 1000.0 / Math.Max(1, D.RegimentSize);
     }
 
     /// <summary>Pay rate of a lord's contingent: its retinue and its levy at their wages.</summary>
@@ -218,9 +218,9 @@ public sealed partial class Simulation
     /// <summary>Men a lord owes when summoned: part of its retinue and a small share of its levy.</summary>
     public double ServiceOwed(Lord l, Breakdown? b = null)
     {
-        double ret = l.Retinue * AR.ServiceRetinueShare, levy = LevyAvailable(l) * AR.ServiceLevyShare;
-        b?.Add($"Retinue: {AR.ServiceRetinueShare:P0} of {l.Retinue:N0}", ret);
-        b?.Add($"Levy: {AR.ServiceLevyShare:P0} of {LevyAvailable(l):N0} men of its lands", levy);
+        double ret = l.Retinue * AMR.ServiceRetinueShare, levy = LevyAvailable(l) * AMR.ServiceLevyShare;
+        b?.Add($"Retinue: {AMR.ServiceRetinueShare:P0} of {l.Retinue:N0}", ret);
+        b?.Add($"Levy: {AMR.ServiceLevyShare:P0} of {LevyAvailable(l):N0} men of its lands", levy);
         return ret + levy;
     }
 
@@ -298,7 +298,7 @@ public sealed partial class Simulation
             if (ContingentOfLord(id) != null) continue; // already counted among the armies
             v += ServiceOwed(l);
         }
-        return v * AR.PotentialTurnout;
+        return v * AMR.PotentialTurnout;
     }
 
     /// <summary>Share of what it owes a lord sends at this backing: none at backing_refuse, all at backing_full.</summary>
@@ -313,7 +313,7 @@ public sealed partial class Simulation
         return FindWar(ls.BackedWar) is { } w && SideOf(w, c) != 0 ? Turnout(ls.Backing) : 1.0;
     }
 
-    public double Turnout(double backing) => Math.Clamp((backing - AR.BackingRefuse) / (AR.BackingFull - AR.BackingRefuse), 0, 1);
+    public double Turnout(double backing) => Math.Clamp((backing - AMR.BackingRefuse) / (AMR.BackingFull - AMR.BackingRefuse), 0, 1);
 
     // ------------------------------------------------------------------ backing
 
@@ -358,7 +358,7 @@ public sealed partial class Simulation
     /// </summary>
     public double WarBacking(Lord l, WarView w, Breakdown? b = null)
     {
-        var r = AR;
+        var r = AMR;
         double v = 0;
         void Add(string label, double x) { if (x == 0) return; v += x; b?.Add(label, x); }
         Add($"Loyalty {Breakdown.Num(l.Loyalty, 0)} (at half weight)", l.Loyalty * r.BackingLoyalty);
@@ -465,12 +465,12 @@ public sealed partial class Simulation
         ans.Owed = ServiceOwed(l);
         ans.Turnout = Turnout(ans.Backing);
         ans.Threatened = ThreatenedAtHome(l, w);
-        double share = ans.Turnout * (ans.Threatened ? 1 - AR.ThreatenedKeepHome : 1);
+        double share = ans.Turnout * (ans.Threatened ? 1 - AMR.ThreatenedKeepHome : 1);
         ans.Men = ans.Owed * share;
-        if (ans.Threatened) why?.Note($"Another enemy borders its lands: it keeps {AR.ThreatenedKeepHome:P0} of its men at home");
-        ans.Refuses = ans.Backing <= AR.BackingRefuse || ans.Men < 1;
-        ans.Scutage = !ans.Refuses && ans.Men < AR.ContingentMinMen;
-        ans.Days = (int)Math.Round(AR.MusterBaseDays + l.CapitalDays * AR.MusterDaysPerDay + AR.MusterReluctanceDays * (1 - ans.Turnout));
+        if (ans.Threatened) why?.Note($"Another enemy borders its lands: it keeps {AMR.ThreatenedKeepHome:P0} of its men at home");
+        ans.Refuses = ans.Backing <= AMR.BackingRefuse || ans.Men < 1;
+        ans.Scutage = !ans.Refuses && ans.Men < AMR.ContingentMinMen;
+        ans.Days = (int)Math.Round(AMR.MusterBaseDays + l.CapitalDays * AMR.MusterDaysPerDay + AMR.MusterReluctanceDays * (1 - ans.Turnout));
         why?.Note(ans.Refuses ? "It refuses the summons"
             : ans.Scutage ? $"It owes too few men to raise ({ans.Men:N0}): it pays scutage instead"
             : $"It sends {ans.Men:N0} of the {ans.Owed:N0} men it owes ({ans.Turnout:P0}), mustered in {ans.Days} days");
@@ -500,7 +500,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>Whether a realm of this type needs its lords' consent to summon them, and the mean backing needed.</summary>
-    public double ConsentNeeded(int c) => AR.ConsentRealmTypes.TryGetValue(RealmOf(c).Type, out var v) ? v : double.NaN;
+    public double ConsentNeeded(int c) => AMR.ConsentRealmTypes.TryGetValue(RealmOf(c).Type, out var v) ? v : double.NaN;
 
     // ------------------------------------------------------------------ neighbourhoods (map distances from a seat; a cache)
 
@@ -511,7 +511,7 @@ public sealed partial class Simulation
     Hood Neighbourhood(int seat)
     {
         if (hoods.TryGetValue(seat, out var h)) return h;
-        double max = Math.Max(AR.GainDays, AR.BackingDistanceFreeDays - AR.BackingDistanceCap / Math.Max(1e-9, -AR.BackingDistancePerDay));
+        double max = Math.Max(AMR.GainDays, AMR.BackingDistanceFreeDays - AMR.BackingDistanceCap / Math.Max(1e-9, -AMR.BackingDistancePerDay));
         max = Math.Min(max, 60);
         var reached = Search(-1, seat, max, ignoreAccess: true);
         var days = new double[reached.Count];
@@ -552,7 +552,7 @@ public sealed partial class Simulation
                 if (a.Path.Count == 0) ContingentHomeStep(k, a);
                 continue;
             }
-            if ((State.Day + k.Id) % AR.DecideDays == 0) DecideContingent(k, a);
+            if ((State.Day + k.Id) % AMR.DecideDays == 0) DecideContingent(k, a);
         }
     }
 
@@ -583,7 +583,7 @@ public sealed partial class Simulation
             Mu.Stats.Summons++;
             Mu.Stats.MenOwed += ans.Owed;
             if (view.Paid) { Mu.Stats.PaidSummons++; }
-            bool volunteer = cm.Consented || ans.Backing >= AR.VolunteerBacking;
+            bool volunteer = cm.Consented || ans.Backing >= AMR.VolunteerBacking;
             if (ans.Refuses || !volunteer)
             {
                 ls.Refused++;
@@ -624,14 +624,14 @@ public sealed partial class Simulation
         Ledger.Track("men_summoned", men, c);
     }
 
-    double OfferCost(Lord l, double owed) => owed * ContingentRate(l.Retinue * AR.ServiceRetinueShare, LevyAvailable(l) * AR.ServiceLevyShare) / 1000;
+    double OfferCost(Lord l, double owed) => owed * ContingentRate(l.Retinue * AMR.ServiceRetinueShare, LevyAvailable(l) * AMR.ServiceLevyShare) / 1000;
 
     /// <summary>A contingent promised: its men gather at the lord's seat and take the field when the muster is done.</summary>
     Contingent Raise(Lord l, int realm, int war, LordAnswer ans, bool paid, bool rising = false)
     {
-        double ret = Math.Min(l.Retinue * AR.ServiceRetinueShare, ans.Men);
+        double ret = Math.Min(l.Retinue * AMR.ServiceRetinueShare, ans.Men);
         // A rising lord's retinue left with it (the realm has emptied it): what is not its levy is its retinue.
-        if (rising) ret = Math.Max(0, ans.Men - LevyAvailable(l) * AR.ServiceLevyShare);
+        if (rising) ret = Math.Max(0, ans.Men - LevyAvailable(l) * AMR.ServiceLevyShare);
         double levy = Math.Max(0, ans.Men - ret);
         var k = new Contingent
         {
@@ -678,7 +678,7 @@ public sealed partial class Simulation
         k.Mustered = State.Day;
         if (!k.Rising)
         {
-            int term = k.Paid ? AR.PaidTermDays : RealmType(k.Realm).LevyServiceDays;
+            int term = k.Paid ? AMR.PaidTermDays : RealmType(k.Realm).LevyServiceDays;
             k.ServiceEnds = State.Day + term;
             k.Token++;
             Schedule(k.ServiceEnds, EventKind.ContingentServiceEnds, k.Id, k.Token);
@@ -704,7 +704,7 @@ public sealed partial class Simulation
         {
             if (!k.Paid) RecordUnpaidService(k);
             k.Paid = true;
-            k.ServiceEnds = State.Day + AR.ExtensionDays;
+            k.ServiceEnds = State.Day + AMR.ExtensionDays;
             k.Token++;
             Schedule(k.ServiceEnds, EventKind.ContingentServiceEnds, k.Id, k.Token);
             MusterVersion++;
@@ -818,7 +818,7 @@ public sealed partial class Simulation
         if (gold <= 0) return;
         if (a.Source == ArmySource.Lord && ContingentOf(a) is { } k && LordById(k.Lord) is { } l)
         {
-            double crown = k.Incentive == Incentive.Plunder ? 0 : gold * AR.CrownPlunderShare;
+            double crown = k.Incentive == Incentive.Plunder ? 0 : gold * AMR.CrownPlunderShare;
             State.Countries[a.Owner].Treasury += crown;
             l.Treasury += gold - crown;
             k.Plunder += gold - crown;
@@ -860,25 +860,25 @@ public sealed partial class Simulation
         void Add(string label, double x) { if (x == 0) return; v += x; b?.Add(label, x); }
         double backing = w != null ? WarBacking(l, ViewOf(w, k.Realm), null) : 0;
         Add($"Backing for the war {backing:F0}", backing);
-        if (k.Paid && TroopsUnpaid(k.Realm)) Add("The crown owes their wages", -AR.IncentivePay);
+        if (k.Paid && TroopsUnpaid(k.Realm)) Add("The crown owes their wages", -AMR.IncentivePay);
         switch (inc)
         {
-            case Incentive.Pay when !k.Paid: Add("The crown offers wages", AR.IncentivePay); break;
+            case Incentive.Pay when !k.Paid: Add("The crown offers wages", AMR.IncentivePay); break;
             case Incentive.Land when p >= 0:
-                bool near = Neighbourhood(l.Seat) is var h && Array.IndexOf(h.Provinces, p) is int i && i >= 0 && h.Days[i] <= AR.GainDays;
-                Add(near ? $"The crown promises {ProvinceName(p)}, near our lands" : $"The crown promises {ProvinceName(p)}", near ? AR.IncentiveLand : AR.IncentiveLandFar);
+                bool near = Neighbourhood(l.Seat) is var h && Array.IndexOf(h.Provinces, p) is int i && i >= 0 && h.Days[i] <= AMR.GainDays;
+                Add(near ? $"The crown promises {ProvinceName(p)}, near our lands" : $"The crown promises {ProvinceName(p)}", near ? AMR.IncentiveLand : AMR.IncentiveLandFar);
                 break;
-            case Incentive.Plunder: Add("The plunder is all ours", AR.IncentivePlunder); break;
+            case Incentive.Plunder: Add("The plunder is all ours", AMR.IncentivePlunder); break;
         }
         if (kind != ObjectiveKind.None && p >= 0)
         {
             double days = Map.CenterDistance(a.Location, p) / D.MovePixelsPerDay * Map.MinMovementCost;
-            if (days > AR.ObjectiveDistanceFreeDays)
-                Add($"{ProvinceName(p)} is about {days:F0} days' march", (days - AR.ObjectiveDistanceFreeDays) * AR.ObjectiveDistancePerDay);
+            if (days > AMR.ObjectiveDistanceFreeDays)
+                Add($"{ProvinceName(p)} is about {days:F0} days' march", (days - AMR.ObjectiveDistanceFreeDays) * AMR.ObjectiveDistancePerDay);
             double enemy = EnemyMenAt(k.Realm, p);
             double ours = a.Men + FriendlyMenAt(k.Realm, p, a);
-            if (enemy > ours) Add($"{enemy:N0} enemy men stand there against {ours:N0} of ours", AR.ObjectiveDanger * Math.Min(2, enemy / Math.Max(1, ours) - 1));
-            if (kind == ObjectiveKind.Defend && HoldingsOf(l.Id).Contains(p)) Add("It is our own land", AR.BackingOnOurLands * 0.5);
+            if (enemy > ours) Add($"{enemy:N0} enemy men stand there against {ours:N0} of ours", AMR.ObjectiveDanger * Math.Min(2, enemy / Math.Max(1, ours) - 1));
+            if (kind == ObjectiveKind.Defend && HoldingsOf(l.Id).Contains(p)) Add("It is our own land", AMR.BackingOnOurLands * 0.5);
         }
         return v;
     }
@@ -916,7 +916,7 @@ public sealed partial class Simulation
         if (InBattle(a) || a.Retreating) return;
         k.Decided = State.Day;
         // A term ending soon: the player is asked; the AI keeps them for pay when a siege is well along.
-        if (!k.Rising && k.ServiceEnds != int.MaxValue && k.ServiceEnds - State.Day <= AR.TermWarningDays && !k.Retain)
+        if (!k.Rising && k.ServiceEnds != int.MaxValue && k.ServiceEnds - State.Day <= AMR.TermWarningDays && !k.Retain)
         {
             if (AsksMuster(k.Realm, MusterRequestKind.TermEnding)) { if (RequestsAbout(k.Id, MusterRequestKind.TermEnding).Count == 0) RaiseRequest(MusterRequestKind.TermEnding, k.Realm, k.Id, ArmyPayIfPaid(a), k.War); }
             else k.Retain = AiWouldRetain(k, a);
@@ -927,12 +927,12 @@ public sealed partial class Simulation
         if (k.Objective != ObjectiveKind.None && k.ObjectiveProvince >= 0)
         {
             double score = ObjectiveScore(k, a, k.Objective, k.ObjectiveProvince, k.Incentive);
-            if (score < AR.ObjectiveGoHome && !k.Rising && !LandsThreatened(l, out _))
+            if (score < AMR.ObjectiveGoHome && !k.Rising && !LandsThreatened(l, out _))
             {
                 GoHome(k, a, $"{LordName(l)} will not {ObjectiveVerb(k.Objective)} {ProvinceName(k.ObjectiveProvince)} (its reasons weigh {score:F0})");
                 return;
             }
-            if (score >= AR.ObjectiveFollow)
+            if (score >= AMR.ObjectiveFollow)
             {
                 k.Stance = ContingentStance.Following;
                 target = k.ObjectiveProvince;
@@ -1144,7 +1144,7 @@ public sealed partial class Simulation
             // Pay offered as an incentive: the contingent goes on the crown's wages for a paid term from today.
             k.Paid = true;
             RecordUnpaidService(k);
-            k.ServiceEnds = Math.Max(k.ServiceEnds, State.Day + AR.PaidTermDays);
+            k.ServiceEnds = Math.Max(k.ServiceEnds, State.Day + AMR.PaidTermDays);
             k.Token++;
             Schedule(k.ServiceEnds, EventKind.ContingentServiceEnds, k.Id, k.Token);
         }
@@ -1154,9 +1154,9 @@ public sealed partial class Simulation
         MusterVersion++;
         var l = State.Realm.Lords[k.Lord];
         if (o.Kind == ObjectiveKind.None) return CommandResult.Done($"{LordName(l)} is free to choose its own goal.");
-        return score >= AR.ObjectiveFollow
+        return score >= AMR.ObjectiveFollow
             ? CommandResult.Done($"{LordName(l)} will {ObjectiveVerb(o.Kind)} {ProvinceName(o.Province)} (its reasons weigh {score:F0}).")
-            : CommandResult.Done($"{LordName(l)} declines to {ObjectiveVerb(o.Kind)} {ProvinceName(o.Province)} (its reasons weigh {score:F0}, it follows from {AR.ObjectiveFollow:F0}); {k.Why}.");
+            : CommandResult.Done($"{LordName(l)} declines to {ObjectiveVerb(o.Kind)} {ProvinceName(o.Province)} (its reasons weigh {score:F0}, it follows from {AMR.ObjectiveFollow:F0}); {k.Why}.");
     }
 
     CommandResult DoRetain(RetainContingentCmd r)
@@ -1203,7 +1203,7 @@ public sealed partial class Simulation
         var ans = Answer(l, view, false);
         CloseRequestsFor(MusterRequestKind.Refusal, l.Id, answered: true);
         if (ans.Refuses || ans.Scutage)
-            return CommandResult.Fail($"{LordName(l)} refuses even for wages (backing {ans.Backing:F0}; it comes from {AR.BackingRefuse:F0})");
+            return CommandResult.Fail($"{LordName(l)} refuses even for wages (backing {ans.Backing:F0}; it comes from {AMR.BackingRefuse:F0})");
         Raise(l, o.Country, w.Id, ans, paid: true);
         Mu.Stats.MenSent += ans.Men;
         MusterVersion++;
@@ -1284,7 +1284,7 @@ public sealed partial class Simulation
                 return ($"{co.Name} demands {co.Arrears:F0} gold of arrears", $"Pay {co.Arrears:F0} gold", "Refuse", b);
             case MusterRequestKind.Offer when CompanyById(r.Subject) is { } co2:
                 b.Add($"{co2.Men:N0} men at {ProvinceName(co2.Location)}", co2.Men);
-                b.Note($"Price {CompanyPrice(co2):F1} gold a month, a contract of {AR.ContractDays} days, the first month in advance");
+                b.Note($"Price {CompanyPrice(co2):F1} gold a month, a contract of {AMR.ContractDays} days, the first month in advance");
                 return ($"{co2.Name} offers its service", $"Hire it ({CompanyPrice(co2):F1} gold now)", "Decline", b);
             case MusterRequestKind.ContractEnding when CompanyById(r.Subject) is { } co3:
                 b.Note($"The contract ends on {new Date(co3.ContractEnds)}; released, the company looks for other pay or lives off the land");
@@ -1441,7 +1441,7 @@ public sealed partial class Simulation
         Mu.Rng = new Rng(State.Rng.NextU64() ^ 0x300A_4D1E_5000_0300UL);
         // The household is paid from ordinary revenue: what the peace budget's share of the surplus carries (not the
         // treasury's savings), reckoned before the setup's armies are dismissed (their pay is in last month's expenses).
-        var budgets = State.Countries.Select(c => c.Alive ? AiPeaceBudget(c) * AR.StartHouseholdBudget : 0).ToArray();
+        var budgets = State.Countries.Select(c => c.Alive ? AiPeaceBudget(c) * AMR.StartHouseholdBudget : 0).ToArray();
         foreach (var a in State.Armies.ToList()) RemoveArmy(a);
         double rate = SourceRate(Compositions.Household);
         foreach (var c in State.Countries)
@@ -1466,7 +1466,7 @@ public sealed partial class Simulation
     /// <summary>Hook for risings (RealmConflict.cs): the men a rising lord brings to its own cause.</summary>
     /// <remarks>Its whole retinue (it keeps no castles for the crown) and the levy service it would owe; no source gives
     /// a rising lord more of its tenants than it could summon for the king.</remarks>
-    double RisingMen(Lord l) => l.Retinue + LevyAvailable(l) * AR.ServiceLevyShare;
+    double RisingMen(Lord l) => l.Retinue + LevyAvailable(l) * AMR.ServiceLevyShare;
 
     /// <summary>
     /// Hook for risings: the rebel leader's men become the new realm's household; each other rebel lord's men a

@@ -43,7 +43,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>Gold a month a company asks: its men's wages and the captain's premium.</summary>
-    public double CompanyPrice(Company co) => co.Men * SourceRate(Compositions.Company) * AR.CompanyPremium / 1000;
+    public double CompanyPrice(Company co) => co.Men * SourceRate(Compositions.Company) * AMR.CompanyPremium / 1000;
 
     /// <summary>The world's scale for company sizes: mean thousands of people per land province against the reference.</summary>
     double CompanyScale()
@@ -56,11 +56,11 @@ public sealed partial class Simulation
             land++;
             pop += TotalPop(p);
         }
-        return Math.Clamp(pop / Math.Max(1, land) / AR.CompanyReferencePop, AR.CompanyScaleMin, AR.CompanyScaleMax);
+        return Math.Clamp(pop / Math.Max(1, land) / AMR.CompanyReferencePop, AMR.CompanyScaleMin, AMR.CompanyScaleMax);
     }
 
     double NewCompanyMen(double scale) =>
-        Math.Max(AR.CompanyMinMen * 2, AR.CompanyMen * scale * (1 + AR.CompanyMenSpread * (2 * Mu.Rng.NextDouble() - 1)));
+        Math.Max(AMR.CompanyMinMen * 2, AMR.CompanyMen * scale * (1 + AMR.CompanyMenSpread * (2 * Mu.Rng.NextDouble() - 1)));
 
     /// <summary>The companies at large at the start: a share of the world's people, in companies of the world's scale.</summary>
     void SeedCompanies()
@@ -75,8 +75,8 @@ public sealed partial class Simulation
         }
         if (land.Count == 0) return;
         double scale = CompanyScale();
-        double men = pop * AR.CompanyStartShare;
-        while (men > AR.CompanyMinMen * 2)
+        double men = pop * AMR.CompanyStartShare;
+        while (men > AMR.CompanyMinMen * 2)
         {
             double size = Math.Min(men, NewCompanyMen(scale));
             men -= size;
@@ -152,7 +152,7 @@ public sealed partial class Simulation
         if (co.Employer >= 0) return $"{co.Name} serves {CountryName(co.Employer)}";
         var (days, p) = CompanyReach(co, c);
         if (p < 0) return "We hold no land to receive them";
-        if (days > AR.HireReachDays) return $"{co.Name} is about {days:F0} days away (they come from {AR.HireReachDays:F0})";
+        if (days > AMR.HireReachDays) return $"{co.Name} is about {days:F0} days away (they come from {AMR.HireReachDays:F0})";
         double price = CompanyPrice(co);
         if (State.Countries[c].Treasury < price) return $"Not enough gold for the first month in advance (need {price:F0})";
         if (TroopsUnpaid(c)) return "The crown's men are already unpaid: no captain will sign";
@@ -178,7 +178,7 @@ public sealed partial class Simulation
         a.Men = co.Men;
         a.Source = ArmySource.Company;
         a.SourceId = co.Id;
-        a.PayRate = SourceRate(Compositions.Company) * AR.CompanyPremium;
+        a.PayRate = SourceRate(Compositions.Company) * AMR.CompanyPremium;
         a.Name = co.Name;
         if (Ch(co.Captain) is { Alive: true } cap && ArmyCommandedBy(cap.Id) == null) a.Commander = cap.Id;
         if (co.LastEmployer == c && State.Day - co.ContractEnds <= 60) co.Rehired++;
@@ -187,7 +187,7 @@ public sealed partial class Simulation
         co.ArmyId = a.Id;
         co.Location = at;
         co.Hired = State.Day;
-        co.ContractEnds = State.Day + AR.ContractDays;
+        co.ContractEnds = State.Day + AMR.ContractDays;
         co.Price = CompanyPrice(co);
         co.MonthsUnpaid = 0;
         co.Arrears = 0;
@@ -254,7 +254,7 @@ public sealed partial class Simulation
         return CommandResult.Done($"Paid {co.Name} its arrears.");
     }
 
-    public double BuyOffPrice(Company co) => AR.BuyOffMonths * CompanyPrice(co);
+    public double BuyOffPrice(Company co) => AMR.BuyOffMonths * CompanyPrice(co);
 
     public string? CannotBuyOff(int c, Company? co)
     {
@@ -276,7 +276,7 @@ public sealed partial class Simulation
         double price = BuyOffPrice(co!);
         PayCompany(b.Country, co!, price, "");
         co!.BoughtOffBy = b.Country;
-        co.BoughtOffUntil = State.Day + (int)(AR.BuyOffYears * 365);
+        co.BoughtOffUntil = State.Day + (int)(AMR.BuyOffYears * 365);
         Mu.Stats.CompaniesBoughtOff++;
         Ledger.Track("company_buy_off", price, b.Country);
         MoveCompanyAway(co!);
@@ -302,7 +302,7 @@ public sealed partial class Simulation
         if (co.Employer >= 0) HiredMonth(co);
         else FreeMonth(co);
         if (!Mu.Companies.Contains(co)) return;
-        if (co.Men < AR.CompanyMinMen) { Dissolve(co, "too few men are left"); return; }
+        if (co.Men < AMR.CompanyMinMen) { Dissolve(co, "too few men are left"); return; }
         if (co.Token != mine) return; // hired, discharged or gone over: already rescheduled
         Schedule(State.Day + 30, EventKind.CompanyPay, co.Id, co.Token);
         if (co.Employer >= 0) Schedule(Math.Max(State.Day + 1, co.ContractEnds), EventKind.CompanyContractEnds, co.Id, co.Token);
@@ -325,26 +325,26 @@ public sealed partial class Simulation
         if (!TroopsUnpaid(c)) { ReceiveCompanyPay(co, co.Price); co.MonthsUnpaid = 0; co.Arrears = 0; return; }
         co.MonthsUnpaid++;
         co.Arrears += co.Price;
-        int beyond = co.MonthsUnpaid - AR.CompanyGraceMonths;
+        int beyond = co.MonthsUnpaid - AMR.CompanyGraceMonths;
         if (beyond > 0)
         {
-            double gone = a.Men * Math.Min(0.5, AR.CompanyUnpaidDesertion * beyond);
+            double gone = a.Men * Math.Min(0.5, AMR.CompanyUnpaidDesertion * beyond);
             a.Men -= gone;
             co.Men = a.Men;
         }
         if (AsksMuster(c, MusterRequestKind.Arrears) && RequestsAbout(co.Id, MusterRequestKind.Arrears).Count == 0)
             RaiseRequest(MusterRequestKind.Arrears, c, co.Id, co.Arrears);
         if (a.Fleet > 0) return; // aboard ship (Sea.cs): no land to plunder and nowhere to go until they land
-        if (co.MonthsUnpaid >= AR.CompanyPlunderAfter)
+        if (co.MonthsUnpaid >= AMR.CompanyPlunderAfter)
         {
             // Unpaid: they take it from the land where they stand, the employer's own included.
             Mu.Stats.UnpaidPlunderMonths++;
-            double got = Ravage(co, a.Location, a.Men, AR.CompanyUnpaidPlunder);
+            double got = Ravage(co, a.Location, a.Men, AMR.CompanyUnpaidPlunder);
             co.Arrears = Math.Max(0, co.Arrears - got);
             if (IsPlayer(c)) { Post(MessageKind.Bad, $"{co.Name}, unpaid for {co.MonthsUnpaid} months, plunders {ProvinceName(a.Location)}.", c); ChronicleTag("company", Importance.Minor, new[] { a.Location }); }
         }
-        if (co.MonthsUnpaid >= AR.CompanyTurnAfter && TryTurnCoat(co, a)) return;
-        if (co.MonthsUnpaid >= AR.CompanyLeaveAfter && Mu.Rng.Chance(AR.CompanyLeaveChance))
+        if (co.MonthsUnpaid >= AMR.CompanyTurnAfter && TryTurnCoat(co, a)) return;
+        if (co.MonthsUnpaid >= AMR.CompanyLeaveAfter && Mu.Rng.Chance(AMR.CompanyLeaveChance))
         {
             Mu.Stats.CompaniesDeserted++;
             Discharge(co, $"unpaid for {co.MonthsUnpaid} months, it has gone its own way");
@@ -393,16 +393,16 @@ public sealed partial class Simulation
         int by = -1;
         foreach (var a in ArmiesAt(p))
             if (!a.Retreating && a.Men > strongest) { strongest = a.Men; by = a.Owner; }
-        if (by >= 0 && strongest >= AR.BreakRatio * co.Men)
+        if (by >= 0 && strongest >= AMR.BreakRatio * co.Men)
         {
-            co.Men *= 1 - AR.BreakLoss;
+            co.Men *= 1 - AMR.BreakLoss;
             Mu.Stats.CompaniesBroken++;
             if (IsPlayer(by)) Post(MessageKind.Good, $"Our men broke {co.Name} at {ProvinceName(p)}.", by);
-            if (co.Men < AR.CompanyMinMen * 2) { Dissolve(co, $"broken by {CountryName(by)}'s army"); return; }
+            if (co.Men < AMR.CompanyMinMen * 2) { Dissolve(co, $"broken by {CountryName(by)}'s army"); return; }
             MoveCompanyAway(co);
             return;
         }
-        co.Men *= 1 - AR.CompanyIdleDecay;
+        co.Men *= 1 - AMR.CompanyIdleDecay;
         bool shunned = co.BoughtOffBy >= 0 && State.Day < co.BoughtOffUntil && State.Provinces[p].Owner == co.BoughtOffBy;
         if (shunned) { MoveCompanyAway(co); return; }
         if (State.Provinces[p].Owner >= 0)
@@ -421,8 +421,8 @@ public sealed partial class Simulation
         if (ps.Owner < 0) return 0;
         double before = ps.Devastation;
         double strength = Math.Min(1.5, men / Math.Max(1, TotalPop(p) * 1000 * D.DevastationRaidMenPerHead));
-        AddDevastation(ps, AR.CompanyRoamRavage * strength * intensity);
-        double gold = (ps.Devastation - before) * TotalPop(p) * D.PlunderPerPop * (1 + AR.CompanyExtort);
+        AddDevastation(ps, AMR.CompanyRoamRavage * strength * intensity);
+        double gold = (ps.Devastation - before) * TotalPop(p) * D.PlunderPerPop * (1 + AMR.CompanyExtort);
         Mu.Stats.CompanyPlunder += gold;
         Ledger.Track("company_ravage", ps.Devastation - before, ps.Owner);
         if (co.Employer < 0 && IsPlayer(ps.Owner) && intensity >= 1)
@@ -456,7 +456,7 @@ public sealed partial class Simulation
             double left = 1 - qs.Devastation;
             double guard = 0;
             foreach (var a in ArmiesAt(q)) guard += a.Men;
-            if (guard >= AR.BreakRatio * co.Men) return 0;
+            if (guard >= AMR.BreakRatio * co.Men) return 0;
             // Realms at war are where the work and the pickings are.
             double war = qs.Owner >= 0 && AtWarAny(qs.Owner) ? 1.5 : 1;
             return (TotalPop(q) + 1) * left * left * war;
@@ -486,7 +486,7 @@ public sealed partial class Simulation
         if (Mu.Requests.Any(r => r.Kind == MusterRequestKind.Offer && r.Subject == co.Id)) return;
         if (co.BoughtOffBy == pc && State.Day < co.BoughtOffUntil) return;
         var (days, _) = CompanyReach(co, pc);
-        if (days > AR.HireReachDays || !Mu.Rng.Chance(0.25)) return;
+        if (days > AMR.HireReachDays || !Mu.Rng.Chance(0.25)) return;
         RaiseRequest(MusterRequestKind.Offer, pc, co.Id, CompanyPrice(co));
     }
 
@@ -507,14 +507,14 @@ public sealed partial class Simulation
         if (co == null || co.Token != token || co.Employer < 0) return;
         int c = co.Employer;
         // Aboard ship (Sea.cs) the contract runs on until they land.
-        if (ArmyById(co.ArmyId) is { Fleet: > 0 }) { co.ContractEnds = State.Day + AR.ExtensionDays / 3; Schedule(co.ContractEnds, EventKind.CompanyContractEnds, co.Id, token); return; }
+        if (ArmyById(co.ArmyId) is { Fleet: > 0 }) { co.ContractEnds = State.Day + AMR.ExtensionDays / 3; Schedule(co.ContractEnds, EventKind.CompanyContractEnds, co.Id, token); return; }
         bool renew = AsksMuster(c, MusterRequestKind.ContractEnding) ? co.Renew : AiRenewCompany(co);
         if (renew && !TroopsUnpaid(c) && co.MonthsUnpaid == 0)
         {
             Mu.Stats.ContractDaysSum += State.Day - co.Hired;
             Mu.Stats.ContractsEnded++;
             co.Hired = State.Day;
-            co.ContractEnds = State.Day + AR.ContractDays;
+            co.ContractEnds = State.Day + AMR.ContractDays;
             co.Price = CompanyPrice(co);
             co.Contracts++;
             co.Rehired++;
@@ -537,7 +537,7 @@ public sealed partial class Simulation
             if (AsksMuster(co.Employer, MusterRequestKind.ContractEnding) && co.ContractEnds - State.Day <= 30 && !co.Renew && RequestsAbout(co.Id, MusterRequestKind.ContractEnding).Count == 0)
                 RaiseRequest(MusterRequestKind.ContractEnding, co.Employer, co.Id, co.Price);
             // A company kept for years by a crown with the administration to run it becomes part of its household.
-            if (co.ServingSince >= 0 && State.Day - co.ServingSince >= AR.StandingYears * 365 && AdministrationDepth(co.Employer) >= AR.StandingMinDepth
+            if (co.ServingSince >= 0 && State.Day - co.ServingSince >= AMR.StandingYears * 365 && AdministrationDepth(co.Employer) >= AMR.StandingMinDepth
                 && !AtWarAny(co.Employer) && ArmyById(co.ArmyId) is { } a)
             {
                 a.Source = ArmySource.Household;
@@ -557,7 +557,7 @@ public sealed partial class Simulation
         double scale = -1;
         foreach (var w in State.Wars)
         {
-            if (State.Day - w.StartDay < AR.FormWarMonths * 30 || !Mu.Rng.Chance(AR.FormChance)) continue;
+            if (State.Day - w.StartDay < AMR.FormWarMonths * 30 || !Mu.Rng.Chance(AMR.FormChance)) continue;
             int at = -1;
             foreach (var a in State.Armies)
                 if (w.Attackers.Contains(a.Owner) || w.Defenders.Contains(a.Owner)) { at = a.Location; if (Mu.Rng.Chance(0.3)) break; }
@@ -565,7 +565,7 @@ public sealed partial class Simulation
             if (scale < 0) scale = CompanyScale();
             int from = w.Attacker;
             double men = Math.Min(NewCompanyMen(scale), State.Countries[from].Manpower);
-            if (men < AR.CompanyMinMen * 2) continue;
+            if (men < AMR.CompanyMinMen * 2) continue;
             State.Countries[from].Manpower -= men;
             NewCompany(at, men, $"soldiers of the {w.Name} who live by war");
         }
@@ -580,9 +580,9 @@ public sealed partial class Simulation
         if (!IsCrownArmy(a)) return;
         var cm = MusterOf(a.Owner);
         double months = cm.WarDays / 30.0;
-        if (months < AR.FormWarMonths / 2) return;
-        double men = a.Men * AR.VeteranShare * Math.Min(1, months / AR.VeteranWarMonths);
-        if (men < AR.CompanyMinMen * 2) return;
+        if (months < AMR.FormWarMonths / 2) return;
+        double men = a.Men * AMR.VeteranShare * Math.Min(1, months / AMR.VeteranWarMonths);
+        if (men < AMR.CompanyMinMen * 2) return;
         a.Men -= men;
         NewCompany(a.Location, men, $"men discharged by {CountryName(a.Owner)} who stayed together");
     }
@@ -591,11 +591,11 @@ public sealed partial class Simulation
     /// The crown's depth of practice in administration (0..1): PracticeDepth(country, "administration") when the
     /// know-how system lands; until then the interim constant in common/armies.
     /// </summary>
-    public double AdministrationDepth(int c) => AR.AdministrationDepthInterim;
+    public double AdministrationDepth(int c) => AMR.AdministrationDepthInterim;
 
     /// <summary>Gold a month an AI crown may keep in companies in peace: its peacetime army budget × its depth in administration.</summary>
     public double StandingAllowance(int c) =>
-        AiPeaceBudget(State.Countries[c]) * AR.StandingBudgetShare * AdministrationDepth(c);
+        AiPeaceBudget(State.Countries[c]) * AMR.StandingBudgetShare * AdministrationDepth(c);
 
     /// <summary>
     /// The household an AI crown keeps in peace: what its peace budget carries at household wages, after the companies
@@ -605,7 +605,7 @@ public sealed partial class Simulation
     {
         double companies = 0;
         foreach (var a in State.Armies) if (a.Owner == c && !a.Removed && a.Source == ArmySource.Company) companies += ArmyPay(a);
-        double men = Math.Floor(Math.Max(0, AiPeaceBudget(State.Countries[c]) * AR.StartHouseholdBudget - companies) / SourceRate(Compositions.Household) * 1000);
+        double men = Math.Floor(Math.Max(0, AiPeaceBudget(State.Countries[c]) * AMR.StartHouseholdBudget - companies) / SourceRate(Compositions.Household) * 1000);
         return men < D.MinArmyMen ? 0 : (int)men;
     }
 
@@ -641,7 +641,7 @@ public sealed partial class Simulation
                 {
                     if (co.Employer >= 0 || CompanyPrice(co) > room) continue;
                     var (days, p) = CompanyReach(co, c);
-                    if (p < 0 || days > AR.HireReachDays) continue;
+                    if (p < 0 || days > AMR.HireReachDays) continue;
                     if (days < pickDays) { pickDays = days; pick = co; }
                 }
                 if (pick != null) Execute(new HireCompanyCmd(c, pick.Id));
@@ -675,7 +675,7 @@ public sealed partial class Simulation
         foreach (var co in Mu.Companies.ToList())
         {
             if (co.Employer >= 0 || co.Location < 0 || State.Provinces[co.Location].Owner != c) continue;
-            if (State.Provinces[co.Location].Devastation < AR.AiBuyOffDevastation) continue;
+            if (State.Provinces[co.Location].Devastation < AMR.AiBuyOffDevastation) continue;
             if (war && CannotHire(c, co) == null) { Execute(new HireCompanyCmd(c, co.Id)); continue; }
             if (country.Treasury >= 2 * BuyOffPrice(co)) Execute(new BuyOffCompanyCmd(c, co.Id));
         }
@@ -691,7 +691,7 @@ public sealed partial class Simulation
         // The preview on the terms the AI would summon them on (wages if its budget bears them: AiChooseMusterPay).
         var answers = Answers(ProposedView(c, target, aim, provinces, AiWouldPayLords(c)), false);
         double mean = MeanBacking(answers);
-        bool go = double.IsNaN(mean) || mean >= 0 || (mean >= AR.AiMinBacking && Rng.Chance(Math.Clamp(1 + mean / AR.AiBackingWarWeight, 0, 1)));
+        bool go = double.IsNaN(mean) || mean >= 0 || (mean >= AMR.AiMinBacking && Rng.Chance(Math.Clamp(1 + mean / AMR.AiBackingWarWeight, 0, 1)));
         if (go) Mu.Stats.WarsBacked++; else Mu.Stats.WarsPutOff++;
         return go;
     }
@@ -706,11 +706,11 @@ public sealed partial class Simulation
         foreach (int id in LordsOf(c))
         {
             var l = State.Realm.Lords[id];
-            wages += OfferCost(l, ServiceOwed(l)) * AR.PotentialTurnout;
+            wages += OfferCost(l, ServiceOwed(l)) * AMR.PotentialTurnout;
         }
         var country = State.Countries[c];
         double budget = AiMilitaryBudget(country);
-        return !TroopsUnpaid(c) && wages <= Math.Max(0, budget - ArmyUpkeep(c)) * AR.AiPayContingentsBudget;
+        return !TroopsUnpaid(c) && wages <= Math.Max(0, budget - ArmyUpkeep(c)) * AMR.AiPayContingentsBudget;
     }
 
     /// <summary>The AI's objective for its contingents: besiege where its main crown army goes; else defend where the enemy is.</summary>
@@ -746,16 +746,16 @@ public sealed partial class Simulation
         if (TroopsUnpaid(c)) return false;
         if (AiMilitaryBudget(State.Countries[c]) - ArmyUpkeep(c) < ArmyPayIfPaid(a) * (k.Paid ? 0 : 1)) return false;
         var ps = State.Provinces[a.Location];
-        if (ps.SiegeBy == c && ps.SiegeRequired > 0 && ps.SiegeProgress >= AR.AiRetainProgress * ps.SiegeRequired) return k.PaidDays < 2 * AR.AiRetainDays;
+        if (ps.SiegeBy == c && ps.SiegeRequired > 0 && ps.SiegeProgress >= AMR.AiRetainProgress * ps.SiegeRequired) return k.PaidDays < 2 * AMR.AiRetainDays;
         var w = FindWar(k.War);
-        return w != null && k.PaidDays < AR.AiRetainDays && WarScore(w, c) > 0;
+        return w != null && k.PaidDays < AMR.AiRetainDays && WarScore(w, c) > 0;
     }
 
     /// <summary>The AI summons its lords again each campaigning season of a long war, when few of their men are out.</summary>
     void AiResummon(int c)
     {
         var cm = MusterOf(c);
-        if (cm.LastSummons >= 0 && State.Day - cm.LastSummons < AR.AiResummonDays) return;
+        if (cm.LastSummons >= 0 && State.Day - cm.LastSummons < AMR.AiResummonDays) return;
         if (LordsOf(c).Count == 0) return;
         var capital = State.Countries[c].Capital;
         if (capital >= 0 && WarSeason(capital) < 0.5) return;
