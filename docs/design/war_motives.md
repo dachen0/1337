@@ -362,12 +362,41 @@ show it wrong, its plausibility rows, and what it needs from systems being built
   - `sim/Stats/WarStakesCollector.cs` and `p1337 war-stakes` (`tools/Cli/WarStakesReport.cs`).
   - Nothing is saved and no events are queued. The council follows from the day, so a loaded game holds the same
     councils as the game it was saved from.
+- **Reads and writes.** The shadow writes no saved state. It holds an open decision and its observer on
+  `Simulation`, neither saved.
+  - It fills only caches keyed by content, at any time: neighbours, a seat's neighbourhood, the grievance index, cessions
+    by gainer.
+  - Caches keyed by the day it fills only from the council, after the day's last system.
+
+  | step and how often | reads, by owning system |
+  |---|---|
+  | **candidate**: `Ai.ConsiderWar` past its roll (each court's month), every candidate | the forecast's whole read set (`ForecastProspect`, `ProspectForecast.cs`: treasury, income, expenses, loans, credit, armies, garrisons, the target's provinces) |
+  | **candidate** | lords: `Realm.Lords` (income, compliance, loyalty, seat, retinue, levy), owed share, war consent (`RealmStructureOf`), the war party (`Structures`, 1 January) |
+  | **candidate** | armies by source: `FieldStrength`, `WarBacking`, `AiWouldPayLords` or the player's `PayContingents`, crown strength (`State.Armies`, realm levy) |
+  | **candidate** | wages: the lords' twenty-year income average (squeeze); characters: sons without land |
+  | **candidate** | geography and people: a seat's neighbourhood in days, population, devastation, owners |
+  | **candidate** | the occasions against that target (below), reusing the weighing's lords |
+  | **decision**: the same call, once | none (hands the candidates to the observer) |
+  | **council**: after the day's last system, each court every `war_council_months` (3) | the occasions, read from: succession (`Reigns`, `Minority`, `Succession.Contests`, rulers, foreign claimants and dynastic claims) |
+  | **council** | diplomacy: wars, sides, aims, alliances, truces, grievances with their decay, cessions, overlords, `CannotDeclareWar`, `IsJustified`, `WarCandidates` |
+  | **council** | claims: lost, recorded and cultural (`EnsureHistory`, `CulturalClaims`); court step 4: `RecentCessionsTo`, `StakeIn` |
+  | **council** | markets: embargoes; musters: companies (employer, place, hired) |
+  | **council**, at peace and under no overlord, for new occasions and once a year for all | each target weighed as a candidate is |
+
 - **Measured (17 December).**
   - **Runs.** Shadow on, `main` at e9875bf merged: the generated world (seeds 1–4, 100 years), Earth (seeds 1–2, 60
     years), the globe (seed 1, 20 years).
   - **The shadow changes nothing.** Each run ends on the same state hash with the shadow on and off:
     - generated, seed 1, 100 years: `04EBE2E96E7459A0`;
-    - Earth and the globe: see the report of 17 December.
+    - Earth, seeds 1 and 2, 60 years: `A4A5F93F5F97E5A6` and `E8C83233CB23ED88`;
+    - the globe, 5 years: `8C76D870B205D431`. Over 20 years on the tree before disease5, on and off both ended on
+      `4D3E083914ED48A2`.
+    - At e53f168, seed 4 over 25 years ends on `232DACECCB8E3FCA` with the shadow on, with it off, and with main's
+      own binary.
+  - **Cost** (the shadow on against off, run side by side).
+    - The globe: about 23 s a simulated year rises to about 34 s. The council takes about 9 s of that and the weighing
+      of the AI's candidates about 2 s.
+    - The generated world: +17 to 27%.
   - In the table, a council is one court's season. "Arising" counts occasions with a date, per realm and decade.
 
   | | generated | Earth | globe |
