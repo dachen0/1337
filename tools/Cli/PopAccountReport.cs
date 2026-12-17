@@ -284,7 +284,8 @@ sealed class PopAccountReport
             double py = Math.Max(1e-9, centuryPersonYears[century]);
             sb.Append(CultureInfo.InvariantCulture, $"  {century}-{century + 100}:");
             double deaths = 0;
-            for (int c = 0; c < acc.Causes; c++) if (cf[c] < 0 && c != (int)PopFlow.FamineBirths && c != (int)PopFlow.Unemployment && c != (int)PopFlow.MigrationOut) deaths -= cf[c];
+            // Family's ordinary deaths (PopFlow.Deaths) are left out, so the shares compare with a run without family.
+            for (int c = 0; c < acc.Causes; c++) if (cf[c] < 0 && c != (int)PopFlow.FamineBirths && c != (int)PopFlow.Unemployment && c != (int)PopFlow.MigrationOut && c != (int)PopFlow.Deaths) deaths -= cf[c];
             for (int c = 0; c < acc.Causes; c++)
             {
                 total[c] += cf[c];
@@ -292,13 +293,17 @@ sealed class PopAccountReport
             }
             sb.Append("\n    share of the deaths counted (disease, hunger, war, dropped):");
             for (int c = 0; c < acc.Causes; c++)
-                if (cf[c] < 0 && c != (int)PopFlow.FamineBirths && c != (int)PopFlow.Unemployment && c != (int)PopFlow.MigrationOut && c != (int)PopFlow.Natural)
+                if (cf[c] < 0 && c != (int)PopFlow.FamineBirths && c != (int)PopFlow.Unemployment && c != (int)PopFlow.MigrationOut && c != (int)PopFlow.Natural && c != (int)PopFlow.Deaths)
                     sb.Append(CultureInfo.InvariantCulture, $" {PopulationAccount.CauseName(sim, c)} {-cf[c] / deaths * 100:F0}%");
             sb.Append('\n');
         }
         sb.Append("  whole run (millions):");
         double sum = 0;
-        for (int c = 0; c < acc.Causes; c++) { sum += total[c]; sb.Append(CultureInfo.InvariantCulture, $" {PopulationAccount.CauseName(sim, c)} {total[c] / 1000:+0.00;-0.00}"); }
+        for (int c = 0; c < acc.Causes; c++)
+        {
+            if (total[c] == 0 && c is (int)PopFlow.Births or (int)PopFlow.Deaths) continue; // family off: as before family
+            sum += total[c]; sb.Append(CultureInfo.InvariantCulture, $" {PopulationAccount.CauseName(sim, c)} {total[c] / 1000:+0.00;-0.00}");
+        }
         sb.Append(CultureInfo.InvariantCulture, $"\n  unexplained over the run: {(end - worldStart - sum) * 1000:F0} people");
         Console.WriteLine(sb.ToString());
         land.Finish(popPath);

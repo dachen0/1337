@@ -63,6 +63,42 @@ public sealed partial class Simulation
         return sum / (hi - lo);
     }
 
+    // Per (year mod 5, ring cohort): the schedule's mean over the cohort's ages, and the famine profile's weight a head.
+    // Functions of the defines alone; built on first use, never saved.
+    double[]? cohortHazard, famineWeight;
+
+    double CohortHazard(int i, int r)
+    {
+        if (cohortHazard == null)
+        {
+            var t = new double[5 * FamSlots];
+            for (int rr = 0; rr < 5; rr++)
+                for (int ii = 0; ii < FamSlots; ii++) { var (lo, hi) = CohortAges(ii, rr); t[rr * FamSlots + ii] = MeanHazard(lo, hi); }
+            cohortHazard = t;
+        }
+        return cohortHazard[r * FamSlots + i];
+    }
+
+    double FamineWeight(int i, int r)
+    {
+        if (famineWeight == null)
+        {
+            var t = new double[5 * FamSlots];
+            var prof = D.FamilyFamineProfile;
+            ReadOnlySpan<double> edges = stackalloc double[] { 0, 5, 15, 45, double.PositiveInfinity };
+            for (int rr = 0; rr < 5; rr++)
+                for (int ii = 0; ii < FamSlots; ii++)
+                {
+                    var (lo, hi) = CohortAges(ii, rr);
+                    double v = 0;
+                    for (int b = 0; b < 4; b++) v += Within(lo, hi, edges[b], edges[b + 1]) * prof[b];
+                    t[rr * FamSlots + ii] = v;
+                }
+            famineWeight = t;
+        }
+        return famineWeight[r * FamSlots + i];
+    }
+
     /// <summary>Infant mortality (first year) at level m with the regime's nursing: 1 − (1 − q0)^(m × nursing).</summary>
     double InfantMortality(double m, double nursing) => 1 - Math.Pow(1 - D.FamilyInfant, Math.Max(0, m * nursing));
 
@@ -174,6 +210,7 @@ public sealed partial class Simulation
     /// <summary>The welfare ratio the family reads for a class (wages' two-year living standard; the regime's standard without wages).</summary>
     double FamilyWelfare(int p, int cls, MarriageRegimeDef r)
     {
+        if (FamilyWelfareOverride != null) return FamilyWelfareOverride(p, cls);
         double wr = WagesOn ? LivingStandard(p, cls) : 0;
         return wr > 0 ? wr : r.Standard;
     }
@@ -231,16 +268,19 @@ public sealed partial class Simulation
 
     /// <summary>
     /// The targets a squeeze gives (design §3d): age at first marriage A*, share never marrying c*, widowed share v* and
-    /// married share of women 15–44 M*.
+    /// married share of women 15–44 M*. The widowed share is the lasting one of the province's ordinary adult death
+    /// rate (<paramref name="background"/>, 15–49, crises left out): a crisis widows at once through the kill, and the
+    /// widowed then remarry toward this target. (The design's v* read the adult death rate with crises in, which
+    /// counted a crisis's widows twice, once at the kill and again as a target held up for a decade.)
     /// </summary>
-    (double Age, double Single, double Widowed, double Married) Targets(PopGroup g, MarriageRegimeDef r, double s, double adultDeaths, Breakdown? b = null)
+    (double Age, double Single, double Widowed, double Married) Targets(PopGroup g, MarriageRegimeDef r, double s, double background, Breakdown? b = null)
     {
         bool noble = g.Class == NobleClass;
         double age = r.Age0 + r.AgeFlex * s + (noble ? D.FamilyNobleYears : 0);
         double ageC = Math.Clamp(age, D.FamilyAgeMin, D.FamilyAgeMax);
         double single = Math.Clamp(r.Single0 + r.SingleFlex * s, D.FamilySingleMin, D.FamilySingleMax);
         double rem = r.Remarriage * (g.Religion >= 0 && g.Religion < Data.WidowRemarriageOf.Length ? Data.WidowRemarriageOf[g.Religion] : 1);
-        double widowed = Math.Clamp(D.FamilyWidowed * (adultDeaths / D.FamilyAdult) * (1 - D.FamilyWidowedRemarriage * rem), 0, 0.9);
+        double widowed = Math.Clamp(D.FamilyWidowed * (background / D.FamilyAdult) * (1 - D.FamilyWidowedRemarriage * rem), 0, 0.9);
         double clergy = g.Class == ClergyClass && g.Religion >= 0 && g.Religion < Data.ClergyMarryOf.Length ? Data.ClergyMarryOf[g.Religion] : 1;
         double married = (1 - single) * Math.Clamp((45 - ageC) / 30, 0, 1) * (1 - widowed) * clergy;
         if (b != null)
@@ -287,7 +327,7 @@ public sealed partial class Simulation
             var (lo, hi) = CohortAges(i, r);
             all += n;
             fight += n * Within(lo, hi, 15, 45);
-            crude += n * MeanHazard(lo, hi);
+            crude += n * CohortHazard(i, r);
         }
         return all > 0 ? new Shape(0.5 * fight / all, crude / all, all) : new Shape(0, 0, 0);
     }
@@ -516,6 +556,7 @@ public sealed partial class Simulation
         Natural(place, ring, out double adultRate);
         for (int s = 0; s < FamSlots; s++) f.Ages[p * FamSlots + s] = ring[s];
         f.Place[p] = place;
+        f.Level[p] = place * kBar; // the level the calibration's ages were made with (SetRates sets each year's)
         f.AdultDeaths[p] = adultRate;
         f.BirthHunger[p] = 1;
         f.Share0[p] = ShareFighting(p);
@@ -535,13 +576,18 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ the yearly pass (design §3)
 
-    /// <summary>1 January, after YearlyPopulation: ages the ring, takes the year's births in, sets the year's rates.</summary>
+    /// <summary>1 January, first of the yearly updates (so the ledger's marriages close with the old year): ages the ring, takes the year's births in, sets the year's rates.</summary>
     void YearlyFamily()
     {
-        if (!FamilyOn) return;
+        if (FamilyOn) FamilyPass(Date.Year);
+    }
+
+    /// <summary>The yearly pass that opens <paramref name="year"/>; returns the marriages of the year closed (thousands).</summary>
+    double FamilyPass(int year)
+    {
         var f = Fam;
-        int year = Date.Year, closing = f.Year;
-        if (year <= closing) return;
+        int closing = f.Year;
+        if (year <= closing) return 0;
         int rOld = Mod5(closing), kOld = FloorDiv5(closing), kNew = FloorDiv5(year);
         int n = Map.Count;
         for (int p = 0; p < n; p++)
@@ -558,7 +604,7 @@ public sealed partial class Simulation
                 double c = ring[s];
                 if (c <= 0) continue;
                 var (lo, hi) = CohortAges(i, rOld);
-                double dead = c * Math.Min(1, MeanHazard(lo, hi) * m);
+                double dead = c * Math.Min(1, CohortHazard(i, rOld) * m);
                 double w = Within(lo, hi, 15, 50);
                 if (w > 0)
                 {
@@ -592,16 +638,93 @@ public sealed partial class Simulation
             f.HungerYear[p] = f.PriceYear[p] = f.Newborn[p] = f.CrisisYoung[p] = f.CrisisAdult[p] = 0;
         }
         f.Year = year;
+        double marriages = 0;
+        var byRealm = new double[State.Countries.Count];
         for (int p = 0; p < n; p++)
-            if (!Map.Provinces[p].Sea && State.Provinces[p].Pops.Count > 0) SetRates(p, initial: false);
+        {
+            if (Map.Provinces[p].Sea || State.Provinces[p].Pops.Count == 0) continue;
+            double m = SetRates(p, initial: false);
+            marriages += m;
+            if (State.Provinces[p].Owner >= 0) byRealm[State.Provinces[p].Owner] += m;
+        }
+        ChronicleMarriageBooms(year - 1, byRealm);
+        return marriages;
     }
+
+    /// <summary>
+    /// The chronicle's marriage booms (design, ledger and chronicle): a realm whose weddings of the year just closed
+    /// are more than family_boom × its mean of the five years before (the ledger's rows), as after a great mortality.
+    /// </summary>
+    void ChronicleMarriageBooms(int closed, double[] byRealm)
+    {
+        if (!Chronicle.Started) return;
+        for (int c = 0; c < byRealm.Length; c++)
+        {
+            if (byRealm[c] <= 0 || !State.Countries[c].Alive) continue;
+            double sum = 0; int years = 0;
+            for (int y = closed - 5; y < closed; y++)
+            {
+                float v = Ledger.Value("marriages", y, c);
+                if (float.IsNaN(v)) continue;
+                sum += v; years++;
+            }
+            if (years < 5 || sum <= 0 || byRealm[c] <= D.FamilyBoom * sum / years) continue;
+            Record("marriage_boom", Importance.Minor,
+                $"In {CountryName(c)} there were {byRealm[c] / (sum / years):F1} times the usual weddings in {closed}, as widows and widowers remarried and heirs took up empty holdings.",
+                new[] { c }, tone: 1);
+        }
+    }
+
+    // ------------------------------------------------------------------ the laboratory (tests only)
+
+    /// <summary>
+    /// Tests: a living standard (province, class → welfare ratio) read in place of wages', or null (the game's).
+    /// Not saved; never set in a game.
+    /// </summary>
+    internal Func<int, int, double>? FamilyWelfareOverride;
+
+    /// <summary>
+    /// Tests: one year of family alone, the rest of the world held still and no crises. Every group grows by its
+    /// births less its deaths (the modifiers and hunger left out), its surviving infants join the ring, and the pass
+    /// opens the next year. Returns the year's marriages (thousands).
+    /// </summary>
+    internal double FamilyLabYear()
+    {
+        var f = Fam;
+        for (int p = 0; p < Map.Count; p++)
+        {
+            if (Map.Provinces[p].Sea) continue;
+            double born = 0;
+            foreach (var g in State.Provinces[p].Pops)
+            {
+                born += g.Size * g.Births;
+                g.Size *= 1 + g.Births - g.Deaths;
+            }
+            f.Newborn[p] += born * (1 - f.Infant[p]);
+        }
+        return FamilyPass(f.Year + 1);
+    }
+
+    /// <summary>Tests: every culture under one regime, and every province calibrated again as at a new game.</summary>
+    internal void FamilyRecalibrate(string regime)
+    {
+        var f = Fam;
+        int r = Data.MarriageRegimes.IndexOf(regime);
+        if (r < 0) throw new ArgumentException($"no marriage regime '{regime}'");
+        Array.Fill(f.RegimeOf, r);
+        for (int p = 0; p < Map.Count; p++)
+            if (!Map.Provinces[p].Sea && TotalPop(p) > 0) CalibrateProvince(p);
+    }
+
+    /// <summary>Tests: an epidemic's dead by age (as Disease.KillPops tells it), already taken from the groups.</summary>
+    internal void FamilyLabEpidemic(Outbreak o, int p, double dead) => FamilyEpidemicKill(o, p, dead);
 
     /// <summary>
     /// Steps c–f of the pass for one province: each group's squeeze and targets, its married share moved toward the
     /// target (set to it at the start, and for a group with no rates yet), its births and deaths; the province's level
     /// and infant mortality. Marriages are counted in the ledger.
     /// </summary>
-    void SetRates(int p, bool initial)
+    double SetRates(int p, bool initial)
     {
         var f = Fam;
         var ps = State.Provinces[p];
@@ -611,12 +734,13 @@ public sealed partial class Simulation
         var sh = ReadShape(ring, r5, k);
         var jobs = Jobs(p);
         double modFactor = MortalityModFactor(p), place = f.Place[p], adult = f.AdultDeaths[p], hunger = f.BirthHunger[p];
+        double background = AdultRate(ring, r5, k, f.Level[p] > 0 ? f.Level[p] : place);
         double levelSum = 0, size = 0, infantSum = 0, birthSum = 0, marriages = 0;
         foreach (var g in pops)
         {
             var r = RegimeOf(g);
             double s = Squeeze(p, g, r, jobs, adult, f.PriceLast[p], null);
-            var t = Targets(g, r, s, adult);
+            var t = Targets(g, r, s, background);
             double before = g.Married;
             if (initial || (g.Births == 0 && g.Deaths == 0)) g.Married = t.Married;
             else if (t.Married > g.Married) g.Married += D.FamilyMarryUp * (t.Married - g.Married);
@@ -635,12 +759,13 @@ public sealed partial class Simulation
                 // First marriages replace those ageing out (a thirtieth of the married a year), remarriages the widowed,
                 // and a rise in the married share is that many more weddings.
                 double rem = r.Remarriage * (g.Religion >= 0 && g.Religion < Data.WidowRemarriageOf.Length ? Data.WidowRemarriageOf[g.Religion] : 1);
-                marriages += sh.W * g.Size * (g.Married / 30 + g.Married * adult * rem + Math.Max(0, g.Married - before));
+                marriages += sh.W * g.Size * (g.Married / 30 + g.Married * background * rem + Math.Max(0, g.Married - before));
             }
         }
         f.Level[p] = size > 0 ? levelSum / size : place;
         f.Infant[p] = birthSum > 0 ? infantSum / birthSum : InfantMortality(f.Level[p], 1);
         if (!initial && ps.Owner >= 0 && marriages > 0) Ledger.Track("marriages", marriages, ps.Owner);
+        return marriages;
     }
 
     // ------------------------------------------------------------------ the monthly pass (Economy.MonthlyPopulation)
@@ -662,7 +787,13 @@ public sealed partial class Simulation
         double births = 0, deaths = 0;
         foreach (var g in ps.Pops) { births += g.Size * g.Births / 12; deaths += g.Size * g.Deaths / 12; }
         f.Newborn[p] += births * (1 - f.Infant[p]);
-        if (famineDead > 0) FamilyKill(p, famineDead, FamineWeights(f.Year), famine: true);
+        if (famineDead > 0)
+        {
+            Span<double> w = stackalloc double[FamSlots];
+            int r = Mod5(f.Year), k = FloorDiv5(f.Year);
+            for (int i = 0; i < FamSlots; i++) w[SlotOf(i, k)] = FamineWeight(i, r);
+            FamilyKill(p, famineDead, w);
+        }
         if (ps.Owner >= 0 && births > 0)
         {
             Ledger.Track("births", births, ps.Owner);
@@ -671,30 +802,13 @@ public sealed partial class Simulation
         }
     }
 
-    /// <summary>Famine deaths' weight a head for each ring cohort (by slot) in a year: the profile by band, spread over the cohort's ages.</summary>
-    double[] FamineWeights(int year)
-    {
-        int r = Mod5(year), k = FloorDiv5(year);
-        var w = new double[FamSlots];
-        var prof = D.FamilyFamineProfile;
-        double[] edges = { 0, 5, 15, 45, double.PositiveInfinity };
-        for (int i = 0; i < FamSlots; i++)
-        {
-            var (lo, hi) = CohortAges(i, r);
-            double v = 0;
-            for (int b = 0; b < 4; b++) v += Within(lo, hi, edges[b], edges[b + 1]) * prof[b];
-            w[SlotOf(i, k)] = v;
-        }
-        return w;
-    }
-
     // ------------------------------------------------------------------ crises by age (design §5)
 
     /// <summary>
     /// Spreads <paramref name="dead"/> thousands (already taken from the groups) across the province's ring by weights a
     /// head per slot, and widows the married: each group's married share × (1 − adults killed ÷ adults).
     /// </summary>
-    void FamilyKill(int p, double dead, double[] weight, bool famine)
+    void FamilyKill(int p, double dead, ReadOnlySpan<double> weight)
     {
         var f = Fam;
         var ring = f.Ages.AsSpan(p * FamSlots, FamSlots);
@@ -736,7 +850,7 @@ public sealed partial class Simulation
         int r = Mod5(f.Year), k = FloorDiv5(f.Year);
         // Years since the previous outbreak, from the day this one started; −1: none before, so nobody is immune by age.
         double since = o.PriorYears < 0 ? double.PositiveInfinity : o.PriorYears + (State.Day - o.StartDay) / 365.0;
-        var young = new double[FamSlots];
+        Span<double> young = stackalloc double[FamSlots];
         double older = 0;
         for (int i = 0; i < FamSlots; i++)
         {
@@ -745,11 +859,12 @@ public sealed partial class Simulation
             young[s] = double.IsPositiveInfinity(since) ? 1 : Within(lo, hi, 0, since);
             older += Math.Max(0, ring[s]) * (1 - young[s]);
         }
-        double immune = Epi.Diseases[o.Disease].Immune[p];
+        var imm = Epi.Diseases[o.Disease].Immune;
+        double immune = p < imm.Length ? imm[p] : 0;
         double susceptible = older > 0 ? 1 - Math.Min(1, immune / older) : 1;
-        var w = new double[FamSlots];
+        Span<double> w = stackalloc double[FamSlots];
         for (int s = 0; s < FamSlots; s++) w[s] = young[s] + (1 - young[s]) * susceptible;
-        FamilyKill(p, dead, w, famine: false);
+        FamilyKill(p, dead, w);
     }
 
     /// <summary>Seed's hook: years since the province's previous outbreak of the disease (−1 if none), read before it is overwritten.</summary>
@@ -771,14 +886,60 @@ public sealed partial class Simulation
             double c = f.Ages[p * FamSlots + SlotOf(i, k)];
             if (c <= 0) continue;
             var (lo, hi) = CohortAges(i, r);
-            double w = since < 0 ? 1 : 1 - Within(lo, hi, 0, since);
+            double w = since < 0 || lo >= since ? 1 : 1 - Within(lo, hi, 0, since);
             if (w <= 0) continue;
-            double a = since < 0 ? lo : Math.Max(lo, since);
             people += c * w;
-            dead += c * w * MeanHazard(a, Math.Max(a, hi));
+            dead += c * w * (w >= 1 ? CohortHazard(i, r) : MeanHazard(since, Math.Max(since, hi)));
         }
         double m = f.Level[p] > 0 ? f.Level[p] : 1;
         return people > 0 ? Math.Min(1, dead / people * m) : Data.DiseaseDefines.OrdinaryDeathRate;
+    }
+
+    /// <summary>
+    /// One line for validate: each regime's share of the people at the start, the cultures placed only by their home's
+    /// climate or by the fallback, and the place factors the calibration found (people-weighted 10th, 50th and 90th
+    /// percentiles, and the provinces held at a bound).
+    /// </summary>
+    public string FamilySummary()
+    {
+        if (!FamilyOn) return "Family: off";
+        var f = Fam;
+        var people = new double[Data.MarriageRegimes.Count];
+        int nc = Data.PopClasses.Count;
+        var classNet = new double[nc];
+        var classSize = new double[nc];
+        var places = new List<(double Place, double People)>();
+        int atBound = 0;
+        for (int p = 0; p < Map.Count; p++)
+        {
+            if (Map.Provinces[p].Sea) continue;
+            foreach (var g in State.Provinces[p].Pops)
+            {
+                people[RegimeOf(g).Index] += g.Size;
+                classNet[g.Class] += g.Size * (g.Births - g.Deaths);
+                classSize[g.Class] += g.Size;
+            }
+            double n = TotalPop(p);
+            if (n <= 0) continue;
+            places.Add((f.Place[p], n));
+            if (f.Place[p] <= D.FamilyPlaceMin * 1.0001 || f.Place[p] >= D.FamilyPlaceMax * 0.9999) atBound++;
+        }
+        double all = people.Sum();
+        var shares = Enumerable.Range(0, people.Length).Where(i => people[i] > 0).OrderByDescending(i => people[i])
+            .Select(i => $"{Data.MarriageRegimes[i].Id} {people[i] / all * 100:F1}%");
+        places.Sort((a, b) => a.Place.CompareTo(b.Place));
+        double total = places.Sum(x => x.People);
+        double Quantile(double q)
+        {
+            double run = 0;
+            foreach (var (pl, n) in places) { run += n; if (run >= q * total) return pl; }
+            return places.Count > 0 ? places[^1].Place : 0;
+        }
+        ResolveRegimes(out var unplaced);
+        return $"Family: regimes by people {string.Join(", ", shares)}; cultures placed by climate only {unplaced.ByClimate}, by the fallback {unplaced.Fallback}; " +
+               $"place factor p10/p50/p90 {Quantile(0.1):F2}/{Quantile(0.5):F2}/{Quantile(0.9):F2}, {atBound} provinces at a bound; " +
+               "births less deaths by class per 1,000: " + string.Join(", ", Enumerable.Range(0, nc).Where(c => classSize[c] > 0)
+                   .Select(c => $"{Data.PopClasses[c].Id} {classNet[c] / classSize[c] * 1000:+0.0;-0.0}"));
     }
 
     // ------------------------------------------------------------------ explanations (the province section)
@@ -797,8 +958,21 @@ public sealed partial class Simulation
         b.Base($"{r.Name} custom ({r.Household} households{(r.Placeholder ? "; placeholder numbers" : "")})", r.Age0);
         foreach (var l in sq.Lines)
             if (l.Kind == Breakdown.Kind.Add) b.Add(l.Label, l.Value * r.AgeFlex);
-        var t = Targets(g, r, s, f.AdultDeaths[p], b);
+        var ring = f.Ages.AsSpan(p * FamSlots, FamSlots);
+        var t = Targets(g, r, s, AdultRate(ring, Mod5(f.Year), FloorDiv5(f.Year), f.Level[p] > 0 ? f.Level[p] : f.Place[p]), b);
         b.Note($"Squeeze {Breakdown.Signed(s, 2)}: × {Breakdown.Num(r.AgeFlex, 1)} years of age and {Breakdown.Num(r.SingleFlex * 100, 0)} points never marrying each");
+        return (t.Age, t.Single, t.Married);
+    }
+
+    /// <summary>A group's marriage targets as ExplainMarriage gives them, without the explanation (for statistics).</summary>
+    public (double Age, double Single, double Target) MarriageTargets(int p, PopGroup g)
+    {
+        if (!FamilyOn) return (0, 0, 0);
+        var f = Fam;
+        var r = RegimeOf(g);
+        double s = Squeeze(p, g, r, Jobs(p), f.AdultDeaths[p], f.PriceLast[p], null);
+        var ring = f.Ages.AsSpan(p * FamSlots, FamSlots);
+        var t = Targets(g, r, s, AdultRate(ring, Mod5(f.Year), FloorDiv5(f.Year), f.Level[p] > 0 ? f.Level[p] : f.Place[p]));
         return (t.Age, t.Single, t.Married);
     }
 
@@ -867,7 +1041,6 @@ public sealed partial class Simulation
     {
         if (!FamilyOn) return;
         var f = Fam;
-        bool afterPass = Date.IsFirstOfYear && f.Year == Date.Year;
         for (int p = 0; p < Map.Count; p++)
         {
             if (Map.Provinces[p].Sea) continue;
@@ -879,8 +1052,10 @@ public sealed partial class Simulation
                 if (!double.IsFinite(v) || v < -1e-9) bad($"{where}: ages slot {s} = {v}");
                 sum += v;
             }
+            // The ring is set to the people at each pass; between passes the groups grow month by month and migrants
+            // come and go, so only a gross mismatch is a fault (a ring left empty under people is filled at the pass).
             double total = TotalPop(p);
-            if (afterPass && total > 1e-6 && Math.Abs(sum - total) > 1e-6 * total + 1e-9) bad($"{where}: ages sum to {sum}, people {total}");
+            if (total > 1e-3 && sum > 0 && (sum > 4 * total || sum < total / 4)) bad($"{where}: ages sum to {sum}, people {total}");
             if (!(f.AdultDeaths[p] >= 0 && f.AdultDeaths[p] <= 1) || !(f.Place[p] > 0) || !(f.Infant[p] >= 0 && f.Infant[p] < 1) || !(f.BirthHunger[p] >= 0 && f.BirthHunger[p] <= 1))
                 bad($"{where}: adult deaths {f.AdultDeaths[p]}, place {f.Place[p]}, infant {f.Infant[p]}, hunger factor {f.BirthHunger[p]}");
             foreach (var g in State.Provinces[p].Pops)

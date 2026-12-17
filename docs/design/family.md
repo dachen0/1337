@@ -633,6 +633,50 @@ The existing population rows stay. They must still pass:
    - Foundling hospitals and dowry funds as town buildings.
    - Reconciling noble pops' births with the characters' houses.
 
+### Stage 1 as built (December 2026)
+
+Behind `family_enabled` (`data/common/defines/07_family.json`); off, a game saves and hashes as before.
+- **Code:** `sim/Systems/Family.cs` (the pass, the hooks, read-outs, `Explain*`, a test laboratory),
+  `sim/State/Family.cs` (`FamilyState`), `sim/Data/FamilyDefines.cs` (defines, `MarriageRegimeDef`, loading),
+  `sim/Stats/FamilyCollector.cs`, `data/plausibility/57_family.json`, `game/src/UI/FamilyUi.cs`,
+  `sim.tests/FamilyTests.cs`, mods `family_on` and `family_off`.
+- **Regimes by rule, not a field on every culture:** a culture's regime is resolved once at a new game from its home
+  (the province holding most of it), its main religion and the home's coordinates or climate, by ordered rules in
+  `common/marriage_regimes`; it is saved per culture (`FamilyState.RegimeOf`). Worlds without coordinates use the
+  climate blocks. The religions' widow remarriage and clergy marriage are defines keyed by religion id.
+- **Place** is solved per province at the start (bisection on [0.3, 4]) so that births − deaths + the `pop_growth`
+  modifiers is `family_start_growth` (+3 per 1,000) on day 1, with the ages the stable population of that rate.
+  There is no `ProvinceDef.Mortality`: the place is state, set once.
+- **Ring:** `Ages[11]` per province; slot = period mod 10 for the five-year period ⌊year/5⌋, slot 10 the older.
+  The pass runs first on 1 January, before the chronicle closes the year (so the year's marriages close with it).
+- **Changed from the text above:**
+  - v* reads the province's *ordinary* adult death rate (crises left out). With `AdultDeaths` it counted a crisis's
+    widows twice: at once through the kill, and again as a target held up for a decade, so the marriage boom after a
+    40% mortality was ×1.36 instead of ×1.5–3. The "death frees holdings" term still reads `AdultDeaths`.
+  - `family_herding` is 1.0, not 2: +0.15 pastoral share is +0.6–1.2 years in V&V, which at the north-west's 3 years a
+    unit of squeeze is 1.3–2.7; half strength, as decided, is 1.0.
+  - Towns' factor and marriage, `Fragment`, `Family.Move` and clergy recruitment are stage 2. Migrants take the
+    destination's ages (the ring is rescaled to the people at each pass).
+  - Old saves (no family state) play with family off, as settlement does.
+  - The disease's immune stock dies at the ages' own rates: those old enough to have lived through the last outbreak,
+    at the province's level (`FamilyImmuneDeathRate`), in place of `ordinary_death_rate`, which is unused with family
+    on. Epidemic deaths go to the ring by the years since the previous outbreak (`Outbreak.PriorYears`) and the
+    immune stock.
+- **Tests that changed their numbers:** the brake test asserts the research's elasticities of births to the wage
+  (0.12–0.26: north-west births −5 to −12% for WR 1.4 → 0.9), not the 15–25% above, which counted the married share
+  alone: as fewer children are born the share of women 15–44 rises (+6%), and the dearer deaths free a few holdings.
+  The stable test uses the calibrated place, not 1.35.
+- **Off by default, by measurement.** Four seeds of 100 years on the generated world, on against off: the people
+  end within 10% of off (16–18M), the plague and the recurrences take what they took, and the family rows are in
+  range or near it. But noble pops' births less deaths at the start are +26 to +35 a 1,000 a year (validate, three
+  worlds) against the peasants' +2 (three years younger at marriage, fertility ×1.15, mortality ×0.85, the want term
+  at its cap), and nothing in stage 1 moves a younger son out of the class. Nobles go from 1.6% to 4.4% of the people in a century (`econ.landowner_share`
+  1–3%) and those beyond the manors' places show as unemployment (0.4% to 3.5%). The elite's surplus sons going down
+  the ladder is the history (R§1, Clark's richer testators); its mechanism is stage 2's free young and class moves.
+  Until then family is a mod (`mods/family_on`).
+- **Cost:** the pass is about 9 ms a simulated year on the generated world. The disease's immune stock reading the
+  ages each month is the larger part (per province and disease); the cohort means of the schedule are a table.
+
 ## Tests
 
 1. **Stable.**

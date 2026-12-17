@@ -3,7 +3,13 @@
 // 06_production.json; a mod can override single keys from its own file.
 // Confidence: [R] read in the research; [S] second hand there; [U] memory, not verified; [calc] derived; h/m/l.
 {
-  "family_enabled": true,              // false: one net growth rate per group as before (PopGrowthRate); nothing saved, nothing moves
+  // Off by default, by measurement (December 2026, four seeds of 100 years, mods/family_on against off): on, the
+  // population path and the family rows are in range, but noble pops grow +26 to +35 per 1,000 a year against the
+  // peasants' +2 (the class factors, with no way down for younger sons until stage 2's free young), so nobles go
+  // from 1.6% to 4.4% of the people in a century (econ.landowner_share 1–3%) and the surplus shows as unemployment
+  // (0.4% to 3.5%). Turn it on with mods/family_on. Off: one net growth rate per group as before (PopGrowthRate);
+  // nothing saved, nothing moves.
+  "family_enabled": false,
 
   // The reference schedule of death rates by age (design §4), England-like: e0 about 37, e20 about 33, from Clark's
   // tables (R§4: infant mortality 0.17, survival to 15 0.69, e20 33) [calc m]. Every rate is × the group's level m.
@@ -22,7 +28,11 @@
   // The squeeze (design §3c), each term a line of the marriage breakdown.
   "family_want_squeeze_max": 0.7,      // the want term ln(standard / WR) is held within ±this: beyond twice or half the standard more or less wealth stops moving marriage (nobles' WR is many times the basket) [calc l, an assumption of this build]
   "family_deaths_free": 0.7,           // death frees holdings: −this × ln(adult deaths / family_adult) (B&DZ's constraint, R§1) [calc l]
-  "family_herding": 2.0,               // + this × (service / 0.45) × (pastoral share − at the start): V&V at half strength (design open question 5) [S l]
+  // + this × (service / 0.45) × (pastoral share − at the start). V&V: +0.15 pastoral share, +0.6–1.2 years (R§2), so
+  // 4–8 years a unit of share, 1.3–2.7 at the north-west's 3 years a unit of squeeze; half strength, as decided (design
+  // open question 5; Bailey finds no rise in female service after 1350): 1.0. (The design's table wrote 2, which is
+  // V&V's middle at full strength.) [S l]
+  "family_herding": 1.0,
   "family_dear_bread": 0.3,            // + this × the year's mean ln(food price) (the short-run check, R§2) [calc l]
   "family_age_min": 14, "family_age_max": 32,
   "family_single_min": 0.005, "family_single_max": 0.40,
@@ -66,5 +76,9 @@
   },
 
   // A culture no regime's rules place (not even by its home's climate) takes this regime.
-  "family_regime_fallback": "northwest"
+  "family_regime_fallback": "northwest",
+
+  // The chronicle notes a marriage boom when a realm's weddings of a year are above this × its mean of the five years
+  // before (design, ledger and chronicle). After 1348–50 marriages doubled or tripled for one to three years (R§2 [U m]).
+  "family_boom": 1.6
 }

@@ -281,9 +281,9 @@ public sealed partial class Simulation
 
     void YearlyUpdate()
     {
+        Run("family", YearlyFamily); // family (Family.cs): ages, marriage, the year's births and deaths (its marriages close with the old year)
         Run("chronicle", YearlyChronicle);
         YearlyPopulation();
-        Run("family", YearlyFamily); // family (Family.cs): ages, marriage, the year's births and deaths
         Run("structures", YearlyStructures);
         Run("prune_characters", PruneCharacters);
     }

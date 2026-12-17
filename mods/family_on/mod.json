@@ -1,0 +1,5 @@
+{
+  "name": "Family on",
+  "version": "1.0",
+  "description": "Turns on family (family_enabled true): ages by five-year cohort, marriage by regime, births and deaths by group in place of the one net rate. Compare a run with and without it."
+}

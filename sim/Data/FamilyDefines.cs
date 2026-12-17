@@ -29,6 +29,8 @@ public sealed partial class Defines
     /// <summary>By religion id (absent: 1): × widows' remarriage; share of the clergy who may marry.</summary>
     public Dictionary<string, double> FamilyWidowRemarriage = new(), FamilyClergyMarry = new();
     /// <summary>The regime of a culture no regime's rules place.</summary>
+    /// <summary>The chronicle's marriage boom: a realm's weddings above this × its mean of the five years before.</summary>
+    public double FamilyBoom = 1.6;
     public string FamilyRegimeFallback = "northwest";
 }
 
@@ -85,6 +87,7 @@ public sealed partial class GameData
         Need(d.FamilyWantMin > 0 && d.FamilyWantMax >= d.FamilyWantMin && d.FamilyWantElasticity >= 0 && d.FamilyWantSqueezeMax >= 0, "want: need 0 < family_want_min <= family_want_max, elasticity and squeeze cap zero or more");
         Need(d.FamilyPlaceMin > 0 && d.FamilyPlaceMax > d.FamilyPlaceMin, "need 0 < family_place_min < family_place_max");
         Need(Math.Abs(d.FamilyStartGrowth) < 0.05, "family_start_growth must be within ±0.05");
+        Need(d.FamilyBoom > 1, "family_boom must be above 1");
         Need(d.FamilyFamineProfile.Length == 4 && d.FamilyFamineProfile.All(x => x >= 0) && d.FamilyFamineProfile.Any(x => x > 0), "family_famine_profile: four weights, zero or more, not all zero");
         Need(d.FamilyNobleFertility > 0 && d.FamilyNobleMortality > 0, "family_noble_fertility and family_noble_mortality must be above zero");
         foreach (var (name, m) in new[] { ("family_widow_remarriage", d.FamilyWidowRemarriage), ("family_clergy_marry", d.FamilyClergyMarry) })
