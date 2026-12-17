@@ -554,7 +554,7 @@ public sealed partial class Simulation
                 if (co.Hired >= 0) { Mu.Stats.ContractDaysSum += State.Day - co.Hired; Mu.Stats.ContractsEnded++; }
                 CompanyEnds(co); // the ledger (MoneyLedgerBooks.cs): the men scatter with the purse into their market; off, booked as before
                 Mu.Companies.Remove(co);
-                if (Ch(co.Captain) is { Alive: true } cap) cap.Country = a.Owner;
+                if (Ch(co.Captain) is { Alive: true } cap) { cap.Country = a.Owner; CharacterCountrySet(cap); }
                 MusterVersion++;
             }
         }
@@ -630,7 +630,6 @@ public sealed partial class Simulation
         var cm = CM(c);
         bool war = AtWarAny(c);
         cm.WarDays = war ? cm.WarDays + 30 : Math.Max(0, cm.WarDays - 15);
-        var mine = Mu.Companies.Where(x => x.Employer == c).OrderBy(x => x.Id).ToList();
         if (war)
         {
             double budget = AiMilitaryBudget(country);
@@ -657,6 +656,7 @@ public sealed partial class Simulation
         else
         {
             // In peace: keep what the budget and the administration can carry; release the rest (dearest first).
+            var mine = Mu.Companies.Where(x => x.Employer == c).OrderBy(x => x.Id).ToList();
             double allowance = StandingAllowance(c), kept = 0;
             foreach (var co in mine.OrderBy(x => x.Price).ThenBy(x => x.Id))
             {
@@ -677,6 +677,9 @@ public sealed partial class Simulation
             }
         }
         // Free companies laying waste our land: buy them off when the damage is bad and the treasury can bear it.
+        // (Most realms have none: the list is copied, for the commands below to change it, only when one is there.)
+        if (!Mu.Companies.Exists(co => co.Employer < 0 && co.Location >= 0 && State.Provinces[co.Location].Owner == c
+                                       && State.Provinces[co.Location].Devastation >= AMR.AiBuyOffDevastation)) return;
         foreach (var co in Mu.Companies.ToList())
         {
             if (co.Employer >= 0 || co.Location < 0 || State.Provinces[co.Location].Owner != c) continue;

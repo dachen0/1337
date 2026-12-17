@@ -78,6 +78,7 @@ public sealed partial class Simulation
         };
         a.Morale = MaxMorale(a) * moraleFraction;
         State.Armies.Add(a);
+        ArmyListChanged();
         ArmiesChanged();
         return a;
     }
@@ -86,6 +87,7 @@ public sealed partial class Simulation
     {
         a.Removed = true;
         State.Armies.Remove(a);
+        ArmyListChanged();
         ArmiesChanged();
     }
 
@@ -98,6 +100,7 @@ public sealed partial class Simulation
             {
                 a.Removed = true;
                 State.Armies.RemoveAt(i);
+                ArmyListChanged();
                 ArmiesChanged();
             }
         }
@@ -170,7 +173,9 @@ public sealed partial class Simulation
     /// Returns provinces in order of distance. Use <see cref="Distance"/> and <see cref="PathFromSearch"/>
     /// on the result before starting another search.
     /// </summary>
-    public List<int> Search(int country, int from, double maxDays, bool ignoreAccess = false)
+    /// <param name="until">If given, the search stops at the first province reached for which it holds (the last in
+    /// the list): the provinces before it are those the whole search would list first, in the same order.</param>
+    public List<int> Search(int country, int from, double maxDays, bool ignoreAccess = false, Func<int, bool>? until = null)
     {
         PfBegin();
         var reached = new List<int>();
@@ -181,6 +186,7 @@ public sealed partial class Simulation
             if (pfDone[cur] == pfGen) continue;
             pfDone[cur] = pfGen;
             reached.Add(cur);
+            if (until != null && until(cur)) { pfQueue.Clear(); break; }
             var pd = Map.Provinces[cur];
             for (int k = 0; k < pd.Neighbors.Length; k++)
             {
