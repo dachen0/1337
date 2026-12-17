@@ -168,7 +168,7 @@ touched; they move with the machine's load, so read them as sizes, not measureme
 
 | Commit | What | Where the time was (globe, s over 3 years) |
 |---|---|---|
-| 89fa985 | Ships' sailings: last month's sea flows indexed by port (`SeaFlowIndex`), built once when the markets record a new month (`FlowsVersion`, one line in Markets.cs) | `SeaThreat → SailedLinks`: 6.8 → 0.2. On `main` since the merge the sailings are rebuilt daily (disease by road), so this now saves more |
+| 89fa985 | Ships' sailings: last month's sea flows indexed by port (`SeaFlowIndex`), built once when the markets record a new month (`FlowsVersion`, one line in Markets.cs) | `SeaThreat → SailedLinks`: 6.8 → 0.2. On `main` since the sailings' cache was keyed by the day (so that a loaded game picks the same links) it is 28.3 s of 138 in two years, a fifth of the run; with the index 0.5 s (below) |
 | fb1f39e | Lenders: what every bank has lent, from one walk over the crowns' loans instead of one walk per bank | `LendersOf`: 7.0 → 3.5 |
 | 954388a | Neighbours and wars: the 1,530 × 1,530 matrices kept, only the cells set last time cleared | `EnsureNeighbours` 0.9 → 0.1; gen-2 collections fewer |
 | bfc8eda | Deterministic parallel passes (`Parallelism.cs`): each province's share of its realm's food (`EnsureRealmPool`) and every realm's value for the day (`Greatness`) | 1.9 → 0.2 and 1.6 → 0.3 |
@@ -184,30 +184,73 @@ touched; they move with the machine's load, so read them as sizes, not measureme
 | 0391597 | Armies by owner: an index (`ArmiesOwnedBy`) for `ArmiesOf` and `FieldStrength` | `Recruit`'s list 0.6 → 0.15 |
 | e9ebcfa | Realm cache: lists only where there is something to list | `EnsureRealmCache` 1.3 → smaller |
 | 0e2ab9c | Save and load through file streams (`SaveGame.Save`, `SaveGame.LoadFile`; the game and the CLI use the latter) | save: no 260 MB string in memory |
+| 2fe2ec1 | Lenders: a bankers' loan finds its banks by province, not by trying every bank; the offers' list sized (Finance.cs) | with W1 on, the AI 12.1 → 10.9 s a year; off, within noise |
+| 6439e0c | Test only: the globe saved in mid-July and loaded goes on identically (slow test) | – |
 
 Edits to files others own, each small and local: `Markets.cs` (one line: `FlowsVersion++`), `DiseaseSailing.cs` (the
-sea-flow index), `Finance.cs` (`BanksOutstanding`; labels only for a breakdown; the forced lenders' names only when
-shown), `Diplomacy.cs` (one line: the search's `until`), `tools/Cli/Program.cs` (timings under `--profile`, the
-`--profile-groups` option, `LoadFile`), `game/src/Main.cs` (one line: `LoadFile`).
+sea-flow index), `Finance.cs` (`BanksOutstanding` and its banks by province; labels only for a breakdown; the forced
+lenders' names only when shown; the offers' list sized), `Diplomacy.cs` (one line: the search's `until`),
+`SaveGame.cs` (streams; `LoadFile`), `tools/Cli/Program.cs` (timings under `--profile`, the `--profile-groups` option,
+`LoadFile`), `game/src/Main.cs` (one line: `LoadFile`), `sim.tests/GlobeTests.cs` (one slow test added).
 
 ### Same results
 
-| Run | before (a854036) | this branch before the merge | `main` at c8e549c | this branch merged with it |
+| Run | before (a854036) | this branch before the merge | `main` at c069018 (and c8e549c) | this branch merged with it |
 |---|---|---|---|---|
+| new game, seed 1: generated / earth / globe | | | `042F3ECF…` / `B3D69BB5…` / `0262707C…` | the same |
 | generated, 25 years, seed 4 | `620CBCA1EDC4C9C8` | `620CBCA1EDC4C9C8` | `07C625D9AD814890` | `07C625D9AD814890` |
 | generated, 100 years, seed 1 | `EC04D6FA7B89FBF8` | `EC04D6FA7B89FBF8` | `25C14F33ECE65A14` | `25C14F33ECE65A14` |
 | earth, 12 years, seed 2 | `F8366C791D9BBF8E` | `F8366C791D9BBF8E` | `964AE8B8C71514A5` | `964AE8B8C71514A5` |
 | globe, 5 years, seed 1 | `FCBD0BD7EE399EBD` | `FCBD0BD7EE399EBD` | `5BB46D1E1E8E08E7` | `5BB46D1E1E8E08E7` |
 | globe, 5 years, seed 2 | `69335F1370610B6C` | `69335F1370610B6C` | `19A655B464B05CFD` | `19A655B464B05CFD` |
 
-`main` moved while the work was done (disease travels the roads, on by default; save format 15), so the hashes after
-the merge are compared with `main`'s own. A save after three years on the globe loads back with the state hash
+`main` moved while the work was done (disease travels the roads, on by default; save format 15; wealth W1, off), so
+the hashes after the merge are compared with `main`'s own, built from the same tree and run side by side; c069018 and
+c8e549c give the same hashes for these runs (W1 is off). `validate` on the merged tree prints the start hashes `main` gives: generated `A4E1F8BC5A5590F5`, Earth
+`98B835A33139289D`, globe `6BD59B17B92E0675`. A save after three years on the globe loads back with the state hash
 unchanged, and the stream writer's file is byte for byte the old one.
 
-### After: side by side with `main` (c8e549c)
+### After: side by side with `main`
 
-The two builds ran at the same time on the same machine, which other agents loaded heavily that hour (load average
-about 45 on 32 cores), so all times are about three times what an idle machine gives; the ratios hold.
+**The globe, five years with the invariant checks, on the final tree** (`main` c069018 against this branch at its last
+commit, run side by side at a load average of about 20, while the test suite ran; profiler on):
+
+| | `main` | after | |
+|---|---:|---:|---:|
+| Seconds per simulated year | **31.7** | **19.8** | 1.60× |
+| &nbsp;&nbsp;of which `--check`'s monthly invariants | 2.4 | 2.2 | |
+| &nbsp;&nbsp;the AI | 14.7 | 5.9 | 2.5× |
+| &nbsp;&nbsp;campaigning | 2.0 | 1.2 | |
+| &nbsp;&nbsp;the yearly structures | 1.2 | 0.6 | |
+| &nbsp;&nbsp;disease | 0.6 | 0.4 | |
+| &nbsp;&nbsp;markets, wages, economy, population, harvest (others' monthly passes) | 3.5 | 3.5 | |
+| New game set up | 46.3 s | 24.8 s | 1.87× |
+| Allocated a year | 5.49 GB | 3.99 GB | |
+| Gen-2 collections in five years | 60 | 32 | |
+| State hash | `5BB46D1E1E8E08E7` | `5BB46D1E1E8E08E7` | |
+
+Without the checks the globe's year is about 29.3 s on `main` and 17.6 s after, at that load.
+
+**The globe's seconds per simulated year, on the merged tree** (`main` c069018 against this branch merged with it,
+the same five-year runs that gave the hashes above, run at the same time; no profiler):
+
+| | `main` | after | |
+|---|---:|---:|---:|
+| Globe, 5 years, seed 1 | 334.5 s (66.9 s a year) | 218.8 s (43.8 s a year) | 1.53× |
+| Globe, 5 years, seed 2 | 344.6 s (68.9 s a year) | 227.3 s (45.5 s a year) | 1.52× |
+| Earth, 12 years, seed 2 | 151.7 s | 158.4 s | 0.96× |
+| Generated, 25 years, seed 4 | 153.6 s | 163.2 s | 0.94× |
+| Generated, 100 years, seed 1 | 637.5 s | 639.7 s | 1.00× |
+
+Sixteen runs at once on a machine other agents already loaded (load average 60 to 70 on 32 cores): every time is
+two to three times an idle machine's; the ratio is what carries over. At that ratio the 28.6 s a year the known-world
+agent measured on `main` after disease by road is about 19 s after this work, and the 23.0 s measured here on
+a854036 on a quieter machine became 15.4 s (section 1's runs, below).
+On the smaller worlds the two are level under this load: their gains are small (the indexes matter where there are
+many countries and characters), and the two parallel passes lose what they gain when every core is taken. With less
+load the smaller worlds gain (below: Earth 1.23×, generated 1.07×).
+
+The same comparison with the profiler, three years, an hour earlier (load average about 45), `main` at c8e549c:
 
 | | `main` | after | |
 |---|---:|---:|---:|
@@ -235,7 +278,7 @@ By system, the globe (seconds a year with the profiler, the loaded hour; divide 
 | &nbsp;&nbsp;ai.war | 4.79 | 3.10 |
 | &nbsp;&nbsp;ai.operational | 3.20 | 2.75 |
 | &nbsp;&nbsp;ai.peace | 1.69 | 0.62 |
-| &nbsp;&nbsp;quarantine (the ports' sailings, rebuilt daily on `main` since disease by road), wages, founding: untimed on `main` | about 14.5 | 0.5 |
+| &nbsp;&nbsp;quarantine (the ports' sailings, rebuilt at every ask on `main` since their cache is keyed by the day), wages, founding: untimed on `main` | about 14.5 | 0.5 |
 | events (daily) | 5.23 | 5.01 |
 | campaign (daily) | 4.10 | 3.43 |
 | yearly_population (structures) | 2.65 | 1.22 |
@@ -250,9 +293,57 @@ little). Earth: 762 → 613 MB a year. Generated: 355 → 313 MB a year.
 
 **Loading and saving** (the globe, the loaded hour): the world's data 5.5 / 4.9 s; a save after three years
 (136 MB) 2.0 → 1.7 s, and without the whole text in memory first; loading it back 3.1 → 3.1 s (the parser's time, the
-string's 270 MB no longer allocated). `--check` (the invariants, monthly): measured with the final 5-year run below.
+string's 270 MB no longer allocated). `--check` (the invariants, monthly): 11.2 s in five years on the globe (11.8 on `main`), about 2.2 s a year, all
+clean.
 
-**Threads** (`P1337_THREADS`, the globe 2 years seed 1, one run after another): see "Thread scaling" below.
+**Threads** (`P1337_THREADS`, the globe 2 years seed 1, the build of bfe60e7, one run after another, load average
+about 40):
+
+| Threads | simulated 2 years in | new game set up in | state hash |
+|---:|---:|---:|---|
+| 1 | 59.1 s | 40.3 s | `A2A685AE4975D7AF` |
+| 8 | 56.3 s | 44.0 s | `A2A685AE4975D7AF` |
+| 32 | 45.3 s | 45.8 s | `A2A685AE4975D7AF` |
+
+The same hash at every count. The parallel part is small (each province's share of its realm's food, every realm's
+value for the day: about 1.2 s of a year on one core, idle), so most of the gain is from work not done, which a
+single thread keeps; the spread between these runs, made one after another under a load that moved, is larger than
+the threads explain. The rest of a day is sequential by design (the AI's decisions read what the previous country did
+the same day; see "Changes that would change results").
+
+### Disease by ship and by road on `main` (c069018): where the new cost is
+
+The globe went from about 20 to about 28.6 s a simulated year on `main` when disease learnt the roads (3b71677). A
+sampled profile of `main` and of this branch merged with it, the globe 2 years seed 1, run side by side (seconds of
+the main thread over the two years, a loaded machine):
+
+| | `main` | merged |
+|---|---:|---:|
+| Everything under `Simulation.Tick` | 138.0 | 105.7 |
+| `Ai.AiConsiderQuarantine → SeaThreat → ShipLinks → SailedLinks` | **28.3** | 0.54 |
+| &nbsp;&nbsp;of which `SailedLinks`' own loop (every flow of the month, for each port asked) | 27.9 | 0.04 |
+| Disease by road: `SendTravellers → RoadsThisMonth` (monthly rebuild of the routes) | 0.53 | 0.83 |
+| &nbsp;&nbsp;`EnsureTownTree`, `EnsureCrossings` (once per market network) | 0.10 | 0.21 |
+| The rest of disease's day (`DailyDisease`: outbreaks, spread) | 1.16 | 1.06 |
+
+The new cost is not the roads: it is the ships. `SeaThreat` (the AI's quarantine, monthly per coastal country) asks
+`ShipLinks` for each of the country's coastal provinces; since the fix that keys that cache by the day (`FlowsStamp()
+* 1000003 + State.Day`, so that a game and its loaded copy agree) each ask rebuilds `SailedLinks`, which scanned every
+flow of the month to find the few at that port. This branch's `SeaFlowIndex` (89fa985, in `DiseaseSailing.cs`, merged
+cleanly with the day-keyed cache) makes that scan a lookup: the index is derived, never saved, and keyed on
+`FlowsVersion` (bumped by the markets when they clear the month's flows), the flow list's identity and length and the
+network's links, so a loaded game builds it afresh from the same flows; the slow globe test
+`GlobeSaveAndLoadContinuesIdentically` checks a save in mid-July continues identically. Disease by road itself costs
+about 0.25 s a year (loaded; about 0.1 idle): its routes are rebuilt once a month, 35 ms each, a third of it growing
+the lists of `At`.
+
+For the disease author (`Disease*.cs`, not changed further here):
+- `RoadsThisMonth` is keyed on `FlowsStamp()`, a hash of the flows' count and eight sampled flows: two months whose
+  samples agree would keep last month's roads. `FlowsVersion` with the list's identity and length (as `SeaFlowIndex`)
+  is exact and costs nothing; it starts again at each load, when the cache is empty anyway.
+- `SeaThreat` needs only which ports lie within `maxDays`, not the day's coasting weights; a monthly set of
+  reachable ports per port (keyed as above) would take it off the daily key altogether (now 0.27 s a year).
+- `RoadsThisMonth` could presize `At` (two passes, as the index) to save a third of its 35 ms a month.
 
 ### Measured, and left in files others own
 
@@ -260,11 +351,12 @@ Each with what it costs now on the globe (an idle machine's seconds a year, from
 what the change would be. None needs results to change.
 
 - **Lenders, still a walk over all crowns per strength asked** (`Finance.cs`, W1). `LendersOf` now walks every
-  country's loans once per call (`BanksOutstanding`) instead of once per bank; a timer counts 33,000 calls a year and
-  0.45 s in them, 0.59 s with the rest of `CreditAvailable`. A version stamp bumped at the five places a loan to a bank
-  changes (`AddToAccount`, the repayment and its removal, the default's clear in Finance.cs; the re-coinage's scaling
-  in MoneyCoinage.cs) would make it a lookup: −0.45 s a year (3%). Not done here because a sixth write site added later
-  without the stamp would change results silently.
+  country's loans once per call (`BanksOutstanding`) instead of once per bank, and finds a loan's bank by its province;
+  but it is still a walk over every crown's loans, 33,000 times a year (W1 off; several times that with it on). A
+  version stamp bumped at the five places a loan to a bank changes (`AddToAccount`, the repayment and its removal, the
+  default's clear in Finance.cs; the re-coinage's scaling in MoneyCoinage.cs) would make it a lookup. Not done here
+  because a sixth write site added later without the stamp would change results silently; the owner of the loans can
+  keep it.
 - **Credit offers built in full to sum the available credit** (`CreditOffers`, Finance.cs). Ten `CreditOffer`s, ten
   `Breakdown`s with their lists, the lenders' names and refusal sentences, for every strength asked. A `texts: false`
   path used only by `CreditAvailable` (no names, a shared empty breakdown, a fixed refusal marker): about −0.1 s a year.
@@ -292,6 +384,44 @@ what the change would be. None needs results to change.
   `IsDistantCadet`, which builds a set of the head's ancestors per call), `LearnLanguages` (a sorted dictionary per
   character per year) and `Inbreeding` (`Paths`) are what is left, 8 s together; all in files of mine
   (Characters.cs, PersonsKnowledge.cs) and left for want of time, not of a way.
+
+### Changes that would change results (not made)
+
+Prototyped behind a switch in a throwaway build (the globe 2 years seed 1, profiler, the three runs side by side,
+seconds a year on a loaded machine; the plain run's hash `A2A685AE4975D7AF`):
+
+| Change | Hash | Whole year | Where |
+|---|---|---:|---|
+| none | `A2A685AE4975D7AF` | 41.15 | |
+| A country's strength kept for the month, not the day (the realms' values still daily) | `98D40B79AB00280E` | 42.40 | AI diplomacy 2.15 → 1.83 s a year; the rest is another game's wars. Nothing to gain: strength reads armies that move daily, and most asks are already the day's cache |
+| The tribal polities' AI month every third month unless at war (section 3) | `FAE48CD5DE796430` | 39.35 | tribal `ai.strategic` 1.76 → 0.76 s a year (calls 9,750 → 3,270 a year); −4% of the year, about half of it noise |
+
+Not prototyped:
+- **The AI's month in parallel.** Each country's strategic month (`Ai.Strategic`, 4.3 of 16.4 s a year on one core,
+  idle: realms 3.0, tribal 0.9, the placeholders 0.23) computed from the morning's state on its own thread, the
+  commands applied afterwards in id order. Today each country reads what the countries before it decided that day
+  (an alliance made, a war declared, a bank's capital lent), and all draw from one random stream, so the results
+  change by design; it needs a random stream per country and decisions written as commands. On eight cores perhaps
+  −3.5 s a year (−20%): the largest item left.
+- **Monthly passes in parallel with partial sums.** Where a loop accumulates as it goes (the markets' totals, the
+  wages' divisions, population's month), chunks summed separately and then added change the last bits of the sums.
+  About 1.6 s a year on one core; on eight perhaps −1.3 s (−8%). Where each item can write its own slot first and be
+  summed afterwards in order, the same gain is exact (see "Measured, and left").
+
+### Wealth W1 (off by default): a note
+
+The globe 2 years seed 1 with `--mods wealth_bands_on`, side by side with it off (the merged tree before the last
+commit, profiler, loaded): 46.9 → 58.2 s a year (+24%), allocation 3.3 → 3.7 GB a year. A sampled profile with it on
+(one year, 58.5 s under `Tick`): the pass itself (`MonthlyWealth`, 1.55 s: its clearing 0.98), the crowns' and lords'
+pay through the bands (`CrownIncomeWithDues` 1.8, `BandsPay` 1.0, `CrownDuesFromBands` 0.87, `LordHalfYearBands`
+0.42), and above all the lenders: `CreditOffers` 8.4 s (14%), of which `BanksOutstanding` 6.1 s (10%), asked by the
+army budget (`AiMilitaryBudget → CreditAvailable`, 4.5 s) and the best offer (`AiDuties`, `ConsiderWar`,
+`InFinancialStraits`). `BanksOutstanding` tried every bank for every bankers' loan; finding the banks by province
+makes it one step per loan, the same sums in the same order. Measured after it, side by side on a quieter machine
+(load about 25): with W1 on, 32.5 → 31.7 s a year (the AI 12.1 → 10.9; hash `C68CEEA1030425B8` both); with W1 off,
+25.6 → 25.2 (noise; `A2A685AE4975D7AF` both). The sampled profile overstated the walk: W1 now costs about a quarter
+more than off (31.7 against 25.2), of which the AI's asks for credit are still the largest part (`CreditOffers` builds
+every bank's offer with its name, for a sum: the `texts: false` path under "Measured, and left").
 
 ## 3. The thin peoples as polities: what each decides, and at what cost (a proposal, nothing built)
 
