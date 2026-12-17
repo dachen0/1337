@@ -17,9 +17,9 @@ public partial class TradeLayer : Node2D
     Simulation? seenSim;
 
     const int MaxLines = 220;
-    static readonly Color Road = new(0.45f, 0.28f, 0.13f, 0.85f);
-    static readonly Color River = new(0.16f, 0.50f, 0.52f, 0.85f);
-    static readonly Color Sea = new(0.16f, 0.30f, 0.62f, 0.80f);
+    internal static readonly Color Road = new(0.45f, 0.28f, 0.13f, 0.85f);
+    internal static readonly Color River = new(0.16f, 0.50f, 0.52f, 0.85f);
+    internal static readonly Color Sea = new(0.16f, 0.30f, 0.62f, 0.80f);
     static readonly Color Ink = new(0.14f, 0.11f, 0.09f, 0.85f); // one good's trade over its price colours
 
     public override void _Process(double delta)

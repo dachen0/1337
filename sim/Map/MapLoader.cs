@@ -39,8 +39,9 @@ public static class MapLoader
         map.Provinces = defs.ToArray();
 
         var bytes = src.ReadBytes("map/provinces.png");
-        map.Hash = Fnv64(bytes).ToString("x16");
+        map.FileHash = Fnv64(bytes).ToString("x16");
         var img = Png.Decode(bytes);
+        map.Hash = ContentHash(img.Width, img.Height, img.Channels, img.Pixels);
         if (img.Channels < 3) { errors.Add("map/provinces.png must be an RGB image"); return map; }
         int w = img.Width, h = img.Height, ch = img.Channels;
         map.Width = w; map.Height = h;
@@ -190,6 +191,24 @@ public static class MapLoader
             pd.CenterX = best[id] % w;
             pd.CenterY = best[id] / w;
         }
+    }
+
+    /// <summary>The bitmap's identity (<see cref="MapData.Hash"/>): FNV-1a over width, height, channels and the
+    /// decoded pixels. The same picture gives the same hash however the file was compressed or re-saved.</summary>
+    public static string ContentHash(int width, int height, int channels, byte[] pixels)
+    {
+        ulong hash = 14695981039346656037UL;
+        void Mix(int v) { for (int i = 0; i < 4; i++) { hash ^= (byte)(v >> (8 * i)); hash *= 1099511628211UL; } }
+        Mix(width); Mix(height); Mix(channels);
+        foreach (var b in pixels) { hash ^= b; hash *= 1099511628211UL; }
+        return hash.ToString("x16");
+    }
+
+    /// <summary>Both identities of a provinces.png: its content hash and the older hash of the file's bytes.</summary>
+    public static (string Content, string File) Hashes(byte[] png)
+    {
+        var img = Png.Decode(png);
+        return (ContentHash(img.Width, img.Height, img.Channels, img.Pixels), Fnv64(png).ToString("x16"));
     }
 
     public static ulong Fnv64(byte[] data)

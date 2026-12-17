@@ -1,0 +1,4 @@
+// The court (docs/design/court.md; sim/Systems/Commitments.cs). Merged after 04_climate.json.
+{
+  "court_commitments": false   // true: holders' conditions on a peace, envoys' mandates, delivery at the first collection
+}

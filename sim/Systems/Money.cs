@@ -373,10 +373,10 @@ public sealed partial class Simulation
     }
 
     /// <summary>
-    /// The share of a province's land in villeinage, which pays in labour, not coin. The wages system (docs/design/
-    /// wages.md §4) keeps it per province; until it is merged there is none.
+    /// The share of a province's land in villeinage, which pays in labour, not coin: the wages system's
+    /// (Wages.cs, docs/design/wages.md §4), 0 while wages are off.
     /// </summary>
-    double MoneySerfdom(int p) => 0;
+    double MoneySerfdom(int p) => Serfdom(p);
 
     /// <summary>Per realm: the markets it has output in, its share of each market's output, and its output and revenue weights.</summary>
     void ReckonRealms()

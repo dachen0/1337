@@ -1,0 +1,21 @@
+// INNER_ASIA gazetteer for 1 January 1337 (the eastern Chagatai lands and the Tarim east of 75 E, Mongolia and the Yuan's steppe, Tibet, the Kokonor and Kham, Ladakh and Baltistan, Siberia east of 75 E). Schema: docs/design/earth.md, with the stage-2 fields of docs/design/orders.md and docs/design/bureaucracy.md.
+// Written from general historical knowledge and cited reference works; see NOTES.md. Approximate or unverified facts are marked in notes as 'guess' or '[U]'.
+// Religions. sunni, buddhist, church_of_the_east, catholic, ismaili_nizari and tengri as the south region; uralic_pagan as the east region.
+[
+  {"id": "sunni", "name": "Sunni Islam", "group": "muslim", "color": "#2e8b57"},
+  {"id": "ismaili_nizari", "name": "Nizari Ismailism", "group": "muslim", "color": "#286838"},
+  {"id": "church_of_the_east", "name": "Church of the East", "group": "christian", "color": "#7c5a96"},
+  {"id": "catholic", "name": "Catholic", "group": "christian", "color": "#3a4ac0"},
+  {"id": "buddhist", "name": "Buddhist", "group": "dharmic", "color": "#e0a020"},
+  {"id": "sakya", "name": "Sakya Buddhism", "group": "dharmic", "color": "#d8902a"},
+  {"id": "kagyu", "name": "Kagyu Buddhism (Karma, Drigung, Phagdru, Taklung, Tshal, Drukpa)", "group": "dharmic", "color": "#e8b040"},
+  {"id": "nyingma", "name": "Nyingma Buddhism", "group": "dharmic", "color": "#c8a038"},
+  {"id": "kadam", "name": "Kadam Buddhism", "group": "dharmic", "color": "#f0c860"},
+  {"id": "jonang", "name": "Jonang Buddhism", "group": "dharmic", "color": "#d0a850"},
+  {"id": "bon", "name": "Bon", "group": "bon", "color": "#4a6a9a"},
+  {"id": "tengri", "name": "Mongol and Turkic shamanism", "group": "pagan", "color": "#8a7a5a"},
+  {"id": "uralic_pagan", "name": "Finnic and Ugric paganism", "group": "pagan", "color": "#6f8f6f"},
+  {"id": "siberian_shamanism", "name": "Tungus, Yukaghir and Yeniseian shamanism", "group": "pagan", "color": "#7a6a4a"},
+  {"id": "tani_traditional", "name": "Tani (Lhoba) traditional religion", "group": "pagan", "color": "#6a7a4a"},
+  {"id": "chinese_folk", "name": "Chinese popular religion and Daoism", "group": "chinese", "color": "#c05050"}
+]

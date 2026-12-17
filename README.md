@@ -52,6 +52,7 @@ directly with `--world=earth`. A saved game reloads the world it was played on.
 | 1–5, +/- | Game speed (5 runs as fast as the machine allows) |
 | F1–F8 | Map modes: political, terrain, population, culture, religion, goods, economy, diplomacy |
 | Home | Jump to your capital |
+| B | The realm's business: peace offers, calls to arms and other questions put to you, with reasons and what each answer does |
 | Esc | Close dialog, clear selection, open the game menu |
 | ` (backquote) | Debug console: `help` lists commands (`tick`, `money`, `own`, `play`, `observe`, `find`, `info`, `hash`, `events`, ...). They bypass the rules. |
 
@@ -185,11 +186,36 @@ fleets carry armies across water in season, command sea zones, blockade ports, r
   battle, sea supply and blockade, raids, piracy, and the AI. Set `"sea_enabled": false` to play without fleets
   exactly as before (no sea state is saved; armies cross water only at the map's straits).
 
+**Climate over time** (`climate_enabled`, docs/design/climate_change.md). Each game draws its own climate history from
+seeded random processes: cold decades over regions of 1,000–3,000 km, a slow wander, wet and dry patterns that set
+neighbouring regions against each other, a monsoon index that feeds the rivers' floods, and volcanic eruptions whose
+dust veils cool the next summers (most towards the poles). No dates appear in code or data. The harvest's weather is
+the province's own plus the region's year; campaign winters follow the year's winter.
+
+- Defines in `common/defines/04_climate.json`, with sources: the processes' sizes, persistences and correlation
+  lengths (`climate_decade_sd`, `climate_wet_km`, `climate_seesaw`, ...), eruptions (`climate_eruptions_per_century`,
+  `climate_eruption_tail`, `climate_eruption_cooling`, `climate_eruption_decay`), how yields answer (`climate_yield_cold`
+  where the season is short, `climate_yield_dry` where rain is scant, `climate_yield_wet` where summers are cool,
+  `climate_yield_flood` for irrigated valleys), and what the chronicle records (`climate_failed_yield`,
+  `climate_frost`, `climate_veil_notable`). Set `"climate_enabled": false` for a fixed climate exactly as before.
+- Without `map/geography.json` only latitude is known: the cold term grows towards the poles, and there is no
+  drought, rot or flood term.
+- `climate --years 400 --seeds 1,2,3` (CLI) prints the climate a game on each seed would have.
+
 The data is JSON with comments and trailing commas allowed. Keys are `snake_case`, and **unknown keys are errors**, so
 typos fail loudly. Modifier names are checked against the list in `sim/Data/Defs.cs` (`ModKeys`): `tax_efficiency`,
 `production_efficiency`, `manpower`, `pop_growth`, `pop_capacity`, `satisfaction`, `assimilation`, `conversion`,
 `fort_level`, `defence`, `army_morale`, `army_maintenance`, `combat_ability`, `siege_ability`, `build_cost`.
 Check a mod with `validate --mods my_mod`, which lists every problem with the file it came from.
+
+### The realm's business
+
+Questions put to the player (a peace offer, a call to arms, a loan the lender will not renew, lands fallen to the
+crown) and the alerts under the top bar are **code, not content**: each kind of business is a C# handler registered in
+`sim/Systems/Business.cs`, whose answers run the game's ordinary commands and whose reasons are the deciding system's
+own breakdown. There are no event files, and a mod cannot add kinds of business or alerts; it changes them only through
+the rates and rules the systems read (defines, traits' personality, lenders, realm rules). The player's pause rules
+and delegations are settings and save data, not mod data. See docs/design/business.md.
 
 ### Characters
 

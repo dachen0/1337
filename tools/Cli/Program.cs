@@ -26,8 +26,16 @@ try
         "geogen" => GeoGenCommand.Run(opts, root, dataDir),
         "earthgen" => EarthGenCommand.Run(args, opts, root),
         "markets" => MarketsReport.Command(opts, LoadData),
+        "assemblies" => AssembliesReport.Command(opts, LoadData),
+        "finance-probe" => FinanceProbe.Run(opts, LoadData),
+        "climate" => ClimateReport.Command(opts, LoadData),
         "realm" => RealmReport.Command(opts, LoadData),
         "money" => MoneyReport.Command(opts, LoadData),
+        "frontiers" => FrontierReport.Command(opts, LoadData, root),
+        "counsel" => CounselReport.Command(opts, LoadData),
+        "court" => CourtReport.Command(opts, LoadData),
+        "prospects" => ProspectReport.Command(opts, LoadData),
+        "wages" => WagesReport.Command(opts, LoadData), // wages: the arc after the plague (WagesReport.cs)
         _ => Help(),
     };
 }
@@ -48,7 +56,7 @@ int Help()
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
                    [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province] [--harvest] [--cull 0.4] [--sea]
-                   [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv]
+                   [--popaccount [file.csv]] [--foodaccount [file.csv]] [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
@@ -57,9 +65,16 @@ int Help()
                    --disease prints epidemic statistics; --outbreak starts one on the first day.
                    --harvest adds harvest, food price and famine statistics per decade;
                    --cull 0.4 removes that share of every pop at the start (a plague-sized fall).
+                   --popaccount [file.csv] prints the population account per decade (natural increase, deaths by
+                   each disease, hunger, war, unemployment, migration) and writes it by region, terrain, town or
+                   countryside and realm to the file; --foodaccount [file.csv] adds food grown, eaten, spoiled and
+                   moved, want, famine, price and the nearest food to spare, by region and year.
                    --check runs Simulation.CheckInvariants every month and fails if the state is inconsistent.
                    --chronicle file.md [--country TAG] writes the annals of the world (or of one realm).
                    --markets prints trade, customs and price spread across markets every year.
+                   --business routes every kind of business of AI realms through the queue (Business.cs);
+                   --play TAG makes that realm the player's, whose business lapses unanswered (or, with
+                   --delegate, is left to the fitting officer); both print what the business did.
                    --sea prints ports' shipping, fleets, crossings, naval battles, storms and raids each decade.
 
           campaign-probe
@@ -79,6 +94,21 @@ int Help()
 
           markets  [--years 0] [--seed 1] [--market <town id or name>] [--probe embargo]: one market in full after a run
                    (prices with their reasons, links, flows); --probe embargo runs the wool-embargo experiment.
+          wages    [--years 110] [--seed 1] [--kill 0.4 --at 1347]: the arc after the plague for a feudal and a household
+                   realm (real income, rent a holding, lords' income, output a head, people at 0/10/25/50/100 years).
+
+          assemblies [--years 30] [--seed 1] [--country TAG] [--save file.json]: sittings, grants, refusals and depth by realm
+                   type each decade; the deepest and most withered assemblies; a session for a war in full (answers, reasons,
+                   petitions, who paid); --save: the country played, asking at war, saved with the estates' petitions waiting.
+          finance-probe [--seed 1] [--play TAG] [--years 20]: crowns' budgets at the start, the AI's armies over the
+                   first year, and with --play a passive player's debts, arrears and army over the years.
+          climate  [--years 400] [--seeds 1,2,3] [--lat-min 40] [--lat-max 60] [--verbose]: the climate a game on each seed
+                   would have (docs/design/climate_change.md): a latitude band's temperature by decade, cold spells,
+                   eruptions, floods, and the patterns' correlation with distance.
+
+          prospects [--years 100] [--seeds 1,2,3,4] [--sweep 5] [--csv dir] [--examples 2]: the shadow log of conquest
+                   prospects beside the AI's war targets (docs/design/conquest_shadow.md): ranking, forecast against
+                   outcome, misses.
 
           money    [--years 100] [--seed 1] [--scenario closed|nomines|west] [--every 10] [--market <town>]
                    Price levels (world, western and eastern thirds), coin, mines, bullion in and out, velocity.
@@ -163,6 +193,7 @@ int Run()
     var data = LoadData();
     int years = Int("years", 50);
     var sim = Simulation.NewGame(data, (ulong)Int("seed", 1));
+    BusinessReport.Setup(sim, opts);
     var stats = opts.TryGetValue("stats", out var statsPath) ? new StringBuilder("year,alive,wars,armies,men,largest,largest_provinces,total_treasury,total_income,total_output,population,unemployed,unemployment_rate\n") : null;
     var profile = new Dictionary<string, (double Total, double Max, int Count)>();
     var diseaseStats = opts.ContainsKey("disease") ? new DiseaseStats(sim) : null;
@@ -205,6 +236,8 @@ int Run()
     var harvest = opts.ContainsKey("harvest") ? new HarvestReport(sim) { Verbose = opts.ContainsKey("harvest-verbose") } : null;
     var markets = opts.ContainsKey("markets") ? new MarketsReport(sim) : null;
     var sea = opts.ContainsKey("sea") ? new SeaReport(sim) : null;
+    var popAccount = opts.ContainsKey("popaccount") || opts.ContainsKey("foodaccount")
+        ? new PopAccountReport(sim, FileOpt("popaccount"), FileOpt("foodaccount"), opts.ContainsKey("foodaccount")) : null;
     harvest?.PrintStart();
     Report();
     int days = years * 365;
@@ -231,13 +264,14 @@ int Run()
                 if (invariantProblems++ < 50) Console.WriteLine("Invariant broken: " + problem);
         if (harvest != null && sim.Date.Day == 1) harvest.Sample();
         diseaseStats?.DayTick();
-        if (sim.Date.IsFirstOfMonth) campaign?.Sample();
+        if (sim.Date.IsFirstOfMonth) { campaign?.Sample(); popAccount?.Month(); }
         if (sim.Date.IsFirstOfYear)
         {
             Stat();
             finance.Year();
             markets?.Year();
             diseaseStats?.YearTick();
+            popAccount?.Year();
             demography?.Append(sim.Demography().CsvRow(sim.Date.Year)).Append('\n');
             if ((sim.Date.Year - startYear) % 25 == 0)
             {
@@ -255,6 +289,7 @@ int Run()
         }
     }
     harvest?.Summary();
+    popAccount?.Finish();
     campaign?.Summary();
     sea?.Summary();
     Console.WriteLine($"Simulated {years} years in {sw.Elapsed.TotalSeconds:F1}s ({days / sw.Elapsed.TotalSeconds:F0} days/s).");
@@ -273,6 +308,7 @@ int Run()
     foreach (var (name, (t, m, n)) in profile.OrderByDescending(x => x.Value.Total))
         Console.WriteLine($"  {name,-20} total {t,8:F0} ms  calls {n,6}  avg {t / n,7:F3} ms  max {m,7:F2} ms");
     if (diseaseStats != null) Console.WriteLine(diseaseStats.Report(popStart));
+    BusinessReport.Print(sim, opts);
     if (opts.TryGetValue("save", out var savePath)) { SaveGame.Save(sim, savePath); Console.WriteLine($"Saved to {savePath}"); }
     if (stats != null) { File.WriteAllText(statsPath!, stats.ToString()); Console.WriteLine($"Stats written to {statsPath}"); }
     if (demography != null) { File.WriteAllText(demoPath!, demography.ToString()); Console.WriteLine($"Demography written to {demoPath}"); }
@@ -384,6 +420,7 @@ GameData LoadData()
 // --world <id>: play a world from worlds/<id>/ (its map, history, cultures and religions over data/common).
 WorldInfo? WorldOption() => opts.TryGetValue("world", out var w) && w.Length > 0 && w != "default" ? WorldInfo.Find(root, w) : null;
 
+string? FileOpt(string key) => opts.TryGetValue(key, out var v) && v != "true" ? v : null;
 int Int(string key, int def) => opts.TryGetValue(key, out var v) ? int.Parse(v) : def;
 double Dbl(string key, double def) => opts.TryGetValue(key, out var v) ? double.Parse(v, CultureInfo.InvariantCulture) : def;
 

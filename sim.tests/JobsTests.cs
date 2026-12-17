@@ -27,7 +27,7 @@ public class JobsTests
         src.Put("common/terrain/99_test.json", "{" + terrains + "}");
         // The sea off: its arsenal is one more building that employs burghers, which the workshop tests do not expect.
         src.Put("common/defines/99_test.json", """
-            { "area_factor_min": 1, "area_factor_max": 1,
+            { "area_factor_min": 1, "area_factor_max": 1, "wages_enabled": false,
               "population_jobs": [ { "name": "Crafts", "class": "burghers", "per_pop": 0.01, "output": 2.0 } ], "sea_enabled": false }
             """);
         src.Put("common/buildings/99_test.json", """
@@ -198,7 +198,7 @@ public class JobsTests
             Assert.Equal(v * share, sim.CrownRevenue(p), 9);
         }
         foreach (var c in sim.State.Countries.Where(c => c.Alive))
-            Assert.Equal(sim.ProvincesOf(c.Id).Sum(p => sim.CrownRevenue(p)) + sim.CustomsIncome(c.Id) + sim.TollIncome(c.Id) + sim.MintIncome(c.Id), sim.CountryIncome(c.Id, new Breakdown()), 6);
+            Assert.Equal(sim.ProvincesOf(c.Id).Sum(p => sim.CrownRevenue(p)) + sim.CustomsIncome(c.Id) + sim.TollIncome(c.Id) + sim.GrantIncome(c.Id) + sim.MintIncome(c.Id), sim.CountryIncome(c.Id, new Breakdown()), 6);
     }
 
     [Fact]
@@ -223,17 +223,37 @@ public class JobsTests
             }
             // A worse slot of a class only has workers if every better slot of that class is full, except that food
             // jobs are filled first, before better-paid work, up to what it takes to feed the province (subsistence first).
-            double foodCount = 0, foodRations = 0, foodWorkers = 0;
+            // With wages the subsistence fill counts rations, not hands: last month's land factor, a margin where land is
+            // to spare, the food jobs that feed most a hand first; food beyond it comes after other work.
+            bool wages = sim.WagesOn;
+            double fill = sim.FillFactor(p), margin = wages ? 1 + sim.D.FoodMargin * Math.Clamp((fill - 1) * 4, 0, 1) : 1;
+            double foodCount = 0, foodRations = 0, foodWorkers = 0, grown = 0;
             for (int s = 0; s < j.Slots.Length; s++)
-                if (j.Slots[s].Food > 0) { foodCount += j.Slots[s].Count; foodRations += j.Slots[s].Count * j.Slots[s].Food; foodWorkers += j.Filled[s]; }
-            double farmers = foodRations > 0 ? j.ClassSize.Sum() * sim.D.FoodNormalRation / (foodRations / foodCount) : 0;
+                if (j.Slots[s].Food > 0)
+                {
+                    double per = j.Slots[s].Food * (j.Slots[s].Origin == JobOrigin.Land ? fill : 1);
+                    foodCount += j.Slots[s].Count;
+                    foodRations += j.Slots[s].Count * per;
+                    foodWorkers += j.Filled[s];
+                    grown += j.Filled[s] * per;
+                }
+            double farmers = foodRations > 0 ? j.ClassSize.Sum() * sim.D.FoodNormalRation * margin / (foodRations / foodCount) : 0;
+            double rations = j.ClassSize.Sum() * sim.D.FoodNormalRation * margin;
             for (int s = 0; s < j.Slots.Length; s++)
                 for (int t = s + 1; t < j.Slots.Length; t++)
                     if (j.Slots[s].Class == j.Slots[t].Class && j.Filled[t] > 0 && j.Slots[s].Output > j.Slots[t].Output
                         && j.Filled[s] < j.Slots[s].Count - 1e-9)
                     {
+                        double Per(int x) => j.Slots[x].Food * (j.Slots[x].Origin == JobOrigin.Land ? fill : 1);
+                        if (wages && j.Slots[s].Food > 0 && j.Slots[t].Food > 0 && Per(t) >= Per(s)) continue; // more bread a hand first
+                        if (wages && j.Slots[s].Food > 0 && j.Slots[t].Food <= 0)
+                        {
+                            Assert.True(grown >= Math.Min(rations, foodRations) * (1 - 1e-9) - 1e-6, "other work before the bread");
+                            continue;
+                        }
                         Assert.True(j.Slots[t].Food > 0 && j.Slots[s].Food <= 0, $"{j.Slots[t].Source} filled before the better-paid {j.Slots[s].Source}");
-                        Assert.True(foodWorkers <= farmers + 1e-9, "more farmers than subsistence needs while better work is open");
+                        if (!wages) Assert.True(foodWorkers <= farmers + 1e-9, "more farmers than subsistence needs while better work is open");
+                        else Assert.True(grown <= rations * (1 + 1e-9) + 1e-6, "more grown than subsistence needs while better work is open");
                     }
             Assert.Equal(j.Employed.Sum(), j.TotalFilled, 9);
         }

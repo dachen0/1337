@@ -46,6 +46,8 @@ public sealed class GameState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SeaState? Sea;
     /// <summary>Lords, holdings and realm types (docs/design/realm.md).</summary>
     public RealmState Realm = new();
+    /// <summary>Claims, contests, risings' demands and wars for the throne (docs/design/succession_wars.md).</summary>
+    public SuccessionState Succession = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
 
@@ -56,6 +58,17 @@ public sealed class GameState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MarketsState? Markets;
     /// <summary>Coin by market, ore fields and bullion beyond the map (Money.cs); null when money is off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MoneyState? Money;
+
+    /// <summary>Assemblies, sessions, grants and petitions (Assemblies.cs); null, and not saved, while assemblies are off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public AssemblyWorld? Assemblies;
+    /// <summary>Wages, rents and serfdom (Wages.cs); null, and not saved, while wages are off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public WagesState? Wages;
+    /// <summary>Climate over time (Climate.cs); null, and not saved, while climate_enabled is off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ClimateState? Climate;
+    /// <summary>The realm's business (Business.cs): items put to the player's realm and its delegations; null, and not saved, until the first.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public BusinessState? Business;
+    /// <summary>Court commitments (Commitments.cs): holders' conditions on a peace, envoys' mandates; null, and not saved, while court_commitments is off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public CommitmentState? Commitments;
 }
 
 public sealed class ProvinceState

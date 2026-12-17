@@ -12,6 +12,8 @@ public sealed record ConfiscateCmd(int Country, int Lord, int Province = -1) : R
 public sealed record GrantPrivilegeCmd(int Country, int Lord, string Privilege) : RealmCommand(Country);
 public sealed record RevokePrivilegeCmd(int Country, int Lord, string Privilege) : RealmCommand(Country);
 public sealed record GiftGoldCmd(int Country, int Lord, double Gold) : RealmCommand(Country);
+/// <summary>Keeps lands that fell to the crown in the domain (the realm's business: fallen lands); lords may resent it.</summary>
+public sealed record KeepFallenLandsCmd(int Country, int[] Provinces, string From, bool Price = true) : RealmCommand(Country);
 
 public sealed partial class Simulation
 {
@@ -28,6 +30,7 @@ public sealed partial class Simulation
     CommandResult DoRealm(RealmCommand cmd) => cmd switch
     {
         GrantProvinceCmd g => DoGrant(g),
+        KeepFallenLandsCmd k => DoKeepFallenLands(k),
         ConfiscateCmd c => DoConfiscate(c),
         GrantPrivilegeCmd g => DoGrantPrivilege(g),
         RevokePrivilegeCmd r => DoRevokePrivilege(r),
@@ -201,6 +204,7 @@ public sealed partial class Simulation
         var l = State.Realm.Lords[r.Lord];
         var name = Data.Privileges.TryGet(r.Privilege, out var pr) ? pr.Name : r.Privilege;
         l.Privileges.Remove(r.Privilege);
+        PrivilegeRevoked(l, r.Privilege, r.Country); // court step 3: a privilege this crown confirmed was a promise; revoking it breaks it
         Remember(l, $"Lost {name.ToLowerInvariant()}", (pr?.Loyalty ?? 5) * RR.PrivilegeRevokeMemory);
         l.Loyalty = Loyalty(l);
         RealmChanged();
@@ -349,6 +353,18 @@ public sealed partial class Simulation
         {
             if (RegrantLands(c, lands)) { cr.Regranted++; return; }
         }
+        // The player's crown is asked, as the realm's business (BusinessRealm.cs): grant them out, or keep them.
+        if (UsesBusiness(c, FallenLandsKind.Key) && RaiseBusiness(FallenLandsKind.Key, Actor.LordsOf(c), c, lands.ToArray(), strs: new[] { from, price ? "price" : "" }) != null)
+            return;
+        KeepFallenLands(c, from, price);
+    }
+
+    /// <summary>The crown keeps fallen lands: counted, and remembered by every lord when the domain is already beyond custom.</summary>
+    void KeepFallenLands(int c, string from, bool price)
+    {
+        var cr = RealmOf(c);
+        double custom = CustomDomain(c);
+        double share = DomainShare(c);
         cr.Kept++;
         if (price && share > custom)
         {

@@ -6,8 +6,8 @@ namespace Game;
 
 /// <summary>
 /// Standing disputes in the HUD: the war panel (a war or suspended dispute, its whole history, and the player's
-/// peace, truce, renewal and resumption) and the alerts for offers waiting, a truce running out and a dispute that
-/// may be taken up again. Joins the HUD through <see cref="Register"/>.
+/// peace, truce, renewal and resumption) and the alerts for a truce running out and a dispute that may be taken up
+/// again (offers waiting are the realm's business). Joins the HUD through <see cref="Register"/>.
 /// </summary>
 public static class DisputeUi
 {
@@ -17,16 +17,7 @@ public static class DisputeUi
         // "--panel=war:<war id>"; "--panel=war:dispute": the player's dispute, else the world's with the longest
         // history; "--panel=war:make-dispute": the player's, starting a war and a truce if it has none (screenshots).
         r.Panel(new PanelSpec { Id = "war", Title = "War", Dock = Dock.Modal, Order = 122, Open = OpenArg });
-        r.Alerts(new AlertSource
-        {
-            Id = "offers", Label = "Offers from other courts",
-            Collect = (sim, pc) => sim.State.Diplomacy.Proposals.Where(p => p.To == pc).Select(p => new Alert(
-                $"{sim.CountryName(p.From)} {sim.ProposalText(p)}", Severity.Warning)
-            {
-                Key = $"offer:{p.Id}", PauseByDefault = true, Jump = UiTarget.OpenPanel("diplomacy"),
-                Tip = $"{Math.Max(0, p.Until - sim.State.Day)} days to answer in the diplomacy panel; unanswered, it lapses as a refusal.",
-            }),
-        });
+        // Offers from other courts wait under Business (BusinessDiplomacy.cs), which lists them and pauses for them.
         r.Alerts(new AlertSource
         {
             Id = "truce-ending", Label = "Truces inside wars running out",

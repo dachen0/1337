@@ -38,6 +38,11 @@ public sealed class ProvinceJobs
     /// <summary>Per pop class: thousands of pops, how many have work, and how many of those work in their fallback class's jobs.</summary>
     public double[] ClassSize, Employed, InFallback;
     internal string[] BuildingsSnapshot = Array.Empty<string>();
+    /// <summary>Wages (Wages.cs): thousands of land job slots and of workers in them, and the land factor the subsistence fill used.</summary>
+    public double LandSlots, LandFilled;
+    internal double FillFactor = 1, Demand = 1;
+    /// <summary>Wages: the land factor, cached for the land kept it was computed with (NaN: not yet).</summary>
+    internal double Factor = 1, FactorKept = double.NaN;
 
     public ProvinceJobs(int classes)
     {
@@ -96,7 +101,7 @@ public sealed partial class Simulation
         var cache = jobCache ??= new ProvinceJobs?[State.Provinces.Length];
         var ps = State.Provinces[p];
         var j = cache[p];
-        if (j != null && IsCurrent(j, ps)) return j;
+        if (j != null && IsCurrent(j, ps, p)) return j;
         // Always build a fresh object and publish it when complete, so a reader never sees a half-built one.
         j = new ProvinceJobs(Data.PopClasses.Count);
         Match(p, j, null);
@@ -104,9 +109,10 @@ public sealed partial class Simulation
         return j;
     }
 
-    bool IsCurrent(ProvinceJobs j, ProvinceState ps)
+    bool IsCurrent(ProvinceJobs j, ProvinceState ps, int p)
     {
         if (j.BuildingsSnapshot.Length != ps.Buildings.Count) return false;
+        if (j.FillFactor != FillFactor(p) || j.Demand != DemandOf(p)) return false; // wages: the subsistence fill or demand moved
         for (int i = 0; i < ps.Buildings.Count; i++)
             if (!string.Equals(j.BuildingsSnapshot[i], ps.Buildings[i], StringComparison.Ordinal)) return false;
         Span<double> size = stackalloc double[j.ClassSize.Length];
@@ -141,9 +147,11 @@ public sealed partial class Simulation
             foreach (var jd in extra.Jobs) AddSlot(slots, ref n, jd, jd.Count, JobOrigin.Building, extra.Id, extra.Name, goods);
         double pop = 0;
         for (int c = 0; c < nc; c++) pop += j.ClassSize[c];
+        j.Demand = DemandOf(p); // wages: the commons buy more crafts and services as they grow richer (Wages.cs)
         foreach (var pj in D.PopulationJobs)
             if (pj.PerPop * pop > 0)
-                slots[n++] = new JobSlot(pj.Name, pj.ClassIndex, pj.PerPop * pop, pj.Output, JobOrigin.Population, pj.Name, Trade: pj.Trade);
+                slots[n++] = new JobSlot(pj.Name, pj.ClassIndex, pj.PerPop * pop * (Data.PopClasses[pj.ClassIndex].PaysRent ? j.Demand : 1),
+                    pj.Output, JobOrigin.Population, pj.Name, Trade: pj.Trade);
         if (n < slots.Length) Array.Resize(ref slots, n);
 
         // Best-paying first. A stable insertion sort (there are only a handful of slots): ties keep the listing order.
@@ -162,24 +170,39 @@ public sealed partial class Simulation
         j.ClassSize.CopyTo(left);
         // 0. Subsistence first (Harvest.cs): before anyone takes better-paid work, enough of each class's people work
         //    its food jobs to feed the province at the normal ration, as far as there are food jobs.
+        // Wages (Wages.cs): with more land per hand, fewer hands grow the bread (last month's land factor), with a margin
+        // for seed, fodder, ale and bad years, and the rest go to other land work (pasture, goods) before more grain.
+        bool wages = WagesOn;
+        j.FillFactor = FillFactor(p);
         double foodCount = 0, foodRations = 0;
         for (int s = 0; s < n; s++)
-            if (slots[s].Food > 0) { foodCount += slots[s].Count; foodRations += slots[s].Count * slots[s].Food; }
-        if (foodRations > 0)
+            if (slots[s].Food > 0)
+            {
+                foodCount += slots[s].Count;
+                foodRations += slots[s].Count * slots[s].Food * (slots[s].Origin == JobOrigin.Land ? j.FillFactor : 1);
+            }
+        if (wages) SubsistenceFill(j, open, left, pop); // wages: the rations, most food a hand first (Wages.cs)
+        else if (foodRations > 0)
         {
             double farmers = pop * D.FoodNormalRation / (foodRations / foodCount);
             for (int c = 0; c < nc && farmers > 1e-12; c++) Fill(j, open, left, c, c, ref farmers);
         }
         // 1. Every class fills its own jobs, best first.
-        for (int c = 0; c < nc; c++) Fill(j, open, left, c, c);
+        for (int c = 0; c < nc; c++) Fill(j, open, left, c, c, wages);
         // 2. Those still without work take what is left of their fallback class's jobs.
         for (int c = 0; c < nc; c++)
         {
             int f = Data.PopClasses[c].FallbackIndex;
-            if (f >= 0) Fill(j, open, left, c, f);
+            if (f >= 0) Fill(j, open, left, c, f, wages);
         }
         j.Filled = new double[n];
-        for (int s = 0; s < n; s++) j.Filled[s] = slots[s].Count - open[s];
+        for (int s = 0; s < n; s++)
+        {
+            j.Filled[s] = slots[s].Count - open[s];
+            if (slots[s].Origin != JobOrigin.Land) continue;
+            j.LandSlots += slots[s].Count;
+            j.LandFilled += j.Filled[s];
+        }
     }
 
     static void AddSlot(JobSlot[] slots, ref int n, JobDef jd, double count, JobOrigin origin, string originId, string defaultName, GoodsDef? goods)
@@ -192,9 +215,12 @@ public sealed partial class Simulation
         slots[n++] = new JobSlot(jd.Name ?? defaultName, jd.ClassIndex, count, output, origin, originId, food, weather, good, jd.Trade);
     }
 
-    static void Fill(ProvinceJobs j, Span<double> open, Span<double> left, int workerClass, int jobClass)
+    static void Fill(ProvinceJobs j, Span<double> open, Span<double> left, int workerClass, int jobClass, bool foodLast = false)
     {
         double unlimited = double.PositiveInfinity;
+        if (!foodLast) { Fill(j, open, left, workerClass, jobClass, ref unlimited, foodOnly: false); return; }
+        // Wages: food beyond the subsistence fill only after every other job of the class.
+        Fill(j, open, left, workerClass, jobClass, ref unlimited, foodOnly: false, skipFood: true);
         Fill(j, open, left, workerClass, jobClass, ref unlimited, foodOnly: false);
     }
 
@@ -202,11 +228,11 @@ public sealed partial class Simulation
     static void Fill(ProvinceJobs j, Span<double> open, Span<double> left, int workerClass, int jobClass, ref double limit) =>
         Fill(j, open, left, workerClass, jobClass, ref limit, foodOnly: true);
 
-    static void Fill(ProvinceJobs j, Span<double> open, Span<double> left, int workerClass, int jobClass, ref double limit, bool foodOnly)
+    static void Fill(ProvinceJobs j, Span<double> open, Span<double> left, int workerClass, int jobClass, ref double limit, bool foodOnly, bool skipFood = false)
     {
         for (int s = 0; s < j.Slots.Length && left[workerClass] > 0 && limit > 0; s++)
         {
-            if (j.Slots[s].Class != jobClass || open[s] <= 0 || (foodOnly && j.Slots[s].Food <= 0)) continue;
+            if (j.Slots[s].Class != jobClass || open[s] <= 0 || (foodOnly && j.Slots[s].Food <= 0) || (skipFood && j.Slots[s].Food > 0)) continue;
             double take = Math.Min(Math.Min(open[s], left[workerClass]), limit);
             open[s] -= take;
             left[workerClass] -= take;
@@ -242,14 +268,16 @@ public sealed partial class Simulation
     {
         var sat = ClassSatisfactionFactors(p);
         var v = new double[j.Slots.Length];
-        foreach (var f in j.Fills) v[f.Slot] += f.Workers * SlotValue(p, j.Slots[f.Slot]) * sat[f.Class];
+        double lf = LandFactorOf(p, j); // wages: more output per hand where land is plentiful
+        foreach (var f in j.Fills) v[f.Slot] += f.Workers * SlotValue(p, j.Slots[f.Slot], lf) * sat[f.Class];
         return v;
     }
 
     /// <summary>Gold a month per thousand workers in a slot now: food jobs follow the harvest and the local food price.</summary>
-    double SlotValue(int p, in JobSlot slot) => slot.Food > 0 ? slot.Output * FoodValue(p, slot.Weather)
+    double SlotValue(int p, in JobSlot slot, double landFactor = 1) => (slot.Food > 0 ? slot.Output * FoodValue(p, slot.Weather)
         : slot.Good < 0 && slot.Origin == JobOrigin.Building && MoneyOn && slot.OriginId == D.MineBuilding ? MineSlotValue(p, slot) // money: ore left (MoneyMines.cs)
-        : MarketsOn ? MarketSlotValue(p, slot) : slot.Output; // markets: market prices, less carriage and inputs (Markets.cs)
+        : MarketsOn ? MarketSlotValue(p, slot) : slot.Output) // markets: market prices, less carriage and inputs (Markets.cs)
+        * (slot.Origin == JobOrigin.Land ? landFactor : 1); // wages: land output per hand (Wages.cs)
 
     /// <summary>Value of everything the province's workers produce in a month, in gold at fixed prices.</summary>
     public double ProvinceOutput(int p, Breakdown? b = null) => Output(p, Jobs(p), null, b);
@@ -258,8 +286,8 @@ public sealed partial class Simulation
     {
         Span<double> satFactor = stackalloc double[j.ClassSize.Length];
         SatisfactionFactors(p, satFactor);
-        double total = 0;
-        foreach (var f in j.Fills) total += f.Workers * SlotValue(p, j.Slots[f.Slot]) * satFactor[f.Class];
+        double total = 0, lf = LandFactorOf(p, j);
+        foreach (var f in j.Fills) total += f.Workers * SlotValue(p, j.Slots[f.Slot], lf) * satFactor[f.Class];
         if (b != null)
         {
             var slotOut = SlotOutput(p, j);
@@ -275,6 +303,7 @@ public sealed partial class Simulation
             for (int c = 0; c < satFactor.Length; c++)
                 if (j.Employed[c] > 0) parts.Add($"{Data.PopClasses[c].Name} ×{Breakdown.Num(satFactor[c], 2)}");
             if (parts.Count > 0) b.Note("Output per worker grows with satisfaction: " + string.Join(", ", parts));
+            if (lf != 1) b.Note($"Land work ×{Breakdown.Num(lf, 2)} per hand: {Breakdown.Num(LandPerHand(p), 2)} hands per holding (Wages)");
             var ps = State.Provinces[p];
             foreach (var slot in j.Slots)
                 if (slot.Food > 0)

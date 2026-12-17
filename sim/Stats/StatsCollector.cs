@@ -252,6 +252,7 @@ public static class StatsCollectors
         new WarCollector(),
         new DiseaseCollector(),
         new HarvestCollector(),
+        new ClimateCollector(),
         new CampaignCollector(),
         new PostPlagueCollector(),
         new FinanceCollector(),
@@ -259,6 +260,9 @@ public static class StatsCollectors
         new SeaCollector(),
         new MoneyCollector(),
         new RealmCollector(),
+        new AssembliesCollector(),
+        new WagesCollector(),
+        new SuccessionCollector(),
         new PerformanceCollector(),
     };
 }

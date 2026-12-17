@@ -51,6 +51,14 @@ public sealed partial class Simulation
                 Bad($"{who}: treasury {c.Treasury}, manpower {c.Manpower}/{c.MaxManpower}, stragglers {c.Stragglers}");
             if (!c.Alive) continue;
             if (ProvincesOf(c.Id).Count == 0) Bad($"{who}: alive with no provinces");
+            // Crown finance: arrears never negative; loans finite; debt within the ceiling the monthly pass enforces.
+            var f = c.Finance;
+            if (!Ok(f.HouseholdArrears) || !Ok(f.PayArrears) || !Ok(f.MonthsUnpaid) || !Ok(f.PayMen) || !Ok(f.Revenue))
+                Bad($"{who}: arrears {f.HouseholdArrears}/{f.PayArrears}, months unpaid {f.MonthsUnpaid}, pay men {f.PayMen}, revenue {f.Revenue}");
+            foreach (var l in f.Loans)
+                if (!Ok(l.Principal) || !Ok(l.Rate)) Bad($"{who}: loan {l.Id} principal {l.Principal}, rate {l.Rate}");
+            double debt = TotalDebt(c.Id), ceiling = DebtCeiling(c.Id);
+            if (debt > ceiling * 1.0001 + 1) Bad($"{who}: debt {debt:F1} above its ceiling {ceiling:F1}");
             if (c.Capital < 0 || c.Capital >= np || st.Provinces[c.Capital].Owner != c.Id) Bad($"{who}: capital {c.Capital} is not its own province");
             var ruler = Ch(c.Ruler);
             if (ruler == null || !ruler.Alive) Bad($"{who}: ruler {c.Ruler} is dead or missing");
@@ -101,7 +109,7 @@ public sealed partial class Simulation
             if (i > 0 && dip0.Suspended[i - 1].Id >= w.Id) Bad($"{what}: suspended wars not sorted by id");
             if (!warIds.Add(w.Id)) Bad($"{what}: also among the wars being fought, or listed twice");
             if (!w.Suspended) Bad($"{what}: no truce date");
-            if (IsRising(w)) Bad($"{what}: a rising may not be suspended by a truce");
+            if (IsRising(w)) Bad($"{what}: a rising for redress or independence may not be suspended by a truce (a war for the throne may)");
             if (w.Attackers.Count == 0 || w.Defenders.Count == 0) Bad($"{what}: a side is empty");
             var seen = new HashSet<int>();
             foreach (int c in w.Attackers.Concat(w.Defenders))
@@ -152,6 +160,28 @@ public sealed partial class Simulation
             if (FindWar(o.WarId) == null || !Country(o.From) || !Country(o.To)) Bad($"peace offer {o.Id}: war {o.WarId}, from {o.From} to {o.To}");
         foreach (var e in st.Events.Heap)
             if (e.Kind == EventKind.None || !Enum.IsDefined(e.Kind)) Bad($"scheduled event of unknown kind: {e}");
+        foreach (var why in ClimateProblems()) Bad(why); // climate anomalies finite and bounded (Climate.cs)
+        if (st.Business is { } bs)
+        {
+            // The realm's business: no open item refers to a dead asker, an ended war or a record that is gone.
+            var ids = new HashSet<int>();
+            foreach (var it in bs.Open.Concat(bs.Closed))
+                if (!ids.Add(it.Id) || it.Id >= bs.NextId) Bad($"business item {it.Id}: duplicate id or not below next id {bs.NextId}");
+            foreach (var it in bs.Open)
+            {
+                var kind = BusinessKinds.Get(it.Kind);
+                if (kind == null) { Bad($"business item {it.Id}: unknown kind '{it.Kind}'"); continue; }
+                if (it.Status != BusinessStatus.Open || !Country(it.To) || it.Lapses <= it.Arrives || it.Arrives < it.Sent)
+                    Bad($"business item {it.Id} ({it.Kind}): status {it.Status}, to {it.To}, sent {it.Sent}, arrives {it.Arrives}, lapses {it.Lapses}");
+                if (it.Arrives > st.Day) continue;
+                if (!ActorExists(it.From)) Bad($"business item {it.Id} ({it.Kind}): the asker {it.From.Kind} {it.From.Id} is gone");
+                int war = kind.War(this, it);
+                if (war >= 0 && FindDispute(war) == null) Bad($"business item {it.Id} ({it.Kind}): war {war} is over");
+                if (kind.Invalid(this, it) is { } why) Bad($"business item {it.Id} ({it.Kind}) is open but invalid: {why}");
+            }
+            foreach (var d in bs.Delegations)
+                if (BusinessKinds.Get(d.Kind) == null || !Country(d.Country)) Bad($"delegation of '{d.Kind}' by {d.Country}: unknown kind or realm");
+        }
 
         var chars = st.Characters;
         var living = new int[st.Houses.Count];
@@ -174,6 +204,10 @@ public sealed partial class Simulation
         }
         if (SeaOn) CheckSeaInvariants(Bad); // the sea (Sea.cs)
         CheckRealmInvariants(Bad);
+        CheckAssemblyInvariants(Bad);
+        CheckWagesInvariants(Bad); // wages (Wages.cs)
+        CheckSuccessionInvariants(Bad);
+        CheckCommitmentInvariants(Bad); // court commitments (Commitments.cs)
         CheckMoneyInvariants(Bad); // money (MoneyCoinage.cs)
         return problems;
     }

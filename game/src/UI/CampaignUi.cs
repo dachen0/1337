@@ -19,6 +19,15 @@ public static class CampaignUi
             Tip = "Food for armies. With an army selected: how well each province would feed it (red: hungry, green: fed). Otherwise: men each province's land feeds a month.",
             RepaintKey = s => RepaintKey(s, Main.I.SelectedArmy),
             Color = (x, p) => SupplyColor(x.Sim, p, x.Army),
+            Legend = x => x.Army != null
+                ? new LegendSpec
+                {
+                    Title = $"Food for {x.Army.Name}", Gradient = Ui.Gradient, Low = "half its needs", High = "twice over",
+                    Note = "Where it would stand, after the armies already there.",
+                    Swatches = { (new Color(0.55f, 0.53f, 0.50f), "closed to it") },
+                }
+                : LegendSpec.Scale("Men the land feeds a month", t => Ui.Gradient(t), "none", "5,000 or more",
+                    "On a square-root scale. Select an army to see how each province would feed it."),
         });
         r.MapMode(new MapModeSpec
         {
@@ -26,6 +35,7 @@ public static class CampaignUi
             Tip = "Land stripped by foraging, raids, sieges and battles; it recovers over years.",
             RepaintKey = s => RepaintKey(s, Main.I.SelectedArmy),
             Color = (x, p) => DevastationColor(x.Sim, p),
+            Legend = _ => LegendSpec.Scale("Devastation", Ravaged, "untouched", "stripped", "It recovers over years."),
         });
         r.Section(new SectionSpec
         {
@@ -139,6 +149,14 @@ public static class CampaignUi
         var clean = new Color(0.86f, 0.84f, 0.74f);
         var burnt = new Color(0.36f, 0.16f, 0.10f);
         if (d < 0.005) return s.State.Provinces[p].Owner < 0 ? Unowned : clean;
+        return Ravaged(d);
+    }
+
+    /// <summary>Untouched (0) through scorched orange to burnt (1).</summary>
+    static Color Ravaged(double d)
+    {
+        var clean = new Color(0.86f, 0.84f, 0.74f);
+        var burnt = new Color(0.36f, 0.16f, 0.10f);
         return clean.Lerp(new Color(0.85f, 0.55f, 0.25f), (float)Math.Min(1, d / 0.3)).Lerp(burnt, (float)Math.Clamp((d - 0.3) / 0.7, 0, 1));
     }
 

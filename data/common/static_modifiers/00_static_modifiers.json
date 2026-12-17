@@ -1,11 +1,11 @@
 // Modifiers the simulation applies in specific situations. The keys are fixed by the code;
 // the effects are yours to change. Province-scope: capital, occupied, under_siege.
-// Country-scope (apply to all of a country's provinces and armies): country_base, in_debt, at_war.
+// Country-scope (apply to all of a country's provinces and armies): country_base, at_war.
+// (Unpaid troops and debts are reckoned by crown finance: data/common/defines/01_finance.json.)
 {
   "country_base": {},
   "capital":      { "tax_efficiency": 0.25, "production_efficiency": 0.1, "satisfaction": 0.05, "fort_level": 1 },
   "occupied":     { "satisfaction": -0.3, "pop_growth": -0.01 },
   "under_siege":  { "pop_growth": -0.005 },
-  "in_debt":      { "army_morale": -0.25, "satisfaction": -0.05 },
   "at_war":       { "satisfaction": -0.03 }
 }
