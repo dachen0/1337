@@ -18,7 +18,8 @@ static class TiesReport
         o.AppendLine($"Ties between rulers since the start: made {c.Made} (peace {c.MadeByPeace}, rebels settling as tributaries {c.MadeByRebels}, on peoples {c.MadeOnPeoples}), " +
                      $"ended {c.Ended} (lapsed {c.Lapsed}, absorbed {c.Absorbed}); opened at a death {c.Opened}, renewed {c.Renewed}, renewed lower {c.RenewedLower}; " +
                      $"refused {c.Refused}, punished by war {c.Punished}.");
-        o.AppendLine($"  Paid: {c.PaidCoin:F0} gold in coin, {c.PaidGoods:F0} in goods (at the payer's prices); counter-gifts {c.Returned:F0}.");
+        o.AppendLine($"  Paid: {c.PaidCoin:F0} gold in coin, {c.PaidGoods:F0} in market goods (at the payer's prices), {c.PaidGrain:F0} in grain from the payers' bands " +
+                     $"and {c.PaidLabour:F0} in labour (wealth W1 {(sim.WealthOn ? "on" : "off: no bands to pay from")}); counter-gifts {c.Returned:F0}.");
         if (c.GoodsSent.Length > 0)
         {
             var parts = new List<string>();
@@ -29,7 +30,7 @@ static class TiesReport
         var list = ts.List;
         int countries = list.Count(t => t.Subject >= 0), peoples = list.Count - countries;
         o.AppendLine($"  Standing now: {list.Count} ({countries} on realms, {peoples} on peoples); by grade gifts {list.Count(t => t.Grade == TieGrade.Gifts)}, " +
-                     $"tribute {list.Count(t => t.Grade == TieGrade.Tribute)}, service {list.Count(t => t.Grade == TieGrade.Service)}; in goods {list.Count(t => t.Payment == TiePayment.Goods)}; open {list.Count(t => t.Open)}.");
+                     $"tribute {list.Count(t => t.Grade == TieGrade.Tribute)}, service {list.Count(t => t.Grade == TieGrade.Service)}; in kind {list.Count(t => t.Payment == TiePayment.Goods)}, in labour {list.Count(t => t.Payment == TiePayment.Labour)}; open {list.Count(t => t.Open)}.");
         var plural = list.Where(t => t.Subject >= 0).GroupBy(t => t.Subject).Count(g => g.Count() > 1);
         o.AppendLine($"  Realms with two or more overlords: {plural}.");
         // Rows.
@@ -46,9 +47,9 @@ static class TiesReport
         foreach (var t in list.OrderByDescending(t => sim.TieDueNow(t)).ThenBy(t => t.Id).Take(top))
         {
             var s = sim.TieSubjectSum(t);
-            o.AppendLine($"    {sim.TieSubjectName(t),-34} → {sim.CountryName(t.Overlord),-24} {Simulation.GradeName(t.Grade),-8} {(t.Payment == TiePayment.Goods ? "goods" : "coin "),-5} " +
+            o.AppendLine($"    {sim.TieSubjectName(t),-34} → {sim.CountryName(t.Overlord),-24} {Simulation.GradeName(t.Grade),-8} {Simulation.TiePaymentName(t),-6} " +
                          $"due {sim.TieDueNow(t),7:F1} ({t.Share:P1}) every {t.EveryMonths,2}m  {(double.IsFinite(t.Days) ? $"{t.Days,5:F0}d" : "  far")}  pull {s.Pull:F2}  refuse {s.Sum,7:F1} vs pay {s.Cost,7:F1}" +
-                         $"{(t.Open ? "  OPEN" : "")}{(t.Arrears > 0 ? $"  arrears {t.Arrears:F1}" : "")}  [{t.Origin}{(t.Record != null ? " " + t.Record : "")}, since {new Date(t.Since).Year}]");
+                         $"  last by {Simulation.TiePaidByName(t.LastPaidBy)}{(t.Open ? "  OPEN" : "")}{(t.Arrears > 0 ? $"  arrears {t.Arrears:F1}" : "")}  [{t.Origin}{(t.Record != null ? " " + t.Record : "")}, since {new Date(t.Since).Year}]");
         }
         return o.ToString();
     }

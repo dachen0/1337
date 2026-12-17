@@ -132,7 +132,7 @@ public static class TiesUi
             string state = t.Open ? $"open since {new Date(t.OpenSince).ToShort()} (a ruler died): renewal pending" :
                 t.Arrears > 0 ? $"{Ui.F(t.Arrears, 1)} in arrears" : "paid up";
             body.AddChild(Ui.Text($"Owes {sim.CountryName(t.Overlord)} {Simulation.GradeName(t.Grade)}: {Ui.F(sim.TieDueNow(t), 1)} a year " +
-                                  $"({Ui.F(t.Share * 100, 1)}% of income) in {(t.Payment == TiePayment.Goods ? "goods" : "coin")}, every {Every(t.EveryMonths)}; {state}", 13, null, tip, 360));
+                                  $"({Ui.F(t.Share * 100, 1)}% of income) in {Simulation.TiePaymentName(t)}, every {Every(t.EveryMonths)}; {state}; last paid by {Simulation.TiePaidByName(t.LastPaidBy)}", 13, null, tip, 360));
             body.AddChild(Ui.Text($"   Pay {Ui.F(s.Cost, 1)} a year against refuse {Ui.F(s.Sum, 1)} (fear {Ui.F(s.Fear, 1)}" +
                                   (s.Shelter > 0 ? $", shelter {Ui.F(s.Shelter, 1)}" : "") + (s.Name > 0 ? $", name {Ui.F(s.Name, 1)}" : "") +
                                   (s.Return > 0 ? $", counter-gift {Ui.F(s.Return, 1)}" : "") + $"); pull {Ui.F(s.Pull, 2)} at {Days(t.Days)}",
@@ -154,9 +154,10 @@ public static class TiesUi
                 var s = sim.TieSubjectSum(t);
                 string tip = sim.TieSumBreakdown(s).Format($"{sim.TieSubjectName(t)}'s sum: refuse against pay, gold a year", s.Sum - s.Cost, 1) +
                              (t.Arrears > 0 ? $"\nArrears: {Ui.F(t.Arrears, 1)}" : "") + (t.Open ? $"\nOpen since {new Date(t.OpenSince).ToShort()}: a ruler died; renewal pending" : "") +
+                             $"\nLast paid by {Simulation.TiePaidByName(t.LastPaidBy)}{(t.Payment != TiePayment.Coin && !sim.WealthOn ? " (wealth W1 off: no bands to pay from in kind)" : "")}" +
                              $"\nSince {new Date(t.Since).Year} ({t.Origin}{(t.Record != null ? ", " + t.Record : "")}){(t.Renewed >= 0 ? $"; renewed {new Date(t.Renewed).Year}" : "")}";
                 grid.AddChild(Ui.Text(sim.TieSubjectName(t), 0, t.Open ? Ui.Dim : null, tip));
-                grid.AddChild(Ui.Text($"{Simulation.GradeName(t.Grade)}{(t.Payment == TiePayment.Goods ? ", goods" : "")}", 0, Ui.Dim, tip));
+                grid.AddChild(Ui.Text($"{Simulation.GradeName(t.Grade)}{(t.Payment != TiePayment.Coin ? ", " + Simulation.TiePaymentName(t) : "")}", 0, Ui.Dim, tip));
                 grid.AddChild(Ui.Text($"{Ui.F(sim.TieDueNow(t), 1)}/y  P {Ui.F(s.Pull, 2)}  {(double.IsFinite(t.Days) ? Ui.F(t.Days, 0) + "d" : "far")}", 0, s.Keeps ? null : Ui.Bad, tip));
             }
             body.AddChild(grid);
@@ -178,7 +179,7 @@ public static class TiesUi
         {
             var s = sim.TieSubjectSum(t);
             string tip = sim.TieSumBreakdown(s).Format($"The people of {sim.ProvinceName(p)}: refuse against pay, gold a year", s.Sum - s.Cost, 2);
-            body.AddChild(Ui.Text($"They pay {sim.CountryName(t.Overlord)} {Ui.F(sim.TieDueNow(t), 2)} a year in {(t.Payment == TiePayment.Goods ? "goods" : "coin")} " +
+            body.AddChild(Ui.Text($"They pay {sim.CountryName(t.Overlord)} {Ui.F(sim.TieDueNow(t), 2)} a year in {Simulation.TiePaymentName(t)}, last by {Simulation.TiePaidByName(t.LastPaidBy)} " +
                                   $"(pull {Ui.F(s.Pull, 2)} at {Days(t.Days)}){(t.Open ? "; open until the renewal" : "")}", 13, null, tip, 360));
         }
         if (ties.Count == 0) body.AddChild(Widgets.Para("They pay no one.", 360));

@@ -90,8 +90,17 @@ public sealed partial class Simulation
         BondsChanged();
     }
 
+    /// <summary>
+    /// Whether a court knows enough of a province's people to tie them (to demand, and to weigh the demand): the one
+    /// place the known world plugs into ties. Today it asks the founding's <see cref="KnowsOf"/> (true everywhere). At the
+    /// known world's next stage it becomes <c>Knows(court, province) &gt;= KnownGrade.Report</c> (who ruled there and
+    /// roughly where, KnownWorldViews.cs); not wired while the known world is a shadow.
+    /// </summary>
+    public bool TieKnows(int court, int province) => KnowsOf(court, province);
+
     /// <summary>What a record says was sent: a market good named makes the due paid in it; gold, silver or coin in coin;
-    /// anything else (men, hostages, princesses) by the payer's region.</summary>
+    /// labour or corvée in labour; grain, maize, rice or "in kind" in kind (grain from the bands with wealth W1 on, else
+    /// what the payer's market holds); anything else (men, hostages, princesses) by the payer's region.</summary>
     (TiePayment?, int) TieSent(string? sent)
     {
         if (string.IsNullOrWhiteSpace(sent)) return (null, -1);
@@ -104,6 +113,8 @@ public sealed partial class Simulation
             for (int g = 0; g < Data.MarketGoods.Count; g++)
                 if (Data.MarketGoods[g].Id == id) return (TiePayment.Goods, g);
         if (x.Contains("gold") || x.Contains("silver") || x.Contains("coin") || x.Contains("mithqal") || x.Contains("dinar") || x.Contains("ducat")) return (TiePayment.Coin, -1);
+        if (x.Contains("labour") || x.Contains("labor") || x.Contains("corvée") || x.Contains("corvee")) return (TiePayment.Labour, -1);
+        if (x.Contains("grain") || x.Contains("maize") || x.Contains("rice") || x.Contains("millet") || x.Contains("in kind")) return (TiePayment.Goods, -1);
         return (null, -1);
     }
 
@@ -122,7 +133,7 @@ public sealed partial class Simulation
         List<int>? candidates = null;
         foreach (int p in ProvincesOf(c))
             foreach (int q in Map.Provinces[p].Neighbors)
-                if (Unheld(q) && TotalPop(q) > 0.05 && KnowsOf(c, q) && !(candidates ??= new()).Contains(q)) candidates.Add(q);
+                if (Unheld(q) && TotalPop(q) > 0.05 && TieKnows(c, q) && !(candidates ??= new()).Contains(q)) candidates.Add(q);
         if (candidates == null) return;
         candidates.Sort();
         foreach (int q in candidates)
@@ -140,7 +151,7 @@ public sealed partial class Simulation
         if (!RealmTiesOn || TieS == null) return "Ties are off (ties_enabled)";
         if (c < 0 || c >= State.Countries.Count || !State.Countries[c].Alive) return "No such realm";
         if (!Unheld(p)) return State.Provinces[p].Owner >= 0 ? $"{CountryName(State.Provinces[p].Owner)} holds it" : "No people live there";
-        if (!KnowsOf(c, p)) return "We know nothing of that people";
+        if (!TieKnows(c, p)) return "We know nothing of that people";
         bool next = false;
         foreach (int q in Map.Provinces[p].Neighbors) if (!Map.Provinces[q].Sea && State.Provinces[q].Owner == c) { next = true; break; }
         if (!next) return "Their land does not border ours";

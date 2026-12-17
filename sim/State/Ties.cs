@@ -20,8 +20,26 @@ public enum TiePayment : byte
 {
     /// <summary>In coin, crown to crown (the ledger's Pay).</summary>
     Coin = 0,
-    /// <summary>In goods the markets carry: bought in the payer's market, carried to the overlord's, sold there.</summary>
+    /// <summary>In kind: with wealth W1 on, grain from the payer's people to the overlord's granary (Deliver); otherwise,
+    /// or for a named good, goods the markets carry: bought in the payer's market, carried to the overlord's, sold there.</summary>
     Goods = 1,
+    /// <summary>In labour: with wealth W1 on, days worked for the overlord (Labour); off, as <see cref="Goods"/>.</summary>
+    Labour = 2,
+}
+
+/// <summary>The paths a tie's last payment took (flags): which of coin, market goods, the bands' grain and labour carried it.</summary>
+[Flags]
+public enum TiePaidBy : byte
+{
+    None = 0,
+    /// <summary>Coin from the payer's treasury (a people: its market) to the overlord's.</summary>
+    Coin = 1,
+    /// <summary>Market goods, bought at the payer's market, carried and sold at the overlord's (TiesKind.cs).</summary>
+    MarketGoods = 2,
+    /// <summary>Grain from the payer's holding bands into the overlord's granary (wealth W1's Deliver).</summary>
+    BandGrain = 4,
+    /// <summary>Days worked for the overlord, booked by wealth W1's Labour.</summary>
+    BandLabour = 8,
 }
 
 /// <summary>Where a tie came from (never renumber).</summary>
@@ -85,6 +103,8 @@ public sealed class Tie
     public TieOrigin Origin;
     /// <summary>The world's record it came from (history/diplomacy.json), if any.</summary>
     public string? Record;
+    /// <summary>The paths the last payment took.</summary>
+    public TiePaidBy LastPaidBy;
 }
 
 /// <summary>Counts since the start (statistics, the plausibility rows and the CLI report).</summary>
@@ -92,8 +112,11 @@ public sealed class TieCounts
 {
     public int Made, Ended, Opened, Renewed, RenewedLower, Lapsed, Refused, Punished, Absorbed;
     public int MadeByPeace, MadeByRebels, MadeOnPeoples;
-    /// <summary>Gold paid in coin, the value sent in goods (at the payer's prices), counter-gifts given back.</summary>
+    /// <summary>Gold paid in coin, the value sent in market goods (at the payer's prices), counter-gifts given back.</summary>
     public double PaidCoin, PaidGoods, Returned;
+    /// <summary>With wealth W1 on: the value of grain delivered from the payers' bands (at their grain price) and of the
+    /// labour worked (at the landless day wage).</summary>
+    public double PaidGrain, PaidLabour;
     /// <summary>Units of each market good sent by payers and arrived at overlords' markets (equal: nothing is lost on the way).</summary>
     public double[] GoodsSent = Array.Empty<double>(), GoodsArrived = Array.Empty<double>();
 }

@@ -43,13 +43,13 @@ public class TiesTests : IClassFixture<WorldFixture>
 
     /// <summary>The fixture world with a homage (B to A), a tribute (C to A, until 1345) and, if <paramref name="withTies"/>, a
     /// gifts tie (D to A, sent in cloth) in its history; more defines if given.</summary>
-    (GameData Data, string A, string B, string C, string D) TiedWorld(string defines, bool withTies = true)
+    (GameData Data, string A, string B, string C, string D) TiedWorld(string defines, bool withTies = true, string sent = "cloth and horses")
     {
         var (a, b, c, d) = Pick();
         string dip = $$"""
             { "homages": [ { "overlord": "{{a}}", "subject": "{{b}}", "since": "1330.1.1" } ],
               "tributes": [ { "payer": "{{c}}", "receiver": "{{a}}", "share": 0.08, "since": "1332.1.1", "until": "1345.1.1" } ]
-              {{(withTies ? $$""", "ties": [ { "id": "test:gifts", "overlord": "{{a}}", "subject": "{{d}}", "grade": "gifts", "sent": "cloth and horses", "since": "1320.1.1" } ]""" : "")}} }
+              {{(withTies ? $$""", "ties": [ { "id": "test:gifts", "overlord": "{{a}}", "subject": "{{d}}", "grade": "gifts", "sent": "{{sent}}", "since": "1320.1.1" } ]""" : "")}} }
             """;
         var src = new MemoryDataSource(w.Source);
         src.Put(HistorySetupData.DiplomacyPath, dip);
@@ -148,6 +148,49 @@ public class TiesTests : IClassFixture<WorldFixture>
         output.WriteLine($"paid {n.PaidCoin:F1} in coin and {n.PaidGoods:F1} in goods; homage {acc.Get(MoneyCause.Homage, HolderKind.Crown, HolderKind.Crown):F1}, " +
                          $"tribute {acc.Get(MoneyCause.Tribute, HolderKind.Crown, HolderKind.Crown):F1}, goods bought {acc.Get(MoneyCause.TieGoodsBought, HolderKind.Crown, HolderKind.Market):F1}, " +
                          $"sold {acc.Get(MoneyCause.TieGoodsSold, HolderKind.Market, HolderKind.Crown):F1}");
+    }
+
+    /// <summary>
+    /// A tie in kind (grain) both ways: with wealth W1 on, the grain comes from the payer's bands into the overlord's
+    /// granary (Deliver) and the payment says so; off, there are no bands, and the market path and coin carry it. The
+    /// books close either way.
+    /// </summary>
+    [Fact]
+    public void KindIsPaidFromTheBandsWithWealthOnAndThroughTheMarketsOff()
+    {
+        foreach (bool wealth in new[] { true, false })
+        {
+            var (data, at, _, _, dt) = TiedWorld(On + ", \"ledger_enabled\": true" + (wealth ? ", \"wealth_bands\": true" : ""), sent: "grain and cattle");
+            var sim = Simulation.NewGame(data, 2);
+            var acc = sim.EnsureMoneyAccount();
+            NextMonth(sim); // the bands open at the first month
+            Assert.Equal(wealth, sim.WealthOn);
+            int a = Id(sim, at), d = Id(sim, dt);
+            var t = Assert.Single(sim.TiesOwedBy(d), x => x.Overlord == a);
+            Assert.Equal(TiePayment.Goods, t.Payment);
+            Assert.Equal(-1, t.Good);
+            for (int month = 0; month < 14; month++)
+            {
+                NextMonth(sim);
+                Assert.Empty(sim.CheckInvariants());
+                double scale = 1 + sim.MoneyBalances().Sum(Math.Abs);
+                foreach (double x in acc.Unexplained(sim)) Assert.True(Math.Abs(x) < 1e-9 * scale, $"unexplained {x} on {sim.Date}");
+            }
+            var n = sim.State.Diplomacy.Ties!.Counts;
+            var tie = sim.TieById(t.Id);
+            output.WriteLine($"wealth {(wealth ? "on" : "off")}: grain {n.PaidGrain:F2}, market goods {n.PaidGoods:F2}, coin {n.PaidCoin:F2}; the gifts tie last paid by {(tie == null ? "(ended)" : Simulation.TiePaidByName(tie.LastPaidBy))}");
+            if (wealth)
+            {
+                Assert.True(n.PaidGrain > 0);
+                if (tie != null) Assert.True((tie.LastPaidBy & TiePaidBy.BandGrain) != 0);
+            }
+            else
+            {
+                Assert.Equal(0, n.PaidGrain);
+                Assert.Equal(0, n.PaidLabour);
+                if (tie != null) Assert.Equal(TiePaidBy.None, tie.LastPaidBy & (TiePaidBy.BandGrain | TiePaidBy.BandLabour));
+            }
+        }
     }
 
     // ------------------------------------------------------------------ deaths

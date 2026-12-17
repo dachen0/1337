@@ -106,6 +106,21 @@ public sealed partial class Simulation
         return r;
     }
 
+    /// <summary>How a tie is paid, in a word.</summary>
+    public static string TiePaymentName(Tie t) => t.Payment switch { TiePayment.Goods => "kind", TiePayment.Labour => "labour", _ => "coin" };
+
+    /// <summary>The paths a payment took, in words ("nothing" if none).</summary>
+    public static string TiePaidByName(TiePaidBy b)
+    {
+        if (b == TiePaidBy.None) return "nothing";
+        var parts = new List<string>(4);
+        if ((b & TiePaidBy.BandGrain) != 0) parts.Add("grain from the people's barns");
+        if ((b & TiePaidBy.BandLabour) != 0) parts.Add("labour");
+        if ((b & TiePaidBy.MarketGoods) != 0) parts.Add("goods through the markets");
+        if ((b & TiePaidBy.Coin) != 0) parts.Add("coin");
+        return string.Join(" and ", parts);
+    }
+
     public static string GradeName(TieGrade g) => g switch { TieGrade.Gifts => "gifts", TieGrade.Tribute => "tribute", _ => "service" };
 
     /// <summary>"Jolof", or "the people of Ferlo".</summary>
@@ -495,15 +510,21 @@ public sealed partial class Simulation
         if (!(owed > 0)) return 0;
         bool country = t.Subject >= 0;
         double avail = country ? Math.Max(0, State.Countries[t.Subject].Treasury) : double.PositiveInfinity;
-        double goods = t.Payment == TiePayment.Goods ? TieSendGoods(t, Math.Min(owed, avail)) : 0;
-        double coin = Math.Min(owed - goods, avail - goods);
+        // In kind: the bands' labour or grain first when wealth W1 is on (TiesKind.cs), then market goods, then coin.
+        var (grain, labour) = t.Payment == TiePayment.Coin ? (0.0, 0.0) : TieFromBands(t, owed);
+        double rest = owed - grain - labour;
+        double goods = t.Payment != TiePayment.Coin && rest > 1e-12 ? TieSendGoods(t, Math.Min(rest, avail)) : 0;
+        double coin = Math.Min(rest - goods, avail - goods);
         if (coin > 1e-12)
         {
             var cause = t.Grade switch { TieGrade.Service => MoneyCause.Homage, TieGrade.Gifts => MoneyCause.TieGifts, _ => MoneyCause.Tribute };
             Pay(country ? Holder.Crown(t.Subject) : MarketAt(t.People), Holder.Crown(t.Overlord), cause, coin); // the ledger (MoneyLedger*.cs); a people pays from its market
         }
         else coin = 0;
-        double paid = goods + coin;
+        double paid = grain + labour + goods + coin;
+        t.LastPaidBy = (coin > 0 ? TiePaidBy.Coin : 0) | (goods > 0 ? TiePaidBy.MarketGoods : 0) | (grain > 0 ? TiePaidBy.BandGrain : 0) | (labour > 0 ? TiePaidBy.BandLabour : 0);
+        ts.Counts.PaidGrain += grain;
+        ts.Counts.PaidLabour += labour;
         t.Arrears = Math.Max(0, owed - paid);
         if (t.Arrears < 1e-9) t.Arrears = 0;
         t.YearDue += due;

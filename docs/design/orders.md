@@ -542,6 +542,42 @@ invented worlds run the same rules.
 6. **Contact fields** on the American shores (needs the ventures stage with waves).
 7. **Stage-2 data**: seasia and africa_south circles, ties and lineages from the new gazetteers.
 
+### As built: ties (v1 item 1, December 2026)
+
+Behind `ties_enabled` (data/common/defines/07_ties.json; mods `ties_on`, `ties_off`), off by default. Code in
+sim/State/Ties.cs, sim/Systems/Ties.cs, TiesKind.cs, TiesStart.cs; UI in game/src/UI/TiesUi.cs; rows in
+data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what they rest on:
+- **The record.** `Diplomacy.Ties` (`Tie`: subject or a people's province, overlord, grade, payment and good, share,
+  interval, end date, arrears, open state, the pair of rulers, courier days, origin and record id). Homage stays as the
+  view of the service ties that are not open, so every reader of homage is unchanged; a peace's years of tribute become
+  a tribute tie with an end date; `TributesOf` stays empty with ties on. The hordes design's `Tribute` record is not on
+  main: when it lands it should become a `Tie` (decision 3).
+- **Reach** uses the messenger's days as the grip counts them, searched to `tie_max_days` (150); beyond, no reach.
+  `CourierDays` is the seam for orders and news.
+- **The new ruler.** A tie standing at the start counts as renewed by the present rulers (the start rulers' reigns
+  begin on the start date). "Until he wins a battle" is not built.
+- **Arrears.** Tribute and gifts lapse after a year in arrears (tribute's rule before ties); service stands in
+  arrears, as homage did.
+- **Dues in kind and in labour** (allowed by the owner), both ways. With wealth W1 on, a tie in labour is worked for
+  the overlord (`Labour`) and a tie in kind with no named good, or grain, is grain from the bands of the payer's seat
+  into the overlord's granary (`Deliver`: the grain leaves that province's food and joins the capital's). With W1 off
+  there are no bands to pay from, and kind goes through the markets: the payer's crown buys the goods in its market,
+  they travel to the overlord's market (`Arriving`) and that market buys them from the overlord's crown; a people sends
+  its own. What a path does not carry falls to the next (bands, markets, coin). Each payment records the paths it took
+  (`Tie.LastPaidBy`, shown in the panels and `run --ties`), the counts keep each path's value, and goods sent and
+  arrived must agree (an invariant). A record's `sent` chooses: a named good, coin, labour, or grain and "in kind".
+- **Commitments.** With `court_payment_promises` on, each tie's year is a closed `CommitmentKind.TieDue`, kept or
+  broken, counted by `PromisesOn`.
+- **The founding account** (Founding.cs's two hooks): a people pays a court what a tie yields (0.8 of its sum), post
+  or no post, and the tie is the alternative counted against those receipts; what remains is settlers against the
+  post's cost.
+- **Peoples.** An AI court demands a tie of tribute of the people of each known unheld province next to it once a
+  year when the ask is worth `tie_min_due`; the player may demand one from the province panel. "Known" is one function,
+  `TieKnows` (today the founding's `KnowsOf`, true everywhere), which becomes `Knows(court, province) >=
+  KnownGrade.Report` at the known world's next stage.
+- **Not built:** men sent by a tie (no Musters source: a service subject is called as homage is), a subject calling
+  any overlord, the peace term `Tie {grade, due}` beyond homage and years of tribute, lineage (item 2).
+
 ## Polity kinds in the south and east gazetteers
 
 Every (realm type, succession) pair the two files use, with the order each should get and what this design adds. The
