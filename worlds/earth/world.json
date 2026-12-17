@@ -14,6 +14,9 @@
     "regions": ["centre", "east", "south", "west"],
     // Crops records in these regions' resources files are the globe's: this world has no crops file.
     "read_crops": false,
+    // The sea data (`earthgen seas`: map/sea_climate.json, the winds, currents and ice of each zone by month, which sea
+    // passages read): the globe's, whose boxes are in degrees.
+    "seas": "../globe/src/map/seas.json",
     "seed": 1337,
     "land_provinces": 4600,
     "sea_zones": 480

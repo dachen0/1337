@@ -46,6 +46,9 @@ public sealed class EarthSettings
     /// <summary>Whether the history reads the gazetteers' crops records (earthgen "read_crops"; off for the stage-1 world,
     /// so its frozen regions may hold them without changing it).</summary>
     public bool ReadCrops = true;
+    /// <summary>The sea data (seas.json) for a world whose map inputs have none (earthgen "seas"; stage 1 reads the
+    /// globe's, whose boxes are in degrees and fit any map with coordinates).</summary>
+    public string? Seas;
 
     public static EarthSettings Read(string worldDir)
     {
@@ -67,6 +70,7 @@ public sealed class EarthSettings
         if (e.TryGetProperty("arid_waste_density", out v)) s.AridWasteDensity = v.GetDouble();
         if (e.TryGetProperty("island_provinces", out v)) s.IslandProvinces = v.GetBoolean();
         if (e.TryGetProperty("read_crops", out v)) s.ReadCrops = v.GetBoolean();
+        if (e.TryGetProperty("seas", out v)) s.Seas = Path.GetFullPath(Path.Combine(worldDir, v.GetString()!));
         if (e.TryGetProperty("split_shared_provinces", out v)) s.SplitSharedProvinces = v.GetBoolean();
         if (e.TryGetProperty("globe_rules", out v)) s.GlobeRules = v.GetBoolean();
         if (e.TryGetProperty("regions", out v)) s.Regions = v.EnumerateArray().Select(x => x.GetString()!).ToList();
@@ -118,24 +122,40 @@ public static class EarthPipeline
         var res = EarthGeography.Build(src, seed, log);
         Write(world.Path, GeographyLoader.FilePath, res.Json, log);
         log(res.Summary);
-        // The whole globe: winds and currents per sea zone (EarthSeaClimate), sea data for the sea system to read later.
+        // The whole globe: winds and currents per sea zone (EarthSeaClimate), the sea data sea passages read.
         var errors = new List<string>();
         var map = MapLoader.Load(src, errors);
-        if (errors.Count == 0 && map.WrapsX)
+        if (errors.Count == 0 && map.WrapsX) BuildSeas(world, root, log);
+    }
+
+    /// <summary>
+    /// The sea data of a world with coordinates (earthgen seas; on the globe also the end of earthgen geography): the
+    /// winds, currents and ice of each sea zone by month (map/sea_climate.json, EarthSeaClimate) and the ports' shelter
+    /// (map/harbours.json), from src/map/seas.json (the last map input folder that has one, or earthgen "seas").
+    /// </summary>
+    public static void BuildSeas(WorldInfo world, string root, Action<string> log)
+    {
+        var src = new LayeredDataSource(Path.Combine(root, "data"), null, world);
+        var errors = new List<string>();
+        var map = MapLoader.Load(src, errors);
+        if (errors.Count > 0) throw new DataException(errors);
+        if (!map.HasCoordinates) { log("Seas: this map has no coordinates; no sea data written"); return; }
         {
             IDataSource ds = src;
             var lakes = EarthMapGenerator.ReadInfos(ds.ReadText("map/earth_provinces.json")).Where(i => i.Lake).Select(i => i.Id).ToHashSet();
-            // The sea data (src/map/seas.json, §9.4): the last map input folder that has one.
+            // The sea data (src/map/seas.json, §9.4): the last map input folder that has one, else earthgen "seas".
             var settings = EarthSettings.Read(world.Path);
             SeaInputs? sea = null;
             foreach (var dir in settings.MapInputs) sea = EarthMapInputs.LoadSeas(Path.Combine(dir, "seas.json")) ?? sea;
+            if (sea == null && settings.Seas != null) sea = EarthMapInputs.LoadSeas(settings.Seas);
             if (sea != null && sea.Check() is { Count: > 0 } bad) throw new InvalidDataException("src/map/seas.json: " + string.Join("; ", bad));
             var zones = EarthSeaClimate.Build(map, lakes, sea);
             Write(world.Path, "map/sea_climate.json", EarthSeaClimate.Json(zones), log);
             log($"Seas: winds and currents for {zones.Count} sea zones ({zones.Count(z => z.Monsoon)} with monsoons)" +
                 (sea == null ? "" : $"; {zones.Count(z => z.Ice != null)} with ice in some month, {zones.Count(z => z.CurrentName != null)} with the data's currents, " +
                                     $"{zones.Select(z => z.Basin).Distinct().Count()} seas and oceans named"));
-            if (sea != null && sea.Harbours.Count > 0)
+            // The harbours on the whole globe only: on a regional map those beyond its edge would snap to its coast.
+            if (sea != null && sea.Harbours.Count > 0 && map.WrapsX)
             {
                 var harbours = EarthSeaClimate.Harbours(map, lakes, sea);
                 Write(world.Path, "map/harbours.json", EarthSeaClimate.HarboursJson(map, harbours), log);

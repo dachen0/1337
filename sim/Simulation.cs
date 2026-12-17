@@ -201,6 +201,7 @@ public sealed partial class Simulation
         if (ArmiesOn) Run("armies", ArmiesDaily); // armies by source (Musters.cs): summons, contingents' decisions
         RemoveDeadArmies();
         Run("business", DailyBusiness); // last: the realm's business sees the day's outcome (Business.cs)
+        if (D.WarStakesShadow) Run("war_stakes", WarShadowDay); // after the last system: war motives in shadow (WarStakes.cs)
     }
 
     void Run(string section, Action action)
