@@ -900,6 +900,12 @@ the player knows, and reputation with its source.
   `persons.light_scale` keeping every household with a stake and sampling the rest on the Old World map).
 - §5.12 *Not on the GPU*: keep; add "cores by region with a fixed-order merge; fixed-width CPU vectors on dense
   per-province arrays".
-- §5.12 *Families die out*: add the routes by region (P§7) and "the succession build's three findings: line failure is
-  partly tracking (fixed by the tier) and partly demography (`family.md`); extinct attainted houses are fixed by
-  demotion; a royal cadet's following needs ties (this design) and land (apanages, `titles.md`)".
+- §5.12 *Families die out*: correct "a quarter of English noble families failed in the male line in each generation"
+  to "a quarter of baronial families in each 25 years (McFarlane); about half of Forez's noble families a century
+  (Perroy)"; add that estates and names mostly passed to cousins and daughters' husbands, that new men came from just
+  below (office, law, finance, war, town merchants) at a fifth to a third of great landowners over 60 years in England
+  and a quarter of the nobility in a century where office ennobled (France), near zero where closed (Poland), and that
+  routes and prices are realm data (P§7). Add the succession build's three findings: line failure is the head's own
+  line, which the tier helps only by letting the record-bounding valves return to the period's rates (the rest is
+  `family.md`'s demography); extinct attainted houses are fixed by demotion; a royal cadet's following needs ties
+  (this design) and land (apanages, `titles.md`).
