@@ -67,9 +67,9 @@ public static partial class MusterUi
         var a = sim.FindArmy(armyId);
         if (a == null) return;
         bool mine = a.Owner == player;
-        body.AddChild(Ui.Text(sim.ArmySourceLine(a), 13, Ui.TextColor, null, 420));
+        body.AddChild(Ui.Text(sim.ArmySourceLine(a), 13, Ui.TextColor, null, 370));
         double pay = sim.ArmyPay(a);
-        body.AddChild(Ui.Text(pay > 0 ? $"Pay: {Ui.F(pay)} gold a month ({Ui.F(a.PayRate, 1)} per 1,000 men)" : "Pay: none from the crown", 12, Ui.Dim));
+        body.AddChild(Ui.Text(pay > 0 ? $"Pay: {Ui.F(pay)} gold a month ({Ui.F(a.PayRate, 1)} per 1,000 men)" : "Pay: none from the crown", 12, Ui.Dim, null, 370));
         if (sim.ContingentOf(a) is { } k) ContingentRows(body, sim, a, k, mine);
         else if (sim.CompanyOf(a) is { } co && mine) CompanyRows(body, sim, co);
     }
@@ -83,13 +83,13 @@ public static partial class MusterUi
             ContingentStance.GoingHome => "marches home",
             _ => "pursues its own goal",
         };
-        body.AddChild(Ui.Text($"{sim.LordName(l)} {stance}: {k.Why}.", 12, Ui.Gold, null, 420));
+        body.AddChild(Ui.Text($"{sim.LordName(l)} {stance}: {k.Why}.", 12, Ui.Gold, null, 370));
         if (k.Objective != ObjectiveKind.None && k.ObjectiveProvince >= 0)
         {
             var b = new Breakdown();
             double score = sim.ObjectiveScore(k, a, k.Objective, k.ObjectiveProvince, k.Incentive, b);
             body.AddChild(Ui.Text($"Objective: {k.Objective} {sim.ProvinceName(k.ObjectiveProvince)}" + (k.Incentive != Incentive.None ? $" ({k.Incentive} offered)" : "") +
-                                  $"; the lord's reasons weigh {Ui.Signed(score, 0)}", 12, Ui.Dim, Why(b, "The lord weighs the objective", score)));
+                                  $"; the lord's reasons weigh {Ui.Signed(score, 0)}", 12, Ui.Dim, Why(b, "The lord weighs the objective", score), 370));
         }
         if (!mine || k.Stance == ContingentStance.GoingHome) return;
         // An objective: where, what and what the crown offers.
