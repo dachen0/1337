@@ -335,8 +335,8 @@ male line at historical rates, which drives escheat, contested successions and n
 Younger children may enter the church, which keeps the number of tracked people bounded. Life events run on the
 simulation's event queue (a character is visited on its birthday), so thousands of characters cost little.
 
-The three skills are a placeholder. §5.12 proposes what replaces them: two aptitudes, knowledge by field gained from
-a person's career, and a graph of ties.
+The three skills are a placeholder. §5.12 and `docs/design/persons.md` say what replaces them: one hidden aptitude,
+knowledge by field gained from a person's career, ties that store facts, and a second, light tier of persons.
 
 ### 5.4 Disease (sketch)
 
@@ -598,98 +598,107 @@ population-based target value, add one alternative settlement, and follow predic
 actual performance and succession. Keep war score and current threat as controls until the replacements outperform
 them. See the [conquest design](docs/design/conquest.md) for the ledger, UI, migration and falsification cases.
 
-### 5.12 What a person brings: aptitude, knowledge and ties (proposal)
+### 5.12 What a person brings: aptitude, knowledge and ties (design: `docs/design/persons.md`)
 
 Today a character has three skills drawn at birth (governance, leadership, statecraft) that act as bonuses. That is
-the genre's usual device and the great-man view in small: talent as a number that adds to a realm. Replace it with
-three kinds of fact about a person, none of which adds output by itself.
+the genre's usual device and the great-man view in small: talent as a number that adds to a realm. The owner's idea
+was to replace it with "IQ, EQ, a knowledge vector by field and a relationships graph". The research
+(`docs/research/persons_and_networks.md`) supports three of the four and moves the fourth.
 
-1. **Two aptitudes.** *Reasoning* is how fast a person learns and how well they weigh a report, an account or an
-   estimate. *Reading people* is how accurately they judge what another party wants, fears and will settle for, and
-   how well they keep a following. Both are set early, are partly inherited and partly made by upbringing, and
-   change little in adult life. They act only in two places: the rate at which knowledge is gained, and the error in
-   a judgment. Personnel research finds that general ability predicts performance mostly by way of the job knowledge
-   it lets a person acquire (Schmidt and Hunter 1998), which is the path the game uses. "Emotional intelligence" as
-   one broad score is contested: measured as an ability to read emotion it is a narrow skill, and measured by
-   self-report it largely restates personality (Mayer and Salovey 1990; Joseph and Newman 2010). The second aptitude
-   is therefore kept narrow, and temperament stays in traits.
-2. **Knowledge by field.** A short vector: law; accounts and finance; command in the field; sieges and works; the
-   sea; estates and husbandry; trade; letters and doctrine; the languages a person speaks; and knowledge of
-   particular regions and courts (their holders, routes and customs). It comes from where a person has been: the
-   household or school that raised them, offices held, campaigns served, voyages made, years lived in a place. It
-   grows with use at a rate set by reasoning, fades without use, and is capped by what was there to learn: nobody
-   learns gunnery where no one casts guns (§5.7). When a person moves, their knowledge moves with them, which is how
-   much practice actually spread. A councillor's estimate is as good as their knowledge of the field and the place,
-   and can be confidently wrong outside it (pillar 4, §7).
-3. **Ties.** A graph between persons and bodies: kinship and marriage, fosterage and schooling, patronage and
-   service, debt, oath, shared campaigns, friendship and feud. Each tie carries its history of promises kept and
-   broken (the court's commitments, `court.md`). Ties decide who hears what and how soon, who vouches for whom, who
-   is offered an office and who can call on men or money that are not their own. Power in the period lay as much in
-   position between families as in any one person's talent (Padgett and Ansell 1993 on the Medici; Kettering 1986
-   on patrons, brokers and clients in France).
+1. **One hidden aptitude.** It sets how fast a person learns and, a little, how noisy their judgment is. It never
+   adds to anything a realm produces. General ability predicts performance mostly through the job knowledge it
+   helps a person acquire: in Hunter's path model ability leads to knowledge (.80 in civilian and .63 in military
+   samples) with only a small direct effect on the work itself, and overall validity is about .5, or .3 on later
+   corrections (Schmidt and Hunter 1998; Sackett et al. 2022). It is partly inherited (twin estimates run from .4
+   in childhood to .66 by seventeen).
+2. **No second number for reading people.** "EQ" as an inborn score does not hold up: measured as an ability it
+   adds almost nothing beyond general ability and personality (Joseph and Newman 2010; O'Boyle et al. 2011), and its
+   link with leadership falls from .59 to .12 once the two are rated by different people (Harms and Credé 2010).
+   What the idea is used for is real and lives in two other places. A courtier read a particular lord well because
+   he knew him and his house, so accuracy about a person is a property of the **tie** to that person. And
+   temperament (shrewd, trusting, timid) stays in **traits**, which colour choices.
+3. **Knowledge by field.** Four fields that systems read today, `war`, `law`, `accounts` and `letters`, plus the
+   languages a person speaks and the places they know. A field is added when a system reads it (the sea with
+   ventures, trade with merchants as actors). Knowledge of a court is derived from places and ties. It is gained
+   by doing: the household or school that raised a person, offices held, campaigns served, years lived somewhere.
+   It grows at a rate set by aptitude toward the depth of practice where it is exercised (§5.7), so nobody learns
+   gunnery where no one casts guns and a master's knowledge ages as practice moves on. It fades steeply for a few
+   years without use and then holds at a floor that rises with years of use (Bahrick 1984). There is no transfer
+   between fields. When a person moves, their knowledge moves with them. A councillor's estimate is as good as their
+   knowledge of the field and the place, and can be confidently wrong outside it (pillar 4, §7).
+4. **Ties are facts, not an opinion score.** A graph between persons and bodies. A tie stores its basis, since
+   when, the last contact, favours each way and promises kept and broken (the court's commitments, `court.md`).
+   Kinship, homage, office and debt are read from the systems that own them, never copied. Ties decide who hears
+   what and how soon, who vouches for whom, who is offered an office and who can call on men or money that are not
+   their own. Power lay as much in position between families as in any one person's talent (Padgett and Ansell
+   1993; Kettering 1986; their exact counts could not be checked).
 
 What follows from it:
 
 - **It answers the design test directly.** "Who can actually deliver" is holdings and ties. "What have they heard" is
   knowledge and the reports that reach them through ties.
-- **It keeps pillar 8.** A clever king with no knowledge of accounts and no treasurer he can trust does badly; an
-  ordinary one who inherits a working exchequer and his father's clients does well. The weight of a person still
-  scales with how personal the rule is (§5.8).
-- **Aptitudes are not shown as numbers.** The court learns what a person is from their record, as contemporaries did:
-  offices held and how they ended, battles, debts paid, what their former masters say. Knowledge is more visible
-  (a man who has served ten years at the exchequer knows accounts). The interface shows the record and an estimate
-  with its source.
-- **Upbringing becomes a decision.** Where an heir is fostered, who tutors him and whether he is sent on campaign or
-  to a law school changes what he knows and whom he knows at twenty. So does a regency.
-- **Cost.** Only tracked characters carry this (a few thousand). Kin ties are read from the family record; other ties
-  are created by events (service, office, marriage, loan, campaign) and capped per person. A dozen small numbers
-  for knowledge.
-- **Migration.** First compute knowledge from the careers the game already records and show it beside the present
-  skills without changing any result. Then move each use of a skill (elective choice, regents, commanders, the
-  loyalty and finance terms that structures route through personalness) to the fact it stands for. The three
-  skills go when nothing reads them.
+- **It keeps pillar 8.** Every person term acts inside a decision (an error, a delay, a cost, who is asked or
+  offered) and is scaled by how personal the rule is (§5.8). A gifted king with no knowledge of accounts and no
+  treasurer he can trust does badly; an ordinary one who inherits a working exchequer and his father's clients does
+  well. A leader's own contribution to how a reign went cannot be told from zero for most leaders (Easterly and
+  Pennings 2020), and the model should reproduce that.
+- **Aptitude is never shown; reputation is never stored.** Knowledge is shown as the record it comes from. What
+  another court thinks of a person is computed from what that court has heard, with a source and an age, and may be
+  wrong.
+- **Upbringing and appointment become decisions.** Where an heir is fostered, who tutors him and whether he is sent
+  on campaign or to a law school changes what he knows and whom he knows at twenty. So does a regency.
+- **Migration.** Stage 0 records careers, which the game does not yet keep, and computes aptitude and knowledge
+  beside the present skills without changing any result. Ties come next, also in shadow. Then each use of a skill
+  (elective choice, regents, commanders, the loyalty and finance terms that structures route through personalness)
+  moves to the fact it stands for. The three skills go when nothing reads them.
 
 **How many persons.** As many as the simulation can carry, in two tiers.
 
-- *Who is at the top.* The legal nobility was about 1 to 2 percent of people in France, Germany and England (counting
-  the gentry) and 5 to 10 percent or more in Castile and Poland. Add the beneficed and higher clergy, the ruling
-  families and substantial merchants of the towns (Florence in 1427: 9,780 households, about 38,000 people, with
-  wealth and office concentrated in a few hundred of them) and office-holders or degree-holders (China's gentry by
-  examination or purchase: on the order of a million men in the early 1800s, about a quarter of a percent of the
-  population before counting their families). The broad elite with its families is then about 2 to 3 percent of
-  people, and its heads of household about half a percent. On the stage-1 map (142 million) that is some 3 to 4
-  million persons and 600,000 to 850,000 heads; on the Old World map roughly three times that. The inner elite, the
-  holders a ruler must bargain with one by one (magnates, bishops, great merchant houses, high officers), is a
-  hundredth of that. Today the game tracks about 10,000 living people on the stage-1 map: 0.007 percent, the
-  inner elite's upper half.
+- *Who is at the top.* It differs by region and must be set that way. The legal nobility was under half a percent
+  in Sweden, 1 to 3 percent in England, France and most of the west (Gregory King, 1688: lords and gentry 2.8% of
+  persons), about 4.5 percent of men in Hungary, 6 to 15 percent in Poland and northern Castile, and the samurai
+  about 6 percent in Japan. Large nobilities were mostly poor. The holders a ruler bargained with one by one were a
+  few dozen to a few hundred families per realm. Around the nobility stand the clergy of rank, the ruling families
+  and substantial merchants of the towns, and office- or degree-holders. On the stage-1 map (142 million) the broad
+  elite with its families is a few million people. Today the game tracks about 10,000.
 - *Two tiers.* A **full person** holds something at stake and decides about it (D10). A **light person** belongs
-  to the broad elite: born, schooled, married, employed, widowed and buried as an individual, with aptitudes,
-  knowledge and ties, but deciding nothing alone. Light persons are the pool that marriages, offices, loans,
-  juries, garrisons, councils and risings draw on. A light person who acquires a stake (inherits, buys land,
-  is appointed, takes command, marries an heiress) is promoted, and a full person who loses everything is demoted,
-  not deleted: a landless house keeps its claim and its grudges.
-- *Measured cost.* A light person kept in flat arrays (76 bytes) and visited once a year costs about 0.2
-  microseconds a year on one core: a million of them add 0.2 seconds to a simulated year and 72 MiB; five million
-  add 0.9 seconds. A full character today costs at least 5 microseconds a year, twenty times more, so the broad
-  tier cannot simply reuse today's representation. Saves need a binary block for the light tier. The count is a
-  world setting with a budget, raised as systems give these people something to do.
-- *Not on the GPU.* The whole yearly round for a million light persons is half a millisecond per simulated day on
-  one core, less than a round trip to the graphics card. The work is sparse and branching (matching partners,
+  to the broad elite: an individual with an aptitude, knowledge and a few ties, but with no events or choices of
+  their own, and with name and temperament drawn from their id when needed. Light persons are the pool that
+  marriages, offices, loans, juries, garrisons, councils, followings and risings draw on. A light person who
+  acquires a stake (inherits, buys land, is appointed, takes command, marries an heiress) is promoted. A full person
+  who loses everything is demoted, not pruned: a landless house keeps its claim and its grudges. The generated
+  outsider spouse and the rules that stop following cadets and daughters who marry out go.
+- *Measured cost.* A light person is 85 bytes in memory and about 23 in a compressed save. One yearly pass in id
+  order costs about 60 nanoseconds a person-year on one core and 10 on eight, with the same state hash on one, four
+  and eight threads: four million persons add 1.5 to 8.5 percent to a simulated year. A full character today costs
+  at least 5 microseconds a year. Memory and save size bind, not time. The budget is about four million light
+  persons; on the Old World map a world setting keeps every household that holds something and samples the rest.
+- *Not on the GPU.* The yearly round for a million light persons is a fraction of a millisecond per simulated day
+  on one core, less than a round trip to the graphics card. The work is sparse and branching (matching partners,
   creating children, editing ties), which is what a GPU is bad at. The simulation must give the same result on
   every machine and run without a graphics card (tests, the CLI); GPU arithmetic differs between vendors and
   drivers, and a second implementation that must agree bit for bit is a permanent cost. The time goes to decisions
-  (the AI is over a third of a tick), campaigns and markets. The levers are tiers, scheduling, flat arrays and the
-  CPU's cores, split by region in a fixed order.
-- *Families die out; new ones rise from below.* About a quarter of English noble families failed in the male line in
-  each generation of the 1300s and 1400s (McFarlane 1973), and the ranks were refilled by marriage to heiresses,
-  purchase by merchants, lawyers and officials, and grants for service in war and government. With the broad tier
-  tracked, most replacement needs no invention: the family that marries the heiress or buys the manor already
-  exists. At the lower edge of the tracked tier, a new household is drawn out of the pop group that holds the
-  wealth or the post (and leaves it), at rates set by what that group can afford and what has fallen vacant. No
-  one is created from nothing, and no quota keeps the number of houses constant.
+  (the AI is over a third of a tick), campaigns and markets. What pays is the CPU's cores by region with a
+  fixed-order merge, and fixed-width CPU vectors on dense per-province arrays.
+- *Families die out; new ones rise from just below.* About a quarter of English baronial families failed in the
+  male line in each 25 years (McFarlane 1973), and about half of Forez's noble families in a century (Perroy 1962).
+  Estates and names passed mostly to cousins and daughters' husbands. New men came from just below the elite
+  (office, law, finance, war, town merchants): a fifth to a third of great landowners over sixty years in England
+  (Stone and Stone 1984), about a quarter of the nobility in a century where office ennobled (France), almost none
+  where the order was closed (Poland). Status persisted at 0.7 to 0.9 between generations (Clark 2014). So the
+  routes (heiress, purchase, grant, office, examination, recruitment) and their prices are realm data. With the
+  broad tier tracked, most replacement needs no invention: the family that marries the heiress or buys the manor
+  already exists. A pop group supplies a new household only for a named vacancy, and loses those people. No one is
+  created from nothing, and no quota keeps the number of houses constant.
+- *What the succession build found, and who owns it.* Ruling lines fail too often (44% within 25 years): that
+  measures the head's own male line, so the tier helps only by letting the valves that keep the record small (sons
+  pushed into the church, younger sons' marriages, the cadet cutoff) return to the period's rates; the rest is
+  demography (`family.md`). Attainted houses are extinct before a restoration can be weighed: fixed by demotion
+  instead of pruning. A claimant of royal blood has no following: he needs ties (this design) and land (apanages,
+  `titles.md`).
 
-Research and design: `docs/research/persons_and_networks.md`, `docs/design/persons.md` (to be written; the sources
-above are the starting list, to be checked there).
+Research: `docs/research/persons_and_networks.md` (its last section lists what could not be verified). Design, build
+stages, tests and plausibility rows: `docs/design/persons.md`.
 
 ### 5.13 Where a realm ends: lines, marches and open country (proposal)
 
@@ -930,6 +939,10 @@ This genre is largely UI. Budget for it from the start.
 - **Determinism test** (Phase 2 onward). Save during negotiations and resume to the same outcome.
 - **Paired tests.** Keep borders fixed and change a toll. Keep the toll fixed and change the title. Give a
   councillor kin on one side, then remove their authority. Check which decisions change and why (§5.10).
+- **Person tests.** Give a king a comrade from a shared campaign, then remove the campaign: only that lord's term
+  changes. Swap a gifted ruler for an ordinary one under personal and under institutional rule: the difference
+  shrinks as offices deepen. Run with persons on and off: everything outside them hashes the same until a consumer
+  is moved (§5.12).
 - **Conquest tests.** Change one route, local ally, fleet, fort, privilege, creditor or religious policy at a time.
   Check that feasibility, delivery or return changes for the named reason, while splitting the same land into more
   provinces changes nothing (§5.11).
