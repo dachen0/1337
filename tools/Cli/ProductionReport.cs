@@ -180,7 +180,7 @@ static class ProductionReport
         var (names, of) = PopAccountReport.Regions(sim);
         int nr = names.Length;
         // people, crop hands, arable, worth × sown × custom days, days worked, -, gross, seed, eaten, land food hands, land food (normal), class area
-        var acc = new double[nr + 1, 15];
+        var acc = new double[nr + 2, 16]; // regions, England, the world; 15: pasture
         int eng = sim.State.Countries.FindIndex(c => c.Tag == "ENG");
         var systems = new SortedDictionary<string, double[]>();
         for (int p = 0; p < sim.Map.Count; p++)
@@ -189,7 +189,7 @@ static class ProductionReport
             double pop = sim.TotalPop(p);
             int r = of[p];
             bool england = eng >= 0 && sim.State.Provinces[p].Owner == eng && sim.Latitude(p) <= 55.8;
-            void Add(int i, double v) { acc[r, i] += v; if (england) acc[nr, i] += v; }
+            void Add(int i, double v) { acc[r, i] += v; acc[nr + 1, i] += v; if (england) acc[nr, i] += v; }
             Add(0, pop);
             Add(8, sim.RationPerHead(p) * pop);
             var j = sim.Jobs(p);
@@ -197,6 +197,7 @@ static class ProductionReport
                 if (j.Slots[i].Origin == JobOrigin.Land && j.Slots[i].Food > 0) Add(9, j.Filled[i]);
             Add(10, sim.NormalHarvestOf(p));
             Add(2, sim.State.Settlement?.Arable[p] ?? 0);
+            Add(15, sim.State.Settlement?.Pasture[p] ?? 0);
             Add(13, sim.SeedStock(p));
             Add(14, sim.State.Provinces[p].FamineDeathsLastYear);
             if (!sim.ProductionCropsOn) continue;
@@ -215,15 +216,15 @@ static class ProductionReport
                 if (c.System == sim.MainFarmingSystem(p)) { v[6] += pop; v[7] += sim.State.Provinces[p].FamineDeathsLastYear; v[8] += sim.RationPerHead(p) * pop; }
             }
         }
-        Console.WriteLine($"{sim.Date.Year}: region                 people k  crop hands k  arable kha  ha/head  u (days/custom)  yield/ha  out/day  seed/gross  ration  food/hand  sown  seed k  famine k");
-        for (int r = 0; r <= nr; r++)
+        Console.WriteLine($"{sim.Date.Year}: region                 people k  crop hands k  arable kha  ha/head  u (days/custom)  yield/ha  out/day  seed/gross  ration  food/hand  sown  seed k  famine k  pasture kha  land food/ha");
+        for (int r = 0; r <= nr + 1; r++)
         {
             if (acc[r, 0] <= 0) continue;
-            string name = r < nr ? names[r] : "England (ENG, south of 55.8°)";
+            string name = r < nr ? names[r] : r == nr ? "England (ENG, south of 55.8°)" : "World";
             double u = acc[r, 3] > 0 ? acc[r, 4] / acc[r, 3] : 0;
             Console.WriteLine($"  {name,-28} {F(acc[r, 0], 0),10} {F(acc[r, 1], 0),12} {F(acc[r, 2], 0),11} {F(acc[r, 2] / acc[r, 0], 2),8} {F(u, 2),16} " +
                               $"{F(acc[r, 11] > 0 ? acc[r, 6] / acc[r, 11] : 0, 2),9} {F(acc[r, 4] > 0 ? acc[r, 6] / acc[r, 4] : 0, 3),8} " +
-                              $"{F(acc[r, 6] > 0 ? acc[r, 7] / acc[r, 6] : 0, 2),11} {F(acc[r, 8] / acc[r, 0], 2),7} {F(acc[r, 9] > 0 ? acc[r, 10] / acc[r, 9] : 0, 2),10} {F(acc[r, 11] > 0 ? acc[r, 12] / acc[r, 11] : 0, 2),5} {F(acc[r, 13], 0),7} {F(acc[r, 14], 1),9}");
+                              $"{F(acc[r, 6] > 0 ? acc[r, 7] / acc[r, 6] : 0, 2),11} {F(acc[r, 8] / acc[r, 0], 2),7} {F(acc[r, 9] > 0 ? acc[r, 10] / acc[r, 9] : 0, 2),10} {F(acc[r, 11] > 0 ? acc[r, 12] / acc[r, 11] : 0, 2),5} {F(acc[r, 13], 0),7} {F(acc[r, 14], 1),9} {F(acc[r, 15], 0),12} {F(acc[r, 2] > 0 ? acc[r, 10] / acc[r, 2] : 0, 2),13}");
         }
         if (systems.Count == 0) return;
         Console.WriteLine("  farming system (water)                       classes   arable kha  hands k   u     yield/ha  out/day  people k  ration  famine k");
