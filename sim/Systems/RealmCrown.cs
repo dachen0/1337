@@ -96,6 +96,7 @@ public sealed partial class Simulation
         }
         State.Provinces[g.Province].Holder = l.Id;
         RealmOf(g.Country).Grants++;
+        PersonsGrant(g.Country, l); // persons (PersonsTies.cs): the lord's head owes the ruler
         RealmChanged();
         RecomputeGrip(g.Country);
         l.Loyalty = Loyalty(l);
@@ -146,6 +147,7 @@ public sealed partial class Simulation
             return CommandResult.Done($"{LordName(l)} refuses to give up its lands and rises in revolt as {CountryName(rebel)}!");
         }
         RealmOf(cmd.Country).Confiscations++;
+        PersonsConfiscated(cmd.Country, l); // persons (PersonsTies.cs): lands taken, a named wrong
         string names;
         if (all)
         {
@@ -183,6 +185,7 @@ public sealed partial class Simulation
         var l = State.Realm.Lords[g.Lord];
         Data.Privileges.TryGet(g.Privilege, out var pr);
         l.Privileges.Add(g.Privilege);
+        PersonsGrant(g.Country, l); // persons (PersonsTies.cs): the lord's head owes the ruler
         Remember(l, $"{PrivilegeReason} {pr!.Name.ToLowerInvariant()}", pr.Loyalty * RR.PrivilegeGrantMemory);
         l.Loyalty = Loyalty(l);
         RealmChanged();

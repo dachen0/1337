@@ -62,21 +62,24 @@ Consequences recorded here so they are not forgotten:
 | LS1 | implement | Land and settlement, smallest useful first version (`settlement.md`; `population_diagnosis.md` §7 item 3): land in use that answers to people, abandonment and reclamation, food a head that rises with land a head | `agent/settlement` | running |
 | CQ1 | implement | Conquest prospects logged beside every war target, as a shadow (PLAN §12 item 5; `conquest.md`) | `agent/prospect` | merged (a48e474); stage 2 (the AI chooses by the prospect) waits for armies by source to merge |
 | PN1 | research + design | Persons: aptitude, knowledge by field, ties (PLAN §5.12) → `docs/research/persons_and_networks.md`, `docs/design/persons.md` | `agent/persons` | merged (0a97f5b); PLAN §5.12 rewritten to follow it |
-| PN2 | implement | Persons stages 0 and 1 (`persons.md` §11): career record, aptitude and knowledge in shadow; ties in shadow | `agent/persons-build` | running |
+| PN2 | implement | Persons stages 0 and 1 (`persons.md` §11): career record, aptitude and knowledge in shadow; ties in shadow | `agent/persons-build` | merged (9a6f596); stage 2 (appointment by recorded competence) waits for know-how and armies |
+| E4b | implement | The whole Earth as one map (owner's direction of 16 December; `earth.md` "Extent", "The frame for the whole globe"): supersedes the Old World frame; world `worlds/globe` during construction; wrapping frame, projection by comparison, provinces at three densities with measured cost, placeholders where no gazetteer has landed, winds and currents, seasons by true latitude, crops and animals as place data, ore fields for the globe | `agent/earth2` | running (resumed) |
 | U2 | implement | HUD phase B (resumed; top bar overflow first) | `agent/hud` | merged (c12f568) |
 | FR1 | research + design | Frontiers: lines, marches and open country; posts and their accounts (PLAN §5.13) → `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` | `agent/frontiers` | merged (8bbe1c9); PLAN §5.13 rewritten to follow it |
 | FR2 | implement | Frontiers stage 0 (`frontiers.md` §12): a shadow of reach by channel, edge class and dispute exposure, checked against about thirty edges of 1337; a presence map mode | `agent/frontier-shadow` | merged (2b7ef9b); stage 1 (claims and ownerless land) is queued |
 | A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | merged (634bfa7) |
 | LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | merged (33dfef9) |
 | DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | running on Claude Opus 5 at the owner's decision (agent type `general-opus5`, `.claude/agents/general-opus5.md`, untracked and temporary; brief in `out/tmp/coord/disease2_brief.md`). The first attempt, on Opus 5.5, was stopped by the provider's safeguards within minutes; if this one is stopped too, the owner's fallback is Sonnet 5.5 |
-| AS1 | implement | Assemblies and consent (resumed after the reboot; first in the queue because finance and the prospect log both name the missing war grant as a cause) | `agent/assemblies` | reported; merging `realism` again (wages landed first: ten conflicts) |
+| AS1 | implement | Assemblies and consent (resumed after the reboot; first in the queue because finance and the prospect log both name the missing war grant as a cause) | `agent/assemblies` | merged (384bc0c) |
+| MN2 | implement | Money, resumed under PLAN §5.14 (owner's direction of 16 December): merge `realism` into money v1; the money account (coin made from nothing and paid to no one, by cause); the ledger core and the closed purse behind `ledger_enabled` | `agent/money` | running |
+| WD1 | research + design | Wealth, inheritance, guilds, firms, credit and a price on every good and service (PLAN §5.14) → `docs/research/wealth_and_enterprise.md`, `docs/design/wealth.md`; no code | `agent/wealth-design` | running |
 | K1 | implement | Know-how: last merge with `realism` (resumed after the reboot; six conflicts), plus seams for persons (depth of practice by field), disease (quarantine as a practice) and frontiers (surveying) | `agent/technique` | running |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
 | C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | running |
 | B2 | implement | Armies by source (resumed) | `agent/armies` | running |
 
-**Queue, in order as slots free:** court step 4 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
+**Queue, in order as slots free:** production research and design (PD1: PLAN §5.15, the owner's direction on what output is made of; brief ready in `out/tmp/coord/production_brief.md`; branch `agent/production-design`); the stage-2 gazetteers, india and china first (the silver's destinations), then seasia, northeast, africa_south and the inner Asia review (E3, GR5: resume from `out/tmp/<region>_work`); the stage-3 gazetteers (E5: north_america, mesoamerica, south_america, oceania); court step 4 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
 battles (B1), long-run harness (LR2), help (U3), modding (MD1), church (D1), towns (D2), assemblies (C3), money
 (N1), justice (J1), hordes (H1), risings (R1), earth stage 2 map (E4), the five stage-2 gazetteers and the inner
 Asia review (E3, GR5). Then, from the plan: court step 3 (a bounded mandate; a confirmed privilege survives
@@ -198,6 +201,50 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **PLAN §5.15, "Later: war on the things output is made of" (owner's direction of 16 December, for future
+  work).** Foraging, the chevauchée, the sack of a town (ordered, or by troops a commander cannot hold) and works
+  cut in war act on named stocks, and the province's single devastation number goes. Not to be started until
+  land, works, stores, herds and wealth exist as stocks and are right; armies by source already leaves its
+  takings as named flows.
+- **PLAN §5.15 added (08ffbf2), owner's direction of 16 December: what output is made of.** One production
+  function for each line of work with named arguments (land, water and season, soil, works as capital with owners
+  and upkeep, hands from the age and sex structure, draught and tools, technique, what the cultivator keeps,
+  culture as data), rising with hands at a falling rate to a ceiling that works, land and practices move; output
+  is goods into stocks (the supply side of §5.14). Settlement told to shape its harvest seam by named factors.
+- **agent/persons-build → realism (9a6f596): 313 tests; persons stages 0 and 1, shadows, ON by default; save
+  format 9** (persons saved when on; formats 7 and 8 still load, persons beginning on the day of loading). Start
+  hashes `FD0C333EE503971B` (generated), `281B3B1DB45A6A10` (Earth); 12-year seed 4 and Earth 10-year seed 3
+  `--check` clean; the 50-year on/off test holds (nothing outside `GameState.Persons` changes); both .NET builds
+  agree. Measured: r(aptitude, level in main field) 0.52 within rank (target 0.4–0.6); no layman over 40 a master
+  of war and accounts at once; cost +8% wall time and +25–30% save size on Earth. **Out of band, with owners:**
+  median ties per adult man 0–1 against 4–20, because few events reach men below the ruler (armies by source:
+  lords in the field; schools and embassies: no system yet); councillors who never practised their office's field
+  34–69% (`OfficeHolder` picks by the old skills: persons stage 2); six years as chancellor gives law 0.36 with no
+  schooling in the game (universities: unowned). **Seen:** `OfficeHolder` lets one man hold several offices; the
+  character page's "ruler since" differs by a year between header and record. **Fixture:** every golden-hash
+  variant in `WorldFixture` now goes through `NoPersons`; no pin retaken.
+- **Plan and Earth design (eaeb87b), owner's direction of 16 December: the whole Earth is on the map; nothing is
+  "off the map".** Build order: west (built), the rest of the Old World (five gazetteers drafted in
+  `out/tmp/<region>_work`, inner Asia landed), the Americas and Oceania (four new regions: north_america,
+  mesoamerica, south_america, oceania). The ledger's off-map nodes become optional data for cut-down test worlds;
+  ventures is to be revised (real shores, a known world per realm).
+- **PLAN §5.14 added (4b9cb83), owner's direction of 16 December: a closed economy.** Mines are the only source
+  of coin; every payment names payer, payee and cause; goods are conserved the same way and payments in kind are
+  carried; pops, persons and families hold wealth and it is inherited; guilds, firms and credit; a price on every
+  good and service; speed comes after. Order of work: money account → ledger and closed purse (MN2) → pops' wealth
+  → persons' and families' wealth → bodies and credit → everything priced (design: WD1).
+- **agent/assemblies → realism (384bc0c, test fix deba732): 303 tests; assemblies and consent, ON by default.**
+  Start hashes `398E50944AA6FB64` (generated), `B2F2749A4CE2CE00` (Earth); 12-year seed 4 and Earth 10-year seed 2
+  `--check` clean. Grants are assessed on each class's share in the wages division and taken from what it keeps
+  (`Division.Grant`), so the burden reaches living standards once. Measured: grants raise regiments at war by about
+  a third, but the median realm at war pays 1.2–1.6 regiments in the 1330s and under one by the 1420s with or
+  without them. **Open, with owners:** the budget is sized to revenue and not to what the aim needs, and one
+  regiment cannot hold a siege (armies); population that never recovers (disease, settlement, family); an
+  establishment that leaves almost nothing free (finance; now the closed purse, MN2). **To look at:** with
+  assemblies on, output a head one year after a die-off rises 1.25–1.6% against wages' 2% bound (one wages test
+  runs with assemblies off; not caused by the grants' take; unexplained). **Coordinator's slip:** the merge was
+  committed with one court golden test failing (its pins predate assemblies); fixed in the next commit by pinning
+  with assemblies off.
 - **agent/court → realism (0eccaa7): 287 tests; court step 3, off by default (define `court_commitments`, mod
   `court_on`).** With the switch off the state is unchanged (three-year hashes on seeds 2 and 7 equal the tree
   before the merge). One negotiable condition (dues kept for a named privilege confirmed), the envoy's mandate, the

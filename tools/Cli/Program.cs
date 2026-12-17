@@ -36,6 +36,7 @@ try
         "court" => CourtReport.Command(opts, LoadData),
         "prospects" => ProspectReport.Command(opts, LoadData),
         "wages" => WagesReport.Command(opts, LoadData), // wages: the arc after the plague (WagesReport.cs)
+        "persons" => PersonsReport.Command(opts, LoadData),
         _ => Help(),
     };
 }
