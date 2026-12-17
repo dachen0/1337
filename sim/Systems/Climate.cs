@@ -7,12 +7,15 @@ namespace Sim;
 /// Where the climate's regional anomalies live: a grid of nodes, regular in km east-west (map x × campaign_km_per_pixel)
 /// and in degrees of latitude, covering the provinces; and the smoothing kernels that make the yearly random fields
 /// spatially coherent. Derived from the map and the defines, never saved. Nothing here depends on the map's shape:
-/// only on the provinces' latitude and east-west position.
+/// only on the provinces' latitude and east-west position. On a map that wraps (the globe) the east-west axis is a
+/// circle of <see cref="SpanKm"/>: the nodes go round it and the kernels measure across the seam.
 /// </summary>
 public sealed class ClimateGrid
 {
     public int Nx, Ny;
     public double StepKm, StepLat, LatMin;
+    /// <summary>Length of the east-west axis where it closes on itself (the globe, MapData.EastKmSpan); 0 on a map with edges.</summary>
+    public double SpanKm;
     public double[] NodeKm = Array.Empty<double>(), NodeLat = Array.Empty<double>();
     /// <summary>Nodes that are the nearest node of at least one land province.</summary>
     public bool[] NodeLand = Array.Empty<bool>();
@@ -20,7 +23,7 @@ public sealed class ClimateGrid
     public double[] KTemp = Array.Empty<double>(), KWet = Array.Empty<double>(), KWinter = Array.Empty<double>();
     public int Count => Nx * Ny;
 
-    public static ClimateGrid Build(Defines d, int n, Func<int, double> km, Func<int, double> lat, Func<int, bool> land)
+    public static ClimateGrid Build(Defines d, int n, Func<int, double> km, Func<int, double> lat, Func<int, bool> land, double spanKm = 0)
     {
         double maxKm = 1, latMin = double.MaxValue, latMax = double.MinValue;
         for (int p = 0; p < n; p++)
@@ -33,11 +36,14 @@ public sealed class ClimateGrid
         if (latMin > latMax) { latMin = 0; latMax = 1; }
         var g = new ClimateGrid
         {
-            Nx = Math.Max(2, (int)Math.Ceiling(maxKm / d.ClimateNodeKm) + 1),
+            Nx = spanKm > 0 ? Math.Max(3, (int)Math.Ceiling(spanKm / d.ClimateNodeKm)) : Math.Max(2, (int)Math.Ceiling(maxKm / d.ClimateNodeKm) + 1),
             Ny = Math.Max(2, (int)Math.Ceiling((latMax - latMin) / d.ClimateNodeLat) + 1),
             LatMin = latMin,
+            SpanKm = Math.Max(0, spanKm),
         };
-        g.StepKm = maxKm / (g.Nx - 1);
+        // Round the globe the nodes are Nx steps apart with no node repeated at the seam; on a map with edges the
+        // first and last nodes sit on its edges.
+        g.StepKm = spanKm > 0 ? spanKm / g.Nx : maxKm / (g.Nx - 1);
         g.StepLat = Math.Max(1e-6, (latMax - latMin) / (g.Ny - 1));
         int c = g.Count;
         g.NodeKm = new double[c];
@@ -71,7 +77,9 @@ public sealed class ClimateGrid
             double s2 = 0;
             for (int b = 0; b < c; b++)
             {
-                double dx = (NodeKm[a] - NodeKm[b]) / lKm, dl = (NodeLat[a] - NodeLat[b]) / lLat;
+                double ex = Math.Abs(NodeKm[a] - NodeKm[b]);
+                if (SpanKm > 0) ex = Math.Min(ex, SpanKm - ex); // across the seam
+                double dx = ex / lKm, dl = (NodeLat[a] - NodeLat[b]) / lLat;
                 double d2 = dx * dx + dl * dl;
                 double v = Math.Exp(-d2 / 2) - seesaw * 0.25 * Math.Exp(-d2 / 8);
                 k[a * c + b] = v;
@@ -105,7 +113,7 @@ public sealed class ClimateGrid
 
     public int Nearest(double km, double lat)
     {
-        int i = Math.Clamp((int)Math.Round(km / StepKm), 0, Nx - 1);
+        int i = SpanKm > 0 ? (((int)Math.Round(km / StepKm)) % Nx + Nx) % Nx : Math.Clamp((int)Math.Round(km / StepKm), 0, Nx - 1);
         int j = Math.Clamp((int)Math.Round((lat - LatMin) / StepLat), 0, Ny - 1);
         return j * Nx + i;
     }
@@ -113,6 +121,18 @@ public sealed class ClimateGrid
     /// <summary>The four nodes around a point and their bilinear weights.</summary>
     public void Corners(double km, double lat, Span<int> nodes, Span<double> w)
     {
+        if (SpanKm > 0)
+        {
+            // Round the globe: the node east of the last is the first.
+            double gx = (km % SpanKm + SpanKm) % SpanKm / StepKm, gy = Math.Clamp((lat - LatMin) / StepLat, 0, Ny - 1 - 1e-9);
+            int i0 = Math.Min(Nx - 1, (int)gx), i1 = (i0 + 1) % Nx, j0 = Math.Min(Ny - 2, (int)gy);
+            double ux = gx - i0, uy = gy - j0;
+            nodes[0] = j0 * Nx + i0; w[0] = (1 - ux) * (1 - uy);
+            nodes[1] = j0 * Nx + i1; w[1] = ux * (1 - uy);
+            nodes[2] = (j0 + 1) * Nx + i0; w[2] = (1 - ux) * uy;
+            nodes[3] = (j0 + 1) * Nx + i1; w[3] = ux * uy;
+            return;
+        }
         double fx = Math.Clamp(km / StepKm, 0, Nx - 1 - 1e-9), fy = Math.Clamp((lat - LatMin) / StepLat, 0, Ny - 1 - 1e-9);
         int i = Math.Min(Nx - 2, (int)fx), j = Math.Min(Ny - 2, (int)fy);
         double tx = fx - i, ty = fy - j;
@@ -346,7 +366,7 @@ public sealed partial class Simulation
         int n = Map.Count;
         var lat = new double[n];
         for (int p = 0; p < n; p++) lat[p] = Latitude(p);
-        var grid = ClimateGrid.Build(D, n, ProvinceKm, p => lat[p], p => !Map.Provinces[p].Sea);
+        var grid = ClimateGrid.Build(D, n, ProvinceKm, p => lat[p], p => !Map.Provinces[p].Sea, Map.EastKmSpan);
         var c = new ClimateCache
         {
             Grid = grid, Nodes = new int[n * 4], Weights = new double[n * 4], Near = new int[n], Lat = lat,

@@ -21,7 +21,7 @@ public static class EarthGeography
     /// Irrigated valleys in a desert take the desert's rain from their neighbours. Applied to every heightmap cell
     /// too, so desert rivers dry up and only rivers fed from wetter land cross the deserts.
     /// </summary>
-    static (double Open, double Fixed) LandCover(int p, List<EarthProvinceInfo> infos, MapData map)
+    static (double Open, double Fixed) LandCover(int p, List<EarthProvinceInfo> infos, MapData map, Func<int, double>? warmth = null)
     {
         if (p >= infos.Count || map.Provinces[p].Sea) return (-1, 1);
         var share = new double[EarthBase.BiomeCount];
@@ -37,11 +37,18 @@ public static class EarthGeography
         foreach (int q in map.Provinces[p].Neighbors) Add(q, 1);
         double tot = share.Sum();
         if (tot <= 0) return (-1, 1);
-        double open = 0, log = 0;
+        double open = 0, log = 0, warm = warmth?.Invoke(p) ?? 1;
         for (int k = 1; k < share.Length; k++)
         {
             if (double.IsNaN(CoverRain[k])) open += share[k] / tot;
-            else log += share[k] / tot * Math.Log(CoverRain[k]);
+            else
+            {
+                // The land cover's dark green is the taiga's in the north and the rainforest's in the tropics: warm
+                // "boreal" land is forest.
+                double r = k == EarthBase.Boreal && warm > 1 ? Math.Max(CoverRain[k], CoverRain[EarthBase.Forest] * warm)
+                         : CoverRain[k] * (k is EarthBase.Forest or EarthBase.Grassland ? warm : 1);
+                log += share[k] / tot * Math.Log(r);
+            }
         }
         return (open, Math.Exp(log));
     }
@@ -54,6 +61,7 @@ public static class EarthGeography
         var infos = EarthMapGenerator.ReadInfos(src.ReadText("map/earth_provinces.json"));
         var cover = Enumerable.Range(0, data.Map.Count).Select(p => LandCover(p, infos, data.Map)).ToArray();
         var d = data.Defines;
+        bool globe = data.Map.WrapsX;
         var o = new GeoGenOptions
         {
             Seed = seed,
@@ -76,6 +84,34 @@ public static class EarthGeography
         }
         var climate = EarthClimate.Derive(data.Map, grid, infos, d.CampaignKmPerPixel, HeightAt);
         log(climate.Summary);
+        if (globe)
+        {
+            // The cover's rain was read off the western Old World, where forest means some 750 mm at about 10 °C. A
+            // forest or a grassland needs more rain where it is warmer (the evaporation it has to outlast): the
+            // rainforests of the Congo and Amazon some 1,600-1,800 mm, the savanna some 800, south China's and Japan's
+            // forests over 1,000. On the globe forest and grassland take the cover's figure times 1.25 × PET at the
+            // province's estimated warmth over PET at 10 °C, never less.
+            double Warmth(int p)
+            {
+                if (p >= infos.Count || data.Map.Provinces[p].Sea || double.IsNaN(climate.Continentality[p])) return 1;
+                double t = GeographyGenerator.SeaLevelTemp(infos[p].Lat, climate.Continentality[p]) - o.LapseRate * Math.Max(0, infos[p].Elev) / 1000 + climate.TempAnomaly[p];
+                return Math.Max(1, (1.25 * GeographyGenerator.Pet(t) - 190) / 750);
+            }
+            cover = Enumerable.Range(0, data.Map.Count).Select(p => LandCover(p, infos, data.Map, Warmth)).ToArray();
+            // The monsoon's least rain holds over the cover too (its hills' scrub and grass were cleared, not dry),
+            // except as far as the province is desert or scrub (the Thar's edge, the Ordos, the Gobi).
+            var floor = new double[data.Map.Count];
+            for (int p = 0; p < floor.Length && p < infos.Count; p++)
+            {
+                if (data.Map.Provinces[p].Sea || infos[p].Biome.Length != EarthBase.BiomeCount) continue;
+                var b = infos[p].Biome;
+                double arid = (b[EarthBase.Desert] + 0.5 * b[EarthBase.Shrub]) / Math.Max(1e-6, 1 - b[EarthBase.Water]);
+                floor[p] = climate.RainFloor[p] * Math.Clamp(1 - arid, 0, 1);
+            }
+            o.RainAdjust = (p, rain, dry) => cover[p].Open >= 0
+                ? Math.Max(Math.Pow(Math.Max(20, Math.Max(rain, floor[p])), cover[p].Open) * cover[p].Fixed, floor[p]) : rain;
+            o.RangeAdjust = (p, range) => range + climate.RangeAnomaly[p];
+        }
         o.SummerShareAdjust = (p, share) => double.IsNaN(climate.SummerShare[p]) ? share : climate.SummerShare[p];
         o.ContinentalityAdjust = (p, cont) => double.IsNaN(climate.Continentality[p]) ? cont : climate.Continentality[p];
         o.TempAdjust = (p, temp) => double.IsNaN(climate.TempAnomaly[p]) ? temp : temp + climate.TempAnomaly[p];

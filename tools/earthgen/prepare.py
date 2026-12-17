@@ -174,15 +174,18 @@ def main(world_dir, cache):
     keep = [s for s, r in zip(lakes_s, lakes_r) if r["featurecla"] != "Reservoir" and r["name"] not in modern_skip]
     lake = fill(grid, keep)
     hist_s, hist_r = ne_read("ne_10m_lakes_historic")
-    lake |= fill(grid, [s for s, r in zip(hist_s, hist_r) if r["name"] in ("Aral Sea", "Lake Chad")])
+    # Natural Earth's historic outlines drawn as lakes (world.json earthgen "historic_lakes"): the Aral Sea and Lake
+    # Chad before their modern shrinking; the globe adds Lake Texcoco, the lake of the Mexico basin drained after 1600.
+    historic = set(eg.get("historic_lakes", ["Aral Sea", "Lake Chad"]))
+    lake |= fill(grid, [s for s, r in zip(hist_s, hist_r) if r["name"] in historic])
     eu_s, eu_r = ne_read("ne_10m_lakes_europe")
     lake |= fill(grid, [s for s, r in zip(eu_s, eu_r) if r.get("featurecla", "") != "Reservoir"])
     land &= ~lake
     # lake names (for the lake provinces), largest first so small lakes drawn over large ones keep their own name
     lake_names, lakes_id, items = [], np.zeros((H, W), np.uint16), []
     for s_list, recs in ((keep, [r for r in lakes_r if r["featurecla"] != "Reservoir" and r["name"] not in modern_skip]),
-                         ([s for s, r in zip(hist_s, hist_r) if r["name"] in ("Aral Sea", "Lake Chad")],
-                          [r for r in hist_r if r["name"] in ("Aral Sea", "Lake Chad")])):
+                         ([s for s, r in zip(hist_s, hist_r) if r["name"] in historic],
+                          [r for r in hist_r if r["name"] in historic])):
         for parts, r in zip(s_list, recs):
             if not r.get("name"):
                 continue

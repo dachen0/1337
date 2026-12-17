@@ -18,6 +18,11 @@ public sealed class ProvinceDef
     /// (written by earthgen). Either every province has them or none; without them latitude comes from the map row.</summary>
     public double? Lat;
     public double? Lon;
+    /// <summary>The land's true area in km² where the map draws it larger than it is: an island below the map's grain,
+    /// whose footprint is a disc that can be seen and clicked (earthgen on the globe, map/islands.json). The area
+    /// accessors (<see cref="MapData.AreaKm2"/>, <see cref="MapData.AreaUnits"/>) read it in place of the pixels; only
+    /// on a map with a projection (map/projection.json), whose areas are already true.</summary>
+    [JsonPropertyName("area_km2")] public double? AreaKm2;
 
     [JsonIgnore] public int TerrainIndex = -1;
     [JsonIgnore] public int GoodsIndex = -1;
@@ -64,7 +69,8 @@ public sealed class MapData
     /// size of a pixel in each row: km² (<see cref="RowKm2"/>), km east-west and km north-south. Null on maps whose
     /// pixels count alike (the fictional world, the stage-1 conic): there areas and positions stay in pixels.</summary>
     public double[]? RowKm2, RowKmEW, RowKmNS;
-    /// <summary>True area of each province in km² where <see cref="RowKm2"/> is known (summed over its pixels' rows).</summary>
+    /// <summary>True area of each province in km² where <see cref="RowKm2"/> is known (summed over its pixels' rows, or
+    /// the province's own <see cref="ProvinceDef.AreaKm2"/> where its footprint is drawn larger than the land).</summary>
     public double[]? TrueAreaKm2;
     public double MinMovementCost = 1;
     /// <summary>Identity of the province bitmap: a hash of its decoded content (size and pixels), so that it does not
@@ -118,6 +124,16 @@ public sealed class MapData
     public double EastKm(int p, double kmPerPixel) => RowKm2 == null || !HasCoordinates
         ? (Provinces[p].CenterX + 0.5) * kmPerPixel
         : ((Provinces[p].Lon!.Value - SeamLon) % 360 + 360) % 360 * EastKmPerDegree;
+
+    /// <summary>
+    /// The province's place on a plane of <paramref name="kmPerPixel"/> pixels, for noise and other fields sampled by
+    /// position: where pixels count alike, its label pixel (bit-identical to reading CenterX and CenterY); on the globe,
+    /// <see cref="EastKm"/> and the true km south of the pole, each ÷ <paramref name="kmPerPixel"/>, so a field tuned
+    /// in regional pixels keeps its scale and shape at every latitude (it is cut at the seam, in the Bering Strait).
+    /// </summary>
+    public (double X, double Y) PlaneXY(int p, double kmPerPixel) => RowKm2 == null || !HasCoordinates
+        ? (Provinces[p].CenterX, Provinces[p].CenterY)
+        : (EastKm(p, kmPerPixel) / kmPerPixel, (90 - Provinces[p].Lat!.Value) * (Math.PI / 180 * 6371.0) / kmPerPixel);
 
     /// <summary>On the globe, the length of the <see cref="EastKm"/> axis once round (0 where the map does not wrap).</summary>
     public double EastKmSpan => RowKm2 != null && WrapsX ? 360 * EastKmPerDegree : 0;

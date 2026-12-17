@@ -39,8 +39,8 @@ public class GlobeTests
         return GameData.Load(new LayeredDataSource(Path.Combine(root, "data"), null, WorldInfo.Find(root, id)));
     }
 
-    static int Nearest(MapData map, double lat, double lon, bool sea = false) =>
-        map.Provinces.Where(p => p.Sea == sea).OrderBy(p => MapData.GreatCircleKm(p.Lat!.Value, p.Lon!.Value, lat, lon)).First().Id;
+    static int Nearest(MapData map, double lat, double lon, bool sea = false, Func<ProvinceDef, bool>? where = null) =>
+        map.Provinces.Where(p => p.Sea == sea && (where?.Invoke(p) ?? true)).OrderBy(p => MapData.GreatCircleKm(p.Lat!.Value, p.Lon!.Value, lat, lon)).First().Id;
 
     [Fact]
     public void GlobeLoadsWrapsAndHasTrueCoordinates()
@@ -74,7 +74,10 @@ public class GlobeTests
         Assert.True(map.Provinces[west].Sea && map.Provinces[east].Sea, $"row {y}: {map.Provinces[west].Name}, {map.Provinces[east].Name}");
         Assert.NotEqual(west, east);
         Assert.True(map.AreNeighbors(west, east));
-        int uelen = Nearest(map, 66.16, -169.8), wales = Nearest(map, 65.61, -168.09);
+        // Each on its own side of the seam: the Diomedes and King Island, a province of their own since the islands
+        // below the grain, are the land nearest both.
+        int uelen = Nearest(map, 66.16, -169.8, where: p => p.CenterX > map.Width / 2),
+            wales = Nearest(map, 65.61, -168.09, where: p => p.CenterX < map.Width / 2);
         Assert.InRange(map.CenterDistance(uelen, wales) * map.KmPerPixel, 40, 400);
         Assert.True(map.Provinces[uelen].CenterX > map.Width / 2 && map.Provinces[wales].CenterX < map.Width / 2);
     }
