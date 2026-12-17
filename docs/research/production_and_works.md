@@ -457,6 +457,51 @@ the forager and the pastoral nomad are on the globe from stage P1c (§1.13).
   placeholder); Newfield's numbers for the continent.
 - **As built (P5a, design §14).** Ten kinds (`common/beasts`) with the values above and their markers; cattle, sheep
   and pigs pinned to England c. 1300 (Broadberry T4–T9, Slavin 2020), the rest placeholders marked as such.
+- **The keepers (part 2's addition, design §14 P5a).** Dyer, *Lords and Peasants* pp. 150–51 (via Munro, "The late
+  medieval decline of English demesne agriculture", n. 49 [R]): one shepherd to 250–300 sheep on the Worcester manors in
+  the late 1380s, 400–500 in 1449–50: at 0.1 livestock units a sheep and some 300 days, 6–12 days a unit a year.
+  Claridge & Langdon 2015 (*AgHR* 63(2) [R]): of 3,748 famuli c. 1300, ploughmen 1,423 (38%), carters 427, shepherds 346
+  (9%), dairymaids 192, cowherds 133. The grass_mixed system's floor (its least care) is 5.4 days a unit, its custom 20;
+  the model's herders in 1337 give 7.5 (generated), 8.6 (Earth), 6.7 (globe) days a unit on the grass: in the sources'
+  range, not several times it. **Camelids:** Wheeler 2012 (*J. Camelid Science* 5 [R]): the pre-conquest number cannot
+  be estimated; it was larger than today's (some 3 M llamas and 3 M alpacas), and fell by up to 80–90% in the century
+  after 1532. Reindeer: the Chukchi and Koryak great herds are of the 18th century; before, small transport herds
+  (Krupnik 1993, *Arctic Adaptations* [N]).
+
+### 1.15 The price of grain: uses beyond bread, one market, stocks (part 2)
+
+- **Price on yield where nothing was carried in (Clark 2001, "Markets and economic growth: the grain market of medieval
+  England", working paper; *Cliometrica* 2015 [R]).** Wheat 1208–1453, the 82 years whose previous price was at or above
+  the mean of the ten before (no motive to store): lnP = 0.050 − 1.342 lnY (s.e. 0.026, 0.136; R² 0.56), price over the
+  previous ten years' mean, yield over 1208–1453's: ×1.40 at 0.8 of normal, ×1.59 at 0.735, ×1.80 at 2/3. After cheap
+  years prices sit below that line: the implied carry-over (Table 7) is 40% of a typical crop after a price under 0.6 of
+  the decade's mean, 19% after 0.6–0.7, 12–13% after 0.7–0.9, 9% after 0.9–1.0, about 1% after a dear year.
+- **Persistence (ibid. Table 6).** Lag-one autocorrelation 1208–1349: wheat yields 0.19, wheat prices 0.51, barley 0.48,
+  oats 0.48, the average of grains 0.49; 1350–1499: yields 0.12, prices 0.38. Without stocks prices would follow the
+  yields' autocorrelation: storage between years was always taking place.
+- **One market (ibid. Tables 1–3, §3).** On 40 manors, once the national price is in, local yields move the local wheat
+  price in 4 cases of 40 (doubling the yield: +2.5%); a 1% rise in the national price raises the local 0.997%. Carriage
+  explains differences of about a fifth of the average price between places (overland 0.2 s a quarter per 10 miles on
+  6 s; water a tenth of it), against raw differences near half that are mostly measures and quality.
+- **The cost of carrying (ibid. §5).** "The price would have to be expected to be 10–15% higher next year to make
+  storage profitable"; the rise within the year 12.5% (wheat and rye, before 1350); interest near 10%, storage under 5%.
+  McCloskey & Nash 1984 (*AER* 74 [R]): carry-over "probably closer to 5 percent or less, except after a spectacularly
+  good year", rot not more than 10% a year. Brunt & Cannon 2021 (*EHR* 75(3) [R]): 3–11% of the harvest carried in
+  1750–1850, the return on carrying negative on average and risky; trade between places substitutes for stocks
+  (Persson 1999 [N]).
+- **The uses beyond bread (Broadberry et al. 2010 WP21 T19 [R]).** 1300/09: 2,256 kcal a head a day of arable produce net
+  of seed, 1,242 after storage loss (10%), milling and brewing losses and fodder (55%); barley 60% eaten and 40% brewed
+  before the Black Death, half and half after; oats to the horses (some 3.4 M bushels of 56.6 M net of seed in 1300).
+  Ó Gráda 2005 (*JIH* [R]): prices rose some 10% from September to June in normal years, two- or threefold in famines.
+- **Elasticities.** Campbell & Ó Gráda 2011 T2 [R]: wheat −0.64 to −0.79, barley −0.37 to −0.45, oats −0.29 to −0.33;
+  Persson 1999 −0.6 [via Barquín 2005, R abstract]; Fogel's −0.2 "implausibly low" (ibid.). Clark's −1.342 (an
+  elasticity of −0.75) is wheat's, and in years with nothing carried in.
+- **As built (part 2, design §14).** The demand for grain is bread (hunger_start's ration at a price of 1, elasticity
+  food_price_elasticity 0.4) plus the uses beyond it (food_surplus_elasticity 1.0) at the market's custom a head; one
+  market, one price apart by carriage (Access: 2.5% of the price a day of carting); the market's holders carry against
+  the next harvest's expected price at production_grain_interest 0.1 and the store's loss 0.1, within
+  production_grain_hold_room 0.4 of a year's need (Table 7's largest carry-over). **Not found:** Fogel 1992's text; a
+  medieval storage elasticity; the size of the market Clark's national price stands for in the model's markets.
 
 ---
 

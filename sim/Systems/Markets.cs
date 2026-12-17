@@ -917,7 +917,7 @@ public sealed partial class Simulation
             }
             w.ProvNeed[p] = pop * D.FoodNormalRation;
             w.FoodNeed[m] += w.ProvNeed[p];
-            w.FoodHarvest[m] += ps.Harvested;
+            w.FoodHarvest[m] += ps.Harvested; // a meant lag: in a harvest month this is last year's (markets runs before the harvest), read only as the supply shown, and that month the price waits (FoodWait)
             // The sea (Sea.cs): ships held by the crown, piracy and blockade cut the coast's sea carrying capacity.
             double seaCut = Map.Provinces[p].Coastal ? SeaCapacityFactor(p) : 1;
             if (net.Port[m] >= 0 && Map.Provinces[p].Coastal) w.SeaCap[m] += pop * D.PortLoadsPerPop * seaCut;

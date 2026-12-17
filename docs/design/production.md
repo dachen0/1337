@@ -1002,6 +1002,180 @@ among it) and a market for hired days, not the herd.
 | jobs' `SlotValue` and markets' supply read `Beasts`, `Beasts0` | read by them | `HerdGoodsFactor` | monthly |
 | the crop classes' customary days (`DraughtDays`) | write (production's own class) | `CropYear` | every crop year |
 
+#### P5a after part 1: the wage row, the llamas, the famine before the plague
+
+Part 1 left three findings open (the herds' runs: the real wage 25 years after 1.23 generated and 1.25–1.29 Earth
+against P1c's 1.31 and 1.46; 102 M llamas on the globe; famine before the plague 0.060 → 0.095 of province-years).
+
+**The wage row as a chain.** `wages.real_wage_25y` is the peasants' welfare ratio (what a household keeps over its size
+over a basket, the basket food at the province's price and the rest at the markets'), years 22–28 after the pandemic
+took hold against the years before. The CLI's `--wage-terms` splits it into land hands a head, other hands a head, food
+a land hand, baskets a ration of land food, baskets an other hand and the share kept (seeds 1 and 4, 1346):
+
+| ratio after / before | P1c s1 | herds+hands s1 | P1c s4 | herds+hands s4 |
+|---|---|---|---|---|
+| land hands a head | 0.902 | 0.936 | 0.897 | 0.949 |
+| other hands a head | 1.212 | 1.146 | 1.221 | 1.115 |
+| food a land hand | 1.486 | 1.473 | 1.483 | 1.425 |
+| baskets a ration of land food | 0.811 | 0.795 | 0.794 | 0.778 |
+| baskets an other hand | 1.259 | 1.210 | 1.259 | 1.163 |
+| food price | 0.791 | 0.726 | 0.730 | 0.736 |
+| real wage | 1.307 | 1.233 | 1.281 | 1.159 |
+
+The herds lower the figure through three links. *More people stay on the land* (land hands a head up 0.03–0.05, other
+hands down 0.07–0.11): the land's jobs are worth more with the herd's wool, horses and the grass's meat and milk
+(`HerdGoodsFactor` in `Jobs.SlotValue`), so the jobs' fill keeps them there, and the other hands' pay in baskets rises
+less (1.16–1.21 against 1.26) because fewer move to that work. *A land hand's food rises less* (1.43–1.47 against
+1.48): the grass's care elasticity (0.25) gives a herding hand little at the margin. *Cheaper food is worth fewer
+baskets* (0.78–0.80 a ration against 0.79–0.81): the basket's non-food part does not fall with grain.
+
+*How many hands a hundred livestock units keep busy*: 10.8 (generated), 12.3 (Earth), 9.6 (globe) household hands of
+70 days a hundred units on the grass, 7.5, 8.6 and 6.7 days a unit a year, against one shepherd to 250–300 sheep in the
+1380s and 400–500 in 1449–50 on the Worcester manors (Dyer, via Munro n. 49: 6–12 days a unit) and shepherds 9% of the
+famuli c. 1300 (Claridge & Langdon 2015). The model's herders per beast are within the sources' range, not several
+times it; the grass takes 8 days a hectare against dry grain's 25–40, so conversion does save hands (Allen's and the
+"sheep eat men" mechanism is there); what keeps them on the land is the slot value above.
+
+*Does the hand's return that counts restocking keep drawing hands once the herd has reached what the land carries?* No:
+`HerdRestock` is 0 for every kind at or above its target, and care above 1337's adds nothing. But the target is 1337's
+grass × the pasture against 1337's, and the pasture grows for a century after the plague: the herd is at 0.91 of what
+its land carries in 1437, so the restocking term never switches off in the measured years. Nothing moved; the next
+step is the land slot's value (wages' and jobs' owners) and a target that grows no faster than the herd can breed.
+
+**The llamas: what bounds a herd where grass is plentiful.** The globe's camelids stood on the pampas, the Somali plain's
+camels and the Kolyma's reindeer the same way: 3,000 llamas a person in Hornopirén, 2,259 reindeer a person in Zyryanka,
+a herding hand keeping 200–700 livestock units. What the grass carried in 1337 was the area all the herding *places*
+would work at the floor (`GrassClass(capacity: true)`), not what the people there could keep. Fixed by the keepers:
+the 1337 grass units are the area the herders' days work at the system's least care (grass_mixed's floor, 5.4 days a
+unit: Dyer's 500 sheep a shepherd), the start's herd at most that. Head by kind on the globe at the start:
+
+| kind | before (k head) | after (k head) | an estimate |
+|---|---|---|---|
+| llamas and alpacas | 102,600 | 50,739 | "cannot be estimated"; larger than today's ~6 M, falling 80–90% after 1532 (Wheeler 2012): some 10–50 M |
+| reindeer | 830 | 71 | the great Chukchi and Koryak herds are 18th-century; before, small transport herds (Krupnik 1993) |
+| yaks | 4,639 | 2,655 | today ~15 M (Wiener et al. 2003), after the 20th century's growth; Tibet's people in 1337 some 1 M |
+| camels | 4,421 | 2,099 | today some 35 M (FAO), the Somali and Sahelian herds largely later; no 1337 estimate found |
+
+The generated world's grass units fall 4% (14.1 → 13.6 M); herds and hands there over a century, seeds 1 and 4: the
+real wage 25 years after 1.196 → 1.203, famine before the plague 0.093 → 0.092, growth before −4.1% → −3.8% (noise).
+The bound is the grass system's floor: grass_mixed's 5.4 days a unit matches Dyer's 500 sheep a shepherd, but
+pastoral_nomad's (1.5 days a hectare at 0.025 units: 19 days a unit at the floor) is some three times what a camel
+herder keeps (30–60 camels: 5–10 days a unit), so the desert's and the steppe's herds now sit low; pastoral_nomad's days
+are the datum to source next. Still open: the kind's *range* (the records hold llamas in
+lowland Córdoba and San Luis, where the Comechingones did keep them, and on the pampas' edge, where few did): the
+weights are the records'; and what the herd is for (a herd for the pack trains and the wool, sized by the households'
+needs) is not yet a bound of its own.
+
+**Famine before the plague: the start or a spiral?** The herd starts in balance: what each province holds is what its
+land carries at the start's own harvests (`--track`: province 1867 8.5 thousand units carried, 8.5 held). The first poor
+year kills beasts (1867: 4.4 of 8.5 after a 0.48 harvest; 93: 6.8 of 8.2 after 0.84), the oxen with them, and the
+customary days for the draught stay at 1.16–1.44 of custom for years while the team is bred back: fewer teams, less
+sown, smaller harvests: the 1315–22 spiral, a real mechanism. But the herds add little famine. Famine harvests in the
+first years, the same seed, P1c against herds: seed 1 (20 years) 6,684 / 6,733; seed 4 (20) 6,761 / 7,084; seed 2 (10)
+2,671 / 3,036; seed 3 (10) 3,809 / 3,521: +3% on the mean, ±11% between seeds. The weather is drawn from the shared
+stream, so two configurations' runs see different weather after their first divergent draw; the pre-plague window is
+ten years of strongly correlated weather fields, and 0.060 against 0.095 is within that noise. Two faults stand out
+instead, both in P1c without herds: the continental dry-grain provinces that eat 0.86 rations at the start's own normal
+harvest (1394, 1039: the crop does not feed the people there in 1337, a start out of balance in the *crops*), and a
+seed trap (P1b): after a failed crop no grain stays above the famine line, nothing is advanced, nothing sown, for 10–20
+years (3315, 3477 in P1c; 93, 1867, 3456 with herds), because the harvest's trade between provinces never lifts a
+famished province above that line. With part 2's market (below) the trap is gone: no tracked province lies unsown
+(0 of 60 tracked province-years against 36 of 80), and famine harvests in 20 years fall from 6,684 to 4,952.
+
+### Part 2 — The price of grain (built), switch `production_grain`
+
+Asked: the poor year's price (`harvest.price_rise_poor_year` +0.16–0.20 against 0.5–1), the curve flat above 1.3
+rations; the uses beyond bread; stocks carried by those who can hold them; a province's price against its market's by
+carriage; the smallest version that gives the province and the market each a price. With `production_crops` and markets
+that carry food; off by default (mod `production_grain_on`). Research P§1.15.
+
+**Measured first** (a collector of its own, `GrainCollector`; data/plausibility/56_production.json, four rows). The
+old row reads the province's price where its yield was 2/3–0.8 of normal *against 1*; the provinces eat 1.5–1.8 rations
+in normal years and their price is then 0.71–0.86, so against a normal year the province's poor-year price was already
++49% to +56%. Clark's measure is a market's (England's) price over its previous ten years' mean in the years after one
+at or above that mean (nothing worth carrying in): lnP = 0.05 − 1.342 lnY, +59% at mid-band. The model's markets, P1c,
+one seed: +33% generated, +35% Earth, slope −0.69 and −0.79; a province's price against its own yield within its
+market (Clark: none once the national price is in) −0.39 and −0.37; the spread of places' price levels in a market
+0.13 and 0.16 (in range); the persistence of a market's price 0.54 and 0.53 against yields' 0.22 and 0.25 (Clark 0.49
+and 0.19). So: the market rose too little in a poor year, and a province's price followed its own harvest.
+
+**Builds** (`sim/Systems/ProductionGrain.cs`):
+- *Bread and the uses beyond it.* A head's grain at a price p is bread, hunger_start × p^−0.4 (food_price_elasticity),
+  plus the uses beyond bread (ale, the beasts' grain, a better diet), o × p^−1 (food_surplus_elasticity), o the market's
+  custom a head when the switch first ran: its normal crop over its people less bread's (`ProductionState.GrainOther`,
+  saved). The province's price clears what it eats against that sum (`SetRation`'s hook), in place of the one curve
+  kinked at 1.3 rations, which made bread itself elastic in a plentiful year. Neither elasticity moved; seed (P1b) and
+  the teams' fodder (P1) are taken from the crop before it, export is the markets'.
+- *One market, one price apart by carriage.* Each month before the eating, grain moves within a market until no
+  province's price is below the town's less its carriage there or above the town's plus it (`Access`: 2.5% of the price
+  a day of carting); the town's price is the one at which what the cheap places send equals what the dear places take.
+  A province at war with the town's controller is cut off; an export ban keeps a foreign province's grain home. The
+  harvest's trade (`TradeFood`) stands aside within a market. Within a market the coin stays with its holder
+  (MoneyLedger), so these moves are not sales between holders and no `Pay` is owed.
+- *Holders carry a cheap year.* At the town's harvest the market's stores come back into the grain in hand and its
+  holders keep back what makes the price now, carried a year at production_grain_interest (0.1) and the store's loss
+  (0.1), equal to the price expected at the next harvest (a normal crop with the stock added), within the barns' room
+  (production_grain_hold_room 0.4 of a year's need, Clark's largest carry-over, and the granaries'); after a dear year
+  they carry nothing. The stock lies in the provinces' stores by their room; P1b's put-by rule stands aside.
+
+**Measured with it** (generated 100 years, seeds 1 and 4; Earth 60 years, seed 1; against P1c on the same tree, whose
+rows are unchanged by the hooks: the same famine share, wage and growth as before part 2):
+
+| row | target | P1c gen | grain gen | P1c Earth | grain Earth |
+|---|---|---|---|---|---|
+| `grain.rise_poor_year` (Clark's measure) | 0.6 (0.4–1.0) | 0.329 | 0.468 | 0.331 | 0.465 |
+| its slope, ln price on ln yield | −1.34 | −0.71 | −0.79 | −0.72 | −0.73 |
+| `grain.local_yield` | 0 (−0.25–0.05) | −0.368 | −0.219 | −0.355 | −0.216 |
+| `grain.spread` | 0.10 (0.03–0.25) | 0.123 | 0.100 | 0.148 | 0.089 |
+| `grain.persistence` | 0.45 (0.3–0.6) | 0.532 | 0.559 | 0.528 | 0.524 |
+| `harvest.price_rise_poor_year` (against 1) | 0.75 (0.5–1.0) | 0.057 | 0.127 | 0.280 | 0.150 |
+| `harvest.famine_share` | | 5.0% | 4.2% | 5.2% | 4.5% |
+| `harvest.famine_share_before` | | 8.2% | 8.3% | 13.0% | 10.9% |
+| `pop.growth_before_pandemic` | −2%–3% | −3.3% | −2.6% | −10.8% | −8.9% |
+| `wages.real_wage_25y` | 1.5–2 | 1.294 | 1.322 | 1.458 | 1.446 |
+| `prod.carryover_months` | 0.5 (0–1.2) | 0.67 | 0.32 | 0.79 | 0.34 |
+
+Checks: 100 years generated and 20 Earth with `--check`, all monthly invariants clean; the speed as P1c's.
+
+The poor year's rise comes into range without steepening either elasticity, and a province's price follows its
+market's (the rest of `local_yield` is the carriage band of remote provinces: 2.5% a day). The market's price still
+rises less than England's (+47% against +59%; slope −0.73 to −0.79 against −1.34) because the model's markets are
+smaller than Clark's one market and trade between them (Markets.cs, monthly) spreads a regional dearth. A carry-over
+after a normal year falls to 3% of a year's need (Clark 9–13%): the store's 10% loss a year (McCloskey & Nash's upper
+bound) and 10% interest ask a 22% rise where Clark found 10–15% enough. The old row against 1 stays low because a
+province's price is now its market's: a local short crop is fed from the market.
+
+**Not done.** The price between markets (Markets.cs `PriceAt`, the inter-market flows' index) stays on the old curve:
+the town's and the provinces' prices are part 2's, the markets' index the old one. Holders release only at the harvest
+(the within-year rise is not modelled). The custom beyond bread is fixed at the first run (brewing a head rose after
+1350: barley half brewed against 40%).
+
+**Reads and writes of other systems' state:**
+
+| state | read / write | step | cadence |
+|---|---|---|---|
+| province `Food` | write: moved within a market (sum kept) | `GrainMonth` (Exchange) | monthly, before the eating |
+| province `Stores` | write: the holders' stock (the market's food + stores kept) | `GrainMonth` (Hold); `GatherHarvest`'s hook keeps it, less its loss | at the town's harvest; each province's harvest |
+| province `FoodTrade` | write: what the exchange moved | Exchange | monthly |
+| province `FoodPrice` | write: the price at the ration by bread and the uses beyond it | `SetRation`'s hook | monthly |
+| province `NormalHarvest`, `Controller`, `HarvestMonth`; `TotalPop` | read | the custom, the holders, the exchange | monthly; once |
+| markets `ProvinceMarket`, the town, `Access`; countries `GrainExportBan`; `AtWar` | read | Exchange | monthly |
+| harvest's `StoreCapacity`, `StoreSpoilage`; P1b `StoreBase` | read | the holders' room and loss | at the town's harvest |
+| harvest's `TradeFood` within a market | skipped | `TradeFood`'s hook | each harvest |
+
+**The lags passed** (pairs.md, month steps: markets 12, harvest 15, wages 16, settlement 17, production 18):
+
+| lag | what | meant? |
+|---|---|---|
+| markets ← harvest `Harvested` (Markets.cs:919) | last year's harvest in a harvest month, read only as the supply shown; the price waits that month (`FoodWait`) | meant (commented) |
+| markets ← harvest `Food`, `Seed`, `Herd` | the month's prices from the food in hand at its start, before the eating | meant |
+| markets ← wages, settlement, production, monthly_population | the people, the land's shares and the ration as the month opens | meant: one month at a yearly cadence |
+| harvest ← settlement `CropShare`, `HerdShare`; production `Sown`, `Seed`, `Ration` | the harvest gathers last month's land split and sowing | meant: the crop is the year's work |
+| harvest ← wages, monthly_population (`Pops`, `Size`, `FamineDeaths`) | the eaters as the month opens | meant |
+| wages ← settlement, production, monthly_population | the land a hand and the ration as the month opens | meant (yearly cadence) |
+| settlement ← production `Ration`, `Seed`, `Sown` | last month's | meant |
+| part 2's `GrainMonth` (in harvest, after `GatherHarvest`) ← markets' monthly food flow | the exchange works on what the markets moved earlier the same day | forward, not a lag |
+
 ### P2 — Soil as a state, switch `production_soil`
 
 **Builds:** S per class (§6), its drivers, erosion events, the breakdown lines.

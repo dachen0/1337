@@ -43,6 +43,10 @@ public sealed partial class Defines
     public List<string> ProductionHerdingJobs = new() { "Pastures" };
     /// <summary>Rations a slaughtered livestock unit gives.</summary>
     public double ProductionSlaughterRations = 0.4;
+    /// <summary>Part 2 (ProductionGrain.cs): bread and the uses beyond it, one price a market apart by carriage, holders' stocks. Needs production_crops and markets.</summary>
+    public bool ProductionGrain = false;
+    /// <summary>Part 2: room the holders have to carry grain across a harvest (share of a year's need, with the granaries'), and the interest they forgo a year.</summary>
+    public double ProductionGrainHoldRoom = 0.4, ProductionGrainInterest = 0.1;
     /// <summary>In famine households slaughter down to this share of the herd their land carries.</summary>
     public double ProductionHerdKeep = 0.5;
     /// <summary>The most of the herd a year's short grass kills.</summary>

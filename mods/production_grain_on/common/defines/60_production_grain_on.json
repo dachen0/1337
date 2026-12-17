@@ -1,0 +1,2 @@
+// Production with part 2 on (sim/Systems/ProductionGrain.cs; docs/design/production.md §15).
+{ "production_crops": true, "production_grain": true }
