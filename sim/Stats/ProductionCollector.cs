@@ -34,9 +34,9 @@ public sealed class ProductionCollector : StatsCollector
     {
         clock.Start(sim);
         if (!sim.ProductionCropsOn) return;
+        sim.ProdLog = new ProductionLog(); // read with P1 alone too: the same mechanisms' rows before P1b's buffers
         if (sim.ProductionBuffersOn)
         {
-            sim.ProdLog = new ProductionLog();
             double herd = 0, people = 0;
             for (int p = 0; p < sim.Map.Count; p++)
                 if (!sim.Map.Provinces[p].Sea && sim.MainFarmingSystem(p).Id == Dry) { herd += sim.Herd(p); people += sim.TotalPop(p); }
@@ -146,14 +146,14 @@ public sealed class ProductionCollector : StatsCollector
     /// months of need carried over at a harvest after a normal year (yield 0.9–1.1 the year before), the seed kept against
     /// the gross in normal years and in bad ones (yield under 0.75); on every crop province, how much more often a short
     /// crop (gross under 0.8 of the mean of the province's five before) follows a short one than comes at all; and the
-    /// herd a head at the start.
+    /// herd a head at the start. All but the herd are read with P1 alone too (its store, its seed, its sowing).
     /// </summary>
     void Buffers(Simulation sim, StatsResult r)
     {
         var log = sim.ProdLog;
-        if (!sim.ProductionBuffersOn || log == null)
+        if (log == null)
         {
-            foreach (var id in BufferIds) r.NotMeasured(id, "production_buffers is off");
+            foreach (var id in BufferIds) r.NotMeasured(id, "no record of the harvests");
             return;
         }
         var byProvince = log.Harvests.Where(h => h.Gross > 0).GroupBy(h => h.Province).ToDictionary(g => g.Key, g => g.OrderBy(h => h.Year).ToList());
@@ -187,6 +187,7 @@ public sealed class ProductionCollector : StatsCollector
         double? lift = all > 0 && afterBad > 0 ? (double)badAfterBad / afterBad - (double)bad / all : null;
         double? wLift = all > 0 && wAfterBad > 0 ? (double)wBadAfterBad / wAfterBad - (double)wBad / all : null;
         r.Set("prod.repeat_failure", lift, $"short crops {bad} of {all}; after a short one {badAfterBad} of {afterBad}; the weather alone (yield under 0.8) lifts it {wLift:F3}");
-        r.Set("prod.herd_per_head", herdPerHead, $"livestock units a head in {Dry}'s provinces at the start");
+        if (sim.ProductionBuffersOn) r.Set("prod.herd_per_head", herdPerHead, $"livestock units a head in {Dry}'s provinces at the start");
+        else r.NotMeasured("prod.herd_per_head", "production_buffers is off (no herd)");
     }
 }
