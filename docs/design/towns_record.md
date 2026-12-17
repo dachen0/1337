@@ -115,6 +115,7 @@ When `towns_enabled` is on, each reader takes its town from the record:
 | reader | read-out | before |
 |---|---|---|
 | disease, `TownPeople(p)` and the town part's deaths (`KillPops` part 1 and 2) | `UrbanPeople(p)`; each class's dead in proportion to its people in town (`UrbanClassShare`) | the trading classes, wholly town |
+| disease's carrier, `CarrierFeed` (through `TownPeople`) | `UrbanPeople(p)` | the trading classes |
 | disease, town crowding (`PartFactors`) | `UrbanDensityKm2(p)` | `town_density_per_km2` 10,000 |
 | markets, `TownSize(p)` (which town is the market town) | `UrbanPeople(p)` | burghers |
 | know-how, `Townspeople(p)` (town ranks) | `UrbanPeople(p)` | burghers |
@@ -167,6 +168,7 @@ Readers of the record (§6):
 |---|---|---|
 | disease (`TownPeople`, `PartFactors`, `KillUrbanPart`, the cohort's town immune) | `disease` | daily, per outbreak step |
 | disease's arrivals (the caravan, introduction and voyage events, through `TownPeople`) | `events` | when they fire |
+| disease's carrier (`CarrierFeed`: the town's stock of a carrier follows its people, through `TownPeople`) | `disease` | daily, when `disease_carrier_enabled` |
 | population (`UrbanCountryPeople`) | `monthly_population`; `PopGrowthRate` for every view | monthly |
 | markets (`TownSize`) | `markets`, when the markets re-form | every `market_reform_years`, in January |
 | know-how (`Townspeople`) | `technique`, new year | yearly |
@@ -176,8 +178,9 @@ Readers of the record (§6):
 The record moves no coin. Its only write to another system's state is the flows' food, from one province's stock to
 another's, and `FoodAccount` counts it as moved: a balance that sums to zero.
 
-**The access lock** (`deps check`, `docs/design/architecture_graph/access.json`) is recorded with `deps lock` on the
-merge with main at ce77628. It has 84 differences, all from the new step:
+**The access lock** (`deps check`, `docs/design/architecture_graph/access.json`) is left as main's: it is recorded
+at merge. On the merge with main at 2bd82b6, `deps check` reports 84 differences, all from the new step, and no new
+random stream:
 - the step `month:towns`, which writes Urban, (shared) (the provinces' food, `EconomyVersion`) and Realm;
 - reads of Urban by disease, events, know-how, markets, population and wages (§6);
 - the lags of a monthly step that reads last month's state.
@@ -223,14 +226,14 @@ Shared files edited (each edit marked `towns (Urban.cs)`):
 - `sim/Stats/EconomyCollector.cs`: `econ.urban_share`;
 - `sim/Generation/Earth/Gazetteer.cs`: `GzRegion` reads `grain_tribute_shi`, `tribute_route`, `works`;
 - `sim/Generation/Earth/EarthHistory.cs`: `TownsFile`;
-- `tools/Cli/Program.cs`: the `towns` command;
-- `docs/design/architecture_graph/access.json`: recorded with `deps lock`.
+- `tools/Cli/Program.cs`: the `towns` command.
 
 Sea passages' town (`PassageTown`: burghers at least 5% of the start's people) is not switched. It is read from the
 start data before the record exists, and kept static so that a loaded game sees the same passages. To switch it, the
 record's start shares would have to be computed from the start data (the scenario's capitals and the lordships' seats).
 
-No events, so none of 1330–1359 is used. The save format is unchanged: `Urban` is absent when the switch is off.
+No events, so none of 1330–1359 is used. One saved field is new, `GameState.Urban` (with its arrays, flows and works),
+written only when the switch is on; the format is not raised here (the next is 18, raised at merge).
 
 **Off.** Every hash is main's, taken from main's code without the record (`TownsTests.OffEveryReaderAsMain`):
 - the test world, seed 3, at the start and after 800 days;
