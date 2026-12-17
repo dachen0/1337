@@ -1,6 +1,6 @@
 // NORTHEAST gazetteer for 1 January 1337: Japan, Goryeo and the Yuan's north-east, the Ryukyus, the Jurchen lands and the Amur, Sakhalin, Ezo, and Asia east of 150 E (Kamchatka, Chukotka, the Kurils). Schema: docs/design/earth.md, with the stage-2 fields of docs/design/orders.md and docs/design/bureaucracy.md.
 // Written from general historical knowledge and cited reference works; see NOTES.md. Generated from compact lists by scripts kept outside the repository.
-// Resources (docs/design/earth.md, 'Resources file'): deposits, goods of origin, crops and money on 1 January 1337. source: read, second hand, memory or estimate. farming: the system of production.md section 2 (ids made from its table's rows: wet_rice_one_crop, wet_rice_double_crop, dry_grain_continental); left out where none fits.
+// Resources (docs/design/earth.md, 'Resources file'): deposits, goods of origin, crops and money on 1 January 1337. source: read, second hand, memory or estimate. farming: the system of production.md section 2 (snake-case forms of its system names, as china uses them: wet_rice_one_crop, wet_rice_double, dry_grain_continental); left out where none fits.
 {
   "deposits": [
     {"name": "Aikawa gold and silver lodes (Sado)", "lat": 38.04, "lon": 138.24, "kind": "gold", "worked": false, "known": false, "holder": "ASH", "place": "Aikawa (Sado)", "note": "Found and worked from 1601; the Edo period's greatest gold and silver mine. Unknown on the day.", "source": "memory"},
