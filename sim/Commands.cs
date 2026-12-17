@@ -111,6 +111,7 @@ public sealed partial class Simulation
             BusinessCommand b => DoBusiness(b),
             SeaCommand sc => SeaOn ? DoSea(sc) : CommandResult.Fail("The sea is off (sea_enabled)"),
             RealmCommand r => DoRealm(r),
+            AssemblyCommand a => DoAssembly(a),
             WagesCommand w => DoWages(w),
             SuccessionCommand s => DoSuccession(s),
             CourtCommand c => DoCourt(c),

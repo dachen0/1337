@@ -521,9 +521,9 @@ express. Same rules: rates from research, no scripts, a design note and plausibi
 | **Steppe and household states** | Herds, pasture and mobility as an economy; raid and tribute as revenue; the horde that splits on succession. Rule by revocable grants and a slave household (iqta, timar, mamluks, devshirme), where office is not inherited and the centre is strong until the household turns on it | Half of the stage-1 map is ruled this way (the Horde, the Mamluks, the Ottomans, the Ilkhanate's heirs, Delhi). Modelling them as European kingdoms with other names would be wrong in every number | design `hordes_households.md`; building (first version) |
 | **Law, justice and order** | Who judges whom: royal, lordly, church and town courts competing for cases; justice as income and as the crown's reach; appeals; private war and feud where no court holds; banditry; lawyers as a rising group | Courts are how crowns actually grew between 1337 and 1737, and the main thing a lord's subjects wanted from a king | design `justice.md`; building (first version) |
 | **Land and settlement** | Cultivated land as something that grows and shrinks: clearance, drainage, colonisation and new towns when people press on land; deserted villages, forest regrowth and conversion to pasture when they do not. Migration between regions. A slow climate drift over the yearly weather | Four centuries change the map of where people live. The post-plague chain (§5.6) needs abandonment and sheep, and later growth needs reclamation | design `settlement.md`; built after wages; climate over time building |
-| **Money and bullion** | The stock of coin per market; mines, mints and the drain of silver eastward; a price level that falls in a bullion famine and rises with new silver; debasement as a tax on creditors and rent-takers | The bullion famine of the 15th century and the price revolution of the 16th both follow from the same stock-and-flow model; without it prices only move with harvests | design `money.md`; building (first version) |
+| **Money and bullion** | The stock of coin per market; mines, mints and the drain of silver eastward; a price level that falls in a bullion famine and rises with new silver; debasement as a tax on creditors and rent-takers | The bullion famine of the 15th century and the price revolution of the 16th both follow from the same stock-and-flow model; without it prices only move with harvests | design `money.md`; first version built on `agent/money`; extended by §5.14 (one ledger, mines as the only source of coin) |
 | **How states grow** | Capacity as six things each held by someone (registers, collectors, consent, commissions, creditors, standing companies); the chain from taxpayer to treasury with each hand's share; offices sold, farmed or salaried; the war ratchet and where it fails; the nobility's stake in the state; how much the ruler weighs, by who holds each function | Without it 1737 is 1337 with larger numbers. The divergence between tax states, venal monarchies, noble republics, farmed empires and composite monarchies is the period's main political story; it must come from bargains priced at each crown's own borrowing rate, not from reforms that fire | design `state.md` |
-| **Ventures beyond the map** | The world past the map's edge as a few dozen records: far shores as market nodes (people, rulers, offers, diseases) and the legs to them. Routes learned by paid attempts and leaked through pilots and charts; ventures by crowns, towns, merchants and chartered companies; posts and colonies held through governors over months of sailing; American silver and its drain east; the forced trade in people, Atlantic and Mediterranean, as flows with their dead; new crops and diseases | From the 1440s the ocean routes remake prices, customs, crowns' revenue and the Levant trade, and money's price revolution and drain east need a source and a sink. Who reaches the Cape or crosses the ocean, and whether anyone does, must come from reasons and practices, not dates | design `ventures.md` |
+| **Ventures (to be revised: the whole Earth is on the map, Phase 6c)** | Written for the world past the map's edge as a few dozen records: far shores as market nodes (people, rulers, offers, diseases) and the legs to them. On the whole Earth the shores are real provinces and peoples and the legs are sea routes; what remains is who pays for an attempt, what comes back and who learns of it. Routes learned by paid attempts and leaked through pilots and charts; ventures by crowns, towns, merchants and chartered companies; posts and colonies held through governors over months of sailing; American silver and its drain east; the forced trade in people, Atlantic and Mediterranean, as flows with their dead; new crops and diseases | From the 1440s the ocean routes remake prices, customs, crowns' revenue and the Levant trade, and money's price revolution and drain east need a source and a sink. Who reaches the Cape or crosses the ocean, and whether anyone does, must come from reasons and practices, not dates | design `ventures.md` |
 | **Culture and language** | Languages with relatives and a distance between them, a written standard or none, and a few customs other systems read. Each class's speech pulled by the domains it lives in (home, marriage, market, church, courts of law, the ruler's court, letters); bilingualism as the slow middle step; shift by generations, reversible, held back by faith, endogamy, own law, quarters and the cost of switching; migration, towns and settlers carrying speech; chanceries and print making standards; the cost of ruling across a language line until clerks learn the tongue | The flat 1% a year assimilation to the owner's culture turns any province over in a few generations. In the period nobles changed speech within one to six generations while peasants kept theirs for centuries; conquerors more often took their subjects' tongue or kept apart than spread their own; standards and learned chanceries shaped how cheaply a realm was run | design `culture.md` |
 | **Bureaucratic empires** | Rule by salaried, examined, rotating officials over a registered peasantry: a gentry whose cooperation collection needs, registers that go stale, fixed quotas, granaries as a duty; decay and recovery from mechanisms, never a clock; the tribute order and sea bans | the state, realm, harvests | design `bureaucracy.md` (officials as a body with oversight; clerks; the gentry as a body per region; registers and quotas that decay from visible causes; public stores; investiture on ties; sea bans); built after the state's first stage |
 | **Woodland, fuel and materials** | A second material constraint beside food: one stock of wood per province drawn on by hearths, iron, salt, building and ships; fuel in the cost of living; peat and coal as practices; ship timber and naval stores as strategic trade; forest rights as a grievance | settlement, markets, know-how | design `woodland.md` (a yearly wood account per province; fuel, coal, timber and naval stores as goods moved by water; coal replacing wood use by use; ship oak that takes a century); built after settlement and the markets' speed work |
@@ -811,6 +811,209 @@ Research: `docs/research/frontiers_and_borders.md` (it lists what could not be v
 Granada truce was in force on 1 January 1337, the form of Alcañices, and several treaties known only from
 encyclopedia summaries). Design, data, build order and calibration targets: `docs/design/frontiers.md`.
 
+### 5.14 A closed economy: money, wealth and prices (owner's direction; design: `docs/design/money.md`, `docs/design/wealth.md`)
+
+The owner's direction of 16 December, in three statements:
+
+- **Money has clear sources and endpoints.** New coin is struck only from bullion mined from the ground. Every other
+  movement of money is a payment between holders, worked out by the economy.
+- **Pops and characters hold wealth, and families inherit it.** Guilds, businesses and the period's other economic
+  bodies exist as holders and actors.
+- **Every good and service has a price.** Speed comes second: build it, measure it, then optimise.
+
+Today the game does not meet any of the three. Output is valued in gold, incomes are shares of that value and appear
+each month, upkeep and building costs are paid to no one, and only crowns and lenders hold a balance. The first
+version of money (`docs/design/money.md`, built on `agent/money`, not yet merged) already treats coin as a stock of
+silver in each market, filled by mines and emptied by wear and the drain east, with a price level that follows it;
+but treasuries and incomes still sit outside that stock. What follows extends it to the whole economy.
+
+**One ledger.**
+
+1. *Every coin is in someone's hands.* A pop group's, a person's or a family's, a lord's, a crown's treasury, a
+   church's, a town's, a guild's, a firm's, a lender's, or on the road. A payment names its payer, its payee and its
+   cause (pillar 4). Nothing is paid to nowhere and nothing is received from nowhere.
+2. *Sources.* A mine yields bullion and a mint strikes it; that is the only new coin. On the whole Earth (Phase
+   6c) every mine is on the map: West African and Zimbabwean gold, Japanese and later Andean and Mexican silver
+   are worked by the people there and move by trade, tribute and plunder. Only a cut-down test world may declare
+   an edge node as data, and it is then a named holder in the ledger.
+   Debasement strikes more coins from the same metal: it moves wealth from creditors and rent-takers to the mint's
+   owner and makes none. The coin already in the world in 1337 is the opening stock, estimated from sources.
+3. *Endpoints.* Wear and loss; hoards never recovered; plate and ornament, which return when melted. The drain
+   east is not an endpoint: it is silver moving to markets in India and China where it buys more, and it stays
+   in the ledger there.
+4. *Credit is not coin.* A loan moves the lender's coin to the borrower. A bill of exchange or a banker's book
+   transfer is a claim between two holders that nets to zero. Credit lets the same coin do more work and fails when
+   a debtor defaults: the game opens in 1337 with the Florentine companies lending to a king at war.
+5. *Coin was not everywhere, and goods are kept in the same way.* Much of the economy of 1337 paid in labour and in
+   kind, and the ledger carries those payments too, by place and class; how far a place uses coin changes with
+   towns, trade and the stock of coin itself. The rule is the same for goods as for coin: nothing appears from
+   nowhere and nothing vanishes. A good is made by named land and labour, and ends by being eaten, worn out,
+   spoiled or lost. A payment in kind moves goods from one holder's stock to another's.
+6. *The invariants.* Each month, coin now equals coin before, plus coin struck from mined bullion, minus wear and
+   loss (a test world with edge nodes adds what crossed them); and each good's stock reconciles with what was
+   made, moved, used and spoiled. The checks run with the other invariants (§9). A **money account** and a
+   **goods account** report every flow by cause, as the population and food accounts do (§5.4).
+
+**Wealth.**
+
+- *What is held:* coin; land and rights over it; buildings, tools and animals; stocks of goods and ships; claims
+  (loans made, rents bought, offices); less debts.
+- *Most wealth is land and buildings,* not coin: real estate was 41 to 75 percent of taxable wealth in German
+  towns and more in the country, and coin 3 to 7 percent of wealth (England held £0.6 to 2.4 million of coin
+  against an output of about £4 million a year). Opening balance sheets are set to that.
+- *Pop groups* hold wealth by class and place, split into **holding bands** (peasants: landless, smallholders,
+  full holders; burghers: wage-workers, masters, merchants), because the slide of smallholders into the landless
+  is the main named cause of rising inequality and needs somewhere to happen. A band's wealth grows when what it
+  keeps (wages, §5.6) exceeds what it spends, and it is what a famine, a forced loan, a ransom or a sack takes.
+  It decides who can stock a holding, pay an entry fine, buy a freedom, or survive a bad year. Draught animals
+  and tools are band stock (production reads them, §5.15).
+- *Short of what is owed,* a payer goes down a fixed chain of named transfers: pay in kind if the payee takes
+  it, fall into arrears (a claim), borrow from neighbours, sell stock, sell land, flee. Village credit was
+  everywhere (up to two thirds of households in a year) and clustered in bad harvests.
+- *Labour is a means of payment* beside coin and kind, and commutation ran both ways: England moved from labour
+  services to money, Poland and Bohemia from money rents to three or four days' labour a week.
+- *Persons and families* hold estates (§5.12). Inheritance follows the custom of the place and class: one heir or
+  division among heirs, dower and dowry, entail, and what the lord and the church take at a death. Wealth carried
+  between generations is why standing persisted and what the routes into the elite cost; the light tier of persons
+  holds it too. A lordship's chest and the holding family's estate are two holders: fiefs passed by the law of
+  fiefs and movables by family custom.
+- *The distribution is a result to check,* not a setting: the share of the richest tenth and hundredth by region
+  and century, against the tax records. Its causes are flows the game has: forced sales in crises, taxes that pay
+  interest to public creditors, war contracts, putting-out, inheritance custom. Inequality fell for about a
+  century after the plague and rose from about 1450 to 1800; no constant may tune it.
+
+**Bodies.**
+
+- *Guilds.* Historians disagree on what guilds were for (training and quality, or advantage for their members);
+  the game models what they did and lets the effects follow: limits and fees on entry, apprenticeship (how know-how
+  passes, §5.7), rules on price and quality, a common chest, seats in a town's government (towns, §5.6).
+- *Businesses.* The period's forms, each with owners, capital, a line of work, profits paid out and the ability to
+  fail: the partnership for one voyage, the standing company with branches, ships and mines owned by shares, the
+  workshop and the merchant who puts out work, the demesne run as an enterprise, the banker who takes deposits, and
+  later the chartered joint-stock company and the public bank. The form sets who is liable: in a holding of
+  partnerships a failure stops at the branch.
+- *Credit multiplies coin very little at first.* Before about 1680 most credit was personal and settled in coin;
+  the multiplier starts near one and grows only where deposit banks, public banks and funded debt exist.
+- *Others:* fairs and staples, a town's or a crown's funded debt, the church as a corporate holder, hospitals and
+  confraternities, commons.
+
+**Prices.** Every good and service is priced where it changes hands: goods at markets (built for some goods:
+extended to all); labour (wages: built); land (rent: built; the sale price of land follows rent and the going rate of
+interest); money (interest: built for crown loans, extended to all lending); carriage and freight (today a cost:
+becomes a service sold by carriers and shipowners); soldiers' hire (armies by source); building work; the fees of
+law, letters and office. Where coin is not used the price is in kind.
+
+**Order of work.** (1) The money account on the present code: how much coin is made from nothing and paid to no one
+today. (2) Money v1 merged and the purse closed: treasuries, lords, church, towns and lenders inside the ledger.
+(3) Pop groups' wealth by holding band, payments for goods through markets, arrears and village credit (claims
+come here, because the shortfall chain needs them). (4) Persons' and families' wealth, and inheritance.
+(5) Guilds, firms, deposits, bills and funded debt. (6) Every good and service priced. A performance pass follows each stage's
+measurement, not before.
+
+**Tests.** Strike nothing for fifty years: prices fall, and where coin grows scarce payments go back to kind. Let a
+king hoard: prices fall in his realm and nowhere else at first. Open a mine: prices rise first near it. Default on
+a banker: his depositors lose and credit shrinks along his branches. Let one king default on a great firm: it
+survives; let several debtors fail together and its depositors run: it falls (Hunt on the Bardi and Peruzzi).
+Run a market in the Americas for fifty years: it holds no coin, and cacao and cloth pass as payment. Give one
+family a windfall: the difference
+shows in the next generation's marriages and offices and nowhere before. Total coin always reconciles.
+
+Sources (status in `docs/research/wealth_and_enterprise.md`): Alfani's wealth series, Epstein on guilds, de
+Roover on banks and bills and Munro on interest and usury were read; Mayhew's coin stock is confirmed through
+Ball's table; Ogilvie on guilds, Hunt on the Florentine companies and Flynn and Giráldez on silver's flow east
+are at second hand; Spufford and Day on the bullion famine are not yet read. Outside Europe most values are
+placeholders, listed in the design's §11. Open: whether the ledger carries gold and silver as two metals (the
+design recommends it, since ratio gaps moved bullion; the evidence is disputed and the money agent reports).
+
+### 5.15 What output is made of: land, works, hands and technique (owner's direction; research and design to follow)
+
+The owner's direction of 16 December: "economy output should depend on buildings, land, and infrastructure. for
+example, peasants that grow crops scale to a certain point based on infrastructure (canals, irrigation), climate,
+fertility, technology, available land, taxes, age and gender demographics, culture, etc."
+
+Today output is filled jobs times a fixed output per job (jobs v1), with a correction for land per hand (wages),
+the year's weather (harvests) and, soon, land in use (settlement). The pieces the direction names exist as
+separate designs: works in `settlement.md` §6, practices in `technique.md`, the age pyramid in `family.md`,
+climate in `climate_change.md`. Nothing joins them. This section is the join, and it is the supply side of
+§5.14: what is made is a quantity of goods that enters a stock, not gold.
+
+**One production function for each line of work, with every argument a named thing the player can find on the
+map.** No multiplier without an owner, no composite "development" number (pillar 4).
+
+For crops, per province and year:
+
+- *Land:* area in use by class (settlement, §5.6), each class with its soil, slope and water.
+- *Water and season:* rain and growing season from the climate and the year's weather, or water brought by
+  works. Water is the limit in dry country and the works that bring it set the ceiling there.
+- *Soil:* fertility as a state that cropping runs down and rest, manure, flood silt and legumes restore.
+- *Works (infrastructure):* irrigation (canals, tanks, qanats, wheels), drainage and dykes, terraces, mills,
+  granaries, roads, bridges and harbours. Each is a stock with a builder, an owner, a cost in labour and goods,
+  upkeep, a condition and a way of failing. Works raise the ceiling (more land watered, a second crop, less lost
+  in store, grain that can reach a market); they do not multiply output without limit, and unkept works decay.
+- *Hands:* effective labour from the age and sex structure (family, §5.6), the custom of who does which work,
+  days worked in the year (what the lord's labour dues and holy days take), and health (a hungry or sick
+  population works less).
+- *Draught and tools:* oxen, horses and buffalo, ploughs and iron, held as the household's stock (wealth, §5.14)
+  and lost in war, murrain and distress sales.
+- *Technique:* the practices known and in use there (§5.7): rotations, crops, seed, the heavy plough, wet rice.
+- *What the cultivator keeps:* effort and investment answer to the share kept at the margin and to security of
+  tenure: a share rent, a fixed rent, labour dues and a head tax differ in what they do to the last hour worked
+  and to who will dig a ditch. Taxes and dues enter here, as incentives, not as a percentage off output.
+- *Culture:* crops and diet (rice, wheat, millet, maize; what is not eaten), household form and inheritance
+  (how holdings divide), custom of work. As data on peoples, with sources; never a bonus for a culture.
+
+The shape: on given land with given water and technique, output rises with hands and draught at a falling rate
+up to a ceiling; works, new land and new practices move the ceiling. So a full country gains little from more
+people and much from a canal, an empty one the reverse, and a plague, a war or a century of neglect each lower
+output by a different, visible route. Seed, feed and loss in store come off before anything is eaten or sold.
+
+Other lines of work follow the same rule with their own arguments: herding (pasture, herds, water, range),
+mining (ore fields, depth of practice, drainage works, timber and labour: money, §5.14), crafts (workshops and
+tools, skilled hands, materials bought from stocks that exist, and buyers), carriage and trade (roads, rivers,
+ports, animals and ships, and goods to move), building (hands, materials, masters).
+
+**Buildings and works are capital with owners** (D9): they are built out of labour and goods that exist, by
+someone who expects a return (a lord's mill, a monastery's drainage, a village's tank, a crown's canal, a town's
+harbour), kept up or neglected for reasons, and destroyed by named events. The great hydraulic systems (the
+Nile, Mesopotamia, the Yellow River dykes and the Grand Canal, the Khmer reservoirs, the valley of Mexico, the
+Andean terraces) are starting data in the gazetteers (Phase 6c), and their upkeep is a standing charge on
+whoever rules there.
+
+**Later: war on the things output is made of** (owner's direction; only after the stocks above exist and are
+right). Today devastation is one number from 0 to 1 on a province that foraging and raiding raise and that
+scales output (§5.5). When land, works, herds, stores, buildings and households' wealth are stocks, war acts on
+them by name and the number goes:
+
+- *Foraging* takes food and fodder from the stores and herds that are there, feeds the army with it, and leaves
+  the country that much poorer; what an army cannot find it cannot eat.
+- *The chevauchée* is a decision to burn and drive off: barns, mills, standing crops, plough teams and villages
+  are destroyed or carried away as plunder, the lord's rents fall the next year, and people flee to walls.
+- *The sack of a town* destroys buildings and stocks, kills and scatters people, and moves wealth to the men who
+  took it. It happens by order, or without one when a commander cannot hold unpaid mercenaries or irregulars
+  (the sources of men and their pay: armies by source), so control of one's own troops is a cost and a risk.
+- *Works neglected or cut in war* (dykes, canals, terraces) fail by their own rules and take years to restore.
+
+Recovery is then not a timer: it is rebuilding with labour and goods, restocking herds, and people coming back.
+
+**Order of work.** (1) Research and design (`docs/research/production_and_works.md`,
+`docs/design/production.md`): the functional form and its evidence for each argument, by farming system (dry
+grain, wet rice, irrigated valley, shifting cultivation, pastoral); what replaces the fixed output per job; the
+build stages. (2) Crops: quantities of goods from land, water, hands and technique, on the land stocks that
+settlement builds. (3) Works as stocks with owners, upkeep and failure. (4) Hands from the age and sex structure
+(needs family). (5) Incentives from tenure and taxes; draught and tools as household stock (needs wealth).
+(6) The other lines of work. Each stage behind a switch, measured, then optimised.
+
+**Tests.** Double the hands on full land: output rises by a small fraction. Dig a canal in dry country: the
+ceiling rises and people follow. Stop the upkeep: yields fall within a generation and the land goes back to
+waste (Egypt after the plague). Kill a third of the adults and no children: output per head falls, where killing
+a third of every age leaves it higher. Raise a share rent: effort on the lord's share falls; a fixed rent does
+not do this. Take the oxen: the same people on the same land grow less the next year.
+
+Sources to be verified by the research (from memory): Campbell on English seigniorial yields; Allen on
+agricultural productivity and labour inputs; Boserup against Malthus on intensification; Bray and Elvin on wet
+rice and Chinese water control; Borsch on Egypt's irrigation after the Black Death; Wittfogel and his critics
+on who built hydraulic works; Stiglitz and Cheung on share tenancy; Chayanov on household labour.
+
 ---
 
 ## 6. Roadmap
@@ -897,8 +1100,14 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
 ### Phase 6c: The real world in 1337 (design: `docs/design/earth.md`)
 - A second world beside the fictional one: real coasts, relief, rivers and climate from public-domain geodata,
   provinces generated by our own code, and a historical start (polities, rulers and houses, great lordships,
-  cultures, religions, populations, wars) written as a gazetteer by latitude and longitude. Stage 1 is the western
-  Old World (Iceland to the Indus, the Sahel to the Arctic); stage 2 the whole world.
+  cultures, religions, populations, wars) written as a gazetteer by latitude and longitude. **The world is the
+  whole Earth** (owner's direction, 16 December), so nothing is "off the map": no system may use the map's edge as
+  a source or a sink. Build order: the western Old World (built: Iceland to the Indus, the Sahel to the Arctic),
+  the rest of the Old World (gazetteers drafted), the Americas and Oceania. What a court lacks is knowledge of
+  far places, not map: each realm has a known world that grows by people who went and came back.
+- What the whole Earth asks of the rules: crops, animals and diseases as data on places and peoples, carried only
+  by people; seasons by true latitude; winds and currents as sea data; ventures (§5.9) revised from records
+  beyond the map's edge to attempts on real seas and shores.
 - **Done when:** `--world earth` loads, validates and runs 400 years, and an independent review of the borders
   and rulers against a historical atlas finds no gross errors.
 

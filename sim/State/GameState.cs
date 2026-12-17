@@ -57,6 +57,8 @@ public sealed class GameState
     /// <summary>Markets and trade (Markets.cs); null, and not saved, while markets are off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MarketsState? Markets;
 
+    /// <summary>Assemblies, sessions, grants and petitions (Assemblies.cs); null, and not saved, while assemblies are off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public AssemblyWorld? Assemblies;
     /// <summary>Wages, rents and serfdom (Wages.cs); null, and not saved, while wages are off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public WagesState? Wages;
     /// <summary>Climate over time (Climate.cs); null, and not saved, while climate_enabled is off.</summary>
@@ -65,6 +67,8 @@ public sealed class GameState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public BusinessState? Business;
     /// <summary>Court commitments (Commitments.cs): holders' conditions on a peace, envoys' mandates; null, and not saved, while court_commitments is off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public CommitmentState? Commitments;
+    /// <summary>Persons (Persons*.cs): aptitude, knowledge, careers and ties beside the family record; null, and not saved, while persons are off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public PersonsState? Persons;
 }
 
 public sealed class ProvinceState

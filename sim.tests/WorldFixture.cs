@@ -15,11 +15,36 @@ public sealed class WorldFixture
     GameData? dataNoMarkets;
 
     /// <summary>The same world with markets off (markets_enabled false): fixed prices, the harvest's own food trade. The sea
-    /// and the climate over time came later and are off too (sea_enabled, climate_enabled false), so this is the world the
-    /// golden hashes were taken from.</summary>
-    public GameData DataNoMarkets => dataNoMarkets ??= GameData.Load(WithDefines(Source, "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false }"));
+    /// and the climate over time came later and are off too (sea_enabled, climate_enabled false), and so are persons (a
+    /// shadow: PersonsTests), so this is the world the golden hashes were taken from.</summary>
+    public GameData DataNoMarkets => dataNoMarkets ??= GameData.Load(NoPersons(WithDefines(Source, NoMarketsDefines)));
+    const string NoMarketsDefines = "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false }";
 
-    GameData? dataNoWages, dataNoMarketsNoWages, dataNoWagesNoRoundTwo, dataNoMarketsNoWagesNoRoundTwo;
+    /// <summary>Persons off (a shadow whose records are hashed when on): every variant below that a pinned hash is taken
+    /// from goes through this, since the pins predate persons.</summary>
+    static MemoryDataSource NoPersons(IDataSource src) => PersonsTests.WithPersons(src, PersonsTests.Off);
+
+    /// <summary>The same world with assemblies off (common/assemblies rules "enabled" false): the realm's war rate as before.</summary>
+    public GameData DataNoAssemblies => dataNoAssemblies ??= GameData.Load(NoPersons(WithFile(Source, "common/assemblies/99_test_off.json", AssembliesOff)));
+    /// <summary>Assemblies and the climate over time (which came after them in realism) off: the world of the golden hashes.</summary>
+    public GameData DataNoAssembliesNoClimate => dataNoAssembliesNoClimate ??=
+        GameData.Load(NoPersons(WithFile(WithDefines(Source, "{ \"climate_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff)));
+    GameData? dataNoAssembliesNoClimate;
+    /// <summary>Markets and assemblies off: the code paths the markets-off golden hashes were taken on.</summary>
+    public GameData DataNoMarketsNoAssemblies => dataNoMarketsNoAssemblies ??=
+        GameData.Load(NoPersons(WithFile(WithDefines(Source, NoMarketsDefines), "common/assemblies/99_test_off.json", AssembliesOff)));
+    GameData? dataNoAssemblies, dataNoMarketsNoAssemblies;
+    public const string AssembliesOff = "{ \"rules\": { \"enabled\": false } }";
+
+    /// <summary>The source with one more file (merged last in its folder).</summary>
+    public static MemoryDataSource WithFile(IDataSource src, string path, string json)
+    {
+        var m = new MemoryDataSource(src);
+        m.Put(path, System.Text.Encoding.UTF8.GetBytes(json));
+        return m;
+    }
+
+    GameData? dataNoWages, dataNoMarketsNoWages, dataNoMarketsNoWagesNoRoundTwo;
 
     /// <summary>
     /// Disease round two's switches, all off (docs/design/disease.md "Round two"). The golden hashes were taken
@@ -28,21 +53,34 @@ public sealed class WorldFixture
     public const string RoundTwoOff =
         "{ \"cohort_immunity\": false, \"present_numbers\": false, \"contact_return\": false, \"controls_by_place\": false }";
 
-    /// <summary>The same world with wages off (wages_enabled false): jobs v1's output and the realm's fixed rent share.</summary>
-    public GameData DataNoWages => dataNoWages ??= GameData.Load(WithDefines(Source, "{ \"wages_enabled\": false }"));
+    /// <summary>The same world with wages off (wages_enabled false): jobs v1's output and the realm's fixed rent share.
+    /// Persons are off too (a shadow: PersonsTests), as in the worlds the golden hashes were taken from.</summary>
+    public GameData DataNoWages => dataNoWages ??= GameData.Load(PersonsTests.WithPersons(WithDefines(Source, "{ \"wages_enabled\": false }"), PersonsTests.Off));
 
-    /// <summary>DataNoMarkets with wages off too: the world the golden hashes were taken from, before wages.</summary>
-    public GameData DataNoMarketsNoWages => dataNoMarketsNoWages ??= GameData.Load(WithDefines(Source,
-        "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false }"));
+    /// <summary>DataNoMarkets with wages off too: the world the golden hashes were taken from, before wages (and before
+    /// persons, which are off).</summary>
+    public GameData DataNoMarketsNoWages => dataNoMarketsNoWages ??= GameData.Load(PersonsTests.WithPersons(WithDefines(Source,
+        "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false }"), PersonsTests.Off));
 
-    /// <summary>DataNoWages with disease round two off as well.</summary>
-    public GameData DataNoWagesNoRoundTwo => dataNoWagesNoRoundTwo ??= GameData.Load(
-        WithDiseaseDefines(WithDefines(Source, "{ \"wages_enabled\": false }"), RoundTwoOff));
+    GameData? dataNoMarketsNoWagesNoAssemblies, dataNoAssembliesNoClimateNoWages;
 
-    /// <summary>DataNoMarketsNoWages with disease round two off as well: the world the golden hashes were taken from.</summary>
+    /// <summary>DataNoMarketsNoWages with assemblies off too (the markets golden hashes predate both).</summary>
+    public GameData DataNoMarketsNoWagesNoAssemblies => dataNoMarketsNoWagesNoAssemblies ??= GameData.Load(NoPersons(WithFile(WithDefines(Source,
+        "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff)));
+
+    /// <summary>Assemblies, the climate over time and wages off: the world of realism's climate-off golden hashes.</summary>
+    public GameData DataNoAssembliesNoClimateNoWages => dataNoAssembliesNoClimateNoWages ??= GameData.Load(NoPersons(WithFile(WithDefines(Source,
+        "{ \"climate_enabled\": false, \"wages_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff)));
+
+    /// <summary>
+    /// DataNoMarketsNoWagesNoAssemblies with disease round two off as well: the world the markets golden hashes were
+    /// taken from. Every system that came after those hashes is off here — markets, the sea, the climate over time,
+    /// wages, assemblies, persons and round two — so the values stay exactly as they were pinned.
+    /// </summary>
     public GameData DataNoMarketsNoWagesNoRoundTwo => dataNoMarketsNoWagesNoRoundTwo ??= GameData.Load(
-        WithDiseaseDefines(WithDefines(Source,
-            "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false }"), RoundTwoOff));
+        NoPersons(WithDiseaseDefines(WithFile(WithDefines(Source,
+            "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false }"),
+            "common/assemblies/99_test_off.json", AssembliesOff), RoundTwoOff)));
 
     /// <summary>The source with one more disease_defines file merged last.</summary>
     public static MemoryDataSource WithDiseaseDefines(IDataSource src, string json)

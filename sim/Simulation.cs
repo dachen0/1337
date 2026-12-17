@@ -126,6 +126,7 @@ public sealed partial class Simulation
         sim.InitHarvest();
         sim.InitSea(); // the sea (Sea.cs): ports' shipping; before the markets' warm-up, which reads it but moves no ship
         sim.InitMarkets(); // markets (Markets.cs): nothing unless markets_enabled
+        sim.InitAssemblies(); // assemblies (Assemblies.cs): nothing unless enabled
         sim.InitWages(); // wages (Wages.cs): nothing unless wages_enabled
         // Settle satisfaction at its target and fill caches so the first month is not a jump.
         for (int p = 0; p < st.Provinces.Length; p++)
@@ -225,6 +226,8 @@ public sealed partial class Simulation
             case EventKind.BusinessDecides: OnBusinessDecides(e.A); break;
             case EventKind.LordThink: RunTimed("realm_lords", e.A, OnLordThink); break;
             case EventKind.GripRecompute: RunTimed("realm_crowns", e.A, OnRealmMonth); break;
+            case EventKind.AssemblyOpens: OnAssemblyOpens(e.A); break;
+            case EventKind.AssemblyDecides: OnAssemblyDecides(e.A); break;
             case EventKind.ContestDecides: OnContestDecides(e.A); break;
             case EventKind.MissionLapses: OnMissionLapses(e.A); break;
             default:
@@ -239,6 +242,7 @@ public sealed partial class Simulation
         Run("harvest", MonthlyHarvest);
         Run("wages", MonthlyWages); // wages (Wages.cs): land factor, rents and serfdom (January), migration
         Run("monthly_population", MonthlyPopulation);
+        Run("assemblies", MonthlyAssemblies); // grants collected this month count in this month's income (Assemblies.cs)
         Run("monthly_economy", MonthlyEconomy);
         Run("finance", MonthlyFinance);
         if (SeaOn) Run("sea", MonthlySea); // the sea (Sea.cs): ports' shipping, piracy, galleys' pay
@@ -247,6 +251,7 @@ public sealed partial class Simulation
         Run("characters", MonthlyCharacters);
         Run("diplomacy", MonthlyDiplomacy);
         Run("succession", MonthlySuccession);
+        Run("persons", MonthlyPersons); // persons (PersonsCareer.cs): careers from the positions held; nothing reads them
     }
 
     void YearlyUpdate()

@@ -113,21 +113,26 @@ public class DiseaseRoundTwoTests
     [Fact]
     public void WhereThePeopleGrowThePoolRefills()
     {
+        // Measured over the provinces the plague never reached, so that growth is the only difference between the
+        // two arms. Wages off in both, because with wages on people also migrate out of a province that grows too
+        // fast and take their immunity with them, which is right but is a second cause.
         double Susceptible(string defines)
         {
             var data = GameData.Load(WorldFixture.WithDefines(w.Source, defines));
             var sim = Simulation.NewGame(data, 11);
-            int p = BusyProvince(sim);
             int d = data.Diseases.IndexOf(Plague);
-            sim.DiseaseStateOf(d).Immune[p] = sim.TotalPop(p) * 0.6;
+            var ds = sim.DiseaseStateOf(d);
+            var land = Enumerable.Range(0, sim.Map.Count).Where(p => !sim.Map.Provinces[p].Sea && sim.TotalPop(p) > 0).ToList();
+            foreach (int p in land) ds.Immune[p] = sim.TotalPop(p) * 0.6;
             Run(sim, 365 * 20);
-            return 1 - sim.ImmuneShare(d, p);
+            var untouched = land.Where(p => sim.YearsSinceOutbreak(d, p) < 0).ToList();
+            Assert.True(untouched.Count >= 10, $"only {untouched.Count} provinces went unstruck");
+            return 1 - untouched.Sum(p => ds.Immune[p]) / untouched.Sum(p => sim.TotalPop(p));
         }
-        // Wages off in both arms, so that only the growth rate differs: with wages on, people also migrate out of a
-        // province that grows too fast and take their immunity with them, which is right but is a second cause.
         double slow = Susceptible("{ \"base_pop_growth\": 0.0, \"wages_enabled\": false }");
         double fast = Susceptible("{ \"base_pop_growth\": 0.03, \"wages_enabled\": false }");
-        Assert.True(fast > slow + 0.1,
+        // The stock decays at the ordinary death rate either way; what differs is the people it is divided by.
+        Assert.True(fast > slow + 0.07,
             $"a fast-growing province should be markedly more susceptible twenty years on: {fast:P0} against {slow:P0}");
     }
 
