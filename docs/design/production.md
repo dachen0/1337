@@ -664,6 +664,20 @@ fails and growth after; idle arable to grass after a cull; the start's weather.
 `prod.repeat_failure`, `prod.herd_per_head`.
 **Saved:** `ProductionState.Herd`, `Herd0`, `Advances` (format version unchanged; a save without them starts every herd
 at what its land carries).
+**Measured (December 2026; generated seeds 1 and 4 for 100 years, Earth seed 1 for 60; off, P1 alone, P1 with P1b).**
+Each mechanism against its evidence, generated (Earth): carry-over after a normal year 1.01 → 0.65 months (0.94 →
+0.75; McCloskey & Nash about 0.6); seed against a normal crop 0.30 (0.27), a bad one 0.49 (0.42); a short crop after a
+short one 0.12 points likelier than at all (0.11; Bekar 0.2–0.3), against 0.14 with P1 alone: the buffers damp
+persistence, and most of what remains is the weather's own; livestock 1.27 a head in north-west dry grain (Earth 0.91;
+England 1.24). Famine after the pandemic against before 0.64 → 0.55 (0.64 → 0.59), back in range; famine deaths 1.9 →
+1.3 a thousand a year; arable 60 years on 0.66 → 0.75, back in range; deserted sites 0.50 → 0.44. Still out: famine
+mortality (0.11), growth before the pandemic (−2.4%), real wages and welfare after it (1.21, 1.54; worse than P1), the
+price rise in a poor year (0.19: the beasts killed when the grass fails feed the hungry), England's ration to 1346
+(1.48 against 1.55 with P1 alone; band 0.9–1.4). Out of range: off 74, P1 82, P1b 80 on the generated world; off 89, P1
+95, P1b 98 on Earth (one seed). **Found:** with grass as food alone its last hectare never out-rents the arable's, so
+contraction runs only through idle arable; and the herders' jobs fill last (jobs' fixed order), so after the pandemic
+the grass's food falls from 3.5 M to 0.3 M rations while the herd a head rises. Both wait: wool and meat at their
+prices (P5), the jobs' order by what a day returns (P4, family's seam).
 
 ### P2 — Soil as a state, switch `production_soil`
 
