@@ -600,6 +600,8 @@ fur-tribute books, court rolls.
     yearly *parias* (tribute), later partly paid in Christian captives (Melo Carrasco 2012, *REHJ*, pp. 237–239).
   - **Law and practice.** The law punished a breach harshly. Yet in the 15th century royal truce letters were often
     "obeyed but not fulfilled", depending on the sector (p. 240).
+  - **Local peaces policed locally.** Ronda hanged a man of the Sierra de Villaluenga who came to steal from Zahara
+    during a local peace (p. 240).
   - **The procedure for an incident.** The 1439 truce repeats clauses said to go back generations (López de Coca
     Castañer, José Enrique, María Antonia Carmona Ruiz and Esther Cruces Blanco (c. 2020), *El coste de la guerra y el
     precio de la paz*, Murcia: SEEM, p. 87,
