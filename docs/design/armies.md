@@ -92,6 +92,15 @@ business kinds; `ForcesFor`), `data/common/armies/00_armies.json`, `sim/Stats/Ar
   serves for its price. The AI spends what finance's war budget leaves after the army's pay and the wages promised
   to lords still mustering (`CommittedWages`), and summons its lords before it arrays or hires. The household at the
   start is what finance's peace budget carries (`StartForcesBySource`, replacing `SizeStartArmies`).
+- **The household** is kept at an establishment (`Army.Establishment`: what its pay was set for), refilled by drafts
+  to that and no further; `KeepHouseholdCmd` sets it, and a crown that kept one re-forms it when lost (the AI when its
+  peace budget carries one).
+- **Strength** is `FieldStrength(c)`: armies now by morale, the men the war budget would array and pay beyond them
+  (`ArrayableMen`: capped by the levy pool and the food), and the lords' service at the usual turnout. Not half the
+  reserve: men no budget pays do not fight. `Strength` (the AI's war ratio) reads it; the prospect forecast should too.
+- **Drafts reach a crown army stopped next to its crown's land** (`DraftsReach`), so a besieging army is made up as the
+  Calais army was (about 10,000 at the landing in 1346, 32,000 in 1347: Ormrod 1990, Sumption). `min_siege_men` 200 is
+  the smallest place: a castle's 30 men (10–60) × 5–10 besiegers to a defender (`battle_siege_ransom.md`).
 - **Interfaces.** `WarBacking(Lord, WarView, Breakdown)` and `Answers(view)` (ransom and succession start from the
   backing); `ForcesFor(realm, target)` (read-only: who would come, for how long, at what cost; for war councils and
   `agent/prospect`); `LordPortCompliance` (the sea's `ArrestCompliance`); `IsCompanyArmy` (finance's `IsCompany`);
@@ -109,3 +118,10 @@ Open, with the systems that should answer them:
   losses (`campaign.attrition_dead_to_battle` 0.4; the test `MoreSoldiersDieOfAttritionThanInBattle` is skipped).
   Missing: hosts assembling at a muster point before they march (contingents join the king's host), and camp
   disease growing with the host's size and time in camp. Owners: armies (muster points) and battles/campaigning.
+- **Garrisons are not yet things.** Finance's `GarrisonCost` stays; frontiers' posts (`frontiers.md` §3) will hold men
+  by source. They should draw on the same pools as the field: a lord's service on a post spends the `ServedDays` its
+  contingents spend, a company in a post is the same `Company` record (never also in the field), and the post's
+  `Source` should map onto `ArmySource`. Sieges of larger places then want the post's men × besiegers per defender.
+- **Households of crowns that never kept one.** A crown with no household at the start forms none later, unless a
+  company it keeps for years becomes one: a crown that grows rich should take men into a household (owner: armies,
+  with finance's peace budget).

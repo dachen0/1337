@@ -289,7 +289,7 @@ sealed class ArmiesReport
         if (war == null) { Console.WriteLine($"No {type} realm with three lords declared a war."); return; }
         var c = sim.State.Countries[realm];
         Console.WriteLine();
-        Console.WriteLine($"Worked example: {c.Name} ({c.Tag}, {type}, {sim.LordsOf(realm).Count} lords) declared the {war.Name} on {new Date(warStart)} " +
+        Console.WriteLine($"Worked example: {c.Name} ({c.Tag}, {type}, {backing.Count} lords then, {sim.LordsOf(realm).Count} now) declared the {war.Name} on {new Date(warStart)} " +
                           $"({war.Aim}{(war.Justified ? ", just" : ", unjust")}); lords summoned {(tracked.Values.Any(t => t.Paid) ? "with pay" : "to unpaid service")}.");
         foreach (var line in backing) Console.WriteLine(line);
         foreach (var (id, t) in tracked)
