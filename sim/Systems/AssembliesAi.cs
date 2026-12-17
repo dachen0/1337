@@ -111,16 +111,10 @@ public sealed partial class Simulation
     /// <summary>The AI crown answers the petitions: grants each whose gain in gold is worth its cost in months of revenue.</summary>
     void AiAnswerPetitions(Assembly a, AssemblySession s)
     {
-        int c = a.Country;
-        double ordinary = Math.Max(1, State.Countries[c].LastIncome - ExtraordinaryIncome(c));
-        double eff = CollectionEfficiency(a, s.Ask);
+        // Each petition by the AI's rule (AssembliesBusiness.cs: what it adds to the grant and the grievance a refusal
+        // leaves, against its cost), in order, as the business queue would answer them.
         foreach (var p in PetitionsOf(s).Where(p => p.Status == PetitionStatus.Open).OrderBy(p => p.Id).ToList())
-        {
-            double cost = Data.Assemblies.Concessions.TryGet(p.Concession, out var cd) ? cd.AiCost : 1;
-            // A refusal leaves a grievance that makes the next grant dearer: worth ai_refusal_cost months of revenue.
-            bool grant = p.Gain * s.AskedGold * eff + AR.AiRefusalCost * ordinary > cost * ordinary && CannotAnswerPetition(new AnswerPetitionCmd(c, p.Id, true)) == null;
-            AnswerPetition(a, s, p, grant);
-        }
+            AnswerPetition(a, s, p, AiGrantsPetition(p));
     }
 
     /// <summary>

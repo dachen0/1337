@@ -370,4 +370,110 @@ public class AssembliesTests
         Assert.True(aw.Sittings > 0, "no assembly ever sat");
         Assert.All(aw.Assemblies, a => Assert.InRange(a.Depth, 0, 1));
     }
+
+    // ------------------------------------------------------------------ the realm's business
+
+    static string Json(IEnumerable<Command> cmds) =>
+        string.Join("\n", cmds.Select(c => c.GetType().Name + System.Text.Json.JsonSerializer.Serialize(c, c.GetType())));
+
+    /// <summary>A war, a grievance the estates want redressed, and an ask: the session answers with petitions.</summary>
+    (Simulation Sim, int C, AssemblySession S) Answered()
+    {
+        var (sim, c) = Realm("feudal");
+        Attack(sim, c);
+        var a = sim.AssemblyOf(c)!;
+        a.Grievances.Add(new AssemblyGrievance { Kind = "bad_coin", Size = 3, Day = sim.State.Day, Since = sim.State.Day, Detail = "test" });
+        Assert.True(sim.Execute(new SummonAssemblyCmd(c, 4)).Ok);
+        int id = a.Session;
+        for (int i = 0; i < 200 && sim.FindSession(id)!.Status != SessionStatus.Answered; i++) sim.Tick();
+        var s = sim.FindSession(id)!;
+        Assert.Equal(SessionStatus.Answered, s.Status);
+        return (sim, c, s);
+    }
+
+    [Fact]
+    public void PetitionIsAnsweredAsPreviewedThroughTheBusiness()
+    {
+        var (sim, c, s) = Answered();
+        var open = sim.PetitionsOf(s).Where(p => p.Status == PetitionStatus.Open).ToList();
+        Assert.True(open.Count >= 1);
+        var items = sim.OpenBusiness(c);
+        Assert.Equal(open.Count, items.Count(i => i.Kind == EstatePetitionKind.Key));
+        var answer = Assert.Single(items, i => i.Kind == GrantAnswerKind.Key);
+        Assert.Equal(ActorKind.Estate, answer.From.Kind);
+        Assert.Contains("answers the crown's ask", answer.Title);
+
+        var it = items.First(i => i.Kind == EstatePetitionKind.Key && i.Int(0) == open[0].Id);
+        var kind = sim.KindOf(it);
+        Assert.NotEmpty(sim.BusinessReasons(it).Lines);
+        Assert.Contains("petition", sim.Say(kind.Title(sim, it)));
+        var preview = sim.PreviewBusiness(it, kind.Yes);
+        Assert.Null(preview.Blocked);
+        Assert.True(sim.Execute(new AnswerBusinessCmd(c, it.Id, kind.Yes)).Ok);
+        Assert.Equal(Json(preview.Commands.Select(p => p.Command)), Json(sim.LastBusinessCommands));
+        Assert.Equal(BusinessStatus.Answered, it.Status);
+        Assert.Equal(PetitionStatus.Granted, open[0].Status);
+
+        // The rest answered at once through the answer to the ask: the petitions' own items close with it, and the session.
+        if (s.Status == SessionStatus.Answered)
+        {
+            var ak = sim.KindOf(answer);
+            var advised = sim.PreviewBusiness(answer, 2);
+            Assert.Equal(open.Count - 1, advised.Commands.Count);
+            Assert.True(sim.Execute(new AnswerBusinessCmd(c, answer.Id, ak.No)).Ok);
+            Assert.Equal(BusinessStatus.Answered, answer.Status);
+        }
+        Assert.Equal(SessionStatus.Closed, s.Status);
+        Assert.DoesNotContain(sim.OpenBusiness(c), i => i.Kind is EstatePetitionKind.Key or GrantAnswerKind.Key);
+        Assert.All(open.Skip(1), p => Assert.Equal(PetitionStatus.Refused, p.Status));
+        Assert.Empty(sim.CheckInvariants());
+    }
+
+    [Fact]
+    public void UnansweredPetitionsLapseRefusedThroughTheBusiness()
+    {
+        var (sim, c, s) = Answered();
+        var a = sim.AssemblyOf(c)!;
+        var items = sim.OpenBusiness(c).Where(i => i.Kind is EstatePetitionKind.Key or GrantAnswerKind.Key).ToList();
+        Assert.NotEmpty(items);
+        int lapses = items.Max(i => i.Lapses);
+        while (sim.State.Day <= lapses) sim.Tick();
+        Assert.All(items, i => Assert.NotEqual(BusinessStatus.Open, i.Status));
+        Assert.Contains(items, i => i.Status == BusinessStatus.Lapsed);
+        Assert.All(sim.PetitionsOf(s), p => Assert.True(p.Status is PetitionStatus.Refused or PetitionStatus.Lapsed));
+        Assert.Contains(a.Grievances, g => g.Kind == "refused_petition");
+        Assert.Equal(SessionStatus.Closed, s.Status);
+        Assert.Empty(sim.CheckInvariants());
+    }
+
+    [Fact]
+    public void AiPetitionsThroughTheQueueEqualTheDirectPath()
+    {
+        const int days = 6 * 365;
+        var direct = Simulation.NewGame(w.Data, 5);
+        var routed = Simulation.NewGame(w.Data, 5);
+        routed.Business.RouteAi.Add(EstatePetitionKind.Key);
+        routed.Business.RouteAi.Add(GrantAnswerKind.Key);
+        for (int d = 0; d < days; d++) { direct.Tick(); routed.Tick(); }
+        var items = routed.State.Business!.Closed.Where(i => i.Kind == EstatePetitionKind.Key).ToList();
+        Assert.True(items.Count > 0, "no petition in six years");
+        Assert.All(items, i => Assert.Equal(AnsweredBy.Ai, i.By));
+        Assert.Contains(items, i => i.Answer == 0);
+        Assert.Contains(items, i => i.Answer == 1);
+        Assert.Empty(routed.State.Business.Open);
+        Assert.Empty(routed.CheckInvariants());
+
+        static string Normal(Simulation s)
+        {
+            var st = s.State;
+            var business = st.Business;
+            var chronicle = st.Chronicle;
+            st.Business = null;
+            st.Chronicle = new Chronicle();
+            try { return SaveGame.StateHash(st); }
+            finally { st.Business = business; st.Chronicle = chronicle; }
+        }
+        Assert.Equal(direct.State.Assemblies!.Petitions.Count, routed.State.Assemblies!.Petitions.Count);
+        Assert.Equal(Normal(direct), Normal(routed));
+    }
 }

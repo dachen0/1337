@@ -84,8 +84,9 @@ int Help()
           markets  [--years 0] [--seed 1] [--market <town id or name>] [--probe embargo]: one market in full after a run
                    (prices with their reasons, links, flows); --probe embargo runs the wool-embargo experiment.
 
-          assemblies [--years 30] [--seed 1] [--country TAG]: sittings, grants, refusals and depth by realm type each
-                   decade; the deepest and most withered assemblies; a session for a war in full (answers, reasons, petitions, who paid).
+          assemblies [--years 30] [--seed 1] [--country TAG] [--save file.json]: sittings, grants, refusals and depth by realm
+                   type each decade; the deepest and most withered assemblies; a session for a war in full (answers, reasons,
+                   petitions, who paid); --save: the country played, asking at war, saved with the estates' petitions waiting.
           climate  [--years 400] [--seeds 1,2,3] [--lat-min 40] [--lat-max 60] [--verbose]: the climate a game on each seed
                    would have (docs/design/climate_change.md): a latitude band's temperature by decade, cold spells,
                    eruptions, floods, and the patterns' correlation with distance.

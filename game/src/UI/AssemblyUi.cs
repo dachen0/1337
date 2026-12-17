@@ -9,7 +9,7 @@ namespace Game;
 /// Assemblies and consent (docs/design/assemblies.md): the assembly panel (estates with their weight, mood and reasons;
 /// grievances; promises; grants being collected; past sessions; for the player, the ask with a preview of each
 /// estate's likely answer and what would move it, and the petitions to answer), a line in the country panel, the
-/// Assemblies map mode and an alert when petitions await an answer. Opened with G, the top bar, or
+/// Assemblies map mode (petitions reach the player as business: AssembliesBusiness.cs). Opened with G, the top bar, or
 /// "--panel=assembly[:TAG]".
 /// </summary>
 public partial class AssemblyPanel : PanelContainer, IHudPanel
@@ -39,25 +39,8 @@ public partial class AssemblyPanel : PanelContainer, IHudPanel
                 return open > 0 ? $"Assembly ({open} petitions)" : s.Status == SessionStatus.Sitting ? "Assembly (sitting)" : "Assembly (summoned)";
             },
         });
-        r.Alerts(new AlertSource
-        {
-            Id = "assembly", Label = "Petitions of the estates",
-            Collect = (sim, pc) =>
-            {
-                var a = sim.AssemblyOf(pc);
-                var s = a != null ? sim.FindSession(a.Session) : null;
-                if (s == null || s.Status != SessionStatus.Answered) return Array.Empty<Alert>();
-                int open = sim.PetitionsOf(s).Count(p => p.Status == PetitionStatus.Open);
-                return new[]
-                {
-                    new Alert($"The {sim.Data.Assemblies.Kinds.All[sim.Data.Assemblies.Kinds.IndexOf(a!.Kind)].Name} has answered: {open} petitions await yours", Severity.Warning)
-                    {
-                        Key = $"assembly:{s.Id}", PauseByDefault = true, Jump = UiTarget.OpenPanel("assembly"),
-                        Tip = "The estates have answered the crown's ask and tied petitions to their grant. Unanswered petitions lapse, refused.",
-                    },
-                };
-            },
-        });
+        // The estates' petitions and their answer to an ask reach the player as the realm's business
+        // (AssembliesBusiness.cs): the business inbox shows and pauses for them, so no alert of our own.
         r.Section(new SectionSpec
         {
             Id = "assembly", Host = SectionHost.Country, Tab = Tabs.Realm, Order = 300,

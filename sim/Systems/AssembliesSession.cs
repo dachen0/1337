@@ -217,25 +217,18 @@ public sealed partial class Simulation
         string answer = AnswerText(a, s, f);
         bool player = IsPlayer(c);
         Post(s.Answer == AssemblyAnswer.Refused ? MessageKind.Bad : MessageKind.Info, answer, c);
-        if (!player || !PetitionsOf(s).Any(p => p.Status == PetitionStatus.Open))
-        {
-            if (!player) AiAnswerPetitions(a, s);
-            CloseSession(a, s);
-        }
+        // The petitions and the answer go to the realm's business: the player's realm, or an AI realm routed through
+        // the queue (tests), which answers them at once by the same rule as below.
+        if (PetitionsOf(s).Any(p => p.Status == PetitionStatus.Open)) RaiseAssemblyBusiness(a, s);
+        if (!player) AiAnswerPetitions(a, s);
+        if (!player || !PetitionsOf(s).Any(p => p.Status == PetitionStatus.Open)) CloseSession(a, s);
     }
 
     string AnswerText(Assembly a, AssemblySession s, AskForecast f)
     {
-        string name = AssemblyName(a);
         string why(EstateForecast e) => e.Reasons.Count == 0 ? "" : " (" + string.Join("; ", e.Reasons.Take(2).Select(r => r.Label.ToLowerInvariant())) + ")";
         var estates = string.Join(", ", f.Estates.Where(e => e.Vote > 0).Select(e => $"the {e.Name.ToLowerInvariant()} {Breakdown.Num(e.Share * 100, 0)}%{why(e)}"));
-        string head = s.Answer switch
-        {
-            AssemblyAnswer.Full => $"The {name} grants all the crown asked",
-            AssemblyAnswer.Part => $"The {name} grants {Breakdown.Num(s.Share * 100, 0)}% of what the crown asked",
-            AssemblyAnswer.Conditions => $"The {name} grants {Breakdown.Num(s.Share * 100, 0)}% of what the crown asked, and {Breakdown.Num(Math.Min(1, s.ConditionalShare) * 100, 0)}% if its petitions are granted",
-            _ => $"The {name} refuses the crown's ask",
-        };
+        string head = SessionAnswerText(s);
         if (s.Ask.Subsidies <= 0) head = s.TenthShare >= AR.RefuseBelow ? $"The clergy grant {Breakdown.Num(s.TenthShare * 100, 0)}% of the tenths asked" : "The clergy refuse the tenths";
         string tenth = s.Ask.Tenths > 0 && s.Ask.Subsidies > 0 ? $"; the clergy grant {Breakdown.Num(s.TenthShare * 100, 0)}% of the tenths" : "";
         return $"{head}{tenth}: {estates}.";
@@ -248,7 +241,14 @@ public sealed partial class Simulation
         if (s == null) return;
         s.Status = SessionStatus.Cancelled;
         s.Closed = State.Day;
-        foreach (var p in PetitionsOf(s)) if (p.Status == PetitionStatus.Open) { p.Status = PetitionStatus.Withdrawn; p.Answered = State.Day; }
+        foreach (var p in PetitionsOf(s))
+            if (p.Status == PetitionStatus.Open)
+            {
+                p.Status = PetitionStatus.Withdrawn;
+                p.Answered = State.Day;
+                BusinessRecordGone(s.Country, EstatePetitionKind.Key, p.Id, $"The session is called off: {why}");
+            }
+        BusinessRecordGone(s.Country, GrantAnswerKind.Key, s.Id, $"The session is called off: {why}");
         if (IsPlayer(s.Country)) Post(MessageKind.Info, $"The session of the {AssemblyName(a)} is called off: {why}.", s.Country);
     }
 
@@ -310,6 +310,8 @@ public sealed partial class Simulation
     void AnswerPetition(Assembly a, AssemblySession? s, Petition p, bool grant)
     {
         p.Answered = State.Day;
+        // Answered here (the assembly page, the answer to the whole ask, the AI): its item in the business closes.
+        BusinessAnsweredDirectly(p.Country, EstatePetitionKind.Key, p.Id, grant);
         if (grant)
         {
             p.Status = PetitionStatus.Granted;
@@ -343,6 +345,7 @@ public sealed partial class Simulation
             p.Status = PetitionStatus.Lapsed;
             p.Answered = State.Day;
             RefusedPetition(a, p);
+            BusinessRecordGone(p.Country, EstatePetitionKind.Key, p.Id, "The petition lapsed unanswered");
         }
         if (!any) CloseSession(a, s);
     }
@@ -365,6 +368,7 @@ public sealed partial class Simulation
         s.Status = SessionStatus.Closed;
         s.Closed = State.Day;
         a.Session = -1;
+        BusinessRecordGone(s.Country, GrantAnswerKind.Key, s.Id, "The session is closed");
         int c = s.Country;
         double share = s.Share;
         foreach (var p in PetitionsOf(s)) if (p.Status == PetitionStatus.Granted) share += p.Gain;

@@ -5,7 +5,7 @@ using Sim.Data;
 using Sim.State;
 
 /// <summary>
-/// Assemblies and consent for the CLI (docs/design/assemblies.md): `assemblies --years 100 [--seed 1] [--country TAG]`
+/// Assemblies and consent for the CLI (docs/design/assemblies.md): `assemblies --years 100 [--seed 1] [--country TAG] [--save file]`
 /// runs the AI world and prints, each decade, sittings, grants, refusals and levies with the depth of the practice by
 /// realm type; at the end the deepest and the most withered assemblies with their histories, and a worked example:
 /// the latest session called for a war, every estate's answer and why, the petitions and the crown's answers, and
@@ -61,6 +61,34 @@ static class AssembliesReport
         Console.WriteLine(Reasons(sim));
         Console.WriteLine();
         Console.WriteLine(exampleText ?? (example != null ? Example(sim, example) : "No session for a war with petitions was found for the worked example."));
+        if (opts.TryGetValue("save", out var savePath)) return SaveWithPetitions(sim, opts.GetValueOrDefault("country"), savePath);
+        return 0;
+    }
+
+    /// <summary>
+    /// For screenshots of the business inbox: the country (or the largest realm with an assembly) becomes the player's,
+    /// is attacked if at peace, asks its assembly for three subsidies; the game runs until the estates answer, and is
+    /// saved with their petitions waiting (load it with the game's --load).
+    /// </summary>
+    static int SaveWithPetitions(Simulation sim, string? tag, string path)
+    {
+        var country = tag != null ? sim.State.Countries.FirstOrDefault(x => x.Alive && x.Tag.Equals(tag, StringComparison.OrdinalIgnoreCase)) : null;
+        country ??= sim.State.Countries.Where(x => x.Alive && sim.AssemblyOf(x.Id) is { Stage: > 0 }).OrderByDescending(x => sim.LordsOf(x.Id).Count).FirstOrDefault();
+        if (country == null || sim.AssemblyOf(country.Id) is not { } a) { Console.WriteLine("No realm with an assembly to save."); return 1; }
+        int c = country.Id;
+        sim.State.PlayerCountry = c;
+        if (!sim.AtWarAny(c))
+            foreach (var e in sim.State.Countries.Where(x => x.Alive && x.Id != c).OrderBy(x => x.Id))
+                if (sim.Execute(new DeclareWarCmd(e.Id, c)).Ok) break;
+        for (int i = 0; i < 400 && a.Session >= 0; i++) sim.Tick();
+        var r = sim.Execute(new SummonAssemblyCmd(c, 3));
+        if (!r.Ok) { Console.WriteLine($"Cannot summon: {r.Text}"); return 1; }
+        int id = a.Session;
+        for (int i = 0; i < 200 && sim.FindSession(id) is { Status: SessionStatus.Summoned or SessionStatus.Sitting }; i++) sim.Tick();
+        var s = sim.FindSession(id)!;
+        Console.WriteLine($"{country.Tag}: {sim.SessionAnswerText(s)}; {sim.PetitionsOf(s).Count(p => p.Status == PetitionStatus.Open)} petitions wait, {sim.OpenBusiness(c).Count} items of business.");
+        SaveGame.Save(sim, path);
+        Console.WriteLine($"Saved to {path}");
         return 0;
     }
 
