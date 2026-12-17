@@ -108,7 +108,7 @@ public static class FinanceDialog
     }
 
     /// <summary>The cheapest willing lender, or why none will lend.</summary>
-    static string CreditLine(Simulation sim, int c)
+    public static string CreditLine(Simulation sim, int c)
     {
         var b = new Breakdown();
         double rate = sim.LoanRateOffered(c, b);
@@ -117,7 +117,7 @@ public static class FinanceDialog
         return $"Credit: no willing lender{(refusal != null ? $" ({refusal})" : "")}; only forced loans";
     }
 
-    static string ArrearsSummary(Simulation sim, int c)
+    public static string ArrearsSummary(Simulation sim, int c)
     {
         var f = sim.C(c).Finance;
         var sb = new StringBuilder($"Arrears: {Ui.F(sim.ArrearsOwed(c), 0)} gold");
@@ -126,7 +126,7 @@ public static class FinanceDialog
         return sb.ToString();
     }
 
-    static string DebtSummary(Simulation sim, int c)
+    public static string DebtSummary(Simulation sim, int c)
     {
         var f = sim.C(c).Finance;
         if (f.Loans.Count == 0) return "Debts: none";
@@ -137,7 +137,7 @@ public static class FinanceDialog
         return sb.ToString();
     }
 
-    static string CoinSummary(Simulation sim, int c)
+    public static string CoinSummary(Simulation sim, int c)
     {
         var f = sim.C(c).Finance;
         if (f.Coin >= 1 && f.Prices == 1 && f.Rents == 1) return "Coinage: sound";
@@ -151,12 +151,16 @@ public static class FinanceDialog
         int c = Main.I.Player;
         if (c < 0) return;
         var body = Ui.Column(6);
+        // Room for the scrollbar on the right, so the header's figure is not clipped by it.
+        var margin = new MarginContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        margin.AddThemeConstantOverride("margin_right", 16);
+        margin.AddChild(body);
         var scroll = new ScrollContainer
         {
             CustomMinimumSize = new Vector2(700, Math.Min(640, (int)(Main.I.GetViewport().GetVisibleRect().Size.Y - 140))),
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
         };
-        scroll.AddChild(body);
+        scroll.AddChild(margin);
         var frame = new PanelContainer { CustomMinimumSize = new Vector2(720, 0) };
         frame.AddChild(Ui.Column(8, scroll, Ui.Row(8, Ui.Spacer(), Ui.Btn("Close", Hud.CloseModal))));
         Build(body, c);

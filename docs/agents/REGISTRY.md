@@ -59,14 +59,17 @@ Consequences recorded here so they are not forgotten:
 |---|---|---|---|---|
 | CT1 | implement | Court experiment, steps 1 and 2 (PLAN §12; `court.md`): claims separated from transfers; two councillors' advice on a peace offer as a shadow | `agent/court` | merged (52567ae) |
 | CT2 | implement | Court experiment, step 3 (`court.md` "Let the decision bind"): one negotiable condition (dues remitted for a named privilege confirmed), the envoy's mandate, the holder's assent, the settlement followed to its first collection; one decision function for AI, officers and previews | `agent/court` | running |
-| CQ1 | implement | Conquest prospects logged beside every war target, as a shadow (PLAN §12 item 5; `conquest.md`) | `agent/prospect` | running |
+| CQ1 | implement | Conquest prospects logged beside every war target, as a shadow (PLAN §12 item 5; `conquest.md`) | `agent/prospect` | merged (a48e474); stage 2 (the AI chooses by the prospect) waits for armies by source to merge |
 | PN1 | research + design | Persons: aptitude, knowledge by field, ties (PLAN §5.12) → `docs/research/persons_and_networks.md`, `docs/design/persons.md` | `agent/persons` | merged (0a97f5b); PLAN §5.12 rewritten to follow it |
 | PN2 | implement | Persons stages 0 and 1 (`persons.md` §11): career record, aptitude and knowledge in shadow; ties in shadow | `agent/persons-build` | running |
-| U2 | implement | HUD phase B (resumed; top bar overflow first) | `agent/hud` | running |
+| U2 | implement | HUD phase B (resumed; top bar overflow first) | `agent/hud` | merged (c12f568) |
 | FR1 | research + design | Frontiers: lines, marches and open country; posts and their accounts (PLAN §5.13) → `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` | `agent/frontiers` | merged (8bbe1c9); PLAN §5.13 rewritten to follow it |
 | FR2 | implement | Frontiers stage 0 (`frontiers.md` §12): a shadow of reach by channel, edge class and dispute exposure, checked against about thirty edges of 1337; a presence map mode | `agent/frontier-shadow` | running |
 | A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | running |
-| LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | running |
+| LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | merged (33dfef9) |
+| DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | stopped by the model provider's safeguards a few minutes in (Opus 5.5 flagged the session as biology-adjacent research); nothing committed. The owner's decision: run this one agent on Claude Opus 5. The agent type is defined (`.claude/agents/general-opus5.md`, untracked, temporary) and the brief is saved (`out/tmp/coord/disease2_brief.md`), but the running session has not loaded the new type: **waiting for the owner** to load it (`/agents`) or to start it in a second session |
+| AS1 | implement | Assemblies and consent (resumed after the reboot; first in the queue because finance and the prospect log both name the missing war grant as a cause) | `agent/assemblies` | running |
+| K1 | implement | Know-how: last merge with `realism` (resumed after the reboot; six conflicts), plus seams for persons (depth of practice by field), disease (quarantine as a practice) and frontiers (surveying) | `agent/technique` | running |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
 | C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | running |
@@ -194,7 +197,44 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
-- **agent/court → realism (52567ae): 249 → 250 tests; save format 8.** Opening claims are `ProvinceClaim` records
+- **agent/hud → realism (c12f568): 258 tests; nothing in `sim/` changed (start hashes unchanged).** The top bar
+  fits 1280–1920 px with a "More" overflow; one country panel in tabs (Overview, Realm, Finance, Diplomacy,
+  Military); left and right docks; an alert strip with the realm's business first; a legend for every map mode and
+  a grouped mode bar; the province panel in tabs. **For every agent adding UI** (guide §6): register a docked or
+  screen `PanelSpec` and host it with `new SectionView(SectionHost.View, sig, "<id>")`; other modules add sections
+  by that id; `Widgets.Opinions` lays several named opinions side by side; old registration calls and tab names
+  still work. **Expected conflicts:** assemblies and church edit `RealmPanel.cs`; church should switch
+  `CoreAlerts` to `HolderShortName`; court's `CounselUi` still stacks its two councillors (use `Widgets.Opinions`).
+  **Left open:** `Breakdown.Signed` prints "+-0%" and `Diplomacy.cs` mixes points of view (both in `sim/`); the
+  message log is not saved; no claims section on the character page; the start toast covers the right dock's
+  title for 3.5 s at 1280 px.
+- **agent/prospect → realism (a48e474): 258 tests; a shadow, start hashes unchanged.** `ForecastProspect` answers
+  take, keep and worth apart; the collector follows each war to its outcome and ten years of receipts; CLI
+  `prospects`; findings in `docs/reviews/conquest_prospects_shadow.md` (generated world 4 seeds × 100 years; Earth
+  seed 1 in brackets):
+  - 77% (35%) of the wars that took nothing were declared by a crown whose war budget keeps no regiment or one; 93%
+    (61%) of attackers had no army when they declared; land changed hands in 33.5% of wars in the first 20 years and
+    3.7% in years 80–99;
+  - the AI's choice is the prospect's first choice in 39% (25%) of decisions, the two rankings are unrelated, and
+    57% (63%) of declared wars would not repay the crown in ten years even if won;
+  - forecast "takeable" took land in 52% of wars against 5% for "too few men"; receipts forecast within a fifth at
+    1, 5 and 10 years; days to hold the aim about twice the forecast; the keep answer does not predict losses.
+  **Owners of what it found:** armies by source (B2): only the crown's paid regiments fight its wars; one regiment
+  can never take a fort (`min_siege_men` equals a regiment, daily attrition, no reinforcement on land not
+  controlled); `levy_service_days` is read by nothing; the AI's strength counts reserve manpower no budget can
+  raise. Assemblies (AS1) and finance: war budgets fall through the century (median muster 2,000 → 0; Earth 8,000 →
+  3,000) with no grant for a war. Court step 4: wars that cannot be won are not ended (one ran 134 months). Orders
+  and news: the forecast reads the enemy's true state where a court would have reports.
+- **agent/recovery → realism (33dfef9): 252 tests; no rule or rate changed (start hashes unchanged).** The
+  population account (`run --popaccount`) and food account (`--foodaccount`) count every change by cause; unexplained
+  change is 0. `docs/reviews/population_diagnosis.md` ranks the owners of the missing recovery: (1) disease round
+  two (plague is 80–96% of counted deaths; susceptibles refilled by waning, toll by static density, reintroduction
+  a constant); (2) wages, then family (natural increase 2.4 per 1,000 at any density); (3) settlement and harvests
+  (famine as frequent at 8% of capacity as at 48%); (4) towns with migration; (5) markets carrying food in volume;
+  (6) armies and campaigning (war 0.07 per 1,000). Counterfactuals: the disease side alone reaches 0.85–0.92 of
+  1337 by 1737, births alone 0.33; history 1.24–1.44. **For every agent:** these rows stay out of range until
+  their owners land (review §7); do not tune toward them. **For the long-run harness:** vital-rate rows in §8.
+- **agent/court → realism (52567ae): 249 tests; save format 8.** Opening claims are `ProvinceClaim` records
   (kind `Recorded`), never cessions: Earth day 0, positive threat assessments 3,258 → 3,120, assessments with a
   growth term 550 → 0; the generated world is unchanged (it has no opening claims). Counsel is read-only: the
   treasurer's cash at the next loan payment, the chancellor's holdings after the transfer; logged beside the AI's
