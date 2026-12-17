@@ -59,7 +59,9 @@ def get(url, path, tries=4):
     raise RuntimeError(f"could not download {url}")
 
 
-def fetch(cache):
+def fetch(cache, world_dir=None):
+    """Downloads into the cache. A world whose earthgen section names an "etopo" block ({"dir", "box": [west, east,
+    south, north]}) gets its own elevation folder for that box; otherwise the stage-1 box and folder."""
     ne_dir = os.path.join(cache, "naturalearth")
     os.makedirs(ne_dir, exist_ok=True)
     for f in NE_FILES:
@@ -75,23 +77,40 @@ def fetch(cache):
                     os.makedirs(out, exist_ok=True)
                     with zf.open(m) as src, open(os.path.join(out, name), "wb") as dst:
                         dst.write(src.read())
-    fetch_etopo(os.path.join(cache, "etopo2022_60s"))
+    et = etopo_settings(world_dir)
+    fetch_etopo(os.path.join(cache, et["dir"]), tuple(et["box"]))
 
 
-def fetch_etopo(et_dir):
+def etopo_settings(world_dir):
+    """The elevation folder and lon/lat box a world uses (world.json earthgen.etopo), default the stage-1 ones."""
+    et = {"dir": "etopo2022_60s", "box": list(ETOPO_BOX)}
+    if world_dir:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from prepare import load_jsonc
+        et.update(load_jsonc(os.path.join(world_dir, "world.json")).get("earthgen", {}).get("etopo", {}))
+    return et
+
+
+def fetch_etopo(et_dir, box=ETOPO_BOX):
     import numpy as np
+    from concurrent.futures import ThreadPoolExecutor
     os.makedirs(et_dir, exist_ok=True)
     out = os.path.join(et_dir, "z.npy")
     if os.path.exists(out):
         return
-    w, e, s, n = ETOPO_BOX
+    w, e, s, n = box
     r0, r1 = int((s + 90) * 60), int((n + 90) * 60) - 1
     c0, c1 = int((w + 180) * 60), int((e + 180) * 60) - 1
+    starts = list(range(r0, r1 + 1, BAND))
+
+    def band_path(a):
+        return os.path.join(et_dir, f"band_{a}_{min(a + BAND - 1, r1)}.dods")
+    with ThreadPoolExecutor(3) as ex:  # a few bands at a time; each is retried on its own
+        list(ex.map(lambda a: get(ETOPO_DAP.format(r0=a, r1=min(a + BAND - 1, r1), c0=c0, c1=c1), band_path(a)), starts))
     bands = []
-    for a in range(r0, r1 + 1, BAND):
+    for a in starts:
         b = min(a + BAND - 1, r1)
-        path = os.path.join(et_dir, f"band_{a}_{b}.dods")
-        get(ETOPO_DAP.format(r0=a, r1=b, c0=c0, c1=c1), path)
+        path = band_path(a)
         raw = open(path, "rb").read()
         k = raw.index(b"\nData:\n") + len(b"\nData:\n")
         count = int.from_bytes(raw[k:k + 4], "big")
@@ -106,4 +125,4 @@ def fetch_etopo(et_dir):
 
 
 if __name__ == "__main__":
-    fetch(sys.argv[1] if len(sys.argv) > 1 else "/tmp/earthgen-geodata")
+    fetch(sys.argv[1] if len(sys.argv) > 1 else "/tmp/earthgen-geodata", sys.argv[2] if len(sys.argv) > 2 else None)

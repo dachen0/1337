@@ -1,0 +1,26 @@
+// A world: map, history, cultures and religions of its own over the shared rules in data/common.
+// Load it with --world oldworld (CLI and game). See README.md. Stage 2 of the real world (docs/design/earth.md):
+// the gazetteer is worlds/earth/src (read in place, not copied); the map has its own projection and scale.
+{
+  "name": "The Old World, 1337",
+  "description": "The real world on 1 January 1337. Stage 2: the Old World from Iceland to Japan and the Arctic to the Cape.",
+  "start_date": "1337.1.1",
+  // Folders of data/ this world replaces instead of adding to.
+  "replaces": ["map", "history", "common/cultures", "common/religions"],
+  // earthgen parameters (tools/earthgen and the CLI's earthgen command).
+  "earthgen": {
+    // The gazetteer and the map inputs (straits, overrides, density anchors, routes) are stage 1's folder.
+    "src": "../earth/src",
+    // Lambert azimuthal equal-area centred on 62.5 E 22 N, 3 km a pixel; the frame is cut in projected km
+    // (x from -8,300 to 9,100, y from 6,850 down to -5,951). See README.md for the reasoning and the scale table.
+    "grid": { "projection": "lambert_azimuthal_equal_area", "lon0": 62.5, "lat0": 22.0, "km_per_px": 3.0,
+              "x_min_km": -8300.0, "y_max_km": 6850.0, "width": 5800, "height": 4267,
+              "extent": [-25.0, 150.0, -35.0, 72.0] },
+    // Geodata cache folders of this world (the Natural Earth downloads are shared with stage 1).
+    "base": "base_oldworld",
+    "etopo": { "dir": "etopo2022_60s_oldworld", "box": [-30.0, 163.0, -38.0, 78.0] },
+    "seed": 1337,
+    "land_provinces": 10600,
+    "sea_zones": 1100
+  }
+}
