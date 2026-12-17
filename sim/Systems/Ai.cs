@@ -32,7 +32,11 @@ public sealed partial class Ai
             if (a.Removed || s.IsPlayer(a.Owner) || a.Retreating || s.InBattle(a) || s.IsContingent(a)) continue; // lords decide for their men (Musters.cs)
             if (a.Fleet > 0 || seaPlanned.Contains(a.Id)) continue; // aboard, or waited for by a fleet (AiSea.cs)
             bool idle = a.Path.Count == 0;
-            if ((idle && (day + a.Id) % 3 == 0) || (day + a.Id) % 10 == 0) T("ai.operational", () => Operational(a));
+            if ((idle && (day + a.Id) % 3 == 0) || (day + a.Id) % 10 == 0)
+            {
+                if (idle && s.ArmiesOn && HouseholdAtHomeInPeace(a)) continue; // nothing to decide (armies by source keep households at peace)
+                T("ai.operational", () => Operational(a));
+            }
         }
     }
 
@@ -723,6 +727,10 @@ public sealed partial class Ai
         int currentTarget = a.Path.Count > 0 ? a.Path[^1] : a.Location;
         if (bestP != currentTarget) s.Execute(new MoveArmyCmd(a.Owner, a.Id, bestP));
     }
+
+    /// <summary>A household at its capital in peace, standing normally: Operational would only keep it there.</summary>
+    bool HouseholdAtHomeInPeace(Army a) =>
+        a.Source == ArmySource.Household && a.Location == St.Countries[a.Owner].Capital && a.Stance == ArmyStance.Normal && s.WarsOf(a.Owner).Count == 0;
 
     void MergeHere(Army a)
     {
