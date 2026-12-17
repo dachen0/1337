@@ -422,10 +422,10 @@ public sealed partial class Simulation
         {
             var ps = State.Provinces[p];
             if (ps.Controller != ps.Owner) { occupied++; continue; }
-            double men = 0;
+            double men = 0, age = FamilyManpowerFactor(p); // family (Family.cs): the men of fighting age against the start's share; 1 off
             foreach (var g in ps.Pops)
             {
-                double v = g.Size * ClassOf(g).Manpower * D.ManpowerPerPop;
+                double v = g.Size * ClassOf(g).Manpower * D.ManpowerPerPop * age;
                 byClass[g.Class] += v;
                 men += v;
             }

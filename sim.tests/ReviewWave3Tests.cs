@@ -79,7 +79,7 @@ public class ReviewWave3Tests
     /// the next day (<c>Epidemics.Own.Stream</c>). Here: harbours finished in coastal provinces that were not ports, and
     /// each province's roads compared with a loaded copy's.
     /// </summary>
-    [Fact(Skip = "review wave 3: finding 2, open")]
+    [Fact]
     public void RoadsAfterAHarbourIsBuiltMatchALoadedGame()
     {
         var data = Fictional;
@@ -132,7 +132,9 @@ public class ReviewWave3Tests
     [Fact]
     public void OwedToAMarketFollowsItsTownWhenTheMarketsReform()
     {
-        var data = With(LedgerOn);
+        // The town and country split (disease5) is off here: the test's precondition is one small world's history (its first
+        // town gone by 1342), which the plague's earlier toll in that world reshuffled; the split is not what it is about.
+        var data = With(LedgerOn + ", \"disease_town_country_enabled\": false");
         var sim = Simulation.NewGame(data, 2);
         Run(sim, 1824); // 31 December 1341: the markets re-form tomorrow
         int k = 1, town = sim.State.Markets!.List[k].Town;
@@ -161,7 +163,7 @@ public class ReviewWave3Tests
     /// world, seed 1: two lordships (one escheated, one whose lord was crowned) hold 37.6 of metal from 1 February 1337
     /// to the end of a 30-year run.
     /// </summary>
-    [Fact(Skip = "review wave 3: finding 5, open")]
+    [Fact]
     public void NoChestIsOpenedForALordshipThatHadAlreadyEnded()
     {
         var sim = Simulation.NewGame(FictionalLedger, 1);

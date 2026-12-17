@@ -157,3 +157,45 @@ public class LedgerEndsTests
         Assert.True(after < before, $"the dead's coin stays with no one to spend it: {before} then {after}");
     }
 }
+
+/// <summary>The rising machinery's ends (review 3 asked for the secession path): the rebels' chests pass to the rebel crown.</summary>
+[Collection("world")]
+public class LedgerRisingTests
+{
+    readonly WorldFixture w;
+    static GameData? dataBands;
+
+    public LedgerRisingTests(WorldFixture fixture) { w = fixture; }
+
+    GameData DataBands => dataBands ??= GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"wealth_bands\": true }"));
+
+    static void NextMonth(Simulation sim) { do sim.Tick(); while (!sim.Date.IsFirstOfMonth); }
+
+    [Fact]
+    public void ASecessionMovesTheRebelsChestsAndTheBooksClose()
+    {
+        var sim = Simulation.NewGame(DataBands, 4);
+        var acc = sim.EnsureMoneyAccount();
+        NextMonth(sim);
+        int crowns = sim.State.Countries.Count, rebel = -1;
+        Lord? l = null;
+        foreach (var x in sim.State.Realm.Lords.Where(x => x.Alive && sim.HoldingsOf(x.Id).Count > 0).OrderByDescending(x => sim.Balance(Holder.Lord(x.Id), Metal.Silver)).ThenBy(x => x.Id).ToList())
+        {
+            rebel = sim.StartRevolt(x.Id); // the first lord who can rise (an adult head, a seat away from the capital)
+            if (rebel >= 0) { l = x; break; }
+        }
+        Assert.NotNull(l);
+        Assert.True(rebel >= crowns, "a rebel crown is made");
+        Assert.False(l.Alive);
+        Assert.Equal(0, sim.CoinValue(Holder.Lord(l.Id)), 9); // its coin went to the rebel crown, not copied
+        for (int i = 0; i < 24; i++)
+        {
+            NextMonth(sim);
+            var bad = sim.CheckInvariants();
+            Assert.True(bad.Count == 0, $"a secession, {sim.Date}: {string.Join("; ", bad.Take(3))}");
+            var u = acc.Unexplained(sim);
+            double scale = 1 + sim.MoneyBalances().Sum(Math.Abs);
+            foreach (double x in u) Assert.True(Math.Abs(x) < 1e-9 * scale, $"a secession: unexplained {x} on {sim.Date}");
+        }
+    }
+}

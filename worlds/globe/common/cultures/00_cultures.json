@@ -191,9 +191,9 @@
       "Eretna",
       "Musa",
       "Orhan",
-      "Sulayman",
       "Jani",
-      "Mas'ud"
+      "Mas'ud",
+      "Murad"
     ],
     "female_names": [
       "Fatima",
@@ -3093,9 +3093,9 @@
       "Eretna",
       "Musa",
       "Orhan",
-      "Sulayman",
       "Mas'ud",
-      "Murad"
+      "Murad",
+      "Togha"
     ],
     "female_names": [
       "Taydula",
@@ -4399,12 +4399,12 @@
       "Abu Umar",
       "Abu al-Fadl",
       "Abu al-Hasan",
-      "Maghan",
-      "Musa",
-      "Sulayman",
       "Abu Tashufin",
+      "Maghan",
       "Mas'ud",
       "Muhammad",
+      "Musa",
+      "Sulayman",
       "Uthman",
       "Ahmad",
       "Anuk",
@@ -5740,10 +5740,10 @@
       "Eretna",
       "Musa",
       "Orhan",
-      "Sulayman",
       "Jani",
       "Mas'ud",
-      "Murad"
+      "Murad",
+      "Tini"
     ],
     "female_names": [
       "Fatima",
@@ -5952,6 +5952,8 @@
     ],
     "house_names": [
       "Keita",
+      "Niakhate",
+      "Sisse",
       "Bamako",
       "Dia",
       "Diara",
@@ -8355,11 +8357,11 @@
       "Eretna",
       "Musa",
       "Orhan",
-      "Sulayman",
       "Jani",
       "Mas'ud",
       "Murad",
-      "Tini"
+      "Tini",
+      "Togha"
     ],
     "female_names": [
       "Fatima",
@@ -8543,9 +8545,9 @@
       "Eretna",
       "Musa",
       "Orhan",
-      "Sulayman",
       "Jani",
-      "Mas'ud"
+      "Mas'ud",
+      "Murad"
     ],
     "female_names": [
       "Fatima",
@@ -9834,12 +9836,12 @@
       "Abu Umar",
       "Abu al-Fadl",
       "Abu al-Hasan",
-      "Maghan",
-      "Musa",
-      "Sulayman",
       "Abu Tashufin",
+      "Maghan",
       "Mas'ud",
       "Muhammad",
+      "Musa",
+      "Sulayman",
       "Uthman",
       "Ahmad",
       "Anuk",
@@ -10083,10 +10085,10 @@
       "Eretna",
       "Musa",
       "Orhan",
-      "Sulayman",
       "Jani",
       "Mas'ud",
-      "Murad"
+      "Murad",
+      "Tini"
     ],
     "female_names": [
       "Fatima",
@@ -10439,12 +10441,12 @@
       "Eretna",
       "Musa",
       "Orhan",
-      "Sulayman",
       "Jani",
       "Mas'ud",
       "Murad",
       "Tini",
-      "Togha"
+      "Togha",
+      "Özbeg"
     ],
     "female_names": [
       "Fatima",
@@ -11549,9 +11551,9 @@
       "Eretna",
       "Musa",
       "Orhan",
-      "Sulayman",
       "Mas'ud",
-      "Murad"
+      "Murad",
+      "Togha"
     ],
     "female_names": [
       "Taydula",
@@ -11949,10 +11951,10 @@
       "Eretna",
       "Musa",
       "Orhan",
-      "Sulayman",
       "Jani",
       "Mas'ud",
-      "Murad"
+      "Murad",
+      "Tini"
     ],
     "female_names": [
       "Fatima",
@@ -12521,10 +12523,10 @@
       "Eretna",
       "Musa",
       "Orhan",
-      "Sulayman",
       "Jani",
       "Mas'ud",
-      "Murad"
+      "Murad",
+      "Tini"
     ],
     "female_names": [
       "Fatima",
@@ -13279,11 +13281,11 @@
       "Eretna",
       "Musa",
       "Orhan",
-      "Sulayman",
       "Jani",
       "Mas'ud",
       "Murad",
-      "Tini"
+      "Tini",
+      "Togha"
     ],
     "female_names": [
       "Fatima",
@@ -18308,12 +18310,12 @@
       "Abu Ishaq",
       "Abu Zakariya",
       "Abu l-Abbas",
-      "Maghan",
-      "Musa",
-      "Sulayman",
       "Abu Tashufin",
+      "Maghan",
       "Mas'ud",
       "Muhammad",
+      "Musa",
+      "Sulayman",
       "Uthman",
       "Ahmad",
       "Anuk",
@@ -20427,12 +20429,12 @@
       "Abu Ishaq",
       "Abu Zakariya",
       "Abu l-Abbas",
-      "Maghan",
-      "Musa",
-      "Sulayman",
       "Abu Tashufin",
+      "Maghan",
       "Mas'ud",
       "Muhammad",
+      "Musa",
+      "Sulayman",
       "Uthman",
       "Ahmad",
       "Anuk",
@@ -21167,7 +21169,65 @@
   },
   "soninke": {
     "name": "Soninke",
-    "color": "#d07848"
+    "color": "#d07848",
+    "male_names": [
+      "Maghan",
+      "Musa",
+      "Sulayman",
+      "Ibrahim",
+      "Abu Bakr",
+      "Hasan",
+      "Muhammad",
+      "Husayn",
+      "Yusuf",
+      "Hajji",
+      "Ahmad",
+      "Anuk",
+      "Isma'il",
+      "Kujuk",
+      "Qawsun",
+      "Ramadan",
+      "Sha'ban",
+      "Abu Abd",
+      "Changshi",
+      "Yesun",
+      "Abu Inan",
+      "Abu Ishaq",
+      "Abu Malik",
+      "Abu Salim",
+      "Abu Umar",
+      "Abu al-Fadl",
+      "Abu al-Hasan",
+      "Abu Hafs",
+      "Abu Zakariya",
+      "Abu l-Abbas",
+      "Mehmed",
+      "Suleyman",
+      "Ahmed",
+      "Ali",
+      "Eretna",
+      "Orhan",
+      "Jani",
+      "Mas'ud",
+      "Murad",
+      "Tini"
+    ],
+    "female_names": [
+      "Fatima",
+      "Dilshad",
+      "Taydula",
+      "Nilufer",
+      "Khadijah"
+    ],
+    "house_names": [
+      "Niakhate",
+      "Sisse",
+      "Dia",
+      "Diara",
+      "Galam",
+      "Koumbi Saleh",
+      "Mema"
+    ]
   },
   "sorbian": {
     "name": "Sorbian (Wendish)",
@@ -22204,12 +22264,12 @@
       "Abu Ishaq",
       "Abu Zakariya",
       "Abu l-Abbas",
-      "Maghan",
-      "Musa",
-      "Sulayman",
       "Abu Tashufin",
+      "Maghan",
       "Mas'ud",
       "Muhammad",
+      "Musa",
+      "Sulayman",
       "Uthman",
       "Ahmad",
       "Anuk",
@@ -22416,9 +22476,9 @@
       "Eretna",
       "Musa",
       "Orhan",
-      "Sulayman",
       "Mas'ud",
-      "Murad"
+      "Murad",
+      "Togha"
     ],
     "female_names": [
       "Taydula",
@@ -22766,9 +22826,9 @@
       "Eretna",
       "Musa",
       "Orhan",
-      "Sulayman",
       "Jani",
-      "Mas'ud"
+      "Mas'ud",
+      "Murad"
     ],
     "female_names": [
       "Fatima",
@@ -23005,6 +23065,8 @@
     ],
     "house_names": [
       "Podor",
+      "Guelowar",
+      "Ndiaye",
       "Jolof"
     ]
   },
@@ -24852,11 +24914,11 @@
       "Eretna",
       "Musa",
       "Orhan",
-      "Sulayman",
       "Jani",
       "Mas'ud",
       "Murad",
-      "Tini"
+      "Tini",
+      "Togha"
     ],
     "female_names": [
       "Fatima",

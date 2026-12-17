@@ -87,6 +87,8 @@ public sealed class GameState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public CommitmentState? Commitments;
     /// <summary>Persons (Persons*.cs): aptitude, knowledge, careers and ties beside the family record; null, and not saved, while persons are off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public PersonsState? Persons;
+    /// <summary>Family stage 1 (Family.cs): ages by province and the yearly pass's carry; null, and not saved, while family is off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public FamilyState? Family;
     /// <summary>The known world (KnownWorld*.cs): who knows of what; null, and not saved, while known_world is off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public KnownWorldState? KnownWorld;
 }
@@ -145,6 +147,10 @@ public sealed class PopGroup
     public double Size;
     /// <summary>0..1. Scales the taxes and production the group yields.</summary>
     public double Satisfaction = 0.5;
+    /// <summary>Family (Family.cs): share of the group's women 15–44 married now; written only when family is on.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double Married;
+    /// <summary>Family: this year's births and ordinary deaths a head (set on 1 January, read monthly); written only when family is on.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double Births, Deaths;
 }
 
 public sealed class Country

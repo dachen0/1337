@@ -414,7 +414,10 @@ public sealed partial class Simulation
     /// account) adds its sources here, a <see cref="LenderKind"/> and a <see cref="Sim.Data.LenderDef"/>; offers, rates,
     /// limits and repayment then treat it like the others.
     /// </summary>
-    public List<LenderSource> LendersOf(int c)
+    public List<LenderSource> LendersOf(int c) => LendersOf(c, true);
+
+    /// <summary><see cref="LendersOf(int)"/>; without <paramref name="names"/> the banks' names are left empty (for sums).</summary>
+    List<LenderSource> LendersOf(int c, bool names)
     {
         var f = State.Countries[c].Finance;
         var list = new List<LenderSource>(State.Finance.Banks.Count + 2)
@@ -431,7 +434,7 @@ public sealed partial class Simulation
             double owedHere = 0;
             foreach (var l in f.Loans) if (l.Lender == LenderKind.Bankers && l.Home == bank.Province) owedHere += l.Principal;
             int owner = State.Provinces[bank.Province].Owner;
-            string name = LenderName(LenderKind.Bankers, bank.Province) + (owner >= 0 && owner != c ? $" ({CountryName(owner)})" : "");
+            string name = !names ? "" : LenderName(LenderKind.Bankers, bank.Province) + (owner >= 0 && owner != c ? $" ({CountryName(owner)})" : "");
             list.Add(new(LenderKind.Bankers, bank.Province, name, bank.Capacity, lentOut[bi], owedHere));
         }
         list.Add(new(LenderKind.Forced, -1, D.LenderForced.Name, f.ForcedCapacity, DebtOf(c, LenderKind.Forced), DebtOf(c, LenderKind.Forced)));
@@ -439,13 +442,25 @@ public sealed partial class Simulation
     }
 
     /// <summary>What each lender would lend the crown now (<see cref="LendersOf"/>), at what rate and why.</summary>
-    public List<CreditOffer> CreditOffers(int c, bool breakdowns = false)
+    public List<CreditOffer> CreditOffers(int c, bool breakdowns = false) => CreditOffers(c, breakdowns, true);
+
+    /// <summary>A refusal without its sentence (<see cref="CreditOffers(int, bool, bool)"/> with texts off).</summary>
+    const string RefusedNoText = "refused";
+    static readonly Breakdown NoBreakdown = new();
+
+    /// <summary>
+    /// <see cref="CreditOffers(int, bool)"/>; with <paramref name="texts"/> off (for sums: <see cref="CreditAvailable"/>)
+    /// the same lenders, amounts and rates in the same order, but no names, refusals marked by <see cref="RefusedNoText"/>
+    /// and one shared empty breakdown (performance review, globe: the offers were built in full to be summed).
+    /// </summary>
+    List<CreditOffer> CreditOffers(int c, bool breakdowns, bool texts)
     {
         var list = new List<CreditOffer>(State.Finance.Banks.Count + 2);
         double creditLimit = CreditLimit(c);
         double room = creditLimit - VoluntaryDebt(c);
-        string? limit = room <= D.MinLoan ? $"The crown already owes {Breakdown.Num(VoluntaryDebt(c) / AnnualRevenue(c), 1)} years of revenue; its credit stops at {Breakdown.Num(creditLimit / AnnualRevenue(c), 1)}" : null;
-        foreach (var src in LendersOf(c))
+        string? limit = room <= D.MinLoan ? (texts ? $"The crown already owes {Breakdown.Num(VoluntaryDebt(c) / AnnualRevenue(c), 1)} years of revenue; its credit stops at {Breakdown.Num(creditLimit / AnnualRevenue(c), 1)}" : RefusedNoText) : null;
+        if (!texts) breakdowns = false;
+        foreach (var src in LendersOf(c, texts))
         {
             var def = LenderDefOf(src.Kind);
             var b = breakdowns ? new Breakdown() : null;
@@ -459,7 +474,8 @@ public sealed partial class Simulation
                 double y = YearsUntilCredit(c, def.ClosedAbove);
                 avail = Math.Max(0, Math.Min(left, room));
                 avail = Math.Min(avail, LenderCoinFor(c, src.Kind, src.Home)); // the ledger (MoneyLedgerBooks.cs): a lender lends only coin he holds; off, unchanged
-                why = y > 0 ? $"Will not lend after the crown's default (for about {Breakdown.Num(Math.Ceiling(y), 0)} more years)"
+                why = !texts ? (y > 0 || limit != null || left <= D.MinLoan ? RefusedNoText : null)
+                    : y > 0 ? $"Will not lend after the crown's default (for about {Breakdown.Num(Math.Ceiling(y), 0)} more years)"
                     : limit ?? (left <= D.MinLoan ? $"{src.Name} have lent all their capital ({Breakdown.Num(src.Capital, 0)})" : null);
                 b?.Note($"Capital: {Breakdown.Num(src.Capital, 0)} gold; lent to all crowns {Breakdown.Num(src.LentOut, 0)}, to us {Breakdown.Num(src.Owed, 0)}");
                 b?.Note($"Our credit limit with all willing lenders: {Breakdown.Num(creditLimit, 0)} gold, of which {Breakdown.Num(VoluntaryDebt(c), 0)} used");
@@ -468,12 +484,12 @@ public sealed partial class Simulation
             {
                 avail = Math.Max(0, left);
                 avail = Math.Min(avail, LenderCoinFor(c, src.Kind, src.Home)); // the ledger (MoneyLedgerBooks.cs): forced loans only from coin that exists; off, unchanged
-                string who = avail <= D.MinLoan || b != null ? string.Join(", ", D.ForcedClasses.Select(id => Data.PopClasses.TryGet(id, out var pc) ? pc.Name.ToLowerInvariant() : id)) : "";
-                why = avail <= D.MinLoan ? $"The {who} have nothing more to lend ({Breakdown.Num(src.Owed, 0)} of {Breakdown.Num(src.Capital, 0)} taken)" : null;
+                string who = texts && (avail <= D.MinLoan || b != null) ? string.Join(", ", D.ForcedClasses.Select(id => Data.PopClasses.TryGet(id, out var pc) ? pc.Name.ToLowerInvariant() : id)) : "";
+                why = avail <= D.MinLoan ? (texts ? $"The {who} have nothing more to lend ({Breakdown.Num(src.Owed, 0)} of {Breakdown.Num(src.Capital, 0)} taken)" : RefusedNoText) : null;
                 b?.Note($"The {who} can be pressed for about {Breakdown.Num(src.Capital, 0)} gold ({Breakdown.Num(def.Depth * 12, 1)} months of what they earn); {Breakdown.Num(src.Owed, 0)} already taken");
                 b?.Note("Resented by them while unpaid, the more the larger the share taken");
             }
-            list.Add(new CreditOffer(src.Kind, src.Home, src.Name, why == null ? avail : 0, rate, def.TermMonths, why, b ?? new Breakdown()));
+            list.Add(new CreditOffer(src.Kind, src.Home, src.Name, why == null ? avail : 0, rate, def.TermMonths, why, b ?? (texts ? new Breakdown() : NoBreakdown)));
         }
         return list;
     }
@@ -495,7 +511,7 @@ public sealed partial class Simulation
     public double CreditAvailable(int c, double maxRate)
     {
         double sum = 0;
-        foreach (var o in CreditOffers(c))
+        foreach (var o in CreditOffers(c, false, texts: false)) // a sum: no names or sentences
             if (o.Refusal == null && o.Lender != LenderKind.Forced && o.Rate <= maxRate) sum += o.Available;
         return Math.Min(sum, Math.Max(0, CreditLimit(c) - VoluntaryDebt(c)));
     }

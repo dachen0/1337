@@ -42,8 +42,10 @@ public static class SaveGame
     /// such a save instead of dropping the posts and their pay unseen.
     /// 15: disease by road (a new queued event, DiseaseCaravan: a party on the road that arrives after its days).
     /// Older saves still load. The number rises so that older code refuses a save with such an event waiting.
+    /// 16: disease, town and country (Outbreak.Split, the sick of each part, and DiseaseState.TownImmune, written from
+    /// the first outbreak). Older saves still load; an outbreak under way in one runs on as one pool until it ends.
     /// </summary>
-    public const int FormatVersion = 15;
+    public const int FormatVersion = 16;
 
     /// <summary>The oldest format this build still reads, migrating it on load.</summary>
     public const int OldestReadableVersion = 7;
