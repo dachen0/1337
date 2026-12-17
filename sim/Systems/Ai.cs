@@ -277,7 +277,7 @@ public sealed partial class Ai
         }
         IEnumerable<int> wanted = attacker
             ? w.AimProvinces.Where(p => St.Provinces[p].Owner == enemy)
-            : s.ProvincesOf(enemy).Where(p => s.ClaimOn(c.Id, p) is ClaimKind.Lost or ClaimKind.Cultural
+            : s.ProvincesOf(enemy).Where(p => s.ClaimOn(c.Id, p) is ClaimKind.Lost or ClaimKind.Recorded or ClaimKind.Cultural
                                               && Simulation.SideOf(w, St.Provinces[p].Controller) == Simulation.SideOf(w, c.Id));
         var candidates = wanted
             .OrderByDescending(p => Simulation.SideOf(w, St.Provinces[p].Controller) == Simulation.SideOf(w, c.Id))

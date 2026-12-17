@@ -616,6 +616,7 @@ public sealed partial class Simulation
         // The taker's crown grip from its seats, in messenger days as the grip search counts them.
         ProspectSearch(CrownSeats(c), RR.GripMaxDays, messenger: true, null);
         var lordsOver = new HashSet<int>();
+        var culturalClaimants = new HashSet<int>();
         foreach (var pp in pr.Provinces)
         {
             int p = pp.Province;
@@ -657,17 +658,31 @@ public sealed partial class Simulation
             if (!pp.LordComesOver)
                 foreach (var id in ps.Buildings)
                     if (Data.Buildings.TryGet(id, out var bd)) pp.Holding += bd.Upkeep;
-            // Claimants after the transfer: the old owner (a lost claim for lost_claim_years) and realms next door whose
-            // people are the province's majority culture (a cultural claim on the new owner, if its culture differs).
+            // Claimants after the transfer: the old owner (a lost claim for lost_claim_years, added below), realms next
+            // door whose people are the province's majority culture (a cultural claim on the new owner, if its culture
+            // differs), and realms holding a claim on it already: land they lost within lost_claim_years, or a recorded
+            // claim (read from the cessions and claim records themselves: the claims lookup is cached by the day).
             int major = ProspectMajorityCulture(p);
             foreach (int q in Map.Provinces[p].Neighbors)
             {
                 int o = State.Provinces[q].Owner;
                 if (o < 0 || o == c || Map.Provinces[q].Sea || pp.Claimants.Contains(o)) continue;
                 if (o == n) continue;
-                if (major >= 0 && State.Countries[o].PrimaryCulture == major && takerCulture != major) pp.Claimants.Add(o);
+                if (major >= 0 && State.Countries[o].PrimaryCulture == major && takerCulture != major) { pp.Claimants.Add(o); culturalClaimants.Add(o); }
             }
         }
+        int claimFrom = State.Day - D.LostClaimYears * 365;
+        void Claim(int province, int who)
+        {
+            if (who < 0 || who == c || who == n || who >= State.Countries.Count || !State.Countries[who].Alive) return;
+            foreach (var pp in pr.Provinces)
+                if (pp.Province == province && !pp.Claimants.Contains(who)) pp.Claimants.Add(who);
+        }
+        foreach (var cs in Dip.Cessions)
+            if (cs.Day >= claimFrom && set.Contains(cs.Province)) Claim(cs.Province, cs.From);
+        if (Dip.ProvinceClaims != null)
+            foreach (var rc in Dip.ProvinceClaims)
+                if (rc.Day >= claimFrom && set.Contains(rc.Province)) Claim(rc.Province, rc.Claimant);
         k.LordsComingOver = lordsOver.Count;
 
         // The old owner after the loss.
@@ -686,7 +701,9 @@ public sealed partial class Simulation
                 k.TargetMenAfter, FactSource.TrueState);
         else pr.Fact(Q, $"{CountryName(n)} would be annexed whole: no old owner remains to reclaim it", double.NaN, FactSource.Rule);
         foreach (int x in claimants.Where(x => x != n))
-            pr.Fact(Q, $"{CountryName(x)} would hold a cultural claim (its people are the majority there)", double.NaN, FactSource.Rule);
+            pr.Fact(Q, culturalClaimants.Contains(x)
+                    ? $"{CountryName(x)} would hold a cultural claim (its people are the majority there)"
+                    : $"{CountryName(x)} holds a claim on the land already (land it lost, or a recorded claim)", double.NaN, FactSource.Rule);
         if (pr.Provinces.Any(pp => pp.GarrisonedLevels > 0))
             pr.Fact(Q, $"Forts to garrison: {pr.Provinces.Sum(pp => pp.GarrisonedLevels)} levels above what the land gives", pr.Provinces.Sum(pp => pp.GarrisonedLevels), FactSource.Rule);
         pr.Fact(Q, "Towns and the church do not hold land in this build: the only holders are lords and the crown", double.NaN, FactSource.NotModelled);
