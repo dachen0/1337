@@ -144,4 +144,30 @@ public class ReviewWave3Tests
         var owed = Assert.Single(sim.State.Money!.Ledger!.Owed, o => o.PayerKind == (byte)HolderKind.Lord && o.Payer == lord.Id && o.PayeeKind == (byte)HolderKind.Market);
         Assert.True(owed.Payee == sim.MarketOf(town), $"owed to market {owed.Payee} (town {sim.State.Markets!.List[owed.Payee].Town}), but the market of town {town} is now {sim.MarketOf(town)}");
     }
+
+    // ------------------------------------------------------------------ finding 5: the ledger's opening (MoneyLedgerMarkets.cs)
+
+    static GameData? fictionalLedger;
+    static GameData FictionalLedger => fictionalLedger ??= GameData.Load(WorldFixture.WithDefines(
+        new LayeredDataSource(Path.Combine(WorldFixture.FindRoot(), "data"), null, null), "{ " + LedgerOn + " }"));
+
+    /// <summary>
+    /// Finding 5 (minor with the ledger on). The ledger opens at the first month (<c>OpenLedger</c>,
+    /// MoneyLedgerMarkets.cs:55) and opens a chest for every lord and every crown in the lists, ended or not
+    /// (<c>OpenChest</c>, lines 72-73). A lordship that ended in January 1337, before the ledger was open, kept its
+    /// treasury (<c>ChestOfEndedLord</c> only books with the ledger closed), so that treasury is struck as metal into a
+    /// chest no one can draw on again: counted in the lords' balances for the rest of the game, never spent. Fictional
+    /// world, seed 1: two lordships (one escheated, one whose lord was crowned) hold 37.6 of metal from 1 February 1337
+    /// to the end of a 30-year run.
+    /// </summary>
+    [Fact(Skip = "review wave 3: finding 5, open")]
+    public void NoChestIsOpenedForALordshipThatHadAlreadyEnded()
+    {
+        var sim = Simulation.NewGame(FictionalLedger, 1);
+        Run(sim, 31); // 1 February 1337: the ledger is open
+        var lg = sim.State.Money!.Ledger!;
+        var stranded = Enumerable.Range(0, sim.State.Realm.Lords.Count)
+            .Where(l => sim.State.Realm.Lords[l].EndDay >= 0 && l * 2 + 1 < lg.Lord.Length && lg.Lord[l * 2] + lg.Lord[l * 2 + 1] > 1e-9).ToList();
+        Assert.True(stranded.Count == 0, $"{stranded.Count} ended lordships hold {stranded.Sum(l => lg.Lord[l * 2] + lg.Lord[l * 2 + 1]):F1} of metal");
+    }
 }
