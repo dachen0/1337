@@ -136,20 +136,21 @@ sealed class LandAccountReport
         }
         if (sim.State.Settlement is { } s)
         {
-            sb.Append("  Deserted village sites at the end (share of all sites), arable against 1337:\n");
+            sb.Append("  Deserted village sites at the end (share of all sites), arable and people against 1337:\n");
             void Group(string name, string[] names, Func<int, int> of)
             {
-                var v = new double[names.Length, 4];
+                var v = new double[names.Length, 6];
                 for (int p = 0; p < n; p++)
                 {
                     if (sim.Map.Provinces[p].Sea) continue;
                     int g = of(p);
                     v[g, 0] += s.Villages[p]; v[g, 1] += s.Deserted[p]; v[g, 2] += s.Arable[p]; v[g, 3] += s.Arable0[p];
+                    v[g, 4] += sim.TotalPop(p); v[g, 5] += s.People0[p];
                 }
                 sb.Append($"    by {name}:");
                 for (int g = 0; g < names.Length; g++)
                     if (v[g, 0] + v[g, 1] > 0)
-                        sb.Append(CultureInfo.InvariantCulture, $" {names[g]} {v[g, 1] / (v[g, 0] + v[g, 1]) * 100:F0}% (arable ×{v[g, 2] / Math.Max(1e-9, v[g, 3]):F2});");
+                        sb.Append(CultureInfo.InvariantCulture, $" {names[g]} {v[g, 1] / (v[g, 0] + v[g, 1]) * 100:F0}% (arable ×{v[g, 2] / Math.Max(1e-9, v[g, 3]):F2}, people ×{v[g, 4] / Math.Max(1e-9, v[g, 5]):F2});");
                 sb.Append('\n');
             }
             Group("region", regions, p => regionOf[p]);
