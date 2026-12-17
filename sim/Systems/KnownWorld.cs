@@ -254,6 +254,7 @@ public sealed partial class Simulation
                 }
             }
         }
+        if (!D.KnownWorldHorizons) return;
         foreach (var e in file.Horizons)
         {
             if (e.Province < 0 || e.Province >= Map.Count || KnownWorldFile.ParseGrade(e.Grade) is not { } g) continue;

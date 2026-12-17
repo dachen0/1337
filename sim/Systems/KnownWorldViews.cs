@@ -71,10 +71,28 @@ public sealed partial class Simulation
     }
 
     KwPresence? kwPresence;
-    int[] kwStamp = Array.Empty<int>();
+    int[] kwStamp = Array.Empty<int>(), kwOrigin = Array.Empty<int>();
     int kwStampNow;
 
     KwPresence Presence() => kwPresence ??= BuildPresence();
+
+    bool[]? kwNoCommunity;
+
+    /// <summary>Per culture: never a community (known_world_no_community).</summary>
+    bool[] NoCommunity()
+    {
+        if (kwNoCommunity != null) return kwNoCommunity;
+        var a = new bool[Data.Cultures.Count];
+        foreach (var id in D.KnownWorldNoCommunity)
+        {
+            if (id.EndsWith('*'))
+            {
+                for (int i = 0; i < a.Length; i++) if (Data.Cultures[i].Id.StartsWith(id[..^1], StringComparison.Ordinal)) a[i] = true;
+            }
+            else if (Data.Cultures.IndexOf(id) is int i and >= 0) a[i] = true;
+        }
+        return kwNoCommunity = a;
+    }
 
     KwPresence BuildPresence()
     {
@@ -88,6 +106,7 @@ public sealed partial class Simulation
         pr.Subjects = new bool[nm][];
         pr.Contact = new ulong[nm][];
         int burg = Data.PopClasses.IndexOf("burghers");
+        var none = NoCommunity();
         var share = new Dictionary<int, double>();
         var quarters = State.KnownWorld?.Quarters ?? new List<KnownQuarter>();
         var units = KnownUnits;
@@ -109,11 +128,11 @@ public sealed partial class Simulation
             var cs = new List<int>();
             if (total > 0)
                 foreach (var (c, s) in share)
-                    if (s >= D.KnownWorldCommunityShare * total && c >= 0 && c < nc) cs.Add(c);
+                    if (s >= D.KnownWorldCommunityShare * total && c >= 0 && c < nc && !none[c]) cs.Add(c);
             cs.Sort();
             var subj = cs.Select(_ => true).ToList();
             foreach (var q in quarters)
-                if (MarketOf(q.Province) == m && !cs.Contains(q.Culture))
+                if (MarketOf(q.Province) == m && !cs.Contains(q.Culture) && !none[q.Culture])
                 {
                     int at = cs.BinarySearch(q.Culture);
                     cs.Insert(~at, q.Culture); subj.Insert(~at, false);
@@ -142,22 +161,29 @@ public sealed partial class Simulation
         return pr;
     }
 
-    /// <summary>Sea provinces within <paramref name="depth"/> zones of the given provinces (the adjacent zone is 1).</summary>
+    /// <summary>Sea provinces within <paramref name="depth"/> zones of the given provinces (the adjacent zone is 1) and
+    /// within near_sea_km of the coast each is reached from.</summary>
     List<int> SeaWithin(IEnumerable<int> from, int depth)
     {
-        if (kwStamp.Length != Map.Count) kwStamp = new int[Map.Count];
+        if (kwStamp.Length != Map.Count) { kwStamp = new int[Map.Count]; kwOrigin = new int[Map.Count]; }
         int stamp = ++kwStampNow;
+        double maxKm = D.KnownWorldNearSeaKm;
+        double kmPx = Map.KmPerPixel;
         var result = new List<int>();
         var frontier = new List<int>();
         foreach (int p in from)
             foreach (int q in Map.Provinces[p].Neighbors)
-                if (Map.Provinces[q].Sea && kwStamp[q] != stamp) { kwStamp[q] = stamp; frontier.Add(q); result.Add(q); }
+                if (Map.Provinces[q].Sea && kwStamp[q] != stamp) { kwStamp[q] = stamp; kwOrigin[q] = p; frontier.Add(q); result.Add(q); }
         for (int d = 1; d < depth && frontier.Count > 0; d++)
         {
             var next = new List<int>();
             foreach (int p in frontier)
                 foreach (int q in Map.Provinces[p].Neighbors)
-                    if (Map.Provinces[q].Sea && kwStamp[q] != stamp) { kwStamp[q] = stamp; next.Add(q); result.Add(q); }
+                {
+                    if (!Map.Provinces[q].Sea || kwStamp[q] == stamp) continue;
+                    if (Map.CenterDistance(kwOrigin[p], q) * kmPx > maxKm) continue;
+                    kwStamp[q] = stamp; kwOrigin[q] = kwOrigin[p]; next.Add(q); result.Add(q);
+                }
             frontier = next;
         }
         return result;
@@ -307,7 +333,7 @@ public sealed partial class Simulation
     {
         var based = new SortedSet<int>();
         var foreign = new SortedSet<int>();
-        if (court >= 0 && court < State.Countries.Count) based.Add(State.Countries[court].PrimaryCulture);
+        if (court >= 0 && court < State.Countries.Count && State.Countries[court].PrimaryCulture is int pc and >= 0 && !NoCommunity()[pc]) based.Add(pc);
         var pr = Presence();
         if (State.Markets is { } ms)
             for (int m = 0; m < pr.Cultures.Length; m++)
@@ -319,6 +345,10 @@ public sealed partial class Simulation
         foreign.ExceptWith(based);
         return (based.ToList(), foreign.ToList());
     }
+
+    /// <summary>The markets where a culture's merchants are (ascending; empty while the known world is off).</summary>
+    public IReadOnlyList<int> KnownMarketsOf(int culture) =>
+        KnownWorldOn && culture >= 0 && culture < Presence().MarketsOf.Length ? Presence().MarketsOf[culture] : Array.Empty<int>();
 
     /// <summary>A community's view (its own entries, routes and markets' contact).</summary>
     public KnownView CommunityView(int culture)

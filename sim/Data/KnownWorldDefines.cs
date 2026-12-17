@@ -10,6 +10,8 @@ public sealed partial class Defines
     public bool KnownWorldEnabled;
     /// <summary>Sea zones from a port that its realm and its merchants know as their own sea (markets' sea_link_zones).</summary>
     public int KnownWorldNearSeaZones = 4;
+    /// <summary>... and within this many km of the coast they are reached from (the open ocean's zones are vast).</summary>
+    public double KnownWorldNearSeaKm = 800;
     /// <summary>Courier days over land from the seat within which a court has regular news (itinerary).</summary>
     public double KnownWorldNearDays = 20;
     /// <summary>Years without use after which a route falls to a report of its far end (K-T3: a generation).</summary>
@@ -30,8 +32,12 @@ public sealed partial class Defines
     public double KnownWorldArchiveLetters = 1.0;
     /// <summary>A culture's merchants are a community at a market where they are this share of its burghers.</summary>
     public double KnownWorldCommunityShare = 0.1;
+    /// <summary>Cultures that are no people in particular (the globe's placeholders): never a community. "x*": ids starting with x.</summary>
+    public List<string> KnownWorldNoCommunity = new() { "unassigned", "ph_*" };
     /// <summary>Land provinces per derived unit where the world has no gazetteer regions.</summary>
     public int KnownWorldClusterProvinces = 9;
+    /// <summary>Off: the start leaves out the horizons file and its quarters (the derivation alone, for the check).</summary>
+    public bool KnownWorldHorizons = true;
     /// <summary>Snapshots of each region's holder kept (the log a report of a given date reads).</summary>
     public int KnownWorldLogSnapshots = 8;
 }

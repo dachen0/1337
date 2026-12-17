@@ -9,6 +9,7 @@
   // within this many zones of its ports at chart grade (the markets' sea_link_zones, so a port's merchants know the
   // seas their own ships cross); land within this many courier days of the seat at itinerary.
   "known_world_near_sea_zones": 4,
+  "known_world_near_sea_km": 800,      // and no farther from the coast: the open ocean's zones are vast (a week's coasting at 100-150 km a day [estimate])
   "known_world_near_days": 20,
 
   // Loss (design §3; K-T3: a route not sailed is lost within a generation, 20–40 years (Norse Greenland, the Ming
@@ -34,12 +35,20 @@
   // Communities (design §1.2): the merchants of a culture are present at a market where they are at least this share
   // of its burghers [estimate: a quarter or a colony of merchants, not a few families].
   "known_world_community_share": 0.1,
+  // Cultures that stand for no people in particular (the globe's placeholder land before its gazetteer lands): their
+  // "merchants" would be one community from Greenland to Alaska or from Tonga to Rapa Nui, so they are none ("x*":
+  // every id that starts with x; the placeholders' cultures are ph_*).
+  "known_world_no_community": ["unassigned", "ph_*"],
 
   // Units where a world has no gazetteer regions (the generated world; land beyond the gazetteers' places): provinces
   // grouped by adjacency, this many to a unit. Provinces are drawn to follow people (earthgen gives each about the
   // same number), so a fixed count of provinces is a unit of comparable people, as a gazetteer region is: the globe's
   // 15,740 land provinces fall into 1,682 regions, 9.4 to a region [calc].
   "known_world_cluster_provinces": 9,
+
+  // The horizons file (worlds/earth/src/horizons_1337.json, built into history/known_world.json): false leaves it and
+  // its merchants' quarters out of the start, so that the derivation alone can be compared with the research.
+  "known_world_horizons": true,
 
   // The region log (design §1.6): snapshots of each region's holder kept, for the place as a report of its date shows it.
   "known_world_log_snapshots": 8
