@@ -275,15 +275,16 @@ public class WagesTests
         // With wages off the state has no wages and saves as before: the golden hashes of MarketsTests (markets off, the
         // same world), and the commands refuse.
         // Assemblies off too: they change every state; and know-how (on by default, agent/technique): that code had none.
+        // Retaken once for the structures (agent/structures: no temperaments; pressures and institutions in the state; no switch).
         var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
             "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, " + WorldFixture.LaterOff + " }"),
             "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)), 3); // persons off too: a shadow whose records are hashed
         Assert.False(sim.WagesOn);
         Assert.Null(sim.State.Wages);
         sim.State.Version = 5;
-        Assert.Equal("58D8BE64CD490D7B", SaveGame.StateHash(sim.State));
+        Assert.Equal("37055E6071839298", SaveGame.StateHash(sim.State));
         Run(sim, 400);
-        Assert.Equal("31ACCD28D6E64F4A", SaveGame.StateHash(sim.State));
+        Assert.Equal("7F85D7DC8D2A06F4", SaveGame.StateHash(sim.State));
         Assert.DoesNotContain("\"Wages\"", SaveGame.Serialize(sim));
         int c = sim.State.Countries.First(x => x.Alive).Id;
         Assert.False(sim.Execute(new SetWageLawCmd(c, 1)).Ok);
