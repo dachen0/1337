@@ -278,7 +278,7 @@ order.
 `Waste`, `Ploughable`, the 1337 values, `Villages`, `Deserted`, the households' `FoodTarget`, the holders' price
 reckoning `Dear`/`Dear0`, and last year's flows `Neglected`, `Converted`, `Cleared`, `Days`); null and unsaved with
 `settlement_enabled` false, so a game without it hashes as before (test `HashUnchangedWithSettlementOff`, pinned on
-main). Rules `sim/Systems/Settlement.cs`; defines `data/common/defines/05_settlement.json` (every number with its
+main at 12bc3ed, save format 10). Rules `sim/Systems/Settlement.cs`; defines `data/common/defines/05_settlement.json` (every number with its
 source) and `sim/Data/SettlementDefines.cs` (with their checks); rows `data/plausibility/55_settlement.json` and
 `sim/Stats/SettlementCollector.cs`; CLI: the land account in `run --popaccount` (`tools/Cli/LandAccountReport.cs`:
 famine, want and food eaten by how full the land is and by land a head, land in use against people by decade,
@@ -293,10 +293,10 @@ the area, none negative, arable within the ploughable land, the food target with
 `YearlyLand` skips its own clearing (`land_clearing`) while settlement is on; `LandFactorAt` reads the land curve
 (below); the subsistence fill reads the food target. In jobs: `ProvinceJobs.FoodTarget`, set by `Match` and checked
 by `IsCurrent`, so a cached match is never stale (public to read, for the jobs test). In the harvest: `Gather` takes
-the land's food from `LandFood`. Tests: the golden hashes in `WorldFixture` and `ClimateChangeTests` run with
-settlement off (through `NoPersons`); `JobsTests` reads the province's food target for the subsistence rule;
-`CampaignTests.MoreSoldiersDieOfAttritionThanInBattle` moved from seed 11 (6% short with settlement on) to 13
-(leads on and off).
+the land's food from `LandFood`. Tests: the switch is in `WorldFixture.LaterOff` (the golden hashes run with it
+off); `JobsTests` reads the province's food target for the subsistence rule; `WagesTests` checks the curve past its
+ceiling with settlement on and wages' floor with it off; `CampaignTests.MoreSoldiersDieOfAttritionThanInBattle`
+moved from seed 11 (6% short with settlement on) to 13 (leads on and off).
 
 **The year (September, every land province).**
 1. *Neglect.* x_A = hands per arable holding against 1337 = (peasants / arable) / (1337's). Arable beyond what
@@ -326,8 +326,12 @@ Land is conserved: every move takes area from one named stock and adds it to ano
 function, `LandFood(p)`, whose arguments are each a line of the harvest's breakdown: per land class (arable, and
 pasture where the province's land good is livestock, wool or horses) the area in use and what it is worth in 1337's
 land, the hands on it, the rations a hand grows on a full holding (the class's soil and season as in 1337: the
-terrain's land jobs), the year's weather (grain takes the full swing, beasts half); then the response to hands
-per holding over all the land in use; technique (1: no practice yet) and works (none yet). Its result is the
+terrain's land jobs), the year's weather (grain takes the full swing, beasts half; the year's yield carries husbandry's harvest effect and
+devastation, as the harvest's own yield does); then the response to hands per holding over all the land in use;
+technique: know-how's factor on each land job (`TechniqueJobFactor`, 1 with know-how off), the one jobs' `SlotValue`
+applies to the value of the same work, so food and value agree; and works (none yet). Wages' subsistence fill still
+counts rations a hand without that factor, so where practices raise land work the households grow a few per cent
+over their target. Its result is the
 quantity that enters the province's food stock, so the food account still closes (test
 `FoodAccountClosesWithSettlementOn`: world net trade less transit 0 within 1e-6 of what was eaten). Buildings' food
 jobs (fishing fleets) are counted as before.
@@ -384,8 +388,9 @@ through more land a head worked by fewer hands, not through better average yield
 - *Armies* (devastation, foraging, chevauchée): `LeaveArable(p, share)` moves a share of the arable to grass (fields
   left unsown) and wages' land kept with it; it is ploughed back at the grass rate when hands return. Nothing calls
   it yet; campaigning's devastation still cuts the year's yield in `YieldFactor`.
-- *Know-how (technique)*: `SettlementHusbandry(p, b)` multiplies the holders' target; the constant `technique` in
-  `LandFood` is where a practice's yield enters (a line of its own).
+- *Know-how (technique)*: `LandFood` reads know-how's factor on each land job (above). `SettlementHusbandry(p, b)`
+  (1) multiplies the holders' target; the reclamation pay-off needs no technique term, since output a hand and the
+  day wage both carry it.
 - *Works (§6, v2)*: the constant `works` in `LandFood`, and the ploughable land (`Ploughable`) that drainage and
   irrigation would raise; wages' irrigation decay stays until then.
 - *Hands from the age and sex structure (family)*: `LandFood`'s hands are the filled land jobs and tenancy reads the
@@ -447,11 +452,32 @@ code); plausibility over 4 seeds on and off (outputs in `out/tmp/settlement/`, n
 - *Area.* The land stocks take their area from `LandKha(p)` (`sim/Systems/Settlement.cs`): the province's pixels ×
   `km_per_pixel`² × 0.1 kha. On Earth's projected map pixels are not equal areas; this is the one line to change when
   the map's true-area accessor lands on main.
-- *Harvest season.* `Harvest.cs:227` rolls the weather in `harvest_month` (August) everywhere, and `Harvest.cs:308–309`
+- *Harvest season.* `Harvest.cs:228` rolls the weather in `harvest_month` (August) everywhere, and `Harvest.cs:309–310`
   sample the weather noise at the province's pixel centre (`CenterX`, `CenterY`); both wait for the map's geography
   function of place and date and its true-position accessor (not cheap to fix bit-identically here). Settlement's own
   step runs in `settlement_month` (September) everywhere, which in the southern hemisphere and the monsoon lands is not
   the end of the harvest; it should follow the same function.
+
+**For production (P1, `docs/design/production.md` §1, §14).** What would make the extension harder than it looks:
+- *One x per province.* `LandFood` reads wages' land factor at the pooled hands per holding (`LandFilled /
+  (LandSlots × LandKept)`) over arable and pasture together; per-class intensity u_c needs hands by class, which the
+  job fill does not give (pasture holdings enter at a fifth of the hands only through `LandKept`).
+- *Land kept is not only the stocks.* `LandKept` moves by the holdings' ratio but is clamped at wages'
+  `land_kept_min` and still multiplied by wages' irrigation decay; P1's reproduction test must take its holdings
+  from `LandKept`, not from the stocks, or it will differ in irrigated and emptied provinces.
+- *Per-slot rations.* Each land job's `slot.Food` (Fields, Clearings, Terraces, Pastures ...) and its weather share
+  set the level today; a class's level y_s has to be the filled-weighted mean of those to reproduce `LandFood`.
+- *Technique is already a factor per land job* (`TechniqueJobFactor`); P1's T_c must equal it, or the test runs with
+  know-how off.
+- *α appears in two places:* the curve (wages' `land_labour_elasticity`) and the reclamation pay-off
+  ((1−α)/α); both must read α_s together.
+- *The food target* (`FoodTargetFor`) is relative to 1337 (`Full0`, `Arable0`, `People0`); P1 keeps it, but it stays
+  in hands-against-1337 terms until hands become days.
+- *Water classes.* The split would go in `SettlementState` (four arable arrays whose sum is `Arable`, appended, a
+  format bump), seeded in `InitSettlement` from `Irrigated(p)` and the terrace and oasis land jobs; neglect (step 1)
+  and the holders (step 3) take land from each class in proportion, reclamation (step 4) adds to rain-fed;
+  `QualityArable` and `Ploughable` would be per class; `LandFood` loops classes; wages' irrigation decay becomes the
+  irrigated-to-rain-fed move (works); the invariants check the four sum to the arable.
 
 ## Open questions
 
