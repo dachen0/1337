@@ -427,6 +427,9 @@ public sealed partial class Simulation
             ps.Buildings.Add(ps.Constructing);
             if (ps.Owner >= 0 && Data.Buildings.TryGet(ps.Constructing, out var bd))
                 Post(MessageKind.Good, $"{bd.Name} completed in {ProvinceName(p)}.", ps.Owner);
+            // Sea carriers make the province a port (Markets.IsPortProvince): the markets' ports and links are rebuilt,
+            // as a loaded game builds them, or the game that ran on would trade otherwise than its own save.
+            if (Data.Buildings.TryGet(ps.Constructing, out var built) && built.Jobs.Any(j => j.Trade is { Carries: 2 })) MarketsReformed();
             ps.Constructing = null;
             EconomyVersion++;
         }
