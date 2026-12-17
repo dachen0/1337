@@ -62,12 +62,12 @@ Consequences recorded here so they are not forgotten:
 | CQ1 | implement | Conquest prospects logged beside every war target, as a shadow (PLAN §12 item 5; `conquest.md`) | `agent/prospect` | merged (a48e474); stage 2 (the AI chooses by the prospect) waits for armies by source to merge |
 | PN1 | research + design | Persons: aptitude, knowledge by field, ties (PLAN §5.12) → `docs/research/persons_and_networks.md`, `docs/design/persons.md` | `agent/persons` | merged (0a97f5b); PLAN §5.12 rewritten to follow it |
 | PN2 | implement | Persons stages 0 and 1 (`persons.md` §11): career record, aptitude and knowledge in shadow; ties in shadow | `agent/persons-build` | running |
-| U2 | implement | HUD phase B (resumed; top bar overflow first) | `agent/hud` | running |
+| U2 | implement | HUD phase B (resumed; top bar overflow first) | `agent/hud` | merged (c12f568) |
 | FR1 | research + design | Frontiers: lines, marches and open country; posts and their accounts (PLAN §5.13) → `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` | `agent/frontiers` | merged (8bbe1c9); PLAN §5.13 rewritten to follow it |
 | FR2 | implement | Frontiers stage 0 (`frontiers.md` §12): a shadow of reach by channel, edge class and dispute exposure, checked against about thirty edges of 1337; a presence map mode | `agent/frontier-shadow` | running |
 | A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | running |
 | LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | merged (33dfef9) |
-| DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | **stopped by the model provider's safeguards** a few minutes in (the subagent's session was flagged as biology-adjacent research); nothing committed. Not retried and not done by the coordinator: the owner decides how to proceed |
+| DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | stopped by the model provider's safeguards a few minutes in (Opus 5.5 flagged the session as biology-adjacent research); nothing committed. The owner's decision: run this one agent on Claude Opus 5 (`.claude/agents/general-opus5.md`, temporary). Being restarted |
 | AS1 | implement | Assemblies and consent (resumed after the reboot; first in the queue because finance and the prospect log both name the missing war grant as a cause) | `agent/assemblies` | running |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
@@ -196,6 +196,17 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **agent/hud → realism (c12f568): 258 tests; nothing in `sim/` changed (start hashes unchanged).** The top bar
+  fits 1280–1920 px with a "More" overflow; one country panel in tabs (Overview, Realm, Finance, Diplomacy,
+  Military); left and right docks; an alert strip with the realm's business first; a legend for every map mode and
+  a grouped mode bar; the province panel in tabs. **For every agent adding UI** (guide §6): register a docked or
+  screen `PanelSpec` and host it with `new SectionView(SectionHost.View, sig, "<id>")`; other modules add sections
+  by that id; `Widgets.Opinions` lays several named opinions side by side; old registration calls and tab names
+  still work. **Expected conflicts:** assemblies and church edit `RealmPanel.cs`; church should switch
+  `CoreAlerts` to `HolderShortName`; court's `CounselUi` still stacks its two councillors (use `Widgets.Opinions`).
+  **Left open:** `Breakdown.Signed` prints "+-0%" and `Diplomacy.cs` mixes points of view (both in `sim/`); the
+  message log is not saved; no claims section on the character page; the start toast covers the right dock's
+  title for 3.5 s at 1280 px.
 - **agent/prospect → realism (a48e474): 258 tests; a shadow, start hashes unchanged.** `ForecastProspect` answers
   take, keep and worth apart; the collector follows each war to its outcome and ten years of receipts; CLI
   `prospects`; findings in `docs/reviews/conquest_prospects_shadow.md` (generated world 4 seeds × 100 years; Earth
