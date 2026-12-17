@@ -101,8 +101,14 @@ public sealed partial class GameData
 {
     /// <summary>Farming systems (common/farming; production, design §2), in assignment order.</summary>
     public readonly Registry<FarmingSystemDef> FarmingSystems = new("farming system");
-    /// <summary>A world's farming map (map/farming.json, optional): province index → system index (the gazetteer's `farming`).</summary>
+    /// <summary>
+    /// A world's farming map, province index → system index: history/crops.json's `farming` (earthgen: the gazetteer's
+    /// crops records), then map/farming.json (by name or id) over it. Provinces not in it take their system from geography.
+    /// </summary>
     public readonly Dictionary<int, int> FarmingOverride = new();
+    /// <summary>Farming ids in the world's history/crops.json that common/farming does not define, with how many provinces
+    /// name each: those provinces take their system from geography (the production report lists them).</summary>
+    public readonly SortedDictionary<string, int> FarmingUnknown = new(StringComparer.Ordinal);
 
     static readonly string[] WaterClasses = { "rain_fed", "irrigated", "paddy", "terraced" };
 
@@ -144,7 +150,29 @@ public sealed partial class GameData
         if (FarmingSystems.Count > 0 && !catchAll) errors.Add("common/farming: no rain-fed system without conditions (every province needs a rain-fed system)");
         if (d.ProductionCrops && FarmingSystems.Count == 0) errors.Add("common/farming: production_crops is on and no farming system is defined");
 
-        // A world's farming map: { "<province name or id>": "<system id>" } (the gazetteer's `farming`, design §2).
+        // The world's crops in 1337 (history/crops.json, written by earthgen from the gazetteers' crops records and the
+        // map's crop zones): { "<province index>": { ..., "farming": "<system id>" } }. A record without a system (a crop
+        // zone's staple only) leaves the province to geography; an id common/farming lacks does too, and is listed.
+        const string cropsPath = "history/crops.json";
+        if (src.Exists(cropsPath))
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(src.ReadText(cropsPath), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+                foreach (var e in doc.RootElement.EnumerateObject())
+                {
+                    if (e.Value.ValueKind != JsonValueKind.Object || !e.Value.TryGetProperty("farming", out var f) || f.ValueKind != JsonValueKind.String) continue;
+                    string id = f.GetString()!;
+                    if (!int.TryParse(e.Name, out int p) || p < 0 || p >= Map.Count) { errors.Add($"{src.Origin(cropsPath)}: no province '{e.Name}'"); continue; }
+                    int s = FarmingSystems.IndexOf(id);
+                    if (s < 0) { FarmingUnknown[id] = FarmingUnknown.GetValueOrDefault(id) + 1; continue; }
+                    FarmingOverride[p] = s;
+                }
+            }
+            catch (JsonException e) { errors.Add($"{src.Origin(cropsPath)}: {e.Message}"); }
+        }
+
+        // A farming map of the world's own: { "<province name or id>": "<system id>" } (design §2), over the crops file.
         const string path = "map/farming.json";
         if (!src.Exists(path)) return;
         try

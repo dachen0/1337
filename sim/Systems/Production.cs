@@ -122,6 +122,14 @@ public sealed partial class Simulation
         return Data.FarmingSystems[farmByWater![p * 4 + water]];
     }
 
+    /// <summary>The system geography alone gives the province (the first match in order, the world's farming map aside).</summary>
+    public FarmingSystemDef FarmingFromGeography(int p)
+    {
+        foreach (var s in Data.FarmingSystems.All.OrderBy(s => s.Order).ThenBy(s => s.Index))
+            if (!s.OverrideOnly && FarmMatches(s, p)) return s;
+        return MainFarmingSystem(p);
+    }
+
     /// <summary>The system of the province's land in 1337 (its geography's first match, or the world's farming map).</summary>
     public FarmingSystemDef MainFarmingSystem(int p)
     {

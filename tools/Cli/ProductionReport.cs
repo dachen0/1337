@@ -18,6 +18,7 @@ static class ProductionReport
         int every = opts.TryGetValue("every", out var e) ? int.Parse(e) : 10;
         var sim = Simulation.NewGame(data, (ulong)seed);
         Console.WriteLine($"Production P1 {(sim.ProductionCropsOn ? "on" : "off")}; settlement {(sim.SettlementOn ? "on" : "off")}; seed {seed}");
+        Assignment(sim);
         Report(sim);
         int start = sim.Date.Year;
         if (opts.TryGetValue("trace", out var tr)) { Trace(sim, tr, years); return 0; }
@@ -63,6 +64,31 @@ static class ProductionReport
                 Console.WriteLine($"{sim.Date}  {p,5} {F(sim.SeedStock(p), 2),7} {F(sim.State.Production?.Sown[p] ?? 0, 2),5} {F(ps.Food, 2),8} {F(ps.Stores, 2),7} {F(ps.Ration, 2),6} {F(ps.Harvested, 2),9} {F(ps.NormalHarvest, 2),7} {F(sim.TotalPop(p), 2),6}");
             }
         }
+    }
+
+    /// <summary>The world's farming map against geography's assignment: ids the data lacks, and where the two differ.</summary>
+    static void Assignment(Simulation sim)
+    {
+        var data = sim.Data;
+        var land = Enumerable.Range(0, sim.Map.Count).Where(p => !sim.Map.Provinces[p].Sea && !sim.Map.Provinces[p].Impassable).ToList();
+        var main = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        foreach (int p in land) { string id = sim.MainFarmingSystem(p).Id; main[id] = main.GetValueOrDefault(id) + 1; }
+        Console.WriteLine($"Farming systems of {land.Count} land provinces: " + string.Join(", ", main.Select(kv => $"{kv.Key} {kv.Value}")));
+        if (data.FarmingOverride.Count == 0 && data.FarmingUnknown.Count == 0) { Console.WriteLine("  (no world farming map: all from geography)"); return; }
+        Console.WriteLine($"  the world's farming map names {data.FarmingOverride.Count} provinces; the rest from geography");
+        foreach (var (id, n) in data.FarmingUnknown)
+            Console.WriteLine($"  not in common/farming: '{id}' ({n} provinces, left to geography)");
+        var pairs = new Dictionary<(string World, string Geo), int>();
+        int same = 0;
+        foreach (var (p, si) in data.FarmingOverride)
+        {
+            string wid = data.FarmingSystems[si].Id, gid = sim.FarmingFromGeography(p).Id;
+            if (wid == gid) { same++; continue; }
+            pairs[(wid, gid)] = pairs.GetValueOrDefault((wid, gid)) + 1;
+        }
+        Console.WriteLine($"  geography agrees with the world's map in {same} of {data.FarmingOverride.Count}; where they differ (world ← geography):");
+        foreach (var ((wid, gid), n) in pairs.OrderByDescending(kv => kv.Value).Take(25))
+            Console.WriteLine($"    {wid,-24} ← {gid,-26} {n,5}");
     }
 
     static string F(double v, int d = 2) => v.ToString("F" + d, CultureInfo.InvariantCulture);
