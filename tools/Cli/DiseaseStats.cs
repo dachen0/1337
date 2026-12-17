@@ -10,7 +10,8 @@ using Sim.State;
 sealed class DiseaseStats
 {
     sealed record Rec(int Disease, int Province, int Country, int Start, int End, int Peak, OutbreakRoute Route, int Source,
-                      double Deaths, double Pop0, double S0, double[] DeathsByClass, double[] PopByClass0);
+                      double Deaths, double Pop0, double S0, double[] DeathsByClass, double[] PopByClass0,
+                      OutbreakSplit? Split = null);
 
     readonly Simulation sim;
     readonly int startYear;
@@ -100,6 +101,64 @@ sealed class DiseaseStats
         return sb.ToString();
     }
 
+    /// <summary>Town and country: the toll of the first wave and of later outbreaks by part, and the speed of the front.</summary>
+    string TownCountryReport(int d, List<Rec> first, List<Rec> recs)
+    {
+        var sb = new StringBuilder();
+        string Part(IEnumerable<Rec> rs, string name)
+        {
+            var l = rs.Where(r => r.Split != null && r.Split.TownPop0 > 0).ToList();
+            if (l.Count == 0) return "";
+            double tp = l.Sum(r => r.Split!.TownPop0), cp = l.Sum(r => r.Split!.CountryPop0);
+            double td = l.Sum(r => r.Split!.TownDeaths), cd = l.Sum(r => r.Split!.CountryDeaths);
+            double tc = l.Sum(r => r.Split!.TownCases), cc = l.Sum(r => r.Split!.CountryCases);
+            var ratio = l.Select(r => r.Split!.TownDeaths / r.Split.TownPop0 / Math.Max(1e-9, r.Split.CountryDeaths / Math.Max(1e-9, r.Split.CountryPop0))).OrderBy(x => x).ToList();
+            return $"  {name}: {l.Count} outbreaks with a town ({tp / (tp + cp) * 100:F1}% of their people): town toll {td / tp * 100:F1}% of town people (infected {tc / tp * 100:F0}%), " +
+                   $"country toll {cd / cp * 100:F1}% (infected {cc / cp * 100:F0}%); town {td / Math.Max(1e-9, td + cd) * 100:F0}% of the dead; median province town:country toll ratio {ratio[ratio.Count / 2]:F1}\n";
+        }
+        string a = Part(first, "first wave"), b = Part(recs.Where(r => !first.Contains(r)), "later outbreaks");
+        if (a.Length + b.Length == 0) return "";
+        sb.Append(a.Replace("\\n", "\n")).Append(b.Replace("\\n", "\n"));
+        var upland = first.Where(r => r.Split != null && r.Split.TownPop0 > 0 && r.Split.CountryDeaths / r.Split.CountryPop0 < 0.02).ToList();
+        sb.AppendLine($"  first-wave outbreaks that spared the country (under 2% dead) while striking a town: {upland.Count} of {first.Count(r => r.Split != null && r.Split.TownPop0 > 0)}");
+        return sb.ToString();
+    }
+
+    /// <summary>First ports struck on the Black Sea and the Mediterranean, and how long Europe took, in days from the first arrival.</summary>
+    string PortsReport()
+    {
+        var sb = new StringBuilder();
+        var map = sim.Map;
+        if (!map.HasCoordinates) return "";
+        string Sea(int p)
+        {
+            var pd = map.Provinces[p];
+            if (!pd.Coastal || pd.Lat == null || pd.Lon == null) return "";
+            double la = pd.Lat.Value, lo = pd.Lon.Value;
+            if (la >= 40.5 && la <= 47.5 && lo >= 27 && lo <= 42) return "Black Sea";
+            if (la >= 30 && la <= 46 && lo >= -6 && lo <= 36) return "Mediterranean";
+            return "";
+        }
+        for (int d = 0; d < sim.Data.Diseases.Count; d++)
+        {
+            var def = sim.Data.Diseases[d];
+            var ds = sim.DiseaseStateOf(d);
+            if (def.Endemic || ds.FirstArrivalDay < 0) continue;
+            sb.AppendLine($"  The {def.Name} at the Black Sea and the Mediterranean (days from the first arrival):");
+            foreach (var sea in new[] { "Black Sea", "Mediterranean" })
+            {
+                var l = Enumerable.Range(0, map.Count).Where(p => firstStart[d][p] >= 0 && Sea(p) == sea).OrderBy(p => firstStart[d][p]).ToList();
+                if (l.Count == 0) { sb.AppendLine($"    {sea}: no port struck"); continue; }
+                int f = l[0];
+                sb.AppendLine($"    {sea}: first port {sim.ProvinceName(f)} on day {firstStart[d][f] - ds.FirstArrivalDay}; 10th on day {firstStart[d][l[Math.Min(9, l.Count - 1)]] - ds.FirstArrivalDay}; {l.Count} ports struck");
+            }
+            var eu = Enumerable.Range(0, map.Count).Where(p => firstStart[d][p] >= 0 && Continent(p) == "Europe").Select(p => firstStart[d][p] - ds.FirstArrivalDay).OrderBy(x => x).ToList();
+            if (eu.Count > 0)
+                sb.AppendLine($"    Europe (box): {eu.Count} provinces struck; days to 10% / 50% / 90% of them: {eu[eu.Count / 10]} / {eu[eu.Count / 2]} / {eu[eu.Count * 9 / 10]}");
+        }
+        return sb.ToString();
+    }
+
     string ContinentReport()
     {
         var sb = new StringBuilder();
@@ -167,7 +226,8 @@ sealed class DiseaseStats
         { var key = (o.Disease, o.Province); peakShare[key] = Math.Max(peakShare.GetValueOrDefault(key), o.PeakInfected); }
         popAtStart.Remove(o, out var pop0);
         done.Add(new Rec(o.Disease, o.Province, o.Country, o.StartDay, sim.State.Day, o.PeakDay, o.Route, o.Source, o.Deaths, o.Pop0, o.S0,
-                         o.DeathsByClass.ToArray(), pop0 ?? new double[sim.Data.PopClasses.Count]));
+                         o.DeathsByClass.ToArray(), pop0 ?? new double[sim.Data.PopClasses.Count], o.Split == null ? null : new OutbreakSplit
+                         { TownPop0 = o.Split.TownPop0, CountryPop0 = o.Split.CountryPop0, TownDeaths = o.Split.TownDeaths, CountryDeaths = o.Split.CountryDeaths, TownCases = o.Split.TownCases, CountryCases = o.Split.CountryCases, TownS0 = o.Split.TownS0, CountryS0 = o.Split.CountryS0 }));
         starts.Add(((new Date(o.StartDay).Year - startYear) / 10, o.Disease, o.Pop0 > 0 && o.Deaths / o.Pop0 >= 0.01));
     }
 
@@ -296,6 +356,7 @@ sealed class DiseaseStats
                 double firstDeaths = first.Sum(r => r.Deaths);
                 sb.AppendLine($"  first wave: {firstDeaths / 1000:F2}M dead = {firstDeaths / land * 100:F1}% of the land's people at arrival " +
                               $"({first.Count} provinces struck of {pop0.Count(x => x > 0)})");
+                sb.Append(TownCountryReport(d, first, recs));
                 var tolls = Enumerable.Range(0, sim.Map.Count).Where(p => pop0[p] > 0)
                     .Select(p => (Pop: pop0[p], Toll: first.FirstOrDefault(r => r.Province == p) is { } r ? r.Deaths / r.Pop0 : 0.0))
                     .OrderBy(x => x.Toll).ToList();
@@ -441,6 +502,7 @@ sealed class DiseaseStats
                           $"worst year {worst.Key}: {worst.Value.Ms / worst.Value.Days:F3} ms/day");
         }
         sb.Append(ContinentReport());
+        sb.Append(PortsReport());
         sb.Append(FrontReport());
         return sb.ToString();
     }

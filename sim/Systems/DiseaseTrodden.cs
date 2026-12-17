@@ -204,6 +204,6 @@ public sealed partial class Simulation
         EnsureDiseases();
         int d = e.B & 255, from = e.B >> 8, p = e.A;
         if (d >= Data.Diseases.Count || p < 0 || p >= Map.Count || outbreakAt[d][p] != null) return;
-        Seed(d, p, OutbreakRoute.Land, from, Data.Diseases[d].SeedPeople, false);
+        Seed(d, p, OutbreakRoute.Land, from, Data.Diseases[d].SeedPeople, false, true);
     }
 }
