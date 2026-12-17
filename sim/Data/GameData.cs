@@ -96,6 +96,7 @@ public sealed partial class GameData
         LoadRegistry(src, "common/ships", g.Ships, errors);
         LoadRegistry(src, "common/ore_fields", g.OreFields, errors);
         LoadRegistry(src, "common/bullion", g.BullionNodes, errors);
+        LoadRegistry(src, "common/sea_traditions", g.SeaTraditions, errors);
         g.DiseaseDefines = LoadDiseaseDefines(src, errors);
         // One switch for the whole of disease round two (the five below it are its stages), so that a golden test can
         // put it in WorldFixture.LaterOff with the other late systems.
@@ -116,6 +117,7 @@ public sealed partial class GameData
 
         g.Map = MapLoader.Load(src, errors);
         g.Map.KmPerPixel = g.Defines.CampaignKmPerPixel;
+        g.SeaClimate = SeaClimateData.Load(src, g.Map, errors);
         if (errors.Count > 0) throw new DataException(errors);
 
         try
@@ -140,6 +142,7 @@ public sealed partial class GameData
         HistorySetupData.Validate(g.StartDiplomacy, g.Lordships, g.Scenario, g.Map, errors);
         HistorySetupData.ValidateRealms(g.RealmStart, g.Scenario, g.RealmTypes.All.Select(t => t.Id).ToList(), g.Map, errors);
         g.ValidateSea(errors);
+        g.ValidateSeaPassages(errors); // sea passages (SeaPassageDefines.cs)
         g.ValidateSettlement(errors); // settlement (SettlementDefines.cs)
         g.LoadProduction(src, errors); // production (ProductionDefines.cs): farming systems and a world's farming map
         PracticeData.Validate(g, errors);
