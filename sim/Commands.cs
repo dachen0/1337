@@ -126,8 +126,10 @@ public sealed partial class Simulation
             SetEmbargoCmd e => DoSetEmbargo(e),
             SetTollCmd t => DoSetToll(t),
             FinanceCommand f => DoFinance(f),
+            BusinessCommand b => DoBusiness(b),
             SeaCommand sc => SeaOn ? DoSea(sc) : CommandResult.Fail("The sea is off (sea_enabled)"),
             RealmCommand r => DoRealm(r),
+            SuccessionCommand s => DoSuccession(s),
             _ => CommandResult.Fail("Unknown command"),
         };
     }
@@ -253,18 +255,25 @@ public sealed partial class Simulation
         int receiver = Counterpart(w, o.Country, o.To);
         if (o.Country == w.Attacker) w.LastOfferAttacker = State.Day;
         else if (o.Country == w.Defender) w.LastOfferDefender = State.Day;
+        var counsel = CounselLog?.Offered(this, w, o.Country, receiver, terms); // the councillors' shadow advice (Counsel.cs): reads only
 
-        if (IsPlayer(receiver))
+        if (UsesBusiness(receiver, PeaceOfferKind.Key))
         {
-            State.Offers.Add(new PeaceOffer
+            // The offer waits for an answer as the realm's business (Business.cs): the player's inbox.
+            var offer = new PeaceOffer
             {
                 Id = State.NextOfferId++, WarId = w.Id, From = o.Country, To = receiver, Beneficiary = o.Beneficiary,
                 Provinces = o.Provinces.ToList(), Gold = o.Gold, TributeYears = o.TributeYears, Homage = o.Homage, Humble = o.Humble, Day = State.Day,
-            });
+            };
+            State.Offers.Add(offer);
             DiplomacyVersion++;
+            if (counsel != null) CounselLog!.Pending(counsel, offer.Id);
+            RaiseBusiness(PeaceOfferKind.Key, Actor.Country(o.Country), receiver, new[] { offer.Id, w.Id });
             return CommandResult.Done("Offer sent.");
         }
-        if (EvaluatePeace(receiver, w, o.Country, terms, out var reason))
+        bool accepted = EvaluatePeace(receiver, w, o.Country, terms, out var reason);
+        if (counsel != null) CounselLog!.Answered(this, counsel, accepted, reason);
+        if (accepted)
         {
             ApplyPeace(w, o.Country, receiver, terms);
             return CommandResult.Done($"{CountryName(receiver)} accepted the peace.");
@@ -283,7 +292,9 @@ public sealed partial class Simulation
         if (w == null) return CommandResult.Fail("That war is already over");
         if (!r.Accept)
         {
+            CounselLog?.Answered(this, offer.Id, false, "Refused");
             Post(MessageKind.Info, $"{CountryName(r.Country)} refused {CountryName(offer.From)}'s peace offer.", r.Country, offer.From);
+            BusinessAnsweredDirectly(r.Country, PeaceOfferKind.Key, offer.Id, accept: false);
             return CommandResult.Done("Refused.");
         }
         // The situation may have changed since the offer was made.
@@ -291,6 +302,8 @@ public sealed partial class Simulation
         var t = TermsOf(offer) with { Gold = Math.Min(offer.Gold, Math.Max(0, State.Countries[giver].Treasury)) };
         var why = CannotOfferPeace(offer.From, w, offer.To, t);
         if (why != null) return CommandResult.Fail("The offer is no longer valid: " + why);
+        BusinessAnsweredDirectly(r.Country, PeaceOfferKind.Key, offer.Id, accept: true);
+        CounselLog?.Answered(this, offer.Id, true, "Accepted");
         ApplyPeace(w, offer.From, offer.To, t);
         return CommandResult.Done("Peace signed.");
     }
@@ -355,6 +368,7 @@ public sealed partial class Simulation
             CallScore(call, b);
             reasons = string.Join(", ", b.Lines.Where(l => l.Value < 0).OrderBy(l => l.Value).Take(2).Select(l => l.Label.ToLowerInvariant()));
         }
+        BusinessAnsweredDirectly(a.Country, CallToArmsKind.Key, a.WarId, a.Accept);
         AnswerCall(call, a.Accept, reasons);
         return CommandResult.Done(a.Accept ? "Joined the war." : "Refused.");
     }
@@ -400,6 +414,7 @@ public sealed partial class Simulation
     {
         var p = Dip.Proposals.FirstOrDefault(x => x.Id == a.ProposalId);
         if (p == null || p.To != a.Country) return CommandResult.Fail("No such proposal");
+        BusinessAnsweredDirectly(a.Country, ProposalOfferKind.Key, p.Id, a.Accept && ProposalInvalid(p) == null);
         if (a.Accept && ProposalInvalid(p) is string why) { AnswerProposal(p, false); return CommandResult.Fail(why); }
         return CommandResult.Done(AnswerProposal(p, a.Accept));
     }

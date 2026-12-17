@@ -72,7 +72,6 @@ public sealed partial class Simulation
     {
         var country = State.Countries[c];
         sum.Add("Base", Static("country_base"));
-        if (country.Treasury < 0) sum.Add("In debt", Static("in_debt"));
         if (AtWarAny(c)) sum.Add("At war", Static("at_war"));
         RulerModSources(c, ref sum);
         TechniqueCountrySources(c, ref sum);
@@ -215,11 +214,13 @@ public sealed partial class Simulation
                     State.FamineDeaths += dead;
                     if (ps.Owner >= 0) Ledger.Track("famine_deaths", dead, ps.Owner);
                 }
-                g.Size += g.Size * PopGrowthRate(g, growthMod, capacity, total, unemployed, hunger) / 12.0;
+                double rate = PopGrowthRate(g, growthMod, capacity, total, unemployed, hunger);
+                if (PopAccount is { } account) AccountGrowth(account, p, g, rate, growthMod, capacity, total, unemployed, hunger); // counting only
+                g.Size += g.Size * rate / 12.0;
                 if (owner != null)
                     g.Satisfaction += (SatisfactionTarget(owner, g, satMod, unemployed, p, null) - g.Satisfaction) * D.SatisfactionDrift;
             }
-            ps.Pops.RemoveAll(g => g.Size < 0.001);
+            RemoveTinyPops(ps, p);
         }
     }
 
@@ -239,17 +240,19 @@ public sealed partial class Simulation
                 {
                     double amt = g.Size * assim;
                     g.Size -= amt;
+                    AccountMove(0, p, amt);
                     moves.Add((g.Class, c.PrimaryCulture, g.Religion, amt, g.Satisfaction));
                 }
                 if (g.Religion != c.Religion && conv > 0)
                 {
                     double amt = g.Size * conv;
                     g.Size -= amt;
+                    AccountMove(1, p, amt);
                     moves.Add((g.Class, g.Culture, c.Religion, amt, g.Satisfaction));
                 }
             }
             foreach (var m in moves) AddPops(ps, m.Cls, m.Cul, m.Rel, m.Size, m.Sat);
-            ps.Pops.RemoveAll(g => g.Size < 0.001);
+            RemoveTinyPops(ps, p);
         }
     }
 
@@ -341,8 +344,10 @@ public sealed partial class Simulation
         return revenue;
     }
 
-    public double ArmyUpkeep(int c)
+    /// <summary>Monthly upkeep of the country's regiments, with a line per army and the modifiers named (Finance: ArmyUpkeepLines).</summary>
+    public double ArmyUpkeep(int c, Breakdown? b = null)
     {
+        if (b != null) return ArmyUpkeepLines(c, b);
         int regs = 0;
         foreach (var a in State.Armies) if (a.Owner == c) regs += a.Regiments;
         return regs * D.RegimentUpkeep * Math.Max(0, 1 + CountryMod(c, ModKeys.ArmyMaintenance));
@@ -358,16 +363,15 @@ public sealed partial class Simulation
             foreach (var id in State.Provinces[p].Buildings)
                 if (Data.Buildings.TryGet(id, out var bd)) buildings += bd.Upkeep;
         }
-        var country = State.Countries[c];
-        double interest = country.Treasury < 0 ? -country.Treasury * D.DebtInterest : 0;
         b?.Add("Army upkeep", army);
         if (buildings > 0) b?.Add("Building upkeep", buildings);
-        if (interest > 0) b?.Add("Interest on debt", interest);
-        return army + buildings + interest + FleetExpenses(c, b) + FinanceExpenses(c, b) + TechniqueExpenses(c, b); // fleets: Sea.cs; know-how: Technique.cs
+        return army + buildings + FleetExpenses(c, b) + FinanceExpenses(c, b) + TechniqueExpenses(c, b); // fleets: Sea.cs; know-how: Technique.cs
     }
 
-    public double CountryMaxManpower(int c)
+    /// <summary>The most men the realm can raise: each province's (by class, with its modifiers), occupied ones giving none.</summary>
+    public double CountryMaxManpower(int c, Breakdown? b = null)
     {
+        if (b != null) return ManpowerLines(c, b);
         double m = 0;
         foreach (int p in ProvincesOf(c)) m += ManpowerOf(p);
         return m;

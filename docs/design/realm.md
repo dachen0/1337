@@ -25,8 +25,9 @@ breakdown, and nothing is scripted (pillar 7): defections and revolts are outcom
   `parliamentary` (England-like: stronger crown, but new taxes need an assembly), `household` (Ottoman-like:
   large domain, crown troops, grants that return to the crown on the holder's death, i.e. not hereditary).
   Fields: domain share, lord count range, default privileges and obligations, hereditary grants, levy service days,
-  whether war or new taxes need consent, base loyalty. The world generator or new-game code assigns a type per
-  country (by culture region, with variety).
+  whether war or new taxes need consent, base loyalty. Generated worlds assign a type per country. In the Earth
+  scenario it is a fallback and a summary: the historical local-government ledger in `state.md` supplies named
+  holders and channel-specific arrangements wherever research exists.
 
 ## Grip (§5.2)
 
@@ -117,6 +118,12 @@ Grip F9, Holders F10). Harness: `sim/Stats/RealmCollector.cs`, targets in `data/
   largest). Each lord is a house of its seat's culture and religion, founded with the character generator. Every
   lord starts with the memory "Swore fealty to the crown" (`start_fealty`, +8, fading like any memory) while the
   crowns muster. The domain's share of the people at the start is the realm's custom (`CustomDomain`).
+- **Earth start gap.** `history/lordships.json` already supplies named lay lordships, towns, bishoprics, orders and
+  governorates, and `history/realms.json` supplies known crown provinces and realm defaults. `StartHistory.cs`
+  currently turns every one into the generic `Lord` proxy; `kind`, local autonomy and non-hereditary tenure mostly
+  survive only as notes. As towns, church, orders, justice and collection become executable, import each historical
+  record into those systems and let `history/governance.json` override channel by channel. Keep the generic lord only
+  as a compatibility fallback. Never turn the history record itself into a permanent gameplay bonus.
 - **Grip** = 1 / (1 + (days / 10)²) from the holder's nearest seat (crown: capital and royal castles; lord: its
   seat), with modifiers (fortress, courthouse, foreign culture or religion, siege, governor's statecraft,
   privileges). One multi-source search per country a month on the event queue, skipped while seats and holdings

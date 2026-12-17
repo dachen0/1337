@@ -7,7 +7,18 @@ namespace Sim;
 public enum MessageKind { Info, Good, Bad, War, Peace, Major }
 
 /// <summary>Something that happened, for the in-game message log. Not part of the saved state.</summary>
-public sealed record Message(int Serial, int Day, string Text, MessageKind Kind, int[] Countries);
+public sealed record Message(int Serial, int Day, string Text, MessageKind Kind, int[] Countries)
+{
+    /// <summary>
+    /// How much it matters (<see cref="Sim.State.Importance"/>: Trivial for routine lines such as a small loan taken
+    /// in haste, up to Great), so a log can leave out the routine. Set from the kind, or by <c>ChronicleTag</c>.
+    /// </summary>
+    public byte Importance { get; init; }
+    /// <summary>Key under which repeats of the same news collapse into one line (null: never).</summary>
+    public string? Topic { get; init; }
+    /// <summary>How many times this news came, counting the repeats collapsed into this line.</summary>
+    public int Repeats { get; init; } = 1;
+}
 
 /// <summary>
 /// The game simulation. Owns the <see cref="GameState"/> and advances it one day per <see cref="Tick"/>.
@@ -86,6 +97,7 @@ public sealed partial class Simulation
         }
 
         var sim = new Simulation(data, st);
+        sim.InitClimate(); // climate over time (Climate.cs): its own stream, seeded from the game's; nothing unless climate_enabled
         for (int i = 0; i < sc.Countries.Count; i++)
         {
             var cs = sc.Countries[i];
@@ -124,8 +136,15 @@ public sealed partial class Simulation
             c.Manpower = c.MaxManpower;
         }
         sim.ApplyStartHistory(); // history/diplomacy.json and lordships.json (StartHistory.cs): nothing if absent
-        if (sim.InitTechniques()) // know-how of 1337, after the trade warm-up (its hooks are off until then); its effects enter the stats
-            foreach (var c in st.Countries) sim.UpdateCountryStats(c);
+        sim.InitTechniques(); // know-how of 1337 (Technique.cs), after the trade warm-up (its hooks are off until then); its effects enter the stats below
+        // Crown finance (after the start history: its wars get a war budget, its lordships move dues): customs and tolls
+        // of the warm-up's trade, lenders known from the first day, and every realm's standing force what its budget
+        // carries (FinanceArrears.cs); the budgets then count the army each realm keeps.
+        sim.StartTradeIncome();
+        foreach (var c in st.Countries) sim.UpdateCountryStats(c);
+        sim.InitFinance();
+        sim.SizeStartArmies();
+        foreach (var c in st.Countries) sim.UpdateCountryStats(c);
         sim.AssessThreats();
         sim.StartChronicle();
         return sim;
@@ -156,6 +175,7 @@ public sealed partial class Simulation
         if (date.IsFirstOfYear) Run("yearly_population", YearlyUpdate);
         Run("ai", Ai.DailyUpdate);
         RemoveDeadArmies();
+        Run("business", DailyBusiness); // last: the realm's business sees the day's outcome (Business.cs)
     }
 
     void Run(string section, Action action)
@@ -200,8 +220,12 @@ public sealed partial class Simulation
             case EventKind.DiseaseIntroduction: OnDiseaseIntroduction(e); break;
             case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
             case EventKind.MastersArrive: OnMastersArrive(e); break;
+            case EventKind.BusinessArrives: OnBusinessArrives(e.A); break;
+            case EventKind.BusinessLapses: OnBusinessLapses(e.A); break;
+            case EventKind.BusinessDecides: OnBusinessDecides(e.A); break;
             case EventKind.LordThink: RunTimed("realm_lords", e.A, OnLordThink); break;
             case EventKind.GripRecompute: RunTimed("realm_crowns", e.A, OnRealmMonth); break;
+            case EventKind.ContestDecides: OnContestDecides(e.A); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }
@@ -210,6 +234,7 @@ public sealed partial class Simulation
     void MonthlyUpdate()
     {
         Run("markets", MonthlyMarkets); // before the harvest: food arriving this month is eaten this month
+        Run("climate", MonthlyClimate); // the year's climate (Climate.cs), before the harvest rolls its weather
         Run("harvest", MonthlyHarvest);
         Run("monthly_population", MonthlyPopulation);
         Run("monthly_economy", MonthlyEconomy);
@@ -219,6 +244,7 @@ public sealed partial class Simulation
         Run("stray_control", FixStrayControl);
         Run("characters", MonthlyCharacters);
         Run("diplomacy", MonthlyDiplomacy);
+        Run("succession", MonthlySuccession);
     }
 
     void YearlyUpdate()
@@ -410,10 +436,46 @@ public sealed partial class Simulation
 
     public void Post(MessageKind kind, string text, params int[] countries)
     {
-        Messages.Add(new Message(++MessageSerial, State.Day, text, kind, countries));
+        Messages.Add(new Message(++MessageSerial, State.Day, text, kind, countries) { Importance = DefaultImportance(kind) });
         if (Messages.Count > 500) Messages.RemoveRange(0, 100);
         ChronicleMessage(kind, text, countries);
+        lastPostEntry = Chronicle.Last;
     }
+
+    /// <summary>
+    /// Posts routine news that recurs (a loan taken in haste every month, wages unpaid again): a repeat of the same
+    /// topic for the same countries within a year replaces the earlier line, which then says how often it came.
+    /// </summary>
+    public void PostRepeating(MessageKind kind, string text, string topic, params int[] countries)
+    {
+        int repeats = 1;
+        byte importance = DefaultImportance(kind);
+        for (int i = Messages.Count - 1; i >= 0 && State.Day - Messages[i].Day <= 366; i--)
+        {
+            var m = Messages[i];
+            if (m.Topic != topic || !m.Countries.AsSpan().SequenceEqual(countries)) continue;
+            repeats = m.Repeats + 1;
+            importance = Math.Max(importance, m.Importance); // the line keeps the weight of the news it gathers
+            Messages.RemoveAt(i);
+            break;
+        }
+        Messages.Add(new Message(++MessageSerial, State.Day, repeats > 1 ? $"{text} (×{repeats})" : text, kind, countries)
+            { Importance = importance, Topic = topic, Repeats = repeats });
+        if (Messages.Count > 500) Messages.RemoveRange(0, 100);
+        ChronicleMessage(kind, text, countries);
+        lastPostEntry = Chronicle.Last;
+    }
+
+    /// <summary>The chronicle entry of the message posted last (to carry <c>ChronicleTag</c>'s importance to the message).</summary>
+    ChronicleEntry? lastPostEntry;
+
+    static byte DefaultImportance(MessageKind kind) => kind switch
+    {
+        MessageKind.Major => Sim.State.Importance.Major,
+        MessageKind.War or MessageKind.Peace => Sim.State.Importance.Notable,
+        MessageKind.Bad => Sim.State.Importance.Minor,
+        _ => Sim.State.Importance.Trivial,
+    };
 
     public static string Ordinal(int n)
     {

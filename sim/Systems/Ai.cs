@@ -144,11 +144,19 @@ public sealed partial class Ai
             double score = (0.5 + 0.25 * Math.Min(ratio, 2)) * Math.Sqrt(gain) * (just ? 1 : D.AiUnjustWarFactor) * (truce ? 0.2 : 1)
                            * (1 - s.Opinion(c.Id, n) / 100) * (overSea ? D.AiSeaWarFactor : 1);
             if (score > bestScore) { bestScore = score; best = n; bestAim = aim; bestProvinces = provinces; }
+            s.Prospects?.Scored(c.Id, n, score); // the shadow log of conquest prospects (Prospect.cs)
         }
         if (best >= 0) s.Execute(new DeclareWarCmd(c.Id, best, bestAim, bestProvinces));
     }
 
     (WarAimKind, int[]) ChooseAim(Country c, int n)
+    {
+        var chosen = ChooseAimFor(c, n);
+        s.Prospects?.Considered(c.Id, n, chosen.Item1, chosen.Item2); // the shadow log of conquest prospects (Prospect.cs)
+        return chosen;
+    }
+
+    (WarAimKind, int[]) ChooseAimFor(Country c, int n)
     {
         var claimed = s.ClaimableProvinces(c.Id, n);
         if (claimed.Count > 0 && claimed.Count == s.ProvincesOf(n).Count && claimed.Count <= D.MaxAimProvinces)
@@ -262,14 +270,14 @@ public sealed partial class Ai
         // A small realm is taken whole when the war score pays for all of it (half price if overrun with its capital);
         // not by rebels: they fight for their own land.
         var theirs = s.ProvincesOf(enemy);
-        if (theirs.Count <= D.AiAnnexMaxProvinces && !(attacker && w.Aim == WarAimKind.Independence))
+        if (theirs.Count <= D.AiAnnexMaxProvinces && !(attacker && Simulation.IsRising(w.Aim)))
         {
             var whole = t with { Provinces = theirs.OrderBy(p => p).ToArray() };
             if (s.CannotOfferPeace(c.Id, w, enemy, whole) == null && s.PeaceCost(w, enemy, whole) <= budget) return whole;
         }
         IEnumerable<int> wanted = attacker
             ? w.AimProvinces.Where(p => St.Provinces[p].Owner == enemy)
-            : s.ProvincesOf(enemy).Where(p => s.ClaimOn(c.Id, p) is ClaimKind.Lost or ClaimKind.Cultural
+            : s.ProvincesOf(enemy).Where(p => s.ClaimOn(c.Id, p) is ClaimKind.Lost or ClaimKind.Recorded or ClaimKind.Cultural
                                               && Simulation.SideOf(w, St.Provinces[p].Controller) == Simulation.SideOf(w, c.Id));
         var candidates = wanted
             .OrderByDescending(p => Simulation.SideOf(w, St.Provinces[p].Controller) == Simulation.SideOf(w, c.Id))
@@ -540,16 +548,9 @@ public sealed partial class Ai
 
     void Recruit(Country c)
     {
-        bool atWar = s.AtWarAny(c.Id);
-        double upkeepPerRegiment = D.RegimentUpkeep * Math.Max(0.1, 1 + s.CountryMod(c.Id, ModKeys.ArmyMaintenance));
-        // How many men a crown keeps is the budget's call (Finance.cs): what is left after the ordinary charges and
-        // debts, more at war from the treasury and cheap credit; capped by manpower and by the food to feed them.
-        double budget = s.AiMilitaryBudget(c);
-        int target = (int)(budget / upkeepPerRegiment);
-        target = Math.Min(target, (int)(c.MaxManpower / D.RegimentSize * 1.2) + 1);
-        target = Math.Min(target, FedRegiments(c));
-        // A realm too poor to pay even one regiment keeps none (at war it stretches to three quarters of one).
-        target = Math.Max(budget >= (atWar ? 0.75 : 1.0) * upkeepPerRegiment ? 1 : 0, target);
+        // How many men a crown keeps is the budget's call (FinanceArrears.cs, ArmyTarget): what is left after the
+        // ordinary charges and debts, more at war from the treasury and cheap credit; capped by manpower and food.
+        int target = s.ArmyTarget(c.Id);
         int current = s.ArmiesOf(c.Id).Sum(a => a.Regiments);
 
         if (current < target)

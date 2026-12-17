@@ -31,7 +31,8 @@ public class ChronicleTests
     [Fact]
     public void SameSeedGivesSameChronicle()
     {
-        // Seed 3: a seed whose four years see a ruler die (seed 4 has none since know-how changed the course of events).
+        // A seed with an accession in its first four years (seed 4 has none since know-how, seeds 2 and 4 since climate
+        // over time).
         var a = NewSim(3);
         var b = NewSim(3);
         Run(a, 4 * 365 + 20);

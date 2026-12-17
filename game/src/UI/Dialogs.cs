@@ -28,7 +28,11 @@ public static class Dialogs
     // War and peace live in WarDialogs; these names are kept for existing callers.
     public static void ConfirmWar(int target) => WarDialogs.DeclareWar(target);
     public static void OpenPeace(int warId) => WarDialogs.Peace(warId);
-    public static void OpenOffer(PeaceOffer o) => WarDialogs.Offer(o);
+    /// <summary>A peace offer to the player is the realm's business: its page opens from the inbox (BusinessUi pauses by its rules), not a modal.</summary>
+    public static void OpenOffer(PeaceOffer o)
+    {
+        if (!BusinessUi.ShowsOffer(o)) WarDialogs.Offer(o);
+    }
 
     // ------------------------------------------------------------------ menus
 

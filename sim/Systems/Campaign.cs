@@ -144,7 +144,7 @@ public sealed partial class Simulation
     public double SeasonWinter(int p)
     {
         EnsureCampaignTables();
-        if (CampaignClimate) return climWinter[p * 12 + Date.Month - 1];
+        if (CampaignClimate) return ClimateOn ? ClimateSeasonWinter(p, terrWinter[Map.Provinces[p].TerrainIndex]) : climWinter[p * 12 + Date.Month - 1];
         double t = Table(D.CampaignWinterByMonth, SeasonMonth(p, State.Day));
         return Math.Clamp(t * (0.15 + 1.1 * coldness[p] + terrWinter[Map.Provinces[p].TerrainIndex]), 0, 1);
     }
@@ -384,11 +384,14 @@ public sealed partial class Simulation
         double hunger = D.AttritionHunger * Math.Min(sup.Excess, D.AttritionHungerMaxExcess);
 
         double desertion = D.AttritionDesertion * (home ? D.AttritionHomeDesertion : 1);
-        bool unpaid = State.Countries[a.Owner].Treasury < 0;
+        // Pay months in arrears (Finance): the base rate trebles, and men leave at a rate that grows with the months owed.
+        bool unpaid = MonthsUnpaid(a) > D.UnpaidGraceMonths;
         if (unpaid) desertion *= D.AttritionDebtDesertion;
         double max = MaxMorale(a);
         double low = 1 - Math.Clamp(max > 0 ? a.Morale / max : 1, 0, 1);
         desertion *= 1 + D.AttritionLowMoraleDesertion * low;
+        double unpaidDesertion = UnpaidDesertion(a);
+        desertion += unpaidDesertion;
 
         if (b != null)
         {
@@ -399,7 +402,8 @@ public sealed partial class Simulation
             if (hunger > 0.00005) b.Add($"Hunger ({sup.Load:N0} men, food for {sup.Capacity:N0})", hunger * 100);
             b.Add("Desertion", desertion * 100);
             if (unpaid || low > 0.05)
-                b.Note("    " + string.Join(", ", new[] { unpaid ? $"unpaid ×{D.AttritionDebtDesertion:F0}" : "", low > 0.05 ? $"low morale ×{1 + D.AttritionLowMoraleDesertion * low:F2}" : "" }.Where(s => s != "")));
+                b.Note("    " + string.Join(", ", new[] { unpaid ? $"unpaid ×{D.AttritionDebtDesertion:F0}" : "", low > 0.05 ? $"low morale ×{1 + D.AttritionLowMoraleDesertion * low:F2}" : "",
+                    unpaidDesertion > 0 ? $"pay {MonthsUnpaid(a):F1} months behind +{unpaidDesertion * 100:F1}%" : "" }.Where(s => s != "")));
         }
         return new AttritionRates(disease, exposure, hunger, desertion);
     }
@@ -435,6 +439,7 @@ public sealed partial class Simulation
             var sup = Supply(a);
             ApplyAttrition(a, sup);
             Forage(a, sup);
+            UnpaidPlunder(a); // Finance: men months unpaid abroad live off the land
         }
         if (Date.IsFirstOfMonth) MonthlyCampaign();
     }
@@ -462,8 +467,10 @@ public sealed partial class Simulation
         if (r.Hunger > 0 && !InBattle(a))
             a.Morale = Math.Max(0, a.Morale - MaxMorale(a) * D.HungerMoraleDaily * Math.Min(2, r.Hunger / Math.Max(1e-9, D.AttritionHunger)));
         if (menBefore >= D.MinArmyMen && a.Men < D.MinArmyMen && IsPlayer(a.Owner))
+        {
             Post(MessageKind.Bad, $"Our {a.Name} has melted away from hunger, disease and desertion in {ProvinceName(a.Location)}.", a.Owner);
             ChronicleTag("attrition", Importance.Notable, new[] { a.Location });
+        }
     }
 
     /// <summary>Armies eat the land: hostile foraging and raids devastate it, and so do hungry armies at home.</summary>

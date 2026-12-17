@@ -2,9 +2,84 @@
 
 Maintained by the coordinating agent. One row per agent task. Implementation agents work in their own git
 worktree on their own branch, branched from `realism`; the coordinator reviews and merges into `realism`.
-At most four agents run at once.
+About eight agents run at once (the owner's cap of four was lifted on 15 December).
 
-Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the repository.
+Worktrees live in `out/wt/<name>` inside the repository (ignored by git); tools in `out/tools`, scratch in
+`out/tmp/<name>`, screenshots in `out/shots`. Nothing is kept in `/tmp` (see the interruption below).
+
+## 16 December: the interruption, the recovery and the plan change
+
+**What happened.** At 04:35 the weekly usage limit stopped every agent (about 28, counting their own
+sub-agents). The machine was then rebooted and `/tmp`, which is memory-backed, was cleared: every worktree, the
+Godot build, the map source data, screenshots and the agents' scratch folders. Committed work survived on the
+branches.
+
+**Recovery.** The agents' transcripts are kept under `~/.claude` and record every file write and shell command.
+`out/tools/recover/replay.py` reapplies, in order, the file-changing steps an agent ran after its branch's last
+commit (builds, runs and Godot are not replayed; commits are blocked; nothing replayed can stop another process).
+The result was committed on each branch as "Recovered work in progress". Each agent's report is in
+`out/recovered/<name>/` (`replay_report.txt`, `cmd/`, `log/`). The old scratch path is now a link into `out/tmp`,
+so anything an agent writes there by habit lands on disk.
+
+| Branch | Recovered after its last commit | State |
+|---|---|---|
+| `agent/wages` | 22 files, +1,282/−130 (an hour of work: collector, tests, report, UI, Engel demand, invariants) | builds |
+| `agent/help` | 16 files, +3,118 (the whole encyclopedia: data pages, panel, links, first-hour guide, tests) | builds |
+| `agent/modding` | 36 files, +2,190/−181 (content loader, schema, lint, mod check, scaffold, two example mods) | builds |
+| `agent/recovery` | 5 files, +282/−10 (the population account and its report) | builds |
+| `agent/succession` | 11 files, +372/−151 | builds after `realism` is merged (was mid-merge) |
+| `agent/church` | 6 files, +434/−33 | builds after `realism` is merged (was mid-merge) |
+| `agent/assemblies` | 8 files, +455/−46 | builds |
+| `agent/justice`, `hordes`, `hud`, `battles`, `armies`, `earth2` | 1–4 files each, small | build |
+| `agent/finance-fix`, `structures`, `technique`, `money`, `towns`, `risings`, `longrun` | nothing was uncommitted | as committed |
+| Gazetteers india, china, north-east, south-east Asia, Africa south; the inner Asia review | drafts lived in scratch folders; replayed into `out/tmp/<region>_work` | see the merge log |
+
+Lost for good: measurement outputs, logs, screenshots and probe projects kept in scratch; whatever an agent
+changed through a build or a run rather than through an edit.
+
+**The plan changed the same morning** (owner's rewrite, c732941; then §5.12 and §5.13 from the owner's notes):
+ruling through others; the court as bargaining over the realm's business; what a peace buys; conquest prospects
+and forms of rule; local government from a dated ledger; no composite scores standing in for causes; one set of
+rules for every court. And two standing instructions for all work: *a divergence from history is diagnosed as
+missing or wrong dynamic systems at global, regional and local scale, never patched at the symptom*; *research
+and cite; no mechanic because the genre has it*. `implement_brief.md` and `review_briefs.md` carry these.
+
+Consequences recorded here so they are not forgotten:
+- LR1 (population) is re-briefed as measurement and diagnosis: a population account and a food account by cause,
+  place and decade, and `docs/reviews/population_diagnosis.md`. No growth rule is to be tuned.
+- The coordinator's `CanLeave` stopgap in `RealmConflict.cs` (independence only at 14+ messenger days and under 40%
+  of the land) is a symptom patch. Succession's rising aims replace it; it is removed when they land.
+- Open calibration items (terms share of risings, lords' loyalty baseline, crown income, army size, line failures,
+  dear regions, cross-border trade, peace payments) are diagnoses to be made in their owning systems, not dials.
+- `ChangeLiege` must stop clearing privileges and memories (court step 3, conquest); nobody builds on that reset.
+
+**Running now (eight at a time; the night's wider licence ended with the old week's limit).**
+
+| Id | Kind | Task | Branch | Status |
+|---|---|---|---|---|
+| CT1 | implement | Court experiment, steps 1 and 2 (PLAN §12; `court.md`): claims separated from transfers; two councillors' advice on a peace offer as a shadow | `agent/court` | merged (52567ae) |
+| CT2 | implement | Court experiment, step 3 (`court.md` "Let the decision bind"): one negotiable condition (dues remitted for a named privilege confirmed), the envoy's mandate, the holder's assent, the settlement followed to its first collection; one decision function for AI, officers and previews | `agent/court` | running |
+| CQ1 | implement | Conquest prospects logged beside every war target, as a shadow (PLAN §12 item 5; `conquest.md`) | `agent/prospect` | merged (a48e474); stage 2 (the AI chooses by the prospect) waits for armies by source to merge |
+| PN1 | research + design | Persons: aptitude, knowledge by field, ties (PLAN §5.12) → `docs/research/persons_and_networks.md`, `docs/design/persons.md` | `agent/persons` | merged (0a97f5b); PLAN §5.12 rewritten to follow it |
+| PN2 | implement | Persons stages 0 and 1 (`persons.md` §11): career record, aptitude and knowledge in shadow; ties in shadow | `agent/persons-build` | running |
+| U2 | implement | HUD phase B (resumed; top bar overflow first) | `agent/hud` | merged (c12f568) |
+| FR1 | research + design | Frontiers: lines, marches and open country; posts and their accounts (PLAN §5.13) → `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` | `agent/frontiers` | merged (8bbe1c9); PLAN §5.13 rewritten to follow it |
+| FR2 | implement | Frontiers stage 0 (`frontiers.md` §12): a shadow of reach by channel, edge class and dispute exposure, checked against about thirty edges of 1337; a presence map mode | `agent/frontier-shadow` | running |
+| A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | running |
+| LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | merged (33dfef9) |
+| DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | stopped by the model provider's safeguards a few minutes in (Opus 5.5 flagged the session as biology-adjacent research); nothing committed. The owner's decision: run this one agent on Claude Opus 5 (`.claude/agents/general-opus5.md`, temporary). Being restarted |
+| AS1 | implement | Assemblies and consent (resumed after the reboot; first in the queue because finance and the prospect log both name the missing war grant as a cause) | `agent/assemblies` | running |
+| FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
+| S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
+| C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | running |
+| B2 | implement | Armies by source (resumed) | `agent/armies` | running |
+
+**Queue, in order as slots free:** know-how's last merge (K1),
+battles (B1), long-run harness (LR2), help (U3), modding (MD1), church (D1), towns (D2), assemblies (C3), money
+(N1), justice (J1), hordes (H1), risings (R1), earth stage 2 map (E4), the five stage-2 gazetteers and the inner
+Asia review (E3, GR5). Then, from the plan: court step 3 (a bounded mandate; a confirmed privilege survives
+`ChangeLiege`), the governance ledger's stage 0 (format, compiler, validator, coverage) with a pilot region,
+land and settlement, family, and the builds that follow the persons and frontiers designs.
 
 ## Active and finished work
 
@@ -52,12 +127,12 @@ Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the rep
 | SE1 | implement | The sea ([design](../design/sea.md)): fleets from arrested, royal and hired ships, embarkation, wind and storms, command of sea zones, blockade, raids, piracy, naval battle | `agent/sea` | new `sim/Systems/Sea.cs`, `sim/State/Sea.cs`, `data/common/ships`; hooks in `Campaign.cs` (sea supply), `Military.cs` (movement by sea); naval UI; tests; event kinds 900–999 | RD2, P1 | merged (see log) |
 | M3 | implement | Markets round two: food prices that answer the harvest (King's law), performance (1 ms a month), trade volume and customs | `agent/markets` | `Markets.cs`, price formation in `Harvest.cs`, data | M2 | merged (see log) |
 | P3 | implement | Diplomacy round two: standing disputes with truces inside long wars, truce breach and renewal, what a decisive peace takes, offers to the player | `agent/diplomacy` | `Diplomacy.cs`, `Ai.cs` (war and peace), war panel | P1 | merged (see log) |
-| G3 | research + implement | Climate over time: cold spells of decades, volcanic years, wet and dry runs shared across regions, flood failures; no dates | `agent/climate2` | new `Climate.cs`, `State/Climate.cs`, `04_climate.json`, `23_climate.json`; a few lines in `Harvest.cs`, `Geography.cs` | G2 | running |
+| G3 | research + implement | Climate over time: cold spells of decades, volcanic years, wet and dry runs shared across regions, flood failures; no dates | `agent/climate2` | new `Climate.cs`, `State/Climate.cs`, `04_climate.json`, `23_climate.json`; a few lines in `Harvest.cs`, `Geography.cs` | G2 | merged (see log) |
 | GR1–GR4 | adversarial review | The four gazetteers checked against the record by a second author each; certain errors fixed in place | main checkout, no git | `worlds/earth/src/<region>/*.json`, `docs/reviews/gazetteer_<region>.md` | E2a–d | done: all four reviewed and committed (reviews in `docs/reviews/gazetteer_*.md`; open items listed there) |
 | RG2 | adversarial review | Game completeness and player experience on the merged build, both worlds; a HUD restructuring proposal | `agent/review-g` | `docs/reviews/completeness_wave2.md`; automation flags in `game/src/Main.cs` only | wave 1 and 2 merges | done, merged: `docs/reviews/completeness_wave2.md` (not yet playable: every realm starts unable to pay its army; decisions pass unseen; the HUD is full) |
 | D-V | design | Ventures and the wider world: far shores off the map, routes learned leg by leg, ventures as investments, posts and colonies, the trades in goods, bullion and people, new crops | main checkout, no git | `docs/design/ventures.md`, one row in PLAN.md §5.9 | EM2 research | done: `docs/design/ventures.md` with coordinator's decisions |
 | D-S | design | How states grow: capacity as things held by someone (offices, tax farms, estates, creditors, standing companies), the war ratchet and its limits, roads that diverge without a script | main checkout, no git | `docs/design/state.md`, one row in PLAN.md §5.9 | EM1 research | done: `docs/design/state.md` with coordinator's decisions |
-| BZ1 | design + implement | The realm's business: a common channel by which any system puts a question to the player (asker, reasons, options that run ordinary commands, lapse) and posts alerts; delegation to officers; not an event system | `agent/business` | new `sim/Systems/Business.cs`, `sim/State/Business.cs`, `game/src/UI/BusinessPanel.cs`, `AlertsBar.cs`, `docs/design/business.md`; small edits in `Simulation.cs`, `Commands.cs`, `Hud.cs`, `Diplomacy.cs` (peace offer hand-over); event kinds 1700–1799 | P1 | running |
+| BZ1 | design + implement | The realm's business: a common channel by which any system puts a question to the player (asker, reasons, options that run ordinary commands, lapse) and posts alerts; delegation to officers; not an event system | `agent/business` | new `sim/Systems/Business.cs`, `sim/State/Business.cs`, `game/src/UI/BusinessPanel.cs`, `AlertsBar.cs`, `docs/design/business.md`; small edits in `Simulation.cs`, `Commands.cs`, `Hud.cs`, `Diplomacy.cs` (peace offer hand-over); event kinds 1700–1799 | P1 | merged (see log) |
 | D-C | research + design | Culture and language: shift by class from the pull of court, church, market and neighbours; bilingualism; diasporas; standards from chancery and print; modest, specific effects | main checkout, no git | `docs/research/culture_and_language.md`, `docs/design/culture.md`, one row in PLAN.md §5.9 | – | done: `docs/research/culture_and_language.md`, `docs/design/culture.md` with coordinator's decisions |
 | FX1 | fix | Finance fixes from the review: start armies sized to the budget, unpaid troops and arrears, a credit limit, default instead of endless forced loans, dead `Treasury < 0` checks, finance in the chronicle and ledger, breakdowns | `agent/finance-fix` | `Finance.cs`; a few lines in `Campaign.cs`, `Economy.cs`, `Diplomacy.cs`, `EconomyCollector.cs`, `Ledger.cs`, `Simulation.cs` (new game) | RG2 | running |
 | U2 | implement | HUD restructure: `UiRegistry` (panels, sections, map modes, alert sources), `Hud.cs` split (phase A, merged first); then top bar, docks and Esc, province tabs, country panel, grouped map modes with legends, message log | `agent/hud` | `game/` only: `Hud.cs`, `MapView.cs`, `ProvincePanel.cs`, new `UiRegistry.cs`, `TopBar.cs`, `MapModeBar.cs`, `MessageLog.cs`, `Docks.cs`, `CountryPanel.cs`, `Widgets.cs`, `docs/agents/ui_guide.md` | RG2 | running |
@@ -76,9 +151,13 @@ Worktrees live in the session scratchpad (`$SCRATCH/wt/<name>`), outside the rep
 | D-W | research + design | Woodland, fuel and materials: one stock of wood per province, fuel in the basket, charcoal and iron, ship timber and naval stores, peat and coal as practices | (main checkout, docs only) | `docs/research/woodland_and_fuel.md`, `docs/design/woodland.md` | – | done (committed, with decisions) |
 | D-F | research + design | Marriage, households and age: marriage regimes as customs, nuptiality answering wages and holdings, age bands, inheritance customs, towns as sinks | (main checkout, docs only) | `docs/research/marriage_and_households.md`, `docs/design/family.md` | – | done (committed, with decisions) |
 | D-O | research + design | Other orders of rule on the 1337 map (South-East Asian circles of tribute, the Sahel, Ethiopia, south India, the Americas): the smallest set of new mechanisms | (main checkout, docs only) | `docs/research/other_orders.md`, `docs/design/orders.md` | – | done (committed, with decisions) |
-| E3a–f | research (data) | Earth stage 2 gazetteers for 1 January 1337 ([earth.md, "Stage 2"](../design/earth.md)): india, china, northeast (Korea, Japan, the Ryukyus, the Jurchen lands), inner_asia (Mongolia, Tibet, the Tarim, Siberia), seasia, africa_south | (main checkout, data only) | `worlds/earth/src/<region>/` (eight files each); nothing reads them until the map pipeline is extended | – | running |
+| E3a–f | research (data) | Earth stage 2 gazetteers for 1 January 1337 ([earth.md, "Stage 2"](../design/earth.md)): india, china, northeast (Korea, Japan, the Ryukyus, the Jurchen lands), inner_asia (Mongolia, Tibet, the Tarim, Siberia), seasia, africa_south | (main checkout, data only) | `worlds/earth/src/<region>/` (eight files each); nothing reads them until the map pipeline is extended | – | inner_asia done and committed (9 polities, 522 places, 32 lordships, 69 regions, 3.1M people), under review (GR5); india, china, northeast, seasia, africa_south running. Open between regions: CHA's capital (Qarshi in south, Almaliq in 1337), `tanistry` for CHA and GOL in the stage-1 files, `tengri` and `kipchak` defined differently in east and south, PUR against india's Ya-rtse: one reconciliation pass after all six land |
 | U3 | implement | In-game help: an encyclopedia (concept pages as data in `data/common/help/`, generated pages for every definition), concept links from panels, a first-hour guide built from checks on the realm's state | `agent/help` | new `HelpPanel.cs`, `HelpLinks.cs`, `FirstHour.cs`, `sim/Data/HelpData.cs`, `data/common/help/` | U2 (registry) | running |
 | MD1 | implement | Modding made real: audit of what is moddable, unknown-key and reference validation, removal convention, load order and dependencies, CLI `mod new|diff|check`, `data schema`, a guide, example mods as tests | `agent/modding` | `sim/Data` loaders, `tools/Cli`, `mods/examples/`, `docs/modding/` | – | running |
+| LR1 | implement | Population over four centuries: a population account by cause, natural increase that answers to room on the land (seam for the welfare ratio), epidemics that wane by mechanism (immunity and age, thin countryside, quarantine as a practice), long-run population rows | `agent/recovery` | `sim/Systems/Disease*.cs`, the population functions of Economy.cs (`PopGrowthRate`, `MonthlyPopulation`, `YearlyPopulation`), `sim/Stats/PopulationLongCollector.cs`, `data/plausibility/61_population_long.json` | A1 (wages, same file), K2 (quarantine practice) | running |
+| LR2 | review | Long-run harness: research on how the world changed 1337–1737, rows read at 1437, 1537, 1637 and 1737, `plausibility --years 400`, a baseline and a review; no rule changes | `agent/longrun` | `sim/Stats/LongRunCollector.cs`, `data/plausibility/60_long_run.json`, `docs/research/long_run_trends.md`, `docs/reviews/long_run_*` | – | running |
+| E4 | implement | Earth stage 2: a second world `worlds/oldworld` (25°W–150°E, 35°S–72°N) from the same gazetteer sources and pipeline; projection and scale for the larger frame; provinces, seas and straits, monsoon climate check, rice terrains and goods as world data; runs with whichever stage-2 gazetteers have landed | `agent/earth2` | `tools/Cli` earthgen, `tools/earthgen`, `worlds/oldworld/`, `worlds/earth/src/map/` | E3a–f (gazetteers) | running |
+| GR5 | adversarial review | The inner Asia gazetteer checked against the record by a second author: rulers and ties on the day, Uyghuristan, places and coordinates, populations, the myriarchies, schema and references; fixes in place, the rest listed | – (main checkout, no git) | `worlds/earth/src/inner_asia/`, `docs/reviews/gazetteer_inner_asia.md` | E3 | running |
 | C | coordinator | Godot pipelining (sim ticks overlap rendering) | `realism` | `game/src/Main.cs`, `game/src/Perf.cs` | – | done (139aa87) |
 | C | coordinator | Debug console | `realism` | `game/src/UI/DebugConsole.cs`, `game/src/Main.cs` | – | done (b82a085) |
 | C | coordinator | Wave-2 designs: realm, armies; plan pillar 7 and §5.3–5.5 | `realism` | `docs/design/`, `PLAN.md` | – | done |
@@ -111,11 +190,122 @@ lane starts from `realism` after the previous one has merged. Shared files stay 
 
 ## Event kind ranges (`EventKind`)
 
-Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign; 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies; 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households; 1700–1799 the realm's business; 1800–1899 climate over time (if it needs any); 1900–1999 the state (offices and collection); 2000–2099 ventures; 2100–2199 bureaucracy; 2200–2299 woodland; 2300–2399 family (if it needs any); 2400–2499 other orders; 2500–2599 titles and unions and the far shores.
+Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign; 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies; 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households; 1700–1799 the realm's business; 1800–1899 climate over time (if it needs any); 1900–1999 the state (offices and collection); 2000–2099 ventures; 2100–2199 bureaucracy; 2200–2299 woodland; 2300–2399 family (if it needs any); 2400–2499 other orders; 2500–2599 titles and unions and the far shores. 2600–2699 persons (PN2); 2700–2799 frontiers (claims, posts, boundary records). 2800–2899 court (commitments; CT2).
 
 `SuccessionLaw` values: 0–2 exist (see `sim/State/Characters.cs`); 3 `Partible` (titles), 4 `Open` (contest among sons; hordes and households, succession wars), 5 `Seniority`, 6 `Lineage`, 7 next free.
 
 ## Merge log
+
+- **agent/hud → realism (c12f568): 258 tests; nothing in `sim/` changed (start hashes unchanged).** The top bar
+  fits 1280–1920 px with a "More" overflow; one country panel in tabs (Overview, Realm, Finance, Diplomacy,
+  Military); left and right docks; an alert strip with the realm's business first; a legend for every map mode and
+  a grouped mode bar; the province panel in tabs. **For every agent adding UI** (guide §6): register a docked or
+  screen `PanelSpec` and host it with `new SectionView(SectionHost.View, sig, "<id>")`; other modules add sections
+  by that id; `Widgets.Opinions` lays several named opinions side by side; old registration calls and tab names
+  still work. **Expected conflicts:** assemblies and church edit `RealmPanel.cs`; church should switch
+  `CoreAlerts` to `HolderShortName`; court's `CounselUi` still stacks its two councillors (use `Widgets.Opinions`).
+  **Left open:** `Breakdown.Signed` prints "+-0%" and `Diplomacy.cs` mixes points of view (both in `sim/`); the
+  message log is not saved; no claims section on the character page; the start toast covers the right dock's
+  title for 3.5 s at 1280 px.
+- **agent/prospect → realism (a48e474): 258 tests; a shadow, start hashes unchanged.** `ForecastProspect` answers
+  take, keep and worth apart; the collector follows each war to its outcome and ten years of receipts; CLI
+  `prospects`; findings in `docs/reviews/conquest_prospects_shadow.md` (generated world 4 seeds × 100 years; Earth
+  seed 1 in brackets):
+  - 77% (35%) of the wars that took nothing were declared by a crown whose war budget keeps no regiment or one; 93%
+    (61%) of attackers had no army when they declared; land changed hands in 33.5% of wars in the first 20 years and
+    3.7% in years 80–99;
+  - the AI's choice is the prospect's first choice in 39% (25%) of decisions, the two rankings are unrelated, and
+    57% (63%) of declared wars would not repay the crown in ten years even if won;
+  - forecast "takeable" took land in 52% of wars against 5% for "too few men"; receipts forecast within a fifth at
+    1, 5 and 10 years; days to hold the aim about twice the forecast; the keep answer does not predict losses.
+  **Owners of what it found:** armies by source (B2): only the crown's paid regiments fight its wars; one regiment
+  can never take a fort (`min_siege_men` equals a regiment, daily attrition, no reinforcement on land not
+  controlled); `levy_service_days` is read by nothing; the AI's strength counts reserve manpower no budget can
+  raise. Assemblies (AS1) and finance: war budgets fall through the century (median muster 2,000 → 0; Earth 8,000 →
+  3,000) with no grant for a war. Court step 4: wars that cannot be won are not ended (one ran 134 months). Orders
+  and news: the forecast reads the enemy's true state where a court would have reports.
+- **agent/recovery → realism (33dfef9): 252 tests; no rule or rate changed (start hashes unchanged).** The
+  population account (`run --popaccount`) and food account (`--foodaccount`) count every change by cause; unexplained
+  change is 0. `docs/reviews/population_diagnosis.md` ranks the owners of the missing recovery: (1) disease round
+  two (plague is 80–96% of counted deaths; susceptibles refilled by waning, toll by static density, reintroduction
+  a constant); (2) wages, then family (natural increase 2.4 per 1,000 at any density); (3) settlement and harvests
+  (famine as frequent at 8% of capacity as at 48%); (4) towns with migration; (5) markets carrying food in volume;
+  (6) armies and campaigning (war 0.07 per 1,000). Counterfactuals: the disease side alone reaches 0.85–0.92 of
+  1337 by 1737, births alone 0.33; history 1.24–1.44. **For every agent:** these rows stay out of range until
+  their owners land (review §7); do not tune toward them. **For the long-run harness:** vital-rate rows in §8.
+- **agent/court → realism (52567ae): 249 tests; save format 8.** Opening claims are `ProvinceClaim` records
+  (kind `Recorded`), never cessions: Earth day 0, positive threat assessments 3,258 → 3,120, assessments with a
+  growth term 550 → 0; the generated world is unchanged (it has no opening claims). Counsel is read-only: the
+  treasurer's cash at the next loan payment, the chancellor's holdings after the transfer; logged beside the AI's
+  answer (CLI `counsel`). Start hashes now `4301A3A88E64D5E1` (generated), `5B043AC94E122E15` (Earth).
+  **Format bump (coordinator):** `SaveGame.FormatVersion` 8, `OldestReadableVersion` 7; a format-7 save loads, its
+  opening claims are moved, and it is format 8 from then on. Golden-hash tests pin `State.Version`, so they did not
+  move. **Findings left open, with owners:**
+  - the treasurer's forecast is too pessimistic (actual cash beat it in 74–86% of offers) because it carries
+    war-time accounts forward while the court then pays men off: the forecast lacks the court's own plan for after
+    the peace (court step 3);
+  - the chancellor is right on the day (447 of 447 holders) and wrong a year on (receipts 37–94% of forecast after
+    one year, 10–101% after five) because the crown then grants the fallen land away (settlement, `conquest.md`);
+  - ceding a lord's seat can raise the ceding crown's revenue: his other lands fall to the domain, which yields far
+    more than his dues. Cause: a lord cannot hold of two crowns, so losing a seat is losing everything (titles and
+    unions; `titles.md`);
+  - the strength and cultural-claim caches are a day stale when land or armies change within the day (AI
+    performance pass);
+  - day-0 accounts are empty ("last month's accounts" on 1 January 1337 show income 4, expenses 80 for a realm at
+    war): the first month has no prior accounts to read (finance);
+  - the counsel text shows code names (`SyncHoldings`, `Finance.GarrisonCost`): for HUD or court step 3.
+- **agent/frontiers → realism (8bbe1c9): documents only.** Density does not draw lines: registers and courts on both
+  sides, a neighbour that quarrels over land or people, a party that gains from a line, and surveying do; rich
+  contested land was often shared; realm lines are mostly 18th century, so the 1337 data needs very few boundary
+  records. Posts are held things with a money column (who paid: the centre, other provinces' estates, lords under
+  contract, land instead of coin; some frontiers paid) and a position column computed from previews with and without
+  the post. **For the hordes agent (H1) and `steppe_and_household_states.md`:** a recorded Crimean raid took about
+  1,450 captives, not 3,000; about 5 million captives 1500–1700, not 2 million; Hellie's 1 million rubles (1613–50)
+  was tribute; fur was 7–10% of state income. Replaces, when built: flat `GarrisonCost`, `CanEnter` in open country,
+  hordes' shelter from fort level alone.
+- **agent/persons → realism (0a97f5b): documents only.** The research moved the owner's "IQ, EQ" to one hidden
+  aptitude (learning rate, a little judgment noise) with reading people carried by ties and traits; four knowledge
+  fields that systems read (`war`, `law`, `accounts`, `letters`) plus languages and places; ties as facts; reputation
+  computed, never stored; two tiers with demotion instead of pruning; elite shares by region; measured cost about
+  60 ns a light person-year (4 million add 1.5–8.5% to a simulated year; the same hash on 1, 4 and 8 threads); no
+  GPU; new families by the period's routes as realm data. Unverified items are listed at the end of the research
+  note (Padgett and Ansell's counts, Kettering's numbers, McFarlane's own text, China's gentry share and others).
+- **agent/finance-fix → realism: conflicts only in the pinned hashes** (both it and succession had retaken them;
+  resolved and retaken with `out/tools/golden.py`, which every later merge will need). 238/238 tests; start hashes
+  `A12125B9FFDD8AB9` fictional, `2D1E620AEF5AF824` earth; 12- and 15-year runs clean. A played realm after a year:
+  447 gold, +12 a month, no debt, 1,000 men (was 0 gold, −112, 945 debt, 17,000 men). `ai_long_war_years` removed as
+  a row-fitting rule. Left out of range as diagnoses: defaults 1.5–2.4 per realm-century, forced loans, army share;
+  causes: revenue ~2.5% of output with no war grant (assemblies), men on a standing wage all war and upkeep far too
+  low (armies), credit not secured on named revenues (state). Unverified source: `lender_forced` depth tied to the
+  1337 wool seizure. TopBar strings ("1 armies", manpower tooltip) left for the HUD agent, with helpers.
+- **agent/succession → realism (951541c): clean.** 230/230 tests; both worlds validate (start hashes `0CEAB8E9D41A7B3C`
+  fictional, `CA47C90CBA0F8B3A` earth); earth 12 years with invariants clean. Contested successions, depositions, wars
+  for the throne (a truce can suspend one), rising aims (throne, redress, independence at the edge) in place of the
+  coordinator's `CanLeave` stopgap, which is removed with its defines; demands and backing a claimant are business
+  kinds. Four seeds: risings crushed/terms/independent 49/44/1.4% (was 29/70/0.5), reigns ending violently 19% (41),
+  armed crises per large realm per century 4.6 (10.2). Left out of range as diagnoses: depositions 0.11 per
+  realm-century (target 1.4) and wars for the throne 0.25 (1.75), because a royal claimant holds no land and has no
+  following (apanages: titles, persons, the court); attainders reversed 10% (66%), because 74% of attainted houses
+  are extinct before a restoration is weighed (landless houses are not kept going: family, persons); line failures
+  within 25 years 44% against a historical quarter per generation (family). Interfaces for others: `Choose`,
+  `Candidates`, `OpenLaw` (hordes); `SetAsideHeir`, `AddClaim`, `BackerOf` (titles); `ExtraVoters` (assemblies,
+  towns); `OnClaimantDied` (battles). The business panel's "council's view" is one summed score: the court work
+  replaces it with separate opinions.
+- **16 Dec, after the reboot: the map's identity is a content hash (f93808f).** Two pinned-hash tests failed on the
+  system .NET that had passed the night before on Microsoft's build of the same runtime version (10.0.16). Cause:
+  `MapData.Hash` was FNV over the PNG file's bytes, and the two builds compress differently (bundled zlib-ng against
+  the system zlib), so every generated world's `MapHash`, and each state hash taken from one, depended on the build.
+  Now a hash of the decoded picture; the old file hash is still accepted by saves, geography files and the
+  save-to-world lookup. 214/214 under both builds; same start hashes (`FC458AEA8C2CC344` fictional,
+  `949393EDC611484A` earth) and the same hash after five years. Every branch retakes its pinned absolute hashes once
+  when it next merges `realism`. Microsoft's build is kept in `out/tools/dotnet-ms` as a second build to check
+  against; a standing cross-build check belongs in the long-run harness (LR2).
+
+- Baseline after business (100 years, seeds 1–4; `docs/reviews/plausibility_after_business.{md,json}`): 240 targets: 119 ok, 21 low, 18 high (after realm: 198 targets, 81 ok, 25 low, 21 high); 23 rows better, 12 worse. Hashes: fictional start `8F5F19820522CEA3`, earth start `0BA5E833A0EAE362`. Worst by group: `war.army_share_peak` 2.7% (0.5–1.0), `econ.men_affordable_per_1000` 7.2 (2–5), `realm.revolts_terms_share` 70% (15–50), `chain.output_per_head_ratio` 0.96 (1.35–1.65: wages), `char.line_failed_25y` 42%, `char.reign_ends_violently` 41% (15–30), `markets.wool_exporter_customs_share_output` 0.41% (1–2), `campaign.siege_attrition` 0.067 (0.10–0.50), `harvest.dear_region_share` 12%. `harvest.famine_after_to_before` reads 18.1 in that report through one seed whose pandemic came in the second year: the row now needs five harvests on each side (fixed after the report was written; the other three seeds give 0.81). Speed under tonight's load: 131 days a second (7.7 ms a day; AI 2.4, AI war 0.9, monthly economy 0.9, campaign 0.9, events 0.8): not comparable with earlier baselines taken on a quiet machine.
+- The first full-span run (400 years, seed 5, [review](../reviews/long_run_400y.md)): invariants clean, 476 MB; the population never recovers (32.1M to 5.6M), the map does not move, armies vanish after the first decade, forced loans every year, output a head flat, the crown's share flat. Answered by LR1 (population), LR2 (long-run rows), FX1, B2, A1, and titles and the state when they are built.
+
+- agent/business → realism: two additive conflicts (Invariants.cs, GameState.cs: climate and business both kept). The realm's business: questions put to the player are records with options, reasons, a deadline and a lapse; delegation to an office (chancellor, treasurer, marshal), the heir or a named person with standing orders; alerts (war on us, siege, occupied, famine, epidemic, supply, unpaid, straits, treasury, loan due, peace possible, truce ending, heir). Kinds so far: peace_offer, call_to_arms, loan_due, fallen_lands, proposal. A system adopts a question in about 25 lines: subclass `BusinessKind`, register in the `BusinessKinds` constructor, raise with `RaiseBusiness` behind `UsesBusiness` ([design](../design/business.md): the worked example and "What each coming system should raise"). `BusinessTravelDays` returns 0 until orders and news lands. For the HUD's phase B: Main.cs still pauses on "declared war" and calls the old peace-offer modal; the `AlertsBar` in BusinessUi.cs is a stand-in for the alert strip.
+- agent/climate2 → realism: clean; 191 tests. Climate over time (Climate.cs): year-to-year and decade-scale anomalies of summer warmth, winter and wetness by region, cold spells of two to three decades, dust veils after eruptions, flood years; hooks into harvests and campaigning; `climate` CLI; a "This year" map mode. Accessors: `SeasonAnomaly(p, month)`, `Storminess(seaZone, month)` (not yet read by the sea), `GrowingSeasonThisYear(p)`, `WinterMonthsThisYear(p)` (for settlement), `ClimateSummer`, `ClimateWinterTemp`, `ClimateWetness`, `ClimateVeil`, `FloodIndex`, `FloodFailed`, `ClimateCause`. Left: regional monsoons, weather-driven disease, AI grain storage after a dust veil. `campaign.attrition_summer_hostile` sits at its upper bound with the climate on (tiny sample).
 
 - agent/diplomacy (round two) → realism: clean. A war is now a standing dispute that can be suspended by truces, renewed, broken or resumed (Disputes.cs, AiDisputes.cs); offers and calls to arms are plain records with reasons (`Proposal`, `ProposalInvalid`, `ProposalReasons`, `AiAcceptsProposal`, `AnswerProposalCmd`, `ExpireProposals`; `CallLapses`, `CallInvalid`, `CallReasons`, `AiCallChance`): the business inbox adopts them. The AI's wish for war enters in one place, `Simulation.DisputeDesire`, read by `OpenDispute(c, w, desire)` and `DecideDispute(c, w, desire)`: the structures work replaces what feeds it. The war panel is `DisputeUi.cs` (`--panel=war:<id>`), with alerts for offers waiting, a truce running out and a dispute that can be resumed. Risings of lords are never suspended. Agent's four-seed numbers against the after-realm baseline: wars a decade for a major power 0.90 → 1.43, years at war for a major power 30% → 56%, mean length 1.5 → 3.1 years, wars of ten years or more 0.25% → 9.1%, truce breaches 0.0003 → 0.074 per truce-year (all now in range). Still off: peace with a payment 7.8% (low: crowns are in debt), no land changed 83% (high), provinces per transfer 4.4 (high), survival over a century 94% (high). Lords' contingents go home at a truce through `StandDown` once armies by source lands.
 

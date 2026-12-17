@@ -51,6 +51,8 @@ public sealed class GameState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SeaState? Sea;
     /// <summary>Lords, holdings and realm types (docs/design/realm.md).</summary>
     public RealmState Realm = new();
+    /// <summary>Claims, contests, risings' demands and wars for the throne (docs/design/succession_wars.md).</summary>
+    public SuccessionState Succession = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
 
@@ -59,6 +61,11 @@ public sealed class GameState
 
     /// <summary>Markets and trade (Markets.cs); null, and not saved, while markets are off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MarketsState? Markets;
+
+    /// <summary>Climate over time (Climate.cs); null, and not saved, while climate_enabled is off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ClimateState? Climate;
+    /// <summary>The realm's business (Business.cs): items put to the player's realm and its delegations; null, and not saved, until the first.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public BusinessState? Business;
 }
 
 public sealed class ProvinceState

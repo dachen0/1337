@@ -141,6 +141,7 @@ public sealed partial class Simulation
         int src = HarvestClimate && Irrigated(p) ? FloodSource(p) : p;
         double z = State.Provinces[src].Weather;
         double sigma = YieldVariability(p);
+        if (ClimateOn) z = ClimateWeather(p, z, sigma); // climate over time (Climate.cs): the region's year, the local weather scaled to keep the swing
         // Negative skew: z − s(z² − 1)/2 keeps the mean while making failures deeper than bumper years are high.
         double skewed = z - D.HarvestSkew * (z * z - 1) / 2;
         double y = Math.Clamp(1 + sigma * skewed, D.HarvestMin, D.HarvestMax);
@@ -148,6 +149,7 @@ public sealed partial class Simulation
             b?.Base($"Flood ({Breakdown.Signed(z, 1)} standard deviations of the rains upstream in {ProvinceName(src)}, swing {Breakdown.Num(sigma * 100, 0)}%)", y);
         else
             b?.Base($"Weather ({Breakdown.Signed(z, 1)} standard deviations, swing {Breakdown.Num(sigma * 100, 0)}%)", y);
+        if (ClimateOn && b != null) ClimateNotes(p, b);
         double mod = ProvinceMod(p, ModKeys.Harvest, b);
         double waste = -Devastation(p) * D.DevastationHarvestLoss; // campaigning: burned fields, lost seed and beasts
         if (waste < 0)
@@ -240,6 +242,7 @@ public sealed partial class Simulation
             }
             ps.NormalHarvest = Gather(p, false, null);
             ps.Harvested = Gather(p, true, null);
+            if (FoodAcct is { } fa) { fa.Grown[p] += ps.Harvested; fa.Normal[p] += ps.NormalHarvest; fa.Spoiled[p] += ps.Stores * StoreSpoilage(p); } // counting only (FoodAccount.cs)
             ps.Food += ps.Harvested + ps.Stores * (1 - StoreSpoilage(p));
             ps.Stores = 0;
         }
@@ -271,6 +274,7 @@ public sealed partial class Simulation
             double pop = TotalPop(p);
             if (pop <= 1e-9) { ps.Hunger = 0; ps.FoodPrice = 1; ps.Ration = D.FoodNormalRation; continue; }
             double eat = ps.Food / months;
+            if (FoodAcct is { } fa) fa.Eaten[p] += eat; // counting only (FoodAccount.cs)
             ps.Food -= eat;
             SetRation(ps, eat * 12 / pop);
         }
@@ -573,7 +577,8 @@ public sealed partial class Simulation
         if (ps.Owner != c || ps.Controller != c) return "Must be a province we own and hold";
         if (!double.IsFinite(rations) || rations <= 0) return "Nothing to buy";
         double cost = rations * GrainImportCost(p);
-        if (State.Countries[c].Treasury < cost) return $"Not enough gold (need {cost:F0})";
+        if (State.Countries[c].Treasury < cost)
+            return $"Not enough gold (need {Breakdown.Num(cost, cost >= 10 ? 0 : cost >= 1 ? 1 : 2)}, have {Breakdown.Num(State.Countries[c].Treasury, 0)})";
         return null;
     }
 
@@ -603,6 +608,7 @@ public sealed partial class Simulation
         var ps = State.Provinces[g.Province];
         ps.Food += g.Rations;
         ps.FoodTrade += g.Rations;
+        if (FoodAcct is { } fa) fa.Bought[g.Province] += g.Rations; // counting only (FoodAccount.cs)
         // The new food is eaten over the months left to the harvest, from now on.
         double pop = TotalPop(g.Province);
         if (pop > 0) SetRation(ps, ps.Ration + g.Rations / Math.Max(1, MonthsLeftAfterThis(g.Province)) * 12 / pop);
