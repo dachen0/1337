@@ -339,7 +339,11 @@ raises output ×2^0.3 = 1.23 (test `HandsOnGivenLandRiseAtAFallingRateUpToACeili
 it sits where wages put the Malthusian floor; no series of output against hands on fixed land was found.
 
 **Food a hand follows land a hand.** The households' food target replaces wages' flat `food_margin`: the subsistence
-fill grows for the normal ration × (arable a head against 1337)^0.6, never less, at most ×2. Evidence (Broadberry,
+fill grows for the normal ration × (arable a head against a full holding's)^0.6, never less, at most ×2. A full
+holding's arable a head is 1337's divided by wages' hands per holding in 1337 (`Full0`: 1 where the land was full,
+less where it was to spare), so a province with land to spare in 1337 grows a margin from the first September as it
+did under wages' margin (the first run without this left Earth's thinly settled provinces at the bare ration and
+raised hunger there). The target is set each September for the year ahead; until the first, it is the normal ration. Evidence (Broadberry,
 Campbell, Klein, Overton & van Leeuwen 2010, CAGE WP 21.2010, Tables 1, 16, 19) [calc]: England's arable a head rose
 ×1.52, ×1.57, ×1.62 against 1300 in the 1380s, 1420s, 1450s, and food a head (kilocalories from arable and animal
 food) ×1.48, ×1.27, ×1.32: an elasticity of 0.58–0.70. Yields per acre fell meanwhile (wheat 7.99 bushels net in the
