@@ -111,8 +111,9 @@ public class FamilyTests
     public void HashUnchangedWithFamilyOff()
     {
         // Golden hashes of the test world (seed 3, the default data of main at a854036, save format 14) with the same
-        // days run, taken from main's code before family: with family off nothing is saved and nothing moves.
-        var sim = Simulation.NewGame(Off, 3);
+        // days run, taken from main's code before family: with family off nothing is saved and nothing moves. Trodden
+        // links (disease) landed after the pin.
+        var sim = Simulation.NewGame(GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"family_enabled\": false, \"disease_trodden_links_enabled\": false }")), 3);
         Assert.False(sim.FamilyOn);
         Assert.Null(sim.State.Family);
         sim.State.Version = 14;
