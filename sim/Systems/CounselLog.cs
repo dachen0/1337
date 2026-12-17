@@ -111,7 +111,13 @@ public sealed class CounselLog
                     e.TreasuryAt[i] = s.State.Countries[r].Treasury;
                     e.HeldAt[i] = AllLand(a).Count(lf => s.State.Provinces[lf.Province].Owner == r);
                     if (i == 0)
-                        foreach (var o in e.Land) { var ps = s.State.Provinces[o.Province]; o.OwnerYear = ps.Owner; o.HolderYear = ps.Holder; o.CrownYear = s.CrownRevenue(o.Province); }
+                        foreach (var o in e.Land)
+                        {
+                            var ps = s.State.Provinces[o.Province];
+                            o.OwnerYear = ps.Owner; o.HolderYear = ps.Holder; o.CrownYear = s.CrownRevenue(o.Province);
+                            var lf = AllLand(a).First(x => x.Province == o.Province);
+                            o.VarianceYear = s.ExplainVariance(lf.Province, lf.Recipient, lf.HolderAfter, lf.Output, lf.GripAfter, lf.OwedAfter, lf.ComplianceAfter, lf.ShareAfter);
+                        }
                 }
         }
     }
@@ -180,4 +186,7 @@ public sealed class LandOutcome
     /// <summary>A year after the answer: owner, holder and gold a month to the owner's crown (-2: not yet).</summary>
     public int OwnerYear = -2, HolderYear = -2;
     public double CrownYear = double.NaN;
+    /// <summary>A year after the answer: the recipient's gold a month from it less the chancellor's forecast, by cause
+    /// (Simulation.ExplainVariance; the forecast assumed land kept in the domain stays there).</summary>
+    public List<VarianceLine> VarianceYear = new();
 }

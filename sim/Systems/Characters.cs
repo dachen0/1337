@@ -666,6 +666,9 @@ public sealed partial class Simulation
                             : $"{Describe(c)} has died{how} at the age of {age}.", royal);
         }
         if (realm >= 0) Succeed(realm, c);
+        // A ruler crowned in a second realm (a union) leaves both: each finds its own heir.
+        for (int k = 0; k < State.Countries.Count; k++)
+            if (State.Countries[k].Alive && State.Countries[k].Ruler == c.Id) Succeed(k, c);
         foreach (var country in State.Countries)
         {
             if (!country.Alive || country.Regent != c.Id) continue;
@@ -1088,6 +1091,7 @@ public sealed partial class Simulation
 
     List<(string Label, Dictionary<string, double> Mods)>?[] rulerMods = Array.Empty<List<(string, Dictionary<string, double>)>?>();
     int[] rulerModsVersion = Array.Empty<int>();
+    (double General, double Justice)[] rulerModsPi = Array.Empty<(double, double)>();
 
     /// <summary>Called from <c>CountryModSources</c>: the ruler's (or regent's) skills and traits, and any regency.</summary>
     void RulerModSources(int c, ref ModSum sum)
@@ -1106,9 +1110,13 @@ public sealed partial class Simulation
         {
             rulerMods = new List<(string, Dictionary<string, double>)>?[n];
             rulerModsVersion = new int[n];
+            rulerModsPi = new (double, double)[n];
         }
         var cached = rulerMods[c];
-        if (cached != null && rulerModsVersion[c] == rulerVersion) return cached;
+        // Also kept for the personalness it was made with: the depths it reads move in other systems too (the
+        // assembly's in Assemblies.cs), and a loaded game, whose cache starts empty, must see the same modifiers.
+        var pi = (Personalness(c), Personalness(c, PersonalFunction.Justice));
+        if (cached != null && rulerModsVersion[c] == rulerVersion && rulerModsPi[c] == pi) return cached;
         var list = new List<(string, Dictionary<string, double>)>();
         var country = State.Countries[c];
         var ruler = Ch(country.Ruler);
@@ -1130,6 +1138,7 @@ public sealed partial class Simulation
         }
         rulerMods[c] = list;
         rulerModsVersion[c] = rulerVersion;
+        rulerModsPi[c] = pi;
         return list;
     }
 

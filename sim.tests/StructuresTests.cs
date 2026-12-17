@@ -70,7 +70,8 @@ public class StructuresTests
     public void WhereRuleIsConstrainedARulersSkillBarelyMovesRevenue()
     {
         var sim = Simulation.NewGame(w.Data, 4);
-        int c = sim.State.Countries.Where(x => x.Alive && !x.Minority && sim.RealmStructureOf(x.Id).TaxConsent)
+        // A realm whose taxes need consent: with assemblies on (Assemblies.cs), one that has an assembly, whose depth is its own.
+        int c = sim.State.Countries.Where(x => x.Alive && !x.Minority && (sim.AssembliesOn ? sim.AssemblyOf(x.Id) != null : sim.RealmStructureOf(x.Id).TaxConsent))
             .OrderByDescending(x => sim.ProvincesOf(x.Id).Count).First().Id;
         var ruler = sim.RulerOf(c)!;
         ruler.Traits.Clear();
@@ -86,12 +87,14 @@ public class StructuresTests
 
         // π ≈ 0.1: an assembly that holds the purse and a deep administration.
         cs.Depth[(int)Institution.Assembly] = 0.85;
+        if (sim.AssemblyOf(c) is { } assembly) assembly.Depth = 0.85;
         cs.Depth[(int)Institution.Administration] = 0.4;
         Assert.InRange(sim.Personalness(c, PersonalFunction.Revenue), 0.08, 0.14);
         double constrained = Revenue(up) / Revenue(avg) - 1;
 
         // π = 1: a personal monarchy.
         for (int i = 0; i < cs.Depth.Length; i++) cs.Depth[i] = 0;
+        if (sim.AssemblyOf(c) is { } a0) a0.Depth = 0;
         Assert.Equal(1, sim.Personalness(c, PersonalFunction.Revenue), 6);
         double personal = Revenue(up) / Revenue(avg) - 1;
 

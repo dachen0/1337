@@ -145,7 +145,9 @@ public static class StructuresUi
             icells.Add(Ui.Text(Simulation.InstitutionName(i), 13));
             icells.Add(Ui.Text($"{Ui.Pct(d)}{(stage != null ? $" ({stage.Replace('_', ' ')})" : "")}", 13, null,
                 ub.Format($"{Simulation.InstitutionName(i)}: use this year", use, 2) +
-                $"\n\nDepth {Ui.Pct(d)} grows by {Ui.F(sim.Data.Structures.DepthGrowth * 100, 0)}% of the gap a year at full use and decays unused."));
+                (i == Institution.Assembly && sim.AssembliesOn
+                    ? $"\n\nDepth {Ui.Pct(d)}: the assembly's own, moved by its grants by who collects them (the assembly panel)."
+                    : $"\n\nDepth {Ui.Pct(d)} grows by {Ui.F(sim.Data.Structures.DepthGrowth * 100, 0)}% of the gap a year at full use and decays unused.")));
         }
         body.AddChild(ProvinceSections.Grid(2, icells.ToArray()));
     }

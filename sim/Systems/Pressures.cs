@@ -76,6 +76,13 @@ public sealed partial class Simulation
     /// <summary>For loyalty, war backing and claimants: a lord's squeeze (0..1): its real income below its slow mean.</summary>
     public double LordSqueeze(Lord l, Breakdown? b = null)
     {
+        if (WagesOn)
+        {
+            // The lords' rent trend (Wages.cs): income against its twenty-year average.
+            double sq = Squeeze(l.Id);
+            b?.Add($"Income {Breakdown.Num(LordIncomeTrend(l.Id) * 100, 0)}% of its twenty-year average (rents against wages)", sq);
+            return sq;
+        }
         var st = State.Structures;
         double mean = l.Id < st.LordIncomeMean.Count ? st.LordIncomeMean[l.Id] : 0;
         double avg = l.Id < st.LordIncomeAvg.Count ? st.LordIncomeAvg[l.Id] : 0;
@@ -326,12 +333,18 @@ public sealed partial class Simulation
         var st = State.Structures;
         var ps = State.Provinces[p];
         double ration = Math.Max(0, ps.Ration);
-        double want = Math.Clamp(1 - ration / STR.WantRatio, 0, 1);
+        // With wages (Wages.cs) want and lost hopes are read from the peasants' welfare ratio (1 = the bare-bones
+        // basket) and the standard they have come to expect; without, from rations (the interim measure).
+        bool wages = WagesOn;
+        double welfare = wages ? WelfareRatio(p) : 0;
+        double want = wages ? Math.Clamp(1 - welfare, 0, 1) : Math.Clamp(1 - ration / STR.WantRatio, 0, 1);
         int peasants = PeasantClass;
         double landless = peasants >= 0 ? Math.Clamp(Jobs(p).UnemployedShare(peasants), 0, 1) : 0;
         double dearth = Math.Clamp((ps.FoodPrice - 1) / STR.DearthSpan, 0, 1);
         double expected = !first && p < st.Expected.Length && st.Expected[p] > 0 ? st.Expected[p] : ration;
-        double frustration = expected > 0 ? Math.Clamp((expected - ration) / expected, 0, 1) : 0;
+        double living = ration;
+        if (wages && peasants >= 0) { expected = ExpectedWelfare(p); living = LivingStandard(p, peasants); }
+        double frustration = expected > 0 ? Math.Clamp((expected - living) / expected, 0, 1) : 0;
         double burden = 0, take = 0, mean = 0;
         if (b != null || !first)
         {
@@ -348,17 +361,17 @@ public sealed partial class Simulation
         double total = Combine(wx, parts);
         if (b != null)
         {
-            b.Add($"Want: {Breakdown.Num(ration, 2)} rations a head against {Breakdown.Num(STR.WantRatio, 1)} (interim: rations until wages give a welfare ratio)", parts[0]);
+            b.Add(wages ? $"Want: the peasants' welfare ratio {Breakdown.Num(welfare, 2)} (1 is the bare-bones basket)"
+                        : $"Want: {Breakdown.Num(ration, 2)} rations a head against {Breakdown.Num(STR.WantRatio, 1)} (wages off: rations)", parts[0]);
             b.Add($"Landless: {Breakdown.Num(landless * 100, 1)}% of peasants without work", parts[1]);
             b.Add($"Dear bread: food at {Breakdown.Num(ps.FoodPrice, 2)}× normal", parts[2]);
-            b.Add($"Hopes taken back: rations {Breakdown.Num(ration, 2)} against the {Breakdown.Num(expected, 2)} people are used to", parts[3]);
+            b.Add(wages ? $"Hopes taken back: living standard {Breakdown.Num(living, 2)} against the {Breakdown.Num(expected, 2)} the peasants have come to expect"
+                        : $"Hopes taken back: rations {Breakdown.Num(ration, 2)} against the {Breakdown.Num(expected, 2)} people are used to", parts[3]);
             b.Add($"Burden: lords and crown take {Breakdown.Num(take * 100, 1)}% of output against a usual {Breakdown.Num(mean * 100, 1)}%", parts[4]);
         }
         return total;
     }
 
-    int peasantClass = -2;
-    int PeasantClass => peasantClass == -2 ? peasantClass = Data.PopClasses.IndexOf("peasants") : peasantClass;
     int nobleClass = -2;
     int NobleClass => nobleClass == -2 ? nobleClass = Data.PopClasses.IndexOf("nobles") : nobleClass;
 

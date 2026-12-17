@@ -111,7 +111,10 @@ public sealed partial class Simulation
             BusinessCommand b => DoBusiness(b),
             SeaCommand sc => SeaOn ? DoSea(sc) : CommandResult.Fail("The sea is off (sea_enabled)"),
             RealmCommand r => DoRealm(r),
+            AssemblyCommand a => DoAssembly(a),
+            WagesCommand w => DoWages(w),
             SuccessionCommand s => DoSuccession(s),
+            CourtCommand c => DoCourt(c),
             _ => CommandResult.Fail("Unknown command"),
         };
     }
@@ -239,10 +242,12 @@ public sealed partial class Simulation
         if (o.Country == w.Attacker) w.LastOfferAttacker = State.Day;
         else if (o.Country == w.Defender) w.LastOfferDefender = State.Day;
         var counsel = CounselLog?.Offered(this, w, o.Country, receiver, terms); // the councillors' shadow advice (Counsel.cs): reads only
+        var mission = HearHolders(o.Country, receiver, w, terms); // court step 3 (Commitments.cs): the holders of the seats speak first; null when off
 
-        if (UsesBusiness(receiver, PeaceOfferKind.Key))
+        if (UsesBusiness(receiver, PeaceOfferKind.Key) || mission?.Held == true)
         {
-            // The offer waits for an answer as the realm's business (Business.cs): the player's inbox.
+            // The offer waits for an answer as the realm's business (Business.cs): the player's inbox; or (court step 3)
+            // its receiver waits for the grantor's court to answer the holders it referred.
             var offer = new PeaceOffer
             {
                 Id = State.NextOfferId++, WarId = w.Id, From = o.Country, To = receiver, Beneficiary = o.Beneficiary,
@@ -251,6 +256,8 @@ public sealed partial class Simulation
             State.Offers.Add(offer);
             DiplomacyVersion++;
             if (counsel != null) CounselLog!.Pending(counsel, offer.Id);
+            if (mission != null) mission.Offer = offer.Id;
+            if (mission?.Held == true) return CommandResult.Done(HeldText(mission)); // the receiver waits for the grantor's reply to its holders
             RaiseBusiness(PeaceOfferKind.Key, Actor.Country(o.Country), receiver, new[] { offer.Id, w.Id });
             return CommandResult.Done("Offer sent.");
         }
@@ -259,8 +266,10 @@ public sealed partial class Simulation
         if (accepted)
         {
             ApplyPeace(w, o.Country, receiver, terms);
+            CloseMission(mission, "settled by another clause"); // court step 3: conditions the signing left open lapse
             return CommandResult.Done($"{CountryName(receiver)} accepted the peace.");
         }
+        CloseMission(mission, "the peace was refused");
         if (IsPlayer(o.Country)) Post(MessageKind.Bad, $"{CountryName(receiver)} refused our peace offer. {reason}", o.Country);
         return CommandResult.Fail($"{CountryName(receiver)} refused. {reason}");
     }
@@ -276,6 +285,7 @@ public sealed partial class Simulation
         if (!r.Accept)
         {
             CounselLog?.Answered(this, offer.Id, false, "Refused");
+            OfferAnswered(offer.Id, false); // court step 3: the holders' conditions on this offer lapse
             Post(MessageKind.Info, $"{CountryName(r.Country)} refused {CountryName(offer.From)}'s peace offer.", r.Country, offer.From);
             BusinessAnsweredDirectly(r.Country, PeaceOfferKind.Key, offer.Id, accept: false);
             return CommandResult.Done("Refused.");
@@ -288,6 +298,7 @@ public sealed partial class Simulation
         BusinessAnsweredDirectly(r.Country, PeaceOfferKind.Key, offer.Id, accept: true);
         CounselLog?.Answered(this, offer.Id, true, "Accepted");
         ApplyPeace(w, offer.From, offer.To, t);
+        OfferAnswered(offer.Id, true);
         return CommandResult.Done("Peace signed.");
     }
 

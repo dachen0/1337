@@ -260,6 +260,8 @@ public static class StatsCollectors
         new SeaCollector(),
         new RealmCollector(),
         new StructuresCollector(),
+        new AssembliesCollector(),
+        new WagesCollector(),
         new SuccessionCollector(),
         new PerformanceCollector(),
     };

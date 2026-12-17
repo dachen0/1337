@@ -84,6 +84,44 @@ public class SuccessionTests
         Assert.Fail("no realm with an adult heir");
     }
 
+    /// <summary>
+    /// A provisional ruler who dies before the lords have met (plague years do this) starts a new succession: the
+    /// contest still open is overtaken, and the realm never has two open at once.
+    /// </summary>
+    [Fact]
+    public void AProvisionalRulerWhoDiesBeforeTheLordsMeetLeavesOneOpenContestAtMost()
+    {
+        // The first of a few worlds where a minor heir's succession is contested (see ContestSeeds).
+        int tried = 0;
+        foreach (ulong seed in ContestSeeds)
+            if ((tried = ProvisionalRulerDies(seed)) > 0) break;
+        Assert.True(tried > 0, "no contest opened for a minor heir");
+    }
+
+    int ProvisionalRulerDies(ulong seed)
+    {
+        var sim = NewSim(seed);
+        Run(sim, 10);
+        int tried = 0;
+        foreach (var c in Realms(sim))
+        {
+            var (heir, _) = sim.HeirOf(c.Id);
+            if (heir == null || heir.Female) continue;
+            var ruler = sim.RulerOf(c.Id)!;
+            heir.Birth = sim.State.Day - 6 * 365;
+            var line = sim.LineFrom(c.Id, ruler);
+            if (line.Law.Count == 0 || line.Law[0] != heir) continue;
+            if (!sim.Candidates(c.Id, ruler, heir, line).Any(x => x.C != heir && sim.IsAdult(x.C) && !x.C.Female)) continue;
+            sim.Kill(ruler, DeathCause.Natural);
+            if (!sim.State.Succession.Contests.Any(x => x.Realm == c.Id)) continue;
+            sim.Kill(sim.RulerOf(c.Id)!, DeathCause.Natural);
+            Assert.True(sim.State.Succession.Contests.Count(x => x.Realm == c.Id && x.Outcome == ContestOutcome.Open) <= 1);
+            Assert.True(sim.CheckInvariants().Count == 0, string.Join("; ", sim.CheckInvariants()));
+            tried++;
+        }
+        return tried;
+    }
+
     [Fact]
     public void AMinorHeirWithAnAdultKinsmanOpensAContestTheLordsDecide()
     {

@@ -124,10 +124,13 @@ public sealed partial class Simulation
         sim.InitHarvest();
         sim.InitSea(); // the sea (Sea.cs): ports' shipping; before the markets' warm-up, which reads it but moves no ship
         sim.InitMarkets(); // markets (Markets.cs): nothing unless markets_enabled
+        sim.InitAssemblies(); // assemblies (Assemblies.cs): nothing unless enabled
+        sim.InitWages(); // wages (Wages.cs): nothing unless wages_enabled
         // Settle satisfaction at its target and fill caches so the first month is not a jump.
         for (int p = 0; p < st.Provinces.Length; p++)
             foreach (var g in st.Provinces[p].Pops)
                 g.Satisfaction = sim.SatisfactionTarget(p, g);
+        sim.SettleWages(); // wages: the customary rent and what people expect, from the settled economy
         foreach (var c in st.Countries)
         {
             sim.UpdateCountryStats(c);
@@ -145,6 +148,7 @@ public sealed partial class Simulation
         sim.InitStructures(); // pressures and institutions (Pressures.cs, Institutions.cs), from the start's budgets and lords
         sim.AssessThreats();
         sim.StartChronicle();
+        if (sim.D.CourtCommitments) sim.StartCommitments(); // court step 3 (Commitments.cs)
         return sim;
     }
 
@@ -221,7 +225,10 @@ public sealed partial class Simulation
             case EventKind.BusinessDecides: OnBusinessDecides(e.A); break;
             case EventKind.LordThink: RunTimed("realm_lords", e.A, OnLordThink); break;
             case EventKind.GripRecompute: RunTimed("realm_crowns", e.A, OnRealmMonth); break;
+            case EventKind.AssemblyOpens: OnAssemblyOpens(e.A); break;
+            case EventKind.AssemblyDecides: OnAssemblyDecides(e.A); break;
             case EventKind.ContestDecides: OnContestDecides(e.A); break;
+            case EventKind.MissionLapses: OnMissionLapses(e.A); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }
@@ -232,7 +239,9 @@ public sealed partial class Simulation
         Run("markets", MonthlyMarkets); // before the harvest: food arriving this month is eaten this month
         Run("climate", MonthlyClimate); // the year's climate (Climate.cs), before the harvest rolls its weather
         Run("harvest", MonthlyHarvest);
+        Run("wages", MonthlyWages); // wages (Wages.cs): land factor, rents and serfdom (January), migration
         Run("monthly_population", MonthlyPopulation);
+        Run("assemblies", MonthlyAssemblies); // grants collected this month count in this month's income (Assemblies.cs)
         Run("monthly_economy", MonthlyEconomy);
         Run("finance", MonthlyFinance);
         if (SeaOn) Run("sea", MonthlySea); // the sea (Sea.cs): ports' shipping, piracy, galleys' pay

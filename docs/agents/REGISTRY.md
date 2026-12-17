@@ -58,24 +58,25 @@ Consequences recorded here so they are not forgotten:
 | Id | Kind | Task | Branch | Status |
 |---|---|---|---|---|
 | CT1 | implement | Court experiment, steps 1 and 2 (PLAN §12; `court.md`): claims separated from transfers; two councillors' advice on a peace offer as a shadow | `agent/court` | merged (52567ae) |
-| CT2 | implement | Court experiment, step 3 (`court.md` "Let the decision bind"): one negotiable condition (dues remitted for a named privilege confirmed), the envoy's mandate, the holder's assent, the settlement followed to its first collection; one decision function for AI, officers and previews | `agent/court` | running |
+| CT2 | implement | Court experiment, step 3 (`court.md` "Let the decision bind"): one negotiable condition (dues remitted for a named privilege confirmed), the envoy's mandate, the holder's assent, the settlement followed to its first collection; one decision function for AI, officers and previews | `agent/court` | merged (0eccaa7); step 4 (compare new decisions with old before retiring the shortcuts) is next, after structures merges |
+| LS1 | implement | Land and settlement, smallest useful first version (`settlement.md`; `population_diagnosis.md` §7 item 3): land in use that answers to people, abandonment and reclamation, food a head that rises with land a head | `agent/settlement` | running |
 | CQ1 | implement | Conquest prospects logged beside every war target, as a shadow (PLAN §12 item 5; `conquest.md`) | `agent/prospect` | merged (a48e474); stage 2 (the AI chooses by the prospect) waits for armies by source to merge |
 | PN1 | research + design | Persons: aptitude, knowledge by field, ties (PLAN §5.12) → `docs/research/persons_and_networks.md`, `docs/design/persons.md` | `agent/persons` | merged (0a97f5b); PLAN §5.12 rewritten to follow it |
 | PN2 | implement | Persons stages 0 and 1 (`persons.md` §11): career record, aptitude and knowledge in shadow; ties in shadow | `agent/persons-build` | running |
 | U2 | implement | HUD phase B (resumed; top bar overflow first) | `agent/hud` | merged (c12f568) |
 | FR1 | research + design | Frontiers: lines, marches and open country; posts and their accounts (PLAN §5.13) → `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` | `agent/frontiers` | merged (8bbe1c9); PLAN §5.13 rewritten to follow it |
 | FR2 | implement | Frontiers stage 0 (`frontiers.md` §12): a shadow of reach by channel, edge class and dispute exposure, checked against about thirty edges of 1337; a presence map mode | `agent/frontier-shadow` | merged (2b7ef9b); stage 1 (claims and ownerless land) is queued |
-| A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | running |
+| A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | merged (634bfa7) |
 | LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | merged (33dfef9) |
 | DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | running on Claude Opus 5 at the owner's decision (agent type `general-opus5`, `.claude/agents/general-opus5.md`, untracked and temporary; brief in `out/tmp/coord/disease2_brief.md`). The first attempt, on Opus 5.5, was stopped by the provider's safeguards within minutes; if this one is stopped too, the owner's fallback is Sonnet 5.5 |
-| AS1 | implement | Assemblies and consent (resumed after the reboot; first in the queue because finance and the prospect log both name the missing war grant as a cause) | `agent/assemblies` | running |
+| AS1 | implement | Assemblies and consent (resumed after the reboot; first in the queue because finance and the prospect log both name the missing war grant as a cause) | `agent/assemblies` | reported; merging `realism` again (wages landed first: ten conflicts) |
 | K1 | implement | Know-how: last merge with `realism` (resumed after the reboot; six conflicts), plus seams for persons (depth of practice by field), disease (quarantine as a practice) and frontiers (surveying) | `agent/technique` | running |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
 | C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | running |
 | B2 | implement | Armies by source (resumed) | `agent/armies` | running |
 
-**Queue, in order as slots free:** conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land; after court step 3), know-how's last merge (K1),
+**Queue, in order as slots free:** court step 4 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
 battles (B1), long-run harness (LR2), help (U3), modding (MD1), church (D1), towns (D2), assemblies (C3), money
 (N1), justice (J1), hordes (H1), risings (R1), earth stage 2 map (E4), the five stage-2 gazetteers and the inner
 Asia review (E3, GR5). Then, from the plan: court step 3 (a bounded mandate; a confirmed privilege survives
@@ -191,12 +192,40 @@ lane starts from `realism` after the previous one has merged. Shared files stay 
 
 ## Event kind ranges (`EventKind`)
 
-Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign; 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies; 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households; 1700–1799 the realm's business; 1800–1899 climate over time (if it needs any); 1900–1999 the state (offices and collection); 2000–2099 ventures; 2100–2199 bureaucracy; 2200–2299 woodland; 2300–2399 family (if it needs any); 2400–2499 other orders; 2500–2599 titles and unions and the far shores. 2600–2699 persons (PN2); 2700–2799 frontiers (claims, posts, boundary records). 2800–2899 court (commitments; CT2).
+Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign; 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies (church 1300–1329, towns 1330–1359, assemblies 1360–1389: AssemblyOpens 1360, AssemblyDecides 1361); 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households; 1700–1799 the realm's business; 1800–1899 climate over time (if it needs any); 1900–1999 the state (offices and collection); 2000–2099 ventures; 2100–2199 bureaucracy; 2200–2299 woodland; 2300–2399 family (if it needs any); 2400–2499 other orders; 2500–2599 titles and unions and the far shores. 2600–2699 persons (PN2); 2700–2799 frontiers (claims, posts, boundary records). 2800–2899 court (commitments; CT2).
 
 `SuccessionLaw` values: 0–2 exist (see `sim/State/Characters.cs`); 3 `Partible` (titles), 4 `Open` (contest among sons; hordes and households, succession wars), 5 `Seniority`, 6 `Lineage`, 7 next free.
 
 ## Merge log
 
+- **agent/court → realism (0eccaa7): 287 tests; court step 3, off by default (define `court_commitments`, mod
+  `court_on`).** With the switch off the state is unchanged (three-year hashes on seeds 2 and 7 equal the tree
+  before the merge). One negotiable condition (dues kept for a named privilege confirmed), the envoy's mandate, the
+  court's `holder_terms` business, settlement over the holder's head with unsecured dues, a confirmed privilege
+  that survives `ChangeLiege`, first collection recorded once; `PeaceDecision.WeighPeace` is now the only peace
+  weighing. Measured (`p1337 court`, 8 runs, 83 conditions): holders declined 16; envoys bound 22 and lacked
+  authority 45; courts confirmed 10 of 45; sovereigns settled over the holder's head in 50 of 82 transfers;
+  delivery 70–80% of the promise where nothing else changed; the treasurer's error on accepting fell from 6–14 to
+  0.3–1.7 a month once the plan for the men is an input. **Open, with owners:** the war rate of dues is charged
+  for up to 30 days after a peace (realm); a holder settled over his head has no answer (pay less, rise, leave:
+  court step 4 with risings); outsiders' assessments do not look at the holder's consent (court step 4);
+  `ProspectForecast.cs:639` shows the code name "ChangeLiege" to the player (prospect stage 2). **Coordinator's
+  test changes:** the commitments-off golden test pins with wages off; the queue test takes the first of six
+  seeds in which a holder speaks.
+- **agent/wages → realism (634bfa7): 275 tests; wages v2, ON by default, so every outcome moves.** Start hashes
+  `90CDCEFF9F37443B` (generated), `2B6C8C04560B20C7` (Earth); golden tests keep their values by switching wages
+  off. Four seeds, 100 years, on against off: output a head after the plague ×1.39 (0.98), real wage ×1.83, famine
+  after/before 0.39 (0.72); natural increase after the plague +3.3 to +5.5 per 1,000 (flat +2.4); serfdom 0.29 →
+  0.04 in 25 years. `docs/reviews/plausibility_after_wages.{md,json}` is the new baseline for wages-on runs.
+  **Out of range, with owners:** population trough 0.25 and growth after the plague (disease round two: recurrences
+  take 15–19 per 1,000 a decade; family; settlement); rent 0.47, lords' income 0.47, real wage at 10 years 1.69
+  (money: prices fall at once); non-farm workers, agriculture share, prices in a poor year (food a head is fixed
+  in the harvest model: harvests with settlement). **For disease round two:** read `LivingStandard(p, cls)`.
+  **Accessors for others** are listed in `wages.md` "As built"; settlement may write `LandKept`.
+  **Coordinator's fix in the same merge:** `Succession.OnSucceeded` opened a second contest for a realm when a
+  provisional ruler died before the lords met (found by `run --check`, seed 4, 1345); the overtaken contest now
+  closes; regression test in `SuccessionTests`. Also from the wages branch: `Characters.Kill` now runs succession
+  in every realm a dead ruler held.
 - **agent/frontier-shadow → realism (2b7ef9b): 264 tests; a shadow, start hashes unchanged.** CLI `frontiers`;
   presence map mode (Realm group); reach by channel and a province's edges in the Holders tab. Against 35 edges of
   1337 with sources: class agrees on 23 of 34 (customary 12 of 13, march 11 of 21); with "a commission would pay"

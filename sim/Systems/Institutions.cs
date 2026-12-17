@@ -77,6 +77,9 @@ public sealed partial class Simulation
     /// </summary>
     public double InstitutionDepth(int c, Institution i)
     {
+        // The assembly's practice is the assembly's own (Assemblies.cs: its depth moves by grants, weighted by who
+        // collects them); a realm without one (a household realm) has none.
+        if (i == Institution.Assembly && AssembliesOn) return AssemblyOf(c)?.Depth ?? 0;
         var cs = StructuresIfAny(c);
         if (cs != null && cs.Depth.Length > (int)i) return cs.Depth[(int)i];
         return StartingDepth(c, i);
@@ -132,6 +135,12 @@ public sealed partial class Simulation
             }
             case Institution.Assembly:
             {
+                if (AssembliesOn)
+                {
+                    // Kept by the assemblies (Assemblies.cs): sittings and grants of ten years, weighted by who collects.
+                    if (AssemblyOf(c) is not { } a) { b?.Note("This realm has no assembly"); return 0; }
+                    return AssemblyUse(a, b);
+                }
                 if (!RealmStructureOf(c).TaxConsent) { b?.Note("Taxes need no consent in this realm: no assembly is asked"); return 0; }
                 var cs = StructuresIfAny(c);
                 double asks = (cs?.ConsentAsks ?? 0) * 10;
@@ -200,6 +209,7 @@ public sealed partial class Simulation
         cs.ConsentAsks += (asked - cs.ConsentAsks) / 10;
         for (int i = 0; i < cs.Depth.Length; i++)
         {
+            if (i == (int)Institution.Assembly && AssembliesOn) { cs.Depth[i] = InstitutionDepth(c, Institution.Assembly); continue; } // theirs
             double u = InstitutionUse(c, (Institution)i);
             double d = cs.Depth[i];
             double decay = STR.DepthDecay.GetValueOrDefault(StructuresData.Institutions[i]);
@@ -220,7 +230,7 @@ public sealed partial class Simulation
     {
         if (c < 0 || c >= State.Countries.Count) return 1;
         double a = InstitutionDepth(c, Institution.Administration);
-        double asm = RealmStructureOf(c).TaxConsent ? InstitutionDepth(c, Institution.Assembly) : 0;
+        double asm = AssembliesOn || RealmStructureOf(c).TaxConsent ? InstitutionDepth(c, Institution.Assembly) : 0;
         double council = 0.5 * a;
         double constraint = Math.Max(asm, council);
         double pi = (1 - constraint) * (1 - 0.5 * a);

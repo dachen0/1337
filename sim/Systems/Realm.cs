@@ -532,6 +532,7 @@ public sealed partial class Simulation
         if (memory != 0) Remember(l, reason, memory);
         l.Privileges.Clear();
         l.Privileges.AddRange(RealmType(realm).Privileges);
+        KeepConfirmed(l, realm); // court step 3 (Commitments.cs): a privilege this crown confirmed to the lord survives the reset
         var house = HouseById(l.House);
         if (house != null)
         {

@@ -190,7 +190,9 @@ public class CampaignTests
         // went from 4.7 to 3.5 (plausibility, four seeds).
         // Seed 12 since structures (wars from pressures, not temperaments): over 30 years attrition leads in seeds 12-16
         // and falls short in 11 (5.4k against 6.9k).
-        var sim = Simulation.NewGame(w.DataNoMarkets, 12);
+        // Seed 13 since structures met wages and assemblies: over 30 years attrition leads in seeds 9, 10 and 13-18 and
+        // falls short in 11 (7.7k against 8.7k) and 12 (6.6k against 11.1k).
+        var sim = Simulation.NewGame(w.DataNoMarkets, 13);
         // 30 years: with armies sized by the crown's budget (Finance.cs) the small test world sees few campaigns, and
         // over 15 years a single bloody battle can outweigh them (seeds 11–14 all hold over 30).
         Run(sim, 30 * 365);

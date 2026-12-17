@@ -1,6 +1,6 @@
-# Court experiment: steps 1 and 2
+# Court experiment: steps 1 to 3
 
-Notes on the first two steps of [What can the crown promise?](court.md) ("First experiment and migration"): what was
+Notes on the first three steps of [What can the crown promise?](court.md) ("First experiment and migration"): what was
 built, what was measured, and what step 3 has to settle. Branch `agent/court`. Numbers are from 10-year runs from
 1 January 1337 unless stated otherwise.
 
@@ -214,3 +214,188 @@ A ten-year generated run with the ledger on takes 16 s; the ledger costs nothing
   unknown.
 
 EventKinds: none used. Saves: `DiplomacyState.ProvinceClaims` is new (null when unused); the ledger is not saved.
+
+## 3. Let the decision bind
+
+### What was built
+
+One negotiable condition, as court.md states it, and no general treaty language. Off by default
+(`court_commitments` in `data/common/defines/05_court.json`; the mod `court_on` turns it on; tools and tests call
+`Simulation.StartCommitments()`). Off, `GameState.Commitments` is null: nothing is saved or hashed and every path
+runs as before (`HashUnchangedWithCommitmentsOff`: seeds 2 and 7 at day 0 and day 1095 hash as on `realism` at
+97dc707, format version pinned).
+
+- **The condition** (`sim/Systems/Commitments.cs`, state in `sim/State/Commitments.cs`). When an offer of peace
+  asks for a lord's seat and the new crown's custom lacks a privilege he holds, he names the one the lords value
+  most (the highest loyalty in `00_privileges.json`, ties by its order) and offers to remit his dues to the new
+  crown if it is confirmed. A lord rebelled against or defected from the new crown is confiscated, not treated with.
+- **The holder can decline.** A lord loyal enough to stand by his crown against a revolt (`loyal_loyalty`, 10) does
+  not treat with its enemy.
+- **The envoy and his mandate.** The court that sends the offer sends an envoy: the man it names
+  (`InstructEnvoysCmd`), or the chancellor. His mandate is the court's standing instruction as it stood the day he
+  left (copied onto the mission): privileges reserved to the court, and the dues a month one peace may give up
+  (negative: no limit). With no instruction the court reserves the privileges outside its custom that cut dues or
+  compliance (exemption, immunity). Within the mandate he binds his crown; beyond it he refers the condition to his
+  court. A kinsman's message reaches him first (same house as the lord, or close kin of the lord's head); the others in
+  the order of the terms, which decides who is bound first under a limit. When the new crown is the one receiving
+  the offer, its court hears the holders itself.
+- **The court's answer.** One rule (`WeighHolder`), used by the AI court, by an officer it delegates to and by the
+  player's panel (the `holder_terms` business, the chancellor's office): if a debt payment falls due that the
+  treasury meets only with the holder's dues booked as promised, confirm; otherwise compare his dues with the
+  privilege (at his present compliance) against his dues under the custom. Unsecured dues are not booked: nobody
+  promised them. An AI court answers on arrival; the player's court answers in the business panel, and the
+  receiving court waits for that reply before it answers the offer (`Mission.Held`; then `RespondPeaceCmd`, as any
+  answer). Unanswered by the time the offer lapses, the condition is refused.
+- **The signing** (`SettleHolders`, the first line of `ApplyPeace`). A bound condition is settled: the title passes
+  with the holder's assent and the promise is recorded (his dues at full compliance; `Promised`). Any other holder
+  of a seat that moves (declined, refused, never answered) is settled over his head: the title passes, the record
+  says his dues are unsecured (`Promised` 0). A bound condition whose holder died or whose seat already moved is void.
+- **What binds.** `ChangeLiege` resets privileges to the new custom and then keeps a privilege that the crown he
+  comes under confirmed to him (`KeepConfirmed`). Under any other crown the normal reset applies. A crown that revokes
+  the privilege later records the confirmation as broken (`DoRevokePrivilege` → `PrivilegeRevoked`).
+- **The first collection** (`CollectCommitments`, after the monthly accounts). At the first accounts after the
+  signing each settled record is checked again: the holder alive, the seat held by the crown, the lord in its realm;
+  else void. Then what his lands yielded the crown that month (`CrownRevenue`) is recorded against the promise and the
+  forecast; a shortfall against the promise is recorded once, the variance by cause once (`ExplainVariance`, against
+  the forecast terms kept on the record). The record moves to the closed list, so it is collected once, and is the
+  same after a save and load.
+- **Saved.** `CommitmentState`: open and closed records in id order, mandates in country order, missions, counters.
+  Read by id (`CommitmentById`) and by party (`CommitmentsOf(Actor)`: a lord or a country), for ties that remember
+  promises kept and broken. `CheckInvariants` checks the order and the references.
+- **One decision function.** `WeighPeace` (`sim/Systems/PeaceDecision.cs`) is the one weighing of a peace offer:
+  `EvaluatePeace` (the AI's direct answer), `PeaceOfferKind.Interest` and `ChooseForAi` (the queue, officers, the
+  panel) call it, so the panel no longer repeats `EvaluatePeace` (`OneWeighingForEveryAnswer`). The holder's
+  condition has its own (`WeighHolder`), used the same way.
+
+**Findings of step 2 addressed.**
+
+- **Treasurer: the court's plan for its men** is now an input, shown as a row of its own ("Our men (the court's
+  plan)") with the plan for each course in its source: when the course ends the realm's last war, the smallest army
+  is paid off at each monthly review while more than a quarter above what the peace budget carries remain
+  (`Finance.AiShouldDisband`; `ArmyTarget(c, atWar: false)`); fighting on keeps the men. Not tuned: the error is
+  reported by course, with and without the plan (`p1337 counsel`, `p1337 court`).
+- **Chancellor:** the domain forecast says "If kept in the domain: the crown may grant it to a lord later (not
+  forecast)", and the ledger records, a year on, the recipient's gold a month less the forecast by cause. The
+  regranting itself is settlement's (`docs/design/conquest.md`).
+- **Counsel text:** plain words instead of `SyncHoldings`, `Finance.GarrisonCost`, `Diplomacy.ApplyPeace` and
+  `Relations.PayTributes`; the breakdowns kept. In the panel the two councillors stand side by side
+  (`Widgets.Opinions`), with their figures below and what the holders asked.
+
+**Sources** (what happened when a place changed hands on terms; the texts are summarised in the code's header):
+
+- Brabant: the towns had the incoming dukes confirm their privileges in one charter (the Joyous Entry, 3 January
+  1356), voided by the sovereigns over their heads at Maastricht in 1357; from 1406 each new duke had to grant one.
+  Van Uytven and Blockmans, "Constitutions and their application in the Netherlands during the Middle Ages", *RBPH*
+  47 (1969), 399–424, pp. 406–410 (https://hdl.handle.net/1887/1952). In 1372 the towns paid towards the duke's ransom
+  for the charters' enforcement (p. 408).
+- Normandy: Falaise 1418 and Rouen 1419 kept their earlier privileges on surrender to Henry V (Wylie and Waugh, *The
+  Reign of Henry the Fifth* III, 1929, pp. 72, 140); Rouen 1449 and the towns of 1449–53 on surrender to Charles VII
+  (Beaucourt, *Histoire de Charles VII* V, pp. 45, 334).
+- Bordeaux: the treaty of 12 June 1451 kept its privileges and exempted it from taxes; in 1452 the council held that
+  the king could not exempt it and the town rose; the pardon of 1453 kept the privileges "jusqu'à son bon plaisir"
+  (Beaucourt V, pp. 50, 261–263, 283–284; VI, p. 377). A confirmation the crown later does not honour is the record's
+  "broken".
+- The Foix vassals swore to Charles VII in 1451 for pensions and their lordships; the captal de Buch's request was
+  refused and the house's heads left rather than swear (A. Green, PhD thesis, Durham 2023, pp. 66–68,
+  https://etheses.durham.ac.uk/id/eprint/15421/): a court that refuses, a holder who will not treat.
+- Galata, 1 June 1453: persons, property and churches kept on submission (Güngör, PhD thesis, SOAS 2022, pp. 35–39,
+  https://eprints.soas.ac.uk/36500); such grants were renewed with each new ruler (p. 30).
+- Not found: a source for an envoy bound by his written instructions in a peace of this period. The mandate is a
+  game rule; `docs/research/rule_and_information.md` A7 notes plenipotentiary powers (the Black Prince, 1355) and
+  broad instructions (Grosmont).
+
+Nothing is calibrated in this step: the loyalty threshold is the realm's existing one, the privileges and their
+weights are the existing data, and the money is the realm's own accounts.
+
+### Measurements
+
+`p1337 court --years 10` (commitments on; every court AI; no court instructs its envoys, so each uses the default
+mandate). "Promised" is the holder's dues at full compliance; "expected" the forecast at his compliance on the day.
+
+| World, seed | Conditions heard | Declined | Envoy bound | Referred: confirmed / refused | Signed with assent / over his head | First collections (void) | Secured: delivered / promised / expected | Unsecured: delivered / expected under the custom |
+|---|---:|---:|---:|---|---|---|---|---|
+| Generated 1 | 21 | 7 | 0 | 1 / 13 | 1 / 20 | 21 (0) | 0.1 / 0.2 / 0.1 | 3.6 / 3.0 |
+| Generated 2 | 9 | 2 | 1 | 0 / 6 | 1 / 7 | 8 (0) | 0.4 / 0.5 / 0.4 | 1.0 / 0.8 |
+| Generated 3 | 8 | 1 | 4 | 0 / 3 | 4 / 4 | 8 (0) | 1.2 / 1.5 / 1.1 | 0.9 / 0.4 |
+| Generated 4 | 16 | 2 | 5 | 4 / 5 | 9 / 7 | 16 (0) | 2.7 / 2.0 / 1.5 | 1.4 / 0.8 |
+| Generated 5 | 6 | 2 | 3 | 1 / 0 | 4 / 2 | 6 (0) | 1.3 / 1.1 / 0.8 | 0.9 / 0.8 |
+| Earth 1 | 10 | 2 | 3 | 1 / 4 | 4 / 6 | 10 (0) | 2.1 / 3.0 / 2.1 | 1.2 / 0.9 |
+| Earth 2 | 7 | 0 | 5 | 1 / 1 | 6 / 1 | 7 (0) | 7.1 / 4.8 / 3.5 | 0.1 / 0.1 |
+| Earth 3 | 6 | 0 | 1 | 2 / 3 | 3 / 3 | 6 (0) | 4.2 / 3.3 / 2.4 | 0.6 / 0.6 |
+
+Gold a month, summed over the first collections. Every referral was an envoy without authority (no court offered to
+give up a seat: every offer that moved one was a demand, so the new crown always had an envoy there). No court's answer lapsed, no receiver waited (no
+player), no condition was void, no confirmation was broken. Privileges named: exemption 44, high justice 27,
+immunity 9, retainers 2 (82 records; the 83rd, lapsed, is pruned after a year).
+
+Treasurer, cash at the horizon less the forecast, a month (median), on the course taken:
+
+| World, seed | Accepting: with the plan for the men / without | Fighting on (the plan keeps the men) |
+|---|---|---|
+| Generated 1 | 1.72 / 8.33 | 6.00 |
+| Generated 2 | 0.33 / 6.38 | 0.89 |
+| Generated 3 | 0.54 / 7.50 | 9.54 |
+| Generated 4 | 0.58 / 7.33 | 2.51 |
+| Generated 5 | 0.30 / 6.47 | 3.58 |
+| Earth 1 | 0.94 / 13.66 | 18.28 |
+| Earth 2 | 0.54 / 9.29 | 8.04 |
+| Earth 3 | 1.71 / 10.58 | 7.90 |
+
+Chancellor, a year on (`p1337 counsel`, commitments off), the recipient's gold a month less the forecast, by cause:
+generated 1: granted to a lord −11.20 (31 provinces), output −0.51, grip −0.41, compliance +0.13; earth 1: granted to
+a lord −10.96 (13), lost again −2.32 (5), output +9.46 (45), dues +0.35.
+
+Outsiders (the giver's allies and guarantors, claimants of the seat, neighbours of the seat), a year after the
+signing: of 72 followed, one went to war with the new crown (generated 1, over the holder's head); two allied with
+the giver (both over the holder's head); none guaranteed it. Their threat assessment of the new crown (`Diplomacy.Fears`) rose for nearly all of
+them, from a mean of 0–20 to 3–32, secured or not; every other realm's rose too, from about 1 to 1–2.
+
+A ten-year generated run with commitments on takes about the same time as without (19 s with `--check`).
+
+### What the measurements say
+
+1. **Most holders were settled over their heads when the court reserved its fiscal privileges.** The default
+   mandate reserves exemption and immunity; those were 53 of the 82 named, so envoys bound (22 times) only on high
+   justice and retainers. Courts confirmed 10 of 45 referrals: when a payment fell due that only the holder's promised
+   dues would meet (the cash test), or when the privilege cost the crown nothing on balance (immunity: less
+   compliance, more grip); otherwise the exemption halves his dues and the court refuses. Over the holder's head: 50
+   of 82 transfers (95% in generated 1, 14% in earth 2).
+2. **Promises are kept at the holder's compliance.** Where nothing else changed (generated 1–3, earth 1) the first
+   collection came to 70–80% of the promise and 101–107% of the forecast: a lord pays his dues at his compliance, so
+   the promise of full dues falls short by about a fifth, recorded once.
+3. **The war rate outlasts the war.** Where delivery exceeded the promise (generated 4 and 5, earth 2 and 3), the
+   cause is the war rate of dues, still levied after the peace until the realm's monthly review (`OnRealmMonth` →
+   `UpdateWarRate`, up to 30 days): +3.79 a month in earth 2 alone. No variance at first collection came from the
+   dues the lords owe under their privileges: the confirmations held through the change of liege.
+4. **Unsecured dues were not lost.** Without a confirmation the holder pays under the custom, which for an
+   exemption is twice the confirmed dues; nothing in the realm yet makes a lord settled over his head pay less, rise or
+   leave. Bordeaux 1452 says that should change; it is a later step's.
+5. **Outsiders do not see the bargain.** Their threat assessment of the new crown rose about as much whether the
+   holder assented or not, and rose for realms that were not affected as well; nothing in their decisions reads the
+   holder's assent. That is the shortcut step 4 replaces.
+6. **The plan for the men is most of the treasurer's error on accepting.** With it, the median error a month on
+   accepting fell from 6–14 to 0.3–1.7. On fighting on it is unchanged (1–18): refusing one offer does not mean
+   fighting to the horizon (another peace often follows), and at war the AI cuts spending in ways the plan "keep the
+   men" does not know.
+7. **The chancellor's error a year on is the crown's own grants.** "Granted to a lord" is −11 gold a month in both
+   worlds, the largest cause by far; next is output recovering (earth) or falling (generated).
+
+### Pinned hashes
+
+Off (the default), no pinned hash moves: `MarketsTests` (58D8BE64CD490D7B, 31ACCD28D6E64F4A), `ClimateChangeTests`
+(C5498B69420B7602, 2B2DC7E11904244B) and the four of `HashUnchangedWithCommitmentsOff`. On, every pinned hash moves
+from day 0, because the empty commitment record is part of the state; with commitments on, seeds 2 and 7 hash
+DB5A7141EC669E15 and 848A082E51ECE9EE (seed 2, day 0 and day 1095), 41FD3AED13E864F2 and 37F63DD762C3A712 (seed 7),
+though no holder spoke in those three years.
+
+EventKinds: 2800 `MissionLapses` (of the court's 2800–2899). Saves: `GameState.Commitments` is new and null when
+off; `SaveGame.FormatVersion` unchanged.
+
+### What step 4 needs
+
+- Outsiders who read the bargain: the claimant and a guarantor (court.md step 4) should see whether the holder
+  assented, which the record now says (`CommitmentsOf`, `Stage`, `Promised`).
+- A holder settled over his head should be able to answer it (pay less, rise, leave): today he pays under the
+  custom; persons' ties can take "promises kept and broken" from the record.
+- The war rate's lag after a peace (up to 30 days) belongs to the realm's monthly review, not to the forecast.
+- A second use of a binding promise (a payment, a truce clause) before any general treaty language.
