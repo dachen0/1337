@@ -201,6 +201,11 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **PLAN §5.15, "Later: war on the things output is made of" (owner's direction of 16 December, for future
+  work).** Foraging, the chevauchée, the sack of a town (ordered, or by troops a commander cannot hold) and works
+  cut in war act on named stocks, and the province's single devastation number goes. Not to be started until
+  land, works, stores, herds and wealth exist as stocks and are right; armies by source already leaves its
+  takings as named flows.
 - **PLAN §5.15 added (08ffbf2), owner's direction of 16 December: what output is made of.** One production
   function for each line of work with named arguments (land, water and season, soil, works as capital with owners
   and upkeep, hands from the age and sex structure, draught and tools, technique, what the cultivator keeps,
