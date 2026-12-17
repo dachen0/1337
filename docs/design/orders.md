@@ -730,7 +730,12 @@ the start hashes and main's reference runs are unchanged: 25 years seed 4 36771E
   and lineage, secure 32.1% (18), contested 25.5% (5). Lineage gives the contested row a sample on Earth (5 rings, in
   the 20–60% band); the secure row stays below 70–100%: subjects refuse at openings and tribute lapses after a year in
   arrears, and the battle clause does not change that (its N factor is one input to pull, and a new ruler's ties were
-  renewed at 1 already when half his people renewed). HARNESS-TBD
+  renewed at 1 already when half his people renewed). The harness, four seeds of 100 generated years: with item 2,
+  `ties.punished` 52.4% (ok; no sample under item 1's rules), `ties.after_founder_secure` 49.0% (14 rings) against
+  57.9% (15) under item 1's rules, `ties.after_founder` 33.3% (one ring in the note) against 66.7%, `ties.due_share`
+  8.1% against 10.0%. Refusal at openings costs rings: a secure heir keeps less, because his subjects now weigh at
+  every opening in his reign; the row stays low for the reasons item 1 gave, and lineage does not reach the generated
+  world.
 - **Lineage.** Stage-1 Earth, 45 years with ties: 47 realms at the start (73 with the risings' countries that took the
   rule), 106 successions, 70 chosen in the lineage, 29 by nearest kin (no eligible grown man), 3 contested (5% of the
   59 in realms with lords, against 50–90%), mean reign 14.8 years (against 5–12). Globe, 5 years: 360 realms at the
