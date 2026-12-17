@@ -213,40 +213,60 @@ unchanged, and the stream writer's file is byte for byte the old one.
 
 ### After: side by side with `main`
 
-**The globe's seconds per simulated year on the final merged tree.** `main` moved once more before the report
-(a1d1095: the whole Earth rebuilt from fourteen gazetteers, 18,496 provinces, 2,194 countries, 46,000 characters).
-`main` at a1d1095 against this branch merged with it, every reference run at once, side by side (load average about
-40):
+**The globe's seconds per simulated year on the final merged tree.** `main` moved twice more before the report:
+a1d1095 rebuilt the whole Earth from fourteen gazetteers (18,496 provinces, 2,194 countries, 46,000 characters), and
+56b988e made the muster scan daily (the third review's finding 1), which moved the long runs' hashes. `main` at
+56b988e against this branch merged with it, every reference run at once, side by side (load average 25 to 50):
 
-| | `main` a1d1095 | after | |
+| | `main` 56b988e | after | |
 |---|---:|---:|---:|
-| **Globe, 5 years, seed 1** (profiler) | **213.6 s: 42.7 s a year** | **108.7 s: 21.7 s a year** | **1.97×** |
-| **Globe, 5 years, seed 2** | **207.6 s: 41.5 s a year** | **103.9 s: 20.8 s a year** | **2.00×** |
-| &nbsp;&nbsp;the AI (s a year) | 22.1 | 7.9 | 2.8× |
-| &nbsp;&nbsp;of which quarantine (the ports' sailings), sea strategy, wages, founding (untimed on `main`) | 7.9 | 0.7 | |
-| &nbsp;&nbsp;events (lords, crowns, birthdays) | 3.9 | 2.8 | |
-| &nbsp;&nbsp;campaigning | 2.6 | 1.4 | |
-| &nbsp;&nbsp;succession's month | 2.1 | 0.18 | |
-| &nbsp;&nbsp;the yearly structures | 1.8 | 0.8 | |
-| &nbsp;&nbsp;disease | 0.9 | 0.4 | |
-| &nbsp;&nbsp;markets, wages, economy, population, harvest (others' monthly passes) | 4.5 | 4.1 | |
-| &nbsp;&nbsp;new game set up | 67.7 s | 32.6 s | 2.08× |
-| &nbsp;&nbsp;allocated a year; gen-2 collections in 5 years | 6.85 GB; 77 | 4.29 GB; 32 | |
-| Earth, 12 years, seed 2 | 76.8 s | 66.1 s | 1.16× |
-| Generated, 25 years, seed 4 | 70.5 s | 62.2 s | 1.13× |
-| Generated, 100 years, seed 1 | 287.5 s | 253.7 s | 1.13× |
+| **Globe, 5 years, seed 1** (profiler) | **267.2 s: 53.4 s a year** | **109.9 s: 22.0 s a year** | **2.43×** |
+| **Globe, 5 years, seed 2** | **267.4 s: 53.5 s a year** | **106.4 s: 21.3 s a year** | **2.51×** |
+| &nbsp;&nbsp;the AI (s a year) | 27.3 | 8.0 | 3.4× |
+| &nbsp;&nbsp;of which quarantine (the ports' sailings), sea strategy, wages, founding (untimed on `main`) | 10.6 | 0.6 | |
+| &nbsp;&nbsp;of which diplomacy / war / armies' orders | 4.0 / 3.8 / 4.3 | 1.4 / 1.5 / 2.0 | |
+| &nbsp;&nbsp;events (lords, crowns, birthdays) | 5.1 | 2.8 | |
+| &nbsp;&nbsp;campaigning | 3.4 | 1.4 | |
+| &nbsp;&nbsp;succession's month | 2.7 | 0.18 | |
+| &nbsp;&nbsp;the yearly structures | 1.9 | 0.6 | |
+| &nbsp;&nbsp;disease | 1.3 | 0.5 | |
+| &nbsp;&nbsp;markets, wages, economy, population, harvest (others' monthly passes) | 5.5 | 4.3 | |
+| &nbsp;&nbsp;new game set up | 75.4 s | 34.9 s | 2.16× |
+| &nbsp;&nbsp;allocated a year; gen-2 collections in 5 years | 6.85 GB; 74 | 4.27 GB; 34 | |
+| Earth, 12 years, seed 2 | 81.9 s | 70.1 s | 1.17× |
+| Generated, 25 years, seed 4 | 72.4 s | 66.0 s | 1.10× |
+| Generated, 100 years, seed 1 | 353.6 s | 333.1 s | 1.06× |
 
-The hashes on this tree, `main`'s and the merged branch's alike: globe seed 1 `F5A9824D5C80D78A`, seed 2
-`E8FDEE18D866D262`; generated 25 years `07C625D9AD814890`, 100 years `25C14F33ECE65A14`; Earth `964AE8B8C71514A5`;
-the new games at seed 1 `042F3ECF…`, `B3D69BB5…`, `B5B56ECB…`; `validate`'s start hashes generated
-`A4E1F8BC5A5590F5`, Earth `98B835A33139289D`, globe `3856DBFD42698489`.
+The hashes on this tree, `main`'s and the merged branch's alike: globe seed 1 `B72606B69C15CCC3`, seed 2
+`6F5276577E3CE342`; generated 25 years `59EB212A1931A506`, 100 years `19655A3CE2631C16`; Earth 12 years
+`D0E2FFDB7D444BB4`; the new games at seed 1 `042F3ECF…`, `B3D69BB5…`, `B5B56ECB…`; `validate`'s start hashes
+generated `A4E1F8BC5A5590F5`, Earth `98B835A33139289D`, globe `3856DBFD42698489`. At a1d1095 (before the muster fix)
+the same comparison gave the globe 42.7 → 21.7 s a year (1.97×) and 41.5 → 20.8 (2.00×), every hash equal to
+`main`'s too.
 
-With `--check` on this tree the globe's five years end on the same hash, every monthly check clean; the checks took
-27.5 s of the 266 s (a heavily loaded half hour: load average 50).
+**Saved and loaded at many points, run on in lockstep** (the third review's method, its harness pointed at this
+branch: each save loaded and stepped beside the game that was not saved, the state hashes compared every day):
+- the generated world (the "fictional" world of the review, with geography), seeds 1 and 2, switches as shipped and
+  with court, ledger, production's crops, the known world and wealth W1 all on: saves on days 1, 30, 59, 95, 200,
+  365, 400, 550, 731 and 1000, each run 200 days beside the game: no divergence (4 runs, 40 saves);
+- Earth, seeds 1 and 2, saves on days 1, 59, 200, 365, 500 and 731, 120 days each: no divergence;
+- the globe, seed 1, saves on days 2, 45 and 200, 60 days each (hashes every tenth day): no divergence.
 
-The rest of this section was measured on the tree before that merge (`main` c069018, 15,700 provinces).
+Findings 1 to 3 of the third review are caches or memories a save does not carry. This branch's caches were checked
+against the same pattern: each is derived from saved state only and rebuilt from it after a load, and each is keyed
+on, or told of, every write to what it reads. The rulers' and regents' index: all eleven writes of `Country.Ruler`
+and `Country.Regent` on the merged tree are followed by `RulersChanged()`, and it rebuilds when the countries
+change. The living by country and by house: the only writes of a character's country (creation, a move, an
+annexation, a captain taken in) call `CharacterCountrySet`, and a house is set only at creation. Armies by owner:
+`State.Armies` changes only in `AddArmy`, `RemoveArmy` and `RemoveDeadArmies`, which bump the version, and an army's
+owner is never written after creation. The sea-flow index: keyed on `FlowsVersion` (bumped where the month's flows are
+cleared), the flow list's identity and length and the market network's links, so a harbour that re-forms the network
+in mid-month (finding 2's case) rebuilds it. None gates an action on an unsaved counter (finding 1's case). The
+muster scan of finding 1 was not touched here.
 
-**The globe, five years with the invariant checks, on the tree before the last merge** (`main` c069018 against this branch at its last
+The rest of this section was measured on the tree before those merges (`main` c069018, 15,700 provinces).
+
+**The globe, five years with the invariant checks, on the tree before the last merges** (`main` c069018 against this branch at its last
 commit, run side by side at a load average of about 20, while the test suite ran; profiler on):
 
 | | `main` | after | |
@@ -459,12 +479,14 @@ makes it one step per loan, the same sums in the same order. Measured after it, 
 more than off (31.7 against 25.2), of which the AI's asks for credit are still the largest part (`CreditOffers` builds
 every bank's offer with its name, for a sum: the `texts: false` path under "Measured, and left").
 
-### Checks before the report (on the tree merged with `main` a1d1095)
+### Checks before the report (on the tree merged with `main` 56b988e)
 
-The CLI in Release and the game (`dotnet build game/Project1337.csproj`) build without errors (the game's five
-warnings are in others' files); `P1337_SLOW=1 dotnet test sim.tests -c Release`: 498 passed, 1 skipped (the attrition
-test skipped on `main` too), the new `GlobeSaveAndLoadContinuesIdentically` among them; `validate` on the generated
-world, Earth and the globe clean, with the start hashes above; the globe's five years with `--check` clean.
+The CLI in Release and the game (`dotnet build game/Project1337.csproj`) build without errors (the game's warnings
+are in others' files); `P1337_SLOW=1 dotnet test sim.tests -c Release`: 518 passed, 3 skipped (the attrition test and
+the third review's two open findings, skipped on `main` too), the new `GlobeSaveAndLoadContinuesIdentically` among
+them; `validate` on the generated world, Earth and the globe clean, with the start hashes above; the globe's five
+years with `--check`: the same hash as without (`B72606B69C15CCC3`), every monthly check clean, the checks 21.8 s of
+187 s.
 
 ## 3. The thin peoples as polities: what each decides, and at what cost (a proposal, nothing built)
 
