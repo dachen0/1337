@@ -753,7 +753,7 @@ Each stage is behind its own switch (`common/defines`), off until its tests pass
 | orders and news | `CourierDays`, `Known`, couriers, envoys | the known graph for the search; far news only by packets |
 | markets | prices, stocks, links | standing routes as links; ventures as buyers and sellers |
 | the map | regions, sea zones, `sea_climate.json`, islands | §9.4's list |
-| disease | the `SeaDeaths` rate (its to give) | arrival records (§6.6); `SailedLinks(port)`: the ports a port's ships actually sail to (its markets' links, its communities' routes, standing routes). Disease's ship spread today reads static `PortLinks` (every coast within `max_voyage_days` over open sea, `Disease.cs`), so on the globe a ship from Lisbon reaches the Caribbean before anyone has sailed there; whether to read `SailedLinks` instead is the disease design's choice |
+| disease | the `SeaDeaths` rate (its to give) | arrival records (§6.6); `SailedLinks(port)`: the ports a port's ships actually sail to (its markets' links, its communities' routes, standing routes). Disease's ship spread today reads static `PortLinks` (every coast within `max_voyage_days`, 40 days at 60 km a day, over open sea, `Disease.cs`), so on the globe an outbreak in the Azores can seed Newfoundland, and Greenland Labrador, by crossings nobody sails; whether to read `SailedLinks` instead is the disease design's choice |
 | production | farming systems | crops carried by settlers as practices |
 | diplomacy, orders | treaties and ties only between courts that know each other | report on meeting |
 | business, structures | the `venture_offer` kind; objections | proposals with reasons |
