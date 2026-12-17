@@ -97,5 +97,9 @@
   "production_hands": true,
   // [calc l] a tenth of the gap a year (half-life about 7 years): England's day wages and land use moved over the
   // decade after 1349 and the next (Clark 2007; Munro; Broadberry et al. 2015 T1: arable 11.5 M acres 1300 → 9.4 1400 → 7.6 1450)
-  "production_hands_drag": 0.1
+  "production_hands_drag": 0.1,
+  // [calc l] wool's share of the grass's earnings for the split (the rest meat and milk, at grain's price): England c.
+  // 1300 exported 35–40,000 sacks (some £250,000 at £6–8 a sack) and wove more at home, against a pastoral output near
+  // half of a farm output of some £4–5 M (Broadberry et al. 2010 T9 [R] for the pastoral share; the sacks and values [N])
+  "production_grass_wool_share": 0.25
 }
