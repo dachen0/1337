@@ -76,6 +76,9 @@ public sealed partial class Simulation
         Array.Fill(w.LandFactor, 1.0);
         Array.Fill(w.LandKept, 1.0);
         Array.Fill(w.BoundYear, -1);
+        // Matches made before wages existed (the harvest's and the markets' set-up) used jobs v1's fill; a fresh game must
+        // equal one loaded from its save, whose caches are all made with wages on.
+        jobCache = null;
         for (int p = 0; p < n; p++)
         {
             if (Map.Provinces[p].Sea) continue;
