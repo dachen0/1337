@@ -159,6 +159,8 @@ public sealed class FrontierResult
     public int StraitPairs, WastePairs;
     public double OrdinaryDays;
     public FrontierRules Rules = new();
+    /// <summary>The snapshot this was computed from (its sources name what each reach comes from).</summary>
+    public FrontierInput Input = new();
     /// <summary>Edges of each province, for the UI.</summary>
     public List<int>[] EdgesOf = Array.Empty<List<int>>();
 
@@ -195,7 +197,7 @@ public static class Frontier
     public static FrontierResult Compute(FrontierInput x, FrontierRules? rules = null)
     {
         var r = rules ?? new FrontierRules();
-        var res = new FrontierResult(x.Count) { Rules = r, OrdinaryDays = r.OrdinaryKm / Math.Max(1e-9, x.KmPerDay) };
+        var res = new FrontierResult(x.Count) { Rules = r, Input = x, OrdinaryDays = r.OrdinaryKm / Math.Max(1e-9, x.KmPerDay) };
         Reach(x, res);
         Classify(x, r, res);
         Commission(x, r, res);
@@ -441,7 +443,6 @@ public sealed partial class Simulation
 {
     double[][]? frontierBorderKm;
     FrontierResult? frontierCache;
-    FrontierInput? frontierInputCache;
     (int, int, int) frontierKey = (-1, -1, -1);
 
     /// <summary>The shadow for the current state, recomputed when ownership, holdings or the month's economy change.</summary>
@@ -451,13 +452,10 @@ public sealed partial class Simulation
         if (frontierCache != null && frontierKey == key) return frontierCache;
         var input = FrontierInput();
         frontierCache = Frontier.Compute(input);
-        frontierInputCache = input;
         frontierKey = key;
         return frontierCache;
     }
 
-    /// <summary>The snapshot the last <see cref="Frontiers"/> was computed from.</summary>
-    public FrontierInput FrontiersInput() { Frontiers(); return frontierInputCache!; }
 
     /// <summary>Length of the shared border of each province with each of its <see cref="Sim.Map.ProvinceDef.Neighbors"/>,
     /// in km: 4-connected pixel edges × π/4 (the mean overcount of a randomly oriented line) × km per pixel. Straits: 0.</summary>
@@ -620,7 +618,7 @@ public sealed partial class Simulation
         var b = new Breakdown();
         int o = State.Provinces[p].Owner;
         double d = f.DaysOf(c, p);
-        var x = FrontiersInput();
+        var x = f.Input;
         if (o < 0) { b.Note("No owner: no channel of any realm reaches here."); return b; }
         int si = f.Source[(int)c][p];
         if (si < 0 || !double.IsFinite(d))
@@ -671,7 +669,7 @@ public sealed partial class Simulation
 
     IEnumerable<string> ReachedBy(FrontierResult f, int p)
     {
-        var x = FrontiersInput();
+        var x = f.Input;
         foreach (var c in Enum.GetValues<ReachChannel>())
             if (f.DaysOf(c, p) <= f.CapOf(c, x.MaxDays)) yield return $"{ChannelName(c).ToLowerInvariant()} ({Breakdown.Num(f.DaysOf(c, p), 1)} d)";
     }

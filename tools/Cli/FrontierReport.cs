@@ -20,14 +20,20 @@ static class FrontierReport
         for (int i = 0; i < years * 365; i++) sim.Tick();
         string before = SaveGame.StateHash(sim.State);
 
+        // Sensitivity only: the frozen values are FrontierRules' defaults.
+        var rules = new FrontierRules();
+        if (opts.TryGetValue("ordinary-km", out var ok)) rules.OrdinaryKm = double.Parse(ok, System.Globalization.CultureInfo.InvariantCulture);
+        if (opts.TryGetValue("contested", out var cs)) rules.ContestedShare = double.Parse(cs, System.Globalization.CultureInfo.InvariantCulture);
+        if (opts.TryGetValue("patrol-days", out var pd)) rules.PatrolDays = double.Parse(pd, System.Globalization.CultureInfo.InvariantCulture);
+
         var sw = Stopwatch.StartNew();
         sim.BorderKm();
         double borderMs = sw.Elapsed.TotalMilliseconds;
         sw.Restart();
-        var x = sim.FrontierInput();
+        var x = sim.FrontierInput(rules);
         double inputMs = sw.Elapsed.TotalMilliseconds;
         sw.Restart();
-        var f = Frontier.Compute(x);
+        var f = Frontier.Compute(x, rules);
         double computeMs = sw.Elapsed.TotalMilliseconds;
         string after = SaveGame.StateHash(sim.State);
 
@@ -227,8 +233,13 @@ static class FrontierReport
         var json = string.Join("\n", File.ReadAllLines(path).Where(l => !l.TrimStart().StartsWith("//")));
         var list = JsonSerializer.Deserialize<List<TestEdge>>(json, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower }) ?? new();
         Console.WriteLine($"\nThe edges of 1337 whose class the research establishes ({Path.GetFileName(path)}, {list.Count} edges):");
-        Console.WriteLine($"  {"id",-22} {"expected",-10} {"shadow",-10} {"agree",-5} {"rec.",-4} {"km",5}  {"class mix (by km)",-34} {"two coll.",9} {"pasture",8} {"counted",8} {"seiz.",6}  why");
+        Console.WriteLine("  shadow: the derived class of §7 (the majority of the frontier's km), or \"recorded\" where a commission would pay on");
+        Console.WriteLine("  most of it (the shadow has no records; \"would this edge be recorded\" stands for the recorded class).");
+        Console.WriteLine($"  {"id",-12} {"conf.",-8} {"expected",-10} {"shadow",-10} {"agree",-5} {"derived",-10} {"rec.",-4} {"km",5}  {"class mix (by km)",-34} {"two coll.",9} {"pasture",8} {"counted",8} {"seiz.",6}  why");
         var agree = new Dictionary<string, (int Yes, int N)>();
+        var agreeDerived = new Dictionary<string, (int Yes, int N)>();
+        var agreeConf = new Dictionary<string, (int Yes, int N)>();
+        int recYes = 0, recN = 0;
         var tagIndex = sim.State.Countries.Where(c => c.Alive).ToDictionary(c => c.Tag, c => c.Id);
         int missing = 0;
         foreach (var t in list)
@@ -239,22 +250,34 @@ static class FrontierReport
             if (sm == null)
             {
                 missing++;
-                Console.WriteLine($"  {t.Id,-22} {t.Class,-10} {"(no edge on the map)",-30}");
+                Console.WriteLine($"  {t.Id,-12} {t.Confidence,-8} {t.Class,-10} {"(no edge on the map)",-30}");
                 continue;
             }
-            string shadow = Simulation.ClassName(sm.Majority).Split(' ')[0];
-            bool expRecorded = t.Recorded;
+            string derived = Simulation.ClassName(sm.Majority).Split(' ')[0];
             bool shadowRecorded = sm.RecordedKm > sm.Km / 2;
-            bool ok = t.Class == "recorded" ? shadowRecorded : shadow == t.Class && !(shadowRecorded && !expRecorded);
-            var (yes, nn) = agree.GetValueOrDefault(t.Class);
-            agree[t.Class] = (yes + (ok ? 1 : 0), nn + 1);
-            string why = Why(sim, f, a, b);
-            Console.WriteLine($"  {t.Id,-22} {t.Class,-10} {shadow,-10} {(ok ? "yes" : "NO"),-5} {(shadowRecorded ? "yes" : "no"),-4} {sm.Km,5:F0}  {sm.Mix,-34} {sm.Two,9:F2} {sm.Pasture,8:F2} {sm.People,8:F2} {sm.Seizures,6:F2}  {why}");
+            string shadow = shadowRecorded ? "recorded" : derived;
+            bool ok = shadow == t.Class;
+            Add(agree, t.Class, ok);
+            Add(agreeConf, t.Confidence, ok);
+            if (t.Class != "recorded") Add(agreeDerived, t.Class, derived == t.Class);
+            recN++;
+            if (shadowRecorded == t.Recorded) recYes++;
+            Console.WriteLine($"  {t.Id,-12} {t.Confidence,-8} {t.Class,-10} {shadow,-10} {(ok ? "yes" : "NO"),-5} {derived,-10} {(shadowRecorded ? "yes" : "no"),-4} {sm.Km,5:F0}  {sm.Mix,-34} {sm.Two,9:F2} {sm.Pasture,8:F2} {sm.People,8:F2} {sm.Seizures,6:F2}  {Why(sim, f, a, b)}");
         }
-        Console.WriteLine("  Agreement by expected class: " + string.Join("; ", agree.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key} {kv.Value.Yes} of {kv.Value.N}")) +
-                          $"; all {agree.Values.Sum(v => v.Yes)} of {agree.Values.Sum(v => v.N)}" + (missing > 0 ? $"; {missing} not on the map" : ""));
+        Console.WriteLine("  Agreement by expected class: " + Summ(agree) + (missing > 0 ? $"; {missing} not on the map" : ""));
+        Console.WriteLine("  Derived class alone (records aside): " + Summ(agreeDerived));
+        Console.WriteLine($"  Would be recorded, against recorded in 1337: {recYes} of {recN} agree. By confidence: " + Summ(agreeConf));
         WrongIf(sim, f, list, tagIndex);
     }
+
+    static void Add(Dictionary<string, (int Yes, int N)> d, string k, bool ok)
+    {
+        var (y, n) = d.GetValueOrDefault(k);
+        d[k] = (y + (ok ? 1 : 0), n + 1);
+    }
+
+    static string Summ(Dictionary<string, (int Yes, int N)> d) =>
+        string.Join("; ", d.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key} {kv.Value.Yes} of {kv.Value.N}")) + $"; all {d.Values.Sum(v => v.Yes)} of {d.Values.Sum(v => v.N)}";
 
     /// <summary>The causes behind a frontier's class in a few words: which side is beyond ordinary reach and on what.</summary>
     static string Why(Simulation sim, FrontierResult f, HashSet<int> a, HashSet<int> b)
@@ -270,9 +293,10 @@ static class FrontierReport
             }
             if (own.Count == 0) continue;
             int notOrd = own.Count(sd => !sd.Ordinary), empty = own.Count(sd => !sd.Settled);
+            int byLord = own.Count(sd => f.Source[(int)ReachChannel.Revenue][sd.Province] is int si && si >= 0 && f.Input.Sources[si].Scope >= 0);
             double rev = own.Average(sd => Math.Min(99, f.DaysOf(ReachChannel.Revenue, sd.Province)));
             double force = own.Average(sd => Math.Min(99, f.DaysOf(ReachChannel.Force, sd.Province)));
-            parts.Add($"{label}: {own.Count - notOrd}/{own.Count} ordinary, revenue {rev:F1} d, force {force:F1} d" + (empty > 0 ? $", {empty} almost empty" : ""));
+            parts.Add($"{label}: {own.Count - notOrd}/{own.Count} ordinary ({byLord} from a lord's seat), revenue {rev:F1} d, force {force:F1} d" + (empty > 0 ? $", {empty} almost empty" : ""));
         }
         return string.Join("; ", parts);
     }
