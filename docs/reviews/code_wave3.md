@@ -152,7 +152,9 @@ the runs.
 - **Long checked runs** (`CheckInvariants` monthly, then a scan of all state for non-finite numbers):
   - test world, 100 years: all on, seeds 11, 13, 17, 23, 29; none, seeds 31, 37;
   - fictional world, 100 years: none, seed 3; `production_crops` alone, seed 1; `court_commitments` alone, seed 1;
-  - globe, 3 years: none and all on.
+    production with court, seed 2; all four on, seed 3;
+  - Earth, 60 years, all four on, seed 3;
+  - globe, 3 years, none and all on; 10 years, all on, seed 3.
 
   All were clean except seed 19 (finding 4). The only non-finite values are `Chronicle.Ledger`'s NaN markers for
   realms that are gone, which are intended (Chronicle.cs:603).
@@ -172,8 +174,7 @@ the runs.
 
 - Wealth W1 (`0cb363a`, merged after this branch was cut). Beyond confirming that findings 4 and 5 are untouched by
   it, it was not reviewed; its author is still working in it.
-- Long runs still running when this was written: fictional world 100 years all on (seed 3) and production with court
-  (seed 2), Earth 60 years all on, globe 10 years all on. The globe was otherwise run for 3 years only.
+- The globe beyond 10 years, and save and load on the globe. Earth was the stand-in for whole-Earth saves.
 - Court step 4 and the prospects beyond determinism, invariants and save/load: no constructed edge states. The share
   of broken promises is the author's known point.
 - Frontier posts are kept up to 30 days after their province changes hands, and their men are lost. Whether that is
