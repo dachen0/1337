@@ -287,7 +287,7 @@ public sealed partial class Simulation
             return;
         }
         double over = -income * 6 - l.Treasury;
-        if (over > 0) ClearOwed(Holder.Lord(l.Id), over);
+        if (over > 0) { double gone = ClearOwed(Holder.Lord(l.Id), over); if (EstateOn) Flow(LordFlow.Forgiven, gone); }
     }
 
     // ------------------------------------------------------------------ holders' ends (defects 1 and 2)
@@ -316,6 +316,7 @@ public sealed partial class Simulation
         ClearOwed(from);
         int c = l.Realm;
         var to = c >= 0 && c < State.Countries.Count && State.Countries[c].Alive ? Holder.Crown(c) : Holder.Hoard;
+        MoveValue(Holder.Plate(l.Id), to, MoneyCause.Fallen, CoinValue(Holder.Plate(l.Id))); // wealth W1: its plate with it (none otherwise)
         MoveValue(from, to, MoneyCause.Fallen, CoinValue(from));
         SyncView(from);
         if (IsChest(to)) SettleOwed(to);

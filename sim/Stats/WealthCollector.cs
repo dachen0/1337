@@ -12,11 +12,11 @@ public sealed class WealthCollector : StatsCollector
     static readonly string[] Ids =
     {
         "wealth.coin_share", "wealth.peasant_vs_burgher_coin", "wealth.rural_urban", "wealth.peasants_in_debt",
-        "wealth.loans_dearth", "wealth.land_sold_dearth", "wealth.land_sold_any", "wealth.debt_to_income", "wealth.lords_metal_share",
+        "wealth.loans_dearth", "wealth.land_sold_dearth", "wealth.land_sold_any", "wealth.debt_to_income", "wealth.lords_metal_share", "wealth.plate_metal_share", "wealth.lords_income_spent",
     };
 
     int years;
-    double coinShareSum, peasantBurgherSum, ruralUrbanSum, inDebtSum, debtIncomeSum, lordsSum;
+    double coinShareSum, peasantBurgherSum, ruralUrbanSum, inDebtSum, debtIncomeSum, lordsSum, plateSum;
     int peasantBurgherN, ruralUrbanN, debtIncomeN;
     double loansDearth, loansOther, landDearth, landOther, landAll;
     int dearthYears, otherYears;
@@ -66,9 +66,9 @@ public sealed class WealthCollector : StatsCollector
         if (debtorIncome > 0) { debtIncomeSum += debt / debtorIncome; debtIncomeN++; }
         var lg = sim.State.Money!.Ledger!;
         double all = 0;
-        foreach (var a in new[] { lg.Crown, lg.Lord, lg.Market, lg.Lender, lg.Pops ?? Array.Empty<double>() }) all += a.Sum();
+        foreach (var a in new[] { lg.Crown, lg.Lord, lg.Market, lg.Lender, lg.Pops ?? Array.Empty<double>(), lg.Plate ?? Array.Empty<double>() }) all += a.Sum();
         all += lg.Companies.Sum(c => c.Silver + c.Gold);
-        if (all > 0) lordsSum += lg.Lord.Sum() / all;
+        if (all > 0) { lordsSum += lg.Lord.Sum() / all; plateSum += (lg.Plate?.Sum() ?? 0) / all; }
         Point("wealth.coin_share", sim.Date.Year - 1, wealth > 0 ? coin / wealth : 0);
         Point("wealth.lords_metal_share", sim.Date.Year - 1, all > 0 ? lg.Lord.Sum() / all : 0);
     }
@@ -91,5 +91,10 @@ public sealed class WealthCollector : StatsCollector
         r.Set("wealth.land_sold_any", landAll, $"{years} years: provinces' worth of peasant land sold or surrendered");
         r.Set("wealth.debt_to_income", debtIncomeN > 0 ? debtIncomeSum / debtIncomeN : null, "the bands' debts against a year of the debtors' gross income, yearly mean");
         r.Set("wealth.lords_metal_share", lordsSum / years, "lords' chests against all metal in the ledger, yearly mean");
+        r.Set("wealth.plate_metal_share", plateSum / years, "lords' plate against all metal in the ledger, yearly mean");
+        double inc = sim.LordFlowTotal(LordFlow.Income);
+        r.Set("wealth.lords_income_spent", inc > 0 ? 1 - sim.LordFlowTotal(LordFlow.Saved) / inc : null, inc > 0
+            ? $"realised: 1 - saved/income; of {inc:F0} income, planned: " + string.Join(", ", Enumerable.Range(1, LordFlow.Count - 1).Select(k => $"{LordFlow.Names[k]} {sim.LordFlowTotal(k) / inc * 100:F1}%"))
+            : "lords living to their estate is off");
     }
 }
