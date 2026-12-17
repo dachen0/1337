@@ -25,6 +25,11 @@ region (in the `ChooseAim` wrapper and on the line after `if (score > bestScore)
 `Ai.cs` of both branches without conflict. After that merge, `Scored` reports `option.Score × sea factor`, and a
 candidate refused by `WarOptionOn` is logged as "filtered before scoring", as today.
 
+**Stage 2** (branch `agent/court4`; see "Stage 2" at the end): with armies by source on, "can it be taken" reads the
+forces that would come by source and the money that would pay them (`sim/Systems/ProspectForces.cs`); "is it worth
+it" names the land in use; the AI's choice may read the forecast (`ai_war_reads_prospect`, off) and the lords may be
+asked once (`ai_lords_gate`); `p1337 prospects --arms present,once,prospect` compares the arms.
+
 ## Purity
 
 A prospect reads the state and nothing else: no draws from the random stream, no commands, no reservations, and its
@@ -142,3 +147,82 @@ the forces it lists (contingents of holders who back the war, service terms) do 
 crown's paid regiments are the only men that fight its wars and the lords' backing acts only through the war rate of
 dues. A cession today also replaces the lord's privileges (`ChangeLiege`), which step 3 of the migration asks to
 preserve.
+
+## Stage 2: the forces that would come, and the decision against the forecast
+
+PLAN §12 item 5 and conquest.md "First experiment" step 2, on `agent/court4` (after armies by source, structures,
+disease round two and money step 3 merged).
+
+### What is built
+
+| Part | File | What it does |
+|---|---|---|
+| Forces by source | `sim/Systems/ProspectForces.cs` | With `armies_enabled` (the default) the take answer counts, as `ForcesFor` does: the household, arrayed men and companies the crown pays now; the men its war budget would array beyond them (room after the army's pay, the lords' wages and the companies; the levy pool, the realm's food, recruits paid in cash); each lord's `Answer` to a summons for this war (backing, turnout, refusal, scutage, the days to muster), on the terms the AI would offer (`AiWouldPayLords`); free companies within `hire_reach_days` that the budget's room would pay. The money that would pay them is read by who holds it: the treasury, willing credit at the AI's prudent rate, scutage from the lords who owe too few men, and the chests of the lords who would come. Armies off: the stage-1 regiments, unchanged. |
+| The term of service | `ProspectForecast.cs` (`ProspectSieges`) | The host sets out when the last contingent has mustered and the lords' men go home at the end of their term (the paid term, 90 days, or the realm's `levy_service_days` unpaid). A new limit, `TermEnds`: the forts would fall if the lords' men stayed, and do not because they leave. |
+| Money | `ProspectMoneyAndWorth` | Recruits arrayed are paid in cash less the scutage paid in; the forces to come cost their pay a month, the lords' wages only for their term. |
+| Land in use | `ProspectProvince.LandInUse`, `WorthAnswer.LandInUse` | With settlement on, the holdings in use against 1337's (arable by quality and pasture) and the deserted village sites, named in the worth answer: the output and so the receipts are drawn from them. Not projected: held where they are. |
+| The switch | `sim/Systems/ProspectChoice.cs`, `Ai.ConsiderWar`; `ai_war_reads_prospect` (false) in `05_prospects.json` | The targets the present filters pass (`WarOptionOn`: the right to declare, justification or appetite, the odds, consent, a score above zero) are ranked by their prospects (`CompareForChoice`); a target the forecast says cannot be taken is not declared. Keep and worth rank but do not forbid (below). The lords are asked once: their consent where the custom requires it, their turnout in the forecast; the armies' gate (`AiLordsWillFollow`) is not asked. |
+| The lords' gate | `ai_lords_gate` (true) | False: the present choice without `AiLordsWillFollow` (asked once). |
+| The comparison | `ProspectCollector` (`Chose`, `PutOff`), `ProspectReport` | `p1337 prospects --arms present,once,prospect`: per arm, the wars the decision starts by the forecast's take answer and what came of them; the targets the forecast calls worth it that the decision declined, and what happened in the next five years; the war rows of the plausibility harness (`WarCollector`). |
+
+The shadow stays pure (the hash test passes): the lords' answers are asked on a war view built here from strengths
+computed fresh (`FieldStrength`), not `ProposedView`, which reads the day-cached `Strength` and expected allies.
+`IsJustified` reads the claims cache, which the AI's own `ClaimableProvinces` has filled before the hook runs (and the
+sweep runs between days). Nothing is saved; the two defines are new; no format change.
+
+### The comparison
+
+`p1337 prospects --arms present,once,prospect`: the generated world, four seeds, 60 years; Earth, two seeds, 40 years.
+Shares of land ceded and of wars won are of the wars that ended.
+
+| | Generated: present | once | prospect | Earth: present | once | prospect |
+|---|---:|---:|---:|---:|---:|---:|
+| Wars declared by `ConsiderWar` | 722 | 748 | 603 | 536 | 611 | 523 |
+| of which the forecast calls losing (take No) | 217 (30%) | 220 (29%) | 0 | 165 (31%) | 179 (29%) | 0 |
+| land ceded: take No / Doubtful / Yes | 23% / 47% / 68% | 31% / 46% / 67% | – / 40% / 66% | 36% / 56% / 59% | 34% / 53% / 58% | – / 55% / 57% |
+| attackers won: take No / Doubtful / Yes | 24% / 49% / 73% | 31% / 47% / 71% | – / 43% / 68% | 42% / 65% / 66% | 37% / 58% / 64% | – / 58% / 60% |
+| land that the worth answer says never pays within ten years | 76% | 78% | 80% | 73% | 75% | 80% |
+| decisions put off by the lords' gate | 71 | 0 | 0 | 122 | 0 | 0 |
+| major wars a decade (median of seeds) | 0.99 | 1.14 | 0.87 | 2.06 | 2.59 | 2.17 |
+| years at war, majors / minors | 22% / 10% | 24% / 11% | 19% / 9% | 40% / 12% | 47% / 12% | 39% / 11% |
+| provinces changing hands a decade | 3.2% | 3.8% | 2.9% | 7.2% | 6.9% | 5.7% |
+
+Among the wars forecast losing on the generated world, `Outmatched` binds in 177 (land in 23%), `TermEnds` in 28
+(26%), `TooFewMen` in 8 (none), `NoRoute` in 4; on Earth `Outmatched` in 114 (41%) and `NoRoute` in 49 (24%): the
+route search does not yet know every way an Earth army goes (sea crossings by allies, passage granted). Targets the forecast calls worth it (all three answers yes) and the decision declined: 924 in
+the present arm, 903 of them dropped by the AI's filters before scoring (odds, justification, truce, appetite); in the
+five years after, the taker fought that target in 1.4% and the province went to it in 0.6%. The AI's present filters,
+not its ranking, are where worthwhile targets are lost: of the 17 it scored and passed over for another, the war it
+chose instead took land in 9.
+
+**What it says.**
+- The take answer explains a class of failures the present decision misses: three wars in ten that it starts are
+  forecast losing, and on the generated world they take land a third as often as the wars forecast takeable (Earth:
+  three fifths as often; the answer discriminates less there). With the switch on, about as many wars took land
+  (about 355 on the generated world) from 16% fewer wars; on Earth the number of wars hardly moved (523 against 536).
+- The worth answer cannot be a veto in this build. A first run with a veto on any "No" (before disease round two
+  merged) cut the wars by three quarters (753 to 195, major wars 1.15 to 0.33 a decade), because three in four of the
+  present AI's wars take land that would not pay the crown within ten years. Crowns fought for more than their
+  receipts (claims, lords' land, plunder, standing), which the population value stands in for. The switch ranks by
+  worth and refuses only what cannot be taken.
+- With the switch on, the generated world's wars become rarer (majors at war 19% of years against 22%), where the war
+  rows are already below their historical band (major wars 0.99 a decade; Brecke's majors 1.2–4.9); on Earth they
+  hardly change (2.17 against 2.06). The switch stays off: on the generated world adopting it is a decision about how
+  often the AI seeks war (the monthly roll and appetite, structures.md), and on Earth the take answer must first know
+  the routes it misses.
+
+### The lords asked twice
+
+`WhoMustAgree` (structures) and `AiLordsWillFollow` (armies) read the same backing function: the first where the
+realm's custom gives the lords a say (war consent "lords" and the crown under `crown_alone` of the men), as a right;
+the second in every realm with lords, as the mean backing on the terms of the summons, with a random draw below zero.
+In 4 × 60 generated years the second put off 71 decisions; without it the AI starts 4% more wars, major wars rise from
+0.99 to 1.14 a decade and their years at war from 22% to 24%. On Earth (2 × 40 years) it put off 122; without it 14%
+more wars, major wars 2.06 to 2.59, at war 40% to 47%. That is part of the gap structures measured (0.91 against 1.45
+before it), not most of it on the generated world.
+
+Recommendation: ask once. Consent stays where the custom requires it (the player faces the same rule); the lords'
+reluctance is not a second veto but men who do not come, which the forecast reads lord by lord (`Answer`: refusal,
+turnout, scutage, the days to muster and the term), and which then binds as `Outmatched`, `TooFewMen` or `TermEnds`.
+Under `ai_war_reads_prospect` that is what happens; `ai_lords_gate` false does it for the present choice. Neither
+default is changed here: the gate is the armies' code and the war frequency is the owner's call.

@@ -1,7 +1,7 @@
-# Court experiment: steps 1 to 3
+# Court experiment: steps 1 to 4
 
-Notes on the first three steps of [What can the crown promise?](court.md) ("First experiment and migration"): what was
-built, what was measured, and what step 3 has to settle. Branch `agent/court`. Numbers are from 10-year runs from
+Notes on the first four steps of [What can the crown promise?](court.md) ("First experiment and migration"): what was
+built, what was measured, and what step 3 has to settle. Branch `agent/court` (steps 1–3), `agent/court4` (step 4). Numbers are from 10-year runs from
 1 January 1337 unless stated otherwise.
 
 ## 1. A claim is not a transfer
@@ -399,3 +399,136 @@ off; `SaveGame.FormatVersion` unchanged.
   custom; persons' ties can take "promises kept and broken" from the record.
 - The war rate's lag after a peace (up to 30 days) belongs to the realm's monthly review, not to the forecast.
 - A second use of a binding promise (a payment, a truce clause) before any general treaty language.
+
+## 4. Compare the new decisions with the old
+
+Branch `agent/court4`, after armies by source, structures, disease round two and money step 3 merged. Every piece
+below is read only while `court_commitments` is on (still off by default), each behind its own define in
+`05_court.json`, so that step 3's shortcut and step 4's reading can run side by side (`p1337 court4`). Off, they change
+nothing (`StepFourSwitchesWithCommitmentsOffLeaveTheHashUnchanged`). One fix is not behind the court's switch.
+
+### What was built
+
+- **The war rate ends with the peace** (`war_rate_ends_with_peace`, on; `RealmLoyalty.WarRateEnds`, called from
+  `LeaveWar`, `EndWar` and `SuspendWar`). On the day a realm's last war ends its lords owe the peace rate again; the
+  monthly review (`UpdateWarRate`) still decides when a war rate is granted. Before, the rate ran on until that review.
+  It moves every long run, so `WorldFixture.Landed` switches it off for the pinned hashes.
+- **The holder answers the bargain** (`court_holder_answers`; `CourtStep4.HolderAnswers`, from `SyncHoldings`). At
+  the change of liege a ceded lord with a condition on the record answers how it was settled: one who assented comes
+  over on his terms (no "conquered" grievance); one whose condition was refused or never heard comes over aggrieved
+  ("Handed over without his assent", −10, and each privilege the change takes from him remembered as a revocation,
+  `privilege_revoke_memory`): he pays less as his compliance follows his loyalty, and may rise or defect by the
+  realm's existing rules; one who would not treat because he stands by his crown leaves (his ceded lands fall to the
+  new crown's domain; `EndLord(Landless)`; chronicle `holder_left`). Bordeaux 1452–53 and the Gascon lords who left
+  after 1453 are the cases (court.md).
+- **Outsiders with a stake read the bargain** (`court_read_bargain`; `StakeGrowth`, `BargainOf`, `Assented`). The
+  threat's growth term (min(30, 3 × recent conquests), counted for every assessor) becomes min(30, 3 × the recent
+  cessions in which the assessor has a stake): it gave the land up, lost it before, claims it, or guarantees the
+  giver. A guarantor's stake lapses when the holder assented ("no quarrel of ours"). The claimant also reads the
+  holders who would come over: aggrieved holders of the land a war would take back, below `defect_loyalty`, count
+  their service for the claimant and not for the holder's crown (`HoldersWhoWouldComeOver`, in `WarOptionOn`).
+- **A common fear counted once** (`court_common_fear_once`). court.md: counted in opinion and again in alliance and
+  guarantee acceptance, a shared fear weighs twice. It stays where it is a reason (alliances, guarantees) and leaves
+  opinion.
+- **A second binding promise: reparations for a term** (`court_payment_promises`, `court_payment_months` 12;
+  `CommitmentKind.Payment`). Gold a peace asks that the payer does not hold is promised, up to what its books leave
+  after its expenses and the army it keeps at peace, for the term (`PromiseCeiling`); it is paid in monthly shares
+  through `Pay`, and what is still unpaid at the term breaks the promise: the payee's grievance `BrokePayment` (a
+  wrong that justifies war, like unpaid tribute), the payer's trust falls as for renounced homage, and persons' ties
+  read it as a promise broken between the two rulers (`PromisesOn`). The AI asks for what the payer cannot pay now as
+  a promise unless it has broken one to it; the receiver weighs promised gold as gold; the treasurer counts its share
+  within the forecast and names the payer's record. Sources: David II's ransom (Berwick, 1357) and John II's
+  (Brétigny, 1360), both payable in yearly terms (recalled from Penman 2004 and Sumption 1999; pages not checked).
+- **The record** stays in id order (`CloseCommitment` inserts; payments close later than conditions with higher ids).
+
+Tests (`sim.tests/CourtStep4Tests.cs`, in `CommitmentTests`): the war rate ends on the peace day; a loyal holder
+leaves and a refused one comes over aggrieved; one who assented comes over on his terms; a payment kept and broken;
+the switches inert with commitments off; the growth term old and new side by side. Step 3's
+`TheSovereignsCanSettleOverTheHoldersHead` runs with step 4 off (it is step 3's path).
+
+### Every use of the threat and the common fear
+
+| Reader | Reads | Under step 4 |
+|---|---|---|
+| `Opinion`: "They threaten us" | −threat | the growth term counts only cessions with a stake |
+| `Opinion`: "Common fear of X" | +min(20, ½ common) | not counted (`court_common_fear_once`) |
+| `AllianceAcceptance`, `GuaranteeAcceptance` | +min(30, common) | kept; the common threat reads the new growth |
+| `CallScore` (answering a call to arms) | +½ threat of the enemy | the new growth |
+| AI alliance seeking (`Ai.cs`: a threat or no friend; the quick look by common threat) | threats, common threat | the new growth |
+| AI guarantees (`Ai.cs`: threat ≤ 0 required) | threat | the new growth |
+| `Disputes.cs` (display) | threat | the new growth |
+
+### Measurements
+
+`p1337 court4 --years 30 --seeds 1,2,3,4` (generated world) and `--world earth --years 20 --seeds 1,2`, commitments
+on in both arms; "step 4 (fear in opinion)" is `--split`'s third arm (`court_common_fear_once` off).
+
+| | Generated, step 3 | Generated, step 4 | Earth, step 3 | Earth, step 4 | Earth, step 4 (fear in opinion) |
+|---|---:|---:|---:|---:|---:|
+| Seats moved with a condition (assent / over his head) | 116 (41 / 75) | 174 (58 / 116) | 72 (27 / 45) | 71 (28 / 43) | 80 (31 / 49) |
+| Over his head: aggrieved / left | – | 60 / 56 | – | 16 / 27 | 16 / 33 |
+| Loyalty a year on: assented or on his terms | −15.5 | −7.6 | −17.1 | −13.4 | −12.9 |
+| Loyalty a year on: over his head or aggrieved | −19.1 | −62.0 | −31.3 | −75.8 | −79.0 |
+| Compliance a year on: on his terms / aggrieved | 77% / 73% | 79% / 59% | 74% / 68% | 74% / 58% | 71% / 54% |
+| Givers' wars to take a seat back / seats recovered | 1 / 0 | 6 / 4 | 0 / 1 | 0 / 1 | 3 / 1 |
+| Peaces; with gold promised (gold) | 637; 0 | 700; 165 (5,112) | 449; 0 | 445; 95 (16,315) | 449; 78 (9,050) |
+| Promises at term: kept / broken; share of the gold paid | – | 73 / 83; 53% | – | 46 / 41; 57% | 35 / 36; 60% |
+| Tributes imposed | 33 | 32 | 17 | 13 | 5 |
+| Wars declared (unjust) | 430 (51) | 507 (52) | 330 (161) | 361 (155) | 340 (146) |
+| Alliances formed; guarantees given | 1,409; 389 | 594; 280 | 1,159; 268 | 753; 237 | 925; 268 |
+| Growth term > 0, assessor–suspect pairs (old rule → new, same state) | | 24% → 1% | | 17% → 0.4% | 16% → 0.3% |
+
+Of the fall in alliances, the growth term accounts for nearly nine tenths on the generated world (a `--split` run
+before the ceiling counted the peace army: 1,409 alliances in step 3, 779 with the fear still in opinion, 679 in step
+4) and three fifths on Earth (1,159, 925, 753); the rest is the common fear leaving opinion. The new growth term's
+positive pairs by stake: the giver about 80%, a guarantor 15–19%, a past owner or claimant the rest; no pair is
+positive under the new rule and not the old.
+
+The war rate (`p1337 court4 --warrate --years 30`, court off, generated): with the lag, 61–105 war rates a seed
+outlived the realm's last war, by 12–15 days each (849–1,601 realm-days of the war rate at peace in 30 years); ending
+with the peace, none. The runs' hashes differ.
+
+### What the measurements say
+
+1. **The growth term was read by everyone for everything.** Under the old rule a quarter of all assessor–suspect
+   pairs had a positive growth term on any month; under the new about one in a hundred, nearly all of them the giver.
+   What followed: alliances fell by a third (Earth) to more than half (generated), guarantees by an eighth to a
+   quarter, and wars rose 9–18%. The old term was a
+   general alarm, and much of the coalition-making in the game ran on it; whether the game then has too few
+   alliances is for the diplomacy rows, which have no alliance-count target today.
+2. **Holders now answer, and it costs the crown that settles over their heads.** Aggrieved holders a year on sit at
+   loyalty −62 (generated) and −76 (Earth) against −19 and −31 under step 3, and pay 59% and 58% of their dues
+   against 73% and 68%; holders who assented come over at −8 and −13 against −16 and −17. Half or more of those
+   settled over their heads leave (56 of 116; 27 of 43). The aggrieved loyalty is large because every privilege the change takes counts as a
+   revocation (`privilege_revoke_memory`) on top of the −10: that is the realm's existing weight, not a new one.
+3. **The givers act on it a little.** Recovery wars for a moved seat: 6 against 1 (generated, four seeds), none on
+   Earth in 20 years; aggrieved holders have not yet come over to an invader. Thirty years is short for this.
+4. **Promised gold is paid about half the time.** 53% of the promises broke on the generated world and 47% on Earth,
+   and 53–57% of the gold arrived. With a first ceiling that left the payer's army out 63–64% broke, whether paid
+   in a lump at the term or in monthly shares. The likely cause, not yet
+   verified: nothing in the AI's finances sets money aside for a promise (the instalment is not among the expenses
+   `AiMilitaryBudget` reads), so a beaten crown spends on its army and buildings what it promised. That is a seam in
+   the finances (`CountryExpenses` or the AI's budget), not in the court.
+5. **The war rate's lag was half a month of dues at every peace.** It is gone; it moves every run's hash, and it was
+   on the critical path of step 3's first collections (variance at first collection, finding 3 of step 3).
+
+### Recommendation
+
+Keep `court_commitments` off by default for now. The new path explains what the old shortcuts miss where it was
+meant to (who is threatened by a cession: the giver and its guarantor, not every neighbour; a holder's assent changes
+what he pays and whether he stays), but it moves the diplomacy a long way (alliances halve), half the promises break
+for a reason outside the court, and the recovery of moved seats is too rare in 20–30 years to judge. Retire the
+anonymous growth term only after the alliance and guarantee rows have a historical anchor to measure the change
+against; the common fear in opinion can go now (it is a fifth of the alliance change and counts one reason twice).
+
+### Saved
+
+`Commitment.Kind`, `Answer`, `Promisor`, `Promisee`; `CommitmentCounts` (`OnTerms`, `Aggrieved`, `Left`, `Payments`,
+`PaymentsKept`, `PaymentsBroken`, `PaymentsPromised`, `PaymentsPaid`); `PeaceOffer.Promised`; `GrievanceKind.BrokePayment`
+(14). All default when unused and inside `GameState.Commitments` (null when off), so the format (13) is unchanged.
+
+### What the next step needs
+
+- The finances to count a promise as an obligation (the AI's budget, and the treasurer's forecast already does).
+- A historical anchor for alliances and guarantees before the anonymous growth term is retired.
+- Peace demands and acceptance that read the holders' assent (court.md: later, with truce and absorption).
