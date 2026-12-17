@@ -88,8 +88,9 @@ Per province, the settlement above. The taker's grip on new domain from its seat
 with the grip search's step costs, castles and courts, the people's culture and religion against the taker's, and
 its ruler's governance. A lord coming over keeps its distance and its grip, under the new realm type's privileges.
 The crown's share follows `Split`. Forts above what the land gives must be garrisoned. Claimants after the transfer:
-the old owner (a lost claim for `lost_claim_years`) if it survives, with its men against ours (true state), and
-realms next door whose people are the province's majority culture. `NoCollector` when nothing would reach the crown;
+the old owner (a lost claim for `lost_claim_years`) if it survives, with its men against ours (true state); realms
+next door whose people are the province's majority culture; realms that lost the land within `lost_claim_years` or
+hold a recorded claim on it (read from the cessions and the claim records, not the day-cached claims lookup). `NoCollector` when nothing would reach the crown;
 `Contested` (doubtful) when the old owner survives with more men than the taker. Towns and the church hold nothing
 in this build; the lord's loyalty after the change is not forecast (its starting terms are named).
 
