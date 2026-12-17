@@ -69,16 +69,16 @@ public class ProductionTests
     [Fact]
     public void HashUnchangedWithProductionOff()
     {
-        // Golden hashes of the test world (seed 3, persons off) taken from main at ffc9c5f before production (save format
-        // 12, structures in), with the same days run. With production off nothing is saved and nothing moves.
+        // Golden hashes of the test world (seed 3, persons off) taken from main at bec3623 before production (save format
+        // 13, disease round two in), with the same days run. With production off nothing is saved and nothing moves.
         var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithDefines(w.Source, "{ \"production_crops\": false }"), PersonsTests.Off)), 3);
         Assert.False(sim.ProductionCropsOn);
         Assert.Null(sim.State.Production);
         Assert.Null(sim.State.Settlement!.RainFed);
-        sim.State.Version = 12; // pinned, so that a later format bump alone does not change the hashes
-        Assert.Equal("035D02142F1245D7", SaveGame.StateHash(sim.State));
+        sim.State.Version = 13; // pinned, so that a later format bump alone does not change the hashes
+        Assert.Equal("9AFD3E4BC853A349", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("539ACD6E931F32B1", SaveGame.StateHash(sim.State));
+        Assert.Equal("560A37F9199CFCBB", SaveGame.StateHash(sim.State));
         var json = SaveGame.Serialize(sim);
         Assert.DoesNotContain("\"Production\"", json);
         Assert.DoesNotContain("\"RainFed\"", json);
