@@ -245,7 +245,7 @@ public sealed partial class Simulation
         {
             if (a.Retreating || a.Fleet > 0 || InBattle(a) || !IsCrownArmy(a)) continue; // the sea: no recruits reach an army aboard; lords and companies fill their own ranks
             var ps = State.Provinces[a.Location];
-            if (ps.Controller != a.Owner && !DraftsReach(a)) continue; // armies by source: drafts come up a short line (Musters.cs)
+            if (ps.Controller != a.Owner && !(ArmiesOn && DraftsReach(a))) continue; // armies by source: drafts come up a short line (Musters.cs)
             var c = State.Countries[a.Owner];
             double full = FullStrength(a); // armies by source: a household is refilled to its establishment
             double need = full - a.Men;

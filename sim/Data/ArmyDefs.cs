@@ -245,3 +245,26 @@ public static class ArmyData
             if (g.RealmTypes.IndexOf(t) < 0) errors.Add($"{rules}: consent_realm_types: unknown realm type '{t}'");
     }
 }
+
+/// <summary>Armies by source on or off, and the military defines it sets (data/common/defines/05_armies.json).</summary>
+public sealed partial class Defines
+{
+    /// <summary>Off: the crown's regiments only (start armies sized to the budget, regiments of 1,000), and saves exactly as before.</summary>
+    public bool ArmiesEnabled = true;
+    public int ArmiesRegimentSize = 100;
+    public double ArmiesRegimentCost = 1;
+    public double ArmiesRegimentUpkeep = 0.7;
+    public double ArmiesMinArmyMen = 20;
+    public double ArmiesMinSiegeMen = 200;
+
+    /// <summary>Called once the defines are loaded: with armies by source on, a regiment is a hundred men.</summary>
+    public void ApplyArmies()
+    {
+        if (!ArmiesEnabled) return;
+        RegimentSize = ArmiesRegimentSize;
+        RegimentCost = ArmiesRegimentCost;
+        RegimentUpkeep = ArmiesRegimentUpkeep;
+        MinArmyMen = ArmiesMinArmyMen;
+        MinSiegeMen = ArmiesMinSiegeMen;
+    }
+}

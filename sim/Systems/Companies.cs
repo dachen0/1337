@@ -546,7 +546,7 @@ public sealed partial class Simulation
                 a.Source = ArmySource.Household;
                 a.Establishment = a.Men;
                 CM(a.Owner).KeepsHousehold = true;
-                a.SourceId = -1;
+                a.SourceId = 0;
                 a.PayRate = SourceRate(Compositions.Household);
                 Mu.Stats.CompaniesStanding++;
                 if (IsPlayer(co.Employer)) Post(MessageKind.Good, $"{co.Name}, in our pay for {(State.Day - co.ServingSince) / 365} years, is taken into the household for good.", co.Employer);

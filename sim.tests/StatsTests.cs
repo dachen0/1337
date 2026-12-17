@@ -26,13 +26,12 @@ public class StatsTests
         // battles and peace treaties.
         const int days = 2 * 365 + 60;
         var settings = LoadTargets(w.Source).Settings;
-        // Seed 23: two wars in the window (seed 21 had none once markets capped grain carting between regions; seed 22
-        // none once lords were asked before a war and the start's armies were the households the budgets carry).
-        var plain = Simulation.NewGame(w.Data, 23);
+        // Seed 22: three wars in the window (seed 21 had none once markets capped grain carting between regions).
+        var plain = Simulation.NewGame(w.Data, 22);
         for (int i = 0; i < days; i++) plain.Tick();
 
-        var observed = Simulation.NewGame(w.Data, 23);
-        var result = StatsObserver.Run(observed, days, StatsCollectors.Default(), settings, seed: 23);
+        var observed = Simulation.NewGame(w.Data, 22);
+        var result = StatsObserver.Run(observed, days, StatsCollectors.Default(), settings, seed: 22);
 
         Assert.Equal(SaveGame.StateHash(plain.State), SaveGame.StateHash(observed.State));
         Assert.Equal(SaveGame.StateHash(plain.State), result.StateHash);

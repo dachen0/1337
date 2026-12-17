@@ -50,7 +50,9 @@ public sealed class LordAnswer
 public sealed partial class Simulation
 {
     ArmyRules AR => Data.Armies;
-    MusterState Mu => State.Musters;
+    MusterState Mu => State.Musters ??= new();
+    /// <summary>Armies by source on (armies_enabled): off, the crown's regiments only, and saves exactly as before.</summary>
+    public bool ArmiesOn => D.ArmiesEnabled;
 
     /// <summary>Bumped when a contingent, company or request changes (the front end rebuilds its panels).</summary>
     public int MusterVersion { get; private set; }
@@ -1024,7 +1026,7 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ commands
 
-    CommandResult DoArmies(ArmiesCommand cmd) => cmd switch
+    CommandResult DoArmies(ArmiesCommand cmd) => !ArmiesOn ? CommandResult.Fail("Armies by source are off (armies_enabled)") : cmd switch
     {
         SetObjectiveCmd o => DoSetObjective(o),
         RetainContingentCmd r => DoRetain(r),
@@ -1357,6 +1359,7 @@ public sealed partial class Simulation
     /// <summary>Armies by source hold together: every lord's and company's army has its record and every record its army.</summary>
     void CheckArmiesInvariants(Action<string> bad)
     {
+        if (!ArmiesOn) { if (State.Musters != null) bad("armies by source are off but the state has musters"); return; }
         _ = armiesLedgerKeys;
         var ids = new HashSet<int>();
         foreach (var k in Mu.Contingents)

@@ -62,6 +62,7 @@ public sealed partial class GameData
         var errors = new List<string>();
 
         g.Defines = LoadDefines(src, errors);
+        g.Defines.ApplyArmies(); // armies by source: regiments of 100 (05_armies.json)
         LoadRegistry(src, "common/terrain", g.Terrains, errors);
         LoadRegistry(src, "common/goods", g.Goods, errors);
         LoadRegistry(src, "common/buildings", g.Buildings, errors);

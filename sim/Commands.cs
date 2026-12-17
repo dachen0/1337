@@ -145,7 +145,7 @@ public sealed partial class Simulation
         var ps = State.Provinces[p];
         if (Map.Provinces[p].Sea) return "Cannot recruit at sea";
         if (ps.Owner != c || ps.Controller != c) return "Must recruit in a province you own and control";
-        if (ps.Holder >= 0 && LordById(ps.Holder) is { } holder) return $"{ProvinceName(p)} is held by {LordName(holder)}: its men answer to their lord. Recruit on the crown's domain, or summon the lords";
+        if (ArmiesOn && ps.Holder >= 0 && LordById(ps.Holder) is { } holder) return $"{ProvinceName(p)} is held by {LordName(holder)}: its men answer to their lord. Recruit on the crown's domain, or summon the lords";
         if (HasEnemyArmy(c, p)) return "Enemy army present";
         var country = State.Countries[c];
         double cost = regiments * D.RegimentCost;
@@ -183,8 +183,8 @@ public sealed partial class Simulation
         if (a == null || a.Owner != d.Country) return CommandResult.Fail("Not your army");
         if (a.Fleet > 0) return CommandResult.Fail("The army is aboard a fleet: land it first");
         if (InBattle(a)) return CommandResult.Fail("Cannot disband during a battle");
-        if (DisbandBySource(a) is { } bySource) return bySource; // lords' men go home, companies are released (Musters.cs)
-        VeteransOnDisband(a);
+        if (ArmiesOn && DisbandBySource(a) is { } bySource) return bySource; // lords' men go home, companies are released (Musters.cs)
+        if (ArmiesOn) VeteransOnDisband(a);
         State.Countries[d.Country].Manpower += a.Men * 0.5;
         RemoveArmy(a);
         return CommandResult.Done($"Disbanded the {a.Name}.");

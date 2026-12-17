@@ -34,15 +34,14 @@ public class ProspectTests
     public void ShadowLogLeavesTheStateHashUnchanged()
     {
         // The shadow computes a prospect for every target the AI considers (inside the AI's own tick), follows the wars
-        // and sweeps every realm's neighbours each year: none of it may change the game. Seed 23 has wars in the window
-        // (seed 22 had none once lords were asked before a war: armies by source).
+        // and sweeps every realm's neighbours each year: none of it may change the game. Seed 22 has wars in the window.
         const int days = 2 * 365 + 60;
-        var plain = Simulation.NewGame(w.Data, 23);
+        var plain = Simulation.NewGame(w.Data, 22);
         Days(plain, days);
 
-        var observed = Simulation.NewGame(w.Data, 23);
+        var observed = Simulation.NewGame(w.Data, 22);
         var log = new ProspectCollector { SweepYears = 1 };
-        var r = StatsObserver.Run(observed, days, new StatsCollector[] { log }, seed: 23);
+        var r = StatsObserver.Run(observed, days, new StatsCollector[] { log }, seed: 22);
 
         Assert.Equal(SaveGame.StateHash(plain.State), SaveGame.StateHash(observed.State));
         Assert.Equal(SaveGame.StateHash(plain.State), r.StateHash);

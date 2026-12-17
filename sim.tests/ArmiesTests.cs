@@ -53,12 +53,13 @@ public class ArmiesTests
     public void AHouseholdIsKeptAtItsEstablishmentAndReformedWhenLost()
     {
         var sim = NewSim();
-        var c = sim.State.Countries.Where(x => x.Alive && !sim.AtWarAny(x.Id) && sim.HouseholdOf(x.Id) != null).OrderBy(x => x.Id).First();
+        var c = sim.State.Countries.Where(x => x.Alive && !sim.AtWarAny(x.Id) && sim.HouseholdOf(x.Id) != null)
+            .OrderByDescending(x => sim.HouseholdOf(x.Id)!.Establishment).ThenBy(x => x.Id).First();
         var h = sim.HouseholdOf(c.Id)!;
         Assert.Equal(h.Men, h.Establishment);
         Assert.True(h.Establishment < sim.FullStrength(h) + 1 && h.Establishment <= h.Regiments * sim.D.RegimentSize);
         // Losses are made good by drafts up to the establishment, never beyond it.
-        h.Men = h.Establishment / 2;
+        h.Men = Math.Max(sim.D.MinArmyMen + 1, h.Establishment / 2);
         Run(sim, 200);
         Assert.InRange(h.Men, h.Establishment * 0.99, h.Establishment + 0.01);
         // Refusals with reasons; dismissing it returns the men to the pool.
@@ -100,6 +101,26 @@ public class ArmiesTests
         c.Manpower *= 10;
         Assert.Equal(poor, sim.FieldStrength(c.Id), 6);
         Assert.True(poor <= before);
+    }
+
+    [Fact]
+    public void WithArmiesBySourceOffTheStateHasNoMustersAndTheCommandsRefuse()
+    {
+        var off = GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"armies_enabled\": false }"));
+        Assert.Equal(1000, off.Defines.RegimentSize); // the military defines of 00_defines.json, not 05_armies.json's
+        Assert.Equal(100, w.Data.Defines.RegimentSize);
+        var sim = Simulation.NewGame(off, 22);
+        Assert.False(sim.ArmiesOn);
+        Run(sim, 400);
+        Assert.Null(sim.State.Musters);
+        string json = SaveGame.Serialize(sim);
+        Assert.DoesNotContain("\"Musters\"", json);
+        Assert.DoesNotContain("\"PayRate\"", json);
+        Assert.All(sim.State.Armies, a => Assert.Equal(ArmySource.Crown, a.Source));
+        int c = sim.State.Countries.First(x => x.Alive).Id;
+        Assert.False(sim.Execute(new SetMusterPayCmd(c, true)).Ok);
+        Assert.Empty(sim.CheckInvariants());
+        Assert.Null(sim.State.Musters);
     }
 
     [Fact]
@@ -242,8 +263,8 @@ public class ArmiesTests
     [Fact]
     public void AiTermsThroughTheQueueEqualTheDirectPath()
     {
-        var direct = NewSim(3);
-        var routed = NewSim(3);
+        var direct = NewSim(22);
+        var routed = NewSim(22);
         routed.Business.RouteAi.Add(MusterBusinessKind.TermEnding);
         for (int d = 0; d < 3 * 365; d++)
         {
@@ -257,12 +278,12 @@ public class ArmiesTests
         static string Normal(Simulation s)
         {
             var st = s.State;
-            var (business, chronicle, requests) = (st.Business, st.Chronicle, st.Musters.NextRequestId);
+            var (business, chronicle, requests) = (st.Business, st.Chronicle, st.Musters!.NextRequestId);
             st.Business = null;
             st.Chronicle = new Chronicle();
-            st.Musters.NextRequestId = 0;
+            st.Musters!.NextRequestId = 0;
             try { return SaveGame.StateHash(st); }
-            finally { st.Business = business; st.Chronicle = chronicle; st.Musters.NextRequestId = requests; }
+            finally { st.Business = business; st.Chronicle = chronicle; st.Musters!.NextRequestId = requests; }
         }
         Assert.Equal(Normal(direct), Normal(routed));
     }

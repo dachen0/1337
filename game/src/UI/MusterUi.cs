@@ -38,6 +38,7 @@ public static partial class MusterUi
             Tip = "Your lords' contingents, the questions they and your companies put to you, and the free companies within reach.",
             ButtonLabel = (sim, pc) =>
             {
+                if (!sim.ArmiesOn) return "Musters (off)";
                 int q = sim.MusterRequests(pc).Count;
                 int out1 = sim.ContingentsOf(pc).Count(k => k.ArmyId >= 0);
                 return q > 0 ? $"Musters ({q}!)" : out1 > 0 ? $"Musters ({out1} out)" : "Musters";
@@ -47,12 +48,13 @@ public static partial class MusterUi
         {
             Id = "source", Host = SectionHost.Army, Order = 50,
             Signature = x => x.Sim.MusterVersion,
+            Visible = x => x.Sim.ArmiesOn,
             Build = (body, x) => ArmySection(body, x.Sim, x.Id, x.Player),
         });
         r.Section(new SectionSpec
         {
             Id = "backing", Host = SectionHost.DeclareWar, Order = 50,
-            Visible = x => x.Player >= 0 && x.Sim.LordsOf(x.Player).Count > 0,
+            Visible = x => x.Sim.ArmiesOn && x.Player >= 0 && x.Sim.LordsOf(x.Player).Count > 0,
             Build = (body, x) => body.AddChild(new BackingPreview(x.Sim, x.Player, x.Id)),
         });
         // The lords' and companies' questions are the realm's business (sim/Systems/BusinessArmies.cs): its inbox, alerts and pause rules.
@@ -250,6 +252,7 @@ public partial class MusterPanel : PanelContainer, IHudPanel
         if (key == builtFor) return;
         builtFor = key;
         Ui.Clear(body);
+        if (!sim.ArmiesOn) { body.AddChild(Ui.Text("Armies by source are off (armies_enabled): the crown's regiments are its only men.", 13, Ui.Dim, null, 440)); return; }
         Build(sim, main.Player);
     }
 

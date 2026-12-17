@@ -48,7 +48,7 @@ public sealed partial class Ai
         T("ai.build", () => Build(c));
         s.AiConsiderQuarantine(c.Id);
         s.AiConsiderTrade(c.Id); // markets: duties, staples, embargoes (MarketsPolicy.cs)
-        T("ai.armies", () => s.AiArmies(c.Id)); // armies by source (Companies.cs): companies, contingents' objectives
+        if (s.ArmiesOn) T("ai.armies", () => s.AiArmies(c.Id)); // armies by source (Companies.cs): companies, contingents' objectives
         s.AiConsiderWages(c.Id); // wages: wage laws, settlers, the domain's manors (WagesPolicy.cs)
         T("ai.recruit", () => Recruit(c));
         if ((St.Day / 30 + c.Id) % 3 == 0) T("ai.diplomacy", () => Diplomacy(c));
@@ -149,7 +149,7 @@ public sealed partial class Ai
             s.Prospects?.Scored(c.Id, n, score); // the shadow log of conquest prospects (Prospect.cs)
         }
         // Armies by source: the lords are asked first (the same preview the player sees); a war they oppose is put off.
-        if (best >= 0 && !s.AiLordsWillFollow(c.Id, best, bestAim, bestProvinces)) return;
+        if (best >= 0 && s.ArmiesOn && !s.AiLordsWillFollow(c.Id, best, bestAim, bestProvinces)) return;
         if (best >= 0) s.Execute(new DeclareWarCmd(c.Id, best, bestAim, bestProvinces));
     }
 
@@ -556,6 +556,7 @@ public sealed partial class Ai
     /// </summary>
     void Recruit(Country c)
     {
+        if (!s.ArmiesOn) { RecruitToTarget(c); return; }
         bool atWar = s.AtWarAny(c.Id);
         double upkeepPerRegiment = D.RegimentUpkeep * Math.Max(0.1, 1 + s.CountryMod(c.Id, ModKeys.ArmyMaintenance));
         double budget = s.AiMilitaryBudget(c);
@@ -594,6 +595,30 @@ public sealed partial class Ai
         if (pay > budget * 1.3 && s.InFinancialStraits(c.Id))
         {
             var smallest = crown.Where(a => !a.Removed && !s.InBattle(a)).OrderBy(a => a.Men).ThenBy(a => a.Id).FirstOrDefault();
+            if (smallest != null) s.Execute(new DisbandArmyCmd(c.Id, smallest.Id));
+        }
+    }
+
+    /// <summary>Armies by source off: how many men a crown keeps is the budget's call (FinanceArrears.cs, ArmyTarget).</summary>
+    void RecruitToTarget(Country c)
+    {
+        // How many men a crown keeps is the budget's call (FinanceArrears.cs, ArmyTarget): what is left after the
+        // ordinary charges and debts, more at war from the treasury and cheap credit; capped by manpower and food.
+        int target = s.ArmyTarget(c.Id);
+        int current = s.ArmiesOf(c.Id).Sum(a => a.Regiments);
+
+        if (current < target)
+        {
+            int n = Math.Min(target - current, 4);
+            n = Math.Min(n, (int)((c.Treasury - 5) / D.RegimentCost));
+            n = Math.Min(n, (int)(c.Manpower / D.RegimentSize));
+            if (n <= 0) return;
+            int where = RecruitProvince(c);
+            if (where >= 0) s.Execute(new RecruitCmd(c.Id, where, n));
+        }
+        else if (s.AiShouldDisband(c, current, target))
+        {
+            var smallest = s.ArmiesOf(c.Id).Where(a => !s.InBattle(a)).OrderBy(a => a.Men).FirstOrDefault();
             if (smallest != null) s.Execute(new DisbandArmyCmd(c.Id, smallest.Id));
         }
     }

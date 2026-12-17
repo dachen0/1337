@@ -21,12 +21,14 @@ public sealed class WorldFixture
 
     GameData? dataNoWages, dataNoMarketsNoWages;
 
-    /// <summary>The same world with wages off (wages_enabled false): jobs v1's output and the realm's fixed rent share.</summary>
-    public GameData DataNoWages => dataNoWages ??= GameData.Load(WithDefines(Source, "{ \"wages_enabled\": false }"));
+    /// <summary>The same world with wages off (wages_enabled false): jobs v1's output and the realm's fixed rent share. Armies
+    /// by source off too (armies_enabled false): the golden hashes read with it predate both.</summary>
+    public GameData DataNoWages => dataNoWages ??= GameData.Load(WithDefines(Source, "{ \"wages_enabled\": false, \"armies_enabled\": false }"));
 
-    /// <summary>DataNoMarkets with wages off too: the world the golden hashes were taken from, before wages.</summary>
+    /// <summary>DataNoMarkets with wages and armies by source off too: the world the golden hashes were taken from, before
+    /// wages and armies by source.</summary>
     public GameData DataNoMarketsNoWages => dataNoMarketsNoWages ??= GameData.Load(WithDefines(Source,
-        "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false }"));
+        "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, \"armies_enabled\": false }"));
 
     /// <summary>The source with one more defines file merged last.</summary>
     public static MemoryDataSource WithDefines(IDataSource src, string json)

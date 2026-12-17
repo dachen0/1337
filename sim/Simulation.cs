@@ -146,7 +146,8 @@ public sealed partial class Simulation
         sim.InitFinance();
         // The start's forces by source (Musters.cs): the household the peace budget carries, the lords' service as the
         // realm set it, the world's free companies (replaces SizeStartArmies; finance's pay book is kept there).
-        sim.StartForcesBySource();
+        if (sim.ArmiesOn) sim.StartForcesBySource();
+        else sim.SizeStartArmies(); // armies by source off: the crown's regiments as the budget carries them
         foreach (var c in st.Countries) sim.UpdateCountryStats(c);
         sim.AssessThreats();
         sim.StartChronicle();
@@ -177,7 +178,7 @@ public sealed partial class Simulation
         if (date.IsFirstOfMonth) MonthlyUpdate();
         if (date.IsFirstOfYear) Run("yearly_population", YearlyUpdate);
         Run("ai", Ai.DailyUpdate);
-        Run("armies", ArmiesDaily); // armies by source (Musters.cs): summons, contingents' decisions
+        if (ArmiesOn) Run("armies", ArmiesDaily); // armies by source (Musters.cs): summons, contingents' decisions
         RemoveDeadArmies();
         Run("business", DailyBusiness); // last: the realm's business sees the day's outcome (Business.cs)
     }
@@ -253,7 +254,7 @@ public sealed partial class Simulation
         Run("stray_control", FixStrayControl);
         Run("characters", MonthlyCharacters);
         Run("diplomacy", MonthlyDiplomacy);
-        Run("armies_monthly", ArmiesMonthly);
+        if (ArmiesOn) Run("armies_monthly", ArmiesMonthly);
         Run("succession", MonthlySuccession);
     }
 

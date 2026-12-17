@@ -182,6 +182,14 @@ public sealed partial class Simulation
         if (strengthCache.Length != n) { strengthCache = new double[n]; valueCache = new double[n]; }
         Array.Fill(strengthCache, double.NaN); // armies by source: FieldStrength (Musters.cs), on first use each day
         Array.Fill(valueCache, double.NaN);
+        if (!ArmiesOn) // off: men under arms by morale and half the manpower in reserve
+        {
+            Array.Clear(strengthCache);
+            foreach (var a in State.Armies)
+                strengthCache[a.Owner] += a.Men * (0.5 + 0.5 * Math.Min(1, a.Morale / Math.Max(0.1, MaxMorale(a))));
+            for (int c = 0; c < n; c++)
+                if (State.Countries[c].Alive) strengthCache[c] += State.Countries[c].Manpower * 0.5;
+        }
         powerDay = State.Day;
     }
 
