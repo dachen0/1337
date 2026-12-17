@@ -50,7 +50,6 @@ public partial class Main : Node
     double dayTimer;
 
     readonly Dictionary<string, string> args = new();
-    readonly HashSet<int> shownOffers = new();
     int toastSerial;
     bool gameOverShown;
 
@@ -193,7 +192,6 @@ public partial class Main : Node
         SelectedProvince = SelectedArmy = HoverProvince = -1;
         Map.SetSelected(-1);
         Hud.Characters.Close(); // it holds a character id of the previous game
-        shownOffers.Clear();
         toastSerial = newSim.MessageSerial;
         gameOverShown = false;
         Hud.MarkDirty();
@@ -287,7 +285,9 @@ public partial class Main : Node
         var r = Sim.Execute(cmd);
         if (!r.Ok) Hud.Toast(r.Text, true);
         Hud.MarkDirty();
-        Hud.Province.ForceRefresh();
+        Hud.Alerts.Invalidate();
+        Hud.Province.ForceRefresh(); // a command may change what no signature watches: rebuild the open tabs
+        Hud.Country.ForceRefresh(rebuild: true);
         return r;
     }
 
@@ -479,18 +479,13 @@ public partial class Main : Node
             if (m.Serial <= toastSerial) continue;
             if (pc >= 0 && m.Countries.Contains(pc) && m.Kind is MessageKind.War or MessageKind.Peace or MessageKind.Major)
             {
+                // Pausing for news is the realm's business now (BusinessUi.Watch, by the player's pause rules).
                 Hud.Toast(m.Text, m.Kind == MessageKind.War);
-                if (m.Kind == MessageKind.War && m.Text.Contains("declared war", StringComparison.OrdinalIgnoreCase)) { Paused = true; stop = true; }
             }
         }
         toastSerial = Sim.MessageSerial;
         if (pc < 0) return stop;
-        foreach (var o in Sim.State.Offers)
-        {
-            if (o.To != pc || !shownOffers.Add(o.Id)) continue;
-            Dialogs.OpenOffer(o);
-            return true;
-        }
+        // Peace offers to the player wait under Business (BusinessUi), which pauses for them by its rules.
         if (!Sim.C(pc).Alive && !gameOverShown)
         {
             gameOverShown = true;
@@ -619,6 +614,7 @@ public partial class Main : Node
                 return true;
         }
         if (ModalCount > 0) return false;
+        if (!InMenu && Hud.Modes.HandleKey(k.Keycode)) return true; // F1 to F6: the map-mode groups
         if (UiRegistry.I.ModeForKey(k.Keycode) is { } mode)
         {
             SetMapMode(mode.Id);
@@ -718,7 +714,7 @@ public partial class Main : Node
                 case "realm":
                     // The realm of the player (or the selected province's owner), with its strongest lord open.
                     int rc = Player >= 0 ? Player : FocusCountry;
-                    if (rc >= 0) RealmPanel.I.Open(rc, Sim.LordsOf(rc).OrderByDescending(Sim.LordStrength).FirstOrDefault(-1));
+                    if (rc >= 0) RealmPanel.Open(rc, Sim.LordsOf(rc).OrderByDescending(Sim.LordStrength).FirstOrDefault(-1));
                     break;
                 case "peace":
                     var w = Player >= 0 ? Sim.WarsOf(Player).FirstOrDefault() : null;
@@ -766,7 +762,7 @@ public partial class Main : Node
         }
         if (args.TryGetValue("diplomacy", out var dip) && Player >= 0)
             // "--diplomacy" shows our own country, "--diplomacy=foreign" the first neighbour.
-            Hud.Diplomacy.Show(dip == "foreign" ? Sim.NeighborCountries(Player).FirstOrDefault(Player) : Player);
+            Hud.Country.Show(dip == "foreign" ? Sim.NeighborCountries(Player).FirstOrDefault(Player) : Player);
         if (args.TryGetValue("console", out var consoleCmds))
         {
             DevConsole.Toggle();
@@ -801,7 +797,7 @@ public partial class Main : Node
             }
             GetViewport().GuiDisableInput = screenshotPath != null;
         }
-        if (autoFrames == 100 && args.TryGetValue("panel-scroll", out var scrollBy) && Hud.Province.GetChildCount() > 0 && Hud.Province.GetChild(0) is ScrollContainer sc)
+        if (autoFrames == 100 && args.TryGetValue("panel-scroll", out var scrollBy) && Hud.Province.Scroll is { } sc)
             sc.ScrollVertical = int.Parse(scrollBy); // scroll the province panel down by that many pixels
         if (autoFrames == 90 && args.TryGetValue("tip", out var tipAt))
         {
