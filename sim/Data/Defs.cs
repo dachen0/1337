@@ -309,6 +309,12 @@ public sealed class DiseaseDef : Def
     public double LandSpread = 10;
     /// <summary>Weight of trading pops in the contacts that carry the disease overland (1 = same as others).</summary>
     public double TradeContactWeight = 4;
+    /// <summary>
+    /// Infected parties on the roads per (infected share x loads a month passing through the province x day / 30), when
+    /// trodden_links is on (DiseaseTrodden.cs). The overland twin of sea_spread. [fit] no source gives a rate; it is set
+    /// at the sea's order and tested only for orderings.
+    /// </summary>
+    public double LandTraffic = 0.4;
     /// <summary>Infected voyages per (infected share x thousand trading pops x day) from a coastal province.</summary>
     public double SeaSpread = 0.4;
     /// <summary>Share of infected voyages that still carry the disease after this many days at sea (exponential).</summary>
@@ -403,6 +409,13 @@ public sealed class DiseaseDefines
     /// <c>disease_sailed_links_enabled</c> false turns it off.
     /// </summary>
     public bool SailedLinks = true;
+    /// <summary>True: overland loads carry sickness along the roads they take (DiseaseTrodden.cs). Defines
+    /// <c>disease_trodden_links_enabled</c> false turns it off, and land spread is then the neighbour's alone.</summary>
+    public bool TroddenLinks = true;
+    /// <summary>A party on the road reaches at most this many days away; destinations are weighted by loads x exp(-days / this). [fit]</summary>
+    public double TroddenDecayDays = 12;
+    /// <summary>Longest stretch of road a party travels, in days (the survival law, voyage_survival_days, cuts it sooner).</summary>
+    public double MaxTrodDays = 60;
     /// <summary>Coasting reaches ports at most this many days away, on the same or a neighbouring sea zone. [fit] one day's
     /// coasting at the ship's speed is about 60 km; no source gives a coastal range, so it is a few days.</summary>
     public double CoastalVoyageDays = 6;

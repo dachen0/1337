@@ -29,6 +29,7 @@ sealed class DiseaseStats
     // struck by year since the start: for reading how far a sickness goes and by what road.
     readonly Dictionary<(int, string), (int Day, OutbreakRoute Route, int Province, string From)> firstByContinent = new();
     readonly int[,] struckByYear = new int[8, 40];
+    readonly Dictionary<(int, int), double> peakShare = new();   // (disease, province) -> highest share infectious seen
 
     string Continent(int p)
     {
@@ -41,6 +42,10 @@ sealed class DiseaseStats
         if (lo < -55 && la >= 7 && la < 24 && lo >= -120) return "Mesoamerica and Caribbean";
         if (lo < -30 && la < 12 && lo >= -85) return "South America";
         if (lo <= -140 || lo >= 155) return "Oceania";
+        if (la >= 44 && la <= 56 && lo >= 30 && lo < 62) return "Volga and Pontic steppe";
+        if (la >= 25 && la <= 39.5 && lo >= 48 && lo < 63) return "Iran";
+        if (la >= 32 && la <= 42 && lo >= 105 && lo <= 122) return "North China";
+        if (la >= 24 && la < 36 && lo >= 68 && lo <= 88) return "North India";
         if ((la >= 27 && la <= 42 && lo >= 26 && lo <= 62) || (la >= 12 && la < 27 && lo >= 35 && lo <= 60)) return "West Asia";
         if (la >= 36 && lo >= -12 && lo < 45 && la <= 72) return "Europe";
         if (la >= -36 && la < 37 && lo >= -20 && lo <= 52) return "Africa";
@@ -51,6 +56,48 @@ sealed class DiseaseStats
         if (la >= -11 && lo >= 93 && lo < 141) return "South-East Asia";
         if (la < 0 && lo >= 100) return "Oceania";
         return "elsewhere";
+    }
+
+    /// <summary>Where a disease's front stands and which land term is near zero across the country in front of it.</summary>
+    string FrontReport()
+    {
+        var sb = new StringBuilder();
+        var map = sim.Map;
+        for (int d = 0; d < sim.Data.Diseases.Count; d++)
+        {
+            if (sim.Data.Diseases[d].Endemic) continue;
+            var struck = new HashSet<int>();
+            for (int p = 0; p < map.Count; p++) if (firstStart[d][p] >= 0) struck.Add(p);
+            if (struck.Count == 0) continue;
+            sb.AppendLine();
+            sb.AppendLine($"Front of the {sim.Data.Diseases[d].Name} at the end: {struck.Count} provinces struck.");
+            var byCont = struck.GroupBy(Continent).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}");
+            sb.AppendLine("  struck by place: " + string.Join(", ", byCont));
+            var pairs = new List<(double Thrown, double Gate, double Days, double PopTo, double PopFrom, bool Land)>();
+            int edge = 0;
+            foreach (int p in struck)
+            {
+                bool isEdge = false;
+                foreach (int q in map.Provinces[p].Neighbors)
+                {
+                    if (map.Provinces[q].Sea || struck.Contains(q)) continue;
+                    isEdge = true;
+                    double peak = peakShare.GetValueOrDefault((d, p));
+                    var (th, gate, days) = sim.LandTerms(d, p, q, peak);
+                    pairs.Add((th, gate, days, sim.TotalPop(q), sim.TotalPop(p), true));
+                }
+                if (isEdge) edge++;
+            }
+            if (pairs.Count == 0) { sb.AppendLine("  no unstruck land neighbours"); continue; }
+            double Med(IEnumerable<double> v) { var a = v.OrderBy(x => x).ToArray(); return a[a.Length / 2]; }
+            sb.AppendLine($"  {edge} edge provinces with {pairs.Count} unstruck land neighbours; at the peak infection each province reached, per year:");
+            sb.AppendLine($"    chance a seed is thrown across: median {Med(pairs.Select(x => x.Thrown)):P2}, under 1% for {pairs.Count(x => x.Thrown < 0.01) * 100 / pairs.Count}% of pairs, under 10% for {pairs.Count(x => x.Thrown < 0.1) * 100 / pairs.Count}%");
+            sb.AppendLine($"    the neighbour's own gate (needs 0.5): median {Med(pairs.Select(x => x.Gate)):F2}, below 0.5 for {pairs.Count(x => x.Gate < 0.5) * 100 / pairs.Count}% of pairs");
+            sb.AppendLine($"    days apart: median {Med(pairs.Select(x => x.Days)):F1}; people in the struck edge province: median {Med(pairs.Select(x => x.PopFrom)):F1}k, in the neighbour {Med(pairs.Select(x => x.PopTo)):F1}k");
+            int both = pairs.Count(x => x.Gate >= 0.5 && x.Thrown < 0.1), gateOnly = pairs.Count(x => x.Gate < 0.5 && x.Thrown >= 0.1), neither = pairs.Count(x => x.Gate < 0.5 && x.Thrown < 0.1);
+            sb.AppendLine($"    the front is held by: too little thrown only {both * 100 / pairs.Count}%, the neighbour's gate only {gateOnly * 100 / pairs.Count}%, both {neither * 100 / pairs.Count}%");
+        }
+        return sb.ToString();
     }
 
     string ContinentReport()
@@ -65,7 +112,7 @@ sealed class DiseaseStats
             foreach (var g in firstByContinent.Where(k => k.Key.Item1 == d).OrderBy(k => k.Value.Day))
                 sb.AppendLine($"    {g.Key.Item2,-28} {new Date(g.Value.Day).Year} {g.Value.Route,-9} {(g.Value.From.Length > 0 ? "from " + g.Value.From : ""),-28} first at {sim.ProvinceName(g.Value.Province)}");
             var seen = firstByContinent.Where(k => k.Key.Item1 == d).Select(k => k.Key.Item2).ToHashSet();
-            var all = new[] { "Europe", "West Asia", "Africa", "Central Asia", "South Asia", "East Asia", "South-East Asia", "North Asia", "North America", "Mesoamerica and Caribbean", "South America", "Greenland", "Iceland", "Oceania" };
+            var all = new[] { "Europe", "Volga and Pontic steppe", "Iran", "North China", "North India", "West Asia", "Africa", "Central Asia", "South Asia", "East Asia", "South-East Asia", "North Asia", "North America", "Mesoamerica and Caribbean", "South America", "Greenland", "Iceland", "Oceania" };
             var none = all.Where(c => !seen.Contains(c)).ToList();
             if (none.Count > 0) sb.AppendLine($"    not reached: {string.Join(", ", none)}");
             sb.Append("    provinces first struck by year since the start:");
@@ -117,6 +164,7 @@ sealed class DiseaseStats
             cw.Deaths += o.Deaths;
             if (--cw.N <= 0) { cw.End = sim.State.Day; closedWaves.Add(cw); openWaves.Remove((o.Disease, o.Country)); }
         }
+        { var key = (o.Disease, o.Province); peakShare[key] = Math.Max(peakShare.GetValueOrDefault(key), o.PeakInfected); }
         popAtStart.Remove(o, out var pop0);
         done.Add(new Rec(o.Disease, o.Province, o.Country, o.StartDay, sim.State.Day, o.PeakDay, o.Route, o.Source, o.Deaths, o.Pop0, o.S0,
                          o.DeathsByClass.ToArray(), pop0 ?? new double[sim.Data.PopClasses.Count]));
@@ -393,6 +441,7 @@ sealed class DiseaseStats
                           $"worst year {worst.Key}: {worst.Value.Ms / worst.Value.Days:F3} ms/day");
         }
         sb.Append(ContinentReport());
+        sb.Append(FrontReport());
         return sb.ToString();
     }
 }
