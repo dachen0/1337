@@ -6,5 +6,6 @@
 // top and bottom (Miller's rows are not linear in latitude: these are only a fallback for code without coordinates).
 {
   "campaign_lat_top": 84.0,
-  "campaign_lat_bottom": -57.0
+  "campaign_lat_bottom": -57.0,
+  "geo_season_by_place": true          // realms on both sides of the equator: the AI sails by the season at its capital
 }

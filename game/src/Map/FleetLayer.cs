@@ -29,6 +29,7 @@ public partial class FleetLayer : Node2D
     /// <summary>Per port: where its coast meets the sea towards its harbour zone, the way out, and the room to that zone's middle.</summary>
     readonly Dictionary<int, (Vector2 Coast, Vector2 Dir, float Room)> anchorages = new();
 
+    float seenCameraX;
     const float Radius = 10; // screen pixels
     static readonly Color Ink = new(0.10f, 0.08f, 0.06f);
     static readonly Color Paper = new(0.96f, 0.93f, 0.85f);
@@ -46,7 +47,8 @@ public partial class FleetLayer : Node2D
         // Soldiers aboard sicken daily, command fades: follow the days too, but no more than every few days.
         bool daysChanged = sim!.State.Day - seenDay >= 5 || sim.State.Day < seenDay;
         if (sim.FleetVersion != seenVersion || SeaUi.SelectedFleet != seenSelected || main.Player != seenPlayer || daysChanged
-            || main.Map.ModeId != seenMode || !ReferenceEquals(sim, seenSim) || Math.Abs(zoom - seenZoom) > 0.05f * seenZoom)
+            || main.Map.ModeId != seenMode || !ReferenceEquals(sim, seenSim) || Math.Abs(zoom - seenZoom) > 0.05f * seenZoom
+            || (MapWrap.On && Math.Abs(main.Camera.Position.X - seenCameraX) > MapWrap.Width / 8))
         {
             if (!ReferenceEquals(sim, seenSim)) anchorages.Clear();
             seenVersion = sim.FleetVersion;
@@ -55,6 +57,7 @@ public partial class FleetLayer : Node2D
             seenDay = sim.State.Day;
             seenMode = main.Map.ModeId;
             seenZoom = zoom;
+            seenCameraX = main.Camera.Position.X; // a map that wraps: tokens stand at their copy nearest the camera
             seenSim = sim;
             QueueRedraw();
         }
@@ -68,7 +71,7 @@ public partial class FleetLayer : Node2D
     {
         var w = ToMap(screen);
         var map = Main.I.Sim.Map;
-        return w.X < 0 || w.Y < 0 || w.X >= map.Width || w.Y >= map.Height ? -1 : map.ProvinceAt((int)w.X, (int)w.Y);
+        return map.ProvinceAtWrapped(w.X, w.Y);
     }
 
     /// <summary>
@@ -156,6 +159,7 @@ public partial class FleetLayer : Node2D
             var map = sim.Map;
             var zones = sim.CoastZones(port);
             Vector2 a = Centre(sim, port), b = zones.Count > 0 ? Centre(sim, zones[0]) : a;
+            b.X = MapWrap.Near(b.X, a.X); // the zone across the seam
             float len = a.DistanceTo(b);
             var dir = len > 0 ? (b - a) / len : Vector2.Zero;
             an = (a.Lerp(b, 0.5f), dir, len * 0.5f);
@@ -163,8 +167,7 @@ public partial class FleetLayer : Node2D
             for (int i = 0; i <= steps; i++)
             {
                 var q = a.Lerp(b, (float)i / steps);
-                if (q.X < 0 || q.Y < 0 || q.X >= map.Width || q.Y >= map.Height) continue;
-                int id = map.ProvinceAt((int)q.X, (int)q.Y);
+                int id = map.ProvinceAtWrapped(q.X, q.Y);
                 if (id < 0 || !map.Provinces[id].Sea) continue;
                 an = (q, dir, len * (1 - (float)i / steps));
                 break;
@@ -195,7 +198,7 @@ public partial class FleetLayer : Node2D
             long key = f.Port >= 0 ? (1L << 40) | (uint)f.Port : f.Location;
             int k = slots.GetValueOrDefault(key);
             slots[key] = k + 1;
-            var at = f.Port >= 0 ? Anchorage(sim, f.Port, px) : Centre(sim, f.Location);
+            var at = MapWrap.NearCamera(f.Port >= 0 ? Anchorage(sim, f.Port, px) : Centre(sim, f.Location));
             if (f.Port >= 0 && anchorages[f.Port].Dir.X < -0.3f) labelLeft.Add(f.Id);
             at += new Vector2((labelLeft.Contains(f.Id) ? -1 : 1) * (k % 4) * 2.4f * Radius * px, (k / 4) * 2.4f * Radius * px);
             placed.Add((f, at));
@@ -213,7 +216,7 @@ public partial class FleetLayer : Node2D
             if (pts.Count < 2) continue;
             var col = Ui.Rgb(sim.C(f.Owner).Color).Lightened(0.25f);
             bool sel = f.Id == SeaUi.SelectedFleet;
-            var arr = pts.ToArray();
+            var arr = MapWrap.Unwrap(pts.ToArray());
             DrawPolyline(arr, new Color(0, 0, 0, 0.45f), (sel ? 4.5f : 3.5f) * px, true);
             for (int i = 1; i < arr.Length; i++)
                 DrawDashedLine(arr[i - 1], arr[i], sel ? Colors.White : col, (sel ? 2.2f : 1.6f) * px, 6 * px, true, true);
@@ -241,7 +244,7 @@ public partial class FleetLayer : Node2D
         for (int z = 0; z < sim.SeaZoneCount; z++)
         {
             int zp = sim.ZoneProvince(z);
-            var at = Centre(sim, zp);
+            var at = MapWrap.NearCamera(Centre(sim, zp));
             int c = sim.CommandOf(zp);
             if (c >= 0)
             {

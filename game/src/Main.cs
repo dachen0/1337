@@ -509,7 +509,7 @@ public partial class Main : Node
         if ((fakeMouse != null || GetViewport().GuiGetHoveredControl() == null) && ModalCount == 0)
         {
             var w = Map.ScreenToWorld(MousePosition);
-            if (w.X >= 0 && w.Y >= 0 && w.X < Map.Width && w.Y < Map.Height) p = Sim.Map.ProvinceAt((int)w.X, (int)w.Y);
+            p = Sim.Map.ProvinceAtWrapped(w.X, w.Y);
         }
         if (p != HoverProvince)
         {
@@ -521,8 +521,7 @@ public partial class Main : Node
     int ProvinceAtScreen(Vector2 screen)
     {
         var w = Map.ScreenToWorld(screen);
-        if (w.X < 0 || w.Y < 0 || w.X >= Map.Width || w.Y >= Map.Height) return -1;
-        return Sim.Map.ProvinceAt((int)w.X, (int)w.Y);
+        return Sim.Map.ProvinceAtWrapped(w.X, w.Y);
     }
 
     public override void _UnhandledInput(InputEvent e)

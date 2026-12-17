@@ -90,7 +90,7 @@ public sealed partial class Simulation
 
     /// <summary>Province size relative to the average land province, clamped; scales pop capacity and land jobs.</summary>
     public double AreaFactor(int p) =>
-        Math.Clamp(Map.Provinces[p].Area / Map.MeanLandArea, D.AreaFactorMin, D.AreaFactorMax);
+        Math.Clamp(Map.AreaUnits(p) / Map.MeanLandArea, D.AreaFactorMin, D.AreaFactorMax);
 
     /// <summary>
     /// The province's jobs and who fills them. Cached per province; the cache checks itself against the current
