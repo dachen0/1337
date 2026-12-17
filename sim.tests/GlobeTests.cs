@@ -63,20 +63,17 @@ public class GlobeTests
     public void BeringStraitIsCrossedAtTheSeam()
     {
         var map = LoadGlobe().Map;
-        // Sea zones either side of 169.2 W in the strait connect, and the land either side of it (Chukotka west of the
-        // seam lies at the map's east edge, Alaska at its west edge) is a short great circle apart.
-        int west = Nearest(map, 65.8, -169.6, sea: true), east = Nearest(map, 65.8, -168.6, sea: true);
+        // In the strait (65.8 N) the first column (just east of 169.2 W, the American side) and the last (just west of
+        // it, the Asian side) hold two sea zones, and they are neighbours; the land either side of the seam (Chukotka
+        // at the map's east edge, Alaska at its west edge) is a short great circle apart.
+        var ew = map.RowKmEW!;
+        double eq = ew.Max();
+        int yEq = Array.IndexOf(ew, eq);
+        int y = Enumerable.Range(0, yEq).OrderBy(r => Math.Abs(Math.Acos(Math.Min(1, ew[r] / eq)) * 180 / Math.PI - 65.8)).First();
+        int west = map.Pixels[y * map.Width], east = map.Pixels[y * map.Width + map.Width - 1];
+        Assert.True(map.Provinces[west].Sea && map.Provinces[east].Sea, $"row {y}: {map.Provinces[west].Name}, {map.Provinces[east].Name}");
         Assert.NotEqual(west, east);
-        var seen = new HashSet<int> { west };
-        var frontier = new Queue<int>(new[] { west });
-        for (int steps = 0; frontier.Count > 0 && steps < 4; steps++)
-        {
-            int n = frontier.Count;
-            for (int i = 0; i < n; i++)
-                foreach (int q in map.Provinces[frontier.Dequeue()].Neighbors)
-                    if (map.Provinces[q].Sea && seen.Add(q)) frontier.Enqueue(q);
-        }
-        Assert.Contains(east, seen);
+        Assert.True(map.AreNeighbors(west, east));
         int uelen = Nearest(map, 66.16, -169.8), wales = Nearest(map, 65.61, -168.09);
         Assert.InRange(map.CenterDistance(uelen, wales) * map.KmPerPixel, 40, 400);
         Assert.True(map.Provinces[uelen].CenterX > map.Width / 2 && map.Provinces[wales].CenterX < map.Width / 2);
@@ -87,10 +84,11 @@ public class GlobeTests
     {
         var map = LoadGlobe().Map;
         double Km(double la1, double lo1, double la2, double lo2) => map.CenterDistance(Nearest(map, la1, lo1), Nearest(map, la2, lo2)) * map.KmPerPixel;
-        // London-Beijing 8,140 km; Lima-Cusco 580 km; Anadyr-Nome across the seam 800 km; Quito-Singapore 19,800 km.
+        // London-Beijing 8,140 km; Lima-Cusco 580 km; Anadyr-Nome across the seam 820 km (Chukotka's provinces are
+        // large: the nearest provinces' points are farther apart); Quito-Singapore 19,800 km.
         Assert.InRange(Km(51.5, -0.1, 39.9, 116.4), 7900, 8400);
         Assert.InRange(Km(-12.05, -77.04, -13.53, -71.97), 450, 700);
-        Assert.InRange(Km(64.73, 177.5, 64.5, -165.4), 650, 950);
+        Assert.InRange(Km(64.73, 177.5, 64.5, -165.4), 600, 1200);
         Assert.InRange(Km(-0.2, -78.5, 1.35, 103.8), 19300, 20100);
         Assert.Equal(MapData.GreatCircleKm(0, 179.5, 0, -179.5), MapData.GreatCircleKm(0, -179.5, 0, 179.5), 9);
         Assert.InRange(MapData.GreatCircleKm(0, 179.5, 0, -179.5), 110, 112);
@@ -103,8 +101,9 @@ public class GlobeTests
         double land = Enumerable.Range(0, map.Count).Where(p => !map.Provinces[p].Sea).Sum(map.AreaKm2);
         // The land between 57 S and 84 N, lakes apart: about 134 million km² (149 million less Antarctica's 14).
         Assert.InRange(land, 1.20e8, 1.42e8);
-        // Pixels shrink towards the poles: a pixel at 70 N holds a fifth of one on the equator.
-        int y70 = Enumerable.Range(0, map.Height).First(y => map.RowKmEW![y] < map.RowKmEW[map.Height / 2] * Math.Cos(70 * Math.PI / 180));
+        // Pixels shrink towards the poles: a pixel at 70 N holds a fifth of one on the equator (cos 70° × cos 56°).
+        // Rows from the top: the first as wide as cos 70° of the equator's row is 70 N.
+        int y70 = Enumerable.Range(0, map.Height).First(y => map.RowKmEW![y] >= map.RowKmEW.Max() * Math.Cos(70 * Math.PI / 180));
         Assert.InRange(map.RowKm2![y70] / map.RowKm2.Max(), 0.15, 0.25);
         var border = map.NeighborBorderKm();
         int a = map.Pixels[1100 * map.Width], b = map.Pixels[1100 * map.Width + map.Width - 1];

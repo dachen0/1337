@@ -1,0 +1,888 @@
+{
+  "wars": [
+    {
+      "id": "centre:league_vs_scaligeri",
+      "name": "War of the League against Mastino II della Scala",
+      "attackers": [
+        "VEN",
+        "FLO"
+      ],
+      "defenders": [
+        "VER"
+      ],
+      "aim": "conquest",
+      "aim_provinces": [],
+      "since": "1336.6.1"
+    },
+    {
+      "id": "centre:teutonic_vs_lithuania",
+      "name": "The Order\u0027s war with Lithuania",
+      "attackers": [
+        "TEU",
+        "LIV"
+      ],
+      "defenders": [
+        "LIT"
+      ],
+      "aim": "conquest",
+      "aim_provinces": [],
+      "since": "1283.1.1"
+    },
+    {
+      "id": "centre:naples_vs_sicily",
+      "name": "War of the Vespers (Angevin-Aragonese war for Sicily)",
+      "attackers": [
+        "NAP"
+      ],
+      "defenders": [
+        "SIC"
+      ],
+      "aim": "conquest",
+      "aim_provinces": [],
+      "since": "1313.1.1"
+    },
+    {
+      "id": "centre:arezzo_war",
+      "name": "Florence and Perugia against the Tarlati of Arezzo",
+      "attackers": [
+        "PER",
+        "FLO"
+      ],
+      "defenders": [
+        "ARZ"
+      ],
+      "aim": "conquest",
+      "aim_provinces": [],
+      "since": "1335.1.1"
+    },
+    {
+      "id": "east:albanian_revolt",
+      "name": "Albanian revolt in the Berat and Kanina hills",
+      "attackers": [
+        "MZK"
+      ],
+      "defenders": [
+        "BYZ"
+      ],
+      "aim": "independence",
+      "aim_provinces": [],
+      "since": "1335.1.1"
+    },
+    {
+      "id": "east:achaea_byzantine_morea",
+      "name": "Border war in the Morea",
+      "attackers": [
+        "BYZ"
+      ],
+      "defenders": [
+        "ACH"
+      ],
+      "aim": "conquest",
+      "aim_provinces": [],
+      "since": "1262.1.1"
+    },
+    {
+      "id": "india:hoysala_madurai",
+      "name": "Hoysala war on the Madurai sultanate",
+      "attackers": [
+        "HOY"
+      ],
+      "defenders": [
+        "MDR"
+      ],
+      "aim": "conquest",
+      "aim_provinces": [],
+      "since": "1335.1.1"
+    },
+    {
+      "id": "south:siege_tlemcen",
+      "name": "Marinid conquest of Tlemcen",
+      "attackers": [
+        "MAR",
+        "HAF"
+      ],
+      "defenders": [
+        "TLE"
+      ],
+      "aim": "conquest",
+      "aim_provinces": [],
+      "since": "1335.1.1"
+    },
+    {
+      "id": "south:ilkhanid_succession",
+      "name": "War of the Ilkhanid succession",
+      "attackers": [
+        "MUS",
+        "TOG"
+      ],
+      "defenders": [
+        "JAL",
+        "ERE"
+      ],
+      "aim": "conquest",
+      "aim_provinces": [],
+      "since": "1336.7.24"
+    },
+    {
+      "id": "south:yemen_zaydi_war",
+      "name": "Rasulids against the Zaydi imams",
+      "attackers": [
+        "ZAY"
+      ],
+      "defenders": [
+        "YEM"
+      ],
+      "aim": "conquest",
+      "aim_provinces": [],
+      "since": "1324.1.1"
+    },
+    {
+      "id": "south:delhi_revolts",
+      "name": "Revolts against Muhammad bin Tughluq",
+      "attackers": [
+        "MEW"
+      ],
+      "defenders": [
+        "DEL"
+      ],
+      "aim": "independence",
+      "aim_provinces": [],
+      "since": "1326.1.1"
+    },
+    {
+      "id": "west:scot_war_2",
+      "name": "Second War of Scottish Independence",
+      "attackers": [
+        "ENG",
+        "BALW",
+        "ISL"
+      ],
+      "defenders": [
+        "SCO"
+      ],
+      "aim": "claim",
+      "aim_provinces": [],
+      "since": "1332.8.6"
+    },
+    {
+      "id": "west:castile_portugal_war",
+      "name": "Castilian-Portuguese War",
+      "attackers": [
+        "POR"
+      ],
+      "defenders": [
+        "CAS"
+      ],
+      "aim": "conquest",
+      "aim_provinces": [],
+      "since": "1336.1.1"
+    }
+  ],
+  "homages": [
+    {
+      "overlord": "ARA",
+      "subject": "ARB",
+      "since": "1323.1.1"
+    },
+    {
+      "overlord": "PAP",
+      "subject": "FER",
+      "since": "1329.1.1"
+    },
+    {
+      "overlord": "FRA",
+      "subject": "BAR",
+      "since": "1301.6.4"
+    },
+    {
+      "overlord": "BOH",
+      "subject": "MZP",
+      "since": "1329.1.1"
+    },
+    {
+      "overlord": "HUN",
+      "subject": "BOS",
+      "since": "1322.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "MOS",
+      "since": "1243.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "TVE",
+      "since": "1243.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "RYA",
+      "since": "1243.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "SUZ",
+      "since": "1243.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "ROS",
+      "since": "1243.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "YAR",
+      "since": "1243.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "MUR",
+      "since": "1243.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "NOV",
+      "since": "1259.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "SMO",
+      "since": "1274.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "BRY",
+      "since": "1240.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "KOZ",
+      "since": "1240.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "NVL",
+      "since": "1240.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "TAR",
+      "since": "1240.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "KIE",
+      "since": "1240.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "GAL",
+      "since": "1259.1.1"
+    },
+    {
+      "overlord": "GOL",
+      "subject": "ALA",
+      "since": "1239.1.1"
+    },
+    {
+      "overlord": "NOV",
+      "subject": "KMI",
+      "since": ""
+    },
+    {
+      "overlord": "NOV",
+      "subject": "PRM",
+      "since": ""
+    },
+    {
+      "overlord": "NOV",
+      "subject": "YUG",
+      "since": ""
+    },
+    {
+      "overlord": "SIC",
+      "subject": "ATH",
+      "since": "1312.1.1"
+    },
+    {
+      "overlord": "NAP",
+      "subject": "ACH",
+      "since": "1278.1.1"
+    },
+    {
+      "overlord": "ACH",
+      "subject": "NAX",
+      "since": "1248.1.1"
+    },
+    {
+      "overlord": "NAP",
+      "subject": "MZK",
+      "since": "1336.12.30"
+    },
+    {
+      "overlord": "NAP",
+      "subject": "THO",
+      "since": "1329.1.1"
+    },
+    {
+      "overlord": "VEN",
+      "subject": "RAG",
+      "since": "1205.1.1"
+    },
+    {
+      "overlord": "HOY",
+      "subject": "CGL",
+      "since": "1100.1.1"
+    },
+    {
+      "overlord": "MAM",
+      "subject": "ARM",
+      "since": "1323.1.1"
+    },
+    {
+      "overlord": "MAM",
+      "subject": "MECS",
+      "since": "1269.1.1"
+    },
+    {
+      "overlord": "MAM",
+      "subject": "MED",
+      "since": "1260.1.1"
+    },
+    {
+      "overlord": "MAM",
+      "subject": "MKR",
+      "since": "1276.1.1"
+    },
+    {
+      "overlord": "GRM",
+      "subject": "SHB",
+      "since": "1300.1.1"
+    },
+    {
+      "overlord": "GRM",
+      "subject": "INC",
+      "since": "1300.1.1"
+    },
+    {
+      "overlord": "JAL",
+      "subject": "ERE",
+      "since": "1336.1.1"
+    },
+    {
+      "overlord": "ETH",
+      "subject": "IFA",
+      "since": "1332.1.1"
+    },
+    {
+      "overlord": "KNM",
+      "subject": "FZN",
+      "since": "1250.1.1"
+    },
+    {
+      "overlord": "CHA",
+      "subject": "BDK",
+      "since": "1270.1.1"
+    },
+    {
+      "overlord": "DEL",
+      "subject": "SOO",
+      "since": "1300.1.1"
+    },
+    {
+      "overlord": "ENG",
+      "subject": "BALW",
+      "since": "1334.6.12"
+    },
+    {
+      "overlord": "FRA",
+      "subject": "ENG",
+      "since": "1329.6.6",
+      "fief": "west:gascony"
+    },
+    {
+      "overlord": "FRA",
+      "subject": "BRT",
+      "since": "1328.1.1"
+    },
+    {
+      "overlord": "FRA",
+      "subject": "BUR",
+      "since": "1328.1.1"
+    },
+    {
+      "overlord": "FRA",
+      "subject": "FLA",
+      "since": "1328.1.1"
+    },
+    {
+      "overlord": "ARA",
+      "subject": "MAJ",
+      "since": "1336.1.1"
+    },
+    {
+      "overlord": "BOH",
+      "subject": "LEG",
+      "since": ""
+    },
+    {
+      "overlord": "TEU",
+      "subject": "LIV",
+      "since": ""
+    },
+    {
+      "overlord": "BOH",
+      "subject": "OPA",
+      "since": ""
+    },
+    {
+      "overlord": "BOH",
+      "subject": "OPO",
+      "since": ""
+    },
+    {
+      "overlord": "DEN",
+      "subject": "SLE",
+      "since": ""
+    }
+  ],
+  "tributes": [
+    {
+      "payer": "BYZ",
+      "receiver": "OTT",
+      "share": 0.1,
+      "since": "1333.1.1"
+    },
+    {
+      "payer": "RAG",
+      "receiver": "SER",
+      "share": 0.1,
+      "since": "1333.1.1"
+    },
+    {
+      "payer": "VAN",
+      "receiver": "JAF",
+      "share": 0.1,
+      "since": "1300.1.1"
+    },
+    {
+      "payer": "KCW",
+      "receiver": "DEL",
+      "share": 0.1,
+      "since": "1300.1.1"
+    },
+    {
+      "payer": "HDA",
+      "receiver": "DEL",
+      "share": 0.1,
+      "since": "1300.1.1"
+    },
+    {
+      "payer": "KHC",
+      "receiver": "DEL",
+      "share": 0.1,
+      "since": "1300.1.1"
+    },
+    {
+      "payer": "CDL",
+      "receiver": "DEL",
+      "share": 0.1,
+      "since": "1300.1.1"
+    },
+    {
+      "payer": "GUG",
+      "receiver": "SAK",
+      "share": 0.1,
+      "since": "1277.1.1"
+    },
+    {
+      "payer": "GUN",
+      "receiver": "SAK",
+      "share": 0.1,
+      "since": "1250.1.1"
+    },
+    {
+      "payer": "BYZ",
+      "receiver": "GRM",
+      "share": 0.1,
+      "since": "1314.1.1"
+    }
+  ],
+  "alliances": [
+    {
+      "a": "MEC",
+      "b": "SWE",
+      "kind": "defensive",
+      "since": "1336.1.1"
+    },
+    {
+      "a": "HUN",
+      "b": "POL",
+      "kind": "defensive",
+      "since": "1335.1.1"
+    },
+    {
+      "a": "HUN",
+      "b": "BOH",
+      "kind": "defensive",
+      "since": "1335.1.1"
+    },
+    {
+      "a": "POL",
+      "b": "BOH",
+      "kind": "defensive",
+      "since": "1335.1.1"
+    },
+    {
+      "a": "LIT",
+      "b": "NOV",
+      "kind": "defensive",
+      "since": "1333.1.1"
+    },
+    {
+      "a": "LIT",
+      "b": "PSK",
+      "kind": "defensive",
+      "since": "1331.1.1"
+    },
+    {
+      "a": "LIT",
+      "b": "POL",
+      "kind": "defensive",
+      "since": "1325.1.1"
+    },
+    {
+      "a": "GOL",
+      "b": "MAM",
+      "kind": "defensive",
+      "since": "1261.1.1"
+    },
+    {
+      "a": "MSN",
+      "b": "KPL",
+      "kind": "defensive",
+      "since": "1330.1.1"
+    },
+    {
+      "a": "MSN",
+      "b": "RDI",
+      "kind": "defensive",
+      "since": "1330.1.1"
+    },
+    {
+      "a": "MSN",
+      "b": "RCH",
+      "kind": "defensive",
+      "since": "1330.1.1"
+    },
+    {
+      "a": "KPL",
+      "b": "RDI",
+      "kind": "defensive",
+      "since": "1330.1.1"
+    },
+    {
+      "a": "KPL",
+      "b": "RCH",
+      "kind": "defensive",
+      "since": "1330.1.1"
+    },
+    {
+      "a": "RDI",
+      "b": "RCH",
+      "kind": "defensive",
+      "since": "1330.1.1"
+    },
+    {
+      "a": "MSN",
+      "b": "HOY",
+      "kind": "defensive",
+      "since": "1336.1.1"
+    },
+    {
+      "a": "MAR",
+      "b": "HAF",
+      "kind": "defensive",
+      "since": "1331.1.1"
+    },
+    {
+      "a": "BYZ",
+      "b": "AYD",
+      "kind": "defensive",
+      "since": "1335.1.1"
+    },
+    {
+      "a": "BYZ",
+      "b": "SRH",
+      "kind": "defensive",
+      "since": "1335.1.1"
+    },
+    {
+      "a": "AYD",
+      "b": "SRH",
+      "kind": "defensive",
+      "since": "1335.1.1"
+    },
+    {
+      "a": "BALW",
+      "b": "ISL",
+      "kind": "defensive",
+      "since": "1336.9.12"
+    },
+    {
+      "a": "SCO",
+      "b": "FRA",
+      "kind": "defensive",
+      "since": "1326.4.26"
+    },
+    {
+      "a": "MAR",
+      "b": "GRA",
+      "kind": "defensive",
+      "since": "1333.1.1"
+    }
+  ],
+  "truces": [
+    {
+      "a": "AUS",
+      "b": "BOH",
+      "until": "1339.1.1"
+    },
+    {
+      "a": "AUS",
+      "b": "TYR",
+      "until": "1339.1.1"
+    },
+    {
+      "a": "BOH",
+      "b": "TYR",
+      "until": "1339.1.1"
+    },
+    {
+      "a": "BOH",
+      "b": "POL",
+      "until": "1339.1.1"
+    },
+    {
+      "a": "TEU",
+      "b": "POL",
+      "until": "1339.1.1"
+    },
+    {
+      "a": "HUN",
+      "b": "AUS",
+      "until": "1337.9.11"
+    },
+    {
+      "a": "VEN",
+      "b": "ATH",
+      "until": "1339.1.1"
+    },
+    {
+      "a": "MAM",
+      "b": "JAL",
+      "until": "1339.1.1"
+    },
+    {
+      "a": "MAM",
+      "b": "MUS",
+      "until": "1339.1.1"
+    },
+    {
+      "a": "MAM",
+      "b": "TOG",
+      "until": "1339.1.1"
+    },
+    {
+      "a": "JAL",
+      "b": "MUS",
+      "until": "1339.1.1"
+    },
+    {
+      "a": "JAL",
+      "b": "TOG",
+      "until": "1339.1.1"
+    },
+    {
+      "a": "MUS",
+      "b": "TOG",
+      "until": "1339.1.1"
+    },
+    {
+      "a": "CAS",
+      "b": "GRA",
+      "until": "1338.2.26"
+    },
+    {
+      "a": "CAS",
+      "b": "MAR",
+      "until": "1338.2.26"
+    },
+    {
+      "a": "CAS",
+      "b": "ARA",
+      "until": "1338.2.26"
+    },
+    {
+      "a": "GRA",
+      "b": "MAR",
+      "until": "1338.2.26"
+    },
+    {
+      "a": "GRA",
+      "b": "ARA",
+      "until": "1338.2.26"
+    },
+    {
+      "a": "MAR",
+      "b": "ARA",
+      "until": "1338.2.26"
+    }
+  ],
+  "claims": [
+    {
+      "claimant": "DEN",
+      "holder": "SWE",
+      "provinces": [],
+      "since": "1332.1.1"
+    },
+    {
+      "claimant": "POL",
+      "holder": "TEU",
+      "provinces": [],
+      "since": "1308.1.1"
+    },
+    {
+      "claimant": "HUN",
+      "holder": "WAL",
+      "provinces": [],
+      "since": "1330.1.1"
+    },
+    {
+      "claimant": "HUN",
+      "holder": "VEN",
+      "provinces": [],
+      "since": "1322.1.1"
+    },
+    {
+      "claimant": "SER",
+      "holder": "HUN",
+      "provinces": [],
+      "since": "1319.1.1"
+    },
+    {
+      "claimant": "TVE",
+      "holder": "MOS",
+      "provinces": [],
+      "since": "1327.1.1"
+    },
+    {
+      "claimant": "POL",
+      "holder": "GAL",
+      "provinces": [],
+      "since": "1330.1.1"
+    },
+    {
+      "claimant": "HUN",
+      "holder": "GAL",
+      "provinces": [],
+      "since": "1205.1.1"
+    },
+    {
+      "claimant": "LIT",
+      "holder": "GAL",
+      "provinces": [],
+      "since": "1330.1.1"
+    },
+    {
+      "claimant": "GOL",
+      "holder": "JAL",
+      "provinces": [],
+      "since": "1262.1.1"
+    },
+    {
+      "claimant": "SER",
+      "holder": "BYZ",
+      "provinces": [],
+      "since": "1282.1.1"
+    },
+    {
+      "claimant": "BYZ",
+      "holder": "EPI",
+      "provinces": [],
+      "since": "1335.1.1"
+    },
+    {
+      "claimant": "SER",
+      "holder": "BOS",
+      "provinces": [],
+      "since": "1326.1.1"
+    },
+    {
+      "claimant": "DEL",
+      "holder": "MDR",
+      "provinces": [],
+      "since": "1335.1.1"
+    },
+    {
+      "claimant": "DEL",
+      "holder": "MSN",
+      "provinces": [],
+      "since": "1336.1.1"
+    },
+    {
+      "claimant": "DEL",
+      "holder": "VIJ",
+      "provinces": [],
+      "since": "1336.1.1"
+    },
+    {
+      "claimant": "DEL",
+      "holder": "HOY",
+      "provinces": [],
+      "since": "1327.1.1"
+    },
+    {
+      "claimant": "DEL",
+      "holder": "KNG",
+      "provinces": [],
+      "since": "1337.1.1"
+    },
+    {
+      "claimant": "MAR",
+      "holder": "CAS",
+      "provinces": [],
+      "since": "1333.1.1"
+    },
+    {
+      "claimant": "MAM",
+      "holder": "YEM",
+      "provinces": [],
+      "since": "1325.1.1"
+    },
+    {
+      "claimant": "MUZ",
+      "holder": "KRM",
+      "provinces": [],
+      "since": "1336.1.1"
+    },
+    {
+      "claimant": "BALW",
+      "holder": "SCO",
+      "provinces": [],
+      "since": "1332.9.24"
+    },
+    {
+      "claimant": "ENG",
+      "holder": "FRA",
+      "provinces": [],
+      "since": "1328.5.16"
+    },
+    {
+      "claimant": "NAV",
+      "holder": "FRA",
+      "provinces": [],
+      "since": "1316.1.1"
+    }
+  ]
+}

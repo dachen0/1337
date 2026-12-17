@@ -72,21 +72,82 @@ picking, labels, rivers, trade lines, fleets and army routes cross the seam.
 The gazetteers that have landed in `worlds/earth/src/` (read in place) place their polities, towns and
 populations as on stage 1. Land no gazetteer place reaches takes the nearest placeholder area of
 `src/placeholders_1337.json`: a cited regional total for 1337 with its range, a culture and a religion, and the
-gazetteer folder that replaces it (the area is ignored once that folder exists). Its land becomes tribal
-placeholder realms of about 30 provinces (`placeholder_realm_provinces`), named "<area> (placeholder): <capital>"
+gazetteer folder that replaces it (the area is ignored once that folder exists). Its land becomes
+placeholder realms of about 30 provinces (`placeholder_realm_provinces`; with no realm type they run as feudal
+courts), named "<area> (placeholder): <capital>"
 and listed in `history/placeholders.json`. Owner tags no landed gazetteer defines (YUA before `china` lands)
 leave their land to the placeholders, with a warning in `history/report.txt`.
+
+A tag in use keeps its holder (`Gazetteer.Resolve`): the five stage-1 regions settle the tags they share as they
+always have (the first folder by name keeps it; THO, BAL, POW, MEC, TYR, FER and BRE of the later folders are
+renamed), and a polity of a region landed later (`Gazetteer.LandedAfterStageOne`, in landing order: append a
+region there when it merges) that takes a tag already held is refused: earthgen stops and names it. The stage-1
+world `earth` reads only its four regions (world.json `"regions"`), so it regenerates as it was built whatever
+lands beside it.
 
 ## Crops, animals, seas and ores
 
 - `src/map/crops.json`: staple, animals and the goods the terrain rules may not pick, by zone; written per
   province to `map/earth_provinces.json` (`staple`, `animals`). The Americas have no horses, cattle, sheep, wine
   or iron goods; the Andes keep llamas (`livestock`) and alpaca `wool`; Australia and the Pacific have no metals.
-  Irrigation, terraces and other works are not here: they are the gazetteers' `works` field.
+  What the goods rules cannot say: a staple's own calendar and yield (two rice crops a year, manioc dug in any
+  month, potatoes and quinoa above 3,000 m), animals as traction and carriage (llamas carry but pull no plough or
+  cart), the lack of iron and horses as limits on tools and armies (the Americas have no cavalry and no iron
+  weapons), and fish and coconut as staples. These wait for the production design (PLAN §5.15).
+- Irrigation, terraces and other works are not here: they are the gazetteers' `works` field (India's records carry
+  a `place`). To carry them the place data would need: the province each record stands in (resolved from its
+  `place`, or from `at` coordinates as the ore fields are, by `earthgen history`); per province the land a work
+  could water (the flood-plain and river-side share, from the heights and rivers `earthgen geography` already
+  reads) and its water class (river, tank, rain); and the work's owner as a tag or lordship id.
 - `map/sea_climate.json` (`earthgen geography`): each sea zone's wind (from, strength) and current (towards,
-  knots) in January and July, and whether a monsoon reverses it. No system reads it yet.
+  knots) in January and July, and whether a monsoon reverses it. No system reads it yet. For the sea system
+  (`Sea.cs`, `SeaFleets.cs`, owner: sea) to read it: a loader beside `SailingRoutes`; the zone's wind for the day
+  (January's and July's, blended by the zone's season, `SeasonAt`); in `SailChance`/`DepartChance` the share of the
+  wind that serves the course to the next zone (from the zones' positions) in place of the month table, and in a
+  leg's days the current along it; a monsoon zone's crossing open only with the wind behind it. Its open-ocean
+  storm flag (`Sea.cs` 108) is the map's open edge, which on this map is only the top and bottom rows: it should
+  become a zone's distance from land or its area. The months by hemisphere are there already (`MonthIndex`).
 - `src/ore_fields_1337.json`: ore fields with coordinates, resolved to provinces by `earthgen history` into
-  `common/ore_fields/00_fields.json` after the money agent's earth file.
+  `common/ore_fields/00_fields.json` after the money agent's earth file (`worlds/earth/common/ore_fields/`), which
+  wins for an id both name. Seeded with Iwami, Potosí and Zacatecas (not known in 1337, with a prospecting prior),
+  Bambuk, Bure, the Akan fields, the Zimbabwe plateau and Yunnan (known), and the india gazetteer's Kolar, Hutti,
+  Wynad, Khetri and Singhbhum.
+
+## Measured (16 December, 8 cores, `run --profile --check`)
+
+Three densities, built and run 5 years each (before India, know-how and armies by source merged):
+
+| land provinces (passable) | countries | map build | load | 5 years | a year | days/s | memory | save |
+|---|---|---|---|---|---|---|---|---|
+| 10,799 (10,746) | 637 | 57 s, 8.0 GB | 3.5 s | 33.6 s | 6.7 s | 54 | 1.21 GB | 97 MB |
+| **15,752 (15,693)** | **739** | **76 s, 8.0 GB** | **4.2 s** | **54.1 s** | **10.8 s** | **34** | **1.36 GB** | **120 MB** |
+| 20,705 (20,650) | 848 | 54 s, 8.1 GB | 4.3 s | 72.7 s | 14.5 s | 25 | 1.68 GB | 140 MB |
+
+The cost grows a little faster than the provinces (×1.92 provinces, ×2.16 time). 15,000 is the chosen density: it
+puts 4,738 passable provinces inside the stage-1 extent (stage 1 has 4,684), so the western Old World keeps its
+grain. History takes 10 s, geography 20 s; the map step needs 8 GB at any density (the 60″ ETOPO grid of the globe).
+The save is JSON (120 MB, 26 MB gzipped).
+
+25 years at 15,000 on the merged tree (India in, 751 countries, armies by source, know-how): 360.6 s (14.4 s a
+year, 25 days/s), 1.87 GB, save 142 MB, every monthly check clean (before the merge: 322.6 s, 1.78 GB). Cost by
+system (ms over 25 years): ai 105,385 (war 26,708, operational 26,706, diplomacy 17,240, peace 8,746, armies 7,284,
+build 5,199), events 41,092, campaign 36,661, wages 23,006, monthly economy 19,036, markets 15,632, monthly
+population 15,223, succession 13,310, realm lords 8,941, realm crowns 8,096, persons 6,534, harvest 5,698. The
+prospect and frontier shadows run inside ai.war and ai.diplomacy.
+
+What the placeholder realms cost (5 years, merged tree, the same map; `EARTHGEN_PLACEHOLDER_REALM_PROVINCES` or
+world.json `placeholder_realm_provinces`):
+
+| placeholder land | countries | 5 years | ai | events | campaign | wars started | provinces changing owner |
+|---|---|---|---|---|---|---|---|
+| realms of 30 provinces (367) | 751 | 53.8 s | 15.6 s | 6.6 s | 4.5 s | 127 | 267 |
+| realms of 120 provinces (173) | 557 | 58.7 s | 17.1 s | 6.6 s | 5.4 s | 95 | 385 |
+| no realms (8,744 provinces unowned) | 420 | 43.5 s | 12.4 s | 3.5 s | 3.4 s | 64 | 210 |
+
+The placeholder realms cost a fifth of the run (10 s in 54), about 5.6 ms a realm a year, less than a gazetteer
+country; fewer, larger realms cost more, not less (more provinces and armies per court). The count of courts is not
+the cost; what they do is (they raise armies, campaign and change 2-3% of the map in five years as AI courts of
+feudal kind).
 
 ## Rebuilding
 

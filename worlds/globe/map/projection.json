@@ -1,0 +1,20 @@
+{
+  "projection": "miller_cylindrical",
+  "radius_km": 6371.0,
+  "lon0": 10.8,
+  "seam_lon": -169.2,
+  "wraps": true,
+  "km_per_pixel": 3.7064975548186245,
+  "x_min_km": -20015.086796,
+  "y_max_km": 12752.3076,
+  "width": 10800,
+  "height": 5366,
+  "lat_top": 84.0,
+  "lat_bottom": -57.0,
+  "extent": {
+    "west": -180.0,
+    "east": 180.0,
+    "south": -57.0,
+    "north": 84.0
+  }
+}
