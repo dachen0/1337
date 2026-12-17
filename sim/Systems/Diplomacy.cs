@@ -354,7 +354,9 @@ public sealed partial class Simulation
         DiplomacyVersion++;
         if (IsPlayer(called))
             Post(MessageKind.Major, $"{CountryName(caller)} calls us to arms against {CountryName(attackers ? w.Defender : w.Attacker)}. " +
-                                    $"Answer in the diplomacy panel within {D.CallAnswerDays} days.", called, caller);
+                                    $"Answer under Business within {D.CallAnswerDays} days.", called, caller);
+        // The call waits for an answer as the realm's business (Business.cs).
+        if (UsesBusiness(called, CallToArmsKind.Key)) RaiseBusiness(CallToArmsKind.Key, Actor.Country(caller), called, new[] { w.Id, caller });
     }
 
     /// <summary>A good reason not to answer a call (no loss of trust), or null.</summary>

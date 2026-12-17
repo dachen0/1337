@@ -21,6 +21,44 @@ pieces already designed add up to that, with no script, date or assigned road:
 2. Growth is a sequence of **bargains**, cash now against cost later, weighed at the crown's own borrowing rate, so
    most crowns choose what is cheap now (§2.5, AI). War forces new revenue; some of it stays (§3).
 3. For every tax the player reads the chain from taxpayer to treasury and what each hand keeps (§0, UI).
+4. Capacity is **spatial and non-transferable by conquest**. A title may change hands while its registers, collectors,
+   assemblies, courts and creditors remain. The new crown must bargain with that chain or build a replacement locally.
+
+## The 1337 start is a local ledger
+
+The Earth scenario must not create local government from one country-wide archetype. Every land province resolves a
+dated bundle of facts, but the bundle is not a runtime `GovernmentType`. It initialises the systems that own those
+facts and then disappears:
+
+| channel | the starting fact | runtime owner |
+|---|---|---|
+| possession | crown land, lay lordship, town, church, order, clan, governor or community | `Holder`, lordships, towns, church, orders |
+| revenue | due or tax, register, collector, purse, exemptions, pledge and required consent | `Collection`, offices, assemblies, finance |
+| justice | applicable law, first court, appeal and immunity | justice, privileges, constituent title |
+| force | fort holder, garrison, levy or troop obligation, command and service limit | realm, armies, forts |
+| religion | protected institution, property, jurisdiction and appointment right | belief and church |
+| market | toll, mint, customs boundary, staple or access privilege | markets, money, towns |
+
+Author the history in layers because a province is too small for some institutions and too large for others:
+
+1. a constituent title or realm supplies a documented default;
+2. a historical fiscal, legal or administrative region overrides the channels it actually governed;
+3. a named jurisdiction or province overrides only its exceptions.
+
+Thus a bishopric can replace the holder and court without inventing a separate customs system, while a chartered port
+can retain the surrounding lord's land law but use its own collector and militia. Every province resolves every
+channel, but identical regional facts are stored once. In the fictional world the realm type supplies all defaults.
+
+The source files are `worlds/earth/src/*/governance_1337.json`, compiled to
+`worlds/earth/history/governance.json`. A record has `id`, `as_of`, `regions` or `provinces`, optional `holder`, the
+channels it overrides, guarantees, `sources` and a confidence of `read`, `inferred` or `fallback`. It may refer to an
+entry in the existing `lordships_1337.json`. Validation rejects contradictory holders or references and reports
+coverage by confidence and channel. A realm type may fill an unresolved field, but the report names that fallback.
+
+The current Earth loader already seeds historical realm types, crown provinces and great lordships. It currently
+turns church lands, towns, orders and non-hereditary governorates into generic lords and does not execute their
+`kind`, `hereditary` or `autonomy` as local government. That is an interim representation, not the target. Migrate
+each kind to its owning system as those systems land; do not add more behaviour to the flattened proxy.
 
 ## Model
 
@@ -41,6 +79,12 @@ Each row has one **collector** and up to two other hands: a **community** apport
 **creditors** paid at source (pledges, §1.5). Monthly, gross paid by taxpayers G = rate × base × Seen × σ (σ is the
 collector's squeeze); each hand keeps k of what reaches it; pledges P are paid next; the treasury gets
 N = G·Π(1 − k) − P. Salaries and gages are charges shown beside the row. Share reaching the treasury q = (N + P)/G.
+
+**On conquest, preserve the chain.** Reassign the row to the transferred or constituent title, not automatically to
+the victor's ordinary treasury. Its register, consent, collector, office body, farm, pledge, exemptions, arrears and
+custom remain. A submitting collector can remit under the settlement. A hostile one can withhold or flee. Replacing
+one creates a new body with salaries, a local seat and the learning ramp in §2.4. The victor's administration practice
+caps what its officials know how to do, but it does not create accounts or trained agents in a new region.
 
 | collector | σ | keeps k | cash now | accounts | p (§5) | forms |
 |---|---|---|---|---|---|---|
@@ -244,7 +288,9 @@ pensions, gages, a narrower base, and a nobility that captures the offices and c
 
 ### 6. Different roads from the same mechanisms
 
-No realm is assigned a road. What differs at the start comes from realm types and the gazetteer (depths illustrative):
+No realm is assigned a road. In the Earth scenario the local ledger supplies the starting chains and practices. Realm
+types supply fallbacks and generated-world starts; the columns below are derived summaries, not packages assigned to
+countries (depths illustrative):
 
 | at the start | England-like | France-like | Poland-like | Ottoman-like | Venice/Holland-like | Castile–Aragon-like |
 |---|---|---|---|---|---|---|
@@ -305,17 +351,19 @@ lapse, salaried commissaries and cantons: Prussia-like, 15–18 days a head on l
 
 | where | fields (appended; bump `SaveGame.FormatVersion`) |
 |---|---|
-| `Country` | `Rows` (`Collection { Channel, Region, Collector, Body, Rate, Consent, GrantUntil, CustomYears, Pledged, LastGross, LastNet }`), `GreatOffices` (≤ 8: `{ Kind, Holder, Tenure, Since }`), `PeaceEstablishment` |
+| `Country` | `Rows` (`Collection { Channel, Region, Title, Fund, Collector, Body, Rate, Consent, GrantUntil, CustomYears, Pledged, LastGross, LastNet }`), `GreatOffices` (≤ 8: `{ Kind, Holder, Tenure, Since }`), `PeaceEstablishment` |
 | `GameState.Offices` | `Bodies` (§2.1 plus `Id, Country, Region, Since`), `Farms` (`{ Id, Country, Row, Farmer, Price, Advance, Ends, Life }`), `Proposals` |
 | `ProvinceState` | `Assessed`, `AssessedYear`, `Exempt` |
 | `Loan`; `Lord` | `Perpetual`, `SecuredOn`, `Guarantor`; `Stake`, `Losses`, `CustomLosses` |
 
-**Data:** `common/state/channels.json` (base, payers, consent by realm type), `collectors.json` (σ, k, accounts, p, w,
-holder class), `offices.json` (functions, tenures, exempt flag), realm-type fields (starting collector per channel,
-register holder, exemptions, office market), `defines/04_state.json`, `plausibility/50_state.json`. Starting chains:
-**parliamentary**: direct by estates' commissioners on a frozen quota, customs farmed; **feudal**: aides by royal
-receivers for a term, customs and excise farmed; **household**: khass by officials and yearly farms, grantees;
-**republic**: city officers, quotas on the contado; **fragmented, theocracy**: officials; **horde, tribal**: tribute.
+**Data:** `common/state/channels.json` (base and payers), `collectors.json` (σ, k, accounts, p, w, holder class),
+`offices.json` (functions, tenures, exempt flag), `defines/04_state.json`, `plausibility/50_state.json`, and the Earth
+history ledger above. Realm-type fields for starting collector, register holder, exemptions, consent and office market
+are fallbacks and the generated-world grammar. Typical fallbacks are: **parliamentary**, direct by estates'
+commissioners on a frozen quota and customs farmed; **feudal**, aids by royal receivers for a term and customs farmed;
+**household**, domain through officials and yearly farms plus grantees; **republic**, city officers and quotas on the
+contado; **fragmented/theocracy**, local office or holder; **horde/tribal**, tribute. A historical record overrides
+only the channels it names.
 
 **Commands** (player and AI alike, each previewed): `FarmCmd`, `ResumeFarmCmd`; `SellOfficesCmd`, `SellHeredityCmd`,
 `RedeemOfficesCmd`, `AbolishOfficesCmd`; `SetCollectorCmd(country, row, kind)`; `AppointCmd`, `DismissCmd`;
@@ -334,6 +382,9 @@ Opened from the treasury:
 - **Capacities.** The six, with depth, a 50-year sparkline, holder, warnings ("Register 61 years old: Seen 0.62").
 - **Reforms.** Every command as a preview: cash now, net revenue year by year for 20 years, value at our borrowing
   rate, and whom it angers with their lines ("Receivers of Normandy −14: offices redeemed below their price").
+- **Local government.** Selecting a province shows the resolved holders for possession, collection, consent, justice,
+  force, religion and market rights, with the dated source and confidence of each starting fact. After 1337 it shows
+  the act, bargain or succession that last changed each channel, not an obsolete historical label.
 - **Proposals** arise from the state and lapse; there is no tree. The treasurer proposes the best-value reform he can
   see (skill widens his list); estates offer a grant on conditions; creditors a loan for a pledge or a farm; officers'
   bodies a sum for heredity or "no new creations"; farmers a bid with an advance; colonels regiments on proprietary
@@ -344,14 +395,24 @@ Opened from the treasury:
 
 ## AI
 
-- **One rule.** The crown values an option as cash now + Σ future change in net revenue discounted at r − the
-  political cost (each actor's `Interests.Utility` in months of its income, weighted by power with structures' λ), over
-  30 years. r is its marginal borrowing rate: the best voluntary offer, or the forced-loan rate when credit is closed.
-  Traits colour r by ±25%·π (a prodigal ruler discounts more).
+- **One rule, including doing nothing.** The crown values an option as cash now + Σ future change in net revenue,
+  security, justice and command discounted at r, minus transition and political cost, over 30 years. The current
+  arrangement is an explicit option with no installation cost. Each actor's `Interests.Utility`, in months of its
+  income and weighted by the power or delivery it controls, names changes to income, burden, security, land, law,
+  faith, office access and protection. Population groups without a vote affect expected receipts and enforcement
+  through satisfaction, payment, concealment, flight, service and unrest. r is the crown's marginal borrowing rate:
+  the best voluntary offer, or the forced-loan rate when credit is closed. Traits colour close choices, not facts.
 - **Triggers.** F > 0.5: §2.5's cash-now options in order; war: §3's means in order; peace with F < 0.3: reforms of
   positive value (resume farms at lease end, redeem offices when annuities are cheaper, survey when Seen < 0.6,
   perpetuate a tax to fund debt, keep or pay off companies). Households' B7 thresholds become cases of this rule; a
   union asks where the political cost per gold is lowest; other actors act through proposals on the same sums.
+- **Newly acquired regions.** Compare confirming the old chain, farming it, appointing a local commission and building
+  salaried collection. Price the years with little revenue, the garrison and every displaced holder. Under dear credit
+  or weak reach, confirmation or a farm usually wins. A later crown can revisit the choice; no path is irreversible.
+- **Reform can attract local support.** A town may back salaried collection against a farmer, peasants an appeal court
+  against arbitrary lordly justice, clergy a settlement that secures their property, or lesser nobles access to new
+  offices. Their support can provide accounts, credit, staff, information or force and lower the transition cost. Do
+  not assume that the incumbent intermediary speaks for everyone who lives under it.
 - **Why most choose what is cheap now.** A perpetual 1 a year is worth 1/r: 5 at 20%, 25 at 4%. Converting a farmed
   row to salaried collection at A = 0.6 gains about 0.09 of G a year (85 against 76, §0) after a 5-year ramp costing
   about 0.75 of a year's G: at 20% it is worth 0.09/0.2 × 1.2⁻⁵ ≈ 0.18 and is refused; at 4%, 0.09/0.04 × 1.04⁻⁵ ≈
@@ -399,6 +460,10 @@ Each stage stands alone. Event kinds: the block **1900–1999** (granted; 1700�
 (A = country, staggered: bodies, depth uses, stake, proposals), `FarmLeaseEnds = 1701` (A = farm, B = token),
 `SurveyDone = 1702` (A = country, B = region), `ProposalExpires = 1703` (A = proposal).
 
+0. **History ledger and validator** (S–M, incremental). Add the layered source format, compiler, overlap checks and
+   coverage report. It has no saved gameplay type. The realm importer can immediately use possession and tenure;
+   each later system consumes its channel when implemented. A missing system leaves the researched source record
+   available for that migration rather than flattening the fact into a modifier.
 1. **The chain** (M). Rows, the seven collectors, bodies and farms; sell, heredity, redeem, abolish; farm, resume; the
    breakdown; gages, salaries and commissions replace `AdministrationCost`; the Chain and Offices tabs. Until the realm
    lands, domain and direct rows replace `Jobs.CrownShare`'s domain rent and `tax_share`. Files: new
@@ -430,11 +495,20 @@ Each stage stands alone. Event kinds: the block **1900–1999** (granted; 1700�
    assembly that will not perpetuate and no debt, under 20%.
 8. Ruler: all revenue venal at π = 0.5, z = ±2 moves revenue under 1%; all through stewards at π = 1, ±12%.
 9. Determinism; save and load mid-lease and mid-survey.
+10. History resolution: every Earth land province resolves each starting channel; overlaps are deterministic; the
+    coverage report distinguishes read, inferred and fallback facts.
+11. No history modifier: two provinces with identical live holders, rights, groups and routes behave identically even
+    if one started from a researched record and the other from a fallback.
+12. Reform response: replacing a predatory farmer with affordable salaried collectors can gain burgher or peasant
+    support; removing a popular local court can lose it. The result follows named interests, not a reform tag.
+13. Fiscal temptation: a higher steady-state gross does not cause reform when its discounted net gain is below the
+    survey, compensation, salary, garrison and disruption costs; lowering one named cost can reverse the decision.
 
 ## Open questions
 
-1. **Rows per region, not province?** Recommend yes (671 gazetteer regions on earth); provinces keep only `Assessed`,
-   `AssessedYear` and `Exempt`.
+1. **Rows per region, not province?** Recommend yes (671 gazetteer regions on earth); provinces keep `Assessed`,
+   `AssessedYear`, `Exempt` and references to the applicable local holders. History still resolves every province so a
+   jurisdictional exception can split or replace a region row at new game.
 2. **May this design define the use u of administration and credit depth** (§1.2, §1.5), as assemblies defined the
    assembly's? Recommend yes; `structures.md` then points here.
 3. **Is the AI's discount rate its own marginal borrowing rate?** Recommend yes: it is the one mechanism that makes

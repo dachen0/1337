@@ -78,8 +78,9 @@ polity only by a fixed tag.
   Cilician Armenia.
 
 The Holy Roman Empire is not a polity: its members are polities with `"empire": true` and the emperor is one of
-them. The same goes for other loose overlordships; use `overlord` only where tribute, homage or appointment was
-real in 1337.
+them. The same goes for other loose hierarchies. Use `overlord` only where a service or appointment relationship
+places the polity under another ruler; tribute, gifts or investiture alone are inter-realm ties and do not make the
+tributary's crown title a vassal title.
 
 - `polities_1337.json`: `{ "tag", "name", "adjective", "capital": "<place name>", "realm_type":
   "fragmented|feudal|parliamentary|household|republic|theocracy|tribal|horde", "succession":

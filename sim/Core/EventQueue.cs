@@ -41,6 +41,13 @@ public enum EventKind : ushort
     // Succession: contests, depositions, wars for the throne (10xx)
     /// <summary>The lords decide a contested succession. A = contest id.</summary>
     ContestDecides = 1000,
+    // The realm's business (17xx)
+    /// <summary>An item of business reaches the court of the realm it is addressed to. A = item id.</summary>
+    BusinessArrives = 1700,
+    /// <summary>An item of business lapses if still unanswered. A = item id.</summary>
+    BusinessLapses = 1701,
+    /// <summary>The officer to whom a kind of business is delegated decides an item. A = item id.</summary>
+    BusinessDecides = 1702,
 }
 
 /// <summary>

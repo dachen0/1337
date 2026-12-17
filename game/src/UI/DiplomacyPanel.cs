@@ -28,21 +28,9 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
         Close = () => Main.I.Hud.Diplomacy.Close(),
         Toggle = () => Main.I.Hud.Diplomacy.Show(Main.I.Player, toggle: true),
         Button = TopBarSlot.Left, ButtonText = "Diplomacy",
-        ButtonLabel = (sim, pc) => Calls(sim, pc) is var n && n > 0 ? $"Diplomacy ({n} call{(n > 1 ? "s" : "")} to arms)" : "Diplomacy",
-        ButtonTip = (sim, pc) => Calls(sim, pc) > 0 ? "Allies call us to war: answer in the diplomacy panel." : "Our alliances, truces, claims and the opinions of other courts.",
-    });
-
-    /// <summary>Calls to arms waiting for the player's answer (shown by whatever lists alerts).</summary>
-    [UiModule]
-    static void RegisterAlerts(UiRegistry r) => r.Alerts(new AlertSource
-    {
-        Id = "calls", Label = "Calls to arms",
-        Collect = (sim, pc) => sim.State.Diplomacy.Calls.Where(c => c.Called == pc).Select(c => new Alert(
-            $"{sim.CountryName(c.Caller)} calls us to the {sim.FindWar(c.WarId)?.Name ?? "war"}", Severity.Urgent)
-        {
-            Key = $"call:{c.WarId}", PauseByDefault = true, Jump = UiTarget.OpenPanel("diplomacy"),
-            Tip = $"{Math.Max(0, sim.D.CallAnswerDays - (sim.State.Day - c.Day))} days to answer in the diplomacy panel.",
-        }),
+        // Calls to arms wait under Business (BusinessUi.cs), which pauses for them and lists them.
+        ButtonTip = (sim, pc) => "Our alliances, truces, claims and the opinions of other courts." +
+                                 (Calls(sim, pc) is var n && n > 0 ? $"\n{n} call{(n > 1 ? "s" : "")} to arms wait for an answer under Business." : ""),
     });
 
     static int Calls(Simulation sim, int pc) => sim.State.Diplomacy.Calls.Count(x => x.Called == pc);

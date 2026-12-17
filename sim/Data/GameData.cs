@@ -312,6 +312,7 @@ public sealed partial class GameData
         MarketData.Validate(this, errors);
         RealmData.Validate(this, errors);
         SuccessionData.Validate(this, errors);
+        ClimateDefinesCheck.Validate(Defines, errors);
     }
 
     void ValidateHarvestDefines(List<string> errors)
