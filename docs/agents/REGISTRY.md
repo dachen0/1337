@@ -87,12 +87,14 @@ Consequences recorded here so they are not forgotten:
 | E4c | implement | The globe's follow-ups: small islands carried (nobody dropped), south_america, north_america and oceania read, the historic Lake Texcoco, the seam in climate and geography generation, the generated world's seasons, the known-world design's map list (`known_world.md` §9.4); one rebuild of the globe's history at the end | `agent/earth3` | running (the map agent, resumed) |
 | GR6 | research (data) | One reconciliation pass over the thirteen gazetteers (brief `out/tmp/coord/gazetteer_reconcile_brief.md`): open points between regions, definitions made twice, resources files for the seven regions without one, farming ids, schema proposals → `worlds/earth/src/RECONCILE.md` | `agent/gaz-reconcile` | merged (a854036): `worlds/earth/src/RECONCILE.md`; nine items of code for the map (E4c) |
 | DS3 | implement | Disease on the globe: ships carry sickness only where ships sail (today any coast within 40 days counts as linked); measure first whether the pandemic of the 1340s reaches the Americas, Australia or the Pacific | `agent/disease3` | merged (31582cd): sailed links, on; nothing crossed an ocean by ship before or after; the pandemic does not leave Central Asia in 20 years on the globe (DS4) |
-| KW2 | implement | The known world, stage KW0 (`known_world.md` §11): the shadow: units, holders, entries with grade and date, regular contact, decay and talk at shared markets, the 1337 derivation and a horizons file with sources, a map mode; behind `known_world`, off; events 2050–2099 | `agent/known-world-shadow` | running (the design's author, resumed) |
+| KW2 | implement | The known world, stage KW0 (`known_world.md` §11): the shadow: units, holders, entries with grade and date, regular contact, decay and talk at shared markets, the 1337 derivation and a horizons file with sources, a map mode; behind `known_world`, off; events 2050–2099 | `agent/known-world-shadow` | merged (c5a3dce), off (mod `known_world_on`); KW1 (orders and AI targets need a grade) waits for PF1 to leave the AI files |
 | PF1 | implement | The globe's cost (about 20 s a simulated year): profile by system, then faster with the same results bit for bit (work not done, allocation, deterministic parallelism over provinces, markets and countries, pair loops restricted where provably idle); a section on what a thin people's court decides and what it costs, as input to a later design → `docs/reviews/performance_globe.md` | `agent/perf` | running |
 | PR2 | research + implement | Production P1b: what carries a household from one harvest to the next (stores with spoilage, seed advanced as a claim in kind, stock slaughtered) and a pastoral use for land with the choice between plough and grass by returns; systems for herders, foragers and dry millet | `agent/production-buffers` | running (the production agent, resumed) |
 | FM1 | implement | Family stage 1 (`family.md`): marriage regimes as data for every region, cohorts by province, the yearly pass, mortality by age, manpower by age; replaces `PopGrowthRate`; one cohort structure with disease's | `agent/family` | running (the design's author, resumed) |
 | OR1 | implement | Orders v1 item 1 (`orders.md`): ties between courts and peoples (tribute in coin through `Pay` and in kind where no coin is used), on the three worlds; the founding account's line for peoples who answer to no one; events 2400–2499 | `agent/orders-ties` | running (the design's author, resumed) |
-| DS4 | implement | Disease by land where people travel: loads carried overland along their routes and armies' marches as links across thin country (the land twin of sailed links); measure first why the front stops in Central Asia | `agent/disease4` | running (Sonnet 5.5, the disease agent resumed) |
+| DS4 | implement | Disease by land where people travel: loads carried overland along their routes and armies' marches as links across thin country (the land twin of sailed links); measure first why the front stops in Central Asia | `agent/disease4` | merged (3b71677; on; save format 15): roads deliver, the receiving province refuses (DS5) |
+| DS5 | implement | Disease: town and country within a province (two parts for an outbreak, each with its own people and crowding; roads and ships arrive at the town), so that sickness can pass from town to town across thin country; one cohort structure with family's | `agent/disease5` | running (Sonnet 5.5, the disease agent resumed) |
+| CR3 | review | Adversarial code review, wave 3: the merges since 12bc3ed (determinism and save/load with every switch on, switch purity, money writes, invariants' coverage, the map's seam and ownerless land, numbers, tests that cannot fail) → `docs/reviews/code_wave3.md`, `sim.tests/ReviewWave3Tests.cs`; no product code changed | `agent/review3` | running |
 | K1 | implement | Know-how: last merge with `realism` (resumed after the reboot; six conflicts), plus seams for persons (depth of practice by field), disease (quarantine as a practice) and frontiers (surveying) | `agent/technique` | merged (b010043) |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
@@ -232,6 +234,22 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **agent/known-world-shadow → main (c5a3dce): 464 tests (slow on), 1 skipped; off; no format change.** Off: start
+  hashes unchanged, 25-year seed 4 ends on main's hash. On: 100-year, Earth 12-year, globe 5-year `--check`
+  clean; 58 ms a simulated year on the globe; 1.2 MB of a 121 MB save. `worlds/earth/src/horizons_1337.json`
+  (94 entries with sources); built files `worlds/{earth,globe}/history/known_world.json` (stamped with the map's
+  hash; the history step wipes them: E4c to call the builder and to write `history/regions.json`). **Check:** 68
+  facts about 21 courts in 1337: the derivation meets 34, the horizons file supplies 34. **Over-reach, for KW1:**
+  itineraries from every market sea link (the Chontal Maya know Louisiana); Mongol merchants' talk gives Venice
+  a report of Siberia. **Noted by the agent:** the globe now runs at 28.6 s a simulated year (PF1).
+- **agent/disease4 → main (3b71677): 452 tests (slow on), 1 skipped; save format 15; on.** Start hashes at format
+  15: generated `A4E1F8BC5A5590F5`, Earth `98B835A33139289D`, globe `6BD59B17B92E0675`. All `--check` runs clean,
+  residual 6.7e-10. `disease_trodden_links` in `Landed`; event `DiseaseCaravan` 502. **Fault fixed that was on
+  main:** the sailed-links cache was keyed by a thirty-day month and read trade when filled, so a game and its
+  loaded copy could differ. **Finding:** on the globe the pandemic still does not leave Central Asia (2 to 47
+  provinces on two seeds); across a border the chance of throwing sickness is 70–100% a year, and the receiving
+  province refuses it because its density divides its people by the whole province (DS5). The arrival is drawn
+  among four regions of the steppe by weight, at 6% a year.
 - **agent/gaz-reconcile → main (a854036): data and documents; built worlds unchanged.** `worlds/earth/src/
   RECONCILE.md` is the list. PUR folded into KHS; 80 culture and religion copies follow a home region; 16
   uninhabited islands placed; farming ids renamed to production's; trade fields on 50 of 52 trade records;
