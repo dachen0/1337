@@ -1053,6 +1053,7 @@ public sealed partial class Simulation
         }
         flowPool.AddRange(ms.Flows); // last month's records are reused, not reallocated
         ms.Flows.Clear();
+        FlowsVersion++; // the sea flows' index by port (DiseaseSailing.cs) is rebuilt on its next use
         InvalidateTradeTable();
         Array.Fill(w.FlowAt, -1);
         var links = net.Links;

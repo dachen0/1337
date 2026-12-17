@@ -298,10 +298,32 @@ public sealed partial class Simulation
     {
         if (!ArmiesOn) return WarBackingByLoyalty(l, enemy, b);
         if (enemy < 0 || enemy >= State.Countries.Count) return Math.Clamp(l.Loyalty, -100, 100);
-        foreach (var w in WarsOf(l.Realm))
-            if (SideOf(w, enemy) != 0 && SideOf(w, enemy) != SideOf(w, l.Realm)) return WarBacking(l, ViewOf(w, l.Realm), b);
-        var (aim, provinces) = SuggestAim(l.Realm, enemy);
-        return WarBacking(l, ProposedView(l.Realm, enemy, aim, provinces), b);
+        return WarBacking(l, BackingView(l.Realm, enemy), b);
+    }
+
+    /// <summary>
+    /// The war a realm's lords are asked to back against <paramref name="enemy"/>: the one being fought, else the one
+    /// the crown would declare for its usual aim. It does not depend on the lord.
+    /// </summary>
+    WarView BackingView(int realm, int enemy)
+    {
+        foreach (var w in WarsOf(realm))
+            if (SideOf(w, enemy) != 0 && SideOf(w, enemy) != SideOf(w, realm)) return ViewOf(w, realm);
+        var (aim, provinces) = SuggestAim(realm, enemy);
+        return ProposedView(realm, enemy, aim, provinces);
+    }
+
+    /// <summary>
+    /// <see cref="WarBacking(Lord, int, Breakdown?)"/> for each of several lords in turn while nothing else changes (the
+    /// lords of a realm asked about one war): the war's view, the same for all of them, is built for the first lord of
+    /// each realm and kept in <paramref name="view"/> for the next. The answers are the same as asking each alone.
+    /// </summary>
+    internal double WarBackingInTurn(Lord l, int enemy, ref WarView? view, Breakdown? b = null)
+    {
+        if (!ArmiesOn) return WarBackingByLoyalty(l, enemy, b);
+        if (enemy < 0 || enemy >= State.Countries.Count) return Math.Clamp(l.Loyalty, -100, 100);
+        if (view == null || view.Realm != l.Realm) view = BackingView(l.Realm, enemy);
+        return WarBacking(l, view, b);
     }
 
     /// <summary>
