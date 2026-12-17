@@ -68,6 +68,11 @@ public class SimulationTests
         }
         Assert.Equal(SaveGame.FormatVersion, SaveGame.Load(w.Data, SaveGame.Serialize(sim), out _).State.Version);
 
+        // The format before this one still loads, and is this format from then on.
+        var seven = SaveGame.Load(w.Data, Edit(n => { n["Header"]!["Version"] = SaveGame.OldestReadableVersion; n["State"]!["Version"] = SaveGame.OldestReadableVersion; }), out _);
+        Assert.Equal(SaveGame.FormatVersion, seven.State.Version);
+        Assert.Equal(SaveGame.StateHash(sim.State), SaveGame.StateHash(seven.State));
+
         // An old save (format 1, before characters) and one from a newer build are refused with a clear message.
         var old = Assert.Throws<InvalidDataException>(() => SaveGame.Load(w.Data, Edit(n => { n["Header"]!["Version"] = 1; n["State"]!["Version"] = 1; }), out _));
         Assert.Contains("older version", old.Message);
@@ -221,7 +226,8 @@ public class SimulationTests
         var sim = NewSim(2);
         var c = sim.State.Countries.OrderByDescending(x => sim.ProvincesOf(x.Id).Count).First();
         int target = sim.ProvincesOf(c.Id).OrderByDescending(p => sim.Map.CenterDistance(p, c.Capital)).First();
-        var army = sim.ArmiesOf(c.Id).First();
+        // Most realms start without a field army now (the start force is what the budget carries): raise one if needed.
+        var army = sim.ArmiesOf(c.Id).FirstOrDefault() ?? sim.CreateArmy(c.Id, c.Capital, 1, 1.0);
         var path = sim.FindPath(c.Id, army.Location, target);
         Assert.NotNull(path);
         int prev = army.Location;

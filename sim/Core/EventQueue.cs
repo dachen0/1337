@@ -43,6 +43,9 @@ public enum EventKind : ushort
     AssemblyOpens = 1360,
     /// <summary>A sitting assembly answers the crown's ask. A = session id.</summary>
     AssemblyDecides = 1361,
+    // Succession: contests, depositions, wars for the throne (10xx)
+    /// <summary>The lords decide a contested succession. A = contest id.</summary>
+    ContestDecides = 1000,
     // The realm's business (17xx)
     /// <summary>An item of business reaches the court of the realm it is addressed to. A = item id.</summary>
     BusinessArrives = 1700,

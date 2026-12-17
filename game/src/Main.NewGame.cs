@@ -125,12 +125,18 @@ public partial class Main
                 try
                 {
                     var src = new LayeredDataSource(Paths.DataDir, modInfos, w);
-                    h = src.Exists("map/provinces.png") ? MapLoader.Fnv64(src.ReadBytes("map/provinces.png")).ToString("x16") : "";
+                    // Content hash and, for saves made before the hash was taken from the picture, the file's.
+                    h = "";
+                    if (src.Exists("map/provinces.png"))
+                    {
+                        var (content, file) = MapLoader.Hashes(src.ReadBytes("map/provinces.png"));
+                        h = content + "|" + file;
+                    }
                 }
                 catch (Exception e) { GD.PushWarning($"Cannot read the map of world {WorldName(w)}: {e.Message}"); h = ""; }
                 worldMapHashes[key] = h;
             }
-            if (h == hash) { found = true; return w?.Id; }
+            if (h.Length > 0 && h.Split('|').Contains(hash)) { found = true; return w?.Id; }
         }
         return worldId;
     }

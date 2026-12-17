@@ -59,15 +59,16 @@ public class AssembliesTests
     [Fact]
     public void HashUnchangedWithAssembliesOff()
     {
-        // Golden hashes of the test world (seed 3), taken from the code without assemblies (realism at 73cde58; retaken
-        // at realism 5525ed3 for diplomacy round 2 and the sea; the climate over time, merged later, is off too).
+        // Golden hashes of the test world (seed 3) with assemblies and the climate over time off: the same values as
+        // realism's own HashUnchangedWithClimateOff (realism a3c4e79, after the map identity fix), so the code with
+        // assemblies off leaves realism's state untouched.
         var sim = Simulation.NewGame(w.DataNoAssembliesNoClimate, 3);
         Assert.False(sim.AssembliesOn);
         Assert.Null(sim.State.Assemblies);
         sim.State.Version = 7; // pinned, so that a later format bump alone does not change the hashes
-        Assert.Equal("95E7543C005E8D1F", SaveGame.StateHash(sim.State));
+        Assert.Equal("C5498B69420B7602", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("318875436870CA0C", SaveGame.StateHash(sim.State));
+        Assert.Equal("2B2DC7E11904244B", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Assemblies);
         Assert.DoesNotContain("\"Assemblies\"", SaveGame.Serialize(sim));
         int c = sim.State.Countries.First(x => x.Alive).Id;

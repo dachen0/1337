@@ -170,6 +170,8 @@ public static class BusinessKinds
         Register(new ProposalOfferKind());
         Register(new EstatePetitionKind());
         Register(new GrantAnswerKind());
+        Register(new LordsDemandKind());
+        Register(new ClaimantBackingKind());
     }
 
     public static IReadOnlyList<BusinessKind> All => all;
