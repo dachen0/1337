@@ -39,7 +39,8 @@ public enum TakeLimit : byte
     None = 0,
     /// <summary>No land route through land the army may enter, and no sea lift that reaches.</summary>
     NoRoute = 1,
-    /// <summary>The narrowest point of the route (or the objective) cannot feed the men a siege needs.</summary>
+    /// <summary>Hunger on the march or at the objective brings the besiegers below min_siege_men before the fort falls
+    /// (fed, they would hold).</summary>
     RouteCannotFeed = 2,
     /// <summary>The other side can bring more men to the objective than we can keep there, or our armies will raid instead.</summary>
     Outmatched = 3,
@@ -49,6 +50,10 @@ public enum TakeLimit : byte
     NoBacking = 5,
     /// <summary>The march and the sieges do not fit in the season left: a second season (not a block, a cost).</summary>
     SecondSeason = 6,
+    /// <summary>Too few men set out to bear the ordinary losses of march and siege (disease, desertion) and stay at
+    /// min_siege_men until the fort falls, even if fed: a siege stops when the besiegers fall below it, and an army on
+    /// land it does not control is not reinforced.</summary>
+    TooFewMen = 7,
 }
 
 /// <summary>What stops a settlement from being delivered.</summary>
@@ -123,6 +128,10 @@ public sealed class ProspectProvince
     public double SiegeDays, SiegeDaysMin, SiegeDaysMax;
     /// <summary>Days the garrison's food lasts from the start of a siege begun on arrival.</summary>
     public double StoreDays;
+    /// <summary>Men arriving at the objective after the march, and left when the fort falls (or when the siege stops).</summary>
+    public double ArrivalMen, MenAfterSiege;
+    /// <summary>The besiegers stay at min_siege_men until the fort falls.</summary>
+    public bool SiegeHeld;
     /// <summary>Realms that would hold a claim on it after the transfer (the old owner's lost claim, cultural claimants).</summary>
     public readonly List<int> Claimants = new();
 }
@@ -140,7 +149,7 @@ public sealed class TakeAnswer
     public int Regiments, WarRegiments, NewRegiments;
     /// <summary>What limits the regiments the crown keeps at war (budget, manpower, food).</summary>
     public string RegimentCap = "";
-    /// <summary>Men that can be kept at the objective: the muster, the lift over sea, the narrowest point's food.</summary>
+    /// <summary>Fewest men arriving at an objective (the muster, or what the ships carry, less the march's losses).</summary>
     public double OperableMen;
     /// <summary>Men of allies that would be called (if they answer), and of the crown's own lords (not raised in this build).</summary>
     public double AllyMen, LordMen;

@@ -195,20 +195,34 @@ public sealed partial class Simulation
         if (SeaOn)
             foreach (int p in ProvincesOf(c))
                 if (State.Provinces[p].Controller == c && IsPort(p) && double.IsFinite(ProspectDistance(p))) ports.Add((p, ProspectDistance(p)));
+        // Morale: desertion rises as morale falls short of the maximum, and recruits start at recruit_morale of it.
+        double moraleSum = 0, moraleMen = 0;
+        foreach (var a in State.Armies)
+            if (a.Owner == c && !a.Removed) { moraleSum += a.Men * Math.Min(1, a.Morale / Math.Max(0.1, MaxMorale(a))); moraleMen += a.Men; }
+        moraleSum += raise * D.RegimentSize * D.RecruitMorale;
+        moraleMen += raise * D.RegimentSize;
+        double desertFactor = 1 + D.AttritionLowMoraleDesertion * (1 - (moraleMen > 0 ? moraleSum / moraleMen : 1));
+
+        // Each objective's march: the steps of the path from the muster, with what each hostile step feeds.
         var fortsSeen = new HashSet<int>();
-        foreach (var pp in pr.Provinces)
+        var marches = new List<(int Province, double Days, double Feeds, bool Home)>[pr.Provinces.Count];
+        for (int i = 0; i < pr.Provinces.Count; i++)
         {
+            var pp = pr.Provinces[i];
             pp.RouteDays = ProspectDistance(pp.Province);
+            pp.Feeds = ProspectFeeds(pp.Province, c);
+            var steps = marches[i] = new List<(int, double, double, bool)>();
             if (!double.IsFinite(pp.RouteDays)) continue;
-            for (int q = pp.Province; q >= 0; q = prPrev[q])
+            for (int q = pp.Province; q >= 0 && q != muster; q = prPrev[q])
             {
-                if (SuppliesAsFriend(q, c)) continue;
-                double f = ProspectFeeds(q, c);
-                if (q == pp.Province) pp.Feeds = f;
-                if (f < t.BottleneckFeeds) { t.BottleneckFeeds = f; t.Bottleneck = q; }
+                double days = prDist[q] - (prPrev[q] >= 0 ? prDist[prPrev[q]] : 0);
+                bool home = SuppliesAsFriend(q, c);
+                double f = home ? double.PositiveInfinity : q == pp.Province ? pp.Feeds : ProspectFeeds(q, c);
+                steps.Add((q, days, f, home));
+                if (!home && f < t.BottleneckFeeds) { t.BottleneckFeeds = f; t.Bottleneck = q; }
                 if (q != pp.Province && theirs.Contains(State.Provinces[q].Owner) && FortLevel(q) > 0) fortsSeen.Add(q);
-                if (q == muster) break;
             }
+            steps.Reverse();
         }
         t.HostileFortsOnRoute = fortsSeen.Count;
         if (fortsSeen.Count > 0)
@@ -227,7 +241,6 @@ public sealed partial class Simulation
             if (double.IsFinite(pp.SeaDays) && t.LiftMen >= D.MinSiegeMen)
             {
                 t.OverSea = true;
-                pp.Feeds = ProspectFeeds(pp.Province, c);
                 if (pp.Feeds < t.BottleneckFeeds) { t.BottleneckFeeds = pp.Feeds; t.Bottleneck = pp.Province; }
             }
             else noRoute = true;
@@ -245,22 +258,46 @@ public sealed partial class Simulation
                 double.NaN, FactSource.Rule);
         }
         else pr.Fact(Q, $"March from {ProvinceName(muster)}: {t.RouteDays:F0} days to the farthest objective{(t.OverSea ? " (by sea)" : "")}", t.RouteDays, FactSource.Rule);
-
-        // What can be kept at the objective: the muster, what the ships carry, and the narrowest point's food.
-        t.OperableMen = t.MusterMen;
-        if (t.OverSea) t.OperableMen = Math.Min(t.OperableMen, t.LiftMen);
         if (t.Bottleneck >= 0)
-        {
-            pr.Fact(Q, $"The narrowest point, {ProvinceName(t.Bottleneck)}, feeds {t.BottleneckFeeds:N0} men a month now (foraged, carted from our land next door, carried); {t.MusterMen:N0} would muster",
+            pr.Fact(Q, $"The narrowest point, {ProvinceName(t.Bottleneck)}, feeds {t.BottleneckFeeds:N0} men a month now (foraged, carted from our land next door, carried); {t.MusterMen:N0} would set out",
                 t.BottleneckFeeds, FactSource.Rule);
-            pr.Fact(Q, "Food by sea on the route is not read (its lookup is cached by the day): coastal points may feed more", double.NaN, FactSource.NotModelled);
-            t.OperableMen = Math.Min(t.OperableMen, t.BottleneckFeeds);
-        }
-        if (!noRoute && t.OperableMen < D.MinSiegeMen)
+        pr.Fact(Q, "Food by sea on the route and at home is not read (those lookups are cached by the day): coastal points may feed more; at home the army is taken to be fed",
+            double.NaN, FactSource.NotModelled);
+
+        // The men: every army joined at the muster (the AI need not join them), marching through the steps with the
+        // build's monthly losses (camp disease, exposure, hunger above what the land feeds, desertion), then besieging
+        // each objective in turn. A siege advances only while the besiegers number min_siege_men, and an army on land it
+        // does not control receives no reinforcements: an army that falls below that number stops taking the fort.
+        double setOut = t.OverSea ? Math.Min(t.MusterMen, t.LiftMen) : t.MusterMen;
+        double ability = Math.Max(0.1, 1 + CountryMod(c, ModKeys.SiegeAbility));
+        var fed = ProspectSieges(pr, marches, setOut, ability, desertFactor, hunger: true);
+        t.OperableMen = fed.Arrival;
+        double siegeTotal = 0;
+        foreach (var pp in pr.Provinces)
         {
-            t.Limits.Add(TakeLimit.RouteCannotFeed);
-            pr.Fact(Q, $"Only {t.OperableMen:N0} men can be kept at the objective: a siege needs {D.MinSiegeMen:N0}", t.OperableMen, FactSource.Rule);
+            int p = pp.Province;
+            int fort = FortLevel(p);
+            double required = D.SiegeBaseDays + fort * D.SiegeDaysPerFortLevel;
+            pp.SiegeDaysMin = ProspectSiegeDays(0.8 * required, ability, pp.StoreDays);
+            pp.SiegeDaysMax = ProspectSiegeDays(1.2 * required, ability, pp.StoreDays);
+            siegeTotal += pp.SiegeDays;
+            pr.Fact(Q, $"{ProvinceName(p)}: fort level {fort}, stores for {pp.StoreDays:F0} days: a siege of {pp.SiegeDaysMin:F0}–{pp.SiegeDaysMax:F0} days; "
+                       + $"{pp.ArrivalMen:N0} men arrive{(pp.SiegeHeld ? $", {pp.MenAfterSiege:N0} remain when it falls" : $" and fall below {D.MinSiegeMen:N0} after {pp.SiegeDays:F0} days, before it falls")}",
+                pp.SiegeDays, FactSource.Rule);
         }
+        if (!noRoute && !fed.Held)
+        {
+            var unfed = ProspectSieges(pr, marches, setOut, ability, desertFactor, hunger: false);
+            t.Limits.Add(unfed.Held ? TakeLimit.RouteCannotFeed : TakeLimit.TooFewMen);
+            pr.Fact(Q, unfed.Held
+                    ? $"Hunger on the way and at the objective brings the army below {D.MinSiegeMen:N0} men before the forts fall (fed, they would hold)"
+                    : $"{setOut:N0} men set out: too few to bear the ordinary losses of the march and the siege and stay at {D.MinSiegeMen:N0} until the forts fall",
+                setOut, FactSource.Rule);
+        }
+        if (SeaOn && pr.Provinces.Any(pp => IsPort(pp.Province)))
+            pr.Fact(Q, "A port supplied by sea does not starve in a siege: not read (its relief lookup is cached by the day)", double.NaN, FactSource.NotModelled);
+        pr.Fact(Q, "Sieges are forecast one after another, each begun with the men that arrive: losses in one siege and reinforcement between them are not carried over",
+            double.NaN, FactSource.NotModelled);
 
         // Relief: the other side's armies within two months' march of the objective, and the regiments it can raise if
         // its capital is that near.
@@ -281,29 +318,10 @@ public sealed partial class Simulation
             else if (t.OperableMen < t.ReliefMen)
             {
                 t.Limits.Add(TakeLimit.Outmatched);
-                pr.Fact(Q, $"Outmatched at the objective: {t.ReliefMen:N0} can come to its relief, we can keep {t.OperableMen:N0} there", t.OperableMen / Math.Max(1, t.ReliefMen), FactSource.Rule);
+                pr.Fact(Q, $"Outmatched at the objective: {t.ReliefMen:N0} can come to its relief, {t.OperableMen:N0} of ours arrive", t.OperableMen / Math.Max(1, t.ReliefMen), FactSource.Rule);
             }
         }
 
-        // Sieges: the build's required days by fort level (a random factor of 0.8–1.2) at our siege ability, hastened by
-        // hunger once the garrison's stores (laid in by the season of arrival) run out.
-        double ability = Math.Max(0.1, 1 + CountryMod(c, ModKeys.SiegeAbility));
-        double siegeTotal = 0;
-        foreach (var pp in pr.Provinces)
-        {
-            int p = pp.Province;
-            int fort = FortLevel(p);
-            double arrival = State.Day + (double.IsFinite(pp.RouteDays) ? pp.RouteDays : double.IsFinite(pp.SeaDays) ? pp.SeaDays : 0);
-            pp.StoreDays = (D.SiegeStoreDays + fort * D.SiegeStoreDaysPerFortLevel) * SeasonStores(p, (int)arrival) * (1 - 0.3 * State.Provinces[p].Devastation);
-            double required = D.SiegeBaseDays + fort * D.SiegeDaysPerFortLevel;
-            pp.SiegeDays = ProspectSiegeDays(required, ability, pp.StoreDays);
-            pp.SiegeDaysMin = ProspectSiegeDays(0.8 * required, ability, pp.StoreDays);
-            pp.SiegeDaysMax = ProspectSiegeDays(1.2 * required, ability, pp.StoreDays);
-            siegeTotal += pp.SiegeDays;
-            pr.Fact(Q, $"{ProvinceName(p)}: fort level {fort}, stores for {pp.StoreDays:F0} days: a siege of {pp.SiegeDaysMin:F0}–{pp.SiegeDaysMax:F0} days", pp.SiegeDays, FactSource.Rule);
-        }
-        if (SeaOn && pr.Provinces.Any(pp => IsPort(pp.Province)))
-            pr.Fact(Q, "A port supplied by sea does not starve in a siege: not read (its relief lookup is cached by the day)", double.NaN, FactSource.NotModelled);
         t.SiegeDays = siegeTotal;
         t.CampaignDays = t.RouteDays + siegeTotal;
         t.PeaceDays = t.CampaignDays + ProspectHoldMonths * 30;
@@ -421,6 +439,81 @@ public sealed partial class Simulation
             if (over > 0) progress += D.SiegeStarvation * Math.Min(1, over / Math.Max(1, D.SiegeStarvationRampDays));
         }
         return d;
+    }
+
+    /// <summary>
+    /// Marches the men through each objective's steps and besieges it (in the order named, each from the men that
+    /// arrive), filling the provinces' arrival, siege days and men left. <paramref name="hunger"/> false: as if every
+    /// step fed the army (the counterfactual that separates hunger from too few men). Returns the fewest men arriving
+    /// and whether every siege is carried through.
+    /// </summary>
+    (double Arrival, bool Held) ProspectSieges(ConquestProspect pr, List<(int Province, double Days, double Feeds, bool Home)>[] marches,
+                                               double setOut, double ability, double desertFactor, bool hunger)
+    {
+        double minArrival = double.PositiveInfinity;
+        bool held = true;
+        for (int i = 0; i < pr.Provinces.Count; i++)
+        {
+            var pp = pr.Provinces[i];
+            double men = setOut, day = State.Day;
+            foreach (var (q, days, feeds, home) in marches[i])
+            {
+                double r = ProspectAttrition(q, men, new Date((int)day).Month - 1, 0, siege: false, home, hunger ? feeds : double.PositiveInfinity, desertFactor);
+                men *= Math.Exp(-r * days / 30);
+                day += days;
+            }
+            if (!double.IsFinite(pp.RouteDays)) day = State.Day + (double.IsFinite(pp.SeaDays) ? pp.SeaDays : 0);
+            int p = pp.Province;
+            int fort = FortLevel(p);
+            pp.StoreDays = (D.SiegeStoreDays + fort * D.SiegeStoreDaysPerFortLevel) * SeasonStores(p, (int)day) * (1 - 0.3 * State.Provinces[p].Devastation);
+            double required = D.SiegeBaseDays + fort * D.SiegeDaysPerFortLevel;
+            double progress = 0;
+            int d = 0;
+            bool fell = false;
+            pp.ArrivalMen = men;
+            while (d < 3650)
+            {
+                d++;
+                if (men < D.MinSiegeMen) break;
+                progress += ability;
+                double over = d - 1 - pp.StoreDays;
+                if (over > 0) progress += D.SiegeStarvation * Math.Min(1, over / Math.Max(1, D.SiegeStarvationRampDays));
+                if (progress >= required) { fell = true; break; }
+                double r = ProspectAttrition(p, men, new Date((int)day + d).Month - 1, d, siege: true, home: false, hunger ? pp.Feeds : double.PositiveInfinity, desertFactor);
+                men -= men * r / 30;
+            }
+            pp.SiegeDays = fell ? d : ProspectSiegeDays(required, ability, pp.StoreDays);
+            pp.SiegeHeld = fell;
+            pp.MenAfterSiege = men;
+            if (pp.ArrivalMen < minArrival) minArrival = pp.ArrivalMen;
+            held &= fell;
+        }
+        return (double.IsFinite(minArrival) ? minArrival : 0, held);
+    }
+
+    /// <summary>
+    /// The build's monthly loss rate for an army of <paramref name="men"/> at <paramref name="p"/> in a calendar month
+    /// (<c>Campaign.Attrition</c>): camp disease by size, heat and a fouled camp, exposure to winter, hunger above what
+    /// the land feeds, desertion by morale; capped at attrition_max. Paid armies (an unpaid one deserts more).
+    /// </summary>
+    double ProspectAttrition(int p, double men, int month0, int campDays, bool siege, bool home, double feeds, double desertFactor)
+    {
+        EnsureCampaignTables();
+        int t = Map.Provinces[p].TerrainIndex;
+        int m = southern[p] ? (month0 + 6) % 12 : month0;
+        double size = Math.Pow(Math.Max(1, men) / D.AttritionDiseaseRefMen, D.AttritionDiseaseSizeExp);
+        double heat = Table(D.CampaignHeatByMonth, m) * Math.Clamp(1.3 - coldness[p], 0.3, 1.3) * (1 + terrDisease[t]);
+        double fouling = home && !siege ? 1 : 1 + Math.Min(D.AttritionCampFoulingMax, campDays / Math.Max(1, D.AttritionCampFoulingDays));
+        double disease = D.AttritionDisease * size * (1 + D.AttritionHeatDisease * heat) * fouling;
+        if (siege) disease *= D.AttritionSiegeDisease;
+        else if (home) disease *= D.AttritionHomeDisease;
+        double exposure = D.AttritionExposure * ProspectWinter(p, month0);
+        if (siege) exposure *= D.AttritionSiegeExposure;
+        else if (home) exposure *= D.AttritionHomeExposure;
+        double excess = double.IsFinite(feeds) && feeds > 0 ? Math.Max(0, men / feeds - 1) : 0;
+        double hunger = home ? 0 : D.AttritionHunger * Math.Min(excess, D.AttritionHungerMaxExcess);
+        double desertion = D.AttritionDesertion * (home ? D.AttritionHomeDesertion : 1) * desertFactor;
+        return Math.Min(D.AttritionMax, disease + exposure + hunger + desertion);
     }
 
     /// <summary>Winter severity at a province in a calendar month (0..11), as <c>SeasonWinter</c> reckons it in that month.</summary>
@@ -903,7 +996,7 @@ public sealed partial class Simulation
         }
         if (t.CampaignDays > t.SeasonDaysLeft) t.Limits.Add(TakeLimit.SecondSeason);
         // Every limit but a second season blocks the campaign; the first in the order checked binds.
-        var order = new[] { TakeLimit.NoRoute, TakeLimit.RouteCannotFeed, TakeLimit.Outmatched, TakeLimit.NoMoney, TakeLimit.NoBacking, TakeLimit.SecondSeason };
+        var order = new[] { TakeLimit.NoRoute, TakeLimit.TooFewMen, TakeLimit.RouteCannotFeed, TakeLimit.Outmatched, TakeLimit.NoMoney, TakeLimit.NoBacking, TakeLimit.SecondSeason };
         t.Limits.Sort((a, b) => Array.IndexOf(order, a).CompareTo(Array.IndexOf(order, b)));
         t.Binding = t.Limits.Count > 0 ? t.Limits[0] : TakeLimit.None;
         bool marginal = t.ReliefMen > 0 && t.OperableMen < ProspectBattleRatio * t.ReliefMen;
