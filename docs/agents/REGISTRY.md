@@ -86,7 +86,7 @@ Consequences recorded here so they are not forgotten:
 | C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | reported once; `main` is frozen for code at bb16497 until it reports again (it retakes golden values once on the final tree: no off position) |
 | B2 | implement | Armies by source (resumed) | `agent/armies` | merged (f3d110f) |
 
-**Queue, in order as slots free:** the last stage-3 gazetteer (E5: oceania); wealth W1, pop wealth by holding band (after money's ledger core); a reconciliation pass over the gazetteers and the inner Asia review; court step 4 and persons stage 2 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
+**Queue, in order as slots free:** the last stage-3 gazetteer (E5: oceania); the known world and ventures on the whole Earth, research and design (brief `out/tmp/coord/known_world_brief.md`: who knows of what, how knowledge moves and is lost, a venture as an investment through the ledger; replaces the far-shores records of `ventures.md`); wealth W1, pop wealth by holding band (after money's ledger core); a reconciliation pass over the gazetteers and the inner Asia review; court step 4 and persons stage 2 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
 battles (B1), long-run harness (LR2), help (U3), modding (MD1), church (D1), towns (D2), assemblies (C3), money
 (N1), justice (J1), hordes (H1), risings (R1), earth stage 2 map (E4), the five stage-2 gazetteers and the inner
 Asia review (E3, GR5). Then, from the plan: court step 3 (a bounded mandate; a confirmed privilege survives
@@ -208,6 +208,11 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **Earth design (e76a3aa, coordinator): nobody is dropped.** A people too thin for a tribal polity is unheld
+  country with its people, not waste (found by the southern Africa author: 142,000 Khoe and San fell to waste);
+  records may name a people in place of a second tag; optional `body`, `regent`, `custody`, `senior`, `titular`
+  for who rules when it is not one named head. The three stage-3 authors and the map agent are told; the map
+  agent is to report people by kind of holder, summing to the world's total.
 - **agent/settlement → main (bb16497): 373 tests, 1 skipped; land and settlement v1, ON by default.** Start hashes
   `9CDEF6F9DDB1C5E8` (generated), `69A15D1E594D1231` (Earth). 100-year seed 1 and Earth 12-year seed 2 `--check`
   clean; the money account's residual is zero with it on. Land stocks (arable, pasture, scrub, wood, waste) sum to
