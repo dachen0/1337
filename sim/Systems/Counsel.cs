@@ -18,6 +18,23 @@ public enum CounselPath : byte { Accept, Continue, Truce }
 /// <summary>A number in an opinion and where it comes from.</summary>
 public sealed record CounselFigure(string Label, double Value, string Source);
 
+/// <summary>
+/// What the court means to do with its men on one course, as the treasurer takes it (an input to his forecast, shown as
+/// such): keep them, or pay off the smallest army at each monthly review until what is left fits the peace budget
+/// (the AI crown's own rule, Finance.AiShouldDisband; for the player's realm the council assumes the same).
+/// </summary>
+public sealed class MenPlan
+{
+    public CounselPath Course;
+    /// <summary>Regiments now, and after the plan.</summary>
+    public int Regiments, Keep;
+    /// <summary>The regiments the peace budget carries (Finance.ArmyTarget as at peace), or -1 if the men are kept.</summary>
+    public int Target = -1;
+    /// <summary>Upkeep saved over the treasurer's horizon, and a month once the plan is done.</summary>
+    public double Saving, Monthly;
+    public string Text = "";
+}
+
 /// <summary>The treasurer's opinion: cash in hand when the next debt payment falls due, on each course.</summary>
 public sealed class TreasurerOpinion
 {
@@ -48,7 +65,13 @@ public sealed class TreasurerOpinion
     /// <summary>The course leaving the most cash at the horizon (null: within a gold of each other, or no opinion).</summary>
     public CounselPath? Prefers;
 
+    /// <summary>The court's plan for its men on each course (an input to the forecast).</summary>
+    public MenPlan? PlanAccept, PlanContinue, PlanTruce;
+
     public double Cash(CounselPath p) => p switch { CounselPath.Accept => CashAccept, CounselPath.Truce => CashTruce, _ => CashContinue };
+    public MenPlan? Plan(CounselPath p) => p switch { CounselPath.Accept => PlanAccept, CounselPath.Truce => PlanTruce, _ => PlanContinue };
+    /// <summary>What the plan for the men adds to the cash forecast on a course (0 without one).</summary>
+    public double PlanSaving(CounselPath p) => Plan(p)?.Saving ?? 0;
     /// <summary>Could the payment be met in full on this course (null: no payment falls due)?</summary>
     public bool? Covers(CounselPath p) => DueLoan < 0 || double.IsNaN(Cash(p)) ? null : Cash(p) - Reserve >= Principal;
 }
@@ -139,7 +162,7 @@ public sealed partial class Simulation
         if (!receiverLeaves)
             foreach (int e in SideList(w, SideOf(w, receiver) < 0)) if (e != from) enemiesAfterAccept.Add(e);
 
-        var land = t.Provinces.Select(p => ForecastCession(p, ben, t.Provinces, ben == receiver ? !c.WarEnds : AtWarAfter(ben, w, full, from, receiver))).ToList();
+        var land = t.Provinces.Select(p => ForecastCession(p, ben, t.Provinces, ben == receiver ? !c.WarEnds : AtWarAfter(ben, w, full, from, receiver), BoundPrivilege(p, ben))).ToList();
         var separated = SeparatedHoldings(t.Provinces, giver);
 
         var tr = Treasurer(receiver, w, t, c, land, separated, enemiesAfterAccept, enemiesAfterTruce);
@@ -166,7 +189,7 @@ public sealed partial class Simulation
     /// privileges reset to the recipient's realm type), unless it rebelled against or defected from the recipient
     /// (then confiscated into the domain); land whose lord keeps its seat elsewhere falls to the recipient's domain.
     /// </summary>
-    LandForecast ForecastCession(int p, int recipient, IReadOnlyList<int> ceded, bool recipientAtWar)
+    LandForecast ForecastCession(int p, int recipient, IReadOnlyList<int> ceded, bool recipientAtWar, string? confirmed = null)
     {
         var ps = State.Provinces[p];
         var f = new LandForecast { Province = p, Owner = ps.Owner, Recipient = recipient, Controller = ps.Controller, HolderNow = ps.Holder, Output = ProvinceOutput(p) };
@@ -197,6 +220,11 @@ public sealed partial class Simulation
         var privileges = RealmType(recipient).Privileges.ToList();
         f.Fate = $"{LordName(l)} goes over with its seat and holds this of the recipient; its privileges reset to the recipient's custom" +
                  (privileges.Count > 0 ? $" ({string.Join(", ", privileges.Select(PrivilegeName))})" : " (none)");
+        if (confirmed != null && !privileges.Contains(confirmed))
+        {
+            privileges.Add(confirmed);
+            f.Fate += $", with {PrivilegeName(confirmed).ToLowerInvariant()} confirmed to it";
+        }
         f.HolderAfter = l.Id;
         f.PrivilegesAfter = privileges;
         // The lord's seat is unchanged, so its travel days to its land are too.
@@ -216,6 +244,7 @@ public sealed partial class Simulation
     {
         int p = f.Province;
         f.HolderAfter = -1;
+        f.Why.Note("If kept in the domain: the crown may grant it to a lord later (not forecast)");
         var seats = CrownSeats(owner);
         (f.DaysAfter, f.SeatAfter) = DaysFrom(seats, p);
         f.GripAfter = Grip(p, -1, f.DaysAfter, f.SeatAfter, f.Why, owner);
@@ -261,6 +290,73 @@ public sealed partial class Simulation
         var l = ps.Holder >= 0 ? State.Realm.Lords[ps.Holder] : null;
         double grip = Grip(p, ps.Holder, ps.GripDays, ps.GripSeat, null, ps.Owner);
         return ProvinceOutput(p) * ShareAs(p, ps.Owner, ps.Holder, grip, l != null ? OwedShare(l) : 1, l?.Compliance ?? 1, null, out _);
+    }
+
+    /// <summary>The privilege a crown's envoy or court has bound itself to confirm to the lord seated at a province, or null.</summary>
+    string? BoundPrivilege(int p, int grantor)
+    {
+        var cs = State.Commitments;
+        if (cs == null) return null;
+        int h = State.Provinces[p].Holder;
+        if (h < 0) return null;
+        foreach (var c in cs.Open)
+            if (c.Holder == h && c.Grantor == grantor && c.Stage == CommitmentStage.Bound) return c.Privilege;
+        return null;
+    }
+
+    /// <summary>
+    /// Why what a province yields its crown now differs from a forecast of it, by cause, in gold a month: it was lost or
+    /// given up, it is occupied, it changed holder (granted to a lord, taken into the domain, another lord), or, with the
+    /// same holder, its output, its tax efficiency and yield, the grip, the dues owed and the lord's compliance, each
+    /// substituted in turn into the same share formula; what remains is "other" (rounding, other systems' terms). Given
+    /// the rate of dues the forecast took (<paramref name="warRateThen"/>), the dues owed are split into the crown's rate
+    /// (war or peace) and the lord's privileges.
+    /// </summary>
+    public List<VarianceLine> ExplainVariance(int p, int owner, int holder, double output, double grip, double owed, double compliance, double share, bool? warRateThen = null)
+    {
+        var lines = new List<VarianceLine>();
+        void Add(string cause, double v) { if (Math.Abs(v) > 1e-9) lines.Add(new VarianceLine { Cause = cause, Value = v }); }
+        double forecast = output * share;
+        var ps = State.Provinces[p];
+        if (ps.Owner != owner) { Add("lost or given up", -forecast); return lines; }
+        double actual = CrownRevenue(p);
+        if (ps.Controller != ps.Owner) { Add("occupied", actual - forecast); return lines; }
+        if (ps.Holder != holder)
+        {
+            Add(holder < 0 ? "granted to a lord (not kept in the domain)" : ps.Holder < 0 ? "taken into the domain" : "held by another lord", actual - forecast);
+            return lines;
+        }
+        double outNow = ProvinceOutput(p);
+        double v1 = outNow * share;
+        Add("output", v1 - forecast);
+        double v2 = outNow * ShareAs(p, owner, holder, grip, owed, compliance, null, out _);
+        Add("tax efficiency and yield", v2 - v1);
+        double gripNow = Split(p).Grip;
+        double v3 = outNow * ShareAs(p, owner, holder, gripNow, owed, compliance, null, out _);
+        Add("grip", v3 - v2);
+        double v5 = v3;
+        if (holder >= 0)
+        {
+            var l = State.Realm.Lords[holder];
+            double owedNow = OwedShare(l);
+            if (warRateThen is bool then && RealmOf(owner).WarRate != then)
+            {
+                var rt = RealmType(owner);
+                double rate(bool war) => war ? rt.WarOwedShare : rt.OwedShare;
+                double owedRate = Math.Clamp(owed * rate(RealmOf(owner).WarRate) / Math.Max(1e-9, rate(then)), 0, 1);
+                double v3b = outNow * ShareAs(p, owner, holder, gripNow, owedRate, compliance, null, out _);
+                Add(!RealmOf(owner).WarRate ? "the peace rate of dues"
+                    : AtWarAny(owner) ? "the war rate of dues (the crown at war)"
+                    : "the war rate of dues, still levied after the peace (until the realm's monthly review)", v3b - v3);
+                v3 = v3b;
+            }
+            double v4 = outNow * ShareAs(p, owner, holder, gripNow, owedNow, compliance, null, out _);
+            Add(warRateThen != null ? "dues owed (privileges)" : "dues owed (privileges, war rate)", v4 - v3);
+            v5 = outNow * ShareAs(p, owner, holder, gripNow, owedNow, l.Compliance, null, out _);
+            Add("compliance", v5 - v4);
+        }
+        Add("other", actual - v5);
+        return lines;
     }
 
     /// <summary>Messenger days from the nearest of the seats (multi-source search, as RecomputeGrip does), and that seat.</summary>
@@ -396,9 +492,11 @@ public sealed partial class Simulation
         Base(o.Continue);
         o.CashContinue = o.Treasury + months * o.Net;
         double garrisonWar = GarrisonCost(r), armies = ArmyUpkeep(r);
-        o.Continue.Add(new("Of which armies' upkeep, a month", -armies, "the regiments raised today; unchanged on every course"));
+        o.Continue.Add(new("Of which armies' upkeep, a month", -armies, "the regiments raised today"));
         if (AtWarAny(r) && D.GarrisonWarFactor != 1 && garrisonWar > 0.005)
-            o.Continue.Add(new("Of which garrisons reinforced for war, a month", -garrisonWar * (1 - 1 / D.GarrisonWarFactor), $"garrisons cost ×{Breakdown.Num(D.GarrisonWarFactor, 2)} at war (Finance.GarrisonCost)"));
+            o.Continue.Add(new("Of which garrisons reinforced for war, a month", -garrisonWar * (1 - 1 / D.GarrisonWarFactor), $"a garrison costs ×{Breakdown.Num(D.GarrisonWarFactor, 2)} while the realm is at war"));
+        o.PlanContinue = KeepMen(r, CounselPath.Continue);
+        o.Continue.Add(new("Our men (the court's plan)", 0, "fighting on: " + o.PlanContinue.Text + " (an assumption of the forecast)"));
         double warRateNow = WarRateDues(r);
         if (warRateNow > 0.005) o.Continue.Add(new("Of which the war rate of the lords' dues, a month", warRateNow, "the lords pay the war rate while the realm is at war"));
 
@@ -419,14 +517,14 @@ public sealed partial class Simulation
             int n = Math.Min(months, t.TributeYears * 12);
             double v = (t.Beneficiary == r ? 1 : -1) * monthly * n;
             cash += v;
-            o.Accept.Add(new($"Tribute, {n} months", v, $"{Breakdown.Num(D.TributeShare * 100, 0)}% of the payer's income last month, for {t.TributeYears} years (Diplomacy.ApplyPeace)"));
+            o.Accept.Add(new($"Tribute, {n} months", v, $"{Breakdown.Num(D.TributeShare * 100, 0)}% of the payer's income last month, for {t.TributeYears} years"));
         }
         if (t.Homage)
         {
             double monthly = D.HomageShare * Math.Max(0, State.Countries[giver].LastIncome);
             double v = (t.Beneficiary == r ? 1 : -1) * monthly * months;
             cash += v;
-            o.Accept.Add(new($"Homage dues, {months} months", v, $"{Breakdown.Num(D.HomageShare * 100, 0)}% of the subject's income last month (Relations.PayTributes)"));
+            o.Accept.Add(new($"Homage dues, {months} months", v, $"{Breakdown.Num(D.HomageShare * 100, 0)}% of the subject's income last month, paid monthly"));
         }
         double landDelta = 0;
         foreach (var lf in land)
@@ -438,13 +536,13 @@ public sealed partial class Simulation
         {
             cash += months * landDelta;
             o.Accept.Add(new($"The land changing hands, {months} months", months * landDelta,
-                "the crown's share of each province now and, for land we gain, under the holder SyncHoldings would leave (the chancellor's forecast), less building upkeep of domain land and garrisons"));
+                "the crown's share of each province now and, for land we gain, under the holder it would have (the chancellor's forecast), less building upkeep of domain land and garrisons"));
         }
         double sepDelta = separated.Sum(s => s.CrownAfter - s.CrownNow - Upkeep(s.Province, -1));
         if (separated.Count > 0 && r == giver)
         {
             cash += months * sepDelta;
-            o.Accept.Add(new($"Lands of lords whose seats go, to our domain, {months} months", months * sepDelta, "SyncHoldings: holdings separated from a ceded seat fall to the domain"));
+            o.Accept.Add(new($"Lands of lords whose seats go, to our domain, {months} months", months * sepDelta, "a lord whose seat is ceded goes with it; his lands left with us fall to the crown's domain"));
         }
         double accEnd = WarEndSavings(r, land, enemiesAfterAccept, c.WarEnds, t.Provinces, out string accWhy);
         if (Math.Abs(accEnd) > 0.005)
@@ -452,6 +550,9 @@ public sealed partial class Simulation
             cash += months * accEnd;
             o.Accept.Add(new($"The fighting stops, {months} months", months * accEnd, accWhy));
         }
+        o.PlanAccept = c.WarEnds ? PayOffMen(r, CounselPath.Accept, day, months) : KeepMen(r, CounselPath.Accept);
+        cash += o.PlanAccept.Saving;
+        o.Accept.Add(new("Our men (the court's plan)", o.PlanAccept.Saving, "accepting: " + o.PlanAccept.Text + " (an assumption of the forecast)"));
         o.CashAccept = cash;
 
         // A truce inside the war, if the receiver can propose one (it leads its side).
@@ -461,13 +562,14 @@ public sealed partial class Simulation
             Base(o.Truce);
             bool endsAll = WarsOf(r).Count(x => x != w) == 0;
             double truceEnd = WarEndSavings(r, new List<LandForecast>(), enemiesAfterTruce, endsAll, Array.Empty<int>(), out string truceWhy);
-            o.CashTruce = o.Treasury + months * (o.Net + truceEnd);
+            o.PlanTruce = endsAll ? PayOffMen(r, CounselPath.Truce, day, months) : KeepMen(r, CounselPath.Truce);
+            o.CashTruce = o.Treasury + months * (o.Net + truceEnd) + o.PlanTruce.Saving;
             if (Math.Abs(truceEnd) > 0.005) o.Truce.Add(new($"The fighting stops, {months} months", months * truceEnd, truceWhy));
+            o.Truce.Add(new("Our men (the court's plan)", o.PlanTruce.Saving, "a truce: " + o.PlanTruce.Text + " (an assumption of the forecast)"));
             o.Truce.Add(new("Would they agree?", double.NaN, "unknown: no envoy has asked (their court's terms are not seen)"));
         }
 
         o.Unavailable.Add("battles, sieges and occupation to come (the accounts are carried forward as they stand)");
-        o.Unavailable.Add("disbanding armies after a peace (a later decision)");
         o.Unavailable.Add("dearer loans and renewals at war");
         o.Unavailable.Add("harvests, prices and output to come");
 
@@ -477,6 +579,60 @@ public sealed partial class Simulation
         var best = options.OrderByDescending(x => x.Cash).ThenBy(x => x.P).ToList();
         o.Prefers = best[0].Cash - best[1].Cash >= 1 ? best[0].P : null;
         return o;
+    }
+
+    MenPlan KeepMen(int r, CounselPath course)
+    {
+        int regs = 0;
+        foreach (var a in State.Armies) if (a.Owner == r) regs += a.Regiments;
+        return new MenPlan
+        {
+            Course = course, Regiments = regs, Keep = regs,
+            Text = regs == 0 ? "none under arms" : $"keep the {regs} regiments we have (at war the court pays off men only when its credit is gone)",
+        };
+    }
+
+    /// <summary>
+    /// The plan once the fighting stops: the regiments the peace budget carries (as at peace, from today's accounts),
+    /// and at each monthly review the smallest army paid off while more than a quarter above it are kept (the AI crown's
+    /// rule; a realm whose budget keeps none and that runs a deficit pays off every army). Upkeep falls from the next
+    /// accounts after each review, to the horizon.
+    /// </summary>
+    MenPlan PayOffMen(int r, CounselPath course, int horizon, int months)
+    {
+        var armies = State.Armies.Where(a => a.Owner == r && !a.Removed).Select(a => (a.Id, a.Men, a.Regiments)).ToList();
+        int regs = armies.Sum(a => a.Regiments);
+        int target = ArmyTarget(r, atWar: false);
+        var c = State.Countries[r];
+        double perRegiment = regs > 0 ? ArmyUpkeep(r) / regs : 0;
+        var plan = new MenPlan { Course = course, Regiments = regs, Target = target };
+        bool all = target == 0 && c.LastIncome < c.LastExpenses;
+        int left = regs;
+        var order = armies.OrderBy(a => a.Men).ThenBy(a => a.Id).ToList();
+        int review = State.Day;
+        while ((review + r * 7) % 30 != 0) review++;
+        int k = 0;
+        double saving = 0, monthly = 0;
+        for (int day = State.Day + 1; day <= horizon; day++)
+        {
+            if (!new Date(day).IsFirstOfMonth) continue;
+            // Armies paid off at the reviews before these accounts.
+            while (k < order.Count && review < day && (all ? left > 0 : left > target * 1.25 + 1))
+            {
+                left -= order[k].Regiments;
+                monthly += order[k].Regiments * perRegiment;
+                k++;
+                review += 30;
+            }
+            saving += monthly;
+        }
+        plan.Keep = left;
+        plan.Saving = saving;
+        plan.Monthly = monthly;
+        plan.Text = regs == 0 ? "none under arms"
+            : left == regs ? $"keep the {regs} regiments: the peace budget carries {target}"
+            : $"pay off {regs - left} of {regs} regiments, one army at each monthly review, down to what the peace budget carries ({target}); upkeep {Breakdown.Num(monthly, 1)} a month less by the horizon";
+        return plan;
     }
 
     /// <summary>Upkeep of the buildings of a province the crown keeps up (its own domain: lords keep up their own).</summary>
@@ -601,7 +757,8 @@ public sealed partial class Simulation
         o.Lasting = lasting;
         o.Prefers = lasting > 0.5 ? CounselPath.Accept : lasting < -0.5 ? CounselPath.Continue : null;
         o.Unavailable.Add("whether fighting on would win back occupied land");
-        o.Unavailable.Add("confirming a lord's old privileges, exemptions, escorts and travel (not in the game yet)");
+        o.Unavailable.Add(CommitmentsOn ? "exemptions, escorts and travel beyond the one privilege a holder may ask to keep"
+                                        : "confirming a lord's old privileges, exemptions, escorts and travel (not in the game yet)");
         o.Unavailable.Add("the conquered lord's loyalty after its change of liege");
         return o;
     }

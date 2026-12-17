@@ -37,6 +37,10 @@ public sealed class RealmTypeDef : Def
     public List<string> Privileges = new();
     /// <summary>Weight when realm types are drawn for countries.</summary>
     public double Weight = 1;
+    /// <summary>Wages (Wages.cs): share of the land held in villeinage at the start.</summary>
+    public double Serfdom = 0.4;
+    /// <summary>Wages: lords may bind peasants to the soil where the crown's grip is weak.</summary>
+    public bool BindPeasants;
 }
 
 /// <summary>A right a lord can hold (common/privileges). Granting one buys loyalty; revoking one costs more.</summary>

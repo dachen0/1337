@@ -583,24 +583,12 @@ public sealed partial class Simulation
         return v;
     }
 
-    /// <summary>Would this (AI) receiver accept the deal from the other party? The reason is shown to the player.</summary>
+    /// <summary>Would this (AI) receiver accept the deal from the other party? The reason is shown to the player (<see cref="WeighPeace"/>).</summary>
     public bool EvaluatePeace(int receiver, War w, int other, PeaceTerms t, out string reason)
     {
-        int giver = t.Beneficiary == receiver ? other : receiver;
-        double cost = PeaceCost(w, giver, t);
-        double ws = WarScore(w, receiver);
-        double will = Willingness(receiver, w);
-        bool separate = !IsFullPeace(w, receiver, other);
-        double ease = separate && IsLeader(w, receiver) ? D.SeparatePeaceEase : 0;
-        double value = t.Beneficiary == receiver ? cost : -cost;
-        bool ok = value + will + ease + D.PeaceAcceptSlack >= ws - 0.001;
-        if (t.Beneficiary == receiver)
-            reason = $"The deal is worth {cost:F0}% to them; with war score {ws:+0;-0;0}% they want at least {Math.Max(0, ws - will - ease - D.PeaceAcceptSlack):F0}%.";
-        else
-            reason = $"The deal costs them {cost:F0}%; they accept up to {Math.Max(0, will + ease + D.PeaceAcceptSlack - ws):F0}% " +
-                     $"(war score {ws:+0;-0;0}%, willingness {will:F0}%{(ease > 0 ? $", rid of one enemy {ease:F0}%" : "")}).";
-        if (t.Homage && OverlordOf(giver) >= 0 && OverlordOf(giver) != t.Beneficiary) { ok = false; reason = "They already owe homage to another."; }
-        return ok;
+        var x = WeighPeace(receiver, w, other, t);
+        reason = x.Reason;
+        return x.Accept;
     }
 
     /// <summary>Two-party form: the receiver's deal with the enemy leader.</summary>
@@ -642,6 +630,7 @@ public sealed partial class Simulation
         var bc = State.Countries[ben];
         var gc = State.Countries[giver];
         double cost = PeaceCost(w, giver, t);
+        SettleHolders(t, giver, ben); // court step 3 (Commitments.cs): holders' conditions on the seats that move are settled
 
         foreach (int p in t.Provinces) TransferProvince(p, ben);
         if (t.Gold > 0) { gc.Treasury -= t.Gold; bc.Treasury += t.Gold; }
