@@ -125,7 +125,7 @@ The uninhabited islands are one region, `sa_empty_islands`, with `population_k` 
 
 No ruler of 1337 is named. The Chimú king list (Taycanamo, Guacricaur, Ñancenpinco, seven unnamed, Minchançaman)
 cannot be fixed to the year: Rowe put Ñancenpinco near 1370 by counting back, and the archaeology puts the conquest of
-the Jequetepeque, which the list gives to Ñancenpinco's general, about 1320. The Inca list before Viracocha, the
+the Jequetepeque, which Calancha gives to a Chimú captain called Pacatnamú, about 1320. The Inca list before Viracocha, the
 Naymlap legend of Lambayeque and the Muisca zaques before Michuá are traditions without dates. Every ruler is
 `"(unrecorded)"` with the title in `regnal`. Rulers given as a `body` (with `members`): Ychsma and Lupaca, Pacajes,
 Collagua and the Chanka (the lords of two halves, `college`), the Chachapoya, Tairona and Manteño (`council`).
