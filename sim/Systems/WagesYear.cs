@@ -17,46 +17,51 @@ public sealed partial class Simulation
         EnsureWagesLists();
         var w = Wg;
         if (Date.Month == 1) YearlyWages();
-        // Last month's land factor for the subsistence fill (Jobs.cs).
+        int nc = Data.PopClasses.Count;
         for (int p = 0; p < Map.Count; p++)
         {
             if (Map.Provinces[p].Sea) continue;
-            if (State.Provinces[p].Pops.Count == 0) { w.LandFactor[p] = 1; continue; }
-            w.LandFactor[p] = LandFactor(p);
+            // The land factor the subsistence fill reckons with (Jobs.cs), moved only in steps of fill_factor_step: each
+            // move makes every cached match of the province stale.
+            double lf = State.Provinces[p].Pops.Count == 0 ? 1 : LandFactor(p);
+            if (Math.Abs(lf - w.LandFactor[p]) > D.FillFactorStep * w.LandFactor[p]) w.LandFactor[p] = lf;
+            // The commons' demand for crafts and services, likewise in steps.
+            double dm = State.Provinces[p].Pops.Count == 0 ? 1 : DemandTarget(p);
+            if (Math.Abs(dm - w.Demand[p]) > D.FillFactorStep * w.Demand[p]) w.Demand[p] = dm;
+            // This month's terms and welfare ratios; the welfare ratio over the last two years or so, for births,
+            // deaths and want.
+            MonthTerms(p, monthDivision);
+            for (int c = 0; c < nc; c++)
+            {
+                int i = p * nc + c;
+                double now = w.Welfare[i], l = w.Living[i];
+                if (now <= 0) continue;
+                w.Living[i] = l <= 0 ? now : l + (now - l) * D.LivingMonthly;
+            }
         }
     }
 
+    readonly WageDivision monthDivision = new();
+
     // ------------------------------------------------------------------ living standards (Economy.cs calls these)
 
-    readonly WageDivision living = new(), livingUi = new();
-    int livingProvince = -1, livingDay = -1;
-
-    /// <summary>The month's division for a province, once for all its groups (MonthlyPopulation).</summary>
-    void PrepareLiving(int p)
+    /// <summary>The welfare ratio of a class over the last two years or so (births, deaths and want follow it).</summary>
+    public double LivingStandard(int p, int cls)
     {
-        if (!WagesOn) return;
-        Divide(p, living, null);
-        livingProvince = p;
-        livingDay = State.Day;
-    }
-
-    WageDivision LivingOf(int p)
-    {
-        if (livingProvince == p && livingDay == State.Day) return living;
-        Divide(p, livingUi, null);
-        return livingUi;
+        if (!WagesOn) return 0;
+        int i = p * Data.PopClasses.Count + cls;
+        return Wg.Living[i] > 0 ? Wg.Living[i] : Wg.Welfare[i];
     }
 
     /// <summary>Satisfaction from living standards: what people get against what they expect, and want below the bare-bones line.</summary>
     double WagesSatisfaction(int p, PopGroup g, Breakdown? b)
     {
         if (!WagesOn || p < 0) return 0;
-        var d = LivingOf(p);
-        int c = g.Class;
-        if (c >= d.Welfare.Length || d.Size[c] <= 0) return 0;
-        double wr = d.Welfare[c], exp = Wg.Expected[p * Data.PopClasses.Count + c];
+        int c = g.Class, i = p * Data.PopClasses.Count + c;
+        double wr = Wg.Welfare[i], exp = Wg.Expected[i];
+        if (wr <= 0) return 0;
         double v = 0;
-        if (wr > 0 && exp > 0)
+        if (exp > 0)
         {
             double ls = Math.Clamp(D.LivingStandardSatisfaction * Math.Log(wr / exp), -D.LivingStandardCap, D.LivingStandardCap);
             if (Math.Abs(ls) > 1e-4)
@@ -65,11 +70,12 @@ public sealed partial class Simulation
                 b?.Pct($"Living standard {Breakdown.Num(wr, 2)} against {Breakdown.Num(exp, 2)} expected", ls);
             }
         }
-        if (wr < 1 && D.WantSatisfaction != 0)
+        double lv = LivingStandard(p, c);
+        if (lv < 1 && D.WantSatisfaction != 0)
         {
-            double want = D.WantSatisfaction * (1 - wr);
+            double want = D.WantSatisfaction * (1 - lv);
             v += want;
-            b?.Pct($"Want: {Breakdown.Num(wr, 2)} of the bare-bones basket", want);
+            b?.Pct($"Want: {Breakdown.Num(lv, 2)} of the bare-bones basket", want);
         }
         return v;
     }
@@ -78,19 +84,14 @@ public sealed partial class Simulation
     double WagesGrowth(int p, PopGroup g, Breakdown? b)
     {
         if (!WagesOn) return 0;
-        var d = LivingOf(p);
-        int c = g.Class;
-        if (c >= d.Welfare.Length || d.Size[c] <= 0) return 0;
-        double wr = d.Welfare[c];
+        double wr = LivingStandard(p, g.Class);
+        if (wr <= 0) return 0;
         double v = 0;
-        if (wr > 0)
-        {
-            double l = Math.Log(wr / D.WelfareReference);
-            double births = Math.Clamp(D.WelfareBirths * l, -D.WelfareBirthsCap, D.WelfareBirthsCap);
-            double deaths = Math.Clamp(D.WelfareDeaths * l, -D.WelfareDeathsCap, D.WelfareDeathsCap);
-            if (Math.Abs(births) > 1e-6) { v += births; b?.Add($"Living standard {Breakdown.Num(wr, 2)}: {(births > 0 ? "more" : "fewer")} births", births); }
-            if (Math.Abs(deaths) > 1e-6) { v += deaths; b?.Add($"Living standard {Breakdown.Num(wr, 2)}: {(deaths > 0 ? "fewer" : "more")} deaths", deaths); }
-        }
+        double l = Math.Log(wr / D.WelfareReference);
+        double births = Math.Clamp(D.WelfareBirths * l, -D.WelfareBirthsCap, D.WelfareBirthsCap);
+        double deaths = Math.Clamp(D.WelfareDeaths * l, -D.WelfareDeathsCap, D.WelfareDeathsCap);
+        if (Math.Abs(births) > 1e-6) { v += births; b?.Add($"Living standard {Breakdown.Num(wr, 2)}: {(births > 0 ? "more" : "fewer")} births", births); }
+        if (Math.Abs(deaths) > 1e-6) { v += deaths; b?.Add($"Living standard {Breakdown.Num(wr, 2)}: {(deaths > 0 ? "fewer" : "more")} deaths", deaths); }
         if (wr < 1 && D.WantDeaths != 0)
         {
             double want = -D.WantDeaths * (1 - wr);
@@ -138,7 +139,49 @@ public sealed partial class Simulation
         Migrate(wr, employed);
         DrawToTowns();
         YearlyLords();
+        WagesLedger(wr);
         EconomyVersion++;
+    }
+
+    static readonly bool wagesLedgerKeys = RegisterWagesLedger();
+
+    static bool RegisterWagesLedger()
+    {
+        LedgerInfo.Register("real_wage", "Real wages", LedgerUnit.Number, "Economy", "What the realm's peasants keep against a bare-bones basket at local prices (the welfare ratio), in January.");
+        LedgerInfo.Register("rent", "Rent a holding", LedgerUnit.Number, "Economy", "The customary rent of a holding in the realm (gold a month per thousand holdings), in January.");
+        LedgerInfo.Register("serfdom", "Serfdom", LedgerUnit.Share, "Realm", "Share of the realm's land held in villeinage, in January.");
+        LedgerInfo.Register("migrants", "Migrants", LedgerUnit.Thousands, "Economy", "Thousands who moved out of the realm's provinces to better wages during the year.", true);
+        return true;
+    }
+
+    /// <summary>The realm's real wage, rent and serfdom for the ledger (from the year's first division).</summary>
+    void WagesLedger(double[] wr)
+    {
+        int nc = Data.PopClasses.Count, pc = PeasantClass, n = State.Countries.Count;
+        if (pc < 0) return;
+        var real = new double[n]; var people = new double[n]; var rent = new double[n]; var holdings = new double[n]; var serf = new double[n];
+        for (int p = 0; p < Map.Count; p++)
+        {
+            var ps = State.Provinces[p];
+            int c = ps.Owner;
+            if (c < 0 || Map.Provinces[p].Sea || ps.Pops.Count == 0) continue;
+            var j = Jobs(p);
+            double size = j.ClassSize[pc], k = KeptSlots(p), pop = TotalPop(p);
+            real[c] += wr[p * nc + pc] * size;
+            people[c] += size;
+            rent[c] += Wg.Rent[p] * k;
+            holdings[c] += k;
+            serf[c] += Wg.Serfdom[p] * pop;
+        }
+        for (int c = 0; c < n; c++)
+        {
+            if (!State.Countries[c].Alive || people[c] <= 0) continue;
+            Ledger.Set("real_wage", real[c] / people[c], c);
+            if (holdings[c] > 0) Ledger.Set("rent", rent[c] / holdings[c], c);
+            double pop = 0;
+            foreach (int p in ProvincesOf(c)) pop += TotalPop(p);
+            if (pop > 0) Ledger.Set("serfdom", serf[c] / pop, c);
+        }
     }
 
     /// <summary>Hands per holding below which the land bears less rent, and the unemployed who bid it up.</summary>
@@ -260,7 +303,7 @@ public sealed partial class Simulation
         var j = Jobs(p);
         if (j.LandSlots <= 0) return;
         double kept = w.LandKept[p], x = LandPerHand(p);
-        if (Irrigated(p))
+        if (WagesIrrigated(p))
         {
             if (x < D.IrrigationDecayBelow) kept *= 1 - D.IrrigationDecay;
             else if (x > D.IrrigationRecoverAbove) kept = Math.Min(1, kept * (1 + D.IrrigationRecovery));

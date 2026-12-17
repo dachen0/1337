@@ -194,7 +194,6 @@ public sealed partial class Simulation
             // Employment at the start of the month, before anyone grows.
             var jobs = Jobs(p);
             double hunger = ps.Hunger;
-            PrepareLiving(p); // wages: this month's division, once for all the province's groups
             foreach (var g in ps.Pops)
             {
                 double unemployed = jobs.UnemployedShare(g.Class);

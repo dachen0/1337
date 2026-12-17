@@ -13,6 +13,16 @@ public sealed partial class Defines
     /// <summary>Elasticity of land output to labour (α): land output per hand × x^(α−1) at x hands per holding.</summary>
     public double LandLabourElasticity = 0.3;
     public double LandFactorMax = 2.5;
+    /// <summary>The subsistence fill's land factor moves only when the land factor has moved this much (relative): each move re-matches the province's jobs.</summary>
+    public double FillFactorStep = 0.01;
+    /// <summary>Income elasticity of the commons' demand for crafts and services (population jobs).</summary>
+    public double EngelElasticity = 1.0;
+    /// <summary>At most this many times the start's population jobs a head.</summary>
+    public double DemandMax = 2.5;
+    /// <summary>With land to spare (land factor 1.25 and more), the subsistence fill grows this much more than the normal ration (seed, fodder, ale, a bad year).</summary>
+    public double FoodMargin = 0.25;
+    /// <summary>More hands than holdings (land over-full until it is cleared): less per hand, down to this.</summary>
+    public double LandFactorMin = 0.6;
     /// <summary>Land in use grows this share of the gap a year while the land is over-full (assarting, new holdings).</summary>
     public double LandClearing = 0.02;
     /// <summary>Irrigated land: kept land falls this share a year while hands per holding are below irrigation_decay_below ...</summary>
@@ -37,11 +47,11 @@ public sealed partial class Defines
 
     // --- Sticky rent ---
     /// <summary>The rent the land bears: free_rent_share × min(1, x)^rent_land_exponent × (1 + rent_unemployed × u).</summary>
-    public double RentLandExponent = 0.2;
+    public double RentLandExponent = 0.0;
     public double RentUnemployed = 0.5;
     /// <summary>Share of the gap between the customary rent and what the land bears closed in a year, falling and rising.</summary>
     public double RentFallRate = 0.05;
-    public double RentRiseRate = 0.10;
+    public double RentRiseRate = 0.05;
 
     // --- Serfdom ---
     /// <summary>Mobility = 1 − serf_tether × serfdom × grip.</summary>
@@ -102,16 +112,18 @@ public sealed partial class Defines
     public double BasketFood = 0.7;
     /// <summary>Expected standard drifts this share of the gap a year toward what people get.</summary>
     public double ExpectedDrift = 0.05;
+    /// <summary>Monthly weight of this month's welfare ratio in the two-year living standard that births and deaths follow.</summary>
+    public double LivingMonthly = 0.04;
     /// <summary>Satisfaction: living_standard_satisfaction × ln(WR / Expected), within ± living_standard_cap; want below WR 1.</summary>
     public double LivingStandardSatisfaction = 0.25;
     public double LivingStandardCap = 0.15;
-    public double WantSatisfaction = -0.4;
+    public double WantSatisfaction = -0.1;
     /// <summary>The standard (welfare ratio) at which births and deaths are as in 1337.</summary>
     public double WelfareReference = 1.4;
     /// <summary>Yearly growth: births × ln(WR / reference) within ± births_cap; fewer deaths likewise; chronic want below WR 1.</summary>
-    public double WelfareBirths = 0.004;
-    public double WelfareBirthsCap = 0.005;
-    public double WelfareDeaths = 0.0;
+    public double WelfareBirths = 0.008;
+    public double WelfareBirthsCap = 0.008;
+    public double WelfareDeaths = 0.004;
     public double WelfareDeathsCap = 0.005;
     public double WantDeaths = 0.01;
 
@@ -121,7 +133,7 @@ public sealed partial class Defines
     public double MigrationBorder = 0.5;
     public double MigrationOutflowMax = 0.05;
     /// <summary>Peasants become burghers to fill vacant burgher jobs, up to this share of the peasants a year.</summary>
-    public double TownDraw = 0.02;
+    public double TownDraw = 0.005;
 
     // --- The lords' squeeze and their AI ---
     /// <summary>Years over which a lord's income is averaged (its expectation).</summary>

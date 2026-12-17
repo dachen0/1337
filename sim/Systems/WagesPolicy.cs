@@ -23,6 +23,8 @@ public sealed partial class Simulation
     CommandResult DoWages(WagesCommand cmd)
     {
         if (!WagesOn) return CommandResult.Fail("Wages are off (wages_enabled)");
+        if (cmd.Country < 0 || cmd.Country >= State.Countries.Count || !State.Countries[cmd.Country].Alive) return CommandResult.Fail("No such country");
+        EnsureWagesLists();
         return cmd switch
         {
             SetWageLawCmd s => DoWageLaw(s),
@@ -72,7 +74,7 @@ public sealed partial class Simulation
                     if (pc >= 0) Wg.WageCap[p] = Wg.Expected[p * nc + pc] * (1 + D.WageLawAllowance);
             }
         }
-        EconomyVersion++;
+        RefreshTerms(s.Country);
         RealmVersion++;
         string country = State.Countries[s.Country].Name;
         string text = s.Level == 0 ? $"{country} repealed its wage law."
@@ -93,7 +95,7 @@ public sealed partial class Simulation
         if (cw.Policy == m.Policy) return CommandResult.Fail("Already the policy of the domain");
         cw.Policy = m.Policy;
         cw.Decided = State.Day;
-        EconomyVersion++;
+        RefreshTerms(m.Country);
         return CommandResult.Done($"The crown's manors: {PolicyName(m.Policy).ToLowerInvariant()}.");
     }
 
@@ -106,6 +108,13 @@ public sealed partial class Simulation
         cw.Decided = State.Day;
         EconomyVersion++;
         return CommandResult.Done(w.On ? $"Newcomers to the crown's land pay no tax for {D.WelcomeSettlersYears} years." : "The offer to settlers is withdrawn.");
+    }
+
+    /// <summary>A policy changed: the month's terms of the country's provinces again, so that it shows at once.</summary>
+    void RefreshTerms(int c)
+    {
+        foreach (int p in ProvincesOf(c)) MonthTerms(p, monthDivision);
+        EconomyVersion++;
     }
 
     /// <summary>Monthly gold for the justices of labourers (an expense line, Economy.cs).</summary>
@@ -219,6 +228,35 @@ public sealed partial class Simulation
         double v = Math.Max(-D.SqueezeLoyaltyMax, D.SqueezeLoyalty * squeeze);
         b?.Add($"Squeezed ({squeeze * 100:F0}% below its usual income), and the crown will not hold wages down", v);
         return v;
+    }
+
+    // ------------------------------------------------------------------ invariants
+
+    /// <summary>Wages' state is sound: arrays the right length, shares and ratios finite and in range, one entry per country and lord.</summary>
+    void CheckWagesInvariants(Action<string> bad)
+    {
+        var w = State.Wages;
+        if (w == null) return;
+        int n = Map.Count, nc = Data.PopClasses.Count;
+        foreach (var (name, a, len) in new[] { ("Rent", w.Rent, n), ("Serfdom", w.Serfdom, n), ("WageCap", w.WageCap, n), ("LandFactor", w.LandFactor, n),
+                     ("LandKept", w.LandKept, n), ("Flight", w.Flight, n), ("RentShare", w.RentShare, n), ("ServileShare", w.ServileShare, n),
+                     ("DuesShare", w.DuesShare, n), ("HeldShare", w.HeldShare, n), ("Demand", w.Demand, n), ("Living0", w.Living0, n),
+                     ("Expected", w.Expected, n * nc), ("Living", w.Living, n * nc), ("Welfare", w.Welfare, n * nc) })
+        {
+            if (a.Length != len) { bad($"wages: {name} has {a.Length} entries, not {len}"); continue; }
+            for (int i = 0; i < a.Length; i++)
+                if (!double.IsFinite(a[i]) || a[i] < 0) { bad($"wages: {name}[{i}] = {a[i]}"); break; }
+        }
+        for (int p = 0; p < Math.Min(n, w.Serfdom.Length); p++)
+        {
+            if (w.Serfdom[p] > 1) bad($"wages: serfdom {w.Serfdom[p]} in province {p}");
+            if (w.LandKept.Length == n && (w.LandKept[p] < D.LandKeptMin - 1e-9 || w.LandKept[p] > 1 + 1e-9)) bad($"wages: land kept {w.LandKept[p]} in province {p}");
+            if (w.RentShare.Length == n && w.RentShare[p] + w.ServileShare[p] + w.DuesShare[p] + w.HeldShare[p] > 1 + 1e-9) bad($"wages: terms over output in province {p}");
+        }
+        if (w.Countries.Count > State.Countries.Count) bad($"wages: {w.Countries.Count} countries' policies for {State.Countries.Count} countries");
+        if (w.Lords.Count > State.Realm.Lords.Count) bad($"wages: {w.Lords.Count} lords' manors for {State.Realm.Lords.Count} lords");
+        foreach (var c in w.Countries)
+            if (c.WageLaw is < 0 or > 2) bad($"wages: wage law level {c.WageLaw}");
     }
 
     // ------------------------------------------------------------------ the crown's AI (Ai.cs calls this monthly)

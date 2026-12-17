@@ -1,0 +1,130 @@
+using System.Diagnostics;
+using Sim;
+using Sim.Data;
+using Sim.State;
+using Sim.Stats;
+
+/// <summary>
+/// Wages for the CLI (docs/design/wages.md): `wages` runs a game and prints the arc after the great plague for one
+/// feudal and one household realm (the largest of each at the start): the peasants' real income (welfare ratio), the
+/// customary rent of a holding, the lords' income per province they hold, output per head and population, at 0, 10,
+/// 25, 50 and 100 years after the plague took hold, each against the year before; and the world's serfdom, wage laws
+/// and manor policies. Options: --years (default 110), --seed, --kill &lt;share&gt; --at &lt;year&gt; (a plague made by hand: the
+/// great plague is kept away and the share of every province dies on 1 January of that year).
+/// </summary>
+static class WagesReport
+{
+    sealed class Row
+    {
+        public double Pop, Output, Welfare, WelfareN, Rent, Holdings, Lord, LordN, Serf, SerfN;
+        public double PerHead => Pop > 0 ? Output / Pop : 0;
+        public double Real => WelfareN > 0 ? Welfare / WelfareN : 0;
+        public double RentPerHolding => Holdings > 0 ? Rent / Holdings : 0;
+        public double LordIncome => LordN > 0 ? Lord / LordN : 0;
+        public double Serfdom => SerfN > 0 ? Serf / SerfN : 0;
+    }
+
+    public static int Command(Dictionary<string, string> opts, Func<GameData> load)
+    {
+        var data = load();
+        double kill = opts.TryGetValue("kill", out var k) ? double.Parse(k, System.Globalization.CultureInfo.InvariantCulture) : 0;
+        int at = opts.TryGetValue("at", out var a) ? int.Parse(a) : 1347;
+        if (kill > 0)
+            foreach (var d in data.Diseases.All)
+                if (!d.Endemic) d.ArrivalChanceYearly = 0;
+        var sw = Stopwatch.StartNew();
+        var sim = Simulation.NewGame(data, (ulong)(opts.TryGetValue("seed", out var s) ? int.Parse(s) : 1));
+        if (!sim.WagesOn) { Console.WriteLine("Wages are off (wages_enabled)."); return 1; }
+        int years = opts.TryGetValue("years", out var y) ? int.Parse(y) : 110;
+        var realms = new List<(string Type, int Country)>();
+        foreach (var type in new[] { "feudal", "household" })
+        {
+            int c = sim.State.Countries.Where(x => x.Alive && sim.RealmType(x.Id).Id == type)
+                .OrderByDescending(x => sim.ProvincesOf(x.Id).Count).Select(x => x.Id).DefaultIfEmpty(-1).First();
+            if (c >= 0) realms.Add((type, c));
+        }
+        // The provinces each realm held at the start: the arc follows the land, not the crown's later conquests.
+        var land = realms.ToDictionary(r => r.Country, r => sim.ProvincesOf(r.Country).ToArray());
+        var rows = realms.ToDictionary(r => r.Country, _ => new SortedDictionary<int, Row>());
+        var world = new SortedDictionary<int, Row>();
+        var clock = new PandemicClock();
+        clock.Start(sim);
+        int arrival = -1;
+        void Sample()
+        {
+            int year = sim.Date.Year;
+            foreach (var (_, c) in realms) rows[c][year] = Measure(sim, land[c]);
+            world[year] = Measure(sim, Enumerable.Range(0, sim.Map.Count).ToArray());
+        }
+        Sample();
+        for (int i = 0; i < years * 365; i++)
+        {
+            if (kill > 0 && sim.Date.Year == at && sim.Date.Month == 1 && sim.Date.Day == 1 && arrival < 0)
+            {
+                foreach (var ps in sim.State.Provinces) foreach (var g in ps.Pops) g.Size *= 1 - kill;
+                arrival = at;
+                Console.WriteLine($"{kill * 100:F0}% of everyone died on 1 January {at}.");
+            }
+            sim.Tick();
+            if (sim.Date.IsFirstOfMonth) clock.Check(sim);
+            if (arrival < 0 && clock.Day >= 0) arrival = new Date(clock.Day).Year;
+            if (sim.Date.IsFirstOfYear) Sample();
+        }
+        Console.WriteLine($"{years} years in {sw.Elapsed.TotalSeconds:F0}s; " + (arrival >= 0 ? $"the plague took hold in {arrival}." : "the plague never took hold."));
+        if (arrival < 0) return 0;
+        int before = arrival - 1;
+        foreach (var (type, c) in realms)
+        {
+            Console.WriteLine();
+            Console.WriteLine($"{sim.CountryName(c)} ({type}, {land[c].Length} provinces at the start), against {before}:");
+            Table(rows[c], before, arrival);
+        }
+        Console.WriteLine();
+        Console.WriteLine($"The world, against {before}:");
+        Table(world, before, arrival);
+        // Policies now.
+        var ws = sim.State.Wages!;
+        int laws = ws.Countries.Count(x => x.WageLaw > 0), justices = ws.Countries.Count(x => x.WageLaw >= 2);
+        var policies = ws.Lords.Where((l, i) => i < sim.State.Realm.Lords.Count && sim.State.Realm.Lords[i].Alive).GroupBy(l => l.Policy)
+            .Select(g => $"{Simulation.PolicyName(g.Key).ToLowerInvariant()} {g.Count()}");
+        Console.WriteLine($"Now: {laws} wage laws ({justices} with justices); lords' manors: {string.Join(", ", policies)}.");
+        return 0;
+    }
+
+    static void Table(SortedDictionary<int, Row> rows, int before, int arrival)
+    {
+        if (!rows.TryGetValue(before, out var b) && !rows.TryGetValue(arrival, out b)) return;
+        Console.WriteLine("  years  real income  rent/holding  lords' income  output/head  population  serfdom");
+        foreach (int after in new[] { 0, 10, 25, 50, 100 })
+        {
+            if (!rows.TryGetValue(arrival + after, out var r)) continue;
+            string Ratio(double x, double y) => y > 0 ? $"{x / y:F2}" : "-";
+            Console.WriteLine($"  {after,5}  {Ratio(r.Real, b.Real),11}  {Ratio(r.RentPerHolding, b.RentPerHolding),12}  {Ratio(r.LordIncome, b.LordIncome),13}  " +
+                              $"{Ratio(r.PerHead, b.PerHead),11}  {Ratio(r.Pop, b.Pop),10}  {r.Serfdom,7:F2}");
+        }
+        Console.WriteLine($"  before: welfare ratio {b.Real:F2}, rent {b.RentPerHolding:F3} a holding, lords {b.LordIncome:F2} g/m a province, " +
+                          $"output {b.PerHead:F2} g/m per 1k, {b.Pop / 1000:F2}M people, serfdom {b.Serfdom:F2}");
+    }
+
+    static Row Measure(Simulation sim, int[] provinces)
+    {
+        var r = new Row();
+        int pc = sim.Data.PopClasses.IndexOf("peasants");
+        foreach (int p in provinces)
+        {
+            if (sim.Map.Provinces[p].Sea || sim.State.Provinces[p].Pops.Count == 0) continue;
+            var d = sim.Division(p);
+            double pop = sim.TotalPop(p);
+            r.Pop += pop;
+            r.Output += d.Output;
+            if (pc >= 0 && d.Size[pc] > 0) { r.Welfare += d.Welfare[pc] * d.Size[pc]; r.WelfareN += d.Size[pc]; }
+            double k = sim.Jobs(p).LandSlots * sim.State.Wages!.LandKept[p];
+            r.Rent += sim.RentPerHolding(p) * k;
+            r.Holdings += k;
+            if (sim.State.Provinces[p].Holder >= 0) { r.Lord += d.Holder; r.LordN++; }
+            r.Serf += sim.Serfdom(p) * pop;
+            r.SerfN += pop;
+        }
+        return r;
+    }
+}

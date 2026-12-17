@@ -26,7 +26,7 @@ public class JobsTests
             """));
         src.Put("common/terrain/99_test.json", "{" + terrains + "}");
         src.Put("common/defines/99_test.json", """
-            { "area_factor_min": 1, "area_factor_max": 1,
+            { "area_factor_min": 1, "area_factor_max": 1, "wages_enabled": false,
               "population_jobs": [ { "name": "Crafts", "class": "burghers", "per_pop": 0.01, "output": 2.0 } ] }
             """);
         src.Put("common/buildings/99_test.json", """
@@ -222,15 +222,29 @@ public class JobsTests
             }
             // A worse slot of a class only has workers if every better slot of that class is full, except that food
             // jobs are filled first, before better-paid work, up to what it takes to feed the province (subsistence first).
+            // With wages the subsistence fill reckons last month's land factor and a margin, and food beyond it comes
+            // after other work.
+            bool wages = sim.WagesOn;
+            double fill = sim.FillFactor(p), margin = wages ? 1 + sim.D.FoodMargin * Math.Clamp((fill - 1) * 4, 0, 1) : 1;
             double foodCount = 0, foodRations = 0, foodWorkers = 0;
             for (int s = 0; s < j.Slots.Length; s++)
-                if (j.Slots[s].Food > 0) { foodCount += j.Slots[s].Count; foodRations += j.Slots[s].Count * j.Slots[s].Food; foodWorkers += j.Filled[s]; }
-            double farmers = foodRations > 0 ? j.ClassSize.Sum() * sim.D.FoodNormalRation / (foodRations / foodCount) : 0;
+                if (j.Slots[s].Food > 0)
+                {
+                    foodCount += j.Slots[s].Count;
+                    foodRations += j.Slots[s].Count * j.Slots[s].Food * (j.Slots[s].Origin == JobOrigin.Land ? fill : 1);
+                    foodWorkers += j.Filled[s];
+                }
+            double farmers = foodRations > 0 ? j.ClassSize.Sum() * sim.D.FoodNormalRation * margin / (foodRations / foodCount) : 0;
             for (int s = 0; s < j.Slots.Length; s++)
                 for (int t = s + 1; t < j.Slots.Length; t++)
                     if (j.Slots[s].Class == j.Slots[t].Class && j.Filled[t] > 0 && j.Slots[s].Output > j.Slots[t].Output
                         && j.Filled[s] < j.Slots[s].Count - 1e-9)
                     {
+                        if (wages && j.Slots[s].Food > 0 && j.Slots[t].Food <= 0)
+                        {
+                            Assert.True(foodWorkers >= Math.Min(farmers, foodCount) - 1e-6, "other work before the bread");
+                            continue;
+                        }
                         Assert.True(j.Slots[t].Food > 0 && j.Slots[s].Food <= 0, $"{j.Slots[t].Source} filled before the better-paid {j.Slots[s].Source}");
                         Assert.True(foodWorkers <= farmers + 1e-9, "more farmers than subsistence needs while better work is open");
                     }

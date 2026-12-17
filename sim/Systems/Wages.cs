@@ -68,8 +68,11 @@ public sealed partial class Simulation
         var w = State.Wages = new WagesState
         {
             Rent = new double[n], Serfdom = new double[n], WageCap = new double[n], LandFactor = new double[n],
-            LandKept = new double[n], Flight = new double[n], Expected = new double[n * nc], BoundYear = new int[n],
+            LandKept = new double[n], Flight = new double[n], Expected = new double[n * nc], Living = new double[n * nc],
+            BoundYear = new int[n], RentShare = new double[n], ServileShare = new double[n], DuesShare = new double[n],
+            HeldShare = new double[n], Welfare = new double[n * nc], Demand = new double[n], Living0 = new double[n],
         };
+        Array.Fill(w.Demand, 1.0);
         Array.Fill(w.LandFactor, 1.0);
         Array.Fill(w.LandKept, 1.0);
         Array.Fill(w.BoundYear, -1);
@@ -80,25 +83,37 @@ public sealed partial class Simulation
             w.LandKept[p] = j.LandSlots > 0 && j.LandFilled > 0 ? Math.Clamp(j.LandFilled / j.LandSlots, D.LandKeptMin, 1) : 1;
             w.Serfdom[p] = StartSerfdom(p);
         }
-        // The customary rent: the free rent share of what a holding makes now.
-        for (int p = 0; p < n; p++)
-        {
-            if (Map.Provinces[p].Sea || State.Provinces[p].Pops.Count == 0) continue;
-            double k = KeptSlots(p);
-            if (k > 0) w.Rent[p] = D.FreeRentShare * LandOutputRaw(p) / k;
-        }
         EnsureWagesLists();
         // The harvest was set up before: count its food again with the land factor (1 everywhere at the start).
         for (int p = 0; p < n; p++)
             if (!Map.Provinces[p].Sea && State.Provinces[p].Pops.Count > 0)
                 State.Provinces[p].NormalHarvest = State.Provinces[p].Harvested = Gather(p, false, null);
-        // People expect what they get.
+    }
+
+    /// <summary>
+    /// After satisfaction has settled (NewGame): the customary rent is the free rent share of what a holding makes, and
+    /// people expect what they then get. Twice, since what they keep moves their satisfaction, and that their output.
+    /// </summary>
+    void SettleWages()
+    {
+        if (!WagesOn) return;
+        int n = Map.Count, nc = Data.PopClasses.Count;
+        var w = Wg;
         var div = new WageDivision();
-        for (int p = 0; p < n; p++)
+        for (int round = 0; round < 2; round++)
         {
-            if (Map.Provinces[p].Sea || State.Provinces[p].Pops.Count == 0) continue;
-            Divide(p, div, null);
-            for (int c = 0; c < nc; c++) w.Expected[p * nc + c] = div.Size[c] > 0 ? div.Welfare[c] : 0;
+            for (int p = 0; p < n; p++)
+            {
+                if (Map.Provinces[p].Sea || State.Provinces[p].Pops.Count == 0) continue;
+                double k = KeptSlots(p);
+                if (k > 0) w.Rent[p] = D.FreeRentShare * LandOutputRaw(p) / k;
+                MonthTerms(p, div);
+                for (int c = 0; c < nc; c++) w.Expected[p * nc + c] = w.Living[p * nc + c] = w.Welfare[p * nc + c];
+                if (PeasantClass >= 0) w.Living0[p] = w.Welfare[p * nc + PeasantClass];
+            }
+            for (int p = 0; p < n; p++)
+                foreach (var g in State.Provinces[p].Pops)
+                    g.Satisfaction = SatisfactionTarget(p, g);
         }
     }
 
@@ -116,7 +131,7 @@ public sealed partial class Simulation
         double share = pop > 0 ? town / pop : 0;
         double f = Math.Clamp(1 - D.SerfTownFactor * share, 0, 1);
         if (f < 1) { s *= f; b?.Pct($"Towns ({Breakdown.Num(share * 100, 0)}% burghers): town air makes free", f - 1); }
-        if (Irrigated(p) && D.SerfIrrigated != 0) { s += D.SerfIrrigated; b?.Add("Irrigated land: canals need many hands, kept by force", D.SerfIrrigated); }
+        if (WagesIrrigated(p) && D.SerfIrrigated != 0) { s += D.SerfIrrigated; b?.Add("Irrigated land: canals need many hands, kept by force", D.SerfIrrigated); }
         return Math.Clamp(s, 0, 1);
     }
 
@@ -128,17 +143,14 @@ public sealed partial class Simulation
         while (w.Lords.Count < State.Realm.Lords.Count) w.Lords.Add(new LordWages());
     }
 
-    CountryWages CountryWagesOf(int c)
-    {
-        EnsureWagesLists();
-        return Wg.Countries[c];
-    }
+    // Read paths must not add entries (that would change the state a reader sees): a country or lord added since the
+    // last monthly pass reads as the defaults below, which nothing may change.
+    static readonly CountryWages NoCountryWages = new();
+    static readonly LordWages NoLordWages = new();
 
-    LordWages LordWagesOf(int lord)
-    {
-        EnsureWagesLists();
-        return Wg.Lords[lord];
-    }
+    CountryWages CountryWagesOf(int c) => c >= 0 && c < Wg.Countries.Count ? Wg.Countries[c] : NoCountryWages;
+
+    LordWages LordWagesOf(int lord) => lord >= 0 && lord < Wg.Lords.Count ? Wg.Lords[lord] : NoLordWages;
 
     // ------------------------------------------------------------------ land per hand
 
@@ -157,7 +169,7 @@ public sealed partial class Simulation
         return k > 1e-9 ? j.LandFilled / k : 1;
     }
 
-    /// <summary>Output per hand on the land against a full holding: x^(α−1), at least 1, at most land_factor_max.</summary>
+    /// <summary>Output per hand on the land against a full holding: x^(α−1), within land_factor_min and land_factor_max.</summary>
     public double LandFactor(int p) => WagesOn ? LandFactorOf(p, Jobs(p)) : 1;
 
     double LandFactorOf(int p, ProvinceJobs j)
@@ -174,10 +186,34 @@ public sealed partial class Simulation
 
     /// <summary>The land factor at x hands per holding.</summary>
     public double LandFactorAt(double x) =>
-        x >= 1 ? 1 : Math.Min(D.LandFactorMax, Math.Pow(Math.Max(x, 1e-6), D.LandLabourElasticity - 1));
+        x == 1 ? 1 : Math.Clamp(Math.Pow(Math.Max(x, 1e-6), D.LandLabourElasticity - 1), D.LandFactorMin, D.LandFactorMax);
 
     /// <summary>For the subsistence fill (Jobs.cs): last month's land factor, so the fill does not chase itself.</summary>
-    double FillFactor(int p) => WagesOn ? Wg.LandFactor[p] : 1;
+    /// <summary>The commons' demand for crafts and services against the start: population jobs are multiplied by it (1 with wages off).</summary>
+    public double DemandOf(int p) => WagesOn ? Wg.Demand[p] : 1;
+
+    /// <summary>
+    /// The demand the commons' living standard calls for: (two-year welfare ratio / the start's)^engel_elasticity,
+    /// at least 1, at most demand_max. Richer peasants buy cloth, ale, carting and the smith's work (Engel's law; Dyer
+    /// 2005 on the commons' spending after the Black Death).
+    /// </summary>
+    public double DemandTarget(int p, Breakdown? b = null)
+    {
+        if (!WagesOn) return 1;
+        int pc = PeasantClass;
+        if (pc < 0) return 1;
+        double l0 = Wg.Living0[p] > 0 ? Wg.Living0[p] : D.WelfareReference, l = LivingStandard(p, pc);
+        if (l <= 0) return 1;
+        double v = Math.Clamp(Math.Pow(l / l0, D.EngelElasticity), 1, D.DemandMax);
+        b?.Base($"Peasants' living standard {Breakdown.Num(l, 2)} against {Breakdown.Num(l0, 2)} at the start", v);
+        return v;
+    }
+
+    /// <summary>Last month's land factor: what the subsistence fill reckons a farmer grows (1 with wages off).</summary>
+    public double FillFactor(int p) => WagesOn ? Wg.LandFactor[p] : 1;
+
+    /// <summary>Irrigated land for wages: only with the harvest's climate on (geo_harvest_climate), as for the harvest.</summary>
+    bool WagesIrrigated(int p) => HarvestClimate && Irrigated(p);
 
     /// <summary>Land output (gold a month, before production efficiency) of the province's filled land jobs.</summary>
     double LandOutputRaw(int p)
@@ -244,7 +280,9 @@ public sealed partial class Simulation
             total += coLand[c] + coOther[c];
             if (Data.PopClasses[c].PaysRent) { rl += coLand[c]; ro += coOther[c]; }
         }
-        return (land, rl, ro, total);
+        coSums = (land, rl, ro, total);
+        coProvince = p;
+        return coSums;
     }
 
     /// <summary>The holder's rent before grip, as a share of raw output, and its parts (gold a month, raw).</summary>
@@ -304,6 +342,37 @@ public sealed partial class Simulation
     bool lastTermsSet;
 
     /// <summary>
+    /// The month's terms of a province (MonthlyWages, and at the start): the rent, servile dues and dues as shares of
+    /// output, then the wages a wage law holds back at the realm's final terms, then the division and its welfare
+    /// ratios. Stored, so that the realm's split, which runs many times a day, only reads them.
+    /// </summary>
+    void MonthTerms(int p, WageDivision d)
+    {
+        var w = Wg;
+        int nc = Data.PopClasses.Count;
+        w.RentShare[p] = w.ServileShare[p] = w.DuesShare[p] = w.HeldShare[p] = 0;
+        for (int c = 0; c < nc; c++) w.Welfare[p * nc + c] = 0;
+        var ps = State.Provinces[p];
+        if (Map.Provinces[p].Sea || ps.Pops.Count == 0) return;
+        var (_, rl, ro, total) = ClassOutputs(p, null);
+        if (total > 0)
+        {
+            var rent = RentTerms(p, rl, ro, total);
+            w.RentShare[p] = rent.Free / total;
+            w.ServileShare[p] = rent.Servile / total;
+            w.DuesShare[p] = rent.Dues / total;
+            if (w.WageCap[p] > 0)
+            {
+                lastTermsSet = false;
+                Split(p, null, null, null);
+                if (lastTermsSet && lastTerms.Province == p) w.HeldShare[p] = WithheldShare(p, lastTerms, total);
+            }
+        }
+        Divide(p, d, null, outputsReady: true);
+        for (int c = 0; c < nc; c++) w.Welfare[p * nc + c] = d.Size[c] > 0 ? d.Welfare[c] : 0;
+    }
+
+    /// <summary>
     /// The realm's split, wages' step (docs/design/realm.md, extension points): the holder's rent is the customary
     /// rent of the land with its servile premium and the dues on other work (instead of a flat share of everything);
     /// wages held back by a wage law go to the holder, a tenth of them as fines to the crown; a crown that welcomes
@@ -315,14 +384,13 @@ public sealed partial class Simulation
     {
         if (!WagesOn) return;
         int p = t.Province;
-        var (_, rl, ro, total) = ClassOutputs(p, null);
-        var rent = RentTerms(p, rl, ro, total);
-        t.Rent = rent.Share;
-        if (total > 0)
+        var w = Wg;
+        t.Rent = w.RentShare[p] + w.ServileShare[p] + w.DuesShare[p];
+        if (crown != null || lord != null)
         {
-            string label = $"Rent {Breakdown.Num(100 * (rent.Free + rent.Servile) / Math.Max(1e-9, rl), 0)}% of farm output" +
-                           (rent.Servile > 0 ? $" (servile dues {Breakdown.Num(100 * rent.Servile / Math.Max(1e-9, rl), 0)}%)" : "") +
-                           $", dues {Breakdown.Num(D.DuesShare * 100, 0)}% of other work";
+            string label = $"Rent this month {Breakdown.Num(100 * t.Rent, 1)}% of output: the customary rent {Breakdown.Num(100 * w.RentShare[p], 1)}%" +
+                           (w.ServileShare[p] > 0 ? $", servile dues {Breakdown.Num(100 * w.ServileShare[p], 1)}%" : "") +
+                           $", dues on other work {Breakdown.Num(100 * w.DuesShare[p], 1)}% (Wages)";
             crown?.Note(label);
             lord?.Note(label);
         }
@@ -330,9 +398,9 @@ public sealed partial class Simulation
         if (t.Holder < 0 && ps.Owner >= 0 && t.Tax > 0 && CountryWagesOf(ps.Owner).WelcomeSettlersUntil > State.Day)
         {
             t.Tax *= 1 - D.WelcomeSettlersCost;
-            crown?.Pct("Welcome settlers: newcomers pay no tax", -D.WelcomeSettlersCost);
+            crown?.Note($"Welcome settlers: crown taxes {Breakdown.Num(D.WelcomeSettlersCost * 100, 0)}% lower while newcomers pay none");
         }
-        double held = WithheldShare(p, t, total);
+        double held = w.HeldShare[p];
         if (held > 0)
         {
             double factor = Math.Max(1e-6, 1 + t.Efficiency);
@@ -341,11 +409,11 @@ public sealed partial class Simulation
             {
                 t.LordExtra += rest / factor;
                 t.CrownExtra += fines / factor;
-                if (lord != null) InsertBase(lord, "Wages held back by the wage law", rest);
+                if (lord != null) InsertBase(lord, "Wages held back by the wage law", rest / factor);
             }
             else t.CrownExtra += (fines + rest * t.Yield) / factor;
             if (crown != null) InsertBase(crown, "Fines under the wage law" + (t.Holder < 0 ? " and wages held back on our land" : ""),
-                t.Holder >= 0 ? fines : fines + rest * t.Yield);
+                (t.Holder >= 0 ? fines : fines + rest * t.Yield) / factor);
         }
         lastTerms = t;
         lastTermsSet = true;
@@ -452,8 +520,25 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ dividing a province's output
 
-    /// <summary>Fills <paramref name="d"/> with the province's division; explains it in <paramref name="b"/> if given.</summary>
-    void Divide(int p, WageDivision d, Breakdown? b)
+    /// <summary>The province's output against the sum of its jobs' (production efficiency and devastation), as in Jobs.Output.</summary>
+    double OutputEfficiency(int p)
+    {
+        double eff = ProvinceMod(p, ModKeys.ProductionEfficiency, null);
+        double waste = DevastationOutputFactor(p) - 1;
+        if (waste < 0) eff += waste;
+        return 1 + eff;
+    }
+
+    // Scratch for Divide (not state; Divide is not re-entered from the realm's split).
+    double[] dvMade = Array.Empty<double>(), dvLand = Array.Empty<double>(), dvRent = Array.Empty<double>();
+    (double Land, double RentLand, double RentOther, double Total) coSums;
+    int coProvince = -1;
+
+    /// <summary>
+    /// Fills <paramref name="d"/> with the province's division; explains it in <paramref name="b"/> if given. With
+    /// <paramref name="outputsReady"/> the class outputs of the last ClassOutputs call for this province are used.
+    /// </summary>
+    void Divide(int p, WageDivision d, Breakdown? b, bool outputsReady = false)
     {
         int nc = Data.PopClasses.Count;
         if (d.Size.Length != nc)
@@ -465,20 +550,25 @@ public sealed partial class Simulation
         d.Output = d.LandOutput = d.Labour = d.Holder = d.Crown = d.Tithe = d.Rent = d.Servile = d.Dues = d.Tax = d.Withheld = d.Fines = 0;
         d.X = LandPerHand(p);
         d.LandFactor = LandFactor(p);
-        d.Basket = BasketCost(p);
         d.PriceIndex = PriceIndex(p);
+        d.Basket = D.SubsistenceCost * d.PriceIndex;
         var ps = State.Provinces[p];
-        double y = ProvinceOutput(p);
+        if (!outputsReady || coProvince != p) ClassOutputs(p, null);
+        Jobs(p).ClassSize.CopyTo(d.Size, 0);
+        var (land, rl, ro, total) = coSums;
+        double y = Math.Max(0, total * OutputEfficiency(p));
         d.Output = y;
-        var (land, rl, ro, total) = ClassOutputs(p, d.Size);
         if (y <= 0 || total <= 0) { b?.Note("Nothing is made here"); return; }
         double scale = y / total;
-        var made = new double[nc];
+        if (dvMade.Length != nc) { dvMade = new double[nc]; dvLand = new double[nc]; dvRent = new double[nc]; }
+        var made = dvMade;
         for (int c = 0; c < nc; c++) made[c] = (coLand[c] + coOther[c]) * scale;
-        var landBy = new double[nc];
+        var landBy = dvLand;
         for (int c = 0; c < nc; c++) landBy[c] = coLand[c] * scale;
         d.LandOutput = land * scale;
-        var rent = WagesOn ? RentTerms(p, rl, ro, total) : default;
+        var ws = Wg;
+        var rent = (Share: ws.RentShare[p] + ws.ServileShare[p] + ws.DuesShare[p], Free: ws.RentShare[p] * total,
+            Servile: ws.ServileShare[p] * total, Dues: ws.DuesShare[p] * total);
         // The realm's split, with our hook; then read back its final terms.
         lastTermsSet = false;
         var sp = Split(p, null, null, null);
@@ -509,7 +599,8 @@ public sealed partial class Simulation
         d.Labour = y - taken - d.Tithe;
         // Who pays what: rent on the rent-payers' land and other work, tax by output, tithe on the land, withheld wages
         // from the wage-earners above the cap; scaled so that the classes' shares add up to what was taken.
-        var wRent = new double[nc];
+        var wRent = dvRent;
+        Array.Clear(wRent);
         double sumRent = 0, sumTax = 0, sumHeld = 0;
         double landRentRate = rl > 0 ? (rent.Free + rent.Servile) / rl : 0;
         for (int c = 0; c < nc; c++)

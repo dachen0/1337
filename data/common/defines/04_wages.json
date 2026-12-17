@@ -4,10 +4,23 @@
   "wages_enabled": true,              // false: jobs v1 (fixed output per worker, the realm's flat rent share), saves exactly as before
 
   // Land per hand. x = filled land jobs / (land job slots × land kept): hands per holding. Land output per hand is
-  // × x^(α−1) (at least 1, at most land_factor_max): at x = 0.5 a hand yields ×1.62 and an acre ×0.81, as Clark's
+  // × x^(α−1) (within land_factor_min and land_factor_max): at x = 0.5 a hand yields ×1.62 and an acre ×0.81, as Clark's
   // rents (−22%) and wages (+64%) after the Black Death require (research: wages §3, modelling note 1) [calc].
   "land_labour_elasticity": 0.3,
   "land_factor_max": 2.5,
+  "land_factor_min": 0.6,             // more hands than the land in use (over-full until cleared): less per hand, the Malthusian check
+  // Grain first, to the normal ration and this margin where land is to spare (seed corn, fodder, ale and the store
+  // against a bad year: after the Black Death England's famines all but stopped, Campbell 2016), then other land work
+  // before more grain.
+  "food_margin": 0.25,
+  "fill_factor_step": 0.01,           // the fill reckons with a land factor updated in steps of 1% (each step re-matches jobs)
+  // Engel: richer commons buy more cloth, ale, carting and crafts; population jobs of the rent-paying classes grow with
+  // their living standard against the start (two-year welfare ratio)^elasticity, never below the start's. Food demand
+  // a head is fixed (the harvest's price falls with a surplus), so without this a plague's freed hands grow grain no one
+  // wants. Income elasticity of non-food spending about 1 [calc]; after 1348 the English commons bought more cloth, ale,
+  // meat and household goods (Dyer 2005, "An Age of Transition?"), and output per head rose (Broadberry et al. 2015).
+  "engel_elasticity": 1.0,
+  "demand_max": 2.5,
   "land_clearing": 0.02,              // land in use grows 2% of the gap a year while over-full (assarts; research: harvests)
   "irrigation_decay": 0.02,           // irrigated land goes out of use 2% a year below 0.7 hands per holding: canals need
   "irrigation_decay_below": 0.7,      // labour, emirs kept the irrigation tax (Borsch 2005: Egyptian farm output −51 to −77%
@@ -19,7 +32,7 @@
   // with it; villein land 40% of lay manors and 57% of their rent value; demesne 0.30, rents 0.37, lordship 0.13,
   // tithe 0.20 of landlord income). The holder takes rent × (1 + serfdom × servile_premium × policy) of land output
   // and dues_share of other output from the classes that pay rent, times its grip; the realm splits it with the crown.
-  "free_rent_share": 0.16,            // free rent's share of land output (research: 0.143 free, plausible 0.12–0.25 with villein land);
+  "free_rent_share": 0.2,             // free rent's share of land output (research: 0.143 free, plausible 0.12–0.25 with villein land);
                                       // a little above Campbell 2005 so that the realm's take (Campbell 2008 T17: 0.16 of GDP to
                                       // landowners) is not cut by a third at the start [calc]
   "servile_premium": 1.0,             // villein land paid about twice the free rate (Campbell: 57% of rent on 40% of land) [calc]
@@ -29,11 +42,13 @@
 
   // Sticky rent (Clark, black1.pdf Table 5: 9.5d an acre 1340–48, 9.4d 1349–59, 10.9d in the 1380s, then −22% by
   // 1400–49). The customary rent of a holding moves each year toward what the land bears: free_rent_share ×
-  // min(1, x)^0.2 × (1 + 0.5 × the unemployed share of the commons, who bid up entry fines) × land output per holding.
-  "rent_land_exponent": 0.2,
+  // min(1, x)^e × (1 + 0.5 × the unemployed share of the commons, who bid up entry fines) × land output per holding.
+  // Land output per holding already falls as x^α (0.81 at half the hands: Clark's −22%), so e is 0: a larger e
+  // counted the empty holdings twice.
+  "rent_land_exponent": 0.0,
   "rent_unemployed": 0.5,
   "rent_fall_rate": 0.05,             // 5% of the gap a year falling: rents held for a decade or two (rent_lag_years 10–25)
-  "rent_rise_rate": 0.10,             // 10% rising: the landless bid for holdings
+  "rent_rise_rate": 0.05,             // and as much rising (faster rises ratchet rents up on dear years' output)
 
   // Serfdom: a premium and a tether (Bailey 2014: tenure gone by c. 1380, status by c. 1400–20 in England; Brenner).
   "serf_tether": 0.7,                 // mobility = 1 − 0.7 × serfdom × grip
@@ -75,16 +90,21 @@
   // Living standards (Allen 2001; Allen et al. 2011). Welfare ratio WR = labour income per head / (subsistence_cost ×
   // (0.7 × food price + 0.3 × goods prices)). England-like peasants start near 1.4 on the bare-bones basket at 165 days
   // a year (London labourers 0.8 respectability × 2.6 bare-bones per respectability × 165/250 days) [calc].
-  "subsistence_cost": 0.85,           // gold a month per thousand people for the bare-bones basket at normal prices
+  "subsistence_cost": 1.15,           // gold a month per thousand people for the bare-bones basket at normal prices
   "basket_food": 0.7,
   "expected_drift": 0.05,             // the standard people expect closes 5% of the gap a year
+  "living_monthly": 0.04,             // births, deaths and want follow a two-year average of the welfare ratio (one dear month is hunger's, not want's)
   "living_standard_satisfaction": 0.25, // satisfaction 0.25 × ln(WR / expected), within ±0.15
   "living_standard_cap": 0.15,
-  "want_satisfaction": -0.4,          // −0.4 × (1 − WR) below the bare-bones line
+  "want_satisfaction": -0.1,          // −0.1 × (1 − WR) below the bare-bones line (small: satisfaction moves output, and a
+                                      // larger term feeds on itself in poor provinces)
   "welfare_reference": 1.4,           // births and deaths as in 1337 at this standard
-  "welfare_births": 0.004,            // yearly growth + 0.004 × ln(WR / 1.4), within ±0.005: small, because later (pastoral) marriage
-  "welfare_births_cap": 0.005,        // offset dearer labour (Voigtländer & Voth: +0.6–1.2 years per +0.15 pastoral share)
-  "welfare_deaths": 0.0,
+  // Lee 1981 and Wrigley & Schofield for England 1540–1870: elasticity of fertility to the real wage about 0.2–0.3 (through
+  // marriage), of mortality about −0.1 to −0.2; with births and deaths near 33 and 30 per thousand that is 0.007–0.01 and
+  // 0.003–0.006 a year per unit of ln WR. Later (pastoral) marriage keeps it at the low end of fertility's (Voigtländer & Voth).
+  "welfare_births": 0.008,            // yearly growth + 0.008 × ln(WR / 1.4), within ±0.008
+  "welfare_births_cap": 0.008,
+  "welfare_deaths": 0.004,            // and 0.004 × ln(WR / 1.4) fewer deaths, within ±0.005
   "welfare_deaths_cap": 0.005,
   "want_deaths": 0.01,                // chronic want: −0.01 × (1 − WR) a year below the line
 
@@ -93,7 +113,8 @@
   "migration_threshold": 0.15,
   "migration_border": 0.5,            // halved across borders
   "migration_outflow_max": 0.05,      // at most 5% of a province a year
-  "town_draw": 0.02,                  // vacant burgher jobs turn up to 2% of the peasants a year into burghers
+  "town_draw": 0.005,                 // vacant burgher jobs turn up to 0.5% of the peasants a year into burghers (towns' share
+                                      // rose slowly after the plague: Dyer 2002, about 15% to 20% in two centuries)
 
   // The lords' squeeze (landlords' income −20% by 1353, −20 to −45% by 1450: EH.net summarised; Campbell 2005).
   "lord_income_years": 20,            // a lord measures its income against its twenty-year average

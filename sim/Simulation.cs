@@ -118,6 +118,7 @@ public sealed partial class Simulation
         for (int p = 0; p < st.Provinces.Length; p++)
             foreach (var g in st.Provinces[p].Pops)
                 g.Satisfaction = sim.SatisfactionTarget(p, g);
+        sim.SettleWages(); // wages: the customary rent and what people expect, from the settled economy
         foreach (var c in st.Countries)
         {
             sim.UpdateCountryStats(c);

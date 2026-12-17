@@ -42,6 +42,26 @@ public sealed class WagesState
     public double[] Flight = Array.Empty<double>();
     /// <summary>Per province and class: the welfare ratio people have come to expect (it drifts toward what they get).</summary>
     public double[] Expected = Array.Empty<double>();
+    /// <summary>
+    /// Per province and class: the welfare ratio over the last two years or so (a monthly moving average); births,
+    /// deaths and want follow it, so one dear month does not kill twice over (hunger already does).
+    /// </summary>
+    public double[] Living = Array.Empty<double>();
+    /// <summary>
+    /// Per province, this month's terms (set at the start of each month, MonthlyWages, and read by the realm's split):
+    /// the free rent, servile dues, dues on other work and wages held back by a wage law, each a share of output.
+    /// </summary>
+    public double[] RentShare = Array.Empty<double>(), ServileShare = Array.Empty<double>(), DuesShare = Array.Empty<double>(),
+        HeldShare = Array.Empty<double>();
+    /// <summary>
+    /// Per province: the commons' demand for crafts and services against the start (≥ 1): population jobs of the
+    /// rent-paying classes are multiplied by it. Moves with their living standard (Engel), in steps.
+    /// </summary>
+    public double[] Demand = Array.Empty<double>();
+    /// <summary>Per province: the peasants' welfare ratio at the start (what demand is measured against).</summary>
+    public double[] Living0 = Array.Empty<double>();
+    /// <summary>Per province and class: this month's welfare ratio (what people keep against the bare-bones basket).</summary>
+    public double[] Welfare = Array.Empty<double>();
     /// <summary>Per province: the year serfdom was last raised by binding (for risings), or -1.</summary>
     public int[] BoundYear = Array.Empty<int>();
     /// <summary>Per country (indexed by country id): wage law, settlers, the domain's manor policy.</summary>

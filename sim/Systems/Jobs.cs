@@ -40,7 +40,7 @@ public sealed class ProvinceJobs
     internal string[] BuildingsSnapshot = Array.Empty<string>();
     /// <summary>Wages (Wages.cs): thousands of land job slots and of workers in them, and the land factor the subsistence fill used.</summary>
     public double LandSlots, LandFilled;
-    internal double FillFactor = 1;
+    internal double FillFactor = 1, Demand = 1;
     /// <summary>Wages: the land factor, cached for the land kept it was computed with (NaN: not yet).</summary>
     internal double Factor = 1, FactorKept = double.NaN;
 
@@ -112,7 +112,7 @@ public sealed partial class Simulation
     bool IsCurrent(ProvinceJobs j, ProvinceState ps, int p)
     {
         if (j.BuildingsSnapshot.Length != ps.Buildings.Count) return false;
-        if (j.FillFactor != FillFactor(p)) return false; // wages: the subsistence fill moved
+        if (j.FillFactor != FillFactor(p) || j.Demand != DemandOf(p)) return false; // wages: the subsistence fill or demand moved
         for (int i = 0; i < ps.Buildings.Count; i++)
             if (!string.Equals(j.BuildingsSnapshot[i], ps.Buildings[i], StringComparison.Ordinal)) return false;
         Span<double> size = stackalloc double[j.ClassSize.Length];
@@ -147,9 +147,11 @@ public sealed partial class Simulation
             foreach (var jd in extra.Jobs) AddSlot(slots, ref n, jd, jd.Count, JobOrigin.Building, extra.Id, extra.Name, goods);
         double pop = 0;
         for (int c = 0; c < nc; c++) pop += j.ClassSize[c];
+        j.Demand = DemandOf(p); // wages: the commons buy more crafts and services as they grow richer (Wages.cs)
         foreach (var pj in D.PopulationJobs)
             if (pj.PerPop * pop > 0)
-                slots[n++] = new JobSlot(pj.Name, pj.ClassIndex, pj.PerPop * pop, pj.Output, JobOrigin.Population, pj.Name, Trade: pj.Trade);
+                slots[n++] = new JobSlot(pj.Name, pj.ClassIndex, pj.PerPop * pop * (Data.PopClasses[pj.ClassIndex].PaysRent ? j.Demand : 1),
+                    pj.Output, JobOrigin.Population, pj.Name, Trade: pj.Trade);
         if (n < slots.Length) Array.Resize(ref slots, n);
 
         // Best-paying first. A stable insertion sort (there are only a handful of slots): ties keep the listing order.
@@ -168,8 +170,8 @@ public sealed partial class Simulation
         j.ClassSize.CopyTo(left);
         // 0. Subsistence first (Harvest.cs): before anyone takes better-paid work, enough of each class's people work
         //    its food jobs to feed the province at the normal ration, as far as there are food jobs.
-        // Wages (Wages.cs): with more land per hand, fewer hands grow the bread (last month's land factor), and the rest
-        // go to other land work (pasture, goods) before more grain.
+        // Wages (Wages.cs): with more land per hand, fewer hands grow the bread (last month's land factor), with a margin
+        // for seed, fodder, ale and bad years, and the rest go to other land work (pasture, goods) before more grain.
         bool wages = WagesOn;
         j.FillFactor = FillFactor(p);
         double foodCount = 0, foodRations = 0;
@@ -181,7 +183,8 @@ public sealed partial class Simulation
             }
         if (foodRations > 0)
         {
-            double farmers = pop * D.FoodNormalRation / (foodRations / foodCount);
+            double margin = wages ? 1 + D.FoodMargin * Math.Clamp((j.FillFactor - 1) * 4, 0, 1) : 1; // only with land to spare
+            double farmers = pop * D.FoodNormalRation * margin / (foodRations / foodCount);
             for (int c = 0; c < nc && farmers > 1e-12; c++) Fill(j, open, left, c, c, ref farmers);
         }
         // 1. Every class fills its own jobs, best first.

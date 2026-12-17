@@ -31,8 +31,9 @@ public class MarketsTests
     public void HashUnchangedWithMarketsOff()
     {
         // Golden hashes of the test world (seed 3) with markets off. First taken from the code without markets (realism
-        // at 5df2b5b, before the merge); retaken when the realm merged (agent/realm: lords change every state).
-        var sim = Simulation.NewGame(w.DataNoMarkets, 3);
+        // at 5df2b5b, before the merge); retaken when the realm merged (agent/realm: lords change every state). Wages
+        // off too (agent/wages: with wages on the division of output changes every state).
+        var sim = Simulation.NewGame(w.DataNoMarketsNoWages, 3);
         Assert.False(sim.MarketsOn);
         Assert.Null(sim.State.Markets);
         // The state carries its format version: pin it, so that a later format bump alone does not change the hashes.

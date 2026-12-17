@@ -147,6 +147,7 @@ public sealed partial class Simulation
             if (!h.Extinct && Ch(h.Head) is not { Alive: true }) Bad($"house {h.Id} ({h.Name}): head {h.Head} is dead or missing");
         }
         CheckRealmInvariants(Bad);
+        CheckWagesInvariants(Bad); // wages (Wages.cs)
         return problems;
     }
 }
