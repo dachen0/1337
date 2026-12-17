@@ -273,7 +273,7 @@ public sealed partial class Simulation
         var sat = ClassSatisfactionFactors(p);
         var v = new double[j.Slots.Length];
         double lf = LandFactorOf(p, j); // wages: more output per hand where land is plentiful
-        foreach (var f in j.Fills) v[f.Slot] += f.Workers * SlotValue(p, j.Slots[f.Slot], lf) * sat[f.Class];
+        foreach (var f in j.Fills) v[f.Slot] += f.Workers * SlotValue(p, j.Slots[f.Slot], lf) * OutputSat(p, j.Slots[f.Slot], sat[f.Class]); // production: land output without satisfaction or efficiency
         return v;
     }
 
@@ -292,7 +292,7 @@ public sealed partial class Simulation
         Span<double> satFactor = stackalloc double[j.ClassSize.Length];
         SatisfactionFactors(p, satFactor);
         double total = 0, lf = LandFactorOf(p, j);
-        foreach (var f in j.Fills) total += f.Workers * SlotValue(p, j.Slots[f.Slot], lf) * satFactor[f.Class];
+        foreach (var f in j.Fills) total += f.Workers * SlotValue(p, j.Slots[f.Slot], lf) * OutputSat(p, j.Slots[f.Slot], satFactor[f.Class]); // production: land output without satisfaction or efficiency
         if (b != null)
         {
             var slotOut = SlotOutput(p, j);

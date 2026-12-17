@@ -73,6 +73,8 @@ public sealed class GameState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public WagesState? Wages;
     /// <summary>Land stocks and villages (Settlement.cs); null, and not saved, while settlement is off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SettlementState? Settlement;
+    /// <summary>Production (Production.cs): the seed reserve, the area sown and the running ration; null, and not saved, while production_crops is off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ProductionState? Production;
     /// <summary>Climate over time (Climate.cs); null, and not saved, while climate_enabled is off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ClimateState? Climate;
     /// <summary>The realm's business (Business.cs): items put to the player's realm and its delegations; null, and not saved, until the first.</summary>

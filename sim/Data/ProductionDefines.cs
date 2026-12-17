@@ -1,0 +1,166 @@
+using System.Text.Json;
+using Sim.Map;
+
+namespace Sim.Data;
+
+/// <summary>
+/// Production (sim/Systems/Production.cs, docs/design/production.md). Values and sources:
+/// data/common/defines/06_production.json, data/common/farming/00_systems.json, docs/research/production_and_works.md.
+/// </summary>
+public sealed partial class Defines
+{
+    /// <summary>Stage P1, crops by farming system (design §14 P1). Needs settlement. Off: nothing is saved and nothing moves.</summary>
+    public bool ProductionCrops = false;
+    /// <summary>Hands before family (design §3.2): labour-days a year a filled crop job works on the land.</summary>
+    public double ProductionDaysAHand = 70;
+    /// <summary>Health (design §3.1): days are whole at a running ration of this or more ...</summary>
+    public double ProductionHealthFull = 1.1;
+    /// <summary>... and fall linearly to production_health_min at this ration and below.</summary>
+    public double ProductionHealthLow = 0.7;
+    public double ProductionHealthMin = 0.5;
+    /// <summary>Weight of this month's ration in the running ration health reads (a year's memory: 1/12).</summary>
+    public double ProductionHealthMemory = 1.0 / 12;
+    /// <summary>
+    /// Land jobs that are not crop work (herding and hunting): their food is reckoned as settlement's, on hands a holding
+    /// against 1337 (design §14 P1, "pasture goods as settlement's"). Pasture goods jobs (settlement_pasture_goods) too.
+    /// </summary>
+    public List<string> ProductionNotCrops = new() { "Pastures", "Hunting grounds" };
+    /// <summary>Hungry households eat the seed reserve when their ration would fall below this (rations a head a year).</summary>
+    public double ProductionSeedEatenBelow = 1.0;
+    /// <summary>
+    /// The extension (design §14 P1, tests only): one dry-grain class per province carrying settlement's holdings, its
+    /// level the full holding's output from the land jobs, its customary days 1337's, no seed, feed or health. The crop
+    /// function then gives settlement's LandFood: settlement's curve is its special case.
+    /// </summary>
+    public bool ProductionSettlementExtension = false;
+}
+
+/// <summary>Where a farming system is the province's (any of a system's conditions blocks may match; an empty block matches all).</summary>
+public sealed class FarmingWhere
+{
+    /// <summary>Climate class ids (geography); empty: any.</summary>
+    public List<string> Climates = new();
+    public double RainMin, RainMax = double.PositiveInfinity, SeasonMin, SummerRainMin, ElevMin;
+    public int RiverMin;
+    /// <summary>|latitude| at most this.</summary>
+    public double LatAbsMax = 90;
+    /// <summary>Longitude window (a real map only; a map without coordinates never matches a block that sets it).</summary>
+    public double? LonMin, LonMax;
+    /// <summary>Only where the harvest's geography says the land is watered by a river's flood (Irrigated: desert or steppe on a large river).</summary>
+    public bool? Irrigated;
+}
+
+/// <summary>A farming system (data/common/farming; design §2). Levels in rations a hectare a year, days a hectare a year.</summary>
+public sealed class FarmingSystemDef : Def
+{
+    /// <summary>The land class it farms: rain_fed, irrigated, paddy or terraced (design §1.6).</summary>
+    public string Water = "rain_fed";
+    /// <summary>Assignment order: the first system whose conditions match is the province's (lower first).</summary>
+    public int Order;
+    /// <summary>Conditions (any block); none: matches every province (the catch-all).</summary>
+    public List<FarmingWhere> Where = new();
+    /// <summary>Never assigned from geography: only a world's farming map names it (or works, stage P3, make its land).</summary>
+    public bool OverrideOnly;
+    /// <summary>Gross rations a hectare of the class a year at customary days, normal soil, 1337's technique, normal weather (fallow included).</summary>
+    public double Level;
+    /// <summary>Customary labour-days a hectare a year.</summary>
+    public double Days;
+    /// <summary>The evidence's ranges, for the wrong-if checks: [low, high].</summary>
+    public double[] LevelRange = Array.Empty<double>(), DaysRange = Array.Empty<double>();
+    /// <summary>Curvature: output ∝ (days against custom)^alpha between the floor and the ceiling.</summary>
+    public double Alpha = 0.3;
+    /// <summary>Output a day at the floor against custom (more land does not raise it: the land lies idle).</summary>
+    public double FloorOutput = 2.5;
+    /// <summary>Days against custom beyond which more days add nothing.</summary>
+    public double Ceiling = 2.0;
+    /// <summary>Seed sown, as a share of the gross at custom (rations a hectare = seed × level × climate fit).</summary>
+    public double Seed;
+    /// <summary>Grain fed to draught animals, a share of the gross (until draught stocks, stage P5).</summary>
+    public double Feed;
+    /// <summary>Share of the land in fallow in 1337 (shown; the level already counts it).</summary>
+    public double Fallow;
+    /// <summary>Draught: share of customary days that are team tasks, and how many times the days by hand (stage P5 reads them).</summary>
+    public double DraughtShare, DraughtHand = 1;
+    /// <summary>Share of the days that scale with the crop (reaping, binding, carting, threshing): L* × [(1 − h) + h × K·S·T].</summary>
+    public double CropDays;
+    /// <summary>How far the yield follows the year's weather (1: the harvest's full swing).</summary>
+    public double Weather = 1;
+    /// <summary>The year's weather is the river's flood (the head of its main stem), not the local rain.</summary>
+    public bool Flood;
+    /// <summary>Months from the harvest to the sowing of the next crop (the seed reserve is kept till then).</summary>
+    public int SowingLag = 2;
+    /// <summary>Climate fit K: growing season and rain ramps (days above 5 °C, mm a year) from the minimum to full, above a floor.</summary>
+    public double SeasonMin, SeasonFull, RainMin, RainFull, FitFloor = 0.1;
+    /// <summary>A large river (class 2 or more) stands in for rain in the fit (paddies and basins fed by a river).</summary>
+    public bool RiverWaters;
+    /// <summary>Source and confidence of every number, by field name ([R] read, [S] second hand, [N] memory, [calc], [l] low confidence).</summary>
+    public Dictionary<string, string> Sources = new();
+}
+
+public sealed partial class GameData
+{
+    /// <summary>Farming systems (common/farming; production, design §2), in assignment order.</summary>
+    public readonly Registry<FarmingSystemDef> FarmingSystems = new("farming system");
+    /// <summary>A world's farming map (map/farming.json, optional): province index → system index (the gazetteer's `farming`).</summary>
+    public readonly Dictionary<int, int> FarmingOverride = new();
+
+    static readonly string[] WaterClasses = { "rain_fed", "irrigated", "paddy", "terraced" };
+
+    /// <summary>The water classes of land, in the order of settlement's arable split (design §1.6).</summary>
+    public static IReadOnlyList<string> FarmingWaterClasses => WaterClasses;
+
+    /// <summary>Loads and checks the farming systems and the world's farming map (after the map; called from Load).</summary>
+    void LoadProduction(IDataSource src, List<string> errors)
+    {
+        LoadRegistry(src, "common/farming", FarmingSystems, errors);
+        var d = Defines;
+        void Need(bool ok, string what) { if (!ok) errors.Add("common/defines (production): " + what); }
+        Need(d.ProductionDaysAHand > 0, "production_days_a_hand must be above zero");
+        Need(d.ProductionHealthFull > d.ProductionHealthLow && d.ProductionHealthMin is >= 0 and <= 1, "need production_health_low < production_health_full and 0 <= production_health_min <= 1");
+        Need(d.ProductionHealthMemory is > 0 and <= 1, "production_health_memory must be in (0, 1]");
+        Need(d.ProductionSeedEatenBelow >= 0, "production_seed_eaten_below must be zero or more");
+        if (d.ProductionCrops) Need(d.SettlementEnabled && d.WagesEnabled, "production_crops needs settlement_enabled and wages_enabled");
+        string[] numbers = { "level", "days", "alpha", "floor_output", "ceiling", "seed", "feed", "fallow", "draught_share", "draught_hand", "crop_days", "weather", "sowing_lag", "fit" };
+        bool catchAll = false;
+        foreach (var s in FarmingSystems.All)
+        {
+            string at = $"common/farming: system '{s.Id}'";
+            void Bad(bool ok, string what) { if (!ok) errors.Add($"{at}: {what}"); }
+            Bad(Array.IndexOf(WaterClasses, s.Water) >= 0, $"water must be one of {string.Join(", ", WaterClasses)}");
+            Bad(s.Level > 0 && s.Days > 0, "level and days must be above zero");
+            Bad(s.LevelRange.Length == 2 && s.LevelRange[0] <= s.Level && s.Level <= s.LevelRange[1], "level_range must be [low, high] around the level");
+            Bad(s.DaysRange.Length == 2 && s.DaysRange[0] <= s.Days && s.Days <= s.DaysRange[1], "days_range must be [low, high] around the days");
+            Bad(s.Alpha is > 0 and < 1, "alpha must be between 0 and 1");
+            Bad(s.FloorOutput > 1 && s.Ceiling > 1, "floor_output and ceiling must be above 1");
+            Bad(s.Seed is >= 0 and < 1 && s.Feed is >= 0 and < 1 && s.Seed + s.Feed < 1, "seed and feed must be shares that leave something");
+            Bad(s.CropDays is >= 0 and <= 1 && s.DraughtShare is >= 0 and <= 1 && s.DraughtHand >= 1, "crop_days and draught_share must be shares, draught_hand at least 1");
+            Bad(s.Weather >= 0 && s.SowingLag is >= 0 and <= 11, "weather must be zero or more and sowing_lag 0 to 11 months");
+            Bad(s.FitFloor is >= 0 and <= 1 && s.SeasonFull >= s.SeasonMin && s.RainFull >= s.RainMin, "fit: need season_min <= season_full, rain_min <= rain_full and fit_floor a share");
+            foreach (var w in s.Where)
+                foreach (var c in w.Climates) Bad(Climates.Ids.Contains(c), $"unknown climate '{c}'");
+            foreach (var n in numbers) Bad(s.Sources.ContainsKey(n), $"no source for '{n}' (every number has its source and confidence)");
+            if (s.Water == "rain_fed" && s.Where.Count == 0 && !s.OverrideOnly) catchAll = true;
+        }
+        if (FarmingSystems.Count > 0 && !catchAll) errors.Add("common/farming: no rain-fed system without conditions (every province needs a rain-fed system)");
+        if (d.ProductionCrops && FarmingSystems.Count == 0) errors.Add("common/farming: production_crops is on and no farming system is defined");
+
+        // A world's farming map: { "<province name or id>": "<system id>" } (the gazetteer's `farming`, design §2).
+        const string path = "map/farming.json";
+        if (!src.Exists(path)) return;
+        try
+        {
+            var m = JsonSerializer.Deserialize<Dictionary<string, string>>(src.ReadText(path), Json.Data) ?? new();
+            var byName = new Dictionary<string, int>();
+            for (int p = 0; p < Map.Count; p++) byName.TryAdd(Map.Provinces[p].Name, p);
+            foreach (var (key, id) in m)
+            {
+                int p = byName.TryGetValue(key, out var q) ? q : int.TryParse(key, out var k) ? Array.FindIndex(Map.Provinces, x => x.Id == k) : -1;
+                int s = FarmingSystems.IndexOf(id);
+                if (p < 0) errors.Add($"{src.Origin(path)}: no province '{key}'");
+                else if (s < 0) errors.Add($"{src.Origin(path)}: unknown farming system '{id}' for '{key}'");
+                else FarmingOverride[p] = s;
+            }
+        }
+        catch (JsonException e) { errors.Add($"{src.Origin(path)}: {e.Message}"); }
+    }
+}
