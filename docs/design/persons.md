@@ -64,9 +64,14 @@ The design must answer, for any decision a person takes part in: who is asked (t
 birth and never changed afterwards.
 
 **Generation.**
-- *a* = *b* × (midparent − mean) + residual, *b* = `aptitude_heritability` (0.45 [P§1.1: parent–offspring regression
-  on adult general ability; to confirm]), residual SD √(1 − b²/2) so that the population SD stays 1 [calc].
-  A spouse from an untracked family has *a* drawn at mean 0.
+- *a* = *b* × (midparent − mean) + residual, *b* = `aptitude_heritability` 0.5, residual SD √(1 − b²/2) so that the
+  population SD stays 1 [calc]. Twin heritability of general ability rises from .41 at 9 to .55 at 12 and .66 at 17
+  (P§1.1, Haworth et al.); the regression of a child on the midparent equals the narrow heritability, which sits a
+  little below twin estimates, hence 0.5 [calc]. Elite households were not deprived, so the lower heritability
+  found in poor American families (P§1.1, Tucker-Drob and Bates) does not apply to tracked persons. A spouse from an
+  untracked family has *a* drawn at mean 0.
+- What schooling adds to measured ability (1–5 points a year of education, P§1.1) is kept in knowledge (`letters`),
+  not in *a*: *a* is what a person was born with.
 - **Inbreeding.** *a* −= `inbreeding_per_point` × I, with I the coefficient of inbreeding in percent computed from the
   family record (first cousins 6.25, uncle and niece 12.5) to `inbreeding_generations` (5) generations. Default 0.06 a
   point, so first cousins' children lose about 0.38 SD, between Joshi et al.'s 0.3 SD for measured ability and
@@ -76,13 +81,19 @@ birth and never changed afterwards.
   *a*) and stop being stored traits; what contemporaries saw is shown as reputation (§4).
 
 **Where aptitude acts (only here):**
-1. **Rate of learning.** Every field grows at rate × (1 + λ·*a*), *a* clamped to ±2.5, λ = `aptitude_learning` (0.25
-   [calc from the path coefficients in P§1.2; to confirm]). A person 1 SD above the mean reaches the same level in
-   about a fifth less time.
+1. **Rate of learning.** Every field grows at rate × (1 + λ·*a*), *a* clamped to ±2.5, λ = `aptitude_learning` 0.35
+   (start value). General ability is the best single predictor of success in training (validity .56, P§1.2), and it
+   correlates .48 with job knowledge among workers whose experience is unrelated to it (P§1.2, Schmidt and Hunter,
+   from Schmidt, Hunter and Outerbridge 1986). λ is therefore calibrated, not guessed: among adult laymen of the same
+   rank, the correlation between *a* and recorded competence in their main field should be **0.4–0.6** (§13). A person
+   1 SD above the mean reaches a given level in about a quarter less time [calc at λ = 0.35].
 2. **Noise of a judgment.** Wherever a system draws a person's estimate (odds of a battle, receipts of a tax, another
-   court's minimum terms), its spread is × (1 − μ·*a*), μ = `aptitude_judgment` (0.08). Knowledge of the field and the
-   place moves the same spread by a factor of up to 3 (§2.4). So a clever man who does not know the matter judges it
-   badly, as the evidence on job knowledge says (P§1.2).
+   court's minimum terms), its spread is × (1 − μ·*a*), μ = `aptitude_judgment` 0.08. Knowledge of the field and the
+   place moves the same spread by a factor of up to 3 (§2.4). The ratio follows Hunter's (1986) path model, in which
+   ability's direct path to performance on work samples (.31) is about half of job knowledge's (.56) and ability has
+   no direct path at all to supervisors' ratings of performance (P§1.2): with knowledge's SD among office-holders
+   about 0.25, a SD of knowledge moves σ by 16% and a SD of aptitude by 8% [calc]. A clever man who does not know the
+   matter judges it badly.
 
 Aptitude never enters revenue, loyalty, morale, combat, building cost, satisfaction or any modifier.
 
@@ -95,7 +106,14 @@ choices: the officer's colouring of a decision (`BusinessOfficers.Colour`), the 
 
 `shrewd` and `trusting` lose their skill shifts and keep one effect: the spread of the holder's estimate of what
 another party wants or will accept is ×0.85 (shrewd) or ×1.2 (trusting) [estimate]. That is the residue of "reading
-people" the evidence supports as an individual difference (P§1.4), and it is small beside acquaintance (§3.6).
+people" the evidence supports as an individual difference: emotion-recognition ability is measurable, distinct from
+general ability (r ≈ .19), and ability-based emotional intelligence adds almost nothing to the prediction of
+performance once general ability and personality are known (ΔR² ≈ .002–.004) (P§1.4). It is small beside acquaintance
+(§3.6).
+
+Personality traits are fixed at majority, as now. Rank-order stability of personality rises through adulthood (.54 in
+college, .64 at 30, .74 at 50–70; P§1.5), so a trait that changes in a long life would be more faithful; that is open
+question 6.
 
 ## 2. Knowledge
 
@@ -147,7 +165,7 @@ what was there to learn: nobody learns gunnery where no one casts guns (PLAN.md 
 
 No new event: `CharacterYearly` already visits every living character once a year.
 
-ΔL = r_f · (1 + λ·a) · u · max(0, D_learn − L) − δ_f · (1 − u) · max(0, L − F·L_peak)
+ΔL = r_f · (1 + λ·a) · u · max(0, D_learn − L) − δ_f · (1 − u) · max(0, L − F_f·L_peak)
 
 - u (0..1): the share of the past year spent using the field, read from the **career record** (§2.5): an office's
   field mix, months on campaign, schooling, residence.
@@ -156,13 +174,20 @@ No new event: `CharacterYearly` already visits every living character once a yea
   administration, whichever is deeper, `letters` → letters and learning), or 1 with know-how off. Teachers can only
   teach what they know.
 - r_f = 1/τ_f, with τ_f the years of full use that take a novice to 63% of D: `war` 6, `law` 6, `accounts` 4,
-  `letters` 5 [from the period's training lengths, P§2.5; to confirm]. Full-time from age 7 to 21 (a page and squire),
-  `war` reaches 1 − e^(−14/6) ≈ 0.90 [calc].
-- Forgetting: δ_f = 0.05 a year of disuse, down to a floor F = 0.5 of the peak (deep learning leaves a floor; P§2.4)
-  [to confirm against the skill-decay meta-analysis].
-- Languages: +0.25 a year of residence among speakers (×(1 + λ·a)), −0.03 a year unused down to 0.5 of the peak
-  [estimate]. Places: +0.2 a year resident or governing, +0.1 a campaign season, −0.05 a year absent, floor 0.3 of peak
-  [estimate].
+  `letters` 5. These follow the period's routes (P§2.5 table): two years of abacus school and then years in a firm,
+  five to seven years of law, six to seven years for janissary novices; and the finding that performance rises with
+  experience for about five years and then flattens (P§2.6, Schmidt, Hunter and Outerbridge 1986). Full-time from
+  age 7 to 21 (a page and squire), `war` reaches 1 − e^(−14/6) ≈ 0.90 [calc].
+- Forgetting: δ_f = 0.25 a year of disuse on the part above a floor F_f·L_peak, with F_f = min(0.8, 0.5 + 0.03·Y_f)
+  and Y_f the full-time years of use summed from the career record. Unused knowledge falls steeply for three to six
+  years and then holds for decades, and what is kept rises with how much was learned (Bahrick 1984; Arthur et al.
+  1998: P§2.6). At δ = 0.25 the part above the floor falls to 42% in three years and 18% in six [calc]. A commander with
+  ten campaigning years (F = 0.8) who spends four years at court goes from 1.0 to 0.86; a squire with two (F = 0.56)
+  falls from 0.6 to 0.39.
+- Languages follow the same rule with τ = 4 years of residence among speakers (the *jeunes de langues* took about
+  fifteen from childhood to a dragoman's command of Turkish, P§2.5; a working command comes much sooner); a mother
+  tongue never decays. Places: +0.2 a year resident or governing, +0.1 a campaign season, −0.05 a year absent, floor 0.3
+  of peak [estimate].
 
 ### 2.4 How competence enters a judgment
 
@@ -323,12 +348,12 @@ A = 0.2, so a minister's weight m = 0.3 + 0.5·0.2 = 0.4. His treasurer is a cam
   receipts [estimate], about ±30%. On the court's opening example (8 free, 12 due) he signs the direct collection that
   leaves him short 2, and defaults.
 - His aptitude shows in what he can still do: three years at the exchequer (u = 0.5) take his `accounts` from 0.1 to
-  1 − 0.9·(1 − 0.2·1.5·0.5)³ ≈ 0.45, where an average king would reach 0.34 [calc]. Or he can take a treasurer vouched
+  1 − 0.9·(1 − 0.25·1.7·0.5)³ ≈ 0.56, where an average king would reach 1 − 0.9·(1 − 0.125)³ ≈ 0.40 [calc]. Or he can take a treasurer vouched
   for by his chancellor, at the cost of a `Patron` tie that makes the chancellor's client his treasurer.
 
 **B. An ordinary heir to a working exchequer and his father's clients.** *a* = 0; raised at court: `accounts` 0.3,
 `letters` 0.7. Administration A = 0.5 with an assembly that does not hold the purse: π_rev = (1 − 0.25)(1 − 0.25) ≈
-0.56; m = 0.55. His father's treasurer stays (`accounts` 0.9; his `Service` tie passes to the son, inherited).
+0.56 (taking every source of revenue as fully personal, p = 1); m = 0.55. His father's treasurer stays (`accounts` 0.9; his `Service` tie passes to the son, inherited).
 - c = 0.45·0.3 + 0.55·0.9 = 0.63 → z = +0.5 → collection ×1.017 [calc]. Forecasts come from the treasurer: σ = (1 −
   0.65·0.9)·σ0 ≈ 0.42·σ0.
 - The lords his father retained keep "His man" and "The king keeps his word" terms toward the son, with favours

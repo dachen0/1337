@@ -10,7 +10,485 @@ Conventions (as in R):
 - **[unverified]**: from memory or a search snippet only.
 - **[calc]**: my arithmetic.
 
-Status: draft in progress. Sections 1–3 are being filled from the source checks.
+Status: complete for this pass; the Gaps list at the end names what was not verified.
+
+## Summary of the numbers the design uses
+
+| Design quantity | Value taken | Evidence | Section |
+|---|---|---|---|
+| Inborn ability | one normal score, hidden | a single general factor accounts for 40–50% of test variance; ability EI loads about .8 on it | 1.1, 1.4 |
+| Heritability of ability within the elite (child on midparent) | 0.5 | twin heritability .41 at 9, .55 at 12, .66 at 17; lower only in deprived families | 1.1 |
+| Where ability acts | on learning; directly on judgment about half as much as knowledge | training validity .56–.62; path ability → knowledge .63–.80, ability → work sample .15–.31, knowledge → work sample .56–.61, ability → ratings 0 | 1.2 |
+| Ability's validity for performance | modest (.31 corrected, Sackett 2022; .51 in Schmidt and Hunter 1998) | | 1.2 |
+| Ability at the top | modest and curvilinear for managers; large under unconstrained monarchy, concentrated in the lower tail | .21–.27 with leadership; optimum about 1.2 SD above the group; monarchs 0.6–0.8 SD of state performance per SD | 1.3, 4.2 |
+| A separate "EQ" | none | ability EI adds ΔR² .002–.004 over general ability and personality | 1.4 |
+| Reading another person | mostly acquaintance, a small trait | emotion recognition r ≈ .19 with intelligence; accuracy rises with closeness | 1.4, 3.1 |
+| Personality | traits for conduct; heritability .40; stable after 30 | rank-order .64 at 30, .74 at 50–70 | 1.5 |
+| Knowledge transfer across fields | none | far transfer d ≈ 0 with active controls | 2.3 |
+| Practice's share of expert differences | a minority, small in professions | 26% games, 21% music, 18% sports, under 1% professions (contested upward to 29–61% on narrower definitions) | 2.2 |
+| Years to working competence | 2–7 by field, 10–15 for a distant language from childhood | period routes | 2.5 |
+| Gain with experience | rises for about five years, then flat | Schmidt, Hunter and Outerbridge 1986 | 2.6 |
+| Loss with disuse | steep for 3–6 years, then a floor for decades; the floor rises with original training | Bahrick 1984; Arthur et al. 1998 | 2.6 |
+| Ties to other tracked persons | tens | sizes table | 3.10 |
+| Decay of ties | kin none; others need contact; bridges decay fastest | Roberts and Dunbar 2011; Burt 2000 | 3.1 |
+| Inheritance of a following | to an adult heir who keeps paying | Gaunt to Bolingbroke | 3.4 |
+| Observers' reading of a ruler from results | weak: 93.5% indistinguishable from zero | Easterly and Pennings | 4.1 |
+
+## 1. Ability, emotional intelligence and personality
+
+### 1.1 General ability
+
+- **One factor.** Carroll's *Human Cognitive Abilities* (1993) re-analysed over 460 data sets and found three strata: a
+  general factor (Spearman's *g*, 1904), about eight broad abilities and many narrow ones [2nd: Wikipedia
+  "Three-stratum theory"]. *g* accounts for about 40–50% of the variance in a test battery, and *g* extracted from
+  different batteries correlates .95–1.00 (Johnson et al.); *g* explains more variance at low ability (about 75%) than
+  at high (about 30%) (Tucker-Drob 2009) [2nd: Wikipedia "g factor"]. Critics: the mutualism model (van der Maas et al.
+  2006) reads *g* as the product of abilities reinforcing each other in development, not a single cause; Gould.
+- **Heritability rises with age.** Haworth et al., *Molecular Psychiatry* 15 (2010) 1112–1120, about 11,000 twin pairs
+  in four countries: heritability .41 at 9, .55 at 12, .66 at 17; shared environment .33, .18, .16 [read helper,
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC2889158].
+- **And depends on circumstances.** Turkheimer et al. (2003), 319 twin pairs at 7: heritability about .10 in the poorest
+  families and .72 in affluent ones [2nd: Education Week report]. Tucker-Drob and Bates, *Psychological Science* 27
+  (2016) 138–149, meta-analysis of 14 studies and 24,926 pairs: the interaction holds in the United States (implied
+  heritability 26% at −2 SD of status, 61% at +2 SD) but not in Western Europe and Australia, where it is absent
+  [read helper].
+- **Schooling raises measured ability.** Ritchie and Tucker-Drob, *Psychological Science* 29 (2018) 1358–1369, 142
+  effect sizes from 42 data sets (about 600,000 people): one more year of education adds 1.2 IQ points (controlling
+  prior ability), 2.1 (school-leaving reforms) or 5.2 (school-entry cut-offs) [read helper]. The Flynn effect, about 3
+  points a decade over the 1900s (Pietschnig and Voracek 2015, 271 samples, about 4 million people) [2nd: press
+  summary], says the same at the scale of populations.
+- **For the game.** An inborn general ability is real, varies, is partly inherited and partly made. In the tracked
+  elite (well fed, schooled) heritability sits near the top of the range. The made part should be carried by what a
+  person learned (the knowledge record), not added to the inborn score.
+
+### 1.2 Ability, knowledge and performance at work
+
+- Schmidt and Hunter, "The validity and utility of selection methods in personnel psychology", *Psychological
+  Bulletin* 124 (1998) 262–274 [read helper]: validity for job performance of general ability .51, work samples .54,
+  job knowledge tests .48, structured interviews .51, conscientiousness .31, years of job experience .18, years of
+  education .10; for success in training, general ability .56. Experience predicts performance while it is under about
+  five years and then flattens (from Schmidt, Hunter and Outerbridge 1986); experience and ability are uncorrelated in
+  those samples.
+- Sackett, Zhang, Berry and Lievens, *Journal of Applied Psychology* 107 (2022) 2040–2068, re-estimate the corrections
+  for range restriction: general ability .31 (SD .14), job knowledge .40, structured interviews .42, work samples .33,
+  conscientiousness .19, years of experience .07 [read helper]. The ordering survives; the sizes shrink.
+- Hunter, "Cognitive ability, cognitive aptitudes, job knowledge, and job performance", *Journal of Vocational
+  Behavior* 29 (1986) 340–362, path model [read helper]. Civilian jobs (N = 1,790): ability → job knowledge .80,
+  ability → work-sample performance .31, knowledge → work sample .56, knowledge → supervisors' ratings .40, work
+  sample → ratings .20, and **no direct path from ability to ratings**. Military (N = 1,474): .63, .15, .61, .30, .10.
+  In 828 military schools (N = 472,539) ability predicted training success at .62. Validity for ratings falls with
+  the job's complexity from .58 to .23.
+- **For the game.** Ability acts mainly by speeding the acquisition of knowledge, and knowledge then does the work.
+  A small direct effect of ability on task performance exists (about half of knowledge's in the path model) and none
+  on how superiors rate the man. This is the evidence for making aptitude act on learning, and only a little on
+  judgment directly, and never as a bonus to output.
+
+### 1.3 Ability and leadership
+
+- Judge, Colbert and Ilies, *Journal of Applied Psychology* 89 (2004) 542–552: 151 samples; intelligence and leadership
+  correlate .21 (.27 corrected for range restriction); perceived intelligence correlates more strongly than measured;
+  the link is weaker when leaders are under stress [abstract].
+- Antonakis, House and Simonton, *Journal of Applied Psychology* 102 (2017) 1003–1021: 379 mid-level leaders in 30
+  countries rated by 2,905 people; effectiveness rises with intelligence and turns down at about 1.2 SD above the group
+  [2nd: summaries]. A leader far brighter than those he leads is not better.
+- Judge, Bono, Ilies and Gerhardt (2002): the Big Five and leadership: extraversion .31, conscientiousness .28,
+  openness .24, neuroticism −.24, agreeableness .08 [snippet only].
+- Simonton, "Leaders as eponyms" (1984): among 342 European monarchs, Woods's intelligence ratings correlate .32 with
+  eminence and .67 with rated leadership [2nd: Simonton, *Political Psychology* 27 (2006), p. 512, read by helper].
+  The .67 is between two ratings by the same historian, so it overstates the link.
+- Monarchs: 1 SD of rated ability moves state performance by about 0.6 SD (least squares) to 0.8 SD (instrumented by
+  inbreeding), with territory +17% and urban population +19% per SD, and nothing where parliaments constrained the
+  king (§4.2; Ottinger and Voigtländer).
+- **For the game.** For most persons ability is a modest term. At the head of an unconstrained monarchy it matters a
+  great deal, mostly because incapacity is ruinous. The design's aptitude must be able to produce the monarchs' slope
+  where π is high, through choices and the persons chosen, and nothing where π is low.
+
+### 1.4 Emotional intelligence
+
+- **Definition.** Salovey and Mayer (1990): "the ability to monitor one's own and others' feelings and emotions, to
+  discriminate among them and to use this information to guide one's thinking and actions"; four branches from 1997
+  (perceiving, using, understanding and managing emotions) [read helper: Mayer, Salovey and Caruso, *American
+  Psychologist* 63 (2008) 503–517]. Their test (MSCEIT) correlates about .35 with verbal intelligence, .25 with openness
+  and .28 with agreeableness; it agrees only .00–.30 with other tests of emotion perception, and its branches
+  intercorrelate .16–.58. Self-report "mixed" scales correlate −.57 to −.70 with neuroticism and .47 to .68 with
+  extraversion (same source; the authors receive the test's royalties).
+- **What it adds.** Over general ability and the Big Five, ability-based EI adds ΔR² = .002 (Joseph and Newman 2010)
+  or .004 (O'Boyle et al. 2011) to the prediction of job performance, .015 in jobs with heavy emotional labour; mixed
+  EI adds more (.142, .068) because it overlaps self-efficacy and self-rated performance [read helper: Joseph and
+  Newman, *Emotion Researcher* 2015]. Joseph, Jin, Newman and O'Boyle (2015): mixed EI is predicted at R = .79 by
+  those constructs, and its effect after them is −.02 [abstract]. Sackett et al. (2022): ability EI .22, self-report
+  EI .30.
+- **Leadership.** Harms and Credé (2010), 62 samples: EI and leadership correlate .59 when the same person rates both,
+  .12 with different raters; for transformational leadership .60 against .05 with the ability test and other raters
+  [read helper: the exchange in *Leadership Quarterly* 2022, Dasborough et al.]. Ability EI loads about .80 on general
+  ability as a broad ability (MacCann et al. 2014) [2nd].
+- **Reading people.** Emotion recognition correlates about .19 with intelligence (Murphy and Hall 2011: 38 samples,
+  N = 2,988; Schlegel et al. 2020: 133 samples, 471 effect sizes) and is "distinct from, yet related to" it
+  [abstracts].
+- **Critiques.** Locke (2005) and Antonakis (2009) argue EI is either intelligence applied to a domain or personality
+  [as summarised in the 2022 exchange]; incremental validity over ability and personality is "the litmus test", and
+  most of the reported effects fail it when the same-source bias is removed.
+- **For the game.** A second inborn number for "EQ" would duplicate general ability and personality. What survives is
+  (a) a small, measurable skill at reading others, kept as the traits `shrewd` and `trusting`, and (b) the large
+  effect of *knowing the particular person* (§3.1), which belongs to ties.
+
+### 1.5 Personality
+
+- Barrick and Mount, *Personnel Psychology* 44 (1991) 1–26, 117 studies: conscientiousness predicts performance at
+  about .22 across occupations; extraversion for managers and salesmen [read helper]. Sackett et al. (2022): .19
+  overall, .25 when the measure fits the job.
+- Heritability about .40 (twin studies .47, family and adoption studies .22: Vukasović and Bratko, *Psychological
+  Bulletin* 141, 2015, over 100,000 people) [abstract].
+- Rank-order stability .31 in childhood, .54 at college age, .64 at 30, .74 at 50–70 (Roberts and DelVecchio,
+  *Psychological Bulletin* 126, 2000, 152 longitudinal studies) [abstract].
+- **For the game.** Traits are partly inherited and settle by about 30; they predict output weakly and are best used
+  for conduct: what a person chooses, keeps and forgives.
+
+### 1.6 What a game should model as inborn, and how big
+
+1. One hidden general aptitude, normally distributed, with heritability about 0.5 between parents and children in the
+   elite, lowered by inbreeding (§4.2).
+2. It speeds learning in every field (the strongest evidence) and narrows judgment a little directly (about half of
+   what knowledge does); it is never a bonus to a realm's output.
+3. No separate emotional intelligence. Personality traits govern conduct; skill at reading a particular person comes
+   from acquaintance along a tie, with a small trait term.
+4. Size is set by outcomes, not by assumption: where π is high, one SD of *recorded competence* should move reign
+   outcomes as much as the monarchs' studies show and aptitude alone less (§4.6).
+
+## 2. Expertise: what it is, how it was gained and lost
+
+### 2.1 What expertise is
+
+Chase and Simon, "Perception in chess", *Cognitive Psychology* 4 (1973) 55–81 [read helper]: shown a real middle-game
+position for five seconds, a master recalled about 16 pieces, a class-A player 8 and a beginner 4; on random positions
+all three did worse than the beginner on real ones. The master's advantage is a store of familiar patterns (chunks),
+larger and more numerous with skill. (Gobet and Simon 1996 found a small residual advantage on random positions.)
+Expertise is knowledge of a domain, not a general power.
+
+### 2.2 Practice
+
+- Ericsson, Krampe and Tesch-Römer, *Psychological Review* 100 (1993): of 30 violinists, the best had practised alone
+  about 7,410 hours by 18, the good 5,301, the future teachers 3,420 [2nd: Macnamara and Maitra 2019].
+- Macnamara, Hambrick and Oswald, *Psychological Science* 25 (2014), 88 studies: deliberate practice explains 26% of
+  the variance in performance in games, 21% in music, 18% in sports, 4% in education and under 1% in professions
+  [2nd: Ericsson and Harwell 2019 and summaries]. Ericsson and Harwell (2019), restricting to studies meeting their
+  definition: r = .54, 29% of variance, 61% after correction for unreliability [read helper].
+- Hambrick et al., *Intelligence* 45 (2014): practice explains 34% of reliable variance in chess and 30% in music;
+  masters' practice ranged from 832 to 24,284 hours and 31% of masters had practised less than the experts' mean
+  [read helper]. Macnamara and Maitra's double-blind replication (39 violinists): the best practised 8,224 hours, the
+  good 9,844 (no significant difference), the less accomplished 4,558 [read helper].
+- **For the game.** Practice is necessary and its amount explains a minority of the differences, least in
+  professions. Knowledge must grow with use, scaled by aptitude, and be capped by what there was to learn; it must
+  not be a simple count of years.
+
+### 2.3 Transfer
+
+Sala and Gobet, *Current Directions in Psychological Science* 26 (2017) 515–520: far transfer of training is about
+d = .34 for chess, .16 for music and .12 for working-memory training, falling to .10, .03 and .05 with active control
+groups: "far transfer of learning rarely occurs" [read helper]. Fields are learned separately; learning law does not
+make a man a soldier.
+
+### 2.4 Tacit knowledge and apprenticeship
+
+- Epstein, "Craft guilds, apprenticeship, and technological change in preindustrial Europe", *Journal of Economic
+  History* 58 (1998) 684–713: guilds existed above all to supply transferable skills through apprenticeship;
+  innovation was a real but largely unintended result of that investment; rural putting-out consumed rather than
+  produced innovation [abstract, via RePEc and the publisher].
+- de la Croix, Doepke and Mokyr, "Clans, guilds, and markets: apprenticeship institutions and growth in the
+  preindustrial economy", *Quarterly Journal of Economics* 133 (2018) 1–70: technical progress rests on the
+  person-to-person transfer of tacit knowledge; who teaches whom (family, clan, guild, market) decides how fast it
+  spreads; Europe's guilds and journeymen's travel help explain its lead over regions where knowledge stayed within
+  families or clans [abstract of the NBER working paper w22131].
+- Polanyi's "we can know more than we can tell" (*The Tacit Dimension*, 1966) and Henrich's *The Secret of Our
+  Success* (2016) on cumulative culture were not re-read [unverified].
+- **For the game.** Much of what a person knew was learned from a person, in a place, and moved when the person moved.
+  Knowledge in the design is therefore a property of persons, gained where its practice is deep, and carried by them
+  (`technique.md` masters).
+
+### 2.5 How competence was acquired, 1337–1737
+
+**(a) Law in the German lands.**
+
+Cantoni and Yuchtman, "Medieval universities, legal institutions, and the Commercial Revolution", *QJE* 129 (2014)
+823–887. [read] https://people.bu.edu/chamley/764-23/Cantoni-universities.pdf
+- Germany's first universities followed the papal schism (Heidelberg 1386, Cologne 1388, Erfurt 1392). The rate of
+  market foundations breaks upward in 1386, most where the distance to a university fell most; the channel they argue
+  is training in law and the legal and administrative institutions it built.
+- **Numbers.** Of 2,028 Cologne matriculants of 1388–1410 with a known faculty, 482 (24%) studied law; 14% of
+  Heidelberg and 13% of Cologne graduates before 1450 were in law. About 400 students a year entered the three
+  universities in 1387–1406, so about **80 law students a year for all Germany** [their calc]; German law graduates
+  more than tripled from 1366–85 to 1387–1406 (+150 persons).
+- **No substitute.** University training in civil law "did not have close substitutes" in Germany. In Austria, where
+  Vienna taught only canon law through the 1400s, Roman law did not enter administration until the 1500s–1600s.
+- **Careers.** At least 230 jurists served the imperial court 1273–1493 (Moraw). Of 1,627 Tübingen students 1477–1534,
+  about 20% served in public administration, about 30% of those who also went to Bologna (Kuhn 1971). Of 1,212 Bologna
+  law graduates 1070–1619, 21% went into public administration and 31% into church administration (Alidosi 1623, in
+  Cantoni and Yuchtman 2013). Non-graduates served as town secretaries, notaries and procurators.
+- **For the game.** Learned law was scarce (tens of new jurists a year in a large region), learned in a few places,
+  carried by persons into offices, and absent where it was not taught. Knowledge of law is a career fact with a place
+  of origin, and its supply is a practice with a local cap.
+
+**(b) The other routes, by field.**
+
+Items marked "helper" were read by a research helper at the URL given; the conventions are otherwise the same.
+
+**Letters and accounts in a merchant town.** Villani's figures for Florence in 1338: 8,000–10,000 children of both
+sexes learning to read; Grendler reads this as 67–83% of boys of school age; at least 63% of adult men could write
+their own return to the catasto of 1427 (Black). Elementary school ran from about 6 to 11; then either Latin grammar
+school (up to 5 years) or the abacus school (about 2 years), after which most boys went straight into apprenticeship
+in shops and trading companies [read, helper: Botana, *Learning through Images in the Italian Renaissance*, CUP,
+excerpt https://assets.cambridge.org/97811084/91044/excerpt/9781108491044_excerpt.pdf; Villani's 1,000–1,200 boys in
+six abacus schools and 550–600 in four grammar schools is a search snippet only]. Villani's numbers are doubted, but
+fit the catasto. So reckoning was taught early and quickly, and then learned for years in the firm.
+
+**Law in England.** Training at the inns of court before 1642 took at least seven years to call; until the 1650s
+only about 10% of the inns' students became professional lawyers (Prest, as reviewed by Pickup, *Law Gazette* 2023)
+[read, helper: https://www.lawgazette.co.uk/reviews/the-inns-of-court-under-elizabeth-i-and-the-early-stuarts-1590-1640-second-edition/5115457.article];
+the rest were gentry taking a smattering of law for their estates and the bench (Gray's Inn admissions to calls about
+13:1 in 1615–24 is a snippet only). Prest's admission series was not reached.
+
+**Chanceries.** About 120 Chancery clerks in London in any year of the 1300s–1400s: 12 masters, 12 clerks of the
+second form, each official with 2–3 under-clerks; almost all clergy in minor orders paid with prebends; laymen
+admitted from Edward III's reign at the lowest grades and kept there; careers of 30–40 years and more
+(Richardson, "Chancery clerks", *Medieval Londoners*) [read, helper: https://medievallondoners.ace.fordham.edu/chancery-clerks/].
+A great office's clerks learned by long service in one house.
+
+**Languages for diplomacy.** France's *jeunes de langues* (order of 18 November 1669): six boys of 9–10 every three
+years, about 70 pupils 1670–1700, 300 livres a year each; from the 1730s they reached Istanbul at about 19–20 after
+schooling in Paris and became dragomans at 26–28 (Hitzel 2013) [read, helper:
+https://books.openedition.org/pup/14522]. Venice's *giovani di lingua* served a long apprenticeship in the bailo's
+household from the mid-1500s; within two generations the posts were held by a few Latin families of Pera, each with a
+son in post "at almost any given moment" (Rothman, CSSH 51, 2009) [read, helper]. A working command of a distant
+court's language took well over a decade from childhood, and the skill became a family property.
+
+**War.** The *Soldier in Later Medieval England* database holds about 290,000 service records, 1369–1453 (extended
+back to the late 1350s); careers of 20 years and more occur (Chaucer "armed 27 years") [read, helper: Bell, Curry and
+Sadler, popsci.com, December 2025]. The share serving once against repeatedly and Orme's ages for pages, squires and
+knighting were not verified.
+
+**The sea.** The office of *piloto mayor* at Seville dates from 6 August 1508; he examined and licensed every pilot
+of the Indies run, and a chair of cosmography (the sphere, the sun's altitude, charts, astrolabe, cross-staff,
+quadrant, compass) was added in 1552 [read, helper: Wikipedia "Pilot Major of Spain"; Museo Naval leaflet
+https://armada.defensa.gob.es/archivo/ohycn/ServicioEducativoyCultural/lacasadecontratacion.pdf]. The required years
+at sea were not verified.
+
+**Palace and household.** Devshirme boys were taken at about 7–20, every 4–7 years, about one boy per 40 households;
+janissary novices trained 6–7 years; the palace school had 1,000–2,000 pupils in three colleges, about 300 in the top
+one, and pages left for outside posts every 2–7 years or at an accession [read, helper: Wikipedia "Devshirme" and
+"Enderun", citing Cox, Clarence-Smith, Itzkowitz, Murphey, Ilgürel, Miller, Jefferson]. Around 1570, 70% of district
+governors (sancakbeyis) were dismissed within three years, and there were more candidates than posts (Kunt 1983,
+pp. 72, 76) [2nd: Abou-el-Haj's review, *Osmanlı Araştırmaları* VI, read by helper]. In Mamluk Cairo learning passed
+by personal teacher–student ties, with madrasas supporting but never essential (Berkey 1992) [publisher's summary
+only].
+
+**Examinations.** Ming: 89 metropolitan examinations, 24,536 *jinshi*, about 276 a sitting; Qing about 239 a sitting
+(Ho 1962, p. 189); about 500,000 licentiates c. 1600, one per 300 people (Elman); about 1 in 100 passed the provincial
+examination and about 1 in 3,000 licentiates became *jinshi* [read, helper: Wikipedia "Imperial examination"]. Mean
+ages at passing in the 1800s: licentiate 24, provincial graduate 31, *jinshi* 35 (Chang Chung-li 1955, via a UCSD
+table) [read, helper]. Hsu Hong (2017), from 15,528 Ming *jinshi*: 56% came from families with no earlier degree
+holder [abstract]. Letters for office took fifteen to twenty-five years of study.
+
+**Fosterage.** In early Irish law fosterage could begin at any age (the "from seven" reading "can no longer be
+supported") and ended at 14 for boys in one tract, 17 for boys and 14 for girls in another; foster-children owed
+support in old age to needy foster-parents (Ó hIarlaithe, *Irish Historical Studies* 50, 2026; Ginnell 1894) [read,
+helper]; fees of 3 cows for a farmer's son up to 18 for a king's son are a snippet only. Johnson in the Hebrides (1775)
+gives about six years [read, helper, via Wikipedia]. The tie outlived the fostering.
+
+**Summary of rates for the game** [calc from the above]:
+
+| Field | Typical route | Years to working competence | Notes |
+|---|---|---|---|
+| accounts | elementary + abacus school 6–13, then apprenticeship | 2 years of school, then 5+ of practice | taught widely in merchant towns, rarely to nobles |
+| law | university faculty or inn of court | 5–7 | few qualified (Germany c. 1400 about 80 law students a year; 10% of inns' students practised) |
+| letters for office | grammar school, university arts, or examinations | 5–7 in Europe; 15–25 for examination degrees | clergy dominated chanceries until laymen rose |
+| languages (distant) | a youth sent to live among speakers | about 10–15 from childhood | became a family property |
+| war | page, squire, then service; novices 6–7 years in a corps | 6–7 of training, then careers of 20+ years | ages for pages and squires unverified |
+| office of a great household | long service in one house | careers of 30–40 years | clerks learned by doing |
+
+**(c) Princes trained in office, and the end of it: the Ottoman case.**
+
+- Ottoman princes were sent, "while still teenagers", to govern a province (sancak) with a *lala*, an experienced
+  statesman as tutor; up to Mehmed III (r. 1595–1603) every sultan had governed a province before reigning, and on
+  accession a prince's lala "was usually promoted as a vizier". Ahmed I (r. 1603–17), enthroned in his early teens
+  without a governorship, banned the practice [read, https://en.wikipedia.org/wiki/Lala_(title)]. Princes were
+  afterwards kept in the palace (the *kafes*), where in principle they could not gather followers; most stayed there
+  until death and some were called out to reign [2nd: Wikipedia "Şehzade" and Daily JSTOR summary; Peirce 1993, *The
+  Imperial Harem*, not read].
+- **For the game.** Upbringing was a policy with a price on both sides. A prince trained in a province gained
+  knowledge of rule and war, a tutor who became his vizier (an upbringing tie turning into an office) and a following
+  that could fight his brothers for the throne; a prince kept at court came to the throne without either. The same
+  choice must be open to any dynasty, and its consequences must come from the knowledge and ties it creates, not
+  from a modifier.
+
+### 2.6 Gain and loss
+
+- **Gain.** Performance rises with experience for about five years and then flattens (Schmidt, Hunter and
+  Outerbridge 1986, in Schmidt and Hunter 1998) [read helper]. The period's routes (§2.5) took 2–7 years to working
+  competence, more for distant languages and examination degrees.
+- **Loss.** Arthur, Bennett, Stanush and McNelly, *Human Performance* 11 (1998) 57–101, 53 articles and 189 data
+  points: skills fall by d ≈ 0 immediately after training to about −1.4 after more than a year of non-use; cognitive
+  tasks decay more than physical (−1.15 against −.75), accuracy more than speed [read helper]. Bahrick, "Semantic
+  memory content in permastore", *Journal of Experimental Psychology: General* 113 (1984) 1–29, 733 people tested on
+  Spanish learned at school up to 50 years earlier: retention declines exponentially for the first 3–6 years, then
+  holds for up to 30 years; what is kept is predicted by the level of the original training, not by rehearsal
+  [abstract, https://pubmed.ncbi.nlm.nih.gov/6242406/].
+- **Organisations forget too, by contested amounts.** Argote, Beckman and Epple, *Management Science* 36 (1990):
+  production knowledge in the Liberty shipyards depreciated rapidly, about 25% a month [abstract; rate 2nd: Watkins
+  2001]; Thompson, *Management Science* 53 (2007), from the archival records: forgetting "much smaller than previously
+  reported, and may well be zero" [abstract]. Benkard (2000, 2004), the L-1011 airliner: monthly retention .960, about
+  40% of experience lost a year, through turnover and lost skill at rarely repeated tasks; doubling experience cut
+  labour by 36% [read helper, the 2004 *Review of Economic Studies* paper]. Organisational forgetting is mostly people
+  leaving: what a body keeps is what its persons keep.
+- **For the game.** Knowledge rises toward the depth of the place over about five years of use, falls steeply when
+  unused for a few years and then holds at a floor that is higher the more was learned. A body's competence falls
+  when its experienced members go.
+
+### 2.7 What a level in a field means
+
+A field's level is a person's position on the scale of a practice's depth (`technique.md`): 1 is the people-weighted
+working standard of that practice in 1337. A level of 0.6 where the practice stands at 1.2 means a man at half the
+local working standard. This makes a level comparable across places and lets it age: a commander trained before the
+bastion keeps his level while the standard rises around him. With know-how off, every depth is 1 and levels are
+shares of the working standard.
+
+## 3. Ties: networks, patronage and households
+
+### 3.1 Mechanisms from sociology
+
+- **Weak ties carry news.** Granovetter, "The strength of weak ties", *American Journal of Sociology* 78 (1973)
+  1360–1380. Of men who found a job through a personal contact, 16.7% saw that contact often (twice a week or more),
+  55.6% occasionally and 27.8% rarely (once a year or less), N = 54. Information that is new to a person reaches him
+  through acquaintances outside his close circle [read, https://www.cs.umd.edu/~golbeck/INST633o/granovetterTies.pdf].
+- **Brokers between groups.** Burt, *Structural Holes* (1992) and "Structural holes and good ideas", AJS 110 (2004)
+  349–399: a person whose contacts are not connected to each other sees options and news others do not and can play
+  them against each other [abstract and Wikipedia summary]. Padgett and Ansell (§3.2) describe the Medici in
+  these terms (their counts not verified here).
+- **Ties decay at different rates.** Burt, "Decay functions", *Social Networks* 22 (2000) 1–28: among bankers named
+  yearly for four years, bridge ties decayed faster than ties inside a group [abstract]. Roberts and Dunbar, "The costs
+  of family and friends", *Evolution and Human Behavior* 32 (2011) 186–197 (25 people followed 18 months): the emotional
+  intensity of friendships fell with less contact and fewer shared activities; kin ties did not [abstract]. Kin ties
+  are cheap to keep; others need contact.
+- **Acquaintance makes judgment of a person more accurate.** Funder and Colvin, "Friends and strangers", JPSP 55
+  (1988) 149–158, and Funder, Kolar and Blackman (1995): acquaintances agree with each other and with the person far
+  better than strangers do [2nd: citing sources found by search]. Connelly and Ones, *Psychological Bulletin* 136
+  (2010) 1092–1122, meta-analysis of 263 samples, 44,178 targets: observers' accuracy depends on closeness; friends'
+  self–other agreement about .39–.51 across the Big Five [2nd: a Bamberg study citing it; original not reached].
+  **For the game:** judging what a particular person wants and will do is mainly a matter of *knowing him*, which is a
+  property of a tie, not of an inborn faculty.
+
+### 3.2 Florence: marriage, business and the Medici
+
+Padgett and Ansell, "Robust action and the rise of the Medici, 1400–1434", AJS 98 (1993) 1259–1319 [abstract via the
+publisher and search excerpts; full text not reached]. They code the marriage, economic and patronage networks of
+Florence's elite (nine kinds of tie, from Dale Kent's *Rise of the Medici*; the larger project covers 960 family-clans,
+500–600 analysed in each period [read, helper: Padgett in *REDES* 21, 2011]). The Medici party was "a heterogeneous
+mixture of contradictory interests and crosscutting networks"; the Medici mobilised some patricians through marriage
+and others through economic relations, and their control ("robust action") was credible because of that contradictory
+base. In the widely used 16-family subset there are 20 marriage and 15 business ties, a mean degree of 4.4 [read,
+helper: https://networks.skewed.de/net/florentine_families]. The often-quoted finding that the Medici's partners were
+not tied to one another, so that the Medici sat between them, is [unverified] here at the level of counts.
+
+Padgett and McLean: in Florence "economic partnership [was] modeled on elite marriage"; elites and credit markets were
+built together [abstract of the 2002 working paper, read by helper]. McLean, *The Art of the Network* (2007), reads
+about 1,100 letters of recommendation and patronage [snippet only].
+
+### 3.3 France: patrons, brokers and clients
+
+Kettering, *Patrons, Brokers, and Clients in Seventeenth-Century France* (1986): brokers were men with clients of
+their own who passed royal or ministerial patronage down in return for services; a review says the study rests on
+about 30 provincial brokers in Provence and other provinces [snippet of a *Francia* review; book not read]. No count
+of clients per patron, and nothing on inheritance, was verified.
+
+### 3.4 England: affinities and retinues
+
+- John of Gaunt: 42 indentures enrolled in Chancery 1367–99; his own register holds nearly 75 contracts for 1372–76
+  and nearly 40 for 1379–83; knights' fees up to 200 marks early, at most 50 later; squires £20, later 20 marks
+  [read, helper: Lewis (ed.), Camden 4th series, introduction]. His affinity grew by half between 1381 and the early
+  1390s (Walker); magnates spent about 10% of income on retinues, Gaunt far more; Bolingbroke inherited it in 1399 as
+  a "ready-made army"; Salisbury came to a council in 1458 with about 400 horse and 80 knights and squires [read,
+  helper: Wikipedia "Affinity (medieval)"]. About 200 knights and squires at Gaunt's death (Bean) [2nd, weak].
+- Richard II: about 150 king's knights and 105 king's esquires over the reign, excluding 1397–99 (Given-Wilson) [2nd,
+  weak]. Hastings: 71 retainers' indentures at the Huntington Library [snippet].
+- **For the game.** A magnate's sworn following was tens of knights and esquires at a time, recruited over years, paid
+  by fees that fell as the market for service changed, and it passed to an adult heir who could keep paying. Most of
+  its members were below the elite the game tracks.
+
+### 3.5 Households in the Ottoman empire
+
+From 1683 to 1703, of 262 central officials and 426 appointments to governorships in 36 provinces, almost half went to
+men raised in or attached to the households of viziers and pashas; military men had a little over 20% of central
+posts and about 16% of governorships (Abou-El-Haj, JAOS 94, 1974); in Karaman, of 17 governors, 7 were palace-trained,
+6 from vizier households, 2 sons of governors and 2 soldiers; in the 1630s 10 of 17 district governors came straight
+from grandees' households (Kunt) [2nd: Demirci, *Belleten* 69 (2005), read by helper,
+https://belleten.gov.tr/eng/full-text/3496/eng]. Offices went to the households of the powerful as much as to the
+palace's own: a tie, not an examination, decided most appointments.
+
+### 3.6 Merchants: kinship, reputation and courts
+
+- Greif (1989, 1993): the eleventh-century Maghribi traders enforced agency by a coalition that shared information
+  and punished cheats collectively. Edwards and Ogilvie, "Contract enforcement, institutions and social capital: the
+  Maghribi traders reappraised", EHR 65 (2012): the traders used Jewish and Muslim courts and partnered with
+  non-Maghribis; "not a single empirical example" shows a coalition; Greif's claim that partnerships with outsiders
+  were rare rests on 2 Muslims among 97 traders in Nahray b. Nissim's letters [read, helper: CESifo WP 2254,
+  https://web.stanford.edu/~avner/Greif_Papers/2008_Edwards&Ogilvie_The_Maghribi_Traders_Reappraised_CESifo_2254.pdf].
+- Greif's reply (2012): of 550+ Maghribi partners and agents, 1.1–1.8% were Muslim; 71% of repeat traders acted both
+  as merchant and agent (21% in twelfth-century Genoa); about 15% of letter content discusses other traders' conduct;
+  at most 6 of 745 documents are trade-related court records. Goldberg: about 75% of agency relations were unpaid
+  reciprocal "formal friendship", and about 1% of letter text refers to legal action [read, helper:
+  https://web.stanford.edu/~avner/Greif_Papers/2012_Greif_long_ssrn_Maghribi.pdf].
+- **For the game.** Both sides agree that most agency ran on reciprocal ties among people who wrote to each other about
+  third parties' conduct, with courts in reserve. The dispute is whether a bounded coalition enforced it. The design
+  should store reciprocity and reputation along ties and keep courts as a separate system, without a coalition
+  device.
+
+### 3.7 Godparenthood
+
+Alfani, "Godparenthood and the Council of Trent", *Obradoiro de Historia Moderna* 18 (2009) 45–69 [read, helper:
+https://revistas.usc.gal/index.php/ohm/article/view/452/454]. Before Trent: Bellano averaged 2.86 godfathers; Florence
+had three or more in 50% of baptisms; Ivrea up to 21 godfathers; Venetian nobles 20 or more, up to about 100. Trent
+capped it at one godfather and one godmother. After Trent commoners' children got noble godfathers far more often
+(Turin 7% → 37%, Voghera 18% → 52%) and so did nobles' (Turin 46% → 93%): ties became vertical, a patron for the
+commoner and closure for the elite. Alfani and Gourdon, EHR 65 (2012): godparenthood and marriage witnessing were
+public, formal ties used to build trust in business [abstract, helper]. A church rule changed the shape of the whole
+network.
+
+### 3.8 Royal kinship and war
+
+Benzell and Cooke, "A network of thrones: kinship and conflict in Europe, 1495–1918", *AEJ: Applied* 13 (2021) 102–133:
+using non-political deaths of shared relatives as shocks to the royal kinship network, losing kinship links raises the
+frequency and length of war; a pair of rulers whose children had married and who became fully disconnected faced 9.5
+percentage points more annual war probability; the share of monarchs with kinship ties tripled over the period, and
+nearly half of the fall in war after 1800 is attributed to denser kinship [read, helper: RePEc abstract and AEA
+Research Highlights].
+
+### 3.9 Prosopography
+
+Namier, *The Structure of Politics at the Accession of George III* (1929): "paper-chases" through family and social
+links to explain each member's conduct; he found no Whig and Tory parties, only active politicians, office-holders who
+always backed the government, and a majority of independents. Critics: Butterfield (he "took the mind out of
+history"); Colley, Cruickshanks and Clark (a Tory party existed) [read, helper: Thomas, *Reviews in History* 32,
+1997]. Stone, "Prosopography" (*Daedalus* 1971), separated an elite school (Beard, Namier) from a statistical mass
+school [read, helper, via Wikipedia]. The lesson for a model: ties explain much of who did what, and the critics' point
+(ideas and interests also moved people) is why ties are terms beside interests, never the whole decision.
+
+### 3.10 Sizes and dynamics
+
+| Quantity | Value | Source |
+|---|---|---|
+| A modern person's network | 153.5 (SD 84.5), 124.9 actively contacted; 25% kin, 63% friends | Hill and Dunbar, *Human Nature* 14 (2003), 43 respondents [read, helper] |
+| A great merchant's trading contacts | about 97 traders in one merchant's letters | Edwards and Ogilvie (§3.6) |
+| A merchant community's partners and agents | 550+ | Greif 2012 |
+| A great firm's correspondence | about 143,000 letters to and from about 300 towns | Datini archive, Wesleyan project [read, helper] |
+| A magnate's sworn retinue | about 75 contracts in four years, 40 in the next four; about 200 at death | §3.4 |
+| A king's affinity | about 150 knights and 105 esquires over a reign | §3.4 |
+| Elite families' marriage and business ties among themselves | mean degree 4.4 in a 16-family subset | §3.2 |
+| Ottoman governors' tenure | 70% dismissed within three years (c. 1570) | §2.5 |
+| Ottoman posts from grandee households | about half (1683–1703) | §3.5 |
+| Godparents per baptism | before Trent 1 to 20+, nobles up to 100; after, at most 2 | §3.7 |
+
+**For the game** [calc and inference]: a tracked noble's ties *to other tracked persons* should number in the tens at
+most, kin included: the hundreds of a retinue or a firm's correspondence were men the game does not track. A retinue
+passed to an adult heir who could pay it. Kin ties were cheap to keep; others needed contact or a favour (§3.1).
 
 ## 4. The great-man question, measured (extends R§1)
 
@@ -162,257 +640,7 @@ Why this is a poor model, by the evidence above and in R:
   models have no persons at all, and still reproduce large patterns: the default this design departs from only at
   the joints.
 
-## 3.1 Ties: mechanisms from sociology
-
-- **Weak ties carry news.** Granovetter, "The strength of weak ties", *American Journal of Sociology* 78 (1973)
-  1360–1380. Of men who found a job through a personal contact, 16.7% saw that contact often (twice a week or more),
-  55.6% occasionally and 27.8% rarely (once a year or less), N = 54. Information that is new to a person reaches him
-  through acquaintances outside his close circle [read, https://www.cs.umd.edu/~golbeck/INST633o/granovetterTies.pdf].
-- **Brokers between groups.** Burt, *Structural Holes* (1992) and "Structural holes and good ideas", AJS 110 (2004)
-  349–399: a person whose contacts are not connected to each other sees options and news others do not and can play
-  them against each other [abstract and Wikipedia summary]. Padgett and Ansell (§3.2) found exactly this position for
-  the Medici.
-- **Ties decay at different rates.** Burt, "Decay functions", *Social Networks* 22 (2000) 1–28: among bankers named
-  yearly for four years, bridge ties decayed faster than ties inside a group [abstract]. Roberts and Dunbar, "The costs
-  of family and friends", *Evolution and Human Behavior* 32 (2011) 186–197 (25 people followed 18 months): the emotional
-  intensity of friendships fell with less contact and fewer shared activities; kin ties did not [abstract]. Kin ties
-  are cheap to keep; others need contact.
-- **Acquaintance makes judgment of a person more accurate.** Funder and Colvin, "Friends and strangers", JPSP 55
-  (1988) 149–158, and Funder, Kolar and Blackman (1995): acquaintances agree with each other and with the person far
-  better than strangers do [2nd: citing sources found by search]. Connelly and Ones, *Psychological Bulletin* 136
-  (2010) 1092–1122, meta-analysis of 263 samples, 44,178 targets: observers' accuracy depends on closeness; friends'
-  self–other agreement about .39–.51 across the Big Five [2nd: a Bamberg study citing it; original not reached].
-  **For the game:** judging what a particular person wants and will do is mainly a matter of *knowing him*, which is a
-  property of a tie, not of an inborn faculty.
-
-## 2.5 How competence was acquired: law in the German lands (first part)
-
-Cantoni and Yuchtman, "Medieval universities, legal institutions, and the Commercial Revolution", *QJE* 129 (2014)
-823–887. [read] https://people.bu.edu/chamley/764-23/Cantoni-universities.pdf
-- Germany's first universities followed the papal schism (Heidelberg 1386, Cologne 1388, Erfurt 1392). The rate of
-  market foundations breaks upward in 1386, most where the distance to a university fell most; the channel they argue
-  is training in law and the legal and administrative institutions it built.
-- **Numbers.** Of 2,028 Cologne matriculants of 1388–1410 with a known faculty, 482 (24%) studied law; 14% of
-  Heidelberg and 13% of Cologne graduates before 1450 were in law. About 400 students a year entered the three
-  universities in 1387–1406, so about **80 law students a year for all Germany** [their calc]; German law graduates
-  more than tripled from 1366–85 to 1387–1406 (+150 persons).
-- **No substitute.** University training in civil law "did not have close substitutes" in Germany. In Austria, where
-  Vienna taught only canon law through the 1400s, Roman law did not enter administration until the 1500s–1600s.
-- **Careers.** At least 230 jurists served the imperial court 1273–1493 (Moraw). Of 1,627 Tübingen students 1477–1534,
-  about 20% served in public administration, about 30% of those who also went to Bologna (Kuhn 1971). Of 1,212 Bologna
-  law graduates 1070–1619, 21% went into public administration and 31% into church administration (Alidosi 1623, in
-  Cantoni and Yuchtman 2013). Non-graduates served as town secretaries, notaries and procurators.
-- **For the game.** Learned law was scarce (tens of new jurists a year in a large region), learned in a few places,
-  carried by persons into offices, and absent where it was not taught. Knowledge of law is a career fact with a place
-  of origin, and its supply is a practice with a local cap.
-
-## 2.5 (cont.) Princes trained in office, and the end of it: the Ottoman case
-
-- Ottoman princes were sent, "while still teenagers", to govern a province (sancak) with a *lala*, an experienced
-  statesman as tutor; up to Mehmed III (r. 1595–1603) every sultan had governed a province before reigning, and on
-  accession a prince's lala "was usually promoted as a vizier". Ahmed I (r. 1603–17), enthroned in his early teens
-  without a governorship, banned the practice [read, https://en.wikipedia.org/wiki/Lala_(title)]. Princes were
-  afterwards kept in the palace (the *kafes*), where in principle they could not gather followers; most stayed there
-  until death and some were called out to reign [2nd: Wikipedia "Şehzade" and Daily JSTOR summary; Peirce 1993, *The
-  Imperial Harem*, not read].
-- **For the game.** Upbringing was a policy with a price on both sides. A prince trained in a province gained
-  knowledge of rule and war, a tutor who became his vizier (an upbringing tie turning into an office) and a following
-  that could fight his brothers for the throne; a prince kept at court came to the throne without either. The same
-  choice must be open to any dynasty, and its consequences must come from the knowledge and ties it creates, not
-  from a modifier.
-
-## 2.5 (cont.) The other routes, by field
-
-Items marked "helper" were read by a research helper at the URL given; the conventions are otherwise the same.
-
-**Letters and accounts in a merchant town.** Villani's figures for Florence in 1338: 8,000–10,000 children of both
-sexes learning to read; Grendler reads this as 67–83% of boys of school age; at least 63% of adult men could write
-their own return to the catasto of 1427 (Black). Elementary school ran from about 6 to 11; then either Latin grammar
-school (up to 5 years) or the abacus school (about 2 years), after which most boys went straight into apprenticeship
-in shops and trading companies [read, helper: Botana, *Learning through Images in the Italian Renaissance*, CUP,
-excerpt https://assets.cambridge.org/97811084/91044/excerpt/9781108491044_excerpt.pdf; Villani's 1,000–1,200 boys in
-six abacus schools and 550–600 in four grammar schools is a search snippet only]. Villani's numbers are doubted, but
-fit the catasto. So reckoning was taught early and quickly, and then learned for years in the firm.
-
-**Law in England.** Training at the inns of court before 1642 took at least seven years to call; until the 1650s
-only about 10% of the inns' students became professional lawyers (Prest, as reviewed by Pickup, *Law Gazette* 2023)
-[read, helper: https://www.lawgazette.co.uk/reviews/the-inns-of-court-under-elizabeth-i-and-the-early-stuarts-1590-1640-second-edition/5115457.article];
-the rest were gentry taking a smattering of law for their estates and the bench (Gray's Inn admissions to calls about
-13:1 in 1615–24 is a snippet only). Prest's admission series was not reached.
-
-**Chanceries.** About 120 Chancery clerks in London in any year of the 1300s–1400s: 12 masters, 12 clerks of the
-second form, each official with 2–3 under-clerks; almost all clergy in minor orders paid with prebends; laymen
-admitted from Edward III's reign at the lowest grades and kept there; careers of 30–40 years and more
-(Richardson, "Chancery clerks", *Medieval Londoners*) [read, helper: https://medievallondoners.ace.fordham.edu/chancery-clerks/].
-A great office's clerks learned by long service in one house.
-
-**Languages for diplomacy.** France's *jeunes de langues* (order of 18 November 1669): six boys of 9–10 every three
-years, about 70 pupils 1670–1700, 300 livres a year each; from the 1730s they reached Istanbul at about 19–20 after
-schooling in Paris and became dragomans at 26–28 (Hitzel 2013) [read, helper:
-https://books.openedition.org/pup/14522]. Venice's *giovani di lingua* served a long apprenticeship in the bailo's
-household from the mid-1500s; within two generations the posts were held by a few Latin families of Pera, each with a
-son in post "at almost any given moment" (Rothman, CSSH 51, 2009) [read, helper]. A working command of a distant
-court's language took well over a decade from childhood, and the skill became a family property.
-
-**War.** The *Soldier in Later Medieval England* database holds about 290,000 service records, 1369–1453 (extended
-back to the late 1350s); careers of 20 years and more occur (Chaucer "armed 27 years") [read, helper: Bell, Curry and
-Sadler, popsci.com, December 2025]. The share serving once against repeatedly and Orme's ages for pages, squires and
-knighting were not verified.
-
-**The sea.** The office of *piloto mayor* at Seville dates from 6 August 1508; he examined and licensed every pilot
-of the Indies run, and a chair of cosmography (the sphere, the sun's altitude, charts, astrolabe, cross-staff,
-quadrant, compass) was added in 1552 [read, helper: Wikipedia "Pilot Major of Spain"; Museo Naval leaflet
-https://armada.defensa.gob.es/archivo/ohycn/ServicioEducativoyCultural/lacasadecontratacion.pdf]. The required years
-at sea were not verified.
-
-**Palace and household.** Devshirme boys were taken at about 7–20, every 4–7 years, about one boy per 40 households;
-janissary novices trained 6–7 years; the palace school had 1,000–2,000 pupils in three colleges, about 300 in the top
-one, and pages left for outside posts every 2–7 years or at an accession [read, helper: Wikipedia "Devshirme" and
-"Enderun", citing Cox, Clarence-Smith, Itzkowitz, Murphey, Ilgürel, Miller, Jefferson]. Around 1570, 70% of district
-governors (sancakbeyis) were dismissed within three years, and there were more candidates than posts (Kunt 1983,
-pp. 72, 76) [2nd: Abou-el-Haj's review, *Osmanlı Araştırmaları* VI, read by helper]. In Mamluk Cairo learning passed
-by personal teacher–student ties, with madrasas supporting but never essential (Berkey 1992) [publisher's summary
-only].
-
-**Examinations.** Ming: 89 metropolitan examinations, 24,536 *jinshi*, about 276 a sitting; Qing about 239 a sitting
-(Ho 1962, p. 189); about 500,000 licentiates c. 1600, one per 300 people (Elman); about 1 in 100 passed the provincial
-examination and about 1 in 3,000 licentiates became *jinshi* [read, helper: Wikipedia "Imperial examination"]. Mean
-ages at passing in the 1800s: licentiate 24, provincial graduate 31, *jinshi* 35 (Chang Chung-li 1955, via a UCSD
-table) [read, helper]. Hsu Hong (2017), from 15,528 Ming *jinshi*: 56% came from families with no earlier degree
-holder [abstract]. Letters for office took fifteen to twenty-five years of study.
-
-**Fosterage.** In early Irish law fosterage could begin at any age (the "from seven" reading "can no longer be
-supported") and ended at 14 for boys in one tract, 17 for boys and 14 for girls in another; foster-children owed
-support in old age to needy foster-parents (Ó hIarlaithe, *Irish Historical Studies* 50, 2026; Ginnell 1894) [read,
-helper]; fees of 3 cows for a farmer's son up to 18 for a king's son are a snippet only. Johnson in the Hebrides (1775)
-gives about six years [read, helper, via Wikipedia]. The tie outlived the fostering.
-
-**Summary of rates for the game** [calc from the above]:
-
-| Field | Typical route | Years to working competence | Notes |
-|---|---|---|---|
-| accounts | elementary + abacus school 6–13, then apprenticeship | 2 years of school, then 5+ of practice | taught widely in merchant towns, rarely to nobles |
-| law | university faculty or inn of court | 5–7 | few qualified (Germany c. 1400 about 80 law students a year; 10% of inns' students practised) |
-| letters for office | grammar school, university arts, or examinations | 5–7 in Europe; 15–25 for examination degrees | clergy dominated chanceries until laymen rose |
-| languages (distant) | a youth sent to live among speakers | about 10–15 from childhood | became a family property |
-| war | page, squire, then service; novices 6–7 years in a corps | 6–7 of training, then careers of 20+ years | ages for pages and squires unverified |
-| office of a great household | long service in one house | careers of 30–40 years | clerks learned by doing |
-
-## 3.2 Florence: marriage, business and the Medici
-
-Padgett and Ansell, "Robust action and the rise of the Medici, 1400–1434", AJS 98 (1993) 1259–1319 [abstract via the
-publisher and search excerpts; full text not reached]. They code the marriage, economic and patronage networks of
-Florence's elite (nine kinds of tie, from Dale Kent's *Rise of the Medici*; the larger project covers 960 family-clans,
-500–600 analysed in each period [read, helper: Padgett in *REDES* 21, 2011]). The Medici party was "a heterogeneous
-mixture of contradictory interests and crosscutting networks"; the Medici mobilised some patricians through marriage
-and others through economic relations, and their control ("robust action") was credible because of that contradictory
-base. In the widely used 16-family subset there are 20 marriage and 15 business ties, a mean degree of 4.4 [read,
-helper: https://networks.skewed.de/net/florentine_families]. The often-quoted finding that the Medici's partners were
-not tied to one another, so that the Medici sat between them, is [unverified] here at the level of counts.
-
-Padgett and McLean: in Florence "economic partnership [was] modeled on elite marriage"; elites and credit markets were
-built together [abstract of the 2002 working paper, read by helper]. McLean, *The Art of the Network* (2007), reads
-about 1,100 letters of recommendation and patronage [snippet only].
-
-## 3.3 France: patrons, brokers and clients
-
-Kettering, *Patrons, Brokers, and Clients in Seventeenth-Century France* (1986): brokers were men with clients of
-their own who passed royal or ministerial patronage down in return for services; a review says the study rests on
-about 30 provincial brokers in Provence and other provinces [snippet of a *Francia* review; book not read]. No count
-of clients per patron, and nothing on inheritance, was verified.
-
-## 3.4 England: affinities and retinues
-
-- John of Gaunt: 42 indentures enrolled in Chancery 1367–99; his own register holds nearly 75 contracts for 1372–76
-  and nearly 40 for 1379–83; knights' fees up to 200 marks early, at most 50 later; squires £20, later 20 marks
-  [read, helper: Lewis (ed.), Camden 4th series, introduction]. His affinity grew by half between 1381 and the early
-  1390s (Walker); magnates spent about 10% of income on retinues, Gaunt far more; Bolingbroke inherited it in 1399 as
-  a "ready-made army"; Salisbury came to a council in 1458 with about 400 horse and 80 knights and squires [read,
-  helper: Wikipedia "Affinity (medieval)"]. About 200 knights and squires at Gaunt's death (Bean) [2nd, weak].
-- Richard II: about 150 king's knights and 105 king's esquires over the reign, excluding 1397–99 (Given-Wilson) [2nd,
-  weak]. Hastings: 71 retainers' indentures at the Huntington Library [snippet].
-- **For the game.** A magnate's sworn following was tens of knights and esquires at a time, recruited over years, paid
-  by fees that fell as the market for service changed, and it passed to an adult heir who could keep paying. Most of
-  its members were below the elite the game tracks.
-
-## 3.5 Households in the Ottoman empire
-
-From 1683 to 1703, of 262 central officials and 426 appointments to governorships in 36 provinces, almost half went to
-men raised in or attached to the households of viziers and pashas; military men had a little over 20% of central
-posts and about 16% of governorships (Abou-El-Haj, JAOS 94, 1974); in Karaman, of 17 governors, 7 were palace-trained,
-6 from vizier households, 2 sons of governors and 2 soldiers; in the 1630s 10 of 17 district governors came straight
-from grandees' households (Kunt) [2nd: Demirci, *Belleten* 69 (2005), read by helper,
-https://belleten.gov.tr/eng/full-text/3496/eng]. Offices went to the households of the powerful as much as to the
-palace's own: a tie, not an examination, decided most appointments.
-
-## 3.6 Merchants: kinship, reputation and courts
-
-- Greif (1989, 1993): the eleventh-century Maghribi traders enforced agency by a coalition that shared information
-  and punished cheats collectively. Edwards and Ogilvie, "Contract enforcement, institutions and social capital: the
-  Maghribi traders reappraised", EHR 65 (2012): the traders used Jewish and Muslim courts and partnered with
-  non-Maghribis; "not a single empirical example" shows a coalition; Greif's claim that partnerships with outsiders
-  were rare rests on 2 Muslims among 97 traders in Nahray b. Nissim's letters [read, helper: CESifo WP 2254,
-  https://web.stanford.edu/~avner/Greif_Papers/2008_Edwards&Ogilvie_The_Maghribi_Traders_Reappraised_CESifo_2254.pdf].
-- Greif's reply (2012): of 550+ Maghribi partners and agents, 1.1–1.8% were Muslim; 71% of repeat traders acted both
-  as merchant and agent (21% in twelfth-century Genoa); about 15% of letter content discusses other traders' conduct;
-  at most 6 of 745 documents are trade-related court records. Goldberg: about 75% of agency relations were unpaid
-  reciprocal "formal friendship", and about 1% of letter text refers to legal action [read, helper:
-  https://web.stanford.edu/~avner/Greif_Papers/2012_Greif_long_ssrn_Maghribi.pdf].
-- **For the game.** Both sides agree that most agency ran on reciprocal ties among people who wrote to each other about
-  third parties' conduct, with courts in reserve. The dispute is whether a bounded coalition enforced it. The design
-  should store reciprocity and reputation along ties and keep courts as a separate system, without a coalition
-  device.
-
-## 3.7 Godparenthood
-
-Alfani, "Godparenthood and the Council of Trent", *Obradoiro de Historia Moderna* 18 (2009) 45–69 [read, helper:
-https://revistas.usc.gal/index.php/ohm/article/view/452/454]. Before Trent: Bellano averaged 2.86 godfathers; Florence
-had three or more in 50% of baptisms; Ivrea up to 21 godfathers; Venetian nobles 20 or more, up to about 100. Trent
-capped it at one godfather and one godmother. After Trent commoners' children got noble godfathers far more often
-(Turin 7% → 37%, Voghera 18% → 52%) and so did nobles' (Turin 46% → 93%): ties became vertical, a patron for the
-commoner and closure for the elite. Alfani and Gourdon, EHR 65 (2012): godparenthood and marriage witnessing were
-public, formal ties used to build trust in business [abstract, helper]. A church rule changed the shape of the whole
-network.
-
-## 3.8 Royal kinship and war
-
-Benzell and Cooke, "A network of thrones: kinship and conflict in Europe, 1495–1918", *AEJ: Applied* 13 (2021) 102–133:
-using non-political deaths of shared relatives as shocks to the royal kinship network, losing kinship links raises the
-frequency and length of war; a pair of rulers whose children had married and who became fully disconnected faced 9.5
-percentage points more annual war probability; the share of monarchs with kinship ties tripled over the period, and
-nearly half of the fall in war after 1800 is attributed to denser kinship [read, helper: RePEc abstract and AEA
-Research Highlights].
-
-## 3.9 Prosopography
-
-Namier, *The Structure of Politics at the Accession of George III* (1929): "paper-chases" through family and social
-links to explain each member's conduct; he found no Whig and Tory parties, only active politicians, office-holders who
-always backed the government, and a majority of independents. Critics: Butterfield (he "took the mind out of
-history"); Colley, Cruickshanks and Clark (a Tory party existed) [read, helper: Thomas, *Reviews in History* 32,
-1997]. Stone, "Prosopography" (*Daedalus* 1971), separated an elite school (Beard, Namier) from a statistical mass
-school [read, helper, via Wikipedia]. The lesson for a model: ties explain much of who did what, and the critics' point
-(ideas and interests also moved people) is why ties are terms beside interests, never the whole decision.
-
-## 3.10 Sizes and dynamics
-
-| Quantity | Value | Source |
-|---|---|---|
-| A modern person's network | 153.5 (SD 84.5), 124.9 actively contacted; 25% kin, 63% friends | Hill and Dunbar, *Human Nature* 14 (2003), 43 respondents [read, helper] |
-| A great merchant's trading contacts | about 97 traders in one merchant's letters | Edwards and Ogilvie (§3.6) |
-| A merchant community's partners and agents | 550+ | Greif 2012 |
-| A great firm's correspondence | about 143,000 letters to and from about 300 towns | Datini archive, Wesleyan project [read, helper] |
-| A magnate's sworn retinue | about 75 contracts in four years, 40 in the next four; about 200 at death | §3.4 |
-| A king's affinity | about 150 knights and 105 esquires over a reign | §3.4 |
-| Elite families' marriage and business ties among themselves | mean degree 4.4 in a 16-family subset | §3.2 |
-| Ottoman governors' tenure | 70% dismissed within three years (c. 1570) | §2.5 |
-| Ottoman posts from grandee households | about half (1683–1703) | §3.5 |
-| Godparents per baptism | before Trent 1 to 20+, nobles up to 100; after, at most 2 | §3.7 |
-
-**For the game** [calc and inference]: a tracked noble's ties *to other tracked persons* should number in the tens at
-most, kin included: the hundreds of a retinue or a firm's correspondence were men the game does not track. A retinue
-passed to an adult heir who could pay it. Kin ties were cheap to keep; others needed contact or a favour (§3.1).
-
-## Gaps (so far)
+## Gaps
 
 - Easterly and Pennings's published version was not compared with the working paper.
 - Dube and Harish's effect size in the published version.
