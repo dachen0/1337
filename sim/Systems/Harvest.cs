@@ -103,10 +103,12 @@ public sealed partial class Simulation
         {
             var slot = j.Slots[s];
             if (slot.Food <= 0 || j.Filled[s] <= 0) continue;
+            if (slot.Origin == JobOrigin.Land && SettlementOn) continue; // settlement: land's food comes from LandFood below
             double v = j.Filled[s] * slot.Food * (actual ? Math.Max(0, 1 + slot.Weather * (y - 1)) : 1) * (slot.Origin == JobOrigin.Land ? lf : 1);
             sum += v;
             b?.Base($"{slot.Source} ({Breakdown.Num(j.Filled[s], 1)}k workers × {Breakdown.Num(slot.Food, 1)})", v);
         }
+        if (SettlementOn) return sum + LandFood(p, actual, b); // settlement (Settlement.cs): the production function of land
         if (WagesOn)
         {
             if (lf != 1) b?.Note($"Land to spare: {Breakdown.Num(LandPerHand(p), 2)} hands per holding, ×{Breakdown.Num(lf, 2)} per hand (in the lines above)");

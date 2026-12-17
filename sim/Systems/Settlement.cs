@@ -52,7 +52,7 @@ public sealed partial class Simulation
         var s = State.Settlement = new SettlementState
         {
             Arable = A(), Pasture = A(), Scrub = A(), Wood = A(), Waste = A(), Ploughable = A(), Arable0 = A(), Pasture0 = A(),
-            Scrub0 = A(), Hands0 = A(), People0 = A(), Villages = A(), Deserted = A(), FoodTarget = A(), Dear = A(),
+            Scrub0 = A(), Hands0 = A(), People0 = A(), Villages = A(), Deserted = A(), FoodTarget = A(), Dear = A(), Dear0 = A(),
             Neglected = A(), Converted = A(), Cleared = A(), Days = A(),
         };
         Array.Fill(s.FoodTarget, 1.0);
@@ -110,14 +110,18 @@ public sealed partial class Simulation
 
     double Holdings0(int p) => Sett.Arable0[p] + D.SettlementPastureHands * Sett.Pasture0[p];
 
-    /// <summary>Hands per holding against 1337 (1 = as full as then), from the land's workers and the holdings in use.</summary>
-    public double HoldingHands(int p) => SettlementOn ? HoldingHandsAt(p, LandHands(p), Sett.Arable[p], Sett.Pasture[p]) : 1;
+    /// <summary>
+    /// Hands per arable holding against 1337 (1 = as full as then; the design's x_A): the land's workers against the
+    /// arable in use, each as a share of 1337's. Tenancy, the holders' vacant land, the hands pressing to clear and the
+    /// size of villages read it.
+    /// </summary>
+    public double ArableHands(int p) => SettlementOn ? ArableHandsAt(p, LandHands(p), Sett.Arable[p]) : 1;
 
-    double HoldingHandsAt(int p, double hands, double arable, double pasture)
+    double ArableHandsAt(int p, double hands, double arable)
     {
-        double h0 = Sett.Hands0[p], k = Holdings(p, arable, pasture), k0 = Holdings0(p);
-        if (h0 <= 1e-6 || k <= 1e-9 || k0 <= 1e-9) return 1;
-        return hands / k / (h0 / k0);
+        double h0 = Sett.Hands0[p], a0 = Sett.Arable0[p];
+        if (h0 <= 1e-6 || arable <= 1e-9 || a0 <= 1e-9) return 1;
+        return hands / arable / (h0 / a0);
     }
 
     // ------------------------------------------------------------------ the holders' target
@@ -153,6 +157,79 @@ public sealed partial class Simulation
     /// 1 until technique supplies a factor; climate's cultivation limit (§9) would enter here the same way.
     /// </summary>
     double SettlementHusbandry(int p, Breakdown? b) => 1;
+
+    // ------------------------------------------------------------------ the production function of land
+
+    /// <summary>
+    /// Output of a holding against a full one (1337's hands) at <paramref name="x"/> hands per holding: x^α, a falling
+    /// rate (α = land_labour_elasticity, Clark's rents and wages after the Black Death, wages research §3), up to a
+    /// ceiling where more hands add nothing, and below a floor of hands where each hand works at most so much land and
+    /// the rest lies idle. The ends are wages' own bounds on output per hand (land_factor_min, land_factor_max), so with
+    /// settlement on wages' land factor is this curve per hand, g(x)/x: one statement of diminishing returns, read by
+    /// the food below and by wages' rent and land output alike. Between the ends it is the same as with settlement off;
+    /// beyond the ceiling the old rule let output grow 0.6 a hand without end.
+    /// </summary>
+    public double LandCurve(double x)
+    {
+        if (x <= 0) return 0;
+        double a = D.LandLabourElasticity, lo = LandHandsFloor, hi = LandHandsCeiling;
+        if (x < lo) return x * D.LandFactorMax;
+        return Math.Pow(Math.Min(x, hi), a);
+    }
+
+    /// <summary>Hands per holding below which a hand works no more land (output per hand at land_factor_max).</summary>
+    public double LandHandsFloor => Math.Pow(D.LandFactorMax, 1 / (D.LandLabourElasticity - 1));
+
+    /// <summary>Hands per holding beyond which more hands add nothing (where output per hand reached land_factor_min).</summary>
+    public double LandHandsCeiling => Math.Pow(D.LandFactorMin, 1 / (D.LandLabourElasticity - 1));
+
+    /// <summary>Is the province's land goods job pasture work (its good is livestock, wool or horses)?</summary>
+    bool PastureSlot(int p, in JobSlot slot) =>
+        slot.Origin == JobOrigin.Land && GoodsOf(p) is { } g && slot.Source == g.Name && D.SettlementPastureGoods.Contains(g.Id);
+
+    /// <summary>
+    /// Food from the province's land in a year (thousands of rations), settlement on: the one production function of
+    /// land, its arguments each a line of <paramref name="b"/>. Per land class (arable, pasture): the area in use and
+    /// what it is worth in 1337's land (the worst is ploughed last), the hands on it, the rations a hand grows on a full
+    /// holding (the class's soil and season as in 1337), the year's weather (grain takes its full swing, beasts half);
+    /// then the curve for hands per holding on all the land in use (<see cref="LandCurve"/>), technique and works.
+    /// Called by the harvest (Gather) in place of the land lines; what it returns is the food that enters the stock.
+    /// </summary>
+    double LandFood(int p, bool actual, Breakdown? b)
+    {
+        var s = Sett;
+        var j = Jobs(p);
+        double y = State.Provinces[p].HarvestFactor;
+        double kept = Wg.LandKept[p], k = j.LandSlots * kept, x = k > 1e-9 ? j.LandFilled / k : 1;
+        double perHand = LandFactorOf(p, j); // = LandCurve(x) / x (Wages.LandFactorAt)
+        const double technique = 1, works = 1; // hooks: a husbandry practice (technique.md), works (settlement.md §6, v2)
+        double handsA = 0, handsP = 0, normA = 0, normP = 0, foodA = 0, foodP = 0;
+        for (int i = 0; i < j.Slots.Length; i++)
+        {
+            var slot = j.Slots[i];
+            if (slot.Origin != JobOrigin.Land || slot.Food <= 0 || j.Filled[i] <= 0) continue;
+            double w = actual ? Math.Max(0, 1 + slot.Weather * (y - 1)) : 1;
+            double hands = j.Filled[i], norm = hands * slot.Food, v = norm * w * perHand * technique * works;
+            if (PastureSlot(p, slot)) { handsP += hands; normP += norm; foodP += v; }
+            else { handsA += hands; normA += norm; foodA += v; }
+        }
+        if (b != null)
+        {
+            double a = s.Arable[p], a0 = s.Arable0[p], q0 = QualityArable(p, a0), worth = q0 > 1e-12 ? a0 * QualityArable(p, a) / q0 : a;
+            b.Note($"Arable in use {Breakdown.Num(a, 0)} kha (×{Breakdown.Num(a0 > 0 ? a / a0 : 1, 2)} of 1337), worth {Breakdown.Num(worth, 0)} kha of 1337's land; " +
+                   $"pasture {Breakdown.Num(s.Pasture[p], 0)} kha at {Breakdown.Num(D.SettlementPastureHands, 1)} of the hands a hectare");
+            b.Note($"Holdings in use {Breakdown.Num(k, 1)}k ({Breakdown.Num(kept * 100, 0)}% of the land's jobs), hands on the land {Breakdown.Num(j.LandFilled, 1)}k: " +
+                   $"{Breakdown.Num(x, 2)} a holding");
+            b.Note($"Output per hand ×{Breakdown.Num(perHand, 2)} of a full holding's: falling as hands crowd the land, nothing more beyond " +
+                   $"{Breakdown.Num(LandHandsCeiling, 2)} a holding");
+            string Weather(double hands, double norm, double food) =>
+                actual && norm > 0 ? $", weather ×{Breakdown.Num(food / Math.Max(1e-12, norm * perHand * technique * works), 2)}" : "";
+            if (handsA > 0) b.Base($"Arable: {Breakdown.Num(handsA, 1)}k hands × {Breakdown.Num(normA / handsA, 2)} rations a hand on a full holding{Weather(handsA, normA, foodA)}", foodA);
+            if (handsP > 0) b.Base($"Pasture: {Breakdown.Num(handsP, 1)}k hands × {Breakdown.Num(normP / handsP, 2)} rations a hand on a full holding{Weather(handsP, normP, foodP)}", foodP);
+            b.Note("Technique ×1 (no husbandry practice yet); works: none yet");
+        }
+        return foodA + foodP;
+    }
 
     // ------------------------------------------------------------------ the harvest seam
 
@@ -201,7 +278,7 @@ public sealed partial class Simulation
         double hands = LandHands(p), k1 = Holdings(p, a, pa);
 
         // 1. Neglect: arable beyond what half the 1337 hands per holding can work is untenanted; 40% of it goes to grass.
-        double h = HoldingHandsAt(p, hands, a, pa);
+        double h = ArableHandsAt(p, hands, a);
         double neglect = a * Math.Max(0, 1 - h / D.SettlementMinHands) * D.SettlementNeglect;
         a -= neglect; pa += neglect;
         // 2. Grass grazed by too few hands goes to scrub; 3. scrub beyond its 1337 extent goes to wood.
@@ -211,11 +288,12 @@ public sealed partial class Simulation
         double wooded = Math.Max(0, sc - s.Scrub0[p]) * D.SettlementWooding;
         sc -= wooded; wd += wooded;
 
-        // 4. The holders put vacant holdings to grass, toward their target, at most 3% of the arable a year.
+        // 4. The holders put the holdings still untenanted to grass, toward their target, at most 3% of the arable a year
+        //    (tenanted land only by enclosure, v2: survivors and heirs take up vacant holdings down to half the hands).
         double target = TargetArable(p);
-        h = HoldingHandsAt(p, hands, a, pa);
+        h = ArableHandsAt(p, hands, a);
         double convert = 0;
-        if (a > target) convert = Math.Max(0, Math.Min(Math.Min(D.SettlementConvertMax * a, a - target), a * Math.Max(0, 1 - h)));
+        if (a > target) convert = Math.Max(0, Math.Min(Math.Min(D.SettlementConvertMax * a, a - target), a * Math.Max(0, 1 - h / D.SettlementMinHands)));
         a -= convert; pa += convert;
 
         // 5. Where hands press on the land and the target is above the arable: plough grass, then scrub, then wood back,
@@ -261,7 +339,7 @@ public sealed partial class Simulation
         if (k1 > 1e-9) Wg.LandKept[p] = Math.Clamp(Wg.LandKept[p] * k2 / k1, D.LandKeptMin, 1);
 
         // Villages: tilled arable / village size, the size growing as hands per holding fall; losses are deserted sites.
-        double hh = Math.Min(1, HoldingHandsAt(p, hands, s.Arable[p], s.Pasture[p]));
+        double hh = Math.Min(1, ArableHandsAt(p, hands, s.Arable[p]));
         double v = s.Arable[p] / (D.SettlementVillageKha * Math.Pow(Math.Max(hh, 1e-3), D.SettlementVillageSize));
         double dv = v - s.Villages[p];
         if (dv < 0) s.Deserted[p] -= dv;
@@ -271,7 +349,7 @@ public sealed partial class Simulation
         s.FoodTarget[p] = FoodTargetFor(p);
     }
 
-    /// <summary>The holders' running reckoning of grain against wool (1 = as at the start).</summary>
+    /// <summary>The holders' running reckoning of grain against wool (1 = as at the first yearly step).</summary>
     void UpdateDear(int p)
     {
         var s = Sett;
@@ -279,7 +357,8 @@ public sealed partial class Simulation
         int m = MarketOf(p), g = State.Markets != null ? Data.MarketGoods.IndexOf(D.SettlementPastoralGood) : -1;
         if (m >= 0 && g >= 0 && Market(m) is { } mk && g < mk.Price.Length && mk.Price[g] > 0) wool = mk.Price[g];
         double r = food > 0 && wool > 0 ? food / wool : 1;
-        s.Dear[p] = (1 - D.SettlementPriceMemory) * s.Dear[p] + D.SettlementPriceMemory * r;
+        if (s.Dear0[p] <= 0) { s.Dear0[p] = r; return; } // the first step sets the normal (prices differ by season and place)
+        s.Dear[p] = (1 - D.SettlementPriceMemory) * s.Dear[p] + D.SettlementPriceMemory * r / s.Dear0[p];
     }
 
     // ------------------------------------------------------------------ seams for others

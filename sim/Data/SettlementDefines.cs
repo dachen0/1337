@@ -36,6 +36,8 @@ public sealed partial class Defines
     // --- Holdings (§2) ---
     /// <summary>Hands a hectare of pasture needs against a hectare of arable: holdings in use = arable (by quality) + this × pasture.</summary>
     public double SettlementPastureHands = 0.2;
+    /// <summary>Goods whose land work is pasture (design §2: livestock, wool and horses); the rest of the land's work is arable.</summary>
+    public List<string> SettlementPastureGoods = new() { "livestock", "wool", "horses" };
     /// <summary>Quality of the last land ploughed: q = 1 − this × (arable / ploughable)².</summary>
     public double SettlementQualityFall = 0.5;
 
@@ -90,6 +92,7 @@ public sealed partial class GameData
             Need(u.Ploughable >= u.Arable, $"settlement_land_use '{id}': ploughable must be at least arable");
         }
         Need(d.SettlementMonth is >= 1 and <= 12, "settlement_month must be 1 to 12");
+        foreach (var g in d.SettlementPastureGoods) Need(Goods.IndexOf(g) >= 0, $"settlement_pasture_goods names unknown good '{g}'");
         Need(d.SettlementMinHands > 0 && d.SettlementUngrazed > 0, "settlement_min_hands and settlement_ungrazed must be above zero");
         foreach (var (name, v) in new[] { ("settlement_neglect", d.SettlementNeglect), ("settlement_scrubbing", d.SettlementScrubbing),
                      ("settlement_wooding", d.SettlementWooding), ("settlement_pasture_hands", d.SettlementPastureHands),

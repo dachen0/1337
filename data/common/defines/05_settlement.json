@@ -37,15 +37,20 @@
   // the last land ploughed yields half (design §4, low confidence: Postan against Titow and Farmer; no regional
   // series of yields on marginal land was found).
   "settlement_pasture_hands": 0.2,
+  "settlement_pasture_goods": ["livestock", "wool", "horses"],   // land work on these goods is pasture (design §2)
   "settlement_quality_fall": 0.5,
 
   // Holders' choice (design §4). Target arable a* = arable₀ × (real wage / start)^−0.6 × (food price / wool price)^0.5:
   // a wage of ×1.6 gives 0.75, England's arable by 1450 against 1300 (Broadberry et al. 2010 Table 1: 7.64 against
   // 11.52 M acres is 0.66; Table 9: the pastoral share of farm output 47% → 70%) [calc]. Holders put vacant holdings to
   // grass at up to 3% of the arable a year; tenanted land only under enclosure (v2). The guards keep a* within
-  // 0.5–1.5 of 1337 (none binds in the runs measured).
+  // 0.5–1.5 of 1337. The design's grain-against-wool term (^0.5) is off in this version: the harvest's food price
+  // compares what is in hand with the normal ration, so the larger ration households grow where land is to spare
+  // reads as a glut and grain against wool fell to a fifth of its start within ten years of a plague in the test
+  // world, counting land a head a second time through the wage. It returns when food is priced against what
+  // households want (the production design, PLAN §5.15).
   "settlement_wage_elasticity": -0.6,
-  "settlement_price_elasticity": 0.5,
+  "settlement_price_elasticity": 0.0,
   "settlement_target_min": 0.5,
   "settlement_target_max": 1.5,
   "settlement_pastoral_good": "wool",

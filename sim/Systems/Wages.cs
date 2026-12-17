@@ -192,7 +192,7 @@ public sealed partial class Simulation
 
     /// <summary>The land factor at x hands per holding.</summary>
     public double LandFactorAt(double x) =>
-        x == 1 ? 1 : Math.Clamp(Math.Pow(Math.Max(x, 1e-6), D.LandLabourElasticity - 1), D.LandFactorMin, D.LandFactorMax);
+        x == 1 ? 1 : SettlementOn ? LandCurve(x) / x : Math.Clamp(Math.Pow(Math.Max(x, 1e-6), D.LandLabourElasticity - 1), D.LandFactorMin, D.LandFactorMax);
 
     /// <summary>For the subsistence fill (Jobs.cs): last month's land factor, so the fill does not chase itself.</summary>
     /// <summary>The commons' demand for crafts and services against the start: population jobs are multiplied by it (1 with wages off).</summary>

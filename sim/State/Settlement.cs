@@ -19,8 +19,9 @@ public sealed class SettlementState
     public double[] Villages = Array.Empty<double>(), Deserted = Array.Empty<double>();
     /// <summary>Per province: the ration households grow for, against the normal (the harvest seam; 1 = normal).</summary>
     public double[] FoodTarget = Array.Empty<double>();
-    /// <summary>Per province: the food price against wool the holders reckon with (a running mean, 1 = normal).</summary>
-    public double[] Dear = Array.Empty<double>();
+    /// <summary>Per province: the food price against wool the holders reckon with (a running mean, 1 = as at the first
+    /// yearly step), and that first step's ratio (0 until it is taken).</summary>
+    public double[] Dear = Array.Empty<double>(), Dear0 = Array.Empty<double>();
     /// <summary>Per province, last year: kha of arable left to grass untenanted, put to grass by holders, ploughed back; labour-days (thousands) spent clearing.</summary>
     public double[] Neglected = Array.Empty<double>(), Converted = Array.Empty<double>(), Cleared = Array.Empty<double>(),
         Days = Array.Empty<double>();
