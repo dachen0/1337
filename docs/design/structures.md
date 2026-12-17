@@ -374,31 +374,53 @@ people with a background (village notable, artisan, clergy, gentry, master, merc
 child rises under its strongest grown lord that is itself past the revolt line (`FactionLeader`); a rebel realm whose
 leader dies without heirs is led by a man of its own gentry (`RebelSuccessor`).
 
-**Calibration and departures** (four seeds, 100 years, against realism at 2b481e5; the report is
-`docs/reviews/plausibility_after_structures.md`). Every constant is the design's value or a definition: none was
-turned to fit a row. Rows the change moves out of range are left there with their causes (the report). Departures
-from the design: "Squeezed" is not counted while the lord's lands are occupied in a war he has left (the squeeze is
-the war's, not the crown's); the appetite keeps the interim formula's weights with base 1 (above); no per-actor
-utility in months of income yet (backing and loyalty terms stand in); towns and clergy show stances but do not vote.
+**Calibration and departures** (four seeds, 100 years, against `main` at 63bf253 with wages, assemblies and persons
+on; the report is `docs/reviews/plausibility_after_structures.md`, hashes 38A128E0CC5BBE35, B71081C19C61C537,
+2AA5F19B4C653A84, E46323C31405047E). Every constant is the design's value or a definition: none was turned to fit a
+row. Rows the change moves out of range are left there with their causes. 144 of 309 rows in range against main's 152
+of 299 (the ten new rows are this system's); 16 rows closer, 36 further. Departures from the design: "Squeezed" is not
+counted while the lord's lands are occupied in a war he has left (the squeeze is the war's, not the crown's); the
+appetite keeps the interim formula's weights with base 1 (above); no per-actor utility in months of income yet
+(backing and loyalty terms stand in); towns and clergy show stances but do not vote (the assembly's estates vote on
+grants, not on war).
 
-Rows the change moved out of range, with their causes (diagnostic runs with one term switched off, four seeds):
-- `war.wars_per_decade_major` 1.22 → 1.00 and `war.at_war_share_major` 44% → 34%: the −F in the appetite and the
-  odds. Fiscal pressure rises from 0 to about 0.3 over the century (interest 0.09, erosion 0.11, debt and deficit
-  0.05 each in seed 1 after 1360) and pulls the mean appetite from 1.08 to 0.86, under the 1.2 a war without a claim
-  needs. With F out of the appetite the rows return to 1.55 and 45%. Missing mechanisms: how strained crowns paid
-  for war (grants and aids by assemblies, ransoms and plunder the lords expect: assemblies, finance, and this
-  system's per-actor utility in months of income); a revenue that falls for a whole century as people do (recovery).
-- `war.length_share.1` 27% → 30%, `succ.throne_war_median_years` 0.98 → 0.72, `succ.throne_war_claimant_died_share`
-  13% → 6%: "The realm is tired" at the design's 40·(1 − S) from the first month; without it 27%, 0.86 and 9%. It
-  stands in for contingents going home and grants failing (armies by source, assemblies).
-- `war.army_share_war` and `campaign.field_army_share` (higher in all four seeds): fewer realms fight, and those that
-  do are the solvent ones, which field larger armies (finance sizes them).
-- `succ.attainders_reversed_share` 12% → 9.5%: more risings at the design's loyalty terms (armed crises 5.7 → 6.8,
-  in range), so more attainders for the restorations (succession) to reverse.
-- Structures rows: `ruler_slope_personal` is noise around 0 (64 reigns; −0.05 to +0.10 across the diagnostic runs):
-  a ruler reaches territory only through war, and command is the battles system's; `minority_civil_war_constrained`
-  0.48 is the base rate of the realms that are constrained now (adult accessions 0.43): fragmented realms with
-  strong lords, not crowns held by assemblies and offices.
+Rows the change moved out of range, with their causes (diagnostic runs with one term switched off, four seeds each):
+- `war.wars_per_decade_major` 1.33 → 1.07 and `war.at_war_share_major` 44% → 37.5%: the −F in the appetite and the
+  odds (with F out of both, on the realism of 2b481e5, the rows returned to 1.55 and 45%). Fiscal pressure rises
+  from 0 to about 0.3 over the century and pulls the mean appetite under the 1.2 a war without a claim needs. Neither
+  loyalty term moves them (without "Squeezed" 1.11 and 37%; without "favour dried up" 1.08 and 35%). Missing
+  mechanisms: how strained crowns paid for war (ransoms and plunder the lords expect; this system's per-actor utility
+  in months of income; assemblies' grants now exist but do not enter the appetite); a revenue that falls for a whole
+  century as people do (recovery). `war.countries_survival_century` 86% → 90% and `war.no_territory_change` 73% →
+  78% follow from the fewer wars.
+- `war.length_share.1` 28% → 30%, `succ.throne_war_median_years` 0.92 → 0.81, `succ.throne_war_claimant_died_share`
+  9.9% → 7.8%, `succ.throne_war_settled_share` 43% → 51%: "The realm is tired" at the design's 40·(1 − S) from the
+  first month (without it, on 2b481e5: 27%, 0.86 and 9%). It stands in for contingents going home and grants failing
+  (armies by source; assemblies).
+- `realm.crown_share_drift` 0.82 → 0.70 (all four seeds lower: 0.67–0.75 against 0.76–0.89): the lords' loyalty
+  terms lower compliance and so the dues that reach the crown. Without "Squeezed" 0.77, without "The king's favour
+  has dried up" 0.73. With wages on the squeeze is wages' (income against its twenty-year average), and after the
+  plague the lords' incomes fall to about a third (`wages.lord_income_low` 0.35), so the mean term is −3 against −1
+  before wages. The squeeze and the dried favour are the design's causes; the crown's answer to a squeezed nobility
+  (offices, pensions, war) is the mechanism missing, owned by this system's per-actor utility and the court.
+- `econ.output_per_head` 1.20 → 1.26 and `finance.max_debt_years` 6.7 → 7.3 (just out of range): fewer wars and
+  more risings (armed crises 6.1 → 7.3, in range); within 5% of the bounds and inside the spread of the seeds
+  (1.20–1.30, 6.6–8.7).
+- `war.army_share_war` (already high on main, 0.60% → 0.64%): fewer realms fight, and those that do are the solvent
+  ones, which field larger armies (finance sizes them).
+- Structures rows: `ruler_slope_personal` 0.016 against 0.12–0.18 and `ruler_slope_constrained` −0.074 against
+  ±0.05 (a ruler reaches territory only through war, and command is the battles system's; the slopes rest on 60-odd
+  reigns and moved by ±0.1 between diagnostic runs); `minority_civil_war_constrained` 0.45 is the base rate of the realms that are
+  constrained now (adult accessions 0.34): fragmented realms with strong lords, not crowns held by assemblies and
+  offices. `minority_civil_war_personal` 0.38 (in range).
+
+**The lords' loyalty in peace** (seed 1, 100 years, `p1337 structures`): after the first decade the mean is +4 to +9,
+the median +2 to +7, the tenth percentile about −10, the ninetieth +22 to +32; 28–38% are restive (below 0) and 2–7%
+under the revolt line (−15). The first two years are lower (mean −1.4 and +0.1, 13% and 10% under the line) while the
+starting realms settle. The realm's own terms dominate (privileges, the crown's strength, fealty, a fragmented realm,
+distance, culture); this system's are smaller: "Squeezed" −2.7 to −3.5 on average once wages' squeeze applies,
+"The king's favour has dried up" −3 to −4 as fiscal pressure grows, "No place for my sons" −0.3 to −0.5, "The king's
+handling" +0.4 to +1.2. Armed crises are 7.3 a realm-century (in range, 4–10; main 6.1): the baseline is not too low.
 
 **Fixes in other systems' code found by the checks** (each small, listed for their owners):
 - Markets (`Economy.cs` `DailyConstruction`): a completed building with sea carriers (a harbour) rebuilds the
