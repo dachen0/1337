@@ -123,6 +123,24 @@ static class MoneyReport
                           $"  {(coin > 0 ? 12 * py / coin : 0),8:F1}  {cv,4:F2}  {mm.Fields.Count(f => f.Known),3}/{mm.Fields.Count(f => f.Known && f.ExhaustedYear < 0),-3}  {realm}");
         prev = (mm.Mined, mm.Landed, mm.Drained, mm.Worn, sim.Date.Year);
         if (mm.Ledger is { } lg && sim.LedgerOn) LedgerLine(sim, lg);
+        CrownLine(sim);
+    }
+
+    /// <summary>The crowns: income, treasuries, the AI's budget for its armies (at peace or war as each stands) and the men kept.</summary>
+    static void CrownLine(Simulation sim)
+    {
+        double income = 0, treasury = 0, budget = 0, upkeep = 0, men = 0;
+        foreach (var c in sim.State.Countries)
+        {
+            if (!c.Alive) continue;
+            income += Math.Max(0, c.LastIncome);
+            treasury += c.Treasury;
+            budget += sim.AiMilitaryBudget(c);
+            upkeep += sim.ArmyUpkeep(c.Id);
+            men += sim.ArmiesOf(c.Id).Sum(a => a.Men);
+        }
+        Console.WriteLine($"        crowns: income {income:F0} g/m, treasuries {treasury:F0}, army budget {budget:F0} g/m ({budget / Math.Max(1e-9, income) * 100:F0}% of income), " +
+                          $"army upkeep {upkeep:F0} g/m, men {men / 1000:F0}k");
     }
 
     /// <summary>The ledger (docs/design/money.md "The ledger"): metal by holder kind, owed, dues not collected, kind eaten, gold's price in silver.</summary>

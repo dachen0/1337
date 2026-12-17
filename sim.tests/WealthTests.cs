@@ -50,7 +50,7 @@ public class WealthTests
     public void WealthOffChangesNothingWithTheLedgerOn()
     {
         // wealth_bands is off in the data. With the ledger on and wealth off, the state is the ledger's as it was before
-        // W1: a golden hash from main aaf3c13 (step 3 merged), taken by this test's run on that code.
+        // W1: a golden hash from main 1f4400e (frontiers, production P1 and court step 4 merged), taken by this test's run on that code.
         Assert.False(w.Data.Defines.WealthBands);
         var data = GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"ledger_enabled\": true }"));
         var sim = Simulation.NewGame(data, 4);
@@ -59,7 +59,7 @@ public class WealthTests
         Assert.False(sim.WealthOn);
         Assert.Null(sim.State.Money!.Wealth);
         Assert.Null(sim.State.Money!.Ledger!.Pops);
-        Assert.Equal("D7481CFF0BA82A2C", SaveGame.StateHash(sim.State));
+        Assert.Equal("1EDE63E72C650FE1", SaveGame.StateHash(sim.State));
     }
 
     [Fact]
