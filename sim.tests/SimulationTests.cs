@@ -68,6 +68,11 @@ public class SimulationTests
         }
         Assert.Equal(SaveGame.FormatVersion, SaveGame.Load(w.Data, SaveGame.Serialize(sim), out _).State.Version);
 
+        // The format before this one still loads, and is this format from then on.
+        var seven = SaveGame.Load(w.Data, Edit(n => { n["Header"]!["Version"] = SaveGame.OldestReadableVersion; n["State"]!["Version"] = SaveGame.OldestReadableVersion; }), out _);
+        Assert.Equal(SaveGame.FormatVersion, seven.State.Version);
+        Assert.Equal(SaveGame.StateHash(sim.State), SaveGame.StateHash(seven.State));
+
         // An old save (format 1, before characters) and one from a newer build are refused with a clear message.
         var old = Assert.Throws<InvalidDataException>(() => SaveGame.Load(w.Data, Edit(n => { n["Header"]!["Version"] = 1; n["State"]!["Version"] = 1; }), out _));
         Assert.Contains("older version", old.Message);

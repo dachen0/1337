@@ -378,6 +378,7 @@ public sealed partial class Simulation
             o.DeathsByClass[g.Class] += x;
             total += x;
         }
+        PopAccount?.AddDisease(o.Disease, p, -total);
         return total;
     }
 

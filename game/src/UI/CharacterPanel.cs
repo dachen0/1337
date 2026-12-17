@@ -20,7 +20,7 @@ public partial class CharacterPanel : PanelContainer, IHudPanel
     [UiModule]
     static void Register(UiRegistry r) => r.Panel(new PanelSpec
     {
-        Id = "characters", Title = "Character", Dock = Dock.Right, Order = 30, EscCloses = false,
+        Id = "characters", Title = "Character", Dock = Dock.Right, Order = 30, Width = 420,
         Create = () => new CharacterPanel(),
         // "--characters" or "--panel=characters" opens the player's ruler once the game runs; ":<id>" a character.
         Flag = "characters",
