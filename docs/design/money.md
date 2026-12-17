@@ -321,6 +321,7 @@ The ledger knows no kind's layout. A new kind (W1's bands, W3's firms) registers
 | Lender | market of the banking house (`Loan.Home`'s) | `State.Money` lender coin | its own | no | step 3; retired by firms (W3) |
 | Church, Town, Pops, Family, Guild, Firm | as wealth.md §1.1 | their systems | wealth §3.3 | Pops, Guild, Firm yes; Church, Town, Family no | W1–W3 |
 | Community (16), Office (17) | village or commune; office body | their systems | the province's | no | W1; state build |
+| Company (18) | the free company's id | `Company.Purse` (armies by source) | where it stands | no (a chest) | in the account since main 216bfcd; a holder in step 3 |
 | Ground | ore field index; −1 for coin struck before 1337 | — (a source) | the field's mint | — | step 3 |
 | Wear, Hoard | market where worn or lost | counters | — | — | v1 / step 3 |
 | Beyond | node index | the node's stock | its gates | — | only where a world declares a node |
@@ -578,7 +579,9 @@ Africa's and the Americas' fields in this format.
      load-time recomputation matches.
    - Per-market totals and world counters are double.
 7. **Two metals.** Taken (L3).
-8. **Causes.** Taken: appended in step 3 from 61 in wealth's order, so that the numbers are fixed before W1.
+8. **Causes.** Taken: appended in step 3 in wealth's order after the account's own (61–68 went to armies by source
+   and know-how: scutage, company contracts and pay, household bounty, companies' ravaging, arms bought abroad,
+   masters hired, a company's purse at its end), so that the numbers are fixed before W1.
    "Opening" is not added: `OpeningCoin` (47) is the opening of every balance sheet, and `Deliver` uses the same
    cause. Step 3 adds `Exchange`, `LenderCapital` and `Revalued` (a report line, not a flow) after them.
 9. **No None and no Beyond.** Taken: invariant failures with the ledger on (L4, L5).

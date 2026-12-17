@@ -203,6 +203,47 @@ and at the capital) but does not touch the treasury.
   the Sahel against Hungary. The decision does not depend on the exact numbers, only on the ratios having differed by a
   factor of about two between the ends of Eurasia, which every source above agrees on.
 
+## After main 216bfcd: armies by source and know-how
+
+Main brought two systems that move gold: armies by source (company purses, scutage, company contracts and pay, household
+bounty, plunder by receiver, companies' ravaging) and know-how (arms bought abroad, masters hired). Each of their balance
+changes now has a `Book` line beside it (Musters.cs, Companies.cs, TechniqueLevers.cs, and the economy's lines).
+A company's purse is a kept balance (kind Company).
+
+The army pay of the crown's own men and of lords' contingents is booked to Pops, the men who receive it. Pops is an
+implied holder: it keeps no balance yet. The account prints flows to implied holders apart from flows to no one, and
+takes the residual over kept kinds only.
+
+Generated world, seed 1, 30 years, everything on by default (`run --years 30 --seed 1 --check --moneyaccount`). The
+residual is zero: the largest is 6e-10 gold in a year, in no month. Gold a year:
+
+| Flow | Payer → payee | Gold a year | Class |
+|---|---|---|---|
+| a company's month of pay arriving in its purse | none → company | 388 | made from nothing (its payer is the crown's army upkeep below, paid to no one) |
+| army pay: the companies' share | crown → none | 394 | paid to no one |
+| army pay: the crown's and lords' men | crown → pops | 3,279 | to an implied holder |
+| crowns pay companies (hire, arrears, buy-off, turning coat) | crown → company | 186 | between balances |
+| scutage | lord → crown | 9 | between balances |
+| household bounty | crown → pops | 3 | to an implied holder |
+| plunder | none → crown, lord, company | 16.5, 0.4, 1.4 | made from nothing |
+| companies' ravaging | none → company | 16 | made from nothing |
+| masters hired (know-how) | crown → none | 59 | paid to no one |
+| arms bought abroad (know-how) | crown → none | 0 in this run | paid to no one |
+| a company's purse when it breaks up or joins a household | company → none | 553 | paid to no one (nothing reads it again) |
+
+So of the new flows:
+- **Made from nothing:** about 420 a year (company pay as it arrives, plunder, ravaging).
+- **Paid to no one:** about 1,000 a year: the companies' pay in the crown's upkeep, masters, and the purses of
+  companies that end. Companies' purses are never spent; they only grow until the company ends.
+- **To implied holders:** about 3,300 a year of pay to the men.
+
+The rest of the account is as before. Made from nothing is still 14.4% of output, and lords' income is still most of
+it. Under the ledger (step 3), these all become transfers:
+- the companies' pay runs crown → company in one place;
+- plunder and ravaging are taken from the province's market and the chests there;
+- a company's purse passes to its captain's estate (W2) or stays a chest;
+- masters and arms are paid to the market they come from.
+
 ## Reproduce
 
 ```
