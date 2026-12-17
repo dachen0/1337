@@ -56,7 +56,7 @@ public class ReviewWave3Tests
     /// them since) is summoned at the next diplomatic change in a game that runs on, but on the first day in a game that
     /// was loaded. Default switches, test world, seed 5: a save on 13 November 1341 diverges the next day.
     /// </summary>
-    [Fact(Skip = "review wave 3: finding 1, open")]
+    [Fact]
     public void SummonsAfterLoadingMatchesTheGameThatRanOn()
     {
         Assert.Equal(0, FirstDivergence(w.Data, 5, 4 * 365 + 316, 3));
