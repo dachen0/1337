@@ -62,16 +62,16 @@ public sealed class WorldFixture
     public GameData DataNoMarketsNoWagesNoAssemblies => dataNoMarketsNoWagesNoAssemblies ??= GameData.Load(NoPersons(WithFile(WithDefines(Source,
         "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, \"armies_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff)));
 
-    /// <summary>Assemblies, the climate over time and wages off: the world of realism's climate-off golden hashes.</summary>
+    /// <summary>Assemblies, the climate over time, wages and money off: the world of realism's climate-off golden hashes.</summary>
     public GameData DataNoAssembliesNoClimateNoWages => dataNoAssembliesNoClimateNoWages ??= GameData.Load(NoPersons(WithFile(WithDefines(Source,
-        "{ \"climate_enabled\": false, \"wages_enabled\": false, \"armies_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff)));
+        "{ \"climate_enabled\": false, \"wages_enabled\": false, \"armies_enabled\": false, \"money_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff)));
 
     /// <summary>
     /// Defines members that switch off every system that is on by default and came later than the golden pins
-    /// (know-how, armies by source). Each test that pins a hash appends this to its own switches, so a new system adds
+    /// (know-how, armies by source, money). Each test that pins a hash appends this to its own switches, so a new system adds
     /// its switch here and nowhere else. Persons and assemblies are switched off by files (PersonsTests.Off, AssembliesOff).
     /// </summary>
-    public const string LaterOff = "\"know_how_enabled\": false, \"armies_enabled\": false";
+    public const string LaterOff = "\"know_how_enabled\": false, \"armies_enabled\": false, \"money_enabled\": false";
 
     /// <summary>The source with one more defines file merged last.</summary>
     public static MemoryDataSource WithDefines(IDataSource src, string json)

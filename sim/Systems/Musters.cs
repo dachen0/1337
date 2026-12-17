@@ -826,15 +826,18 @@ public sealed partial class Simulation
             State.Countries[a.Owner].Treasury += crown;
             l.Treasury += gold - crown;
             k.Plunder += gold - crown;
+            Book(MoneyCause.Plunder, HolderKind.None, CrownKind(a.Owner), crown); Book(MoneyCause.Plunder, HolderKind.None, LordKind(l), gold - crown); // money account (MoneyAccount.cs): counting only
             return;
         }
         if (a.Source == ArmySource.Company && CompanyOf(a) is { } co)
         {
             co.Purse += gold;
+            Book(MoneyCause.Plunder, HolderKind.None, HolderKind.Company, gold); // money account (MoneyAccount.cs): counting only
             Mu.Stats.CompanyPlunder += gold;
             return;
         }
         State.Countries[a.Owner].Treasury += gold;
+        Book(MoneyCause.Plunder, HolderKind.None, CrownKind(a.Owner), gold); // money account (MoneyAccount.cs): counting only
     }
 
     /// <summary>Disbanding by source: a lord's contingent is let go home, a company released; null for the crown's own men.</summary>
@@ -1353,6 +1356,7 @@ public sealed partial class Simulation
     {
         l.Treasury -= gold;
         State.Countries[crown].Treasury += gold;
+        Book(MoneyCause.Scutage, LordKind(l), CrownKind(crown), gold); // money account (MoneyAccount.cs): counting only
         Ledger.Track("scutage", gold, crown);
     }
 
@@ -1364,6 +1368,7 @@ public sealed partial class Simulation
     {
         State.Countries[country].Treasury -= gold;
         co.Purse += gold;
+        Book(MoneyCause.CompanyContract, CrownKind(country), HolderKind.Company, gold); // money account (MoneyAccount.cs): counting only
         if (ledgerKey.Length > 0) Ledger.Track(ledgerKey, gold, country);
     }
 
@@ -1371,7 +1376,11 @@ public sealed partial class Simulation
     /// A company's month of pay as it arrives: the payer's side is the crown's army upkeep (Finance's expenses: ArmyUpkeep →
     /// <see cref="ArmyPay"/>), charged with the realm's other costs; the company's purse receives it here.
     /// </summary>
-    void ReceiveCompanyPay(Company co, double gold) => co.Purse += gold;
+    void ReceiveCompanyPay(Company co, double gold)
+    {
+        co.Purse += gold;
+        Book(MoneyCause.CompanyPay, HolderKind.None, HolderKind.Company, gold); // money account (MoneyAccount.cs): counting only
+    }
 
     /// <summary>
     /// The crown's bounty to men taken into its household (coin): the crown's treasury to the men of the capital's province.
@@ -1380,6 +1389,7 @@ public sealed partial class Simulation
     void PayHouseholdBounty(int country, int province, double gold)
     {
         State.Countries[country].Treasury -= gold;
+        Book(MoneyCause.HouseholdBounty, CrownKind(country), HolderKind.Pops, gold); // money account (MoneyAccount.cs): counting only
         _ = province;
     }
 

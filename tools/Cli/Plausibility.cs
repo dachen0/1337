@@ -30,7 +30,8 @@ static class Plausibility
         var seeds = (opts.TryGetValue("seeds", out var s) ? s : "1,2,3,4")
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(ulong.Parse).ToList();
         int parallel = Math.Clamp(Int(opts, "parallel", Math.Min(seeds.Count, Environment.ProcessorCount)), 1, Math.Max(1, seeds.Count));
-        var results = RunSeeds(data, targets.Settings, seeds, years * 365, parallel);
+        string? scenario = opts.TryGetValue("scenario", out var sc) ? sc : null; // money: a harness scenario (closed, nomines, west)
+        var results = RunSeeds(data, targets.Settings, seeds, years * 365, parallel, scenario);
         double seconds = sw.Elapsed.TotalSeconds;
 
         var report = new Report(data, targets, results, years, parallel, seconds);
@@ -64,7 +65,7 @@ static class Plausibility
     static int Int(Dictionary<string, string> opts, string key, int def) => opts.TryGetValue(key, out var v) ? int.Parse(v, CultureInfo.InvariantCulture) : def;
 
     /// <summary>Each seed gets its own simulation and collectors; the static data is shared read-only.</summary>
-    static List<StatsResult> RunSeeds(GameData data, StatsSettings settings, List<ulong> seeds, int days, int parallel)
+    static List<StatsResult> RunSeeds(GameData data, StatsSettings settings, List<ulong> seeds, int days, int parallel, string? scenario = null)
     {
         var results = new StatsResult[seeds.Count];
         var lockObj = new object();
@@ -73,6 +74,7 @@ static class Plausibility
             ulong seed = seeds[i];
             var sw = Stopwatch.StartNew();
             var sim = Simulation.NewGame(data, seed);
+            if (scenario != null && sim.ApplyMoneyScenario(scenario) is { } why) throw new InvalidOperationException($"--scenario {scenario}: {why}");
             int startYear = sim.Date.Year;
             results[i] = StatsObserver.Run(sim, days, StatsCollectors.Default(), settings, seed, parallel > 1,
                 year =>

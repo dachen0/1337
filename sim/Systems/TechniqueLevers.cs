@@ -93,6 +93,7 @@ public sealed partial class Simulation
         var (from, gap, cost, why) = HireOffer(x.Country, k, x.Province);
         if (why != null) return CommandResult.Fail(why);
         State.Countries[x.Country].Treasury -= cost;
+        Book(MoneyCause.MastersHired, CrownKind(x.Country), HolderKind.None, cost); // money account (MoneyAccount.cs): counting only
         RealmPolicyOrNew(x.Country).LastHire = State.Day;
         double days = Map.CenterDistance(from, x.Province) * D.CampaignKmPerPixel / PDef.MasterKmPerDay;
         Schedule(State.Day + Math.Max(1, (int)Math.Ceiling(days)), EventKind.MastersArrive, x.Province | ((int)KnowRoute.Hired << 16), k + 64 * from);

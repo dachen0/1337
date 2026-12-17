@@ -1060,7 +1060,9 @@ public sealed partial class Simulation
             w.FoodUsed[li] = 0;
         }
 
-        // Trade: passes over the links in fixed order, alternating direction.
+        // Trade: passes over the links in fixed order, alternating direction. Prices compare in silver: each market's
+        // relative prices × its price level (money, Money.cs; all 1 without money).
+        var lv = MoneyTradeLevels(money);
         for (int pass = 0; pass < D.MarketFlowPasses; pass++)
         {
             bool forward = pass % 2 == 0;
@@ -1073,10 +1075,10 @@ public sealed partial class Simulation
                 {
                     if (g == fg && (!food || w.FoodWait[l.A] || w.FoodWait[l.B])) continue;
                     double carry = net.Carry[li * ng + g];
-                    double pa = w.Pc[l.A * ng + g], pb = w.Pc[l.B * ng + g];
+                    double pa = w.Pc[l.A * ng + g], pb = w.Pc[l.B * ng + g], rab = lv[l.A] / lv[l.B], rba = lv[l.B] / lv[l.A];
                     // Cheap test first: tolls and duties only add to the landed cost.
-                    if (pb > pa + carry) TryFlow(w, l, li, l.A, l.B, g, carry, money, pass == 0);
-                    else if (pa > pb + carry) TryFlow(w, l, li, l.B, l.A, g, carry, money, pass == 0);
+                    if (pb > pa * rab + carry) TryFlow(w, l, li, l.A, l.B, g, carry, money, pass == 0, rab);
+                    else if (pa > pb * rba + carry) TryFlow(w, l, li, l.B, l.A, g, carry, money, pass == 0, rba);
                 }
             }
         }
@@ -1144,7 +1146,8 @@ public sealed partial class Simulation
     /// that and the gap-closing quantity, never more than closes the gap, so a steady trade feeding a steady demand
     /// closes its gap instead of leaving half of it open. Returns true if goods moved.
     /// </summary>
-    bool TryFlow(MarketWork w, MarketLink l, int li, int a, int b, int g, double carriage, bool money, bool first)
+    /// <param name="r">Market a's price level over b's: a's prices in b's terms (money, Money.cs; 1 without money).</param>
+    bool TryFlow(MarketWork w, MarketLink l, int li, int a, int b, int g, double carriage, bool money, bool first, double r = 1)
     {
         int ng = w.Goods, ia = a * ng + g, ib = b * ng + g;
         double aPhys = w.A[ia];
@@ -1154,11 +1157,11 @@ public sealed partial class Simulation
         int ca = w.Country[a], cb = w.Country[b];
         if (ca != cb && Blocked(ca, cb, a, g)) return false;
         var ms = State.Markets!;
-        double pa = w.Pc[ia], pb = w.Pc[ib];
+        double pa = w.Pc[ia], pb = w.Pc[ib], paB = pa * r;
         double toll = ms.List[a].Toll;
         var (dOut, dIn) = Duties(ca, cb, a, g);
         double m = 1 + toll + dOut + dIn;
-        double landed = pa * m + carriage;
+        double landed = paB * m + carriage;
         if (pb <= landed * (1 + 1e-9) + 1e-12) return false;
 
         var gc = Goods()[g];
@@ -1166,7 +1169,7 @@ public sealed partial class Simulation
         // Near a price bound the price barely moves with quantity: treat the stock as large there.
         double aEff = na > 0 ? Math.Min(w.E[ia], na * gc.RatioAtMin) : 0;
         double bEff = Math.Max(w.E[ib], nb * gc.RatioAtMax);
-        double da = aEff > 0 ? pa / (ea * aEff) : 0;
+        double da = aEff > 0 ? paB / (ea * aEff) : 0;
         double db = pb / (eb * bEff);
         double xStar = (pb - landed) / (db + m * da);
         int key = (li * ng + g) * 2 + (a == l.A ? 0 : 1);
@@ -1186,6 +1189,8 @@ public sealed partial class Simulation
             double share = bySea ? D.FoodTradeSeaCapacity : D.FoodTradeLandCapacity;
             x = Math.Min(x, share * Math.Min(w.FoodNeed[a], w.FoodNeed[b]) / 12 - w.FoodUsed[li]);
         }
+        double silver = tradeSettling ? pa * gc.UnitValue * tradeLevel[a] : 0; // money (Money.cs): coin paid a unit
+        if (silver > 0) x = CoinCap(b, x, silver);
         if (x <= 1e-9) return false;
         if (g == FoodGood) w.FoodUsed[li] += x;
 
@@ -1220,6 +1225,7 @@ public sealed partial class Simulation
             if (cb >= 0 && inPaid > 0) { var t = TradeOf(cb); t.Customs += inPaid; t.CustomsByGood[g] += inPaid; }
             bool stapleExport = ca != cb && ca >= 0 && State.Countries[ca].Trade is { } st && st.Staple[g] == mkA.Town;
             (stapleExport ? mkA : mkB).Margin += margin;
+            if (silver > 0) PayCoin(a, b, x * silver, ca, cb);
         }
         int fi = w.FlowAt[key];
         if (fi < 0)
@@ -1227,7 +1233,7 @@ public sealed partial class Simulation
             w.FlowAt[key] = ms.Flows.Count;
             LinkFlow f;
             if (flowPool.Count > 0) { f = flowPool[^1]; flowPool.RemoveAt(flowPool.Count - 1); } else f = new LinkFlow();
-            f.Link = li; f.From = a; f.To = b; f.FromCountry = ca; f.ToCountry = cb; f.Good = g; f.Amount = x; f.PriceFrom = pa; f.PriceTo = pb;
+            f.Link = li; f.From = a; f.To = b; f.FromCountry = ca; f.ToCountry = cb; f.Good = g; f.Amount = x; f.PriceFrom = paB; f.PriceTo = pb;
             f.Carriage = carriage; f.Toll = toll; f.DutyOut = dOut; f.DutyIn = dIn; f.Value = value; f.Margin = margin; f.TollPaid = tollPaid;
             f.CustomsOut = outPaid; f.CustomsIn = inPaid;
             ms.Flows.Add(f);

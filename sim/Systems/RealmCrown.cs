@@ -235,6 +235,7 @@ public sealed partial class Simulation
         double v = GiftGratitude(l, g.Gold);
         State.Countries[g.Country].Treasury -= g.Gold;
         l.Treasury += g.Gold;
+        Book(MoneyCause.GiftToLord, CrownKind(g.Country), LordKind(l), g.Gold); // money account (MoneyAccount.cs): counting only
         Remember(l, $"{GiftReason} of {g.Gold:F0} gold", v);
         l.Loyalty = Loyalty(l);
         RealmChanged();

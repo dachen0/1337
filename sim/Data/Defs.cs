@@ -66,6 +66,8 @@ public sealed class BuildingDef : Def
     public bool SeaOnly = false;
     /// <summary>With markets on, a new game puts one in the towns of this share of markets, those with most burghers first.</summary>
     public double StartInTowns = 0;
+    /// <summary>Money (Money.cs): stands only where an ore field is known (a mine); placed when the field is found.</summary>
+    public bool OreOnly = false;
 }
 
 /// <summary>

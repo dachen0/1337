@@ -32,6 +32,7 @@ try
         "finance-probe" => FinanceProbe.Run(opts, LoadData),
         "climate" => ClimateReport.Command(opts, LoadData),
         "realm" => RealmReport.Command(opts, LoadData),
+        "money" => MoneyReport.Command(opts, LoadData),
         "frontiers" => FrontierReport.Command(opts, LoadData, root),
         "counsel" => CounselReport.Command(opts, LoadData),
         "court" => CourtReport.Command(opts, LoadData),
@@ -58,7 +59,7 @@ int Help()
 
           run      [--years 50] [--seed 1] [--mods a,b] [--save file.json] [--stats file.csv] [--profile]
                    [--demography file.csv] [--campaign] [--disease] [--outbreak disease:province] [--harvest] [--cull 0.4] [--sea]
-                   [--popaccount [file.csv]] [--foodaccount [file.csv]] [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv] [--technique]
+                   [--popaccount [file.csv]] [--foodaccount [file.csv]] [--moneyaccount [file.csv]] [--check] [--log-wars years] [--war-list] [--chronicle file.md [--country TAG]] [--finance file.csv] [--technique]
                    Load the data and let the AI play every country, headless. Prints a summary
                    every 10 years, demographic statistics of the characters at the end, and the
                    final state hash (same seed => same hash).
@@ -71,6 +72,8 @@ int Help()
                    each disease, hunger, war, unemployment, migration) and writes it by region, terrain, town or
                    countryside and realm to the file; --foodaccount [file.csv] adds food grown, eaten, spoiled and
                    moved, want, famine, price and the nearest food to spare, by region and year.
+                   --moneyaccount [file.csv] prints the money account per decade: coin made from nothing, paid to
+                   no one, moved between balances, struck, worn or sent beyond the map, by cause (MoneyAccount.cs).
                    --check runs Simulation.CheckInvariants every month and fails if the state is inconsistent.
                    --chronicle file.md [--country TAG] writes the annals of the world (or of one realm).
                    --markets prints trade, customs and price spread across markets every year.
@@ -118,7 +121,11 @@ int Help()
                    prospects beside the AI's war targets (docs/design/conquest_shadow.md): ranking, forecast against
                    outcome, misses.
 
-          plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]: AI-only runs checked against research targets (docs/plausibility.md).
+          money    [--years 100] [--seed 1] [--scenario closed|nomines|west] [--every 10] [--market <town>]
+                   Price levels (world, western and eastern thirds), coin, mines, bullion in and out, velocity.
+
+          plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]
+                   [--scenario closed|nomines|west]: AI-only runs checked against research targets (docs/plausibility.md).
           earthgen [map|history|geography] [--geodata <cache dir>] [--prepare] [--seed 1337] [--provinces 5000] [--seas 620]
                    Build the earth world (worlds/earth/README.md): map/ from public-domain geodata (downloaded and
                    projected into the cache by tools/earthgen/*.py), history/ and cultures from the gazetteer in src/,
@@ -244,6 +251,7 @@ int Run()
     var sea = opts.ContainsKey("sea") ? new SeaReport(sim) : null;
     var popAccount = opts.ContainsKey("popaccount") || opts.ContainsKey("foodaccount")
         ? new PopAccountReport(sim, FileOpt("popaccount"), FileOpt("foodaccount"), opts.ContainsKey("foodaccount")) : null;
+    var moneyAccount = opts.ContainsKey("moneyaccount") ? new MoneyAccountReport(sim, FileOpt("moneyaccount")) : null; // money (MoneyAccountReport.cs)
     harvest?.PrintStart();
     Report();
     int days = years * 365;
@@ -270,7 +278,7 @@ int Run()
                 if (invariantProblems++ < 50) Console.WriteLine("Invariant broken: " + problem);
         if (harvest != null && sim.Date.Day == 1) harvest.Sample();
         diseaseStats?.DayTick();
-        if (sim.Date.IsFirstOfMonth) { campaign?.Sample(); popAccount?.Month(); }
+        if (sim.Date.IsFirstOfMonth) { campaign?.Sample(); popAccount?.Month(); moneyAccount?.Month(); }
         if (sim.Date.IsFirstOfYear)
         {
             Stat();
@@ -279,6 +287,7 @@ int Run()
             diseaseStats?.YearTick();
             techniqueStats?.YearTick();
             popAccount?.Year();
+            moneyAccount?.Year();
             demography?.Append(sim.Demography().CsvRow(sim.Date.Year)).Append('\n');
             if ((sim.Date.Year - startYear) % 25 == 0)
             {
@@ -297,6 +306,7 @@ int Run()
     }
     harvest?.Summary();
     popAccount?.Finish();
+    moneyAccount?.Finish();
     campaign?.Summary();
     sea?.Summary();
     Console.WriteLine($"Simulated {years} years in {sw.Elapsed.TotalSeconds:F1}s ({days / sw.Elapsed.TotalSeconds:F0} days/s).");

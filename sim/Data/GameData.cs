@@ -47,6 +47,9 @@ public sealed partial class GameData
     public readonly Registry<MarketGoodDef> MarketGoods = new("market good");
     /// <summary>Kinds of ship (common/ships; sim/Systems/Sea.cs).</summary>
     public readonly Registry<ShipKindDef> Ships = new("ship");
+    /// <summary>Money (MoneyData.cs): ore fields of the world and bullion entering or leaving the map.</summary>
+    public readonly Registry<OreFieldDef> OreFields = new("ore field");
+    public readonly Registry<BullionNodeDef> BullionNodes = new("bullion node");
     public DiseaseDefines DiseaseDefines = new();
     public readonly Registry<PracticeDef> Practices = new("practice");
     public readonly Registry<AdvanceDef> Advances = new("advance");
@@ -91,6 +94,8 @@ public sealed partial class GameData
         LoadRegistry(src, "common/diseases", g.Diseases, errors);
         LoadRegistry(src, "common/market_goods", g.MarketGoods, errors);
         LoadRegistry(src, "common/ships", g.Ships, errors);
+        LoadRegistry(src, "common/ore_fields", g.OreFields, errors);
+        LoadRegistry(src, "common/bullion", g.BullionNodes, errors);
         g.DiseaseDefines = LoadDiseaseDefines(src, errors);
         ReportNulls(g.Defines, "common/defines", errors);
         ReportNulls(g.Characters, "common/characters", errors);
@@ -331,6 +336,7 @@ public sealed partial class GameData
         MarketData.Validate(this, errors);
         RealmData.Validate(this, errors);
         StructuresData.Validate(this, errors);
+        MoneyData.Validate(this, errors);
         ArmyData.Validate(this, errors);
         AssemblyData.Validate(this, errors);
         SuccessionData.Validate(this, errors);

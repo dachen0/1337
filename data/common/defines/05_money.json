@@ -1,0 +1,78 @@
+// Money and bullion (sim/Systems/Money.cs; docs/design/money.md with the coordinator's decisions; research:
+// early_modern_economy_and_world.md §3, crown_finance.md, trade.md §7). Silver is counted in gold units: the silver
+// in one gold of 1340 (£35). The coin a market's trade needs is money_months (01_finance.json, 3) of its output ×
+// its monetization; the price level follows coin against that with a lag. Merged after 04; a mod can override keys.
+{
+  "money_enabled": true,              // false: no coin stocks, prices stay relative (behaviour and saves as before)
+  "silver_kg_per_gold": 11.2,         // £35 of 1340 at 1.44 g a penny [calc; the penny's weight unverified]
+  "gold_silver_ratio": 11,            // gold counts as silver at 1:11 [unverified]
+  "money_level_months": 12,           // ln P closes 1/12 of its gap to coin against trade each month (design §2)
+  "money_level_min": 0.2,
+  "money_level_max": 8,
+  // Monetization μ = clamp(0.35 + 2 × burgher share - 0.3 × serfdom, 0.15, 0.95) [estimate, design §2]: towns use
+  // coin, labour rent does not. Serfdom is read from the wages system when it is merged (0 until then).
+  "monetization_base": 0.35,
+  "monetization_burghers": 2.0,
+  "monetization_serfdom": -0.3,
+  "monetization_min": 0.15,
+  "monetization_max": 0.95,
+  "coin_pay_share": 0.05,             // a market pays out at most 5% of its coin a month beyond its takings [estimate]
+  // Merchants carry bullion between linked markets when silver buys more at the other end than carriage, risk and
+  // exchange cost: 1.5% and 0.05% a day on the road [estimate] (coin carried on does not pay the 2-5% mint charges of
+  // Munro, crown_finance.md, at every market). They close 30% of the gap beyond that a month [estimate]: prices in
+  // silver differ by a percent or two between neighbours and by some 1.5-2x across the map (Allen's silver wages:
+  // London 1.2-1.5x Krakow c. 1500, research EM §3).
+  "bullion_carry_rate": 0.3,
+  "bullion_carry_base": 0.015,
+  "bullion_carry_per_day": 0.0005,
+  "bullion_carry_cap": 0.2,           // at most a fifth of a market's coin leaves by carriage in a month (all links)
+  "coin_wear": 0.003,                 // coin worn, clipped, lost and buried: 0.3% a year [estimate; design said 0.5%, lowered so
+                                      // that the coin falls 30-50% in the century after 1350 with the drain and the mines]
+  // Mints (crown_finance.md: brassage and seigniorage 4-7% of the silver struck, Munro): the holder keeps 2% of mine
+  // silver and of the fifth of the foreign coin arriving by trade that is brought to the mint (most passed at a
+  // valuation, unreminted [estimate]); the mining regale takes a tenth (Castile's fifth would be 0.2). In sound-money
+  // years the mints yield 1-2% of crown income (English mint profit outside the great recoinages [unverified]).
+  "mint_fee": 0.02,
+  "mint_foreign_share": 0.2,
+  "mining_regale": 0.1,
+  // Debasement (one mechanism with Finance.cs's command): a step yields 0.25 × the drop in silver × the realm's share
+  // of its markets' coin × 0.6^k for k steps in the last 5 years; then 0.3 of the silver taken leaves in good coin
+  // for foreign markets within a year (Gresham). Decision 2: the floor is lowered to about 10% of the old silver.
+  "debase_repeat_factor": 0.6,
+  "debase_repeat_years": 5,
+  "gresham_share": 0.3,
+  "gresham_months": 12,
+  "coin_floor": 0.1,                  // overrides 01_finance.json's 0.25 (money.md decision 2)
+  "ai_debase_min_months": 2,          // the AI skips a debasement worth under two months' income (design, AI)
+  "money_history_years": 40,
+  "money_chronicle_step": 1.5,        // prices in a realm's money ×1.5, ×2.25 ... against 1337 make the chronicle
+  "mint_idle_share": 0.25,
+
+  // Mines (design §6). Output = manning × peak × (1 - extracted / reachable reserves): reserves of about 70 years of
+  // peak output give Potosi's -1.4% a year (research EM §8). Depth reaches the classes: deep ore needs drainage,
+  // silver in copper the saiger process, low-grade ore amalgamation; the know-how system's mining practice will
+  // supply the depth (PracticeDepth), until then mining_depth_interim reaches shallow and deep ore only.
+  "mine_building": "silver_mine",
+  "mine_depth_needed": [0, 0.35, 0.55, 0.75],
+  "mining_depth_interim": 0.4,
+  "prospect_base": 0.01,              // yearly chance a hidden field is found, × prior × (1/P)² × (1 + depth) × effort [estimate]
+  "prospect_effort": 0.5,             // +50% for each known field in the same market (miners know where to look)
+
+  // Fields rolled on a world that lists none (the generated world): in mountains and hills with metals. Known fields
+  // yield 2% of the world's starting coin a year when fresh and fully manned; worked 5-25 years already, they give
+  // some 1.3-1.5% at the start, a little above the drain and wear (Europe c. 1340: some tens of tonnes a year against
+  // some thousands in coin [unverified]), and run down from there; hidden ones 0.1-0.4% each.
+  "ore_generation": {
+    "goods": { "gold": 1.0, "copper": 0.5, "iron": 0.15, "salt": 0.05 },
+    "terrain": { "mountains": 1.0, "hills": 0.4 },
+    "known": 5,
+    "hidden": 12,
+    "known_output_share": 0.02,
+    "hidden_output_share": [0.001, 0.004],
+    "shallow_years": [15, 30],
+    "deep_years": [30, 60],
+    "copper_years": [40, 100],
+    "low_grade_years": [60, 150],
+    "extracted_years": [5, 25]
+  }
+}

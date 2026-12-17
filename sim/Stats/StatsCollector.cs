@@ -258,6 +258,7 @@ public static class StatsCollectors
         new FinanceCollector(),
         new MarketsCollector(),
         new SeaCollector(),
+        new MoneyCollector(),
         new RealmCollector(),
         new StructuresCollector(),
         new ArmiesCollector(),
