@@ -439,7 +439,8 @@ public sealed partial class Simulation
     /// A tie's due date (TieDue): an open tie pays nothing; one past its end date ends; otherwise the payer pays the period's
     /// due and its arrears (in goods first if it pays in kind, then in coin as far as its treasury goes; a people pays
     /// from its market), a gifts tie's counter-gift is given back, and an AI subject weighs its sum (at most once a year):
-    /// it refuses when paying costs more than refusing. Arrears of a year's due lapse the tie as unpaid.
+    /// it refuses when paying costs more than refusing. Arrears of a year's due lapse a tie of tribute or gifts as unpaid; a
+    /// tie of service stands in arrears, as homage did.
     /// </summary>
     void OnTieDue(int id, int token)
     {
@@ -467,7 +468,11 @@ public sealed partial class Simulation
             var s = TieSubjectSum(t);
             if (!s.Keeps) { RefuseTie(t, s); return; }
         }
-        if (t.Arrears > Math.Max(yearly, 1e-6) && t.Subject >= 0 && !IsPlayer(t.Subject))
+        // Service keeps homage's rule (Relations.PayTributes before ties): a subject too poor to pay owes what it cannot pay
+        // and the tie stands (the shortfall is a broken promise in the year's reckoning); arrears beyond a year's due are
+        // not carried. Tribute and gifts keep tribute's rule: a year in arrears and the tie lapses as unpaid.
+        if (t.Grade == TieGrade.Service) t.Arrears = Math.Min(t.Arrears, yearly);
+        else if (t.Arrears > Math.Max(yearly, 1e-6) && t.Subject >= 0 && !IsPlayer(t.Subject))
         {
             Post(MessageKind.Bad, $"{CountryName(t.Subject)} could not pay its {GradeName(t.Grade)} to {CountryName(t.Overlord)}: {Breakdown.Num(t.Arrears, 0)} gold in arrears. The tie has lapsed.", t.Subject, t.Overlord);
             ChronicleTag("tie_lapsed", Importance.Minor);
