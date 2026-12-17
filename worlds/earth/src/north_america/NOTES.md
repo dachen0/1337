@@ -15,21 +15,21 @@ the land belonged to peoples without states, recorded as `"owner": null, "people
 
 | file | records |
 |---|---|
-| `polities_1337.json` | 25 polities (all `circle`, all with an "(unrecorded)" ruler) |
-| `places_1337.json` | 1,373 places: 74 towns, 1,299 rural anchors; 70 owned (11 by NOR), 1,303 of peoples without states; 7 uninhabited (pop 0); 364 ports |
+| `polities_1337.json` | 24 polities (all `circle`, all with an "(unrecorded)" ruler) |
+| `places_1337.json` | 1,376 places: 75 towns, 1,301 rural anchors; 71 owned (11 by NOR), 1,305 of peoples without states; 7 uninhabited (pop 0); 364 ports |
 | `lordships_1337.json` | 3 (the Greenlanders' community and the bishopric of Garðar under NOR; Emerald under NTZ) |
-| `regions_1337.json` | 197 regions, 2,944 thousand people; 32 works |
+| `regions_1337.json` | 193 regions, 2,944 thousand people; 32 works |
 | `wars_1337.json` | 5 records: 4 `tributary` (Greenland to NOR; the south Florida towns and Lake Okeechobee to the Calusa; the Casas Grandes uplands to Paquimé), 1 `trade` (the Norse and the Thule) |
 | `cultures.json` | 136 (`siberian_yupik` shared with the northeast region and `pame` with the mesoamerica branch, each with the same id, name, group and colour) |
 | `religions.json` | 20 (`catholic` shared) |
-| `resources_1337.json` | 53 deposits (33 worked, 20 unknown and unworked), 25 goods, 195 crop records (one per inhabited region), 222 money records (one per polity, one per region) |
+| `resources_1337.json` | 53 deposits (33 worked, 20 unknown and unworked), 25 goods, 193 crop records (one per region), 217 money records (one per polity, one per region) |
 
 About 359 people names are used on places. They are the names of the 16th- to 18th-c. peoples, with "ancestors"
 added where archaeology links them (for example "Powhatan ancestors"), or archaeological names where it does not
 ("Initial Coalescent villagers", "Oneota", "Fort Ancient").
 
 **Tags:** MVL, ETW, SPI, ANG, KCD, LBN, CSP, HWI, MRY, LKJ, BTC, RDL, SBN, HLW, IRN, MUL, TCR, NTZ, WVL, BTM, CLS,
-CSG, PGR, MSG, CGR. Two were changed when I checked them: Mulberry is MUL (MLB is in india), and **Paquimé is CSG**
+CSG, PGR, CGR. Two were changed when I checked them: Mulberry is MUL (MLB is in india), and **Paquimé is CSG**
 (PQM is the Poqomam on the mesoamerica branch). None clashes with any region on `main` or with the polities on the
 mesoamerica and south_america branches. The oceania branch has no file yet. NOR (Norway) is the centre region's
 polity. Its Greenland places and lordships are here, and NOR is not redefined.
@@ -49,8 +49,8 @@ Every `source` or `sources` entry carries one of four marks:
   Anderson, Knight and Steponaitis, King, Whalen and Minnis, Seaver, Gulløv, Snow, Sauer).
 - **estimate**: my own figure. All regional population splits and all fighting strengths are estimates.
 
-18 of the 25 polities cite at least one source I read. In `places_1337.json`, 19 notes rest on a page I read and
-69 town populations are marked "population a guess". Coordinates were set from the site literature and then checked
+17 of the 24 polities cite at least one source I read. In `places_1337.json`, 19 notes rest on a page I read and
+70 town populations are marked "population a guess". Coordinates were set from the site literature and then checked
 against Natural Earth 10 m land and minor islands. Thirteen small islands lie off the 0.1° grid but within 3 km of
 Natural Earth land.
 
@@ -93,8 +93,8 @@ lines in `regions_1337.json`) changes nothing else.
 | Alaska | 70 | 1.40M | 0.05 | 60,000–80,000 at Russian contact [memory] |
 | Subarctic | 60 | 5.63M | 0.011 | the low side of the Handbook vol. 6 figures [memory] |
 | Northwest Coast | 175 | 0.50M | 0.35 | Boyd, Handbook vol. 7: about 180,000–200,000 [memory] |
-| Plateau | 75 | 0.66M | 0.11 | Boyd and Walker, vol. 12 [memory] |
-| California | 300 | 0.36M | 0.84 | Cook 310,000 (Kroeber 133,000) [second hand] |
+| Plateau | 70 | 0.62M | 0.11 | Boyd and Walker, vol. 12: 75,000 [memory], less the Klamath and Modoc counted with California |
+| California | 305 | 0.38M | 0.81 | Cook 310,000 (Kroeber 133,000) [second hand], with the Klamath and Modoc (5,000) |
 | Great Basin | 40 | 0.96M | 0.04 | Leland, vol. 11 [memory] |
 | Southwest (US) | 200 | 0.64M | 0.31 | peak about 1300, then a fall by a third or more by 1450 (Hill, Clark, Doelle and Lyons 2004) [second hand]; my figure |
 | Northern Mexico | 400 | 1.24M | 0.32 | Sauer (1935): about half a million at contact [memory] |
@@ -139,9 +139,8 @@ Each polity is a `circle` (a paramount town ruling the valley's villages through
 | BTM | Battle Mound | Battle Mound | 1 | Red River Caddo |
 | CLS | Calusa | Mound Key | 3 | fishing chiefdom; its tribute is known from the 1560s |
 | CSG | Paquimé | Paquimé (Casas Grandes) | 3 | Medio period at its height |
-| PGR | Pueblo Grande | Pueblo Grande | 2 | Hohokam canal community, Salt north side (`body: council`) |
-| MSG | Mesa Grande | Mesa Grande | 2 | Hohokam canal community, Salt south side (`body: council`) |
-| CGR | Casa Grande | Casa Grande | 2 | Hohokam canal community, middle Gila (`body: council`) |
+| PGR | The Salt River canal communities | Pueblo Grande | 4 | Hohokam canal communities of both banks (`body: council`) |
+| CGR | Casa Grande (middle Gila) | Casa Grande | 3 | Hohokam canal communities of the middle Gila (`body: council`) |
 
 **Succession.** For the Mississippian and Florida chiefdoms I wrote `lineage` with `descent: uterine, electors: kin`
 (Calusa and Paquimé: `any`). This is **projection**: it comes from the Natchez, Creek, Chickasaw, Cherokee and
@@ -150,8 +149,13 @@ passed it on.
 
 **Hohokam.** The canal system was the unit of rule: labour to clean and rebuild main canals 20 m wide had to be
 called across many villages. Pueblo Grande, Mesa Grande and Casa Grande sat on platform mounds at the canal heads.
-I give each a council (`body: council`, members unrecorded), following Abbott's reading. Whether one house headed
-each canal is unknown.
+Each polity has a council (`body: council`, members unrecorded), following Abbott's reading. Whether one house headed
+each canal is unknown. The Salt's two banks (Pueblo Grande on Canal System 2, Mesa Grande on Canal System 1) are
+**one polity, PGR**. They drew on one river and their canal heads lay 12 km apart. I first wrote them as two (PGR
+and MSG), but the whole-Earth map's Phoenix province holds both and Casa Grande too, so only one could be a
+country. That they answered to one council is my judgement, not a finding. Casa Grande (CGR) also holds Casa
+Blanca, a Classic platform-mound village on the Gila in the Gila Bend province, so it has a province of its own.
+Its capital lies in PGR's province, so the assembler reports that and uses Casa Blanca's province.
 
 **Not made polities (peoples):**
 
@@ -249,8 +253,8 @@ the Lake Cahuilla fish traps. **Irrigation**: the hay-field channels at Garðar 
 
 ## Peoples without states: density
 
-All 1,303 unowned places carry a people, with their numbers in the regional totals. By area, the densities run from
-0.004/km² (Arctic Canada) to 0.84/km² (California). By the 0.5/km² test of earth.md, the assembler's `tribal` rule
+All 1,305 unowned places carry a people, with their numbers in the regional totals. By area, the densities run from
+0.004/km² (Arctic Canada) to 0.81/km² (California). By the 0.5/km² test of earth.md, the assembler's `tribal` rule
 will catch California, the South-East's dense valleys (the St Johns, Tampa Bay, the central Mississippi valley) and
 parts of the Northwest Coast. The Arctic, the subarctic, the Great Basin and the high Plains stay **unheld country
 with its people** (17 December rule). Peoples who were raided, taxed or hired (the Glades peoples by the Calusa, the
@@ -322,3 +326,34 @@ Bisbee and others, in empty country) and Natural Earth name matches, all of them
 (534 polities, 16,837 places from 11 regions). The map has no American provinces yet, so every region of mine is
 reported "has no province", the lordships "decide no province", and NTZ "is not a country of the map". I restored
 the files it wrote outside this folder with `git checkout`.
+
+`dotnet run -c Release --project tools/Cli -- earthgen history --world globe` (after merging `main`, which brought
+the whole-Earth world) assembles 13 regions with no data error. North America fills 877 provinces with 2,945k people
+against the regions' 2,944k (+0%). Every polity has a province of its own; CSG, NTZ and NOR are countries. What it
+still reports for this region:
+
+- `nam_bermuda` has no province. The island is too small for the map, so its record (pop 0) places nothing.
+- `nor_gardar` (the bishopric) decides no province. Garðar lies in the same province as Brattahlíð, where the
+  crown's lordship `nor_greenland` outweighs it.
+- CGR's capital Casa Grande lies in the Phoenix province, which PGR wins. The assembler uses CGR's other province
+  (Gila Bend, with Casa Blanca) and says so.
+
+**Fitting the map.** The first globe run left 7 of my regions without a province: a province takes the region of
+the heaviest places inside it, and theirs were outweighed or tied (ties go to the lower id). I did not move places to
+win provinces. Where the map's provinces could not part two peoples, I joined their regions; elsewhere I added an
+anchor where a people lived:
+
+- the Tonto basin (Salado) is joined to the Salt River valley (`nam_sw_salt`, 37k), in the Phoenix province;
+- Acoma is joined to the Keres region (`nam_sw_keres`, 29k), whose Rio Grande towns share a province with the
+  Galisteo basin;
+- the Klamath basin (Klamath and Modoc, 5k) is joined to the Pit River and Mount Shasta (`nam_ca_northeast`, 14k);
+  their 5,000 now count under California rather than the Plateau;
+- the Willamette, Umpqua and Rogue valleys are joined to the Oregon coast (`nam_nw_oregon_coast`, 24k);
+- the hill Nisenan (Yuba, Auburn) go from the Patwin region to the Maidu (`nam_ca_maidu`, now 22k; `nam_ca_patwin`
+  19k), which lets the Wintu region win the Chico province;
+- Tecoripa, a Pima Bajo anchor, is added in the Sierra Madre foothills of Sonora;
+- the Salt's two canal polities are joined (PGR, above), and Casa Blanca is added to CGR.
+
+The totals by area are the same as before, apart from 5,000 moved from the Plateau to California. The resources file
+now has a crop record for every region, an empty one for the two uninhabited ones (Bermuda and the Pribilofs), since
+the assembler asks for one. I restored the files the run wrote outside this folder with `git checkout`.
