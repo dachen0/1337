@@ -1,0 +1,43 @@
+// Wealth W1, the holding bands (docs/design/wealth.md §15 W1 "Wrong if" and its plausibility rows), measured by
+// sim/Stats/WealthCollector.cs; "not measured" while wealth_bands is off (mod wealth_bands_on). The ranges are the
+// design's "Wrong if" bounds unless a row says otherwise; research: docs/research/wealth_*.md as cited in the design.
+{
+  "targets": [
+    { "id": "wealth.coin_share", "group": "Wealth", "unit": "share",
+      "description": "The bands' coin against their coin, grain and land (yearly mean)",
+      "target": null, "min": 0.01, "max": 0.15, "confidence": "low",
+      "source": "Design §15 W1 'Wrong if' coin above 15% or below 1% of wealth; England's coin 0.2–0.4 of a year's output against wealth of 5–7 years' output: 3–7% (wealth_and_enterprise.md §1.2 [calc])" },
+    { "id": "wealth.peasant_vs_burgher_coin", "group": "Wealth", "unit": "×",
+      "description": "Peasants' coin a head against burghers' in market-town provinces",
+      "target": null, "min": 0.0, "max": 1.0, "confidence": "low",
+      "source": "Design §15 W1 'Wrong if' peasants' coin per head above burghers' in a town province" },
+    { "id": "wealth.rural_urban", "group": "Wealth", "unit": "×",
+      "description": "Peasants' wealth a head against burghers' (coin, grain, land)",
+      "target": null, "min": 0.1, "max": 0.5, "confidence": "low",
+      "source": "Design §15 W1 'Wrong if' rural ÷ urban wealth outside 0.1–0.5 [design bounds]" },
+    { "id": "wealth.peasants_in_debt", "group": "Wealth", "unit": "share",
+      "description": "Share of the peasants in a band that owes (arrears or village loans), yearly mean",
+      "target": null, "min": 0.1, "max": 0.7, "confidence": "low",
+      "source": "Design §3.4: up to two-thirds of village households in credit within a year c. 1377 (Briggs, W§2); the bands are coarse (three peasant bands)" },
+    { "id": "wealth.loans_dearth", "group": "Wealth", "unit": "×",
+      "description": "Village loans a province-year after a dearth harvest (below 0.85 of normal) against other years",
+      "target": null, "min": 1.2, "max": 10, "confidence": "low",
+      "source": "West Halton: 9 of 11 recorded loans in grain or malt, 6 made in poor harvests (1311, 1315, 1318, 1332–3) (Briggs, wealth_and_enterprise.md §2); direction only" },
+    { "id": "wealth.land_sold_dearth", "group": "Wealth", "unit": "×",
+      "description": "Peasant land sold or surrendered a province-year after a dearth harvest against other years",
+      "target": null, "min": 1.0, "max": 20, "confidence": "low",
+      "source": "Land transfers peaked after crises (feet of fines after the Great Famine and the Black Death; wealth_and_enterprise.md §2); direction only" },
+    { "id": "wealth.land_sold_any", "group": "Wealth", "unit": "provinces",
+      "description": "Provinces' worth of peasant land sold or surrendered over the run",
+      "target": null, "min": 0.001, "max": 1000, "confidence": "low",
+      "source": "Design §15 W1 'Wrong if' no land sold in 50 years that include a famine" },
+    { "id": "wealth.debt_to_income", "group": "Wealth", "unit": "years",
+      "description": "The bands' debts against a year of the debtors' gross income",
+      "target": null, "min": 0.0, "max": 1.0, "confidence": "low",
+      "source": "Design §15 W1 'Wrong if' credit outstanding above a year of the borrowers' income" },
+    { "id": "wealth.lords_metal_share", "group": "Wealth", "unit": "share",
+      "description": "Lords' chests against all metal in the ledger (yearly mean): the hoard the wealth design set out to explain",
+      "target": null, "min": 0.0, "max": 0.4, "confidence": "low",
+      "source": "No measured share: towns and merchants held most of the coin, lords held it for short periods between rent days and spending (wealth_and_enterprise.md §1.2); the aristocracy spent about £500,000 a year (Dyer 1989 ch. 3) of some £541,350 income (Campbell 2005 via Munro) [calc: 92%] [the bound is a judgement]" }
+  ]
+}

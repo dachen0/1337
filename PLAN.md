@@ -388,6 +388,14 @@ to 6 above are untouched by it. Next in the chain, in order: what output is made
 household formation answering to land and wages (family), then towns. On the whole Earth one more: ships must carry
 sickness only where ships sail (under way), or an ocean is no barrier.
 
+**Ships and roads as built (17 December).** Sickness now crosses water only where sea trade goes, and overland it
+travels the routes that loads take, arriving after the days on the road. Nothing crossed an ocean. But on the whole
+Earth the pandemic starts on the steppe and does not leave Central Asia in thirty years, and the measurement says
+why: a struck province throws sickness across a border nearly every year, and the receiving province refuses it,
+because its crowding is its people divided by its whole area. In desert and steppe people live in oases and towns.
+So the coarse unit named above is now the next step in its own right: town and country within a province, each
+with its own people and crowding, roads and ships arriving at the town (under way).
+
 ### 5.5 Campaigning (sketch)
 
 Disease and desertion killed more soldiers than battle did. Each place can feed a number of men that depends on its
@@ -860,6 +868,18 @@ what is left of each half-year, hold two thirds of the world's metal within thir
 70 percent. The saving was there before as bare numbers. The cure is not a rule on hoards but the spending that
 history shows (households, wages, building, plate, alms) paid to holders who exist: pop wealth by holding band,
 under way.
+
+**Pop wealth, first stage, as built (17 December; `wealth_bands`, off; `docs/design/wealth.md` §20).** Eight bands
+a province by holding, each with coin, grain, arrears and village loans; dues met in coin, then kind, then labour,
+then debt; lords' spending paid to named bands and markets. The books still close. The hoard does not go: with a
+household that takes a fixed 0.6 of income the lords still end with four fifths of the metal, and prices fall to
+about a third in a century. The accounts show a class that spent nine tenths and was short of cash, because a
+household grew to its income and rank. So the next step is what drives that spending (living to one's estate,
+plate as metal held, endowment and alms, building for show), not a larger share; dowries and inheritance follow
+with family. Three more gaps it showed: burghers own no stock or houses, so the country is sixteen times richer
+than the towns; metal paid into markets that use no coin stays there, for want of traders who buy with metal by
+weight; and a dearth brings almost no borrowing, for want of seed and bread on credit (production's stores). A run
+of a century also found metal leaving the ledger's books on one seed, a fault in the ledger itself, being fixed.
 
 **One ledger.**
 
