@@ -27,9 +27,12 @@ public sealed partial class Simulation
     {
         var dd = Data.DiseaseDefines;
         // People per province of average size, against the reference province: the reference terrain at the
-        // reference fullness (reference_capacity x reference_crowding), so the reference itself has not moved.
+        // reference fullness, which is this disease's own reference_capacity x reference_crowding. Derived rather
+        // than given, because a world may scale its capacities (Earth's are x7.74 of the generated world's) and a
+        // single number in common/ would then mean a different place in each world.
+        double reference = dd.DensityReferencePeople > 0 ? dd.DensityReferencePeople : def.ReferenceCapacity * def.ReferenceCrowding;
         double people = n / areaNorm[p];
-        double fs = Math.Pow(Math.Max(1e-6, people / Math.Max(1e-6, dd.DensityReferencePeople)), def.DensityExponent);
+        double fs = Math.Pow(Math.Max(1e-6, people / Math.Max(1e-6, reference)), def.DensityExponent);
         // Crowding against what the land can hold is now inside that number (people per area = capacity per area x
         // fullness), so it is not counted twice; crowding keeps its separate hold on case fatality, where it stands
         // for want rather than for contact.

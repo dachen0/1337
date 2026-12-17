@@ -321,18 +321,26 @@ difference can be read.
    counts crowding twice. Stage 2 therefore folds crowding into the one density term at the density exponent and
    leaves `crowding_exponent` unused while `present_numbers` is on. Crowding keeps its separate hold on **case
    fatality**, where it stands for want rather than for contact, and that is untouched.
-2. **Want reads wages, not hunger.** Wages merged while this was being built (`realism` at 634bfa7), so the want
+2. **The density reference is derived, not given.** Stage 2 first put the reference density in
+   `common/disease_defines` as one number (11.7k people per province of average size). That is wrong in two worlds
+   at once: Earth scales its terrain capacities ×7.74, so the same number names a quite different place there, and
+   the measurement showed it — on Earth, stage 2 with a fixed 11.7 made plague *worse* than round one (−19.1 against
+   −18.5 per 1,000 in the first century, 0.11 of 1337 at 1737 either way) because Earth's provinces hold 26.8k each
+   and the factor came out at 1.62 instead of about 1. The reference is now derived per disease from
+   `reference_capacity × reference_crowding`, which is what the design said it was; `density_reference_people` is
+   kept as an override and ships as 0.
+3. **Want reads wages, not hunger.** Wages merged while this was being built (`realism` at 634bfa7), so the want
    term reads `LivingStandard(p, cls)` — the welfare ratio against `welfare_reference` — and falls back to the
    harvest's hunger only where wages is off. That is what the design asked for; it arrived sooner than expected.
    The coefficient is still [fit]: CKOG's London parishes (the poorest extra-mural at 6.8× normal mortality in 1665
    against the rich centre's 3.3×) are an upper anchor for a *parish*, and a province's average cannot spread that
    far.
-3. **The switch is pinned by a run, not only by a unit test.** The golden 400-day hashes cannot prove a disease
+4. **The switch is pinned by a run, not only by a unit test.** The golden 400-day hashes cannot prove a disease
    switch: in those 400 days nobody is immune yet. The real pin is a whole game — 100 years of the fictional world,
    seed 5, with the stage's switch false in the data, hashing exactly what the branch point hashes. A **mod cannot
    be used** for that check, because a mod's id goes into `State.Mods` and so changes the hash by itself; the switch
    has to be flipped in a copy of the data root.
-4. **Stage 4 stops at the hook, as the task allowed.** Know-how has not merged, so there is no per-province
+5. **Stage 4 stops at the hook, as the task allowed.** Know-how has not merged, so there is no per-province
    adoption, no trade cost and no cordon yet: there is `ControlStrength(country, province)`, which scales the
    data's effect by the crown's grip on the place, behind `controls_by_place` (default **false**). Everything else
    in stage 4 above is design only.

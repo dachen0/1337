@@ -427,11 +427,13 @@ public sealed class DiseaseDefines
     /// </summary>
     public bool PresentNumbers = true;
     /// <summary>
-    /// People (thousands) in a province of average size that count as the reference density: the reference terrain
-    /// at the reference fullness, so a province at <c>reference_capacity x reference_crowding</c> is unchanged from
-    /// round one and only emptier and fuller places move.
+    /// People (thousands) in a province of average size that count as the reference density. 0 (the default) derives
+    /// it per disease from <c>reference_capacity x reference_crowding</c> — the reference terrain at the reference
+    /// fullness — so a province at that fullness is unchanged from round one, only emptier and fuller places move,
+    /// and a world that scales its capacities (Earth's are x7.74) keeps the same meaning. Set it only to pin a
+    /// number for a mod.
     /// </summary>
-    public double DensityReferencePeople = 11.7;
+    public double DensityReferencePeople = 0;
     /// <summary>
     /// Extra transmission in a province missing all of its ration (scaled by the share missing). Dearth preceded
     /// and sparked waves in the late-medieval and early-modern record, the opposite sign to modern Yersinia; no
