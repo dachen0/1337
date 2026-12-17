@@ -41,7 +41,7 @@ public static class BusinessUi
     {
         r.Panel(new PanelSpec
         {
-            Id = "business", Title = "The realm's business", Dock = Dock.Right, Order = 45, Width = 440,
+            Id = "business", Title = "The realm's business", Dock = Dock.Right, Order = 45, Width = BusinessPanel.Width,
             Create = () => new BusinessPanel(),
             // "--business[=n|history|delegation]" or "--panel=business:n": the inbox, its n-th item, or a tab.
             Open = OpenArg, IsOpen = () => PanelOpen, Close = () => Panel.Close(),

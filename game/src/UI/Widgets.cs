@@ -56,6 +56,43 @@ public static class Widgets
         return b;
     }
 
+    /// <summary>One named opinion on a question (a councillor on a peace offer): who, the verdict, its colour, and the
+    /// reasons as a breakdown's lines.</summary>
+    public sealed record Opinion(string Who, string Verdict, Color Color, IReadOnlyList<Breakdown.Line> Reasons, string? Tip = null);
+
+    /// <summary>Several named opinions side by side, two to a row in a panel's width (one fills it): each a column
+    /// with the name, the reasons with their values, and the verdict. For the realm's business and a council's views.</summary>
+    public static Control Opinions(IReadOnlyList<Opinion> list, float width)
+    {
+        const int gap = 14;
+        var flow = new HFlowContainer();
+        flow.AddThemeConstantOverride("h_separation", gap);
+        flow.AddThemeConstantOverride("v_separation", 10);
+        float colWidth = list.Count <= 1 ? width : Math.Max(170, (width - gap) / 2);
+        foreach (var o in list)
+        {
+            var col = Ui.Column(2);
+            col.CustomMinimumSize = new Vector2(colWidth, 0);
+            if (o.Who.Length > 0) col.AddChild(Ui.Text(o.Who, 13, Ui.Gold, null, (int)colWidth));
+            foreach (var l in o.Reasons)
+            {
+                if (l.Kind == Breakdown.Kind.Note) { col.AddChild(Ui.Text("  " + l.Label, 12, Ui.Dim, null, (int)colWidth)); continue; }
+                int dec = Math.Abs(l.Value) < 10 ? 1 : 0;
+                string v = l.Kind switch
+                {
+                    Breakdown.Kind.Base => Ui.F(l.Value, dec),
+                    Breakdown.Kind.Percent => Breakdown.SignedPct(l.Value),
+                    _ => Ui.Signed(l.Value, dec),
+                };
+                var color = l.Kind == Breakdown.Kind.Base ? Ui.TextColor : l.Value > 0.05 ? Ui.Good : l.Value < -0.05 ? Ui.Bad : Ui.Dim;
+                col.AddChild(Ui.Row(6, Ui.Text("  " + l.Label, 12, Ui.TextColor, null, (int)colWidth - 56), Ui.Spacer(), Ui.Text(v, 12, color)));
+            }
+            col.AddChild(Ui.Text(o.Verdict, 13, o.Color, o.Tip, (int)colWidth));
+            flow.AddChild(col);
+        }
+        return flow;
+    }
+
     /// <summary>A small "?" that opens the in-game help on a topic (the "help" panel, <c>--panel=help:topic</c>); null when
     /// there is no topic or no help panel is registered.</summary>
     public static Button? HelpLink(string topic, string? tip = null)
