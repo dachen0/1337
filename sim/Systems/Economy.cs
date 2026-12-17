@@ -62,7 +62,6 @@ public sealed partial class Simulation
     {
         var country = State.Countries[c];
         sum.Add("Base", Static("country_base"));
-        if (country.Treasury < 0) sum.Add("In debt", Static("in_debt"));
         if (AtWarAny(c)) sum.Add("At war", Static("at_war"));
         RulerModSources(c, ref sum);
         FinanceCountryMods(c, ref sum);
@@ -333,8 +332,10 @@ public sealed partial class Simulation
         return revenue;
     }
 
-    public double ArmyUpkeep(int c)
+    /// <summary>Monthly upkeep of the country's regiments, with a line per army and the modifiers named (Finance: ArmyUpkeepLines).</summary>
+    public double ArmyUpkeep(int c, Breakdown? b = null)
     {
+        if (b != null) return ArmyUpkeepLines(c, b);
         int regs = 0;
         foreach (var a in State.Armies) if (a.Owner == c) regs += a.Regiments;
         return regs * D.RegimentUpkeep * Math.Max(0, 1 + CountryMod(c, ModKeys.ArmyMaintenance));
@@ -350,16 +351,15 @@ public sealed partial class Simulation
             foreach (var id in State.Provinces[p].Buildings)
                 if (Data.Buildings.TryGet(id, out var bd)) buildings += bd.Upkeep;
         }
-        var country = State.Countries[c];
-        double interest = country.Treasury < 0 ? -country.Treasury * D.DebtInterest : 0;
         b?.Add("Army upkeep", army);
         if (buildings > 0) b?.Add("Building upkeep", buildings);
-        if (interest > 0) b?.Add("Interest on debt", interest);
-        return army + buildings + interest + FleetExpenses(c, b) + FinanceExpenses(c, b); // fleets: Sea.cs
+        return army + buildings + FleetExpenses(c, b) + FinanceExpenses(c, b); // fleets: Sea.cs
     }
 
-    public double CountryMaxManpower(int c)
+    /// <summary>The most men the realm can raise: each province's (by class, with its modifiers), occupied ones giving none.</summary>
+    public double CountryMaxManpower(int c, Breakdown? b = null)
     {
+        if (b != null) return ManpowerLines(c, b);
         double m = 0;
         foreach (int p in ProvincesOf(c)) m += ManpowerOf(p);
         return m;

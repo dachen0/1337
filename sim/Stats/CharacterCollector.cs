@@ -18,7 +18,7 @@ public sealed class CharacterCollector : StatsCollector
 
     // Reigns: how many of each country's reigns have been seen ending.
     int[] reignsCounted = Array.Empty<int>();
-    int reignsEnded, reignsEndedViolently, reignsDeposed, reignsEndedUnknown;
+    int reignsEnded, reignsEndedViolently, reignsDeposed, reignsDeposedByLords, reignsEndedUnknown;
     double rulerYears;
 
     public override void Start(Simulation sim)
@@ -64,10 +64,12 @@ public sealed class CharacterCollector : StatsCollector
             {
                 var reign = c.Reigns[i];
                 reignsCounted[c.Id] = i + 1;
+                // A rising's leader is not yet a ruler: his "reign" ends when the rising does (Succession.cs).
+                if (reign.How == Simulation.HowRising) continue;
                 reignsEnded++;
                 // Within a month of the end the ruler is not yet pruned (pruning is yearly and keeps people with heirs).
                 var ruler = sim.Ch(reign.Ruler);
-                if (reign.Ended == ReignEnd.Deposed) { reignsEndedViolently++; reignsDeposed++; }
+                if (reign.Ended == ReignEnd.Deposed) { reignsEndedViolently++; if (c.Alive) reignsDeposedByLords++; else reignsDeposed++; }
                 else if (ruler == null || ruler.Alive) reignsEndedUnknown++;
                 else if (ruler.Cause is DeathCause.Battle or DeathCause.Violence or DeathCause.Murder) reignsEndedViolently++;
             }
@@ -126,7 +128,7 @@ public sealed class CharacterCollector : StatsCollector
         r.Set("char.accession_female", s.Successions > 0 ? d.FemaleShare : null);
         int known = reignsEnded - reignsEndedUnknown;
         r.Set("char.reign_ends_violently", known > 0 ? (double)reignsEndedViolently / known : null,
-            $"battle, violence, murder or deposition ({reignsDeposed} deposed when the realm was annexed); {known} reigns ended" +
+            $"battle, violence, murder or deposition ({reignsDeposedByLords} deposed in their realm, {reignsDeposed} when the realm was annexed); {known} reigns ended" +
             (reignsEndedUnknown > 0 ? $", {reignsEndedUnknown} unknown" : ""));
         r.Set("char.regicide_rate", Ratio(s.Murders, rulerYears), $"{s.Murders} murders in {rulerYears:F0} ruler-years");
         if (windows > 0)
