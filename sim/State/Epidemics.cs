@@ -55,6 +55,10 @@ public sealed class DiseaseState
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public double[]? TownImmune;
+    /// <summary>The carrier's stock in each province's town and country, as a share of a full stock (1 = what the town's housing
+    /// or the country's stored grain feeds). Null, and left out of the save, for a disease with no carrier.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double[]? CarrierTown, CarrierCountry;
     /// <summary>Day the last outbreak in each province started (int.MinValue/2 if never).</summary>
     public int[] LastStart = Array.Empty<int>();
     /// <summary>Share of the population the last outbreak in each province has killed so far.</summary>
@@ -114,6 +118,12 @@ public sealed class OutbreakSplit
     public double TownDeaths, CountryDeaths, TownCases, CountryCases;
     /// <summary>Highest share of each part infectious at once.</summary>
     public double TownPeak, CountryPeak;
+    /// <summary>Infected carriers in each part, as a share of a full stock (DiseaseCarrier.cs); 0 for a disease with none.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double TownQ, CountryQ;
+    /// <summary>The outbreak is carried: its people are infected by the carrier, not by each other.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Carried;
 }
 
 public sealed class ArmyInfection

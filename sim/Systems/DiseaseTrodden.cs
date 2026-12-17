@@ -35,6 +35,8 @@ public sealed partial class Simulation
         public readonly List<(int[] Provinces, double[] Days, double Loads)> Routes = new();
         public readonly Dictionary<int, List<(int Route, int Pos)>> At = new();
         public readonly Dictionary<int, double> LoadsThrough = new();
+        /// <summary>The loads through a province that carry a carrier's sickness (named kinds of load, DiseaseCarrier.cs).</summary>
+        public readonly Dictionary<int, double> CarriedThrough = new();
         public readonly Dictionary<int, List<Trodden>> Cache = new();
     }
 
@@ -107,12 +109,15 @@ public sealed partial class Simulation
         EnsureTownTree(net);
         EnsureCrossings(net);
         var loads = new Dictionary<int, double>();
+        var carried = new Dictionary<int, double>();
+        var cw = CarrierLoadWeights();
         foreach (var f in ms.Flows)
         {
             if (f.Link < 0 || f.Link >= net.Links.Length || f.Amount <= 0) continue;
             var l = net.Links[f.Link];
             if (l.Mode == LinkMode.Sea) continue;
             loads[f.Link] = loads.GetValueOrDefault(f.Link) + f.Amount;
+            if (cw != null) carried[f.Link] = carried.GetValueOrDefault(f.Link) + f.Amount * cw[f.Good];
         }
         foreach (var (li, amount) in loads.OrderBy(k => k.Key))
         {
@@ -137,6 +142,7 @@ public sealed partial class Simulation
                 if (!roads.At.TryGetValue(path[i], out var list)) roads.At[path[i]] = list = new();
                 list.Add((ri, i));
                 roads.LoadsThrough[path[i]] = roads.LoadsThrough.GetValueOrDefault(path[i]) + amount;
+                if (cw != null) roads.CarriedThrough[path[i]] = roads.CarriedThrough.GetValueOrDefault(path[i]) + carried.GetValueOrDefault(li);
             }
         }
         return roads;
@@ -176,7 +182,8 @@ public sealed partial class Simulation
     /// <summary>Parties on the road from an infected province this day: they carry it to somewhere on a loaded route.</summary>
     void SendTravellers(int from, int d, DiseaseDef def, double infectedShare, double dt)
     {
-        double loads = LoadsThrough(from) + (ExtraRoutes != null ? TroddenLinks(from).Sum(t => t.Weight) : 0);
+        // A carried disease travels with the kinds of load that carry it (DiseaseCarrier.cs); others with every load.
+        double loads = (CarrierOn(def) ? RoadsThisMonth().CarriedThrough.GetValueOrDefault(from) : LoadsThrough(from)) + (ExtraRoutes != null ? TroddenLinks(from).Sum(t => t.Weight) : 0);
         if (loads <= 0) return;
         int parties = Poisson(def.LandTraffic * infectedShare * loads * dt / 30.0);
         for (int v = 0; v < parties; v++)

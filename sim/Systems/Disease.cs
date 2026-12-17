@@ -785,7 +785,7 @@ public sealed partial class Simulation
     void MonthlyDisease()
     {
         // Who can catch it again: round two's cohort, or round one's clock (DiseaseCohort.cs).
-        for (int d = 0; d < Data.Diseases.Count; d++) StepImmunity(d);
+        for (int d = 0; d < Data.Diseases.Count; d++) { StepImmunity(d); StepCarrierStocks(d); }
         diseaseChanged = true;
         ChargeQuarantine();
     }

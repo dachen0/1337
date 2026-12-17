@@ -92,6 +92,7 @@ public sealed class WorldFixture
         ("war_rate", "\"war_rate_ends_with_peace\": false"),
         ("disease_trodden_links", "\"disease_trodden_links_enabled\": false"),
         ("disease_town_country", "\"disease_town_country_enabled\": false"),
+        ("disease_carrier", "\"disease_carrier_enabled\": false"),
     };
 
     /// <summary>All of them off: every test that pins an older hash appends this to its own switches.</summary>

@@ -3,5 +3,6 @@
   "disease_round_two_enabled": true,    // false: all five stages off, the epidemics as they were before it
   "disease_sailed_links_enabled": true,  // false: ships link every coast within max_voyage_days, as before (DiseaseSailing.cs)
   "disease_trodden_links_enabled": true,  // false: land spread is the neighbour's alone, as before (DiseaseTrodden.cs)
-  "disease_town_country_enabled": true    // false: a province's people are one pool at risk, as before (DiseaseSplit.cs)
+  "disease_town_country_enabled": true,   // false: a province's people are one pool at risk, as before (DiseaseSplit.cs)
+  "disease_carrier_enabled": true         // false: no disease has a carrier, as before (DiseaseCarrier.cs)
 }

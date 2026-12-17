@@ -16,6 +16,7 @@ public sealed partial class Defines
     /// <summary>Overland loads carry sickness along the roads they take, not only to the neighbouring province (DiseaseTrodden.cs).</summary>
     public bool DiseaseTroddenLinksEnabled = true;
     public bool DiseaseTownCountryEnabled = true;
+    public bool DiseaseCarrierEnabled = true;
 }
 
 /// <summary>
