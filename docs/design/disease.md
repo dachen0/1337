@@ -344,3 +344,21 @@ failing. It is not: most outbreaks are fizzles that kill almost nobody and leave
 resetting the clock. Grouped between outbreaks killing 2%+ of the province, the line says what the mechanism
 claims. `run --disease` now prints it that way, and the plausibility row `disease.susceptible_at_return` is defined
 the same way.
+
+### Open: two map assumptions this round leans on harder
+
+Found by the whole-Earth map agent (`agent/earth2`) and left for the accessors it is adding, which had not landed on
+`main` when this was written. Line numbers as they stand on `agent/disease2`:
+
+- **`sim/Systems/Disease.cs:101`** — `areaNorm[p] = Math.Clamp(pd.Area / Map.MeanLandArea, 0.4, 2.5)` takes a
+  province's *pixel count* for its area. On a cylindrical whole-Earth projection a pixel is 13.9 km² at the equator
+  and 2.6 km² at 70°N, so a northern province looks five times larger than it is. **Stage 2 makes this worse, not
+  better**: round one divided a terrain constant by that area, while stage 2 divides the live population by it, so
+  the error now moves transmission directly. Read the true-area accessor here as soon as it exists.
+- **`sim/Systems/Disease.cs:256`** — `Season(def, p, day)` shifts the monthly table by
+  `season_shift_warm_months × warmth[p]` and knows nothing of hemispheres, so a southern province gets a northern
+  plague season. Call the geography system's one function of place and date when it lands; do not write a second one
+  here.
+
+Neither is fixed on this branch, because neither can be fixed without either a new accessor or changing the two
+existing worlds, and the rule for this round is that they stay bit-identical with the switches off.
