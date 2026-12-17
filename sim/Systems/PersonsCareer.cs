@@ -131,11 +131,13 @@ public sealed partial class Simulation
         var holders = new List<int>(rules.Count + regent.Count + offices.Count + commands.Count + lords.Count);
         holders.AddRange(rules.Keys); holders.AddRange(regent.Keys); holders.AddRange(offices.Keys); holders.AddRange(commands.Keys); holders.AddRange(lords.Keys);
         holders.Sort();
-        if (personsActive == null)
-        {
-            personsActive = new List<int>();
-            foreach (var x in ps.Records) if (HasOpenSpell(x, MonthlyKinds)) personsActive.Add(x.Id);
-        }
+        // Who held a monthly position at any time since the last pass (the 1st of last month), read from the records and
+        // not kept between passes: a list kept in memory is a cache that a load rebuilds from something else. Kept, it
+        // missed a throne or regency the birthday opened between two passes and that ended before the next (the spell
+        // stayed open in the game, and a loaded copy closed it: globe, seed 1, a save at day 400 left lockstep on 1 March).
+        int lastPass = State.Day - new Date(State.Day - 1).Day;
+        var personsActive = new List<int>();
+        foreach (var x in ps.Records) if (HeldSince(x, lastPass)) personsActive.Add(x.Id);
         // This month's holders and last month's, both sorted by id, walked together in id order.
         var visit = new List<int>(holders.Count + personsActive.Count);
         for (int i = 0, j = 0; i < holders.Count || j < personsActive.Count;)
@@ -147,7 +149,6 @@ public sealed partial class Simulation
         }
         var posts = new List<HeldPost>();
         var held = new HashSet<int>(holders);
-        var stillHeld = new List<int>(holders.Count);
         var campaigning = new List<(int Realm, int Place, int Id)>();
         foreach (int id in visit)
         {
@@ -179,19 +180,22 @@ public sealed partial class Simulation
                 }
                 if (lords.TryGetValue(id, out var lord))
                     posts.Add(new HeldPost { Kind = SpellKind.Lordship, Realm = lord.Realm, Ref = lord.Id, Place = lord.Seat >= 0 ? RegionOf(lord.Seat) : -1 });
-                stillHeld.Add(id);
             }
             Reconcile(c, r, posts, MonthlyKinds);
             MonthlyTies(id, posts, r);
         }
         CampaignContacts(campaigning);
         if (Date.Month == 1) YearlyTies();
-        personsActive = stillHeld;
     }
 
-    /// <summary>Who had a monthly position open after the last pass (ids ascending); not state: rebuilt from the records
-    /// after a load. The pass visits these and this month's holders only.</summary>
-    List<int>? personsActive;
+    /// <summary>A monthly position open now, or ended after <paramref name="day"/> (ids of such records ascending are last
+    /// month's holders: the pass visits them and this month's holders only).</summary>
+    static bool HeldSince(PersonRecord r, int day)
+    {
+        foreach (var s in r.Career)
+            if (In(MonthlyKinds, s.Kind) && (s.IsOpen || s.End > day)) return true;
+        return false;
+    }
 
     int SeatRegion(int realm)
     {
