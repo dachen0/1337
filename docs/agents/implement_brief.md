@@ -131,6 +131,10 @@ and scratch files lived. What that means for you when you are resumed:
 
 - Work only in your own git worktree (`/home/ra/Documents/1337/out/wt/<name>`) and branch. Never edit the main
   checkout (`/home/ra/Documents/1337` outside your worktree) or another worktree.
+- **Run git there too.** Start every git command and build with `cd` into your worktree (or use `git -C <your
+  worktree>`), and before each commit check that `git rev-parse --show-toplevel` prints your worktree. A commit
+  run in the main checkout concludes whatever merge the coordinator has open there, under your message (it
+  happened on 17 December).
 - **Commit early and often**, at least after every coherent step and every half hour of work; work in progress is
   fine on your own branch. On 16 December a reboot and a usage limit ended every agent at once and everything
   uncommitted was lost. End every commit message with:

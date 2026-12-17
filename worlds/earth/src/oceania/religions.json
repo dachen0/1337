@@ -1,0 +1,12 @@
+// OCEANIA gazetteer for 1 January 1337: Australia and Tasmania, New Guinea's interior and highlands (the coast is seasia's), the Torres Strait, the Massim islands, the Bismarck archipelago, the Solomons, Vanuatu, New Caledonia, Fiji, Micronesia and Polynesia with Aotearoa, and the empty islands of the Pacific. Schema: docs/design/earth.md, docs/design/orders.md.
+// No writing was kept anywhere in this region in 1337: archaeology, radiocarbon dates, oral tradition and the accounts of the 16th-19th c. carry the weight; every record says which (see NOTES.md).
+// papuan_folk (the religions of New Guinea) is seasia's and is used here for the interior.
+[
+  {"id": "oc_australian", "name": "The Dreaming (Aboriginal religion of Australia)", "group": "folk", "color": "#a0522d"},
+  {"id": "oc_torres_strait", "name": "Torres Strait islanders' religion (the zogo and the Malo-Bomai cult)", "group": "folk", "color": "#8b6f47"},
+  {"id": "oc_melanesian", "name": "Melanesian ancestral religion (spirits, mana and the ancestors' cults)", "group": "folk", "color": "#4e7a4e"},
+  {"id": "oc_fijian", "name": "Fijian religion (the ancestor gods, kalou-vu)", "group": "folk", "color": "#5a8a5a"},
+  {"id": "oc_micronesian", "name": "Micronesian ancestral religion (the ani and the island gods)", "group": "folk", "color": "#6a6aa0"},
+  {"id": "oc_west_polynesian", "name": "West Polynesian religion (Tangaloa and the sacred chiefs)", "group": "folk", "color": "#3e7ea0"},
+  {"id": "oc_polynesian", "name": "East Polynesian religion (the atua, marae and tapu)", "group": "folk", "color": "#2e6e9e"}
+]
