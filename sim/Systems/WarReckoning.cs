@@ -15,7 +15,9 @@ namespace Sim;
 
 /// <summary>The record's odds for a war: the shares won and lost, the months it lasted, the months of the forecast's
 /// war footing it cost (its extra expenses over the forecast's extra upkeep and war garrisons a month); what a won
-/// peace took (gold in months of the loser's income, years of tribute) and what a lost one did; the war's own income
+/// peace took (its gold and its tribute over the years agreed, each in months of the winner's income, as such peaces
+/// gave it: never more than the record saw for a target of that size) and what a lost one did (gold in months of the
+/// loser's income, years of tribute); the war's own income
 /// a month in months of the attacker's (the war rate and plunder less what the war disrupts, in wars not lost).</summary>
 public readonly record struct WarOdds(double Win, double Lose, double Months, double Effort, double Wars, bool FromRecord,
     double GoldWon = double.NaN, double TributeWon = double.NaN, double GoldLost = double.NaN, double TributeLost = double.NaN,
@@ -23,13 +25,19 @@ public readonly record struct WarOdds(double Win, double Lose, double Months, do
 
 public sealed partial class Simulation
 {
+    /// <summary>The record's bins of the target's size against the attacker's: the target's income over ours.</summary>
+    public static string SizeBin(double ratio) => ratio < 0.5 ? "smaller" : ratio < 1 ? "near" : ratio < 2 ? "larger" : "much larger";
+
     /// <summary>
     /// The record's odds for a war the forecast answers <paramref name="take"/> to, begun by a realm of
-    /// <paramref name="kind"/>: the kind's own record drawn toward the answer's pooled record by war_record_prior wars
-    /// (a kind with few wars reads mostly the pooled record). Without a record (war_record empty): stage 1's reading,
-    /// Yes 1, Doubtful ½, No 0, never lost, the forecast's months at full footing.
+    /// <paramref name="kind"/> on a target whose income is <paramref name="sizeRatio"/> times ours. Each part is the
+    /// answer's pooled record with the finer record drawn toward it by war_record_prior wars (a bin with few wars reads
+    /// mostly the pool): the chance of winning and losing and what a peace took by the target's size (within an answer,
+    /// a larger target is won less often and pays less, as the record shows), the months, the footing and the war's own
+    /// income by the kind of realm. Without a record (war_record empty): stage 1's reading, Yes 1, Doubtful ½, No 0,
+    /// never lost, the forecast's months at full footing.
     /// </summary>
-    public WarOdds OddsOf(ProspectVerdict take, string kind, double forecastMonths)
+    public WarOdds OddsOf(ProspectVerdict take, string kind, double forecastMonths, double sizeRatio = double.NaN)
     {
         string v = take == ProspectVerdict.NotEvaluated ? nameof(ProspectVerdict.Yes) : take.ToString();
         if (!D.WarRecord.TryGetValue(v, out var pooled) || pooled.Length < 5)
@@ -37,12 +45,18 @@ public sealed partial class Simulation
             double c = take switch { ProspectVerdict.Yes or ProspectVerdict.NotEvaluated => 1, ProspectVerdict.Doubtful => 0.5, _ => 0 };
             return new WarOdds(c, 0, forecastMonths, forecastMonths, 0, false);
         }
-        double P(int i) => i < pooled.Length ? pooled[i] : double.NaN;
-        if (!D.WarRecord.TryGetValue(v + "/" + kind, out var own) || own.Length < 5 || own[0] <= 0)
-            return new WarOdds(P(1), P(2), P(3), P(4), P(0), true, P(5), P(6), P(7), P(8), P(9));
-        double n = own[0], k = Math.Max(0, D.WarRecordPrior);
-        double Mix(int i) => i < own.Length && i < pooled.Length ? (n * own[i] + k * pooled[i]) / (n + k) : P(i);
-        return new WarOdds(Mix(1), Mix(2), Mix(3), Mix(4), n, true, Mix(5), Mix(6), Mix(7), Mix(8), Mix(9));
+        double k = Math.Max(0, D.WarRecordPrior);
+        Func<int, double> Drawn(string key)
+        {
+            if (!D.WarRecord.TryGetValue(key, out var own) || own.Length < 5 || own[0] <= 0)
+                return i => i < pooled.Length ? pooled[i] : double.NaN;
+            double n = own[0];
+            return i => i < own.Length && i < pooled.Length ? (n * own[i] + k * pooled[i]) / (n + k) : i < pooled.Length ? pooled[i] : double.NaN;
+        }
+        var byKind = Drawn(v + "/" + kind);
+        var bySize = double.IsFinite(sizeRatio) ? Drawn(v + "@" + SizeBin(sizeRatio)) : byKind;
+        double wars = D.WarRecord.TryGetValue(v + "/" + kind, out var kr) && kr.Length > 0 ? kr[0] : pooled[0];
+        return new WarOdds(bySize(1), bySize(2), byKind(3), byKind(4), wars, true, bySize(5), bySize(6), bySize(7), bySize(8), byKind(9));
     }
 
     /// <summary>The record's ratio of what conquered land paid the crown a month, gross, per province received, to what
@@ -184,14 +198,15 @@ public sealed partial class Simulation
     /// in the loser's treasury up to peace_gold_months of its income, or tribute for max_tribute_years from a loser
     /// with nothing (not twice for a tribute aim).
     /// </summary>
-    public (double Gold, double Tribute) WonPeace(int n, WarAimKind aim, in WarOdds odds)
+    public (double Gold, double Tribute) WonPeace(int n, double ourIncome, WarAimKind aim, in WarOdds odds)
     {
         var t = State.Countries[n];
-        // As won peaces have taken (the record: gold in months of the loser's income, never more than its treasury;
-        // years of tribute, whatever the aim: the record holds no war won for tribute alone).
+        // As won peaces have taken, whatever the aim (the record holds no war won for tribute alone): the gold and the
+        // tribute's worth in months of the winner's income, as peaces over a target of this size gave them; the gold
+        // never more than the loser's treasury. In the winner's income, not the loser's: a small court eyeing a giant
+        // reads what wars on targets larger than it brought, not a share of the giant's income no such war won.
         if (!double.IsNaN(odds.GoldWon) && !double.IsNaN(odds.TributeWon))
-            return (Math.Min(Math.Max(0, t.Treasury), odds.GoldWon * Math.Max(0.5, t.LastIncome)),
-                    odds.TributeWon * 12 * D.TributeShare * Math.Max(0, t.LastIncome));
+            return (Math.Min(Math.Max(0, t.Treasury), odds.GoldWon * ourIncome), odds.TributeWon * ourIncome);
         double income = Math.Max(0.5, t.LastIncome);
         double gold = Math.Min(Math.Max(0, t.Treasury), D.PeaceGoldMonths * income);
         double tribute = gold < 1 && aim != WarAimKind.Tribute ? D.MaxTributeYears * 12 * D.TributeShare * Math.Max(0, t.LastIncome) : 0;

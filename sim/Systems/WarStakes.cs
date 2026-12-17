@@ -51,8 +51,9 @@ public sealed class WarWeighing
     public ConquestProspect Prospect = null!;
     /// <summary>The crown's income a month (at least 0.5).</summary>
     public double Income;
-    /// <summary>The attacker's realm type: the record's kind.</summary>
+    /// <summary>The attacker's realm type: the record's kind; the target's income over ours: the record's size.</summary>
     public string Kind = "";
+    public double SizeRatio = double.NaN;
     /// <summary>The record's chance of winning and of losing for the forecast's Take answer and this kind of realm
     /// (stage 2; stage 1 read Yes 1, Doubtful ½, No 0 and never lost), and its share of taken land still held.</summary>
     public double WinChance, LoseChance, KeepChance;
@@ -70,13 +71,17 @@ public sealed class WarWeighing
     /// collect it), the occupation of our border land by a winning enemy, interest on what it borrows, lords dragged in
     /// against their will.</summary>
     public double Campaign, WarRate, Occupation, Interest, DraggedIn;
+    /// <summary>What the record says a war costs on the books beyond the forecast's figure (Campaign less WarRate plus
+    /// Occupation): the AI's wars cost a + b × that figure (the record's "cost" line), so a war the forecast thinks cheap
+    /// costs more than it says and a dear one less. 0 without the line.</summary>
+    public double Beyond;
     /// <summary>A lost peace: the land the winner would take (its net over ten years, and over the reign), our gold,
     /// tribute from an empty treasury.</summary>
     public double LostLand, LostLandReign, LostGold, LostTribute;
     public int LostLandProvinces;
     /// <summary>Doing nothing: the loyalty of lords who want this war and remember that the king will not fight.</summary>
     public double WillNotFight;
-    double Common => WinChance * (Tribute + Spoils) - LoseChance * (LostGold + LostTribute) - (Campaign - WarRate) - Occupation - Interest - DraggedIn;
+    double Common => WinChance * (Tribute + Spoils) - LoseChance * (LostGold + LostTribute) - (Campaign - WarRate) - Occupation - Beyond - Interest - DraggedIn;
     /// <summary>The war over ten years (months of income).</summary>
     public double War => WinChance * KeepChance * Land - LoseChance * LostLand + Common;
     /// <summary>The war over the ruler's and his heir's lives.</summary>
@@ -224,7 +229,8 @@ public sealed partial class Simulation
         var pr = w.Prospect = ForecastProspect(c, n, aim, provinces);
         var wo = pr.Worth;
         bool territorial = provinces.Count > 0;
-        var odds = OddsOf(pr.Take.Verdict, w.Kind, wo.WarMonths);
+        w.SizeRatio = Math.Max(0.5, State.Countries[n].LastIncome) / w.Income;
+        var odds = OddsOf(pr.Take.Verdict, w.Kind, wo.WarMonths, w.SizeRatio);
         w.WinChance = odds.Win;
         w.LoseChance = odds.Lose;
         w.KeepChance = territorial ? KeepShareOf(pr.Keep.Verdict) : 1;
@@ -252,7 +258,7 @@ public sealed partial class Simulation
         // record's years of tribute, which every won peace may bring (in the spoils).
         if (aim == WarAimKind.Tribute && !odds.FromRecord)
             w.Tribute = D.TributeShare * Math.Max(0, State.Countries[n].LastIncome) * 12 * D.MaxTributeYears / w.Income;
-        var won = WonPeace(n, aim, odds);
+        var won = WonPeace(n, w.Income, aim, odds);
         w.SpoilsGold = won.Gold / w.Income;
         w.SpoilsTribute = won.Tribute / w.Income;
 
@@ -266,9 +272,13 @@ public sealed partial class Simulation
         w.Campaign = gross / w.Income;
         w.WarRate = rate / w.Income;
         w.Occupation = occupation / w.Income;
+        // As wars have cost against what the forecast said: the record's line through the AI's wars (realized cost on
+        // the books, months of income, against the forecast's figure); the war the forecast thinks cheap costs more.
+        if (D.WarRecord.TryGetValue("cost", out var line) && line.Length >= 3 && line[0] > 0)
+            w.Beyond = line[1] + (line[2] - 1) * (w.Campaign - w.WarRate + w.Occupation);
 
         // A lost peace.
-        double spent = gross - rate + occupation;
+        double spent = gross - rate + occupation + w.Beyond * w.Income;
         var lost = LostPeace(c, n, spent, odds);
         int lostAfter = Math.Max(0, 120 - after), lostAfterReign = Math.Max(0, reignMonths - after);
         w.LostLand = lost.LandMonthly * lostAfter / w.Income;
@@ -334,7 +344,7 @@ public sealed partial class Simulation
             var b = w.Crown = new Breakdown();
             string years = reign ? $"the {w.HorizonYears:F0} years of our ruler's and his heir's lives" : "ten years";
             b.Base($"Our crown's income, {Breakdown.Num(w.Income, 1)} gold a month: every line in months of it", 0);
-            b.Note($"The forecast says {pr.Take.Verdict} to taking it: of such wars begun by {w.Kind} realms {Breakdown.Num(w.WinChance * 100, 0)}% were won and {Breakdown.Num(w.LoseChance * 100, 0)}% lost, in {w.WarMonths:F0} months{(odds.FromRecord ? "" : " (no record: stage 1's reading)")}");
+            b.Note($"The forecast says {pr.Take.Verdict} to taking it: of such wars on a target {SizeBin(w.SizeRatio)} than us (its income {Breakdown.Num(w.SizeRatio, 1)} times ours) {Breakdown.Num(w.WinChance * 100, 0)}% were won and {Breakdown.Num(w.LoseChance * 100, 0)}% lost; begun by {w.Kind} realms they lasted {w.WarMonths:F0} months{(odds.FromRecord ? "" : " (no record: stage 1's reading)")}");
             if (territorial)
                 b.Add($"The land's receipts over {years} after the peace, net of holding it, × the chance of winning ({Breakdown.Num(w.WinChance, 2)}) and of keeping it ({Breakdown.Num(w.KeepChance, 2)})",
                     w.WinChance * w.KeepChance * (reign ? w.LandReign : w.Land));
@@ -346,6 +356,8 @@ public sealed partial class Simulation
                     ? $"The war's own income over {w.WarMonths:F0} months, as such wars have had it: the war rate and plunder less what the war disrupts (never above its cost)"
                     : $"The lords' war rate of dues over {w.WarMonths:F0} months (never above the war's cost)", w.WarRate);
             if (w.Occupation > 0) b.Add($"Our land on their border occupied if we lose, for {w.WarMonths:F0} months × the chance of losing", -w.Occupation);
+            if (w.Beyond != 0) b.Add(w.Beyond > 0 ? "What such wars have cost beyond the forecast's figure (the record's line: a war it thinks cheap costs more)"
+                                                  : "What such wars have cost short of the forecast's figure (the record's line: a war it thinks dear costs less)", -w.Beyond);
             if (w.LoseChance > 0)
             {
                 double ll = reign ? w.LostLandReign : w.LostLand;

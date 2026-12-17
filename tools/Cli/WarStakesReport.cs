@@ -413,7 +413,7 @@ static class WarStakesReport
     /// <summary>What WeighWar expects over the war on the same footing: the gold of a won peace and of a lost one (the
     /// tribute is paid over the years after), the war's cost less the war rate, the occupation.</summary>
     static double ExpectedWarMoney(WarWeighing w) =>
-        w.WinChance * w.SpoilsGold - w.LoseChance * w.LostGold - (w.Campaign - w.WarRate) - w.Occupation;
+        w.WinChance * w.SpoilsGold - w.LoseChance * w.LostGold - (w.Campaign - w.WarRate) - w.Occupation - w.Beyond;
 
     sealed class Outcomes
     {
@@ -439,7 +439,7 @@ static class WarStakesReport
                 if (!double.IsNaN(w.IncomeBefore) && w.MonthsBooked > 0)
                 {
                     BooksN++;
-                    ExpBooks += ww.Campaign - ww.WarRate + ww.Occupation;
+                    ExpBooks += ww.Campaign - ww.WarRate + ww.Occupation + ww.Beyond;
                     RealBooks += (w.ExtraExpenses - w.ExtraIncome) / w.IncomeStart;
                 }
             }
@@ -637,6 +637,7 @@ static class WarStakesReport
         Row("the war's cost", w => -w.Campaign);
         Row("the war rate against it", w => w.WarRate);
         Row("occupation × chance of losing", w => -w.Occupation);
+        Row("beyond the forecast's cost (the record's line)", w => -w.Beyond);
         Row("a lost peace × chance of losing (ten years)", w => -w.LoseChance * (w.LostLand + w.LostGold + w.LostTribute));
         Row("interest", w => -w.Interest);
         Row("lords dragged in", w => -w.DraggedIn);
@@ -664,14 +665,14 @@ static class WarStakesReport
     {
         Directory.CreateDirectory(dir);
         var occ = new StringBuilder("seed,day,country,group,at_war,subject,kind,target,since,sponsor,provinces\n");
-        var wg = new StringBuilder("seed,source,day,country,group,kind,target,aim,take,keep,income,win,lose,keep_share,war_months,effort,horizon,land,land_reign,tribute,spoils_gold,spoils_tribute,campaign,war_rate,occupation,lost_land,lost_land_reign,lost_gold,lost_tribute,lost_provinces,interest,dragged,will_not_fight,stake,stake_reign,stake1,go,go_reign,consent_required,consent_given,support,lords,f_war_months,ten_years\n");
+        var wg = new StringBuilder("seed,source,day,country,group,kind,target,aim,take,keep,income,win,lose,keep_share,war_months,effort,horizon,land,land_reign,tribute,spoils_gold,spoils_tribute,campaign,war_rate,occupation,beyond,lost_land,lost_land_reign,lost_gold,lost_tribute,lost_provinces,interest,dragged,will_not_fight,stake,stake_reign,stake1,go,go_reign,consent_required,consent_given,support,lords,f_war_months,ten_years\n");
         var cand = new StringBuilder("seed,day,country,target,aim,just,truce,refusal,score,chosen,put_off,kinds,go,stake\n");
         var wars = new StringBuilder("seed,id,start,end,attacker,defender,att_group,def_group,kind,aim,justified,rising,declared,kinds,go,go_reign,stake,stake_reign,stake1,take,keep,outcome,ceded,lost_provinces,gold,tribute_years,homage,worth_start,worth_end,income_start,drift,received,receipts,net_receipts,held_months,months_followed,income_before,expenses_before,extra_income,extra_expenses,months_booked,attacker_treasury,defender_treasury,defender_income,expected_war,expected_books,expected_land,family\n");
         var deaths = new StringBuilder("seed,country,day,cause,minor\n");
         var countries = new StringBuilder("seed,country,tag,group,alive_from,alive_to\n");
         string W(WarWeighing w) => string.Join(",", new[] { w.Kind, w.Target.ToString(), w.Aim.ToString(), w.Prospect.Take.Verdict.ToString(), w.Prospect.Keep.Verdict.ToString(),
             F(w.Income, 3), F(w.WinChance, 3), F(w.LoseChance, 3), F(w.KeepChance, 3), F(w.WarMonths, 1), F(w.Effort, 1), F(w.HorizonYears, 1),
-            F(w.Land, 3), F(w.LandReign, 3), F(w.Tribute, 3), F(w.SpoilsGold, 3), F(w.SpoilsTribute, 3), F(w.Campaign, 3), F(w.WarRate, 3), F(w.Occupation, 3),
+            F(w.Land, 3), F(w.LandReign, 3), F(w.Tribute, 3), F(w.SpoilsGold, 3), F(w.SpoilsTribute, 3), F(w.Campaign, 3), F(w.WarRate, 3), F(w.Occupation, 3), F(w.Beyond, 3),
             F(w.LostLand, 3), F(w.LostLandReign, 3), F(w.LostGold, 3), F(w.LostTribute, 3), w.LostLandProvinces.ToString(), F(w.Interest, 3), F(w.DraggedIn, 3), F(w.WillNotFight, 3),
             F(w.Stake, 3), F(w.StakeReign, 3), F(w.Stake1, 3), w.Go ? "1" : "0", w.GoReign ? "1" : "0",
             w.ConsentRequired ? "1" : "0", w.ConsentGiven ? "1" : "0", F(w.Support, 3), w.Lords.Count.ToString(), F(w.Prospect.Worth.WarMonths, 0), F(w.Prospect.Worth.TenYears, 1) });
@@ -713,7 +714,7 @@ static class WarStakesReport
         File.WriteAllText(Path.Combine(dir, "wars.csv"), wars.ToString());
         File.WriteAllText(Path.Combine(dir, "deaths.csv"), deaths.ToString());
         File.WriteAllText(Path.Combine(dir, "countries.csv"), countries.ToString());
-        File.WriteAllText(Path.Combine(dir, "record.csv"), RecordCsv(runs));
+        File.WriteAllText(Path.Combine(dir, "record.csv"), RecordCsv(runs, runs.Length > 0 ? runs[0].Sim.Data.Defines.TributeShare : 0.1));
     }
 
     // ------------------------------------------------------------------ the record (war_record)
@@ -724,9 +725,9 @@ static class WarStakesReport
     /// month for the wars whose books were followed); and by the Keep answer the province-months followed and held. Pooled
     /// over runs and worlds by <c>war-stakes --pool dir,dir,...</c>, which prints war_record.
     /// </summary>
-    static string RecordCsv(SeedRun[] runs)
+    static string RecordCsv(SeedRun[] runs, double tributeShare)
     {
-        const int K = 17;
+        const int K = 19;
         var sums = new SortedDictionary<string, double[]>(StringComparer.Ordinal);
         void Add(string key, int i, double v) { if (!sums.TryGetValue(key, out var a)) sums[key] = a = new double[K]; a[i] += v; }
         foreach (var r in runs)
@@ -737,7 +738,14 @@ static class WarStakesReport
                 var wo = ww.Prospect.Worth;
                 string v = ww.Prospect.Take.Verdict == ProspectVerdict.NotEvaluated ? nameof(ProspectVerdict.Yes) : ww.Prospect.Take.Verdict.ToString();
                 bool lost = !w.AttackerWon && w.Outcome == WarResult.DefendersWon;
-                foreach (var key in new[] { v, v + "/" + w.Kind })
+                string size = Simulation.SizeBin(Math.Max(0.5, w.DefenderIncome) / w.IncomeStart);
+                // The cost line: what the war cost on the books (months of income) against the forecast's figure.
+                if (!double.IsNaN(w.IncomeBefore) && w.MonthsBooked > 0)
+                {
+                    double x = ww.Campaign - ww.WarRate + ww.Occupation, y = (w.ExtraExpenses - w.ExtraIncome) / w.IncomeStart;
+                    Add("cost", 0, 1); Add("cost", 1, x); Add("cost", 2, y); Add("cost", 3, x * y); Add("cost", 4, x * x);
+                }
+                foreach (var key in new[] { v, v + "/" + w.Kind, v + "@" + size })
                 {
                     Add(key, 0, 1);
                     if (w.AttackerWon) Add(key, 1, 1);
@@ -752,7 +760,12 @@ static class WarStakesReport
                         // a lost war's occupation is weighed apart.
                         if (!lost) { Add(key, 15, w.ExtraIncome); Add(key, 16, w.IncomeStart * w.MonthsBooked); }
                     }
-                    if (w.AttackerWon) { Add(key, 7, w.Gold); Add(key, 8, Math.Max(0, w.DefenderTreasury)); Add(key, 9, w.TributeYears); Add(key, 13, Math.Max(0.5, w.DefenderIncome)); }
+                    if (w.AttackerWon)
+                    {
+                        Add(key, 7, w.Gold); Add(key, 8, Math.Max(0, w.DefenderTreasury)); Add(key, 9, w.TributeYears); Add(key, 13, Math.Max(0.5, w.DefenderIncome));
+                        // In the winner's income: what it was and what the tribute agreed was worth over its years.
+                        Add(key, 17, w.IncomeStart); Add(key, 18, w.TributeYears * 12 * tributeShare * Math.Max(1, w.DefenderIncome));
+                    }
                     if (lost) { Add(key, 10, w.Gold); Add(key, 11, Math.Max(0, w.AttackerTreasury)); Add(key, 12, w.TributeYears); Add(key, 14, w.IncomeStart); }
                 }
                 if (w.Received.Length > 0 && w.MonthsFollowed > 0)
@@ -770,19 +783,20 @@ static class WarStakesReport
                     }
                 }
             }
-        var sb = new StringBuilder("key,wars,won,lost,months,extra_expenses,footing,booked,gold_won,treasury_won,tribute_years_won,gold_lost,treasury_lost,tribute_years_lost,income_won,income_lost,extra_income,income_months\n");
+        var sb = new StringBuilder("key,wars,won,lost,months,extra_expenses,footing,booked,gold_won,treasury_won,tribute_years_won,gold_lost,treasury_lost,tribute_years_lost,income_won,income_lost,extra_income,income_months,winner_income,tribute_won\n");
         foreach (var (k, a) in sums) sb.Append($"{k},{string.Join(",", a.Select(x => x.ToString("R", Inv)))}\n");
         return sb.ToString();
     }
 
     /// <summary><c>war-stakes --pool dir,dir,...</c>: the record.csv files of several runs pooled into war_record (JSON):
-    /// by answer and kind [wars, share won, share lost, mean months, months of footing, the gold a won peace took in
-    /// months of the loser's income, years of tribute it took, the same for a lost peace, the war's own income a month
+    /// by answer and kind [wars, share won, share lost, mean months, months of footing, the gold a won peace took and
+    /// the worth of its tribute over the years agreed, in months of the winner's income, the gold a lost peace took in
+    /// months of the loser's income and the years of tribute, the war's own income a month
     /// in months of the attacker's (wars not lost)]; by Keep answer
     /// [province-months, share held]; "land" [wars, what land paid a month over what the forecast said].</summary>
     public static int Pool(string dirs)
     {
-        const int K = 17;
+        const int K = 19;
         var sums = new SortedDictionary<string, double[]>(StringComparer.Ordinal);
         foreach (var d in dirs.Split(',', StringSplitOptions.RemoveEmptyEntries))
             foreach (var line in File.ReadAllLines(Path.Combine(d, "record.csv")).Skip(1))
@@ -807,8 +821,16 @@ static class WarStakesReport
                 if (a[0] > 0) lines.Add(FormattableString.Invariant($"    \"{k}\": [{a[0]:F0}, {R(a[1], a[2]):F3}]"));
                 continue;
             }
+            if (k == "cost")
+            {
+                // The least-squares line of the realized cost on the forecast's: [wars, a, b].
+                double n = a[0], mx = a[1] / n, my = a[2] / n, vx = a[4] / n - mx * mx;
+                double slope = vx > 0 ? (a[3] / n - mx * my) / vx : 1, icept = my - slope * mx;
+                if (n > 0) lines.Add(FormattableString.Invariant($"    \"{k}\": [{n:F0}, {icept:F3}, {slope:F3}]"));
+                continue;
+            }
             if (a[0] <= 0) continue;
-            lines.Add(FormattableString.Invariant($"    \"{k}\": [{a[0]:F0}, {a[1] / a[0]:F3}, {a[2] / a[0]:F3}, {a[3] / a[0]:F1}, {R(a[4], a[5]):F2}, {R(a[7], a[13]):F2}, {R(a[9], a[1]):F2}, {R(a[10], a[14]):F2}, {R(a[12], a[2]):F2}, {R(a[15], a[16]):F3}]"));
+            lines.Add(FormattableString.Invariant($"    \"{k}\": [{a[0]:F0}, {a[1] / a[0]:F3}, {a[2] / a[0]:F3}, {a[3] / a[0]:F1}, {R(a[4], a[5]):F2}, {R(a[7], a[17]):F2}, {R(a[18], a[17]):F2}, {R(a[10], a[14]):F2}, {R(a[12], a[2]):F2}, {R(a[15], a[16]):F3}]"));
         }
         o.WriteLine(string.Join(",\n", lines));
         o.WriteLine("  }");

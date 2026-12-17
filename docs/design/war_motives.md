@@ -522,6 +522,70 @@ show it wrong, its plausibility rows, and what it needs from systems being built
     - Stage 2 shows which occasion, if any, takes their place, or accepts fewer wars where the rate is already in
       range (Earth, 1.77 majors a decade).
 
+- **Part 1, in shadow: the stake worth deciding with** (17 December; still `war_stakes_shadow`).
+  - **Built.**
+    - `sim/Systems/WarReckoning.cs`: the terms `WeighWar` adds to the forecast.
+      - `OddsOf(take, kind, size)`: from the record of the AI's wars, by the forecast's Take answer and within it:
+        - by the target's size against the attacker (its income under half ours, under ours, under twice, or more):
+          the chance of winning and of losing, and what won and lost peaces took (gold in months of the loser's
+          income, never above its treasury; years of tribute);
+        - by the attacker's realm type: the months a war lasts, the months of the forecast's war footing it costs,
+          and the war's own income (the war rate and plunder less what the war disrupts, in wars not lost).
+        - A finer row is drawn toward its answer's by `war_record_prior` (30) wars, so a bin with few wars reads
+          mostly the pool.
+        - Size, not kind, for the chance: within an answer the record's chance moves more with the target's size
+          (No: won 38% of wars on a target under half the attacker's income, 22% on one larger) than with the kind
+          (Yes: 60–72% across kinds).
+      - `KeepShareOf(keep)`: the share of taken land still held over the ten years after the peace.
+      - `LandPaidShare`: what conquered land paid the crown a month per province, over what the forecast said.
+      - `WarRateAsPaid(c)`: the war rate as the crown would collect it. It is nothing where an assembly grants war
+        taxes instead, where the lords would refuse it, or where the realm is on it already. Otherwise it is each
+        lord's revenue from the holdings the crown controls, raised from his peace rate to his war rate.
+      - `LostPeace(c, n)`: what a lost peace would take. The land is our provinces the enemy has a claim on (lost,
+        recorded, or our land next to it whose people are its culture), as the AI's winner asks for it, with its net
+        over the horizon. Gold and tribute are as the record has them.
+      - `WonPeace(n)`: the gold and tribute a won peace takes besides the aim.
+      - `RevenueOnTheBorder(c, n)`: what a winning enemy occupies first.
+      - `ReignHorizonYears(c)`: the longer of the ruler's and the heir's expected lives (the characters' life table
+        with their traits).
+    - `WeighWar` (`WarStakes.cs`):
+      - war = win × keep × land + win × (tribute + spoils) − lose × (lost land + gold + tribute) − (cost − war rate)
+        − occupation − interest − lords dragged in;
+      - peace = − the petitioning lords' memory, as at stage 1;
+      - the cost is recruits plus the forecast's extra upkeep and war garrisons for the record's months of footing.
+        The war rate is credited only up to that cost;
+      - occupation = lose × the border's revenue × the record's months;
+      - interest is on what the treasury borrows. It is paid down after the peace from last month's surplus, within
+        ten years;
+      - the stake is reckoned over ten years and over the reign; `war_stakes_horizon` (`ten_years`) names the one the
+        go answers to. Stage 1's stake is kept beside it for comparison.
+    - `sim/Systems/WarCouncil.cs`: the council in its own file.
+      - A court weighs a target only when an occasion against it is new since its last council. There is no yearly
+        sweep.
+      - Standing occasions have a start day read from the state: a claim by blood from the later of the two
+        accessions; a claim on land from the cession that put it in the target's hands; the lords' petition from the
+        first 1 January of the war party's present run (`WarPartyYears`). Everything that held at the start is new
+        at the first council.
+      - The lords' answers are kept by court, target, aim and day while the councils sit.
+      - The petition is not looked for where no lord has a want of his own.
+    - `war_record` in `08_war_motives.json`, measured by `p1337 war-stakes --csv` (each run's `record.csv`) and pooled
+      by `p1337 war-stakes --pool dir,dir,...`.
+  - **Reads and writes.** As at stage 1, the shadow writes no saved state. New are a cache of the lords' answers kept
+    for the day while the councils sit, the scenario's first day and a flag for the sitting, all on `Simulation` and
+    none saved. The council still runs after the day's last system. `deps check` on the merged tree reports no
+    difference from the recorded access.
+
+    | step | new reads, by owning system |
+    |---|---|
+    | **candidate** and **council**: `WeighWar` | defines: `war_record`; the record's odds by the forecast's answers and the realm type |
+    | | realm: the war rate in force, owed shares and privileges, the lords' loyalty weighted by their land's people (consent), assemblies |
+    | | jobs and provinces: crown revenue, the controller, fort levels against terrain, buildings and holder (holding costs) |
+    | | claims on our land: lost and recorded (`EnsureHistory`), majority culture of our provinces next to the target (read afresh, not through the day's cache) |
+    | | the treasury, last month's income and expenses (the target's too); the forecast's borrowing rate |
+    | | characters: the ruler, the heir (`HeirOf`), their ages and traits, the life table (`Hazard`) |
+    | **council**: when to weigh | reigns (the start of each), cessions to the target, the war party's run of years (`Structures.WarPartyYears`) |
+    | **council**: the petition | each lord's squeeze and sons without land, before any lord is asked |
+
 ### Stage 3. Lords' own violence (`war_lords_ventures`, off)
 
 - **What it builds.**

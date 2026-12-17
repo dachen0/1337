@@ -19,8 +19,10 @@ public sealed partial class Defines
     public int WarOccasionMonths = 12;
 
     /// <summary>
-    /// The record of the AI's wars (stage 2, WarReckoning.cs), measured by <c>p1337 war-stakes --record</c>: by the
-    /// forecast's Take answer ("Yes", "Doubtful", "No") and by answer and the attacker's realm type ("Yes/feudal"),
+    /// The record of the AI's wars (stage 2, WarReckoning.cs), measured by <c>p1337 war-stakes --csv</c> and pooled by
+    /// <c>--pool</c>: by the forecast's Take answer ("Yes", "Doubtful", "No"), by answer and the attacker's realm type
+    /// ("Yes/feudal"), and by answer and the target's size against the attacker ("No@larger": smaller, near, larger,
+    /// much larger),
     /// [wars, share won, share lost, mean months, months of the forecast's war footing the war cost, gold a won peace
     /// took in months of the loser's income, years of tribute it took, the same two for a lost peace, the war's own
     /// income a month in months of the attacker's: the war rate and plunder less what the war disrupts, in wars not
