@@ -5,7 +5,9 @@
 // design does not give: it is listed in the design's "As built" section with its reason.
 {
   "enabled": true,                 // false: no record kept, no state saved (the game is the one before persons)
-  "ties_enabled": true,            // stage 1 (needs enabled)
+  "person_ties_enabled": true,     // stage 1: ties between persons (needs enabled). Not the realm's ties of homage and tribute
+                                   // (realm_ties_enabled, common/defines/07_ties.json). It was called ties_enabled: a mod that
+                                   // still sets ties_enabled here is read as this key for one version (until save format 19)
 
   "aptitude": {
     "heritability": 0.5,           // child on midparent: twin heritability .41 at 9, .55 at 12, .66 at 17 (Haworth et al. 2010,

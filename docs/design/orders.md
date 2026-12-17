@@ -614,7 +614,7 @@ data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what the
 ### As built: ties and lineage (v1 item 2, December 2026)
 
 The switch is now `realm_ties_enabled` (it was `ties_enabled`; a saved mod that sets the old key must be changed, and
-persons' own `ties_enabled` is a different key). Lineage is behind `lineage_enabled` (data/common/defines/08_lineage.json;
+persons' own switch, once also `ties_enabled`, is now `person_ties_enabled`). Lineage is behind `lineage_enabled` (data/common/defines/08_lineage.json;
 mod `lineage_on`), off by default. Mod `ties_v1` turns item 2's refusal rules and the battle clause off, for paired
 runs. Code: sim/State/TiesLog.cs, sim/Systems/TiesLog.cs, TiesPeace.cs, TiesRefusal.cs; sim/State/Lineage.cs,
 sim/Systems/Lineage.cs, sim/Stats/LineageCollector.cs; `run --ties` prints the log and its read-out, `run --lineage`

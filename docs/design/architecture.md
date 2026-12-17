@@ -890,6 +890,8 @@ module's interface is coupling removed. It changes no hash, since `WorldFixture`
 - `data/common/defines/07_ties.json:5`: the realm's ties of homage and tribute (`RealmTiesOn`), false.
 
 The code distinguishes them; the data does not. With one module per switch, each must be named for its module.
+(Done since: the realm's became `realm_ties_enabled` on orders-ties2, the persons' `person_ties_enabled` in stage 2,
+with the old key still read from a mod for one version, `PersonsData.OldKeys`.)
 
 ### C.11 How the UI and the CLI read state
 
