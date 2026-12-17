@@ -518,13 +518,14 @@ public sealed partial class Simulation
     /// </summary>
     public double BuildHurdle(int c, Breakdown? b = null)
     {
-        // The lenders' terms change monthly: cached for the month (the AI asks for every project it weighs).
-        int month = State.Day / 30;
-        if (b == null && hurdleMonth.TryGetValue(c, out var hit) && hit.Month == month) return hit.V;
+        // Cached for the day (the AI asks for every project it weighs). Not longer: a save falls between days, and a
+        // cache kept across days would give a loaded game other answers than the game that ran on.
+        int day = State.Day;
+        if (b == null && hurdleDay.TryGetValue(c, out var hit) && hit.Day == day) return hit.V;
         if (TotalDebt(c) <= 0)
         {
             b?.Base($"No debts: idle treasure, so anything returning {Breakdown.Num(STR.BuildFloor * 100, 1)}% a year pays", STR.BuildFloor);
-            if (b == null) hurdleMonth[c] = (month, STR.BuildFloor);
+            if (b == null) hurdleDay[c] = (day, STR.BuildFloor);
             return STR.BuildFloor;
         }
         var offer = BestOffer(c, voluntaryOnly: true);
@@ -532,11 +533,11 @@ public sealed partial class Simulation
         double v = Math.Max(STR.BuildFloor, STR.BuildHurdle * rate);
         b?.Base(offer != null ? $"{Breakdown.Num(STR.BuildHurdle * 100, 0)}% of the {Breakdown.Num(rate * 100, 1)}% {offer.Name} ask" :
                                 $"{Breakdown.Num(STR.BuildHurdle * 100, 0)}% of the dearest rate ({Breakdown.Num(rate * 100, 1)}%): no one will lend", v);
-        if (b == null) hurdleMonth[c] = (month, v);
+        if (b == null) hurdleDay[c] = (day, v);
         return v;
     }
 
-    readonly Dictionary<int, (int Month, double V)> hurdleMonth = new();
+    readonly Dictionary<int, (int Day, double V)> hurdleDay = new();
 
     // ------------------------------------------------------------------ the war party and "the king will not fight"
 

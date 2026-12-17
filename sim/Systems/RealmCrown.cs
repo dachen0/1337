@@ -123,7 +123,8 @@ public sealed partial class Simulation
     {
         var (_, rebel, loyal) = RevoltOdds(l);
         var head = LordHead(l);
-        return head != null && IsAdult(head) && rebel >= RR.RevoltPowerRatio * loyal;
+        // A lord whose head wears another crown does not rise for a second (as in ConsiderRevolt): he gives the land up.
+        return head != null && IsAdult(head) && RealmRuledBy(head.Id) < 0 && rebel >= RR.RevoltPowerRatio * loyal;
     }
 
     CommandResult DoConfiscate(ConfiscateCmd cmd)
