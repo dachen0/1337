@@ -130,14 +130,15 @@ public sealed class EconomyCollector : StatsCollector
             if (!c.Alive) continue;
             income += c.LastIncome;
             countrySamples++;
-            if (c.Treasury < 0)
+            double owed = sim.TotalDebt(c.Id);
+            if (owed > sim.D.MinLoan)
             {
                 debtCountries++;
-                double years = -c.Treasury / Math.Max(1, 12 * c.LastIncome);
+                double years = owed / Math.Max(1, 12 * sim.CreditRevenue(c.Id));
                 if (years > worstDebt)
                 {
                     worstDebt = years;
-                    worstDebtNote = $"{sim.CountryName(c.Id)} in {sim.Date.Year}: {c.Treasury:F0} gold against {12 * c.LastIncome:F0} a year of revenue";
+                    worstDebtNote = $"{sim.CountryName(c.Id)} in {sim.Date.Year}: {owed:F0} gold owed against {12 * sim.CreditRevenue(c.Id):F0} a year of revenue";
                 }
             }
             double co = countryOutput[c.Id];

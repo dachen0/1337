@@ -136,9 +136,9 @@ public class CampaignTests
     public void SplitKeepsMenAndRegiments()
     {
         var sim = NewSim();
-        // Armies by source: the start's households are small; make the largest one four regiments.
-        var army = sim.State.Armies.OrderByDescending(x => x.Regiments).First();
-        if (army.Regiments < 2) { army.Regiments = 4; army.Men = 4 * sim.D.RegimentSize; }
+        // Most realms start without a field army now (the start force is what the budget carries): raise one if needed.
+        var army = sim.State.Armies.FirstOrDefault(x => x.Regiments >= 2) ??
+                   sim.CreateArmy(sim.State.Countries.First(x => x.Alive).Id, sim.State.Countries.First(x => x.Alive).Capital, 3, 1.0);
         double men = army.Men; int regs = army.Regiments;
         Assert.True(sim.Execute(new SplitArmyCmd(army.Owner, army.Id, 1)).Ok);
         var other = sim.State.Armies[^1];

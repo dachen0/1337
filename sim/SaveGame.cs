@@ -16,8 +16,14 @@ public static class SaveGame
     /// and ledger. 4: crown finance (loans, lenders, coinage). 5: wars with sides and aims, and the diplomacy state
     /// (alliances, guarantees, homage, tribute, claims, grievances, calls to arms, fears). 6: markets and trade.
     /// 7: the realm (lords, holdings, grip, loyalty, risings; characters who left the record).
+    /// 8: opening claims are their own record (province claims), no longer cessions dated the day before the start;
+    /// also the fields added since 7 that default safely (the realm's business, climate over time, succession,
+    /// arrears). A format-7 save still loads: its opening claims are moved on load (ProvinceClaims.cs).
     /// </summary>
-    public const int FormatVersion = 7;
+    public const int FormatVersion = 8;
+
+    /// <summary>The oldest format this build still reads, migrating it on load.</summary>
+    public const int OldestReadableVersion = 7;
 
     public sealed class Header
     {
@@ -82,8 +88,8 @@ public static class SaveGame
         var file = JsonSerializer.Deserialize<SaveFile>(json, Json.Save) ?? throw new InvalidDataException("Empty save file");
         var st = file.State;
         int version = file.Header.Version != FormatVersion ? file.Header.Version : st.Version;
-        if (version != FormatVersion)
-            throw new InvalidDataException(version < FormatVersion
+        if (version < OldestReadableVersion || version > FormatVersion || st.Version < OldestReadableVersion || st.Version > FormatVersion)
+            throw new InvalidDataException(Math.Min(version, st.Version) < OldestReadableVersion
                 ? $"This save is from an older version of the game (save format {version}; this version reads format {FormatVersion}) and cannot be loaded."
                 : $"This save is from a newer version of the game (save format {version}; this version reads format {FormatVersion}) and cannot be loaded.");
         string loaded = data.WorldId ?? DefaultWorld;
@@ -97,7 +103,10 @@ public static class SaveGame
         if (st.MapHash != data.Map.Hash && st.MapHash != data.Map.FileHash) warnings.Add("The map bitmap has changed since this game was saved.");
         if (!st.Mods.SequenceEqual(data.ModIds))
             warnings.Add($"Saved with mods [{string.Join(", ", st.Mods)}], now running [{string.Join(", ", data.ModIds)}].");
-        return new Simulation(data, st);
+        var sim = new Simulation(data, st);
+        sim.MigrateStartClaims(); // older saves: opening claims written as cessions become recorded claims (ProvinceClaims.cs)
+        st.Version = FormatVersion; // a migrated format-7 save is a format-8 game from here on
+        return sim;
     }
 
     /// <summary>Hash of the complete state, used by determinism tests.</summary>

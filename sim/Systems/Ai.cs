@@ -272,7 +272,7 @@ public sealed partial class Ai
         }
         IEnumerable<int> wanted = attacker
             ? w.AimProvinces.Where(p => St.Provinces[p].Owner == enemy)
-            : s.ProvincesOf(enemy).Where(p => s.ClaimOn(c.Id, p) is ClaimKind.Lost or ClaimKind.Cultural
+            : s.ProvincesOf(enemy).Where(p => s.ClaimOn(c.Id, p) is ClaimKind.Lost or ClaimKind.Recorded or ClaimKind.Cultural
                                               && Simulation.SideOf(w, St.Provinces[p].Controller) == Simulation.SideOf(w, c.Id));
         var candidates = wanted
             .OrderByDescending(p => Simulation.SideOf(w, St.Provinces[p].Controller) == Simulation.SideOf(w, c.Id))
@@ -557,11 +557,11 @@ public sealed partial class Ai
         if (atWar && s.LordsOf(c.Id).Count > 0 && s.WarsOf(c.Id).Any(w => !s.MusterOf(c.Id).Mustered.Contains(w.Id))) return;
         if (atWar)
         {
-            int current = crown.Sum(a => a.Regiments);
             // What the budget leaves after the army's pay and the wages promised to lords still mustering (Musters.cs).
             int n = (int)((budget - pay - s.CommittedWages(c.Id)) / upkeepPerRegiment);
             n = Math.Min(n, 8);
-            n = Math.Min(n, FedRegiments(c) - current);
+            // Food: the realm's spare supply feeds every man under arms, the lords' and companies' too (Campaign.cs).
+            n = Math.Min(n, (int)((s.RealmSupply(c.Id) - s.MenUnderArms(c.Id)) / D.RegimentSize));
             n = Math.Min(n, (int)((c.Treasury - 5) / D.RegimentCost));
             n = Math.Min(n, (int)(c.Manpower / D.RegimentSize));
             if (n > 0)

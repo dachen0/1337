@@ -1287,6 +1287,7 @@ public sealed partial class Simulation
         }
         SeedCompanies();
         ArmiesChanged();
+        foreach (var c in State.Countries) if (c.Alive) c.Finance.PayMen = MenUnderArms(c.Id); // finance's pay book (FinanceArrears.cs)
     }
 
     /// <summary>Hook for risings (RealmConflict.cs): the men a rising lord brings to its own cause.</summary>

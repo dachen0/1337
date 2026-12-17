@@ -62,7 +62,6 @@ public sealed partial class Simulation
     {
         var country = State.Countries[c];
         sum.Add("Base", Static("country_base"));
-        if (country.Treasury < 0) sum.Add("In debt", Static("in_debt"));
         if (AtWarAny(c)) sum.Add("At war", Static("at_war"));
         RulerModSources(c, ref sum);
         FinanceCountryMods(c, ref sum);
@@ -329,8 +328,10 @@ public sealed partial class Simulation
         return revenue;
     }
 
-    public double ArmyUpkeep(int c)
+    /// <summary>Monthly upkeep of the country's regiments, with a line per army and the modifiers named (Finance: ArmyUpkeepLines).</summary>
+    public double ArmyUpkeep(int c, Breakdown? b = null)
     {
+        if (b != null) return ArmyUpkeepLines(c, b);
         double pay = 0; // armies by source (Musters.cs): each army's pay by its men and source; unpaid service costs nothing
         foreach (var a in State.Armies) if (a.Owner == c) pay += ArmyPay(a);
         return pay * Math.Max(0, 1 + CountryMod(c, ModKeys.ArmyMaintenance));
@@ -346,19 +347,22 @@ public sealed partial class Simulation
             foreach (var id in State.Provinces[p].Buildings)
                 if (Data.Buildings.TryGet(id, out var bd)) buildings += bd.Upkeep;
         }
-        var country = State.Countries[c];
-        double interest = country.Treasury < 0 ? -country.Treasury * D.DebtInterest : 0;
         b?.Add("Army upkeep", army);
         if (buildings > 0) b?.Add("Building upkeep", buildings);
-        if (interest > 0) b?.Add("Interest on debt", interest);
-        return army + buildings + interest + FleetExpenses(c, b) + FinanceExpenses(c, b); // fleets: Sea.cs
+        return army + buildings + FleetExpenses(c, b) + FinanceExpenses(c, b); // fleets: Sea.cs
     }
 
     /// <summary>
-    /// The crown's own manpower pool (armies by source): the share of its domain's levy (men × grip) it can array for
-    /// paid service. Lords' men come only when summoned (Musters.cs).
+    /// The crown's own manpower (armies by source): its domain's levy (men × grip), which it may array for paid service.
+    /// Lords' men come only when summoned (Musters.cs).
     /// </summary>
-    public double CountryMaxManpower(int c) => CrownArrayPool(c);
+    public double CountryMaxManpower(int c, Breakdown? b = null)
+    {
+        double pool = CrownArrayPool(c);
+        b?.Add("The crown's domain: its men under the crown's grip (the realm's crown levy)", pool);
+        b?.Note("Lords' men are not the crown's to array: they come when the lords answer a summons");
+        return pool;
+    }
 
     public double CountryPopulation(int c)
     {

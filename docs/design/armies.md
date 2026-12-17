@@ -76,3 +76,36 @@ how often unpaid companies turn to plunder.
 - Field armies: about 0.2% of population for a normal expedition, 0.7% at the very peak.
 - Free companies: about 1,500 men (300–5,000) [low confidence]. France's standing companies in 1445: 9,000 men.
 
+
+## As built (agent/armies, December 2026)
+
+Code: `sim/State/Armies.cs`, `sim/Systems/Musters.cs` (sources, backing, summons, contingents, objectives, the
+start), `sim/Systems/Companies.cs` (companies, the AI's choices), `sim/Systems/BusinessArmies.cs` (the questions as
+business kinds; `ForcesFor`), `data/common/armies/00_armies.json`, `sim/Stats/ArmiesCollector.cs`,
+`tools/Cli/ArmiesReport.cs` (`armies [--years] [--seed] [--type] [--tags FRA,ENG] [--save file]`),
+`game/src/UI/MusterUi.cs`. Event kinds 300–303.
+
+- **Sources.** `Army.Source` (Crown, Household, Lord, Company; Town reserved), `SourceId`, `PayRate`. Sources stand
+  together and never merge (the household and arrayed men neither: they are paid and counted apart).
+- **Limits, by source, not shares.** The crown arrays its domain's levy (the realm's `CrownLevyPool`) and pays for
+  what it arrays; a lord sends its service (a share of retinue and levy) by its backing, for its term; a company
+  serves for its price. The AI spends what finance's war budget leaves after the army's pay and the wages promised
+  to lords still mustering (`CommittedWages`), and summons its lords before it arrays or hires. The household at the
+  start is what finance's peace budget carries (`StartForcesBySource`, replacing `SizeStartArmies`).
+- **Interfaces.** `WarBacking(Lord, WarView, Breakdown)` and `Answers(view)` (ransom and succession start from the
+  backing); `ForcesFor(realm, target)` (read-only: who would come, for how long, at what cost; for war councils and
+  `agent/prospect`); `LordPortCompliance` (the sea's `ArrestCompliance`); `IsCompanyArmy` (finance's `IsCompany`);
+  `ArmySource.Town` reserved for towns; the five business kinds `contingent_term`, `lord_refusal`,
+  `company_arrears`, `company_offer`, `company_contract`.
+
+Open, with the systems that should answer them:
+
+- **Arrays are limited only by the purse.** With the uncited `crown_array_share` removed, the crown's arrayed men
+  are 70–85% of the men in the field (`armies.crown_share`; research: mostly lords' paid retinues). Missing: the
+  commission of array as an office's work, with county quotas, the county paying the men to the muster and the
+  crown only beyond it, service abroad only on wages and for a season (Prestwich, *Armies and Warfare in the Middle
+  Ages*, 1996, ch. 5; not checked here). Owners: armies (service terms of arrayed men) and the state's offices.
+- **Small armies forage.** Field forces the size of a contingent do not starve, so attrition falls against battle
+  losses (`campaign.attrition_dead_to_battle` 0.4; the test `MoreSoldiersDieOfAttritionThanInBattle` is skipped).
+  Missing: hosts assembling at a muster point before they march (contingents join the king's host), and camp
+  disease growing with the host's size and time in camp. Owners: armies (muster points) and battles/campaigning.
