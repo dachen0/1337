@@ -218,7 +218,19 @@ public sealed partial class Simulation
     }
 
     /// <summary>The crown's manpower pool: crown_array_share of its domain's levy (as of the realm's last recompute).</summary>
-    public double CrownArrayPool(int c) => RealmOf(c).Levy * AR.CrownArrayShare;
+    public double CrownArrayPool(int c) => RealmOf(c).Levy;
+
+    /// <summary>
+    /// Wages the crown has promised and not yet paid: lords summoned with pay whose men are still mustering (their pay
+    /// starts when they take the field). The AI counts them before it arrays men or hires companies.
+    /// </summary>
+    public double CommittedWages(int c)
+    {
+        double w = 0, rate = SourceRate(Compositions.Retinue);
+        foreach (var k in Mu.Contingents)
+            if (k.Realm == c && k.Paid && k.ArmyId < 0 && k.Stance != ContingentStance.GoingHome) w += k.Raised * rate / 1000;
+        return w;
+    }
 
     /// <summary>Men the crown can count on from its lords (what they owe, at a usual turnout), for its strength.</summary>
     public double LordsPotential(int c)
@@ -565,7 +577,7 @@ public sealed partial class Simulation
     {
         double ret = Math.Min(l.Retinue * AR.ServiceRetinueShare, ans.Men);
         // A rising lord's retinue left with it (the realm has emptied it): what is not its levy is its retinue.
-        if (rising) ret = Math.Max(0, ans.Men - LevyAvailable(l) * AR.ServiceLevyShare * AR.RisingLevyFactor);
+        if (rising) ret = Math.Max(0, ans.Men - LevyAvailable(l) * AR.ServiceLevyShare);
         double levy = Math.Max(0, ans.Men - ret);
         var k = new Contingent
         {
@@ -1265,7 +1277,7 @@ public sealed partial class Simulation
             if (!c.Alive || c.Capital < 0) continue;
             c.ArmyCounter = 0;
             double budget = AiMilitaryBudget(c) * AR.StartHouseholdBudget;
-            double men = Math.Max(AR.HouseholdMinMen, Math.Floor(budget / rate * 1000));
+            double men = Math.Floor(budget / rate * 1000);
             if (men < D.MinArmyMen) continue;
             var a = CreateArmy(c.Id, c.Capital, Math.Max(1, (int)Math.Ceiling(men / D.RegimentSize)), 1.0);
             a.Men = men;
@@ -1278,7 +1290,9 @@ public sealed partial class Simulation
     }
 
     /// <summary>Hook for risings (RealmConflict.cs): the men a rising lord brings to its own cause.</summary>
-    double RisingMen(Lord l) => l.Retinue + LevyAvailable(l) * AR.ServiceLevyShare * AR.RisingLevyFactor;
+    /// <remarks>Its whole retinue (it keeps no castles for the crown) and the levy service it would owe; no source gives
+    /// a rising lord more of its tenants than it could summon for the king.</remarks>
+    double RisingMen(Lord l) => l.Retinue + LevyAvailable(l) * AR.ServiceLevyShare;
 
     /// <summary>
     /// Hook for risings: the rebel leader's men become the new realm's household; each other rebel lord's men a

@@ -29,23 +29,20 @@
   // research economy §3 [low]); a condotta of 1,000 men then costs about 33 gold (£1,150) a month.
   "company_premium": 1.1,
 
-  // ---- Crown troops: men arrayed on the crown's own domain, paid while they serve. The crown's manpower pool is this
-  // share of its domain's levy (men × grip). Calibrated (E): armies at war about 0.2% of the people, mostly lords' and
-  // hired men (research economy §3: field armies 0.1-0.3% of the people; 0.7% at the very peak).
-  "crown_array_share": 0.25,
-  // The household at the start: this many months of the crown's peacetime army budget (finance's AI budget) at
-  // household wages (the household's standing men-at-arms and archers).
+  // ---- Crown troops: men arrayed on the crown's own domain, paid while they serve. The crown may array its domain's
+  // levy (men × grip, the realm system's CrownLevyPool); what it can pay for (finance's war budget, after the wages it
+  // already owes) is the limit, not a share set here.
+  // The household at the start: the crown's peacetime army budget (finance's AI budget) at household wages. Before
+  // standing companies the household was the only force a crown kept in peace (research economy §3: no standing army
+  // before France's 1445 ordonnance companies; the English household's 800-895 men-at-arms of 1298-1341, Prestwich
+  // 1983), so the whole peace budget pays it: 1.0. A crown too poor to keep min_army_men has none.
   "start_household_budget": 1.0,
-  // Every crown keeps at least this household, however poor (a count's knights and sergeants; E: 1.5 gold a month).
-  "household_min_men": 50,
 
   // ---- Lords' service. What a lord owes when summoned: part of its retinue (the rest keeps its castles) and a small
   // share of its levy (the realm's custom: knights' fees and arrayed men, not every able man). Calibrated (E) to
   // contingents of 0.05-0.15% of a lord's people, an earl's 300 men (research economy: retinue_earl 100-400).
   "service_retinue_share": 0.5,
   "service_levy_share": 0.04,
-  // A rising lord fights for its own cause: its whole retinue and this many times the levy it would owe the crown (E).
-  "rising_levy_factor": 1.5,
   // A lord owing fewer men than this pays scutage instead (their wages for the term), as English tenants commonly did.
   "contingent_min_men": 25,
   // Research (economy §3): unpaid customary service 40 days (realm types: levy_service_days); paid expeditions about
@@ -87,6 +84,9 @@
   "backing_already_served": -15,      // summoned again unpaid in a year it has done its customary service
   "backing_traits": { "bold": 5, "timid": -5, "ambitious": 3, "content": -3, "grasping": 2 },
   // Turnout: nothing at backing_refuse or below, all it owes at backing_full or above, in between in proportion.
+  // The two thresholds (with backing_paid) are fitted to one cited rate: in a paid, popular war 0.6-0.8 of the
+  // available lords served (Ayton 1998, research economy §4: of 60 untitled peers summoned 1337-39 about half were
+  // dead, old or kept on the Scottish border, and most of the rest served). Measured by realm.levy_compliance.
   "backing_refuse": 3,
   "backing_full": 35,
   // A lord another enemy (or a rising) borders keeps this share of its men at home.
@@ -155,8 +155,6 @@
   "standing_min_depth": 0.3,
 
   // ---- AI
-  "ai_company_share": 0.3,            // share of the war budget spent on companies
-  "ai_array_share": 0.25,              // share of the war budget spent arraying the domain, in a realm with lords to summon
   "ai_min_backing": -15,              // an AI crown does not propose a war its lords oppose more than this (mean)
   "ai_backing_war_weight": 40,        // eager lords make war likelier: chance × (1 + mean backing / this)
   "ai_retain_progress": 0.5,          // keep a contingent for pay when its siege is this far along

@@ -214,6 +214,27 @@ public class ArmiesTests
         Assert.Equal(Normal(direct), Normal(routed));
     }
 
+    /// <summary>The forces that would serve (for war councils and the prospect log) are read without changing the state.</summary>
+    [Fact]
+    public void ForcesThatWouldServeAreReadWithoutChangingTheState()
+    {
+        var sim = NewSim();
+        var (c, t) = PlayerWithLords(sim);
+        sim.State.Version = 7;
+        string before = SaveGame.StateHash(sim.State);
+        var f = sim.ForcesFor(c, t);
+        Assert.Equal(before, SaveGame.StateHash(sim.State));
+        Assert.Equal(sim.LordsOf(c).Count, f.Lords.Count);
+        Assert.Equal(f.Lords.Where(x => !x.Refuses && !x.Scutage && !x.Serving && !x.SeatLost && x.Men >= sim.Data.Armies.ContingentMinMen).Sum(x => x.Men), f.LordsMen, 6);
+        Assert.True(f.TermDays > 0 && f.MonthlyCost >= 0 && f.ArrayMore >= 0);
+        // Paired: offering wages changes the lords' answers and the term, nothing else in the realm.
+        sim.Execute(new SetMusterPayCmd(c, !f.Paid));
+        var g = sim.ForcesFor(c, t);
+        Assert.NotEqual(f.Paid, g.Paid);
+        Assert.NotEqual(f.TermDays, g.TermDays);
+        Assert.Equal(f.Household, g.Household);
+    }
+
     [Fact]
     public void ACrownCanKeepAContingentForPayAndThenItCosts()
     {

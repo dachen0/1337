@@ -618,9 +618,8 @@ public sealed partial class Simulation
         if (war)
         {
             double budget = AiMilitaryBudget(country);
-            double spent = 0;
-            foreach (var co in mine) spent += co.Price;
-            double room = Math.Min(budget * AR.AiCompanyShare - spent, budget - ArmyUpkeep(c));
+            // What the budget leaves after the army's pay and the wages promised to lords still mustering.
+            double room = budget - ArmyUpkeep(c) - CommittedWages(c);
             if (room > 0 && !TroopsUnpaid(c))
             {
                 Company? pick = null;

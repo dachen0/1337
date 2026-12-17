@@ -30,10 +30,8 @@ public sealed class ArmyRules
 
     // ---------------------------------------------------------------- crown troops
     /// <summary>Share of the domain's levy (men × grip) the crown can array for paid service: its manpower pool.</summary>
-    public double CrownArrayShare = 0.25;
     /// <summary>Months of the crown's peacetime army budget its household is sized to at the start.</summary>
     public double StartHouseholdBudget = 1.0;
-    public double HouseholdMinMen = 50;
 
     // ---------------------------------------------------------------- lords' service
     /// <summary>Share of its retinue and of its levy (men × grip) a lord owes when summoned.</summary>
@@ -42,7 +40,6 @@ public sealed class ArmyRules
     /// <summary>Contingents smaller than this are not raised: the lord pays scutage (their wages for the term) instead.</summary>
     public double ContingentMinMen = 25;
     /// <summary>A rising lord brings its whole retinue and this many times the levy share it owes (its own cause).</summary>
-    public double RisingLevyFactor = 3;
     /// <summary>Days of a paid summons, and of each extension paid to keep a contingent.</summary>
     public int PaidTermDays = 90;
     public int ExtensionDays = 30;
@@ -139,8 +136,6 @@ public sealed class ArmyRules
     public double StandingMinDepth = 0.3;
 
     // ---------------------------------------------------------------- AI
-    public double AiCompanyShare = 0.5;
-    public double AiArrayShare = 0.4;
     public double AiMinBacking = -15;
     public double AiBackingWarWeight = 40;
     public double AiRetainProgress = 0.5;
@@ -222,7 +217,6 @@ public static class ArmyData
             errors.Add($"{rules}: the arrayed men's pay ({arrayed:F1} gold a month per 1,000) must agree with regiment_upkeep " +
                        $"({financeRate:F1} per 1,000 at regiment_size {g.Defines.RegimentSize}) within 15%");
         Positive("company_premium", r.CompanyPremium);
-        Share("crown_array_share", r.CrownArrayShare);
         Share("service_retinue_share", r.ServiceRetinueShare);
         Share("service_levy_share", r.ServiceLevyShare);
         Share("threatened_keep_home", r.ThreatenedKeepHome);
@@ -235,8 +229,6 @@ public static class ArmyData
         Share("form_chance", r.FormChance);
         Share("administration_depth_interim", r.AdministrationDepthInterim);
         Share("standing_min_depth", r.StandingMinDepth);
-        Share("ai_company_share", r.AiCompanyShare);
-        Share("ai_array_share", r.AiArrayShare);
         Share("ai_retain_progress", r.AiRetainProgress);
         Share("potential_turnout", r.PotentialTurnout);
         Share("company_start_share", r.CompanyStartShare);

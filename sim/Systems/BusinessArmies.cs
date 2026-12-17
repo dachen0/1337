@@ -1,3 +1,4 @@
+using Sim.Data;
 using Sim.State;
 
 namespace Sim;
@@ -140,5 +141,63 @@ public sealed partial class Simulation
                 b?.Note("The lords were summoned on the terms the crown chose");
                 return -1;
         }
+    }
+}
+
+/// <summary>
+/// The forces that would actually serve a realm in a war on a target, by source, and what they would cost: read-only,
+/// for war councils and the conquest-prospect log (agent/prospect). Lords answer as they would be summoned (with
+/// wages if the realm's AI would offer them, or the player's choice); terms are the realm's custom or the paid term.
+/// </summary>
+public sealed record ServingForces(
+    bool Paid,
+    double Household,
+    double Arrayed,
+    double ArrayMore,
+    IReadOnlyList<LordAnswer> Lords,
+    double LordsMen,
+    int LordsMusterDays,
+    int TermDays,
+    double CompaniesMen,
+    double CompaniesPrice,
+    double MonthlyCost,
+    double MonthlyBudget);
+
+public sealed partial class Simulation
+{
+    public ServingForces ForcesFor(int realm, int target)
+    {
+        var country = State.Countries[realm];
+        bool paid = IsPlayer(realm) ? MusterOf(realm).PayContingents : AiWouldPayLords(realm);
+        var (aim, provinces) = SuggestAim(realm, target);
+        var answers = LordsOf(realm).Count > 0 ? Answers(ProposedView(realm, target, aim, provinces, paid), false) : new List<LordAnswer>();
+        double household = 0, arrayed = 0;
+        foreach (var a in State.Armies)
+            if (a.Owner == realm && a.Fleet == 0)
+            {
+                if (a.Source == ArmySource.Household) household += a.Men;
+                else if (a.Source == ArmySource.Crown) arrayed += a.Men;
+            }
+        var coming = answers.Where(x => !x.Refuses && !x.Scutage && !x.Serving && !x.SeatLost && x.Men >= AR.ContingentMinMen).ToList();
+        double lordsMen = coming.Sum(x => x.Men);
+        double wages = paid ? lordsMen * SourceRate(Compositions.Retinue) / 1000 : 0;
+        double budget = AiMilitaryBudget(country);
+        double room = Math.Max(0, budget - ArmyUpkeep(realm) - CommittedWages(realm) - wages);
+        // Companies within reach that the room left would pay, nearest first.
+        double coMen = 0, coPrice = 0;
+        foreach (var co in Mu.Companies.Where(x => x.Employer < 0).OrderBy(x => CompanyReach(x, realm).Days).ThenBy(x => x.Id))
+        {
+            var (days, p) = CompanyReach(co, realm);
+            double price = CompanyPrice(co);
+            if (p < 0 || days > AR.HireReachDays || coPrice + price > room) continue;
+            coMen += co.Men;
+            coPrice += price;
+        }
+        double arrayRate = SourceRate(Compositions.Arrayed);
+        double arrayMore = Math.Max(0, Math.Min(country.Manpower, (room - coPrice) / Math.Max(1e-9, arrayRate) * 1000));
+        int term = paid ? AR.PaidTermDays : RealmType(realm).LevyServiceDays;
+        double cost = ArmyUpkeep(realm) + wages + coPrice + arrayMore * arrayRate / 1000;
+        return new ServingForces(paid, household, arrayed, arrayMore, answers, lordsMen,
+            coming.Count > 0 ? coming.Max(x => x.Days) : 0, term, coMen, coPrice, cost, budget);
     }
 }
