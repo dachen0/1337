@@ -105,7 +105,11 @@ public sealed partial class Simulation
         if (!WagesOn || p < 0) return (0, 0);
         double wr = LivingStandard(p, g.Class);
         if (wr <= 0) return (0, 0);
-        double births = Math.Clamp(D.WelfareBirths * Math.Log(wr / D.WelfareReference), -D.WelfareBirthsCap, D.WelfareBirthsCap);
+        // Against the class's own standard at the start (the 1337 population is in balance with it), or the reference
+        // where there was none (a class new to the province).
+        int i = p * Data.PopClasses.Count + g.Class;
+        double start = i < Wg.Start.Length && Wg.Start[i] > 0 ? Wg.Start[i] : D.WelfareReference;
+        double births = Math.Clamp(D.WelfareBirths * Math.Log(wr / start), -D.WelfareBirthsCap, D.WelfareBirthsCap);
         double want = wr < 1 ? -D.WantDeaths * (1 - wr) : 0;
         return (births, want);
     }

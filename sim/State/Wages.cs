@@ -60,6 +60,11 @@ public sealed class WagesState
     public double[] Demand = Array.Empty<double>();
     /// <summary>Per province: the peasants' welfare ratio at the start (what demand is measured against).</summary>
     public double[] Living0 = Array.Empty<double>();
+    /// <summary>
+    /// Per province and class: the welfare ratio at the start (NewGame, once satisfaction has settled). Births are as
+    /// in 1337 at it: they answer to how living standards move, not to how a province's stood against another's then.
+    /// </summary>
+    public double[] Start = Array.Empty<double>();
     /// <summary>Per province and class: this month's welfare ratio (what people keep against the bare-bones basket).</summary>
     public double[] Welfare = Array.Empty<double>();
     /// <summary>Per province: the year serfdom was last raised by binding (for risings), or -1.</summary>

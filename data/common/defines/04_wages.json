@@ -98,13 +98,13 @@
   "living_standard_cap": 0.15,
   "want_satisfaction": -0.1,          // −0.1 × (1 − WR) below the bare-bones line (small: satisfaction moves output, and a
                                       // larger term feeds on itself in poor provinces)
-  "welfare_reference": 1.4,           // births as in 1337 at this standard
+  "welfare_reference": 1.4,           // births as in 1337 at the class's own start standard; this one only where it had none
   // Births against the real wage: elasticity 0.12–0.26 (Klemp, KU WP 11-20: 0.26; Lee and Anderson 2002: 0.123–0.14;
   // docs/research/marriage_and_households.md, table line "births against the real wage"). At the middle, 0.18, and a
   // north-west European birth rate near 33 per 1,000, that is 0.006 a year per unit of ln WR. England's birth rate
   // ranged 28–38 per 1,000 in 1580–1800 (same note, "England, 1580–1800"), so the term moves it by at most ±0.005.
   // A bridge until the family system (docs/design/family.md §9) replaces it with marriage and births by age.
-  "welfare_births": 0.006,            // yearly growth + 0.006 × ln(WR / 1.4), within ±0.005
+  "welfare_births": 0.006,            // yearly growth + 0.006 × ln(WR / WR at the start), within ±0.005
   "welfare_births_cap": 0.005,
   "want_deaths": 0.01,                // chronic want: −0.01 × (1 − WR) a year below the line. The design's figure (wages.md
                                       // §6); no source gives this rate. Family replaces it with (WR / standard)^−0.3 on

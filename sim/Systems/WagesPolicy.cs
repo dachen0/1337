@@ -241,7 +241,7 @@ public sealed partial class Simulation
         foreach (var (name, a, len) in new[] { ("Rent", w.Rent, n), ("Serfdom", w.Serfdom, n), ("WageCap", w.WageCap, n), ("LandFactor", w.LandFactor, n),
                      ("LandKept", w.LandKept, n), ("Flight", w.Flight, n), ("RentShare", w.RentShare, n), ("ServileShare", w.ServileShare, n),
                      ("DuesShare", w.DuesShare, n), ("HeldShare", w.HeldShare, n), ("Demand", w.Demand, n), ("Living0", w.Living0, n),
-                     ("Expected", w.Expected, n * nc), ("Living", w.Living, n * nc), ("Welfare", w.Welfare, n * nc) })
+                     ("Expected", w.Expected, n * nc), ("Living", w.Living, n * nc), ("Welfare", w.Welfare, n * nc), ("Start", w.Start, n * nc) })
         {
             if (a.Length != len) { bad($"wages: {name} has {a.Length} entries, not {len}"); continue; }
             for (int i = 0; i < a.Length; i++)

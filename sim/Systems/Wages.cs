@@ -70,7 +70,7 @@ public sealed partial class Simulation
             Rent = new double[n], Serfdom = new double[n], WageCap = new double[n], LandFactor = new double[n],
             LandKept = new double[n], Flight = new double[n], Expected = new double[n * nc], Living = new double[n * nc],
             BoundYear = new int[n], RentShare = new double[n], ServileShare = new double[n], DuesShare = new double[n],
-            HeldShare = new double[n], Welfare = new double[n * nc], Demand = new double[n], Living0 = new double[n],
+            HeldShare = new double[n], Welfare = new double[n * nc], Demand = new double[n], Living0 = new double[n], Start = new double[n * nc],
         };
         Array.Fill(w.Demand, 1.0);
         Array.Fill(w.LandFactor, 1.0);
@@ -111,7 +111,7 @@ public sealed partial class Simulation
                 double k = KeptSlots(p);
                 if (k > 0) w.Rent[p] = D.FreeRentShare * LandOutputRaw(p) / k;
                 MonthTerms(p, div);
-                for (int c = 0; c < nc; c++) w.Expected[p * nc + c] = w.Living[p * nc + c] = w.Welfare[p * nc + c];
+                for (int c = 0; c < nc; c++) w.Expected[p * nc + c] = w.Living[p * nc + c] = w.Start[p * nc + c] = w.Welfare[p * nc + c];
                 if (PeasantClass >= 0) w.Living0[p] = w.Welfare[p * nc + PeasantClass];
             }
             for (int p = 0; p < n; p++)
