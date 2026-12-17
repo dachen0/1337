@@ -259,6 +259,9 @@ public static class StatsCollectors
         new MarketsCollector(),
         new SeaCollector(),
         new RealmCollector(),
+        new AssembliesCollector(),
+        new WagesCollector(),
+        new SuccessionCollector(),
         new PerformanceCollector(),
     };
 }

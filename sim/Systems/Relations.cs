@@ -204,6 +204,8 @@ public sealed partial class Simulation
     int[] conquestCount = Array.Empty<int>();
     int[] unjustCount = Array.Empty<int>();
     List<int>[] lostClaims = Array.Empty<List<int>>();
+    /// <summary>Provinces each country holds a recorded claim on (ProvinceClaims.cs): claims without a transfer.</summary>
+    List<int>[] recordedClaims = Array.Empty<List<int>>();
     int conquestDay = -1;
 
     void EnsureHistory()
@@ -213,18 +215,21 @@ public sealed partial class Simulation
         conquestCount = new int[n];
         unjustCount = new int[n];
         lostClaims = new List<int>[n];
-        for (int i = 0; i < n; i++) lostClaims[i] = new List<int>();
+        recordedClaims = new List<int>[n];
+        for (int i = 0; i < n; i++) { lostClaims[i] = new List<int>(); recordedClaims[i] = new List<int>(); }
         int threatFrom = State.Day - D.ThreatYears * 365, claimFrom = State.Day - D.LostClaimYears * 365;
+        // Cessions are actual transfers only: a gain for the receiver, a claim on lost land for the giver.
         foreach (var c in Dip.Cessions)
         {
             if (c.Day >= threatFrom && c.To < n) conquestCount[c.To]++;
             if (c.Day >= claimFrom && c.From < n && !lostClaims[c.From].Contains(c.Province)) lostClaims[c.From].Add(c.Province);
         }
+        FillRecordedClaims(recordedClaims, claimFrom);
         int unjustFrom = State.Day - 20 * 365;
         foreach (var r in Dip.History)
-            if (!r.Justified && r.Start >= unjustFrom && r.Attacker >= 0 && r.Attacker < n && r.Aim != WarAimKind.Independence) unjustCount[r.Attacker]++;
+            if (!r.Justified && r.Start >= unjustFrom && r.Attacker >= 0 && r.Attacker < n && !IsRising(r.Aim)) unjustCount[r.Attacker]++;
         foreach (var w in State.Wars)
-            if (!w.Justified && w.StartDay >= unjustFrom && w.Attacker >= 0 && w.Attacker < n && w.Aim != WarAimKind.Independence) unjustCount[w.Attacker]++;
+            if (!w.Justified && w.StartDay >= unjustFrom && w.Attacker >= 0 && w.Attacker < n && !IsRising(w.Aim)) unjustCount[w.Attacker]++;
         conquestDay = State.Day;
     }
 
@@ -382,6 +387,9 @@ public sealed partial class Simulation
     public string? DynasticClaim(int a, int b)
     {
         if (a == b) return null;
+        // One notion of a claim to a crown: the succession system's (Claims.cs, ForeignClaim): the line under the
+        // crown's law and the other rule, and recorded claims (deposed lines, lost contests, sworn heirs).
+        if (SR.Enabled) return ForeignClaim(a, b);
         var ra = RulerOf(a);
         var rb = RulerOf(b);
         if (ra == null || rb == null || rb.House < 0) return null;
@@ -408,6 +416,7 @@ public sealed partial class Simulation
         if (owner < 0 || owner == a || a < 0) return null;
         EnsureHistory();
         if (a < lostClaims.Length && lostClaims[a].Contains(p)) return ClaimKind.Lost;
+        if (a < recordedClaims.Length && recordedClaims[a].Contains(p)) return ClaimKind.Recorded;
         if (CulturalClaim(a, p)) return ClaimKind.Cultural;
         if (DynasticClaim(a, owner) != null) return ClaimKind.Dynastic;
         return null;
@@ -470,7 +479,7 @@ public sealed partial class Simulation
         if (a == b) return l;
         EnsureHistory();
         foreach (int p in ProvincesOf(b))
-            if ((a < lostClaims.Length && lostClaims[a].Contains(p)) || CulturalClaim(a, p)) l.Add(p);
+            if ((a < lostClaims.Length && lostClaims[a].Contains(p)) || (a < recordedClaims.Length && recordedClaims[a].Contains(p)) || CulturalClaim(a, p)) l.Add(p);
         if (l.Count == 0 && DynasticClaim(a, b) != null)
             foreach (int p in ProvincesOf(b)) if (BordersCountry(p, a)) l.Add(p);
         return l;
@@ -482,7 +491,7 @@ public sealed partial class Simulation
     /// </summary>
     public bool IsJustified(int a, int b, WarAimKind aim, IReadOnlyList<int> provinces, Breakdown? why = null)
     {
-        if (aim == WarAimKind.Independence) { why?.Note("Rebels fighting for freedom"); return true; }
+        if (IsRising(aim)) { why?.Note(aim == WarAimKind.Independence ? "Rebels fighting for freedom" : "Lords rising against their own crown"); return true; }
         if (provinces.Count > 0 && provinces.All(p => Claims(a, p))) { why?.Note("We claim every province we name"); return true; }
         var dyn = DynasticClaim(a, b);
         if (dyn != null) { why?.Note($"Dynastic claim: {dyn}"); return true; }
@@ -580,6 +589,8 @@ public sealed partial class Simulation
         EnsureHistory();
         if (a < lostClaims.Length)
             foreach (int p in lostClaims[a]) if (State.Provinces[p].Owner == b) return true;
+        if (a < recordedClaims.Length)
+            foreach (int p in recordedClaims[a]) if (State.Provinces[p].Owner == b) return true;
         if (!AreNeighbours(a, b)) return false;
         foreach (int p in CulturalClaims(a)) if (State.Provinces[p].Owner == b) return true;
         return false;
@@ -906,6 +917,7 @@ public sealed partial class Simulation
         if (Dip.Grievances.RemoveAll(g => State.Day - g.Day >= g.Years * 365) > 0) grievDirty = true;
         int keep = State.Day - Math.Max(D.LostClaimYears, D.ThreatYears) * 365;
         Dip.Cessions.RemoveAll(c => c.Day < keep);
+        PruneRecordedClaims();
         AbsorbSubjects();
     }
 

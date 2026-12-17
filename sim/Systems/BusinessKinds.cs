@@ -100,42 +100,22 @@ public sealed class PeaceOfferKind : BusinessKind
         foreach (var l in cb.Lines) b.Lines.Add(l);
     }
 
-    /// <summary>The terms the realm's AI weighs (the same formula as <see cref="Simulation.EvaluatePeace"/>, term by term).</summary>
+    /// <summary>The terms the realm's AI weighs: <see cref="Simulation.WeighPeace"/>, the one weighing of every way of answering.</summary>
     public override double Interest(Simulation s, BusinessItem it, Breakdown? b)
     {
         var o = Offer(s, it);
         var w = s.FindDispute(it.Int(1));
         if (o == null || w == null) return -1;
-        var t = Terms(o);
-        int receiver = it.To, other = o.From;
-        int giver = t.Beneficiary == receiver ? other : receiver;
-        double cost = s.PeaceCost(w, giver, t);
-        double ws = s.WarScore(w, receiver);
-        double will = s.Willingness(receiver, w);
-        bool separate = !Simulation.IsFullPeace(w, receiver, other);
-        double ease = separate && Simulation.IsLeader(w, receiver) ? s.D.SeparatePeaceEase : 0;
-        double value = t.Beneficiary == receiver ? cost : -cost;
-        b?.Add(t.Beneficiary == receiver ? "What we gain, in war score" : "What we give, in war score", value);
-        b?.Add("Our willingness to end the war", will);
-        if (ease > 0) b?.Add("Rid of one enemy", ease);
-        b?.Add("Room for a bargain", s.D.PeaceAcceptSlack);
-        b?.Add("Our war score: what we could still hope for", -ws);
-        double v = value + will + ease + s.D.PeaceAcceptSlack - ws + 0.001;
-        if (t.Homage && s.OverlordOf(giver) >= 0 && s.OverlordOf(giver) != t.Beneficiary)
-        {
-            b?.Add("Homage is already owed to another", -1000);
-            v -= 1000;
-        }
-        return v;
+        return s.WeighPeace(it.To, w, o.From, Terms(o), b).Interest;
     }
 
-    /// <summary>The AI's own rule, unchanged: <see cref="Simulation.EvaluatePeace"/>.</summary>
+    /// <summary>The AI's own rule: <see cref="Simulation.WeighPeace"/>, as its direct answer takes it.</summary>
     public override int ChooseForAi(Simulation s, BusinessItem it)
     {
         var o = Offer(s, it);
         var w = s.FindDispute(it.Int(1));
         if (o == null || w == null) return No;
-        return s.EvaluatePeace(it.To, w, o.From, Terms(o), out _) ? Yes : No;
+        return s.WeighPeace(it.To, w, o.From, Terms(o)).Accept ? Yes : No;
     }
 
     /// <summary>Gold now, tribute over its years, homage dues and land at twenty years' purchase of its crown revenue.</summary>

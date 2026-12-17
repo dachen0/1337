@@ -21,6 +21,7 @@ static class RealmReport
             ? t.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList()
             : st.Countries.Where(c => c.Alive).OrderByDescending(c => sim.ProvincesOf(c.Id).Count).Take(10).Select(c => c.Tag).ToList();
         Console.WriteLine($"{sim.Date}: {st.Realm.Lords.Count(l => l.Alive)} lords alive; {st.Characters.Count(c => c.Alive)} living characters");
+        if (opts.ContainsKey("terms")) LoyaltyTerms(sim);
         Console.WriteLine("Tag  Type           Prov  Lords  Domain(people)  Crown/output  Land take  Name");
         foreach (var tag in tags)
         {
@@ -50,5 +51,43 @@ static class RealmReport
                               $"{(output > 0 ? c.LastIncome / output : 0),12:P2}  {(output > 0 ? land / output : 0),9:P2}  {c.Name}");
         }
         return 0;
+    }
+
+    /// <summary>
+    /// <c>--terms</c>: the loyalty of every lord of a realm at peace, by term: the mean over all such lords and over the
+    /// restive ones (below revolt_loyalty), largest first; and the spread (deciles).
+    /// </summary>
+    static void LoyaltyTerms(Simulation sim)
+    {
+        var st = sim.State;
+        var all = new Dictionary<string, double>();
+        var restive = new Dictionary<string, double>();
+        var values = new List<double>();
+        int n = 0, nr = 0;
+        foreach (var l in st.Realm.Lords)
+        {
+            if (!l.Alive || sim.AtWarAny(l.Realm) || sim.RealmOf(l.Realm).RebelFrom >= 0) continue;
+            var b = new Breakdown();
+            double v = sim.Loyalty(l, b);
+            values.Add(v);
+            n++;
+            bool r = v < sim.Data.Realm.RevoltLoyalty;
+            if (r) nr++;
+            foreach (var x in b.Lines)
+            {
+                if (x.Value == 0) continue;
+                string key = System.Text.RegularExpressions.Regex.Replace(x.Label, @"\s*\([^)]*\)$", "");
+                key = System.Text.RegularExpressions.Regex.Replace(key, @"\d+", "#");
+                all[key] = all.GetValueOrDefault(key) + x.Value;
+                if (r) restive[key] = restive.GetValueOrDefault(key) + x.Value;
+            }
+        }
+        values.Sort();
+        Console.WriteLine($"Loyalty of {n} lords of realms at peace: {nr} restive (below {sim.Data.Realm.RevoltLoyalty}); deciles " +
+                          string.Join(" ", Enumerable.Range(1, 9).Select(i => values.Count > 0 ? values[values.Count * i / 10].ToString("F0") : "-")));
+        Console.WriteLine($"  {"term",-60} {"mean, all",10} {"mean, restive",14}");
+        foreach (var kv in all.OrderBy(kv => kv.Value / Math.Max(1, n)).ThenBy(kv => kv.Key, StringComparer.Ordinal))
+            if (Math.Abs(kv.Value / Math.Max(1, n)) >= 0.2 || Math.Abs(restive.GetValueOrDefault(kv.Key) / Math.Max(1, nr)) >= 0.5)
+                Console.WriteLine($"  {kv.Key,-60} {kv.Value / Math.Max(1, n),10:+0.0;-0.0} {restive.GetValueOrDefault(kv.Key) / Math.Max(1, nr),14:+0.0;-0.0}");
     }
 }

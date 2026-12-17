@@ -216,11 +216,13 @@ public sealed partial class Simulation
 
     internal static void CheckUnpaid(Simulation s, int c, List<Alert> into)
     {
+        // The army's pay in arrears (FinanceArrears.cs): no lender would cover the month, forced loans included.
         if (!s.TroopsUnpaid(c)) return;
         var f = s.C(c).Finance;
-        var b = new Breakdown().Base("Forced loans owed", s.DebtOf(c, LenderKind.Forced)).Add("What subjects can be pressed for", -f.ForcedCapacity);
-        into.Add(new Alert("army_unpaid", Severity.Urgent, new AlertSubject(SubjectKind.Country, c),
-            "The troops go unpaid: forced loans exceed what the realm can give", b));
+        var b = new Breakdown().Base("Soldiers' pay owed", f.PayArrears)
+            .Note($"{Breakdown.Num(f.MonthsUnpaid, 1)} months of pay; beyond {Breakdown.Num(s.D.UnpaidGraceMonths, 0)} the men lose heart, desert and, abroad, plunder");
+        into.Add(new Alert("army_unpaid", s.UnpaidMonthsBeyondGrace(c) > 0 ? Severity.Urgent : Severity.Important, new AlertSubject(SubjectKind.Country, c),
+            $"The troops go unpaid: {Breakdown.Num(f.MonthsUnpaid, 1)} months of pay owed", b));
     }
 
     internal static void CheckStraits(Simulation s, int c, List<Alert> into)
@@ -233,6 +235,8 @@ public sealed partial class Simulation
             if (l.Lender == LenderKind.Forced) b.Add("Living on forced loans", l.Principal);
             if (l.Arrears > 0) b.Add($"In arrears to the {s.LenderName(l)}", l.Principal);
         }
+        if (country.Finance.HouseholdArrears > 0) b.Add("Wages, fees and pensions owed", country.Finance.HouseholdArrears);
+        if (country.Finance.PayArrears > 0) b.Add("Soldiers' pay owed", country.Finance.PayArrears);
         if (b.Lines.Count == 0) b.Base("Treasury", country.Treasury).Add("A month's expenses", -country.LastExpenses).Note("No willing lender");
         into.Add(new Alert("straits", Severity.Important, new AlertSubject(SubjectKind.Country, c), "The treasury is in straits: the crown cannot pay for a war", b));
     }

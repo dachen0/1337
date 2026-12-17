@@ -114,9 +114,6 @@ public sealed partial class Ai
         return (s.TotalPop(p) + 1) * left * left;
     }
 
-    /// <summary>Regiments the country's own land can feed through the lean months (the AI's ceiling on recruiting).</summary>
-    int FedRegiments(Country c) => (int)(s.RealmSupply(c.Id) / D.RegimentSize);
-
     /// <summary>
     /// Too many of our men stand here for the land to feed and another of our armies is the main one here,
     /// so this one should campaign elsewhere.

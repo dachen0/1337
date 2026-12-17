@@ -15,10 +15,10 @@ public enum PauseRule { Never = 0, IfUrgent = 1, Always = 2 }
 /// <summary>
 /// What the realm's business shares in the front end (sim/Systems/Business.cs). It joins the HUD through the registry
 /// (one <see cref="Register"/> method): the Business panel with its top-bar button (count and time left, key B, Esc,
-/// <c>--business[=n|history|delegation]</c>), the alerts bar under the top bar, and one alert source per checker of the
-/// simulation (sim/Systems/Alerts.cs, the source of truth). It owns pausing for what needs an answer: the pause rules
-/// by kind and severity for business and for every registered alert source, checked every frame by the alerts bar
-/// (<see cref="Watch"/>); <see cref="Serial"/> is for Main's worker, to end a batch when business arrives.
+/// <c>--business[=n|history|delegation]</c>), shown also in the first slot of the HUD's alert strip (AlertStrip.cs),
+/// and one alert source per checker of the simulation (sim/Systems/Alerts.cs, the source of truth). It owns pausing
+/// for what needs an answer: the pause rules by kind and severity for business and for every registered alert source,
+/// checked every frame by the HUD (<see cref="Watch"/>); <see cref="Serial"/> is for Main's worker, to end a batch when business arrives.
 /// </summary>
 public static class BusinessUi
 {
@@ -41,7 +41,7 @@ public static class BusinessUi
     {
         r.Panel(new PanelSpec
         {
-            Id = "business", Title = "The realm's business", Dock = Dock.Right, Order = 45,
+            Id = "business", Title = "The realm's business", Dock = Dock.Right, Order = 45, Width = BusinessPanel.Width,
             Create = () => new BusinessPanel(),
             // "--business[=n|history|delegation]" or "--panel=business:n": the inbox, its n-th item, or a tab.
             Open = OpenArg, IsOpen = () => PanelOpen, Close = () => Panel.Close(),
@@ -49,8 +49,6 @@ public static class BusinessUi
             Tip = "The realm's business: what is put to you, with its reasons and what each answer would do (B).",
             ButtonLabel = ButtonLabel, ButtonTip = ButtonTip,
         });
-        // The alerts bar under the top bar (a node the HUD hosts; it has no button).
-        r.Panel(new PanelSpec { Id = "alerts", Title = "Alerts", Dock = Dock.Free, Order = 5, Create = () => new AlertsBar(), EscCloses = false });
         foreach (var c in AlertCheckers.All)
         {
             string id = c.Id;
@@ -309,7 +307,7 @@ public static class BusinessUi
     /// <summary>--business-demo, once the game runs (before the panel opens on an item).</summary>
     public static void RunDemoOnce()
     {
-        demo ??= HasArg("--business-demo");
+        demo ??= HasArg("--business-demo") || HasArg("--counsel-demo");
         if (demo != true || Main.I.Sim == null || Main.I.InMenu) return;
         demo = false;
         Demo();
@@ -331,6 +329,14 @@ public static class BusinessUi
             int near = sim.ProvincesOf(pc).Where(p => p != sim.C(pc).Capital)
                 .OrderBy(p => sim.ProvincesOf(enemy).Min(q => sim.Map.CenterDistance(p, q))).FirstOrDefault(-1);
             var tries = new List<OfferPeaceCmd>();
+            if (HasArg("--counsel-demo") && !sim.CommitmentsOn) sim.StartCommitments(); // the holders speak (court commitments)
+            // --counsel-demo: the enemy holds the seat of one of our lords nearest it and asks for it (court.md's first case).
+            if (HasArg("--counsel-demo") && sim.ProvincesOf(pc).Where(p => sim.HolderOf(p) is { } l && l.Seat == p)
+                    .OrderBy(p => sim.ProvincesOf(enemy).Min(q => sim.Map.CenterDistance(p, q))).FirstOrDefault(-1) is int seat and >= 0)
+            {
+                sim.SetController(seat, enemy);
+                tries.Add(new OfferPeaceCmd(enemy, war.Id, enemy, new[] { seat }, 0));
+            }
             if (near >= 0) tries.Add(new OfferPeaceCmd(enemy, war.Id, enemy, new[] { near }, 0, TributeYears: 3));
             tries.Add(new OfferPeaceCmd(enemy, war.Id, enemy, Array.Empty<int>(), Math.Floor(Math.Max(0, sim.C(pc).Treasury) / 2), TributeYears: 3));
             tries.Add(new OfferPeaceCmd(enemy, war.Id, enemy, Array.Empty<int>(), 0));

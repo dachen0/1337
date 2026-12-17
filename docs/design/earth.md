@@ -22,9 +22,24 @@ c. 1737.
 
 ## Extent
 
-Stage 1: the western Old World, longitude 25°W to 75°E, latitude 10°N to 72°N (Iceland to the Indus, the Sahel
-and Ethiopia to the Arctic). The pipeline takes the extent and projection as parameters; stage 2 is the whole
-world once performance allows about three times the provinces.
+**The whole Earth** (owner's direction, 16 December 2026: "earth's design should have the whole earth", so that
+nothing is "off the map"). Every inhabited land and every sea a ship of the period could cross is on the map:
+the Old World, the Americas, Australia and the Pacific islands. Nothing lies beyond the map's edge, so no system
+may use the edge as a source or a sink: silver that drains east goes to markets in India and China, American
+silver comes out of mines in the Andes and Mexico, a disease returns from a place where it persists, and a
+people is never "off-map". What a court lacks is knowledge, not map: see "The known world" below.
+
+The stages are a build order, not a limit:
+
+1. **Built:** the western Old World, longitude 25°W to 75°E, latitude 10°N to 72°N (Iceland to the Indus, the
+   Sahel and Ethiopia to the Arctic), on its own frame. It stays as a small, fast world for tests (`earth_west`
+   once the whole Earth takes the id `earth`), and is the only world that may still declare edge nodes as data.
+2. **The rest of the Old World** (six gazetteers, drafted: below).
+3. **The Americas and Oceania** (four gazetteers: below).
+
+From stage 2 on the map pipeline builds one frame for the whole globe. Regions whose gazetteer has not landed
+load as peoples without states with populations from cited regional totals, marked as placeholders, so the world
+runs whole from the first build and no flow has to stop at a missing region.
 
 ## Layout
 
@@ -78,8 +93,9 @@ polity only by a fixed tag.
   Cilician Armenia.
 
 The Holy Roman Empire is not a polity: its members are polities with `"empire": true` and the emperor is one of
-them. The same goes for other loose overlordships; use `overlord` only where tribute, homage or appointment was
-real in 1337.
+them. The same goes for other loose hierarchies. Use `overlord` only where a service or appointment relationship
+places the polity under another ruler; tribute, gifts or investiture alone are inter-realm ties and do not make the
+tributary's crown title a vassal title.
 
 - `polities_1337.json`: `{ "tag", "name", "adjective", "capital": "<place name>", "realm_type":
   "fragmented|feudal|parliamentary|household|republic|theocracy|tribal|horde", "succession":
@@ -119,10 +135,9 @@ area is assigned).
 
 ## Stage 2: the rest of the Old World (gazetteers started 16 December 2026)
 
-Extent: longitude 25°W to 150°E, latitude 35°S to 72°N. The stage-1 regions stand as they are; six regions are
-added, each a folder under `worlds/earth/src/` with the same files and the same schema. The map pipeline is
-extended to the larger frame (and a projection that suits it) only after the gazetteers are reviewed and the
-simulation's speed allows the provinces; until then the new folders are data at rest and nothing reads them.
+The stage-1 regions stand as they are; six regions are added, each a folder under `worlds/earth/src/` with the
+same files and the same schema. The map pipeline reads them as they land (see "Extent": the frame is the whole
+globe, and a region without a gazetteer loads as a placeholder).
 
 - **india**: the subcontinent east of 75°E (the stage-1 south region holds the Indus, Gujarat and the western
   Deccan), with Delhi itself and the Ganges plain, Bengal, Orissa, the Deccan and the south, Nepal and the
@@ -164,6 +179,67 @@ name when it is written); in short:
   (with `share`) for a people inside a realm who answered to no one; `"court_stop": true` on a moving court's
   circuit. Such land becomes a `tribal` polity, not waste, where people exceed about 0.5 a km² or were raided,
   taxed or hired by a neighbour; waste is for empty land.
+
+## Stage 3: the Americas and Oceania (added 16 December 2026)
+
+Same files, same schema, same date (1 January 1337). Most of this land was held by peoples without states: the
+`"owner": null, "people": "<name>"` form above carries them, and the rule for `tribal` polities against waste is
+the same. Populations are far less certain than in the Old World (estimates for the Americas in 1492 run from
+under ten million to over a hundred): each gazetteer states the range it found, the figure it uses and why, and
+the figure is a world setting that can be changed without touching the places.
+
+- **north_america**: north of the Mesoamerican frontier: the Mississippian towns and chiefdoms, the Pueblo
+  country after the great drought, the Northwest Coast, the Plains before the horse, the Eastern Woodlands, the
+  Arctic (the Thule Inuit) and the Norse settlements in Greenland (places of the Norwegian crown, tag NOR, which
+  the west region defines).
+- **mesoamerica**: central Mexico (the Tepanecs of Azcapotzalco, Culhuacan, Texcoco, the Mexica newly settled at
+  Tenochtitlan), the Tarascans, the Mixtec and Zapotec kingdoms, the Maya of Yucatán under Mayapan and of the
+  highlands, Central America to Panama, and the Caribbean's chiefdoms.
+- **south_america**: Chimor on the north coast of Peru, the small kingdom at Cusco and its neighbours, the
+  Aymara kingdoms round Lake Titicaca, the coast valleys, the Muisca, the Amazon and Orinoco peoples, the coast
+  of Brazil, the Mapuche and the far south.
+- **oceania**: Australia, New Guinea's interior (its coast is with seasia), Melanesia, Micronesia (the
+  Saudeleur at Nan Madol) and Polynesia (the Tuʻi Tonga and the islands that paid them, Hawaiʻi, Aotearoa, Rapa
+  Nui), and the uninhabited islands as empty land that can be found.
+
+Tags are chosen by each gazetteer's author and checked against every other region's before landing (323 are in
+use; `validate` refuses a duplicate). Asia east of 150°E (Kamchatka, Chukotka) goes to northeast.
+
+What stage 3 asks of the rules, each a named piece of work and none of it scripted:
+
+- **Crops and animals as world data.** Maize, potato, manioc, beans, squash, cacao, tobacco, llamas and turkeys
+  are in the Americas and nowhere else in 1337; wheat, rice, sugar, horses, cattle, pigs, sheep and iron-working
+  are not there. Which crops and animals a place has is data on the place; they move only when someone carries
+  them (know-how, §5.7 of the plan: practices spread by people).
+- **Diseases as world data.** Which diseases circulate where, and which peoples have never met them, is data on
+  places and peoples; an epidemic among people who have never met a disease follows from disease round two's
+  account of susceptibles, not from a date.
+- **Seasons by true latitude.** The southern hemisphere's seasons are reversed and the tropics have wet and dry
+  seasons; harvests, campaigning and sailing read one function of place and date.
+- **Ocean sailing.** Wind belts and currents as sea data (the trades, the westerlies, the monsoon), so that which
+  crossings are possible, in which season and by which ship is a matter of know-how and geography.
+
+## The known world
+
+With the whole Earth on the map, what was "beyond the map" becomes what a court has not heard of. Each realm
+(and later each merchant body) has a known world: the places it has reports of, how old and how good. Places
+outside it are drawn blank for that player and cannot be the object of an order. Knowledge grows by people who
+went and came back (traders, pilots, envoys, pilgrims, captives), is bought, copied, kept secret and lost, and
+ages. `docs/design/ventures.md` was written for far shores as records beyond the map's edge; on the whole Earth
+its far shores are real provinces and peoples and its legs are sea routes, and what remains of it is this:
+who pays for an attempt, what comes back, and who learns of it. That design is to be revised before it is built.
+
+## The frame for the whole globe
+
+- One continuous map that wraps east to west; the seam runs where it cuts least land (about 169°W, through the
+  Bering Strait). Adjacency, sea routes and the camera cross the seam.
+- Provinces keep their true latitude, longitude and area; every system reads those and distances on the sphere,
+  never pixels. The projection is chosen for how the map reads and how provinces grow, with the comparison
+  written down.
+- Province sizes follow people as before: small where people are dense, large in forest, steppe, desert and ice.
+  The target is set by measurement (stage 1 has 4,806 land provinces for 142 million people; the whole Earth of
+  1337 held perhaps 350 to 450 million): the map agent reports the cost of a year at two or three province
+  counts, and the owner's rule applies: build it, measure it, then optimise.
 
 ## Checks
 

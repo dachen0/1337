@@ -19,16 +19,18 @@ public class ClimateChangeTests
 
     static void Days(Simulation sim, int n) { for (int i = 0; i < n; i++) sim.Tick(); }
 
-    GameData Load(string defines, byte[]? geography = null)
+    GameData Load(string defines, byte[]? geography = null, bool assembliesOff = false)
     {
         var m = new MemoryDataSource(w.Source);
         if (geography != null) m.Put(GeographyLoader.FilePath, geography);
         m.Put("common/defines/99_test_climate.json", System.Text.Encoding.UTF8.GetBytes(defines));
+        if (assembliesOff) m.Put("common/assemblies/99_test_off.json", System.Text.Encoding.UTF8.GetBytes(WorldFixture.AssembliesOff));
         return GameData.Load(m);
     }
 
     GameData? off, zonal;
-    GameData Off => off ??= Load("""{ "climate_enabled": false }""");
+    // Wages and assemblies (which came later) are off too, so this is the world the golden hashes were taken from.
+    GameData Off => off ??= Load("""{ "climate_enabled": false, "wages_enabled": false }""", assembliesOff: true);
 
     /// <summary>
     /// The test world with a geography in which every province has the zonal climate of its latitude (sea level, 700 mm
@@ -62,13 +64,14 @@ public class ClimateChangeTests
         // Golden hashes of the test world (seed 3, markets and the sea on) from the code before climate over time
         // (realism at cb7dca9). The state carries its format version: pin it, so a later format bump alone does not
         // change them.
+        // Retaken for succession wars (agent/succession: its state and the risings' aims move every hash).
         var sim = Simulation.NewGame(Off, 3);
         Assert.False(sim.ClimateOn);
         Assert.Null(sim.State.Climate);
         sim.State.Version = 7;
-        Assert.Equal("95E7543C005E8D1F", SaveGame.StateHash(sim.State));
+        Assert.Equal("C5498B69420B7602", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("318875436870CA0C", SaveGame.StateHash(sim.State));
+        Assert.Equal("2B2DC7E11904244B", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Climate);
         Assert.DoesNotContain("\"Climate\"", SaveGame.Serialize(sim));
         int p = Enumerable.Range(0, sim.Map.Count).First(q => !sim.Map.Provinces[q].Sea);

@@ -73,6 +73,7 @@ public sealed class UiRegistry
         Sort(r.MapLayers, x => x.Order);
         Sort(r.Sections, x => x.Order);
         Sort(r.Panels, x => x.Order);
+        Sort(r.AlertSources, x => x.Order);
         return r;
     }
 
@@ -97,8 +98,8 @@ public sealed class UiRegistry
     public PanelSpec? FindPanel(string id) => Panels.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The sections of a host (and tab, if given) in display order.</summary>
-    public IEnumerable<SectionSpec> SectionsOf(SectionHost host, string? tab = null) =>
-        Sections.Where(s => s.Host == host && (tab == null || s.Tab == tab));
+    public IEnumerable<SectionSpec> SectionsOf(SectionHost host, string? tab = null, string view = "") =>
+        Sections.Where(s => s.Host == host && (tab == null || s.Tab == tab) && (host != SectionHost.View || s.View == view));
 
     /// <summary>Opens a registered panel (as <c>--panel=id:arg</c> does). False if there is none.</summary>
     public bool Open(string id, string arg = "")
@@ -125,10 +126,13 @@ public static class UiArgs
 
 // ====================================================================== map modes
 
-/// <summary>Groups of the map-mode bar.</summary>
+/// <summary>Groups of the map-mode bar, in its order (F1 to F6); a new string makes a new group after these.</summary>
 public static class MapGroups
 {
-    public const string Realm = "Realm", People = "People", Land = "Land", Economy = "Economy", War = "War", Health = "Health";
+    public const string Political = "Political", Land = "Land", People = "People", Economy = "Economy", War = "War", Realm = "Realm";
+    /// <summary>An older name: its modes are in People.</summary>
+    public const string Health = People;
+    public static readonly string[] Order = { Political, Land, People, Economy, War, Realm };
 }
 
 /// <summary>What, besides ownership, diplomacy and the focus country (which repaint every mode), repaints a map mode.</summary>
@@ -163,8 +167,10 @@ public sealed class MapModeSpec
 {
     /// <summary>Unique id; also the <c>--mode=</c> name (any case).</summary>
     public required string Id;
+    /// <summary>A topic of the in-game help: the legend shows a "?" that opens it (when a "help" panel is registered).</summary>
+    public string HelpTopic = "";
     public required string Label;
-    public string Group = MapGroups.Realm;
+    public string Group = MapGroups.Political;
     /// <summary>Place in the bar (and in its group).</summary>
     public int Order;
     /// <summary>Tooltip of its button.</summary>
@@ -219,16 +225,28 @@ public sealed class MapLayerSpec
 
 /// <summary>Where a section is shown, and what its <see cref="SectionContext.Id"/> is: a province, a country, an army
 /// (army panel, below attrition), or the country war would be declared on (declare-war dialog, above the buttons).</summary>
-public enum SectionHost { Province, Country, Army, DeclareWar }
+/// <summary>Where a section is shown. <see cref="View"/>: a module's own view (a war council, a settlement), named by
+/// <see cref="SectionSpec.View"/>, which other modules can add sections to; the view hosts them with
+/// <c>new SectionView(SectionHost.View, signature, "&lt;view id&gt;")</c>.</summary>
+public enum SectionHost { Province, Country, Army, DeclareWar, View }
 
-/// <summary>Tabs of the province and country panels; a section names the one it belongs to.</summary>
+/// <summary>
+/// Tabs of the province and country panels; a section names the one it belongs to. The panels show their own tabs
+/// first, in this order, then any other tab a section names (a new string makes a new tab).
+/// </summary>
 public static class Tabs
 {
-    // Province panel.
-    public const string Overview = "Overview", People = "People and work", Land = "Land and food", Trade = "Trade",
-        Military = "Military", Holders = "Holders", Diplomacy = "Diplomacy";
-    // Country panel (also Overview, Military as Army, Diplomacy).
-    public const string Finance = "Finance", Army = "Army", Policies = "Policies", Realm = "Realm", Ideas = "Ideas";
+    // Both panels.
+    public const string Overview = "Overview", Military = "Military";
+    // Province panel: Overview, People, Economy, Holders, Food and health, Military.
+    public const string People = "People", Economy = "Economy", Holders = "Holders", Food = "Food and health";
+    // Country panel: Overview, Realm, Finance, Diplomacy, Military.
+    public const string Realm = "Realm", Finance = "Finance", Diplomacy = "Diplomacy";
+    // Older names, so code written against them still builds; they land in these tabs.
+    public const string Land = Food, Health = Food, Trade = Economy, Army = Military, Policies = Overview;
+
+    public static readonly string[] Province = { Overview, People, Economy, Holders, Food, Military };
+    public static readonly string[] Country = { Overview, Realm, Finance, Diplomacy, Military };
 }
 
 /// <summary>What a section is built for (a province, country, army or war target, by <see cref="SectionHost"/>), seen by the player.</summary>
@@ -247,8 +265,12 @@ public readonly record struct SectionContext(Simulation Sim, int Id, int Player)
 /// </summary>
 public sealed class SectionSpec
 {
+    /// <summary>A topic of the in-game help: the host shows a "?" at the section's top right that opens it (when a "help" panel is registered).</summary>
+    public string HelpTopic = "";
     public required string Id;
     public SectionHost Host = SectionHost.Province;
+    /// <summary>For <see cref="SectionHost.View"/>: the id of the view the section belongs to.</summary>
+    public string View = "";
     public string Tab = Tabs.Overview;
     /// <summary>Place in the panel, top to bottom.</summary>
     public int Order;
@@ -265,8 +287,11 @@ public sealed class SectionSpec
 
 // ====================================================================== panels
 
-/// <summary>Where a panel lives: left (province or army), right (one at a time), bottom centre, modal (over a dimmed
-/// screen; time stops), the whole screen, or a place of its own.</summary>
+/// <summary>
+/// Where a panel lives. Left (the selection: province or army) and Right (country, character, market, chronicle,
+/// ledger) hold one panel each: opening one replaces the one there, and the dock manager (Docks.cs) places them so
+/// they never overlap. Modal: over a dimmed screen, time stops. Free: the panel places itself.
+/// </summary>
 public enum Dock { Left, Right, BottomCentre, Modal, Screen, Free }
 
 /// <summary>A slot for a panel's button in the top bar.</summary>
@@ -288,9 +313,16 @@ public sealed class PanelSpec
     /// <summary>Unique id; also <c>--panel=id[:arg]</c>.</summary>
     public required string Id;
     public string Title = "";
+    /// <summary>A topic of the in-game help: the hosts' panels (country, province) show a "?" in their header; other panels
+    /// put <c>Widgets.HelpLink(topic)</c> in theirs. Opens the "help" panel when one is registered.</summary>
+    public string HelpTopic = "";
     public Dock Dock = Dock.Right;
     /// <summary>Order of creation (later draws on top) and of top-bar buttons.</summary>
     public int Order;
+    /// <summary>Width in a dock (0: all the room the other dock leaves).</summary>
+    public int Width = 430;
+    /// <summary>In a dock, as tall as its content rather than the full height.</summary>
+    public bool FitHeight;
     /// <summary>The node, made once when the HUD starts.</summary>
     public Func<Control>? Create;
     /// <summary>Opens it; the argument comes from <c>--panel=id:arg</c> or the caller ("" for the default view).</summary>
@@ -339,7 +371,7 @@ public readonly record struct UiTarget(TargetKind Kind, int Id = -1, string Pane
     public static UiTarget War(int w) => new(TargetKind.War, w);
     public static UiTarget OpenPanel(string id, string arg = "") => new(TargetKind.Panel, -1, id + (arg.Length > 0 ? ":" + arg : ""));
 
-    /// <summary>Shows it: selects and centres a province or army, opens a country's diplomacy, a character, a war's peace dialog, a panel.</summary>
+    /// <summary>Shows it: selects and centres a province or army, opens a country's panel, a character, a war's peace dialog, a panel.</summary>
     public void Go()
     {
         var main = Main.I;
@@ -347,7 +379,7 @@ public readonly record struct UiTarget(TargetKind Kind, int Id = -1, string Pane
         switch (Kind)
         {
             case TargetKind.Province: ChronicleUi.JumpToProvince(Id); break;
-            case TargetKind.Country: if (Id >= 0) main.Hud.Diplomacy.Show(Id); break;
+            case TargetKind.Country: if (Id >= 0) main.Hud.Country.Open(Id); break;
             case TargetKind.Army:
                 var a = main.Sim.FindArmy(Id);
                 if (a == null) break;
@@ -381,5 +413,8 @@ public sealed class AlertSource
     public required string Id;
     /// <summary>Name of the kind in settings ("Calls to arms").</summary>
     public string Label = "";
+    /// <summary>Place in the alert strip: 0 is the first slot (the inbox of questions put to the player), then by
+    /// severity; between equals, by Order.</summary>
+    public int Order = 100;
     public required Func<Simulation, int, IEnumerable<Alert>> Collect;
 }

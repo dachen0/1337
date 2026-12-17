@@ -131,6 +131,57 @@ What it took:
 - The AI defaults and debases less often per month.
 - Only the 8 great banking towns make new loans.
 
+## When the money runs out (agent/finance-fix)
+
+The completeness review (wave 2) found every realm starting unable to pay its army, a treasury that went negative
+and compounded at a flat rate (passive Vaexedesh owed 439 years of revenue by 1357), and `Treasury < 0` tests that
+could no longer fire. Now the treasury never stays below zero: an empty one borrows in haste from willing lenders up
+to the credit limit, then forces loans on the propertied classes up to what they hold, and what no one lends goes
+unpaid (FinanceArrears.cs).
+
+| Define (01_finance.json) | Value | Basis |
+|---|---|---|
+| credit limit: max_debt_years, less credit_limit_memory_cut × the memory of defaults, plus credit_limit_record × loans repaid (at most credit_limit_record_max) | 3 years of revenue averaged over credit_revenue_months (12); −0.5 per unit of memory; up to +0.5 year | England owed 2.5 years in 1433 and 6 in 1449, when its credit collapsed (U/V) |
+| debt_ceiling_years | 6, plus the forced loans | Above it the crown cannot service its debts: the monthly pass suspends payment (a default), so debt never stays above it |
+| lender_forced depth | 0.075 of a year of the output of forced_classes (nobles, clergy, burghers): a median of 1.0 year of revenue at the start | Edward III's wool seizure of 1337 took about a year of ordinary revenue (U) |
+| forced_loan_satisfaction | nobles −10%, clergy −10%, burghers −20% at full use | merchants squeezed hardest (E) |
+| household_arrears_months, household_arrears_satisfaction | 12 months of the household bill; nobles −15%, clergy −10% at the cap | fees and annuities unpaid for years under Henry VI (E) |
+| household_arrears_loyalty, forced_loan_loyalty | −8 each at the cap (lords' loyalty, a realm hook) | about a regency's weight; arrears and forced loans fed the opposition of 1397 and the 1440s (E) |
+| suspend_share | the crown suspends when it cannot pay half its month's interest | defaults came when debt service failed (E) |
+| unpaid_grace_months, unpaid_desertion, unpaid_months_max | 1 month; +2% a month of desertion per month owed beyond it, up to 12 | desertion 0.5% a month, ×3 unpaid (campaigning.md); arrears over about 12 months brought mutiny (early_modern_state_and_war.md) |
+| unpaid_morale | −5% army morale per month owed beyond the grace | (E) |
+| unpaid_plunder | unpaid men abroad take devastation 0.5 a month at full severity, which counts against their pay | (E) |
+| write_off_men_per_month, write_off_men_max, write_off_memory | 10% of the unpaid men leave per month owed (at most 60%); lenders remember 0.3 × the arrears in years of revenue | (E) |
+| garrison_max_share | 0.25 of the establishment, and never more than it leaves after household, annuities and officials | Calais took 15–20% of English ordinary revenue (Brayson) |
+| ai_write_off_months, ai_war_arrears_months, ai_war_forced_share | 12; 2; 0.25 | the AI's own judgment (E): it writes off arrears its surplus cannot pay within a year, and at war keeps its men through two months of arrears (beyond the grace desertion climbs) and forced loans up to a quarter of what the propertied classes can lend, the same in every war |
+
+Start armies: `ArmyTarget(c)` is the AI's rule (peace budget, war budget for realms at war, capped by manpower and
+food). A new game sizes every realm's setup armies to it; men not kept are never taken from the manpower pool. The
+warm-up's tolls are credited on day one (StartTradeIncome), and garrisons are capped, so no budget starts in deficit.
+
+| Measure (seed 1) | Before | After |
+|---|---|---|
+| Realms at peace spending more than they take at the start, fictional / earth | 162 of 162 / 311 of 320 | 0 / 0 (earth: 30 realms at war at the start keep a war budget) |
+| Men under arms at the start, fictional / earth | 785,000 (2.4%) / 1,030,000 (0.73%) | 2,000 / 290,000 (45,000 in realms at peace) |
+| AI armies at peace within 20% (or a regiment) of January 1337 a year later, fictional / earth | 0 of 151 (−98%) / 5 (−79%) | 152 of 155 / 248 of 285 (men 45k → 102k: customs arrive as the AI sets duties, which start at zero) |
+| Passive Vaexedesh, 1357 | debt 199,815 gold (439 years of revenue), 17,000 men | no debt, treasury 1,744, 1,000 men, income 37.2 against expenses 28.7 |
+
+Plausibility (100 years, seeds 1–4, then 5–8 as a check; realism a652126 / this branch). An earlier version paid men
+off at the first forced loan in wars under two years: that rule existed only to hold defaults in range and was removed
+under the rule that divergences are diagnosed, not patched. Defaults per realm-century: realism 1.02 / 1.34, this
+branch with the short-war rule 1.54, without it 2.42 / 2.26 (range 0.1–2, out of range). In seed 1 over a century,
+352 defaults: 130 suspensions (the crown cannot pay its interest) and 222 repudiations chosen by the AI, 194 of them
+at war. war.army_share_war 0.63% / 0.68% → 0.84% / 0.75% (range 0.1–0.3%); finance.war_spending_with_loans
+4.5% / 4.9% → 5.5% / 5.6% (now in range 5–6%); max_debt_years 7.6 (2–7; the ceiling is 6 years plus forced loans, and
+forced capacity is reckoned on output, which is 40–50 times revenue); pay in arrears in 0.002% of crown-months at peace
+and 0.38% at war; forced loans owed in 7–8% of crown-months (6–9% on realism).
+
+What is left is not finance's alone. Crowns fight on credit, forced loans and arrears, and default, because (1) their
+revenue is about 2.5% of output (econ.crown_share_peace) with no grant for a war (assemblies), (2) their men cost a
+standing wage for the whole war instead of a campaign's service and are not sent home (armies by source; the upkeep a
+man is also 7–30 times below the sources' pay, econ.men_affordable_per_1000 7.4 against 2–5), and (3) credit is not
+secured on named revenues (pledges, state design; finance when it lands).
+
 ## Gaps and unverified points
 
 - Rates for princes' short-term loans, and the 150% figure, are unverified.
