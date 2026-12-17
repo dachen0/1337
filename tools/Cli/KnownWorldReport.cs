@@ -140,8 +140,9 @@ static class KnownWorldReport
         int far = -1;
         for (int u = 0; u < units.Count; u++)
             if (v.Grade[u] >= g && sim.Map.GreatCircleKm(centre, units.Seat[u]) is double d && d > best) { best = d; far = u; }
+        if (far < 0) return "0";
         string via = v.Via[far] is KnownVia.Community or KnownVia.Foreign && v.ViaId[far] >= 0 ? $"{v.Via[far]} {sim.Data.Cultures[v.ViaId[far]].Id}" : v.Via[far].ToString();
-        return far < 0 ? "0" : $"{best:F0} ({units.Name[far]}, {via})";
+        return $"{best:F0} ({units.Name[far]}, {via})";
     }
 
     static int Stats(Dictionary<string, string> opts, Func<GameData> load)
@@ -152,6 +153,13 @@ static class KnownWorldReport
         var sw = Stopwatch.StartNew();
         var sim = Start(data, data.Defines.KnownWorldHorizons, seed);
         double startS = sw.Elapsed.TotalSeconds;
+        // The known world's own share of the start: its derivation again on the same day (the units, built once, kept).
+        var kept = sim.State.KnownWorld;
+        sw.Restart();
+        sim.InitKnownWorld();
+        double initS = sw.Elapsed.TotalSeconds;
+        sim.State.KnownWorld = kept;
+        Console.WriteLine($"The start's derivation (ties, the world's file, talk at rest): {initS:F2} s of the new game's {startS:F0} s");
         double kwMs = 0;
         int passes = 0;
         sim.Profiler = (k, ms) => { if (k == "known_world") { kwMs += ms; passes++; } };

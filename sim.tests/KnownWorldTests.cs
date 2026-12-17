@@ -318,9 +318,11 @@ public class KnownWorldTests : IClassFixture<WorldFixture>
         Assert.All(file.Routes, r => Assert.All(r.Provinces, p => Assert.InRange(p, 0, data.Map.Count - 1)));
         Assert.NotEmpty(file.Checks);
         var warnings = new List<string>();
+        var sw = System.Diagnostics.Stopwatch.StartNew();
         var units = KnownUnits.Build(data.Map, file, 9, warnings);
+        output.WriteLine($"units built in {sw.Elapsed.TotalSeconds:F2} s");
         int land = data.Map.Provinces.Count(p => !p.Sea);
-        int inRegions = Enumerable.Range(0, units.Land).Where(u => units.RegionId[u] != null).Sum(u => units.Provinces[u].Length);
+        int inRegions = Enumerable.Range(0, units.Land).Where(u => !string.IsNullOrEmpty(units.RegionId[u])).Sum(u => units.Provinces[u].Length);
         output.WriteLine($"{world}: {units.Land} land units, {units.Count - units.Land} sea; {inRegions} of {land} land provinces in regions; " +
                          $"{file.Routes.Count} route legs, {file.Horizons.Count} horizons, {file.Quarters.Count} quarters");
         if (world == "globe") Assert.True(inRegions > 0.9 * land, $"{inRegions} of {land} land provinces in regions");
