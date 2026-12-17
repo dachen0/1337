@@ -391,6 +391,7 @@ public sealed partial class Simulation
             if (!c.Alive) continue;
             double income = CountryIncome(c.Id);
             double expenses = CountryExpenses(c.Id);
+            if (MoneyAcct != null) BookEconomy(c.Id, income, expenses); // money account (MoneyAccount.cs): counting only
             c.Treasury += income - expenses;
             c.LastIncome = income;
             c.LastExpenses = expenses;

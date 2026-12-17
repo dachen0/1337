@@ -512,6 +512,7 @@ public sealed partial class Simulation
         if (!(cmd.Amount >= D.MinLoan) || !double.IsFinite(cmd.Amount)) return CommandResult.Fail($"Give at least {D.MinLoan:F0} gold");
         if (c.Treasury < cmd.Amount) return CommandResult.Fail($"Not enough gold (need {cmd.Amount:F0})");
         c.Treasury -= cmd.Amount;
+        Book(MoneyCause.Largesse, CrownKind(cmd.Country), HolderKind.None, cmd.Amount); // money account (MoneyAccount.cs): counting only
         c.Finance.Largesse += cmd.Amount / (12 * Math.Max(1, Establishment(cmd.Country)));
         State.Finance.Largesse += cmd.Amount;
         FinanceChanged();
@@ -530,6 +531,7 @@ public sealed partial class Simulation
         var c = State.Countries[cmd.Country];
         AddToAccount(cmd.Country, cmd.Lender, cmd.Home, cmd.Amount, offer.Rate, offer.TermMonths);
         c.Treasury += cmd.Amount;
+        Book(cmd.Lender == LenderKind.Forced ? MoneyCause.ForcedLoan : MoneyCause.Borrowed, HolderKind.None, CrownKind(cmd.Country), cmd.Amount); // money account (MoneyAccount.cs): counting only
         if (cmd.Lender == LenderKind.Forced)
         {
             State.Finance.ForcedLoans++;
@@ -560,6 +562,7 @@ public sealed partial class Simulation
     void Repay(Country c, Loan loan, double amount)
     {
         c.Treasury -= amount;
+        Book(MoneyCause.Repaid, CrownKind(c.Id), HolderKind.None, amount); // money account (MoneyAccount.cs): counting only
         loan.Principal -= amount;
         c.Finance.Repaid += amount;
         if (loan.Principal < 0.01) c.Finance.Loans.Remove(loan);
@@ -711,6 +714,7 @@ public sealed partial class Simulation
         country.Finance.Debasements++;
         country.Finance.LastCoinChange = State.Day;
         country.Treasury += gain;
+        Book(MoneyCause.Seigniorage, HolderKind.None, CrownKind(c), gain); // money account (MoneyAccount.cs): counting only
         State.Finance.Debasements++;
         State.Finance.Seigniorage += gain;
         MoneyDebased(c, gain); // money: the next step yields less; good coin starts to leave (MoneyCoinage.cs)
@@ -728,6 +732,7 @@ public sealed partial class Simulation
         double cost = RestoreCostNow(c);
         double from = country.Finance.Coin;
         country.Treasury -= cost;
+        Book(MoneyCause.Recoinage, CrownKind(c), HolderKind.None, cost); // money account (MoneyAccount.cs): counting only
         country.Finance.Coin = RestoredCoin(c);
         if (country.Finance.Coin > 1 - 1e-6) country.Finance.Coin = 1;
         country.Finance.Restorations++;
@@ -1047,6 +1052,7 @@ public sealed partial class Simulation
             double rate = Math.Min(D.MaxRate, o.Rate + D.EmergencySurcharge);
             AddToAccount(c.Id, o.Lender, o.Home, take, rate, o.TermMonths);
             c.Treasury += take;
+            Book(MoneyCause.Borrowed, HolderKind.None, CrownKind(c.Id), take); // money account (MoneyAccount.cs): counting only
             need -= take;
             parts.Add($"{take:F0} from the {o.Name} at {rate * 100:F0}%");
         }
@@ -1059,6 +1065,7 @@ public sealed partial class Simulation
             double rate = LoanRate(c.Id, LenderKind.Forced, 0);
             AddToAccount(c.Id, LenderKind.Forced, -1, forced, rate, D.LenderForced.TermMonths);
             c.Treasury += forced;
+            Book(MoneyCause.ForcedLoan, HolderKind.None, CrownKind(c.Id), forced); // money account (MoneyAccount.cs): counting only
             need -= forced;
             State.Finance.ForcedLoans++;
             parts.Add($"{forced:F0} in forced loans at {rate * 100:F0}%");
@@ -1073,9 +1080,11 @@ public sealed partial class Simulation
         }
         if (need > 0.001)
         {
+            Book(MoneyCause.LeftUnpaid, HolderKind.None, CrownKind(c.Id), -c.Treasury); // money account (MoneyAccount.cs): counting only
             c.Treasury = 0;
             LeaveUnpaid(c, need);
         }
+        if (c.Treasury < 0) Book(MoneyCause.TreasuryFloor, HolderKind.None, CrownKind(c.Id), -c.Treasury); // money account (MoneyAccount.cs): counting only
         c.Treasury = Math.Max(0, c.Treasury);
     }
 

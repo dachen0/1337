@@ -867,6 +867,7 @@ public sealed partial class Simulation
             double paid = Math.Min(t.Monthly, Math.Max(0, payer.Treasury));
             payer.Treasury -= paid;
             State.Countries[t.Receiver].Treasury += paid;
+            Book(MoneyCause.Tribute, CrownKind(t.Payer), CrownKind(t.Receiver), paid); // money account (MoneyAccount.cs): counting only
             if (paid < t.Monthly * 0.5 && ++t.Missed >= 12)
             {
                 Dip.Tributes.Remove(t);
@@ -882,6 +883,7 @@ public sealed partial class Simulation
             double paid = Math.Min(due, Math.Max(0, sub.Treasury));
             sub.Treasury -= paid;
             State.Countries[h.Overlord].Treasury += paid;
+            Book(MoneyCause.Homage, CrownKind(h.Subject), CrownKind(h.Overlord), paid); // money account (MoneyAccount.cs): counting only
         }
     }
 

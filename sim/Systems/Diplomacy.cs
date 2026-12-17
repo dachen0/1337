@@ -633,7 +633,7 @@ public sealed partial class Simulation
         SettleHolders(t, giver, ben); // court step 3 (Commitments.cs): holders' conditions on the seats that move are settled
 
         foreach (int p in t.Provinces) TransferProvince(p, ben);
-        if (t.Gold > 0) { gc.Treasury -= t.Gold; bc.Treasury += t.Gold; }
+        if (t.Gold > 0) { gc.Treasury -= t.Gold; bc.Treasury += t.Gold; Book(MoneyCause.PeaceGold, CrownKind(giver), CrownKind(ben), t.Gold); } // money account (MoneyAccount.cs): counting only
         if (t.TributeYears > 0)
             Dip.Tributes.Add(new TributeDue
             {
@@ -763,6 +763,7 @@ public sealed partial class Simulation
         // lords still sworn to it (a peace or an absorption on the first of a month met the monthly checks so).
         SyncHoldings();
         var country = State.Countries[c];
+        if (country.Alive) Book(MoneyCause.Fallen, HolderKind.Crown, HolderKind.Hoard, country.Treasury); // money account (MoneyAccount.cs): counting only
         country.Alive = false;
         country.AnnexedBy = by;
         foreach (var a in State.Armies.Where(a => a.Owner == c).ToList()) RemoveArmy(a);

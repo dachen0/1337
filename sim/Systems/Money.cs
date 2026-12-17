@@ -207,7 +207,7 @@ public sealed partial class Simulation
     {
         var mm = MoneyS;
         ReckonMarkets();
-        double kappa = Math.Max(0.1, D.MoneyMonths);
+        double kappa = Math.Max(0.1, D.MoneyMonths), before = MoneyAcct != null ? mm.Markets.Sum(x => x.Coin) : 0;
         foreach (var mk in mm.Markets)
         {
             mk.Coin = Math.Max(1e-6, kappa * mk.Mu * mk.Output);
@@ -216,6 +216,7 @@ public sealed partial class Simulation
             Array.Clear(mk.Ln);
         }
         mm.StartCoin = mm.Markets.Sum(x => x.Coin);
+        Book(MoneyCause.OpeningCoin, HolderKind.None, HolderKind.Market, mm.StartCoin - before); // money account (MoneyAccount.cs): counting only
         mm.Mined = mm.Landed = mm.Drained = mm.Worn = mm.Created = 0;
         SizeFields();
         ReckonRealms();
@@ -310,6 +311,7 @@ public sealed partial class Simulation
                 double need = Math.Max(1e-6, kappa * mk.Mu * mk.Output);
                 mk.Coin = need;
                 mm.Created += need;
+                Book(MoneyCause.CoinForNewMarket, HolderKind.None, HolderKind.Market, need); // money account (MoneyAccount.cs): counting only
                 if (weight[b] <= 0) { mk.Level = 1; mk.Base = Math.Log(need); }
             }
             mk.Level = Math.Clamp(mk.Level, D.MoneyLevelMin, D.MoneyLevelMax);
@@ -491,6 +493,11 @@ public sealed partial class Simulation
             double add = 0;
             for (int k = 0; k < nf; k++) { add += mk.Last[k] - applied[m * nf + k]; mm.WorldFlows[k] += mk.Last[k]; }
             double after = Math.Max(1e-9, mk.Coin + add);
+            if (MoneyAcct != null)
+            {
+                Book(MoneyCause.Worn, HolderKind.Market, HolderKind.Wear, -mk.Last[(int)CoinFlow.Wear]); // money account (MoneyAccount.cs): counting only
+                Book(MoneyCause.CoinFloor, HolderKind.None, HolderKind.Market, after - (mk.Coin + add));
+            }
             // Each flow's share of the month's change in ln(coin): exact, so the causes add up to the level.
             double scale = Math.Abs(add) > 1e-12 * mk.Coin ? Math.Log(after / mk.Coin) / add : 2 / (mk.Coin + after);
             for (int k = 0; k < nf; k++) mk.Ln[k] += (mk.Last[k] - applied[m * nf + k]) * scale;

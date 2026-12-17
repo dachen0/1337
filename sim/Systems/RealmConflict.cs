@@ -225,6 +225,7 @@ public sealed partial class Simulation
             armies.Add((l.Seat, m));
             gold += Math.Max(0, l.Treasury);
             l.Retinue = 0;
+            Book(MoneyCause.RebelChest, LordKind(l), HolderKind.Crown, Math.Max(0, l.Treasury)); // money account (MoneyAccount.cs): counting only
             l.Treasury = Math.Min(l.Treasury, 0);
             foreach (int p in HoldingsOf(lid).ToList())
             {
@@ -450,6 +451,7 @@ public sealed partial class Simulation
             var won = Data.Privileges.All.FirstOrDefault(pr => !l.Privileges.Contains(pr.Id));
             if (won != null) l.Privileges.Add(won.Id);
             Remember(l, $"Won terms from {CountryName(crown)}" + (won != null ? $" ({won.Name})" : ""), RR.RevoltTerms);
+            Book(MoneyCause.RebelTerms, HolderKind.None, LordKind(l), Math.Max(0, rebel.Treasury) - l.Treasury); // money account (MoneyAccount.cs): counting only
             l.Treasury = Math.Max(0, rebel.Treasury);
             RealmChanged();
             l.Loyalty = Loyalty(l);

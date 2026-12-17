@@ -610,6 +610,7 @@ public sealed partial class Simulation
         if (why != null) return CommandResult.Fail(why);
         double cost = g.Rations * GrainImportCost(g.Province);
         State.Countries[g.Country].Treasury -= cost;
+        Book(MoneyCause.GrainAbroad, CrownKind(g.Country), HolderKind.None, cost); // money account (MoneyAccount.cs): counting only
         var ps = State.Provinces[g.Province];
         ps.Food += g.Rations;
         ps.FoodTrade += g.Rations;

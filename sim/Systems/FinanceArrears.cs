@@ -248,6 +248,7 @@ public sealed partial class Simulation
         double h = Math.Min(c.Treasury, f.HouseholdArrears);
         f.HouseholdArrears -= h;
         c.Treasury -= h;
+        Book(MoneyCause.ArrearsPaid, CrownKind(c.Id), HolderKind.None, pay + h); // money account (MoneyAccount.cs): counting only
         if (f.PayArrears < 0.01) f.PayArrears = 0;
         if (f.HouseholdArrears < 0.01) f.HouseholdArrears = 0;
         if (pay + h > 0.01 && f.PayArrears == 0 && f.HouseholdArrears == 0)

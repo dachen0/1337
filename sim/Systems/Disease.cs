@@ -928,6 +928,7 @@ public sealed partial class Simulation
             int c = Epi.Quarantine[k];
             if (c < 0 || c >= State.Countries.Count || !State.Countries[c].Alive) { Epi.Quarantine.RemoveAt(k); continue; }
             State.Countries[c].Treasury -= QuarantineCost(c);
+            Book(MoneyCause.Quarantine, CrownKind(c), HolderKind.None, QuarantineCost(c)); // money account (MoneyAccount.cs): counting only
         }
     }
 }

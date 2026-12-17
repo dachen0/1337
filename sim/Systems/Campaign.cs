@@ -496,6 +496,7 @@ public sealed partial class Simulation
         AddDevastation(ps, D.DevastationRaid / 30 * strength);
         double plunder = (ps.Devastation - before) * TotalPop(p) * D.PlunderPerPop;
         State.Countries[a.Owner].Treasury += plunder;
+        Book(MoneyCause.Plunder, HolderKind.None, CrownKind(a.Owner), plunder); // money account (MoneyAccount.cs): counting only
         CampaignStats.Plunder += plunder;
     }
 

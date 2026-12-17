@@ -268,4 +268,34 @@ public class MoneyTests
         Days(copy, 120);
         Assert.Equal(SaveGame.StateHash(sim.State), SaveGame.StateHash(copy.State));
     }
+
+    // ------------------------------------------------------------------ the money account
+
+    /// <summary>
+    /// The money account counts and changes nothing: the same game with and without it hashes alike; and every change in
+    /// a balance (treasuries, lords' chests, markets' coin, the fallen's chests) is booked, money on and off.
+    /// </summary>
+    [Fact]
+    public void MoneyAccountChangesNothingAndExplainsEveryBalance()
+    {
+        foreach (var data in new[] { w.Data, DataNoMoney })
+        {
+            var a = Simulation.NewGame(data, 6);
+            var b = Simulation.NewGame(data, 6);
+            var acc = b.EnsureMoneyAccount();
+            for (int i = 0; i < 2 * 365; i++)
+            {
+                a.Tick();
+                b.Tick();
+                if (!b.Date.IsFirstOfMonth) continue;
+                var u = acc.Unexplained(b);
+                double scale = 1 + b.MoneyBalances().Sum(Math.Abs);
+                foreach (double x in u) Assert.True(Math.Abs(x) < 1e-9 * scale, $"unexplained {x} on {b.Date}");
+            }
+            Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));
+            // Something was booked both ways: income from no one, spending to no one (the present code's purse is open).
+            Assert.True(acc.Get(MoneyCause.CrownLand, HolderKind.None, HolderKind.Crown) > 0);
+            Assert.True(acc.Get(MoneyCause.Household, HolderKind.Crown, HolderKind.None) > 0);
+        }
+    }
 }

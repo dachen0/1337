@@ -547,6 +547,7 @@ public sealed partial class Simulation
     void EndLord(Lord l, LordEnd why)
     {
         if (!l.Alive) return;
+        Book(MoneyCause.Fallen, HolderKind.Lord, HolderKind.Hoard, l.Treasury); // money account (MoneyAccount.cs): counting only
         foreach (int p in HoldingsOf(l.Id).ToList()) State.Provinces[p].Holder = -1;
         l.End = why;
         l.EndDay = State.Day;
@@ -728,10 +729,12 @@ public sealed partial class Simulation
         l.Retinue += (target - l.Retinue) * (1 - Math.Pow(1 - RR.RetinueGrowth, m));
         double retinue = l.Retinue * RR.RetinueCostPerMan;
         l.Treasury += (income - household - retinue - upkeep) * m;
+        BookLordMonths(l, income * m, household * m, retinue * m, upkeep * m, (income - household - retinue - upkeep) * m); // money account (MoneyAccount.cs): counting only
         if (l.Treasury < 0)
         {
             // In debt: men are let go.
             l.Retinue *= 0.8;
+            Book(MoneyCause.LordDebtsForgiven, HolderKind.None, LordKind(l), Math.Max(l.Treasury, -income * 6) - l.Treasury); // money account (MoneyAccount.cs): counting only
             l.Treasury = Math.Max(l.Treasury, -income * 6);
         }
         l.LastIncome = income;
@@ -793,6 +796,7 @@ public sealed partial class Simulation
         }
         if (bestB == null) return;
         l.Treasury -= bestB.Cost;
+        Book(MoneyCause.LordBuilding, LordKind(l), HolderKind.None, bestB.Cost); // money account (MoneyAccount.cs): counting only
         var ps = State.Provinces[bestP];
         ps.Constructing = bestB.Id;
         ps.ConstructionDone = State.Day + bestB.Months * 30;

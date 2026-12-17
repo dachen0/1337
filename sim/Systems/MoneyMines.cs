@@ -216,6 +216,7 @@ public sealed partial class Simulation
             f.Month = silver;
             f.ThisYear += silver;
             mm.Mined += silver;
+            Book(MoneyCause.Struck, HolderKind.Ground, HolderKind.Market, silver); // money account (MoneyAccount.cs): counting only
             mm.Markets[m].Last[(int)CoinFlow.Mines] += silver;
             double level = mm.Markets[m].Level;
             Mint(MarketCountry(m), silver, level, false);
@@ -388,11 +389,13 @@ public sealed partial class Simulation
                     x = Math.Min(x, 0.1 * mk.Coin);
                     mk.Last[(int)CoinFlow.Sinks] -= x;
                     mm.Drained += x;
+                    Book(MoneyCause.ToBeyond, HolderKind.Market, HolderKind.Beyond, x); // money account (MoneyAccount.cs): counting only
                 }
                 else
                 {
                     mk.Last[(int)CoinFlow.Sources] += x;
                     mm.Landed += x;
+                    Book(MoneyCause.FromBeyond, HolderKind.Beyond, HolderKind.Market, x); // money account (MoneyAccount.cs): counting only
                 }
                 moved += x;
             }
