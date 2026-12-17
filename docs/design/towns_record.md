@@ -325,15 +325,20 @@ well) and that each class dies by its people there.
 
 The invariants were clean on both runs. The record moves no coin.
 
-**Checked runs** (towns on, seed 1, `--check`, every monthly check clean):
+**Checked runs** (towns on, seed 1, `--check`, every monthly check clean; on main at 2bd82b6, save format 17):
 
 | run | state hash |
 |---|---|
-| generated world, 100 years | `2DC43EC89B722973` |
-| Earth, 20 years | `5D84A9AFCD8FE1D8` |
-| the globe, 5 years | `BBD796BB227BF8A6` |
+| generated world, 100 years | `5C2AB8E4FE22BDAF` |
+| Earth, 20 years | `DEA70873B4D0EE54` |
+| the globe, 5 years | `16769E1A80173125` |
 
-**Cost** (`--profile`). The `towns` step takes 0.76 ms a month on Earth (17 ms in January at most) and 3.3 ms a month
+With the switch off, the CLI gives main's own hashes:
+- the starts: generated `DB66B57724C7D1B4`, Earth `BCF3BBF308F3176B`, the globe `F3DA35FBC610BC86`;
+- generated, 25 years, seed 4: `36771EAD4C30F13D`;
+- Earth, 12 years, seed 2: `ED9518C7A1DC69A0`.
+
+**Cost** (`--profile`, measured on an unloaded machine before the last merge). The `towns` step takes 0.76 ms a month on Earth (17 ms in January at most) and 3.3 ms a month
 on the globe (76 ms in January). That is 0.18 s over the globe's five years, against 121 s in all.
 
 ## On by default?
