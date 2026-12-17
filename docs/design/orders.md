@@ -566,6 +566,10 @@ data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what the
   its own. What a path does not carry falls to the next (bands, markets, coin). Each payment records the paths it took
   (`Tie.LastPaidBy`, shown in the panels and `run --ties`), the counts keep each path's value, and goods sent and
   arrived must agree (an invariant). A record's `sent` chooses: a named good, coin, labour, or grain and "in kind".
+- **War between the two ends.** A tie does not outlast a war between its subject and its overlord (one begun while
+  it stood open at a death, when the service tie is not a homage and `CannotDeclareWar` does not stop it, or a
+  tributary drawn in as another's ally): the month they are at war the tie ends (`TieCounts.BrokenByWar`), and the
+  peace makes whatever bond follows. Found on stage-1 Earth: Jolof fought Mali in 1355 and kept its tribute.
 - **Commitments.** With `court_payment_promises` on, each tie's year is a closed `CommitmentKind.TieDue`, kept or
   broken, counted by `PromisesOn`.
 - **The founding account** (Founding.cs's two hooks): a people pays a court what a tie yields (0.8 of its sum), post
@@ -577,6 +581,19 @@ data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what the
   KnownGrade.Report` at the known world's next stage.
 - **Not built:** men sent by a tie (no Musters source: a service subject is called as homage is), a subject calling
   any overlord, the peace term `Tie {grade, due}` beyond homage and years of tribute, lineage (item 2).
+- **Measured** (December 2026, ties on). Four seeds of 100 generated years: due share 10.1% (ok); a secure heir's
+  ring kept 52.6% after 20 years (low against 70–100%: 6 rings a seed, and lapses of tribute after a year's arrears
+  and refusals by distant subjects are what lose them; lineage and the "wins a battle" clause are item 2); a contested
+  heir's 62.7% on one ring a seed; far service and punishment have no data: a subject refuses only when half the pull
+  times its income is below the due, which almost never happens above a pull of 0.5, so the overlord's war on a
+  refusal is never tested (structural, not tuned). The globe, 25 years from seed 1: ties off, 70 posts and claims of
+  possession on unheld land (30 in the first year); on, 4, because a people's tie is worth more to a court than a post.
+  Stage-1 Earth, 20 years: 26 ties standing, Ragusa paying Venice and Serbia, Mali keeping three kings as tribute.
+- **What the globe's start lacks.** The globe's history carries homages and tributes but no `ties` list: the
+  gazetteers' 113 tie records (63 tributary, 46 vassalage) and their grades, goods, intervals and peoples are dropped
+  by the assembler, so Yuan's gifts tributaries start as tribute at 80–140 courier days and refuse in the first year.
+  The assembler should write `ties` in `TieSetup` form (id, overlord, subject or provinces and people, grade, sent,
+  share, every, since, renewed).
 
 ## Polity kinds in the south and east gazetteers
 

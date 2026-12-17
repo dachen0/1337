@@ -389,7 +389,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>Why a tie ended (never renumber).</summary>
-    internal enum TieEnd : byte { Replaced, Expired, Gone, Lapsed, Renounced, Absorbed }
+    internal enum TieEnd : byte { Replaced, Expired, Gone, Lapsed, Renounced, Absorbed, War }
 
     /// <summary>Ends a tie. A lapse (refused, unpaid, not renewed) costs the overlord standing and, against a country, gives
     /// it the UnpaidTribute grievance; a renounced service tie's grievance was given by the renunciation.</summary>
@@ -401,6 +401,7 @@ public sealed partial class Simulation
         TieHomageView(t, false);
         ts.Counts.Ended++;
         if (why == TieEnd.Absorbed) ts.Counts.Absorbed++;
+        if (why == TieEnd.War) ts.Counts.BrokenByWar++;
         if (why is TieEnd.Lapsed or TieEnd.Renounced)
         {
             ts.Counts.Lapsed++;
@@ -643,6 +644,15 @@ public sealed partial class Simulation
             if (t.Subject < 0 && State.Provinces[t.People].Owner >= 0)
             {
                 EndTie(t, State.Provinces[t.People].Owner == t.Overlord ? TieEnd.Absorbed : TieEnd.Gone);
+                continue;
+            }
+            if (t.Subject >= 0 && AtWar(t.Subject, t.Overlord))
+            {
+                // A tie does not outlast a war between its two ends (one begun while it stood open at a death, or one end
+                // drawn in as another's ally): whatever the peace says is the new bond.
+                Post(MessageKind.Bad, $"{CountryName(t.Subject)} and {CountryName(t.Overlord)} are at war: the {GradeName(t.Grade)} it owed is at an end.", t.Subject, t.Overlord);
+                ChronicleTag("tie_war", Importance.Minor);
+                EndTie(t, TieEnd.War);
                 continue;
             }
             if (t.Open) continue;

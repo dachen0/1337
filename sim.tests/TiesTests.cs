@@ -267,6 +267,22 @@ public class TiesTests : IClassFixture<WorldFixture>
         Assert.Empty(sim.CheckInvariants());
     }
 
+    /// <summary>A tie does not outlast a war between its two ends: the next month it is at an end, counted as such.</summary>
+    [Fact]
+    public void AWarBetweenTheTwoEndsEndsTheTie()
+    {
+        var (data, at, _, _, dt) = TiedWorld(On);
+        var sim = Simulation.NewGame(data, 5);
+        int a = Id(sim, at), d = Id(sim, dt);
+        var t = Assert.Single(sim.TiesOwedBy(d), x => x.Overlord == a);
+        Assert.NotEqual(TieGrade.Service, t.Grade); // gifts: not homage, so the war may be declared
+        sim.StartWar(a, d, WarAimKind.Conquest, sim.ProvincesOf(d).Take(1).ToList(), callAllies: false);
+        NextMonth(sim);
+        Assert.Null(sim.TieById(t.Id));
+        Assert.Equal(1, sim.State.Diplomacy.Ties!.Counts.BrokenByWar);
+        Assert.Empty(sim.CheckInvariants());
+    }
+
     /// <summary>
     /// A court demands a tie of the people of an unheld province next to it: they accept what is below their sum, pay it
     /// from their own market (in goods where coinless, else coin), and the province stays unheld.

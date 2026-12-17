@@ -111,6 +111,8 @@ public sealed class Tie
 public sealed class TieCounts
 {
     public int Made, Ended, Opened, Renewed, RenewedLower, Lapsed, Refused, Punished, Absorbed;
+    /// <summary>Ties ended because their two ends were at war with each other.</summary>
+    public int BrokenByWar;
     public int MadeByPeace, MadeByRebels, MadeOnPeoples;
     /// <summary>Gold paid in coin, the value sent in market goods (at the payer's prices), counter-gifts given back.</summary>
     public double PaidCoin, PaidGoods, Returned;

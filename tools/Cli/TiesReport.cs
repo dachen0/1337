@@ -16,7 +16,7 @@ static class TiesReport
         if (ts == null) return "Ties: off (ties_enabled false).";
         var c = ts.Counts;
         o.AppendLine($"Ties between rulers since the start: made {c.Made} (peace {c.MadeByPeace}, rebels settling as tributaries {c.MadeByRebels}, on peoples {c.MadeOnPeoples}), " +
-                     $"ended {c.Ended} (lapsed {c.Lapsed}, absorbed {c.Absorbed}); opened at a death {c.Opened}, renewed {c.Renewed}, renewed lower {c.RenewedLower}; " +
+                     $"ended {c.Ended} (lapsed {c.Lapsed}, absorbed {c.Absorbed}, broken by war between the two {c.BrokenByWar}); opened at a death {c.Opened}, renewed {c.Renewed}, renewed lower {c.RenewedLower}; " +
                      $"refused {c.Refused}, punished by war {c.Punished}.");
         o.AppendLine($"  Paid: {c.PaidCoin:F0} gold in coin, {c.PaidGoods:F0} in market goods (at the payer's prices), {c.PaidGrain:F0} in grain from the payers' bands " +
                      $"and {c.PaidLabour:F0} in labour (wealth W1 {(sim.WealthOn ? "on" : "off: no bands to pay from")}); counter-gifts {c.Returned:F0}.");
