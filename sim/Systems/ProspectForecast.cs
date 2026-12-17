@@ -68,7 +68,17 @@ public sealed partial class Simulation
             return pr;
         }
         foreach (int p in objective)
-            pr.Provinces.Add(new ProspectProvince { Province = p, PopulationValue = ProvinceValue(p), Output = ProvinceOutput(p), ReceiptsNow = CrownRevenue(p) });
+        {
+            var pp = new ProspectProvince { Province = p, PopulationValue = ProvinceValue(p), Output = ProvinceOutput(p), ReceiptsNow = CrownRevenue(p) };
+            if (SettlementOn && !Map.Provinces[p].Sea)
+            {
+                // Settlement's land in use (read from its stocks): the output the receipts are drawn from follows it.
+                double h0 = Holdings0(p);
+                pp.LandInUse = h0 > 1e-9 ? Holdings(p, Sett.Arable[p], Sett.Pasture[p]) / h0 : double.NaN;
+                pp.Deserted = DesertedShare(p);
+            }
+            pr.Provinces.Add(pp);
+        }
         var (ours, theirs) = ProspectSides(taker, target);
 
         ProspectCampaign(pr, ours, theirs);
@@ -925,6 +935,8 @@ public sealed partial class Simulation
             w.GrossOutput = pr.Provinces.Sum(pp => pp.Output);
             w.ReceiptsNow = pr.Provinces.Sum(pp => pp.ReceiptsNow);
             w.Receipts = pr.Provinces.Sum(pp => pp.Receipts);
+            double outLand = pr.Provinces.Where(pp => double.IsFinite(pp.LandInUse)).Sum(pp => pp.Output);
+            if (outLand > 0) w.LandInUse = pr.Provinces.Where(pp => double.IsFinite(pp.LandInUse)).Sum(pp => pp.Output * pp.LandInUse) / outLand;
             w.Garrison = pr.Provinces.Sum(pp => pp.GarrisonedLevels) * D.GarrisonPerFortLevel;
             w.Buildings = pr.Provinces.Sum(pp => pp.Holding) - w.Garrison;
             w.AdminShare = D.AdministrationShare;
@@ -957,6 +969,10 @@ public sealed partial class Simulation
         {
             pr.Fact(Q, $"Receipts {w.Receipts:F2} gold a month to our crown, from output {w.GrossOutput:F1} (the present AI values it at {w.PopulationValue:F0}, its people); {pr.Target switch { _ => CountryName(pr.Target) }}'s crown takes {w.ReceiptsNow:F2} now",
                 w.Receipts, FactSource.TrueState);
+            if (double.IsFinite(w.LandInUse))
+                pr.Fact(Q, $"The land in use there: {w.LandInUse:P0} of the holdings of 1337 (arable by quality and pasture){(pr.Provinces.Any(pp => pp.Deserted > 0.005) ? $", {pr.Provinces.Where(pp => double.IsFinite(pp.Deserted)).Max(pp => pp.Deserted):P0} of the village sites deserted at most" : "")}: "
+                           + "the output and the receipts are drawn from it; whether it grows back or shrinks after the transfer is not forecast (it is held where it is)",
+                    w.LandInUse, FactSource.TrueState);
             pr.Fact(Q, $"Holding: garrisons {w.Garrison:F2} and the domain's buildings {w.Buildings:F2} a month; of the new revenue the build spends {w.AdminShare:P0} on administration at once and {w.EstablishmentShare:P0} on the court and annuities as the establishment follows it ({D.EstablishmentRiseMonths:F0} months)",
                 w.Garrison + w.Buildings, FactSource.Rule);
             pr.Fact(Q, $"The campaign: {w.Recruitment:F0} for recruits{(ArmiesOn && t.ScutageGold > 0 ? $" (less {t.ScutageGold:F0} of scutage)" : "")}, {w.ExtraUpkeep:F2} a month for the {(ArmiesOn ? "forces to come" : "extra regiments")} and {w.WarGarrison:F2} for war garrisons over about {w.WarMonths:F0} months; borrowed by the peace {t.NewDebt:F0} at {t.BorrowRate:P0}",

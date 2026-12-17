@@ -282,47 +282,54 @@ public sealed partial class Simulation
         cs.Counts.PaymentsPromised += gold;
     }
 
-    /// <summary>Monthly (CollectCommitments): each payment whose term has come is paid as far as the payer's treasury goes.</summary>
+    /// <summary>
+    /// Monthly (CollectCommitments): each promised payment is paid in equal monthly shares over its term, as far as the
+    /// payer's treasury goes (a month short is made up later from what comes in); at the term what is still unpaid
+    /// breaks the promise.
+    /// </summary>
     void CollectPayments()
     {
         var cs = State.Commitments!;
         for (int i = 0; i < cs.Open.Count; i++)
         {
             var c = cs.Open[i];
-            if (c.Kind != CommitmentKind.Payment || State.Day < c.Due) continue;
+            if (c.Kind != CommitmentKind.Payment || State.Day <= c.Signed) continue;
             var payer = State.Countries[c.From];
             var payee = State.Countries[c.Grantor];
             if (!payer.Alive || !payee.Alive)
             {
                 c.Stage = CommitmentStage.Void;
-                c.Why += !payer.Alive ? "; the payer's realm ended before the term" : "; the payee's realm ended before the term";
+                c.Why += (!payer.Alive ? "; the payer's realm ended before the term" : "; the payee's realm ended before the term") + $" ({Breakdown.Num(c.Delivered, 0)} paid)";
                 cs.Counts.Void++;
                 CloseCommitment(i--);
                 continue;
             }
-            double paid = Math.Min(c.Promised, Math.Max(0, payer.Treasury));
+            double share = c.Due > c.Signed ? Math.Clamp((State.Day - c.Signed) / (double)(c.Due - c.Signed), 0, 1) : 1;
+            double owed = Math.Max(0, c.Promised * share - c.Delivered);
+            double paid = Math.Min(owed, Math.Max(0, payer.Treasury));
             if (paid > 0)
             {
                 payer.Treasury -= paid;
                 payee.Treasury += paid;
                 Book(MoneyCause.PeaceGold, CrownKind(c.From), CrownKind(c.Grantor), paid); // money account (MoneyAccount.cs): counting only
+                c.Delivered += paid;
+                cs.Counts.PaymentsPaid += paid;
             }
-            c.Delivered = paid;
-            cs.Counts.PaymentsPaid += paid;
-            c.Shortfall = Math.Max(0, c.Promised - paid);
+            if (State.Day < c.Due) continue;
+            c.Shortfall = Math.Max(0, c.Promised - c.Delivered);
             if (c.Shortfall > 0.5)
             {
                 c.Broken = State.Day;
-                c.Why += $"; {Breakdown.Num(paid, 0)} paid at the term, {Breakdown.Num(c.Shortfall, 0)} not: the promise is broken";
+                c.Why += $"; {Breakdown.Num(c.Delivered, 0)} paid by the term, {Breakdown.Num(c.Shortfall, 0)} not: the promise is broken";
                 cs.Counts.PaymentsBroken++;
                 AddGrievance(c.Grantor, c.From, GrievanceKind.BrokePayment, -25, 20); // as unpaid tribute (Relations.PayTributes)
                 AddTrust(c.From, -D.RenounceHomageTrust); // a standing obligation to another crown repudiated, as renounced homage
-                Post(MessageKind.Bad, $"{payer.Name} has not paid the {Breakdown.Num(c.Promised, 0)} gold it promised {payee.Name} (paid {Breakdown.Num(paid, 0)}).", c.From, c.Grantor);
+                Post(MessageKind.Bad, $"{payer.Name} has not paid the {Breakdown.Num(c.Promised, 0)} gold it promised {payee.Name} (paid {Breakdown.Num(c.Delivered, 0)}).", c.From, c.Grantor);
             }
             else
             {
                 c.Shortfall = 0;
-                c.Why += "; paid in full at the term";
+                c.Why += "; paid in full by the term";
                 cs.Counts.PaymentsKept++;
             }
             c.Stage = CommitmentStage.Collected;

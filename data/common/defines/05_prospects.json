@@ -1,0 +1,10 @@
+// Conquest prospects, stage 2 (docs/design/conquest_shadow.md "Stage 2"; sim/Data/ProspectDefines.cs).
+{
+  // true: the AI ranks the targets its filters pass by their prospects (take, keep, worth) and declares none the
+  // forecast says cannot be taken, kept or made to pay; its lords are asked once (consent where the custom requires
+  // it, their turnout in the forecast). false: the present choice by score.
+  "ai_war_reads_prospect": false,
+  // With the present choice: the AI puts a chosen war to its lords' mean backing before declaring (AiLordsWillFollow).
+  // false: the lords are asked once (consent where the custom requires it).
+  "ai_lords_gate": true
+}

@@ -71,7 +71,7 @@ public sealed class Commitment
 {
     public int Id;
     /// <summary>A holder's condition (step 3) or a payment promised (step 4). For a payment: From pays, Grantor receives,
-    /// Promised is the gold due, Due the term, Delivered what was paid at the term; holder, seat and lands are unused.</summary>
+    /// Promised is the gold due, Due the term, Delivered what has been paid so far (monthly shares); holder, seat and lands are unused.</summary>
     public CommitmentKind Kind;
     /// <summary>A holder's answer to the bargain when his seat passed (court step 4; None before the change of liege).</summary>
     public HolderAnswer Answer;

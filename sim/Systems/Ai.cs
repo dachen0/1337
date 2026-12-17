@@ -133,6 +133,7 @@ public sealed partial class Ai
         int[] bestProvinces = Array.Empty<int>();
         // Across water too, for realms with the ships to carry an army (Sea.cs; land neighbours only without the sea).
         double lift = s.SeaOn ? SeaLiftMen(c) : 0; // AiSea.cs
+        var passed = D.AiWarReadsProspect ? new List<(int Target, WarAimKind Aim, int[] Provinces, double Score)>() : null; // ProspectChoice.cs
         foreach (int n in s.WarCandidates(c.Id))
         {
             bool overSea = s.SeaOn && !s.AreNeighbours(c.Id, n);
@@ -146,10 +147,18 @@ public sealed partial class Ai
             if (option.Refusal != null) continue;
             double score = option.Score * (overSea ? D.AiSeaWarFactor : 1);
             if (score > bestScore) { bestScore = score; best = n; bestAim = aim; bestProvinces = provinces; }
+            passed?.Add((n, aim, provinces, score));
             s.Prospects?.Scored(c.Id, n, score); // the shadow log of conquest prospects (Prospect.cs)
         }
+        // Conquest prospects, stage 2 (off by default): the targets that passed are ranked by their prospects, and the
+        // lords are asked once (their consent in WarOptionOn, their turnout in the forecast).
+        if (passed != null) (best, bestAim, bestProvinces) = s.ChooseByProspect(c.Id, passed);
         // Armies by source: the lords are asked first (the same preview the player sees); a war they oppose is put off.
-        if (best >= 0 && s.ArmiesOn && !s.AiLordsWillFollow(c.Id, best, bestAim, bestProvinces)) return;
+        else if (best >= 0 && s.ArmiesOn && D.AiLordsGate && !s.AiLordsWillFollow(c.Id, best, bestAim, bestProvinces))
+        {
+            s.Prospects?.PutOff(c.Id, best);
+            return;
+        }
         if (best >= 0) s.Execute(new DeclareWarCmd(c.Id, best, bestAim, bestProvinces));
     }
 

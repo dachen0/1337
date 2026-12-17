@@ -100,7 +100,9 @@ static class CourtReport
 
     static void Add(CommitmentCounts t, CommitmentCounts k)
     {
-        foreach (var f in typeof(CommitmentCounts).GetFields()) f.SetValue(t, (int)f.GetValue(t)! + (int)f.GetValue(k)!);
+        foreach (var f in typeof(CommitmentCounts).GetFields())
+            if (f.FieldType == typeof(double)) f.SetValue(t, (double)f.GetValue(t)! + (double)f.GetValue(k)!);
+            else f.SetValue(t, (int)f.GetValue(t)! + (int)f.GetValue(k)!);
     }
 
     static string Pct(int a, int b) => b > 0 ? $"{100.0 * a / b:F0}%" : "-";

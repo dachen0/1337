@@ -33,8 +33,9 @@ public sealed partial class Defines
 
     /// <summary>
     /// Court step 4, with commitments on: the gold of a peace that the paying crown does not hold at the signing is
-    /// promised, payable within court_payment_months; at the term it is paid as far as the treasury goes and the
-    /// promise is kept or broken on the record. False: the gold is capped at the payer's treasury, as before.
+    /// promised, payable within court_payment_months in monthly shares from its treasury (the ransoms were paid in terms
+    /// from the year's revenue; money moves monthly here); what is still unpaid at the term breaks the promise on the
+    /// record. False: the gold is capped at the payer's treasury, as before.
     /// </summary>
     public bool CourtPaymentPromises = true;
 

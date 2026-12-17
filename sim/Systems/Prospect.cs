@@ -105,6 +105,9 @@ public sealed class ProspectProvince
     public double Output;
     /// <summary>Gold a month its present crown receives from it now.</summary>
     public double ReceiptsNow;
+    /// <summary>Stage 2, with settlement on: the holdings in use (arable by quality and pasture) against 1337's, and the
+    /// share of village sites deserted (NaN: settlement off). The output, and so the receipts, follow the land in use.</summary>
+    public double LandInUse = double.NaN, Deserted = double.NaN;
     /// <summary>The lord holding it now (-1: its crown's domain).</summary>
     public int Lord = -1;
     /// <summary>The lord's seat is in the objective: the lord goes over to the taker with this land (SyncHoldings).</summary>
@@ -219,6 +222,8 @@ public sealed class WorthAnswer
     /// <summary>The present AI's value: the population of the objective (ProvinceValue summed).</summary>
     public double PopulationValue;
     public double GrossOutput, ReceiptsNow, Receipts;
+    /// <summary>Stage 2: the objective's land in use against 1337's, weighted by output (NaN: settlement off).</summary>
+    public double LandInUse = double.NaN;
     /// <summary>Holding: garrisons and the domain's buildings (fixed), and the shares of new revenue the build spends on
     /// administration at once and on court and annuities as the establishment follows the revenue.</summary>
     public double Garrison, Buildings, AdminShare, EstablishmentShare;
@@ -289,6 +294,10 @@ public interface IProspectObserver
     void Considered(int taker, int target, WarAimKind aim, int[] provinces);
     /// <summary>The candidate passed the AI's filters with this score (the highest score above zero is declared).</summary>
     void Scored(int taker, int target, double score);
+    /// <summary>With ai_war_reads_prospect: the target the AI chose by the prospects (-1: none).</summary>
+    void Chose(int taker, int target) { }
+    /// <summary>The AI's chosen war was put off because its lords would not follow (AiLordsWillFollow).</summary>
+    void PutOff(int taker, int target) { }
 }
 
 public sealed partial class Simulation
