@@ -875,6 +875,8 @@ public sealed partial class Simulation
     /// <summary>Unpaid crowns lose their hired galleys, whose crews turn to piracy on the way home.</summary>
     void MonthlyFleetPay()
     {
+        // A fleet of hired galleys only is removed when they leave: swept at the end, as in the daily step.
+        fleetStep = true;
         foreach (var f in Sea.Fleets)
         {
             if (f.Removed || !State.Countries[f.Owner].Alive || !TroopsUnpaid(f.Owner)) continue;
@@ -893,6 +895,8 @@ public sealed partial class Simulation
                 Post(MessageKind.Bad, $"Unpaid, the {galleys} hired galleys of the {f.Name} sailed for home, plundering as they went.", f.Owner);
             AfterLotsChanged(f);
         }
+        fleetStep = false;
+        if (Sea.Fleets.RemoveAll(f => f.Removed) > 0) FleetVersion++;
     }
 
     // ------------------------------------------------------------------ galley offers

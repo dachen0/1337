@@ -52,6 +52,34 @@ public class SeaTests
         return sim.CreateArmy(c, p, regiments, 1.0);
     }
 
+    // ------------------------------------------------------------------ pay
+
+    /// <summary>
+    /// An unpaid crown whose fleet holds only hired galleys loses them at the monthly pay, and the fleet with them: it
+    /// leaves the list that month, and the pass that removes it goes on through the list (it threw once, 340 years
+    /// into an earth run).
+    /// </summary>
+    [Fact]
+    public void AFleetOfHiredGalleysOnlyGoesWhenUnpaid()
+    {
+        var sim = NewSim();
+        var (c, port) = PlayerWithPort(sim);
+        var f = Arrest(sim, c, port, 200);
+        foreach (var l in f.Lots) { l.Source = ShipSource.Hired; l.Offer = -1; }
+        Army(sim, c, port, 1); // men under arms, so the pay owed stands
+        var fin = sim.State.Countries[c].Finance;
+        for (int d = 0; d < 40 && !f.Removed; d++)
+        {
+            sim.State.Countries[c].Treasury = 0;
+            fin.PayArrears = Math.Max(fin.PayArrears, 1e6);
+            sim.Tick();
+        }
+        Assert.True(f.Removed);
+        Assert.DoesNotContain(f, sim.State.Sea!.Fleets);
+        Assert.Equal(1, new Date(sim.State.Day).Day); // the monthly pay, on the 1st
+        Assert.Empty(sim.CheckInvariants());
+    }
+
     // ------------------------------------------------------------------ ports and arrest
 
     [Fact]
