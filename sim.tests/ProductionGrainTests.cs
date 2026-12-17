@@ -118,6 +118,23 @@ public class ProductionGrainTests
     }
 
     [Fact]
+    public void SavesRunOnInLockstep()
+    {
+        var a = Simulation.NewGame(On, 11);
+        foreach (int days in new[] { 200, 500 })
+        {
+            for (int i = 0; i < days; i++) a.Tick();
+            var json = SaveGame.Serialize(a);
+            Assert.Contains("\"GrainOther\"", json);
+            var b = SaveGame.Load(a.Data, json, out _);
+            var c = SaveGame.Load(a.Data, json, out _);
+            Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));
+            for (int i = 0; i < 400; i++) { b.Tick(); c.Tick(); }
+            Assert.Equal(SaveGame.StateHash(b.State), SaveGame.StateHash(c.State));
+        }
+    }
+
+    [Fact]
     public void TheYearRunsCleanWithTheSwitch()
     {
         var sim = Simulation.NewGame(On, 3);
