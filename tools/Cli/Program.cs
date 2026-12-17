@@ -29,6 +29,7 @@ try
         "finance-probe" => FinanceProbe.Run(opts, LoadData),
         "climate" => ClimateReport.Command(opts, LoadData),
         "realm" => RealmReport.Command(opts, LoadData),
+        "frontiers" => FrontierReport.Command(opts, LoadData, root),
         "counsel" => CounselReport.Command(opts, LoadData),
         "court" => CourtReport.Command(opts, LoadData),
         "prospects" => ProspectReport.Command(opts, LoadData),

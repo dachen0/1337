@@ -64,10 +64,10 @@ Consequences recorded here so they are not forgotten:
 | PN2 | implement | Persons stages 0 and 1 (`persons.md` §11): career record, aptitude and knowledge in shadow; ties in shadow | `agent/persons-build` | running |
 | U2 | implement | HUD phase B (resumed; top bar overflow first) | `agent/hud` | merged (c12f568) |
 | FR1 | research + design | Frontiers: lines, marches and open country; posts and their accounts (PLAN §5.13) → `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` | `agent/frontiers` | merged (8bbe1c9); PLAN §5.13 rewritten to follow it |
-| FR2 | implement | Frontiers stage 0 (`frontiers.md` §12): a shadow of reach by channel, edge class and dispute exposure, checked against about thirty edges of 1337; a presence map mode | `agent/frontier-shadow` | running |
+| FR2 | implement | Frontiers stage 0 (`frontiers.md` §12): a shadow of reach by channel, edge class and dispute exposure, checked against about thirty edges of 1337; a presence map mode | `agent/frontier-shadow` | merged (2b7ef9b); stage 1 (claims and ownerless land) is queued |
 | A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | running |
 | LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | merged (33dfef9) |
-| DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | stopped by the model provider's safeguards a few minutes in (Opus 5.5 flagged the session as biology-adjacent research); nothing committed. The owner's decision: run this one agent on Claude Opus 5. The agent type is defined (`.claude/agents/general-opus5.md`, untracked, temporary) and the brief is saved (`out/tmp/coord/disease2_brief.md`), but the running session has not loaded the new type: **waiting for the owner** to load it (`/agents`) or to start it in a second session |
+| DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | running on Claude Opus 5 at the owner's decision (agent type `general-opus5`, `.claude/agents/general-opus5.md`, untracked and temporary; brief in `out/tmp/coord/disease2_brief.md`). The first attempt, on Opus 5.5, was stopped by the provider's safeguards within minutes; if this one is stopped too, the owner's fallback is Sonnet 5.5 |
 | AS1 | implement | Assemblies and consent (resumed after the reboot; first in the queue because finance and the prospect log both name the missing war grant as a cause) | `agent/assemblies` | running |
 | K1 | implement | Know-how: last merge with `realism` (resumed after the reboot; six conflicts), plus seams for persons (depth of practice by field), disease (quarantine as a practice) and frontiers (surveying) | `agent/technique` | running |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
@@ -75,7 +75,7 @@ Consequences recorded here so they are not forgotten:
 | C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | running |
 | B2 | implement | Armies by source (resumed) | `agent/armies` | running |
 
-**Queue, in order as slots free:** know-how's last merge (K1),
+**Queue, in order as slots free:** conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land; after court step 3), know-how's last merge (K1),
 battles (B1), long-run harness (LR2), help (U3), modding (MD1), church (D1), towns (D2), assemblies (C3), money
 (N1), justice (J1), hordes (H1), risings (R1), earth stage 2 map (E4), the five stage-2 gazetteers and the inner
 Asia review (E3, GR5). Then, from the plan: court step 3 (a bounded mandate; a confirmed privilege survives
@@ -197,6 +197,27 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **agent/frontier-shadow → realism (2b7ef9b): 264 tests; a shadow, start hashes unchanged.** CLI `frontiers`;
+  presence map mode (Realm group); reach by channel and a province's edges in the Holders tab. Against 35 edges of
+  1337 with sources: class agrees on 23 of 34 (customary 12 of 13, march 11 of 21); with "a commission would pay"
+  counted as recorded, 11 of 35. Exposure tracks people near the edge (rank correlation 0.98), not province count
+  (0.51); splitting a province changes nothing. `docs/reviews/frontier_shadow.md`. **Owners of what it found:**
+  - a commission is priced at the commissioner's retinue alone (33 gold a side), so it would pay on 31% of Earth's
+    frontier at 10% contested a year; the 10% has no source (frontiers stage 4: what each side expects to lose, an
+    overlord's court as the cheaper settlement);
+  - war and posts are not in the class test: England–Scotland and Castile–Granada come out customary (frontiers §7
+    needs a hostility term; stage 2 posts);
+  - hordes' and tribal realms' lords count as ordinary collectors and courts, so the Horde's edges with the Rus and
+    Hungary come out customary; 69% of frontier sides take revenue from a lord's seat (`state.md` channels by realm
+    type; realm; hordes);
+  - no land is ownerless: the Earth pipeline fills unowned areas with placeholder realms (`EarthHistory.cs`
+    203–275), and 17 readers of `Owner` would silently drop or misread ownerless land (list in the review; the
+    cost of stage 1);
+  - no temples at the Earth start, so religion reaches nowhere (earth data; church);
+  - province density too coarse for the Lithuanian wilderness (map pipeline; settlement);
+  - the messenger-days step is computed in three places (grip, the prospect, the shadow): one shared helper;
+  - cost 130–230 ms per computation on Earth against the design's 1 ms a month: stage 2 must take revenue reach
+    from grip's days and search only when a realm's sources change.
 - **agent/hud → realism (c12f568): 258 tests; nothing in `sim/` changed (start hashes unchanged).** The top bar
   fits 1280–1920 px with a "More" overflow; one country panel in tabs (Overview, Realm, Finance, Diplomacy,
   Military); left and right docks; an alert strip with the realm's business first; a legend for every map mode and
