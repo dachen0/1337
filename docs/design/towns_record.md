@@ -237,4 +237,113 @@ No events, so none of 1330–1359 is used. The save format is unchanged: `Urban`
 - Earth, seed 1, at the start and after 120 days;
 - the globe, seed 1, at the start and after 31 days (slow).
 
-**On.** Measurements are in the report of agent/towns1.
+## Measured (towns on, seed 1; `p1337 towns`, `run --disease`, `run --moneyaccount`)
+
+**Urban share against the sources.** The record's share in towns of 2,000 and over, against the gazetteers' own
+`urban_share` (regions weighted by their 1337 people), at the start:
+
+| world, folder | record | gazetteer | | world, folder | record | gazetteer |
+|---|---|---|---|---|---|---|
+| Earth centre | 14.2% | 12.8% | | globe china | 13.0% | 10.5% |
+| Earth west | 15.1% | 13.3% | | globe india | 3.2% | 1.9% |
+| Earth east | 7.6% | 6.6% | | globe northeast | 5.8% | 5.1% |
+| Earth south | 11.2% | 9.2% | | globe seasia | 4.9% | 4.0% |
+| | | | | globe mesoamerica | 5.7% | 4.6% |
+| | | | | globe africa_south | 0.8% | 0.6% |
+
+The record is 0.7–2.5 points above its gazetteers everywhere. Earth's and the globe's start puts every townsman in the
+burghers, grown to the region's share. The record then adds the seat's nobles and the clergy on top, so the court's
+households are counted twice. The fix is in the start data: the generator should split the town by class.
+
+Against the literature:
+- Earth as a whole, in towns of 5,000 and over: 10.3% at the start. Europe's was 9.6% in 1500 (de Vries).
+- The globe's China, in towns of 2,000 and over: 13.0%. The Song's was high; the Qing's 11–12%.
+
+Totals:
+- Earth: 13.4% of all people in towns at the start, 14.2% in 1347.
+- The globe: 10.2% at the start, 10.9% in 1339.
+- The generated world: 8.1% at the start and 10.1% after ten years, as servants gather at the lords' seats. It has
+  no flows.
+
+**The largest towns and what feeds them.** Each town's food last year by source (own country / state flow / market
+and stock), with last year's mean hunger:
+
+| town | people | own / flow / market and stock | hunger |
+|---|---|---|---|
+| globe, 1339: Dadu | 383k | 0 / 63 / 37 | 0.00 |
+| globe, 1339: Hangzhou | 386k | 0 / 0 / 100 | 0.64 |
+| globe, 1339: Cairo | 213k | 0 / 0 / 100 | 0.61 |
+| globe, 1339: Paris | 139k | 0 / 0 / 100 | 0.73 |
+| globe, 1339: Gaegyeong | 90k | 34 / 53 / 13 | 0.00 |
+| Earth, 1342: Cairo | 147k | 0 / 0 / 100 | 0.40 |
+| Earth, 1342: Paris | 115k | 0 / 0 / 100 | 0.27 |
+| Earth, 1342: London | 56k | 81 / 0 / 19 | 0.00 |
+| Earth, 1342: Köln | 49k | 71 / 0 / 29 | 0.00 |
+
+The great towns empty in their first years with the record or without it. Paris's province falls from 369k to 205k by
+1342 with the switch off, and to 215k with it on. Cairo's falls from 498k to 235k off, and to 249k on. The population
+account gives the causes: famine deaths and migration out (Paris, 1337, off: 17.6k dead of famine, 11.0k gone). No
+market carries enough grain to a town of 200k, and only Dadu and Gaegyeong have a state flow.
+
+**A capital with its provisioning cut.** The globe's Dadu (province people; the Tonghui canal set to condition 0 on
+1 January 1338):
+
+| | 1337 | 1338 | 1339 | 1340 |
+|---|---|---|---|---|
+| flows on, canal standing | 623k | 572k | 510k | 465k |
+| canal lost from 1338 | 623k | 572k | 485k | 416k |
+| switch off (no flows) | 623k | 536k | 453k | 391k |
+
+- With the canal standing, the flows delivered 744k, 333k and 386k rations a year of 1,433k owed. The rest was
+  remitted: the Chinese provinces that owe it were hungry.
+- With the canal lost, the flows delivered nothing after January 1338, and Dadu's hunger at the next new year was 1.00.
+- The constructed test (`CanalLostStarvesTheCapital`) shows the same on the test world.
+
+**The toll of an epidemic, derived density against fitted.** Earth, 15 years, the Great Plague's first wave:
+
+| | dead of the people at arrival | town toll | country toll | median town:country | town's share of people |
+|---|---|---|---|---|---|
+| switch off (trading classes at 10,000 a km²) | 38.7% | 53.8% | 36.6% | 1.6 | 12.8% |
+| on, derived density | 38.9% | 55.7% | 36.2% | 1.8 | 14.7% |
+| on, density held at 10,000 | 38.9% | 55.7% | 36.2% | 1.8 | 14.7% |
+
+Derived and fitted agree to the last digit. Disease's town factor is at its cap (`density_max` 2.5 for the plague and
+3.0 for the flux) for every town of 100 people and up. That covers the derived densities (2,655 to 37,000 a km²) and
+the fitted one alike, because disease's reference density is a few hundred a km². The density will reach the toll only
+when disease's cap is revisited. What changes the toll now is who is in the town (the households and the church as
+well) and that each class dies by its people there.
+
+**The account with wealth's bands on** (`towns_on,ledger_on,wealth_bands_on`, `--check --moneyaccount`):
+
+| run | largest residual | months with a residual |
+|---|---|---|
+| generated world, 10 years | 1.4e-9 gold a year (switch off: 1.1e-9) | 0 |
+| Earth, 5 years | 1.1e-8 gold a year | 0 |
+
+The invariants were clean on both runs. The record moves no coin.
+
+**Checked runs** (towns on, seed 1, `--check`, every monthly check clean):
+
+| run | state hash |
+|---|---|
+| generated world, 100 years | `2DC43EC89B722973` |
+| Earth, 20 years | `5D84A9AFCD8FE1D8` |
+| the globe, 5 years | `BBD796BB227BF8A6` |
+
+**Cost** (`--profile`). The `towns` step takes 0.76 ms a month on Earth (17 ms in January at most) and 3.3 ms a month
+on the globe (76 ms in January). That is 0.18 s over the globe's five years, against 121 s in all.
+
+## On by default?
+
+Not yet. Stage 1 gives every reader one town and shows what feeds it, but it waits for:
+1. **Food carriage to great towns.** With or without the record, the markets do not carry a great town's grain
+   (London's came by the Thames and the coast). The gazetteers record no flow for Cairo, Constantinople, Delhi, Rome
+   or Avignon. This waits on harvest and markets, and on the gazetteers.
+2. **Work in towns.** Dadu stands at 45% employment. Guilds and firms in towns are wealth stage 3, and urban jobs are
+   jobs and wages'.
+3. **The flows' cost and the works' decay.** Bureaucracy §10–11: the carriage, the corps, the coin deduction for grain
+   in kind, the works' decay and breaches.
+4. **The town's death excess.** Family stage 2 builds the sink from this record.
+5. **The start data.** Earth's and the globe's towns need to be split by class (above).
+6. **Disease's density cap**, before the derived density can matter.
+7. **Sea passages' town and the first market towns**, which still read the trading classes at the start.
