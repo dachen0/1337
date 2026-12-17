@@ -692,12 +692,13 @@ Unheld land and an Unheld section in the province panel's Overview (`game/src/UI
   30 years (`founding_horizon_years`) at the realm's borrowing rate. AI courts look once a year at peace and found in
   the best positive account they can pay for. Route, raids and ties are not counted (stage 3); a rival's claim is shown.
 - **Results (the globe, seed 1, 25 years).** 360 unheld peopled provinces at the start (1.33M people), 120 positive
-  accounts of 353. 72 posts founded, almost all in 1337–1340, after which the positive accounts are spent: 288
-  provinces (833k people) still unheld in 1362. Africa and Madagascar 52, Borneo 9, New Guinea 6, Hokkaido 3, Assam 1,
-  Korea's north 1; Siberia none (57 accounts there, all negative: few people, grip near nothing beyond 20 days). The
-  receipts line is what makes thin herding land pay: it is the settled domain's rent and tax at grip, where people who
-  answer to no one would give only what a tie brings (orders.md). Before the account is trusted for herders and
-  hunters, receipts should come through ties. Nothing was tuned.
+  accounts of 353. 77 posts founded, 69 of them in 1337–1339, after which the positive accounts are spent: 283
+  provinces (819k people) still unheld in 1362, 70 posts standing (7 lost with their provinces in wars). Africa and
+  Madagascar 56, Borneo 10, New Guinea 6, Hokkaido 3, Assam 1, Korea's north 1; Siberia none (57 accounts there, all
+  negative: few people, grip near nothing beyond 20 days). The receipts line is what makes thin herding land pay: it
+  is the settled domain's rent and tax at grip, where people who answer to no one would give only what a tie brings
+  (orders.md). Before the account is trusted for herders and hunters, receipts should come through ties. Nothing was
+  tuned.
 - **For stage 2:** the post's fields and account (§5), supply by carriage, health, desertion, decay and withdrawal,
   `GarrisonCost` as the sum of posts (these posts' pay is outside it today), posts as force sources in the shadow.
   **From the court's record:** a basis beside the origin, `RecognisedBy`, `LastPressed`, a shared id across a claim's

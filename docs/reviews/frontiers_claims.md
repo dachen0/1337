@@ -100,25 +100,27 @@ two):
 
 ## 5. The whole Earth, 25 years (seed 1, frontiers on)
 
-`p1337 frontiers --world globe --unheld --years 25 --seed 1`. At the start 360 unheld passable provinces, all peopled
-(1,329k); 353 pairs of a realm and an unheld province next to it, of which 120 have a positive account (all accounts:
-`--accounts all`).
+`p1337 frontiers --world globe --unheld --years 25 --seed 1`, on the tree merged with `main` at 677b7a0 (disease round
+two on). At the start 360 unheld passable provinces, all peopled (1,329k); 353 pairs of a realm and an unheld province
+next to it, of which 120 have a positive account (all accounts: `--accounts all`).
 
 | date | unheld | people in unheld land | foundings under way | posts | claims of possession |
 |---|---|---|---|---|---|
 | 1337 | 360 | 1,329k | 0 | 0 | 0 |
-| 1338 | 330 | 1,109k | 16 | 30 | 30 |
-| 1340 | 297 | 877k | 1 | 62 | 63 |
-| 1345 | 289 | 835k | 0 | 69 | 71 |
-| 1362 | 288 | 833k | 0 | 68 | 72 |
+| 1338 | 330 | 1,107k | 16 | 30 | 30 |
+| 1340 | 291 | 835k | 0 | 69 | 69 |
+| 1345 | 287 | 820k | 0 | 73 | 73 |
+| 1362 | 283 | 819k | 0 | 70 | 77 |
 
-- **By whom (72):** Africa and Madagascar 52, of which fragmented tribal polities 46 (the Somali and Ogaden clans,
-  the Tswana and Kalanga, the Khoe, the peoples of Angola, the Congo basin and Gabon, the Maa and Guji, Madagascar's
-  Betsileo, Mahafaly and Anosy) and Adal 2, Mogadishu 2, Bali and Barawa 1 each; Borneo 9 (Tanjungpura 3, Nan Sarunai
-  2, Kutai and three Dayak and Malay polities); New Guinea 6 (the placeholder realm of the interior 4, the Sepik and
-  Biak peoples); Hokkaido's Watari-to 3; the Chutia kingdom 1; Gyeongseong 1. Almost all in 1337–1340, at each court's
-  first yearly look; then the positive accounts are spent. Four posts were lost when their provinces changed hands in
-  war (three of those provinces are still another realm's); the founders keep their claims of possession.
+- **By whom (77):** Africa and Madagascar 56, of which tribal polities 50 (the peoples of Angola, the Congo basin and
+  Gabon 21, the Somali and Ogaden clans 10, the Tswana, Kalanga and Khoe 10, Madagascar's Betsileo, Anosy and Mahafaly
+  5, the Maa, Guji and Nilotes 4) and Adal 2, Mogadishu 2, Bali and Barawa 1 each; Borneo 10
+  (Tanjungpura 4, Nan Sarunai 2, Kutai 1, three Dayak and Malay polities 3); New Guinea 6 (the placeholder realm of
+  the interior 4, the Sepik and Biak peoples); Hokkaido's Watari-to 3; the Chutia kingdom (Assam) 1; Gyeongseong
+  (Korea's north) 1. 69 in 1337–1339, at each court's first yearly looks; then the positive accounts are spent (at the
+  end, 1 positive of 241). Seven posts were lost when their provinces changed hands in war (Tanjungpura took Nan
+  Sarunai's two, Ethiopia Bali's); the founders keep their claims of possession, so 77 claims stand against 70 posts.
+  The run before the merge (without disease round two) gave 72 claims and 68 posts, from the same places.
 - **Siberia and northern Asia: none.** Of the 353 pairs at the start, 57 are there and none is positive: 0.1–6.5k
   people a province, and grip falls to a few per cent beyond 20 days from a seat (the Horde, the Yuan, the Kirghiz and
   the Oirats reach the south of it at 10–60 days). The nearest to paying is the Olyokma mouth for a Yakut polity
@@ -128,9 +130,13 @@ two):
   1–2 gold a month at grip 60–100% by the domain rule (rent share 16% and tax 2% of output), against 0.28 for the post.
   That rule is the settled domain's; for people who answer to no one the right line is a tie (tribute at orders.md's
   pull), which is not built. With it these accounts would mostly fall below the post's pay. Nothing was tuned to this.
-- **Invariants:** one failure at the end of the run, a succession captive dead or unknown (`SuccessionRecord.cs:64`),
-  which founding does not touch; the same run with `--mods frontiers_off` is the comparison (below).
-- **Cost:** 25 years in 589 s (about 23.5 s a year); the AI's yearly look runs one prospect search per realm with an
+- **Invariants:** three failures at the end of the run, succession captives "dead or unknown"
+  (`SuccessionRecord.cs:64`). Not founding's: a probe in `LeaveRecord` showed six captives leaving the realm's record
+  in these 25 years (`RealmRecord.cs`: `MayLeaveRecord` does not keep a captive, and `LeaveRecord` does not free him),
+  and the check fails when the captive's holder no longer runs `CaptivesMonth`. The same run before the merge with
+  `--mods frontiers_off` was clean, by chance of its history. Owner: the realm record and succession; a one-line fix
+  is `IsCaptive(c.Id)` in `MayLeaveRecord`, or removing the captive in `LeaveRecord`.
+- **Cost:** 25 years in 583 s (about 23 s a year, the whole globe); the AI's yearly look runs one prospect search per realm with an
   unheld neighbour.
 
 ## 6. Default
