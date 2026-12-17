@@ -77,4 +77,40 @@ public class ReviewWave3Tests
     {
         Assert.Equal(0, FirstDivergence(With(ProductionOn), 1, 365, 60));
     }
+
+    // ------------------------------------------------------------------ finding 3: the roads' month (DiseaseTrodden.cs)
+
+    static GameData? fictional;
+    /// <summary>The fictional default world (data/): the test world has no geography, so every coast is a port there and a
+    /// harbour changes no market link.</summary>
+    static GameData Fictional => fictional ??= GameData.Load(new LayeredDataSource(Path.Combine(WorldFixture.FindRoot(), "data"), null, null));
+
+    /// <summary>
+    /// Finding 3 (critical, disease by road, on by default). <c>RoadsThisMonth</c> (DiseaseTrodden.cs:99-103) rebuilds the
+    /// month's roads only when <c>FlowsStamp</c> changes, but the roads are laid on the market network (<c>Net()</c>, the
+    /// town tree and the crossings), which is rebuilt mid-month when a harbour is finished (Economy.cs:470
+    /// <c>MarketsReformed</c>). The running game keeps the roads of the old network until the next month's flows; a
+    /// loaded game lays them on the new one, so <c>SendTravellers</c> draws a different number of times from the
+    /// epidemics' stream. Seen in a run first: fictional world, default switches, seed 1, a save on 25 June 1342 differs
+    /// the next day (<c>Epidemics.Own.Stream</c>). Here: harbours finished in coastal provinces that were not ports, and
+    /// each province's roads compared with a loaded copy's.
+    /// </summary>
+    [Fact(Skip = "review wave 3: finding 3, open")]
+    public void RoadsAfterAHarbourIsBuiltMatchALoadedGame()
+    {
+        var data = Fictional;
+        var sim = Simulation.NewGame(data, 1);
+        Run(sim, 45); // mid-February: last month's flows to lay on the roads
+        var land = Enumerable.Range(0, sim.Map.Count).Where(p => !sim.Map.Provinces[p].Sea).ToList();
+        var coasts = land.Where(p => sim.Map.Provinces[p].Coastal && !sim.IsPortProvince(p) && sim.State.Provinces[p].Owner >= 0
+                                     && sim.State.Provinces[p].Constructing == null).Take(20).ToList();
+        Assert.NotEmpty(coasts);
+        foreach (int p in coasts) { sim.State.Provinces[p].Constructing = "harbor"; sim.State.Provinces[p].ConstructionDone = sim.State.Day + 1; }
+        foreach (int p in land) sim.TroddenLinks(p); // this month's roads, laid before the harbours are finished
+        Run(sim, 1);
+        Assert.Contains(coasts, p => sim.IsPortProvince(p));
+        var loaded = SaveGame.Load(data, SaveGame.Serialize(sim), out _);
+        var differ = land.Where(p => !sim.TroddenLinks(p).SequenceEqual(loaded.TroddenLinks(p))).ToList();
+        Assert.True(differ.Count == 0, $"{differ.Count} provinces' roads differ between the game and its loaded copy (first: {(differ.Count > 0 ? sim.ProvinceName(differ[0]) : "")})");
+    }
 }
