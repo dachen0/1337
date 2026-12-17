@@ -457,7 +457,7 @@ public static class ProvinceSections
         {
             double cost = shortfall * sim.GrainImportCost(p);
             var why = sim.CannotBuyGrain(player, p, shortfall);
-            body.AddChild(Ui.Btn($"Buy grain from abroad ({Ui.F(cost, 0)}g)", () => Main.I.Do(new BuyGrainCmd(player, p, shortfall)),
+            body.AddChild(Ui.Btn($"Buy grain from abroad ({Ui.F(cost, cost >= 10 ? 0 : cost >= 1 ? 1 : 2)}g)", () => Main.I.Do(new BuyGrainCmd(player, p, shortfall)),
                 why ?? $"Buy {Ui.F(shortfall * 1000, 0)} rations from abroad, enough for the normal ration until the harvest, " +
                        $"at ×{Ui.F(Math.Max(1, price), 2)} the normal price plus {Ui.Pct(d.GrainImportPremium)} for the voyage.", why != null));
         }
