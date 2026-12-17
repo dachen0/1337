@@ -12,10 +12,15 @@ public sealed partial class Defines
     /// <summary>
     /// Court step 4 (docs/design/court_experiment.md "4."), with commitments on: the claimant and the guarantors of the
     /// realm that gave land up read the bargain (whether its holder assented) instead of the anonymous count of recent
-    /// cessions, and a common fear is counted once (in alliances and guarantees, not again through opinion). False: the
-    /// step-3 shortcuts, for the side-by-side comparison.
+    /// cessions. False: the step-3 shortcut, for the side-by-side comparison.
     /// </summary>
     public bool CourtReadBargain = true;
+
+    /// <summary>
+    /// Court step 4, with commitments on: a common fear is counted once, where it is a reason (alliances and
+    /// guarantees), not again through opinion (court.md: counted twice it gives the same loss twice the weight).
+    /// </summary>
+    public bool CourtCommonFearOnce = true;
 
     /// <summary>
     /// Court step 4, with commitments on: a holder settled over his head answers it. One who would not treat because he

@@ -581,7 +581,7 @@ public sealed partial class Simulation
         if (threat > 0) Add("They threaten us", -threat);
         var (x, common) = CommonThreat(a, b);
         // Court step 4: a common fear is counted once, where it is a reason (alliances, guarantees), not also through opinion.
-        if (x >= 0 && !ReadBargainOn) Add($"Common fear of {CountryName(x)}", Math.Min(20, common * 0.5));
+        if (x >= 0 && !CommonFearOnce) Add($"Common fear of {CountryName(x)}", Math.Min(20, common * 0.5));
 
         double sum = 0;
         foreach (int i in GrievancesFrom(a))

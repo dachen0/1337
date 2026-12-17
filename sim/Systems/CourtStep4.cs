@@ -32,6 +32,7 @@ public sealed partial class Simulation
 {
     bool HolderAnswersOn => State.Commitments != null && D.CourtHolderAnswers;
     bool ReadBargainOn => State.Commitments != null && D.CourtReadBargain;
+    bool CommonFearOnce => State.Commitments != null && D.CourtCommonFearOnce;
     /// <summary>Promises of payment in a peace are in force (court step 4).</summary>
     public bool PaymentPromisesOn => State.Commitments != null && D.CourtPaymentPromises;
 
@@ -185,6 +186,24 @@ public sealed partial class Simulation
     }
 
     /// <summary>
+    /// For the side-by-side comparison (p1337 court4): the growth term of <paramref name="a"/>'s threat assessment of
+    /// <paramref name="c"/> under the step-3 rule (every recent cession) and the step-4 rule (cessions with a stake),
+    /// on today's state, and the stake that first counted. NaN when the assessment is zero whatever the rule (allies,
+    /// overlord and subject, the same realm).
+    /// </summary>
+    public (double Old, double New, string? Stake) GrowthBoth(int a, int c)
+    {
+        if (a == c || !State.Countries[a].Alive || !State.Countries[c].Alive || Allied(a, c) || OverlordOf(a) == c || OverlordOf(c) == a) return (double.NaN, double.NaN, null);
+        var list = RecentCessionsTo(c);
+        double old = Math.Min(30, 3 * (list?.Count ?? 0));
+        string? stake = null;
+        if (list != null)
+            foreach (var x in list)
+                if (StakeIn(a, x) is { } st && !(st == "guarantees the giver" && BargainOf(x) is { } k && Assented(k))) { stake = st; break; }
+        return (old, StakeGrowth(a, c), stake);
+    }
+
+    /// <summary>
     /// The claimant's reading: holders of the land a war would take back who were handed over without their assent and
     /// would go over to an invader (loyalty below defect_loyalty, as RealmConflict.LordAtWar decides): the service they
     /// owe (at the usual turnout) counts for <paramref name="c"/> and not for <paramref name="n"/>.
@@ -233,9 +252,18 @@ public sealed partial class Simulation
         return false;
     }
 
-    /// <summary>Gold a crown may promise in a peace: a year's income at most (what it could raise by the term), 0 when promises are off.</summary>
-    public double PromiseCeiling(int payer) =>
-        PaymentPromisesOn ? Math.Max(0, State.Countries[payer].LastIncome) * D.CourtPaymentMonths : 0;
+    /// <summary>
+    /// Gold a crown may promise in a peace (0 when promises are off): what its books leave by the term once its army is
+    /// paid off, its last month's income less its expenses other than the army's pay, for court_payment_months. A
+    /// promise beyond what the payer's own accounts can carry is not one the winner can expect to see paid.
+    /// </summary>
+    public double PromiseCeiling(int payer)
+    {
+        if (!PaymentPromisesOn) return 0;
+        var c = State.Countries[payer];
+        double other = Math.Max(0, c.LastExpenses - ArmyUpkeep(payer));
+        return Math.Max(0, c.LastIncome - other) * D.CourtPaymentMonths;
+    }
 
     /// <summary>The peace is signed (Diplomacy.ApplyPeace): the gold promised is recorded, due at the first accounts after the term.</summary>
     internal void RecordPaymentPromise(War w, int payer, int payee, double gold)

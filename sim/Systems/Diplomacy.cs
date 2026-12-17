@@ -626,7 +626,7 @@ public sealed partial class Simulation
         if (t.Gold > Math.Max(0, State.Countries[giver].Treasury) + 0.001) return $"{CountryName(giver)} only has {Math.Max(0, State.Countries[giver].Treasury):F0} gold";
         if (!double.IsFinite(t.Promised) || t.Promised < 0) return "Gold promised must be positive";
         if (t.Promised > 0 && !PaymentPromisesOn) return "Promises of payment are not part of a peace (court_payment_promises)";
-        if (t.Promised > PromiseCeiling(giver) + 0.001) return $"{CountryName(giver)} can promise at most a year's income ({PromiseCeiling(giver):F0} gold)";
+        if (t.Promised > PromiseCeiling(giver) + 0.001) return $"{CountryName(giver)} can promise at most what its books leave by the term ({PromiseCeiling(giver):F0} gold)";
         if (t.TributeYears < 0 || t.TributeYears > D.MaxTributeYears) return $"Tribute runs for at most {D.MaxTributeYears} years";
         if (t.Homage && (OverlordOf(t.Beneficiary) == giver || SubjectsOf(giver).Count > 0)) return "Homage is not possible between these two";
         if (t.Homage && t.Provinces.Count == ProvincesOf(giver).Count) return "Cannot take homage and every province";
