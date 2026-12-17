@@ -357,7 +357,8 @@ public sealed partial class Simulation
             var rival = cands[i].C;
             bool able = IsAdult(rival) || Champion(realm, rival) != null;
             if (!able) continue;
-            bool would = heirWeak || rival.Has("ambitious") || Sx.Claims.Exists(x => x.Claimant == rival.Id && x.Realm == realm && x.Pressed && ClaimLive(x));
+            bool would = heirWeak || rival.Has("ambitious") || Sx.Claims.Exists(x => x.Claimant == rival.Id && x.Realm == realm && x.Pressed && ClaimLive(x))
+                         || LineageRight(realm, dead, rival); // Lineage.cs: under lineage an eligible man's right is cause enough
             if (would && (heirClaim - choice.Claims[i] < SR.ContestMargin || choice.Shares[i] >= SR.RivalBacking)) contested = true;
         }
         if (!contested) return;

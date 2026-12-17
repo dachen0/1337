@@ -544,18 +544,18 @@ invented worlds run the same rules.
 
 ### As built: ties (v1 item 1, December 2026)
 
-Behind `ties_enabled` (data/common/defines/07_ties.json; mods `ties_on`, `ties_off`), off by default. Code in
+Behind `realm_ties_enabled` (data/common/defines/07_ties.json; mods `ties_on`, `ties_off`), off by default. Code in
 sim/State/Ties.cs, sim/Systems/Ties.cs, TiesKind.cs, TiesStart.cs; UI in game/src/UI/TiesUi.cs; rows in
 data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what they rest on:
 - **The record.** `Diplomacy.Ties` (`Tie`: subject or a people's province, overlord, grade, payment and good, share,
   interval, end date, arrears, open state, the pair of rulers, courier days, origin and record id). Homage stays as the
   view of the service ties that are not open, so every reader of homage is unchanged; a peace's years of tribute become
   a tribute tie with an end date; `TributesOf` stays empty with ties on. The hordes design's `Tribute` record is not on
-  main: when it lands it should become a `Tie` (decision 3).
+  main: when it lands it should become a `Tie` (decision 3; the mapping is in item 2's notes below).
 - **Reach** uses the messenger's days as the grip counts them, searched to `tie_max_days` (150); beyond, no reach.
   `CourierDays` is the seam for orders and news.
 - **The new ruler.** A tie standing at the start counts as renewed by the present rulers (the start rulers' reigns
-  begin on the start date). "Until he wins a battle" is not built.
+  begin on the start date). "Until he wins a battle" was not built in item 1 (item 2 built it).
 - **Arrears.** Tribute and gifts lapse after a year in arrears (tribute's rule before ties); service stands in
   arrears, as homage did.
 - **Dues in kind and in labour** (allowed by the owner), both ways. With wealth W1 on, a tie in labour is worked for
@@ -583,8 +583,9 @@ data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what the
   year when the ask is worth `tie_min_due`; the player may demand one from the province panel. "Known" is one function,
   `TieKnows` (today the founding's `KnowsOf`, true everywhere), which becomes `Knows(court, province) >=
   KnownGrade.Report` at the known world's next stage.
-- **Not built:** men sent by a tie (no Musters source: a service subject is called as homage is), a subject calling
-  any overlord, the peace term `Tie {grade, due}` beyond homage and years of tribute, lineage (item 2).
+- **Not built in item 1:** men sent by a tie (no Musters source: a service subject is called as homage is), a subject
+  calling any overlord, the peace term `Tie {grade, due}` beyond homage and years of tribute, lineage. Item 2 (below)
+  built the peace term and lineage.
 - **Measured** (December 2026, ties on, main 1051ba3). Four seeds of 100 generated years: due share 10.1% (ok); far
   service 0% (ok); a secure heir's ring kept 62.4% after 20 years (low against 70–100%, 18 rings: tribute lapsing after
   a year's arrears, refusals by distant subjects and wars between the two ends lose them; lineage and the "wins a
@@ -607,8 +608,154 @@ data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what the
   of the plain homage or tribute between the same two (a homage graded tribute or gifts is dropped as a homage); a
   people's record ties the polities the people became and its provinces nobody holds. Dropped: disputed homages,
   records naming no overlord in this world, and the investiture fields (form, insignia received, hostages, depositions,
-  offices, missions, marriages), which wait for the bureaucracy design. Stage-1 Earth has no records file: its ties
-  are its homages and tributes. A `ties` list in diplomacy.json, in `TieSetup` form, still wins over a record.
+  offices, missions, marriages), which wait for the bureaucracy design. Stage-1 Earth had no records file then (item 2
+  gives it one). A `ties` list in diplomacy.json, in `TieSetup` form, still wins over a record.
+
+### As built: ties and lineage (v1 item 2, December 2026)
+
+The switch is now `realm_ties_enabled` (it was `ties_enabled`; a saved mod that sets the old key must be changed, and
+persons' own `ties_enabled` is a different key). Lineage is behind `lineage_enabled` (data/common/defines/08_lineage.json;
+mod `lineage_on`), off by default. Mod `ties_v1` turns item 2's refusal rules and the battle clause off, for paired
+runs. Code: sim/State/TiesLog.cs, sim/Systems/TiesLog.cs, TiesPeace.cs, TiesRefusal.cs; sim/State/Lineage.cs,
+sim/Systems/Lineage.cs, sim/Stats/LineageCollector.cs; `run --ties` prints the log and its read-out, `run --lineage`
+the successions. Tests: sim.tests/TiesLogTests.cs, LineageTests.cs.
+
+- **The log of ended ties** (`TiesState.Ended`, `EndedTie`). Each ended tie keeps its ends (or people), grade, origin,
+  payment, share, the courier days and the payer's strength over the overlord's when the grade was set, the days made
+  and ended, why it ended (`TieEndReason`: war between the ends, lapsed in arrears, not renewed at a death, renewed at
+  a lower grade, refused, renounced, absorbed, its term ran out, an end gone, replaced by another tie), gold paid
+  against gold due over its life, and for service the calls answered and refused with the men sent. A renewal lower
+  closes the record and opens one at the new grade. Strength is noted the first time a month's or a due's own work has
+  reckoned the day's strengths, never by forcing the reckoning (which would fix the day's strengths early and change
+  the game). The read-out `TieOutlookFor(grade, days, strength)` gives, for a cell of grade × courier days (under 25,
+  25–50, 50–100, 100 and more) × strength (under 0.25, 0.25–1, 1 and more), the ties ended and standing, the years
+  expected (years at risk, ended lives and standing ties' ages, over the number ended) and the share of dues paid;
+  below `tie_outlook_min_ended` (5) ended it widens to the grade, then to all ties, and says which pool it used. War
+  motives' stage 2 reads it through `EndedTies`, `TiesEndedSince(overlord, day)`, `TieBroken(why)` (refused, lapsed,
+  not renewed, renounced), `TieStrengthRatio(payer, overlord)`, `TieDueFor(overlord, subject, grade)`,
+  `TiePeaceShare(grade)`, `TieOutlookFor` and `TieOutlookLine`. A game saved before the log has an empty log
+  (`LogFromStart` false), and the check that the log agrees with the counts is skipped for it.
+- **The peace term** `TieTerm(Grade, Share, Years)` on `PeaceTerms.Tie` and `OfferPeaceCmd.Tie` (saved on
+  `PeaceOffer.Tie`, not written when empty). With ties on, service swears homage and is the service tie at the term's
+  share; tribute and gifts are a tie of that grade made by the peace, ending after its years (none: standing). With
+  ties off, service is homage and tribute or gifts are years of tribute at the share of the giver's income. It is
+  costed in `PeaceCost` (service as homage's cost scaled by the sides' sizes, any share above homage's as tribute;
+  tribute and gifts as their years of tribute), described in the offer, and refused by `CannotTieTerm` when the share or the years are out of range, when
+  it repeats the homage or years-of-tribute term, when homage is not possible between the two, or with every province. The AI does not ask for it yet (war motives' stage 2).
+- **Refusal at an opening** (`tie_openings_enabled`, research §9). The overlord's free strength is its strength less
+  what its wars take (in each war its enemies' strength over its own side's, summed, at most all), not a fixed share
+  while at war. A subject weighs its sum at the first due after an opening begins as war motives names it (the
+  overlord at war elsewhere, a protector of the subject at war with it, its throne contested, a minor on it; within
+  `IsOpening`'s window), as well as once a year. A rival's cover (an ally, a guarantor, another overlord, or the
+  overlord's enemy, as min(1, its free strength ÷ the overlord's) × its reach) takes that share off Fear, and a subject
+  that refuses under cover asks the coverer for a tie of gifts (origin `Protection`, Melaka and Moldavia). An overlord
+  busy when refused punishes when it is free, while the refusal is followed (three years; Moscow 1382, Wallachia 1462).
+  The punished row counts refusals of an overlord whose pull at peace (all its strength free, no new-ruler factor)
+  is above 0.5.
+- **The battle clause** (`tie_battle_clause`): a new ruler's N is 1 once he has won a battle in his reign (the winners
+  of each battle are noted, `TiesState.Victories`, from the battle hook in Military.cs).
+- **Stage-1 Earth's ties graded.** The assembler now writes history/records.json for stage-1 Earth as for the globe
+  (one condition in EarthHistory.cs; the regions file stays the globe's), and the south and east sources grade the
+  country ties the research names: Cilician Armenia to the Mamluks (tribute, silver and half of Ayas's customs),
+  Ifat to Ethiopia and Sind (the Soomra) to Delhi (tribute), Badakhshan to the Chagatai (tribute in rubies and lapis),
+  and Komi, Perm and Yugra to Novgorod (tribute in furs), each yearly. Earth's start with ties off hashes as before
+  (`validate` after merging main 2bd82b6: generated DB66B57724C7D1B4, Earth BCF3BBF308F3176B, globe
+  F3DA35FBC610BC86, as main).
+- **Lineage succession** (§4). A realm whose gazetteer entry records `lineage`, `rotation` or `tanistry` (or carries
+  a `lineage` object) takes `SuccessionLaw.Lineage` at a new game with its rule (`Country.Lineage`: descent agnatic,
+  uterine or any; depth; electors; rotation): 47 realms on stage-1 Earth (all tanistry, with no object, so agnatic,
+  three generations, kin) and 360 on the globe (310 lineage, 49 tanistry, 1 rotation; 189 agnatic, 76 any, 46
+  uterine; 194 chosen by kin, 98 by a council, 12 by lords, 7 by an overlord). Off, these realms keep the law the game
+  gave them; the assembler had mapped lineage and rotation to nothing, so 311 globe realms the record calls lineages
+  succeed by a law drawn at random from the law weights (a divergence, now opt-in). Eligible: grown laymen descended from the base
+  ancestor (depth − 1 generations above the dead ruler through the lineage's parents) within depth generations through
+  those who carry the line. Claim: closeness to the dead ruler (son 1.0, brother 0.9, nephew or uncle 0.7, cousin 0.5,
+  further 0.4), up to 0.2 for a man in his prime, 0.05 a standard deviation of ability, and 0.5 for the branch whose
+  turn it is where the crown turns (the next branch after the dead ruler's). The heir is the strongest claim. In
+  succession wars' claims each eligible man's right is the heir's points times his claim over the heir's (not only the
+  first two in a line), and an eligible rival contests without needing ambition of his own. A rising's country from a
+  lineage realm keeps its rule. Not built: who chooses (the electors are recorded, the choice is by claim), a named
+  heir, confinement, the "our turn was taken" grievance, and the untracked eligible men from which an elector could draw
+  a claimant (`eligible` in 20 globe records).
+- **Men sent by a tie: not built.** A service subject called to war joins it with its own armies (homage's call); its
+  calls and the men under its arms are counted on the tie. The design for a Musters source (`ArmySource.Tie`,
+  `SourceId` the tie): when the overlord's muster asks its tied subjects, a service subject sends a contingent of
+  min(its share × its levy pool, what it can raise) under the overlord's command for the realm's service term, paid by
+  the subject, returned at the term's end or the war's, its losses the subject's; refusal is the call refused (the tie
+  ends as refused). It needs the armies module's contingent machinery opened to a source that is a country, not a lord.
+- **H1's `Tribute` becomes a `Tie`** (agent/hordes is not on main; whoever merges second converts). `HordeTribute
+  {Payer, Horde, Amount, Arrears, Since, Collector, Refused, Paid}` maps as: Payer → `Subject`; Horde → `Overlord`;
+  grade `Tribute`, `EveryMonths` 12; Amount → `Share` = Amount ÷ the payer's income at conversion, payment `Coin`
+  (the payer's sum sets it, as H1's does: `TieSubjectSum`); Arrears → `Arrears`; Since → `Since`; Paid → `LifePaid`
+  (and the counts); Refused → the tie ends as `Refused` with a `TieRefusal` for punishment, which is H1's trigger. A
+  Collector (the patent holder) is two ties, not a field: the payer's to the collector and the collector's to the
+  horde at the patent's bid, so the margin is the difference; a new khan's reissue of patents is the renewal at his
+  death. The origin is `Start` for ties standing at conversion.
+- **Saved** (no format change; every field below is written only with ties or lineage on, or as before when null):
+  `Tie.GradeSince`, `StartDays`, `StartStrength`, `LifeDue`, `LifePaid`, `CallsAnswered`, `CallsRefused`, `MenSent`;
+  `TiesState.Ended` (the log), `Victories`, `LogFromStart`; `TieCounts.MadeForProtection`, `OpeningWeighs`,
+  `OpeningRefusals`, `PunishedLater`; `TieRefusal.PullAtPeace`, `Grade`, `Share`; `PeaceOffer.Tie`;
+  `Country.Lineage`. A tie beyond the search keeps a finite mark (`TieBeyondDays`): infinite courier days could not be
+  saved before this item.
+
+**What ties and lineage read and write of others' state**, by step and cadence:
+
+| Step (cadence) | Reads | Writes |
+| --- | --- | --- |
+| New game (once) | gazetteer setups, homages, tributes, records | ties; with lineage, `Country.Succession` and `.Lineage` (before the prehistory, no draws) |
+| A tie's due (its interval; the weighing yearly and at an opening) | treasuries, incomes, strengths (the day's cache), wars and sides, contests, risings, minorities, alliances, guarantees, other ties, courier days | crowns' gold (`Pay`), market stocks (goods bought, sent, sold), bands' grain and labour (W1 `Deliver`, `Labour`), homage (renounced on refusal), trust and grievances, the tie, the log, messages, chronicle |
+| Month (`TiesMonth`) | wars, owners, the day's strength cache if reckoned | ties ended by war or a gone end; strength noted; a war of punishment (`StartWar`); a tie of protection |
+| A death (renewal six months on) | reigns, contests, the sums | the tie's grade or its end; the log |
+| A battle (Military.cs) | the winners | `TiesState.Victories` |
+| A call answered (Diplomacy.cs) | the service tie | its calls and men; on refusal, the tie's end |
+| A peace (Diplomacy.cs) | the term | homage, a tie, or years of tribute |
+| A ruler's death in a lineage realm (Characters.cs, Claims.cs, Succession.cs) | the family, ages, ability, who rules where | nothing of its own: the heir chosen, the line, the claims and the contest rule |
+| A revolt (RealmConflict.cs) | the crown's lineage rule | the new country's rule |
+
+**Measured** (December 2026, merged with main 2bd82b6; every run with `--check` clean; with ties and lineage off
+the start hashes and main's reference runs are unchanged: 25 years seed 4 36771EAD4C30F13D, 100 years seed 1
+677875F21637960D, Earth 12 years seed 2 ED9518C7A1DC69A0, globe 5 years seed 1 AE3704552E728C80).
+- **Refusal at openings, paired with item 1's rules** (`ties_v1`), 60 generated years: seed 1, 71 ties made against
+  49, 21 refused against 0, 10 punished by war (7 of them later, when the overlord was free), 11 ties of protection;
+  the punished row 10 of 15 refusals (67%) against no sample. Seed 2: 75 against 50, 18 refused against 4, 8
+  punished, the row 2 of 8 (25%) against none. 100 years seed 1: 37 weighings at an opening, 10 refused there; the row
+  11 of 17 (65%). The row now has a sample, in the band on seed 1 and below it on seed 2; Earth 20 years 5 of 15 (33%),
+  Earth 45 years 9 of 29 (31%): overlords there are more often busy for longer than three years. Not tuned.
+- **The log** (100 generated years, seed 1): gifts lived 6.1 years and paid 94% of their dues, tribute 1.6 years and
+  82%, service 7.2 years and 65%; service ends mostly absorbed (23) or refused (18, calls included); 17 calls answered,
+  6 refused. Tribute ties are short because peace-term tribute is refused at the next opening or replaced by a new
+  peace. On the globe in 5 years, 310 ties ended: 94 tribute ties renewed lower at deaths and 117 refused.
+- **Rings after a death** (`run --ties`; the harness rows are below): 100 generated years seed 1, secure 58.1% kept (14
+  rings), contested 0% (1); Earth 45 years with ties, secure 41.9% (24), contested 1 ring; Earth 45 years with ties
+  and lineage, secure 32.1% (18), contested 25.5% (5). Lineage gives the contested row a sample on Earth (5 rings, in
+  the 20–60% band); the secure row stays below 70–100%: subjects refuse at openings and tribute lapses after a year in
+  arrears, and the battle clause does not change that (its N factor is one input to pull, and a new ruler's ties were
+  renewed at 1 already when half his people renewed). The harness, four seeds of 100 generated years: with item 2,
+  `ties.punished` 52.4% (ok; no sample under item 1's rules), `ties.after_founder_secure` 49.0% (14 rings) against
+  57.9% (15) under item 1's rules, `ties.after_founder` 33.3% (one ring in the note) against 66.7%, `ties.due_share`
+  8.1% against 10.0%. Refusal at openings costs rings: a secure heir keeps less, because his subjects now weigh at
+  every opening in his reign; the row stays low for the reasons item 1 gave, and lineage does not reach the generated
+  world.
+- **Lineage.** Stage-1 Earth, 45 years with ties: 47 realms at the start (73 with the risings' countries that took the
+  rule), 106 successions, 70 chosen in the lineage, 29 by nearest kin (no eligible grown man), 3 contested (5% of the
+  59 in realms with lords, against 50–90%), mean reign 14.8 years (against 5–12). Globe, 5 years: 360 realms at the
+  start, 6 of 44 successions with lords contested (14%), mean reign 17.5 years. Diagnosed, not tuned: (1) the courts
+  are thin: a month after an accession no other eligible man is living in 58 of 102 successions on Earth (36 of 57
+  with lords), because generated houses have few grown men within three generations and the untracked eligible
+  (design §4) are not built; (2) where there are rivals, succession wars' contest rule decides, and it gives the heir
+  crowned that day "crowned and anointed" (+25) while the lords lean by claim: a rival's right (40 × his claim over the
+  heir's) is never within the 20-point margin, so only a rival backed by 15% of the realm contests, and a lineage's
+  branches are not voters (the `kin` electors of §4); (3) half the lineage realms have no lords, and contests open only
+  where there are. Reigns are long for the same reasons. The next steps are the electors as voters and the untracked
+  eligible men, not a constant.
+- **Globe, 5 years** with ties: 1,186 ties made (1,029 on peoples), 973 standing, 33 weighings at an opening, 16 refused
+  there, 19 ties of protection; with wealth bands on as well (main's grain fix in): clean, 7,059 gold of grain from the
+  bands; but peoples' tribute ties churn: 1,877 made on peoples and 1,177 refused in five years, against 1,029 and about
+  100 with bands off. The same churn is there with item 1's rules (1,786 made, 1,068 refused), so it is item 1's ties
+  on peoples meeting the bands, not item 2; a people's due and income both scale with its output, so the refusals come
+  from the pull falling within the year (the people's men or the court's free strength under bands), not yet traced.
+- **Money**, 30 generated years with ties and bands: made from nothing 0, paid to no one 0, largest residual 2e-9 gold
+  in a year.
 
 ## Polity kinds in the south and east gazetteers
 

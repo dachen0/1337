@@ -2,7 +2,7 @@ namespace Sim.State;
 
 // Ties between rulers (docs/design/orders.md §1, v1 item 1; sim/Systems/Ties*.cs). Not the persons' ties
 // (State/Persons.cs TieRecord, between persons): these are a realm's obligations to another realm, or a people's to a
-// realm. Saved only while ties_enabled is on (DiplomacyState.Ties is null otherwise).
+// realm. Saved only while realm_ties_enabled is on (DiplomacyState.Ties is null otherwise).
 
 /// <summary>What a tie obliges (never renumber).</summary>
 public enum TieGrade : byte
@@ -55,6 +55,8 @@ public enum TieOrigin : byte
     Demand = 3,
     /// <summary>Homage sworn by any other path (SwearHomage).</summary>
     Homage = 4,
+    /// <summary>A subject that refused its overlord under a rival's cover sought that rival's protection (TiesRefusal.cs).</summary>
+    Protection = 5,
 }
 
 /// <summary>
@@ -105,6 +107,15 @@ public sealed class Tie
     public string? Record;
     /// <summary>The paths the last payment took.</summary>
     public TiePaidBy LastPaidBy;
+
+    // The log's record of the present grade (TiesLog.cs): when it began, the courier days and the payer's strength over
+    // the overlord's then, gold due and paid since, and for service the calls answered and refused and the men sent.
+    /// <summary>The day the present grade began (made, or renewed lower); -1 in a save from before the log (then <see cref="Since"/>).</summary>
+    public int GradeSince = -1;
+    public double StartDays = -1, StartStrength = -1;
+    public double LifeDue, LifePaid;
+    public int CallsAnswered, CallsRefused;
+    public double MenSent;
 }
 
 /// <summary>Counts since the start (statistics, the plausibility rows and the CLI report).</summary>
@@ -114,6 +125,11 @@ public sealed class TieCounts
     /// <summary>Ties ended because their two ends were at war with each other.</summary>
     public int BrokenByWar;
     public int MadeByPeace, MadeByRebels, MadeOnPeoples;
+    /// <summary>Ties of gifts a refusing subject made with the rival whose cover it refused under (TiesRefusal.cs).</summary>
+    public int MadeForProtection;
+    /// <summary>Weighings opened by an opening against the overlord rather than the year's (TiesRefusal.cs), and the
+    /// refusals they ended in; punitive wars declared after the refusal, when the overlord was free.</summary>
+    public int OpeningWeighs, OpeningRefusals, PunishedLater;
     /// <summary>Gold paid in coin, the value sent in market goods (at the payer's prices), counter-gifts given back.</summary>
     public double PaidCoin, PaidGoods, Returned;
     /// <summary>With wealth W1 on: the value of grain delivered from the payers' bands (at their grain price) and of the
@@ -146,6 +162,12 @@ public sealed class TiesState
     public List<TieRefusal> Refusals = new();
     /// <summary>Refusals followed to their end: punished by a war within 3 years, or not.</summary>
     public int RefusalsPunished, RefusalsCounted;
+    /// <summary>The log of ended ties (and grades renewed lower), in the order they ended (TiesLog.cs).</summary>
+    public List<EndedTie> Ended = new();
+    /// <summary>The day each country last won a battle (TiesRefusal.cs: a new ruler who has won one has his full pull).</summary>
+    public Dictionary<int, int> Victories = new();
+    /// <summary>The log holds every tie ended since the start (false in a save from before the log).</summary>
+    public bool LogFromStart;
 }
 
 /// <summary>A refusal being followed (the punished row): a war by the overlord on the subject within three years.</summary>
@@ -153,4 +175,10 @@ public sealed class TieRefusal
 {
     public int Day, Overlord, Subject;
     public double Pull;
+    /// <summary>The overlord's pull at peace (all its strength free, no new-ruler or contest factor; the punished row's
+    /// measure); -1 in a save from before (then <see cref="Pull"/>).</summary>
+    public double PullAtPeace = -1;
+    /// <summary>The grade and share refused (what a punitive war would restore).</summary>
+    public TieGrade Grade;
+    public double Share;
 }

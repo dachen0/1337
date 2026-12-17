@@ -1,5 +1,5 @@
 {
   "name": "Ties off",
   "version": "1.0",
-  "description": "Turns off ties between rulers (ties_enabled false): homage and tribute as before (Relations.cs); every game runs exactly as before the system."
+  "description": "Turns off ties between rulers (realm_ties_enabled false): homage and tribute as before (Relations.cs); every game runs exactly as before the system."
 }

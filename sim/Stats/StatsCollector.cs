@@ -270,6 +270,7 @@ public static class StatsCollectors
         new FamilyCollector(), // family (Family.cs)
         new SuccessionCollector(),
         new TiesCollector(), // ties between rulers (Ties.cs)
+        new LineageCollector(), // lineage succession (Lineage.cs)
         new PerformanceCollector(),
     };
 }

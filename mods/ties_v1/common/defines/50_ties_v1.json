@@ -1,0 +1,5 @@
+// With ties_on: refusal and the new-ruler rule as in v1 item 1 (sim/Systems/TiesRefusal.cs off). For paired runs.
+{
+  "tie_openings_enabled": false,
+  "tie_battle_clause": false
+}

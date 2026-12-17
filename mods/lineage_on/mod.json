@@ -1,0 +1,5 @@
+{
+  "name": "Lineage on",
+  "version": "1.0",
+  "description": "Turns on lineage succession (lineage_enabled true; sim/Systems/Lineage.cs; docs/design/orders.md §4): realms the gazetteers record as succeeding by lineage, rotation or tanistry choose among the grown men of the lineage, and a rival with a right and a near claim contests."
+}

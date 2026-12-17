@@ -158,13 +158,13 @@ public static class TiesUi
                              $"\nSince {new Date(t.Since).Year} ({t.Origin}{(t.Record != null ? ", " + t.Record : "")}){(t.Renewed >= 0 ? $"; renewed {new Date(t.Renewed).Year}" : "")}";
                 grid.AddChild(Ui.Text(sim.TieSubjectName(t), 0, t.Open ? Ui.Dim : null, tip));
                 grid.AddChild(Ui.Text($"{Simulation.GradeName(t.Grade)}{(t.Payment != TiePayment.Coin ? ", " + Simulation.TiePaymentName(t) : "")}", 0, Ui.Dim, tip));
-                grid.AddChild(Ui.Text($"{Ui.F(sim.TieDueNow(t), 1)}/y  P {Ui.F(s.Pull, 2)}  {(double.IsFinite(t.Days) ? Ui.F(t.Days, 0) + "d" : "far")}", 0, s.Keeps ? null : Ui.Bad, tip));
+                grid.AddChild(Ui.Text($"{Ui.F(sim.TieDueNow(t), 1)}/y  P {Ui.F(s.Pull, 2)}  {(sim.TieInReach(t.Days) ? Ui.F(t.Days, 0) + "d" : "far")}", 0, s.Keeps ? null : Ui.Bad, tip));
             }
             body.AddChild(grid);
         }
     }
 
-    static string Days(double d) => double.IsFinite(d) ? $"{Ui.F(d, 0)} courier days" : "beyond a courier's reach";
+    static string Days(double d) => d >= 0 && d < Simulation.TieBeyondDays ? $"{Ui.F(d, 0)} courier days" : "beyond a courier's reach";
 
     static string Every(int months) => months == 1 ? "month" : months == 12 ? "year" : months % 12 == 0 ? $"{months / 12} years" : $"{months} months";
 

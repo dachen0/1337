@@ -887,6 +887,10 @@ public sealed partial class Simulation
                 h = FirstOf(Line(ruler, false, x => CanInherit(x, countryId, false)));
                 if (h != null) return (h, HowKin);
                 break;
+            case SuccessionLaw.Lineage: // Lineage.cs: the eligible man of the lineage with the strongest claim
+                h = LineageHeir(countryId, ruler);
+                if (h != null) return (h, "Chosen in the lineage");
+                break;
             default:
                 h = FirstOf(Line(ruler, false, x => CanInherit(x, countryId, false)));
                 if (h != null) return (h, "Primogeniture");
@@ -915,6 +919,7 @@ public sealed partial class Simulation
             if (e != null) result.Add(e);
             return result;
         }
+        if (law == SuccessionLaw.Lineage) { foreach (var (c, _) in LineageCandidates(countryId, ruler, count)) result.Add(c); return result; } // Lineage.cs
         bool agnatic = law == SuccessionLaw.Agnatic;
         foreach (var c in Line(ruler, agnatic, x => CanInherit(x, countryId, agnatic)))
         {

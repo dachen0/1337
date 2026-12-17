@@ -1,0 +1,4 @@
+// Lineage succession (sim/Systems/Lineage.cs; docs/design/orders.md §4): on here.
+{
+  "lineage_enabled": true
+}

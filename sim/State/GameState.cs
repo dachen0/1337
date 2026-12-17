@@ -176,6 +176,9 @@ public sealed class Country
     /// <summary>Character id of the ruler, or -1.</summary>
     public int Ruler = -1;
     public SuccessionLaw Succession;
+    /// <summary>The rule of a lineage realm (SuccessionLaw.Lineage, sim/Systems/Lineage.cs); null otherwise, and then not saved.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public LineageRule? Lineage;
     /// <summary>True while the ruler is a minor: a regent (or a council) governs.</summary>
     public bool Minority;
     /// <summary>Character governing for a minor ruler, or -1 (a regency council).</summary>
@@ -318,5 +321,8 @@ public sealed class PeaceOffer
     /// <summary>Gold the giver promises to pay at the term (court step 4; 0 when promises are off, and then not saved).</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double Promised;
+    /// <summary>A graded tie the giver takes on (ties, TiesPeace.cs; null when none, and then not saved).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public TieTerm? Tie;
     public int Day;
 }

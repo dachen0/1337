@@ -106,7 +106,8 @@
         "Chronicle",
         "Money",
         "Persons",
-        "Realm"
+        "Realm",
+        "Ties"
       ],
       "Reads": [
         "(shared)",
@@ -122,7 +123,8 @@
         "Realm",
         "Sea",
         "Structures",
-        "Technique"
+        "Technique",
+        "Ties"
       ],
       "Triggers": [
         "Kill"
@@ -235,6 +237,7 @@
         "Climate",
         "Diplomacy",
         "Finance",
+        "Lineage",
         "Markets",
         "Money",
         "Persons",
@@ -274,6 +277,7 @@
         "Succession",
         "Technique",
         "Ties",
+        "TiesLog",
         "Wealth"
       ],
       "Reads": [
@@ -291,6 +295,7 @@
         "Family",
         "Finance",
         "Frontiers",
+        "Lineage",
         "Markets",
         "Money",
         "Persons",
@@ -302,6 +307,7 @@
         "Succession",
         "Technique",
         "Ties",
+        "TiesLog",
         "Wages",
         "Wealth"
       ],
@@ -799,6 +805,7 @@
         "Money",
         "Realm",
         "Ties",
+        "TiesLog",
         "Wealth"
       ],
       "Reads": [
@@ -828,7 +835,8 @@
       ],
       "Triggers": [
         "AbsorbSubject",
-        "AnswerCall"
+        "AnswerCall",
+        "TiePunish"
       ],
       "Streams": [
         "GameState.Rng"
@@ -895,6 +903,7 @@
         "Diplomacy",
         "Finance",
         "KnownWorld",
+        "Lineage",
         "Markets",
         "Money",
         "Realm",
@@ -1075,6 +1084,7 @@
         "Realm",
         "Sea",
         "Ties",
+        "TiesLog",
         "Wages",
         "Wealth"
       ],
@@ -1105,6 +1115,7 @@
         "Succession",
         "Technique",
         "Ties",
+        "TiesLog",
         "Wages",
         "Wealth"
       ],
@@ -1242,6 +1253,7 @@
         "Chronicle",
         "Diplomacy",
         "Disease",
+        "Lineage",
         "Persons",
         "Realm",
         "Succession",
@@ -1433,6 +1445,7 @@
         "Court",
         "Diplomacy",
         "Finance",
+        "Lineage",
         "Markets",
         "Money",
         "Production",
@@ -1443,6 +1456,7 @@
         "Succession",
         "Technique",
         "Ties",
+        "TiesLog",
         "Wages",
         "Wealth"
       ],
@@ -1473,6 +1487,7 @@
         "Diplomacy",
         "Family",
         "Finance",
+        "Lineage",
         "Markets",
         "Money",
         "Production",
@@ -1507,6 +1522,7 @@
         "Realm",
         "Succession",
         "Ties",
+        "TiesLog",
         "Wealth"
       ],
       "Reads": [
@@ -1521,6 +1537,7 @@
         "Diplomacy",
         "Family",
         "Finance",
+        "Lineage",
         "Markets",
         "Money",
         "Production",
@@ -1741,6 +1758,7 @@
         "Chronicle",
         "Diplomacy",
         "Finance",
+        "Lineage",
         "Markets",
         "Money",
         "Realm",
@@ -1826,6 +1844,7 @@
         "Money",
         "Realm",
         "Ties",
+        "TiesLog",
         "Wealth"
       ],
       "Reads": [
@@ -1863,7 +1882,8 @@
         "Diplomacy",
         "Money",
         "Realm",
-        "Ties"
+        "Ties",
+        "TiesLog"
       ],
       "Reads": [
         "(shared)",
@@ -2162,10 +2182,10 @@
       "construction \u003C succession: Chronicle",
       "diplomacy \u003C ai: (shared), Armies, Business, Characters, Chronicle, Court, Diplomacy, Finance, Money, Realm, Sea, Ties, Wealth",
       "diplomacy \u003C armies_monthly: (shared), Armies, Business, Characters, Chronicle, Money, Realm",
-      "diplomacy \u003C armies: (shared), Chronicle, Money, Realm",
+      "diplomacy \u003C armies: (shared), Armies, Chronicle, Money, Realm",
       "diplomacy \u003C business: Business, Money, Realm",
       "diplomacy \u003C RemoveDeadArmies: (shared)",
-      "diplomacy \u003C succession: Business, Chronicle, Money, Realm",
+      "diplomacy \u003C succession: Business, Chronicle, Money, Realm, Succession",
       "diplomacy \u003C war_stakes: Money, Realm, Sea",
       "disease \u003C ai: (shared), Armies, Characters, Chronicle, Disease, Money, Realm, Wages, Wealth",
       "disease \u003C armies_monthly: (shared), Armies, Characters, Chronicle, Money, Realm",
@@ -2733,14 +2753,14 @@
       "construction \u003C succession: Chronicle",
       "diplomacy \u003C ai: (shared), Armies, Business, Characters, Chronicle, Court, Diplomacy, Finance, Money, Realm, Sea, Ties, Wealth",
       "diplomacy \u003C armies_monthly: (shared), Armies, Business, Characters, Chronicle, Money, Realm",
-      "diplomacy \u003C armies: (shared), Chronicle, Money, Realm",
+      "diplomacy \u003C armies: (shared), Armies, Chronicle, Money, Realm",
       "diplomacy \u003C business: Business, Money, Realm",
       "diplomacy \u003C chronicle: (shared), Chronicle, Realm",
       "diplomacy \u003C family: (shared), Realm",
       "diplomacy \u003C prune_characters: (shared), Characters",
       "diplomacy \u003C RemoveDeadArmies: (shared)",
       "diplomacy \u003C structures: Money, Realm, Structures",
-      "diplomacy \u003C succession: Business, Chronicle, Money, Realm",
+      "diplomacy \u003C succession: Business, Chronicle, Money, Realm, Succession",
       "diplomacy \u003C war_stakes: Money, Realm, Sea",
       "diplomacy \u003C YearlyPopulation: (shared), Realm",
       "disease \u003C ai: (shared), Armies, Characters, Chronicle, Disease, Money, Realm, Wages, Wealth",

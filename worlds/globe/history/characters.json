@@ -8249,11 +8249,63 @@
     }
   },
   "countries": {
+    "AAN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "ancestor": "the first Tui A\u0027ana in tradition",
+        "depth": 3,
+        "electors": "council",
+        "council": [
+          "the orators of Leulumoega (Tumua)"
+        ]
+      }
+    },
     "ACH": {
       "ruler": "ach_ruler",
       "succession": "male_preference",
       "generated_court": true,
       "regnal": 1
+    },
+    "ACL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "ACT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "ACU": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "ADL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "electors": "kin"
+      }
     },
     "AFA": {
       "ruler": "afa_ruler",
@@ -8264,7 +8316,45 @@
     "AHM": {
       "ruler": "ahm_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Sukaphaa (d. 1268)",
+        "depth": 3,
+        "electors": "council",
+        "council": [
+          "Burhagohain",
+          "Borgohain"
+        ],
+        "houses": [
+          "Sukaphaa\u0027s line"
+        ],
+        "confined": false
+      }
+    },
+    "ALA": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "ALP": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "ALW": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "ANG": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
     },
     "ANH": {
       "ruler": "anh_ruler",
@@ -8300,7 +8390,14 @@
     "ARK": {
       "ruler": "ark_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "lords",
+        "eligible": 3
+      }
     },
     "ARM": {
       "ruler": "arm_ruler",
@@ -8314,6 +8411,15 @@
       "generated_court": true,
       "regnal": 1
     },
+    "ARU": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
+    },
     "ARZ": {
       "ruler": "arz_ruler",
       "succession": "agnatic",
@@ -8323,13 +8429,27 @@
     "ASH": {
       "ruler": "ash_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "designation"
     },
     "ATH": {
       "ruler": "ath_ruler",
       "succession": "male_preference",
       "generated_court": true,
       "regnal": 2
+    },
+    "ATU": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "ancestor": "the first Tui Atua in tradition",
+        "depth": 3,
+        "electors": "council",
+        "council": [
+          "the orators of Lufilufi (Tumua)"
+        ]
+      }
     },
     "AUS": {
       "ruler": "aus_ruler",
@@ -8348,12 +8468,54 @@
       "ruler": "ayd_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
+    },
+    "AYR": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "AZC": {
       "ruler": "azc_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Xiuhtlatonac",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "AZT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "BAC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the bobato"
+        ]
+      }
     },
     "BAD": {
       "ruler": "bad_ruler",
@@ -8398,20 +8560,75 @@
         "Henry": 15
       }
     },
+    "BCT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "BGL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Vyaghradeva (traditional founder)",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
+    "BLI": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "electors": "overlord"
+      }
+    },
     "BLN": {
       "ruler": "bln_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Warmadewa",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "BNE": {
       "ruler": "bne_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "ancestor": "To Manurung ri Matajang",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the ade\u0027 pitu (seven settlement lords)"
+        ]
+      }
     },
     "BNN": {
       "ruler": "bnn_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Eweka I",
+        "electors": "council",
+        "council": [
+          "the Uzama (seven hereditary chiefs who install the oba)"
+        ]
+      }
     },
     "BOH": {
       "ruler": "boh_ruler",
@@ -8424,6 +8641,14 @@
         "Vladislaus": 2,
         "Rudolph": 1,
         "Henry": 1
+      }
+    },
+    "BON": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
       }
     },
     "BOS": {
@@ -8468,7 +8693,9 @@
       "ruler": "brew_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "BRG": {
       "ruler": "brg_ruler",
@@ -8476,11 +8703,39 @@
       "generated_court": true,
       "regnal": 6
     },
+    "BRI": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council"
+      }
+    },
+    "BRK": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "BRN": {
       "ruler": "brn_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
+    },
+    "BRS": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
     },
     "BRT": {
       "ruler": "brt_ruler",
@@ -8500,11 +8755,57 @@
       "generated_court": true,
       "regnal": 1
     },
+    "BSH": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "the Bushahr royal house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
     "BST": {
       "ruler": "bst_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
+    },
+    "BTC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
+    },
+    "BTG": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
+    },
+    "BTM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
+    },
+    "BTU": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "BUL": {
       "ruler": "bul_ruler",
@@ -8563,16 +8864,115 @@
         "Berengaria": 1
       }
     },
+    "CDL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "the Chandela royal house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
+    "CEM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "CGR": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "electors": "council",
+        "council": [
+          "the heads of the Great House compound",
+          "the village heads along the canal"
+        ]
+      }
+    },
     "CHA": {
       "ruler": "cha_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Du\u0027a, of Chagatai\u0027s line",
+        "depth": 3,
+        "electors": "lords",
+        "houses": [
+          "line of Du\u0027a",
+          "Ali Sultan\u0027s line (\u00D6gedeid pretender)"
+        ]
+      }
+    },
+    "CHC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CHL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "CHM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CHN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "CHO": {
       "ruler": "cho_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "CHT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "CHU": {
       "ruler": "chu_ruler",
@@ -8580,11 +8980,43 @@
       "generated_court": true,
       "regnal": 1
     },
+    "CHY": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "CHZ": {
       "ruler": "chz_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
+    },
+    "CIR": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "CJM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CLC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "CLE": {
       "ruler": "cle_ruler",
@@ -8592,27 +9024,410 @@
       "generated_court": true,
       "regnal": 9
     },
+    "CLG": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin",
+        "houses": [
+          "Hanansaya",
+          "Urinsaya"
+        ]
+      }
+    },
+    "CLL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 3,
+        "electors": "council",
+        "council": [
+          "the Tolteca-Chichimeca lords",
+          "the priesthood of Quetzalcoatl"
+        ]
+      }
+    },
+    "CLM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CLN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CLP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "CLQ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CLS": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "electors": "kin"
+      }
+    },
+    "CMB": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Sahila Varman",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
     "CMP": {
       "ruler": "cmp_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "ancestor": "the royal clans of the Areca and the Coconut",
+        "depth": 2,
+        "electors": "lords",
+        "houses": [
+          "Areca clan (Kramukavamsa)",
+          "Coconut clan (Narikelavamsa)"
+        ],
+        "heir": "Ch\u1EBF M\u1ED7",
+        "eligible": 4
+      }
+    },
+    "CMR": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Taycanamo",
+        "depth": 2,
+        "electors": "kin",
+        "houses": [
+          "the Chim\u00FA kings of Chan Chan"
+        ]
+      }
+    },
+    "CNA": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
+    },
+    "CNC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "CND": {
       "ruler": "cnd_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
+    },
+    "CNH": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "CNK": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin",
+        "houses": [
+          "Hanan Chanka",
+          "Hurin Chanka"
+        ]
+      }
+    },
+    "CNR": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "COA": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "COI": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "CON": {
       "ruler": "con_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "COZ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CPN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the Chiapanec lords"
+        ]
+      }
+    },
+    "CPT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CQT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CRB": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CRG": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CRK": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CRQ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CSB": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CSG": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "electors": "kin"
+      }
+    },
+    "CSM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "CSP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
+    },
+    "CTH": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "CTN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "CTX": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "CUA": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "CUI": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "CUL": {
       "ruler": "cul_ruler",
       "generated_court": true,
-      "regnal": 2
+      "regnal": 2,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Nauhyotl",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "CUZ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the Pipil lords"
+        ]
+      }
     },
     "CYP": {
       "ruler": "cyp_ruler",
@@ -8629,13 +9444,22 @@
     "DAI": {
       "ruler": "dai_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "designation"
     },
     "DAU": {
       "ruler": "dau_ruler",
       "succession": "male_preference",
       "generated_court": true,
       "regnal": 2
+    },
+    "DAW": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "electors": "kin"
+      }
     },
     "DEL": {
       "ruler": "del_ruler",
@@ -8667,6 +9491,15 @@
       "generated_court": true,
       "regnal": 1
     },
+    "DMP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "DRP": {
       "ruler": "drp_ruler",
       "succession": "elective",
@@ -8677,19 +9510,28 @@
       "ruler": "dsm_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "EBR": {
       "ruler": "ebr_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "EIC": {
       "ruler": "eic_ruler",
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
+    },
+    "ELY": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "ENG": {
       "ruler": "eng_ruler",
@@ -8715,13 +9557,32 @@
       "ruler": "ere_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "ESC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "ETH": {
       "ruler": "eth_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
+    },
+    "ETW": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
     },
     "FER": {
       "ruler": "fer_ruler",
@@ -8733,13 +9594,24 @@
       "ruler": "ferw_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "FLA": {
       "ruler": "fla_ruler",
       "succession": "male_preference",
       "generated_court": true,
       "regnal": 1
+    },
+    "FNS": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
     },
     "FOR": {
       "ruler": "for_ruler",
@@ -8770,7 +9642,13 @@
       "ruler": "fri_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
+    },
+    "FUE": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "FUL": {
       "ruler": "ful_ruler",
@@ -8784,6 +9662,11 @@
       "generated_court": true,
       "regnal": 2
     },
+    "GCA": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "GEL": {
       "ruler": "gel_ruler",
       "succession": "male_preference",
@@ -8794,13 +9677,23 @@
       "ruler": "gen_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     },
     "GEO": {
       "ruler": "geo_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 5
+    },
+    "GNE": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "GOH": {
       "ruler": "goh_ruler",
@@ -8811,13 +9704,41 @@
     "GOL": {
       "ruler": "gol_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Jochi, through Batu",
+        "depth": 3,
+        "electors": "lords",
+        "houses": [
+          "Batuids"
+        ]
+      }
+    },
+    "GOM": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "GOR": {
       "ruler": "gor_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 4
+    },
+    "GOW": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "ancestor": "Tumanurung",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the Bate Salapang (nine standards)"
+        ]
+      }
     },
     "GRA": {
       "ruler": "gra_ruler",
@@ -8829,12 +9750,49 @@
       "ruler": "grm_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
+    },
+    "GRW": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Kanak Pal (traditional founder)",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
     },
     "GRY": {
       "ruler": "gry_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "King Chungnyeol (r. 1274-1308), the first king to marry a Yuan princess",
+        "depth": 3,
+        "electors": "overlord",
+        "council": [],
+        "houses": [
+          "Chungsuk\u0027s line (Wang Do and his sons)",
+          "the King of Shen\u0027s line (Wang Go, grandson of Chungnyeol through Wang Ja)"
+        ],
+        "heir": "Wang Jeong (Chunghye), king 1330-32, deposed by the Yuan",
+        "eligible": 3,
+        "confined": false
+      }
+    },
+    "GTV": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "GVA": {
       "ruler": "gva_ruler",
@@ -8842,11 +9800,32 @@
       "generated_court": true,
       "regnal": 3
     },
+    "GWE": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "not recorded; river and village headmen",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
+    "HAD": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "electors": "overlord"
+      }
+    },
     "HAF": {
       "ruler": "haf_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 2
+      "regnal": 2,
+      "recorded": "ottoman"
     },
     "HAI": {
       "ruler": "hai_ruler",
@@ -8857,13 +9836,38 @@
     "HAN": {
       "ruler": "han_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "ancestor": "Wareru",
+        "depth": 2,
+        "electors": "lords",
+        "houses": [
+          "Hkun Law\u0027s line",
+          "Saw O and Saw Zein\u0027s line"
+        ],
+        "heir": "Binnya U",
+        "eligible": 3
+      }
     },
     "HBS": {
       "ruler": "hbs_ruler",
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
+    },
+    "HDA": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Rao Deva Hada",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
     },
     "HEN": {
       "ruler": "hen_ruler",
@@ -8877,11 +9881,34 @@
       "generated_court": true,
       "regnal": 2
     },
+    "HGY": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "HIE": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "HIL": {
       "ruler": "hil_ruler",
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
+    },
+    "HJP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "HKZ": {
       "ruler": "hkz_ruler",
@@ -8895,11 +9922,29 @@
       "generated_court": true,
       "regnal": 3
     },
+    "HLW": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
+    },
+    "HMC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "HMD": {
       "ruler": "hmd_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "HNW": {
       "ruler": "hnw_ruler",
@@ -8907,17 +9952,62 @@
       "generated_court": true,
       "regnal": 1
     },
+    "HNZ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "HOY": {
       "ruler": "hoy_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 3
     },
+    "HRC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "HRM": {
       "ruler": "hrm_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 2
+    },
+    "HSP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "HSW": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "HUM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "HUN": {
       "ruler": "hun_ruler",
@@ -8937,11 +10027,72 @@
         "Otto": 1
       }
     },
+    "HUX": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "HVC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "HWI": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
+    },
+    "HXP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "HYL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "HZR": {
       "ruler": "hzr_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 2
+    },
+    "ICA": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "IFA": {
       "ruler": "ifa_ruler",
@@ -8949,23 +10100,85 @@
       "generated_court": true,
       "regnal": 1
     },
+    "IFE": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Oduduwa",
+        "electors": "council",
+        "council": [
+          "the town chiefs of Ife"
+        ]
+      }
+    },
+    "IJB": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "electors": "council"
+      }
+    },
     "INC": {
       "ruler": "inc_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "INJ": {
       "ruler": "inj_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
+    },
+    "IRC": {
+      "generated_court": false,
+      "recorded": "rotation",
+      "lineage": {
+        "descent": "uterine",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the caciques of G\u00E1meza, Busbanz\u00E1, Pesca and Toca"
+        ],
+        "houses": [
+          "Tobac\u00E1",
+          "Firavitoba"
+        ],
+        "turn": "Tobac\u00E1"
+      }
+    },
+    "IRN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
     },
     "ISL": {
       "ruler": "isl_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "IZC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
     },
     "JAF": {
       "ruler": "jaf_ruler",
@@ -8973,11 +10186,25 @@
       "generated_court": true,
       "regnal": 1
     },
+    "JAI": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the bobato"
+        ]
+      }
+    },
     "JAL": {
       "ruler": "jal_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "JAW": {
       "ruler": "jaw_ruler",
@@ -8985,11 +10212,56 @@
       "generated_court": true,
       "regnal": 1
     },
+    "JLM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "not recorded; village and clan elders",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
+    "JLT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "JNG": {
       "ruler": "jng_ruler",
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
+    },
+    "JNT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "ancestor": "the Sutnga royal clan",
+        "depth": 3,
+        "electors": "council",
+        "council": [
+          "the dolois"
+        ],
+        "houses": [],
+        "confined": false
+      }
+    },
+    "JRG": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "JUL": {
       "ruler": "jul_ruler",
@@ -9007,22 +10279,127 @@
       "ruler": "kar_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
+    },
+    "KCD": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
+    },
+    "KCW": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Dulha Rai (traditional founder)",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
+    "KED": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
+    },
+    "KEL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
+    },
+    "KHC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "(the Khichi Chauhan founder)",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
+    "KHK": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "KHL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Bir Chand",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
     },
     "KHM": {
       "ruler": "khm_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "ancestor": "the Angkor royal lineages",
+        "depth": 3,
+        "electors": "lords",
+        "eligible": 5
+      }
     },
     "KHS": {
       "ruler": "khs_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "ancestor": "the Khasa Malla royal house (Nagaraja\u0027s line)",
+        "depth": 3,
+        "electors": "lords",
+        "houses": [
+          "Ya-rtse line",
+          "Purang line"
+        ],
+        "confined": false
+      }
     },
     "KIC": {
       "ruler": "kic_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Balam Kitze\u0027",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [
+          "Kaweq",
+          "Nijaib\u0027",
+          "Ajaw K\u0027iche\u0027",
+          "Saqik"
+        ]
+      }
     },
     "KIE": {
       "ruler": "kie_ruler",
@@ -9033,12 +10410,95 @@
     "KIL": {
       "ruler": "kil_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "al-Hasan ibn Talut (sultan c. 1277-94)",
+        "depth": 2,
+        "electors": "kin",
+        "houses": [
+          "the sons of Sulayman ibn al-Hasan",
+          "the sons of Dawud"
+        ],
+        "eligible": 3
+      }
+    },
+    "KLE": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "KLT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "ancestor": "the Kolathiri mother-house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [
+          "Chirakkal",
+          "Udayamangalam",
+          "Palli",
+          "Thekkelamkur",
+          "Vadakkelamkur"
+        ],
+        "confined": false
+      }
+    },
+    "KMI": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "KMN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Som Chand (traditional founder)",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
+    "KMP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "KNA": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "KNG": {
       "ruler": "kng_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "the Katoch royal house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
     },
     "KNI": {
       "ruler": "kni_ruler",
@@ -9050,7 +10510,9 @@
       "ruler": "knm_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "KOL": {
       "ruler": "kol_ruler",
@@ -9064,11 +10526,35 @@
       "generated_court": true,
       "regnal": 1
     },
+    "KRB": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "ancestor": "the Kurumbranad mother-house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
     "KRF": {
       "ruler": "krf_ruler",
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
+    },
+    "KRG": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "(the Kyrgyz begs\u0027 lineages)",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
     },
     "KRM": {
       "ruler": "krm_ruler",
@@ -9080,7 +10566,8 @@
       "ruler": "krs_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "KRT": {
       "ruler": "krt_ruler",
@@ -9097,7 +10584,60 @@
     "KTI": {
       "ruler": "kti_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Aji Batara Agung Dewa Sakti",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "KTR": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "electors": "kin"
+      }
+    },
+    "KTU": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Mangrai",
+        "depth": 3,
+        "electors": "overlord"
+      }
+    },
+    "KTY": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "the Katyuri royal house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [
+          "Katyur",
+          "Dwarahat",
+          "Askot (Pal)"
+        ],
+        "confined": false
+      }
+    },
+    "KUL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Behangamani Pal",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
     },
     "KYB": {
       "ruler": "kyb_ruler",
@@ -9105,11 +10645,45 @@
       "generated_court": true,
       "regnal": 2
     },
+    "KYM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "ancestor": "the Odanad mother-house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
+    "LAN": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "LAU": {
       "ruler": "lau_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
+    },
+    "LAV": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "lords"
+      }
+    },
+    "LBN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
     },
     "LBV": {
       "ruler": "lbv_ruler",
@@ -9127,7 +10701,18 @@
       "ruler": "lei_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "LGK": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
     },
     "LIE": {
       "ruler": "lie_ruler",
@@ -9135,11 +10720,22 @@
       "generated_court": true,
       "regnal": 1
     },
+    "LIG": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "lords"
+      }
+    },
     "LIT": {
       "ruler": "lit_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "LIV": {
       "ruler": "liv_ruler",
@@ -9147,16 +10743,74 @@
       "generated_court": true,
       "regnal": 1
     },
+    "LKJ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
+    },
+    "LMB": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Naymlap",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [
+          "the lords of T\u00FAcume",
+          "the lords of the Lambayeque, La Leche, Za\u00F1a and Motupe valleys"
+        ]
+      }
+    },
+    "LMR": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
+    },
     "LNA": {
       "ruler": "lna_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Mangrai",
+        "depth": 3,
+        "electors": "kin",
+        "heir": "Pha Yu",
+        "eligible": 4
+      }
     },
     "LOR": {
       "ruler": "lor_ruler",
       "succession": "male_preference",
       "generated_court": true,
       "regnal": 1
+    },
+    "LPA": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "LPC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin",
+        "houses": [
+          "Alasaa (Cari\u0027s half)",
+          "Maasaa (Cusi\u0027s half)"
+        ]
+      }
     },
     "LRS": {
       "ruler": "lrs_ruler",
@@ -9169,6 +10823,15 @@
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 3
+    },
+    "LWU": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
     },
     "MAG": {
       "ruler": "mag_ruler",
@@ -9196,7 +10859,9 @@
       "ruler": "mal_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "MAM": {
       "ruler": "mam_ruler",
@@ -9214,13 +10879,34 @@
       "ruler": "mar_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
+    },
+    "MBA": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "electors": "council"
+      }
     },
     "MBL": {
       "ruler": "mbl_ruler",
       "succession": "male_preference",
       "generated_court": true,
       "regnal": 1
+    },
+    "MBT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "ancestor": "Nsaku Lau (the clan\u0027s founder)",
+        "electors": "kin",
+        "houses": [
+          "Nsaku Lau"
+        ]
+      }
     },
     "MDR": {
       "ruler": "mdr_ruler",
@@ -9238,13 +10924,17 @@
       "ruler": "mecs_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "MED": {
       "ruler": "med_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "MEI": {
       "ruler": "mei_ruler",
@@ -9252,17 +10942,59 @@
       "generated_court": true,
       "regnal": 2
     },
+    "MEM": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "MET": {
       "ruler": "met_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     },
     "MEW": {
       "ruler": "mew_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
+    },
+    "MGG": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "MGN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "MGU": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "MHT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "MIL": {
       "ruler": "mil_ruler",
@@ -9276,10 +11008,58 @@
       "generated_court": true,
       "regnal": 1
     },
+    "MIQ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "MIT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "MJP": {
       "ruler": "mjp_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "ancestor": "Kertarajasa (Raden Wijaya)",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the queen mother Gayatri Rajapatni",
+          "Bhre Daha",
+          "Bhre Wengker",
+          "Bhre Tumapel",
+          "Bhre Kahuripan",
+          "the mahapatih"
+        ],
+        "houses": [
+          "Tribhuwana\u0027s line",
+          "Dyah Wiyat\u0027s line (Daha and Wengker)"
+        ],
+        "heir": "Hayam Wuruk",
+        "eligible": 3
+      }
+    },
+    "MKR": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "MLB": {
       "ruler": "mlb_ruler",
@@ -9293,31 +11073,133 @@
       "generated_court": true,
       "regnal": 1
     },
+    "MLN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "electors": "council"
+      }
+    },
+    "MLT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "ancestor": "Savea, the first Malietoa, who drove out the Tongans in tradition",
+        "depth": 3,
+        "electors": "council",
+        "council": [
+          "the orators of Malie and Afega"
+        ]
+      }
+    },
     "MLY": {
       "ruler": "mly_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "ancestor": "Mauliwarmadewa",
+        "depth": 2,
+        "electors": "overlord"
+      }
     },
     "MMO": {
       "ruler": "mmo_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin",
+        "eligible": 3
+      }
+    },
+    "MMT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "MNC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "MNI": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "MNP": {
       "ruler": "mnp_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Nongda Lairen Pakhangba",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [
+          "Ningthouja"
+        ],
+        "confined": false
+      }
     },
     "MNT": {
       "ruler": "mnt_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
+    },
+    "MNU": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "ancestor": "the first Tui Manu\u0027a, son of Tagaloa in tradition",
+        "depth": 3,
+        "electors": "council",
+        "council": [
+          "the orators (tulafale) of Manu\u0027a"
+        ]
+      }
     },
     "MOG": {
       "ruler": "mog_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "electors": "council",
+        "council": [
+          "wazirs",
+          "amirs",
+          "the qadi",
+          "jurists and sharifs (as seen by Ibn Battuta in 1331)"
+        ]
+      }
     },
     "MON": {
       "ruler": "mon_ruler",
@@ -9335,27 +11217,133 @@
         "Yuri": 1
       }
     },
+    "MPK": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "electors": "kin"
+      }
+    },
+    "MRJ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "MRK": {
       "ruler": "mrk_ruler",
       "succession": "male_preference",
       "generated_court": true,
       "regnal": 2
     },
+    "MRN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "MRY": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
+    },
+    "MSI": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "MSN": {
       "ruler": "msn_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Pochi Nayaka of Musunuru (father of Prolaya)",
+        "depth": 2,
+        "electors": "lords",
+        "houses": [
+          "Prolaya Nayaka\u0027s line",
+          "Kapaya Nayaka\u0027s line"
+        ],
+        "eligible": 2,
+        "confined": false
+      }
     },
     "MSU": {
       "ruler": "msu_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Khun Lo",
+        "depth": 3,
+        "electors": "kin",
+        "eligible": 3
+      }
     },
     "MTB": {
       "ruler": "mtb_ruler",
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
+    },
+    "MTL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "MTO": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the lords of the four towns of each lordship"
+        ]
+      }
+    },
+    "MTZ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "MUL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
     },
     "MUN": {
       "ruler": "mun_ruler",
@@ -9367,19 +11355,64 @@
       "ruler": "mus_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "MUZ": {
       "ruler": "muz_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
+    },
+    "MVL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
     },
     "MXC": {
       "ruler": "mxc_ruler",
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
+    },
+    "MYI": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "MYN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "MYP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 3,
+        "electors": "council",
+        "council": [
+          "the lords of the provinces resident at Mayapan",
+          "the ah kin may (high priest)"
+        ],
+        "houses": [
+          "Cocom"
+        ]
+      }
     },
     "MZC": {
       "ruler": "mzc_ruler",
@@ -9405,6 +11438,15 @@
       "generated_court": true,
       "regnal": 2
     },
+    "NAC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "NAM": {
       "ruler": "nam_ruler",
       "succession": "male_preference",
@@ -9414,7 +11456,15 @@
     "NAN": {
       "ruler": "nan_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Phukha",
+        "depth": 3,
+        "electors": "kin",
+        "eligible": 3
+      }
     },
     "NAP": {
       "ruler": "nap_ruler",
@@ -9459,10 +11509,35 @@
       "generated_court": true,
       "regnal": 2
     },
+    "NCY": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the elders\u0027 council (monexico in Nicarao use)"
+        ]
+      }
+    },
     "NEP": {
       "ruler": "nep_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "ancestor": "Ari Malla (r. 1200-16)",
+        "depth": 4,
+        "electors": "lords",
+        "houses": [
+          "Tripura (Bhaktapur)",
+          "Yuthunimam (Patan)",
+          "Bhonta (Banepa)"
+        ],
+        "confined": false
+      }
     },
     "NEU": {
       "ruler": "neu_ruler",
@@ -9473,7 +11548,15 @@
     "NGH": {
       "ruler": "ngh_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "the Black Tai chao muang lines",
+        "depth": 2,
+        "electors": "kin",
+        "eligible": 3
+      }
     },
     "NOR": {
       "ruler": "nor_ruler",
@@ -9495,13 +11578,65 @@
       "ruler": "nov_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
+    },
+    "NRI": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Eri (tradition)",
+        "electors": "council",
+        "council": [
+          "the Nri titled men (ndi Nri)"
+        ]
+      }
+    },
+    "NSR": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "NTZ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
+    },
+    "OBR": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "ODR": {
       "ruler": "odr_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 3
+    },
+    "OFA": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "OIR": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Qutuqa Beki (fl. 1201-1208), who submitted to Chinggis Khan in 1208",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
     },
     "OLD": {
       "ruler": "old_ruler",
@@ -9514,6 +11649,11 @@
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
+    },
+    "OMR": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "OPA": {
       "ruler": "opa_ruler",
@@ -9531,7 +11671,9 @@
       "ruler": "ori_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "OSL": {
       "ruler": "osl_ruler",
@@ -9545,11 +11687,34 @@
       "generated_court": true,
       "regnal": 1
     },
+    "OTM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
     "OTT": {
       "ruler": "ott_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
+    },
+    "OYO": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Oranmiyan (tradition)",
+        "electors": "council"
+      }
     },
     "PAD": {
       "ruler": "pad_ruler",
@@ -9575,11 +11740,42 @@
       "generated_court": true,
       "regnal": 1
     },
+    "PAT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "electors": "council"
+      }
+    },
     "PAV": {
       "ruler": "pav_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
+    },
+    "PCJ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin",
+        "houses": [
+          "Urcosuyo",
+          "Umasuyo"
+        ]
+      }
+    },
+    "PDR": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
     },
     "PDS": {
       "ruler": "pds_ruler",
@@ -9587,27 +11783,155 @@
       "generated_court": true,
       "regnal": 1
     },
+    "PET": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "PGR": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "electors": "council",
+        "council": [
+          "the heads of the platform-mound households",
+          "the village heads along the canals"
+        ]
+      }
+    },
+    "PHG": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
+    },
+    "PHN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "PHY": {
       "ruler": "phy_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Ngam Mueang",
+        "depth": 2,
+        "electors": "kin",
+        "eligible": 2
+      }
     },
     "PIN": {
       "ruler": "pin_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Thihathu",
+        "depth": 2,
+        "electors": "lords",
+        "houses": [
+          "Uzana\u0027s line (Pagan blood through Mi Saw U)",
+          "Kyawswa\u0027s line (Thihathu\u0027s own son)"
+        ],
+        "turn": "Kyawswa\u0027s line (Thihathu\u0027s own son)",
+        "heir": "Kyawswa",
+        "eligible": 4
+      }
     },
     "PIS": {
       "ruler": "pis_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
+    },
+    "PKN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "ancestor": "the Purakizhanad mother-house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
+    "PLK": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "ancestor": "the Tarur mother-house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
+    "PLM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
     },
     "PLN": {
       "ruler": "pln_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 3
+    },
+    "PNA": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "PND": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Maravarman Kulasekara I (d. 1310)",
+        "depth": 2,
+        "electors": "kin",
+        "houses": [
+          "Sundara Pandya\u0027s line",
+          "Vira Pandya\u0027s line"
+        ],
+        "confined": false
+      }
+    },
+    "PNH": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "POL": {
       "ruler": "pol_ruler",
@@ -9646,21 +11970,186 @@
       "generated_court": true,
       "regnal": 5
     },
+    "PQM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "PRE": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "PRH": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "PRM": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "PRP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "ancestor": "the Perumpadappu mother-house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [
+          "Mootha Thavazhi",
+          "Elaya Thavazhi",
+          "Pallurithy Thavazhi",
+          "Madathumkeezhil Thavazhi",
+          "Chazhur Thavazhi"
+        ],
+        "confined": false
+      }
+    },
     "PSK": {
       "ruler": "psk_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
+    },
+    "PST": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "PTN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
     },
     "PTZ": {
       "ruler": "ptz_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Hireti Ticatame",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [
+          "Uac\u00FAsecha"
+        ]
+      }
     },
     "PYI": {
       "ruler": "pyi_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Narathihapate",
+        "depth": 2,
+        "electors": "overlord"
+      }
+    },
+    "QCH": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "QLL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "QMB": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "QOL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "QRQ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "QSQ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Manco Capac",
+        "depth": 3,
+        "electors": "kin",
+        "council": [
+          "the heads of the royal ayllus (panacas)"
+        ],
+        "houses": [
+          "Hurin Cuzco",
+          "Hanan Cuzco"
+        ]
+      }
+    },
+    "RAB": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "RAV": {
       "ruler": "rav_ruler",
@@ -9680,6 +12169,14 @@
       "generated_court": true,
       "regnal": 1
     },
+    "RDL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
+    },
     "RIG": {
       "ruler": "rig_ruler",
       "succession": "elective",
@@ -9698,6 +12195,19 @@
       "generated_court": true,
       "regnal": 1
     },
+    "RPN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Hotu Matu\u0027a, the founder in tradition",
+        "depth": 2,
+        "electors": "kin",
+        "houses": [
+          "the Miru"
+        ]
+      }
+    },
     "RYA": {
       "ruler": "rya_ruler",
       "succession": "agnatic",
@@ -9707,7 +12217,27 @@
     "SAK": {
       "ruler": "sak_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Zangpo Pal (1262-1323), Sakya throne-holder, whose sons were divided into four labrang in 1324",
+        "depth": 2,
+        "electors": "overlord",
+        "houses": [
+          "Zhitog labrang",
+          "Rinchen Gang labrang",
+          "Lhakhang labrang",
+          "Duch\u00F6 labrang"
+        ],
+        "eligible": 6,
+        "confined": false
+      }
+    },
+    "SAM": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "SAV": {
       "ruler": "sav_ruler",
@@ -9748,6 +12278,14 @@
       "generated_court": true,
       "regnal": 1
     },
+    "SBN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
+    },
     "SCO": {
       "ruler": "sco_ruler",
       "succession": "male_preference",
@@ -9768,6 +12306,28 @@
         "Margaret": 1
       }
     },
+    "SDL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "ancestor": "Olisihpa and Olosohpa, the founding brothers from the west (tradition)",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [
+          "the Saudeleur line"
+        ]
+      }
+    },
+    "SDR": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
+    },
     "SER": {
       "ruler": "ser_ruler",
       "succession": "agnatic",
@@ -9780,19 +12340,53 @@
     "SGA": {
       "ruler": "sga_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Thihathu",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "chief minister (Nanda Pakyan)",
+          "the queen dowager Saw Hnaung"
+        ],
+        "houses": [
+          "Tarabya\u0027s line",
+          "Saw Yun\u0027s line"
+        ],
+        "eligible": 4
+      }
     },
     "SHB": {
       "ruler": "shb_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "SHI": {
       "ruler": "shi_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
+    },
+    "SHK": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "electors": "kin"
+      }
+    },
+    "SIA": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
     },
     "SIC": {
       "ruler": "sic_ruler",
@@ -9829,6 +12423,21 @@
       "generated_court": true,
       "regnal": 1
     },
+    "SKT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Bir Sen",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [
+          "Suket line",
+          "Mandi line"
+        ],
+        "confined": false
+      }
+    },
     "SLE": {
       "ruler": "sle_ruler",
       "succession": "agnatic",
@@ -9856,7 +12465,31 @@
     "SMP": {
       "ruler": "smp_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Malik as-Salih",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the orang besar (great chiefs) of Pasai"
+        ]
+      }
+    },
+    "SNE": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "SOP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council"
+      }
     },
     "SPE": {
       "ruler": "spe_ruler",
@@ -9864,38 +12497,107 @@
       "generated_court": true,
       "regnal": 1
     },
+    "SPI": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
+    },
+    "SPN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Phaya Choeng",
+        "depth": 3,
+        "electors": "kin"
+      }
+    },
     "SRH": {
       "ruler": "srh_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
+    },
+    "SRM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "the Sirmur royal house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
     },
     "STR": {
       "ruler": "str_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     },
     "SUK": {
       "ruler": "suk_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Si Inthrathit",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [
+          "Ram Khamhaeng\u0027s line (Loe Thai, Li Thai)",
+          "Ban Mueang\u0027s line (Ngua Nam Thom)"
+        ],
+        "turn": "Ram Khamhaeng\u0027s line (Loe Thai, Li Thai)",
+        "heir": "Li Thai",
+        "eligible": 3
+      }
+    },
+    "SUL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "SUN": {
       "ruler": "sun_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "SUP": {
       "ruler": "sup_ruler",
       "generated_court": true,
-      "regnal": 4
+      "regnal": 4,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "SUT": {
       "ruler": "sut_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "SUZ": {
       "ruler": "suz_ruler",
@@ -9929,24 +12631,94 @@
       "ruler": "swz_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
+    },
+    "TCM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
     },
     "TCO": {
       "ruler": "tco_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "TCR": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
+    },
+    "TCT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "TDM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "TEK": {
       "ruler": "tek_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
+    },
+    "TEO": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
     },
     "TER": {
       "ruler": "ter_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Cico (Baab Mashur Malamo)",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the bobato of the soa"
+        ]
+      }
     },
     "TEU": {
       "ruler": "teu_ruler",
@@ -9954,10 +12726,43 @@
       "generated_court": true,
       "regnal": 1
     },
+    "TFE": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "TGN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council"
+      }
+    },
     "TGO": {
       "ruler": "tgo_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "THC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
     },
     "THO": {
       "ruler": "tho_ruler",
@@ -9969,24 +12774,233 @@
       "ruler": "thow_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "TID": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the bobato"
+        ]
+      }
+    },
+    "TIL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "TJP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "TKK": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "ancestor": "the Thekkumkur mother-house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
     },
     "TLE": {
       "ruler": "tle_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
+    },
+    "TLH": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "TLN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "TLP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
     },
     "TLX": {
       "ruler": "tlx_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Culhuatecuhtli Quanex",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "TLZ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "TMH": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "TMS": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Sang Nila Utama (tradition)",
+        "depth": 2,
+        "electors": "council"
+      }
+    },
+    "TNL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "TOG": {
       "ruler": "tog_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "TON": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "TPA": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "TPJ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "TPQ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "TPS": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "TPT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "TPY": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
     },
     "TRE": {
       "ruler": "tre_ruler",
@@ -9994,17 +13008,69 @@
       "generated_court": true,
       "regnal": 1
     },
+    "TRG": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "TRI": {
       "ruler": "tri_ruler",
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
     },
+    "TRN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the naoma (chiefs) and the mamas (priests) of the towns"
+        ]
+      }
+    },
     "TRP": {
       "ruler": "trp_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
+    },
+    "TTO": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "\u0027Aho\u0027eitu, the first Tu\u0027i Tonga (son of the god Tangaloa in tradition)",
+        "depth": 2,
+        "electors": "kin",
+        "houses": [
+          "the Tu\u0027i Tonga line"
+        ]
+      }
+    },
+    "TUL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "TUT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "TVE": {
       "ruler": "tve_ruler",
@@ -10022,13 +13088,43 @@
       "ruler": "tyrw_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "TZC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "TZJ": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
     },
     "UMA": {
       "ruler": "uma_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "UNG": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "electors": "council"
+      }
     },
     "URB": {
       "ruler": "urb_ruler",
@@ -10042,11 +13138,41 @@
       "generated_court": true,
       "regnal": 1
     },
+    "VAI": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "VAN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "(each chief\u0027s own lineage)",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
+    "VDK": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "ancestor": "the Vadakkumkur mother-house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
     "VEN": {
       "ruler": "ven_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     },
     "VER": {
       "ruler": "ver_ruler",
@@ -10054,10 +13180,35 @@
       "generated_court": true,
       "regnal": 2
     },
+    "VGU": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "electors": "kin"
+      }
+    },
     "VIJ": {
       "ruler": "vij_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Sangama",
+        "depth": 2,
+        "electors": "kin",
+        "houses": [
+          "Harihara\u0027s line",
+          "Bukka\u0027s line",
+          "Kampana\u0027s line",
+          "Muddappa\u0027s line",
+          "Marappa\u0027s line"
+        ],
+        "heir": "Bukka",
+        "eligible": 5,
+        "confined": false
+      }
     },
     "VLT": {
       "ruler": "vlt_ruler",
@@ -10065,11 +13216,51 @@
       "generated_court": true,
       "regnal": 5
     },
+    "VLV": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "ancestor": "the Valluvanad mother-house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
+    "VND": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "ancestor": "the Kupaka (Venad) mother-house",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [
+          "Trippappur",
+          "Desinganadu",
+          "Elayidathu (Kottarakkara)",
+          "Perakattavazhi"
+        ],
+        "confined": false
+      }
+    },
+    "VTE": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "WAL": {
       "ruler": "wal_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "WER": {
       "ruler": "wer_ruler",
@@ -10077,10 +13268,28 @@
       "generated_court": true,
       "regnal": 2
     },
+    "WNK": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "WOL": {
       "ruler": "wol_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the siolimbona (nine elders)"
+        ]
+      }
     },
     "WRZ": {
       "ruler": "wrz_ruler",
@@ -10094,11 +13303,140 @@
       "generated_court": true,
       "regnal": 3
     },
+    "WVL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "electors": "kin"
+      }
+    },
+    "WZE": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "not recorded; each clan chose its own headman",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [],
+        "confined": false
+      }
+    },
+    "XAL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "XCL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "XCT": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "XIL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "XOC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
+    },
+    "XRC": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "YAN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "YAR": {
       "ruler": "yar_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
+    },
+    "YCH": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the lords of the upper (Anan) and lower (Lurin) halves",
+          "the priests of Pachacamac"
+        ]
+      }
+    },
+    "YCP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
     },
     "YEM": {
       "ruler": "yem_ruler",
@@ -10106,15 +13444,107 @@
       "generated_court": true,
       "regnal": 1
     },
+    "YOP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "YOS": {
       "ruler": "yos_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "designation"
+    },
+    "YRV": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "YTP": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "council",
+        "council": [
+          "the pipiltin and teteuctin of the altepetl (lords of the teccalli)",
+          "the heads of the calpolli"
+        ]
+      }
     },
     "YUA": {
       "ruler": "yua_ruler",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "ancestor": "Qubilai (Shizu), through Jingim and Dharmabala",
+        "depth": 4,
+        "electors": "council",
+        "council": [
+          "the grand empress dowager (Budashiri)",
+          "the chancellor of the right (Bayan) and the Central Secretariat",
+          "the princes and imperial sons-in-law at the quriltai",
+          "the commanders of the imperial guard (keshig and the Asud, Qipchaq and Qarluq guards)"
+        ],
+        "houses": [
+          "Khoshila\u0027s line (Mingzong): Toghon Temur",
+          "Tugh Temur\u0027s line (Wenzong): El Tegus"
+        ],
+        "turn": "Tugh Temur\u0027s line",
+        "heir": "El Tegus (named crown prince in 1333 at Budashiri\u0027s insistence, as the price of Toghon Temur\u0027s accession)",
+        "eligible": 8,
+        "confined": false
+      }
+    },
+    "YUG": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "YYS": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "ZAA": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "ZAM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "uterine",
+        "ancestor": "the Eradi mother-house of Nediyiruppu",
+        "depth": 3,
+        "electors": "kin",
+        "houses": [
+          "Kizhakke Kovilakam",
+          "Puthiya Kovilakam",
+          "Padinjare Kovilakam"
+        ],
+        "confined": false
+      }
     },
     "ZAY": {
       "ruler": "zay_ruler",
@@ -10122,17 +13552,53 @@
       "generated_court": true,
       "regnal": 1
     },
+    "ZCL": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "ZGW": {
       "ruler": "zgw_ruler",
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
     },
+    "ZIM": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "electors": "kin"
+      }
+    },
+    "ZIN": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "agnatic",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
+    "ZNU": {
+      "generated_court": false,
+      "recorded": "lineage",
+      "lineage": {
+        "descent": "any",
+        "depth": 2,
+        "electors": "kin"
+      }
+    },
     "ZUR": {
       "ruler": "zur_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     }
   }
 }

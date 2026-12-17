@@ -12,7 +12,7 @@ public sealed partial class Defines
     /// peace's terms and a rebel's tributary settlement as ties, ties on peoples without a state, and the founding
     /// account's receipts from a people as what a tie yields.
     /// </summary>
-    public bool TiesEnabled = false;
+    public bool RealmTiesEnabled = false;
     /// <summary>Courier days at which a tie's reach is a half: r = 1 / (1 + (d / d½)²).</summary>
     public double TieHalfDays = 25;
     /// <summary>Courier days beyond which no search goes (reach there is under 0.03).</summary>
@@ -57,4 +57,11 @@ public sealed partial class Defines
     public double TieMinDue = 0.5;
     /// <summary>Payers in kind send at most this share of the good's stock in their market; the rest is paid in coin.</summary>
     public double TieKindStockMax = 0.5;
+    /// <summary>The log's read-out (TieOutlookFor) widens its pool until at least this many ties in it have ended.</summary>
+    public int TieOutlookMinEnded = 5;
+    /// <summary>Refusal at an opening (TiesRefusal.cs): busy overlords free only what their wars leave, openings open the
+    /// subject's question at the next due, a rival's cover lowers the fear, punishment when the overlord is free.</summary>
+    public bool TieOpeningsEnabled = true;
+    /// <summary>The new-ruler rule's "until he wins a battle": a ruler in his first years who has won a battle has his full pull.</summary>
+    public bool TieBattleClause = true;
 }

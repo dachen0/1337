@@ -761,6 +761,10 @@ public static class EarthHistory
             c.Armies.Add(new ArmySetup { Location = capital, Regiments = Math.Max(1, (int)Math.Round(2 * Math.Sqrt(popK / 100))) });
             scenario.Countries.Add(c);
             if (pol?.Ruler != null) AddRuler(chars, tag, pol, cul, rel, startDate, rep);
+            // A realm with no named ruler whose gazetteer records a succession within a lineage keeps the record (its law is
+            // still drawn as before; Lineage.cs reads the record with lineage_enabled).
+            if (pol != null && !chars.Countries.ContainsKey(tag) && LineageSetupOf(pol) is { } ls)
+                chars.Countries[tag] = new RealmSetup { Recorded = pol.Succession, Lineage = ls };
         }
 
         // ------------------------------------------------------------ files
@@ -784,11 +788,12 @@ public static class EarthHistory
         res.Files[HistorySetupData.DiplomacyPath] = JsonSerializer.SerializeToUtf8Bytes(
             StartDiplomacy(gz, new HashSet<string>(scenario.Countries.Select(c => c.Tag)), lordshipHeads, startDate, rep,
                            globeRules ? PeopleSides() : null, carried), Json.DataWrite);
+        // Both worlds: the records carry the ties' grades, dues and intervals that the ties read with realm ties on
+        // (TiesStart.TieSetupsFromRecords); outside the globe's rules no people became polities, so peoples' sides are empty.
+        res.Files["history/records.json"] = Records(gz, new HashSet<string>(scenario.Countries.Select(c => c.Tag)), carried,
+            globeRules ? PeopleSides() : new Dictionary<string, List<string>>(StringComparer.Ordinal), placeProv, owner);
         if (globeRules)
-        {
-            res.Files["history/records.json"] = Records(gz, new HashSet<string>(scenario.Countries.Select(c => c.Tag)), carried, PeopleSides(), placeProv, owner);
             res.Files["history/province_regions.json"] = ProvinceRegions(n, regionOf, passable, owner);
-        }
         res.Files["history/polities.json"] = PolitiesFile(gz, byOwner, pop);
         var capFile = CapacityOverlay(src, map, passable, pop, out double factor);
         if (capFile != null) res.Files[CapacityFile] = capFile;
@@ -1065,6 +1070,15 @@ public static class EarthHistory
         return Encoding.UTF8.GetBytes(text);
     }
 
+    /// <summary>The gazetteer's lineage object of a polity (orders.md §4), or for the words lineage, rotation and tanistry
+    /// without one an empty object (the game's defaults); null when it records no succession within a lineage.</summary>
+    static LineageSetup? LineageSetupOf(GzPolity pol)
+    {
+        if (pol.Extra != null && pol.Extra.TryGetValue("lineage", out var lin) && lin.ValueKind == JsonValueKind.Object)
+            return lin.Deserialize<LineageSetup>(Json.Data);
+        return pol.Succession is "lineage" or "rotation" or "tanistry" ? new LineageSetup() : null;
+    }
+
     static void AddRuler(CharacterScenario chars, string tag, GzPolity pol, string cul, string rel, string start, List<string> rep)
     {
         var r = pol.Ruler!;
@@ -1133,6 +1147,10 @@ public static class EarthHistory
         {
             Ruler = rid, Succession = law, GeneratedCourt = true, RegnalBefore = before,
             Regnal = RegnalNumber(r.Regnal) ?? (before?.GetValueOrDefault(rulerName) ?? 0) + 1,
+            // The gazetteer's own word where the game's law differs from it, and its lineage object (Lineage.cs reads them
+            // with lineage_enabled; off, the law above stands).
+            Recorded = pol.Succession != null && pol.Succession != law ? pol.Succession : null,
+            Lineage = LineageSetupOf(pol),
         };
     }
 
@@ -1642,13 +1660,14 @@ public static class EarthHistory
     }
 
     /// <summary>
-    /// history/records.json (globe_rules): every record of the regions' wars_1337.json (wars, ties, trade, quarters,
+    /// history/records.json (both worlds; peoples' sides under globe_rules only): every record of the regions' wars_1337.json (wars, ties, trade, quarters,
     /// contacts, travellers, the stage-1 corrections' new records), tags renamed, with what the built world makes of it:
     /// "carried" when diplomacy.json holds it (a war; ties between two countries are carried by type), its parties
     /// that are countries and those that are not, the peoples it names with the polities they became and the
     /// provinces of their places, its lordships with their realms, and its places (a port, a quarter's town, a
     /// traveller's station) with their provinces. The record itself follows, as written (trade's contact, carriers,
-    /// ports, vessels and months included). For the known world's shadow (known_world.md §9.1); the game reads none.
+    /// ports, vessels and months included). For the known world's shadow (known_world.md §9.1) and, with realm ties on,
+    /// the ties' grades (TiesStart.TieSetupsFromRecords).
     /// </summary>
     static byte[] Records(Gazetteer gz, HashSet<string> countries, HashSet<string> carried, Dictionary<string, List<string>> peopleSides, int[] placeProv, string?[] owner)
     {
