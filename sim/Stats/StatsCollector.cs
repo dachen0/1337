@@ -114,6 +114,8 @@ public abstract class StatsCollector
     /// <summary>Adds a point to a yearly series (shown by decade in the report).</summary>
     protected void Point(string series, int year, double value) => Ctx.Result.Point(series, year, value);
 
+    /// <summary>a / b, or NaN when b is not positive: a point with no data, which the report and the CSV leave empty.
+    /// (The characters' summary, Characters.cs, has RatioOrZero, which gives 0 there.)</summary>
     protected static double Ratio(double a, double b) => b > 0 ? a / b : double.NaN;
 }
 
