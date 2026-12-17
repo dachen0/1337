@@ -307,7 +307,7 @@ public class ProductionTests
 
     // ------------------------------------------------------------------ seed and the food account
 
-    static void AssertFoodAccountCloses(Simulation sim, double transit0)
+    internal static void AssertFoodAccountCloses(Simulation sim, double transit0)
     {
         var f = sim.FoodAcct!;
         double eaten = f.Eaten.Sum(), moved = sim.FoodInTransit() - transit0, seedMoved = 0, herdMoved = 0;
