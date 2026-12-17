@@ -26,8 +26,10 @@ public static class SaveGame
     /// source and pay). Older saves still load: know-how begins on the day of loading from the 1337 depths, and
     /// armies by source begin with the armies the save has, without the households and companies a new game starts
     /// with (Musters.cs).
-    /// 11: money (coin by market, mints, mines and bullion in hand: Money.cs), saved when on. Older saves still
-    /// load: money begins on the day of loading with the opening stock each market's trade calls for.
+    /// 11: money (coin by market, mints, mines and bullion in hand: Money.cs) and settlement (land stocks by
+    /// province, villages: Settlement.cs), each saved when on. Older saves still load: money begins on the day of
+    /// loading with the opening stock each market's trade calls for; settlement stays off in them, since its land
+    /// stocks are measured against the holdings of the start day and begin only with a new game.
     /// </summary>
     public const int FormatVersion = 11;
 

@@ -55,7 +55,8 @@ public class MoneyTests
     {
         // Golden hashes of the test world (seed 3) with markets on and money off, taken from the code before money
         // (main at 216bfcd: the default world there, with wages, assemblies, the climate over time, persons, know-how and armies by source on).
-        var sim = Simulation.NewGame(DataNoMoney, 3);
+        // Settlement (which landed after money) is off too: OffFrom switches off money and everything later.
+        var sim = Simulation.NewGame(GameData.Load(WorldFixture.WithDefines(w.Source, "{ " + WorldFixture.OffFrom("money") + " }")), 3);
         Assert.True(sim.MarketsOn);
         Assert.False(sim.MoneyOn);
         Assert.Null(sim.State.Money);

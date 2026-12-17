@@ -31,6 +31,8 @@ sealed class PopAccountReport
     readonly SortedDictionary<int, double> centuryPersonYears = new();
     // Food by decade (world), for the console.
     readonly double[] foodDecade = new double[12];
+    // Land in use against people, famine by how full the land is (settlement; LandAccountReport.cs).
+    readonly LandAccountReport land;
 
     public PopAccountReport(Simulation sim, string? popPath, string? foodPath, bool withFood)
     {
@@ -47,6 +49,7 @@ sealed class PopAccountReport
         prevPop = (double[])popAtDecade.Clone();
         personYears = new double[n];
         worldStart = popAtDecade.Sum();
+        land = new LandAccountReport(sim);
         decadeStart = startYear = sim.Date.Year;
         popCsv.Append("from,to,grouping,group,pop_start,pop_end,person_years,capacity_use");
         for (int c = 0; c < acc.Causes; c++) popCsv.Append(',').Append(PopulationAccount.CauseName(sim, c));
@@ -149,7 +152,7 @@ sealed class PopAccountReport
 
     // ------------------------------------------------------------------ hooks
 
-    public void Month() => sim.SampleFoodAccount();
+    public void Month() { sim.SampleFoodAccount(); land.Month(); }
 
     public void Year()
     {
@@ -157,6 +160,7 @@ sealed class PopAccountReport
         for (int p = 0; p < n; p++) personYears[p] += (prevPop[p] + now[p]) / 2;
         Array.Copy(now, prevPop, n);
         if (food != null) FoodYear();
+        land.Year();
         if ((sim.Date.Year - startYear) % 10 == 0) Decade();
     }
 
@@ -297,6 +301,7 @@ sealed class PopAccountReport
         for (int c = 0; c < acc.Causes; c++) { sum += total[c]; sb.Append(CultureInfo.InvariantCulture, $" {PopulationAccount.CauseName(sim, c)} {total[c] / 1000:+0.00;-0.00}"); }
         sb.Append(CultureInfo.InvariantCulture, $"\n  unexplained over the run: {(end - worldStart - sum) * 1000:F0} people");
         Console.WriteLine(sb.ToString());
+        land.Finish(popPath);
         if (popPath != null) { File.WriteAllText(popPath, popCsv.ToString()); Console.WriteLine($"Population account written to {popPath}"); }
         if (foodPath != null && food != null) { File.WriteAllText(foodPath, foodCsv.ToString()); Console.WriteLine($"Food account written to {foodPath}"); }
     }

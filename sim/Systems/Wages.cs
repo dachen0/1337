@@ -120,6 +120,7 @@ public sealed partial class Simulation
                 foreach (var g in State.Provinces[p].Pops)
                     g.Satisfaction = SatisfactionTarget(p, g);
         }
+        InitSettlement(); // settlement (Settlement.cs): land stocks, on the settled economy; needs wages
     }
 
     /// <summary>Serfdom at the start: the realm type's, less where towns are large, more on irrigated land.</summary>
@@ -191,7 +192,7 @@ public sealed partial class Simulation
 
     /// <summary>The land factor at x hands per holding.</summary>
     public double LandFactorAt(double x) =>
-        x == 1 ? 1 : Math.Clamp(Math.Pow(Math.Max(x, 1e-6), D.LandLabourElasticity - 1), D.LandFactorMin, D.LandFactorMax);
+        x == 1 ? 1 : SettlementOn ? LandCurve(x) / x : Math.Clamp(Math.Pow(Math.Max(x, 1e-6), D.LandLabourElasticity - 1), D.LandFactorMin, D.LandFactorMax);
 
     /// <summary>For the subsistence fill (Jobs.cs): last month's land factor, so the fill does not chase itself.</summary>
     /// <summary>The commons' demand for crafts and services against the start: population jobs are multiplied by it (1 with wages off).</summary>
@@ -226,7 +227,8 @@ public sealed partial class Simulation
     void SubsistenceFill(ProvinceJobs j, Span<double> open, Span<double> left, double pop)
     {
         double ff = j.FillFactor;
-        double rations = pop * D.FoodNormalRation * (1 + D.FoodMargin * Math.Clamp((ff - 1) * 4, 0, 1));
+        // Settlement on: the ration households grow for follows arable a head (Settlement.cs); else the flat margin.
+        double rations = pop * D.FoodNormalRation * (j.FoodTarget > 0 ? j.FoodTarget : 1 + D.FoodMargin * Math.Clamp((ff - 1) * 4, 0, 1));
         int n = j.Slots.Length;
         Span<int> order = stackalloc int[n];
         int m = 0;

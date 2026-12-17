@@ -88,7 +88,9 @@ public class WagesTests
         Assert.Equal(sim.D.LandFactorMax, sim.LandFactorAt(0.01), 12);
         // Over-full land: less per hand, down to the floor.
         Assert.True(sim.LandFactorAt(1.2) < 1);
-        Assert.Equal(sim.D.LandFactorMin, sim.LandFactorAt(100), 12);
+        // Wages alone floor it at land_factor_min; settlement's curve stops output growing past its ceiling instead.
+        if (sim.SettlementOn) Assert.Equal(sim.LandFactorAt(3) * 3, sim.LandFactorAt(100) * 100, 9);
+        else Assert.Equal(sim.D.LandFactorMin, sim.LandFactorAt(100), 12);
         // At the start the land is as full as in 1337: x = 1 everywhere.
         foreach (int p in Land(sim)) Assert.Equal(1, sim.LandPerHand(p), 6);
     }
