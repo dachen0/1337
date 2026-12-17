@@ -73,7 +73,7 @@ public class DiseaseTests
         Assert.NotEmpty(a.State.Epidemics.Active);
         Assert.NotNull(a.OutbreakAt(0, p));
 
-        var b = SaveGame.Load(w.Data, SaveGame.Serialize(a), out var warnings);
+        var b = SaveGame.Load(a.Data, SaveGame.Serialize(a), out var warnings);
         Assert.Empty(warnings);
         Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));
         Assert.Equal(a.State.Epidemics.Active.Count, b.State.Epidemics.Active.Count);

@@ -653,3 +653,10 @@ per-place reason why the carrier could not live in India or China in the fourtee
 there is no evidence of the epidemic there, not that the climate forbids it), so no place-specific term was added; a world
 file could name regions the arrival does not reach (`arrival_regions` already names where it enters) but that would be a
 fit to the answer.
+
+Stage-1 Earth, 200 years, seed 1 (carrier on against the disease5 run): first wave 31.1M dead = 24 per cent of the people
+(51.1M, 38.5 per cent); 50 per cent of the people reached after 3.3 years (0.8); Africa south of the Sahara 5 of 661 provinces,
+0.1 per cent; Europe 28 per cent, North Africa 25, India 25, Near East 12. **Returns and the long run did not improve**:
+plague deaths per 1,000 a year 9.7 (1357 to 1436) and 6.6 (1437 to 1536) against 7.5 and 7.3 before; a province's
+recurrence median 4 to 5 years. The carrier slows the first wave and thins its reach, but later outbreaks still start by
+neighbour, road and ship contact in every place whose stock has recovered; the gate is a stock of at least 0.02, which a stock recovering a tenth of its gap a year reaches in a few months, so it does not hold a place against a return. A gate at a share of a full stock would, but its value would be a fit to the interval, which I did not do.
