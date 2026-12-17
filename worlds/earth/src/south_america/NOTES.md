@@ -264,6 +264,11 @@ Piratininga, Carioca, Mapocho).
   `root_and_banana` for manioc without bananas.
 - Llama caravans and the coast-sierra exchange of goods (salt, wool, chuño, maize, coca, cebil) have no record type
   beyond `goods`.
+- Roads and storehouses have no work kind in the gazetteer's list (production.md §4.2 has `road` and `granary`, the
+  gazetteer field does not). Not written: the Chimú coast road (the later Inca coast road follows it), the old Wari
+  roads of the sierra, partly still walked, and the storerooms of the Chan Chan compounds and of the lords' platforms
+  at Túcume and Pachacamac. The Tairona paths and the upper Xingu and Casarabe causeways are written with the terraces
+  and earthworks they belong to. The Inca road system and the Inca storehouses (qollqa) are of the next century.
 
 ## Validation
 
