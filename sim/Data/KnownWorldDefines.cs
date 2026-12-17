@@ -40,4 +40,20 @@ public sealed partial class Defines
     public bool KnownWorldHorizons = true;
     /// <summary>Snapshots of each region's holder kept (the log a report of a given date reads).</summary>
     public int KnownWorldLogSnapshots = 8;
+
+    // Stage KW1 (sim/Systems/KnownWorldOrders.cs, design §16): orders and the AI's choices need a grade.
+    /// <summary>On (with <see cref="KnownWorldEnabled"/>): orders, AI targets and proposals need the grades below.</summary>
+    public bool KnownWorldOrders;
+    /// <summary>Grade (rumour, report, itinerary, chart) a court must hold of a realm to declare war on it.</summary>
+    public string KnownWorldNeedWar = "report";
+    /// <summary>... to send it an envoy (an alliance, a guarantee).</summary>
+    public string KnownWorldNeedEnvoy = "itinerary";
+    /// <summary>... to name it in an embargo.</summary>
+    public string KnownWorldNeedEmbargo = "report";
+    /// <summary>... of a province, to found a post there.</summary>
+    public string KnownWorldNeedFound = "report";
+    /// <summary>... of a province, to march an army there (beyond the ground it stands on and the next province).</summary>
+    public string KnownWorldNeedMarch = "itinerary";
+    /// <summary>... of a sea zone or coast, to sail a fleet there (beyond its own zone and the next).</summary>
+    public string KnownWorldNeedSail = "itinerary";
 }

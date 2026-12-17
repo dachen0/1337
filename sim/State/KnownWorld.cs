@@ -87,6 +87,24 @@ public sealed class KnownWorldState
     /// <summary>Per land unit: the holder of its seat as it changed, pairs (month, country), oldest first, at most
     /// known_world_log_snapshots of them (design §1.6's log, holders only in KW0).</summary>
     public List<int[]> Log = new();
+    /// <summary>The markets as the start or the last yearly pass found them (KW1): who trades at each and what its
+    /// merchants know by regular contact, read until the next pass (so that what a court knows between passes rests on
+    /// what is saved, not on when it is asked).</summary>
+    public List<KnownMarket> Markets = new();
+    /// <summary>Month the markets were taken (the date of what their merchants know by contact).</summary>
+    public int MarketsMonth;
+}
+
+/// <summary>A market as the known world took it at a pass (KW1).</summary>
+public sealed class KnownMarket
+{
+    /// <summary>Its town (a market is found again by its town after the markets re-form).</summary>
+    public int Town;
+    /// <summary>Communities present, ascending: culture * 2, plus 1 where the realm's own people (else a quarter).</summary>
+    public int[] Cultures = Array.Empty<int>();
+    /// <summary>What its merchants know by regular contact, ascending: unit * 8 + grade (chart: its provinces and its
+    /// sea; itinerary: the towns its links that carried goods reach).</summary>
+    public int[] Contact = Array.Empty<int>();
 }
 
 public sealed class KnownHolder
