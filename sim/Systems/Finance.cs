@@ -311,6 +311,28 @@ public sealed partial class Simulation
         return d;
     }
 
+    double[] banksOutstanding = Array.Empty<double>();
+
+    /// <summary>
+    /// <see cref="BankOutstanding"/> of every bank in <c>State.Finance.Banks</c>, by its index there, from one walk over
+    /// the crowns' loans (each bank's sum takes the same loans in the same order as its own walk would). The array is
+    /// reused: read it before the next call.
+    /// </summary>
+    double[] BanksOutstanding()
+    {
+        var banks = State.Finance.Banks;
+        if (banksOutstanding.Length != banks.Count) banksOutstanding = new double[banks.Count];
+        Array.Clear(banksOutstanding);
+        foreach (var c in State.Countries)
+            foreach (var l in c.Finance.Loans)
+            {
+                if (l.Lender != LenderKind.Bankers) continue;
+                for (int bi = 0; bi < banks.Count; bi++)
+                    if (banks[bi].Province == l.Home) banksOutstanding[bi] += l.Principal;
+            }
+        return banksOutstanding;
+    }
+
     /// <summary>
     /// Interest a lender asks of the crown, per year, with every reason as a line in percentage points.
     /// <paramref name="used"/> is the share of the lender's capital already lent (0..1).
@@ -379,14 +401,17 @@ public sealed partial class Simulation
             new(LenderKind.Towns, -1, $"{D.LenderTowns.Name} of {State.Countries[c].Name}", f.TownCapacity,
                 DebtOf(c, LenderKind.Towns), DebtOf(c, LenderKind.Towns)),
         };
-        foreach (var bank in State.Finance.Banks)
+        var banks = State.Finance.Banks;
+        var lentOut = BanksOutstanding(); // what each bank has lent to all crowns: one walk over the loans for all banks
+        for (int bi = 0; bi < banks.Count; bi++)
         {
+            var bank = banks[bi];
             if (!bank.Lending) continue;
             double owedHere = 0;
             foreach (var l in f.Loans) if (l.Lender == LenderKind.Bankers && l.Home == bank.Province) owedHere += l.Principal;
             int owner = State.Provinces[bank.Province].Owner;
             string name = LenderName(LenderKind.Bankers, bank.Province) + (owner >= 0 && owner != c ? $" ({CountryName(owner)})" : "");
-            list.Add(new(LenderKind.Bankers, bank.Province, name, bank.Capacity, BankOutstanding(bank.Province), owedHere));
+            list.Add(new(LenderKind.Bankers, bank.Province, name, bank.Capacity, lentOut[bi], owedHere));
         }
         list.Add(new(LenderKind.Forced, -1, D.LenderForced.Name, f.ForcedCapacity, DebtOf(c, LenderKind.Forced), DebtOf(c, LenderKind.Forced)));
         return list;
