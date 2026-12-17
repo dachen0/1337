@@ -329,6 +329,7 @@ public static class BusinessUi
             int near = sim.ProvincesOf(pc).Where(p => p != sim.C(pc).Capital)
                 .OrderBy(p => sim.ProvincesOf(enemy).Min(q => sim.Map.CenterDistance(p, q))).FirstOrDefault(-1);
             var tries = new List<OfferPeaceCmd>();
+            if (HasArg("--counsel-demo") && !sim.CommitmentsOn) sim.StartCommitments(); // the holders speak (court commitments)
             // --counsel-demo: the enemy holds the seat of one of our lords nearest it and asks for it (court.md's first case).
             if (HasArg("--counsel-demo") && sim.ProvincesOf(pc).Where(p => sim.HolderOf(p) is { } l && l.Seat == p)
                     .OrderBy(p => sim.ProvincesOf(enemy).Min(q => sim.Map.CenterDistance(p, q))).FirstOrDefault(-1) is int seat and >= 0)

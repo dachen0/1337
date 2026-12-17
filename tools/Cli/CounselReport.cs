@@ -43,6 +43,16 @@ static class CounselReport
             Console.WriteLine($"  change of cash a month to the horizon: forecast median {Median(nets.Select(x => x.Forecast)):F2}, actual median {Median(nets.Select(x => x.Actual)):F2}; " +
                               $"actual above forecast in {nets.Count(x => x.Actual > x.Forecast)}/{nets.Count} (on accepting {cash.Count(e => e.Taken == CounselPath.Accept && e.Cash > e.Advice.Treasurer.CashAccept)}/{cash.Count(e => e.Taken == CounselPath.Accept)}, " +
                               $"on fighting on {cash.Count(e => e.Taken == CounselPath.Continue && e.Cash > e.Advice.Treasurer.CashContinue)}/{cash.Count(e => e.Taken == CounselPath.Continue)})");
+            foreach (var course in new[] { CounselPath.Accept, CounselPath.Continue })
+            {
+                // By course, with the court's plan for its men (an input of the forecast) and without it.
+                var g = cash.Where(e => e.Taken == course).ToList();
+                if (g.Count == 0) continue;
+                var with = g.Select(e => (e.Cash!.Value - e.Advice.Treasurer.Cash(course)) / Math.Max(1, e.Advice.Treasurer.Months)).ToList();
+                var without = g.Select(e => (e.Cash!.Value - e.Advice.Treasurer.Cash(course) + e.Advice.Treasurer.PlanSaving(course)) / Math.Max(1, e.Advice.Treasurer.Months)).ToList();
+                Console.WriteLine($"  on {(course == CounselPath.Accept ? "accepting" : "fighting on")} ({g.Count}): error a month median {Median(with):F2} with the plan for the men, {Median(without):F2} without; " +
+                                  $"men paid off in the plan {g.Count(e => e.Advice.Treasurer.Plan(course) is { } pl && pl.Keep < pl.Regiments)}");
+            }
             var due = cash.Where(e => e.Advice.Treasurer.DueLoan >= 0).ToList();
             int tp = due.Count(e => e.Advice.Treasurer.Covers(e.Taken) == true && e.Repaid == true), fp = due.Count(e => e.Advice.Treasurer.Covers(e.Taken) == true && e.Repaid != true);
             int fn = due.Count(e => e.Advice.Treasurer.Covers(e.Taken) == false && e.Repaid == true), tn = due.Count(e => e.Advice.Treasurer.Covers(e.Taken) == false && e.Repaid != true);
@@ -57,7 +67,7 @@ static class CounselReport
         Console.WriteLine($"Chancellor: accepted offers moving land {moved.Count}, provinces {outcomes.Count} (ceded {outcomes.Count(x => x.F.Recipient != x.F.Owner)}, left behind by a ceded seat {outcomes.Count(x => x.F.Recipient == x.F.Owner)})");
         if (outcomes.Count > 0)
         {
-            Console.WriteLine($"  holder a day later as predicted (SyncHoldings mirrored): {outcomes.Count(x => x.O.HolderMatch)}/{outcomes.Count}" +
+            Console.WriteLine($"  holder a day later as predicted: {outcomes.Count(x => x.O.HolderMatch)}/{outcomes.Count}" +
                               $"; lords gone over with their seats {outcomes.Count(x => x.F.HolderAfter >= 0)}, privileges as predicted {outcomes.Count(x => x.F.HolderAfter >= 0 && x.O.Privileges.SequenceEqual(x.F.PrivilegesAfter))}");
             var first = outcomes.Where(x => !double.IsNaN(x.O.ShareFirstMonth)).ToList();
             if (first.Count > 0)
@@ -74,6 +84,13 @@ static class CounselReport
             Console.WriteLine($"  a year on ({year.Count} provinces): same owner {year.Count(x => x.O.OwnerYear == x.O.Owner)}, same holder {year.Count(x => x.O.OwnerYear == x.O.Owner && x.O.HolderYear == x.O.Holder)} " +
                               $"(domain land granted to a lord since {year.Count(x => x.O.OwnerYear == x.O.Owner && x.O.Holder < 0 && x.O.HolderYear >= 0)}); gold a month to the crown then {year.Sum(x => x.O.OwnerYear == x.O.Owner ? x.O.CrownYear : 0):F1} " +
                               $"against {year.Sum(x => x.O.CrownFirstMonth):F1} the first month and {year.Sum(x => x.F.CrownAfter):F1} forecast");
+        if (year.Count > 0)
+        {
+            // The recipient's gold a month a year on, less the forecast (which assumed domain land stays in the domain), by cause.
+            var causes = year.SelectMany(x => x.O.VarianceYear).GroupBy(v => v.Cause).OrderBy(g => g.Key)
+                .Select(g => $"{g.Key} {g.Sum(v => v.Value):+0.00;-0.00} ({g.Count()})");
+            Console.WriteLine($"  a year on, actual less forecast to the recipient's crown, by cause (gold a month; provinces): {string.Join(", ", causes)}");
+        }
         for (int i = 0; i < CounselLog.Years.Length; i++)
         {
             var reached = es.Where(e => e.ReceiptsAt[i] != null && e.Advice.Chancellor.NoAdvice == null && e.Advice.Terms.Provinces.Count > 0).ToList();

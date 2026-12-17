@@ -483,7 +483,7 @@ public sealed partial class Simulation
         if (AtWarAny(r) && D.GarrisonWarFactor != 1 && garrisonWar > 0.005)
             o.Continue.Add(new("Of which garrisons reinforced for war, a month", -garrisonWar * (1 - 1 / D.GarrisonWarFactor), $"a garrison costs ×{Breakdown.Num(D.GarrisonWarFactor, 2)} while the realm is at war"));
         o.PlanContinue = KeepMen(r, CounselPath.Continue);
-        o.Continue.Add(new("Plan for our men: " + o.PlanContinue.Text, 0, "the court's plan on this course (an assumption of the forecast)"));
+        o.Continue.Add(new("Our men (the court's plan)", 0, "fighting on: " + o.PlanContinue.Text + " (an assumption of the forecast)"));
         double warRateNow = WarRateDues(r);
         if (warRateNow > 0.005) o.Continue.Add(new("Of which the war rate of the lords' dues, a month", warRateNow, "the lords pay the war rate while the realm is at war"));
 
@@ -539,7 +539,7 @@ public sealed partial class Simulation
         }
         o.PlanAccept = c.WarEnds ? PayOffMen(r, CounselPath.Accept, day, months) : KeepMen(r, CounselPath.Accept);
         cash += o.PlanAccept.Saving;
-        o.Accept.Add(new("Plan for our men: " + o.PlanAccept.Text, o.PlanAccept.Saving, "the court's plan on this course (an assumption of the forecast)"));
+        o.Accept.Add(new("Our men (the court's plan)", o.PlanAccept.Saving, "accepting: " + o.PlanAccept.Text + " (an assumption of the forecast)"));
         o.CashAccept = cash;
 
         // A truce inside the war, if the receiver can propose one (it leads its side).
@@ -552,7 +552,7 @@ public sealed partial class Simulation
             o.PlanTruce = endsAll ? PayOffMen(r, CounselPath.Truce, day, months) : KeepMen(r, CounselPath.Truce);
             o.CashTruce = o.Treasury + months * (o.Net + truceEnd) + o.PlanTruce.Saving;
             if (Math.Abs(truceEnd) > 0.005) o.Truce.Add(new($"The fighting stops, {months} months", months * truceEnd, truceWhy));
-            o.Truce.Add(new("Plan for our men: " + o.PlanTruce.Text, o.PlanTruce.Saving, "the court's plan on this course (an assumption of the forecast)"));
+            o.Truce.Add(new("Our men (the court's plan)", o.PlanTruce.Saving, "a truce: " + o.PlanTruce.Text + " (an assumption of the forecast)"));
             o.Truce.Add(new("Would they agree?", double.NaN, "unknown: no envoy has asked (their court's terms are not seen)"));
         }
 
@@ -575,7 +575,7 @@ public sealed partial class Simulation
         return new MenPlan
         {
             Course = course, Regiments = regs, Keep = regs,
-            Text = $"keep the {regs} regiments we have (at war the court pays off men only when its credit is gone)",
+            Text = regs == 0 ? "none under arms" : $"keep the {regs} regiments we have (at war the court pays off men only when its credit is gone)",
         };
     }
 
@@ -616,8 +616,8 @@ public sealed partial class Simulation
         plan.Keep = left;
         plan.Saving = saving;
         plan.Monthly = monthly;
-        plan.Text = left == regs
-            ? $"keep the {regs} regiments: the peace budget carries {target}"
+        plan.Text = regs == 0 ? "none under arms"
+            : left == regs ? $"keep the {regs} regiments: the peace budget carries {target}"
             : $"pay off {regs - left} of {regs} regiments, one army at each monthly review, down to what the peace budget carries ({target}); upkeep {Breakdown.Num(monthly, 1)} a month less by the horizon";
         return plan;
     }
@@ -744,7 +744,8 @@ public sealed partial class Simulation
         o.Lasting = lasting;
         o.Prefers = lasting > 0.5 ? CounselPath.Accept : lasting < -0.5 ? CounselPath.Continue : null;
         o.Unavailable.Add("whether fighting on would win back occupied land");
-        o.Unavailable.Add("confirming a lord's old privileges, exemptions, escorts and travel (not in the game yet)");
+        o.Unavailable.Add(CommitmentsOn ? "exemptions, escorts and travel beyond the one privilege a holder may ask to keep"
+                                        : "confirming a lord's old privileges, exemptions, escorts and travel (not in the game yet)");
         o.Unavailable.Add("the conquered lord's loyalty after its change of liege");
         return o;
     }
