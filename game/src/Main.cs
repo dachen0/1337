@@ -247,7 +247,7 @@ public partial class Main : Node
                 (EnabledMods, worldId) = (mods, world);
                 if (!LoadData()) { (EnabledMods, worldId) = previous.Value; previous = null; LoadData(); return; }
             }
-            var sim = global::Sim.SaveGame.Load(Data, File.ReadAllText(path), out var warnings);
+            var sim = global::Sim.SaveGame.LoadFile(Data, path, out var warnings);
             Bind(sim);
             InMenu = false;
             Paused = true;

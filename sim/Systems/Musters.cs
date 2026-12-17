@@ -249,7 +249,7 @@ public sealed partial class Simulation
     public double FieldStrength(int c)
     {
         double s = 0, men = 0;
-        foreach (var a in State.Armies)
+        foreach (var a in ArmiesOwnedBy(c)) // State.Armies by owner, in its order
         {
             if (a.Owner != c || a.Removed) continue;
             s += a.Men * (0.5 + 0.5 * Math.Min(1, a.Morale / Math.Max(0.1, MaxMorale(a))));

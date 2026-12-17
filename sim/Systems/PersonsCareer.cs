@@ -53,6 +53,7 @@ public sealed partial class Simulation
     /// <summary>The living realm a person rules, or governs as regent, lowest realm id first; -1 if none.</summary>
     int ThroneOf(int id, bool regency)
     {
+        if (id >= 0) return regency ? RealmRegentFor(id) : RealmRuledBy(id); // indexed (Characters.cs): the same first country
         foreach (var k in State.Countries)
             if (k.Alive && (regency ? k.Minority && k.Regent == id : k.Ruler == id)) return k.Id;
         return -1;

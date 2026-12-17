@@ -171,6 +171,13 @@ public sealed partial class Simulation
     /// <summary>Optional timing hook for profiling: receives a section name and its duration in milliseconds.</summary>
     public Action<string, double>? Profiler;
 
+    /// <summary>
+    /// For profiling by kind of realm (CLI <c>run --profile --profile-groups</c>): the country whose decisions are being
+    /// timed when the profiler is called, -1 when none. Set only while <see cref="Profiler"/> is set; never read by
+    /// the simulation.
+    /// </summary>
+    public int ProfileCountry = -1;
+
     /// <summary>Advances the game by one day.</summary>
     public void Tick()
     {
@@ -241,8 +248,16 @@ public sealed partial class Simulation
             case EventKind.BusinessArrives: OnBusinessArrives(e.A); break;
             case EventKind.BusinessLapses: OnBusinessLapses(e.A); break;
             case EventKind.BusinessDecides: OnBusinessDecides(e.A); break;
-            case EventKind.LordThink: RunTimed("realm_lords", e.A, OnLordThink); break;
-            case EventKind.GripRecompute: RunTimed("realm_crowns", e.A, OnRealmMonth); break;
+            case EventKind.LordThink:
+                if (Profiler != null) ProfileCountry = e.A >= 0 && e.A < State.Realm.Lords.Count ? State.Realm.Lords[e.A].Realm : -1;
+                RunTimed("realm_lords", e.A, OnLordThink);
+                ProfileCountry = -1;
+                break;
+            case EventKind.GripRecompute:
+                if (Profiler != null) ProfileCountry = e.A;
+                RunTimed("realm_crowns", e.A, OnRealmMonth);
+                ProfileCountry = -1;
+                break;
             case EventKind.ContingentServiceEnds: ContingentServiceEnds(e.A, e.B); break;
             case EventKind.CompanyPay: CompanyMonth(e.A, e.B); break;
             case EventKind.ContingentArrives: ContingentArrives(e.A); break;
@@ -312,6 +327,13 @@ public sealed partial class Simulation
 
     public IReadOnlyList<int> ProvincesOf(int country)
     {
+        EnsureOwned();
+        return ownedBy[country];
+    }
+
+    /// <summary>Builds the provinces-by-owner index if an owner changed (before a parallel pass reads it).</summary>
+    internal void EnsureOwned()
+    {
         if (ownedDirty)
         {
             ownedBy = new List<int>[State.Countries.Count];
@@ -323,19 +345,29 @@ public sealed partial class Simulation
             }
             ownedDirty = false;
         }
-        return ownedBy[country];
     }
 
     public IReadOnlyList<Army> ArmiesAt(int province)
     {
         if (armiesDirty)
         {
-            foreach (var l in armiesAt) l.Clear();
-            foreach (var a in State.Armies) if (a.Fleet == 0) armiesAt[a.Location].Add(a); // aboard a fleet: at sea (Sea.cs)
+            // Only the provinces that held armies are cleared (a few hundred of 17,600, after every move).
+            foreach (int p in armiesAtUsed) armiesAt[p].Clear();
+            armiesAtUsed.Clear();
+            foreach (var a in State.Armies)
+            {
+                if (a.Fleet != 0) continue; // aboard a fleet: at sea (Sea.cs)
+                var l = armiesAt[a.Location];
+                if (l.Count == 0) armiesAtUsed.Add(a.Location);
+                l.Add(a);
+            }
             armiesDirty = false;
         }
         return armiesAt[province];
     }
+
+    /// <summary>The provinces whose list in <see cref="armiesAt"/> the last rebuild filled.</summary>
+    readonly List<int> armiesAtUsed = new();
 
     public Army? FindArmy(int id)
     {
@@ -343,7 +375,45 @@ public sealed partial class Simulation
         return null;
     }
 
-    public IEnumerable<Army> ArmiesOf(int country) => State.Armies.Where(a => a.Owner == country);
+    /// <summary>A country's armies, in the order of <see cref="GameState.Armies"/> (from an index kept by owner).</summary>
+    public IEnumerable<Army> ArmiesOf(int country) => ArmiesOwnedBy(country);
+
+    /// <summary>
+    /// Armies by owner, in the order of <see cref="GameState.Armies"/>: exactly that list filtered by
+    /// <see cref="Army.Owner"/> (which never changes). Rebuilt, into new lists, when an army is added or removed
+    /// (<see cref="ArmyListChanged"/>), or the list or the countries change, so a list in hand is never changed under its
+    /// reader.
+    /// </summary>
+    internal IReadOnlyList<Army> ArmiesOwnedBy(int country)
+    {
+        var all = State.Armies;
+        if (armiesByOwnerVersion != armyListVersion || armiesByOwnerCount != all.Count || !ReferenceEquals(armiesByOwnerList, all)
+            || armiesByOwner.Length != State.Countries.Count)
+        {
+            var by = new List<Army>?[State.Countries.Count];
+            foreach (var a in all)
+                if (a.Owner >= 0 && a.Owner < by.Length) (by[a.Owner] ??= new List<Army>()).Add(a);
+            armiesByOwner = by;
+            armiesByOwnerVersion = armyListVersion;
+            armiesByOwnerCount = all.Count;
+            armiesByOwnerList = all;
+        }
+        if (country < 0 || country >= armiesByOwner.Length)
+        {
+            // An owner outside the countries (none in a game): the list filtered as asked.
+            var l = new List<Army>();
+            foreach (var a in all) if (a.Owner == country) l.Add(a);
+            return l;
+        }
+        return armiesByOwner[country] ?? (IReadOnlyList<Army>)Array.Empty<Army>();
+    }
+
+    List<Army>?[] armiesByOwner = Array.Empty<List<Army>?>();
+    int armiesByOwnerVersion = -1, armiesByOwnerCount = -1, armyListVersion;
+    List<Army>? armiesByOwnerList;
+
+    /// <summary>Called wherever an army is added to or removed from <see cref="GameState.Armies"/>.</summary>
+    void ArmyListChanged() => armyListVersion++;
 
     public void SetOwner(int province, int owner)
     {
@@ -382,26 +452,39 @@ public sealed partial class Simulation
     {
         int n = State.Countries.Count;
         if (!warsDirty && warN == n) return;
-        warMatrix = new bool[n * n];
-        sideMatrix = new bool[n * n];
+        // The n × n matrices are kept and only the cells set last time cleared (2 × 2.3 MB on the globe, rebuilt at every
+        // war's start, end and change of sides).
+        if (warMatrix.Length != n * n) { warMatrix = new bool[n * n]; sideMatrix = new bool[n * n]; warCells.Clear(); }
+        foreach (int cell in warCells) warMatrix[cell] = sideMatrix[cell] = false;
+        warCells.Clear();
         warCount = new int[n];
         foreach (var w in State.Wars)
         {
             foreach (int a in w.Attackers)
             {
                 warCount[a]++;
-                foreach (int d in w.Defenders) { warMatrix[a * n + d] = true; warMatrix[d * n + a] = true; }
-                foreach (int o in w.Attackers) if (o != a) sideMatrix[a * n + o] = true;
+                foreach (int d in w.Defenders) { SetCell(warMatrix, a * n + d); SetCell(warMatrix, d * n + a); }
+                foreach (int o in w.Attackers) if (o != a) SetCell(sideMatrix, a * n + o);
             }
             foreach (int d in w.Defenders)
             {
                 warCount[d]++;
-                foreach (int o in w.Defenders) if (o != d) sideMatrix[d * n + o] = true;
+                foreach (int o in w.Defenders) if (o != d) SetCell(sideMatrix, d * n + o);
             }
         }
         warN = n;
         warsDirty = false;
+
+        void SetCell(bool[] m, int cell)
+        {
+            if (m[cell]) return;
+            m[cell] = true;
+            warCells.Add(cell);
+        }
     }
+
+    /// <summary>Cells set in the war matrices by the last rebuild (a cell may be listed twice, once per matrix).</summary>
+    readonly List<int> warCells = new();
 
     /// <summary>True if the two countries are on opposite sides of some war. The one test for "enemies" everywhere.</summary>
     public bool AtWar(int a, int b)
