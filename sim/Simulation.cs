@@ -169,6 +169,13 @@ public sealed partial class Simulation
     /// <summary>Optional timing hook for profiling: receives a section name and its duration in milliseconds.</summary>
     public Action<string, double>? Profiler;
 
+    /// <summary>
+    /// For profiling by kind of realm (CLI <c>run --profile --profile-groups</c>): the country whose decisions are being
+    /// timed when the profiler is called, -1 when none. Set only while <see cref="Profiler"/> is set; never read by
+    /// the simulation.
+    /// </summary>
+    public int ProfileCountry = -1;
+
     /// <summary>Advances the game by one day.</summary>
     public void Tick()
     {
@@ -238,8 +245,16 @@ public sealed partial class Simulation
             case EventKind.BusinessArrives: OnBusinessArrives(e.A); break;
             case EventKind.BusinessLapses: OnBusinessLapses(e.A); break;
             case EventKind.BusinessDecides: OnBusinessDecides(e.A); break;
-            case EventKind.LordThink: RunTimed("realm_lords", e.A, OnLordThink); break;
-            case EventKind.GripRecompute: RunTimed("realm_crowns", e.A, OnRealmMonth); break;
+            case EventKind.LordThink:
+                if (Profiler != null) ProfileCountry = e.A >= 0 && e.A < State.Realm.Lords.Count ? State.Realm.Lords[e.A].Realm : -1;
+                RunTimed("realm_lords", e.A, OnLordThink);
+                ProfileCountry = -1;
+                break;
+            case EventKind.GripRecompute:
+                if (Profiler != null) ProfileCountry = e.A;
+                RunTimed("realm_crowns", e.A, OnRealmMonth);
+                ProfileCountry = -1;
+                break;
             case EventKind.ContingentServiceEnds: ContingentServiceEnds(e.A, e.B); break;
             case EventKind.CompanyPay: CompanyMonth(e.A, e.B); break;
             case EventKind.ContingentArrives: ContingentArrives(e.A); break;
