@@ -347,8 +347,10 @@ public class ReviewWave1Tests
     public void CommanderCommandsRejectForeignArmiesAndPeople()
     {
         var sim = Simulation.NewGame(w.Data, 1);
-        var mine = sim.ArmiesOf(0).First();
-        var theirs = sim.State.Armies.First(x => x.Owner != 0);
+        // Most realms start without a field army now (the start force is what the budget carries): raise them if needed.
+        int other = sim.State.Countries.First(x => x.Alive && x.Id != 0).Id;
+        var mine = sim.ArmiesOf(0).FirstOrDefault() ?? sim.CreateArmy(0, sim.State.Countries[0].Capital, 1, 1.0);
+        var theirs = sim.State.Armies.FirstOrDefault(x => x.Owner != 0) ?? sim.CreateArmy(other, sim.State.Countries[other].Capital, 1, 1.0);
         var foreignRuler = sim.RulerOf(theirs.Owner)!;
         Assert.False(sim.Execute(new AssignCommanderCmd(0, theirs.Id, sim.State.Countries[0].Ruler)).Ok);
         Assert.False(sim.Execute(new AssignCommanderCmd(0, mine.Id, foreignRuler.Id)).Ok);

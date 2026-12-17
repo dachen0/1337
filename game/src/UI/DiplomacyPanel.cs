@@ -249,7 +249,8 @@ public partial class DiplomacyPanel : PanelContainer, IHudPanel
         var others = theirs.Where(x => !onUs.Contains(x.P)).Take(8).ToList();
         if (others.Count > 0)
             body.AddChild(Ui.Text("Claims: " + string.Join(", ", others.Select(x => $"{sim.ProvinceName(x.P)} of {sim.CountryName(sim.State.Provinces[x.P].Owner)} ({WarDialogs.ClaimText(x.K)})")),
-                13, null, "Land lost in the last " + sim.D.LostClaimYears + " years, and border land whose people share this country's culture. A war for claimed land is just.", 400));
+                13, null, "Land lost in the last " + sim.D.LostClaimYears + " years, claims standing at the start (the world's history, kept " + sim.D.LostClaimYears +
+                " years), and border land whose people share this country's culture. A war for claimed land is just.", 400));
         if (dynastic.Count > 0)
             body.AddChild(Ui.Text("Dynastic claims on " + string.Join(", ", dynastic.Select(sim.CountryName)), 13, null,
                 "The ruler descends from that realm's house: a just cause for war on its border land.", 400));

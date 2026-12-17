@@ -676,6 +676,7 @@ public sealed partial class Simulation
         }
         if (house != null && house.Head == c.Id) UpdateHead(house, c);
         if (house != null) RealmOnHeadDied(c, house);
+        OnClaimantDied(c);
     }
 
     void UpdateHead(House h, Character dead)
@@ -725,6 +726,7 @@ public sealed partial class Simulation
         }
         else if (how == HowKin) State.Demography.KinSuccessions++;
         Crown(countryId, heir, how, dead);
+        OnSucceeded(countryId, heir, dead);
     }
 
     void EndReign(Country country, ReignEnd why)
@@ -985,6 +987,7 @@ public sealed partial class Simulation
     {
         var ruler = Ch(country.Ruler);
         if (ruler == null) return -1;
+        if (ChooseRegent(country) is var chosen && chosen != -2) return chosen;
         bool CanRule(Character c) => c.Alive && c.Id != ruler.Id && c.Country == country.Id && IsAdult(c) && RealmRuledBy(c.Id) < 0;
         var mother = Ch(ruler.Mother);
         if (mother != null && CanRule(mother)) return mother.Id;

@@ -51,6 +51,14 @@ public sealed partial class Simulation
                 Bad($"{who}: treasury {c.Treasury}, manpower {c.Manpower}/{c.MaxManpower}, stragglers {c.Stragglers}");
             if (!c.Alive) continue;
             if (ProvincesOf(c.Id).Count == 0) Bad($"{who}: alive with no provinces");
+            // Crown finance: arrears never negative; loans finite; debt within the ceiling the monthly pass enforces.
+            var f = c.Finance;
+            if (!Ok(f.HouseholdArrears) || !Ok(f.PayArrears) || !Ok(f.MonthsUnpaid) || !Ok(f.PayMen) || !Ok(f.Revenue))
+                Bad($"{who}: arrears {f.HouseholdArrears}/{f.PayArrears}, months unpaid {f.MonthsUnpaid}, pay men {f.PayMen}, revenue {f.Revenue}");
+            foreach (var l in f.Loans)
+                if (!Ok(l.Principal) || !Ok(l.Rate)) Bad($"{who}: loan {l.Id} principal {l.Principal}, rate {l.Rate}");
+            double debt = TotalDebt(c.Id), ceiling = DebtCeiling(c.Id);
+            if (debt > ceiling * 1.0001 + 1) Bad($"{who}: debt {debt:F1} above its ceiling {ceiling:F1}");
             if (c.Capital < 0 || c.Capital >= np || st.Provinces[c.Capital].Owner != c.Id) Bad($"{who}: capital {c.Capital} is not its own province");
             var ruler = Ch(c.Ruler);
             if (ruler == null || !ruler.Alive) Bad($"{who}: ruler {c.Ruler} is dead or missing");
@@ -101,7 +109,7 @@ public sealed partial class Simulation
             if (i > 0 && dip0.Suspended[i - 1].Id >= w.Id) Bad($"{what}: suspended wars not sorted by id");
             if (!warIds.Add(w.Id)) Bad($"{what}: also among the wars being fought, or listed twice");
             if (!w.Suspended) Bad($"{what}: no truce date");
-            if (IsRising(w)) Bad($"{what}: a rising may not be suspended by a truce");
+            if (IsRising(w)) Bad($"{what}: a rising for redress or independence may not be suspended by a truce (a war for the throne may)");
             if (w.Attackers.Count == 0 || w.Defenders.Count == 0) Bad($"{what}: a side is empty");
             var seen = new HashSet<int>();
             foreach (int c in w.Attackers.Concat(w.Defenders))
@@ -197,6 +205,7 @@ public sealed partial class Simulation
         if (SeaOn) CheckSeaInvariants(Bad); // the sea (Sea.cs)
         CheckRealmInvariants(Bad);
         CheckWagesInvariants(Bad); // wages (Wages.cs)
+        CheckSuccessionInvariants(Bad);
         return problems;
     }
 }

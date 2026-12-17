@@ -268,9 +268,9 @@ public class WagesTests
         Assert.False(sim.WagesOn);
         Assert.Null(sim.State.Wages);
         sim.State.Version = 5;
-        Assert.Equal("B77471C9EBDE804B", SaveGame.StateHash(sim.State));
+        Assert.Equal("58D8BE64CD490D7B", SaveGame.StateHash(sim.State));
         Run(sim, 400);
-        Assert.Equal("808C26BD69A43615", SaveGame.StateHash(sim.State));
+        Assert.Equal("31ACCD28D6E64F4A", SaveGame.StateHash(sim.State));
         Assert.DoesNotContain("\"Wages\"", SaveGame.Serialize(sim));
         int c = sim.State.Countries.First(x => x.Alive).Id;
         Assert.False(sim.Execute(new SetWageLawCmd(c, 1)).Ok);

@@ -112,6 +112,7 @@ public sealed partial class Simulation
             SeaCommand sc => SeaOn ? DoSea(sc) : CommandResult.Fail("The sea is off (sea_enabled)"),
             RealmCommand r => DoRealm(r),
             WagesCommand w => DoWages(w),
+            SuccessionCommand s => DoSuccession(s),
             _ => CommandResult.Fail("Unknown command"),
         };
     }
@@ -237,6 +238,7 @@ public sealed partial class Simulation
         int receiver = Counterpart(w, o.Country, o.To);
         if (o.Country == w.Attacker) w.LastOfferAttacker = State.Day;
         else if (o.Country == w.Defender) w.LastOfferDefender = State.Day;
+        var counsel = CounselLog?.Offered(this, w, o.Country, receiver, terms); // the councillors' shadow advice (Counsel.cs): reads only
 
         if (UsesBusiness(receiver, PeaceOfferKind.Key))
         {
@@ -248,10 +250,13 @@ public sealed partial class Simulation
             };
             State.Offers.Add(offer);
             DiplomacyVersion++;
+            if (counsel != null) CounselLog!.Pending(counsel, offer.Id);
             RaiseBusiness(PeaceOfferKind.Key, Actor.Country(o.Country), receiver, new[] { offer.Id, w.Id });
             return CommandResult.Done("Offer sent.");
         }
-        if (EvaluatePeace(receiver, w, o.Country, terms, out var reason))
+        bool accepted = EvaluatePeace(receiver, w, o.Country, terms, out var reason);
+        if (counsel != null) CounselLog!.Answered(this, counsel, accepted, reason);
+        if (accepted)
         {
             ApplyPeace(w, o.Country, receiver, terms);
             return CommandResult.Done($"{CountryName(receiver)} accepted the peace.");
@@ -270,6 +275,7 @@ public sealed partial class Simulation
         if (w == null) return CommandResult.Fail("That war is already over");
         if (!r.Accept)
         {
+            CounselLog?.Answered(this, offer.Id, false, "Refused");
             Post(MessageKind.Info, $"{CountryName(r.Country)} refused {CountryName(offer.From)}'s peace offer.", r.Country, offer.From);
             BusinessAnsweredDirectly(r.Country, PeaceOfferKind.Key, offer.Id, accept: false);
             return CommandResult.Done("Refused.");
@@ -280,6 +286,7 @@ public sealed partial class Simulation
         var why = CannotOfferPeace(offer.From, w, offer.To, t);
         if (why != null) return CommandResult.Fail("The offer is no longer valid: " + why);
         BusinessAnsweredDirectly(r.Country, PeaceOfferKind.Key, offer.Id, accept: true);
+        CounselLog?.Answered(this, offer.Id, true, "Accepted");
         ApplyPeace(w, offer.From, offer.To, t);
         return CommandResult.Done("Peace signed.");
     }

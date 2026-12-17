@@ -26,8 +26,10 @@ try
         "geogen" => GeoGenCommand.Run(opts, root, dataDir),
         "earthgen" => EarthGenCommand.Run(args, opts, root),
         "markets" => MarketsReport.Command(opts, LoadData),
+        "finance-probe" => FinanceProbe.Run(opts, LoadData),
         "climate" => ClimateReport.Command(opts, LoadData),
         "realm" => RealmReport.Command(opts, LoadData),
+        "counsel" => CounselReport.Command(opts, LoadData),
         "wages" => WagesReport.Command(opts, LoadData), // wages: the arc after the plague (WagesReport.cs)
         _ => Help(),
     };
@@ -86,6 +88,8 @@ int Help()
           wages    [--years 110] [--seed 1] [--kill 0.4 --at 1347]: the arc after the plague for a feudal and a household
                    realm (real income, rent a holding, lords' income, output a head, people at 0/10/25/50/100 years).
 
+          finance-probe [--seed 1] [--play TAG] [--years 20]: crowns' budgets at the start, the AI's armies over the
+                   first year, and with --play a passive player's debts, arrears and army over the years.
           climate  [--years 400] [--seeds 1,2,3] [--lat-min 40] [--lat-max 60] [--verbose]: the climate a game on each seed
                    would have (docs/design/climate_change.md): a latitude band's temperature by decade, cold spells,
                    eruptions, floods, and the patterns' correlation with distance.
