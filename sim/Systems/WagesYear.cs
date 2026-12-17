@@ -15,8 +15,13 @@ public sealed partial class Simulation
     {
         if (!WagesOn) return;
         EnsureWagesLists();
+        if (Date.Month == 1) Run("  wages_year", YearlyWages);
+        Run("  wages_month", MonthWages);
+    }
+
+    void MonthWages()
+    {
         var w = Wg;
-        if (Date.Month == 1) YearlyWages();
         int nc = Data.PopClasses.Count;
         for (int p = 0; p < Map.Count; p++)
         {
@@ -28,8 +33,7 @@ public sealed partial class Simulation
             // The commons' demand for crafts and services, likewise in steps.
             double dm = State.Provinces[p].Pops.Count == 0 ? 1 : DemandTarget(p);
             if (Math.Abs(dm - w.Demand[p]) > D.FillFactorStep * w.Demand[p]) w.Demand[p] = dm;
-            // This month's terms and welfare ratios; the welfare ratio over the last two years or so, for births,
-            // deaths and want.
+            // This month's terms and welfare ratios; the welfare ratio over the last two years or so, for births and want.
             MonthTerms(p, monthDivision);
             for (int c = 0; c < nc; c++)
             {

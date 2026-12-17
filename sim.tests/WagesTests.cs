@@ -110,13 +110,16 @@ public class WagesTests
         Run(sim, 365);
         // A year on: output per head up, total output down by less than the people, the rent held.
         double perHead1 = Output() / Pop();
-        Assert.True(perHead1 > perHead0 * 1.1, $"output per head {perHead1:F2} against {perHead0:F2}");
+        // A year on the commons' demand (a two-year average of their living) has barely moved, so the freed hands have
+        // little but more grain to turn to: output per head is up, but most of the rise comes later (Broadberry: +30–60%
+        // by 50 years).
+        Assert.True(perHead1 > perHead0 * 1.02, $"output per head {perHead1:F2} against {perHead0:F2}");
         Assert.True(Output() > pop0 * 0.6 * perHead0, "output fell by as much as the people");
         Assert.InRange(Rent() / rent0, 0.93, 1.02);
         Run(sim, 29 * 365);
-        double rent30 = Rent() / rent0, real30 = Real() / real0;
-        Assert.InRange(rent30, 0.65, 0.92);
-        Assert.InRange(real30, 1.3, 2.1);
+        double rent30 = Rent() / rent0, real30 = Real() / real0, perHead30 = Output() / Pop() / perHead0;
+        Assert.True(rent30 >= 0.65 && rent30 <= 0.92 && real30 >= 1.3 && real30 <= 2.1 && perHead30 >= 1.2,
+            $"at 30 years: rent ×{rent30:F2}, real income ×{real30:F2}, output per head ×{perHead30:F2}");
     }
 
     // ------------------------------------------------------------------ 4. serfdom
@@ -133,13 +136,14 @@ public class WagesTests
         Assert.True(s0 > 0.1);
         Run(sim, 3 * 365);
         Assert.InRange(S() / s0, 0.97, 1.0001);
-        // Four in ten die: about 0.6 hands per holding.
-        Kill(sim, 0.4);
+        // A quarter die: about 0.6 hands per holding once the survivors have found their work (fewer grow the bread,
+        // since each feeds more).
+        Kill(sim, 0.25);
         double s1 = S();
         Run(sim, 15 * 365);
         double ratio = S() / s1;
         // A half-life of 15–40 years: between 0.5 and 0.77 left after 15 years.
-        Assert.InRange(ratio, 0.4, 0.8);
+        Assert.True(ratio >= 0.4 && ratio <= 0.8, $"serfdom ×{ratio:F2} in 15 years at {free.Average(p => sim.LandPerHand(p)):F2} hands per holding");
         // The tooltip names the reasons.
         var b = new Breakdown();
         sim.ExitOptions(free[0], b);

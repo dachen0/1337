@@ -181,10 +181,10 @@ public sealed partial class Simulation
                 foodCount += slots[s].Count;
                 foodRations += slots[s].Count * slots[s].Food * (slots[s].Origin == JobOrigin.Land ? j.FillFactor : 1);
             }
-        if (foodRations > 0)
+        if (wages) SubsistenceFill(j, open, left, pop); // wages: the rations, most food a hand first (Wages.cs)
+        else if (foodRations > 0)
         {
-            double margin = wages ? 1 + D.FoodMargin * Math.Clamp((j.FillFactor - 1) * 4, 0, 1) : 1; // only with land to spare
-            double farmers = pop * D.FoodNormalRation * margin / (foodRations / foodCount);
+            double farmers = pop * D.FoodNormalRation / (foodRations / foodCount);
             for (int c = 0; c < nc && farmers > 1e-12; c++) Fill(j, open, left, c, c, ref farmers);
         }
         // 1. Every class fills its own jobs, best first.

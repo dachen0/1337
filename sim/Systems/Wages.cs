@@ -212,6 +212,44 @@ public sealed partial class Simulation
     /// <summary>Last month's land factor: what the subsistence fill reckons a farmer grows (1 with wages off).</summary>
     public double FillFactor(int p) => WagesOn ? Wg.LandFactor[p] : 1;
 
+    /// <summary>
+    /// The subsistence fill with wages on (Jobs.cs, step 0): each class's people take its food jobs, those that feed most
+    /// a hand first (the bread before the beasts), until the province's people are fed at the normal ration with the
+    /// margin where land is to spare (food_margin: seed, fodder, ale and the store against a bad year). Counted in
+    /// rations, not hands, so a pasture that feeds few a hand does not use up the farmers the fields need.
+    /// </summary>
+    void SubsistenceFill(ProvinceJobs j, Span<double> open, Span<double> left, double pop)
+    {
+        double ff = j.FillFactor;
+        double rations = pop * D.FoodNormalRation * (1 + D.FoodMargin * Math.Clamp((ff - 1) * 4, 0, 1));
+        int n = j.Slots.Length;
+        Span<int> order = stackalloc int[n];
+        int m = 0;
+        for (int s = 0; s < n; s++) if (j.Slots[s].Food > 0) order[m++] = s;
+        double Per(int s) => j.Slots[s].Food * (j.Slots[s].Origin == JobOrigin.Land ? ff : 1);
+        // Stable insertion sort, most food a hand first (a handful of slots).
+        for (int a = 1; a < m; a++)
+        {
+            int x = order[a], b = a - 1;
+            while (b >= 0 && Per(order[b]) < Per(x)) { order[b + 1] = order[b]; b--; }
+            order[b + 1] = x;
+        }
+        for (int c = 0; c < left.Length && rations > 1e-12; c++)
+            for (int i = 0; i < m && rations > 1e-12 && left[c] > 0; i++)
+            {
+                int s = order[i];
+                if (j.Slots[s].Class != c || open[s] <= 0) continue;
+                double per = Per(s);
+                if (per <= 0) continue;
+                double take = Math.Min(Math.Min(open[s], left[c]), rations / per);
+                open[s] -= take;
+                left[c] -= take;
+                rations -= take * per;
+                j.Employed[c] += take;
+                j.Fills.Add(new JobFill(s, c, take));
+            }
+    }
+
     /// <summary>Irrigated land for wages: only with the harvest's climate on (geo_harvest_climate), as for the harvest.</summary>
     bool WagesIrrigated(int p) => HarvestClimate && Irrigated(p);
 

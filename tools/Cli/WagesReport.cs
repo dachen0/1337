@@ -150,6 +150,7 @@ static class WagesReport
         readonly int[] region;
         readonly List<string> regions = new();
         readonly double[] last, moved;
+        readonly int[] seen; // the decade each province last added its people to a decade's start
         // [region][decade] -> sums
         readonly Dictionary<(int Region, int Decade), double[]> flows = new();
         readonly Dictionary<(int Region, int Decade), double[]> extra = new(); // person-years, start pop, end pop, food a head × years, famine years, harvest years
@@ -161,6 +162,7 @@ static class WagesReport
             region = new int[n];
             last = new double[n];
             moved = new double[n];
+            seen = new int[n];
             for (int p = 0; p < n; p++)
             {
                 var ps = sim.State.Provinces[p];
@@ -195,7 +197,7 @@ static class WagesReport
                 var ps = sim.State.Provinces[p];
                 double pop = sim.TotalPop(p);
                 var e = Get(extra, p, 6);
-                if (e[1] == 0) e[1] = last[p] > 0 ? last[p] : 1e-12; // start of the decade (the first month seen)
+                if (seen[p] != Decade) { seen[p] = Decade; e[1] += last[p]; } // the decade's people at its start
                 e[0] += pop / 12;
                 if (ps.Pops.Count > 0)
                 {
