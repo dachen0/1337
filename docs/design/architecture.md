@@ -1511,6 +1511,44 @@ the owner of commitments.
 
 At stage 2: 1,070 lags; 301 Meant, 1 Unknown, 1 Suspect, 143 NoField, 624 without a word.
 
+## H. Should a step carry its own declaration? (a question, not built)
+
+The owner asked for a design where a step declares the state it locks and the graph is built once at start. Stage 1
+builds the graph once at start (`Plan.Build`), from declarations at module grain in a generated file
+(`sim/ScheduleAccess.cs`). The question is whether each step should instead carry its declaration in code beside it
+(`new("climate", Month, "Climate", s => s.Climate.Advance(), Reads: "Climate Game", Writes: "Climate ClimateRecords")`,
+or an attribute on the method), with the analyser only checking.
+
+**What it would take.** About a day: `Step` and `Handler` get `Reads`, `Writes`, `Lags` (the record already has the
+shape); `Plan` reads them instead of `Declared.Steps`; `deps declare` becomes a check that prints the line to paste
+where the code and the measurement differ (it cannot safely rewrite hand-written code); the 69 entries move into
+`Schedule.cs` (about 350 lines). The start-up checks and `ScheduleTests` are unchanged.
+
+**What it would cost.**
+
+- *Drift lands in shared lines.* A step's measured access changes when anything it calls changes: a chronicle helper
+  that starts reading a new table changes the reads of every step that posts a line (42 of the 67 steps and handlers
+  read the chronicle's module today). Today the
+  generator rewrites the file and a merge resolves by regenerating (E.6). With declarations in `Schedule.cs`, every such
+  change edits lines of other owners' steps in the one file every branch touches, by hand.
+- *The analyser's over-approximations become hand-written.* `KwHolder` (E.5) made three false writes; a check-only
+  analyser makes the step's author declare them, or argue with the tool.
+- *A modder cannot add a step today.* Mods are data (README, Modding); a new step is C# in the repository and goes
+  through the analyser anyway. The case where a step must declare itself without the analyser is a code mod, which does
+  not exist.
+
+**What it would give.** The declaration next to the code in review (the generated file's diff gives the same, one file
+away); and a way for code that the analyser does not see (a future code mod) to say what it touches.
+
+**Recommendation: not now.** Keep the measured declaration generated; keep by hand only what the tool cannot know (the
+lags' words, the owners), as now. Two steps get most of the locality at little cost, when wanted:
+
+1. Split the generated file by module (`sim/Declared/<Module>.cs`, a partial class each), so each owner's words sit in
+   a file of their own and a merge conflicts only where two branches word the same module.
+2. When code mods come: an optional `Declares:` on a `Step`, used where the analyser has not measured the step (a mod's),
+   and checked against the measurement where it has. The plan already refuses a schedule whose lags and writers are
+   undeclared, so a mod's step that declares wrongly fails at start, not in a long run.
+
 ## Decisions for the owner
 
 1. **Order: declared and checked, or derived?** *Recommendation: declared and checked* (C.2). A derived order needs the
