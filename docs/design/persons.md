@@ -543,8 +543,9 @@ The design is wrong if:
 | `persons.retinue_inherited` | share of a dead lord's `Service` ties still standing 5 years later | P§3.4 |
 | `persons.light_share` | light persons as a share of people, by region: under 1% (Sweden) to 6–15% (Poland, northern Castile) at scale 1 | P§6.1 |
 | `persons.bargaining_holders` | holders of stakes per realm: tens to hundreds | P§6.2 |
-| `persons.house_male_line_failed_25y` | houses (collaterals counted) failing in the male line within 25 years | P§7 |
-| `persons.new_houses_per_generation` | share of a region's elite houses at a date that were not elite 30 years earlier | P§7 |
+| `persons.house_extinct_100y` | noble houses (collaterals counted) extinct in the male line within a century: about half | P§7.1 (Forez 54–55% a century) |
+| `persons.new_great_landowners_60y` | share of a region's great landowners who were not among them 60 years earlier: a fifth to a third (England) | P§7.2 (Stone and Stone) |
+| `persons.ennobled_last_century` | share of a nobility ennobled in the past century: about a quarter where office ennobles (France), near zero where closed (Poland) | P§7.2 |
 | `persons.attainted_alive` | attainted houses still alive when a restoration is weighed | `succession_wars.md` (now 26%) |
 | `persons.threads_hash` | state hash with 1 and 8 threads | equal |
 
@@ -730,11 +731,22 @@ the period used, each a system's act on a light person:
   officer's holding).
 - **Grant for service**: forfeited or conquered land goes to a light man with `Service` ties to the grantor and a record
   in war or office.
-- **Office**: in realms where office ennobled (P§7), a light officer or burgher appointed to such an office changes
-  rank and class.
+- **Office**: in realms where office ennobled (P§7.2: in France about a quarter of the nobility of 1789 had been
+  ennobled in that century, most by office), a light officer or burgher appointed to such an office changes rank and
+  class, at once or after the realm's years in office (twenty for a *secrétaire du roi* after 1715).
+- **Sale and litigation**: where titles or noble status were sold or won at law (Castile's titles from 1679, the
+  hidalguía suits; Venice's 125 families in 1646–1718), a light person with the means buys the rank when the crown
+  offers it, as a finance measure the crown chooses.
 - **Examination**: in examination realms, a passed candidate becomes a light person of degree rank.
 - **One-generation elites**: where the elite was recruited and its sons excluded (mamluks, the Ottoman *kul*), new
   members are light persons drawn from recruits, and their sons fall to a lower rank by the realm's custom.
+
+Each realm's data names the routes it allows and their price (`persons.routes`: heiress custom, sale of land, grants,
+ennobling offices and years, sale of rank, examinations, recruitment), because rates differed by law far more than by
+demography: open in France and Castile, almost closed in Poland (about a thousand ennoblements in two centuries
+against some 700,000 szlachta) and in Venice until war forced sales (P§7.2). Since status persisted strongly (an
+intergenerational correlation of 0.7–0.9 in surname studies, P§7.2), the routes draw first on the light tier and on
+the pop groups just below it (burghers, clergy), rarely on peasants.
 
 At the lower edge, a light household is drawn **out of a pop group** only when a system needs a holder and no light
 person qualifies in the region: a vacant benefice, office, council seat, command or examination pass, or a firm in
@@ -804,11 +816,16 @@ events, the court's forecasts, and the persons tier.
 ### 16.12 The succession findings: which the tiers fix
 
 The succession build measured three things (`succession_wars.md`, calibration; plausibility row `char.line_failed_25y`):
-1. **Ruling lines fail too often** (42–44% within 25 years against 20–30%). Part of this is what is tracked: the
-   record stops following cadets after `cadet_generations` and drops daughters who marry out, so the collaterals who
-   inherited in the period are missing. The light tier keeps them, and the heir search reaches into it (§16.5). The
-   rest is demography (marital fertility, child mortality, remarriage after a childless marriage, the age at which
-   heirs marry), which belongs to `family.md`. Test: line failure with the tier on and off at the same demography.
+1. **Ruling lines fail too often** (`char.line_failed_25y` 42% against 20–30%: whether a house is still headed by a
+   male-line descendant of its head 25 years earlier). The measure is the head's own line, so tracking collaterals does
+   not change it directly. What the tier changes is the reason for `characters.md`'s bounding valves: sons pushed into
+   the Church by crowding in large houses, younger sons marrying with probability 0.55, branches that stop marrying
+   after `cadet_generations`. Those valves exist to keep the tracked record small; with the light tier they can return
+   to the period's rates (P§7, D), which can only raise the survival of the head's line. The rest is demography
+   (marital fertility, child mortality, remarriage after a childless marriage, the age at which heirs marry) and
+   belongs to `family.md`. Test: line failure with the valves at their bounding values and at the period's values,
+   tier on, same demography. Separately, the tier makes the *house* measure honest (`char.house_extinct_25y`, now
+   too low at 8%, and lords' houses, which the collector cannot follow today because cadets leave the record).
 2. **Three in four attainted houses are extinct when restoration is weighed**, because landless houses are not kept
    going. Demotion instead of pruning (§16.5) fixes this directly: the attainted house goes on in the light tier.
 3. **Royal claimants have no following** because brothers and cousins hold no land. The ties graph and the tier give
