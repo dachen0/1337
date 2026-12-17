@@ -649,6 +649,45 @@ What follows from it:
   loyalty and finance terms that structures route through personalness) to the fact it stands for. The three
   skills go when nothing reads them.
 
+**How many persons.** As many as the simulation can carry, in two tiers.
+
+- *Who is at the top.* The legal nobility was about 1 to 2 percent of people in France, Germany and England (counting
+  the gentry) and 5 to 10 percent or more in Castile and Poland. Add the beneficed and higher clergy, the ruling
+  families and substantial merchants of the towns (Florence in 1427: 9,780 households, about 38,000 people, with
+  wealth and office concentrated in a few hundred of them) and office-holders or degree-holders (China's gentry by
+  examination or purchase: on the order of a million men in the early 1800s, about a quarter of a percent of the
+  population before counting their families). The broad elite with its families is then about 2 to 3 percent of
+  people, and its heads of household about half a percent. On the stage-1 map (142 million) that is some 3 to 4
+  million persons and 600,000 to 850,000 heads; on the Old World map roughly three times that. The inner elite, the
+  holders a ruler must bargain with one by one (magnates, bishops, great merchant houses, high officers), is a
+  hundredth of that. Today the game tracks about 10,000 living people on the stage-1 map: 0.007 percent, the
+  inner elite's upper half.
+- *Two tiers.* A **full person** holds something at stake and decides about it (D10). A **light person** belongs
+  to the broad elite: born, schooled, married, employed, widowed and buried as an individual, with aptitudes,
+  knowledge and ties, but deciding nothing alone. Light persons are the pool that marriages, offices, loans,
+  juries, garrisons, councils and risings draw on. A light person who acquires a stake (inherits, buys land,
+  is appointed, takes command, marries an heiress) is promoted, and a full person who loses everything is demoted,
+  not deleted: a landless house keeps its claim and its grudges.
+- *Measured cost.* A light person kept in flat arrays (76 bytes) and visited once a year costs about 0.2
+  microseconds a year on one core: a million of them add 0.2 seconds to a simulated year and 72 MiB; five million
+  add 0.9 seconds. A full character today costs at least 5 microseconds a year, twenty times more, so the broad
+  tier cannot simply reuse today's representation. Saves need a binary block for the light tier. The count is a
+  world setting with a budget, raised as systems give these people something to do.
+- *Not on the GPU.* The whole yearly round for a million light persons is half a millisecond per simulated day on
+  one core, less than a round trip to the graphics card. The work is sparse and branching (matching partners,
+  creating children, editing ties), which is what a GPU is bad at. The simulation must give the same result on
+  every machine and run without a graphics card (tests, the CLI); GPU arithmetic differs between vendors and
+  drivers, and a second implementation that must agree bit for bit is a permanent cost. The time goes to decisions
+  (the AI is over a third of a tick), campaigns and markets. The levers are tiers, scheduling, flat arrays and the
+  CPU's cores, split by region in a fixed order.
+- *Families die out; new ones rise from below.* About a quarter of English noble families failed in the male line in
+  each generation of the 1300s and 1400s (McFarlane 1973), and the ranks were refilled by marriage to heiresses,
+  purchase by merchants, lawyers and officials, and grants for service in war and government. With the broad tier
+  tracked, most replacement needs no invention: the family that marries the heiress or buys the manor already
+  exists. At the lower edge of the tracked tier, a new household is drawn out of the pop group that holds the
+  wealth or the post (and leaves it), at rates set by what that group can afford and what has fallen vacant. No
+  one is created from nothing, and no quota keeps the number of houses constant.
+
 Research and design: `docs/research/persons_and_networks.md`, `docs/design/persons.md` (to be written; the sources
 above are the starting list, to be checked there).
 
@@ -676,8 +715,8 @@ The game should not store a border type. Whether an edge is a line or a zone com
    the 1600s and 1700s (France and the Austrian Netherlands exchanged enclaves by treaty in 1769 and 1779).
 2. **In open country, control is presence.** The start ledger already separates possession, revenue, justice, force,
    religion and market (`state.md`), and grip already spreads from seats (§5.2). In thinly peopled land those
-   channels reach only as far as posts do: a fort, a garrison town, a customs house, a mission, a colony of
-   soldier-settlers, the radius a patrol can ride and return. Beyond them people pay when visited, pay two lords, or
+   channels reach only as far as posts do: a fort, a garrison town, an official's seat, a customs house, a mission,
+   a colony of soldier-settlers, the radius a patrol can ride and return. Beyond them people pay when visited, pay two lords, or
    pay none, and move away when the demand rises (Scott 2009). Ownership on the map is then a claim; what a ruler
    receives depends on presence. Claims can overlap and can be empty. The 1337 gazetteers already mark places
    as ownerless; the rules should let them stay so.
