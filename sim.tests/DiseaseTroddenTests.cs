@@ -39,7 +39,9 @@ public class DiseaseTroddenTests
     /// <summary>The same infected province and the same country in front of it, with and without a road, and with more or less traffic.</summary>
     int Struck(Func<int, IEnumerable<Simulation.Trodden>>? road, bool switchOn = true, int trials = 6)
     {
-        var data = switchOn ? w.Data : GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"disease_trodden_links_enabled\": false }"));
+        // The crowd's spread, not the carrier's (DiseaseCarrierTests): these are about what the loads carry.
+        var data = GameData.Load(WorldFixture.WithDefines(w.Source, switchOn
+            ? "{ \"disease_carrier_enabled\": false }" : "{ \"disease_trodden_links_enabled\": false, \"disease_carrier_enabled\": false }"));
         int d = data.Diseases.IndexOf(Plague), hits = 0;
         for (ulong seed = 1; seed <= (ulong)trials; seed++)
         {
