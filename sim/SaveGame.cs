@@ -37,8 +37,11 @@ public static class SaveGame
     /// 13: disease round two: the epidemics' own random stream (EpidemicState.Own), written when the round is on.
     /// Older saves still load and start that stream on their first day. The number rises so that older code refuses
     /// such a save: it would drop the stream unseen and draw the epidemics from the shared one.
+    /// 14: frontiers stage 1 (GameState.Frontiers: foundings under way and posts, written from the first founding;
+    /// claims of possession with no holder). Older saves still load. The number rises so that older code refuses
+    /// such a save instead of dropping the posts and their pay unseen.
     /// </summary>
-    public const int FormatVersion = 13;
+    public const int FormatVersion = 14;
 
     /// <summary>The oldest format this build still reads, migrating it on load.</summary>
     public const int OldestReadableVersion = 7;

@@ -330,6 +330,22 @@ public sealed partial class Simulation
                             : $"The lords refuse the war rate of dues: their mean loyalty is {Breakdown.Num(consent, 0)}, they grant it from {Breakdown.Num(RR.ConsentLoyalty, 0)}.", c);
     }
 
+    /// <summary>
+    /// The war rate of dues ends with the realm's last war: on the day of the peace, the truce or the war's end, the
+    /// lords owe the peace rate again, not from the next monthly review (<see cref="UpdateWarRate"/>, up to 30 days
+    /// later; found by court step 3's first collections and by the armies branch). A war begun again is asked for at
+    /// the next review, as before.
+    /// </summary>
+    internal void WarRateEnds(int c)
+    {
+        if (!D.WarRateEndsWithPeace || c < 0 || c >= State.Countries.Count || !State.Countries[c].Alive) return;
+        var cr = RealmOf(c);
+        if (!cr.WarRate || AtWarAny(c)) return;
+        cr.WarRate = false;
+        cr.ConsentAsked = -1;
+        RealmVersion++;
+    }
+
     /// <summary>Each month of the war rate, the lords resent the burden a little more (one memory per war).</summary>
     void WarDuesGrievance(int c)
     {

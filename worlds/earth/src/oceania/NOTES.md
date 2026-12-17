@@ -694,3 +694,18 @@ lands), Horton (AIATSIS map), and the standard gazetteers for island areas.
   and MLT none (Upolu is one province); the regions in the table above won none. The files it regenerated outside this
   folder were restored with `git checkout`; nothing outside the folder is changed on this branch.
 
+## Reconciliation (December 2026)
+
+- **New Guinea against seasia.** This file holds the interior at 600 thousand (range 0.3-1.1 million) and seasia the
+  coast at 360 thousand, where seasia's NOTES guessed about 340 thousand for the part it left. Each figure stays with
+  its author. Nothing is counted twice on the ground: the nearest anchors of the two files are 36 km apart (Teptep and
+  Saidor), then 39 (Boana and Labu), 40 (Pindiu and Finschhafen) and 43 (the Managalasi plateau and Oro bay), and they
+  name different peoples (this file's Huon and Owen Stanley mountain peoples, seasia's coast peoples). The island's
+  total in the two files is 960 thousand.
+- **Ids.** Every port, carrier culture and people region of this file's 31 trade and tie records resolves, seasia's
+  included (Siassi, Finschhafen, Madang, Daru (Kiwai); `motu`; `ng_madang_huon`, `ng_gulf_fly`).
+- **Islands nobody placed**, now placed as uninhabited by their regions: Christmas Island and the Cocos (seasia), the
+  Bonins, the Volcano Islands and Minami-Torishima (northeast); the Galápagos (south_america) and Bermuda
+  (north_america) already were; Clarión (mesoamerica) added.
+- The voyaging spheres table is left as it stands.
+

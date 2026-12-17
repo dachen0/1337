@@ -56,6 +56,8 @@ public sealed class GameState
     /// <summary>Armies by source: lords' contingents, free companies, muster terms (docs/design/armies.md). Null with
     /// armies by source off (armies_enabled), so those saves are unchanged.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MusterState? Musters;
+    /// <summary>Foundings in unheld country and their posts (Founding.cs); null, and not saved, until the first founding.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public FrontierState? Frontiers;
     /// <summary>Claims, contests, risings' demands and wars for the throne (docs/design/succession_wars.md).</summary>
     public SuccessionState Succession = new();
 
@@ -75,6 +77,8 @@ public sealed class GameState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public WagesState? Wages;
     /// <summary>Land stocks and villages (Settlement.cs); null, and not saved, while settlement is off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SettlementState? Settlement;
+    /// <summary>Production (Production.cs): the seed reserve, the area sown and the running ration; null, and not saved, while production_crops is off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ProductionState? Production;
     /// <summary>Climate over time (Climate.cs); null, and not saved, while climate_enabled is off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ClimateState? Climate;
     /// <summary>The realm's business (Business.cs): items put to the player's realm and its delegations; null, and not saved, until the first.</summary>
@@ -303,5 +307,8 @@ public sealed class PeaceOffer
     public bool Homage;
     /// <summary>The giver admits defeat.</summary>
     public bool Humble;
+    /// <summary>Gold the giver promises to pay at the term (court step 4; 0 when promises are off, and then not saved).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double Promised;
     public int Day;
 }

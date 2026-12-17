@@ -1,0 +1,5 @@
+{
+  "name": "Frontiers off",
+  "version": "1.0",
+  "description": "Turns off frontiers stage 1 (frontiers_enabled false): nobody founds a post in unheld country and a world's history records no claim on it; every game runs exactly as before the system. Compare a run on a world with unheld land (the globe) with and without it (p1337 frontiers --unheld)."
+}

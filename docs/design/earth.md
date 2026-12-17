@@ -90,7 +90,8 @@ polity only by a fixed tag.
 - south: OTT the Ottomans, KAR Karaman, MAM the Mamluks, MAR the Marinids, TLE Tlemcen, HAF the Hafsids, MAL Mali,
   ETH Ethiopia, MKR Makuria, YEM the Rasulids, JAL the Jalayirids, CHO the Chobanids, INJ the Injuids, MUZ the
   Muzaffarids, KRT the Kartids, CHA the Chagatai khanate, DEL Delhi, CYP Cyprus, KNI the Knights of Rhodes, ARM
-  Cilician Armenia.
+  Cilician Armenia, IFA Ifat (added by the reconciliation of December 2026: africa_south's places and its
+  `zeila_caravans` record refer to it).
 
 The Holy Roman Empire is not a polity: its members are polities with `"empire": true` and the emperor is one of
 them. The same goes for other loose hierarchies. Use `overlord` only where a service or appointment relationship
@@ -170,7 +171,9 @@ globe, and a region without a gazetteer loads as a placeholder).
 - **india**: the subcontinent east of 75°E (the stage-1 south region holds the Indus, Gujarat and the western
   Deccan), with Delhi itself and the Ganges plain, Bengal, Orissa, the Deccan and the south, Nepal and the
   Himalayan states, Assam, Ceylon and the Maldives. Fixed tags: VIJ Vijayanagara, HOY the Hoysalas, MDR the Madurai
-  sultanate, ODR Orissa (the Eastern Gangas), NEP Nepal (the Mallas), SIN the Sinhalese kingdom, JAF Jaffna. (ODR and
+  sultanate, ODR Orissa (the Eastern Gangas), NEP Nepal (the Mallas), SIN the Sinhalese kingdom, JAF Jaffna, KHS the
+  Khasa Malla kingdom (Ya-rtse with Purang: inner_asia's Purang places are KHS's since the reconciliation of
+  December 2026, which folded inner_asia's PUR into it). (ODR and
   SIN were ORI and SNH until the gazetteer landed: those two are held by Oriel in the west region and the Sanhaja in
   the south, and a tag already in use keeps its holder, so that no existing world's tags move.) DEL
   Delhi stays defined by the south region: india adds its places and its governors east of 75°E as lordships.
@@ -239,6 +242,84 @@ name when it is written); in short:
   explained in the record's note. A shrine whose reach went beyond its ruler's (Cholula, Cozumel, the Sacred
   Cenote) has no field yet: it belongs to the belief design's pilgrimage, and is kept in notes until then.
 
+## Additions from the reconciliation (17 December 2026)
+
+The reconciliation pass over all fourteen gazetteers (`worlds/earth/src/RECONCILE.md`, which lists every point with
+its source) proposes these schema additions. Each says whether the data can already carry it (the loader ignores
+unknown keys, so records may hold it today) or whether it needs the loader or assembler before anything reads it.
+
+- **`home` on shared definitions** (data can already carry it; 80 copies marked). A culture or religion id defined
+  by more than one region has one home region; other copies repeat it word for word and carry `"home": "<region>"`.
+  The assembler takes the first copy in folder order, so it should take the home copy (needs the loader). Several
+  stage-1 copies still differ from each other (RECONCILE.md, "Cultures and religions").
+- **`order` on a people's places** (data can already carry it: 211 mesoamerica and 95 south_america places). The
+  rule above (lordships make small polities, not one `tribal` polity) needs the assembler.
+- **`uninhabited: true` and regions of population 0** (data can already carry it: Clarión, the Galápagos, the
+  Falklands, Bermuda, Christmas Island, the Cocos, the Bonins, the Volcano Islands, Minami-Torishima, São Tomé,
+  Príncipe, Annobón, Madeira, the Azores, the Cape Verdes, oceania's empty islands). Needs the assembler: it skips a
+  region of population 0 and gives its provinces the model's density, so the globe has "The (none: uninhabited) of
+  Funchal" with 3,800 people. Such provinces should be empty land that can be found.
+- **One form for a side that is a people without a tag** (data can already carry it: oceania's 30 records). Ties,
+  trade and wars carry `"peoples": [{ "people", "region" }]` beside or in place of the tags. This replaces the single
+  `"people"` and `"region"` of the 17 December rule above, and serves the Americas' wars between peoples without tags
+  (the Tupi, the Mapuche, the Northwest Coast raids, Crow Creek: north_america and south_america NOTES). Needs the
+  assembler.
+- **Trade records** (data can already carry it: 50 of 52 trade records). `contact`: `regular`, `occasional` or
+  `lapsed` on the day; `carriers`: culture ids (community ids when `common/communities` exists: the Karimi and the
+  Mappila as bodies have none yet, so `red_sea_trade` has no carriers and `malabar_pepper` names `malayali`); `ports`:
+  place names, the stations of a land route included; `vessels`: free text; `months`, the known-world design's name,
+  optional, as `{ "<direction>": [months] }` (only `monsoon_trade` has it). Oceania's names are taken; the design's
+  `months` is added. known_world.md §9.1 reads them (needs the loader).
+- **`quarter` records** in `wars_1337.json` (data can already carry it): `{ "id", "type": "quarter", "name", "host":
+  TAG, "guests": [TAG or culture id], "place", "since", "notes", "sources" }` for resident foreign merchants. One made
+  (Begho's Muslim quarter); three proposed for the frozen east file (Tana, Caffa, Pera:
+  `stage1_corrections_1337.json`). Still to research: the Venetians and Genoese at Alexandria, the Hanse at Bergen and
+  Novgorod, the Muslims at Quanzhou, the Chinese at Champa and Java (about 10-20 records).
+- **`contact` records** (data can already carry it): `{ "type": "contact", "parties", "status_1337", "since" }` for
+  long-range embassies that are not ties. One made (the Yuan embassy to Avignon). Still to research: Mali and the
+  Mamluks, Delhi and the Yuan, Ethiopia's envoys (about 5-10). The record type shares its name with the trade field
+  `contact`; the two never meet in one record.
+- **`traveller` records** (data can already carry it): `{ "type": "traveller", "person", "from": TAG, "at": place or
+  null, "serves"?: TAG, "office"?, "since", "until" }`, in the region where the traveller is. Two made (Ibn Battuta at
+  Delhi; Wang Dayuan abroad, place unknown).
+- **Ship kinds and harbours by culture** (needs the loader and research): only the free-text `vessels` on trade
+  records so far. A per-culture `ships` field in `cultures.json` is the likely home (about 40 seafaring cultures).
+- **Work kinds** (data can already carry it: `kind` is any string). Add to the list above: `weir`, `fish_trap` (fish
+  and eel traps: Budj Bim, Aotearoa), `taro_pit` (oceania wrote its pondfields and pits as `dyke`), `raised_fields`,
+  `sunken_fields`, with `drainage` and `road` from mesoamerica. Production's works need them (needs the loader).
+- **True land area of small islands** (needs the map): no field holds it. The map's owner names the field; oceania's
+  NOTES table (240 rows) then fills it.
+- **Crops in the stage-1 regions** (needs the loader). A `crops` record in a stage-1 `resources_1337.json` makes the
+  frozen stage-1 world write `history/crops.json` (EarthHistory.CropsFile), so the stage-1 resources files have none.
+  The globe takes them from its crop zones meanwhile.
+- **`stage1_corrections_1337.json`** (needs the loader): fixes to the frozen stage-1 files, as data, for worlds built
+  from all regions (Delhi's capital, Almaliq, Daulatabad, tanistry → `lineage`, Ethiopia's court, the quarters,
+  Madeira and the Azores, the double records).
+- **Farming for herders and foragers** (owner, production design): no system fits the steppe and Tibetan herds, the
+  reindeer peoples, the foragers of the Americas, Australia and Siberia, the Norse byre and hay, or the raised and
+  sunken fields. Their crops records have no `farming` until production decides.
+- **Shrine reach** (belief design): no field yet (Cholula, Cozumel, Pachacamac, the oracles); kept in notes.
+- **Seat lookup** (needs the assembler): a lordship's seat resolves to the first place of that name anywhere, so a
+  name repeated in another region took west's Barcelona and Barcelos seats until those places were renamed.
+
+**Farming ids against production's list** (`data/common/farming/00_systems.json` on `agent/production`). The
+gazetteers' `farming` is an override of production's geography rules.
+
+| Gazetteer id or staple | Production system |
+|---|---|
+| `maize_and_beans` (renamed) | `maize_beans` |
+| `andean_potato_and_maize` (renamed) | `andean_potato_maize` |
+| `irrigated_valley`, `wet_rice_one_crop`, `wet_rice_double`, `dry_grain_continental`, `hoe_millet_sorghum`, `shifting_cultivation`, `chinampa`, `root_and_banana` | the same (`wet_rice_double`, `chinampa` and `root_and_banana` are override-only, which is how the gazetteers use them) |
+| rice in deltas, tanks and valleys (india, seasia, northeast) | `wet_rice_one_crop`; `wet_rice_double` only where the author names two crops a year (china 51, northeast 26, seasia 18) |
+| hill rice, swidden, upland rice, bitter manioc | `shifting_cultivation` |
+| yams, taro, sago where planted, enset, bananas, breadfruit, coconut | `root_and_banana` |
+| sorghum and pearl millet of the savanna | `hoe_millet_sorghum` |
+| wheat and millet of north China and the northeast | `dry_grain_continental` |
+| oasis grain and cotton (inner_asia, india's irrigated tracts) | `irrigated_valley` |
+| india's wheat and barley, jowar, bajra and ragi (dry Deccan and the north-west) | none written: `dry_grain_continental` misfits the monsoon dry farming, and `dry_grain_mediterranean` misfits a summer-rain crop; production to choose |
+| Ceylon's dry zone, Africa's tidal and mangrove rice, the Moluccas' wild sago | none written (no system fits) |
+| herds, reindeer, foraging, fishing, hay and byre | none written (owner, above) |
+
 ## Stage 3: the Americas and Oceania (added 16 December 2026)
 
 Same files, same schema, same date (1 January 1337). Most of this land was held by peoples without states: the
@@ -250,10 +331,11 @@ the figure is a world setting that can be changed without touching the places.
 - **north_america**: north of the Mesoamerican frontier: the Mississippian towns and chiefdoms, the Pueblo
   country after the great drought, the Northwest Coast, the Plains before the horse, the Eastern Woodlands, the
   Arctic (the Thule Inuit) and the Norse settlements in Greenland (places of the Norwegian crown, tag NOR, which
-  the west region defines).
+  the centre region defines).
 - **mesoamerica**: central Mexico (the Tepanecs of Azcapotzalco, Culhuacan, Texcoco, the Mexica newly settled at
   Tenochtitlan), the Tarascans, the Mixtec and Zapotec kingdoms, the Maya of Yucatán under Mayapan and of the
-  highlands, Central America to Panama, and the Caribbean's chiefdoms.
+  highlands, Central America to Panama, and the Caribbean's chiefdoms. Fixed tags: CLN Culiacán, AZT Aztatlán
+  (north_america's `paquime_aztatlan` record refers to them).
 - **south_america**: Chimor on the north coast of Peru, the small kingdom at Cusco and its neighbours, the
   Aymara kingdoms round Lake Titicaca, the coast valleys, the Muisca, the Amazon and Orinoco peoples, the coast
   of Brazil, the Mapuche and the far south.

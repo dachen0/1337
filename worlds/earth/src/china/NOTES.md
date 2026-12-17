@@ -170,3 +170,24 @@ The records are in `resources_1337.json`; this section gives the reasoning.
   expressible except as notes and `exempt_share`.
 - **Two capitals**: the court moves between Dadu and Shangdu (inner_asia's place) each summer; `court.circuit`
   names both.
+
+## Reconciliation (December 2026)
+
+Changes made by the reconciliation pass over all thirteen gazetteers (the full list, with what needs code and the
+owner, is `worlds/earth/src/RECONCILE.md`). Shared cultures and religions now carry `"home"`: the region whose
+people or adherents were most of them, whose definition every other copy repeats word for word.
+
+- `yuan_goryeo`: hostages and offices completed and the day's whereabouts of King Chungsuk corrected from the
+  northeast author's reading of the Goryeosa (ch. 35 [read by them]): Chunghye at Dadu from 1332 to about January
+  1337; the King of Shen added; the Tamna myriarchy, the horse pastures and the falconry offices added to
+  `overlord_offices`; the note's "GOR" (centre's Gorizia) corrected to GRY; the weapons confiscation of 1337 noted.
+- `mahayana`'s name now covers the Korean and Vietnamese sangha: northeast's `korean_buddhist` was merged into it at
+  that author's invitation (Seon is the Korean Chan; Cheontae the Tiantai, which Uicheon brought from China: Wikipedia,
+  Korean Buddhism [read, December 2026]). This file is `mahayana`'s home.
+- Shared ids conformed to their home: `alan` repeats east's ("Alan (Ossetian)"), `kipchak` east's (group
+  `kipchak_turkic`), `jurchen` and `korean` northeast's colours, `tamil` india's, `tai_lue` seasia's spelling,
+  `hill_animist` and `tai_folk` seasia's (tai_folk's group `folk`, not `pagan`), `hindu` india's name ("Hindu"). The
+  others only gain `home`.
+- Added a `contact` record, `yuan_avignon_embassy` (reached Avignon 1338; the papal reply reached Khanbaliq in 1342:
+  Wikipedia, John of Marignolli [read]; sent 1336 per known_world.md), and a `traveller` record, `wang_dayuan_abroad`
+  (abroad 1334-1339: Wikipedia, Wang Dayuan [read]).

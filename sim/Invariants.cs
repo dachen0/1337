@@ -209,10 +209,12 @@ public sealed partial class Simulation
         CheckAssemblyInvariants(Bad);
         CheckWagesInvariants(Bad); // wages (Wages.cs)
         CheckSettlementInvariants(Bad); // settlement (Settlement.cs)
+        CheckProductionInvariants(Bad); // production (Production.cs)
         CheckSuccessionInvariants(Bad);
         CheckCommitmentInvariants(Bad); // court commitments (Commitments.cs)
         CheckPersonsInvariants(Bad); // persons (PersonsInvariants.cs)
         CheckMoneyInvariants(Bad); // money (MoneyCoinage.cs)
+        CheckFrontierInvariants(Bad); // frontiers: foundings and posts (Founding.cs)
         return problems;
     }
 }

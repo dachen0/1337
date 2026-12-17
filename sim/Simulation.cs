@@ -248,6 +248,8 @@ public sealed partial class Simulation
             case EventKind.AssemblyDecides: OnAssemblyDecides(e.A); break;
             case EventKind.ContestDecides: OnContestDecides(e.A); break;
             case EventKind.MissionLapses: OnMissionLapses(e.A); break;
+            case EventKind.FoundingDone: OnFoundingDone(e.A); break; // frontiers (Founding.cs)
+            case EventKind.PostPay: OnPostPay(e.A); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }
@@ -261,6 +263,7 @@ public sealed partial class Simulation
         Run("harvest", MonthlyHarvest);
         Run("wages", MonthlyWages); // wages (Wages.cs): land factor, rents and serfdom (January), migration
         Run("settlement", MonthlySettlement); // settlement (Settlement.cs): land stocks after the harvest (September)
+        Run("production", MonthlyProduction); // production (Production.cs): sowing, health and the water's moves, after settlement
         Run("monthly_population", MonthlyPopulation);
         Run("assemblies", MonthlyAssemblies); // grants collected this month count in this month's income (Assemblies.cs)
         Run("monthly_economy", MonthlyEconomy);

@@ -83,6 +83,7 @@ public sealed partial class Simulation
             s.Full0[p] = Math.Clamp(LandPerHand(p), 1e-3, 1);
             s.Villages[p] = s.Arable[p] / D.SettlementVillageKha;
         }
+        InitProduction(); // production (Production.cs): farming systems, the arable by water, the land in use in 1337
     }
 
     // ------------------------------------------------------------------ holdings and quality
@@ -349,6 +350,7 @@ public sealed partial class Simulation
 
         s.Arable[p] = a; s.Pasture[p] = Math.Max(0, pa); s.Scrub[p] = Math.Max(0, sc); s.Wood[p] = wd;
         s.Neglected[p] = neglect; s.Converted[p] = convert; s.Cleared[p] = cleared; s.Days[p] = days;
+        ReconcileWaterClasses(p); // production (Production.cs): the arable's water classes follow it
 
         // The wages seam: land kept moves with the holdings in use.
         double k2 = Holdings(p, s.Arable[p], s.Pasture[p]);
@@ -392,6 +394,7 @@ public sealed partial class Simulation
         double x = s.Arable[p] * Math.Min(1, share);
         s.Arable[p] -= x;
         s.Pasture[p] += x;
+        ReconcileWaterClasses(p); // production (Production.cs)
         if (k1 > 1e-9) Wg.LandKept[p] = Math.Clamp(Wg.LandKept[p] * Holdings(p, s.Arable[p], s.Pasture[p]) / k1, D.LandKeptMin, 1);
         return x;
     }

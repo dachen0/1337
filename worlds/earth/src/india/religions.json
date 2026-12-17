@@ -2,19 +2,19 @@
 // Written from general historical knowledge and cited reference works; see NOTES.md for sources (read, second hand or from memory), uncertainties and judgement calls. Generated from compact lists by a script outside the repository.
 // Religions. sunni, hindu, buddhist, jain, church_of_the_east and jewish as the south region; kagyu, nyingma and tani_traditional as the inner_asia region.
 [
-  {"id": "sunni", "name": "Sunni Islam", "group": "muslim", "color": "#2e8b57"},
+  {"id": "sunni", "name": "Sunni Islam", "group": "muslim", "color": "#2e8b57", "home": "south"},
   {"id": "hindu", "name": "Hindu", "group": "dharmic", "color": "#e07020"},
-  {"id": "buddhist", "name": "Buddhist", "group": "dharmic", "color": "#e0a020"},
-  {"id": "jain", "name": "Jain", "group": "dharmic", "color": "#e0c040"},
-  {"id": "church_of_the_east", "name": "Church of the East", "group": "christian", "color": "#7c5a96"},
-  {"id": "jewish", "name": "Judaism", "group": "jewish", "color": "#c0a030"},
-  {"id": "theravada", "name": "Theravada Buddhism", "group": "dharmic", "color": "#e8b030"},
+  {"id": "buddhist", "name": "Buddhist", "group": "dharmic", "color": "#e0a020", "home": "inner_asia"},
+  {"id": "jain", "name": "Jain", "group": "dharmic", "color": "#e0c040", "home": "south"},
+  {"id": "church_of_the_east", "name": "Church of the East", "group": "christian", "color": "#7c5a96", "home": "south"},
+  {"id": "jewish", "name": "Judaism", "group": "jewish", "color": "#c0a030", "home": "south"},
+  {"id": "theravada", "name": "Theravada Buddhism", "group": "buddhist", "color": "#f1c40f", "home": "seasia"},
   {"id": "tribal_central", "name": "Folk religion of the central Indian forest peoples", "group": "pagan", "color": "#8a7a4a"},
   {"id": "northeast_traditional", "name": "Folk religions of the north-eastern hills", "group": "pagan", "color": "#7a8a5a"},
   {"id": "kirati", "name": "Kirat Mundhum", "group": "pagan", "color": "#8a7060"},
-  {"id": "tai_folk", "name": "Tai Ahom religion", "group": "pagan", "color": "#6a8a6a"},
-  {"id": "kagyu", "name": "Kagyu Buddhism (Karma, Drigung, Phagdru, Taklung, Tshal, Drukpa)", "group": "dharmic", "color": "#e8b040"},
-  {"id": "nyingma", "name": "Nyingma Buddhism", "group": "dharmic", "color": "#c8a038"},
+  {"id": "tai_folk", "name": "Tai spirit religion (phi and the ancestors)", "group": "folk", "color": "#8e9e5e", "home": "seasia"},
+  {"id": "kagyu", "name": "Kagyu Buddhism (Karma, Drigung, Phagdru, Taklung, Tshal, Drukpa)", "group": "dharmic", "color": "#e8b040", "home": "inner_asia"},
+  {"id": "nyingma", "name": "Nyingma Buddhism", "group": "dharmic", "color": "#c8a038", "home": "inner_asia"},
   {"id": "tani_traditional", "name": "Tani (Lhoba) traditional religion", "group": "pagan", "color": "#6a7a4a"},
   {"id": "island_traditional", "name": "Andaman and Nicobar traditional religion", "group": "pagan", "color": "#6a7a6a"}
 ]

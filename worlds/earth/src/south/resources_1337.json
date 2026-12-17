@@ -1,0 +1,30 @@
+// SOUTH gazetteer for 1 January 1337: resources (docs/design/earth.md, 'Resources file'): deposits, goods of origin and money.
+// Written by the reconciliation of December 2026 from research; most records are from memory and say so ('source'); the deposits already in the stage-1 ore fields repeat that file's facts. No 'crops' here on purpose: a crops record in a stage-1 region would make the frozen stage-1 world write history/crops.json (EarthHistory.CropsFile), so stage-1 crops wait for the loader (worlds/earth/src/RECONCILE.md). Works stay in regions_1337.json (frozen).
+{
+  "deposits": [
+    {"name": "Bambuk gold", "lat": 12.84, "lon": -11.24, "kind": "gold", "worked": true, "known": true, "holder": "MAL", "place": "Kenieba (Bambuk goldfields)", "note": "The gold of the Faleme and Bambuk.", "source": "the stage-1 ore fields (worlds/earth/common/ore_fields/00_fields.json) [unverified there]"},
+    {"name": "Bure gold", "lat": 11.42, "lon": -9.17, "kind": "gold", "worked": true, "known": true, "holder": "MAL", "place": "Siguiri (Bure goldfields)", "note": "The gold of the upper Niger.", "source": "the stage-1 ore fields (worlds/earth/common/ore_fields/00_fields.json) [unverified there]"},
+    {"name": "Lobi gold", "lat": 10.33, "lon": -3.18, "kind": "gold", "worked": "unknown", "known": false, "holder": "GUR", "place": "Gaoua (Lobi)", "note": "The Black Volta gold; its working before the 15th century is not established.", "source": "the stage-1 ore fields (worlds/earth/common/ore_fields/00_fields.json) [unverified there]"},
+    {"name": "Taghaza salt", "lat": 23.62, "lon": -5.0, "kind": "salt", "worked": true, "known": true, "holder": "Masufa", "place": "Taghaza", "note": "Rock salt dug by the Masufa's slaves (al-Qazwini about 1275; Ibn Battuta 1352), carried by camel to Walata and Mali, where it fetched four times its price.", "source": "read: Wikipedia, Taghaza (December 2026)"},
+    {"name": "Takedda copper", "lat": 17.6, "lon": 6.9, "kind": "copper", "worked": true, "known": true, "holder": "AIR", "place": "Takedda", "note": "The copper mine of Takedda in the Aïr, its copper rods a money in the Sudan (Ibn Battuta, 1353).", "source": "memory (the reconciliation, December 2026; not checked)"},
+    {"name": "Old Phocaea alum", "lat": 38.67, "lon": 26.76, "kind": "alum", "worked": true, "known": true, "holder": "GEN", "place": "Old Phocaea", "note": "The rich alum mines of the Zaccaria's Phocaea (the page); Genoese on the day by this file's owner.", "source": "read: Wikipedia, Phocaea (December 2026)"},
+    {"name": "Kütahya alum", "lat": 39.42, "lon": 29.98, "kind": "alum", "worked": true, "known": true, "holder": "GRM", "place": "Kutahya", "note": "Alum of the Germiyan country, exported through the Aegean ports.", "source": "memory (the reconciliation, December 2026; not checked)"},
+    {"name": "Wadi Natrun natron", "lat": 30.35, "lon": 30.35, "kind": "natron", "worked": true, "known": true, "holder": "MAM", "place": "Wadi Natrun (monasteries)", "note": "Natron of the Wadi Natrun lakes.", "source": "memory (the reconciliation, December 2026; not checked)"}
+  ],
+  "goods": [
+    {"good": "alum", "place": "Old Phocaea", "note": "Phocaea's alum, shipped by the Genoese to Flanders and Italy.", "source": "read: Wikipedia, Phocaea (December 2026)"},
+    {"good": "salt", "place": "Taghaza", "note": "Taghaza's salt slabs for Walata and Mali.", "source": "read: Wikipedia, Taghaza (December 2026)"},
+    {"good": "gold", "place": "Kenieba (Bambuk goldfields)", "note": "Bambuk gold.", "source": "the stage-1 ore fields (worlds/earth/common/ore_fields/00_fields.json) [unverified there]"},
+    {"good": "gold", "place": "Siguiri (Bure goldfields)", "note": "Bure gold.", "source": "the stage-1 ore fields (worlds/earth/common/ore_fields/00_fields.json) [unverified there]"}
+  ],
+  "money": [
+    {"polity": "MAM", "means": ["gold_coin", "silver_coin", "copper_coin"], "mints": ["Cairo", "Alexandria", "Damascus"], "note": "Gold dinars by weight, silver dirhams and copper fulus.", "source": "memory (the reconciliation, December 2026; not checked)"},
+    {"polity": "MAR", "means": ["gold_coin", "silver_coin"], "mints": ["Fez", "Marrakesh", "Sijilmasa"], "note": "The Marinid gold dinar (dobla) of Sudan gold and square silver dirhams.", "source": "memory (the reconciliation, December 2026; not checked)"},
+    {"polity": "HAF", "means": ["gold_coin", "silver_coin"], "mints": ["Tunis", "Bejaia"], "note": "Hafsid gold dinars and square dirhams.", "source": "memory (the reconciliation, December 2026; not checked)"},
+    {"polity": "TLE", "means": ["gold_coin", "silver_coin"], "mints": ["Tlemcen"], "note": "Zayyanid dinars and dirhams.", "source": "memory (the reconciliation, December 2026; not checked)"},
+    {"polity": "MAL", "means": ["gold_dust", "salt", "copper_by_weight", "cowries"], "mints": [], "note": "No coin: gold dust by weight, Taghaza salt slabs, copper rods from Takedda and cowries; salt fetched four times its Taghaza price in the capital.", "source": "read: Wikipedia, Taghaza (December 2026); the rest from memory"},
+    {"polity": "OTT", "means": ["silver_coin"], "mints": ["Bursa"], "note": "Orhan's silver akçe (the page shows one; its first date and mint are not given there).", "source": "read: Wikipedia, Akçe (December 2026); Bursa from memory"},
+    {"polity": "YEM", "means": ["silver_coin", "gold_coin"], "mints": ["Zabid", "Ta'izz", "Aden"], "note": "Rasulid silver dirhams.", "source": "memory (the reconciliation, December 2026; not checked)"},
+    {"polity": "CHA", "means": ["silver_coin"], "mints": ["Bukhara", "Samarkand"], "note": "Kebek's silver dinars and dirhams (the reform of the 1320s).", "source": "memory (the reconciliation, December 2026; not checked)"}
+  ]
+}

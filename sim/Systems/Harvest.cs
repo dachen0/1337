@@ -108,7 +108,7 @@ public sealed partial class Simulation
             sum += v;
             b?.Base($"{slot.Source} ({Breakdown.Num(j.Filled[s], 1)}k workers × {Breakdown.Num(slot.Food, 1)})", v);
         }
-        if (SettlementOn) return sum + LandFood(p, actual, b); // settlement (Settlement.cs): the production function of land
+        if (SettlementOn) return sum + (ProductionCropsOn ? ProductionLandFood(p, actual, b) : LandFood(p, actual, b)); // settlement (Settlement.cs), production (Production.cs): the production function of land
         if (WagesOn)
         {
             if (lf != 1) b?.Note($"Land to spare: {Breakdown.Num(LandPerHand(p), 2)} hands per holding, ×{Breakdown.Num(lf, 2)} per hand (in the lines above)");
@@ -143,10 +143,13 @@ public sealed partial class Simulation
     }
 
     /// <summary>The yield factor this year's weather gives the province (with any harvest modifiers).</summary>
-    public double YieldFactor(int p, Breakdown? b = null)
-    {
+    public double YieldFactor(int p, Breakdown? b = null) =>
         // An irrigated valley's harvest follows its river's flood, which the rain far upstream makes (with the climate layer).
-        int src = HarvestClimate && Irrigated(p) ? FloodSource(p) : p;
+        YieldFactorFrom(p, HarvestClimate && Irrigated(p) ? FloodSource(p) : p, b);
+
+    /// <summary>The yield factor with the year's weather read from <paramref name="src"/> (the province, or the head of its river's flood).</summary>
+    double YieldFactorFrom(int p, int src, Breakdown? b)
+    {
         double z = State.Provinces[src].Weather;
         double sigma = YieldVariability(p);
         if (ClimateOn) z = ClimateWeather(p, z, sigma); // climate over time (Climate.cs): the region's year, the local weather scaled to keep the swing
@@ -250,6 +253,7 @@ public sealed partial class Simulation
             }
             ps.NormalHarvest = Gather(p, false, null);
             ps.Harvested = Gather(p, true, null);
+            ProductionHarvest(p); // production (Production.cs): the seed reserve kept from the crop
             if (FoodAcct is { } fa) { fa.Grown[p] += ps.Harvested; fa.Normal[p] += ps.NormalHarvest; fa.Spoiled[p] += ps.Stores * StoreSpoilage(p); } // counting only (FoodAccount.cs)
             ps.Food += ps.Harvested + ps.Stores * (1 - StoreSpoilage(p));
             ps.Stores = 0;
@@ -284,6 +288,7 @@ public sealed partial class Simulation
             double eat = ps.Food / months;
             if (FoodAcct is { } fa) fa.Eaten[p] += eat; // counting only (FoodAccount.cs)
             ps.Food -= eat;
+            eat += EatSeed(p, eat, pop); // production (Production.cs): below the famine line the hungry eat the seed reserve
             SetRation(ps, eat * 12 / pop);
         }
     }

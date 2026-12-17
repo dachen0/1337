@@ -3,8 +3,8 @@
 // Religions of the northeast region; siberian_shamanism is shared with inner_asia.
 [
   {"id": "japanese_buddhist", "name": "Japanese Buddhism with the kami cults (the exoteric-esoteric schools, Zen, Pure Land and Nichiren)", "group": "dharmic", "color": "#e0b0c0"},
-  {"id": "korean_buddhist", "name": "Korean Buddhism (Seon and the doctrinal schools)", "group": "dharmic", "color": "#b0b8e0"},
+  {"id": "mahayana", "name": "Mahayana Buddhism (Chan, Seon and Thiền, Tiantai, Huayan and Pure Land: the Chinese, Bai, Korean and Vietnamese sangha)", "group": "buddhist", "color": "#e0a020", "home": "china"},
   {"id": "ryukyuan_native", "name": "Ryukyuan religion (the utaki and the noro priestesses)", "group": "pagan", "color": "#d8b070"},
   {"id": "ainu_religion", "name": "Ainu religion (the kamuy)", "group": "pagan", "color": "#80a898"},
-  {"id": "siberian_shamanism", "name": "Siberian shamanism", "group": "pagan", "color": "#8a7d5a"}
+  {"id": "siberian_shamanism", "name": "Tungus, Yukaghir and Yeniseian shamanism", "group": "pagan", "color": "#7a6a4a", "home": "inner_asia"}
 ]

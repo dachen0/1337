@@ -10,7 +10,7 @@ namespace Sim.Tests;
 /// design?"): a holder's condition, the envoy's mandate, the court's answer, the signing and the first collection.
 /// </summary>
 [Collection("world")]
-public class CommitmentTests
+public partial class CommitmentTests
 {
     readonly WorldFixture w;
     readonly ITestOutputHelper output;
@@ -29,9 +29,9 @@ public class CommitmentTests
         public OfferPeaceCmd Offer => new(A, War.Id, A, Terms.Provinces.ToArray(), 0, To: B);
     }
 
-    Scene Make(ulong seed = 1)
+    Scene Make(ulong seed = 1, GameData? data = null)
     {
-        var sim = Simulation.NewGame(w.Data, seed);
+        var sim = Simulation.NewGame(data ?? w.Data, seed);
         sim.StartCommitments();
         foreach (int b in sim.State.Countries.Where(c => c.Alive).Select(c => c.Id))
         {
@@ -316,11 +316,12 @@ public class CommitmentTests
     // ------------------------------------------------------------------ over the holder's head
 
     /// <summary>A loyal holder will not treat, a refused one gets nothing: the title passes all the same, his
-    /// privileges reset to the new custom, and his dues are unsecured (nothing promised, still collected).</summary>
+    /// privileges reset to the new custom, and his dues are unsecured (nothing promised, still collected). Step 3's
+    /// path: with step 4 the holders answer it (CourtStep4Tests.cs).</summary>
     [Fact]
     public void TheSovereignsCanSettleOverTheHoldersHead()
     {
-        var s = Make();
+        var s = Make(data: Step4Off);
         var sim = s.Sim;
         s.L1.Loyalty = sim.RR.LoyalLoyalty;
         Assert.True(sim.Execute(new InstructEnvoysCmd(s.A, -1, new[] { "exemption" }, -1)).Ok);

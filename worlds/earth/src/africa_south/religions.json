@@ -1,8 +1,8 @@
 // AFRICA_SOUTH gazetteer for 1 January 1337: Africa from 10 N to 35 S (the Guinea coast and forest, the savanna to the Nile south of 10 N, the Ethiopian highlands and the Horn south of 10 N, the Swahili coast and islands, Madagascar, the Great Lakes, the Congo basin, the Zambezi and the plateau, and the south). Schema: docs/design/earth.md, docs/design/orders.md.
 // Written from general historical knowledge and cited reference works; see NOTES.md. Most of this region had no written record in 1337: archaeology and later tradition carry the weight, and the notes say which.
 [
-  {"id": "sunni", "name": "Sunni Islam", "group": "muslim", "color": "#2e8b57"},
-  {"id": "ethiopian_orthodox", "name": "Ethiopian Orthodox", "group": "christian", "color": "#86509a"},
+  {"id": "sunni", "name": "Sunni Islam", "group": "muslim", "color": "#2e8b57", "home": "south"},
+  {"id": "ethiopian_orthodox", "name": "Ethiopian Orthodox", "group": "christian", "color": "#86509a", "home": "south"},
   {"id": "african_traditional", "name": "West African traditional religion", "group": "pagan", "color": "#9a6a4a"},
   {"id": "cushitic_traditional", "name": "Cushitic and Omotic traditional religion", "group": "pagan", "color": "#8a6a5a"},
   {"id": "nilotic_traditional", "name": "Sudanic traditional religion", "group": "pagan", "color": "#7a6a5a"},

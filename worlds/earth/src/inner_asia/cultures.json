@@ -4,11 +4,11 @@
 [
   {"id": "moghul", "name": "Moghul", "group": "turkic", "color": "#64a888"},
   {"id": "mongol", "name": "Mongol", "group": "mongolic", "color": "#4a7aa0"},
-  {"id": "kipchak", "name": "Kipchak", "group": "turkic", "color": "#70b090"},
-  {"id": "badakhshani", "name": "Badakhshani (Pamiri)", "group": "iranian", "color": "#9888c0"},
-  {"id": "dardic", "name": "Dardic (Shina, Kohistani)", "group": "indo_aryan", "color": "#a85078"},
-  {"id": "ugric", "name": "Ugrian (Khanty and Mansi, Yugra)", "group": "ugric", "color": "#d15ec8"},
-  {"id": "samoyed", "name": "Samoyed (Nenets)", "group": "samoyedic", "color": "#5ed1b8"},
+  {"id": "kipchak", "name": "Kipchak (steppe nomads)", "group": "kipchak_turkic", "color": "#d15e93", "home": "east"},
+  {"id": "badakhshani", "name": "Badakhshani (Pamiri)", "group": "iranian", "color": "#9888c0", "home": "south"},
+  {"id": "dardic", "name": "Dardic (Shina, Kohistani)", "group": "indo_aryan", "color": "#a85078", "home": "south"},
+  {"id": "ugric", "name": "Ugrian (Khanty and Mansi, Yugra)", "group": "ugric", "color": "#d15ec8", "home": "east"},
+  {"id": "samoyed", "name": "Samoyed (Nenets)", "group": "samoyedic", "color": "#5ed1b8", "home": "east"},
   {"id": "turki", "name": "Tarim Turk (Turki of Kashgar, Yarkand and Khotan)", "group": "turkic", "color": "#58a07a"},
   {"id": "uyghur", "name": "Uyghur (Turfan, Qomul and Kucha)", "group": "turkic", "color": "#4e9472"},
   {"id": "oirat", "name": "Oirat", "group": "mongolic", "color": "#5a84b0"},
@@ -34,7 +34,7 @@
   {"id": "amdowa", "name": "Amdowa", "group": "tibetic", "color": "#984040"},
   {"id": "jiarong", "name": "Gyalrong", "group": "qiangic", "color": "#906050"},
   {"id": "minyak", "name": "Minyak", "group": "qiangic", "color": "#8c5848"},
-  {"id": "tangut", "name": "Tangut", "group": "qiangic", "color": "#a08068"},
+  {"id": "tangut", "name": "Tangut", "group": "qiangic", "color": "#a08068", "home": "china"},
   {"id": "lhoba", "name": "Lhoba (Tani)", "group": "tani", "color": "#7a8a50"},
   {"id": "han", "name": "Han Chinese", "group": "sinitic", "color": "#d04040"}
 ]
