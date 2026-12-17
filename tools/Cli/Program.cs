@@ -27,6 +27,7 @@ try
         "earthgen" => EarthGenCommand.Run(args, opts, root),
         "markets" => MarketsReport.Command(opts, LoadData),
         "structures" => StructuresReport.Command(opts, LoadData),
+        "finance-probe" => FinanceProbe.Run(opts, LoadData),
         "climate" => ClimateReport.Command(opts, LoadData),
         "realm" => RealmReport.Command(opts, LoadData),
         _ => Help(),
@@ -88,6 +89,8 @@ int Help()
                    Pressures, personalness, war appetite and the lords' consent year by year (docs/design/structures.md);
                    --swap: the ruler-swap experiment (share of variance from ruler vs structure); --pair: one realm in three
                    positions (as it stands, nobility squeezed, crown in debt), its choices with reasons, played forward.
+          finance-probe [--seed 1] [--play TAG] [--years 20]: crowns' budgets at the start, the AI's armies over the
+                   first year, and with --play a passive player's debts, arrears and army over the years.
           climate  [--years 400] [--seeds 1,2,3] [--lat-min 40] [--lat-max 60] [--verbose]: the climate a game on each seed
                    would have (docs/design/climate_change.md): a latitude band's temperature by decade, cold spells,
                    eruptions, floods, and the patterns' correlation with distance.

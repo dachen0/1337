@@ -422,7 +422,9 @@ public sealed partial class Simulation
         var country = State.Countries[c];
         double income = Math.Max(1, country.LastIncome);
         double r = 12 * income;
-        double debt = TotalDebt(c);
+        // Obligations: loans and the wages, pensions and pay the crown owes and has not paid (FinanceArrears.cs).
+        double arrears = ArrearsOwed(c);
+        double debt = TotalDebt(c) + arrears;
         double interest = 12 * MonthlyInterest(c);
         var cs = StructuresIfAny(c);
         // The last twelve months' accounts (none in the first year of a realm).
@@ -440,7 +442,8 @@ public sealed partial class Simulation
         double total = Combine(wx, parts);
         if (b != null)
         {
-            b.Add($"Debt: {Breakdown.Num(debt, 0)} gold, {Breakdown.Num(debt / r, 2)} years of revenue (full at {Breakdown.Num(STR.DebtSpan, 0)})", parts[0]);
+            b.Add($"Debt: {Breakdown.Num(debt, 0)} gold{(arrears >= 0.5 ? $" ({Breakdown.Num(arrears, 0)} of it wages and pay in arrears)" : "")}, " +
+                  $"{Breakdown.Num(debt / r, 2)} years of revenue (full at {Breakdown.Num(STR.DebtSpan, 0)})", parts[0]);
             b.Add($"Interest: {Breakdown.Num(interest, 1)} gold a year, {Breakdown.Num(100 * interest / r, 0)}% of revenue", parts[1]);
             b.Add(months > 0 ? $"Deficit: spent {Breakdown.Num(yExpenses, 0)} against an income of {Breakdown.Num(yIncome, 0)} over the last {months} months"
                              : "Deficit: no year's accounts yet", parts[2]);

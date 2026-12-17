@@ -51,6 +51,14 @@ public sealed partial class Simulation
                 Bad($"{who}: treasury {c.Treasury}, manpower {c.Manpower}/{c.MaxManpower}, stragglers {c.Stragglers}");
             if (!c.Alive) continue;
             if (ProvincesOf(c.Id).Count == 0) Bad($"{who}: alive with no provinces");
+            // Crown finance: arrears never negative; loans finite; debt within the ceiling the monthly pass enforces.
+            var f = c.Finance;
+            if (!Ok(f.HouseholdArrears) || !Ok(f.PayArrears) || !Ok(f.MonthsUnpaid) || !Ok(f.PayMen) || !Ok(f.Revenue))
+                Bad($"{who}: arrears {f.HouseholdArrears}/{f.PayArrears}, months unpaid {f.MonthsUnpaid}, pay men {f.PayMen}, revenue {f.Revenue}");
+            foreach (var l in f.Loans)
+                if (!Ok(l.Principal) || !Ok(l.Rate)) Bad($"{who}: loan {l.Id} principal {l.Principal}, rate {l.Rate}");
+            double debt = TotalDebt(c.Id), ceiling = DebtCeiling(c.Id);
+            if (debt > ceiling * 1.0001 + 1) Bad($"{who}: debt {debt:F1} above its ceiling {ceiling:F1}");
             if (c.Capital < 0 || c.Capital >= np || st.Provinces[c.Capital].Owner != c.Id) Bad($"{who}: capital {c.Capital} is not its own province");
             var ruler = Ch(c.Ruler);
             if (ruler == null || !ruler.Alive) Bad($"{who}: ruler {c.Ruler} is dead or missing");
