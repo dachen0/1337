@@ -1,0 +1,34 @@
+// Other orders of rule: ties between rulers (docs/design/orders.md "Calibration targets"; sim/Systems/Ties*.cs), measured
+// by sim/Stats/TiesCollector.cs when ties_enabled is on. The research gives cases, not series (docs/research/
+// other_orders.md, cited R§n): most rows are low confidence, and none is fitted. The design's rows for men, labour,
+// stores, lineage and contact belong to later stages and are not listed until those are built.
+{
+  "targets": [
+    { "id": "ties.due_share", "group": "Ties", "unit": "share",
+      "description": "Dues on a tie as a share of the payer's income (tie-years of realms)",
+      "target": 0.1, "min": 0.03, "max": 0.25, "confidence": "low",
+      "source": "Estimate: homage pays 0.1 of income in the game; Ragusa's 500 hyperpyra to Serbia and the bunga mas were small against revenue, Aztec provinces' tribute large (R§5-6)" },
+    { "id": "ties.far_service", "group": "Ties", "unit": "share",
+      "description": "Ties at 50 or more courier days that are service (tie-years)",
+      "target": 0.1, "min": 0, "max": 0.2, "confidence": "low",
+      "source": "R§1: Majapahit's outer ring was nominal; service was asked near the court" },
+    { "id": "ties.after_founder_secure", "group": "Ties", "unit": "share",
+      "description": "A ring's people still tied to its overlord 20 years after his death, the heir uncontested",
+      "target": 0.8, "min": 0.7, "max": 1, "confidence": "low",
+      "source": "Inference from R§1-2: rings held under strong successors (Mali under Musa and Sulayman)" },
+    { "id": "ties.after_founder", "group": "Ties", "unit": "share",
+      "description": "A ring's people still tied to its overlord 20 years after his death, the heir contested",
+      "target": 0.4, "min": 0.2, "max": 0.6, "confidence": "low",
+      "source": "R§1 Sukhothai and Toungoo lost their outer rings within about twenty years of a founder's death; R§2 Mali after 1360",
+      "needs": "lineage succession (orders.md v1 item 2) for contests of the right frequency" },
+    { "id": "ties.punished", "group": "Ties", "unit": "share",
+      "description": "Refusals of a tie under a pull above 0.5 followed by the overlord's war within 3 years",
+      "target": 0.6, "min": 0.4, "max": 0.8, "confidence": "low",
+      "source": "R§3 Amda Seyon against Ifat; R§5 the Aztec campaigns against refusing provinces" },
+    { "id": "ties.plural_balkans", "group": "Ties", "unit": "share",
+      "description": "Tied countries of the Balkans and the Danube with two or more overlords, 1400-1600",
+      "target": 0.2, "min": 0.1, "max": 0.4, "confidence": "low",
+      "source": "R§6 Ragusa (Venice and Serbia, later Hungary and the Ottomans), Moldavia (Poland and Hungary)",
+      "needs": "the earth worlds in the harness" }
+  ]
+}

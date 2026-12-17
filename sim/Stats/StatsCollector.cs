@@ -267,6 +267,7 @@ public static class StatsCollectors
         new SettlementCollector(), // settlement (Settlement.cs)
         new ProductionCollector(), // production (Production.cs)
         new SuccessionCollector(),
+        new TiesCollector(), // ties between rulers (Ties.cs)
         new PerformanceCollector(),
     };
 }
