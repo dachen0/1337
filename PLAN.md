@@ -523,7 +523,7 @@ express. Same rules: rates from research, no scripts, a design note and plausibi
 | **Land and settlement** | Cultivated land as something that grows and shrinks: clearance, drainage, colonisation and new towns when people press on land; deserted villages, forest regrowth and conversion to pasture when they do not. Migration between regions. A slow climate drift over the yearly weather | Four centuries change the map of where people live. The post-plague chain (§5.6) needs abandonment and sheep, and later growth needs reclamation | design `settlement.md`; built after wages; climate over time building |
 | **Money and bullion** | The stock of coin per market; mines, mints and the drain of silver eastward; a price level that falls in a bullion famine and rises with new silver; debasement as a tax on creditors and rent-takers | The bullion famine of the 15th century and the price revolution of the 16th both follow from the same stock-and-flow model; without it prices only move with harvests | design `money.md`; first version built on `agent/money`; extended by §5.14 (one ledger, mines as the only source of coin) |
 | **How states grow** | Capacity as six things each held by someone (registers, collectors, consent, commissions, creditors, standing companies); the chain from taxpayer to treasury with each hand's share; offices sold, farmed or salaried; the war ratchet and where it fails; the nobility's stake in the state; how much the ruler weighs, by who holds each function | Without it 1737 is 1337 with larger numbers. The divergence between tax states, venal monarchies, noble republics, farmed empires and composite monarchies is the period's main political story; it must come from bargains priced at each crown's own borrowing rate, not from reforms that fire | design `state.md` |
-| **Ventures beyond the map** | The world past the map's edge as a few dozen records: far shores as market nodes (people, rulers, offers, diseases) and the legs to them. Routes learned by paid attempts and leaked through pilots and charts; ventures by crowns, towns, merchants and chartered companies; posts and colonies held through governors over months of sailing; American silver and its drain east; the forced trade in people, Atlantic and Mediterranean, as flows with their dead; new crops and diseases | From the 1440s the ocean routes remake prices, customs, crowns' revenue and the Levant trade, and money's price revolution and drain east need a source and a sink. Who reaches the Cape or crosses the ocean, and whether anyone does, must come from reasons and practices, not dates | design `ventures.md` |
+| **Ventures (to be revised: the whole Earth is on the map, Phase 6c)** | Written for the world past the map's edge as a few dozen records: far shores as market nodes (people, rulers, offers, diseases) and the legs to them. On the whole Earth the shores are real provinces and peoples and the legs are sea routes; what remains is who pays for an attempt, what comes back and who learns of it. Routes learned by paid attempts and leaked through pilots and charts; ventures by crowns, towns, merchants and chartered companies; posts and colonies held through governors over months of sailing; American silver and its drain east; the forced trade in people, Atlantic and Mediterranean, as flows with their dead; new crops and diseases | From the 1440s the ocean routes remake prices, customs, crowns' revenue and the Levant trade, and money's price revolution and drain east need a source and a sink. Who reaches the Cape or crosses the ocean, and whether anyone does, must come from reasons and practices, not dates | design `ventures.md` |
 | **Culture and language** | Languages with relatives and a distance between them, a written standard or none, and a few customs other systems read. Each class's speech pulled by the domains it lives in (home, marriage, market, church, courts of law, the ruler's court, letters); bilingualism as the slow middle step; shift by generations, reversible, held back by faith, endogamy, own law, quarters and the cost of switching; migration, towns and settlers carrying speech; chanceries and print making standards; the cost of ruling across a language line until clerks learn the tongue | The flat 1% a year assimilation to the owner's culture turns any province over in a few generations. In the period nobles changed speech within one to six generations while peasants kept theirs for centuries; conquerors more often took their subjects' tongue or kept apart than spread their own; standards and learned chanceries shaped how cheaply a realm was run | design `culture.md` |
 | **Bureaucratic empires** | Rule by salaried, examined, rotating officials over a registered peasantry: a gentry whose cooperation collection needs, registers that go stale, fixed quotas, granaries as a duty; decay and recovery from mechanisms, never a clock; the tribute order and sea bans | the state, realm, harvests | design `bureaucracy.md` (officials as a body with oversight; clerks; the gentry as a body per region; registers and quotas that decay from visible causes; public stores; investiture on ties; sea bans); built after the state's first stage |
 | **Woodland, fuel and materials** | A second material constraint beside food: one stock of wood per province drawn on by hearths, iron, salt, building and ships; fuel in the cost of living; peat and coal as practices; ship timber and naval stores as strategic trade; forest rights as a grievance | settlement, markets, know-how | design `woodland.md` (a yearly wood account per province; fuel, coal, timber and naval stores as goods moved by water; coal replacing wood use by use; ship oak that takes a century); built after settlement and the markets' speed work |
@@ -832,12 +832,15 @@ but treasuries and incomes still sit outside that stock. What follows extends it
 1. *Every coin is in someone's hands.* A pop group's, a person's or a family's, a lord's, a crown's treasury, a
    church's, a town's, a guild's, a firm's, a lender's, or on the road. A payment names its payer, its payee and its
    cause (pillar 4). Nothing is paid to nowhere and nothing is received from nowhere.
-2. *Sources.* A mine yields bullion and a mint strikes it; that is the only new coin. Mines beyond the map (African
-   gold, later American silver) reach the map only as payment for goods, through the far shores (ventures, §5.9).
+2. *Sources.* A mine yields bullion and a mint strikes it; that is the only new coin. On the whole Earth (Phase
+   6c) every mine is on the map: West African and Zimbabwean gold, Japanese and later Andean and Mexican silver
+   are worked by the people there and move by trade, tribute and plunder. Only a cut-down test world may declare
+   an edge node as data, and it is then a named holder in the ledger.
    Debasement strikes more coins from the same metal: it moves wealth from creditors and rent-takers to the mint's
    owner and makes none. The coin already in the world in 1337 is the opening stock, estimated from sources.
-3. *Endpoints.* Wear and loss; coin paid away beyond the map for goods (the drain east); hoards never recovered;
-   plate and ornament, which return when melted.
+3. *Endpoints.* Wear and loss; hoards never recovered; plate and ornament, which return when melted. The drain
+   east is not an endpoint: it is silver moving to markets in India and China where it buys more, and it stays
+   in the ledger there.
 4. *Credit is not coin.* A loan moves the lender's coin to the borrower. A bill of exchange or a banker's book
    transfer is a claim between two holders that nets to zero. Credit lets the same coin do more work and fails when
    a debtor defaults: the game opens in 1337 with the Florentine companies lending to a king at war.
@@ -845,10 +848,10 @@ but treasuries and incomes still sit outside that stock. What follows extends it
    kind, and the ledger carries those payments too, by place and class; how far a place uses coin changes with
    towns, trade and the stock of coin itself. The rule is the same for goods as for coin: nothing appears from
    nowhere and nothing vanishes. A good is made by named land and labour, and ends by being eaten, worn out,
-   spoiled, lost or carried beyond the map. A payment in kind moves goods from one holder's stock to another's.
-6. *The invariants.* Each month, coin now equals coin before, plus coin struck from mined bullion, plus coin received
-   from beyond the map, minus wear, loss and coin paid beyond the map; and each good's stock reconciles with what
-   was made, moved, used and spoiled. The checks run with the other invariants (§9). A **money account** and a
+   spoiled or lost. A payment in kind moves goods from one holder's stock to another's.
+6. *The invariants.* Each month, coin now equals coin before, plus coin struck from mined bullion, minus wear and
+   loss (a test world with edge nodes adds what crossed them); and each good's stock reconciles with what was
+   made, moved, used and spoiled. The checks run with the other invariants (§9). A **money account** and a
    **goods account** report every flow by cause, as the population and food accounts do (§5.4).
 
 **Wealth.**
@@ -986,8 +989,14 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
 ### Phase 6c: The real world in 1337 (design: `docs/design/earth.md`)
 - A second world beside the fictional one: real coasts, relief, rivers and climate from public-domain geodata,
   provinces generated by our own code, and a historical start (polities, rulers and houses, great lordships,
-  cultures, religions, populations, wars) written as a gazetteer by latitude and longitude. Stage 1 is the western
-  Old World (Iceland to the Indus, the Sahel to the Arctic); stage 2 the whole world.
+  cultures, religions, populations, wars) written as a gazetteer by latitude and longitude. **The world is the
+  whole Earth** (owner's direction, 16 December), so nothing is "off the map": no system may use the map's edge as
+  a source or a sink. Build order: the western Old World (built: Iceland to the Indus, the Sahel to the Arctic),
+  the rest of the Old World (gazetteers drafted), the Americas and Oceania. What a court lacks is knowledge of
+  far places, not map: each realm has a known world that grows by people who went and came back.
+- What the whole Earth asks of the rules: crops, animals and diseases as data on places and peoples, carried only
+  by people; seasons by true latitude; winds and currents as sea data; ventures (§5.9) revised from records
+  beyond the map's edge to attempts on real seas and shores.
 - **Done when:** `--world earth` loads, validates and runs 400 years, and an independent review of the borders
   and rulers against a historical atlas finds no gross errors.
 
