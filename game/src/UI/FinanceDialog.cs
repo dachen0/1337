@@ -63,12 +63,16 @@ public static class FinanceDialog
         int c = Main.I.Player;
         if (c < 0) return;
         var body = Ui.Column(6);
+        // Room for the scrollbar on the right, so the header's figure is not clipped by it.
+        var margin = new MarginContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        margin.AddThemeConstantOverride("margin_right", 16);
+        margin.AddChild(body);
         var scroll = new ScrollContainer
         {
             CustomMinimumSize = new Vector2(700, Math.Min(640, (int)(Main.I.GetViewport().GetVisibleRect().Size.Y - 140))),
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
         };
-        scroll.AddChild(body);
+        scroll.AddChild(margin);
         var frame = new PanelContainer { CustomMinimumSize = new Vector2(720, 0) };
         frame.AddChild(Ui.Column(8, scroll, Ui.Row(8, Ui.Spacer(), Ui.Btn("Close", Hud.CloseModal))));
         Build(body, c);
@@ -97,9 +101,11 @@ public static class FinanceDialog
         double income = sim.CountryIncome(c, inc);
         var exp = new Breakdown();
         double expenses = sim.CountryExpenses(c, exp);
+        // Last month's balance, as the top bar shows it; this month's at present rates in the tooltip.
+        double lastNet = country.LastIncome - country.LastExpenses;
         body.AddChild(Ui.Row(8, Ui.Header($"Treasury of {country.Name}"), Ui.Spacer(),
-            Ui.Text($"{Ui.F(country.Treasury, 0)} gold  ({Ui.Signed(income - expenses, 2)} a month)", 15,
-                income >= expenses ? Ui.Good : Ui.Bad, BudgetTooltip(sim, c))));
+            Ui.Text($"{Ui.F(country.Treasury, 0)} gold  ({Ui.Signed(lastNet, 1)} last month)", 15,
+                lastNet >= 0 ? Ui.Good : Ui.Bad, BudgetTooltip(sim, c) + $"\n\nThis month at present rates: {Ui.Signed(income - expenses, 1)}.")));
 
         // ---- budget
         body.AddChild(Section("Monthly budget"));

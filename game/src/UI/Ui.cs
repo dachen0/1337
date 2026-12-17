@@ -159,7 +159,13 @@ public static class Ui
     }
 
     public static string F(double v, int decimals = 1) => v.ToString("F" + decimals, CultureInfo.InvariantCulture);
-    public static string Signed(double v, int decimals = 1) => (v >= 0 ? "+" : "") + F(v, decimals);
+    /// <summary>"+3.5", "-2.0"; a value that rounds to zero is "+0", never "+-0" or "-0".</summary>
+    public static string Signed(double v, int decimals = 1)
+    {
+        double r = Math.Round(v, decimals);
+        if (r == 0) r = 0; // drops the sign of -0
+        return (r >= 0 ? "+" : "") + F(r, decimals);
+    }
     public static string Pct(double v) => (v * 100).ToString("F0", CultureInfo.InvariantCulture) + "%";
 
     /// <summary>Men or pops as "12.3k".</summary>

@@ -453,9 +453,9 @@ public static class ProvinceSections
         if (player < 0 || ps.Owner != player) return;
         var c = sim.C(player);
         double shortfall = sim.FoodShortfall(p);
-        if (shortfall > 0.005)
+        double cost = shortfall * sim.GrainImportCost(p);
+        if (shortfall > 0.005 && cost >= 1) // a shortfall worth less than a gold is not worth a ship
         {
-            double cost = shortfall * sim.GrainImportCost(p);
             var why = sim.CannotBuyGrain(player, p, shortfall);
             body.AddChild(Ui.Btn($"Buy grain from abroad ({Ui.F(cost, 0)}g)", () => Main.I.Do(new BuyGrainCmd(player, p, shortfall)),
                 why ?? $"Buy {Ui.F(shortfall * 1000, 0)} rations from abroad, enough for the normal ration until the harvest, " +
