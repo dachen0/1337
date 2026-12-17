@@ -1,0 +1,2 @@
+// Land and settlement off (sim/Systems/Settlement.cs): the economy runs as before settlement existed.
+{ "settlement_enabled": false }

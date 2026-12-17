@@ -263,6 +263,7 @@ public static class StatsCollectors
         new ArmiesCollector(),
         new AssembliesCollector(),
         new WagesCollector(),
+        new SettlementCollector(), // settlement (Settlement.cs)
         new SuccessionCollector(),
         new PerformanceCollector(),
     };
