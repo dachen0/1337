@@ -456,7 +456,7 @@ public sealed partial class Simulation
         double deserted = perRate * (r.Disease * D.DesertShareDisease + r.Exposure * D.DesertShareExposure
                                      + r.Hunger * D.DesertShareHunger + r.Desertion);
         a.Men -= lost;
-        State.Countries[a.Owner].Stragglers += deserted;
+        AddDeserters(a, deserted); // armies by source: a lord's deserters go home to it (Musters.cs)
         var st = CampaignStats;
         st.AttritionDead += lost - deserted;
         st.AttritionDeserted += deserted;
@@ -495,7 +495,7 @@ public sealed partial class Simulation
         double strength = Math.Min(1.5, a.Men / Math.Max(1, TotalPop(p) * 1000 * D.DevastationRaidMenPerHead));
         AddDevastation(ps, D.DevastationRaid / 30 * strength);
         double plunder = (ps.Devastation - before) * TotalPop(p) * D.PlunderPerPop;
-        State.Countries[a.Owner].Treasury += plunder;
+        TakePlunder(a, plunder); // armies by source: lords and companies keep their share (Musters.cs)
         CampaignStats.Plunder += plunder;
     }
 
@@ -556,6 +556,7 @@ public sealed partial class Simulation
     {
         var a = FindArmy(c.ArmyId);
         if (a == null || a.Owner != c.Country) return CommandResult.Fail("Not your army");
+        if (ArmyOrderRefused(a, "raid or hold back") is { } refused) return CommandResult.Fail(refused);
         if (!Enum.IsDefined(c.Stance)) return CommandResult.Fail("Unknown stance");
         if (a.Stance == c.Stance) return CommandResult.Done();
         a.Stance = c.Stance;
@@ -567,6 +568,7 @@ public sealed partial class Simulation
     {
         var a = FindArmy(c.ArmyId);
         if (a == null || a.Owner != c.Country) return CommandResult.Fail("Not your army");
+        if (!IsCrownArmy(a)) return CommandResult.Fail(ArmyOrderRefused(a, "split") ?? $"{a.Name} stays together under its captain");
         if (a.Retreating) return CommandResult.Fail("The army is retreating");
         if (a.Fleet > 0) return CommandResult.Fail("The army is aboard a fleet: land it first");
         if (InBattle(a)) return CommandResult.Fail("The army is in battle");
@@ -577,6 +579,11 @@ public sealed partial class Simulation
         b.Morale = a.Morale;
         b.Stance = a.Stance;
         b.CampDays = a.CampDays;
+        // Armies by source: the part split off keeps its source and pay (a household's establishment is shared).
+        b.Source = a.Source;
+        b.SourceId = a.SourceId;
+        b.PayRate = a.PayRate;
+        if (a.Establishment > 0) { b.Establishment = a.Establishment * c.Regiments / a.Regiments; a.Establishment -= b.Establishment; }
         a.Men -= men;
         a.Regiments -= c.Regiments;
         return CommandResult.Done($"Split the {b.Name} off the {a.Name}.");
