@@ -261,6 +261,7 @@ public static class StatsCollectors
         new RealmCollector(),
         new AssembliesCollector(),
         new WagesCollector(),
+        new SettlementCollector(), // settlement (Settlement.cs)
         new SuccessionCollector(),
         new PerformanceCollector(),
     };
