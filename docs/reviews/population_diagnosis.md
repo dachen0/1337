@@ -350,6 +350,8 @@ row can read directly:
 - The growth rule has one net rate, so births and ordinary deaths cannot be separated; the account names the net
   "natural" and says so. Lost births from hunger and unemployment are counted apart.
 - Hunger in devastated provinces is counted as hunger: war's indirect toll is not split out.
+- In the runs reported here, "moved" also held grain bought abroad (the buy-grain command); since the merge of
+  realism's finance work the AI buys grain in the test game, so the account now counts it apart (`bought_abroad`).
 - Food in the markets' carts between months is in no province: the yearly "moved" balance of a province includes it
   at the year's turn (the world total is exact once it is counted, as the test does).
 - The counterfactuals are one seed each and change when the plague arrives (D, E); read their rates, not their early

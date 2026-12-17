@@ -607,6 +607,7 @@ public sealed partial class Simulation
         var ps = State.Provinces[g.Province];
         ps.Food += g.Rations;
         ps.FoodTrade += g.Rations;
+        if (FoodAcct is { } fa) fa.Bought[g.Province] += g.Rations; // counting only (FoodAccount.cs)
         // The new food is eaten over the months left to the harvest, from now on.
         double pop = TotalPop(g.Province);
         if (pop > 0) SetRation(ps, ps.Ration + g.Rations / Math.Max(1, MonthsLeftAfterThis(g.Province)) * 12 / pop);

@@ -66,10 +66,10 @@ public class PopulationAccountTests
         var f = sim.FoodAcct!;
         double grown = f.Grown.Sum(), eaten = f.Eaten.Sum();
         Assert.True(grown > 0 && eaten > 0, "a harvest came in and people ate");
-        // Food is neither made nor lost on the routes: the world's net trade is what grain purchases brought (none here),
-        // less what the markets have on the road at the end and more what they had at the start.
+        // Food is neither made nor lost on the routes: what moved between provinces sums to what the markets have on the
+        // road at the end less what they had at the start (grain bought abroad is counted apart).
         double moved = sim.FoodInTransit() - transit0;
-        for (int p = 0; p < sim.Map.Count; p++) moved += sim.FoodStock(p) - f.StockAtReset[p] - f.Grown[p] + f.Eaten[p] + f.Spoiled[p];
+        for (int p = 0; p < sim.Map.Count; p++) moved += sim.FoodStock(p) - f.StockAtReset[p] - f.Grown[p] - f.Bought[p] + f.Eaten[p] + f.Spoiled[p];
         Assert.True(Math.Abs(moved) < 1e-6 * Math.Max(1, eaten), $"world's net trade {moved}");
     }
 }

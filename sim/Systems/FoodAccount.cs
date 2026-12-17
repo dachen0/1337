@@ -5,14 +5,16 @@ namespace Sim;
 /// rations (one feeds a person for a year at subsistence): grown, what a normal year would have grown, eaten, spoiled
 /// in store; and, sampled once a month and weighted by people, how many went short, how dear food was, and for those
 /// who went short, how far the nearest province with food to spare was and whether carrying it would have paid.
-/// What moved in or out by trade (harvest routes, markets, grain bought abroad) is the balance:
-/// <c>stock_end − stock_start − grown + eaten + spoiled</c>. Not state: set <see cref="Simulation.FoodAcct"/> to
+/// Grain a ruler bought abroad is counted as it arrives (<see cref="Bought"/>). What moved in or out between provinces
+/// (harvest routes, markets) is the balance: <c>stock_end − stock_start − grown − bought + eaten + spoiled</c>. Not state: set <see cref="Simulation.FoodAcct"/> to
 /// collect; computing it changes nothing.
 /// </summary>
 public sealed class FoodAccount
 {
     public readonly int Provinces;
     public readonly double[] Grown, Normal, Eaten, Spoiled;
+    /// <summary>Grain bought from outside the map (the buy-grain command), thousands of rations.</summary>
+    public readonly double[] Bought;
     /// <summary>Food in hand and in store at the last reset (thousands of rations).</summary>
     public readonly double[] StockAtReset;
     /// <summary>Monthly samples, weighted by people (thousand-person-months).</summary>
@@ -26,14 +28,14 @@ public sealed class FoodAccount
     {
         Provinces = provinces;
         double[] A() => new double[provinces];
-        Grown = A(); Normal = A(); Eaten = A(); Spoiled = A(); StockAtReset = A();
+        Grown = A(); Normal = A(); Eaten = A(); Spoiled = A(); Bought = A(); StockAtReset = A();
         PersonMonths = A(); WantMonths = A(); FamineMonths = A(); PriceMonths = A();
         SurplusCost = A(); SurplusKm = A(); Unreached = A(); WouldPay = A();
     }
 
     public void Reset(Simulation sim)
     {
-        foreach (var a in new[] { Grown, Normal, Eaten, Spoiled, PersonMonths, WantMonths, FamineMonths, PriceMonths, SurplusCost, SurplusKm, Unreached, WouldPay })
+        foreach (var a in new[] { Grown, Normal, Eaten, Spoiled, Bought, PersonMonths, WantMonths, FamineMonths, PriceMonths, SurplusCost, SurplusKm, Unreached, WouldPay })
             Array.Clear(a);
         for (int p = 0; p < Provinces; p++) StockAtReset[p] = sim.FoodStock(p);
     }

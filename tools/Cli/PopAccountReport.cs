@@ -52,7 +52,7 @@ sealed class PopAccountReport
         for (int c = 0; c < acc.Causes; c++) popCsv.Append(',').Append(PopulationAccount.CauseName(sim, c));
         foreach (var m in PopulationAccount.MoveNames) popCsv.Append(',').Append(m);
         popCsv.Append(",residual\n");
-        foodCsv.Append("year,region,people,grown,normal,eaten,spoiled,moved_in,stock_start,stock_end,eaten_per_head,price,want_share,famine_share,want_surplus_cost,want_surplus_km,want_unreached_share,want_would_pay_share\n");
+        foodCsv.Append("year,region,people,grown,normal,eaten,spoiled,bought_abroad,moved_in,stock_start,stock_end,eaten_per_head,price,want_share,famine_share,want_surplus_cost,want_surplus_km,want_unreached_share,want_would_pay_share\n");
     }
 
     // ------------------------------------------------------------------ groupings
@@ -234,18 +234,18 @@ sealed class PopAccountReport
     {
         var f = food!;
         int k = regions.Length + 1;
-        var v = new double[k, 16];
+        var v = new double[k, 17];
         for (int p = 0; p < n; p++)
         {
             if (sim.Map.Provinces[p].Sea) continue;
             int r = regionOf[p];
             double stock = sim.FoodStock(p);
-            double moved = stock - f.StockAtReset[p] - f.Grown[p] + f.Eaten[p] + f.Spoiled[p];
+            double moved = stock - f.StockAtReset[p] - f.Grown[p] - f.Bought[p] + f.Eaten[p] + f.Spoiled[p];
             double[] x =
             {
                 f.PersonMonths[p] / 12, f.Grown[p], f.Normal[p], f.Eaten[p], f.Spoiled[p], moved, f.StockAtReset[p], stock,
                 f.PriceMonths[p], f.WantMonths[p], f.FamineMonths[p], f.SurplusCost[p], f.SurplusKm[p], f.Unreached[p], f.WouldPay[p],
-                f.PersonMonths[p],
+                f.PersonMonths[p], f.Bought[p],
             };
             for (int j = 0; j < x.Length; j++) { v[r, j] += x[j]; v[k - 1, j] += x[j]; }
             foodDecade[7] += Math.Abs(moved) / 2;
@@ -256,7 +256,7 @@ sealed class PopAccountReport
             double pm = v[r, 15], want = v[r, 9], reached = want - v[r, 13];
             if (pm <= 0) continue;
             foodCsv.Append(CultureInfo.InvariantCulture,
-                $"{year},{Csv(r < k - 1 ? regions[r] : "World")},{v[r, 0]:F1},{v[r, 1]:F1},{v[r, 2]:F1},{v[r, 3]:F1},{v[r, 4]:F1},{v[r, 5]:F1},{v[r, 6]:F1},{v[r, 7]:F1}," +
+                $"{year},{Csv(r < k - 1 ? regions[r] : "World")},{v[r, 0]:F1},{v[r, 1]:F1},{v[r, 2]:F1},{v[r, 3]:F1},{v[r, 4]:F1},{v[r, 16]:F1},{v[r, 5]:F1},{v[r, 6]:F1},{v[r, 7]:F1}," +
                 $"{v[r, 3] / v[r, 0]:F3},{v[r, 8] / pm:F3},{want / pm:F4},{v[r, 10] / pm:F4},{(reached > 0 ? v[r, 11] / reached : 0):F3},{(reached > 0 ? v[r, 12] / reached : 0):F0}," +
                 $"{(want > 0 ? v[r, 13] / want : 0):F3},{(want > 0 ? v[r, 14] / want : 0):F3}\n");
         }
