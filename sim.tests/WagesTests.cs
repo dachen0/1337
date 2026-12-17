@@ -256,15 +256,15 @@ public class WagesTests
     [Fact]
     public void HashUnchangedWithWagesOff()
     {
-        // With wages off the state has no wages and saves as before, and the commands refuse. The hashes are realism's
-        // own for this world at 3cf5aef (computed there; MarketsTests' goldens for it were stale on realism that day).
+        // With wages off the state has no wages and saves as before: the golden hashes of MarketsTests (markets off, the
+        // same world), and the commands refuse.
         var sim = Simulation.NewGame(w.DataNoMarketsNoWages, 3);
         Assert.False(sim.WagesOn);
         Assert.Null(sim.State.Wages);
         sim.State.Version = 5;
-        Assert.Equal("CA90C19341110B56", SaveGame.StateHash(sim.State));
+        Assert.Equal("B77471C9EBDE804B", SaveGame.StateHash(sim.State));
         Run(sim, 400);
-        Assert.Equal("6AA46BACA579E488", SaveGame.StateHash(sim.State));
+        Assert.Equal("808C26BD69A43615", SaveGame.StateHash(sim.State));
         Assert.DoesNotContain("\"Wages\"", SaveGame.Serialize(sim));
         int c = sim.State.Countries.First(x => x.Alive).Id;
         Assert.False(sim.Execute(new SetWageLawCmd(c, 1)).Ok);
