@@ -339,7 +339,7 @@ public sealed partial class Simulation
         return climateCache = BuildClimateCache();
     }
 
-    double ProvinceKm(int p) => (Map.Provinces[p].CenterX + 0.5) * D.CampaignKmPerPixel;
+    double ProvinceKm(int p) => Map.EastKm(p, D.CampaignKmPerPixel);
 
     ClimateCache BuildClimateCache()
     {
@@ -433,7 +433,7 @@ public sealed partial class Simulation
             ClimateRegionEffects();
         }
         int month = Date.Month;
-        if (month == D.HarvestMonth)
+        if (AgriculturalYearTurns(month))
         {
             ClimateYearEnded();
             ClimateModel.Step(State.Climate, Cc().Grid, D);

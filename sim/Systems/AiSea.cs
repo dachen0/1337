@@ -67,10 +67,18 @@ public sealed partial class Ai
 
     // ------------------------------------------------------------------ expeditions
 
-    bool CampaigningMonth()
+    bool CampaigningMonth(int c)
     {
-        int m = s.Date.Month;
+        int m = SailMonth(c);
         return m >= D.AiSailFirstMonth && m <= D.AiSailLastMonth;
+    }
+
+    /// <summary>The month as the sailing season reckons it for a realm: the calendar month, or with geo_season_by_place
+    /// the season month at its capital (Geography.SeasonAt: six months on south of the equator).</summary>
+    int SailMonth(int c)
+    {
+        int cap = D.GeoSeasonByPlace ? St.Countries[c].Capital : -1;
+        return cap >= 0 ? s.SeasonAt(cap, St.Day).Month : s.Date.Month;
     }
 
     /// <summary>
@@ -94,7 +102,7 @@ public sealed partial class Ai
     void PlanExpedition(Country c, List<War> wars)
     {
         // Ships take one to two months to gather: plan early enough to sail within the campaigning months.
-        if (!CampaigningMonth() || s.Date.Month > D.AiSailLastMonth - 2) return;
+        if (!CampaigningMonth(c.Id) || SailMonth(c.Id) > D.AiSailLastMonth - 2) return;
         foreach (var f in s.FleetsOf(c.Id))
             if (f.Plan is FleetPlan.Gather or FleetPlan.Sail or FleetPlan.Home) return;
         int cid = c.Id;
@@ -212,7 +220,7 @@ public sealed partial class Ai
         var army = s.FindArmy(f.PlanArmy);
         int c = f.Owner;
         bool war = TargetStillWanted(f);
-        bool late = s.Date.Month > D.AiSailLastMonth + 1 || St.Day - f.PlanDay > 180;
+        bool late = SailMonth(c) > D.AiSailLastMonth + 1 || St.Day - f.PlanDay > 180;
         if (army == null || army.Removed || !war || late) { EndPlan(f); return; }
         if (army.Fleet > 0) { f.Plan = FleetPlan.Sail; return; }
         if (army.Location != f.PlanPort)
@@ -392,7 +400,7 @@ public sealed partial class Ai
     {
         int cid = c.Id;
         if (s.FleetsOf(cid).Any(f => f.Plan == FleetPlan.Patrol)) return;
-        if (!CampaigningMonth()) return;
+        if (!CampaigningMonth(cid)) return;
         Fleet? threat = null; int port = -1; double bestDays = D.AiPatrolDays;
         foreach (var e in St.Sea!.Fleets)
         {
@@ -459,7 +467,7 @@ public sealed partial class Ai
         int cid = c.Id;
         var wars = s.WarsOf(cid);
         if (s.FleetsOf(cid).Any(f => f.Plan == FleetPlan.Raid)) return;
-        if (!CampaigningMonth()) return;
+        if (!CampaigningMonth(cid)) return;
         // The side outmatched on land raids whenever it can; others now and then (Morley burned Boulogne in 1340).
         if (!Outmatched(cid, wars) && !s.Rng.Chance(D.AiRaidChance)) return;
         int muster = -1;
@@ -511,7 +519,7 @@ public sealed partial class Ai
     void DriveRaid(Fleet f)
     {
         int c = f.Owner;
-        if (s.WarsOf(c).Count == 0 || St.Day - f.PlanDay > 120 || s.Date.Month > D.AiSailLastMonth + 1) { EndPlan(f); return; }
+        if (s.WarsOf(c).Count == 0 || St.Day - f.PlanDay > 120 || SailMonth(c) > D.AiSailLastMonth + 1) { EndPlan(f); return; }
         if (f.Stance == FleetStance.Raid && f.Target >= 0) return; // raiding now
         if (f.Path.Count > 0 || (f.DestPort >= 0 && f.Port != f.DestPort)) return;
         if (St.Day < f.BusyUntil || f.Lots.Any(l => l.Arrives > St.Day)) return; // the ships are still coming in

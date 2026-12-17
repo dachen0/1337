@@ -66,6 +66,7 @@ public static class MapLoader
         map.Pixels = pixels;
 
         int n = defs.Count;
+        ReadProjection(src, map, errors);
         foreach (var d in defs) { d.MinX = int.MaxValue; d.MinY = int.MaxValue; d.MaxX = -1; d.MaxY = -1; }
         var pairs = new HashSet<long>();
         for (int y = 0; y < h; y++)
@@ -84,6 +85,20 @@ public static class MapLoader
                 if (x + 1 < w && pixels[i + 1] != id) AddPair(pairs, defs, id, pixels[i + 1]);
                 if (y + 1 < h && pixels[i + w] != id) AddPair(pairs, defs, id, pixels[i + w]);
             }
+            // A map that wraps east to west: the last column touches the first (no province spans the seam).
+            if (map.WrapsX && pixels[row + w - 1] != pixels[row]) AddPair(pairs, defs, pixels[row + w - 1], pixels[row]);
+        }
+        if (map.RowKm2 != null)
+        {
+            // A map whose scale varies by row: each province's true area, summed row by row.
+            var area = new double[n];
+            for (int y = 0; y < h; y++)
+            {
+                int row = y * w;
+                double k = map.RowKm2[y];
+                for (int x = 0; x < w; x++) area[pixels[row + x]] += k;
+            }
+            map.TrueAreaKm2 = area;
         }
 
         if (src.Exists("map/adjacencies.json"))
@@ -121,9 +136,45 @@ public static class MapLoader
         if (withCoords > 0 && withCoords < defs.Count) errors.Add($"map/provinces.json: {withCoords} of {defs.Count} provinces have lat/lon; give them for all or none");
         map.HasCoordinates = withCoords == defs.Count;
         var land = defs.Where(d => !d.Sea && d.Area > 0).ToList();
-        map.MeanLandArea = land.Count > 0 ? land.Average(d => (double)d.Area) : 1;
+        map.MeanLandArea = land.Count > 0 ? land.Average(d => map.AreaUnits(d.Id)) : 1;
         if (errors.Count == 0) GeographyLoader.Load(src, map, errors);
         return map;
+    }
+
+    /// <summary>
+    /// What map/projection.json (written by earthgen) says the loader needs: whether the map wraps east to west and
+    /// where its seam is, and on Miller's cylindrical projection (the whole globe) the true size of a pixel in each
+    /// row (<see cref="MapData.RowKm2"/>). Other projections (the stage-1 conic) keep pixels counting alike.
+    /// </summary>
+    static void ReadProjection(IDataSource src, MapData map, List<string> errors)
+    {
+        if (!src.Exists("map/projection.json")) return;
+        try
+        {
+            using var doc = JsonDocument.Parse(src.ReadText("map/projection.json"), Json.Doc);
+            var root = doc.RootElement;
+            map.WrapsX = root.TryGetProperty("wraps", out var v) && v.ValueKind == JsonValueKind.True;
+            if (root.TryGetProperty("seam_lon", out var seam) && seam.ValueKind == JsonValueKind.Number) map.SeamLon = seam.GetDouble();
+            if (!root.TryGetProperty("projection", out var pr) || pr.GetString() != "miller_cylindrical") return;
+            double r = root.GetProperty("radius_km").GetDouble(), kmpp = root.GetProperty("km_per_pixel").GetDouble();
+            double yMax = root.GetProperty("y_max_km").GetDouble();
+            int h = map.Height;
+            map.RowKm2 = new double[h]; map.RowKmEW = new double[h]; map.RowKmNS = new double[h];
+            for (int y = 0; y < h; y++)
+            {
+                // Miller: y = 1.25 ln tan(pi/4 + 0.4 phi), so phi = 2.5 atan(e^(0.8 y)) - 0.625 pi; a pixel spans
+                // kmpp cos(phi) east-west and kmpp cos(0.8 phi) north-south.
+                double ym = (yMax - (y + 0.5) * kmpp) / r;
+                double phi = 2.5 * Math.Atan(Math.Exp(0.8 * ym)) - 0.625 * Math.PI;
+                map.RowKmEW[y] = kmpp * Math.Cos(phi);
+                map.RowKmNS[y] = kmpp * Math.Cos(0.8 * phi);
+                map.RowKm2[y] = map.RowKmEW[y] * map.RowKmNS[y];
+            }
+        }
+        catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            errors.Add($"{src.Origin("map/projection.json")}: {e.Message}");
+        }
     }
 
     static long Key(int a, int b) => a < b ? ((long)a << 16) | (uint)b : ((long)b << 16) | (uint)a;

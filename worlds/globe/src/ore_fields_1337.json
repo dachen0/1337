@@ -1,0 +1,50 @@
+// Ore fields for the whole globe (docs/design/money.md §6), in the money agent's format (worlds/earth/common/
+// ore_fields/00_fields.json on agent/money: "metal", "known", "prior", "peak_t", the four classes in the ground
+// "shallow_t", "deep_t", "copper_t", "low_grade_t", "extracted_t", "source"), with "at": [lon, lat] in place of
+// "place": the globe's provinces are generated, so `earthgen history --world globe` resolves "at" to the nearest land
+// province and writes common/ore_fields/00_fields.json with "province" ids. The money file's own fields (Kutná Hora,
+// the Erzgebirge, the Alps, the Balkans, Bambuk and Bure by place name) and the gazetteers' deposits come first; a
+// field here with the same id, or within 100 km of theirs, is left out (lending its tonnages to a deposit). "known": worked in 1337 (true) or not yet found (false, with the prospecting "prior").
+// Tonnages are stylised [estimate] or [unverified] as marked; dates of discovery are the usual ones.
+{
+  "iwami": { "name": "Iwami Ginzan", "at": [132.44, 35.11], "metal": "silver", "known": false, "prior": 0.6,
+    "peak_t": [30, 45], "shallow_t": [400, 700], "deep_t": [300, 600], "copper_t": [0, 0], "low_grade_t": [200, 400],
+    "extracted_t": [0, 0],
+    "source": "found 1526 (Kamiya Jutei), cupellation (haifuki) from 1533; Japan's exports about 150-200 t a year c. 1600, Iwami a large share [unverified]" },
+  "potosi": { "name": "Potosí (Cerro Rico)", "at": [-65.75, -19.62], "metal": "silver", "known": false, "prior": 0.5,
+    "peak_t": [200, 280], "shallow_t": [2000, 3000], "deep_t": [3000, 5000], "copper_t": [0, 0], "low_grade_t": [10000, 20000],
+    "extracted_t": [0, 0],
+    "source": "found 1545; high-grade ore smelted in guayras until amalgamation (1572); about 250 t a year in the 1590s, falling 1.4% a year after (EM §8) [unverified]" },
+  "zacatecas": { "name": "Zacatecas", "at": [-102.57, 22.77], "metal": "silver", "known": false, "prior": 0.5,
+    "peak_t": [40, 80], "shallow_t": [800, 1500], "deep_t": [1000, 2000], "copper_t": [0, 0], "low_grade_t": [2000, 4000],
+    "extracted_t": [0, 0], "source": "found 1546; patio amalgamation from the 1550s [estimate]" },
+  "bambuk": { "name": "Bambuk gold", "at": [-11.23, 12.85], "metal": "gold", "known": true,
+    "peak_t": [1.5, 2.5], "shallow_t": [150, 250], "deep_t": [50, 100], "copper_t": [0, 0], "low_grade_t": [50, 100],
+    "extracted_t": [80, 150], "source": "as the money file: Sahel alluvial gold behind Mali's trade [unverified]" },
+  "bure": { "name": "Bure gold", "at": [-9.17, 11.42], "metal": "gold", "known": true,
+    "peak_t": [1.5, 2.5], "shallow_t": [150, 250], "deep_t": [50, 100], "copper_t": [0, 0], "low_grade_t": [50, 100],
+    "extracted_t": [50, 100], "source": "as the money file: the Bure fields of the upper Niger [unverified]" },
+  "akan": { "name": "Akan goldfields", "at": [-1.8, 6.0], "metal": "gold", "known": true,
+    "peak_t": [0.5, 1.5], "shallow_t": [100, 200], "deep_t": [100, 250], "copper_t": [0, 0], "low_grade_t": [50, 100],
+    "extracted_t": [5, 20],
+    "source": "forest gold worked by the 14th century and carried north through Begho to Jenne; about 0.7 t a year reached Elmina c. 1500 [unverified]" },
+  "zimbabwe": { "name": "Zimbabwe plateau gold", "at": [30.0, -19.5], "metal": "gold", "known": true,
+    "peak_t": [0.5, 1.0], "shallow_t": [200, 400], "deep_t": [100, 200], "copper_t": [0, 0], "low_grade_t": [50, 150],
+    "extracted_t": [50, 150],
+    "source": "reef and alluvial gold of the plateau, Great Zimbabwe's wealth, exported through Sofala and Kilwa in the 14th century [unverified]" },
+  "yunnan": { "name": "Yunnan silver", "at": [101.5, 25.0], "metal": "silver", "known": true,
+    "peak_t": [3, 8], "shallow_t": [100, 300], "deep_t": [200, 400], "copper_t": [100, 300], "low_grade_t": [100, 300],
+    "extracted_t": [50, 150],
+    "source": "Yunnan paid about half of the Yuan's silver tax in 1328 (Yuanshi) [unverified]; output well above the tax" },
+  // India: as the india gazetteer wrote them (worlds/earth/src/india/NOTES.md, "Deposits known in 1337"), stylised [E].
+  // Its copper fields (Khetri-Singhana, Singhbhum) are not here: the money system's fields are silver and gold.
+  "kolar": { "name": "Kolar gold field", "at": [78.27, 12.95], "metal": "gold", "known": true,
+    "peak_t": [0.1, 0.4], "shallow_t": [20, 60], "deep_t": [600, 900], "copper_t": [0, 0], "low_grade_t": [50, 150],
+    "extracted_t": [10, 40], "source": "reef gold with deep old workings of the Ganga-Chola period; modern output 1880-2001 about 800 t; whether worked in 1337 is not known [estimate]" },
+  "hutti": { "name": "Hutti gold (Raichur doab)", "at": [76.65, 16.20], "metal": "gold", "known": true,
+    "peak_t": [0.05, 0.3], "shallow_t": [10, 40], "deep_t": [100, 250], "copper_t": [0, 0], "low_grade_t": [20, 60],
+    "extracted_t": [10, 40], "source": "reef gold worked from the first millennium AD (old workings); Delhi's land in 1337 [estimate]" },
+  "wynad": { "name": "Wynad and Nilambur alluvial gold", "at": [76.25, 11.45], "metal": "gold", "known": true,
+    "peak_t": [0.02, 0.1], "shallow_t": [5, 20], "deep_t": [0, 10], "copper_t": [0, 0], "low_grade_t": [5, 20],
+    "extracted_t": [2, 10], "source": "stream washings of the Malabar hills [estimate]" }
+}

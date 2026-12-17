@@ -251,6 +251,14 @@ public sealed partial class Defines
     /// <summary>... and the harvest comes in this month (north of the equator; six months later south of it).</summary>
     public int GeoHarvestWetMonth = 10;
     /// <summary>
+    /// Seasons by place (Geography.SeasonAt): the AI's sailing months follow the season at the realm's capital
+    /// (turned round south of the equator) instead of the calendar. Off in data/common, so the regional maps keep the
+    /// calendar; on for the whole globe (worlds/globe), where realms lie on both sides of the equator.
+    /// </summary>
+    public bool GeoSeasonByPlace;
+    /// <summary>Latitude of the tropics (degrees) for Geography.SeasonAt: within it the year is wet and dry, not warm and cold.</summary>
+    public double GeoTropicLat = 23.44;
+    /// <summary>
     /// Campaigning reads the climate layer (Geography.cs): winter from each month's temperature, coldness from the
     /// coldest month, the food season from the province's harvest month, no forage in deserts.
     /// </summary>

@@ -22,10 +22,13 @@ public partial class MapLabels : Node2D
             foreach (var it in Items)
             {
                 float w = font.GetStringSize(it.Text, HorizontalAlignment.Left, -1, it.Size).X;
-                DrawSetTransform(it.Pos, it.Angle, Vector2.One);
                 var at = new Vector2(-w / 2, it.Size * 0.35f);
-                if (it.OutlineSize > 0) DrawStringOutline(font, at, it.Text, HorizontalAlignment.Left, -1, it.Size, it.OutlineSize, it.Outline);
-                DrawString(font, at, it.Text, HorizontalAlignment.Left, -1, it.Size, it.Color);
+                foreach (float dx in MapWrap.CopyOffsets(it.Pos.X)) // again one map width over on a map that wraps
+                {
+                    DrawSetTransform(it.Pos + new Vector2(dx, 0), it.Angle, Vector2.One);
+                    if (it.OutlineSize > 0) DrawStringOutline(font, at, it.Text, HorizontalAlignment.Left, -1, it.Size, it.OutlineSize, it.Outline);
+                    DrawString(font, at, it.Text, HorizontalAlignment.Left, -1, it.Size, it.Color);
+                }
             }
             DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         }
@@ -73,13 +76,15 @@ public partial class MapLabels : Node2D
             if (provs.Count == 0) continue;
             // Area-weighted centre and principal axis of the territory.
             double wsum = 0, mx = 0, my = 0;
-            foreach (int p in provs) { var pd = map.Provinces[p]; wsum += pd.Area; mx += pd.CenterX * (double)pd.Area; my += pd.CenterY * (double)pd.Area; }
+            float x0 = map.Provinces[provs[0]].CenterX;
+            float X(int p) => MapWrap.Near(map.Provinces[p].CenterX, x0); // round the globe: x near the first province's
+            foreach (int p in provs) { var pd = map.Provinces[p]; wsum += pd.Area; mx += X(p) * (double)pd.Area; my += pd.CenterY * (double)pd.Area; }
             mx /= wsum; my /= wsum;
             double sxx = 0, syy = 0, sxy = 0;
             foreach (int p in provs)
             {
                 var pd = map.Provinces[p];
-                double dx = pd.CenterX - mx, dy = pd.CenterY - my;
+                double dx = X(p) - mx, dy = pd.CenterY - my;
                 sxx += dx * dx * pd.Area; syy += dy * dy * pd.Area; sxy += dx * dy * pd.Area;
             }
             sxx /= wsum; syy /= wsum; sxy /= wsum;
@@ -93,21 +98,22 @@ public partial class MapLabels : Node2D
             angle = Math.Clamp(angle, -0.7, 0.7);
 
             // If the centre falls outside the country (concave or split), use its nearest province instead.
-            int at = map.ProvinceAt((int)mx, (int)my);
+            int at = map.ProvinceAtWrapped(mx, my);
             var pos = new Vector2((float)mx, (float)my);
             if (at < 0 || sim.State.Provinces[at].Owner != c.Id)
             {
                 int best = provs[0]; double bd = double.MaxValue;
                 foreach (int p in provs)
                 {
-                    double dx = map.Provinces[p].CenterX - mx, dy = map.Provinces[p].CenterY - my;
+                    double dx = X(p) - mx, dy = map.Provinces[p].CenterY - my;
                     if (dx * dx + dy * dy < bd) { bd = dx * dx + dy * dy; best = p; }
                 }
-                pos = new Vector2(map.Provinces[best].CenterX, map.Provinces[best].CenterY);
+                pos = new Vector2(X(best), map.Provinces[best].CenterY);
                 length = typical * 1.2;
                 thickness = typical;
                 angle = 0;
             }
+            if (MapWrap.On) pos.X = MapWrap.Near(pos.X, MapWrap.Width / 2); // back on the map
             string text = c.Name.ToUpperInvariant();
             float widthAt100 = font.GetStringSize(text, HorizontalAlignment.Left, -1, 100).X / 100f;
             int size = (int)Math.Clamp(Math.Min(length * 0.75 / widthAt100, thickness * 0.4), 7, 150);

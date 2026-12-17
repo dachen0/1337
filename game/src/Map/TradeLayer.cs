@@ -91,20 +91,30 @@ public partial class TradeLayer : Node2D
                 _ => Road,
             };
             color.A = l.Mode == LinkMode.Sea ? 0.6f : 0.85f;
-            var arr = pts.ToArray();
-            if (l.Mode != LinkMode.Sea) DrawPolyline(arr, new Color(0, 0, 0, 0.3f), width + 1.5f * px, true);
-            DrawPolyline(arr, color, width, true);
-            Arrow(arr, color, width, px);
+            var arr = MapWrap.Unwrap(pts.ToArray()); // across the seam, not across the map
+            var (lo, hi) = MapWrap.XRange(arr);
+            foreach (float dx in MapWrap.CopyOffsets(lo, hi))
+            {
+                DrawSetTransform(new Vector2(dx, 0));
+                if (l.Mode != LinkMode.Sea) DrawPolyline(arr, new Color(0, 0, 0, 0.3f), width + 1.5f * px, true);
+                DrawPolyline(arr, color, width, true);
+                Arrow(arr, color, width, px);
+            }
         }
+        DrawSetTransform(Vector2.Zero);
         // Market towns: a dot sized by trade; ports get a ring.
         double maxTown = Math.Max(1e-9, townTrade.Max());
         for (int m = 0; m < ms.List.Count; m++)
         {
-            var c = At(ms.List[m].Town);
+            var c0 = At(ms.List[m].Town);
             float r = (float)(2.5 + 4.5 * Math.Sqrt(townTrade[m] / maxTown)) * px;
-            DrawCircle(c, r + 1.5f * px, new Color(0.08f, 0.06f, 0.05f, 0.9f));
-            DrawCircle(c, r, good >= 0 ? TradeUi.PriceColor(ms.List[m].Price[good] / Math.Max(1e-6, TradeUi.MeanPrice(sim, good))) : Ui.Gold);
-            if (sim.PortOf(m) >= 0) DrawArc(c, r + 3 * px, 0, Mathf.Tau, 20, Sea, 1.5f * px, true);
+            foreach (float dx in MapWrap.CopyOffsets(c0.X))
+            {
+                var c = c0 + new Vector2(dx, 0);
+                DrawCircle(c, r + 1.5f * px, new Color(0.08f, 0.06f, 0.05f, 0.9f));
+                DrawCircle(c, r, good >= 0 ? TradeUi.PriceColor(ms.List[m].Price[good] / Math.Max(1e-6, TradeUi.MeanPrice(sim, good))) : Ui.Gold);
+                if (sim.PortOf(m) >= 0) DrawArc(c, r + 3 * px, 0, Mathf.Tau, 20, Sea, 1.5f * px, true);
+            }
         }
         Perf.End("trade.draw", perf);
     }

@@ -1,0 +1,4932 @@
+{
+  "ACH": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "ADL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "AFA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "AFG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "AHM": {
+    "crown_provinces": [
+      7265
+    ]
+  },
+  "AIR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "ALA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "ALP": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "ALW": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "ANH": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "AQU": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "ARA": {
+    "type": "parliamentary",
+    "crown_provinces": [
+      11969
+    ]
+  },
+  "ARB": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "ARM": {
+    "type": "feudal",
+    "crown_provinces": [
+      5571
+    ]
+  },
+  "ART": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "ARZ": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "ASH": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "ASR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "ATH": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "AUS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "AVR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "AYD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "BAD": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BAL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BALW": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BAM": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BAR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BAS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BAV": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BDK": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BEJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "BGH": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "BGL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BHJ": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BLC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "BLI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BNN": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BOH": {
+    "type": "feudal",
+    "crown_provinces": [
+      4401,
+      4465,
+      4478
+    ]
+  },
+  "BOL": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "BON": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BOS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BOZ": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BRA": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BRB": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BRE": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BREW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "BRG": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BRN": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "BRQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "BRT": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BRU": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BRW": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "BRY": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BSH": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BST": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BUL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BUR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BVD": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "BYZ": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "CAM": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "CAS": {
+    "type": "feudal",
+    "crown_provinces": [
+      11908,
+      11914,
+      11958,
+      11964,
+      12031
+    ]
+  },
+  "CDL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "CDP": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "CGL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "CHA": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "CHD": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "CHO": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "CHP": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "CHU": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "CHZ": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "CIR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "CLE": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "CLL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "CMB": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "CMP": {
+    "crown_provinces": [
+      13617
+    ]
+  },
+  "CND": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "CON": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "CTY": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "CYP": {
+    "type": "feudal",
+    "crown_provinces": [
+      10950
+    ]
+  },
+  "DAI": {
+    "crown_provinces": [
+      13781
+    ]
+  },
+  "DAJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "DAU": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "DAW": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "DEL": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "DEN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "DEO": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "DGN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "DHL": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "DIT": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "DLI": {
+    "type": "household",
+    "crown_provinces": [
+      7332
+    ]
+  },
+  "DLK": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "DMS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "DRA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "DRD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "DRP": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "DSM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "EBR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "EDP": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "EIC": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "ELY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "ENG": {
+    "type": "parliamentary",
+    "crown_provinces": [
+      3460,
+      3476,
+      3486,
+      3495,
+      3513,
+      3535,
+      3537,
+      3540,
+      3569
+    ]
+  },
+  "EPI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "ERE": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "ERF": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "ETH": {
+    "type": "feudal",
+    "crown_provinces": [
+      9220,
+      9232,
+      9243
+    ]
+  },
+  "FER": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "FERW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "FLA": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "FLO": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "FOR": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "FRA": {
+    "type": "feudal",
+    "domain_share": 0.55,
+    "crown_provinces": [
+      3329,
+      3372,
+      3376,
+      3808,
+      3831,
+      3834,
+      3923,
+      3936,
+      3943,
+      3949,
+      3963,
+      3997,
+      11402,
+      11404,
+      11942
+    ]
+  },
+  "FRI": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "FUE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "FUL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "FZN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "GAL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "GBR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "GCA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "GEL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "GEN": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "GEO": {
+    "type": "feudal",
+    "crown_provinces": [
+      5655,
+      5670
+    ]
+  },
+  "GHD": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "GLF": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "GLG": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "GLL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "GMA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "GOA": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "GOH": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "GOL": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "GOR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "GRA": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "GRM": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "GRW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "GRY": {
+    "crown_provinces": [
+      15302
+    ]
+  },
+  "GUG": {
+    "type": "feudal",
+    "crown_provinces": [
+      6738
+    ]
+  },
+  "GUN": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "GUR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "GVA": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "GWE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "HAD": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "HAF": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "HAI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "HBS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "HCE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "HDA": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "HDR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "HEN": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "HES": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "HIL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "HKF": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "HLS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "HMD": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "HNW": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "HOY": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "HRM": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "HUN": {
+    "type": "feudal",
+    "crown_provinces": [
+      4333,
+      4417,
+      4683,
+      4701,
+      4714,
+      4715,
+      4748,
+      4751
+    ]
+  },
+  "HZR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "IDR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "IFA": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "IFE": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "IJB": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "INC": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "INJ": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "ISL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "JAF": {
+    "type": "feudal",
+    "crown_provinces": [
+      8973
+    ]
+  },
+  "JAL": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "JAW": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "JLM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "JMU": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "JNG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "JNT": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "JOL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "JRW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "JSL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "JUL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KAI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "KAN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "KAR": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "KCH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "KCW": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KDN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "KFR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "KHC": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KHL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KHM": {
+    "crown_provinces": [
+      7518,
+      13637
+    ]
+  },
+  "KHS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KIE": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KIL": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "KLC": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KLT": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KMI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "KMN": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KMT": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KNG": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KNI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KNM": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KOE": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "KOL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KOZ": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KPL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KRB": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KRF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "KRG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "KRM": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "KRS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "KRT": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KSH": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KTS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "KTY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "KUL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KYB": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "KYM": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "LAD": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "LAK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "LAN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "LAR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "LAU": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "LBV": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "LEG": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "LEI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "LIE": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "LIT": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "LIV": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "LJG": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "LOR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "LPA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "LRS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "LUB": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "LUN": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MAG": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MAI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MAJ": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MAL": {
+    "type": "feudal",
+    "crown_provinces": [
+      12250
+    ]
+  },
+  "MAM": {
+    "type": "household",
+    "domain_share": 0.42,
+    "crown_provinces": []
+  },
+  "MAN": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "MAR": {
+    "type": "household",
+    "crown_provinces": [
+      11864
+    ]
+  },
+  "MBA": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "MBL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MDA": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "MDR": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "MEC": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MECS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "MED": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "MEI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MET": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "MEW": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MHR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "MIL": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "MIN": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MJP": {
+    "crown_provinces": [
+      13333
+    ]
+  },
+  "MKN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "MKR": {
+    "type": "feudal",
+    "crown_provinces": [
+      10752
+    ]
+  },
+  "MLB": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MLN": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "MND": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MNT": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "MOG": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "MON": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MOS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MQL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "MRC": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "MRK": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MRW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "MSI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "MSN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "MTB": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MUN": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MUR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MUS": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "MUZ": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "MYI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "MZB": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MZC": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MZK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "MZP": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "MZR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "NAG": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "NAM": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "NAP": {
+    "type": "feudal",
+    "crown_provinces": [
+      11293,
+      11318
+    ]
+  },
+  "NAS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "NAV": {
+    "type": "feudal",
+    "crown_provinces": [
+      11960
+    ]
+  },
+  "NAX": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "NBG": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "NEP": {
+    "type": "fragmented",
+    "crown_provinces": [
+      7933
+    ]
+  },
+  "NEU": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "NJD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "NOR": {
+    "type": "feudal",
+    "crown_provinces": [
+      3293,
+      3588,
+      3622
+    ]
+  },
+  "NOV": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "NRI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "NSR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "NVL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "OBR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "ODR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "OIR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "OLD": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "OMN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "OMR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "OPA": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "OPO": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "OSL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "OSN": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "OTT": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "OYO": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "PAD": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "PAL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "PAP": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "PAS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "PAT": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "PAV": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "PDS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "PEM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "PER": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "PIS": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "PKN": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "PLK": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "PLN": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "PLT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "PND": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "POL": {
+    "type": "feudal",
+    "crown_provinces": [
+      4687,
+      4689
+    ]
+  },
+  "POR": {
+    "type": "feudal",
+    "crown_provinces": [
+      12089
+    ]
+  },
+  "POS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "POW": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "POWI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "PRM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "PRP": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "PSK": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "PUR": {
+    "type": "feudal",
+    "crown_provinces": [
+      6777
+    ]
+  },
+  "QAR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QAS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QAT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QAU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QAV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QAW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QAX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QAY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QAZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBAZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBBZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBCA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBCB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBCC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBCD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBCE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBCF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBCG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBCH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBCI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBCZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBDZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBED": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBER": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBES": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBET": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBEZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBFZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBGZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBHR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QBZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QCZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QDZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QEA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QEB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QEC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QFX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QFY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QFZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QGA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QGB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QGC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QGD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QGE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QGG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QGS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QGT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QGU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QGV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QGW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QGY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QGZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QHZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QID": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QII": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QIZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QJZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QKZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QLZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QME": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QML": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QMZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QND": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QNZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QON": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QOZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QPZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QQZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QRZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QST": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QSZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QTZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QUZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QVZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QWZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QXZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QYZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZB": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZC": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZD": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZJ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZQ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZS": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZV": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZX": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZY": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "QZZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "RAG": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "RAV": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "RCH": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "RDI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "RIG": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "RIM": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "ROS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "RYA": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SAK": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SAM": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "SAO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "SAR": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "SAV": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SAX": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SBG": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SBI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SBK": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "SCO": {
+    "type": "feudal",
+    "crown_provinces": [
+      3559
+    ]
+  },
+  "SER": {
+    "type": "feudal",
+    "crown_provinces": [
+      4736,
+      11172,
+      11178
+    ]
+  },
+  "SHB": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "SHG": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "SHI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SHK": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SIC": {
+    "type": "feudal",
+    "crown_provinces": [
+      11358
+    ]
+  },
+  "SIE": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "SIN": {
+    "type": "feudal",
+    "crown_provinces": [
+      8952
+    ]
+  },
+  "SIO": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SIS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SIZ": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SKT": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SLE": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SLU": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SMB": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SML": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "SMO": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SNH": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "SOO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "SPE": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SRH": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "SRM": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "STR": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "SUK": {
+    "crown_provinces": [
+      7486
+    ]
+  },
+  "SUL": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "SUT": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "SUZ": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SWE": {
+    "type": "feudal",
+    "crown_provinces": [
+      3637
+    ]
+  },
+  "SWI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SWT": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "SWZ": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "SXI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "TAR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "TBU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "TCO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "TEK": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "TEU": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "TFE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "THO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "THOW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "TKK": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "TLE": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "TNG": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "TOG": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "TPR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "TRE": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "TRG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "TRI": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "TRP": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "TVE": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "TWT": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "TYR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "TYRW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "UMA": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "UNG": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "URB": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "UTR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "VAI": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "VAN": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "VDK": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "VEN": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "VER": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "VIJ": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "VLT": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "VLV": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "VND": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "VYA": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "WAL": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "WER": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "WRG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "WRZ": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "WUR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "WZE": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "YAO": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "YAR": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "YEM": {
+    "type": "household",
+    "crown_provinces": []
+  },
+  "YOP": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "YOS": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "YSH": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "YUG": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "ZAM": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "ZAY": {
+    "type": "feudal",
+    "crown_provinces": []
+  },
+  "ZGW": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "ZMF": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "ZNZ": {
+    "type": "fragmented",
+    "crown_provinces": []
+  },
+  "ZUR": {
+    "type": "parliamentary",
+    "crown_provinces": []
+  },
+  "ZZU": {
+    "type": "fragmented",
+    "crown_provinces": []
+  }
+}

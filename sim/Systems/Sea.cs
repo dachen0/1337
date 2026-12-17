@@ -104,14 +104,14 @@ public sealed partial class Simulation
             zoneNbr[z] = nb.ToArray();
             zoneNbrKm[z] = dk.ToArray();
             zoneCoast[z] = coast.ToArray();
-            areas.Add(pd.Area);
-            bool ocean = pd.MinX <= 0 || pd.MinY <= 0 || pd.MaxX >= Map.Width - 1 || pd.MaxY >= Map.Height - 1;
+            areas.Add(Map.AreaUnits(zoneProv[z]));
+            bool ocean = Map.TouchesOpenEdge(pd);
             zoneStorm[z] = (ocean ? D.OceanStorm : 1) * (0.7 + 0.6 * RowColdness(zoneProv[z]));
         }
         areas.Sort();
         double median = areas.Count > 0 ? Math.Max(1, areas[areas.Count / 2]) : 1;
         for (int z = 0; z < nz; z++)
-            zoneSize[z] = Math.Clamp(Math.Sqrt(median / Math.Max(1, Map.Provinces[zoneProv[z]].Area)), 0.5, 2);
+            zoneSize[z] = Math.Clamp(Math.Sqrt(median / Math.Max(1, Map.AreaUnits(zoneProv[z]))), 0.5, 2);
 
         coastZones = new int[n][];
         for (int p = 0; p < n; p++)
