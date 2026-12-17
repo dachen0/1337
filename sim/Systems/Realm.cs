@@ -514,6 +514,7 @@ public sealed partial class Simulation
                 continue;
             }
             if (seatOwner < 0 || HoldingsOf(id).Count == 0) { EndLord(l, LordEnd.Landless); continue; }
+            if (HolderAnswers(l, seatOwner)) { touched.Add(seatOwner); continue; } // court step 4 (CourtStep4.cs): the bargain decides how he comes over, or that he leaves
             ChangeLiege(l, seatOwner, $"Conquered by {CountryName(seatOwner)}", -10);
             touched.Add(seatOwner);
             Post(MessageKind.Info, $"{LordName(l)} now holds its lands of {CountryName(seatOwner)}, which took them from {CountryName(oldRealm)}.", seatOwner, oldRealm);

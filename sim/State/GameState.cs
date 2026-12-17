@@ -307,5 +307,8 @@ public sealed class PeaceOffer
     public bool Homage;
     /// <summary>The giver admits defeat.</summary>
     public bool Humble;
+    /// <summary>Gold the giver promises to pay at the term (court step 4; 0 when promises are off, and then not saved).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double Promised;
     public int Day;
 }
