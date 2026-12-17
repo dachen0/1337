@@ -112,7 +112,7 @@ Consequences recorded here so they are not forgotten:
 | C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | merged (8d2ebd1; save format 12) |
 | B2 | implement | Armies by source (resumed) | `agent/armies` | merged (f3d110f) |
 
-**Queue, in order as slots free (17 December, eight running):** ties item 2 (lineage, the peace term `Tie`, men sent by a tie, Earth's grades; the orders agent); persons stage 2, first the great officer with no person record by year 50 on seed 2 with the split on (hidden by a seed move in `PersonsTests.FiftyYearsOnAndOff`); then as before:  persons stage 2 (appointment by recorded competence); settlement v2 (villages
+**Queue, in order as slots free (17 December, eight running):** ties item 2 (lineage, the peace term `Tie`, men sent by a tie, Earth's grades; the orders agent); persons stage 2 (the officer without a record at seed 2 was the test's timing, not persons: a record opens at the month's pass and the test ended on the eleventh; seed 2 restored); then as before:  persons stage 2 (appointment by recorded competence); settlement v2 (villages
 that shrink, vacant land taken up; also the unit disease's pool at risk lacks); frontiers stage 2 (posts and their
 money; founding by sea); the court's next step (finance counts a promised instalment as an obligation; an anchor for
 the alliance rows; then the decision below); the known world's KW1 (orders and AI targets need a grade) after KW0;
