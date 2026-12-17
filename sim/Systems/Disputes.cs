@@ -228,6 +228,7 @@ public sealed partial class Simulation
         SetDisputeTruces(w);
         var all = Parties(w);
         foreach (int x in all) State.Countries[x].LastPeaceDay = State.Day;
+        foreach (int x in all) WarRateEnds(x); // the war rate ends with the last war (RealmLoyalty.cs)
         FixStrayControl();
         StandDown(all);
         Dip.Stats.WarTruces++;

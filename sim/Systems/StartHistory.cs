@@ -48,6 +48,7 @@ public sealed partial class Simulation
         foreach (var c in d.Claims)
         {
             int x = Id(c.Claimant), y = Id(c.Holder);
+            if (string.IsNullOrEmpty(c.Holder) && x >= 0) { RecordUnheldClaims(x, c); continue; } // frontiers: a claim on unheld country (Founding.cs)
             if (x < 0 || y < 0 || x == y) continue;
             var provs = c.Provinces.Where(p => State.Provinces[p].Owner == y).ToList();
             // No provinces named: the holder's land along the claimant's border, else the holder's capital.

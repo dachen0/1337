@@ -32,6 +32,27 @@ public enum CommitmentStage : byte
     Void = 9,
 }
 
+/// <summary>What a commitment is about (court step 4 added the second use; never renumber).</summary>
+public enum CommitmentKind : byte
+{
+    /// <summary>A holder's condition on a seat a peace moves (step 3).</summary>
+    HolderCondition = 0,
+    /// <summary>Gold of a peace the paying crown did not hold at the signing, promised for a term (step 4).</summary>
+    Payment = 1,
+}
+
+/// <summary>How a holder whose seat passed answered the bargain (court step 4; never renumber).</summary>
+public enum HolderAnswer : byte
+{
+    None = 0,
+    /// <summary>He assented: he came over on his terms.</summary>
+    OnTerms = 1,
+    /// <summary>Settled over his head (refused, or no answer in time): he came over with the grievance.</summary>
+    Aggrieved = 2,
+    /// <summary>He would not treat with his crown's enemy: he left the ceded land rather than hold it of the new crown.</summary>
+    Left = 3,
+}
+
 /// <summary>Who answered for the crown asked to confirm.</summary>
 public enum CommitmentBy : byte { None = 0, Envoy = 1, Court = 2, Lapse = 3 }
 
@@ -49,6 +70,13 @@ public sealed class VarianceLine
 public sealed class Commitment
 {
     public int Id;
+    /// <summary>A holder's condition (step 3) or a payment promised (step 4). For a payment: From pays, Grantor receives,
+    /// Promised is the gold due, Due the term, Delivered what has been paid so far (monthly shares); holder, seat and lands are unused.</summary>
+    public CommitmentKind Kind;
+    /// <summary>A holder's answer to the bargain when his seat passed (court step 4; None before the change of liege).</summary>
+    public HolderAnswer Answer;
+    /// <summary>The persons who gave and took the promise (court step 4: a payment's two rulers at the signing; -1 unused).</summary>
+    public int Promisor = -1, Promisee = -1;
     /// <summary>The mission (an offer of peace with its envoy and mandate) it was made to.</summary>
     public int Mission = -1;
     public int War = -1;
@@ -139,6 +167,9 @@ public sealed class CommitmentCounts
 {
     public int Missions, Heard, Declined, Referred, EnvoyBound, CourtConfirmed, CourtRefused, LapsedReplies, KinFirst;
     public int Settled, OverHead, Lapsed, Collected, Short, Void, Broken, HeldOffers;
+    /// <summary>Court step 4: holders' answers at the change of liege; payments promised, paid in full, broken.</summary>
+    public int OnTerms, Aggrieved, Left, Payments, PaymentsKept, PaymentsBroken;
+    public double PaymentsPromised, PaymentsPaid;
 }
 
 /// <summary>Court commitments (Commitments.cs). Null, and not saved, while court_commitments is off.</summary>
@@ -147,7 +178,7 @@ public sealed class CommitmentState
     public int NextId = 1, NextMission = 1;
     /// <summary>Open commitments, in id order.</summary>
     public List<Commitment> Open = new();
-    /// <summary>Closed ones, in the order they closed (lapsed ones pruned after a year, the rest after thirty).</summary>
+    /// <summary>Closed ones, in id order (lapsed ones pruned after a year, the rest after thirty).</summary>
     public List<Commitment> Closed = new();
     /// <summary>Standing instructions, in country order.</summary>
     public List<EnvoyMandate> Mandates = new();

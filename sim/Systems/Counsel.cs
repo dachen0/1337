@@ -511,6 +511,17 @@ public sealed partial class Simulation
             cash += v;
             o.Accept.Add(new(t.Beneficiary == r ? "Gold paid to us" : "Gold we pay", v, "the terms (at most what the payer holds)"));
         }
+        if (t.Promised > 0)
+        {
+            // Court step 4 (CourtStep4.cs): promised gold comes in monthly shares over its term, as far as the payer pays.
+            double part = Math.Min(1, months / (double)Math.Max(1, D.CourtPaymentMonths));
+            double v = (t.Beneficiary == r ? 1 : -1) * t.Promised * part;
+            cash += v;
+            var (kept, broken) = PaymentRecord(giver);
+            o.Accept.Add(new(t.Beneficiary == r ? "Gold promised to us" : "Gold we promise", v,
+                $"{Breakdown.Num(t.Promised, 0)} over {D.CourtPaymentMonths} months, {Breakdown.Num(part * 100, 0)}% of it within the forecast"
+                + (t.Beneficiary == r ? $"; the payer has kept {kept} such promises and broken {broken}" : "")));
+        }
         if (t.TributeYears > 0)
         {
             double monthly = D.TributeShare * Math.Max(1, State.Countries[giver].LastIncome);

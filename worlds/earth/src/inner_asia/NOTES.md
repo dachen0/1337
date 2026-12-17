@@ -14,7 +14,7 @@ The JSON is generated from compact lists by scripts kept outside the repository
 
 | file | records |
 |---|---|
-| polities_1337.json | 9 (SAK, OIR, KRG, GUN, GUG, PUR, LAD, BAL, POW) |
+| polities_1337.json | 8 (SAK, OIR, KRG, GUN, GUG, LAD, BAL, POW; PUR folded into india's KHS by the reconciliation) |
 | places_1337.json | 522: 7 cities, 54 towns, 461 rural anchors |
 | lordships_1337.json | 32: CHA 3, YUA 16 (6 lay, 5 command, 5 native), SAK 13 |
 | regions_1337.json | 69 |
@@ -22,7 +22,7 @@ The JSON is generated from compact lists by scripts kept outside the repository
 | cultures.json | 35 (7 reused from south and east) |
 | religions.json | 16 (7 reused) |
 
-Places by owner: YUA 177, CHA 115, SAK 64, LAD 14, GOL 13, KRG 8, GUG 7, OIR 6, BAL 6, GUN 5, POW 3, PUR 3, and 101 with
+Places by owner: YUA 177, CHA 115, SAK 64, LAD 14, GOL 13, KRG 8, GUG 7, OIR 6, BAL 6, GUN 5, POW 3, KHS 3 (was PUR), and 101 with
 `owner: null` and a `people`. 197 places are in lordships.
 
 Validator (`validate.py OUTDIR --geo`): 0 errors, 0 warnings. Checks: JSON with `//` comments only at the top; every
@@ -279,3 +279,22 @@ Wangchuk Pal as dpon-chen; registered households and quotas for the steppe lu; w
 - **east**: GOL's succession is `tanistry`; like CHA's it should be `lineage` (agnatic, Jochi's line) under stage 2.
   East's `gh_white_horde` ends at 75° E; its population does not include my `ia_irtysh` (35k), which is additional.
 - **south**: its "Uch" (Uch Sharif, DEL) clashed with my Tarim Uch, which I renamed "Uch (Tarim)".
+
+## Reconciliation (December 2026)
+
+Changes made by the reconciliation pass over all thirteen gazetteers (the full list, with what needs code and the
+owner, is `worlds/earth/src/RECONCILE.md`). Shared cultures and religions now carry `"home"`: the region whose
+people or adherents were most of them, whose definition every other copy repeats word for word.
+
+- PUR (Purang) is gone: its three places (Purang, Khojarnath, Darchen) are owned by india's KHS, whose ruler
+  Punyamalla reigned over Ya-rtse and Purang together (india NOTES; Wikipedia, Khasa Malla kingdom [read, December
+  2026], citing Tucci 1956, Petech and Vitali). Region `ia_purang` keeps its people and population.
+- Shared ids conformed to their home: `kipchak` now repeats east's (group `kipchak_turkic`, "Kipchak (steppe nomads)":
+  most Kipchak lived in the Golden Horde). The others only gain `home`: `badakhshani`, `dardic` (south), `samoyed`,
+  `ugric`, `uralic_pagan` (east), `tangut` (china), `chinese_folk` (china), `tani_traditional` (india), `sunni`,
+  `ismaili_nizari`, `church_of_the_east` (south), `catholic` (centre). The south file's `kipchak` (group `turkic`) and
+  east's `tengri` still differ; both files are frozen (RECONCILE.md, needs code).
+- The asks for the south and east files (CHA's capital to Almaliq, CHA and GOL to `lineage`) are written as data in
+  `worlds/earth/src/stage1_corrections_1337.json`.
+- Charchan, Galbyn Gobi and Eastern Gobi wells are right as data; the globe's map turned their land to waste. That is
+  for the map's owner (routes or a rule that a peopled place keeps its land): RECONCILE.md.

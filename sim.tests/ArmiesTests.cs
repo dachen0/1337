@@ -263,8 +263,9 @@ public class ArmiesTests
     [Fact]
     public void AiTermsThroughTheQueueEqualTheDirectPath()
     {
-        var direct = NewSim(22);
-        var routed = NewSim(22);
+        // Seed 23: seed 22 had no term ending once disease sailed links reshuffled the small world (the guard stays).
+        var direct = NewSim(23);
+        var routed = NewSim(23);
         routed.Business.RouteAi.Add(MusterBusinessKind.TermEnding);
         for (int d = 0; d < 3 * 365; d++)
         {

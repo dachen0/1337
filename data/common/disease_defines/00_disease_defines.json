@@ -70,5 +70,12 @@
   // Round two: the epidemics draw from their own stream, so the year a pandemic arrives does not move when another
   // system is switched on or off. Measured before the fix: the same seeds gave 10.6, 2.7, 59.7 and 10.4 years with
   // know-how on against 26.1, 15.2, 47.6 and 47.7 with it off, which confounds every experiment.
-  "own_random_stream": true
+  "own_random_stream": true,
+
+  // Sailed links (DiseaseSailing.cs): ships carry sickness where ships go, in proportion to how many go, and a crossing
+  // must be shorter than the time the sickness lasts aboard (voyage_survival_days). Sea trade between markets sets the
+  // links; coasting reaches near ports only. [fit] on both numbers: no source gives a coastal range or share.
+  "sailed_links": true,
+  "coastal_voyage_days": 6,
+  "coastal_share": 0.2
 }

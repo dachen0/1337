@@ -100,6 +100,7 @@ public sealed partial class GameData
         // One switch for the whole of disease round two (the five below it are its stages), so that a golden test can
         // put it in WorldFixture.LaterOff with the other late systems.
         if (!g.Defines.DiseaseRoundTwoEnabled) g.DiseaseDefines.RoundTwoOff();
+        if (!g.Defines.DiseaseSailedLinksEnabled) g.DiseaseDefines.SailedLinks = false;
         ReportNulls(g.Defines, "common/defines", errors);
         ReportNulls(g.Characters, "common/characters", errors);
         ReportNulls(g.StaticModifiers, "common/static_modifiers", errors);
@@ -139,6 +140,7 @@ public sealed partial class GameData
         HistorySetupData.ValidateRealms(g.RealmStart, g.Scenario, g.RealmTypes.All.Select(t => t.Id).ToList(), g.Map, errors);
         g.ValidateSea(errors);
         g.ValidateSettlement(errors); // settlement (SettlementDefines.cs)
+        g.LoadProduction(src, errors); // production (ProductionDefines.cs): farming systems and a world's farming map
         PracticeData.Validate(g, errors);
         if (errors.Count > 0) throw new DataException(errors);
         g.ComputeTravelTimes();

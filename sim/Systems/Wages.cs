@@ -102,6 +102,13 @@ public sealed partial class Simulation
     void SettleWages()
     {
         if (!WagesOn) return;
+        SettleWagesRounds();
+        InitSettlement(); // settlement (Settlement.cs): land stocks, on the settled economy; needs wages
+    }
+
+    /// <summary>Wages' references at the start (rents, living standards, satisfaction) on the economy as it stands.</summary>
+    void SettleWagesRounds()
+    {
         int n = Map.Count, nc = Data.PopClasses.Count;
         var w = Wg;
         var div = new WageDivision();
@@ -120,7 +127,6 @@ public sealed partial class Simulation
                 foreach (var g in State.Provinces[p].Pops)
                     g.Satisfaction = SatisfactionTarget(p, g);
         }
-        InitSettlement(); // settlement (Settlement.cs): land stocks, on the settled economy; needs wages
     }
 
     /// <summary>Serfdom at the start: the realm type's, less where towns are large, more on irrigated land.</summary>
@@ -181,6 +187,7 @@ public sealed partial class Simulation
     double LandFactorOf(int p, ProvinceJobs j)
     {
         if (!WagesOn) return 1;
+        if (ProductionCropsOn) return ProductionLandFactor(p, j); // production (Production.cs): the crops' land factor, derived
         double kept = Wg.LandKept[p];
         if (j.FactorKept == kept) return j.Factor;
         double k = j.LandSlots * kept;
@@ -268,7 +275,7 @@ public sealed partial class Simulation
         SatisfactionFactors(p, sat);
         double lf = LandFactorOf(p, j), v = 0;
         foreach (var f in j.Fills)
-            if (j.Slots[f.Slot].Origin == JobOrigin.Land) v += f.Workers * SlotValue(p, j.Slots[f.Slot], lf) * sat[f.Class];
+            if (j.Slots[f.Slot].Origin == JobOrigin.Land) v += f.Workers * SlotValue(p, j.Slots[f.Slot], lf) * OutputSat(p, j.Slots[f.Slot], sat[f.Class]);
         return v;
     }
 
@@ -308,7 +315,7 @@ public sealed partial class Simulation
         foreach (var f in j.Fills)
         {
             var slot = j.Slots[f.Slot];
-            double v = f.Workers * SlotValue(p, slot, lf) * sat[f.Class];
+            double v = f.Workers * SlotValue(p, slot, lf) * OutputSat(p, slot, sat[f.Class]); // production: no satisfaction or efficiency on land output
             if (slot.Origin == JobOrigin.Land) coLand[f.Class] += v; else coOther[f.Class] += v;
         }
         // Merchants' margins in a market town are the burghers' (Markets.cs).

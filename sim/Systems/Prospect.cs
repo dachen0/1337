@@ -54,6 +54,9 @@ public enum TakeLimit : byte
     /// min_siege_men until the fort falls, even if fed: a siege stops when the besiegers fall below it, and an army on
     /// land it does not control is not reinforced.</summary>
     TooFewMen = 7,
+    /// <summary>Stage 2 (armies by source): the lords' contingents go home at the end of their term of service before the
+    /// forts fall, and the men left are too few to finish (kept in the field, they would hold).</summary>
+    TermEnds = 8,
 }
 
 /// <summary>What stops a settlement from being delivered.</summary>
@@ -102,6 +105,9 @@ public sealed class ProspectProvince
     public double Output;
     /// <summary>Gold a month its present crown receives from it now.</summary>
     public double ReceiptsNow;
+    /// <summary>Stage 2, with settlement on: the holdings in use (arable by quality and pasture) against 1337's, and the
+    /// share of village sites deserted (NaN: settlement off). The output, and so the receipts, follow the land in use.</summary>
+    public double LandInUse = double.NaN, Deserted = double.NaN;
     /// <summary>The lord holding it now (-1: its crown's domain).</summary>
     public int Lord = -1;
     /// <summary>The lord's seat is in the objective: the lord goes over to the taker with this land (SyncHoldings).</summary>
@@ -177,6 +183,23 @@ public sealed class TakeAnswer
     public string FailureCause = "";
     /// <summary>Gold borrowed by the peace month, and the rate.</summary>
     public double NewDebt, BorrowRate;
+    // ---- Stage 2, armies by source (ProspectForces.cs).
+    /// <summary>Men now by source: the household, arrayed men, lords' contingents already in the field, companies in pay.</summary>
+    public double Household, Arrayed, ContingentsOut, CompaniesKept;
+    /// <summary>Men the war budget would array beyond what it pays now (levy pool, food and cash for recruits allowing).</summary>
+    public double ArrayMore;
+    /// <summary>The lords' answers to a summons for this war: asked, coming, paying scutage, refusing; their men.</summary>
+    public int LordsAsked, LordsComing, LordsScutage, LordsRefusing;
+    public double LordsMen;
+    /// <summary>Days until the last contingent has mustered; their term of service; days from now until they go home.</summary>
+    public double LordsMusterDays, TermDays, LordsLeaveDays = double.PositiveInfinity;
+    public bool LordsPaid;
+    /// <summary>Free companies within reach that the budget's room would hire: men and price a month.</summary>
+    public double HiredMen, HiredPrice;
+    /// <summary>Gold a month the forces to come add (the array's pay, the lords' wages if paid, the companies).</summary>
+    public double ForcesCost;
+    /// <summary>The money that pays them besides the treasury: willing credit, scutage, and what the lords' chests hold.</summary>
+    public double Credit, ScutageGold, LordsChests;
 }
 
 /// <summary>Can we keep it? (conquest.md §2)</summary>
@@ -199,6 +222,8 @@ public sealed class WorthAnswer
     /// <summary>The present AI's value: the population of the objective (ProvinceValue summed).</summary>
     public double PopulationValue;
     public double GrossOutput, ReceiptsNow, Receipts;
+    /// <summary>Stage 2: the objective's land in use against 1337's, weighted by output (NaN: settlement off).</summary>
+    public double LandInUse = double.NaN;
     /// <summary>Holding: garrisons and the domain's buildings (fixed), and the shares of new revenue the build spends on
     /// administration at once and on court and annuities as the establishment follows the revenue.</summary>
     public double Garrison, Buildings, AdminShare, EstablishmentShare;
@@ -269,6 +294,10 @@ public interface IProspectObserver
     void Considered(int taker, int target, WarAimKind aim, int[] provinces);
     /// <summary>The candidate passed the AI's filters with this score (the highest score above zero is declared).</summary>
     void Scored(int taker, int target, double score);
+    /// <summary>With ai_war_reads_prospect: the target the AI chose by the prospects (-1: none).</summary>
+    void Chose(int taker, int target) { }
+    /// <summary>The AI's chosen war was put off because its lords would not follow (AiLordsWillFollow).</summary>
+    void PutOff(int taker, int target) { }
 }
 
 public sealed partial class Simulation

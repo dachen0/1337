@@ -43,6 +43,10 @@ public sealed class ProspectCollector : StatsCollector, IProspectObserver
         public readonly List<Candidate> Candidates = new();
         public Candidate? Chosen;
         public WarRecord? War;
+        /// <summary>With ai_war_reads_prospect: the target the AI chose by the prospects (-1: none; null: the present choice).</summary>
+        public int? ChosenByProspect;
+        /// <summary>The chosen war was put off because the lords would not follow (AiLordsWillFollow).</summary>
+        public bool PutOff;
     }
 
     public readonly List<Decision> Decisions = new();
@@ -70,6 +74,16 @@ public sealed class ProspectCollector : StatsCollector, IProspectObserver
         if (open == null || open.Taker != taker) return;
         for (int i = open.Candidates.Count - 1; i >= 0; i--)
             if (open.Candidates[i].Target == target) { open.Candidates[i].Score = score; return; }
+    }
+
+    public void Chose(int taker, int target)
+    {
+        if (open != null && open.Taker == taker && open.Day == sim?.State.Day) open.ChosenByProspect = target;
+    }
+
+    public void PutOff(int taker, int target)
+    {
+        if (open != null && open.Taker == taker && open.Day == sim?.State.Day) open.PutOff = true;
     }
 
     // ------------------------------------------------------------------ wars
@@ -139,8 +153,14 @@ public sealed class ProspectCollector : StatsCollector, IProspectObserver
         if (open != null && open.Day == s.State.Day)
         {
             Candidate? best = null;
-            foreach (var c in open.Candidates)
-                if (!double.IsNaN(c.Score) && c.Score > (best?.Score ?? 0)) best = c;
+            if (open.ChosenByProspect is int pick)
+            {
+                foreach (var c in open.Candidates)
+                    if (c.Target == pick && !double.IsNaN(c.Score)) { best = c; break; }
+            }
+            else
+                foreach (var c in open.Candidates)
+                    if (!double.IsNaN(c.Score) && c.Score > (best?.Score ?? 0)) best = c;
             if (best != null) { best.Chosen = true; open.Chosen = best; }
             foreach (var c in open.Candidates) if (!c.Chosen) c.Prospect.Facts.Clear();
             open = null;

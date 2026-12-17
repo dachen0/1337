@@ -323,7 +323,7 @@ public sealed partial class Simulation
         var j = Jobs(p);
         if (j.LandSlots <= 0) return;
         double kept = w.LandKept[p], x = LandPerHand(p);
-        if (WagesIrrigated(p))
+        if (WagesIrrigated(p) && !ProductionCropsOn) // production moves irrigated land to rain-fed itself (Production.cs)
         {
             if (x < D.IrrigationDecayBelow) kept *= 1 - D.IrrigationDecay;
             else if (x > D.IrrigationRecoverAbove) kept = Math.Min(1, kept * (1 + D.IrrigationRecovery));

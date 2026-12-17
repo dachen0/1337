@@ -11,6 +11,7 @@ public enum ClaimOrigin : byte
 {
     /// <summary>A world's start history (history/diplomacy.json, "claims"): a dispute standing at the start date.</summary>
     StartHistory = 0,
+    Possession = 1, // frontiers stage 1 (Founding.cs): a post founded in unheld country, possession by occupation that nobody else need recognise
 }
 
 /// <summary>

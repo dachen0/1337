@@ -1,0 +1,5 @@
+{
+  "name": "Production crops on",
+  "version": "1.0",
+  "description": "Turns on production stage P1, crops by farming system (production_crops true): the land's food from each province's farming system, on days worked a hectare against the system's custom, with the seed reserve. Compare a run with and without it."
+}

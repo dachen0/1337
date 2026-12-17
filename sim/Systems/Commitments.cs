@@ -484,7 +484,10 @@ public sealed partial class Simulation
         var c = Cm.Open[index];
         Cm.Open.RemoveAt(index);
         c.Closed = State.Day;
-        Cm.Closed.Add(c);
+        // Kept in id order (court step 4's payments close a year after later conditions do).
+        int at = Cm.Closed.Count;
+        while (at > 0 && Cm.Closed[at - 1].Id > c.Id) at--;
+        Cm.Closed.Insert(at, c);
     }
 
     // ------------------------------------------------------------------ the signing
@@ -501,7 +504,7 @@ public sealed partial class Simulation
         for (int i = 0; i < cs.Open.Count; i++)
         {
             var c = cs.Open[i];
-            if (c.Stage > CommitmentStage.Declined || c.Grantor != ben || c.From != giver || !t.Provinces.Contains(c.Seat)) continue;
+            if (c.Kind != CommitmentKind.HolderCondition || c.Stage > CommitmentStage.Declined || c.Grantor != ben || c.From != giver || !t.Provinces.Contains(c.Seat)) continue;
             var why = CannotConfirm(c);
             if (why != null && c.Stage == CommitmentStage.Bound)
             {
@@ -521,9 +524,11 @@ public sealed partial class Simulation
                 c.Promised = promised; // the terms he gave his word on
                 c.Stage = CommitmentStage.Settled;
                 cs.Counts.Settled++;
+                MarkHolderAnswer(c, assented: true, wouldNotTreat: false); // court step 4 (CourtStep4.cs)
             }
             else
             {
+                MarkHolderAnswer(c, assented: false, wouldNotTreat: c.Stage == CommitmentStage.Declined); // court step 4
                 c.Why = (c.Stage switch
                 {
                     CommitmentStage.Declined => "He would not treat",
@@ -585,7 +590,7 @@ public sealed partial class Simulation
         for (int i = 0; i < cs.Open.Count; i++)
         {
             var c = cs.Open[i];
-            if (c.Stage is not (CommitmentStage.Settled or CommitmentStage.Unsecured) || State.Day < c.Due) continue;
+            if (c.Kind != CommitmentKind.HolderCondition || c.Stage is not (CommitmentStage.Settled or CommitmentStage.Unsecured) || State.Day < c.Due) continue;
             var l = State.Realm.Lords[c.Holder];
             string? why = !l.Alive ? "the holder's line ended before the first collection"
                 : State.Provinces[c.Seat].Owner != c.Grantor ? $"{ProvinceName(c.Seat)} changed hands again before the first collection"
@@ -615,6 +620,7 @@ public sealed partial class Simulation
             cs.Counts.Collected++;
             CloseCommitment(i--);
         }
+        CollectPayments(); // court step 4 (CourtStep4.cs): reparations promised for a term
         PruneCommitments();
     }
 
@@ -648,7 +654,8 @@ public sealed partial class Simulation
                 var c = list[i];
                 if (i > 0 && list[i - 1].Id >= c.Id) bad($"commitment {c.Id}: out of id order");
                 if (c.Id <= 0 || c.Id >= cs.NextId) bad($"commitment {c.Id}: id outside 1..{cs.NextId - 1}");
-                if (c.Holder < 0 || c.Holder >= nl || c.Seat < 0 || c.Seat >= np || c.From < 0 || c.From >= nc || c.Grantor < 0 || c.Grantor >= nc)
+                bool holder = c.Kind == CommitmentKind.HolderCondition;
+                if ((holder && (c.Holder < 0 || c.Holder >= nl || c.Seat < 0 || c.Seat >= np)) || c.From < 0 || c.From >= nc || c.Grantor < 0 || c.Grantor >= nc)
                     bad($"commitment {c.Id}: holder {c.Holder}, seat {c.Seat}, from {c.From}, grantor {c.Grantor}");
                 if (!double.IsFinite(c.Promised) || !double.IsFinite(c.Expected) || !double.IsFinite(c.Without) || !double.IsFinite(c.Delivered) || c.Shortfall < 0)
                     bad($"commitment {c.Id}: promised {c.Promised}, expected {c.Expected}, without {c.Without}, delivered {c.Delivered}, shortfall {c.Shortfall}");

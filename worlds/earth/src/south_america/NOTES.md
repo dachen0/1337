@@ -24,7 +24,7 @@ not checked here; **estimate** our own figure.
 
 | File | Records |
 |---|---|
-| polities_1337.json | 54 polities (11 `circle`, 1 `theocracy`, 42 `tribal`); no ruler named; 8 rulers given as a `body` |
+| polities_1337.json | 54 polities (16 `circle`, 1 `theocracy`, 37 `tribal`: five changed by the reconciliation, see its section); no ruler named; 8 rulers given as a `body` |
 | places_1337.json | 1,633 places: 72 towns and cities, 1,561 rural anchors, 20 uninhabited islands and rocks (pop 0) |
 | (people) | 374 peoples named on places; 1,287 places of peoples outside every realm, 10 of peoples inside a realm who answered to no one |
 | lordships_1337.json | 6 (three under Chimor, two under Ychsma including the temple of Pachacamac, one under Chincha) |
@@ -171,8 +171,8 @@ Andes from the Cañari and Puruhá south, north-west Argentina, Córdoba, the At
 not to Colombia, not to the Pasto, Caranqui and Quito basins (their pre-Inca presence that far north is uncertain).
 Guinea pig in the Andes and Chile; Muscovy duck from the coast of Peru through the lowlands; the dog everywhere.
 
-Farming systems: `irrigated_valley` (Peruvian and Chilean coast valleys and oases, Cuyo), `andean_potato_and_maize`
-(the sierra, altiplano, Muisca and Ecuadorian basins, Mérida, Calchaquí and Humahuaca), `maize_and_beans` (northern
+Farming systems: `irrigated_valley` (Peruvian and Chilean coast valleys and oases, Cuyo), `andean_potato_maize`
+(the sierra, altiplano, Muisca and Ecuadorian basins, Mérida, Calchaquí and Humahuaca), `maize_beans` (northern
 Colombia, Venezuela, the Ecuadorian coast, the Chané foothills, the Mapuche and the piedmont of Tucumán and Córdoba),
 `root_and_banana` (manioc on the Amazon floodplain and dark earths, the Mojos and Casarabe raised fields, the Guiana
 coast; no banana), `shifting_cultivation` (forest, cerrado, Tupi and Guarani swidden). Foragers and fishers (the
@@ -263,7 +263,7 @@ Piratininga, Carioca, Mapocho).
   design's rule (the Mapuche, the Barinas and Valencia mound-builders, the Tupinambá, the Solimões chiefdoms, many
   Andean lordships) appear only as peoples until it is.
 - Farming: there is no system for foragers (the Pampas, Patagonia, the far south); those crop records have no
-  `farming`. `maize_and_beans` is used for rain-fed maize outside Mesoamerica (the Mapuche, northern Colombia) and
+  `farming`. `maize_beans` is used for rain-fed maize outside Mesoamerica (the Mapuche, northern Colombia) and
   `root_and_banana` for manioc without bananas.
 - Llama caravans and the coast-sierra exchange of goods (salt, wool, chuño, maize, coca, cebil) have no record type
   beyond `goods`.
@@ -285,3 +285,28 @@ minor islands, less lakes), and coverage: every land cell whose nearest place is
 for the border) within 120 km of a place where that place's region is settled and 300 km where it is forest, desert,
 plains or ice. It runs clean (0 errors); its
 warnings are coastal places within 0.1° of the mask and small islands the mask lacks.
+
+## Reconciliation (December 2026)
+
+Changes made by the reconciliation pass over all thirteen gazetteers (the full list, with what needs code and the
+owner, is `worlds/earth/src/RECONCILE.md`). Shared cultures and religions now carry `"home"`: the region whose
+people or adherents were most of them, whose definition every other copy repeats word for word.
+
+- Places renamed so that lookups by name do not take them for the west region's lordship seats (the assembler
+  resolves a seat to the first place of that name in folder order, and this folder sorts before west): "Barcelona"
+  (Neverí mouth) is now "Neverí mouth (Barcelona)", and "Barcelos" (Rio Negro) is "Barcelos (Rio Negro)".
+- Realm type `tribal` → `circle` for GTV, BCT, HNZ, TDM (the four Muisca chiefdoms; Iraca stays a theocracy) and CQT
+  (the Caquetío). This file's own header says `tribal` means "no one bound the whole", and orders.md says the same;
+  these polities' strength lines say one chief (the Muisca cacique, the Caquetío diao) took tribute in cloth and gold
+  and labour for his fields from the whole chiefdom, which is `circle`, as north_america's Mississippian paramounts
+  and mesoamerica's altepetl are. The Andean hillfort federations, the Chachapoya, the Chanka, the Tairona and the
+  others whose lines say no one bound the whole stay `tribal`. 16 circle, 37 tribal, 1 theocracy.
+- `"order"` (earth.md, 17 December) is now on the places of the peoples this file calls lords or lordships: `lordships`
+  on 81 places (the smaller Andean lordships the notes name, Tarma, Huamanga, Lucanas, Aymaraes, Paruro, Carangas,
+  Cochabamba, Yampara and Chicha, and every people named for its lords: Tumbes, Supe, Nasca, Camaná, Churajón,
+  Conchucos, Quito, Panzaleo, Popayán and the Cauca), `chiefdoms` on 14 (Urabá and Darién, the Amazon confluence).
+- Farming ids renamed to production's list: `andean_potato_and_maize` → `andean_potato_maize`, `maize_and_beans` →
+  `maize_beans`.
+- The Pitch Lake's bitumen, dropped with this file's Trinidad, is now in mesoamerica's deposits.
+- `sa_chincha_manteno_trade` gained `carriers` and `vessels` from its own notes. `sa_cuzco_ayarmaca` is a war with
+  `parties` and no sides, so the assembler leaves it out: the author should give sides or make it a dispute.

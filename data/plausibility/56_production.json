@@ -1,0 +1,53 @@
+// Production, stage P1: crops by farming system (docs/design/production.md §11, the first nine rows), measured by
+// sim/Stats/ProductionCollector.cs on the crop classes in a normal year (the year's weather left out), each against its
+// own evidence: never a total of people or output. Units: rations (1 ration = 1,500 kcal a day for a year, about 200 kg
+// of wheat or 153 kg of milled rice: docs/research/production_and_works.md, units) and hectares of arable (fallow in).
+// Not measured when production_crops is off, or where a world has no land of the system the row is about.
+{
+  "targets": [
+    { "id": "prod.dry_level", "group": "Production", "unit": "rations/ha",
+      "description": "Gross yield a hectare of arable of north-west dry grain (England's system) in a normal year, before the pandemic",
+      "target": 2.1, "min": 1.8, "max": 2.5, "confidence": "medium",
+      "source": "Broadberry et al. 2010 Table 2 [R]: wheat 6.5–8.5 bushels an acre net of seed 1300–1450, about 2.5 bushels sown [N]; fallow 0.33–0.40 (Table 1 [R]); 27.2 kg a bushel, 200 kg a ration [calc]" },
+    { "id": "prod.dry_level_practices", "group": "Production", "unit": "rations/ha",
+      "description": "The same after the practices of the 1690s (England)",
+      "target": 4.0, "min": 3.4, "max": 4.6, "confidence": "medium",
+      "source": "Broadberry et al. 2010 Table 2 [R]: wheat 13–16 bushels an acre net in the 1690s, fallow 0.20 (Table 1) [calc]; measured only in a run that reaches the practices" },
+    { "id": "prod.fallow", "group": "Production", "unit": "share",
+      "description": "Share of north-west dry grain's arable lying fallow in 1337",
+      "target": 0.36, "min": 0.33, "max": 0.40, "confidence": "high",
+      "source": "Broadberry et al. 2010 Table 1 [R]: fallow a third to two-fifths of the arable 1300–1450" },
+    { "id": "prod.rice_level", "group": "Production", "unit": "rations/ha",
+      "description": "Gross yield a hectare a year of double-cropped wet rice (the Yangzi's system) in a normal year, before the pandemic",
+      "target": 20, "min": 16, "max": 25, "confidence": "low",
+      "source": "Li & van Zanden 2012 [R]: about 3 shi of husked rice a mu in normal years before 1820; Buck [R]: 2,490–3,900 kg a hectare; 153 kg of milled rice a ration [calc l]" },
+    { "id": "prod.wheat_zone_ceiling", "group": "Production", "unit": "rations/ha",
+      "description": "Gross yield a hectare of continental dry grain (north China's wheat and millet zone): at most",
+      "target": 2.5, "min": 0, "max": 5.0, "confidence": "medium",
+      "source": "Buck via Wang, Guo & Deng 2023 [R]: wheat at most about 1,000 kg a hectare (a ceiling for 1737); 200 kg a ration [calc]" },
+    { "id": "prod.days_dry", "group": "Production", "unit": "days/ha",
+      "description": "Labour-days worked a hectare of north-west dry grain's arable in 1337",
+      "target": 42, "min": 35, "max": 50, "confidence": "medium",
+      "source": "Production research P§1.1 [calc m]: two ploughings, harrowing, reaping, threshing and carting, 35–45 a hectare; 11.5 M acres and 0.75 M arable workers at 250–300 days, 40–50" },
+    { "id": "prod.days_rice", "group": "Production", "unit": "days/ha",
+      "description": "Labour-days worked a hectare of wet rice a crop in 1337",
+      "target": 160, "min": 130, "max": 200, "confidence": "medium",
+      "source": "Huang [S]: about 10 days a mu of wet rice (Buck; Jiang Gao 1834), about 160 a hectare a crop (P§1.4) [calc m]" },
+    { "id": "prod.rice_day_against_dry", "group": "Production", "unit": "×",
+      "description": "Output a day worked of wet rice against north-west dry grain, 1337",
+      "target": 0.9, "min": 0.8, "max": 1.0, "confidence": "low",
+      "source": "Allen 2009 [S]: output a day in the Yangzi delta about 90% of England's, 1620–1820" },
+    { "id": "prod.double_dry", "group": "Production", "unit": "×",
+      "description": "Output of north-west dry-grain land worked at custom when the days on it double",
+      "target": 1.23, "min": 1.15, "max": 1.30, "confidence": "medium",
+      "source": "Clark's rents and wages after the Black Death via wages' land_labour_elasticity 0.3 (2^0.3) [R there]; P§1.9 [calc]" },
+    { "id": "prod.double_rice", "group": "Production", "unit": "×",
+      "description": "Output of wet-rice land worked at custom when the days on it double",
+      "target": 1.37, "min": 1.30, "max": 1.45, "confidence": "low",
+      "source": "P§1.9: Buck's farms, output a farm almost in proportion to labourers; α 0.4–0.5 (2^0.45) [calc l]" },
+    { "id": "prod.yield_after_plague", "group": "Production", "unit": "×",
+      "description": "Gross yield a hectare of north-west dry grain 25–35 years after the pandemic took hold against before",
+      "target": 0.85, "min": 0.8, "max": 0.9, "confidence": "medium",
+      "source": "Broadberry et al. 2010 Table 2 [R]: yields a hectare down 10–20% within 30 years where hands a hectare fell a third" }
+  ]
+}
