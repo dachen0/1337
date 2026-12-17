@@ -667,7 +667,7 @@ the successions. Tests: sim.tests/TiesLogTests.cs, LineageTests.cs.
   three generations, kin) and 360 on the globe (310 lineage, 49 tanistry, 1 rotation; 189 agnatic, 76 any, 46
   uterine; 194 chosen by kin, 98 by a council, 12 by lords, 7 by an overlord). Off, these realms keep the law the game
   gave them; the assembler had mapped lineage and rotation to nothing, so 311 globe realms the record calls lineages
-  succeed by the default male preference (a divergence, now opt-in). Eligible: grown laymen descended from the base
+  succeed by a law drawn at random from the law weights (a divergence, now opt-in). Eligible: grown laymen descended from the base
   ancestor (depth − 1 generations above the dead ruler through the lineage's parents) within depth generations through
   those who carry the line. Claim: closeness to the dead ruler (son 1.0, brother 0.9, nephew or uncle 0.7, cousin 0.5,
   further 0.4), up to 0.2 for a man in his prime, 0.05 a standard deviation of ability, and 0.5 for the branch whose
