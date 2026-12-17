@@ -68,6 +68,9 @@
   "rise_share_foreign": 0.25,       // a pretender with foreign troops behind him rises on less (1399, 1485)
   "rise_rate": 0.05,                // monthly chance at full backing, scaled by how far above rise_share
   "depose_share": 0.7,              // abandoned by seven lords in ten, a king is deposed without a battle (1327, 1399)
+  "backer_min": 20,                 // a neighbour backs a pretender out of dislike of the crown or kinship (France for Bolingbroke 1399, for Henry Tudor 1485)
+  "backer_kin": 30,
+  "foreign_backing": 10,            // lords lean to a candidate with foreign troops and gold behind him
   "depose_weakness": -10,           // only a weak king: a minor, mad, captive, defeated or a usurper (not merely sonless)
   "depose_rate": 0.04,              // monthly: the lords must act together; Edward II's fall took two years of crisis
   "settle_years": 2,                // a new king's party is in arms around him (Henry IV's first rising came in 1400)

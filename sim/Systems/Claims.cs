@@ -185,11 +185,11 @@ public sealed partial class Simulation
         if (open && OpenClaimant(line.From, c)) Add(b == null ? "" : $"{(Ch(c.Father) == line.From || Ch(c.Mother) == line.From ? "Son" : "Brother")} of {NameOf(line.From)}: an equal claim", r.HeirByLaw * 0.75);
         else if (rank == 0) Add(b == null ? "" : country.Succession == SuccessionLaw.Elective ? "First choice of the electors" : "Heir under the law", r.HeirByLaw);
         else if (rank == 1) Add(b == null ? "" : country.Succession == SuccessionLaw.Elective ? "Second choice of the electors" : "Second in line", r.SecondInLine);
-        else if (rank >= 2) Add(b == null ? "" : $"{OrdinalWord(rank + 1)} in line", r.SecondInLine * Math.Pow(r.LineStep, rank - 1));
+        else if (rank >= 2) Add(b == null ? "" : $"{RankWord(rank + 1)} in line", r.SecondInLine * Math.Pow(r.LineStep, rank - 1));
         else if (line.Other.IndexOf(c) is var orank && orank >= 0)
         {
             bool agnaticOther = country.Succession != SuccessionLaw.Agnatic;
-            Add(b == null ? "" : agnaticOther ? $"{OrdinalWord(orank + 1)} in the male line" : $"{OrdinalWord(orank + 1)} in the line through women",
+            Add(b == null ? "" : agnaticOther ? $"{RankWord(orank + 1)} in the male line" : $"{RankWord(orank + 1)} in the line through women",
                 r.SecondInLine * Math.Pow(r.LineStep, orank + (agnaticOther ? 0 : 1)));
         }
         if (RoyalAncestor(c, line.Kings, out var king, out int steps) && king != null)
@@ -254,7 +254,7 @@ public sealed partial class Simulation
         return c.Father >= 0 && c.Father == from.Father;
     }
 
-    static string OrdinalWord(int n) => n switch { 1 => "First", 2 => "Second", 3 => "Third", 4 => "Fourth", 5 => "Fifth", 6 => "Sixth", 7 => "Seventh", 8 => "Eighth", _ => $"{n}th" };
+    static string RankWord(int n) => n switch { 1 => "First", 2 => "Second", 3 => "Third", 4 => "Fourth", 5 => "Fifth", 6 => "Sixth", 7 => "Seventh", 8 => "Eighth", _ => $"{n}th" };
 
     static string Kinship(int steps, bool viaWoman) => steps switch
     {
@@ -408,7 +408,7 @@ public sealed partial class Simulation
                 int rules = RealmRuledBy(c.Id);
                 if (rules < 0 || rules == realm || result.Exists(x => x.Item1 == rules)) continue;
                 string how = c.House == ruler.House ? $"{NameOf(c)} is of House {HouseName(ruler.House)}, which rules {country.Name}"
-                                                    : $"{NameOf(c)} stands {OrdinalWord(k).ToLowerInvariant()} in the line of {country.Name} through {(viaWomen ? "a woman" : "the male line")}";
+                                                    : $"{NameOf(c)} stands {RankWord(k).ToLowerInvariant()} in the line of {country.Name} through {(viaWomen ? "a woman" : "the male line")}";
                 result.Add((rules, how));
                 if (++seen >= 8) break;
             }
@@ -419,7 +419,7 @@ public sealed partial class Simulation
             int rules = RealmRuledBy(cl.Claimant);
             if (rules < 0 || rules == realm || result.Exists(x => x.Item1 == rules)) continue;
             var c = Ch(cl.Claimant)!;
-            result.Add((rules, $"{NameOf(c)} holds a claim to {country.Name} ({cl.Basis switch { ClaimBasis.Deposed => "a deposed line", ClaimBasis.SwornHeir => "sworn heir", ClaimBasis.LostContest => "a lost contest", _ => "inherited" }})"));
+            result.Add((rules, $"{NameOf(c)} holds a claim to {country.Name} ({cl.Basis switch { ClaimBasis.Deposed => "a deposed line", ClaimBasis.SwornHeir => "sworn heir", ClaimBasis.LostContest => "a lost contest", ClaimBasis.Backed => "backed abroad", _ => "inherited" }})"));
         }
         return result;
     }

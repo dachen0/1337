@@ -98,6 +98,8 @@ public sealed partial class Simulation
         var inc = Ch(incumbent);
         for (int i = 0; i < n; i++) res.Claims.Add(ClaimStrength(realm, chars[i], line, ContestCrowned(realm, inc)));
         double vul = vulnerable && inc != null ? Vulnerability(realm, inc, null) : 0;
+        var backers = new int[n];
+        for (int i = 0; i < n; i++) backers[i] = chars[i] == inc ? -1 : BackerOf(chars[i].Id, realm);
         var shares = new double[n];
         var leans = new Lean[body.Count];
         double total = 0;
@@ -111,7 +113,7 @@ public sealed partial class Simulation
                 var v = body[k];
                 var lean = leans[k] ??= new Lean { Voter = v, Scores = new double[n] };
                 for (int i = 0; i < n; i++)
-                    lean.Scores[i] = LeanScore(realm, v, chars, i, res.Claims[i], inc, line, round > 0 ? shares[i] : 0, vul, null);
+                    lean.Scores[i] = LeanScore(realm, v, chars, i, res.Claims[i], inc, line, round > 0 ? shares[i] : 0, vul, null, backers[i]);
                 Pick(lean, v);
                 if (lean.Choice >= 0) next[lean.Choice] += v.Weight;
             }
@@ -165,7 +167,7 @@ public sealed partial class Simulation
     /// promises (weighed by greed), the bandwagon, ambitious lords' liking for a weak king, and the incumbent's weakness.
     /// </summary>
     public double LeanScore(int realm, Voter v, Character[] chars, int i, double claim, Character? incumbent, CrownLine line,
-                            double bandwagon, double vulnerability, Breakdown? b)
+                            double bandwagon, double vulnerability, Breakdown? b, int backer = -1)
     {
         var r = SR;
         var c = chars[i];
@@ -214,6 +216,7 @@ public sealed partial class Simulation
             if (mem != 0) Add(b == null ? "" : $"Our house's memory of House {HouseName(c.House)}", mem * r.HouseMemoryWeight);
         }
         if (!isInc && IsAdult(c)) Add("He promises grants", r.Promise * Math.Clamp(0.5 + greed, 0, 1.5));
+        if (backer >= 0) Add(b == null ? "" : $"Backed by {CountryName(backer)}", r.ForeignBacking);
         if (bandwagon > 0) Add(b == null ? "" : $"Most lords are with him ({bandwagon:P0})", bandwagon * r.Bandwagon);
         if (ambition > 0 && (!IsAdult(c) || c.Female)) Add(b == null ? "" : c.Female ? "A woman on the throne suits me" : "A minor on the throne suits me", r.MinorOrWomanSuitsAmbitious * ambition);
         return s;
@@ -237,7 +240,9 @@ public sealed partial class Simulation
         var inc = Ch(res.Incumbent);
         var line = LineFrom(res.Realm, RulerOf(res.Realm) ?? chars[0]);
         double vul = 0;
-        LeanScore(res.Realm, lean.Voter, chars, candidateIndex, res.Claims[candidateIndex], inc, line, res.Shares[candidateIndex], vul, b);
+        var ch = chars[candidateIndex];
+        LeanScore(res.Realm, lean.Voter, chars, candidateIndex, res.Claims[candidateIndex], inc, line, res.Shares[candidateIndex], vul, b,
+                  ch == inc ? -1 : BackerOf(ch.Id, res.Realm));
         return b;
     }
 
@@ -363,6 +368,14 @@ public sealed partial class Simulation
              $"{(rivals.Count > 1 ? "have" : "has")} backers among the lords. They will decide within {days} days.", realm);
         ChronicleTag("contest", Importance.Notable, null, candidates.ToArray());
         CharacterVersion++;
+        // The strongest adult rival seeks a foreign backer (once, as the contest opens).
+        foreach (int id in candidates)
+        {
+            if (id == heir.Id || Ch(id) is not { Alive: true } rival || !IsAdult(rival) || RealmRuledBy(id) >= 0) continue;
+            int best = BestBacker(realm, rival, n => true);
+            if (best >= 0) SeekBacking(best, rival, realm, -1, ct.Id);
+            break;
+        }
     }
 
     /// <summary>The contest's day: the lords choose. A clear majority settles it; otherwise war, or the losers submit.</summary>

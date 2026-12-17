@@ -58,6 +58,12 @@ public sealed class SuccessionWarRules
     public double RiseShare = 0.35, RiseShareForeign = 0.25;
     public double RiseRate = 0.05;
     public double DeposeShare = 0.7;
+    /// <summary>A foreign ruler backs a claimant at this much will (dislike of the crown, kinship) or more.</summary>
+    public double BackerMin = 20;
+    /// <summary>A claimant who is the ruler's kinsman: this much more will to back him.</summary>
+    public double BackerKin = 30;
+    /// <summary>A candidate backed by a foreign ruler: the lords lean to him by this much (troops and gold behind him).</summary>
+    public double ForeignBacking = 10;
     /// <summary>Deposition without a war needs a weakness at least this bad (a minor, madness, captivity, defeat, a usurper's title).</summary>
     public double DeposeWeakness = -10;
     /// <summary>Monthly chance that lords so set against a weak king act together (1327, 1399).</summary>

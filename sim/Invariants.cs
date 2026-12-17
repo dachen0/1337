@@ -118,7 +118,7 @@ public sealed partial class Simulation
             else if (AtWar(t.A, t.B)) Bad($"truce between {CountryName(t.A)} and {CountryName(t.B)}, who are at war");
             else if (t.WarId >= 0 && !dip0.Suspended.Any(w => w.Id == t.WarId)) Bad($"truce between {CountryName(t.A)} and {CountryName(t.B)} belongs to war {t.WarId}, which is not suspended");
         foreach (var p in dip0.Proposals)
-            if (!Country(p.From) || !Country(p.To) || (p.From == p.To && p.Kind != ProposalKind.LordsDemand)) Bad($"proposal {p.Id} from {p.From} to {p.To}");
+            if (!Country(p.From) || !Country(p.To) || p.From == p.To) Bad($"proposal {p.Id} from {p.From} to {p.To}");
         var dip = st.Diplomacy;
         foreach (var al in dip.Alliances)
         {

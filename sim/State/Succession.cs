@@ -16,6 +16,8 @@ public enum ClaimBasis : byte
     SwornHeir = 2,
     /// <summary>The heir of a claimant who died: the claim passed to him.</summary>
     Inherited = 3,
+    /// <summary>A pretender by blood whom a foreign ruler backs (in a contest or a war for the throne).</summary>
+    Backed = 4,
 }
 
 /// <summary>What a rising of lords wants, stated when it starts (docs/design/succession_wars.md, "Civil war").</summary>

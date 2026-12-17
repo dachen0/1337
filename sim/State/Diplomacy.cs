@@ -144,12 +144,6 @@ public enum ProposalKind : byte
     Truce = 2,
     /// <summary>Renewing the truce of a suspended war.</summary>
     Renewal = 3,
-    /// <summary>The lords of the receiver's own realm make a demand before they rise (succession system: From is the
-    /// receiver, <see cref="Proposal.Subject"/> the demand's id). Refused or lapsed, they rise in arms.</summary>
-    LordsDemand = 4,
-    /// <summary>A claimant to another crown asks the receiver to back him in his war for the throne (succession system:
-    /// From is the country fighting for him, <see cref="Proposal.Subject"/> the claimant, WarId the war).</summary>
-    ClaimantSeeksBacking = 5,
 }
 
 /// <summary>
@@ -172,8 +166,6 @@ public sealed class Proposal
     public int Years;
     /// <summary>The day it was made and the day it lapses unanswered.</summary>
     public int Day, Until;
-    /// <summary>What the succession system's offers are about (a demand's id, a claimant), or -1.</summary>
-    public int Subject = -1;
 }
 
 public sealed class Alliance

@@ -397,7 +397,6 @@ public sealed partial class Simulation
     /// <summary>What a proposal asks, in words ("proposes a defensive alliance").</summary>
     public string ProposalText(Proposal p) => p.Kind switch
     {
-        ProposalKind.LordsDemand or ProposalKind.ClaimantSeeksBacking => SuccessionProposalText(p),
         ProposalKind.Alliance => $"proposes {(p.Alliance == AllianceKind.Full ? "a full" : "a defensive")} alliance",
         ProposalKind.GuaranteeRequest => "asks us to guarantee its lands",
         ProposalKind.Truce => $"offers a truce of {p.Years} years in the {FindDispute(p.WarId)?.Name ?? "war"}",
@@ -412,8 +411,6 @@ public sealed partial class Simulation
         if (p.To < 0 || p.To >= State.Countries.Count || !State.Countries[p.To].Alive) return "We are gone";
         switch (p.Kind)
         {
-            case ProposalKind.LordsDemand or ProposalKind.ClaimantSeeksBacking:
-                return SuccessionProposalInvalid(p);
             case ProposalKind.Alliance:
                 return CannotProposeAlliance(p.To, p.From, p.Alliance);
             case ProposalKind.GuaranteeRequest:
@@ -441,9 +438,6 @@ public sealed partial class Simulation
         var b = new Breakdown();
         switch (p.Kind)
         {
-            case ProposalKind.LordsDemand or ProposalKind.ClaimantSeeksBacking:
-                SuccessionProposalReasons(p, b);
-                break;
             case ProposalKind.Alliance:
                 AllianceAcceptance(p.From, p.To, p.Alliance, b);
                 break;
@@ -469,7 +463,6 @@ public sealed partial class Simulation
         if (ProposalInvalid(p) != null) return false;
         return p.Kind switch
         {
-            ProposalKind.LordsDemand or ProposalKind.ClaimantSeeksBacking => SuccessionAiAccepts(p),
             ProposalKind.Alliance => AllianceAcceptance(p.To, p.From, p.Alliance) >= D.AllianceAcceptThreshold,
             ProposalKind.GuaranteeRequest => GuaranteeAcceptance(p.To, p.From) >= D.AllianceAcceptThreshold,
             _ => AcceptsTruce(p.To, FindDispute(p.WarId)!, out _),
@@ -483,7 +476,6 @@ public sealed partial class Simulation
         Dip.Proposals.Remove(p);
         DiplomacyVersion++;
         if (invalid != null) return invalid + ".";
-        if (p.Kind is ProposalKind.LordsDemand or ProposalKind.ClaimantSeeksBacking) return AnswerSuccessionProposal(p, accept, lapsed);
         if (!accept)
         {
             if (State.Countries[p.From].Alive && State.Countries[p.To].Alive)

@@ -3,8 +3,8 @@ using Sim.State;
 namespace Sim;
 
 /// <summary>Commands of the succession system: restoring an attainted house, having the lords swear to the heir, backing
-/// a pretender abroad. Each has a <c>Cannot…</c> reason and a preview. The lords' demand at a rising and a claimant's
-/// request for backing are diplomacy's offers (<see cref="Proposal"/>, answered by <c>AnswerProposalCmd</c>).</summary>
+/// a pretender abroad, answering the lords' demand. Each has a <c>Cannot…</c> reason and a preview. The lords' demand and
+/// a claimant's request for backing reach the player as the realm's business (BusinessSuccession.cs).</summary>
 public abstract record SuccessionCommand(int Country) : Command(Country);
 /// <summary>Restores an attainted house to the lands it lost that are still the crown's domain.</summary>
 public sealed record RestoreCmd(int Country, int Attainder) : SuccessionCommand(Country);
@@ -12,6 +12,8 @@ public sealed record RestoreCmd(int Country, int Attainder) : SuccessionCommand(
 public sealed record SecureSuccessionCmd(int Country) : SuccessionCommand(Country);
 /// <summary>Backs a pretender to another realm's crown: shelter and gold; joins his war for the throne if one is fought.</summary>
 public sealed record BackClaimantCmd(int Country, int Claimant, int Realm) : SuccessionCommand(Country);
+/// <summary>Answers the lords' demand before a rising: yield (redress, a council, the crown, their leave) or refuse (they rise).</summary>
+public sealed record AnswerDemandCmd(int Country, int Demand, bool Yield) : SuccessionCommand(Country);
 
 public sealed partial class Simulation
 {
@@ -20,10 +22,28 @@ public sealed partial class Simulation
         RestoreCmd r => DoRestore(r),
         SecureSuccessionCmd s => DoSecure(s),
         BackClaimantCmd b => DoBackClaimant(b),
+        AnswerDemandCmd a => DoAnswerDemand(a),
         _ => CommandResult.Fail("Unknown command"),
     };
 
     // ------------------------------------------------------------------ the lords' demand
+
+    public string? CannotAnswerDemand(int country, int demand)
+    {
+        var d = Sx.Demands.Find(x => x.Id == demand);
+        if (d == null) return "No such demand is waiting for an answer";
+        if (d.Realm != country) return "The demand is made to another crown";
+        return DemandInvalid(d);
+    }
+
+    CommandResult DoAnswerDemand(AnswerDemandCmd a)
+    {
+        if (CannotAnswerDemand(a.Country, a.Demand) is { } why) return CommandResult.Fail(why);
+        var d = Sx.Demands.Find(x => x.Id == a.Demand)!;
+        string text = AnswerDemand(d, a.Yield);
+        BusinessAnsweredDirectly(a.Country, LordsDemandKind.Key, a.Demand, a.Yield);
+        return CommandResult.Done(text);
+    }
 
     /// <summary>The demands awaiting a crown's answer (the player's; the AI answers at once).</summary>
     public IEnumerable<Demand> DemandsOf(int country) => Sx.Demands.Where(d => d.Realm == country);
@@ -170,15 +190,33 @@ public sealed partial class Simulation
         if (realm == country) return "Our own crown";
         var c = Ch(claimant);
         if (c == null || !c.Alive) return "No such claimant";
-        if (!Sx.Claims.Exists(x => x.Claimant == claimant && x.Realm == realm && ClaimLive(x))) return $"{NameOf(c)} has no recorded claim to {CountryName(realm)}";
+        if (!Sx.Claims.Exists(x => x.Claimant == claimant && x.Realm == realm && ClaimLive(x)) && !Pretender(claimant, realm))
+            return $"{NameOf(c)} has no claim to {CountryName(realm)} on record, and fights no war or contest for it";
         if (Sx.Claims.Exists(x => x.Claimant == claimant && x.Realm == realm && x.Backer == country)) return "We back him already";
         return null;
+    }
+
+    /// <summary>He is a candidate in an open contest for the crown, or the claimant of a war for it.</summary>
+    bool Pretender(int claimant, int realm)
+    {
+        foreach (var ct in Sx.Contests) if (ct.Realm == realm && ct.Outcome == ContestOutcome.Open && ct.Candidates.Contains(claimant) && ct.Incumbent != claimant) return true;
+        foreach (var rs in Sx.Risings) if (rs.Crown == realm && rs.Outcome == 0 && rs.Claimant == claimant) return true;
+        return false;
+    }
+
+    /// <summary>The foreign ruler backing his claim to the realm, or -1.</summary>
+    public int BackerOf(int claimant, int realm)
+    {
+        foreach (var cl in Sx.Claims)
+            if (cl.Claimant == claimant && cl.Realm == realm && cl.Backer >= 0 && cl.Backer < State.Countries.Count && State.Countries[cl.Backer].Alive && ClaimLive(cl)) return cl.Backer;
+        return -1;
     }
 
     CommandResult DoBackClaimant(BackClaimantCmd b)
     {
         if (CannotBackClaimant(b.Country, b.Claimant, b.Realm) is { } why) return CommandResult.Fail(why);
         var c = Ch(b.Claimant)!;
+        if (!Sx.Claims.Exists(x => x.Claimant == b.Claimant && x.Realm == b.Realm)) AddClaim(b.Claimant, b.Realm, ClaimBasis.Backed, IsAdult(c));
         foreach (var cl in Sx.Claims) if (cl.Claimant == b.Claimant && cl.Realm == b.Realm) { cl.Backer = b.Country; cl.Pressed = IsAdult(c); }
         foreach (var rs in Sx.Risings)
             if (rs.Crown == b.Realm && rs.Claimant == b.Claimant && rs.Outcome == 0 && WarBetween(rs.Country, b.Realm) is { } w && SideOf(w, b.Country) == 0

@@ -10,7 +10,7 @@ namespace Sim;
 /// strength, or a claimant stands with them: the king deposed for the claimant, or a council forced on him; the realm
 /// stays whole) or <b>independence</b> (only a coherent edge of the realm that could stand alone). Before it comes to
 /// battle the rebels put a demand to the crown (<see cref="Demand"/>): an AI crown weighs it (<see cref="DemandValue"/>),
-/// the player answers it as an offer (a <see cref="Proposal"/> of kind LordsDemand, <c>AnswerProposalCmd</c>). Refused, the rebels rise in arms through the realm's revolt
+/// the player answers it as the realm's business (<see cref="LordsDemandKind"/>, <c>AnswerDemandCmd</c>). Refused, the rebels rise in arms through the realm's revolt
 /// (a rebel country at war with the crown: the war system needs a country for a side) and the war's end follows the aim.
 /// </summary>
 public sealed partial class Simulation
@@ -221,24 +221,37 @@ public sealed partial class Simulation
         Ledger.Track("revolts", 1, crown);
         Ledger.Track("revolts", 1);
         foreach (int id in d.Rebels) State.Realm.Lords[id].RestiveSince = -1;
-        if (IsPlayer(crown))
+        if (UsesBusiness(crown, LordsDemandKind.Key))
         {
-            // The player's crown answers it as an offer like any other (Proposal: the business inbox adopts it).
+            // The crown answers it as the realm's business (BusinessSuccession.cs); an AI realm routed through the
+            // queue answers on arrival by the same rule as below.
             Sx.Demands.Add(d);
-            Dip.Proposals.Add(new Proposal
-            {
-                Id = Dip.NextProposalId++, Kind = ProposalKind.LordsDemand, From = crown, To = crown, Subject = d.Id,
-                Day = State.Day, Until = d.Until,
-            });
-            DiplomacyVersion++;
-            Post(MessageKind.Major, $"{DemandTitle(d)}. They await the crown's answer until {new Date(d.Until)}.", crown);
-            ChronicleTag("demand", Importance.Major, null, LordHead(plan.Leader) is { } h ? new[] { h.Id } : null);
             CharacterVersion++;
+            if (IsPlayer(crown))
+            {
+                Post(MessageKind.Major, $"{DemandTitle(d)}. They await the crown's answer until {new Date(d.Until)}.", crown);
+                ChronicleTag("demand", Importance.Major, null, LordHead(plan.Leader) is { } h ? new[] { h.Id } : null);
+            }
+            RaiseBusiness(LordsDemandKind.Key, Actor.Lord(plan.Leader.Id), crown, new[] { d.Id });
             return true;
         }
-        if (DemandValue(crown, d, null) > 0) YieldDemand(d);
+        if (AiYields(crown, d)) YieldDemand(d);
         else RefuseDemand(d);
         return true;
+    }
+
+    /// <summary>The AI crown's rule for a demand: yield when the weighing is positive.</summary>
+    internal bool AiYields(int crown, Demand d) => DemandValue(crown, d, null) > 0;
+
+    /// <summary>The crown's answer to a waiting demand (AnswerDemandCmd, the business inbox, or silence at its lapse).</summary>
+    internal string AnswerDemand(Demand d, bool yield, bool lapsed = false)
+    {
+        Sx.Demands.Remove(d);
+        CharacterVersion++;
+        if (yield) { YieldDemand(d); return "The crown yields to the lords."; }
+        if (lapsed) Post(MessageKind.Bad, "No answer came from the crown: the lords take it for a refusal.", d.Realm);
+        RefuseDemand(d);
+        return lapsed ? "Lapsed: the lords rise." : "Refused: the lords rise.";
     }
 
     /// <summary>What the rebels ask, in a line.</summary>
@@ -333,95 +346,27 @@ public sealed partial class Simulation
     }
 
     /// <summary>
-    /// Monthly: a demand whose offer is gone (answered, lapsed: diplomacy's ExpireProposals answers it as a refusal;
-    /// or dropped because it no longer stood) is closed.
+    /// Monthly: a demand that no longer stands (its leader or claimant dead, the realm gone) is withdrawn; one left
+    /// unanswered past its day (with no business to lapse it) is taken for a refusal.
     /// </summary>
     void DemandsMonth()
     {
         for (int i = Sx.Demands.Count - 1; i >= 0; i--)
         {
             var d = Sx.Demands[i];
-            if (DemandProposal(d.Id) != null) continue;
-            Sx.Demands.RemoveAt(i);
-            if (DemandInvalid(d) is { } why) Post(MessageKind.Info, $"The lords' demand is withdrawn: {why}.", d.Realm);
+            if (DemandInvalid(d) is { } why)
+            {
+                Sx.Demands.RemoveAt(i);
+                CharacterVersion++;
+                Post(MessageKind.Info, $"The lords' demand is withdrawn: {why}.", d.Realm);
+                BusinessRecordGone(d.Realm, LordsDemandKind.Key, d.Id, why);
+            }
+            else if (State.Day > d.Until)
+            {
+                AnswerDemand(d, false, lapsed: true);
+                BusinessRecordGone(d.Realm, LordsDemandKind.Key, d.Id, "It has lapsed");
+            }
         }
-    }
-
-    Proposal? DemandProposal(int demand)
-    {
-        foreach (var p in Dip.Proposals) if (p.Kind == ProposalKind.LordsDemand && p.Subject == demand) return p;
-        return null;
-    }
-
-    // ------------------------------------------------------------------ the offers, as diplomacy's Proposal records
-
-    internal string SuccessionProposalText(Proposal p)
-    {
-        if (p.Kind == ProposalKind.LordsDemand)
-            return Sx.Demands.Find(x => x.Id == p.Subject) is { } d ? $"hears its lords' demand: {DemandTitle(d)}" : "hears its lords' demand";
-        return Ch(p.Subject) is { } c && FindDispute(p.WarId) is { } w
-            ? $"asks us to back the claim of {FullName(c)} to the crown of {CountryName(w.Defender)}"
-            : "asks us to back a claimant";
-    }
-
-    internal string? SuccessionProposalInvalid(Proposal p)
-    {
-        if (p.Kind == ProposalKind.LordsDemand)
-        {
-            var d = Sx.Demands.Find(x => x.Id == p.Subject);
-            return d == null ? "The demand has been withdrawn" : d.Realm != p.To ? "The demand is not made to us" : DemandInvalid(d);
-        }
-        var w = FindWar(p.WarId);
-        if (w == null) return "The war for the throne is no longer being fought";
-        if (Ch(p.Subject) is not { Alive: true } c) return "The claimant is dead";
-        if (SideOf(w, p.To) != 0) return "We are in that war already";
-        return CannotJoinThroneWar(p.To, w.Defender);
-    }
-
-    internal void SuccessionProposalReasons(Proposal p, Breakdown b)
-    {
-        if (p.Kind == ProposalKind.LordsDemand)
-        {
-            if (Sx.Demands.Find(x => x.Id == p.Subject) is { } d) DemandReasons(d, b);
-            return;
-        }
-        if (FindWar(p.WarId) is not { } w || Ch(p.Subject) is not { } c) return;
-        b.Add($"His claim to {CountryName(w.Defender)}", ClaimStrength(w.Defender, c, LineFrom(w.Defender, RulerOf(w.Defender) ?? c), null));
-        b.Add($"Our opinion of {CountryName(w.Defender)}", Opinion(p.To, w.Defender));
-        b.Add("Their war score", WarScore(w, p.From));
-        if (RulerOf(p.To) is { } r && (r.House == c.House || CloseKinOf(r, c))) b.Add("He is our kinsman", 30);
-    }
-
-    internal bool SuccessionAiAccepts(Proposal p)
-    {
-        if (p.Kind == ProposalKind.LordsDemand)
-            return Sx.Demands.Find(x => x.Id == p.Subject) is { } d && DemandValue(p.To, d, null) > 0;
-        if (FindWar(p.WarId) is not { } w || Ch(p.Subject) is not { } c) return false;
-        double v = -Opinion(p.To, w.Defender) + (RulerOf(p.To) is { } r && (r.House == c.House || CloseKinOf(r, c)) ? 30 : 0);
-        return v >= 20 && CanAffordWar(p.To);
-    }
-
-    /// <summary>The answer to a succession offer (called by diplomacy's AnswerProposal once the offer is removed).</summary>
-    internal string AnswerSuccessionProposal(Proposal p, bool accept, bool lapsed)
-    {
-        if (p.Kind == ProposalKind.LordsDemand)
-        {
-            var d = Sx.Demands.Find(x => x.Id == p.Subject);
-            if (d == null) return "Withdrawn.";
-            Sx.Demands.Remove(d);
-            CharacterVersion++;
-            if (accept) { YieldDemand(d); return "The crown yields to the lords."; }
-            if (lapsed) Post(MessageKind.Bad, "No answer came from the crown: the lords take it for a refusal.", d.Realm);
-            RefuseDemand(d);
-            return lapsed ? "Lapsed: the lords rise." : "Refused: the lords rise.";
-        }
-        if (!accept)
-        {
-            if (lapsed) Post(MessageKind.Info, $"No answer came to {CountryName(p.From)}, who {SuccessionProposalText(p)}: the offer has lapsed.", p.To, p.From);
-            return lapsed ? "Lapsed." : "Refused.";
-        }
-        var res = Execute(new BackClaimantCmd(p.To, p.Subject, FindWar(p.WarId)!.Defender));
-        return res.Ok ? "We back him." : res.Text;
     }
 
     /// <summary>Why a demand no longer stands (null if it does): the crown or its leader gone.</summary>
@@ -816,44 +761,72 @@ public sealed partial class Simulation
     // ------------------------------------------------------------------ during a war for the throne
 
     /// <summary>
-    /// Monthly for a crown fighting a war for its throne: a foreign ruler who dislikes the crown may back the claimant
-    /// for a price (gold from the new king on victory); minorities record the war.
+    /// Monthly for a crown fighting a war for its throne: the claimant seeks a foreign backer, the neighbour who most
+    /// dislikes the crown or is his kin (<see cref="BackingValue"/>). A realm that answers through the business inbox is
+    /// asked (<see cref="ClaimantBackingKind"/>); an AI realm decides by the same rule and, backing him, joins the war.
     /// </summary>
     void ThroneWarMonth(int crown)
     {
         foreach (var rs in Sx.Risings)
         {
-            if (rs.Crown != crown || rs.Outcome != 0 || rs.Aim != RisingAim.Crown || Ch(rs.Claimant) is not { Alive: true }) continue;
+            if (rs.Crown != crown || rs.Outcome != 0 || rs.Aim != RisingAim.Crown || Ch(rs.Claimant) is not { Alive: true } claimant) continue;
             if (WarBetween(rs.Country, crown) is not { } w || w.Attackers.Count > 1) continue;
             if (!Rng.Chance(SR.BackerChance)) continue;
-            int best = -1;
-            double bestV = 0;
-            foreach (int n in Neighbours(crown))
-            {
-                if (n == rs.Country || !State.Countries[n].Alive || AtWarAny(n) || SideOf(w, n) != 0) continue;
-                if (CannotJoinThroneWar(n, crown) != null) continue;
-                double v = -Opinion(n, crown) + (Ch(rs.Claimant) is { } c && RulerOf(n) is { } nr && (nr.House == c.House || CloseKinOf(nr, c)) ? 30 : 0);
-                if (v > bestV) { bestV = v; best = n; }
-            }
-            if (best < 0 || bestV < 20) continue;
-            if (IsPlayer(best))
-            {
-                // The player is asked, as with any offer (diplomacy's Proposal).
-                if (Dip.Proposals.Exists(x => x.Kind == ProposalKind.ClaimantSeeksBacking && x.To == best && x.WarId == w.Id)) continue;
-                Dip.Proposals.Add(new Proposal
-                {
-                    Id = Dip.NextProposalId++, Kind = ProposalKind.ClaimantSeeksBacking, From = rs.Country, To = best, Subject = rs.Claimant,
-                    WarId = w.Id, Day = State.Day, Until = State.Day + D.ProposalExpiryDays,
-                });
-                DiplomacyVersion++;
-                Post(MessageKind.Major, $"{CountryName(rs.Country)} asks us to back the claim of {NameOf(Ch(rs.Claimant)!)} to the crown of {CountryName(crown)}.", best);
-                continue;
-            }
-            JoinWar(w, best, attackers: true);
-            Post(MessageKind.War, $"{CountryName(best)} backs the claim of {NameOf(Ch(rs.Claimant)!)} to the crown of {CountryName(crown)} and joins the war.", best, crown, rs.Country);
-            ChronicleTag("backer", Importance.Notable);
+            int best = BestBacker(crown, claimant, n => n != rs.Country && !AtWarAny(n) && SideOf(w, n) == 0 && CannotJoinThroneWar(n, crown) == null);
+            if (best >= 0) SeekBacking(best, claimant, crown, w.Id, -1);
         }
     }
+
+    /// <summary>The neighbour of the crown most willing to back the claimant (by <see cref="BackingValue"/>), or -1.</summary>
+    int BestBacker(int crown, Character claimant, Func<int, bool> can)
+    {
+        int best = -1;
+        double bestV = SR.BackerMin * 0.5;
+        foreach (int n in Neighbours(crown))
+        {
+            if (!State.Countries[n].Alive || n == crown || !can(n)) continue;
+            double v = BackingValue(n, claimant, crown, null);
+            if (v > bestV) { bestV = v; best = n; }
+        }
+        return best;
+    }
+
+    /// <summary>
+    /// A claimant asks a foreign realm to back him: through its business if it answers there (the player; an AI realm
+    /// only when routed), else its ruler decides at once by <see cref="AiBacks"/>. Payload: claimant, crown, war, contest.
+    /// </summary>
+    void SeekBacking(int country, Character claimant, int crown, int war, int contest)
+    {
+        if (UsesBusiness(country, ClaimantBackingKind.Key))
+        {
+            var open = State.Business?.Open;
+            if (open != null)
+                foreach (var it in open)
+                    if (it.Kind == ClaimantBackingKind.Key && it.To == country && it.Int(0) == claimant.Id && it.Int(1) == crown) return;
+            if (IsPlayer(country))
+                Post(MessageKind.Major, $"{FullName(claimant)} asks us to back his claim to the crown of {CountryName(crown)}.", country, crown);
+            RaiseBusiness(ClaimantBackingKind.Key, Actor.Character(claimant.Id), country, new[] { claimant.Id, crown, war, contest });
+            return;
+        }
+        if (AiBacks(country, claimant, crown)) DoBackClaimant(new BackClaimantCmd(country, claimant.Id, crown));
+    }
+
+    /// <summary>
+    /// How much a realm would like to back a claimant to another crown, every term named: its ruler's dislike of that
+    /// crown, kinship with the claimant, his claim, and the purse for a war. The AI backs at <c>backer_min</c> or more.
+    /// </summary>
+    public double BackingValue(int country, Character claimant, int crown, Breakdown? b)
+    {
+        double v = 0;
+        void Add(string label, double x) { v += x; if (x != 0) b?.Add(label, x); }
+        Add(b == null ? "" : $"Our opinion of {CountryName(crown)}", -Opinion(country, crown));
+        if (RulerOf(country) is { } r && (r.House == claimant.House && r.House >= 0 || CloseKinOf(r, claimant))) Add("He is our kinsman", SR.BackerKin);
+        if (!CanAffordWar(country)) Add("We cannot pay for a war", -SR.BackerMin);
+        return v;
+    }
+
+    /// <summary>The AI ruler's rule for backing a claimant (the same whether asked through business or not).</summary>
+    internal bool AiBacks(int country, Character claimant, int crown) => BackingValue(country, claimant, crown, null) >= SR.BackerMin;
 
     // ------------------------------------------------------------------ attainder and restoration
 
