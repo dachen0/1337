@@ -1033,7 +1033,14 @@ state hashes as before with the ledger off and on (`WealthOffChangesNothingWithT
   their bands. Kind the lord cannot eat is sold from its barn.
 - The crown's dues come from the bands through the same custom. Customs, tolls and the mint are paid from the
   realm's markets.
-- Coinless markets (§9.2) pay in grain and labour.
+- Coinless markets (§9.2) pay in grain and labour. Metal that reaches them by pay from outside, such as a realm's
+  armies or a lord who also holds coin-using lands, is a good by weight:
+  - those who sold goods for it receive it;
+  - it passes on with purchases;
+  - it leaves first with the dues, as Rus' paid the Horde's tribute in silver by weight.
+
+  A lord seated where coin is not used meets the upkeep in kind and labour, as he does the household. Without these
+  rules, the globe's coinless markets gathered 18k of metal in five years (2k with the ledger alone).
 - `Deliver(p, payee, cause, gold)` and `Labour(p, payee, gold)` are public for the other systems. They move grain
   between barns, and food between provinces with it, or book days.
 - Settlement's reclamation days are paid through `Labour`.
@@ -1069,7 +1076,7 @@ state hashes as before with the ledger off and on (`WealthOffChangesNothingWithT
 - coin-poor bands pay less in coin and owe more;
 - raised rents take more and leave the bands poorer;
 - a plague leaves the survivors more coin each;
-- a coinless place pays in kind and labour with no coin;
+- a coinless place opens with no coin and pays in kind and labour, and what metal reaches it leaves with the dues;
 - the bands survive a save and load.
 
 **Results.**

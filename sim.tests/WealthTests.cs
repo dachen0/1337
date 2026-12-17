@@ -229,22 +229,28 @@ public class WealthTests
         var dry = Enumerable.Range(0, mm.Markets.Count).Where(m => sim.MetalRegionAt(mm.Markets[m].Town).Id == "test_coinless").ToHashSet();
         var dryProvinces = Enumerable.Range(0, sim.Map.Count).Where(p => !sim.Map.Provinces[p].Sea && dry.Contains(sim.MarketOf(p))).ToList();
         Assert.NotEmpty(dryProvinces);
-        double kind = 0, labour = 0;
+        var lg = mm.Ledger!;
+        foreach (int m in dry) Assert.Equal(0, lg.Opening[m * 2] + lg.Opening[m * 2 + 1]); // opened with no coin
+        double kind = 0, labour = 0, coinDues = 0;
         for (int month = 0; month < 24; month++)
         {
             Checked(sim, acc, 1);
             foreach (int p in dryProvinces)
             {
-                if (month == 0) for (int b = 0; b < WealthState.Bands; b++) Assert.Equal(0, sim.BandCoin(p, b)); // opened with none
                 kind += sim.WealthCount(p, WealthCounter.DuesKind);
                 labour += sim.WealthCount(p, WealthCounter.DuesLabour);
-                Assert.Equal(0, sim.WealthCount(p, WealthCounter.DuesCoin));
+                coinDues += sim.WealthCount(p, WealthCounter.DuesCoin);
             }
         }
         // Coin reaches the box only by booked payments from outside it (a lord of both sides paying his servants), never
-        // from no one: the account closed every month above. The globe's Americas, with no coin anywhere, keep none.
+        // from no one: the account closed every month above. What reaches it goes out again by weight with the dues
+        // (design §9.2; Rus' paid the Horde's tribute in silver by weight), so it does not build up there: the box holds
+        // less than six months of what leaves. The globe's Americas, with no coin anywhere, keep none.
+        double held = dry.Sum(m => mm.Markets[m].Coin); // the markets' transit and their bands' coin (RecountCoin)
         Assert.True(kind > 0, "no dues in kind where coin is not used");
         Assert.True(labour > 0, "no labour dues where coin is not used");
+        Assert.True(coinDues < kind, $"dues in metal {coinDues} against {kind} in kind");
+        Assert.True(held < 0.25 * coinDues, $"the box holds {held} of metal against {coinDues} gone out with the dues in two years");
     }
 
     // ------------------------------------------------------------------ saves

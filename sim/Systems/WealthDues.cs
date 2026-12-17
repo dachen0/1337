@@ -33,7 +33,9 @@ public sealed partial class Simulation
         if (sum <= 0) { Count(p, WealthCounter.ArrearsAdded, 0); return (0, 0, 0); }
         int m = MarketOf(p);
         bool coin = m >= 0 && !MarketCoinless(m);
-        double mu = coin ? MuAt(m) : 0, level = MarketLevel(m), gv = GrainValue(p);
+        // Where coin is not used, metal that reached the bands (by pay from outside) goes by weight with the dues before
+        // grain (silver by weight and gold dust as commodity monies, design §9.2): so it leaves as it came, not hoarded.
+        double mu = coin ? MuAt(m) : 1, level = MarketLevel(m), gv = GrainValue(p);
         int slot = toCrown ? WealthState.CrownBarn : WealthState.HolderBarn;
         double paidC = 0, paidK = 0, paidL = 0;
         for (int b = 0; b < NB; b++)
@@ -307,12 +309,14 @@ public sealed partial class Simulation
             int mk = MarketOf(p);
             if (mk >= 0 && !MarketCoinless(mk)) { lordDues.Add((mk, x)); w += x; } // purchases in coin where coin is used
         }
-        double eatable = (household + retinue) * m, eaten = Math.Min(inKind, eatable);
+        int seat = l.Seat;
+        int seatMarket = MarketOf(seat);
+        // At a seat where coin is not used the upkeep too is met in kind and labour, as the household is.
+        bool seatCoinless = seatMarket >= 0 && MarketCoinless(seatMarket);
+        double eatable = (household + retinue + (seatCoinless ? upkeep : 0)) * m, eaten = Math.Min(inKind, eatable);
         LG.KindConsumed += eaten;
         SellSurplusKind(lord, inKind - eaten, fresh: true);
         double eatShare = eatable > 0 ? eaten / eatable : 0;
-        int seat = l.Seat;
-        int seatMarket = MarketOf(seat);
         var home = NearMarket(Holder.Market(seatMarket), lord);
         double hh = household * m * (1 - eatShare), ret = retinue * m * (1 - eatShare);
         // Servants' wages to the seat's landless and wage-workers, by their numbers.
@@ -326,7 +330,7 @@ public sealed partial class Simulation
         double gentry = ret * D.RetinueGentryShare;
         PayBands(lord, seat, MoneyCause.LordRetinue, gentry, 6, -1, home);
         PayBands(lord, seat, MoneyCause.LordRetinue, ret - gentry, 2, -1, home);
-        Pay(lord, home, MoneyCause.LordUpkeep, upkeep * m);
+        Pay(lord, home, MoneyCause.LordUpkeep, upkeep * m * (seatCoinless ? 1 - eatShare : 1));
         if (income < 0) Pay(lord, home, MoneyCause.LordHousehold, -income * m);
     }
 

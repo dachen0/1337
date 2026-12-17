@@ -474,7 +474,8 @@ public sealed partial class Simulation
         double sold = 0, bought = 0;
         for (int m = 0; m < nm; m++)
         {
-            if (MarketCoinless(m)) continue;
+            // A market where coin is not used clears too: metal that reached it by pay from outside goes to those who
+            // sold the goods (by weight, design §9.2), and leaves with their dues (WealthDues.BandsPay).
             int a = wMarketStart[m], z = wMarketStart[m + 1];
             if (a == z) continue;
             // Sales: the transit coin to the bands by what they sell, and to the owners of the barn grain eaten.
@@ -514,8 +515,11 @@ public sealed partial class Simulation
                 }
             }
             // Purchases: the bands' coin to the market.
-            double mu = MuAt(m), level = MarketLevel(m), rho = RatioAt(m);
-            if (mu <= 0) continue;
+            // Where coin is not used (μ 0) metal is a good like any other: what a band holds goes on goods by weight
+            // within the reserve's span (no reserve of coin), so it passes on to the sellers and out with their dues.
+            bool dry = MarketCoinless(m);
+            double mu = dry ? 0 : MuAt(m), level = MarketLevel(m), rho = RatioAt(m);
+            if (mu <= 0 && !dry) continue;
             for (int i = a; i < z; i++)
             {
                 int p = wMarketProvinces[i];
@@ -527,7 +531,7 @@ public sealed partial class Simulation
                     var (_, _, kept) = BandIncome(p, b, wDiv, p * DL);
                     double want = BandWant(p, b, wDiv, p * DL), cons = kept;
                     if (kept > want) cons = want; // saved: above the standard it expects
-                    else if (kept < want) cons = kept + Math.Min(want - kept, have / (mu * level)); // drawn from its coin
+                    else if (kept < want && mu > 0) cons = kept + Math.Min(want - kept, have / (mu * level)); // drawn from its coin
                     // Coin above the band's reserve (its wages and pay from lords, land sold, loans repaid) goes on goods
                     // and stock at the market within the reserve's span (design §3.4: saving goes to stock and land).
                     double months = Math.Max(1, D.BandReserveMonths), reserve = months * mu * want * level;
