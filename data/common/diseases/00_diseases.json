@@ -49,8 +49,11 @@
     "focus_flare_per_year": 0.12,
     "seeds_per_flare": 1,
     // Inside the map: a town that has held plague within living memory can break out again of itself (Ell 1984's
-    // circulation between cities and villages; Varlik's rat population of 60,000 holding it a century).
-    "local_flare_per_year": 0.03,
+    // circulation between cities and villages; Varlik's rat population of 60,000 holding it a century). No source
+    // gives a rate, so this one is [fit]: about once in two centuries for such a town, set so that fresh ignitions
+    // stay a small minority of all introductions -- Ell's claim is that CIRCULATION, which land and sea spread
+    // already carry, is what keeps plague in Europe, not a reservoir re-igniting everywhere.
+    "local_flare_per_year": 0.005,
     "reservoir_memory_years": 100,
     "reservoir_min_trade_people": 1.0,
     // Noble deaths in plague years were 1.5-2x normal, women's odds 1.16-1.26x men's (Cummins 2014).
