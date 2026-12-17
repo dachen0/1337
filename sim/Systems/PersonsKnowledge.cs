@@ -24,7 +24,7 @@ public sealed partial class Simulation
         {
             SpellKind.Reign => "reign",
             SpellKind.Regency => "regency",
-            SpellKind.Office => "office_" + ((Office)s.Ref).ToString().ToLowerInvariant(),
+            SpellKind.Office => OfficeUseId(s.Ref),
             SpellKind.Command => "command",
             SpellKind.Campaign => "campaign",
             SpellKind.Lordship => "lordship",
@@ -35,10 +35,27 @@ public sealed partial class Simulation
         var u = PR.Use(id);
         if (s.Kind == SpellKind.Upbringing && c.Female && PR.Upbringing.GirlsNoWar && u[KnowledgeField.War] > 0)
         {
-            u = (double[])u.Clone();
-            u[KnowledgeField.War] = 0;
+            // The girls' copy is made once per mix (the mixes are read only, as PR.Use's own arrays are).
+            if (!girlsUse.TryGetValue(u, out var g))
+            {
+                g = (double[])u.Clone();
+                g[KnowledgeField.War] = 0;
+                girlsUse[u] = g;
+            }
+            u = g;
         }
         return u;
+    }
+
+    readonly Dictionary<double[], double[]> girlsUse = new(ReferenceEqualityComparer.Instance);
+    string[] officeUseIds = Array.Empty<string>();
+
+    /// <summary>"office_chancellor" and the like (persons.uses), made once per office.</summary>
+    string OfficeUseId(int office)
+    {
+        if (office < 0) return "office_" + ((Office)office).ToString().ToLowerInvariant();
+        if (office >= officeUseIds.Length) Array.Resize(ref officeUseIds, office + 1);
+        return officeUseIds[office] ??= "office_" + ((Office)office).ToString().ToLowerInvariant();
     }
 
     /// <summary>Days of a spell that fall in [from, to), and for a reign only those after majority (a minor learns as a child).</summary>

@@ -808,7 +808,7 @@ public sealed partial class Simulation
         foreach (var a in State.Armies.Where(a => a.Owner == c).ToList())
         {
             if (a.Fleet > 0 || CanEnter(c, a.Location)) continue; // aboard: its fleet brings it home (AiSea.cs, or the player)
-            var reached = Search(c, a.Location, 10000, ignoreAccess: true);
+            var reached = Search(c, a.Location, 10000, ignoreAccess: true, until: p => State.Provinces[p].Owner == c && State.Provinces[p].Controller == c);
             int target = -1;
             foreach (int p in reached)
                 if (State.Provinces[p].Owner == c && State.Provinces[p].Controller == c) { target = p; break; }

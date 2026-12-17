@@ -69,7 +69,7 @@ public sealed partial class Simulation
             case SuccessionLaw.Elective:
             {
                 var electors = new List<(Character C, double S)>();
-                foreach (var c in State.Characters)
+                foreach (var c in LivingIn(realm)) // the same characters in the same order as a walk over all (CharacterIndex.cs)
                 {
                     if (!c.Alive || c.Female || c.Church || c.Country != realm || c.House < 0 || !IsAdult(c)) continue;
                     if (c.House != from.House && State.Houses[c.House].Realm != realm) continue;
