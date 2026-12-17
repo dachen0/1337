@@ -56,15 +56,15 @@ public sealed partial class Ai
         T("ai.famine", () => Famine(c));
         T("ai.finance", () => s.AiFinance(c));
         T("ai.build", () => Build(c));
-        s.AiConsiderQuarantine(c.Id);
-        s.AiConsiderTrade(c.Id); // markets: duties, staples, embargoes (MarketsPolicy.cs)
+        T("ai.quarantine", () => s.AiConsiderQuarantine(c.Id));
+        T("ai.trade_policy", () => s.AiConsiderTrade(c.Id)); // markets: duties, staples, embargoes (MarketsPolicy.cs)
         if (s.ArmiesOn) T("ai.armies", () => s.AiArmies(c.Id)); // armies by source (Companies.cs): companies, contingents' objectives
-        s.AiConsiderWages(c.Id); // wages: wage laws, settlers, the domain's manors (WagesPolicy.cs)
-        s.AiConsiderFounding(c.Id); // frontiers: a post in unheld country next door, once a year (Founding.cs)
+        T("ai.wages", () => s.AiConsiderWages(c.Id)); // wages: wage laws, settlers, the domain's manors (WagesPolicy.cs)
+        T("ai.founding", () => s.AiConsiderFounding(c.Id)); // frontiers: a post in unheld country next door, once a year (Founding.cs)
         T("ai.recruit", () => Recruit(c));
         if ((St.Day / 30 + c.Id) % 3 == 0) T("ai.diplomacy", () => Diplomacy(c));
         T("ai.war", () => ConsiderWar(c));
-        SeaStrategy(c); // the sea (AiSea.cs): expeditions, blockades, raids; nothing for realms without a port
+        T("ai.sea_strategy", () => SeaStrategy(c)); // the sea (AiSea.cs): expeditions, blockades, raids; nothing for realms without a port
     }
 
     public double Power(int c) => s.Strength(c);
