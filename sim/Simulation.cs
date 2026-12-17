@@ -321,6 +321,13 @@ public sealed partial class Simulation
 
     public IReadOnlyList<int> ProvincesOf(int country)
     {
+        EnsureOwned();
+        return ownedBy[country];
+    }
+
+    /// <summary>Builds the provinces-by-owner index if an owner changed (before a parallel pass reads it).</summary>
+    internal void EnsureOwned()
+    {
         if (ownedDirty)
         {
             ownedBy = new List<int>[State.Countries.Count];
@@ -332,7 +339,6 @@ public sealed partial class Simulation
             }
             ownedDirty = false;
         }
-        return ownedBy[country];
     }
 
     public IReadOnlyList<Army> ArmiesAt(int province)
@@ -391,26 +397,39 @@ public sealed partial class Simulation
     {
         int n = State.Countries.Count;
         if (!warsDirty && warN == n) return;
-        warMatrix = new bool[n * n];
-        sideMatrix = new bool[n * n];
+        // The n × n matrices are kept and only the cells set last time cleared (2 × 2.3 MB on the globe, rebuilt at every
+        // war's start, end and change of sides).
+        if (warMatrix.Length != n * n) { warMatrix = new bool[n * n]; sideMatrix = new bool[n * n]; warCells.Clear(); }
+        foreach (int cell in warCells) warMatrix[cell] = sideMatrix[cell] = false;
+        warCells.Clear();
         warCount = new int[n];
         foreach (var w in State.Wars)
         {
             foreach (int a in w.Attackers)
             {
                 warCount[a]++;
-                foreach (int d in w.Defenders) { warMatrix[a * n + d] = true; warMatrix[d * n + a] = true; }
-                foreach (int o in w.Attackers) if (o != a) sideMatrix[a * n + o] = true;
+                foreach (int d in w.Defenders) { SetCell(warMatrix, a * n + d); SetCell(warMatrix, d * n + a); }
+                foreach (int o in w.Attackers) if (o != a) SetCell(sideMatrix, a * n + o);
             }
             foreach (int d in w.Defenders)
             {
                 warCount[d]++;
-                foreach (int o in w.Defenders) if (o != d) sideMatrix[d * n + o] = true;
+                foreach (int o in w.Defenders) if (o != d) SetCell(sideMatrix, d * n + o);
             }
         }
         warN = n;
         warsDirty = false;
+
+        void SetCell(bool[] m, int cell)
+        {
+            if (m[cell]) return;
+            m[cell] = true;
+            warCells.Add(cell);
+        }
     }
+
+    /// <summary>Cells set in the war matrices by the last rebuild (a cell may be listed twice, once per matrix).</summary>
+    readonly List<int> warCells = new();
 
     /// <summary>True if the two countries are on opposite sides of some war. The one test for "enemies" everywhere.</summary>
     public bool AtWar(int a, int b)

@@ -113,12 +113,18 @@ public sealed partial class Simulation
     int[] borderCount = Array.Empty<int>();
     List<int>[] neighbourList = Array.Empty<List<int>>();
     int neighbourVersion = -1, neighbourN;
+    /// <summary>The cells of <see cref="borderCount"/> set by the last rebuild, so the next one clears only those.</summary>
+    readonly List<int> borderCells = new();
 
     void EnsureNeighbours()
     {
         int n = State.Countries.Count;
         if (neighbourVersion == OwnerVersion && neighbourN == n) return;
-        borderCount = new int[n * n];
+        // The n × n matrix is kept and only its set cells cleared (on the globe it is 9 MB, and rebuilt at every change of
+        // owner); the neighbour lists come from the set cells, sorted, as the scan of every pair gave them.
+        if (borderCount.Length != n * n) { borderCount = new int[n * n]; borderCells.Clear(); }
+        foreach (int cell in borderCells) borderCount[cell] = 0;
+        borderCells.Clear();
         for (int p = 0; p < State.Provinces.Length; p++)
         {
             int o = State.Provinces[p].Owner;
@@ -127,16 +133,14 @@ public sealed partial class Simulation
             {
                 if (Map.Provinces[q].Sea) continue;
                 int o2 = State.Provinces[q].Owner;
-                if (o2 >= 0 && o2 != o) borderCount[o * n + o2]++;
+                if (o2 >= 0 && o2 != o && borderCount[o * n + o2]++ == 0) borderCells.Add(o * n + o2);
             }
         }
+        // New lists each time, as before: a caller may still hold (and be walking) last version's list.
         neighbourList = new List<int>[n];
-        for (int a = 0; a < n; a++)
-        {
-            var l = new List<int>();
-            for (int b = 0; b < n; b++) if (borderCount[a * n + b] > 0) l.Add(b);
-            neighbourList[a] = l;
-        }
+        for (int a = 0; a < n; a++) neighbourList[a] = new List<int>();
+        foreach (int cell in borderCells) neighbourList[cell / n].Add(cell % n);
+        foreach (var l in neighbourList) l.Sort();
         secondList = new List<int>?[n];
         neighbourVersion = OwnerVersion;
         neighbourN = n;
