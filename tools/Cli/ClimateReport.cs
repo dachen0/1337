@@ -27,7 +27,7 @@ static class ClimateReport
         foreach (var seed in seeds)
         {
             var sim = Simulation.NewGame(data, seed);
-            var g = sim.ClimateGridInfo!;
+            var g = sim.Climate.Grid!;
             var st = ClimateModel.Copy(sim.State.Climate!);
             int start = sim.Date.Year; // the first step comes in this year's harvest month
             var band = Enumerable.Range(0, g.Count).Where(n => g.NodeLand[n] && g.NodeLat[n] >= latLo && g.NodeLat[n] <= latHi).ToArray();
@@ -36,7 +36,7 @@ static class ClimateReport
             var nodeSeries = band.Select(_ => new double[years]).ToArray();
             var nodeWinters = band.Select(_ => new double[years]).ToArray();
             var eruptions = new List<(int Year, double Size, int Hem, double Cool)>();
-            var sources = sim.FloodSourceList;
+            var sources = sim.Climate.FloodSources;
             long floodYears = 0, floodFails = 0, veilYears = 0, veilFails = 0;
             var corr = new CorrBins();
             int lastVeil = -100;
@@ -59,7 +59,7 @@ static class ClimateReport
                 sim.State.Climate = st;
                 foreach (int src in sources)
                 {
-                    bool fail = sim.ClimateWetness(src) <= d.ClimateFloodFail;
+                    bool fail = sim.Climate.Wetness(src) <= d.ClimateFloodFail;
                     floodYears++; if (fail) floodFails++;
                     if (k - lastVeil <= 1) { veilYears++; if (fail) veilFails++; }
                 }
@@ -112,8 +112,8 @@ static class ClimateReport
             {
                 var ps = Enumerable.Range(0, sim.Map.Count).Where(p => !sim.Map.Provinces[p].Sea && Math.Abs(sim.Latitude(p)) >= lo && Math.Abs(sim.Latitude(p)) < hi).ToList();
                 if (ps.Count == 0) continue;
-                var share = ps.Select(p => sim.ClimateYieldVariance(p) / Math.Pow(Math.Max(0.02, sim.YieldVariability(p)), 2)).ToList();
-                var sens = ps.Select(sim.ClimateSensitivityOf).ToList();
+                var share = ps.Select(p => sim.Climate.YieldVariance(p) / Math.Pow(Math.Max(0.02, sim.YieldVariability(p)), 2)).ToList();
+                var sens = ps.Select(sim.Climate.SensitivityOf).ToList();
                 lines.Add($"{lo:F0}–{hi:F0}°: {ps.Count} provinces, climate share of yield variance mean {share.Average():P0} (capped at {1 - d.ClimateWeatherMinShare:P0}: {share.Count(x => x > 1 - d.ClimateWeatherMinShare):N0}), " +
                           $"per °C {sens.Average(x => x.PerDegree) * 100:F1}%, per SD of rain {sens.Average(x => x.PerWet) * 100:+0.0;-0.0}%, floods {sens.Count(x => x.Flood)}");
             }

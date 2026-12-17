@@ -147,7 +147,7 @@ public class KnownWorldTests : IClassFixture<WorldFixture>
         var d = s.D;
         int c = s.State.Countries.First(x => x.Capital >= 0).Id;
         int u = FarUnit(s, s.State.Countries[c].Capital, x => s.KnownViewOf(c).Grade[x] == KnownGrade.Unknown);
-        int h = s.KwHolder(KnownHolderKind.Court, c, true);
+        int h = s.KwHolder(KnownHolderKind.Court, c);
         s.Learn(h, KnownEntry.Make(u, KnownGrade.Itinerary, s.KnownMonth, 0));
         KnownGrade At() => KnownEntry.Grade(Simulation.EntryOf(s.State.KnownWorld!.Holders[h], u));
         int y = 0;
@@ -174,7 +174,7 @@ public class KnownWorldTests : IClassFixture<WorldFixture>
     {
         var s = Simulation.NewGame(NoTalk, 6);
         var courts = s.State.Countries.Where(x => x.Capital >= 0).Take(2).Select(x => x.Id).ToArray();
-        int withArchive = s.KwHolder(KnownHolderKind.Court, courts[0], true), without = s.KwHolder(KnownHolderKind.Court, courts[1], true);
+        int withArchive = s.KwHolder(KnownHolderKind.Court, courts[0]), without = s.KwHolder(KnownHolderKind.Court, courts[1]);
         s.State.KnownWorld!.Holders[withArchive].Archive = true;
         s.State.KnownWorld.Holders[without].Archive = false;
         int u = FarUnit(s, s.State.Countries[courts[0]].Capital, x => true);
@@ -201,7 +201,7 @@ public class KnownWorldTests : IClassFixture<WorldFixture>
         Assert.True(idle > 0);
         ms.Flows.Clear();
         ms.Flows.Add(new LinkFlow { Link = traded, Amount = 1 });
-        int h = s.KwHolder(KnownHolderKind.Community, 0, true);
+        int h = s.KwHolder(KnownHolderKind.Community, 0);
         int now = s.KnownMonth;
         KnownRoute Route(int link) => new()
         {
@@ -239,14 +239,14 @@ public class KnownWorldTests : IClassFixture<WorldFixture>
         int u = FarUnit(s, town, x => s.CommunityView(a).Grade[x] == KnownGrade.Unknown && s.CommunityView(b).Grade[x] == KnownGrade.Unknown);
         kw.Quarters.Add(new KnownQuarter { Culture = a, Province = town, Lineage = 0 });
         kw.Quarters.Add(new KnownQuarter { Culture = b, Province = town, Lineage = 0 });
-        int ha = s.KwHolder(KnownHolderKind.Community, a, true);
+        int ha = s.KwHolder(KnownHolderKind.Community, a);
         int seat = s.KnownUnits.Seat[u];
         s.Learn(ha, KnownEntry.Make(u, KnownGrade.Itinerary, s.KnownMonth - 12, 5));
         int heardAsOf = s.KnownMonth;
         kw.Routes.Add(new KnownRoute { Holder = ha, Lineage = 5, AsOf = heardAsOf, LastUsed = s.KnownMonth + 10000, From = town, To = seat, Units = new[] { u } });
         Pass(s);
         Assert.Contains(town, s.KnownMarketsOf(b));
-        int hb = s.KwHolder(KnownHolderKind.Community, b, false);
+        int hb = s.KwFindHolder(KnownHolderKind.Community, b);
         Assert.True(hb >= 0);
         var e = Simulation.EntryOf(kw.Holders[hb], u);
         Assert.Equal(KnownGrade.Report, KnownEntry.Grade(e));

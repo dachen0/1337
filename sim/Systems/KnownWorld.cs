@@ -86,8 +86,23 @@ public sealed partial class Simulation
 
     static long HolderKey(KnownHolderKind kind, int id) => ((long)kind << 32) | (uint)id;
 
-    /// <summary>The index of a holder in the state's list, or -1 (with <paramref name="create"/>: a new holder).</summary>
-    internal int KwHolder(KnownHolderKind kind, int id, bool create)
+    /// <summary>The index of a holder in the state's list, or -1: a read; it adds no holder.</summary>
+    internal int KwFindHolder(KnownHolderKind kind, int id) => KwHolderIndex().TryGetValue(HolderKey(kind, id), out int h) ? h : -1;
+
+    /// <summary>The index of a holder in the state's list, added if it is not there yet: a write.</summary>
+    internal int KwHolder(KnownHolderKind kind, int id)
+    {
+        var index = KwHolderIndex();
+        if (index.TryGetValue(HolderKey(kind, id), out int h)) return h;
+        var kw = State.KnownWorld!;
+        kw.Holders.Add(new KnownHolder { Kind = kind, Id = id });
+        index[HolderKey(kind, id)] = kw.Holders.Count - 1;
+        kwIndexCount = kw.Holders.Count;
+        return kw.Holders.Count - 1;
+    }
+
+    /// <summary>The holders by kind and id (a cache of the state's list, rebuilt when the list was replaced or grew elsewhere).</summary>
+    Dictionary<long, int> KwHolderIndex()
     {
         var kw = State.KnownWorld!;
         if (kwHolderIndex == null || !ReferenceEquals(kwIndexFor, kw) || kwIndexCount != kw.Holders.Count)
@@ -97,12 +112,7 @@ public sealed partial class Simulation
             kwIndexFor = kw;
             kwIndexCount = kw.Holders.Count;
         }
-        if (kwHolderIndex.TryGetValue(HolderKey(kind, id), out int h)) return h;
-        if (!create) return -1;
-        kw.Holders.Add(new KnownHolder { Kind = kind, Id = id });
-        kwHolderIndex[HolderKey(kind, id)] = kw.Holders.Count - 1;
-        kwIndexCount = kw.Holders.Count;
-        return kw.Holders.Count - 1;
+        return kwHolderIndex;
     }
 
     static int FindEntry(List<ulong> es, int unit)
@@ -171,7 +181,7 @@ public sealed partial class Simulation
         {
             if (!c.Alive || c.Capital < 0) continue;
             if (PracticeDepthAt(c.Capital, "letters") > D.KnownWorldArchiveLetters)
-                kw.Holders[KwHolder(KnownHolderKind.Court, c.Id, true)].Archive = true;
+                kw.Holders[KwHolder(KnownHolderKind.Court, c.Id)].Archive = true;
         }
 
         // Ties: each side knows the other's seat as report.
@@ -182,7 +192,7 @@ public sealed partial class Simulation
             int ca = State.Countries[a].Capital, cb = State.Countries[b].Capital;
             if (ca < 0 || cb < 0) return;
             if (tie < 0) tie = NewLineage(KnownSource.Tie, "ties of the start (vassalage, alliance, tribute, war)");
-            int ha = KwHolder(KnownHolderKind.Court, a, true), hb = KwHolder(KnownHolderKind.Court, b, true);
+            int ha = KwHolder(KnownHolderKind.Court, a), hb = KwHolder(KnownHolderKind.Court, b);
             Learn(ha, KnownEntry.Make(units.UnitOf[cb], KnownGrade.Report, now - 6, tie, 0, kw.Holders[ha].Archive));
             Learn(hb, KnownEntry.Make(units.UnitOf[ca], KnownGrade.Report, now - 6, tie, 0, kw.Holders[hb].Archive));
         }
@@ -213,12 +223,12 @@ public sealed partial class Simulation
             if (holder.StartsWith("community:", StringComparison.Ordinal))
             {
                 int cul = Data.Cultures.IndexOf(holder["community:".Length..]);
-                if (cul >= 0) return KwHolder(KnownHolderKind.Community, cul, true);
+                if (cul >= 0) return KwHolder(KnownHolderKind.Community, cul);
             }
             else
             {
                 int c = CountryByTag(holder);
-                if (c >= 0) return KwHolder(KnownHolderKind.Court, c, true);
+                if (c >= 0) return KwHolder(KnownHolderKind.Court, c);
             }
             kwWarnings.Add($"known world: {what}: holder {holder} is not in this world");
             return -1;
@@ -273,7 +283,7 @@ public sealed partial class Simulation
             int cul = Data.Cultures.IndexOf(q.Culture);
             if (cul < 0 || q.Province < 0 || q.Province >= Map.Count) { kwWarnings.Add($"known world: quarter of {q.Culture} at {q.Place}: not in this world"); continue; }
             kw.Quarters.Add(new KnownQuarter { Culture = cul, Province = q.Province, Lineage = NewLineage(KnownSource.Horizon, $"{q.Source} [{q.Mark}]") });
-            KwHolder(KnownHolderKind.Community, cul, true);
+            KwHolder(KnownHolderKind.Community, cul);
         }
     }
 

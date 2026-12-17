@@ -1526,18 +1526,18 @@ public sealed class DemographySummary
         DieBefore1 = (m1 + f1) / 2;
         DieBefore5 = (m5 + f5) / 2;
         DieBefore15 = (m15 + f15) / 2;
-        AdultMaleViolentShare = Ratio(S.AdultMaleViolentDeaths, S.AdultMaleDeaths);
+        AdultMaleViolentShare = RatioOrZero(S.AdultMaleViolentDeaths, S.AdultMaleDeaths);
         MeanAdultDeathAge = S.AdultDeaths > 0 ? S.AdultDeathAgeSum / S.AdultDeaths : 0;
-        SonlessShare = Ratio(S.MarriedMenDiedSonless, S.MarriedMenDied);
-        Under15Share = Ratio(S.AccessionsUnder15, S.Successions);
-        MinorityShare = Ratio(S.Minorities, S.Successions);
-        HouseChangeShare = Ratio(S.HouseChanges, S.Successions);
-        FemaleShare = Ratio(S.FemaleSuccessions, S.Successions);
+        SonlessShare = RatioOrZero(S.MarriedMenDiedSonless, S.MarriedMenDied);
+        Under15Share = RatioOrZero(S.AccessionsUnder15, S.Successions);
+        MinorityShare = RatioOrZero(S.Minorities, S.Successions);
+        HouseChangeShare = RatioOrZero(S.HouseChanges, S.Successions);
+        FemaleShare = RatioOrZero(S.FemaleSuccessions, S.Successions);
         for (int g = 0; g < 7; g++)
         {
             double births = 0, years = 0;
             for (int a = 15 + 5 * g; a < 20 + 5 * g; a++) { births += S.BirthsByMotherAge[a]; years += S.MarriedYears[a]; }
-            MaritalFertility[g] = Ratio(births, years);
+            MaritalFertility[g] = RatioOrZero(births, years);
             if (g >= 1) TotalMaritalFertility20 += 5 * MaritalFertility[g];
         }
 
@@ -1559,7 +1559,9 @@ public sealed class DemographySummary
         MeanCompletedReign = CompletedReigns > 0 ? completed / CompletedReigns : 0;
     }
 
-    static double Ratio(double a, double b) => b > 0 ? a / b : 0;
+    /// <summary>a / b, or 0 when b is not positive (a share of nothing counts as none). The statistics' collectors' Ratio
+    /// (StatsCollector.cs) gives NaN instead, so that a series shows "no data".</summary>
+    static double RatioOrZero(double a, double b) => b > 0 ? a / b : 0;
 
     /// <summary>Period life table from exposure and deaths by single year of age.</summary>
     (double E0, double E20, double Q1, double Q5, double Q15) LifeTable(int offset)

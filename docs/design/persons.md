@@ -920,7 +920,7 @@ the player knows, and reputation with its source.
 
 ## As built: stages 0 and 1 (agent/persons-build)
 
-Both stages are shadows behind their switches (`common/persons`: `enabled`, `ties_enabled`; both on in data, the mod
+Both stages are shadows behind their switches (`common/persons`: `enabled`, `person_ties_enabled`, called `ties_enabled` until architecture stage 2; both on in data, the mod
 `persons_off` turns them off). Nothing in the simulation reads a record or a tie: 50 years on seeds 1 and 2, every part
 of the state outside `Persons` hashes the same with persons (and ties) on and off (`PersonsTests`). No draw is taken
 from the game's stream and no event is scheduled: the persons' seed comes from the stream without drawing (as the

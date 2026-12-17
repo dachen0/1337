@@ -43,7 +43,7 @@ public sealed class ClimateCollector : StatsCollector
     {
         n = sim.Map.Count;
         harvestMonth = sim.D.HarvestMonth;
-        climate = sim.ClimateOn && sim.State.Climate != null;
+        climate = sim.Climate.On && sim.State.Climate != null;
         land = new bool[n]; regionOf = new int[n]; contOf = new int[n]; lat = new double[n]; season = new double[n]; months = new int[n];
         double maxKm = 1, latMin = double.MaxValue;
         for (int p = 0; p < n; p++)
@@ -75,7 +75,7 @@ public sealed class ClimateCollector : StatsCollector
         normal = new double[regions];
         if (climate)
         {
-            var g = sim.ClimateGridInfo!;
+            var g = sim.Climate.Grid!;
             nodeUse = new bool[g.Count];
             for (int k = 0; k < g.Count; k++) nodeUse[k] = g.NodeLand[k];
             nodeLat = g.NodeLat;
@@ -105,7 +105,7 @@ public sealed class ClimateCollector : StatsCollector
             worldGot += ps.Harvested; worldNormal += ps.NormalHarvest;
             if (climate && c != null)
             {
-                bool cold = sim.ClimateDecadeTemp(p) <= -0.3;
+                bool cold = sim.Climate.DecadeTemp(p) <= -0.3;
                 int k = season[p] < 180 ? 0 : season[p] >= 250 ? 2 : -1;
                 if (k >= 0)
                 {
@@ -130,7 +130,7 @@ public sealed class ClimateCollector : StatsCollector
     void ClimateYear(Simulation sim)
     {
         var s = sim.State.Climate;
-        var g = sim.ClimateGridInfo;
+        var g = sim.Climate.Grid;
         if (s == null || g == null) { veilYear.Add(false); return; }
         steps++;
         var d = sim.D;
@@ -147,9 +147,9 @@ public sealed class ClimateCollector : StatsCollector
         veilYear.Add(veil);
         bool recentVeil = cool >= ClimateModel.Cooling(8, d) || steps - lastVeilStep <= 1;
         if (cool >= ClimateModel.Cooling(8, d)) lastVeilStep = steps;
-        foreach (int src in sim.FloodSourceList)
+        foreach (int src in sim.Climate.FloodSources)
         {
-            bool fail = sim.ClimateWetness(src) <= d.ClimateFloodFail;
+            bool fail = sim.Climate.Wetness(src) <= d.ClimateFloodFail;
             floodYears++; if (fail) floodFails++;
             if (recentVeil) { floodVeilYears++; if (fail) floodVeilFails++; }
         }

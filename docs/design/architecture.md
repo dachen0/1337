@@ -890,6 +890,8 @@ module's interface is coupling removed. It changes no hash, since `WorldFixture`
 - `data/common/defines/07_ties.json:5`: the realm's ties of homage and tribute (`RealmTiesOn`), false.
 
 The code distinguishes them; the data does not. With one module per switch, each must be named for its module.
+(Done since: the realm's became `realm_ties_enabled` on orders-ties2, the persons' `person_ties_enabled` in stage 2,
+with the old key still read from a mod for one version, `PersonsData.OldKeys`.)
 
 ### C.11 How the UI and the CLI read state
 
@@ -974,7 +976,7 @@ moves.
 |---|---|---|---|---|
 | **0 (done)** | The analyser, the recorder, the access lock (`docs/design/architecture_graph/access.json`) and `deps check`. Run `deps check` before each merge; record intended changes with `deps lock` | unchanged (no sim code) | tool ~3,400 lines | — |
 | **1 (done, E)** | The schedule as data: `Tick`/`MonthlyUpdate`/`YearlyUpdate` become a table of steps (name, phase, module, run, condition) in today's order, executed by the same loop. Declarations of access and lags at module grain, filled from `access.json`. The start-up checks of C.2 (1–3). A test that the declarations contain `deps check`'s measured access | unchanged (same calls in the same order) | ~200 lines in `Simulation.cs` and a new `Schedule.cs`; ~70 steps × ~5 lines of declarations | 0 |
-| **2** | Climate as the first module: `Climate.cs` (1,107 lines) and `ClimateState` move into a class with a read interface (~30 call sites in 5 systems). Its records (the failed-harvest count, the ledger, the frosts) declared as a sink with lags. Assembly split optional | unchanged (code motion) | ~1,200 lines moved, ~30 sites | 1 |
+| **2 (done, F)** | Climate as the first module: `Climate.cs` (1,107 lines) moves into `ClimateModule` with a read interface; other systems' 7 call sites keep forwarders. Its records (the failed-harvest runs, the ledger, the frosts) split into steps of their own and declared as `ClimateRecords`. A lockstep test of saves. The recipe for the next module is F | unchanged (code motion) | 1,205 lines moved, 73 sites in its own files | 1 |
 | **3** | Derived values declared and module versions: start with the four coin views, the 189 long-lived caches, the 12 lazy initialisers. A save/load lockstep test per module in CI (the third review's harness) | unchanged where caches were correct. A stale cache found is a bug fix and a re-pin, named when found | ~50–100 lines a module | 1 |
 | **4** | A hub module: money (8 files, 3,335 lines, reached by 18 systems), after the wealth branches merge. Its transfer interface as the only writer of coin; the residual test general. Markets next (3 files, 2,022 lines, reached by 16) | unchanged (code motion) | ~3,300 lines moved, ~150 sites | 1, 3 |
 | **5** | Remaining modules, leaves first (known world, persons, disease, sea, technique), then the realm–succession–business cluster last | unchanged (code motion) | ~1,000–3,000 lines each | 1 |
@@ -1212,7 +1214,8 @@ Technique (16), Markets (13), Military (12), Realm (11) and others. They can be 
 they go once a module splits its state into parts that are declared apart.
 
 `deps lags --step S --module M [--kind day|month|year] [--all]` prints where each field behind one lag is written and
-read. To give a lag a word, move its module from `Unread` to a `Lag` line. `deps declare` keeps the word.
+read. To give a lag a word, move its module from `Unread` to a `Lag` line. `deps declare` keeps the word. (Since stage
+2: the lags of a module only are worded `NoField` by `deps declare`, and the owners' tools are in part G.)
 
 **A correction to A.5, item 1 (markets read last year's harvest in the harvest month).**
 
@@ -1230,8 +1233,9 @@ read. To give a lag a word, move its module from `Unread` to a `Lag` line. `deps
 - At run time nothing is written. The three lags it adds (succession, known_world and ai on KnownWorld) are declared
   Unread.
 - This is not a lazy initialiser: every reader passes `create: false` (`KnownWorldViews.cs:337`, `:464`). Splitting
-  the accessor into a finder and a creator would remove the three lags and change no hash. It is on the list for the
-  step before stage 3, with the initialisers.
+  the accessor into a finder and a creator would remove the three lags and change no hash. *Done in stage 2:*
+  `KwFindHolder` reads, `KwHolder` adds. Three false writes went (ai, war_stakes and succession on KnownWorld) and nine
+  lags by `deps check`'s count, two at module grain (ai and known_world on KnownWorld); no hash moved.
 
 ### E.6 Merging a branch across this change
 
@@ -1368,6 +1372,182 @@ ddc5b4b, at 33b045b and at ee79b06.
 
 Speed is the same within noise: 100 years took 139 s on `main` and 138 s here. `deps check` passes. The full suite was
 run with `P1337_SLOW=1`.
+
+## F. How to make a system a module
+
+The climate was the first (stage 2: `sim/Systems/Climate.cs`, `ClimateRecords.cs`, `sim.tests/ClimateModuleTests.cs`).
+The recipe below is what it took; copy it. Every step is code motion: no hash may move, and the last step checks that.
+Never move a module while another branch edits its files (ask the coordinator which are free).
+
+1. **The class.** In the system's own files, replace `public sealed partial class Simulation` by
+   `public sealed partial class <X>Module` with `readonly Simulation sim;` and an `internal` constructor taking it.
+   Keep the file names: the analyser maps a file to its module by the name's prefix (`ClimateRecords.cs` is Climate's).
+   The simulation holds it lazily, in the module's file, so `Simulation.cs` is not touched:
+   `<X>Module? x; public <X>Module <X> => x ??= new <X>Module(this);`.
+2. **What it reads of the rest of the game.** Build; each error is a member of another system the module uses. Answer
+   each with a one-line forwarder in one block at the top of the class, headed "what the <x> reads of the rest of the
+   game" (`double Latitude(int p) => sim.Latitude(p);`, `GameState State => sim.State;`). That block is the module's
+   reads, readable in one place. A `private` member of another system it uses (a private use, A.7) must become
+   `internal`; name it in your report (the climate had one: `TechniqueHarvestSwing`). Writes into other modules are
+   not forwarded: write `sim.Post(...)`, `sim.Record(...)`, `sim.Ledger.Set(...)` at the call, so a reader sees them.
+3. **Names and visibility.** Drop the system's prefix (`ClimateSummer(p)` becomes `Climate.Summer(p)`). `public`: the
+   read interface. `internal`: what the schedule and the forwarders of step 4 call. `private`: the module's own.
+   Its caches stay fields of the module (the analyser counts them as engine, not state, as before).
+4. **Callers.** The module's own files outside `sim/Systems` (its collector, CLI report, UI panel, tests) change to
+   `sim.<X>.Member`. Other systems' files are left alone: their old names stay as one-line forwarders in a small
+   `partial class Simulation` at the end of the module's file, so branches open in those files merge unchanged. A
+   forwarder goes when no branch is open in its callers' files; new code calls the module.
+5. **Steps.** The schedule's lines call the module (`s => s.Climate.Advance()`). Split a step where it mixes a source
+   (state from its own state) with a sink (records that read the rest of the game), as adjacent lines in the same order
+   with `After`, so that nothing moves and each part's access is declared on its own. The climate's month step became
+   `climate_year_ended` (the record of the food year that ended, which reads the harvests), `climate` (the physics: it
+   reads only the day and its own state) and `climate_records`. A lazy start belongs to the first of them only.
+6. **State declared apart.** Where only the records read and write a part of the module's state, declare that part as a
+   module of its own in `Declared.Owners` (written by hand; owners come first in the analyser's `ModuleOf`). The climate's
+   `BadRun`, `FloodRun` and `Effect` are `ClimateRecords`, so the harvest's readers of the climate do not show as readers
+   of the records, and the physics' writes are not tangled with the chronicle's.
+7. **Declarations.** `deps check` and read every difference; `deps lock`; `deps declare`. Then give each new lag its
+   word: `deps lags --unread --module <X>` lists them, `deps word` writes one (E.5, G).
+8. **The lockstep test.** Add `sim.tests/<X>ModuleTests.cs` with `ModuleLockstep.Run(data, seed, days, savePoint, follow,
+   View)`. `View` prints the module's saved state (`ModuleLockstep.Saved`) and every answer of its read interface for
+   every province, exactly (round-trip); save points are the days its steps change its state (the climate: the day before
+   the agricultural turn, its first and second days) and a plain day. Then break a cache key on purpose and see the test
+   fail (the climate's year cache without its year: it failed at the load of 1 August), and put it back.
+9. **No hash moved.** Build `main` beside the branch; validate (generated, Earth, globe) and run with defaults and with
+   every `*_on` mod, both binaries; every state hash equal. Then the slow suite.
+
+**What the boundary is now, and what it is not.** Another system cannot call the module's private members: the compiler
+stops it. The module's reads are one block. But the module can still reach `sim.State` and any public member of the
+simulation, and others can still write `State.Climate`: the analyser and the declarations hold that (C.1, second row),
+not the compiler. An assembly of its own (C.1, third row) is the step after, for a leaf with no cycle back.
+
+### F.1 The climate
+
+| | before | after |
+|---|---|---|
+| files | `Climate.cs`, 1,107 lines, all in `Simulation` | `Climate.cs` 942 (grid, model, module, 7 forwarders), `ClimateRecords.cs` 263 |
+| month steps | `climate` | `climate_year_ended`, `climate`, `climate_records` (same calls, same order) |
+| reads of the rest (block) | scattered | 20 members (map, defines, date, geography, winters, technique's harvest swing, names) |
+| private uses made `internal` | | `TechniqueHarvestSwing` (TechniqueAccess.cs) |
+| call sites changed | | 73 in its own files (collector 6, CLI 5, UI 17, tests 45); none in other systems' files |
+| lags (all, worded, unread) | 1,051 / 180 / 871 | 1,072 / 204 / 868: the record steps' 25 new lags are worded Meant (they read the chronicle's and the realms' state as it stands); the physics now has one module lag left (Game, through the date) |
+
+`climate`, the physics, now declares `Reads: Climate Game`, `Writes: Climate ClimateRecords` (the last only for a
+change of grid, `ClimateModel.Resize`). Before, it read twelve modules. What stage 3 adds to it: the caches
+(`climateCache`, `climateYear`, `climateLocal`, `winterStamp`) declared as derived values, and the lazy start moved to
+the load.
+
+## G. The lags' words, by their owners
+
+871 lags without a word at stage 1's merge are too many for one reader; each system's owner is the right reader of
+the lags its own steps read. Stage 2 makes that cheap.
+
+**Lags of a module only are worded by the generator.** A lag at module grain where the reader reads none of the
+module's fields that a later step writes (it reads one field, a later step writes another) is not a lag of any value.
+`deps declare` lists those under `NoField` instead of `Unread`, measured again at each run: if a later step starts
+writing a field the reader reads, the lag goes back to `Unread`. A word written by hand is never replaced. At stage 2,
+143 of the 1,070 lags are `NoField`.
+
+**The owner's view.** `deps lags --unread --module <M>` prints, for module M as the reader (its steps and handlers):
+
+```
+## month:towns [Urban] reads Core, written later by stray_control, diplomacy: no word yet
+   ProvinceState.Controller
+      read    sim/Systems/UrbanProvision.cs:85 via MonthlyUrban > MonthlyProvision
+      written by stray_control: sim/Simulation.cs:339 via FixStrayControl > SetController
+      written by diplomacy: sim/Simulation.cs:339 via MonthlyDiplomacy > ExpireProposals > ... > SetController
+   deps word month:towns Core meant|unknown|suspect "ProvinceState.Controller: <why>"
+```
+
+`--read R` keeps the lags on module R (alone: every reader of R); `--step S` one step or handler; `--worded` shows the
+lags already worded, with their words; `--brief` one line a lag, every module
+([`unread_lags.md`](architecture_graph/unread_lags.md) is that output). With no option, the counts by the module read
+and by the module reading. Each run takes the analysis, about 30 s.
+
+**Writing the word back.** `deps word <step> <module[,module...]> meant|unknown|suspect "<fields: why>"` moves the lag
+from `Unread` (or `NoField`, or another word) to a `Lag` line with the note; `unread` takes a word back. The step is its
+id (`month:towns`, `event:TieDue`) or its name. `deps word --file words.tsv` takes many, a line each (step, modules,
+word, note, tab-separated; `#` starts a comment). It reads and rewrites `sim/ScheduleAccess.cs` without the analysis:
+3 s for any number of words.
+
+**By hand.** The generated file's head says what is kept: the `Owners` lines and each `Lag` line (module, word, note).
+Everything else is measured and rewritten. To word a lag by hand: delete the module from the step's `Unread` string,
+and add `new("<module>", Meant, "<fields: why>"),` to its `Lags` (adding `Lags: new Lag[] { ... }` as its last argument
+if it has none). `deps declare` and the start-up checks read it the same way.
+
+**The note.** Name the fields and say why the period read is right (Meant), what nobody has said (Unknown), or what
+looks wrong (Suspect), with the line. A Meant note that only says "a level" is fine where the field is a level.
+
+### G.1 The modules nobody owns: Game, Province and Country
+
+The lags on the shared tables' own modules are read by every system, and nobody owns the tables, so I worded them:
+99 lags (11 on Game, 42 on Province, 46 on Country), after `NoField` had taken those of the module only. 98 are
+Meant, 1 is Suspect. The reasons, by field:
+
+- **Province.** `Pops` (the list of groups: later steps add groups at the year's growth, the draw to towns and family
+  moves, and drop tiny ones each month), `SiegeBy` and `SiegeProgress` (lifted by a peace, stray control or a transfer
+  later in the tick), `Holder` (realm_sync keeps the capital in the domain after it moved), `Buildings`, `Constructing`
+  and `ConstructionDone` (a project the AI or a lord begins later starts the next day; the markets' and money's starts
+  place their first buildings once), `Food` and `FoodTrade` (stocks: the harvest, sowing, the towns' provision and the
+  AI's grain purchases change them later in the month; the market's own case is `Markets.cs:1106`), `Stores` (the
+  harvest gathers them into the food, then production sows), `FamineDeaths` (the harvest closes the food year's count;
+  the harvest month's deaths fall in the new year).
+- **Country.** `Ruler`, `Regent`, `Minority`, `Reigns`, `Succession` (a deposition, a coming of age or a contest decided
+  later in the tick counts from the next step: a change of person, not a quantity of the period), `Capital` (a lord's
+  defection moves it later in the day), `Manpower` (a stock: the month's levy, reinforcement, the companies and the AI's
+  recruits draw on it or fill it after), `Stragglers` (written off later by the AI or an assembly).
+- **Game.** `Battles` (armies move first, then battles begin where they meet: a battle of today counts from tomorrow)
+  and `Offers` (an offer stands until diplomacy's monthly sweep of expired ones; events and steps on the 1st find it as
+  on the days before).
+
+**The suspect: `monthly_economy` reads `GameState.Offers`.** `CollectCommitments` (`Commitments.cs:589`) closes a
+mission whose offer is past its expiry and gone from the list. The sweep that removes expired offers is in
+`MonthlyDiplomacy` (`Diplomacy.cs:851`), later on the same 1st. So the collection always finds the expired offer still
+there, and the mission closes at the next month's collection: a month later than its own test (`State.Day > m.Sent +
+OfferExpiryDays`) says. The mission's lapse event (`OnMissionLapses`, scheduled at the expiry) does not close it
+either, since on that day the offer is not yet past the sweep's threshold. A fix is either order (the sweep before the
+collection) or the collection testing the offer's age itself; either moves hashes wherever a peace mission lapses. For
+the owner of commitments.
+
+At stage 2: 1,070 lags; 301 Meant, 1 Unknown, 1 Suspect, 143 NoField, 624 without a word.
+
+## H. Should a step carry its own declaration? (a question, not built)
+
+The owner asked for a design where a step declares the state it locks and the graph is built once at start. Stage 1
+builds the graph once at start (`Plan.Build`), from declarations at module grain in a generated file
+(`sim/ScheduleAccess.cs`). The question is whether each step should instead carry its declaration in code beside it
+(`new("climate", Month, "Climate", s => s.Climate.Advance(), Reads: "Climate Game", Writes: "Climate ClimateRecords")`,
+or an attribute on the method), with the analyser only checking.
+
+**What it would take.** About a day: `Step` and `Handler` get `Reads`, `Writes`, `Lags` (the record already has the
+shape); `Plan` reads them instead of `Declared.Steps`; `deps declare` becomes a check that prints the line to paste
+where the code and the measurement differ (it cannot safely rewrite hand-written code); the 69 entries move into
+`Schedule.cs` (about 350 lines). The start-up checks and `ScheduleTests` are unchanged.
+
+**What it would cost.**
+
+- *Drift lands in shared lines.* A step's measured access changes when anything it calls changes: a chronicle helper
+  that starts reading a new table changes the reads of every step that posts a line (42 of the 67 steps and handlers
+  read the chronicle's module today). Today the
+  generator rewrites the file and a merge resolves by regenerating (E.6). With declarations in `Schedule.cs`, every such
+  change edits lines of other owners' steps in the one file every branch touches, by hand.
+- *The analyser's over-approximations become hand-written.* `KwHolder` (E.5) made three false writes; a check-only
+  analyser makes the step's author declare them, or argue with the tool.
+- *A modder cannot add a step today.* Mods are data (README, Modding); a new step is C# in the repository and goes
+  through the analyser anyway. The case where a step must declare itself without the analyser is a code mod, which does
+  not exist.
+
+**What it would give.** The declaration next to the code in review (the generated file's diff gives the same, one file
+away); and a way for code that the analyser does not see (a future code mod) to say what it touches.
+
+**Recommendation: not now.** Keep the measured declaration generated; keep by hand only what the tool cannot know (the
+lags' words, the owners), as now. Two steps get most of the locality at little cost, when wanted:
+
+1. Split the generated file by module (`sim/Declared/<Module>.cs`, a partial class each), so each owner's words sit in
+   a file of their own and a merge conflicts only where two branches word the same module.
+2. When code mods come: an optional `Declares:` on a `Step`, used where the analyser has not measured the step (a mod's),
+   and checked against the measurement where it has. The plan already refuses a schedule whose lags and writers are
+   undeclared, so a mod's step that declares wrongly fails at start, not in a long run.
 
 ## Decisions for the owner
 

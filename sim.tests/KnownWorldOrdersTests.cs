@@ -61,7 +61,7 @@ public class KnownWorldOrdersTests : IClassFixture<WorldFixture>
         Assert.Contains("a report is needed to declare war on them", s.CannotDeclareWar(c, x));
 
         // A report of its seat, two years old: the refusal says so, with who brought it, and what is needed.
-        int h = s.KwHolder(KnownHolderKind.Court, c, true);
+        int h = s.KwHolder(KnownHolderKind.Court, c);
         int seatUnit = s.KnownUnits.UnitOf[s.State.Countries[x].Capital];
         s.Learn(h, KnownEntry.Make(seatUnit, KnownGrade.Report, s.KnownMonth - 24, 0));
         Assert.Equal(KnownGrade.Report, s.KnowsRealm(c, x));

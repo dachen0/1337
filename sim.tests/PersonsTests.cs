@@ -18,7 +18,7 @@ public class PersonsTests
     static void Days(Simulation sim, int n) { for (int i = 0; i < n; i++) sim.Tick(); }
 
     /// <summary>Persons off (a rules file merged last).</summary>
-    public const string Off = "{ \"enabled\": false, \"ties_enabled\": false }";
+    public const string Off = "{ \"enabled\": false, \"person_ties_enabled\": false }";
 
     GameData? off;
     GameData DataOff => off ??= GameData.Load(WithPersons(w.Source, Off));

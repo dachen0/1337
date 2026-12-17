@@ -14,7 +14,13 @@ public sealed class PersonsRules
 {
     /// <summary>Persons on: careers are recorded and knowledge computed (stage 0). Nothing reads them yet.</summary>
     public bool Enabled;
-    /// <summary>Ties formed, kept and inherited (stage 1; needs <see cref="Enabled"/>). Nothing reads them yet.</summary>
+    /// <summary>
+    /// Ties between persons formed, kept and inherited (stage 1; needs <see cref="Enabled"/>). Nothing reads them yet.
+    /// Key <c>person_ties_enabled</c>, so that it cannot be taken for the realm's ties of homage and tribute
+    /// (<c>realm_ties_enabled</c>, common/defines); the old key <c>ties_enabled</c> is still read from a file that sets
+    /// it (<see cref="PersonsData.OldKeys"/>), for one version.
+    /// </summary>
+    [JsonPropertyName("person_ties_enabled")]
     public bool TiesEnabled;
     public AptitudeRules Aptitude = new();
     /// <summary>Per field id (war, law, accounts, letters).</summary>
@@ -134,6 +140,13 @@ public sealed class TieRules
 
 public static class PersonsData
 {
+    /// <summary>
+    /// Keys renamed, read under their old name from a file that has not changed yet (a mod written before), for one
+    /// version: <c>ties_enabled</c> became <c>person_ties_enabled</c> (architecture stage 2). A file that sets both: the
+    /// new key wins. Remove the entry at save format 19.
+    /// </summary>
+    public static readonly Dictionary<string, string> OldKeys = new() { ["ties_enabled"] = "person_ties_enabled" };
+
     public static PersonsRules LoadRules(IDataSource src, List<string> errors)
     {
         var merged = new JsonObject();
@@ -146,7 +159,11 @@ public static class PersonsData
                     errors.Add($"{src.Origin(file)}: expected a JSON object");
                     continue;
                 }
-                foreach (var kv in obj) merged[kv.Key] = kv.Value?.DeepClone();
+                foreach (var kv in obj)
+                {
+                    string key = OldKeys.TryGetValue(kv.Key, out var now) && !obj.ContainsKey(now) ? now : kv.Key;
+                    if (key != kv.Key || !OldKeys.ContainsKey(kv.Key)) merged[key] = kv.Value?.DeepClone();
+                }
             }
             catch (JsonException e) { errors.Add($"{src.Origin(file)}: {e.Message}"); }
         }
@@ -228,6 +245,6 @@ public static class PersonsData
         if (t2.Cap < 4 || t2.CapGreat < t2.Cap) errors.Add($"{at}: ties need cap ≥ 4 and cap_great ≥ cap");
         if (t2.BattleMax < 2) errors.Add($"{at}: ties.battle_max must be at least 2");
         if (!(t2.EnmityHalfLife > 0) || t2.InheritedYears < 0) errors.Add($"{at}: ties need enmity_half_life > 0 and inherited_years ≥ 0");
-        if (r.TiesEnabled && !r.Enabled) errors.Add($"{at}: ties_enabled needs enabled");
+        if (r.TiesEnabled && !r.Enabled) errors.Add($"{at}: person_ties_enabled needs enabled");
     }
 }

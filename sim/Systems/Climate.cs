@@ -1,4 +1,5 @@
 using Sim.Data;
+using Sim.Map;
 using Sim.State;
 
 namespace Sim;
@@ -324,9 +325,49 @@ public static class ClimateModel
 /// of moisture where rain is scant (drought) or where cool summers are wet (rot); an irrigated valley follows the
 /// flood at its river's source.</para>
 /// </summary>
-public sealed partial class Simulation
+/// <para>A module (docs/design/architecture.md, F): the climate's state is <see cref="ClimateState"/> (saved as
+/// <see cref="GameState.Climate"/>), written only here. Its steps are <see cref="EndOfYear"/>, <see cref="Advance"/> and
+/// <see cref="Records"/> (sim/Schedule.cs); <see cref="Advance"/> is the physics, which reads nothing but the climate's
+/// own state and the map, and the two others are its records, a sink (ClimateRecords.cs). Other modules read it through
+/// the public members below (<c>sim.Climate.Summer(p)</c>); what it reads of them is the block "what the climate reads"
+/// at the top. Its derived values (the grid, this year's per-province values, the local share, the winter's) are not
+/// saved: each is rebuilt from the saved state on first use after a load, which ClimateModuleTests checks in lockstep.</para>
+/// </summary>
+public sealed partial class ClimateModule
 {
-    public bool ClimateOn => D.ClimateEnabled;
+    readonly Simulation sim;
+
+    internal ClimateModule(Simulation sim) { this.sim = sim; }
+
+    // ------------------------------------------------------------------ what the climate reads of the rest of the game
+    // The shared tables and the members of other modules it calls, in one place (the records' writes to the chronicle and
+    // the ledger go through sim. where they are made).
+
+    GameState State => sim.State;
+    Defines D => sim.D;
+    MapData Map => sim.Map;
+    Date Date => sim.Date;
+    double Latitude(int p) => sim.Latitude(p);
+    ProvinceGeo? Geo(int p) => sim.Geo(p);
+    bool HarvestClimate => sim.HarvestClimate;
+    bool Irrigated(int p) => sim.Irrigated(p);
+    int FloodSource(int p) => sim.FloodSource(p);
+    bool AgriculturalYearTurns(int month) => sim.AgriculturalYearTurns(month);
+    double WinterSeverity(int p, int month, double extra) => sim.WinterSeverity(p, month, extra);
+    int WinterMonths(int p) => sim.WinterMonths(p);
+    double GrowingSeasonDays(int p) => sim.GrowingSeasonDays(p);
+    double Coldness(int p) => sim.Coldness(p);
+    double YieldVariability(int p) => sim.YieldVariability(p);
+    double TechniqueHarvestSwing(int p, Breakdown? b) => sim.TechniqueHarvestSwing(p, b);
+    double TotalPop(int p) => sim.TotalPop(p);
+    string ProvinceName(int p) => sim.ProvinceName(p);
+    string CountryName(int c) => sim.CountryName(c);
+    static string Ordinal(int n) => Simulation.Ordinal(n);
+
+    // ------------------------------------------------------------------ the module's own
+
+    /// <summary>The climate over time is on (climate_enabled).</summary>
+    public bool On => D.ClimateEnabled;
 
     /// <summary>The climate grid and per-province constants (not saved; built once from the map and defines).</summary>
     sealed class ClimateCache
@@ -427,37 +468,64 @@ public sealed partial class Simulation
         return (bt, bm, D.ClimateMonsoonWeight * monsoonness);
     }
 
-    // ------------------------------------------------------------------ the year
+    // ------------------------------------------------------------------ start and steps
 
     /// <summary>
     /// A new game: the climate's own stream is seeded from the game's (without drawing from it, so the game's own
     /// stream runs as it would without the climate), and its long-run state drawn.
     /// </summary>
-    void InitClimate()
+    internal void Start()
     {
-        if (!ClimateOn) return;
+        if (!On) return;
         State.Climate = ClimateModel.Init(ClimateSeed(), Cc().Grid, D);
-        ClimateRegionEffects();
+        RegionEffects();
     }
 
     ulong ClimateSeed() => new Rng(State.Rng.State ^ 0xC11A7E0FC11A7E0FUL).NextU64();
 
-    /// <summary>Monthly: in harvest_month (before the harvest rolls its weather) the climate takes its yearly step; in midwinter great frosts are recorded.</summary>
-    void MonthlyClimate()
+    /// <summary>
+    /// A game begun with the climate off, now on: the climate starts at its first step of a month, climate_year_ended,
+    /// whatever the month (a lazy start, for stage 3 to move to the load).
+    /// </summary>
+    void EnsureStarted()
     {
-        if (!ClimateOn) return;
-        if (State.Climate == null)
-        {
-            // A game begun with the climate off: it starts now.
-            State.Climate = ClimateModel.Init(ClimateSeed(), Cc().Grid, D);
-            ClimateRegionEffects();
-        }
+        if (State.Climate != null) return;
+        State.Climate = ClimateModel.Init(ClimateSeed(), Cc().Grid, D);
+        RegionEffects();
+    }
+
+    /// <summary>
+    /// Step climate_year_ended (monthly, a record): in harvest_month, before the climate's step, the food year just ended:
+    /// each region's harvest, its runs of failed harvests, and the chronicle's record of them (ClimateRecords.cs).
+    /// </summary>
+    internal void EndOfYear()
+    {
+        if (!On) return;
+        EnsureStarted();
+        if (AgriculturalYearTurns(Date.Month)) YearEnded();
+    }
+
+    /// <summary>
+    /// Step climate (monthly, the physics): in harvest_month, before the harvest rolls its weather, the climate takes its
+    /// yearly step (<see cref="ClimateModel.Step"/>). It reads only its own state, the map and the defines.
+    /// </summary>
+    internal void Advance()
+    {
+        if (!On || State.Climate == null) return;
+        if (AgriculturalYearTurns(Date.Month)) ClimateModel.Step(State.Climate, Cc().Grid, D);
+    }
+
+    /// <summary>
+    /// Step climate_records (monthly, a record): in harvest_month, after the step, the new year's regions, floods and
+    /// dust veil, and the ledger; in midwinter, great frosts (ClimateRecords.cs).
+    /// </summary>
+    internal void Records()
+    {
+        if (!On || State.Climate == null) return;
         int month = Date.Month;
         if (AgriculturalYearTurns(month))
         {
-            ClimateYearEnded();
-            ClimateModel.Step(State.Climate, Cc().Grid, D);
-            ClimateYearBegun();
+            YearBegun();
             ClimateLedger();
         }
         if (month == 1) RecordFrosts(north: true);
@@ -478,10 +546,10 @@ public sealed partial class Simulation
     }
 
     /// <summary>The climate grid (null with the climate off): for statistics and the map.</summary>
-    public ClimateGrid? ClimateGridInfo => ClimateOn ? Cc().Grid : null;
+    public ClimateGrid? Grid => On ? Cc().Grid : null;
 
     /// <summary>The node whose region a province belongs to (the nearest), or -1.</summary>
-    public int ClimateNodeOf(int p) => ClimateOn ? Cc().Near[p] : -1;
+    public int NodeOf(int p) => On ? Cc().Near[p] : -1;
 
     /// <summary>This year's values per province, computed once a year (or after a load) from the climate state.</summary>
     sealed class ClimateYear
@@ -496,7 +564,7 @@ public sealed partial class Simulation
     ClimateYear climateYear = new();
 
     /// <summary>Forget this year's per-province values (after the climate state was changed other than by its yearly step).</summary>
-    public void ClimateChanged() => climateYear = new ClimateYear();
+    public void Changed() => climateYear = new ClimateYear();
 
     ClimateYear Yr()
     {
@@ -539,50 +607,50 @@ public sealed partial class Simulation
         return climateYear = y;
     }
 
-    bool HasClimate => ClimateOn && State.Climate != null;
+    bool HasClimate => On && State.Climate != null;
 
     /// <summary>
     /// This year's cooling from dust veils at the province, °C (negative: colder), against the long-run mean of all
     /// eruptions (so the normals hold on average; a year with no veil is a shade warmer than normal).
     /// </summary>
-    public double ClimateVeil(int p) => HasClimate ? Yr().Veil[p] : 0;
+    public double Veil(int p) => HasClimate ? Yr().Veil[p] : 0;
 
     /// <summary>This year's growing-season (summer) temperature against normal, °C: the region's year, the decade, the century's wander and the dust veils.</summary>
-    public double ClimateSummer(int p) => HasClimate ? Yr().Summer[p] : 0;
+    public double Summer(int p) => HasClimate ? Yr().Summer[p] : 0;
 
     /// <summary>This year's winter temperature against normal, °C.</summary>
-    public double ClimateWinterTemp(int p) => HasClimate ? Yr().Winter[p] : 0;
+    public double WinterTemp(int p) => HasClimate ? Yr().Winter[p] : 0;
 
     /// <summary>The slow part of the temperature, °C: this decade's regional anomaly and the century's wander (a cold decade is negative).</summary>
-    public double ClimateDecadeTemp(int p) => HasClimate ? Yr().Decade[p] : 0;
+    public double DecadeTemp(int p) => HasClimate ? Yr().Decade[p] : 0;
 
     /// <summary>The world's monsoon index this year (SDs; negative: weak rains), with the eruptions' weakening.</summary>
-    public double ClimateMonsoon() => HasClimate ? Yr().Monsoon : 0;
+    public double Monsoon() => HasClimate ? Yr().Monsoon : 0;
 
     /// <summary>This year's moisture of the growing season, SDs of its rain (positive: wet); in summer-rain lands partly the monsoon.</summary>
-    public double ClimateWetness(int p) => HasClimate ? Yr().Wet[p] : 0;
+    public double Wetness(int p) => HasClimate ? Yr().Wet[p] : 0;
 
     /// <summary>For an irrigated valley: its flood this year, SDs (the moisture at the river's source); NaN elsewhere.</summary>
     public double FloodIndex(int p)
     {
-        if (!ClimateOn || State.Climate == null) return double.NaN;
+        if (!On || State.Climate == null) return double.NaN;
         int src = Cc().Flood[p];
-        return src < 0 ? double.NaN : ClimateWetness(src);
+        return src < 0 ? double.NaN : Wetness(src);
     }
 
     /// <summary>The flood that waters this irrigated valley failed this year.</summary>
     public bool FloodFailed(int p) => FloodIndex(p) <= D.ClimateFloodFail;
 
     /// <summary>The distinct flood sources of irrigated valleys (provinces), ascending.</summary>
-    public IReadOnlyList<int> FloodSourceList => ClimateOn ? Cc().FloodSources : Array.Empty<int>();
+    public IReadOnlyList<int> FloodSources => On ? Cc().FloodSources : Array.Empty<int>();
 
     /// <summary>The change of yield this year's climate gives the province (0.1 = a tenth more than a normal year).</summary>
-    public double ClimateYieldChange(int p) => HasClimate ? Yr().Yield[p] : 0;
+    public double YieldChange(int p) => HasClimate ? Yr().Yield[p] : 0;
 
     /// <summary>Yield change per °C of summer and per SD of moisture (or of flood) here, for tooltips and tests.</summary>
-    public (double PerDegree, double PerWet, bool Flood) ClimateSensitivityOf(int p)
+    public (double PerDegree, double PerWet, bool Flood) SensitivityOf(int p)
     {
-        if (!ClimateOn || Map.Provinces[p].Sea) return (0, 0, false);
+        if (!On || Map.Provinces[p].Sea) return (0, 0, false);
         var c = Cc();
         return c.Flood[p] >= 0 ? (0, D.ClimateYieldFlood, true) : (c.BetaT[p], c.BetaM[p], false);
     }
@@ -591,21 +659,21 @@ public sealed partial class Simulation
     /// For the harvest (YieldFactor): this year's weather in standard deviations, the province's own (local) draw
     /// scaled down by as much variance as the climate adds, plus the climate's change of yield over the swing.
     /// </summary>
-    double ClimateWeather(int p, double local, double sigma)
+    internal double Weather(int p, double local, double sigma)
     {
         if (State.Climate == null || Map.Provinces[p].Sea) return local;
-        return ClimateLocalShare(p) * local + ClimateYieldChange(p) / Math.Max(0.02, sigma);
+        return LocalShare(p) * local + YieldChange(p) / Math.Max(0.02, sigma);
     }
 
     /// <summary>Multiplier on the province's local weather (≤ 1): what is left of its variance once the climate's is counted.</summary>
-    public double ClimateLocalShare(int p)
+    public double LocalShare(int p)
     {
-        if (!ClimateOn) return 1;
+        if (!On) return 1;
         var loc = climateLocal;
         if (loc.Length != Map.Count)
         {
             loc = new double[Map.Count];
-            for (int q = 0; q < loc.Length; q++) loc[q] = Map.Provinces[q].Sea ? 1 : LocalShare(q);
+            for (int q = 0; q < loc.Length; q++) loc[q] = Map.Provinces[q].Sea ? 1 : ComputeLocalShare(q);
             climateLocal = loc;
             climateLocalSwing = new double[Map.Count];
             for (int q = 0; q < loc.Length; q++) climateLocalSwing[q] = Map.Provinces[q].Sea ? 1 : TechniqueHarvestSwing(q, null);
@@ -614,13 +682,13 @@ public sealed partial class Simulation
         if (!Map.Provinces[p].Sea && TechniqueHarvestSwing(p, null) is var s && s != climateLocalSwing[p])
         {
             climateLocalSwing[p] = s;
-            loc[p] = LocalShare(p);
+            loc[p] = ComputeLocalShare(p);
         }
         return loc[p];
     }
 
     /// <summary>The long-run variance of the climate's change of yield at a province (analytically, from the defines).</summary>
-    public double ClimateYieldVariance(int p)
+    public double YieldVariance(int p)
     {
         var c = Cc();
         double amp = c.Amp[p], m = c.Monsoon[p];
@@ -633,10 +701,10 @@ public sealed partial class Simulation
         return bt * bt * varT + bm * bm + 2 * bt * bm * covTM;
     }
 
-    double LocalShare(int p)
+    double ComputeLocalShare(int p)
     {
         double sigma = Math.Max(0.02, YieldVariability(p));
-        double share = 1 - D.ClimateWeatherRescale * ClimateYieldVariance(p) / (sigma * sigma);
+        double share = 1 - D.ClimateWeatherRescale * YieldVariance(p) / (sigma * sigma);
         return Math.Sqrt(Math.Max(D.ClimateWeatherMinShare, share));
     }
 
@@ -658,16 +726,16 @@ public sealed partial class Simulation
     /// </summary>
     public (double Temp, double Wet) SeasonAnomaly(int p, int month)
     {
-        if (!ClimateOn || State.Climate == null) return (0, 0);
+        if (!On || State.Climate == null) return (0, 0);
         double w = WinterWeight(p, month);
-        return (w * ClimateWinterTemp(p) + (1 - w) * ClimateSummer(p), ClimateWetness(p));
+        return (w * WinterTemp(p) + (1 - w) * Summer(p), Wetness(p));
     }
 
     /// <summary>
     /// For campaigning (SeasonWinter): this month's winter severity with this year's anomaly, from the month's normal
     /// temperature shifted by it, plus <paramref name="high"/> (high ground). Cached per province and month.
     /// </summary>
-    double ClimateSeasonWinter(int p, double high)
+    internal double SeasonWinter(int p, double high)
     {
         var s = State.Climate;
         int month = Date.Month;
@@ -685,7 +753,7 @@ public sealed partial class Simulation
     /// <summary>Months this year too hard to campaign in (winter severity ≥ 0.35), with this year's anomaly.</summary>
     public int WinterMonthsThisYear(int p)
     {
-        if (!ClimateOn || State.Climate == null) return WinterMonths(p);
+        if (!On || State.Climate == null) return WinterMonths(p);
         int n = 0;
         for (int m = 1; m <= 12; m++)
             if (WinterSeverity(p, m, -SeasonAnomaly(p, m).Temp / Math.Max(1, D.GeoWinterSpanC)) >= 0.35) n++;
@@ -697,8 +765,8 @@ public sealed partial class Simulation
     {
         double normal = GrowingSeasonDays(p);
         var g = Geo(p);
-        if (!ClimateOn || State.Climate == null || g == null) return normal;
-        return Math.Clamp(normal + DaysAbove5(g.Temp + ClimateSummer(p), g.TempRange) - DaysAbove5(g.Temp, g.TempRange), 0, 365);
+        if (!On || State.Climate == null || g == null) return normal;
+        return Math.Clamp(normal + DaysAbove5(g.Temp + Summer(p), g.TempRange) - DaysAbove5(g.Temp, g.TempRange), 0, 365);
     }
 
     static double DaysAbove5(double mean, double range)
@@ -715,7 +783,7 @@ public sealed partial class Simulation
     /// </summary>
     public double Storminess(int seaZone, int month)
     {
-        if (!ClimateOn || State.Climate == null) return 1;
+        if (!On || State.Climate == null) return 1;
         double w = WinterWeight(seaZone, month);
         double band = Interp(State.Climate.Wet, seaZone, wet: true);
         return Math.Clamp(Math.Exp(0.25 * (0.5 + 0.5 * w) * band), 0.6, 1.6);
@@ -730,21 +798,21 @@ public sealed partial class Simulation
     /// This year's weather here in a few words, as the cause of the harvest: "A cold, wet summer across the region,
     /// the third bad year running; a dust veil from a great eruption last year". Null with the climate off.
     /// </summary>
-    public string? ClimateCause(int p)
+    public string? Cause(int p)
     {
-        if (!ClimateOn || State.Climate == null || Map.Provinces[p].Sea) return null;
+        if (!On || State.Climate == null || Map.Provinces[p].Sea) return null;
         var c = Cc();
         var s = State.Climate;
-        double dy = ClimateYieldChange(p);
+        double dy = YieldChange(p);
         string what;
         if (c.Flood[p] >= 0)
         {
-            double f = ClimateWetness(c.Flood[p]);
+            double f = Wetness(c.Flood[p]);
             what = f <= D.ClimateFloodFail ? "the flood failed" : f < -0.3 ? "a low flood" : f >= 1 ? "a high flood" : "an ordinary flood";
         }
         else
         {
-            double t = ClimateSummer(p), m = ClimateWetness(p);
+            double t = Summer(p), m = Wetness(p);
             double tPart = c.BetaT[p] * t, mPart = c.BetaM[p] * m;
             var words = new List<string>();
             if (Math.Abs(dy) < 0.02) what = "an ordinary year";
@@ -784,7 +852,7 @@ public sealed partial class Simulation
         string text = what + where;
         if (dy < 0 && near < s.BadRun.Length && s.BadRun[near] >= 1)
             text += s.BadRun[near] == 1 ? ", after a failed harvest" : $", after {Annals.Words(s.BadRun[near])} failed harvests";
-        double veil = ClimateVeil(p);
+        double veil = Veil(p);
         if (veil <= -0.25)
         {
             int age = s.Eruptions.Count > 0 ? s.Years - s.Eruptions.OrderByDescending(e => e.Size).First().Year : 0;
@@ -794,295 +862,43 @@ public sealed partial class Simulation
     }
 
     /// <summary>Notes for the harvest's yield breakdown: the cause in a few words and the climate's part of the weather.</summary>
-    void ClimateNotes(int p, Breakdown b)
+    internal void YieldNotes(int p, Breakdown b)
     {
-        var cause = ClimateCause(p);
+        var cause = Cause(p);
         if (cause == null) return;
-        double dy = ClimateYieldChange(p);
+        double dy = YieldChange(p);
         b.Note($"Climate: {char.ToLowerInvariant(cause[0])}{cause[1..]} ({Breakdown.SignedPct(dy)} of a normal yield)");
         var cb = new Breakdown();
-        ClimateBreakdown(p, cb);
+        YieldBreakdown(p, cb);
         foreach (var l in cb.Lines) b.Note("  " + l.Label + (l.Kind == Breakdown.Kind.Add ? $": {Breakdown.SignedPct(l.Value)}" : ""));
-        double share = ClimateLocalShare(p);
+        double share = LocalShare(p);
         if (share < 0.999) b.Note($"  The local weather counts {Breakdown.Num(share * 100, 0)}% (the region's year carries the rest of the swing)");
     }
 
     /// <summary>The climate's part of this year's harvest, line by line, for tooltips.</summary>
-    public void ClimateBreakdown(int p, Breakdown b)
+    public void YieldBreakdown(int p, Breakdown b)
     {
-        if (!ClimateOn || State.Climate == null || Map.Provinces[p].Sea) return;
+        if (!On || State.Climate == null || Map.Provinces[p].Sea) return;
         var c = Cc();
         if (c.Flood[p] >= 0)
         {
             int src = c.Flood[p];
-            double f = ClimateWetness(src);
+            double f = Wetness(src);
             b.Add($"Flood from {ProvinceName(src)}: {Breakdown.Signed(f, 1)} SD" + (f <= D.ClimateFloodFail ? " (failed)" : ""), D.ClimateYieldFlood * f);
             return;
         }
-        double t = ClimateSummer(p), veil = ClimateVeil(p), m = ClimateWetness(p);
+        double t = Summer(p), veil = Veil(p), m = Wetness(p);
         b.Add($"Summer {Breakdown.Signed(t, 1)} °C against normal" + (Math.Abs(veil) >= 0.05 ? $" (dust veil {Breakdown.Signed(veil, 1)} °C)" : "") +
               $", × {Breakdown.Num(c.BetaT[p] * 100, 0)}% a degree", c.BetaT[p] * t);
         string why = c.BetaM[p] > 0 ? "rain-fed: drought hurts" : c.BetaM[p] < 0 ? "cool and wet: rain spoils the grain" : "neither too dry nor too wet";
         b.Add($"Rain {Breakdown.Signed(m, 1)} SD ({why}), × {Breakdown.Signed(c.BetaM[p] * 100, 0)}% an SD", c.BetaM[p] * m);
-        if (c.Monsoon[p] > 0.05) b.Note($"Summer rains: {Breakdown.Num(c.Monsoon[p] * 100, 0)}% from the monsoon ({Breakdown.Signed(ClimateMonsoon(), 1)} SD this year)");
+        if (c.Monsoon[p] > 0.05) b.Note($"Summer rains: {Breakdown.Num(c.Monsoon[p] * 100, 0)}% from the monsoon ({Breakdown.Signed(Monsoon(), 1)} SD this year)");
     }
-
-    // ------------------------------------------------------------------ regions, runs and the record
-
-    /// <summary>Each node's mean change of yield this year (provinces nearest it), for the words "across the region".</summary>
-    void ClimateRegionEffects()
-    {
-        var s = State.Climate!;
-        var c = Cc();
-        int nn = c.Grid.Count;
-        var sum = new double[nn];
-        var cnt = new int[nn];
-        for (int p = 0; p < Map.Count; p++)
-        {
-            if (Map.Provinces[p].Sea || State.Provinces[p].Pops.Count == 0) continue;
-            sum[c.Near[p]] += ClimateYieldChange(p);
-            cnt[c.Near[p]]++;
-        }
-        if (s.Effect.Length != nn) s.Effect = new double[nn];
-        if (s.BadRun.Length != nn) s.BadRun = new int[nn];
-        for (int n = 0; n < nn; n++) s.Effect[n] = cnt[n] > 0 ? sum[n] / cnt[n] : 0;
-    }
-
-    /// <summary>
-    /// The food year just ended (before the climate's step, when every province has gathered the harvest of the year
-    /// that began last harvest_month): each region's harvest, runs of failed harvests, and the record of them.
-    /// </summary>
-    void ClimateYearEnded()
-    {
-        var s = State.Climate!;
-        var c = Cc();
-        int nn = c.Grid.Count;
-        if (s.BadRun.Length != nn) s.BadRun = new int[nn];
-        var got = new double[nn];
-        var normal = new double[nn];
-        var cnt = new int[nn];
-        for (int p = 0; p < Map.Count; p++)
-        {
-            var ps = State.Provinces[p];
-            if (Map.Provinces[p].Sea || ps.Pops.Count == 0 || ps.NormalHarvest <= 0) continue;
-            got[c.Near[p]] += ps.Harvested;
-            normal[c.Near[p]] += ps.NormalHarvest;
-            cnt[c.Near[p]]++;
-        }
-        for (int n = 0; n < nn; n++)
-            s.BadRun[n] = cnt[n] >= 3 && got[n] <= D.ClimateFailedYield * normal[n] ? s.BadRun[n] + 1 : 0;
-        RecordRuns(cnt);
-    }
-
-    /// <summary>The new climate year: floods at the rivers' sources, and a new dust veil.</summary>
-    void ClimateYearBegun()
-    {
-        var s = State.Climate!;
-        var c = Cc();
-        ClimateRegionEffects();
-        if (s.FloodRun.Length != c.FloodSources.Length) s.FloodRun = new int[c.FloodSources.Length];
-        for (int i = 0; i < c.FloodSources.Length; i++)
-            s.FloodRun[i] = ClimateWetness(c.FloodSources[i]) <= D.ClimateFloodFail ? s.FloodRun[i] + 1 : 0;
-        RecordVeil();
-        RecordFloods();
-    }
-
-    /// <summary>The countries with most of these provinces, for a line of the chronicle: "England, France and Flanders".</summary>
-    (string Text, int[] Countries) Lands(IEnumerable<int> provinces, int max = 3)
-    {
-        var count = new SortedDictionary<int, int>();
-        foreach (int p in provinces)
-        {
-            int o = State.Provinces[p].Owner;
-            if (o < 0) continue;
-            count[o] = count.GetValueOrDefault(o) + 1;
-        }
-        var top = count.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key).Select(kv => kv.Key).ToArray();
-        var names = top.Take(max).Select(CountryName).ToList();
-        string text = names.Count == 0 ? "many lands" : names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
-        if (top.Length > max) text += $" and {top.Length - max} other land{(top.Length - max > 1 ? "s" : "")}";
-        return (text, top);
-    }
-
-    /// <summary>A chronicle entry about the weather: a message for the player when their realm is among the lands, else a record.</summary>
-    void ClimateRecord(byte importance, string text, int[] countries, int[] provinces)
-    {
-        int player = State.PlayerCountry;
-        if (player >= 0 && countries.Contains(player))
-        {
-            Post(importance >= Importance.Major ? MessageKind.Major : MessageKind.Bad, text, countries);
-            ChronicleTag("climate", importance, provinces);
-        }
-        else Record("climate", importance, text, countries, provinces, tone: -1);
-    }
-
-    /// <summary>A new eruption's dust veil, as people saw it: a dry fog and a summer without warmth (nobody knew of the volcano).</summary>
-    void RecordVeil()
-    {
-        var s = State.Climate!;
-        double cool = 0;
-        foreach (var e in s.Eruptions)
-            if (e.Year == s.Years) cool = Math.Max(cool, ClimateModel.Cooling(e.Size, D));
-        if (cool < D.ClimateVeilNotable) return;
-        var hit = new List<int>();
-        for (int p = 0; p < Map.Count; p++)
-            if (!Map.Provinces[p].Sea && State.Provinces[p].Owner >= 0 && ClimateVeil(p) <= -0.3 && ClimateYieldChange(p) < -0.03) hit.Add(p);
-        if (hit.Count == 0) return;
-        var (lands, countries) = Lands(hit);
-        bool great = cool >= D.ClimateVeilMajor;
-        // The greatest (Samalas-sized, a few in a millennium) are remembered for ever.
-        byte importance = cool >= 1.5 * D.ClimateVeilMajor ? Importance.Great : great ? Importance.Major : Importance.Notable;
-        string text = great
-            ? $"A dry fog hung over the world and the sun gave no warmth; snow fell in summer, and the corn did not ripen in {lands}."
-            : $"A dry fog dimmed the sun all summer, and the summer was cold; the harvest was poor in {lands}.";
-        ClimateRecord(importance, text, countries, hit.Take(8).ToArray());
-    }
-
-    /// <summary>Runs of bad years across a region: neighbouring nodes in their second (or later) bad year, recorded as one.</summary>
-    void RecordRuns(int[] cnt)
-    {
-        var s = State.Climate!;
-        var g = Cc().Grid;
-        int nn = g.Count;
-        var seen = new bool[nn];
-        var queue = new Queue<int>();
-        for (int start = 0; start < nn; start++)
-        {
-            if (seen[start] || s.BadRun[start] < 2 || cnt[start] == 0) continue;
-            var cluster = new List<int>();
-            seen[start] = true;
-            queue.Enqueue(start);
-            while (queue.Count > 0)
-            {
-                int n = queue.Dequeue();
-                cluster.Add(n);
-                int ni = n % g.Nx, nj = n / g.Nx;
-                foreach (var (di, dj) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-                {
-                    int i = ni + di, j = nj + dj;
-                    if (i < 0 || j < 0 || i >= g.Nx || j >= g.Ny) continue;
-                    int q = j * g.Nx + i;
-                    if (seen[q] || s.BadRun[q] < 2 || cnt[q] == 0) continue;
-                    seen[q] = true;
-                    queue.Enqueue(q);
-                }
-            }
-            int lands = cluster.Sum(n => cnt[n]);
-            if (lands < 12) continue; // a few provinces are not a region
-            int run = cluster.Max(n => s.BadRun[n]);
-            var inCluster = new bool[nn];
-            foreach (int n in cluster) inCluster[n] = true;
-            var provinces = new List<int>();
-            double tSum = 0, mSum = 0, tPart = 0, mPart = 0;
-            var c = Cc();
-            for (int p = 0; p < Map.Count; p++)
-            {
-                if (Map.Provinces[p].Sea || State.Provinces[p].Pops.Count == 0 || !inCluster[c.Near[p]]) continue;
-                provinces.Add(p);
-                double t = ClimateSummer(p), m = c.Flood[p] >= 0 ? ClimateWetness(c.Flood[p]) : ClimateWetness(p);
-                tSum += t; mSum += m;
-                if (c.Flood[p] >= 0) mPart += ClimateYieldChange(p);
-                else { tPart += c.BetaT[p] * t; mPart += c.BetaM[p] * m; }
-            }
-            if (provinces.Count == 0) continue;
-            int k = provinces.Count;
-            tPart /= k; mPart /= k; mSum /= k; tSum /= k;
-            var (names, countries) = Lands(provinces);
-            string nth = OrdinalWord(run);
-            // The year's weather as people saw it: the larger of the climate's two parts, if it did much harm.
-            string text = Math.Min(tPart, mPart) > -0.03
-                ? $"The harvest failed again across {names}, the {nth} year running."
-                : mPart < tPart && mSum < 0
-                    ? $"Drought, and the {nth} failed harvest running: the fields of {names} burned, and the wells ran low."
-                    : mPart < tPart
-                        ? $"Rain and cold again: the corn rotted in the fields across {names}, the {nth} failed harvest running."
-                        : $"Another summer without warmth: the corn did not ripen across {names}, the {nth} failed harvest running.";
-            byte importance = run >= 3 ? Importance.Major : cluster.Count >= 2 ? Importance.Notable : Importance.Minor;
-            ClimateRecord(importance, text, countries, provinces.Take(8).ToArray());
-        }
-    }
-
-    /// <summary>Floods that failed this year, by river (the irrigated valleys fed from one source).</summary>
-    void RecordFloods()
-    {
-        var s = State.Climate!;
-        var c = Cc();
-        for (int i = 0; i < c.FloodSources.Length; i++)
-        {
-            if (s.FloodRun[i] < 1) continue;
-            var lands = c.FloodLands[i].Where(p => State.Provinces[p].Pops.Count > 0).ToList();
-            if (lands.Count < 4) continue; // a great river's valley
-            bool severe = ClimateWetness(c.FloodSources[i]) <= D.ClimateFloodFail - 0.75;
-            if (s.FloodRun[i] < 2 && !severe) continue;
-            var (names, countries) = Lands(lands);
-            int main = lands.OrderByDescending(TotalPop).ThenBy(p => p).First();
-            string text = s.FloodRun[i] >= 2
-                ? $"The river failed to rise for the {OrdinalWord(s.FloodRun[i])} year running; the basins about {ProvinceName(main)} lay dry, and hunger spread in {names}."
-                : $"The river did not rise; the basins about {ProvinceName(main)} lay dry and the fields of {names} were not sown.";
-            ClimateRecord(s.FloodRun[i] >= 3 || (s.FloodRun[i] >= 2 && severe) ? Importance.Major : Importance.Notable, text, countries, lands.Take(8).ToArray());
-        }
-    }
-
-    /// <summary>Great frosts: in midwinter, regions whose winter is climate_frost or colder (beyond the tropics).</summary>
-    void RecordFrosts(bool north)
-    {
-        var s = State.Climate!;
-        var c = Cc();
-        var g = c.Grid;
-        int nn = g.Count;
-        var cold = new bool[nn];
-        bool any = false;
-        for (int n = 0; n < nn; n++)
-        {
-            double lat = g.NodeLat[n];
-            if (!g.NodeLand[n] || Math.Abs(lat) < 35 || (lat >= 0) != north) continue;
-            double w = ClimateModel.Amplitude(lat, D) * (s.Slow + s.Winter[n]);
-            if (w <= D.ClimateFrost) { cold[n] = true; any = true; }
-        }
-        if (!any) return;
-        var hit = new List<int>();
-        for (int p = 0; p < Map.Count; p++)
-            if (!Map.Provinces[p].Sea && State.Provinces[p].Owner >= 0 && cold[c.Near[p]] && Coldness(p) >= 0.2) hit.Add(p);
-        if (hit.Count < 12) return;
-        var (names, countries) = Lands(hit);
-        double worst = hit.Min(ClimateWinterTemp);
-        ClimateRecord(worst <= D.ClimateFrost - 1.5 ? Importance.Major : Importance.Notable,
-            $"A great frost: the rivers froze hard enough to bear carts, and vines, orchards and cattle died in {names}.", countries, hit.Take(8).ToArray());
-    }
-
-    /// <summary>The ledger: each realm's summer against normal (people-weighted) and the world's.</summary>
-    void ClimateLedger()
-    {
-        if (!climateLedgerKnown)
-        {
-            LedgerInfo.Register("climate_summer", "Summer warmth", LedgerUnit.Number, "Economy",
-                "This year's growing season against normal, °C, weighted by people (climate over time: cold decades, dust veils).");
-            climateLedgerKnown = true;
-        }
-        int nc = State.Countries.Count;
-        var t = new double[nc + 1];
-        var w = new double[nc + 1];
-        for (int p = 0; p < Map.Count; p++)
-        {
-            if (Map.Provinces[p].Sea) continue;
-            double pop = TotalPop(p);
-            if (pop <= 0) continue;
-            double v = ClimateSummer(p);
-            int o = State.Provinces[p].Owner;
-            t[0] += v * pop; w[0] += pop;
-            if (o >= 0) { t[o + 1] += v * pop; w[o + 1] += pop; }
-        }
-        if (w[0] > 0) Ledger.Set("climate_summer", t[0] / w[0]);
-        for (int k = 0; k < nc; k++)
-            if (w[k + 1] > 0 && State.Countries[k].Alive) Ledger.Set("climate_summer", t[k + 1] / w[k + 1], k);
-    }
-
-    static bool climateLedgerKnown;
 
     // ------------------------------------------------------------------ checks
 
     /// <summary>For CheckInvariants: the climate's numbers are finite and within bounds, and its arrays match its grid.</summary>
-    IEnumerable<string> ClimateProblems()
+    internal IEnumerable<string> Problems()
     {
         var s = State.Climate;
         if (s == null) yield break;
@@ -1104,4 +920,23 @@ public sealed partial class Simulation
                 yield return $"climate: eruption of {e.Size} Tg in step {e.Year} (now {s.Years}), hemisphere {e.Hemisphere}";
         foreach (int r in s.FloodRun) if (r < 0) { yield return "climate: negative flood run"; break; }
     }
+}
+
+/// <summary>The climate module (above) as the simulation holds it, and the names other systems' files call.</summary>
+public sealed partial class Simulation
+{
+    ClimateModule? climate;
+
+    /// <summary>The climate over time (Climate.cs): its read interface.</summary>
+    public ClimateModule Climate => climate ??= new ClimateModule(this);
+
+    // The names other systems' files call (Harvest.cs, Campaign.cs, DiseaseCarrier.cs, ProspectForecast.cs,
+    // Invariants.cs, Simulation.cs), kept so that branches open in those files merge unchanged. New code calls Climate.
+    public bool ClimateOn => Climate.On;
+    void InitClimate() => Climate.Start();
+    double ClimateWeather(int p, double local, double sigma) => Climate.Weather(p, local, sigma);
+    void ClimateNotes(int p, Breakdown b) => Climate.YieldNotes(p, b);
+    double ClimateSeasonWinter(int p, double high) => Climate.SeasonWinter(p, high);
+    public (double Temp, double Wet) SeasonAnomaly(int p, int month) => Climate.SeasonAnomaly(p, month);
+    IEnumerable<string> ClimateProblems() => Climate.Problems();
 }

@@ -334,7 +334,7 @@ public sealed partial class Simulation
     {
         var pr = Presence();
         var kw = State.KnownWorld!;
-        int h = KwHolder(KnownHolderKind.Community, culture, false);
+        int h = KwFindHolder(KnownHolderKind.Community, culture);
         ulong Cap(ulong e) => capAtReport && KnownEntry.Grade(e) > KnownGrade.Report ? KnownEntry.WithGrade(e, KnownGrade.Report) : e;
         if (culture >= 0 && culture < pr.MarketsOf.Length)
             foreach (int m in pr.MarketsOf[culture])
@@ -461,7 +461,7 @@ public sealed partial class Simulation
     void ComposeCourt(int court, KnownView v)
     {
         CourtContact(court, v);
-        int h = KwHolder(KnownHolderKind.Court, court, false);
+        int h = KwFindHolder(KnownHolderKind.Court, court);
         if (h >= 0)
         {
             foreach (ulong e in State.KnownWorld!.Holders[h].Entries) v.Offer(e, KnownVia.Own, -1);
@@ -720,7 +720,7 @@ public sealed partial class Simulation
         int nc = Data.Cultures.Count;
         int maxHops = Math.Clamp(D.KnownWorldMaxHops, 1, 3);
         // Holders for every community present (in culture order, so the list's order does not depend on the talk).
-        for (int c = 0; c < nc; c++) if (pr.MarketsOf[c].Count > 0) State.KnownWorld!.Holders[KwHolder(KnownHolderKind.Community, c, true)].LastPresent = State.KnownWorld.Passes;
+        for (int c = 0; c < nc; c++) if (pr.MarketsOf[c].Count > 0) State.KnownWorld!.Holders[KwHolder(KnownHolderKind.Community, c)].LastPresent = State.KnownWorld.Passes;
         var said = new List<ulong>?[nc];
         for (int c = 0; c < nc; c++)
         {
@@ -747,10 +747,10 @@ public sealed partial class Simulation
             // What the listener knows now.
             Array.Clear(heard.Grade); Array.Clear(heard.AsOf); Array.Clear(heard.Hops);
             CommunityInto(l, heard, KnownVia.Own, false);
-            int hl = KwHolder(KnownHolderKind.Community, l, true);
+            int hl = KwHolder(KnownHolderKind.Community, l);
             foreach (var (s, m) in speakers)
             {
-                int hs = KwHolder(KnownHolderKind.Community, s, true);
+                int hs = KwHolder(KnownHolderKind.Community, s);
                 int town = pr.Town[m];
                 int lin = -1;
                 foreach (ulong e in said[s]!)

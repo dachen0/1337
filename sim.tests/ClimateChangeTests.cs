@@ -71,7 +71,7 @@ public class ClimateChangeTests
         // Know-how (on by default, agent/technique) is switched off too: that code had none, and off it leaves the state untouched.
         // Retaken once for the structures (agent/structures: no temperaments; pressures and institutions in the state; no switch).
         var sim = Simulation.NewGame(OffNoPersons, 3);
-        Assert.False(sim.ClimateOn);
+        Assert.False(sim.Climate.On);
         Assert.Null(sim.State.Climate);
         sim.State.Version = 7;
         Assert.Equal("C2B2BDCFB6DF6A85", SaveGame.StateHash(sim.State));
@@ -80,18 +80,18 @@ public class ClimateChangeTests
         Assert.Null(sim.State.Climate);
         Assert.DoesNotContain("\"Climate\"", SaveGame.Serialize(sim));
         int p = Enumerable.Range(0, sim.Map.Count).First(q => !sim.Map.Provinces[q].Sea);
-        Assert.Equal(0, sim.ClimateSummer(p));
-        Assert.Equal(0, sim.ClimateYieldChange(p));
-        Assert.Null(sim.ClimateCause(p));
-        Assert.Equal(1, sim.Storminess(p, 1));
-        Assert.Equal((0.0, 0.0), sim.SeasonAnomaly(p, 7));
+        Assert.Equal(0, sim.Climate.Summer(p));
+        Assert.Equal(0, sim.Climate.YieldChange(p));
+        Assert.Null(sim.Climate.Cause(p));
+        Assert.Equal(1, sim.Climate.Storminess(p, 1));
+        Assert.Equal((0.0, 0.0), sim.Climate.SeasonAnomaly(p, 7));
     }
 
     [Fact]
     public void OnByDefaultAndSaved()
     {
         var sim = Simulation.NewGame(w.Data, 3);
-        Assert.True(sim.ClimateOn);
+        Assert.True(sim.Climate.On);
         Assert.NotNull(sim.State.Climate);
         Assert.Equal(1, sim.State.Climate!.Years); // drawn at the start: the first year's weather is the climate's too
         Assert.Contains("\"Climate\"", SaveGame.Serialize(sim));
@@ -110,8 +110,8 @@ public class ClimateChangeTests
         // come out the same as without the save.
         var c = SaveGame.Load(w.Data, SaveGame.Serialize(a), out _);
         int p = Enumerable.Range(0, a.Map.Count).First(q => !a.Map.Provinces[q].Sea && a.State.Provinces[q].Pops.Count > 0);
-        Assert.Equal(a.ClimateSummer(p), c.ClimateSummer(p));
-        Assert.Equal(a.ClimateCause(p), c.ClimateCause(p));
+        Assert.Equal(a.Climate.Summer(p), c.Climate.Summer(p));
+        Assert.Equal(a.Climate.Cause(p), c.Climate.Cause(p));
         Days(a, 500); Days(c, 500);
         Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(c.State));
         Assert.Equal(a.State.Climate!.Years, c.State.Climate!.Years);
@@ -126,7 +126,7 @@ public class ClimateChangeTests
     /// <summary>The climate alone, stepped for many years on the test world's grid.</summary>
     static (ClimateState S, ClimateGrid G) Process(Simulation sim, int years, Action<ClimateState, int>? each = null)
     {
-        var g = sim.ClimateGridInfo!;
+        var g = sim.Climate.Grid!;
         var s = ClimateModel.Copy(sim.State.Climate!);
         for (int k = 0; k < years; k++)
         {
@@ -156,7 +156,7 @@ public class ClimateChangeTests
         var sim = Simulation.NewGame(w.Data, 5);
         var d = sim.D;
         const int years = 4000;
-        var g0 = sim.ClimateGridInfo!;
+        var g0 = sim.Climate.Grid!;
         // A land node at 45-60° (a HadCET-like place) and one in the tropics.
         int north = Enumerable.Range(0, g0.Count).First(n => g0.NodeLand[n] && g0.NodeLat[n] is >= 45 and <= 60);
         var summer = new List<double>();
@@ -195,7 +195,7 @@ public class ClimateChangeTests
     static List<string> ProblemsAfter(Simulation sim, ClimateState s)
     {
         sim.State.Climate = s;
-        sim.ClimateChanged();
+        sim.Climate.Changed();
         return sim.CheckInvariants().Where(x => x.Contains("climate")).ToList();
     }
 
@@ -205,7 +205,7 @@ public class ClimateChangeTests
         // The seesaw: moisture is alike next door and unlike (or opposite) a few thousand km away (here north-south:
         // the test world is narrow).
         var sim = Simulation.NewGame(w.Data, 6);
-        var g = sim.ClimateGridInfo!;
+        var g = sim.Climate.Grid!;
         double near = 0, far = 0, nn = 0, nf = 0, vv = 0;
         Process(sim, 600, (s, _) =>
         {
@@ -258,24 +258,24 @@ public class ClimateChangeTests
         st.Slow = 0; st.Monsoon = 0;
         Array.Clear(st.Summer); Array.Clear(st.Wet); Array.Clear(st.Winter); Array.Clear(st.Decade);
         st.Eruptions.Clear();
-        sim.ClimateChanged();
+        sim.Climate.Changed();
         var land = Enumerable.Range(0, sim.Map.Count).Where(p => !sim.Map.Provinces[p].Sea).ToList();
-        var calm = land.ToDictionary(p => p, sim.ClimateYieldChange);
+        var calm = land.ToDictionary(p => p, sim.Climate.YieldChange);
         st.Eruptions.Add(new Eruption { Year = st.Years, Size = 30, Hemisphere = 0 });
-        sim.ClimateChanged();
-        double Loss(Func<double, bool> band) => land.Where(p => band(Math.Abs(sim.Latitude(p)))).Average(p => sim.ClimateYieldChange(p) - calm[p]);
+        sim.Climate.Changed();
+        double Loss(Func<double, bool> band) => land.Where(p => band(Math.Abs(sim.Latitude(p)))).Average(p => sim.Climate.YieldChange(p) - calm[p]);
         double hi = Loss(l => l >= 50), lo = Loss(l => l <= 25);
         Assert.True(hi < 0 && hi < 2 * lo, $"north {hi:P1}, south {lo:P1}");
         int pn = land.Where(p => sim.Latitude(p) >= 50).OrderByDescending(p => sim.Latitude(p)).First();
-        Assert.Contains("dust veil", sim.ClimateCause(pn));
+        Assert.Contains("dust veil", sim.Climate.Cause(pn));
         // The veil lasts three summers.
         for (int k = 0; k < 3; k++)
         {
-            Assert.True(sim.ClimateVeil(pn) < -0.2, $"summer {k + 1}: {sim.ClimateVeil(pn):F2}");
+            Assert.True(sim.Climate.Veil(pn) < -0.2, $"summer {k + 1}: {sim.Climate.Veil(pn):F2}");
             st.Years++;
-            sim.ClimateChanged();
+            sim.Climate.Changed();
         }
-        Assert.True(sim.ClimateVeil(pn) > 0, "the fourth summer is clear (a shade warm against the long-run mean)");
+        Assert.True(sim.Climate.Veil(pn) > 0, "the fourth summer is clear (a shade warm against the long-run mean)");
     }
 
     // ------------------------------------------------------------------ cold decades and marginal land
@@ -290,23 +290,23 @@ public class ClimateChangeTests
         Array.Clear(st.Summer); Array.Clear(st.Wet); Array.Clear(st.Winter); Array.Clear(st.Decade);
         for (int n = 0; n < st.Summer.Length; n++) st.Summer[n] = 0;
         st.Eruptions.Clear();
-        sim.ClimateChanged();
+        sim.Climate.Changed();
         var land = Enumerable.Range(0, sim.Map.Count).Where(p => !sim.Map.Provinces[p].Sea && sim.State.Provinces[p].Pops.Count > 0).ToList();
         var marginal = land.Where(p => sim.GrowingSeasonDays(p) < 160).ToList();
         var good = land.Where(p => sim.GrowingSeasonDays(p) >= 260).ToList();
         Assert.NotEmpty(marginal);
         Assert.NotEmpty(good);
-        double lossMarginal = marginal.Average(sim.ClimateYieldChange), lossGood = good.Average(sim.ClimateYieldChange);
+        double lossMarginal = marginal.Average(sim.Climate.YieldChange), lossGood = good.Average(sim.Climate.YieldChange);
         Assert.True(lossMarginal < -0.05, $"marginal {lossMarginal:P1}");
         Assert.True(lossMarginal < 2 * lossGood, $"marginal {lossMarginal:P1} against good {lossGood:P1}");
         // The season is shorter this year where it was short.
         int m = marginal[0];
-        Assert.True(sim.GrowingSeasonThisYear(m) < sim.GrowingSeasonDays(m) - 3);
+        Assert.True(sim.Climate.GrowingSeasonThisYear(m) < sim.GrowingSeasonDays(m) - 3);
         // Warm dry land suffers from drought, not cold.
         var hotDry = Load("{}", ZonalGeographyWith(p => (26, 300)));
         var h = Simulation.NewGame(hotDry, 8);
         int q = Enumerable.Range(0, h.Map.Count).First(p => !h.Map.Provinces[p].Sea);
-        var (perDegree, perWet, flood) = h.ClimateSensitivityOf(q);
+        var (perDegree, perWet, flood) = h.Climate.SensitivityOf(q);
         Assert.False(flood);
         Assert.InRange(perDegree, 0, 0.005);
         Assert.True(perWet >= 0.1, $"per SD of rain {perWet}");
@@ -338,8 +338,8 @@ public class ClimateChangeTests
         var land = Enumerable.Range(0, sim.Map.Count).Where(p => !sim.Map.Provinces[p].Sea).ToList();
         foreach (int p in land)
         {
-            double sigma = sim.YieldVariability(p), k = sim.ClimateLocalShare(p);
-            double total = k * k + sim.ClimateYieldVariance(p) / (sigma * sigma);
+            double sigma = sim.YieldVariability(p), k = sim.Climate.LocalShare(p);
+            double total = k * k + sim.Climate.YieldVariance(p) / (sigma * sigma);
             // The local weather gives up as much variance as the climate adds (unless capped at its minimum share).
             Assert.True(total <= 1.0001 || k <= Math.Sqrt(sim.D.ClimateWeatherMinShare) + 1e-9, $"province {p}: {total:F3}");
         }
@@ -357,16 +357,16 @@ public class ClimateChangeTests
         var st = sim.State.Climate!;
         int p = Enumerable.Range(0, sim.Map.Count).Where(q => !sim.Map.Provinces[q].Sea && sim.Latitude(q) is > 40 and < 60).First();
         Array.Clear(st.Winter); Array.Clear(st.Summer); st.Slow = 0; st.Eruptions.Clear();
-        sim.ClimateChanged();
-        int normal = sim.WinterMonthsThisYear(p);
+        sim.Climate.Changed();
+        int normal = sim.Climate.WinterMonthsThisYear(p);
         Assert.Equal(sim.WinterMonths(p), normal);
         for (int n = 0; n < st.Winter.Length; n++) st.Winter[n] = -4;
-        sim.ClimateChanged();
-        Assert.True(sim.ClimateWinterTemp(p) < -3);
-        Assert.True(sim.WinterMonthsThisYear(p) > normal, $"{sim.WinterMonthsThisYear(p)} against {normal}");
-        var (t, _) = sim.SeasonAnomaly(p, sim.Latitude(p) > 0 ? 1 : 7);
+        sim.Climate.Changed();
+        Assert.True(sim.Climate.WinterTemp(p) < -3);
+        Assert.True(sim.Climate.WinterMonthsThisYear(p) > normal, $"{sim.Climate.WinterMonthsThisYear(p)} against {normal}");
+        var (t, _) = sim.Climate.SeasonAnomaly(p, sim.Latitude(p) > 0 ? 1 : 7);
         Assert.True(t < -3);
-        Assert.True(sim.Storminess(p, 1) is >= 0.6 and <= 1.6);
+        Assert.True(sim.Climate.Storminess(p, 1) is >= 0.6 and <= 1.6);
     }
 
     // ------------------------------------------------------------------ no dates

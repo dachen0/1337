@@ -16,7 +16,12 @@ public static class Declarations
 {
     public const string RelPath = "sim/ScheduleAccess.cs";
     /// <summary>The word of a lag nobody has read (listed in <c>Unread</c>, not as a <c>Lag</c>).</summary>
-    const string Unread = "Unread";
+    public const string Unread = "Unread";
+    /// <summary>
+    /// The word <c>deps declare</c> gives, at each run, a lag of the module and not of a field: the reader reads none of
+    /// the module's fields that a later step writes (listed in <c>NoField</c>). Not kept: measured again each time.
+    /// </summary>
+    public const string NoField = "NoField";
 
     public sealed class Entry
     {
@@ -68,6 +73,7 @@ public static class Declarations
             if (Arg(oc, "Streams") is IArrayCreationOperation { Initializer: { } st })
                 e.Streams = st.ElementValues.Select(Str).ToList();
             foreach (var m in Words(Str(Arg(oc, "Unread")))) e.Lags.Add((m, Unread, ""));
+            foreach (var m in Words(Str(Arg(oc, "NoField")))) e.Lags.Add((m, NoField, ""));
             if (Arg(oc, "Lags") is IArrayCreationOperation { Initializer: { } lags })
                 foreach (var l in lags.ElementValues)
                 {
@@ -157,17 +163,26 @@ public static class Declarations
         }
         var access = entries.ToDictionary(x => x.Key, x => new Access(x.Key, string.Join(" ", x.Value.Reads), string.Join(" ", x.Value.Writes)));
         var required = Plan.RequiredLags(stepIds, handlerIds, access);
+        var rs = new Lags.Readers(a);
         int kept = 0, added = 0;
         foreach (var (id, e) in entries)
         {
             var was = old.TryGetValue(id, out var o) ? o.Lags.ToDictionary(l => l.Module) : new();
-            foreach (var m in required[id].Keys)
+            foreach (var (m, writers) in required[id])
             {
-                if (was.TryGetValue(m, out var l)) { e.Lags.Add(l); if (l.Word != Unread) kept++; }
-                else { e.Lags.Add((m, Unread, "")); if (old.Count > 0) { added++; Console.WriteLine($"new lag: {id} reads {m}, written later by {string.Join(", ", required[id][m])}"); } }
+                bool existed = was.TryGetValue(m, out var l);
+                if (existed && l.Word != Unread && l.Word != NoField) { e.Lags.Add(l); kept++; continue; }
+                // Not worded by hand: a lag of the module only is worded NoField, measured again each time.
+                bool noField = rs.ById.TryGetValue(id, out var r) && Lags.Fields(a, rs, r, m, writers).Count == 0;
+                e.Lags.Add((m, noField ? NoField : Unread, ""));
+                if (old.Count > 0 && !existed && !noField)
+                {
+                    added++;
+                    Console.WriteLine($"new lag: {id} reads {m}, written later by {string.Join(", ", writers)}");
+                }
             }
             foreach (var (m, l) in was.Where(x => !required[id].ContainsKey(x.Key)))
-                Console.WriteLine($"lag gone: {id} on {m}{(l.Word != Unread ? $" (was {l.Word}: {l.Note})" : "")}");
+                Console.WriteLine($"lag gone: {id} on {m}{(l.Word != Unread && l.Word != NoField ? $" (was {l.Word}: {l.Note})" : "")}");
         }
         foreach (var id in old.Keys.Where(id => !entries.ContainsKey(id))) Console.WriteLine($"step gone: {id}");
         File.WriteAllText(path, Render(owners, stepIds.Concat(handlerIds).Select(id => entries[id]).ToList()));
@@ -175,6 +190,57 @@ public static class Declarations
         var words = entries.Values.SelectMany(e => e.Lags).GroupBy(l => l.Word).OrderBy(g => g.Key).Select(g => $"{g.Count()} {g.Key.ToLowerInvariant()}");
         Console.WriteLine($"written {path}: {entries.Count} steps and handlers, {owners.Count} owners, {lags} lags ({string.Join(", ", words)}); " +
                           $"{kept} words kept, {added} new lags");
+        return 0;
+    }
+
+    /// <summary>
+    /// deps word &lt;step&gt; &lt;module[,module...]&gt; meant|unknown|suspect|unread ["&lt;note&gt;"]: gives the lags of a step or a
+    /// handler (month:markets, markets, event:TieDue, TieDue) on those modules a word and a note, in sim/ScheduleAccess.cs,
+    /// keeping everything else as it is. "unread" takes a word back. deps word --file f: many, a line each (step, modules,
+    /// word, note; tab-separated; # starts a comment). Reads the file without the analysis: seconds.
+    /// </summary>
+    public static int Word(string root, string[] args)
+    {
+        // One word from the command line, or many from a file: a line each, step, modules, word and note, tab-separated.
+        var words = new List<string[]>();
+        if (Program.Opt(args, "--file") is { } file)
+            words.AddRange(File.ReadAllLines(file).Where(l => l.Trim().Length > 0 && !l.StartsWith('#')).Select(l => l.Split('\t')));
+        else words.Add(args.Skip(1).ToArray());
+        var src = new SimSource(root);
+        var entries = ReadEntries(src);
+        foreach (var pos in words)
+        {
+            if (pos.Length < 3)
+            {
+                Console.Error.WriteLine("usage: deps word <step> <module[,module...]> meant|unknown|suspect|unread [\"<fields: why>\"], or deps word --file <tsv>");
+                return 2;
+            }
+            string who = pos[0], word = pos[2].ToLowerInvariant(), note = pos.Length > 3 ? pos[3] : "";
+            string? w = word switch { "meant" => "Meant", "unknown" => "Unknown", "suspect" => "Suspect", "unread" => Unread, _ => null };
+            if (w == null) { Console.Error.WriteLine($"the word is meant, unknown, suspect or unread, not {pos[2]}"); return 2; }
+            if (w != Unread && note.Trim().Length == 0) { Console.Error.WriteLine($"{who}: a word needs a note: the fields, and why"); return 2; }
+            var ids = entries.Keys.Where(id => id == who || id.EndsWith(":" + who)).ToList();
+            if (ids.Count != 1)
+            {
+                Console.Error.WriteLine(ids.Count == 0 ? $"no step or handler {who}" : $"{who} is ambiguous: {string.Join(", ", ids)}");
+                return 2;
+            }
+            var e = entries[ids[0]];
+            foreach (var m in pos[1].Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                int i = e.Lags.FindIndex(l => l.Module == m);
+                if (i < 0)
+                {
+                    Console.Error.WriteLine($"{ids[0]} has no lag on {m}; its lags: {string.Join(", ", e.Lags.Select(l => $"{l.Module} ({l.Word})"))}");
+                    return 1;
+                }
+                var was = e.Lags[i];
+                e.Lags[i] = (m, w, w == Unread ? "" : note);
+                Console.WriteLine($"{ids[0]} on {m}: {w}{(was.Word != Unread ? $" (was {was.Word}{(was.Note.Length > 0 ? $": {was.Note}" : "")})" : "")}");
+            }
+        }
+        string path = Path.Combine(root, RelPath);
+        File.WriteAllText(path, Render(new SortedDictionary<string, string>(ReadOwners(src), StringComparer.Ordinal), entries.Values.ToList()));
         return 0;
     }
 
@@ -205,18 +271,25 @@ public static class Declarations
             // written by hand. The start-up checks (Scheduling/Plan.cs) hold it against the order of the schedule;
             // ScheduleTests holds it against the measured access in docs/design/architecture_graph/access.json.
             //
-            // Reads, Writes: modules, space-separated. A field of a shared table (GameState.cs) counts as its owner's below,
-            // or else as its table's (Province, Country, Army, PopGroup, War, Game...). Triggers: the cascades the step can
+            // Reads, Writes: modules, space-separated. A field listed in Owners below counts as that module's; any other as
+            // the system of the file its type is declared in, or for the shared tables of GameState.cs as its table's
+            // (Province, Country, Army, PopGroup, War, Game...). Triggers: the cascades the step can
             // start (a command, a death, a war, a peace...), whose own access is left out: until they are deferred (C.3) they
             // reach nearly everything. Streams: the random streams it draws from.
             //
             // Lags: the modules the step reads that a later step of the same tick writes, so that it sees last period's value
-            // for that part (or a value a later step will change). Unread lists those nobody has looked at yet. A lag read
-            // carries a word: Meant (the previous period's value is what the reader wants, or the value is held for its period:
-            // a level, an average, a count, a figure set once a month or a year), Unknown (the order decides and nothing says
-            // which period was wanted: a question for the module's owner), Suspect (the reader seems to want this period's
-            // value). To give one a word, move its module from Unread to a Lag line, with a note naming the fields and why;
-            // `deps lags --step S --module M` shows the fields behind it and where they are written and read.
+            // for that part (or a value a later step will change). Unread lists those nobody has looked at yet; NoField those
+            // where the step reads none of the module's fields that a later step writes (a lag of the module, not of a field:
+            // measured again by each `deps declare`). A lag read carries a word: Meant (the previous period's value is what the
+            // reader wants, or the value is held for its period: a level, an average, a count, a figure set once a month or a
+            // year), Unknown (the order decides and nothing says which period was wanted: a question for the module's owner),
+            // Suspect (the reader seems to want this period's value).
+            //
+            // Written by hand, and kept by `deps declare`: the Owners lines, and each Lag line (module, word, note). Everything
+            // else is measured and rewritten. To word a lag: `deps lags --unread --module <reader's module>` lists the reader's
+            // lags with their fields and lines, and `deps word <step> <module> meant|unknown|suspect "<fields: why>"` moves it
+            // from Unread to a Lag line (or edit by hand: delete the module from Unread, add `new("<module>", Meant, "<note>"),`
+            // to the step's Lags, creating `Lags: new Lag[] { ... }` after the other arguments if it has none).
             using Sim.Scheduling;
             using static Sim.Scheduling.Verdict;
 
@@ -225,8 +298,10 @@ public static class Declarations
             public static class Declared
             {
                 /// <summary>
-                /// The module of each field of the shared tables that one module writes (<c>deps declare --owners</c> proposes the
-                /// one system whose code writes it). A field not listed counts as its table's.
+                /// The module of a field where it is not the system of its type's file: each field of the shared tables that one
+                /// module writes (<c>deps declare --owners</c> proposes the one system whose code writes it), and the parts of a
+                /// module's state declared apart, written by hand (the climate's records: ClimateRecords). A field of a shared
+                /// table not listed counts as its table's.
                 /// </summary>
                 public static readonly Dictionary<string, string> Owners = new()
                 {
@@ -249,7 +324,9 @@ public static class Declarations
             if (e.Streams.Count > 0) sb.Append($",\n{ind}Streams: new[] {{ {string.Join(", ", e.Streams.Select(Q))} }}");
             var unread = e.Lags.Where(l => l.Word == Unread).Select(l => l.Module).OrderBy(m => m, StringComparer.Ordinal).ToList();
             if (unread.Count > 0) sb.Append($",\n{ind}Unread: {Names(unread, ind)}");
-            var read = e.Lags.Where(l => l.Word != Unread).OrderBy(l => l.Module, StringComparer.Ordinal).ToList();
+            var noField = e.Lags.Where(l => l.Word == NoField).Select(l => l.Module).OrderBy(m => m, StringComparer.Ordinal).ToList();
+            if (noField.Count > 0) sb.Append($",\n{ind}NoField: {Names(noField, ind)}");
+            var read = e.Lags.Where(l => l.Word != Unread && l.Word != NoField).OrderBy(l => l.Module, StringComparer.Ordinal).ToList();
             if (read.Count > 0)
             {
                 sb.Append($",\n{ind}Lags: new Lag[]\n{ind}{{\n");

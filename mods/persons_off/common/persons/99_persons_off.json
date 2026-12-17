@@ -1,2 +1,2 @@
 // Persons off: the game as before persons (a check that they change nothing else, and of their cost).
-{ "enabled": false, "ties_enabled": false }
+{ "enabled": false, "person_ties_enabled": false }
