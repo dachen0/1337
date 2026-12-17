@@ -300,7 +300,7 @@ war, the building hurdle, "The realm is tired"), `Movements.cs` (leaders from mo
 `structures` (yearly summary, `--explain TAG`, `--pair`, `--swap`); UI `game/src/UI/StructuresUi.cs` (registry).
 `Aggressiveness` and `Builder` are gone from `Country`, `CountrySetup`, both worlds' `setup.json`, the generators and
 the defines; the state gains `Structures`. The save format's number is the merge's to bump. A save from before (format
-10 on main) loads: its countries' `Aggressiveness` and `Builder` are ignored (`Json.Save` leaves unknown fields
+11 on main) loads: its countries' `Aggressiveness` and `Builder` are ignored (`Json.Save` leaves unknown fields
 unread; only the content files refuse them), and with no `Structures` the structures start from the loaded state as a
 new game starts them (`MigrateStructures`, from `SaveGame.Load`; a test loads such a save and runs it on).
 
@@ -447,7 +447,16 @@ lords: this system's `WhoMustAgree` (where the realm type's `war_consent` is "lo
 the men, half the lords' strength must back it: who has the right to agree) and the armies' `AiLordsWillFollow`
 (every realm with lords: the mean backing on the terms of the summons: whether they will come). Both read the same
 backing, so they agree more often than not; they are kept apart because one is the realm's constitution and the other
-the turnout. Whether the AI should ask once is a question for the two owners.
+the turnout. Whether the AI should ask once is a question for the two owners. On seed 1 over 40 years the AI put 145
+wars to its lords (main at bb16497: 224) and the armies' gate put off 14 of them (main: 41): the fewer wars come before
+that gate, from the appetite and this system's consent (the departure recorded above). One seed over 100 years at
+bb16497: major wars a decade 0.91 against main's 1.45, at war 24% against 32%; the four seeds were not run again.
+
+**With money and settlement** (merged from `main` at bb16497). The structures move no gold: they scale existing flows
+(court cost, loan premia) and record the year's accounts, so they add no `Book` line; the account's residual over 30
+years of seed 1 is under 10⁻⁹ gold a year. Settlement's `LandFood` reaches the land pressure through wages' welfare
+ratio and the jobs' unemployed peasants: on seed 1 the land pressure is within 0.01 of its value without money and
+settlement each year to 1345; after the plague the one seed's path differs both ways.
 
 **Not yet in line with the plan of 16 December.** Institution depths are one number per realm, where PLAN §5.8 now
 asks for capacity that is local and divisible (registers, collectors, courts and consent by place, not carried across

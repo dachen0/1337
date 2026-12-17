@@ -330,7 +330,7 @@ public class StructuresTests
     }
 
     /// <summary>
-    /// A save from before the structures (format 10 on main): its countries still carry <c>Aggressiveness</c> and
+    /// A save from before the structures (format 11 on main): its countries still carry <c>Aggressiveness</c> and
     /// <c>Builder</c> and it has no <c>Structures</c>. It loads; the temperaments are ignored and the structures start
     /// from the loaded state as a new game starts them, and the game runs on with its invariants clean.
     /// </summary>
