@@ -89,5 +89,13 @@
   "production_fish_belt_km": 2,
   "production_fish_shore": 1.5,
   "production_fish_reef_lat": 30,
-  "production_fish_reef": 2.5
+  "production_fish_reef": 2.5,
+  // Stage P1d: hands by what a hand returns (sim/Systems/ProductionHands.cs; design §14 P1d). Each year the land's
+  // hands are split between the crops and the grass where a hand's last addition returns as much against what it
+  // returned in 1337 (custom: 1337's allocation shows the returns not modelled, the calendar and the risk); a share
+  // of the gap a year.
+  "production_hands": true,
+  // [calc l] a tenth of the gap a year (half-life about 7 years): England's day wages and land use moved over the
+  // decade after 1349 and the next (Clark 2007; Munro; Broadberry et al. 2015 T1: arable 11.5 M acres 1300 → 9.4 1400 → 7.6 1450)
+  "production_hands_drag": 0.1
 }

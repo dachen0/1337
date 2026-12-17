@@ -1,0 +1,5 @@
+{
+  "name": "Production without hands by return",
+  "version": "1.0",
+  "description": "Production on (P1, P1b, P1c) with stage P1d's hands by what a hand returns off (production_hands false): the land's hands split between crops and grass as the jobs' fill has them. To measure P1d against the stages before it."
+}
