@@ -67,7 +67,7 @@ static class FrontierReport
     static int Unheld(Simulation sim, int years, Dictionary<string, string> opts)
     {
         var st = sim.State;
-        int accounts = opts.TryGetValue("accounts", out var ac) ? int.Parse(ac) : 10;
+        int accounts = opts.TryGetValue("accounts", out var ac) ? (ac == "all" ? int.MaxValue : int.Parse(ac)) : 10;
         var start = Enumerable.Range(0, sim.Map.Count).Where(sim.Unheld).ToList();
         Console.WriteLine($"Unheld country, {sim.Date}: {start.Count} provinces that can be entered and that nobody holds, {start.Count(p => sim.TotalPop(p) > 0)} with people " +
                           $"({start.Sum(sim.TotalPop):N0}k); frontiers {(sim.FrontiersOn ? "on" : "off")}.");
@@ -118,11 +118,11 @@ static class FrontierReport
             }
             Console.WriteLine();
             Console.WriteLine($"Founding accounts now: {list.Count} pairs of a realm and an unheld province next to it; {list.Count(a => a.Net > 0)} positive, " +
-                              $"{list.Count(a => a.Net > 0 && a.Cannot == null)} positive and possible. Best {accounts}, then the median:");
+                              $"{list.Count(a => a.Net > 0 && a.Cannot == null)} positive and possible. {(accounts >= list.Count ? "All" : $"Best {accounts}, then the median")}:");
             void Print(FoundingAccount a)
             {
                 var c = st.Countries[a.Country];
-                Console.WriteLine($"  {c.Tag} → {sim.ProvinceName(a.Province)} ({sim.TotalPop(a.Province):N1}k): net {a.Net:F1} = receipts {a.PvReceipts:F1} " +
+                Console.WriteLine($"  {c.Tag} → {sim.ProvinceName(a.Province)} #{a.Province} ({sim.TotalPop(a.Province):N1}k): net {a.Net:F1} = receipts {a.PvReceipts:F1} " +
                                   $"({a.Receipts:F3}/mo, grip {a.Grip:P0} at {a.GripDays:F0} d) + settlers {a.PvSettlers:F1} − post {a.PvPay:F1} − founding {a.OneOff:F1}; " +
                                   $"rate {a.Rate:P1}{(a.Cannot != null ? $"; cannot: {a.Cannot}" : "")}{(a.SettlersNote != null ? $"; settlers: {a.SettlersNote}" : "")}");
             }
