@@ -142,39 +142,64 @@ the loss twice. Use modifiers for changes to a rate, such as the effect of terra
 - Build it in **Phase 2**, not at the end. Serialize the sim state only (the view rebuilds itself).
 - Put a version number in the save format from the first save.
 
-### 3.8 Modules, declared access and a derived schedule (owner's direction, 17 December; measurement and design under way: `docs/design/architecture.md`)
+### 3.8 Modules, declared access and a checked schedule (owner's direction, 17 December; measured and designed: `docs/design/architecture.md`; stage 0 in force)
 
 The owner's direction: with complexity up, a central store and scheduler in which each unit of work declares the
 state it depends on, a graph built from the declarations and asserted free of circular dependencies (the harvest
-relies on the weather, which is a source), and modules in general so the code does not bloat. What the code is
-today, measured before deciding: the simulation is one class in 117 files and 86,700 lines, so any system reads
-and calls anything, and each feature reports ten to twenty hooks in shared files; the order of some forty-five
-daily, monthly and yearly steps is a hand-written list whose reasons are comments; one random stream is shared, so
-every draw depends on every earlier one (§3.4 asked for this; it is now a hidden edge between all systems);
-derived values are kept by hand, and four of the five faults in the third code review were a cache or counter out
-of step.
+relies on the weather, which is a source), and modules in general so the code does not bloat.
 
-The shape adopted, subject to the measured graph:
+**What the measurement found** (a Roslyn analyser over every step, checked against a run-time recorder that found
+no saved-state change the analyser had missed; `tools/Deps`, tables in `docs/design/architecture_graph/`):
 
-- **A module** is its own state tables, data files, steps, events and public queries; other modules reach it only
-  through those, and the compiler or an analyser enforces it. A switch is a module in the schedule or not.
-- **Declared once, scheduled once.** Each step declares what it reads and writes and how often it runs. At the
-  start of a game the order is derived from the declarations and a cycle is an error. Unlike a ledger of unknown
-  transactions, the work here is known ahead, so nothing is locked at run time; the order is fixed, which every
-  pinned result and save test needs.
-- **Feedback passes through a declared lag.** Prices, output and people do feed each other. A loop must pass
-  through a stock or last period's value, and the step says so; today's lags are accidents of the call order.
-- **What stays dynamic:** queued events carry the provinces, countries and markets they touch and a day's due
-  events are batched in queue order; within a step, a write to one's own row with reads of neighbours' last
-  values needs no ordering, and transfers between holders are applied in a fixed order; a write marks the derived
-  values that depend on it stale.
-- **The store also owns** the saved-or-derived distinction (nothing unsaved that is not recomputable) and
-  conservation: coin, grain, people and beasts move only by transfer or through a declared source or sink, the
-  money rule made general.
-- **No rewrite in one piece.** Stage 0 measures the present graph by static analysis (reads, writes, cycles,
-  implicit lags, caches, conserved quantities). Stage 1 writes the declarations for today's steps, derives the
-  order and asserts it equal to today's, with a test that fails on undeclared access; no result moves. Then
-  modules are drawn out one at a time, a leaf and a hub first. Parallel stages follow from the declared writes.
+- **Each tick is one cycle.** A day's 16 steps form one strongly connected set of 15, a month's 36 one of 35, a
+  year's 42 one of 40, and it holds counting quantities only. The economy and war are feedback loops. The
+  hand-written order is what cuts the cycle, at 96 places a day and 650 a year where a step reads what a later
+  step writes: a lag nobody wrote down (56 of 61 on a month's first day have no comment). So the order cannot be
+  derived from reads and writes; the coordinator's first answer to the owner was wrong on this.
+- **Cascades reach everything.** A death, a command, a war, a peace, an annexation, a succession or an item of
+  business runs inline and reaches about 1,000 of 1,708 saved fields; 23 of 66 steps and handlers reach one.
+  Locks by declared access would lock everything until cascades are deferred.
+- **The coupling is in the one class.** One partial class in 247 files holds 189 caches, 226 scratch buffers and
+  228 stamps, none saved; 12 lazy initialisers write saved state from up to 45 steps; 27 switches' off-branches sit
+  in other systems' files; coin is held twice when the ledger is on.
+- **Weather is a source for its physics** and sits in the cycle only because its records read harvests and people.
+- **A column store is not where the time is:** field layout is 1 ms of a 42 ms pass on the globe; checking each
+  access against a declaration doubles a loop's cost, checking once a step costs nothing.
+
+**The design adopted:**
+
+- **The order is declared as data and checked at start,** not derived: a step that reads what a later step writes
+  declares the lag ("reads last month's prices"); two steps that write one module's state are ordered; the ordering
+  is acyclic. Lags are declared at module grain. The schedule is built once when modules load and used from then
+  on.
+- **A module** is a class that owns its state types and exposes queries and commands; the analyser holds the
+  boundary now, separate assemblies later for leaves. A switch is a module present or absent, and its off-behaviour
+  lives behind its own interface, not in fourteen other files.
+- **Cascades become commands applied at fixed sync points,** one at a time, deaths first. Each changes results and
+  is its own approved re-pin. Only then do access sets on queued events (the part that works like Solana) pay.
+- **The store stays today's object tables, under three rules:** one writer per group of fields; every field saved
+  or declared derived; caches invalidated by module versions. Lazy initialisers move to start and load.
+- **Conservation:** transfer interfaces and a residual test for each conserved family (coin today; grain, people,
+  beasts and land to follow), the money rule made general.
+- **Random draws keyed** by seed, module, purpose, entity and day: new code now, old code one module at a time in
+  re-pin windows.
+- **Parallelism** where each worker writes its own row and reads neighbours' last values, in fixed chunks.
+- **Deleted, not only wrapped:** the second copy of coin, one of the two growth models, the lazy initialisers, most
+  stamps, duplicate helpers, the off-mods of systems that become permanent.
+
+**Stages.** 0, done: the analyser and a lock on every step's access (`deps check`, 28 seconds, run before every
+merge; a new cross-system read or write, lag, cascade or random stream fails until recorded). 1: the schedule as a
+table with declarations and the start-up checks, same calls in the same order. 2: climate as the first module.
+3: declared derived values and a save-and-load lockstep test per module. 4: money as the first hub, after the
+wealth branches merge, then markets. 5: the rest, leaves first. Stages 0 to 5 move no hash. 6: the changes of
+results, each approved on its own (cascades deferred, keyed streams for old code, parallel steps, deletions).
+A module is never moved while another branch edits its files.
+
+**The owner's decisions, with the coordinator's defaults until overruled:** declared and checked order (yes);
+lags at module grain reviewed at merges (yes); cascades deferred after stage 4 (yes, re-pins); keyed streams for
+new code now (yes); no column store (agreed); which of each pair of competing models stays (ledger or treasury
+arithmetic, family or the net growth rate, bands or the market's own coin) decided when each system's last stage
+merges.
 
 ---
 
