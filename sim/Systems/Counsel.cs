@@ -397,7 +397,7 @@ public sealed partial class Simulation
         o.CashContinue = o.Treasury + months * o.Net;
         double garrisonWar = GarrisonCost(r), armies = ArmyUpkeep(r);
         o.Continue.Add(new("Of which armies' upkeep, a month", -armies, "the regiments raised today; unchanged on every course"));
-        if (AtWarAny(r) && D.GarrisonWarFactor != 1)
+        if (AtWarAny(r) && D.GarrisonWarFactor != 1 && garrisonWar > 0.005)
             o.Continue.Add(new("Of which garrisons reinforced for war, a month", -garrisonWar * (1 - 1 / D.GarrisonWarFactor), $"garrisons cost ×{Breakdown.Num(D.GarrisonWarFactor, 2)} at war (Finance.GarrisonCost)"));
         double warRateNow = WarRateDues(r);
         if (warRateNow > 0.005) o.Continue.Add(new("Of which the war rate of the lords' dues, a month", warRateNow, "the lords pay the war rate while the realm is at war"));
@@ -450,7 +450,7 @@ public sealed partial class Simulation
         if (Math.Abs(accEnd) > 0.005)
         {
             cash += months * accEnd;
-            o.Accept.Add(new($"The fighting ends, {months} months", months * accEnd, accWhy));
+            o.Accept.Add(new($"The fighting stops, {months} months", months * accEnd, accWhy));
         }
         o.CashAccept = cash;
 
@@ -463,13 +463,13 @@ public sealed partial class Simulation
             double truceEnd = WarEndSavings(r, new List<LandForecast>(), enemiesAfterTruce, endsAll, Array.Empty<int>(), out string truceWhy);
             o.CashTruce = o.Treasury + months * (o.Net + truceEnd);
             if (Math.Abs(truceEnd) > 0.005) o.Truce.Add(new($"The fighting stops, {months} months", months * truceEnd, truceWhy));
-            o.Truce.Add(new("Whether they would agree", double.NaN, "unknown: no envoy has asked (their court's terms are not seen)"));
+            o.Truce.Add(new("Would they agree?", double.NaN, "unknown: no envoy has asked (their court's terms are not seen)"));
         }
 
-        o.Unavailable.Add("Battles, sieges and occupation to come: not forecast (the accounts are carried forward as they stand)");
-        o.Unavailable.Add("Disbanding armies after a peace: a later decision, not counted");
-        o.Unavailable.Add("Interest at war: new loans and renewals cost more, not counted");
-        o.Unavailable.Add("Harvests, prices and the movement of the provinces' output: not forecast");
+        o.Unavailable.Add("battles, sieges and occupation to come (the accounts are carried forward as they stand)");
+        o.Unavailable.Add("disbanding armies after a peace (a later decision)");
+        o.Unavailable.Add("dearer loans and renewals at war");
+        o.Unavailable.Add("harvests, prices and output to come");
 
         // The course leaving the most cash.
         var options = new List<(CounselPath P, double Cash)> { (CounselPath.Accept, o.CashAccept), (CounselPath.Continue, o.CashContinue) };
@@ -600,9 +600,9 @@ public sealed partial class Simulation
         if (OverlordOf(r) is int ov && ov >= 0) o.Notes.Add($"We owe homage to {CountryName(ov)}");
         o.Lasting = lasting;
         o.Prefers = lasting > 0.5 ? CounselPath.Accept : lasting < -0.5 ? CounselPath.Continue : null;
-        o.Unavailable.Add("Whether occupied land would be won back by fighting on: not forecast");
-        o.Unavailable.Add("Confirming a lord's old privileges, exemptions, escorts and travel: not in the game yet, not counted");
-        o.Unavailable.Add("The conquered lord's loyalty after the change of liege (a memory of conquest): not forecast");
+        o.Unavailable.Add("whether fighting on would win back occupied land");
+        o.Unavailable.Add("confirming a lord's old privileges, exemptions, escorts and travel (not in the game yet)");
+        o.Unavailable.Add("the conquered lord's loyalty after its change of liege");
         return o;
     }
 }
