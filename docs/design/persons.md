@@ -743,9 +743,11 @@ the period used, each a system's act on a light person:
 - **Sale and litigation**: where titles or noble status were sold or won at law (Castile's titles from 1679, the
   hidalguía suits; Venice's 125 families in 1646–1718), a light person with the means buys the rank when the crown
   offers it, as a finance measure the crown chooses.
-- **Examination**: in examination realms, a passed candidate becomes a light person of degree rank.
+- **Examination**: in examination realms, a passed candidate becomes a light person of degree rank (about half of
+  Ming *jinshi* came from families with no degree-holder, a fifth in the Qing by Ho's measure; P§7.2).
 - **One-generation elites**: where the elite was recruited and its sons excluded (mamluks, the Ottoman *kul*), new
-  members are light persons drawn from recruits, and their sons fall to a lower rank by the realm's custom.
+  members are light persons drawn from recruits, and the share of their sons who keep the rank is realm data, not a
+  law: sons of Ottoman sipahis took 64% of new timars in one district in 1563–64 and 10% in 1610–11 (P§7.2).
 
 Each realm's data names the routes it allows and their price (`persons.routes`: heiress custom, sale of land, grants,
 ennobling offices and years, sale of rank, examinations, recruitment), because rates differed by law far more than by
