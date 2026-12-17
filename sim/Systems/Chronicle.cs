@@ -55,6 +55,23 @@ public sealed partial class Simulation
         if (characters != null) e.Characters = characters;
     }
 
+    /// <summary>
+    /// Today's last entry, already tagged an annexation by its system, is the end of realm <paramref name="c"/> at the
+    /// hands of <paramref name="by"/>: orders its realms as the chronicle's own annexations are (the realm that ended,
+    /// then the one that took it) and tells the watch, so no second entry is written when the realm is seen gone.
+    /// </summary>
+    internal void ChronicleAnnexed(int c, int by)
+    {
+        var e = Chronicle.Last;
+        if (!Chronicle.Started || e == null || e.Day != State.Day || e.Kind != EntryKind.Annexation) return;
+        EnsureWatch();
+        e.Countries = new[] { c, by };
+        // Layout as ObserveCountry's: rulers the realm had, years since the chronicle began.
+        e.Numbers = new float[] { State.Countries[c].Reigns.Count, (State.Day - Chronicle.StartDay) / 365 };
+        e.Tone = -1;
+        Chronicle.Watch.Alive[c] = false;
+    }
+
     /// <summary>Writes an entry that has no message (shown in the chronicle and annals, not in the message log).</summary>
     public ChronicleEntry? Record(string kind, byte importance, string text, int[] countries, int[]? provinces = null,
                                   int[]? characters = null, sbyte tone = 0)

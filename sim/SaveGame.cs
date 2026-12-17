@@ -44,8 +44,11 @@ public static class SaveGame
     /// Older saves still load. The number rises so that older code refuses a save with such an event waiting.
     /// 16: disease, town and country (Outbreak.Split, the sick of each part, and DiseaseState.TownImmune, written from
     /// the first outbreak). Older saves still load; an outbreak under way in one runs on as one pool until it ends.
+    /// 17: a disease's carrier (DiseaseState.CarrierTown and CarrierCountry, written from the first carried outbreak;
+    /// OutbreakSplit.Carried and the infected carriers of each part). Older saves still load; an outbreak under way in
+    /// one is not carried and runs on as it began.
     /// </summary>
-    public const int FormatVersion = 16;
+    public const int FormatVersion = 17;
 
     /// <summary>The oldest format this build still reads, migrating it on load.</summary>
     public const int OldestReadableVersion = 7;
@@ -161,6 +164,7 @@ public static class SaveGame
         var sim = new Simulation(data, st);
         sim.MigrateStartClaims(); // older saves: opening claims written as cessions become recorded claims (ProvinceClaims.cs)
         sim.MigrateStructures(); // saves from before the structures: pressures and institutions start from the loaded state (Pressures.cs)
+        sim.MigrateKnownWorld(); // saves from before the known world, or made with it off: it starts from the loaded state (KnownWorldOrders.cs)
         st.Version = FormatVersion; // an older save is a game of this format from here on
         return sim;
     }

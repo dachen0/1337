@@ -149,6 +149,7 @@ public sealed partial class Simulation
         if (a.Fleet > 0) return CommandResult.Fail("The army is aboard a fleet: land it first");
         if (InBattle(a)) return CommandResult.Fail("The army is in battle");
         if (m.Target < 0 || m.Target >= Map.Count || Map.Provinces[m.Target].Sea) return CommandResult.Fail("Armies go to sea only aboard a fleet");
+        if (KnownRefusalAt(m.Country, m.Target, KnownPurpose.March, a.Location) is { } unknown) return CommandResult.Fail(unknown); // known world (KW1)
         if (m.Target == a.Location) { a.Path.Clear(); a.MoveProgress = 0; ArmyVersion++; return CommandResult.Done(); }
         var path = FindPath(a.Owner, a.Location, m.Target);
         if (path == null) return CommandResult.Fail($"No route to {ProvinceName(m.Target)} (need war or military access, and a land route)");
@@ -335,7 +336,7 @@ public sealed partial class Simulation
 
     CommandResult DoProposeAlliance(ProposeAllianceCmd p)
     {
-        var why = CannotProposeAlliance(p.Country, p.Target, p.Kind);
+        var why = CannotProposeAlliance(p.Country, p.Target, p.Kind) ?? KnownRefusal(p.Country, p.Target, KnownPurpose.Envoy); // known world (KW1): an envoy
         if (why != null) return CommandResult.Fail(why);
         if (IsPlayer(p.Target))
         {
@@ -376,6 +377,7 @@ public sealed partial class Simulation
         }
         if (existing != null) return CommandResult.Fail("Already guaranteed");
         if (AtWar(g.Country, g.Target)) return CommandResult.Fail("At war with them");
+        if (KnownRefusal(g.Country, g.Target, KnownPurpose.Envoy) is { } unknown) return CommandResult.Fail(unknown); // known world (KW1): an envoy
         Dip.Guarantees.Add(new Guarantee { Guarantor = g.Country, Protected = g.Target, Since = State.Day, Ruler = State.Countries[g.Country].Ruler });
         DiplomacyVersion++;
         Post(MessageKind.Info, $"{CountryName(g.Country)} guaranteed the lands of {CountryName(g.Target)}.", g.Country, g.Target);
@@ -457,6 +459,7 @@ public sealed partial class Simulation
         if (g.Target < 0 || g.Target >= State.Countries.Count || g.Target == g.Country || !State.Countries[g.Target].Alive) return CommandResult.Fail("No such country");
         if (GuaranteeBy(g.Target, g.Country) != null) return CommandResult.Fail("Already guaranteed");
         if (AtWar(g.Country, g.Target)) return CommandResult.Fail("At war with them");
+        if (KnownRefusal(g.Country, g.Target, KnownPurpose.Envoy) is { } unknown) return CommandResult.Fail(unknown); // known world (KW1): an envoy
         if (IsPlayer(g.Target))
         {
             if (IsPlayer(g.Country)) return CommandResult.Fail("Proposals between players are not supported");

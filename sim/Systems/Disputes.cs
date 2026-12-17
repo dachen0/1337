@@ -364,7 +364,10 @@ public sealed partial class Simulation
         Dip.Stats.SubjectsAbsorbed++;
         Post(MessageKind.Major, $"{CountryName(subject)}, long subject to {CountryName(overlord)}, was absorbed into its overlord's realm.", subject, overlord);
         ChronicleTag(EntryKind.Annexation, WarImportance(overlord, subject));
-        Annex(subject, overlord);
+        // The chronicle read the message as land passing, gainer first: as an annexation the realm that ended comes first,
+        // or the annals say the overlord was annexed by its subject. This entry is the realm's end, so Annex is silent.
+        ChronicleAnnexed(subject, overlord);
+        Annex(subject, overlord, announce: false);
     }
 
     /// <summary>Yearly: AI overlords absorb long-standing small subjects, more readily in a minority or a new reign.</summary>
