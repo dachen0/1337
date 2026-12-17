@@ -179,7 +179,8 @@ public sealed partial class Simulation
         var res = new TroddenLink[list.Count];
         for (int k = 0; k < res.Length; k++)
         {
-            cum += list[k].Weight * Math.Exp(-list[k].Days / decay);
+            // Parties stop where there is trade: a caravan's halts are its towns, not the empty country between them.
+            cum += list[k].Weight * Math.Exp(-list[k].Days / decay) * (TradePop(list[k].Province) + 0.01);
             res[k] = new TroddenLink(list[k].Province, (float)list[k].Days, cum);
         }
         r.Cache[from] = res;
