@@ -11,7 +11,9 @@
 // the year is the river's flood where the province is watered by one. sowing_lag: months from harvest to sowing (the
 // seed reserve waits that long, and hungry households may eat it). Climate fit K = fit_floor + (1 − fit_floor) ×
 // ramp(growing season days) × ramp(rain mm), each from its _min to its _full (river_waters: a river of class 2 or more
-// counts as full rain).
+// counts as full rain). The floors: at the edge of cultivation grain still gives about 0.4 of a normal yield a hectare
+// (northern and eastern yield ratios of 2–3 against England's 4, Slicher van Bath [N]) [calc l]; 0.3 for the other
+// systems, 0.5 for irrigated land (the water is the river's) [calc l].
 //
 // Assignment (design §2): each province's arable is one class at the start, of the first system (lowest order) whose
 // "where" matches its geography (any block; no blocks: every province). Systems with "override_only" come only from a
@@ -28,7 +30,7 @@
     "level": 4, "level_range": [3, 6], "days": 60, "days_range": [40, 90],
     "alpha": 0.35, "floor_output": 2.5, "ceiling": 2.5, "seed": 0.1, "feed": 0, "fallow": 0,
     "draught_share": 0.3, "draught_hand": 4, "crop_days": 0.6, "weather": 0.6, "flood": true, "sowing_lag": 6,
-    "season_min": 200, "season_full": 300, "rain_min": 0, "rain_full": 0, "fit_floor": 0.2,
+    "season_min": 200, "season_full": 300, "rain_min": 0, "rain_full": 0, "fit_floor": 0.5,
     "sources": {
       "level": "design §2 [N l]: Egyptian basin wheat, barley and beans, a second crop where the season allows; no yield a feddan read (P§1.3)",
       "days": "design §2 [calc l]; works upkeep 10–14 days a hectare (Borsch 2014 [R], P§1.3) is stage P3's, not here",
@@ -46,7 +48,7 @@
     "level": 5, "level_range": [3, 8], "days": 100, "days_range": [60, 150],
     "alpha": 0.35, "floor_output": 2.5, "ceiling": 2.5, "seed": 0.1, "feed": 0, "fallow": 0.65,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 1.2, "sowing_lag": 5,
-    "season_min": 100, "season_full": 180, "rain_min": 400, "rain_full": 700, "fit_floor": 0.1,
+    "season_min": 100, "season_full": 180, "rain_min": 400, "rain_full": 700, "fit_floor": 0.3,
     "sources": {
       "level": "design §2: potato 3–4 times the food a hectare of wheat with fallow (land_and_settlement.md) [calc l]",
       "days": "design §2 [N l]", "alpha": "design §2 [calc l]", "floor_output": "design §14 P1 (as all systems)",
@@ -63,7 +65,7 @@
     "level": 3, "level_range": [2, 4.5], "days": 70, "days_range": [50, 100],
     "alpha": 0.35, "floor_output": 2.5, "ceiling": 2.5, "seed": 0.01, "feed": 0, "fallow": 0.5,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 1, "sowing_lag": 7,
-    "season_min": 120, "season_full": 200, "rain_min": 400, "rain_full": 700, "fit_floor": 0.1,
+    "season_min": 120, "season_full": 200, "rain_min": 400, "rain_full": 700, "fit_floor": 0.3,
     "sources": {
       "level": "design §2: Sanders, Parsons & Santley via the Santa María Asunción codex test [S]; Offner 1980 [S]; maize about twice wheat's food a hectare [calc]",
       "days": "design §2 [N l]", "alpha": "design §2 [calc l]", "floor_output": "design §14 P1 (as all systems)",
@@ -82,7 +84,7 @@
     "level": 9, "level_range": [6, 12], "days": 160, "days_range": [130, 200],
     "alpha": 0.45, "floor_output": 2.5, "ceiling": 3, "seed": 0.05, "feed": 0, "fallow": 0,
     "draught_share": 0.2, "draught_hand": 3, "crop_days": 0.5, "weather": 0.8, "sowing_lag": 7,
-    "season_min": 180, "season_full": 240, "rain_min": 900, "rain_full": 1300, "river_waters": true, "fit_floor": 0.1,
+    "season_min": 180, "season_full": 240, "rain_min": 900, "rain_full": 1300, "river_waters": true, "fit_floor": 0.3,
     "sources": {
       "level": "Buck's survey via Wang, Guo & Deng 2023 [R]: 2,490 kg a hectare in the rice zone, about 8–11 rations (P§1.4) [calc m]",
       "days": "Huang [S]: about 10 days a mu of wet rice, about 160 a hectare a crop (P§1.4) [calc m]",
@@ -100,7 +102,7 @@
     "level": 1.5, "level_range": [1, 2.5], "days": 50, "days_range": [30, 90],
     "alpha": 0.25, "floor_output": 2.5, "ceiling": 2, "seed": 0.05, "feed": 0, "fallow": 0.5,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 1.3, "sowing_lag": 8,
-    "season_min": 180, "season_full": 270, "rain_min": 250, "rain_full": 600, "fit_floor": 0.1,
+    "season_min": 180, "season_full": 270, "rain_min": 250, "rain_full": 600, "fit_floor": 0.3,
     "sources": {
       "level": "design §2 [N l]: a hectare in the bush-fallow cycle; modern traditional millet 400–800 kg a hectare [N] (P§1.5, no series found)",
       "days": "design §2 [N l]", "alpha": "design §2 [calc l]", "floor_output": "design §14 P1 (as all systems)",
@@ -117,7 +119,7 @@
     "level": 1.4, "level_range": [1.0, 1.8], "days": 30, "days_range": [25, 40],
     "alpha": 0.25, "floor_output": 2.5, "ceiling": 1.8, "seed": 0.2, "feed": 0, "fallow": 0.5,
     "draught_share": 0.3, "draught_hand": 4, "crop_days": 0.6, "weather": 1.2, "sowing_lag": 5,
-    "season_min": 150, "season_full": 240, "rain_min": 200, "rain_full": 400, "fit_floor": 0.1,
+    "season_min": 150, "season_full": 240, "rain_min": 200, "rain_full": 400, "fit_floor": 0.4,
     "sources": {
       "level": "design §2: Munro [R]; Slicher van Bath's yield ratio 6–7 [N] (P§1.2)",
       "days": "P§1.2: half the arable fallow, lighter ploughs (the ard), 25–40 days a hectare [calc l]",
@@ -135,7 +137,7 @@
     "level": 0.5, "level_range": [0.3, 0.8], "days": 15, "days_range": [10, 20],
     "alpha": 0.15, "floor_output": 2.5, "ceiling": 1.5, "seed": 0.05, "feed": 0, "fallow": 0.87,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 1, "sowing_lag": 6,
-    "season_min": 300, "season_full": 360, "rain_min": 1000, "rain_full": 1600, "fit_floor": 0.2,
+    "season_min": 300, "season_full": 360, "rain_min": 1000, "rain_full": 1600, "fit_floor": 0.3,
     "sources": {
       "level": "design §2: a hectare in the cycle, 4–6 a cropped hectare [N l]",
       "days": "P§1.6: Laos swiddens [S], about 145 man-days a cropped hectare, about 15 a hectare in the cycle [calc]",
@@ -152,7 +154,7 @@
     "level": 1.2, "level_range": [0.8, 1.6], "days": 25, "days_range": [20, 35],
     "alpha": 0.25, "floor_output": 2.5, "ceiling": 1.8, "seed": 0.3, "feed": 0, "fallow": 0.4,
     "draught_share": 0.35, "draught_hand": 4, "crop_days": 0.6, "weather": 1.2, "sowing_lag": 1,
-    "season_min": 90, "season_full": 160, "rain_min": 250, "rain_full": 450, "fit_floor": 0.1,
+    "season_min": 90, "season_full": 160, "rain_min": 250, "rain_full": 450, "fit_floor": 0.4,
     "sources": {
       "level": "design §2: Slicher van Bath's ratio about 4 in eastern Europe [N] (P§1.1) [calc l]",
       "days": "design §2: long fallow or outfield [calc l]", "alpha": "design §2 [calc l]",
@@ -170,7 +172,7 @@
     "level": 2.0, "level_range": [1.5, 2.5], "days": 40, "days_range": [35, 50],
     "alpha": 0.3, "floor_output": 2.5, "ceiling": 2.0747, "seed": 0.25, "feed": 0, "fallow": 0.36,
     "draught_share": 0.35, "draught_hand": 4, "crop_days": 0.65, "weather": 1, "sowing_lag": 2,
-    "season_min": 100, "season_full": 180, "rain_min": 300, "rain_full": 550, "fit_floor": 0.1,
+    "season_min": 100, "season_full": 180, "rain_min": 300, "rain_full": 550, "fit_floor": 0.4,
     "sources": {
       "level": "Broadberry et al. 2010 T1, T2 [R]: wheat 8 bushels an acre net of seed, a third fallow, about 1.7 rations a hectare of arable net, 2.0 gross (P§1.1) [calc m]",
       "days": "P§1.1: tasks (two ploughings, harrowing, reaping, threshing, carting) 35–45 a hectare of arable; 11.5 M acres and 0.75 M arable workers at 250–300 days, 40–50 [calc m]",
@@ -191,7 +193,7 @@
     "level": 18, "level_range": [12, 25], "days": 280, "days_range": [250, 330],
     "alpha": 0.45, "floor_output": 2.5, "ceiling": 3, "seed": 0.05, "feed": 0, "fallow": 0,
     "draught_share": 0.2, "draught_hand": 3, "crop_days": 0.5, "weather": 0.8, "sowing_lag": 3,
-    "season_min": 270, "season_full": 330, "rain_min": 1000, "rain_full": 1500, "river_waters": true, "fit_floor": 0.1,
+    "season_min": 270, "season_full": 330, "rain_min": 1000, "rain_full": 1500, "river_waters": true, "fit_floor": 0.3,
     "sources": {
       "level": "Li & van Zanden 2012 [R]: 3 shi a mu in normal years; Buck's double crop 3,680 kg a hectare [R] (P§1.4) [calc m]",
       "days": "P§1.4: a double crop with winter wheat 250–330 days a hectare [calc m]", "alpha": "as one crop [calc l]",
@@ -207,7 +209,7 @@
     "level": 12, "level_range": [8, 20], "days": 300, "days_range": [200, 400],
     "alpha": 0.45, "floor_output": 2.5, "ceiling": 3, "seed": 0.01, "feed": 0, "fallow": 0,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 0.6, "sowing_lag": 2,
-    "season_min": 200, "season_full": 300, "rain_min": 0, "rain_full": 0, "fit_floor": 0.2,
+    "season_min": 200, "season_full": 300, "rain_min": 0, "rain_full": 0, "fit_floor": 0.3,
     "sources": {
       "level": "design §2: several harvests a year (multi-harvest claims [S]; Robertson 1983 [S]) [N l]",
       "days": "design §2 [N l]", "alpha": "design §2 [calc l]", "floor_output": "design §14 P1 (as all systems)",
@@ -222,7 +224,7 @@
     "level": 5, "level_range": [3, 8], "days": 80, "days_range": [50, 120],
     "alpha": 0.3, "floor_output": 2.5, "ceiling": 2, "seed": 0.1, "feed": 0, "fallow": 0.65,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 0.7, "sowing_lag": 3,
-    "season_min": 300, "season_full": 360, "rain_min": 1000, "rain_full": 1500, "fit_floor": 0.1,
+    "season_min": 300, "season_full": 360, "rain_min": 1000, "rain_full": 1500, "fit_floor": 0.3,
     "sources": {
       "level": "design §2 [N l]", "days": "design §2 [N]", "alpha": "design §2 [calc l]",
       "floor_output": "design §14 P1 (as all systems)", "ceiling": "design §2 [calc l]", "seed": "design §2: planting stock [N l]",

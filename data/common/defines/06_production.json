@@ -23,8 +23,10 @@
   // (design §7) and other lines (P6). Pasture goods jobs (settlement_pasture_goods) likewise.
   "production_not_crops": ["Pastures", "Hunting grounds"],
   // The seed reserve (design §1.4): households eat it before they go hungry (wealth §3.4: "seed and grain first", and in
-  // famine it goes), here when their ration would fall below the hunger line (hunger_start, 1.0) [calc].
-  "production_seed_eaten_below": 1.0,
+  // famine it goes): here when their ration would fall below the famine line, where hunger reaches famine_threshold
+  // (1.0 − 0.25 × (1.0 − 0.5) = 0.875 rations; hunger_start, hunger_full) [calc]. Short of seed at sowing, they sow from
+  // their stores and food down to the same line.
+  "production_seed_eaten_below": 0.875,
   // Tests only: the extension (design §14 P1): settlement's holdings as one dry-grain class, its customary days 1337's.
   "production_settlement_extension": false
 }
