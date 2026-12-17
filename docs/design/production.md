@@ -678,6 +678,25 @@ price rise in a poor year (0.19: the beasts killed when the grass fails feed the
 contraction runs only through idle arable; and the herders' jobs fill last (jobs' fixed order), so after the pandemic
 the grass's food falls from 3.5 M to 0.3 M rations while the herd a head rises. Both wait: wool and meat at their
 prices (P5), the jobs' order by what a day returns (P4, family's seam).
+**The seam with wealth's bands (W1, `wealth_bands`; not wired).** With wealth off the stores and advances are this
+stage's own account, as above. With both on they run unchanged and the books close (wealth's `GrainEaten` reads the
+food taken to sow as gone from the bands' grain in proportion), but the claim names no band. The seam, when wealth
+settles it:
+1. *At sowing* (`SeedChain`): the farming bands (landless, smallholders, full holders, weighted as `WealthHarvest`
+   weights the crop) sow from their own grain above their famine line; what they lack is lent from the grain of, in
+   §3.4 step 3's order, the band above, merchants and rentiers, the clergy, the holder's barn, the crown's barn. Each
+   loan moves grain from the lender's slot to `Prod.Seed`, lowers `ps.Food` and `FoodRef` by the same amount (so it is
+   not read as eaten), and records the claim with its debtor band and its creditor (a band of the place, else the barn's
+   owner, `BarnOwner`): `SeedAdvance` gains `DebtorBand` and `CreditorBand`.
+2. *At the next harvest*, after `WealthHarvest` puts the crop in the bands' grain: the debtor band repays the rations in
+   kind from its grain to the creditor's slot, valued at `GrainValue(p)` for the counters; what it lacks stays owed
+   with `DebtSince`, like arrears, and goes down §3.4's chain. `Deliver` takes from every band by its take and sends to
+   the payee's seat, so this needs a band-to-slot sibling in `WealthDues.cs` (`RepayInKind(p, band, creditor,
+   rations)`); interest, if any, by §7.2.
+3. *Beasts:* the meat of beasts killed when the grass fails or in famine goes to the bands that own the herd (W2's
+   livestock); until then, with both on, it is food no band holds.
+4. *Tests both ways:* wealth off, the claim on the holder as now; wealth on, a seed shortfall leaves a claim of a named
+   band on a named band or barn, repaid from the next crop, and the bands' grain, the barns and `Prod.Seed` close.
 
 ### P2 — Soil as a state, switch `production_soil`
 
