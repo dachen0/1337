@@ -1,0 +1,43 @@
+// Structures targets for the plausibility harness (docs/plausibility.md), measured by sim/Stats/StructuresCollector.cs.
+// Anchors: docs/design/structures.md "Calibration targets" and docs/research/structure_and_agency.md (R§n).
+{
+  "targets": [
+    { "id": "structures.ruler_slope_personal", "group": "Structures", "unit": "log territory per SD",
+      "description": "Change of log territory over a reign per +1 SD of the ruler's ability, where rule is personal (π ≥ 0.8)",
+      "target": 0.15, "min": 0.12, "max": 0.18, "confidence": "low",
+      "source": "Ottinger & Voigtländer (R§1.2): +0.8 SD of state performance per SD of ruler ability where unconstrained; structures.md §5" },
+    { "id": "structures.ruler_slope_constrained", "group": "Structures", "unit": "log territory per SD",
+      "description": "The same where rule is constrained (π ≤ 0.3)",
+      "target": 0, "min": -0.05, "max": 0.05, "confidence": "low",
+      "source": "Ottinger & Voigtländer (R§1.2): about 0 where parliaments constrained the ruler; structures.md §5" },
+    { "id": "structures.ruler_slope_all", "group": "Structures", "unit": "log territory per SD",
+      "description": "The same over all reigns of 3 years or more",
+      "target": null, "min": null, "max": null, "confidence": "low", "source": "information" },
+    { "id": "structures.minority_civil_war_personal", "group": "Structures", "unit": "share",
+      "description": "Minorities followed by a rising within 10 years, where rule is personal (π > 0.7)",
+      "target": 0.4, "min": 0.3, "max": 0.5, "confidence": "low",
+      "source": "R§4 cases [calc, low]: Richard II, Henry VI, Charles VI, Charles IX against minorities absorbed by councils" },
+    { "id": "structures.minority_civil_war_constrained", "group": "Structures", "unit": "share",
+      "description": "Minorities followed by a rising within 10 years, where rule is constrained (π < 0.4)",
+      "target": 0.05, "min": 0, "max": 0.1, "confidence": "low",
+      "source": "R§4 cases [calc, low]",
+      "needs": "realms with π below 0.4: institutions deepen over generations (administration by know-how, assemblies)" },
+    { "id": "structures.minority_civil_war_all", "group": "Structures", "unit": "share",
+      "description": "Minorities followed by a rising within 10 years, all realms with lords",
+      "target": null, "min": null, "max": null, "confidence": "low", "source": "information" },
+    { "id": "structures.adult_civil_war_personal", "group": "Structures", "unit": "share",
+      "description": "Adult accessions followed by a rising within 10 years where personalness was above 0.7 (the base rate for the minority rows)",
+      "target": null, "min": null, "max": null, "confidence": "low", "source": "information: a minority's effect is its rate over this one" },
+    { "id": "structures.adult_civil_war_constrained", "group": "Structures", "unit": "share",
+      "description": "Adult accessions followed by a rising within 10 years where personalness was below 0.4",
+      "target": null, "min": null, "max": null, "confidence": "low", "source": "information: a minority's effect is its rate over this one" },
+    { "id": "structures.revolts_high_stress_ratio", "group": "Structures", "unit": "×",
+      "description": "Risings per realm-year in the third of realm-years with the highest stress Ψ against the lowest third",
+      "target": null, "min": null, "max": null, "confidence": "low",
+      "source": "information (Goldstone, R§2: trouble becomes general when masses, elite and treasury are strained together)" },
+    { "id": "structures.wars_high_elite_ratio", "group": "Structures", "unit": "×",
+      "description": "Wars declared per realm-year in the third of realm-years with the highest elite pressure against the lowest",
+      "target": null, "min": null, "max": null, "confidence": "low",
+      "source": "information (R§2–3: wars clustered where nobilities were squeezed and competing)" }
+  ]
+}

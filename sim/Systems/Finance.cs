@@ -176,13 +176,14 @@ public sealed partial class Simulation
         var g = Governor(c);
         if (g != null)
         {
-            double d = SkillOf(g, Skill.Governance) - CR.Generation.SkillMean;
+            double pi = Personalness(c, PersonalFunction.Revenue); // the person's weight (Institutions.cs)
+            double d = AbilityPoints(g, AbilityUse.CourtCost); // the one read (Institutions.cs, PLAN §5.12)
             if (d != 0 && D.CourtPerGovernance != 0)
             {
-                factor += D.CourtPerGovernance * d;
-                b?.Pct($"Governance of {NameOf(g)} ({SkillOf(g, Skill.Governance)})", D.CourtPerGovernance * d);
+                factor += D.CourtPerGovernance * d * pi;
+                b?.Pct($"Governance of {NameOf(g)} ({Breakdown.Signed(d, 0)} from the mean)", D.CourtPerGovernance * d * pi);
             }
-            factor += TraitFactor(g, D.CourtTraits, b);
+            factor += TraitFactor(g, D.CourtTraits, b, pi);
         }
         return D.CourtShare * est * Math.Max(0.2, factor);
     }
@@ -192,16 +193,17 @@ public sealed partial class Simulation
         double est = Establishment(c);
         b?.Base($"{Breakdown.Num(D.PatronageShare * 100, 0)}% of the crown's establishment", D.PatronageShare * est);
         var g = Governor(c);
-        double factor = 1 + (g != null ? TraitFactor(g, D.PatronageTraits, b) : 0);
+        double factor = 1 + (g != null ? TraitFactor(g, D.PatronageTraits, b, Personalness(c, PersonalFunction.Revenue)) : 0);
         return D.PatronageShare * est * Math.Max(0.2, factor);
     }
 
-    double TraitFactor(Character g, Dictionary<string, double> table, Breakdown? b)
+    double TraitFactor(Character g, Dictionary<string, double> table, Breakdown? b, double scale = 1)
     {
         double f = 0;
         foreach (var t in g.Traits)
         {
             if (!table.TryGetValue(t, out var v) || v == 0) continue;
+            v *= scale;
             f += v;
             b?.Pct(Data.Traits.TryGet(t, out var td) ? $"{NameOf(g)} is {td.Name.ToLowerInvariant()}" : t, v);
         }
@@ -335,12 +337,14 @@ public sealed partial class Simulation
         if (f.DefaultMemory > 0.01)
             Add($"Repudiated or fell into arrears (memory {Breakdown.Num(f.DefaultMemory, 2)}, fading)", D.DefaultPremium * f.DefaultMemory);
         if (f.Defaulter >= 0 && f.Defaulter == country.Ruler) Add("The ruler who repudiated still reigns", D.DefaulterRulerPremium);
-        if (country.Minority) Add("A minor on the throne", D.MinorityPremium);
+        // The governor's person counts as far as it weighs in the crown's finances (Institutions.cs).
+        double pi = Personalness(c, PersonalFunction.Revenue);
+        if (country.Minority) Add("A minor on the throne", D.MinorityPremium * pi);
         var g = Governor(c);
         if (g != null)
         {
-            int gov = SkillOf(g, Skill.Governance);
-            Add($"Governance of {NameOf(g)} ({gov})", D.GovernancePremium * (gov - CR.Generation.SkillMean));
+            double gov = AbilityPoints(g, AbilityUse.Credit); // the one read (Institutions.cs, PLAN §5.12)
+            Add($"Governance of {NameOf(g)} ({Breakdown.Signed(gov, 0)} from the mean)", D.GovernancePremium * gov * pi);
         }
         if (f.Repaid > 0)
             Add($"Record of repaid loans ({Breakdown.Num(f.Repaid, 0)} gold)", -Math.Min(D.MaxHistoryDiscount, D.HistoryDiscount * f.Repaid / AnnualRevenue(c)));
@@ -1163,7 +1167,7 @@ public sealed partial class Simulation
         double v = 0;
         foreach (var t in g.Traits)
             if (Data.Traits.TryGet(t, out var d) && d.Personality.TryGetValue(key, out var w)) v += w;
-        return v;
+        return v * Personalness(c); // as far as the person weighs (Institutions.cs)
     }
 
     /// <summary>

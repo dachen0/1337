@@ -58,14 +58,16 @@ public class MoneyTests
         // Golden hashes of the test world (seed 3) with markets on and money off, taken from the code before money
         // (main at 216bfcd: the default world there, with wages, assemblies, the climate over time, persons, know-how and armies by source on).
         // Settlement (which landed after money) is off too: OffFrom switches off money and everything later.
+        // Retaken once for the structures (agent/structures: no temperaments; pressures and institutions in the state; no
+        // switch): the same values as that branch's code before money (7cc5af5) gives.
         var sim = Simulation.NewGame(GameData.Load(WorldFixture.WithDefines(w.Source, "{ " + WorldFixture.OffFrom("money") + " }")), 3);
         Assert.True(sim.MarketsOn);
         Assert.False(sim.MoneyOn);
         Assert.Null(sim.State.Money);
         sim.State.Version = 5;
-        Assert.Equal("3ABEBE3E7C4838BB", SaveGame.StateHash(sim.State));
+        Assert.Equal("907050EA9F0BC8F6", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("34260EAA8B1F5211", SaveGame.StateHash(sim.State));
+        Assert.Equal("5F62228FB2B742C6", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Money);
         Assert.DoesNotContain("\"Money\"", SaveGame.Serialize(sim));
         int c = sim.State.Countries.First(x => x.Alive).Id;
@@ -321,14 +323,14 @@ public class MoneyTests
     public void LedgerOffChangesNothing()
     {
         // Golden hashes of the default test world (money on, ledger off), from the code before the ledger: every
-        // treasury write replaced by a ledger hook must do exactly what it did. Taken at main bb16497 (everything on),
-        // and at 15ede0a (before settlement landed: settlement off here).
+        // treasury write replaced by a ledger hook must do exactly what it did. Taken at main 8d2ebd1 (structures
+        // landed), with everything on and with settlement off (the first pins, at 15ede0a and bb16497, held too).
         Assert.False(w.Data.Defines.LedgerEnabled);
         var noSettlement = GameData.Load(WorldFixture.WithDefines(w.Source, "{ " + WorldFixture.OffFrom("settlement") + " }"));
         foreach (var (data, seed, start, end) in new[]
                  {
-                     (w.Data, 3UL, "12CB4CDB283FFF32", "F086754587485EE0"), (w.Data, 7UL, "1217E3D86B7E79A9", "38E1F0E657397896"),
-                     (noSettlement, 3UL, "A784ADFEA0C2FEBD", "7B068AD7D47D9D21"), (noSettlement, 7UL, "865F9156BB34723B", "71DD043F24ED4EE9"),
+                     (w.Data, 3UL, "42A343F2A3ECADD7", "419FB52D08FCF2EE"), (w.Data, 7UL, "A705FD0C3D833272", "E2B92806B293E76C"),
+                     (noSettlement, 3UL, "92AD6A59BA5803A0", "053FA7898E229194"), (noSettlement, 7UL, "264678A756A61215", "1AECF3E260694ACE"),
                  })
         {
             var sim = Simulation.NewGame(data, seed);

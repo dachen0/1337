@@ -392,6 +392,9 @@ public sealed partial class Simulation
         if (d.Realm >= State.Countries.Count || !State.Countries[d.Realm].Alive) return "the realm is no more";
         if (LordById(d.Leader) is not { Alive: true } l || l.Realm != d.Realm) return "its leader no longer holds land of the crown";
         if (LordHead(l) is not { } h || !h.Alive) return "its leader is dead";
+        // The house's head may have inherited another crown since the demand: he does not rise for a second
+        // (RealmConflict.cs), and a realm let go would have one ruler for two crowns.
+        if (RealmRuledBy(h.Id) >= 0) return "its leader now wears another crown";
         if (d.Claimant >= 0 && Ch(d.Claimant) is not { Alive: true }) return "the claimant is dead";
         return null;
     }

@@ -726,7 +726,8 @@ public sealed partial class Simulation
         var (heir, how) = FindHeir(countryId, dead);
         if (heir == null)
         {
-            heir = Generator.FoundHouse(countryId, 25, 50);
+            // A rebel realm still fighting raises its next leader from its own gentry (Movements.cs).
+            heir = FightingRebels(countryId) ? RebelSuccessor(countryId) : Generator.FoundHouse(countryId, 25, 50);
             how = "New house";
             State.Demography.NewHouseSuccessions++;
         }
@@ -956,8 +957,8 @@ public sealed partial class Simulation
     }
 
     /// <summary>
-    /// Elective monarchy: the most able adult layman of the ruling house or of another house of the realm,
-    /// with a preference for the ruling house.
+    /// Elective monarchy: the electors' choice among the adult laymen of the ruling house and the realm's other houses,
+    /// by their interests (<see cref="ElectiveScore"/>), not by ability.
     /// </summary>
     Character? ElectiveChoice(int countryId, Character ruler)
     {
@@ -975,12 +976,29 @@ public sealed partial class Simulation
         return best;
     }
 
-    public double ElectiveScore(Character c, int rulingHouse)
+    /// <summary>
+    /// How the electors rate a candidate (great-man audit finding 9; R§1.3: elections were bargains over kin, grants
+    /// and the candidate's power): the late ruler's kin, the strength of the candidate's house among the realm's lords,
+    /// a man they can deal with (his statecraft, weighted little), and not too old.
+    /// </summary>
+    public double ElectiveScore(Character c, int rulingHouse, Breakdown? b = null)
     {
         double score = 0;
-        for (int s = 0; s < Skill.Count; s++) score += SkillOf(c, s);
-        if (c.House == rulingHouse) score += CR.Succession.ElectiveHouseBonus;
-        score -= Math.Max(0, AgeOf(c) - 55) * 0.25;
+        if (c.House == rulingHouse) { score += CR.Succession.ElectiveHouseBonus; b?.Add("Of the late ruler's house", CR.Succession.ElectiveHouseBonus); }
+        if (c.House >= 0 && LordOfHouse(c.House) is { Alive: true } lord && lord.Realm == c.Country)
+        {
+            double mine = LordStrength(lord.Id), most = 1;
+            foreach (int id in LordsOf(c.Country)) most = Math.Max(most, LordStrength(id));
+            double x = CR.Succession.ElectivePower * Math.Clamp(mine / most, 0, 1);
+            score += x;
+            b?.Add($"Power of his house ({LordName(lord)})", x);
+        }
+        double z = AbilityZ(c, AbilityUse.Election) * CR.Succession.ElectiveStatecraft; // the one read (Institutions.cs, PLAN §5.12)
+        score += z;
+        if (z != 0) b?.Add("A man the electors can deal with (statecraft)", z);
+        double age = -Math.Max(0, AgeOf(c) - 55) * 0.25;
+        score += age;
+        if (age != 0) b?.Add("Old", age);
         return score;
     }
 
@@ -1077,6 +1095,7 @@ public sealed partial class Simulation
 
     List<(string Label, Dictionary<string, double> Mods)>?[] rulerMods = Array.Empty<List<(string, Dictionary<string, double>)>?>();
     int[] rulerModsVersion = Array.Empty<int>();
+    (double A, double Assembly, double Justice)[] rulerModsPi = Array.Empty<(double, double, double)>();
 
     /// <summary>Called from <c>CountryModSources</c>: the ruler's (or regent's) skills and traits, and any regency.</summary>
     void RulerModSources(int c, ref ModSum sum)
@@ -1095,33 +1114,47 @@ public sealed partial class Simulation
         {
             rulerMods = new List<(string, Dictionary<string, double>)>?[n];
             rulerModsVersion = new int[n];
+            rulerModsPi = new (double, double, double)[n];
         }
         var cached = rulerMods[c];
-        if (cached != null && rulerModsVersion[c] == rulerVersion) return cached;
+        // Also kept for the depths personalness was reckoned from: they move in other systems too (the assembly's in
+        // Assemblies.cs), and a loaded game, whose cache starts empty, must see the same modifiers.
+        var pi = PersonalnessInputs(c);
+        if (cached != null && rulerModsVersion[c] == rulerVersion && rulerModsPi[c] == pi) return cached;
         var list = new List<(string, Dictionary<string, double>)>();
         var country = State.Countries[c];
         var ruler = Ch(country.Ruler);
         if (ruler != null)
         {
+            // Every term counts as far as the person weighs in its function (personalness, Institutions.cs).
             if (country.Minority)
             {
-                list.Add(("Regency (minor ruler)", CR.Regency));
+                list.Add(("Regency (minor ruler)", PersonalMods(c, CR.Regency)));
                 var regent = Ch(country.Regent);
-                if (regent != null) AddSkillMods(list, regent, "Regent");
+                if (regent != null) AddSkillMods(list, regent, "Regent", c);
             }
             else
             {
-                AddSkillMods(list, ruler, "Ruler");
+                AddSkillMods(list, ruler, "Ruler", c);
                 foreach (var t in ruler.Traits)
-                    if (Data.Traits.TryGet(t, out var d) && d.Ruler.Count > 0) list.Add(($"Ruler: {d.Name}", d.Ruler));
+                    if (Data.Traits.TryGet(t, out var d) && d.Ruler.Count > 0) list.Add(($"Ruler: {d.Name}", PersonalMods(c, d.Ruler)));
             }
         }
         rulerMods[c] = list;
         rulerModsVersion[c] = rulerVersion;
+        rulerModsPi[c] = pi;
         return list;
     }
 
-    void AddSkillMods(List<(string, Dictionary<string, double>)> list, Character c, string who)
+    /// <summary>A ruler's modifiers scaled by the personalness of each one's function.</summary>
+    Dictionary<string, double> PersonalMods(int country, Dictionary<string, double> mods)
+    {
+        var r = new Dictionary<string, double>(mods.Count);
+        foreach (var (k, v) in mods) r[k] = v * Personalness(country, FunctionOf(k));
+        return r;
+    }
+
+    void AddSkillMods(List<(string, Dictionary<string, double>)> list, Character c, string who, int country)
     {
         for (int s = 0; s < Skill.Count; s++)
         {
@@ -1131,7 +1164,7 @@ public sealed partial class Simulation
             double d = v - CR.Generation.SkillMean;
             if (d == 0) continue;
             var mods = new Dictionary<string, double>();
-            foreach (var (k, per) in def.RulerPerPoint) mods[k] = per * d;
+            foreach (var (k, per) in def.RulerPerPoint) mods[k] = per * d * Personalness(country, FunctionOf(k));
             list.Add(($"{who}'s {def.Name.ToLowerInvariant()} ({v})", mods));
         }
     }
