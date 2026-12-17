@@ -30,6 +30,7 @@ static class KnownWorldReport
             "check" => Check(opts, load),
             "stats" => Stats(opts, load),
             "orders" => KnownWorldOrdersReport.Main(opts, load),
+            "why" => KnownWorldOrdersReport.Why(opts, load),
             _ => Usage(),
         };
     }

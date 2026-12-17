@@ -287,6 +287,7 @@ public sealed partial class Simulation
 
     internal void YearlyKnownWorld()
     {
+        ProfileKnownOrders();
         var kw = State.KnownWorld!;
         kw.Passes++;
         int now = KnownMonth;

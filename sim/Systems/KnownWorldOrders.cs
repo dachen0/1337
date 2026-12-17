@@ -130,7 +130,26 @@ public sealed partial class Simulation
     /// </summary>
     public string? KnownRefusal(int court, int realm, KnownPurpose purpose)
     {
-        if (!KnownOrdersOn || court < 0 || court >= State.Countries.Count) return null;
+        if (!KnownOrdersOn) return null;
+        if (Profiler == null) return RefuseRealm(court, realm, purpose);
+        long t = System.Diagnostics.Stopwatch.GetTimestamp();
+        try { return RefuseRealm(court, realm, purpose); }
+        finally { kwQueryTicks += System.Diagnostics.Stopwatch.GetTimestamp() - t; }
+    }
+
+    // The orders' own time, given to the profiler once a year (known_world.orders): every refusal asked, views included.
+    long kwQueryTicks;
+
+    internal void ProfileKnownOrders()
+    {
+        if (Profiler == null || kwQueryTicks == 0) return;
+        Profiler("known_world.orders", kwQueryTicks * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
+        kwQueryTicks = 0;
+    }
+
+    string? RefuseRealm(int court, int realm, KnownPurpose purpose)
+    {
+        if (court < 0 || court >= State.Countries.Count) return null;
         var need = NeedFor(purpose);
         if (KnowsRealm(court, realm, true, need) >= need) return null;
         Note(court, realm, -1, purpose);
@@ -161,7 +180,16 @@ public sealed partial class Simulation
     /// </summary>
     public string? KnownRefusalAt(int court, int province, KnownPurpose purpose, int near = -1)
     {
-        if (!KnownOrdersOn || court < 0 || court >= State.Countries.Count || province < 0 || province >= Map.Count) return null;
+        if (!KnownOrdersOn) return null;
+        if (Profiler == null) return RefuseAt(court, province, purpose, near);
+        long t = System.Diagnostics.Stopwatch.GetTimestamp();
+        try { return RefuseAt(court, province, purpose, near); }
+        finally { kwQueryTicks += System.Diagnostics.Stopwatch.GetTimestamp() - t; }
+    }
+
+    string? RefuseAt(int court, int province, KnownPurpose purpose, int near)
+    {
+        if (court < 0 || court >= State.Countries.Count || province < 0 || province >= Map.Count) return null;
         var need = NeedFor(purpose);
         bool ties = need <= KnownGrade.Report; // a tie gives a report, no more
         var g = KnowsAt(court, province, ties);

@@ -74,6 +74,33 @@ static class KnownWorldOrdersReport
         return 0;
     }
 
+    /// <summary><c>known-world why --court A --realm B [--years n]</c>: how court A knows realm B (names or tags; the
+    /// first whose name contains the text), and what it may do to it.</summary>
+    public static int Why(Dictionary<string, string> opts, Func<GameData> load)
+    {
+        var data = load();
+        data.Defines.KnownWorldEnabled = true;
+        data.Defines.KnownWorldOrders = true;
+        var s = Simulation.NewGame(data, (ulong)(opts.TryGetValue("seed", out var sd) ? int.Parse(sd) : 1));
+        int years = opts.TryGetValue("years", out var y) ? int.Parse(y) : 0;
+        for (int d = 0; d < years * 365; d++) s.Tick();
+        int Find(string what) =>
+            s.State.Countries.FirstOrDefault(c => c.Alive && c.Tag == what)?.Id ??
+            s.State.Countries.FirstOrDefault(c => c.Alive && c.Name.Contains(what, StringComparison.OrdinalIgnoreCase))?.Id ?? -1;
+        int a = Find(opts.GetValueOrDefault("court", "")), b = Find(opts.GetValueOrDefault("realm", ""));
+        if (a < 0 || b < 0) { Console.Error.WriteLine("known-world why: --court and --realm (a tag or part of a name)"); return 1; }
+        var (g, age, p) = s.KnownRealm(a, b);
+        Console.WriteLine($"{s.Date}: {s.CountryName(a)} knows {s.CountryName(b)} at {GradeName(g)} (news {age} months old; neighbours {s.AreNeighbours(a, b)}; " +
+                          $"tie {s.TieWith(a, b) ?? "none"}; seats {Km(s, s.State.Countries[a].Capital, s.State.Countries[b].Capital):F0} km apart)");
+        var (based, foreign) = s.CommunitiesOf(a);
+        Console.WriteLine($"  communities heard: based {string.Join(", ", based.Select(c => s.Data.Cultures[c].Name))}; foreign {string.Join(", ", foreign.Select(c => s.Data.Cultures[c].Name))}");
+        if (p >= 0) foreach (var line in s.KnownReason(a, p)) Console.WriteLine($"  {s.ProvinceName(p)}: {line}");
+        s.State.PlayerCountry = a;
+        foreach (var k in Enum.GetValues<KnownPurpose>().Where(k => k is KnownPurpose.War or KnownPurpose.Envoy or KnownPurpose.Embargo))
+            Console.WriteLine($"  {k}: {s.KnownRefusal(a, b, k) ?? "may"}");
+        return 0;
+    }
+
     static string GradeName(KnownGrade g) => Simulation.GradeName(g);
 
     static string Name(Run r, int c) => r.Names.TryGetValue(c, out var n) ? n : $"#{c}";
@@ -86,7 +113,7 @@ static class KnownWorldOrdersReport
         if (p < 0 || !s.Map.HasCoordinates || s.Map.Provinces[p].Lat is not double lat || s.Map.Provinces[p].Lon is not double lon) return "all";
         if (lon >= 150 || lon <= -100 && lat < 32 && lat > -60 && lon >= -180 && !(lon > -120 && lat > 12)) return "Pacific";
         if (lon < -30) return "Americas";
-        if (lat >= 15 && lat <= 37.5 && lon >= -20 && lon < 34) return "North Africa";
+        if (lat >= 15 && lat <= 35 && lon >= -20 && lon < 34) return "North Africa";
         if (lat >= 12 && lat < 43 && lon >= 26 && lon < 63) return "Middle East";
         if (lat >= 35 && lon >= -30 && lon < 45) return "Europe";
         if (lat < 15 && lon >= -20 && lon < 52) return "Sub-Saharan Africa";
