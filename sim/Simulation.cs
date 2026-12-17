@@ -148,6 +148,7 @@ public sealed partial class Simulation
         foreach (var c in st.Countries) sim.UpdateCountryStats(c);
         sim.AssessThreats();
         sim.StartChronicle();
+        if (sim.D.CourtCommitments) sim.StartCommitments(); // court step 3 (Commitments.cs)
         return sim;
     }
 
@@ -225,6 +226,7 @@ public sealed partial class Simulation
             case EventKind.LordThink: RunTimed("realm_lords", e.A, OnLordThink); break;
             case EventKind.GripRecompute: RunTimed("realm_crowns", e.A, OnRealmMonth); break;
             case EventKind.ContestDecides: OnContestDecides(e.A); break;
+            case EventKind.MissionLapses: OnMissionLapses(e.A); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }

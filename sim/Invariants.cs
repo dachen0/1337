@@ -206,6 +206,7 @@ public sealed partial class Simulation
         CheckRealmInvariants(Bad);
         CheckWagesInvariants(Bad); // wages (Wages.cs)
         CheckSuccessionInvariants(Bad);
+        CheckCommitmentInvariants(Bad); // court commitments (Commitments.cs)
         return problems;
     }
 }

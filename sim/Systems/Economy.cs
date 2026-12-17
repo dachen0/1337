@@ -394,6 +394,7 @@ public sealed partial class Simulation
             c.MaxManpower = CountryMaxManpower(c.Id);
             c.Manpower = Math.Min(c.MaxManpower, c.Manpower + c.MaxManpower / Math.Max(1, D.ManpowerRecoveryMonths));
         }
+        CollectCommitments(); // court step 3 (Commitments.cs): first collections after a transfer, from the accounts just taken
         EconomyVersion++;
     }
 
