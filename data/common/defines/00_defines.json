@@ -94,7 +94,7 @@
   "min_army_men": 20,                // armies by source: lords' contingents of a few dozen men take the field
   "siege_base_days": 20,
   "siege_days_per_fort_level": 60,
-  "min_siege_men": 200,              // armies by source: scaled with the field armies (0.2% of the people)
+  "min_siege_men": 200,              // the smallest place: a castle's garrison of about 30 (10–60) × 5–10 besiegers to a defender (Limoges 23:1) (battle_siege_ransom.md: garrison, besiegers_per_defender); larger places want the garrison's men once garrisons are posts (frontiers.md §3)
   "move_pixels_per_day": 12,
   "retreat_speed": 1.5,
 

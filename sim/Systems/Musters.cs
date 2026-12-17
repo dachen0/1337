@@ -236,6 +236,55 @@ public sealed partial class Simulation
     }
 
     /// <summary>Men the crown can count on from its lords (what they owe, at a usual turnout), for its strength.</summary>
+    /// <summary>
+    /// The men a realm can put in the field and keep there, by source: its armies now (household, arrayed men, lords'
+    /// contingents, hired companies), by morale; the men its war budget would array and pay beyond what it pays now,
+    /// at recruits' morale (<see cref="ArrayableMen"/>); and the service its lords not yet in the field would send at
+    /// the usual turnout (<see cref="LordsPotential"/>). Not the reserve: men no budget can pay to raise do not fight.
+    /// The AI's war ratio reads it (<c>Strength</c>, Relations.cs); the prospect forecast's forces should read the same.
+    /// </summary>
+    public double FieldStrength(int c)
+    {
+        double s = 0, men = 0;
+        foreach (var a in State.Armies)
+        {
+            if (a.Owner != c || a.Removed) continue;
+            s += a.Men * (0.5 + 0.5 * Math.Min(1, a.Morale / Math.Max(0.1, MaxMorale(a))));
+            men += a.Men;
+        }
+        if (c < 0 || c >= State.Countries.Count || !State.Countries[c].Alive) return s;
+        return s + ArrayableMen(c, men) * (0.5 + 0.5 * Math.Min(1, D.RecruitMorale)) + LordsPotential(c);
+    }
+
+    /// <summary>
+    /// The men the crown's war budget would array beyond the armies it pays now: what the budget at war leaves after
+    /// the army's pay and the wages promised to lords, at arrayed men's pay; capped by its levy pool (manpower) and by
+    /// the food the realm can spare for more men than it has under arms.
+    /// </summary>
+    public double ArrayableMen(int c, double underArms)
+    {
+        var country = State.Countries[c];
+        double room = AiMilitaryBudget(country, war: true) - ArmyUpkeep(c) - CommittedWages(c);
+        double men = Math.Max(0, room) / Math.Max(1e-9, SourceRate(Compositions.Arrayed)) * 1000;
+        men = Math.Min(men, Math.Max(0, country.Manpower));
+        return Math.Min(men, Math.Max(0, RealmSupply(c) - underArms));
+    }
+
+    /// <summary>
+    /// Whether drafts reach a crown army standing on land its side does not hold: yes when it has stopped (a siege, a
+    /// camp) next to land its crown holds, so men and supplies come up the line. The Calais army grew from about 10,000
+    /// at the landing in 1346 to about 32,000 in 1347 while it besieged the town (Ormrod 1990; Sumption;
+    /// <c>economy_lords_military.md</c>); Rouen 1418–19 and Meaux 1421–22 were held through winter with resupply
+    /// (<c>campaigning.md</c>). An army marching deep in enemy land gets none.
+    /// </summary>
+    public bool DraftsReach(Army a)
+    {
+        if (a.Path.Count > 0) return false;
+        foreach (int nb in Map.Provinces[a.Location].Neighbors)
+            if (State.Provinces[nb].Controller == a.Owner) return true;
+        return false;
+    }
+
     public double LordsPotential(int c)
     {
         double v = 0;
