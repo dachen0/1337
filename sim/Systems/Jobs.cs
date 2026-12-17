@@ -41,6 +41,8 @@ public sealed class ProvinceJobs
     /// <summary>Wages (Wages.cs): thousands of land job slots and of workers in them, and the land factor the subsistence fill used.</summary>
     public double LandSlots, LandFilled;
     internal double FillFactor = 1, Demand = 1;
+    /// <summary>Settlement: the ration the subsistence fill grows for, against the normal (0: settlement off).</summary>
+    internal double FoodTarget;
     /// <summary>Wages: the land factor, cached for the land kept it was computed with (NaN: not yet).</summary>
     internal double Factor = 1, FactorKept = double.NaN;
 
@@ -113,6 +115,7 @@ public sealed partial class Simulation
     {
         if (j.BuildingsSnapshot.Length != ps.Buildings.Count) return false;
         if (j.FillFactor != FillFactor(p) || j.Demand != DemandOf(p)) return false; // wages: the subsistence fill or demand moved
+        if (j.FoodTarget != SettlementFoodTarget(p)) return false; // settlement: the households' food target moved
         for (int i = 0; i < ps.Buildings.Count; i++)
             if (!string.Equals(j.BuildingsSnapshot[i], ps.Buildings[i], StringComparison.Ordinal)) return false;
         Span<double> size = stackalloc double[j.ClassSize.Length];
@@ -174,6 +177,7 @@ public sealed partial class Simulation
         // for seed, fodder, ale and bad years, and the rest go to other land work (pasture, goods) before more grain.
         bool wages = WagesOn;
         j.FillFactor = FillFactor(p);
+        j.FoodTarget = SettlementFoodTarget(p); // settlement (Settlement.cs)
         double foodCount = 0, foodRations = 0;
         for (int s = 0; s < n; s++)
             if (slots[s].Food > 0)

@@ -1,0 +1,5 @@
+{
+  "name": "Settlement off",
+  "version": "1.0",
+  "description": "Turns off land and settlement (settlement_enabled false): no land stocks; wages keep their own land in use and food margin, as before settlement was built. Compare a run with and without it."
+}

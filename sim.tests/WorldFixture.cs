@@ -53,7 +53,7 @@ public sealed class WorldFixture
 
     /// <summary>DataNoMarketsNoWages with assemblies off too (the markets golden hashes predate both).</summary>
     public GameData DataNoMarketsNoWagesNoAssemblies => dataNoMarketsNoWagesNoAssemblies ??= GameData.Load(WithFile(WithDefines(Source,
-        "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff));
+        "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, \"settlement_enabled\": false }"), "common/assemblies/99_test_off.json", AssembliesOff));
 
     /// <summary>Assemblies, the climate over time and wages off: the world of realism's climate-off golden hashes.</summary>
     public GameData DataNoAssembliesNoClimateNoWages => dataNoAssembliesNoClimateNoWages ??= GameData.Load(WithFile(WithDefines(Source,
