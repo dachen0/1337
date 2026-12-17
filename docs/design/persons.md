@@ -456,6 +456,9 @@ A side table, so `Characters.cs` changes little: `GameState.Persons`:
 - Save size [calc]: 8,600 kept characters × (≈ 60 bytes of fields + a career of ≈ 10 spells × 24 bytes) ≈ 2.6 MB of
   JSON at most; ties ≈ 3,000 living adults × 10 stored ties ÷ 2 ≈ 15,000 records × 60 bytes ≈ 0.9 MB. Careers of the
   dead are cut to their last 5 spells when they die.
+- The light tier (§16) is not JSON: it is a binary block beside the JSON save, one section per region, columns in id
+  order with delta-coded days and ids, compressed (about 23 bytes a person measured), with its own version number.
+  The JSON names the block and its hash, so a mismatched pair fails to load rather than loading wrong.
 - Do not bump `SaveGame.FormatVersion` (the coordinator does at merge).
 
 ## 10. UI
