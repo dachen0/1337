@@ -618,9 +618,11 @@ public sealed partial class Simulation
         if (war)
         {
             double budget = AiMilitaryBudget(country);
-            // What the budget leaves after the army's pay and the wages promised to lords still mustering.
+            // What the budget leaves after the army's pay and the wages promised to lords still mustering; companies
+            // are hired once the lords have been summoned.
             double room = budget - ArmyUpkeep(c) - CommittedWages(c);
-            if (room > 0 && !TroopsUnpaid(c))
+            bool summoned = LordsOf(c).Count == 0 || WarsOf(c).All(w => MusterOf(c).Mustered.Contains(w.Id));
+            if (summoned && room > 0 && !TroopsUnpaid(c))
             {
                 Company? pick = null;
                 double pickDays = double.PositiveInfinity;

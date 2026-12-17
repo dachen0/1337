@@ -552,6 +552,9 @@ public sealed partial class Ai
         double budget = s.AiMilitaryBudget(c);
         double pay = s.ArmyUpkeep(c.Id);
         var crown = s.ArmiesOf(c.Id).Where(a => s.IsCrownArmy(a)).ToList();
+        // The lords are summoned (and their wages promised) before the domain is arrayed: the array fills what the
+        // budget leaves (Musters.cs summons on the day after a war begins; the AI decides monthly).
+        if (atWar && s.LordsOf(c.Id).Count > 0 && s.WarsOf(c.Id).Any(w => !s.MusterOf(c.Id).Mustered.Contains(w.Id))) return;
         if (atWar)
         {
             int current = crown.Sum(a => a.Regiments);
