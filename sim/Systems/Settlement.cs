@@ -283,6 +283,7 @@ public sealed partial class Simulation
         if (!SettlementOn || Date.Month != D.SettlementMonth) return;
         for (int p = 0; p < Map.Count; p++)
             if (!Map.Provinces[p].Sea) YearlySettlement(p);
+        CropSpreadYear(); // production P1c (ProductionCrops.cs): crops pass between peoples (off: returns at once)
     }
 
     void YearlySettlement(int p)

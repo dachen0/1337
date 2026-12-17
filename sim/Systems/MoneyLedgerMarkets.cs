@@ -80,8 +80,10 @@ public sealed partial class Simulation
             lg.Opening[m * 2 + 1] = g;
             lg.AtPass[m] = mk.Coin;
         }
-        for (int c = 0; c < State.Countries.Count; c++) OpenChest(Holder.Crown(c), State.Countries[c].Treasury, MoneyCause.Household);
-        for (int l = 0; l < State.Realm.Lords.Count; l++) OpenChest(Holder.Lord(l), State.Realm.Lords[l].Treasury, MoneyCause.LordHousehold);
+        // Only standing holders: a realm fallen or a lordship ended before the ledger opens (it opens on 1 February 1337)
+        // has a chest nothing will ever spend (review 3, finding 5: 37.6 on the generated world, seed 1).
+        for (int c = 0; c < State.Countries.Count; c++) if (State.Countries[c].Alive) OpenChest(Holder.Crown(c), State.Countries[c].Treasury, MoneyCause.Household);
+        for (int l = 0; l < State.Realm.Lords.Count; l++) if (State.Realm.Lords[l].Alive) OpenChest(Holder.Lord(l), State.Realm.Lords[l].Treasury, MoneyCause.LordHousehold);
         if (State.Musters is { } mu) foreach (var co in mu.Companies) OpenChest(Holder.Company(co.Id), co.Purse, MoneyCause.CompanyEnded);
         RebalanceLenders();
         RevalueChests();
@@ -434,6 +436,7 @@ public sealed partial class Simulation
         Add(lg.Lord, "lord");
         Add(lg.Lender, "lender");
         if (lg.Pops != null) Add(lg.Pops, "band");
+        if (lg.Plate != null) Add(lg.Plate, "plate of lord");
         foreach (var cc in lg.Companies)
         {
             if (cc.Silver < -1e-9 || cc.Gold < -1e-9) bad($"ledger: company {cc.Id} holds {cc.Silver} silver, {cc.Gold} gold");
@@ -477,6 +480,7 @@ public sealed partial class Simulation
         b[(int)HolderKind.Lender] = Sum(lg.Lender);
         foreach (var cc in lg.Companies) b[(int)HolderKind.Company] += cc.Silver + cc.Gold;
         if (lg.Pops != null) b[(int)HolderKind.Pops] = Sum(lg.Pops); // wealth W1: the bands
+        if (lg.Plate != null) b[(int)HolderKind.Plate] = Sum(lg.Plate); // wealth W1: the lords' plate
         return b;
     }
 }

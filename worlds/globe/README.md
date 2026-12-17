@@ -264,7 +264,9 @@ lands beside it.
   it its tonnages (Iwami, the Akan fields, the Zimbabwe plateau, Yunnan). India's copper (Khetri, Singhbhum) waits:
   money's fields are silver and gold. India's and South-East Asia's deposits are still tables in their NOTES.
 - `history/crops.json` (`earthgen history`): per land province its staples, animals and farming system: its
-  population region's `crops` record in the region's `resources_1337.json`, else its crop zone. Nothing reads it yet.
+  population region's `crops` record in the region's `resources_1337.json`, else its crop zone. Production reads it
+  (`production_crops`, docs/design/production.md §14 P1c): its staples and animals are the crops its people hold at
+  the start, and its system overrides the rules' first match.
 - `common/bullion/00_nodes.json`: no bullion nodes. The default ones stand for the world beyond a regional map's
   east and west edges; on the globe the Indies are on the map and American silver is ore fields not yet found.
 

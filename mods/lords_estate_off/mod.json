@@ -1,0 +1,5 @@
+{
+  "name": "Lords' estate off",
+  "version": "1.0",
+  "description": "With wealth_bands on: lords keep household_share of income as their household, as in W1's first build, instead of living to their estate (docs/design/wealth.md §20). For comparing runs."
+}

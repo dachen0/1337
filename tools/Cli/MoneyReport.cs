@@ -162,7 +162,7 @@ static class MoneyReport
             rMin = Math.Min(rMin, r); rMax = Math.Max(rMax, r); rSum += r * y; ySum += y;
         }
         Console.WriteLine($"        ledger: crowns {M(Sum(lg.Crown))}, lords {M(Sum(lg.Lord))}, markets {M(Sum(lg.Market))}, banking houses {M(Sum(lg.Lender))}, " +
-                          $"companies {M(co)}{(lg.Pops != null ? $", bands {M(Sum(lg.Pops))}" : "")}; owed {lg.Owed.Sum(o => o.Gold):F0} ({lg.Owed.Count}); since 1337: dues not collected {lg.DuesUncollected:F0}, " +
+                          $"companies {M(co)}{(lg.Pops != null ? $", bands {M(Sum(lg.Pops))}" : "")}{(lg.Plate != null ? $", plate {M(Sum(lg.Plate))}" : "")}; owed {lg.Owed.Sum(o => o.Gold):F0} ({lg.Owed.Count}); since 1337: dues not collected {lg.DuesUncollected:F0}, " +
                           $"kind eaten {lg.KindConsumed:F0}; gold:silver {rMin:F1}-{rSum / Math.Max(1e-9, ySum):F1}-{rMax:F1}");
         if (lg.Owed.Count > 0)
             Console.WriteLine("        owed by: " + string.Join(", ", lg.Owed.GroupBy(o => ((HolderKind)o.PayerKind, (MoneyCause)o.Cause))
@@ -191,6 +191,10 @@ static class MoneyReport
         for (int b = 0; b < coin.Length; b++)
             parts.Add($"{Simulation.BandNames[b]} {people[b] / 1000:F1}M {coin[b] / Math.Max(1e-9, people[b]) * 1000:F2}/kh debt {debt[b]:F0}");
         Console.WriteLine("        bands (people, coin per thousand, debt): " + string.Join("; ", parts));
+        double inc = sim.LordFlowTotal(LordFlow.Income);
+        if (inc > 0)
+            Console.WriteLine($"        lords since 1337: income {inc:F0}; " + string.Join(", ", Enumerable.Range(1, LordFlow.Count - 1).Select(k => $"{LordFlow.Names[k]} {sim.LordFlowTotal(k) / inc * 100:F1}%")) +
+                              $"; plate held {sim.PlateHeld():F0}");
         var (nc, mcoin, bcoin) = sim.CoinlessCoin();
         if (nc > 0) Console.WriteLine($"        coinless markets {nc}: their markets' coin {mcoin:F4}, their bands' coin {bcoin:F4}");
         double Y(int k)

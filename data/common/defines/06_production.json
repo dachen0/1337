@@ -59,5 +59,35 @@
   // A year's grass short of the herd kills at most this share of it (the rest live thin, are moved or bought feed): the
   // steppe's herd that "loses 40%" in a bad winter (steppe research §A1 [calc, unverified]); the murrain's 62% of 1319–20
   // was disease, not feed (Slavin 2012 [S]), and is P5's.
-  "production_herd_loss_max": 0.4
+  "production_herd_loss_max": 0.4,
+
+  // ---- Stage P1c: crops held by peoples (common/crops; sim/Systems/ProductionCrops.cs; design §14 P1c; P§1.13).
+  // A world without history/crops.json holds these everywhere (the Old World's, as the generated and stage-1 worlds were
+  // farmed before P1c).
+  "production_crops_default": ["wheat_barley", "millet_sorghum", "rice", "plough", "herding"],
+  // Crops pass between peoples by contact, yearly at settlement's month: a province's share of farms growing a crop it
+  // lacks rises by rate × (contact + share) × (1 − share) × min(1, the gain in a hectare's normal yield of the system it
+  // opens over what the class grows); at production_crop_held the crop is held and the system replaces the class's.
+  // Contact: the land neighbours' mean share × land, the best share among the ports of the province's seas × sea, the
+  // best in its realm × realm (the empires that carried maize and manioc over the ocean: Crosby 1972 [N]). The rate:
+  // from first contact to held takes about 1.4 / rate years (about 20 at 0.07) at a neighbour's full holding, so a crop
+  // crosses a province of some 100 km in one or two decades: maize from the West African coast (first record 1540) to
+  // the Asante's staple in the eighteenth century (McCann 2005 [S]), from China's coast to its south-western hills over
+  // the seventeenth and eighteenth (Ho 1955 [S]), the potato over northern Europe from the late seventeenth century to
+  // the nineteenth (Nunn and Qian 2011 [S]) [calc l].
+  "production_crop_spread": true,
+  "production_crop_held": 0.5,
+  "production_crop_rate": 0.07,
+  "production_crop_land": 1,
+  "production_crop_sea": 0.5,
+  "production_crop_realm": 0.3,
+  // Fishing (common/farming inshore_fishing): the ground off each km of coast is 2 km of inshore water (a day's
+  // paddle or row over the reef flat, the lagoon and the shore's shallows [N l]); an island's shore is 1.5 times the
+  // circumference of a round island of its true area (its coves and points [N l]) where its drawn coast is longer than
+  // that; coasts within 30° of the equator are reef and lagoon, 2.5 times the inshore yield (Newton et al. 2007 [S]:
+  // 5 t a km² of reef against [N l] 2 t of temperate inshore water).
+  "production_fish_belt_km": 2,
+  "production_fish_shore": 1.5,
+  "production_fish_reef_lat": 30,
+  "production_fish_reef": 2.5
 }

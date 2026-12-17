@@ -70,6 +70,7 @@ public sealed partial class Simulation
     {
         increase = 0;
         if (!ProductionCropsOn || Map.Provinces[p].Sea) return 0;
+        if (!HoldsBeasts(p)) { increase = 0.15; return 0; } // P1c: a people without grazing beasts keeps none (ProductionCrops.cs)
         double h = 0, inc = 0;
         foreach (var c in CropYear(p, false, new List<CropClass>(4)))
         {
@@ -245,7 +246,7 @@ public sealed partial class Simulation
 
     /// <summary>Is the slot herding (with pastoral on): a land food job named in production_herding_jobs, or a livestock goods job with food?</summary>
     bool HerdSlot(int p, in JobSlot slot) =>
-        ProductionPastoralOn && slot.Origin == JobOrigin.Land && slot.Food > 0 && (PastureSlot(p, slot) || D.ProductionHerdingJobs.Contains(slot.Source));
+        ProductionPastoralOn && slot.Origin == JobOrigin.Land && slot.Food > 0 && (PastureSlot(p, slot) || D.ProductionHerdingJobs.Contains(slot.Source)) && HoldsBeasts(p);
 
     /// <summary>
     /// The province's grass as a class of its grass system (pastoral on): its area settlement's pasture, its days the
@@ -259,13 +260,14 @@ public sealed partial class Simulation
         var sys = GrassSystemOf(p);
         double area = Sett.Pasture[p];
         if (sys == null || area <= 1e-12) return null;
+        bool nomads = Herders(p); // P1c: a people with beasts and no crop its land allows herds with its crop jobs' hands too
         var j = Jobs(p);
         double hands = 0, tw = 0;
         for (int i = 0; i < j.Slots.Length; i++)
         {
             var slot = j.Slots[i];
             double x = capacity ? slot.Count : j.Filled[i];
-            if (!HerdSlot(p, slot) || x <= 0) continue;
+            if (!(HerdSlot(p, slot) || nomads && CropSlot(p, slot)) || x <= 0) continue;
             hands += x;
             tw += x * TechniqueJobFactor(p, slot);
         }

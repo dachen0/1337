@@ -15,14 +15,21 @@
 // the low end of the system's evidence range (fit_floor = level_range[0] / level) [calc]: land worse than that is not
 // farmed this way (a system of herding or foraging, which P1 does not have, would take it).
 //
-// Assignment (design §2): each province's arable is one class at the start, of the first system (lowest order) whose
-// "where" matches its geography (any block; no blocks: every province). Systems with "override_only" come only from a
-// world's farming map (map/farming.json: province name or id → system id; the gazetteers' `farming`). Every province
-// also has a rain-fed system (the first rain-fed match; dry_grain_northwest matches all), which irrigated land turns to
-// when its canals go untended.
+// Assignment (design §2, §14 P1c): each province's arable is one class at the start, of the first system (lowest order)
+// whose "where" matches its geography (any block; no blocks: every province) and whose crops its people hold ("crops":
+// any of them, "needs": all; a block's "crops", "needs" and "without" too; common/crops says what is held where).
+// Systems with "override_only" come only from a world's farming map (map/farming.json: province name or id → system
+// id; the gazetteers' `farming`, which also gives the start's system where it names one). Every province also has a
+// rain-fed system (the first rain-fed match), which irrigated land turns to when its canals go untended; a people that
+// holds no crop its land allows forages (the "forage" system: no arable is farmed). When a people takes up a crop
+// (ProductionCrops.cs), the system it opens replaces what a class grew where it out-yields it.
+// Conditions: climates, rain_min/max (mm), season_min (days above 5 °C), summer_rain_min (share in the warm half),
+// river_min (class), elev_min (m), rough_min (relief), gdd_min (degree-days above 10 °C, from the mean and the yearly
+// range), lat_abs_max, lon_min/max (none left: what a people holds stands where a longitude did), irrigated.
 //
 // Kinds (stage P1b, design §14 P1b): "crop" systems farm a water class of the arable (above); "grass" systems the
-// province's grass (see grass_mixed below); "forage" is data only. stock: livestock units a hectare (a crop system's farm
+// province's grass (see grass_mixed below); "forage" the land of a people without crops; "fish" the inshore water off
+// its coast (P1c: inshore_fishing below). stock: livestock units a hectare (a crop system's farm
 // beasts a hectare of its arable, with the fallow, stubble, meadow and common that go with it; a grass system's a hectare
 // grazed); increase: the herd's growth a year at most while below what its land carries (production_buffers).
 //
@@ -32,6 +39,7 @@
   "irrigated_valley": {
     "name": "Irrigated valley", "water": "irrigated", "order": 1,
     "where": [ { "climates": ["desert"] }, { "irrigated": true } ],
+    "crops": ["wheat_barley", "millet_sorghum", "rice", "maize", "potato", "manioc", "sweet_potato", "roots"],
     "level": 4, "level_range": [3, 6], "days": 60, "days_range": [40, 90],
     "alpha": 0.35, "floor_output": 2.5, "ceiling": 2.5, "seed": 0.1, "feed": 0, "fallow": 0,
     "draught_share": 0.3, "draught_hand": 4, "crop_days": 0.6, "weather": 0.6, "flood": true, "sowing_lag": 6,
@@ -52,7 +60,8 @@
   },
   "andean_potato_maize": {
     "name": "Andean potato and maize", "water": "terraced", "order": 5,
-    "where": [ { "elev_min": 2500, "lat_abs_max": 25, "lon_min": -90, "lon_max": -60 } ],
+    "where": [ { "elev_min": 2500, "lat_abs_max": 25 }, { "elev_min": 1500, "rough_min": 40, "lat_abs_max": 25 } ],
+    "crops": ["potato"],
     "level": 5, "level_range": [3, 8], "days": 100, "days_range": [60, 150],
     "alpha": 0.35, "floor_output": 2.5, "ceiling": 2.5, "seed": 0.1, "feed": 0, "fallow": 0.65,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 1.2, "sowing_lag": 5,
@@ -65,14 +74,18 @@
       "feed": "[calc] 0: no draught animals", "fallow": "design §2: sectoral fallow 0.5–0.8 [N l]",
       "draught_share": "design §2: no plough [N]", "draught_hand": "design §2", "crop_days": "design §2 [calc l]",
       "weather": "design §2: frost, 1.2 [N l]", "sowing_lag": "[N l] harvest May, planting September–October",
-      "fit": "[calc l] ramps from the design's 'where' (Andes above 2,500 m)",
+      "fit": "[calc l] ramps from the design's 'where' (Andes above 2,500 m, or above 1,500 m in broken country: the northern Andes' valleys hold their potatoes higher than the province's mean); the potato's holders, not a longitude (P1c)",
       "stock": "[N l]: llamas and alpacas kept by the farming households; the herds of the puna are the grass's",
       "increase": "[N l]"
     }
   },
   "maize_beans": {
     "name": "Maize and beans (milpa)", "water": "rain_fed", "order": 8,
-    "where": [ { "climates": ["subtropical", "savanna", "steppe", "mediterranean", "continental", "oceanic"], "lat_abs_max": 45, "lon_min": -170, "lon_max": -34 } ],
+    "where": [
+      { "climates": ["subtropical", "savanna", "steppe", "mediterranean", "continental", "oceanic"], "lat_abs_max": 45, "gdd_min": 1000 },
+      { "climates": ["subtropical", "savanna", "steppe", "mediterranean", "continental", "oceanic"], "lat_abs_max": 25, "season_min": 330 }
+    ],
+    "crops": ["maize"],
     "level": 3, "level_range": [2, 4.5], "days": 70, "days_range": [50, 100],
     "alpha": 0.35, "floor_output": 2.5, "ceiling": 2.5, "seed": 0.01, "feed": 0, "fallow": 0.5,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 1, "sowing_lag": 7,
@@ -84,7 +97,7 @@
       "ceiling": "design §2 [calc l]", "seed": "P§1.7: maize 1:100 or more [N]", "feed": "[calc] 0: no draught animals",
       "fallow": "design §2 [N l]", "draught_share": "design §2: no plough [N]", "draught_hand": "design §2",
       "crop_days": "design §2 [calc l]", "weather": "design §2 [N l]", "sowing_lag": "[N l] harvest October, sowing April–May with the rains",
-      "fit": "[calc l] ramps from the design's 'where' (the maize zone of the Americas)",
+      "fit": "[calc l] ramps from the design's 'where'; the maize zone is where maize is held (P1c), warm enough to ripen it: 1,000 degree-days above 10 °C [N l] leaves out England, Germany and Poland and keeps the Po plain, Hungary and the Balkans, where maize was grown before 1800 (McCann 2005 on the Venetian republic) [calc]; in the tropics' frost-free highlands the slow highland maizes of Mexico and the Andes ripen in the long season whatever the degree-days [N m]",
       "stock": "[N h]: no large livestock in the Americas in 1337 (turkeys and dogs)",
       "increase": "[N] not used: no herd"
     }
@@ -93,8 +106,10 @@
     "name": "Wet rice, one crop", "water": "paddy", "order": 10,
     "where": [
       { "climates": ["tropical", "savanna", "subtropical"], "rain_min": 1000, "season_min": 240, "river_min": 2 },
-      { "climates": ["tropical", "savanna", "subtropical"], "rain_min": 1200, "season_min": 240, "summer_rain_min": 0.65 }
+      { "climates": ["tropical", "savanna", "subtropical"], "rain_min": 1200, "season_min": 240, "summer_rain_min": 0.65 },
+      { "climates": ["subtropical"], "rain_min": 800, "season_min": 240, "summer_rain_min": 0.85 }
     ],
+    "crops": ["rice"],
     "level": 9, "level_range": [6, 12], "days": 185, "days_range": [130, 220],
     "alpha": 0.45, "floor_output": 2.5, "ceiling": 3, "seed": 0.05, "feed": 0, "fallow": 0,
     "draught_share": 0.2, "draught_hand": 3, "crop_days": 0.5, "weather": 0.8, "sowing_lag": 7,
@@ -108,7 +123,7 @@
       "seed": "P§1.10: transplanted seed 1:20–1:50 [N]", "feed": "[calc] 0: buffalo graze", "fallow": "design §2: none",
       "draught_share": "design §2 [calc l]", "draught_hand": "design §2 [calc l]", "crop_days": "design §2 [calc l]",
       "weather": "design §2: 0.8, water held in the paddy [calc l]", "sowing_lag": "[N l] harvest October, transplanting May",
-      "fit": "[calc l] ramps from the design's 'where': season of 240 days or more, rain 1,000 mm or a river",
+      "fit": "[calc l] ramps from the design's 'where': season of 240 days or more, rain 1,000 mm or a river; or 800 mm with 85% of it in the warm half under a subtropical climate (the Ganges plain's kharif rice on the monsoon; the savanna's 800 mm is the Deccan's and the Sahel's millet) [calc l]; where rice is held (P1c: not Africa's interior in 1337)",
       "stock": "Buck via Wang, Guo & Deng 2023 [R]: draught animals 0.45–0.73 a hectare of farm (P§1.4), a buffalo or ox about one unit [calc m]",
       "increase": "[N l] cattle and buffalo"
     }
@@ -116,7 +131,11 @@
   "hoe_millet_sorghum": {
     "name": "Hoe millet and sorghum", "water": "rain_fed", "order": 15,
     "stock": 0.3, "increase": 0.25,
-    "where": [ { "climates": ["savanna"] }, { "climates": ["steppe"], "summer_rain_min": 0.7, "season_min": 300 } ],
+    "where": [
+      { "climates": ["savanna"] }, { "climates": ["steppe"], "summer_rain_min": 0.7, "season_min": 300 },
+      { "climates": ["subtropical", "oceanic", "mediterranean"], "rain_max": 1500, "lat_abs_max": 35, "without": ["plough"] }
+    ],
+    "crops": ["millet_sorghum", "african_rice"],
     "level": 1.5, "level_range": [1, 2.5], "days": 50, "days_range": [30, 90],
     "alpha": 0.25, "floor_output": 2.5, "ceiling": 2, "seed": 0.05, "feed": 0, "fallow": 0.5,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 1.3, "sowing_lag": 8,
@@ -128,7 +147,7 @@
       "fallow": "design §2 [N l]", "draught_share": "design §2: hoe [N]", "draught_hand": "design §2",
       "crop_days": "design §2 [calc l]", "weather": "design §2: erratic summer rain, 1.3 [N l]",
       "sowing_lag": "[N l] harvest October, sowing June with the rains",
-      "fit": "[calc l] ramps from the design's 'where' (tropical savanna and the Sahel; the summer-rain steppe)",
+      "fit": "[calc l] ramps from the design's 'where' (tropical savanna and the Sahel; the summer-rain steppe; the summer-rain uplands, Köppen's Cwa and Cwb, of peoples without the plough: the Zambian and Angolan plateaus, Rwanda) (P1c)",
       "stock": "[N l]: the farmers' goats, sheep and a few cattle; the cattle of the herders (Fulani) are the grass's",
       "increase": "[N l] goats and sheep breed faster"
     }
@@ -136,6 +155,7 @@
   "dry_grain_mediterranean": {
     "name": "Dry grain, Mediterranean", "water": "rain_fed", "order": 20,
     "where": [ { "climates": ["mediterranean", "desert"] } ],
+    "crops": ["wheat_barley"], "needs": ["plough"],
     "level": 1.4, "level_range": [1.0, 1.8], "days": 30, "days_range": [25, 40],
     "alpha": 0.25, "floor_output": 2.5, "ceiling": 1.8, "seed": 0.2, "feed": 0, "fallow": 0.5,
     "draught_share": 0.3, "draught_hand": 4, "crop_days": 0.6, "weather": 1.2, "sowing_lag": 5,
@@ -157,6 +177,7 @@
   "shifting_cultivation": {
     "name": "Shifting cultivation (forest fallow)", "water": "rain_fed", "order": 25,
     "where": [ { "climates": ["tropical"] } ],
+    "crops": ["rice", "millet_sorghum", "maize", "manioc", "sweet_potato", "roots", "african_rice"],
     "level": 0.5, "level_range": [0.3, 0.8], "days": 15, "days_range": [10, 20],
     "alpha": 0.15, "floor_output": 2.5, "ceiling": 1.5, "seed": 0.05, "feed": 0, "fallow": 0.87,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 1, "sowing_lag": 6,
@@ -176,7 +197,8 @@
   },
   "dry_grain_continental": {
     "name": "Dry grain, continental and east", "water": "rain_fed", "order": 30,
-    "where": [ { "climates": ["continental", "subarctic", "tundra", "steppe"] } ],
+    "where": [ { "climates": ["continental", "subarctic", "tundra", "steppe"] }, { "climates": ["subtropical"], "summer_rain_min": 0.7, "rain_max": 1100 } ],
+    "crops": ["wheat_barley", "millet_sorghum"], "needs": ["plough"],
     "level": 1.2, "level_range": [0.8, 1.6], "days": 25, "days_range": [20, 35],
     "alpha": 0.25, "floor_output": 2.5, "ceiling": 1.8, "seed": 0.3, "feed": 0, "fallow": 0.4,
     "draught_share": 0.35, "draught_hand": 4, "crop_days": 0.6, "weather": 1.2, "sowing_lag": 1,
@@ -190,7 +212,7 @@
       "fallow": "design §2: 0.33–0.5 [N]", "draught_share": "design §2 [calc l]", "draught_hand": "design §2 [calc l]",
       "crop_days": "design §2 [calc l]", "weather": "design §2: short seasons, 1.2 [calc l]",
       "sowing_lag": "[N l] harvest August, winter rye sown in September",
-      "fit": "[calc l] ramps from the design's 'where' (short season, cold winter)",
+      "fit": "[calc l] ramps from the design's 'where' (short season, cold winter; and the summer-rain plain under 1,100 mm, Köppen's Cwa: north China's wheat, millet and sorghum under the plough) (P1c)",
       "stock": "[N l]: below north-west Europe's (Broadberry's 1.26) for longer fallows grazed in common [calc l]",
       "increase": "[N l] as north-west Europe"
     }
@@ -198,6 +220,7 @@
   "dry_grain_northwest": {
     "name": "Dry grain, north-west Europe", "water": "rain_fed", "order": 90,
     "where": [],
+    "crops": ["wheat_barley"], "needs": ["plough"],
     "level": 2.0, "level_range": [1.5, 2.5], "days": 40, "days_range": [35, 50],
     "alpha": 0.3, "floor_output": 2.5, "ceiling": 2.0747, "seed": 0.25, "feed": 0, "fallow": 0.36,
     "draught_share": 0.35, "draught_hand": 4, "crop_days": 0.65, "weather": 1, "sowing_lag": 2,
@@ -221,7 +244,12 @@
     }
   },
   "wet_rice_double": {
-    "name": "Wet rice, double crop or rice–wheat", "water": "paddy", "order": 100, "override_only": true,
+    "name": "Wet rice, double crop or rice–wheat", "water": "paddy", "order": 9,
+    "where": [
+      { "climates": ["tropical", "savanna", "subtropical"], "rain_min": 1200, "season_min": 330 },
+      { "climates": ["tropical", "savanna", "subtropical"], "river_min": 2, "season_min": 330 }
+    ],
+    "crops": ["rice"], "needs": ["early_rice"],
     "level": 18, "level_range": [12, 25], "days": 280, "days_range": [250, 330],
     "alpha": 0.45, "floor_output": 2.5, "ceiling": 3, "seed": 0.05, "feed": 0, "fallow": 0,
     "draught_share": 0.2, "draught_hand": 3, "crop_days": 0.5, "weather": 0.8, "sowing_lag": 3,
@@ -234,13 +262,14 @@
       "feed": "[calc] 0: buffalo graze", "fallow": "design §2: none", "draught_share": "as one crop [calc l]",
       "draught_hand": "as one crop [calc l]", "crop_days": "design §2 [calc l]", "weather": "as one crop [calc l]",
       "sowing_lag": "[N l] the second crop follows within months",
-      "fit": "[calc l] ramps: a season of 300 days and water; only from a world's farming map until works (P3) build the water",
+      "fit": "[calc l] ramps: a season of 300 days and water; where a season of 330 days and 1,200 mm (or a river) let a second crop follow the first and the people hold the early-ripening rice (Ho 1956) (P1c)",
       "stock": "as one crop: Buck's draught animals 0.45–0.73 a hectare [R] (P§1.4) [calc m]",
       "increase": "[N l] as one crop"
     }
   },
   "chinampa": {
     "name": "Chinampa (raised beds in water)", "water": "paddy", "order": 100, "override_only": true,
+    "crops": ["maize"],
     "level": 12, "level_range": [8, 20], "days": 300, "days_range": [200, 400],
     "alpha": 0.45, "floor_output": 2.5, "ceiling": 3, "seed": 0.01, "feed": 0, "fallow": 0,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 0.6, "sowing_lag": 2,
@@ -258,7 +287,12 @@
     }
   },
   "root_and_banana": {
-    "name": "Root and banana (manioc, yam, taro)", "water": "rain_fed", "order": 100, "override_only": true,
+    "name": "Root and banana (manioc, yam, taro)", "water": "rain_fed", "order": 24,
+    "where": [
+      { "climates": ["tropical", "savanna"], "rain_min": 1400, "season_min": 330 },
+      { "climates": ["tropical", "savanna", "oceanic", "subtropical"], "rain_min": 1000, "season_min": 330, "lat_abs_max": 30, "without": ["millet_sorghum", "rice", "maize"] }
+    ],
+    "crops": ["roots", "manioc", "sweet_potato"],
     "level": 5, "level_range": [3, 8], "days": 80, "days_range": [50, 120],
     "alpha": 0.3, "floor_output": 2.5, "ceiling": 2, "seed": 0.1, "feed": 0, "fallow": 0.65,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 0.7, "sowing_lag": 3,
@@ -270,7 +304,7 @@
       "feed": "[calc] 0: no draught animals", "fallow": "design §2 [N l]", "draught_share": "design §2: none",
       "draught_hand": "design §2", "crop_days": "design §2 [calc l]", "weather": "design §2: stores in the ground, 0.7 [N l]",
       "sowing_lag": "[N l] cuttings planted with the rains",
-      "fit": "[calc l] humid tropics; from a world's farming map (the tropical forest default is shifting cultivation)",
+      "fit": "[calc l] humid tropics: 1,400 mm and a season the year round; or 1,000 mm where the people hold roots and no grain (the Pacific's islands) (P1c). Before shifting cultivation where roots are held: the choice between them is the density's (Boserup), not the climate's, and the gazetteers' system stands at the start",
       "stock": "[N l]: pigs and goats of the gardens",
       "increase": "[N l] pigs and goats"
     }
@@ -279,7 +313,8 @@
   // ---- Stage P1b (production_buffers, production_pastoral; P§1.11–1.12). Crop systems the first reading left out.
   "dry_millet_monsoon": {
     "name": "Dry millet and sorghum, Deccan", "water": "rain_fed", "order": 12,
-    "where": [ { "climates": ["savanna", "steppe", "subtropical", "tropical"], "rain_min": 300, "rain_max": 1100, "lat_abs_max": 26, "lon_min": 68, "lon_max": 92 } ],
+    "where": [ { "climates": ["savanna", "steppe", "subtropical", "tropical"], "rain_min": 300, "rain_max": 1100, "lat_abs_max": 26 } ],
+    "crops": ["millet_sorghum"], "needs": ["plough"],
     "level": 2.0, "level_range": [1.2, 3.0], "days": 40, "days_range": [25, 60],
     "alpha": 0.25, "floor_output": 2.5, "ceiling": 2, "seed": 0.03, "feed": 0, "fallow": 0.2,
     "draught_share": 0.3, "draught_hand": 4, "crop_days": 0.5, "weather": 1.4, "sowing_lag": 8,
@@ -294,8 +329,31 @@
       "draught_share": "[calc l] as Mediterranean dry grain", "draught_hand": "[calc l]", "crop_days": "[calc l]",
       "weather": "PLACEHOLDER [N l]: the monsoon's failures (the Durga Devi famine of 1396–1407 [N]), more than the harvests' usual swing",
       "sowing_lag": "[N l] kharif harvest October–November, sowing with the rains in June–July",
-      "fit": "[calc l] the Deccan and Gujarat: monsoon rain under 1,100 mm (wetter land is wet rice's), fit floor at level_range[0] / level",
+      "fit": "[calc l] the Deccan and Gujarat: monsoon rain under 1,100 mm (wetter land is wet rice's), fit floor at level_range[0] / level; where millet is held with the plough (P1c; hoe millet without it)",
       "stock": "PLACEHOLDER [N l]: a pair of bullocks to a few hectares", "increase": "[N l] as north-west Europe"
+    }
+  },
+
+  // ---- Stage P1c (crops held by peoples, ProductionCrops.cs): a system no people held in 1337, open where the crop comes.
+  "potato_and_grain": {
+    "name": "Potato and grain (the northern rotation)", "water": "rain_fed", "order": 13,
+    "where": [ { "climates": ["oceanic", "continental", "subarctic"] } ],
+    "crops": ["potato"], "needs": ["plough"],
+    "level": 3.0, "level_range": [2.2, 4.0], "days": 55, "days_range": [45, 70],
+    "alpha": 0.3, "floor_output": 2.5, "ceiling": 2.0747, "seed": 0.2, "feed": 0, "fallow": 0.2,
+    "draught_share": 0.3, "draught_hand": 4, "crop_days": 0.65, "weather": 1, "sowing_lag": 2,
+    "stock": 0.8, "increase": 0.15,
+    "season_min": 100, "season_full": 180, "rain_min": 300, "rain_full": 550, "fit_floor": 0.75,
+    "sources": {
+      "level": "[calc l] Nunn and Qian 2011 (QJE 126: 593–650) [S]: a hectare of potatoes gives two to four times the calories of a hectare of grain; a quarter of north-west dry grain's land in potatoes at three times: 2.0 × (0.75 + 0.25 × 3) = 3.0",
+      "days": "[calc l] the potato's digging, earthing up and lifting, about twice grain's days a hectare on its quarter: 40 × 1.375",
+      "alpha": "[calc l] as north-west dry grain", "floor_output": "design §14 P1 (as all systems)", "ceiling": "[calc l] as north-west dry grain",
+      "seed": "[calc l] seed potatoes a tenth of the crop's weight but a fifth of its food on the potato's quarter, grain's on the rest",
+      "feed": "[calc] 0 until draught stocks (P5)", "fallow": "[calc l] the potato takes the fallow's place in the rotation",
+      "draught_share": "[calc l] as north-west, less on the potato's quarter", "draught_hand": "[calc l]", "crop_days": "[calc l] as north-west",
+      "weather": "[N l] as grain (blight, 1845, is a disease of its own, not built)", "sowing_lag": "[N l] as north-west",
+      "fit": "[calc l] the cool rain-fed north where the potato is held: Ireland, Flanders and Germany from the late seventeenth century (Nunn and Qian 2011; Salaman 1949 [N])",
+      "stock": "[N l] as north-west Europe", "increase": "[N l] as north-west Europe"
     }
   },
 
@@ -307,7 +365,11 @@
   // first grass system whose "where" matches is the province's; grass_mixed matches all.
   "pastoral_nomad": {
     "name": "Pastoral nomads (steppe and desert)", "kind": "grass", "order": 10,
-    "where": [ { "climates": ["steppe", "desert"] }, { "rain_max": 300 } ],
+    "where": [
+      { "climates": ["steppe", "desert"] }, { "rain_max": 300 },
+      { "without": ["wheat_barley", "millet_sorghum", "rice", "maize", "potato", "manioc", "sweet_potato", "roots", "african_rice"] }
+    ],
+    "crops": ["herding"],
     "level": 0.0125, "level_range": [0.005, 0.03], "days": 1.5, "days_range": [0.8, 3],
     "alpha": 0.2, "floor_output": 2.5, "ceiling": 2, "seed": 0, "feed": 0, "fallow": 0,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0, "weather": 1.5, "sowing_lag": 0,
@@ -329,6 +391,7 @@
   "grass_mixed": {
     "name": "Grass, mixed husbandry", "kind": "grass", "order": 100,
     "where": [],
+    "crops": ["herding"],
     "level": 0.15, "level_range": [0.04, 0.5], "days": 8, "days_range": [2, 30],
     "alpha": 0.3, "floor_output": 2.5, "ceiling": 2, "seed": 0, "feed": 0, "fallow": 0,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0, "weather": 0.5, "sowing_lag": 0,
@@ -349,9 +412,12 @@
     }
   },
 
-  // Foragers (kind "forage"): data only until stage P6 builds the other lines of land food (hunting, fishing, gathering).
+  // Foragers (kind "forage", P1c): the land of a people that holds no crop its climate allows (ProductionCrops.cs): all
+  // its land but the herders' grass, worked by the hands of its crop jobs (and its herding jobs where it holds no
+  // grazing beasts) on the crops' curve. Fishing (kind "fish"): the inshore water off the coast, worked by a share of the
+  // same hands in proportion to what it gives (until hands go by what a day returns, part 2).
   "forager": {
-    "name": "Foragers (hunting, fishing, gathering)", "kind": "forage", "order": 200, "override_only": true,
+    "name": "Foragers (hunting, gathering)", "kind": "forage", "order": 200,
     "level": 0.002, "level_range": [0.0005, 0.02], "days": 0.1, "days_range": [0.02, 0.5],
     "alpha": 0.2, "floor_output": 2.5, "ceiling": 2, "seed": 0, "feed": 0, "fallow": 0,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0, "weather": 1, "sowing_lag": 0,
@@ -363,6 +429,23 @@
       "seed": "[calc] none", "feed": "[calc] none", "fallow": "[calc] none", "draught_share": "[calc] none", "draught_hand": "[calc]",
       "crop_days": "[calc] none", "weather": "[N l]", "sowing_lag": "[calc] none", "fit": "[N l]",
       "stock": "[calc] none: dogs and, in the north, reindeer (a herding system of its own, not built)", "increase": "[calc] none"
+    }
+  },
+  "inshore_fishing": {
+    "name": "Inshore fishing (reef, lagoon and shore)", "kind": "fish", "order": 200,
+    "level": 0.024, "level_range": [0.005, 0.1], "days": 1, "days_range": [0.3, 3],
+    "alpha": 0.3, "floor_output": 2.5, "ceiling": 2, "seed": 0, "feed": 0, "fallow": 0,
+    "draught_share": 0, "draught_hand": 1, "crop_days": 0, "weather": 0.3, "sowing_lag": 0,
+    "stock": 0, "increase": 0,
+    "season_min": 0, "season_full": 0, "rain_min": 0, "rain_full": 0, "fit_floor": 1,
+    "sources": {
+      "level": "[calc l] Newton, Côté, Pilling, Jennings and Dulvy 2007 (Current Biology 17: 655–658) [S]: a coral reef sustains about 5 t of fish a km² a year; at 0.6 edible and 1,100 kcal a kg a tonne is 1.2 rations, so 6 rations a km² of reef, 0.06 a hectare; temperate inshore water 0.4 of that [N l]: 0.024, and reefs (coasts within production_fish_reef_lat) production_fish_reef = 2.5 times",
+      "days": "[calc l] a day's fishing returns about 0.024 rations (13,000 kcal: some 20 kg of fish) at custom, as a forager's or a marginal crop day (Kelly 1995, The Foraging Spectrum: fishing and hunting return 1,000–30,000 kcal an hour on encounter, a few thousand over the day's search [N m])",
+      "alpha": "[calc l] the reef's fish thin out under more lines and traps", "floor_output": "design §14 P1 (as all systems)", "ceiling": "[calc l]",
+      "seed": "[calc] none", "feed": "[calc] none", "fallow": "[calc] none", "draught_share": "[calc] none", "draught_hand": "[calc]", "crop_days": "[calc] none",
+      "weather": "[N l] the sea follows the land's year little", "sowing_lag": "[calc] none",
+      "fit": "[calc] none: the ground is the coast's (production_fish_belt_km off each km of shore; an island's shore production_fish_shore times a round island's of its true area)",
+      "stock": "[calc] none", "increase": "[calc] none"
     }
   }
 }
