@@ -86,6 +86,9 @@ public static partial class Reports
 {
     static string Code(string s) => "`" + s + "`";
 
+    /// <summary>Rows a candidate table shows in markdown (sorted: quantities first); the JSON has them all.</summary>
+    const int Cap = 80;
+
     /// <summary>A number that measures something (not an id, a count of a list, a flag, an enum or a reference).</summary>
     static bool Quantity(Catalog cat, string key)
     {
@@ -177,6 +180,12 @@ public static partial class Reports
         File.WriteAllText(Path.Combine(outDir, "caches.md"), Caches.Report(a, json));
         File.WriteAllText(Path.Combine(outDir, "conserved.md"), Conserved.Report(a, json));
         File.WriteAllText(Path.Combine(outDir, "limits.md"), Limits(a));
+        {
+            var kc = a.Fx.Cat;
+            json["quantities"] = Enumerable.Range(0, kc.Keys.Count).Where(k => kc.Cats[k] is Cat.State or Cat.StateUnsaved && Quantity(kc, kc.Keys[k])).Select(k => kc.Keys[k]).ToList();
+            json["owners"] = Enumerable.Range(0, kc.Keys.Count).Where(k => kc.Cats[k] is Cat.State or Cat.StateUnsaved && kc.Decls[k]?.ContainingType != null)
+                .ToDictionary(k => kc.Keys[k], k => Coupling.SystemOf(SimSource.FileOf(kc.Decls[k]!.ContainingType!)));
+        }
         File.WriteAllText(Path.Combine(outDir, "graph.json"), System.Text.Json.JsonSerializer.Serialize(json,
             new System.Text.Json.JsonSerializerOptions { WriteIndented = true, IncludeFields = true }));
     }
@@ -381,19 +390,24 @@ public static partial class Reports
         cb.AppendLine();
         cb.AppendLine("| field | quantity | writers, in order | read between by | the first such read |");
         cb.AppendLine("|---|---|---|---|---|");
-        foreach (var grp in halfList.GroupBy(x => x.F).OrderByDescending(gr => Quantity(cat, gr.Key)).ThenByDescending(gr => gr.Count()).ThenBy(gr => gr.Key))
+        var halfGroups = halfList.GroupBy(x => x.F).OrderByDescending(gr => Quantity(cat, gr.Key)).ThenByDescending(gr => gr.Count()).ThenBy(gr => gr.Key).ToList();
+        foreach (var grp in halfGroups.Take(Cap))
         {
             var first = grp.First();
             var writers = grp.SelectMany(x => x.Before.Concat(x.After)).Distinct().OrderBy(i => i);
             cb.AppendLine($"| {grp.Key} | {(Quantity(cat, grp.Key) ? "yes" : "")} | {Names(writers)} | {Names(grp.Select(x => x.Reader))} | {g.Steps[first.Reader].Name}: {Site(a, g.Steps[first.Reader], cat.Find(grp.Key), false)} |");
         }
         cb.AppendLine();
+        if (halfGroups.Count > Cap) cb.AppendLine($"\n{halfGroups.Count - Cap} more fields: `graph.json`, `candidates_{g.Kind}.half_list`.");
+        cb.AppendLine();
         cb.AppendLine("## Several steps write the same field in one tick");
         cb.AppendLine();
         cb.AppendLine("| field | quantity | writers, in order | first two writes |");
         cb.AppendLine("|---|---|---|---|");
-        foreach (var (f, w) in multiList.OrderByDescending(x => Quantity(cat, x.F)).ThenByDescending(x => x.W.Count).ThenBy(x => x.F))
+        foreach (var (f, w) in multiList.OrderByDescending(x => Quantity(cat, x.F)).ThenByDescending(x => x.W.Count).ThenBy(x => x.F).Take(Cap))
             cb.AppendLine($"| {f} | {(Quantity(cat, f) ? "yes" : "")} | {Names(w)} | {string.Join("; ", w.Take(2).Select(i => g.Steps[i].Name + ": " + Site(a, g.Steps[i], cat.Find(f), true)))} |");
+        cb.AppendLine();
+        if (multiList.Count > Cap) cb.AppendLine($"\n{multiList.Count - Cap} more fields: `graph.json`, `candidates_{g.Kind}.multi_list`.");
         cb.AppendLine();
         cb.AppendLine("## Read before its only writer (implicit lag), one row a field");
         cb.AppendLine();
@@ -402,13 +416,15 @@ public static partial class Reports
         cb.AppendLine();
         cb.AppendLine("| field | quantity | read early by | writer (later) | the first early read | said? |");
         cb.AppendLine("|---|---|---|---|---|---|");
-        foreach (var grp in lagList.GroupBy(x => x.F).OrderByDescending(gr => Quantity(cat, gr.Key)).ThenByDescending(gr => gr.Count()).ThenBy(gr => gr.Key))
+        var lagGroups = lagList.GroupBy(x => x.F).OrderByDescending(gr => Quantity(cat, gr.Key)).ThenByDescending(gr => gr.Count()).ThenBy(gr => gr.Key).ToList();
+        foreach (var grp in lagGroups.Take(Cap))
         {
             var first = grp.First();
             var w = a.Fx.Witness(g.Steps[first.Reader].Node.Id, cat.Find(grp.Key), false, a.Core);
             string said = w != null && Said(w.Value.Site) ? "yes" : "";
             cb.AppendLine($"| {grp.Key} | {(Quantity(cat, grp.Key) ? "yes" : "")} | {Names(grp.Select(x => x.Reader))} | {g.Steps[first.Writers[0]].Name} | {Site(a, g.Steps[first.Reader], cat.Find(grp.Key), false)} | {said} |");
         }
+        if (lagGroups.Count > Cap) cb.AppendLine($"\n{lagGroups.Count - Cap} more fields: `graph.json`, `candidates_{g.Kind}.lag_list`.");
         var counts = new
         {
             fields = fields.Count(x => x.Value.Count >= 2), clean, lag = lagOnly, multi, half,

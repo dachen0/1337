@@ -5,7 +5,9 @@ namespace Deps;
 /// <summary>
 /// deps analyse [--root dir] [--out dir]: the static graph (docs/design/architecture.md, Part A).
 /// deps record [--root dir] [--out dir] [--world id] [--seed n] [--mods a,b]: the run-time recorder, checked against it.
-/// deps declarations [--root dir]: checks the declared access of every step against the analyser (Part D).
+/// deps lock [--file path]: records every step's access at the grain of a system (docs/design/architecture_graph/access.json).
+/// deps check [--file path]: compares the access now with the record; exit 1 on any difference.
+/// deps bench [--world id] [--reps n]: one hot loop on objects and on columns (docs/design/architecture.md).
 /// </summary>
 public static class Program
 {
@@ -35,6 +37,10 @@ public static class Program
                 return CoreView.Run(a, args);
             case "keys":
                 return Keys.Run(a, args);
+            case "lock":
+                return Lock.Write(a, Opt(args, "--file") ?? Path.Combine(root, "docs", "design", "architecture_graph", "access.json"));
+            case "check":
+                return Lock.Check(a, Opt(args, "--file") ?? Path.Combine(root, "docs", "design", "architecture_graph", "access.json"));
             case "lazy":
                 return Lazy.Run(a, args);
             case "why":
