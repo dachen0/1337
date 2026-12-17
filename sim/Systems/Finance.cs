@@ -344,7 +344,7 @@ public sealed partial class Simulation
         var f = country.Finance;
         double r = def.BaseRate;
         b?.Base($"{def.Name}: base rate for a sound crown", def.BaseRate * 100);
-        void Add(string label, double v) { if (v == 0) return; r += v; b?.Add(label, v * 100); }
+        void Add(string label, double v) { if (v == 0) return; r += v; b?.Add(label, v * 100); } // labels are built only for a breakdown
 
         if (AtWarAny(c)) Add("At war", D.WarPremium);
         if (!def.Standing)
@@ -354,10 +354,10 @@ public sealed partial class Simulation
         }
         double years = TotalDebt(c) / AnnualRevenue(c);
         if (years > 0.01)
-            Add($"Debts of {Breakdown.Num(years, 1)} years of revenue" + (years > D.MaxDebtYears ? $" (counted up to {Breakdown.Num(D.MaxDebtYears, 1)})" : ""),
+            Add(b == null ? "" : $"Debts of {Breakdown.Num(years, 1)} years of revenue" + (years > D.MaxDebtYears ? $" (counted up to {Breakdown.Num(D.MaxDebtYears, 1)})" : ""),
                 D.DebtPremium * Math.Min(years, D.MaxDebtYears));
         if (f.DefaultMemory > 0.01)
-            Add($"Repudiated or fell into arrears (memory {Breakdown.Num(f.DefaultMemory, 2)}, fading)", D.DefaultPremium * f.DefaultMemory);
+            Add(b == null ? "" : $"Repudiated or fell into arrears (memory {Breakdown.Num(f.DefaultMemory, 2)}, fading)", D.DefaultPremium * f.DefaultMemory);
         if (f.Defaulter >= 0 && f.Defaulter == country.Ruler) Add("The ruler who repudiated still reigns", D.DefaulterRulerPremium);
         // The governor's person counts as far as it weighs in the crown's finances (Institutions.cs).
         double pi = Personalness(c, PersonalFunction.Revenue);
@@ -366,12 +366,12 @@ public sealed partial class Simulation
         if (g != null)
         {
             double gov = AbilityPoints(g, AbilityUse.Credit); // the one read (Institutions.cs, PLAN §5.12)
-            Add($"Governance of {NameOf(g)} ({Breakdown.Signed(gov, 0)} from the mean)", D.GovernancePremium * gov * pi);
+            Add(b == null ? "" : $"Governance of {NameOf(g)} ({Breakdown.Signed(gov, 0)} from the mean)", D.GovernancePremium * gov * pi);
         }
         if (f.Repaid > 0)
-            Add($"Record of repaid loans ({Breakdown.Num(f.Repaid, 0)} gold)", -Math.Min(D.MaxHistoryDiscount, D.HistoryDiscount * f.Repaid / AnnualRevenue(c)));
-        if (f.Coin < 1 && def.CoinPremium > 0) Add($"Debased coin ({Breakdown.Num(f.Coin * 100, 0)}% silver): repaid in bad money", def.CoinPremium * (1 - f.Coin));
-        if (used > 0.01 && def.UsePremium > 0) Add($"Lender's capital {Breakdown.Num(used * 100, 0)}% lent out", def.UsePremium * used * used);
+            Add(b == null ? "" : $"Record of repaid loans ({Breakdown.Num(f.Repaid, 0)} gold)", -Math.Min(D.MaxHistoryDiscount, D.HistoryDiscount * f.Repaid / AnnualRevenue(c)));
+        if (f.Coin < 1 && def.CoinPremium > 0) Add(b == null ? "" : $"Debased coin ({Breakdown.Num(f.Coin * 100, 0)}% silver): repaid in bad money", def.CoinPremium * (1 - f.Coin));
+        if (used > 0.01 && def.UsePremium > 0) Add(b == null ? "" : $"Lender's capital {Breakdown.Num(used * 100, 0)}% lent out", def.UsePremium * used * used);
         Add("Book-keeping and credit (public debt, banks)", TechniqueLoanRate(c, r)); // know-how (Technique.cs)
         r += AssemblyRateTerm(c, kind, b); // the estates' guarantee, a refusal, a levy without consent (Assemblies.cs)
         double clamped = Math.Clamp(r, D.MinRate, D.MaxRate);
@@ -396,7 +396,7 @@ public sealed partial class Simulation
     public List<LenderSource> LendersOf(int c)
     {
         var f = State.Countries[c].Finance;
-        var list = new List<LenderSource>
+        var list = new List<LenderSource>(State.Finance.Banks.Count + 2)
         {
             new(LenderKind.Towns, -1, $"{D.LenderTowns.Name} of {State.Countries[c].Name}", f.TownCapacity,
                 DebtOf(c, LenderKind.Towns), DebtOf(c, LenderKind.Towns)),
@@ -445,9 +445,9 @@ public sealed partial class Simulation
             }
             else
             {
-                string who = string.Join(", ", D.ForcedClasses.Select(id => Data.PopClasses.TryGet(id, out var pc) ? pc.Name.ToLowerInvariant() : id));
                 avail = Math.Max(0, left);
                 avail = Math.Min(avail, LenderCoinFor(c, src.Kind, src.Home)); // the ledger (MoneyLedgerBooks.cs): forced loans only from coin that exists; off, unchanged
+                string who = avail <= D.MinLoan || b != null ? string.Join(", ", D.ForcedClasses.Select(id => Data.PopClasses.TryGet(id, out var pc) ? pc.Name.ToLowerInvariant() : id)) : "";
                 why = avail <= D.MinLoan ? $"The {who} have nothing more to lend ({Breakdown.Num(src.Owed, 0)} of {Breakdown.Num(src.Capital, 0)} taken)" : null;
                 b?.Note($"The {who} can be pressed for about {Breakdown.Num(src.Capital, 0)} gold ({Breakdown.Num(def.Depth * 12, 1)} months of what they earn); {Breakdown.Num(src.Owed, 0)} already taken");
                 b?.Note("Resented by them while unpaid, the more the larger the share taken");
