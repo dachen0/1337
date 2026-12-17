@@ -205,6 +205,7 @@ public sealed partial class Simulation
         if (SeaOn) CheckSeaInvariants(Bad); // the sea (Sea.cs)
         CheckRealmInvariants(Bad);
         CheckSuccessionInvariants(Bad);
+        CheckCommitmentInvariants(Bad); // court commitments (Commitments.cs)
         return problems;
     }
 }

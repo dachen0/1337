@@ -345,7 +345,9 @@ public sealed partial class Simulation
                 double rate(bool war) => war ? rt.WarOwedShare : rt.OwedShare;
                 double owedRate = Math.Clamp(owed * rate(RealmOf(owner).WarRate) / Math.Max(1e-9, rate(then)), 0, 1);
                 double v3b = outNow * ShareAs(p, owner, holder, gripNow, owedRate, compliance, null, out _);
-                Add(RealmOf(owner).WarRate ? "the war rate of dues (the crown at war)" : "the peace rate of dues", v3b - v3);
+                Add(!RealmOf(owner).WarRate ? "the peace rate of dues"
+                    : AtWarAny(owner) ? "the war rate of dues (the crown at war)"
+                    : "the war rate of dues, still levied after the peace (until the realm's monthly review)", v3b - v3);
                 v3 = v3b;
             }
             double v4 = outNow * ShareAs(p, owner, holder, gripNow, owedNow, compliance, null, out _);

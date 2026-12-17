@@ -634,4 +634,28 @@ public sealed partial class Simulation
         if (!Date.IsFirstOfYear) return;
         cs.Closed.RemoveAll(c => State.Day - c.Closed > (c.Stage == CommitmentStage.Lapsed ? 365 : 30 * 365));
     }
+
+    /// <summary>Commitments are saved in stable order (open and closed by id, mandates by country), each id once, and
+    /// each refers to a lord, a seat and two countries that exist; money is finite.</summary>
+    void CheckCommitmentInvariants(Action<string> bad)
+    {
+        var cs = State.Commitments;
+        if (cs == null) return;
+        int nc = State.Countries.Count, np = State.Provinces.Length, nl = State.Realm.Lords.Count;
+        foreach (var list in new[] { cs.Open, cs.Closed })
+            for (int i = 0; i < list.Count; i++)
+            {
+                var c = list[i];
+                if (i > 0 && list[i - 1].Id >= c.Id) bad($"commitment {c.Id}: out of id order");
+                if (c.Id <= 0 || c.Id >= cs.NextId) bad($"commitment {c.Id}: id outside 1..{cs.NextId - 1}");
+                if (c.Holder < 0 || c.Holder >= nl || c.Seat < 0 || c.Seat >= np || c.From < 0 || c.From >= nc || c.Grantor < 0 || c.Grantor >= nc)
+                    bad($"commitment {c.Id}: holder {c.Holder}, seat {c.Seat}, from {c.From}, grantor {c.Grantor}");
+                if (!double.IsFinite(c.Promised) || !double.IsFinite(c.Expected) || !double.IsFinite(c.Without) || !double.IsFinite(c.Delivered) || c.Shortfall < 0)
+                    bad($"commitment {c.Id}: promised {c.Promised}, expected {c.Expected}, without {c.Without}, delivered {c.Delivered}, shortfall {c.Shortfall}");
+                bool done = c.Stage is CommitmentStage.Collected or CommitmentStage.Void or CommitmentStage.Lapsed;
+                if (done == (list == cs.Open)) bad($"commitment {c.Id}: {c.Stage} among the {(done ? "open" : "closed")}");
+            }
+        for (int i = 1; i < cs.Mandates.Count; i++)
+            if (cs.Mandates[i - 1].Country >= cs.Mandates[i].Country) bad($"envoy mandates out of country order at {cs.Mandates[i].Country}");
+    }
 }
