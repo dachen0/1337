@@ -592,12 +592,15 @@ data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what the
   punishment has no data: a subject refuses only when half the pull times its income is below the due, which almost
   never happens above a pull of 0.5, so the overlord's war on a refusal is never tested (structural, not tuned). The
   rebuilt globe (2,201 countries with Mali's kings), seed 1: ties off, 86 posts and claims of possession on unheld land
-  by 1338, 144 by 1339, 152 by 1340; on, 3, 6 and 7, because a people's tie is worth more to a court than a post; in
-  five years 1,145 ties made, 1,016 of them on peoples, 996 standing, 789 paid in kind. Stage-1 Earth, 20 years: 25
+  by 1338, 144 by 1339, 152 by 1340 and 170 posts with 186 claims by 1362; on, 3, 5 and 5, and 5 posts with 6
+  claims by 1362, because a people's tie is worth more to a court than a post; in five years 1,177 ties made, 1,040 of
+  them on peoples, 1,015 standing, 808 paid in kind, goods sent and arrived equal for every good. With wealth W1 on,
+  one globe year paid 1,888 in coin, 159 in market goods, 68 in grain from the bands and 6 in labour. Five globe years
+  run side by side, off and on, take the same time within the noise (6 min 41 s and 6 min 35 s under load). Stage-1 Earth, 20 years: 25
   ties standing, Ragusa still paying Serbia; Mali, its mansa deposed in 1339, absorbed Wagadu and Mema, took Sine by
   war, fought Takrur and Jolof in 1355 and kept none of its kings (seed 1). Saves at ten points over 30 years on the
-  generated world, seeds 1 and 2, ties alone and with the ledger, the court and wealth: every loaded game ran 200 days
-  in lockstep with the one that ran on.
+  generated world, seeds 1 and 2, ties alone and with the ledger, the court and wealth, and at six points over 12
+  years on stage-1 Earth, seeds 1 and 2: every loaded game ran 200 (Earth 120) days in lockstep with the one that ran on.
 - **What the globe's start reads.** diplomacy.json carries the gazetteers' homages and tributes without their grades.
   The globe's assembler also writes history/records.json (every gazetteer record with what the built world made of
   it); the start reads its tie records (110: 63 tributary, 46 vassalage, 1 tribute; 64 say more, 7 of them of peoples) for what diplomacy.json lacks:
