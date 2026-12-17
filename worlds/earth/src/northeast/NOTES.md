@@ -587,3 +587,8 @@ people or adherents were most of them, whose definition every other copy repeats
 - Shared ids conformed to their home: `even`, `evenk`, `yukaghir` and `siberian_shamanism` repeat inner_asia's
   (names "Even (Lamut)", "Evenk (Tungus)", "Tungus, Yukaghir and Yeniseian shamanism", inner_asia's colours);
   `mongol` takes inner_asia's colour. This file is the home of `jurchen`, `korean` and `siberian_yupik`.
+- The Bonin Islands (Chichijima), the Volcano Islands (Iwo Jima) and Minami-Torishima added as uninhabited places in
+  a new region `jp_empty_islands` (population 0), at the oceania author's request. The Bonins were empty when first seen
+  in 1543, but undated prehistoric Micronesian tools on Chichijima and Kita-Iwo-jima leave the 14th century open, so
+  those two places carry `"uncertain": true`; Minami-Torishima was charted in 1694 and settled in 1886 (Wikipedia, Bonin
+  Islands; Iwo Jima; Chichijima; Minami-Tori-shima [read, December 2026]).

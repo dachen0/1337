@@ -927,3 +927,12 @@ people or adherents were most of them, whose definition every other copy repeats
   `tai_folk`, `tai_lue`, `hill_animist`, `shan`, `kachin` and `palaung`.
 - New Guinea's western fringe (this file's coast to Milne Bay, the interior beyond about 80 km dropped, Torres Strait
   left out) is for the oceania author to check; RECONCILE.md lists it.
+- Christmas Island and the Cocos (Keeling) Islands added as uninhabited places in a new region `io_empty_islands`
+  (population 0), at the oceania author's request: Christmas Island first sighted in 1615, found empty by Dampier in
+  1688 and settled after 1888; the Cocos found by Keeling in 1609 and settled in the early 19th century (Wikipedia,
+  Christmas Island; Cocos (Keeling) Islands [read, December 2026]).
+- `resources_1337.json` written by the reconciliation from this file's tables (see its header).
+- New Guinea: oceania holds the interior at 600 thousand (its range 0.3-1.1 million), against this file's guess of
+  about 340 thousand for the part it left; each figure stays with its author. The nearest anchors of the two files are
+  36 km apart and name different peoples (oceania's Huon and Owen Stanley mountain peoples, this file's coast
+  peoples), so nothing is counted twice on the ground. The island's total in the two files is 960 thousand.
