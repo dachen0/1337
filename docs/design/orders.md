@@ -585,19 +585,28 @@ data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what the
   KnownGrade.Report` at the known world's next stage.
 - **Not built:** men sent by a tie (no Musters source: a service subject is called as homage is), a subject calling
   any overlord, the peace term `Tie {grade, due}` beyond homage and years of tribute, lineage (item 2).
-- **Measured** (December 2026, ties on). Four seeds of 100 generated years: due share 10.1% (ok); a secure heir's
-  ring kept 52.6% after 20 years (low against 70–100%: 6 rings a seed, and lapses of tribute after a year's arrears
-  and refusals by distant subjects are what lose them; lineage and the "wins a battle" clause are item 2); a contested
-  heir's 62.7% on one ring a seed; far service and punishment have no data: a subject refuses only when half the pull
-  times its income is below the due, which almost never happens above a pull of 0.5, so the overlord's war on a
-  refusal is never tested (structural, not tuned). The globe, 25 years from seed 1: ties off, 70 posts and claims of
-  possession on unheld land (30 in the first year); on, 4, because a people's tie is worth more to a court than a post.
-  Stage-1 Earth, 20 years: 26 ties standing, Ragusa paying Venice and Serbia, Mali keeping three kings as tribute.
-- **What the globe's start lacks.** The globe's history carries homages and tributes but no `ties` list: the
-  gazetteers' 113 tie records (63 tributary, 46 vassalage) and their grades, goods, intervals and peoples are dropped
-  by the assembler, so Yuan's gifts tributaries start as tribute at 80–140 courier days and refuse in the first year.
-  The assembler should write `ties` in `TieSetup` form (id, overlord, subject or provinces and people, grade, sent,
-  share, every, since, renewed).
+- **Measured** (December 2026, ties on). Four seeds of 100 generated years: due share 10.1% (ok); far service 0%
+  (ok, one seed with data); a secure heir's ring kept 49.6% after 20 years (low against 70–100%: 6 rings a seed; the
+  rings are lost to tribute lapsing after a year's arrears, refusals by distant subjects and wars between the two ends;
+  lineage and the "wins a battle" clause are item 2); a contested heir's 77.1% on one ring a seed (high, no sample);
+  punishment has no data: a subject refuses only when half the pull times its income is below the due, which almost
+  never happens above a pull of 0.5, so the overlord's war on a refusal is never tested (structural, not tuned). The
+  rebuilt globe (2,201 countries with Mali's kings), seed 1: ties off, 86 posts and claims of possession on unheld land
+  by 1338, 144 by 1339, 152 by 1340; on, 3, 6 and 7, because a people's tie is worth more to a court than a post; in
+  five years 1,145 ties made, 1,016 of them on peoples, 996 standing, 789 paid in kind. Stage-1 Earth, 20 years: 25
+  ties standing, Ragusa still paying Serbia; Mali, its mansa deposed in 1339, absorbed Wagadu and Mema, took Sine by
+  war, fought Takrur and Jolof in 1355 and kept none of its kings (seed 1). Saves at ten points over 30 years on the
+  generated world, seeds 1 and 2, ties alone and with the ledger, the court and wealth: every loaded game ran 200 days
+  in lockstep with the one that ran on.
+- **What the globe's start reads.** diplomacy.json carries the gazetteers' homages and tributes without their grades.
+  The globe's assembler also writes history/records.json (every gazetteer record with what the built world made of
+  it); the start reads its tie records (110: 63 tributary, 46 vassalage, 1 tribute; 64 say more, 7 of them of peoples) for what diplomacy.json lacks:
+  a record with a grade, what was sent, an interval or a people becomes a tie record of the start and stands instead
+  of the plain homage or tribute between the same two (a homage graded tribute or gifts is dropped as a homage); a
+  people's record ties the polities the people became and its provinces nobody holds. Dropped: disputed homages,
+  records naming no overlord in this world, and the investiture fields (form, insignia received, hostages, depositions,
+  offices, missions, marriages), which wait for the bureaucracy design. Stage-1 Earth has no records file: its ties
+  are its homages and tributes. A `ties` list in diplomacy.json, in `TieSetup` form, still wins over a record.
 
 ## Polity kinds in the south and east gazetteers
 

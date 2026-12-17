@@ -58,6 +58,8 @@ public sealed partial class GameData
     public ScenarioDef Scenario = new();
     /// <summary>Wars and ties at the start date (history/diplomacy.json, optional).</summary>
     public DiplomacySetup StartDiplomacy = new();
+    /// <summary>The gazetteer's records with what the built world made of them (history/records.json, optional; read by ties).</summary>
+    public List<GazetteerRecordSetup> StartRecords = new();
     /// <summary>Great fiefs at the start date (history/lordships.json, optional; handed to the realm system).</summary>
     public List<LordshipSetup> Lordships = new();
     /// <summary>Realm types and crown provinces at the start (history/realms.json, optional, by tag).</summary>
@@ -128,6 +130,7 @@ public sealed partial class GameData
         }
         g.ScenarioCharacters = CharacterData.LoadScenario(src, errors);
         g.StartDiplomacy = HistorySetupData.LoadDiplomacy(src, errors);
+        g.StartRecords = HistorySetupData.LoadRecords(src, errors);
         g.Lordships = HistorySetupData.LoadLordships(src, errors);
         g.RealmStart = HistorySetupData.LoadRealms(src, errors);
         int nulls = errors.Count;

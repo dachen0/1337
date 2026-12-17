@@ -50,6 +50,37 @@ public sealed class TieSetup
     public string? Renewed;
 }
 
+/// <summary>
+/// One record of history/records.json, which the globe's assembler writes (earthgen history, globe_rules): every
+/// gazetteer record with what the built world makes of it. Ties (TiesStart.cs) read the tie records for what
+/// diplomacy.json does not carry: grade, what was sent, the interval and the peoples (as the polities they became and
+/// their provinces).
+/// </summary>
+public sealed class GazetteerRecordSetup
+{
+    public string Id = "";
+    public string Type = "";
+    public string? Region;
+    /// <summary>Whether diplomacy.json carries it (as a war, homage, tribute, alliance, truce or claim).</summary>
+    public bool Carried;
+    /// <summary>Its countries as built, and the tags it names that are none.</summary>
+    public List<string> Countries = new(), NotCountries = new();
+    public List<RecordPeopleSetup> Peoples = new();
+    /// <summary>Its lordships, guests and places as the built world placed them (not read).</summary>
+    public JsonElement Lordships, Guests, Places;
+    /// <summary>The record as the gazetteer wrote it.</summary>
+    public JsonElement Record;
+}
+
+/// <summary>A people a record names: the polities it became in this world and its places' provinces.</summary>
+public sealed class RecordPeopleSetup
+{
+    public string People = "";
+    public string? Region;
+    public List<string> Polities = new();
+    public List<int> Provinces = new();
+}
+
 public sealed class WarSetup
 {
     public string Id = "";
@@ -156,6 +187,10 @@ public sealed class RealmStartSetup
 public static class HistorySetupData
 {
     public const string DiplomacyPath = "history/diplomacy.json", LordshipsPath = "history/lordships.json", RealmsPath = "history/realms.json";
+    public const string RecordsPath = "history/records.json";
+
+    /// <summary>history/records.json (optional; the globe's): the gazetteer's records with what the built world made of them.</summary>
+    public static List<GazetteerRecordSetup> LoadRecords(IDataSource src, List<string> errors) => Load<List<GazetteerRecordSetup>>(src, RecordsPath, errors) ?? new();
 
     public static Dictionary<string, RealmStartSetup> LoadRealms(IDataSource src, List<string> errors) =>
         Load<Dictionary<string, RealmStartSetup>>(src, RealmsPath, errors) ?? new();

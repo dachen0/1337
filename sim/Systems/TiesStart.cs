@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Sim.Data;
 using Sim.State;
 
@@ -46,7 +47,7 @@ public sealed partial class Simulation
         int Id(string? tag) => tag != null && byTag.TryGetValue(tag, out var i) ? i : -1;
         int start = State.Day;
         var made = new HashSet<(int, int)>();
-        foreach (var x in d.Ties)
+        foreach (var x in d.Ties.Concat(TieSetupsFromRecords(d)))
         {
             int o = Id(x.Overlord);
             if (o < 0) { StartHistoryNotes.Add($"tie {x.Id}: overlord {x.Overlord} is missing"); continue; }
@@ -72,6 +73,8 @@ public sealed partial class Simulation
                 MakeTie(o, -1, p, grade, share, every, TieOrigin.Start, since, record: x.Id, payment: pay, good: good, announce: false);
             }
         }
+        // A homage the record grades lower (tribute or gifts) is that tie, not a homage.
+        Dip.Homages.RemoveAll(h => made.Contains((h.Overlord, h.Subject)) && !TiesOwedBy(h.Subject).Any(t => t.Overlord == h.Overlord && t.Grade == TieGrade.Service));
         foreach (var h in Dip.Homages.ToList())
             if (!made.Contains((h.Overlord, h.Subject)))
                 MakeTie(h.Overlord, h.Subject, -1, TieGrade.Service, D.HomageShare, 1, TieOrigin.Start, h.Since, announce: false);
@@ -88,6 +91,62 @@ public sealed partial class Simulation
         // overlord would count as a new ruler whose tied people have not renewed, N = tie_new_ruler_factor.)
         foreach (var t in Dip.Ties.List) t.Renewed = start;
         BondsChanged();
+    }
+
+    /// <summary>
+    /// The tie records of history/records.json (the globe's) that say more than diplomacy.json carries: a grade, what was
+    /// sent, an interval, or a people. Each becomes a tie record of the start, which then stands instead of the plain
+    /// homage or tribute between the same two (a record diplomacy.json lists by id wins). A people's record ties the
+    /// polities it became and its provinces that nobody holds. Records of other kinds, disputed homages and records
+    /// with nothing more are left to diplomacy.json.
+    /// </summary>
+    IEnumerable<TieSetup> TieSetupsFromRecords(DiplomacySetup d)
+    {
+        if (Data.StartRecords.Count == 0) yield break;
+        var listed = new HashSet<string>(d.Ties.Select(x => x.Id));
+        int read = 0, peoples = 0;
+        foreach (var r in Data.StartRecords)
+        {
+            if (r.Type is not ("tributary" or "vassalage" or "tribute") || listed.Contains(r.Id)) continue;
+            var x = r.Record;
+            if (x.ValueKind != JsonValueKind.Object) continue;
+            string? S(string k) => x.TryGetProperty(k, out var v) ? v.ValueKind switch
+            {
+                JsonValueKind.String => v.GetString(),
+                JsonValueKind.Number => v.GetRawText(),
+                _ => null,
+            } : null;
+            string? grade = S("grade"), sent = S("sent"), every = S("every");
+            string? subject = S("vassal") ?? S("payer"), overlord = S("overlord") ?? S("payee");
+            bool people = subject == null && r.Peoples.Count > 0;
+            if (overlord == null || (grade == null && sent == null && every == null && !people)) continue;
+            var setup = new TieSetup
+            {
+                Id = r.Id, Overlord = overlord, Grade = grade ?? (r.Type == "vassalage" ? "service" : "tribute"), Sent = sent,
+                Every = double.TryParse(every, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var e) && e > 0 ? e : null,
+                Since = TieRecordYear(S("since")),
+            };
+            read++;
+            if (subject != null) { setup.Subject = subject; yield return setup; continue; }
+            peoples++;
+            foreach (var pe in r.Peoples)
+            {
+                foreach (var pol in pe.Polities)
+                    yield return new TieSetup { Id = setup.Id, Overlord = overlord, Subject = pol, Grade = setup.Grade, Sent = sent, Every = setup.Every, Since = setup.Since };
+                var free = pe.Provinces.Where(p => p >= 0 && p < Map.Count && !Map.Provinces[p].Sea && State.Provinces[p].Owner < 0).ToList();
+                if (free.Count > 0)
+                    yield return new TieSetup { Id = setup.Id, Overlord = overlord, Provinces = free, People = pe.People, Grade = setup.Grade, Sent = sent, Every = setup.Every, Since = setup.Since };
+            }
+        }
+        StartHistoryNotes.Add($"ties: {read} records read from {HistorySetupData.RecordsPath} for their grade, goods, interval or people ({peoples} of peoples)");
+    }
+
+    /// <summary>"1300", "c. 1200 (tradition)", "14th c." as a start-of-year date ("1300.1.1"); "" when no year is named.</summary>
+    static string TieRecordYear(string? since)
+    {
+        if (since == null) return "";
+        var m = System.Text.RegularExpressions.Regex.Match(since, @"\b(\d{3,4})\b");
+        return m.Success ? $"{m.Groups[1].Value}.1.1" : "";
     }
 
     /// <summary>

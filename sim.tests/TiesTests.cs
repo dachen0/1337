@@ -43,7 +43,8 @@ public class TiesTests : IClassFixture<WorldFixture>
 
     /// <summary>The fixture world with a homage (B to A), a tribute (C to A, until 1345) and, if <paramref name="withTies"/>, a
     /// gifts tie (D to A, sent in cloth) in its history; more defines if given.</summary>
-    (GameData Data, string A, string B, string C, string D) TiedWorld(string defines, bool withTies = true, string sent = "cloth and horses")
+    (GameData Data, string A, string B, string C, string D) TiedWorld(string defines, bool withTies = true, string sent = "cloth and horses",
+        Func<string, string, string, string, string>? records = null)
     {
         var (a, b, c, d) = Pick();
         string dip = $$"""
@@ -53,6 +54,7 @@ public class TiesTests : IClassFixture<WorldFixture>
             """;
         var src = new MemoryDataSource(w.Source);
         src.Put(HistorySetupData.DiplomacyPath, dip);
+        if (records != null) src.Put(HistorySetupData.RecordsPath, records(a, b, c, d));
         if (defines.Length > 0) src.Put("common/defines/99_test_defines.json", "{ " + defines + " }");
         return (GameData.Load(src), a, b, c, d);
     }
@@ -78,6 +80,34 @@ public class TiesTests : IClassFixture<WorldFixture>
     }
 
     // ------------------------------------------------------------------ the start
+
+    /// <summary>
+    /// The globe's history/records.json: a record that grades a homage as gifts, sent in furs every three years, makes
+    /// that tie instead of the homage (which is dropped); a people's record ties the polity it became, in labour.
+    /// </summary>
+    [Fact]
+    public void GradedRecordsShapeTheStart()
+    {
+        var (data, at, bt, _, dt) = TiedWorld(On, withTies: false, records: (a, b, c, d) => $$"""
+            // records as earthgen writes them
+            [ { "id": "test:ab", "type": "vassalage", "carried": true, "peoples": [],
+                "record": { "id": "ab", "overlord": "{{a}}", "vassal": "{{b}}", "grade": "gifts", "sent": "furs and an embassy", "every": 3, "since": "c. 1300 (tradition)" } },
+              { "id": "test:folk", "type": "tributary", "carried": false, "peoples": [ { "people": "Test folk", "polities": ["{{d}}"], "provinces": [] } ],
+                "record": { "id": "folk", "overlord": "{{a}}", "people": "Test folk", "grade": "tribute", "sent": "labour and men for war", "since": "unknown" } },
+              { "id": "test:war", "type": "war", "carried": true, "peoples": [], "record": { "id": "war" } } ]
+            """);
+        var sim = Simulation.NewGame(data, 3);
+        int a = Id(sim, at), b = Id(sim, bt), d = Id(sim, dt);
+        var ab = Assert.Single(sim.TiesOwedBy(b));
+        Assert.Equal((a, TieGrade.Gifts, TiePayment.Goods, 36, "test:ab"), (ab.Overlord, ab.Grade, ab.Payment, ab.EveryMonths, ab.Record));
+        Assert.Equal("luxuries", sim.Data.MarketGoods[ab.Good].Id);
+        Assert.DoesNotContain(sim.State.Diplomacy.Homages, h => h.Subject == b);
+        var folk = Assert.Single(sim.TiesOwedBy(d));
+        Assert.Equal((a, TieGrade.Tribute, TiePayment.Labour, "test:folk"), (folk.Overlord, folk.Grade, folk.Payment, folk.Record));
+        Assert.Contains(sim.StartHistoryNotes, n => n.Contains("2 records read"));
+        NextMonth(sim);
+        Assert.Empty(sim.CheckInvariants());
+    }
 
     /// <summary>
     /// On: the homage becomes a service tie (and stays a homage, its view), the tribute a tribute tie that ends when the
