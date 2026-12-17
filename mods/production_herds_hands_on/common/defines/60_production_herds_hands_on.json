@@ -1,0 +1,2 @@
+// Production with stages P5a and P1d on (ProductionHerds.cs, ProductionHands.cs; docs/design/production.md §14 P5a).
+{ "production_crops": true, "production_herds": true, "production_hands": true }

@@ -127,6 +127,8 @@ public sealed class FarmingSystemDef : Def
     public double Fallow;
     /// <summary>Draught: share of customary days that are team tasks, and how many times the days by hand (stage P5 reads them).</summary>
     public double DraughtShare, DraughtHand = 1;
+    /// <summary>Draught beasts a hectare of arable sown at custom, in oxen (stage P5a, ProductionHerds.cs: the draught kinds' need).</summary>
+    public double DraughtHead;
     /// <summary>Share of the days that scale with the crop (reaping, binding, carting, threshing): L* × [(1 − h) + h × K·S·T].</summary>
     public double CropDays;
     /// <summary>How far the yield follows the year's weather (1: the harvest's full swing).</summary>
@@ -166,6 +168,7 @@ public sealed partial class GameData
     {
         LoadRegistry(src, "common/farming", FarmingSystems, errors);
         LoadCrops(src, errors); // what peoples hold (CropDefs.cs), before the world's crops records
+        LoadBeasts(src, errors); // beasts by kind (BeastDefs.cs), before the world's crops records
         var d = Defines;
         void Need(bool ok, string what) { if (!ok) errors.Add("common/defines (production): " + what); }
         Need(d.ProductionDaysAHand > 0, "production_days_a_hand must be above zero");
@@ -184,6 +187,7 @@ public sealed partial class GameData
             void Bad(bool ok, string what) { if (!ok) errors.Add($"{at}: {what}"); }
             Bad(s.Kind is "crop" or "grass" or "forage" or "fish", "kind must be crop, grass, forage or fish");
             Bad(s.Stock >= 0 && s.Increase is >= 0 and <= 1, "stock must be zero or more and increase a share");
+            Bad(s.DraughtHead >= 0 && (s.DraughtHead == 0 || s.Sources.ContainsKey("draught_head")), "draught_head must be zero or more, with a source");
             foreach (var (g, v) in s.Goods) Bad(Goods.IndexOf(g) >= 0 && v >= 0, $"goods: unknown good '{g}' or a negative amount");
             if (s.Kind == "grass" && s.Where.Count == 0 && !s.OverrideOnly) grassAll = true;
             Bad(Array.IndexOf(WaterClasses, s.Water) >= 0, $"water must be one of {string.Join(", ", WaterClasses)}");

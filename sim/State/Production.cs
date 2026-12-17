@@ -41,6 +41,18 @@ public sealed class ProductionState
     /// </summary>
     public double[] HerdShare = Array.Empty<double>();
     public double[] Return0 = Array.Empty<double>();
+    /// <summary>
+    /// Per province × kind (stage P5a, production_herds; ProductionHerds.cs; common/beasts index): thousands of head, and
+    /// the same at the start. The herd's livestock units (<see cref="Herd"/>) are their sum, kept with them.
+    /// Empty in a game saved before P5a, or with the switch off: split from the herd as it stands at the first use.
+    /// </summary>
+    public double[] Beasts = Array.Empty<double>(), Beasts0 = Array.Empty<double>();
+    /// <summary>
+    /// Per province × 6 (P5a): at the start, the grass's food (thousands of rations, a normal year), the herders' days
+    /// (thousands), the livestock units the grass carried, the draught cover (draught work held against the arable's
+    /// need, at most 1), and grain's and wool's prices: the herd's grass is read against them.
+    /// </summary>
+    public double[] HerdBase = Array.Empty<double>();
 }
 
 /// <summary>Seed owed in kind by a province's farming households (thousands of rations) to its creditor.</summary>

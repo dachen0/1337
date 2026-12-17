@@ -98,10 +98,24 @@
   // (design §14 P1d, measured; mod production_hands_on).
   "production_hands": false,
   // [calc l] a tenth of the gap a year (half-life about 7 years): England's day wages and land use moved over the
-  // decade after 1349 and the next (Clark 2007; Munro; Broadberry et al. 2015 T1: arable 11.5 M acres 1300 → 9.4 1400 → 7.6 1450)
+  // decade after 1349 and the next (Clark 2007; Munro; Broadberry et al. 2010 working paper T1 [R], the 2015 book's
+  // tables follow it: arable 11.52 M acres 1300 → 8.73 1380 → 7.76 1420 → 7.64 1450)
   "production_hands_drag": 0.1,
-  // [calc l] wool's share of the grass's earnings for the split (the rest meat and milk, at grain's price): England c.
-  // 1300 exported 35–40,000 sacks (some £250,000 at £6–8 a sack) and wove more at home, against a pastoral output near
-  // half of a farm output of some £4–5 M (Broadberry et al. 2010 T9 [R] for the pastoral share; the sacks and values [N])
-  "production_grass_wool_share": 0.25
+  // [R] wool's share of the grass's earnings for the split when the herds are not held by kind (the rest meat, milk and
+  // hides, at grain's price): Broadberry et al. 2010 T9, England's farm output in current prices: wool 14.0% of a
+  // pastoral 47.1% in the 1270s (0.30), 14.9% of 63.4% in the 1350s (0.24), 9.3% of 70.3% in the 1450s (0.13).
+  // With production_herds the split reads each province's own share from its beasts (common/beasts value_wool).
+  "production_grass_wool_share": 0.25,
+
+  // ---- Stage P5a: herds as a stock of beasts by kind (common/beasts; sim/Systems/ProductionHerds.cs; design §14 P5a;
+  // research P§1.14). With production_crops, production_buffers and production_pastoral. Off until measured.
+  "production_herds": false,
+  // [calc l] the grass's yield ∝ the herd × the herders' care (days a beast against 1337's)^0.25: the herd is the capital
+  // and extra herders add little (design §7; P§1.8: one shepherd to 350 sheep on 140 ha of down; the response near flat)
+  "production_herd_care_elasticity": 0.25,
+  // [calc l] half as much care again as 1337's a beast adds nothing more
+  "production_herd_care_max": 1.5,
+  // [calc] the draught team at most 0.8 of the arable's livestock units (the rest the cows, sheep and pigs of the fallow
+  // and common): a bound that binds only where a system's stock a hectare is low against its draught_head
+  "production_draught_lu_max": 0.8
 }
