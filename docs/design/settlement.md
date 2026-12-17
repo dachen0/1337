@@ -295,8 +295,8 @@ the area, none negative, arable within the ploughable land, the food target with
 by `IsCurrent`, so a cached match is never stale (public to read, for the jobs test). In the harvest: `Gather` takes
 the land's food from `LandFood`. Tests: the switch is in `WorldFixture.LaterOff` (the golden hashes run with it
 off); `JobsTests` reads the province's food target for the subsistence rule; `WagesTests` checks the curve past its
-ceiling with settlement on and wages' floor with it off; `CampaignTests.MoreSoldiersDieOfAttritionThanInBattle`
-moved from seed 11 (6% short with settlement on) to 13 (leads on and off).
+ceiling with settlement on and wages' floor with it off. (`CampaignTests.MoreSoldiersDieOfAttritionThanInBattle`,
+skipped on main since armies by source, fell 6% short on its seed 11 with settlement on; seed 13 leads on and off.)
 
 **The year (September, every land province).**
 1. *Neglect.* x_A = hands per arable holding against 1337 = (peasants / arable) / (1337's). Arable beyond what

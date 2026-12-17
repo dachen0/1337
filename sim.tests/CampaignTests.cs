@@ -192,10 +192,7 @@ public class CampaignTests
         // Seed 11 since succession wars (risings with aims and wars for the throne change which wars are fought): over
         // 30 years attrition leads in seeds 11, 13, 15 and 16, and falls short in 12 and 14; on the full map the ratio
         // went from 4.7 to 3.5 (plausibility, four seeds).
-        // Seed 13 since settlement (land in use and the households' food target change which wars are fought): with it
-        // on, seed 11 falls short by 6% (attrition 21.2k, battle 22.5k) and attrition leads in seeds 12-16; seed 13
-        // leads with settlement on and off.
-        var sim = Simulation.NewGame(w.DataNoMarkets, 13);
+        var sim = Simulation.NewGame(w.DataNoMarkets, 11);
         // 30 years: with armies sized by the crown's budget (Finance.cs) the small test world sees few campaigns, and
         // over 15 years a single bloody battle can outweigh them (seeds 11–14 all held over 30 before know-how; with
         // it seed 12 holds with and without know-how, 11 and 13–16 go either way on this small world).
