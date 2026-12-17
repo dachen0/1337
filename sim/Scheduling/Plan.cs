@@ -47,16 +47,17 @@ public sealed record Lag(string Module, Verdict Word, string Note);
 /// access in <c>docs/design/architecture_graph/access.json</c> by <c>deps declare</c>). Modules are space-separated.
 /// Triggers are the cascades the step can start (a death, a command, a war...), whose own writes are not counted here
 /// because they reach nearly everything until they are deferred (architecture.md, C.3). The lags are <c>Unread</c>
-/// (modules nobody has looked at yet) and <c>Lags</c> (each with its word).
+/// (modules nobody has looked at yet), <c>NoField</c> (lags of the module, not of a field: the step reads none of its
+/// fields that a later step writes; measured, not written by hand) and <c>Lags</c> (each with its word).
 /// </summary>
 public sealed record Access(string Step, string Reads = "", string Writes = "", string Triggers = "",
-    string[]? Streams = null, string Unread = "", params Lag[] Lags)
+    string[]? Streams = null, string Unread = "", string NoField = "", params Lag[] Lags)
 {
     public IEnumerable<string> ReadSet => Split(Reads);
     public IEnumerable<string> WriteSet => Split(Writes);
     public IEnumerable<string> TriggerSet => Split(Triggers);
     /// <summary>Every module declared a lag, read or not.</summary>
-    public IEnumerable<string> LagSet => Split(Unread).Concat(Lags.Select(l => l.Module));
+    public IEnumerable<string> LagSet => Split(Unread).Concat(Split(NoField)).Concat(Lags.Select(l => l.Module));
     static IEnumerable<string> Split(string s) => s.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 }
 

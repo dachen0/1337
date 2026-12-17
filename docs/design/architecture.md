@@ -1214,7 +1214,8 @@ Technique (16), Markets (13), Military (12), Realm (11) and others. They can be 
 they go once a module splits its state into parts that are declared apart.
 
 `deps lags --step S --module M [--kind day|month|year] [--all]` prints where each field behind one lag is written and
-read. To give a lag a word, move its module from `Unread` to a `Lag` line. `deps declare` keeps the word.
+read. To give a lag a word, move its module from `Unread` to a `Lag` line. `deps declare` keeps the word. (Since stage
+2: the lags of a module only are worded `NoField` by `deps declare`, and the owners' tools are in part G.)
 
 **A correction to A.5, item 1 (markets read last year's harvest in the harvest month).**
 
@@ -1435,6 +1436,47 @@ not the compiler. An assembly of its own (C.1, third row) is the step after, for
 change of grid, `ClimateModel.Resize`). Before, it read twelve modules. What stage 3 adds to it: the caches
 (`climateCache`, `climateYear`, `climateLocal`, `winterStamp`) declared as derived values, and the lazy start moved to
 the load.
+
+## G. The lags' words, by their owners
+
+871 lags without a word at stage 1's merge are too many for one reader; each system's owner is the right reader of
+the lags its own steps read. Stage 2 makes that cheap.
+
+**Lags of a module only are worded by the generator.** A lag at module grain where the reader reads none of the
+module's fields that a later step writes (it reads one field, a later step writes another) is not a lag of any value.
+`deps declare` lists those under `NoField` instead of `Unread`, measured again at each run: if a later step starts
+writing a field the reader reads, the lag goes back to `Unread`. A word written by hand is never replaced. At stage 2,
+143 of the 1,070 lags are `NoField`.
+
+**The owner's view.** `deps lags --unread --module <M>` prints, for module M as the reader (its steps and handlers):
+
+```
+## month:towns [Urban] reads Core, written later by stray_control, diplomacy: no word yet
+   ProvinceState.Controller
+      read    sim/Systems/UrbanProvision.cs:85 via MonthlyUrban > MonthlyProvision
+      written by stray_control: sim/Simulation.cs:339 via FixStrayControl > SetController
+      written by diplomacy: sim/Simulation.cs:339 via MonthlyDiplomacy > ExpireProposals > ... > SetController
+   deps word month:towns Core meant|unknown|suspect "ProvinceState.Controller: <why>"
+```
+
+`--read R` keeps the lags on module R (alone: every reader of R); `--step S` one step or handler; `--worded` shows the
+lags already worded, with their words; `--brief` one line a lag, every module
+([`unread_lags.md`](architecture_graph/unread_lags.md) is that output). With no option, the counts by the module read
+and by the module reading. Each run takes the analysis, about 30 s.
+
+**Writing the word back.** `deps word <step> <module[,module...]> meant|unknown|suspect "<fields: why>"` moves the lag
+from `Unread` (or `NoField`, or another word) to a `Lag` line with the note; `unread` takes a word back. The step is its
+id (`month:towns`, `event:TieDue`) or its name. `deps word --file words.tsv` takes many, a line each (step, modules,
+word, note, tab-separated; `#` starts a comment). It reads and rewrites `sim/ScheduleAccess.cs` without the analysis:
+3 s for any number of words.
+
+**By hand.** The generated file's head says what is kept: the `Owners` lines and each `Lag` line (module, word, note).
+Everything else is measured and rewritten. To word a lag by hand: delete the module from the step's `Unread` string,
+and add `new("<module>", Meant, "<fields: why>"),` to its `Lags` (adding `Lags: new Lag[] { ... }` as its last argument
+if it has none). `deps declare` and the start-up checks read it the same way.
+
+**The note.** Name the fields and say why the period read is right (Meant), what nobody has said (Unknown), or what
+looks wrong (Suspect), with the line. A Meant note that only says "a level" is fine where the field is a level.
 
 ## Decisions for the owner
 

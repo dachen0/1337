@@ -12,7 +12,11 @@ namespace Deps;
 /// deps declare [--owners]: rewrites sim/ScheduleAccess.cs (the declared access of the schedule) from the measurement,
 ///   keeping the owners of the shared tables' fields and the words and notes on lags; --owners adds owners it can propose.
 /// deps lags [--kind k] [--step s] [--module m] [--all]: the fields behind the lags, with where they are written and read.
-/// deps lags --unread [--module m]: the lags without a word, by the module read, with their fields and later writers.
+/// deps lags --unread: the lags without a word, counted by the module read and by the module reading.
+/// deps lags --unread --module m [--read r] [--step s] [--worded]: for m's owner, each lag m's steps and handlers read,
+///   with its fields, the reader's line and the later writers' lines for each, and the `deps word` line to word it.
+/// deps word &lt;step&gt; &lt;module[,module...]&gt; meant|unknown|suspect|unread "&lt;note&gt;": writes a lag's word into
+///   sim/ScheduleAccess.cs (no analysis: seconds); deps word --file f: many, a tab-separated line each.
 /// deps bench [--world id] [--reps n]: one hot loop on objects and on columns (docs/design/architecture.md).
 /// </summary>
 public static class Program
@@ -24,6 +28,7 @@ public static class Program
         string outDir = Opt(args, "--out") ?? Path.Combine(root, "out", "tmp", "architecture", "deps");
         Directory.CreateDirectory(outDir);
         if (cmd == "bench") return Bench.Run(root, args);
+        if (cmd == "word") return Declarations.Word(root, args);
         var sw = Stopwatch.StartNew();
         var a = Analysis.Run(root, Console.Error);
         Console.Error.WriteLine($"analysed in {sw.Elapsed.TotalSeconds:F1} s: {a.Fx.Nodes.Count} methods, {a.Fx.Cat.Keys.Count} keys");

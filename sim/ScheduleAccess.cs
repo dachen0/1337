@@ -11,12 +11,18 @@
 // reach nearly everything. Streams: the random streams it draws from.
 //
 // Lags: the modules the step reads that a later step of the same tick writes, so that it sees last period's value
-// for that part (or a value a later step will change). Unread lists those nobody has looked at yet. A lag read
-// carries a word: Meant (the previous period's value is what the reader wants, or the value is held for its period:
-// a level, an average, a count, a figure set once a month or a year), Unknown (the order decides and nothing says
-// which period was wanted: a question for the module's owner), Suspect (the reader seems to want this period's
-// value). To give one a word, move its module from Unread to a Lag line, with a note naming the fields and why;
-// `deps lags --step S --module M` shows the fields behind it and where they are written and read.
+// for that part (or a value a later step will change). Unread lists those nobody has looked at yet; NoField those
+// where the step reads none of the module's fields that a later step writes (a lag of the module, not of a field:
+// measured again by each `deps declare`). A lag read carries a word: Meant (the previous period's value is what the
+// reader wants, or the value is held for its period: a level, an average, a count, a figure set once a month or a
+// year), Unknown (the order decides and nothing says which period was wanted: a question for the module's owner),
+// Suspect (the reader seems to want this period's value).
+//
+// Written by hand, and kept by `deps declare`: the Owners lines, and each Lag line (module, word, note). Everything
+// else is measured and rewritten. To word a lag: `deps lags --unread --module <reader's module>` lists the reader's
+// lags with their fields and lines, and `deps word <step> <module> meant|unknown|suspect "<fields: why>"` moves it
+// from Unread to a Lag line (or edit by hand: delete the module from Unread, add `new("<module>", Meant, "<note>"),`
+// to the step's Lags, creating `Lags: new Lag[] { ... }` after the other arguments if it has none).
 using Sim.Scheduling;
 using static Sim.Scheduling.Verdict;
 
@@ -146,8 +152,9 @@ public static class Declared
             + "Wealth",
             Writes: "Armies Chronicle Money Province Realm Technique Wealth",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
-            Unread: "Armies Army Characters Core Country Diplomacy Disease Game Markets Military Money PopGroup "
-            + "Province Structures Urban Wealth",
+            Unread: "Armies Army Characters Core Country Diplomacy Disease Markets Military Money PopGroup Province "
+            + "Structures Urban Wealth",
+            NoField: "Game",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -162,7 +169,8 @@ public static class Declared
         new("day:construction",
             Reads: "Characters Chronicle Core Country Diplomacy Game Military Province Realm",
             Writes: "Chronicle Province",
-            Unread: "Characters Core Country Diplomacy Game Military Province Realm",
+            Unread: "Characters Core Country Diplomacy Military Province",
+            NoField: "Game Realm",
             Lags: new Lag[]
             {
                 new("Chronicle", Meant, "WarRecord.LostAttacker, LostDefender: the chronicle's record, read the next day"),
@@ -170,7 +178,8 @@ public static class Declared
         new("day:movement",
             Reads: "Army Climate Core Diplomacy Game Military Realm Sea",
             Writes: "Army",
-            Unread: "Army Core Diplomacy Game Military Realm",
+            Unread: "Army Core Diplomacy Game Military",
+            NoField: "Realm",
             Lags: new Lag[]
             {
                 new("Climate", Meant, "ClimateState.Decade, Monsoon, Slow, Summer, Wet, Winter, Eruption.Size: the climate year, held; it turns in the harvest month before the harvest (Climate.cs:446)"),
@@ -181,8 +190,9 @@ public static class Declared
             + "PopGroup Province Realm Sea War Wealth",
             Writes: "Armies Army Chronicle Military Money PopGroup Realm Sea War Wealth",
             Streams: new[] { "GameState.Rng" },
-            Unread: "Armies Army Characters Core Country Diplomacy Game Markets Military Money PopGroup Province "
-            + "Realm Sea War Wealth",
+            Unread: "Armies Army Characters Core Country Diplomacy Markets Military Money PopGroup Province Realm Sea "
+            + "War Wealth",
+            NoField: "Game",
             Lags: new Lag[]
             {
                 new("Chronicle", Meant, "WarRecord.LostAttacker, LostDefender: the chronicle's record, read the next day"),
@@ -194,8 +204,9 @@ public static class Declared
             Writes: "Army Characters Chronicle Game Military Money Persons Realm Ties War",
             Triggers: "Kill",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "GameState.Rng" },
-            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Game Markets Military Money Persons "
-            + "Province Realm Sea Structures Technique Ties War",
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Markets Military Money Persons Province "
+            + "Realm Sea Structures Technique War",
+            NoField: "Game Ties",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -207,8 +218,9 @@ public static class Declared
             + "Military Money Persons Province Realm Sea Structures Technique",
             Writes: "Chronicle Core Military Money Persons Province Realm Sea",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "GameState.Rng" },
-            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Game Markets Military Money Persons "
-            + "Province Realm Sea Structures Technique",
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Markets Military Money Persons Province "
+            + "Realm Sea Structures Technique",
+            NoField: "Game",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -219,8 +231,9 @@ public static class Declared
             Reads: "Armies Army Assemblies Characters Core Country Diplomacy Economy Finance Game Markets Military "
             + "Money Realm Sea Structures Technique",
             Writes: "Army Money Realm",
-            Unread: "Armies Army Characters Core Country Diplomacy Game Markets Military Money Realm Sea Structures "
+            Unread: "Armies Army Characters Core Country Diplomacy Markets Military Money Realm Sea Structures "
             + "Technique",
+            NoField: "Game",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -231,8 +244,9 @@ public static class Declared
             Reads: "Armies Army Assemblies Characters Chronicle Climate Core Country Diplomacy Economy Finance Game "
             + "Markets Military Money PopGroup Province Realm Sea Structures Technique Wealth",
             Writes: "Armies Army Chronicle Country Finance Military Money Realm Sea Wealth",
-            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Game Markets Military Money PopGroup "
-            + "Province Realm Sea Structures Technique Wealth",
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Markets Military Money PopGroup Province "
+            + "Realm Sea Structures Technique Wealth",
+            NoField: "Game",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -247,8 +261,9 @@ public static class Declared
             Writes: "Armies Army Characters Chronicle Money Persons Province Realm Succession",
             Triggers: "SyncHoldings",
             Streams: new[] { "(a stream made on the spot: new Rng(key))" },
-            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Game Military Persons PopGroup Province "
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Military Persons PopGroup Province "
             + "Structures Succession Technique",
+            NoField: "Game",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -271,8 +286,9 @@ public static class Declared
             + "Wages Wealth",
             Writes: "Armies Army Chronicle Disease Family Money PopGroup Realm Technique Wealth",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
-            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Disease Family Game Harvest Military "
-            + "Money PopGroup Province Realm Sea Structures Urban Wealth",
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Disease Family Harvest Military Money "
+            + "PopGroup Province Realm Sea Structures Urban Wealth",
+            NoField: "Game",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -286,8 +302,8 @@ public static class Declared
             + "Markets Military Money PopGroup Production Province Realm Sea Settlement Structures Technique "
             + "Urban Wages",
             Writes: "Armies Markets Money Province Realm",
-            Unread: "Armies Characters Core Country Diplomacy Game Markets Military PopGroup Province Realm Sea "
-            + "Structures Urban",
+            Unread: "Armies Characters Core Country Diplomacy Markets PopGroup Province Realm Sea Structures Urban",
+            NoField: "Game Military",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -306,8 +322,9 @@ public static class Declared
             + "Settlement Structures Technique Wages Wealth",
             Writes: "Armies Chronicle Finance Money Province Realm Wealth",
             Streams: new[] { "(a stream the analyser cannot name)", "MoneyState.Rng" },
-            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Game Markets Military Money PopGroup "
-            + "Province Realm Structures Wealth",
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Military Money PopGroup Province Realm "
+            + "Structures Wealth",
+            NoField: "Game Markets",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
@@ -324,14 +341,15 @@ public static class Declared
             Reads: "Assemblies Characters Core Country Diplomacy Economy Finance Game Harvest Markets PopGroup "
             + "Province Realm Settlement Structures Urban Wages",
             Writes: "Province Realm Urban",
-            Unread: "Assemblies Characters Core Country Diplomacy Economy Finance Game Harvest Markets PopGroup "
-            + "Province Realm Settlement Structures Wages"),
+            Unread: "Assemblies Characters Core Country Economy Finance Harvest PopGroup Province Realm Settlement "
+            + "Structures Wages",
+            NoField: "Diplomacy Game Markets"),
         new("month:climate_year_ended",
             Reads: "Characters Chronicle Climate ClimateRecords Core Country Diplomacy Game Harvest Military "
             + "Province Realm",
             Writes: "Chronicle ClimateRecords",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "ClimateState.Rng" },
-            Unread: "Game Military Realm",
+            NoField: "Game Military Realm",
             Lags: new Lag[]
             {
                 new("Characters", Meant, "Character.*: read by the chronicle as it writes the line (Observe): the day's state as it stands; a record"),
@@ -348,12 +366,12 @@ public static class Declared
             Reads: "Climate Game",
             Writes: "Climate ClimateRecords",
             Streams: new[] { "ClimateState.Rng" },
-            Unread: "Game"),
+            NoField: "Game"),
         new("month:climate_records",
             Reads: "Characters Chronicle Climate ClimateRecords Core Country Diplomacy Game Military PopGroup "
             + "Province Realm",
             Writes: "Chronicle ClimateRecords",
-            Unread: "Game Military Realm",
+            NoField: "Game Military Realm",
             Lags: new Lag[]
             {
                 new("Characters", Meant, "Character.*: read by the chronicle as it writes the line (Observe): the day's state as it stands; a record"),
@@ -370,8 +388,9 @@ public static class Declared
             + "Technique Wages Wealth",
             Writes: "Chronicle Harvest Production Province Realm Wealth",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "GameState.Rng" },
-            Unread: "Characters Chronicle Core Country Diplomacy Game Harvest Markets Military Money PopGroup "
-            + "Province Realm Structures Wealth",
+            Unread: "Characters Chronicle Core Country Diplomacy Harvest Money PopGroup Province Realm Structures "
+            + "Wealth",
+            NoField: "Game Markets Military",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -386,8 +405,9 @@ public static class Declared
             + "Settlement Structures Succession Technique Ties Urban Wages Wealth",
             Writes: "Disease Family PopGroup Province Realm Wages",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream" },
-            Unread: "Army Characters Chronicle Core Country Diplomacy Disease Family Game Harvest Markets Military "
-            + "Money PopGroup Province Realm Structures Succession Ties Wages Wealth",
+            Unread: "Army Characters Chronicle Core Country Diplomacy Family Harvest Military Money PopGroup Province "
+            + "Realm Structures Succession Ties Wages Wealth",
+            NoField: "Disease Game Markets",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
@@ -400,8 +420,9 @@ public static class Declared
             Reads: "Assemblies Characters Climate ClimateRecords Core Country Diplomacy Finance Game Harvest Markets "
             + "Military PopGroup Production Province Realm Sea Settlement Structures Technique Wages",
             Writes: "Production Realm Sea Settlement Wages",
-            Unread: "Characters Core Country Diplomacy Game Harvest Markets Military PopGroup Province Realm Sea "
-            + "Settlement Structures Wages",
+            Unread: "Characters Core Country Diplomacy Harvest PopGroup Province Realm Sea Settlement Structures "
+            + "Wages",
+            NoField: "Game Markets Military",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -412,7 +433,8 @@ public static class Declared
             Reads: "Assemblies Characters Climate ClimateRecords Core Country Diplomacy Finance Game Harvest "
             + "Military PopGroup Production Province Realm Settlement Structures Technique Wages",
             Writes: "Production Province Realm Settlement",
-            Unread: "Characters Core Country Diplomacy Game Harvest Military PopGroup Province Realm Structures Wages",
+            Unread: "Characters Core Country Diplomacy Harvest PopGroup Province Realm Structures",
+            NoField: "Game Military Wages",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -422,8 +444,9 @@ public static class Declared
             Reads: "Assemblies Characters Chronicle Core Country Diplomacy Economy Family Finance Game Harvest "
             + "Military PopGroup Province Realm Sea Settlement Structures Technique Urban Wages",
             Writes: "Economy Family PopGroup Province Realm Sea",
-            Unread: "Characters Chronicle Core Country Diplomacy Family Game Harvest Military PopGroup Province Realm "
-            + "Structures Wages",
+            Unread: "Characters Chronicle Core Country Diplomacy Family Harvest PopGroup Province Realm Structures "
+            + "Wages",
+            NoField: "Game Military",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
@@ -437,8 +460,9 @@ public static class Declared
             + "Province Realm Sea Settlement Structures Succession Technique Ties Wages War Wealth",
             Writes: "Armies Army Assemblies Business Chronicle Country Finance Money Persons Realm Wealth",
             Streams: new[] { "(a stream made on the spot: new Rng(key))" },
-            Unread: "Armies Army Assemblies Business Characters Chronicle Core Country Court Game Harvest Markets "
-            + "Military Money Persons PopGroup Province Realm Sea Structures Succession Ties Wages War Wealth",
+            Unread: "Armies Army Assemblies Business Characters Chronicle Core Country Court Game Harvest Military "
+            + "Money Persons PopGroup Province Realm Sea Structures Succession Ties Wages War Wealth",
+            NoField: "Markets",
             Lags: new Lag[]
             {
                 new("Diplomacy", Meant, "Fear.Value: the month's assessment of threats, held; War.AimScore: the month's war score, held"),
@@ -450,8 +474,9 @@ public static class Declared
             + "Disease Economy Family Finance Game Harvest Markets Military Money PopGroup Production Province "
             + "Realm Sea Settlement Structures Technique Wages Wealth",
             Writes: "Armies Chronicle Country Court Diplomacy Economy Money Realm Structures Wealth",
-            Unread: "Armies Army Assemblies Characters Chronicle Core Country Court Diplomacy Disease Family Game "
-            + "Harvest Markets Military Money PopGroup Province Realm Sea Structures Wages Wealth",
+            Unread: "Armies Army Characters Chronicle Core Country Court Diplomacy Disease Family Game Harvest "
+            + "Markets Military Money PopGroup Province Realm Sea Structures Wages Wealth",
+            NoField: "Assemblies",
             Lags: new Lag[]
             {
                 new("Finance", Meant, "Bank.Capacity, CrownFinance.ForcedCapacity, CrownFinance.TownCapacity: credit offered, set once a month (UpdateLenders) and held; CrownFinance.Prices: a price level, following the coin over months (Finance.cs:1064); CrownFinance.Rents: a rent level, following prices over decades; CrownFinance.Revenue: lenders' slow average of income (Finance.cs:1051)"),
@@ -462,34 +487,39 @@ public static class Declared
             + "Settlement Structures Technique Wages Wealth",
             Writes: "Armies Chronicle Finance Money Persons Realm Wealth",
             Streams: new[] { "(a stream made on the spot: new Rng(key))" },
-            Unread: "Armies Army Assemblies Characters Chronicle Core Country Diplomacy Finance Game Harvest Markets "
-            + "Military Money Persons PopGroup Province Realm Structures Wages Wealth"),
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Finance Harvest Military Money Persons "
+            + "PopGroup Province Realm Structures Wealth",
+            NoField: "Assemblies Game Markets Wages"),
         new("month:wealth",
             Reads: "Armies Assemblies Characters Climate ClimateRecords Core Country Diplomacy Finance Game Harvest "
             + "Markets Military Money PopGroup Production Province Realm Settlement Structures Technique Wages "
             + "Wealth",
             Writes: "Armies Money Realm Wealth",
-            Unread: "Armies Assemblies Characters Core Country Diplomacy Finance Game Harvest Markets Military Money "
-            + "PopGroup Province Realm Structures Wages Wealth"),
+            Unread: "Armies Characters Core Country Diplomacy Finance Harvest Money PopGroup Province Realm "
+            + "Structures Wages",
+            NoField: "Assemblies Game Markets Military Wealth"),
         new("month:sea",
             Reads: "Army Characters Chronicle Core Country Diplomacy Finance Game Military PopGroup Province Realm "
             + "Sea Settlement Wages",
             Writes: "Chronicle Military Sea",
             Streams: new[] { "GameState.Rng" },
-            Unread: "Army Characters Chronicle Core Country Diplomacy Finance Game Military PopGroup Province Realm "
-            + "Sea Wages"),
+            Unread: "Army Characters Chronicle Core Country Diplomacy Finance Military PopGroup Province Sea",
+            NoField: "Game Realm Wages"),
         new("month:reinforce",
             Reads: "Army Core Country Diplomacy Game Military Realm Sea",
             Writes: "Army Country",
-            Unread: "Army Core Country Diplomacy Game Military Realm Sea"),
+            Unread: "Army Core Country Diplomacy Military Sea",
+            NoField: "Game Realm"),
         new("month:stray_control",
             Reads: "Core Diplomacy Game Realm",
             Writes: "Core Province",
-            Unread: "Core Diplomacy Game Realm"),
+            Unread: "Core Diplomacy",
+            NoField: "Game Realm"),
         new("month:characters",
             Reads: "Army Characters Core Country Diplomacy Game Military Realm",
             Writes: "Army Characters Country",
-            Unread: "Army Characters Core Country Diplomacy Game Military Realm"),
+            Unread: "Army Characters Military",
+            NoField: "Core Country Diplomacy Game Realm"),
         new("month:diplomacy",
             Reads: "Armies Army Assemblies Business Characters Chronicle Claims Climate ClimateRecords Core Country "
             + "Court Diplomacy Economy Finance Game Harvest Markets Military Money PopGroup Production Province "
@@ -498,8 +528,9 @@ public static class Declared
             + "TiesLog War Wealth",
             Triggers: "AbsorbSubject AnswerCall TiePunish",
             Streams: new[] { "GameState.Rng" },
-            Unread: "Armies Army Assemblies Business Characters Chronicle Country Court Diplomacy Finance Harvest "
-            + "Markets Military Money PopGroup Province Realm Sea Structures Succession Ties Wages War Wealth"),
+            Unread: "Armies Army Business Characters Chronicle Country Court Diplomacy Finance Harvest Military Money "
+            + "PopGroup Province Realm Sea Structures Succession Ties Wealth",
+            NoField: "Assemblies Markets Wages War"),
         new("month:armies_monthly",
             Reads: "Armies Army Assemblies Business Characters Chronicle Core Country Court Diplomacy Disease "
             + "Economy Finance Game Markets Military Money PopGroup Province Realm Sea Structures Succession "
@@ -507,8 +538,9 @@ public static class Declared
             Writes: "Armies Army Business Characters Chronicle Country Money Realm",
             Triggers: "RaiseRequest",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng", "MusterState.Rng" },
-            Unread: "Armies Army Assemblies Business Characters Chronicle Country Court Diplomacy Disease Finance "
-            + "Markets Military Money PopGroup Province Realm Sea Structures Succession Wages"),
+            Unread: "Armies Army Business Characters Chronicle Country Court Finance Military Money PopGroup Province "
+            + "Realm Sea Structures Succession",
+            NoField: "Assemblies Diplomacy Disease Markets Wages"),
         new("month:succession",
             Reads: "Armies Army Assemblies Business Characters Chronicle Claims Core Country Court Diplomacy Economy "
             + "Finance Game KnownWorld Lineage Markets Military Money PopGroup Province Realm Structures "
@@ -517,38 +549,43 @@ public static class Declared
             Triggers: "AnswerDemand DeposeRuler Execute[RealmCommand] Execute[SuccessionCommand] Kill RaiseBusiness "
             + "RefuseDemand Revolt SeekBacking YieldDemand",
             Streams: new[] { "GameState.Rng" },
-            Unread: "Armies Army Assemblies Business Characters Chronicle Country Court Diplomacy Finance KnownWorld "
-            + "Markets Military Money PopGroup Province Realm Structures"),
+            Unread: "Armies Army Business Characters Chronicle Country Court Diplomacy Finance KnownWorld Military "
+            + "Money PopGroup Province Realm Structures",
+            NoField: "Assemblies Markets"),
         new("month:persons",
             Reads: "Army Characters Country Diplomacy Game Military Persons Province Realm",
             Writes: "Persons",
             Streams: new[] { "(a stream made on the spot: new Rng(key))" },
-            Unread: "Army Characters Country Diplomacy Military Persons Province Realm"),
+            Unread: "Army Characters Military Persons",
+            NoField: "Country Diplomacy Province Realm"),
         new("year:family",
             Reads: "Assemblies Characters Chronicle Core Country Diplomacy Family Finance Game PopGroup Province "
             + "Realm Settlement Structures Technique Wages",
             Writes: "Family PopGroup Province Realm",
-            Unread: "Assemblies Characters Chronicle Country Diplomacy Finance PopGroup Province Realm Structures "
-            + "Wages"),
+            Unread: "Characters Chronicle Finance PopGroup Province Realm Structures Wages",
+            NoField: "Assemblies Country Diplomacy"),
         new("year:chronicle",
             Reads: "Army Assemblies Characters Chronicle Climate ClimateRecords Core Country Diplomacy Economy "
             + "Finance Game Harvest Markets Military Money PopGroup Production Province Realm Settlement "
             + "Structures Technique Wages",
             Writes: "Chronicle Realm",
-            Unread: "Army Assemblies Characters Chronicle Country Diplomacy Finance Harvest Markets Military Money "
-            + "PopGroup Province Realm Structures Wages"),
+            Unread: "Army Characters Chronicle Country Finance Harvest Military Money PopGroup Province Realm "
+            + "Structures",
+            NoField: "Assemblies Diplomacy Markets Wages"),
         new("year:yearly_population",
             Reads: "Assemblies Characters Core Country Diplomacy Finance Game PopGroup Province Realm Structures "
             + "Technique",
             Writes: "PopGroup Province Realm",
-            Unread: "Assemblies Characters Country Diplomacy Finance Province Realm Structures"),
+            Unread: "Characters Finance Realm Structures",
+            NoField: "Assemblies Country Diplomacy Province"),
         new("year:structures",
             Reads: "Armies Army Assemblies Characters Chronicle Claims Climate ClimateRecords Core Country Court "
             + "Diplomacy Economy Finance Game Harvest Markets Military Money PopGroup Production Province Realm "
             + "Sea Settlement Structures Succession Technique Ties Wages Wealth",
             Writes: "Assemblies Money Realm Structures",
-            Unread: "Armies Army Characters Chronicle Country Court Diplomacy Finance Harvest Markets Military Money "
-            + "Province Realm Sea Ties Wages Wealth"),
+            Unread: "Armies Army Characters Country Court Diplomacy Finance Harvest Military Money Realm Sea Ties "
+            + "Wages",
+            NoField: "Chronicle Markets Province Wealth"),
         new("year:prune_characters",
             Reads: "Characters Game Persons",
             Writes: "Characters Persons",
@@ -556,7 +593,7 @@ public static class Declared
         new("year:known_world",
             Reads: "Core Game KnownWorld Markets PopGroup Province",
             Writes: "KnownWorld",
-            Unread: "Markets Province"),
+            NoField: "Markets Province"),
         new("day:ai",
             Reads: "Armies Army Assemblies Business Characters Chronicle Claims Climate ClimateRecords Core Country "
             + "Court Diplomacy Disease Economy Family Finance Frontiers Game Harvest KnownWorld Markets "
@@ -594,8 +631,9 @@ public static class Declared
             + "Province Realm Succession Technique",
             Writes: "Army Characters Chronicle Country Persons Realm Succession",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
-            Unread: "Army Characters Chronicle Core Country Diplomacy Disease Game Military Persons PopGroup Province "
-            + "Realm Succession Technique"),
+            Unread: "Army Characters Chronicle Core Country Diplomacy Disease Military Persons PopGroup Province "
+            + "Realm Succession",
+            NoField: "Game Technique"),
         new("event:CharacterDeath",
             Reads: "Characters",
             Triggers: "Kill",
@@ -605,14 +643,16 @@ public static class Declared
             Writes: "Characters Chronicle",
             Triggers: "Kill",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
-            Unread: "Characters Chronicle Core Country Diplomacy Disease Game Military Province Realm"),
+            Unread: "Characters Chronicle Core Country Diplomacy Disease",
+            NoField: "Game Military Province Realm"),
         new("event:DiseaseIntroduction",
             Reads: "Assemblies Characters Chronicle Climate Core Country Diplomacy Disease Finance Game Harvest "
             + "Military PopGroup Province Realm Settlement Structures Technique Urban Wages",
             Writes: "Chronicle Disease Realm",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
-            Unread: "Characters Chronicle Core Country Diplomacy Disease Game Harvest Military PopGroup Province "
-            + "Realm Structures Technique Urban",
+            Unread: "Characters Chronicle Core Country Diplomacy Disease Harvest PopGroup Province Realm Structures "
+            + "Urban",
+            NoField: "Game Military Technique",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -626,8 +666,8 @@ public static class Declared
             + "Province Realm Settlement Structures Technique Urban Wages",
             Writes: "Disease Realm",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
-            Unread: "Characters Core Country Diplomacy Disease Game Harvest PopGroup Province Realm Structures "
-            + "Technique Urban",
+            Unread: "Characters Core Country Diplomacy Disease Harvest PopGroup Province Realm Structures Urban",
+            NoField: "Game Technique",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -640,7 +680,8 @@ public static class Declared
             Reads: "Climate Core Disease Game Harvest PopGroup Province Realm Settlement Urban Wages",
             Writes: "Disease",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream" },
-            Unread: "Core Disease Game Harvest PopGroup Province Realm Urban",
+            Unread: "Disease Harvest PopGroup Province Urban",
+            NoField: "Core Game Realm",
             Lags: new Lag[]
             {
                 new("Climate", Meant, "ClimateState.Winter, Summer, Slow and the rest of the climate year, through the carrier's window when a disease is seeded (Seed > SplitSeed > CarrierSeedAllowed > CarrierWindow): a yearly figure, held; on the day it turns (the first of the harvest month) the old year's; an artefact of the order, which stage 2 removes"),
@@ -650,18 +691,21 @@ public static class Declared
         new("event:MastersArrive",
             Reads: "Characters Chronicle Core Country Diplomacy Game Military PopGroup Province Realm Technique",
             Writes: "Chronicle Technique",
-            Unread: "Characters Chronicle Core Country Diplomacy Game Military PopGroup Province Realm Technique"),
+            Unread: "Characters Chronicle Core Country Diplomacy PopGroup Province",
+            NoField: "Game Military Realm Technique"),
         new("event:BusinessArrives",
             Reads: "Business Game",
             Triggers: "ArriveBusiness",
-            Unread: "Business Game"),
+            Unread: "Business",
+            NoField: "Game"),
         new("event:BusinessLapses",
             Reads: "Armies Army Assemblies Business Characters Core Country Court Diplomacy Economy Finance Game "
             + "Markets Military Money PopGroup Province Realm Sea Structures Succession Technique Wages",
             Writes: "Business Court Money Realm",
             Triggers: "ResolveBusiness",
             Unread: "Armies Army Business Characters Core Country Court Diplomacy Game Markets Military Money "
-            + "PopGroup Province Realm Sea Structures Succession Technique",
+            + "PopGroup Province Realm Sea Structures Succession",
+            NoField: "Technique",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -677,7 +721,8 @@ public static class Declared
             Writes: "Business Chronicle Money Realm",
             Triggers: "ResolveBusiness",
             Unread: "Armies Army Business Characters Chronicle Core Country Court Game Military PopGroup Province "
-            + "Realm Sea Structures Succession Technique Ties TiesLog War Wealth",
+            + "Realm Sea Structures Succession Ties War Wealth",
+            NoField: "Technique TiesLog",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
@@ -700,8 +745,9 @@ public static class Declared
             Writes: "Armies Business Chronicle Money Province Realm Succession Wealth",
             Triggers: "RaiseBusiness RefuseDemand Revolt YieldDemand",
             Streams: new[] { "GameState.Rng" },
-            Unread: "Armies Army Business Characters Chronicle Core Country Diplomacy Family Game Military PopGroup "
-            + "Province Realm Structures Succession Technique Ties Wealth",
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Family Military PopGroup Province Realm "
+            + "Structures Succession Ties Wealth",
+            NoField: "Business Game Technique",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
@@ -725,7 +771,8 @@ public static class Declared
             Triggers: "Annex DeposeRuler Execute[RealmCommand] Kill Patronage SyncHoldings",
             Streams: new[] { "GameState.Rng" },
             Unread: "Armies Army Characters Chronicle Core Country Court Family Game Military PopGroup Province Realm "
-            + "Structures Succession Technique Ties War Wealth",
+            + "Structures Succession Ties War Wealth",
+            NoField: "Technique",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -747,7 +794,8 @@ public static class Declared
             + "Wages",
             Writes: "Armies Army Business Chronicle Military Money Realm",
             Unread: "Armies Army Business Characters Chronicle Core Country Court Diplomacy Game Markets Military "
-            + "Money PopGroup Province Realm Sea Structures Succession Technique",
+            + "Money PopGroup Province Realm Sea Structures Succession",
+            NoField: "Technique",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -763,7 +811,8 @@ public static class Declared
             Triggers: "RaiseRequest",
             Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng", "MusterState.Rng" },
             Unread: "Armies Army Business Characters Chronicle Core Country Court Diplomacy Disease Game Markets "
-            + "Military Money PopGroup Province Realm Sea Structures Succession Technique Wealth",
+            + "Military Money PopGroup Province Realm Sea Structures Succession Wealth",
+            NoField: "Technique",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -779,7 +828,8 @@ public static class Declared
             + "Wages",
             Writes: "Armies Army Business Chronicle Military Money Realm",
             Unread: "Armies Army Business Characters Chronicle Core Country Court Diplomacy Game Markets Military "
-            + "Money PopGroup Province Realm Sea Structures Succession Technique",
+            + "Money PopGroup Province Realm Sea Structures Succession",
+            NoField: "Technique",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -790,7 +840,8 @@ public static class Declared
         new("event:AssemblyOpens",
             Reads: "Assemblies Business Characters Chronicle Core Country Diplomacy Game Military Realm",
             Writes: "Assemblies Business Chronicle Realm",
-            Unread: "Assemblies Business Characters Chronicle Core Country Diplomacy Game Military Realm"),
+            Unread: "Assemblies Business Characters Chronicle Core Country Diplomacy Realm",
+            NoField: "Game Military"),
         new("event:AssemblyDecides",
             Reads: "Armies Army Assemblies Business Characters Chronicle Claims Climate ClimateRecords Core Country "
             + "Court Diplomacy Economy Finance Game Harvest Markets Military Money Persons PopGroup Production "
@@ -799,7 +850,8 @@ public static class Declared
             Triggers: "RaiseBusiness",
             Streams: new[] { "(a stream made on the spot: new Rng(key))" },
             Unread: "Armies Army Business Characters Chronicle Core Country Court Game Military Persons PopGroup "
-            + "Province Realm Sea Structures Succession Technique Ties War Wealth",
+            + "Province Realm Sea Structures Succession Ties War Wealth",
+            NoField: "Technique",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Ask.Subsidies, Tenths: not a lag in fact: the writer builds new asks to forecast them, the handler reads the sitting session's; Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
@@ -820,8 +872,9 @@ public static class Declared
             + "Lineage Markets Military Money Province Realm Structures Succession Technique",
             Writes: "Army Business Characters Chronicle Country Money Realm Succession",
             Triggers: "RaiseBusiness RefuseDemand Revolt YieldDemand",
-            Unread: "Armies Army Business Characters Chronicle Core Country Diplomacy Game Markets Military Money "
-            + "Province Realm Structures Succession Technique",
+            Unread: "Armies Army Characters Chronicle Core Country Diplomacy Markets Military Money Realm Structures "
+            + "Succession",
+            NoField: "Business Game Province Technique",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -832,13 +885,14 @@ public static class Declared
             Reads: "Core Court Game",
             Writes: "Court",
             Triggers: "DecideHeld",
-            Unread: "Core Court Game"),
+            Unread: "Court Game",
+            NoField: "Core"),
         new("event:FoundingDone",
             Reads: "Assemblies Characters Chronicle Claims Core Country Diplomacy Economy Finance Frontiers Game "
             + "Military Province Realm Structures Technique",
             Writes: "Chronicle Claims Core Country Diplomacy Frontiers Province Realm",
-            Unread: "Characters Chronicle Core Country Diplomacy Frontiers Game Military Province Realm Structures "
-            + "Technique",
+            Unread: "Characters Chronicle Core Country Diplomacy Frontiers Province Realm Structures",
+            NoField: "Game Military Technique",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
@@ -848,15 +902,17 @@ public static class Declared
         new("event:PostPay",
             Reads: "Armies Core Country Diplomacy Frontiers Game Markets Money Realm Wealth",
             Writes: "Armies Frontiers Money Realm Wealth",
-            Unread: "Armies Core Country Diplomacy Frontiers Game Markets Money Realm Wealth"),
+            Unread: "Armies Frontiers Markets Money Realm Wealth",
+            NoField: "Core Country Diplomacy Game"),
         new("event:TieDue",
             Reads: "Armies Army Assemblies Characters Chronicle Claims Climate ClimateRecords Core Country Court "
             + "Diplomacy Economy Finance Game Harvest Markets Military Money PopGroup Production Province Realm "
             + "Settlement Structures Succession Technique Ties Wages Wealth",
             Writes: "Armies Chronicle Court Diplomacy Markets Money Province Realm Ties TiesLog Wealth",
             Triggers: "TiePunish",
-            Unread: "Armies Army Characters Chronicle Core Country Court Diplomacy Game Military PopGroup Province "
-            + "Realm Structures Succession Technique Ties Wealth",
+            Unread: "Armies Army Characters Chronicle Core Country Court Diplomacy Military PopGroup Province Realm "
+            + "Structures Succession Ties Wealth",
+            NoField: "Game Technique",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level; Grant.LastGross, LastNet: last month's by name"),
@@ -877,8 +933,9 @@ public static class Declared
             + "Settlement Structures Succession Technique Ties Wages",
             Writes: "Chronicle Court Diplomacy Money Realm Ties TiesLog",
             Triggers: "TiePunish",
-            Unread: "Armies Army Characters Chronicle Core Country Court Diplomacy Game Military PopGroup Province "
-            + "Realm Structures Succession Technique Ties",
+            Unread: "Armies Army Characters Chronicle Core Country Court Diplomacy Military PopGroup Province Realm "
+            + "Structures Succession Ties",
+            NoField: "Game Technique",
             Lags: new Lag[]
             {
                 new("Assemblies", Meant, "Assembly.Depth: an institution's depth, a slow level"),
