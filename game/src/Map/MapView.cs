@@ -212,7 +212,7 @@ public partial class MapView : Node2D
             owners[p * 4] = (byte)(o & 255); owners[p * 4 + 1] = (byte)(o >> 8);
             owners[p * 4 + 2] = (byte)(c & 255); owners[p * 4 + 3] = (byte)(c >> 8);
             flags[p * 4 + 1] = highlight.Contains(p) ? (byte)255 : (byte)0;
-            Put(palette, p, map.Provinces[p].Sea ? Water : spec.Color(ctx, p));
+            Put(palette, p, map.Provinces[p].Sea ? Water : KnownWorldUi.Fog(ctx, spec, p, spec.Color(ctx, p))); // known world (KW1): the player's map by grade
         }
         countryTex!.Update(Image.CreateFromData(256, countryRows, false, Image.Format.Rgba8, countryColors));
         ownersTex!.Update(Image.CreateFromData(256, lutRows, false, Image.Format.Rgba8, owners));

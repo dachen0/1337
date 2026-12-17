@@ -1,0 +1,2 @@
+// The known world on, and its orders (KW1): data/common/defines/07_known_world.json.
+{ "known_world_enabled": true, "known_world_orders": true }

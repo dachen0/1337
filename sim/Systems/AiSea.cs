@@ -126,6 +126,7 @@ public sealed partial class Ai
                     if (!s.CanBesiege(cid, p) && !s.CanEnter(cid, p)) continue;
                     if (reach.Contains(p)) { landWar = true; continue; }
                     if (!s.Map.Provinces[p].Coastal || s.Map.Provinces[p].Impassable) continue;
+                    if (s.KnownRefusalAt(cid, p, KnownPurpose.Sail) != null) continue; // known world (KW1): a pilot of that coast
                     double v = s.ProvinceValue(p) * (w.AimProvinces.Contains(p) && side > 0 ? 3 : 1) / (1 + s.FortLevel(p));
                     cands.Add((v, p));
                 }
@@ -484,6 +485,7 @@ public sealed partial class Ai
                 foreach (int p in s.FacingCoast(e, cid, 4))
                 {
                     if (St.Day - LastRaided(p) < 90) continue;
+                    if (s.KnownRefusalAt(cid, p, KnownPurpose.Sail) != null) continue; // known world (KW1): a pilot of that coast
                     double v = s.ProvinceValue(p) / (1 + s.SeaDaysBetween(muster, p));
                     if (v > bestV && s.SeaDaysBetween(muster, p) <= 7) { bestV = v; target = p; }
                 }
@@ -531,7 +533,7 @@ public sealed partial class Ai
             foreach (var w in s.WarsOf(c))
                 foreach (int e in Simulation.SideOf(w, c) > 0 ? w.Defenders : w.Attackers)
                     foreach (int p in s.FacingCoast(e, c, 3))
-                        if (t < 0 && s.IsHostileTo(c, p) && St.Day - LastRaided(p) > 90) t = p;
+                        if (t < 0 && s.IsHostileTo(c, p) && St.Day - LastRaided(p) > 90 && s.KnownRefusalAt(c, p, KnownPurpose.Sail) == null) t = p;
             if (t < 0) { EndPlan(f); return; }
             f.PlanTarget = t;
         }

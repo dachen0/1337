@@ -1,0 +1,5 @@
+{
+  "name": "Disease carrier on",
+  "version": "1.0",
+  "description": "Turns on the carrier of diseases that have one (disease_carrier_enabled true): the great plague is held by a stock in each town and countryside, grows and stops with the weather, and cannot return until the stock has recovered. Off in the base game until its toll is right (docs/design/disease.md \"The carrier\")."
+}
