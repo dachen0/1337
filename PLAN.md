@@ -676,8 +676,8 @@ The game should not store a border type. Whether an edge is a line or a zone com
    the 1600s and 1700s (France and the Austrian Netherlands exchanged enclaves by treaty in 1769 and 1779).
 2. **In open country, control is presence.** The start ledger already separates possession, revenue, justice, force,
    religion and market (`state.md`), and grip already spreads from seats (§5.2). In thinly peopled land those
-   channels reach only as far as posts do: a fort, a garrison town, a customs house, a mission, a colony of
-   soldier-settlers, the radius a patrol can ride and return. Beyond them people pay when visited, pay two lords, or
+   channels reach only as far as posts do: a fort, a garrison town, an official's seat, a customs house, a mission,
+   a colony of soldier-settlers, the radius a patrol can ride and return. Beyond them people pay when visited, pay two lords, or
    pay none, and move away when the demand rises (Scott 2009). Ownership on the map is then a claim; what a ruler
    receives depends on presence. Claims can overlap and can be empty. The 1337 gazetteers already mark places
    as ownerless; the rules should let them stay so.
