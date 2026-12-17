@@ -263,7 +263,7 @@ public sealed partial class Simulation
         }
         else pr.Fact(Q, $"March from {ProvinceName(muster)}: {t.RouteDays:F0} days to the farthest objective{(t.OverSea ? " (by sea)" : "")}", t.RouteDays, FactSource.Rule);
         if (t.Bottleneck >= 0)
-            pr.Fact(Q, $"The narrowest point, {ProvinceName(t.Bottleneck)}, feeds {t.BottleneckFeeds:N0} men a month now (foraged, carted from our land next door, carried); {t.MusterMen:N0} would set out",
+            pr.Fact(Q, $"The narrowest point, {ProvinceName(t.Bottleneck)}, feeds {t.BottleneckFeeds:N0} men now (foraged, carted from our land next door, carried); {t.MusterMen:N0} would set out",
                 t.BottleneckFeeds, FactSource.Rule);
         pr.Fact(Q, "Food by sea on the route and at home is not read (those lookups are cached by the day): coastal points may feed more; at home the army is taken to be fed",
             double.NaN, FactSource.NotModelled);
