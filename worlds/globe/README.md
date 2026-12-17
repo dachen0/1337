@@ -70,9 +70,46 @@ like keep their meaning although this map's pixels are larger.
 The front end draws the map over three widths and keeps the camera within one (`game/src/Map/MapWrap.cs`):
 picking, labels, rivers, trade lines, fleets and army routes cross the seam.
 
+## Climate on the whole Earth
+
+The geography's climate classes were built for stage 1 (the western Old World) and read wrongly elsewhere until
+18 December: north China "mediterranean" with 18% of its rain in summer, the Congo basin and south China's rice
+lands "steppe" at some 700 mm, double-crop rice at its climate floor in 419 of its 512 provinces. Three causes, all
+in the inputs rather than the classification's thresholds:
+
+- The generator's wind and rain bands took each row's latitude as linear between the map's top and bottom. On
+  Miller's projection that put 40° N at 27° N and the equator at 6° S. A map that wraps now takes the projection's
+  latitude (`GeographyGenerator.LatOfY`).
+- `EarthClimate` applied the stage-1 summer drought (south of 40.5° N; south of 42° N "across the dry interior of
+  Asia") at every longitude, put the monsoon's edge at 33° N east of the Indus and at 19° N everywhere else, took
+  every southern latitude for the tropics, and measured with the campaign's 1.6 km a pixel. On the globe the stage-1
+  drought holds only in the western Old World north of the equator. Elsewhere summer drought belongs to west coasts
+  facing 2,000 km or more of open ocean, between 26° and 42° N or 37° S (California, central Chile, the Cape,
+  south-western Australia). The summer rains run to an edge set by longitude in each hemisphere (Manchuria at 44° N,
+  the Mexican monsoon at 26-28° N, the Highveld at 28° S), and near the equator they fall in two seasons. The
+  westerlies blow in both hemispheres, from open ocean only (not the Yellow Sea or the Sea of Japan). The east sides
+  of the northern continents are colder by up to 3.5 °C and have a wider yearly range, by up to 6 °C
+  (`GeoGenOptions.RangeAdjust`). The tropics' inland heat is the dry tropics'. Every desert outside the monsoon has
+  hot summers. Cells take their true size from the projection, and Hudson Bay, the Bering Sea, the Sea of Okhotsk
+  and the Southern Ocean freeze.
+- The land cover's rain (forest 750 mm) was read off Europe at about 10 °C. On the globe forest and grassland
+  scale with the warmth they must outlast (1.25 × PET over PET at 10 °C). The raster's dark green is "boreal" in
+  the tropics too, and counts there as forest. A monsoon floor (about 1,300 mm by India's coasts, 1,900 by south
+  China's, less inland and northwards, less again on desert and scrub) holds over South and East Asia from 10° S.
+
+Measured on the committed globe map (before the rebuild), before → after: 87 stations of known Köppen class, 38 → 70
+right. Geography's farming system agrees with the gazetteers' in 801 → 933 of 3,407 provinces (all 3,870 once
+`maize_beans` is read: 1,264 → 1,393). Double-crop rice's mean climate fit went from 0.71 → 0.95, with provinces at
+the floor 419 → 37.
+What still disagrees is mostly the farming rules, not the climate: wet rice has no longitude bound (639 central
+African provinces with 1,400 mm of summer rain take it), the override-only systems (`wet_rice_double` 512,
+`root_and_banana` 395) can never be chosen by geography, and the north China plain and the Zambian plateau are
+Köppen's Cwa (no class in the rules gives them dry grain or millet). The stage-1 world's geography is unchanged byte
+for byte (every globe rule is behind `MapData.WrapsX`).
+
 ## Islands below the grain
 
-The map's grain (`land_provinces`, about one province per 7,000 km²) would leave out every island smaller than a
+The map's grain (`land_provinces`, some 9,000 km² a province on average) would leave out every island smaller than a
 few hundred km² and the people on them. With `"island_provinces": true` (earthgen map, `CarveIslands`) each such
 island or group gets a province of its own:
 

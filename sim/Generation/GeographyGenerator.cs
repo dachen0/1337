@@ -31,6 +31,9 @@ public sealed class GeoGenOptions
     /// e.g. warmth the zonal formula cannot know (earthgen: the Gulf Stream's north, the hot dry interiors); null:
     /// none. Applied to each heightmap cell of the province too, for runoff.</summary>
     public Func<int, double, double>? TempAdjust;
+    /// <summary>Last say on a land province's yearly temperature range (province, modelled °C); null: none (earthgen
+    /// on the globe: the east sides of the northern continents, whose winters come off the land).</summary>
+    public Func<int, double, double>? RangeAdjust;
     /// <summary>Heightmap byte of the coastline (WorldGenerator writes the sea at or below 100).</summary>
     public double SeaByte = 100;
     /// <summary>Land height in metres = MaxElevation × ((byte - SeaByte) / (255 - SeaByte)) ^ ElevationExponent.</summary>
@@ -197,7 +200,11 @@ public static class GeographyGenerator
                 else elev[c] = (float)(-Math.Max(0, o.SeaByte - b) / Math.Max(1, o.SeaByte) * 4000 - 1);
             }
         });
-        double LatOfY(double mapY) => o.LatTop + (o.LatBottom - o.LatTop) * mapY / H;
+        // A map's row latitude for the wind and rain bands: linear between its top and bottom edges, except on a map
+        // that wraps (the globe, Miller's cylindrical projection), where it is the projection's latitude: a linear
+        // row latitude there put 40° N at 27° N and the equator at 6° S, and with them the deserts and the rain belts.
+        bool rowsFromProjection = map.WrapsX && o.LatitudeAt != null;
+        double LatOfY(double mapY) => rowsFromProjection ? o.LatitudeAt!(W * 0.5, Math.Clamp(mapY, 0, H)) : o.LatTop + (o.LatBottom - o.LatTop) * mapY / H;
         double LatOfProvince(int p) => o.LatitudeAt != null ? o.LatitudeAt(map.Provinces[p].CenterX + 0.5, map.Provinces[p].CenterY + 0.5)
                                                             : LatOfY(map.Provinces[p].CenterY + 0.5);
 
@@ -585,6 +592,7 @@ public static class GeographyGenerator
             double temp = SeaLevelTemp(lat, cont) - o.LapseRate * settled / 1000;
             if (!pd.Sea && o.TempAdjust != null) temp = o.TempAdjust(p, temp);
             double range = TempRange(lat, cont);
+            if (!pd.Sea && o.RangeAdjust != null) range = o.RangeAdjust(p, range);
             g.Temp = Math.Round(temp, 1);
             g.TempRange = Math.Round(range, 1);
             g.SummerRain = Math.Round(summer, 2);
