@@ -1329,27 +1329,35 @@ order, removed when climate runs first (stage 2), as a one-day-a-year re-pin.
 
 ### E.8 Verified
 
-Built from `main` at ddc5b4b and from this branch at its merge with it. Each run was done with each binary, side by side;
-every state hash was equal.
+`main` was built at 33b045b, which has the disease carrier and save format 17, beside this branch merged with it. Each
+run was done with each binary, side by side; every state hash was equal. The default values are also the coordinator's
+references for `main`.
 
 | run | switches | hash (both) |
 |---|---|---|
-| validate, generated | defaults | F523DB92398E17AB |
-| validate, Earth | defaults | 056A762A7BE4D92D |
-| validate, globe | defaults | 6DC2973044BDFC5C |
-| `run --years 25 --seed 4` | defaults | 247CD416F3BE3AEE |
-| `run --years 100 --seed 1` | defaults | 303C0763529952E6 |
-| `run --years 12 --seed 2 --world earth` | defaults | 345AF222E89100E0 |
-| `run --years 5 --seed 1 --world globe` | defaults | 78EAD586A09C9F16 |
-| `run --years 15 --seed 1` | every `*_on` mod | 3972B6DBF7B3F194 |
-| `run --years 6 --seed 2 --world earth` | every `*_on` mod | 120F26CC43CFEA54 |
-| `run --years 2 --seed 1 --world globe` | every `*_on` mod | E7BB4F7F338BDB40 |
+| validate, generated | defaults | DB66B57724C7D1B4 |
+| validate, Earth | defaults | BCF3BBF308F3176B |
+| validate, globe | defaults | F3DA35FBC610BC86 |
+| validate, generated | every `*_on` mod | C001BC29DBD3CDCF |
+| `run --years 25 --seed 4` | defaults | 36771EAD4C30F13D |
+| `run --years 100 --seed 1` | defaults | 677875F21637960D |
+| `run --years 12 --seed 2 --world earth` | defaults | ED9518C7A1DC69A0 |
+| `run --years 5 --seed 1 --world globe` | defaults | AE3704552E728C80 |
+| `run --years 15 --seed 1` | every `*_on` mod | D465C5E2044E53EC |
+| `run --years 6 --seed 2 --world earth` | every `*_on` mod | 3360C244298D43F1 |
+| `run --years 2 --seed 1 --world globe` | every `*_on` mod | F2C1A8BE689A62B5 |
 
-"Every `*_on` mod" means `court_on`, `family_on`, `geography_on`, `known_world_on`, `known_world_orders_on`,
-`ledger_on`, `production_crops_on`, `production_hands_on`, `ties_on`, `war_stakes_shadow_on` and `wealth_bands_on`.
+"Every `*_on` mod" means:
 
-Speed is the same within the machine's noise. For example, 100 years took 656 s on `main` and 666 s here, with other
-agents' work running. `deps check` passes. The full suite was run with `P1337_SLOW=1`.
+- `court_on`, `disease_carrier_on`, `family_on`, `geography_on`;
+- `known_world_on`, `known_world_orders_on`, `ledger_on`;
+- `production_crops_on`, `production_hands_on`;
+- `ties_on`, `war_stakes_shadow_on`, `wealth_bands_on`.
+
+The same runs at ddc5b4b, before format 17, were also equal on both sides.
+
+Speed is the same within the machine's noise. With other agents' work loading the machine, 100 years took 1,170 s on
+`main` and 1,161 s here. `deps check` passes. The full suite was run with `P1337_SLOW=1`.
 
 ## Decisions for the owner
 
