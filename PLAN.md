@@ -142,39 +142,64 @@ the loss twice. Use modifiers for changes to a rate, such as the effect of terra
 - Build it in **Phase 2**, not at the end. Serialize the sim state only (the view rebuilds itself).
 - Put a version number in the save format from the first save.
 
-### 3.8 Modules, declared access and a derived schedule (owner's direction, 17 December; measurement and design under way: `docs/design/architecture.md`)
+### 3.8 Modules, declared access and a checked schedule (owner's direction, 17 December; measured and designed: `docs/design/architecture.md`; stage 0 in force)
 
 The owner's direction: with complexity up, a central store and scheduler in which each unit of work declares the
 state it depends on, a graph built from the declarations and asserted free of circular dependencies (the harvest
-relies on the weather, which is a source), and modules in general so the code does not bloat. What the code is
-today, measured before deciding: the simulation is one class in 117 files and 86,700 lines, so any system reads
-and calls anything, and each feature reports ten to twenty hooks in shared files; the order of some forty-five
-daily, monthly and yearly steps is a hand-written list whose reasons are comments; one random stream is shared, so
-every draw depends on every earlier one (§3.4 asked for this; it is now a hidden edge between all systems);
-derived values are kept by hand, and four of the five faults in the third code review were a cache or counter out
-of step.
+relies on the weather, which is a source), and modules in general so the code does not bloat.
 
-The shape adopted, subject to the measured graph:
+**What the measurement found** (a Roslyn analyser over every step, checked against a run-time recorder that found
+no saved-state change the analyser had missed; `tools/Deps`, tables in `docs/design/architecture_graph/`):
 
-- **A module** is its own state tables, data files, steps, events and public queries; other modules reach it only
-  through those, and the compiler or an analyser enforces it. A switch is a module in the schedule or not.
-- **Declared once, scheduled once.** Each step declares what it reads and writes and how often it runs. At the
-  start of a game the order is derived from the declarations and a cycle is an error. Unlike a ledger of unknown
-  transactions, the work here is known ahead, so nothing is locked at run time; the order is fixed, which every
-  pinned result and save test needs.
-- **Feedback passes through a declared lag.** Prices, output and people do feed each other. A loop must pass
-  through a stock or last period's value, and the step says so; today's lags are accidents of the call order.
-- **What stays dynamic:** queued events carry the provinces, countries and markets they touch and a day's due
-  events are batched in queue order; within a step, a write to one's own row with reads of neighbours' last
-  values needs no ordering, and transfers between holders are applied in a fixed order; a write marks the derived
-  values that depend on it stale.
-- **The store also owns** the saved-or-derived distinction (nothing unsaved that is not recomputable) and
-  conservation: coin, grain, people and beasts move only by transfer or through a declared source or sink, the
-  money rule made general.
-- **No rewrite in one piece.** Stage 0 measures the present graph by static analysis (reads, writes, cycles,
-  implicit lags, caches, conserved quantities). Stage 1 writes the declarations for today's steps, derives the
-  order and asserts it equal to today's, with a test that fails on undeclared access; no result moves. Then
-  modules are drawn out one at a time, a leaf and a hub first. Parallel stages follow from the declared writes.
+- **Each tick is one cycle.** A day's 16 steps form one strongly connected set of 15, a month's 36 one of 35, a
+  year's 42 one of 40, and it holds counting quantities only. The economy and war are feedback loops. The
+  hand-written order is what cuts the cycle, at 96 places a day and 650 a year where a step reads what a later
+  step writes: a lag nobody wrote down (56 of 61 on a month's first day have no comment). So the order cannot be
+  derived from reads and writes; the coordinator's first answer to the owner was wrong on this.
+- **Cascades reach everything.** A death, a command, a war, a peace, an annexation, a succession or an item of
+  business runs inline and reaches about 1,000 of 1,708 saved fields; 23 of 66 steps and handlers reach one.
+  Locks by declared access would lock everything until cascades are deferred.
+- **The coupling is in the one class.** One partial class in 247 files holds 189 caches, 226 scratch buffers and
+  228 stamps, none saved; 12 lazy initialisers write saved state from up to 45 steps; 27 switches' off-branches sit
+  in other systems' files; coin is held twice when the ledger is on.
+- **Weather is a source for its physics** and sits in the cycle only because its records read harvests and people.
+- **A column store is not where the time is:** field layout is 1 ms of a 42 ms pass on the globe; checking each
+  access against a declaration doubles a loop's cost, checking once a step costs nothing.
+
+**The design adopted:**
+
+- **The order is declared as data and checked at start,** not derived: a step that reads what a later step writes
+  declares the lag ("reads last month's prices"); two steps that write one module's state are ordered; the ordering
+  is acyclic. Lags are declared at module grain. The schedule is built once when modules load and used from then
+  on.
+- **A module** is a class that owns its state types and exposes queries and commands; the analyser holds the
+  boundary now, separate assemblies later for leaves. A switch is a module present or absent, and its off-behaviour
+  lives behind its own interface, not in fourteen other files.
+- **Cascades become commands applied at fixed sync points,** one at a time, deaths first. Each changes results and
+  is its own approved re-pin. Only then do access sets on queued events (the part that works like Solana) pay.
+- **The store stays today's object tables, under three rules:** one writer per group of fields; every field saved
+  or declared derived; caches invalidated by module versions. Lazy initialisers move to start and load.
+- **Conservation:** transfer interfaces and a residual test for each conserved family (coin today; grain, people,
+  beasts and land to follow), the money rule made general.
+- **Random draws keyed** by seed, module, purpose, entity and day: new code now, old code one module at a time in
+  re-pin windows.
+- **Parallelism** where each worker writes its own row and reads neighbours' last values, in fixed chunks.
+- **Deleted, not only wrapped:** the second copy of coin, one of the two growth models, the lazy initialisers, most
+  stamps, duplicate helpers, the off-mods of systems that become permanent.
+
+**Stages.** 0, done: the analyser and a lock on every step's access (`deps check`, 28 seconds, run before every
+merge; a new cross-system read or write, lag, cascade or random stream fails until recorded). 1: the schedule as a
+table with declarations and the start-up checks, same calls in the same order. 2: climate as the first module.
+3: declared derived values and a save-and-load lockstep test per module. 4: money as the first hub, after the
+wealth branches merge, then markets. 5: the rest, leaves first. Stages 0 to 5 move no hash. 6: the changes of
+results, each approved on its own (cascades deferred, keyed streams for old code, parallel steps, deletions).
+A module is never moved while another branch edits its files.
+
+**The owner's decisions, with the coordinator's defaults until overruled:** declared and checked order (yes);
+lags at module grain reviewed at merges (yes); cascades deferred after stage 4 (yes, re-pins); keyed streams for
+new code now (yes); no column store (agreed); which of each pair of competing models stays (ledger or treasury
+arithmetic, family or the net growth rate, bands or the market's own coin) decided when each system's last stage
+merges.
 
 ---
 
@@ -443,6 +468,28 @@ disease as data on it, a carrier's stock by part of a province that follows stor
 climate and travels with named loads; who adopted quarantine and why the model's courts do not. No fitted number
 is to be re-fitted to the dates.
 
+**The carrier as built (17 December, off; save format 17; mod `disease_carrier_on`).** A disease's data may name a
+carrier: a stock in each town and countryside that what feeds it caps, that grows and stops with the month's
+temperature of the place (Krauer and others 2021), dies of its own sickness, recovers over about a decade (Keeling
+and Gilligan 2000) and travels with named loads; people catch the sickness from the carriers of their part of a
+province and not from one another. On the globe it does what the crowd could not: the sweep takes years, not
+months, Africa south of the Sahara and South-East Asia are nearly spared, and the first wave takes a fifth of the
+world's people where it took two fifths. It is off because of what four seeds of the generated world show with it
+on: the first wave never reaches half the people and kills a quarter of those it does, 14% in all against the 35
+to 60% of the evidence; a place's wave is over in under three months; the sickness is back every three to six
+years; and seventeen measures that stood within the evidence leave it, the wages and rents after the plague among
+them. China and India are still struck as Europe is, and eight of its values have no source. Read as systems, not
+as numbers to move, this points at four things, which the next stage (under way) is to measure before it builds:
+the stock is counted for a place where the household that lives over its own grain is the unit, so a village
+meets fewer carriers than a city; spread among the carriers takes no account of how many are left, so a spent
+stock carries a new epizootic at once, where a threshold of density would give the years between returns without
+a gate; one carrier is doing the work of two routes that the literature keeps apart, a rodent stock that is slow
+and persists, and a vector that lives on people (Dean and others 2018), fast, whose numbers follow clothing worn
+day and night, cold, crowding and want, which may be the reason of climate and dress that spares hot lowlands,
+with the lungs as a third route in the cold; and a wave ends when the weather closes with the stock unspent. A
+burden of vermin on people would be one state shared by every disease that uses it, camp fever among them, and
+fed by armies, sieges and dearth, which is where war and famine would meet disease by mechanism.
+
 ### 5.5 Campaigning (sketch)
 
 Disease and desertion killed more soldiers than battle did. Each place can feed a number of men that depends on its
@@ -589,7 +636,7 @@ express. Same rules: rates from research, no scripts, a design note and plausibi
 | **Land and settlement** | Cultivated land as something that grows and shrinks: clearance, drainage, colonisation and new towns when people press on land; deserted villages, forest regrowth and conversion to pasture when they do not. Migration between regions. A slow climate drift over the yearly weather | Four centuries change the map of where people live. The post-plague chain (§5.6) needs abandonment and sheep, and later growth needs reclamation | design `settlement.md`; built after wages; climate over time building |
 | **Money and bullion** | The stock of coin per market; mines, mints and the drain of silver eastward; a price level that falls in a bullion famine and rises with new silver; debasement as a tax on creditors and rent-takers | The bullion famine of the 15th century and the price revolution of the 16th both follow from the same stock-and-flow model; without it prices only move with harvests | design `money.md`; first version built on `agent/money`; extended by §5.14 (one ledger, mines as the only source of coin) |
 | **How states grow** | Capacity as six things each held by someone (registers, collectors, consent, commissions, creditors, standing companies); the chain from taxpayer to treasury with each hand's share; offices sold, farmed or salaried; the war ratchet and where it fails; the nobility's stake in the state; how much the ruler weighs, by who holds each function | Without it 1737 is 1337 with larger numbers. The divergence between tax states, venal monarchies, noble republics, farmed empires and composite monarchies is the period's main political story; it must come from bargains priced at each crown's own borrowing rate, not from reforms that fire | design `state.md` |
-| **Ventures and the known world** | Who knows of what, how well and as of when (rumour, report, itinerary, chart; by region, sea zone and route; held by courts and trading communities, carried by people; learned by going, talking at shared markets, hiring pilots, buying, capturing and print; lost when not sailed or not written). Within regular contact a court's picture is as old as its couriers; beyond it news comes only when someone returns. A venture is an investment with named funders paid through the ledger, sailed leg by leg on the map's winds and currents, that brings back goods and knowledge or does not come back. Forced trade in people as flows with their dead; posts and colonies through frontiers, settlement and production | From the 1440s the ocean routes remake prices, customs, crowns' revenue and the Levant trade, and money's price revolution and drain east need a source and a sink. Who reaches the Cape or crosses the ocean, and whether anyone does, must come from reasons and practices, not dates | design `known_world.md` (stages KW0–KW5), `ventures.md` (revised 17 December) |
+| **Ventures and the known world** | Who knows of what, how well and as of when (rumour, report, itinerary, chart; by region, sea zone and route; held by courts and trading communities, carried by people; learned by going, talking at shared markets, hiring pilots, buying, capturing and print; lost when not sailed or not written). Within regular contact a court's picture is as old as its couriers; beyond it news comes only when someone returns. A venture is an investment with named funders paid through the ledger, sailed leg by leg on the map's winds and currents, that brings back goods and knowledge or does not come back. Forced trade in people as flows with their dead; posts and colonies through frontiers, settlement and production | From the 1440s the ocean routes remake prices, customs, crowns' revenue and the Levant trade, and money's price revolution and drain east need a source and a sink. Who reaches the Cape or crosses the ocean, and whether anyone does, must come from reasons and practices, not dates | design `known_world.md` (stages KW0–KW5), `ventures.md` (revised 17 December); the shadow and the stage where orders need knowledge are built, both off |
 | **Culture and language** | Languages with relatives and a distance between them, a written standard or none, and a few customs other systems read. Each class's speech pulled by the domains it lives in (home, marriage, market, church, courts of law, the ruler's court, letters); bilingualism as the slow middle step; shift by generations, reversible, held back by faith, endogamy, own law, quarters and the cost of switching; migration, towns and settlers carrying speech; chanceries and print making standards; the cost of ruling across a language line until clerks learn the tongue | The flat 1% a year assimilation to the owner's culture turns any province over in a few generations. In the period nobles changed speech within one to six generations while peasants kept theirs for centuries; conquerors more often took their subjects' tongue or kept apart than spread their own; standards and learned chanceries shaped how cheaply a realm was run | design `culture.md` |
 | **Bureaucratic empires** | Rule by salaried, examined, rotating officials over a registered peasantry: a gentry whose cooperation collection needs, registers that go stale, fixed quotas, granaries as a duty; decay and recovery from mechanisms, never a clock; the tribute order and sea bans | the state, realm, harvests | design `bureaucracy.md` (officials as a body with oversight; clerks; the gentry as a body per region; registers and quotas that decay from visible causes; public stores; investiture on ties; sea bans); built after the state's first stage |
 | **Woodland, fuel and materials** | A second material constraint beside food: one stock of wood per province drawn on by hearths, iron, salt, building and ships; fuel in the cost of living; peat and coal as practices; ship timber and naval stores as strategic trade; forest rights as a grievance | settlement, markets, know-how | design `woodland.md` (a yearly wood account per province; fuel, coal, timber and naval stores as goods moved by water; coal replacing wood use by use; ship oak that takes a century); built after settlement and the markets' speed work |
@@ -1288,10 +1335,21 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
   in the right class) and its seas carry monsoons, currents and ice as data. It costs about half a minute a
   simulated year, the courts' decisions the largest share (being profiled). What a court lacks is knowledge of
   far places, not map: each realm has a known world that grows by people who went and came back (design:
-  `docs/design/known_world.md`; stages KW0–KW5; the first stage, a shadow, is built). What the rebuilt globe
-  showed is next: sea links that count zones reach 3,500 km of open ocean, so who sails where must come from the
-  ship, the wind, the season and a way home (under way); and farming systems follow climate alone, so rice grows
-  wherever it rains enough: a system needs crops that its people hold (§5.15, under way).
+  `docs/design/known_world.md`; stages KW0–KW5; the shadow and the second stage are built, off: under it a
+  court can declare on, embargo or send to only those it has a report or an itinerary of. Measured, no war is
+  refused, since the courts' candidates are neighbours; what goes is the alliance with a realm known by rumour,
+  180 of them in twenty years on the globe, and what still acts at a distance is trade, which is the markets' and
+  unfiltered). What the rebuilt globe showed: sea links that counted zones reached 3,500 km of open ocean, so who
+  sails where now comes from the ship, the wind, the season and a way home (**sea passages, built 17 December, on
+  where a world has sea climate**; `docs/design/sea_passages.md`): a people's sea tradition is data (how close to
+  the wind, how many days from land, how it finds its way), a passage is sailed leg by leg in the month's winds
+  and must have a way back within the season, and the 51 passages of 1337 that the research names are all met,
+  from the monsoon crossings to the Greenland run, with no ocean crossed that was not. Sea links fall from 22,353
+  to 2,857 and sea trade from 42% to 21% of trade between markets; 135 markets lose their only sea link. Next
+  there: a tradition as practice that improves by use and passes between peoples who meet (§5.7), which with
+  ventures and the known world is how an ocean crossing becomes possible without a date. And farming systems
+  followed climate alone, so rice grew wherever it rained enough: a system needs crops that its people hold
+  (§5.15, built, off).
 - What the whole Earth asks of the rules: crops, animals and diseases as data on places and peoples, carried only
   by people; seasons by true latitude; winds and currents as sea data; ventures (§5.9) revised from records
   beyond the map's edge to attempts on real seas and shores.
@@ -1480,8 +1538,14 @@ five are built and measured; nothing has been retired on the strength of them ye
   taken depends on where wealth lies (land and office, people, stock), broken ties start raids, and those who
   gain are not those who pay. So the design gives each party inside a realm its own stake, lets the court weigh
   them on an occasion, makes raids, feuds and tribute and punitive expeditions ventures that crowns license, buy
-  off, join or punish, and ends with the chance deleted. Seven stages, each in shadow first; the first (stakes and
-  occasions logged beside the present decision) is being built. Devastation and the mounted raid stop at a
+  off, join or punish, and ends with the chance deleted. Seven stages, each in shadow first. **The first is built
+  (17 December, a shadow, off):** stakes and occasions are logged beside the present decision. It found that a
+  fifth to a quarter of the courts' wars on the real maps open on no occasion at all; that a ruler's death raises
+  attacks by 1.29, under the evidence's doubling; that the forecast's "can be taken" is right in about seven
+  cases of ten; and that the stake as first built would begin eight to twelve times today's wars, because it
+  counts the war rate as income and defeat as free. So the second stage (under way) first makes the stake worth
+  deciding with (the war's cost against what it yields, a cost of defeat, the chance of winning from the record)
+  and only then lets a war begin on an occasion by those whose consent it needs, with the monthly chance gone. Devastation and the mounted raid stop at a
   designed seam, as directed. Coordinator's defaults on its open questions, the owner may overrule: a cultural
   majority stops being a justification and becomes a want that needs an occasion; lords begin ventures by their
   own will under any crown; a court ruined by stale reports is the simulation working, provided the player could

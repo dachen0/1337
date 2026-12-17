@@ -5,10 +5,11 @@ using Sim.State;
 namespace Game;
 
 /// <summary>
-/// The known world in the UI (docs/design/known_world.md §8, stage KW0): the "Known world" map mode draws what the focus
+/// The known world in the UI (docs/design/known_world.md §8, §16): the "Known world" map mode draws what the focus
 /// court (the player, the menu's pick, or the selected province's owner) knows of each place, by grade and by the age of
 /// its news; hovering a place shows why it is known: who brought it, when, through how many hands, and who held it then.
-/// A shadow: nothing reads it yet.
+/// With the orders on (KW1), every other map mode is drawn by what the player's court knows (<see cref="Fog"/>): blank
+/// where it knows nothing, faded where it has only a rumour or a report.
 /// </summary>
 public static class KnownWorldUi
 {
@@ -21,9 +22,9 @@ public static class KnownWorldUi
         {
             Id = ModeId, Label = "Known world", Group = MapGroups.Political, Order = 60,
             Tip = "What the court of the focus realm knows of each place, and how well: a chart (sailed or held, in its own " +
-                  "records), an itinerary (the way there), a report (that it is there and roughly what), a rumour, or nothing. " +
-                  "Faded where the news is old. Hover a place for who brought the knowledge and when. A shadow: no order " +
-                  "or ruler reads it yet.",
+                  "records), an itinerary (the way there: armies, fleets, envoys), a report (that it is there and roughly what: " +
+                  "war, embargo, a post), a rumour, or nothing. Faded where the news is old. Hover a place for who brought the " +
+                  "knowledge and when.",
             Color = (x, p) => MapColor(x.Sim, x.Focus, p),
             RepaintKey = s => ((long)(s.State.KnownWorld?.Passes ?? -1) << 32) + s.OwnerVersion,
             Legend = x => Legend(x.Sim, x.Focus),
@@ -48,9 +49,10 @@ public static class KnownWorldUi
         if (!s.KnownWorldOn || court < 0) return Off;
         var ps = s.State.Provinces[p];
         if (ps.Owner == court) return Ui.Rgb(s.C(court).Color);
-        var v = s.KnownViewOf(court);
-        var g = s.GradeAt(v, p);
+        var g = s.Knows(court, p);
         if (g == KnownGrade.Unknown) return Nothing;
+        var v = s.KnownViewOf(court);
+        if (s.GradeAt(v, p) < g) return GradeColor(g); // known through a tie: current
         // The age of the news of the unit the grade comes from (the coast's sea zone, where the coast is known from it).
         var units = s.KnownUnits;
         int u = units.UnitOf[p];
@@ -60,6 +62,26 @@ public static class KnownWorldUi
         int age = v.Via[u] == KnownVia.Contact ? 0 : Math.Max(0, s.KnownMonth - v.AsOf[u]);
         float fade = (float)Math.Clamp(age / 12.0 / OldYears, 0, 1) * 0.6f;
         return GradeColor(g).Lerp(Faded, fade);
+    }
+
+    static readonly Color Blank = new(0.36f, 0.33f, 0.29f);
+
+    /// <summary>
+    /// The player's map drawn by grade (KW1, with the orders on; not in this mode, which draws it already): where its
+    /// court knows nothing the parchment is blank, a rumour or a report fades the colour, an itinerary or a chart shows
+    /// it as it is.
+    /// </summary>
+    public static Color Fog(MapContext x, MapModeSpec spec, int p, Color c)
+    {
+        var s = x.Sim;
+        if (!s.KnownOrdersOn || x.Player < 0 || spec.Id == ModeId) return c;
+        return s.Knows(x.Player, p) switch
+        {
+            KnownGrade.Unknown => Blank,
+            KnownGrade.Rumour => c.Lerp(Faded, 0.7f),
+            KnownGrade.Report => c.Lerp(Faded, 0.4f),
+            _ => c,
+        };
     }
 
     static LegendSpec Legend(Simulation s, int court)
@@ -83,7 +105,8 @@ public static class KnownWorldUi
         for (int u = 0; u < s.KnownUnits.Land; u++) if (v.Grade[u] >= KnownGrade.Report) known++;
         l.Note = $"Chart: sailed or held, in its own records. Itinerary: the way there. Report: that it is there and what. Rumour: " +
                  $"a name. Fainter where the news is older (faintest at {OldYears:F0} years). It knows {known} of {s.KnownUnits.Land} " +
-                 $"lands at report or better. Hover a place for who brought the news.";
+                 $"lands at report or better. Hover a place for who brought the news." +
+                 (s.KnownOrdersOn ? " Its orders need it: a report to declare war or name an embargo, an itinerary to send an envoy, an army or a fleet." : "");
         return l;
     }
 }

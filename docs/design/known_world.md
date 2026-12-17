@@ -919,3 +919,134 @@ should take itineraries from links that carried goods (or `SailedLinks`), not fr
 Pacific are still placeholder realms, so Greenland, Tonga, Hawaii, Aotearoa, Chincha and Cusco are answered by the
 realm holding their seat, a stand-in that the check marks.
 
+
+## 16. KW1: what needs which grade
+
+Behind `known_world_orders` (off; it needs `known_world_enabled`). Every order, AI target choice and diplomatic
+proposal in the code (17 December) that names a province, a court or a sea, with where the choice is made and the
+grade the actor's court must hold (§1.3). A court is known as well as the best-known of its lands; a land neighbour is
+always charted (regular contact). The grades are data (`known_world_need_*`).
+
+| Action | Who and where the choice is made | Names | Needs | Filtered at |
+|---|---|---|---|---|
+| Declare war | player `DeclareWarCmd`; AI `Ai.ConsiderWar` over `WarCandidates` (land neighbours, then sea neighbours within `sea_neighbour_days`); backing a claimant to a foreign throne (`CannotJoinThroneWar`, `SuccessionRisings.ThroneWarMonth`) | court | report | `Diplomacy.CannotDeclareWar` (one test serves all three) |
+| Join an ally's war | player `AnswerCallCmd`; AI `Ai.AnswerCalls` | the enemy's leader | none: the ally's call brings its report of the enemy (as built; a call refused for want of knowledge would break alliances that neighbours keep) | — |
+| Propose an alliance | player `ProposeAllianceCmd`; AI `Ai.Diplomacy` over neighbours and second neighbours | court | itinerary (an envoy) | `Commands.DoProposeAlliance` and `Ai.Diplomacy`'s candidate line (not `CannotProposeAlliance`: a receiver's answer reuses it); the diplomacy panel's button |
+| Guarantee a realm; ask for a guarantee | player `GuaranteeCmd`, `RequestGuaranteeCmd`; AI asks land neighbours only | court | itinerary (an envoy) | `Commands.DoGuarantee`, `Commands.DoRequestGuarantee` |
+| Embargo | player `SetEmbargoCmd`; AI `MarketsPolicy.AiConsiderTrade` over its trade partners | court | report | `MarketsPolicy.DoSetEmbargo` (setting one, not lifting it); `AiEmbargoes`' target loop |
+| Found a post | player `FoundPostCmd`; AI `Founding.AiConsiderFounding` | province | report | `Founding.KnowsOf` (frontiers' seam) |
+| A tie with a people | ties: `TiesStart.TieKnows` (demands, and the AI's candidates) | province | report | `TiesStart.TieKnows` |
+| March | player `MoveArmyCmd`; AI `Ai.Operational`'s targets | province | itinerary, or the army's own ground (its province and the next) | `Commands.DoMove`; `Ai.Operational`'s candidate loop |
+| A contingent's objective | player `SetObjectiveCmd`; AI `Companies.AiObjectives` (where its crown army goes) | province | itinerary, or the ground any of its armies stands on and the next | `Musters.CannotSetObjective` |
+| Sail | player `MoveFleetCmd`; AI `AiSea.PlanExpedition`'s targets and raid targets | sea zone, coast | itinerary (a pilot; a zone is known as well as a coast on it), or the fleet's zone and the next | `SeaFleets.CannotMoveFleet`; `AiSea.PlanExpedition`, `PlanRaid` and `DriveRaid`'s target choices |
+| Land from a fleet | `DisembarkCmd` | province | none: the fleet stands off that coast | — |
+| Peace, truce, resuming, disputes | `OfferPeaceCmd`, `RespondPeaceCmd`, `OfferTruceCmd`, `ResumeWarCmd`; `Ai.HandlePeace`, `AiDisputes` | the enemy | none: a war is a tie (report of the enemy's seat) | — |
+| Renounce homage, absorb a subject, break an alliance | `RenounceHomageCmd`, `AbsorbSubjectCmd`, `BreakAllianceCmd` | a tie | none: known through the tie | — |
+| Marriage | `Characters.FindMatch` | same realm or a land neighbour | none: always charted | — |
+| Court commitments, bargains read | `Commitments`, `CourtStep4.StakeIn` | parties and stakeholders | none: all tied | — |
+| Recruit, build, buy grain, grants, masters, patents, staples, tolls, arresting and building ships | their commands | own provinces | none: own land is charted | — |
+| Borrow | `BorrowCmd` | a lender's home | none in KW1: lenders come to the court | — |
+| Trade between markets | the markets' links and flows (`Markets*.cs`; the sea passages' work) | not a court's order | the carriers' itinerary | not filtered here: measured; the sea passages ask `Knows` at their named place |
+| Threats, fears, strength read | `Relations.Threats`, `CommonThreat`, `Strength` | courts | not filtered in KW1 | `KnownRealm(court, realm)` gives grade and age for the war-motives design |
+
+A refusal for the player says what is known and what is needed ("We have a report of Mali (news of 1335, from
+Majorcan merchants at Alexandria): an itinerary is needed to send an envoy"); the AI's candidate is passed over.
+
+## 17. As built: KW1, orders by grade
+
+Behind `known_world_orders` (off; it reads the known world, so it needs `known_world_enabled`; the mod
+`known_world_orders_on` turns both on). The grades each purpose needs are data (`known_world_need_war`, `_envoy`,
+`_embargo`, `_found`, `_march`, `_sail`: report, itinerary, report, report, itinerary, itinerary). Code:
+`sim/Systems/KnownWorldOrders.cs` (what a court knows of a realm, refusals, loading), `sim/Systems/KnownWorldViews.cs`
+(the views and their caches, `Knows`), `tools/Cli/KnownWorldOrdersReport.cs` (`known-world orders`),
+`sim.tests/KnownWorldOrdersTests.cs`. Each filter is one line where the choice is made (§16's last column).
+
+**What a court knows.** `Knows(court, province)`: its own land is charted; else the grade of the province's unit in the
+court's view, or of the sea off its coast if that is known better; a realm it has a tie with (alliance, homage, tribute,
+war) is known at report at least, read when asked (envoys and heralds pass while the tie lasts; it is not stored).
+`KnowsRealm(court, realm)`: itself and a land neighbour charted; else the best known of the realm's lands, report at
+least if tied. The view is §1.2's, with two changes from KW0: a market's links give itinerary only where they carried
+goods at the last pass (a road that carried nothing is no trade), and ties are out of it (read when asked, so a war's
+beginning does not take every view again).
+
+**The markets taken.** KW0 took the communities present at each market from its burghers whenever a view was first
+asked after a pass, so what a court knew between passes depended on when it was asked, and a loaded game took them
+again from the people of the day of the load. KW1 takes them at the start and at each 1 January and saves them
+(`KnownWorldState.Markets`: per market town, the communities present, by its own people or in a quarter, and what its
+merchants know by regular contact; `MarketsMonth`), and reads them until the next pass. A market is found again by its
+town, so markets that re-form between passes change nothing.
+
+**Caches.** None is saved; each is keyed by everything it reads. The epoch moves with every change to the known world's
+record (an entry learned, a pass, the start, markets taken, another record after a load). A court's grades (a byte a
+unit, what decisions read) are kept with the epoch, a hash of the court's provinces (looked at again only when some
+owner has changed), its seat and its culture; a community's view with the epoch; the full view (dates and sources, for
+the player's refusals, the hover and `KnownRealm`) for the last court asked. A saved game run on beside the game that
+was not saved, both switches on, the generated world, seeds 1 and 2, saves on days 150, 350, 720, 1090 and 1500 and 40
+days each compared every day: identical (`SavedGamesRunInLockstepWithTheOrdersOn`).
+
+**Refusals.** The player is told what is known, how old, who brought it, and what is needed: "Nothing of Mali has
+reached us: an itinerary is needed to send an envoy"; "We have a report of Mali, at best of Niani (news of 1335, 2
+years old; Majorcan merchants resident at its markets (report at most); ...): an itinerary is needed to send an envoy";
+"We know Genoa only through our war with them (a report): an itinerary is needed to send an envoy". The AI is told
+"Not known well enough: a report is needed to declare war on them" and passes the candidate over. An army or a fleet
+sees the ground it stands on and the next province or zone; a contingent's objective may be any ground one of the
+realm's armies sees; at sea a pilot of a coast knows the waters off it.
+
+**The player's map.** With the orders on, every map mode but "Known world" is drawn by what the player's court knows
+(`KnownWorldUi.Fog`, one line in `MapView`): blank where it knows nothing, faded at rumour and report.
+
+**Loading.** A save from before the known world, or made with it off, starts it on load when it is on
+(`MigrateKnownWorld`, one line in `SaveGame.Load`): the start's derivation run on the loaded game, its news dated from
+the load. A save of the shadow (no markets taken) takes them on load. Loaded with the known world off, the record is
+kept and nothing reads it. The record grows by the markets taken; every new field has a default, so a save from KW0 or
+from before reads as it did.
+
+**For the war-motives design.** `KnownRealm(court, realm)` gives the grade, the months since the news of the realm's
+best-known land left (0 for regular contact, a neighbour or a tie: current) and that land; with
+`KnownHolderAsOf(unit, month)` (who held it then) a forecast can be made from the realm as it was when the news left.
+
+**Measured** (`known-world orders`, 20 years, seeds 1 and 2, the known world on in both, orders off against on; the
+grade is the actor's of the other at the time, the tie the act made left out; acts summed over the seeds):
+
+| World | Wars (all charted) | Alliances: chart, itinerary | Alliances: report, rumour, unknown | Marriages across realms | Posts founded | Refused a year (envoy, march, sail, embargo, war) |
+|---|---|---|---|---|---|---|
+| globe | 1197 -> 1160 | 3283 -> 3368, 106 -> 144 | 132 -> 0, 18 -> 0, 30 -> 0 | 20 -> 22 | 337 -> 339 | 4,519, 40, 12, 2.5, 0 |
+| stage-1 Earth | 353 -> 329 | 730 -> 717, 47 -> 50 | 67 -> 0, 5 -> 0, 11 -> 0 | 8 -> 7 | none | 1,095, 16, 5, 0.1, 0 |
+| generated | 198 -> 185 | 300 -> 287, 6 -> 1 | 5 -> 0, 0, 0 | 5 -> 5 | none | 89, 4.5, 0.5, 0, 0 |
+
+(Refusals are counted once a court, target and kind a year, averaged over the seeds and the 20 years.) No war was
+refused: the AI's war candidates are its land neighbours and the coasts within six days' sail, all known. What went
+are the alliances with realms known by report or less (a report from merchants, a rumour, nothing): 180 on the globe,
+83 on Earth, 5 on the generated world; on the globe alliances with charted realms and realms known by itinerary rose
+in their place (123 more), on Earth and the generated world they stayed about as they were (10 and 18 fewer). Wars fell
+3 to 7%, with no war refused: the alliances changed. Posts and marriages are as they were (posts go to
+unheld land next door; marriages to the realm and its land neighbours). Trade is the markets', not filtered.
+
+The farthest pairs that still acted (not land neighbours; seats apart) are known by chart or itinerary, most through a
+realm's own merchants abroad: Mamluks and Rasulids (war, 2,251 km, across the Red Sea; right: the Mamluks took the
+Rasulid sultan at Mecca in 1351); the Jalayirids and the Mamluks, the Lurs and the Mamluks, the Golden Horde and the
+Anatolian beyliks (alliances across the Black Sea), Barqa's Arabs and Kanem (the Fezzan road), the Sanhaja and the
+Tuareg (right, all of them); Kashmir and Mallabhum in Bengal (chart through Kashmir's Punjabi merchants at Sonamukhi),
+the Atlantic coast peoples and the Gurma (through their Mandinka merchants in the Volta country), Lithuania and the
+Samoyed tundra: the knowledge is right (Khatri and Dyula networks, Novgorod's northern trade), the alliance is not
+(both are "second neighbours" across a great realm between them, the AI's candidate rule). Nothing in the Americas or
+the Pacific acted with the Old World but trade, which is the markets' and not filtered (the farthest: Norway's markets
+with the Thule Inuit of Arviat on Hudson Bay, 5,105 km, by a chain of market links through Norse Greenland; too far by
+the research, a matter for the markets' links and for KW3's sea passages).
+
+**Cost.** The orders' own time on the globe, every refusal asked with the views it builds, is 0.58 s a year
+(`known_world.orders` in `--profile`, three years), and the yearly pass 0.08 s, of about 25 s a year. Whole games
+differ more than that by their course: five years of the globe took 26.6 s a year with the orders on, 31.4 with the
+known world kept but the orders off, 30.7 with both off (separate processes, no checks); 20-year runs in one process
+slow down with each run after the first, so their times are not compared.
+
+**Reads and writes** (for the modules with declared access). The known world writes only its own record
+(`State.KnownWorld`); everything it does to other systems is through their own choices, which read it.
+
+| Step (how often) | Reads of other systems | Writes |
+|---|---|---|
+| `InitKnownWorld` (once: last step of a new game; or on load, `MigrateKnownWorld`) | countries' seats and life; know-how's letters depth at each seat (archives); diplomacy's alliances, homages, tributes and wars (ties of the start); the world's `history/known_world.json`; the markets below; the map | `State.KnownWorld` (holders, entries, routes, lineages, quarters, markets taken, log) |
+| `TakeKnownMarkets` (start, each 1 January, a load of the shadow's save) | markets: list and towns, provinces of each market (`Net`), port, links, last month's flows (amount, link); provinces' pops (culture, class, size) for burghers; data: cultures, pop classes | `KnownWorld.Markets`, `MarketsMonth` |
+| `YearlyKnownWorld` (1 January) | the markets as above; flows again (routes renewed); provinces' pops (which cultures live); province owners (the log of each unit's seat) | entries, routes, holders, lineages, log |
+| `Knows`, `KnowsRealm`, `KnownRefusal*` (on demand: the AI's month for each court (war candidates monthly, alliance candidates once a year, embargoes, sea strategy), each army's operational step (every 3 days idle, every 10 moving), each fleet's plan, every order, the UI each frame it draws) | province owners (`ProvincesOf`, `OwnerVersion`); countries' seats and primary cultures; land borders (`AreNeighbours`); war, alliance and homage matrices and the tribute list (ties); the court's armies' positions (a contingent's objective); a fleet's position; the player; the date | none (caches only, never saved) |
+| Choices that read it (with the orders on) | — | through their own commands: `CannotDeclareWar`, `DoProposeAlliance`, `DoGuarantee`, `DoRequestGuarantee`, `DoSetEmbargo`, `DoMove`, `CannotSetObjective`, `CannotMoveFleet`, `KnowsOf` (posts), `TieKnows` (ties); the AI's alliance, army, expedition, raid and embargo target lines |

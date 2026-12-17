@@ -65,6 +65,9 @@ public sealed partial class Simulation
     {
         if (!WealthOn) return;
         if (wDiv.Length != Map.Count * DL) wDiv = new double[Map.Count * DL];
+        // A province with no people has no division this month (MonthTerms returns before dividing): its row is empty,
+        // not the last province divided (which differed between a game and its save, the buffer not being state).
+        if (d.Province != p) { Array.Clear(wDiv, p * DL, DL); return; }
         FillRow(d, wDiv, p * DL);
     }
 

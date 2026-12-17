@@ -329,6 +329,31 @@ public sealed class DiseaseDef : Def
     public double ArmyDailyMortality = 0.002;
     /// <summary>Chance per (thousand men x day) that an infected army seeds the province it stands in.</summary>
     public double ArmySeed = 0.01;
+    // The carrier (DiseaseCarrier.cs): an animal host or a vector that holds the sickness between people. 0 R0 = none, and
+    // the disease then behaves as it did before (person to person within a crowd).
+    /// <summary>Carrier-to-carrier reproduction number at the best temperature; 0 means the disease has no carrier.</summary>
+    public double CarrierR0 = 0;
+    /// <summary>Days an infected carrier lives (then it is dead: the stock falls by it).</summary>
+    public double CarrierDays = 5;
+    /// <summary>Infections per susceptible person per day per unit of the full stock infected (the carrier's bites on people).</summary>
+    public double CarrierExposure = 0.2;
+    /// <summary>Infected carrier stock (share of a full stock) an infectious person's share adds each day (infected people bring
+    /// infected carriers: fleas and lice on them, rats at their goods).</summary>
+    public double CarrierFromPeople = 1.0;
+    /// <summary>Infected carriers (share of a full stock) a traveller, ship or caravan brings into a part.</summary>
+    public double CarrierSeed = 0.005;
+    /// <summary>Years a depleted stock takes to recover most of the way (the rate is the inverse).</summary>
+    public double CarrierRecoveryYears = 10;
+    /// <summary>Monthly mean temperature window (degrees C): no growth at or below the first, growth exactly one at the second
+    /// and fourth, best at the third, none at or above the fifth.</summary>
+    public List<double> CarrierWindowC = new() { 4, 11.7, 17.3, 21.5, 26 };
+    /// <summary>Thousands of townspeople that house a full stock in the town part (a smaller town houses less of one).</summary>
+    public double CarrierTownFeedPeople = 2;
+    /// <summary>Share of the country's land under the plough that feeds a full stock there (stored grain): less feeds less.</summary>
+    public double CarrierCountryFeedArable = 0.25;
+    /// <summary>The kinds of load that carry it between places by road, as a weight each (a good's id; "people" for travellers).</summary>
+    public Dictionary<string, double> CarrierBy = new();
+
     /// <summary>Infected people in a newly seeded province.</summary>
     public double SeedPeople = 5;
     /// <summary>An outbreak ends when fewer than this many people are infectious.</summary>
@@ -417,6 +442,10 @@ public sealed class DiseaseDefines
     /// <summary>True: an outbreak has a town part and a country part, each with its own people, immune and sick and its
     /// own crowding (DiseaseSplit.cs). Defines <c>disease_town_country_enabled</c> false turns it off. Needs stages 1 and 2.</summary>
     public bool TownCountry = true;
+    /// <summary>True: a disease with a carrier (carrier_r0 above 0) is held between people by it (DiseaseCarrier.cs). Defines
+    /// <c>disease_carrier_enabled</c> false turns it off, and every disease runs as it did before (so it is in the base game for now:
+    /// mod disease_carrier_on). Needs the town and country split.</summary>
+    public bool Carrier = true;
     /// <summary>People per km2 inside a town. [fit] an order of magnitude for a walled medieval town (about 100 a hectare);
     /// not from a checked source (docs/research/epidemics.md "Town and country"). Its effect is capped by density_max.</summary>
     public double TownDensityPerKm2 = 10000;
