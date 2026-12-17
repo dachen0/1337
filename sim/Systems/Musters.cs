@@ -266,7 +266,7 @@ public sealed partial class Simulation
     public double ArrayableMen(int c, double underArms)
     {
         var country = State.Countries[c];
-        double room = AiMilitaryBudget(country, war: true) - ArmyUpkeep(c) - CommittedWages(c);
+        double room = AiMilitaryBudget(country, atWar: true) - ArmyUpkeep(c) - CommittedWages(c);
         double men = Math.Max(0, room) / Math.Max(1e-9, SourceRate(Compositions.Arrayed)) * 1000;
         men = Math.Min(men, Math.Max(0, country.Manpower));
         return Math.Min(men, Math.Max(0, RealmSupply(c) - underArms));

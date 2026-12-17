@@ -207,6 +207,7 @@ public sealed partial class Simulation
         CheckArmiesInvariants(Bad); // armies by source (Musters.cs)
         CheckWagesInvariants(Bad); // wages (Wages.cs)
         CheckSuccessionInvariants(Bad);
+        CheckCommitmentInvariants(Bad); // court commitments (Commitments.cs)
         return problems;
     }
 }

@@ -53,6 +53,10 @@ public enum EventKind : ushort
     BusinessLapses = 1701,
     /// <summary>The officer to whom a kind of business is delegated decides an item. A = item id.</summary>
     BusinessDecides = 1702,
+
+    // 2800-2899 the court (commitments; Commitments.cs)
+    /// <summary>A peace offer's time is up: what its holders' conditions still wait for lapses, and a receiver still waiting answers. A = mission id.</summary>
+    MissionLapses = 2800,
 }
 
 /// <summary>

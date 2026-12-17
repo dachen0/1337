@@ -150,6 +150,7 @@ public sealed partial class Simulation
         foreach (var c in st.Countries) sim.UpdateCountryStats(c);
         sim.AssessThreats();
         sim.StartChronicle();
+        if (sim.D.CourtCommitments) sim.StartCommitments(); // court step 3 (Commitments.cs)
         return sim;
     }
 
@@ -232,6 +233,7 @@ public sealed partial class Simulation
             case EventKind.ContingentArrives: ContingentArrives(e.A); break;
             case EventKind.CompanyContractEnds: CompanyContractEnds(e.A, e.B); break;
             case EventKind.ContestDecides: OnContestDecides(e.A); break;
+            case EventKind.MissionLapses: OnMissionLapses(e.A); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }

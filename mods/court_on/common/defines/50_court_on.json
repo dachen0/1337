@@ -1,0 +1,4 @@
+// Court step 3 (sim/Systems/Commitments.cs; docs/design/court_experiment.md): off in the base game, on here.
+{
+  "court_commitments": true
+}
