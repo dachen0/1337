@@ -108,7 +108,7 @@ public class ReviewWave3Tests
     /// afresh, and from the next month wages, satisfaction and population differ. Any save in January diverges by
     /// February (test world, seed 1: a save on 1 January 1338 differs on 1 February).
     /// </summary>
-    [Fact(Skip = "review wave 3: finding 3, open")]
+    [Fact]
     public void ProductionOnSaveAndLoadContinuesIdentically()
     {
         Assert.Equal(0, FirstDivergence(With(ProductionOn), 1, 365, 60));
@@ -129,7 +129,7 @@ public class ReviewWave3Tests
     /// 1 January 1417. Here: test world, seed 2, whose markets re-form on 1 January 1342 with the first town gone, so the
     /// later markets move down one index; a lord owing the second market before the re-forming still owes that index after it.
     /// </summary>
-    [Fact(Skip = "review wave 3: finding 4, open")]
+    [Fact]
     public void OwedToAMarketFollowsItsTownWhenTheMarketsReform()
     {
         var data = With(LedgerOn);
