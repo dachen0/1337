@@ -211,9 +211,12 @@ public static class Declarations
             // reach nearly everything. Streams: the random streams it draws from.
             //
             // Lags: the modules the step reads that a later step of the same tick writes, so that it sees last period's value
-            // for that part (or a value a later step will change). Each carries a word: Meant (the previous period's value is
-            // what the reader wants), Unknown (the order decides and nothing says which period was wanted: a question for the
-            // module's owner), Suspect (the reader seems to want this period's value). Unread: lags nobody has looked at yet.
+            // for that part (or a value a later step will change). Unread lists those nobody has looked at yet. A lag read
+            // carries a word: Meant (the previous period's value is what the reader wants, or the value is held for its period:
+            // a level, an average, a count, a figure set once a month or a year), Unknown (the order decides and nothing says
+            // which period was wanted: a question for the module's owner), Suspect (the reader seems to want this period's
+            // value). To give one a word, move its module from Unread to a Lag line, with a note naming the fields and why;
+            // `deps lags --step S --module M` shows the fields behind it and where they are written and read.
             using Sim.Scheduling;
             using static Sim.Scheduling.Verdict;
 

@@ -70,18 +70,14 @@ public sealed class Plan
 {
     public readonly Step[] Day, Month, Year;
     public readonly Handler?[] ByKind;
-    public readonly IReadOnlyDictionary<string, Access> Declared;
 
-    Plan(Step[] steps, Handler[] handlers, Access[] declared)
+    Plan(Step[] steps, Handler[] handlers)
     {
         Day = steps.Where(s => s.Phase == Phase.Day).ToArray();
         Month = steps.Where(s => s.Phase != Phase.Year).ToArray();
         Year = steps.ToArray();
         ByKind = new Handler?[handlers.Length == 0 ? 0 : handlers.Max(h => (int)h.Kind) + 1];
         foreach (var h in handlers) ByKind[(int)h.Kind] = h;
-        var d = new Dictionary<string, Access>();
-        foreach (var a in declared) d.TryAdd(a.Step, a);
-        Declared = d;
     }
 
     /// <summary>Builds the plan, or throws naming every check that fails.</summary>
@@ -91,7 +87,7 @@ public sealed class Plan
         if (problems.Count > 0)
             throw new InvalidOperationException("The schedule fails its start-up checks (sim/Schedule.cs, sim/ScheduleAccess.cs):\n  "
                                                 + string.Join("\n  ", problems));
-        return new Plan(steps, handlers, declared);
+        return new Plan(steps, handlers);
     }
 
     /// <summary>The name of the step that runs the handlers; its access is its own and theirs.</summary>
