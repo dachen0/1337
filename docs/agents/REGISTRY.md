@@ -66,7 +66,8 @@ Consequences recorded here so they are not forgotten:
 | FR1 | research + design | Frontiers: lines, marches and open country; posts and their accounts (PLAN §5.13) → `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` | `agent/frontiers` | merged (8bbe1c9); PLAN §5.13 rewritten to follow it |
 | FR2 | implement | Frontiers stage 0 (`frontiers.md` §12): a shadow of reach by channel, edge class and dispute exposure, checked against about thirty edges of 1337; a presence map mode | `agent/frontier-shadow` | running |
 | A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | running |
-| LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | running |
+| LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | merged (33dfef9) |
+| DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | running |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
 | C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | running |
@@ -194,7 +195,16 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
-- **agent/court → realism (52567ae): 249 → 250 tests; save format 8.** Opening claims are `ProvinceClaim` records
+- **agent/recovery → realism (33dfef9): 252 tests; no rule or rate changed (start hashes unchanged).** The
+  population account (`run --popaccount`) and food account (`--foodaccount`) count every change by cause; unexplained
+  change is 0. `docs/reviews/population_diagnosis.md` ranks the owners of the missing recovery: (1) disease round
+  two (plague is 80–96% of counted deaths; susceptibles refilled by waning, toll by static density, reintroduction
+  a constant); (2) wages, then family (natural increase 2.4 per 1,000 at any density); (3) settlement and harvests
+  (famine as frequent at 8% of capacity as at 48%); (4) towns with migration; (5) markets carrying food in volume;
+  (6) armies and campaigning (war 0.07 per 1,000). Counterfactuals: the disease side alone reaches 0.85–0.92 of
+  1337 by 1737, births alone 0.33; history 1.24–1.44. **For every agent:** these rows stay out of range until
+  their owners land (review §7); do not tune toward them. **For the long-run harness:** vital-rate rows in §8.
+- **agent/court → realism (52567ae): 249 tests; save format 8.** Opening claims are `ProvinceClaim` records
   (kind `Recorded`), never cessions: Earth day 0, positive threat assessments 3,258 → 3,120, assessments with a
   growth term 550 → 0; the generated world is unchanged (it has no opening claims). Counsel is read-only: the
   treasurer's cash at the next loan payment, the chancellor's holdings after the transfer; logged beside the AI's
