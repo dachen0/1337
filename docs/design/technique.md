@@ -198,6 +198,91 @@ nobles and town militias as well), and guns bought abroad cost 1 gold a regiment
   mostly by lords does less administering. Letters: clergy, townspeople, scholars and printers where they live,
   whoever holds the land. Credit: market traders, docks and townspeople where they work, and the crown's debt at the
   seat. Until the state and assemblies add theirs through `AddPractice`, these are the whole of it.
+- **Doing at a place.** `AddPracticeAt(province, practice, amount, reason)` is the same at a named place: a port
+  that holds ships in quarantine, a province on a cordon, a commission walking a line. The amount is in place-years
+  (1 keeps that place half busy in the practice for a year); it is saved with its place (`PracticeDoing.Province`,
+  -1 for the seat), enters the next step there, and the place's neighbours, ports on its sea and its realm learn
+  from it by the practice's routes. Nobody needs to hold the place.
+
+### Seams for other systems (December 2026)
+
+- **Persons (`persons.md` §2.2–2.3).** A person's level in a field is measured against the depth of the practice
+  where it is learned or used. Call `KnowledgeDepthAt(province, field)` for D_learn (the place where the year was
+  spent) and `KnowledgeDepth(country, field)` for D_use (the realm as its crown fields the practice: its best place,
+  or arms bought abroad). Fields map to practices as follows (`KnowledgePractices(field)`); where a field has two,
+  the deeper counts:
+
+  | field | practices |
+  |---|---|
+  | `war` | `drill` ("Arms and drill": fighting in formed bodies). Persons' own table leaves the gunners' and engineers' craft out of the commander's field. |
+  | `law` | `administration` or `letters`, whichever is deeper. No justice institution carries a depth yet. Administration includes the courts (courthouses are part of its doing) and the chancery. Letters is the lawyers' schooling: its description names "the clergy's and lawyers' practice". |
+  | `accounts` | `credit` or `administration`, whichever is deeper, as persons asks. |
+  | `letters` | `letters` |
+
+  Two extensions need no code here:
+  - A practice declared with a field's own id (say a `law` practice for the reception of learned law) replaces the
+    mapping for that field.
+  - Any other name is read as a practice id, so persons' data can name one directly.
+
+  The result is 1 with know-how off, as persons expects. Units are practice depth: about 1 for a typical place in 1337.
+- **Disease round two: quarantine, lazarettos and cordons as practices.** Declare each practice as one entry in a
+  file under `common/practices/`. Files and mods merge by id; the test `TechniqueSeamTests` declares a `quarantine`
+  practice in `50_test_quarantine.json` and nothing else. The keys are the ones listed at the head of
+  `00_practices.json`.
+
+  The practice system then supplies, without code:
+  - depths in 1337, from its `start` block;
+  - doing each year from its `activity` terms. A lazaretto is a building (`"kind": "buildings"`). Deaths in
+    epidemics are `"kind": "epidemic"`. Ports are `"coastal": true`. Docks and market traders are `"kind": "jobs"`.
+  - learning from deeper places in contact by its `routes`: land neighbours, ports on the same sea, the realm's
+    best place, the culture's best place, and the enemy in war;
+  - travelling `masters`;
+  - forgetting when idle, and loss when its people die or are expelled (`fragility`);
+  - the crown's levers: bans, hiring masters, patents and guild policy, through its `practitioners`;
+  - named thresholds in `common/advances` (a health board, a lazaretto, quarantine at sea). The chronicle records
+    the first crossings, and an advance can gate a building.
+  - the map mode, the panel and the province tooltip;
+  - saving by id.
+
+  What the system must supply:
+  - **To read the depth:** call `PracticeDepthAt(port, "quarantine")` or `PracticeDepth(country, "quarantine")`
+    (0 when know-how is off or the practice is not declared, so the system keeps its own default), or
+    `HasAdvanceAt(port, id)` for a threshold. Alternatively, name an effect in the data with a modifier key the
+    system already reads through `ProvinceMod` or `CountryMod`; the breakdown line then carries the practice's
+    name. A new key needs its entry in `ModKeys` (`Defs.cs`), in the consuming system's change.
+  - **To feed doing from its own acts:** call `AddPracticeAt(port, "quarantine", placeYears, reason)` for each
+    ship held, guard posted or lazaretto kept, or `AddPractice(country, ...)` for a state's health office at the
+    seat.
+
+  Two things stay with the disease system:
+  - **Adoption.** The decision to quarantine, and the cost to trade (days lost by ships and goods, read by the sea
+    and the markets), are disease's commands and AI. Depth is how well the practice is done.
+  - **Medicine's round-one stand-in.** The `medicine` practice still carries the round-one quarantine as a
+    court-scope `quarantine` effect, read by `QuarantineStops(country)` in Disease.cs. Round two should move that
+    line of data to its own practice. The line is in `00_practices.json`, my file, and disease may edit it.
+- **Frontiers (`frontiers.md` §4): surveying.** None of the fifteen practices carries surveying. The nearest are
+  `navigation` (in England the same "mathematical practitioners" taught navigation, surveying and gunnery: E. G. R.
+  Taylor, *The Mathematical Practitioners of Tudor and Stuart England*, 1954, from memory, not checked this
+  session), `building` (the military engineers who surveyed for commissions) and `administration` (cadastres), but
+  none of them is the practice. Frontiers' own
+  recommendation is a `surveying` practice, declared in data like the quarantine example:
+  - `leans_on` letters (geometry and the printed manuals) and building (the engineers);
+  - doing from the crown's fortification works and courthouses;
+  - doing from commissions themselves, through `AddPracticeAt` on each province of a walked line;
+  - an advance such as `boundary_survey` whose threshold is calibrated to the record. The research has the
+    Venetian commissioner after Karlowitz (1699) bringing a cartographer, and the Bosnian border survey of
+    1701–02 covering about 706 villages (Doğan 2021). It has the
+    practice becoming normal in Europe only in 1740–1760, and between the Eurasian empires in 1689–1727
+    (`docs/research/frontiers_and_borders.md` §1).
+
+  Frontiers reads `HasAdvance(country, "boundary_survey")` for both parties to allow the `Walked` form, and
+  `PracticeDepth(country, "surveying")` for a commission's cost. Until the practice is declared, both read
+  0 / false, so commissions write `Listed` records. For 1337–1737 that is right almost everywhere.
+
+  I have not declared the practice. It needs a calibration run against those dates, and frontiers' table marks
+  it "later". Declaring it later needs data only. Treaty-making ("diplomatic practice spreading through the
+  treaties a court has signed") can be declared the same way, with its doing added at the seat by
+  `AddPractice(country, "treaty_forms", ...)` when a treaty is signed.
 - **Stepping and determinism.** Depths step yearly (rounded to 1e-4), losses quarterly, towns are ranked each new
   year. Randomness (masters, expulsions) uses State.Rng only; no dictionary is iterated.
 - **Caches** are pure functions of saved state and rebuilt on first use after a load: use depth, realm depth and

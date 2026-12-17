@@ -63,13 +63,19 @@ public sealed partial class Simulation
     /// <c>war</c>: arms and drill (command of formed bodies; the gunners' and engineers' craft is not the commander's);
     /// <c>law</c>: administration (chancery and courts: the courthouse is part of its doing) or letters (the lawyers'
     /// schooling), whichever is deeper; <c>accounts</c>: book-keeping and credit or administration, whichever is deeper;
-    /// <c>letters</c>: letters and learning. Any other name is read as a practice id, so persons data can name one.
+    /// <c>letters</c>: letters and learning. A practice declared with the field's own id (a <c>law</c> practice for the
+    /// reception of learned law, say) takes its place; any other name is read as a practice id, so persons data can
+    /// name one.
     /// </summary>
-    public static IReadOnlyList<string> KnowledgePractices(string field) => field switch
+    public IReadOnlyList<string> KnowledgePractices(string field)
     {
-        "war" => KnowWar, "law" => KnowLaw, "accounts" => KnowAccounts, "letters" => KnowLetters,
-        _ => new[] { field },
-    };
+        if (Data.Practices.IndexOf(field) >= 0) return new[] { field };
+        return field switch
+        {
+            "war" => KnowWar, "law" => KnowLaw, "accounts" => KnowAccounts, "letters" => KnowLetters,
+            _ => Array.Empty<string>(),
+        };
+    }
 
     /// <summary>
     /// D_learn for persons (persons.md §2.3): the depth of practice of a knowledge field (war, law, accounts, letters,
