@@ -64,7 +64,7 @@ public sealed class DiseaseCollector : StatsCollector
     sealed class Rec
     {
         public int Province, Country, Start, End = -1, Peak;
-        public double Deaths, Pop0;
+        public double Deaths, Pop0, S0;
         public double[] ByClass = Array.Empty<double>(), PopByClass0 = Array.Empty<double>();
     }
     readonly Dictionary<Outbreak, Rec> open = new(ReferenceEqualityComparer.Instance);
@@ -167,6 +167,13 @@ public sealed class DiseaseCollector : StatsCollector
         }
     }
 
+    /// <summary>How full the province's land was when the outbreak began (people against capacity now).</summary>
+    static double Fullness(Simulation sim, Rec x)
+    {
+        double c = sim.PopCapacity(x.Province);
+        return c > 0 ? x.Pop0 / c : 0;
+    }
+
     void Ended(Simulation sim, Outbreak o, int day)
     {
         if (open.Remove(o, out var r))
@@ -175,6 +182,7 @@ public sealed class DiseaseCollector : StatsCollector
             r.Peak = o.PeakDay;
             r.Deaths = o.Deaths;
             r.Pop0 = o.Pop0;
+            r.S0 = o.S0;
             r.ByClass = o.DeathsByClass.ToArray();
             done.Add(r);
         }
@@ -297,6 +305,8 @@ public sealed class DiseaseCollector : StatsCollector
                 "disease.first_wave_toll_struck", "disease.first_wave_spared_share", "disease.wave_months", "disease.recurrence_interval",
                 "disease.recurrence_mortality", "disease.recurrence_mortality_late", "disease.pop_trough_ratio", "disease.pop_trough_years",
                 "disease.pandemic_elite_mortality", "disease.plague_year_elite_multiplier", "disease.ms_per_day",
+                "disease.recurrence_interval_late", "disease.susceptible_at_return", "disease.later_toll_by_fullness",
+                "disease.outbreak_decline",
             }.Concat(sim.Data.PopClasses.All.Select(c => $"disease.first_wave_toll.{c.Id}")))
                 r.NotMeasured(id, "no epidemic disease that arrives from beyond the map in the data (common/diseases)");
             return;
@@ -428,6 +438,39 @@ public sealed class DiseaseCollector : StatsCollector
         double troughYears = arrivalDay >= 0 ? trough.Key - new Date(arrivalDay).Year : double.NaN;
         r.Set("disease.pop_trough_years", arrivalDay >= 0 ? troughYears : null,
             arrivalDay >= 0 ? $"trough in {trough.Key}, {troughYears:F0} years after the arrival" + (trough.Key == pop.Keys.Last() ? " (the end of the run)" : "") : "the pandemic never took hold");
+
+        // Round two (docs/design/disease.md "Round two"): how a place's own history and its numbers now tell on the
+        // next outbreak. Epidemics are outbreaks killing 2%+ of a province; fizzles leave nobody immune and would
+        // say a place is still susceptible when nothing has happened to it.
+        var epi = done.Where(x => x.Pop0 > 0 && x.Deaths / x.Pop0 >= 0.02).GroupBy(x => x.Province)
+            .Select(g => g.OrderBy(x => x.Start).ToList()).ToList();
+        var gaps = epi.SelectMany(l => l.Zip(l.Skip(1), (a, b) => (Years: (b.Start - a.Start) / 365.0, Next: b))).ToList();
+        int lastCentury = startDay + (sim.State.Day - startDay) - 100 * 365;
+        var lateGaps = gaps.Where(x => x.Next.Start >= lastCentury).Select(x => x.Years).ToList();
+        r.Set("disease.recurrence_interval_late", lateGaps.Count > 0 ? Median(lateGaps) : null,
+            lateGaps.Count > 0 ? $"median of {lateGaps.Count} intervals between a province's epidemics in the run's last century"
+                               : "no province had two epidemics in the run's last century");
+        var atReturn = gaps.Where(x => x.Years >= 10 && x.Years < 20).Select(x => x.Next.S0).ToList();
+        r.Set("disease.susceptible_at_return", atReturn.Count > 0 ? atReturn.Average() : null,
+            atReturn.Count > 0 ? $"mean share not immune at the start of {atReturn.Count} epidemics 10-20 years after the place's last"
+                               : "no epidemic came back to a place within 10-20 years");
+        var laterEpi = epi.SelectMany(l => l.Skip(1)).ToList();
+        var thin = laterEpi.Where(x => Fullness(sim, x) < 0.10).Select(x => x.Deaths / x.Pop0).ToList();
+        var fullLand = laterEpi.Where(x => Fullness(sim, x) >= 0.35).Select(x => x.Deaths / x.Pop0).ToList();
+        r.Set("disease.later_toll_by_fullness", thin.Count >= 5 && fullLand.Count >= 5 ? thin.Average() / fullLand.Average() : null,
+            thin.Count >= 5 && fullLand.Count >= 5
+                ? $"{thin.Count} epidemics where the land was under a tenth full ({thin.Average():P1}) against {fullLand.Count} over a third full ({fullLand.Average():P1})"
+                : $"too few to compare ({thin.Count} thin, {fullLand.Count} full)");
+        var decades = done.GroupBy(x => (new Date(x.Start).Year - startYear) / 10).ToDictionary(g => g.Key, g => g.Count());
+        if (decades.Count >= 10)
+        {
+            int lastDec = (sim.Date.Year - startYear) / 10;
+            double peak = decades.Values.Max();
+            double tail = Enumerable.Range(Math.Max(0, lastDec - 6), 7).Sum(k => decades.TryGetValue(k, out var v) ? v : 0) / 7.0;
+            r.Set("disease.outbreak_decline", peak > 0 ? tail / peak : null,
+                $"mean outbreaks a decade over the run's last 70 years ({tail:F0}) against the peak decade ({peak:F0})");
+        }
+        else r.NotMeasured("disease.outbreak_decline", "the run is too short to see a decline");
 
         // Cost.
         var full = msByYear.Where(kv => kv.Value.Days >= 300).ToList();

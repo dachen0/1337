@@ -1,0 +1,5 @@
+// The ledger on (docs/design/money.md "The ledger"): crowns', lords', banking houses' and companies' coin by metal,
+// taxes paid by markets in coin and kind, every expense paid to a named holder.
+{
+  "ledger_enabled": true
+}

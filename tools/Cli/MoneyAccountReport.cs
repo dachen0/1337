@@ -119,7 +119,7 @@ sealed class MoneyAccountReport
     // ------------------------------------------------------------------ summaries
 
     /// <summary>Sums of a flow table by class of flow: from nothing, to no one, between balances, sources, endpoints, opening.</summary>
-    static (double Nothing, double NoOne, double Between, double Sources, double Ends, double Opening, double Gross, double Implied) Classes(double[] flow)
+    static (double Nothing, double NoOne, double Between, double Sources, double Ends, double Opening, double Gross, double Implied) Classes(double[] flow, bool ledger)
     {
         double nothing = 0, noOne = 0, between = 0, sources = 0, ends = 0, opening = 0, gross = 0, implied = 0;
         int K = MoneyAccount.Kinds;
@@ -137,7 +137,7 @@ sealed class MoneyAccountReport
             else if (t == HolderKind.None) { if (x > 0) noOne += x; else nothing -= x; }
             else if (f is HolderKind.Ground or HolderKind.Beyond) sources += x;
             else if (t is HolderKind.Wear or HolderKind.Beyond or HolderKind.Hoard) ends += x;
-            else if (!MoneyAccount.Kept(f) || !MoneyAccount.Kept(t)) implied += x; // to or from a holder with no balance yet (pops)
+            else if (!(ledger ? MoneyAccount.LedgerKept(f) : MoneyAccount.Kept(f)) || !(ledger ? MoneyAccount.LedgerKept(t) : MoneyAccount.Kept(t))) implied += x; // to or from a holder with no balance yet (pops)
             else between += x;
         }
         return (nothing, noOne, between, sources, ends, opening, gross, implied);
@@ -148,7 +148,7 @@ sealed class MoneyAccountReport
         int year = sim.Date.Year;
         if (year == decadeStart) return;
         int years = year - decadeStart;
-        var s = Classes(decade);
+        var s = Classes(decade, sim.LedgerOn);
         double outY = outputDecade / Math.Max(1, years); // gold a month summed over the months = gold a year
         Console.WriteLine(
             $"  {decadeStart}-{year}, gold a year: made from nothing {s.Nothing / years:F0}, paid to no one {s.NoOne / years:F0}, " +
@@ -188,7 +188,7 @@ sealed class MoneyAccountReport
     {
         if (sim.Date.Year != decadeStart) Decade();
         int years = Math.Max(1, sim.Date.Year - startYear);
-        var s = Classes(total);
+        var s = Classes(total, sim.LedgerOn);
         var end = sim.MoneyBalances();
         var sb = new StringBuilder();
         sb.Append(CultureInfo.InvariantCulture, $"Money account {startYear}-{sim.Date.Year} ({(sim.MoneyOn ? "money on" : "money off")}), gold a year:\n");
