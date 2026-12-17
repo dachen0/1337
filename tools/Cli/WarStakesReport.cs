@@ -55,6 +55,7 @@ static class WarStakesReport
             data.Defines.WarStakesShadow = !off;
             var t = Stopwatch.StartNew();
             var sim = Simulation.NewGame(data, seeds[i]);
+            int atStart = sim.State.Countries.Count;
             double shadowMs = 0;
             sim.Profiler = (section, ms) => { if (section == "war_stakes") shadowMs += ms; };
             var log = new WarStakesCollector();
@@ -63,7 +64,7 @@ static class WarStakesReport
             runs[i] = new SeedRun
             {
                 Seed = seeds[i], Log = log, Sim = sim, Stats = r, Hash = r.StateHash, Seconds = t.Elapsed.TotalSeconds, ShadowSeconds = shadowMs / 1000,
-                Group = groups.Select((g, c) => Group(g, c, sim, types)).ToArray(),
+                Group = groups.Select((g, c) => c >= atStart ? "risen" : Group(g, c, sim, types)).ToArray(),
             };
             Console.Error.WriteLine($"seed {seeds[i]}: {t.Elapsed.TotalSeconds:F0} s, hash {r.StateHash}");
         });
@@ -107,7 +108,7 @@ static class WarStakesReport
     }
 
     /// <summary>"realm type" for the generated world and Earth; on the globe the gazetteer's type, "people" for the
-    /// peoples outside every realm, "placeholder" for placeholder realms.</summary>
+    /// peoples outside every realm, "placeholder" for placeholder realms; "risen" for realms born in the run.</summary>
     static string Group(string g, int c, Simulation sim, Dictionary<string, string> types)
     {
         if (types.Count == 0) return sim.RealmType(c).Id;
