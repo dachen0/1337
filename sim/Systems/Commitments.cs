@@ -578,6 +578,9 @@ public sealed partial class Simulation
     {
         var cs = State.Commitments;
         if (cs == null) return;
+        // Offers that went without an answer (withdrawn with their war, expired): their conditions lapse.
+        foreach (var m in cs.Missions.ToList())
+            if (State.Day > m.Sent + D.OfferExpiryDays && !State.Offers.Any(o => o.Id == m.Offer)) CloseMission(m, "the offer lapsed");
         for (int i = 0; i < cs.Open.Count; i++)
         {
             var c = cs.Open[i];
