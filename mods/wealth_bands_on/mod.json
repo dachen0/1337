@@ -1,0 +1,5 @@
+{
+  "name": "Wealth W1 on",
+  "version": "1.0",
+  "description": "Holding bands with their own coin, grain, dues in coin, kind and labour, arrears, village loans and a yearly land market; lords pay their servants, retainers and purchases to the bands (docs/design/wealth.md §15 W1). Turns the ledger on with it. For comparing runs; off in the base data until measured."
+}

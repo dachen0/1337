@@ -273,6 +273,7 @@ public sealed partial class Simulation
         Run("assemblies", MonthlyAssemblies); // grants collected this month count in this month's income (Assemblies.cs)
         Run("monthly_economy", MonthlyEconomy);
         Run("finance", MonthlyFinance);
+        Run("wealth", MonthlyWealth); // wealth W1 (Wealth.cs): the bands' sales and purchases, tithe, loans, land (January)
         if (SeaOn) Run("sea", MonthlySea); // the sea (Sea.cs): ports' shipping, piracy, galleys' pay
         Run("reinforce", ReinforceArmies);
         Run("stray_control", FixStrayControl);

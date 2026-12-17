@@ -1,0 +1,5 @@
+// Wealth W1 on (docs/design/wealth.md §15 W1): the holding bands and their balance sheets. W1 keeps the bands' coin in
+// the ledger, so the ledger is read as on with it (ledger_enabled need not be set).
+{
+  "wealth_bands": true
+}

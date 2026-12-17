@@ -265,6 +265,7 @@ public static class StatsCollectors
         new AssembliesCollector(),
         new WagesCollector(),
         new SettlementCollector(), // settlement (Settlement.cs)
+        new WealthCollector(), // wealth W1 (Wealth.cs)
         new ProductionCollector(), // production (Production.cs)
         new SuccessionCollector(),
         new TiesCollector(), // ties between rulers (Ties.cs)
