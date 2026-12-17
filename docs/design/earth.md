@@ -175,8 +175,9 @@ globe, and a region without a gazetteer loads as a placeholder).
   the south, and a tag already in use keeps its holder, so that no existing world's tags move.) DEL
   Delhi stays defined by the south region: india adds its places and its governors east of 75°E as lordships.
 - **china**: China proper under the Yuan, with Yunnan and Liaodong. Fixed tag: YUA the Yuan.
-- **northeast**: Korea, Japan, the Ryukyus, the Jurchen lands and the Amur, Sakhalin and Ezo. Fixed tags: GOR
-  Goryeo, ASH the Ashikaga and the northern court, YOS the southern court at Yoshino.
+- **northeast**: Korea, Japan, the Ryukyus, the Jurchen lands and the Amur, Sakhalin and Ezo. Fixed tags: GRY
+  Goryeo (GOR is Gorizia, in the centre region), ASH the Ashikaga and the northern court, YOS the southern court at
+  Yoshino.
 - **inner_asia**: Mongolia, the eastern Chagatai lands and the Tarim east of 75°E, Tibet, the Hexi corridor's far
   side, Siberia east of 75°E. Fixed tags: SAK Sakya (Tibet), OIR the Oirats. YUA and CHA are defined elsewhere.
 - **seasia**: mainland and island South-East Asia with the Philippines and the Moluccas, and New Guinea's coast as
