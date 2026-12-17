@@ -525,7 +525,7 @@ public sealed partial class Simulation
     /// <summary>0..1: how strong the guilds are here (burghers), before the crown's policy.</summary>
     public double GuildStrength(int p)
     {
-        int b = Data.PopClasses.IndexOf("burghers");
+        int b = BurghersClass;
         double burghers = 0;
         if (b >= 0) foreach (var g in State.Provinces[p].Pops) if (g.Class == b) burghers += g.Size;
         return Math.Clamp(burghers / PDef.GuildBurghers, 0, 1);
@@ -1337,7 +1337,10 @@ public sealed partial class Simulation
     void DepthChanged(int k, int p = -1)
     {
         khPracticeVersion[k]++;
-        khDepthStamp++;
+        if (p < 0 || p >= Map.Count || khReadsNeighbours.Length <= k || khReadsNeighbours[k]) { khDepthStamp++; return; }
+        // One place changed (masters arriving, its own losses): of the cached values only its own read its depth, unless
+        // an effect of the practice reads what a place can buy from its neighbours ("use"). Realm values are refilled.
+        InvalidateProvinceValues(p);
     }
 
     /// <summary>

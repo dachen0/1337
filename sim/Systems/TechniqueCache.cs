@@ -18,6 +18,10 @@ public sealed partial class Simulation
     // Modifier keys by object identity: callers pass the ModKeys constants (and data strings), so this is a pointer
     // lookup; a key never seen is looked up by value once.
     readonly Dictionary<string, KhKeySlots> khKeySlots = new(ReferenceEqualityComparer.Instance);
+    // In front of it, a direct-mapped table by identity hash: ProvinceMod asks twice a call (province and realm effects),
+    // a few hundred thousand times a month. Only which entry is kept depends on the hash; values never do.
+    readonly string?[] khSlotKey = new string?[64];
+    readonly KhKeySlots[] khSlotVal = new KhKeySlots[64];
     string[] khProvKeys = Array.Empty<string>(), khRealmKeys = Array.Empty<string>();
     double[] khProvVal = Array.Empty<double>();
     int[] khProvStamp = Array.Empty<int>();
@@ -27,17 +31,34 @@ public sealed partial class Simulation
 
     // Job factors: a slot's factor depends on its label's effects, whether it is the province's goods job, and its class.
     readonly Dictionary<string, int> khSourceIds = new(ReferenceEqualityComparer.Instance);
+    readonly string?[] khSourceKey = new string?[256]; // direct-mapped by identity hash in front of it (SlotValue asks per job a month)
+    readonly int[] khSourceVal = new int[256];
     FrozenDictionary<string, int> khSourceIdsByValue = FrozenDictionary<string, int>.Empty;
     int[]?[] khLabelLists = Array.Empty<int[]?>();
     int khJobCells, khClasses;
     double[]?[] khJobVal = Array.Empty<double[]?>();
     int[] khJobStamp = Array.Empty<int>();
 
+    /// <summary>Per practice: an effect reads the depth a place can buy from its neighbours and ports ("use"), so a change in
+    /// one place moves cached values elsewhere too.</summary>
+    bool[] khReadsNeighbours = Array.Empty<bool>();
+
+    /// <summary>Drops the cached province and job values of one place, and every realm value (cheap to refill).</summary>
+    void InvalidateProvinceValues(int p)
+    {
+        int n = Map.Count;
+        for (int s = 0; s < khProvKeys.Length; s++) khProvStamp[s * n + p] = -1;
+        if (p < khJobStamp.Length) khJobStamp[p] = -1;
+        khRealmDepth = int.MinValue;
+    }
+
     void ResetValueCaches()
     {
         int n = Map.Count;
+        khReadsNeighbours = Data.Practices.All.Select(d => d.Effects.Any(e => e.Depth == "use")).ToArray();
         khDoingIndex = null; // TechniqueDoing.cs
         khKeySlots.Clear();
+        Array.Clear(khSlotKey);
         khProvKeys = khProvinceFx.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray();
         khRealmKeys = khRealmFx.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray();
         khProvVal = new double[khProvKeys.Length * n];
@@ -61,6 +82,7 @@ public sealed partial class Simulation
         }
         khSourceIdsByValue = ids.ToFrozenDictionary(StringComparer.Ordinal);
         khSourceIds.Clear();
+        Array.Clear(khSourceKey);
         khClasses = Data.PopClasses.Count;
         khJobCells = (labels.Length + 1) * khClasses * 2;
         khJobVal = new double[]?[n];
@@ -69,6 +91,16 @@ public sealed partial class Simulation
 
     KhKeySlots SlotsOf(string key)
     {
+        int h = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(key) & 63;
+        if (ReferenceEquals(khSlotKey[h], key)) return khSlotVal[h];
+        var s = SlotsOfSlow(key);
+        khSlotVal[h] = s;
+        khSlotKey[h] = key;
+        return s;
+    }
+
+    KhKeySlots SlotsOfSlow(string key)
+    {
         if (khKeySlots.TryGetValue(key, out var s)) return s;
         s = new KhKeySlots(Array.IndexOf(khProvKeys, key), Array.IndexOf(khRealmKeys, key));
         if (khKeySlots.Count < 4096) khKeySlots[key] = s;
@@ -76,6 +108,16 @@ public sealed partial class Simulation
     }
 
     int SourceId(string source)
+    {
+        int h = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(source) & 255;
+        if (ReferenceEquals(khSourceKey[h], source)) return khSourceVal[h];
+        int v = SourceIdSlow(source);
+        khSourceVal[h] = v;
+        khSourceKey[h] = source;
+        return v;
+    }
+
+    int SourceIdSlow(string source)
     {
         if (khSourceIds.TryGetValue(source, out int id)) return id;
         id = khSourceIdsByValue.TryGetValue(source, out var v) ? v : 0;
