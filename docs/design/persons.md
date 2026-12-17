@@ -19,6 +19,9 @@ Design for PLAN.md §5.12 (pillars 4, 7 and 8). Status: design, not built.
 | 2 | **Knowledge by field**: four dense fields (war, law, accounts, letters) and two sparse lists (languages, places). Each is read by at least one system. Gained by doing, at a rate set by aptitude, toward the depth of practice where it is done; fades without use; moves with the person. | P§2: expertise is domain specific and learned by practice in a setting; P§2.5: how the period trained its lawyers, clerks, soldiers and merchants; P§4.3: formal schooling alone is weak evidence. |
 | 3 | **Ties as facts, not opinions.** A tie stores its basis, since when, last contact, favours each way and promises kept and broken (court.md's commitments). Kin, homage, office and debt are read from the systems that own them, never copied. | P§3: power lay in position between families, patrons, brokers and clients; ties had a basis and a history; kin ties are cheap to keep, others need contact. |
 | 4 | **Visibility.** Aptitude is never shown. Knowledge is shown as the record it comes from. Reputation is another court's estimate, derived from what that court has heard, with a source and an age, and it may be wrong. | P§4.1: outcomes over a whole tenure reveal little about a leader (93.5% indistinguishable from zero). |
+| 6 | **Two tiers** (§16). Full persons hold a stake and decide; light persons (the broad elite with their families, 85 bytes each, no events or choices of their own) are the pool that marriages, offices, grants and followings draw on. Promotion and demotion replace generated outsiders and pruning. | P§6: legal elites were 0.5–15% of people by region, the holders a ruler bargained with a few hundred families per realm. |
+| 7 | **New families by the period's routes** (heiress, purchase, grant, office, examination, recruitment), drawn from a pop group only for a named vacancy, with people conserved; no quota of houses. | P§7 |
+| 8 | **Cores, not the GPU.** The light tier runs by region in parallel with a fixed-order merge; the result does not depend on the number of threads. | §16.10–16.11, measured |
 | 5 | **The weight of a person stays a variable.** Every person term acts inside a decision (an error, a delay, a cost, who is asked or offered), and wherever it reaches the realm it is multiplied by π of its function (`structures.md` §5). No person term touches output, peasants' satisfaction, or armies he does not lead. | R§1; P§4.2: capable monarchs acted through choices (which wars, which servants, which reforms), and only where rule was unconstrained. |
 
 Where this departs from PLAN.md §5.12, plainly:
@@ -538,6 +541,12 @@ The design is wrong if:
 | `persons.law_per_realm` | tracked persons with `law` ≥ 0.6, per realm and century | P§2.5 (scarcity: tens of new jurists a year for all Germany c. 1400) |
 | `persons.ties_median` | median stored ties per tracked adult man | P§3.10 |
 | `persons.retinue_inherited` | share of a dead lord's `Service` ties still standing 5 years later | P§3.4 |
+| `persons.light_share` | light persons as a share of people, by region: under 1% (Sweden) to 6–15% (Poland, northern Castile) at scale 1 | P§6.1 |
+| `persons.bargaining_holders` | holders of stakes per realm: tens to hundreds | P§6.2 |
+| `persons.house_male_line_failed_25y` | houses (collaterals counted) failing in the male line within 25 years | P§7 |
+| `persons.new_houses_per_generation` | share of a region's elite houses at a date that were not elite 30 years earlier | P§7 |
+| `persons.attainted_alive` | attainted houses still alive when a restoration is weighed | `succession_wars.md` (now 26%) |
+| `persons.threads_hash` | state hash with 1 and 8 threads | equal |
 
 ## 14. Cost
 
@@ -550,6 +559,8 @@ The design is wrong if:
   it at the own rate.
 - Estimates: computed on demand, a handful of multiplications, from hashes.
 - Inbreeding: computed once at birth over 5 generations (≤ 62 ancestors) by the path method.
+- The light tier: §16.10 (measured: about 60 ns a person-year on one core, 10 ns on eight; 85 bytes a person in
+  memory, about 23 in a save).
 
 ## 15. Open questions
 
@@ -565,8 +576,15 @@ The design is wrong if:
    the refresh of residence.
 5. **Bodies' memory.** A town or an assembly remembers a ruler's broken promise. That belongs to `court.md`'s
    commitment record indexed by party, not to ties; confirm with the court design.
-6. **Personality from the Big Five.** Should traits be re-based on five continuous temperament axes? Not now: the
-   existing traits already act only on choices, and five more numbers would invite composite use.
+6. **Personality from the Big Five.** Should traits be re-based on five continuous temperament axes, and allowed to
+   change slowly until about 30 (rank-order stability .54 at college age, .64 at 30, .74 at 50–70; P§1.5)? Not now:
+   the existing traits already act only on choices, and five more numbers would invite composite use. A cheap step is
+   to fix personality traits at 25 rather than at majority.
+7. **Light persons' wealth.** The light record holds a stake but no money. Purchase of lordships (§16.9) needs to know
+   who could pay. Recommend reading it from the holding (a firm's capital in `business.md`, an office's price) rather
+   than adding a wealth field, until a system needs more.
+8. **Regions for the parallel pass.** Fixed groups of about 100 provinces by id, or the map's own regions? Recommend
+   the map's regions where they exist (marriages mostly stay inside them, so fewer go to the serial queue).
 
 ## 16. How many persons: two tiers, and where new families come from
 
@@ -852,3 +870,19 @@ the player knows, and reputation with its source.
 - §5.12 "Migration": add "stage 0 records careers, which the game does not yet keep".
 - §5.3: "The three skills are a placeholder" → point to `docs/design/persons.md`.
 - §9 paired tests: add "give a king a comrade, then remove the shared battle: only that lord's term changes".
+- §5.12 "How many persons", *Who is at the top*: set the broad elite by region, not one figure: legal nobility under
+  0.5% (Sweden), 1–3% (England, France, most of the west), about 4.5% of men (Hungary), 6–15% (Poland, northern
+  Castile), samurai about 6% (Japan); the holders a ruler bargained with were a few dozen to a few hundred families per
+  realm, and large nobilities were mostly poor (P§6).
+- §5.12 *Two tiers*: add "a full person is demoted instead of pruned; `characters.md`'s rules that stop following
+  cadets and daughters who marry out, and the generated outsider spouse, go" and "light persons have no events,
+  traits or names stored; traits and names are drawn from a hash of the id when needed".
+- §5.12 *Measured cost*: replace by the figures in `persons.md` §16.10 (one yearly pass in id order: about 60 ns a
+  person-year on one core, 10 ns on eight; 85 bytes in memory and about 23 in a compressed save; four million persons
+  add 1.5–8.5% to a simulated year; memory and save size bind, not time; budget about 4 million persons, with
+  `persons.light_scale` keeping every household with a stake and sampling the rest on the Old World map).
+- §5.12 *Not on the GPU*: keep; add "cores by region with a fixed-order merge; fixed-width CPU vectors on dense
+  per-province arrays".
+- §5.12 *Families die out*: add the routes by region (P§7) and "the succession build's three findings: line failure is
+  partly tracking (fixed by the tier) and partly demography (`family.md`); extinct attainted houses are fixed by
+  demotion; a royal cadet's following needs ties (this design) and land (apanages, `titles.md`)".
