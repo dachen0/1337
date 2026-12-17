@@ -582,23 +582,24 @@ province's `LastStart`). `MoveImmunity` moves the province's stock, not a part. 
 (`LandTerms`) still read the whole province. Towns' growth and refill from the country, their own death rate, and ages are
 the towns' and the family designs'.
 
-**Measured** (`out/tmp/disease5/`; globe 30 years seeds 1 and 2, on against off; Earth, which here is the stage-1 Earth
-without the East, 200 years seed 1; generated 400 years seeds 1 and 5).
+**Measured** (`out/tmp/disease5/`; the globe is the rebuilt one of main 153c5f7 (18,496 provinces, 15,917 of land), 30 years, seeds 1
+and 2, on against off; Earth is the stage-1 Earth, 200 years seed 1, on against off; generated 400 years seeds 1 and 5, measured
+before the rebuilt globe and not repeated, the generated world not being among what it changed).
 
 | | off | on |
 |---|---|---|
-| Globe, provinces the pandemic struck in 30 years (seeds 1, 2) | 12, 13 of 15,688 | 11,489 and 11,464 (73%); Americas not reached |
-| First wave, deaths as a share of the land's people (globe; Earth; generated 1, 5) | 0.0%; 36.1%; 39.9% (seed 5) | 38.2 and 38.7%; 38.8%; 44.5 and 43.9% |
-| First wave, town toll against country toll (globe seeds 1, 2) | | 53.5 against 40.0%; 54.4 against 40.9% (town 14% of the dead) |
-| First wave outbreaks that struck a town and spared the country (under 2%) | | 22% (globe), 20% (Earth), 2% (generated) |
-| Overland hop speed, km/day median (research 1-4) | 2.4 (gen 5), 4.3 and 1.1 (globe) | 8.5 and 8.0 (globe), 7.3-7.5 (generated), 8.4 (Earth) |
-| Sea hop speed, km/day median (research 5-40) | 4.4 | 11.0, 10.6 |
-| Sweep, 1% to 90% of the people (research: 1347-53) | | 1.9 and 2.0 y (globe), 1.1 y (Earth) |
-| Arrival to the first Black Sea port; first Mediterranean port; Europe's provinces 10 / 50 / 90% struck (days, globe seeds 1, 2) | never | 103, 310; 181, 381; 188 / 327 / 460 and 415 / 575 / 664 |
-| Return interval in a province, median (research 10-12 y in the 14th c., 30+ in the 17th) | 24-27 y (generated 5) | 9-12 y at every century (generated); 8 y (Earth) |
-| Share not immune at a later outbreak (research 10-35%) | 76-91% | 66-75% |
-| Long-run plague deaths per 1,000 a year (target about 2.5), by century on 1357 | 14.6, 7.2, 7.0, 6.4 (gen 5) | 7.8, 8.7, 8.1, 8.3 (gen 5); 8.2, 8.6, 8.0, 8.1 (gen 1); 7.4, 7.5 (Earth) |
-| Population ratio at 1737 to 1337, generated 5 | 0.33 | 0.23 |
+| Globe, provinces the pandemic struck in 30 years (seeds 1, 2) | 70 and about 13 | 12,717 and 12,793 of 15,917 (80%); the Americas not reached |
+| First wave, deaths as a share of the land's people (globe seeds 1, 2; Earth; generated 1, 5) | 0.1%; 31.7%; 39.9% (seed 5) | 39.0 and 38.8%; 38.5%; 44.5 and 43.9% |
+| First wave, town toll against country toll (globe seeds 1, 2) | | 53.6 against 40.9%; 54.4 against 40.9% (town 14% of the dead) |
+| First-wave outbreaks that struck a town and spared the country (under 2%) | | 21% and 24% (globe), 21% (Earth), 2% (generated) |
+| Overland hop speed, km/day median (research 1-4) | 2.2 (globe), 2.3 (Earth), 2.4 (gen 5) | 8.2 and 8.1 (globe), 8.1 (Earth), 7.3-7.5 (generated) |
+| Sea hop speed, km/day median (research 5-40) | 3.9-5.2 | 9.6, 9.0 (globe), 8.4 (Earth) |
+| Sweep, 1% to 90% of the people (research: 1347-53) | | 1.9 and 1.9 y (globe), 1.0 y (Earth) |
+| Arrival to the first Black Sea port; first Mediterranean port; Europe's provinces 10 / 50 / 90% struck (days, globe seeds 1, 2) | no port struck | 204, 276; 277, 355; 310 / 473 / 555 and 364 / 494 / 613 |
+| Return interval in a province, median (research 10-12 y in the 14th c., 30+ in the 17th) | 15 y (Earth), 24-27 y (generated 5) | 7 y (globe), 8 y (Earth), 9-12 y at every century (generated) |
+| Share not immune at a later outbreak (research 10-35%) | 72-91% | 66-75% |
+| Long-run plague deaths per 1,000 a year (target about 2.5), by century on 1357 | Earth 4.6, 4.3; gen 5 14.6, 7.2, 7.0, 6.4 | Earth 7.5, 7.3; gen 5 7.8, 8.7, 8.1, 8.3; gen 1 8.2, 8.6, 8.0, 8.1 |
+| Population at 1737 over 1337, generated 5 | 0.33 | 0.23 |
 
 **What improved.** The pandemic now crosses the globe: the roads and ships arrive at a town, which passes its own gate, where
 the whole province's refused. The first wave's toll is where the research has it (about 39% of the people, the town struck
