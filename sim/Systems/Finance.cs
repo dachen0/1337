@@ -312,6 +312,7 @@ public sealed partial class Simulation
     }
 
     double[] banksOutstanding = Array.Empty<double>();
+    int[] bankAt = Array.Empty<int>(), bankNext = Array.Empty<int>(); // banks by province, a chain in index order (scratch)
 
     /// <summary>
     /// <see cref="BankOutstanding"/> of every bank in <c>State.Finance.Banks</c>, by its index there, from one walk over
@@ -323,13 +324,33 @@ public sealed partial class Simulation
         var banks = State.Finance.Banks;
         if (banksOutstanding.Length != banks.Count) banksOutstanding = new double[banks.Count];
         Array.Clear(banksOutstanding);
+        // Each loan goes to the banks of its home province, found by the province instead of by trying every bank (on
+        // the globe, with the ledger on, a tenth of the run). Built and cleared here, so nothing is kept between calls.
+        int n = Map.Count;
+        if (bankAt.Length != n) { bankAt = new int[n]; Array.Fill(bankAt, -1); }
+        if (bankNext.Length < banks.Count) bankNext = new int[banks.Count];
+        bool indexed = true;
+        for (int bi = banks.Count - 1; bi >= 0; bi--)
+        {
+            int p = banks[bi].Province;
+            if ((uint)p >= (uint)n) { indexed = false; continue; }
+            bankNext[bi] = bankAt[p];
+            bankAt[p] = bi;
+        }
         foreach (var c in State.Countries)
             foreach (var l in c.Finance.Loans)
             {
                 if (l.Lender != LenderKind.Bankers) continue;
-                for (int bi = 0; bi < banks.Count; bi++)
-                    if (banks[bi].Province == l.Home) banksOutstanding[bi] += l.Principal;
+                if (indexed)
+                {
+                    if ((uint)l.Home < (uint)n)
+                        for (int bi = bankAt[l.Home]; bi >= 0; bi = bankNext[bi]) banksOutstanding[bi] += l.Principal;
+                }
+                else
+                    for (int bi = 0; bi < banks.Count; bi++)
+                        if (banks[bi].Province == l.Home) banksOutstanding[bi] += l.Principal;
             }
+        foreach (var b in banks) if ((uint)b.Province < (uint)n) bankAt[b.Province] = -1;
         return banksOutstanding;
     }
 
@@ -420,7 +441,7 @@ public sealed partial class Simulation
     /// <summary>What each lender would lend the crown now (<see cref="LendersOf"/>), at what rate and why.</summary>
     public List<CreditOffer> CreditOffers(int c, bool breakdowns = false)
     {
-        var list = new List<CreditOffer>();
+        var list = new List<CreditOffer>(State.Finance.Banks.Count + 2);
         double creditLimit = CreditLimit(c);
         double room = creditLimit - VoluntaryDebt(c);
         string? limit = room <= D.MinLoan ? $"The crown already owes {Breakdown.Num(VoluntaryDebt(c) / AnnualRevenue(c), 1)} years of revenue; its credit stops at {Breakdown.Num(creditLimit / AnnualRevenue(c), 1)}" : null;
