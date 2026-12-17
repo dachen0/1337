@@ -201,7 +201,7 @@
     "level": 2.0, "level_range": [1.5, 2.5], "days": 40, "days_range": [35, 50],
     "alpha": 0.3, "floor_output": 2.5, "ceiling": 2.0747, "seed": 0.25, "feed": 0, "fallow": 0.36,
     "draught_share": 0.35, "draught_hand": 4, "crop_days": 0.65, "weather": 1, "sowing_lag": 2,
-    "stock": 1.26, "increase": 0.15,
+    "stock": 0.8, "increase": 0.15,
     "season_min": 100, "season_full": 180, "rain_min": 300, "rain_full": 550, "fit_floor": 0.75,
     "sources": {
       "level": "Broadberry et al. 2010 T1, T2 [R]: wheat 8 bushels an acre net of seed, a third fallow, about 1.7 rations a hectare of arable net, 2.0 gross (P§1.1) [calc m]",
@@ -216,7 +216,7 @@
       "crop_days": "design §1.3: Clark's 20% rise in output a worker for a doubling of yields gives h ≈ 0.65 [calc from P§1.1]",
       "weather": "the harvest's swing (harvests design)", "sowing_lag": "[N l] harvest August, winter corn sown October",
       "fit": "[calc l] ramps from the design's 'where' (season 180 days or more, rain 500 mm or more); the catch-all rain-fed system",
-      "stock": "Broadberry et al. 2010 T9 [R]: 51 livestock units (horses, cattle, sheep at 0.1, pigs) a hundred acres of arable in 1300, 56–58 in 1400–50: 1.26 a hectare [calc m]",
+      "stock": "Broadberry et al. 2010 T9 [R]: 51 livestock units (horses, cattle, sheep at 0.1, pigs) a hundred acres of arable in 1300, 56–58 in 1400–50: 1.26 a hectare, about 1.24 a head. That counts every beast in the country; the herders' grass carries its own (grass_mixed's stock), so the arable's own (plough teams, the fold on the fallow, the cows on the commons) is about two-thirds of it, 0.8 [calc l]; the plausibility row prod.herd_per_head reads the two together",
       "increase": "[N l]: calves about 0.6 a cow and half the herd cows, less the deaths of a medieval herd; sheep and pigs more"
     }
   },

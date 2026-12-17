@@ -55,5 +55,9 @@
   // slaughter down to half the herd their land carries, the breeding core and the plough teams (Great Famine: draught
   // animals slaughtered and seed eaten, Jordan via Wikipedia [S]; the core is [N l]).
   "production_slaughter_rations": 0.4,
-  "production_herd_keep": 0.5
+  "production_herd_keep": 0.5,
+  // A year's grass short of the herd kills at most this share of it (the rest live thin, are moved or bought feed): the
+  // steppe's herd that "loses 40%" in a bad winter (steppe research §A1 [calc, unverified]); the murrain's 62% of 1319–20
+  // was disease, not feed (Slavin 2012 [S]), and is P5's.
+  "production_herd_loss_max": 0.4
 }
