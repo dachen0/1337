@@ -63,7 +63,7 @@ Consequences recorded here so they are not forgotten:
 | FR1 | research + design | Frontiers: lines, marches and open country; posts and their accounts (PLAN §5.13) → `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` | `agent/frontiers` | running |
 | A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | running |
 | LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | running |
-| FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | running |
+| FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
 | C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | running |
 | B2 | implement | Armies by source (resumed) | `agent/armies` | running |
@@ -190,6 +190,14 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **agent/finance-fix → realism: conflicts only in the pinned hashes** (both it and succession had retaken them;
+  resolved and retaken with `out/tools/golden.py`, which every later merge will need). 238/238 tests; start hashes
+  `A12125B9FFDD8AB9` fictional, `2D1E620AEF5AF824` earth; 12- and 15-year runs clean. A played realm after a year:
+  447 gold, +12 a month, no debt, 1,000 men (was 0 gold, −112, 945 debt, 17,000 men). `ai_long_war_years` removed as
+  a row-fitting rule. Left out of range as diagnoses: defaults 1.5–2.4 per realm-century, forced loans, army share;
+  causes: revenue ~2.5% of output with no war grant (assemblies), men on a standing wage all war and upkeep far too
+  low (armies), credit not secured on named revenues (state). Unverified source: `lender_forced` depth tied to the
+  1337 wool seizure. TopBar strings ("1 armies", manpower tooltip) left for the HUD agent, with helpers.
 - **agent/succession → realism (951541c): clean.** 230/230 tests; both worlds validate (start hashes `0CEAB8E9D41A7B3C`
   fictional, `CA47C90CBA0F8B3A` earth); earth 12 years with invariants clean. Contested successions, depositions, wars
   for the throne (a truce can suspend one), rising aims (throne, redress, independence at the edge) in place of the
