@@ -999,7 +999,9 @@ recorded in the generated prehistory (no monthly pass runs there), and prehistor
 
 **Cost** (earth, 10 years, `run --profile`, a loaded machine): 18.4–19.3 s off, 19.9–21.0 s on (+8%); the monthly pass
 0.53–0.58 s of it, the rest the birthday's learning. Save: 22.5 → 29.3 MB (+30%), compressed 4.66 → 5.84 MB (+25%),
-for 18 000 records (the dead keep theirs until pruned; their last 5 spells).
+for 18 000 records (the dead keep theirs until pruned; their last 5 spells). With ties and after wages merged
+(heavier load on the machine): 46.2 / 40.2 s off, 47.6 / 41.1 s on (+2–3%), the monthly pass 1.3 s; save 26.3 → 32.9 MB
+(+25%), compressed 6.13 → 7.30 MB (+19%). Hashes are the same under both .NET builds (5 years, persons and ties on).
 
 ### Stage 1: ties
 
