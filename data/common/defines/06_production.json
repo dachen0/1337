@@ -28,5 +28,32 @@
   // Short of seed at sowing, they sow from their stores and food above the same line.
   "production_seed_eaten_below": 0.875,
   // Tests only: the extension (design §14 P1): settlement's holdings as one dry-grain class, its customary days 1337's.
-  "production_settlement_extension": false
+  "production_settlement_extension": false,
+
+  // Stage P1b, what carries a household from one harvest to the next (P§1.11; design §14 P1b). Both act only with
+  // production_crops; a mod turns them off to measure P1 alone.
+  // Buffers: the stores by the evidence, the sowing chain with seed advanced as a claim, the herd and its slaughter.
+  "production_buffers": true,
+  // Grass as a land use of its own (the herders' food by the grass systems of common/farming), the choice between plough
+  // and grass by what a hectare returns, and settlement's abandonment reading the days worked against custom.
+  "production_pastoral": true,
+  // With pastoral on, the land food jobs whose hands herd: their days graze the province's grass by its grass system
+  // (common/farming kind "grass"), with the hands of the livestock goods jobs (settlement_pasture_goods with food).
+  "production_herding_jobs": ["Pastures"],
+  // The stores (Harvest.cs StoreCapacity, StoreSpoilage) with buffers on: room for 5% of a year's need without granaries
+  // (McCloskey & Nash 1984 [R]: carry-over "probably closer to 5 percent or less, except after a spectacularly good
+  // year"; on the Winchester manors "the usual case was no carryover at all"), and a tenth lost a year ("rotting of grain
+  // was probably not more than 10 percent per year", ibid.; Broadberry et al. 2010 T19 [R]: storage losses 10%).
+  "production_store_base": 0.05,
+  "production_store_spoilage": 0.1,
+  // Seed advanced at sowing from the place's stores and grain (the lord's barn, the tithe barn, the town) to farming
+  // households short of seed beyond their own grain above the famine line, recorded as owed in kind to the province's
+  // holder (else the crown). Wealth settles it; nothing here charges interest (P§1.11: Korea's hwangok 20% for six
+  // months [S], Qing granary loans repaid with a tenth [S], Briggs's village grain loans [S]).
+  // The herd (design §7; P5 replaces it): a beast slaughtered gives 0.4 rations (a medieval ox of about 300 kg live,
+  // half carcass, about 1,800 kcal a kg of carcass: 270,000 kcal, a ration 547,500 [calc l]); in famine households
+  // slaughter down to half the herd their land carries, the breeding core and the plough teams (Great Famine: draught
+  // animals slaughtered and seed eaten, Jordan via Wikipedia [S]; the core is [N l]).
+  "production_slaughter_rations": 0.4,
+  "production_herd_keep": 0.5
 }

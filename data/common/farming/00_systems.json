@@ -21,6 +21,11 @@
 // also has a rain-fed system (the first rain-fed match; dry_grain_northwest matches all), which irrigated land turns to
 // when its canals go untended.
 //
+// Kinds (stage P1b, design §14 P1b): "crop" systems farm a water class of the arable (above); "grass" systems the
+// province's grass (see grass_mixed below); "forage" is data only. stock: livestock units a hectare (a crop system's farm
+// beasts a hectare of its arable, with the fallow, stubble, meadow and common that go with it; a grass system's a hectare
+// grazed); increase: the herd's growth a year at most while below what its land carries (production_buffers).
+//
 // Confidence: [R] read, [S] second hand, [N] memory, [calc] derived, h/m/l high, medium, low. Values marked [N l] are
 // placeholders until the regional reading of P§9 is done (design §2): the structure does not depend on them.
 {
@@ -30,6 +35,7 @@
     "level": 4, "level_range": [3, 6], "days": 60, "days_range": [40, 90],
     "alpha": 0.35, "floor_output": 2.5, "ceiling": 2.5, "seed": 0.1, "feed": 0, "fallow": 0,
     "draught_share": 0.3, "draught_hand": 4, "crop_days": 0.6, "weather": 0.6, "flood": true, "sowing_lag": 6,
+    "stock": 0.5, "increase": 0.15,
     "season_min": 200, "season_full": 300, "rain_min": 0, "rain_full": 0, "fit_floor": 0.75,
     "sources": {
       "level": "design §2 [N l]: Egyptian basin wheat, barley and beans, a second crop where the season allows; no yield a feddan read (P§1.3)",
@@ -39,7 +45,9 @@
       "fallow": "design §2: silt renews the basins [S]", "draught_share": "design §2 [calc l]", "draught_hand": "design §2 [calc l]",
       "crop_days": "design §2 [calc l]", "weather": "design §2: the flood index (Harvest.cs FloodSource) at 0.6 of the swing [calc l]",
       "sowing_lag": "[N l] harvest April–May, sowing after the flood in October–November",
-      "fit": "[calc l] ramps from the design's 'where': a long season; rain is not needed (the river or the well waters it)"
+      "fit": "[calc l] ramps from the design's 'where': a long season; rain is not needed (the river or the well waters it)",
+      "stock": "[N l]: oxen and buffalo for the plough and the water-wheels; the flocks of the desert edge are the grass's",
+      "increase": "[N l] cattle and buffalo"
     }
   },
   "andean_potato_maize": {
@@ -48,6 +56,7 @@
     "level": 5, "level_range": [3, 8], "days": 100, "days_range": [60, 150],
     "alpha": 0.35, "floor_output": 2.5, "ceiling": 2.5, "seed": 0.1, "feed": 0, "fallow": 0.65,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 1.2, "sowing_lag": 5,
+    "stock": 0.3, "increase": 0.15,
     "season_min": 100, "season_full": 180, "rain_min": 400, "rain_full": 700, "fit_floor": 0.6,
     "sources": {
       "level": "design §2: potato 3–4 times the food a hectare of wheat with fallow (land_and_settlement.md) [calc l]",
@@ -56,7 +65,9 @@
       "feed": "[calc] 0: no draught animals", "fallow": "design §2: sectoral fallow 0.5–0.8 [N l]",
       "draught_share": "design §2: no plough [N]", "draught_hand": "design §2", "crop_days": "design §2 [calc l]",
       "weather": "design §2: frost, 1.2 [N l]", "sowing_lag": "[N l] harvest May, planting September–October",
-      "fit": "[calc l] ramps from the design's 'where' (Andes above 2,500 m)"
+      "fit": "[calc l] ramps from the design's 'where' (Andes above 2,500 m)",
+      "stock": "[N l]: llamas and alpacas kept by the farming households; the herds of the puna are the grass's",
+      "increase": "[N l]"
     }
   },
   "maize_beans": {
@@ -65,6 +76,7 @@
     "level": 3, "level_range": [2, 4.5], "days": 70, "days_range": [50, 100],
     "alpha": 0.35, "floor_output": 2.5, "ceiling": 2.5, "seed": 0.01, "feed": 0, "fallow": 0.5,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 1, "sowing_lag": 7,
+    "stock": 0.0, "increase": 0.15,
     "season_min": 120, "season_full": 200, "rain_min": 400, "rain_full": 700, "fit_floor": 0.67,
     "sources": {
       "level": "design §2: Sanders, Parsons & Santley via the Santa María Asunción codex test [S]; Offner 1980 [S]; maize about twice wheat's food a hectare [calc]",
@@ -72,7 +84,9 @@
       "ceiling": "design §2 [calc l]", "seed": "P§1.7: maize 1:100 or more [N]", "feed": "[calc] 0: no draught animals",
       "fallow": "design §2 [N l]", "draught_share": "design §2: no plough [N]", "draught_hand": "design §2",
       "crop_days": "design §2 [calc l]", "weather": "design §2 [N l]", "sowing_lag": "[N l] harvest October, sowing April–May with the rains",
-      "fit": "[calc l] ramps from the design's 'where' (the maize zone of the Americas)"
+      "fit": "[calc l] ramps from the design's 'where' (the maize zone of the Americas)",
+      "stock": "[N h]: no large livestock in the Americas in 1337 (turkeys and dogs)",
+      "increase": "[N] not used: no herd"
     }
   },
   "wet_rice_one_crop": {
@@ -81,23 +95,27 @@
       { "climates": ["tropical", "savanna", "subtropical"], "rain_min": 1000, "season_min": 240, "river_min": 2 },
       { "climates": ["tropical", "savanna", "subtropical"], "rain_min": 1200, "season_min": 240, "summer_rain_min": 0.65 }
     ],
-    "level": 9, "level_range": [6, 12], "days": 160, "days_range": [130, 200],
+    "level": 9, "level_range": [6, 12], "days": 185, "days_range": [130, 220],
     "alpha": 0.45, "floor_output": 2.5, "ceiling": 3, "seed": 0.05, "feed": 0, "fallow": 0,
     "draught_share": 0.2, "draught_hand": 3, "crop_days": 0.5, "weather": 0.8, "sowing_lag": 7,
+    "stock": 0.6, "increase": 0.15,
     "season_min": 180, "season_full": 240, "rain_min": 900, "rain_full": 1300, "river_waters": true, "fit_floor": 0.67,
     "sources": {
       "level": "Buck's survey via Wang, Guo & Deng 2023 [R]: 2,490 kg a hectare in the rice zone, about 8–11 rations (P§1.4) [calc m]",
-      "days": "Huang [S]: about 10 days a mu of wet rice, about 160 a hectare a crop (P§1.4) [calc m]",
+      "days": "Huang [S]: about 10 days a mu of the crop's field work, 150–160 a hectare (P§1.4); Allen 2009 [S]: output a hectare about 9 times England's and a day about 0.9 of England's, so on this level against north-west dry grain's (2.0 at 40 days) a crop of rice takes (9 / 2.0) / 0.9 × 40 = 200 days a hectare with the nursery, the water and the threshing; 185 between the two (P§1.4) [calc m]",
       "alpha": "P§1.9: Buck's farms, output a farm almost in proportion to labourers; 0.4–0.5 recommended [calc l]",
       "floor_output": "design §14 P1 (as all systems)", "ceiling": "P§1.9: two to three times the customary days [calc l]",
       "seed": "P§1.10: transplanted seed 1:20–1:50 [N]", "feed": "[calc] 0: buffalo graze", "fallow": "design §2: none",
       "draught_share": "design §2 [calc l]", "draught_hand": "design §2 [calc l]", "crop_days": "design §2 [calc l]",
       "weather": "design §2: 0.8, water held in the paddy [calc l]", "sowing_lag": "[N l] harvest October, transplanting May",
-      "fit": "[calc l] ramps from the design's 'where': season of 240 days or more, rain 1,000 mm or a river"
+      "fit": "[calc l] ramps from the design's 'where': season of 240 days or more, rain 1,000 mm or a river",
+      "stock": "Buck via Wang, Guo & Deng 2023 [R]: draught animals 0.45–0.73 a hectare of farm (P§1.4), a buffalo or ox about one unit [calc m]",
+      "increase": "[N l] cattle and buffalo"
     }
   },
   "hoe_millet_sorghum": {
     "name": "Hoe millet and sorghum", "water": "rain_fed", "order": 15,
+    "stock": 0.3, "increase": 0.25,
     "where": [ { "climates": ["savanna"] }, { "climates": ["steppe"], "summer_rain_min": 0.7, "season_min": 300 } ],
     "level": 1.5, "level_range": [1, 2.5], "days": 50, "days_range": [30, 90],
     "alpha": 0.25, "floor_output": 2.5, "ceiling": 2, "seed": 0.05, "feed": 0, "fallow": 0.5,
@@ -110,7 +128,9 @@
       "fallow": "design §2 [N l]", "draught_share": "design §2: hoe [N]", "draught_hand": "design §2",
       "crop_days": "design §2 [calc l]", "weather": "design §2: erratic summer rain, 1.3 [N l]",
       "sowing_lag": "[N l] harvest October, sowing June with the rains",
-      "fit": "[calc l] ramps from the design's 'where' (tropical savanna and the Sahel; the summer-rain steppe)"
+      "fit": "[calc l] ramps from the design's 'where' (tropical savanna and the Sahel; the summer-rain steppe)",
+      "stock": "[N l]: the farmers' goats, sheep and a few cattle; the cattle of the herders (Fulani) are the grass's",
+      "increase": "[N l] goats and sheep breed faster"
     }
   },
   "dry_grain_mediterranean": {
@@ -119,6 +139,7 @@
     "level": 1.4, "level_range": [1.0, 1.8], "days": 30, "days_range": [25, 40],
     "alpha": 0.25, "floor_output": 2.5, "ceiling": 1.8, "seed": 0.2, "feed": 0, "fallow": 0.5,
     "draught_share": 0.3, "draught_hand": 4, "crop_days": 0.6, "weather": 1.2, "sowing_lag": 5,
+    "stock": 0.5, "increase": 0.2,
     "season_min": 150, "season_full": 240, "rain_min": 200, "rain_full": 400, "fit_floor": 0.71,
     "sources": {
       "level": "design §2: Munro [R]; Slicher van Bath's yield ratio 6–7 [N] (P§1.2)",
@@ -128,7 +149,9 @@
       "fallow": "P§1.2: two-field rotation, half fallow (Munro [R])", "draught_share": "design §2 [calc l]",
       "draught_hand": "design §2 [calc l]", "crop_days": "design §2 [calc l]", "weather": "design §2: 1.2 [calc l]",
       "sowing_lag": "[N l] harvest June, sowing November with the autumn rains",
-      "fit": "[calc l] ramps from the design's 'where' (summer-dry climate); desert land without water falls to the floor"
+      "fit": "[calc l] ramps from the design's 'where' (summer-dry climate); desert land without water falls to the floor",
+      "stock": "[N l]: the ard's ox pair and the sheep folded on the fallow; transhumant flocks are the grass's",
+      "increase": "[N l] sheep and oxen"
     }
   },
   "shifting_cultivation": {
@@ -137,6 +160,7 @@
     "level": 0.5, "level_range": [0.3, 0.8], "days": 15, "days_range": [10, 20],
     "alpha": 0.15, "floor_output": 2.5, "ceiling": 1.5, "seed": 0.05, "feed": 0, "fallow": 0.87,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 1, "sowing_lag": 6,
+    "stock": 0.05, "increase": 0.3,
     "season_min": 300, "season_full": 360, "rain_min": 1000, "rain_full": 1600, "fit_floor": 0.6,
     "sources": {
       "level": "design §2: a hectare in the cycle, 4–6 a cropped hectare [N l]",
@@ -145,7 +169,9 @@
       "ceiling": "design §2 [calc l]", "seed": "design §2 [N l]", "feed": "[calc] 0: no draught animals",
       "fallow": "P§1.6: 8.8 years of fallow to a year's crop [S]", "draught_share": "design §2: none", "draught_hand": "design §2",
       "crop_days": "design §2 [calc l]", "weather": "design §2 [N l]", "sowing_lag": "[N l] burning and sowing before the rains",
-      "fit": "[calc l] ramps from the design's 'where' (tropical forest)"
+      "fit": "[calc l] ramps from the design's 'where' (tropical forest)",
+      "stock": "[N l]: pigs and fowl about the swidden village",
+      "increase": "[N l] pigs"
     }
   },
   "dry_grain_continental": {
@@ -154,6 +180,7 @@
     "level": 1.2, "level_range": [0.8, 1.6], "days": 25, "days_range": [20, 35],
     "alpha": 0.25, "floor_output": 2.5, "ceiling": 1.8, "seed": 0.3, "feed": 0, "fallow": 0.4,
     "draught_share": 0.35, "draught_hand": 4, "crop_days": 0.6, "weather": 1.2, "sowing_lag": 1,
+    "stock": 1.0, "increase": 0.15,
     "season_min": 90, "season_full": 160, "rain_min": 250, "rain_full": 450, "fit_floor": 0.67,
     "sources": {
       "level": "design §2: Slicher van Bath's ratio about 4 in eastern Europe [N] (P§1.1) [calc l]",
@@ -163,7 +190,9 @@
       "fallow": "design §2: 0.33–0.5 [N]", "draught_share": "design §2 [calc l]", "draught_hand": "design §2 [calc l]",
       "crop_days": "design §2 [calc l]", "weather": "design §2: short seasons, 1.2 [calc l]",
       "sowing_lag": "[N l] harvest August, winter rye sown in September",
-      "fit": "[calc l] ramps from the design's 'where' (short season, cold winter)"
+      "fit": "[calc l] ramps from the design's 'where' (short season, cold winter)",
+      "stock": "[N l]: below north-west Europe's (Broadberry's 1.26) for longer fallows grazed in common [calc l]",
+      "increase": "[N l] as north-west Europe"
     }
   },
   "dry_grain_northwest": {
@@ -172,6 +201,7 @@
     "level": 2.0, "level_range": [1.5, 2.5], "days": 40, "days_range": [35, 50],
     "alpha": 0.3, "floor_output": 2.5, "ceiling": 2.0747, "seed": 0.25, "feed": 0, "fallow": 0.36,
     "draught_share": 0.35, "draught_hand": 4, "crop_days": 0.65, "weather": 1, "sowing_lag": 2,
+    "stock": 1.26, "increase": 0.15,
     "season_min": 100, "season_full": 180, "rain_min": 300, "rain_full": 550, "fit_floor": 0.75,
     "sources": {
       "level": "Broadberry et al. 2010 T1, T2 [R]: wheat 8 bushels an acre net of seed, a third fallow, about 1.7 rations a hectare of arable net, 2.0 gross (P§1.1) [calc m]",
@@ -185,7 +215,9 @@
       "draught_share": "design §1.3 [calc l]", "draught_hand": "design §1.3: a task by hand takes 3–6 times the days [calc l]",
       "crop_days": "design §1.3: Clark's 20% rise in output a worker for a doubling of yields gives h ≈ 0.65 [calc from P§1.1]",
       "weather": "the harvest's swing (harvests design)", "sowing_lag": "[N l] harvest August, winter corn sown October",
-      "fit": "[calc l] ramps from the design's 'where' (season 180 days or more, rain 500 mm or more); the catch-all rain-fed system"
+      "fit": "[calc l] ramps from the design's 'where' (season 180 days or more, rain 500 mm or more); the catch-all rain-fed system",
+      "stock": "Broadberry et al. 2010 T9 [R]: 51 livestock units (horses, cattle, sheep at 0.1, pigs) a hundred acres of arable in 1300, 56–58 in 1400–50: 1.26 a hectare [calc m]",
+      "increase": "[N l]: calves about 0.6 a cow and half the herd cows, less the deaths of a medieval herd; sheep and pigs more"
     }
   },
   "wet_rice_double": {
@@ -193,6 +225,7 @@
     "level": 18, "level_range": [12, 25], "days": 280, "days_range": [250, 330],
     "alpha": 0.45, "floor_output": 2.5, "ceiling": 3, "seed": 0.05, "feed": 0, "fallow": 0,
     "draught_share": 0.2, "draught_hand": 3, "crop_days": 0.5, "weather": 0.8, "sowing_lag": 3,
+    "stock": 0.6, "increase": 0.15,
     "season_min": 270, "season_full": 330, "rain_min": 1000, "rain_full": 1500, "river_waters": true, "fit_floor": 0.67,
     "sources": {
       "level": "Li & van Zanden 2012 [R]: 3 shi a mu in normal years; Buck's double crop 3,680 kg a hectare [R] (P§1.4) [calc m]",
@@ -201,7 +234,9 @@
       "feed": "[calc] 0: buffalo graze", "fallow": "design §2: none", "draught_share": "as one crop [calc l]",
       "draught_hand": "as one crop [calc l]", "crop_days": "design §2 [calc l]", "weather": "as one crop [calc l]",
       "sowing_lag": "[N l] the second crop follows within months",
-      "fit": "[calc l] ramps: a season of 300 days and water; only from a world's farming map until works (P3) build the water"
+      "fit": "[calc l] ramps: a season of 300 days and water; only from a world's farming map until works (P3) build the water",
+      "stock": "as one crop: Buck's draught animals 0.45–0.73 a hectare [R] (P§1.4) [calc m]",
+      "increase": "[N l] as one crop"
     }
   },
   "chinampa": {
@@ -209,6 +244,7 @@
     "level": 12, "level_range": [8, 20], "days": 300, "days_range": [200, 400],
     "alpha": 0.45, "floor_output": 2.5, "ceiling": 3, "seed": 0.01, "feed": 0, "fallow": 0,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 0.6, "sowing_lag": 2,
+    "stock": 0.0, "increase": 0.15,
     "season_min": 200, "season_full": 300, "rain_min": 0, "rain_full": 0, "fit_floor": 0.67,
     "sources": {
       "level": "design §2: several harvests a year (multi-harvest claims [S]; Robertson 1983 [S]) [N l]",
@@ -216,7 +252,9 @@
       "ceiling": "design §2 [calc l]", "seed": "as maize [N]", "feed": "[calc] 0: no draught animals",
       "fallow": "design §2: none", "draught_share": "design §2: none", "draught_hand": "design §2",
       "crop_days": "design §2 [calc l]", "weather": "design §2: the lake waters it, 0.6 [N l]", "sowing_lag": "[N l] seedbeds through the year",
-      "fit": "[calc l] the Basin of Mexico's lake margins; only from a world's farming map (works, P3)"
+      "fit": "[calc l] the Basin of Mexico's lake margins; only from a world's farming map (works, P3)",
+      "stock": "[N h]: no large livestock in the Americas in 1337",
+      "increase": "[N] not used: no herd"
     }
   },
   "root_and_banana": {
@@ -224,6 +262,7 @@
     "level": 5, "level_range": [3, 8], "days": 80, "days_range": [50, 120],
     "alpha": 0.3, "floor_output": 2.5, "ceiling": 2, "seed": 0.1, "feed": 0, "fallow": 0.65,
     "draught_share": 0, "draught_hand": 1, "crop_days": 0.5, "weather": 0.7, "sowing_lag": 3,
+    "stock": 0.1, "increase": 0.3,
     "season_min": 300, "season_full": 360, "rain_min": 1000, "rain_full": 1500, "fit_floor": 0.6,
     "sources": {
       "level": "design §2 [N l]", "days": "design §2 [N]", "alpha": "design §2 [calc l]",
@@ -231,7 +270,99 @@
       "feed": "[calc] 0: no draught animals", "fallow": "design §2 [N l]", "draught_share": "design §2: none",
       "draught_hand": "design §2", "crop_days": "design §2 [calc l]", "weather": "design §2: stores in the ground, 0.7 [N l]",
       "sowing_lag": "[N l] cuttings planted with the rains",
-      "fit": "[calc l] humid tropics; from a world's farming map (the tropical forest default is shifting cultivation)"
+      "fit": "[calc l] humid tropics; from a world's farming map (the tropical forest default is shifting cultivation)",
+      "stock": "[N l]: pigs and goats of the gardens",
+      "increase": "[N l] pigs and goats"
+    }
+  },
+
+  // ---- Stage P1b (production_buffers, production_pastoral; P§1.11–1.12). Crop systems the first reading left out.
+  "dry_millet_monsoon": {
+    "name": "Dry millet and sorghum, Deccan", "water": "rain_fed", "order": 12,
+    "where": [ { "climates": ["savanna", "steppe", "subtropical", "tropical"], "rain_min": 300, "rain_max": 1100, "lat_abs_max": 26, "lon_min": 68, "lon_max": 92 } ],
+    "level": 2.0, "level_range": [1.2, 3.0], "days": 40, "days_range": [25, 60],
+    "alpha": 0.25, "floor_output": 2.5, "ceiling": 2, "seed": 0.03, "feed": 0, "fallow": 0.2,
+    "draught_share": 0.3, "draught_hand": 4, "crop_days": 0.5, "weather": 1.4, "sowing_lag": 8,
+    "stock": 0.6, "increase": 0.15,
+    "season_min": 200, "season_full": 300, "rain_min": 300, "rain_full": 700, "fit_floor": 0.6,
+    "sources": {
+      "level": "PLACEHOLDER [N l]: jowar and bajra with a pulse sown in the rows, ploughed by bullocks and cropped most years on the black soils; 400–700 kg a cropped hectare at about 160 kg a ration (P§1.12); the Ain-i Akbari's crop schedules by bigha (Moosvi, Habib [S, not read]) are the reading to do",
+      "days": "PLACEHOLDER [N l]: bullock ploughing and hoeing between the rows", "alpha": "[calc l] as the other dry grains",
+      "floor_output": "design §14 P1 (as all systems)", "ceiling": "[calc l] as hoe millet",
+      "seed": "PLACEHOLDER [N l]: millet and sorghum sown thin, 5–10 kg a hectare against 400–700 harvested",
+      "feed": "[calc] 0 until draught stocks (P5)", "fallow": "PLACEHOLDER [N l]: most black-soil land cropped each year, the lighter soils rested",
+      "draught_share": "[calc l] as Mediterranean dry grain", "draught_hand": "[calc l]", "crop_days": "[calc l]",
+      "weather": "PLACEHOLDER [N l]: the monsoon's failures (the Durga Devi famine of 1396–1407 [N]), more than the harvests' usual swing",
+      "sowing_lag": "[N l] kharif harvest October–November, sowing with the rains in June–July",
+      "fit": "[calc l] the Deccan and Gujarat: monsoon rain under 1,100 mm (wetter land is wet rice's), fit floor at level_range[0] / level",
+      "stock": "PLACEHOLDER [N l]: a pair of bullocks to a few hectares", "increase": "[N l] as north-west Europe"
+    }
+  },
+
+  // Grass (kind "grass"): the province's grass, grazed by its herders (Pastures jobs and the herding of livestock;
+  // design §14 P1b). level = rations of meat and dairy a hectare of grass grazed at customary days, normal year; days =
+  // herding, milking and shearing a hectare; the same curve as the crops (below the floor more grass lies ungrazed).
+  // stock = livestock units a hectare grazed at full fit; increase = the herd's growth a year at most; goods = what a
+  // livestock unit gives besides food, in kg of wool or head of horses a year (stage P5 puts them on the markets). The
+  // first grass system whose "where" matches is the province's; grass_mixed matches all.
+  "pastoral_nomad": {
+    "name": "Pastoral nomads (steppe and desert)", "kind": "grass", "order": 10,
+    "where": [ { "climates": ["steppe", "desert"] }, { "rain_max": 300 } ],
+    "level": 0.0125, "level_range": [0.005, 0.03], "days": 1.5, "days_range": [0.8, 3],
+    "alpha": 0.2, "floor_output": 2.5, "ceiling": 2, "seed": 0, "feed": 0, "fallow": 0,
+    "draught_share": 0, "draught_hand": 1, "crop_days": 0, "weather": 1.5, "sowing_lag": 0,
+    "stock": 0.025, "increase": 0.25, "goods": { "wool": 3, "horses": 0.03 },
+    "season_min": 60, "season_full": 120, "rain_min": 100, "rain_full": 300, "fit_floor": 0.3,
+    "sources": {
+      "level": "steppe research (docs/research, herding) [S]: about 15 sheep units a person, a sheep unit a tenth to a seventh of a livestock unit, so about 2 units feed a person a year in milk and meat (0.5 rations a unit); at 0.025 units a hectare, 0.0125 rations a hectare [calc l]",
+      "days": "[calc l]: a household of two or three workers herds about 100 sheep units (12 units) over some 500 hectares the year round, 750 days: 1.5 a hectare",
+      "alpha": "[N l]: more herding adds little on open range", "floor_output": "design §14 P1 (as all systems)", "ceiling": "[calc l]",
+      "seed": "[calc] none: grass", "feed": "[calc] none", "fallow": "[calc] none", "draught_share": "[calc] none", "draught_hand": "[calc]",
+      "crop_days": "[calc] none", "weather": "PLACEHOLDER [N l]: drought and the dzud's winter losses swing the steppe's herds more than a harvest",
+      "sowing_lag": "[calc] none",
+      "fit": "[calc l] steppe and desert climates or under 300 mm of rain; the floor at 0.3: desert pasture carries a sixth of steppe's (18, 8 and 3 sheep units a km² on steppe, mountain and desert [S])",
+      "stock": "steppe research [S]: 18 sheep units a km² on the steppe, 3 in desert: 0.02–0.03 livestock units a hectare at full fit [calc l]",
+      "increase": "steppe research [calc, unverified]: herds grow about 0.3 a year net in good years; 0.25",
+      "goods": "PLACEHOLDER [N l]: a sheep's fleece about 1 kg, a tenth of a unit; horses bred for sale on the steppe's edge"
+    }
+  },
+  "grass_mixed": {
+    "name": "Grass, mixed husbandry", "kind": "grass", "order": 100,
+    "where": [],
+    "level": 0.15, "level_range": [0.04, 0.5], "days": 8, "days_range": [2, 30],
+    "alpha": 0.3, "floor_output": 2.5, "ceiling": 2, "seed": 0, "feed": 0, "fallow": 0,
+    "draught_share": 0, "draught_hand": 1, "crop_days": 0, "weather": 0.5, "sowing_lag": 0,
+    "stock": 0.4, "increase": 0.15, "goods": { "wool": 4 },
+    "season_min": 60, "season_full": 150, "rain_min": 200, "rain_full": 500, "fit_floor": 0.3,
+    "sources": {
+      "level": "[calc l] (P§1.12): a flock of 350 sheep on 140 ha of down kept by one shepherd gives about 6 rations of mutton and ewe's milk a year (0.04 a hectare); a cow on 1.5 ha gives 550 litres of milk and some beef, about 0.75 rations (0.5 a hectare); a mixed grass 0.15",
+      "days": "[calc l] (P§1.12): the shepherd's 300 days on 140 ha, 2 a hectare; a cow's milking and care about 45 days, 30 a hectare; mixed 8 — both near 0.02 rations a day, as a crop day at the margin",
+      "alpha": "[calc l] as north-west dry grain", "floor_output": "design §14 P1 (as all systems)", "ceiling": "[calc l]",
+      "seed": "[calc] none: grass", "feed": "[calc] none (hay is the grass's own)", "fallow": "[calc] none", "draught_share": "[calc] none",
+      "draught_hand": "[calc]", "crop_days": "[calc] none",
+      "weather": "the livestock good's 0.5 (common/goods): beasts follow the year half as much as grain [calc]",
+      "sowing_lag": "[calc] none",
+      "fit": "[calc l] a season of 60 days and 200 mm of rain carry some grass; full at 150 days and 500 mm",
+      "stock": "PLACEHOLDER [N l]: about a sheep an acre on the downs (0.25 units a hectare), 0.7 on good cattle pasture; mixed 0.4",
+      "increase": "[N l] as north-west Europe's farm herd",
+      "goods": "PLACEHOLDER [N l]: half the units sheep, ten a unit, at 0.7 kg a fleece (England's 30–40,000 sacks of wool a year c. 1300 [N] from some 15 M sheep)"
+    }
+  },
+
+  // Foragers (kind "forage"): data only until stage P6 builds the other lines of land food (hunting, fishing, gathering).
+  "forager": {
+    "name": "Foragers (hunting, fishing, gathering)", "kind": "forage", "order": 200, "override_only": true,
+    "level": 0.002, "level_range": [0.0005, 0.02], "days": 0.1, "days_range": [0.02, 0.5],
+    "alpha": 0.2, "floor_output": 2.5, "ceiling": 2, "seed": 0, "feed": 0, "fallow": 0,
+    "draught_share": 0, "draught_hand": 1, "crop_days": 0, "weather": 1, "sowing_lag": 0,
+    "stock": 0, "increase": 0,
+    "season_min": 0, "season_full": 60, "rain_min": 0, "rain_full": 200, "fit_floor": 0.3,
+    "sources": {
+      "level": "PLACEHOLDER [N l]: foragers at 0.05–2 people a km² (rich coasts and rivers the most), a ration a person: 0.0005–0.02 rations a hectare",
+      "days": "PLACEHOLDER [N l]", "alpha": "[N l]", "floor_output": "design §14 P1 (as all systems)", "ceiling": "[N l]",
+      "seed": "[calc] none", "feed": "[calc] none", "fallow": "[calc] none", "draught_share": "[calc] none", "draught_hand": "[calc]",
+      "crop_days": "[calc] none", "weather": "[N l]", "sowing_lag": "[calc] none", "fit": "[N l]",
+      "stock": "[calc] none: dogs and, in the north, reindeer (a herding system of its own, not built)", "increase": "[calc] none"
     }
   }
 }
