@@ -81,3 +81,368 @@ Six seeds, 70 years each (`run --years 70 --seed N --disease --profile`), with t
   `docs/research/demography_and_succession.md`).
 - B. Tuchman, *A Distant Mirror*, 1978, via Christian History Institute (second-hand).
 - World Health Organization, plague fact sheet (case fatality; from memory, not re-checked).
+
+---
+
+# Round two: recurrence, place, return and retreat (1350–1740)
+
+Research for disease round two (PLAN.md §5.4, `docs/reviews/population_diagnosis.md`). Round one above covers the
+first sweep: speed, seasonality, the 1347–53 toll. This part answers the four questions the population account put
+to the disease system — who is at risk at a recurrence, what sets its toll, where the disease comes back from, and
+why it left the west — plus the crises that followed it. The brief for this round is demographic and historical, not
+microbiological: no aetiology and no genetics beyond what a rate depends on.
+
+**How each number is sourced.** **[S]** read in this session in the source named. **[S2]** read in this session in
+a second source that reports it (the original not read). **[U]** from memory or a search summary, not checked in a
+source. **[C]** my arithmetic from S or S2 numbers. Confidence h / m / l.
+
+**What the model may not take a side on.** Three live disputes run through all of this: whether historical plague
+was *Yersinia pestis* in the modern sense (Cohn and Alfani write as if it may not have been; ancient-DNA work since
+2011 is generally taken to have settled that it was, **[U]**); whether survivors were spared by acquired immunity or
+whether the pattern is selection plus exposure (Alfani 2011 raises both and declines to choose, **[S]**); and
+whether the disease persisted in European rodents or was reimported from Asia (§c). Every rule below is written at
+the population level — *who dies, how many, how often, where from* — so that it is the same whichever way each
+dispute falls. Where a rule would differ, it is said so and the model stays on the common ground.
+
+## a. Who died at a recurrence: the cohort, not the age
+
+**The age pattern of the second and later waves.** Chronicles across Europe called the plagues from 1361 onwards
+"plagues of children" **[S2** Cohn 2008, from chronicles**]**. The two quantitative series:
+
+| place and wave | share of plague deaths that were children | source | tag |
+|---|---|---|---|
+| Pisa, 3rd plague 1374 | 80% aged twelve or under — "precisely the number of years since the last plague had hit Pisa" | Ranieri Sardo's chronicle, via Cohn | S2, m |
+| Siena, 2nd plague 1363 | about a third | San Domenico necrology, via Cohn | S2, m |
+| Siena, 3rd plague 1374 | over half (136 of 233) | same | S2, m |
+| Siena, 4th plague 1383 | 88% (230 of 260) | same | S2, m |
+| Siena, 1390 and 1400 (lesser plagues) | 44% (67 of 151) and 34% (62 of 182) | same; Cohn warns the fall may be a change in the clerks' wording | S2, l |
+
+Avignon's four waves, from the pope's own doctor Raymundus Chalmelli de Vinario writing in 1382: 1348 two-thirds
+fell ill and almost all died; 1361 half fell ill and very few survived; 1371 a tenth fell ill and many survived;
+1382 a twentieth fell ill and almost all of those survived **[S2** Cohn 2008 via Zinsser**]**, m. Read as morbidity,
+that is a fall in the share *at risk* (⅔ → ½ → 1/10 → 1/20) much faster than any fall in lethality.
+
+**Were survivors spared?** Nobody can show immunity directly from the records, and the three candidate causes are
+not separable in them:
+- *Acquired immunity.* Contemporaries believed in it and acted on it: sixteenth-century health boards hired the
+  old to attend the shut-up sick and the lazaretti "because of their immunity to this disease" **[S2** Cohn 2008,
+  from plague tracts**]**, m. The elderly were rarely victims at Nonantola 1630 and in the Milanese necrologies
+  **[S2** Cohn, citing Alfani and Cohn**]**, m. No place was reinfected two years running during the whole first
+  sweep of 1347–53, even across the Rome jubilee of 1350 **[S2** Cohn via Scott and Duncan**]**, l–m.
+- *Selection.* The waves killed the frail, so the survivors' children faced the same risk their parents had not.
+  Alfani 2011 holds both open and leans on selection where immunity would have to last 25 years **[S]**, m.
+- *Exposure and age structure.* Plague was a disease of the household and of the poor; children of the poor were
+  the most exposed, and a post-plague population is young.
+
+**The cohort rule, and how far the evidence carries it.** The two bodies of evidence look contradictory and are
+not. Where the interval between local waves was about a decade (Italy and England in the later fourteenth century),
+deaths fell overwhelmingly on children, and at Pisa the cut-off was the interval itself. Where the interval was a
+generation or more (Italy in the seventeenth century, 25 years between the 1630 and 1656 waves; Genoa and Naples
+1656 after 120 years), the age pattern is **not** child-weighted: parish excess-mortality studies put the worst risk
+at ages 11–20 then 21–30, Marseille 1720–22 shows risk rising with age, and Nonantola 1630 peaks at 40–60
+**[S2** Alfani and Murphy 2017**]**, m. A rule that the people at risk are *those added to a place since its last
+outbreak* predicts both: at a twelve-year interval they are the under-twelves; at a seventy-year interval they are
+almost everybody. The age pyramid adds nothing the interval does not already carry, which is why this design does
+not build one.
+
+**Newcomers are the other half of the pool, and the larger half in a town.** In Milan's plague of 1523, recent
+immigrants from the countryside were at least two-thirds of all plague deaths **[S2** Alfani 2011 citing Alfani and
+Cohn**]**, m. Alfani's summary of the sixteenth-century pattern is the mechanism in one sentence: the spared rural
+population filled the gaps the last epidemic opened in the cities, "only to become the favourite victims of plague
+at the time of the next epidemic" **[S]**, m.
+
+**Share of deaths falling on the cohort.** The only direct measurement is Pisa's 80% at a twelve-year interval
+**[S2]**, with Siena's 50–88% at eleven- and twenty-year intervals **[S2]** and Milan's two-thirds-plus on
+newcomers at a twenty-year interval **[S2]**. Taken together: **at an interval of 10–20 years, 65–90% of a later
+outbreak's deaths fell on people born or arrived since the last one**, m.
+
+**The elite.** Round one's class multipliers stand and this round changes nothing about them (the brief leaves
+character deaths alone). The supporting figures: the Black Death was a "universal killer", but from the fifteenth
+century plague struck mostly the poor — "the poor's plague" **[S** Dyer 1978**]**; in London in 1665 most aldermen
+and suburban justices stayed at their posts and none died **[S2** Dyer via Bell**]**, m. Against that, 17% of
+Venice's Great Council died in the seventeenth century, and 40% of Genoa's Great and Low Councils in 1656–57
+**[S2** Alfani and Murphy**]**, m — so the elite's advantage is real but not large where pervasiveness is high.
+
+## b. What set the toll of a later outbreak
+
+**Size of place and how often it was struck.** The general rule for the early modern period is Dyer's: "as a
+general rule, the larger the city, the more often it was infected" **[S]**, h.
+
+| place | major epidemics | period | interval | source | tag |
+|---|---|---|---|---|---|
+| London | 9 | 1500–1667 | ≈ 18 y mean; 29 y before 1665 | Dyer 1978 | S, h |
+| Norwich and the main provincial cities | about 6 (Norwich 1578–79, 1583, 1591, 1603, 1625–26, 1665–66) | 1500–1667 | ≈ 17 y, clustered | Dyer | S, h |
+| smaller English towns (Chester, Lichfield, Leicester) | 2 on average | 1500–1667 | ≈ 50–80 y | Dyer | S, h |
+| Maidstone | plague deaths in 24 of 106 years, at most 6 serious | 1562–1667 | — | Dyer via Russell | S2, m |
+| Amsterdam | 6 (1602, 1617, 1623–25, 1635–37, 1654–55, 1663–64) | 1600–1700 | ≈ 12 y | Alfani 2011 via Duncan and Scott | S2, m |
+| Milan | 6 | 1452–1523 | ≈ 14 y | Alfani and Murphy | S2, m |
+| York | — | — | over 40 y before 1604 | Dyer | S, m |
+| major Italian cities, 17th c. | — | — | absences of 120 years or more (Genoa, Naples before 1656) | Cohn 2008 | S, m |
+| Venice | 22 outbreaks 1361–1528; last two 1575–77 and 1630 | — | shortening then lengthening | long_run_population.md f (P) | P, m |
+| Istanbul and the Ottoman lands | plague somewhere almost every year 1500–1850; Constantinople 64 plague years in the 18th c. | — | — | long_run_population.md f (P) | P, m |
+
+**Cohn's summary of the whole trend, which is the shape the simulation must reproduce**: cycles lengthened "from a
+hit about every ten years for any locale during the latter half of the fourteenth century to absences of 120 years
+or more for major cities at least in Italy by the seventeenth century" **[S]**, m.
+
+**Long absences make the next wave worse.** Dyer, on the English towns that escaped for decades: "Such long
+remissions were unusual and the terminating epidemic was often marked by especial virulence, caused by overcrowded
+housing and the lack of that partial immunity which regular exposure … seems to have encouraged" **[S]**, m. Genoa
+and Naples lost two-thirds each in 1656–57 after 120 years clear **[S2** Cohn via Cipolla**]**, m; Venice's 1630
+plague came two generations after the last serious one **[S2** Cohn via Ell**]**, m.
+
+**Toll by size of place, with numbers.** England 1500–1667, as shares of a town's pre-plague people **[S** Dyer**]**:
+
+| band | places | tag |
+|---|---|---|
+| 40–50% | very few: Newcastle 1635–36 (6,000 dead), Chester 1647–48 (2,000), Carlisle 1598, Lichfield 1593, Colchester 1665–66 | S, m |
+| 30–40% | York 1604, Southampton 1664–65 | S, m |
+| 20–25% | Norwich 1578–79 (nearly 5,000), Bristol 1603–05 and 1645, probably London 1563 | S, m |
+| 10–20% | every other London outbreak | S, m |
+| the typical case | "most places lost perhaps on average about ten per cent of their population on each of two occasions spread over two centuries" | S, h |
+
+Slack's definition of a typical epidemic — "one which killed 10 or 12 per cent of the inhabitants of an infected
+community", with no epidemic actually typical and some sweeping away a third **[S2** Alfani 2011 quoting Slack
+1985**]**, h. Outliers: Colyton 1645–46 200‰, Eyam 1665–66 370–460‰ **[S2]**, m.
+
+Southern Europe ran three to four times higher. Alfani's figures **[S]**, m: a typical English epidemic 100–120‰
+against 300–400‰ as the commonest Italian rate, with peaks of 500–600‰ — Venice 330‰, Piacenza 443‰, Verona 613‰
+(1629–30); Genoa 490‰, Naples 500‰ (1656–57); and at the other end Florence 137‰ and Rome 80‰ (or 187‰ on another
+estimate). Barcelona 1651–54 about 450‰ **[S2]**, m. Dyer, from Biraben and Cipolla: in southern France and Italy
+rates "frequently exceeded forty per cent of the pre-plague population of the affected city, and in some cases
+might pass the seventy per cent level" **[S2]**, m. Later ports: Amsterdam 1664 24,148 dead of 150–200,000 =
+120–160‰ **[S2]**, m; Leiden 1635 14,281 of about 54,000 = 265‰ **[S2]**, m; Marseille 1720–22 about 40–55% of the
+city, with 45,000–50,000 dead there and as many again in Provence (126,000 for the whole plague of Provence on one
+estimate) **[U**, search summaries**]**, l–m; Moscow 1771 52,000–100,000 of about 300,000, a sixth to a third, with
+perhaps three-quarters of the people fled and 20,401 dead in September 1771 alone **[U]**, l–m. Slack's own summary
+of the last three European plagues (the Baltic 1709–13, Marseille 1720, Moscow 1770–71) is that they "killed 30 per
+cent and sometimes more of urban populations" **[S** Slack, EHS blog 2021**]**, m.
+
+**Rural against urban, and how it changed.** This is Alfani's central finding, and the one the model most needs.
+Sixteenth-century plagues were "largely urban events" everywhere, with separate waves striking the same place every
+few decades **[S]**. In the seventeenth century north and south part company **[S]**, h:
+- *North*: plagues affected mainly highly urbanised areas and struck the same places repeatedly.
+- *South*: much greater territorial pervasiveness, spreading to villages and hamlets; a place struck by one wave
+  was usually spared by the next.
+
+With the numbers, which are the sharpest contrast in this note **[S** Alfani 2011, tab. 2 and §I**]**, h:
+
+| measure | England | northern Italy |
+|---|---|---|
+| communities never struck | 43% of Devon parishes, 45% around Exeter, 1565–1666 (102 years); market towns under 21% | 6% of 83 communities over 1600–1699, 95% CI 1–11% |
+| probability a community was spared a single wave | — | 0.05 urban, 0.08 rural (1629–30, Liguria excluded) |
+| rural against urban mortality | countryside largely spared | rural not inferior to urban: Nonantola 400‰, Madregolo 322‰, Cella di Palmia 689‰, Cerea 522‰ (1629–30) |
+| toll over the 17th century | 8–10% of all England and Wales | 30–35% of northern Italy, 30–43% of the Kingdom of Naples |
+
+Kingdom of Naples 1656–57, share of *terre* infected by province: 89.9 and 89.3% (the two Principati), 61.2, 48.1,
+47.7, 35.5, 34.5, 30.0, 26.9, 16.4%, with Terra d'Otranto entirely spared **[S** Alfani from Fusco**]**, m. In the
+Maurienne valley (a main route into Italy) 56 of 62 parishes were infected in 1630, but only 17 reached 100‰
+**[S]**, m — pervasiveness and lethality are separate variables.
+
+**Crowding, poverty and the household.** Plague clustered in households and in the poorest, most crowded quarters:
+- Milan 1523: 42% of victims came from 4 of 60 parishes, the poorest and most crowded **[S2** Alfani and Murphy**]**, m.
+- Florence 1400: the plague began in the poor peripheral parishes and worked inwards to the rich centre, where it
+  never reached dramatic rates — and the grain market's own parishes were the last and least hit **[S2** Cohn**]**, m.
+- London 1560–1665, from 920,000 burials: the plagues of 1563, 1603, 1625 and 1665 ran at five to six times normal
+  mortality (1593 4.3×, 1636 2.4×), but the burden moved off the rich. In 1563 the rich intra-mural parishes were
+  worst hit (7.7× against 4.8× overall); by 1665 they were an island of low mortality (3.3× against 6.8×
+  extra-mural and 6.1× in the out-parishes) **[S** Cummins, Kelly and Ó Gráda 2013, tab. 1**]**, h. Every pre-1665
+  epidemic began in the same poor northern suburbs (St Giles Cripplegate, Shoreditch) and took 6–8 weeks to reach
+  the rest **[S]**, h.
+- Dyer: "distinctively a disease of the poorer classes — indeed it became known as 'the poor's plague'" **[S]**, h.
+
+**Season.** Round one's table stands. Added: English epidemics peaked July–September and were prolonged over two or
+more years by winter respites **[S** Dyer**]**, h; Istanbul started in April–May, peaked August–September, receded
+November–December; Alexandria broke out in January, peaked in April, finished June–July **[S2** Varlık**]**, m; the
+autumn spike in London's burials persisted into the 1700s (central parishes) and the 1720s (out-parishes), which is
+why Cummins, Kelly and Ó Gráda doubt that plague vanished cleanly in 1665 **[S]**, m.
+
+**Dearth.** For the late-medieval and early-modern waves, chronicle series show famine and plague correlated, famine
+often preceding and sparking a wave (Dubois; Carpentier; Blockmans for the fifteenth-century Low Countries)
+**[S2** Cohn**]**, m. This is the opposite of modern *Yersinia*, where bumper crops raise plague mortality. The sign
+matters for the model: dearth should raise, not lower, the chance a seed takes.
+
+## c. Where it came from again
+
+Two channels, both with evidence, neither able to carry the whole load. The dispute is live and the model must not
+take a side.
+
+**Reimport from Asia along the trade routes.** Schmid et al. 2015 **[S]** assembled 7,711 georeferenced outbreaks
+(mostly Biraben's list, extended with Russia, Constantinople and Turkey) against 15 tree-ring climate series:
+- Of 4,119 outbreaks near a climate proxy, strict filters (no plague within 1,000 km in the two preceding years)
+  left 24 candidates for a local wildlife reservoir; 8 of those trace to documented maritime imports; the remaining
+  16 show no climate signature of a European reservoir. "Most plague outbreaks in Europe can easily be attributed
+  to other plague outbreaks in the vicinity" **[S]**, h for the arithmetic, m for the inference.
+- 61 candidate maritime introductions, in 17 of Europe's 46 main trade harbours, in 60 distinct years between 1346
+  and 1859 — that is roughly **one detectable new harbour introduction every eight or nine years over five
+  centuries** **[C** from S**]**, m. Most of the 17 harbours lie along the eastern and southern Mediterranean and
+  the Black Sea.
+- 16 of those years follow within five years of a new plague episode in southern Russia or the Caucasus (Dols's
+  Middle East list): 1346, 1408, 1409, 1689, 1693, 1719, 1730, 1737, 1757, 1760, 1762, 1780, 1783, 1828, 1830,
+  1837 **[S]**, m. Eleven of the sixteen follow a Karakorum climate event by 15 ± 1 years (p < 0.00104) **[S]**, m.
+- The delay breaks into a rodent crash (1–2 y), transport 4,000 km across Asia (10–12 y, 333–400 km/y), and spread
+  through the European maritime network (under 3 y) **[S]**, m. The Black Death itself moved at a median
+  1,330 km/y inside Europe against 123 km/y for the third pandemic in China **[S2]**, m.
+
+**Persistence inside Europe and on its edges.** Against Schmid: ancient DNA from Marseille 1722 describes a
+previously uncharacterised focus that had persisted for at least three centuries, and Spyrou et al. argue for
+distinct introductions *plus* recirculation within Europe; a later synthesis notes that the European-reservoir
+reading is biased by a sample of 41 western genomes against 8 eastern, while the local-reservoir reading needs an
+Alpine rodent focus for which there is no ecological evidence **[U**, search summaries of Bos et al. 2016 eLife and
+Spyrou et al. PNAS**]**, l–m. Slack's own revision: ancient DNA now suggests older strains were already in western
+Europe for more than a century while new strains arrived from the east, so "it is no longer possible to argue with
+any confidence that quarantine … had totally banished plague" **[S]**, m.
+
+**The third possibility, which needs no reservoir at all, and which this design uses.** Ell (1984), cited approvingly
+by Schmid as the plausible mechanism: plague "could have persisted solely by circulating between cities and
+villages, revisiting them as their population of susceptible individuals recovered from earlier outbreaks"
+**[S2** Schmid et al.**]**, m. Varlık adds the urban version: plague has been calculated to persist for a hundred
+years in a commensal rat population of sixty thousand with no new importation, so large towns "would have served as
+self-perpetuating engines of epidemic activity" **[S2** Varlık ch. 1**]**, m. A metapopulation of towns and their
+hinterlands, each refilling with susceptibles at its own rate, reproduces a four-century pandemic from occasional
+seeds; that is the common ground between the two camps, and it is what the simulation can represent without taking
+a side.
+
+**Where it continued, when it had left the west.** Panzac's classification, through Varlık **[S2]**, m:
+- *permanent foci*: the highlands of western Iran, northern Iraq and south-eastern Turkey; the Hijaz and Yemen.
+- *temporary foci*: the western Balkans, Moldavia and Wallachia, Istanbul, the Anatolian peninsula, Egypt.
+Also named: Libya, the Transcaucasus and the north-west Caspian (modern WHO foci near Ottoman lands), and the
+steppe foci across Eurasia, which McNeill dated to no earlier than the fourteenth century **[S2]**, l. Varlık warns
+that a focus today does not prove a focus then **[S2]**, h. From round one's companion note: plague somewhere in the
+Ottoman lands almost every year 1500–1850; Egypt struck 58 times 1347–1517, one year in three; Cairo more than 50
+epidemics within 150 years of 1347; the last retreat ended in Egypt in 1844 **[P / S2** Alfani**]**, m. Italy itself
+was free of *endemic* plague from the mid-sixteenth century, so all its later outbreaks were reintroductions by war
+or trade **[S2** Alfani and Murphy**]**, m — the clearest statement that for the west the return was an import, not
+a local reservoir.
+
+**The documented chain for one late outbreak**, which is the model in miniature: London 1665 was infected from
+Amsterdam, which was infected in 1663 by a ship from Smyrna **[S2** Alfani from Biraben**]**, m. And Italy 1629–30
+arrived with Spanish and French troops entering for the War of the Mantuan Succession, from territories infected
+since 1628 **[S]**, h — armies as a carrier, which round one already has.
+
+## d. Why it left western Europe after the 1660s–1720s
+
+**The retreat is not in doubt; the cause is.** Alfani: "The third conclusion, about the retreat of plague from
+Europe in the second half of seventeenth century, is undoubtedly true. The reasons for this continue to remain a
+mystery" **[S]**, h. Alfani and Murphy, after reviewing everything: "we are still far from solving the mystery"
+**[S2]**, h. Dates: London's last deaths 1679 (no epidemic after 1665–66), the Netherlands 1663–64, Italy 1656–57,
+Vienna 1679 (about 76,000 dead), the Baltic and Sweden 1709–13 (Prussia about 300,000), Marseille 1720–22, Messina
+1743, Moscow 1770–71, Mallorca 1820 (over 7,500 infected, villages over 300‰), Egypt 1844 **[S / S2 / P]**, m.
+
+**The explanations, and what each fails to explain:**
+
+| explanation | what it predicts | what it fails | tag |
+|---|---|---|---|
+| Quarantine, lazarettos, bills of health, cordons | retreat from the ports inwards, earliest where health magistracies were oldest and states strongest; territories next to an infected one escaping | does not explain why plague also left places with weak or no controls; Slack 2021 now holds that controls cannot have *banished* it, since older strains were already present | S, m |
+| A more aggressive strain that burnt out its hosts (Appleby 1980; Alfani 2011's version without rats) | the worst plagues come *last*, and over so wide an area that recovery and reinfection both fail | still needs a reason the strain stopped arriving; untestable from demography alone | S / S2, m |
+| Mass selection and widespread immunisation by the final pervasive waves (Alfani) | the very pervasiveness of 1629–30 and 1656–57 as the cause of the end; no community struck twice | asks immunity (or selection) to last 25 years, which Alfani himself flags as a difficulty | S, m |
+| Mutual adaptation of host and pathogen | a gradual decline in lethality | rejected outright by Alfani and Murphy: "no evidence whatsoever"; and lethality did not fall — 78% of the infected died at Marseille in 1721 | S2, h |
+| The brown rat displacing the black | a date | the brown rat reached England about 1728 and most of Europe in the 1750s, sixty years *after* plague left the west | U (search summary), m |
+| Better housing, brick, hygiene, fewer rats near people (Clark) | gradual, wealth-led, town-by-town | too slow and too uneven for an abrupt end; Cohn's counter is that nineteenth-century filth did not bring plague back | S2 / P, m |
+| Climate | regional synchrony | is a reason for *arrivals*, and so belongs to §c | S, m |
+
+**What quarantine and cordons actually were, and what they cost.** Ragusa 1377 (thirty days' isolation, the
+*trentino*, later forty), Venice's lazaretto 1423, Milan's and the other Italian health magistracies, Marseille's
+lazaret holding suspect ships 50–60 days in 1720, Provence's dry-stone plague wall 2 m high with guard posts and
+the death penalty for contact with Marseille, the Habsburg military-border cordon from Charles VI's patent of 22
+October 1728 with quarantine stations along the Ottoman frontier and three to six weeks' detention for travellers
+**[P / U**, search summaries**]**, m. Who carried it: the border troops — "the most important duty of border troops
+in peacetime was guarding the cordon", and the cordon stood until 1831 **[U]**, m. How well it worked: contested in
+the same breath — "the sanitary cordon has reduced the spread of epidemics, but not entirely … the plague managed
+to get past the cordon at least five times" **[U]**, l–m.
+
+**The one finding everyone agrees on is that controls worked locally, not globally.** Alfani and Murphy: "there is
+little doubt that controls between states were effective", whole territories escaped, and Cipolla's scepticism
+about general quarantines rested on a rat-flea model now seen as oversimplified **[S2]**, m. Slack 2021: quarantine
+"probably worked on a local, limited scale", may have protected much of France from Marseille in 1720 and parts of
+Germany from the Baltic a decade earlier, and cumulatively "made a return of epidemics much less likely" — but did
+not banish plague **[S]**, m. In Italy, Rome's sanitary authorities held 1656–57 to 80‰ against 300–400‰ in the
+rest of Latium **[S]**, m, explicitly credited to cordons by Alfani and Murphy **[S2]**; western Piedmont and parts
+of Apennine Tuscany were spared in 1630 where the ground made cordons easy **[S]**, m. Against that, Liguria's
+cordons failed completely in 1656 **[S]**, m, and Tuscany's health boards were as good as Lombardy's while its
+outcome was far better, which Cipolla called "an epidemiological puzzle" **[S2]**, m.
+
+**Costs and resistance.** The measures were "unpopular with taxpayers and with the infected, and disrupted urban
+life"; London's Quarantine Act of 1720 drew public outcry **[S** Slack**]**, m. Who adopted first: the ports and the
+Italian city-states (1377–1423), then the territorial states (the Habsburg cordon 1728, Marseille's wall 1720)
+**[S / U]**, m. No figure for the money cost or for the trade forgone was found in any source read; the model's
+cost must be reasoned, not cited, and said to be so.
+
+## e. The other causes of crisis mortality, and who should own them
+
+Dyer's own warning, from the opening of his essay on plague: "plague was only one among many epidemic diseases
+which afflicted the period: typhus and dysentery were more common, influenza (particularly in the great pandemic of
+1556–59) killed many more people, and the rate of population growth continued to be determined by the many and
+obscure destroyers of children" **[S]**, h.
+
+| cause | evidence | where it belongs |
+|---|---|---|
+| **Typhus with armies and dearth** | Tuscany 1629 was ravaged by typhus, which "decimated the poor, who were the preferred victims of early modern plague", and may be why its 1630 plague was mild **[S** Alfani**]**, m. German local returns for 1618–48 attribute civilian deaths to plague 64%, starvation 12%, dysentery 5%, typhus 4%, military action 3% **[P]**, m | campaigning (camp disease exists: `attrition_disease`), with dearth from harvests. **Not** this system |
+| **Dysentery / the bloody flux** | "more common" than plague **[S** Dyer**]**; 5% of the German civilian deaths **[P]** | already in this system as a second, endemic disease. Keep |
+| **Smallpox as a childhood death in large towns** | pre-industrial lethality about 20–35%, up to 40% per epidemic on Livi-Bacci's extreme scenario, higher on virgin soil **[S2** Alfani and Murphy**]**, m; children's diseases rose as plague fell **[P]** | this system *could* carry it as a third disease, but its demography is child mortality in towns, which belongs with towns and family. Left out of round two and named |
+| **Influenza** | the 1556–59 pandemic "killed many more people" than plague **[S** Dyer**]**, m; England's worst crisis quinquennium is 1556–60 at CDR 40.2 **[P]** | not built; naming it is enough |
+| **The urban penalty** | London 1560–1665 outside plague years: positive natural increase in the rich central parishes, −10% in the poorer intra-mural ones, −30% in the out-parishes; child deaths 40–50% of all deaths; probability of dying as a child just under ½ in rich parishes and ⅔ in the outer suburbs **[S** Cummins, Kelly and Ó Gráda**]**, h. Towns refilled from the country "in a very short time" — London's 1665 losses were "after a few months hardly discernible" **[S2** Dyer**]**, m | towns, with wages (migration). **Not** this system, but this system depends on it: without migration there are no newcomers to refill the pool |
+
+## f. Crisis mortality as a share of deaths, by century and region
+
+Targets that are about epidemics, not about population totals.
+
+| quantity | value | source | tag |
+|---|---|---|---|
+| share of a *century's* people lost to plague, 17th c. | Kingdom of Naples 30–43%, northern Italy 30–35%, south-west Germany 20–25%, Dutch Republic 15–25%, Spain 18–19%, France 11–14%, England and Wales 8–10% | Alfani 2011 tab. 1 | S, m |
+| the same as a yearly rate | 3.0–4.3 per 1,000 a year in Italy, 1.1–1.4 in France, 0.8–1.0 in England over 1600–1700 | C from the row above | C, m |
+| plague victims, 17th c., absolute | Italy 3.5–4 m, France ≥ 2.2 m, Spain 1.25 m, England 0.45 m, the Dutch Republic up to 0.6 m | Alfani; Alfani and Murphy | S / S2, m |
+| population change 1600→1700 against plague | north Italy +3%, central Italy −4.5%, south and islands 0%, Spain +9%, Germany −13%, France +16%, Netherlands +33%, England and Wales +22% | Alfani tab. 4, from Sonnino and Malanima | S, m |
+| outbreaks (places struck) per decade in Europe | peak 705 in the 1630s; 30–115 a decade after 1670; ≈ 40 after 1720 | P (Biraben via V&V fig. 2) | P, m |
+| places struck per year by region, 1550–1750 | up to about 80 a year at the peaks, by region (France, England+Scotland+Ireland, Low Countries; Italy, Iberia, Germany+Austria+Bohemia+Switzerland) | Alfani fig. 1, from Biraben | S, l (read off a figure, and Biraben's coverage is uneven: France over-represented, Italy and Germany under-) |
+| all crisis mortality, England | about 2.5 per 1,000 a year over 1541–1751, all crises together (7.2 ordinary-year natural increase less 4.7 actual) | P (Wrigley et al. via long_run_population.md a3, b2) | P/C, h |
+| post-crisis recovery | northern Italy grew over 5‰ a year after 1630; marriages and births peaked after the crisis as always | Alfani | S, m |
+| time to regain the pre-plague size | Venice 70–80 years after 1630; Naples (300,000) only in the late 1730s–40s after 1656; Marseille until 1765 after 1720; Florence not until the nineteenth century | Alfani; P | S / P, m |
+
+**A caution to carry into the design.** Biraben's counts are counts of *places recorded*, not of people, and his
+coverage is uneven; Alfani's whole argument is that frequency and lethality are separate from *territorial
+pervasiveness*, and that pervasiveness is what decides the demography. The simulation's natural unit — a province
+struck or spared — is a pervasiveness measure, so the share of provinces struck in a wave is the row to compare with
+Alfani's 6% / 43% spared, and the count of outbreaks is the row to compare with Biraben's shape (a collapse after
+1670), not its level.
+
+## Sources for round two
+
+Read in this session (**S**), full text:
+- G. Alfani, "Plague in seventeenth century Europe and the decline of Italy: an epidemiological hypothesis", IGIER
+  WP 377, Bocconi, Feb. 2011 (the working-paper form of Alfani 2013, *EREH* 17: 408–430).
+- S. K. Cohn Jr, "Epidemiology of the Black Death and successive waves of plague", *Medical History* 52 (S27), 2008,
+  74–100.
+- A. D. Dyer, "The influence of bubonic plague in England 1500–1667", *Medical History* 22 (1978): 308–326.
+- N. Cummins, M. Kelly and C. Ó Gráda, "Living standards and plague in London, 1560–1665", CAGE WP 145, Warwick,
+  Aug. 2013 (published *EcHR* 69 (2016): 3–34).
+- B. V. Schmid, U. Büntgen, W. R. Easterday, C. Ginzler, L. Walløe, B. Bramanti and N. C. Stenseth,
+  "Climate-driven introduction of the Black Death and successive plague reintroductions into Europe", *PNAS* 112
+  (10), 2015: 3020–3025.
+- P. Slack, "The last great plagues in Europe", Economic History Society blog, 2021 (on his *EcHR* article),
+  https://ehs.org.uk/the-last-great-plagues-in-europe/
+
+Read in this session as the reporting source (**S2**):
+- G. Alfani and T. E. Murphy, "Plague and lethal epidemics in the pre-industrial world", *JEH* 77 (2017): 314–343,
+  read on cambridge.org (first 100,000 characters of the core-reader text; the references were cut off).
+- N. Varlık, *Plague and Empire in the Early Modern Mediterranean World: The Ottoman Experience, 1347–1600*,
+  Cambridge 2015, ch. 1 "Natural history of plague", read on cambridge.org (first 100,000 characters). Panzac's
+  classification of foci and the Ottoman seasonality come through her.
+
+Named but **not read**, and reported only at second hand above: Biraben 1975–76 (through Alfani's figures and
+V&V's); Slack 1985 (through Alfani's quotations and the blog); Appleby 1980; Cipolla's *Fighting the Plague* and
+*Cristofano*; Del Panta, *Le epidemie*; Del Panta and Livi Bacci's crisis chronology; Fusco on Naples; Ell 1984;
+Panzac 1985; Dols on the Middle East; Rothenberg on the Habsburg cordon (not reached at all — the cordon's dates
+and staffing come from search summaries of regional literature, **[U]**); Bos et al. 2016 and Spyrou et al. 2018–19
+(search summaries only); Flinn (his crisis-mortality ratio is known only as a method, **[U]**).
+
+**What round two could not settle.**
+- The money cost of quarantine and the trade it forwent: no figure in anything read. The design's cost is reasoned
+  from what the measures were (ships held 40–60 days, goods aired, guards posted) and labelled **[fit]**.
+- Whether survivors were spared by immunity or by selection: unsettled in the literature and deliberately left
+  unsettled in the model, which only says that those present at the last outbreak are at lower risk now.
+- Whether the disease persisted in Europe: unsettled, and modelled as two channels at once.
+- Age-specific tolls in the early modern waves: the studies disagree (11–20 worst; rising with age; peaking 40–60),
+  which is one more reason not to build an age pyramid.
+- Flinn's and Dupâquier's crisis-mortality series: not reached. The share-of-deaths targets above rest on Alfani's
+  table 1 and on England's 2.5 per 1,000.

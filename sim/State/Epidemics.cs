@@ -18,6 +18,25 @@ public sealed class EpidemicState
     public List<CountryWave> Waves = new();
     /// <summary>Countries whose ports turn away ships from infected places, sorted by id.</summary>
     public List<int> Quarantine = new();
+    /// <summary>
+    /// The epidemics' own random stream (round two: <c>own_random_stream</c>), so that the year the pandemic
+    /// arrives does not move when another system is switched on or off. Null while the shared stream is in use,
+    /// and in a save written before round two: it is made on first use from the game's seed, without drawing from
+    /// the shared stream (as the climate's and the persons' are). Left out of the save when null, so a game with
+    /// round two off is byte for byte the state it was before.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DiseaseRandom? Own;
+}
+
+/// <summary>The epidemics' own randomness: a stream for the course of an outbreak, and a seed for the draws that
+/// must not move at all (the year a pandemic arrives, which is derived from the seed and the year alone).</summary>
+public sealed class DiseaseRandom
+{
+    /// <summary>The fixed seed, from the game's seed. Never drawn from: it seeds the derived streams.</summary>
+    public ulong Seed;
+    /// <summary>The running stream, for everything whose order already depends on the game's own history.</summary>
+    public Rng Stream = new(1);
 }
 
 public sealed class DiseaseState

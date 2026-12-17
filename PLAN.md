@@ -1141,8 +1141,15 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
   cultures, religions, populations, wars) written as a gazetteer by latitude and longitude. **The world is the
   whole Earth** (owner's direction, 16 December), so nothing is "off the map": no system may use the map's edge as
   a source or a sink. Build order: the western Old World (built: Iceland to the Indus, the Sahel to the Arctic),
-  the rest of the Old World (gazetteers drafted), the Americas and Oceania. What a court lacks is knowledge of
-  far places, not map: each realm has a known world that grows by people who went and came back.
+  the rest of the Old World, the Americas and Oceania. **Where it stands (17 December):** the whole globe is a
+  world of its own (`--world globe`, to take the name `earth` when the ids are swapped): about 15,700 passable
+  land provinces wrapping east to west, 1,530 countries and peoples, 390.8 million people; the gazetteers of the
+  whole Old World, Mesoamerica and South America are written and all but the last are read; North America and
+  Oceania are being written. A people outside every realm is a tribal polity where dense and unheld country
+  with its people where thin; nobody is dropped, except, today, 1.06 million on islands smaller than the map's
+  grain. It costs about twenty seconds a simulated year, the courts' decisions the largest share. What a court
+  lacks is knowledge of far places, not map: each realm has a known world that grows by people who went and came
+  back (design under way: `docs/design/known_world.md`).
 - What the whole Earth asks of the rules: crops, animals and diseases as data on places and peoples, carried only
   by people; seasons by true latitude; winds and currents as sea data; ventures (§5.9) revised from records
   beyond the map's edge to attempts on real seas and shores.

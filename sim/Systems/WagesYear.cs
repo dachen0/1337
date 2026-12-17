@@ -396,6 +396,7 @@ public sealed partial class Simulation
             double f = total > cap && total > 0 ? flow * cap / total : flow;
             if (f <= 1e-6 || size <= 0) continue;
             double moved = MovePeople(from, to, c, f / size);
+            MoveImmunity(from, to, moved); // epidemics: the movers carry their immunity, newcomers arrive susceptible (DiseaseCohort.cs)
             WagesMigrated?.Invoke(from, to, moved);
             PopAccount?.Migrated(from, to, moved); // the population account (PopulationAccount.cs), counting only
             w.Flight[from] += f * w.Serfdom[from];
