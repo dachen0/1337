@@ -408,6 +408,30 @@ static class ProductionReport
         }
     }
 
+    /// <summary>The herds by kind (stage P5a): world head against 1337's, and the means a province of care, draught cover and the goods job's factor.</summary>
+    static void Herds(Simulation sim)
+    {
+        var kinds = sim.Data.Beasts.All;
+        var now = new double[kinds.Count]; var then = new double[kinds.Count];
+        double care = 0, cw = 0, lu = 0, pop = 0, dung = 0, dungA = 0, luNo = 0, cover = 0, coverW = 0;
+        var pr = sim.State.Production!;
+        int k = kinds.Count;
+        for (int p = 0; p < sim.Map.Count; p++)
+        {
+            if (sim.Map.Provinces[p].Sea || pr.Beasts.Length < (p + 1) * k) continue;
+            for (int i = 0; i < k; i++) { now[i] += pr.Beasts[p * k + i]; then[i] += pr.Beasts0[p * k + i]; }
+            double h = sim.Herd(p);
+            if (pr.HerdBase.Length > p * 6 + 1 && pr.HerdBase[p * 6 + 1] <= 1e-12) luNo += h; // no herders in 1337: the households' custom
+            else if (sim.GrassClass(p, false) is { } g && h > 0) { care += g.U * h; cw += h; }
+            foreach (var c in sim.CropClasses(p)) if (c.System.DraughtHead > 0) { cover += c.DraughtDays * c.Area; coverW += c.Area; }
+            lu += h; pop += sim.TotalPop(p);
+            dung += sim.Dung(p, out double da); dungA += da;
+        }
+        Console.WriteLine("  herds (P5a), thousand head (of 1337): " + string.Join(", ", kinds.Where(b => then[b.Index] > 0).Select(b => $"{b.Id} {F(now[b.Index], 0)} ({F(now[b.Index] / then[b.Index], 2)})")));
+        Console.WriteLine($"  livestock units a head {F(pop > 0 ? lu / pop : 0, 2)}; herders' care a beast against 1337's {F(cw > 0 ? care / cw : 0, 2)} (units-weighted; {F(lu > 0 ? luNo / lu : 0, 2)} of the units where no one herded in 1337); " +
+                          $"customary days for the draught ×{F(coverW > 0 ? cover / coverW : 1, 3)} (arable-weighted); dung {F(dung / 1000, 1)} Mt, {F(dung > 0 ? dungA / dung : 0, 2)} on the arable");
+    }
+
     static void Report(Simulation sim)
     {
         var (names, of) = PopAccountReport.Regions(sim);
@@ -460,6 +484,7 @@ static class ProductionReport
                               $"{F(acc[r, 6] > 0 ? acc[r, 7] / acc[r, 6] : 0, 2),11} {F(acc[r, 8] / acc[r, 0], 2),7} {F(acc[r, 9] > 0 ? acc[r, 10] / acc[r, 9] : 0, 2),10} {F(acc[r, 11] > 0 ? acc[r, 12] / acc[r, 11] : 0, 2),5} {F(acc[r, 13], 0),7} {F(acc[r, 14], 1),9} {F(acc[r, 15], 0),12} {F(acc[r, 2] > 0 ? acc[r, 10] / acc[r, 2] : 0, 2),13}");
         }
         if (sim.ProductionBuffersOn || sim.ProductionPastoralOn) Buffers(sim, names, of);
+        if (sim.ProductionHerdsOn) Herds(sim);
         if (systems.Count == 0) return;
         Console.WriteLine("  farming system (water)                       classes   arable kha  hands k   u     yield/ha  out/day  people k  ration  famine k");
         foreach (var (k, v) in systems)

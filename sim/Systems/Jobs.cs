@@ -281,7 +281,7 @@ public sealed partial class Simulation
     double SlotValue(int p, in JobSlot slot, double landFactor = 1) => (slot.Food > 0 ? slot.Output * FoodValue(p, slot.Weather)
         : slot.Good < 0 && slot.Origin == JobOrigin.Building && MoneyOn && slot.OriginId == D.MineBuilding ? MineSlotValue(p, slot) // money: ore left (MoneyMines.cs)
         : MarketsOn ? MarketSlotValue(p, slot) : slot.Output) // markets: market prices, less carriage and inputs (Markets.cs)
-        * (slot.Origin == JobOrigin.Land ? landFactor : 1) // wages: land output per hand (Wages.cs)
+        * (slot.Origin == JobOrigin.Land ? landFactor * HerdGoodsFactor(p, slot) : 1) // wages: land output per hand (Wages.cs); production P5a: the herd's goods (ProductionHerds.cs)
         * TechniqueJobFactor(p, slot); // know-how (Technique.cs)
 
     /// <summary>Value of everything the province's workers produce in a month, in gold at fixed prices.</summary>

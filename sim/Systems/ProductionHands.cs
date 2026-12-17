@@ -120,12 +120,25 @@ public sealed partial class Simulation
     static double Marginal(Func<double, double> food, double at, double step) =>
         (food(at + step) - food(Math.Max(0, at - step))) / (at + step - Math.Max(0, at - step));
 
-    /// <summary>The marginal returns: a crop hand and a herding hand (rations a year a thousand), at the pool split by g.</summary>
-    internal (double Crop, double Herd) HandReturns(int p, double pool, double g)
+    /// <summary>
+    /// The marginal returns: a crop hand and a herding hand (rations a year a thousand), at the pool split by g. With
+    /// herds by kind (stage P5a, ProductionHerds.cs) a herding hand's is in money against 1337 (grain's price
+    /// <paramref name="pf"/> and wool's <paramref name="pw"/> against 1337's): the grass's food at grain's price and its
+    /// wool at wool's (the kinds' wool share), and the beasts its care adds to a herd below what its land carries (the
+    /// herd as capital, at their carcass: the store). At 1337's prices and herd it is the food's alone.
+    /// </summary>
+    internal (double Crop, double Herd) HandReturns(int p, double pool, double g, double pf = 1, double pw = 1)
     {
         double step = Math.Max(1e-4, 0.01 * pool);
         double rc = Marginal(h => CropFoodAt(p, h), pool * (1 - g), step);
-        double rg = Marginal(h => GrassFoodAt(p, h), pool * g, step);
+        double rg;
+        if (HerdsReady)
+        {
+            double w = HerdWoolShare(p), v = (1 - w) * pf + w * pw;
+            var t = HerdTargetsOf(p);
+            rg = Marginal(h => GrassClass(p, false, handsAt: Math.Max(0, h)) is { } c ? c.Net * v + (1 - w) * pf * HerdRestock(p, c.U, t) : 0, pool * g, step);
+        }
+        else rg = Marginal(h => GrassFoodAt(p, h), pool * g, step);
         return (rc, rg);
     }
 
@@ -201,8 +214,9 @@ public sealed partial class Simulation
             // rest (meat, milk) at grain's (P5 will price each of the herd's goods).
             double pf = r0[p * 4 + 2] > 0 ? GrainPrice(p) / r0[p * 4 + 2] : 1, pw = r0[p * 4 + 3] > 0 ? WoolPrice(p) / r0[p * 4 + 3] : 1;
             double wool = D.ProductionGrassWoolShare;
-            double vc = pf, vg = wool * pw + (1 - wool) * pf;
-            double Gap(double g) { var (rc, rg) = HandReturns(p, pool, g); return rc * vc / rc0 - rg * vg / rg0; } // rises with g
+            bool herds = HerdsReady; // stage P5a: the herding hand's return carries the prices itself (HandReturns)
+            double vc = pf, vg = herds ? 1 : wool * pw + (1 - wool) * pf;
+            double Gap(double g) { var (rc, rg) = herds ? HandReturns(p, pool, g, pf, pw) : HandReturns(p, pool, g); return rc * vc / rc0 - rg * vg / rg0; } // rises with g
             double lo = 0, hi = 1, target;
             if (Gap(lo) >= 0) target = 0;
             else if (Gap(hi) <= 0) target = 1;
