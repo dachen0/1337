@@ -395,6 +395,7 @@ public sealed partial class Simulation
         ChronicleBattle(b, winner, att, def);
         State.Battles.Remove(b);
         double startW = attLost ? b.StartMenDefender : b.StartMenAttacker, startL = attLost ? b.StartMenAttacker : b.StartMenDefender;
+        PersonsBattle(b, winner, att, def); // persons (PersonsCareer.cs): the commanders' careers
         CommanderFates(attLost ? def : att, winnerLosses / Math.Max(1, startW), losers, loserLosses / Math.Max(1, startL));
         foreach (var a in losers) if (a.Men >= D.MinArmyMen) Retreat(a); else RemoveArmy(a);
         ArmiesChanged();
@@ -473,6 +474,7 @@ public sealed partial class Simulation
             // An ally's province taken back from the enemy returns to its owner.
             bool forOwner = ps.Owner != besieger && SameSide(besieger, ps.Owner) && AtWar(ps.Owner, previous);
             SetController(p, forOwner ? ps.Owner : besieger);
+            PersonsSiege(p, besieger, here); // persons (PersonsCareer.cs): the besiegers' careers
             if (forOwner)
                 Post(MessageKind.Good, $"{CountryName(besieger)} freed {ProvinceName(p)} for its ally {CountryName(ps.Owner)}.", besieger, ps.Owner, previous);
             else if (ps.Owner == besieger)

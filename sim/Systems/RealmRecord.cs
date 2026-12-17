@@ -100,6 +100,7 @@ public sealed partial class Simulation
         }
         if (Ch(c.Spouse) is { } sp && sp.Spouse == c.Id && sp.Alive) sp.Spouse = -1;
         foreach (var a in State.Armies) if (a.Commander == c.Id) a.Commander = -1;
+        PersonsOnDeath(c); // persons (PersonsCareer.cs): the career ends where the record stops following him
         CharacterVersion++;
     }
 

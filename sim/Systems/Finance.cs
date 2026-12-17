@@ -452,6 +452,7 @@ public sealed partial class Simulation
         var f = State.Countries[c].Finance;
         Ledger.Track("borrowed", amount, c);
         if (kind == LenderKind.Forced) Ledger.Track("forced_loans", amount, c);
+        PersonsLoan(c, kind, home); // persons (PersonsTies.cs): a lender's favour
         int due = State.Day + termMonths * 30;
         foreach (var l in f.Loans)
         {
@@ -562,6 +563,7 @@ public sealed partial class Simulation
         c.Treasury -= amount;
         loan.Principal -= amount;
         c.Finance.Repaid += amount;
+        PersonsLoanRepaid(c, loan); // persons (PersonsTies.cs): repaid in full, a promise kept
         if (loan.Principal < 0.01) c.Finance.Loans.Remove(loan);
     }
 
@@ -622,6 +624,7 @@ public sealed partial class Simulation
                     if (State.Provinces[p].Pops.Count > 0) AddRuin(p, sev, c);
             if (sev >= 0.25) ruined.Add($"the towns of {country.Name}");
         }
+        PersonsDefault(c, f.Loans); // persons (PersonsTies.cs): every lender's promise broken
         f.Loans.Clear();
         State.Finance.Repudiated += total;
         if (!fallen)
