@@ -320,7 +320,7 @@ public sealed partial class Simulation
     static string StripYear(string label)
     {
         int i = label.LastIndexOf(" (", StringComparison.Ordinal);
-        return i > 0 && label.EndsWith(")") && label.Length - i <= 8 ? label[..i] : label;
+        return i > 0 && label.EndsWith(")") ? label[..i] : label;
     }
 
     /// <summary>

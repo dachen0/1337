@@ -23,6 +23,9 @@ public static class SuccessionUi
             Signature = x => x.Sim.CharacterVersion * 31L + x.Sim.State.Day / 30 + x.Sim.State.Succession.Contests.Count * 7L,
             Build = (body, x) => CountrySection(body, x.Sim, x.Id, x.Player),
         });
+        // "--succession[=country id|demand]": the crown and succession of a realm (default: ours) in a dialog; "demand"
+        // has a restive lord of ours put his demand through the realm's own code and opens the business (screenshots).
+        r.Panel(new PanelSpec { Id = "succession", Title = "Crown and succession", Dock = Dock.Modal, Order = 124, Open = OpenArg, Flag = "succession" });
         r.Section(new SectionSpec
         {
             Id = "succession-war", Host = SectionHost.DeclareWar, Order = 400,
@@ -73,6 +76,35 @@ public static class SuccessionUi
             },
         };
         return partyAlerts;
+    }
+
+    static void OpenArg(string arg)
+    {
+        var main = Main.I;
+        var sim = main.Sim;
+        int player = main.Player;
+        if (arg == "demand" && player >= 0)
+        {
+            // The least loyal lord away from the capital, with those as restive as he, puts his demand.
+            var lords = sim.LordsOf(player).Select(id => sim.State.Realm.Lords[id])
+                .Where(l => l.Seat != sim.C(player).Capital && sim.LordHead(l) is { } h && sim.IsAdult(h))
+                .OrderBy(l => l.Loyalty).ThenBy(l => l.Id).ToList();
+            if (lords.Count > 0 && sim.RiseOrDemand(lords[0], lords.Take(Math.Max(1, lords.Count / 3)).Select(l => l.Id).ToList()))
+            {
+                int n = sim.OpenBusiness(player).FindIndex(it => it.Kind == LordsDemandKind.Key);
+                UiRegistry.I.Open("business", n >= 0 ? (n + 1).ToString() : "");
+                return;
+            }
+        }
+        int c = int.TryParse(arg, out int id) ? id : player;
+        if (c < 0 || c >= sim.State.Countries.Count) return;
+        var body = Ui.Column(6);
+        CountrySection(body, sim, c, player);
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(600, 560), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        scroll.AddChild(body);
+        var frame = new PanelContainer { CustomMinimumSize = new Vector2(620, 0) };
+        frame.AddChild(Ui.Column(8, Ui.Row(8, Ui.Text(sim.CountryName(c), 18, Ui.Gold), Ui.Spacer(), Ui.Btn(" x ", () => main.Hud.CloseModal(), "Close")), scroll));
+        main.Hud.OpenModal(frame);
     }
 
     static Label Line(string text, string? tip = null, Color? color = null) => Ui.Text(text, 13, color ?? Ui.TextColor, tip, 520);
