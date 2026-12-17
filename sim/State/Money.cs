@@ -111,6 +111,9 @@ public sealed class CoinLedger
     /// <summary>Wealth W3: the named firms' metal [firm × 2 + metal] (WealthFirms.cs); null until they open.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double[]? Firm;
+    /// <summary>Wealth W3: each firm's seat (province), so that the ledger prices a firm's coin without the wealth state.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int[]? FirmSeat;
     /// <summary>Per market: gold's price in silver against the reference ratio (1 = gold_silver_ratio), and the
     /// market's opening silver and gold (the quantity rule moves the ratio with each metal's stock against these).</summary>
     public double[] Ratio = Array.Empty<double>(), Opening = Array.Empty<double>();

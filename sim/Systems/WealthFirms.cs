@@ -20,11 +20,11 @@ public partial class Simulation
 {
     List<FirmState>? FirmList => State.Money?.Wealth?.Firms;
 
-    /// <summary>The named firms opened (0 before they open or with merchants off).</summary>
-    public int FirmCount => FirmList?.Count ?? 0;
+    /// <summary>The named firms opened (0 before they open or with merchants off); kept by the ledger with their seats.</summary>
+    public int FirmCount => State.Money?.Ledger?.FirmSeat?.Length ?? 0;
 
-    /// <summary>A firm's seat (the partners' town), or -1.</summary>
-    public int FirmSeat(int id) => FirmList is { } l && id >= 0 && id < l.Count ? l[id].Seat : -1;
+    /// <summary>A firm's seat (the partners' town), or -1: the ledger's copy, so that pricing a firm's coin reads no wealth state.</summary>
+    public int FirmSeat(int id) => State.Money?.Ledger?.FirmSeat is { } s && id >= 0 && id < s.Length ? s[id] : -1;
 
     public FirmState? FirmAt(int id) => FirmList is { } l && id >= 0 && id < l.Count ? l[id] : null;
 
@@ -72,6 +72,7 @@ public partial class Simulation
     void CheckFirms(List<FirmState> l, Action<string> bad)
     {
         if (LG.Firm == null || LG.Firm.Length < l.Count * 2) bad($"firms: {l.Count} firms, the ledger keeps {LG.Firm?.Length / 2 ?? 0}");
+        if (LG.FirmSeat == null || LG.FirmSeat.Length != l.Count || l.Where((f, i) => LG.FirmSeat[i] != f.Seat).Any()) bad("firms: the ledger's seats differ from the firms'");
         var at = new Dictionary<int, double>();
         for (int i = 0; i < l.Count; i++)
         {
@@ -118,6 +119,7 @@ public partial class Simulation
             list.Add(new FirmState { Id = d.Id, Seat = d.SeatProvince, Branches = d.BranchProvinces.ToArray(), Stake = new double[1 + d.BranchProvinces.Length] });
         w.Firms = list;
         LG.Firm = new double[list.Count * 2];
+        LG.FirmSeat = list.Select(f => f.Seat).ToArray();
         var asked = new Dictionary<int, double>();
         for (int i = 0; i < list.Count; i++)
         {
