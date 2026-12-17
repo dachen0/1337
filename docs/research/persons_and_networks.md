@@ -33,6 +33,11 @@ Status: complete for this pass; the Gaps list at the end names what was not veri
 | Decay of ties | kin none; others need contact; bridges decay fastest | Roberts and Dunbar 2011; Burt 2000 | 3.1 |
 | Inheritance of a following | to an adult heir who keeps paying | Gaunt to Bolingbroke | 3.4 |
 | Observers' reading of a ruler from results | weak: 93.5% indistinguishable from zero | Easterly and Pennings | 4.1 |
+| Broad elite (legal nobility and its like) | under 0.5% (Sweden) to 1–3% (the west) to 6–15% (Poland, northern Castile) of people | King 1688, Bennassar, Bush, Korzon, census of 1784 | 6.1 |
+| Holders a ruler bargained with one by one | tens to hundreds of families per realm; large nobilities mostly poor | as above | 6.2 |
+| Male-line failure of noble houses | a quarter of great houses per 25 years (England); about half of all noble families a century (Forez) | McFarlane (D); Perroy | 7.1 |
+| New men among the elite | a fifth to a third of great landowners over 60 years (England); a quarter of the nobility in a century (France); near zero (Poland) | Stone and Stone; Chaussinand-Nogaret; Pereszczako | 7.2 |
+| Persistence of status between generations | 0.7–0.9 (surname studies) | Clark and Cummins | 7.2 |
 
 ## 1. Ability, emotional intelligence and personality
 
@@ -792,3 +797,17 @@ rates elsewhere, the routes of replacement and the persistence of status.
 - Easterly and Pennings's published version was not compared with the working paper.
 - Dube and Harish's effect size in the published version.
 - Connelly and Ones's own tables (certificate error on the copy found).
+- Padgett and Ansell (1993) in full: the counts behind the "Medici sat between unconnected partners" reading.
+- Kettering (1986): clients per patron and the inheritance of clienteles; Walker, Dunham and Given-Wilson's own counts
+  of retainers.
+- Stone (1964) on the share of young men entering higher education; Prest's admissions series; Eulenburg's and
+  Schwinges's matriculation series; the share of lay jurists in German princely councils.
+- Orme's ages for pages, squires and knighting; the share of men in the English soldier database who served once.
+- The Casa de Contratación's required years at sea; the number of Venetian *giovani di lingua*.
+- Hall, Andrzejewski and Yopchick (2009) and other real-world validities of interpersonal accuracy; Schmidt, Hunter
+  and Outerbridge's own path coefficients; Antonakis, House and Simonton's published coefficients.
+- Elite shares for the Holy Roman Empire, Russia (beyond Bennassar's 2–3%), Italy outside Florence and Venice, the
+  Safavids, Rajput states, Hanseatic councils; French nobility and clergy c. 1700; the 1665 count of French venal
+  officers; Ottoman timar totals (Barkan's budget of 1527–28); Chang Chung-li's gentry percentage.
+- McFarlane's own text (cited via Fildes in D); Hollingsworth's share of peers with no surviving son; Wood on the
+  nobility of Bayeux; Thompson on the purchase of nobility in Castile; counts of extinct old Venetian families.
