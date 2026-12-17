@@ -15,6 +15,7 @@ public static class Program
         string root = Opt(args, "--root") ?? FindRoot();
         string outDir = Opt(args, "--out") ?? Path.Combine(root, "out", "tmp", "architecture", "deps");
         Directory.CreateDirectory(outDir);
+        if (cmd == "bench") return Bench.Run(root, args);
         var sw = Stopwatch.StartNew();
         var a = Analysis.Run(root, Console.Error);
         Console.Error.WriteLine($"analysed in {sw.Elapsed.TotalSeconds:F1} s: {a.Fx.Nodes.Count} methods, {a.Fx.Cat.Keys.Count} keys");
@@ -32,6 +33,10 @@ public static class Program
                 return Sizes.Run(a, args);
             case "core":
                 return CoreView.Run(a, args);
+            case "keys":
+                return Keys.Run(a, args);
+            case "lazy":
+                return Lazy.Run(a, args);
             case "why":
                 return Query.Run(a, args);
             case "record":
@@ -82,7 +87,30 @@ public sealed class Analysis
         var a = new Analysis { Src = src, Fx = fx, Day = day, Month = month, Year = year, Events = events, MonthAt = monthAt, YearAt = yearAt };
         a.FindCore();
         fx.PropagateCore(a.Core.Contains);
+        a.FindInit();
+        a.WNoInit = fx.PropagateCut(i => a.Core.Contains(i) || a.Init.Contains(i)).W;
         return a;
+    }
+
+    /// <summary>
+    /// Lazy initialisers of saved state: methods that create a part of the state on first touch (Ensure…, …Ensured,
+    /// property getters that write). Every step that reads through one is a writer of what it creates; the candidate
+    /// accidents leave those writes out (<see cref="WNoInit"/>), and the reports list the initialisers apart.
+    /// </summary>
+    public HashSet<int> Init = new();
+    /// <summary>Each method's writes in the core view without the writes made only inside lazy initialisers.</summary>
+    public Bits[] WNoInit = [];
+
+    void FindInit()
+    {
+        foreach (var n in Fx.Nodes)
+        {
+            if (n.Pseudo) continue;
+            string nm = n.Name.Split('.').Last();
+            bool getter = n.Symbol is Microsoft.CodeAnalysis.IMethodSymbol { MethodKind: Microsoft.CodeAnalysis.MethodKind.PropertyGet };
+            if (!(getter || nm.StartsWith("Ensure") || nm.EndsWith("Ensured"))) continue;
+            if (n.Writes.Any(k => Fx.Cat.Cats[k] == Cat.State)) Init.Add(n.Id);
+        }
     }
 
     /// <summary>

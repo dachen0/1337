@@ -37,6 +37,8 @@ public sealed class MethodNode
     public ulong ParamWrites;
     public readonly HashSet<int> ReturnRoots = new();
     public readonly List<Location> DelegateInvokes = new();
+    /// <summary>Every direct write: key, place, and the form (=, +=, -=, ++, ref, add...).</summary>
+    public readonly List<(int Key, Location Loc, string Op)> AllWrites = new();
     // Transitive effects.
     public Bits TReads = null!, TWrites = null!;
     public ulong TParamWrites;
@@ -170,6 +172,8 @@ public sealed class Effects
                         break;
                 }
                 if (sym == null || body == null) continue;
+                // The random stream's own methods are intrinsics: a call is a draw on the receiver, recorded at the call.
+                if (SymbolEqualityComparer.Default.Equals(sym.ContainingType?.OriginalDefinition, Cat.RngType)) continue;
                 Add(sym, body, false);
             }
         }
@@ -396,7 +400,7 @@ public sealed class Effects
         foreach (var n in Nodes) { n.CReads = r[n.Id]; n.CWrites = w[n.Id]; n.Triggers = trig[n.Id]; }
     }
 
-    (Bits[] R, Bits[] W, ulong[] PW, HashSet<int>[] Trig) PropagateCut(Func<int, bool> cut)
+    public (Bits[] R, Bits[] W, ulong[] PW, HashSet<int>[] Trig) PropagateCut(Func<int, bool> cut)
     {
         int nk = Cat.Keys.Count, nn = Nodes.Count;
         var R = new Bits[nn]; var W = new Bits[nn]; var PW = new ulong[nn]; var T = new HashSet<int>[nn];
@@ -467,7 +471,7 @@ public sealed class Effects
     }
 
     /// <summary>A short chain of calls from a node to one that touches the key directly (for reports).</summary>
-    public (List<int> Path, Location Site)? Witness(int from, int key, bool write)
+    public (List<int> Path, Location Site)? Witness(int from, int key, bool write, HashSet<int>? core = null)
     {
         var prev = new Dictionary<int, int> { [from] = -1 };
         var q = new Queue<int>();
@@ -494,7 +498,9 @@ public sealed class Effects
             {
                 var cn = Nodes[c.Callee];
                 if (prev.ContainsKey(c.Callee)) continue;
-                if (!(write ? cn.TWrites.Get(key) : cn.TReads.Get(key))) continue;
+                if (core != null && core.Contains(c.Callee)) continue;
+                var set = core != null ? (write ? cn.CWrites : cn.CReads) : (write ? cn.TWrites : cn.TReads);
+                if (!set.Get(key)) continue;
                 prev[c.Callee] = x;
                 q.Enqueue(c.Callee);
             }
@@ -733,7 +739,22 @@ public sealed class Effects
             if (k < 0) { node.ParamWrites |= 1UL << (-k - 1); return; }
             if (C.Cats[k] == Deps.Cat.Plumbing) return;
             if (node.Writes.Add(k)) node.WriteSite[k] = at.Syntax.GetLocation();
+            node.AllWrites.Add((k, at.Syntax.GetLocation(), OpOf(at)));
         }
+
+        static string OpOf(IOperation at) => at.Parent switch
+        {
+            ISimpleAssignmentOperation sa when sa.Target == at => "=",
+            ICompoundAssignmentOperation ca when ca.Target == at => ca.OperatorKind switch
+            {
+                BinaryOperatorKind.Add => "+=", BinaryOperatorKind.Subtract => "-=", BinaryOperatorKind.Multiply => "*=",
+                BinaryOperatorKind.Divide => "/=", _ => "op=",
+            },
+            ICoalesceAssignmentOperation => "??=",
+            IIncrementOrDecrementOperation id => id.Kind == OperationKind.Increment ? "++" : "--",
+            IArgumentOperation => "ref",
+            _ => at is IInvocationOperation inv ? inv.TargetMethod.Name : at.Kind.ToString(),
+        };
 
         void WriteRoots(HashSet<int> roots, IOperation at)
         {

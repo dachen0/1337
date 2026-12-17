@@ -111,3 +111,41 @@ public static class CoreView
         return 0;
     }
 }
+
+public static class Keys
+{
+    public static int Run(Analysis a, string[] args)
+    {
+        var cat = a.Fx.Cat;
+        var re = new System.Text.RegularExpressions.Regex(args[1]);
+        for (int k = 0; k < cat.Keys.Count; k++)
+            if (cat.Cats[k] is Cat.State or Cat.StateUnsaved && re.IsMatch(cat.Keys[k]))
+            {
+                var t = cat.Decls[k] switch { Microsoft.CodeAnalysis.IFieldSymbol f => f.Type.ToDisplayString(), Microsoft.CodeAnalysis.IPropertySymbol p => p.Type.ToDisplayString(), _ => "?" };
+                int w = a.Fx.Nodes.Count(n => !n.Pseudo && n.Writes.Contains(k));
+                Console.WriteLine($"{cat.Keys[k],-45} {t,-30} writers {w}");
+            }
+        return 0;
+    }
+}
+
+public static class Lazy
+{
+    public static int Run(Analysis a, string[] args)
+    {
+        var fx = a.Fx;
+        var steps = a.Schedule("year").Concat(a.Events).ToList();
+        var reach = steps.Select(s => Reports.CoreReach(a, s.Node.Id)).ToList();
+        foreach (var n in fx.Nodes.Where(n => !n.Pseudo))
+        {
+            bool getter = n.Symbol is Microsoft.CodeAnalysis.IMethodSymbol { MethodKind: Microsoft.CodeAnalysis.MethodKind.PropertyGet };
+            string nm = n.Name.Split('.').Last();
+            if (!(getter || nm.StartsWith("Ensure") || nm.EndsWith("Ensured") || nm.StartsWith("Ensure"))) continue;
+            var w = n.Writes.Where(k => fx.Cat.Cats[k] == Cat.State).Select(k => fx.Cat.Keys[k]).ToList();
+            if (w.Count == 0) continue;
+            int by = reach.Count(r => r.Contains(n.Id));
+            Console.WriteLine($"{n.Name,-45} {Path.GetFileName(n.File)}:{n.Line,-5} steps {by,2} writes {w.Count}: {string.Join(", ", w.Take(6))}");
+        }
+        return 0;
+    }
+}
