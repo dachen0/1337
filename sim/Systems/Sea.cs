@@ -296,7 +296,7 @@ public sealed partial class Simulation
     /// Share of a port's ships the crown can take: 1 in the crown's own ports. The realm system (lords' and towns'
     /// compliance, grip) replaces this; until then every port answers in full.
     /// </summary>
-    public double ArrestCompliance(int country, int port) => 1.0;
+    public double ArrestCompliance(int country, int port) => ArmiesOn ? LordPortCompliance(country, port) : 1.0; // armies by source (Musters.cs)
 
     /// <summary>
     /// How deep the port's shipbuilding runs, 0..1 (know-how's shipbuilding practice replaces this). Interim rule: an

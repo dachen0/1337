@@ -1,0 +1,17 @@
+// Armies by source (sim/Systems/Musters.cs, Companies.cs; docs/design/armies.md; pay by kind of man, lords' service and
+// companies in common/armies). Merged after 04_wages.json; a mod can override single keys from its own file.
+{
+  "armies_enabled": true,             // false: the crown's regiments only (start armies sized to the budget, regiments of 1,000), saves exactly as before
+
+  // With armies by source on, these replace the military defines of 00_defines.json.
+  // A regiment is a hundred men: this world is about a tenth as dense as the real one, so a field army of 0.2% of the
+  // people is a few hundred men; contingents and companies count their men, not regiments.
+  "armies_regiment_size": 100,
+  "armies_regiment_cost": 1,
+  "armies_regiment_upkeep": 0.7,      // gold/month per regiment of 100 (7 per 1,000). Research: arrayed foot ~7, indentured ~31 (crown_finance.md); common/armies has pay by kind of man
+  "armies_min_army_men": 20,          // lords' contingents of a few dozen men take the field
+  // The smallest place: a castle's garrison of about 30 (10–60) × 5–10 besiegers to a defender (Limoges 23:1)
+  // (battle_siege_ransom.md: garrison, besiegers_per_defender); larger places want the garrison's men once garrisons
+  // are posts (frontiers.md §3).
+  "armies_min_siege_men": 200
+}
