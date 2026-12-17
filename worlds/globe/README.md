@@ -137,10 +137,11 @@ and labels the footprint. Capacity reads the true area through `Jobs.AreaFactor`
 (`area_factor_min`, 0.4 of a mean province) gives every island the same capacity: an island's own capacity (its
 sea, its trade) is a rule for the production design.
 
-As built in the trial of 17 December (all 14 gazetteers): 463 islands carved (357 inhabited, 106 uninhabited), 17
-uninhabited islands recorded where the map had them; 127 of the carved have no area yet (79 inhabited and 48
-uninhabited, all Oceania's, at 10 km² a place until its NOTES table is copied to `islands_1337.json`); the map grew
-from 18,140 to 18,480 provinces.
+As built on 18 December (all 14 gazetteers): 493 islands carved (383 inhabited, 110 uninhabited), 14 uninhabited
+islands recorded where the map had them, 233 places in the sea standing on the islands drawn for them. 15 of the
+carved have no area yet (Clarión, the Bonins, Minami-Torishima and twelve of Oceania's: each named in
+`map/report.txt`). Oceania's places give theirs with `island_km2` (292 filled from its NOTES tables). The map grew
+from 18,140 to 18,496 provinces.
 
 ## Assembly rules (`"globe_rules"`, `"split_shared_provinces"`)
 
@@ -159,7 +160,19 @@ Rules the stage-1 world does not use (it would change); each prints its line in 
   Greenlanders' community) takes the province where its own places weigh most, its seat's first, if the one it
   takes from keeps a province;
 - a people ruled by petty lords (its places' `"order": "lordships"`) is a polity to each town, of the place's
-  `realm_type` (else `circle`), "The lords of <town>", instead of one tribal polity (no data carries it yet);
+  `realm_type` (else `circle`), "The lords of <town>", instead of one tribal polity (79 polities, 2.7 million
+  people, in Mesoamerica and the Andes);
+- the reconciliation's rules (`worlds/earth/src/RECONCILE.md`, "Needs code"): a culture or religion defined in
+  several regions is its home region's copy (else, where the copies differ, the copy of the region with most of
+  its people); `stage1_corrections_1337.json` is applied (Delhi's capital, Almaliq, Daulatabad, the two lineages,
+  Ethiopia's court, the three quarters); a lordship's seat is looked up in its own places, its realm's and its
+  region's before any other; a side that names a people is that people's largest polity; a lord's war or exiles'
+  (Genoa's, Zürich's, Juan Manuel's, the Comtois) is printed and kept as a record, since the start has no form for
+  it;
+- every record of the wars files, trade, quarters, contacts and travellers included, goes to `history/records.json`
+  with its countries, its lordships and their realms, the peoples it names with their polities and provinces, and
+  its places' provinces; `history/province_regions.json` gives each land province's gazetteer folder and
+  population region (for the known world's horizons, known_world.md §9.1);
 - near duplicates between gazetteers keep the place of the region that defines its owner, else the earlier-landed
   region's (`LandedAfterStageOne`), and each is printed with its coordinates and distance.
 
@@ -184,9 +197,11 @@ lists each, with its numbers). Nobody is dropped: the report's "People" line spl
 gazetteer realms, tribal polities, unheld country and placeholder realms, and names the regions it could not place
 (as built on 16 December 0.4 million in 15 regions: islands below the map's grain, such as the Maldives, the
 Laccadives, Malta, Oki, Iki and parts of the Ryukyus, and regions whose land another region's places decide, such as
-Hoàng Giang; with the island provinces and the assembly rules above, none). Ruler and polity
-fields nothing reads yet (`body`, `members`, `regent`, `custody`, `senior`, `titular`) are kept in
-`history/polities.json`; records against a people are kept in `history/wars.json`.
+Hoàng Giang; with the island provinces and the assembly rules above, none). As built on 18 December: 391.8
+million, 341.4 in gazetteer realms, 41.5 in 1,381 tribal polities of 1,284 peoples, 2.7 in 79 petty lordships,
+5.6 in unheld country (517 peoples, 1,426 provinces), 0.6 in 53 placeholder realms; not placed, none; 2,194
+countries. Ruler and polity fields nothing reads yet (`body`, `members`, `regent`, `custody`, `senior`, `titular`)
+are kept in `history/polities.json`; records against a people are kept in `history/records.json`.
 
 What unheld provinces do in the game today: their people eat (harvest, famine), are born and die, catch and pass
 on plague, and trade in the market of their nearest town; they pay no tax, raise no men, build nothing, have no

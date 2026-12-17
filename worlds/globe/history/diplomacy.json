@@ -667,6 +667,12 @@
       "since": "1304.1.1"
     },
     {
+      "payer": "MXC",
+      "receiver": "AZC",
+      "share": 0.1,
+      "since": "1325.1.1"
+    },
+    {
       "payer": "RAB",
       "receiver": "KIC",
       "share": 0.1,
@@ -755,6 +761,24 @@
       "receiver": "GRM",
       "share": 0.1,
       "since": "1314.1.1"
+    },
+    {
+      "payer": "HRC",
+      "receiver": "YCH",
+      "share": 0.1,
+      "since": ""
+    },
+    {
+      "payer": "CHN",
+      "receiver": "YCH",
+      "share": 0.1,
+      "since": ""
+    },
+    {
+      "payer": "CHY",
+      "receiver": "YCH",
+      "share": 0.1,
+      "since": ""
     }
   ],
   "alliances": [
@@ -931,6 +955,18 @@
       "b": "SRH",
       "kind": "defensive",
       "since": "1335.1.1"
+    },
+    {
+      "a": "YCH",
+      "b": "CLQ",
+      "kind": "defensive",
+      "since": ""
+    },
+    {
+      "a": "CRK",
+      "b": "QRQ",
+      "kind": "defensive",
+      "since": ""
     },
     {
       "a": "BALW",

@@ -12,13 +12,21 @@
     "name": "Akan traditional religion",
     "color": "#9f6f4e"
   },
+  "algonquian_traditional": {
+    "name": "Algonquian religion of the woods and coasts (the manitous and the shaking tent)",
+    "color": "#4f7a4f"
+  },
   "antillean_folk": {
     "name": "Religions of the Lesser Antilles and Trinidad",
     "color": "#566573"
   },
+  "aridoamerican_traditional": {
+    "name": "Religions of the northern Mexican peoples (the mitote dance, peyote, the shaman)",
+    "color": "#9a8a5a"
+  },
   "armenian_apostolic": {
     "name": "Armenian Apostolic",
-    "color": "#c46a3a"
+    "color": "#a05068"
   },
   "austronesian_folk": {
     "name": "Ancestral religion of the islands",
@@ -43,6 +51,18 @@
   "buddhist": {
     "name": "Buddhist",
     "color": "#e0a020"
+  },
+  "caddo_traditional": {
+    "name": "Caddo religion (the xinesi and the temple fire)",
+    "color": "#7a3a5a"
+  },
+  "california_traditional": {
+    "name": "Religions of California (the Kuksu, the World Renewal and the toloache initiations)",
+    "color": "#b08a4a"
+  },
+  "calusa_traditional": {
+    "name": "Religion of the south Florida peoples (the three souls, the temple mound and the masked processions)",
+    "color": "#6a4a8a"
   },
   "canarian_folk": {
     "name": "Canarian native religion",
@@ -80,6 +100,10 @@
     "name": "Cushitic and Omotic traditional religion",
     "color": "#8a6a5a"
   },
+  "dene_traditional": {
+    "name": "Northern Dene religion (dreamers, animal masters and the bush spirits)",
+    "color": "#6a8a5a"
+  },
   "druze": {
     "name": "Druze",
     "color": "#467a4a"
@@ -87,6 +111,10 @@
   "east_african_traditional": {
     "name": "East African Bantu traditional religion",
     "color": "#665e43"
+  },
+  "eastern_woodlands_traditional": {
+    "name": "Religion of the Woodland and Oneota villagers (the clan bundles, the thunderers and the underwater panther)",
+    "color": "#5a6a3a"
   },
   "edo_traditional": {
     "name": "Edo traditional religion",
@@ -108,12 +136,20 @@
     "name": "Grassfields traditional religion",
     "color": "#83715a"
   },
+  "great_basin_traditional": {
+    "name": "Great Basin religion (the round dance and the shaman's power)",
+    "color": "#a89a7a"
+  },
+  "gulf_coast_traditional": {
+    "name": "Religions of the Gulf coast (Atakapa and Karankawa)",
+    "color": "#8a6a7a"
+  },
   "hill_animist": {
     "name": "Hill spirit religion of the mainland",
-    "color": "#7a8a50"
+    "color": "#7e8e4e"
   },
   "hindu": {
-    "name": "Hinduism",
+    "name": "Hindu",
     "color": "#e07020"
   },
   "ibadi": {
@@ -127,6 +163,14 @@
   "ijo_traditional": {
     "name": "Ijo traditional religion",
     "color": "#846a4a"
+  },
+  "inuit_traditional": {
+    "name": "Inuit, Yupik and Unangan religion (the angakkuq, the sea woman and the souls of the hunted)",
+    "color": "#5a7a9a"
+  },
+  "iroquoian_traditional": {
+    "name": "Iroquoian religion (the Sky Woman and the Twins, the feast of the dead)",
+    "color": "#9a5a3a"
   },
   "island_traditional": {
     "name": "Andaman and Nicobar traditional religion",
@@ -192,10 +236,6 @@
     "name": "Kongo and Mbundu religion (nkisi and the ancestors)",
     "color": "#ad8c74"
   },
-  "korean_buddhist": {
-    "name": "Korean Buddhism (Seon and the doctrinal schools)",
-    "color": "#b0b8e0"
-  },
   "kubandwa": {
     "name": "Kubandwa (the Chwezi and imandwa spirit cults)",
     "color": "#8c7056"
@@ -213,7 +253,7 @@
     "color": "#6d5e3c"
   },
   "mahayana": {
-    "name": "Mahayana Buddhism (Chan, Tiantai, Pure Land and the Chinese and Bai sangha)",
+    "name": "Mahayana Buddhism (Chan, Seon and Thiền, Tiantai, Huayan and Pure Land: the Chinese, Bai, Korean and Vietnamese sangha)",
     "color": "#e0a020"
   },
   "malagasy_traditional": {
@@ -240,6 +280,10 @@
     "name": "Middle Belt and Adamawa traditional religion",
     "color": "#956d5e"
   },
+  "mississippian_religion": {
+    "name": "Mississippian religion (the Southeastern Ceremonial Complex: the falcon dancer, the sacred fire and the mound temple)",
+    "color": "#8a2a3a"
+  },
   "mongo_traditional": {
     "name": "Mongo and forest farmers' religion",
     "color": "#866b4a"
@@ -256,6 +300,10 @@
     "name": "Folk religions of the north-eastern hills",
     "color": "#7a8a5a"
   },
+  "northwest_coast_traditional": {
+    "name": "Northwest Coast religion (the crests, the winter ceremonial and the first salmon)",
+    "color": "#3a7a7a"
+  },
   "nubian_christian": {
     "name": "Nubian Christian",
     "color": "#6a4280"
@@ -267,6 +315,38 @@
   "nyingma": {
     "name": "Nyingma Buddhism",
     "color": "#c8a038"
+  },
+  "oasisamerican_traditional": {
+    "name": "Religion of Paquimé and the northern sierra (the plumed serpent, the macaw and the ballcourt)",
+    "color": "#c08a3a"
+  },
+  "oc_australian": {
+    "name": "The Dreaming (Aboriginal religion of Australia)",
+    "color": "#a0522d"
+  },
+  "oc_fijian": {
+    "name": "Fijian religion (the ancestor gods, kalou-vu)",
+    "color": "#5a8a5a"
+  },
+  "oc_melanesian": {
+    "name": "Melanesian ancestral religion (spirits, mana and the ancestors' cults)",
+    "color": "#4e7a4e"
+  },
+  "oc_micronesian": {
+    "name": "Micronesian ancestral religion (the ani and the island gods)",
+    "color": "#6a6aa0"
+  },
+  "oc_polynesian": {
+    "name": "East Polynesian religion (the atua, marae and tapu)",
+    "color": "#2e6e9e"
+  },
+  "oc_torres_strait": {
+    "name": "Torres Strait islanders' religion (the zogo and the Malo-Bomai cult)",
+    "color": "#8b6f47"
+  },
+  "oc_west_polynesian": {
+    "name": "West Polynesian religion (Tangaloa and the sacred chiefs)",
+    "color": "#3e7ea0"
   },
   "orthodox": {
     "name": "Orthodox",
@@ -320,9 +400,53 @@
     "name": "Papuan religions (placeholder)",
     "color": "#6a5a4a"
   },
+  "plains_traditional": {
+    "name": "Plains religion (the sacred bundle, the pipe and the bison)",
+    "color": "#a0a04a"
+  },
+  "plateau_traditional": {
+    "name": "Plateau religion (the guardian spirit and the first-foods feasts)",
+    "color": "#6a9a7a"
+  },
+  "pueblo_religion": {
+    "name": "Pueblo religion (the kiva societies and the katsina cult)",
+    "color": "#b05a3a"
+  },
   "ryukyuan_native": {
     "name": "Ryukyuan religion (the utaki and the noro priestesses)",
     "color": "#d8b070"
+  },
+  "sa_amazonian": {
+    "name": "Religions of the Amazon and Orinoco peoples (shamans, the ancestors, sacred flutes)",
+    "color": "#4f7a3a"
+  },
+  "sa_andean": {
+    "name": "Andean religion (huacas, the ancestors' bodies, the mountain and water lords; oracles of Pachacamac and the coast)",
+    "color": "#b8860b"
+  },
+  "sa_fuegian_religion": {
+    "name": "Religions of Patagonia and the far south (Tehuelche, Selk'nam, Yaghan, Kawésqar)",
+    "color": "#7a7a8a"
+  },
+  "sa_je_religion": {
+    "name": "Religions of the Jê and the peoples of the plateaux, the Chaco and the Pampas",
+    "color": "#8a7a4a"
+  },
+  "sa_mapuche_religion": {
+    "name": "Mapuche religion (the machi, the ancestors, the pillán)",
+    "color": "#5a6e8a"
+  },
+  "sa_muisca_religion": {
+    "name": "Muisca religion (Sué and Chía, Bachué and Bochica; the temples of Sugamuxi and the sacred lakes)",
+    "color": "#d4a017"
+  },
+  "sa_northern_andean": {
+    "name": "Religion of the northern Andes and the Caribbean coast (chiefs' ancestors, priest-shamans, the mamas of the Sierra Nevada)",
+    "color": "#a0782a"
+  },
+  "sa_tupi_guarani_religion": {
+    "name": "Tupi-Guaraní religion (the pajé and the karaí prophets; Tupã; the land without evil)",
+    "color": "#6b8e23"
   },
   "sakya": {
     "name": "Sakya Buddhism",
@@ -340,6 +464,10 @@
     "name": "Southern Bantu traditional religion",
     "color": "#7c6043"
   },
+  "southwest_desert_traditional": {
+    "name": "Religions of the southern deserts (the Hohokam and Salado platform-mound cult, the River Yuman dream)",
+    "color": "#c0703a"
+  },
   "sunni": {
     "name": "Sunni Islam",
     "color": "#2e8b57"
@@ -350,7 +478,7 @@
   },
   "tai_folk": {
     "name": "Tai spirit religion (phi and the ancestors)",
-    "color": "#a89a50"
+    "color": "#8e9e5e"
   },
   "tani_traditional": {
     "name": "Tani (Lhoba) traditional religion",
@@ -370,7 +498,11 @@
   },
   "theravada": {
     "name": "Theravada Buddhism",
-    "color": "#e8b030"
+    "color": "#f1c40f"
+  },
+  "timucua_traditional": {
+    "name": "Timucua and St Johns religion (the chief's temple and the charnel house)",
+    "color": "#7a5a8a"
   },
   "tribal_central": {
     "name": "Folk religion of the central Indian forest peoples",
@@ -393,7 +525,7 @@
     "color": "#8f7b4c"
   },
   "uralic_pagan": {
-    "name": "Finnic and Sami paganism",
+    "name": "Finnic and Ugric paganism",
     "color": "#6f8f6f"
   },
   "waaqeffanna": {
