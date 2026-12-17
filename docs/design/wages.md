@@ -249,8 +249,10 @@ each with a breakdown.
   replace. "Want" in satisfaction is −0.1, not −0.4: satisfaction moves output, so a large term fed on itself.
 - *Towns*: vacant burgher jobs draw up to 0.5% of a province's peasants a year (Wrigley 1967: London's 8,000 a year
   ≈ 0.15% of England), not 2%.
-- *Migration* reports each move through `WagesMigrated` (not state) for the population account; a population account
-  in the simulation (agent/recovery's `PopulationAccount.Migrated`) can take it from there.
+- *Migration and towns in the population account*: each move between provinces is counted with
+  `PopAccount.Migrated(from, to, k)`, the town draw as a change of class (`AccountMove`), groups left too small through
+  `RemoveTinyPops`; the births and want terms are inside the growth rule, so they land in the account's natural
+  increase (`LivingGrowthTerms(p, g)` splits them; the CLI `wages` report shows them apart).
 
 **Open questions, answered.**
 1. *Two peasant classes?* Not split. Labourers' larger gain shows only through the wage law (the hired share, 0.45,
@@ -272,3 +274,20 @@ each with a breakdown.
 `ExpectedWelfare`, `LivingStandard(p, cls)`, `RentPerHolding(p)`, `LordIncomeTrend(lordId)` and `Squeeze(lordId)`,
 `TitheShare(p)`, `Serfdom(p)`, `ServileBurden(p)`, `WageCapOf(p)`, `WithheldShareOfIncome(p)`, `FlightOf(p)`,
 `Division(p)`, `LivingGrowthTerms(p, g)`; settlement may write `WagesState.LandKept`.
+
+**For disease and family.** The living standard to read is `LivingStandard(p, cls)`: the welfare ratio of a class in
+a province (what it keeps against the bare-bones basket at local prices), averaged over about two years; the
+month's value is `WelfareRatio(p, cls)`, and both live in `WagesState.Living` / `Welfare` (province × classes + class).
+A pop group reads its class's value in its province. 1 is the bare-bones line; England-like peasants start near 1.4.
+
+**Calibration, December 2026** (4 seeds, 100 years, against the same code with `wages_enabled` false). In range:
+output a head after the plague ×1.40 (1.35–1.65; ×0.96 without wages), real wages ×1.8 (1.6–2.5), the start's
+division (labour 0.83, holder 0.12, crown 0.016, tithe 0.037), welfare 1.37 at the start and 2.3 after, serfdom
+0.36 → 0.04 in 60 years, famine after the plague ×0.41 of before (0–0.6; ×0.81 without). Out of range, with the
+system that owns the cause: the population rows (disease's recurrences at 10–20 per 1,000 a year after the first
+wave against births of about 5; its town term raised by a larger burgher share; family; settlement); rents and the
+lords' income fall too far (the land keeps emptying; prices fall at once, with no money stock per head to hold them
+up: money); real wages rise too soon at 10 years (the same price lag); non-farm workers 0.51 and agriculture's
+share 0.36 (food a head is fixed in the harvest's prices, so all extra income goes to crafts and carriage: wages
+with harvests); the Egypt-like rows (collective extraction that holds the assessed total is not modelled: wages);
+the wage law holds back 0.26 (0.3–0.5).
