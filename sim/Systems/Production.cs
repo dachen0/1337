@@ -529,8 +529,9 @@ public sealed partial class Simulation
 
     /// <summary>
     /// Sowing: the seed held sows the area the hands can work; where the reserve is short, grain from the stores and
-    /// then from the food in hand makes it up (they sow before they eat, wealth §3.4: "seed and grain first"); what no
-    /// grain is left for lies unsown.
+    /// then from the food in hand makes it up as far as the province keeps the famine line to the harvest
+    /// (production_seed_eaten_below: below it the seed is eaten, above it grain is sown; wealth §3.4, "seed and grain
+    /// first"); the rest lies unsown (design §1.4: the area sown is the seed held over the seed a hectare).
     /// </summary>
     void Sow(int p)
     {
@@ -548,7 +549,8 @@ public sealed partial class Simulation
         double shortBy = need - pr.Seed[p];
         if (shortBy > 0)
         {
-            double take = Math.Min(shortBy, Math.Max(0, ps.Stores) + Math.Max(0, ps.Food));
+            double keep = D.ProductionSeedEatenBelow * TotalPop(p) * MonthsToHarvest(p, Date.Month) / 12.0;
+            double take = Math.Min(shortBy, Math.Max(0, Math.Max(0, ps.Stores) + Math.Max(0, ps.Food) - keep));
             if (take > 0)
             {
                 double fromStores = Math.Min(take, ps.Stores);
