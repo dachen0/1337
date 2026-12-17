@@ -578,6 +578,7 @@ public sealed partial class Simulation
         if (heir.Female) { var cs = SuccessionOf(country.Id); cs.Queens = Math.Max(0, cs.Queens - 1); }
         foreach (var m in Sx.Minorities) if (m.Realm == country.Id && m.Ruler == heir.Id && m.End < 0) { m.End = State.Day; m.Usurped = true; }
         country.Ruler = -1;
+        RulersChanged();
         country.Minority = false;
         country.Regent = -1;
     }
@@ -597,6 +598,7 @@ public sealed partial class Simulation
         var r = SR;
         EndReign(country, ReignEnd.Deposed);
         country.Ruler = -1;
+        RulersChanged();
         country.Regent = -1;
         country.Minority = false;
         Crown(realm, claimant, how, old);

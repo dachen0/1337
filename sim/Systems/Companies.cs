@@ -554,7 +554,7 @@ public sealed partial class Simulation
                 if (co.Hired >= 0) { Mu.Stats.ContractDaysSum += State.Day - co.Hired; Mu.Stats.ContractsEnded++; }
                 CompanyEnds(co); // the ledger (MoneyLedgerBooks.cs): the men scatter with the purse into their market; off, booked as before
                 Mu.Companies.Remove(co);
-                if (Ch(co.Captain) is { Alive: true } cap) cap.Country = a.Owner;
+                if (Ch(co.Captain) is { Alive: true } cap) { cap.Country = a.Owner; CharacterCountrySet(cap); }
                 MusterVersion++;
             }
         }
