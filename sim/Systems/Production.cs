@@ -650,6 +650,8 @@ public sealed partial class Simulation
         var terrain = (double[])s.Arable.Clone();
         var spread = new double[n]; // land beyond custom: hectares a custom hectare (1 = at custom)
         Array.Fill(spread, 1.0);
+        var spreadCap = new double[n]; // lowered where the worse land added takes a hectare's yield below the evidence
+        Array.Fill(spreadCap, double.PositiveInfinity);
         for (int round = 0; round < 60; round++)
         {
             bool moved = false;
@@ -664,13 +666,11 @@ public sealed partial class Simulation
                 double need = TotalPop(p) * D.FoodNormalRation * (j.FoodTarget > 0 ? j.FoodTarget : 1), food = Gather(p, false, null);
                 var sys = FarmingSystemOf(p, WaterIndex(MainFarmingSystem(p)));
                 // At most to the floor (more land adds nothing there), and not below the system's evidence for a hectare's
-                // yield (level × climate × technique × spread^−α ≥ level_range[0]): beyond that the people are short.
-                double maxSpread = Math.Pow(sys.FloorOutput, 1 / (1 - sys.Alpha));
+                // yield (level × climate × spread^−α ≥ level_range[0], at the system's own husbandry; the worse land the
+                // spread ploughs lowers it further, spreadCap): beyond that the people are short.
+                double maxSpread = Math.Min(spreadCap[p], Math.Pow(sys.FloorOutput, 1 / (1 - sys.Alpha)));
                 if (sys.LevelRange.Length == 2 && sys.LevelRange[0] > 0)
-                {
-                    double atCustom = sys.Level * ClimateFit(p, sys) * CropTechnique(p, j);
-                    maxSpread = Math.Min(maxSpread, Math.Max(1, Math.Pow(atCustom / sys.LevelRange[0], 1 / sys.Alpha)));
-                }
+                    maxSpread = Math.Min(maxSpread, Math.Max(1, Math.Pow(sys.Level * ClimateFit(p, sys) / sys.LevelRange[0], 1 / sys.Alpha)));
                 if (cropHands > 0 && open <= 1e-9 * Math.Max(1, cropHands) && food > 1e-9 && food < need * (1 - 1e-3))
                 {
                     double f = Math.Pow(need / food, 1 / (1 - sys.Alpha));
@@ -678,6 +678,16 @@ public sealed partial class Simulation
                     if (next > spread[p] * (1 + 1e-4)) { spread[p] = next; moved = true; }
                 }
                 SetCropLandFromHands(p, terrain[p], spread[p]);
+                if (spread[p] > 1 && sys.LevelRange.Length == 2 && sys.LevelRange[0] > 0)
+                {
+                    double y = RangeYield(p, sys);
+                    if (y > 0 && y < sys.LevelRange[0] * (1 - 1e-6))
+                    {
+                        spreadCap[p] = spread[p] = Math.Max(1, spread[p] * Math.Pow(y / sys.LevelRange[0], 1 / sys.Alpha));
+                        SetCropLandFromHands(p, terrain[p], spread[p]);
+                        moved = true;
+                    }
+                }
                 double lf = ProductionLandFactor(p, Jobs(p));
                 if (Math.Abs(lf - w.LandFactor[p]) > D.FillFactorStep * w.LandFactor[p]) { w.LandFactor[p] = lf; moved = true; }
             }
@@ -730,6 +740,18 @@ public sealed partial class Simulation
         ClassArray(main)![p] = a;
         s.Arable[p] = a;
         prodStamp++;
+    }
+
+    /// <summary>
+    /// A class's yield a hectare in a normal year at the system's own husbandry (technique 1): what its level_range is the
+    /// evidence for. Know-how moves the yield away from it over time (a practice that doubles the level, §14 P1).
+    /// </summary>
+    public static double RangeYield(CropClass c) => c.Technique > 1e-12 ? c.YieldPerHa / c.Technique : c.YieldPerHa;
+
+    double RangeYield(int p, FarmingSystemDef sys)
+    {
+        foreach (var c in CropYear(p, false, cropScratch)) if (c.System == sys) return RangeYield(c);
+        return 0;
     }
 
     /// <summary>Know-how's factor on the province's crop jobs, weighted by their hands (by their jobs with none filled).</summary>

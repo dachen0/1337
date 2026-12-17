@@ -27,6 +27,16 @@ static class ProductionReport
         int firstMonths = 0;
         int eng = sim.State.Countries.FindIndex(c => c.Tag == "ENG");
         if (sim.ProductionCropsOn) ClassChecks(sim);
+        // The land's food a head in a normal year at the start (net of seed): the 1337 ration the land gives, whatever
+        // the first harvest's weather draws.
+        var normal = new double[names.Length + 1, 2];
+        for (int p = 0; p < sim.Map.Count; p++)
+        {
+            if (sim.Map.Provinces[p].Sea) continue;
+            double pop = sim.TotalPop(p), food = sim.State.Provinces[p].NormalHarvest;
+            normal[of[p], 0] += food; normal[of[p], 1] += pop;
+            if (eng >= 0 && sim.State.Provinces[p].Owner == eng && sim.Latitude(p) <= 55.8) { normal[names.Length, 0] += food; normal[names.Length, 1] += pop; }
+        }
         for (int k = 1; k <= years; k++)
         {
             int target = start + k;
@@ -54,14 +64,17 @@ static class ProductionReport
         if (years > 0)
         {
             Console.WriteLine();
-            Console.WriteLine($"Wrong if (design §14 P1): rations eaten a head in {start} (England's 0.9–1.4; a region over a million people below 1.0 or above 1.8), and the mean to {Math.Min(start + years, start + 10) - 1}:");
+            int last = Math.Min(start + years, start + 10) - 1;
+            Console.WriteLine($"Wrong if (design §14 P1): the 1337 ration a head (England's 0.9–1.4; a region over a million people below 1.0 or above 1.8):");
+            Console.WriteLine($"  judged on the rations eaten, mean of the months to {last} (the weather averaged); beside, those eaten in {start} (one draw of");
+            Console.WriteLine($"  the weather) and the land's own food a head in a normal year at the start (before trade, net of seed)");
             for (int r = 0; r <= names.Length; r++)
             {
-                if (first[r, 1] <= 0 || first[r, 3] <= 0) continue;
-                double m = first[r, 2] / first[r, 3], ten = first[r, 0] / first[r, 1], people = first[r, 3] / Math.Max(1, firstMonths);
+                if (first[r, 1] <= 0 || first[r, 3] <= 0 || normal[r, 1] <= 0) continue;
+                double n0 = normal[r, 0] / normal[r, 1], m = first[r, 2] / first[r, 3], ten = first[r, 0] / first[r, 1], people = normal[r, 1];
                 bool england = r == names.Length;
-                bool wrong = england ? m < 0.9 || m > 1.4 : people > 1000 && (m < 1.0 || m > 1.8);
-                Console.WriteLine($"  {(england ? "England (ENG, south of 55.8°)" : names[r]),-28} {F(people, 0),8}k  {F(m, 2)}{(wrong ? "  WRONG" : "")}   (to {Math.Min(start + years, start + 10) - 1}: {F(ten, 2)})");
+                bool Out(double x) => england ? x < 0.9 || x > 1.4 : people > 1000 && (x < 1.0 || x > 1.8);
+                Console.WriteLine($"  {(england ? "England (ENG, south of 55.8°)" : names[r]),-28} {F(people, 0),8}k  to {last}: {F(ten, 2)}{(Out(ten) ? " WRONG" : "     ")}   in {start}: {F(m, 2)}{(Out(m) ? " (outside)" : "")}   land's normal: {F(n0, 2)}{(Out(n0) ? " (outside)" : "")}");
             }
         }
         return 0;
@@ -81,7 +94,7 @@ static class ProductionReport
                 if (c.Gross <= 0 || c.Area <= 0) continue;
                 var s = c.System;
                 hands += c.Hands;
-                double y = c.YieldPerHa;
+                double y = Simulation.RangeYield(c); // at the system's own husbandry: know-how moves yields off the 1337 evidence
                 if (s.LevelRange.Length == 2 && y < s.LevelRange[0]) { below += c.Hands; worst.Add((y / s.LevelRange[0], $"{sim.ProvinceName(p)} {s.Id} {F(y, 2)}/ha (u {F(c.U, 2)}, climate {F(c.Climate, 2)}, technique {F(c.Technique, 2)})")); }
                 if (s.LevelRange.Length == 2 && y > s.LevelRange[1]) above += c.Hands;
                 if (c.Seed > 0.4 * c.Gross || c.SeedNeed > 0.4 * c.Gross) seedHigh += c.Hands;
@@ -93,7 +106,7 @@ static class ProductionReport
         }
         string Share(double x) => hands > 0 ? $"{F(100 * x / hands, 1)}% of crop hands" : "-";
         Console.WriteLine($"Wrong if (design §14 P1), the crop classes in a normal year at the start:");
-        Console.WriteLine($"  yield a hectare below the system's range: {Share(below)}; above: {Share(above)}");
+        Console.WriteLine($"  yield a hectare (at technique 1) below the system's range: {Share(below)}; above: {Share(above)}");
         foreach (var (_, what) in worst.OrderBy(x => x.Ratio).Take(5)) Console.WriteLine($"    {what}");
         Console.WriteLine($"  seed above 40% of gross: {Share(seedHigh)}");
         Console.WriteLine($"  output a day above the floor's bound (floor_output × the system's normal): {Share(overFloor)}");
