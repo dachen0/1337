@@ -47,7 +47,7 @@ and the reach of credit are results.
 
 ### 1.1 Kinds
 
-The money agent's `HolderKind` (on `agent/money`, `sim/Systems/MoneyAccount.cs`, not yet merged) already names
+The money agent's `HolderKind` (on `agent/money`, `sim/Systems/MoneyAccount.cs`, commit 99a48ff, not yet merged) already names
 Crown, Lord, Market, Lender, Church, Town, Pops, Person, Family, Guild, Firm, Beyond, Ground, Wear and Hoard. This
 design uses them with ids as follows and asks for two more (§13).
 
@@ -747,7 +747,7 @@ Bands make no choices (§3.5).
 ## 13. What this design needs from the ledger (money agent)
 
 As of this writing `money.md` on `agent/money` has no "The ledger" section; the API in progress
-(`MoneyAccount.cs`, uncommitted) books flows by `(MoneyCause, HolderKind from, HolderKind to, amount)` and says step 3
+(`MoneyAccount.cs`, committed on `agent/money` as 99a48ff) books flows by `(MoneyCause, HolderKind from, HolderKind to, amount)` and says step 3
 will keep balances by kind and id. This design builds on that and needs:
 
 1. **A holder key (kind, id)** with stable ids that saves keep: Pops by band index; Family by estate id; Guild; Firm;
