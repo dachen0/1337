@@ -757,6 +757,50 @@ by the weights a head 0.4, 0.6, 2.5, 1.2 and 0.3 for 0–4, 5–14, 15–24, 25�
 - `FamilyState.LeftClass[province × class]`, last year's leavers, for the province section;
 - the ledger series `class_moves`.
 
+**Measured** (generated world, 100 years, seeds 1–4; `p1337 plausibility`, off against stage 1 against stage 2):
+
+| | off | stage 1 | stage 2 |
+|---|---|---|---|
+| people at the end | 14.7M | 16.8M | 16.7M |
+| lowest against 1340 | 0.46 | 0.52 | 0.51 |
+| nobles at the end | 1.6% | 7.7% | 2.5% |
+| clergy at the end | 1.5% | 2.4% | 2.1% |
+| burghers at the end | 13.2% | 12.3% | 11.5% |
+| peasants at the end | 83.7% | 77.6% | 83.9% |
+| nobles, run mean (`econ.landowner_share`, 1–3%) | 1.7% | 4.6% | 2.2% |
+| urban share, run mean (`econ.urban_share`, 7–15%) | 9.9% | 9.9% | 9.1% |
+| without work at the end | 0.27% | 6.9% | 1.1% |
+| targets ok | 169 | 176 | 171 |
+
+Of the rows measured in both stage 2 and off:
+- three left their range: `realm.revolts_crushed_share` +2%, `sea.great_arrest_share` −22%,
+  `structures.ruler_slope_constrained`;
+- two entered it: `harvest.price_famine` and `settle.deserted_end`.
+
+Stage 1 lost the same three, so they come with family's population path, not with the moves.
+
+Family's own rows out of range are stage 1's start: `family.e20_start` −7%, `family.married_start` +3%,
+`family.under15_start` +1%, and `family.marriage_boom` −12%.
+
+By rule of passing (seed 1, 1437):
+
+| Rule | Nobles, share of the people | Without a manor |
+|---|---|---|
+| `heir` | 1.5% | 10% |
+| `nobly` | 1.9% | 20% |
+| `all` | 3.8% | 58% |
+
+Under `all` the poor noble who keeps the status has no job: jobs give nobles no fallback, where the szlachta's poor
+farmed (C§1).
+
+**Not on by default yet.**
+- The family rows above, and Tests §6 (towns), are not met.
+- `ordinary_death_rate` stays.
+- What would settle it:
+  - the start's age shape and married share (stage 1);
+  - the want term reading W1's bands;
+  - a land fallback for nobles under `all` (jobs).
+
 **What it reads and writes of other systems' state** (all inside the yearly family pass on 1 January unless said;
 the pass runs first in the yearly update):
 
