@@ -898,6 +898,20 @@
     "strength": "An island trading sultanate living off pearls and Red Sea transit, balancing between Yemen, Egypt and the Bahr Negash."
   },
   {
+    "tag": "DIA",
+    "name": "Kingdom of Diara",
+    "adjective": "Diara",
+    "region": "south",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "overlord": null,
+    "empire": false,
+    "regnal": null,
+    "provinces": 13,
+    "population_k": 156,
+    "strength": "A Soninke successor kingdom in the Sahel under the Niakhate, tributary to Mali; the Diawara replace the Niakhate later."
+  },
+  {
     "tag": "DIT",
     "name": "Dithmarschen",
     "adjective": "Dithmarsian",
@@ -1232,6 +1246,20 @@
     "provinces": 32,
     "population_k": 1020,
     "strength": "Weak: the prince ruled with and against a strong boyar council led by Dmytro Dedko; the khan claimed the right to confirm the prince; Poland, Hungary and Lithuania all had claims."
+  },
+  {
+    "tag": "GAO",
+    "name": "Kingdom of Gao (Songhay)",
+    "adjective": "Songhay",
+    "region": "south",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "overlord": "MAL",
+    "empire": false,
+    "regnal": null,
+    "provinces": 20,
+    "population_k": 251,
+    "strength": "The Songhay kingship, under Mali since about 1325: the za's sons (Ali Kolon and Sulayman Nar) served at the mansa's court as hostages; the Sonni escape and found a rival line at an uncertain date."
   },
   {
     "tag": "GBR",
@@ -1820,6 +1848,20 @@
     "provinces": 2,
     "population_k": 61,
     "strength": "Duke of Jawor and Lwówek with the Lusatian towns of Lubań and Zittau; not yet a Bohemian vassal on 1 January 1337."
+  },
+  {
+    "tag": "JLF",
+    "name": "Jolof",
+    "adjective": "Wolof",
+    "region": "south",
+    "realm_type": "feudal",
+    "succession": "elective",
+    "overlord": null,
+    "empire": false,
+    "regnal": null,
+    "provinces": 11,
+    "population_k": 350,
+    "strength": "The Wolof kingdom with Waalo, Kajoor and Bawol under it, its burba chosen by a college of kings; tributary to Mali, which it leaves in the later 14th century. The founding (Ndiadiane Ndiaye) is undated."
   },
   {
     "tag": "JMU",
@@ -2433,8 +2475,8 @@
     "overlord": null,
     "empire": false,
     "regnal": "Mansa Musa I",
-    "provinces": 194,
-    "population_k": 3494,
+    "provinces": 122,
+    "population_k": 2139,
     "strength": "At the height of its reach (from Takrur and Kaabu to Gao), but much of it is held through vassal kings (Takrur, Jolof, Diara, Mema, the za of Gao) and governors (farba) at Walata and Timbuktu; succession is disputed between brothers and sons of the Keita line. Mansa Musa (death date disputed: 1332 by a reign-sum in Ibn Khaldun, 1337 preferred by Levtzion and later scholars; this gazetteer has him alive on 1 January 1337)."
   },
   {
@@ -2548,6 +2590,20 @@
     "provinces": 17,
     "population_k": 938,
     "strength": "Margrave and landgrave since 1323, the emperor's son-in-law; patiently building the Wettin territory against the Thuringian counts and the towns (the Counts' War of 1342-46 lay ahead); rich from Freiberg silver."
+  },
+  {
+    "tag": "MEM",
+    "name": "Mema",
+    "adjective": "Mema",
+    "region": "south",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "overlord": "MAL",
+    "empire": false,
+    "regnal": null,
+    "provinces": 4,
+    "population_k": 95,
+    "strength": "A Soninke kingdom west of the inland delta, said to have sheltered Sunjata in exile; a close dependant of Mali since its founding."
   },
   {
     "tag": "MET",
@@ -3796,6 +3852,20 @@
     "strength": "Middling: a sizeable principality between Lithuania and Moscow, drifting into Lithuania's orbit; it refused the Horde's tribute and drew a punitive campaign in 1340."
   },
   {
+    "tag": "SNE",
+    "name": "Sine and Saloum",
+    "adjective": "Serer",
+    "region": "south",
+    "realm_type": "tribal",
+    "succession": "tanistry",
+    "overlord": null,
+    "empire": false,
+    "regnal": null,
+    "provinces": 6,
+    "population_k": 180,
+    "strength": "Serer kingdoms on Mali's Atlantic edge, tributary through Kaabu; Guelowar origin traditions put their founders from Kaabu in the mid-14th century. The grade is inferred."
+  },
+  {
     "tag": "SNH",
     "name": "Sanhaja of the western desert",
     "adjective": "Sanhaja",
@@ -3805,8 +3875,8 @@
     "overlord": null,
     "empire": false,
     "regnal": null,
-    "provinces": 7,
-    "population_k": 11,
+    "provinces": 8,
+    "population_k": 19,
     "strength": "No crown: a confederation of lineages whose chiefs answer to their own kin and councils; any outsider must treat with each in turn. The Hassani Arabs are pressing in from the north."
   },
   {
@@ -4060,6 +4130,20 @@
     "provinces": 1,
     "population_k": 47,
     "strength": "King 1317-1343 of the Clann Tairdelbaig; after the Ó Briain victory at Dysert O'Dea (1318) English Thomond collapsed, and Bunratty was destroyed in 1332. Birth year unknown."
+  },
+  {
+    "tag": "TKR",
+    "name": "Kingdom of Takrur",
+    "adjective": "Takruri",
+    "region": "south",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "overlord": null,
+    "empire": false,
+    "regnal": null,
+    "provinces": 11,
+    "population_k": 250,
+    "strength": "The oldest Muslim kingdom of the Senegal valley; al-Umari counts Takrur among the mansa's dependants, but its kings kept their court and paid tribute rather than serving; it slips away from Mali in the later 14th century."
   },
   {
     "tag": "TLE",
@@ -4340,6 +4424,20 @@
     "provinces": 2,
     "population_k": 75,
     "strength": "The eastern Mecklenburg lordship split among Werle lines (Güstrow and Goldberg; Waren split off in 1337)."
+  },
+  {
+    "tag": "WGD",
+    "name": "Wagadu",
+    "adjective": "Wagadu",
+    "region": "south",
+    "realm_type": "feudal",
+    "succession": "agnatic",
+    "overlord": "MAL",
+    "empire": false,
+    "regnal": null,
+    "provinces": 6,
+    "population_k": 65,
+    "strength": "The old Ghana kingship survives as a Malian dependency: al-Umari counts the king of Ghana among the mansa's vassals, the only one he says kept the title of king."
   },
   {
     "tag": "WRG",

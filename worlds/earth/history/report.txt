@@ -1,7 +1,7 @@
-Earth history assembled for 1337.1.1 from 4 gazetteer regions (centre, east, south, west): 321 polities, 8182 places, 478 lordships, 668 population regions, 259 cultures, 36 religions.
+Earth history assembled for 1337.1.1 from 4 gazetteer regions (centre, east, south, west): 328 polities, 8182 places, 471 lordships, 668 population regions, 259 cultures, 36 religions.
 4684 passable land provinces: 3665 hold a place, 874 take the nearest place, 112 are in 8 placeholder realms.
-614 provinces hold places of more than one owner (listed below).
-323 countries (315 from the gazetteer), 503 characters in 225 houses.
+615 provinces hold places of more than one owner (listed below).
+330 countries (322 from the gazetteer), 503 characters in 225 houses.
 Population 141.9 million; terrain capacities and land jobs scaled ×7.74 so the provinces holding 85% of it start within capacity (common/terrain/90_earth_capacity.json).
 
 Gazetteer issues:
@@ -69,6 +69,7 @@ Gaps:
   DEO: ruler 'the Deora rao of Abu (name not recorded)' is not one person; the court is generated
   DGN: ruler 'village elders (hogon)' is not one person; the court is generated
   DHL: ruler 'the sultan of Dahlak (name not recorded for the 1330s)' is not one person; the court is generated
+  DIA: ruler 'the Niakhate king of Diara (name not recorded)' is not one person; the court is generated
   DIT: ruler 'The land of Dithmarschen' is not one person; the court is generated
   DRA (Daura): capital 'Daura' is not a place inside its provinces; using its most populous province
   DRA: ruler 'the queen or king of Daura (name not recorded)' is not one person; the court is generated
@@ -80,6 +81,7 @@ Gaps:
   FLO: ruler 'The Priors and the Gonfaloniere of Justice' is not one person; the court is generated
   FUE: ruler 'Unknown' is not one person; the court is generated
   FZN: ruler 'the ruler of Traghan (name not recorded), Kanem's client' is not one person; the court is generated
+  GAO: ruler 'the za of Gao (name not recorded)' is not one person; the court is generated
   GBR: ruler 'the sarkin Gobir (name not recorded)' is not one person; the court is generated
   GCA: ruler 'Unknown' is not one person; the court is generated
   GHD: ruler 'the council (jama'a) of the clans of Ghadames' is not one person; the court is generated
@@ -96,6 +98,7 @@ Gaps:
   HLS (Holstein-Rendsburg): capital 'Rendsburg' is not a place inside its provinces; using its most populous province
   IDR: ruler 'the Rathore rao of Idar (name not recorded)' is not one person; the court is generated
   JAW (Duchy of Jawor): capital 'Jawor (Jauer)' is not a place inside its provinces; using its most populous province
+  JLF: ruler 'the burba Jolof (name not recorded)' is not one person; the court is generated
   JMU: ruler 'the raja of Jammu (name not recorded)' is not one person; the court is generated
   JOL: ruler 'village and lineage heads' is not one person; the court is generated
   JRW: ruler 'the Jarwanid emir (name not recorded)' is not one person; the court is generated
@@ -114,6 +117,7 @@ Gaps:
   LAU (Saxe-Lauenburg): capital 'Ratzeburg' is not a place inside its provinces; using its most populous province
   LPA: ruler 'Unknown' is not one person; the court is generated
   LUB: ruler 'Council of Lübeck' is not one person; the court is generated
+  MEM: ruler 'the farin of Mema (name not recorded)' is not one person; the court is generated
   MHR: ruler 'the Mahra tribal sultans' is not one person; the court is generated
   MKN: ruler 'the malik of Kech (name not recorded)' is not one person; the court is generated
   MKR: ruler 'the king of Dongola (unknown after Siti, attested to December 1333; Muslim and Christian claimants alternate)' is not one person; the court is generated
@@ -145,6 +149,7 @@ Gaps:
   SAR: ruler 'village and clan heads of the Sara, Kara, Fertit and Dinka' is not one person; the court is generated
   SIE: ruler 'The Nine (Noveschi)' is not one person; the court is generated
   SML: ruler 'clan elders and port shaykhs' is not one person; the court is generated
+  SNE: ruler 'the maad of Sine (name not recorded)' is not one person; the court is generated
   SNH (Sanhaja of the western desert): capital 'Wadan' is not a place inside its provinces; using its most populous province
   SNH: ruler 'the chiefs of the Lamtuna, Juddala and Idaw al-Hajj' is not one person; the court is generated
   SOO: ruler 'the Soomra chief (name not established for 1337)' is not one person; the court is generated
@@ -154,6 +159,7 @@ Gaps:
   TBU: ruler 'the clan heads of the Teda and Daza' is not one person; the court is generated
   TCO (Kingdom of Tír Chonaill): capital 'Kilmacrenan' is not a place inside its provinces; using its most populous province
   TFE: ruler 'Unknown' is not one person; the court is generated
+  TKR: ruler 'the king of Takrur (name not recorded)' is not one person; the court is generated
   TRG (Tuareg confederations (Ahaggar, Ajjer, Tadmekka)): capital 'Abalessa (Ahaggar)' is not a place inside its provinces; using its most populous province
   TRG: ruler 'the amenokals of the Kel Ahaggar, Kel Ajjer and Kel Tadmekka (names not recorded)' is not one person; the court is generated
   TWT: ruler 'the jama'as of the ksour (Tamentit leading)' is not one person; the court is generated
@@ -161,6 +167,7 @@ Gaps:
   URB (Lordship of Urbino (Montefeltro)): capital 'Urbino' is not a place inside its provinces; using its most populous province
   VAI: ruler 'not established' is not one person; the court is generated
   VYA: ruler 'not established' is not one person; the court is generated
+  WGD: ruler 'the king of Ghana (name not recorded)' is not one person; the court is generated
   WRG: ruler 'the sultan of the Banu Abi Ghabul (name not recorded)' is not one person; the court is generated
   YUG (Yugra): capital 'Lyapin' is not a place inside its provinces; using its most populous province
   YUG: ruler 'not established' is not one person; the court is generated
@@ -212,7 +219,7 @@ Gaps:
   lordship west:clisson (Lordship of Clisson) decides no province (no place names it, or the crown's places outweigh its own)
   lordship west:castellbo (Viscounty of Castellbò) decides no province (no place names it, or the crown's places outweigh its own)
   lordship west:barcelos (County of Barcelos) decides no province (no place names it, or the crown's places outweigh its own)
-  realms: 315 countries take their realm type from the gazetteer; 59 provinces start in the crown's domain because their places are royal (notes naming a royal or crown town or castle)
+  realms: 322 countries take their realm type from the gazetteer; 59 provinces start in the crown's domain because their places are royal (notes naming a royal or crown town or castle)
   diplomacy: war centre:genoese_exiles: a side is lordships or countries off the map; left out
   diplomacy: war centre:zurich_exiles: a side is lordships or countries off the map; left out
   diplomacy: war east:teutonic_lithuanian_war repeats centre:teutonic_vs_lithuania (TEU against LIT); kept centre:teutonic_vs_lithuania
@@ -220,7 +227,7 @@ Gaps:
   diplomacy: claim south:golden_horde_azerbaijan: GOL on JAL listed twice; kept the first
   diplomacy: war west:revolt_juan_manuel: a side is lordships or countries off the map; left out
   diplomacy: war west:comtois_revolt: a side is lordships or countries off the map; left out
-  diplomacy: 12 wars, 52 homages, 3 tributes, 15 alliances, 19 truces, 19 claims; ties with no form in the game yet: 15 dispute, 5 dynastic, 2 embargo, 6 endemic_raiding, 1 homage_dispute, 2 peace, 2 trade, 10 treaty
+  diplomacy: 12 wars, 55 homages, 7 tributes, 15 alliances, 19 truces, 19 claims; ties with no form in the game yet: 15 dispute, 5 dynastic, 2 embargo, 6 endemic_raiding, 1 homage_dispute, 2 peace, 2 trade, 10 treaty
 
 Duplicates dropped:
   Philadelphia (src/south, BYZ) duplicates Philadelphia (src/east, BYZ); kept src/east's
@@ -246,7 +253,7 @@ Near places of two regions with different names (kept):
   Scutari (Chrysopolis) (src/south, BYZ) and Chalcedon (src/east, BYZ), 3.4 km apart: both kept
   Scutari (Chrysopolis) (src/south, BYZ) and Pera (src/east, GEN), 3.9 km apart: both kept
 
-Provinces holding places of another owner (614; the owner with most place weight inside wins):
+Provinces holding places of another owner (615; the owner with most place weight inside wins):
   18 Moura: POR by Moura; also Alconchel (CAS)
   24 Coria: CAS by Coria; also Monsanto (POR)
   25 Cáceres: CAS by Cáceres; also Marvão (POR)
@@ -808,7 +815,8 @@ Provinces holding places of another owner (614; the owner with most place weight
   3137 Tavira: POR by Tavira; also Ayamonte (CAS)
   3202 Tedote: LPA by Tedote; also Echedo (HIE)
   3205 Taoro: TFE by Taoro; also Mulagua (GOM)
-  3263 Aleg (Brakna): MAL by Bogue; also Aleg (Brakna) (SNH)
+  3219 Bawol (Diourbel): SNE by Sine (Diakhao); also Bawol (Diourbel) (JLF)
+  3263 Aleg (Brakna): SNH by Aleg (Brakna); also Bogue (TKR)
   3669 Walale (Ifat): IFA by Walale (Ifat); also Efrata (ETH), Gewani (AFA)
   3702 Lughaya: IFA by Lughaya; also Bulhar (SML)
   3786 Amba Alage: AFA by Abala; also Amba Alage (ETH)
@@ -867,7 +875,6 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   MAM  Mamluk Sultanate                          155 provinces     6280k   regions     6280k (+0%)
   DEL  Sultanate of Delhi                        178 provinces     5754k   regions     8200k (-30%)
   ENG  Kingdom of England                        116 provinces     5641k   regions     5901k (-4%)
-  MAL  Mali Empire                               194 provinces     3494k   regions     3650k (-4%)
   MAR  Marinid Sultanate                         107 provinces     3224k   regions     3360k (-4%)
   CAS  Crown of Castile                          106 provinces     3192k   regions     3200k (-+0%)
   NAP  Kingdom of Sicily (Naples)                 59 provinces     3023k   regions     3140k (-4%)
@@ -877,6 +884,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   GOL  Golden Horde (Ulus of Jochi)              204 provinces     2590k   regions     2590k (+0%)
   BAV  Upper Bavaria (the Emperor Louis IV)       48 provinces     2450k   regions     1790k (+37%)
   AUS  Duchy of Austria (the Habsburg lands)      50 provinces     2282k   regions     2485k (-8%)
+  MAL  Mali Empire                               122 provinces     2139k   regions     2320k (-8%)
   HAF  Hafsid Sultanate                           61 provinces     2090k   regions     2090k (+0%)
   JAL  Ilkhanate of Hasan Buzurg (Jalayirid)      85 provinces     2067k   regions     2100k (-2%)
   BYZ  Byzantine Empire                           53 provinces     1848k   regions     1890k (-2%)
@@ -939,6 +947,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   BOS  Banate of Bosnia                           11 provinces      360k   regions      360k (-+0%)
   GRA  Nasrid Emirate of Granada                  10 provinces      350k   regions      350k (+0%)
   TVE  Principality of Tver                        8 provinces      350k   regions      350k (+0%)
+  JLF  Jolof                                      11 provinces      350k   regions      350k (-+0%)
   CND  Candar Beylik                              10 provinces      350k   regions      400k (-13%)
   WUR  County of Württemberg                       5 provinces      326k   regions      695k (-53%)
   SMO  Grand Principality of Smolensk             16 provinces      320k   regions      320k (-+0%)
@@ -964,9 +973,11 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   GEL  County of Guelders                          5 provinces      262k   regions      165k (+58%)
   BRU  Duchy of Brunswick (Göttingen-Wolfenbüttel)    5 provinces      259k   regions      225k (+15%)
   FER  Lordship of Ferrara (Este)                  4 provinces      257k   regions      445k (-42%)
+  GAO  Kingdom of Gao (Songhay)                   20 provinces      251k   regions      300k (-16%)
   MNT  Mentese Beylik                              4 provinces      250k   regions      250k (+0%)
   SIE  Republic of Siena                           5 provinces      250k   regions      250k (+0%)
   KCH  Samma (Jadeja) chiefs of Kutch              8 provinces      250k   regions      250k (+0%)
+  TKR  Kingdom of Takrur                          11 provinces      250k   regions      250k (-+0%)
   JNG  Jangladesh                                 13 provinces      250k   regions      250k (-+0%)
   LOR  Duchy of Lorraine                           7 provinces      250k   regions      340k (-27%)
   OMN  Nabhanid Oman                              15 provinces      248k   regions      350k (-29%)
@@ -995,6 +1006,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   BEJ  Beja of the Red Sea hills                  16 provinces      187k   regions       90k (+108%)
   PAV  Commune of Pavia                            4 provinces      185k   regions      185k (+0%)
   LUN  Duchy of Lüneburg                           4 provinces      183k   regions      230k (-20%)
+  SNE  Sine and Saloum                             6 provinces      180k   regions      180k (+0%)
   TEK  Teke Beylik                                 4 provinces      180k   regions      180k (+0%)
   CYP  Kingdom of Cyprus                           4 provinces      180k   regions      180k (-+0%)
   HDR  Hadramawt                                  10 provinces      180k   regions      180k (-+0%)
@@ -1009,6 +1021,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   PER  Commune of Perugia                          3 provinces      162k
   SAR  Peoples of the southern savanna (Chari to the Bahr al-Arab)   18 provinces      157k   regions      100k (+57%)
   FUL  Prince-Abbey of Fulda                       2 provinces      157k   regions       90k (+74%)
+  DIA  Kingdom of Diara                           13 provinces      156k   regions      250k (-38%)
   JOL  Atlantic coastal peoples (Jola, Papel, Bijago, Baga)   11 provinces      153k
   PAS  Prince-Bishopric of Passau                  3 provinces      152k
   PLT  Peoples of the Bauchi and Jos plateau      19 provinces      150k   regions      150k (+0%)
@@ -1061,6 +1074,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   AVR  Avar nutsaldom                              3 provinces       98k   regions      200k (-51%)
   KOE  Free City of Cologne                        1 provinces       97k
   ASR  Tribes of Asir and Najran                   7 provinces       96k   regions      200k (-52%)
+  MEM  Mema                                        4 provinces       95k
   ARZ  Lordship of Arezzo (Tarlati)                1 provinces       95k   regions       95k (+0%)
   ATH  Duchy of Athens and Neopatras               4 provinces       95k   regions       95k (+0%)
   KTS  Katsina                                     6 provinces       94k
@@ -1097,6 +1111,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   RIG  Archbishopric of Riga                       2 provinces       65k   regions       65k (+0%)
   ANH  Anhalt                                      3 provinces       65k   regions       65k (+0%)
   NAM  Margraviate of Namur                        2 provinces       65k   regions       65k (-+0%)
+  WGD  Wagadu                                      6 provinces       65k
   VLT  Counties of Valentinois and Diois           2 provinces       64k
   GLL  Biya-pish (eastern Gilan)                   2 provinces       64k
   CLE  County of Cleves                            2 provinces       63k   regions      160k (-60%)
@@ -1160,6 +1175,7 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   PRM  Great Perm                                  3 provinces       20k   regions       20k (-+0%)
   OPO  Duchy of Opole                              3 provinces       20k
   NAX  Duchy of the Archipelago                    2 provinces       19k   regions       35k (-45%)
+  SNH  Sanhaja of the western desert               8 provinces       19k   regions       80k (-76%)
   MZB  Ibadi Mzab                                  1 provinces       18k
   TYRW Kingdom of Tír Eoghain                      1 provinces       18k
   TCO  Kingdom of Tír Chonaill                     1 provinces       18k   regions       57k (-69%)
@@ -1170,7 +1186,6 @@ Realms: provinces, people on the map, and the total of the regions whose places 
   MBL  County of Montbéliard                       1 provinces       14k
   KFR  Kafiristan                                  1 provinces       13k
   OBR  The Wicklow mountains (O'Byrne and O'Toole)    1 provinces       13k
-  SNH  Sanhaja of the western desert               7 provinces       11k   regions       80k (-86%)
   ISL  Lordship of the Isles                       2 provinces       11k
   LAN  Lanzarote                                   1 provinces       10k
   NJD  Najd and al-Yamama                          1 provinces       10k   regions      200k (-95%)
