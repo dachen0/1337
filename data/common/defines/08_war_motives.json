@@ -1,0 +1,9 @@
+// Why wars begin, stage 1: stakes and occasions in shadow (sim/Data/WarMotivesDefines.cs; sim/Systems/WarOccasions.cs,
+// WarStakes.cs; docs/design/war_motives.md §5 stage 1; evidence docs/research/war_motives.md). Off: nothing is
+// computed. On: the occasions and stakes are computed and handed to an observer; nothing is saved and nothing reads
+// them, so the state is the same either way. mods/war_stakes_shadow_on turns it on for comparing runs.
+{
+  "war_stakes_shadow": false,
+  "war_council_months": 3,     // a court reviews its occasions once a season (design §2.1)
+  "war_occasion_months": 12    // an opening stands a year after the change that made it (R§1.2: the year of a ruler's death, Kokkonen and Sundell 2017)
+}

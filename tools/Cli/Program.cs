@@ -38,6 +38,7 @@ try
         "court" => CourtReport.Command(opts, LoadData),
         "court4" => Court4Report.Command(opts, LoadData), // court step 4 against step 3 (Court4Report.cs)
         "prospects" => ProspectReport.Command(opts, LoadData),
+        "war-stakes" => WarStakesReport.Command(opts, LoadData, WorldOption()?.Path), // why wars begin, stage 1 (WarStakesReport.cs)
         "wages" => WagesReport.Command(opts, LoadData), // wages: the arc after the plague (WagesReport.cs)
         "persons" => PersonsReport.Command(opts, LoadData),
         "known-world" => KnownWorldReport.Command(args, opts, LoadData, root), // the known world (KnownWorldReport.cs)
@@ -126,6 +127,9 @@ int Help()
           prospects [--years 100] [--seeds 1,2,3,4] [--sweep 5] [--csv dir] [--examples 2]: the shadow log of conquest
                    prospects beside the AI's war targets (docs/design/conquest_shadow.md): ranking, forecast against
                    outcome, misses.
+          war-stakes [--world earth|globe] [--years 100] [--seeds 1,2,3,4] [--parallel n] [--off] [--csv dir]: why wars begin,
+                   stage 1 (docs/design/war_motives.md §5): occasions by kind, the present declarations across them, the
+                   succession effect against a true baseline, where the crown's stake and the present decision disagree.
           court4   [--years 30] [--seeds 1,2,3,4] [--parallel n]: court step 4 against step 3, commitments on in both
                    (docs/design/court_experiment.md "4."): holders' answers, recovery wars, promises of payment, the
                    threat's growth term under both rules on the same state.
