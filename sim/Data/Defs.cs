@@ -186,12 +186,23 @@ public static class ModKeys
     public const string BuildCost = "build_cost";
     /// <summary>Change in the harvest's yield (devastation, sieges, improvements).</summary>
     public const string Harvest = "harvest";
+    /// <summary>Change in how much the harvest varies from year to year (husbandry: drainage, more crops, stall-feeding).</summary>
+    public const string HarvestVariability = "harvest_variability";
+    /// <summary>Change in the interest the crown pays on its debt (credit: bills, public debt, banks).</summary>
+    public const string Interest = "interest";
+    /// <summary>Added to the share of infected ships a port quarantine stops (medicine: health boards, lazarettos).</summary>
+    public const string Quarantine = "quarantine";
+    /// <summary>Change in how fast know-how is learned from others (letters: readers, printed manuals, schools).</summary>
+    public const string TechniqueSpread = "technique_spread";
+    /// <summary>Change in how much a port learns and trades by sea (shipbuilding, navigation).</summary>
+    public const string Shipping = "shipping";
 
     public static readonly HashSet<string> All = new()
     {
         TaxEfficiency, ProductionEfficiency, Manpower, PopGrowth, PopCapacity, Satisfaction,
         Assimilation, Conversion, FortLevel, Defence, ArmyMorale, ArmyMaintenance, CombatAbility,
         SiegeAbility, BuildCost, Harvest,
+        HarvestVariability, Interest, Quarantine, TechniqueSpread, Shipping,
     };
 
     /// <summary>Keys shown as absolute numbers rather than percentages.</summary>
@@ -459,7 +470,29 @@ public sealed class DiseaseDefines
     /// close its harbour (Liguria's cordons failed in 1656 where Rome's held). False: round one's flat
     /// <c>quarantine_effect</c> everywhere — the same state and the same hash.
     /// </summary>
-    public bool ControlsByPlace = false;
+    public bool ControlsByPlace = true;
+    /// <summary>
+    /// How much of the local quarantine practice's depth is added to what the court knows: a lazaretto and a health
+    /// board are at a port, not at the seat. [fit] — no source puts a number on how much a lazaretto stops.
+    /// </summary>
+    public double ControlPerLocalDepth = 0.15;
+    /// <summary>
+    /// Place-years of the quarantine practice added each month a realm's controls stand at a province it holds:
+    /// this is how the practice is learnt by doing (know-how's <c>AddPracticeAt</c>). Ragusa's thirty days in 1377
+    /// became Venice's lazaretto in 1423 and Marseille's fifty to sixty days by 1720 because it was done.
+    /// </summary>
+    public double ControlDoingPerMonth = 0.02;
+    /// <summary>Share of a province's customs and tolls given up while its controls stand (ships held pay no duty). [fit]</summary>
+    public double ControlTradeCost = 0.25;
+
+    // --- Round two: one random stream for epidemics (docs/design/disease.md "Round two") ---
+
+    /// <summary>
+    /// True: the disease system draws from its own stream, seeded from the game's seed without touching the shared
+    /// one, so the pandemic arrives in the same year whatever else is switched on and an experiment's two arms are
+    /// not confounded by plague timing. False: the shared stream, as before, with the same hashes.
+    /// </summary>
+    public bool OwnRandomStream = true;
 }
 
 /// <summary>

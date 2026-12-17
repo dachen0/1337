@@ -254,8 +254,8 @@ public sealed partial class Simulation
             FinanceNews(c.Id, "arrears", Importance.Minor, MessageKind.Good, $"{c.Name} has paid its arrears of wages and pay.", "finance.arrears");
     }
 
-    /// <summary>A country's armies are mercenary companies (armies by source will say; none are yet).</summary>
-    public bool IsCompany(Army a) => false;
+    /// <summary>A hired company (armies by source, Musters.cs).</summary>
+    public bool IsCompany(Army a) => IsCompanyArmy(a);
 
     /// <summary>
     /// Called daily for each army (Campaign.cs): men whose pay is months behind, abroad or in a company, take it from
@@ -386,16 +386,17 @@ public sealed partial class Simulation
         foreach (var a in State.Armies)
         {
             if (a.Owner != c) continue;
-            double v = a.Regiments * D.RegimentUpkeep;
+            double v = ArmiesOn ? ArmyPay(a) : a.Regiments * D.RegimentUpkeep; // armies by source (Musters.cs): pay by the army's men and source
             regs += a.Regiments;
             armies++;
             total += v;
-            if (armies <= 12) b.Add($"{a.Name}: {a.Regiments} {(a.Regiments == 1 ? "regiment" : "regiments")} × {Breakdown.Num(D.RegimentUpkeep, 2)}", v);
+            if (armies <= 12) b.Add(ArmiesOn ? $"{a.Name}: {ArmySourceLine(a)}" : $"{a.Name}: {a.Regiments} {(a.Regiments == 1 ? "regiment" : "regiments")} × {Breakdown.Num(D.RegimentUpkeep, 2)}", v);
         }
-        if (armies > 12) b.Add($"{armies - 12} other armies", regs * D.RegimentUpkeep - b.Lines.Where(l => l.Kind == Breakdown.Kind.Add).Sum(l => l.Value));
+        if (armies > 12) b.Add($"{armies - 12} other armies", total - b.Lines.Where(l => l.Kind == Breakdown.Kind.Add).Sum(l => l.Value));
         if (armies == 0) b.Note("No regiments under arms");
         foreach (var l in mod.Lines) if (l.Kind == Breakdown.Kind.Percent) b.Pct(l.Label, l.Value);
-        b.Note($"{Breakdown.Num(D.RegimentUpkeep, 2)} gold a month per regiment of {D.RegimentSize:N0} men (research: arrayed foot about 7)");
+        b.Note(ArmiesOn ? "Each army is paid by its source and its men (common/armies): arrayed men and the household by the crown, a lord's men only when the crown pays them, a company its price"
+            : $"{Breakdown.Num(D.RegimentUpkeep, 2)} gold a month per regiment of {D.RegimentSize:N0} men (research: arrayed foot about 7)");
         return total * factor;
     }
 
@@ -404,8 +405,8 @@ public sealed partial class Simulation
     {
         var mod = b != null ? new Breakdown() : null;
         double m = CountryMod(a.Owner, ModKeys.ArmyMaintenance, mod);
-        double v = a.Regiments * D.RegimentUpkeep;
-        b?.Base($"{a.Regiments} {(a.Regiments == 1 ? "regiment" : "regiments")} × {Breakdown.Num(D.RegimentUpkeep, 2)}", v);
+        double v = ArmiesOn ? ArmyPay(a) : a.Regiments * D.RegimentUpkeep; // armies by source (Musters.cs)
+        b?.Base(ArmiesOn ? ArmySourceLine(a) : $"{a.Regiments} {(a.Regiments == 1 ? "regiment" : "regiments")} × {Breakdown.Num(D.RegimentUpkeep, 2)}", v);
         if (mod != null) foreach (var l in mod.Lines) if (l.Kind == Breakdown.Kind.Percent) b!.Pct(l.Label, l.Value);
         return v * Math.Max(0, 1 + m);
     }

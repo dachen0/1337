@@ -18,6 +18,13 @@ public sealed class EpidemicState
     public List<CountryWave> Waves = new();
     /// <summary>Countries whose ports turn away ships from infected places, sorted by id.</summary>
     public List<int> Quarantine = new();
+    /// <summary>
+    /// The epidemics' own random stream (round two: <c>own_random_stream</c>), so that the year the pandemic
+    /// arrives does not move when another system is switched on or off. Null while the shared stream is in use,
+    /// and in a save written before round two: it is made on first use from the game's seed, without drawing from
+    /// the shared stream (as the climate's and the persons' are).
+    /// </summary>
+    public Rng? Own;
 }
 
 public sealed class DiseaseState

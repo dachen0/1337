@@ -49,7 +49,7 @@ public sealed partial class Simulation
             {
                 int site = ArrivalSite(d);
                 if (site >= 0)
-                    Schedule(State.Day + Rng.Next(365), EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Outside, site);
+                    Schedule(State.Day + DRng.Next(365), EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Outside, site);
             }
         }
 
@@ -77,14 +77,14 @@ public sealed partial class Simulation
                 for (int j = 0; j < k; j++)
                 {
                     // Weighted by the size of the town: the bigger the market, the more rats and the more traffic.
-                    double r = Rng.NextDouble() * total;
+                    double r = DRng.NextDouble() * total;
                     int site = focusSites[^1];
                     for (int i = 0; i < focusSites.Count; i++)
                     {
                         r -= focusWeight[i];
                         if (r < 0) { site = focusSites[i]; break; }
                     }
-                    Schedule(State.Day + Rng.Next(365), EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Reservoir, site);
+                    Schedule(State.Day + DRng.Next(365), EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Reservoir, site);
                 }
             }
         }

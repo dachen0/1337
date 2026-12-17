@@ -33,19 +33,27 @@ public sealed partial class Simulation
     /// </summary>
     public double ControlStrength(int country, int province)
     {
-        double b = Data.DiseaseDefines.QuarantineEffect;
+        double b = QuarantineStops(country);   // know-how: the data's base plus the court's quarantine modifier
         if (!Data.DiseaseDefines.ControlsByPlace) return b;
         if (province < 0 || province >= Map.Count) return b;
-        // The crown's grip on the place: nothing at all while the province is occupied.
+        // What is actually done here, over and above what the court knows: a lazaretto and a health board are at a
+        // port, not at the seat (know-how's PracticeDepthAt; the practice is declared in data alone).
+        double here = PracticeDepthAt(province, QuarantinePractice);
+        b = Math.Min(0.98, b + Data.DiseaseDefines.ControlPerLocalDepth * here);
+        // The crown's grip on the place: nothing at all while the province is occupied. Rome held 1656-57 to 80 per
+        // thousand where Liguria's cordons failed completely.
         double grip = Math.Clamp(Grip(province), 0, 1);
         return Math.Clamp(b * grip, 0, 1);
     }
+
+    /// <summary>The practice that holds the plague controls (declared in data under common/practices).</summary>
+    public const string QuarantinePractice = "quarantine";
 
     /// <summary>Whether a seed arriving in this province is stopped by its owner's controls.</summary>
     bool ControlsStop(int province)
     {
         int owner = State.Provinces[province].Owner;
         if (owner < 0 || !IsQuarantined(owner)) return false;
-        return Rng.Chance(ControlStrength(owner, province));
+        return DRng.Chance(ControlStrength(owner, province));
     }
 }

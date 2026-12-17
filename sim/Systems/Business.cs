@@ -168,6 +168,12 @@ public static class BusinessKinds
         Register(new LoanDueKind());
         Register(new FallenLandsKind());
         Register(new ProposalOfferKind());
+        // Armies by source (BusinessArmies.cs): the lords' and the companies' questions.
+        Register(new ContingentTermKind());
+        Register(new LordRefusalKind());
+        Register(new CompanyArrearsKind());
+        Register(new CompanyOfferKind());
+        Register(new CompanyContractKind());
         Register(new EstatePetitionKind());
         Register(new GrantAnswerKind());
         Register(new LordsDemandKind());

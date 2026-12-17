@@ -1,0 +1,5 @@
+// Know-how (sim/Systems/Technique.cs; docs/design/technique.md). The practices, advances and their numbers are in
+// common/practices, common/advances and common/practice_defines.
+{
+  "know_how_enabled": true  // false: no practices or advances, behaviour and saves exactly as without them
+}

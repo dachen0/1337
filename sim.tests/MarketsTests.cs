@@ -33,8 +33,11 @@ public class MarketsTests
         // Golden hashes of the test world (seed 3) with markets off. First taken from the code without markets (realism
         // at 5df2b5b, before the merge); retaken when the realm merged (agent/realm: lords change every state) and for
         // diplomacy round 2 (standing disputes add state and change how wars end); and for succession wars (agent/succession: claims, contests, depositions and risings with aims add state and change how risings end).
-        // Wages off too (agent/wages: with wages on the division of output changes every state).
-        var sim = Simulation.NewGame(w.DataNoMarketsNoWagesNoAssemblies, 3); // assemblies off too
+        // Wages off too (agent/wages: with wages on the division of output changes every state); assemblies off too; and
+        // know-how (on by default, agent/technique): that code had none, and off it leaves the state untouched.
+        var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
+            "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, " + WorldFixture.LaterOff + " }"),
+            "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)), 3); // persons off too: a shadow whose records are hashed
         Assert.False(sim.MarketsOn);
         Assert.Null(sim.State.Markets);
         // The state carries its format version: pin it, so that a later format bump alone does not change the hashes.

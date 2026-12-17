@@ -52,10 +52,22 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ setup
 
+    /// <summary>
+    /// The stream the epidemics draw from: their own when round two's <c>own_random_stream</c> is on, so that the
+    /// year the pandemic arrives does not move when another system is switched on or off (three agents measured
+    /// that confounding before it was fixed); otherwise the game's shared stream, exactly as before.
+    /// </summary>
+    Rng DRng => Data.DiseaseDefines.OwnRandomStream && Epi.Own != null ? Epi.Own : State.Rng;
+
     /// <summary>Sizes the saved per-disease arrays to the data and the map, and builds the caches.</summary>
     void EnsureDiseases()
     {
         if (diseaseReady) return;
+        // A game begun before round two, or a state built by hand: make the stream from the game's own stream
+        // without drawing from it (as Persons.cs and the climate do). A new game seeds it in NewGame instead,
+        // from the seed itself, where nothing has drawn yet.
+        if (Data.DiseaseDefines.OwnRandomStream && Epi.Own == null)
+            Epi.Own = new Rng(new Rng(State.Rng.State ^ 0x00D15EA5E1337UL).NextU64());
         var defs = Data.Diseases;
         int n = Map.Count;
         while (Epi.Diseases.Count < defs.Count) Epi.Diseases.Add(new DiseaseState());
@@ -401,7 +413,7 @@ public sealed partial class Simulation
                 int nb = pd.Neighbors[k];
                 if (Map.Provinces[nb].Sea || at[nb] != null) continue;
                 double lam = export / pd.NeighborDays[k];
-                if (Rng.Chance(1 - Math.Exp(-lam))) Seed(d, nb, OutbreakRoute.Land, p, def.SeedPeople, false);
+                if (DRng.Chance(1 - Math.Exp(-lam))) Seed(d, nb, OutbreakRoute.Land, p, def.SeedPeople, false);
             }
         }
 
@@ -421,7 +433,7 @@ public sealed partial class Simulation
             {
                 double chance = 1 - Math.Exp(-def.ArmyCatch * infectedShare * dt);
                 foreach (var a in here)
-                    if (FindArmyInfection(a.Id, d) < 0 && Rng.Chance(chance)) InfectArmy(a, d, def);
+                    if (FindArmyInfection(a.Id, d) < 0 && DRng.Chance(chance)) InfectArmy(a, d, def);
             }
         }
     }
@@ -429,10 +441,10 @@ public sealed partial class Simulation
     int Poisson(double mean)
     {
         if (mean <= 0) return 0;
-        if (mean > 30) return (int)Math.Round(mean + Math.Sqrt(mean) * Rng.Gaussian());
-        double l = Math.Exp(-mean), prod = Rng.NextDouble();
+        if (mean > 30) return (int)Math.Round(mean + Math.Sqrt(mean) * DRng.Gaussian());
+        double l = Math.Exp(-mean), prod = DRng.NextDouble();
         int k = 0;
-        while (prod > l) { k++; prod *= Rng.NextDouble(); }
+        while (prod > l) { k++; prod *= DRng.NextDouble(); }
         return k;
     }
 
@@ -578,7 +590,7 @@ public sealed partial class Simulation
     {
         var links = PortLinks(from);
         if (links.Length == 0) return;
-        double r = Rng.NextDouble() * links[^1].Cumulative;
+        double r = DRng.NextDouble() * links[^1].Cumulative;
         int lo = 0, hi = links.Length - 1;
         while (lo < hi)
         {
@@ -587,7 +599,7 @@ public sealed partial class Simulation
         }
         var pick = links[lo];
         // The disease may burn out among the crew before the ship makes port.
-        if (!Rng.Chance(Math.Exp(-pick.Days / Math.Max(0.1, def.VoyageSurvivalDays)))) return;
+        if (!DRng.Chance(Math.Exp(-pick.Days / Math.Max(0.1, def.VoyageSurvivalDays)))) return;
         Schedule(State.Day + Math.Max(1, (int)Math.Ceiling(pick.Days)), EventKind.DiseaseVoyage, pick.Province, d + 256 * from);
     }
 
@@ -722,7 +734,7 @@ public sealed partial class Simulation
             if (def.ArmySeed > 0 && !Map.Provinces[p].Sea && outbreakAt[inf.Disease][p] == null)
             {
                 double lam = def.ArmySeed * a.Men / 1000.0 * def.StepDays;
-                if (Rng.Chance(1 - Math.Exp(-lam))) Seed(inf.Disease, p, OutbreakRoute.Army, -1, def.SeedPeople, false);
+                if (DRng.Chance(1 - Math.Exp(-lam))) Seed(inf.Disease, p, OutbreakRoute.Army, -1, def.SeedPeople, false);
             }
         }
         if (removed) { list.RemoveAll(x => x.Until == int.MinValue); diseaseChanged = true; }
@@ -751,10 +763,10 @@ public sealed partial class Simulation
         {
             var def = Data.Diseases[d];
             var ds = Epi.Diseases[d];
-            if (!ds.Established && def.ArrivalChanceYearly > 0 && Rng.Chance(def.ArrivalChanceYearly))
+            if (!ds.Established && def.ArrivalChanceYearly > 0 && DRng.Chance(def.ArrivalChanceYearly))
             {
                 int site = ArrivalSite(d);
-                if (site >= 0) Schedule(State.Day + Rng.Next(365), EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Outside, site);
+                if (site >= 0) Schedule(State.Day + DRng.Next(365), EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Outside, site);
             }
             // Round two, stage 3: it comes back from the places it continued in, by contact (DiseaseReturn.cs).
             if (ds.Established && YearlyReturn(d)) continue;
@@ -766,9 +778,9 @@ public sealed partial class Simulation
                     // Endemic diseases flare up anywhere people crowd together; plague comes back by trade from
                     // beyond the map or from places it has struck before (rats and fleas).
                     int site = def.Endemic ? PickSite(allLand, false)
-                        : Rng.Chance(0.5) ? ArrivalSite(d)
+                        : DRng.Chance(0.5) ? ArrivalSite(d)
                         : PickStruckBefore(d);
-                    if (site >= 0) Schedule(State.Day + Rng.Next(365), EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Reservoir, site);
+                    if (site >= 0) Schedule(State.Day + DRng.Next(365), EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Reservoir, site);
                 }
             }
         }
@@ -785,7 +797,7 @@ public sealed partial class Simulation
             for (int r = 0; r < regions.Length; r++) if (regions[r].Length > 0) total += Math.Max(0, def.ArrivalRegions[r].Weight);
             if (total > 0)
             {
-                double x = Rng.NextDouble() * total;
+                double x = DRng.NextDouble() * total;
                 for (int r = 0; r < regions.Length; r++)
                 {
                     if (regions[r].Length == 0) continue;
@@ -803,7 +815,7 @@ public sealed partial class Simulation
         if (candidates.Length == 0) return -1;
         double total = 0;
         foreach (int p in candidates) total += (byTrade ? TradePop(p) : TotalPop(p)) + 0.001;
-        double r = Rng.NextDouble() * total;
+        double r = DRng.NextDouble() * total;
         foreach (int p in candidates)
         {
             r -= (byTrade ? TradePop(p) : TotalPop(p)) + 0.001;
@@ -818,7 +830,7 @@ public sealed partial class Simulation
         double total = 0;
         foreach (int p in allLand) if (last[p] != NeverDay) total += TotalPop(p) + 0.001;
         if (total <= 0) return PickSite(edgePorts, true);
-        double r = Rng.NextDouble() * total;
+        double r = DRng.NextDouble() * total;
         foreach (int p in allLand)
         {
             if (last[p] == NeverDay) continue;

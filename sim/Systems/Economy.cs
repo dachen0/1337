@@ -25,6 +25,15 @@ public sealed partial class Simulation
             Total += v;
             if (b != null) { if (flat) b.Add(source, v); else b.Pct(source, v); }
         }
+
+        public readonly string Key => key;
+        public readonly bool Explaining => b != null;
+        public void AddValue(string source, double v)
+        {
+            if (v == 0) return;
+            Total += v;
+            if (b != null) { if (flat) b.Add(source, v); else b.Pct(source, v); }
+        }
     }
 
     /// <summary>
@@ -39,6 +48,7 @@ public sealed partial class Simulation
         sum.Add(terrain.Name, terrain.Modifiers);
         foreach (var id in ps.Buildings)
             if (Data.Buildings.TryGet(id, out var bd)) sum.Add(bd.Name, bd.Modifiers);
+        TechniqueProvinceSources(p, ref sum);
         if (ps.Owner >= 0)
         {
             if (State.Countries[ps.Owner].Capital == p) sum.Add("Capital", Static("capital"));
@@ -64,6 +74,7 @@ public sealed partial class Simulation
         sum.Add("Base", Static("country_base"));
         if (AtWarAny(c)) sum.Add("At war", Static("at_war"));
         RulerModSources(c, ref sum);
+        TechniqueCountrySources(c, ref sum);
         FinanceCountryMods(c, ref sum);
     }
 
@@ -177,6 +188,7 @@ public sealed partial class Simulation
         t += WagesSatisfaction(p, g, b); // wages: living standard against what people expect, and want (Wages.cs)
         t += SeaSatisfaction(p, g.Class, b); // the sea (Sea.cs): the port's ships held by the crown
         t += double.IsNaN(provinceMod) ? ProvinceMod(p, ModKeys.Satisfaction, b) : provinceMod;
+        t += TechniqueSatisfaction(p, g, b);
         return Math.Clamp(t, 0, 1);
     }
 
@@ -340,9 +352,15 @@ public sealed partial class Simulation
     public double ArmyUpkeep(int c, Breakdown? b = null)
     {
         if (b != null) return ArmyUpkeepLines(c, b);
-        int regs = 0;
-        foreach (var a in State.Armies) if (a.Owner == c) regs += a.Regiments;
-        return regs * D.RegimentUpkeep * Math.Max(0, 1 + CountryMod(c, ModKeys.ArmyMaintenance));
+        if (!ArmiesOn)
+        {
+            int regs = 0;
+            foreach (var a in State.Armies) if (a.Owner == c) regs += a.Regiments;
+            return regs * D.RegimentUpkeep * Math.Max(0, 1 + CountryMod(c, ModKeys.ArmyMaintenance));
+        }
+        double pay = 0; // armies by source (Musters.cs): each army's pay by its men and source; unpaid service costs nothing
+        foreach (var a in State.Armies) if (a.Owner == c) pay += ArmyPay(a);
+        return pay * Math.Max(0, 1 + CountryMod(c, ModKeys.ArmyMaintenance));
     }
 
     public double CountryExpenses(int c, Breakdown? b = null)
@@ -357,16 +375,26 @@ public sealed partial class Simulation
         }
         b?.Add("Army upkeep", army);
         if (buildings > 0) b?.Add("Building upkeep", buildings);
-        return army + buildings + FleetExpenses(c, b) + FinanceExpenses(c, b) + WagesExpenses(c, b); // fleets: Sea.cs; wages: justices (WagesPolicy.cs)
+        return army + buildings + FleetExpenses(c, b) + FinanceExpenses(c, b) + WagesExpenses(c, b) + TechniqueExpenses(c, b); // fleets: Sea.cs; wages: justices (WagesPolicy.cs); know-how: Technique.cs
     }
 
-    /// <summary>The most men the realm can raise: each province's (by class, with its modifiers), occupied ones giving none.</summary>
+    /// <summary>
+    /// The crown's own manpower (armies by source): its domain's levy (men × grip), which it may array for paid service.
+    /// Lords' men come only when summoned (Musters.cs).
+    /// </summary>
     public double CountryMaxManpower(int c, Breakdown? b = null)
     {
-        if (b != null) return ManpowerLines(c, b);
-        double m = 0;
-        foreach (int p in ProvincesOf(c)) m += ManpowerOf(p);
-        return m;
+        if (!ArmiesOn) // the most men the realm can raise: each province's (by class, with its modifiers), occupied ones giving none
+        {
+            if (b != null) return ManpowerLines(c, b);
+            double m = 0;
+            foreach (int p in ProvincesOf(c)) m += ManpowerOf(p);
+            return m;
+        }
+        double pool = CrownArrayPool(c);
+        b?.Add("The crown's domain: its men under the crown's grip (the realm's crown levy)", pool);
+        b?.Note("Lords' men are not the crown's to array: they come when the lords answer a summons");
+        return pool;
     }
 
     public double CountryPopulation(int c)
@@ -418,6 +446,7 @@ public sealed partial class Simulation
         if (b.MarketsOnly && !MarketsOn) return "Needs markets (markets_enabled)";
         if (b.SeaOnly && !SeaOn) return "Needs the sea (sea_enabled)";
         if (b.Terrain.Count > 0 && !b.Terrain.Contains(pd.Terrain)) return $"Requires terrain: {string.Join(", ", b.Terrain)}";
+        if (TechniqueBuildingBlock(p, b) is { } lacking) return lacking;
         if (checkMoney && State.Countries[c].Treasury < BuildCost(c, b)) return $"Not enough gold (need {BuildCost(c, b):F0})";
         return RealmCannotBuild(c, p, b);
     }
