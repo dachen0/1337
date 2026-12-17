@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json;
 using Sim.Data;
 using Sim.Map;
+using Sim.Generation;
 
 namespace Sim.Generation.Earth;
 
@@ -176,6 +177,11 @@ public static class EarthPipeline
             foreach (var n in notes) log("  " + n);
         }
         log(result.Summary);
+        // The known world's start data (history/known_world.json), which the wipe above took: built from the world as
+        // it now loads (KnownWorldBuild), stamped with the map's hash.
+        var data = GameData.Load(new LayeredDataSource(Path.Combine(root, "data"), null, world));
+        var kw = KnownWorldBuild.Write(data, world.Path, s => log("  known world: " + s));
+        log($"  wrote {KnownWorldFile.FilePath} ({new FileInfo(kw).Length / 1024} KiB)");
     }
 
     static void Write(string dir, string path, byte[] bytes, Action<string> log)
