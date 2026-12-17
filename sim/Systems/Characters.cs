@@ -62,21 +62,43 @@ public sealed partial class Simulation
         return -1;
     }
 
-    readonly Dictionary<int, List<Country>> rulerIndex = new();
+    /// <summary>
+    /// Living country with a minor on the throne for whom the character is regent, or -1: the first in id order, as a
+    /// walk over all countries finds it (the same index, by regent).
+    /// </summary>
+    public int RealmRegentFor(int id)
+    {
+        if (id < 0) return -1;
+        if (rulerIndexDirty || rulerIndexCountries != State.Countries.Count) BuildRulerIndex();
+        if (!regentIndex.TryGetValue(id, out var realms)) return -1;
+        foreach (var c in realms) if (c.Regent == id && c.Alive && c.Minority) return c.Id;
+        return -1;
+    }
+
+    readonly Dictionary<int, List<Country>> rulerIndex = new(), regentIndex = new();
     bool rulerIndexDirty = true;
     int rulerIndexCountries = -1;
 
-    /// <summary>Every write of <see cref="Country.Ruler"/> calls this (the index of <see cref="RealmRuledBy"/>).</summary>
+    /// <summary>Every write of <see cref="Country.Ruler"/> or <see cref="Country.Regent"/> calls this (the index of
+    /// <see cref="RealmRuledBy"/> and <see cref="RealmRegentFor"/>).</summary>
     void RulersChanged() => rulerIndexDirty = true;
 
     void BuildRulerIndex()
     {
         rulerIndex.Clear();
+        regentIndex.Clear();
         foreach (var c in State.Countries)
         {
-            if (c.Ruler < 0) continue;
-            if (!rulerIndex.TryGetValue(c.Ruler, out var l)) rulerIndex[c.Ruler] = l = new List<Country>(1);
-            l.Add(c);
+            if (c.Ruler >= 0)
+            {
+                if (!rulerIndex.TryGetValue(c.Ruler, out var l)) rulerIndex[c.Ruler] = l = new List<Country>(1);
+                l.Add(c);
+            }
+            if (c.Regent >= 0)
+            {
+                if (!regentIndex.TryGetValue(c.Regent, out var l)) regentIndex[c.Regent] = l = new List<Country>(1);
+                l.Add(c);
+            }
         }
         rulerIndexDirty = false;
         rulerIndexCountries = State.Countries.Count;
@@ -349,6 +371,7 @@ public sealed partial class Simulation
             var regent = Ch(country.Regent);
             country.Minority = false;
             country.Regent = -1;
+            RulersChanged();
             rulerVersion++;
             CharacterVersion++;
             Post(MessageKind.Info, $"{NameOf(c)} of {country.Name} has come of age and now rules in person" +
@@ -561,6 +584,7 @@ public sealed partial class Simulation
             if (!country.Alive || country.Regent != c.Id || country.Id == except) continue;
             if (c.Country == country.Id && RealmRuledBy(c.Id) < 0) continue;
             country.Regent = PickRegent(country);
+            RulersChanged();
             rulerVersion++;
             CharacterVersion++;
             var next = Ch(country.Regent);
@@ -702,6 +726,7 @@ public sealed partial class Simulation
         {
             if (!country.Alive || country.Regent != c.Id) continue;
             country.Regent = PickRegent(country);
+            RulersChanged();
             rulerVersion++;
             var next = Ch(country.Regent);
             Post(MessageKind.Info, next != null ? $"{NameOf(next)} is now regent of {country.Name}." : $"A council now governs {country.Name} for its young ruler.", country.Id);
@@ -798,6 +823,7 @@ public sealed partial class Simulation
         if (house != null) { house.Ruled = true; house.Realm = countryId; }
         country.Minority = !IsAdult(heir);
         country.Regent = country.Minority ? PickRegent(country) : -1;
+        RulersChanged();
         foreach (var a in State.Armies) if (a.Commander == heir.Id && a.Owner != countryId) a.Commander = -1;
         ReleaseRegencies(heir, countryId);
         rulerVersion++;
@@ -1065,8 +1091,8 @@ public sealed partial class Simulation
         // Annex records the conqueror: the capital has usually been ceded (and set to -1) by then.
         int conqueror = country.AnnexedBy >= 0 ? country.AnnexedBy : country.Capital >= 0 ? State.Provinces[country.Capital].Owner : -1;
         country.Ruler = -1;
-        RulersChanged();
         country.Regent = -1;
+        RulersChanged();
         country.Minority = false;
         if (conqueror >= 0 && conqueror != country.Id)
         {
