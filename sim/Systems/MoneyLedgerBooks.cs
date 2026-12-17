@@ -155,9 +155,26 @@ public sealed partial class Simulation
         foreach (var x in crownLines) { listed += x.Gold; if (x.Kind) eatable += x.Gold; }
         if (Math.Abs(expenses - listed) > 0) crownLines.Add((home, MoneyCause.Household, expenses - listed, false)); // rounding and lines not listed
 
+        double eatShare;
+        if (WealthOn)
+        {
+            // Wealth W1 (WealthDues.cs): the bands of each province pay, in coin, kind and labour; the kind is eaten and
+            // the surplus sold to the bands with coin; customs, tolls and the mint are paid by the markets' traders.
+            var (_, kindGot) = CrownDuesFromBands(id, crownDues, grants);
+            double ate = Math.Min(kindGot, eatable);
+            eatShare = eatable > 0 ? ate / eatable : 0;
+            LG.KindConsumed += ate;
+            SellSurplusKind(crown, kindGot - ate);
+            foreach (var (cause, g) in new[] { (MoneyCause.Customs, customs), (MoneyCause.Tolls, tolls), (MoneyCause.MintFees, mint) })
+                if (g > 0) LG.DuesUncollected += Math.Max(0, g - PayFromRealmMarkets(id, crown, cause, g));
+            SettleOwed(crown);
+        }
+        else
+        {
         // The kind eaten on the spot, and what is sold for coin.
         double eaten = Math.Min(kindDue, eatable), sold = kindDue - eaten;
-        double eatShare = eatable > 0 ? eaten / eatable : 0, soldShare = kindDue > 0 ? sold / kindDue : 0;
+        eatShare = eatable > 0 ? eaten / eatable : 0;
+        double soldShare = kindDue > 0 ? sold / kindDue : 0;
         LG.KindConsumed += eaten;
 
         // Collect: coin from each market as far as it holds coin.
@@ -178,6 +195,7 @@ public sealed partial class Simulation
         }
         LG.DuesUncollected += Math.Max(0, asked - got);
         SettleOwed(crown);
+        }
 
         // Pay out.
         foreach (var (payee, cause, g0, kind) in crownLines)
@@ -222,6 +240,7 @@ public sealed partial class Simulation
     internal void LordHalfYear(Lord l, double income, double household, double retinue, double upkeep, double m)
     {
         if (!LedgerOn) { l.Treasury += (income - household - retinue - upkeep) * m; return; }
+        if (WealthOn) { LordHalfYearBands(l, income, household, retinue, upkeep, m); return; } // wealth W1 (WealthDues.cs): from and to the bands
         var lord = Holder.Lord(l.Id);
         lordDues.Clear();
         double w = 0;

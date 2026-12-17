@@ -251,6 +251,7 @@ public sealed partial class Simulation
             ps.NormalHarvest = Gather(p, false, null);
             ps.Harvested = Gather(p, true, null);
             if (FoodAcct is { } fa) { fa.Grown[p] += ps.Harvested; fa.Normal[p] += ps.NormalHarvest; fa.Spoiled[p] += ps.Stores * StoreSpoilage(p); } // counting only (FoodAccount.cs)
+            WealthHarvest(p, ps.Harvested); // wealth W1 (Wealth.cs): the crop to the bands that grew it and the demesne's to the barn
             ps.Food += ps.Harvested + ps.Stores * (1 - StoreSpoilage(p));
             ps.Stores = 0;
         }

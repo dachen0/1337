@@ -1,0 +1,42 @@
+// Wealth, stage W1 (sim/Systems/Wealth*.cs; docs/design/wealth.md §15 W1 and "As built"): each class of a province
+// split into holding bands with their own coin (in the ledger), grain, dues paid in coin, kind and labour, arrears,
+// village loans and a yearly land market; lords pay their servants, retainers and purchases to the bands of the place.
+// Off until measured; the mod wealth_bands_on turns it on (and with it the ledger). Merged after 05; a mod can override.
+{
+  "wealth_bands": false,
+  // Bands (design §1.2, D2). Campbell, "Benchmarking medieval economic development", EcHR 61 (2008), Table 17, England
+  // c. 1290 (via docs/research/economy_lords_military.md §1): of households 16% substantial tenants and yardlanders at
+  // £5–10 a year, 25% smallholders at £3, 39% cottagers, labourers and the poor at £2. Within the peasants: 0.20, 0.31,
+  // 0.49 [calc]. Holdings and the labour share [calc] from the same incomes: every household earns the cottager's £2 by
+  // its hands, the rest (£1, £5.5 at the mid-point £7.5) by its land: labour 2/3.41 = 0.587, land 0.22 and 0.78.
+  "band_people_peasants": [0.49, 0.31, 0.20],
+  "band_holdings_peasants": [0, 0.22, 0.78],
+  "band_labour_share_peasants": 0.587,
+  // Burghers: wage-workers and journeymen, masters, merchants and rentiers. Placeholder (design §11's example, "from
+  // England"): not found by band; the stock shares and labour share are placeholders too.
+  "band_people_burghers": [0.55, 0.35, 0.10],
+  "band_holdings_burghers": [0, 0.35, 0.65],
+  "band_labour_share_burghers": 0.5,
+  // Tithe mostly in kind (a tenth of crops and young stock: economy_lords_military.md §1); the coin share is design
+  // §11's placeholder.
+  "tithe_coin_share": 0.1,
+  // A lord's household: Alice de Bryene's (Suffolk, 1419; income about £400): food £163, household wages £44, liveries
+  // £35, sundries £8 (summary of the household accounts, willscommonplacebook.blogspot.com, read; the edition not
+  // read): wages 18% of the household's spending. The rest is bought (food, cloth, sundries): Elizabeth de Burgh's
+  // household on 31 May 1358 bought £13 16s 10d and took £4 19s 6d from stock (Ward's edition, via medievalists.net).
+  "household_wages_share": 0.18,
+  // A retained man: 1/3 men-at-arms, 2/3 archers (realm 00_realm.json's retinue_cost_per_man, research
+  // regiment_cost_indentured): the men-at-arms are the gentry (the nobles' band), the archers yeomen (full holders).
+  "retinue_gentry_share": 0.33,
+  // Credit (design §7.2): the secure rate c. 1300 was about 10% (land at 10 years' purchase; Clark's rent-charge return,
+  // docs/research/wages_rents_risings.md); village loans at that rate (the risk premium not set: W3). A creditor
+  // waits a year (design §7.4: "a village loan a season" is the shortest tolerance; a year here, placeholder).
+  "village_loan_rate": 0.1,
+  "debt_tolerance_months": 12,
+  "land_secure_rate": 0.1,
+  // Labour dues are counted in days at the landless band's day wage over 250 working days (production design PD9:
+  // 150–350 days a year by class and custom; placeholder within it).
+  "work_days_year": 250,
+  // A band keeps three months of its purchases in coin before it lends or buys land (money_months, 01_finance.json).
+  "band_reserve_months": 3
+}

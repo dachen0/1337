@@ -144,8 +144,9 @@ static class MoneyReport
             rMin = Math.Min(rMin, r); rMax = Math.Max(rMax, r); rSum += r * y; ySum += y;
         }
         Console.WriteLine($"        ledger: crowns {M(Sum(lg.Crown))}, lords {M(Sum(lg.Lord))}, markets {M(Sum(lg.Market))}, banking houses {M(Sum(lg.Lender))}, " +
-                          $"companies {M(co)}; owed {lg.Owed.Sum(o => o.Gold):F0} ({lg.Owed.Count}); since 1337: dues not collected {lg.DuesUncollected:F0}, " +
+                          $"companies {M(co)}{(lg.Pops != null ? $", bands {M(Sum(lg.Pops))}" : "")}; owed {lg.Owed.Sum(o => o.Gold):F0} ({lg.Owed.Count}); since 1337: dues not collected {lg.DuesUncollected:F0}, " +
                           $"kind eaten {lg.KindConsumed:F0}; gold:silver {rMin:F1}-{rSum / Math.Max(1e-9, ySum):F1}-{rMax:F1}");
+        if (sim.WealthOn) WealthLine(sim);
         // Coinless markets (L9): how many, their share of output, the coin that has reached them since by transfers.
         int nc = 0;
         double yc = 0, cc = 0, open = 0;
@@ -159,5 +160,26 @@ static class MoneyReport
         }
         if (nc > 0)
             Console.WriteLine($"        coinless: {nc} markets, {yc / Math.Max(1e-9, ySum) * 100:F1}% of output; opened with {open:F0}, hold {cc:F0} now");
+    }
+
+    /// <summary>Wealth W1: the bands' coin per head and debts, and the year's dues, credit and land sales (world).</summary>
+    static void WealthLine(Simulation sim)
+    {
+        var (coin, debt, people) = sim.WealthTotals();
+        var parts = new List<string>();
+        for (int b = 0; b < coin.Length; b++)
+            parts.Add($"{Simulation.BandNames[b]} {people[b] / 1000:F1}M {coin[b] / Math.Max(1e-9, people[b]) * 1000:F2}/kh debt {debt[b]:F0}");
+        Console.WriteLine("        bands (people, coin per thousand, debt): " + string.Join("; ", parts));
+        double Y(int k)
+        {
+            double s = 0;
+            for (int p = 0; p < sim.Map.Count; p++) s += sim.WealthCount(p, k, lastYear: true);
+            return s;
+        }
+        double dc = Y(WealthCounter.DuesCoin), dk = Y(WealthCounter.DuesKind), dl = Y(WealthCounter.DuesLabour);
+        Console.WriteLine($"        last year: dues coin {dc:F0}, kind {dk:F0}, labour {dl:F0} ({Y(WealthCounter.LabourDays) / 1000:F1}M days); arrears added {Y(WealthCounter.ArrearsAdded):F0}, paid {Y(WealthCounter.ArrearsPaid):F0}; " +
+                          $"village loans {Y(WealthCounter.LoansMade):F0}, repaid {Y(WealthCounter.LoansRepaid):F0}, interest {Y(WealthCounter.InterestPaid):F0}, written off {Y(WealthCounter.WrittenOff):F0}; " +
+                          $"land sold {Y(WealthCounter.LandSold):F0} gold ({Y(WealthCounter.LandShareSold):F2} provinces' peasant land), people down a band {Y(WealthCounter.PeopleDown):F0}k; " +
+                          $"tithe coin {Y(WealthCounter.TitheCoin):F0}, kind {Y(WealthCounter.TitheKind):F0}, unpaid {Y(WealthCounter.TitheUnpaid):F0}; kind sold {Y(WealthCounter.KindSold):F0}");
     }
 }

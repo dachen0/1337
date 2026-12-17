@@ -35,6 +35,7 @@ public sealed partial class Simulation
             if (Math.Abs(dm - w.Demand[p]) > D.FillFactorStep * w.Demand[p]) w.Demand[p] = dm;
             // This month's terms and welfare ratios; the welfare ratio over the last two years or so, for births and want.
             MonthTerms(p, monthDivision);
+            WealthDivision(p, monthDivision); // wealth W1 (Wealth.cs): the bands' income statement
             for (int c = 0; c < nc; c++)
             {
                 int i = p * nc + c;
