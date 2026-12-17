@@ -50,6 +50,8 @@ public sealed partial class Defines
     public double LordShowShare = 0.5;
     /// <summary>The goldsmith's charge for making plate, a share of the metal's value (paid to the seat's masters).</summary>
     public double GoldsmithFashionShare = 0.1;
+    /// <summary>Mean months metal by weight stays in a market where coin is not used before traders carry it a link toward coin (0: never).</summary>
+    public double CoinlessMetalOutMonths = 12;
     /// <summary>Share of a lordship's coin and plate left to the church when its head dies (chantries, masses, the poor).</summary>
     public double LordBequestShare = 0.02;
 }
@@ -68,6 +70,7 @@ public static class WealthDefinesCheck
             "tithe_coin_share, household_wages_share and retinue_gentry_share must be in [0, 1]");
         need(d.VillageLoanRate is >= 0 and < 1 && d.LandSecureRate is > 0 and < 1, "village_loan_rate must be in [0, 1), land_secure_rate in (0, 1)");
         need(d.DebtToleranceMonths >= 1 && d.WorkDaysYear > 0 && d.BandReserveMonths >= 0, "debt_tolerance_months >= 1, work_days_year > 0, band_reserve_months >= 0");
+        need(d.CoinlessMetalOutMonths >= 0, "coinless_metal_out_months must be >= 0");
         need(d.LordStandardRiseYears > 0 && d.LordStandardFallYears > 0 && d.LordDebtRepayYears > 0,
             "lord_standard_rise_years, lord_standard_fall_years and lord_debt_repay_years must be > 0");
         need(d.LordAlmsShare is >= 0 and < 1 && d.LordAlmsChurchShare is >= 0 and <= 1 && d.LordShowShare is >= 0 and <= 1

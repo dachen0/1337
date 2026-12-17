@@ -287,7 +287,7 @@ public sealed partial class Simulation
             return;
         }
         double over = -income * 6 - l.Treasury;
-        if (over > 0) ClearOwed(Holder.Lord(l.Id), over);
+        if (over > 0) { double gone = ClearOwed(Holder.Lord(l.Id), over); if (EstateOn) Flow(LordFlow.Forgiven, gone); }
     }
 
     // ------------------------------------------------------------------ holders' ends (defects 1 and 2)

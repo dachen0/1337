@@ -118,6 +118,38 @@ public sealed partial class Simulation
     }
 
     /// <summary>
+    /// Grain repaid in kind by one band of province <paramref name="p"/> (wealth W1): the band-to-slot sibling of
+    /// <see cref="Deliver"/>, for seed advanced at sowing (docs/design/production.md §14 P1b, the seam with the bands).
+    /// The creditor is a band (<see cref="Holder.Band"/>, its grain slot where it lives), a lord (its seat's barn) or a
+    /// crown (its capital's barn). Moves what the band holds up to <paramref name="rations"/> (thousands), counted as a
+    /// loan repaid at the place's grain value; returns the rations moved (the rest stays owed: the caller keeps the claim).
+    /// 0 with W1 off.
+    /// </summary>
+    public double RepayInKind(int p, int band, Holder creditor, double rations)
+    {
+        if (!WealthOn || !(rations > 0) || p < 0 || p >= Map.Count || band < 0 || band >= NB || Map.Provinces[p].Sea) return 0;
+        var w = WS;
+        int dest, slot;
+        if (creditor.Kind == HolderKind.Pops && creditor.Id >= 0) { dest = creditor.Id / NB; slot = creditor.Id % NB; }
+        else if (creditor.Kind == HolderKind.Crown && creditor.Id >= 0 && creditor.Id < State.Countries.Count && State.Countries[creditor.Id].Capital >= 0)
+        { dest = State.Countries[creditor.Id].Capital; slot = WealthState.CrownBarn; }
+        else if (creditor.Kind == HolderKind.Lord && LordById(creditor.Id) is { } lord && lord.Seat >= 0) { dest = lord.Seat; slot = WealthState.HolderBarn; }
+        else { dest = p; slot = WealthState.HolderBarn; } // a creditor gone: the place's holder
+        if (dest < 0 || dest >= Map.Count || Map.Provinces[dest].Sea) return 0;
+        double q = Math.Min(rations, Math.Max(0, w.Grain[p * NS + band]));
+        if (q <= 0) return 0;
+        w.Grain[p * NS + band] -= q;
+        w.Grain[dest * NS + slot] += q;
+        if (dest != p)
+        {
+            State.Provinces[p].Food -= q; w.FoodRef[p] -= q;
+            State.Provinces[dest].Food += q; w.FoodRef[dest] += q;
+        }
+        Count(p, WealthCounter.LoansRepaid, q * GrainValue(p));
+        return q;
+    }
+
+    /// <summary>
     /// Labour owed by the people of province <paramref name="p"/> to <paramref name="payee"/> (wealth W1): days worked on
     /// the payee's land, valued at the landless band's day wage (the work's product is the payee's, as the demesne's crop
     /// is the holder's at the harvest). Books the days; returns them (thousands); 0 with W1 off.
@@ -294,7 +326,8 @@ public sealed partial class Simulation
     void LordHalfYearBands(Lord l, double income, double household, double retinue, double upkeep, double m)
     {
         var lord = Holder.Lord(l.Id);
-        if (EstateOn) household = EstateHousehold(l, income, household, retinue, upkeep, m); // living to its estate (WealthLords.cs)
+        double net0 = 0;
+        if (EstateOn) { household = EstateHousehold(l, income, household, retinue, upkeep, m); net0 = LordNet(l); } // living to its estate (WealthLords.cs)
         kindIn.Clear();
         lordDues.Clear();
         double inKind = 0, w = 0;
@@ -333,7 +366,7 @@ public sealed partial class Simulation
         PayBands(lord, seat, MoneyCause.LordRetinue, ret - gentry, 2, -1, home);
         Pay(lord, home, MoneyCause.LordUpkeep, upkeep * m * (seatCoinless ? 1 - eatShare : 1));
         if (income < 0) Pay(lord, home, MoneyCause.LordHousehold, -income * m);
-        if (EstateOn) EstateAfter(l, income, household, retinue, upkeep, m, seat, home); // alms, bequests, show and plate (WealthLords.cs)
+        if (EstateOn) { EstateAfter(l, income, household, retinue, upkeep, m, seat, home); Flow(LordFlow.Saved, LordNet(l) - net0); } // alms, bequests, show and plate (WealthLords.cs)
     }
 
     /// <summary>Pays one or two bands of a province by their numbers (to the market if they have no people).</summary>

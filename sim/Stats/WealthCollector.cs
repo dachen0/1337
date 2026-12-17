@@ -92,10 +92,9 @@ public sealed class WealthCollector : StatsCollector
         r.Set("wealth.debt_to_income", debtIncomeN > 0 ? debtIncomeSum / debtIncomeN : null, "the bands' debts against a year of the debtors' gross income, yearly mean");
         r.Set("wealth.lords_metal_share", lordsSum / years, "lords' chests against all metal in the ledger, yearly mean");
         r.Set("wealth.plate_metal_share", plateSum / years, "lords' plate against all metal in the ledger, yearly mean");
-        double inc = sim.LordFlowTotal(LordFlow.Income), spent = 0;
-        foreach (int k in new[] { LordFlow.Household, LordFlow.Retinue, LordFlow.Upkeep, LordFlow.Alms, LordFlow.Show, LordFlow.Goldsmith, LordFlow.Bequests }) spent += sim.LordFlowTotal(k);
-        r.Set("wealth.lords_income_spent", inc > 0 ? spent / inc : null, inc > 0
-            ? $"of {inc:F0} income: " + string.Join(", ", Enumerable.Range(1, LordFlow.Count - 1).Select(k => $"{LordFlow.Names[k]} {sim.LordFlowTotal(k) / inc * 100:F1}%"))
+        double inc = sim.LordFlowTotal(LordFlow.Income);
+        r.Set("wealth.lords_income_spent", inc > 0 ? 1 - sim.LordFlowTotal(LordFlow.Saved) / inc : null, inc > 0
+            ? $"realised: 1 - saved/income; of {inc:F0} income, planned: " + string.Join(", ", Enumerable.Range(1, LordFlow.Count - 1).Select(k => $"{LordFlow.Names[k]} {sim.LordFlowTotal(k) / inc * 100:F1}%"))
             : "lords living to their estate is off");
     }
 }

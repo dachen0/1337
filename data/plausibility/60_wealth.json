@@ -44,8 +44,8 @@
       "target": null, "min": null, "max": null, "confidence": "low",
       "source": "No measured share; the 3rd Earl of Arundel held 1,722 marks in plate and vessels against 90,359 in coin at his death in 1376 (Salzman 1953), a hoarder of coin; information only" },
     { "id": "wealth.lords_income_spent", "group": "Wealth", "unit": "share",
-      "description": "Share of the lords' income from their lands spent on household, retinue, upkeep, alms, show, the goldsmiths and bequests (not kept as coin or plate)",
+      "description": "Share of the lords' income spent, realised: one less what their half-years left in coin and plate net of debts, over the income (debts written off count as spent)",
       "target": 0.92, "min": 0.85, "max": 1.0, "confidence": "low",
-      "source": "The aristocracy spent about £500,000 a year (Dyer 1989 ch. 3, summary) of some £541,350 income (Campbell 2005 via Munro) [calc: 92%]; the range is a judgement" }
+      "source": "The aristocracy spent about £500,000 a year (Dyer 1989 ch. 3, summary) of some £541,350 landlords' income c.1310 (Campbell 2005 via Munro's handout; with tithe, a wider class) [calc: 92%]; the range is a judgement" }
   ]
 }

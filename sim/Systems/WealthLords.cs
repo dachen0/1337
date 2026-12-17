@@ -92,6 +92,13 @@ public partial class Simulation
         Flow(LordFlow.PlateMelted, got / Math.Max(1e-12, HolderLevel(lord)));
     }
 
+    /// <summary>The lord's coin and plate less its debts (gold at its level), for <see cref="LordFlow.Saved"/>.</summary>
+    double LordNet(Lord l)
+    {
+        var lord = Holder.Lord(l.Id);
+        return (CoinValue(lord) + CoinValue(Holder.Plate(l.Id))) / Math.Max(1e-12, HolderLevel(lord)) - OwedBy(lord);
+    }
+
     void Flow(int k, double x)
     {
         if (!(x != 0) || State.Money?.Wealth is not { } w) return;
@@ -116,12 +123,17 @@ public partial class Simulation
 /// <summary>The lords' half-year flows (WealthState.LordFlows).</summary>
 public static class LordFlow
 {
+    /// <summary>
+    /// Income to Goldsmith are the half-years' reckonings (what the steward planned; a payment the chest could not meet is
+    /// owed). Saved is what the half-year left in coin and plate less debts (realised); Forgiven the debts written off
+    /// past six months' income (MoneyLedgerBooks.LordDebtFloor), spent and never paid.
+    /// </summary>
     public const int Income = 0, Household = 1, Retinue = 2, Upkeep = 3, Alms = 4, Show = 5, PlateMade = 6, PlateMelted = 7,
-        Bequests = 8, Goldsmith = 9, Count = 10;
+        Bequests = 8, Goldsmith = 9, Saved = 10, Forgiven = 11, Count = 12;
 
     public static readonly string[] Names =
     {
         "income", "household", "retinue", "upkeep", "alms", "building for show", "plate made", "plate melted",
-        "pious bequests", "goldsmiths' charges",
+        "pious bequests", "goldsmiths' charges", "saved in coin and plate", "debts written off",
     };
 }

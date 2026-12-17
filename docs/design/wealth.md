@@ -639,6 +639,42 @@ a local ratio formed at each market by the supply and demand of the two, and arb
 strike each metal into its coin at the realm's mint ratio; Gresham then acts on the gap between the mint ratio and the
 market's. Copper cash and billon are goods (W4). If the agent keeps one metal, §13 lists what this design needs anyway.
 
+### 9.4 Metal by weight where coin is not used (built: `coinless_metal_out_months`, with `wealth_bands`)
+
+**The problem.** A market whose region uses no coin (money L9: the globe's Americas, Kongo and the Lakes, Australia; on
+Earth and the globe since the reconciliation of December 2026 also Rus', Lithuania and the Sahel) trades in goods: a
+route that touches it carries no coin (`TradeUnitSilver`), and bullion moves only between markets that use coin
+(`LedgerCarry` needs a demand for coin at both ends). Metal still reaches such places: the pay of a realm's armies, a
+lord who also holds coin-using lands, a mine in the place itself (Mali's Bambuk and Bure gold). With the bands it
+passes from hand to hand as a good and leaves only with the dues, so where no dues are paid in metal it gathers: 65k
+on the old globe in twenty years (§20, finding 3).
+
+**What the sources say.** Where metal is not money it is a good, and goods go where they are dearer:
+- Mali paid in gold dust by weight, Taghaza salt, Takedda copper and cowries, and "salt fetched four times its Taghaza
+  price in the capital" (gazetteer MAL, `worlds/earth/src/south/resources_1337.json`, from Wikipedia's Taghaza): goods
+  were dear there and gold cheap, so the gold went north. The Marinids struck their dinar of "Sudan gold" (gazetteer
+  MAR), at Fez, Marrakesh and Sijilmasa.
+- Rus' paid in silver by weight (the Novgorod grivna, an ingot of about 204 g; gazetteer NOV) and Lithuania likewise
+  (LIT). The grand prince of Moscow collected the Horde's *vykhod*, 5,000-7,000 rubles a year in 1380-1472, in silver
+  (docs/research/steppe_and_household_states.md A2): metal by weight leaving Rus' for a coin-using market.
+- Not reached: Spufford, Money and its Use in Medieval Europe, on the bullion flows; and the caravans' timetable
+  beyond memory (the desert crossed in the cool season, once a year: not checked).
+
+**The rule built (`sim/Systems/WealthWeight.cs`, called after `LedgerCarry` in the month's money pass).**
+- The links of the market net are walked from every coin-using market outward, giving each coinless market its number
+  of links to the nearest coin (walked monthly: markets re-form and wars open and close).
+- Each month a share 1 − exp(−1/`coinless_metal_out_months`) (12: a year, the caravans' round, an assumption) of
+  what a coinless market's own holder has in each metal moves one link, to its linked markets that are nearer to coin,
+  in proportion to 1 ÷ the link's days, and not across a war. Nearest first, so metal moves one link a month.
+- It is booked as `BullionCarried` from market to market, so the books close; the bands' metal reaches the market
+  holder as before (they spend it on goods by weight within the reserve's span).
+- What comes back for it is goods; the link's trade in goods is already priced by the market net and is not touched.
+
+**Not built.** The price of metal as a good in the coinless place (the share that leaves does not depend on how much
+dearer it is outside); gold and silver by weight as goods on the markets (W4); a Rus' that is partly coin-using
+(Novgorod's ingots were money of account): with `coin_use: false` all of Rus' is a place of metal by weight. The rule
+is off with the bands off, and 0 months turns it off with the bands on.
+
 ---
 
 ## 10. Plausibility and calibration targets
@@ -1158,6 +1194,56 @@ counters. The save format is unchanged: null when off.
 - Livestock, draught and tools as goods.
 - Peasants buying land with savings, not only from the indebted.
 - The burghers' stock and houses.
-- Claims in kind from production-buffers' seed advances.
-- The lords' outgoings beyond the household (above).
+- Claims in kind from production-buffers' seed advances: the band-to-slot call is built (`RepayInKind`, §21); the
+  debtor and creditor bands on `SeedAdvance` and the repayment at the harvest are W2's.
 - Persons' estates to carry the nobles' and clergy's bands.
+
+## 21. As built: the lords' outgoings, metal by weight, the data (`agent/wealth2`)
+
+**Switches.** All of it acts only with `wealth_bands` on. `lords_live_to_estate` (true in data) turns the lords' part
+off with the bands on (the mod `lords_estate_off`, for comparison); `coinless_metal_out_months` 0 turns §9.4's rule
+off. With the bands off nothing runs and no state is made: the plate holder's array, the lords' standards and flows
+stay empty (tests below).
+
+**What drives the lords' spending now** (`sim/Systems/WealthLords.cs`, hooked at the two ends of
+`LordHalfYearBands`; sources and assumptions in `data/common/defines/07_wealth.json`):
+- *Living to one's estate.* The household is a standard, not a share: it moves toward what the income allows after
+  alms, the retinue, the works' upkeep and the debts paid over `lord_debt_repay_years` (5), up within a year
+  (`lord_standard_rise_years` 1) and down over eight (`lord_standard_fall_years`: fees and annuities were granted for
+  life). So a good year is spent and a bad one runs into debts to the suppliers and servants (the ledger's sums owed),
+  and a lord in debt retrenches. Rank enters through the income only: the game has no rank on a lordship.
+- *Plate.* Coin above the steward's reserve (realm `reserve_months` of income, more at war), in the half-year when the
+  steward does not weigh works that pay (`ConsiderLordBuilding`), goes half on building for show and half on plate.
+  Plate is a new ledger holder (`HolderKind.Plate`, one per lordship): on the books, out of circulation, the
+  goldsmith's charge (`goldsmith_fashion_share` 0.1) paid to the seat's masters. Before a lord's payment would leave a
+  debt its plate is melted for what the coin lacks (ransom, war, the household: any payment); it passes with the
+  lordship when it ends.
+- *Alms and bequests.* `lord_alms_share` 0.02 of income by custom, half to the clergy band of the seat and half to its
+  landless; when the head changes, `lord_bequest_share` 0.02 of coin and plate to the clergy band (the chantry).
+- *Building for show* is paid to the seat's masters and wage-workers, not gated by payback, from the same coin above
+  the reserve that the paying works compete for.
+- Sources read: Salzman (Sussex Archaeological Collections 91, 1953) on the 3rd Earl of Arundel's coin, plate and
+  will; Dyer, Standards of Living, ch. 2-3 (chapter summaries) and his essay on alms (in summary); the TMR review of
+  Woolgar, The Great Household. Not reached: Woolgar's and Mertes's texts, McFarlane, Dyer's full chapters.
+
+**Who reads a lord's following.** `l.Retinue` is read by the musters (service and its cost), the risings (the men a
+rising has), the frontier's reach and the armies' business; the household (`LastHousehold`) only by the realm panel.
+Loyalty (`RealmLoyalty.cs`) is to the ruler and has no term for the household; no court standing is kept. Nothing new
+is wired to display: the household's size has no reader but the panel, which shows the new standard as before.
+
+**Do the dues fixed in coin fall with prices?** Yes, at once, and that is a fault of fit, not of the books. The
+lords' income is `ProvinceOutput(p) × Split(p).Lord`, a real share of output, paid by the bands at the market's level
+(`BandsPay`, `MoveValue` at the payer's level); the crown's dues likewise. So when prices fall the coin the bands pay
+falls with them and the lords' real income does not change. The only customary rent in the game is Finance's
+`f.Rents`, which follows `f.Prices` (the realm's silver level over its coin) over `rent_adjust_years` (20); its ratio
+`RealRents` is read by the crown's tax-efficiency modifier ("Fixed dues gain value as prices fall") and by the
+classes' satisfaction, never by a payment. Dues fixed in coin, which would make a deflation heavier for the payers
+and richer for the lords, wait for W2's contracts (rents, annuities, fees in money of account).
+
+**The seam with production's seed advances.** `RepayInKind(p, band, creditor, rations)` in `WealthDues.cs`: grain
+from one band's slot to the creditor's (a band, a lord's barn at its seat, a crown's at its capital), food moved
+with it between provinces, counted as a loan repaid; what the band lacks stays with the caller's claim. Production
+does not call it yet (§14 P1b of its design: `SeedAdvance` gains its debtor and creditor bands in W2).
+
+**Also fixed.** Review 3's finding 5: the ledger opens no chest for a realm or lordship that ended before it opened.
+A secession through the rising machinery passes the rebels' chests to the rebel crown, the books closed (test).

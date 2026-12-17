@@ -67,6 +67,14 @@
   "lord_alms_church_share": 0.5,
   // At the head's death: the pious part of the will, Arundel's 2% of his money and goods (Salzman 1953).
   "lord_bequest_share": 0.02,
+  // Metal by weight where coin is not used (WealthWeight.cs, design §9.4) is a good, worth more where it is money, so
+  // traders carry it out along the market links toward coin: Mali's gold dust north to the Maghrib's mints (the
+  // gazetteer: salt fetched four times its Taghaza price in Mali's capital, so goods were dear there and gold cheap;
+  // the Marinid dinar was struck of Sudan gold: worlds/earth/src/south/resources_1337.json), Rus' silver by weight to
+  // the Horde as the vykhod, 5,000-7,000 rubles a year in 1380-1472 (docs/research/steppe_and_household_states.md A2).
+  // Mean months before a market's metal moves one link: a year, the caravans' round [assumption: the desert was crossed
+  // in the cool season, once a year, from memory, not checked]. 0: never (as before).
+  "coinless_metal_out_months": 12,
   // Coin above the steward's reserve (realm reserve_months) goes on building for show (halls, chapels, the house: to
   // the seat's masters and wage-workers) and on plate. Arundel at his death held 90,359 marks in coin (43,981 in the keep
   // at Arundel), 1,722 in plate and vessels, had lent the king £20,000 and bought some twenty manors (Salzman 1953): a
