@@ -24,9 +24,12 @@ public class DiseaseTests
             .OrderByDescending(p => sim.TotalPop(p)).ThenBy(p => p).First();
 
     /// <summary>A new game advanced to early June, when plague spreads well.</summary>
+    // These tests are about the crowd's spread and immunity; the carrier has its own (DiseaseCarrierTests).
+    GameData? noCarrier;
     Simulation SummerGame(ulong seed)
     {
-        var sim = Simulation.NewGame(w.Data, seed);
+        noCarrier ??= GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"disease_carrier_enabled\": false }"));
+        var sim = Simulation.NewGame(noCarrier, seed);
         Run(sim, 155);
         return sim;
     }

@@ -109,6 +109,8 @@ public sealed partial class Simulation
         for (int p = 0; p < ds.CarrierTown.Length; p++)
         {
             if (Map.Provinces[p].Sea) continue;
+            // A stock does not recover while its outbreak is still in the place: it recovers after.
+            if (OutbreakAt(d, p) != null) continue;
             var (kT, kC) = CarrierFeed(def, p, TownPeople(p));
             double t = ds.CarrierTown[p], c = ds.CarrierCountry[p];
             ds.CarrierTown[p] = t > kT ? kT : t + (kT - t) * rate;

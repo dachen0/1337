@@ -241,9 +241,11 @@ public class DiseaseRoundTwoTests
     [Fact]
     public void AnEmptyProvinceCannotSustainIt()
     {
+        // The carrier's own gate is tested in DiseaseCarrierTests; this is the crowd's.
+        var noCarrier = GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"disease_carrier_enabled\": false }"));
         double Toll(double leave)
         {
-            var sim = Simulation.NewGame(w.Data, 5);
+            var sim = Simulation.NewGame(noCarrier, 5);
             Run(sim, 155);
             int p = BusyProvince(sim);
             foreach (var g in sim.State.Provinces[p].Pops) g.Size *= leave;
