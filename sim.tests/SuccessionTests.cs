@@ -87,7 +87,19 @@ public class SuccessionTests
     [Fact]
     public void AMinorHeirWithAnAdultKinsmanOpensAContestTheLordsDecide()
     {
-        var sim = NewSim(4);
+        // The first of a few worlds where some realm's lords back a rival (which realms that is follows every change to
+        // who is born and rules before the start).
+        foreach (ulong seed in ContestSeeds)
+            if (MinorHeirContest(seed)) return;
+        Assert.Fail("no contest opened for a minor heir");
+    }
+
+    // Seeds 4-9 had none after the structures merge (fewer lords tied to a rival by blood or marriage), 10 and 11 do.
+    static readonly ulong[] ContestSeeds = { 4, 5, 6, 7, 8, 9, 10, 11, 12 };
+
+    bool MinorHeirContest(ulong seed)
+    {
+        var sim = NewSim(seed);
         Run(sim, 10);
         foreach (var c in Realms(sim))
         {
@@ -107,9 +119,9 @@ public class SuccessionTests
             Run(sim, ct.Decides - sim.State.Day + 1);
             Assert.DoesNotContain(sim.State.Succession.Contests, x => x.Id == ct.Id);
             Assert.Contains(sim.State.Succession.Past, x => x.Id == ct.Id && x.Outcome != ContestOutcome.Open);
-            return;
+            return true;
         }
-        Assert.Fail("no contest opened for a minor heir");
+        return false;
     }
 
     [Fact]
@@ -337,17 +349,22 @@ public class SuccessionTests
     [Fact]
     public void SaveAndLoadMidContestKeepsTheHash()
     {
-        var sim = NewSim(4);
-        Run(sim, 10);
+        Simulation sim = null!;
         Contest? opened = null;
-        foreach (var c in Realms(sim))
+        foreach (ulong seed in ContestSeeds)
         {
-            var (heir, _) = sim.HeirOf(c.Id);
-            if (heir == null || heir.Female) continue;
-            var ruler = sim.RulerOf(c.Id)!;
-            heir.Birth = sim.State.Day - 6 * 365;
-            sim.Kill(ruler, DeathCause.Natural);
-            opened = sim.State.Succession.Contests.FirstOrDefault(x => x.Realm == c.Id);
+            sim = NewSim(seed);
+            Run(sim, 10);
+            foreach (var c in Realms(sim))
+            {
+                var (heir, _) = sim.HeirOf(c.Id);
+                if (heir == null || heir.Female) continue;
+                var ruler = sim.RulerOf(c.Id)!;
+                heir.Birth = sim.State.Day - 6 * 365;
+                sim.Kill(ruler, DeathCause.Natural);
+                opened = sim.State.Succession.Contests.FirstOrDefault(x => x.Realm == c.Id);
+                if (opened != null) break;
+            }
             if (opened != null) break;
         }
         Assert.NotNull(opened);

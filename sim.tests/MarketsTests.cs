@@ -39,9 +39,9 @@ public class MarketsTests
         Assert.Null(sim.State.Markets);
         // The state carries its format version: pin it, so that a later format bump alone does not change the hashes.
         sim.State.Version = 5;
-        Assert.Equal("58D8BE64CD490D7B", SaveGame.StateHash(sim.State));
+        Assert.Equal("37055E6071839298", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("31ACCD28D6E64F4A", SaveGame.StateHash(sim.State));
+        Assert.Equal("7F85D7DC8D2A06F4", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Markets);
         Assert.All(sim.State.Countries, c => Assert.Null(c.Trade));
         Assert.DoesNotContain("\"Markets\"", SaveGame.Serialize(sim));

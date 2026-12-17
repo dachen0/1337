@@ -171,7 +171,8 @@ public class RealmTests
         Assert.Equal(lord.Seat, sim.C(rebel).Capital);
         // The game goes on with the new country in it.
         Run(sim, 400);
-        Assert.True(sim.RealmOf(rebel).RebelOutcome != 0 || sim.AtWar(rebel, crown));
+        // Concluded, still at war, or just at peace and followed by its crown until the monthly reckoning settles it.
+        Assert.True(sim.RealmOf(rebel).RebelOutcome != 0 || sim.AtWar(rebel, crown) || sim.RealmOf(crown).Rebels.Contains(rebel));
     }
 
     [Fact]
