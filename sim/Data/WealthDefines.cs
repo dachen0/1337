@@ -53,6 +53,8 @@ public sealed partial class Defines
     /// <summary>After a plague, a council the guild does not hold cuts the entry fee to this share of itself, for guild_relief_years.</summary>
     public double GuildPlagueFeeCut = 0.25;
     public int GuildReliefYears = 5;
+    /// <summary>The most of the journeymen's coin that goes in entry fees in a year (entrants' savings and their kin's loans).</summary>
+    public double GuildFeeCoinShare = 0.5;
     /// <summary>Members' dues to the chest, as a share of the masters' income; and the share of the chest paid out each year in aid.</summary>
     public double GuildDuesShare = 0.01;
     public double GuildAidShare = 0.5;
@@ -176,8 +178,8 @@ public static class WealthDefinesCheck
         need(d.CoinlessMetalOutMonths >= 0, "coinless_metal_out_months must be >= 0");
         need(d.BurgherCapitalReturn > 0 && d.BurgherHouseYears >= 0, "burgher_capital_return must be > 0 and burgher_house_years >= 0");
         need(d.GuildCareerYears >= 1 && d.GuildKinShare is >= 0 and <= 1 && d.GuildPlagueLoss is > 0 and < 1 && d.GuildPlagueFeeCut is >= 0 and <= 1
-             && d.GuildReliefYears >= 0 && d.GuildDuesShare is >= 0 and < 1 && d.GuildAidShare is >= 0 and <= 1 && d.GuildMinBurghers >= 0,
-             "guild_*: career_years >= 1, kin_share, plague_fee_cut, aid_share in [0, 1], plague_loss in (0, 1), dues_share in [0, 1), relief_years and min_burghers >= 0");
+             && d.GuildReliefYears >= 0 && d.GuildFeeCoinShare is >= 0 and <= 1 && d.GuildDuesShare is >= 0 and < 1 && d.GuildAidShare is >= 0 and <= 1 && d.GuildMinBurghers >= 0,
+             "guild_*: career_years >= 1, kin_share, plague_fee_cut, fee_coin_share, aid_share in [0, 1], plague_loss in (0, 1), dues_share in [0, 1), relief_years and min_burghers >= 0");
         var gids = new HashSet<string>(StringComparer.Ordinal);
         foreach (var g in d.GuildCustoms)
         {

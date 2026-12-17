@@ -1499,11 +1499,16 @@ Every movement of coin goes through `Pay`, `MoveValue` or `MoveMetal` (the ledge
 | Any step that pays as a lord | `Pay` calls `WithdrawFor` (W3: deposits drawn, the firm selling stock to its towns if short) and `MeltPlateFor` (W1) | any | per payment |
 | The game's stream | R: `State.Rng.State`, once, without drawing (the guilds' seed) | wealth step | once |
 
-**The dependency check** (`tools/Deps -- check`, after merging main ce77628): 63 differences, all meant. One is the
-guilds' keyed draw (`month:wealth draws from: a stream made on the spot`). The other 62 are lags in which the key
+**The dependency check** (`tools/Deps -- check`, after merging main 2bd82b6): 63 differences, all meant; no new
+step-level read or write. One is the guilds' keyed draw (`month:wealth draws from: a stream made on the spot`). The other 62 are lags in which the key
 Wealth (or Markets) is added to an existing pair, from two hooks: `Pay`'s `WithdrawFor` (any step that pays as a lord
 now reads and writes the firms' deposits, and a firm short of coin sells stock to its towns' merchants: ai, assemblies,
 campaign, diplomacy, disease, events, finance, fleets, technique against wealth and money, and the "< events" lags of
 campaign, fleets and technique gaining Markets), and the money step's settlement by weight (money reads wealth's
 per-market share paid by weight and counts the flows). The firms' and guilds' places are kept by the ledger
-(`FirmSeat`, `GuildTown`), which removed fifteen new step-level reads of Wealth by `Pay`. Recorded with `deps lock`.
+(`FirmSeat`, `GuildTown`), which removed fifteen new step-level reads of Wealth by `Pay`. Not locked on the branch: the
+coordinator records `access.json` at merge.
+
+**Saved fields.** Part 1 adds the ledger's `Firm` and `FirmSeat` and the wealth state's `Firms`; part 2 the ledger's
+`Guild` and `GuildTown` and the wealth state's `Guilds` and `GuildSeed`. All are left out of a save while they are
+null or zero, so a game with the switches off saves as before; the format is raised at merge (to 18).

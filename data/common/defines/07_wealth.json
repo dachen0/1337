@@ -66,6 +66,9 @@
   "guild_plague_loss": 0.15,
   "guild_plague_fee_cut": 0.25,
   "guild_relief_years": 5,
+  // Fees are paid from the journeymen's coin, an entrant's savings and his kin's and fellows' loans, at most half of it in
+  // a year [assumption: a year's income is more than most journeymen held, Ogilvie; they borrowed, Epstein's kin networks].
+  "guild_fee_coin_share": 0.5,
   // The chest: dues a small share of members' income, mutual aid to members' widows, the sick and burials (design §5.2;
   // the shares are [assumption]).
   "guild_dues_share": 0.01,

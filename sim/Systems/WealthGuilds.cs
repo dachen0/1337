@@ -10,8 +10,8 @@ namespace Sim;
 /// (migrants, the growth of the town) come in as journeymen and wage-workers (band 3), not as masters; a share of the
 /// masters' places falls vacant (one in guild_career_years), masters' sons take guild_kin_share of them at the kin's fee,
 /// and journeymen who have served their term take the rest, and any place the town's trade supports beyond its masters
-/// (the opening share of masters), as far as their savings (the band's coin a head) pay the entry fee (entry_fee_years of a
-/// wage-worker's income) to the guild's chest. Members pay dues to the chest; the chest pays aid to the masters' band (widows, the sick, burials). A
+/// (the opening share of masters), as far as the journeymen's coin pays the entry fee (entry_fee_years of a wage-worker's
+/// income; no more than guild_fee_coin_share of their coin a year) to the guild's chest. Members pay dues to the chest; the chest pays aid to the masters' band (widows, the sick, burials). A
 /// year in which the town's burghers fall by guild_plague_loss is a plague: a council the guild does not hold cuts the
 /// fee for guild_relief_years (Epstein: entry rules lifted after epidemics); where the guild holds the council it stays.
 /// Towns without a guild keep W1's shares (any journeyman who has served may set up). No goods or coin are made: fees,
@@ -144,20 +144,19 @@ public partial class Simulation
         double vacant = s4 / D.GuildCareerYears, sons = vacant * D.GuildKinShare;
         double gap = Math.Max(0, D.BandPeopleBurghers[1] - s4);
         double open = vacant - sons + (eased ? gap : gap / c.ApprenticeYears);
-        // Journeymen who have served their term seek the open places. Each pays the fee from his own savings, the band's
-        // coin a head: as many enter as that share of a fee pays for (all, where a head holds the fee), so the band never
-        // pays more than the entrants' share of its coin.
+        // Journeymen who have served their term seek the open places. The fees are paid from the journeymen's coin (an
+        // entrant's savings and what his kin and fellows lend him), at most guild_fee_coin_share of it in a year: as many
+        // enter as that pays for.
         double served = eased ? s3 : s3 / c.ApprenticeYears;
         var band = Holder.Band(p, 3);
         double lv = Math.Max(1e-12, HolderLevel(band));
-        double head3 = CoinValue(band) / lv / Math.Max(1e-12, s3 * size);
-        double want = Math.Min(open, served);
-        double entered = fee > 0 ? want * Math.Min(1, head3 / fee) : want;
-        double cost = entered * size * fee;
+        double purse = D.GuildFeeCoinShare * CoinValue(band) / lv;
+        double want = Math.Min(open, served), cost = want * size * fee;
+        double entered = want;
         if (cost > 0)
         {
-            double paid = MoveValue(band, Holder.Guild(i), MoneyCause.GuildFee, cost * lv) / lv;
-            entered *= Math.Min(1, paid / cost);
+            double paid = MoveValue(band, Holder.Guild(i), MoneyCause.GuildFee, Math.Min(cost, purse) * lv) / lv;
+            entered = want * Math.Min(1, paid / cost);
             g.Fees += paid;
         }
         // Sons take their fathers' places whatever they hold, paying the kin's fee as far as a master's coin a head goes.
