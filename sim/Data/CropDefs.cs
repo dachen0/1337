@@ -46,7 +46,7 @@ public sealed partial class Defines
     /// <summary>Coasts within this latitude have reefs: their ground yields production_fish_reef times the inshore water's.</summary>
     public double ProductionFishReefLat = 30, ProductionFishReef = 2.5;
     /// <summary>Stage P1d (ProductionHands.cs): the land's hands go where a hand returns most against 1337 (with production_crops).</summary>
-    public bool ProductionHands = true;
+    public bool ProductionHands = false;
     /// <summary>Custom's drag: the share of the gap to where the returns would put the hands that moves in a year.</summary>
     public double ProductionHandsDrag = 0.1;
     /// <summary>Wool's share of what the grass's herd earns (the rest meat and milk at grain's price), for the hands' split.</summary>
