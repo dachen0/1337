@@ -1,8 +1,10 @@
 # South America gazetteer, 1 January 1337: notes
 
 Region `south_america`: the continent south and east of the Isthmus of Panama (Colombia from the Darién gap), with
-Trinidad and Tobago, Aruba, Curaçao, Bonaire, Margarita, Cubagua and the islands off Venezuela, the Galápagos and the
-Falklands (uninhabited), Tierra del Fuego, and the South Atlantic islands as uninhabited places. Schema:
+Aruba, Curaçao, Bonaire, Margarita, Cubagua and the islands off Venezuela, the Galápagos and the Falklands
+(uninhabited), Tierra del Fuego, and the South Atlantic islands as uninhabited places. Trinidad and Tobago, given to
+this region in its brief, were already on `main` in the mesoamerica gazetteer when this one was finished, and are left
+there (see the open points). Schema:
 `docs/design/earth.md` (with the stage 2 additions of 17 December 2026), `orders.md`, `production.md`.
 
 Nothing written survives from 1337 anywhere in South America. What we know comes from three kinds of evidence, and
@@ -23,17 +25,17 @@ not checked here; **estimate** our own figure.
 | File | Records |
 |---|---|
 | polities_1337.json | 54 polities (11 `circle`, 1 `theocracy`, 42 `tribal`); no ruler named; 8 rulers given as a `body` |
-| places_1337.json | 1,641 places: 72 towns and cities, 1,569 rural anchors, 20 uninhabited islands and rocks (pop 0) |
-| (people) | 376 peoples named on places; 1,295 places of peoples outside every realm, 10 of peoples inside a realm who answered to no one |
+| places_1337.json | 1,633 places: 72 towns and cities, 1,561 rural anchors, 20 uninhabited islands and rocks (pop 0) |
+| (people) | 374 peoples named on places; 1,287 places of peoples outside every realm, 10 of peoples inside a realm who answered to no one |
 | lordships_1337.json | 6 (three under Chimor, two under Ychsma including the temple of Pachacamac, one under Chincha) |
-| regions_1337.json | 218 regions in 24 sections; 50 works |
+| regions_1337.json | 216 regions in 24 sections; 50 works |
 | wars_1337.json | 21 records: 9 endemic raiding, 5 tributary ties (3 of gifts to the oracle of Pachacamac, 2 levies on peoples), 3 alliances, 2 disputes, 1 war, 1 trade; 8 have a people without a tag as one side |
 | cultures.json, religions.json | 148 cultures, 8 religions (ids prefixed `sa_`) |
-| resources_1337.json | 54 deposits (9 not known in 1337), 28 goods, 218 crop records (one per region), 62 money records (one per polity and 8 regions) |
+| resources_1337.json | 53 deposits (9 not known in 1337), 28 goods, 216 crop records (one per region), 62 money records (one per polity and 8 regions) |
 
 ## Populations
 
-**Total used: 16.94 million** (16,943 thousand), against a literature that runs from about 6 to over 50 million for
+**Total used: 16.91 million** (16,910 thousand), against a literature that runs from about 6 to over 50 million for
 the continent at contact (1492-1530) and has no estimate at all for 1337.
 
 | Area | Range in the literature (at contact unless said) | Used for 1337 | Why |
@@ -44,7 +46,7 @@ the continent at contact (1492-1530) and has no estimate at all for 1337.
 | Ecuador | 0.3-1.5M (Koch); 1.6M for c. 1520 (Newson 1995) [memory] | 0.98M | lower than Newson for the century before the Inca |
 | Colombia | about 3M (0.85-5M, Koch [read]); Muisca 0.3-2M (Langebaek low; Villamarín, Friede high) [memory] | 1.93M (Muisca 0.55M) | settlement surveys favour the lower Muisca figures |
 | Venezuela | 0.6-1.5M (Koch [read]) | 0.63M | the low end: most of Venezuela is llanos and forest |
-| Guianas and Trinidad | none published before the 17th century | 0.23M | forest densities 0.1-0.5 a km²; coastal raised fields |
+| Guianas and Amapá | none published before the 17th century | 0.2M | forest densities 0.1-0.5 a km²; coastal raised fields |
 | Amazonia (main river, western rivers, southern rivers) | 1-2M (Meggers), 3.2M (Hemming), 5.1-5.6M (Denevan 1976, 1992; Newson), 8-20M from the extent of the dark earths (Clement et al. 2015); Koch summarises 1-20M [read] | 3.7M | lower middle: dense floodplain chiefdoms on the bluffs (Denevan's model), 0.1-0.3 a km² in the interfluves |
 | Atlantic coast and Brazilian interior | Hemming about 2.4M for all Brazil at 1500 [memory]; Denevan about 1M for the coast and planalto | 1.45M | Tupinambá villages of 500-3,000 at intervals of a few leagues (Léry, Thevet) [memory] |
 | Paraguay, Chaco, Plata, Uruguay | 0.285-1.1M (Koch [read]) | 0.45M | Guarani of Paraguay most of it |
@@ -179,7 +181,7 @@ Pampas, Patagonia, the far south, the Chaco Austral, the Aimoré, Goitacá, Char
 Deposits known in 1337 and worked: the gold of Colombia (Buriticá, Remedios, the Nechí, Marmato, Almaguer,
 Barbacoas, the Chocó) and of Carabaya; Muzo and Chivor emeralds; the salt of Zipaquirá, Nemocón, Maras, the Cerro de
 la Sal, Uyuni, Huacho and Santa Elena; Chuquicamata copper; the Batán Grande smelters; the tin of the Oruro-Potosí
-cordillera; Huancavelica cinnabar; obsidian; Spondylus; the Cubagua pearls; guano; bitumen. Not known in 1337: Potosí,
+cordillera; Huancavelica cinnabar; obsidian; Spondylus; the Cubagua pearls; guano; bitumen (Pariñas, Maracaibo). Not known in 1337: Potosí,
 Porco, Cerro de Pasco, Oruro, Castrovirreyna, the gold of Minas Gerais and Cuiabá, the Diamantina diamonds and Carajás
 iron. Platinum of the Esmeraldas-Tumaco coast is known (the grains come up in the pan) but no longer worked: the La
 Tolita-Tumaco sintering ended by about AD 400.
@@ -225,14 +227,15 @@ Piratininga, Carioca, Mapocho).
 
 - **mesoamerica** (branch `agent/gaz-mesoamerica`, not yet on main when this was written): the Darién line. My last
   anchors are Acandí and Santa María (Darién) on the Gulf of Urabá, Unguía and Riosucio on the Atrato, and Juradó on
-  the Pacific; theirs are Obaldía and Jaqué. **Trinidad and Tobago are written in both**: my brief gives them to
-  `south_america` (regions `sa_trinidad`, 30 thousand, and `sa_tobago`, 3 thousand); the mesoamerica branch has
-  `mes_trinidad` with anchors at Port of Spain, San Fernando, Arima, Mayaro, Cedros, Toco and Tobago. One of the two
-  must be dropped before both are on main, or the islands' people are counted twice. Aruba, Curaçao, Bonaire,
-  Margarita and Cubagua are mine in both readings. The mesoamerica branch holds the tags CHM, CUZ, CLL and TPJ (so
-  mine are CMR, QSQ, QOL, TPA). Culture links: their Cueva are my Urabá and Darién chiefdoms' kin (`sa_uraba`); their
-  Kalinago of the Windward Islands have their mainland kin in my Kari'na (`sa_karina`); their Trinidad Arawak are my
-  Lokono and Nepoio.
+  the Pacific; theirs are Obaldía and Jaqué. **Trinidad and Tobago**: my brief gave them to `south_america`, and I
+  wrote them (regions `sa_trinidad`, 30 thousand, Lokono and Nepoio, and `sa_tobago`, 3 thousand, Carib), but the
+  mesoamerica gazetteer reached `main` first with `mes_trinidad` (20 thousand, anchors at Port of Spain, San Fernando,
+  Arima, Mayaro, Cedros, Toco and Tobago). To avoid counting the islands twice I took mine out; the Pitch Lake's
+  bitumen (worked for caulking) goes with them. If the coordinator wants them here, the records are kept in the
+  author's scratch. Aruba, Curaçao, Bonaire, Margarita and Cubagua are mine in both readings. Mesoamerica holds the
+  tags CHM, CUZ, CLL and TPJ (so mine are CMR, QSQ, QOL, TPA). Culture links: their Cueva are kin of my Urabá and
+  Darién chiefdoms (`sa_uraba`); their Kalinago of the Windward Islands have their mainland kin in my Kari'na
+  (`sa_karina`); their Trinidad Arawak are kin of my Lokono (`sa_lokono`).
 - **oceania**: Easter Island is not in this file. No Polynesian contact with South America in 1337 is written (the
   sweet potato's passage to Polynesia is older; the Chilean chicken bones of El Arenal are disputed), and no chickens
   are given.
@@ -278,6 +281,7 @@ records, deposit holders, goods' places), tags and ids against every region on m
 branch, unique place names, region names against other regions, section sums against the stated totals, urban
 shares against the towns, works' kinds and states, the absence of Old World crops and animals and of coin, one crop
 record per region and one money record per polity, coordinates on a 0.1° land mask from Natural Earth (10 m land and
-minor islands, less lakes), and coverage: every land cell of the region within 120 km of a place where the nearest
-place's region is settled and 300 km where it is forest, desert, plains or ice. It runs clean (0 errors); its
+minor islands, less lakes), and coverage: every land cell whose nearest place is ours (mesoamerica's places counted
+for the border) within 120 km of a place where that place's region is settled and 300 km where it is forest, desert,
+plains or ice. It runs clean (0 errors); its
 warnings are coastal places within 0.1° of the mask and small islands the mask lacks.

@@ -1,4 +1,4 @@
-// SOUTH_AMERICA gazetteer for 1 January 1337: the continent south and east of the Isthmus of Panama (Colombia from the Darién gap), with Trinidad and Tobago, Aruba, Curaçao, Bonaire, Margarita and the islands off Venezuela, the Galápagos and the Falklands (uninhabited), and Tierra del Fuego. Schema: docs/design/earth.md, docs/design/orders.md, docs/design/production.md.
+// SOUTH_AMERICA gazetteer for 1 January 1337: the continent south and east of the Isthmus of Panama (Colombia from the Darién gap), with Aruba, Curaçao, Bonaire, Margarita and the islands off Venezuela (Trinidad and Tobago are in mesoamerica), the Galápagos and the Falklands (uninhabited), and Tierra del Fuego. Schema: docs/design/earth.md, docs/design/orders.md, docs/design/production.md.
 // Nothing written survives from 1337 in South America: Spanish and Portuguese accounts of the 16th century, the dynastic traditions recorded then, and archaeology carry the weight; every record says which. See NOTES.md.
 // pop = inhabitants of the place itself in thousands (0 for rural anchors). Town figures are guesses except where a note gives a source.
 // "owner": null with "people": a people outside every realm (unheld country with its people, or a tribal polity where dense); "owner": TAG with "people" and "share": a people inside a realm who answered to no one.
@@ -673,15 +673,7 @@
   {"name": "Parima", "lat": 2.8, "lon": -64.2, "owner": null, "people": "Yanomami", "culture": "sa_yanomami", "religion": "sa_amazonian", "region": "sa_guayana_ve", "kind": "rural", "pop": 0},
   {"name": "Sierra Maigualida", "lat": 6.0, "lon": -65.6, "owner": null, "people": "Hoti and Panare", "culture": "sa_guiana_carib", "religion": "sa_amazonian", "region": "sa_guayana_ve", "kind": "rural", "pop": 0},
   {"name": "Cuchivero", "lat": 6.9, "lon": -65.9, "owner": null, "people": "Panare", "culture": "sa_guiana_carib", "religion": "sa_amazonian", "region": "sa_guayana_ve", "kind": "rural", "pop": 0},
-  // THE GUIANAS AND TRINIDAD
-  {"name": "Cumucurapo (Port of Spain)", "lat": 10.66, "lon": -61.51, "owner": null, "people": "Nepoio and Arawak of Trinidad", "culture": "sa_lokono", "religion": "sa_amazonian", "region": "sa_trinidad", "kind": "rural", "pop": 0, "port": true},
-  {"name": "Arima", "lat": 10.64, "lon": -61.28, "owner": null, "people": "Nepoio and Arawak of Trinidad", "culture": "sa_lokono", "religion": "sa_amazonian", "region": "sa_trinidad", "kind": "rural", "pop": 0},
-  {"name": "San Fernando (Trinidad)", "lat": 10.28, "lon": -61.46, "owner": null, "people": "Nepoio and Arawak of Trinidad", "culture": "sa_lokono", "religion": "sa_amazonian", "region": "sa_trinidad", "kind": "rural", "pop": 0, "port": true},
-  {"name": "Mayaro", "lat": 10.29, "lon": -61.0, "owner": null, "people": "Nepoio and Arawak of Trinidad", "culture": "sa_lokono", "religion": "sa_amazonian", "region": "sa_trinidad", "kind": "rural", "pop": 0, "port": true},
-  {"name": "Toco", "lat": 10.83, "lon": -60.94, "owner": null, "people": "Nepoio and Arawak of Trinidad", "culture": "sa_lokono", "religion": "sa_amazonian", "region": "sa_trinidad", "kind": "rural", "pop": 0, "port": true},
-  {"name": "Icacos", "lat": 10.07, "lon": -61.92, "owner": null, "people": "Nepoio and Arawak of Trinidad", "culture": "sa_lokono", "religion": "sa_amazonian", "region": "sa_trinidad", "kind": "rural", "pop": 0, "port": true, "notes": "the Serpent's Mouth facing the Orinoco delta"},
-  {"name": "Scarborough", "lat": 11.18, "lon": -60.73, "owner": null, "people": "Carib of Tobago", "culture": "sa_karina", "religion": "sa_amazonian", "region": "sa_tobago", "kind": "rural", "pop": 0, "port": true},
-  {"name": "Charlotteville", "lat": 11.32, "lon": -60.55, "owner": null, "people": "Carib of Tobago", "culture": "sa_karina", "religion": "sa_amazonian", "region": "sa_tobago", "kind": "rural", "pop": 0, "port": true},
+  // THE GUIANAS
   {"name": "Demerara", "lat": 6.8, "lon": -58.16, "owner": null, "people": "Lokono and Kari'na", "culture": "sa_lokono", "religion": "sa_amazonian", "region": "sa_essequibo", "kind": "rural", "pop": 0, "port": true},
   {"name": "Supenaam (Essequibo)", "lat": 7.11, "lon": -58.49, "owner": null, "people": "Lokono and Kari'na", "culture": "sa_lokono", "religion": "sa_amazonian", "region": "sa_essequibo", "kind": "rural", "pop": 0, "port": true},
   {"name": "Berbice", "lat": 6.25, "lon": -57.53, "owner": null, "people": "Lokono and Kari'na", "culture": "sa_lokono", "religion": "sa_amazonian", "region": "sa_essequibo", "kind": "rural", "pop": 0, "port": true},

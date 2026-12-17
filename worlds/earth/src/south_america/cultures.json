@@ -1,4 +1,4 @@
-// SOUTH_AMERICA gazetteer for 1 January 1337: the continent south and east of the Isthmus of Panama (Colombia from the Darién gap), with Trinidad and Tobago, Aruba, Curaçao, Bonaire, Margarita and the islands off Venezuela, the Galápagos and the Falklands (uninhabited), and Tierra del Fuego. Schema: docs/design/earth.md, docs/design/orders.md, docs/design/production.md.
+// SOUTH_AMERICA gazetteer for 1 January 1337: the continent south and east of the Isthmus of Panama (Colombia from the Darién gap), with Aruba, Curaçao, Bonaire, Margarita and the islands off Venezuela (Trinidad and Tobago are in mesoamerica), the Galápagos and the Falklands (uninhabited), and Tierra del Fuego. Schema: docs/design/earth.md, docs/design/orders.md, docs/design/production.md.
 // Nothing written survives from 1337 in South America: Spanish and Portuguese accounts of the 16th century, the dynastic traditions recorded then, and archaeology carry the weight; every record says which. See NOTES.md.
 // Cultures: one per people or group of peoples as the sources name them; group = language family or culture area. Names' sources in NOTES.md.
 [
