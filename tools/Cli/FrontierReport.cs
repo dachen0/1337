@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using Sim;
 using Sim.Data;
+using Sim.State;
 
 /// <summary>
 /// <c>p1337 frontiers [--world earth] [--seed 1] [--years 0] [--edges] [--pair TAG,TAG] [--realm TAG] [--pairs]
@@ -17,6 +18,7 @@ static class FrontierReport
         var data = load();
         var sim = Simulation.NewGame(data, (ulong)(opts.TryGetValue("seed", out var s) ? int.Parse(s) : 1));
         int years = opts.TryGetValue("years", out var y) ? int.Parse(y) : 0;
+        if (opts.ContainsKey("unheld")) return Unheld(sim, years, opts);
         for (int i = 0; i < years * 365; i++) sim.Tick();
         string before = SaveGame.StateHash(sim.State);
 
@@ -54,6 +56,80 @@ static class FrontierReport
         if (tests != null && File.Exists(tests)) TestList(sim, f, tests);
         if (opts.ContainsKey("edges") || opts.ContainsKey("pair") || opts.ContainsKey("realm") && !opts.ContainsKey("pairs")) Edges(sim, f, opts);
         return before == after ? 0 : 1;
+    }
+
+    // ------------------------------------------------------------------ unheld land (stage 1)
+
+    /// <summary>
+    /// Unheld country (frontiers stage 1, Founding.cs): what nobody holds, who claims it, the foundings and posts, year by
+    /// year over the run; then the best founding accounts of the realms next to it (--accounts N, default 10).
+    /// </summary>
+    static int Unheld(Simulation sim, int years, Dictionary<string, string> opts)
+    {
+        var st = sim.State;
+        int accounts = opts.TryGetValue("accounts", out var ac) ? int.Parse(ac) : 10;
+        var start = Enumerable.Range(0, sim.Map.Count).Where(sim.Unheld).ToList();
+        Console.WriteLine($"Unheld country, {sim.Date}: {start.Count} provinces that can be entered and that nobody holds, {start.Count(p => sim.TotalPop(p) > 0)} with people " +
+                          $"({start.Sum(sim.TotalPop):N0}k); frontiers {(sim.FrontiersOn ? "on" : "off")}.");
+        var sw = Stopwatch.StartNew();
+        string Line()
+        {
+            int unheld = 0; double people = 0;
+            for (int p = 0; p < sim.Map.Count; p++) if (sim.Unheld(p)) { unheld++; people += sim.TotalPop(p); }
+            int claims = st.Diplomacy.ProvinceClaims?.Count(c => sim.Unheld(c.Province)) ?? 0;
+            int possession = st.Diplomacy.ProvinceClaims?.Count(c => c.Origin == ClaimOrigin.Possession) ?? 0;
+            return $"{sim.Date}: {unheld} unheld ({people:N0}k people), {claims} claims on unheld land, {sim.Foundings.Count} foundings under way, " +
+                   $"{sim.Posts.Count} posts, {possession} claims of possession";
+        }
+        Console.WriteLine(Line());
+        for (int yr = 1; yr <= years; yr++)
+        {
+            for (int i = 0; i < 365; i++) sim.Tick();
+            Console.WriteLine(Line() + $" ({sw.Elapsed.TotalSeconds:F0} s)");
+        }
+        var bad = sim.CheckInvariants();
+        if (bad.Count > 0) { Console.WriteLine($"INVARIANTS: {bad.Count}"); foreach (var b in bad.Take(10)) Console.WriteLine("  " + b); }
+
+        // Possessed by founding, by realm.
+        var held = (st.Diplomacy.ProvinceClaims ?? new()).Where(c => c.Origin == ClaimOrigin.Possession).ToList();
+        if (held.Count > 0)
+        {
+            Console.WriteLine();
+            Console.WriteLine("Possessed by founding (claims of possession), by realm:");
+            foreach (var g in held.GroupBy(c => c.Claimant).OrderByDescending(g => g.Count()).ThenBy(g => g.Key))
+            {
+                var c = st.Countries[g.Key];
+                Console.WriteLine($"  {c.Tag} {c.Name} ({sim.RealmType(g.Key).Id}): {g.Count()} — " +
+                                  string.Join("; ", g.Select(x => $"{sim.ProvinceName(x.Province)} {new Date(x.Day).Year} ({sim.TotalPop(x.Province):N1}k, now {(st.Provinces[x.Province].Owner == g.Key ? "held" : sim.CountryName(st.Provinces[x.Province].Owner))})")));
+            }
+        }
+
+        // The best accounts now, realm by realm next to unheld land.
+        if (accounts > 0 && sim.FrontiersOn)
+        {
+            var list = new List<FoundingAccount>();
+            for (int c = 0; c < st.Countries.Count; c++)
+            {
+                if (!st.Countries[c].Alive) continue;
+                var seen = new HashSet<int>();
+                foreach (int p in sim.ProvincesOf(c))
+                    foreach (int q in sim.Map.Provinces[p].Neighbors)
+                        if (sim.Unheld(q) && seen.Add(q)) list.Add(sim.FoundingAccountFor(c, q));
+            }
+            Console.WriteLine();
+            Console.WriteLine($"Founding accounts now: {list.Count} pairs of a realm and an unheld province next to it; {list.Count(a => a.Net > 0)} positive, " +
+                              $"{list.Count(a => a.Net > 0 && a.Cannot == null)} positive and possible. Best {accounts}, then the median:");
+            void Print(FoundingAccount a)
+            {
+                var c = st.Countries[a.Country];
+                Console.WriteLine($"  {c.Tag} → {sim.ProvinceName(a.Province)} ({sim.TotalPop(a.Province):N1}k): net {a.Net:F1} = receipts {a.PvReceipts:F1} " +
+                                  $"({a.Receipts:F3}/mo, grip {a.Grip:P0} at {a.GripDays:F0} d) + settlers {a.PvSettlers:F1} − post {a.PvPay:F1} − founding {a.OneOff:F1}; " +
+                                  $"rate {a.Rate:P1}{(a.Cannot != null ? $"; cannot: {a.Cannot}" : "")}{(a.SettlersNote != null ? $"; settlers: {a.SettlersNote}" : "")}");
+            }
+            foreach (var a in list.OrderByDescending(a => a.Net).ThenBy(a => a.Country).ThenBy(a => a.Province).Take(accounts)) Print(a);
+            if (list.Count > 0) Print(list.OrderBy(a => a.Net).ThenBy(a => a.Country).ThenBy(a => a.Province).ElementAt(list.Count / 2));
+        }
+        return bad.Count == 0 ? 0 : 1;
     }
 
     // ------------------------------------------------------------------ classes

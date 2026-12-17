@@ -49,6 +49,7 @@ public sealed partial class Simulation
     public string ClaimProvenance(ProvinceClaim c) => c.Origin switch
     {
         ClaimOrigin.StartHistory => $"recorded in the world's history at the start{(c.Since >= 0 ? $" (a dispute since {new Date(c.Since).Year})" : "")}",
+        ClaimOrigin.Possession => PossessionProvenance(c), // frontiers stage 1 (Founding.cs)
         _ => "recorded",
     };
 

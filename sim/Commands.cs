@@ -134,6 +134,7 @@ public sealed partial class Simulation
             WagesCommand w => DoWages(w),
             SuccessionCommand s => DoSuccession(s),
             CourtCommand c => DoCourt(c),
+            FrontierCommand f => DoFrontier(f), // frontiers (Founding.cs)
             _ => CommandResult.Fail("Unknown command"),
         };
     }

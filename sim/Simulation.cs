@@ -241,6 +241,8 @@ public sealed partial class Simulation
             case EventKind.AssemblyDecides: OnAssemblyDecides(e.A); break;
             case EventKind.ContestDecides: OnContestDecides(e.A); break;
             case EventKind.MissionLapses: OnMissionLapses(e.A); break;
+            case EventKind.FoundingDone: OnFoundingDone(e.A); break; // frontiers (Founding.cs)
+            case EventKind.PostPay: OnPostPay(e.A); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }

@@ -62,6 +62,12 @@ public enum EventKind : ushort
     /// <summary>The officer to whom a kind of business is delegated decides an item. A = item id.</summary>
     BusinessDecides = 1702,
 
+    // 2700-2799 frontiers (claims, posts, boundary records; Founding.cs)
+    /// <summary>A founding party's post stands, or its work is lost. A = founding id.</summary>
+    FoundingDone = 2700,
+    /// <summary>A post's monthly pay. A = post id.</summary>
+    PostPay = 2701,
+
     // 2800-2899 the court (commitments; Commitments.cs)
     /// <summary>A peace offer's time is up: what its holders' conditions still wait for lapses, and a receiver still waiting answers. A = mission id.</summary>
     MissionLapses = 2800,

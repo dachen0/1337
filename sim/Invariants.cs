@@ -213,6 +213,7 @@ public sealed partial class Simulation
         CheckCommitmentInvariants(Bad); // court commitments (Commitments.cs)
         CheckPersonsInvariants(Bad); // persons (PersonsInvariants.cs)
         CheckMoneyInvariants(Bad); // money (MoneyCoinage.cs)
+        CheckFrontierInvariants(Bad); // frontiers: foundings and posts (Founding.cs)
         return problems;
     }
 }
