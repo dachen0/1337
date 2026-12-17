@@ -625,6 +625,46 @@ any region with over a million people starting below 1.0 or above 1.8 rations a 
 **Plausibility rows:** §11's first nine.
 **Cost:** §13.
 
+### P1b — Buffers and grass, switches `production_buffers`, `production_pastoral` (with `production_crops`)
+
+What carries a household from one harvest to the next, and somewhere for arable to go (research P§1.11–1.12). Code:
+`sim/Systems/ProductionBuffers.cs`, with one-line hooks in `Harvest.cs` (store base and loss, the famine's reserves,
+which harvest the weather made), `Settlement.cs` (four steps) and `FoodAccount.cs`. Mods: `production_crops_on` (P1
+and P1b), `production_p1_only`.
+**Builds (stocks and flows of things the game already has):**
+- *Stores:* room for 0.05 of a year's need without granaries (a granary adds its 0.15), a tenth lost a year
+  (McCloskey & Nash; Broadberry T19). One account closes: `FoodAccount.Moved` carries the herd's slaughter and the
+  advances.
+- *Seed short at sowing:* first the farming households' own grain above their famine line; then the place's stores and
+  grain above the province's line, *advanced* and recorded as a quantity owed in kind (`ProductionState.Advances`:
+  province, creditor = the province's holder, else the owner's crown, rations, first and last day). Not credit: wealth
+  (§3.4 of its design) settles the claim and sets any interest. What is still short lies unsown, and the next crop is
+  smaller whatever the weather (Bekar's persistence).
+- *The herd* (`ProductionState.Herd`, livestock units): each crop class's beasts (area × the system's `stock` × fit)
+  and the grass's (what the herding jobs' places work at the floor × the grass system's stock × fit). At the harvest a
+  year's short grass kills the beasts it cannot carry (at most `production_herd_loss_max` 0.4) into food; below its
+  normal it grows by the system's `increase`. In famine the households eat beasts down to `production_herd_keep` (half)
+  before the seed. **P5 replaces** this herd with draught by animal kind, feed from the crop, murrain, herd goods on the
+  markets and the bands' ownership of beasts.
+- *Grass (the P6 seam's first system):* farming systems of `kind: "grass"` in the same data file (`grass_mixed`,
+  `pastoral_nomad`), farmed by the crops' function on settlement's pasture with the herders' days (the `Pastures` jobs
+  and livestock goods jobs) at their own level and days a hectare; their food follows the herd. Their goods (wool,
+  horses) are data until P5.
+- *Settlement reads it:* abandonment reads u (the arable the crop days cannot work at the floor goes to grass), grazing
+  reads the herd, the holders' target is the arable the crop days work at custom, and they put arable to grass where
+  the last hectare of grass returns more than the last of arable (rations a year at the place's own days, seed off).
+- *Also:* `dry_millet_monsoon` (the Deccan), `pastoral_nomad` and `forager` (data only, `override_only`) with their
+  placeholders marked; wet rice's days 160 → 185 (Allen's identity, P§1.4); the panel's weather line says which harvest
+  the weather made (`WeatherHarvest`: at the start the last harvest was before the game and is taken as normal).
+**Paired tests** (`ProductionBuffersTests`): off is P1; carry-over after a normal year under 1.2 months; seed a quarter
+of a normal crop, over 0.4 of one at 0.6; the seed chain's order, its claim and conservation; two bad harvests in a
+row (seed eaten, beasts eaten, the sowing smaller each year, every ration advanced on a claim); slaughter when feed
+fails and growth after; idle arable to grass after a cull; the start's weather.
+**Plausibility rows:** `prod.carryover_months`, `prod.seed_share_normal`, `prod.seed_share_bad`,
+`prod.repeat_failure`, `prod.herd_per_head`.
+**Saved:** `ProductionState.Herd`, `Herd0`, `Advances` (format version unchanged; a save without them starts every herd
+at what its land carries).
+
 ### P2 — Soil as a state, switch `production_soil`
 
 **Builds:** S per class (§6), its drivers, erosion events, the breakdown lines.
