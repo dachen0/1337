@@ -228,7 +228,7 @@ public class ReviewWave1Tests
     /// <summary>Save, load and continue at many points (mid-war, regencies, pending events) equals an uninterrupted run.</summary>
     [Theory]
     [InlineData(3UL)] // 3 again since the structures and settlement (22, armies' choice, has no regency at its save points)
-    [InlineData(6UL)] // seed 4 since structures: no regency at any save point
+    [InlineData(7UL)] // seed 6 before disease round two reshuffled the small world (no war at its save points)
     public void SaveLoadAtManyPointsContinuesIdentically(ulong seed)
     {
         // One uninterrupted run; at each save point a loaded copy starts and runs in lockstep for 400 days.

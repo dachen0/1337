@@ -17,5 +17,58 @@
   "quarantine_effect": 0.8,
   // The AI closes its ports while an epidemic runs in a port within this many days' sail, if affordable.
   "quarantine_threat_days": 20,
-  "quarantine_ai_max_income_share": 0.15
+  "quarantine_ai_max_income_share": 0.15,
+
+  // Round two, stage 1: who can catch it is refilled by births and newcomers, not by a clock.
+  // The immune are people, so the immune SHARE falls at the crude birth rate without anything being written for it:
+  // d(ln I/N)/dt = -deaths_of_immune - (births - deaths) = -births. Setting the one rate below therefore sets the
+  // dilution. False restores round one's half-life clock exactly (same state, same hash).
+  "cohort_immunity": true,
+  // The crude death rate of the people, not of the disease. England's ordinary quinquennia give 24.4 per 1,000
+  // (1541-1641) and 25.1 (1541-1751), but England is Europe's low-mortality, late-marriage outlier; France and
+  // Italy run 32-38, and medieval rates were higher still (CBR 45-55). A figure for all of Europe over 1337-1737 is
+  // therefore about 30, not England's 25 (Wrigley et al. 1997 and Livi-Bacci via
+  // docs/research/long_run_population.md a1-a3, a6, a7).
+  "ordinary_death_rate": 0.030,
+  // Hunger kills the immune with everyone else, in proportion, so a famine does not leave a province looking more
+  // immune than it is. (The sources' other link, dearth before plague, is poverty_transmission below.)
+  "immune_famine_loss": 1.0,
+
+  // Round two, stage 2: how hard it strikes follows the people who are there now, not the terrain's capacity.
+  // False restores round one's static settlement density (same state, same hash).
+  "present_numbers": true,
+  // The reference province is the reference terrain at the reference fullness, which each disease already states:
+  // reference_capacity x reference_crowding (26 x 0.45 = 11.7k per province of average size here, 201.24 x 0.45 =
+  // 90.6k on Earth, whose capacities are scaled x7.74). 0 means derive it, which is what keeps one rule honest in
+  // two worlds; a number here pins it for a mod. A province at a tenth of its capacity transmits at about 0.40x
+  // instead of round one's 0.79x, which takes R at the seasonal peak from about 1.5 to about 0.76: a seed may still
+  // take hold, but it cannot grow, so a thinned region stops being a plague engine.
+  "density_reference_people": 0,
+  // Want. Plague followed dearth (Dubois, Carpentier, Blockmans via Cohn 2008); nobody puts a number on it, so
+  // this one is [fit] and small. It becomes the wage index when wages land.
+  "poverty_transmission": 0.5,
+
+  // Round two, stage 3: it comes back from the places where it continued, by contact -- flares in the foci beyond
+  // the map landing where the trade is, and flares in the towns that have held it within living memory.
+  "contact_return": true,
+
+  // Round two, stage 4: controls are only as good as the hold of whoever orders them (Rome 1656-57 held to 80 per
+  // thousand against 300-400 in Latium; Liguria's cordons failed completely in the same wave). The practice itself
+  // is declared in data under common/practices/50_quarantine.json, with no code of its own (know-how's seam).
+  "controls_by_place": true,
+  // How much of the local practice's depth is added to what the court knows: a lazaretto is at a port, not at the
+  // seat. [fit] -- no source puts a number on how much a lazaretto stops.
+  "control_per_local_depth": 0.15,
+  // Place-years of the practice added each month the controls stand at a port the crown holds: this is how the
+  // boards were learnt. Ragusa 1377 -> Venice's lazaretto 1423 -> Milan's standing magistracy 1448 -> Marseille's
+  // fifty to sixty days 1720, each copied from the last by governments that had done it.
+  "control_doing_per_month": 0.02,
+  // The other half of what controls cost: a ship held forty days pays no duty, and a merchant who can go elsewhere
+  // does. Marseille's Levant trade did not recover for years after 1720. [fit] on the share.
+  "control_trade_cost": 0.25,
+
+  // Round two: the epidemics draw from their own stream, so the year a pandemic arrives does not move when another
+  // system is switched on or off. Measured before the fix: the same seeds gave 10.6, 2.7, 59.7 and 10.4 years with
+  // know-how on against 26.1, 15.2, 47.6 and 47.7 with it off, which confounds every experiment.
+  "own_random_stream": true
 }

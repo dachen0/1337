@@ -249,6 +249,15 @@ public sealed class Registry<T> where T : Def
     }
 
     public int IndexOf(string id) => index.TryGetValue(id, out int i) ? i : -1;
+
+    /// <summary>Drops an entry while the data loads (later entries move up). Not for use once a game exists.</summary>
+    public void Remove(string id)
+    {
+        if (!index.TryGetValue(id, out int i)) return;
+        items.RemoveAt(i);
+        index.Clear();
+        for (int k = 0; k < items.Count; k++) { items[k].Index = k; index[items[k].Id] = k; }
+    }
 }
 
 /// <summary>
@@ -268,7 +277,11 @@ public sealed class DiseaseDef : Def
     public double CaseFatality = 0.6;
     /// <summary>Extra fatality per unit of crowding above half of the land's capacity (poorer, hungrier places).</summary>
     public double CrowdingFatality = 0.3;
-    /// <summary>Immunity of survivors halves in this many years (waning plus the death of survivors, replaced by births).</summary>
+    /// <summary>
+    /// Round one only: immunity of survivors halves in this many years. Used only when
+    /// <see cref="DiseaseDefines.CohortImmunity"/> is false; with the cohort on, the immune die at the ordinary
+    /// death rate and births dilute them instead (DiseaseCohort.cs).
+    /// </summary>
     public double ImmunityHalfLifeYears = 15;
     /// <summary>Transmission multiplier by month, January first.</summary>
     public List<double> Seasonality = new() { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
@@ -322,8 +335,38 @@ public sealed class DiseaseDef : Def
     /// <summary>Origin regions for arrival_sites "regions": one is picked by weight, then a land province within its radius by population.</summary>
     public List<ArrivalRegion> ArrivalRegions = new();
     public double ArrivalPeople = 20;
-    /// <summary>Expected reintroductions per year once established (rodent reservoirs, trade from outside).</summary>
+    /// <summary>
+    /// Round one only: expected reintroductions per year once established, half to the map's edge and half to any
+    /// province ever struck. Used only when <see cref="DiseaseDefines.ContactReturn"/> is false.
+    /// </summary>
     public double ReservoirPerYear = 0;
+
+    // Round two, stage 3 (DiseaseReturn.cs). Used only when contact_return is true.
+
+    /// <summary>
+    /// Flares a year in the foci beyond the map, each landing at the harbours the disease's arrival rule weights by
+    /// trade. Schmid et al. 2015: 61 candidate new introductions into Europe's main harbours over 1346-1859, one
+    /// every 8-9 years for the whole continent.
+    /// </summary>
+    public double FocusFlarePerYear = 0;
+    /// <summary>Introductions a flare brings ashore (Schmid's unit is the harbour-year, so one).</summary>
+    public double SeedsPerFlare = 1;
+    /// <summary>
+    /// Yearly chance that a place which still counts as a local focus breaks out again of itself (Ell 1984's
+    /// circulation; Varlik's self-perpetuating town). Weighted by the size of its town.
+    /// </summary>
+    public double LocalFlarePerYear = 0;
+    /// <summary>
+    /// How long a place that was struck goes on holding the disease. Varlik: a commensal rat population of sixty
+    /// thousand can carry it a hundred years with no fresh import.
+    /// </summary>
+    public double ReservoirMemoryYears = 100;
+    /// <summary>
+    /// Trading people (thousands) a place needs before it can hold the disease on its own: a village cannot, a town
+    /// can. [fit] — the rat count Varlik gives cannot be put into this model's units while towns belong to another
+    /// system, so this stands for "has a town at all".
+    /// </summary>
+    public double ReservoirMinTradePeople = 1.0;
     /// <summary>Endemic diseases are established from the start and reintroduced anywhere, weighted by population.</summary>
     public bool Endemic = false;
     /// <summary>Multiplier on characters' annual mortality in a province struck within the last year (first wave).</summary>
@@ -353,6 +396,9 @@ public sealed class ArrivalRegion
 
 public sealed class DiseaseDefines
 {
+    /// <summary>Round two's five stage switches all false (defines <c>disease_round_two_enabled</c>: false).</summary>
+    public void RoundTwoOff() { CohortImmunity = PresentNumbers = ContactReturn = ControlsByPlace = OwnRandomStream = false; }
+
     /// <summary>
     /// Map scale. move_pixels_per_day (12) is an army's march on open ground, about 19 km a day in the research
     /// (docs/research/economy_lords_military.md), so a map pixel is about 1.6 km.
@@ -374,6 +420,93 @@ public sealed class DiseaseDefines
     public double QuarantineThreatDays = 20;
     /// <summary>The AI pays for a quarantine only if it costs at most this share of its monthly income.</summary>
     public double QuarantineAiMaxIncomeShare = 0.15;
+
+    // --- Round two, stage 1: the pool at risk (docs/design/disease.md "Round two") ---
+
+    /// <summary>
+    /// Stage 1's switch. True: the immune are a cohort that dies off at the ordinary death rate and is diluted by
+    /// the births and newcomers the population rule adds, so the pool at risk is the people added since the last
+    /// outbreak. False: round one's fixed waning by <c>immunity_half_life_years</c>, with the same state and hash.
+    /// </summary>
+    public bool CohortImmunity = true;
+    /// <summary>
+    /// Yearly share of the immune who die of causes other than this disease: the people's crude death rate, not the
+    /// disease's. England's ordinary quinquennia give 24-25 per 1,000, but England is Europe's low-mortality
+    /// outlier; France and Italy run 32-38 and medieval rates were higher still, so a figure for all of Europe over
+    /// this span is about 30 (docs/research/long_run_population.md a1-a3, a6, a7).
+    /// </summary>
+    public double OrdinaryDeathRate = 0.030;
+    /// <summary>
+    /// How much of a province's famine mortality falls on the immune as well (1 = the same rate as everyone else),
+    /// which keeps the immune share honest when a famine thins a place. The sources' other link, dearth before
+    /// plague, is <see cref="PovertyTransmission"/>.
+    /// </summary>
+    public double ImmuneFamineLoss = 1.0;
+
+    // --- Round two, stage 2: the toll from the place's own numbers (docs/design/disease.md "Round two") ---
+
+    /// <summary>
+    /// Stage 2's switch. True: transmission reads the people living in a province now, per unit of area. False:
+    /// round one's terrain capacity per unit of area, fixed when the map was made, with crowding as a weak
+    /// separate term — the same state and the same hash.
+    /// </summary>
+    public bool PresentNumbers = true;
+    /// <summary>
+    /// People (thousands) in a province of average size that count as the reference density. 0 (the default) derives
+    /// it per disease from <c>reference_capacity x reference_crowding</c> — the reference terrain at the reference
+    /// fullness — so a province at that fullness is unchanged from round one, only emptier and fuller places move,
+    /// and a world that scales its capacities (Earth's are x7.74) keeps the same meaning. Set it only to pin a
+    /// number for a mod.
+    /// </summary>
+    public double DensityReferencePeople = 0;
+    /// <summary>
+    /// Extra transmission in a province missing all of its ration (scaled by the share missing). Dearth preceded
+    /// and sparked waves in the late-medieval and early-modern record, the opposite sign to modern Yersinia; no
+    /// source puts a number on it, so this is [fit]. It becomes the wage index when wages land.
+    /// </summary>
+    public double PovertyTransmission = 0.5;
+
+    // --- Round two, stage 3: where it comes back from (docs/design/disease.md "Round two") ---
+
+    /// <summary>
+    /// Stage 3's switch. True: introductions are flares in the foci beyond the map, landing where the trade is,
+    /// plus flares in the towns that have held it within living memory. False: round one's flat
+    /// <c>reservoir_per_year</c>, half to the map's edge and half to any province ever struck — the same state and
+    /// the same hash.
+    /// </summary>
+    public bool ContactReturn = true;
+
+    // --- Round two, stage 4: controls where they are ordered (docs/design/disease.md "Round two") ---
+
+    /// <summary>
+    /// Stage 4's switch, off until know-how merges. True: a country's plague controls stop arrivals in proportion
+    /// to the crown's grip on the province where they are ordered, so a crown that does not hold a place cannot
+    /// close its harbour (Liguria's cordons failed in 1656 where Rome's held). False: round one's flat
+    /// <c>quarantine_effect</c> everywhere — the same state and the same hash.
+    /// </summary>
+    public bool ControlsByPlace = true;
+    /// <summary>
+    /// How much of the local quarantine practice's depth is added to what the court knows: a lazaretto and a health
+    /// board are at a port, not at the seat. [fit] — no source puts a number on how much a lazaretto stops.
+    /// </summary>
+    public double ControlPerLocalDepth = 0.15;
+    /// <summary>
+    /// Place-years of the quarantine practice added each month a realm's controls stand at a province it holds:
+    /// this is how the practice is learnt by doing (know-how's <c>AddPracticeAt</c>). Ragusa's thirty days in 1377
+    /// became Venice's lazaretto in 1423 and Marseille's fifty to sixty days by 1720 because it was done.
+    /// </summary>
+    public double ControlDoingPerMonth = 0.02;
+    /// <summary>Share of a province's customs and tolls given up while its controls stand (ships held pay no duty). [fit]</summary>
+    public double ControlTradeCost = 0.25;
+
+    // --- Round two: one random stream for epidemics (docs/design/disease.md "Round two") ---
+
+    /// <summary>
+    /// True: the disease system draws from its own stream, seeded from the game's seed without touching the shared
+    /// one, so the pandemic arrives in the same year whatever else is switched on and an experiment's two arms are
+    /// not confounded by plague timing. False: the shared stream, as before, with the same hashes.
+    /// </summary>
+    public bool OwnRandomStream = true;
 }
 
 /// <summary>
