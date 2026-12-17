@@ -1,0 +1,21 @@
+// Sea passages (sim/Systems/SeaPassages.cs; docs/design/sea_passages.md; docs/research/sea_passages.md): who sails
+// where. A passage between two ports is open to a seafaring tradition (common/sea_traditions) if in some month its
+// ships can make it within their days at sea by that month's winds and currents (map/sea_climate.json), taking water
+// where a coast gives it, kept out of zones that ice closes, and can come home within the year. With it on and the
+// world's sea data present (the globe, stage-1 Earth), the markets' sea links are the passages the ports' peoples can
+// sail in one run; elsewhere (the generated world) the zone count, sea_link_zones, as before. The mod sea_passages_off
+// turns it off.
+{
+  "sea_passages_enabled": true,
+  "sea_passage_culture_share": 0.1,     // a people holds its traditions at a port where it is this share of the people or of the burghers [estimate]
+  "sea_passage_water_rain_mm": 250,     // a coast gives water where this much rain falls a year, or a river runs, or at a town (a desert shore of herders gives none) [estimate]
+  "sea_passage_ice_closed": 0.5,        // a zone is closed in a month whose ice closes more than this share of sailing (the sea data's ice)
+  "sea_passage_call_detour": 1.2,       // a ship calls at a port on the way when that costs at most a fifth more days [estimate]
+  "sea_passage_year_days": 365,         // out and home within a year (by the turn of the monsoon, which a year includes)
+  "sea_passage_watering_days": 1,       // a landfall for water costs a day [estimate]
+  "sea_passage_town_share": 0.05,       // merchant ships sail to a market whose town's burghers were this share of its people at the start, or to a people holding a merchant tradition (the gazetteers' countryside: 0.03)
+  "sea_passage_sight_km": 50,           // a zone's shores with at most this much water between them are one side (a strait seen across); farther, going between them is a crossing out of reach of land [estimate]
+  "sea_passage_inshore_current": 0.5,   // craft whose pilots keep the coast feel this share of a zone's ocean current [estimate]
+  "sea_passage_town_days": 12,          // merchant ships sail to a market whose neighbour by land or river within this many days has a town (the Neva's mouth below Novgorod) [estimate]
+  "sea_passage_stranger_days": 5        // the others sail to peoples not their own only as neighbours, each run within this many days (the Torres Strait, the kula's open legs: one to three days) [estimate]
+}

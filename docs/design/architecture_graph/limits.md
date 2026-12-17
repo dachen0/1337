@@ -1,0 +1,83 @@
+# Where the analyser over- or under-approximates
+
+Delegate invocations not resolved (their callees' effects are missed unless the delegate was made from a method group or lambda inside the same step): 289 in 77 methods:
+
+- WealthDefinesCheck.Validate: sim/Data/WealthDefines.cs:65, sim/Data/WealthDefines.cs:66, sim/Data/WealthDefines.cs:68, sim/Data/WealthDefines.cs:69, sim/Data/WealthDefines.cs:71, sim/Data/WealthDefines.cs:72, sim/Data/WealthDefines.cs:73, sim/Data/WealthDefines.cs:74, sim/Data/WealthDefines.cs:76
+- CultureNames.Pool: sim/Generation/CharacterGenerator.cs:63
+- EarthClimate.Derive: sim/Generation/Earth/EarthClimate.cs:110
+- EarthClimate.Derive>Spread: sim/Generation/Earth/EarthClimate.cs:262
+- EarthGeography.LandCover: sim/Generation/Earth/EarthGeography.cs:40
+- EarthGeography.Build: sim/Generation/Earth/EarthGeography.cs:86
+- EarthHistory.Assemble>Vote: sim/Generation/Earth/EarthHistory.cs:198
+- EarthMapGenerator.Generate>Step: sim/Generation/Earth/EarthMapGenerator.cs:102
+- EarthMapGenerator.ApplyPrior: sim/Generation/Earth/EarthMapGenerator.cs:911
+- EarthMapGenerator.ScaleToRegions: sim/Generation/Earth/EarthMapGenerator.cs:997
+- EarthMapGenerator.SplitShared: sim/Generation/Earth/EarthMapGenerator.cs:1181, sim/Generation/Earth/EarthMapGenerator.cs:1190, sim/Generation/Earth/EarthMapGenerator.cs:1202, sim/Generation/Earth/EarthMapGenerator.cs:1220, sim/Generation/Earth/EarthMapGenerator.cs:1221
+- EarthMapGenerator.SplitShared>Winner: sim/Generation/Earth/EarthMapGenerator.cs:1169
+- EarthPipeline.BuildMap: sim/Generation/Earth/EarthPipeline.cs:89, sim/Generation/Earth/EarthPipeline.cs:106, sim/Generation/Earth/EarthPipeline.cs:111, sim/Generation/Earth/EarthPipeline.cs:112
+- EarthPipeline.BuildGeography: sim/Generation/Earth/EarthPipeline.cs:120, sim/Generation/Earth/EarthPipeline.cs:135, sim/Generation/Earth/EarthPipeline.cs:143
+- EarthPipeline.BuildHistory: sim/Generation/Earth/EarthPipeline.cs:177, sim/Generation/Earth/EarthPipeline.cs:179, sim/Generation/Earth/EarthPipeline.cs:183, sim/Generation/Earth/EarthPipeline.cs:184
+- EarthPipeline.Write: sim/Generation/Earth/EarthPipeline.cs:192
+- GeographyGenerator.Generate: sim/Generation/GeographyGenerator.cs:318, sim/Generation/GeographyGenerator.cs:323, sim/Generation/GeographyGenerator.cs:327, sim/Generation/GeographyGenerator.cs:330, sim/Generation/GeographyGenerator.cs:335, sim/Generation/GeographyGenerator.cs:593, sim/Generation/GeographyGenerator.cs:595, sim/Generation/GeographyGenerator.cs:603, sim/Generation/GeographyGenerator.cs:826
+- GeographyGenerator.Generate>Step: sim/Generation/GeographyGenerator.cs:172
+- GeographyGenerator.Generate>LatOfY: sim/Generation/GeographyGenerator.cs:207
+- GeographyGenerator.Generate>LatOfProvince: sim/Generation/GeographyGenerator.cs:208
+- KnownWorldBuild.Build>Report: sim/Generation/KnownWorldBuild.cs:52
+- KnownWorldBuild.Build>ProvinceAt: sim/Generation/KnownWorldBuild.cs:75
+- UniqueNames.Get: sim/Generation/NameGen.cs:76, sim/Generation/NameGen.cs:81
+- WorldGenerator.Generate>Step: sim/Generation/WorldGenerator.cs:68
+- WorldGenerator.GrowPartition: sim/Generation/WorldGenerator.cs:718
+- Simulation.Run: sim/Simulation.cs:208, sim/Simulation.cs:210, sim/Simulation.cs:211
+- DiseaseCollector.ChainWith: sim/Stats/DiseaseCollector.cs:117, sim/Stats/DiseaseCollector.cs:117
+- ProductionCollector.Finish>Ratio: sim/Stats/ProductionCollector.cs:112, sim/Stats/ProductionCollector.cs:112
+- StatsObserver.Begin: sim/Stats/StatsCollector.cs:166
+- StatsObserver.Run: sim/Stats/StatsCollector.cs:238
+- StructuresCollector.Finish>Minor: sim/Stats/StructuresCollector.cs:118
+- StructuresCollector.Ratio: sim/Stats/StructuresCollector.cs:163, sim/Stats/StructuresCollector.cs:164
+- Ai.T: sim/Systems/Ai.cs:75, sim/Systems/Ai.cs:77, sim/Systems/Ai.cs:78
+- AlertChecker.Check: sim/Systems/Alerts.cs:34
+- Annals.Links: sim/Systems/Annals.cs:644
+- Simulation.CheckAssemblyInvariants: sim/Systems/Assemblies.cs:795, sim/Systems/Assemblies.cs:796, sim/Systems/Assemblies.cs:797, sim/Systems/Assemblies.cs:798, sim/Systems/Assemblies.cs:799, sim/Systems/Assemblies.cs:801, sim/Systems/Assemblies.cs:802, sim/Systems/Assemblies.cs:804, sim/Systems/Assemblies.cs:806, sim/Systems/Assemblies.cs:807, sim/Systems/Assemblies.cs:812, sim/Systems/Assemblies.cs:814, sim/Systems/Assemblies.cs:815, sim/Systems/Assemblies.cs:816, sim/Systems/Assemblies.cs:818, sim/Systems/Assemblies.cs:823, sim/Systems/Assemblies.cs:824, sim/Systems/Assemblies.cs:825, sim/Systems/Assemblies.cs:826, sim/Systems/Assemblies.cs:827, sim/Systems/Assemblies.cs:828, sim/Systems/Assemblies.cs:829, sim/Systems/Assemblies.cs:833, sim/Systems/Assemblies.cs:834, sim/Systems/Assemblies.cs:835
+- Simulation.Combine: sim/Systems/AssembliesStance.cs:489, sim/Systems/AssembliesStance.cs:491, sim/Systems/AssembliesStance.cs:494
+- BusinessOption.Commands: sim/Systems/Business.cs:51
+- Simulation.Line: sim/Systems/Characters.cs:944
+- Simulation.Descendants: sim/Systems/Characters.cs:956
+- Simulation.Claim: sim/Systems/Chronicle.cs:222
+- ClimateGrid.Build: sim/Systems/Climate.cs:31, sim/Systems/Climate.cs:32, sim/Systems/Climate.cs:58, sim/Systems/Climate.cs:58, sim/Systems/Climate.cs:58
+- Simulation.CheckCommitmentInvariants: sim/Systems/Commitments.cs:655, sim/Systems/Commitments.cs:656, sim/Systems/Commitments.cs:659, sim/Systems/Commitments.cs:661, sim/Systems/Commitments.cs:663, sim/Systems/Commitments.cs:666
+- Simulation.Seed: sim/Systems/Disease.cs:534
+- Simulation.EndOutbreak: sim/Systems/Disease.cs:553
+- Simulation.SailedLinks: sim/Systems/DiseaseSailing.cs:135
+- Simulation.TroddenLinks: sim/Systems/DiseaseTrodden.cs:172
+- Simulation.FamilyWelfare: sim/Systems/Family.cs:213
+- Simulation.CheckFamilyInvariants: sim/Systems/Family.cs:1052, sim/Systems/Family.cs:1058, sim/Systems/Family.cs:1060, sim/Systems/Family.cs:1063
+- Simulation.CheckFrontierInvariants: sim/Systems/Founding.cs:380, sim/Systems/Founding.cs:384, sim/Systems/Founding.cs:386, sim/Systems/Founding.cs:387, sim/Systems/Founding.cs:393, sim/Systems/Founding.cs:395, sim/Systems/Founding.cs:396
+- Simulation.Search: sim/Systems/Military.cs:189
+- Simulation.CheckMoneyInvariants: sim/Systems/MoneyCoinage.cs:284, sim/Systems/MoneyCoinage.cs:289, sim/Systems/MoneyCoinage.cs:290, sim/Systems/MoneyCoinage.cs:291, sim/Systems/MoneyCoinage.cs:297, sim/Systems/MoneyCoinage.cs:299, sim/Systems/MoneyCoinage.cs:301, sim/Systems/MoneyCoinage.cs:303
+- Simulation.CheckLedger: sim/Systems/MoneyLedgerMarkets.cs:431, sim/Systems/MoneyLedgerMarkets.cs:434, sim/Systems/MoneyLedgerMarkets.cs:442, sim/Systems/MoneyLedgerMarkets.cs:451, sim/Systems/MoneyLedgerMarkets.cs:453, sim/Systems/MoneyLedgerMarkets.cs:454
+- Simulation.CheckLedger>Add: sim/Systems/MoneyLedgerMarkets.cs:424
+- Simulation.CheckLedger>View: sim/Systems/MoneyLedgerMarkets.cs:457
+- Simulation.CheckArmiesInvariants: sim/Systems/Musters.cs:1403, sim/Systems/Musters.cs:1408, sim/Systems/Musters.cs:1409, sim/Systems/Musters.cs:1413, sim/Systems/Musters.cs:1414, sim/Systems/Musters.cs:1418, sim/Systems/Musters.cs:1419, sim/Systems/Musters.cs:1421, sim/Systems/Musters.cs:1424, sim/Systems/Musters.cs:1427, sim/Systems/Musters.cs:1428, sim/Systems/Musters.cs:1429, sim/Systems/Musters.cs:1430
+- Simulation.ParallelFor: sim/Systems/Parallelism.cs:32
+- Simulation.ParallelChunks: sim/Systems/Parallelism.cs:46, sim/Systems/Parallelism.cs:53
+- Simulation.CheckPersonsInvariants: sim/Systems/PersonsInvariants.cs:13, sim/Systems/PersonsInvariants.cs:18, sim/Systems/PersonsInvariants.cs:21, sim/Systems/PersonsInvariants.cs:23, sim/Systems/PersonsInvariants.cs:28, sim/Systems/PersonsInvariants.cs:29, sim/Systems/PersonsInvariants.cs:30, sim/Systems/PersonsInvariants.cs:33, sim/Systems/PersonsInvariants.cs:36, sim/Systems/PersonsInvariants.cs:37, sim/Systems/PersonsInvariants.cs:38, sim/Systems/PersonsInvariants.cs:40, sim/Systems/PersonsInvariants.cs:46, sim/Systems/PersonsInvariants.cs:48, sim/Systems/PersonsInvariants.cs:49, sim/Systems/PersonsInvariants.cs:50, sim/Systems/PersonsInvariants.cs:52
+- Simulation.CheckTiesInvariants: sim/Systems/PersonsInvariants.cs:61, sim/Systems/PersonsInvariants.cs:67, sim/Systems/PersonsInvariants.cs:69, sim/Systems/PersonsInvariants.cs:70, sim/Systems/PersonsInvariants.cs:71, sim/Systems/PersonsInvariants.cs:75, sim/Systems/PersonsInvariants.cs:78, sim/Systems/PersonsInvariants.cs:79, sim/Systems/PersonsInvariants.cs:83, sim/Systems/PersonsInvariants.cs:88
+- Simulation.CheckStructuresInvariants: sim/Systems/Pressures.cs:664, sim/Systems/Pressures.cs:666, sim/Systems/Pressures.cs:672, sim/Systems/Pressures.cs:674, sim/Systems/Pressures.cs:676
+- Simulation.CheckProductionInvariants: sim/Systems/Production.cs:935, sim/Systems/Production.cs:939, sim/Systems/Production.cs:940, sim/Systems/Production.cs:941, sim/Systems/Production.cs:942, sim/Systems/Production.cs:943, sim/Systems/Production.cs:947
+- Simulation.CropSpreadYear: sim/Systems/ProductionCrops.cs:192
+- Simulation.Marginal: sim/Systems/ProductionHands.cs:121, sim/Systems/ProductionHands.cs:121
+- Simulation.ProspectSearch: sim/Systems/ProspectForecast.cs:627
+- Simulation.RunTimed: sim/Systems/Realm.cs:386, sim/Systems/Realm.cs:388, sim/Systems/Realm.cs:389
+- Simulation.GripSearch: sim/Systems/RealmGrip.cs:67
+- Simulation.CheckRealmInvariants: sim/Systems/RealmRecord.cs:177, sim/Systems/RealmRecord.cs:179, sim/Systems/RealmRecord.cs:180, sim/Systems/RealmRecord.cs:181, sim/Systems/RealmRecord.cs:188, sim/Systems/RealmRecord.cs:189, sim/Systems/RealmRecord.cs:190, sim/Systems/RealmRecord.cs:191, sim/Systems/RealmRecord.cs:193, sim/Systems/RealmRecord.cs:201, sim/Systems/RealmRecord.cs:204
+- Simulation.CheckSeaInvariants: sim/Systems/Sea.cs:1008, sim/Systems/Sea.cs:1009, sim/Systems/Sea.cs:1010, sim/Systems/Sea.cs:1011, sim/Systems/Sea.cs:1012, sim/Systems/Sea.cs:1013, sim/Systems/Sea.cs:1015, sim/Systems/Sea.cs:1016, sim/Systems/Sea.cs:1022, sim/Systems/Sea.cs:1027, sim/Systems/Sea.cs:1030
+- Simulation.CheckSettlementInvariants: sim/Systems/Settlement.cs:432, sim/Systems/Settlement.cs:436, sim/Systems/Settlement.cs:438, sim/Systems/Settlement.cs:439, sim/Systems/Settlement.cs:440, sim/Systems/Settlement.cs:441
+- Simulation.CheckSuccessionInvariants: sim/Systems/SuccessionRecord.cs:30, sim/Systems/SuccessionRecord.cs:31, sim/Systems/SuccessionRecord.cs:32, sim/Systems/SuccessionRecord.cs:33, sim/Systems/SuccessionRecord.cs:38, sim/Systems/SuccessionRecord.cs:39, sim/Systems/SuccessionRecord.cs:40, sim/Systems/SuccessionRecord.cs:41, sim/Systems/SuccessionRecord.cs:42, sim/Systems/SuccessionRecord.cs:47, sim/Systems/SuccessionRecord.cs:50, sim/Systems/SuccessionRecord.cs:52, sim/Systems/SuccessionRecord.cs:56, sim/Systems/SuccessionRecord.cs:57, sim/Systems/SuccessionRecord.cs:62, sim/Systems/SuccessionRecord.cs:64, sim/Systems/SuccessionRecord.cs:67, sim/Systems/SuccessionRecord.cs:68
+- Simulation.BestBacker: sim/Systems/SuccessionRisings.cs:809
+- Simulation.CheckAdvance: sim/Systems/Technique.cs:1364, sim/Systems/Technique.cs:1366
+- Simulation.CheckRealmTieInvariants: sim/Systems/TiesStart.cs:363, sim/Systems/TiesStart.cs:364, sim/Systems/TiesStart.cs:370, sim/Systems/TiesStart.cs:372, sim/Systems/TiesStart.cs:373, sim/Systems/TiesStart.cs:374, sim/Systems/TiesStart.cs:375, sim/Systems/TiesStart.cs:376, sim/Systems/TiesStart.cs:377, sim/Systems/TiesStart.cs:380, sim/Systems/TiesStart.cs:381, sim/Systems/TiesStart.cs:383, sim/Systems/TiesStart.cs:388, sim/Systems/TiesStart.cs:391
+- Simulation.CheckWagesInvariants: sim/Systems/WagesPolicy.cs:246, sim/Systems/WagesPolicy.cs:248, sim/Systems/WagesPolicy.cs:252, sim/Systems/WagesPolicy.cs:253, sim/Systems/WagesPolicy.cs:254, sim/Systems/WagesPolicy.cs:256, sim/Systems/WagesPolicy.cs:257, sim/Systems/WagesPolicy.cs:259
+- Simulation.Migrate: sim/Systems/WagesYear.cs:401
+- Simulation.CheckWealth: sim/Systems/WealthViews.cs:121, sim/Systems/WealthViews.cs:124, sim/Systems/WealthViews.cs:130, sim/Systems/WealthViews.cs:134, sim/Systems/WealthViews.cs:136, sim/Systems/WealthViews.cs:138, sim/Systems/WealthViews.cs:142
+
+Draws from a stream the analyser cannot name (a lambda's parameter, a stream stored in an engine field): 2: Simulation.InitFields>Roll (sim/Systems/MoneyMines.cs:103), Simulation.SizeFields>Roll (sim/Systems/MoneyMines.cs:170)

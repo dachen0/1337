@@ -1,0 +1,203 @@
+// Seafaring traditions of about 1337 (sim/Systems/SeaPassages.cs; docs/design/sea_passages.md; the numbers and their
+// sources in docs/research/sea_passages.md, §1, where [read], [second hand] and [estimate] are marked).
+// days_at_sea: what the ship carries in water and food against its crew, days between landfalls for water.
+// voyage_days: the longest voyage its ships make out (or home) in one sailing, calling at ports and landing for water
+//   on the way (a season's voyage: longer trade passes from market to market).
+// km_fair / km_beam / km_foul / km_calm: km a day made good with the wind behind, on the beam, dead against it (by
+//   tacking, or by the oar and the paddle) and in variable winds, day and night as its people sail.
+// offshore_days: most days in a row out of reach of land (-1: pilots who leave the coast, by latitude, the star
+//   compass or the needle). months: its season (empty: all year). max_wind: a zone whose wind is stronger (the sea
+//   data's 0-1) is closed to it that month. min_harbour: the shelter its ships need.
+// merchant: its ships sail to a market with someone to trade with (a town, or a people holding a merchant tradition),
+//   not to a shore of fishers and foragers; the others go among their own, to ports whose people hold the same
+//   tradition, and to other peoples as neighbours (sea_passage_stranger_days).
+// holders: the peoples (culture ids) who hold it; ids a world lacks are ignored. default: held by every people at a
+//   port that holds no other, but those in except, who had no boats.
+{
+  "med_galley": {
+    "name": "Mediterranean galley", "craft": "the oared galley and its smaller kin (galea, fusta, saettia)",
+    // Water for about a week, rarely three or four days at sea; about 75 km a day on average (Dotson, repo sea.md);
+    // the legal season April to October, into early November (Mirea; Pryor).
+    "days_at_sea": 6, "voyage_days": 90, "km_fair": 100, "km_beam": 85, "km_foul": 45, "km_calm": 65,
+    "offshore_days": 3, "months": [3, 4, 5, 6, 7, 8, 9, 10, 11], "max_wind": 0.85, "min_harbour": 0, "merchant": true,
+    "holders": ["venetian", "genoese", "tuscan", "sicilian", "neapolitan", "calabrian", "central_italian", "catalan",
+                "provencal", "languedocien", "corsican", "sardinian", "maltese", "dalmatian", "croatian", "greek", "turkish",
+                "maghrebi", "ifriqi", "andalusi", "castilian", "portuguese", "egyptian", "levantine", "armenian"],
+    "source": "research §1.1"
+  },
+  "med_round_ship": {
+    "name": "Mediterranean round ship", "craft": "the nave, the cocha and the tarida: sail, a month's water, the chart and the needle",
+    // Ships and galleys made much the same average over long distances (Dotson); round ships kept the sea for weeks
+    // and crossed open water by the portolan chart and the compass [second hand; Pryor ch. 3-4].
+    "days_at_sea": 30, "voyage_days": 90, "km_fair": 120, "km_beam": 90, "km_foul": 25, "km_calm": 45,
+    "offshore_days": 7, "months": [3, 4, 5, 6, 7, 8, 9, 10, 11], "max_wind": 0.9, "min_harbour": 0.2, "merchant": true,
+    "holders": ["venetian", "genoese", "tuscan", "sicilian", "neapolitan", "calabrian", "central_italian", "catalan",
+                "provencal", "languedocien", "corsican", "sardinian", "maltese", "dalmatian", "croatian", "greek", "turkish",
+                "maghrebi", "ifriqi", "andalusi", "castilian", "portuguese", "egyptian", "levantine", "armenian"],
+    "source": "research §1.1"
+  },
+  "cog": {
+    "name": "Cog and hulk of the Atlantic and northern seas", "craft": "the square-rigged cog, the hulk and the barge, by lead line and landmark",
+    // Square rig: about 67 degrees from the wind at best, 80 typical (known_world research c.1); the Hanseatic winter
+    // closed sailing from Martinmas to late February (recess of 1403, later than 1337) [second hand].
+    "days_at_sea": 30, "voyage_days": 60, "km_fair": 120, "km_beam": 80, "km_foul": 25, "km_calm": 45,
+    "offshore_days": 5, "months": [3, 4, 5, 6, 7, 8, 9, 10, 11], "max_wind": 0.9, "min_harbour": 0.2, "merchant": true,
+    "holders": ["english", "scots", "anglo_irish", "breton", "gallo", "norman", "picard", "poitevin", "gascon", "flemish",
+                "hollandic", "brabantian", "frisian", "german", "north_low_saxon", "mecklenburgish", "pomeranian", "prussian_german",
+                "baltic_german", "danish", "scanian", "swedish", "gotlandic", "portuguese", "galician", "castilian", "basque"],
+    "source": "research §1.2"
+  },
+  "knarr": {
+    "name": "Norse knarr", "craft": "the knarr: square sail, open sea by sun, stars and the run of the swell",
+    // Landnámabók: Stad to Horn seven dægr, Snæfellsnes to Hvarf in Greenland four days west, Reykjanes to Ireland
+    // five [read, in translation]; summer sailing.
+    "days_at_sea": 21, "voyage_days": 45, "km_fair": 150, "km_beam": 110, "km_foul": 30, "km_calm": 50,
+    "offshore_days": -1, "months": [5, 6, 7, 8, 9], "max_wind": 0.9, "min_harbour": 0, "merchant": true,
+    "holders": ["norwegian", "icelandic", "faroese", "greenland_norse", "norn"],
+    "source": "research §1.3"
+  },
+  "gaelic_galley": {
+    "name": "West Highland galley", "craft": "the birlinn and the Irish galley: clinker-built, oared and square-sailed, among the isles",
+    "days_at_sea": 3, "voyage_days": 20, "km_fair": 110, "km_beam": 85, "km_foul": 35, "km_calm": 55,
+    "offshore_days": 1, "months": [3, 4, 5, 6, 7, 8, 9, 10], "max_wind": 0.85, "min_harbour": 0,
+    "holders": ["irish", "manx", "scottish_gaelic"],
+    "source": "research §1.3"
+  },
+  "sewn_ship": {
+    "name": "Sewn ship of the monsoon seas", "craft": "the stitched-plank ship (jalba, markab), lateen-rigged, by the kamal and the stars",
+    // Aden to Zayla four days, Zayla to Mogadishu fifteen, Kilwa to Dhofar about a month (Ibn Battuta) [read, in
+    // translation]; the Malabar coast closed in the height of the south-west monsoon [second hand: Chaudhuri 1985 ch. 6].
+    "days_at_sea": 30, "voyage_days": 60, "km_fair": 150, "km_beam": 110, "km_foul": 30, "km_calm": 50,
+    "offshore_days": -1, "months": [], "max_wind": 0.85, "min_harbour": 0, "merchant": true,
+    "holders": ["yemeni", "hadrami", "mahri", "omani", "bahrani", "iraqi", "persian", "sindhi", "gujarati",
+                "konkani", "tulu", "malayali", "tamil", "telugu", "oriya", "bengali", "sinhalese", "dhivehi", "mon",
+                "swahili", "comorian", "antalaotra", "benadiri", "somali", "hejazi",
+                "ph_swahili", "ph_somali", "ph_sinhala", "ph_bengali"],
+    "source": "research §1.4"
+  },
+  "junk": {
+    "name": "Chinese junk", "craft": "the junk: watertight bulkheads, battened sails, the compass needle",
+    // Wenzhou to Champa, 20th day of the 2nd month to the 15th of the 3rd; Champa to Zhenpu half a month with a fair
+    // wind (Zhou Daguan) [read]; the season to China waited for (Ibn Battuta) [read, in translation].
+    "days_at_sea": 40, "voyage_days": 60, "km_fair": 160, "km_beam": 120, "km_foul": 35, "km_calm": 60,
+    "offshore_days": -1, "months": [], "max_wind": 0.9, "min_harbour": 0.2, "merchant": true,
+    "holders": ["hokkien", "min_east", "yue", "wu", "wu_south", "jianghuai", "qilu", "huihui", "ph_han_south"],
+    "source": "research §1.5"
+  },
+  "east_sea_ship": {
+    "name": "Ships of Korea, Japan and the Ryukyus", "craft": "the Korean and Japanese sea-going ship and the Ryukyu boat",
+    "days_at_sea": 15, "voyage_days": 30, "km_fair": 120, "km_beam": 90, "km_foul": 20, "km_calm": 40,
+    "offshore_days": 8, "months": [], "max_wind": 0.9, "min_harbour": 0, "merchant": true,
+    "holders": ["korean", "tamna", "kamigata", "chinzei", "azuma", "michinoku", "okinawan", "amami", "sakishima",
+                "ph_korean", "ph_japanese", "ph_ryukyuan"],
+    "source": "research §1.5"
+  },
+  "jong": {
+    "name": "Jong and perahu of the Malay world", "craft": "the jong, the perahu and the balangay: double rudders, tripod masts, the stars",
+    "days_at_sea": 25, "voyage_days": 45, "km_fair": 140, "km_beam": 110, "km_foul": 30, "km_calm": 50,
+    "offshore_days": -1, "months": [], "max_wind": 0.9, "min_harbour": 0, "merchant": true,
+    "holders": ["javanese", "madurese", "sundanese", "malay", "orang_laut", "acehnese", "bugis", "makassar", "mandar",
+                "butonese", "ternatan", "bandanese", "balinese",
+                "sasak", "sumbawan", "bimanese", "cham", "viet", "tagalog", "visayan", "maguindanao", "tausug",
+                "sama_bajau", "kapampangan", "pangasinan", "ilocano", "bikol",
+                "ph_javanese", "ph_malay", "ph_cham", "ph_filipino", "ph_island_austronesian"],
+    "source": "research §1.6"
+  },
+  "outrigger_canoe": {
+    "name": "Outrigger canoe of Melanesia and the islands", "craft": "the outrigger canoe and the trading canoe (masawa, lakatoi; the Kiwai's and the Madang coast's canoes)",
+    "days_at_sea": 4, "voyage_days": 15, "km_fair": 110, "km_beam": 90, "km_foul": 30, "km_calm": 50,
+    "offshore_days": 2, "months": [], "max_wind": 0.8, "min_harbour": 0,
+    "holders": ["biak", "motu", "oc_buka", "oc_choiseul", "oc_dobu", "oc_fj_west", "oc_guadalcanal", "oc_isabel",
+                "oc_kilivila", "oc_lihir_tabar", "oc_loyalty", "oc_makira", "oc_malaita", "oc_manus", "oc_mengen",
+                "oc_misima", "oc_mussau", "oc_muyuw", "oc_nakanai", "oc_nc_ajie", "oc_nc_north", "oc_nc_paici",
+                "oc_nc_south", "oc_new_georgia", "oc_new_ireland", "oc_ng_markham", "oc_nggela", "oc_santa_cruz",
+                "oc_shortlands", "oc_tolai", "oc_vitu", "oc_vu_banks", "oc_vu_central", "oc_vu_efate", "oc_vu_malakula",
+                "oc_vu_north_central", "oc_vu_santo", "oc_vu_tafea", "oc_west_new_britain", "oc_torres_east",
+                "oc_torres_west", "oc_yele", "oc_au_cape_york", "papuan_lowland", "central_maluku", "southeast_maluku", "halmahera", "atoni", "rotinese", "florenese", "lamaholot",
+                "sumbanese", "tetum", "alor_pantar", "nicobarese", "andamanese", "malagasy",
+                "ph_melanesian", "ph_malagasy"],
+    "source": "research §1.6"
+  },
+  "polynesian_voyaging": {
+    "name": "Polynesian voyaging canoe", "craft": "the double canoe (kalia, drua, vaka), by the star compass, the swells and the birds",
+    "days_at_sea": 30, "voyage_days": 30, "km_fair": 160, "km_beam": 130, "km_foul": 40, "km_calm": 60,
+    "offshore_days": -1, "months": [], "max_wind": 0.9, "min_harbour": 0,
+    "holders": ["oc_tongan", "oc_samoan", "oc_uvean", "oc_futunan", "oc_niuatoputapu", "oc_niuean", "oc_rotuman",
+                "oc_tokelauan", "oc_tuvaluan", "oc_pukapukan", "oc_tahitian", "oc_paumotu", "oc_cook_islands", "oc_austral",
+                "oc_marquesan", "oc_mangarevan", "oc_rapa", "oc_line_islands", "oc_outlier_carolines", "oc_outlier_solomons",
+                "oc_outlier_uvea", "oc_outlier_vanuatu", "oc_fj_lau", "oc_fj_east"],
+    "source": "research §1.7"
+  },
+  "island_canoe": {
+    "name": "Canoes of the islands cut off", "craft": "the double and outrigger canoes of Hawaii, Aotearoa and Rapa Nui, sailed among their own islands",
+    "days_at_sea": 4, "voyage_days": 10, "km_fair": 120, "km_beam": 100, "km_foul": 35, "km_calm": 50,
+    "offshore_days": 2, "months": [], "max_wind": 0.85, "min_harbour": 0,
+    "holders": ["oc_hawaiian", "oc_maori", "oc_rapanui", "ph_maori", "ph_polynesian"],
+    "source": "research §1.7"
+  },
+  "micronesian_proa": {
+    "name": "Micronesian proa", "craft": "the flying proa: a lee platform and a reversible lateen, the star compass",
+    "days_at_sea": 20, "voyage_days": 30, "km_fair": 170, "km_beam": 150, "km_foul": 60, "km_calm": 60,
+    "offshore_days": -1, "months": [], "max_wind": 0.9, "min_harbour": 0,
+    "holders": ["oc_carolinian", "oc_chamorro", "oc_chuukese", "oc_kiribati", "oc_kosraean", "oc_marshallese",
+                "oc_nauruan", "oc_palauan", "oc_pohnpeian", "oc_sonsorol", "oc_western_islands", "oc_yapese", "ph_micronesian"],
+    "source": "research §1.7"
+  },
+  "maya_canoe": {
+    "name": "Maya trading canoe", "craft": "the great dugout, paddled, round Yucatán from Xicalango to the Gulf of Honduras",
+    "days_at_sea": 3, "voyage_days": 30, "km_fair": 70, "km_beam": 60, "km_foul": 35, "km_calm": 50,
+    "offshore_days": 0.5, "months": [], "max_wind": 0.8, "min_harbour": 0, "merchant": true,
+    "holders": ["chontal_maya", "yucatec", "ph_maya"],
+    "source": "research §1.8"
+  },
+  "caribbean_canoe": {
+    "name": "Canoes of the Antilles", "craft": "the Taíno and Kalinago dugout, up to a hundred paddlers",
+    "days_at_sea": 3, "voyage_days": 20, "km_fair": 90, "km_beam": 80, "km_foul": 35, "km_calm": 55,
+    "offshore_days": 2, "months": [], "max_wind": 0.8, "min_harbour": 0,
+    "holders": ["taino", "western_taino", "lucayan", "ciguayo", "igneri", "kalinago", "trinidad_arawak", "guanahatabey",
+                "sa_lokono", "sa_warao", "sa_caquetio", "sa_guaiqueri", "sa_cumanagoto", "sa_karina", "sa_palikur",
+                "ph_taino_carib"],
+    "source": "research §1.8"
+  },
+  "balsa_raft": {
+    "name": "Sailing raft of Ecuador and Peru", "craft": "the balsa raft with cotton sails and centreboards (guaras)",
+    "days_at_sea": 30, "voyage_days": 60, "km_fair": 90, "km_beam": 75, "km_foul": 30, "km_calm": 40,
+    "offshore_days": 3, "months": [], "max_wind": 0.9, "min_harbour": 0,
+    "holders": ["sa_manteno", "sa_huancavilca", "sa_tallan", "sa_chincha"],
+    "source": "research §1.8"
+  },
+  "skin_boat": {
+    "name": "Skin boats of the Arctic", "craft": "the umiak and the kayak (the baidarka), in the open water of summer",
+    "days_at_sea": 3, "voyage_days": 15, "km_fair": 80, "km_beam": 70, "km_foul": 35, "km_calm": 50,
+    "offshore_days": 1.5, "months": [6, 7, 8, 9], "max_wind": 0.8, "min_harbour": 0,
+    "holders": ["thule_inuit", "inupiat", "yupik", "siberian_yupik", "alutiiq", "unangan", "chukchi", "koryak",
+                "kerek", "ph_inuit"],
+    "source": "research §1.9"
+  },
+  "ainu_boat": {
+    "name": "Ainu plank boat", "craft": "the itaomachip, a dugout with sewn planks, from Hokkaido to Sakhalin and the Amur",
+    "days_at_sea": 3, "voyage_days": 15, "km_fair": 90, "km_beam": 75, "km_foul": 30, "km_calm": 50,
+    "offshore_days": 1, "months": [5, 6, 7, 8, 9, 10], "max_wind": 0.8, "min_harbour": 0,
+    "holders": ["ainu", "kuril_ainu", "sakhalin_ainu", "ph_ainu", "nivkh"],
+    "source": "research §1.9"
+  },
+  "nw_coast_canoe": {
+    "name": "Canoes of the north-west coast", "craft": "the cedar dugout of the north-west coast and the plank canoe (tomol) of the Chumash",
+    "days_at_sea": 4, "voyage_days": 20, "km_fair": 90, "km_beam": 75, "km_foul": 35, "km_calm": 55,
+    "offshore_days": 1.5, "months": [], "max_wind": 0.8, "min_harbour": 0,
+    "holders": ["haida", "tlingit", "tsimshian", "heiltsuk", "nuxalk", "kwakwakawakw", "nuu_chah_nulth",
+                "makah_quileute", "coast_salish", "chinookan", "oregon_coast", "chumash", "tongva"],
+    "source": "research §1.9"
+  },
+  "coast_craft": {
+    "name": "Boats of the coast", "craft": "dugouts, skin, bark and reed boats along the shore, ashore each night",
+    "days_at_sea": 1.5, "voyage_days": 10, "km_fair": 60, "km_beam": 50, "km_foul": 25, "km_calm": 40,
+    "offshore_days": 0.5, "months": [], "max_wind": 0.8, "min_harbour": 0,
+    "default": true,
+    // No boats at sea: the Khoekhoe and San, the Nguni and Sotho, the Herero and Ovambo; the Tehuelche, Selk'nam and
+    // their neighbours of the pampas; the nomads of the Atlantic Sahara, who fished from the shore; the Canarians.
+    "except": ["khoe", "san", "ph_khoisan", "nguni", "sotho_tswana", "herero", "ovambo", "nyaneka", "sa_selknam",
+               "sa_tehuelche", "sa_puelche", "sa_querandi", "hassani", "zenaga", "tuareg", "canarian"],
+    "source": "research §1.10"
+  }
+}
