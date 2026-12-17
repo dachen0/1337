@@ -1255,7 +1255,7 @@ the bands with `lords_estate_off`):
 | what trade needs (κ μ output) | ×1.25 | ×1.33 | ×1.46 | ×1.16 |
 | lords' chests, share of the metal | - | 0.79 at the end (seed 1) | 0.80 | 0.24 |
 | plate, share of the metal | - | - | 0 | 0.22 (0.38 at the end, seed 1) |
-| lords' income spent, planned (realised below) | - | - | - | 1.08 |
+| lords' income spent, realised (0.85-1.0) | - | - | - | 0.96 |
 | rows out of range (of 362) | 71 | 74 | 77 | 75 |
 
 - *The hoard.* The lords' chests fall from 80% of the metal to 24%; with plate the lords still hold 46% on the
@@ -1265,11 +1265,36 @@ the bands with `lords_estate_off`):
   back in the markets: seed 1 sends 70k beyond the map in the century (0.47% of the opening stock a year, 57% of what
   the mines struck), against 29k with the ledger alone (0.20%, 19%); wear takes 23k against 13k.
 - *Planned against paid.* The half-years plan household 81.5%, retinue 20.9%, alms 2.0%, show 3.0%, plate 2.7% of
-  income: more than the income, met by the slow fall of the standard (debts), the plate melted and the kind sold
-  between reckonings; the realised share is the change in coin, plate and debts from one reckoning to the next.
+  income (108%): the plan counts the kind eaten at the reckoning's estimate, while the kind sold and the arrears come
+  in between reckonings. Realised, from one reckoning to the next, the lords keep 3.7% of their income in coin and
+  plate and 0.6% is written off as debts past six months' income: 0.96 spent (Dyer's £500,000 of Campbell's £541,350
+  is 0.92).
 - *Moved by it:* the landowners' share of output falls back from 0.13 to 0.11 (the lords buy less land from indebted
   peasants: 67 sales against 468), industry's share rises (show and the goldsmiths pay the masters), output per head
   £1.25 a head a year against £1.31 (both above the range).
+
+**Plate gathers.** Nothing but need melts it (0.2% of income), so the plate share climbs all century (0.38 of the
+metal at the end, seed 1). The Earl of Arundel, a hoarder of coin, held 1,722 marks of plate against 90,359 in coin.
+W2's dowries, the division of estates and the land market are where plate should go back into coin.
+
+**Metal by weight on the globe** (rebuilt globe, seed 1, five years; Rus' and the Sahel now coinless: 1,619 markets,
+18.8% of output): the coinless markets hold 20.3k of metal, of it 13.5k with their bands (the market's coin counts
+its bands'), against 21.9k and 14.6k with the rule off and 17.0k with the ledger alone. The rule takes 8% off in five
+years: it moves only what the market holder has, and only where a link leads toward coin; the Americas and Australia
+have no such link, and their own mines' metal stays there, as it should in 1337. Not yet split by region: how much of
+what stays is in Rus' and the Sahel. The bands' metal reaches the market holder only as fast as they spend it.
+
+**The cost.** On the rebuilt globe (seed 1, five years, main 5c143c7 merged, a loaded machine): all off 181 s, the
+ledger alone 245 s, the bands 275 s (the monthly checks' 24 s taken out), so the bands add 12% to the ledger alone.
+The wealth pass is 122 ms a month (2.7% of the run); finance's month is 318 ms against 186 with the ledger alone (the
+crowns and lords paid through the bands). The lords' estate and metal by weight add no pass of their own worth
+timing: a few sums a lordship every half-year, and a walk of the market links a month. The performance
+review's two items in Finance.cs: the sum of credit available now builds no names, sentences or breakdowns
+(`CreditOffers(c, false, texts: false)`, used only by `CreditAvailable`; the same lenders, amounts and rates in the
+same order). The version stamp on loans for `LendersOf` is not taken: `Loan.Principal` is a public field written at
+four places (Finance.cs three, MoneyCoinage.cs one), the crowns' loan lists at three more and the banks each year;
+a stamp is a cache keyed on its writers, not on what it reads, and a seventh writer added later would change results
+silently. It needs the loans behind methods first.
 
 **Also fixed.** Review 3's finding 5: the ledger opens no chest for a realm or lordship that ended before it opened.
 A secession through the rising machinery passes the rebels' chests to the rebel crown, the books closed (test).
