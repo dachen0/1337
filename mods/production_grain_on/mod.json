@@ -1,0 +1,5 @@
+{
+  "name": "Production with the price of grain",
+  "version": "1.0",
+  "description": "Production on (P1, P1b, P1c) with part 2's price of grain (production_grain true): bread and the uses beyond it, one price a market apart by carriage, and the holders' stocks carried against the expected price. To measure part 2 against production on without it."
+}

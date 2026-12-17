@@ -117,5 +117,20 @@
   "production_herd_care_max": 1.5,
   // [calc] the draught team at most 0.8 of the arable's livestock units (the rest the cows, sheep and pigs of the fallow
   // and common): a bound that binds only where a system's stock a hectare is low against its draught_head
-  "production_draught_lu_max": 0.8
+  "production_draught_lu_max": 0.8,
+
+  // ---- Part 2: the price of grain (sim/Systems/ProductionGrain.cs; design §15; research P§1.15). With production_crops
+  // and markets carrying food: a head's grain is bread (hunger_start's ration at a price of 1, food_price_elasticity)
+  // plus the uses beyond it (ale, the beasts' grain, a better diet: food_surplus_elasticity, at the market's custom a
+  // head when the switch first ran); grain moves within a market monthly to one town price apart by carriage; the
+  // market's holders carry grain from a cheap year against the next harvest's expected price. Off until measured.
+  "production_grain": false,
+  // [R] the holders' room to carry grain across a harvest, a share of a year's need (with the granaries'): Clark 2001
+  // Table 7, the carry-over implied after a price under 0.6 of the decade's mean was 40% of a normal crop (after 0.7–1.0,
+  // 9–13%; after a dear year none); the demesne barn held the whole crop in the sheaf, threshed through the winter
+  "production_grain_hold_room": 0.4,
+  // [R] what carrying grain a year forgoes, besides the store's loss (production_store_spoilage): Clark 2001 §5, the
+  // price "would have to be expected to be 10–15% higher next year to make storage profitable"; rent charges and
+  // the return on land near 10% (Clark 1988, "The cost of capital and medieval agricultural technique")
+  "production_grain_interest": 0.1
 }
