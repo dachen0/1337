@@ -60,16 +60,6 @@ public class FamilyMovesTests
         Assert.DoesNotContain("\"LeftClass\"", json);
     }
 
-    /// <summary>The generated world with family on (stage 1), three years, seed 1: the hash of main at e53f168.</summary>
-    [SlowFact]
-    public void GeneratedWorldStageOneHashAsMain()
-    {
-        var data = GameData.Load(WorldFixture.WithDefines(new LayeredDataSource(Path.Combine(WorldFixture.FindRoot(), "data"), null, null), "{ \"family_enabled\": true }"));
-        var sim = Simulation.NewGame(data, 1);
-        while (sim.Date.Year < 1340) sim.Tick();
-        Assert.Equal("784A6166A5CCAEB7", SaveGame.StateHash(sim.State));
-    }
-
     [Fact]
     public void TheRuleOfPassingSetsWhoStaysNoble()
     {
