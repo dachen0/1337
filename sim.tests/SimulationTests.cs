@@ -97,17 +97,18 @@ public class SimulationTests
         Assert.True(sim.Execute(new DeclareWarCmd(a, b)).Ok);
         int p = sim.C(b).Capital;
         foreach (var x in sim.ArmiesAt(p).ToList()) sim.RemoveArmy(x);
-        // 400,000 men against 1,300: even the lowest roll kills 1,371 a round without the cap.
-        var big = sim.CreateArmy(a, p, 400, 1.0);
-        var d1 = sim.CreateArmy(b, p, 1, 1.0);
+        // 400,000 men against 1,300: even the lowest roll kills 1,371 a round without the cap. (In regiments of 100:
+        // 400 and 1 made 40,000 against 400, which a low roll does not destroy in a day.)
+        var big = sim.CreateArmy(a, p, 4000, 1.0);
+        var d1 = sim.CreateArmy(b, p, 10, 1.0);
         var d2 = sim.CreateArmy(b, p, 1, 1.0);
         d2.Men = 300;
         double lossesBefore = sim.CampaignStats.BattleLosses;
         sim.Tick();
         foreach (var x in new[] { big, d1, d2 }) Assert.True(double.IsFinite(x.Men) && x.Men >= 0, $"{x.Name} of {sim.CountryName(x.Owner)} has {x.Men} men");
-        // Nearly all of them go in the round (a dice roll and the ground decide the last few: 27 of 1,300 stood in a
-        // world that a new practice in data had reshuffled), and none can fall below nothing.
-        Assert.True(d1.Men + d2.Men < 130, $"{d1.Men + d2.Men:F0} of 1,300 left");
+        Assert.Equal(0, d1.Men);
+        Assert.Equal(0, d2.Men);
+        Assert.True(d1.Removed && d2.Removed);
         double losses = sim.CampaignStats.BattleLosses - lossesBefore;
         Assert.True(losses <= 1300 + 100, $"{losses:F0} men lost in a battle where the small side had 1,300");
 

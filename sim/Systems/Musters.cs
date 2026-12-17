@@ -427,6 +427,7 @@ public sealed partial class Simulation
             foreach (var t in head.Traits)
                 if (r.BackingTraits.TryGetValue(t, out var tv) && Data.Traits.TryGet(t, out var td))
                     Add($"{NameOf(head)} is {td.Name.ToLowerInvariant()}", tv);
+        v += StructuresWarTerms(l, b); // the lord's own needs: a squeezed income, younger sons without land (Interests.cs)
         return Math.Clamp(v, -100, 100);
     }
 

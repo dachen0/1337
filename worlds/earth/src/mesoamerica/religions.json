@@ -1,0 +1,11 @@
+// MESOAMERICA gazetteer for 1 January 1337: Mexico south of the Chichimec frontier (the Lerma-Pánuco line, the west coast to Culiacán), Central America to the Isthmus of Panama, and the Caribbean islands (Greater and Lesser Antilles, Trinidad and Tobago, the Bahamas). Schema: docs/design/earth.md, docs/design/orders.md.
+// Written from general historical knowledge and cited reference works; see NOTES.md. Nothing written in the region survives from 1337 itself: the painted annals, the sixteenth-century chronicles and archaeology carry the weight, and each record says which.
+[
+  {"id": "mesoamerican", "name": "Religion of the central Mexican temples (Nahua, Otomí, Mixtec and Zapotec cults; the calendar and the priesthoods)", "group": "mesoamerican", "color": "#c0392b"},
+  {"id": "maya_religion", "name": "Maya religion (the priesthood of the katun count, Itzamna, Kukulkan and Ix Chel)", "group": "mesoamerican", "color": "#922b21"},
+  {"id": "tarascan_religion", "name": "Purépecha religion (Curicaueri and Xaratanga)", "group": "mesoamerican", "color": "#1e8449"},
+  {"id": "west_mexican_folk", "name": "Religions of the western coast and sierra", "group": "mesoamerican", "color": "#9a7d0a"},
+  {"id": "isthmian_folk", "name": "Religions of the isthmian chiefdoms (Honduras to Darién)", "group": "folk", "color": "#7e5109"},
+  {"id": "zemi", "name": "Zemí religion of the Taíno and Lucayans", "group": "folk", "color": "#2e4053"},
+  {"id": "antillean_folk", "name": "Religions of the Lesser Antilles and Trinidad", "group": "folk", "color": "#566573"}
+]

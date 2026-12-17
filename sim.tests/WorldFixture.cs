@@ -109,9 +109,9 @@ public sealed class WorldFixture
     /// wages, assemblies, persons and round two — so the values stay exactly as they were pinned.
     /// </summary>
     public GameData DataNoMarketsNoWagesNoRoundTwo => dataNoMarketsNoWagesNoRoundTwo ??= GameData.Load(
-        NoPersons(WithDiseaseDefines(WithFile(WithDefines(Source,
+        NoPersons(WithFile(WithDefines(Source,
             "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, " + LaterOff + " }"),
-            "common/assemblies/99_test_off.json", AssembliesOff), RoundTwoOff)));
+            "common/assemblies/99_test_off.json", AssembliesOff)));
 
     /// <summary>The source with one more disease_defines file merged last.</summary>
     public static MemoryDataSource WithDiseaseDefines(IDataSource src, string json)

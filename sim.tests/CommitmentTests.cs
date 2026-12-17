@@ -87,16 +87,14 @@ public class CommitmentTests
     public void HashUnchangedWithCommitmentsOff()
     {
         Assert.False(w.Data.Defines.CourtCommitments);
-        // Know-how and armies by source (both on by default, both later than these pins) are switched off too, and so is
-        // disease round two, whose lesser epidemic is endemic from day one: off, each leaves the state untouched.
-        var noWagesNoAssemblies = GameData.Load(PersonsTests.WithPersons(WorldFixture.WithDiseaseDefines(
-            WorldFixture.WithFile(WorldFixture.WithDefines(w.Source, "{ \"wages_enabled\": false, " + WorldFixture.LaterOff + " }"),
-                "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff),
-            WorldFixture.RoundTwoOff), PersonsTests.Off)); // persons off too: a shadow whose records are hashed
-        foreach (var (seed, start, after) in new[] { (2UL, "3AA6447EAD6AEEFD", "6455683119A73CBE"), (7UL, "6022C4913CF5E82E", "04189F5DA3A21B4E") })
+        // Know-how and armies by source (both on by default, both later than these pins) are switched off too: off, each leaves the state untouched.
+        // Retaken once for the structures (agent/structures: no temperaments; pressures and institutions in the state; no switch).
+        var noWagesNoAssemblies = GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source, "{ \"wages_enabled\": false, " + WorldFixture.LaterOff + " }"),
+            "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)); // persons off too: a shadow whose records are hashed
+        foreach (var (seed, start, after) in new[] { (2UL, "25DC46EE85E69824", "AEFE0B1678835735"), (7UL, "387F730FDFB6A22B", "2DD417E625E49BEA") })
         {
-            // Wages, assemblies, armies by source and disease round two off too: the pinned values are from before all
-            // of them, and each is on by default and moves every state.
+            // Wages, assemblies and armies by source off too: the pinned values are from before them, which are on by default and move
+            // every state.
             var sim = Simulation.NewGame(noWagesNoAssemblies, seed);
             Assert.False(sim.CommitmentsOn);
             sim.State.Version = 5;
@@ -447,7 +445,7 @@ public class CommitmentTests
     [Fact]
     public void OneWeighingForEveryAnswer()
     {
-        var sim = Simulation.NewGame(w.Data, 4);
+        var sim = Simulation.NewGame(w.Data, 5); // 5 since the structures: seed 4 has no war in its first three years
         int checkedOffers = 0;
         for (int d = 0; d < 3 * 365; d++)
         {

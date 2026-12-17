@@ -49,9 +49,11 @@ public class DiseaseRoundTwoTests
         Assert.False(data.DiseaseDefines.ContactReturn);
         var sim = Simulation.NewGame(data, 3);
         sim.State.Version = 5;
-        Assert.Equal("58D8BE64CD490D7B", SaveGame.StateHash(sim.State));
+        // Main's own values for this setup (MarketsTests.HashUnchangedWithMarketsOff), retaken once when structures landed
+        // (no off position): with round two off, the state is the code before it.
+        Assert.Equal("37055E6071839298", SaveGame.StateHash(sim.State));
         Run(sim, 400);
-        Assert.Equal("31ACCD28D6E64F4A", SaveGame.StateHash(sim.State));
+        Assert.Equal("7F85D7DC8D2A06F4", SaveGame.StateHash(sim.State));
         // Four hundred days is before the pandemic arrives, so nobody is immune yet and the two rules cannot part
         // company here — which is why those golden hashes did not have to be retaken for this stage at all. The
         // switch is pinned over a whole game by a 400-year run with it off, whose state hash must equal the one the

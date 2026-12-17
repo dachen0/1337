@@ -124,7 +124,8 @@ public sealed partial class Simulation
     {
         var (_, rebel, loyal) = RevoltOdds(l);
         var head = LordHead(l);
-        return head != null && IsAdult(head) && rebel >= RR.RevoltPowerRatio * loyal;
+        // A lord whose head wears another crown does not rise for a second (as in ConsiderRevolt): he gives the land up.
+        return head != null && IsAdult(head) && RealmRuledBy(head.Id) < 0 && rebel >= RR.RevoltPowerRatio * loyal;
     }
 
     CommandResult DoConfiscate(ConfiscateCmd cmd)
@@ -333,8 +334,10 @@ public sealed partial class Simulation
     {
         var r = RR;
         var ruler = Ch(State.Countries[c].Ruler);
-        if (ruler != null && (ruler.Has("grasping") || ruler.Has("ambitious"))) return r.AiDomainKeepGrasping;
-        if (ruler != null && (ruler.Has("openhanded") || ruler.Has("trusting"))) return r.AiDomainKeepGenerous;
+        // The ruler's character moves the custom only as far as his person weighs (Institutions.cs).
+        double pi = Personalness(c, PersonalFunction.Revenue);
+        if (ruler != null && (ruler.Has("grasping") || ruler.Has("ambitious"))) return r.AiDomainKeep + pi * (r.AiDomainKeepGrasping - r.AiDomainKeep);
+        if (ruler != null && (ruler.Has("openhanded") || ruler.Has("trusting"))) return r.AiDomainKeep + pi * (r.AiDomainKeepGenerous - r.AiDomainKeep);
         return r.AiDomainKeep;
     }
 

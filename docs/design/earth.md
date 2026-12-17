@@ -210,6 +210,34 @@ name when it is written); in short:
   (with `share`) for a people inside a realm who answered to no one; `"court_stop": true` on a moving court's
   circuit. Such land becomes a `tribal` polity, not waste, where people exceed about 0.5 a km² or were raided,
   taxed or hired by a neighbour; waste is for empty land.
+- **Nobody is dropped (added 17 December 2026).** A people too thin for that rule (foragers and herders under about
+  0.5 a km² whom no neighbour taxed, raided or hired: the Khoe and San, the subarctic, the Great Basin, Patagonia,
+  most of Australia) is not waste either. Their land is **unheld country with its people**: provinces with no owner
+  whose people are theirs, with their culture, religion and way of life. A region's population all lands in
+  provinces; the assembler reports any it could not place and drops none. Waste is only land where nobody lived.
+  Unheld country is the frontiers design's open country: whoever later claims, settles or crosses it meets the
+  people who live there.
+- **Records against a people without a tag (added 17 December 2026).** A raid, a levy of tribute or a hiring whose
+  other party is a people outside every realm is a record in `wars_1337.json` with `"people": "<name>"` (and
+  `"region"`) in place of the second tag.
+- **Who rules when it is not one named head (added 17 December 2026).** Optional fields on a polity's `ruler`, for
+  cases three gazetteers could not express. `"body": "council|college|assembly"` with `"members"` (a number or
+  names) where a body ruled and no one man did; `"regent": { "name", "relation", "since" }`; `"custody": {
+  "held_by": TAG, "place", "since" }` for a ruler who was a prisoner on the day (Go-Daigo in Kyoto); `"senior": {
+  "name", "born", "relation" }` for a retired ruler who still ruled (the Trần senior emperor, the cloistered
+  emperors); and on the polity `"titular": [{ "title", "name", "born", "house" }]` for those who held a great title
+  and ruled nothing (the northern court's emperors under the Ashikaga, the caliph in Cairo). Succession and titles
+  read these when they are built; until then they are kept and shown.
+- **Additions from the Mesoamerica gazetteer (17 December 2026).** `"body"` may also be `"pair"` (a lord and lady
+  ruling jointly, a ruler with a co-ruler). A place with a `people` may carry `"order":
+  "bands|villages|chiefdoms|lordships"`, how that people was ruled: where it says `lordships` (the Huastec,
+  Totonac and southern Mixtec towns: many petty lords with tribute, nobles and commoners, no one over them) the
+  assembler makes small polities of the realm type the region's notes give, one to a town and its country, not
+  one `tribal` polity. `"uninhabited": true` marks land nobody had reached (islands): it is waste until found.
+  Works may be of kind `drainage` or `road`; deposits of kind `obsidian`, `mercury`, `turquoise`, `jade`; money
+  `means` take any id a region needs (`copper_axes`, `shell_beads`, `jade_beads`, `copper_bells`, `cacao`), each
+  explained in the record's note. A shrine whose reach went beyond its ruler's (Cholula, Cozumel, the Sacred
+  Cenote) has no field yet: it belongs to the belief design's pilgrimage, and is kept in notes until then.
 
 ## Stage 3: the Americas and Oceania (added 16 December 2026)
 

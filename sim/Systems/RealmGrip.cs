@@ -248,12 +248,12 @@ public sealed partial class Simulation
             var gov = Governor(owner);
             if (gov != null && r.GripGovernancePerPoint != 0)
             {
-                int skill = SkillOf(gov, Skill.Governance);
-                double v = (skill - CR.Generation.SkillMean) * r.GripGovernancePerPoint;
+                double points = AbilityPoints(gov, AbilityUse.Grip); // the one read (Institutions.cs, PLAN §5.12)
+                double v = points * r.GripGovernancePerPoint * Personalness(ps.Owner, PersonalFunction.Revenue);
                 if (v != 0)
                 {
                     mod += v;
-                    b?.Pct($"{(country.Minority ? "Regent" : "Ruler")}'s governance ({skill})", v);
+                    b?.Pct($"{(country.Minority ? "Regent" : "Ruler")}'s governance ({Breakdown.Signed(points, 0)} from the mean), as far as the person weighs", v);
                 }
             }
         }
